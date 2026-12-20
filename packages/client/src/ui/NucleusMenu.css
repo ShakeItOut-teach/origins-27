@@ -1,0 +1,50 @@
+/*
+ * Le menu du noyau (ADR 0137, 0140), chargé à la demande (règle F-15) : un panneau de la nuit posé
+ * sous le noyau, qui flotte au-dessus de la page (`--float`, G-47) ; ses entrées sont des lignes
+ * séparées d'un filet (G-46, G-49). Rien d'autre : ni titre, ni icône.
+ */
+.nucleus-menu {
+  position: fixed;
+  /* Devant la page, les onglets et les fiches, comme un tuto : il ne dure qu'un geste. */
+  z-index: var(--layer-tuto);
+  display: grid;
+  min-width: 240px;
+  max-width: calc(100vw - var(--space-4));
+  overflow: hidden;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--float);
+}
+
+/* Avant d'être mesuré, il ne se voit pas : il se pose d'un coup, à sa place. */
+.nucleus-menu.is-placing {
+  visibility: hidden;
+}
+
+.nucleus-menu-item {
+  min-height: var(--touch);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-top: var(--line);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-text);
+  font-weight: 400;
+  font-size: var(--font-size-4);
+  text-align: left;
+  cursor: pointer;
+}
+
+.nucleus-menu-item:first-child {
+  border-top: 0;
+}
+
+.nucleus-menu-item:hover {
+  background: var(--raised);
+}
+
+.nucleus-menu-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}

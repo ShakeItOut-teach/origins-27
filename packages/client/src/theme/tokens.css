@@ -176,6 +176,9 @@
   --dur-chest: 0.85s; /* un coffre qui s'ouvre */
   --dur-victory: 1.2s; /* une victoire, une évolution exprimée */
   --dur-tuto-breath: 1.6s; /* le cadre du tuto qui respire, aller puis retour (ADR 0092) */
+  --dur-shiver: 0.7s; /* votre cellule touchée qui frissonne (ADR 0140) */
+  --dur-float: 6.5s; /* un organite qui flotte dans l’eau de la lame (ADR 0140) */
+  --dur-aim: 1.8s; /* l’anneau du prochain pas qui respire (ADR 0140) */
   --ease-enter: cubic-bezier(0, 0, 0.2, 1);
   --ease-natural: cubic-bezier(0.2, 0.6, 0.3, 1);
   --ease-precise: cubic-bezier(0.4, 0, 0.2, 1);
@@ -193,25 +196,18 @@
   --dur-loss: 0.9s;
   --dur-story: 6s; /* une image d’un récit, le temps de la lire (ADR 0144) */
 
-  /* La lame (ADR 0134) : la cellule posée sur une lame de microscope, la planche noire teintée par
-     une coloration de laboratoire au choix du joueur (sans coloration, violet de Gram, bleu de
-     méthylène, éosine). Le trait reste couleur d'os sur chacune. Le quadrillage d'une cellule de
-     comptage : un filet couleur d'os à chaque case de la grille (6 × 6), un trait fin au quart. */
-  --slide-plain: var(--plate);
-  --slide-gram: #1d1526;
-  --slide-methylene: #0f1922;
-  --slide-eosin: #24121b;
-  --slide-line: color-mix(in srgb, var(--bone) 24%, transparent);
-  --slide-line-fine: color-mix(in srgb, var(--bone) 9%, transparent);
-  --slide-grid:
-    linear-gradient(to right, var(--slide-line) 1.5px, transparent 1.5px) 0 0 / calc(100% / 6)
-      calc(100% / 6),
-    linear-gradient(to bottom, var(--slide-line) 1.5px, transparent 1.5px) 0 0 / calc(100% / 6)
-      calc(100% / 6),
-    linear-gradient(to right, var(--slide-line-fine) 0.75px, transparent 0.75px) 0 0 /
-      calc(100% / 24) calc(100% / 24),
-    linear-gradient(to bottom, var(--slide-line-fine) 0.75px, transparent 0.75px) 0 0 /
-      calc(100% / 24) calc(100% / 24);
+  /* La lame (ADR 0134, 0140) : une eau sombre, la nuit de la charte un peu teintée de mer, plus
+     claire au milieu, où vit la cellule. Ni verre, ni grille, ni lumière claire : le propriétaire a
+     préféré le fond aquatique sombre, sans le quadrillage (19/12/2026). Le fond choisi par le joueur
+     est une coloration de laboratoire posée par-dessus (sans, violet de Gram, bleu de méthylène,
+     éosine). */
+  --slide-water: radial-gradient(circle at 50% 48%, #13232b, #0b131b 72%);
+  --slide-plain: transparent;
+  --slide-gram: rgba(112, 64, 158, 0.22);
+  --slide-methylene: rgba(52, 104, 190, 0.2);
+  --slide-eosin: rgba(226, 104, 136, 0.18);
+  /* Le bord seul d’une forme : le masque qui évide son milieu (anneau signature). */
+  --mask-fill: linear-gradient(#000 0 0);
 
   /* Les couches. La plus haute : ce que le joueur doit voir quoi qu'il arrive, devant tout
      le reste, page de titre comprise. */

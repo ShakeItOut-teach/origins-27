@@ -5,13 +5,19 @@ import {
   ARRANGE_OPENS_WITH,
   TABLE_OPENS_WITH,
   cellParts,
+  STAINS,
+  stainOf,
   CELL_VIEW_KEY,
   SLIDE_LOOK_DEFAULT,
   SLIDE_LOOK_KEY,
   readCellView,
   readSlideLook,
   saveCellView,
+  SLIDE_TIP_KEY,
+  readSlideTip,
   saveSlideLook,
+  saveSlideTip,
+  tipPending,
   withWash,
 } from "./slideLook";
 
@@ -100,11 +106,45 @@ describe("ce que montre l'onglet Cellule (ADR 0134)", () => {
     expect(isVisible(TABLE_OPENS_WITH, 4)).toBe(true);
   });
 
-  it("la bascule et le tableau n'existent qu'une fois débloqués, la Cellule ouverte", () => {
-    expect(cellParts(true, false, "table")).toEqual({ switch: false, table: false, slide: true });
-    expect(cellParts(true, true, "world")).toEqual({ switch: true, table: false, slide: true });
-    expect(cellParts(true, true, "table")).toEqual({ switch: true, table: true, slide: false });
-    // Ailleurs : ni bascule, ni tableau, la lame cachée (la cellule y garde sa place).
-    expect(cellParts(false, true, "table")).toEqual({ switch: false, table: false, slide: false });
+  it("le tableau n'existe qu'une fois débloqué, la Cellule ouverte", () => {
+    expect(cellParts(true, false, "table")).toEqual({ table: false, slide: true });
+    expect(cellParts(true, true, "world")).toEqual({ table: false, slide: true });
+    expect(cellParts(true, true, "table")).toEqual({ table: true, slide: false });
+    // Ailleurs : ni tableau, la lame cachée (la cellule y garde sa place).
+    expect(cellParts(false, true, "table")).toEqual({ table: false, slide: false });
+  });
+});
+
+describe("l'astuce de l'appui long (ADR 0137, règle F-19)", () => {
+  it("absente, abîmée ou d'une autre forme : rien n'est fait, l'astuce se montre", () => {
+    for (const saved of [undefined, "{", "null", "[1]", JSON.stringify({ lift: "oui" })]) {
+      const tip = readSlideTip(shelf(saved === undefined ? {} : { [SLIDE_TIP_KEY]: saved }));
+      expect(tip).toEqual({ lift: false, menu: false });
+      expect(tipPending(tip)).toBe(true);
+    }
+    // Un appareil qui refuse de lire : de même.
+    expect(readSlideTip(shelf({}, true))).toEqual({ lift: false, menu: false });
+    expect(SLIDE_TIP_KEY).toMatch(/^o27\.[a-z-]+\.v\d+$/);
+  });
+
+  it("elle se tait seulement quand les deux appuis longs ont servi", () => {
+    expect(tipPending({ lift: true, menu: false })).toBe(true);
+    expect(tipPending({ lift: false, menu: true })).toBe(true);
+    expect(tipPending({ lift: true, menu: true })).toBe(false);
+  });
+
+  it("gardée puis relue ; un appareil qui refuse d'écrire le dit", () => {
+    const device = shelf();
+    expect(saveSlideTip(device, { lift: true, menu: false })).toBe(true);
+    expect(readSlideTip(device)).toEqual({ lift: true, menu: false });
+    expect(saveSlideTip(shelf({}, true), { lift: true, menu: true })).toBe(false);
+  });
+});
+
+describe("la matière de la lame (ADR 0140)", () => {
+  it("le fond choisi est le jeton de sa coloration, sur la lame comme sur sa pastille", () => {
+    for (const stain of STAINS) {
+      expect(stainOf(stain)).toEqual({ "--slide-stain": `var(--slide-${stain})` });
+    }
   });
 });

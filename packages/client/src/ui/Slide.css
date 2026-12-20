@@ -1,8 +1,7 @@
 /*
- * La lame de microscope (ADR 0134) : la planche noire, teintée de la coloration choisie, cerclée
- * du double filet ; l'étiquette de papier porte le nom latin ; dessous, le champ quadrillé d'une
- * cellule de comptage (6 × 6 cases), la cellule vivante sur les 4 × 4 du milieu, les organites
- * gravés sur les cases du tour.
+ * La lame de microscope (ADR 0134, 0140) : une eau sombre, teintée du fond choisi, bordée d'un seul
+ * filet ; dessus, le nom latin de l'espèce et la zone ; au milieu, la cellule dessinée par le jeu,
+ * sur les 4 × 4 cases du centre ; autour, les organites détourés, dans l'eau. Ni verre, ni grille.
  */
 .slide {
   position: relative;
@@ -10,9 +9,18 @@
   padding: var(--space-2);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--slide-ground);
-  box-shadow: var(--shadow-big);
-  color: var(--bone);
+  background: var(--slide-water);
+  color: var(--text);
+}
+
+/* Le fond choisi : une coloration posée sur l'eau, sous ce qui est posé sur la lame. */
+.slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--slide-stain, var(--slide-plain));
+  pointer-events: none;
 }
 
 /* Ailleurs que sur la lame, elle ne prend aucune place ; la cellule y garde son rang (app.css). */
@@ -23,24 +31,26 @@
   visibility: hidden;
 }
 
+/* Ailleurs, les organites cachés ne flottent plus, et l'anneau du prochain pas ne respire plus
+   (règle F-16). */
+.slide.is-away .slide-organelle *,
+.slide.is-away .slide-organelle::before {
+  animation-play-state: paused;
+}
+
 .slide-head {
+  position: relative;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
   margin-bottom: var(--space-2);
 }
 
-/* L'étiquette collée sur le verre : papier patiné, filet d'encre, le nom latin à la plume. */
+/* Le nom latin de l'espèce, en italique, et la zone dessous, en capitales serrées : sans cadre. */
 .slide-tag {
   display: grid;
+  gap: var(--space-1);
   min-width: 0;
   margin: 0;
   padding: var(--space-1) var(--space-2);
-  border: var(--line);
-  border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
-  color: var(--ink);
   line-height: 1.1;
 }
 
@@ -54,32 +64,48 @@
 }
 
 .slide-zone {
-  color: var(--ink-soft);
-  font-size: var(--font-size-1);
-  letter-spacing: 0.12em;
+  overflow: hidden;
+  color: var(--text-soft);
+  font: 600 var(--font-size-1) / 1 var(--font-caps);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-/* Le champ : le bord de la lamelle, et le quadrillage de comptage. */
+/* Le champ : 6 × 6 cases invisibles, où se posent la cellule et ses organites. */
 .slide-field {
   position: relative;
   aspect-ratio: 1;
-  border: 1.5px solid var(--slide-line);
-  background: var(--slide-grid);
 }
 
-/* La cellule vivante, sur les 4 × 4 cases du milieu. Ailleurs, elle garde ses règles (app.css). */
+/* La cellule, sur les 4 × 4 cases du milieu, dans l'eau : ni planche ni bord (ADR 0140). */
 .slide .lens:not(.is-aside) {
   position: absolute;
   top: calc(100% / 6);
   left: calc(100% / 6);
   width: calc(100% * 4 / 6);
   margin: 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
 }
 
-/* Le bouton Arranger, à côté de l'étiquette : sa largeur, pas celle d'un bouton de page. */
-.slide-head .button {
-  flex: none;
-  min-width: 0;
-  padding: 0 var(--space-3);
+/* La cellule en petit, sur un autre onglet de l'ordinateur : un rond de la même eau. */
+.slide .lens.is-aside {
+  background: var(--slide-water);
+}
+
+/* L'astuce de l'appui long, discrète : plus petite que la légende, et sans italique. */
+.slide-tip {
+  font-size: var(--font-size-2);
+  font-style: normal;
+}
+
+/* L'échelle de la cellule, dans sa légende (ADR 0137, 0140) : un trait et sa longueur. */
+.lens-scale {
+  border-bottom: 1.5px solid;
+  font-family: var(--font-number);
+  font-style: normal;
+  white-space: nowrap;
 }

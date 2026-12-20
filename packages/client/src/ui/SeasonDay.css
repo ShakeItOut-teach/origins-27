@@ -1,3 +1,47 @@
+/* L'en-tête (ADR 0138) : « ABYSSES · JOUR 21 » à gauche ; à droite, les repères, l'aide et « Ma
+   partie », en icônes au trait de 44 px. La ligne va jusqu'aux boutons qui sont là, comptés
+   ci-dessous (ui/InfoRail.css les pose) ; la zone se coupe seulement si elle passerait dessous. */
+.page:not(:has(.help-open)) {
+  --top-buttons: 1;
+}
+
+.page:has(.info-rail-item) {
+  --top-rail: 1;
+}
+
+.page:has(.info-rail-item + .info-rail-item) {
+  --top-rail: 2;
+}
+
+.page:has(.info-rail-item + .info-rail-item + .info-rail-item) {
+  --top-rail: 3;
+}
+
+.page:has(.info-rail-item + .info-rail-item + .info-rail-item + .info-rail-item) {
+  --top-rail: 4;
+}
+
+.season-day {
+  position: fixed;
+  top: max(var(--space-2), env(safe-area-inset-top));
+  left: var(--space-3);
+  z-index: 5;
+  max-width: calc(
+    100% - (var(--top-buttons, 2) + var(--top-rail, 0)) * 44px - var(--space-1) - var(--space-3) -
+      var(--space-1)
+  );
+  margin: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  /* Les espaces de la phrase restent : « ABYSSES · JOUR 21 » vient d'une seule clé (F-07). */
+  white-space: pre;
+  color: var(--text-soft);
+  font: 600 var(--font-size-2) / 1 var(--font-caps);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
 /* Le dernier jour : l'heure de la fermeture, sous la ligne de la zone, en texte secondaire. */
 .season-countdown {
   position: fixed;

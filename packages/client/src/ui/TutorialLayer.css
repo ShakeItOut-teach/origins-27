@@ -90,7 +90,7 @@
   --tuto-ink: var(--plate-prussian);
 }
 
-/* La cellule elle-même : le cadre passe hors de la couronne graduée, la main se pose sur elle. */
+/* La cellule dessinée (son canevas) : le cadre l'entoure, la main se pose sur elle. */
 .lens-canvas[data-tuto-ring] {
   --tuto-hand-ink: var(--plate-prussian);
   --tuto-hand-top: 58%;

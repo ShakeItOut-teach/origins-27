@@ -1,22 +1,29 @@
-/* Les outils du mode Arranger (ADR 0134), chargés à la demande (règle F-15) : une feuille de papier
-   sous la lame. */
+/* Les réglages de la lame (ADR 0137, 0140), chargés à la demande (règle F-15) : un panneau de la
+   nuit posé sous le champ, sans filet ; une phrase et la croix qui referme, puis les choix. */
 .slide-tools {
+  position: relative;
   display: grid;
   gap: var(--space-2);
   margin-top: var(--space-2);
-  padding: var(--space-3);
-  border: var(--line);
+  padding: var(--space-2) var(--space-3) var(--space-3);
   border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
-  color: var(--ink);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.slide-tools-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
 
 .slide-hint {
   margin: 0;
   font-size: var(--font-size-3);
+  line-height: 1.35;
 }
 
-.slide-tool-row,
 .slide-panel {
   display: flex;
   flex-wrap: wrap;
@@ -25,26 +32,54 @@
   gap: var(--space-2);
 }
 
-.slide-tool-row .button,
-.button.slide-stain-pick {
-  min-width: 0;
+/* Les quatre fonds, deux par rangée : chacun montre sa teinte sur l'eau de la lame. */
+.slide-panel[role="group"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* Un fond : un bouton discret (G-10), son échantillon, puis son nom. */
 .button.slide-stain-pick {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
+  padding: 0 var(--space-3) 0 var(--space-2);
+  font-weight: 400;
+  font-size: var(--font-size-2);
+  line-height: 1.1;
+  text-align: left;
 }
 
+/* Choisi : le fond se lève, l'échantillon s'entoure de l'accent (G-07). */
 .button.slide-stain-pick[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--raised);
 }
 
+.slide-stain-pick[aria-pressed="true"] .slide-swatch {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.slide-stain-pick:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* L'échantillon : l'eau de la lame, et la coloration posée dessus. */
 .slide-swatch {
-  width: 20px;
-  height: 20px;
-  border: 1px solid var(--ink);
+  position: relative;
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-5);
   border-radius: 50%;
-  background: var(--slide-ground);
+  background: var(--slide-water);
+}
+
+.slide-swatch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--slide-stain);
 }

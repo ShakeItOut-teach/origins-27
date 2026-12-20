@@ -1,64 +1,142 @@
 /*
- * Le tableau de la Cellule (ADR 0134) : des lignes de sommaire séparées d'un filet fin, jamais de
- * boîtes empilées (G-49). Chaque ligne se touche sur toute sa largeur (48 px de haut au moins).
+ * Le tableau de la Cellule (ADR 0137, 0140) : une grille d'icônes, quatre par rangée, qui tient sur
+ * un téléphone sans défiler. Sur la nuit, sans boîte autour (G-49) : le médaillon levé et son
+ * pictogramme, le niveau sur sa pastille, le nom dessous.
  */
 .slide-table {
   display: grid;
   width: min(100%, 560px);
-  border-top: var(--line);
 }
 
-.slide-table-row {
+.slide-table-back {
+  justify-self: end;
+  min-width: 0;
+  margin-bottom: var(--space-2);
+}
+
+.slide-table-grid {
   display: grid;
-  grid-template-columns: 24px auto 1fr auto;
-  align-items: center;
-  column-gap: var(--space-2);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  row-gap: var(--space-3);
+}
+
+/* Une case : toute sa surface se touche ; l'appui long du noyau n'y sélectionne rien. */
+.slide-tile {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
   min-height: var(--touch);
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-1) 0;
   border: 0;
-  border-bottom: 1px solid var(--rule);
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--font-text);
-  font-weight: 500;
-  font-size: var(--font-size-4);
-  text-align: left;
-  cursor: pointer;
-}
-
-.slide-table-row:hover {
-  background: var(--paper-deep);
-}
-
-.slide-table-row:focus-visible {
-  outline: 3px solid var(--prussian);
-  outline-offset: -3px;
-}
-
-.slide-table-glyph {
-  width: 24px;
-  height: 24px;
-}
-
-.slide-table-dots {
-  align-self: end;
-  margin-bottom: 0.4em;
-  border-bottom: 2px dotted var(--ink-soft);
-}
-
-.slide-table-level {
-  padding: 0 var(--space-1);
-  border: 1px solid var(--ink);
   border-radius: var(--radius);
-  font-family: var(--font-number);
-  font-size: var(--font-size-2);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-text);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
-.slide-table-state {
-  display: flex;
-  gap: var(--space-3);
-  grid-column: 2 / -1;
-  color: var(--ink-soft);
+.slide-tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Le médaillon levé, cerclé du filet ; le pictogramme de 40 px au milieu (G-05). */
+.slide-tile-disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--touch) + var(--space-2));
+  aspect-ratio: 1;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--icon);
+}
+
+.slide-tile .organelle-glyph {
+  width: 40px;
+  height: 40px;
+}
+
+/* Pas encore bâti : pâle, cerclé de pointillés (G-07). En chantier : pâle, puis l'encre monte. */
+.slide-tile:not(.is-built, .is-building) .slide-tile-disc {
+  border-style: dashed;
+  background: transparent;
+}
+
+.slide-tile:not(.is-built, .is-building) .organelle-glyph,
+.slide-tile.is-building .slide-tile-disc > .organelle-glyph {
+  opacity: 0.35;
+}
+
+.slide-tile-ink {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  clip-path: inset(calc((1 - var(--done, 0)) * 100%) 0 0 0);
+}
+
+/* Le niveau, ou le minuteur d'un chantier : la pastille en bas à droite (G-06, G-07). */
+.slide-tile-level,
+.slide-tile-queue,
+.slide-tile-ready {
+  position: absolute;
+  min-width: var(--space-5);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
   font-family: var(--font-number);
+  font-weight: 500;
+  font-size: var(--font-size-1);
+  line-height: 1;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.slide-tile-level {
+  right: calc(-1 * var(--space-2));
+  bottom: calc(-1 * var(--space-1));
+  border: var(--line);
+  background: var(--panel);
+  color: var(--text);
+}
+
+/* Le minuteur, plus long qu'un niveau, se centre sous le médaillon. */
+.slide-tile.is-building .slide-tile-level {
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* La file au coin : combien de chantiers attendent (« +2 »). */
+.slide-tile-queue {
+  top: calc(-1 * var(--space-1));
+  right: calc(-1 * var(--space-2));
+  border: var(--line);
+  background: var(--panel);
+  color: var(--text-soft);
+}
+
+/* Possible maintenant : la marque « + » au coin (G-07, ADR 0137), sombre sur l'or. */
+.slide-tile-ready {
+  top: calc(-1 * var(--space-1));
+  left: calc(-1 * var(--space-1));
+  background: var(--gold);
+  color: var(--on-light);
+}
+
+.slide-tile-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-soft);
   font-size: var(--font-size-2);
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }

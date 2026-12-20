@@ -29,13 +29,15 @@
   padding-top: calc(var(--counters-room) + var(--space-4));
 }
 
-/* Une pastille : une pilule sur un panneau, le signe au trait, le nombre en Plex Mono. */
+/* Une pastille : une pilule sur un panneau, le signe au trait, le nombre en Plex Mono. Le pas de
+   l'échelle le plus serré (4 px) dedans comme dehors : quatre pastilles, deux d'entre elles
+   « PLEIN », tiennent sur une ligne à 375 px (361 px mesurés pour 367 de place). */
 .counter {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   min-height: 32px;
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-1);
   border: var(--line);
   border-radius: var(--radius-pill);
   background: var(--panel);

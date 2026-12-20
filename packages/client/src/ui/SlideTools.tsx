@@ -1,84 +1,51 @@
 import type { TextKey } from "@o27/data";
-import { useState } from "react";
+import type { SlidePanel } from "../game/nucleusMenu";
 import type { Movable } from "../game/slideLayout";
 import { STAINS, stainOf, withWash } from "../game/slideLook";
 import type { SlideLook } from "../game/slideLook";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { GlyphClose } from "./GlyphClose";
 import type { PigmentPicker } from "./PigmentPicker";
 import "./SlideTools.css";
 
 interface Props {
   readonly lang: Lang;
   readonly look: SlideLook;
-  /** L'organite choisi, ou `null`. */
+  /** Le réglage choisi dans le menu du noyau : les couleurs des organites, ou le fond. */
+  readonly panel: SlidePanel;
+  /** L'organite choisi sur la lame, pour sa couleur ; ou `null`. */
   readonly picked: Movable | null;
   readonly onLook: (next: SlideLook) => void;
-  readonly onReset: () => void;
+  readonly onClose: () => void;
   /**
-   * Le nuancier, passé par la lame : chargés à la demande, les outils n'importent rien de ce que le
-   * premier écran porte déjà (règle F-15), sinon il se couperait en morceaux plus lourds.
+   * Le nuancier, passé par la lame : chargés à la demande, les réglages n'importent rien de ce que
+   * le premier écran porte déjà (règle F-15), sinon il se couperait en morceaux plus lourds.
    */
   readonly Picker: typeof PigmentPicker;
 }
 
 /**
- * Les outils du mode Arranger (ADR 0134), sous la lame : une phrase qui dit quoi faire, puis le
- * lavis de l'organite choisi (les six pigments, ou celui d'origine), le fond de la lame (une
- * coloration), et « Remettre en ordre ». Le choix se voit tout de suite sur la lame.
+ * Les réglages de la lame (ADR 0137), ouverts depuis le menu du noyau, sous la lame : la couleur
+ * d'un organite (on le touche sur la lame, puis on prend un des six pigments ou celle d'origine),
+ * ou le fond de la lame (une coloration). Le choix se voit tout de suite sur la lame. Un panneau de
+ * la nuit posé sous le champ (ADR 0140) : une phrase, la croix qui referme, les choix.
  */
-export function SlideTools({ lang, look, picked, onLook, onReset, Picker }: Props) {
+export function SlideTools({ lang, look, panel, picked, onLook, onClose, Picker }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
-  const [panel, setPanel] = useState<"color" | "stain" | null>(null);
-  const name = picked === null ? "" : t(`organelle.${picked}.name`);
-  const open = panel === "color" && picked === null ? null : panel;
-  const toggle = (next: "color" | "stain"): void => {
-    setPanel(open === next ? null : next);
-  };
   return (
     <div className="slide-tools" data-testid="slide-tools">
-      <p className="slide-hint" role="status">
-        {picked === null ? t("slide.hint") : t("slide.picked").replace("{o}", name)}
-      </p>
-      <div className="slide-tool-row">
-        {picked !== null && (
-          <button
-            type="button"
-            className="button button-quiet button-small"
-            aria-expanded={open === "color"}
-            data-testid="slide-color"
-            onClick={() => {
-              toggle("color");
-            }}
-          >
-            {t("slide.color")}
-          </button>
-        )}
-        <button
-          type="button"
-          className="button button-quiet button-small"
-          aria-expanded={open === "stain"}
-          data-testid="slide-stain"
-          onClick={() => {
-            toggle("stain");
-          }}
-        >
-          {t("slide.stain")}
-        </button>
-        <button
-          type="button"
-          className="button button-quiet button-small"
-          data-testid="slide-reset"
-          onClick={onReset}
-        >
-          {t("slide.reset")}
-        </button>
+      <div className="slide-tools-head">
+        <p className="slide-hint" role="status">
+          {t(panel === "stain" ? "slide.stainTitle" : "slide.colors.hint")}
+        </p>
+        <GlyphClose label={t("action.close")} onClose={onClose} />
       </div>
-      {open === "color" && picked !== null && (
+      {panel === "colors" && picked !== null && (
         <div className="slide-panel">
           <Picker
             lang={lang}
-            title={t("slide.colorOf").replace("{o}", name)}
+            title={t("slide.colorOf").replace("{o}", t(`organelle.${picked}.name`))}
             picked={look.wash[picked] ?? null}
             onPick={(pigment) => {
               onLook(withWash(look, picked, pigment));
@@ -97,7 +64,7 @@ export function SlideTools({ lang, look, picked, onLook, onReset, Picker }: Prop
           </button>
         </div>
       )}
-      {open === "stain" && (
+      {panel === "stain" && (
         <div className="slide-panel" role="group" aria-label={t("slide.stainTitle")}>
           {STAINS.map((stain) => (
             <button

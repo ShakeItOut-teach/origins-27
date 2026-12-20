@@ -22,7 +22,6 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { GainFlights } from "./ui/GainFlights";
 import { ApexAnnounce } from "./ui/ApexAnnounce";
 import { geneRowReady, useFirstRowChoice } from "./game/geneWindow";
-import { cellScene } from "./cell/scene";
 import { TitlePage } from "./ui/TitlePage";
 import { LossNote } from "./ui/LossNote";
 import { DoneNote } from "./ui/DoneNote";
@@ -76,7 +75,8 @@ import { OrganelleOpener } from "./game/organelleOpener";
 import { BuildingNote } from "./ui/BuildingNote";
 import { ResourceIcon } from "./ui/icons";
 import { OrganelleGlyph } from "./ui/OrganelleGlyph";
-import { CellCanvas, MapView, MutationChoice } from "./ui/OnDemandViews";
+import { MapView, MutationChoice } from "./ui/OnDemandViews";
+import { CellLive } from "./ui/CellLive";
 import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
 import { sheetShape } from "./game/sheetShape";
@@ -240,21 +240,6 @@ export function App({
     () => describeCreature(state),
     [state.seed, state.mutations, state.organelles, state.pigment],
   );
-  const scene = useMemo(
-    () =>
-      cellScene(
-        {
-          seed: state.seed,
-          organelles: state.organelles,
-          construction: state.construction,
-          research: state.research,
-          companion: state.companion,
-        },
-        creature,
-      ),
-    [state.seed, creature, state.organelles, state.construction, state.research, state.companion],
-  );
-
   const tap = (): void => {
     setTouched(true);
     const result = store.send({ type: "harvest", taps: 1 });
@@ -625,7 +610,7 @@ export function App({
                 }}
               />
             )}
-            <CellCanvas scene={scene} label={t("label.cell")} onTap={tap} lang={lang} />
+            <CellLive {...{ state, creature, lang }} label={t("label.cell")} onTap={tap} />
             {!touched && state.counters.harvests === 0 && <p className="hint">{t("hint.tap")}</p>}
             <CellSlots state={state} lang={lang} onPick={arrived.touch} />
           </section>
