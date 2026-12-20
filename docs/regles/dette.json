@@ -31,7 +31,7 @@
     },
     "C-03/fichier": {
       "packages/bots/src/human.ts": 35,
-      "packages/client/src/App.tsx": 542,
+      "packages/client/src/App.tsx": 541,
       "packages/client/src/cell/draw.ts": 216,
       "packages/client/src/cell/oceanLife.ts": 86,
       "packages/client/src/ui/RivalsView.tsx": 64,
@@ -43,7 +43,7 @@
       "packages/bots/src/human.ts › act": 3,
       "packages/bots/src/human.ts › simulateHuman": 276,
       "packages/bots/src/simulate.ts › simulate": 171,
-      "packages/client/src/App.tsx › App": 567,
+      "packages/client/src/App.tsx › App": 566,
       "packages/client/src/cell/draw.ts › drawScene": 382,
       "packages/client/src/cell/oceanLife.ts › drawOrganism": 43,
       "packages/client/src/cell/oceanLife.ts › drawPredator": 29,
@@ -89,7 +89,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 1907
+      "packages/client/src/theme/app.css": 1890
     }
   },
   "controles_a_construire": [
