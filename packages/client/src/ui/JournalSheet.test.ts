@@ -159,9 +159,13 @@ describe("l'espionnage dans les Récits (ADR 0146)", () => {
     const html = render([seen]);
     expect(html).toContain('data-kind="spy"');
     expect(html).toContain("Espionnage de ");
-    expect(html).toContain("Espionnage · il y a");
+    expect(html).toContain(`aria-label="il y a 1 min"`);
     expect(html).toContain(`Sa défense${NBSP}: 18.`);
     expect(html.match(/data-testid="journal-spy"/g)).toHaveLength(2);
+    // Les phrases ne se lisent qu'à voix haute (G-60) : à l'écran, des icônes et des chiffres.
+    expect(html).not.toMatch(/>[^<]*Sa défense/);
+    expect(html).not.toMatch(/>[^<]*Espionnage de/);
+    expect(html).toContain('data-testid="legend-open"');
     // Pas de combat : rien ne s'ouvre en images.
     expect(html).not.toContain('data-testid="journal-battle"');
     // Le filtre sur l'adversaire marche aussi depuis un espionnage.

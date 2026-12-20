@@ -1,0 +1,90 @@
+/*
+ * Les rapports en icônes (ADR 0146, G-60) : une icône, son chiffre en Plex Mono, rien d'autre ;
+ * le « ? » discret et sa légende, posée sur place, sans cadre dans un cadre (G-49). Chargé avec
+ * les Récits, hors du premier chargement.
+ */
+.fact {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.fact-part {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.fact-text {
+  font-family: var(--font-number);
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* Le niveau : une étiquette en pilule, le chiffre en Plex Mono (G-06). */
+.fact-level {
+  padding: 0 var(--space-2);
+  border: var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--gold);
+  font-family: var(--font-number);
+  font-size: var(--font-size-1);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* Le « ? » : un bouton icône discret, le trait en texte secondaire (G-10). */
+.legend-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.legend-button:hover,
+.legend-button[aria-expanded="true"] {
+  background: var(--raised);
+  color: var(--accent);
+}
+
+.legend {
+  padding: var(--space-3) 0;
+  border-top: var(--line);
+  border-bottom: var(--line);
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+  line-height: 1.35;
+}
+
+.legend-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend-list li {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.legend-icon {
+  display: grid;
+  place-items: center;
+  color: var(--icon);
+}
+
+.legend p {
+  margin: var(--space-3) 0 0;
+}

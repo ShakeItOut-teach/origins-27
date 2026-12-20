@@ -1,12 +1,18 @@
 import { battleAdvice } from "@o27/core";
 import type { Battle, PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
+import { battleDetail, detailIcons, detailRules } from "../game/battleDetail";
 import { battleKey } from "../game/battleKey";
-import { formatAway, translate } from "../game/text";
+import { factIcons, legendOf, line } from "../game/facts";
+import type { Fact } from "../game/facts";
+import { reportAgo } from "../game/reportFacts";
+import { reportTitle } from "../game/reportText";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { BattleDetail } from "./BattleDetail";
 import { BattleFoeAt } from "./BattleFoeAt";
-import { reportTitle } from "../game/reportText";
+import { FactView } from "./FactView";
+import { IconLegend, LegendButton, useLegend } from "./IconLegend";
 import { SheetFrame } from "./SheetFrame";
 
 interface Props {
@@ -22,13 +28,27 @@ interface Props {
     { readonly attacker: string; readonly defender: string; readonly title: string } | undefined;
 }
 
-/** Le rapport d'un combat, en entier : les deux camps, leurs forces, et la clé de l'issue. */
+/**
+ * Le rapport d'un combat, en entier : l'issue, la clé, les deux camps et leurs forces, en icônes
+ * et en chiffres (ADR 0146, G-60). Le « ? » ouvre la légende, avec les règles du combat.
+ */
 export function BattleSheet({ state, lang, report, onClose, names }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const battle = report.battle;
   const advice = battleAdvice(battle);
-  // La clé : la phrase qui dit pourquoi le combat a tourné ainsi.
-  const { key, tips } = battleKey(lang, battle, t);
+  const { key, gap, facts: tips } = battleKey(lang, battle, t);
+  const detail = battleDetail(lang, state, report, names);
+  const legend = useLegend();
+  const outcome: Fact = {
+    label: t(advice.won ? "battle.won" : "battle.lost"),
+    parts: [{ icon: line(advice.won ? "won" : "beaten") }],
+  };
+  const keyFact: Fact = { label: key, parts: [{ icon: line("key") }, ...gap] };
+  const icons = [
+    ...factIcons([outcome, keyFact, ...tips]),
+    ...(names === undefined && battle.foeAt !== undefined ? [line("place")] : []),
+    ...detailIcons(detail),
+  ];
 
   return (
     <SheetFrame
@@ -39,28 +59,29 @@ export function BattleSheet({ state, lang, report, onClose, names }: Props) {
     >
       <div className={`battle-verdict ${advice.won ? "is-won" : "is-lost"}`}>
         <strong data-testid="battle-outcome">
-          {advice.won ? t("battle.won") : t("battle.lost")}
+          <FactView fact={outcome} />
         </strong>
         <span>{names?.title ?? reportTitle(lang, state, report)}</span>
-        <span className="journal-time">
-          {t("reports.ago").replace("{t}", formatAway(state.now - report.at, lang))}
-        </span>
+        <FactView className="journal-time" fact={reportAgo(lang, state, report.at)} />
+        <LegendButton legend={legend} label={t("legend.open")} />
       </div>
+      <IconLegend legend={legend} label={t("legend.title")} entries={legendOf(lang, icons)}>
+        {detailRules(lang, battle, detail.simulated).map((rule) => (
+          <p key={rule}>{rule}</p>
+        ))}
+      </IconLegend>
 
       {names === undefined && (
         <BattleFoeAt lang={lang} battle={battle} at={report.at} onClose={onClose} />
       )}
       <section className="battle-key" data-testid="battle-key">
-        <h3>{t("battle.keyTitle")}</h3>
-        <p>{key}</p>
+        <FactView fact={keyFact} />
         {tips.map((tip) => (
-          <p key={tip} className="battle-tip" data-testid="battle-tip">
-            {tip}
-          </p>
+          <FactView key={tip.label} className="battle-tip" fact={tip} testId="battle-tip" />
         ))}
       </section>
 
-      <BattleDetail state={state} lang={lang} report={report} names={names} />
+      <BattleDetail lang={lang} detail={detail} />
     </SheetFrame>
   );
 }

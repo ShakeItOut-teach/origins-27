@@ -1,10 +1,10 @@
 import type { BattleTroop, Report } from "@o27/core";
-import type { TextKey } from "@o27/data";
-import { formatCount, formatSigned, translate } from "../game/text";
+import { formatCount, formatSigned } from "../game/text";
 import type { Lang } from "../game/text";
 import type { Story, StoryStep } from "../game/story";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { ResourceIcon, TroopIcon } from "./icons";
+import { LineIcon } from "./LineIcon";
 import { StoryFoeFace } from "./StoryFoeFace";
 import "./StoryScene.css";
 
@@ -39,13 +39,15 @@ function Foe({ story, big = false }: { story: Story; big?: boolean }) {
   );
 }
 
-/** Les deux forces face à face : la barre de chacun, et son chiffre. */
+/**
+ * Les deux forces face à face : la barre de chacun, et son chiffre. Votre camp à l'icône de votre
+ * cellule, l'autre à son portrait (ADR 0146, G-60) : aucun mot.
+ */
 function Duel({ lang, story }: { lang: Lang; story: Story }) {
-  const t = (key: TextKey): string => translate(lang, key);
   const most = Math.max(1, story.ours, story.foes);
   const rows = [
-    { id: "mine", label: t("story.duel.mine"), value: story.ours },
-    { id: story.foe.camp, label: t("story.duel.theirs"), value: story.foes },
+    { id: "mine", label: <LineIcon name="cell" size={20} />, value: story.ours },
+    { id: story.foe.camp, label: <StoryFoeFace foe={story.foe} />, value: story.foes },
   ];
   return (
     <span className="story-duel" data-testid="story-duel">

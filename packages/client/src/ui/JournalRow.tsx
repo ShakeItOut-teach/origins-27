@@ -2,21 +2,16 @@ import { rivalName } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { foeOf } from "../game/journal";
+import { reportAgo, reportGains, reportHead, turnbackFact } from "../game/reportFacts";
+import { hasBattle } from "../game/reportText";
+import type { BattleReport } from "../game/reportText";
+import { spyFacts } from "../game/spyText";
 import { storyFoe } from "../game/story";
-import { lostCells, storyWhen } from "../game/storyText";
-import { formatAmount, formatAway, translate } from "../game/text";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { ResourceIcon } from "./icons";
+import { FactView } from "./FactView";
 import { LineIcon } from "./LineIcon";
 import { StoryFoeFace } from "./StoryFoeFace";
-import { hasBattle, reportTitle, turnbackWhy } from "../game/reportText";
-import { spyLines } from "../game/spyText";
-import type { BattleReport } from "../game/reportText";
-
-/** Ce rapport raconte-t-il une perte de réserves plutôt qu'un gain ? */
-function isTaken(report: Report): boolean {
-  return !report.won && (report.kind === "defense" || report.kind === "leviathan");
-}
 
 export interface RowActions {
   /** Ouvre le récit d'un combat (ADR 0144). */
@@ -33,44 +28,31 @@ interface Props extends RowActions {
   readonly fresh?: boolean;
 }
 
-/** Ce qui a été gagné ou pris, et les cellules perdues. */
+/** Ce qui a été gagné ou pris, les cellules filles perdues : en icônes et en chiffres (G-60). */
 export function ReportGains({ report, lang }: { readonly report: Report; readonly lang: Lang }) {
-  const t = (key: TextKey): string => translate(lang, key);
-  const sign = isTaken(report) ? "−" : "+";
+  const facts = reportGains(lang, report);
+  if (facts.length === 0) return null;
   return (
     <span className="story-row-gains">
-      {(["sugar", "bricks", "proteins"] as const)
-        .filter((id) => report[id] > 0)
-        .map((id) => (
-          <span key={id}>
-            <ResourceIcon id={id} />
-            {sign}
-            {formatAmount(report[id], lang)}
-          </span>
-        ))}
-      {report.troops > 0 && <span>{lostCells(lang, report.troops)}</span>}
-      {report.lost > 0 && (
-        <span>
-          {formatAmount(report.lost, lang)} {t("reports.overflow")}
-        </span>
-      )}
+      {facts.map((fact) => (
+        <FactView key={fact.label} fact={fact} />
+      ))}
     </span>
   );
 }
 
 /**
- * Un rapport, sur une ligne (ADR 0144) : le portrait d'en face, ce qui s'est passé, quand, ce
- * qu'on y a gagné ou perdu. Un combat se touche : son récit s'ouvre, avec ce qu'on peut faire
- * ensuite. Un rapport sans combat dit tout sur sa ligne ; un espionnage, ce que la sonde a vu
- * (ADR 0146).
+ * Un rapport, sur une ligne (ADR 0144), en icônes et en chiffres (ADR 0146, G-60) : le portrait
+ * d'en face, la sorte du rapport et son issue, le nom, quand, ce qu'on y a gagné ou perdu. Un
+ * combat se touche : son récit s'ouvre, avec ce qu'on peut faire ensuite. Un rapport sans combat
+ * dit tout sur sa ligne ; un espionnage, ce que la sonde a vu.
  */
 export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
-  const ago = t("reports.ago").replace("{t}", formatAway(state.now - report.at, lang));
   const text = (
     <span className="story-row-text">
-      <strong className="story-row-title">{reportTitle(lang, state, report)}</strong>
-      <span className="story-row-time">{storyWhen(lang, report.kind, ago)}</span>
+      <FactView className="story-row-title" fact={reportHead(lang, state, report)} />
+      <FactView className="story-row-time" fact={reportAgo(lang, state, report.at)} />
       <ReportGains report={report} lang={lang} />
     </span>
   );
@@ -103,7 +85,7 @@ export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }
       </li>
     );
   }
-  const why = turnbackWhy(lang, report);
+  const why = turnbackFact(lang, report);
   const rival = foeOf(report);
   return (
     <li className={rowClass} data-testid="journal-row" data-kind={report.kind}>
@@ -111,15 +93,9 @@ export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }
         {text}
         {mark}
       </div>
-      {why !== null && (
-        <p className="story-row-note" data-testid="journal-turnback">
-          {why}
-        </p>
-      )}
-      {spyLines(lang, report).map((line) => (
-        <p key={line} className="story-row-note" data-testid="journal-spy">
-          {line}
-        </p>
+      {why !== null && <FactView className="story-row-note" fact={why} testId="journal-turnback" />}
+      {spyFacts(lang, report).map((fact) => (
+        <FactView key={fact.label} className="story-row-note" fact={fact} testId="journal-spy" />
       ))}
       {rival !== null && onFoe !== undefined && (
         <button

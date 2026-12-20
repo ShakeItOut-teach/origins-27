@@ -120,8 +120,8 @@ describe("le héros dans le récit (ADR 0146)", () => {
 describe("le niveau de la Paroi dans le récit (ADR 0146)", () => {
   it("la clé dit le niveau de la Paroi quand le rapport le garde", () => {
     const key = lines(held, "defense", "key");
-    expect(key).toContain(`Paroi niveau 3 et membrane${NBSP}: 13.`);
-    expect(key).toContain("Sans elles, la défense cédait.");
+    expect(key.join(" ")).toContain(`Paroi niveau 3 et membrane${NBSP}: 13.`);
+    expect(key.join(" ")).toContain("Sans elles, la défense cédait.");
   });
 
   it("au niveau 0, la membrane seule ; sans niveau, la ligne d'avant", () => {
@@ -131,7 +131,7 @@ describe("le niveau de la Paroi dans le récit (ADR 0146)", () => {
     };
     expect(lines(bare, "defense", "key")).toContain(`Membrane seule${NBSP}: 1.`);
     const key = lines(before(held), "defense", "key");
-    expect(key).toContain(`Membrane et Paroi${NBSP}: 13.`);
+    expect(key.join(" ")).toContain(`Membrane et Paroi${NBSP}: 13.`);
     expect(key.join(" ")).not.toMatch(/niveau/);
   });
 

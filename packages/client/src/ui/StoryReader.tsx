@@ -3,14 +3,18 @@ import type { TextKey } from "@o27/data";
 import { useEffect, useRef, useState } from "react";
 import { noteGesture } from "../game/gestures";
 import { onReducedMotionChange, reducedMotion } from "../game/motion";
-import { reportTitle } from "../game/reportText";
+import { battleDetail, detailIcons, detailRules } from "../game/battleDetail";
+import { factIcons, legendOf, line } from "../game/facts";
+import { reportAgo, reportHead } from "../game/reportFacts";
 import type { BattleReport } from "../game/reportText";
 import { stepAt, storyOf } from "../game/story";
-import { storyLines, storyWhen } from "../game/storyText";
-import { formatAway, translate } from "../game/text";
+import { STEP_ICON, storyFacts } from "../game/storyText";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { fillText } from "../game/researchTree";
 import { BattleDetail } from "./BattleDetail";
+import { FactView } from "./FactView";
+import { IconLegend, LegendButton, useLegend } from "./IconLegend";
 import { BattleFoeAt } from "./BattleFoeAt";
 import { Dialog } from "./Dialog";
 import { GlyphClose } from "./GlyphClose";
@@ -37,6 +41,8 @@ export function StoryReader({ state, lang, report, onClose, ...actions }: Props)
   const t = (key: TextKey): string => translate(lang, key);
   // Le récit d'un rapport ne change pas pendant qu'on le lit : calculé une fois.
   const [story] = useState(() => storyOf(state, report, report.battle));
+  const [detail] = useState(() => battleDetail(lang, state, report));
+  const legend = useLegend();
   const [index, setIndex] = useState(0);
   const [reading, setReading] = useState(false);
   const [still, setStill] = useState(reducedMotion);
@@ -58,8 +64,20 @@ export function StoryReader({ state, lang, report, onClose, ...actions }: Props)
     noteGesture("storyEnd");
   }, [last]);
 
-  const playing = !still && !reading && !last;
-  const lines = storyLines(lang, state, report, story, step);
+  const playing = !still && !reading && !legend.open && !last;
+  const facts = storyFacts(lang, state, report, story, step);
+  const head = reportHead(lang, state, report);
+  // La légende nomme chaque icône de l'écran : celles de toutes les images, et du détail (G-60).
+  const icons = [
+    ...factIcons([
+      head,
+      ...story.steps.flatMap((each) => storyFacts(lang, state, report, story, each)),
+    ]),
+    ...story.steps.map((each) => line(STEP_ICON[each])),
+    line("table"),
+    ...(report.battle.foeAt === undefined ? [] : [line("place")]),
+    ...detailIcons(detail),
+  ];
   return (
     <Dialog
       veilClassName="veil story-veil"
@@ -79,27 +97,31 @@ export function StoryReader({ state, lang, report, onClose, ...actions }: Props)
           />
           <header className="story-head">
             <div>
-              <h2 id={titleId}>{reportTitle(lang, state, report)}</h2>
-              <p className="story-when">
-                {storyWhen(
-                  lang,
-                  report.kind,
-                  t("reports.ago").replace("{t}", formatAway(state.now - report.at, lang)),
-                )}
-              </p>
+              <h2 id={titleId}>
+                <FactView fact={head} />
+              </h2>
+              <FactView className="story-when" fact={reportAgo(lang, state, report.at)} />
             </div>
+            <LegendButton legend={legend} label={t("legend.open")} />
             <GlyphClose label={t("action.close")} onClose={onClose} />
           </header>
+          <IconLegend legend={legend} label={t("legend.title")} entries={legendOf(lang, icons)}>
+            {detailRules(lang, report.battle, detail.simulated).map((rule) => (
+              <p key={rule}>{rule}</p>
+            ))}
+          </IconLegend>
           <StoryPlate lang={lang} report={report} story={story} index={index} onGo={go} />
           <div className="story-legend" aria-live="polite" data-testid="story-legend">
             <p className="story-step">
-              {t(`story.step.${step}`)}
+              <span role="img" aria-label={t(`story.step.${step}`)}>
+                <LineIcon name={STEP_ICON[step]} size={20} />
+              </span>
               <span className="story-position">
                 {fillText(t("story.position"), { i: index + 1, n: count })}
               </span>
             </p>
-            {lines.map((line) => (
-              <p key={line}>{line}</p>
+            {facts.map((fact) => (
+              <FactView key={fact.label} fact={fact} className="story-fact" />
             ))}
           </div>
           <details
@@ -111,8 +133,9 @@ export function StoryReader({ state, lang, report, onClose, ...actions }: Props)
             }}
           >
             <summary data-testid="story-detail">
-              <LineIcon name="table" size={20} />
-              {t("story.detail")}
+              <span role="img" aria-label={t("story.detail")}>
+                <LineIcon name="table" size={20} />
+              </span>
             </summary>
             <BattleFoeAt
               lang={lang}
@@ -121,7 +144,7 @@ export function StoryReader({ state, lang, report, onClose, ...actions }: Props)
               onClose={onClose}
               quiet
             />
-            <BattleDetail state={state} lang={lang} report={report} />
+            <BattleDetail lang={lang} detail={detail} />
           </details>
           <StoryNext state={state} lang={lang} report={report} onClose={onClose} {...actions} />
         </>

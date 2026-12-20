@@ -1,0 +1,55 @@
+import type { Fact, FactIcon, FactPart } from "../game/facts";
+import { LineIcon } from "./LineIcon";
+import { OrganelleGlyph } from "./OrganelleGlyph";
+import { TroopIcon } from "./TroopGlyph";
+import "./Facts.css";
+
+/**
+ * L'icône d'un fait (ADR 0146) : au trait pour l'interface (20 px, G-05), gravée pour ce qui vit,
+ * une cellule fille (24 px, dans une liste) ou la Paroi. Muette : le fait dit sa phrase.
+ */
+export function FactGlyph({ icon }: { readonly icon: FactIcon }) {
+  if (icon.kind === "line") return <LineIcon name={icon.name} size={20} />;
+  if (icon.kind === "troop") return <TroopIcon id={icon.id} size={24} />;
+  return <OrganelleGlyph id="wall" />;
+}
+
+/** Le niveau en pilule, le chiffre en Plex Mono (G-06). */
+export function FactLevel({ level }: { readonly level: number }) {
+  return <span className="fact-level">{String(level)}</span>;
+}
+
+function Part({ part }: { readonly part: FactPart }) {
+  return (
+    <span className="fact-part">
+      {part.icon !== undefined && <FactGlyph icon={part.icon} />}
+      {part.name !== undefined && <span className="fact-name">{part.name}</span>}
+      {part.text !== undefined && <span className="fact-text">{part.text}</span>}
+      {part.level !== undefined && <FactLevel level={part.level} />}
+    </span>
+  );
+}
+
+/**
+ * Un fait d'un rapport (ADR 0146, G-60) : des icônes et des chiffres à l'écran, sa phrase entière
+ * pour les lecteurs d'écran, jamais affichée.
+ */
+export function FactView(props: {
+  readonly fact: Fact;
+  readonly testId?: string;
+  readonly className?: string;
+}) {
+  const { fact } = props;
+  return (
+    <span
+      className={`fact${props.className === undefined ? "" : ` ${props.className}`}`}
+      role="img"
+      aria-label={fact.label}
+      data-testid={props.testId}
+    >
+      {fact.parts.map((part, index) => (
+        <Part key={index} part={part} />
+      ))}
+    </span>
+  );
+}

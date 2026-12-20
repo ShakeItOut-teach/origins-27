@@ -1,0 +1,172 @@
+/**
+ * Un rapport dit en icônes et en chiffres (ADR 0146, règle G-60) : chaque phrase devient un fait,
+ * une icône et son chiffre à l'écran, la phrase entière gardée pour les lecteurs d'écran. La
+ * légende de l'écran se tire des faits qu'il montre : chaque icône vue y est nommée, aucune autre.
+ */
+import type { ResourceId, TextKey, TroopId } from "@o27/data";
+import { fillText } from "./researchTree";
+import { formatCount, translate } from "./text";
+import type { Lang } from "./text";
+
+/** Les icônes au trait d'un rapport (`ui/LineIcon.tsx`) : chacune dit un seul rôle (G-04). */
+export type FactLine =
+  | ResourceId
+  | "attack"
+  | "defense"
+  | "won"
+  | "beaten"
+  | "cell"
+  | "cells"
+  | "fallen"
+  | "spared"
+  | "loot"
+  | "full"
+  | "spy"
+  | "total"
+  | "protection"
+  | "place"
+  | "gap"
+  | "key"
+  | "strike"
+  | "heroes"
+  | "ally"
+  | "share"
+  | "weakened"
+  | "harvest"
+  | "famine"
+  | "turnback"
+  | "approach"
+  | "clash"
+  | "homeward"
+  | "after"
+  | "table";
+
+/** Une icône d'un fait : au trait, ou la gravure d'une cellule fille, ou celle de la Paroi. */
+export type FactIcon =
+  | { readonly kind: "line"; readonly name: FactLine }
+  | { readonly kind: "troop"; readonly id: TroopId }
+  | { readonly kind: "wall" };
+
+/** Un morceau d'un fait : une icône, un chiffre, un nom propre, un niveau en pilule (G-06). */
+export interface FactPart {
+  readonly icon?: FactIcon;
+  /** Un chiffre, en Plex Mono. */
+  readonly text?: string;
+  /** Un nom propre (un rival, un héros), dans la police du texte. */
+  readonly name?: string;
+  readonly level?: number;
+}
+
+/** Ce que voit le joueur (`parts`) et ce qu'entend un lecteur d'écran (`label`, la phrase). */
+export interface Fact {
+  readonly label: string;
+  readonly parts: readonly FactPart[];
+}
+
+export const line = (name: FactLine): FactIcon => ({ kind: "line", name });
+export const troopIcon = (id: TroopId): FactIcon => ({ kind: "troop", id });
+export const WALL: FactIcon = { kind: "wall" };
+
+/** Ce que dit la légende pour chaque icône au trait : son nom, et ce que dit son chiffre. */
+const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
+  attack: "legend.attack",
+  defense: "legend.defense",
+  won: "legend.won",
+  beaten: "legend.beaten",
+  cell: "legend.cell",
+  cells: "legend.cells",
+  fallen: "legend.fallen",
+  spared: "legend.spared",
+  loot: "legend.loot",
+  full: "legend.full",
+  spy: "legend.spy",
+  total: "legend.total",
+  protection: "legend.protection",
+  place: "legend.place",
+  gap: "legend.gap",
+  key: "legend.key",
+  strike: "legend.strike",
+  heroes: "legend.heroes",
+  ally: "legend.ally",
+  share: "legend.share",
+  weakened: "legend.weakened",
+  harvest: "legend.harvest",
+  famine: "legend.famine",
+  turnback: "legend.turnback",
+  approach: "story.step.approach",
+  clash: "story.step.clash",
+  homeward: "story.step.return",
+  after: "story.step.after",
+  table: "story.detail",
+};
+
+const RESOURCES: readonly string[] = ["sugar", "bricks", "proteins"];
+
+function isResource(name: FactLine): name is ResourceId {
+  return RESOURCES.includes(name);
+}
+
+/** Une ligne de la légende : l'icône (ou une pilule de niveau) et ce qu'elle veut dire. */
+export interface LegendEntry {
+  readonly id: string;
+  readonly icon: FactIcon | null;
+  readonly text: string;
+}
+
+function iconId(icon: FactIcon): string {
+  if (icon.kind === "line") return icon.name;
+  return icon.kind === "troop" ? `troop-${icon.id}` : "wall";
+}
+
+function iconText(lang: Lang, icon: FactIcon, t: (key: TextKey) => string): string {
+  if (icon.kind === "wall") return t("battle.line.wall");
+  if (icon.kind === "troop") return t(`troop.${icon.id}.name`);
+  if (isResource(icon.name)) return t(`resource.${icon.name}`);
+  return translate(lang, LEGEND[icon.name]);
+}
+
+/**
+ * La légende d'un écran : chaque icône qu'il montre, une fois, dans l'ordre où elle paraît, puis
+ * la pilule du niveau s'il y en a une. `t` traduit avec les mots de la terre ferme s'il le faut.
+ */
+export function legendOf(
+  lang: Lang,
+  icons: readonly (FactIcon | "level")[],
+  t: (key: TextKey) => string = (key) => translate(lang, key),
+): LegendEntry[] {
+  const entries = new Map<string, LegendEntry>();
+  for (const icon of icons) {
+    if (icon === "level") continue;
+    const id = iconId(icon);
+    if (!entries.has(id)) entries.set(id, { id, icon, text: iconText(lang, icon, t) });
+  }
+  const found = [...entries.values()];
+  return icons.includes("level")
+    ? [...found, { id: "level", icon: null, text: t("label.level") }]
+    : found;
+}
+
+/** Les icônes et les niveaux montrés par ces faits, dans l'ordre. */
+export function factIcons(facts: readonly Fact[]): (FactIcon | "level")[] {
+  return facts.flatMap((fact) =>
+    fact.parts.flatMap((part) => [
+      ...(part.icon === undefined ? [] : [part.icon]),
+      ...(part.level === undefined ? [] : ["level" as const]),
+    ]),
+  );
+}
+
+/** « +12 », « −3 », « 0 » : un chiffre signé, ses signes pris aux textes (F-07). */
+export function signed(
+  lang: Lang,
+  value: number,
+  text = formatCount(Math.abs(value), lang),
+): string {
+  if (value === 0) return text;
+  return fillText(translate(lang, value > 0 ? "amount.plus" : "amount.minus"), { n: text });
+}
+
+/** « 12 % » : un pour cent, l'espace insécable venue des textes. */
+export function percent(lang: Lang, value: number): string {
+  return fillText(translate(lang, "stats.percent"), { n: formatCount(value, lang) });
+}
