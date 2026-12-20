@@ -10,7 +10,7 @@ import {
   targetAct,
   targetName,
 } from "./cutTargets";
-import { toCell } from "./cutLayout";
+import { toCell, apart } from "./cutLayout";
 import { cutScene, targetAt } from "./cutScene";
 import { cutTrips } from "./cutTrips";
 
@@ -125,7 +125,16 @@ describe("les sorties sur la coupe", () => {
     for (const { target, at } of scene.placed) {
       if (target.kind !== "rival") continue;
       const back = toCell(scene.frame, at);
-      expect(cellDistance(back, target.rival)).toBeLessThanOrEqual(5);
+      expect(cellDistance(back, target.rival)).toBeLessThanOrEqual(8);
+    }
+  });
+
+  it("aucune cible n'en touche une autre, ni votre cellule, et aucune n'est retirée", () => {
+    const scene = cutScene(ocean, WORLD);
+    expect(scene.placed).toHaveLength(cutShown(ocean, WORLD, []).length);
+    const all = [{ u: 0, r: scene.frame.r0 }, ...scene.placed.map((entry) => entry.at)];
+    for (const [index, one] of all.entries()) {
+      for (const other of all.slice(index + 1)) expect(apart(one, other)).toBe(true);
     }
   });
 

@@ -2,7 +2,7 @@ import type { PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import type { CutBand, Point } from "../game/cutLayout";
 import type { CutCamera } from "../game/useCutCamera";
-import { zoomLevel } from "../game/cutZoom";
+import { rulerTicks, zoomLevel } from "../game/cutZoom";
 import type { MapFilter } from "../game/mapFilter";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -54,6 +54,11 @@ export function CutControls(props: {
           onGo={camera.goR}
           onZoomIn={camera.zoomIn}
           onZoomOut={camera.zoomOut}
+          ticks={rulerTicks(
+            (camera.view.top - camera.you.y) / camera.k,
+            camera.view.height / camera.k,
+            camera.k,
+          ).map((tick) => ({ y: tick.at * camera.view.height, value: tick.value }))}
         />
       )}
       <div

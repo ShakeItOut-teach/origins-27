@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   DROP_HALF,
   cutBands,
+  apart,
   dropSpots,
   planeFrame,
   planePx,
@@ -89,13 +90,13 @@ describe("les zones de la coupe", () => {
 
 describe("les cibles sans case", () => {
   it("se posent autour de vous, à l'écart des autres et de vous", () => {
-    const taken = [{ u: 4, r: ocean.r0 }];
+    const taken = [{ u: 7, r: ocean.r0 }];
     const spots = dropSpots(ocean, taken, 6);
     expect(spots).toHaveLength(6);
     const all = [{ u: 0, r: ocean.r0 }, ...taken, ...spots];
     for (const [index, spot] of all.entries()) {
       for (const other of all.slice(index + 1)) {
-        expect(Math.hypot(spot.u - other.u, spot.r - other.r)).toBeGreaterThanOrEqual(3.5);
+        expect(apart(spot, other)).toBe(true);
       }
     }
   });
@@ -106,10 +107,10 @@ describe("deux cibles sur des cases voisines", () => {
     const at = { u: 6, r: ocean.r0 };
     const [first, second, third] = spreadOut(ocean, [at, at, { u: 0.5, r: ocean.r0 }]);
     expect(first).toEqual(at);
-    const gap = (a = at, b = at) => Math.hypot(a.u - b.u, a.r - b.r);
-    expect(gap(first, second)).toBeGreaterThanOrEqual(4.99);
-    expect(gap(second, at)).toBeLessThanOrEqual(10);
-    expect(gap(third, { u: 0, r: ocean.r0 })).toBeGreaterThanOrEqual(4.99);
+    expect(apart(at, second ?? at)).toBe(true);
+    expect(Math.hypot((second?.u ?? 0) - at.u, (second?.r ?? 0) - at.r)).toBeLessThanOrEqual(12);
+    expect(apart(third ?? at, { u: 0, r: ocean.r0 })).toBe(true);
+    expect(apart(third ?? at, second ?? at)).toBe(true);
   });
 });
 

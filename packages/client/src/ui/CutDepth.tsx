@@ -7,7 +7,9 @@ import { LineIcon } from "./LineIcon";
 
 /**
  * La jauge des zones, au bord droit de la coupe : une case par zone, dans son eau, la vôtre
- * marquée. Toucher une zone y mène (son nom est dit à voix haute). Au-dessus et au-dessous, le
+ * marquée. Toucher une zone y mène (son nom est dit à voix haute). À côté, les graduations de la
+ * règle en hauteur : la jauge part du haut de la coupe, ce qui sort entre les boutons est caché par
+ * eux, jamais posé sur l'eau. Au-dessus et au-dessous, le
  * zoom (repris de l'ancienne carte, ADR 0143) : le pincement et Ctrl + molette en sont les
  * raccourcis, les touches + et − aussi.
  */
@@ -18,6 +20,8 @@ export function CutDepth(props: {
   /** S'approcher (> 1) ou reculer (< 1) ; `null` au bout du zoom de ce côté. */
   readonly onZoomIn: (() => void) | null;
   readonly onZoomOut: (() => void) | null;
+  /** Les graduations de la hauteur : à combien de points du haut de la coupe, et leur nombre. */
+  readonly ticks: readonly { readonly y: number; readonly value: number }[];
 }) {
   const t = translate.bind(null, props.lang);
   return (
@@ -44,6 +48,16 @@ export function CutDepth(props: {
             />
           );
         })}
+        {props.ticks.map((tick) => (
+          <span
+            key={tick.y}
+            className="cut-ruler-down"
+            aria-hidden="true"
+            style={{ top: `calc(${String(tick.y)}px - var(--touch) - var(--space-1))` }}
+          >
+            {String(tick.value)}
+          </span>
+        ))}
       </div>
       <ZoomButton
         name={t("action.zoomOut")}

@@ -1,8 +1,23 @@
 import { describe, expect, it } from "vitest";
+import { ROOM } from "./cutLayout";
 import { ZOOM, anchoredScroll, rulerTicks, zoomBy, zoomFloor, zoomLevel } from "./cutZoom";
 
 /** Le zoom et la règle de la coupe (ADR 0143), repris de l'ancienne carte de l'océan. */
 describe("le zoom de la coupe", () => {
+  it("à chaque recul, l'écart entre deux cibles tient leur dessin : rien ne se touche", () => {
+    // En points : de près, la gravure et son nom ; plus loin, la gravure ; de loin, un point.
+    const drawn = {
+      near: { width: 160, height: 132 },
+      mid: { width: 52, height: 52 },
+      far: { width: 12, height: 12 },
+    };
+    for (let k = 3; k <= ZOOM.max; k += 0.25) {
+      const size = drawn[zoomLevel(k)];
+      expect(ROOM.u * k).toBeGreaterThanOrEqual(size.width);
+      expect(ROOM.r * k).toBeGreaterThanOrEqual(size.height);
+    }
+  });
+
   it("on ne s'approche ni ne recule au-delà des bornes", () => {
     const floor = zoomFloor(700, 140);
     expect(floor).toBe(5);

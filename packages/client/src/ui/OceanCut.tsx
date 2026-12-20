@@ -88,7 +88,7 @@ export function OceanCut(props: Props) {
   };
   return (
     <section
-      className="cut"
+      className={`cut${show.world ? " is-ocean" : ""}`}
       data-testid="map"
       aria-label={translate(lang, "cut.label")}
       hidden={hidden}

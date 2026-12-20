@@ -120,16 +120,33 @@ export function zoneAtR(bands: readonly CutBand[], r: number): number {
   return band?.zone ?? bands[bands.length - 1]?.zone ?? 0;
 }
 
-/** L'écart, en cases, qu'une cible laisse autour d'elle : sa gravure et son étiquette. */
-const ROOM = 5;
-/** Les cercles où l'on cherche une place libre, en écarts, et les directions essayées sur chacun. */
-const SEARCH = [0, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6] as const;
-const TURNS = 12;
+/**
+ * L'écart, en cases, qu'une cible laisse autour d'elle : plus large de côté, où son étiquette
+ * déborde, qu'en hauteur. Avec les reculs de `cutZoom.ts`, deux gravures (et deux noms, de près)
+ * ne se touchent à aucun zoom.
+ */
+export const ROOM = { u: 6, r: 4.5 } as const;
+/** Les ellipses où l'on cherche une place libre, en écarts, et les directions essayées sur chacune. */
+const SEARCH = [0, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8] as const;
+const TURNS = 16;
+
+/** `true` si ces deux points laissent l'écart entre eux. */
+export function apart(one: PlanePoint, other: PlanePoint): boolean {
+  return ((one.u - other.u) / ROOM.u) ** 2 + ((one.r - other.r) / ROOM.r) ** 2 >= 0.999;
+}
 
 interface Within {
   readonly rFrom: number;
   readonly rTo: number;
+  readonly uMin: number;
+  readonly uMax: number;
 }
+
+const inside = (spot: PlanePoint, within: Within): boolean =>
+  spot.r >= within.rFrom + 1.5 &&
+  spot.r <= within.rTo - 1.5 &&
+  spot.u >= within.uMin + 2 &&
+  spot.u <= within.uMax - 2;
 
 /** La place libre la plus proche de ce point : loin de celles déjà prises, dans ces bords. */
 function freeSpot(point: PlanePoint, used: readonly PlanePoint[], within: Within): PlanePoint {
@@ -137,13 +154,10 @@ function freeSpot(point: PlanePoint, used: readonly PlanePoint[], within: Within
     for (let turn = 0; turn < (ring === 0 ? 1 : TURNS); turn += 1) {
       const angle = (turn / TURNS) * 2 * Math.PI - Math.PI / 2;
       const spot = {
-        u: point.u + Math.cos(angle) * ring * ROOM,
-        r: point.r + Math.sin(angle) * ring * ROOM,
+        u: point.u + Math.cos(angle) * ring * ROOM.u,
+        r: point.r + Math.sin(angle) * ring * ROOM.r,
       };
-      if (spot.r < within.rFrom + 1.5 || spot.r > within.rTo - 1.5) continue;
-      if (used.every((other) => Math.hypot(other.u - spot.u, other.r - spot.r) >= ROOM)) {
-        return spot;
-      }
+      if (inside(spot, within) && used.every((other) => apart(other, spot))) return spot;
     }
   }
   return point;
@@ -158,8 +172,12 @@ export function dropSpots(
   frame: PlaneFrame,
   taken: readonly PlanePoint[],
   count: number,
-  within: Within = { rFrom: frame.rTop, rTo: frame.rBottom },
+  zone: { readonly rFrom: number; readonly rTo: number } = {
+    rFrom: frame.rTop,
+    rTo: frame.rBottom,
+  },
 ): PlanePoint[] {
+  const within = { ...zone, uMin: frame.uMin, uMax: frame.uMax };
   const used = [{ u: 0, r: frame.r0 }, ...taken];
   const spots: PlanePoint[] = [];
   for (let index = 0; index < count; index += 1) {
@@ -177,7 +195,7 @@ export function dropSpots(
  */
 export function spreadOut(frame: PlaneFrame, points: readonly PlanePoint[]): PlanePoint[] {
   const used: PlanePoint[] = [{ u: 0, r: frame.r0 }];
-  const open = { rFrom: frame.rTop - ROOM, rTo: frame.rBottom + ROOM };
+  const open = { rFrom: frame.rTop, rTo: frame.rBottom, uMin: frame.uMin, uMax: frame.uMax };
   return points.map((point) => {
     const spot = freeSpot(point, used, open);
     used.push(spot);

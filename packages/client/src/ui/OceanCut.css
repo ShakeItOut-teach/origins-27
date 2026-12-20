@@ -10,7 +10,16 @@
   bottom: var(--tabs-room);
   left: var(--tabs-side);
   z-index: 6;
+  /* Dans l'océan, la bande du haut (légende, règle) et la colonne de droite (jauge, zoom) sont à
+     elles : rien de la coupe ne passe dessous. */
+  --cut-strip: calc(var(--touch) + 2 * var(--space-1));
+  --cut-side: calc(var(--touch) + var(--space-1));
   background: var(--night);
+}
+
+.cut.is-ocean .cut-scroll {
+  top: var(--cut-strip);
+  right: var(--cut-side);
 }
 
 .cut[hidden] {

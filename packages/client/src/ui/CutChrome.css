@@ -60,7 +60,7 @@
 /* La légende, repliable, en haut à gauche. */
 .cut-legend {
   position: absolute;
-  top: var(--space-2);
+  top: var(--space-1);
   left: var(--space-2);
   z-index: 8;
   max-width: 236px;
@@ -111,7 +111,7 @@
 /* La jauge des zones, au bord droit : une case par zone, la vôtre marquée ; le zoom à ses bouts. */
 .cut-depth {
   position: absolute;
-  top: calc(var(--touch) + var(--space-4));
+  top: var(--cut-strip);
   right: var(--space-1);
   bottom: calc(52px + 2 * var(--space-3) + var(--dock-room, 0px));
   z-index: 8;
@@ -123,25 +123,36 @@
 }
 
 .cut-depth-zones {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: 3px;
-  width: 24px;
+  width: 100%;
+  overflow: clip;
 }
 
+/* Toute la largeur se touche ; l'eau de la zone n'en est que le bord droit. */
 .cut-depth-zone {
   position: relative;
   flex-basis: 0;
   min-height: 12px;
   padding: 0;
   border: 0;
-  border-radius: 3px;
-  background: var(--cut-field);
+  background: none;
   cursor: pointer;
 }
 
-.cut-depth-zone.is-mine {
+.cut-depth-zone::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 14px;
+  border-radius: 3px;
+  background: var(--cut-field);
+}
+
+.cut-depth-zone.is-mine::after {
   outline: 3px solid var(--accent);
   outline-offset: -3px;
 }
@@ -166,7 +177,10 @@
 /* La règle : la distance à votre cellule, au bord haut et au bord droit, un cran et un nombre. */
 .cut-ruler {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: var(--cut-side);
+  left: 0;
+  height: var(--cut-strip);
   z-index: 7;
   pointer-events: none;
   color: var(--text-soft);
@@ -183,15 +197,18 @@
 }
 
 .cut-ruler-across {
-  top: var(--space-1);
+  top: 50%;
   flex-direction: column;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
 }
 
 .cut-ruler-down {
-  right: calc(var(--touch) + var(--space-2));
+  right: 18px;
   flex-direction: row-reverse;
+  color: var(--text-soft);
+  font: 500 var(--font-size-1) var(--font-number);
   transform: translateY(-50%);
+  pointer-events: none;
 }
 
 .cut-ruler-across::before,

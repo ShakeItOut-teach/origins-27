@@ -16,10 +16,13 @@ export const ZOOM_STEP = 1.5;
 /** Ce que la coupe montre à ce recul : gravures et noms, gravures seules, ou des points. */
 export type ZoomLevel = "near" | "mid" | "far";
 
-/** En deçà, les gravures se serreraient ; au-delà, les noms se chevaucheraient. */
-const NEAR = 24;
-/** En deçà, une cible est trop petite pour le doigt : un point, qu'on ne touche pas. */
-const MID = 9;
+/**
+ * De près, gravure (76 points) et nom (près de 200 points de large) : il faut l'écart des cibles
+ * (`ROOM` de `cutLayout.ts`, 6 cases de côté, 4,5 en hauteur) à 30 points par case au moins.
+ */
+const NEAR = 30;
+/** Plus loin, la gravure seule (48 points) : 4,5 cases × 12 points. En deçà, un point. */
+const MID = 12;
 
 /** Le recul le plus grand : toute la hauteur de la coupe dans l'écran. */
 export function zoomFloor(height: number, cases: number): number {
