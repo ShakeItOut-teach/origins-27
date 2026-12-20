@@ -230,7 +230,7 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
     expect(raider.closing.power * 100).toBeGreaterThan(farmer.closing.power * 125);
   });
 
-  it("le pilleur a tout au rang 20 vers le jour 23 (ADR 0145), le récolteur après lui", () => {
+  it("le pilleur a tout au rang 20 aux jours 21 à 24 (ADR 0145), le récolteur après lui", () => {
     const done = (days: typeof raider.days) =>
       days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length)?.day;
     // Jours 24 (graines 7 et 1) avant les accélérateurs des coffres, 18 après la fusion de
@@ -238,6 +238,7 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
     // butin paie d'abord son armée, puis plus de recherches que le présent (ADR 0145). « tant
     // mieux pour les super actifs pilleurs » (propriétaire, 19/12/2026).
     expect(done(raider.days)).toBeGreaterThanOrEqual(21);
+    // Jusqu'au jour 24 : « Oui j'accepte » (propriétaire, 20/12/2026).
     expect(done(raider.days)).toBeLessThanOrEqual(24);
     // Le récolteur n'y arrivait jamais ; avec les coffres et les recherches, aux jours 25 et 26
     // (ou jamais), toujours après le pilleur.
@@ -268,12 +269,13 @@ describe("le joueur qui vient quatre fois par jour (ADR 0141)", () => {
     slot: 4,
   });
 
-  it("il a tout au rang 20 et sort des eaux avant la fermeture (ADR 0141, ADR 0145)", () => {
+  it("il a tout au rang 20 aux jours 19 à 23 et sort des eaux avant la fermeture (ADR 0141, ADR 0145)", () => {
     // Jours 24 à 26 avec l'ADR 0141 seul. Les coffres (ADR 0139) lui donnent autant d'accélérateurs
     // et de ressources qu'au joueur assidu : jour 21 après la fusion, 20 à 21 dans neuf mondes
     // avec les recherches à vingt niveaux, qu'il paie moins souvent (ADR 0145). Il finit donc
-    // avant le joueur assidu : question posée au propriétaire, signalée dans l'ADR 0145.
+    // avant le joueur assidu, ce que le propriétaire accepte (ADR 0145).
     const done = four.days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length)?.day;
+    // Dès le jour 19 : « Oui j'accepte » (propriétaire, 20/12/2026).
     expect(done).toBeGreaterThanOrEqual(19);
     expect(done).toBeLessThanOrEqual(23);
     expect(four.milestones["sortie des eaux"]).toBeLessThanOrEqual(27);
