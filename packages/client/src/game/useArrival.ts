@@ -51,7 +51,9 @@ export function useArrival(input: ArrivalInput): ArrivalView {
   const covered = cover && needsArrival(state);
   const here = covered ? null : input.here;
   const [met, setMet] = useState<readonly Tab[] | null>(null);
-  const memory = useRef(readArrival(window.localStorage));
+  // La mémoire de l'arrivée se lit une seule fois, au premier rendu (F-16).
+  const [remembered] = useState(() => readArrival(window.localStorage));
+  const memory = useRef(remembered);
 
   // Les onglets vus se lisent une fois la partie arrivée : une partie neuve n'en a vu aucun.
   useEffect(() => {
