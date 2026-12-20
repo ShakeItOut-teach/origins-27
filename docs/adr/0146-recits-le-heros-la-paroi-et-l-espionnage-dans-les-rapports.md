@@ -78,3 +78,8 @@ Dans `packages/core/src/` : `types/combat.ts`, `types/events.ts`, `types/state.t
 `packages/data/src/report-ids.ts`. `packages/server/src/war.test.ts`, `buildings.test.ts`,
 `service.test.ts`. `supabase/tests/acces.sql`. `docs/regles/dette.json`, qui baisse : `versus.ts`
 perd quatre lignes au-dessus du plafond, et `resolveDuel` trois.
+Dans `packages/client/src/` : `game/story.ts`, `game/storyText.ts`, `game/spyText.ts`,
+`game/reportText.ts`, `game/journal.ts`, `ui/JournalRow.tsx`, et les tests
+`game/story-data.test.ts`, `game/story.test.ts`, `ui/JournalSheet.test.ts`. Dans
+`packages/data/src/i18n/` : `fr/stories.ts`, `en/stories.ts`, `fr/heroes.ts`, `en/heroes.ts`,
+`fr.ts`, `en.ts`.

@@ -10,7 +10,7 @@ import { formatCoords } from "./coords";
 import type { BattleReport } from "./reportText";
 import { landWordKey } from "./eventNames";
 import { fillText } from "./researchTree";
-import type { Story, StoryStep } from "./story";
+import type { Story, StoryHero, StoryStep } from "./story";
 import { formatAmount, formatCount, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -73,6 +73,15 @@ function approach(ctx: Ctx): string[] {
   return lines;
 }
 
+/** Un héros nommé : son nom, son niveau, ce qu'il a ajouté (ADR 0146). */
+function heroLine(ctx: Ctx, key: TextKey, hero: StoryHero): string {
+  return fillText(ctx.t(key), {
+    hero: ctx.t(`hero.${hero.hero}.name`),
+    level: ctx.n(hero.level),
+    p: ctx.n(hero.percent),
+  });
+}
+
 function clash(ctx: Ctx): string[] {
   const { story, t, n } = ctx;
   const key =
@@ -81,7 +90,38 @@ function clash(ctx: Ctx): string[] {
       : story.side === "defense"
         ? "story.clash.defense"
         : "story.clash.attack";
-  return [fillText(t(key), { a: n(story.attack), d: n(story.defense) })];
+  const lines = [fillText(t(key), { a: n(story.attack), d: n(story.defense) })];
+  // Le héros d'en face, si le rapport le garde : en défense, celui qui menait l'attaque.
+  const foe = story.foeHero;
+  if (foe !== null && (story.side === "raid" || story.side === "defense")) {
+    lines.push(heroLine(ctx, `story.clash.foeHero.${story.side}`, foe));
+  }
+  return lines;
+}
+
+/** Ce que comptaient la membrane et la Paroi, avec le niveau de la Paroi quand le rapport le sait. */
+function wallLines(ctx: Ctx, wall: NonNullable<Story["wall"]>): string[] {
+  const { t, n } = ctx;
+  const v = n(wall.value);
+  if (wall.level === null) {
+    const line = t(landWordKey(onLand(ctx.state), "battle.line.wall"));
+    return [
+      fillText(t("story.key.wall"), { line, v }),
+      ...(wall.needed ? [t("story.key.wallNeeded")] : []),
+    ];
+  }
+  if (wall.level === 0) {
+    return [
+      fillText(t("story.key.membrane"), { v }),
+      ...(wall.needed ? [t("story.key.membraneNeeded")] : []),
+    ];
+  }
+  const head = fillText(t("story.key.wallLevel"), {
+    wall: t("organelle.wall.name"),
+    level: n(wall.level),
+    v,
+  });
+  return [head, ...(wall.needed ? [t("story.key.wallNeeded")] : [])];
 }
 
 /** La clé : la phrase du rapport de combat, ce qui a pesé, et ce qui aurait suffi. */
@@ -100,10 +140,10 @@ function key(ctx: Ctx): string[] {
     );
     if (decisive.needed) lines.push(t(`story.key.decisiveNeeded.${form}`));
   }
-  if (story.wall !== null) {
-    const line = t(landWordKey(onLand(ctx.state), "battle.line.wall"));
-    lines.push(fillText(t("story.key.wall"), { line, v: n(story.wall.value) }));
-    if (story.wall.needed) lines.push(t("story.key.wallNeeded"));
+  if (story.wall !== null) lines.push(...wallLines(ctx, story.wall));
+  // Le héros du joueur, seulement si le rapport le garde (ADR 0146).
+  if (story.hero !== null && (story.side === "raid" || story.side === "defense")) {
+    lines.push(heroLine(ctx, `story.key.hero.${story.side}`, story.hero));
   }
   return [...lines, ...tips];
 }

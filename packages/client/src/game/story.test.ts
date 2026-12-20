@@ -123,7 +123,7 @@ describe("le récit d'un combat", () => {
     const held = report("defense", defenseHeld);
     const story = storyOf(state(), held, defenseHeld);
     expect(story.decisive).toBeNull();
-    expect(story.wall).toEqual({ value: 24, needed: true });
+    expect(story.wall).toEqual({ value: 24, needed: true, level: null });
     const lines = storyLines("fr", state(), held, story, "key");
     expect(lines).toContain(`Membrane et Paroi${NBSP}: 24.`);
     expect(lines).toContain("Sans elles, la défense cédait.");

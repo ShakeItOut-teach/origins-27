@@ -14,6 +14,7 @@ export function reportTitle(lang: Lang, state: PlayerState, report: Report): str
     case "raid":
     case "defense":
     case "escort":
+    case "spy":
       return t(`reports.${report.kind}.${outcome}`).replace(
         "{name}",
         rivalName(state, report.who) || t("reports.someone"),

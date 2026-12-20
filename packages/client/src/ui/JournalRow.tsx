@@ -10,6 +10,7 @@ import { ResourceIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
 import { StoryFoeFace } from "./StoryFoeFace";
 import { hasBattle, reportTitle, turnbackWhy } from "../game/reportText";
+import { spyLines } from "../game/spyText";
 import type { BattleReport } from "../game/reportText";
 
 /** Ce rapport raconte-t-il une perte de réserves plutôt qu'un gain ? */
@@ -60,7 +61,8 @@ export function ReportGains({ report, lang }: { readonly report: Report; readonl
 /**
  * Un rapport, sur une ligne (ADR 0144) : le portrait d'en face, ce qui s'est passé, quand, ce
  * qu'on y a gagné ou perdu. Un combat se touche : son récit s'ouvre, avec ce qu'on peut faire
- * ensuite. Un rapport sans combat dit tout sur sa ligne.
+ * ensuite. Un rapport sans combat dit tout sur sa ligne ; un espionnage, ce que la sonde a vu
+ * (ADR 0146).
  */
 export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
@@ -114,6 +116,11 @@ export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }
           {why}
         </p>
       )}
+      {spyLines(lang, report).map((line) => (
+        <p key={line} className="story-row-note" data-testid="journal-spy">
+          {line}
+        </p>
+      ))}
       {rival !== null && onFoe !== undefined && (
         <button
           type="button"
