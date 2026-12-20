@@ -138,10 +138,24 @@
   font-weight: 600;
 }
 
-/* Un héros pas encore trouvé : sa silhouette, rien de plus. */
+/*
+ * Un héros pas encore trouvé : sa silhouette noire, très floutée, dont on devine à peine la forme,
+ * et le cadenas net par-dessus. « Un flou très fort et le héros en noir, on décrit a peine la futur
+ * forme pour le héros non decouvert » (propriétaire, 20/12/2026), après « Tant qu'on a pas unlcok le héros, leurs images sont très floutees », puis « Non je veux qu'elles soient floues les images tant que c'est pas debloqué. Cadenas en plus c'est bien » (propriétaire, 20/12/2026).
+ */
 .is-unknown .hero-paper img {
-  filter: brightness(0);
-  opacity: 0.35;
+  filter: brightness(0) blur(var(--hero-unknown-blur));
+  opacity: 0.7;
+}
+
+/* Le cadenas, au centre de la silhouette : au trait, rien autour (G-07, G-30). */
+.hero-lock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--on-light);
+  pointer-events: none;
 }
 
 .is-unknown .hero-rarity-tag,
@@ -150,6 +164,7 @@
 }
 
 .hero-medal {
+  position: relative;
   display: block;
   flex: none;
   width: var(--touch);

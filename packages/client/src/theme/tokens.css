@@ -266,4 +266,8 @@
   /* La hauteur de l'en-tête, avant qu'elle soit mesurée (game/useRoom.ts) : la ligne de la zone
      et des boutons, puis une ligne de pastilles. */
   --counters-room: calc(max(var(--space-2), env(safe-area-inset-top)) + 44px + 41px);
+  /* Le seul flou permis hors du lavis (G-30) : le héros pas encore découvert, en noir, dont on
+     devine à peine la forme (ui/Heroes.css). « Un flou très fort et le héros en noir, on décrit
+     a peine la futur forme pour le héros non decouvert » (propriétaire, 20/12/2026). */
+  --hero-unknown-blur: 5px;
 }

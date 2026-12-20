@@ -66,8 +66,9 @@ export function seasonDatesIn(world: World): void {
       expect(present.place).toBeLessThanOrEqual(50);
     });
 
-    it("le grand pilleur a tout au rang 20 aux jours 22 à 24 (ADR 0145) et sort parmi les dix premiers", () => {
+    it("le grand pilleur a tout au rang 20 aux jours 21 à 24 (ADR 0145) et sort parmi les dix premiers", () => {
       expect(allMaxed(raider.report)).toBeGreaterThanOrEqual(21);
+      // Jusqu'au jour 24 : « Oui j'accepte » (propriétaire, 20/12/2026).
       expect(allMaxed(raider.report)).toBeLessThanOrEqual(24);
       expect(raider.report.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(23);
       expect(raider.report.milestones["sortie des eaux"]).toBeLessThanOrEqual(25);
@@ -75,7 +76,8 @@ export function seasonDatesIn(world: World): void {
       expect(raider.place).toBeLessThanOrEqual(10);
     });
 
-    it("le joueur qui vient quatre fois par jour a tout au rang 20 aux jours 20 à 22 (ADR 0145) et sort avant la fermeture", () => {
+    it("le joueur qui vient quatre fois par jour a tout au rang 20 aux jours 19 à 23 (ADR 0145) et sort avant la fermeture", () => {
+      // Dès le jour 19 : « Oui j'accepte » (propriétaire, 20/12/2026).
       expect(allMaxed(four.report)).toBeGreaterThanOrEqual(19);
       expect(allMaxed(four.report)).toBeLessThanOrEqual(23);
       expect(four.report.milestones["sortie des eaux"]).toBeLessThanOrEqual(27);

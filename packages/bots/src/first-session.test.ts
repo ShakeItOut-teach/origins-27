@@ -83,7 +83,9 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
       expect(map).toBeLessThanOrEqual(5 * 60);
       expect(hunt).toBeLessThanOrEqual(FIRST_MINUTES_SECONDS);
     }
-  });
+    // Plusieurs mondes joués chacun sur vingt minutes : 2 s seul, plus de 5 s quand toute la suite
+    // tourne avec d'autres vérifications sur la machine. On garde tous les mondes ; on attend plus.
+  }, 20_000);
 
   it("sans récolte, jamais plus de 3 minutes sans chantier dans les 20 premières minutes", () => {
     // Le prix du Noyau 2 vient du moteur (`levelCost`, ADR 0140) : 120 ATP et 40 lipides.

@@ -237,16 +237,22 @@ de 2 %. Les accélérateurs se partagent : 222 sur les recherches, 374 sur les c
   simulés relevées, 400 ne le plaçaient plus assez haut pour que son gain passe sous zéro. Le
   seuil du test ne change pas.
 
-## Ce qui n'est pas atteint, à dire au propriétaire
+## Les fourchettes acceptées par le propriétaire (20/12/2026)
 
-- **Le joueur qui vient quatre fois par jour finit avant le joueur présent** (jour 20 ou 21
-  contre 22 à 24). Les coffres des tâches et du Noyau lui donnent autant de ressources et
-  d'accélérateurs ; il exprime moins de recherches (une par connexion), donc il en dépense moins,
-  et ses chantiers avancent aussi vite. Les recherches ne peuvent pas le retenir sans retenir
-  d'abord le présent. Pistes, à décider par le propriétaire : des coffres de tâches qui dépendent
-  du temps joué, des accélérateurs plafonnés par jour, ou accepter.
-- **Le grand pilleur ne finit plus avant le présent** (jour 22 à 24 contre 22 à 24) : son butin
-  paie une armée plus grosse et plus de recherches. Il garde la tête au classement et au tournoi.
+Question posée : accepte-t-il que le joueur qui vient quatre fois par jour puisse finir ses
+organites dès le jour 19, et que le grand pilleur puisse finir jusqu'au jour 24 ? Sa réponse,
+le 20/12/2026 : « Oui j'accepte ». Les bornes des tests (`packages/bots/src/human.test.ts`,
+`packages/bots/mondes/saison.ts`) citent cette décision.
+
+- **Le joueur qui vient quatre fois par jour finit tous ses organites aux jours 19 à 23**, souvent
+  avant le joueur présent (22 à 24). Les coffres des tâches et du Noyau lui donnent autant de
+  ressources et d'accélérateurs ; il exprime moins de recherches (une par connexion), donc il en
+  dépense moins, et ses chantiers avancent aussi vite. Accepté.
+- **Le grand pilleur finit aux jours 21 à 24**, comme le présent : son butin paie une armée plus
+  grosse et plus de recherches. Il garde la tête au classement et au tournoi. Accepté.
+
+## Ce qui reste à dire au propriétaire
+
 - **Le joueur présent est à court à une connexion sur cinq** (54 sur 270), presque toujours pour
   une recherche de plus : c'est le grand poste de dépense voulu.
 - **La part du héros touche le plafond** (25 %) dans la plupart des mondes en fin de saison : les

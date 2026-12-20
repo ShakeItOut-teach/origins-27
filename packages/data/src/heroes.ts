@@ -109,8 +109,6 @@ const HeroRulesShape = z.strictObject({
   ),
   maxLevel: positiveInt,
   maxStars: positiveInt,
-  /** Les cellules d'un coffre courant qui ne donne pas de héros entier (celles que cite l'écran). */
-  cellsPerChest: positiveInt,
   /**
    * Les rangs d'un coffre, tirés à son ouverture (ADR 0139, décisions du propriétaire du
    * 19/12/2026) : de 3 cellules et 1 accélérateur pour un coffre courant à 10 et 10 pour un
@@ -195,10 +193,6 @@ export const HeroRulesSchema = HeroRulesShape.refine(
   .refine((rules) => rules.rarities.common.guaranteedPercent === 0, "garanti : Peu commun au moins")
   .refine((rules) => ranksClimb(rules), "chaque rang de coffre est plus rare et plus riche")
   .refine((rules) => bonusIsBetter(rules), "le coffre de plus des tâches est plus généreux")
-  .refine(
-    (rules) => rules.chestRanks.standard.essences === rules.cellsPerChest,
-    "un coffre courant donne les cellules que cite l'écran",
-  )
   .refine(
     (rules) => rules.legendaryGuaranteed.mythicPercent * 2 < 100,
     "le Mythique garanti reste plus rare que le Légendaire",
@@ -391,7 +385,6 @@ export const HEROES = HeroRulesSchema.parse({
   },
   maxLevel: 30,
   maxStars: 5,
-  cellsPerChest: 3,
   // 3 à 10 cellules et 1 à 10 accélérateurs : les bornes du propriétaire ; les chances, Claude.
   chestRanks: {
     standard: { percent: 70, essences: 3, boosts: 1 },
