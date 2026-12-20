@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
-import { MAX_LENGTH, coordsRefusal, readCoords } from "../game/coords";
+import { MAX_LENGTH, coordsHint, coordsRefusal, readCoords } from "../game/coords";
 import type { Point } from "../game/cutLayout";
 import { noteGesture } from "../game/gestures";
 import { translate } from "../game/text";
@@ -54,19 +54,26 @@ export function CutGoTo(props: { readonly lang: Lang; readonly onGo: (spot: Poin
             maxLength={MAX_LENGTH}
             aria-label={t("label.goTo")}
             aria-invalid={wrong !== null}
-            placeholder={t("label.goTo")}
+            placeholder={t("cut.coordsExample")}
             value={text}
             data-testid="coords-go-input"
             onChange={(event) => {
               setText(event.target.value);
             }}
           />
-          <button type="submit" className="button" data-testid="coords-go-show">
-            {t("action.showCoords")}
+          <button
+            type="submit"
+            className="glyph-button"
+            aria-label={t("action.showCoords")}
+            data-testid="coords-go-show"
+          >
+            <LineIcon name="next" />
           </button>
           {wrong !== null && (
             <p className="cut-goto-wrong" role="alert" data-testid="coords-go-wrong">
-              {coordsRefusal(props.lang, wrong)}
+              <span className="cut-say">{coordsRefusal(props.lang, wrong)}</span>
+              <LineIcon name="alert" size={20} />
+              <span aria-hidden="true">{coordsHint(props.lang, wrong)}</span>
             </p>
           )}
         </form>

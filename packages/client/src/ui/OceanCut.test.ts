@@ -72,10 +72,12 @@ describe("la coupe de l'océan", () => {
     expect(ocean).toContain('aria-label="Aller à…"');
   });
 
-  it("la règle dit la distance à votre cellule, en cases", () => {
+  it("la règle dit la distance à votre cellule, en chiffres", () => {
     const html = cut(true);
     expect(html).toContain("cut-ruler-across");
-    expect(html).toMatch(/\d+ cases/);
+    expect(html).toContain("cut-ruler-down");
+    // Un nombre, sans unité : le « ? » la dit (ADR 0143).
+    expect(html).not.toMatch(/\d+ cases/);
   });
 
   it("chaque cible dit à voix haute qui elle est ; la couleur n'est jamais seule", () => {
@@ -94,7 +96,7 @@ describe("la coupe de l'océan", () => {
 });
 
 describe("la carte en tableau", () => {
-  it("une ligne par cible, sa couleur doublée d'un mot, et le verdict de toute l'armée", () => {
+  it("une ligne par cible, sa couleur doublée de l'icône de son camp, le verdict en icône", () => {
     const html = renderToStaticMarkup(
       createElement(CutTable, {
         state,
@@ -105,14 +107,18 @@ describe("la carte en tableau", () => {
       }),
     );
     expect(count(html, /class="cut-row /g)).toBeGreaterThan(CUT_LIMITS.rival);
-    expect(html).toContain("Le monde");
-    expect(html).toContain("Trajet");
-    expect(html).toMatch(/récolte|victoire prévue|trop forte|incertain/);
+    expect(html).toContain('data-icon="wild"');
+    expect(html).toMatch(/data-icon="(deposit|win|lose|maybe)"/);
+    // Les mots ne sont dits qu'à voix haute.
+    expect(html).toContain('aria-label="Trajet"');
+    expect(html).toMatch(/aria-label="[^"]*Le monde[^"]*"/);
+    expect(html).not.toContain(">Trajet<");
+    expect(html).not.toMatch(/>(récolte|victoire prévue|trop forte|incertain)</);
   });
 });
 
 describe("la prévision dans la fiche d'une proie", () => {
-  it("contre le monde, la garde est exacte : « Juste assez »", () => {
+  it("contre le monde, la garde est exacte : la victoire, sa marge, et le bouton « Juste assez »", () => {
     const prey = cutTargets(state, { prey: true, world: false, predators: false }, CUT_LIMITS).find(
       (target) => target.kind === "prey",
     );
@@ -133,14 +139,16 @@ describe("la prévision dans la fiche d'une proie", () => {
       }),
     );
     expect(html).toContain('data-testid="prey-chance"');
-    expect(html).toContain("Prévision");
-    expect(html).toContain("Victoire prévue");
-    expect(html).toContain("Juste assez");
+    expect(html).toContain('data-icon="win"');
+    expect(html).toContain('aria-label="Juste assez"');
+    expect(html).toContain('data-icon="fit"');
+    expect(html).not.toContain(">Juste assez<");
+    expect(html).not.toContain("Prévision");
   });
 });
 
 describe("la prévision contre un autre joueur", () => {
-  it("sans espionnage, sa garde est inconnue : « Espionner d'abord », et rien d'autre", () => {
+  it("sans espionnage, sa garde est inconnue : l'œil, et rien d'autre", () => {
     const troops = partyOf();
     for (const id of TROOP_IDS) troops[id] = 5;
     const pick = {
@@ -160,9 +168,10 @@ describe("la prévision contre un autre joueur", () => {
         onSpy: noop,
       }),
     );
-    expect(html).toContain("Garde inconnue");
+    expect(html).toContain('data-icon="spy"');
     expect(html).toContain('data-testid="forecast-spy"');
-    expect(html).toContain("Espionner d’abord");
+    expect(html).toContain('aria-label="Espionner d’abord"');
+    expect(html).not.toContain(">Espionner d’abord<");
     expect(html).not.toContain("Juste assez");
     expect(html).not.toContain("forecast-bar");
   });

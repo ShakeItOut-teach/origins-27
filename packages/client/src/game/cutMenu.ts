@@ -17,6 +17,9 @@ export const CUT_MENU_LABELS: Readonly<Record<CutMenuEntry, TextKey>> = {
   move: "cut.move",
 };
 
+/** L'icône de chaque entrée : le menu se lit en icônes, les mots sont dits à voix haute (ADR 0143). */
+export const CUT_MENU_ICONS = { table: "table", cut: "map", move: "relocate" } as const;
+
 /** Les eaux riches de votre zone, cette semaine ; la plus proche d'abord n'est pas jugée ici. */
 export function zoneRichWaters(state: PlayerState) {
   return weekRichWaters(state).filter((water) => water.zone === state.zone);

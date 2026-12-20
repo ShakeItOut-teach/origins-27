@@ -1,6 +1,7 @@
 /**
  * Les mots de la coupe (ADR 0143) : un facteur (« ×1,4 »), la ligne d'une cible sous sa gravure,
- * le minuteur d'une sortie. Les textes viennent de `@o27/data`.
+ * le minuteur d'une sortie, le verdict d'une prévision. À l'écran, une icône et un chiffre ; la
+ * phrase n'est dite qu'à voix haute. Les textes viennent de `@o27/data`.
  */
 import type { TextKey } from "@o27/data";
 import type { CutTarget } from "./cutTargets";
@@ -16,24 +17,53 @@ export function formatFactor(percent: number, lang: Lang): string {
   });
 }
 
-/** Le minuteur d'une sortie : « arrivée 4 min », « au combat », « retour 3 min ». */
-export function tripText(trip: CutTrip, lang: Lang): string {
-  const key: TextKey =
-    trip.phase === "out"
-      ? "cut.trip.out"
-      : trip.phase === "fight"
-        ? "cut.trip.fight"
-        : "cut.trip.back";
-  return translate(lang, key).replace("{t}", formatDuration(trip.leftMs, lang));
+/**
+ * Une ligne en icône et chiffre (règle du propriétaire du 20/12/2026 : « des icônes à la place
+ * des mots ») : l'icône au trait, le chiffre à l'écran, et la phrase dite à voix haute seulement.
+ */
+export interface IconLine {
+  readonly icon: TripIcon | null;
+  readonly text: string;
+  readonly voice: string;
+}
+
+export type TripIcon = "outbound" | "attack" | "inbound" | "rest";
+
+const TRIP_ICONS: Readonly<Record<CutTrip["phase"], TripIcon>> = {
+  out: "outbound",
+  fight: "attack",
+  back: "inbound",
+};
+
+const TRIP_VOICES: Readonly<Record<CutTrip["phase"], TextKey>> = {
+  out: "cut.trip.out",
+  fight: "cut.trip.fight",
+  back: "cut.trip.back",
+};
+
+/** Le minuteur d'une sortie : l'aller, le combat ou le retour, et le temps qui reste. */
+export function tripLine(trip: CutTrip, lang: Lang): IconLine {
+  const time = trip.phase === "fight" ? "" : formatDuration(trip.leftMs, lang);
+  return {
+    icon: TRIP_ICONS[trip.phase],
+    text: time,
+    voice: translate(lang, TRIP_VOICES[trip.phase]).replace("{t}", time),
+  };
 }
 
 /** Sous la gravure : la sortie en cours vers elle, son repos, ou son trajet. */
-export function targetLine(target: CutTarget, trip: CutTrip | undefined, lang: Lang): string {
-  if (trip !== undefined) return tripText(trip, lang);
+export function targetLine(target: CutTarget, trip: CutTrip | undefined, lang: Lang): IconLine {
+  if (trip !== undefined) return tripLine(trip, lang);
   if (target.restingMs > 0) {
-    return translate(lang, "cut.resting").replace("{t}", formatDuration(target.restingMs, lang));
+    const time = formatDuration(target.restingMs, lang);
+    return {
+      icon: "rest",
+      text: time,
+      voice: translate(lang, "cut.resting").replace("{t}", time),
+    };
   }
-  return formatDuration(target.durationMs, lang);
+  const time = formatDuration(target.durationMs, lang);
+  return { icon: null, text: time, voice: time };
 }
 
 /** Ce que dit la cible à voix haute : son nom, puis qui elle est. */
@@ -51,25 +81,43 @@ const FORECAST_TITLES: Readonly<Record<Verdict | "empty", TextKey>> = {
   empty: "cut.fore.empty",
 };
 
-const FORECAST_TEXTS: Readonly<Record<Exclude<Verdict, "win"> | "empty", TextKey>> = {
-  lose: "cut.fore.loseText",
-  maybe: "cut.fore.maybeText",
-  unknown: "cut.fore.unknownText",
-  empty: "cut.fore.emptyText",
-};
+/** L'icône du verdict ; un groupe vide n'en a pas. */
+export const FORECAST_ICONS = {
+  win: "win",
+  lose: "lose",
+  maybe: "maybe",
+  unknown: "spy",
+  empty: null,
+} as const;
 
-/** Le verdict de la prévision, en titre puis en phrase ; une victoire dit sa marge. */
-export function forecastWords(
+/** L'icône de ce que donnerait toute l'armée, dans le tableau ; le mot est dit à voix haute. */
+export const TABLE_ICONS = {
+  win: "win",
+  lose: "lose",
+  maybe: "maybe",
+  unknown: "spy",
+  harvest: "deposit",
+  ally: "ally",
+  resting: "rest",
+} as const;
+
+/** L'icône du camp d'une cible, qui double sa couleur (G-57). */
+export const SIDE_ICONS = { pve: "wild", pvp: "rival", ally: "ally" } as const;
+
+/** Une marge signée : « +12 », « −3 », « 0 ». */
+export function signed(value: number, lang: Lang): string {
+  if (value > 0) return `+${formatCount(value, lang)}`;
+  return value < 0 ? `−${formatCount(-value, lang)}` : "0";
+}
+
+/** Le verdict à voix haute : son nom, et sa marge quand elle se connaît. */
+export function forecastVoice(
   verdict: Verdict | "empty",
-  margin: number,
+  margin: number | null,
   lang: Lang,
-): { readonly title: string; readonly text: string } {
+): string {
   const title = translate(lang, FORECAST_TITLES[verdict]);
-  const text =
-    verdict === "win"
-      ? translate(lang, "cut.fore.winText").replace("{n}", formatCount(margin, lang))
-      : translate(lang, FORECAST_TEXTS[verdict]);
-  return { title, text };
+  return margin === null || verdict === "empty" ? title : `${title} · ${signed(margin, lang)}`;
 }
 
 /** Ce qui manque : « Il vous manque 6 d'attaque, soit +2 Chasseuse. », ou l'armée ne suffit pas. */

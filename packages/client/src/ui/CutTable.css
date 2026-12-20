@@ -20,24 +20,26 @@
   height: var(--touch);
 }
 
-.cut-table-head h2 {
-  flex: 1;
-  margin: 0;
-  font: 700 var(--font-size-5) var(--font-title);
-}
-
 .cut-sort {
   display: flex;
   gap: var(--space-2);
-  width: 100%;
+  margin-left: auto;
 }
 
-.cut-sort .button {
-  flex: 1;
-  min-height: var(--touch);
+.cut-sort .glyph-button {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
 }
 
-.cut-sort .button.is-on {
+.cut-sort .glyph-button.is-on {
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -86,8 +88,8 @@
 }
 
 .cut-verdict {
+  display: grid;
   color: var(--text-soft);
-  font-size: var(--font-size-2);
 }
 
 .cut-verdict.is-win {

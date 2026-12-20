@@ -84,3 +84,10 @@ export function coordsRefusal(lang: Lang, problem: "unreadable" | "outside"): st
     ? translate(lang, "state.coordsOutside").replace("{n}", String(oceanRadius()))
     : translate(lang, "state.badCoords");
 }
+
+/** À l'écran, sous l'alerte : l'exemple à recopier, ou les distances permises (ADR 0143). */
+export function coordsHint(lang: Lang, problem: "unreadable" | "outside"): string {
+  return problem === "outside"
+    ? `0–${String(oceanRadius())}`
+    : translate(lang, "cut.coordsExample");
+}

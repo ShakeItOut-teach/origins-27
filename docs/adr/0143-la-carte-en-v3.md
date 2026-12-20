@@ -104,6 +104,33 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
 12. **Les événements de zone restent hors de la carte** (même réponse, « le 6 ok ») : rubrique
     Événements et alertes.
 
+13. **Des icônes à la place des mots** (règle du propriétaire du 20/12/2026 : « Pour les rapports
+    et en règle générale, on doit mettre des icônes à la place des mots. Un petit point
+    d'interrogation pour que les gens comprennent ce que sont tous ces icônes (au cas où) et les
+    chiffres et basta. Ça laisse de la place et c'est plus simple. Notre design est bien plus
+    épuré »). Sur la carte, une icône au trait et un chiffre remplacent la phrase ; le nom est dit à
+    voix haute (`aria-label`, ou une phrase cachée à l'écran), jamais écrit :
+    - la fiche d'une cible : le verdict en icône (`win`, `lose`, `maybe`, `spy`) et sa marge
+      signée (« +12 », « −3 ») ; les deux barres sous `attack` et `guard` ; ce qui manque en
+      chiffres (« −6 », « +2 » et la cellule fille à ajouter) ; trois boutons ronds : le plus
+      petit groupe qui gagne (`fit`), ajouter (`add`), espionner (`spy`). Plus de « Prévision »,
+      de « Juste assez » ni de « Il vous manque… » à l'écran ;
+    - le minuteur d'une marche : l'aller, le combat ou le retour en icône (`outbound`, `attack`,
+      `inbound`) et le temps ; le repos d'une cible (`rest`) ;
+    - le tableau : le camp en icône (`wild`, `rival`, `ally`, qui doublent la couleur, G-57), le
+      verdict en icône, les tris en boutons ronds ;
+    - le menu de la carte : trois boutons ronds (`table`, `map`, `relocate`) ;
+    - les outils : la règle sans unité, « Aller à » en icône (le champ montre l'exemple
+      « 12 E 40 N », une erreur est une alerte et ce qu'il faut écrire), les calques en icônes ;
+      votre cellule n'a plus d'étiquette « Vous ».
+      Un petit « ? » rond, en haut à gauche, remplace la légende repliée : il dit qui est qui, nomme
+      chaque icône (`game/cutIcons.ts`, le seul endroit où ces noms s'écrivent) et porte les
+      calques ; un calque éteint s'y lit en chiffres (« 3/4 »). Les icônes ajoutées sont au trait,
+      dans `ui/LineIcon.tsx`, une par rôle (G-04, vérifié par un test). Restent écrits : le nom des
+      zones et des cibles, les cartes du seuil et de la zone fermée, et les lignes d'astuce, qu'exige
+      G-19 tant que le geste caché n'a pas servi. Les textes qui ne servent plus sont retirés de
+      `@o27/data`.
+
 ## Ce qui disparaît
 
 L'ancienne grande carte en PixiJS ; ses outils reviennent dans la coupe (point 11), sauf les
@@ -124,7 +151,7 @@ moteur. La prévision lit les fonctions du moteur.
 
 ## Fichiers
 
-- Logique, testée : `game/cutTargets.ts`, `game/cutLayout.ts`, `game/cutScene.ts`,
+- Logique, testée : `game/cutIcons.ts`, `game/useWaterHold.ts`, `game/cutTargets.ts`, `game/cutLayout.ts`, `game/cutScene.ts`,
   `game/cutTrips.ts`, `game/cutMemory.ts`, `game/cutZoom.ts`, `game/mapFilter.ts`, `game/cutMenu.ts`, `game/cutText.ts`,
   `game/targetForecast.ts`, `game/useCut.ts`, `game/useCutView.ts`, `game/useCutCamera.ts`,
   `game/cutCell.ts`, `game/sheetLead.ts`, `game/mapFocus.ts`

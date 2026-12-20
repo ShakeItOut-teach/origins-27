@@ -1,7 +1,9 @@
+import type { CSSProperties } from "react";
 import { tripPath } from "../game/cutLayout";
 import type { Point } from "../game/cutLayout";
 import type { CutTrip } from "../game/cutTrips";
-import { tripText } from "../game/cutText";
+import { tripLine } from "../game/cutText";
+import type { IconLine } from "../game/cutText";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 import { ResourceIcon, TroopIcon } from "./icons";
@@ -43,13 +45,20 @@ export function CutTrips(props: {
                 trip.troops.map((id) => <TroopIcon key={id} id={id} size={24} />)
               )}
             </span>
-            <span className="cut-trip-time" style={at} role="timer">
-              <LineIcon name="timer" size={20} />
-              {tripText(trip, props.lang)}
-            </span>
+            <TripTime line={tripLine(trip, props.lang)} at={at} />
           </div>
         );
       })}
     </>
+  );
+}
+
+/** Le minuteur d'une sortie : l'aller, le combat ou le retour en icône, et le temps qui reste. */
+function TripTime({ line, at }: { readonly line: IconLine; readonly at: CSSProperties }) {
+  return (
+    <span className="cut-trip-time" style={at} role="timer" aria-label={line.voice}>
+      {line.icon !== null && <LineIcon name={line.icon} size={20} />}
+      {line.text}
+    </span>
   );
 }

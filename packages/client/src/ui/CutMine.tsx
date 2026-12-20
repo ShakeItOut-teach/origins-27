@@ -4,7 +4,9 @@ import type { PlaneFrame } from "../game/cutLayout";
 import type { CutPlaced } from "../game/cutScene";
 import { targetName } from "../game/cutTargets";
 import type { CutTrip } from "../game/cutTrips";
+import { LineIcon } from "./LineIcon";
 import { targetLine, targetVoice } from "../game/cutText";
+import type { IconLine } from "../game/cutText";
 import type { ZoomLevel } from "../game/cutZoom";
 import type { Lang } from "../game/text";
 import type { CutOpen } from "./CutSheets";
@@ -72,7 +74,7 @@ export function CutMine(props: Props) {
                 {target.kind === "predator" && (
                   <b className="cut-level">{String(target.predator.level + 1)}</b>
                 )}
-                <small>{targetLine(target, undefined, lang)}</small>
+                <TargetLine line={targetLine(target, undefined, lang)} />
               </span>
             )}
           </button>
@@ -81,5 +83,15 @@ export function CutMine(props: Props) {
       <CutYou {...props} spot={you} />
       <CutTrips trips={props.trips} lang={lang} you={you} placed={spots} />
     </>
+  );
+}
+
+/** Sous le nom : le repos ou le trajet, une icône et un temps. */
+function TargetLine({ line }: { readonly line: IconLine }) {
+  return (
+    <small>
+      {line.icon !== null && <LineIcon name={line.icon} size={20} />}
+      {line.text}
+    </small>
   );
 }

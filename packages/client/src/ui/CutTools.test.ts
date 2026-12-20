@@ -3,7 +3,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { planeFrame } from "../game/cutLayout";
+import { ICON_NAMES, SIDE_NAMES } from "../game/cutIcons";
 import { SHOW_ALL, toggleLayer } from "../game/mapFilter";
+import { translate } from "../game/text";
 import { CutLegend } from "./CutLegend";
 import { CutMarks } from "./CutMarks";
 
@@ -53,6 +55,30 @@ describe("les calques, dans la légende", () => {
 
   it("avant l'océan, pas de calque", () => {
     expect(legend(false, toggleLayer(SHOW_ALL, "rivals"))).not.toContain("map-filter-mark");
+  });
+});
+
+describe("le « ? » de la carte (règle du propriétaire du 20/12/2026)", () => {
+  it("fermé, c'est un point d'interrogation, nommé à voix haute", () => {
+    const html = renderToStaticMarkup(
+      createElement(CutLegend, {
+        lang: "fr",
+        world: true,
+        inAlliance: false,
+        filter: SHOW_ALL,
+        onFilter: () => undefined,
+      }),
+    );
+    expect(html).toContain('data-icon="help"');
+    expect(html).toContain('aria-label="Légende"');
+    expect(html).not.toContain(">Légende<");
+  });
+
+  it("chaque icône a son nom, et deux noms n'ont jamais le même dessin (G-04)", () => {
+    const all = [...SIDE_NAMES, ...ICON_NAMES];
+    expect(new Set(all.map((entry) => entry.icon)).size).toBe(all.length);
+    expect(new Set(all.map((entry) => entry.name)).size).toBe(all.length);
+    for (const entry of all) expect(translate("en", entry.name)).not.toBe(entry.name);
   });
 });
 

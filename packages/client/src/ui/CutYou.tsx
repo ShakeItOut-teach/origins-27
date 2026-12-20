@@ -36,10 +36,6 @@ export function CutYou(props: {
       <span className="cut-you-ring" aria-hidden="true">
         <span className="cut-cell" />
       </span>
-      <span className="cut-label is-you" aria-hidden="true">
-        <i className="cut-dot is-you" />
-        {translate(lang, "cut.legend.you")}
-      </span>
     </button>
   );
 }

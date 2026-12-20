@@ -57,55 +57,71 @@
   text-transform: uppercase;
 }
 
-/* La légende, repliable, en haut à gauche. */
+/* Le « ? », en haut à gauche : la carte se lit en icônes, lui dit ce qu'elles veulent dire. */
 .cut-legend {
   position: absolute;
   top: var(--space-1);
   left: var(--space-2);
   z-index: 8;
-  max-width: 236px;
+  max-width: min(300px, calc(100% - 2 * var(--space-2)));
   border-radius: var(--radius-sheet);
-  background: var(--cut-pill);
   color: var(--text);
 }
 
-.cut-legend-button {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--touch);
-  padding: 0 var(--space-3);
-  border: 0;
-  background: none;
-  color: inherit;
-  font: 600 var(--font-size-2) var(--font-title);
+.cut-legend.is-open {
+  background: var(--panel);
+  box-shadow: var(--float);
+}
+
+/* Les boutons ronds de la carte (G-10, sorte « icône ») : le « ? », les calques, « Montrer ». */
+.cut-legend-button,
+.cut-layers .filter-chip,
+.cut-goto-form .glyph-button {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--text);
   cursor: pointer;
 }
 
-.cut-legend-dots {
-  display: inline-flex;
-  gap: var(--space-1);
+.cut-legend-button {
+  position: relative;
+  border: 0;
+  background: var(--cut-pill);
+}
+
+.cut-legend-panel {
+  max-height: calc(100vh - 16rem);
+  overflow-y: auto;
 }
 
 .cut-legend ul {
   display: grid;
-  gap: var(--space-2);
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2) var(--space-3);
   margin: 0;
   padding: 0 var(--space-3) var(--space-3);
   list-style: none;
-  font-size: var(--font-size-2);
+  font-size: var(--font-size-1);
 }
 
 .cut-legend li {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-1);
 }
 
-.cut-legend small {
-  display: block;
-  color: var(--text-soft);
-  font-size: var(--font-size-1);
+.cut-legend-ruler {
+  grid-column: 1 / -1;
+}
+
+.cut-legend-ruler b {
+  font: 600 var(--font-size-1) var(--font-number);
 }
 
 /* La jauge des zones, au bord droit : une case par zone, la vôtre marquée ; le zoom à ses bouts. */
@@ -303,27 +319,70 @@
 }
 
 .cut-goto-wrong {
+  display: flex;
   grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--space-2);
   margin: 0;
   color: var(--coral);
-  font-size: var(--font-size-1);
+  font: 500 var(--font-size-2) var(--font-number);
+}
+
+/* Ce qui n'est dit qu'à voix haute (ADR 0143). */
+.cut-say {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Les calques, dans la légende ouverte : ce qu'on montre, au même endroit que ce qui le dit. */
 .cut-layers {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
-  padding: 0 var(--space-3) var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-3) calc(var(--touch) + var(--space-2));
+  color: var(--text-soft);
 }
 
-.cut-layers .cut-kicker {
-  width: 100%;
+.cut-layers .filter-chip {
+  min-height: 0;
+  color: var(--text-soft);
 }
 
+.cut-layers .filter-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Un calque éteint se lit sur le « ? » fermé : combien sont montrés, en chiffres. */
 .cut-legend-mark {
+  position: absolute;
+  top: -4px;
+  right: -10px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--panel);
   color: var(--accent);
   font: 600 var(--font-size-1) var(--font-number);
+}
+
+/* Le menu de la carte en icônes ; leurs noms sont dits à voix haute et dans le « ? ». */
+.nucleus-menu.is-icons {
+  grid-auto-flow: column;
+  min-width: 0;
+}
+
+.nucleus-menu.is-icons .nucleus-menu-item {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  min-height: 52px;
+  padding: 0;
+  border-top: 0;
+  color: var(--accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

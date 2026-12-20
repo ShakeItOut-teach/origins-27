@@ -3,7 +3,7 @@ import { TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { cutTargets, CUT_LIMITS } from "./cutTargets";
-import { forecastWords, guardText, missingText } from "./cutText";
+import { FORECAST_ICONS, forecastVoice, guardText, missingText, signed } from "./cutText";
 import {
   fightOf,
   justEnough,
@@ -89,10 +89,15 @@ describe("« Juste assez » et ce qui manque", () => {
   });
 });
 
-describe("les mots de la prévision", () => {
-  it("une victoire dit sa marge ; une fourchette s'écrit d'un tiret", () => {
-    expect(forecastWords("win", 4, "fr").text).toBe("Votre attaque dépasse sa garde de 4.");
-    expect(forecastWords("unknown", 0, "en").title).toBe("Guard unknown");
+describe("la prévision en icônes et chiffres (ADR 0143)", () => {
+  it("chaque verdict a son icône ; la marge s'écrit signée, la phrase est dite à voix haute", () => {
+    expect(new Set(Object.values(FORECAST_ICONS)).size).toBe(5);
+    expect(FORECAST_ICONS.empty).toBeNull();
+    expect(signed(4, "fr")).toBe("+4");
+    expect(signed(-3, "fr")).toBe("\u22123");
+    expect(signed(0, "fr")).toBe("0");
+    expect(forecastVoice("win", 4, "fr")).toBe("Victoire prévue · +4");
+    expect(forecastVoice("unknown", null, "en")).toBe("Guard unknown");
     expect(guardText({ known: "range", low: 10, high: 20 }, "fr")).toBe("10–20");
   });
 });

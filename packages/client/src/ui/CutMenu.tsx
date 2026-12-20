@@ -2,12 +2,13 @@ import type { PlayerState } from "@o27/core";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { useCloseAway } from "../game/closeAway";
-import { cutMenuEntries, CUT_MENU_LABELS } from "../game/cutMenu";
+import { cutMenuEntries, CUT_MENU_ICONS, CUT_MENU_LABELS } from "../game/cutMenu";
 import type { CutMenuEntry } from "../game/cutMenu";
 import type { CutView } from "../game/cutMemory";
 import { menuKey, menuSpot } from "../game/nucleusMenu";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { LineIcon } from "./LineIcon";
 import "./NucleusMenu.css";
 
 interface Props {
@@ -59,7 +60,7 @@ export function CutMenu({ lang, state, view, anchor, onChoose, onClose }: Props)
   return (
     <div
       ref={menu}
-      className={`nucleus-menu${spot === null ? " is-placing" : ""}`}
+      className={`nucleus-menu is-icons${spot === null ? " is-placing" : ""}`}
       style={
         spot === null ? undefined : { left: `${String(spot.left)}px`, top: `${String(spot.top)}px` }
       }
@@ -73,13 +74,14 @@ export function CutMenu({ lang, state, view, anchor, onChoose, onClose }: Props)
           type="button"
           role="menuitem"
           className="nucleus-menu-item"
+          aria-label={translate(lang, CUT_MENU_LABELS[entry])}
           data-testid={`cut-menu-${entry}`}
           onKeyDown={onKeyDown}
           onClick={() => {
             onChoose(entry);
           }}
         >
-          {translate(lang, CUT_MENU_LABELS[entry])}
+          <LineIcon name={CUT_MENU_ICONS[entry]} />
         </button>
       ))}
     </div>

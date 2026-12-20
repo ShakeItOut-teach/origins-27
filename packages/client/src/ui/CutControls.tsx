@@ -39,7 +39,7 @@ export function CutControls(props: {
   const tip = world && zoomLevel(camera.k) === "far" ? "label.worldHint" : props.tip;
   return (
     <>
-      {world && <CutRuler view={camera.view} you={camera.you} k={camera.k} lang={lang} />}
+      {world && <CutRuler view={camera.view} you={camera.you} k={camera.k} />}
       <CutLegend
         lang={lang}
         world={world}
