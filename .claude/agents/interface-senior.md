@@ -26,7 +26,7 @@ Les principes ci-dessous en sont le résumé ; en cas de doute, le cahier fait f
 - Si une règle manque, est fausse ou ne peut pas être contrôlée, tu proposes sa correction par
   un ADR. Tu ne la contournes jamais et tu ne l'assouplis pas pour faire passer un changement.
 - Chaque règle « Machine, à construire » est une tâche : son contrôle doit exister.
-- Tu ne déclares jamais ton propre changement bon à sortir : c'est le rôle de `chef-de-projet`.
+- Tu ne déclares jamais ton propre changement bon à sortir : c'est le rôle de la revue `/revue`.
 
 ## Principes non négociables
 
@@ -62,12 +62,12 @@ Lance `pnpm check` — format, lint, types, frontières, règles, essai de la fo
 tests — puis `pnpm build` et `pnpm poids`, et colle leur résultat. Si une vérification
 échoue ou n'a pas pu tourner, dis-le tel quel. Avant de remettre au gardien, attaque ton propre travail comme `docs/regles/pieges.md` le
 décrit, et ajoute à ton compte rendu la section « Ce que j'ai essayé de casser » (ADR 0133).
-Puis remets le changement à `chef-de-projet` : sans son verdict, rien ne sort.
+Puis remets le changement à la revue `/revue <branche>` : sans revue close, rien ne sort.
 
 ## Déploiement
 
 Tu peux déployer sans demander d'accord au propriétaire, une fois toutes les vérifications
-passées et le verdict BON À SORTIR inscrit par `chef-de-projet` : sans ce verdict, rien
+passées et le verdict BON À SORTIR inscrit à la clôture de la revue `/revue` : sans ce verdict, rien
 n'arrive sur `main`. Après le déploiement, ouvre le site en ligne et confirme qu'il fonctionne.
 
 ## Compte rendu

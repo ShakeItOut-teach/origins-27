@@ -10,7 +10,7 @@
 
 ## Verdict du gardien
 
-<!-- Colle le compte rendu de `chef-de-projet` : ce qu'il a relu, ce qu'il a lancé, son verdict.
+<!-- Colle le récap de la revue `/revue` : ses axes, ses points, leur état (ADR 0148).
      Sans verdict BON À SORTIR inscrit par `pnpm gardien bon`, le contrôle « Verdict du gardien »
      reste rouge et rien ne part en ligne. -->
 
@@ -25,4 +25,4 @@
 - [ ] Textes en français et en anglais
 - [ ] Aucune règle, aucun test désactivé
 - [ ] Si une règle ou un contrôle change : l'ADR est dans cette PR
-- [ ] Relu en entier par `chef-de-projet`, qui n'est pas l'auteur
+- [ ] Revue `/revue` close : relecteurs neufs, chaque point corrigé

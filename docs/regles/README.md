@@ -11,7 +11,7 @@ l'urgence, quel que soit son auteur.
 
 | Cahier                       | Préfixe | Ce qu'il couvre                                   | Qui le tient       |
 | ---------------------------- | ------- | ------------------------------------------------- | ------------------ |
-| [communes.md](communes.md)   | `C`     | tout le dépôt : code, tests, sécurité, méthode    | `chef-de-projet`   |
+| [communes.md](communes.md)   | `C`     | tout le dépôt : code, tests, sécurité, méthode    | la revue `/revue`  |
 | [backend.md](backend.md)     | `B`     | serveur, base de données, moteur, données, robots | `backend-senior`   |
 | [interface.md](interface.md) | `F`     | tout ce que le joueur voit et touche              | `interface-senior` |
 
@@ -23,7 +23,7 @@ elle est contrôlée :
 - **Machine, à construire** : le contrôle automatique est décidé mais n'existe pas encore. En
   attendant, c'est le gardien qui contrôle la règle à la main. Ces contrôles sont listés dans
   `docs/regles/dette.json` ; les construire fait partie de la dette.
-- **Gardien** : une machine ne sait pas la juger. Le gardien (`chef-de-projet`) la contrôle en
+- **Gardien** : une machine ne sait pas la juger. Le gardien (la revue `/revue`) la contrôle en
   relisant chaque ligne du changement.
 
 ## Les trois rôles
@@ -32,9 +32,12 @@ Ils sont définis dans `.claude/agents/`.
 
 - **`backend-senior`** écrit et relit le serveur, la base et le moteur. Il tient le cahier `B`.
 - **`interface-senior`** écrit et relit l'interface. Il tient le cahier `F`.
-- **`chef-de-projet`** — le gardien — n'écrit pas de code. Il relit en entier tout changement
-  proposé, règle par règle, et rend un verdict : **BON À SORTIR** ou **REFUSÉ**. Un changement
-  refusé ne sort pas. Personne ne passe outre, pas même l'auteur d'une règle.
+- **Le gardien** est la revue `/revue` (`.claude/skills/revue/`, ADR 0148). Elle n'écrit pas
+  de code. Des relecteurs neufs (`relecteur`), un angle chacun, relisent tout le changement ;
+  chaque point est contre-vérifié avant d'arriver à l'auteur ; la liste des points est ensuite
+  gelée, et la relecture suivante ne vérifie qu'elle. Un point avéré se corrige, quelle que soit
+  sa gravité. Personne ne passe outre, pas même l'auteur d'une règle : un désaccord revient au
+  propriétaire. Le mot « gardien » reste dans les commandes (`pnpm gardien`) et dans les règles.
 
 Celui qui écrit un changement n'est jamais celui qui le déclare bon à sortir.
 
@@ -45,14 +48,14 @@ Celui qui écrit un changement n'est jamais celui qui le déclare bon à sortir.
    son travail avant de le remettre (ADR 0133).
 3. `pnpm check` au vert : format, lint, types, frontières, **règles** (`pnpm regles`), essai de
    la fonction du serveur (`pnpm server:try`), tests.
-4. Le gardien relit tout le changement. S'il n'a rien à refuser, il lance
+4. Le gardien (`/revue <branche>`) relit tout le changement. Quand sa revue est close, il lance
    `pnpm gardien bon "…"` : la commande rejoue tous les contrôles, puis inscrit le verdict — un
    commit vide, au titre fixé, qui nomme l'empreinte exacte de ce qui a été relu. Un commit
    ajouté ensuite annule le verdict. Sans verdict, le push vers `main` est refusé. Une branche
    seulement remise à jour sur `main`, dont chaque fichier est celui qui a été relu, garde son
    verdict par `pnpm gardien reporte <verdict>` ; n'importe qui peut la lancer, puisque la
-   machine prouve que rien n'a bougé (ADR 0119). Après un refus, le gardien ne relit que ce que
-   donne `pnpm gardien depuis <commit relu>` (ADR 0126). Ce qui ne change que des documents
+   machine prouve que rien n'a bougé (ADR 0119). Après un refus, la revue ne vérifie que sa liste
+   de points gelée, sur ce qui a changé depuis (ADR 0148). Ce qui ne change que des documents
    depuis le dernier commit relu (hors règles, décisions, identité et consignes d'agents) part
    sans verdict (ADR 0127).
 5. La branche rejoint `main` par avance rapide ou par un commit de fusion, jamais en écrasant

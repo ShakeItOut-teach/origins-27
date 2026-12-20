@@ -1,6 +1,6 @@
 # Cahier C — règles communes à tout le dépôt
 
-Tenu par `chef-de-projet`. Voir [README.md](README.md) pour le mode d'emploi.
+Tenu par la revue `/revue` (ADR 0148). Voir [README.md](README.md) pour le mode d'emploi.
 
 ## Le code
 
@@ -155,7 +155,8 @@ dans la même PR, dans son propre commit.
 
 ### C-14 — Rien ne sort sans le gardien
 
-Tout changement est relu en entier par `chef-de-projet`, qui ne l'a pas écrit. Sans verdict
+Tout changement est relu en entier par la revue `/revue` (ADR 0148), dont les relecteurs ne
+l'ont pas écrit. Sans verdict
 **BON À SORTIR** portant sur ce changement précis, il ne part pas. Le verdict est le dernier
 commit de la branche : un commit vide, au titre fixé, qui nomme l'empreinte de ce qui a été
 relu. La branche rejoint `main` sans que ses commits soient écrasés. `pnpm check` et la CI sont
@@ -166,10 +167,8 @@ ADR 0119) si elle change les mêmes fichiers, chacun avec le contenu relu octet 
 `main` n'a touché à aucun d'eux depuis la base nommée dans le verdict ; la machine le prouve et
 relance `pnpm check`. Sinon, le gardien relit.
 
-Après un refus, le gardien ne relit que ce que donne `pnpm gardien depuis <commit relu>`
-(ADR 0126) : les fichiers nouveaux ou changés depuis sa relecture, ceux que `main` a touchés
-entre-temps alors que le changement les touche, et ceux qui sont sortis du changement. Il vérifie
-que chacun de ses points bloquants est levé.
+Après un refus, la revue ne vérifie que sa liste de points gelée, sur ce qui a changé depuis
+(ADR 0148) ; `pnpm gardien depuis <commit relu>` donne les fichiers concernés (ADR 0126).
 
 Ce qui ne change que des documents depuis le dernier commit relu part sans verdict (ADR 0127) :
 des fichiers sous `docs/`, hors de `docs/regles`, `docs/adr` et `docs/identite`, et qui ne

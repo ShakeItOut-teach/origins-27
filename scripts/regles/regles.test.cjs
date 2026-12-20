@@ -375,7 +375,7 @@ test("C-02 : toucher à la barrière demande un ADR qui nomme ce qu'il touche", 
     "docs/regles/backend.md",
     "packages/client/tsconfig.json",
     ".prettierignore",
-    ".claude/agents/chef-de-projet.md",
+    ".claude/agents/relecteur.md",
     "pnpm-workspace.yaml",
     ".nvmrc",
   ].map((chemin) => ({ etat: "M", chemin }));
@@ -655,7 +655,7 @@ test("gardien : seuls des documents passent sans lui (ADR 0127)", () => {
     "packages/bots/src/cibles.test.ts",
     "packages/client/public/evil.test.js",
     "CLAUDE.md",
-    ".claude/agents/chef-de-projet.md",
+    ".claude/agents/relecteur.md",
     "docs",
     "docsx/a.md",
   ]) {

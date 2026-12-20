@@ -13,7 +13,7 @@ appauvrit pas.** Le propriétaire a déjà reproché une fois que « tout le tra
 ## Le livre de règles
 
 L'ancien jeu est une référence de contenu, pas un modèle de code : ce qui en est repris suit le
-livre de règles du dépôt (`docs/regles/`) et passe par `chef-de-projet` avant de sortir.
+livre de règles du dépôt (`docs/regles/`) et passe par la revue `/revue` avant de sortir.
 
 ## Avant de commencer
 

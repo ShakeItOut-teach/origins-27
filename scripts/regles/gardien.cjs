@@ -428,7 +428,7 @@ function verifier(commit) {
   }
   refuser([
     "REFUSÉ : ce changement n'a pas le verdict du gardien (règle C-14).",
-    'Le rôle `chef-de-projet` doit le relire en entier, puis lancer `pnpm gardien bon "…"`.',
+    'La revue `/revue <branche>` doit le relire, puis lancer `pnpm gardien bon "…"` (ADR 0148).',
     "Un verdict ne vaut que pour ce qui a été relu : tout commit ajouté ensuite l'annule.",
     "Seuls des documents (docs/, hors regles, adr, identite et consignes d'agents) changés depuis",
     "le dernier verdict passent sans lui (ADR 0127).",
