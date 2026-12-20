@@ -16,7 +16,11 @@ function id(n: number): string {
   return `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 }
 
-/** Une partie du dixième jour, au palier 7, riche, un Plasmide, la Limule en attaque. */
+/**
+ * Une partie du dixième jour, au palier 7, riche, un Plasmide, la Limule en attaque. Elle a
+ * dévoré d'autres héros : sa force dépasse 500, assez pour que les 2 % du premier niveau de
+ * Férocité (ADR 0145) se voient dans un pourcentage arrondi à l'entier.
+ */
 async function ready(at: { now: number }) {
   const repo = createMemoryRepository();
   const deps: ServerDeps = {
@@ -38,7 +42,7 @@ async function ready(at: { now: number }) {
     resources: { sugar: 500_000 * MICRO, bricks: 500_000 * MICRO, proteins: 50_000 * MICRO },
     heroes: {
       ...start.state.heroes,
-      owned: { "heros-limule": { level: 10, stars: 2, absorbed: 0 } },
+      owned: { "heros-limule": { level: 10, stars: 2, absorbed: 400 } },
       offense: "heros-limule",
     },
   };
@@ -68,7 +72,7 @@ describe("les recherches des héros passent par le serveur", () => {
     expect(again).toMatchObject({ status: "done", replayed: true });
     if (again.status !== "done") throw new Error("réponse attendue");
     expect(again.state.resources).toEqual(reply.state.resources);
-    // À l'heure dite, le serveur l'a exprimée : le héros en place est plus fort de 5 %.
+    // À l'heure dite, le serveur l'a exprimée : le héros en place est plus fort.
     at.now = NOW + offer.durationMs;
     const after = await handleState(deps, ALICE);
     if (after.status !== "done") throw new Error("état attendu");

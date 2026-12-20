@@ -6,6 +6,7 @@ import {
   applyOrder,
   describeCreature,
   deserializeState,
+  evolutionBonus,
   evolutionPercent,
   humanCard,
   modifierPercent,
@@ -601,7 +602,8 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
     const plain = serializeState(deserializeState(SAVE_V18));
     expect(serializeState(state)).toBe(plain.replace('"venom":0', '"venom":2'));
     // Ses deux niveaux de Toxines valent ce qu'ils valent partout : ni plus, ni moins.
-    expect(evolutionPercent(state, "attack")).toBe(2 * BALANCE.evolutions.venom.percentPerLevel);
+    expect(evolutionPercent(state, "attack")).toBe(evolutionBonus("venom", 2));
+    expect(evolutionBonus("venom", 2)).toBeGreaterThan(0);
     // Et l'évolution que l'ancien tirage endormait s'exprime.
     const result = applyOrder(state, { type: "research", evolution: "pursuit" }, state.now);
     expect(result.ok).toBe(true);

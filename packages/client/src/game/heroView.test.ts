@@ -1,6 +1,6 @@
 import { chestChances, createPlayer, heroSlotBonusIn } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { HERO_IDS, HERO_RARITIES } from "@o27/data";
+import { BALANCE, HERO_IDS, HERO_RARITIES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   bonusText,
@@ -62,7 +62,7 @@ describe("une place de l'équipe dit la force réelle de son héros", () => {
   }
 
   it("la recherche de la place renforce le chiffre ; c'est le moteur qui le donne", () => {
-    const strong = seated(4);
+    const strong = seated(BALANCE.research.bonusAnchorLevel);
     const real = heroSlotBonusIn(strong, "offense");
     expect(real).not.toBeNull();
     expect(placeBonusText("fr", strong, "offense")).toBe(

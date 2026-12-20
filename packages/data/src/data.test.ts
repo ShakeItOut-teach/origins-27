@@ -105,19 +105,43 @@ describe("équilibrage", () => {
     });
   });
 
-  it("aucune évolution, à son plus haut niveau, ne retire tout d'une statistique", () => {
-    const at = (percentPerLevel: number) => ({
+  it("aucune évolution, à son plus haut niveau, ne retire tout d'une statistique : le plancher", () => {
+    const research = (change: Partial<typeof BALANCE.research>) => ({
+      ...BALANCE,
+      research: { ...BALANCE.research, ...change },
+    });
+    expect(BALANCE.research.reductionFloorPercent).toBe(-60);
+    expect(BalanceSchema.safeParse(research({ reductionFloorPercent: -99 })).success).toBe(true);
+    expect(BalanceSchema.safeParse(research({ reductionFloorPercent: -100 })).success).toBe(false);
+    expect(BalanceSchema.safeParse(research({ reductionFloorPercent: 1 })).success).toBe(false);
+    // C'est le plancher qui protège : une réduction plus forte par niveau ne retire pas tout.
+    const deep = {
       ...BALANCE,
       evolutions: {
         ...BALANCE.evolutions,
-        frugal: { ...BALANCE.evolutions.frugal, percentPerLevel },
+        frugal: { ...BALANCE.evolutions.frugal, percentPerLevel: -50 },
       },
-    });
-    const deepest = Math.ceil(-99 / BALANCE.research.maxLevel);
-    expect(BalanceSchema.safeParse(at(deepest)).success).toBe(true);
-    expect(BalanceSchema.safeParse(at(deepest - 1)).success).toBe(false);
+    };
+    expect(BalanceSchema.safeParse(deep).success).toBe(true);
     const free = { ...BALANCE, troopUpkeep: { ...BALANCE.troopUpkeep, milliPerSecond: 0 } };
     expect(BalanceSchema.safeParse(free).success).toBe(false);
+  });
+
+  it("la courbe du bonus des évolutions : croissance d'au moins 100 %, ancrage atteignable", () => {
+    const research = (change: Partial<typeof BALANCE.research>) => ({
+      ...BALANCE,
+      research: { ...BALANCE.research, ...change },
+    });
+    // « 1.12% par niveau alors » (propriétaire, 20/12/2026) : chaque niveau rapporte 12 % de plus.
+    expect(BALANCE.research).toMatchObject({ bonusGrowthPercent: 112, bonusAnchorLevel: 15 });
+    expect(BalanceSchema.safeParse(research({ bonusGrowthPercent: 100 })).success).toBe(true);
+    expect(BalanceSchema.safeParse(research({ bonusGrowthPercent: 99 })).success).toBe(false);
+    expect(BalanceSchema.safeParse(research({ bonusGrowthPercent: 112.5 })).success).toBe(false);
+    const top = BALANCE.research.maxLevel;
+    expect(BalanceSchema.safeParse(research({ bonusAnchorLevel: 1 })).success).toBe(true);
+    expect(BalanceSchema.safeParse(research({ bonusAnchorLevel: top })).success).toBe(true);
+    expect(BalanceSchema.safeParse(research({ bonusAnchorLevel: top + 1 })).success).toBe(false);
+    expect(BalanceSchema.safeParse(research({ bonusAnchorLevel: 0 })).success).toBe(false);
   });
 
   it("les courbes des organismes simulés couvrent toute la saison", () => {

@@ -65,6 +65,13 @@ export const BALANCE: Balance = BalanceSchema.parse({
     maxLevel: 20,
     costGrowthPercent: 150,
     timeGrowthPercent: 130,
+    // Le bonus suit une courbe (propriétaire, 20/12/2026, sur « x1.5 par lvl » : « c'était le
+    // prix des recherches et le bonus qu'elles donnaient », puis « 1.12% par niveau alors ») :
+    // chaque niveau rapporte 12 % de plus que le précédent. Au niveau 15, une évolution donne ce
+    // qu'elle donnait avant (15 × son pourcentage par niveau) ; une réduction s'arrête à −60 %.
+    bonusGrowthPercent: 112,
+    bonusAnchorLevel: 15,
+    reductionFloorPercent: -60,
   },
   evolutions: EVOLUTIONS,
   companion: {

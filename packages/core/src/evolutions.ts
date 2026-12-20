@@ -19,12 +19,53 @@ import { openUndo } from "./undo-window";
  */
 const totalsCache = new WeakMap<object, Partial<Record<StatId, number>>>();
 
+/** Ce qui fixe la courbe du bonus des évolutions (ADR 0145). */
+type BonusCurve = Pick<
+  typeof BALANCE.research,
+  "bonusGrowthPercent" | "bonusAnchorLevel" | "reductionFloorPercent"
+>;
+
+/**
+ * `Σ G^k × 100^(top−1−k)` pour k de 0 à `levels − 1` : la somme des gains des `levels` premiers
+ * niveaux, multipliée par `100^(top−1)` pour rester entière. Exacte, sans flottant.
+ */
+function scaledGains(growth: bigint, levels: number, top: number): bigint {
+  let sum = 0n;
+  let term = 100n ** BigInt(top - 1);
+  for (let k = 0; k < levels; k++) {
+    sum += term;
+    // Exact tant que k < top − 1 ; au-delà, le terme suivant ne sert plus.
+    term = (term * growth) / 100n;
+  }
+  return sum;
+}
+
+/**
+ * Le bonus d'une évolution de `percentPerLevel` au niveau demandé. Le gain du niveau k vaut
+ * `G^(k−1)` fois celui du niveau 1 (G = `bonusGrowthPercent` / 100), et le bonus au niveau
+ * d'ancrage A vaut exactement `A × percentPerLevel` :
+ * `bonus(n) = A × p × S(n) / S(A)`, avec `S(n) = 1 + G + … + G^(n−1)`.
+ * Le rapport est calculé exactement en entiers, puis arrondi une seule fois au plus proche (un
+ * demi s'éloigne de zéro). Une réduction s'arrête au plancher. Au niveau 0, rien (jamais un « −0 »).
+ */
+export function curvedBonus(percentPerLevel: number, level: number, curve: BonusCurve): number {
+  if (level === 0 || percentPerLevel === 0) return 0;
+  const anchor = curve.bonusAnchorLevel;
+  const top = Math.max(level, anchor);
+  const growth = BigInt(curve.bonusGrowthPercent);
+  const above = BigInt(anchor * Math.abs(percentPerLevel)) * scaledGains(growth, level, top);
+  const below = scaledGains(growth, anchor, top);
+  const size = Number((2n * above + below) / (2n * below));
+  if (percentPerLevel > 0 || size === 0) return size;
+  return Math.max(-size, curve.reductionFloorPercent);
+}
+
 /**
  * Ce qu'une évolution donne à sa statistique, en pourcentage, au niveau demandé : le même effet
- * dans tous les mondes. Au niveau 0, rien (jamais un « −0 »).
+ * dans tous les mondes, sur la courbe de `BALANCE.research` (ADR 0145).
  */
 export function evolutionBonus(id: EvolutionId, level: number): number {
-  return level === 0 ? 0 : BALANCE.evolutions[id].percentPerLevel * level;
+  return curvedBonus(BALANCE.evolutions[id].percentPerLevel, level, BALANCE.research);
 }
 
 /** Ce que les évolutions exprimées ajoutent à une statistique, en pourcentage. */

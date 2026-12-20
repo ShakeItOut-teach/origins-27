@@ -18,6 +18,7 @@ import {
   serializeState,
 } from "./index";
 import type { OrderErrorCode, PlayerState } from "./index";
+import { curvedBonus } from "./evolutions";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -85,9 +86,11 @@ describe("sans tirage de saison (RJ-03, ADR 0069)", () => {
       for (const id of EVOLUTION_IDS) {
         const base = inWorld(worldSeed);
         const state = { ...base, evolutions: { ...base.evolutions, [id]: 3 } };
-        const { stat, percentPerLevel } = BALANCE.evolutions[id];
-        expect(evolutionPercent(state, stat)).toBe(3 * percentPerLevel);
-        expect(evolutionBonus(id, 3)).toBe(3 * percentPerLevel);
+        const { stat } = BALANCE.evolutions[id];
+        // Le même bonus que dans le monde 27, celui de la règle commune.
+        expect(evolutionPercent(state, stat)).toBe(evolutionBonus(id, 3));
+        expect(evolutionPercent({ ...state, worldSeed: 27 }, stat)).toBe(evolutionBonus(id, 3));
+        expect(evolutionBonus(id, 3)).not.toBe(0);
       }
     }
   });
@@ -169,17 +172,17 @@ describe("exprimer une évolution", () => {
     expect(researchOffer(last, id).cost.sugar).toBeLessThanOrEqual(capacity(last, "sugar"));
   });
 
-  it("une évolution exprimée agit, autant de fois que son niveau", () => {
+  it("une évolution exprimée agit, selon son niveau", () => {
     const plain: EvolutionId = "shell";
     const state = player();
     const stat = (id: EvolutionId) => BALANCE.evolutions[id].stat;
-    const per = (id: EvolutionId) => BALANCE.evolutions[id].percentPerLevel;
     const with2 = (id: EvolutionId): PlayerState => ({
       ...state,
       evolutions: { ...state.evolutions, [id]: 2 },
     });
     expect(evolutionPercent(state, stat(plain))).toBe(0);
-    expect(evolutionPercent(with2(plain), stat(plain))).toBe(2 * per(plain));
+    expect(evolutionPercent(with2(plain), stat(plain))).toBe(evolutionBonus(plain, 2));
+    expect(evolutionBonus(plain, 2)).toBeGreaterThan(0);
     expect(cellPower(with2(plain))).toBe(cellPower(state) + 2 * BALANCE.power.perEvolutionLevel);
   });
 
@@ -209,26 +212,93 @@ describe("exprimer une évolution", () => {
 });
 
 describe("ce qu'une évolution donne, niveau par niveau", () => {
-  it("une évolution ordinaire donne son effet autant de fois que son niveau", () => {
-    expect(evolutionBonus("frenzy", 0)).toBe(0);
-    expect(evolutionBonus("frenzy", 1)).toBe(-3);
-    expect(evolutionBonus("frenzy", 2)).toBe(-6);
-    expect(evolutionBonus("shell", 3)).toBe(18);
+  /** Les mêmes règles, avec un autre pourcentage de croissance du bonus. */
+  const growing = (bonusGrowthPercent: number) => ({ ...RULES, bonusGrowthPercent });
+  const LEVELS = Array.from({ length: RULES.maxLevel + 1 }, (_, level) => level);
+
+  it("chaque niveau rapporte 12 % de plus que le précédent (propriétaire, 20/12/2026)", () => {
+    expect(RULES).toMatchObject({
+      bonusGrowthPercent: 112,
+      bonusAnchorLevel: 15,
+      reductionFloorPercent: -60,
+    });
+    expect([1, 5, 10, 15, 20].map((level) => evolutionBonus("venom", level))).toEqual([
+      2, 10, 28, 60, 116,
+    ]);
+    expect([1, 5, 10, 15, 20].map((level) => evolutionBonus("ferocity", level))).toEqual([
+      2, 13, 35, 75, 145,
+    ]);
+    expect([1, 5, 10, 15, 20].map((level) => evolutionBonus("frugal", level))).toEqual([
+      -1, -8, -21, -45, -60,
+    ]);
   });
 
-  it("celles que le monde 27 favorisait avant RJ-03 donnent leur effet ordinaire", () => {
-    expect(evolutionBonus("venom", 1)).toBe(4);
-    expect(evolutionBonus("venom", 10)).toBe(40);
-    expect(evolutionBonus("repair", 1)).toBe(-3);
-    expect(evolutionBonus("repair", 2)).toBe(-6);
-    expect(evolutionBonus("synthesis", 3)).toBe(15);
+  it("au niveau d'ancrage, le bonus vaut exactement l'ancienne valeur linéaire", () => {
+    for (const id of EVOLUTION_IDS) {
+      const { percentPerLevel } = BALANCE.evolutions[id];
+      expect(evolutionBonus(id, RULES.bonusAnchorLevel)).toBe(
+        Math.max(RULES.bonusAnchorLevel * percentPerLevel, RULES.reductionFloorPercent),
+      );
+    }
+  });
+
+  it("au niveau 0, rien, jamais un « −0 »", () => {
+    for (const id of EVOLUTION_IDS) expect(Object.is(evolutionBonus(id, 0), 0)).toBe(true);
+    expect(Object.is(curvedBonus(-3, 0, RULES), 0)).toBe(true);
+    // Une petite réduction arrondie à zéro au premier niveau ne donne pas non plus « −0 ».
+    expect(Object.is(curvedBonus(-1, 1, RULES), 0)).toBe(true);
+  });
+
+  it("un bonus croît strictement d'un niveau au suivant", () => {
+    for (const id of EVOLUTION_IDS) {
+      if (BALANCE.evolutions[id].percentPerLevel <= 0) continue;
+      for (const level of LEVELS.slice(1)) {
+        expect(evolutionBonus(id, level)).toBeGreaterThan(evolutionBonus(id, level - 1));
+      }
+    }
+  });
+
+  it("une réduction s'approfondit sans jamais franchir le plancher", () => {
+    for (const id of EVOLUTION_IDS) {
+      if (BALANCE.evolutions[id].percentPerLevel >= 0) continue;
+      for (const level of LEVELS.slice(1)) {
+        expect(evolutionBonus(id, level)).toBeLessThanOrEqual(evolutionBonus(id, level - 1));
+        expect(evolutionBonus(id, level)).toBeGreaterThanOrEqual(RULES.reductionFloorPercent);
+      }
+    }
+    // Même une réduction démesurée, bien au-delà du plus haut niveau, s'arrête au plancher.
+    expect(curvedBonus(-50, 60, RULES)).toBe(RULES.reductionFloorPercent);
+    expect(curvedBonus(-3, RULES.maxLevel, { ...RULES, reductionFloorPercent: -10 })).toBe(-10);
+  });
+
+  it("contre-épreuve : sans croissance (100 %), on retrouve exactement p × n", () => {
+    const flat = { ...growing(100), reductionFloorPercent: -99 };
+    for (const id of EVOLUTION_IDS) {
+      const { percentPerLevel } = BALANCE.evolutions[id];
+      for (const level of LEVELS.slice(1)) {
+        expect(curvedBonus(percentPerLevel, level, flat)).toBe(percentPerLevel * level);
+      }
+    }
+  });
+
+  it("le calcul se fait en entiers : même entrée, même résultat, et toujours un entier", () => {
+    for (const percent of [-7, -3, 1, 4, 5, 10]) {
+      for (const level of LEVELS) {
+        const once = curvedBonus(percent, level, growing(137));
+        expect(Number.isInteger(once)).toBe(true);
+        expect(curvedBonus(percent, level, growing(137))).toBe(once);
+      }
+    }
+    // Une forte croissance sur beaucoup de niveaux ne déborde pas : l'ancrage reste exact.
+    expect(curvedBonus(5, 200, { ...growing(300), bonusAnchorLevel: 200 })).toBe(1000);
   });
 
   it("c'est exactement ce que la cellule reçoit", () => {
     const state = player();
     const grown = { ...state, evolutions: { ...state.evolutions, repair: 2, venom: 1 } };
-    expect(evolutionPercent(grown, "buildTime")).toBe(-6);
-    expect(evolutionPercent(grown, "attack")).toBe(4);
+    expect(evolutionPercent(grown, "buildTime")).toBe(evolutionBonus("repair", 2));
+    expect(evolutionPercent(grown, "attack")).toBe(evolutionBonus("venom", 1));
+    expect([evolutionBonus("repair", 2), evolutionBonus("venom", 1)]).toEqual([-3, 2]);
   });
 });
 

@@ -10,6 +10,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   createPlayer,
+  evolutionBonus,
   heroArmyPercent,
   heroPercent,
   heroPower,
@@ -54,11 +55,11 @@ function armyShare(state: PlayerState, stat: "attack" | "defense"): number {
 }
 
 describe("les recherches renforcent le héros de leur place", () => {
-  it("la Férocité : +5 % de force par niveau au héros offensif, rien d'autre", () => {
+  it("la Férocité : de la force au héros offensif, selon son niveau, rien d'autre", () => {
     for (const level of [0, 1, 7, TOP]) {
       const state = placed({ offense: ["heros-megalodon", BEST] }, { ferocity: level });
       const power = heroPower("heros-megalodon", BEST);
-      const expected = Math.trunc((power * (100 + 5 * level)) / 1000);
+      const expected = Math.trunc((power * (100 + evolutionBonus("ferocity", level))) / 1000);
       expect(heroSlotBonus("heros-megalodon", BEST, "offense", state)).toEqual({
         stat: "attack",
         percent: expected,
@@ -74,26 +75,28 @@ describe("les recherches renforcent le héros de leur place", () => {
     expect(heroPercent(other, "attack")).toBe(base);
   });
 
-  it("le Rempart : +5 % de force par niveau au héros défensif, son bonus propre non", () => {
+  it("le Rempart : de la force au héros défensif, selon son niveau, son bonus propre non", () => {
     const owned: OwnedHero = { level: 12, stars: 3, absorbed: 40 };
     const power = heroPower("heros-bothriolepis", owned);
     for (const level of [0, 1, 7, TOP]) {
       const state = placed({ defense: ["heros-bothriolepis", owned] }, { rampart: level });
-      expect(heroPercent(state, "defense")).toBe(Math.trunc((power * (100 + 5 * level)) / 1000));
+      expect(heroPercent(state, "defense")).toBe(
+        Math.trunc((power * (100 + evolutionBonus("rampart", level))) / 1000),
+      );
       expect(heroPercent(state, "upkeep")).toBe(HEROES.heroes["heros-bothriolepis"].unique.percent);
     }
     const wrong = placed({ defense: ["heros-bothriolepis", owned] }, { ferocity: TOP });
     expect(heroPercent(wrong, "defense")).toBe(Math.trunc(power / 10));
   });
 
-  it("le Courant porteur : +5 % de force par niveau au héros de mouvement, aux deux places", () => {
+  it("le Courant porteur : de la force au héros de mouvement, selon son niveau, aux deux places", () => {
     const owned: OwnedHero = { level: 20, stars: 5, absorbed: 0 };
     const power = heroPower("heros-basilosaurus", owned);
     for (const slot of ["offense", "defense"] as const) {
       for (const level of [0, 1, TOP]) {
         const state = placed({ [slot]: ["heros-basilosaurus", owned] }, { current: level });
         const expected = -Math.trunc(
-          (power * HEROES.movementPercent * (100 + 5 * level)) / 100_000,
+          (power * HEROES.movementPercent * (100 + evolutionBonus("current", level))) / 100_000,
         );
         expect(heroPercent(state, "travelTime")).toBe(expected);
         expect(heroSlotBonus("heros-basilosaurus", owned, slot, state).percent).toBe(expected);
@@ -106,10 +109,14 @@ describe("les recherches renforcent le héros de leur place", () => {
     );
   });
 
-  it("les trois recherches renforcent de 5 % par niveau (données)", () => {
+  it("les trois recherches renforcent de 5 % par niveau en moyenne jusqu'à l'ancrage (données)", () => {
     expect(BALANCE.evolutions.ferocity).toMatchObject({ stat: "heroAttack", percentPerLevel: 5 });
     expect(BALANCE.evolutions.rampart).toMatchObject({ stat: "heroDefense", percentPerLevel: 5 });
     expect(BALANCE.evolutions.current).toMatchObject({ stat: "heroSpeed", percentPerLevel: 5 });
+    const anchor = BALANCE.research.bonusAnchorLevel;
+    for (const id of ["ferocity", "rampart", "current"] as const) {
+      expect(evolutionBonus(id, anchor)).toBe(5 * anchor);
+    }
   });
 });
 

@@ -5,8 +5,6 @@ import {
   ALLIANCE_BRANCHES,
   ALLIANCE_TECH_IDS,
   DRILL_IDS,
-  EVOLUTION_BRANCHES,
-  EVOLUTION_IDS,
   GENE_FAMILIES,
   QUEST_IDS,
   RANKING_IDS,
@@ -22,6 +20,7 @@ import { RivalsSchema } from "./rivals";
 import { CostSchema, TroopsSchema } from "./troops";
 import { PathsSchema } from "./paths";
 import { OrganellesSchema } from "./organelle-schema";
+import { EvolutionsSchema, ResearchSchema } from "./evolution-schema";
 import { NucleusRotationSchema, TroopRanksSchema, troopRanksHold } from "./progression";
 import type { OrganelleSchema } from "./organelle-schema";
 
@@ -127,24 +126,8 @@ const BalanceFields = z.strictObject({
   troops: TroopsSchema,
   paths: PathsSchema,
   /** Les évolutions : ce que le Plasmide peut exprimer (ADR 0104). */
-  research: z.strictObject({
-    tier: positiveInt,
-    maxLevel: positiveInt,
-    /** Le coût et la durée sont multipliés par ces pourcentages à chaque niveau. */
-    costGrowthPercent: z.number().int().min(100),
-    timeGrowthPercent: z.number().int().min(100),
-  }),
-  evolutions: z.record(
-    z.enum(EVOLUTION_IDS),
-    z.strictObject({
-      branch: z.enum(EVOLUTION_BRANCHES),
-      stat: z.enum(STAT_IDS),
-      /** Pourcentage ajouté à la statistique par niveau (négatif pour une réduction). */
-      percentPerLevel: z.number().int(),
-      cost: z.strictObject({ sugar: positiveInt, bricks: positiveInt, proteins: positiveInt }),
-      seconds: positiveInt,
-    }),
-  ),
+  research: ResearchSchema,
+  evolutions: EvolutionsSchema,
   /**
    * Le compagnon : un prédateur apprivoisé, qui grandit avec les gènes qu'on lui partage.
    * Sa forme dépend des familles reçues ; chaque forme a une force et une faiblesse.
@@ -565,12 +548,11 @@ function helpStaysShort(balance: z.infer<typeof BalanceFields>): boolean {
 
 /**
  * Une évolution à son plus haut niveau ne retire jamais tout : les réductions d'entretien se
- * multiplient (ADR 0093), et une seule qui retirerait tout rendrait les autres sans effet.
+ * multiplient (ADR 0093), et une seule qui retirerait tout rendrait les autres sans effet. Le
+ * bonus suivant une courbe (ADR 0145), c'est le plancher des réductions qui le garantit.
  */
 function evolutionsKeepSome(balance: z.infer<typeof BalanceFields>): boolean {
-  return Object.values(balance.evolutions).every(
-    (evolution) => evolution.percentPerLevel * balance.research.maxLevel > -100,
-  );
+  return balance.research.reductionFloorPercent > -100;
 }
 
 /**

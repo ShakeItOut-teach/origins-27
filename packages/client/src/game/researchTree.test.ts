@@ -118,29 +118,29 @@ describe("les évolutions de la cellule en arbre", () => {
 
   it("au niveau 0, l'effet dit ce que donnera le premier niveau", () => {
     const state = player();
-    expect(evolutionEffect(state, "fr", "shell")).toBe("Défense : +6 %");
-    expect(evolutionEffect(state, "fr", "frenzy")).toBe("Durée des naissances : −3 %");
-    expect(evolutionEffect(state, "en", "shell")).toBe("Defence: +6%");
+    expect(evolutionEffect(state, "fr", "shell")).toBe("Défense : +2 %");
+    expect(evolutionEffect(state, "fr", "frenzy")).toBe("Durée des naissances : −1 %");
+    expect(evolutionEffect(state, "en", "shell")).toBe("Defence: +2%");
   });
 
   it("celles que le monde 27 favorisait avant RJ-03 donnent leur effet ordinaire", () => {
     const state = player();
-    expect(evolutionEffect(state, "fr", "venom")).toBe("Attaque : +4 %");
+    expect(evolutionEffect(state, "fr", "venom")).toBe("Attaque : +2 %");
     const grown = { ...state, evolutions: { ...state.evolutions, venom: 2, repair: 1 } };
-    expect(evolutionEffect(grown, "fr", "venom")).toBe("Attaque : +8 % → +12 %");
-    expect(evolutionEffect(grown, "fr", "repair")).toBe("Durée des chantiers : −3 % → −6 %");
+    expect(evolutionEffect(grown, "fr", "venom")).toBe("Attaque : +3 % → +5 %");
+    expect(evolutionEffect(grown, "fr", "repair")).toBe("Durée des chantiers : −1 % → −3 %");
   });
 
   it("au plus haut niveau, l'effet ne promet plus de suite", () => {
     const state = player();
     const top = { ...state, evolutions: { ...state.evolutions, venom: 20, shell: 20 } };
-    expect(evolutionEffect(top, "fr", "venom")).toBe("Attaque : +80 %");
-    expect(evolutionEffect(top, "fr", "shell")).toBe("Défense : +120 %");
+    expect(evolutionEffect(top, "fr", "venom")).toBe("Attaque : +116 %");
+    expect(evolutionEffect(top, "fr", "shell")).toBe("Défense : +174 %");
   });
 
   it("celle que le monde 27 endormait avant RJ-03 dit ce qu'elle donnera", () => {
     expect(evolutionEffect(player(), "fr", "pursuit")).toBe(
-      "Durée des trajets dans l’océan : −3 %",
+      "Durée des trajets dans l’océan : −1 %",
     );
   });
 });
