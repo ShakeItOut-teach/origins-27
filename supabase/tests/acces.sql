@@ -658,7 +658,10 @@ begin
     jsonb_build_object('joueur', alice, 'version', version_a, 'etat', '{"duel":"a"}'::jsonb),
     jsonb_build_object('joueur', bob, 'version', version_b, 'etat', '{"duel":"b"}'::jsonb)
   ), '{"fought":true,"attackerWon":true,"attackerLost":2,"defenderLost":3,"helpers":1,"loot":40}',
-    '{"mine":"attacker"}') then
+    -- Le héros de chaque camp et le niveau de la Paroi (ADR 0146) : gardés tels quels.
+    ('{"mine":"attacker","attacker":{"hero":{"hero":"heros-helicoprion","level":4,"stars":2,"percent":3}},'
+    || '"defender":{"lines":[{"key":"wall","value":9,"percent":0,"level":2}],'
+    || '"hero":{"hero":"heros-limule","level":3,"stars":1,"percent":4}}}')::jsonb) then
     raise exception 'ECHEC : un combat juste est refusé';
   end if;
   if (select etat ->> 'duel' from public.etats_joueur where joueur = bob) <> 'b'
@@ -702,6 +705,15 @@ begin
   end if;
   if fils::text like '%00000000-0000-4000-8000-00000000000%' then
     raise exception 'ECHEC : un fil d''alliance contient un identifiant de joueur';
+  end if;
+  -- Le détail du combat garde le héros de chaque camp et le niveau de la Paroi (ADR 0146).
+  if not exists (
+    select 1 from jsonb_array_elements(fils -> 'attacks') e
+    where e -> 'battle' -> 'defender' -> 'hero' ->> 'hero' = 'heros-limule'
+      and e -> 'battle' -> 'attacker' -> 'hero' ->> 'hero' = 'heros-helicoprion'
+      and (e -> 'battle' -> 'defender' -> 'lines' -> 0 ->> 'level')::integer = 2
+  ) then
+    raise exception 'ECHEC : le fil perd le héros ou le niveau de la Paroi : %', fils;
   end if;
   -- Fred n'est d'aucun banc et n'a rien fait de visible : il ne voit rien.
   fils := public.lire_fils(fred, saison, maintenant);

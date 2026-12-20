@@ -64,7 +64,6 @@ export const frRivals = {
   "reports.fights": "Combats",
   "reports.harvests": "Récoltes",
   "reports.none": "Rien à signaler pour l’instant.",
-  "reports.text": "Ce qui est arrivé à votre cellule, du plus récent au plus ancien.",
   "reports.ago": "il y a {t}",
   "reports.someone": "un rival",
   "reports.raid.won": "Attaque réussie contre {name}",
@@ -91,8 +90,8 @@ export const frRivals = {
     "Votre cellule n’était plus à sa portée, et il ne l’a pas trouvée. Aucun combat, rien n’a été pris.",
   "reports.turnbackWhy.night":
     "Votre nuit protégeait votre cellule, et personne n’attaque pendant la nuit. Aucun combat, rien n’a été pris.",
-  "reports.cells": "cellules perdues",
-  "reports.overflow": "perdu, réserve pleine",
+  "reports.cells.one": "{n} cellule perdue",
+  "reports.cells.other": "{n} cellules perdues",
   "battle.title": "Rapport de combat",
   "battle.open": "Voir le rapport",
   "battle.foeAt.defense": "Où était l’attaquant au moment du combat : {at}",
@@ -102,15 +101,17 @@ export const frRivals = {
   "reports.foeAt.raid": "Cible en {at}",
   "battle.won": "Victoire",
   "battle.lost": "Défaite",
-  "battle.keyTitle": "La clé du combat",
   "battle.key.raidWon": "Votre attaque ({a}) dépassait sa garde ({d}) de {m}, soit {p}\u00A0%.",
   "battle.key.raidLost":
     "Sa garde ({d}) tenait face à votre attaque ({a}). Il vous manquait {m} de force : à égalité, la garde tient.",
   "battle.key.defenseWon":
     "Votre défense ({d}) tenait face à son attaque ({a}), avec {m} d’avance. À égalité, la défense l’emporte.",
   "battle.key.defenseLost": "Son attaque ({a}) dépassait votre défense ({d}) de {m}.",
-  "battle.advice.troops": "Avec {n} cellules « {troop} » de plus, vous l’emportiez.",
-  "battle.advice.home": "Avec {n} cellules « {troop} » de plus à la maison, la défense tenait.",
+  "battle.advice.troops.one": "Avec une cellule « {troop} » de plus, vous l’emportiez.",
+  "battle.advice.troops.other": "Avec {n} cellules « {troop} » de plus, vous l’emportiez.",
+  "battle.advice.home.one": "Avec une cellule « {troop} » de plus à la maison, la défense tenait.",
+  "battle.advice.home.other":
+    "Avec {n} cellules « {troop} » de plus à la maison, la défense tenait.",
   "battle.advice.none": "Il fallait des cellules filles à la maison, ou une Paroi plus haute.",
   "battle.advice.strike": "Toucher la bulle pendant le combat (+{p} %) aurait suffi.",
   "battle.attack": "Attaque",
@@ -139,7 +140,6 @@ export const frRivals = {
   "battle.spared": "Vos pouvoirs en ont épargné {k}.",
   "battle.loot.gained": "Butin rapporté",
   "battle.loot.taken": "Pris dans vos réserves",
-  "battle.rulesTitle": "Les règles du combat",
   "battle.rules.raid":
     "L’attaque gagne si elle est plus forte que la garde. À force égale, l’attaquant perd {a}\u00A0% de ses cellules\u00A0; plus il domine, moins il perd (de {min} à {max}\u00A0%). Ses survivantes rapportent ce qu’elles peuvent porter.",
   "battle.rules.defense":

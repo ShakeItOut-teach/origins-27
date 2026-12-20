@@ -401,3 +401,15 @@ relevé ; les styles des quêtes quittent le premier chargement.
 - La dette de `theme/app.css` baisse (les styles des quêtes partent).
 - Captures du téléphone (375 × 812) et de l'ordinateur (1 280 px), hors dépôt, dans
   `capture/refonte-v3-heros/`.
+
+## À la fusion avec la charte v3 (20/12/2026)
+
+La rangée des rubriques n'existe plus (ADR 0138) : chaque onglet s'ouvre sur une seule page, et
+celle de Héros reste celle des quêtes du jour, désormais dans les **Coffres**. L'onglet Héros
+s'ouvre donc sur les Coffres ; l'**Équipe** et la **Collection** ont leur porte dans Plus, sous
+« Héros », comme le compagnon et le stock, et l'écran y mène aussi (une place libre, « Voir mes
+héros » après les capsules). Conséquence : Plus apparaît dès le palier 0, avec ces deux portes
+(trois onglets au début au lieu de deux). Les icônes au trait de l'onglet rejoignent
+`ui/LineIcon.tsx` (le fichier `game/lineIcons.ts` disparaît) ; la place défensive prend la tour
+`defense` des rapports (G-60), les cellules d'un héros s'appellent `heroCells`. Le passage de ces
+écrans en icônes, et la place de l'Équipe, sont confiés au lot de l'interface.

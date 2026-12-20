@@ -1,6 +1,6 @@
 import { EVOLUTION_BRANCHES, MUTATION_IDS, ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
+import { engraved, rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
 import { BRANCH_GLYPHS } from "./glyphsBranches";
 import { GENE_GLYPHS } from "./glyphsGenes";
 import { ORGANELLE_GLYPHS } from "./glyphsOrganelles";
@@ -37,9 +37,9 @@ describe("les signes gravés du Centrosome (G-01, G-02, G-04, G-07, ADR 0131)", 
     const own = Object.values(TROOP_STAT_GLYPHS).map(drawn);
     expect(new Set(own).size).toBe(own.length);
     const rubrics = TABS.flatMap((tab) =>
-      rubricsOf(tab, { tier: Number.POSITIVE_INFINITY, inAlliance: true }).map(
-        (rubric) => rubricGlyph(rubric, false).layers,
-      ),
+      rubricsOf(tab, { tier: Number.POSITIVE_INFINITY, inAlliance: true })
+        .filter(engraved)
+        .map((rubric) => rubricGlyph(rubric, false).layers),
     );
     const others = new Set(
       [

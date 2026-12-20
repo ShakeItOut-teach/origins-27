@@ -154,10 +154,19 @@ function fingerprint(text: string): string {
 
 /**
  * Sans la case de l'autre camp dans le détail des combats : c'est tout ce que la version 13 ajoute
- * (ADR 0063). Les événements la portent aussi, depuis le même jour.
+ * (ADR 0063). Les événements la portent aussi, depuis le même jour. Sans le niveau de la Paroi ni
+ * le héros d'un camp non plus (version 31, ADR 0146) : ils racontent le combat sans le changer.
  */
 function withoutFoeAt(value: unknown): string {
-  return JSON.stringify(value, (key, entry: unknown) => (key === "foeAt" ? undefined : entry));
+  const without = (entry: object, dropped: string): object =>
+    Object.fromEntries(Object.entries(entry).filter(([name]) => name !== dropped));
+  return JSON.stringify(value, (key, entry: unknown) => {
+    if (key === "foeAt") return undefined;
+    if (typeof entry !== "object" || entry === null) return entry;
+    if ("key" in entry && entry.key === "wall") return without(entry, "level");
+    if ("lines" in entry && "total" in entry) return without(entry, "hero");
+    return entry;
+  });
 }
 
 /**
@@ -175,8 +184,10 @@ function withoutFoeAt(value: unknown): string {
  * retiré lui aussi ; la version 27, les héros (ADR 0135), retirés de même ; la version 28, qui
  * efface l’Emballeur et l’Estomac (ADR 0136), ne change pas la forme : seul le numéro diffère ;
  * la version 29, le coffre de plus des tâches, est dans les héros, retirés ; la version 30, les
- * trois recherches des héros, à 0 ici et retirées des évolutions.
- * L'empreinte reste ainsi comparable à celle d'avant.
+ * trois recherches des héros, à 0 ici et retirées des évolutions ; la version 31, les espionnages
+ * des rapports, le héros et le niveau de la Paroi d'un combat (ADR 0146), retirés du détail des
+ * combats par `withoutFoeAt` ; la version 32 réunit les deux. L'empreinte reste ainsi comparable
+ * à celle d'avant.
  */
 function asVersion11(state: PlayerState): string {
   const parsed = JSON.parse(serializeState(state)) as Record<string, unknown>;
@@ -189,7 +200,7 @@ function asVersion11(state: PlayerState): string {
   delete parsed.heroes;
   const { version, place, move, undo, ...rest } = parsed;
   const organelles = rest.organelles;
-  if (version !== 30) throw new Error("une autre version");
+  if (version !== 32) throw new Error("une autre version");
   if (typeof organelles !== "object" || organelles === null) throw new Error("sans organites");
   const { plasmid, reticulum, symbiosome, junctions, ...older } = organelles as Record<
     string,

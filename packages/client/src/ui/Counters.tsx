@@ -1,17 +1,16 @@
-import { capacity, incomingRaid, isFull, netRate, nextEnergyIn } from "@o27/core";
+import { incomingRaid, isFull, nextEnergyIn, totalPower } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { ResourceId, TextKey } from "@o27/data";
 import { openAttack } from "../game/attack";
 import { fillText } from "../game/researchTree";
-import { perMinute, recentTaps } from "../game/taps";
 import { useBarThrough } from "../game/barThrough";
 import { noteGesture } from "../game/gestures";
-import { onPaper, useRoom } from "../game/useRoom";
-import type { Tap } from "../game/taps";
-import { formatAmount, formatDuration, formatPerMinute, formatShort } from "../game/text";
+import { useRoom } from "../game/useRoom";
+import { formatAmount, formatCount, formatDuration } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon } from "./icons";
+import { LineIcon } from "./LineIcon";
 import { ResourceSheet } from "./ResourceSheet";
 import { AttackBand, AttackSheet } from "./AttackBand";
 import { useRef, useState } from "react";
@@ -24,54 +23,19 @@ interface Props {
   readonly lang: Lang;
   readonly t: Translate;
   readonly ids: readonly ResourceId[];
-  readonly rates: boolean;
   readonly energy: boolean;
-  readonly taps: readonly Tap[];
-  /** L'heure de l'appareil, celle des touchers. */
-  readonly wall: number;
-  /** Change à chaque toucher sur une réserve pleine : le compteur d'ATP tremble. */
+  /** Le classement est ouvert : la puissance se lit dans l'en-tête quand il y a la place. */
+  readonly power: boolean;
+  /** Change à chaque toucher sur une réserve pleine : la pastille du sucre tremble. */
   readonly fullFlash: number;
   /** L'heure de l'attaque annoncée (ADR 0102) : la bande se pose sous les ressources. */
   readonly attack: number | null;
 }
 
-/** La phrase du gain par minute : gagnée ou perdue, longue ou courte. */
-function rateKey(total: number, short: boolean): TextKey {
-  if (short) return total >= 0 ? "counter.rateShort.gain" : "counter.rateShort.loss";
-  return total >= 0 ? "counter.rate.gain" : "counter.rate.loss";
-}
-
-/** Le gain par minute d'une ressource, et ce que les derniers touchers y ajoutent. */
-function RateLine(props: {
-  readonly perMs: number;
-  readonly taps: ReturnType<typeof recentTaps>;
-  /** La forme courte (« /min ») quand l'énergie prend aussi sa place. */
-  readonly short: boolean;
-  readonly lang: Lang;
-  readonly t: Translate;
-  readonly testId: string;
-}) {
-  const { taps, lang, t } = props;
-  const total = perMinute(props.perMs, taps.gained);
-  const amount = formatPerMinute(Math.abs(total), lang);
-  return (
-    <span
-      className={`counter-rate${total < 0 ? " is-negative" : ""}${taps.tapping ? " is-tapping" : ""}`}
-      data-testid={props.testId}
-    >
-      {fillText(t(rateKey(total, props.short)), { n: amount })}
-      {taps.gained > 0 && (
-        <strong key={taps.last} className="counter-tap" data-testid="rate-tap">
-          {fillText(t("counter.gain"), { n: formatPerMinute(taps.gained, lang) })}
-        </strong>
-      )}
-    </span>
-  );
-}
-
 /**
- * Un compteur de ressource : l'icône, le nombre, ce que la réserve garde au plus, son nom, le
- * gain par minute. Il se touche : sa fiche dit d'où vient la ressource (retour du 13/12/2026).
+ * La pastille d'une ressource (ADR 0138) : son signe au trait, le nombre. Pleine, elle le dit d'un
+ * mot, en corail. Elle se touche : sa fiche dit d'où vient la ressource, ce que la réserve garde au
+ * plus et ce qu'elle gagne par minute (ADR 0098).
  */
 export function Counter(p: {
   readonly id: ResourceId;
@@ -80,9 +44,7 @@ export function Counter(p: {
 }) {
   const { id, props } = p;
   const { state, lang, t } = props;
-  const taps = recentTaps(id === "sugar" ? props.taps : [], props.wall);
   const full = isFull(state, id);
-  const rate = netRate(state, id);
   const shake = id === "sugar" && props.fullFlash > 0 && full;
   return (
     <button
@@ -96,27 +58,13 @@ export function Counter(p: {
     >
       <ResourceIcon id={id} />
       <span className="counter-value">{formatAmount(state.resources[id], lang)}</span>
-      <span className="counter-label">{full ? t("state.full") : t(`resource.${id}`)}</span>
-      <span className="counter-sub">
-        {((props.rates && rate !== 0) || taps.gained > 0) && (
-          <RateLine
-            perMs={rate}
-            taps={taps}
-            short={props.energy}
-            lang={lang}
-            t={t}
-            testId={`rate-${id}`}
-          />
-        )}
-        <span className="counter-cap" data-testid={`cap-${id}`}>
-          {fillText(t("counter.cap"), { n: formatShort(capacity(state, id), lang) })}
-        </span>
-      </span>
+      <span className="counter-label">{t(`resource.${id}`)}</span>
+      {full && <span className="counter-full">{t("counter.full")}</span>}
     </button>
   );
 }
 
-/** L'énergie, et le temps avant la suivante. */
+/** L'énergie : « 7/10 », et le temps avant la suivante quand il y a la place. */
 function EnergyCounter({
   state,
   lang,
@@ -126,7 +74,6 @@ function EnergyCounter({
   readonly lang: Lang;
   readonly t: Translate;
 }) {
-  const next = nextEnergyIn(state);
   return (
     <div className="counter counter-energy" data-testid="counter-energy">
       <EnergyIcon />
@@ -136,8 +83,8 @@ function EnergyCounter({
       </span>
       <span className="counter-label">{t("label.energy")}</span>
       {state.energy < BALANCE.energy.max && (
-        <span className="counter-rate" data-testid="energy-next">
-          {fillText(t("counter.energyNext"), { t: formatDuration(next, lang) })}
+        <span className="counter-next" data-testid="energy-next">
+          {fillText(t("counter.energyNext"), { t: formatDuration(nextEnergyIn(state), lang) })}
         </span>
       )}
     </div>
@@ -145,10 +92,11 @@ function EnergyCounter({
 }
 
 /**
- * Les compteurs, épinglés en haut de l'écran (ADR 0085) : chaque ressource montrée et son gain
- * par minute, puis l'énergie. Leur hauteur écarte la page (`--counters-room`). La barre ne se
- * touche pas : le doigt passe au travers (ADR 0091), et chaque toucher qui la traverse est compté.
- * Seuls les compteurs de ressource se touchent : ils ouvrent leur fiche (retour du 13/12/2026).
+ * L'en-tête, épinglé en haut de l'écran (ADR 0085, ADR 0138) : sous la ligne de la zone et des
+ * boutons, les pastilles des ressources, puis l'énergie et la puissance. Sa hauteur écarte la page
+ * (`--counters-room`). La barre ne se touche pas : le doigt passe au travers (ADR 0091), et chaque
+ * toucher qui la traverse est compté. Seules les pastilles de ressource se touchent : elles ouvrent
+ * leur fiche (retour du 13/12/2026).
  */
 export function Counters(props: Props) {
   const bar = useRef<HTMLElement>(null);
@@ -157,8 +105,6 @@ export function Counters(props: Props) {
   const [opened, setOpened] = useState<number | null>(null);
   const attack = props.attack;
   useRoom(bar, "--counters-room");
-  // Sa hauteur sur le papier : la rangée des rubriques la garde devant l'océan (ADR 0130).
-  useRoom(bar, "--counters-paper-room", onPaper);
   useBarThrough(bar);
   return (
     <>
@@ -172,6 +118,15 @@ export function Counters(props: Props) {
           />
         ))}
         {props.energy && <EnergyCounter state={props.state} lang={props.lang} t={props.t} />}
+        {props.power && (
+          <div className="counter counter-power" data-testid="counter-power">
+            <LineIcon name="power" size={20} />
+            <span className="counter-value">
+              {formatCount(totalPower(props.state), props.lang)}
+            </span>
+            <span className="counter-label">{props.t("rub.power")}</span>
+          </div>
+        )}
         {attack !== null && (
           <AttackBand
             at={attack}

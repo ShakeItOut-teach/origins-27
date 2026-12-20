@@ -16,12 +16,12 @@ import { CalendarSheet } from "./CalendarSheet";
 import { ContestSheet } from "./ContestSheet";
 import { DefensePanel } from "./DefensePanel";
 import { EventsSheet } from "./EventsSheet";
-import { JournalSheet } from "./JournalSheet";
-import type { BattleReport } from "../game/reportText";
+import { MoreDoors } from "./MoreDoors";
 import {
   ApexSheet,
   GazetteSheet,
   HeroesView,
+  JournalSheet,
   MuseumSheet,
   ResearchView,
   RivalsView,
@@ -29,7 +29,6 @@ import {
 import { PageHead } from "./PageHead";
 import { RankingSheet } from "./RankingSheet";
 import { useRememberedScroll } from "../game/placeScroll";
-import { RubricBar } from "./RubricBar";
 import { SpeciesSheet } from "./SeasonSheets";
 
 interface Props {
@@ -37,8 +36,11 @@ interface Props {
   readonly lang: Lang;
   /** L'onglet et la rubrique ouverts ; la lame n'a pas de page ici, elle est dessinée dans App. */
   readonly place: Place;
-  readonly rubrics: readonly Rubric[];
+  /** Le dernier rapport vu avant cette visite des Récits : les plus récents sont nouveaux. */
+  readonly seen: number;
+  /** Ce qui attend derrière chaque porte de Plus. */
   readonly waiting: Partial<Record<Rubric, Waiting>>;
+  /** Une porte de Plus touchée : sa page s'ouvre. */
   readonly onRubric: (rubric: Rubric) => void;
   readonly community: Community | null;
   /** Ce qui vient d'ailleurs : la page de l'alliance et la défense lisent les fils. */
@@ -52,7 +54,6 @@ interface Props {
   readonly onOrder: (order: Order) => boolean;
   /** Envoie un ordre et rend ce que le moteur en a fait : l'onglet Héros lit les événements. */
   readonly send: (order: Order) => OrderResult;
-  readonly onOpenBattle: (report: BattleReport) => void;
   readonly onOpenStore: () => void;
   readonly onOpenOrganelle: (id: OrganelleId) => void;
   /** La rubrique « Stock », montée ailleurs : elle garde la mémoire de ce qui est nouveau. */
@@ -65,20 +66,15 @@ interface Props {
 const stay = (): void => undefined;
 
 /**
- * La page de l'onglet ouvert (ADR 0062) : la rangée de ses rubriques, puis la rubrique ouverte.
- * Les fiches d'avant s'y affichent en pages d'atlas, sans titre à l'écran (ADR 0128).
+ * La page de l'onglet ouvert (ADR 0062) : sa page d'arrivée, ou celle qu'une porte de Plus a
+ * ouverte (ADR 0138). Les fiches d'avant s'y affichent en pages, sans titre à l'écran (ADR 0128).
  */
 export function TabPages(props: Props) {
   const { state, lang, place } = props;
   // Chaque page rouvre où on l'avait laissée ; la cellule, toujours en haut (ADR 0067).
   useRememberedScroll(place);
   const rubric = place.rubric;
-  // La lame seule n'a pas de rangée ; sous la lame, ses rubriques d'évolution (ADR 0134).
   if (rubric === null) return null;
-  const ocean = isVisible("worldMap", state.tier);
-  const names: Partial<Record<Rubric, string>> = ocean
-    ? { chart: translate(lang, "rub.chart.ocean") }
-    : {};
   // Le bandeau d'arrivée se pose en haut de la page (PageHead) ; sur la carte, sans page, à part.
   const arrival =
     props.arrival === null ? null : (
@@ -92,15 +88,6 @@ export function TabPages(props: Props) {
     );
   return (
     <PageFrame.Provider value={true}>
-      <RubricBar
-        lang={lang}
-        rubrics={props.rubrics}
-        current={rubric}
-        waiting={props.waiting}
-        names={names}
-        ocean={ocean}
-        onPick={props.onRubric}
-      />
       {rubric === "chart" && arrival}
       <PageArrival.Provider value={arrival}>{PAGES[rubric](props, rubric)}</PageArrival.Provider>
     </PageFrame.Provider>
@@ -110,6 +97,14 @@ export function TabPages(props: Props) {
 /** Chaque rubrique et sa page ; la goutte et l'océan sont dessinés par la carte, dans App. */
 const PAGES: Readonly<Record<Rubric, (props: Props, rubric: Rubric) => ReactNode>> = {
   slide: () => null,
+  hub: ({ state, lang, waiting, onRubric }) => (
+    <MoreDoors
+      lang={lang}
+      context={{ tier: state.tier, inAlliance: state.alliance !== null }}
+      waiting={waiting}
+      onOpen={onRubric}
+    />
+  ),
   chart: () => null,
   events: ({ state, lang }) => <EventsSheet state={state} lang={lang} onClose={stay} />,
   calendar: ({ state, lang }) => <CalendarSheet state={state} lang={lang} onClose={stay} />,
@@ -124,8 +119,8 @@ const PAGES: Readonly<Record<Rubric, (props: Props, rubric: Rubric) => ReactNode
   contest: ({ state, lang }) => <ContestSheet state={state} lang={lang} onClose={stay} />,
   rivals: ({ state, lang, onOrder }) => <RivalsView state={state} lang={lang} onOrder={onOrder} />,
   defense: (props) => <Defense {...props} />,
-  reports: ({ state, lang, onOpenBattle, onOrder, onOpenOrganelle }) => (
-    <JournalSheet {...{ state, lang, onOpenBattle, onOrder, onOpenOrganelle }} onClose={stay} />
+  reports: ({ state, lang, onOrder, onOpenOrganelle, seen }) => (
+    <JournalSheet {...{ state, lang, onOrder, onOpenOrganelle, seen }} onClose={stay} />
   ),
   power: ({ state, lang }) => <RankingSheet state={state} lang={lang} onClose={stay} />,
   gazette: ({ state, lang }) => <GazetteSheet state={state} lang={lang} onClose={stay} />,

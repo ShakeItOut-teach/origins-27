@@ -23,6 +23,7 @@ import { readIncoming, writeIncoming } from "./save-incoming";
 import { readPresenceOrganelles } from "./save-organelles";
 import { readHeroes, writeHeroes } from "./save-heroes";
 import { readRanks, writeRanks } from "./save-ranks";
+import { hasHeroShape } from "./save-version";
 import type {
   CellMove,
   OceanCell,
@@ -343,7 +344,7 @@ function readLevels(raw: Record<string, unknown>, version: number): Record<Evolu
   if (!isRecord(value)) throw new TypeError("sauvegarde invalide : évolutions");
   for (const id of EVOLUTION_IDS) {
     const entry = value[id];
-    if (entry === undefined && version < 30 && HERO_EVOLUTIONS.includes(id)) continue;
+    if (entry === undefined && !hasHeroShape(version, 30) && HERO_EVOLUTIONS.includes(id)) continue;
     if (!isCount(entry)) throw new TypeError(`sauvegarde invalide : ${id}`);
     levels[id] = entry;
   }
@@ -363,7 +364,8 @@ function readResearch(value: unknown): Research | null {
 
 /**
  * Les évolutions exprimées et celle en cours ; avant elles (version 9), rien. Avant la version 30,
- * les trois recherches des héros n'existaient pas : elles valent 0.
+ * et dans la version 31 écrite à côté (ADR 0146), les trois recherches des héros n'existaient pas :
+ * elles valent 0.
  */
 export function readEvolutions(
   raw: Record<string, unknown>,

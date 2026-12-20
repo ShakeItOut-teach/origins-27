@@ -17,6 +17,7 @@ import {
 } from "@o27/data";
 import type { CounterId, MutationId, ResourceId } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
+import { readRaidExtras, writeRaidExtras } from "./save-raid";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
 import { readOrganelles, withoutRetired } from "./save-organelles";
@@ -69,7 +70,7 @@ export function createPlayer(
 ): PlayerState {
   if (now < seasonStart) throw new RangeError("createPlayer : la saison n'a pas commencé");
   return {
-    version: 30,
+    version: 32,
     paths: noChoices(),
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
@@ -274,8 +275,7 @@ export function serializeState(state: PlayerState): string {
                       : { battle: writeBattle(state.raid.outcome.battle) }),
                   },
             cancelled: state.raid.cancelled,
-            ...(state.raid.versus === undefined ? {} : { versus: state.raid.versus }),
-            ...(state.raid.struck === true ? { struck: true } : {}),
+            ...writeRaidExtras(state.raid),
           },
     escort:
       state.escort === null
@@ -674,8 +674,7 @@ function readRaid(value: unknown): Raid | null {
     returnsAt,
     outcome: result,
     cancelled,
-    ...(isCount(value.versus) ? { versus: value.versus } : {}),
-    ...(value.struck === true ? { struck: true } : {}),
+    ...readRaidExtras(value),
   };
 }
 
@@ -741,7 +740,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     throw new TypeError("sauvegarde invalide : carte");
   }
   return withoutRetired(version, {
-    version: 30,
+    version: 32,
     ...readPaths(raw),
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance),

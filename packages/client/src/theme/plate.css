@@ -2,10 +2,10 @@
  * La planche noire : la légende de figure posée dessous, et sa place à l'écran.
  */
 
-/* La légende de la figure, sous la planche, comme dans un atlas : « Fig. 1. — … ». */
+/* La légende de la figure, sous la lame : « Fig. 1. — … · 10 µm » (ADR 0140). */
 .lens-caption {
   max-width: min(89vw, 520px);
-  color: var(--ink-soft);
+  color: var(--text-soft);
   font-size: var(--font-size-3);
   font-style: italic;
   text-align: center;
@@ -17,18 +17,15 @@
  * l'autre ne fait plus sauter la cellule. La planche ne se centre plus selon ce qu'il y a
  * dessous (sa légende, la file des chantiers) : elle part du haut, à une distance qui ne dépend
  * que de l'écran : la moitié de la place qui reste une fois comptées la planche, sa légende et
- * 56 px (la place de la rangée des rubriques quand elle était en bas, gardée pour que la planche
- * ne bouge pas là où rien ne la couvre). La rangée est maintenant fixe, en haut (ADR 0130) : elle
- * ne pousse pas la goutte, et sur un écran trop court pour elle (à l'ordinateur, un téléphone
- * court), la planche descend juste assez pour commencer sous elle, sur les deux onglets
- * (`--lens-clear` : l'écart sous les compteurs, la rangée et son filet, 56 px au plus). La bulle
- * d'un repère, posée devant elle, ne la déplace pas.
+ * 56 px. Sur un écran court, elle commence au moins à `--lens-clear` sous l'en-tête, sur les
+ * deux onglets. La bulle d'un repère, posée devant elle, ne la déplace pas. La lame de la cellule
+ * (ADR 0140) part du haut, elle aussi : une partie neuve ne la voit pas descendre au milieu.
  */
 .page:has(> .lens-cell:not(.is-aside)),
+.page:has(> .slide:not(.is-away)),
 .page:has(> .lens-drop:not([hidden])) {
   justify-content: flex-start;
   gap: var(--space-5);
-  --rubrics-push: 0px;
 }
 
 .lens-cell:not(.is-aside),

@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 /**
  * Les repères montent dans la barre du haut, en ligne, juste à gauche de la bouée (demande du
  * propriétaire du 15/12/2026 : « mets le calendrier à coté de la bouée, on va gagner de
- * l'espace ! », ADR 0128). Ce qu'ils ouvrent se pose sous la barre, devant la rangée des rubriques
- * et la page, qui ne bougent pas (ADR 0130).
+ * l'espace ! », ADR 0128), à gauche de l'aide et de « Ma partie » (ADR 0138). Ce qu'ils ouvrent se
+ * pose sous la barre, devant la page, qui ne bouge pas (ADR 0130).
  */
 const disk = (
   globalThis as unknown as {
@@ -30,13 +30,13 @@ function valueOf(rule: string, property: string): string | null {
 }
 
 describe("les repères, dans la barre du haut", () => {
-  it("à la hauteur de la bouée, comptés depuis la droite de l'écran", () => {
+  it("à la hauteur de l'aide, comptés depuis la droite de l'écran", () => {
     const rail = ruleOf(railCss, ".info-rail");
-    const buoy = ruleOf(appCss, ".lang");
+    const buoy = ruleOf(appCss, ".lang,\n.account-open");
     expect(valueOf(rail, "position")).toBe("fixed");
     expect(valueOf(rail, "top")).not.toBeNull();
     expect(valueOf(rail, "top")).toBe(valueOf(buoy, "top"));
-    expect(valueOf(rail, "right")).toContain("var(--touch)");
+    expect(valueOf(rail, "right")).toContain("2 * 44px");
     expect(valueOf(rail, "left")).toBeNull();
   });
 
@@ -55,17 +55,17 @@ describe("les repères, dans la barre du haut", () => {
     expect(valueOf(pop, "top")).toContain("var(--counters-room)");
   });
 
-  it("la bulle se pose devant la rangée et la page : rien ne descend (ADR 0130)", () => {
+  it("la bulle se pose devant la page : rien ne descend (ADR 0130)", () => {
     expect(railCss).not.toMatch(/--rail-pop-room/);
     expect(railCss).not.toMatch(/\.rubrics/);
     expect(railCss).not.toMatch(/padding-top/);
   });
 
-  it("devant la rangée des rubriques, qui est dessous", () => {
+  it("devant l'en-tête, sur la couche des boutons du haut", () => {
     const tokens = disk.readFileSync(new URL("../theme/tokens.css", import.meta.url), "utf8");
     const layer = (name: string): number =>
       Number(new RegExp(`--layer-${name}:\\s*(\\d+);`).exec(tokens)?.[1] ?? Number.NaN);
     expect(valueOf(ruleOf(railCss, ".info-rail"), "z-index")).toBe("var(--layer-top-bar)");
-    expect(layer("top-bar")).toBeGreaterThan(layer("rubrics"));
+    expect(layer("top-bar")).toBeGreaterThan(layer("counters"));
   });
 });

@@ -1,6 +1,6 @@
 import { EVOLUTION_BRANCHES, MUTATION_IDS, ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
+import { engraved, rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
 import { BRANCH_GLYPHS, BRANCH_TONES } from "./glyphsBranches";
 import { GENE_GLYPHS } from "./glyphsGenes";
 import { ORGANELLE_GLYPHS } from "./glyphsOrganelles";
@@ -39,9 +39,9 @@ describe("les icônes gravées des trois branches d'évolution (G-01, G-04, ADR 
     const branches = EVOLUTION_BRANCHES.map((branch) => drawn(BRANCH_GLYPHS[branch]));
     expect(new Set(branches).size).toBe(EVOLUTION_BRANCHES.length);
     const rubrics = TABS.flatMap((tab) =>
-      rubricsOf(tab, { tier: Number.POSITIVE_INFINITY, inAlliance: true }).map(
-        (rubric) => rubricGlyph(rubric, false).layers,
-      ),
+      rubricsOf(tab, { tier: Number.POSITIVE_INFINITY, inAlliance: true })
+        .filter(engraved)
+        .map((rubric) => rubricGlyph(rubric, false).layers),
     );
     const others = new Set(
       [

@@ -31,6 +31,16 @@ export interface NextStep {
 }
 
 /**
+ * Le moteur accepterait-il de bâtir ou de monter cet organite maintenant (payé, ouvert, une place
+ * dans la file) ?
+ */
+export function canStep(state: PlayerState, id: OrganelleId): boolean {
+  if (!isOrganelleOpen(id, state.tier)) return false;
+  const type = state.organelles[id] === 0 ? "build" : "upgrade";
+  return applyOrder(state, { type, organelle: id }, state.now).ok;
+}
+
+/**
  * Le prochain pas utile : parmi les organites que le moteur accepterait de bâtir ou de monter
  * maintenant (payé, ouvert, une place dans la file), le plus bas d'abord, pour que la cellule
  * grandisse d'un bloc ; à égalité, l'ordre de la table. Rien à faire : `null`, et la carte se tait
@@ -40,10 +50,8 @@ export function nextStep(state: PlayerState): NextStep | null {
   let best: NextStep | null = null;
   let bestLevel = Number.POSITIVE_INFINITY;
   for (const id of ORGANELLE_IDS) {
-    if (!isOrganelleOpen(id, state.tier)) continue;
+    if (!canStep(state, id)) continue;
     const level = state.organelles[id];
-    const type = level === 0 ? "build" : "upgrade";
-    if (!applyOrder(state, { type, organelle: id }, state.now).ok) continue;
     const planned = plannedLevel(state, id);
     if (planned < bestLevel) {
       best = { id, toLevel: planned + 1, build: level === 0 && planned === 0 };

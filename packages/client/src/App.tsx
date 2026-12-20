@@ -20,7 +20,6 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { GainFlights } from "./ui/GainFlights";
 import { ApexAnnounce } from "./ui/ApexAnnounce";
 import { geneRowReady, useFirstRowChoice } from "./game/geneWindow";
-import { cellScene } from "./cell/scene";
 import { TitlePage } from "./ui/TitlePage";
 import { LossNote } from "./ui/LossNote";
 import { DoneNote } from "./ui/DoneNote";
@@ -47,10 +46,12 @@ import {
   onSlide,
   readsFeeds,
   readsReports,
-  rubricsOf,
+  barTab,
+  HOMES,
   rubricsWaiting,
   settlePlace,
   tabsOf,
+  tabOfRubric,
   tabsWaiting,
 } from "./game/tabs";
 import type { Memory, Place, Rubric, Tab } from "./game/tabs";
@@ -63,7 +64,7 @@ import { nearestPigment, takePigment } from "./game/pigment";
 import { AccountSheet } from "./ui/AccountSheet";
 import { ApexNote } from "./ui/ApexNote";
 import { bannerLabel } from "./game/banner";
-import { BattleSheet } from "./ui/BattleSheet";
+import { BattleWindow } from "./ui/BattleWindow";
 import type { BattleReport } from "./game/reportText";
 import { CellStage } from "./ui/CellStage";
 import { CellSlots } from "./ui/CellSlots";
@@ -72,7 +73,8 @@ import { OrganelleOpener } from "./game/organelleOpener";
 import { BuildingNote } from "./ui/BuildingNote";
 import { ResourceIcon } from "./ui/icons";
 import { OrganelleGlyph } from "./ui/OrganelleGlyph";
-import { CellCanvas, MapView, MutationChoice } from "./ui/OnDemandViews";
+import { MapView, MutationChoice } from "./ui/OnDemandViews";
+import { CellLive } from "./ui/CellLive";
 import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
 import { sheetShape } from "./game/sheetShape";
@@ -94,8 +96,6 @@ import { HelpSheet } from "./ui/HelpSheet";
 import { GlyphButton } from "./ui/GlyphButton";
 import { TutorialLayer } from "./ui/TutorialLayer";
 import { Counters } from "./ui/Counters";
-import { TAP_IDLE_MS } from "./game/taps";
-import type { Tap } from "./game/taps";
 import { ScreenNotes } from "./ui/ScreenNotes";
 import { TopRankNote } from "./ui/TopRankNote";
 import { useTutorial } from "./game/useTutorial";
@@ -187,7 +187,6 @@ export function App({
   // Une partie neuve s'ouvre sur la page de titre ; « Naître » la lève et fait naître la cellule.
   const [titlePage, setTitlePage] = useState(state.counters.harvests === 0);
   const [newborn, setNewborn] = useState(false);
-  const [taps, setTaps] = useState<readonly Tap[]>([]);
   const [fullFlash, setFullFlash] = useState(0);
 
   // Les cartes de combat, puis le bilan du retour : ils s'ouvrent d'eux-mêmes, un à un.
@@ -239,35 +238,10 @@ export function App({
     () => describeCreature(state),
     [state.seed, state.mutations, state.organelles, state.pigment],
   );
-  const scene = useMemo(
-    () =>
-      cellScene(
-        {
-          seed: state.seed,
-          organelles: state.organelles,
-          construction: state.construction,
-          research: state.research,
-          companion: state.companion,
-        },
-        creature,
-      ),
-    [state.seed, creature, state.organelles, state.construction, state.research, state.companion],
-  );
-
   const tap = (): void => {
     setTouched(true);
     const result = store.send({ type: "harvest", taps: 1 });
     if (!result.ok && result.error === "storageFull") setFullFlash((n) => n + 1);
-    if (!result.ok) return;
-    let gained = 0;
-    for (const event of result.events) if (event.type === "harvested") gained += event.amount;
-    if (gained <= 0) return;
-    // Les touchers de la dernière minute s'ajoutent à la production affichée.
-    const at = Date.now();
-    setTaps((list) => {
-      const last = list.at(-1)?.at ?? 0;
-      return [...(at - last > TAP_IDLE_MS ? [] : list), { at, gained }];
-    });
   };
 
   /** Un prix dépasse la réserve : on referme ce qui est ouvert et on montre la Vacuole. */
@@ -372,7 +346,7 @@ export function App({
   const hit = state.now - hitAt < ALARM_FLASH_MS;
   const alarm = screenAlarm(warning !== null, strikeSoon, hit) === "thin";
   // Les rapports affichés sont lus : l'appareil s'en souvient.
-  const newReports = useNewReports(state.reports, {
+  const { fresh: newReports, before: seenReports } = useNewReports(state.reports, {
     reading: readsReports(here),
     now: state.now,
     shown: news.cardShown,
@@ -499,10 +473,8 @@ export function App({
           lang={lang}
           t={t}
           ids={counters}
-          rates={show("productionRate")}
           energy={show("energy")}
-          taps={taps}
-          wall={Date.now()}
+          power={show("ranking")}
           fullFlash={fullFlash}
           attack={warning}
         />
@@ -557,10 +529,10 @@ export function App({
           state={state}
           lang={lang}
           place={here}
-          rubrics={rubricsOf(here.tab, tabsContext)}
+          seen={seenReports}
           waiting={rubricWaiting}
           onRubric={(rubric) => {
-            go(here.tab, rubric);
+            go(tabOfRubric(rubric), rubric);
           }}
           community={community}
           feeds={{
@@ -590,7 +562,6 @@ export function App({
             return true;
           }}
           send={(order) => store.send(order)}
-          onOpenBattle={setBattle}
           onOpenStore={openStore}
           onOpenOrganelle={openOrganelle}
           stock={stock(true)}
@@ -637,10 +608,7 @@ export function App({
                 }}
               />
             )}
-            <CellCanvas scene={scene} label={t("label.cell")} onTap={tap} lang={lang} />
-            <span className="scale-bar" aria-hidden="true">
-              10 µm
-            </span>
+            <CellLive {...{ state, creature, lang }} label={t("label.cell")} onTap={tap} />
             {!touched && state.counters.harvests === 0 && <p className="hint">{t("hint.tap")}</p>}
             <CellSlots state={state} lang={lang} onPick={arrived.touch} />
           </section>
@@ -650,10 +618,11 @@ export function App({
           <TabBar
             lang={lang}
             tabs={tabs}
-            current={here.tab}
+            current={barTab(here)}
             waiting={tabsWaiting(rubricWaiting, tabsContext, state)}
             onPick={(tab) => {
-              go(tab);
+              // Un onglet mène toujours à sa page d'arrivée (ADR 0138).
+              go(tab, HOMES[tab]);
             }}
             questsRef={questsTab}
           />
@@ -710,11 +679,10 @@ export function App({
           )}
 
           {battle !== null && (
-            <BattleSheet
-              state={state}
-              lang={lang}
+            <BattleWindow
               report={battle}
-              {...(battleNames === undefined ? {} : { names: battleNames })}
+              {...{ state, lang, onOpenOrganelle: openOrganelle, names: battleNames }}
+              onOrder={(order) => store.send(order).ok}
               onClose={() => {
                 setBattle(null);
                 setBattleNames(undefined);

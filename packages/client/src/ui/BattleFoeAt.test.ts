@@ -8,6 +8,8 @@ import { BattleSheet } from "./BattleSheet";
 import { JournalSheet } from "./JournalSheet";
 import { clearMapFocus, requestMapFocus } from "../game/mapFocus";
 import { MoveMarks } from "./MoveMarks";
+import { storyOf } from "../game/story";
+import { storyLines } from "../game/storyText";
 
 /**
  * Le rapport d'un combat dit où était l'autre camp à l'instant du combat (ADR 0063), et offre
@@ -99,13 +101,16 @@ describe("la case de l'autre camp dans le rapport", () => {
     expect(others).not.toContain('data-testid="battle-foe-at"');
   });
 
-  it("le journal la dit sur la ligne du combat", () => {
-    const state = player([report({ ...fought, foeAt: { x: 12, y: -40 } }), report(fought)]);
+  it("le récit la dit dès l'approche, et le journal ouvre ce récit (ADR 0144)", () => {
+    const shown = report({ ...fought, foeAt: { x: 12, y: -40 } });
+    const state = player([shown, report(fought)]);
     const html = renderToStaticMarkup(
-      createElement(JournalSheet, { state, lang: "fr", onClose: noop, onOpenBattle: noop }),
+      createElement(JournalSheet, { state, lang: "fr", seen: 0, onClose: noop }),
     );
-    expect(html.match(/data-testid="journal-foe-at"/g)).toHaveLength(1);
-    expect(html).toContain("Attaquant en 12 E · 40 N");
+    expect(html.match(/data-testid="journal-battle"/g)).toHaveLength(2);
+    const story = storyOf(state, shown, shown.battle);
+    const lines = storyLines("fr", state, shown, story, "approach");
+    expect(lines).toContain("Attaquant en 12 E · 40 N");
   });
 
   it("la carte marque la case demandée par le rapport", () => {

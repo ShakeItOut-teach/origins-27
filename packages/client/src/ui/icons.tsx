@@ -2,36 +2,15 @@ import type { PreyKind, ResourceId } from "@o27/data";
 
 /** Les cellules filles gravées (ADR 0107) : leur silhouette vit dans `TroopGlyph`. */
 export { TroopIcon } from "./TroopGlyph";
+import { LineIcon } from "./LineIcon";
 
+/** Les signes des ressources, au trait, les mêmes partout (G-09, ADR 0138). */
 export function ResourceIcon({ id }: { readonly id: ResourceId }) {
-  if (id === "proteins") {
-    return (
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden className="icon-proteins">
-        <circle cx="7" cy="7" r="3.5" fill="currentColor" />
-        <circle cx="16" cy="9" r="3.5" fill="currentColor" />
-        <circle cx="10" cy="16.5" r="3.5" fill="currentColor" />
-      </svg>
-    );
-  }
-  return id === "sugar" ? (
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden className="icon-sugar">
-      <path d="M12 2l8.5 5v10L12 22l-8.5-5V7z" fill="currentColor" />
-    </svg>
-  ) : (
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden className="icon-bricks">
-      <rect x="3" y="5" width="18" height="6" rx="1" fill="currentColor" />
-      <rect x="3" y="13" width="8" height="6" rx="1" fill="currentColor" />
-      <rect x="13" y="13" width="8" height="6" rx="1" fill="currentColor" />
-    </svg>
-  );
+  return <LineIcon name={id} size={20} className={`icon-${id}`} />;
 }
 
 export function EnergyIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden className="icon-energy">
-      <path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="currentColor" />
-    </svg>
-  );
+  return <LineIcon name="energy" size={20} className="icon-energy" />;
 }
 
 const SMALL = {

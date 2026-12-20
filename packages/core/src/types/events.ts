@@ -22,7 +22,7 @@ import type {
   TutorialId,
   TurnbackReason,
 } from "@o27/data";
-import type { Battle } from "./combat";
+import type { Battle, SpySeen } from "./combat";
 
 export type GameEvent =
   /** Un coffre de héros ouvert (ADR 0135) : un héros entier (`cells` à 0) ou de ses cellules. */
@@ -170,6 +170,8 @@ export type GameEvent =
       readonly rival: string;
       /** Le niveau du rapport : celui des Récepteurs. */
       readonly level: number;
+      /** Ce que la sonde a vu (ADR 0146) : le rapport d'espionnage du journal. */
+      readonly seen: SpySeen;
     }
   /** Les Récepteurs du rival étaient plus hauts : la sonde est perdue. */
   | { readonly type: "rivalSpyFailed"; readonly at: number; readonly rival: string }

@@ -1,28 +1,60 @@
-/* Le dernier jour : l'heure de la fermeture, sous le jour de la saison, en encre sur papier. */
+/* L'en-tête (ADR 0138) : « ABYSSES · JOUR 21 » à gauche ; à droite, les repères, l'aide et « Ma
+   partie », en icônes au trait de 44 px. La ligne va jusqu'aux boutons qui sont là, comptés
+   ci-dessous (ui/InfoRail.css les pose) ; la zone se coupe seulement si elle passerait dessous. */
+.page:not(:has(.help-open)) {
+  --top-buttons: 1;
+}
+
+.page:has(.info-rail-item) {
+  --top-rail: 1;
+}
+
+.page:has(.info-rail-item + .info-rail-item) {
+  --top-rail: 2;
+}
+
+.page:has(.info-rail-item + .info-rail-item + .info-rail-item) {
+  --top-rail: 3;
+}
+
+.page:has(.info-rail-item + .info-rail-item + .info-rail-item + .info-rail-item) {
+  --top-rail: 4;
+}
+
+.season-day {
+  position: fixed;
+  top: max(var(--space-2), env(safe-area-inset-top));
+  left: var(--space-3);
+  z-index: 5;
+  max-width: calc(
+    100% - (var(--top-buttons, 2) + var(--top-rail, 0)) * 44px - var(--space-1) - var(--space-3) -
+      var(--space-1)
+  );
+  margin: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  /* Les espaces de la phrase restent : « ABYSSES · JOUR 21 » vient d'une seule clé (F-07). */
+  white-space: pre;
+  color: var(--text-soft);
+  font: 600 var(--font-size-2) / 1 var(--font-caps);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Le dernier jour : l'heure de la fermeture, sous la ligne de la zone, en texte secondaire. */
 .season-countdown {
   position: fixed;
-  top: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch));
-  left: calc(var(--space-2) + var(--touch) + var(--space-1));
+  top: calc(max(var(--space-2), env(safe-area-inset-top)) + 30px);
+  left: var(--space-3);
   z-index: var(--layer-top-bar);
   margin: 0;
-  padding: 0 var(--space-1);
-  border-radius: var(--radius);
-  background: var(--paper);
-  color: var(--ink);
-  font-size: var(--font-size-2);
+  color: var(--coral);
+  font: 500 var(--font-size-1) / 1 var(--font-number);
 }
 
-/* « / 27 » : plus discret que le jour, au plus petit pas de l'échelle (charte, § 4). */
-.season-day small {
-  font-size: var(--font-size-1);
-}
-
-/* « Jour » : le soleil gravé le dit à l'œil (ADR 0089) ; le mot reste dit au lecteur d'écran. */
-.season-day-said {
-  position: absolute;
-  width: 1px;
-  height: 1px;
+/* La zone : ce qui se coupe d'abord, quand les boutons de droite prennent la place. */
+.season-zone {
   overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  text-overflow: ellipsis;
 }

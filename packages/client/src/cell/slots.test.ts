@@ -66,17 +66,4 @@ describe("la cellule à quatorze bâtiments (ADR 0104)", () => {
       }
     }
   });
-
-  it("l'échelle « 10 µm » se pose au bas de la planche, dans la place laissée libre", () => {
-    for (const width of WIDTHS) {
-      // La barre : 40 px de large, au milieu, posée à 3,5 % du bas, 19 px de haut.
-      const bar = {
-        x0: width / 2 - 20,
-        x1: width / 2 + 20,
-        y0: width * 0.965 - 19,
-        y1: width * 0.965,
-      };
-      for (const id of RING_ORDER) expect(touches(bar, pixels(id, width)), id).toBe(false);
-    }
-  });
 });

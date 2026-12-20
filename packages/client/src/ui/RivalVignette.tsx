@@ -1,6 +1,6 @@
 interface Props {
-  /** La teinte du rival : la même que sur la carte. */
-  readonly hue: number;
+  /** La teinte du rival : la même que sur la carte ; `null` : celle de son camp (`currentColor`). */
+  readonly hue: number | null;
   /** Son identifiant : il fixe sa silhouette, toujours la même pour un même rival. */
   readonly seed: string;
 }
@@ -47,7 +47,7 @@ export function RivalVignette({ hue, seed }: Props) {
     return `${path} Z`;
   };
   const cilia = 3 + (base % 4);
-  const tint = `hsl(${String(hue)} 55% 68%)`;
+  const tint = hue === null ? "currentColor" : `hsl(${String(hue)} 55% 68%)`;
   const nucleusX = 22 + (((base >>> 8) & 7) - 3.5) * 0.7;
   const nucleusY = 22 + (((base >>> 12) & 7) - 3.5) * 0.7;
   return (

@@ -7,7 +7,7 @@ import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { HeroPlate, HeroStars } from "./HeroPlate";
 import { LineIcon } from "./LineIcon";
-import type { LineIconName } from "../game/lineIcons";
+import type { LineIconName } from "./LineIcon";
 
 interface Props {
   readonly state: PlayerState;

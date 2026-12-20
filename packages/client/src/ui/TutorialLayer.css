@@ -90,7 +90,7 @@
   --tuto-ink: var(--plate-prussian);
 }
 
-/* La cellule elle-même : le cadre passe hors de la couronne graduée, le guide se pose sur elle. */
+/* La cellule dessinée (son canevas) : le cadre l'entoure, le guide se pose sur elle. */
 .lens-canvas[data-tuto-ring] {
   --tuto-guide-ink: var(--plate-prussian);
   --tuto-guide-top: calc(58% - 7px);

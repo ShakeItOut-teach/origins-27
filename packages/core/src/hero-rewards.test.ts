@@ -324,7 +324,7 @@ describe("l'Emballeur et l'Estomac retirés (ADR 0135)", () => {
 describe("une partie d'avant les héros (version 26)", () => {
   it("reçoit les dix coffres d'arrivée, sans rien perdre d'autre", () => {
     const state = deserializeState(SAVE_V26);
-    expect(state.version).toBe(30);
+    expect(state.version).toBe(32);
     expect(state.heroes.chests).toBe(HEROES.arrivalChests);
     expect(state.heroes.arrival).toBe(HEROES.arrivalChests);
     expect(state.heroes.owned).toEqual({});

@@ -1,10 +1,12 @@
 /**
  * Les rapports dans la sauvegarde. Depuis la version 25 de l'état, un rapport de demi-tour dit
  * pourquoi le rival annoncé n'est pas venu (ADR 0105) ; aucun autre rapport ne porte de raison.
- * Une forme inattendue est refusée (règle B-20).
+ * Depuis la version 31, un espionnage est un rapport, et un espionnage réussi dit ce que la sonde
+ * a vu (ADR 0146). Une forme inattendue est refusée (règle B-20).
  */
 import { REPORT_KINDS, TURNBACK_REASONS } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
+import { readSpySeen, writeSpySeen } from "./save-spy";
 import type { Report } from "./types";
 
 /** Un lieu, une proie, un rival ou un événement : ce que peut nommer un rapport ou une sortie. */
@@ -32,6 +34,7 @@ export function writeReports(reports: readonly Report[]): readonly Record<string
     troops: report.troops,
     ...(report.reason === undefined ? {} : { reason: report.reason }),
     ...(report.battle === undefined ? {} : { battle: writeBattle(report.battle) }),
+    ...(report.spy === undefined ? {} : { spy: writeSpySeen(report.spy) }),
   }));
 }
 
@@ -44,6 +47,13 @@ function withReason(report: Report, raw: unknown): Report {
   const reason = TURNBACK_REASONS.find((id) => id === raw);
   if (reason === undefined) throw new TypeError("sauvegarde invalide : rapport");
   return { ...report, reason };
+}
+
+/** Ce que la sonde a vu : seulement dans un espionnage réussi, qui le dit toujours. */
+function withSpy(report: Report, raw: unknown): Report {
+  const spied = report.kind === "spy" && report.won;
+  if (spied !== (raw !== undefined)) throw new TypeError("sauvegarde invalide : rapport");
+  return raw === undefined ? report : { ...report, spy: readSpySeen(raw) };
 }
 
 function readReport(entry: unknown): Report {
@@ -64,9 +74,9 @@ function readReport(entry: unknown): Report {
   ) {
     throw new TypeError("sauvegarde invalide : rapport");
   }
-  const report = withReason(
-    { at, kind, won, who, sugar, bricks, proteins, lost, troops },
-    entry.reason,
+  const report = withSpy(
+    withReason({ at, kind, won, who, sugar, bricks, proteins, lost, troops }, entry.reason),
+    entry.spy,
   );
   return entry.battle === undefined ? report : { ...report, battle: readBattle(entry.battle) };
 }

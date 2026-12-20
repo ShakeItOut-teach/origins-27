@@ -114,9 +114,9 @@ describe("la place laissée par l'en-tête et la barre des onglets (ADR 0092)", 
 });
 
 describe("les barres qui ne défilent pas (ADR 0130)", () => {
-  it("la rangée des rubriques en est une, sur toutes les pages", () => {
+  it("l'en-tête et la barre des onglets, sans la rangée des rubriques retirée (ADR 0138)", () => {
     const bars = FIXED_BARS.split(",").map((bar) => bar.trim());
-    expect(bars).toContain(".rubrics");
+    expect(bars).toEqual([".counters", ".tabbar"]);
     expect(FIXED_BARS).not.toContain("is-docked");
   });
 });

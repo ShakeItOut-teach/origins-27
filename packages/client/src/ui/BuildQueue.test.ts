@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { BuildQueue } from "./BuildQueue";
+import { ResourceIcon } from "./icons";
+import { OrganelleGlyph } from "./OrganelleGlyph";
 
 /**
  * La file des constructions, sous la cellule (demande du propriétaire, 13/12/2026 : « voir le
@@ -34,7 +36,15 @@ function queued(): PlayerState {
 }
 
 const shown = (state: PlayerState, lang: "fr" | "en" = "fr") =>
-  renderToStaticMarkup(createElement(BuildQueue, { state, lang, onUnqueue: () => undefined }));
+  renderToStaticMarkup(
+    createElement(BuildQueue, {
+      state,
+      lang,
+      onUnqueue: () => undefined,
+      Glyph: OrganelleGlyph,
+      Icon: ResourceIcon,
+    }),
+  );
 
 /** Le texte que l'on voit : tout ce qui n'est ni balise ni attribut. */
 const seen = (markup: string): string => markup.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
@@ -92,6 +102,8 @@ describe("la file des constructions", () => {
       onUnqueue: () => {
         removed += 1;
       },
+      Glyph: OrganelleGlyph,
+      Icon: ResourceIcon,
     });
     const found = buttons(tree);
     expect(found).toHaveLength(1);

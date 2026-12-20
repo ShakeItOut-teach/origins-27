@@ -2,6 +2,10 @@
  * Le jeu par onglets : cinq onglets (ADR 0134, qui remplace les sept de l'ADR 0062), chacun rangé
  * en rubriques. Un onglet n'existe qu'à partir du palier de sa première rubrique, une rubrique
  * qu'à partir du sien : tout suit la table de déblocage, rien n'est affiché en avance.
+ *
+ * Plus de rangée de rubriques sous l'en-tête (ADR 0138) : chaque onglet s'ouvre sur sa page
+ * d'arrivée (`HOMES`) ; les autres rubriques sont des portes, toutes rangées dans Plus, et l'organite
+ * qui les abrite y mène aussi (ADR 0125).
  */
 import type { PlayerState } from "@o27/core";
 import type { Gesture, TextKey } from "@o27/data";
@@ -16,7 +20,7 @@ import { isVisible } from "./unlock";
 export const TABS = ["cell", "map", "heroes", "stories", "more"] as const;
 export type Tab = (typeof TABS)[number];
 
-/** Les rubriques de l'alliance : un seul bouton dans la rangée de Plus, qui les déplie. */
+/** Les rubriques de l'alliance : six portes de Plus, sous le titre « Alliance » (ADR 0138). */
 export const ALLIANCE_PARTS = ["news", "help", "techs", "shop", "politics", "chat"] as const;
 export type AlliancePart = (typeof ALLIANCE_PARTS)[number];
 
@@ -25,10 +29,11 @@ export interface Rubrics {
   /** La lame (la cellule et ses organites), puis ce qui la fait évoluer (ADR 0134). */
   readonly cell: "slide" | Exclude<ResearchPart, "companion">;
   readonly map: "chart" | "rivals" | "events" | "calendar";
-  /** Les héros (ADR 0139) : l'équipe, les coffres et les tâches du jour, la collection. */
-  readonly heroes: "team" | "chests" | "collection" | "companion" | "stock";
+  /** Les héros (ADR 0139) : les coffres et les tâches du jour, l'équipe, la collection. */
+  readonly heroes: "chests" | "team" | "collection" | "companion" | "stock";
   readonly stories: "reports" | "defense";
-  readonly more: "power" | "gazette" | "species" | "apex" | "museum" | "contest" | AlliancePart;
+  readonly more:
+    "hub" | "power" | "gazette" | "species" | "apex" | "museum" | "contest" | AlliancePart;
 }
 export type Rubric = Rubrics[Tab];
 
@@ -51,9 +56,39 @@ function cellRubrics(tier: number): Rubric[] {
   return research.length === 0 ? [] : ["slide", ...research];
 }
 
+/**
+ * La page où mène chaque onglet, toujours la même (ADR 0138) : la lame, la carte, les quêtes du jour
+ * (rangées dans les Coffres des héros, ADR 0139), les rapports, et dans Plus, ses portes.
+ */
+export const HOMES: Readonly<Record<Tab, Rubric>> = {
+  cell: "slide",
+  map: "chart",
+  heroes: "chests",
+  stories: "reports",
+  more: "hub",
+};
+
+/** Une page d'arrivée d'onglet, ou une porte de Plus ? */
+export function isHome(rubric: Rubric): boolean {
+  return TABS.some((tab) => HOMES[tab] === rubric);
+}
+
 /** Les rubriques ouvertes d'un onglet. Aucune : l'onglet n'existe pas (sauf la cellule). */
 export function rubricsOf<T extends Tab>(tab: T, context: TabsContext): Rubrics[T][];
-export function rubricsOf(tab: Tab, { tier, inAlliance }: TabsContext): Rubric[] {
+export function rubricsOf(tab: Tab, context: TabsContext): Rubric[] {
+  if (tab !== "more") return shownRubrics(tab, context);
+  return doorsOf(context).length === 0 ? [] : ["hub", ...shownRubrics("more", context)];
+}
+
+/**
+ * Les portes de Plus (ADR 0138) : chaque rubrique ouverte qui n'est pas la page d'arrivée de son
+ * onglet, dans l'ordre des onglets.
+ */
+export function doorsOf(context: TabsContext): Rubric[] {
+  return TABS.flatMap((tab) => shownRubrics(tab, context).filter((rubric) => !isHome(rubric)));
+}
+
+function shownRubrics(tab: Tab, { tier, inAlliance }: TabsContext): Rubric[] {
   const map = isVisible("map", tier);
   const rivals = isVisible("rivals", tier);
   switch (tab) {
@@ -68,8 +103,8 @@ export function rubricsOf(tab: Tab, { tier, inAlliance }: TabsContext): Rubric[]
       ]);
     case "heroes":
       return open([
-        ["team", isVisible("heroes", tier)],
         ["chests", isVisible("heroes", tier)],
+        ["team", isVisible("heroes", tier)],
         ["collection", isVisible("heroes", tier)],
         ["companion", isVisible("companion", tier)],
         ["stock", isVisible("stock", tier)],
@@ -107,25 +142,46 @@ export function onSlide(place: Place): boolean {
   return place.tab === "cell" && (place.rubric === null || place.rubric === "slide");
 }
 
-/** Une rubrique de l'alliance : elle se range sous un seul bouton de la rangée (ADR 0134). */
+/** Une rubrique de l'alliance. */
 export function isAlliancePart(rubric: Rubric | null): rubric is AlliancePart {
   return ALLIANCE_PARTS.some((part) => part === rubric);
 }
 
-/** Un bouton de la rangée des rubriques : une rubrique, ou l'alliance, qui en réunit six. */
-export type BarEntry =
-  | { readonly kind: "rubric"; readonly rubric: Rubric }
-  | { readonly kind: "alliance"; readonly parts: readonly AlliancePart[] };
+/** Un groupe de portes de Plus : le titre (l'onglet d'où vient la page), puis ses portes. */
+export interface DoorGroup {
+  readonly title: TextKey;
+  readonly rubrics: readonly Rubric[];
+}
 
-/** Les boutons de la rangée : les rubriques de l'alliance n'en font qu'un, à la place de la première. */
-export function barEntries(rubrics: readonly Rubric[]): BarEntry[] {
-  const parts = rubrics.filter(isAlliancePart);
-  const entries: BarEntry[] = [];
-  for (const rubric of rubrics) {
-    if (!isAlliancePart(rubric)) entries.push({ kind: "rubric", rubric });
-    else if (rubric === parts[0]) entries.push({ kind: "alliance", parts });
-  }
-  return entries;
+/**
+ * Les portes de Plus rangées (ADR 0138) : celles de chaque onglet sous son nom, celles de Plus sous
+ * « La saison », les six parties de l'alliance sous « Alliance ». Un groupe vide n'existe pas.
+ */
+export function doorsByTab(context: TabsContext): DoorGroup[] {
+  const groups = TABS.map((tab): DoorGroup => {
+    const rubrics = shownRubrics(tab, context).filter(
+      (one) => !isHome(one) && !isAlliancePart(one),
+    );
+    const title: TextKey = tab === "more" ? "doors.season" : `tab.${tab}`;
+    return { title, rubrics };
+  });
+  const alliance = shownRubrics("more", context).filter(isAlliancePart);
+  const allianceGroup: DoorGroup = { title: "rub.alliance", rubrics: alliance };
+  return [...groups, allianceGroup].filter((group) => group.rubrics.length > 0);
+}
+
+/** L'onglet où se range une rubrique (celui de sa page), quel que soit le palier. */
+export function tabOfRubric(rubric: Rubric): Tab {
+  const everything = { tier: Number.MAX_SAFE_INTEGER, inAlliance: true };
+  return TABS.find((tab) => shownRubrics(tab, everything).includes(rubric)) ?? "more";
+}
+
+/**
+ * L'onglet allumé dans la barre : celui de la page, ou Plus pour une page ouverte par une porte,
+ * puisque c'est là qu'elle se trouve (ADR 0138).
+ */
+export function barTab(place: Place): Tab {
+  return place.rubric === null || isHome(place.rubric) ? place.tab : "more";
 }
 
 /**
@@ -180,6 +236,7 @@ const FORMER_TABS: ReadonlyMap<string, TextKey> = new Map([
  */
 const RUBRIC_GESTURES: Readonly<Record<Rubric, Gesture | null>> = {
   slide: null,
+  hub: null,
   chart: "rubChart",
   events: "rubEvents",
   calendar: "rubCalendar",
@@ -382,8 +439,9 @@ export function addWaiting(a: Waiting | undefined, b: Waiting | undefined): Wait
 }
 
 /**
- * Ce qui attend dans chaque onglet : la somme de ce qui attend dans ses rubriques. La Cellule porte
- * en plus le chantier à l'arrêt (« rien ne tourne », QV-02), qui attend sur sa lame.
+ * Ce qui attend dans chaque onglet : la somme de ce qui attend là où l'onglet mène. Une page
+ * d'arrivée compte pour son onglet, une porte pour Plus, où elle se trouve (ADR 0138). La Cellule
+ * porte en plus le chantier à l'arrêt (« rien ne tourne », QV-02), qui attend sur sa lame.
  */
 export function tabsWaiting(
   rubrics: Partial<Record<Rubric, Waiting>>,
@@ -392,10 +450,13 @@ export function tabsWaiting(
 ): Partial<Record<Tab, Waiting>> {
   const found: Partial<Record<Tab, Waiting>> = {};
   if (state !== undefined && constructionIdleKept(state)) found.cell = IDLE;
-  for (const tab of tabsOf(context)) {
-    let sum: Waiting | undefined = found[tab];
-    for (const rubric of rubricsOf(tab, context)) sum = addWaiting(sum, rubrics[rubric]);
-    if (sum !== undefined) found[tab] = sum;
+  const tabs = tabsOf(context);
+  for (const tab of tabs) {
+    for (const rubric of rubricsOf(tab, context)) {
+      const to = isHome(rubric) ? tab : "more";
+      const sum = addWaiting(found[to], rubrics[rubric]);
+      if (sum !== undefined && tabs.includes(to)) found[to] = sum;
+    }
   }
   return found;
 }

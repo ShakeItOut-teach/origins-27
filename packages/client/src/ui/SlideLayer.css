@@ -1,9 +1,9 @@
 /*
- * Les organites posés sur la lame (ADR 0134), chargés avec elle à la demande (règle F-15) : leur
- * médaillon, leur gravure, leur lavis, le chantier vivant, leur niveau, et les places libres du
- * mode Arranger.
+ * Les organites posés sur la lame (ADR 0134, 0137, 0140), chargés avec elle à la demande (règle
+ * F-15) : leur gravure détourée qui flotte dans l'eau, leur couleur, le chantier vivant, leur
+ * niveau, la file, le prochain pas, et l'organite soulevé par un appui long.
  */
-/* Un organite : une case de la grille, son médaillon de papier au milieu. */
+/* Un organite : une case de la grille, sa gravure détourée au milieu, posée dans l'eau de la lame. */
 .slide-organelle {
   position: absolute;
   top: calc(var(--row) * 100% / 6);
@@ -14,136 +14,198 @@
   aspect-ratio: 1;
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: transparent;
-  color: var(--ink);
+  color: var(--text);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-touch-callout: none;
+  -webkit-user-select: none;
   user-select: none;
   transform: translate(var(--dx, 0px), var(--dy, 0px));
 }
 
 .slide-organelle:focus-visible {
-  outline: 3px solid var(--plate-prussian);
-  outline-offset: -2px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
+/* Détourée (ADR 0137) : ni médaillon, ni filet ; la gravure flotte sur la lame, à son rythme. */
 .slide-disc {
   position: relative;
-  width: calc(100% - var(--space-2));
+  width: calc(100% - var(--space-1));
   aspect-ratio: 1;
-  overflow: hidden;
   border-radius: 50%;
-  background: var(--paper) var(--paper-grain);
-  box-shadow:
-    0 0 0 1.5px var(--bone),
-    var(--relief);
+}
+
+.slide-float {
+  position: absolute;
+  inset: 0;
+  animation: slide-float var(--dur-float) var(--ease-natural) infinite;
+  animation-delay: calc(var(--dur-float) * var(--pace, 0) * -1);
 }
 
 .slide-gravure,
 .slide-wash,
 .slide-ink {
   position: absolute;
-  inset: 8%;
-  width: 84%;
-  height: 84%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .slide-gravure {
   object-fit: contain;
 }
 
-/* Le lavis choisi : la teinte du pigment posée sur la gravure, son trait gardé. */
+/* Le lavis choisi : la teinte du pigment posée sur la forme de la gravure, sans mélange (G-54). */
 .slide-wash {
   background: var(--slide-wash);
+  opacity: 0.45;
   mask: var(--gravure) center / contain no-repeat;
-  mix-blend-mode: color;
 }
 
-/* Pas encore bâti : l'esquisse pâle, sur le papier foncé, cerclée de pointillés (G-07). */
+/* Pas encore bâti : l'esquisse pâle, cerclée de pointillés (G-07). */
 .slide-organelle:not(.is-built, .is-building) .slide-disc {
-  background: var(--paper-deep);
-  box-shadow: none;
-  outline: 1.5px dashed var(--bone);
+  outline: 1px dashed var(--text-soft);
 }
 
 .slide-organelle:not(.is-built, .is-building) .slide-gravure,
 .slide-organelle.is-building .slide-gravure {
-  opacity: 0.3;
+  opacity: 0.35;
 }
 
-/* Le chantier vivant : la gravure s'encre de haut en bas, un trait de plume à son bord. */
+/* Le chantier vivant : l'encre monte dans l'esquisse, sans trait au bord (épuré, ADR 0137). */
 .slide-ink {
   background: var(--gravure) center / contain no-repeat;
-  clip-path: inset(0 0 calc((1 - var(--done, 0)) * 100%) 0);
+  clip-path: inset(calc((1 - var(--done, 0)) * 100%) 0 0 0);
 }
 
-.slide-ink::after {
-  content: "";
+/* Les pastilles posées sur l'eau de la lame : un panneau au filet, le texte clair ; elles ne flottent
+   pas (G-51). */
+.slide-level,
+.slide-timer,
+.slide-queued,
+.slide-aim {
   position: absolute;
-  top: calc(var(--done, 0) * 100%);
-  right: 0;
-  left: 0;
-  border-top: 1.5px solid var(--ink);
-}
-
-/* Le niveau, sur son étiquette de papier (G-06). */
-.slide-level {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  min-width: 22px;
-  padding: 0 var(--space-1);
-  transform: translateX(-50%);
-  border: 1px solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
-  color: var(--ink);
+  z-index: 1;
+  padding: var(--space-1);
+  border: var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--panel);
+  color: var(--text);
   font-family: var(--font-number);
   font-weight: 500;
   font-size: var(--font-size-1);
   line-height: 1;
+  white-space: nowrap;
   text-align: center;
-  animation: level-pop var(--dur-level) var(--ease-natural);
+  pointer-events: none;
 }
 
-.slide-organelle .slot-timer {
-  top: auto;
+/* Le niveau, en bas à droite (G-06). */
+.slide-level {
+  right: 0;
   bottom: 0;
-  margin: 0;
+  min-width: var(--space-5);
+  animation: slide-level-pop var(--dur-level) var(--ease-natural);
 }
 
-/* En mode Arranger : on saisit ; l'organite choisi porte le double filet couleur d'os. */
-.slide.is-arranging .slide-organelle {
-  cursor: grab;
+/* Le minuteur d'un chantier, centré dessous (G-07). */
+.slide-timer {
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
-.slide-organelle.is-picked .slide-disc {
-  box-shadow:
-    0 0 0 2px var(--slide-ground),
-    0 0 0 3.5px var(--bone),
-    var(--relief);
+/* Un autre chantier attend, en haut. */
+.slide-queued {
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: var(--space-1) var(--space-2);
+  color: var(--text-soft);
+  font-family: var(--font-text);
+  font-weight: 400;
 }
 
-.slide-organelle.is-dragged {
-  z-index: 2;
-  cursor: grabbing;
-}
-
-.slide-spot {
+/*
+ * Visé par le prochain pas : l'anneau signature, qui respire doucement, et son nom dessous. Il reste
+ * dans la case de l'organite : le minuteur ou la pastille d'un voisin ne le touche pas (F-10).
+ */
+.slide-organelle.is-aimed::before {
+  content: "";
   position: absolute;
-  top: calc(var(--row) * 100% / 6);
-  left: calc(var(--col) * 100% / 6);
-  width: calc(100% / 6 - var(--space-2));
-  aspect-ratio: 1;
-  margin: var(--space-1);
-  padding: 0;
-  border: 1.5px dashed var(--bone);
+  inset: 0;
+  padding: 2px;
   border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
+  background: var(--signature);
+  mask:
+    var(--mask-fill) content-box exclude,
+    var(--mask-fill);
+  animation: slide-aim var(--dur-aim) var(--ease-natural) infinite;
+  pointer-events: none;
 }
 
-.slide-spot:focus-visible {
-  outline: 3px solid var(--plate-prussian);
+/* L'anneau du prochain pas remplace le pointillé : un seul cercle autour de l'organite. */
+.slide-organelle.is-aimed .slide-disc {
+  outline: 0;
+}
+
+.slide-aim {
+  top: calc(100% + var(--space-1));
+  left: 50%;
+  z-index: 2;
+  padding: var(--space-1) var(--space-2);
+  transform: translateX(-50%);
+  font-family: var(--font-text);
+  font-weight: 600;
+}
+
+/* Sur la rangée du bas, son nom passe au-dessus, pour rester sur la lame. */
+.slide-organelle.is-low .slide-aim {
+  top: auto;
+  bottom: calc(100% + var(--space-1));
+}
+
+/* Choisi pour sa couleur, ou soulevé : un seul anneau, à l'accent (G-07, G-46 ; ADR 0140). */
+.slide-organelle.is-picked .slide-disc,
+.slide-organelle.is-dragged .slide-disc {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Soulevé par l'appui long : au-dessus des autres, immobile, et le doigt ne fait plus défiler. */
+.slide-organelle.is-dragged {
+  z-index: 3;
+  cursor: grabbing;
+  touch-action: none;
+}
+
+.slide-organelle.is-dragged .slide-float {
+  animation: none;
+}
+
+@keyframes slide-float {
+  33% {
+    transform: translate(1.5px, -2.5px) rotate(1.4deg);
+  }
+
+  66% {
+    transform: translate(-1.5px, 1.5px) rotate(-1.1deg);
+  }
+}
+
+@keyframes slide-aim {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* Un niveau qui monte : la pastille part d'un cran plus haut et se repose (G-51). */
+@keyframes slide-level-pop {
+  from {
+    opacity: 0.4;
+    transform: translateY(-4px);
+  }
 }

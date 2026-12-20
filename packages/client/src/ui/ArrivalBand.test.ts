@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { PageArrival } from "../game/pageFrame";
 import { ArrivalBand } from "./ArrivalBand";
 import { ResearchView } from "./ResearchView";
-import type { Place, Rubric } from "../game/tabs";
+import type { Place } from "../game/tabs";
 import { TabPages } from "./TabPages";
 
 /** Un joueur du palier 12, son appareil de Golgi au niveau 3. */
@@ -55,14 +55,14 @@ describe("le bandeau d'arrivée : on vient de toucher le bâtiment (ADR 0125)", 
 });
 
 /** La page d'un onglet, avec ou sans bâtiment touché pour y arriver. */
-function tabPage(place: Place, rubrics: readonly Rubric[], arrival: OrganelleId | null): string {
+function tabPage(place: Place, arrival: OrganelleId | null): string {
   const nothing: ReactNode = null;
   return renderToStaticMarkup(
     createElement(TabPages, {
       state: player(),
       lang: "fr",
       place,
-      rubrics,
+      seen: 0,
       waiting: {},
       onRubric: () => undefined,
       community: null,
@@ -70,7 +70,6 @@ function tabPage(place: Place, rubrics: readonly Rubric[], arrival: OrganelleId 
       incoming: nothing,
       onOrder: () => true,
       send: () => ({ ok: false as const, error: "locked" as const }),
-      onOpenBattle: () => undefined,
       onOpenStore: () => undefined,
       onOpenOrganelle: () => undefined,
       stock: nothing,
@@ -80,7 +79,7 @@ function tabPage(place: Place, rubrics: readonly Rubric[], arrival: OrganelleId 
 }
 
 const defense = (arrival: OrganelleId | null): string =>
-  tabPage({ tab: "stories", rubric: "defense" }, ["reports", "defense"], arrival);
+  tabPage({ tab: "stories", rubric: "defense" }, arrival);
 
 /** Combien de fois ce morceau paraît dans la page. */
 const count = (html: string, part: string): number => html.split(part).length - 1;
@@ -103,7 +102,7 @@ describe("le bandeau d'arrivée se pose en haut de la page", () => {
   });
 
   it("sur la carte, sans titre, le bandeau se pose quand même, une fois", () => {
-    const map = tabPage({ tab: "map", rubric: "chart" }, ["chart"], "golgi");
+    const map = tabPage({ tab: "map", rubric: "chart" }, "golgi");
     expect(count(map, 'data-testid="building-arrival"')).toBe(1);
     expect(map).toContain("is-over-map");
   });

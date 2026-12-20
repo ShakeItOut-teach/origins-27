@@ -181,7 +181,7 @@ export function HeroSheetBody(props: Props) {
     <>
       <Bonuses lang={lang} hero={hero} owned={owned} />
       <p className="hero-note">
-        <LineIcon name="cells" size={16} />
+        <LineIcon name="heroCells" size={16} />
         {t("hero.cellsLine")
           .replace("{n}", String(cells.n))
           .replace("{max}", String(cells.of))

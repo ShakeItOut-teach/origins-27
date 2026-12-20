@@ -1,27 +1,21 @@
 /*
- * La file des constructions, sous la cellule et sa légende : une page d'atlas, pas une boîte
- * (charte, § 6). Un intertitre en petites capitales entre deux filets, puis une ligne par
- * chantier, séparée de la suivante par un filet fin : le rang, l'organite, son nom et le niveau
- * visé, puis ce qu'il a coûté, sa durée et l'heure de fin prévue. Le dernier porte « Retirer ».
+ * La file des constructions, sous le prochain pas (ADR 0140) : sobre, sur la nuit, sans boîte
+ * (G-49). Son intitulé, puis une ligne par chantier séparée de la suivante par le
+ * filet (G-46) : le rang, l'organite, son nom et le niveau visé, puis ce qu'il a coûté, sa durée
+ * et l'heure de fin prévue. Le dernier porte « Retirer », un bouton discret.
  */
 .build-queue {
   display: grid;
   gap: var(--space-2);
-  width: min(100%, 420px);
-  margin: 0 auto;
+  width: min(100%, 560px);
 }
 
 .build-queue-title {
   margin: 0;
-  padding: var(--space-1) 0;
-  border-top: 1px solid var(--ink);
-  border-bottom: 1px solid var(--ink);
-  font-family: var(--font-text);
+  color: var(--text-soft);
   font-size: var(--font-size-2);
   font-weight: 600;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.12em;
-  text-align: center;
+  line-height: 1.1;
 }
 
 .build-queue-list {
@@ -36,13 +30,13 @@
   gap: var(--space-2);
   min-height: var(--touch);
   padding: var(--space-1) 0;
-  border-bottom: 1px solid var(--rule);
+  border-top: var(--line);
 }
 
 .build-queue-rank {
   flex: none;
-  width: 1.2em;
-  color: var(--ink-soft);
+  width: var(--space-3);
+  color: var(--text-soft);
   font-family: var(--font-number);
   font-size: var(--font-size-2);
   text-align: right;
@@ -57,12 +51,14 @@
 .build-queue-name {
   font-size: var(--font-size-3);
   font-weight: 600;
+  line-height: 1.1;
 }
 
 .build-queue-level {
   font-family: var(--font-number);
   font-size: var(--font-size-2);
   font-weight: 500;
+  color: var(--text-soft);
 }
 
 /* Le coût, la durée et la fin : chiffres en Plex Mono, à la ligne plutôt que coupés. */
@@ -71,7 +67,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0 var(--space-2);
-  color: var(--ink-soft);
+  color: var(--text-soft);
   font-family: var(--font-number);
   font-size: var(--font-size-2);
 }
@@ -79,40 +75,39 @@
 .build-queue-cost {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  color: var(--ink);
+  gap: var(--space-1);
+  color: var(--text);
 }
 
 .build-queue-cost svg {
-  width: 14px;
-  height: 14px;
+  width: 20px;
+  height: 20px;
 }
 
-/* Le bouton discret : papier, encre, filet simple (charte, § 6). */
+/* Le bouton discret : transparent, texte clair, bordé du filet (G-10). */
 .build-queue-remove {
   flex: none;
   min-width: var(--touch);
   min-height: var(--touch);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-4);
   border: var(--line);
-  border-radius: var(--radius);
-  background: var(--paper);
-  color: var(--ink);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
   font-family: var(--font-text);
   font-size: var(--font-size-3);
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .build-queue-remove:focus-visible {
-  outline: 3px solid var(--prussian);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 .build-queue-note {
   margin: 0;
-  color: var(--ink-soft);
+  color: var(--text-soft);
   font-size: var(--font-size-2);
-  font-style: italic;
   text-align: center;
 }

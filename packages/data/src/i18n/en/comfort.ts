@@ -25,7 +25,6 @@ export const enComfort = {
   "reports.harvestGroup": "{n} harvests brought home",
   "reports.foeOnly": "Only reports with {name}",
   "reports.foeAll": "All reports",
-  "reports.missing": "{n} strength was missing.",
   "reports.missingGo": "Reinforce at the Nursery",
   "reports.again": "Again",
   "party.remembered": "Same as last time.",

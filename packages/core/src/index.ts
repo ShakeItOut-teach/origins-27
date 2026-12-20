@@ -231,7 +231,7 @@ export {
   nearestBanner,
 } from "./alliance";
 export type { BannerRow } from "./alliance";
-export { HARVESTS_KEPT, REPORTS_KEPT } from "./reports";
+export { HARVESTS_KEPT, REPORTS_KEPT, SPIES_KEPT } from "./reports";
 export { drillBonus, drillMaxLevel, drillOffer, drillPercent } from "./drills";
 export type { DrillOffer } from "./drills";
 export { crisisFamily, crisisKind, crisisOf, crisisPercent, crisisRate } from "./crisis";

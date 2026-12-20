@@ -413,7 +413,13 @@ describe("« Espionner » et « Attaquer » finissent par ce que fait le jeu", (
 
   it("une sonde envoyée, même perdue, finit « Espionner » : jamais bloqué, sondes épuisées", () => {
     const lost: GameEvent = { type: "rivalSpyFailed", at: 0, rival: "r1" };
-    const seen: GameEvent = { type: "rivalSpied", at: 0, rival: "r1", level: 1 };
+    const seen: GameEvent = {
+      type: "rivalSpied",
+      at: 0,
+      rival: "r1",
+      level: 1,
+      seen: { level: 1 },
+    };
     for (const event of [lost, seen]) {
       const move = happened(spy, [event], 5000);
       expect(move.session.memory.done.has("Spy")).toBe(true);

@@ -1,13 +1,14 @@
 /**
  * Les héros dans la sauvegarde (version 27 de l’état, ADR 0135). Une partie d’avant n’en a aucun :
  * elle reçoit les coffres d’arrivée, comme un joueur qui vient de naître. Depuis la version 29, le
- * coffre de plus des tâches du jour est gardé à part ; avant, aucun n’attend. Une forme inattendue
- * est refusée (règle B-20). Les héros possédés s’écrivent dans l’ordre de la table : deux états
- * égaux donnent le même texte.
+ * coffre de plus des tâches du jour est gardé à part ; avant, et dans la version 31 écrite à côté
+ * (ADR 0146), aucun n’attend. Une forme inattendue est refusée (règle B-20). Les héros possédés
+ * s’écrivent dans l’ordre de la table : deux états égaux donnent le même texte.
  */
 import { HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { newHeroes } from "./heroes";
+import { hasHeroShape } from "./save-version";
 import type { Heroes, OwnedHero, PlayerState } from "./types";
 
 function isCount(value: unknown): value is number {
@@ -86,7 +87,7 @@ function readCells(value: unknown): Record<HeroId, number> {
 
 function readCounts(value: Record<string, unknown>, version: number) {
   const { amber, chests, arrival, opened, sinceGuaranteed } = value;
-  const bonus = version < 29 ? 0 : value.bonus;
+  const bonus = hasHeroShape(version, 29) ? value.bonus : 0;
   if (!isCount(amber) || !isCount(chests) || !isCount(arrival) || !isCount(opened)) invalid();
   if (!isCount(sinceGuaranteed) || !isCount(bonus) || arrival + bonus > chests) invalid();
   return { amber, chests, arrival, bonus, opened, sinceGuaranteed };

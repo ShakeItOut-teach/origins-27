@@ -266,8 +266,11 @@ export interface PlayerState {
    * même forme, leurs niveaux à 0 et leurs chantiers rendus à la relecture d’une version plus ancienne).
    * 29 : le coffre de plus des tâches du jour gardé à part (champ `bonus` des héros). 30 : les
    * trois recherches qui renforcent les héros (`ferocity`, `rampart`, `current` dans `evolutions`).
+   * 31 : les espionnages dans les rapports, le héros et le niveau de la Paroi dans un combat
+   * (ADR 0146), écrits sur la forme de la 28, sans le coffre de plus ni les recherches des héros.
+   * 32 : les deux réunies, la 31 et les héros des versions 29 et 30.
    */
-  readonly version: 30;
+  readonly version: 32;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes

@@ -1,0 +1,185 @@
+import { MICRO, applyOrder, createPlayer } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { ORGANELLE_IDS } from "@o27/data";
+import { createElement, isValidElement } from "react";
+import type { ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { cellSlots } from "../game/cellSlots";
+import { canStep } from "../game/slideSteps";
+import { TABLE_OPENS_WITH } from "../game/slideLook";
+import { translate } from "../game/text";
+import { isVisible } from "../game/unlock";
+import { menuTrigger } from "../game/nucleusMenu";
+import type { MenuTrigger } from "../game/nucleusMenu";
+import type { HoldHandlers } from "../game/useHold";
+import { OrganelleGlyph } from "./OrganelleGlyph";
+import { SlideTable } from "./SlideTable";
+
+/** La grille du tableau (ADR 0137) : une case par organite ouvert, tout d'un coup d'œil. */
+const NOW = Date.UTC(2026, 11, 19, 9, 0);
+const RICH = { sugar: 1e7 * MICRO, bricks: 1e7 * MICRO, proteins: 1e7 * MICRO } as const;
+const TABLE_TIER =
+  Array.from({ length: 30 }, (_, tier) => tier).find((tier) => isVisible(TABLE_OPENS_WITH, tier)) ??
+  99;
+
+function player(rich = false): PlayerState {
+  const base = createPlayer(3, NOW - 86_400_000, NOW);
+  return {
+    ...base,
+    tier: TABLE_TIER,
+    organelles: { ...base.organelles, mitochondrion: 4, nucleus: 2 },
+    resources: rich ? { ...base.resources, ...RICH } : base.resources,
+  };
+}
+
+const noop = (): void => undefined;
+const HOLD: HoldHandlers = {
+  onPointerDown: noop,
+  onPointerMove: noop,
+  onPointerUp: noop,
+  onPointerCancel: noop,
+  onPointerLeave: noop,
+  onClickCapture: noop,
+  onContextMenu: noop,
+};
+const props = (
+  state: PlayerState,
+  hold: HoldHandlers | null = null,
+  trigger: MenuTrigger = {},
+) => ({
+  state,
+  lang: "fr" as const,
+  onPick: noop,
+  onSlide: noop,
+  hold,
+  trigger,
+  Glyph: OrganelleGlyph,
+});
+const grid = (state: PlayerState): string =>
+  renderToStaticMarkup(createElement(SlideTable, props(state)));
+
+/** Un fichier du composant, lu tel quel (le client n'a pas les types de Node). */
+const read = (name: string): string =>
+  (
+    globalThis as unknown as {
+      process: {
+        getBuiltinModule: (module: "node:fs") => {
+          readFileSync: (path: URL, encoding: "utf8") => string;
+        };
+      };
+    }
+  ).process
+    .getBuiltinModule("node:fs")
+    .readFileSync(new URL(name, import.meta.url), "utf8");
+
+/** La case d'un organite, dans le dessin. */
+const tile = (markup: string, id: string): string =>
+  new RegExp(`<button[^>]*data-testid="table-${id}"[\\s\\S]*?</button>`).exec(markup)?.[0] ?? "";
+
+describe("le tableau en grille d'icônes (ADR 0137)", () => {
+  it("une case par organite ouvert, ni plus ni moins ; plus de lignes de sommaire", () => {
+    const state = player();
+    const markup = grid(state);
+    expect(markup.match(/data-testid="table-(?!to-slide)[a-z]+"/g)).toHaveLength(
+      cellSlots(state).length,
+    );
+    for (const id of ORGANELLE_IDS) {
+      expect(markup.includes(`data-testid="table-${id}"`), id).toBe(
+        cellSlots(state).some((slot) => slot.id === id),
+      );
+    }
+    expect(markup).not.toContain("slide-table-row");
+    expect(markup).not.toContain("slide-table-dots");
+  });
+
+  it("chaque case : le pictogramme, le niveau sur l'étiquette, le nom dessous", () => {
+    const markup = tile(grid(player()), "mitochondrion");
+    const name = translate("fr", "organelle.mitochondrion.name");
+    expect(markup).toContain(`aria-label="${name}, niveau 4"`);
+    expect(markup).toContain("organelle-glyph");
+    expect(markup).toMatch(/class="slide-tile-level">4</);
+    expect(markup).toContain(`>${name}<`);
+  });
+
+  it("un organite pas encore bâti le dit, sans niveau", () => {
+    const state = player();
+    const fresh = cellSlots(state).find((slot) => slot.level === 0);
+    expect(fresh).toBeDefined();
+    const markup = tile(grid(state), fresh?.id ?? "");
+    expect(markup).toContain("à construire");
+    expect(markup).not.toContain("slide-tile-level");
+  });
+
+  it("le chantier en cours : l'encre qui monte et le minuteur ; la file, au coin", () => {
+    const rich = player(true);
+    const id = cellSlots(rich).find((slot) => canStep(rich, slot.id))?.id;
+    expect(id).toBeDefined();
+    if (id === undefined) return;
+    const type = rich.organelles[id] === 0 ? "build" : "upgrade";
+    const first = applyOrder(rich, { type, organelle: id }, NOW);
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+    const queued = applyOrder(first.state, { type: "upgrade", organelle: id }, NOW);
+    expect(queued.ok).toBe(true);
+    const state = queued.ok ? queued.state : first.state;
+    const markup = tile(grid({ ...state, now: NOW + 1000 }), id);
+    expect(markup).toMatch(/style="--done:0\.\d+"/);
+    expect(markup).toContain('class="slide-tile-ink"');
+    expect(markup).toMatch(/class="slide-tile-level">[^<]*\d/);
+    expect(markup).not.toMatch(/class="slide-tile-level">\d+</);
+    expect(markup).toMatch(/class="slide-tile-queue">\+1</);
+    expect(markup).toContain("1 en file");
+  });
+
+  it("ce qui peut monter maintenant porte la marque « + », et seulement cela", () => {
+    for (const rich of [true, false]) {
+      const state = player(rich);
+      const markup = grid(state);
+      for (const slot of cellSlots(state)) {
+        const ready = canStep(state, slot.id);
+        expect(tile(markup, slot.id).includes("slide-tile-ready"), slot.id).toBe(ready);
+        expect(tile(markup, slot.id).includes("possible maintenant"), slot.id).toBe(ready);
+      }
+    }
+    expect(grid(player(true))).toContain("slide-tile-ready");
+    expect(grid(player(false))).not.toContain("slide-tile-ready");
+  });
+
+  it("la marque « + » est sombre sur l'or, et vient d'une clé de texte (G-56, F-07)", () => {
+    const css = read("./SlideTable.css");
+    // La règle propre à la marque, après celle qu'elle partage avec les autres pastilles.
+    const ready = [...css.matchAll(/\.slide-tile-ready \{[^}]*\}/g)].at(-1)?.[0] ?? "";
+    expect(ready).toContain("background: var(--gold)");
+    expect(ready).toContain("color: var(--on-light)");
+    const source = read("./SlideTable.tsx");
+    expect(source).not.toMatch(/>\+</);
+    expect(source).not.toMatch(/>\+\{/);
+  });
+
+  it("la case du noyau dit qu'elle ouvre le menu, s'il est ouvert, et sa touche (règle F-11)", () => {
+    const state = player();
+    const markup = renderToStaticMarkup(
+      createElement(SlideTable, props(state, HOLD, menuTrigger(noop, false))),
+    );
+    expect(tile(markup, "nucleus")).toContain('aria-haspopup="menu"');
+    expect(tile(markup, "nucleus")).toContain('aria-expanded="false"');
+    expect(tile(markup, "nucleus")).toContain('aria-keyshortcuts="Shift+F10"');
+    expect(tile(markup, "mitochondrion")).not.toContain("aria-haspopup");
+  });
+
+  it("« Voir la lame » en tête ; l'appui long n'est posé que sur la case du noyau", () => {
+    const state = player();
+    expect(grid(state)).toMatch(/<button[^>]*data-testid="table-to-slide"[^>]*>Voir la lame</);
+    const tree = SlideTable(props(state, HOLD));
+    const section = tree as ReactElement<{ children: ReactElement<{ children: unknown }>[] }>;
+    const tiles = section.props.children[1]?.props.children as ReactElement<{
+      hold: HoldHandlers | null;
+    }>[];
+    expect(tiles.length).toBe(cellSlots(state).length);
+    for (const one of tiles) {
+      expect(isValidElement(one)).toBe(true);
+      expect(one.props.hold).toBe(one.key === "nucleus" ? HOLD : null);
+    }
+  });
+});

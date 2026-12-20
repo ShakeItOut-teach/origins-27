@@ -1,0 +1,59 @@
+/*
+ * Les portes de Plus (ADR 0138) : des lignes de texte séparées d'un filet fin, rangées sous le nom
+ * de leur onglet. Toute la ligne se touche ; la pastille de ce qui attend, puis le chevron, au bout.
+ */
+.doors {
+  display: grid;
+  gap: var(--space-5);
+  width: min(100%, 640px);
+}
+
+.doors-title {
+  margin: 0 0 var(--space-1);
+  color: var(--text-soft);
+  font: 600 var(--font-size-2) / 1 var(--font-caps);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.doors-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doors-list li + li {
+  border-top: var(--line);
+}
+
+.doors-door {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--touch);
+  padding: 0 var(--space-1);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.doors-door:hover {
+  background: var(--raised);
+}
+
+.doors-name {
+  flex: 1;
+}
+
+.doors-door .line-icon {
+  color: var(--text-soft);
+}
+
+.doors-door .wait-badge {
+  position: static;
+}

@@ -1,7 +1,6 @@
 /** Textes français : le jeu par onglets (ADR 0062, ADR 0134), ses cinq onglets et leurs rubriques. */
 export const frTabs = {
   "tabs.label": "Les onglets du jeu",
-  "tabs.rubrics": "Les rubriques de l’onglet",
   "tabs.waiting": "{name}, {n} en attente",
   "tabs.backToCell": "Revenir à la cellule",
   "tab.cell": "Cellule",
@@ -9,11 +8,12 @@ export const frTabs = {
   "tab.evolve": "Évoluer",
   "tab.alliance": "Alliance",
   "rub.chart": "La goutte",
-  "rub.chart.ocean": "L’océan",
   "rub.events": "Événements",
   "rub.calendar": "Calendrier",
   "rub.cell": "Évolutions",
-  "rub.troops": "Troupes",
+  "rub.troops": "Cellules filles",
+  "rub.hub": "Plus",
+  "doors.season": "La saison",
   "rub.genes": "Gènes",
   "rub.companion": "Compagnon",
   "rub.quests": "Du jour",

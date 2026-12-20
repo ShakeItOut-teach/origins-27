@@ -1,4 +1,4 @@
-/* Le nuancier (ADR 0075) : six pastilles d'aquarelle, mates, sur une ligne. */
+/* Le nuancier (ADR 0075, 0140) : six pastilles de couleur, mates, unies, sur une ligne. */
 .pigments {
   display: flex;
   flex-direction: column;
@@ -8,9 +8,9 @@
 
 .pigments-label {
   margin: 0;
-  color: var(--ink-soft);
+  color: var(--text-soft);
   font-size: var(--font-size-2);
-  letter-spacing: 0.2em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -30,8 +30,8 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--swatch) 58%, var(--edge) 100%);
-  box-shadow: inset 0 0 0 1px var(--ink);
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px var(--edge);
   cursor: pointer;
 }
 
@@ -43,7 +43,7 @@
 }
 
 .pigments-dot:focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--accent);
   outline-offset: 6px;
 }
 

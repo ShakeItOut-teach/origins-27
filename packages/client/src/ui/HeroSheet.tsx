@@ -102,7 +102,7 @@ export function HeroSheet(props: Props) {
                 aria-label={t("hero.back")}
                 onClick={toHero}
               >
-                <LineIcon name="back" size={20} />
+                <LineIcon name="previous" size={20} />
               </button>
             )}
             <h2 id={titleId} className="hero-caps">

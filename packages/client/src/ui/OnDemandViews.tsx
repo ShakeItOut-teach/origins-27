@@ -2,11 +2,13 @@ import type { ComponentProps } from "react";
 import type { AddressMoveSheet as AddressMoveNow } from "./AddressMoveSheet";
 import type { ApexAnnounceSheet as ApexAnnounceNow } from "./ApexAnnounceSheet";
 import type { ApexSheet as ApexSheetNow, MuseumSheet as MuseumSheetNow } from "./ApexSheets";
+import type { BattleSheet as BattleSheetNow } from "./BattleSheet";
 import type { CellCanvas as CellCanvasNow } from "../cell/CellCanvas";
 import type { CheatPanel as CheatPanelNow } from "./CheatPanel";
 import { createPart } from "../game/lazyPart";
 import type { GazetteSheet as GazetteSheetNow } from "./GazetteSheet";
 import type { HeroesView as HeroesViewNow } from "./HeroesView";
+import type { JournalSheet as JournalSheetNow } from "./JournalSheet";
 import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
 import type { MapView as MapViewNow } from "./MapView";
 import type { MutationChoice as MutationChoiceNow } from "./MutationChoice";
@@ -15,6 +17,7 @@ import type { ResearchView as ResearchViewNow } from "./ResearchView";
 import type { RivalsView as RivalsViewNow } from "./RivalsView";
 import type { SanctionSheet as SanctionSheetNow } from "./SanctionSheet";
 import type { StatsPanel as StatsPanelNow } from "./StatsPanel";
+import type { StoryReader as StoryReaderNow } from "./StoryReader";
 import type { TournamentSection as TournamentSectionNow } from "./TournamentSection";
 import { StillPlate } from "./StillPlate";
 
@@ -31,6 +34,7 @@ const apexAnnounce = createPart(() =>
 );
 const apexSheet = createPart(() => import("./ApexSheets").then((module) => module.ApexSheet));
 const museumSheet = createPart(() => import("./ApexSheets").then((module) => module.MuseumSheet));
+const battleSheet = createPart(() => import("./BattleSheet").then((module) => module.BattleSheet));
 const cellCanvas = createPart(() =>
   import("../cell/CellCanvas").then((module) => module.CellCanvas),
 );
@@ -39,6 +43,9 @@ const gazetteSheet = createPart(() =>
   import("./GazetteSheet").then((module) => module.GazetteSheet),
 );
 const heroesView = createPart(() => import("./HeroesView").then((module) => module.HeroesView));
+const journalSheet = createPart(() =>
+  import("./JournalSheet").then((module) => module.JournalSheet),
+);
 const linkArrival = createPart(() =>
   import("./LinkArrivalSheet").then((module) => module.LinkArrivalSheet),
 );
@@ -54,6 +61,7 @@ const sanctionSheet = createPart(() =>
   import("./SanctionSheet").then((module) => module.SanctionSheet),
 );
 const statsPanel = createPart(() => import("./StatsPanel").then((module) => module.StatsPanel));
+const storyReader = createPart(() => import("./StoryReader").then((module) => module.StoryReader));
 const tournamentSection = createPart(() =>
   import("./TournamentSection").then((module) => module.TournamentSection),
 );
@@ -123,6 +131,11 @@ export function MapView(props: ComponentProps<typeof MapViewNow>) {
   return <OnDemand part={mapView} props={props} />;
 }
 
+/** Les Récits et leurs histoires en quatre images (ADR 0144) : ils n'existent qu'après le premier combat. */
+export function JournalSheet(props: ComponentProps<typeof JournalSheetNow>) {
+  return <OnDemand part={journalSheet} props={props} />;
+}
+
 /** La fenêtre des premiers gènes : elle n'existe qu'à partir de son palier (ADR 0112). */
 export function MutationChoice(props: ComponentProps<typeof MutationChoiceNow>) {
   return <OnDemand part={mutationChoice} props={props} sheet />;
@@ -149,6 +162,16 @@ export function StatsPanel(props: ComponentProps<typeof StatsPanelNow>) {
 /** La fenêtre d'une sanction : elle ne sert qu'au joueur sanctionné (R-142d2). */
 export function SanctionSheet(props: ComponentProps<typeof SanctionSheetNow>) {
   return <OnDemand part={sanctionSheet} props={props} sheet />;
+}
+
+/** Le rapport entier d'un combat lu dans le fil de l'alliance (ADR 0144) : rare, chargé à la demande. */
+export function BattleSheet(props: ComponentProps<typeof BattleSheetNow>) {
+  return <OnDemand part={battleSheet} props={props} sheet />;
+}
+
+/** Le récit d'un combat, ouvert de sa carte ou du bilan du retour (ADR 0144). */
+export function StoryReader(props: ComponentProps<typeof StoryReaderNow>) {
+  return <OnDemand part={storyReader} props={props} sheet />;
 }
 
 /** Le tournoi des APEX, sur l'écran de fermeture : il ne sert qu'après la fermeture (ADR 0111). */

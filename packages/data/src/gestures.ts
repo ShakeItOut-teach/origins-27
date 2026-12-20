@@ -28,6 +28,8 @@ import { UPDATE_GESTURES } from "./updates";
  * d'une icône sans texte lu en gardant le doigt dessus (ADR 0089). `barThrough` : un toucher qui
  * traverse la barre des compteurs pour atteindre la cellule, la goutte ou l'océan (ADR 0091).
  * `resourceSheet` : la fiche d'une ressource ouverte en touchant son compteur (ADR 0098).
+ * `storyRead`, `storyEnd`, `storyDetail` : un récit ouvert, lu jusqu’à sa dernière image, son
+ * détail chiffré déplié (ADR 0144).
  * `foldHelp…` : une aide repliée derrière un « ? » ouverte, sur l'onglet Évoluer (ADR 0097),
  * une par aide, pour savoir quelles règles restent obscures : `foldHelpCell` (la règle du
  * Noyau, évolutions de la cellule), `foldHelpGenes` (la mutation, gènes avant les familles),
@@ -67,7 +69,12 @@ import { UPDATE_GESTURES } from "./updates";
  * La lame de la Cellule (ADR 0134) : `slideArrange`, le mode Arranger ouvert ; `slideMove`, un
  * organite déplacé (glissé, posé sur une place libre ou aux flèches) ; `slideWash`, le lavis d'un
  * organite changé ; `slideStain`, le fond de la lame changé ; `cellTable`, la vue Tableau ouverte ;
- * `nextStep`, la carte du prochain pas touchée.
+ * `nextStep`, la carte du prochain pas touchée. L'appui long (ADR 0137) : `slideLift`, un organite
+ * soulevé pour être glissé ; `nucleusMenu`, le menu du noyau ouvert ; puis chaque entrée choisie :
+ * `cellTable` (« Voir en tableau », le nom d'avant gardé), `menuSlide`, `menuColors`, `menuStain`,
+ * `menuReset` ; `slideFromTable`, « Voir la lame » touché dans le tableau. `slideArrange` n'est plus
+ * envoyé (Arranger a disparu) : il reste pour les sites encore ouverts dans leur version d'avant et
+ * pour relire les totaux déjà comptés.
  */
 export const GESTURES = [
   "goTo",
@@ -161,6 +168,16 @@ export const GESTURES = [
   "slideStain",
   "cellTable",
   "nextStep",
+  "storyRead",
+  "storyEnd",
+  "storyDetail",
+  "slideLift",
+  "nucleusMenu",
+  "menuSlide",
+  "menuColors",
+  "menuStain",
+  "menuReset",
+  "slideFromTable",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,

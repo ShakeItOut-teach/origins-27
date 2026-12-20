@@ -180,6 +180,9 @@
   --dur-victory: 1.2s; /* une victoire, une évolution exprimée */
   --dur-tuto-breath: 1.6s; /* le cadre du tuto qui respire, aller puis retour (ADR 0092) */
   --dur-tuto-swim: 0.7s; /* le guide du tuto touché, qui file en laissant trois bulles (ADR 0137) */
+  --dur-shiver: 0.7s; /* votre cellule touchée qui frissonne (ADR 0140) */
+  --dur-float: 6.5s; /* un organite qui flotte dans l’eau de la lame (ADR 0140) */
+  --dur-aim: 1.8s; /* l’anneau du prochain pas qui respire (ADR 0140) */
   --ease-enter: cubic-bezier(0, 0, 0.2, 1);
   --ease-natural: cubic-bezier(0.2, 0.6, 0.3, 1);
   --ease-precise: cubic-bezier(0.4, 0, 0.2, 1);
@@ -195,26 +198,20 @@
      et la cellule fille perdue qui s'efface. */
   --dur-clash: 1.6s;
   --dur-loss: 0.9s;
+  --dur-story: 6s; /* une image d’un récit, le temps de la lire (ADR 0144) */
 
-  /* La lame (ADR 0134) : la cellule posée sur une lame de microscope, la planche noire teintée par
-     une coloration de laboratoire au choix du joueur (sans coloration, violet de Gram, bleu de
-     méthylène, éosine). Le trait reste couleur d'os sur chacune. Le quadrillage d'une cellule de
-     comptage : un filet couleur d'os à chaque case de la grille (6 × 6), un trait fin au quart. */
-  --slide-plain: var(--plate);
-  --slide-gram: #1d1526;
-  --slide-methylene: #0f1922;
-  --slide-eosin: #24121b;
-  --slide-line: color-mix(in srgb, var(--bone) 24%, transparent);
-  --slide-line-fine: color-mix(in srgb, var(--bone) 9%, transparent);
-  --slide-grid:
-    linear-gradient(to right, var(--slide-line) 1.5px, transparent 1.5px) 0 0 / calc(100% / 6)
-      calc(100% / 6),
-    linear-gradient(to bottom, var(--slide-line) 1.5px, transparent 1.5px) 0 0 / calc(100% / 6)
-      calc(100% / 6),
-    linear-gradient(to right, var(--slide-line-fine) 0.75px, transparent 0.75px) 0 0 /
-      calc(100% / 24) calc(100% / 24),
-    linear-gradient(to bottom, var(--slide-line-fine) 0.75px, transparent 0.75px) 0 0 /
-      calc(100% / 24) calc(100% / 24);
+  /* La lame (ADR 0134, 0140) : une eau sombre, la nuit de la charte un peu teintée de mer, plus
+     claire au milieu, où vit la cellule. Ni verre, ni grille, ni lumière claire : le propriétaire a
+     préféré le fond aquatique sombre, sans le quadrillage (19/12/2026). Le fond choisi par le joueur
+     est une coloration de laboratoire posée par-dessus (sans, violet de Gram, bleu de méthylène,
+     éosine). */
+  --slide-water: radial-gradient(circle at 50% 48%, #13232b, #0b131b 72%);
+  --slide-plain: transparent;
+  --slide-gram: rgba(112, 64, 158, 0.22);
+  --slide-methylene: rgba(52, 104, 190, 0.2);
+  --slide-eosin: rgba(226, 104, 136, 0.18);
+  /* Le bord seul d’une forme : le masque qui évide son milieu (anneau signature). */
+  --mask-fill: linear-gradient(#000 0 0);
 
   /* Les couches. La plus haute : ce que le joueur doit voir quoi qu'il arrive, devant tout
      le reste, page de titre comprise. */
@@ -222,10 +219,10 @@
   /* Les repères du haut de l'écran (langue, jour de la saison, compte à rebours), devant la
      page qui défile dessous. */
   --layer-top-bar: 5;
-  /* La barre des onglets et la rangée des rubriques : devant l'océan, qui prend tout l'écran
+  /* La barre des onglets : devant l'océan, qui prend tout l'écran
      (6, theme/app.css), pour qu'on change d'onglet de partout (ADR 0062). */
   --layer-tabs: 7;
-  /* L'alerte : le double filet garance au bord de l'écran, devant la page et ses bandeaux,
+  /* L'alerte : le filet corail au bord de l'écran, devant la page et ses bandeaux,
      derrière la page de titre (ADR 0064). */
   --layer-alarm: 30;
   /* Une légende posée sur une planche, devant ce qui s'y trouve (les lieux de la goutte). */
@@ -247,10 +244,6 @@
   /* La barre des compteurs, épinglée en haut (ui/Counters.css, ADR 0085) : sous les boutons et
      les repères du haut (--layer-top-bar, ui/InfoRail.css), derrière les fiches. */
   --layer-counters: 4;
-  /* La rangée des rubriques, fixe sous la barre des compteurs (ui/RubricBar.css, ADR 0130) :
-     devant la page qui défile, derrière cette barre et derrière la bulle d'un repère
-     (--layer-top-bar), qui se pose devant elle. Devant l'océan, au rang des onglets. */
-  --layer-rubrics: 3;
   /* La même barre dans l’océan (ui/Counters.css, ADR 0091) : devant la carte, qui prend tout
      l’écran (6), au rang de la barre des onglets ; elle ne capte aucun toucher. */
   --layer-counters-ocean: 7;
@@ -258,17 +251,7 @@
      theme/app.css) et, sur un écran large, devant le bandeau qui le porte (50), pour que le butin
      se voie aussi quand on passe au coffre suivant ; derrière la page de titre et les tutos. */
   --layer-flights: 51;
-  /* La hauteur de la barre des compteurs, avant qu'elle soit mesurée (game/useRoom.ts) : la
-     rangée des repères du haut, puis une ligne de compteurs. */
-  --counters-room: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch) + 44px);
-  /* La hauteur de la rangée des rubriques, avant qu'elle soit mesurée (game/useRoom.ts) : une case
-     de 52 px dans son filet (ui/RubricBar.css, ADR 0130). */
-  --rubrics-room: calc(52px + 3px);
-  /* Dans l’océan, la barre des compteurs (ui/Counters.css, ADR 0091) : la hauteur d’une ligne de
-     compteurs, puis celle de la barre sur une seule ligne. L’océan descend de ce qu’elle a de plus. */
-  --counters-ocean-line: 22px;
-  --counters-ocean-room: calc(
-    max(var(--space-2), env(safe-area-inset-top)) + var(--counters-ocean-line) + var(--space-2) +
-      3px
-  );
+  /* La hauteur de l'en-tête, avant qu'elle soit mesurée (game/useRoom.ts) : la ligne de la zone
+     et des boutons, puis une ligne de pastilles. */
+  --counters-room: calc(max(var(--space-2), env(safe-area-inset-top)) + 44px + 41px);
 }

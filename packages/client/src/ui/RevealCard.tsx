@@ -45,7 +45,7 @@ export function RevealCard({ reveal, lang }: { readonly reveal: Reveal; readonly
       <span>{lineOf(reveal, lang)}</span>
       {reveal.kind === "cells" && (
         <span className="reveal-cells">
-          <LineIcon name="cells" size={16} />
+          <LineIcon name="heroCells" size={16} />
           {t("hero.cellsOf")
             .replace("{n}", String(reveal.gathered))
             .replace("{max}", String(reveal.need))}

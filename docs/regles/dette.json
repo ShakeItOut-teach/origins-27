@@ -8,15 +8,14 @@
       "packages/bots/src/human.ts › sortie": 7,
       "packages/bots/src/simulate.ts › simulate": 82,
       "packages/client/src/App.tsx › (sans nom)": 1,
-      "packages/client/src/App.tsx › App": 73,
+      "packages/client/src/App.tsx › App": 72,
       "packages/client/src/App.tsx › OrganelleSheet": 6,
-      "packages/client/src/cell/draw.ts › drawScene": 58,
+      "packages/client/src/cell/draw.ts › drawScene": 56,
       "packages/client/src/cell/land.ts › drawLand": 7,
       "packages/client/src/cell/OceanCanvas.tsx › (sans nom)": 23,
       "packages/client/src/cell/oceanLife.ts › drawOrganism": 2,
       "packages/client/src/cell/oceanLife.ts › drawPredator": 4,
       "packages/client/src/ui/AccountSheet.tsx › AccountSheet": 1,
-      "packages/client/src/ui/BattleSheet.tsx › BattleSheet": 4,
       "packages/client/src/ui/MapView.tsx › (sans nom)": 1,
       "packages/client/src/ui/MapView.tsx › MapView": 12,
       "packages/client/src/ui/PreySheet.tsx › PreySheet": 4,
@@ -30,28 +29,28 @@
       "packages/core/src/player.ts › deserializeState": 41,
       "packages/core/src/player.ts › readAlliance": 1,
       "packages/core/src/player.ts › readHunt": 4,
-      "packages/core/src/player.ts › readRaid": 9,
-      "packages/core/src/player.ts › serializeState": 4,
+      "packages/core/src/player.ts › readRaid": 7,
+      "packages/core/src/player.ts › serializeState": 2,
       "packages/core/src/quests.ts › gain": 71,
       "packages/server/src/war.ts › afterCommit": 3
     },
     "C-03/fichier": {
       "packages/bots/src/human.ts": 35,
-      "packages/client/src/App.tsx": 571,
-      "packages/client/src/cell/draw.ts": 225,
+      "packages/client/src/App.tsx": 540,
+      "packages/client/src/cell/draw.ts": 216,
       "packages/client/src/cell/oceanLife.ts": 86,
       "packages/client/src/ui/RivalsView.tsx": 103,
       "packages/client/src/ui/WorldView.tsx": 146,
       "packages/core/src/apply.ts": 17,
-      "packages/core/src/player.ts": 365,
-      "packages/core/src/versus.ts": 55
+      "packages/core/src/player.ts": 364,
+      "packages/core/src/versus.ts": 51
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › act": 3,
       "packages/bots/src/human.ts › simulateHuman": 276,
       "packages/bots/src/simulate.ts › simulate": 168,
-      "packages/client/src/App.tsx › App": 599,
-      "packages/client/src/cell/draw.ts › drawScene": 391,
+      "packages/client/src/App.tsx › App": 568,
+      "packages/client/src/cell/draw.ts › drawScene": 382,
       "packages/client/src/cell/land.ts › drawLand": 69,
       "packages/client/src/cell/MapCanvas.tsx › (sans nom)": 45,
       "packages/client/src/cell/OceanCanvas.tsx › (sans nom)": 220,
@@ -59,16 +58,14 @@
       "packages/client/src/cell/oceanLife.ts › drawOrganism": 43,
       "packages/client/src/cell/oceanLife.ts › drawPredator": 29,
       "packages/client/src/game/store.ts › createStore": 49,
-      "packages/client/src/ui/BattleSheet.tsx › (sans nom)": 11,
-      "packages/client/src/ui/BattleSheet.tsx › BattleSheet": 44,
       "packages/client/src/ui/MapView.tsx › MapView": 28,
       "packages/client/src/ui/RivalsView.tsx › RivalSheet": 150,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 42,
       "packages/client/src/ui/WorldView.tsx › WorldView": 334,
       "packages/core/src/player.ts › deserializeState": 6,
-      "packages/core/src/player.ts › serializeState": 133,
+      "packages/core/src/player.ts › serializeState": 132,
       "packages/core/src/quests.ts › gain": 10,
-      "packages/core/src/versus.ts › resolveDuel": 119
+      "packages/core/src/versus.ts › resolveDuel": 116
     },
     "C-03/parametres": {
       "packages/client/src/cell/draw.ts › drawScene": 4,
@@ -85,7 +82,6 @@
       "packages/bots/src/simulate.ts › simulate": 2
     },
     "F-07/texte": {
-      "packages/client/src/App.tsx › « 10 µm »": 1,
       "packages/client/src/ui/TitlePage.tsx › « Origins · XXVII »": 1,
       "packages/client/src/ui/TitlePage.tsx › « Origins »": 1,
       "packages/client/src/ui/TitlePage.tsx › « Pl. I »": 1,
@@ -105,7 +101,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 2065
+      "packages/client/src/theme/app.css": 1804
     }
   },
   "controles_a_construire": [

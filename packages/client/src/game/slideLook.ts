@@ -1,7 +1,7 @@
 /**
- * Ce que le joueur choisit pour sa lame (ADR 0134) : la place de chaque organite, la couleur de
- * son lavis (l'un des six pigments, ou celle d'origine), le fond de la lame (une coloration), et
- * la vue de la Cellule (la lame, ou le tableau). Rien de ce qui compte pour le jeu : c'est gardé
+ * Ce que le joueur choisit pour sa lame (ADR 0134, 0137) : la place de chaque organite, sa couleur
+ * (l'un des six pigments, ou celle d'origine), le fond de la lame (une coloration), la vue de la
+ * Cellule (la lame, ou le tableau), et ce qu'il a déjà fait de l'appui long (l'astuce). Rien de ce qui compte pour le jeu : c'est gardé
  * sur l'appareil seulement. Une valeur absente, ancienne ou abîmée rend les choix de départ, et un
  * appareil qui refuse d'écrire garde le choix le temps de l'ouverture (règle F-19).
  */
@@ -11,16 +11,19 @@ import type { CSSProperties } from "react";
 import type { Layout } from "./slideLayout";
 
 /**
- * Arranger s'ouvre un peu après la lame, avec le bouton Améliorer (palier 2) : il y a alors
- * plusieurs organites à placer. La bascule Lame / Tableau vient avec la file des chantiers
- * (palier 4), quand la lame en porte assez pour qu'une liste aide. Deux éléments déjà dans la
- * table de déblocage : une ligne à eux demanderait un tuto chacun, et sa récompense (ADR 0134).
+ * Déplacer un organite et les réglages de la lame s'ouvrent un peu après elle, avec le bouton
+ * Améliorer (palier 2) : il y a alors plusieurs organites à placer. La vue en tableau vient avec la
+ * file des chantiers (palier 4), quand la lame en porte assez pour qu'un tableau aide. Deux
+ * éléments déjà dans la table de déblocage : une ligne à eux demanderait un tuto chacun, et sa
+ * récompense (ADR 0134). Les paliers sont ceux de l'ancien Arranger et de l'ancienne bascule
+ * (ADR 0137).
  */
 export const ARRANGE_OPENS_WITH: UiElementId = "upgradeButton";
 export const TABLE_OPENS_WITH: UiElementId = "buildQueue";
 
 export const SLIDE_LOOK_KEY = "o27.lame.v1";
 export const CELL_VIEW_KEY = "o27.cellule-vue.v1";
+export const SLIDE_TIP_KEY = "o27.lame-astuce.v1";
 
 /** Les fonds de la lame : sans coloration, puis trois colorations de laboratoire. */
 export const STAINS = ["plain", "gram", "methylene", "eosin"] as const;
@@ -107,26 +110,50 @@ export function saveCellView(storage: Shelf, view: CellView): boolean {
   }
 }
 
-/** Ce que montre l'onglet Cellule : la bascule et le tableau n'existent qu'une fois débloqués. */
+/** Ce que montre l'onglet Cellule : le tableau n'existe qu'une fois débloqué. */
 export interface CellParts {
-  /** La bascule Lame ⇄ Tableau. */
-  readonly switch: boolean;
   /** Le tableau, à la place de la lame. */
   readonly table: boolean;
   /** La lame sous les yeux. */
   readonly slide: boolean;
 }
 
-/** `shown` : la Cellule ouverte, sur sa lame ; `switchable` : la bascule est débloquée. */
-export function cellParts(shown: boolean, switchable: boolean, view: CellView): CellParts {
-  const withView = shown && switchable;
-  const table = withView && view === "table";
-  return { switch: withView, table, slide: shown && !table };
+/** `shown` : la Cellule ouverte, sur sa lame ; `tableOpen` : la vue en tableau est débloquée. */
+export function cellParts(shown: boolean, tableOpen: boolean, view: CellView): CellParts {
+  const table = shown && tableOpen && view === "table";
+  return { table, slide: shown && !table };
 }
 
-/** Le fond d'une lame : sa teinte, le jeton de sa coloration, posée sur la lame et sa pastille. */
+/** Ce que le joueur a déjà fait de l'appui long : soulever un organite, ouvrir le menu du noyau. */
+export interface SlideTip {
+  readonly lift: boolean;
+  readonly menu: boolean;
+}
+
+/** Le relevé gardé ; absent ou abîmé : rien n'est encore fait, l'astuce se montre. */
+export function readSlideTip(storage: Shelf): SlideTip {
+  const saved = readJson(storage, SLIDE_TIP_KEY);
+  if (!isRecord(saved)) return { lift: false, menu: false };
+  return { lift: saved.lift === true, menu: saved.menu === true };
+}
+
+export function saveSlideTip(storage: Shelf, tip: SlideTip): boolean {
+  try {
+    storage.setItem(SLIDE_TIP_KEY, JSON.stringify(tip));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** L'astuce se montre sous la lame tant que le joueur n'a pas fait les deux appuis longs. */
+export function tipPending(tip: SlideTip): boolean {
+  return !(tip.lift && tip.menu);
+}
+
+/** Le fond d'une lame : le jeton de sa coloration, posée sur la lame et sur sa pastille (ADR 0140). */
 export function stainOf(stain: Stain): CSSProperties {
-  return { "--slide-ground": `var(--slide-${stain})` } as CSSProperties;
+  return { "--slide-stain": `var(--slide-${stain})` } as CSSProperties;
 }
 
 /** Le lavis d'un organite changé : « d'origine » (`null`) l'efface. */

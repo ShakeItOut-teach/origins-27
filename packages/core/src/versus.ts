@@ -11,6 +11,7 @@ import { BALANCE, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
 import type { ResourceId, TroopId } from "@o27/data";
 import { advance } from "./advance";
 import { attackTroops, defenseTroops, duelViews, line, partyDefense, side } from "./battle";
+import { defenseLines, heroSide } from "./battle-hero";
 import { humansBySlot } from "./crowd";
 import { trackFights } from "./amber";
 import { duelDefenderEvent } from "./duel-events";
@@ -24,7 +25,7 @@ import { trackReports } from "./reports";
 import { protectedUntil } from "./protection";
 import { defenseParts, loadLoot, oceanRivals, raidForce, raidWins, reinforcements } from "./rivals";
 import type { Loot, Rival } from "./rivals";
-import { receptorLevel, spiedLevel, spiesAt, spyPower, spyReveal } from "./spy";
+import { humanSpied, receptorLevel, spiedLevel, spiesAt, spyPower, spyReveal } from "./spy";
 import { speciesOf } from "./species";
 import { capacity, modifierPercent, travelMs } from "./stats";
 import { MICRO } from "./types";
@@ -203,6 +204,7 @@ export function spyHuman(state: PlayerState, rival: Rival, opponent?: PlayerStat
     return { state: spent, events: [{ type: "rivalSpyFailed", at: state.now, rival: rival.id }] };
   }
   const view = opponent === undefined ? null : at(opponent, state.now).state;
+  const intel = view === null ? null : intelOf(view, level, state.now);
   return {
     state: {
       ...spent,
@@ -211,12 +213,9 @@ export function spyHuman(state: PlayerState, rival: Rival, opponent?: PlayerStat
         [rival.id]: state.now + BALANCE.rivals.spy.hours * HOUR_MS,
       },
       spyLevels: { ...state.spyLevels, [rival.id]: level },
-      intel:
-        view === null
-          ? state.intel
-          : { ...state.intel, [rival.id]: intelOf(view, level, state.now) },
+      intel: intel === null ? state.intel : { ...state.intel, [rival.id]: intel },
     },
-    events: [{ type: "rivalSpied", at: state.now, rival: rival.id, level }],
+    events: [humanSpied(state.now, rival.id, level, intel)],
   };
 }
 
@@ -439,16 +438,13 @@ export function resolveDuel(input: DuelInput): DuelResult {
         line("attackBonus", force - strikeForce, attackPercent),
       ],
       attackerPercent,
+      heroSide(a, "offense"),
     ),
     defender: side(
       defenseTroops(d.troops, defenderLosses, chosenPaths(a)),
-      [
-        line("wall", parts.wall),
-        line("defenseBonus", parts.total - parts.cells - parts.wall, parts.bonusPercent),
-        line("reinforcements", nearby),
-        ...helperLines,
-      ],
+      defenseLines(d, parts, [line("reinforcements", nearby), ...helperLines]),
       defenderPercent,
+      heroSide(d, "defense"),
     ),
     attackerWon: won,
     kind: raid.kind,

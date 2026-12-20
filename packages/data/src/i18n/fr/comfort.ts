@@ -26,7 +26,6 @@ export const frComfort = {
   "reports.harvestGroup": "{n} récoltes rentrées",
   "reports.foeOnly": "Seulement les rapports avec {name}",
   "reports.foeAll": "Tous les rapports",
-  "reports.missing": "Il manquait {n} de force.",
   "reports.missingGo": "Renforcer à la Pouponnière",
   "reports.again": "Refaire",
   "party.remembered": "Comme la dernière fois.",

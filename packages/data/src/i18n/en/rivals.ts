@@ -63,7 +63,6 @@ export const enRivals = {
   "reports.fights": "Fights",
   "reports.harvests": "Harvests",
   "reports.none": "Nothing to report yet.",
-  "reports.text": "What happened to your cell, most recent first.",
   "reports.ago": "{t} ago",
   "reports.someone": "a rival",
   "reports.raid.won": "Successful attack on {name}",
@@ -90,8 +89,8 @@ export const enRivals = {
     "Your cell was no longer within their reach, and they could not find it. No fight, nothing taken.",
   "reports.turnbackWhy.night":
     "Your night was protecting your cell, and no one attacks at night. No fight, nothing taken.",
-  "reports.cells": "cells lost",
-  "reports.overflow": "lost, store full",
+  "reports.cells.one": "{n} cell lost",
+  "reports.cells.other": "{n} cells lost",
   "battle.title": "Battle report",
   "battle.open": "See the report",
   "battle.foeAt.defense": "Where the attacker was at the time of the fight: {at}",
@@ -101,15 +100,16 @@ export const enRivals = {
   "reports.foeAt.raid": "Target at {at}",
   "battle.won": "Victory",
   "battle.lost": "Defeat",
-  "battle.keyTitle": "Why it went this way",
   "battle.key.raidWon": "Your attack ({a}) beat its guard ({d}) by {m}, that is {p}%.",
   "battle.key.raidLost":
     "Its guard ({d}) held against your attack ({a}). You were {m} short: on a tie, the guard holds.",
   "battle.key.defenseWon":
     "Your defence ({d}) held against its attack ({a}), with {m} to spare. On a tie, the defence wins.",
   "battle.key.defenseLost": "Its attack ({a}) beat your defence ({d}) by {m}.",
-  "battle.advice.troops": "With {n} more “{troop}” cells, you would have won.",
-  "battle.advice.home": "With {n} more “{troop}” cells at home, the defence would have held.",
+  "battle.advice.troops.one": "With one more “{troop}” cell, you would have won.",
+  "battle.advice.troops.other": "With {n} more “{troop}” cells, you would have won.",
+  "battle.advice.home.one": "With one more “{troop}” cell at home, the defence would have held.",
+  "battle.advice.home.other": "With {n} more “{troop}” cells at home, the defence would have held.",
   "battle.advice.none": "You needed daughter cells at home, or a higher Wall.",
   "battle.advice.strike": "Tapping the bubble during the fight (+{p}%) would have been enough.",
   "battle.attack": "Attack",
@@ -137,7 +137,6 @@ export const enRivals = {
   "battle.spared": "Your powers spared {k} of them.",
   "battle.loot.gained": "Loot brought back",
   "battle.loot.taken": "Taken from your stores",
-  "battle.rulesTitle": "The rules of battle",
   "battle.rules.raid":
     "The attack wins if it is stronger than the guard. On equal strength, the attacker loses {a}% of its cells; the more it dominates, the less it loses (from {min} to {max}%). Its survivors bring back what they can carry.",
   "battle.rules.defense":

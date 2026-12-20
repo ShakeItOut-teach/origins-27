@@ -31,10 +31,15 @@ body {
   line-height: 1.35;
   /* La nuit de l'interface : le fond de toutes les pages (ADR 0138). */
   background-color: var(--night);
-  background-image:;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
   user-select: none;
+}
+
+/* Au clavier, ce qui a le focus porte un contour de 2 px en accent (charte v3, ADR 0138). */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 h2 {
@@ -71,16 +76,10 @@ p {
   --tabs-room: calc(64px + env(safe-area-inset-bottom));
 }
 
-/*
- * Une page d'onglet commence en haut, sous sa rangée de rubriques, jamais au milieu, et son
- * contenu suit la rangée de plus près (ADR 0128). La rangée est fixe (ADR 0130) : la page
- * s'écarte de sa hauteur mesurée (`--rubrics-room`), sous la barre des compteurs
- * (ui/Counters.css).
- */
-.page:has(.rubrics) {
+/* Une page d'onglet commence en haut, sous l'en-tête, jamais au milieu (ADR 0128, ADR 0138). */
+.page:has(.tabbar) {
   justify-content: flex-start;
   gap: var(--space-4);
-  --rubrics-push: calc(var(--space-2) + var(--rubrics-room));
 }
 
 /* Au téléphone, la cellule n'est qu'à un toucher, dans le premier onglet. Cachée sans être
@@ -102,26 +101,8 @@ p {
 }
 
 .lens-back:focus-visible {
-  outline: 3px solid var(--gamboge);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
-}
-
-/* Compteurs */
-/* L'âge du serveur : le jour de la saison, toujours visible. */
-.season-day {
-  position: fixed;
-  top: max(var(--space-2), env(safe-area-inset-top));
-  left: calc(var(--space-2) + var(--touch) + var(--space-1));
-  z-index: 5;
-  margin: 0;
-  min-height: var(--touch);
-  display: flex;
-  align-items: center;
-  color: var(--ink-soft);
-  font-family: var(--font-number);
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 /* Un bandeau de la saison : le prochain rendez-vous, ou une alerte (garance), rangés dans les
@@ -281,12 +262,12 @@ p {
   color: var(--ink);
 }
 
-.icon-sugar {
-  color: var(--iodine);
-}
-
-.icon-bricks {
-  color: var(--eosin);
+/* Les signes des ressources, au trait, couleur d'encre comme toute icône (ADR 0138). */
+.icon-sugar,
+.icon-bricks,
+.icon-proteins,
+.icon-energy {
+  color: var(--icon);
 }
 
 /* La lame de microscope */
@@ -298,25 +279,9 @@ p {
   border: var(--line);
   border-width: 2px;
   border-radius: 50%;
-  /* La planche noire, cerclée d'un double filet ; elle s'assombrit vers le bord. */
-  box-shadow: var(--shadow-big), var(--plate-shade);
+  /* La planche noire s'assombrit vers le bord, sans cadre (ADR 0138). */
+  box-shadow: var(--plate-shade);
   background: radial-gradient(circle at 50% 45%, var(--lens-center), var(--lens-edge) 78%);
-}
-
-.scale-bar {
-  position: absolute;
-  /* En bas, au milieu, entre deux médaillons : 40 px, la place qu'il y a au téléphone. */
-  left: calc(50% - 20px);
-  bottom: 3.5%;
-  width: 40px;
-  padding-bottom: 2px;
-  border-bottom: 1.5px solid color-mix(in srgb, var(--on-dark) 80%, transparent);
-  color: color-mix(in srgb, var(--on-dark) 80%, transparent);
-  font-family: var(--font-number);
-  font-size: var(--font-size-1);
-  letter-spacing: 0.06em;
-  text-align: center;
-  pointer-events: none;
 }
 
 .lens-canvas {
@@ -329,7 +294,7 @@ p {
 }
 
 .lens-canvas:focus-visible {
-  outline: 3px solid var(--iodine);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 
@@ -377,24 +342,7 @@ p {
   animation: appear 0.5s ease-out;
 }
 
-.slot .plus {
-  font-family: var(--font-title);
-  font-weight: 600;
-  font-size: 30px;
-  line-height: 1;
-}
-
-.slot.is-ready {
-  opacity: 1;
-  border-color: var(--iodine);
-  color: var(--iodine);
-  animation:
-    appear 0.5s ease-out,
-    beckon 1.6s ease-in-out 0.5s infinite;
-}
-
-.slot.is-built,
-.slot.is-building {
+.slot.is-built {
   opacity: 1;
   border-style: solid;
   /* Un médaillon gravé sur la planche : fond noir, filet couleur d'os. */
@@ -403,11 +351,6 @@ p {
   border-color: var(--bone);
   /* Le relief : posé sur la planche, le médaillon y porte son ombre. */
   box-shadow: var(--relief);
-}
-
-.slot.is-building {
-  border-color: var(--iodine);
-  color: var(--iodine);
 }
 
 .slot-timer {
@@ -427,7 +370,7 @@ p {
 .button:focus-visible,
 .mutation:focus-visible,
 .close:focus-visible {
-  outline: 3px solid var(--iodine);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -435,12 +378,6 @@ p {
   from {
     opacity: 0;
     transform: scale(0.4);
-  }
-}
-
-@keyframes beckon {
-  50% {
-    transform: scale(1.12);
   }
 }
 
@@ -662,44 +599,22 @@ p {
   }
 }
 
-/* Bouton de langue : discret, dans le coin */
-.lang {
-  position: fixed;
-  top: max(var(--space-2), env(safe-area-inset-top));
-  right: var(--space-2);
-  z-index: 5;
-  min-width: var(--touch);
-  min-height: var(--touch);
-  border: 0;
-  background: none;
-  color: var(--ink-soft);
-  font-family: var(--font-number);
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-}
-
-/* Compte : bouton discret dans le coin, puis fiche */
+/* Les boutons de l'en-tête : un rond de 44 px, l'icône au trait ; « Ma partie » dans le coin. */
+.lang,
 .account-open {
   position: fixed;
   top: max(var(--space-2), env(safe-area-inset-top));
-  left: var(--space-2);
+  right: var(--space-1);
   z-index: 5;
   display: grid;
   place-items: center;
-  width: var(--touch);
-  height: var(--touch);
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 0;
+  border-radius: 50%;
   background: none;
-  color: var(--ink-soft);
   cursor: pointer;
-}
-
-.account-open svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
 }
 
 .account-form {
@@ -736,10 +651,6 @@ p {
 /* Palier 3 : la goutte */
 .lens[hidden] {
   display: none;
-}
-
-.icon-energy {
-  color: var(--algae);
 }
 
 .place {
@@ -826,10 +737,6 @@ p {
 }
 
 /* Palier 4 : cellules filles, proies, combat */
-.icon-proteins {
-  color: var(--algae);
-}
-
 .icon-prey {
   flex: none;
 }
@@ -1159,7 +1066,7 @@ p {
 }
 
 .organism:focus-visible {
-  outline: 3px solid var(--iodine);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -1303,7 +1210,7 @@ p {
 }
 
 .lens-pill:focus-visible {
-  outline: 3px solid var(--iodine);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -1733,202 +1640,6 @@ p.season-next {
   justify-self: start;
   min-height: 44px;
   padding: 0;
-  font-size: 14px;
-}
-
-/* Le rapport de combat, en page entière */
-.battle-verdict {
-  display: grid;
-  gap: 2px;
-  padding: var(--space-3);
-  border-left: 4px solid var(--algae);
-  background: var(--paper-deep);
-}
-
-.battle-verdict.is-lost {
-  border-left-color: var(--eosin);
-}
-
-.battle-verdict strong {
-  font-family: var(--font-title);
-  font-size: 26px;
-  font-weight: 600;
-}
-
-.battle-verdict.is-won strong {
-  color: var(--verdigris);
-}
-
-.battle-verdict.is-lost strong {
-  color: var(--madder);
-}
-
-.battle-key,
-.battle-side,
-.battle-rules {
-  display: grid;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-}
-
-.battle-key h3,
-.battle-side h3,
-.battle-rules h3 {
-  margin: 0;
-  font-family: var(--font-title);
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.battle-key p,
-.battle-rules p {
-  margin: 0;
-  line-height: 1.45;
-}
-
-.battle-key p:first-of-type {
-  font-size: 16px;
-}
-
-.battle-tip {
-  padding-left: var(--space-3);
-  border-left: 2px solid var(--prussian);
-  color: var(--prussian);
-  font-weight: 600;
-}
-
-.battle-scale {
-  display: flex;
-  height: 14px;
-  margin-top: var(--space-4);
-  border: var(--line);
-  background: var(--prussian);
-}
-
-.battle-scale-attack {
-  background: var(--madder);
-}
-
-.battle-scale-legend {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin: var(--space-1) 0 0;
-  font-family: var(--font-number);
-  font-size: 13px;
-}
-
-.battle-scale-legend span:first-child {
-  color: var(--madder);
-}
-
-.battle-scale-legend span:last-child {
-  color: var(--prussian);
-  text-align: right;
-}
-
-.battle-side {
-  padding: var(--space-3);
-  border: 1px solid var(--rule);
-}
-
-.battle-side.is-mine {
-  border: var(--line);
-}
-
-.battle-side h3 {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-2);
-}
-
-.battle-total {
-  font-family: var(--font-number);
-  font-size: 20px;
-}
-
-.battle-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.battle-table th {
-  padding: var(--space-1) 0 var(--space-1) var(--space-2);
-  border-bottom: var(--line);
-  color: var(--ink-soft);
-  font-size: 12px;
-  font-weight: 600;
-  text-align: right;
-}
-
-.battle-table td {
-  padding: var(--space-1) 0 var(--space-1) var(--space-2);
-  border-bottom: 1px solid var(--rule);
-  font-family: var(--font-number);
-  text-align: right;
-  vertical-align: top;
-  white-space: nowrap;
-}
-
-.battle-table th:first-child,
-.battle-table td:first-child {
-  padding-left: 0;
-  font-family: var(--font-text);
-  text-align: left;
-  white-space: normal;
-}
-
-.battle-table small {
-  display: block;
-  color: var(--ink-soft);
-  font-size: 12px;
-}
-
-.battle-table td.is-lost {
-  color: var(--madder);
-}
-
-.battle-strong {
-  color: var(--verdigris);
-  font-family: var(--font-number);
-  font-weight: 600;
-}
-
-.battle-lines {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 14px;
-}
-
-.battle-lines li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.battle-lines li span:last-child {
-  font-family: var(--font-number);
-}
-
-.battle-note,
-.battle-losses {
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 14px;
-}
-
-.battle-losses {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.battle-rules {
-  color: var(--ink-soft);
   font-size: 14px;
 }
 
@@ -2367,31 +2078,6 @@ body.trial {
   color: var(--ink-soft);
 }
 
-/* File de chantiers : une marque sur l'emplacement, et une ligne sous la cellule. */
-.slot-queue {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  min-width: 20px;
-  padding: 0 5px;
-  border-radius: var(--radius);
-  background: var(--gold);
-  color: var(--on-light);
-  font-family: var(--font-number);
-  font-size: 12px;
-  line-height: 18px;
-}
-
-/* Le jour et les boutons du haut restent fixes, posés sur le bandeau de papier du haut
-   (.page::before) : ils n’ont pas de fond à eux, le grain du bandeau passe dessous. */
-.season-day,
-.lang,
-.account-open {
-  padding: 0 var(--space-1);
-  border-radius: var(--radius);
-  background: transparent;
-}
-
 /* Le Noyau, au cœur de la cellule : plus grand que les autres repères, avec son niveau. */
 .slot.is-core {
   width: 60px;
@@ -2824,8 +2510,8 @@ body.trial {
 }
 
 /*
- * Le bandeau du haut (compte, jour, mots, langue) : une marge de papier, fermée par un filet
- * fin. Quand la page défile, elle passe dessous au lieu de se lire à travers les boutons.
+ * La première ligne de l'en-tête (la zone, le jour, les boutons), sur la barre sombre : quand la
+ * page défile, elle passe dessous au lieu de se lire à travers les boutons.
  */
 .page::before {
   position: fixed;
@@ -2833,10 +2519,9 @@ body.trial {
   right: 0;
   left: 0;
   z-index: 4;
-  height: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch) + var(--space-1));
-  /* En tête de page, le filet double d’un livre (charte, § 5). */
+  height: calc(max(var(--space-2), env(safe-area-inset-top)) + 44px);
   border-bottom: var(--line);
-  background: var(--paper);
+  background: var(--bar);
   content: "";
 }
 
@@ -2867,9 +2552,10 @@ body.trial {
     --tabs-side: calc(232px + var(--space-5));
   }
 
-  /* La cellule reste sous les yeux, en petit, en haut à droite ; la toucher y ramène. */
+  /* La cellule reste sous les yeux, en petit, en haut à droite, sous l'en-tête ; la toucher y
+     ramène. */
   .lens.is-aside {
-    top: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch) + var(--space-5));
+    top: calc(var(--counters-room) + var(--space-5));
     right: var(--space-5);
     visibility: visible;
     z-index: var(--layer-top-bar);
@@ -2877,8 +2563,6 @@ body.trial {
   }
 
   /* Cachés sans être retirés, pour la même raison qu'au téléphone. */
-  .lens.is-aside .slot,
-  .lens.is-aside .scale-bar,
   .lens.is-aside .hint {
     visibility: hidden;
   }
@@ -2886,7 +2570,7 @@ body.trial {
   .hub {
     position: fixed;
     /* Sous la cellule en petit, quand un autre onglet est ouvert. */
-    top: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch) + 300px);
+    top: calc(var(--counters-room) + 300px);
     right: var(--space-5);
     bottom: var(--space-4);
     z-index: 4;

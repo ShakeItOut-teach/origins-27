@@ -5,7 +5,6 @@ import {
   SLIDE_SIZE,
   SPOTS,
   arrowSpot,
-  freeSpots,
   nearestSpot,
   placeOn,
   settleLayout,
@@ -37,6 +36,12 @@ describe("la grille de la lame (ADR 0134)", () => {
     expect(distinct(DEFAULT_LAYOUT)).toBe(true);
   });
 });
+
+/** Les cases qu'aucun organite ne porte. */
+const freeSpots = (layout: Readonly<Record<Movable, number>>): number[] => {
+  const taken = new Set(Object.values(layout));
+  return SPOTS.map((_, index) => index).filter((index) => !taken.has(index));
+};
 
 describe("la disposition gardée", () => {
   it("rien de gardé : la place d'origine", () => {
@@ -105,14 +110,10 @@ describe("arranger la lame", () => {
     expect(stepSpot(19, 1)).toBe(0);
     expect(stepSpot(4, 1)).toBe(5);
   });
-
-  it("les cases libres sont celles qu'aucun organite ne porte", () => {
-    expect(freeSpots(DEFAULT_LAYOUT)).toHaveLength(20 - ALL.length);
-  });
 });
 
-describe("toucher et flèches sur la lame (ADR 0134, G-19)", () => {
-  it("hors du mode Arranger, l'organite touché s'ouvre ; en mode Arranger, il est choisi puis lâché", () => {
+describe("toucher et flèches sur la lame (ADR 0137, G-19)", () => {
+  it("l'organite touché s'ouvre ; pendant le réglage des couleurs, il est choisi puis lâché", () => {
     expect(slideTouch(false, null, "cilia")).toEqual({ kind: "open", id: "cilia" });
     expect(slideTouch(false, "cilia", "cilia")).toEqual({ kind: "open", id: "cilia" });
     expect(slideTouch(true, null, "cilia")).toEqual({ kind: "choose", id: "cilia" });
@@ -120,16 +121,15 @@ describe("toucher et flèches sur la lame (ADR 0134, G-19)", () => {
     expect(slideTouch(true, "cilia", "cilia")).toEqual({ kind: "choose", id: null });
   });
 
-  it("les flèches déplacent l'organite choisi d'une case, en mode Arranger seulement", () => {
+  it("les flèches déplacent l'organite qui a le focus d'une case, sans mode à ouvrir, dès son palier", () => {
     const layout = DEFAULT_LAYOUT;
     const at = layout.cilia;
-    expect(arrowSpot("ArrowRight", true, "cilia", "cilia", layout)).toBe(stepSpot(at, 1));
-    expect(arrowSpot("ArrowDown", true, "cilia", "cilia", layout)).toBe(stepSpot(at, 1));
-    expect(arrowSpot("ArrowLeft", true, "cilia", "cilia", layout)).toBe(stepSpot(at, -1));
-    expect(arrowSpot("ArrowUp", true, "cilia", "cilia", layout)).toBe(stepSpot(at, -1));
-    expect(arrowSpot("Enter", true, "cilia", "cilia", layout)).toBeNull();
-    expect(arrowSpot("ArrowRight", false, "cilia", "cilia", layout)).toBeNull();
-    expect(arrowSpot("ArrowRight", true, "vacuole", "cilia", layout)).toBeNull();
-    expect(arrowSpot("ArrowRight", true, null, "cilia", layout)).toBeNull();
+    expect(arrowSpot("ArrowRight", true, "cilia", layout)).toBe(stepSpot(at, 1));
+    expect(arrowSpot("ArrowDown", true, "cilia", layout)).toBe(stepSpot(at, 1));
+    expect(arrowSpot("ArrowLeft", true, "cilia", layout)).toBe(stepSpot(at, -1));
+    expect(arrowSpot("ArrowUp", true, "cilia", layout)).toBe(stepSpot(at, -1));
+    expect(arrowSpot("Enter", true, "cilia", layout)).toBeNull();
+    // Avant son palier, les flèches ne déplacent rien.
+    expect(arrowSpot("ArrowRight", false, "cilia", layout)).toBeNull();
   });
 });
