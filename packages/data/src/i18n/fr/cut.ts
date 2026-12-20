@@ -98,7 +98,7 @@ export const frCut = {
   "gesture.forecastJust": "Prévision\u00A0: «\u00A0Juste assez\u00A0»",
   "gesture.forecastAdd": "Prévision\u00A0: «\u00A0Ajouter ce qui manque\u00A0»",
   "gesture.forecastSpy": "Prévision\u00A0: «\u00A0Espionner\u00A0»",
-  "gesture.cutPickCell": "Carte\u00A0: une case choisie sur l'eau",
+  "gesture.cutPickCell": "Carte\u00A0: une case choisie sur l’eau",
   "cut.icon.ruler": "Au bord, la distance à votre cellule, en cases",
   "cut.coordsExample": "12 E 40 N",
 } as const;
