@@ -8,7 +8,8 @@ import { LineIcon } from "./LineIcon";
 /**
  * La planche d'un héros (ADR 0139) : sa gravure sur le papier, dans le cadre de sa rareté, avec
  * le nom de la rareté écrit (la couleur n'est jamais seule à le dire). Un héros pas encore
- * trouvé montre sa silhouette.
+ * trouvé montre sa silhouette floue, et le cadenas au trait par-dessus (« Cadenas en plus c'est
+ * bien », propriétaire, 20/12/2026).
  */
 export function HeroPlate(props: {
   readonly hero: HeroId;
@@ -24,8 +25,18 @@ export function HeroPlate(props: {
       <div className="hero-paper">
         <img src={heroImage(props.hero)} alt="" decoding="async" />
       </div>
+      {props.unknown === true && <HeroLock />}
       <span className="hero-rarity-tag">{rarityName(props.lang, rarity)}</span>
     </div>
+  );
+}
+
+/** Le cadenas d'un héros pas encore obtenu (G-07) : au trait, sans halo ni cadre. */
+function HeroLock() {
+  return (
+    <span className="hero-lock" data-testid="hero-lock">
+      <LineIcon name="lock" />
+    </span>
   );
 }
 
@@ -43,6 +54,7 @@ export function HeroMedal(props: {
       <span className="hero-paper">
         <img src={heroImage(props.hero)} alt="" decoding="async" loading="lazy" />
       </span>
+      {props.unknown === true && <HeroLock />}
     </span>
   );
 }

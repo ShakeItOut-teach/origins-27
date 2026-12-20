@@ -138,10 +138,20 @@
   font-weight: 600;
 }
 
-/* Un héros pas encore trouvé : sa silhouette, rien de plus. */
+/* Un héros pas encore trouvé : sa silhouette floue ; le cadenas par-dessus. */
 .is-unknown .hero-paper img {
   filter: brightness(0);
   opacity: 0.35;
+}
+
+/* Le cadenas, au centre de la silhouette : au trait, rien autour (G-07, G-30). */
+.hero-lock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--on-light);
+  pointer-events: none;
 }
 
 .is-unknown .hero-rarity-tag,
@@ -150,6 +160,7 @@
 }
 
 .hero-medal {
+  position: relative;
   display: block;
   flex: none;
   width: var(--touch);
