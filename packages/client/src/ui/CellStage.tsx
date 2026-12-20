@@ -135,7 +135,9 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
                 <Caption text={t("slide.caption")} scale={t("slide.scale")} />
               </>
             )}
-            {isVisible("buildSlots", state.tier) && <CellLegend state={state} lang={lang} />}
+            {isVisible("buildSlots", state.tier) && (
+              <CellLegend state={state} lang={lang} table={parts.table} />
+            )}
             <NextStep state={state} lang={lang} onOpen={onOpen} Glyph={OrganelleGlyph} />
             <BuildQueue state={state} lang={lang} onUnqueue={onUnqueue} />
           </>

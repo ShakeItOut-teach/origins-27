@@ -3,12 +3,14 @@ import type { OrganelleId, TextKey } from "@o27/data";
 import type { CSSProperties } from "react";
 import { cellSlots } from "../game/cellSlots";
 import type { SlotLook } from "../game/cellSlots";
+import { fillText } from "../game/researchTree";
 import { buildProgress, canStep } from "../game/slideSteps";
 import { formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import type { MenuTrigger } from "../game/nucleusMenu";
 import type { HoldHandlers } from "../game/useHold";
+import { LineIcon } from "./LineIcon";
 import type { OrganelleGlyph } from "./OrganelleGlyph";
 import "./SlideTable.css";
 
@@ -48,7 +50,7 @@ function tileLabel(lang: Lang, { slot, timer, ready }: TileFacts): string {
       : t("slide.organelle").replace("{o}", name).replace("{n}", String(slot.level)),
   ];
   if (timer !== null) parts.push(timer);
-  if (slot.queued > 0) parts.push(t("slide.table.queued").replace("{n}", String(slot.queued)));
+  if (slot.queued > 0) parts.push(fillText(t("slide.table.queued"), { n: slot.queued }));
   if (ready) parts.push(t("slide.readyNow"));
   return parts.join(", ");
 }
@@ -65,7 +67,7 @@ interface TileProps {
 /**
  * Une case de la grille : le médaillon et son pictogramme, le niveau sur sa pastille (G-06), le
  * nom dessous. En chantier : le pictogramme pâle s'encre de bas en haut, le minuteur à la place du
- * niveau (G-07) ; la file au coin (« +2 ») ; ce qui est possible maintenant, la marque « + » à
+ * niveau (G-07) ; la file au coin, son icône et « +2 » (G-60) ; ce qui est possible maintenant, la marque « + » à
  * l'autre coin (G-07, ADR 0137). Pas encore bâti : pâle, cerclé de pointillés.
  */
 function SlideTile({ lang, facts, hold, trigger, onPick, Glyph }: TileProps) {
@@ -93,7 +95,8 @@ function SlideTile({ lang, facts, hold, trigger, onPick, Glyph }: TileProps) {
         {ready && <span className="slide-tile-ready">{t("slide.readyMark")}</span>}
         {slot.queued > 0 && (
           <span className="slide-tile-queue">
-            {t("slide.queuedMark").replace("{n}", String(slot.queued))}
+            <LineIcon name="queue" size={20} />
+            {fillText(t("slide.queuedMark"), { n: slot.queued })}
           </span>
         )}
         {timer !== null && <span className="slide-tile-level">{timer}</span>}

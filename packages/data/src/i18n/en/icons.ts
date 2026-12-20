@@ -10,6 +10,7 @@ export const enIcons = {
   "legend.boost": "Speed-ups: each one shortens a wait",
   "legend.depth": "Depth",
   "legend.route": "Distance to your cell, in cells",
+  "legend.ready": "Possible now: you can build or upgrade it",
   "legend.remove": "Remove from the queue: only the last one, and its price comes back to you",
   "fact.duration": "Duration: {d}",
   "fact.doneAt": "Done around {at}",

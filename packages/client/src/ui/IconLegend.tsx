@@ -50,7 +50,13 @@ export function IconLegend(props: {
         {props.entries.map((entry) => (
           <li key={entry.id} data-legend={entry.id}>
             <span className="legend-icon" aria-hidden="true">
-              {entry.icon === null ? <FactLevel level={1} /> : <FactGlyph icon={entry.icon} />}
+              {entry.mark !== undefined ? (
+                <span className="legend-mark">{entry.mark}</span>
+              ) : entry.icon === null ? (
+                <FactLevel level={1} />
+              ) : (
+                <FactGlyph icon={entry.icon} />
+              )}
             </span>
             <span>{entry.text}</span>
           </li>

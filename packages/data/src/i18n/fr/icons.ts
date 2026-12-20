@@ -11,6 +11,7 @@ export const frIcons = {
   "legend.boost": "Accélérateurs\u00A0: chacun raccourcit une attente",
   "legend.depth": "Profondeur",
   "legend.route": "Distance à votre cellule, en cases",
+  "legend.ready": "Possible maintenant\u00A0: de quoi le bâtir ou le monter",
   "legend.remove": "Retirer de la file\u00A0: seul le dernier se retire, son prix vous est rendu",
   "fact.duration": "Durée\u00A0: {d}",
   "fact.doneAt": "Fin vers {at}",

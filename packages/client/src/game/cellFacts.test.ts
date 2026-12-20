@@ -102,3 +102,24 @@ describe("la légende du « ? » de la Cellule", () => {
     expect(ids).toContain("level");
   });
 });
+
+describe("la légende du « ? » sous le tableau", () => {
+  const rich = (): PlayerState => ({
+    ...queued(),
+    resources: { sugar: 900_000 * MICRO, bricks: 900_000 * MICRO, proteins: 900_000 * MICRO },
+  });
+
+  it("nomme le « + » de ce qui est possible maintenant, juste avant le niveau", () => {
+    const entries = cellLegend(rich(), "fr", true);
+    const ready = entries.find((entry) => entry.id === "ready");
+    expect(ready?.mark).toBe("+");
+    expect(ready?.text).toMatch(/^Possible maintenant/);
+    expect(entries.map((entry) => entry.id).slice(-2)).toEqual(["ready", "level"]);
+  });
+
+  it("sur la lame, ou quand rien n'est possible, pas de « + » dans la légende", () => {
+    expect(cellLegend(rich(), "fr", false).map((entry) => entry.id)).not.toContain("ready");
+    const poor = { ...queued(), resources: { sugar: 0, bricks: 0, proteins: 0 } };
+    expect(cellLegend(poor, "fr", true).map((entry) => entry.id)).not.toContain("ready");
+  });
+});

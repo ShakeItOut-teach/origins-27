@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CellLegend } from "./CellLegend";
+import { IconLegend } from "./IconLegend";
 import { NextStep } from "./NextStep";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 
@@ -57,10 +58,33 @@ describe("le prochain pas", () => {
 
 describe("le « ? » de la Cellule", () => {
   it("fermé, il n'est qu'un bouton icône qui dit son nom ; aucune légende n'est montrée", () => {
-    const html = renderToStaticMarkup(createElement(CellLegend, { state: rich(), lang: "fr" }));
+    const html = renderToStaticMarkup(
+      createElement(CellLegend, { state: rich(), lang: "fr", table: false }),
+    );
     expect(html).toContain('aria-label="Ce que veulent dire les icônes"');
     expect(html).toContain('aria-expanded="false"');
     expect(html).toContain('data-icon="help"');
     expect(html).not.toContain('data-testid="legend"');
+  });
+});
+
+describe("une marque tapée dans la légende", () => {
+  it("le « + » s'y montre comme sur le tableau, à côté de sa phrase", () => {
+    const legend = {
+      open: true,
+      toggle: () => undefined,
+      id: "l",
+      button: { current: null },
+      panel: { current: null },
+    };
+    const html = renderToStaticMarkup(
+      createElement(IconLegend, {
+        legend,
+        label: "Légende",
+        entries: [{ id: "ready", icon: null, mark: "+", text: "Possible maintenant" }],
+      }),
+    );
+    expect(html).toContain('<span class="legend-mark">+</span>');
+    expect(html).not.toContain("fact-level");
   });
 });

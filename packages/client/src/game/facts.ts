@@ -132,6 +132,8 @@ export interface LegendEntry {
   readonly id: string;
   readonly icon: FactIcon | null;
   readonly text: string;
+  /** Une marque tapée plutôt qu'une icône (le « + » d'une case prête, G-07). */
+  readonly mark?: string;
 }
 
 function iconId(icon: FactIcon): string {

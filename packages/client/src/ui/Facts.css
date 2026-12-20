@@ -85,6 +85,18 @@
   color: var(--icon);
 }
 
+/* Le « + » d'une case prête, comme sur le tableau : sombre sur l'or (G-07). */
+.legend-mark {
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--gold);
+  color: var(--on-light);
+  font-family: var(--font-number);
+  font-weight: 500;
+  font-size: var(--font-size-1);
+  line-height: 1;
+}
+
 .legend p {
   margin: var(--space-3) 0 0;
 }

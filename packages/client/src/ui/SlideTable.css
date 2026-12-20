@@ -114,8 +114,11 @@
   transform: translateX(-50%);
 }
 
-/* La file au coin : combien de chantiers attendent (« +2 »). */
+/* La file au coin : son icône et combien de chantiers attendent (« +2 », G-60). */
 .slide-tile-queue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   top: calc(-1 * var(--space-1));
   right: calc(-1 * var(--space-2));
   border: var(--line);

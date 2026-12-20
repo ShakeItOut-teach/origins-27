@@ -128,7 +128,10 @@ describe("le tableau en grille d'icônes (ADR 0137)", () => {
     expect(markup).toContain('class="slide-tile-ink"');
     expect(markup).toMatch(/class="slide-tile-level">[^<]*\d/);
     expect(markup).not.toMatch(/class="slide-tile-level">\d+</);
-    expect(markup).toMatch(/class="slide-tile-queue">\+1</);
+    // La file au coin : son icône, puis « +1 » (G-60).
+    expect(markup).toMatch(
+      /class="slide-tile-queue"><svg[^>]*data-icon="queue"[\s\S]*?<\/svg>\+1</,
+    );
     expect(markup).toContain("1 en file");
   });
 
