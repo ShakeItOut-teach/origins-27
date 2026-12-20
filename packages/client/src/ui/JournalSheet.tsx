@@ -1,7 +1,7 @@
 import { rivalName } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { noteGesture } from "../game/gestures";
 import { factIcons, legendOf } from "../game/facts";
 import type { Fact } from "../game/facts";
@@ -76,15 +76,26 @@ export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) 
   // QV-05 : les rapports d'un seul rival, quand le joueur a touché son nom.
   const [foe, setFoe] = useState<string | null>(null);
   const [open, setOpen] = useState<BattleReport | null>(null);
-  const reports = foe === null ? state.reports : foeReports(state.reports, foe);
-  const entries = groupHarvests(reports.filter((report) => inTab(tab, report)));
+  // Les lignes ne changent qu'avec les rapports, l'onglet ou le rival choisi (F-16).
+  const entries = useMemo(() => {
+    const reports = foe === null ? state.reports : foeReports(state.reports, foe);
+    return groupHarvests(reports.filter((report) => inTab(tab, report)));
+  }, [state.reports, foe, tab]);
   const onFoe = (id: string): void => {
     setFoe(id);
     noteGesture("reportsFoe");
   };
   const row = { state, lang, onRead: setOpen, ...(foe === null ? { onFoe } : {}) };
   const legend = useLegend();
-  const icons = factIcons(entries.flatMap((entry) => rowFacts(state, lang, entry)));
+  // La légende ne se calcule qu'ouverte, une fois par liste (F-16) ; le « ? » dès une ligne.
+  const shown = legend.open;
+  const legendEntries = useMemo(
+    () =>
+      shown
+        ? legendOf(lang, factIcons(entries.flatMap((entry) => rowFacts(state, lang, entry))))
+        : [],
+    [shown, entries, lang, state],
+  );
   return (
     <SheetFrame
       title={t("label.reports")}
@@ -110,9 +121,9 @@ export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) 
             </button>
           ))}
         </div>
-        {icons.length > 0 && <LegendButton legend={legend} label={t("legend.open")} />}
+        {entries.length > 0 && <LegendButton legend={legend} label={t("legend.open")} />}
       </div>
-      <IconLegend legend={legend} label={t("legend.title")} entries={legendOf(lang, icons)} />
+      <IconLegend legend={legend} label={t("legend.title")} entries={legendEntries} />
       {foe !== null && (
         <div className="story-foe-bar" data-testid="journal-foe-bar">
           <strong>{rivalName(state, foe) || t("reports.someone")}</strong>

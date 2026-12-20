@@ -166,6 +166,8 @@ describe("l'espionnage dans les Récits (ADR 0146)", () => {
     expect(html).not.toMatch(/>[^<]*Sa défense/);
     expect(html).not.toMatch(/>[^<]*Espionnage de/);
     expect(html).toContain('data-testid="legend-open"');
+    // La légende fermée n'est ni montrée ni calculée (F-16).
+    expect(html).not.toContain('data-testid="legend"');
     // Pas de combat : rien ne s'ouvre en images.
     expect(html).not.toContain('data-testid="journal-battle"');
     // Le filtre sur l'adversaire marche aussi depuis un espionnage.
