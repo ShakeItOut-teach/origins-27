@@ -2,7 +2,8 @@ import { onLand } from "@o27/core";
 import type { PlayerState, crisisOf, leviathanThreat, nextOpening, playerAnoxia } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { landWordKey } from "../game/eventNames";
-import { legendOf, line } from "../game/facts";
+import { railLegend } from "../game/railLegend";
+import type { RailIcon } from "../game/railLegend";
 import { fillText } from "../game/researchTree";
 import { screenAlerts } from "../game/screenAlerts";
 import { startReserveEndNotice } from "../game/startReserve";
@@ -38,7 +39,7 @@ interface Props {
 
 /** Le temps d'une alerte en icône et en chiffre (G-60) ; la phrase reste dite aux lecteurs d'écran. */
 interface Left {
-  readonly icon: "approach" | "time" | "attack";
+  readonly icon: RailIcon;
   readonly text: string;
   readonly label: string;
 }
@@ -68,13 +69,12 @@ function RailLegend(props: {
   readonly icons: readonly (Left["icon"] | undefined)[];
 }) {
   const { lang } = props.props;
-  const shown = props.icons.flatMap((icon) => (icon === undefined ? [] : [line(icon)]));
-  if (shown.length === 0) return null;
+  if (props.icons.every((icon) => icon === undefined)) return null;
   return (
     <LazyLegend
       lang={lang}
       gesture="legendRail"
-      entries={() => legendOf(lang, shown)}
+      entries={() => railLegend(lang, props.icons)}
       testId="rail-legend"
     />
   );

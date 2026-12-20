@@ -10,6 +10,8 @@ export const enIcons = {
   "legend.officer": "You are an officer of the banner",
   "legend.day": "Day of the season",
   "legend.eventTrip": "Trip to it, in cells",
+  "legend.nextStrike": "Next strike: the time before it",
+  "legend.crisisSoon": "The crisis is coming: the time before it",
   "legend.near": "Members near you",
   "legend.ready": "Possible now: you can build or upgrade it",
   "legend.remove": "Remove from the queue: only the last one, and its price comes back to you",

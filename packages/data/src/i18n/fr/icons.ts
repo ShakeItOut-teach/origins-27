@@ -11,6 +11,8 @@ export const frIcons = {
   "legend.officer": "Vous êtes officier de la bannière",
   "legend.day": "Jour de la saison",
   "legend.eventTrip": "Trajet jusqu’à lui, en cases",
+  "legend.nextStrike": "Prochaine frappe\u00A0: le temps avant elle",
+  "legend.crisisSoon": "La crise arrive\u00A0: le temps avant elle",
   "legend.near": "Membres près de vous",
   "legend.ready": "Possible maintenant\u00A0: de quoi le bâtir ou le monter",
   "legend.remove": "Retirer de la file\u00A0: seul le dernier se retire, son prix vous est rendu",
