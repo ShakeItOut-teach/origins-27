@@ -5,6 +5,7 @@ import type { ApexSheet as ApexSheetNow, MuseumSheet as MuseumSheetNow } from ".
 import type { BattleSheet as BattleSheetNow } from "./BattleSheet";
 import type { CellCanvas as CellCanvasNow } from "../cell/CellCanvas";
 import type { CheatPanel as CheatPanelNow } from "./CheatPanel";
+import type { EventsSheet as EventsSheetNow } from "./EventsSheet";
 import { createPart } from "../game/lazyPart";
 import type { GazetteSheet as GazetteSheetNow } from "./GazetteSheet";
 import type { JournalSheet as JournalSheetNow } from "./JournalSheet";
@@ -38,6 +39,7 @@ const cellCanvas = createPart(() =>
   import("../cell/CellCanvas").then((module) => module.CellCanvas),
 );
 const cheatPanel = createPart(() => import("./CheatPanel").then((module) => module.CheatPanel));
+const eventsSheet = createPart(() => import("./EventsSheet").then((module) => module.EventsSheet));
 const gazetteSheet = createPart(() =>
   import("./GazetteSheet").then((module) => module.GazetteSheet),
 );
@@ -104,6 +106,11 @@ export function MuseumSheet(props: ComponentProps<typeof MuseumSheetNow>) {
 /** L'onglet « Triche », ouvert depuis « Ma partie » par un gardien. */
 export function CheatPanel(props: ComponentProps<typeof CheatPanelNow>) {
   return <OnDemand part={cheatPanel} props={props} />;
+}
+
+/** La liste des événements des zones, en icônes (G-60) : chargée quand on l'ouvre. */
+export function EventsSheet(props: ComponentProps<typeof EventsSheetNow>) {
+  return <OnDemand part={eventsSheet} props={props} />;
 }
 
 /** La Gazette, le journal du serveur : elle n'existe qu'à partir de son palier. */

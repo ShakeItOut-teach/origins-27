@@ -14,10 +14,10 @@ import type { AlliancePart } from "./AllianceSheet";
 import { CalendarSheet } from "./CalendarSheet";
 import { ContestSheet } from "./ContestSheet";
 import { DefensePanel } from "./DefensePanel";
-import { EventsSheet } from "./EventsSheet";
 import { MoreDoors } from "./MoreDoors";
 import {
   ApexSheet,
+  EventsSheet,
   GazetteSheet,
   JournalSheet,
   MuseumSheet,
