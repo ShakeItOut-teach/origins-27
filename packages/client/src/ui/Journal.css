@@ -3,6 +3,17 @@
  * fin (G-46, G-49). Un combat se touche sur toute sa ligne : le portrait d'en face, son titre, son
  * heure et ce qu'il a rapporté, le point de ce qui est nouveau, la flèche qui ouvre le récit.
  */
+/* Les onglets, et au bout le « ? » qui ouvre la légende des icônes (ADR 0146). */
+.story-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.story-tabs .rank-tabs {
+  flex: 1;
+}
+
 .story-list {
   display: grid;
   margin: 0;
@@ -86,22 +97,25 @@
   min-width: 0;
 }
 
+/* Le titre : la sorte et l'issue en icônes, puis le nom d'en face (G-60). */
 .story-row-title {
+  color: var(--icon);
+}
+
+.story-row-title .fact-name {
+  color: var(--text);
   font-weight: 600;
   line-height: 1.1;
 }
 
-.story-row.is-lost .story-row-title {
+.story-row.is-lost .story-row-title,
+.story-row.is-lost .story-row-title .fact-name {
   color: var(--coral);
 }
 
 .story-row-time {
   color: var(--text-soft);
-  font-family: var(--font-caps);
   font-size: var(--font-size-1);
-  letter-spacing: 0.08em;
-  line-height: 1;
-  text-transform: uppercase;
 }
 
 .story-row-gains {
@@ -109,14 +123,7 @@
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-3);
   color: var(--text-soft);
-  font-family: var(--font-number);
   font-size: var(--font-size-2);
-}
-
-.story-row-gains span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
 }
 
 /* Le point de ce qui est nouveau : corail, comme une pastille ; le mot est dit à voix haute. */
@@ -138,6 +145,7 @@
 }
 
 .story-row-note {
+  display: flex;
   margin: 0 0 var(--space-2);
   color: var(--text-soft);
   font-size: var(--font-size-2);

@@ -79,15 +79,30 @@
   line-height: 1.1;
 }
 
-.story-when,
-.story-step {
-  margin: var(--space-1) 0 0;
+/* Le titre : la sorte et l'issue en icônes, puis le nom d'en face ; dessous, l'heure (G-60). */
+.story-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.story-head h2 .fact {
+  color: var(--icon);
+}
+
+.story-head h2 .fact-name {
+  color: var(--text);
+}
+
+.story-when {
+  margin-top: var(--space-1);
   color: var(--text-soft);
-  font-family: var(--font-caps);
   font-size: var(--font-size-1);
-  letter-spacing: 0.1em;
-  line-height: 1;
-  text-transform: uppercase;
+}
+
+.story-step {
+  display: flex;
+  margin: 0;
+  color: var(--icon);
 }
 
 /* L'image : un panneau de la charte v3, le filet de l'issue (vert gagné, corail perdu, doublé d'un mot). */
@@ -147,15 +162,10 @@
   gap: var(--space-2);
 }
 
-.story-legend p {
-  margin: 0;
+/* Un fait par ligne : ses icônes, ses chiffres (ADR 0146). */
+.story-fact {
+  display: flex;
   font-size: var(--font-size-3);
-  line-height: 1.35;
-}
-
-.story-legend .story-step {
-  margin: 0;
-  font-size: var(--font-size-1);
 }
 
 .story-position {

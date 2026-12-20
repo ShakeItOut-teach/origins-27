@@ -5,7 +5,7 @@
  * le seul juge de l'issue ; l'écran ne refait aucun calcul de combat (règle F-01).
  */
 import { battleAdvice, humansBySlot, seasonDay, seenOrganisms, visibleRivals } from "@o27/core";
-import type { Battle, BattleTroop, PlayerState, Report } from "@o27/core";
+import type { Battle, BattleSide, BattleTroop, PlayerState, Report } from "@o27/core";
 import type { PreyKind, ReportKind, TroopId } from "@o27/data";
 import { hasBattle } from "./reportText";
 import type { BattleReport } from "./reportText";
@@ -50,12 +50,25 @@ export interface Story {
     readonly value: number;
     readonly needed: boolean;
   } | null;
-  /** En défense : ce que comptaient la membrane et la Paroi, et si sans elles la défense cédait. */
-  readonly wall: { readonly value: number; readonly needed: boolean } | null;
+  /**
+   * En défense : ce que comptaient la membrane et la Paroi, si sans elles la défense cédait, et le
+   * niveau de la Paroi quand le rapport le garde (ADR 0146 ; `null` : inconnu).
+   */
+  readonly wall: {
+    readonly value: number;
+    readonly needed: boolean;
+    readonly level: number | null;
+  } | null;
+  /** Le héros du joueur dans ce combat, et celui d'en face, quand le rapport les garde (ADR 0146). */
+  readonly hero: StoryHero | null;
+  readonly foeHero: StoryHero | null;
   /** Cellules filles perdues par le joueur. */
   readonly lost: number;
   readonly foe: StoryFoe;
 }
+
+/** Un héros nommé par le récit : qui, à quel niveau, et ce qu'il a ajouté, en pour cent. */
+export type StoryHero = NonNullable<BattleSide["hero"]>;
 
 const SIDES: Partial<Record<ReportKind, StorySide>> = {
   raid: "raid",
@@ -115,10 +128,23 @@ function decisiveOf(battle: Battle, won: boolean): Story["decisive"] {
 /** Ce que la membrane et la Paroi ont compté dans la défense du joueur. */
 function wallOf(battle: Battle, won: boolean): Story["wall"] {
   if (battle.mine !== "defender") return null;
-  const value = battle.defender.lines
-    .filter((line) => line.key === "wall")
-    .reduce((sum, line) => sum + line.value, 0);
-  return value > 0 ? { value, needed: won && losesWithout(battle, value) } : null;
+  const lines = battle.defender.lines.filter((line) => line.key === "wall");
+  const value = lines.reduce((sum, line) => sum + line.value, 0);
+  const level = lines[0]?.level ?? null;
+  return value > 0 ? { value, needed: won && losesWithout(battle, value), level } : null;
+}
+
+/**
+ * Les héros d'un combat raconté : celui du joueur et celui d'en face, seulement s'ils ont ajouté
+ * quelque chose. Des renforts ne nomment personne : le camp défendu est celui de l'allié.
+ */
+function heroesOf(side: StorySide, battle: Battle): Pick<Story, "hero" | "foeHero"> {
+  if (side !== "raid" && side !== "defense") return { hero: null, foeHero: null };
+  const named = (entry: BattleSide): StoryHero | null =>
+    entry.hero !== undefined && entry.hero.percent > 0 ? entry.hero : null;
+  const mine = battle.mine === "attacker" ? battle.attacker : battle.defender;
+  const theirs = battle.mine === "attacker" ? battle.defender : battle.attacker;
+  return { hero: named(mine), foeHero: named(theirs) };
 }
 
 /** Le portrait de l'autre camp : sa teinte sur la carte, et s'il s'agit d'un autre joueur. */
@@ -172,6 +198,7 @@ export function storyOf(state: PlayerState, report: Report, battle: Battle): Sto
     defense: battle.defender.total,
     decisive: decisiveOf(battle, won),
     wall: wallOf(battle, won),
+    ...heroesOf(side, battle),
     lost: mine.troops.reduce((sum, entry) => sum + entry.lost, 0),
     foe: storyFoe(state, report, battle),
   };

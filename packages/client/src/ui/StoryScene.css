@@ -146,18 +146,36 @@
 
 .story-duel-row {
   display: grid;
-  grid-template-columns: 5.5em 1fr auto;
+  grid-template-columns: 24px 1fr auto;
   align-items: center;
   gap: var(--space-3);
   color: var(--text);
 }
 
 .story-duel-label {
-  color: var(--text-soft);
-  font-family: var(--font-caps);
-  font-size: var(--font-size-1);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--icon);
+}
+
+.story-duel-label .rival-vignette,
+.story-duel-label .icon-prey {
+  width: 24px;
+  height: 24px;
+}
+
+.story-duel-label .rival-vignette-plate {
+  fill: var(--panel);
+}
+
+.story-duel-row.is-pve .story-duel-label {
+  color: var(--pve-text);
+}
+
+.story-duel-row.is-pvp .story-duel-label {
+  color: var(--pvp-text);
 }
 
 .story-duel-bar {

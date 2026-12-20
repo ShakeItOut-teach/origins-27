@@ -25,7 +25,7 @@ import { claimQuest, trackQuests } from "./quests";
 import { trackReports } from "./reports";
 import { dropShield } from "./protection";
 import { isSettingOrder, settingOrder } from "./settings";
-import { isAlly, raidOffer, reachableRivals, resolveRaid } from "./rivals";
+import { departingHero, isAlly, raidOffer, reachableRivals, resolveRaid } from "./rivals";
 import { MICRO } from "./types";
 import { spyOn } from "./spy";
 import { countAttack, humanTarget, reinforceAlly, spyHuman, versusBlock } from "./versus";
@@ -302,7 +302,7 @@ function sendRaid(
         cancelled: false,
         // Contre un humain, ni garde ni butin connus d'avance : le serveur jouera le combat.
         ...(target === null
-          ? {}
+          ? departingHero(state)
           : { versus: target.slot, power: 0, sugar: 0, bricks: 0, proteins: 0 }),
       },
     },

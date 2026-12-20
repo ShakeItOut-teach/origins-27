@@ -10,6 +10,7 @@ import { characterAt } from "./character";
 import { along } from "./curve";
 import { humansBySlot } from "./crowd";
 import { attackTroops, line, side, troopDefense, versusPower, withFoeAt } from "./battle";
+import { heroSide } from "./battle-hero";
 import { NO_PATHS, rivalPaths } from "./paths";
 import type { FoePaths } from "./paths";
 import { anoxiaAt } from "./events";
@@ -385,6 +386,14 @@ function guardSide(state: PlayerState, raid: Raid): Battle["defender"] {
   );
 }
 
+/**
+ * Le héros qui part avec une attaque contre un organisme : la garde est fixée au départ, avec le
+ * bonus d'attaque de ce moment-là, donc le rapport nomme ce héros-là, pas celui du retour.
+ */
+export function departingHero(state: PlayerState): Pick<Raid, "hero"> {
+  return heroSide(state, "offense");
+}
+
 /** Le détail d'une attaque du joueur contre un organisme, pour le rapport. */
 export function raidBattle(
   state: PlayerState,
@@ -400,6 +409,8 @@ export function raidBattle(
     attackTroops(raid.party, raid.kind, losses, foe),
     [line("strike", force - cells, BALANCE.rivals.raid.strikeAttackPercent)],
     lossPercent,
+    // Le héros parti avec l'attaque : son bonus est dans la garde fixée au départ (ADR 0146).
+    raid.hero === undefined ? {} : { hero: raid.hero },
   );
   const defender = guardSide(state, raid);
   // Où était la cible à l'instant du combat (ADR 0063).

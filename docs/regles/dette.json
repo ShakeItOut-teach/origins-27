@@ -24,8 +24,8 @@
       "packages/core/src/player.ts › deserializeState": 43,
       "packages/core/src/player.ts › readAlliance": 1,
       "packages/core/src/player.ts › readHunt": 4,
-      "packages/core/src/player.ts › readRaid": 9,
-      "packages/core/src/player.ts › serializeState": 4,
+      "packages/core/src/player.ts › readRaid": 7,
+      "packages/core/src/player.ts › serializeState": 2,
       "packages/core/src/quests.ts › gain": 71,
       "packages/server/src/war.ts › afterCommit": 3
     },
@@ -36,8 +36,8 @@
       "packages/client/src/cell/oceanLife.ts": 86,
       "packages/client/src/ui/RivalsView.tsx": 63,
       "packages/core/src/apply.ts": 17,
-      "packages/core/src/player.ts": 376,
-      "packages/core/src/versus.ts": 55
+      "packages/core/src/player.ts": 375,
+      "packages/core/src/versus.ts": 51
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › act": 3,
@@ -51,9 +51,9 @@
       "packages/client/src/ui/RivalsView.tsx › RivalSheet": 112,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 42,
       "packages/core/src/player.ts › deserializeState": 7,
-      "packages/core/src/player.ts › serializeState": 133,
+      "packages/core/src/player.ts › serializeState": 132,
       "packages/core/src/quests.ts › gain": 10,
-      "packages/core/src/versus.ts › resolveDuel": 119
+      "packages/core/src/versus.ts › resolveDuel": 116
     },
     "C-03/parametres": {
       "packages/client/src/cell/draw.ts › drawScene": 4,
@@ -89,7 +89,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 1887
+      "packages/client/src/theme/app.css": 1724
     }
   },
   "controles_a_construire": [

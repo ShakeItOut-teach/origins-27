@@ -2,9 +2,15 @@ import { DAY_MS, createPlayer } from "@o27/core";
 import type { Battle, PlayerState } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { BattleReport } from "../game/reportText";
 import { BattleWindow } from "./BattleWindow";
+
+// Les deux fenêtres se chargent à la demande (F-15) : ici, tout de suite, pour lire leur choix.
+vi.mock("./OnDemandViews", async () => ({
+  BattleSheet: (await import("./BattleSheet")).BattleSheet,
+  StoryReader: (await import("./StoryReader")).StoryReader,
+}));
 
 /** Un combat ouvert hors des Récits (ADR 0144) : raconté seulement si le joueur en garde le rapport. */
 const SEASON = 1_800_000_000_000;
@@ -38,13 +44,15 @@ const fromFeed: BattleReport = {
   battle,
 };
 
-function render(state: PlayerState): string {
+type Names = { readonly attacker: string; readonly defender: string; readonly title: string };
+
+function render(state: PlayerState, names?: Names): string {
   return renderToStaticMarkup(
     createElement(BattleWindow, {
       state,
       lang: "fr",
       report: fromFeed,
-      names: undefined,
+      names,
       onClose: noop,
       onOrder: () => true,
       onOpenOrganelle: noop,
@@ -58,5 +66,18 @@ describe("un combat ouvert hors des Récits", () => {
     expect(html).toContain('data-testid="battle-sheet"');
     expect(html).not.toContain("sans butin");
     expect(html).not.toContain('data-testid="story-reader"');
+  });
+
+  it("entre deux autres joueurs : leurs noms et des icônes, la phrase seulement à voix haute (G-60)", () => {
+    const title = "Ragophe a pris le dessus sur Limule";
+    const names = { attacker: "Ragophe", defender: "Limule", title };
+    const html = render(createPlayer(7, SEASON, NOW), names);
+    const head = /<span[^>]*data-testid="battle-title"[^>]*>.*?>Limule</.exec(html)?.[0] ?? "";
+    expect(head).toContain(`aria-label="${title}"`);
+    expect(head).toContain(">Ragophe<");
+    expect(head).toContain(">Limule<");
+    expect(html.replaceAll(/aria-label="[^"]*"/g, "")).not.toContain(title);
+    // La légende fermée n'est ni montrée ni calculée (F-16).
+    expect(html).not.toContain('data-testid="legend"');
   });
 });

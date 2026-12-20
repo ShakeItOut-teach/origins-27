@@ -83,7 +83,6 @@ export const frRivals = {
     "Votre nuit protégeait votre cellule, et personne n’attaque pendant la nuit. Aucun combat, rien n’a été pris.",
   "reports.cells.one": "{n} cellule perdue",
   "reports.cells.other": "{n} cellules perdues",
-  "reports.overflow": "perdu, réserve pleine",
   "battle.title": "Rapport de combat",
   "battle.open": "Voir le rapport",
   "battle.foeAt.defense": "Où était l’attaquant au moment du combat : {at}",
@@ -93,7 +92,6 @@ export const frRivals = {
   "reports.foeAt.raid": "Cible en {at}",
   "battle.won": "Victoire",
   "battle.lost": "Défaite",
-  "battle.keyTitle": "La clé du combat",
   "battle.key.raidWon": "Votre attaque ({a}) dépassait sa garde ({d}) de {m}, soit {p}\u00A0%.",
   "battle.key.raidLost":
     "Sa garde ({d}) tenait face à votre attaque ({a}). Il vous manquait {m} de force : à égalité, la garde tient.",
@@ -133,7 +131,6 @@ export const frRivals = {
   "battle.spared": "Vos pouvoirs en ont épargné {k}.",
   "battle.loot.gained": "Butin rapporté",
   "battle.loot.taken": "Pris dans vos réserves",
-  "battle.rulesTitle": "Les règles du combat",
   "battle.rules.raid":
     "L’attaque gagne si elle est plus forte que la garde. À force égale, l’attaquant perd {a}\u00A0% de ses cellules\u00A0; plus il domine, moins il perd (de {min} à {max}\u00A0%). Ses survivantes rapportent ce qu’elles peuvent porter.",
   "battle.rules.defense":

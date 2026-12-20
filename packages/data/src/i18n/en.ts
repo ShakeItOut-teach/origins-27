@@ -31,6 +31,7 @@ import { enTournament } from "./en/tournament";
 import { enGenes } from "./en/genes";
 import { enSlide } from "./en/slide";
 import { enCut } from "./en/cut";
+import { enHeroes } from "./en/heroes";
 import { enStories } from "./en/stories";
 
 export const en = {
@@ -62,5 +63,6 @@ export const en = {
   ...enGenes,
   ...enSlide,
   ...enCut,
+  ...enHeroes,
   ...enStories,
 } as const satisfies Record<TextKey, string>;

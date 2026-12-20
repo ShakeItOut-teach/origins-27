@@ -13,22 +13,22 @@ export type CutIcon =
   | "rival"
   | "ally"
   | "attack"
-  | "guard"
-  | "win"
-  | "lose"
+  | "defense"
+  | "won"
+  | "beaten"
   | "maybe"
   | "spy"
   | "fit"
-  | "bubble"
+  | "strike"
   | "add"
-  | "outbound"
-  | "inbound"
+  | "approach"
+  | "homeward"
   | "rest"
   | "route"
   | "harvest"
   | "deposit"
   | "march"
-  | "position"
+  | "cell"
   | "cycle"
   | "map"
   | "table"
@@ -62,16 +62,16 @@ export const SIDE_NAMES: readonly CutIconName[] = [
 /** Les icônes du combat, de la marche et des outils. */
 export const ICON_NAMES: readonly CutIconName[] = [
   { icon: "attack", name: "cut.icon.attack", needs: "hunt" },
-  { icon: "guard", name: "cut.icon.guard", needs: "hunt" },
-  { icon: "win", name: "cut.fore.win", needs: "hunt" },
-  { icon: "lose", name: "cut.fore.lose", needs: "hunt" },
+  { icon: "defense", name: "cut.icon.guard", needs: "hunt" },
+  { icon: "won", name: "cut.fore.win", needs: "hunt" },
+  { icon: "beaten", name: "cut.fore.lose", needs: "hunt" },
   { icon: "maybe", name: "cut.fore.maybe", needs: "rivals" },
   { icon: "spy", name: "cut.fore.spy", needs: "spy" },
   { icon: "fit", name: "cut.fore.justEnough", needs: "hunt" },
   { icon: "add", name: "cut.fore.add", needs: "hunt" },
-  { icon: "bubble", name: "cut.icon.bubble", needs: "hunt" },
-  { icon: "outbound", name: "cut.icon.out" },
-  { icon: "inbound", name: "cut.icon.back" },
+  { icon: "strike", name: "cut.icon.bubble", needs: "hunt" },
+  { icon: "approach", name: "cut.icon.out" },
+  { icon: "homeward", name: "cut.icon.back" },
   { icon: "rest", name: "cut.icon.rest" },
   { icon: "route", name: "cut.sort.trip" },
   { icon: "harvest", name: "cut.icon.harvest" },
@@ -81,7 +81,7 @@ export const ICON_NAMES: readonly CutIconName[] = [
   { icon: "rich", name: "cut.icon.rich", needs: "worldMap" },
   { icon: "lock", name: "cut.icon.lock", needs: "worldMap" },
   { icon: "day", name: "cut.icon.day", needs: "worldMap" },
-  { icon: "position", name: "cut.toYou" },
+  { icon: "cell", name: "cut.toYou" },
   { icon: "cycle", name: "autoHarvest.name", needs: "autoHarvest" },
   { icon: "table", name: "cut.toTable" },
   { icon: "map", name: "cut.toCut" },

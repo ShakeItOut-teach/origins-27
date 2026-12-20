@@ -1,6 +1,6 @@
 // Les combats et leurs traces : le journal, le détail d'un combat, les sorties armées
 // (chasse, attaque, renfort), les garde-fous entre humains et l'espionnage.
-import type { PreyKind, ReportKind, ResourceId, TroopId, TurnbackReason } from "@o27/data";
+import type { HeroId, PreyKind, ReportKind, ResourceId, TroopId, TurnbackReason } from "@o27/data";
 
 /** Une ligne du journal : ce qui est arrivé, à qui, et ce que cela a rapporté ou coûté. */
 export interface Report {
@@ -22,6 +22,33 @@ export interface Report {
   readonly battle?: Battle;
   /** Un demi-tour seulement : pourquoi le rival annoncé n’est pas venu (ADR 0105). */
   readonly reason?: TurnbackReason;
+  /**
+   * Un espionnage réussi seulement : ce que la sonde a vu (ADR 0146). Absent d'un espionnage
+   * déjoué, où la sonde est perdue sans rien voir.
+   */
+  readonly spy?: SpySeen;
+}
+
+/**
+ * Ce qu'une sonde a vu, figé à l'instant de l'espionnage (ADR 0146). Chaque champ absent veut dire
+ * « pas vu » : le niveau de l'espion ne le révélait pas, ou l'écran ne le montre pas pour un
+ * organisme simulé (seule sa garde dépend de l'espionnage).
+ */
+export interface SpySeen {
+  /** Le niveau d'espion qui a mené l'espionnage : il fixe ce qui est révélé (`spyReveal`). */
+  readonly level: number;
+  /** Sa garde (un organisme simulé) ou sa défense (un humain), exacte. */
+  readonly defense?: number;
+  /** Le total de ses ressources, en millionièmes d'unité. */
+  readonly total?: number;
+  /** Ce qu'une attaque peut emporter, en millionièmes d'unité. */
+  readonly loot?: { readonly sugar: number; readonly bricks: number; readonly proteins: number };
+  /** Ses cellules filles à la maison : bornes basse et haute. */
+  readonly cells?: { readonly low: number; readonly high: number };
+  /** Ses cellules filles exactes, par sorte. */
+  readonly troops?: Readonly<Record<TroopId, number>>;
+  /** La fin de sa protection ; 0 s'il n'était pas protégé. */
+  readonly shieldUntil?: number;
 }
 
 /** Une sorte de cellule fille engagée dans un combat. */
@@ -57,6 +84,24 @@ export interface BattleLine {
   readonly percent: number;
   /** Pour les renforts d'un allié humain : le nom de son espèce. */
   readonly name?: string;
+  /**
+   * Pour la ligne « wall » : le niveau de la Paroi au moment du combat (0 : la membrane seule).
+   * Absent des rapports d'avant l'ADR 0146 : inconnu.
+   */
+  readonly level?: number;
+}
+
+/**
+ * Le héros qui menait l'attaque ou gardait la cellule (ADR 0135, ADR 0146) : qui, à quel niveau,
+ * et ce qu'il a apporté. Son apport est déjà compté dans le bonus d'attaque ou de défense du
+ * camp : ce n'est pas une ligne de plus, il ne change pas la force du camp.
+ */
+export interface BattleHero {
+  readonly hero: HeroId;
+  readonly level: number;
+  readonly stars: number;
+  /** Ce que ce héros ajoutait à l'attaque (ou à la défense) du camp, en points de pour cent. */
+  readonly percent: number;
 }
 
 export interface BattleSide {
@@ -66,6 +111,8 @@ export interface BattleSide {
   readonly total: number;
   /** Part de ses cellules perdues, en % ; `null` pour un organisme simulé (rien n'est compté). */
   readonly lossPercent: number | null;
+  /** Le héros de ce camp, s'il en avait un qui comptait ; absent des rapports d'avant l'ADR 0146. */
+  readonly hero?: BattleHero;
 }
 
 /** Le détail d'un combat, pour la page du rapport : qui avait quoi, et pourquoi l'un l'a emporté. */
@@ -147,6 +194,11 @@ export interface Raid {
   readonly versus?: number;
   /** Contre un humain : le joueur a attrapé la bulle pendant la fenêtre du combat. */
   readonly struck?: boolean;
+  /**
+   * Contre un organisme simulé : le héros offensif au départ, celui dont le bonus a compté dans
+   * la garde fixée à ce moment (ADR 0146). Absent sans héros, ou d'une attaque partie avant.
+   */
+  readonly hero?: BattleHero;
 }
 
 /** Des cellules filles parties défendre un allié humain attaqué. */

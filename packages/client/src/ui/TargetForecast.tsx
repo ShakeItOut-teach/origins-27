@@ -62,7 +62,7 @@ export function TargetForecast(props: {
           <LineIcon name="attack" size={20} />
           <i className="forecast-bar is-you" style={bar(force)} />
           <b>{formatCount(force, lang)}</b>
-          <LineIcon name="guard" size={20} />
+          <LineIcon name="defense" size={20} />
           <i className="forecast-bar is-guard" style={bar(guard)} />
           <b>{guardText(fight.guard, lang)}</b>
         </div>
@@ -152,7 +152,7 @@ function ForecastBubble(props: {
     <p className="forecast-bubble" data-testid="forecast-bubble">
       <span className="forecast-say">{bubbleVoice(gain, verdict, lang)}</span>
       <span className="forecast-need" aria-hidden="true">
-        <LineIcon name="bubble" size={20} />
+        <LineIcon name="strike" size={20} />
         <b>{gain}</b>
         <LineIcon name={FORECAST_ICONS[verdict]} size={20} />
       </span>

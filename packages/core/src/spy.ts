@@ -7,8 +7,9 @@
  */
 import { BALANCE, ORGANELLE_IDS, SEASON_DAYS } from "@o27/data";
 import { pathSpyLevels } from "./paths";
+import { raidOffer } from "./rivals";
 import type { Rival } from "./rivals";
-import type { GameEvent, OrderErrorCode, PlayerState, Step } from "./types";
+import type { GameEvent, HumanIntel, OrderErrorCode, PlayerState, SpySeen, Step } from "./types";
 
 const RULES = BALANCE.rivals.spy;
 const HOUR_MS = 3_600_000;
@@ -109,6 +110,51 @@ export function guardEstimate(guard: number): { readonly low: number; readonly h
   };
 }
 
+/**
+ * Ce que voit la sonde chez un organisme simulé (ADR 0146) : sa garde exacte, si le niveau la
+ * révèle. C'est la seule chose que l'espionnage change à sa fiche.
+ */
+export function rivalSeen(state: PlayerState, rival: Rival, level: number): SpySeen {
+  if (!spyReveal(level).power) return { level };
+  return { level, defense: raidOffer(state, rival, state.now).guard };
+}
+
+/**
+ * Ce que voit la sonde chez un humain (ADR 0146) : la photo de sa partie, réduite à ce que le
+ * niveau révèle. Sans sa partie (une prévision sur l'appareil), le niveau seul.
+ */
+function humanSeen(level: number, intel: HumanIntel | null): SpySeen {
+  if (intel === null) return { level };
+  const reveal = spyReveal(level);
+  const { sugar, bricks, proteins } = intel;
+  return {
+    level,
+    ...(reveal.power ? { defense: intel.defense } : {}),
+    ...(reveal.total ? { total: intel.total } : {}),
+    ...(reveal.available ? { loot: { sugar, bricks, proteins } } : {}),
+    ...(reveal.troopsMargin === null || intel.troops !== null
+      ? {}
+      : { cells: { low: intel.troopsLow, high: intel.troopsHigh } }),
+    ...(intel.troops === null ? {} : { troops: intel.troops }),
+    ...(reveal.everything ? { shieldUntil: intel.shieldUntil } : {}),
+  };
+}
+
+/** L'espionnage réussi, avec ce que la sonde a vu : le journal en fait un rapport (ADR 0146). */
+function spiedEvent(at: number, rival: string, level: number, seen: SpySeen): GameEvent {
+  return { type: "rivalSpied", at, rival, level, seen };
+}
+
+/** L'espionnage réussi d'un humain, avec la photo de sa partie quand le serveur l'a. */
+export function humanSpied(
+  at: number,
+  rival: string,
+  level: number,
+  intel: HumanIntel | null,
+): GameEvent {
+  return spiedEvent(at, rival, level, humanSeen(level, intel));
+}
+
 /** Le niveau du renseignement qu'on a sur un rival ; 0 s'il n'est pas (ou plus) espionné. */
 export function spiedLevel(state: PlayerState, rivalId: string): number {
   if ((state.spiedUntil[rivalId] ?? 0) <= state.now) return 0;
@@ -140,6 +186,6 @@ export function spyOn(
       spiedUntil: { ...state.spiedUntil, [rival.id]: state.now + RULES.hours * HOUR_MS },
       spyLevels: { ...state.spyLevels, [rival.id]: level },
     },
-    events: [{ type: "rivalSpied", at: state.now, rival: rival.id, level }],
+    events: [spiedEvent(state.now, rival.id, level, rivalSeen(state, rival, level))],
   };
 }

@@ -1,10 +1,18 @@
 /**
  * Le détail d'un combat dans la sauvegarde, écrit et relu à part de `player.ts` : les deux camps,
  * leurs lignes, et la case de l'autre camp à l'instant du combat (ADR 0063). Une forme
- * inattendue est refusée (règle B-20) ; un rapport d'avant, sans case, se relit tel quel.
+ * inattendue est refusée (règle B-20) ; un rapport d'avant, sans case, sans héros ni niveau de
+ * Paroi (ADR 0146), se relit tel quel.
  */
-import { PREY_KINDS, TROOP_IDS } from "@o27/data";
-import type { Battle, BattleLine, BattleLineKey, BattleSide, BattleTroop } from "./types";
+import { HERO_IDS, PREY_KINDS, TROOP_IDS } from "@o27/data";
+import type {
+  Battle,
+  BattleHero,
+  BattleLine,
+  BattleLineKey,
+  BattleSide,
+  BattleTroop,
+} from "./types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -26,6 +34,25 @@ function foeAtOf(value: unknown, bad: () => never): Pick<Battle, "foeAt"> {
   return { foeAt: { x: value.x, y: value.y } };
 }
 
+/** Le héros d'un camp (ADR 0146), recopié ; rien s'il est absent (rapport d'avant, ou sans héros). */
+export function heroOf(value: unknown, bad: () => never): { hero?: BattleHero } {
+  if (value === undefined) return {};
+  if (!isRecord(value)) return bad();
+  const hero = HERO_IDS.find((id) => id === value.hero);
+  const { level, stars, percent } = value;
+  const isPercent = typeof percent === "number" && Number.isSafeInteger(percent);
+  if (hero === undefined || !isCount(level) || level < 1 || !isCount(stars) || !isPercent) {
+    return bad();
+  }
+  return { hero: { hero, level, stars, percent } };
+}
+
+/** Le héros d'un camp ou d'une attaque en route, dans un ordre de clés fixe ; rien sans héros. */
+export function writeHero(hero: BattleHero | undefined): { hero?: BattleHero } {
+  if (hero === undefined) return {};
+  return { hero: { hero: hero.hero, level: hero.level, stars: hero.stars, percent: hero.percent } };
+}
+
 /** Le détail d'un combat, dans un ordre de clés fixe. */
 export function writeBattle(battle: Battle): Battle {
   const writeSide = (entry: BattleSide): BattleSide => ({
@@ -41,9 +68,11 @@ export function writeBattle(battle: Battle): Battle {
       value: item.value,
       percent: item.percent,
       ...(item.name === undefined ? {} : { name: item.name }),
+      ...(item.level === undefined ? {} : { level: item.level }),
     })),
     total: entry.total,
     lossPercent: entry.lossPercent,
+    ...writeHero(entry.hero),
   });
   return {
     mine: battle.mine,
@@ -94,12 +123,18 @@ export function readBattle(value: unknown): Battle {
   const readLine = (entry: unknown): BattleLine => {
     if (!isRecord(entry)) return bad();
     const key = BATTLE_LINES.find((id) => id === entry.key);
-    const { value: amount, percent } = entry;
+    const { value: amount, percent, name, level } = entry;
     if (key === undefined || !isInteger(amount) || !isInteger(percent)) return bad();
-    const { name } = entry;
-    if (name === undefined) return { key, value: amount, percent };
-    if (typeof name !== "string" || name.length > 60) return bad();
-    return { key, value: amount, percent, name };
+    if (name !== undefined && (typeof name !== "string" || name.length > 60)) return bad();
+    // Le niveau de la Paroi (ADR 0146) : seulement sur sa ligne ; absent d'un rapport d'avant.
+    if (level !== undefined && (key !== "wall" || !isCount(level))) return bad();
+    return {
+      key,
+      value: amount,
+      percent,
+      ...(name === undefined ? {} : { name }),
+      ...(level === undefined ? {} : { level }),
+    };
   };
   const readSide = (entry: unknown): BattleSide => {
     if (!isRecord(entry) || !Array.isArray(entry.troops) || !Array.isArray(entry.lines)) {
@@ -112,6 +147,7 @@ export function readBattle(value: unknown): Battle {
       lines: entry.lines.map(readLine),
       total,
       lossPercent,
+      ...heroOf(entry.hero, bad),
     };
   };
   if (!isRecord(value)) return bad();

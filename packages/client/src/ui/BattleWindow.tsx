@@ -3,8 +3,7 @@ import type { Order, OrganelleId } from "@o27/data";
 import type { BattleReport } from "../game/reportText";
 import { ownReport } from "../game/story";
 import type { Lang } from "../game/text";
-import { BattleSheet } from "./BattleSheet";
-import { StoryReader } from "./OnDemandViews";
+import { BattleSheet, StoryReader } from "./OnDemandViews";
 
 /**
  * Le combat ouvert d'ailleurs que les Récits : la carte d'un combat, le bilan du retour, le fil

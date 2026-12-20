@@ -8,6 +8,7 @@ import type { TextKey, TroopId } from "@o27/data";
 import type { CutTarget } from "./cutTargets";
 import type { CutTrip } from "./cutTrips";
 import type { Guard, Shortfall, Verdict } from "./targetForecast";
+import { signed as signedFact } from "./facts";
 import { formatCount, formatDuration, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -28,12 +29,12 @@ export interface IconLine {
   readonly voice: string;
 }
 
-export type TripIcon = "outbound" | "attack" | "inbound" | "rest";
+export type TripIcon = "approach" | "clash" | "homeward" | "rest";
 
 const TRIP_ICONS: Readonly<Record<CutTrip["phase"], TripIcon>> = {
-  out: "outbound",
-  fight: "attack",
-  back: "inbound",
+  out: "approach",
+  fight: "clash",
+  back: "homeward",
 };
 
 const TRIP_VOICES: Readonly<Record<CutTrip["phase"], TextKey>> = {
@@ -111,8 +112,8 @@ const FORECAST_TITLES: Readonly<Record<Verdict | "empty", TextKey>> = {
 
 /** L'icône du verdict ; un groupe vide n'en a pas. */
 export const FORECAST_ICONS = {
-  win: "win",
-  lose: "lose",
+  win: "won",
+  lose: "beaten",
   maybe: "maybe",
   unknown: "spy",
   empty: null,
@@ -120,8 +121,8 @@ export const FORECAST_ICONS = {
 
 /** L'icône de ce que donnerait toute l'armée, dans le tableau ; le mot est dit à voix haute. */
 export const TABLE_ICONS = {
-  win: "win",
-  lose: "lose",
+  win: "won",
+  lose: "beaten",
   maybe: "maybe",
   unknown: "spy",
   harvest: "harvest",
@@ -134,11 +135,7 @@ export const SIDE_ICONS = { pve: "wild", pvp: "rival", ally: "ally" } as const;
 
 /** Une marge signée : « +12 », « −3 », « 0 ». */
 export function signed(value: number, lang: Lang): string {
-  if (value === 0) return "0";
-  return translate(lang, value > 0 ? "amount.plus" : "amount.minus").replace(
-    "{n}",
-    formatCount(Math.abs(value), lang),
-  );
+  return signedFact(lang, value);
 }
 
 /** Le verdict à voix haute : son nom, et sa marge quand elle se connaît. */

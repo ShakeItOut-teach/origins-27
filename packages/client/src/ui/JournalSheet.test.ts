@@ -152,3 +152,28 @@ describe("le demi-tour du rival annoncé (ADR 0105)", () => {
     }
   });
 });
+
+describe("l'espionnage dans les Récits (ADR 0146)", () => {
+  it("une ligne sans récit, et dessous ce que la sonde a vu ; déjoué, la sonde perdue", () => {
+    const seen = report("spy", { who: "o:12", spy: { level: 4, defense: 18 } });
+    const html = render([seen]);
+    expect(html).toContain('data-kind="spy"');
+    expect(html).toContain("Espionnage de ");
+    expect(html).toContain(`aria-label="il y a 1 min"`);
+    expect(html).toContain(`Sa défense${NBSP}: 18.`);
+    expect(html.match(/data-testid="journal-spy"/g)).toHaveLength(2);
+    // Les phrases ne se lisent qu'à voix haute (G-60) : à l'écran, des icônes et des chiffres.
+    expect(html).not.toMatch(/>[^<]*Sa défense/);
+    expect(html).not.toMatch(/>[^<]*Espionnage de/);
+    expect(html).toContain('data-testid="legend-open"');
+    // La légende fermée n'est ni montrée ni calculée (F-16).
+    expect(html).not.toContain('data-testid="legend"');
+    // Pas de combat : rien ne s'ouvre en images.
+    expect(html).not.toContain('data-testid="journal-battle"');
+    // Le filtre sur l'adversaire marche aussi depuis un espionnage.
+    expect(html).toContain('data-testid="journal-foe"');
+    const failed = render([report("spy", { who: "o:12", won: false })]);
+    expect(failed).toContain("Sonde perdue chez ");
+    expect(failed).toContain("La sonde est perdue.");
+  });
+});

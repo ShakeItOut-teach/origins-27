@@ -35,7 +35,7 @@ export function CutFacts(props: {
       </span>
       {guard !== null && (
         <span>
-          <LineIcon name="guard" size={20} />
+          <LineIcon name="defense" size={20} />
           <b aria-hidden="true">{t("cut.times").replace("{n}", guard)}</b>
           <span className="cut-say">{t("cut.ascentGuard").replace("{g}", guard)}</span>
         </span>

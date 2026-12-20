@@ -14,7 +14,7 @@ import {
   storyOf,
   storySide,
 } from "./story";
-import { lostCells, storyLines, storyWhen, troopList } from "./storyText";
+import { lostCells, storyLines, troopList } from "./storyText";
 
 /** Le récit d'un combat (ADR 0144) : quatre images tirées du seul rapport, aucune invention. */
 const SEASON = 1_800_000_000_000;
@@ -101,7 +101,7 @@ describe("le récit d'un combat", () => {
     expect(story.lost).toBe(1);
     // 102 − 54 = 48, sous la garde de 62 : sans elles, c'était perdu.
     const lines = storyLines("fr", state(), raid, story, "key");
-    expect(lines).toContain("Sans elles, c’était perdu.");
+    expect(lines.join(" ")).toContain("Sans elles, c’était perdu.");
   });
 
   it("sans elle, l'attaque gagnait encore : la clé ne le prétend pas", () => {
@@ -123,21 +123,21 @@ describe("le récit d'un combat", () => {
     const held = report("defense", defenseHeld);
     const story = storyOf(state(), held, defenseHeld);
     expect(story.decisive).toBeNull();
-    expect(story.wall).toEqual({ value: 24, needed: true });
+    expect(story.wall).toEqual({ value: 24, needed: true, level: null });
     const lines = storyLines("fr", state(), held, story, "key");
-    expect(lines).toContain(`Membrane et Paroi${NBSP}: 24.`);
-    expect(lines).toContain("Sans elles, la défense cédait.");
+    expect(lines.join(" ")).toContain(`Membrane et Paroi${NBSP}: 24.`);
+    expect(lines.join(" ")).toContain("Sans elles, la défense cédait.");
   });
 
   it("l'approche nomme les cellules qui partent, ou celles qui arrivent", () => {
     const raid = report("raid", raidWon);
     const lines = storyLines("fr", state(), raid, storyOf(state(), raid, raidWon), "approach");
-    expect(lines[0]).toMatch(/^Vos cellules filles partent vers .+\.$/);
-    expect(lines[1]).toBe(`Noctiluque${NBSP}: 6 et Phagocyte${NBSP}: 4.`);
+    expect(lines[0]).toMatch(/^Vos cellules filles partent vers .+\. /);
+    expect(lines[0]).toMatch(new RegExp(`Noctiluque${NBSP}: 6 et Phagocyte${NBSP}: 4\\.$`));
     const held = report("defense", defenseHeld);
     const story = storyOf(state(), held, defenseHeld);
     expect(storyLines("fr", state(), held, story, "approach")[0]).toMatch(
-      /envoie ses cellules filles vers votre cellule\.$/,
+      /envoie ses cellules filles vers votre cellule\. /,
     );
     // En face, des cellules simulées : on ne sait pas lesquelles.
     const unseen: Battle = { ...defenseHeld, attacker: { ...defenseHeld.attacker, troops: [] } };
@@ -155,7 +155,7 @@ describe("le récit d'un combat", () => {
     ]);
     expect(storyLines("fr", state(), raid, story, "return")).toEqual([
       "Retour avec le butin.",
-      `Cellules filles perdues${NBSP}: 1.`,
+      "1 cellule perdue",
       "2 perdu, réserve pleine.",
     ]);
   });
@@ -212,8 +212,8 @@ describe("le récit d'un combat", () => {
     };
     const raid = report("raid", alone);
     const fr = storyLines("fr", state(), raid, storyOf(state(), raid, alone), "approach");
-    expect(fr[0]).toMatch(/^Votre cellule fille part vers .+\.$/);
-    expect(fr[1]).toBe(`Phagocyte${NBSP}: 1.`);
+    expect(fr[0]).toMatch(/^Votre cellule fille part vers .+\. /);
+    expect(fr[0]?.endsWith(`Phagocyte${NBSP}: 1.`)).toBe(true);
     const en = storyLines("en", state(), raid, storyOf(state(), raid, alone), "approach");
     expect(en[0]).toMatch(/^Your daughter cell sets off towards .+\.$/);
     // Contre-épreuve : plusieurs cellules, le pluriel revient.
@@ -241,10 +241,10 @@ describe("le récit d'un combat", () => {
     };
     const raid = report("raid", pair);
     const lines = storyLines("fr", state(), raid, storyOf(state(), raid, pair), "key");
-    expect(lines).toContain(
+    expect(lines.join(" ")).toContain(
       `Votre cellule «${NBSP}Noctiluque${NBSP}» compte pour 60 à elle seule.`,
     );
-    expect(lines).toContain("Sans elle, c’était perdu.");
+    expect(lines.join(" ")).toContain("Sans elle, c’était perdu.");
     // Il manquait 1 de force à une attaque perdue : une seule cellule aurait suffi.
     const short: Battle = {
       ...raidWon,
@@ -310,8 +310,6 @@ describe("le récit d'un combat", () => {
     expect(troopList("en", three)).toBe(
       "Phagocyte: 4, Noctiluca: 2 and Armoured dinoflagellate: 1",
     );
-    expect(storyWhen("fr", "raid", "il y a 2 min")).toBe("Attaque · il y a 2 min");
-    expect(storyWhen("en", "defense", "2 min ago")).toBe("Defence · 2 min ago");
   });
 
   it("les cellules perdues s'accordent au nombre, en français comme en anglais", () => {

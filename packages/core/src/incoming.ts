@@ -5,6 +5,7 @@
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { TroopId, TurnbackReason } from "@o27/data";
 import { defenseTroops, line, side, withFoeAt } from "./battle";
+import { defenseLines, heroSide } from "./battle-hero";
 import { combatLossPercent, partySize, spared, takeLosses } from "./hunt";
 import { nextDelay, nightEnd } from "./protection";
 import { loadLoot } from "./loot";
@@ -42,12 +43,9 @@ function defend(state: PlayerState, attacker: Rival, at: number): Defence {
     attacker: side([], [line("rivalAttack", attack)], null),
     defender: side(
       defenseTroops(state.troops, defenders, foe),
-      [
-        line("wall", parts.wall),
-        line("defenseBonus", parts.total - parts.cells - parts.wall, parts.bonusPercent),
-        line("reinforcements", helpers),
-      ],
+      defenseLines(state, parts, [line("reinforcements", helpers)]),
       lossPercent,
+      heroSide(state, "defense"),
     ),
     attackerWon: defense < attack,
     kind: null,

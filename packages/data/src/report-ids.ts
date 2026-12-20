@@ -11,6 +11,7 @@ export const REPORT_KINDS = [
   "famine",
   "escort",
   "turnback",
+  "spy",
 ] as const;
 export type ReportKind = (typeof REPORT_KINDS)[number];
 

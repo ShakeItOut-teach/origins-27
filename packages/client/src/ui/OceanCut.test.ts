@@ -86,7 +86,7 @@ describe("la coupe de l'océan", () => {
     );
     expect(html).toContain('data-icon="rise"');
     expect(html).toContain('data-icon="rich"');
-    expect(html).toContain('data-icon="guard"');
+    expect(html).toContain('data-icon="defense"');
     expect(html).toContain('aria-label="Explorer la zone"');
     expect(html).not.toContain(">Explorer la zone<");
     // À l'écran, le chiffre seul ; la phrase est dite à voix haute.
@@ -152,7 +152,7 @@ describe("la carte en tableau", () => {
     );
     expect(count(html, /class="cut-row /g)).toBeGreaterThan(CUT_LIMITS.rival);
     expect(html).toContain('data-icon="wild"');
-    expect(html).toMatch(/data-icon="(deposit|win|lose|maybe)"/);
+    expect(html).toMatch(/data-icon="(harvest|won|beaten|maybe)"/);
     // Les mots ne sont dits qu'à voix haute.
     expect(html).toContain('aria-label="Trajet"');
     expect(html).toMatch(/aria-label="[^"]*Le monde[^"]*"/);
@@ -183,7 +183,7 @@ describe("la prévision dans la fiche d'une proie", () => {
       }),
     );
     expect(html).toContain('data-testid="prey-chance"');
-    expect(html).toContain('data-icon="win"');
+    expect(html).toContain('data-icon="won"');
     expect(html).toContain('aria-label="Juste assez"');
     expect(html).toContain('data-icon="fit"');
     expect(html).not.toContain(">Juste assez<");
@@ -249,11 +249,11 @@ describe("la prévision contre un autre joueur", () => {
       }),
     );
     expect(html).toContain('data-testid="forecast-bubble"');
-    expect(html).toContain('data-icon="bubble"');
+    expect(html).toContain('data-icon="strike"');
     expect(html).toContain("+25\u202F%");
     expect(html).toContain("Si vous attrapez la bulle");
     // Sans la bulle, perdu ; en l'attrapant, gagné : les deux icônes sont là.
-    expect(html).toContain('data-icon="lose"');
-    expect(html).toContain('data-icon="win"');
+    expect(html).toContain('data-icon="beaten"');
+    expect(html).toContain('data-icon="won"');
   });
 });

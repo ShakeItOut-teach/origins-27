@@ -20,15 +20,15 @@ const trip = (phase: CutTrip["phase"], leftMs: number): CutTrip => ({
 describe("le minuteur d'une sortie", () => {
   it("à l'aller : l'icône de l'aller, le temps, et la phrase qui le dit", () => {
     const line = tripLine(trip("out", 90_000), "fr");
-    expect(line.icon).toBe("outbound");
+    expect(line.icon).toBe("approach");
     expect(line.text).not.toBe("");
     expect(line.voice).toContain(line.text);
     expect(line.voice).not.toMatch(/[{}]/);
   });
 
   it("au combat : l'icône du combat, sans temps ; au retour, l'icône du retour", () => {
-    expect(tripLine(trip("fight", 0), "fr")).toMatchObject({ icon: "attack", text: "" });
-    expect(tripLine(trip("back", 30_000), "en").icon).toBe("inbound");
+    expect(tripLine(trip("fight", 0), "fr")).toMatchObject({ icon: "clash", text: "" });
+    expect(tripLine(trip("back", 30_000), "en").icon).toBe("homeward");
   });
 });
 

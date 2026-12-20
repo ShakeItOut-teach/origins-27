@@ -52,12 +52,45 @@ const PATHS = {
   table: ["M4 5h16v14H4zM4 10h16M4 14.5h16M10 10v9"],
   // Refaire le même envoi : la flèche qui revient sur elle-même.
   again: ["M19 12a7 7 0 1 1-2.05-4.95", "M19 4.5V8h-3.5"],
+  // Les rapports en icônes (ADR 0146, G-60) : un rôle chacune, nommée par la légende du « ? ».
+  attack: ["M20 4l-.8 4.3-9.4 9.4-3.5-3.5 9.4-9.4z", "M4.5 12.5l7 7M6.5 17.5l-3 3"],
+  // La défense : une tour crénelée, pas un bouclier (la gravure de la Paroi en est un, G-04).
+  defense: ["M6 20.5V5h2.5v2.5h2V5h3v2.5h2V5H18v15.5z", "M10.5 20.5V17a1.5 1.5 0 0 1 3 0v3.5"],
+  won: ["M4.5 12.5l5 5L19.5 7"],
+  beaten: [ring(12, 12, 8.5), "M6 18L18 6"],
+  cells: [ring(8, 9, 3.2), ring(16, 9, 3.2), ring(12, 16, 3.2)],
+  fallen: [ring(12, 8, 4.5), "M12 14v7M8.5 17.5L12 21l3.5-3.5"],
+  spared: [ring(12, 16, 4.5), "M12 10V3M8.5 6.5L12 3l3.5 3.5"],
+  loot: ["M6.5 9h11l1.8 11H4.7z", "M9 9L8 4.5h8L15 9"],
+  full: ["M6 9.5h12l-1.4 10.5H7.4z", "M4 6.5c2.5-1.6 5.5-1.6 8 0s5.5 1.6 8 0"],
+  spy: [
+    "M2.5 12c2.4-4.3 5.6-6.5 9.5-6.5s7.1 2.2 9.5 6.5c-2.4 4.3-5.6 6.5-9.5 6.5S4.9 16.3 2.5 12z",
+    ring(12, 12, 3),
+  ],
+  total: ["M18 5H6l6.5 7L6 19h12"],
+  protection: ["M3 19.5h18", "M5 19.5a7 7 0 0 1 14 0M8.5 19.5a3.5 3.5 0 0 1 7 0"],
+  place: ["M12 21c-4-4.5-6.5-8-6.5-11a6.5 6.5 0 0 1 13 0c0 3-2.5 6.5-6.5 11z", ring(12, 10, 2.3)],
+  gap: ["M4 7.5h16M4 15.5h9", "M16.5 15.5h.01M20 15.5h.01"],
+  key: [ring(7, 12, 3.5), "M10.5 12H21M17.5 12v3.5M20.5 12v2.5"],
+  strike: [ring(11, 13, 7), "M18.5 3.5v4M16.5 5.5h4"],
+  ally: [ring(9, 12, 5.5), ring(15, 12, 5.5)],
+  share: [ring(12, 12, 8.5), "M12 3.5V12l6 6"],
+  weakened: ["M3.5 7l6 6 4-4 7 7", "M20.5 11v5h-5"],
+  harvest: ["M12 3.5v10M8 9.5l4 4 4-4", "M4 14.5v5h16v-5"],
+  famine: ["M3.5 11h17a8.5 8.5 0 0 1-17 0z"],
+  turnback: ["M9 20.5V10a4.5 4.5 0 0 1 9 0v4.5", "M14.5 11.5L18 15l3.5-3.5"],
+  // Les quatre images d'un récit : l'approche, le choc, le retour, l'après (la clé : `key`).
+  approach: ["M4 19.5C6 12 11 7.5 19 6.5", "M15.5 3.5L19 6.5l-3 3.5"],
+  clash: ["M2.5 12H10M6.5 8.5L10 12l-3.5 3.5", "M21.5 12H14M17.5 8.5L14 12l3.5 3.5"],
+  homeward: [ring(16.5, 12, 4.5), "M2.5 12H10M6.5 8.5L10 12l-3.5 3.5"],
+  after: [
+    "M7 3.5h10M7 20.5h10",
+    "M8 3.5c0 4.5 8 4.5 8 8.5s-8 4-8 8.5M16 3.5c0 4.5-8 4.5-8 8.5s8 4 8 8.5",
+  ],
   power: ["M12 3l2.6 5.8 6.4.6-4.8 4.3 1.4 6.3L12 16.8 6.4 20l1.4-6.3L3 9.4l6.4-.6z"],
   // La carte (ADR 0143) : revenir à soi, remonter, le trajet, la garde, ajouter.
-  position: ["M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z", ring(12, 9.5, 2.5)],
   rise: ["M5 4h14M12 20V8M7 13l5-5 5 5"],
   route: ["M5 19L19 5M13 5h6v6M5 13v6h6"],
-  guard: ["M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"],
   add: ["M12 5v14M5 12h14"],
   // Le zoom de la carte : la loupe, plus ou moins.
   zoomIn: [ring(10.5, 10.5, 6.5), "M15.5 15.5L20.5 20.5M8 10.5h5M10.5 8v5"],
@@ -67,26 +100,13 @@ const PATHS = {
   layers: ["M12 4l8.5 4.5L12 13 3.5 8.5z", "M3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"],
   // La prévision, la marche et les calques en icônes (ADR 0143, règle du propriétaire du
   // 20/12/2026 : « des icônes à la place des mots »).
-  win: ["M5 12.5l4.5 4.5L19 7"],
-  lose: ["M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z", "M12 8v5M12 16h.01"],
   maybe: ["M4 12h16M7.5 8.5L4 12l3.5 3.5M16.5 8.5L20 12l-3.5 3.5"],
-  spy: [
-    "M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z",
-    ring(12, 12, 2.5),
-  ],
-  attack: ["M19.5 4.5L9 15M14.5 4.5h5v5M6 13l5 5M7.5 16.5L4 20"],
-  // La bulle à attraper pendant le combat (ancien jeu) : un rond et son reflet.
-  bubble: [ring(12, 12, 8), "M8.5 10.5a4 4 0 0 1 3-3.5"],
   fit: ["M4 8.5V4h4.5M15.5 4H20v4.5M20 15.5V20h-4.5M8.5 20H4v-4.5", "M9 12h6"],
-  outbound: ["M4 12h14M13 7l5 5-5 5"],
-  inbound: ["M20 12H6M11 7l-5 5 5 5"],
   rest: ["M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"],
-  ally: [ring(9, 12, 5), ring(15, 12, 5)],
   relocate: [ring(8, 15, 4), "M11 12l8-8M14 4h5v5"],
   wild: ["M3.5 15c2.5-4 5.5-6 8.5-6s6 2 8.5 6M7.5 15c1.4-2 2.9-3 4.5-3s3.1 1 4.5 3"],
   rival: [ring(8, 12, 4.5), ring(16, 12, 4.5), "M12 6v12"],
   deposit: ["M12 3.5l6.5 7L12 20.5 5.5 10.5z", "M5.5 10.5h13"],
-  harvest: ["M4 11h16l-2 8.5H6z", "M8.5 11V8a3.5 3.5 0 0 1 7 0v3"],
   march: ["M4 20l2-2M8.5 15.5l2-2M13 11l2-2M17.5 6.5L20 4M15.5 4H20v4.5"],
   cycle: [
     "M19.5 10A7.5 7.5 0 0 0 6 6.5L4.5 8M4.5 3.5V8H9",

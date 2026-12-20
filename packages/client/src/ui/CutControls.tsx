@@ -81,7 +81,7 @@ export function CutControls(props: {
           data-testid="cut-you"
           onClick={camera.toYou}
         >
-          <LineIcon name="position" />
+          <LineIcon name="cell" />
         </button>
       </div>
     </>

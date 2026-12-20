@@ -1,10 +1,10 @@
-import { useState } from "react";
 import { ICON_NAMES, LAYER_ICONS, namesAt, SIDE_NAMES } from "../game/cutIcons";
 import type { CutIconName } from "../game/cutIcons";
 import { noteGesture } from "../game/gestures";
 import { mapLayers, shownCount, toggleLayer } from "../game/mapFilter";
 import type { MapFilter } from "../game/mapFilter";
 import { translate } from "../game/text";
+import { useLegend } from "../game/useLegend";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 import "./Filters.css";
@@ -24,11 +24,13 @@ interface Props {
  * est qui (la couleur doublée de l'icône de son camp, G-57), nomme les icônes, et, l'océan ouvert,
  * porte les calques (QV-16, repris de l'ancienne carte) : ce qu'on montre ou cache, au même endroit
  * que ce qui le dit. Un calque éteint se lit fermé, en chiffres (« 3/4 »). Il ne nomme que ce qui
- * existe déjà à l'écran, palier par palier (F-03).
+ * existe déjà à l'écran, palier par palier (F-03). Comme celle des rapports (G-60), Échap la
+ * referme et rend le focus au « ? » (`useLegend`).
  */
 export function CutLegend(props: Props) {
   const { lang, world } = props;
-  const [open, setOpen] = useState(false);
+  const legend = useLegend();
+  const open = legend.open;
   const t = translate.bind(null, lang);
   const sides = namesAt(SIDE_NAMES, props.tier);
   const icons = namesAt(ICON_NAMES, props.tier);
@@ -42,9 +44,9 @@ export function CutLegend(props: Props) {
         aria-label={t("cut.legend")}
         data-testid="cut-legend-open"
         aria-expanded={open}
-        onClick={() => {
-          setOpen(!open);
-        }}
+        aria-controls={legend.id}
+        ref={legend.button}
+        onClick={legend.toggle}
       >
         <LineIcon name={open ? "close" : "help"} />
         {!open && shown < layers.length && (
@@ -56,7 +58,7 @@ export function CutLegend(props: Props) {
         )}
       </button>
       {open && (
-        <div className="cut-legend-panel">
+        <div className="cut-legend-panel" id={legend.id} ref={legend.panel}>
           {layers.length > 0 && (
             <div
               className="cut-layers"

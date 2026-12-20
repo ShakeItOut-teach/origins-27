@@ -10,10 +10,8 @@
   border-radius: var(--radius);
 }
 
-.battle-foe-at p {
-  flex: 1 1 200px;
-  margin: 0;
-  line-height: 1.45;
+.battle-foe-place {
+  flex: 1 1 auto;
 }
 
 .battle-foe-at .battle-foe-show {

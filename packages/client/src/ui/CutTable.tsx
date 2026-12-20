@@ -65,7 +65,7 @@ export function CutTable(props: {
                 setSort(key);
               }}
             >
-              <LineIcon name={key === "trip" ? "route" : "guard"} />
+              <LineIcon name={key === "trip" ? "route" : "defense"} />
             </button>
           ))}
         </div>

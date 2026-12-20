@@ -64,7 +64,7 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
    est la cellule en petit, une membrane et un noyau de votre teinte dans l'anneau signature
    (`game/cutCell.ts`), puisque sa gravure a été refusée (ADR 0140). Le propriétaire l'a validée
    le 20/12/2026 : « oui ». Les boutons de la carte sont
-   au trait (`ui/LineIcon.tsx` : `position`, `rise`, `route`, `guard`, `zoomIn`, `zoomOut`,
+   au trait (`ui/LineIcon.tsx` : `cell`, `rise`, `route`, `defense`, `zoomIn`, `zoomOut`,
    `cycle`, `goto`, `help`) : l'écart G-01 des boutons gravés de la goutte et de l'océan est soldé.
 10. **« Voir sur la carte » depuis un rapport** (ADR 0063) : l'onglet Carte s'ouvre ; si un être
     visible sur la coupe est sur cette case, sa fiche s'ouvre (`targetAt`). Sinon, l'océan ouvert,
@@ -112,13 +112,13 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
     chiffres et basta. Ça laisse de la place et c'est plus simple. Notre design est bien plus
     épuré »). Sur la carte, une icône au trait et un chiffre remplacent la phrase ; le nom est dit à
     voix haute (`aria-label`, ou une phrase cachée à l'écran), jamais écrit :
-    - la fiche d'une cible : le verdict en icône (`win`, `lose`, `maybe`, `spy`) et sa marge
-      signée (« +12 », « −3 ») ; les deux barres sous `attack` et `guard` ; ce qui manque en
+    - la fiche d'une cible : le verdict en icône (`won`, `beaten`, `maybe`, `spy`) et sa marge
+      signée (« +12 », « −3 ») ; les deux barres sous `attack` et `defense` ; ce qui manque en
       chiffres (« −6 », « +2 » et la cellule fille à ajouter) ; trois boutons ronds : le plus
       petit groupe qui gagne (`fit`), ajouter (`add`), espionner (`spy`). Plus de « Prévision »,
       de « Juste assez » ni de « Il vous manque… » à l'écran ;
-    - le minuteur d'une marche : l'aller, le combat ou le retour en icône (`outbound`, `attack`,
-      `inbound`) et le temps ; le repos d'une cible (`rest`) ;
+    - le minuteur d'une marche : l'aller, le combat ou le retour en icône (`approach`, `clash`,
+      `homeward`) et le temps ; le repos d'une cible (`rest`) ;
     - le tableau : le camp en icône (`wild`, `rival`, `ally`, qui doublent la couleur, G-57), le
       verdict en icône, les tris en boutons ronds ;
     - le menu de la carte : trois boutons ronds (`table`, `map`, `relocate`) ;
@@ -131,17 +131,17 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
       l'écran à ce palier (F-03, `namesAt`) : ni l'espionnage, ni les gisements, ni « Aller à »
       dans la goutte. Les icônes ajoutées sont au trait, dans `ui/LineIcon.tsx`, une par rôle (G-04,
       vérifié par un test) : le zoom a sa loupe (`zoomIn`, `zoomOut`), distincte d'« Ajouter »
-      (`add`) ; la récolte d'un lieu a son panier (`harvest`), distinct des gisements
+      (`add`) ; la récolte d'un lieu a la sienne (`harvest`), distinct des gisements
       (`deposit`) ; le calque « mes marches » a sa trace (`march`), distincte de l'aller
-      (`outbound`) ;
+      (`approach`) ;
     - les cartes : le seuil dit la zone au-dessus, sa richesse (`rich`, « ×1,4 ») et sa garde
-      (`guard`, « ×1,3 »), et ouvre la remontée d'un bouton rond (`rise`) ; la zone fermée dit
+      (`defense`, « ×1,3 »), et ouvre la remontée d'un bouton rond (`rise`) ; la zone fermée dit
       le jour où elle s'ouvre (`day`, le jour de la saison comme dans l'en-tête) et sa richesse ;
       la carte de la remontée, le nom de la zone et ses deux chiffres, et deux boutons ronds
-      (`map` : explorer, `position` : votre cellule) ; le haut de la fiche d'une cible, l'icône
+      (`map` : explorer, `cell` : votre cellule) ; le haut de la fiche d'une cible, l'icône
       de son camp (« Le monde · proie » n'est dit qu'à voix haute) ;
     - la bulle (ancien jeu, « si vous attrapez la bulle ») revient dans la prévision : l'icône
-      `bubble`, son gain (« +25 % » contre un rival, « +100 % » à la chasse, lus dans les
+      `strike`, son gain (« +25 % » contre un rival, « +100 % » à la chasse, lus dans les
       chiffres du jeu) et le verdict qu'elle donnerait. Elle s'attrape d'un geste d'adresse pendant
       le combat : du talent, pas du hasard (ADR 0018). La force avec la bulle vient de `core`
       (`huntForce`, `raidForce` avec `struck`).
@@ -151,7 +151,14 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
       zones et des cibles, les lignes d'astuce, qu'exige G-19 tant que le geste caché n'a pas servi,
       l'objectif de la saison, et les refus, qui disent ce qui manque (G-38). Les textes qui ne
       servent plus sont retirés de `@o27/data`.
-14. **Mesurer** (C-17) : le menu de la carte ouvert et chacune de ses entrées, le tableau trié ou
+14. **Une icône, un sens, sur la carte comme dans les rapports** (fusion avec l'ADR 0146, G-60,
+    G-04) : la carte prend les icônes des rapports quand le sens est le même : `won` et `beaten`
+    pour le verdict, `defense` (la tour, puisque le bouclier est la Paroi) pour la garde,
+    `strike` pour la bulle, `approach`, `clash` et `homeward` pour l'aller, le combat et le
+    retour d'une marche, `cell` pour votre cellule (l'épingle, `place`, dit où était l'autre
+    camp), et les mêmes `attack`, `spy`, `ally`, `harvest`. Le « ? » de la carte se referme à
+    Échap et rend le focus au « ? », comme celui des rapports (`game/useLegend.ts`).
+15. **Mesurer** (C-17) : le menu de la carte ouvert et chacune de ses entrées, le tableau trié ou
     une cible ouverte depuis lui, les trois boutons de la prévision, une case choisie sur l'eau
     (`cutMenu`, `cutMenuTable`, `cutMenuCut`, `cutMenuMove`, `cutTableSort`,
     `cutTableTarget`, `forecastJust`, `forecastAdd`, `forecastSpy`, `cutPickCell`), à côté

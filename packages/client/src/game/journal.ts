@@ -61,9 +61,11 @@ export function groupHarvests(reports: readonly Report[]): JournalEntry[] {
   return entries;
 }
 
-/** Le rival d'un rapport, s'il en a un : attaque donnée, reçue ou renforts. */
+/** Le rival d'un rapport, s'il en a un : attaque donnée, reçue, renforts ou espionnage. */
 export function foeOf(report: Report): string | null {
-  const withRival = report.kind === "raid" || report.kind === "defense" || report.kind === "escort";
+  const withRival = (["raid", "defense", "escort", "spy"] as const).some(
+    (kind) => kind === report.kind,
+  );
   return withRival && report.who !== "" ? report.who : null;
 }
 
