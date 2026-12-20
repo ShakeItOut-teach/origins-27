@@ -5,6 +5,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { cutTargets, CUT_LIMITS } from "../game/cutTargets";
+import { CutMomentCard } from "./CutMomentCard";
 import { CutTable } from "./CutTable";
 import { OceanCut } from "./OceanCut";
 import { PreySheet } from "./PreySheet";
@@ -57,6 +58,38 @@ describe("la coupe de l'océan", () => {
     expect(html).toContain('data-testid="cut-target-rival"');
     expect(html).toContain('data-testid="cut-seuil"');
     expect(html).toContain("cut-depth");
+  });
+
+  it("les cartes de la coupe se lisent en icônes et chiffres (ADR 0143)", () => {
+    const html = cut(true);
+    // Le seuil : la zone au-dessus, sa richesse et sa garde, le bouton rond.
+    const seuil = html.slice(html.indexOf('data-testid="cut-seuil"'));
+    expect(seuil).toContain('data-icon="rich"');
+    expect(seuil).toMatch(/aria-label="(Préparer la remontée|Voir ce qu’il faut)"/);
+    expect(html).not.toContain("Remonter vers");
+    // Une zone fermée : le jour où elle s'ouvre et sa richesse, sans phrase.
+    expect(html).toContain('data-icon="day"');
+    expect(html).not.toContain("remontez zone après zone");
+  });
+
+  it("la remontée, une récompense : la zone nommée, ses chiffres, deux boutons ronds", () => {
+    const html = renderToStaticMarkup(
+      createElement(CutMomentCard, {
+        state: { ...state, zone: 1 },
+        lang: "fr",
+        moment: { type: "ascent", from: 0, to: 1 },
+        onClose: noop,
+        onHome: noop,
+      }),
+    );
+    expect(html).toContain('data-icon="rise"');
+    expect(html).toContain('data-icon="rich"');
+    expect(html).toContain('data-icon="guard"');
+    expect(html).toContain('aria-label="Explorer la zone"');
+    expect(html).not.toContain(">Explorer la zone<");
+    // À l'écran, le chiffre seul ; la phrase est dite à voix haute.
+    expect(html).toMatch(/<b aria-hidden="true">×\d/);
+    expect(html).toContain('<span class="cut-say">richesse ×');
   });
 
   it("les outils de l'océan n'existent qu'une fois l'océan ouvert (F-03)", () => {

@@ -36,6 +36,10 @@ export type CutIcon =
   | "goto"
   | "next"
   | "layers"
+  | "rise"
+  | "day"
+  | "rich"
+  | "lock"
   | "zoomIn"
   | "zoomOut";
 
@@ -73,6 +77,10 @@ export const ICON_NAMES: readonly CutIconName[] = [
   { icon: "harvest", name: "cut.icon.harvest" },
   { icon: "deposit", name: "map.layer.deposits", needs: "deposits" },
   { icon: "march", name: "map.layer.marches", needs: "worldMap" },
+  { icon: "rise", name: "cut.icon.rise", needs: "worldMap" },
+  { icon: "rich", name: "cut.icon.rich", needs: "worldMap" },
+  { icon: "lock", name: "cut.icon.lock", needs: "worldMap" },
+  { icon: "day", name: "cut.icon.day", needs: "worldMap" },
   { icon: "position", name: "cut.toYou" },
   { icon: "cycle", name: "autoHarvest.name", needs: "autoHarvest" },
   { icon: "table", name: "cut.toTable" },

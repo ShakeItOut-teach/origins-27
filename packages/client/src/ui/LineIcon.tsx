@@ -41,6 +41,11 @@ const PATHS = {
   events: ["M4 6h16v14H4zM4 10h16M8 3.5v4M16 3.5v4"],
   close: ["M6 6l12 12M18 6L6 18"],
   lock: ["M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3"],
+  // La richesse d'une zone de l'océan : une goutte pleine.
+  rich: [
+    "M12 3.5c3.5 4.6 5.5 7.6 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.9 2-5.9 5.5-10.5z",
+    "M12 11v6M9 14h6",
+  ],
   next: ["M9 5l7 7-7 7"],
   previous: ["M15 5l-7 7 7 7"],
   // Le détail chiffré d'un récit : un tableau (ADR 0144).

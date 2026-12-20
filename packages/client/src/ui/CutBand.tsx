@@ -3,11 +3,11 @@ import type { PlayerState } from "@o27/core";
 import { BALANCE, zoneNameKey } from "@o27/data";
 import type { CSSProperties } from "react";
 import type { CutBand as Band, PlaneFrame } from "../game/cutLayout";
-import { formatFactor } from "../game/cutText";
 import { formatDepth, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isOrderOpen } from "../game/unlock";
 import { CutSeuil } from "./CutSeuil";
+import { CutFacts } from "./CutFacts";
 import { LineIcon } from "./LineIcon";
 
 interface Props {
@@ -100,13 +100,11 @@ function Elsewhere(props: Props) {
             <LineIcon name="lock" size={20} />
             {t(zoneNameKey(band.zone))}
           </span>
-          <h3>{t("cut.opens").replace("{n}", String(zoneOpenDay(band.zone)))}</h3>
-          <p>
-            {t("cut.closedText").replace(
-              "{r}",
-              formatFactor(BALANCE.ocean.zones[band.zone]?.richPercent ?? 100, lang),
-            )}
-          </p>
+          <CutFacts
+            lang={lang}
+            day={zoneOpenDay(band.zone)}
+            rich={BALANCE.ocean.zones[band.zone]?.richPercent ?? 100}
+          />
         </div>
       )}
       {!band.above && <p className="cut-note">{t(band.zone === 0 ? "cut.born" : "cut.crossed")}</p>}

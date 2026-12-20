@@ -1,16 +1,18 @@
 import type { PlayerState } from "@o27/core";
 import { BALANCE, zoneNameKey } from "@o27/data";
 import type { CutMoment } from "../game/cutMemory";
-import { formatFactor } from "../game/cutText";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { cutCellLook } from "../game/cutCell";
+import { CutFacts } from "./CutFacts";
 import { Dialog } from "./Dialog";
+import { LineIcon } from "./LineIcon";
 import "./CutMomentCard.css";
 
 /**
  * Un moment de la carte mis en scène comme une récompense (prototype v3) : la remontée dans une
- * nouvelle zone (son nom, sa richesse et sa garde), ou l'océan qui s'ouvre au-dessus de la goutte.
+ * nouvelle zone (son nom, sa richesse et sa garde en icônes et chiffres, ADR 0143), ou l'océan qui
+ * s'ouvre au-dessus de la goutte.
  * La coupe a déjà fait le chemin derrière la carte ; elle se ferme sur la zone ou sur la cellule.
  */
 export function CutMomentCard(props: {
@@ -34,33 +36,47 @@ export function CutMomentCard(props: {
     >
       {(titleId, textId) => (
         <>
-          <p className="cut-moment-kicker">{t(ascent ? "cut.ascent" : "cut.ocean")}</p>
+          {ascent ? (
+            <p className="cut-moment-kicker">
+              <LineIcon name="rise" />
+              <span className="cut-say">{t("cut.ascent")}</span>
+            </p>
+          ) : (
+            <p className="cut-moment-kicker">{t("cut.ocean")}</p>
+          )}
           <div className="cut-moment-cell" aria-hidden="true">
             <span className="cut-cell" style={cutCellLook(state)} />
           </div>
           <h2 id={titleId}>{t(ascent ? zoneNameKey(state.zone) : "cut.oceanTitle")}</h2>
-          <p id={textId}>{t(ascent ? "cut.ascentText" : "cut.oceanText")}</p>
-          {ascent && water !== undefined && (
-            <p className="cut-moment-facts">
-              <span>
-                {t("cut.ascentRich").replace("{r}", formatFactor(water.richPercent, lang))}
-              </span>
-              <span>
-                {t("cut.ascentGuard").replace("{g}", formatFactor(water.guardPercent, lang))}
-              </span>
-            </p>
+          {ascent ? (
+            <div id={textId}>
+              <CutFacts
+                lang={lang}
+                rich={water?.richPercent ?? 100}
+                guard={water?.guardPercent ?? 100}
+                className="cut-moment-facts"
+              />
+            </div>
+          ) : (
+            <p id={textId}>{t("cut.oceanText")}</p>
           )}
           <div className="cut-moment-actions">
             <button
               type="button"
-              className="button"
+              className="glyph-button cut-round is-go"
+              aria-label={t("cut.ascentStay")}
               data-testid="cut-moment-go"
               onClick={props.onClose}
             >
-              {t("cut.ascentStay")}
+              <LineIcon name="map" />
             </button>
-            <button type="button" className="button button-quiet" onClick={props.onHome}>
-              {t("cut.ascentCell")}
+            <button
+              type="button"
+              className="glyph-button cut-round"
+              aria-label={t("cut.ascentCell")}
+              onClick={props.onHome}
+            >
+              <LineIcon name="position" />
             </button>
           </div>
         </>

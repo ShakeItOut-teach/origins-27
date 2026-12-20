@@ -47,6 +47,40 @@
   width: 100%;
 }
 
+/* Le seuil en icônes (ADR 0143) : la zone au-dessus et le bouton rond, puis ses chiffres. */
+.cut-seuil-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.cut-seuil-head h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.cut-round.is-go {
+  background: var(--white);
+  color: var(--on-light);
+}
+
+/* Le jour, la richesse et la garde d'une zone : une icône, un chiffre. */
+.cut-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: var(--space-1) 0 0;
+  font: 700 var(--font-size-3) var(--font-number);
+}
+
+.cut-facts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 .cut-kicker {
   display: inline-flex;
   align-items: center;
