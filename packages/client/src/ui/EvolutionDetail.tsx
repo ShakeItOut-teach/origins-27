@@ -3,8 +3,10 @@ import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { EvolutionId, Order } from "@o27/data";
 import { shortfalls } from "../game/missing";
-import { evolutionBlockReason, evolutionEffect, fillText } from "../game/researchTree";
-import { translate } from "../game/text";
+import { evolutionBlockReason, fillText } from "../game/researchTree";
+import { evolutionEffectFact } from "../game/statFacts";
+import { FactView } from "./FactView";
+import { formatDuration, translate } from "../game/text";
 import { tutorialText } from "../game/tutorial";
 import type { Lang } from "../game/text";
 import { CostLine } from "./CostLine";
@@ -36,19 +38,37 @@ export function EvolutionDetail({ state, lang, id, onOrder, onOpenStore }: Props
   });
   return (
     <TreeDetail title={translate(lang, `evolution.${id}.name`)} tag={tag} testId="evolution-detail">
-      <p className="tree-detail-effect">{evolutionEffect(state, lang, id)}</p>
+      <p className="tree-detail-effect">
+        <FactView fact={evolutionEffectFact(state, lang, id)} testId="evolution-effect" />
+      </p>
       {/* Le Plasmide manque, ou n'est pas assez haut : le refus nomme l'organite, en lien (ADR 0104). */}
-      {offer.blocked === "needsOrganelle" ? (
+      {offer.blocked === "needsOrganelle" && (
         <MissingBuildings lang={lang} missing={offer.missing} />
-      ) : (
-        blocked !== null && <p className="tree-detail-note">{blocked}</p>
       )}
-      {blocked === null && running !== null && (
+      {offer.blocked === "maxLevel" && blocked !== null && (
+        <FactView
+          fact={{ label: blocked, parts: [{ icon: { kind: "line", name: "done" } }] }}
+          className="tree-detail-note"
+        />
+      )}
+      {/* Celle-ci s'exprime : le temps qui reste. Une autre : le refus dit pourquoi (G-38). */}
+      {blocked === null && running !== null && running.evolution === id && (
+        <FactView
+          fact={{
+            label: translate(lang, "tree.state.running"),
+            parts: [
+              {
+                icon: { kind: "line", name: "time" },
+                text: formatDuration(running.endsAt - state.now, lang),
+              },
+            ],
+          }}
+          className="tree-detail-note"
+        />
+      )}
+      {blocked === null && running !== null && running.evolution !== id && (
         <p className="tree-detail-note">
-          {tutorialText(
-            translate(lang, running.evolution === id ? "tree.state.running" : "state.researching"),
-            (key) => translate(lang, key),
-          )}
+          {tutorialText(translate(lang, "state.researching"), (key) => translate(lang, key))}
         </p>
       )}
       {blocked === null && (

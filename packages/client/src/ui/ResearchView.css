@@ -14,7 +14,7 @@
 }
 
 /* Rien à montrer (la recherche militaire, sans aide) : l'en-tête ne prend aucune place. */
-.research-head:not(:has(.help-fold, .arrival-band)) {
+.research-head:not(:has(.help-fold, .arrival-band, .legend-button)) {
   display: contents;
 }
 
@@ -24,4 +24,12 @@
 
 .research-head > .arrival-band {
   flex: 1;
+}
+
+/* Accélérer : le verbe, puis ce que coûte et donne un accélérateur, en icônes (G-60). */
+.button.research-boost {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
 }

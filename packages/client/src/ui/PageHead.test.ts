@@ -94,7 +94,7 @@ describe("une page d'onglet commence par son contenu", () => {
     expect(heading(html)?.text).toBe(translate("fr", "view.rivals"));
   });
 
-  it("les évolutions : le titre caché, et le « ? » de l'aide toujours là", () => {
+  it("les évolutions : le titre caché, et le « ? » de la légende toujours là (G-60)", () => {
     const html = renderToStaticMarkup(
       createElement(ResearchView, {
         state: player(),
@@ -107,7 +107,7 @@ describe("une page d'onglet commence par son contenu", () => {
     );
     expect(html).not.toContain("Planche");
     expect(heading(html)?.text).toBe(translate("fr", "research.title.cell"));
-    expect(html).toContain('data-testid="help-fold"');
+    expect(html).toContain('data-testid="legend-open"');
   });
 
   it("le titre d'une page n'est dessiné nulle part : il est lu, pas vu", () => {

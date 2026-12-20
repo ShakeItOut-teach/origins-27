@@ -73,12 +73,12 @@ function expectFolded(html: string, key: TextKey): void {
 }
 
 describe("les rubriques d'évolution, leurs aides repliées", () => {
-  it("cellule, Plasmide bâti : sa règle est derrière le « ? », pas en clair dessous", () => {
+  it("cellule, Plasmide bâti : sa règle est sous la légende du « ? », pas en clair dessous (G-60)", () => {
     const html = page("cell", player(2));
-    expectFolded(html, "research.cell.text");
-    // Le nom vient de la clé de l'organite, jamais écrit en dur (G-34).
-    expect(html).toContain("Le niveau du Plasmide fixe");
-    expect(html).not.toContain("{o:");
+    // Un seul « ? » : celui de la légende des icônes, qui porte aussi la règle de la rubrique.
+    expect(html).toMatch(/<button[^>]*aria-expanded="false"[^>]*data-testid="legend-open"/);
+    expect(html).not.toContain('data-testid="help-fold"');
+    expect(copies(html, "research.cell.text")).toBe(0);
   });
 
   it("cellule sans Plasmide : pas de « ? », le refus nomme le Plasmide, en lien", () => {
