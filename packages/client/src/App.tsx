@@ -69,6 +69,11 @@ import { bannerLabel } from "./game/banner";
 import { BattleWindow } from "./ui/BattleWindow";
 import type { BattleReport } from "./game/reportText";
 import { CellStage } from "./ui/CellStage";
+import { GlyphClose } from "./ui/GlyphClose";
+import { LineFact } from "./ui/LineFact";
+import { SheetLevel } from "./ui/SheetLevel";
+import { SheetLegend } from "./ui/SlideParts";
+import { queuedHereFact } from "./game/cellFacts";
 import { CellSlots } from "./ui/CellSlots";
 import { canAfford } from "./game/afford";
 import { OrganelleOpener } from "./game/organelleOpener";
@@ -971,15 +976,9 @@ function OrganelleSheet({
           </span>
           <div>
             <h2>{t(`organelle.${id}.name`)}</h2>
-            {level > 0 && canUpgrade && (
-              <p className="sheet-level">
-                {t("label.level")} {level}
-              </p>
-            )}
+            {level > 0 && canUpgrade && <SheetLevel lang={lang} level={level} />}
           </div>
-          <button type="button" className="close" aria-label={t("action.close")} onClick={onClose}>
-            ×
-          </button>
+          <GlyphClose label={t("action.close")} onClose={onClose} />
         </div>
         {shape.roleFirst && <p className="sheet-role">{t(`organelle.${id}.role`)}</p>}
         {shape.full && (
@@ -998,10 +997,12 @@ function OrganelleSheet({
 
         {queuedHere.length > 0 && (
           <p className="sheet-note" data-testid="sheet-queued">
-            {t("queue.here").replace(
-              "{n}",
-              queuedHere.map((entry) => String(entry.toLevel)).join(", "),
-            )}
+            <LineFact
+              fact={queuedHereFact(
+                lang,
+                queuedHere.map((entry) => entry.toLevel),
+              )}
+            />
           </p>
         )}
         {queueOpen && busy && !queueHasRoom(state) && !maxed && (
@@ -1020,6 +1021,10 @@ function OrganelleSheet({
           />
         )}
         {!shape.roleFirst && <p className="sheet-role">{t(`organelle.${id}.role`)}</p>}
+        <SheetLegend
+          {...{ state, id, lang }}
+          shown={{ level: level > 0 && canUpgrade, offer: offersAction && !capped }}
+        />
       </div>
     </div>
   );

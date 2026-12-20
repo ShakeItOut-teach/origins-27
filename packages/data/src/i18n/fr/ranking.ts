@@ -55,7 +55,6 @@ export const frRanking = {
 
   "label.boost": "Accélérateur",
   "action.boost": "Accélérer de {t}",
-  "boost.left": "{n} en réserve",
   "boost.gained": "Accélérateur gagné",
   "boost.text": "{t} de moins sur un chantier ou sur une évolution.",
   "label.chests": "Coffres à ouvrir",

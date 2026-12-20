@@ -6,6 +6,7 @@ import { isLandRank } from "../game/landRank";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LandRankHint } from "./LandRankHint";
+import { LineIcon } from "./LineIcon";
 import { MissingHint } from "./MissingHint";
 import { SheetAction } from "./SheetAction";
 import { StorageHint } from "./StorageHint";
@@ -60,7 +61,8 @@ export function SheetOffer(props: Props) {
             data-testid="sheet-go-further"
             onClick={onGoFurther}
           >
-            {t("sheet.goFurther")} →
+            {t("sheet.goFurther")}
+            <LineIcon name="next" size={20} />
           </button>
         </p>
       )}
@@ -81,7 +83,8 @@ export function SheetOffer(props: Props) {
               onOpen("nucleus");
             }}
           >
-            {t("nucleus.open")} →
+            {t("nucleus.open")}
+            <LineIcon name="next" size={20} />
           </button>
         </p>
       )}

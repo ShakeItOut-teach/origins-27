@@ -1,9 +1,11 @@
 import type { PlayerState } from "@o27/core";
 import { RESOURCE_IDS } from "@o27/data";
 import type { ResourceId } from "@o27/data";
-import { formatAmount, formatDuration } from "../game/text";
+import { fillText } from "../game/researchTree";
+import { formatAmount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
+import { LineIcon } from "./LineIcon";
 
 interface Props {
   readonly state: PlayerState;
@@ -17,7 +19,10 @@ interface Props {
   readonly testId?: string;
 }
 
-/** Un prix : chaque ressource avec son signe ; celle qui manque se montre en garance. */
+/**
+ * Un prix, en icônes et en chiffres (G-60) : chaque ressource avec son signe, celle qui manque en
+ * garance ; la durée derrière le chronomètre. Chacun dit son nom aux lecteurs d'écran.
+ */
 export function CostLine({ state, cost, lang, durationMs, paidOnly, testId }: Props) {
   const shown = paidOnly === true ? RESOURCE_IDS.filter((key) => cost[key] > 0) : RESOURCE_IDS;
   return (
@@ -28,6 +33,11 @@ export function CostLine({ state, cost, lang, durationMs, paidOnly, testId }: Pr
           className={`cost${state.resources[key] < cost[key] ? " is-missing" : ""}`}
           data-testid={testId === undefined ? undefined : `${testId}-${key}`}
           data-missing={state.resources[key] < cost[key] ? "" : undefined}
+          role="img"
+          aria-label={fillText(translate(lang, "fact.amount"), {
+            what: translate(lang, `resource.${key}`),
+            n: formatAmount(cost[key], lang),
+          })}
         >
           <ResourceIcon id={key} />
           {formatAmount(cost[key], lang)}
@@ -37,7 +47,12 @@ export function CostLine({ state, cost, lang, durationMs, paidOnly, testId }: Pr
         <span
           className="cost cost-time"
           data-testid={testId === undefined ? undefined : `${testId}-time`}
+          role="img"
+          aria-label={fillText(translate(lang, "fact.duration"), {
+            d: formatDuration(durationMs, lang),
+          })}
         >
+          <LineIcon name="time" size={20} />
           {formatDuration(durationMs, lang)}
         </span>
       )}

@@ -56,7 +56,6 @@ export const enRanking = {
 
   "label.boost": "Booster",
   "action.boost": "Speed up by {t}",
-  "boost.left": "{n} in stock",
   "boost.gained": "Booster won",
   "boost.text": "{t} less on a worksite or an evolution.",
   "label.chests": "Chests to open",

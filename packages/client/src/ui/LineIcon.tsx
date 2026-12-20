@@ -120,6 +120,8 @@ const PATHS = {
   clock: [ring(12, 12, 8.5), "M12 7.5V12l3 2"],
   queue: ["M4 6.5h11M4 11.5h11M4 16.5h6", "M18 12v8M15.5 17.5L18 20l2.5-2.5"],
   remove: [ring(12, 12, 8.5), "M8 12h8"],
+  // Accélérer : deux chevrons qui filent (le même dessin que l’onglet Héros).
+  boost: ["M5 6l6 6-6 6M12 6l6 6-6 6"],
   // Les signes des ressources, les mêmes partout (G-09).
   sugar: ["M12 3l7.5 4.3v8.4L12 20l-7.5-4.3V7.3z", "M12 3v8.5l7.5 4.2M12 11.5l-7.5 4.2"],
   bricks: [

@@ -1,6 +1,5 @@
 /** Comfort texts (ADR 0082). */
 export const enComfort = {
-  "left.building": "Building · {d} · ends: {at}",
   "left.research": "Expressing: {name}, level {n} · {d} · ends: {at}",
   "gesture.queueIdleSeen": "“Nothing running” badge seen",
   "gesture.queueIdleFix": "“Nothing running” badge cleared during the visit",

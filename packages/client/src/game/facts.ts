@@ -46,7 +46,8 @@ export type FactLine =
   | "time"
   | "clock"
   | "queue"
-  | "remove";
+  | "remove"
+  | "boost";
 
 /** Une icône d'un fait : au trait, ou la gravure d'une cellule fille, de la Paroi, d'un organite. */
 export type FactIcon =
@@ -113,6 +114,7 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   clock: "legend.clock",
   queue: "legend.queue",
   remove: "legend.remove",
+  boost: "legend.boost",
 };
 
 const RESOURCES: readonly string[] = ["sugar", "bricks", "proteins"];

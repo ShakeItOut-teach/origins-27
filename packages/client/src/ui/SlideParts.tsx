@@ -5,6 +5,7 @@ import { createPart } from "../game/lazyPart";
 import type { NextStep as NextStepNow } from "./NextStep";
 import type { NucleusMenu as NucleusMenuNow } from "./NucleusMenu";
 import { OnDemand } from "./OnDemand";
+import type { SheetLegend as SheetLegendNow } from "./SheetLegend";
 import type { SlideLayer as SlideLayerNow } from "./SlideLayer";
 import type { SlideTable as SlideTableNow } from "./SlideTable";
 import type { SlideTools as SlideToolsNow } from "./SlideTools";
@@ -24,6 +25,8 @@ const nucleusMenu = createPart(() => import("./NucleusMenu").then((module) => mo
 const buildQueue = createPart(() => import("./BuildQueue").then((module) => module.BuildQueue));
 const nextStep = createPart(() => import("./NextStep").then((module) => module.NextStep));
 const cellLegend = createPart(() => import("./CellLegend").then((module) => module.CellLegend));
+
+const sheetLegend = createPart(() => import("./SheetLegend").then((module) => module.SheetLegend));
 
 const nothing = (): null => null;
 
@@ -60,4 +63,9 @@ export function BuildQueue(props: ComponentProps<typeof BuildQueueNow>) {
 /** Le « ? » de la Cellule et sa légende (G-60). */
 export function CellLegend(props: ComponentProps<typeof CellLegendNow>) {
   return <OnDemand part={cellLegend} props={props} still={nothing} />;
+}
+
+/** Le « ? » de la fiche d’un organite et sa légende (G-60). */
+export function SheetLegend(props: ComponentProps<typeof SheetLegendNow>) {
+  return <OnDemand part={sheetLegend} props={props} still={nothing} />;
 }

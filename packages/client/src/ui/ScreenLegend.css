@@ -1,0 +1,10 @@
+/* Le « ? » d'un écran, à droite ; sa légende prend toute la largeur de l'écran (G-60). */
+.screen-legend {
+  display: grid;
+  justify-items: end;
+  width: min(100%, 560px);
+}
+
+.screen-legend .legend {
+  justify-self: stretch;
+}

@@ -1,0 +1,50 @@
+/**
+ * La légende du « ? » de la fiche d'un organite (G-60) : chaque icône que la fiche montre, une
+ * fois, et aucune autre — son niveau, le chantier en cours et l'accélérateur, la file, le prix et
+ * la durée du prochain niveau. Calculée seulement quand on l'ouvre (F-16).
+ */
+import type { PlayerState } from "@o27/core";
+import { levelCost, levelDuration, plannedLevel } from "@o27/core";
+import type { OrganelleId } from "@o27/data";
+import { buildingFacts, costFacts, queuedHereFact } from "./cellFacts";
+import { factIcons, legendOf, line } from "./facts";
+import type { FactIcon, LegendEntry } from "./facts";
+import type { Lang } from "./text";
+
+/** Ce que la fiche montre, tel que la fiche l'a décidé (le moteur seul dit ce qui est possible). */
+export interface SheetShown {
+  readonly level: boolean;
+  readonly offer: boolean;
+}
+
+export function sheetLegend(
+  state: PlayerState,
+  id: OrganelleId,
+  lang: Lang,
+  shown: SheetShown,
+): LegendEntry[] {
+  const icons: (FactIcon | "level")[] = [];
+  if (shown.level) icons.push("level");
+  const building = state.construction?.organelle === id ? state.construction : null;
+  if (building !== null) {
+    icons.push(...factIcons(buildingFacts(lang, building.endsAt, state.now)));
+    if (state.boosts > 0) icons.push(line("boost"));
+  }
+  const queued = state.buildQueue.filter((entry) => entry.organelle === id);
+  if (queued.length > 0) {
+    icons.push(
+      ...factIcons([
+        queuedHereFact(
+          lang,
+          queued.map((entry) => entry.toLevel),
+        ),
+      ]),
+    );
+  }
+  if (shown.offer) {
+    const toLevel = plannedLevel(state, id) + 1;
+    icons.push(...factIcons(costFacts(lang, levelCost(state, id, toLevel))));
+    if (levelDuration(state, id, toLevel) > 0) icons.push(line("time"));
+  }
+  return legendOf(lang, icons);
+}

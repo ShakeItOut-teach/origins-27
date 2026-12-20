@@ -90,6 +90,7 @@ const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
   menuReset: "gesture.menuReset",
   slideFromTable: "gesture.slideFromTable",
   legendCell: "gesture.legendCell",
+  legendSheet: "gesture.legendSheet",
   cutMenu: "gesture.cutMenu",
   cutMenuTable: "gesture.cutMenuTable",
   cutMenuCut: "gesture.cutMenuCut",
