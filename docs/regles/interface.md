@@ -149,7 +149,7 @@ ordres est dans `data`.
 
 Un pictogramme dit un rôle. Les niveaux se voient. La cellule n'est jamais cachée. Un refus dit
 ce qui manque et où le trouver. Toute image, tout écran, tout texte suit
-`docs/identite/charte.md`, et d'abord ses **règles numérotées G-01 à G-59** (partie 13) : chacune
+`docs/identite/charte.md`, et d'abord ses **règles numérotées G-01 à G-60** (partie 13) : chacune
 dit « toujours » ou « jamais » et dit qui la vérifie. Une session qui touche à l'interface lit
 la charte avant d'écrire.
 

@@ -2,6 +2,7 @@ import type { ComponentProps } from "react";
 import type { AddressMoveSheet as AddressMoveNow } from "./AddressMoveSheet";
 import type { ApexAnnounceSheet as ApexAnnounceNow } from "./ApexAnnounceSheet";
 import type { ApexSheet as ApexSheetNow, MuseumSheet as MuseumSheetNow } from "./ApexSheets";
+import type { BattleSheet as BattleSheetNow } from "./BattleSheet";
 import type { CellCanvas as CellCanvasNow } from "../cell/CellCanvas";
 import type { CheatPanel as CheatPanelNow } from "./CheatPanel";
 import { createPart } from "../game/lazyPart";
@@ -32,6 +33,7 @@ const apexAnnounce = createPart(() =>
 );
 const apexSheet = createPart(() => import("./ApexSheets").then((module) => module.ApexSheet));
 const museumSheet = createPart(() => import("./ApexSheets").then((module) => module.MuseumSheet));
+const battleSheet = createPart(() => import("./BattleSheet").then((module) => module.BattleSheet));
 const cellCanvas = createPart(() =>
   import("../cell/CellCanvas").then((module) => module.CellCanvas),
 );
@@ -158,6 +160,11 @@ export function StatsPanel(props: ComponentProps<typeof StatsPanelNow>) {
 /** La fenêtre d'une sanction : elle ne sert qu'au joueur sanctionné (R-142d2). */
 export function SanctionSheet(props: ComponentProps<typeof SanctionSheetNow>) {
   return <OnDemand part={sanctionSheet} props={props} sheet />;
+}
+
+/** Le rapport entier d'un combat lu dans le fil de l'alliance (ADR 0144) : rare, chargé à la demande. */
+export function BattleSheet(props: ComponentProps<typeof BattleSheetNow>) {
+  return <OnDemand part={battleSheet} props={props} sheet />;
 }
 
 /** Le récit d'un combat, ouvert de sa carte ou du bilan du retour (ADR 0144). */

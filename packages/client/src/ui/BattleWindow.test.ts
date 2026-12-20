@@ -2,9 +2,15 @@ import { DAY_MS, createPlayer } from "@o27/core";
 import type { Battle, PlayerState } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { BattleReport } from "../game/reportText";
 import { BattleWindow } from "./BattleWindow";
+
+// Les deux fenêtres se chargent à la demande (F-15) : ici, tout de suite, pour lire leur choix.
+vi.mock("./OnDemandViews", async () => ({
+  BattleSheet: (await import("./BattleSheet")).BattleSheet,
+  StoryReader: (await import("./StoryReader")).StoryReader,
+}));
 
 /** Un combat ouvert hors des Récits (ADR 0144) : raconté seulement si le joueur en garde le rapport. */
 const SEASON = 1_800_000_000_000;

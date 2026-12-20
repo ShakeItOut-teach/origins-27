@@ -3,11 +3,23 @@ import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { useState } from "react";
 import { noteGesture } from "../game/gestures";
+import { factIcons, legendOf } from "../game/facts";
+import type { Fact } from "../game/facts";
 import { foeReports, groupHarvests, inTab } from "../game/journal";
+import {
+  harvestGroupHead,
+  reportAgo,
+  reportGains,
+  reportHead,
+  turnbackFact,
+} from "../game/reportFacts";
+import { spyFacts } from "../game/spyText";
 import type { JournalEntry, JournalTab } from "../game/journal";
 import type { BattleReport } from "../game/reportText";
-import { formatAway, translate } from "../game/text";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { FactView } from "./FactView";
+import { IconLegend, LegendButton, useLegend } from "./IconLegend";
 import { JournalRow, ReportGains } from "./JournalRow";
 import { SheetFrame } from "./SheetFrame";
 import type { StoryActions } from "./StoryNext";
@@ -15,6 +27,33 @@ import { StoryReader } from "./StoryReader";
 import "./Journal.css";
 
 const TABS: readonly JournalTab[] = ["all", "fights", "harvests"];
+
+/** Les faits que montre une ligne : la légende de la page nomme chaque icône vue (G-60). */
+function rowFacts(state: PlayerState, lang: Lang, entry: JournalEntry): Fact[] {
+  if (entry.kind === "harvests") {
+    const { sugar, bricks, proteins, lost } = entry;
+    const total: Report = {
+      at: 0,
+      kind: "harvest",
+      won: true,
+      who: "",
+      troops: 0,
+      sugar,
+      bricks,
+      proteins,
+      lost,
+    };
+    return [harvestGroupHead(lang, entry.reports.length), ...reportGains(lang, total)];
+  }
+  const report = entry.report;
+  const why = turnbackFact(lang, report);
+  return [
+    reportHead(lang, state, report),
+    ...reportGains(lang, report),
+    ...(why === null ? [] : [why]),
+    ...spyFacts(lang, report),
+  ];
+}
 
 interface Props extends Omit<StoryActions, "onFoe"> {
   readonly state: PlayerState;
@@ -44,6 +83,8 @@ export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) 
     noteGesture("reportsFoe");
   };
   const row = { state, lang, onRead: setOpen, ...(foe === null ? { onFoe } : {}) };
+  const legend = useLegend();
+  const icons = factIcons(entries.flatMap((entry) => rowFacts(state, lang, entry)));
   return (
     <SheetFrame
       title={t("label.reports")}
@@ -51,23 +92,27 @@ export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) 
       closeLabel={t("action.close")}
       onClose={onClose}
     >
-      <div className="rank-tabs" role="tablist">
-        {TABS.map((id) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={tab === id}
-            className={`rank-tab${tab === id ? " is-on" : ""}`}
-            data-testid={`journal-tab-${id}`}
-            onClick={() => {
-              setTab(id);
-            }}
-          >
-            {t(`reports.${id}`)}
-          </button>
-        ))}
+      <div className="story-tabs">
+        <div className="rank-tabs" role="tablist">
+          {TABS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              className={`rank-tab${tab === id ? " is-on" : ""}`}
+              data-testid={`journal-tab-${id}`}
+              onClick={() => {
+                setTab(id);
+              }}
+            >
+              {t(`reports.${id}`)}
+            </button>
+          ))}
+        </div>
+        {icons.length > 0 && <LegendButton legend={legend} label={t("legend.open")} />}
       </div>
+      <IconLegend legend={legend} label={t("legend.title")} entries={legendOf(lang, icons)} />
       {foe !== null && (
         <div className="story-foe-bar" data-testid="journal-foe-bar">
           <strong>{rivalName(state, foe) || t("reports.someone")}</strong>
@@ -141,12 +186,8 @@ function HarvestGroup({ state, lang, group, onRead }: GroupProps) {
   return (
     <li className="story-row is-harvest story-group" data-testid="journal-group">
       <span className="story-row-text">
-        <strong className="story-row-title">
-          {t("reports.harvestGroup").replace("{n}", String(group.reports.length))}
-        </strong>
-        <span className="story-row-time">
-          {t("reports.ago").replace("{t}", formatAway(state.now - latest, lang))}
-        </span>
+        <FactView className="story-row-title" fact={harvestGroupHead(lang, group.reports.length)} />
+        <FactView className="story-row-time" fact={reportAgo(lang, state, latest)} />
         <ReportGains report={total} lang={lang} />
       </span>
       <button

@@ -6,7 +6,7 @@ refonte (`refonte-ux\v3\`, hors du dépôt), puis imposée à tout le jeu le 19/
 **Tout ce qui se voit dans le jeu suit cette charte.** La page de présentation et le film gardent
 l'Atlas jusqu'à leur refonte (voir G-39).
 
-**Les règles strictes sont à la partie 13 (G-01 à G-59).** Chacune dit « toujours » ou « jamais »
+**Les règles strictes sont à la partie 13 (G-01 à G-60).** Chacune dit « toujours » ou « jamais »
 et comment elle se vérifie ; un changement qui en enfreint une ne sort pas.
 
 ## 1. L'idée, en une phrase
@@ -466,6 +466,7 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
 | Silhouettes des cellules filles        | `packages/client/src/game/glyphsTroops*.ts`, montrées par `ui/TroopGlyph.tsx` (ADR 0107)              |
 | Signes du Centrosome                   | `packages/client/src/game/glyphsTroopStats.ts`, montrés par `ui/TroopFigure.tsx` (ADR 0131)           |
 | Les récits (rapports en quatre images) | `packages/client/src/ui/StoryReader.tsx`, `ui/StoryScene.tsx`, réglés par `game/story.ts` (ADR 0144)  |
+| Rapports en icônes, légende du « ? »   | `packages/client/src/game/facts.ts`, `ui/FactView.tsx`, `ui/IconLegend.tsx` (ADR 0146, G-60)          |
 | Cellules filles en route sur la carte  | `packages/client/src/ui/TroopMarch.tsx`, réglées par `game/troopMarch.ts` (ADR 0107)                  |
 | Outils de gravure                      | `scripts/identite/`                                                                                   |
 | Figures des lignées d'APEX (jeu)       | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)             |
@@ -502,7 +503,7 @@ fabrique (ADR 0118) : un texte changé dans le jeu demande de relancer le script
 - La page de présentation, le film et les images pour les réseaux gardent l'Atlas (papier,
   Spectral) jusqu'à leur refonte, à faire après celle du jeu (G-39).
 
-## 13. Les règles strictes (G-01 à G-59)
+## 13. Les règles strictes (G-01 à G-60)
 
 Demande du propriétaire du 13/12/2026 : « Il faut une charte graphique qui, malgré les compactages,
 reste et soit utilisés. […] il me faut des règles strictes et bonnes pour notre jeu » (ADR 0100).
@@ -590,6 +591,25 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-09 — Toujours les mêmes signes de ressource.** L'hexagone du sucre, les briques, les grains
   des protéines et l'éclair de l'énergie, au trait, sont les mêmes dans la pastille, le coût, le
   gain, le grain qui vole et la fiche. — _Machine, à construire (un seul fichier les dessine)._
+- **G-60 — Toujours une icône et son chiffre à la place d'une phrase, dans un rapport** (ADR 0146).
+  Le propriétaire, le 20/12/2026 : « Pour les rapports et en règle générale, on doit mettre des
+  icônes à la place des mots. Un petit point d'interrogation pour que les gens comprennent ce que
+  sont tous ces icônes (au cas où) et les chiffres et basta. Ça laisse de la place et c'est plus
+  simple. Notre design est bien plus épuré ». Un rapport (la liste des Récits, les quatre images
+  d'un récit, son détail chiffré, la fiche entière d'un combat, l'espionnage) montre des icônes et
+  des chiffres, jamais une phrase : la sorte du rapport et son issue, les forces, l'écart, les
+  cellules filles parties et perdues, le butin, le héros et ce qu'il a ajouté, le niveau de la
+  Paroi, ce que la sonde a vu ; les titres des images sont des icônes. Restent écrits : les noms
+  propres (un rival, un héros), les onglets et les boutons d'action (un verbe, G-14). Chaque fait
+  garde sa phrase entière pour les lecteurs d'écran (`aria-label`), jamais affichée. Un « ? »
+  discret, bouton icône, ouvre sur place la légende de toutes les icônes de l'écran, et d'aucune
+  autre ; ce n'est pas une fenêtre de plus (G-18) : Échap la referme et rend le focus au « ? ». Les
+  icônes sont celles de `ui/LineIcon.tsx` et les gravures du monde (cellules filles, Paroi) ; une
+  icône d'interface n'est jamais posée dans le monde (G-01). Rien ne disparaît : chaque chiffre
+  d'avant reste. « En règle générale » : les autres écrans y viendront avec le lot qui les refait.
+  — _Machine (`game/facts.test.ts` : à l'écran, un chiffre ou un nom propre, jamais un mot ; la
+  légende nomme chaque icône vue, une fois ; `ui/JournalSheet.test.ts` : la phrase n'est qu'en
+  `aria-label`) ; Gardien (le reste, sur les captures)._
 
 ### Boutons
 
