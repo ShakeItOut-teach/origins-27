@@ -170,6 +170,8 @@ export const GESTURES = [
   "legendHeroSheet",
   "legendCapsule",
   "legendResearch",
+  // La légende d’« À savoir », les faits d’un tuto de l’arrivée (ADR 0147).
+  "legendKnow",
   "slideArrange",
   "slideMove",
   "slideWash",

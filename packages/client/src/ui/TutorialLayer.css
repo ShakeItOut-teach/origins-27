@@ -134,6 +134,16 @@ body:has(.veil) .tuto-know {
   color: var(--verdigris);
 }
 
+/* Ce qu’il faut savoir, en icônes et en chiffres (G-60, ADR 0147), le « ? » au bout de la ligne. */
+.tuto-facts {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  align-items: center;
+  margin: 0;
+}
+
 .tuto-know-text {
   margin: 0;
   font-size: var(--font-size-4);

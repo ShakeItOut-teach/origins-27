@@ -4,12 +4,10 @@ import type { frTutorials } from "../fr/tutorials";
 export const enTutorials = {
   "tuto.kicker": "Ch. {n} · Goal",
   "tuto.skip": "Skip",
-  "tuto.done": "✓ Done · Good to know",
+  "tuto.done": "Done · Good to know",
   "tuto.gotIt": "Got it",
   "tuto.steps": "Step {n} of {m}",
   "tuto.taps": "{n} / {m}",
-  "tuto.markDone": "●",
-  "tuto.markLeft": "○",
 
   "stats.tutorials.title": "Tutorials (30 days)",
   "stats.tutorials.text": "Each tutorial: started, finished, skipped.",
@@ -47,11 +45,10 @@ export const enTutorials = {
 
   "tuto.Harvest.title": "Harvesting",
   "tuto.Harvest.goal": "Tap the cell: harvest {harvests} times.",
-  "tuto.Harvest.know": "Each tap harvests {r:sugar}, your cell’s fuel.",
+  "tuto.Harvest.know": "{r:sugar}, your cell’s fuel.",
   "tuto.Heroes.title": "Your first heroes",
   "tuto.Heroes.goal": "Open your arrival chests, in Heroes.",
-  "tuto.Heroes.know":
-    "One hero leads the attack, another guards the cell. Its bonus is known in advance.",
+  "tuto.Heroes.know": "Their bonus counts in every fight, known in advance.",
   "tuto.Build.title": "Building an organelle",
   "tuto.Build.goal": "Build your first organelle.",
   "tuto.Build.know":
@@ -172,4 +169,14 @@ export const enTutorials = {
   "tuto.Museum.title": "The Museum",
   "tuto.Museum.goal": "Open the Museum.",
   "tuto.Museum.know": "At season’s end, your species enters it as it is. Your plates remain.",
+  // “Good to know” in icons and numbers (G-60, ADR 0147).
+  "know.tapFact": "Each tap: +{n} {r}",
+  "know.heroesFact": "{n} heroes this season",
+  "know.slotsFact": "One hero in attack, one in defence",
+  "know.buildFact": "{n} building at a time",
+  "know.legendHeroes": "The heroes of the season",
+  "know.legendAttack": "The attack hero’s place",
+  "know.legendDefense": "The defence hero’s place",
+  "know.legendBuild": "Buildings at the same time",
+  "gesture.legendKnow": "“Good to know” legend opened",
 } as const satisfies Record<keyof typeof frTutorials, string>;

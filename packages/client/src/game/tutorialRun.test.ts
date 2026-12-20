@@ -6,7 +6,7 @@ import type { TutorialMemory } from "./tutorial";
 import type { GameEvent } from "@o27/core";
 import {
   advance,
-  bandMarks,
+  bandStep,
   bandOf,
   chapterNumeral,
   closeKnow,
@@ -25,7 +25,8 @@ import {
 } from "./tutorialRun";
 import type { Scene } from "./tutorialRun";
 
-const none: TutorialMemory = { done: new Set(), skipped: new Set() };
+/** Les coffres d'arrivée déjà ouverts : le tuto de la récolte vient ensuite (ADR 0147). */
+const none: TutorialMemory = { done: new Set(["Heroes"]), skipped: new Set() };
 const harvests = TUTORIAL_VALUES.harvests ?? 1;
 const scene = (over: Partial<Scene> = {}): Scene => ({
   tier: 0,
@@ -278,15 +279,12 @@ describe("un toucher", () => {
   });
 });
 
-describe("les signes du bandeau", () => {
-  it("un signe par geste, plein s'il est fait ; le geste en cours, jamais au-delà du dernier", () => {
+describe("le geste en cours, au bandeau", () => {
+  it("le geste en cours sur leur nombre, jamais au-delà du dernier", () => {
     const band = { id: "Build" as const, chapter: 1, done: 1, total: 3, taps: null };
-    expect(bandMarks(band, { done: "x", left: "o" })).toEqual({ marks: "xoo", step: 2 });
-    expect(bandMarks({ ...band, done: 3 }, { done: "x", left: "o" })).toEqual({
-      marks: "xxx",
-      step: 3,
-    });
-    expect(bandMarks({ ...band, done: 4 }, { done: "x", left: "o" }).marks).toBe("xxxx");
+    expect(bandStep(band)).toEqual({ step: 2, total: 3 });
+    expect(bandStep({ ...band, done: 3 })).toEqual({ step: 3, total: 3 });
+    expect(bandStep({ ...band, done: 4 })).toEqual({ step: 3, total: 3 });
   });
 });
 

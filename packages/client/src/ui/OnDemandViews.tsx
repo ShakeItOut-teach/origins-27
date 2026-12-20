@@ -9,6 +9,7 @@ import { createPart } from "../game/lazyPart";
 import type { GazetteSheet as GazetteSheetNow } from "./GazetteSheet";
 import type { HeroesView as HeroesViewNow } from "./HeroesView";
 import type { JournalSheet as JournalSheetNow } from "./JournalSheet";
+import type { KnowFacts as KnowFactsNow } from "./KnowFacts";
 import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
 import type { OceanCut as MapViewNow } from "./OceanCut";
 import type { MutationChoice as MutationChoiceNow } from "./MutationChoice";
@@ -46,6 +47,7 @@ const heroesView = createPart(() => import("./HeroesView").then((module) => modu
 const journalSheet = createPart(() =>
   import("./JournalSheet").then((module) => module.JournalSheet),
 );
+const knowFacts = createPart(() => import("./KnowFacts").then((module) => module.KnowFacts));
 const linkArrival = createPart(() =>
   import("./LinkArrivalSheet").then((module) => module.LinkArrivalSheet),
 );
@@ -182,4 +184,12 @@ export function TournamentSection(props: ComponentProps<typeof TournamentSection
 /** L'onglet Héros et ses styles (ADR 0139) : ils ne sont pas du premier chargement. */
 export function HeroesView(props: ComponentProps<typeof HeroesViewNow>) {
   return <OnDemand part={heroesView} props={props} />;
+}
+
+/**
+ * Les faits d'« À savoir » (ADR 0147) : rien ne se montre pendant qu'ils arrivent, ni s'ils ne
+ * viennent pas ; la phrase du tuto reste, elle dit déjà l'essentiel.
+ */
+export function KnowFacts(props: ComponentProps<typeof KnowFactsNow>) {
+  return <OnDemand part={knowFacts} props={props} still={() => null} />;
 }

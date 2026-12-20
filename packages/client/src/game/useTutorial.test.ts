@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TUTORIALS_KEY } from "./tutorial";
+import { fillText } from "./researchTree";
 import { translate } from "./text";
 import { openSession } from "./tutorialRun";
 import { useTutorial } from "./useTutorial";
@@ -84,7 +85,9 @@ describe("la couche des tutos", () => {
   });
 
   it("rien quand aucun tuto ne tourne", () => {
-    expect(renderToStaticMarkup(createElement(TutorialLayer, { t, view: view({}) }))).toBe("");
+    expect(
+      renderToStaticMarkup(createElement(TutorialLayer, { t, lang: "fr", view: view({}) })),
+    ).toBe("");
   });
 
   it("l'objectif : chapitre, gestes, objectif, « Passer »", () => {
@@ -98,7 +101,8 @@ describe("la couche des tutos", () => {
     );
     expect(html).toContain('data-testid="tuto-band"');
     expect(html).toContain("II");
-    expect(html).toContain(t("tuto.markDone") + t("tuto.markLeft") + t("tuto.markLeft"));
+    expect(html).toContain(fillText(t("tuto.taps"), { n: 2, m: 3 }));
+    expect(html).not.toMatch(/[●○✓]/u);
     expect(html).toContain(t("tuto.Build.goal"));
     expect(html).toContain('data-testid="tuto-skip"');
     expect(html).not.toContain('data-testid="tuto-skip-all"');
@@ -122,6 +126,7 @@ describe("la couche des tutos", () => {
   it("ni anneau ni flèche dessinés à part (ADR 0092) ; « À savoir » une fois fini", () => {
     const html = renderToStaticMarkup(
       createElement(TutorialLayer, {
+        lang: "fr",
         t,
         view: view({
           session: { ...idle, know: { id: "Build", shownAt: 0 } },
@@ -139,6 +144,7 @@ describe("la couche des tutos", () => {
   it("la récompense sous « À savoir » : seulement les ressources reçues", () => {
     const html = renderToStaticMarkup(
       createElement(TutorialLayer, {
+        lang: "fr",
         t,
         view: view({
           session: { ...idle, know: { id: "Build", shownAt: 0 } },

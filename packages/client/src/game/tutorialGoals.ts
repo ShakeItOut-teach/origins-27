@@ -6,6 +6,7 @@
  * but (le bouton d'une autre fiche) ne le valide pas. Aucune règle ici : on lit l'état.
  */
 import type { PlayerState } from "@o27/core";
+import { HEROES } from "@o27/data";
 import type { OrganelleId, TutorialId } from "@o27/data";
 
 /** L'organite est bâti au moins à ce niveau, en chantier, ou en file. */
@@ -25,6 +26,8 @@ const anyTroop = (state: PlayerState): boolean =>
  * l'expiration. Une sonde envoyée, même perdue, le finit par son événement (`DONE_BY`).
  */
 const GOALS: Partial<Readonly<Record<TutorialId, (state: PlayerState) => boolean>>> = {
+  // Un coffre d’arrivée ouvert, d’où qu’on l’ait ouvert (ADR 0147).
+  Heroes: (state) => state.heroes.arrival < HEROES.arrivalChests,
   Build: (state) =>
     state.counters.organellesBuilt > 0 ||
     state.construction !== null ||

@@ -264,16 +264,12 @@ export function chapterNumeral(chapter: number): string {
   return roman(chapter + 1);
 }
 
-/** Les signes du bandeau : un par geste, plein s'il est fait ; et le geste en cours, pour la lecture à voix haute. */
-export function bandMarks(
-  band: Band,
-  signs: { readonly done: string; readonly left: string },
-): { readonly marks: string; readonly step: number } {
-  const left = Math.max(0, band.total - band.done);
-  return {
-    marks: signs.done.repeat(band.done) + signs.left.repeat(left),
-    step: Math.min(band.done + 1, band.total),
-  };
+/**
+ * Le geste en cours et leur nombre, pour le bandeau : « 2 / 3 », des chiffres et pas des signes
+ * dessinés (G-03, G-60) ; jamais au-delà du dernier.
+ */
+export function bandStep(band: Band): { readonly step: number; readonly total: number } {
+  return { step: Math.min(band.done + 1, band.total), total: band.total };
 }
 
 /** L'écran est-il libre pour qu'un tuto commence ? Une fiche ouverte (un voile) le fait attendre, sauf le choix d'une mutation. */

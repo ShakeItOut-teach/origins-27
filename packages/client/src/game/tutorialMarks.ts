@@ -69,6 +69,8 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   crisis: id("crisis-strip"),
   // Le bouton de la crise est rangé dans le repère « Alertes », dans la barre du haut (ADR 0085, ADR 0128).
   alerts: id("rail-alerts"),
+  // « Ouvrir les 10 » : les coffres d’arrivée, dans Héros (ADR 0147).
+  heroOpen: id("hero-open-many"),
 };
 
 /** L'onglet et la rubrique de chaque endroit des tutos. */
