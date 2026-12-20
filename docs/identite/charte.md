@@ -335,7 +335,10 @@ lit (niveau, minuteur, « en file », le nom de l'organite visé) est une étiqu
   droit (la distance à votre cellule, en cases), jamais une ligne tirée sur l'eau. Une case marquée
   est un cercle pointillé, une arrivée un cercle plein, au trait, avec ses coordonnées sur une
   étiquette.
-- **De loin**, un être n'est plus qu'un point de sa couleur ; les cartes et les décors se taisent.
+- **De loin**, la carte montre tout l'océan (ADR 0143) : un être n'est plus qu'un point de sa
+  couleur, dont la forme dit le camp (un rond pour le monde, un losange pour un autre joueur, un
+  anneau pour un allié) ; trop serrés, les points se regroupent en une pastille qui dit combien ils
+  sont, sans qu'aucun ne disparaisse. Les cartes et les décors se taisent.
 
 **Une planche d'APEX** porte toujours : un numéro (« Pl. I »), le nom en titre, le
 nom latin en italique, la figure principale, et les faits réels (époque, âge, longueur). La
@@ -653,11 +656,15 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   ouverte attend son tour (la file des combats, des coffres, des tutos). Une fiche ouverte se ferme
   avant qu'une autre s'ouvre. — _Gardien._
 - **G-19 — Jamais une action qu'on ne trouve que par un geste caché** (appui long, glisser, double
-  toucher). L'appui long montre le nom d'une icône ; sur la lame seulement, il soulève un organite
-  et, sur le noyau, ouvre le menu de la lame (ADR 0137) : « Voir en tableau », « Changer les
-  couleurs des organites », « Changer le fond de la lame », « Remettre en place ». Là, une ligne
-  sous la lame l'explique tant qu'il n'a pas servi, et le clavier y mène aussi (les flèches, la
-  touche Menu). — _Gardien._
+  toucher). L'appui long montre le nom d'une icône ; il ne fait rien d'autre, sauf à deux endroits.
+  Sur la lame, il soulève un organite et, sur le noyau, ouvre le menu de la lame (ADR 0137) :
+  « Voir en tableau », « Changer les couleurs des organites », « Changer le fond de la lame »,
+  « Remettre en place ». Sur la carte (ADR 0143, le propriétaire le 20/12/2026 : « j'aime l'idée
+  de l'appuie long ! »), sur votre cellule, il ouvre le menu de la carte (le tableau, la coupe,
+  déménager) ; sur l'eau, il propose de déménager sur cette case. À ces deux endroits, une ligne
+  l'explique tant qu'il n'a pas servi, et un autre chemin y mène aussi : le clavier sur la lame
+  (les flèches, la touche Menu) ; sur la carte, le clic droit et la touche Menu pour le menu,
+  « Aller à » et la case marquée pour déménager. — _Gardien._
 - **G-20 — Toujours le coût avant l'action** : le signe de la ressource et son chiffre sont sur le
   bouton ou juste au-dessus, en corail s'il manque. — _Gardien._
 

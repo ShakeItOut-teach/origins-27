@@ -75,7 +75,7 @@ const art = (name: string): string => `/monde/${name}.webp`;
 const rest = (state: PlayerState, id: string): number =>
   Math.max(0, (state.placeReadyAt[id] ?? 0) - state.now);
 
-function sideOf(state: PlayerState, rival: Rival): CutSide {
+export function sideOf(state: PlayerState, rival: Rival): CutSide {
   if (isAlly(state, rival)) return "ally";
   return rival.human ? "pvp" : "pve";
 }
@@ -118,6 +118,20 @@ function dropTargets(state: PlayerState, show: CutShow): CutTarget[] {
   return found;
 }
 
+/** Les gisements qu'on peut récolter : de votre zone ou d'en dessous, pas encore vidés. */
+export function openDeposits(state: PlayerState): Deposit[] {
+  return playerDeposits(state, state.now).filter(
+    (deposit) =>
+      deposit.zone <= state.zone &&
+      depositLeft(deposit, state.taken, state.now, othersTaken(state, deposit.id)) > 0,
+  );
+}
+
+/** Les prédateurs de votre zone ou d'en dessous. */
+export function zonePredators(state: PlayerState): Predator[] {
+  return oceanPredators(state.worldSeed, state.now).filter((p) => p.zone <= state.zone);
+}
+
 function oceanTargets(state: PlayerState, show: CutShow, limits: CutLimits): CutTarget[] {
   const found: CutTarget[] = [];
   const rivals = [...oceanRivals(state)].sort((a, b) => a.steps - b.steps).slice(0, limits.rival);
@@ -132,12 +146,7 @@ function oceanTargets(state: PlayerState, show: CutShow, limits: CutLimits): Cut
       restingMs: rest(state, rival.id),
     });
   }
-  const open = playerDeposits(state, state.now).filter(
-    (deposit) =>
-      deposit.zone <= state.zone &&
-      depositLeft(deposit, state.taken, state.now, othersTaken(state, deposit.id)) > 0,
-  );
-  for (const deposit of nearest(state, open, limits.deposit)) {
+  for (const deposit of nearest(state, openDeposits(state), limits.deposit)) {
     found.push({
       kind: "deposit",
       deposit,
@@ -150,8 +159,7 @@ function oceanTargets(state: PlayerState, show: CutShow, limits: CutLimits): Cut
     });
   }
   if (!show.predators) return found;
-  const near = oceanPredators(state.worldSeed, state.now).filter((p) => p.zone <= state.zone);
-  for (const predator of nearest(state, near, limits.predator)) {
+  for (const predator of nearest(state, zonePredators(state), limits.predator)) {
     found.push({
       kind: "predator",
       predator,

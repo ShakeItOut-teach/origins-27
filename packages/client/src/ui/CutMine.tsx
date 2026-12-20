@@ -10,6 +10,8 @@ import type { IconLine } from "../game/cutText";
 import type { ZoomLevel } from "../game/cutZoom";
 import type { Lang } from "../game/text";
 import type { CutOpen } from "./CutSheets";
+import type { Being } from "../game/cutCrowd";
+import { CutCrowd } from "./CutCrowd";
 import { CutTrips } from "./CutTrips";
 import { CutYou } from "./CutYou";
 
@@ -20,6 +22,7 @@ interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly placed: readonly CutPlaced[];
+  readonly beings: readonly Being[];
   readonly trips: readonly CutTrip[];
   readonly onOpen: (open: CutOpen) => void;
   readonly onHome: () => void;
@@ -39,53 +42,48 @@ export function CutMine(props: Props) {
   const spots = new Map(placed.map((entry) => [entry.target.id, px(entry.at)]));
   return (
     <>
-      {placed.map(({ target }) => {
-        const spot = spots.get(target.id);
-        if (spot === undefined) return null;
-        const name = targetName(target, lang);
-        const trip = props.trips.find((entry) => entry.target === target.id);
-        const look = `cut-target is-${target.side}${target.restingMs > 0 ? " is-resting" : ""}${trip ? " is-aimed" : ""}`;
-        if (level === "far") {
+      {level === "far" && <CutCrowd frame={frame} k={k} beings={props.beings} />}
+      {level !== "far" &&
+        placed.map(({ target }) => {
+          const spot = spots.get(target.id);
+          if (spot === undefined) return null;
+          const name = targetName(target, lang);
+          const trip = props.trips.find((entry) => entry.target === target.id);
+          const look = `cut-target is-${target.side}${target.restingMs > 0 ? " is-resting" : ""}${trip ? " is-aimed" : ""}`;
           return (
-            <span key={target.id} className={look} style={spotStyle(spot)} aria-hidden="true">
-              <span className="cut-ring" />
-            </span>
+            <button
+              key={target.id}
+              type="button"
+              className={look}
+              style={spotStyle(spot)}
+              aria-label={targetVoice(name, target, lang)}
+              data-testid={`cut-target-${target.kind}`}
+              data-id={target.id}
+              onClick={() => {
+                props.onOpen({ type: "target", id: target.id });
+              }}
+            >
+              <span className="cut-ring" aria-hidden="true">
+                <img src={target.art} alt="" draggable={false} />
+              </span>
+              {level === "mid" && (
+                <span className="cut-side-mark" aria-hidden="true">
+                  <LineIcon name={SIDE_ICONS[target.side]} size={20} />
+                </span>
+              )}
+              {level === "near" && (
+                <span className="cut-label" aria-hidden="true">
+                  <LineIcon name={SIDE_ICONS[target.side]} size={20} className="cut-side-icon" />
+                  {name}
+                  {target.kind === "predator" && (
+                    <b className="cut-level">{String(target.predator.level + 1)}</b>
+                  )}
+                  <TargetLine line={targetLine(target, undefined, lang)} />
+                </span>
+              )}
+            </button>
           );
-        }
-        return (
-          <button
-            key={target.id}
-            type="button"
-            className={look}
-            style={spotStyle(spot)}
-            aria-label={targetVoice(name, target, lang)}
-            data-testid={`cut-target-${target.kind}`}
-            data-id={target.id}
-            onClick={() => {
-              props.onOpen({ type: "target", id: target.id });
-            }}
-          >
-            <span className="cut-ring" aria-hidden="true">
-              <img src={target.art} alt="" draggable={false} />
-            </span>
-            {level === "mid" && (
-              <span className="cut-side-mark" aria-hidden="true">
-                <LineIcon name={SIDE_ICONS[target.side]} size={20} />
-              </span>
-            )}
-            {level === "near" && (
-              <span className="cut-label" aria-hidden="true">
-                <LineIcon name={SIDE_ICONS[target.side]} size={20} className="cut-side-icon" />
-                {name}
-                {target.kind === "predator" && (
-                  <b className="cut-level">{String(target.predator.level + 1)}</b>
-                )}
-                <TargetLine line={targetLine(target, undefined, lang)} />
-              </span>
-            )}
-          </button>
-        );
-      })}
+        })}
       <CutYou {...props} spot={you} />
       <CutTrips trips={props.trips} lang={lang} you={you} placed={spots} />
     </>

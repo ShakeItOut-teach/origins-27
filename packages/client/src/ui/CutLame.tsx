@@ -2,6 +2,7 @@ import type { PlayerState } from "@o27/core";
 import { useRef } from "react";
 import { planeSize, pxPlane, toCell } from "../game/cutLayout";
 import type { Point } from "../game/cutLayout";
+import type { Being } from "../game/cutCrowd";
 import type { CutScene } from "../game/cutScene";
 import { zoomLevel } from "../game/cutZoom";
 import { useWaterHold } from "../game/useWaterHold";
@@ -14,6 +15,8 @@ import type { CutOpen } from "./CutSheets";
 interface Props {
   readonly scene: CutScene;
   readonly k: number;
+  /** Dézoomée : tous les êtres de l'océan. */
+  readonly beings: readonly Being[];
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly world: boolean;

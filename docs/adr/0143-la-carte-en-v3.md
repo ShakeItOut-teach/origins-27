@@ -84,7 +84,7 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
     1. **Zoom et pincement** (`game/cutZoom.ts`, `game/useCutView.ts`) : deux doigts, Ctrl et la
        molette, les touches + et −, et deux boutons ronds aux bouts de la jauge. Un doigt fait
        défiler dans les deux sens. Le point sous les doigts reste sous les doigts. De près,
-       gravures et noms ; plus loin, les gravures seules ; de loin, des points, et la ligne
+       gravures et noms ; plus loin, les gravures seules ; de loin, tout l'océan en points (point 17), et la ligne
        d'astuce dit « Agrandissez pour toucher un organisme ou un gisement. ».
     2. **La règle** (`ui/CutRuler.tsx`) : au bord haut et au bord droit, des crans et des nombres
        qui disent la distance à votre cellule, en cases, recalculés à chaque zoom (pas de 2, 5, 10,
@@ -163,6 +163,20 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
     (`cutMenu`, `cutMenuTable`, `cutMenuCut`, `cutMenuMove`, `cutTableSort`,
     `cutTableTarget`, `forecastJust`, `forecastAdd`, `forecastSpy`, `cutPickCell`), à côté
     de « Aller à » (`goTo`) et des calques (`mapFilter`).
+16. **L'appui long sur la carte** (le propriétaire, le 20/12/2026 : « j'aime l'idée de l'appuie
+    long ! ») : sur votre cellule, il ouvre le menu de la carte ; sur l'eau, il propose de
+    déménager sur cette case. La règle G-19 de la charte s'élargit à la carte : une ligne d'astuce
+    le dit tant qu'il n'a pas servi, et un autre chemin y mène (le clic droit et la touche Menu
+    pour le menu ; « Aller à » et la case marquée pour déménager).
+17. **Tout l'océan, dézoomé** (le propriétaire, le 20/12/2026 : « tout l'océan dezoomé ») : de
+    près et un peu plus loin, la coupe garde sa vue allégée (`CUT_LIMITS` : 4 rivaux, 2
+    gisements, 1 prédateur, et les cibles de vos sorties). Dézoomée, elle montre tous les êtres de
+    l'océan, chacun à sa vraie case (`game/cutCrowd.ts`, `ui/CutCrowd.tsx`) : un point dont la
+    forme dit le camp. Trop serrés pour se lire, ils se regroupent en une pastille qui dit combien
+    ils sont, avec la forme du camp quand tous en sont ; aucun n'est retiré, et deux points restent
+    à 36 points d'écran au moins l'un de l'autre (vérifié par un test sur l'océan entier). La
+    liste n'est calculée qu'à ce zoom, et le regroupement qu'au changement de zoom (F-16) : un
+    millier d'êtres donne quelques centaines de points.
 
 ## Ce qui disparaît
 

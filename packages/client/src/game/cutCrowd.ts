@@ -1,0 +1,113 @@
+/**
+ * Tout l'océan, de loin (ADR 0143, le propriétaire le 20/12/2026 : « tout l'océan dezoomé ») : de
+ * près, la coupe garde ses quelques cibles les plus proches ; dézoomée, elle montre tous les êtres
+ * de l'océan, chacun à sa vraie case. Trop serrés pour se lire, ils se regroupent en un point qui
+ * dit combien ils sont : aucun n'est retiré, et deux points ne se touchent jamais.
+ */
+import { oceanRivals } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { toPlane } from "./cutLayout";
+import type { PlaneFrame, PlanePoint } from "./cutLayout";
+import type { CutPlaced } from "./cutScene";
+import { openDeposits, sideOf, zonePredators } from "./cutTargets";
+import type { CutShow, CutSide } from "./cutTargets";
+import type { MapFilter, MapLayer } from "./mapFilter";
+
+/** Un être de l'océan vu de loin : qui il est, et où. */
+export interface Being {
+  readonly id: string;
+  readonly side: CutSide;
+  readonly at: PlanePoint;
+}
+
+/** Un point de la coupe dézoomée : un être seul, ou plusieurs regroupés. */
+export interface Crowd {
+  readonly id: string;
+  readonly at: PlanePoint;
+  readonly count: number;
+  /** Le camp de tous ; `null` s'ils sont de camps différents. */
+  readonly side: CutSide | null;
+}
+
+/**
+ * L'écart minimal entre deux points, en points d'écran : plus que la diagonale d'une pastille
+ * regroupée (28 × 18), pour qu'aucune n'en touche une autre.
+ */
+export const CROWD_PX = 36;
+
+const shown = (filter: MapFilter, layer: MapLayer | null): boolean =>
+  layer === null || filter[layer];
+
+/**
+ * Tous les êtres de l'océan, à leur case : rivaux, gisements, prédateurs (débloqués et montrés par
+ * les calques), et ce qui n'a pas de case (lieux et proies de la goutte), à sa place sur la coupe.
+ */
+export function oceanBeings(
+  state: PlayerState,
+  show: CutShow,
+  filter: MapFilter,
+  frame: PlaneFrame,
+  placed: readonly CutPlaced[],
+): Being[] {
+  const loose = placed.filter(({ target }) => target.kind === "place" || target.kind === "prey");
+  const found: Being[] = loose.map(({ target, at }) => ({ id: target.id, side: "pve", at }));
+  if (!show.world) return found;
+  for (const rival of oceanRivals(state)) {
+    const side = sideOf(state, rival);
+    if (shown(filter, side === "ally" ? "allies" : "rivals")) {
+      found.push({ id: rival.id, side, at: toPlane(frame, rival) });
+    }
+  }
+  if (filter.deposits) {
+    for (const deposit of openDeposits(state)) {
+      found.push({ id: deposit.id, side: "pve", at: toPlane(frame, deposit) });
+    }
+  }
+  if (show.predators) {
+    for (const predator of zonePredators(state)) {
+      found.push({ id: predator.id, side: "pve", at: toPlane(frame, predator) });
+    }
+  }
+  return found;
+}
+
+/**
+ * Les points à dessiner à ce zoom (`k` points par case) : chaque être rejoint le premier point
+ * déjà posé à moins de `CROWD_PX` de lui ; sinon il en pose un nouveau, là où il est. Les points
+ * posés sont donc tous à `CROWD_PX` au moins les uns des autres. Une grille les retrouve vite.
+ */
+export function crowd(beings: readonly Being[], k: number, px = CROWD_PX): Crowd[] {
+  const reach = px / k;
+  const grid = new Map<string, number[]>();
+  const points: { id: string; at: PlanePoint; count: number; side: CutSide | null }[] = [];
+  const cellOf = (at: PlanePoint): [number, number] => [
+    Math.floor(at.u / reach),
+    Math.floor(at.r / reach),
+  ];
+  const nearPoint = (at: PlanePoint) => {
+    const [gu, gr] = cellOf(at);
+    for (let du = -1; du <= 1; du += 1) {
+      for (let dr = -1; dr <= 1; dr += 1) {
+        for (const index of grid.get(`${String(gu + du)}:${String(gr + dr)}`) ?? []) {
+          const point = points[index];
+          if (point !== undefined && Math.hypot(point.at.u - at.u, point.at.r - at.r) < reach) {
+            return point;
+          }
+        }
+      }
+    }
+    return undefined;
+  };
+  for (const being of beings) {
+    const near = nearPoint(being.at);
+    if (near !== undefined) {
+      near.count += 1;
+      if (near.side !== being.side) near.side = null;
+      continue;
+    }
+    const key = cellOf(being.at).map(String).join(":");
+    grid.set(key, [...(grid.get(key) ?? []), points.length]);
+    points.push({ id: being.id, at: being.at, count: 1, side: being.side });
+  }
+  return points;
+}

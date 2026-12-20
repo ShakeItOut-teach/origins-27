@@ -7,6 +7,7 @@ import { ICON_NAMES, LAYER_ICONS, namesAt, SIDE_NAMES } from "../game/cutIcons";
 import { SHOW_ALL, toggleLayer } from "../game/mapFilter";
 import { formatArrival } from "../game/move";
 import { translate } from "../game/text";
+import { CutCrowd } from "./CutCrowd";
 import { CutLegend } from "./CutLegend";
 import { CutMarks } from "./CutMarks";
 
@@ -147,5 +148,25 @@ describe("la case marquée", () => {
     const html = marks(null);
     expect(html).not.toContain("<button");
     expect(html).toContain('data-testid="cut-mark"');
+  });
+});
+
+describe("la coupe dézoomée, tout l'océan", () => {
+  it("un être seul garde la forme de son camp ; des êtres serrés, une pastille qui les compte", () => {
+    const html = renderToStaticMarkup(
+      createElement(CutCrowd, {
+        frame,
+        k: 4,
+        beings: [
+          { id: "a", side: "pvp", at: { u: 0, r: 20 } },
+          { id: "b", side: "pvp", at: { u: 1, r: 20 } },
+          { id: "c", side: "ally", at: { u: 40, r: 20 } },
+        ],
+      }),
+    );
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain('class="cut-crowd-pill"');
+    expect(html).toContain('<i class="cut-dot is-pvp"></i><b>2</b>');
+    expect(html).toContain('class="cut-target is-ally"');
   });
 });

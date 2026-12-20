@@ -3,6 +3,7 @@ import type { Order } from "@o27/data";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { Point } from "../game/cutLayout";
 import type { CutMemory } from "../game/cutMemory";
+import { oceanBeings } from "../game/cutCrowd";
 import { CUT_MENU_GESTURES } from "../game/cutMenu";
 import { cutScene, targetAt } from "../game/cutScene";
 import { noteGesture } from "../game/gestures";
@@ -13,6 +14,7 @@ import type { Lang } from "../game/text";
 import { isOrderOpen } from "../game/unlock";
 import { useCutThread } from "../game/useCut";
 import { useCutCamera } from "../game/useCutCamera";
+import { zoomLevel } from "../game/cutZoom";
 import { CutControls } from "./CutControls";
 import { CutLame } from "./CutLame";
 import { CutMenu } from "./CutMenu";
@@ -73,6 +75,12 @@ export function OceanCut(props: Props) {
     fromR: old ? (old.rFrom + old.rTo) / 2 : null,
     key: `${String(state.zone)}:${String(scene.frame.r0)}`,
   });
+  // Dézoomée, la coupe montre tout l'océan (ADR 0143) ; calculé seulement à ce zoom.
+  const far = zoomLevel(camera.k) === "far";
+  const beings = useMemo(
+    () => (far ? oceanBeings(state, show, filter, scene.frame, scene.placed) : []),
+    [far, state, show, filter, scene],
+  );
   const goTo = (spot: Point): void => {
     setMark(spot);
     camera.goCell(spot);
@@ -111,6 +119,7 @@ export function OceanCut(props: Props) {
               {...props}
               scene={scene}
               k={camera.k}
+              beings={beings}
               world={show.world}
               mark={mark}
               onOpen={setOpen}

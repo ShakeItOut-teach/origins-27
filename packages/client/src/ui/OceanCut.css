@@ -332,6 +332,29 @@
   transform: translate(-50%, -50%);
 }
 
+/* Trop serrés pour se lire, les êtres se regroupent : la forme du camp, et combien ils sont. */
+.cut-crowd-pill {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 28px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--cut-pill);
+  color: var(--text);
+  font: 600 var(--font-size-1) / 1 var(--font-number);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.cut-crowd-pill .cut-dot {
+  width: 8px;
+  height: 8px;
+}
+
 .cut-lame:not(.is-near) .cut-you-ring {
   width: 56px;
   height: 56px;
