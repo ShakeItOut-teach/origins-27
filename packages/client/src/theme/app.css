@@ -1028,10 +1028,6 @@ p {
   flex-basis: 100%;
 }
 
-.organism-home {
-  border-color: transparent;
-}
-
 .league {
   display: flex;
   flex-direction: column;

@@ -251,9 +251,6 @@
   /* La barre des compteurs, épinglée en haut (ui/Counters.css, ADR 0085) : sous les boutons et
      les repères du haut (--layer-top-bar, ui/InfoRail.css), derrière les fiches. */
   --layer-counters: 4;
-  /* La même barre dans l’océan (ui/Counters.css, ADR 0091) : devant la carte, qui prend tout
-     l’écran (6), au rang de la barre des onglets ; elle ne capte aucun toucher. */
-  --layer-counters-ocean: 7;
   /* Les grains qui volent vers un compteur (ui/GainFlights.tsx) : devant le voile du coffre (40,
      theme/app.css) et, sur un écran large, devant le bandeau qui le porte (50), pour que le butin
      se voie aussi quand on passe au coffre suivant ; derrière la page de titre et les tutos. */

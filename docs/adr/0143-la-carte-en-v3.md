@@ -64,10 +64,12 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
    est la cellule en petit, une membrane et un noyau de votre teinte dans l'anneau signature
    (`game/cutCell.ts`), puisque sa gravure a été refusée (ADR 0140). Le propriétaire l'a validée
    le 20/12/2026 : « oui ». Les boutons de la carte sont
-   au trait (`ui/LineIcon.tsx` : `position`, `legend`, `rise`, `timer`, `route`, `guard`, `add`,
-   `remove`, `cycle`) : l'écart G-01 des boutons gravés de la goutte et de l'océan est soldé.
-10. **« Voir sur la carte » depuis un rapport** (ADR 0063) : l'onglet Carte s'ouvre et la fiche du
-    rival qui est sur cette case s'ouvre ; sinon la coupe se pose sur la cellule.
+   au trait (`ui/LineIcon.tsx` : `position`, `rise`, `route`, `guard`, `zoomIn`, `remove`,
+   `cycle`, `goto`, `help`) : l'écart G-01 des boutons gravés de la goutte et de l'océan est soldé.
+10. **« Voir sur la carte » depuis un rapport** (ADR 0063) : l'onglet Carte s'ouvre ; si un être
+    visible sur la coupe est sur cette case, sa fiche s'ouvre (`targetAt`). Sinon, l'océan ouvert,
+    la coupe se pose sur la case et la marque, comme « Aller à » (point 11.3) ; dans la goutte, elle
+    reste sur votre cellule (`OceanCut.tsx`, `useFocusSpot`).
 
 11. **Les outils de la grande carte reviennent, dans la coupe** (réponse du propriétaire du
     20/12/2026 : « On garde le 12345 et le 6 ok »). La coupe devient une vraie carte : elle

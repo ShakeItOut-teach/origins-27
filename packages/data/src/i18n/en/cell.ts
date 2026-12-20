@@ -110,7 +110,6 @@ export const enCell = {
   "counter.energyNext": "+1 · {t}",
   "label.cell": "Your cell",
   "label.cellFigure": "Fig. 1. — Your cell, under the microscope.",
-  "label.dropFigure": "Fig. 2. — Seen in a drop of our nearby waters.",
 
   "unit.hours": "h",
   "unit.days": "d",

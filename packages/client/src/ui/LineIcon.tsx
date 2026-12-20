@@ -48,16 +48,9 @@ const PATHS = {
   // Refaire le même envoi : la flèche qui revient sur elle-même.
   again: ["M19 12a7 7 0 1 1-2.05-4.95", "M19 4.5V8h-3.5"],
   power: ["M12 3l2.6 5.8 6.4.6-4.8 4.3 1.4 6.3L12 16.8 6.4 20l1.4-6.3L3 9.4l6.4-.6z"],
-  // La carte (ADR 0143) : revenir à soi, la légende, remonter, le trajet, la garde, ajouter.
+  // La carte (ADR 0143) : revenir à soi, remonter, le trajet, la garde, ajouter.
   position: ["M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z", ring(12, 9.5, 2.5)],
-  legend: [
-    ring(5, 6.5, 1.5),
-    ring(5, 12, 1.5),
-    ring(5, 17.5, 1.5),
-    "M9.5 6.5H20M9.5 12H20M9.5 17.5H20",
-  ],
   rise: ["M5 4h14M12 20V8M7 13l5-5 5 5"],
-  timer: [ring(12, 13, 8), "M12 9v4l2.5 2.5M10 2.5h4"],
   route: ["M5 19L19 5M13 5h6v6M5 13v6h6"],
   guard: ["M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"],
   add: ["M12 5v14M5 12h14"],

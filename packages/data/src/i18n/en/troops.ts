@@ -13,13 +13,7 @@ export const enTroops = {
   "prey.aggressive.name": "Aggressive prey",
   "prey.fleeing.name": "Fleeing prey",
   "label.weakness": "Weak spot",
-  "label.chance": "If you are away during the fight",
-  "label.chanceThere": "If you are there and tap the prey",
-  "label.chanceWhen":
-    "The fight starts when your group arrives, in {t}. You will then have {s} seconds to tap the prey.",
   "label.party": "Your group",
-  "hunt.verdict.win": "victory ({a} against {b})",
-  "hunt.verdict.lose": "defeat ({a} against {b})",
   "missing.title": "Missing:",
   "missing.wait": "ready in {t}",
   "missing.hunt": "earned by hunting or raiding",

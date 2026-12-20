@@ -12,14 +12,7 @@ export const frRivals = {
   "label.range": "entre {a} et {b}",
   "label.guardSpan": "{a}–{b}",
   "label.guardUnknown": "?",
-  "label.strikeBonus":
-    "La plus forte l’emporte. Attrapez la bulle pendant le combat\u00A0: votre attaque frappe un quart plus fort.",
   "label.blind": "Vous attaquez sans avoir espionné.",
-  "label.raidChance": "Si vous n’êtes pas là au combat",
-  "label.raidChanceThere": "Si vous êtes là et attrapez la bulle",
-  "label.raidWins": "victoire",
-  "label.raidLoses": "défaite",
-  "label.forces": "{a} contre {b}",
   "action.spy": "Espionner",
   "action.spyProbe": "Espionner · 1 sonde ({n} / {max})",
   "spy.needReceptors": "Construisez les Récepteurs pour espionner : ils logent vos sondes.",
@@ -30,8 +23,6 @@ export const frRivals = {
   "spy.troops": "Ses troupes (force d’attaque) : entre {a} et {b}.",
   "spy.troopsExact": "Ses troupes (force d’attaque) : {n}.",
   "spy.better": "Des Récepteurs plus hauts en apprendront davantage.",
-  "spy.needPower":
-    "Sa garde reste floue : il faut un espionnage de niveau {n} pour savoir si l’attaque gagne.",
   "action.raid": "Attaquer",
   "action.strikeRaid": "Attrapez la bulle.",
   "state.spied": "Espionné encore",
