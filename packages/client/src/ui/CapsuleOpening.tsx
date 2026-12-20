@@ -1,8 +1,9 @@
 import type { TextKey } from "@o27/data";
-import { useEffect, useReducer } from "react";
+import { useEffect, useMemo, useReducer } from "react";
 import { FIRST_STEP, capsuleStep, capsulesLeft } from "../game/capsuleSteps";
 import type { CapsuleAction } from "../game/capsuleSteps";
 import { noteGesture } from "../game/gestures";
+import { capsuleFact, heroLegend, revealFacts, summaryFacts } from "../game/heroFacts";
 import { summaryOf } from "../game/heroReveal";
 import type { Reveal } from "../game/heroReveal";
 import { capsuleImage, heroName } from "../game/heroView";
@@ -12,6 +13,8 @@ import { Dialog } from "./Dialog";
 import { HeroMedal } from "./HeroPlate";
 import { LineIcon } from "./LineIcon";
 import { RevealCard } from "./RevealCard";
+import { FactView } from "./FactView";
+import { IconLegend, LegendButton, useLegend } from "./IconLegend";
 import "./CapsuleOpening.css";
 
 interface Props {
@@ -37,20 +40,15 @@ function chainDelay(open: boolean): number {
   return open ? 2 * tokenMs("--dur-victory") : 2 * tokenMs("--dur-appear");
 }
 
-/** Le bilan : les héros nouveaux, les étoiles, les cellules. */
+/**
+ * Le bilan : les héros sortis (leurs noms restent écrits), puis les héros nouveaux, les étoiles,
+ * les cellules, l'ambre et les accélérateurs gagnés, en icônes et en chiffres (G-60).
+ */
 function Summary({ reveals, lang, onSeeHeroes }: Omit<Props, "onClose">) {
   const t = (key: TextKey): string => translate(lang, key);
   const summary = summaryOf(reveals);
-  const names = new Intl.ListFormat(lang === "fr" ? "fr-FR" : "en-GB").format(
-    summary.newHeroes.map((hero) => heroName(lang, hero)),
-  );
   return (
     <div className="capsule-summary" data-testid="capsule-summary">
-      <p className="capsule-summary-head">
-        {names === "" ? t("hero.summaryNone") : t("hero.summaryNew").replace("{names}", names)}
-      </p>
-      {summary.stars > 0 && <p>{t("hero.summaryStars").replace("{n}", String(summary.stars))}</p>}
-      {summary.cells > 0 && <p>{t("hero.summaryCells").replace("{n}", String(summary.cells))}</p>}
       <ul className="capsule-summary-list">
         {summary.heroes.map((hero) => (
           <li key={hero}>
@@ -59,6 +57,11 @@ function Summary({ reveals, lang, onSeeHeroes }: Omit<Props, "onClose">) {
           </li>
         ))}
       </ul>
+      <span className="reveal-facts">
+        {summaryFacts(lang, summary).map((fact) => (
+          <FactView key={fact.label} fact={fact} />
+        ))}
+      </span>
       <button
         type="button"
         className="button"
@@ -96,9 +99,19 @@ export function CapsuleOpening(props: Props) {
   }, [steps]);
   const reveal = reveals[steps.index];
   const left = capsulesLeft(steps, total);
-  const head = t(reveal?.arrival === true ? "hero.capsuleArrival" : "hero.capsuleOf")
-    .replace("{n}", String(steps.index + 1))
-    .replace("{max}", String(total));
+  const arrival = reveal?.arrival === true;
+  const head = useMemo(
+    () => capsuleFact(lang, steps.index + 1, total, arrival),
+    [lang, steps.index, total, arrival],
+  );
+  const legend = useLegend("legendCapsule");
+  const shown = legend.open;
+  const entries = useMemo(() => {
+    if (!shown) return [];
+    if (steps.done || reveal === undefined)
+      return heroLegend(lang, summaryFacts(lang, summaryOf(reveals)));
+    return heroLegend(lang, [head, ...(steps.open ? revealFacts(lang, reveal) : [])]);
+  }, [shown, lang, steps.done, steps.open, reveal, reveals, head]);
   return (
     <Dialog
       veilClassName="veil capsule-veil"
@@ -110,8 +123,9 @@ export function CapsuleOpening(props: Props) {
         <>
           <div className="capsule-top">
             <h2 id={titleId} className="hero-caps">
-              {steps.done ? t("hero.summary") : head}
+              {steps.done ? t("hero.summary") : <FactView fact={head} />}
             </h2>
+            <LegendButton legend={legend} label={t("legend.open")} />
             <button
               type="button"
               className="hero-round"
@@ -121,6 +135,9 @@ export function CapsuleOpening(props: Props) {
               <LineIcon name="close" size={20} />
             </button>
           </div>
+          <IconLegend legend={legend} label={t("legend.title")} entries={entries}>
+            {!steps.open && !steps.done && <p>{t("hero.capsuleTap")}</p>}
+          </IconLegend>
           {steps.done || reveal === undefined ? (
             <Summary reveals={reveals} lang={lang} onSeeHeroes={props.onSeeHeroes} />
           ) : (
@@ -138,11 +155,7 @@ export function CapsuleOpening(props: Props) {
               >
                 <img src={capsuleImage(steps.open)} alt="" />
               </button>
-              {steps.open ? (
-                <RevealCard reveal={reveal} lang={lang} />
-              ) : (
-                <p className="hero-note">{t("hero.capsuleTap")}</p>
-              )}
+              {steps.open && <RevealCard reveal={reveal} lang={lang} />}
               {steps.open && !steps.chain && (
                 <div className="hero-actions">
                   <button

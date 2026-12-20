@@ -16,15 +16,10 @@
   align-items: center;
 }
 
-.hero-chest-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--touch);
-  height: var(--touch);
-  border: var(--line);
-  border-radius: 50%;
+/* Les coffres qui attendent : la capsule, puis leur nombre, en grand. */
+.hero-chest-count {
   color: var(--gold);
+  font-size: var(--font-size-5);
 }
 
 .hero-chest-capsule {
@@ -49,11 +44,16 @@
   min-width: 0;
 }
 
-/* Le garanti : une phrase et dix crans. */
+/* Le garanti : la rosette, la rareté promise, dans combien de coffres ; dix crans. */
 .hero-guaranteed {
   display: grid;
   gap: var(--space-2);
   font-size: var(--font-size-2);
+}
+
+.hero-guaranteed-row {
+  display: grid;
+  gap: var(--space-2);
 }
 
 .hero-ticks {
@@ -162,6 +162,24 @@
   background: var(--green);
 }
 
+/* Le titre des quêtes à gauche, le temps avant les suivantes à droite. */
+.hero-tasks-head {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-soft);
+}
+
+.hero-tasks-head .fact {
+  flex: none;
+  white-space: nowrap;
+}
+
+.hero-bonus-chest {
+  color: var(--gold);
+}
+
 .hero-task-taken,
 .hero-task-chest,
 .hero-taken,
@@ -256,13 +274,15 @@
   color: var(--text-soft);
 }
 
+.hero-card-fact {
+  justify-content: center;
+  color: var(--text-soft);
+  font-size: var(--font-size-1);
+}
+
 .hero-card.is-unknown {
   border-style: dashed;
   background: transparent;
-}
-
-.hero-card-cells {
-  font-family: var(--font-number);
 }
 
 @media (min-width: 768px) {

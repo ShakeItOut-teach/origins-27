@@ -17,7 +17,7 @@
 
 .capsule-top {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr auto auto;
   gap: var(--space-2);
   align-items: center;
   width: 100%;
@@ -104,27 +104,17 @@
   font-weight: 600;
 }
 
-.reveal-card > span {
+/* Ce que le coffre a donné : une icône et son chiffre par fait, le premier à l'accent (G-60). */
+.reveal-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  justify-content: center;
   color: var(--text-soft);
-  font-size: var(--font-size-2);
 }
 
-.reveal-card.is-new > span:first-of-type,
-.reveal-card.is-formed > span:first-of-type {
+.reveal-facts > .fact:first-child {
   color: var(--accent);
-}
-
-.reveal-cells {
-  display: inline-flex;
-  gap: var(--space-1);
-  align-items: center;
-  font-family: var(--font-number);
-}
-
-.reveal-flag {
-  padding: var(--space-1) var(--space-3);
-  border: var(--line);
-  border-radius: var(--radius-pill);
 }
 
 @keyframes reveal-flip {
@@ -166,13 +156,6 @@
   text-align: center;
 }
 
-.capsule-summary p {
-  margin: 0;
-  color: var(--text-soft);
-}
-
-.capsule-summary .capsule-summary-head {
-  color: var(--text);
-  font-size: var(--font-size-5);
-  font-weight: 600;
+.capsule-summary .reveal-facts {
+  font-size: var(--font-size-4);
 }

@@ -13,6 +13,31 @@
   padding-bottom: var(--space-6);
 }
 
+/* Le haut d'une page des héros : revenir à gauche, le « ? » de la légende à droite (G-60). */
+.heroes-top {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.heroes-top .legend-button {
+  margin-left: auto;
+}
+
+/* Un bouton rond, au trait : fermer, revenir (G-10, sorte « icône »). */
+.hero-round {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
 /* Une rareté se dit par sa couleur et toujours aussi par son nom (G-57). */
 .rarity-common {
   --rarity: var(--rarity-common);
@@ -151,12 +176,6 @@
   color: var(--gold);
 }
 
-.hero-level-tag {
-  color: var(--text-soft);
-  font-family: var(--font-number);
-  font-size: var(--font-size-2);
-}
-
 /* L'équipe : deux places côte à côte, chacune un bouton qui ouvre la fiche. */
 .hero-places {
   display: grid;
@@ -209,77 +228,58 @@
   font-size: var(--font-size-2);
 }
 
-.hero-place-free strong {
-  color: var(--text);
-}
-
 .hero-place.is-empty .button {
   min-width: 0;
   width: 100%;
 }
 
-.hero-amber {
+/* Le niveau et les étoiles du héros en place, sur une ligne. */
+.hero-place-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+}
+
+/* Sous l'équipe : la porte de la collection à gauche ; l'ambre et le « ? » à droite (G-60). */
+.hero-team-line {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
+  gap: var(--space-3);
   align-items: center;
-  margin: 0;
-  color: var(--text-soft);
-  font-size: var(--font-size-2);
 }
 
-.hero-amber-chip {
+.hero-team-line .hero-door {
+  margin-right: auto;
+}
+
+.hero-door {
   display: inline-flex;
-  gap: var(--space-1);
+  gap: var(--space-2);
   align-items: center;
-  padding: var(--space-1) var(--space-3);
-  border: var(--line);
-  border-radius: var(--radius-pill);
-  color: var(--gold);
-  font-family: var(--font-number);
+  min-height: var(--touch);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
 }
 
-.hero-tips,
+.hero-door:hover {
+  background: var(--raised);
+}
+
+.hero-amber {
+  color: var(--gold);
+}
+
 .hero-tasks ul,
 .hero-prey {
   display: grid;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.hero-tip {
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-  padding: var(--space-3) 0;
-  border-bottom: var(--line);
-}
-
-.hero-tip .line-icon {
-  flex: none;
-  color: var(--icon);
-}
-
-.hero-tip > span,
-.hero-row > span,
-.hero-chest-head > span:last-child {
-  display: grid;
-  gap: var(--space-1);
-  font-size: var(--font-size-2);
-  color: var(--text-soft);
-  line-height: 1.35;
-}
-
-.hero-tip strong,
-.hero-row strong,
-.hero-chest-head strong {
-  color: var(--text);
-  font-size: var(--font-size-3);
-}
-
-.hero-season {
-  margin: 0;
-  color: var(--text-soft);
-  font-size: var(--font-size-1);
 }

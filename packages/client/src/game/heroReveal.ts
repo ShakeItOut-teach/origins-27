@@ -5,7 +5,7 @@
  */
 import { heroCellsNeeded } from "@o27/core";
 import type { GameEvent, Heroes } from "@o27/core";
-import type { HeroId } from "@o27/data";
+import type { ChestRank, HeroId } from "@o27/data";
 
 /**
  * Ce que montre une carte retournée :
@@ -30,6 +30,9 @@ export interface Reveal {
   readonly amber: number;
   readonly guaranteed: boolean;
   readonly arrival: boolean;
+  /** Le rang du coffre et ses accélérateurs (ADR 0139). */
+  readonly rank: ChestRank;
+  readonly boosts: number;
 }
 
 type Opened = Extract<GameEvent, { readonly type: "heroChestOpened" }>;
@@ -68,6 +71,8 @@ export function revealsOf(events: readonly GameEvent[], before: Heroes): Reveal[
       amber: gained?.amber ?? 0,
       guaranteed: opened.guaranteed,
       arrival: opened.arrival,
+      rank: opened.rank,
+      boosts: opened.boosts,
     });
   };
   for (const event of events) {
@@ -91,6 +96,8 @@ export interface RevealSummary {
   readonly stars: number;
   readonly cells: number;
   readonly amber: number;
+  /** Les accélérateurs de tous ces coffres. */
+  readonly boosts: number;
 }
 
 export function summaryOf(reveals: readonly Reveal[]): RevealSummary {
@@ -104,5 +111,6 @@ export function summaryOf(reveals: readonly Reveal[]): RevealSummary {
     ).length,
     cells: reveals.reduce((sum, reveal) => sum + reveal.cells, 0),
     amber: reveals.reduce((sum, reveal) => sum + reveal.amber, 0),
+    boosts: reveals.reduce((sum, reveal) => sum + reveal.boosts, 0),
   };
 }

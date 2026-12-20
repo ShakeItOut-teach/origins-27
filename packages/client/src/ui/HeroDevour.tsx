@@ -1,10 +1,12 @@
 import { devourGain } from "@o27/core";
 import type { Heroes, OrderResult } from "@o27/core";
-import { HEROES, HERO_SLOTS } from "@o27/data";
+import { HERO_SLOTS } from "@o27/data";
 import type { HeroId, Order, TextKey } from "@o27/data";
-import { heroName, preyFor, slotBonusText, slotFits, slotOf } from "../game/heroView";
+import { devourFact, levelFact, slotBonusFact } from "../game/heroFacts";
+import { heroName, preyFor, slotOf } from "../game/heroView";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { FactView } from "./FactView";
 import { HeroMedal } from "./HeroPlate";
 import { LineIcon } from "./LineIcon";
 
@@ -17,13 +19,11 @@ interface Props {
 /** Le choix du héros dévoré : tous les autres héros trouvés. */
 export function DevourPick(props: Props & { readonly onPick: (eaten: HeroId) => void }) {
   const { heroes, lang, eater } = props;
-  const t = (key: TextKey): string => translate(lang, key);
   return (
     <>
       <p className="hero-note">
-        {t("hero.devourPickNote")
-          .replace("{name}", heroName(lang, eater))
-          .replace("{n}", String(HEROES.devourPercent))}
+        <LineIcon name="devour" size={20} />
+        <FactView fact={devourFact(lang, eater)} />
       </p>
       <ul className="hero-prey">
         {preyFor(heroes, eater).map((hero) => (
@@ -37,12 +37,8 @@ export function DevourPick(props: Props & { readonly onPick: (eaten: HeroId) => 
               }}
             >
               <HeroMedal hero={hero} />
-              <span>
-                <strong>{heroName(lang, hero)}</strong>
-                <span>
-                  {t("hero.level").replace("{n}", String(heroes.owned[hero]?.level ?? 1))}
-                </span>
-              </span>
+              <strong>{heroName(lang, hero)}</strong>
+              <FactView fact={levelFact(lang, heroes.owned[hero]?.level ?? 1)} />
               <LineIcon name="next" size={20} />
             </button>
           </li>
@@ -76,27 +72,34 @@ export function DevourPreview(
         <div>
           <HeroMedal hero={eaten} />
           <strong>{heroName(lang, eaten)}</strong>
-          <span>{t("hero.vanishes").replace("{n}", String(small.level))}</span>
+          <FactView fact={levelFact(lang, small.level)} />
         </div>
         <LineIcon name="devour" size={24} />
         <div>
           <HeroMedal hero={eater} big />
           <strong>{heroName(lang, eater)}</strong>
-          <span>{t("hero.grows").replace("{n}", String(big.level))}</span>
+          <FactView fact={levelFact(lang, big.level)} />
         </div>
       </div>
       <dl className="hero-lines hero-before-after">
-        {HERO_SLOTS.filter((slot) => slotFits(eater, slot)).map((slot) => (
-          <div key={slot}>
-            <dt>
-              <s>{slotBonusText(lang, eater, big, slot)}</s>
-            </dt>
-            <dd>
-              <LineIcon name="next" size={16} />
-              {slotBonusText(lang, eater, after, slot)}
-            </dd>
-          </div>
-        ))}
+        {HERO_SLOTS.map((slot) => {
+          const before = slotBonusFact(lang, eater, big, slot);
+          const later = slotBonusFact(lang, eater, after, slot);
+          if (before === null || later === null) return null;
+          return (
+            <div key={slot}>
+              <dt>
+                <s>
+                  <FactView fact={before} />
+                </s>
+              </dt>
+              <dd>
+                <LineIcon name="next" size={20} />
+                <FactView fact={later} />
+              </dd>
+            </div>
+          );
+        })}
       </dl>
       <p className="hero-refusal" role="alert">
         <LineIcon name="warning" size={20} />

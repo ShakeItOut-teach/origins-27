@@ -2,8 +2,8 @@
  * Ce que montre l'onglet Héros (ADR 0139) : rien n'y est calculé, tout vient du moteur
  * (`heroSlotBonus`, `levelUpCost`, `chestChances`…) et des données ; ici, on range et on écrit.
  */
-import { heroCellsNeeded, heroSlotBonus, heroSlotBonusIn, slotAccepts } from "@o27/core";
-import type { Heroes, OwnedHero, PlayerState } from "@o27/core";
+import { heroCellsNeeded, slotAccepts } from "@o27/core";
+import type { Heroes } from "@o27/core";
 import {
   HEROES,
   HERO_IDS,
@@ -17,8 +17,8 @@ import type { HeroId, HeroRarity, HeroSlot, StatId } from "@o27/data";
 import { formatCount, translate } from "./text";
 import type { Lang } from "./text";
 
-/** Les trois vues de l'onglet Héros (ADR 0139). */
-export type HeroView = "team" | "chests" | "collection";
+/** Les deux pages de l'onglet Héros (ADR 0139) : l'arrivée (équipe, coffres, quêtes), la collection. */
+export type HeroView = "chests" | "collection";
 
 /** La gravure d'un héros, demandée seulement quand l'onglet s'ouvre (règle F-15). */
 export function heroImage(hero: HeroId): string {
@@ -48,34 +48,6 @@ export function bonusText(lang: Lang, stat: StatId, percent: number): string {
   return translate(lang, key)
     .replace("{stat}", translate(lang, STAT_NAME_KEYS[stat]))
     .replace("{n}", formatCount(Math.abs(percent), lang));
-}
-
-/** Ce que ce héros donnerait à cette place ; `null` si la place ne le prend pas. */
-export function slotBonusText(
-  lang: Lang,
-  hero: HeroId,
-  owned: OwnedHero,
-  slot: HeroSlot,
-): string | null {
-  if (!slotFits(hero, slot)) return null;
-  const bonus = heroSlotBonus(hero, owned, slot);
-  return bonusText(lang, bonus.stat, bonus.percent);
-}
-
-/**
- * Ce que le héros en place donne vraiment : sa force renforcée par la recherche de sa place, puis
- * plafonnée par la part des héros dans l'armée. Le moteur le calcule (`heroSlotBonusIn`) ;
- * `null` si la place est vide.
- */
-export function placeBonusText(lang: Lang, state: PlayerState, slot: HeroSlot): string | null {
-  const bonus = heroSlotBonusIn(state, slot);
-  return bonus === null ? null : bonusText(lang, bonus.stat, bonus.counted);
-}
-
-/** Le bonus propre du héros, tant qu'il tient une place. */
-export function uniqueText(lang: Lang, hero: HeroId): string {
-  const unique = HEROES.heroes[hero].unique;
-  return bonusText(lang, unique.stat, unique.percent);
 }
 
 /** La place accepte-t-elle ce héros ? La règle du moteur (`slotAccepts`). */

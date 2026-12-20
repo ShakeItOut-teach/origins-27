@@ -1,8 +1,10 @@
 import type { OrderResult, PlayerState } from "@o27/core";
-import { HEROES, HERO_ROLE_KEYS } from "@o27/data";
+import { HEROES } from "@o27/data";
 import type { HeroId, Order, TextKey } from "@o27/data";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { noteGesture } from "../game/gestures";
+import { levelFact, roleFact, sheetLegend } from "../game/heroFacts";
+import { fillText } from "../game/researchTree";
 import { heroName, rarityName, rarityOf } from "../game/heroView";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -10,6 +12,8 @@ import { Dialog } from "./Dialog";
 import { DevourPick, DevourPreview } from "./HeroDevour";
 import { HeroPlate, HeroStars } from "./HeroPlate";
 import { HeroSheetBody } from "./HeroSheetBody";
+import { FactView } from "./FactView";
+import { IconLegend, LegendButton, useLegend } from "./IconLegend";
 import { LineIcon } from "./LineIcon";
 import "./HeroSheet.css";
 
@@ -28,35 +32,31 @@ type Step =
   | { readonly kind: "pick" }
   | { readonly kind: "preview"; readonly eaten: HeroId };
 
-/** Le titre de la fiche, selon l'étape. */
-function headOf(props: Props, step: Step): string {
+/** Le titre de la fiche, selon l'étape : pour le héros, sa rareté (son nom) et son rôle en icônes. */
+function Head(props: Props & { readonly step: Step }) {
   const t = (key: TextKey): string => translate(props.lang, key);
-  if (step.kind === "pick") return t("hero.devourPick");
-  if (step.kind === "preview") return t("hero.devourPreview");
-  return t("hero.sheetHead")
-    .replace("{rarity}", rarityName(props.lang, rarityOf(props.hero)))
-    .replace("{role}", t(HERO_ROLE_KEYS[HEROES.heroes[props.hero].role]));
+  if (props.step.kind === "pick") return <>{t("hero.devourPick")}</>;
+  if (props.step.kind === "preview") return <>{t("hero.devourPreview")}</>;
+  return (
+    <span className="hero-sheet-title">
+      {rarityName(props.lang, rarityOf(props.hero))}
+      <FactView fact={roleFact(props.lang, props.hero)} />
+    </span>
+  );
 }
 
 /** Le héros lui-même : sa planche, son niveau, ses étoiles, puis ce qu'on en fait. */
 function HeroOverview(props: Props & { readonly onDevour: () => void }) {
   const { state, lang, hero } = props;
-  const t = (key: TextKey): string => translate(lang, key);
   const owned = state.heroes.owned[hero];
   return (
     <>
       <HeroPlate hero={hero} lang={lang} size="big" unknown={owned === undefined} />
       <div className="hero-title">
         <strong>{heroName(lang, hero)}</strong>
-        {owned === undefined ? (
-          <span className="hero-level-tag">{t("hero.notFound")}</span>
-        ) : (
+        {owned !== undefined && (
           <>
-            <span className="hero-level-tag">
-              {t("hero.levelOf")
-                .replace("{n}", String(owned.level))
-                .replace("{max}", String(HEROES.maxLevel))}
-            </span>
+            <FactView fact={levelFact(lang, owned.level, HEROES.maxLevel)} />
             <HeroStars stars={owned.stars} lang={lang} />
           </>
         )}
@@ -82,6 +82,13 @@ export function HeroSheet(props: Props) {
   const { state, lang, hero } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const [step, setStep] = useState<Step>({ kind: "hero" });
+  const legend = useLegend("legendHeroSheet");
+  const shown = legend.open;
+  const eaten = step.kind === "preview" ? step.eaten : null;
+  const entries = useMemo(
+    () => (shown ? sheetLegend(lang, state, hero, step.kind, eaten) : []),
+    [shown, lang, state, hero, step.kind, eaten],
+  );
   const toHero = (): void => {
     setStep({ kind: "hero" });
   };
@@ -106,8 +113,9 @@ export function HeroSheet(props: Props) {
               </button>
             )}
             <h2 id={titleId} className="hero-caps">
-              {headOf(props, step)}
+              <Head {...props} step={step} />
             </h2>
+            <LegendButton legend={legend} label={t("legend.open")} />
             <button
               type="button"
               className="hero-round"
@@ -117,6 +125,11 @@ export function HeroSheet(props: Props) {
               <LineIcon name="close" size={20} />
             </button>
           </div>
+          <IconLegend legend={legend} label={t("legend.title")} entries={entries}>
+            {step.kind === "hero" && (
+              <p>{fillText(t("hero.cellsStars"), { stars: HEROES.maxStars })}</p>
+            )}
+          </IconLegend>
           {step.kind === "pick" && (
             <DevourPick
               heroes={state.heroes}

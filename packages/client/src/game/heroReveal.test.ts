@@ -47,6 +47,21 @@ describe("les capsules montrent ce que le moteur a tiré (ADR 0139)", () => {
     expect(summary.newHeroes.length).toBe(Object.keys(state.heroes.owned).length);
     expect(summary.cells).toBe(reveals.reduce((sum, reveal) => sum + reveal.cells, 0));
   });
+
+  it("chaque carte garde le rang de son coffre et ses accélérateurs ; le bilan les additionne", () => {
+    const player = createPlayer(11, 0, 1000);
+    const step = openHeroChests(player, HEROES.openAtOnce);
+    if ("error" in step) throw new Error(step.error);
+    const reveals = revealsOf(step.events, player.heroes);
+    const opened = step.events.flatMap((event) =>
+      event.type === "heroChestOpened" ? [event] : [],
+    );
+    expect(reveals.map((reveal) => [reveal.rank, reveal.boosts])).toEqual(
+      opened.map((event) => [event.rank, event.boosts]),
+    );
+    expect(summaryOf(reveals).boosts).toBe(step.state.boosts - player.boosts);
+    expect(summaryOf(reveals).boosts).toBeGreaterThan(0);
+  });
 });
 
 describe("une capsule à la fois, même à la suite (« on ouvre un coffre par un coffre »)", () => {

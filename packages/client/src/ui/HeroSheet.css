@@ -11,7 +11,7 @@
 
 .hero-sheet-head {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr auto auto;
   gap: var(--space-2);
   align-items: center;
 }
@@ -20,21 +20,18 @@
   grid-column: 2;
 }
 
-.hero-sheet-head .hero-round:last-child {
+.hero-sheet-head .legend-button {
   grid-column: 3;
 }
 
-.hero-round {
-  display: grid;
-  place-items: center;
-  width: var(--touch);
-  height: var(--touch);
-  padding: 0;
-  border: var(--line);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
+.hero-sheet-head .hero-round:last-child {
+  grid-column: 4;
+}
+
+.hero-sheet-title {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
 }
 
 .hero-sheet .hero-plate-big {
@@ -52,6 +49,18 @@
 .hero-title strong {
   font-size: var(--font-size-6);
   font-weight: 600;
+}
+
+/* Les cellules réunies, et pour un héros pas trouvé ses chances par coffre (G-60). */
+.hero-facts {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+}
+
+.hero-cells-line {
+  justify-content: center;
+  color: var(--text-soft);
 }
 
 /* Ce que le héros donne : une ligne par place, puis son bonus propre. */
@@ -92,12 +101,6 @@
   font-family: var(--font-text);
 }
 
-.hero-lines small {
-  color: var(--text-soft);
-  font-family: var(--font-text);
-  font-size: var(--font-size-1);
-}
-
 .button.hero-level-up {
   display: inline-flex;
   gap: var(--space-2);
@@ -128,7 +131,8 @@
   line-height: 1.35;
 }
 
-.hero-refusal .line-icon {
+.hero-refusal .line-icon,
+.hero-refusal .fact-text {
   flex: none;
   color: var(--coral);
 }
@@ -136,6 +140,11 @@
 .hero-refusal > span {
   display: grid;
   gap: var(--space-1);
+}
+
+/* Le refus de monter : ce qui manque en icônes, puis où le trouver, dessous (G-38). */
+.hero-refusal.is-stacked {
+  flex-direction: column;
 }
 
 /* Une ligne qui mène plus loin : dévorer, choisir le dévoré. */
@@ -155,8 +164,9 @@
   cursor: pointer;
 }
 
-.hero-row > span {
+.hero-row > strong {
   flex: 1;
+  font-weight: 600;
 }
 
 /* L'aperçu avant et après : le dévoré qui disparaît, le dévoreur qui se renforce. */

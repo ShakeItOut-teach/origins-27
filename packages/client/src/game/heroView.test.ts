@@ -8,10 +8,9 @@ import {
   collectionCount,
   collectionShelves,
   heroImage,
-  placeBonusText,
   preyFor,
-  slotBonusText,
 } from "./heroView";
+import { placeBonusFact, slotBonusFact } from "./heroFacts";
 
 describe("l'onglet Héros range et écrit, sans calculer (ADR 0139)", () => {
   it("la collection va du Mythique au Commun et compte les quatorze héros", () => {
@@ -35,8 +34,8 @@ describe("l'onglet Héros range et écrit, sans calculer (ADR 0139)", () => {
 
   it("une place qui ne prend pas le héros ne promet rien", () => {
     const owned = { level: 1, stars: 0, absorbed: 0 };
-    expect(slotBonusText("fr", "heros-limule", owned, "defense")).toBeNull();
-    expect(slotBonusText("fr", "heros-limule", owned, "offense")).not.toBeNull();
+    expect(slotBonusFact("fr", "heros-limule", owned, "defense")).toBeNull();
+    expect(slotBonusFact("fr", "heros-limule", owned, "offense")).not.toBeNull();
   });
 
   it("chaque héros a sa gravure, et on ne se dévore pas soi-même", () => {
@@ -65,13 +64,13 @@ describe("une place de l'équipe dit la force réelle de son héros", () => {
     const strong = seated(BALANCE.research.bonusAnchorLevel);
     const real = heroSlotBonusIn(strong, "offense");
     expect(real).not.toBeNull();
-    expect(placeBonusText("fr", strong, "offense")).toBe(
+    expect(placeBonusFact("fr", strong, "offense")?.label).toBe(
       bonusText("fr", "attack", real?.counted ?? 0),
     );
     expect(real?.counted ?? 0).toBeGreaterThan(heroSlotBonusIn(seated(0), "offense")?.counted ?? 0);
   });
 
   it("une place vide ne dit rien", () => {
-    expect(placeBonusText("fr", seated(0), "defense")).toBeNull();
+    expect(placeBonusFact("fr", seated(0), "defense")).toBeNull();
   });
 });
