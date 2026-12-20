@@ -7,6 +7,7 @@ import type { SoundSettings } from "../game/soundSettings";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import "./SoundPanel.css";
+import { GoMark } from "./GoMark";
 
 /** Un curseur de volume, de 0 à 100 %, par pas de 5. */
 function VolumeRow({
@@ -61,7 +62,7 @@ export function SoundCredit({ lang }: { readonly lang: Lang }) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          {translate(lang, "sound.creditSource")} <span aria-hidden="true">→</span>
+          {translate(lang, "sound.creditSource")} <GoMark />
         </a>
         <a
           className="link-button"
@@ -69,7 +70,7 @@ export function SoundCredit({ lang }: { readonly lang: Lang }) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          {translate(lang, "sound.creditLicence")} <span aria-hidden="true">→</span>
+          {translate(lang, "sound.creditLicence")} <GoMark />
         </a>
       </div>
     </>

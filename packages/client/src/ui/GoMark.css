@@ -1,0 +1,6 @@
+/* Le chevron d'un lien, posé sur la ligne du texte (G-03). */
+.go-mark {
+  flex: none;
+  margin-inline: var(--space-1);
+  vertical-align: -0.25em;
+}

@@ -3,6 +3,7 @@ import type { TextKey } from "@o27/data";
 import { DISCORD_URL } from "../game/config";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { GoMark } from "./GoMark";
 
 const PARTS = ["game", "fair", "age", "data", "mark", "where", "rights"] as const;
 
@@ -18,7 +19,8 @@ export function LegalPanel({ lang }: { readonly lang: Lang }) {
         </section>
       ))}
       <a className="link-button" href={DISCORD_URL} target="_blank" rel="noreferrer">
-        {t("legal.discord")} →
+        {t("legal.discord")}
+        <GoMark />
       </a>
     </div>
   );

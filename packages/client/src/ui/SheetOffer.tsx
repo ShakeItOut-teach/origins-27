@@ -6,11 +6,10 @@ import { isLandRank } from "../game/landRank";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LandRankHint } from "./LandRankHint";
-import { LineIcon } from "./LineIcon";
 import { MissingHint } from "./MissingHint";
 import { SheetAction } from "./SheetAction";
 import { StorageHint } from "./StorageHint";
-import "./SheetFacts.css";
+import { GoMark } from "./GoMark";
 
 interface Props {
   readonly state: PlayerState;
@@ -58,12 +57,12 @@ export function SheetOffer(props: Props) {
           <span>{t("sheet.higher")}</span>
           <button
             type="button"
-            className="link-button sheet-link"
+            className="link-button"
             data-testid="sheet-go-further"
             onClick={onGoFurther}
           >
             {t("sheet.goFurther")}
-            <LineIcon name="next" size={20} />
+            <GoMark />
           </button>
         </p>
       )}
@@ -78,14 +77,14 @@ export function SheetOffer(props: Props) {
           </span>
           <button
             type="button"
-            className="link-button sheet-link"
+            className="link-button"
             data-testid="sheet-open-nucleus"
             onClick={() => {
               onOpen("nucleus");
             }}
           >
             {t("nucleus.open")}
-            <LineIcon name="next" size={20} />
+            <GoMark />
           </button>
         </p>
       )}

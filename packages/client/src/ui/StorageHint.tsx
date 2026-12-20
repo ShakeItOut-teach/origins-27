@@ -4,6 +4,7 @@ import { RESOURCE_IDS } from "@o27/data";
 import type { ResourceId } from "@o27/data";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { GoMark } from "./GoMark";
 
 interface Props {
   readonly state: PlayerState;
@@ -38,7 +39,8 @@ export function StorageHint({ state, cost, lang, onOpenStore }: Props) {
         data-testid="storage-hint-open"
         onClick={onOpenStore}
       >
-        {translate(lang, action).replace("{o}", store)} →
+        {translate(lang, action).replace("{o}", store)}
+        <GoMark />
       </button>
     </p>
   );

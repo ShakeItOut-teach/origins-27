@@ -2,6 +2,7 @@ import type { TextKey } from "@o27/data";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import "./SettingsEntries.css";
+import { GoMark } from "./GoMark";
 
 interface Props {
   readonly lang: Lang;
@@ -26,12 +27,12 @@ export function SettingsEntries({ lang, onSwitchLang, onWords }: Props) {
           {/* Dit dans l'autre langue : un lecteur d'écran le prononce comme il faut. */}
           <small lang={lang === "fr" ? "en" : "fr"}>{t("action.switchLanguage")}</small>
         </span>
-        <span aria-hidden="true">⇄</span>
+        <GoMark to="swap" />
       </button>
       {onWords !== undefined && (
         <button type="button" className="menu-entry" data-testid="menu-words" onClick={onWords}>
           {t("menu.words")}
-          <span aria-hidden="true">→</span>
+          <GoMark />
         </button>
       )}
     </>

@@ -22,7 +22,9 @@ describe("le crédit de la musique", () => {
       expect(html).toContain(`href="${MUSIC_SOURCE_URL}"`);
       expect(html).toContain(`href="${MUSIC_LICENCE_URL}"`);
       expect(html.match(/rel="noopener noreferrer"/g)).toHaveLength(2);
-      expect(html.match(/<span aria-hidden="true">→<\/span>/g)).toHaveLength(2);
+      // Le chevron au trait, plus la flèche tapée au clavier (G-03).
+      expect(html.match(/class="line-icon go-mark"/g)).toHaveLength(2);
+      expect(html).not.toContain("→");
     });
   }
 });

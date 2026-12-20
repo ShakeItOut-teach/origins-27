@@ -15,6 +15,7 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import "./Filters.css";
 import "./NotifyPanel.css";
+import { GoMark } from "./GoMark";
 
 /**
  * L'entrée « Notifications » de « Ma partie » : seulement si le jeu a un serveur, si l'appareil
@@ -45,7 +46,7 @@ export function NotifyEntry({
         onOpen("notify");
       }}
     >
-      {translate(lang, "menu.notify")} <span aria-hidden="true">→</span>
+      {translate(lang, "menu.notify")} <GoMark />
     </button>
   );
 }

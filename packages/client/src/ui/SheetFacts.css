@@ -31,10 +31,3 @@
   margin-left: var(--space-2);
   font-family: var(--font-number);
 }
-
-/* Un lien de la fiche, suivi de son chevron. */
-.sheet-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-}

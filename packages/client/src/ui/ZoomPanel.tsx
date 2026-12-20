@@ -5,6 +5,7 @@ import type { PinchSetting } from "../game/pinch";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import "./ZoomPanel.css";
+import { GoMark } from "./GoMark";
 
 /**
  * L'entrée « Zoom » du menu de « Ma partie » : seulement dans l'application installée sur un écran tactile, le
@@ -29,7 +30,7 @@ export function ZoomEntry({
         onOpen("zoom");
       }}
     >
-      {translate(lang, "menu.zoom")} <span aria-hidden="true">→</span>
+      {translate(lang, "menu.zoom")} <GoMark />
     </button>
   );
 }

@@ -19,6 +19,8 @@ import { SoundPanel } from "./SoundPanel";
 import { UpdatesPanel } from "./UpdatesPanel";
 import { ZoomEntry, ZoomPanel } from "./ZoomPanel";
 import { CheatPanel, StatsPanel } from "./OnDemandViews";
+import { GlyphClose } from "./GlyphClose";
+import { GoMark } from "./GoMark";
 
 interface Props {
   /** Absent quand le jeu tourne sans serveur : il ne reste alors que l'installation et les règles. */
@@ -167,7 +169,7 @@ export function AccountSheet(props: Props) {
       }}
     >
       {t(label)} <CountDot count={waiting?.count} lang={lang} testId={`menu-${target}-count`} />
-      <span aria-hidden="true">→</span>
+      <GoMark />
     </button>
   );
 
@@ -186,9 +188,7 @@ export function AccountSheet(props: Props) {
           <div>
             <h2>{t(PANEL_TITLE[panel])}</h2>
           </div>
-          <button type="button" className="close" aria-label={t("action.close")} onClick={onClose}>
-            ×
-          </button>
+          <GlyphClose label={t("action.close")} onClose={onClose} />
         </div>
 
         {panel !== "home" && (
@@ -200,7 +200,8 @@ export function AccountSheet(props: Props) {
               setPanel("home");
             }}
           >
-            ← {t("menu.back")}
+            <GoMark to="previous" />
+            {t("menu.back")}
           </button>
         )}
 
