@@ -9,6 +9,9 @@ import type { Tab } from "./tabs";
 /** L'ordre où les onglets se présentent : les héros d'abord (les coffres d'arrivée), Plus en dernier. */
 export const REVEAL_ORDER: readonly Tab[] = ["heroes", "cell", "map", "stories", "more"];
 
+/** Tant que les coffres d'arrivée sont fermés, seul l'onglet qui les garde se présente. */
+const HOLD_ORDER: readonly Tab[] = ["heroes"];
+
 /** Où l'appareil retient les onglets déjà visités. */
 export const TABS_MET_KEY = "o27.onglets.v1";
 
@@ -38,16 +41,19 @@ export function saveTabsMet(storage: Shelf, met: readonly Tab[]): void {
 }
 
 /**
- * L'onglet nouveau du moment : le premier ouvert et pas encore visité, dans l'ordre. `hold` :
- * l'arrivée demande d'abord autre chose (les coffres d'arrivée pas encore ouverts), le suivant
- * attend, sauf s'il n'y a encore aucun onglet à montrer.
+ * L'onglet nouveau du moment : le premier ouvert et pas encore visité, dans l'ordre. `hold` : les
+ * coffres d'arrivée sont encore fermés ; seuls les Héros, qui les gardent, peuvent être nouveaux.
  */
 export function newTab(open: readonly Tab[], met: readonly Tab[], hold = false): Tab | null {
-  if (hold && met.some((tab) => open.includes(tab))) return null;
-  return REVEAL_ORDER.find((tab) => open.includes(tab) && !met.includes(tab)) ?? null;
+  const order = hold ? HOLD_ORDER : REVEAL_ORDER;
+  return order.find((tab) => open.includes(tab) && !met.includes(tab)) ?? null;
 }
 
-/** Les onglets montrés : ceux déjà visités, et le seul nouveau, dans l'ordre de la barre. */
+/**
+ * Les onglets montrés : ceux déjà visités, et le seul nouveau, dans l'ordre de la barre. Tant que
+ * les coffres d'arrivée sont fermés, les Héros restent toujours là, même si l'arrivée n'a pas pu
+ * se montrer et que la cellule a été vue d'abord.
+ */
 export function shownTabs(open: readonly Tab[], met: readonly Tab[], hold = false): Tab[] {
   const fresh = newTab(open, met, hold);
   return open.filter((tab) => met.includes(tab) || tab === fresh);

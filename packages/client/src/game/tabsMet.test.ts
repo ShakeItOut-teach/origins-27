@@ -33,6 +33,13 @@ describe("les onglets qui apparaissent un à un (ADR 0147)", () => {
     expect(shownTabs(["cell", "heroes"], [], true)).toEqual(["heroes"]);
   });
 
+  it("l'arrivée n'a pas pu se montrer et la cellule a été vue d'abord : les Héros restent là tant que les coffres sont fermés", () => {
+    expect(shownTabs(["cell", "heroes"], ["cell"], true)).toEqual(["cell", "heroes"]);
+    expect(newTab(["cell", "heroes"], ["cell"], true)).toBe("heroes");
+    const open: Tab[] = ["cell", "map", "heroes", "stories", "more"];
+    expect(shownTabs(open, ["cell", "map"], true)).toEqual(["cell", "map", "heroes"]);
+  });
+
   it("un seul nouveau à la fois, Plus en dernier, toujours dans l'ordre de la barre", () => {
     const open: Tab[] = ["cell", "map", "heroes", "stories", "more"];
     expect(shownTabs(open, ["heroes", "cell"])).toEqual(["cell", "map", "heroes"]);
