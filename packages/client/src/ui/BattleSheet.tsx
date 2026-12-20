@@ -5,8 +5,7 @@ import { battleDetail, detailIcons, detailRules } from "../game/battleDetail";
 import { battleKey } from "../game/battleKey";
 import { factIcons, legendOf, line } from "../game/facts";
 import type { Fact } from "../game/facts";
-import { reportAgo } from "../game/reportFacts";
-import { reportTitle } from "../game/reportText";
+import { reportAgo, reportHead } from "../game/reportFacts";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { BattleDetail } from "./BattleDetail";
@@ -29,6 +28,33 @@ interface Props {
 }
 
 /**
+ * Qui contre qui, en icônes et en noms (G-60) ; la phrase entière à voix haute. L'issue a sa
+ * propre icône à côté : on ne la répète pas ici.
+ */
+function titleFact(
+  lang: Lang,
+  state: PlayerState,
+  report: Props["report"],
+  names: Props["names"],
+): Fact {
+  if (names !== undefined) {
+    return {
+      label: names.title,
+      parts: [
+        { icon: line("attack") },
+        { name: names.attacker },
+        { icon: line("defense") },
+        { name: names.defender },
+      ],
+    };
+  }
+  const head = reportHead(lang, state, report);
+  const outcome = (icon: Fact["parts"][number]["icon"]): boolean =>
+    icon?.kind === "line" && (icon.name === "won" || icon.name === "beaten");
+  return { label: head.label, parts: head.parts.filter((part) => !outcome(part.icon)) };
+}
+
+/**
  * Le rapport d'un combat, en entier : l'issue, la clé, les deux camps et leurs forces, en icônes
  * et en chiffres (ADR 0146, G-60). Le « ? » ouvre la légende, avec les règles du combat.
  */
@@ -44,11 +70,15 @@ export function BattleSheet({ state, lang, report, onClose, names }: Props) {
     parts: [{ icon: line(advice.won ? "won" : "beaten") }],
   };
   const keyFact: Fact = { label: key, parts: [{ icon: line("key") }, ...gap] };
-  const icons = [
-    ...factIcons([outcome, keyFact, ...tips]),
-    ...(names === undefined && battle.foeAt !== undefined ? [line("place")] : []),
-    ...detailIcons(detail),
-  ];
+  const title = titleFact(lang, state, report, names);
+  // La légende ne se calcule qu'ouverte (F-16).
+  const entries = legend.open
+    ? legendOf(lang, [
+        ...factIcons([outcome, title, keyFact, ...tips]),
+        ...(names === undefined && battle.foeAt !== undefined ? [line("place")] : []),
+        ...detailIcons(detail),
+      ])
+    : [];
 
   return (
     <SheetFrame
@@ -61,12 +91,12 @@ export function BattleSheet({ state, lang, report, onClose, names }: Props) {
         <strong data-testid="battle-outcome">
           <FactView fact={outcome} />
         </strong>
-        <span>{names?.title ?? reportTitle(lang, state, report)}</span>
+        <FactView className="battle-title" fact={title} testId="battle-title" />
         <FactView className="journal-time" fact={reportAgo(lang, state, report.at)} />
         <LegendButton legend={legend} label={t("legend.open")} />
       </div>
-      <IconLegend legend={legend} label={t("legend.title")} entries={legendOf(lang, icons)}>
-        {detailRules(lang, battle, detail.simulated).map((rule) => (
+      <IconLegend legend={legend} label={t("legend.title")} entries={entries}>
+        {(legend.open ? detailRules(lang, battle, detail.simulated) : []).map((rule) => (
           <p key={rule}>{rule}</p>
         ))}
       </IconLegend>

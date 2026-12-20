@@ -172,10 +172,17 @@ function troopRows(ctx: Ctx, side: BattleSide): DetailTroop[] {
   });
 }
 
-function sideOf(ctx: Ctx, battle: Battle, id: "attacker" | "defender", name: string): DetailSide {
+/** `named` : un combat entre deux autres joueurs, lu dans le fil ; aucun camp n'est « vous ». */
+function sideOf(
+  ctx: Ctx,
+  battle: Battle,
+  id: "attacker" | "defender",
+  name: string,
+  named: boolean,
+): DetailSide {
   const { t, n } = ctx;
   const side = battle[id];
-  const mine = id === battle.mine;
+  const mine = !named && id === battle.mine;
   const what = t(id === "attacker" ? "battle.attack" : "battle.defense");
   const head: Fact = {
     label: fillText(t("battle.side"), { what, name, n: n(side.total) }),
@@ -255,7 +262,7 @@ export function battleDetail(
   return {
     share: [shareFact("attacker", attackShare), shareFact("defender", 100 - attackShare)],
     attackShare,
-    sides: ids.map((id) => sideOf(ctx, battle, id, nameOf(id))),
+    sides: ids.map((id) => sideOf(ctx, battle, id, nameOf(id), names !== undefined)),
     ...lootFacts(ctx, report, !report.won && battle.mine !== "attacker"),
     simulated: ids.some((id) => battle[id].troops.length === 0 && id !== battle.mine),
   };

@@ -269,4 +269,18 @@ describe("les rapports en icônes (ADR 0146, G-60)", () => {
       expect.arrayContaining(["troop-carrier", "troop-hunter", "share", "fallen", "cell"]),
     );
   });
+
+  it("un combat entre deux autres joueurs, lu dans le fil, nomme les deux camps", () => {
+    const names = { attacker: "Ragophe", defender: "Limule" };
+    const detail = battleDetail("fr", state(), report("defense", held), names);
+    expect(detail.sides.map((side) => side.head.parts[1])).toEqual([
+      { name: "Ragophe" },
+      { name: "Limule" },
+    ]);
+    expect(detail.sides.some((side) => side.mine)).toBe(false);
+    expect(factIcons(detail.sides.map((side) => side.head))).not.toContainEqual({
+      kind: "line",
+      name: "cell",
+    });
+  });
 });

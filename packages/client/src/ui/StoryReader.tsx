@@ -68,16 +68,19 @@ export function StoryReader({ state, lang, report, onClose, ...actions }: Props)
   const facts = storyFacts(lang, state, report, story, step);
   const head = reportHead(lang, state, report);
   // La légende nomme chaque icône de l'écran : celles de toutes les images, et du détail (G-60).
-  const icons = [
-    ...factIcons([
-      head,
-      ...story.steps.flatMap((each) => storyFacts(lang, state, report, story, each)),
-    ]),
-    ...story.steps.map((each) => line(STEP_ICON[each])),
-    line("table"),
-    ...(report.battle.foeAt === undefined ? [] : [line("place")]),
-    ...detailIcons(detail),
-  ];
+  // Elle ne se calcule qu'ouverte (F-16).
+  const entries = legend.open
+    ? legendOf(lang, [
+        ...factIcons([
+          head,
+          ...story.steps.flatMap((each) => storyFacts(lang, state, report, story, each)),
+        ]),
+        ...story.steps.map((each) => line(STEP_ICON[each])),
+        line("table"),
+        ...(report.battle.foeAt === undefined ? [] : [line("place")]),
+        ...detailIcons(detail),
+      ])
+    : [];
   return (
     <Dialog
       veilClassName="veil story-veil"
@@ -105,8 +108,8 @@ export function StoryReader({ state, lang, report, onClose, ...actions }: Props)
             <LegendButton legend={legend} label={t("legend.open")} />
             <GlyphClose label={t("action.close")} onClose={onClose} />
           </header>
-          <IconLegend legend={legend} label={t("legend.title")} entries={legendOf(lang, icons)}>
-            {detailRules(lang, report.battle, detail.simulated).map((rule) => (
+          <IconLegend legend={legend} label={t("legend.title")} entries={entries}>
+            {(legend.open ? detailRules(lang, report.battle, detail.simulated) : []).map((rule) => (
               <p key={rule}>{rule}</p>
             ))}
           </IconLegend>

@@ -78,7 +78,8 @@ tu le veux ». Il a répondu « oui ».
      les icônes de l'écran, et d'aucune autre : la liste, le récit (ses quatre images et son détail,
      avec les règles du combat, qui quittent le détail) et la fiche entière d'un combat. Ce n'est
      pas une fenêtre de plus (G-18) ; Échap la referme et rend le focus au « ? », sans fermer la
-     fenêtre qui la porte ; le récit s'arrête de défiler tant qu'elle est ouverte.
+     fenêtre qui la porte ; le récit s'arrête de défiler tant qu'elle est ouverte. Elle ne se
+     calcule qu'ouverte (F-16).
    - Les icônes sont au trait, dans `ui/LineIcon.tsx` (G-08), une par rôle (G-04) : attaque,
      défense, gagné, perdu, cellules filles, perdues, épargnées, butin, réserve pleine,
      espionnage, ressources en tout, protection, lieu, écart, clé, bulle touchée, allié, part,
@@ -86,6 +87,9 @@ tu le veux ». Il a répondu « oui ».
      l'onglet Héros, votre cellule celle de l'onglet Cellule. Ce qui vit garde sa gravure : les
      cellules filles (24 px, avec leur rang) et la Paroi (24 px). Le dessin de la défense n'est pas
      un bouclier mais une tour crénelée, pour ne pas ressembler à la gravure de la Paroi.
+   - La fiche entière d'un combat dit qui contre qui en icônes et en noms, plus en phrase. Un
+     combat entre deux autres joueurs, lu dans le fil de l'alliance, garde leurs deux noms : aucun
+     camp n'y prend l'icône de votre cellule.
    - Rien ne disparaît : chaque chiffre de la fiche d'avant reste, en icône. Restent écrits les
      noms propres, les onglets et les boutons d'action (G-14).
 
