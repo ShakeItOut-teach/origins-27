@@ -1,27 +1,17 @@
-import {
-  allianceLevel,
-  allianceToday,
-  allianceView,
-  bannerList,
-  benchOf,
-  benchPoints,
-  helpRequests,
-  isOfficer,
-  reinforcements,
-} from "@o27/core";
+import { allianceToday, allianceView, benchOf, benchPoints, helpRequests } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { ReactNode } from "react";
-import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
+import { allianceLegend } from "../game/allianceFacts";
 import { bannerLabel } from "../game/banner";
 import type { AlliancePart as Part } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { AllianceFacts } from "./AllianceFacts";
 import { PartBanners, PartShop, PartTechs } from "./AllianceParts";
 import { RelationMark } from "./RelationMark";
+import { ScreenLegend } from "./ScreenLegend";
 import { SheetFrame } from "./SheetFrame";
-
-const RULES = BALANCE.alliance;
 
 /** Les rubriques de l'alliance, rangées dans Plus (ADR 0062, ADR 0134). */
 export type AlliancePart = Part;
@@ -100,48 +90,17 @@ function PartHelp({ state, lang, onOrder }: PartProps) {
   const view = allianceView(state);
   if (alliance === null || view === null) return null;
   const today = allianceToday(state);
-  const officer = isOfficer(state);
   const requests = helpRequests(state);
-  const mine = bannerList(state).find((row) => row.mine);
   const construction = state.construction;
   return (
     <>
-      <dl className="alliance-stats" data-testid="alliance-stats">
-        <div>
-          <dt>{t("label.level")}</dt>
-          <dd data-testid="alliance-level">{allianceLevel(view)}</dd>
-        </div>
-        <div>
-          <dt>{t("label.members")}</dt>
-          <dd>
-            {mine?.members ?? 0}
-            <small> {t("alliance.near").replace("{n}", String(mine?.near ?? 0))}</small>
-          </dd>
-        </div>
-        <div>
-          <dt>{t("label.yourRank")}</dt>
-          <dd data-testid="alliance-rank">{officer ? t("label.officer") : t("label.member")}</dd>
-        </div>
-        <div>
-          <dt>{t("label.contribution")}</dt>
-          <dd data-testid="alliance-points">
-            {alliance.points}
-            {!officer && (
-              <small> {t("alliance.ofPoints").replace("{n}", String(RULES.officerPoints))}</small>
-            )}
-          </dd>
-        </div>
-        <div>
-          <dt>{t("label.credits")}</dt>
-          <dd data-testid="alliance-credits">{alliance.credits}</dd>
-        </div>
-        <div>
-          <dt>{t("label.reinforcements")}</dt>
-          <dd data-testid="alliance-help">
-            {t("alliance.plus").replace("{n}", String(reinforcements(state, state.now)))}
-          </dd>
-        </div>
-      </dl>
+      <AllianceFacts state={state} lang={lang} />
+      <ScreenLegend
+        lang={lang}
+        gesture="legendAlliance"
+        entries={() => allianceLegend(state, lang)}
+        testId="alliance-legend"
+      />
 
       <div className="alliance-acts">
         <button

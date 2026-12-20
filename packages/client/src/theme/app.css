@@ -125,9 +125,8 @@ p {
   cursor: pointer;
 }
 
-/* Une petite étiquette en capitales, en chiffres de machine : la saison, les stats d’alliance. */
-.season-next-label,
-.alliance-stats dt {
+/* Une petite étiquette en capitales, en chiffres de machine : la saison. */
+.season-next-label {
   color: var(--ink-soft);
   font-family: var(--font-number);
   font-size: 12px;
@@ -1165,24 +1164,6 @@ p {
   font-family: var(--font-title);
   font-weight: 600;
   font-size: 20px;
-}
-
-.alliance-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-2) var(--space-3);
-  margin: 0;
-}
-
-.alliance-stats dd {
-  margin: 0;
-  font-family: var(--font-number);
-  font-size: 18px;
-}
-
-.alliance-stats dd small {
-  color: var(--ink-soft);
-  font-size: 12px;
 }
 
 .alliance-acts {

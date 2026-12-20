@@ -116,7 +116,6 @@ export const enAlliance = {
 
   "banner.tag": "[{tag}]",
   "banner.label": "{tag} {name}",
-  "alliance.near": "· {n} near you",
   "alliance.ofPoints": "/ {n}",
   "alliance.plus": "+{n}",
   "alliance.techUp": "{stat} +{n} %",

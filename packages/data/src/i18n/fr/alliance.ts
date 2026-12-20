@@ -116,7 +116,6 @@ export const frAlliance = {
 
   "banner.tag": "[{tag}]",
   "banner.label": "{tag} {name}",
-  "alliance.near": "· {n} près de vous",
   "alliance.ofPoints": "/ {n}",
   "alliance.plus": "+{n}",
   "alliance.techUp": "{stat} +{n} %",

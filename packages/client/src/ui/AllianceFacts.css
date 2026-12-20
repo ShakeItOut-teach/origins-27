@@ -1,0 +1,11 @@
+/* L'entraide en icônes et en chiffres (G-60) : une ligne qui se replie, sans cadre (G-49). */
+.alliance-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-4);
+}

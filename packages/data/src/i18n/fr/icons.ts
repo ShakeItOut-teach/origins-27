@@ -6,6 +6,9 @@ export const frIcons = {
   "legend.clock": "Heure de fin",
   "legend.queue": "En file\u00A0: le chantier attend son tour",
   "legend.depth": "Profondeur",
+  "legend.members": "Membres de la bannière",
+  "legend.give": "Votre contribution\u00A0; après la barre, ce qu’il faut pour devenir officier",
+  "legend.near": "Membres près de vous",
   "legend.ready": "Possible maintenant\u00A0: de quoi le bâtir ou le monter",
   "legend.remove": "Retirer de la file\u00A0: seul le dernier se retire, son prix vous est rendu",
   "fact.duration": "Durée\u00A0: {d}",
@@ -20,6 +23,7 @@ export const frIcons = {
   "slide.withQueue": "{o}, {n} en file",
   "gesture.legendSheet": "Fiche d’un organite\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.legendEvents": "Événements\u00A0: légende du «\u00A0?\u00A0» ouverte",
+  "gesture.legendAlliance": "Alliance\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.legendDrills": "Pouvoirs\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.legendCell": "Cellule\u00A0: légende du «\u00A0?\u00A0» ouverte",
 } as const;

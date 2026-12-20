@@ -66,6 +66,11 @@ export type FactLine =
   | "queue"
   | "remove"
   | "depth"
+  // L'entraide de l'alliance.
+  | "members"
+  | "near"
+  | "give"
+  | "credits"
   | "route";
 
 /** Une icône d'un fait : au trait, ou la gravure d'une cellule fille, de la Paroi, d'un organite. */
@@ -154,6 +159,10 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   queue: "legend.queue",
   remove: "legend.remove",
   depth: "legend.depth",
+  members: "legend.members",
+  near: "legend.near",
+  give: "legend.give",
+  credits: "label.credits",
 };
 
 /** Les mots d'un écran pour une icône, quand le sens reste mais que la phrase change (G-04). */

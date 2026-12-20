@@ -119,6 +119,20 @@ const PATHS = {
   remove: [ring(12, 12, 8.5), "M8 12h8"],
   // La profondeur : la flèche qui descend vers le fond (l'inverse de « remonter »).
   depth: ["M5 20h14M12 4v12M7 11l5 5 5-5"],
+  // L'entraide de l'alliance : les membres (deux silhouettes), ceux qui sont près de vous (le point
+  // et ses ondes), ce que vous donnez (la flèche qui sort, l'inverse de « récolter »), les crédits
+  // (la pièce frappée).
+  members: [
+    ring(9, 8, 3),
+    ring(16.5, 9, 2.5),
+    "M3.5 19.5c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5M15 14.2c3-.5 5.5 1.5 5.5 4.8",
+  ],
+  near: [
+    ring(12, 12, 2),
+    "M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14",
+  ],
+  give: ["M12 14.5v-10M8 8.5l4-4 4 4", "M4 14.5v5h16v-5"],
+  credits: [ring(12, 12, 8.5), ring(12, 12, 5)],
   // Changer (la langue) : deux flèches qui se croisent.
   swap: ["M5 9h13M15 6l3 3-3 3M19 15H6M9 12l-3 3 3 3"],
   // Les signes des ressources, les mêmes partout (G-09).
