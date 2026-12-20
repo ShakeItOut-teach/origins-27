@@ -134,11 +134,6 @@ p {
   text-transform: uppercase;
 }
 
-.season-next-left {
-  font-family: var(--font-number);
-  color: var(--eosin);
-}
-
 .calendar {
   margin: 0;
   padding: 0;

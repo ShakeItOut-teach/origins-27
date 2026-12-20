@@ -36,7 +36,7 @@ export function BuildingNote({ state, lang, building, onOrder }: Props) {
       {state.boosts > 0 && (
         <button
           type="button"
-          className="button button-small button-quiet sheet-boost"
+          className="button button-small button-quiet"
           aria-label={fillText(t("boost.voice"), { what, n: state.boosts })}
           data-testid="boost-construction"
           onClick={() => {
