@@ -36,6 +36,10 @@ describe("la fiche d'un événement, sous la mer et sur la terre ferme (ADR 0115
   const sea = createPlayer(3, 0, 10 * HOUR);
   const land: PlayerState = { ...sea, apex: { endsAt: HOUR, place: 2 } };
 
+  it("ses icônes ont leur « ? » (G-60)", () => {
+    expect(sheet(sea, "eruption")).toContain('data-testid="event-legend"');
+  });
+
   it("sous la mer, l'éruption garde son nom de mer", () => {
     const html = sheet(sea, "eruption");
     expect(html).toContain(translate("fr", "event.eruption.name"));
@@ -94,6 +98,13 @@ describe("les événements en icônes et en chiffres (G-60)", () => {
     );
     expect(ids).toEqual(["depth", "route", "time"]);
     expect(eventsLegend(state, "fr", [])).toEqual([]);
+  });
+
+  it("le trajet y dit le chemin jusqu'à l'événement, pas les trajets de l'océan", () => {
+    const route = eventsLegend(state, "fr", [at(home.x + 9, home.y)]).find(
+      (entry) => entry.id === "route",
+    );
+    expect(route?.text).toBe(translate("fr", "legend.eventTrip"));
   });
 
   it("la liste : le nom et la zone écrits, le reste en icônes ; un « ? » fermé", () => {

@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { queuedHereFact } from "../game/cellFacts";
-import { sheetLegend } from "../game/sheetLegend";
+import { sheetHasLegend, sheetLegend } from "../game/sheetLegend";
 import { BuildingNote } from "./BuildingNote";
 import { CostLine } from "./CostLine";
 import { LineFact } from "./LineFact";
@@ -130,6 +130,27 @@ describe("le « ? » de la fiche", () => {
       capped: false,
     }).map((entry) => entry.id);
     expect(ids).toEqual(["level"]);
+  });
+
+  it("rien à nommer, pas de « ? » ; ni au Centrosome bâti, qui a le sien", () => {
+    const none = { level: false, offer: false, capped: false };
+    expect(sheetHasLegend(player(), "vacuole", none)).toBe(false);
+    expect(sheetHasLegend(player(), "vacuole", { ...none, offer: true })).toBe(true);
+    expect(sheetHasLegend(player(), "vacuole", { ...none, offer: true, capped: true })).toBe(false);
+    const bare = renderToStaticMarkup(
+      createElement(SheetLegend, { state: player(), id: "vacuole", lang: "fr", shown: none }),
+    );
+    expect(bare).toBe("");
+    const nursery = player({ organelles: { ...player().organelles, nursery: 2 } });
+    const full = renderToStaticMarkup(
+      createElement(SheetLegend, {
+        state: nursery,
+        id: "nursery",
+        lang: "fr",
+        shown: { level: true, offer: true, capped: false },
+      }),
+    );
+    expect(full).toBe("");
   });
 
   it("fermé, il n'est qu'un bouton icône qui dit son nom", () => {

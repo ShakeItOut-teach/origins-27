@@ -7,9 +7,12 @@ import { apexPath } from "../game/apexRace";
 import { fillText } from "../game/researchTree";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { costLineIcons } from "../game/priceIcons";
+import { legendOf } from "../game/facts";
 import { CostLine } from "./CostLine";
 import { MissingBuildings } from "./MissingBuildings";
 import { MissingHint } from "./MissingHint";
+import { ScreenLegend } from "./ScreenLegend";
 import { StorageHint } from "./StorageHint";
 import "./ApexRace.css";
 
@@ -110,6 +113,12 @@ export function ApexDeparture(
       >
         {translate(lang, "action.leaveWater")}
       </button>
+      <ScreenLegend
+        lang={lang}
+        gesture="legendApex"
+        entries={() => legendOf(lang, costLineIcons(offer.cost, true))}
+        testId="apex-legend"
+      />
     </div>
   );
 }

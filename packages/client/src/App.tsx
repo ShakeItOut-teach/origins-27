@@ -409,7 +409,7 @@ export function App({
         )}
         {helpOpen && (
           <HelpSheet
-            t={t}
+            {...{ t, lang }}
             tier={state.tier}
             memory={tutorial.session.memory}
             onStart={(id) => {

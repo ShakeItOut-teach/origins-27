@@ -166,6 +166,12 @@ export function EventSheet({ state, lang, event, onClose, onOrder }: SheetProps)
       <p className="sheet-building" data-testid="event-left">
         <LineFact fact={leftFact(lang, event.endsAt - state.now)} />
       </p>
+      <ScreenLegend
+        lang={lang}
+        gesture="legendEvents"
+        entries={() => eventsLegend(state, lang, [event])}
+        testId="event-legend"
+      />
     </SheetFrame>
   );
 }

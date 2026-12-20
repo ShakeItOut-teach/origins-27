@@ -8,6 +8,9 @@ import { fillText } from "../game/researchTree";
 import { tutorialText } from "../game/tutorial";
 import type { TutorialMemory } from "../game/tutorial";
 import { chapterNumeral } from "../game/tutorialRun";
+import { legendOf, line } from "../game/facts";
+import type { Lang } from "../game/text";
+import { LazyLegend } from "./LazyLegend";
 import { SheetFrame } from "./SheetFrame";
 import "./HelpSheet.css";
 
@@ -113,9 +116,13 @@ function ChapterRow(props: {
   );
 }
 
-/** La page « Aide » derrière la bouée (l'aide) : les questions fréquentes, puis les tutos par chapitre. */
+/**
+ * La page « Aide » derrière la bouée (l'aide) : le « ? » des icônes de l'en-tête, les questions
+ * fréquentes, puis les tutos par chapitre.
+ */
 export function HelpSheet(props: {
   readonly t: Translate;
+  readonly lang: Lang;
   readonly tier: number;
   readonly memory: TutorialMemory;
   readonly onStart: (id: TutorialId) => void;
@@ -130,6 +137,13 @@ export function HelpSheet(props: {
       closeLabel={t("action.close")}
       onClose={props.onClose}
     >
+      {/* Le « ? » de l'en-tête : le soleil et le jour de la saison (G-60). */}
+      <LazyLegend
+        lang={props.lang}
+        gesture="legendHeader"
+        entries={() => legendOf(props.lang, [line("day")])}
+        testId="header-legend"
+      />
       <h3 className="help-heading">{t("help.faq")}</h3>
       <ul className="help-faq">
         {helpFaqs(props.tier).map((faq) => (

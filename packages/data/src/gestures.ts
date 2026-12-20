@@ -81,7 +81,8 @@ import { UPDATE_GESTURES } from "./updates";
  * pour relire les totaux déjà comptés.
  * G-60 partout : `legendCell`, la légende du « ? » de la Cellule ouverte ; `legendSheet`, celle de
  * la fiche d'un organite ; `legendEvents`, celle de la liste des événements ;
- * `legendDrills`, celle des pouvoirs militaires ; `legendAlliance`, celle de l'entraide de l'alliance.
+ * `legendDrills`, celle des pouvoirs militaires ; `legendAlliance`, celle de l'entraide de l'alliance ; `legendHeader`, celle de l'en-tête, dans l'aide ;
+ * `legendRail`, celle des alertes et des événements ; `legendApex`, celle de la sortie des eaux.
  */
 export const GESTURES = [
   "goTo",
@@ -210,6 +211,9 @@ export const GESTURES = [
   "legendEvents",
   "legendDrills",
   "legendAlliance",
+  "legendHeader",
+  "legendRail",
+  "legendApex",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,

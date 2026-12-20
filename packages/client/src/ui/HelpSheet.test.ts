@@ -16,6 +16,7 @@ function page(tier: number, done: readonly TutorialId[]): string {
   return renderToStaticMarkup(
     createElement(HelpSheet, {
       t,
+      lang: "fr",
       tier,
       memory: { done: new Set<TutorialId>(done), skipped: new Set<TutorialId>() },
       onStart: noop,

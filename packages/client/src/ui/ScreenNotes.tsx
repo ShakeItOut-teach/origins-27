@@ -2,6 +2,7 @@ import { onLand } from "@o27/core";
 import type { PlayerState, crisisOf, leviathanThreat, nextOpening, playerAnoxia } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { landWordKey } from "../game/eventNames";
+import { legendOf, line } from "../game/facts";
 import { fillText } from "../game/researchTree";
 import { screenAlerts } from "../game/screenAlerts";
 import { startReserveEndNotice } from "../game/startReserve";
@@ -12,6 +13,7 @@ import type { TutorialView } from "../game/useTutorial";
 import { openingName } from "./CalendarSheet";
 import { LineIcon } from "./LineIcon";
 import { InfoRail } from "./InfoRail";
+import { LazyLegend } from "./LazyLegend";
 import type { RailItem } from "./InfoRail";
 import { TutorialBand } from "./TutorialLayer";
 import "./ScreenNotes.css";
@@ -57,6 +59,24 @@ function StripLeft({ left }: { readonly left: Left }) {
       <LineIcon name={left.icon} size={20} />
       {left.text}
     </span>
+  );
+}
+
+/** Le « ? » d'un repère (G-60) : les icônes de ses comptes à rebours, une fois chacune. */
+function RailLegend(props: {
+  readonly props: Props;
+  readonly icons: readonly (Left["icon"] | undefined)[];
+}) {
+  const { lang } = props.props;
+  const shown = props.icons.flatMap((icon) => (icon === undefined ? [] : [line(icon)]));
+  if (shown.length === 0) return null;
+  return (
+    <LazyLegend
+      lang={lang}
+      gesture="legendRail"
+      entries={() => legendOf(lang, shown)}
+      testId="rail-legend"
+    />
   );
 }
 
@@ -133,7 +153,14 @@ function alertsItem(alerts: readonly ScreenAlert[], props: Props): RailItem {
     danger: true,
     badge: count,
     icon: <LineIcon name="alert" />,
-    body: () => alerts.map((alert) => <AlertStrip key={alert} alert={alert} props={props} />),
+    body: () => [
+      ...alerts.map((alert) => <AlertStrip key={alert} alert={alert} props={props} />),
+      <RailLegend
+        key="legend"
+        props={props}
+        icons={alerts.map((alert) => alertLeft(alert, props)?.icon)}
+      />,
+    ],
   };
 }
 
@@ -204,6 +231,7 @@ export function eventsItem(props: Props): RailItem | null {
           </p>
         )}
         {upcoming !== null && <NextOpening upcoming={upcoming} props={props} />}
+        {upcoming !== null && <RailLegend props={props} icons={["time"]} />}
       </>
     ),
   };

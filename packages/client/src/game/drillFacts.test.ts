@@ -6,6 +6,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { DrillPanel } from "../ui/DrillPanel";
 import { drillFact, drillLegend } from "./drillFacts";
+import { factIcons, legendOf, line } from "./facts";
+import { rankPriceIcons } from "./priceIcons";
 
 /**
  * Les pouvoirs militaires en icônes et en chiffres (G-60) : l'icône de ce que le pouvoir change,
@@ -53,6 +55,21 @@ describe("un pouvoir militaire en icônes (G-60)", () => {
     expect(ids).toContain("levelUp");
     expect(new Set(ids).size).toBe(ids.length);
     expect(drillLegend(player(), "fr", "guard").map((entry) => entry.id)).not.toContain("levelUp");
+  });
+
+  it("le prix n'est nommé que montré ; le chronomètre du rang suivant, plus bas, l'est aussi", () => {
+    const base = player({ fury: 2 });
+    const rank = rankPriceIcons(base);
+    expect(rank.at(-1)).toEqual(line("time"));
+    const ids = drillLegend(base, "fr", "fury").map((entry) => entry.id);
+    expect(ids).toEqual(expect.arrayContaining(["sugar", "bricks", "proteins", "time"]));
+    // Sans Réticulum, la fiche du pouvoir cache son prix : la légende ne le nomme pas.
+    const bare = { ...base, organelles: { ...base.organelles, reticulum: 0 } };
+    const shown = legendOf("fr", [
+      ...factIcons([drillFact(bare, "fr", "fury")]),
+      ...rankPriceIcons(bare),
+    ]);
+    expect(drillLegend(bare, "fr", "fury")).toEqual(shown);
   });
 
   it("l'écran : l'effet sans phrase, un « ? » fermé", () => {

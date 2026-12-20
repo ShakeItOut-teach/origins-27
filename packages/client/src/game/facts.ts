@@ -71,6 +71,8 @@ export type FactLine =
   | "near"
   | "give"
   | "credits"
+  // L'en-tête : le jour de la saison.
+  | "day"
   | "route";
 
 /** Une icône d'un fait : au trait, ou la gravure d'une cellule fille, de la Paroi, d'un organite. */
@@ -163,6 +165,7 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   near: "legend.near",
   give: "legend.give",
   credits: "label.credits",
+  day: "legend.day",
 };
 
 /** Les mots d'un écran pour une icône, quand le sens reste mais que la phrase change (G-04). */

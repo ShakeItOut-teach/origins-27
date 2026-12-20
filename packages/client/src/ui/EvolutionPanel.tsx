@@ -6,6 +6,7 @@ import { factIcons, legendOf } from "../game/facts";
 import type { Fact } from "../game/facts";
 import { chosenNode, evolutionTree, fillText } from "../game/researchTree";
 import { leftHoles } from "../game/doneAt";
+import { evolutionPriceIcons } from "../game/priceIcons";
 import { evolutionEffectFact } from "../game/statFacts";
 import { formatAway, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -77,6 +78,7 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore, title, help 
     return legendOf(lang, [
       ...factIcons(facts),
       ...(boost ? [{ kind: "line", name: "boost" } as const] : []),
+      ...(chosenId !== null ? evolutionPriceIcons(state, lang, chosenId) : []),
       ...(chosenId !== null ? (["level"] as const) : []),
     ]);
   }, [shown, runLine, chosenId, state, lang, running]);

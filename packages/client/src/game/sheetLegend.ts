@@ -50,3 +50,16 @@ export function sheetLegend(
   }
   return legendOf(lang, icons);
 }
+
+/**
+ * La fiche a-t-elle des icônes à nommer ? Sans elles, pas de « ? » vide (G-60). Bon marché : lu à
+ * chaque rendu, sans fabriquer la légende.
+ */
+export function sheetHasLegend(state: PlayerState, id: OrganelleId, shown: SheetShown): boolean {
+  return (
+    shown.level ||
+    state.construction?.organelle === id ||
+    state.buildQueue.some((entry) => entry.organelle === id) ||
+    (shown.offer && !shown.capped)
+  );
+}

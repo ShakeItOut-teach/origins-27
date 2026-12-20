@@ -42,7 +42,7 @@ export function leftFact(lang: Lang, ms: number): Fact {
   };
 }
 
-/** La légende du « ? » de la liste : les icônes des lignes montrées, une fois chacune. */
+/** La légende du « ? » de la liste, ou de la fiche d'un événement : les icônes montrées, une fois chacune. */
 export function eventsLegend(
   state: PlayerState,
   lang: Lang,
@@ -57,5 +57,8 @@ export function eventsLegend(
         leftFact(lang, event.endsAt - state.now),
       ]),
     ),
+    undefined,
+    // Le trajet, ici, est celui qui mène à l'événement : ses mots le disent (le sens reste, G-04).
+    { route: "legend.eventTrip" },
   );
 }
