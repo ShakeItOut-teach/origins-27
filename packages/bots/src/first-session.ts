@@ -44,10 +44,13 @@ export interface FirstSessionOptions {
 
 /**
  * Les pas de l'arrivée (ADR 0147), à la seconde où le joueur les fait, comptée depuis sa
- * naissance ; `null` : pas fait pendant la session. Les mêmes que mesure l'interface (C-17).
+ * naissance ; `null` : pas fait pendant la session. Pas tout à fait ceux que mesure l'interface
+ * (`arrival.ts` du client, C-17) : la cellule, le chantier et la carte se comptent pareil ; mais
+ * le robot attend les dix coffres ouverts (l'interface, le premier) et la chasse ouverte par la
+ * table de déblocage (l'interface, la première chasse lancée ou gagnée).
  */
 export interface ArrivalSeconds {
-  /** Les dix coffres d'arrivée ouverts. */
+  /** Les dix coffres d'arrivée ouverts (l'interface compte dès le premier). */
   readonly chests: number | null;
   /** Le premier toucher sur la cellule. */
   readonly cell: number | null;
@@ -55,7 +58,7 @@ export interface ArrivalSeconds {
   readonly build: number | null;
   /** La première récolte sur la carte. */
   readonly map: number | null;
-  /** La chasse ouverte : le premier combat devient possible. */
+  /** La chasse ouverte par la table de déblocage (l'interface compte la première chasse lancée). */
   readonly hunt: number | null;
 }
 
