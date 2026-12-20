@@ -3,7 +3,8 @@ import type { Order } from "@o27/data";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { Point } from "../game/cutLayout";
 import type { CutMemory } from "../game/cutMemory";
-import { oceanBeings } from "../game/cutCrowd";
+import { beingsKey, keyMemo, oceanBeings } from "../game/cutCrowd";
+import type { Being } from "../game/cutCrowd";
 import { CUT_MENU_GESTURES } from "../game/cutMenu";
 import { cutScene, targetAt } from "../game/cutScene";
 import { noteGesture } from "../game/gestures";
@@ -24,6 +25,8 @@ import type { CutOpen } from "./CutSheets";
 import { CutTable } from "./CutTable";
 import "./OceanCut.css";
 import "./CutChrome.css";
+
+const NO_BEINGS: readonly Being[] = [];
 
 /** L'astuce d'un appui long qui n'a pas encore servi (G-19) : sur votre cellule, puis sur l'eau. */
 function tipOf(memory: CutMemory, moving: boolean): "cut.tip" | "cut.tipWater" | null {
@@ -75,12 +78,15 @@ export function OceanCut(props: Props) {
     fromR: old ? (old.rFrom + old.rTo) / 2 : null,
     key: `${String(state.zone)}:${String(scene.frame.r0)}`,
   });
-  // Dézoomée, la coupe montre tout l'océan (ADR 0143) ; calculé seulement à ce zoom.
-  const far = zoomLevel(camera.k) === "far";
-  const beings = useMemo(
-    () => (far ? oceanBeings(state, show, filter, scene.frame, scene.placed) : []),
-    [far, state, show, filter, scene],
-  );
+  // Dézoomée, la coupe montre tout l'océan (ADR 0143) : calculé seulement à ce zoom, et refait
+  // seulement quand sa clé change (la minute, la zone, les calques), pas à chaque tic (F-16).
+  const [oceanMemo] = useState(() => keyMemo<readonly Being[]>());
+  const beings =
+    zoomLevel(camera.k) === "far"
+      ? oceanMemo(beingsKey(state, show, filter, scene.frame), () =>
+          oceanBeings(state, show, filter, scene.frame, scene.placed),
+        )
+      : NO_BEINGS;
   const goTo = (spot: Point): void => {
     setMark(spot);
     camera.goCell(spot);

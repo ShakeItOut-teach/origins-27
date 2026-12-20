@@ -4,13 +4,14 @@
  * de l'océan, chacun à sa vraie case. Trop serrés pour se lire, ils se regroupent en un point qui
  * dit combien ils sont : aucun n'est retiré, et deux points ne se touchent jamais.
  */
-import { oceanRivals } from "@o27/core";
+import { oceanRivals, playerCell } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { toPlane } from "./cutLayout";
 import type { PlaneFrame, PlanePoint } from "./cutLayout";
 import type { CutPlaced } from "./cutScene";
 import { openDeposits, sideOf, zonePredators } from "./cutTargets";
 import type { CutShow, CutSide } from "./cutTargets";
+import { MAP_LAYERS } from "./mapFilter";
 import type { MapFilter, MapLayer } from "./mapFilter";
 
 /** Un être de l'océan vu de loin : qui il est, et où. */
@@ -41,6 +42,36 @@ export const CROWD_PX = 36;
  * plus un peu d'air.
  */
 export const YOU_CLEAR_PX = 50;
+
+/** L'océan vu de loin ne bouge qu'à la minute : ses êtres avancent par pas, pas par image. */
+const MINUTE_MS = 60_000;
+
+/**
+ * Ce qui déplace les êtres de l'océan vu de loin : la minute (qui porte aussi le jour), votre zone
+ * et votre case, la coupe, ce qui est montré et les calques. L'état de la partie change quatre
+ * fois par seconde (`TICK_MS`) ; entre deux minutes, la clé reste la même et rien n'est refait
+ * (F-16). Le zoom, lui, ne refait que le regroupement (`ui/CutCrowd.tsx`).
+ */
+export function beingsKey(
+  state: PlayerState,
+  show: CutShow,
+  filter: MapFilter,
+  frame: PlaneFrame,
+): string {
+  const cell = playerCell(state);
+  const where = [state.zone, cell.x, cell.y, frame.uMin, frame.rTop, frame.r0];
+  const what = [show.prey, show.world, show.predators, ...MAP_LAYERS.map((layer) => filter[layer])];
+  return [Math.floor(state.now / MINUTE_MS), ...where, ...what].map(String).join(":");
+}
+
+/** Une mémoire d'une seule valeur : elle n'est recalculée que quand sa clé change. */
+export function keyMemo<T>(): (key: string, compute: () => T) => T {
+  let last: { readonly key: string; readonly value: T } | null = null;
+  return (key, compute) => {
+    if (last?.key !== key) last = { key, value: compute() };
+    return last.value;
+  };
+}
 
 const shown = (filter: MapFilter, layer: MapLayer | null): boolean =>
   layer === null || filter[layer];

@@ -24,9 +24,10 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
    joueur, ses lieux et ses proies : c'est la goutte. Quand l'océan s'ouvre, les autres zones
    apparaissent au-dessus et au-dessous, et une carte le met en scène une fois
    (« La goutte devient l'océan »).
-2. **Moitié moins d'êtres.** La coupe montre, de chaque sorte, les plus proches : 4 rivaux,
-   2 gisements, 1 prédateur, plus les lieux et les proies (`game/cutTargets.ts`, `CUT_LIMITS`).
-   Une cible où une sortie est en route reste toujours visible. Le reste est dans le tableau.
+2. **Moitié moins d'êtres, de près.** De près et un peu plus loin, la coupe montre, de chaque
+   sorte, les plus proches : 4 rivaux, 2 gisements, 1 prédateur, plus les lieux et les proies
+   (`game/cutTargets.ts`, `CUT_LIMITS`). Une cible où une sortie est en route reste toujours
+   visible. Le reste est dans le tableau, et dézoomée la coupe montre tout l'océan (point 17).
 3. **Trois couleurs, toujours doublées d'un mot** (G-57) : `--pve` (le monde : lieux, proies,
    prédateurs, rivaux simulés), `--pvp` (un autre joueur), `--ally` (un allié). L'anneau de la
    gravure, la pastille de l'étiquette, la légende repliable, le haut de la fiche.
@@ -169,14 +170,17 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
     le dit tant qu'il n'a pas servi, et un autre chemin y mène (le clic droit et la touche Menu
     pour le menu ; « Aller à » et la case marquée pour déménager).
 17. **Tout l'océan, dézoomé** (le propriétaire, le 20/12/2026 : « tout l'océan dezoomé ») : de
-    près et un peu plus loin, la coupe garde sa vue allégée (`CUT_LIMITS` : 4 rivaux, 2
-    gisements, 1 prédateur, et les cibles de vos sorties). Dézoomée, elle montre tous les êtres de
-    l'océan, chacun à sa vraie case (`game/cutCrowd.ts`, `ui/CutCrowd.tsx`) : un point dont la
-    forme dit le camp. Trop serrés pour se lire, ils se regroupent en une pastille qui dit combien
-    ils sont, avec la forme du camp quand tous en sont ; aucun n'est retiré, et deux points restent
-    à 36 points d'écran au moins l'un de l'autre (vérifié par un test sur l'océan entier). Votre cellule n'est jamais cachée ni touchée : un point trop près d'elle est posé au bord d'un cercle de 50 points autour de son anneau, sans être retiré (testé aussi). La
-    liste n'est calculée qu'à ce zoom, et le regroupement qu'au changement de zoom (F-16) : un
-    millier d'êtres donne quelques centaines de points.
+    près et un peu plus loin, la coupe garde sa vue allégée (point 2). Dézoomée, elle montre tous
+    les êtres de l'océan, chacun à sa vraie case (`game/cutCrowd.ts`, `ui/CutCrowd.tsx`) : un
+    point dont la forme dit le camp. Trop serrés pour se lire, ils se regroupent en une pastille
+    qui dit combien ils sont, avec la forme du camp quand tous en sont ; aucun n'est retiré, et
+    deux points restent à 36 points d'écran au moins l'un de l'autre (vérifié par un test sur
+    l'océan entier). Votre cellule n'est jamais cachée ni touchée : un point trop près d'elle est
+    posé au bord d'un cercle de 50 points autour de son anneau, sans être retiré (testé aussi).
+    La liste des êtres n'est calculée qu'à ce zoom, et refaite seulement quand sa clé change
+    (`beingsKey` : la minute, qui porte le jour, la zone et la case, les calques), pas aux quatre
+    tics par seconde de la partie ; le regroupement n'est refait qu'au changement de zoom ou de
+    cette liste (F-16, testé). Un millier d'êtres donne quelques centaines de points.
 
 ## Ce qui disparaît
 

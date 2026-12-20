@@ -1,6 +1,6 @@
 import { createPlayer, DAY_MS, oceanRivals, playerCell } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { crowd, CROWD_PX, oceanBeings, YOU_CLEAR_PX } from "./cutCrowd";
+import { beingsKey, crowd, CROWD_PX, keyMemo, oceanBeings, YOU_CLEAR_PX } from "./cutCrowd";
 import type { Being } from "./cutCrowd";
 import { planeFrame } from "./cutLayout";
 import { cutScene } from "./cutScene";
@@ -19,6 +19,46 @@ const frame = planeFrame(playerCell(state), state.zone, true);
 const you = { u: 0, r: frame.r0 };
 /** Une cellule loin des êtres d'un essai. */
 const far = { u: 1000, r: 1000 };
+
+describe("l'océan vu de loin n'est pas refait à chaque tic (F-16)", () => {
+  it("le temps qui avance par tics de 250 ms ne change pas la clé ; la minute, la zone, les calques oui", () => {
+    const key = beingsKey(state, show, SHOW_ALL, frame);
+    const minuteStart = state.now - (state.now % 60_000);
+    for (const now of [minuteStart, minuteStart + 250, minuteStart + 59_750]) {
+      expect(beingsKey({ ...state, now }, show, SHOW_ALL, frame)).toBe(
+        beingsKey({ ...state, now: minuteStart }, show, SHOW_ALL, frame),
+      );
+    }
+    expect(beingsKey({ ...state, now: minuteStart + 60_000 }, show, SHOW_ALL, frame)).not.toBe(
+      beingsKey({ ...state, now: minuteStart }, show, SHOW_ALL, frame),
+    );
+    expect(beingsKey({ ...state, zone: state.zone + 1 }, show, SHOW_ALL, frame)).not.toBe(key);
+    expect(beingsKey(state, show, toggleLayer(SHOW_ALL, "rivals"), frame)).not.toBe(key);
+    expect(beingsKey(state, { ...show, predators: false }, SHOW_ALL, frame)).not.toBe(key);
+  });
+
+  it("quatre tics dans la minute : les êtres sont listés une fois, et le regroupement garde sa liste", () => {
+    const memo = keyMemo<readonly Being[]>();
+    const minuteStart = state.now - (state.now % 60_000);
+    let made = 0;
+    const lists = [0, 250, 500, 750].map((tick) => {
+      const at = { ...state, now: minuteStart + tick };
+      return memo(beingsKey(at, show, SHOW_ALL, frame), () => {
+        made += 1;
+        return oceanBeings(at, show, SHOW_ALL, frame, scene.placed);
+      });
+    });
+    expect(made).toBe(1);
+    // La même liste, objet pour objet : le `useMemo` de `CutCrowd` ne refait pas le regroupement.
+    for (const list of lists) expect(list).toBe(lists[0]);
+    const next = { ...state, now: minuteStart + 60_000 };
+    memo(beingsKey(next, show, SHOW_ALL, frame), () => {
+      made += 1;
+      return [];
+    });
+    expect(made).toBe(2);
+  });
+});
 
 describe("tous les êtres de l'océan", () => {
   it("rivaux, gisements, prédateurs, et les lieux et proies de la goutte : aucun ne manque", () => {
