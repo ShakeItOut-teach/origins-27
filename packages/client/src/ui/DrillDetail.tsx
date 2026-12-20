@@ -2,10 +2,12 @@ import { drillMaxLevel, drillOffer, orderNeeds } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { DrillId, Order } from "@o27/data";
 import { shortfalls } from "../game/missing";
-import { drillEffect, fillText } from "../game/researchTree";
+import { drillFact } from "../game/drillFacts";
+import { fillText } from "../game/researchTree";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { CostLine } from "./CostLine";
+import { LineFact } from "./LineFact";
 import { MissingBuildings } from "./MissingBuildings";
 import { MissingHint } from "./MissingHint";
 import { StorageHint } from "./StorageHint";
@@ -35,7 +37,9 @@ export function DrillDetail({ state, lang, id, onOrder, onOpenStore }: Props) {
       <p className="tree-detail-effect" data-testid="drill-what">
         {translate(lang, `drill.${id}.text`)}
       </p>
-      <p className="tree-detail-effect">{drillEffect(state, lang, id)}</p>
+      <p className="tree-detail-effect" data-testid="drill-effect">
+        <LineFact fact={drillFact(state, lang, id)} />
+      </p>
       {offer.blocked === "maxLevel" && (
         <p className="tree-detail-note">{translate(lang, "sheet.maxed")}</p>
       )}

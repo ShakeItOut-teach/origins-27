@@ -23,5 +23,6 @@ export const enIcons = {
   "slide.withQueue": "{o}, {n} queued",
   "gesture.legendSheet": "Organelle card: “?” legend opened",
   "gesture.legendEvents": "Events: “?” legend opened",
+  "gesture.legendDrills": "Powers: “?” legend opened",
   "gesture.legendCell": "Cell: “?” legend opened",
 } as const satisfies Record<keyof typeof frIcons, string>;

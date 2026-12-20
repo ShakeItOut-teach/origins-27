@@ -1,11 +1,13 @@
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
+import { drillLegend } from "../game/drillFacts";
 import { chosenNode, drillTree } from "../game/researchTree";
 import type { Lang } from "../game/text";
 import { DrillDetail } from "./DrillDetail";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { useTreeChoice } from "../game/treeChoice";
 import { ResearchTree } from "./ResearchTree";
+import { ScreenLegend } from "./ScreenLegend";
 
 interface Props {
   readonly state: PlayerState;
@@ -38,6 +40,14 @@ export function DrillPanel({ state, lang, onOrder, onOpenStore }: Props) {
           id={chosen.id}
           onOrder={onOrder}
           onOpenStore={onOpenStore}
+        />
+      )}
+      {chosen !== null && (
+        <ScreenLegend
+          lang={lang}
+          gesture="legendDrills"
+          entries={() => drillLegend(state, lang, chosen.id)}
+          testId="drills-legend"
         />
       )}
     </section>

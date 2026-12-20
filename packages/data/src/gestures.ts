@@ -71,7 +71,8 @@ import { UPDATE_GESTURES } from "./updates";
  * envoyé (Arranger a disparu) : il reste pour les sites encore ouverts dans leur version d'avant et
  * pour relire les totaux déjà comptés.
  * G-60 partout : `legendCell`, la légende du « ? » de la Cellule ouverte ; `legendSheet`, celle de
- * la fiche d'un organite ; `legendEvents`, celle de la liste des événements.
+ * la fiche d'un organite ; `legendEvents`, celle de la liste des événements ;
+ * `legendDrills`, celle des pouvoirs militaires.
  */
 export const GESTURES = [
   "goTo",
@@ -183,6 +184,7 @@ export const GESTURES = [
   "legendCell",
   "legendSheet",
   "legendEvents",
+  "legendDrills",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,

@@ -24,5 +24,6 @@ export const frIcons = {
   "slide.withQueue": "{o}, {n} en file",
   "gesture.legendSheet": "Fiche d’un organite\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.legendEvents": "Événements\u00A0: légende du «\u00A0?\u00A0» ouverte",
+  "gesture.legendDrills": "Pouvoirs\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.legendCell": "Cellule\u00A0: légende du «\u00A0?\u00A0» ouverte",
 } as const;
