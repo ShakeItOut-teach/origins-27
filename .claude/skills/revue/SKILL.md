@@ -396,7 +396,8 @@ Elle se fait avec l'accord de la session qui tient le dossier de la branche (rè
   et `git -C <dossier> status --porcelain` ne donne rien. Exception : HEAD est un commit de
   verdict (titre `chore(gardien): bon à sortir`) dont le parent est `<sha>` et dont l'arbre est
   celui de `<sha>` (`git -C <dossier> rev-parse HEAD~1` et `HEAD^{tree}`). Le verdict est déjà
-  inscrit : ne pas relancer `bon`, écrire `clos` puis pousser ou fusionner (« Vers `main` », fin).
+  inscrit : ne pas relancer `bon` ; pousser ou fusionner, puis, une fois le push réussi, écrire
+  `clos` (« Vers `main` », fin).
   Sinon, ne rien inscrire : passe 4 sur l'écart.
 - **La base est à jour.** `git merge-base --is-ancestor <base> <sha>`. Faux : l'auteur met la
   branche à jour par une fusion, puis passe 4 sur cette fusion ; si `aRelire`, `croises` et
@@ -407,9 +408,10 @@ Elle se fait avec l'accord de la session qui tient le dossier de la branche (rè
   La commande relance tous les contrôles et inscrit le verdict exigé par le verrou (C-14). Elle
   refuse si HEAD bouge pendant les contrôles. Si elle échoue, la revue n'est pas close : le dire,
   avec la sortie, sans écrire `clos`. Après son succès, `git -C <dossier> rev-parse HEAD~1` doit
-  donner `<sha>` ; sinon, ne rien pousser et le dire. Puis écrire le statut `clos` dans l'état,
-  avec le `<sha>` final, et pousser la branche ou la fusionner sur `main` par avance rapide ou
-  commit de fusion, jamais en écrasant les commits.
+  donner `<sha>` ; sinon, ne rien pousser et le dire. Puis pousser la branche ou la fusionner sur
+  `main` par avance rapide ou commit de fusion, jamais en écrasant les commits. Une fois le push
+  réussi, écrire le statut `clos` dans l'état, avec le `<sha>` final. Push refusé : le dire, avec
+  la sortie, sans écrire `clos`.
 - **Vers une branche d'intégration** (`refonte-v3`…) : rien à inscrire ; l'entrée se fait par
   avance rapide, après `git merge-base --is-ancestor <base> <sha>`. Écrire `clos` une fois
   l'entrée faite.
