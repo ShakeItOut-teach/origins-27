@@ -10,6 +10,7 @@ import { LineIcon } from "./LineIcon";
 import { MissingHint } from "./MissingHint";
 import { SheetAction } from "./SheetAction";
 import { StorageHint } from "./StorageHint";
+import "./SheetFacts.css";
 
 interface Props {
   readonly state: PlayerState;
@@ -57,7 +58,7 @@ export function SheetOffer(props: Props) {
           <span>{t("sheet.higher")}</span>
           <button
             type="button"
-            className="link-button"
+            className="link-button sheet-link"
             data-testid="sheet-go-further"
             onClick={onGoFurther}
           >
@@ -77,7 +78,7 @@ export function SheetOffer(props: Props) {
           </span>
           <button
             type="button"
-            className="link-button"
+            className="link-button sheet-link"
             data-testid="sheet-open-nucleus"
             onClick={() => {
               onOpen("nucleus");

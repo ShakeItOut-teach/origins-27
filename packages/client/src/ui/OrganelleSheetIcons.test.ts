@@ -111,9 +111,11 @@ describe("la fiche d'un organite en icônes (G-60)", () => {
 describe("le « ? » de la fiche", () => {
   it("nomme le niveau, le chantier, l'accélérateur et le prix, une fois chacun", () => {
     const state = player({ construction: building, boosts: 2 });
-    const ids = sheetLegend(state, "mitochondrion", "fr", { level: true, offer: true }).map(
-      (entry) => entry.id,
-    );
+    const ids = sheetLegend(state, "mitochondrion", "fr", {
+      level: true,
+      offer: true,
+      capped: false,
+    }).map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ["build", "time", "clock", "boost", "sugar", "level"]) {
       expect(ids).toContain(id);
@@ -122,9 +124,11 @@ describe("le « ? » de la fiche", () => {
   });
 
   it("et aucune autre : sans chantier ni bouton, rien que le niveau", () => {
-    const ids = sheetLegend(player(), "mitochondrion", "fr", { level: true, offer: false }).map(
-      (entry) => entry.id,
-    );
+    const ids = sheetLegend(player(), "mitochondrion", "fr", {
+      level: true,
+      offer: false,
+      capped: false,
+    }).map((entry) => entry.id);
     expect(ids).toEqual(["level"]);
   });
 
@@ -134,7 +138,7 @@ describe("le « ? » de la fiche", () => {
         state: player(),
         id: "mitochondrion",
         lang: "fr",
-        shown: { level: true, offer: true },
+        shown: { level: true, offer: true, capped: false },
       }),
     );
     expect(html).toContain('aria-label="Ce que veulent dire les icônes"');

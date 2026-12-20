@@ -69,17 +69,14 @@ import { bannerLabel } from "./game/banner";
 import { BattleWindow } from "./ui/BattleWindow";
 import type { BattleReport } from "./game/reportText";
 import { CellStage } from "./ui/CellStage";
-import { GlyphClose } from "./ui/GlyphClose";
-import { LineFact } from "./ui/LineFact";
-import { SheetLevel } from "./ui/SheetLevel";
+import { SheetHead } from "./ui/SheetHead";
+import { SheetQueued } from "./ui/SheetQueued";
 import { SheetLegend } from "./ui/SlideParts";
-import { queuedHereFact } from "./game/cellFacts";
 import { CellSlots } from "./ui/CellSlots";
 import { canAfford } from "./game/afford";
 import { OrganelleOpener } from "./game/organelleOpener";
 import { BuildingNote } from "./ui/BuildingNote";
 import { ResourceIcon } from "./ui/icons";
-import { OrganelleGlyph } from "./ui/OrganelleGlyph";
 import { MapView, MutationChoice } from "./ui/OnDemandViews";
 import { CellLive } from "./ui/CellLive";
 import { useChestOpening } from "./ui/useChestOpening";
@@ -946,6 +943,7 @@ function OrganelleSheet({
 }: SheetProps) {
   const t = (key: TextKey): string => translate(lang, key);
   const level = state.organelles[id];
+  const showLevel = level > 0 && canUpgrade;
   // Le Centrosome bâti prend tout l'écran : on y choisit ses cellules filles (ADR 0087).
   const shape = sheetShape(id, level);
   const building = state.construction?.organelle === id ? state.construction : null;
@@ -970,16 +968,7 @@ function OrganelleSheet({
           event.stopPropagation();
         }}
       >
-        <div className="sheet-head">
-          <span className="sheet-icon">
-            <OrganelleGlyph id={id} />
-          </span>
-          <div>
-            <h2>{t(`organelle.${id}.name`)}</h2>
-            {level > 0 && canUpgrade && <SheetLevel lang={lang} level={level} />}
-          </div>
-          <GlyphClose label={t("action.close")} onClose={onClose} />
-        </div>
+        <SheetHead {...{ lang, id, onClose }} level={showLevel ? level : null} />
         {shape.roleFirst && <p className="sheet-role">{t(`organelle.${id}.role`)}</p>}
         {shape.full && (
           <TroopPanel
@@ -995,22 +984,13 @@ function OrganelleSheet({
 
         {building && <BuildingNote {...{ state, lang, building, onOrder }} />}
 
-        {queuedHere.length > 0 && (
-          <p className="sheet-note" data-testid="sheet-queued">
-            <LineFact
-              fact={queuedHereFact(
-                lang,
-                queuedHere.map((entry) => entry.toLevel),
-              )}
-            />
-          </p>
-        )}
+        <SheetQueued {...{ state, id, lang }} />
         {queueOpen && busy && !queueHasRoom(state) && !maxed && (
           <p className="sheet-note" data-testid="sheet-queue-full">
             {t("queue.full").replace("{n}", String(BALANCE.buildQueue.size))}
           </p>
         )}
-        {level > 0 && canUpgrade && maxed && !building && queuedHere.length === 0 && (
+        {showLevel && maxed && !building && queuedHere.length === 0 && (
           <TopRankNote state={state} id={id} lang={lang} onGo={onGo} />
         )}
         {offersAction && (
@@ -1023,7 +1003,7 @@ function OrganelleSheet({
         {!shape.roleFirst && <p className="sheet-role">{t(`organelle.${id}.role`)}</p>}
         <SheetLegend
           {...{ state, id, lang }}
-          shown={{ level: level > 0 && canUpgrade, offer: offersAction && !capped }}
+          shown={{ level: showLevel, offer: offersAction, capped }}
         />
       </div>
     </div>

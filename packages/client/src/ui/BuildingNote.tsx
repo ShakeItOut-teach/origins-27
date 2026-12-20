@@ -8,6 +8,7 @@ import type { Lang } from "../game/text";
 import { LineFact } from "./LineFact";
 import { LineIcon } from "./LineIcon";
 import { UndoButton } from "./UndoButton";
+import "./SheetFacts.css";
 
 interface Props {
   readonly state: PlayerState;
@@ -27,7 +28,7 @@ export function BuildingNote({ state, lang, building, onOrder }: Props) {
   const what = fillText(t("action.boost"), { t: formatAway(BALANCE.boost.minutes * 60_000, lang) });
   return (
     <>
-      <p className="sheet-building" data-testid="sheet-building">
+      <p className="sheet-work" data-testid="sheet-building">
         {buildingFacts(lang, building.endsAt, state.now).map((fact) => (
           <LineFact key={fact.label} fact={fact} />
         ))}

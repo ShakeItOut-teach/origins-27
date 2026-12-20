@@ -15,6 +15,8 @@ import type { Lang } from "./text";
 export interface SheetShown {
   readonly level: boolean;
   readonly offer: boolean;
+  /** Le Noyau commande : la fiche montre le chemin, pas le bouton ni son prix. */
+  readonly capped: boolean;
 }
 
 export function sheetLegend(
@@ -41,7 +43,7 @@ export function sheetLegend(
       ]),
     );
   }
-  if (shown.offer) {
+  if (shown.offer && !shown.capped) {
     const toLevel = plannedLevel(state, id) + 1;
     icons.push(...factIcons(costFacts(lang, levelCost(state, id, toLevel))));
     if (levelDuration(state, id, toLevel) > 0) icons.push(line("time"));
