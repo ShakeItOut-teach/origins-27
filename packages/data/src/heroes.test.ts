@@ -73,7 +73,6 @@ describe("les héros (ADR 0135)", () => {
     expect(rarity.legendary.cellsPercent).toBe(7);
     expect(HEROES.devourPercent).toBe(25);
     expect(HEROES.maxStars).toBe(5);
-    expect(HEROES.cellsPerChest).toBe(3);
     expect(HEROES.guaranteedEvery).toBe(100);
     expect(HEROES.arrivalChests).toBe(10);
     expect(HEROES.daily).toEqual({ perQuest: 1, allDone: 1 });
@@ -102,11 +101,9 @@ describe("les héros (ADR 0135)", () => {
     const broken = (chestRanks: object) =>
       HeroRulesSchema.safeParse({ ...HEROES, chestRanks }).success;
     const { standard, rare } = HEROES.chestRanks;
-    // Des parts qui ne font pas 100, un rang plus riche aussi courant, un courant qui ne donne
-    // pas les cellules que cite l'écran.
+    // Des parts qui ne font pas 100, un rang plus riche qui ne donne pas plus que le précédent.
     expect(broken({ ...HEROES.chestRanks, standard: { ...standard, percent: 71 } })).toBe(false);
     expect(broken({ ...HEROES.chestRanks, rare: { ...rare, essences: 3 } })).toBe(false);
-    expect(broken({ ...HEROES.chestRanks, standard: { ...standard, essences: 2 } })).toBe(false);
   });
 
   it("le coffre de plus des tâches tire ses rangs plus généreusement (propriétaire, 19/12/2026)", () => {

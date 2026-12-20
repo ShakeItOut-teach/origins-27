@@ -171,8 +171,8 @@ Sur le rythme de la saison (« las » se lit « pas »), et « Garde le jour 23 
    | Exceptionnel | 2 %    | 10                                           | 10                         |
 
    Le rang se tire après tout le reste du coffre : le héros ou la rareté des cellules ne changent
-   pas. Le schéma vérifie que chaque rang est plus rare et donne plus que le précédent, et qu'un
-   coffre courant donne les 3 cellules que cite l'écran.
+   pas. Le schéma vérifie que chaque rang est plus rare et donne plus que le précédent : un coffre
+   donne de 3 à 10 cellules selon son rang.
 
 3. **Le coffre de plus des tâches du jour** tire son rang sur une table plus généreuse
    (`HEROES.bonusRankPercent`) : jamais courant, Rare 55 %, Précieux 33 %, Exceptionnel 12 %.

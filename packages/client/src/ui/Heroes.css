@@ -138,7 +138,9 @@
   font-weight: 600;
 }
 
-/* Un héros pas encore trouvé : sa silhouette floue ; le cadenas par-dessus. */
+/*
+ * Un héros pas encore trouvé : sa silhouette assombrie, le cadenas par-dessus. « Tant qu'on a pas unlcok le héros, leurs images sont très floutees », puis « Non je veux qu'elles soient floues les images tant que c'est pas debloqué. Cadenas en plus c'est bien » (propriétaire, 20/12/2026).
+ */
 .is-unknown .hero-paper img {
   filter: brightness(0);
   opacity: 0.35;

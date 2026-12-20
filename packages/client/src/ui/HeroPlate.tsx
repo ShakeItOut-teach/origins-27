@@ -8,8 +8,10 @@ import { LineIcon } from "./LineIcon";
 /**
  * La planche d'un héros (ADR 0139) : sa gravure sur le papier, dans le cadre de sa rareté, avec
  * le nom de la rareté écrit (la couleur n'est jamais seule à le dire). Un héros pas encore
- * trouvé montre sa silhouette floue, et le cadenas au trait par-dessus (« Cadenas en plus c'est
- * bien », propriétaire, 20/12/2026).
+ * trouvé montre sa silhouette assombrie, et le cadenas au trait par-dessus. Le propriétaire, le
+ * 20/12/2026 : « Tant qu'on a pas unlcok le héros, leurs images sont très floutees », puis « Non
+ * je veux qu'elles soient floues les images tant que c'est pas debloqué. Cadenas en plus c'est
+ * bien ».
  */
 export function HeroPlate(props: {
   readonly hero: HeroId;
