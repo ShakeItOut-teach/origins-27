@@ -18,7 +18,7 @@ function player(drills: Partial<PlayerState["drills"]> = {}): PlayerState {
   return {
     ...base,
     tier: 12,
-    organelles: { ...base.organelles, nucleus: 6, reticulum: 4, centrosome: 4 },
+    organelles: { ...base.organelles, nucleus: 6, reticulum: 4, nursery: 4 },
     resources: { sugar: 90_000 * MICRO, bricks: 90_000 * MICRO, proteins: 900 * MICRO },
     drills: { fury: 0, guard: 0, survival: 0, haste: 0, ...drills },
   };
