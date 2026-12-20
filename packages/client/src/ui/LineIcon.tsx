@@ -133,6 +133,8 @@ const PATHS = {
   ],
   give: ["M12 14.5v-10M8 8.5l4-4 4 4", "M4 14.5v5h16v-5"],
   credits: [ring(12, 12, 8.5), ring(12, 12, 5)],
+  // Officier : le fanion de la bannière et ses deux galons.
+  officer: ["M6 3.5h12v17l-6-4-6 4z", "M9.5 8.5h5M9.5 11.5h5"],
   // Changer (la langue) : deux flèches qui se croisent.
   swap: ["M5 9h13M15 6l3 3-3 3M19 15H6M9 12l-3 3 3 3"],
   // Les signes des ressources, les mêmes partout (G-09).

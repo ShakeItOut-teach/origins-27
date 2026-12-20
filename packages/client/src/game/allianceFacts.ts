@@ -1,6 +1,6 @@
 /**
  * L'entraide de l'alliance en icônes et en chiffres (G-60) : le niveau en pilule, les membres et
- * ceux qui sont près de vous, votre rang, votre contribution (sur ce qu'il faut pour devenir
+ * ceux qui sont près de vous, le fanion de l’officier, votre contribution (sur ce qu'il faut pour devenir
  * officier), les crédits et les renforts possibles. La phrase d'avant (« Votre contribution :
  * 12 / 50 ») reste à voix haute ; le « ? » de l'écran dit ce que veut dire chaque icône.
  */
@@ -29,7 +29,6 @@ export function allianceFacts(state: PlayerState, lang: Lang): Fact[] {
   const members = String(mine?.members ?? 0);
   const near = String(mine?.near ?? 0);
   const officer = isOfficer(state);
-  const rank = officer ? t("label.officer") : t("label.member");
   const points = officer
     ? String(alliance.points)
     : `${String(alliance.points)} ${fillText(t("alliance.ofPoints"), { n: String(BALANCE.alliance.officerPoints) })}`;
@@ -42,7 +41,15 @@ export function allianceFacts(state: PlayerState, lang: Lang): Fact[] {
       parts: [{ icon: line("members"), text: members }],
     },
     { label: said(lang, "legend.near", near), parts: [{ icon: line("near"), text: near }] },
-    { label: said(lang, "label.yourRank", rank), parts: [{ name: rank }] },
+    // Le rang ne se montre qu'officier : membre, c'est le rang de tous.
+    ...(officer
+      ? [
+          {
+            label: said(lang, "label.yourRank", t("label.officer")),
+            parts: [{ icon: line("officer") }],
+          },
+        ]
+      : []),
     {
       label: said(lang, "label.contribution", points),
       parts: [{ icon: line("give"), text: points }],

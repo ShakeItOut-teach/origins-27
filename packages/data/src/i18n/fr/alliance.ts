@@ -17,7 +17,6 @@ export const frAlliance = {
   "label.contribution": "Votre contribution",
   "label.credits": "Crédits d’alliance",
   "label.yourRank": "Votre rang",
-  "label.member": "Membre",
   "label.officer": "Officier",
   "label.officerAt": "{n} points pour devenir Officier",
   "label.techs": "Technologies d’alliance",

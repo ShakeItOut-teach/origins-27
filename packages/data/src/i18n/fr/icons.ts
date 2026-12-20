@@ -8,6 +8,7 @@ export const frIcons = {
   "legend.depth": "Profondeur",
   "legend.members": "Membres de la bannière",
   "legend.give": "Votre contribution\u00A0; après la barre, ce qu’il faut pour devenir officier",
+  "legend.officer": "Vous êtes officier de la bannière",
   "legend.day": "Jour de la saison",
   "legend.eventTrip": "Trajet jusqu’à lui, en cases",
   "legend.near": "Membres près de vous",

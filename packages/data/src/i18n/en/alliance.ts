@@ -18,7 +18,6 @@ export const enAlliance = {
   "label.contribution": "Your contribution",
   "label.credits": "Alliance credits",
   "label.yourRank": "Your rank",
-  "label.member": "Member",
   "label.officer": "Officer",
   "label.officerAt": "{n} points to become Officer",
   "label.techs": "Alliance technologies",

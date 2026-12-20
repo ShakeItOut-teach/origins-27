@@ -71,6 +71,7 @@ export type FactLine =
   | "near"
   | "give"
   | "credits"
+  | "officer"
   // L'en-tête : le jour de la saison.
   | "day"
   | "route";
@@ -165,6 +166,7 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   near: "legend.near",
   give: "legend.give",
   credits: "label.credits",
+  officer: "legend.officer",
   day: "legend.day",
 };
 

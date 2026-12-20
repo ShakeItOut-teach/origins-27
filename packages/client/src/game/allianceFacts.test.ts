@@ -50,8 +50,22 @@ describe("l'entraide de l'alliance en icônes (G-60)", () => {
     );
     expect(give?.parts[0]?.text).toBe(`12 / ${String(officer)}`);
     expect(give?.label).toBe(`Votre contribution\u00A0: 12 / ${String(officer)}`);
-    const rank = allianceFacts(member(officer), "en").find((fact) => fact.parts[0]?.name);
-    expect(rank?.parts[0]?.name).toBe(translate("en", "label.officer"));
+  });
+
+  it("officier, le fanion le dit, nommé par la légende ; membre, aucun rang écrit", () => {
+    const officer = BALANCE.alliance.officerPoints;
+    const flag = (state: PlayerState) =>
+      allianceFacts(state, "fr").find((fact) =>
+        fact.parts.some((part) => part.icon?.kind === "line" && part.icon.name === "officer"),
+      );
+    expect(flag(member())).toBeUndefined();
+    expect(flag(member(officer))?.label).toBe(
+      `Votre rang\u00A0: ${translate("fr", "label.officer")}`,
+    );
+    expect(allianceFacts(member(), "fr").some((fact) => fact.parts.some((part) => part.name))).toBe(
+      false,
+    );
+    expect(allianceLegend(member(officer), "fr").map((entry) => entry.id)).toContain("officer");
   });
 
   it("sans alliance, rien à montrer", () => {
