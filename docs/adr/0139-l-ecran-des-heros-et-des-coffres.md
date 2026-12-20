@@ -460,6 +460,9 @@ ambre, temps restant.
   texte des quêtes (il dit quoi faire), les titres « Quêtes du jour » et « Défi du jour », les
   verbes des boutons (G-14), le chemin d'un refus (« L'ambre se gagne au combat », G-38) et
   l'avertissement de dévorer, qui ne se rattrape pas (F-13).
+- **Mesures du serveur** (C-17, `server/src/heroMeasure.ts`) : chaque coffre ouvert note son
+  rang (`rank:<rang>`) et ses accélérateurs (`boosts:chests`) ; chacune des trois recherches des
+  héros lancée note `research:<recherche>`. Jamais pour un ordre refusé ou rejoué.
 - **Gestes comptés** (C-17) : chaque légende ouverte, `legendHeroes`, `legendCollection`,
   `legendHeroSheet`, `legendCapsule` et `legendResearch` (le « ? » des évolutions avant le
   Plasmide ; après, il garde `foldHelpCell`).
