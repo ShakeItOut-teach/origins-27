@@ -18,18 +18,16 @@ const render = (tabs: readonly Tab[], fresh: Tab | null, lang: "fr" | "en" = "fr
 
 /** Les onglets qui apparaissent un à un (ADR 0147). */
 describe("l'onglet nouveau", () => {
-  it("est annoncé une fois, en lumière, et lu à voix haute", () => {
+  it("est annoncé une fois et lu à voix haute, sans filet sur l'onglet (G-46)", () => {
     const html = render(["cell", "heroes"], "cell");
     expect(html).toContain('data-testid="tab-new"');
     expect(html).toContain('role="status"');
     expect(html).toContain("Nouveau\u00a0: Cellule");
-    expect(html).toMatch(/class="tabbar-tab is-new"/u);
+    expect(html).not.toContain("is-new");
     expect(render(["cell", "heroes"], "cell", "en")).toContain("New: Cell");
   });
 
-  it("aucun onglet nouveau : ni annonce, ni lumière", () => {
-    const html = render(["cell", "heroes"], null);
-    expect(html).not.toContain("tab-new");
-    expect(html).not.toContain("is-new");
+  it("aucun onglet nouveau : pas d'annonce", () => {
+    expect(render(["cell", "heroes"], null)).not.toContain("tab-new");
   });
 });

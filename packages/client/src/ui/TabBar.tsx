@@ -19,7 +19,7 @@ interface Props {
   readonly onPick: (tab: Tab) => void;
   /** Le bouton des héros, où est le stock : les objets qui y arrivent volent jusqu'à lui. */
   readonly questsRef?: Ref<HTMLButtonElement>;
-  /** L'onglet qui vient d'apparaître, pas encore visité (ADR 0147) : annoncé et mis en lumière. */
+  /** L'onglet qui vient d'apparaître, pas encore visité (ADR 0147) : annoncé au-dessus de la barre. */
   readonly fresh?: Tab | null;
 }
 
@@ -53,7 +53,7 @@ export function TabBar({ lang, tabs, current, waiting, onPick, questsRef, fresh 
               role="tab"
               aria-selected={tab === current}
               aria-label={waitingLabel(lang, name, wait)}
-              className={`tabbar-tab${tab === current ? " is-on" : ""}${tab === fresh ? " is-new" : ""}`}
+              className={`tabbar-tab${tab === current ? " is-on" : ""}`}
               data-testid={`tab-${tab}`}
               data-page-tab=""
               onClick={() => {
