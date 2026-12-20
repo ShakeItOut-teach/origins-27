@@ -119,7 +119,12 @@ describe("les événements en icônes et en chiffres (G-60)", () => {
         tier: 20,
       })).find((one) => visibleEvents(one).some((event) => event.zone === 0)) ?? state;
     const html = renderToStaticMarkup(
-      createElement(EventsSheet, { state: busy, lang: "fr", onClose: () => undefined }),
+      createElement(EventsSheet, {
+        state: busy,
+        lang: "fr",
+        onClose: () => undefined,
+        onOrder: () => true,
+      }),
     );
     expect(html).toContain("event-row");
     expect(html).not.toContain(" · ");
