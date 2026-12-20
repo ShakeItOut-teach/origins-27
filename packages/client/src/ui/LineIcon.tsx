@@ -122,6 +122,8 @@ const PATHS = {
   remove: [ring(12, 12, 8.5), "M8 12h8"],
   // Accélérer : deux chevrons qui filent (le même dessin que l’onglet Héros).
   boost: ["M5 6l6 6-6 6M12 6l6 6-6 6"],
+  // La profondeur : la flèche qui descend vers le fond (l'inverse de « remonter »).
+  depth: ["M5 20h14M12 4v12M7 11l5 5 5-5"],
   // Les signes des ressources, les mêmes partout (G-09).
   sugar: ["M12 3l7.5 4.3v8.4L12 20l-7.5-4.3V7.3z", "M12 3v8.5l7.5 4.2M12 11.5l-7.5 4.2"],
   bricks: [

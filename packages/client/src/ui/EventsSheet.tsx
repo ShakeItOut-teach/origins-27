@@ -1,5 +1,4 @@
 import {
-  cellDistance,
   depthAt,
   eventCovers,
   leviathanBeaten,
@@ -11,19 +10,17 @@ import {
 } from "@o27/core";
 import type { PlayerState, ZoneEvent } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
+import { depthFact, eventsLegend, leftFact, whereFact } from "../game/eventFacts";
 import { zoneEventKeys } from "../game/eventNames";
 import { formatCountdown, formatDepth, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { LineFact } from "./LineFact";
 import { PreySheet } from "./PreySheet";
+import { ScreenLegend } from "./ScreenLegend";
+import "./EventsSheet.css";
 import { SheetFrame } from "./SheetFrame";
 
-/** Où est l'événement par rapport à la cellule du joueur : « vous y êtes » ou « à N cases ». */
-function whereText(state: PlayerState, lang: Lang, event: ZoneEvent): string {
-  const home = playerCell(state);
-  if (eventCovers(event, home)) return translate(lang, "label.youAreIn");
-  return translate(lang, "label.cellsAway").replace("{n}", String(cellDistance(home, event)));
-}
-
+/** La phrase du lieu, pour la note du Léviathan (sa fiche de proie n'a pas encore d'icônes). */
 function placeText(lang: Lang, event: ZoneEvent): string {
   return `${translate(lang, `zone.${String(event.zone)}.name` as TextKey)} · ${translate(
     lang,
@@ -73,16 +70,38 @@ export function EventsSheet({ state, lang, onClose, onPick }: ListProps) {
               <span className="event-dot" aria-hidden="true" />
               <span className="event-name">
                 <strong>{t(zoneEventKeys(state, event.kind).name)}</strong>
-                <small>
-                  {placeText(lang, event)} · {whereText(state, lang, event)}
-                </small>
+                <EventPlace state={state} lang={lang} event={event} />
               </span>
-              <span className="event-left">{formatCountdown(event.endsAt - state.now, lang)}</span>
+              <LineFact className="event-left" fact={leftFact(lang, event.endsAt - state.now)} />
             </button>
           </li>
         ))}
       </ul>
+      {events.length > 0 && (
+        <ScreenLegend
+          lang={lang}
+          gesture="legendEvents"
+          entries={() => eventsLegend(state, lang, events.slice(0, 12))}
+          testId="events-legend"
+        />
+      )}
     </SheetFrame>
+  );
+}
+
+/** Le lieu d'un événement : le nom de sa zone, puis sa profondeur et sa distance en icônes. */
+function EventPlace(props: {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly event: ZoneEvent;
+}) {
+  const { state, lang, event } = props;
+  return (
+    <small className="event-place">
+      <span>{translate(lang, `zone.${String(event.zone)}.name` as TextKey)}</span>
+      <LineFact fact={depthFact(lang, event)} />
+      <LineFact fact={whereFact(state, lang, event)} />
+    </small>
   );
 }
 
@@ -142,10 +161,10 @@ export function EventSheet({ state, lang, event, onClose, onOrder }: SheetProps)
         {t(zoneEventKeys(state, event.kind).text)}
       </p>
       <p className="sheet-level" data-testid="event-place">
-        {placeText(lang, event)} · {whereText(state, lang, event)}
+        <EventPlace state={state} lang={lang} event={event} />
       </p>
       <p className="sheet-building" data-testid="event-left">
-        {ends}
+        <LineFact fact={leftFact(lang, event.endsAt - state.now)} />
       </p>
     </SheetFrame>
   );

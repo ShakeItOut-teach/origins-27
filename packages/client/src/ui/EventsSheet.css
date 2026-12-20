@@ -1,0 +1,7 @@
+/* Le lieu d'un événement : le nom de sa zone, puis sa profondeur et sa distance en icônes (G-60). */
+.event-place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+}
