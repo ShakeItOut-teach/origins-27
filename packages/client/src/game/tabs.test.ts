@@ -389,25 +389,33 @@ const sources = (
 ).process.getBuiltinModule("node:fs");
 const root = new URL("../", import.meta.url);
 
+// Ce test lit chaque source de l'écran (plus de 600 fichiers) : 0,2 s seul, mais plus de 5 s
+// quand la machine est chargée par `pnpm check`. Le délai large vaut pour lui seul.
+const READS_ALL_SOURCES_MS = 30_000;
+
 describe("revenir à la cellule (ADR 0134)", () => {
-  it("chaque chemin vers la Cellule dit la lame : l'onglet retient une rubrique d'évolution", () => {
-    // Sans rubrique, l'onglet Cellule rouvre celle qu'on y lisait (Évolutions, Troupes, Gènes) :
-    // « Revenir à la cellule », le retour de la carte ou la fiche d'un organite n'y verraient
-    // pas la cellule.
-    const files = sources
-      .readdirSync(root, { recursive: true })
-      .filter((path) => /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path));
-    const bare = files.filter((path) =>
-      /\bgo\(\s*"cell"\s*\)/.test(sources.readFileSync(new URL(path, root), "utf8")),
-    );
-    expect(bare).toEqual([]);
-    expect(
-      moveTo(
-        { tab: "map", rubric: "chart" },
-        { cell: "genes" },
-        { tab: "cell", rubric: "slide" },
-        at(MAX_RELEASED_TIER),
-      ).place,
-    ).toEqual({ tab: "cell", rubric: "slide" });
-  });
+  it(
+    "chaque chemin vers la Cellule dit la lame : l'onglet retient une rubrique d'évolution",
+    () => {
+      // Sans rubrique, l'onglet Cellule rouvre celle qu'on y lisait (Évolutions, Troupes, Gènes) :
+      // « Revenir à la cellule », le retour de la carte ou la fiche d'un organite n'y verraient
+      // pas la cellule.
+      const files = sources
+        .readdirSync(root, { recursive: true })
+        .filter((path) => /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path));
+      const bare = files.filter((path) =>
+        /\bgo\(\s*"cell"\s*\)/.test(sources.readFileSync(new URL(path, root), "utf8")),
+      );
+      expect(bare).toEqual([]);
+      expect(
+        moveTo(
+          { tab: "map", rubric: "chart" },
+          { cell: "genes" },
+          { tab: "cell", rubric: "slide" },
+          at(MAX_RELEASED_TIER),
+        ).place,
+      ).toEqual({ tab: "cell", rubric: "slide" });
+    },
+    READS_ALL_SOURCES_MS,
+  );
 });
