@@ -6,6 +6,7 @@ import {
   chooseOrder,
   geneGrid,
   livePicks,
+  rowNotes,
   rowsOpening,
   shownGene,
   togglePick,
@@ -51,7 +52,7 @@ export function GenesPanel({ state, lang, families, onOrder }: Props) {
         grid={grid}
         bands={traitSegments(grid)}
         families={families}
-        opens={opens}
+        opens={rowNotes(grid, opens)}
         shown={shown?.id ?? null}
         lang={lang}
         onTouch={(cell) => {

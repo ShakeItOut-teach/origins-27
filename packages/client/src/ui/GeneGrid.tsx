@@ -17,7 +17,7 @@ interface Props {
   readonly bands: readonly (readonly TraitSegment[])[];
   /** Les familles de gènes ne se nomment en tête de colonne qu'à leur palier. */
   readonly families: boolean;
-  /** Ce qu'attend chaque ligne fermée, par numéro de ligne. */
+  /** Ce qu'attend une ligne fermée, écrit une fois sous la première qui le porte (`rowNotes`). */
   readonly opens: Readonly<Record<number, string>>;
   /** Le gène montré en détail sous la grille. */
   readonly shown: string | null;

@@ -16,6 +16,7 @@ import {
   livePicks,
   pickMoreText,
   rowAffordable,
+  rowNotes,
   rowOpensText,
   rowState,
   rowsOpening,
@@ -268,5 +269,24 @@ describe("les mots de la grille", () => {
     expect(announcesApex([chosen(GENE_ROWS)])).toBe(true);
     expect(announcesApex([chosen(1)])).toBe(false);
     expect(announcesApex([])).toBe(false);
+  });
+});
+
+describe("ce que la grille écrit sous ses lignes fermées", () => {
+  // La vraie grille : ses lignes 1, 2 et 3 ; les consignes sont posées à la main.
+  const grid = geneGrid(player(), []);
+
+  it("une consigne qui se répète ne s'écrit qu'une fois, sous la première ligne qui la porte", () => {
+    const after = "S’ouvre une fois la ligne du dessus choisie.";
+    expect(grid.map((row) => row.row)).toEqual([1, 2, 3]);
+    expect(rowNotes(grid, { 2: after, 3: after })).toEqual({ 2: after });
+  });
+
+  it("deux consignes différentes restent toutes deux", () => {
+    expect(rowNotes(grid, { 2: "S’ouvre au jour 4.", 3: "S’ouvre au jour 9." })).toEqual({
+      2: "S’ouvre au jour 4.",
+      3: "S’ouvre au jour 9.",
+    });
+    expect(rowNotes(grid, {})).toEqual({});
   });
 });

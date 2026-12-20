@@ -271,6 +271,25 @@ export function rowsOpening(
   );
 }
 
+/**
+ * Ce que la grille écrit sous ses lignes fermées : chaque consigne une seule fois, sous la première
+ * ligne qui la porte (la ligne 3 attend comme la ligne 2 : « une fois la ligne du dessus choisie »
+ * ne se répète pas). Le détail d'un gène touché la redit pour sa ligne.
+ */
+export function rowNotes(
+  grid: readonly GeneRow[],
+  opens: Readonly<Record<number, string>>,
+): Readonly<Record<number, string>> {
+  const notes: Record<number, string> = {};
+  let last: string | undefined;
+  for (const row of grid) {
+    const note = opens[row.row];
+    if (note !== undefined && note !== last) notes[row.row] = note;
+    last = note;
+  }
+  return notes;
+}
+
 /** La ligne où l'on choisit dans la grille : ouverte à son palier ; rien sinon. */
 export function choosableRow(state: PlayerState): GeneRowOffer | null {
   const offer = geneRowOffer(state);
