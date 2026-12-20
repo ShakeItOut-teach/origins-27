@@ -40,8 +40,11 @@ que rien n'y mène, et tous les onglets ouverts par la table paraissaient d'un c
 3. **Les onglets paraissent un à un.** La table de déblocage ne change pas : elle dit quels
    onglets sont ouverts. L'appareil retient ceux que le joueur a vus (`o27.onglets.v1`) ; un seul
    onglet nouveau se montre à la fois, dans l'ordre Héros, Cellule, Carte, Récits, Plus (Plus en
-   dernier : c'est le « Plus » du plan), annoncé par « Nouveau : … » et marqué d'un filet accent
-   jusqu'à sa première visite. Tant que les dix coffres sont fermés, la Cellule attend. Un joueur
+   dernier : c'est le « Plus » du plan), annoncé par « Nouveau : … » au-dessus de la barre, sans
+   filet sur l'onglet (G-46). Tant que les dix coffres sont fermés, les Héros restent toujours
+   là et les autres onglets attendent ; si l'arrivée n'a pas pu se montrer et que la cellule a
+   été vue d'abord, les Héros ne disparaissent pas. Un tuto en cours montre toujours l'onglet où
+   il mène, même jamais visité. Un joueur
    d'avant ce changement, sans rien de retenu, voit tous ses onglets.
 4. **« À savoir » en icônes et en chiffres** (G-60). Les tutos de l'arrivée disent ce qu'il faut
    savoir par des faits : le toucher et le sucre qu'il rapporte, les héros (combien, une place en

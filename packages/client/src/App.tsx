@@ -606,10 +606,10 @@ export function App({
           </section>
         </CellStage>
 
-        {arrival.shown.length > 1 && (
+        {arrival.bar(running).length > 1 && (
           <TabBar
             lang={lang}
-            tabs={arrival.shown}
+            tabs={arrival.bar(running)}
             fresh={arrival.fresh}
             current={barTab(here)}
             waiting={tabsWaiting(rubricWaiting, tabsContext, state)}

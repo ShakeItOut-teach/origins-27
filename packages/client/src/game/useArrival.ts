@@ -14,6 +14,9 @@ import type { GameStore } from "./store";
 import { meet, newTab, readTabsMet, saveTabsMet, shownTabs } from "./tabsMet";
 import { HOMES } from "./tabs";
 import type { Rubric, Tab } from "./tabs";
+import { tutorialOf } from "./tutorial";
+import type { Running } from "./tutorial";
+import { tutorialTabs } from "./tutorialMarks";
 
 export interface ArrivalInput {
   readonly state: PlayerState;
@@ -34,8 +37,8 @@ export interface ArrivalView {
   /** La cellule vient de naître : elle part d'un point et prend sa place. */
   readonly newborn: boolean;
   readonly suggested: PigmentId;
-  /** Les onglets à montrer dans la barre. */
-  readonly shown: readonly Tab[];
+  /** Les onglets à montrer dans la barre, et ceux où mène le tuto en cours (`running`). */
+  readonly bar: (running: Running | null) => readonly Tab[];
   /** L'onglet nouveau, à annoncer ; `null` : aucun. */
   readonly fresh: Tab | null;
   /** « Naître » touché : la cellule naît de ce pigment, la mesure des pas commence. */
@@ -79,14 +82,22 @@ export function useArrival(input: ArrivalInput): ArrivalView {
     for (const gesture of step.gestures) noteGesture(gesture);
   }, [state]);
 
-  // Les coffres d'arrivée d'abord : la cellule se montre une fois le premier ouvert.
+  // Les coffres d'arrivée d'abord : les autres onglets se montrent une fois le premier ouvert.
   const hold = state.heroes.arrival === HEROES.arrivalChests;
   const suggested = nearestPigment(input.hue);
   return {
     covered,
     newborn,
     suggested,
-    shown: met === null ? open : shownTabs(open, met, hold),
+    bar: (running) => {
+      if (met === null) return open;
+      return shownTabs(
+        open,
+        met,
+        hold,
+        running === null ? [] : tutorialTabs(tutorialOf(running.id).steps),
+      );
+    },
     fresh: met === null ? null : newTab(open, met, hold),
     born: (pigment) => {
       takePigment(store.send, pigment, { birth: true, suggested });

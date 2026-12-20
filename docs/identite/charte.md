@@ -423,8 +423,8 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
   le nuancier « Votre teinte » (six pastilles, un pigment proposé d'office, ADR 0075) et
   « Naître ». La cellule naît d'un point, en une seconde et demie, et le joueur arrive dans Héros,
   devant ses dix coffres d'arrivée. Puis **les onglets paraissent un à un**, chacun annoncé
-  (« Nouveau : Cellule ») et marqué d'un filet accent jusqu'à sa première visite ; Plus vient en
-  dernier. Un joueur qui a déjà joué ne revoit rien de tout cela (`packages/client/src/ui/Arrival.tsx`).
+  au-dessus de la barre (« Nouveau : Cellule »), sans filet sur l'onglet ; Plus vient en dernier,
+  et l'onglet où mène un tuto en cours se montre toujours. Un joueur qui a déjà joué ne revoit rien de tout cela (`packages/client/src/ui/Arrival.tsx`).
 - Un retour dure moins d'une seconde (la victoire seule va jusqu'à 1,2 s) et ne bloque
   jamais le geste suivant.
 - « Réduire les animations » coupe tout mouvement de l'interface ; la cellule reste dessinée, immobile.

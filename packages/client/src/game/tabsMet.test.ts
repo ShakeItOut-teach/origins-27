@@ -40,6 +40,14 @@ describe("les onglets qui apparaissent un à un (ADR 0147)", () => {
     expect(shownTabs(open, ["cell", "map"], true)).toEqual(["cell", "map", "heroes"]);
   });
 
+  it("le tuto en cours montre l'onglet où il mène, même jamais visité", () => {
+    const open: Tab[] = ["cell", "map", "heroes", "stories", "more"];
+    const met: Tab[] = ["heroes", "cell", "map"];
+    expect(shownTabs(open, met)).toEqual(["cell", "map", "heroes", "stories"]);
+    expect(shownTabs(open, met, false, ["more"])).toEqual(open);
+    expect(shownTabs(["cell", "heroes"], ["heroes"], false, ["more"])).toEqual(["cell", "heroes"]);
+  });
+
   it("un seul nouveau à la fois, Plus en dernier, toujours dans l'ordre de la barre", () => {
     const open: Tab[] = ["cell", "map", "heroes", "stories", "more"];
     expect(shownTabs(open, ["heroes", "cell"])).toEqual(["cell", "map", "heroes"]);
