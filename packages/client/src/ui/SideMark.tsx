@@ -1,16 +1,21 @@
-import { SIDE_ICON } from "../game/cutIcons";
-import type { StoryCamp } from "../game/story";
-import { LineIcon } from "./LineIcon";
+import type { CutSide } from "../game/cutTargets";
+import "./SideShape.css";
 import "./SideMark.css";
 
 /**
- * L'icône du camp d'en face, au coin de son portrait : le monde ou un autre joueur. Elle double la
- * couleur de l'anneau, qui ne le dit jamais seule (G-57) ; les mêmes icônes que sur la carte.
+ * La forme d'un camp, celle de la pastille de la carte (G-57) : un rond pour le monde, un losange
+ * pour un autre joueur, un anneau pour un allié. Elle double la couleur ; jamais une icône au trait
+ * (le propriétaire, 21/12/2026 : « Oui, enlève l'icône du camp des Récits aussi », ADR 0152).
  */
-export function SideMark({ camp }: { readonly camp: StoryCamp }) {
+export function SideShape({ side }: { readonly side: CutSide }) {
+  return <i className={`cut-dot is-${side}`} data-testid="cut-side-shape" data-side={side} />;
+}
+
+/** La forme du camp d'en face, au coin de son portrait, sur un rond du panneau qui la détache. */
+export function SideMark({ camp }: { readonly camp: CutSide }) {
   return (
     <span className="side-mark" aria-hidden="true" data-testid="side-mark" data-camp={camp}>
-      <LineIcon name={SIDE_ICON[camp]} size={20} />
+      <SideShape side={camp} />
     </span>
   );
 }

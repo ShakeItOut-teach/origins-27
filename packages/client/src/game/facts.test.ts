@@ -2,7 +2,7 @@ import { DAY_MS, createPlayer, partyOf, takeLosses } from "@o27/core";
 import type { Battle, PlayerState, Report } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { battleDetail, detailIcons } from "./battleDetail";
-import { factIcons, legendOf, line } from "./facts";
+import { factIcons, legendOf, line, sideShape } from "./facts";
 import type { Fact, FactIcon } from "./facts";
 import { harvestGroupHead, reportGains, reportHead, turnbackFact } from "./reportFacts";
 import type { BattleReport } from "./reportText";
@@ -338,9 +338,9 @@ describe("un espionnage complet d'une cellule sans cellules filles", () => {
   });
 });
 
-describe("le camp d'en face se dit par une icône que la légende nomme (G-57)", () => {
-  it("le monde et les autres joueurs ont chacun leur icône et leur nom", () => {
-    const names = legendOf("fr", [line("wild"), line("rival")]).map((entry) => entry.text);
+describe("le camp d'en face se dit par une forme que la légende nomme (G-57)", () => {
+  it("le monde et les autres joueurs ont chacun leur forme et leur nom", () => {
+    const names = legendOf("fr", [sideShape("pve"), sideShape("pvp")]).map((entry) => entry.text);
     expect(names).toEqual(["Le monde", "Les espèces humaines"]);
   });
 

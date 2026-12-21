@@ -7,6 +7,7 @@ import type { OceanCell, Report } from "@o27/core";
 import { RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId, TextKey, TroopId } from "@o27/data";
 import { formatCoords } from "./coords";
+import type { CutSide } from "./cutTargets";
 import { fillText, formatAmount, formatCount, formatSigned, levelOutOf, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -32,9 +33,6 @@ export type FactLine =
   | "strike"
   | "heroes"
   | "ally"
-  // Le camp d'en face (G-57) : le monde, ou un autre joueur ; l'anneau seul ne suffit pas.
-  | "wild"
-  | "rival"
   | "share"
   | "weakened"
   | "harvest"
@@ -87,12 +85,16 @@ export type FactLine =
   | "add"
   | "maybe";
 
-/** Une icône d'un fait : au trait, ou la gravure d'une cellule fille, de la Paroi, d'un organite. */
+/**
+ * Une icône d'un fait : au trait, ou la gravure d'une cellule fille, de la Paroi, d'un organite ;
+ * ou la forme d'un camp, celle de la pastille de la carte, jamais une icône au trait (G-57, ADR 0152).
+ */
 export type FactIcon =
   | { readonly kind: "line"; readonly name: FactLine }
   | { readonly kind: "troop"; readonly id: TroopId }
   | { readonly kind: "wall" }
-  | { readonly kind: "organelle"; readonly id: OrganelleId };
+  | { readonly kind: "organelle"; readonly id: OrganelleId }
+  | { readonly kind: "side"; readonly side: CutSide };
 
 /** Un morceau d'un fait : une icône, un chiffre, un nom propre, un niveau en pilule (G-06). */
 export interface FactPart {
@@ -116,6 +118,7 @@ export const line = (name: FactLine): FactIcon => ({ kind: "line", name });
 export const troopIcon = (id: TroopId): FactIcon => ({ kind: "troop", id });
 export const WALL: FactIcon = { kind: "wall" };
 export const organelleIcon = (id: OrganelleId): FactIcon => ({ kind: "organelle", id });
+export const sideShape = (side: CutSide): FactIcon => ({ kind: "side", side });
 
 /** Ce que dit la légende pour chaque icône au trait : son nom, et ce que dit son chiffre. */
 const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
@@ -138,8 +141,6 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   strike: "legend.strike",
   heroes: "legend.heroes",
   ally: "legend.ally",
-  wild: "cut.legend.pve",
-  rival: "cut.legend.pvp",
   share: "legend.share",
   weakened: "legend.weakened",
   harvest: "legend.harvest",
@@ -207,6 +208,7 @@ export interface LegendEntry {
 function iconId(icon: FactIcon): string {
   if (icon.kind === "line") return icon.name;
   if (icon.kind === "organelle") return `organelle-${icon.id}`;
+  if (icon.kind === "side") return `side-${icon.side}`;
   return icon.kind === "troop" ? `troop-${icon.id}` : "wall";
 }
 
@@ -219,6 +221,7 @@ function iconText(
   if (icon.kind === "wall") return t("battle.line.wall");
   if (icon.kind === "troop") return t(`troop.${icon.id}.name`);
   if (icon.kind === "organelle") return t(`organelle.${icon.id}.name`);
+  if (icon.kind === "side") return t(`cut.legend.${icon.side}`);
   if (isResource(icon.name)) return t(`resource.${icon.name}`);
   return translate(lang, words[icon.name] ?? LEGEND[icon.name]);
 }

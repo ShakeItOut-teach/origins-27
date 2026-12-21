@@ -45,9 +45,9 @@ export function ReportGains({ report, lang }: { readonly report: Report; readonl
 
 /**
  * Un rapport, sur une ligne (ADR 0144), en icônes et en chiffres (ADR 0146, G-60) : le portrait
- * d'en face, la sorte du rapport et son issue, le nom, quand, ce qu'on y a gagné ou perdu. Un
- * combat se touche : son récit s'ouvre, avec ce qu'on peut faire ensuite. Un rapport sans combat
- * dit tout sur sa ligne ; un espionnage, ce que la sonde a vu.
+ * d'en face marqué de la forme de son camp (G-57), la sorte du rapport et son issue, le nom, quand,
+ * ce qu'on y a gagné ou perdu. Un combat se touche : son récit s'ouvre, avec ce qu'on peut faire
+ * ensuite. Un rapport sans combat dit tout sur sa ligne ; un espionnage, ce que la sonde a vu.
  */
 export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }: Props) {
   const t = (key: TextKey): string => translate(lang, key);

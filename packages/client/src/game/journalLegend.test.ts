@@ -2,7 +2,7 @@ import { createPlayer } from "@o27/core";
 import type { Battle, HumanCard, PlayerState, Report } from "@o27/core";
 import { RANKING_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { line } from "./facts";
+import { line, sideShape } from "./facts";
 import type { JournalEntry } from "./journal";
 import { journalCamps, journalIcons } from "./journalLegend";
 
@@ -61,7 +61,8 @@ describe("la légende des Récits (ADR 0144, F-16)", () => {
     const first = journalCamps(state, ENTRIES);
     const later = journalCamps({ ...state, now: state.now + 250 }, ENTRIES);
     expect(later).toBe(first);
-    expect(first).toEqual([line("wild")]);
+    // Le camp se dit par la forme de la carte, jamais par une icône au trait (G-57, D-2).
+    expect(first).toEqual([sideShape("pve")]);
   });
 
   it("une foule qui fait du rival un autre joueur change le camp nommé", () => {
@@ -69,6 +70,6 @@ describe("la légende des Récits (ADR 0144, F-16)", () => {
     const before = journalCamps(state, ENTRIES);
     const after = journalCamps({ ...state, crowd: { cards: [human()] } }, ENTRIES);
     expect(after).not.toBe(before);
-    expect(after).toEqual([line("rival")]);
+    expect(after).toEqual([sideShape("pvp")]);
   });
 });

@@ -31,7 +31,7 @@ function Troops({ troops, big = false }: { troops: readonly BattleTroop[]; big?:
   );
 }
 
-/** Le portrait de l'autre camp, cerné de son code et marqué de l'icône de son camp (G-57). */
+/** Le portrait de l'autre camp, cerné de son code et marqué de la forme de son camp (G-57). */
 function Foe({ story, big = false }: { story: Story; big?: boolean }) {
   return (
     <span className={`story-foe is-${story.foe.camp}${big ? " is-big" : ""}`}>
@@ -43,7 +43,7 @@ function Foe({ story, big = false }: { story: Story; big?: boolean }) {
 
 /**
  * Les deux forces face à face : la barre de chacun, et son chiffre. Votre camp à l'icône de votre
- * cellule, l'autre à son portrait (ADR 0146, G-60) : aucun mot.
+ * cellule, l'autre à son portrait marqué de la forme de son camp (ADR 0146, G-57, G-60) : aucun mot.
  */
 function Duel({ lang, story }: { lang: Lang; story: Story }) {
   const most = Math.max(1, story.ours, story.foes);

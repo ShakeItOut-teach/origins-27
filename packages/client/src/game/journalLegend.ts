@@ -1,12 +1,11 @@
 /**
  * Ce que nomme la légende du « ? » des Récits (ADR 0144, G-60) : chaque icône que montrent les
- * lignes de la liste. Elle se calcule à l'ouverture et ne se refait qu'avec les lignes, ou quand la
- * foule change le camp d'un rival (règles F-16, F-17).
+ * lignes de la liste, et la forme du camp d'en face (G-57). Elle se calcule à l'ouverture et ne
+ * se refait qu'avec les lignes, ou quand la foule change le camp d'un rival (règles F-16, F-17).
  */
 import { crowdStamp } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
-import { SIDE_ICON } from "./cutIcons";
-import { factIcons, line } from "./facts";
+import { factIcons, sideShape } from "./facts";
 import type { FactIcon } from "./facts";
 import type { JournalEntry } from "./journal";
 import { harvestGroupHead, reportGains, reportHeadIcons, turnbackFact } from "./reportFacts";
@@ -59,17 +58,20 @@ export function journalIcons(lang: Lang, entries: readonly JournalEntry[]): (Fac
   return entries.flatMap((entry) => rowIcons(lang, entry));
 }
 
-/** L'icône du camp d'en face d'un combat, posée sur son portrait (G-57) : la légende la nomme. */
+/**
+ * La forme du camp d'en face d'un combat, posée sur son portrait, celle de la carte (G-57) : la
+ * légende la nomme. Plus d'icône au trait (le propriétaire, 21/12/2026, ADR 0152).
+ */
 function campIcon(state: PlayerState, entry: JournalEntry): FactIcon[] {
   if (entry.kind === "harvests" || !hasBattle(entry.report)) return [];
-  return [line(SIDE_ICON[storyFoe(state, entry.report, entry.report.battle).camp])];
+  return [sideShape(storyFoe(state, entry.report, entry.report.battle).camp)];
 }
 
 /** Les camps gardés pour chaque liste, avec la foule et le monde qu'ils ont lus. */
 const keptCamps = new WeakMap<object, { readonly key: string; readonly icons: FactIcon[] }>();
 
 /**
- * Les icônes de camp des combats d'une liste. Le camp d'un rival dépend de la foule et du monde
+ * Les formes de camp des combats d'une liste. Le camp d'un rival dépend de la foule et du monde
  * (`rivalFace`) : la même liste rend le même tableau tant qu'ils ne changent pas, d'un tic à
  * l'autre ; une foule qui change le camp d'un rival en rend un nouveau.
  */

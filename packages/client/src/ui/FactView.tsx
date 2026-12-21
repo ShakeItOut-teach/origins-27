@@ -1,17 +1,20 @@
 import type { Fact, FactIcon, FactPart } from "../game/facts";
 import { LineIcon } from "./LineIcon";
 import { OrganelleGlyph } from "./OrganelleGlyph";
+import { SideShape } from "./SideMark";
 import { TroopIcon } from "./TroopGlyph";
 import "./FactLevel.css";
 import "./Facts.css";
 
 /**
  * L'icône d'un fait (ADR 0146) : au trait pour l'interface (20 px, G-05), gravée pour ce qui vit,
- * une cellule fille (24 px, dans une liste) ou la Paroi. Muette : le fait dit sa phrase.
+ * une cellule fille (24 px, dans une liste) ou la Paroi ; la forme d'un camp, celle de la carte
+ * (G-57). Muette : le fait dit sa phrase.
  */
 export function FactGlyph({ icon }: { readonly icon: FactIcon }) {
   if (icon.kind === "line") return <LineIcon name={icon.name} size={20} />;
   if (icon.kind === "troop") return <TroopIcon id={icon.id} size={24} />;
+  if (icon.kind === "side") return <SideShape side={icon.side} />;
   return <OrganelleGlyph id={icon.kind === "organelle" ? icon.id : "wall"} />;
 }
 

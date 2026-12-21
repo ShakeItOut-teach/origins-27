@@ -167,10 +167,9 @@
   height: 24px;
 }
 
-/* La marque du camp, collée au petit portrait du duel sans le cacher. */
-.story-duel-label .side-mark .line-icon {
-  width: 12px;
-  height: 12px;
+/* La forme du camp, collée au petit portrait du duel sans le cacher. */
+.story-duel-label .side-mark {
+  padding: calc(var(--space-1) / 2);
 }
 
 .story-duel-label .rival-vignette-plate {

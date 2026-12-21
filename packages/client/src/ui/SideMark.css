@@ -1,10 +1,11 @@
-/* L'icône du camp, au coin du portrait cerclé, sur un rond du panneau qui la détache (G-57). */
+/* La forme du camp, au coin du portrait cerclé, sur un rond du panneau qui la détache (G-57). */
 .side-mark {
   position: absolute;
   right: calc(-1 * var(--space-1));
   bottom: calc(-1 * var(--space-1));
   display: grid;
   place-items: center;
+  padding: var(--space-1);
   border-radius: 50%;
   background: var(--panel);
 }
