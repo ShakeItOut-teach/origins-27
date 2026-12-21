@@ -68,7 +68,7 @@ describe("le Noyau, au cœur de la cellule", () => {
       buildQueue: [{ organelle: "nucleus", toLevel: 5, paid: { sugar: 0, bricks: 0 } }],
     });
     const markup = core(state);
-    expect(markup).toMatch(/class="[^"]*cell-core-queued"[^>]*>.*data-icon="queue".*<\/svg>\+1</);
+    expect(markup).toMatch(/class="[^"]*cell-core-queued"[^>]*>.*data-icon="queue".*<\/svg>1</);
     expect(markup).toContain('aria-label="Noyau, niveau 3, 1 en file"');
     expect(core(player(slots))).not.toContain("cell-core-queued");
   });

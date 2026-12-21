@@ -1,13 +1,15 @@
 import type { SlotLook } from "../game/cellSlots";
-import { fillText, formatTimer, translate } from "../game/text";
+import { formatTimer, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 import "./SignatureRing.css";
 import "./SlotMarks.css";
 
-/** La file d'un organite : l'icône de la file et le nombre de chantiers qui attendent (G-60). */
+/**
+ * La file d'un organite : l'icône de la file et le nombre de chantiers qui attendent, sans autre
+ * signe (G-60), comme le niveau porte son seul chiffre (G-06).
+ */
 export function QueueMark(props: {
-  readonly lang: Lang;
   readonly queued: number;
   readonly className: string;
   readonly testId?: string;
@@ -15,7 +17,7 @@ export function QueueMark(props: {
   return (
     <span className={props.className} aria-hidden="true" data-testid={props.testId}>
       <LineIcon name="queue" size={20} />
-      {fillText(translate(props.lang, "slide.queuedMark"), { n: props.queued })}
+      {props.queued}
     </span>
   );
 }
@@ -70,7 +72,6 @@ export function SlotMarks(props: {
       )}
       {slot.queued > 0 && (
         <QueueMark
-          lang={lang}
           queued={slot.queued}
           className={`slot-mark slot-mark-queued ${prefix}-queued`}
           testId={`slot-queue-${slot.id}`}

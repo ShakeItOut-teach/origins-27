@@ -293,7 +293,8 @@ describe("un organite sur la lame", () => {
 
   it("des chantiers qui attendent leur tour : l'icône de la file et leur nombre (G-60)", () => {
     const markup = drawn(undefined, null, { queued: 2 });
-    expect(markup).toMatch(/class="[^"]*slide-queued"[^>]*>.*data-icon="queue".*<\/svg>\+2</);
+    // Le seul chiffre, comme le niveau : la pastille tient dans la largeur d'une case (T1-322).
+    expect(markup).toMatch(/class="[^"]*slide-queued"[^>]*>.*data-icon="queue".*<\/svg>2</);
     // L'organite le dit à voix haute.
     expect(markup).toContain(", 2 en file");
     expect(drawn(undefined, null)).not.toContain("slide-queued");
