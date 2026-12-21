@@ -108,6 +108,7 @@ function PartHelp({ state, lang, onOrder }: PartProps) {
           className="button button-small"
           disabled={today.gift}
           data-testid="alliance-gift"
+          data-kind="main"
           onClick={() => {
             onOrder({ type: "claimGift" });
           }}
@@ -119,6 +120,7 @@ function PartHelp({ state, lang, onOrder }: PartProps) {
           className="button button-small button-quiet"
           disabled={requests === 0}
           data-testid="alliance-help-all"
+          data-kind="quiet"
           onClick={() => {
             onOrder({ type: "helpAllies" });
           }}

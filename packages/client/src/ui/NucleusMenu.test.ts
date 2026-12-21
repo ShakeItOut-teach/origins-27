@@ -15,7 +15,7 @@ vi.mock("react", async (original) => ({
 }));
 vi.mock("../game/closeAway", () => ({ useCloseAway: () => undefined }));
 
-type Item = Pick<PopItem, "testId" | "className" | "onClick">;
+type Item = Pick<PopItem, "testId" | "kind" | "onClick">;
 
 /** Un bouton de la page, qu'on sait focaliser. */
 class Focusable {
@@ -48,7 +48,7 @@ describe("le menu du noyau", () => {
 
   it("ses entrées sont des boutons discrets de la charte (G-10)", () => {
     for (const item of items(new Focusable(), () => undefined)) {
-      expect(item.className).toContain("button-quiet");
+      expect(item.kind).toBe("quiet");
     }
   });
 

@@ -35,9 +35,8 @@ describe("la page Entraide de l'alliance", () => {
         onOrder: () => true,
       }),
     );
-    expect(html).toMatch(/class="button button-small"[^>]*data-testid="alliance-gift"/);
-    expect(html).toMatch(
-      /class="button button-small button-quiet"[^>]*data-testid="alliance-help-all"/,
-    );
+    expect(html).toMatch(/data-testid="alliance-gift" data-kind="main"/);
+    expect(html).toMatch(/data-testid="alliance-help-all" data-kind="quiet"/);
+    expect(html.match(/data-kind="main"/g)).toHaveLength(1);
   });
 });

@@ -65,6 +65,7 @@ export function NucleusMenu({ lang, entries, anchor, onChoose, onClose }: Props)
         key: entry,
         testId: `nucleus-menu-${entry}`,
         className: "button-quiet nucleus-menu-item",
+        kind: "quiet",
         content: translate(lang, LABELS[entry]),
         onClick: () => {
           onChoose(entry);

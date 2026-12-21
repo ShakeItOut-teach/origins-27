@@ -8,6 +8,8 @@ export interface PopItem {
   readonly key: string;
   readonly testId: string;
   readonly className: string;
+  /** La sorte du bouton (G-10), dite par un attribut lu par les essais ; la classe reste au style. */
+  readonly kind?: "main" | "quiet" | "danger" | "icon" | "link";
   /** Le nom dit à voix haute, quand l'entrée n'est qu'une icône. */
   readonly label?: string;
   readonly content: ReactNode;
@@ -78,6 +80,7 @@ export function PopMenu(props: {
           className={item.className}
           aria-label={item.label}
           data-testid={item.testId}
+          data-kind={item.kind}
           onKeyDown={onKeyDown}
           onClick={item.onClick}
         >
