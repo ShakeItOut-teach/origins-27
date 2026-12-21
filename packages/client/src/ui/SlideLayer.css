@@ -82,7 +82,7 @@
 .slide-queued,
 .slide-aim {
   position: absolute;
-  z-index: 1;
+  z-index: var(--layer-slide-mark);
   padding: var(--space-1);
   text-align: center;
 }
@@ -98,7 +98,7 @@
    ne se cache (G-06, G-07), et le haut reste à la file. */
 .slide-build {
   position: absolute;
-  z-index: 1;
+  z-index: var(--layer-slide-mark);
   bottom: 0;
   left: 50%;
   display: inline-flex;
@@ -136,7 +136,7 @@
 .slide-aim {
   top: calc(100% + var(--space-1));
   left: 50%;
-  z-index: 2;
+  z-index: var(--layer-slide-aim);
   padding: var(--space-1) var(--space-2);
   transform: translateX(-50%);
 }
@@ -156,7 +156,7 @@
 
 /* Soulevé par l'appui long : au-dessus des autres, immobile, et le doigt ne fait plus défiler. */
 .slide-organelle.is-dragged {
-  z-index: 3;
+  z-index: var(--layer-slide-lifted);
   cursor: grabbing;
   touch-action: none;
 }
