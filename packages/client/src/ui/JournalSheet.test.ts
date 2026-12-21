@@ -4,9 +4,13 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { storyOf } from "../game/story";
-import { storyLines } from "../game/storyText";
+import { storyFacts } from "../game/storyText";
 import { JournalSheet } from "./JournalSheet";
 import { StoryNext } from "./StoryNext";
+
+/** Les phrases d'une image du récit : ce qu'entend un lecteur d'écran. */
+const storyLines = (...args: Parameters<typeof storyFacts>): string[] =>
+  storyFacts(...args).map((fact) => fact.label);
 
 /** Le confort des rapports (lot 2, ADR 0082), vu à l'écran. */
 const SEASON = 1_800_000_000_000;

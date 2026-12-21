@@ -287,17 +287,6 @@ export function storyFacts(
   return STEP_FACTS[step]({ lang, state, report, battle, story, t, n });
 }
 
-/** Les phrases d'une image du récit : ce qu'entend un lecteur d'écran. */
-export function storyLines(
-  lang: Lang,
-  state: PlayerState,
-  report: BattleReport,
-  story: Story,
-  step: StoryStep,
-): string[] {
-  return storyFacts(lang, state, report, story, step).map((fact) => fact.label);
-}
-
 /** Les cellules filles perdues, accordées au nombre selon la règle de pluriel de la langue. */
 export function lostCells(lang: Lang, n: number): string {
   return fillText(translate(lang, `reports.cells.${pluralForm(n, lang)}`), {

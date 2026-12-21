@@ -7,9 +7,13 @@ import type { BattleReport } from "./reportText";
 import { foeOf } from "./journal";
 import { spyFacts } from "./spyText";
 import { storyOf } from "./story";
-import { storyLines } from "./storyText";
+import { storyFacts } from "./storyText";
 import { translate } from "./text";
 import type { Lang } from "./text";
+
+/** Les phrases d'une image du récit : ce qu'entend un lecteur d'écran. */
+const storyLines = (...args: Parameters<typeof storyFacts>): string[] =>
+  storyFacts(...args).map((fact) => fact.label);
 
 /**
  * Ce que les récits disent des données ajoutées au rapport (ADR 0146) : le héros, le niveau de la

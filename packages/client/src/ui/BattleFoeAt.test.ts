@@ -8,7 +8,11 @@ import { BattleSheet } from "./BattleSheet";
 import { JournalSheet } from "./JournalSheet";
 import { takeFreshFocus } from "../game/mapFocus";
 import { storyOf } from "../game/story";
-import { storyLines } from "../game/storyText";
+import { storyFacts } from "../game/storyText";
+
+/** Les phrases d'une image du récit : ce qu'entend un lecteur d'écran. */
+const storyLines = (...args: Parameters<typeof storyFacts>): string[] =>
+  storyFacts(...args).map((fact) => fact.label);
 
 /**
  * Le rapport d'un combat dit où était l'autre camp à l'instant du combat (ADR 0063), et offre

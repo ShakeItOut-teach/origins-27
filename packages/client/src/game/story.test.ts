@@ -13,7 +13,11 @@ import {
   storyOf,
   storySide,
 } from "./story";
-import { lostCells, storyLines, troopsSaid } from "./storyText";
+import { lostCells, storyFacts, troopsSaid } from "./storyText";
+
+/** Les phrases d'une image du récit : ce qu'entend un lecteur d'écran. */
+const storyLines = (...args: Parameters<typeof storyFacts>): string[] =>
+  storyFacts(...args).map((fact) => fact.label);
 
 /** Le récit d'un combat (ADR 0144) : quatre images tirées du seul rapport, aucune invention. */
 const SEASON = 1_800_000_000_000;
