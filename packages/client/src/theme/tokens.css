@@ -98,7 +98,6 @@
    */
   --ink: var(--text);
   --ink-soft: var(--text-soft);
-  --paper: var(--panel);
   --paper-deep: var(--raised);
   --rule: var(--edge);
   --prussian: var(--white);
@@ -114,8 +113,6 @@
   --algae: var(--green);
   --iodine: var(--gold);
   --slide: var(--white);
-  --lens-center: var(--plate);
-  --lens-edge: var(--plate);
   --on-dark: var(--text);
   --action: var(--white);
 

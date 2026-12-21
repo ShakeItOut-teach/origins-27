@@ -1,6 +1,6 @@
 /**
  * Les teintes de la planche noire, pour tout ce qui est dessiné par PixiJS (la cellule, la
- * goutte, l'océan). Ce sont les valeurs de `theme/tokens.css` (`--plate`, `--bone`, `--paper`,
+ * goutte, l'océan). Ce sont les valeurs de `theme/tokens.css` (`--plate`, `--bone`,
  * `--ink` et les `--plate-*`), écrites ici en nombres parce que PixiJS ne lit pas les jetons.
  * Règles : docs/identite/charte.md, « La planche noire ».
  */
