@@ -155,6 +155,13 @@ const HeroRulesShape = z.strictObject({
   /** Un héros de mouvement : part de sa force qui raccourcit les trajets, en %. */
   movementPercent: percent,
   /**
+   * Le plancher de la part des héros sur les trajets, en % : elle s'applique après le plancher des
+   * durées (propriétaire, 21/12/2026 : « Ok pour 550 sucres et Courant porteur au-delà de la
+   * limite », ADR 0145), et ne retire jamais plus que ce pourcentage de ce qui reste. Un trajet
+   * n'est jamais instantané.
+   */
+  movementFloorPercent: z.number().int().min(-99).max(-1),
+  /**
    * La plus grande part des héros en place dans la force de l'armée, en attaque comme en défense,
    * en % (propriétaire, 19/12/2026 : « le héros ne dépasse pas les 25% de la puissance de notre
    * armée sans l'APEX »). Les recherches qui renforcent les héros n'y changent rien.
@@ -403,6 +410,9 @@ export const HEROES = HeroRulesSchema.parse({
   openAtOnce: 10,
   devourPercent: 25,
   movementPercent: 50,
+  // Choix de l'agent equilibrage (à valider) : sous le −85 % d'un Ichtyosaure monté au plus haut
+  // avec Courant porteur 20, pour que chaque niveau compte (ADR 0145).
+  movementFloorPercent: -90,
   maxArmySharePercent: 25,
   daily: { perQuest: 1, allDone: 1 },
   amber: {

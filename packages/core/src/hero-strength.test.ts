@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import {
   createPlayer,
   evolutionBonus,
+  gatherOffer,
   heroArmyPercent,
   heroPercent,
   heroPower,
@@ -19,8 +20,13 @@ import {
   modifierPercent,
   newHeroes,
   nucleusPercent,
+  oceanRivals,
+  playerDeposits,
+  raidOffer,
+  travelMs,
 } from "./index";
 import type { OwnedHero, PlayerState } from "./index";
+import { compoundPercent } from "./stats";
 
 const T0 = 1_800_000_000_000;
 const OWN: OwnedHero = { level: 1, stars: 0, absorbed: 0 };
@@ -217,26 +223,95 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
     expect(move?.counted).toBe(move?.percent);
   });
 
-  it("un héros de mouvement compte en entier hors du plancher, et ce qui reste au plancher", () => {
-    // Les durées se multiplient (propriétaire, 21/12/2026, question 6, ADR 0145) : tant que les
-    // trajets ne sont pas au plancher, la réduction du héros compte en entier, sur ce qui reste.
+  it("un héros de mouvement compte en entier, même au plancher des durées, jusqu'à son plancher à lui", () => {
+    // La part des héros sur les trajets passe après le plancher des durées (propriétaire,
+    // 21/12/2026 : « Ok pour 550 sucres et Courant porteur au-delà de la limite », ADR 0145).
     const plain = placed({ defense: ["heros-ichtyosaure", OWN] });
     const shown = heroSlotBonusIn(plain, "defense");
     expect(shown?.percent).toBeLessThan(0);
-    expect(modifierPercent(plain, "travelTime")).toBeGreaterThan(BALANCE.modifierFloorPercent);
     expect(shown?.counted).toBe(shown?.percent);
-    const swift = placed({ defense: ["heros-ichtyosaure", BEST] }, { current: TOP });
-    for (const cilia of [0, 5, 10, 15, TOP]) {
-      const state = { ...swift, organelles: { ...swift.organelles, cilia } };
-      const counted = heroSlotBonusIn(state, "defense")?.counted ?? 0;
-      expect(counted).toBeLessThanOrEqual(0);
-      expect(counted).toBeGreaterThanOrEqual(heroSlotBonusIn(state, "defense")?.percent ?? 0);
-    }
-    // Les Cils au plus haut mettent déjà les trajets au plancher : le héros n'y change plus rien.
+    // Les Cils au plus haut mettent les trajets au plancher sans lui : il compte encore en entier.
+    const grown: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, absorbed: 0 };
+    const swift = placed({ defense: ["heros-ichtyosaure", grown] }, { current: TOP });
     const floored = { ...swift, organelles: { ...swift.organelles, cilia: TOP } };
     const alone = { ...floored, heroes: { ...floored.heroes, defense: null } };
     expect(modifierPercent(alone, "travelTime")).toBe(BALANCE.modifierFloorPercent);
-    expect(heroSlotBonusIn(floored, "defense")?.counted).toBe(0);
+    const part = heroSlotBonusIn(floored, "defense");
+    expect(part?.percent).toBeGreaterThan(HEROES.movementFloorPercent);
+    expect(part?.counted).toBe(part?.percent);
+    expect(modifierPercent(floored, "travelTime")).toBeLessThan(BALANCE.modifierFloorPercent);
+    // Un héros qui a dévoré beaucoup dépasse son plancher : ce qui passe dessous ne compte pas.
+    const fed = placed({ defense: ["heros-ichtyosaure", BEST] }, { current: TOP });
+    const huge = { ...fed, organelles: { ...fed.organelles, cilia: TOP } };
+    expect(heroSlotBonusIn(huge, "defense")?.percent).toBeLessThan(HEROES.movementFloorPercent);
+    expect(heroSlotBonusIn(huge, "defense")?.counted).toBe(HEROES.movementFloorPercent);
+  });
+
+  it("les trajets ne passent jamais sous les deux planchers : jamais instantanés", () => {
+    // Deux héros de mouvement, l'un gavé, Courant porteur et Nage rapide au plus haut.
+    const fed = placed(
+      { offense: ["heros-basilosaurus", BEST], defense: ["heros-ichtyosaure", OWN] },
+      { current: TOP, pursuit: TOP },
+    );
+    const state = { ...fed, organelles: { ...fed.organelles, nucleus: TOP, cilia: TOP } };
+    const least = compoundPercent([BALANCE.modifierFloorPercent, HEROES.movementFloorPercent]);
+    expect(least).toBeGreaterThan(-100);
+    expect(modifierPercent(state, "travelTime")).toBe(least);
+    // Une heure de trajet : le quart, puis le dixième du quart, sans arrondir le pourcentage.
+    const quarter = (3_600_000 * (100 + BALANCE.modifierFloorPercent)) / 100;
+    expect(travelMs(state, 3_600_000)).toBe((quarter * (100 + HEROES.movementFloorPercent)) / 100);
+    // Chaque place dit ce qu'elle retire en plus de l'autre, sans passer le plancher des héros.
+    const offense = heroSlotBonusIn(state, "offense");
+    const defense = heroSlotBonusIn(state, "defense");
+    expect(offense?.percent).toBeLessThan(HEROES.movementFloorPercent);
+    expect(offense?.counted).toBe(HEROES.movementFloorPercent - (defense?.percent ?? 0));
+    expect(defense?.counted).toBe(0);
+  });
+
+  it("chaque niveau de Courant porteur raccourcit une récolte et un pillage, même avec les Cils au rang 20 (T1-64)", () => {
+    // Noyau et Cils au rang 20, Nage rapide 12, Ichtyosaure monté au plus haut, sans repas.
+    const grown: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, absorbed: 0 };
+    const base = placed({ defense: ["heros-ichtyosaure", grown] }, { pursuit: 12 });
+    const top = { ...base, organelles: { ...base.organelles, nucleus: TOP, cilia: TOP } };
+    const at = (current: number): PlayerState => ({
+      ...top,
+      evolutions: { ...top.evolutions, current },
+    });
+    const deposits = playerDeposits(top, top.now);
+    const far = deposits.reduce((a, b) =>
+      gatherOffer(top, a, top.now).durationMs >= gatherOffer(top, b, top.now).durationMs ? a : b,
+    );
+    const rival = oceanRivals(top)[0];
+    if (rival === undefined) throw new Error("un rival attendu");
+    const gather = (level: number) => gatherOffer(at(level), far, top.now).durationMs;
+    const raid = (level: number) => raidOffer(at(level), rival, top.now).durationMs;
+    expect(gather(TOP)).toBeLessThan(gather(0));
+    expect(raid(TOP)).toBeLessThan(raid(0));
+    // Chaque niveau qui fait gagner un point de force au héros raccourcit les deux. La force du
+    // héros est un pour cent entier : un niveau qui ne lui fait pas gagner de point (2 → 3 ici)
+    // ne change rien, aux Cils 20 comme ailleurs.
+    const hero = (level: number) => heroPercent(at(level), "travelTime");
+    for (let level = 1; level <= TOP; level++) {
+      const label = `Courant porteur ${String(level)}`;
+      if (hero(level) < hero(level - 1)) {
+        expect(gather(level), label).toBeLessThan(gather(level - 1));
+        expect(raid(level), label).toBeLessThan(raid(level - 1));
+      } else {
+        expect(gather(level), label).toBe(gather(level - 1));
+      }
+    }
+    // Dix-neuf niveaux sur vingt comptent pour cet Ichtyosaure.
+    const counting = Array.from({ length: TOP }, (_, i) => i + 1).filter(
+      (level) => hero(level) < hero(level - 1),
+    );
+    expect(counting.length).toBe(TOP - 1);
+    // Sans le héros, les trajets sont au plancher, et Courant porteur n'y change rien.
+    const alone = (current: number): PlayerState => ({
+      ...at(current),
+      heroes: { ...top.heroes, defense: null },
+    });
+    expect(modifierPercent(alone(0), "travelTime")).toBe(BALANCE.modifierFloorPercent);
+    expect(modifierPercent(alone(TOP), "travelTime")).toBe(BALANCE.modifierFloorPercent);
   });
 
   it("Courant porteur raccourcit encore les trajets tant qu'ils ne sont pas au plancher", () => {

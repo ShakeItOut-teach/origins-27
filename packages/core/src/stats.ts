@@ -127,8 +127,8 @@ export function heroArmyPercent(state: PlayerState, stat: StatId): number {
 /**
  * Ce que le héros d'une place donne, pour l'écran : la statistique, sa force renforcée par la
  * recherche de sa place (`percent`), et ce qui en compte vraiment une fois le plafond de l'armée
- * appliqué (`counted`), ou, pour une réduction (un héros de mouvement), une fois le plancher des
- * durées atteint. `null` si la place est vide.
+ * appliqué (`counted`), ou, pour une réduction (un héros de mouvement), une fois le plancher de
+ * la part des héros sur les trajets atteint. `null` si la place est vide.
  */
 export function heroSlotBonusIn(
   state: PlayerState,
@@ -138,28 +138,22 @@ export function heroSlotBonusIn(
   const owned = hero === null ? undefined : state.heroes.owned[hero];
   if (hero === null || owned === undefined) return null;
   const { stat, percent } = heroSlotBonus(hero, owned, slot, state);
-  if (percent < 0) return { stat, percent, counted: aboveFloor(state, slot, stat, percent) };
+  if (percent < 0) return { stat, percent, counted: aboveFloor(state, stat, percent) };
   // Ce que le plafond retire est retiré de la force de la place, jamais de son bonus propre.
   const cut = Math.max(0, heroPercent(state, stat) - heroArmyPercent(state, stat));
   return { stat, percent, counted: percent > 0 ? Math.max(0, percent - cut) : percent };
 }
 
 /**
- * Ce qu'une réduction de la force d'un héros change vraiment, plancher compris. Les durées se
- * multiplient : tant que le plancher n'est pas atteint, la réduction compte en entier, sur ce que
- * les autres sources ont laissé. Au plancher, elle ne compte que pour ce qu'elle retire encore à
- * la durée sans elle (et sans son bonus propre s'il touche la même statistique).
+ * Ce qu'une réduction de la force d'un héros change vraiment. La part des héros sur les trajets
+ * s'applique après le plancher des durées (`travelPercent`) : elle compte en entier, sauf ce qui
+ * passe sous son plancher à elle, une fois comptés les autres héros et les bonus propres.
  */
-function aboveFloor(state: PlayerState, slot: HeroSlot, stat: StatId, percent: number): number {
-  const withHero = modifierPercent(state, stat);
-  if (withHero > BALANCE.modifierFloorPercent) return percent;
-  const hero = state.heroes[slot];
-  const unique = hero === null ? undefined : HEROES.heroes[hero].unique;
-  const own = unique?.stat === stat ? unique.percent : 0;
-  const without: PlayerState = { ...state, heroes: { ...state.heroes, [slot]: null } };
-  const left = 100 + modifierPercent(without, stat);
-  const real = Math.round((100 * (100 + withHero)) / left) - 100 - own;
-  return Math.min(0, Math.max(percent, real));
+function aboveFloor(state: PlayerState, stat: StatId, percent: number): number {
+  const total = heroPercent(state, stat);
+  const floor = HEROES.movementFloorPercent;
+  if (total >= floor) return percent;
+  return Math.min(0, Math.max(percent, floor - (total - percent)));
 }
 
 /**
@@ -193,12 +187,30 @@ const COMPOUNDED: ReadonlySet<StatId> = new Set<StatId>([
 ]);
 
 /**
+ * Les trajets (propriétaire, 21/12/2026 : « Ok pour 550 sucres et Courant porteur au-delà de la
+ * limite », ADR 0145), en pourcentages appliqués l'un après l'autre à la durée. Loin du plancher
+ * des durées, un seul : le produit de toutes les sources, comme pour les autres durées. Au
+ * plancher, deux : le plancher, puis la part des héros (le héros de mouvement, que Courant
+ * porteur renforce) sur ce qui reste, arrêtée à son plancher à elle
+ * (`HEROES.movementFloorPercent`). Un trajet n'est donc jamais instantané.
+ */
+function travelSteps(state: PlayerState): readonly number[] {
+  const floor = BALANCE.modifierFloorPercent;
+  const others = otherParts(state, "travelTime");
+  const part = Math.max(HEROES.movementFloorPercent, heroPart(state, "travelTime", others));
+  if (compoundPercent(others) > floor) return [compoundPercent([...others, part])];
+  return [floor, part];
+}
+
+/**
  * Le pourcentage apporté à une statistique, toutes sources comptées, les héros compris. Les
  * sources s'additionnent, sauf pour l'entretien et les durées, où elles se multiplient
  * (`COMPOUNDED`). Une durée, un coût ou un entretien ne tombe jamais sous le quart : le
- * plancher vient après, comme un filet.
+ * plancher vient après, comme un filet. Seule la part des héros sur les trajets passe ce
+ * plancher (`travelSteps`).
  */
 export function modifierPercent(state: PlayerState, stat: StatId): number {
+  if (stat === "travelTime") return compoundPercent(travelSteps(state));
   const parts = modifierParts(state, stat);
   const total = COMPOUNDED.has(stat)
     ? compoundPercent(parts)
@@ -223,9 +235,13 @@ export function withAttackBonus(attacker: PlayerState, force: number): number {
   return applyPercent(force, modifierPercent(attacker, "attack"));
 }
 
-/** Durée d'un trajet dans l'océan, une fois comptés les gènes de mobilité. */
+/**
+ * Durée d'un trajet dans l'océan, une fois comptés les gènes de mobilité et les héros. Au
+ * plancher, la part des héros s'applique à la durée déjà réduite, sans arrondir le pourcentage :
+ * chaque niveau de Courant porteur s'y voit (T1-64).
+ */
 export function travelMs(state: PlayerState, ms: number): number {
-  return Math.max(1000, applyPercent(ms, modifierPercent(state, "travelTime")));
+  return Math.max(1000, travelSteps(state).reduce(applyPercent, ms));
 }
 
 /** Le plus haut rang d'un organite sous la mer : celui des rangs supérieurs. */
