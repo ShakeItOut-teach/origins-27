@@ -9,6 +9,7 @@ import {
   visibleEvents,
 } from "@o27/core";
 import type { PlayerState, ZoneEvent } from "@o27/core";
+import { zoneNameKey } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { useState } from "react";
 import { depthFact, eventsLegend, leftFact, whereFact } from "../game/eventFacts";
@@ -25,10 +26,10 @@ import { SheetFrame } from "./SheetFrame";
 
 /** La phrase du lieu, pour la note du Léviathan (sa fiche de proie n'a pas encore d'icônes). */
 function placeText(lang: Lang, event: ZoneEvent): string {
-  return `${translate(lang, `zone.${String(event.zone)}.name` as TextKey)} · ${translate(
-    lang,
-    "label.depth",
-  ).replace("{n}", formatDepth(depthAt(event.x, event.y), lang))}`;
+  return `${translate(lang, zoneNameKey(event.zone))} · ${translate(lang, "label.depth").replace(
+    "{n}",
+    formatDepth(depthAt(event.x, event.y), lang),
+  )}`;
 }
 
 interface ListProps {
@@ -134,7 +135,7 @@ function EventPlace(props: {
   const { state, lang, event } = props;
   return (
     <small className="event-place">
-      <span>{translate(lang, `zone.${String(event.zone)}.name` as TextKey)}</span>
+      <span>{translate(lang, zoneNameKey(event.zone))}</span>
       <LineFact fact={depthFact(lang, event)} />
       <LineFact fact={whereFact(state, lang, event)} />
     </small>

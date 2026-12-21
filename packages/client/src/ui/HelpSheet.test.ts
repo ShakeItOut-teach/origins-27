@@ -1,12 +1,16 @@
-import { createElement } from "react";
+import { createElement, isValidElement } from "react";
+import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { TUTORIALS, chapterDay, tutorialChapter } from "@o27/data";
 import type { TutorialId } from "@o27/data";
+import type { LegendEntry } from "../game/facts";
 import { translate } from "../game/text";
 import { openSession } from "../game/tutorialRun";
+import { isVisible } from "../game/unlock";
 import { HelpButton } from "./HelpButton";
 import { HelpSheet } from "./HelpSheet";
+import { LazyLegend } from "./LazyLegend";
 
 /** La page « Aide » telle qu'elle s'affiche : les questions, et les tutos par chapitre. */
 const t = (key: Parameters<typeof translate>[1]) => translate("fr", key, false);
@@ -78,5 +82,35 @@ describe("le « ? »", () => {
   it("sans tuto à faire, pas de pastille", () => {
     const html = bouee(TUTORIALS.map((tutorial) => tutorial.id));
     expect(html).not.toContain('data-testid="help-badge"');
+  });
+});
+
+describe("le « ? » de l'en-tête", () => {
+  type Node = ReactElement<{ children?: unknown; entries?: () => LegendEntry[] }>;
+  const legend = (tier: number): string[] => {
+    const sheet = HelpSheet({
+      t,
+      lang: "fr",
+      tier,
+      memory: { done: new Set<TutorialId>(), skipped: new Set<TutorialId>() },
+      onStart: noop,
+      onLexicon: noop,
+      onClose: noop,
+    }) as Node;
+    const kids = [sheet.props.children].flat<unknown[]>();
+    const lazy = kids.find((kid): kid is Node => isValidElement(kid) && kid.type === LazyLegend);
+    return (lazy?.props.entries?.() ?? []).map((entry) => entry.id);
+  };
+  const tierOf = (id: Parameters<typeof isVisible>[0]): number =>
+    Array.from({ length: 30 }, (_, tier) => tier).find((tier) => isVisible(id, tier)) ?? 99;
+
+  it("nomme le jour et chaque ressource que l'en-tête montre, rien de plus (G-60, F-03)", () => {
+    const first = legend(0);
+    expect(first).toHaveLength(2);
+    const bricks = legend(tierOf("bricksCounter"));
+    expect(bricks.length).toBeGreaterThan(first.length);
+    const all = legend(Math.max(tierOf("bricksCounter"), tierOf("hunt")));
+    expect(all).toEqual(["day", "sugar", "bricks", "proteins"]);
+    expect(new Set(all).size).toBe(all.length);
   });
 });

@@ -71,9 +71,14 @@
   font-size: var(--font-size-1);
 }
 
+/* Le temps qui reste, neutre ; le corail ne dit que la menace, le Léviathan (G-59). */
 .event-left {
   font-family: var(--font-number);
   font-size: var(--font-size-2);
+  color: var(--text-soft);
+}
+
+.event-row.is-leviathan .event-left {
   color: var(--coral);
 }
 

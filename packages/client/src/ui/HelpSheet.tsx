@@ -10,6 +10,7 @@ import type { TutorialMemory } from "../game/tutorial";
 import { chapterNumeral } from "../game/tutorialRun";
 import { legendOf, line } from "../game/facts";
 import type { Lang } from "../game/text";
+import { isVisible } from "../game/unlock";
 import { LazyLegend } from "./LazyLegend";
 import { SheetFrame } from "./SheetFrame";
 import "./HelpSheet.css";
@@ -137,11 +138,19 @@ export function HelpSheet(props: {
       closeLabel={t("action.close")}
       onClose={props.onClose}
     >
-      {/* Le « ? » de l'en-tête : le soleil et le jour de la saison (G-60). */}
+      {/* Le « ? » de l'en-tête : le soleil du jour, puis les ressources que l'en-tête montre à ce
+        palier, comme App.tsx les ouvre (G-60, F-03). */}
       <LazyLegend
         lang={props.lang}
         gesture="legendHeader"
-        entries={() => legendOf(props.lang, [line("day")])}
+        entries={() =>
+          legendOf(props.lang, [
+            line("day"),
+            line("sugar"),
+            ...(isVisible("bricksCounter", props.tier) ? [line("bricks")] : []),
+            ...(isVisible("hunt", props.tier) ? [line("proteins")] : []),
+          ])
+        }
         testId="header-legend"
       />
       <h3 className="help-heading">{t("help.faq")}</h3>
