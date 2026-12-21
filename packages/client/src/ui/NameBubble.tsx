@@ -1,14 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { MouseEvent, PointerEvent, ReactNode } from "react";
-import {
-  bubbleBelow,
-  bubbleCenter,
-  clickAfterPress,
-  NAME_PRESS_MS,
-  NAME_STAY_MS,
-  slid,
-} from "../game/glyphName";
+import { bubbleBelow, bubbleCenter, NAME_STAY_MS } from "../game/glyphName";
 import { noteGesture } from "../game/gestures";
+import { pressHold } from "../game/pressHold";
+import type { PressHold } from "../game/pressHold";
+import { useBrowserWait } from "../game/useBrowserWait";
 import "./NameBubble.css";
 
 interface Shown {
@@ -40,19 +36,34 @@ export function useNameBubble(): {
   readonly bubble: ReactNode;
 } {
   const [shown, setShown] = useState<Shown | null>(null);
-  const press = useRef<{ timer: number; x: number; y: number } | null>(null);
-  const held = useRef(false);
+  /** Le bouton gardé : son nom et sa boîte, notés quand le doigt se pose. */
+  const pressed = useRef<{ readonly name: string; readonly box: DOMRect } | null>(null);
   const hide = useRef(0);
+  // Le même appui long que la lame (pressHold) ; l'attente ne survit pas au composant (F-16).
+  const wait = useBrowserWait();
+  const press = useRef<PressHold | null>(null);
+  press.current ??= pressHold(wait, () => {
+    const at = pressed.current;
+    if (at === null) return;
+    window.clearTimeout(hide.current);
+    const below = bubbleBelow(at.box.top);
+    setShown({
+      name: at.name,
+      center: at.box.left + at.box.width / 2,
+      at: below ? at.box.bottom : at.box.top,
+      below,
+    });
+    noteGesture("glyphName");
+  });
+  const hold = press.current;
   useEffect(
     () => () => {
-      window.clearTimeout(press.current?.timer);
       window.clearTimeout(hide.current);
     },
     [],
   );
   const release = (): void => {
-    window.clearTimeout(press.current?.timer);
-    press.current = null;
+    hold.up();
     window.clearTimeout(hide.current);
     hide.current = window.setTimeout(() => {
       setShown(null);
@@ -60,33 +71,17 @@ export function useNameBubble(): {
   };
   const bind = (name: string): NameHandlers => ({
     onPointerDown: (event) => {
-      held.current = false;
-      const box = event.currentTarget.getBoundingClientRect();
-      const timer = window.setTimeout(() => {
-        held.current = true;
-        window.clearTimeout(hide.current);
-        const below = bubbleBelow(box.top);
-        setShown({
-          name,
-          center: box.left + box.width / 2,
-          at: below ? box.bottom : box.top,
-          below,
-        });
-        noteGesture("glyphName");
-      }, NAME_PRESS_MS);
-      press.current = { timer, x: event.clientX, y: event.clientY };
+      pressed.current = { name, box: event.currentTarget.getBoundingClientRect() };
+      hold.down(event.clientX, event.clientY);
     },
     onPointerMove: (event) => {
-      const at = press.current;
-      if (at !== null && slid(at.x, at.y, event.clientX, event.clientY)) release();
+      hold.move(event.clientX, event.clientY);
     },
     onPointerUp: release,
     onPointerLeave: release,
     onPointerCancel: release,
     onClickCapture: (event) => {
-      const after = clickAfterPress(held.current);
-      held.current = after.held;
-      if (!after.blocked) return;
+      if (!hold.swallow()) return;
       event.preventDefault();
       event.stopPropagation();
     },

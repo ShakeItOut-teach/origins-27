@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bubbleBelow, bubbleCenter, clickAfterPress, slid } from "./glyphName";
+import { bubbleBelow, bubbleCenter, slid } from "./glyphName";
 
 describe("le nom d'une icône, au doigt", () => {
   it("se pose au-dessus du bouton quand il y a la place", () => {
@@ -25,10 +25,5 @@ describe("la bulle du nom, près du haut de l'écran", () => {
   it("se pose sous un bouton du haut, au-dessus des autres", () => {
     expect(bubbleBelow(8)).toBe(true);
     expect(bubbleBelow(700)).toBe(false);
-  });
-
-  it("ne laisse pas ouvrir le toucher qui suit un appui long, puis rouvre", () => {
-    expect(clickAfterPress(true)).toEqual({ blocked: true, held: false });
-    expect(clickAfterPress(false)).toEqual({ blocked: false, held: false });
   });
 });

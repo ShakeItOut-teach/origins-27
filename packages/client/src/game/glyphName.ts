@@ -33,14 +33,3 @@ const ROOM_ABOVE = 56;
 export function bubbleBelow(buttonTop: number): boolean {
   return buttonTop < ROOM_ABOVE;
 }
-
-/**
- * Le toucher qui suit un appui long ne doit pas ouvrir : le joueur voulait lire le nom. Ce qui
- * reste vrai ensuite : rien, le toucher suivant ouvre de nouveau.
- */
-export function clickAfterPress(held: boolean): {
-  readonly blocked: boolean;
-  readonly held: false;
-} {
-  return { blocked: held, held: false };
-}
