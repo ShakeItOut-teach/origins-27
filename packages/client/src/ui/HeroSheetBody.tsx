@@ -115,7 +115,7 @@ function Growing({ state, lang, hero, send, onDevour }: Props) {
   const prey = preyFor(state.heroes, hero).length > 0;
   return (
     <>
-      {refused === "maxLevel" || cost === null ? (
+      {cost === null ? (
         <FactView
           fact={{ ...levelFact(lang, owned.level, HEROES.maxLevel), label: t("hero.levelMax") }}
           className="hero-placed"

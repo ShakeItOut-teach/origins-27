@@ -145,12 +145,12 @@ export function gainHero(heroes: Heroes, hero: HeroId, at: number, events: GameE
   return { ...heroes, amber: heroes.amber + amber };
 }
 
-/** Des cellules d'un héros : chaque fois qu'il y en a assez, elles forment le héros. */
 /** Les cellules qu'il faut réunir pour former ce héros (ou lui donner une étoile). */
 export function heroCellsNeeded(hero: HeroId): number {
   return HEROES.rarities[HEROES.heroes[hero].rarity].cells;
 }
 
+/** Des cellules d'un héros : chaque fois qu'il y en a assez, elles forment le héros. */
 export function addCells(
   heroes: Heroes,
   hero: HeroId,
@@ -185,7 +185,23 @@ export function levelUpCost(hero: HeroId, owned: OwnedHero): number | null {
   return HEROES.rarities[HEROES.heroes[hero].rarity].amberPerLevel * owned.level;
 }
 
-/** Faire monter un héros d'un niveau : de l'ambre, de plus en plus. */
+/**
+ * La montée d'un niveau, une seule fois décidée : le refus (pas trouvé, déjà au plus haut, pas
+ * assez d'ambre), ou le héros et l'ambre qu'elle coûte.
+ */
+function levelUpPlan(
+  heroes: Heroes,
+  hero: HeroId,
+):
+  | { readonly error: "noHero" | "maxLevel" | "insufficient" }
+  | { readonly owned: OwnedHero; readonly amber: number } {
+  const owned = heroes.owned[hero];
+  if (owned === undefined) return { error: "noHero" };
+  const amber = levelUpCost(hero, owned);
+  if (amber === null) return { error: "maxLevel" };
+  return heroes.amber < amber ? { error: "insufficient" } : { owned, amber };
+}
+
 /**
  * Pourquoi ce héros ne peut pas monter d'un niveau maintenant : pas trouvé, déjà au plus haut,
  * ou pas assez d'ambre ; `null` s'il le peut. La règle de `levelUpHero`, lue aussi par la fiche.
@@ -194,20 +210,16 @@ export function levelUpRefusal(
   heroes: Heroes,
   hero: HeroId,
 ): "noHero" | "maxLevel" | "insufficient" | null {
-  const owned = heroes.owned[hero];
-  if (owned === undefined) return "noHero";
-  const amber = levelUpCost(hero, owned);
-  if (amber === null) return "maxLevel";
-  return heroes.amber < amber ? "insufficient" : null;
+  const plan = levelUpPlan(heroes, hero);
+  return "error" in plan ? plan.error : null;
 }
 
+/** Faire monter un héros d'un niveau : de l'ambre, de plus en plus. */
 export function levelUpHero(state: PlayerState, hero: HeroId): Outcome {
   const heroes = state.heroes;
-  const refused = levelUpRefusal(heroes, hero);
-  if (refused !== null) return { error: refused };
-  const owned = heroes.owned[hero];
-  const amber = owned === undefined ? null : levelUpCost(hero, owned);
-  if (owned === undefined || amber === null) return { error: "noHero" };
+  const plan = levelUpPlan(heroes, hero);
+  if ("error" in plan) return { error: plan.error };
+  const { owned, amber } = plan;
   const level = owned.level + 1;
   return {
     state: {
@@ -233,26 +245,41 @@ export function afterDevour(eater: OwnedHero, eaten: HeroId, owned: OwnedHero): 
 }
 
 /**
- * Dévorer un héros : le dévoreur garde une part de sa force, le dévoré disparaît avec ses niveaux
- * et ses étoiles. Ses cellules réunies vers une prochaine copie restent (choix à valider, ADR 0135).
+ * Le repas, une seule fois décidé : le refus (le même héros, ou l'un des deux pas trouvé), ou le
+ * dévoreur et le dévoré.
  */
+function devourPlan(
+  heroes: Heroes,
+  eater: HeroId,
+  eaten: HeroId,
+):
+  | { readonly error: "sameHero" | "noHero" }
+  | { readonly big: OwnedHero; readonly small: OwnedHero } {
+  if (eater === eaten) return { error: "sameHero" };
+  const big = heroes.owned[eater];
+  const small = heroes.owned[eaten];
+  return big === undefined || small === undefined ? { error: "noHero" } : { big, small };
+}
+
 /** Pourquoi `eater` ne peut pas dévorer `eaten` : le même héros, ou l'un des deux pas trouvé. */
 export function devourRefusal(
   heroes: Heroes,
   eater: HeroId,
   eaten: HeroId,
 ): "sameHero" | "noHero" | null {
-  if (eater === eaten) return "sameHero";
-  return heroes.owned[eater] === undefined || heroes.owned[eaten] === undefined ? "noHero" : null;
+  const plan = devourPlan(heroes, eater, eaten);
+  return "error" in plan ? plan.error : null;
 }
 
+/**
+ * Dévorer un héros : le dévoreur garde une part de sa force, le dévoré disparaît avec ses niveaux
+ * et ses étoiles. Ses cellules réunies vers une prochaine copie restent (choix à valider, ADR 0135).
+ */
 export function devourHero(state: PlayerState, eater: HeroId, eaten: HeroId): Outcome {
   const heroes = state.heroes;
-  const big = heroes.owned[eater];
-  const small = heroes.owned[eaten];
-  const refused = devourRefusal(heroes, eater, eaten);
-  if (refused !== null) return { error: refused };
-  if (big === undefined || small === undefined) return { error: "noHero" };
+  const plan = devourPlan(heroes, eater, eaten);
+  if ("error" in plan) return { error: plan.error };
+  const { big, small } = plan;
   const absorbed = devourGain(eaten, small);
   const owned: Partial<Record<HeroId, OwnedHero>> = {};
   for (const id of HERO_IDS) {
