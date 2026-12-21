@@ -164,12 +164,12 @@ const PATHS = {
   ],
   // Monter d'un niveau.
   levelUp: ["M6 13l6-6 6 6M6 19l6-6 6 6"],
-  // Fait, pris, en place.
-  done: ["M5 12.5l4.5 4.5L19 7.5"],
-  // Ce qui ne se rattrape pas.
-  warning: ["M12 3.5L21.5 20h-19zM12 10v4.5M12 17.2v.3"],
-  // Une étoile d'un héros : pleine si elle est gagnée (`filled`).
-  star: ["M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"],
+  // Fait, pris, en place : la coche dans son rond (la coche seule dit « gagné », G-04).
+  done: [ring(12, 12, 8.5), "M8 12.3l2.8 2.8 5.2-5.6"],
+  // Ce qui ne se rattrape pas : le point d’exclamation dans un rond (le triangle dit l’alerte).
+  warning: [ring(12, 12, 8.5), "M12 7.5v5.5M12 16.2v.3"],
+  // Une étoile d'un héros, à quatre branches (la puissance en a cinq) : pleine si elle est gagnée.
+  star: ["M12 3l2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3z"],
   // Les cellules d'un héros, qui le forment (pas les cellules filles, `cells`).
   heroCells: [
     "M8 6a3 3 0 1 1 0 6a3 3 0 1 1 0-6M15.5 5.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5M12 12.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7",
