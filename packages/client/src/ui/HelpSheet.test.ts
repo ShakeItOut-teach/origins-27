@@ -1,7 +1,7 @@
 import { createElement, isValidElement } from "react";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { TUTORIALS, chapterDay, tutorialChapter } from "@o27/data";
 import type { TutorialId } from "@o27/data";
 import type { LegendEntry } from "../game/facts";
@@ -102,6 +102,13 @@ describe("le « ? » de l'en-tête", () => {
     return (lazy?.props.entries?.() ?? []).map((entry) => entry.id);
   };
   const tierOf = elementTier;
+  /** La largeur de l'écran, lue par la légende à son ouverture. */
+  const screen = (wide: boolean): void => {
+    vi.stubGlobal("matchMedia", () => ({ matches: wide }));
+  };
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
 
   it("nomme le jour et chaque compteur que l'en-tête montre, rien de plus (G-60, F-03)", () => {
     const first = legend(0);
@@ -109,11 +116,19 @@ describe("le « ? » de l'en-tête", () => {
     const bricks = legend(tierOf("bricksCounter"));
     expect(bricks.length).toBeGreaterThan(first.length);
     const top = Math.max(...(["bricksCounter", "hunt", "energy", "ranking"] as const).map(tierOf));
+    screen(true);
     const all = legend(top);
     expect(all).toEqual(["day", "sugar", "bricks", "proteins", "energy", "power"]);
     expect(new Set(all).size).toBe(all.length);
     // Chaque compteur attend son palier, comme dans l'en-tête.
     expect(legend(tierOf("energy") - 1)).not.toContain("energy");
     expect(legend(tierOf("ranking") - 1)).not.toContain("power");
+  });
+
+  it("au téléphone, l'en-tête cache la puissance : sa légende ne la nomme pas (G-60)", () => {
+    screen(false);
+    expect(legend(tierOf("ranking"))).not.toContain("power");
+    screen(true);
+    expect(legend(tierOf("ranking"))).toContain("power");
   });
 });

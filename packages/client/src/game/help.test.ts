@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   FAQS,
   MAX_RELEASED_TIER,
@@ -7,7 +7,14 @@ import {
   faqTier,
   tutorialChapter,
 } from "@o27/data";
-import { faqGesture, helpChapters, helpFaqs, helpLeft, helpWaiting } from "./help";
+import {
+  faqGesture,
+  headerShowsPower,
+  helpChapters,
+  helpFaqs,
+  helpLeft,
+  helpWaiting,
+} from "./help";
 import type { HelpSeen } from "./helpSeen";
 import { startTutorial } from "./tutorial";
 import type { TutorialMemory } from "./tutorial";
@@ -92,5 +99,24 @@ describe("les tutos du « ? », chapitre par chapitre", () => {
     expect(helpWaiting(2, session, shown).count).toBe(later);
     const lastSeason: HelpSeen = { season: 1, ids: shown.ids };
     expect(helpWaiting(1, session, lastSeason).count).toBe(helpLeft(1, session).length);
+  });
+});
+
+describe("la puissance dans l'en-tête suit la largeur de l'écran", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("à 600 px et plus, oui ; au téléphone ou sans navigateur, non", () => {
+    expect(headerShowsPower()).toBe(false);
+    const asked: string[] = [];
+    for (const matches of [true, false]) {
+      vi.stubGlobal("matchMedia", (query: string) => {
+        asked.push(query);
+        return { matches };
+      });
+      expect(headerShowsPower()).toBe(matches);
+    }
+    expect(asked).toEqual(["(min-width: 600px)", "(min-width: 600px)"]);
   });
 });

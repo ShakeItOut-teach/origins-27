@@ -94,3 +94,12 @@ export function helpWaiting(tier: number, session: TutorialSession, seen: HelpSe
 export function faqGesture(faq: Faq): Gesture {
   return `faq${faq.id}`;
 }
+
+/** La largeur à partir de laquelle l'en-tête montre la puissance : le même seuil que Counters.css. */
+const WIDE_HEADER = "(min-width: 600px)";
+
+/** L'en-tête a-t-il la place de la puissance, en ce moment ? Lu à l'ouverture de sa légende. */
+export function headerShowsPower(): boolean {
+  const read = (globalThis as { matchMedia?: (query: string) => MediaQueryList }).matchMedia;
+  return typeof read === "function" && read(WIDE_HEADER).matches;
+}

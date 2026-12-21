@@ -115,7 +115,8 @@
   }
 }
 
-/* La puissance et le temps avant la prochaine énergie : seulement quand il y a la place. */
+/* La puissance et le temps avant la prochaine énergie : seulement quand il y a la place (600 px,
+   le même seuil que headerShowsPower, game/help.ts, pour la légende du « ? »). */
 .counter-power {
   display: none;
 }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { chapterNameKey } from "@o27/data";
 import type { Faq, FaqId, TextKey, TutorialId } from "@o27/data";
-import { faqGesture, helpChapters, helpFaqs } from "../game/help";
+import { faqGesture, headerShowsPower, helpChapters, helpFaqs } from "../game/help";
 import type { HelpChapter } from "../game/help";
 import { noteGesture } from "../game/gestures";
 import { tutorialText } from "../game/tutorial";
@@ -139,7 +139,8 @@ export function HelpSheet(props: {
       onClose={props.onClose}
     >
       {/* Le « ? » de l'en-tête : le soleil du jour, puis les ressources, l'énergie et la puissance
-        que l'en-tête montre à ce palier, comme App.tsx les ouvre (G-60, F-03). */}
+        que l'en-tête montre à ce palier, comme App.tsx les ouvre (G-60, F-03) ; la puissance
+        seulement quand l'écran est assez large pour la montrer (Counters.css). */}
       <LazyLegend
         lang={props.lang}
         gesture="legendHeader"
@@ -150,7 +151,7 @@ export function HelpSheet(props: {
             ...(isVisible("bricksCounter", props.tier) ? [line("bricks")] : []),
             ...(isVisible("hunt", props.tier) ? [line("proteins")] : []),
             ...(isVisible("energy", props.tier) ? [line("energy")] : []),
-            ...(isVisible("ranking", props.tier) ? [line("power")] : []),
+            ...(isVisible("ranking", props.tier) && headerShowsPower() ? [line("power")] : []),
           ])
         }
         testId="header-legend"
