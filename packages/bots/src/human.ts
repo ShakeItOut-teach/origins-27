@@ -46,7 +46,7 @@ import {
 } from "@o27/core";
 import type { GameEvent, OrderResult, OrganelleNeed, PlayerState } from "@o27/core";
 import { ALLIANCE_TECH_IDS, BALANCE, EVOLUTION_IDS, GENE_FAMILIES, TROOP_IDS } from "@o27/data";
-import type { EvolutionId, Order, TroopId } from "@o27/data";
+import type { Order, TroopId } from "@o27/data";
 import {
   affordable,
   buildPriority,
@@ -58,7 +58,7 @@ import {
 } from "./habits";
 import { closingAt, discoveryDay, sessionsOn } from "./profiles";
 import { genesToChoose, planFor } from "./genes";
-import { dayReport } from "./day-report";
+import { dayReport, toppedEvolutions } from "./day-report";
 import type { DayReport } from "./day-report";
 
 export type { DayReport } from "./day-report";
@@ -94,14 +94,6 @@ export interface HumanReport {
   readonly milestones: Readonly<Record<string, number | null>>;
   /** La partie figée à la fermeture de la saison : sa puissance et son rang (R-139). */
   readonly closing: Closing;
-}
-
-/**
- * Les évolutions au maximum : au plus haut niveau, ou, pour une réduction, déjà au plancher (le
- * moteur refuse alors le niveau suivant).
- */
-export function toppedEvolutions(state: PlayerState): EvolutionId[] {
-  return EVOLUTION_IDS.filter((id) => researchOffer(state, id).blocked === "maxLevel");
 }
 
 /** Fait jouer une saison à un joueur au rythme humain, et raconte chaque jour. */

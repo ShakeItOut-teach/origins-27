@@ -3,7 +3,8 @@ import { BALANCE, EVOLUTION_IDS, HEROES, OrderSchema, SEASON_DAYS } from "@o27/d
 import { describe, expect, it, vi } from "vitest";
 import { allMaxed, reserveWatch } from "./equilibre";
 import { ALL_TASKS_PER_DAY, farmerSchedule, seasonHeroes } from "./hero-chances";
-import { simulateHuman, toppedEvolutions } from "./human";
+import { toppedEvolutions } from "./day-report";
+import { simulateHuman } from "./human";
 import { HUMAN_ABSENT, HUMAN_LATE, HUMAN_TEN_A_DAY, discoveryDay, sessionsOn } from "./profiles";
 
 vi.setConfig({ testTimeout: 60_000 });

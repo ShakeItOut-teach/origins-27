@@ -10,6 +10,7 @@ import {
   partySize,
   productionRate,
   ranking,
+  researchOffer,
   seasonDay,
   techLevel,
   totalPower,
@@ -17,6 +18,7 @@ import {
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { ALLIANCE_TECH_IDS, BALANCE, EVOLUTION_IDS, ORGANELLE_IDS } from "@o27/data";
+import type { EvolutionId } from "@o27/data";
 
 const MICRO = 1_000_000;
 
@@ -117,4 +119,12 @@ export function dayReport(state: PlayerState, tally: DayTally): DayReport {
     sessionsWithNothingToBuild: nothing,
     sessionsTooPoor: poor,
   };
+}
+
+/**
+ * Les évolutions au maximum, pour les jalons du robot : au plus haut niveau, ou, pour une
+ * réduction, déjà au plancher (le moteur refuse alors le niveau suivant).
+ */
+export function toppedEvolutions(state: PlayerState): EvolutionId[] {
+  return EVOLUTION_IDS.filter((id) => researchOffer(state, id).blocked === "maxLevel");
 }
