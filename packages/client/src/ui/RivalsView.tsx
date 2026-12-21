@@ -29,7 +29,7 @@ import { placeLine } from "../game/coords";
 import { fightStatus, guardText, troopList } from "../game/cutText";
 import { SheetLead } from "../game/sheetLead";
 import { rivalFight } from "../game/targetForecast";
-import { guardRangeText, weakenedKey } from "../game/rivalGuard";
+import { weakenedKey } from "../game/rivalGuard";
 import { fillText, formatAmount, formatAway, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { bannerTag } from "../game/banner";
@@ -138,7 +138,6 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
   // Ce que l'espionnage a appris dépend du niveau des Récepteurs qui l'ont mené.
   const level = spiedLevel(state, rival.id);
   const reveal = spyReveal(level);
-  const spied = reveal.power;
   const myLevel = receptorLevel(state);
   const spies = spiesAt(state, state.now).spies;
   const full = rivalStats(rival, seasonDay(state, state.now));
@@ -150,6 +149,8 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
   const pick = useParty(state, "rival");
   const { party } = pick;
   const revealAt = BALANCE.rivals.spy.reveal;
+  // La garde que la prévision affronte, la même en tête de fiche et dans la liste (T1-51).
+  const fight = rivalFight(state, rival);
 
   const spy = (): void => {
     setTried(true);
@@ -206,7 +207,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
       <div className="costs">
         {!rival.human && (
           <span className="cost">
-            {t("label.guard")} {spied ? offer.guard : guardRangeText(t("label.range"), offer.guard)}
+            {t("label.guard")} {guardText(fight.guard, lang)}
           </span>
         )}
         <span className="cost cost-time">{formatDuration(offer.durationMs, lang)}</span>
@@ -360,7 +361,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
               <TargetForecast
                 state={state}
                 lang={lang}
-                fight={rivalFight(state, rival)}
+                fight={fight}
                 pick={pick}
                 testId="rival-chance"
                 onSpy={myLevel > 0 && spies > 0 && level < myLevel ? spy : undefined}

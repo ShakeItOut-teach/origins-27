@@ -123,14 +123,19 @@ describe("la fiche d'un rival passe par le dialogue commun (F-12, G-17)", () => 
   });
 });
 
-describe("la garde d'un rival : le même chiffre dans la liste et dans la prévision de sa fiche", () => {
-  it("avec un bonus d'attaque, la liste montre la garde que la prévision affronte", () => {
+describe("la garde d'un rival : le même chiffre dans la liste, la tête de sa fiche et sa prévision", () => {
+  /** Le joueur allié, un héros offensif en plus : un bonus d'attaque. */
+  const boosted = (): PlayerState => {
     const base = allied();
     const one = { level: 1, stars: 0, absorbed: 0 };
-    const state: PlayerState = {
+    return {
       ...base,
       heroes: { ...base.heroes, owned: { "heros-limule": one }, offense: "heros-limule" },
     };
+  };
+
+  it("avec un bonus d'attaque, la liste montre la garde que la prévision affronte", () => {
+    const state = boosted();
     expect(modifierPercent(state, "attack")).toBeGreaterThan(0);
     const html = renderToStaticMarkup(
       createElement(RivalsView, { state, lang: "fr", onOrder: () => false }),
@@ -143,6 +148,25 @@ describe("la garde d'un rival : le même chiffre dans la liste et dans la prévi
       );
       const guard = rivalFight(state, rival).guard;
       expect(row.exec(html)?.[1]).toContain(`<strong>${guardText(guard, "fr")}`);
+    }
+  });
+
+  it("avec un bonus d'attaque, la tête de la fiche dit la garde de la prévision (T1-51)", () => {
+    const state = boosted();
+    const organisms = nearRivals(state).filter((rival) => !rival.human && !isAlly(state, rival));
+    expect(organisms.length).toBeGreaterThan(0);
+    for (const rival of organisms) {
+      const html = renderToStaticMarkup(
+        createElement(RivalSheet, {
+          state,
+          rival,
+          lang: "fr",
+          onOrder: () => false,
+          onClose: () => undefined,
+        }),
+      );
+      const guard = guardText(rivalFight(state, rival).guard, "fr");
+      expect(html).toContain(`Garde ${guard}<`);
     }
   });
 });
