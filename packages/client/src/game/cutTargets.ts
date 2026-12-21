@@ -72,8 +72,6 @@ export interface CutLimits {
 export const CUT_LIMITS: CutLimits = { rival: 4, deposit: 2, predator: 1 };
 /** Dans le tableau : toutes les cibles qu'on peut viser, dans une liste qui reste lisible. */
 export const TABLE_LIMITS: CutLimits = { rival: 30, deposit: 6, predator: 3 };
-/** Sans plafond : chaque cible qu'on peut viser, pour retrouver celle d'une sortie même lointaine. */
-export const ALL_LIMITS: CutLimits = { rival: Infinity, deposit: Infinity, predator: Infinity };
 
 /** Le chemin d'une gravure du monde : une cible, ou le décor d'une zone. */
 export const worldArt = (name: string): string => `/monde/${name}.webp`;
@@ -210,35 +208,37 @@ export function targetName(target: CutTarget, lang: Lang): string {
   }
 }
 
-/** Une cible par son identifiant, où qu'elle soit (sans plafond) ; `undefined` : elle n'existe plus. */
-export function targetById(state: PlayerState, show: CutShow, id: string): CutTarget | undefined {
-  return cutTargets(state, show, ALL_LIMITS).find((target) => target.id === id);
-}
-
 /**
- * La cible d'une fiche : dans le tableau d'abord (F-16), sinon plus loin, là où une sortie est en
- * route (la coupe la garde, ADR 0143 point 2) ; `undefined` : elle n'existe plus.
+ * Une cible par son identifiant, où qu'elle soit (sans plafond) : cherchée d'abord, seule son offre
+ * est calculée (F-16) ; `undefined` : elle n'existe plus, ou n'est pas débloquée (F-03).
  */
-export function sheetTargetOf(
-  state: PlayerState,
-  show: CutShow,
-  id: string,
-): CutTarget | undefined {
-  return (
-    cutTargets(state, show, TABLE_LIMITS).find((target) => target.id === id) ??
-    targetById(state, show, id)
-  );
+export function targetById(state: PlayerState, show: CutShow, id: string): CutTarget | undefined {
+  const byId = <T extends { readonly id: string }>(items: readonly T[]): T | undefined =>
+    items.find((item) => item.id === id);
+  const place = byId(visiblePlaces(state.worldSeed, state.slot));
+  if (place !== undefined) return placeTarget(state, place);
+  const prey = show.prey ? byId(visiblePrey(state.worldSeed, state.slot)) : undefined;
+  if (prey !== undefined) return preyTarget(state, prey);
+  if (!show.world) return undefined;
+  const rival = byId(oceanRivals(state));
+  if (rival !== undefined) return rivalTarget(state, rival);
+  const deposit = byId(reachableDeposits(state));
+  if (deposit !== undefined) return depositTarget(state, deposit);
+  const predator = show.predators ? byId(reachablePredators(state)) : undefined;
+  return predator === undefined ? undefined : predatorTarget(state, predator);
 }
 
 /**
  * Les cibles de la coupe : les plus proches de chaque sorte, plus celles où une sortie est en
- * route, cherchées sans plafond, pour qu'un groupe en marche ait toujours sa cible sous les yeux
- * (ADR 0143 point 2), même si d'autres sont venues plus près pendant sa marche.
+ * route, cherchées une à une sans plafond, pour qu'un groupe en marche ait toujours sa cible sous
+ * les yeux (ADR 0143 point 2), même si d'autres sont venues plus près pendant sa marche.
  */
 export function cutShown(state: PlayerState, show: CutShow, aimed: readonly string[]): CutTarget[] {
   const near = cutTargets(state, show, CUT_LIMITS);
-  const missing = aimed.filter((id) => !near.some((target) => target.id === id));
-  if (missing.length === 0) return near;
-  const far = cutTargets(state, show, ALL_LIMITS).filter((target) => missing.includes(target.id));
+  const far = aimed
+    .filter((id) => !near.some((target) => target.id === id))
+    .map((id) => targetById(state, show, id))
+    .filter((target) => target !== undefined);
+  if (far.length === 0) return near;
   return [...near, ...far].sort((a, b) => a.durationMs - b.durationMs || a.id.localeCompare(b.id));
 }

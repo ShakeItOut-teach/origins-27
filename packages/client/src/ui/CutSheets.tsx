@@ -2,7 +2,7 @@ import { richWaterSpots } from "@o27/core";
 import type { OceanCell, PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { useEffect } from "react";
-import { sheetTargetOf } from "../game/cutTargets";
+import { targetById } from "../game/cutTargets";
 import type { CutShow, CutTarget } from "../game/cutTargets";
 import { SheetLead } from "../game/sheetLead";
 import type { Lang } from "../game/text";
@@ -36,8 +36,9 @@ interface Props {
 }
 
 /**
- * La cible d'une fiche : celle que la coupe montre, sinon celle du tableau (F-16), sinon, plus
- * loin, celle où une sortie est en route (la coupe la garde, ADR 0143 point 2).
+ * La cible d'une fiche : celle que la coupe montre, sinon celle-là seule, cherchée par son
+ * identifiant où qu'elle soit (le tableau, ou plus loin, là où une sortie est en route : la coupe
+ * la garde, ADR 0143 point 2), sans calculer l'offre des autres (F-16).
  */
 function sheetTarget(props: Props, id: string): CutTarget | undefined {
   if (props.found?.id === id) return props.found;
@@ -46,7 +47,7 @@ function sheetTarget(props: Props, id: string): CutTarget | undefined {
     world: props.showWorld,
     predators: props.showPredators,
   };
-  return sheetTargetOf(props.state, show, id);
+  return targetById(props.state, show, id);
 }
 
 /**

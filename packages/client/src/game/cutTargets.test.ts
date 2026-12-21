@@ -1,14 +1,12 @@
-import { cellDistance, createPlayer, DAY_MS, partyOf } from "@o27/core";
+import { cellDistance, createPlayer, DAY_MS, gatherOffer, partyOf, raidOffer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { TROOP_IDS } from "@o27/data";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   cutShown,
   cutTargets,
   CUT_LIMITS,
-  ALL_LIMITS,
   TABLE_LIMITS,
-  sheetTargetOf,
   targetById,
   targetName,
   worldArt,
@@ -16,6 +14,12 @@ import {
 import { toCell, apart } from "./cutLayout";
 import { cutScene, targetAt } from "./cutScene";
 import { cutTrips } from "./cutTrips";
+
+// Les vraies offres du moteur, comptées : une fiche ne calcule que la sienne (F-16).
+vi.mock(import("@o27/core"), async (original) => {
+  const core = await original();
+  return { ...core, raidOffer: vi.fn(core.raidOffer), gatherOffer: vi.fn(core.gatherOffer) };
+});
 
 const SEASON = 1_800_000_000_000;
 /** Une partie au jour 5, palier 9 : l'océan, ses rivaux, ses gisements et ses prédateurs. */
@@ -25,6 +29,8 @@ const ocean: PlayerState = {
 };
 const DROP = { prey: true, world: false, predators: false };
 const WORLD = { prey: true, world: true, predators: true };
+/** Sans plafond : chaque cible qu'on peut viser. */
+const ALL_LIMITS = { rival: Infinity, deposit: Infinity, predator: Infinity };
 
 /**
  * La coupe de l'océan (ADR 0143) : une seule liste de cibles, moitié moins sur la coupe que dans
@@ -85,10 +91,32 @@ describe("les cibles de la coupe", () => {
     expect(cutShown(ocean, WORLD, [beyond.id]).some((t) => t.id === beyond.id)).toBe(true);
     expect(targetById(ocean, WORLD, beyond.id)?.id).toBe(beyond.id);
     expect(targetById(ocean, WORLD, "inconnue")).toBeUndefined();
-    // Toucher cette cible lointaine sur la coupe ouvre sa fiche, pas une fiche vide.
-    expect(sheetTargetOf(ocean, WORLD, beyond.id)?.id).toBe(beyond.id);
-    expect(sheetTargetOf(ocean, WORLD, table[0]?.id ?? "")?.id).toBe(table[0]?.id);
-    expect(sheetTargetOf(ocean, WORLD, "inconnue")).toBeUndefined();
+  });
+
+  it("une cible cherchée par son identifiant est celle de la liste sans plafond, débloquée ou non", () => {
+    for (const target of cutTargets(ocean, WORLD, ALL_LIMITS)) {
+      expect(targetById(ocean, WORLD, target.id)).toEqual(target);
+    }
+    const rival = cutTargets(ocean, WORLD, CUT_LIMITS).find((target) => target.kind === "rival");
+    if (rival === undefined) throw new Error("aucun rival");
+    // Avant l'océan, un rival n'existe pas à l'écran (F-03).
+    expect(targetById(ocean, DROP, rival.id)).toBeUndefined();
+  });
+
+  it("la fiche d'une cible lointaine ne calcule que l'offre de cette cible, à chaque tic (F-16)", () => {
+    const all = cutTargets(ocean, WORLD, ALL_LIMITS);
+    const table = cutTargets(ocean, WORLD, TABLE_LIMITS);
+    const rival = all.find((t) => t.kind === "rival" && !table.some((s) => s.id === t.id));
+    const deposit = all.find((target) => target.kind === "deposit");
+    if (rival === undefined || deposit === undefined) throw new Error("aucune cible lointaine");
+    vi.mocked(raidOffer).mockClear();
+    vi.mocked(gatherOffer).mockClear();
+    expect(targetById(ocean, WORLD, rival.id)?.id).toBe(rival.id);
+    expect(vi.mocked(raidOffer)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(gatherOffer)).not.toHaveBeenCalled();
+    expect(targetById(ocean, WORLD, deposit.id)?.id).toBe(deposit.id);
+    expect(vi.mocked(raidOffer)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(gatherOffer)).toHaveBeenCalledTimes(1);
   });
 
   it("une case demandée par un rapport retrouve le rival qui s'y trouve, et rien ailleurs", () => {
