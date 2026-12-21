@@ -3,9 +3,17 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { NucleusMenu } from "../ui/NucleusMenu";
-import { MENU_GESTURES, menuEntries, menuKey, menuSpot, menuTrigger } from "./nucleusMenu";
+import {
+  MENU_GESTURES,
+  menuChoice,
+  menuEntries,
+  menuKey,
+  menuSpot,
+  menuTrigger,
+} from "./nucleusMenu";
 import type { MenuEntry } from "./nucleusMenu";
 import { ARRANGE_OPENS_WITH, TABLE_OPENS_WITH } from "./slideLook";
+import type { SlideLook } from "./slideLook";
 import { isVisible } from "./unlock";
 
 const TIERS = Array.from({ length: 30 }, (_, tier) => tier);
@@ -121,5 +129,42 @@ describe("le bouton qui ouvre le menu le dit à voix haute (règle F-11)", () =>
 
   it("avant le palier du menu, il ne dit rien", () => {
     expect(menuTrigger(null, true)).toEqual({});
+  });
+});
+
+describe("ce que fait chaque entrée choisie", () => {
+  const look: SlideLook = {
+    layout: { nucleus: 12 },
+    wash: { nucleus: "cobalt" },
+    stain: "plain",
+  };
+
+  it("« remettre en place » vide la disposition, garde couleurs et fond, revient à la lame", () => {
+    expect(menuChoice("reset", look)).toEqual({
+      gesture: MENU_GESTURES.reset,
+      view: "world",
+      look: { ...look, layout: {} },
+      panel: null,
+    });
+  });
+
+  it("« tableau » passe en tableau, « lame » revient à la lame, sans toucher à l'aspect", () => {
+    expect(menuChoice("table", look)).toMatchObject({ view: "table", look: null, panel: null });
+    expect(menuChoice("slide", look)).toMatchObject({ view: "world", look: null, panel: null });
+  });
+
+  it("« couleurs » et « fond » ouvrent leur panneau, sur la lame", () => {
+    expect(menuChoice("colors", look)).toMatchObject({
+      view: "world",
+      look: null,
+      panel: "colors",
+    });
+    expect(menuChoice("stain", look)).toMatchObject({ view: "world", look: null, panel: "stain" });
+  });
+
+  it("chaque entrée compte son geste", () => {
+    for (const entry of Object.keys(MENU_GESTURES) as MenuEntry[]) {
+      expect(menuChoice(entry, look).gesture).toBe(MENU_GESTURES[entry]);
+    }
   });
 });

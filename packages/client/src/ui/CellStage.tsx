@@ -7,7 +7,7 @@ import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { noteGesture } from "../game/gestures";
 import {
-  MENU_GESTURES,
+  menuChoice,
   NucleusMenuContext,
   NucleusMenuShown,
   menuEntries,
@@ -16,6 +16,7 @@ import {
 import type { MenuEntry, OpenMenu, SlidePanel } from "../game/nucleusMenu";
 import { ARRANGE_OPENS_WITH, TABLE_OPENS_WITH, cellParts, tipPending } from "../game/slideLook";
 import { cellSlots } from "../game/cellSlots";
+import { AimedSlot } from "../game/aimedSlot";
 import { canStep, nextStep } from "../game/slideSteps";
 import { useHold } from "../game/useHold";
 import { useCellView, useSlideLook, useSlideTip } from "../game/useSlideLook";
@@ -87,82 +88,85 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
     [parts.table, state],
   );
   const choose = (entry: MenuEntry): void => {
-    noteGesture(MENU_GESTURES[entry]);
+    const choice = menuChoice(entry, look);
+    noteGesture(choice.gesture);
     setMenu(null);
-    setView(entry === "table" ? "table" : "world");
-    if (entry === "reset") saveLook({ ...look, layout: {} });
-    setPanel(entry === "colors" || entry === "stain" ? entry : null);
+    setView(choice.view);
+    if (choice.look !== null) saveLook(choice.look);
+    setPanel(choice.panel);
   };
   const tipShown = isVisible(ARRANGE_OPENS_WITH, state.tier) && tipPending(tip);
   return (
     <NucleusMenuContext value={openMenu}>
       <NucleusMenuShown value={menu !== null}>
-        <div className={shown ? "cell-stage" : "cell-stage is-away"}>
-          <Slide
-            state={state}
-            lang={lang}
-            shown={parts.slide}
-            onPick={onPick}
-            aimed={step?.id ?? null}
-            look={look}
-            onLook={saveLook}
-            panel={panel}
-            onPanel={setPanel}
-            onLift={() => {
-              markTip("lift");
-            }}
-          >
-            {children}
-          </Slide>
-          {menu !== null && openMenu !== null && (
-            <NucleusMenu
+        <AimedSlot value={step?.id ?? null}>
+          <div className={shown ? "cell-stage" : "cell-stage is-away"}>
+            <Slide
+              state={state}
               lang={lang}
-              entries={entries}
-              anchor={menu}
-              onChoose={choose}
-              onClose={() => {
-                setMenu(null);
+              shown={parts.slide}
+              onPick={onPick}
+              aimed={step?.id ?? null}
+              look={look}
+              onLook={saveLook}
+              panel={panel}
+              onPanel={setPanel}
+              onLift={() => {
+                markTip("lift");
               }}
-            />
-          )}
-          {shown && (
-            <>
-              {parts.table ? (
-                <SlideTable
-                  state={state}
-                  lang={lang}
-                  onPick={onPick}
-                  onSlide={() => {
-                    noteGesture("slideFromTable");
-                    setView("world");
-                  }}
-                  hold={tableHold}
-                  trigger={menuTrigger(openMenu, menu !== null)}
-                  Glyph={OrganelleGlyph}
-                  ready={ready}
-                />
-              ) : (
-                tipShown && (
-                  <p className="lens-caption cell-tip" data-testid="slide-tip">
-                    {t("slide.tip")}
-                  </p>
-                )
-              )}
-              {/* La légende et son « ? », sur une seule ligne ; l'échelle quitte la cellule pour la
-                légende (ADR 0137, 0140, 0149). */}
-              <div className="cell-foot">
-                {!parts.table && <Caption text={t("slide.caption")} scale={t("slide.scale")} />}
-                {isVisible("buildSlots", state.tier) && (
-                  <CellLegend state={state} lang={lang} table={parts.table} />
+            >
+              {children}
+            </Slide>
+            {menu !== null && openMenu !== null && (
+              <NucleusMenu
+                lang={lang}
+                entries={entries}
+                anchor={menu}
+                onChoose={choose}
+                onClose={() => {
+                  setMenu(null);
+                }}
+              />
+            )}
+            {shown && (
+              <>
+                {parts.table ? (
+                  <SlideTable
+                    state={state}
+                    lang={lang}
+                    onPick={onPick}
+                    onSlide={() => {
+                      noteGesture("slideFromTable");
+                      setView("world");
+                    }}
+                    hold={tableHold}
+                    trigger={menuTrigger(openMenu, menu !== null)}
+                    Glyph={OrganelleGlyph}
+                    ready={ready}
+                  />
+                ) : (
+                  tipShown && (
+                    <p className="lens-caption cell-tip" data-testid="slide-tip">
+                      {t("slide.tip")}
+                    </p>
+                  )
                 )}
-              </div>
-              <div className="cell-more">
-                <NextStep step={step} lang={lang} onOpen={onOpen} Glyph={OrganelleGlyph} />
-                <BuildQueue state={state} lang={lang} onUnqueue={onUnqueue} />
-              </div>
-            </>
-          )}
-        </div>
+                {/* La légende et son « ? », sur une seule ligne ; l'échelle quitte la cellule pour la
+                légende (ADR 0137, 0140, 0149). */}
+                <div className="cell-foot">
+                  {!parts.table && <Caption text={t("slide.caption")} scale={t("slide.scale")} />}
+                  {isVisible("buildSlots", state.tier) && (
+                    <CellLegend state={state} lang={lang} table={parts.table} />
+                  )}
+                </div>
+                <div className="cell-more">
+                  <NextStep step={step} lang={lang} onOpen={onOpen} Glyph={OrganelleGlyph} />
+                  <BuildQueue state={state} lang={lang} onUnqueue={onUnqueue} />
+                </div>
+              </>
+            )}
+          </div>
+        </AimedSlot>
       </NucleusMenuShown>
     </NucleusMenuContext>
   );

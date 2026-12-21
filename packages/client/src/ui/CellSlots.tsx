@@ -3,7 +3,7 @@ import type { OrganelleId } from "@o27/data";
 import { useContext } from "react";
 import { SLOT_POSITION } from "../cell/slots";
 import { cellSlots } from "../game/cellSlots";
-import { nextStep } from "../game/slideSteps";
+import { AimedSlot } from "../game/aimedSlot";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { NucleusMenuContext, NucleusMenuShown, menuTrigger } from "../game/nucleusMenu";
@@ -30,11 +30,12 @@ export function CellSlots({ state, lang, onPick }: Props) {
   const open = useContext(NucleusMenuContext);
   const hold = useHold(open);
   const trigger = menuTrigger(open, useContext(NucleusMenuShown));
+  const aimedSlot = useContext(AimedSlot);
   if (!isVisible("buildSlots", state.tier)) return null;
   const t = (key: Parameters<typeof translate>[1]): string => translate(lang, key);
   const timers = isVisible("constructionTimer", state.tier);
   const core = cellSlots(state).filter((slot) => slot.id === "nucleus");
-  const aimed = nextStep(state)?.id === "nucleus";
+  const aimed = aimedSlot === "nucleus";
   return core.map((slot) => {
     const name = t(`organelle.${slot.id}.name`);
     const named = fillText(t("slide.organelle"), { o: name, n: slot.level });

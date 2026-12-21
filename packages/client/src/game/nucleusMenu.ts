@@ -9,7 +9,7 @@ import type { Gesture } from "@o27/data";
 import { createContext } from "react";
 import { bubbleCenter } from "./glyphName";
 import { ARRANGE_OPENS_WITH, TABLE_OPENS_WITH } from "./slideLook";
-import type { CellView } from "./slideLook";
+import type { CellView, SlideLook } from "./slideLook";
 import { isVisible } from "./unlock";
 
 export type MenuEntry = "table" | "slide" | "colors" | "stain" | "reset";
@@ -36,6 +36,28 @@ export const MENU_GESTURES: Readonly<Record<MenuEntry, Gesture>> = {
   stain: "menuStain",
   reset: "menuReset",
 };
+
+/** Ce que fait une entrée choisie : la vue, l'aspect à garder (`null` : inchangé), le panneau. */
+export interface MenuChoice {
+  readonly gesture: Gesture;
+  readonly view: CellView;
+  readonly look: SlideLook | null;
+  readonly panel: SlidePanel | null;
+}
+
+/**
+ * Une entrée choisie : « tableau » passe en tableau, toute autre revient à la lame ; « remettre en
+ * place » vide la disposition mais garde les couleurs et le fond ; « couleurs » et « fond » ouvrent
+ * leur panneau sous la lame.
+ */
+export function menuChoice(entry: MenuEntry, look: SlideLook): MenuChoice {
+  return {
+    gesture: MENU_GESTURES[entry],
+    view: entry === "table" ? "table" : "world",
+    look: entry === "reset" ? { ...look, layout: {} } : null,
+    panel: entry === "colors" || entry === "stain" ? entry : null,
+  };
+}
 
 /**
  * Ouvre le menu depuis le bouton qui l'a demandé (le noyau de la lame, ou sa case du tableau) ;

@@ -4,6 +4,7 @@ import { createElement } from "react";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { AimedSlot } from "../game/aimedSlot";
 import { NucleusMenuContext, NucleusMenuShown } from "../game/nucleusMenu";
 import { nextStep } from "../game/slideSteps";
 import { isVisible } from "../game/unlock";
@@ -36,8 +37,16 @@ function withMenu(node: ReactNode, open: boolean | null): string {
 
 describe("le Noyau, au cœur de la cellule", () => {
   const slots = isVisible("buildSlots", 0) ? 0 : tierOf("buildSlots");
+  // Le prochain pas vient de CellStage, par le contexte (F-16) : l'essai le pose comme lui.
   const core = (state: PlayerState, open: boolean | null = null): string =>
-    withMenu(createElement(CellSlots, { state, lang: "fr", onPick: noop }), open);
+    withMenu(
+      createElement(
+        AimedSlot,
+        { value: nextStep(state)?.id ?? null },
+        createElement(CellSlots, { state, lang: "fr", onPick: noop }),
+      ),
+      open,
+    );
 
   it("son niveau sur une pastille ; il dit qu'il ouvre le menu (règle F-11)", () => {
     const state = player(slots, {
