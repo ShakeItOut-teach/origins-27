@@ -1,7 +1,7 @@
 /* La pastille : sa forme double sa couleur (G-57). Le monde, un rond ; un autre joueur, un
    losange ; un allié, un anneau ; vous, un rond dans un anneau. Partagée par la carte et les
    Récits, et chargée avec chacun : l'un s'ouvre sans l'autre (F-15). */
-.cut-dot {
+.side-shape {
   display: inline-block;
   flex: none;
   width: 10px;
@@ -10,24 +10,24 @@
   background: var(--pve);
 }
 
-.cut-dot.is-pvp {
+.side-shape.is-pvp {
   border-radius: 1px;
   background: var(--pvp);
   transform: rotate(45deg) scale(0.9);
 }
 
-.cut-dot.is-ally {
+.side-shape.is-ally {
   border: 2.5px solid var(--ally);
   background: none;
 }
 
-.cut-dot.is-you {
+.side-shape.is-you {
   position: relative;
   border: 1.5px solid var(--signature);
   background: none;
 }
 
-.cut-dot.is-you::after {
+.side-shape.is-you::after {
   content: "";
   position: absolute;
   inset: 20%;

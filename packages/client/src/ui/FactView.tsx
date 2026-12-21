@@ -1,7 +1,7 @@
 import type { Fact, FactIcon, FactPart } from "../game/facts";
 import { LineIcon } from "./LineIcon";
 import { OrganelleGlyph } from "./OrganelleGlyph";
-import { SideShape } from "./SideMark";
+import { SideShape } from "./SideShape";
 import { TroopIcon } from "./TroopGlyph";
 import "./FactLevel.css";
 import "./Facts.css";

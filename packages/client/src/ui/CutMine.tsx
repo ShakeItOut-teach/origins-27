@@ -4,9 +4,10 @@ import { planePx, spotStyle } from "../game/cutLayout";
 import type { PlaneFrame, ScreenPoint } from "../game/cutLayout";
 import type { CutPlaced } from "../game/cutScene";
 import { targetName } from "../game/cutTargets";
-import type { CutSide, CutTarget } from "../game/cutTargets";
+import type { CutTarget } from "../game/cutTargets";
 import type { CutTrip } from "../game/cutTrips";
 import { LineIcon } from "./LineIcon";
+import { SideShape } from "./SideShape";
 import { targetLine, targetVoice } from "../game/cutText";
 import type { IconLine } from "../game/cutText";
 import type { ZoomLevel } from "../game/cutZoom";
@@ -139,11 +140,6 @@ function CutTargetButton(props: {
       )}
     </button>
   );
-}
-
-/** La forme du camp, celle de la pastille de la légende et du point vu de loin (G-57). */
-function SideShape({ side }: { readonly side: CutSide }) {
-  return <i className={`cut-dot is-${side}`} data-testid="cut-side-shape" data-side={side} />;
 }
 
 /** Sous le nom : le repos ou le trajet, une icône et un temps. */

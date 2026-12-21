@@ -15,7 +15,7 @@ export function TargetHead({ target, lang }: { readonly target: CutTarget; reado
     <div className={`target-head is-${target.side}`} data-testid="target-head">
       <img src={target.art} alt="" draggable={false} />
       <p className="target-kicker">
-        <i className={`cut-dot is-${target.side}`} aria-hidden="true" />
+        <i className={`side-shape is-${target.side}`} aria-hidden="true" />
         <LineIcon name={SIDE_ICONS[target.side]} size={20} />
         <span className="voice-only">
           {fillText(translate(lang, "cut.kicker"), {

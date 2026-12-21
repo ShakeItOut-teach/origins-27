@@ -73,7 +73,7 @@ export function CutLegend(props: Props) {
           <ul>
             {cut !== null && (
               <li>
-                <i className="cut-dot is-you" aria-hidden="true" />
+                <i className="side-shape is-you" aria-hidden="true" />
                 {t("cut.legend.you")}
               </li>
             )}
@@ -152,7 +152,9 @@ function LegendLayers(
 function Named(props: CutIconName & { readonly lang: Lang }) {
   return (
     <li>
-      {props.side !== undefined && <i className={`cut-dot is-${props.side}`} aria-hidden="true" />}
+      {props.side !== undefined && (
+        <i className={`side-shape is-${props.side}`} aria-hidden="true" />
+      )}
       <LineIcon name={props.icon} size={20} />
       {translate(props.lang, props.name)}
     </li>

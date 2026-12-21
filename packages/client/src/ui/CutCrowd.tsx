@@ -46,7 +46,7 @@ export function CutCrowd(props: {
             data-see="being"
           >
             {point.side !== null && (
-              <i className={`cut-dot is-${point.side}`} data-side={point.side} />
+              <i className={`side-shape is-${point.side}`} data-side={point.side} />
             )}
             <b>{String(point.count)}</b>
           </span>
