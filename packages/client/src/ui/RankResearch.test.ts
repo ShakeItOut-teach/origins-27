@@ -95,3 +95,28 @@ describe("les rangs des cellules filles, au Réticulum", () => {
     expect(html).not.toContain('data-testid="rank-next"');
   });
 });
+
+/** La feuille telle qu'elle est écrite (le client n'a pas les types de Node). */
+const sheet = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => {
+        readFileSync: (path: URL, encoding: "utf8") => string;
+      };
+    };
+  }
+).process
+  .getBuiltinModule("node:fs")
+  .readFileSync(new URL("./RankResearch.css", import.meta.url), "utf8");
+
+describe("l'étiquette du niveau (F-11)", () => {
+  it("son chiffre est sombre sur les teintes claires des cinq rangs, comme les cellules filles", () => {
+    const tag = sheet.slice(
+      sheet.indexOf(".rank-research-tag {"),
+      sheet.indexOf("}", sheet.indexOf(".rank-research-tag {")),
+    );
+    expect(tag).toContain("color: var(--on-light);");
+    const five = sheet.slice(sheet.indexOf(".rank-research-tag.is-rank-5 {"));
+    expect(five.slice(0, five.indexOf("}"))).not.toContain("color:");
+  });
+});

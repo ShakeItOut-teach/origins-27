@@ -24,8 +24,8 @@ type Offer = Extract<RankStep, { readonly kind: "offer" }>;
 
 /**
  * Le niveau des cellules filles sur son étiquette, à la couleur de ce niveau, comme au coin de
- * chaque cellule fille (ADR 0107) : vert tendre, bleu clair, violet clair, ocre clair, l'encre au
- * niveau 5. Le chiffre double la couleur (G-57).
+ * chaque cellule fille (ADR 0107) : des teintes claires, le chiffre
+ * toujours sombre (`--on-light`). Le chiffre double la couleur (G-57).
  */
 function LevelTag({ level }: { readonly level: number }) {
   return <span className={`rank-research-tag is-rank-${String(level)}`}>{level}</span>;

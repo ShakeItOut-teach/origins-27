@@ -10,7 +10,7 @@ import { storyFoe } from "../game/story";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
-import { LineIcon } from "./LineIcon";
+import { GoMark } from "./GoMark";
 import { StoryFoeFace } from "./StoryFoeFace";
 import "./WaitBadge.css";
 
@@ -80,7 +80,7 @@ export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }
           </span>
           {text}
           {mark}
-          <LineIcon name="next" size={20} />
+          <GoMark />
           <span className="story-row-sr">{t("story.read")}</span>
         </button>
       </li>

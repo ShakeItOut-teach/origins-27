@@ -3,7 +3,7 @@ import { statusTime } from "../game/cutText";
 import type { Place, PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { placeBlocked } from "../game/blocked";
-import { formatAmount, formatDuration, translate } from "../game/text";
+import { formatDuration, formatSigned, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon } from "./icons";
 import { SheetFrame } from "./SheetFrame";
@@ -46,7 +46,7 @@ export function PlaceSheet({
       <div className="costs">
         <span className="cost cost-gain">
           <ResourceIcon id={offer.resource} />
-          {t("amount.plus").replace("{n}", formatAmount(offer.loot, lang))}
+          {formatSigned(offer.loot, lang)}
         </span>
         <span className="cost cost-time">{formatDuration(offer.durationMs, lang)}</span>
         <span className={`cost${state.energy < offer.energy ? " is-missing" : ""}`}>
@@ -79,11 +79,6 @@ export function PlaceSheet({
         </>
       ) : (
         <>
-          {blocked !== null && (
-            <p className="sheet-building" data-testid="place-status">
-              {blocked}
-            </p>
-          )}
           {blocked === null && room < offer.loot && (
             <p className="sheet-building" data-testid="place-warning">
               {t("state.overflow")}
@@ -100,6 +95,12 @@ export function PlaceSheet({
           >
             {t("action.send")}
           </button>
+          {/* La raison d'un bouton éteint, juste dessous (G-13). */}
+          {blocked !== null && (
+            <p className="sheet-building" data-testid="place-status">
+              {blocked}
+            </p>
+          )}
         </>
       )}
     </SheetFrame>

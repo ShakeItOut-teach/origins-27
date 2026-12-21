@@ -6,7 +6,7 @@ import type { Order, PreyKind, TextKey, TroopId } from "@o27/data";
 import { preyBlocked } from "../game/blocked";
 import { huntFight } from "../game/targetForecast";
 import { preyTarget } from "../game/partyMemory";
-import { formatAmount, formatDuration, translate } from "../game/text";
+import { formatDuration, formatSigned, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon, TroopIcon } from "./icons";
 import { SheetFrame } from "./SheetFrame";
@@ -62,7 +62,7 @@ export function PreySheet(props: Props) {
       <div className="costs">
         <span className="cost cost-gain">
           <ResourceIcon id="proteins" />
-          {t("amount.plus").replace("{n}", formatAmount(offer.proteins, lang))}
+          {formatSigned(offer.proteins, lang)}
         </span>
         <span className="cost cost-time">{formatDuration(offer.durationMs, lang)}</span>
         <span className={`cost${state.energy < offer.energy ? " is-missing" : ""}`}>
