@@ -77,4 +77,22 @@ describe("le menu du noyau", () => {
     expect(table.focused).toBe(1);
     expect(anchor.focused).toBe(1);
   });
+
+  it("le tableau chargé à la demande : le focus attend qu'il soit posé", () => {
+    const table = new Focusable();
+    let posed = false;
+    const frames: (() => void)[] = [];
+    vi.stubGlobal("HTMLElement", Focusable);
+    vi.stubGlobal("requestAnimationFrame", (run: () => void) => frames.push(run));
+    vi.stubGlobal("document", { querySelector: () => (posed ? table : null) });
+    click(
+      items(new Focusable(), () => undefined),
+      "nucleus-menu-table",
+    );
+    frames.shift()?.();
+    expect(table.focused).toBe(0);
+    posed = true;
+    frames.shift()?.();
+    expect(table.focused).toBe(1);
+  });
 });

@@ -35,6 +35,21 @@ const FOCUS_AFTER: Partial<Readonly<Record<MenuEntry, string>>> = {
   slide: '[data-testid="slot-nucleus"]',
 };
 
+/** Le plus d'images qu'on attend la vue choisie (le tableau se charge à la demande). */
+const FOCUS_TRIES = 60;
+
+/**
+ * Rend le focus au noyau qui a ouvert le menu, ou à celui de la vue choisie dès qu'elle est posée :
+ * le tableau, chargé à la demande, peut arriver quelques images plus tard.
+ */
+function refocus(after: string | undefined, anchor: HTMLElement, tries = FOCUS_TRIES): void {
+  requestAnimationFrame(() => {
+    const target = after === undefined ? anchor : document.querySelector(after);
+    if (target instanceof HTMLElement) target.focus();
+    else if (tries > 1) refocus(after, anchor, tries - 1);
+  });
+}
+
 /**
  * Le petit menu du noyau (ADR 0137, 0140) : un panneau de la nuit posé sous le noyau, des entrées
  * en lignes séparées d'un filet. Il se ferme en touchant ailleurs, avec Échap ou Tab, ou par une
@@ -93,12 +108,7 @@ export function NucleusMenu({ lang, entries, anchor, onChoose, onClose }: Props)
           onKeyDown={onKeyDown}
           onClick={() => {
             onChoose(entry);
-            // La vue choisie est posée à l'image suivante : le focus la suit.
-            const after = FOCUS_AFTER[entry];
-            requestAnimationFrame(() => {
-              const target = after === undefined ? anchor : document.querySelector(after);
-              if (target instanceof HTMLElement) target.focus();
-            });
+            refocus(FOCUS_AFTER[entry], anchor);
           }}
         >
           {translate(lang, LABELS[entry])}
