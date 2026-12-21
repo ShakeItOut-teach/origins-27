@@ -2,7 +2,7 @@ import { createPlayer, playerCell } from "@o27/core";
 import { afterEach, describe, expect, it } from "vitest";
 import { attackFacts, attackLeft, openAttack, screenAlarm } from "./attack";
 import { countGesturesOn, pendingGestures } from "./gestures";
-import { clearMapFocus, focusedSpot, hasFreshFocus, takeFreshFocus } from "./mapFocus";
+import { takeFreshFocus } from "./mapFocus";
 import { translate } from "./text";
 
 function memory() {
@@ -17,7 +17,7 @@ function memory() {
 
 afterEach(() => {
   countGesturesOn(null);
-  clearMapFocus();
+  takeFreshFocus();
 });
 
 describe("l'attaque qui approche (ADR 0102)", () => {
@@ -50,9 +50,7 @@ describe("l'attaque qui approche (ADR 0102)", () => {
     openAttack(state, () => {
       sheet += 1;
     });
-    expect(hasFreshFocus()).toBe(true);
-    expect(takeFreshFocus()).toEqual(playerCell(state));
-    expect(focusedSpot()).toBeNull();
+    expect(takeFreshFocus()).toEqual({ spot: playerCell(state), marked: false });
     expect(sheet).toBe(1);
     expect(pendingGestures(shelf)).toEqual({ attackBand: 1 });
   });
@@ -64,7 +62,7 @@ describe("l'attaque qui approche (ADR 0102)", () => {
       sheet += 1;
     });
     expect(sheet).toBe(1);
-    expect(hasFreshFocus()).toBe(false);
+    expect(takeFreshFocus()).toBeNull();
   });
 
   it("le filet de l'écran : épais pour une attaque annoncée, fin pour le Léviathan ou un coup reçu", () => {

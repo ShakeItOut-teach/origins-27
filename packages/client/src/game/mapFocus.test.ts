@@ -2,9 +2,6 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  clearMapFocus,
-  focusedSpot,
-  hasFreshFocus,
   mapTabOnFocus,
   onMapFocusRequest,
   requestMapCenter,
@@ -15,12 +12,12 @@ import {
 
 /**
  * « Voir sur la carte » depuis un rapport de combat (ADR 0063) : l'onglet Carte s'ouvre,
- * la coupe prend la case une seule fois et la garde marquée (ADR 0143).
+ * la coupe prend la case une seule fois, marquée ou non (ADR 0143).
  */
 const SPOT = { x: 12, y: -40 };
 
 afterEach(() => {
-  clearMapFocus();
+  takeFreshFocus();
 });
 
 describe("le relais « Voir sur la carte »", () => {
@@ -36,12 +33,10 @@ describe("le relais « Voir sur la carte »", () => {
     expect(calls).toHaveLength(1);
   });
 
-  it("la carte prend la case une seule fois, et la garde marquée", () => {
+  it("la carte prend la case une seule fois, marquée", () => {
     requestMapFocus(SPOT);
-    expect(hasFreshFocus()).toBe(true);
-    expect(takeFreshFocus()).toEqual(SPOT);
+    expect(takeFreshFocus()).toEqual({ spot: SPOT, marked: true });
     expect(takeFreshFocus()).toBeNull();
-    expect(focusedSpot()).toEqual(SPOT);
   });
 
   it("la case attend la coupe tant qu’elle n’est pas montée", () => {
@@ -56,8 +51,8 @@ describe("le relais « Voir sur la carte »", () => {
     requestMapFocus(SPOT);
     // Le rendu côté serveur ne joue pas les effets : la case attend la coupe montée.
     expect(renderToStaticMarkup(createElement(Probe))).toContain("coupe");
-    expect(hasFreshFocus()).toBe(true);
     expect(seen).toEqual([]);
+    expect(takeFreshFocus()).toEqual({ spot: SPOT, marked: true });
   });
 
   it("un simple cadrage ouvre l'océan et le centre, sans marque, puis s'oublie (ADR 0102)", () => {
@@ -68,10 +63,7 @@ describe("le relais « Voir sur la carte »", () => {
     requestMapCenter(SPOT);
     stop();
     expect(asked).toBe(1);
-    expect(focusedSpot()).toBeNull();
-    expect(hasFreshFocus()).toBe(true);
-    expect(takeFreshFocus()).toEqual(SPOT);
-    expect(hasFreshFocus()).toBe(false);
-    expect(focusedSpot()).toBeNull();
+    expect(takeFreshFocus()).toEqual({ spot: SPOT, marked: false });
+    expect(takeFreshFocus()).toBeNull();
   });
 });

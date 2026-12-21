@@ -1,4 +1,7 @@
+import { createPlayer, DAY_MS } from "@o27/core";
+import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
+import { cutTargets, TABLE_LIMITS } from "./cutTargets";
 import type { CutTarget } from "./cutTargets";
 import {
   MAP_LAYERS,
@@ -11,17 +14,29 @@ import {
 } from "./mapFilter";
 
 /** Les calques de la carte (QV-16), repris sur la coupe (ADR 0143). */
-const base = { art: "", durationMs: 1, restingMs: 0 };
-const rival = (id: string, side: CutTarget["side"]) =>
-  ({ ...base, id, side, kind: "rival", rival: {} }) as unknown as CutTarget;
-const deposit = {
-  ...base,
-  id: "d",
-  side: "pve",
-  kind: "deposit",
-  deposit: {},
-} as unknown as CutTarget;
-const place = { ...base, id: "p", side: "pve", kind: "place", place: {} } as unknown as CutTarget;
+const SEASON = 1_800_000_000_000;
+/** Une partie au jour 5, palier 9, comme cutTargets.test.ts : de vraies cibles du moteur. */
+const ocean: PlayerState = {
+  ...createPlayer(7, SEASON, SEASON + 5 * DAY_MS, { worldSeed: 27, slot: 4 }),
+  tier: 9,
+};
+const TARGETS = cutTargets(ocean, { prey: true, world: true, predators: true }, TABLE_LIMITS);
+
+/** La première vraie cible de cette sorte (le test échoue si la partie n'en a pas). */
+function first(kind: CutTarget["kind"], side?: CutTarget["side"]): CutTarget {
+  const found = TARGETS.find(
+    (target) => target.kind === kind && (side === undefined || target.side === side),
+  );
+  if (found === undefined) throw new Error(`pas de cible « ${kind} » dans la partie d'essai`);
+  return found;
+}
+
+const foe = first("rival", "pve");
+/** Un allié : un vrai rival, rangé de notre côté. */
+const ally: CutTarget = { ...foe, id: "ally", side: "ally" };
+const deposit = first("deposit");
+const place = first("place");
+const pvp: CutTarget = { ...foe, id: "pvp", side: "pvp" };
 
 describe("les calques de la carte", () => {
   it("tout est montré par défaut ; « Alliés » seulement avec une alliance", () => {
@@ -38,17 +53,17 @@ describe("les calques de la carte", () => {
   });
 
   it("un allié est dans « Alliés », les autres rivaux dans « Rivaux » ; les lieux ne se cachent pas", () => {
-    expect(targetLayer(rival("a", "ally"))).toBe("allies");
-    expect(targetLayer(rival("b", "pvp"))).toBe("rivals");
-    expect(targetLayer(rival("c", "pve"))).toBe("rivals");
+    expect(targetLayer(ally)).toBe("allies");
+    expect(targetLayer(pvp)).toBe("rivals");
+    expect(targetLayer(foe)).toBe("rivals");
     expect(targetLayer(deposit)).toBe("deposits");
     expect(targetLayer(place)).toBeNull();
   });
 
   it("un calque éteint retire ses cibles, et seulement elles", () => {
-    const all = [rival("a", "ally"), rival("b", "pvp"), deposit, place];
+    const all = [ally, pvp, deposit, place];
     const ids = shownTargets(all, toggleLayer(SHOW_ALL, "rivals")).map((target) => target.id);
-    expect(ids).toEqual(["a", "d", "p"]);
+    expect(ids).toEqual(["ally", deposit.id, place.id]);
     expect(shownTargets(all, SHOW_ALL)).toHaveLength(4);
   });
 });
