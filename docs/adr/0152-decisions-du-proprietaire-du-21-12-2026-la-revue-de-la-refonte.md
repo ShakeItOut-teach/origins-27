@@ -5,7 +5,7 @@ session qui coordonne la revue de la branche `refonte-v3-noyau-fixe`).
 Complète l'ADR 0143 (la Carte en v3 : l'icône du camp retirée, les étiquettes de devant
 transparentes, l'astuce du tableau, les tailles des gravures), l'ADR 0144 (la ligne d'un récit,
 l'icône du camp retirée aussi des Récits), l'ADR 0139 (l'ouverture d'un coffre) et la charte
-(`docs/identite/charte.md`, règles G-05, G-10 et G-30). Les questions 1 à 6 (équilibrage) sont
+(`docs/identite/charte.md`, règles G-05, G-10, G-30 et G-54). Les questions 1 à 6 (équilibrage) sont
 inscrites dans l'ADR 0145 (complément « Les décisions du 21/12/2026 sur l'équilibrage »).
 
 ## Contexte
@@ -206,12 +206,48 @@ geste et de l'écrire dans la charte comme une règle. » :
     un léger halo clair. La charte interdit les halos. » Sa réponse, mot pour mot : « Non les deux
     me vont sur les coffres ». Le voile de l'ouverture d'un coffre reste tel qu'il est, et le halo
     clair du chapeau du coffre devient une exception écrite à G-30 (« Jamais de lumière qui
-    brille : ni halo »), **limitée aux coffres de héros**. Rien ne change dans le code.
+    brille : ni halo »), **limitée au chapeau du coffre champignon** (coffres de récompense et
+    cadeau d'alliance, ADR 0139), dans sa scène d'ouverture. Un coffre de héros s'ouvre en
+    capsules, sans chapeau ni halo (ADR 0139). Rien ne change dans le code.
+
+11. **Les recommandations de la passe 4 de la revue.** Question posée au propriétaire le
+    21/12/2026, mot pour mot : « Tu valides mes 7 recommandations (dont ouvrir la demande de fusion
+    sur GitHub et garder le halo), pour que je lance le lot de corrections ? » Sa réponse, mot pour
+    mot : « Oui validés ». Les recommandations ci-dessous sont celles que les points de correction
+    citent mot pour mot ; celle de la demande de fusion (la durée du travail `mondes` mesurée sur
+    GitHub, point T1-4) s'inscrit avec sa mesure, par la session qui coordonne la revue.
+
+    - **Le halo du chapeau du coffre, avec son exception à G-54** (point T2-12). La recommandation :
+      « Halo du chapeau du coffre, la question déjà posée. → A : le garder et écrire
+      l'exception. » La question déjà posée, mot pour mot : « La charte interdit d'animer une forme
+      floutée, parce que c'est lourd pour un téléphone. Or le coffre respire en continu, et le halo
+      bouge avec lui. A. Garder le halo : j'écris une exception à cette règle, pour ce seul coffre.
+      Le coût est un léger effort de plus au téléphone sur cet écran seulement. » Le lavis flou du
+      chapeau du coffre champignon (`packages/client/src/ui/SporeChest.tsx`) reste, et le coffre
+      continue de respirer : G-54 (« jamais une animation sur une forme floutée ou mélangée ») a
+      une exception écrite pour ce seul halo, avec celle de G-30 (décision 10).
+    - **Une saison de test bloquée** (point T1-5) : « Saison de test bloquée. Le délai du test ne
+      peut pas l'arrêter : c'est la limite de 15 minutes de GitHub qui l'arrête. → Garder cette
+      limite et corriger le commentaire qui dit le contraire. » La limite du travail `mondes`
+      (`timeout-minutes: 15`, `.github/workflows/ci.yml`) reste ; les commentaires de
+      `packages/bots/mondes/saison.ts` le disent.
+    - **Les espacements** (points T1-39 et T1-318) : « Deux espacements hors de l'échelle (2 px
+      dans les Récits, 0,2 em dans l'en-tête). → Les mettre sur les valeurs de l'échelle. »
+    - **La sorte d'un bouton** (points T1-224 et T1-301) : « Sorte d'un bouton (menu du noyau et
+      fiche d'alliance). Elle est écrite deux fois, une fois pour le style et une fois pour les
+      tests, et les deux peuvent se contredire. → Une seule source : le style découle de la
+      sorte. »
+    - **Le minuteur et le niveau d'un chantier sur la lame** (point T1-322) : « Minuteur et niveau
+      d'un chantier sur la lame. Empilés, ils se chevauchaient ; côte à côte, ils débordent sur le
+      voisin. → Revoir leur place, avec une capture à te montrer avant de valider. »
 
 ## Ce qui change dans les documents
 
 - `docs/identite/charte.md` : G-05 nomme les tailles de la carte (décision 3) ; G-10 cite la ligne
-  d'un récit (décision 5) ; G-30 nomme le halo du chapeau d'un coffre (décision 10).
+  d'un récit (décision 5) ; G-30 nomme le halo du chapeau du coffre champignon (décision 10) ;
+  G-54 a son exception pour ce même halo (décision 11).
+- `packages/bots/mondes/saison.ts` : ses commentaires disent qu'une saison qui ne finit jamais est
+  arrêtée par la limite du travail `mondes` de la CI (décision 11).
 - `docs/adr/0143-la-carte-en-v3.md` : l'icône du camp retirée de la carte, renvoi ici.
 - `docs/adr/0145-les-recherches-grand-poste-de-depense-et-le-plafond-du-heros.md` : les décisions 1
   à 6, avec ce qui a été appliqué et mesuré.

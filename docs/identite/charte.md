@@ -739,8 +739,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   un dégradé lisse (ADR 0143) ; chaque zone change sa vie (plancton, prédateurs, sources chaudes),
   jamais ses boutons ni ses polices. La terre ferme est le dernier palier. — _Gardien._
 - **G-30 — Jamais de lumière qui brille** : ni halo, ni néon, ni reflet animé. Seule exception :
-  le léger halo clair du chapeau d'un coffre de héros, à son ouverture, limité aux coffres
-  (propriétaire, 21/12/2026, « Non les deux me vont sur les coffres », ADR 0152). — _Machine, à construire (aucun `filter: blur`, `drop-shadow` ou `text-shadow` hors des jetons) ; Gardien._
+  le léger halo clair du chapeau du coffre champignon (coffres de récompense et cadeau d'alliance,
+  ADR 0139), dans sa scène d'ouverture (propriétaire, 21/12/2026, « Non les deux me vont sur les
+  coffres », ADR 0152, décision 10). Un coffre de héros, qui s'ouvre en capsules, n'a pas de halo. — _Machine, à construire (aucun `filter: blur`, `drop-shadow` ou `text-shadow` hors des jetons) ; Gardien._
 - **G-59 — Toujours une couleur des jetons.** Une couleur s'écrit `var(--…)` d'un jeton de
   `theme/tokens.css` (CSS) ou vient de `cell/plate.ts` (PixiJS). Jamais un code `#…`, `rgb()`, `hsl()`,
   `0x…` ou un nom de couleur ailleurs ; jamais de `color-mix()` ni de dégradé hors de `tokens.css` ;
@@ -862,7 +863,10 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   endroit du code (`game/motion.ts`). — _Machine (`theme/charte.test.ts` : un seul endroit lit le réglage ; `game/motion.test.ts` : la planche figée n'est ni redessinée ni repeinte tant que le contenu de ce qu'elle montre et sa taille ne changent pas, même avec une scène neuve ; le réglage lu, et son changement annoncé ; le bloc universel de `theme/app.css` coupe animations et transitions)._
 - **G-54 — Toujours le budget du téléphone** : une animation ne fait bouger que `transform` et
   `opacity` ; jamais une animation sur une forme floutée ou mélangée ; au plus 12 choses qui bougent
-  à la fois hors de la planche ; une vue cachée arrête sa boucle (règle F-16). — _Machine, à construire (propriétés animées) ; Gardien._
+  à la fois hors de la planche ; une vue cachée arrête sa boucle (règle F-16). Seule exception : le halo du chapeau du coffre
+  champignon (G-30), un lavis flou qui respire avec le coffre dans sa scène d'ouverture
+  (propriétaire, 21/12/2026 : « Oui validés », à la recommandation « A : le garder et écrire
+  l'exception », ADR 0152, décision 11). — _Machine, à construire (propriétés animées) ; Gardien._
 - **G-55 — Toujours moins d'une seconde** pour un retour (la victoire seule va à 1,2 s), et il ne
   bloque jamais le geste suivant. — _Machine, à construire (les jetons de durée)._
 
