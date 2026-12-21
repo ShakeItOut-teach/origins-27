@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pressHold } from "./pressHold";
-import { onWater, waterHandlers } from "./useWaterHold";
+import { localPoint, onWater, waterHandlers } from "./useWaterHold";
 import type { Touched } from "./useWaterHold";
 
 /** Un élément d'essai : de l'eau, ou un bouton (une cible, une carte, votre cellule). */
@@ -95,5 +95,12 @@ describe("l'appui long sur l'eau de la coupe (ADR 0143)", () => {
     second.handlers.menu(second.pointer());
     second.fire();
     expect(second.chosen).toHaveLength(1);
+  });
+});
+
+describe("le point touché, relatif au coin de la coupe", () => {
+  it("l'écran moins le coin de la coupe : ce que la coupe reçoit pour choisir sa case", () => {
+    expect(localPoint(130, 245, { left: 30, top: 45 })).toEqual({ x: 100, y: 200 });
+    expect(localPoint(10, 10, { left: 10, top: 10 })).toEqual({ x: 0, y: 0 });
   });
 });

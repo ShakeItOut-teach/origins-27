@@ -207,10 +207,11 @@ moteur. La prévision lit les fonctions du moteur.
   `game/cutTrips.ts`, `game/cutMemory.ts`, `game/cutZoom.ts`, `game/mapFilter.ts`, `game/cutMenu.ts`, `game/cutText.ts`,
   `game/targetForecast.ts`, `game/cutCell.ts`, `game/mapFocus.ts`
   (`useFocusSpot`), `game/tutorialMarks.ts` (les repères des tutos de la carte).
-- Crochets d'écran, sans test à eux (leur logique pure est dans les fichiers testés ci-dessus ;
-  ce qui reste en eux, le filtre `onWater` et le point touché, est encore à sortir en fonctions
-  testées, règle F-22) : `game/useWaterHold.ts`, `game/useCut.ts`, `game/useCutView.ts`,
-  `game/useCutCamera.ts` ; `game/sheetLead.ts` (un contexte, il va avec les écrans).
+- Crochets d'écran : `game/useWaterHold.ts` (ses fonctions simples, `onWater`, `waterHandlers` et
+  `localPoint`, le point touché, sont essayées dans `useWaterHold.test.ts`, règle F-22),
+  `game/useCutView.ts` (son atterrissage, essayé dans `useCutView.test.ts` ; le zoom est dans
+  `cutZoom.ts`), `game/useCut.ts`, `game/useCutCamera.ts` (qui ne font que poser des états et
+  des écouteurs) ; `game/sheetLead.ts` (un contexte, il va avec les écrans).
 - Écrans : `ui/OceanCut.tsx`, `ui/CutLame.tsx`, `ui/CutRuler.tsx`, `ui/CutGoTo.tsx`,
   `ui/CutMarks.tsx`, `ui/MoveSheet.tsx`, `ui/CutBand.tsx`, `ui/CutMine.tsx`, `ui/CutYou.tsx`,
   `ui/CutSeuil.tsx`, `ui/CutFacts.tsx`, `ui/CutTrips.tsx`, `ui/CutControls.tsx`, `ui/CutLegend.tsx`,

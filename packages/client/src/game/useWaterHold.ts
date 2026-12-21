@@ -68,6 +68,15 @@ export function waterHandlers(
   };
 }
 
+/** Le point touché, relatif au coin de la coupe : ce que reçoit `pick`. */
+export function localPoint(
+  x: number,
+  y: number,
+  box: { readonly left: number; readonly top: number },
+): ScreenPoint {
+  return { x: x - box.left, y: y - box.top };
+}
+
 /** L'élément touché, s'il en est un (le texte d'une étiquette n'en est pas). */
 function touched(event: MouseEvent): WaterPointer {
   const target = event.target instanceof Element ? event.target : null;
@@ -88,8 +97,7 @@ export function useWaterHold(
     const handlers = waterHandlers(
       (onHold) => pressHold(browserWait, onHold),
       (x, y) => {
-        const box = element.getBoundingClientRect();
-        latest.current?.({ x: x - box.left, y: y - box.top });
+        latest.current?.(localPoint(x, y, element.getBoundingClientRect()));
       },
     );
     const down = (event: PointerEvent): void => {
