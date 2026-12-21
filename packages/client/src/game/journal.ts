@@ -162,12 +162,6 @@ export function againChoiceKept(
   return keptAgain(report, state.now, reading, () => againChoice(state, report, canOrder));
 }
 
-/** Pourquoi le moteur refuserait de refaire l'envoi, dit avec le chemin ; `null` s'il l'accepte. */
-export function againRefusal(state: PlayerState, order: Order): TextKey | null {
-  const result = applyOrder(state, order, state.now);
-  return result.ok ? null : refusalOf(result.error);
-}
-
 const refusalOf = (error: OrderErrorCode): TextKey => REFUSALS[error] ?? "again.other";
 
 const REFUSALS: Partial<Record<OrderErrorCode, TextKey>> = {

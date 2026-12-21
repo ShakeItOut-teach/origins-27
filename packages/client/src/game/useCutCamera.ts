@@ -10,14 +10,14 @@ import type { PlaneFrame, PlanePoint, ScreenPoint } from "./cutLayout";
 import { ZOOM, ZOOM_STEP, keyZoomFactor, zoomFloor } from "./cutZoom";
 import { keyForGame } from "./shortcuts";
 import { centerCut, useCutLanding, useCutViewport, useCutZoom, WIDE_CUT } from "./useCutView";
-import type { CutSize } from "./useCutView";
+import type { CutViewport } from "./useCutView";
 
 export interface CutCamera {
   /** À poser en `ref` sur le cadre qui défile : la coupe se rebranche quand il revient. */
   readonly frame: (element: HTMLDivElement | null) => void;
   /** Le cadre qui défile, pour qui lit son défilement (la règle, les graduations). */
   readonly scroller: HTMLDivElement | null;
-  readonly view: CutSize;
+  readonly view: CutViewport;
   /** Points d'écran par case. */
   readonly k: number;
   /** Votre cellule, en points dans la coupe. */
@@ -50,8 +50,8 @@ export function useCutCamera(plane: PlaneFrame, world: boolean, land: CutLanding
   const px = (point: PlanePoint): ScreenPoint => planePx(plane, k, point);
   const you = px({ u: 0, r: plane.r0 });
   const from = land.fromR === null ? null : px({ u: 0, r: land.fromR });
-  // Le zoom de départ est dans la clé : mesurée large, la coupe se repose au bon zoom.
-  useCutLanding(element, land.hidden, you, from, `${land.key}:${String(start)}`);
+  // La coupe ne se pose qu'une fois mesurée montrée : à son vrai zoom de départ (T1-213).
+  useCutLanding(element, land.hidden || !view.measured, you, from, land.key);
   const zoom = (factor: number): (() => void) | null => {
     const room = factor > 1 ? k < ZOOM.max : k > floor;
     return world && room

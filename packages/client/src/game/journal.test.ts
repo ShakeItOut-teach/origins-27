@@ -10,7 +10,6 @@ import {
   againChoiceKept,
   againReading,
   againOrder,
-  againRefusal,
   foeReports,
   groupHarvests,
   inTab,
@@ -184,9 +183,11 @@ describe("« Refaire » (QV-08)", () => {
 
   it("un refus du moteur est dit avec le chemin", () => {
     const state = createPlayer(1, 0, 1000);
-    const order = againOrder(report("raid", { who: "o:99999", battle: battle(1, 2) }));
-    expect(order).not.toBeNull();
-    if (order !== null) expect(againRefusal(state, order)).not.toBeNull();
+    const raid = report("raid", { who: "o:99999", battle: battle(1, 2) });
+    expect(againOrder(raid)).not.toBeNull();
+    const choice = againChoice(state, raid, true);
+    expect(choice?.order).toBeNull();
+    expect(choice?.refusal).not.toBeNull();
   });
 });
 

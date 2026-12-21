@@ -26,13 +26,31 @@ export interface CutScroll {
 /** Une coupe plus large que ceci s'ouvre un peu plus près (ordinateur, tablette). */
 export const WIDE_CUT = 700;
 
+/** La taille de la coupe, et si elle a déjà été mesurée montrée. */
+export interface CutViewport extends CutSize {
+  /** Faux tant que la coupe n'a jamais été mesurée montrée : rien ne s'y pose encore. */
+  readonly measured: boolean;
+}
+
+const UNMEASURED: CutViewport = { width: 375, height: 600, measured: false };
+
+/**
+ * La taille lue. Cachée (`display: none`), la coupe se lit 0 × 0 : elle garde alors sa dernière
+ * taille, pour que son zoom de départ ne change pas pendant qu'on regarde ailleurs (T1-45).
+ */
+export function nextViewport(before: CutViewport, width: number, height: number): CutViewport {
+  if (width === 0 || height === 0) return before;
+  if (before.measured && before.width === width && before.height === height) return before;
+  return { width, height, measured: true };
+}
+
 /**
  * La taille de la coupe, suivie quand elle change. Le défilement n'y est pas : la coupe entière
  * ne refait pas son rendu à chaque image d'un défilement (F-16), seules la règle et les
  * graduations le lisent (`useCutScroll`).
  */
-export function useCutViewport(element: HTMLElement | null): CutSize {
-  const [size, setSize] = useState<CutSize>({ width: 375, height: 600 });
+export function useCutViewport(element: HTMLElement | null): CutViewport {
+  const [size, setSize] = useState<CutViewport>(UNMEASURED);
   useLayoutEffect(() => {
     if (element === null) return;
     let asked = 0;
@@ -40,9 +58,7 @@ export function useCutViewport(element: HTMLElement | null): CutSize {
       asked = 0;
       const width = element.clientWidth;
       const height = element.clientHeight;
-      setSize((before) =>
-        before.width === width && before.height === height ? before : { width, height },
-      );
+      setSize((before) => nextViewport(before, width, height));
     };
     read();
     const observer = new ResizeObserver(() => {
@@ -103,9 +119,20 @@ interface Anchor {
   readonly top: number;
 }
 
+/** Le milieu de l'écran, à garder en place quand le zoom change sans doigt ni bouton. */
+function middleAnchor(element: HTMLElement, before: number): Anchor {
+  return {
+    at: { x: element.clientWidth / 2, y: element.clientHeight / 2 },
+    before,
+    left: element.scrollLeft,
+    top: element.scrollTop,
+  };
+}
+
 /**
  * Le zoom, en points par case, et le point de la coupe qui reste sous le doigt. Tant que le
- * joueur n'a pas zoomé, il suit `start` : la coupe mesurée large s'ouvre un peu plus près.
+ * joueur n'a pas zoomé, il suit `start` : la coupe mesurée large s'ouvre un peu plus près ; une
+ * coupe déjà ouverte qui s'élargit garde alors le milieu de l'écran en place.
  */
 export function useCutZoom(element: HTMLElement | null, start: number, floor: number): CutZoom {
   const [k, setK] = useState(start);
@@ -116,6 +143,7 @@ export function useCutZoom(element: HTMLElement | null, start: number, floor: nu
     if (!touched) setK(start);
   }
   const anchor = useRef<Anchor | null>(null);
+  const laid = useRef(k);
   const zoom = useCallback(
     (factor: number, at?: ScreenPoint) => {
       setTouched(true);
@@ -132,9 +160,12 @@ export function useCutZoom(element: HTMLElement | null, start: number, floor: nu
     [element, floor],
   );
   useLayoutEffect(() => {
-    const held = anchor.current;
-    if (element === null || held === null) return;
+    const before = laid.current;
+    laid.current = k;
+    if (element === null) return;
+    const held = anchor.current ?? (before === k ? null : middleAnchor(element, before));
     anchor.current = null;
+    if (held === null) return;
     element.scrollLeft = anchoredScroll(held.left, held.at.x, held.before, k);
     element.scrollTop = anchoredScroll(held.top, held.at.y, held.before, k);
   }, [element, k]);
@@ -186,8 +217,8 @@ function usePinch(element: HTMLElement | null, zoom: CutZoom["zoom"]): void {
 }
 
 /**
- * La coupe doit-elle se poser ? Montrée, et pas déjà posée pour cette clé (votre zone, votre case,
- * le zoom de départ) : le zoom du joueur, lui, ne la fait pas recommencer.
+ * La coupe doit-elle se poser ? Montrée, et pas déjà posée pour cette clé (votre zone, votre
+ * case) : ni le zoom du joueur ni une coupe qui s'élargit ne la font recommencer.
  */
 export function shouldLand(hidden: boolean, landed: string | null, key: string): boolean {
   return !hidden && landed !== key;
@@ -202,7 +233,7 @@ export function useCutLanding(
   hidden: boolean,
   you: ScreenPoint,
   from: ScreenPoint | null,
-  /** Ce qui fait se reposer la coupe : votre zone, votre case et le zoom de départ, pas le zoom du joueur. */
+  /** Ce qui fait se reposer la coupe : votre zone et votre case, pas le zoom. */
   key: string,
 ): void {
   const landed = useRef<string | null>(null);

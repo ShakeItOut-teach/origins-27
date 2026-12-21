@@ -99,11 +99,12 @@ function OceanCutView(props: Props) {
     else if (move?.kind === "center") camera.goCell(spot);
     else if (move?.kind === "mark") goTo(spot);
   };
+  // La case attend la coupe montrée et mesurée : après son atterrissage, jamais écrasée par lui.
   useFocusSpot(
     useCallback((spot, marked) => {
       focus.current(spot, marked);
     }, []),
-    hidden,
+    hidden || (!table && !camera.view.measured),
   );
   const moving = show.world && isOrderOpen("moveCell", state.tier);
   const openMenu = (trigger: HTMLElement): void => {
