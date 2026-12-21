@@ -90,9 +90,36 @@ export function heroSlotBonus(
   // Un héros de mouvement raccourcit les trajets d'une part de sa force. Un seul arrondi, vers zéro.
   const percent =
     stat === "travelTime"
-      ? -Math.trunc((power * HEROES.movementPercent * grown) / 100_000)
+      ? -Math.trunc(movementHundredths(power, grown) / 100)
       : Math.trunc((power * grown) / 1000);
   return { stat, percent };
+}
+
+/** La part de sa force qu'un héros de mouvement retire aux trajets, en centièmes de pour cent. */
+function movementHundredths(power: number, grown: number): number {
+  return Math.trunc((power * HEROES.movementPercent * grown) / 1000);
+}
+
+/**
+ * La part des héros en place sur les trajets, en centièmes de pour cent (négative) : celle de
+ * `heroPercent`, sans arrondir au pour cent entier la force d'un héros de mouvement. La durée
+ * d'un trajet la lit, pour que chaque niveau de Courant porteur la raccourcisse (propriétaire,
+ * 21/12/2026 : « 2 oui ok validé », ADR 0145) ; l'écran garde le pour cent entier.
+ */
+export function heroTravelHundredths(state: PlayerState): number {
+  let total = 0;
+  for (const slot of HERO_SLOTS) {
+    const hero = state.heroes[slot];
+    const owned = hero === null ? undefined : state.heroes.owned[hero];
+    if (hero === null || owned === undefined) continue;
+    if (mainStat(HEROES.heroes[hero].role, slot) === "travelTime") {
+      const grown = 100 + heroStrengthPercent(state, "travelTime");
+      total -= movementHundredths(heroPower(hero, owned), grown);
+    }
+    const unique = HEROES.heroes[hero].unique;
+    if (unique.stat === "travelTime") total += unique.percent * 100;
+  }
+  return total;
 }
 
 /**

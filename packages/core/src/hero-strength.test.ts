@@ -287,24 +287,28 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
     const raid = (level: number) => raidOffer(at(level), rival, top.now).durationMs;
     expect(gather(TOP)).toBeLessThan(gather(0));
     expect(raid(TOP)).toBeLessThan(raid(0));
-    // Chaque niveau qui fait gagner un point de force au héros raccourcit les deux. La force du
-    // héros est un pour cent entier : un niveau qui ne lui fait pas gagner de point (2 → 3 ici)
-    // ne change rien, aux Cils 20 comme ailleurs.
-    const hero = (level: number) => heroPercent(at(level), "travelTime");
+    // Chaque niveau raccourcit les deux, même quand la force du héros, un pour cent entier à
+    // l'écran, ne gagne pas de point (niveaux 2 et 3 : −32 %) : « 2 oui ok validé »
+    // (propriétaire, 21/12/2026, ADR 0145).
+    expect(heroPercent(at(3), "travelTime")).toBe(heroPercent(at(2), "travelTime"));
     for (let level = 1; level <= TOP; level++) {
       const label = `Courant porteur ${String(level)}`;
-      if (hero(level) < hero(level - 1)) {
-        expect(gather(level), label).toBeLessThan(gather(level - 1));
-        expect(raid(level), label).toBeLessThan(raid(level - 1));
-      } else {
-        expect(gather(level), label).toBe(gather(level - 1));
-      }
+      expect(gather(level), label).toBeLessThan(gather(level - 1));
+      expect(raid(level), label).toBeLessThan(raid(level - 1));
     }
-    // Dix-neuf niveaux sur vingt comptent pour cet Ichtyosaure.
-    const counting = Array.from({ length: TOP }, (_, i) => i + 1).filter(
-      (level) => hero(level) < hero(level - 1),
-    );
-    expect(counting.length).toBe(TOP - 1);
+    // Loin du plancher (Noyau 20, sans Cils ni Nage rapide), chaque niveau compte aussi.
+    const slow = (current: number): PlayerState => ({
+      ...at(current),
+      organelles: { ...top.organelles, cilia: 0 },
+      evolutions: { ...top.evolutions, pursuit: 0, current },
+    });
+    for (let level = 1; level <= TOP; level++) {
+      const before = gatherOffer(slow(level - 1), far, top.now).durationMs;
+      expect(
+        gatherOffer(slow(level), far, top.now).durationMs,
+        `loin, ${String(level)}`,
+      ).toBeLessThan(before);
+    }
     // Sans le héros, les trajets sont au plancher, et Courant porteur n'y change rien.
     const alone = (current: number): PlayerState => ({
       ...at(current),

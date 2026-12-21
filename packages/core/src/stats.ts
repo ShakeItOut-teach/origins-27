@@ -9,7 +9,7 @@ import { playerAnoxia } from "./events";
 import { drillPercent } from "./drills";
 import { evolutionPercent } from "./evolutions";
 import { lineagePercent } from "./genes";
-import { heroPercent, heroSlotBonus } from "./heroes";
+import { heroPercent, heroSlotBonus, heroTravelHundredths } from "./heroes";
 import { earlyNucleusDuration, earlyNucleusPrice, isEarlyNucleusRank } from "./nucleus-price";
 import type { SugarBricks } from "./nucleus-price";
 import { anoxiaProof, pathPercent } from "./paths";
@@ -236,12 +236,18 @@ export function withAttackBonus(attacker: PlayerState, force: number): number {
 }
 
 /**
- * Durée d'un trajet dans l'océan, une fois comptés les gènes de mobilité et les héros. Au
- * plancher, la part des héros s'applique à la durée déjà réduite, sans arrondir le pourcentage :
- * chaque niveau de Courant porteur s'y voit (T1-64).
+ * Durée d'un trajet dans l'océan, une fois comptés les gènes de mobilité et les héros. La part des
+ * héros s'applique à la durée déjà réduite par les autres sources, sans arrondir le pourcentage :
+ * chaque niveau de Courant porteur s'y voit (T1-64), même quand la force du héros, un pour cent
+ * entier à l'écran, ne gagne pas de point. Une part en pour cent entier (aucun héros de
+ * mouvement, ou un seul bonus propre) garde le calcul de `travelSteps`.
  */
 export function travelMs(state: PlayerState, ms: number): number {
-  return Math.max(1000, travelSteps(state).reduce(applyPercent, ms));
+  const hero = Math.max(HEROES.movementFloorPercent * 100, heroTravelHundredths(state));
+  if (hero % 100 === 0) return Math.max(1000, travelSteps(state).reduce(applyPercent, ms));
+  const others = compoundPercent(otherParts(state, "travelTime"));
+  const ground = applyPercent(ms, Math.max(BALANCE.modifierFloorPercent, others));
+  return Math.max(1000, Math.floor((ground * (10_000 + hero)) / 10_000));
 }
 
 /** Le plus haut rang d'un organite sous la mer : celui des rangs supérieurs. */
