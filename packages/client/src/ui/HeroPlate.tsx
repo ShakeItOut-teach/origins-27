@@ -1,6 +1,6 @@
 import { HEROES } from "@o27/data";
 import type { HeroId } from "@o27/data";
-import { heroImage, rarityName, rarityOf } from "../game/heroView";
+import { heroImage, heroMedalImage, rarityName, rarityOf } from "../game/heroView";
 import { pluralForm, translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
@@ -47,7 +47,7 @@ export function HeroMedal(props: { readonly hero: HeroId; readonly unknown?: boo
   return (
     <span className={`hero-medal rarity-${rarity}${props.unknown === true ? " is-unknown" : ""}`}>
       <span className="hero-paper">
-        <img src={heroImage(props.hero)} alt="" decoding="async" loading="lazy" />
+        <img src={heroMedalImage(props.hero)} alt="" decoding="async" loading="lazy" />
       </span>
       {props.unknown === true && <HeroLock />}
     </span>

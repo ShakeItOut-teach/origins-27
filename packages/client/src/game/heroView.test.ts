@@ -8,6 +8,7 @@ import {
   collectionCount,
   collectionShelves,
   heroImage,
+  heroMedalImage,
   preyFor,
 } from "./heroView";
 import { placeBonusFact, slotBonusFact } from "./heroFacts";
@@ -36,6 +37,14 @@ describe("l'onglet Héros range et écrit, sans calculer (ADR 0139)", () => {
     const owned = { level: 1, stars: 0, absorbed: 0 };
     expect(slotBonusFact("fr", "heros-limule", owned, "defense")).toBeNull();
     expect(slotBonusFact("fr", "heros-limule", owned, "offense")).not.toBeNull();
+  });
+
+  it("chaque héros a la vignette de son médaillon, une petite copie qui existe", () => {
+    const medals = Object.keys(import.meta.glob("../../public/heros/medaillon/*.webp"));
+    for (const hero of HERO_IDS) {
+      expect(heroMedalImage(hero)).toBe(`/heros/medaillon/${hero}.webp`);
+      expect(medals).toContain(`../../public${heroMedalImage(hero)}`);
+    }
   });
 
   it("chaque héros a sa gravure, et on ne se dévore pas soi-même", () => {

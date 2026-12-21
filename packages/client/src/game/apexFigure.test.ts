@@ -1,6 +1,6 @@
 import { APEX_LINEAGES } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { apexFigureSrc } from "./apexFigure";
+import { ARRIVAL_APEX, apexFigureSrc } from "./apexFigure";
 
 /** Les images rangées dans `public/apex/`, telles que Vite les voit. */
 const files = Object.keys(import.meta.glob("../../public/apex/*.webp"));
@@ -40,5 +40,14 @@ describe("apexFigureSrc", () => {
         expect(html, page).not.toContain(`/planches/${lineage}.svg`);
       }
     }
+  });
+});
+
+describe("l'APEX de l'arrivée", () => {
+  it("sert au téléphone sa copie de 640 px, qui existe ; la figure entière au grand écran", () => {
+    const small = Object.keys(import.meta.glob("../../public/apex/640/*.webp"));
+    expect(small).toContain("../../public/apex/640/tyrannosaur.webp");
+    expect(ARRIVAL_APEX.srcSet).toContain("/apex/640/tyrannosaur.webp 640w");
+    expect(ARRIVAL_APEX.srcSet).toContain(`${ARRIVAL_APEX.src} 1200w`);
   });
 });

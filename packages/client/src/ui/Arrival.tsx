@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import { screenGesture } from "../game/arrival";
 import { GOAL_WORDS, birthDepth, depthText, descentStops, goalFacts } from "../game/arrivalScreen";
 import type { ArrivalScene } from "../game/arrivalScreen";
-import { apexFigureSrc } from "../game/apexFigure";
+import { ARRIVAL_APEX } from "../game/apexFigure";
 import { factIcons, legendOf } from "../game/facts";
 import { noteGesture } from "../game/gestures";
 import { reducedMotion } from "../game/motion";
@@ -103,7 +103,9 @@ function Goal(props: { lang: Lang; titleId: string; onDescend: () => void }) {
       <p className="arrival-kicker">{t("cut.goal")}</p>
       <img
         className="arrival-apex"
-        src={apexFigureSrc("tyrannosaur")}
+        src={ARRIVAL_APEX.src}
+        srcSet={ARRIVAL_APEX.srcSet}
+        sizes={ARRIVAL_APEX.sizes}
         alt={t("arrival.apexAlt")}
         width="320"
         height="200"

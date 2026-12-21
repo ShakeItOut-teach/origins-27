@@ -369,7 +369,10 @@ gauche, de profil (le ptéranodon, en vol, est vu de dessous), dans la posture d
 fond est retiré, toutes les couleurs sont ramenées à la même force (« passé »), l'animal est
 centré sur une figure de 1200 × 760 points, en WebP, dans `packages/client/public/apex/`. Les
 originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de nettoyage
-(`identite-directions\gravures-apex.html`).
+(`identite-directions\gravures-apex.html`). L'écran d'objectif de l'arrivée sert au téléphone une copie réduite
+à 640 points de large (`public/apex/640/`, `scripts/make-small-gravures.cjs`) ; la figure de
+1200 × 760 reste la source et sert au grand écran. De même, le médaillon d'un héros charge une
+vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure.
 
 ## 8. Mouvement
 

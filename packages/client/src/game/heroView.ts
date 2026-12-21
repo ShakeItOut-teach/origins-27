@@ -25,6 +25,14 @@ export function heroImage(hero: HeroId): string {
   return `/heros/${hero}.webp`;
 }
 
+/**
+ * La vignette d'un héros pour son médaillon (48 à 67 points) : 160 px de large, faite par
+ * `scripts/make-small-gravures.cjs` ; la grande gravure reste pour sa planche.
+ */
+export function heroMedalImage(hero: HeroId): string {
+  return `/heros/medaillon/${hero}.webp`;
+}
+
 /** La capsule d'œufs, fermée ou ouverte : le coffre des héros. */
 export function capsuleImage(open: boolean): string {
   return open ? "/heros/capsule-oeufs-ouverte.webp" : "/heros/capsule-oeufs.webp";
