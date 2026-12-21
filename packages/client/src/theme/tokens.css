@@ -183,9 +183,9 @@
   --dur-victory: 1.2s; /* une victoire, une évolution exprimée */
   --dur-tuto-breath: 1.6s; /* le cadre du tuto qui respire, aller puis retour (ADR 0092) */
   --dur-tuto-swim: 0.7s; /* le guide du tuto touché, qui file en laissant trois bulles (ADR 0137) */
-  --dur-shiver: 0.7s; /* votre cellule touchée qui frissonne (ADR 0140) */
-  --dur-float: 6.5s; /* un organite qui flotte dans l’eau de la lame (ADR 0140) */
-  --dur-aim: 1.8s; /* l’anneau du prochain pas qui respire (ADR 0140) */
+  --dur-shiver: 0.7s; /* votre cellule touchée qui frissonne (ADR 0151) */
+  --dur-float: 6.5s; /* un organite qui flotte dans l’eau de la lame (ADR 0151) */
+  --dur-aim: 1.8s; /* l’anneau du prochain pas qui respire (ADR 0151) */
   --dur-descent: 0.9s; /* un palier de la descente, à l’arrivée (ADR 0147) */
   --ease-enter: cubic-bezier(0, 0, 0.2, 1);
   --ease-natural: cubic-bezier(0.2, 0.6, 0.3, 1);
@@ -204,7 +204,7 @@
   --dur-loss: 0.9s;
   --dur-story: 6s; /* une image d’un récit, le temps de la lire (ADR 0144) */
 
-  /* La lame (ADR 0134, 0140) : une eau sombre, la nuit de la charte un peu teintée de mer, plus
+  /* La lame (ADR 0134, 0151) : une eau sombre, la nuit de la charte un peu teintée de mer, plus
      claire au milieu, où vit la cellule. Ni verre, ni grille, ni lumière claire : le propriétaire a
      préféré le fond aquatique sombre, sans le quadrillage (19/12/2026). Le fond choisi par le joueur
      est une coloration de laboratoire posée par-dessus (sans, violet de Gram, bleu de méthylène,

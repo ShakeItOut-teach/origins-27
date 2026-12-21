@@ -115,7 +115,7 @@ describe("ce que montre l'onglet Cellule (ADR 0134)", () => {
   });
 });
 
-describe("l'astuce de l'appui long (ADR 0137, règle F-19)", () => {
+describe("l'astuce de l'appui long (ADR 0150, règle F-19)", () => {
   it("absente, abîmée ou d'une autre forme : rien n'est fait, l'astuce se montre", () => {
     for (const saved of [undefined, "{", "null", "[1]", JSON.stringify({ lift: "oui" })]) {
       const tip = readSlideTip(shelf(saved === undefined ? {} : { [SLIDE_TIP_KEY]: saved }));
@@ -141,7 +141,7 @@ describe("l'astuce de l'appui long (ADR 0137, règle F-19)", () => {
   });
 });
 
-describe("la matière de la lame (ADR 0140)", () => {
+describe("la matière de la lame (ADR 0151)", () => {
   it("le fond choisi est le jeton de sa coloration, sur la lame comme sur sa pastille", () => {
     for (const stain of STAINS) {
       expect(stainOf(stain)).toEqual({ "--slide-stain": `var(--slide-${stain})` });

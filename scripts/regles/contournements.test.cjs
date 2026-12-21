@@ -208,3 +208,15 @@ test("C-01 : le code du jeu n'admet qu'une liste fermée de fichiers", () => {
   assert.equal(dans("packages/client/src/vite-env.d.ts"), 0);
   assert.equal(dans("packages/client/public/manifest.webmanifest"), 0);
 });
+
+test("C-15 : deux ADR ne portent jamais le même numéro (un renvoi « ADR 0137 » doit viser un seul texte)", () => {
+  const dossier = require("node:path").resolve(__dirname, "..", "..", "docs", "adr");
+  const numeros = new Map();
+  for (const nom of require("node:fs").readdirSync(dossier)) {
+    const numero = /^(\d{4})-/.exec(nom)?.[1];
+    if (numero === undefined) continue;
+    numeros.set(numero, [...(numeros.get(numero) ?? []), nom]);
+  }
+  const doubles = [...numeros.values()].filter((noms) => noms.length > 1);
+  assert.deepEqual(doubles, []);
+});

@@ -28,7 +28,7 @@ function harness() {
   };
 }
 
-describe("l'appui long (ADR 0137)", () => {
+describe("l'appui long (ADR 0150)", () => {
   it("attend le temps qui montre le nom d'une icône, un peu moins d'une demi-seconde", () => {
     const { press, asked } = harness();
     press.down(10, 10);

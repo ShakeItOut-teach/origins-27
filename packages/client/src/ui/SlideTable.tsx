@@ -66,7 +66,7 @@ interface TileProps {
  * Une case de la grille : le médaillon et son pictogramme, le niveau sur sa pastille (G-06), le
  * nom dessous. En chantier : le pictogramme pâle s'encre de bas en haut, le minuteur à la place du
  * niveau (G-07) ; la file au coin, son icône et « +2 » (G-60) ; ce qui est possible maintenant, la marque « + » à
- * l'autre coin (G-07, ADR 0137). Pas encore bâti : pâle, cerclé de pointillés.
+ * l'autre coin (G-07, ADR 0150). Pas encore bâti : pâle, cerclé de pointillés.
  */
 function SlideTile({ lang, facts, hold, trigger, onPick, Glyph }: TileProps) {
   const { slot, timer, progress, ready } = facts;
@@ -107,7 +107,7 @@ function SlideTile({ lang, facts, hold, trigger, onPick, Glyph }: TileProps) {
 }
 
 /**
- * Le tableau de la Cellule (ADR 0137, 0140) : tous les organites d'un coup d'œil, en une grille d'icônes
+ * Le tableau de la Cellule (ADR 0150, 0151) : tous les organites d'un coup d'œil, en une grille d'icônes
  * qui tient sur un écran de téléphone sans défiler (quatre colonnes). Rien ne s'y fait qu'on ne
  * fasse sur la lame : toucher une case mène au même endroit que toucher l'organite ; un appui long
  * sur le noyau ouvre son menu ; « Voir la lame » ramène la cellule.

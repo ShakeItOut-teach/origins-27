@@ -1,5 +1,5 @@
 /*
- * Votre cellule au centre de la lame (ADR 0140) : le dessin du jeu, qui respire de lui-même.
+ * Votre cellule au centre de la lame (ADR 0151) : le dessin du jeu, qui respire de lui-même.
  * Touchée, elle frissonne : elle penche de 2° d'un côté puis de l'autre, une fois ; seule la
  * transformation bouge (G-54), rien ne grossit (G-52).
  */

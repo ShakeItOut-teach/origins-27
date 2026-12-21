@@ -16,7 +16,7 @@ import type { HoldHandlers } from "../game/useHold";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { SlideTable } from "./SlideTable";
 
-/** La grille du tableau (ADR 0137) : une case par organite ouvert, tout d'un coup d'œil. */
+/** La grille du tableau (ADR 0150) : une case par organite ouvert, tout d'un coup d'œil. */
 const NOW = Date.UTC(2026, 11, 19, 9, 0);
 const RICH = { sugar: 1e7 * MICRO, bricks: 1e7 * MICRO, proteins: 1e7 * MICRO } as const;
 const TABLE_TIER = elementTier(TABLE_OPENS_WITH);
@@ -76,7 +76,7 @@ const read = (name: string): string =>
 const tile = (markup: string, id: string): string =>
   new RegExp(`<button[^>]*data-testid="table-${id}"[\\s\\S]*?</button>`).exec(markup)?.[0] ?? "";
 
-describe("le tableau en grille d'icônes (ADR 0137)", () => {
+describe("le tableau en grille d'icônes (ADR 0150)", () => {
   it("une case par organite ouvert, ni plus ni moins ; plus de lignes de sommaire", () => {
     const state = player();
     const markup = grid(state);

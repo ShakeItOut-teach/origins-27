@@ -73,7 +73,7 @@ import { UPDATE_GESTURES } from "./updates";
  * La lame de la Cellule (ADR 0134) : `slideArrange`, le mode Arranger ouvert ; `slideMove`, un
  * organite déplacé (glissé, posé sur une place libre ou aux flèches) ; `slideWash`, le lavis d'un
  * organite changé ; `slideStain`, le fond de la lame changé ; `cellTable`, la vue Tableau ouverte ;
- * `nextStep`, la carte du prochain pas touchée. L'appui long (ADR 0137) : `slideLift`, un organite
+ * `nextStep`, la carte du prochain pas touchée. L'appui long (ADR 0150) : `slideLift`, un organite
  * soulevé pour être glissé ; `nucleusMenu`, le menu du noyau ouvert ; puis chaque entrée choisie :
  * `cellTable` (« Voir en tableau », le nom d'avant gardé), `menuSlide`, `menuColors`, `menuStain`,
  * `menuReset` ; `slideFromTable`, « Voir la lame » touché dans le tableau. `slideArrange` n'est plus

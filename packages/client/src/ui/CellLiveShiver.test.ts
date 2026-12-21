@@ -13,7 +13,7 @@ vi.mock("react", async (original) => ({
 }));
 
 describe("le frisson de la cellule", () => {
-  it("seule la fin de son frisson l'arrête, pas le fondu d'un enfant (ADR 0140)", () => {
+  it("seule la fin de son frisson l'arrête, pas le fondu d'un enfant (ADR 0151)", () => {
     const state = createPlayer(3, 0, 1000);
     const root = CellLive({
       state,

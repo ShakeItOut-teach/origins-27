@@ -1,5 +1,5 @@
 /**
- * Soulever un organite et le glisser sur la lame (ADR 0137) : un appui long le soulève (une courte
+ * Soulever un organite et le glisser sur la lame (ADR 0150) : un appui long le soulève (une courte
  * vibration le dit, s'il y en a une), puis il suit le doigt et s'aimante, lâché, à la case la plus
  * proche (`nearestSpot`). Un doigt qui bouge avant la fin de l'appui fait défiler la page ; un
  * doigt levé avant est un simple toucher. Le glisser n'est jamais le seul chemin (G-19) : les

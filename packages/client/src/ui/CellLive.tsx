@@ -16,7 +16,7 @@ interface Props {
 }
 
 /**
- * Votre cellule, au centre de la lame (ADR 0140) : la cellule dessinée par le jeu, à votre teinte,
+ * Votre cellule, au centre de la lame (ADR 0151) : la cellule dessinée par le jeu, à votre teinte,
  * que le propriétaire a préférée à la gravure (19/12/2026). Elle respire (`cell/draw.ts`) ; touchée,
  * elle récolte et frissonne, une fois. « Réduire les animations » coupe le frisson (bloc universel
  * de `theme/app.css`) et fige le dessin (G-53).

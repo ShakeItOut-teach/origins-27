@@ -112,7 +112,7 @@ describe("arranger la lame", () => {
   });
 });
 
-describe("toucher et flèches sur la lame (ADR 0137, G-19)", () => {
+describe("toucher et flèches sur la lame (ADR 0150, G-19)", () => {
   it("l'organite touché s'ouvre ; pendant le réglage des couleurs, il est choisi puis lâché", () => {
     expect(slideTouch(false, null, "cilia")).toEqual({ kind: "open", id: "cilia" });
     expect(slideTouch(false, "cilia", "cilia")).toEqual({ kind: "open", id: "cilia" });

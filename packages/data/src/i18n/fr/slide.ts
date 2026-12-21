@@ -1,4 +1,4 @@
-/** Textes français : la lame de la cellule, son menu du noyau, son tableau et le prochain pas (ADR 0134, 0137). */
+/** Textes français : la lame de la cellule, son menu du noyau, son tableau et le prochain pas (ADR 0134, 0150). */
 export const frSlide = {
   "slide.label": "La lame de votre cellule",
   "slide.scale": "10\u00A0µm",

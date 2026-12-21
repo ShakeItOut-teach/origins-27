@@ -21,7 +21,7 @@ const render = (panel: SlidePanel): string =>
     }),
   );
 
-/** Les réglages ouverts depuis le menu du noyau (ADR 0137) : la bonne phrase, la croix qui ferme. */
+/** Les réglages ouverts depuis le menu du noyau (ADR 0150) : la bonne phrase, la croix qui ferme. */
 describe("les réglages de la lame", () => {
   it("le fond : sa phrase et la croix", () => {
     const html = render("stain");

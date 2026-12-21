@@ -1,5 +1,5 @@
 /**
- * L'appui long d'un bouton (ADR 0137) : le noyau qui ouvre son menu. Le doigt gardé sur place
+ * L'appui long d'un bouton (ADR 0150) : le noyau qui ouvre son menu. Le doigt gardé sur place
  * l'ouvre ; le clic droit et la touche Menu du clavier (ou Maj+F10) l'ouvrent aussi, sans
  * attendre : le menu n'est jamais derrière le seul appui long (G-19). Un toucher court garde son
  * effet ; le clic qui suit un appui long, lui, n'ouvre rien.

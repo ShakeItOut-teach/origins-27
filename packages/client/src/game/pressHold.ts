@@ -1,5 +1,5 @@
 /**
- * L'appui long sur la lame (ADR 0137) : un doigt gardé sur place un peu moins d'une demi-seconde
+ * L'appui long sur la lame (ADR 0150) : un doigt gardé sur place un peu moins d'une demi-seconde
  * soulève un organite, ou ouvre le menu du noyau. Un doigt qui bouge avant reste un défilement de
  * la page ; un doigt levé avant reste un toucher. Le clic qui suit un appui long n'ouvre rien.
  * Sans React et sans minuterie à lui : l'attente est passée, pour que les essais n'attendent pas.

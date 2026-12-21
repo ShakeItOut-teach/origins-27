@@ -59,12 +59,12 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
    y en a dans sa zone. Le tableau liste toutes les cibles (`TABLE_LIMITS`), triées par trajet ou
    par garde, avec ce que donnerait toute l'armée. Une ligne d'astuce dit le geste tant qu'il n'a
    pas servi (G-19). La vue choisie est retenue sur l'appareil (`o27.coupe.v1`, F-19).
-9. **Les zones sont une eau sombre, comme la lame** (ADR 0140, réponse du propriétaire du
+9. **Les zones sont une eau sombre, comme la lame** (ADR 0151, réponse du propriétaire du
    19/12/2026 : « le fond type aquatique sombre ») : une marche par zone (`--cut-water-0..4`), des
    Abysses presque noires à la Zone éclairée, puis la terre ferme, sombre et chaude, jamais un
    dégradé lisse (G-29) ; tout ce qui se lit est sur une étiquette (`--cut-pill`). Votre cellule y
    est la cellule en petit, une membrane et un noyau de votre teinte dans l'anneau signature
-   (`game/cutCell.ts`), puisque sa gravure a été refusée (ADR 0140). Le propriétaire l'a validée
+   (`game/cutCell.ts`), puisque sa gravure a été refusée (ADR 0151). Le propriétaire l'a validée
    le 20/12/2026 : « oui ». Les boutons de la carte sont
    au trait (`ui/LineIcon.tsx` : `cell`, `rise`, `route`, `defense`, `zoomIn`, `zoomOut`,
    `cycle`, `goto`, `help`) : l'écart G-01 des boutons gravés de la goutte et de l'océan est soldé.

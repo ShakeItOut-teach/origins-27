@@ -1,4 +1,4 @@
-/* Le nuancier (ADR 0075, 0140) : six pastilles de couleur, mates, unies, sur une ligne. */
+/* Le nuancier (ADR 0075, 0151) : six pastilles de couleur, mates, unies, sur une ligne. */
 .pigments {
   display: flex;
   flex-direction: column;

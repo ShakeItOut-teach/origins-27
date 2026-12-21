@@ -37,7 +37,7 @@ function surroundings() {
   return { around, fire, fireOn, count };
 }
 
-describe("le menu du noyau se ferme quand on fait autre chose (ADR 0137)", () => {
+describe("le menu du noyau se ferme quand on fait autre chose (ADR 0150)", () => {
   it("un toucher ailleurs le ferme ; un toucher sur lui, non", () => {
     const { around, fire } = surroundings();
     let closed = 0;

@@ -27,7 +27,7 @@ import { SlideOrganelle } from "./SlideOrganelle";
 import { SlideTable } from "./SlideTable";
 
 /**
- * La lame de la cellule (ADR 0134, 0140) : la cellule dessinée au milieu, les organites gravés
+ * La lame de la cellule (ADR 0134, 0151) : la cellule dessinée au milieu, les organites gravés
  * autour, leur niveau visible ; la lame est là dès le premier toucher, les organites la rejoignent
  * à leur palier ; ailleurs que sur la Cellule, elle est cachée sans être retirée.
  */
@@ -110,7 +110,7 @@ afterEach(() => {
 const SLOTS_TIER = elementTier("buildSlots");
 
 describe("la lame de la cellule (ADR 0134)", () => {
-  it("dès le premier toucher, la lame et la cellule au milieu ; les organites attendent leur palier (ADR 0140)", () => {
+  it("dès le premier toucher, la lame et la cellule au milieu ; les organites attendent leur palier (ADR 0151)", () => {
     const tier = SLOTS_TIER - 1;
     const state = player(tier);
     const markup = stage(state);
@@ -127,7 +127,7 @@ describe("la lame de la cellule (ADR 0134)", () => {
     expect(markup).toContain("--slide-stain:var(--slide-plain)");
   });
 
-  it("la cellule vivante au milieu de la lame, son étiquette ; ni bouton Arranger, ni bascule (ADR 0137)", () => {
+  it("la cellule vivante au milieu de la lame, son étiquette ; ni bouton Arranger, ni bascule (ADR 0150)", () => {
     const state = player(SLOTS_TIER);
     const markup = stage(state);
     expect(markup).toMatch(/data-testid="slide"[\s\S]*data-testid="the-cell"/);
@@ -148,7 +148,7 @@ describe("la lame de la cellule (ADR 0134)", () => {
     expect(stage(player(tierOf(ARRANGE_OPENS_WITH)))).toContain("Gardez le doigt sur un organite");
   });
 
-  it("l'échelle « 10 µm » est au bout de la légende « Fig. 1 », sous la lame (ADR 0137, 0140)", () => {
+  it("l'échelle « 10 µm » est au bout de la légende « Fig. 1 », sous la lame (ADR 0150, 0151)", () => {
     const markup = stage(player(SLOTS_TIER));
     expect(markup).toContain(
       'data-testid="cell-caption">Fig. 1. — Votre cellule, vue au microscope. · <span class="cell-scale">10\u00A0µm</span></p>',

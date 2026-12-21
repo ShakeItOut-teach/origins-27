@@ -21,7 +21,7 @@ Le 18/12/2026, devant la première mise en ligne de la refonte (ADR 0134), le pr
 
 > « Ne mélange pas les styles »
 
-Puis, pendant le chantier de la lame (ADR 0137) :
+Puis, pendant le chantier de la lame (ADR 0150) :
 
 > « faut que tout ce que l'on fait soit épuré »
 
@@ -38,7 +38,7 @@ matin, il a écrit, mot pour mot :
 > carte, les icones, les fonctionnement plus simples expliqués, les coffres et le héros, là ya un
 > mélange entre l'ancien et le nouveau c'est très laid. Les couleurs aussi. »
 
-Les organites détourés et l'échelle « 10 µm » sont traités par l'ADR 0137 ; la carte, les héros,
+Les organites détourés et l'échelle « 10 µm » sont traités par l'ADR 0150 ; la carte, les héros,
 les coffres et les récits par les lots suivants. Cet ADR pose la charte et le cadre de l'écran,
 pour que tout le jeu change d'un coup et que les lots suivants partent d'elle.
 
@@ -126,7 +126,7 @@ texte secondaire 7,0, le corail 6,8, le vert 8,7, l'or 10,4 ; tous au-dessus de 
 - **G-06** : l'étiquette est une pilule ; au rang 5, le texte clair et le chiffre sombre.
 - **G-10, G-11, G-12** : le bouton principal est la pilule blanche ; le texte des boutons passe à
   15 px.
-- **G-19** : reprise telle que l'ADR 0137 l'a écrite (l'appui long sur la lame et le noyau).
+- **G-19** : reprise telle que l'ADR 0150 l'a écrite (l'appui long sur la lame et le noyau).
 - **G-27** : la nuit pour l'interface, la planche noire pour ce qui vit ; plus de papier.
 - **G-39, G-41, G-43** : les polices et graisses ci-dessus.
 - **G-45, G-46, G-47, G-49** : les coins des jetons, un seul filet, une seule ombre, jamais un
@@ -168,7 +168,7 @@ les portes de Plus arrivent. Le code reste à 349,3 Ko (plafond 375). Aucun plaf
   `ui/InfoRail.test.ts`, `ui/WorldControls.test.ts`, `game/tutorialReveal.test.ts` (l'en-tête sans
   la rangée), les tests des glyphes (la porte Plus n'a pas d'icône gravée) ; retirés :
   `ui/RubricBar.test.ts`, `game/taps.test.ts`, `game/useRoom.test.ts`.
-- Reste à faire, dans les lots suivants : la cellule et la lame en v3 (avec l'ADR 0137), la carte
+- Reste à faire, dans les lots suivants : la cellule et la lame en v3 (avec l'ADR 0150), la carte
   au code PVE, PVP et alliés, l'écran des héros et des coffres aux couleurs de rareté, les récits ;
   retirer les anciens noms de jetons et les icônes gravées d'interface à mesure ; la page de
   présentation et le film.

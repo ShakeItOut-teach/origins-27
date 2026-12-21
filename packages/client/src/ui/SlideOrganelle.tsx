@@ -20,7 +20,7 @@ interface Props {
   readonly progress: number | null;
   readonly wash: PigmentId | undefined;
   readonly timers: boolean;
-  /** Visé par le prochain pas : l'anneau signature et son nom (ADR 0140). */
+  /** Visé par le prochain pas : l'anneau signature et son nom (ADR 0151). */
   readonly aimed: boolean;
   /** Où il en est de sa flottaison, de 0 à 1 : chacun à son rythme. */
   readonly pace: number;
@@ -53,8 +53,8 @@ function placed(props: Props): CSSProperties {
 }
 
 /**
- * Un organite posé sur la lame (ADR 0134, 0140) : sa gravure détourée flotte dans l'eau, à son
- * rythme, sans médaillon (ADR 0137) ; sa couleur au choix du joueur, ses pastilles (ui/SlotMarks), qui
+ * Un organite posé sur la lame (ADR 0134, 0151) : sa gravure détourée flotte dans l'eau, à son
+ * rythme, sans médaillon (ADR 0150) ; sa couleur au choix du joueur, ses pastilles (ui/SlotMarks), qui
  * ne bougent pas avec lui (G-51) : son niveau, toujours (G-06). Pas encore bâti : son esquisse pâle, cerclée de
  * pointillés. En chantier : l'encre monte dans l'esquisse au rythme du minuteur, sans trait au
  * bord (« le chantier vivant »), le minuteur dessous, le niveau

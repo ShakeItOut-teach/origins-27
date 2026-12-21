@@ -24,7 +24,7 @@ function button() {
   return { node, listeners, options, touch };
 }
 
-describe("le doigt qui glisse un organite soulevé ne fait pas défiler la page (ADR 0137)", () => {
+describe("le doigt qui glisse un organite soulevé ne fait pas défiler la page (ADR 0150)", () => {
   it("soulevé, le glissement est retenu ; posé, la page défile", () => {
     let lifted = false;
     const { node, touch, options } = button();

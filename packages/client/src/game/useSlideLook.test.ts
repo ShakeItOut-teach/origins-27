@@ -72,7 +72,7 @@ describe("les choix de la lame gardés sur l'appareil (ADR 0134, règle F-19)", 
   });
 });
 
-describe("l'astuce de l'appui long, gardée sur l'appareil (ADR 0137)", () => {
+describe("l'astuce de l'appui long, gardée sur l'appareil (ADR 0150)", () => {
   /** Le hook dans un rendu : ce qu'il lit, puis ce qu'il montre après un appui long noté. */
   function tipSeen(done: keyof SlideTip): SlideTip[] {
     const values: SlideTip[] = [];

@@ -1,5 +1,5 @@
 /**
- * Les choix de la lame, gardés sur l'appareil (ADR 0134, 0137, règle F-19) : la disposition, la
+ * Les choix de la lame, gardés sur l'appareil (ADR 0134, 0150, règle F-19) : la disposition, la
  * couleur de chaque organite, le fond de la lame, la vue de la Cellule, et l'astuce de l'appui long. Un appareil qui refuse d'écrire
  * garde le choix le temps de l'ouverture.
  */

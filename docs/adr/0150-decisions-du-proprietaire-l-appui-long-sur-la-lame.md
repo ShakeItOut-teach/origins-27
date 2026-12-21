@@ -1,4 +1,4 @@
-# ADR 0137 — Décisions du propriétaire : l'appui long sur la lame, le menu du noyau, le tableau en grille
+# ADR 0150 — Décisions du propriétaire : l'appui long sur la lame, le menu du noyau, le tableau en grille
 
 Date : 2026-12-19 · État : acceptée (demandes et réponses du propriétaire du 19/12/2026,
 rapportées par la session de coordination).
@@ -6,7 +6,7 @@ Modifie l'ADR 0134 : le point 2 (le trait de plume du chantier vivant, le médai
 la gravure, l'échelle dans la cellule), le point 3 (Arranger), le point 4 (la bascule Lame ⇄
 Tableau et le tableau en lignes), le point 6 (les paliers, gardés) et le point 8 (les gestes
 comptés). Change la règle G-19 de la charte (plus bas).
-Modifiée par l'ADR 0140 (la Cellule en v3) : le double filet couleur d'os de l'organite soulevé ou
+Modifiée par l'ADR 0151 (la Cellule en v3) : le double filet couleur d'os de l'organite soulevé ou
 choisi devient un seul anneau à l'accent (G-46) ; l'encre du chantier monte de bas en haut.
 
 ## Contexte
@@ -155,7 +155,7 @@ lettres, un appui long qui déplace et un appui long qui ouvre un menu. La règl
 
 > **G-19 — Jamais une action qu'on ne trouve que par un geste caché** (appui long, glisser, double
 > toucher). L'appui long montre le nom d'une icône ; sur la lame seulement, il soulève un organite
-> et, sur le noyau, ouvre le menu de la lame (ADR 0137). Là, une ligne sous la lame l'explique tant
+> et, sur le noyau, ouvre le menu de la lame (ADR 0150). Là, une ligne sous la lame l'explique tant
 > qu'il n'a pas servi, et le clavier y mène aussi (les flèches, la touche Menu). — _Gardien._
 
 La charte v3 (`docs/identite/charte.md`, partie 13, ADR 0138) a repris cette règle telle qu'écrite
@@ -191,4 +191,4 @@ de `theme/app.css` avec la charte v3.
   (la grille), `ui/Slide.test.ts` (ni Arranger ni bascule, l'astuce, l'échelle).
 - Fait depuis : la règle G-19 dans la charte (ADR 0138) ; la règle `.scale-bar` retirée de
   `theme/app.css`. L'habillage v3 de la lame, du menu, des réglages et de la grille, et leurs
-  captures (F-10), viennent avec l'ADR 0140 (la Cellule en v3).
+  captures (F-10), viennent avec l'ADR 0151 (la Cellule en v3).

@@ -142,7 +142,7 @@ fait (§ 7), jamais à l'interface.
 | Étiquette             | Petite pilule au filet, chiffres en Plex Mono (« Niv. 2 »).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Bande de l'attaque    | Une attaque annoncée (ADR 0102) : une rangée sous les pastilles, sur chaque écran. Panneau bordé d'un filet corail, l'icône d'alerte au trait en corail, « Une attaque approche », le temps qui reste en Plex Mono. Un toucher ouvre l'océan centré sur la cellule et sa fiche.                                                                                                                                                                                                                                                                       |
 | Focus                 | Au clavier, un contour de 2 px en accent (`--accent`), décalé de 2 px.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| Lame                  | Là où vit la cellule (ADR 0140) : une eau sombre (`--slide-water`), bordée d'un seul filet, sans verre ni grille. Dessus, le nom latin de l'espèce en italique, la zone en capitales serrées. Au milieu, la cellule dessinée par le jeu ; autour, les organites détourés. Dessous, sa légende : « Fig. 1. — Votre cellule, vue au microscope. · 10 µm ».                                                                                                                                                                                              |
+| Lame                  | Là où vit la cellule (ADR 0151) : une eau sombre (`--slide-water`), bordée d'un seul filet, sans verre ni grille. Dessus, le nom latin de l'espèce en italique, la zone en capitales serrées. Au milieu, la cellule dessinée par le jeu ; autour, les organites détourés. Dessous, sa légende : « Fig. 1. — Votre cellule, vue au microscope. · 10 µm ».                                                                                                                                                                                              |
 | Coupe de l'océan      | La carte (ADR 0143) : l'océan vu en coupe, une zone sous l'autre, chacune une eau sombre de son palier (`--cut-water-*`). Les êtres sont des gravures dans l'anneau de leur couleur (§ 3) ; ce qui s'y lit est une étiquette (`--cut-pill`). Ni disque, ni couronne graduée, ni double filet.                                                                                                                                                                                                                                                         |
 
 ## 7. Illustration : le monde gravé
@@ -161,7 +161,7 @@ les planches d'APEX du film, et le coffre champignon)
 suit les règles de dessin qui suivent. Elles ne touchent jamais l'interface (parties 3 à 6), et
 la planche noire autour des dessins est un reste de l'Atlas, écart compté jusqu'au lot qui refait
 chaque vue. Le coffre champignon reste la scène des coffres de récompense et du cadeau d'alliance
-(ADR 0139) : sa planche noire est un écart voulu, que la charte garde. La cellule vit sur la lame (§ 6, ADR 0140), la carte
+(ADR 0139) : sa planche noire est un écart voulu, que la charte garde. La cellule vit sur la lame (§ 6, ADR 0151), la carte
 est la coupe de l'océan (§ 6, ADR 0143). Dans l'ordre où le code dessine :
 
 1. **Le trait d'ombre** : la forme en encre, décalée de 2 px vers le bas à droite.
@@ -305,14 +305,14 @@ figure est nettoyée : fond retiré, liserés de couleur effacés sur le bord, r
 points en WebP, dans `packages/client/public/figures/`. Elle n'est chargée qu'à l'ouverture de
 sa page, jamais au premier chargement (règle F-15). La cellule du jeu, elle, reste toujours
 dessinée en direct : une image ne la remplace jamais (le propriétaire, le 19/12/2026 : « je
-préfère l'ancienne cellule que celle proposée » ; ADR 0140).
+préfère l'ancienne cellule que celle proposée » ; ADR 0151).
 
-**La cellule du joueur sur la lame** (ADR 0140). Au centre de la lame, sur les 4 × 4 cases du
+**La cellule du joueur sur la lame** (ADR 0151). Au centre de la lame, sur les 4 × 4 cases du
 milieu, la cellule dessinée par le jeu (`cell/draw.ts`), à la teinte du joueur, sans cercle
 gradué autour (§ 2). Elle respire, ses cils ondulent ; touchée, elle récolte et frissonne, une fois
 (`ui/CellLive.tsx`).
 
-**La lame elle-même** (ADR 0140) : une eau sombre (`--slide-water`), la nuit de la charte teintée
+**La lame elle-même** (ADR 0151) : une eau sombre (`--slide-water`), la nuit de la charte teintée
 de mer, un peu plus claire au milieu ; le propriétaire l'a préférée à la lame claire, et a écarté
 le quadrillage (« le quadrillage n'est qu'une surcouche du fond pas fofolle »). Ni verre, ni
 biseau, ni grille : un seul filet la borde. Le fond choisi par le joueur est une coloration de
@@ -391,9 +391,9 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
   | Une victoire                     | 1,2 s  | `--dur-victory`     | la note paraît, bordée de son seul filet vert, puis le texte paraît                                                                             |
   | Le cadre d'un tuto qui respire   | 1,6 s  | `--dur-tuto-breath` | le cadre du tuto pâlit puis revient, sans fin, sans grossir (ADR 0092)                                                                          |
   | Le guide d’un tuto touché        | 0,7 s  | `--dur-tuto-swim`   | la petite bactérie gravée bat du flagelle de 12° d’un côté puis de l’autre et file en pâlissant ; trois bulles montent derrière elle (ADR 0137) |
-  | La cellule touchée qui frissonne | 0,7 s  | `--dur-shiver`      | elle penche de 2° d'un côté, puis de l'autre, et se repose, une fois (ADR 0140)                                                                 |
-  | Un organite qui flotte           | 6,5 s  | `--dur-float`       | sa gravure glisse de 2 points et tourne d'un degré, chacun à son rythme, sans fin (ADR 0140)                                                    |
-  | L'anneau du prochain pas         | 1,8 s  | `--dur-aim`         | l'anneau signature de l'organite visé pâlit puis revient, sans fin (ADR 0140)                                                                   |
+  | La cellule touchée qui frissonne | 0,7 s  | `--dur-shiver`      | elle penche de 2° d'un côté, puis de l'autre, et se repose, une fois (ADR 0151)                                                                 |
+  | Un organite qui flotte           | 6,5 s  | `--dur-float`       | sa gravure glisse de 2 points et tourne d'un degré, chacun à son rythme, sans fin (ADR 0151)                                                    |
+  | L'anneau du prochain pas         | 1,8 s  | `--dur-aim`         | l'anneau signature de l'organite visé pâlit puis revient, sans fin (ADR 0151)                                                                   |
   | Un palier de la descente         | 0,9 s  | `--dur-descent`     | à l'arrivée, l'eau glisse d'une zone à la suivante, puis la profondeur paraît (ADR 0147)                                                        |
   | Des cils qui battent             | 0,42 s | `--dur-beat`        | une couronne de cils d'une cellule fille bascule de 9°, et revient (ADR 0107)                                                                   |
   | Un coup de fouet ou de patte     | 0,9 s  | `--dur-stroke`      | un flagelle, une queue, une patte bat de 12° d'un côté puis de l'autre                                                                          |
@@ -468,7 +468,7 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
 | En-tête et pastilles                   | `packages/client/src/ui/Counters.tsx`, `ui/SeasonDay.tsx`                                              |
 | Barre des onglets et portes de Plus    | `packages/client/src/ui/TabBar.tsx`, `ui/MoreDoors.tsx`, `game/tabs.ts`                                |
 | Figures gravées des pages              | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)              |
-| Dessin de la cellule dans le jeu       | `packages/client/src/cell/draw.ts`, sur la lame par `ui/CellLive.tsx` (ADR 0140) ; `cell/oceanLife.ts` |
+| Dessin de la cellule dans le jeu       | `packages/client/src/cell/draw.ts`, sur la lame par `ui/CellLive.tsx` (ADR 0151) ; `cell/oceanLife.ts` |
 | Dessin des cartes dans le jeu          | `packages/client/src/ui/OceanCut.tsx`, `ui/CutLame.tsx`, réglés par les `game/cut*.ts` (ADR 0143)      |
 | Teintes de la planche noire (PixiJS)   | `packages/client/src/cell/plate.ts`                                                                    |
 | Pictogrammes des organites             | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                          |
@@ -589,10 +589,10 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   propriétaire : « Oui, à côté »). — _Machine (`ui/TroopGlyph.test.ts`) ; Gardien._
 - **G-07 — Toujours les mêmes états, dits de la même façon.** Actif ou choisi : le fond se lève
   (`--raised`) et l'icône passe à l'accent ; sur la planche, le filet passe à l'os ; sur la lame,
-  un seul anneau à l'accent (ADR 0140). Verrouillé : le cadenas au trait et un filet en pointillé.
+  un seul anneau à l'accent (ADR 0151). Verrouillé : le cadenas au trait et un filet en pointillé.
   En cours : le minuteur en Plex Mono ; sur la lame, d'une seule unité (« 12 min »), pour tenir sous
   son organite. Prêt : le point or sur un onglet ; sur une case du tableau de la lame, le « + »
-  sombre sur l'or (ADR 0140). Un état ne se dit jamais par la couleur seule. — _Gardien._
+  sombre sur l'or (ADR 0151). Un état ne se dit jamais par la couleur seule. — _Gardien._
 - **G-08 — Jamais une icône retouchée à la main.** Une icône au trait est dessinée une fois, dans
   `ui/LineIcon.tsx` : grille de 24, trait de 1,5, bouts et angles ronds, sans remplissage, la
   couleur du texte qui la porte. Une gravure garde ses mesures calculées par `engrave.ts`
@@ -665,7 +665,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   avant qu'une autre s'ouvre. — _Gardien._
 - **G-19 — Jamais une action qu'on ne trouve que par un geste caché** (appui long, glisser, double
   toucher). L'appui long montre le nom d'une icône ; il ne fait rien d'autre, sauf à deux endroits.
-  Sur la lame, il soulève un organite et, sur le noyau, ouvre le menu de la lame (ADR 0137) :
+  Sur la lame, il soulève un organite et, sur le noyau, ouvre le menu de la lame (ADR 0150) :
   « Voir en tableau », « Changer les couleurs des organites », « Changer le fond de la lame »,
   « Remettre en place ». Sur la carte (ADR 0143, le propriétaire le 20/12/2026 : « j'aime l'idée
   de l'appuie long ! »), sur votre cellule, il ouvre le menu de la carte (le tableau, la coupe,
@@ -721,7 +721,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 
 - **G-27 — Toujours la nuit, pour l'interface comme pour ce qui vit.** Pages, fiches, fenêtres,
   barres : la nuit et ses panneaux (`--night`, `--panel`, `--raised`), jamais de papier clair. La
-  cellule : sur la lame, une eau sombre (`--slide-water`), sans grille ni verre clair (ADR 0140,
+  cellule : sur la lame, une eau sombre (`--slide-water`), sans grille ni verre clair (ADR 0151,
   réponse du propriétaire). La carte : la coupe de l'océan, chaque zone une eau sombre de son
   palier (`--cut-water-*`), ce qui s'y lit sur une étiquette (`--cut-pill`) (ADR 0143). — _Gardien._
 - **G-28 — Toujours la lumière d'en haut à gauche** : reflet couleur d'os à gauche, ombre portée en

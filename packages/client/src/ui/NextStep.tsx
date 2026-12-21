@@ -19,7 +19,7 @@ interface Props {
 }
 
 /**
- * Le prochain pas (ADR 0134, 0140), en icônes (G-60) : une seule carte sous la lame, bordée du
+ * Le prochain pas (ADR 0134, 0151), en icônes (G-60) : une seule carte sous la lame, bordée du
  * dégradé signature, qui montre l'organite utile à bâtir ou à monter maintenant, l'icône de ce qu'on
  * y fera et le niveau visé, sans flèche que le « ? » aurait à nommer (G-60) : toute la carte est le
  * bouton ; la phrase d'avant est dite aux lecteurs d'écran. Elle ne fait rien

@@ -1,5 +1,5 @@
 /*
- * La lame de microscope (ADR 0134, 0140) : une eau sombre, teintée du fond choisi, bordée d'un seul
+ * La lame de microscope (ADR 0134, 0151) : une eau sombre, teintée du fond choisi, bordée d'un seul
  * filet ; dessus, le nom latin de l'espèce et la zone ; au milieu, la cellule dessinée par le jeu,
  * sur les 4 × 4 cases du centre ; autour, les organites détourés, dans l'eau. Ni verre, ni grille.
  */
@@ -110,7 +110,7 @@
   aspect-ratio: 1;
 }
 
-/* La cellule, sur les cases du milieu (4 × 4), dans l'eau : ni planche ni bord (ADR 0140). */
+/* La cellule, sur les cases du milieu (4 × 4), dans l'eau : ni planche ni bord (ADR 0151). */
 .slide .lens:not(.is-aside) {
   position: absolute;
   top: calc(100% / var(--slide-size));

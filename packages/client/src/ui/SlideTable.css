@@ -1,5 +1,5 @@
 /*
- * Le tableau de la Cellule (ADR 0137, 0140) : une grille d'icônes, quatre par rangée, qui tient sur
+ * Le tableau de la Cellule (ADR 0150, 0151) : une grille d'icônes, quatre par rangée, qui tient sur
  * un téléphone sans défiler. Sur la nuit, sans boîte autour (G-49) : le médaillon levé et son
  * pictogramme, le niveau sur sa pastille, le nom dessous.
  */
@@ -129,7 +129,7 @@
   color: var(--text-soft);
 }
 
-/* Possible maintenant : la marque « + » au coin (G-07, ADR 0137), sombre sur l'or. */
+/* Possible maintenant : la marque « + » au coin (G-07, ADR 0150), sombre sur l'or. */
 .slide-tile-ready {
   top: calc(-1 * var(--space-1));
   left: calc(-1 * var(--space-1));

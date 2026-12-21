@@ -1,5 +1,5 @@
 /*
- * Le menu du noyau (ADR 0137, 0140), chargé à la demande (règle F-15) : un panneau de la nuit posé
+ * Le menu du noyau (ADR 0150, 0151), chargé à la demande (règle F-15) : un panneau de la nuit posé
  * sous le noyau, qui flotte au-dessus de la page (`--float`, G-47) ; ses entrées sont des lignes
  * séparées d'un filet (G-46, G-49), des boutons discrets (`button-quiet`, G-10) au texte de 15 px
  * (G-11). Rien d'autre : ni titre, ni icône.

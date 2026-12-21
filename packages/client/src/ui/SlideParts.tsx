@@ -15,7 +15,7 @@ import type { SlideTools as SlideToolsNow } from "./SlideTools";
 /**
  * Ce qui fait la lame, au-delà de son cadre, se charge à la demande (règle F-15, ADR 0134) : les
  * organites et leurs gravures, les réglages de la lame, le menu du noyau, le tableau, le prochain
- * pas, la file des chantiers (ADR 0134, 0137), le « ? » de sa légende (G-60) ; et, pour la fiche
+ * pas, la file des chantiers (ADR 0134, 0150), le « ? » de sa légende (G-60) ; et, pour la fiche
  * d'un organite, son « ? », son chantier et sa file. Une partie neuve n'en a pas besoin au premier
  * écran. Pendant l'attente, la lame reste là, vide autour de la cellule.
  */

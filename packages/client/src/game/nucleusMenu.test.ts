@@ -19,7 +19,7 @@ import { elementTier } from "./unlock";
 const TIERS = Array.from({ length: 30 }, (_, tier) => tier);
 const tierOf = elementTier;
 
-describe("le menu du noyau (ADR 0137) : ses entrées et leurs paliers", () => {
+describe("le menu du noyau (ADR 0150) : ses entrées et leurs paliers", () => {
   it("avant le palier de l'ancien Arranger, pas de menu du tout", () => {
     const arrange = tierOf(ARRANGE_OPENS_WITH);
     for (const tier of TIERS.filter((one) => one < arrange)) {

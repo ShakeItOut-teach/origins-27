@@ -26,10 +26,10 @@ interface Props {
 }
 
 /**
- * Les réglages de la lame (ADR 0137), ouverts depuis le menu du noyau, sous la lame : la couleur
+ * Les réglages de la lame (ADR 0150), ouverts depuis le menu du noyau, sous la lame : la couleur
  * d'un organite (on le touche sur la lame, puis on prend un des six pigments ou celle d'origine),
  * ou le fond de la lame (une coloration). Le choix se voit tout de suite sur la lame. Un panneau de
- * la nuit posé sous le champ (ADR 0140) : une phrase, la croix qui referme, les choix.
+ * la nuit posé sous le champ (ADR 0151) : une phrase, la croix qui referme, les choix.
  */
 export function SlideTools({ lang, look, panel, picked, onLook, onClose, Picker }: Props) {
   const t = (key: TextKey): string => translate(lang, key);

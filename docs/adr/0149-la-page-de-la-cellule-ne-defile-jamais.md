@@ -2,7 +2,7 @@
 
 Date : 2026-12-20 · État : proposée (branche `refonte-v3-noyau-fixe`, partie de la refonte v3 ;
 jamais seule sur `main`).
-S'appuie sur l'ADR 0137 (l'appui long sur le noyau, son menu, l'astuce sous la lame), l'ADR 0140
+S'appuie sur l'ADR 0150 (l'appui long sur le noyau, son menu, l'astuce sous la lame), l'ADR 0151
 (la Cellule en v3) et la règle G-60 (le « ? » de l'écran).
 
 ## Contexte
@@ -14,7 +14,7 @@ Le 20/12/2026, le propriétaire a rappelé, mot pour mot, à la session de coord
 > « Rappel : pas de défilement possible lorsque l'on est sur la page principale (noyau). Appuie
 > long sur le noyau pour avoir l'option tableau de gestion. »
 
-Le menu de l'appui long existait déjà (ADR 0137). Le défilement, lui, était bien là. Mesuré dans un
+Le menu de l'appui long existait déjà (ADR 0150). Le défilement, lui, était bien là. Mesuré dans un
 navigateur, sur la partie d'essai de l'appareil, au palier 9 : la page faisait 858 px pour 812 au
 téléphone (375 × 812), 993 px pour 800 à l'ordinateur (1280 × 800). Ce qui prenait la place : la
 lame, d'une largeur fixée sans regarder la hauteur ; l'astuce de l'appui long ; la légende

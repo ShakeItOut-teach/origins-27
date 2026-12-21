@@ -37,7 +37,7 @@
   font-style: normal;
 }
 
-/* L'échelle de la cellule, dans sa légende (ADR 0137, 0140) : un trait et sa longueur. */
+/* L'échelle de la cellule, dans sa légende (ADR 0150, 0151) : un trait et sa longueur. */
 .cell-scale {
   border-bottom: 1.5px solid;
   font-family: var(--font-number);

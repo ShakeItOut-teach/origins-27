@@ -10,7 +10,7 @@ import { nextStep } from "../game/slideSteps";
 import { elementTier, isVisible } from "../game/unlock";
 import { CellSlots } from "./CellSlots";
 
-/** Le Noyau, au cœur de la cellule sur la lame (ADR 0140) : son niveau sur une pastille, le menu. */
+/** Le Noyau, au cœur de la cellule sur la lame (ADR 0151) : son niveau sur une pastille, le menu. */
 const NOW = Date.UTC(2026, 11, 19, 9, 0);
 const noop = (): void => undefined;
 

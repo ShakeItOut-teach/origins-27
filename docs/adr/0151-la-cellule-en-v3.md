@@ -1,10 +1,10 @@
-# ADR 0140 — La Cellule en v3
+# ADR 0151 — La Cellule en v3
 
 Date : 2026-12-19 · État : acceptée, sauf trois choix refusés par le propriétaire (la lame claire,
 le stade tiré de la zone, le lavis de la gravure ; § 1 et 2). Demandes et réponses du propriétaire
 du 19/12/2026, rapportées par la session de coordination ; lot Cellule de la refonte totale,
 branche `refonte-v3-cellule`.
-Modifie l'ADR 0137 (le double filet de l'organite soulevé, l'encre du chantier). Change, dans la
+Modifie l'ADR 0150 (le double filet de l'organite soulevé, l'encre du chantier). Change, dans la
 charte v3 (`docs/identite/charte.md`, ADR 0138), les règles G-07, G-27 et G-51 pour la lame, la
 § 6 (la lame), la § 7 (la cellule et la lame) et le tableau des durées de la § 8.
 
@@ -61,7 +61,7 @@ la cellule s'arrête (F-16, `game/liveView.ts`).
 **Le Noyau** reste au cœur de la cellule : un bouton de 48 px, transparent, qui porte « Niv. N » sur
 une étiquette (G-06), le minuteur de son chantier (G-07), « en file » si un autre attend. Un
 toucher mène à sa page ; un appui long, le clic droit ou la touche Menu ouvrent le menu de la lame
-(ADR 0137).
+(ADR 0150).
 
 ### 2. La lame : une eau sombre, sans grille (sa réponse)
 
@@ -100,7 +100,7 @@ ils s'arrêtent (F-16).
   bas, le nom passe au-dessus. Sur la lame cachée, l'anneau s'arrête, comme celui du Noyau sur la
   cellule en petit (F-16).
 - **Choisi ou soulevé : un seul anneau à l'accent** (relecture du gardien, point 7 ; G-46). Le
-  double filet couleur d'os de l'ADR 0137 disparaît. G-07 le dit pour la lame.
+  double filet couleur d'os de l'ADR 0150 disparaît. G-07 le dit pour la lame.
 - Le lavis d'un organite est posé comme celui de la cellule, sans mélange de couleurs.
 
 ### 4. Le menu, les réglages, le tableau, le prochain pas, la file

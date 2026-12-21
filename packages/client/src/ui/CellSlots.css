@@ -1,5 +1,5 @@
 /*
- * Le Noyau, au cœur de la cellule (ADR 0104, 0140) : un bouton de 48 px, transparent, qui porte
+ * Le Noyau, au cœur de la cellule (ADR 0104, 0151) : un bouton de 48 px, transparent, qui porte
  * son niveau sur une pastille au filet, et le minuteur de son chantier ; « en file » au-dessus quand
  * un autre attend ; visé par le prochain pas, l'anneau signature et son nom dessous.
  */
@@ -17,7 +17,7 @@
   background: transparent;
   cursor: pointer;
   touch-action: manipulation;
-  /* L'appui long ouvre le menu (ADR 0137) : ni sélection, ni menu du navigateur. */
+  /* L'appui long ouvre le menu (ADR 0150) : ni sélection, ni menu du navigateur. */
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;

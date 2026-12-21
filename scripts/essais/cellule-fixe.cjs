@@ -206,7 +206,7 @@ async function main() {
     for (const size of SIZES) {
       for (const tier of TIERS) {
         for (const variant of VARIANTS) {
-          // Au palier 0, ni tableau, ni menu, ni « ? » (ADR 0137) : seul le repos s'essaie.
+          // Au palier 0, ni tableau, ni menu, ni « ? » (ADR 0150) : seul le repos s'essaie.
           if (tier === 0 && variant !== "repos") continue;
           const result = await oneCase(browser, size, tier, variant);
           if (result.failures.length > 0) failed += 1;

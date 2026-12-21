@@ -51,7 +51,7 @@ function refocus(after: string | undefined, anchor: HTMLElement, tries = FOCUS_T
 }
 
 /**
- * Le petit menu du noyau (ADR 0137, 0140) : un panneau de la nuit posé sous le noyau, des entrées
+ * Le petit menu du noyau (ADR 0150, 0151) : un panneau de la nuit posé sous le noyau, des entrées
  * en lignes séparées d'un filet. Il se ferme en touchant ailleurs, avec Échap ou Tab, ou par une
  * entrée choisie, et rend alors le focus au noyau (celui de la vue ouverte, si elle change) ; au clavier, les flèches passent d'une entrée à l'autre (rôle `menu`,
  * règle F-11).

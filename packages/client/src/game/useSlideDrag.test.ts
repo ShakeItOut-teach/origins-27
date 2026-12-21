@@ -76,7 +76,7 @@ function harness(enabled = true) {
   return { dragger, shown, dropped, lifted, click, pass: clock.pass };
 }
 
-describe("soulever un organite d'un appui long, puis le glisser (ADR 0137)", () => {
+describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () => {
   it("gridPoint : un point de l'écran, en cases depuis le coin de la lame", () => {
     expect(gridPoint(BOX, 20, 40)).toEqual({ col: 0, row: 0 });
     expect(gridPoint(BOX, 620, 640)).toEqual({ col: SLIDE_SIZE, row: SLIDE_SIZE });

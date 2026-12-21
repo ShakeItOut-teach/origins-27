@@ -49,11 +49,11 @@ const onRing = (slot: SlotLook): slot is SlotLook & { readonly id: Movable } =>
   slot.id !== "nucleus";
 
 /**
- * La lame de microscope (ADR 0134, 0140) : une eau sombre, la cellule dessinée par le jeu au milieu,
+ * La lame de microscope (ADR 0134, 0151) : une eau sombre, la cellule dessinée par le jeu au milieu,
  * ses organites détourés autour ; dessus, le nom latin de l'espèce et la zone. Elle est là dès le premier
  * toucher ; les organites la rejoignent à leur palier. Un appui long
  * soulève un organite, qu'on glisse (il s'aimante à la grille, jamais par-dessus un autre) ; au
- * clavier, les flèches le déplacent (ADR 0137). Les couleurs et le fond se règlent sous la lame,
+ * clavier, les flèches le déplacent (ADR 0150). Les couleurs et le fond se règlent sous la lame,
  * ouverts depuis le menu du noyau.
  */
 export function Slide(props: Props) {
@@ -79,7 +79,7 @@ export function Slide(props: Props) {
     props.onLook({ ...look, layout: placeOn(layout, id, spot) });
   };
   const arrangeable = shown && isVisible(ARRANGE_OPENS_WITH, state.tier);
-  // Un appui long soulève un organite (ADR 0137) ; il est compté (C-17).
+  // Un appui long soulève un organite (ADR 0150) ; il est compté (C-17).
   const { drag, bind, lifting } = useSlideDrag(field, arrangeable, move, () => {
     noteGesture("slideLift");
     props.onLift();

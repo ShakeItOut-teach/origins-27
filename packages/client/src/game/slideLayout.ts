@@ -134,7 +134,7 @@ export function stepSpot(spot: number, direction: 1 | -1): number {
   return (spot + direction + SPOTS.length) % SPOTS.length;
 }
 
-/** Les flèches du clavier : la case suivante, ou la précédente (ADR 0137). */
+/** Les flèches du clavier : la case suivante, ou la précédente (ADR 0150). */
 const ARROWS: Readonly<Record<string, 1 | -1>> = {
   ArrowLeft: -1,
   ArrowRight: 1,

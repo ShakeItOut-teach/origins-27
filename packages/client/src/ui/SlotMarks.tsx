@@ -21,7 +21,7 @@ export function QueueMark(props: {
 }
 
 /**
- * Les pastilles d'un organite, les mêmes sur le Noyau et sur la lame (ADR 0140) : son niveau,
+ * Les pastilles d'un organite, les mêmes sur le Noyau et sur la lame (ADR 0151) : son niveau,
  * toujours (G-06), le minuteur de son chantier (G-07), l'icône de la file et leur nombre si
  * d'autres chantiers attendent (G-60), son nom s'il est visé par le prochain pas. Chaque vue ne
  * fait que les placer, par le préfixe de ses classes (`cell-core`, `slide`).

@@ -22,9 +22,9 @@ interface Props {
 /**
  * Le Noyau, au cœur de la cellule (ADR 0104) : sur la gravure, une pastille porte son niveau
  * (G-06), et le minuteur de son chantier (G-07), et l'icône de la file s'il en attend d'autres (G-60). Visé par
- * le prochain pas, il porte l'anneau signature et son nom (ADR 0140). Les autres organites sont
+ * le prochain pas, il porte l'anneau signature et son nom (ADR 0151). Les autres organites sont
  * posés autour, sur la lame (composant Slide). Un toucher mène à sa page ; un appui long, le clic
- * droit ou la touche Menu ouvrent le menu de la lame (ADR 0137).
+ * droit ou la touche Menu ouvrent le menu de la lame (ADR 0150).
  */
 export function CellSlots({ state, lang, onPick }: Props) {
   const open = useContext(NucleusMenuContext);

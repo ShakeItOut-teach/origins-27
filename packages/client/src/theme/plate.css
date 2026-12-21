@@ -2,7 +2,7 @@
  * La planche noire : la légende de figure posée dessous, et sa place à l'écran.
  */
 
-/* La légende de la figure, sous la lame : « Fig. 1. — … · 10 µm » (ADR 0140). */
+/* La légende de la figure, sous la lame : « Fig. 1. — … · 10 µm » (ADR 0151). */
 .lens-caption {
   max-width: min(89vw, 520px);
   color: var(--text-soft);
@@ -19,7 +19,7 @@
  * que de l'écran : la moitié de la place qui reste une fois comptées la planche, sa légende et
  * 56 px. Sur un écran court, elle commence au moins à `--lens-clear` sous l'en-tête, sur les
  * deux onglets. La bulle d'un repère, posée devant elle, ne la déplace pas. La lame de la cellule
- * (ADR 0140) part du haut, elle aussi : une partie neuve ne la voit pas descendre au milieu.
+ * (ADR 0151) part du haut, elle aussi : une partie neuve ne la voit pas descendre au milieu.
  */
 .page:has(> .lens-cell:not(.is-aside)) {
   justify-content: flex-start;

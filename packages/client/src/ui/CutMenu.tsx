@@ -23,7 +23,7 @@ interface Props {
 
 /**
  * Le menu de la carte, ouvert d'un appui long sur votre cellule (ADR 0143), comme celui du noyau
- * sur la lame (ADR 0137) : la même allure, les mêmes touches. Il se ferme en touchant ailleurs,
+ * sur la lame (ADR 0150) : la même allure, les mêmes touches. Il se ferme en touchant ailleurs,
  * avec Échap ou Tab, et rend alors le focus au bouton qui l'a ouvert.
  */
 export function CutMenu({ lang, state, view, anchor, onChoose, onClose }: Props) {

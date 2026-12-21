@@ -8,10 +8,10 @@ point 1 sur la Cellule (la planche y est plus petite que la goutte, une fois sur
 Complète l'ADR 0130 (une seconde ligne dans la rangée fixe, pour l'alliance). Touche la charte :
 § 2 (le quadrillage), § 3 (les pigments), § 6 (« Onglets », « Planche noire », « Médaillon
 d'organite »), § 7 et § 11 (les gravures des organites) et les règles G-01, G-04, G-05 et G-32,
-chacune dite plus bas avec sa raison. Modifiée par l'ADR 0137 : Arranger et la bascule Lame ⇄
+chacune dite plus bas avec sa raison. Modifiée par l'ADR 0150 : Arranger et la bascule Lame ⇄
 Tableau remplacés par l'appui long (organite, noyau), le tableau en grille d'icônes, le
 chantier sans trait de plume, les gravures détourées, l'échelle sous la lame. Modifiée par
-l'ADR 0140 : la cellule du milieu de la lame est la gravure de son stade, plus dessinée en direct
+l'ADR 0151 : la cellule du milieu de la lame est la gravure de son stade, plus dessinée en direct
 (§ 7 ci-dessous).
 
 ## Contexte
@@ -121,7 +121,7 @@ réduisant la planche.
   « réduire les animations ») ; elle reste au milieu de la lame, vivante. Les médaillons, eux, ne
   bougent pas : ce sont des repères à lire (G-51).
 - **Le chantier vivant** : un organite en chantier montre sa gravure pâle qui s'encre de haut en
-  bas au rythme de son minuteur (le trait de plume qui la bordait est retiré par l'ADR 0137, à la
+  bas au rythme de son minuteur (le trait de plume qui la bordait est retiré par l'ADR 0150, à la
   demande du propriétaire). Rien n'y est animé : le dessin suit le temps à chaque seconde, comme le
   minuteur.
 
@@ -222,7 +222,7 @@ n'est pas comptée à part (son geste est celui de l'onglet Cellule). Les noms `
 - **G-32** : le plan de la refonte voulait les fonds marqués « thèmes à venir ». Ce serait
   annoncer ce qui viendra : ils ne portent que leur nom.
 - **§ 7, la cellule** : le jeu la dessine toujours en direct ; aucune image ne la remplace.
-  (Défait par l'ADR 0140 : sur la lame, la gravure de son stade.)
+  (Défait par l'ADR 0151 : sur la lame, la gravure de son stade.)
 
 Tenues sans écart : pas de `<svg>` dans `ui/` hors des fichiers permis ; couleurs seulement par
 les jetons ; espacements et interlignes de l'échelle (G-42, G-44) ; textes dans `@o27/data` en

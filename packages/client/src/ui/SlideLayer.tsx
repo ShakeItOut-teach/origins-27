@@ -36,7 +36,7 @@ export interface SlideLayerProps {
 }
 
 /**
- * Les organites posés sur la lame (ADR 0134, 0137, 0140). Chargés à la demande avec leur feuille de
+ * Les organites posés sur la lame (ADR 0134, 0150, 0151). Chargés à la demande avec leur feuille de
  * style (règle F-15) : ils ne viennent qu'à leur palier, jamais au premier écran d'une partie neuve.
  */
 export function SlideLayer(props: SlideLayerProps) {

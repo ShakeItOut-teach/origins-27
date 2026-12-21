@@ -1,5 +1,5 @@
 /**
- * Ce que le joueur choisit pour sa lame (ADR 0134, 0137) : la place de chaque organite, sa couleur
+ * Ce que le joueur choisit pour sa lame (ADR 0134, 0150) : la place de chaque organite, sa couleur
  * (l'un des six pigments, ou celle d'origine), le fond de la lame (une coloration), la vue de la
  * Cellule (la lame, ou le tableau), et ce qu'il a déjà fait de l'appui long (l'astuce). Rien de ce qui compte pour le jeu : c'est gardé
  * sur l'appareil seulement. Une valeur absente, ancienne ou abîmée rend les choix de départ, et un
@@ -19,7 +19,7 @@ import type { Layout } from "./slideLayout";
  * file des chantiers (palier 4), quand la lame en porte assez pour qu'un tableau aide. Deux
  * éléments déjà dans la table de déblocage : une ligne à eux demanderait un tuto chacun, et sa
  * récompense (ADR 0134). Les paliers sont ceux de l'ancien Arranger et de l'ancienne bascule
- * (ADR 0137).
+ * (ADR 0150).
  */
 export const ARRANGE_OPENS_WITH: UiElementId = "upgradeButton";
 export const TABLE_OPENS_WITH: UiElementId = "buildQueue";
@@ -126,7 +126,7 @@ export function tipPending(tip: SlideTip): boolean {
   return !(tip.lift && tip.menu);
 }
 
-/** Le fond d'une lame : le jeton de sa coloration, posée sur la lame et sur sa pastille (ADR 0140). */
+/** Le fond d'une lame : le jeton de sa coloration, posée sur la lame et sur sa pastille (ADR 0151). */
 export function stainOf(stain: Stain): CSSProperties {
   return { "--slide-stain": `var(--slide-${stain})` } as CSSProperties;
 }

@@ -42,7 +42,7 @@ function harness() {
   };
 }
 
-describe("l'appui long du noyau ouvre son menu (ADR 0137)", () => {
+describe("l'appui long du noyau ouvre son menu (ADR 0150)", () => {
   it("le doigt gardé ouvre le menu sous le noyau ; le clic qui suit n'ouvre pas sa page", () => {
     const { handlers, trigger, opened, pointer, event, fire, stopped } = harness();
     handlers.onPointerDown(pointer());

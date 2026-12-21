@@ -1,5 +1,5 @@
 /**
- * Le menu du noyau (ADR 0137) : un appui long sur le noyau, au cœur de la cellule, ouvre un petit
+ * Le menu du noyau (ADR 0150) : un appui long sur le noyau, au cœur de la cellule, ouvre un petit
  * menu. De haut en bas : voir en tableau (ou revenir à la lame), changer les couleurs des
  * organites, changer le fond de la lame, remettre en place. Chaque entrée garde le palier de ce
  * qu'elle remplace (règle F-03) : la vue en tableau celui de l'ancienne bascule, les trois autres

@@ -16,7 +16,7 @@ const disk = (
 ).process.getBuiltinModule("node:fs");
 const css = disk.readFileSync(new URL("./CellLive.css", import.meta.url), "utf8");
 
-describe("votre cellule sur la lame (ADR 0140, réponse du propriétaire)", () => {
+describe("votre cellule sur la lame (ADR 0151, réponse du propriétaire)", () => {
   it("la cellule dessinée par le jeu, sans gravure ni image ; au repos, elle ne frissonne pas", () => {
     const state = createPlayer(3, 0, 1000);
     const markup = renderToStaticMarkup(
