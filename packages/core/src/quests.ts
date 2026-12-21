@@ -4,20 +4,18 @@
  * facultatif. Le tirage dépend de la graine du joueur et du jour : il est différent pour
  * chacun, ne suit aucune rotation, et le serveur comme l'appareil trouvent le même.
  */
-import { BALANCE, CHEST_REWARDS, HEROES, QUEST_IDS } from "@o27/data";
+import { BALANCE, CHEST_REWARDS, QUEST_IDS } from "@o27/data";
 import type { ChestReward, QuestId } from "@o27/data";
 import { earnChest } from "./chests";
-import { earnHeroChests } from "./hero-chests";
+import { earnHeroChests, taskHeroChests } from "./hero-chests";
 import { canChooseGenes } from "./gene-grid";
 import { maxLevelOf, productionRate } from "./stats";
 import { createRng } from "./rng";
 import type { Rng } from "./rng";
-import { DAY_MS, MICRO } from "./types";
+import { DAY_MS, HOUR_MS, MICRO } from "./types";
 import type { DailyQuests, GameEvent, OrderErrorCode, PlayerState, Quest, Step } from "./types";
 import { seasonDay } from "./unlock";
 import { visiblePlaces, visiblePrey } from "./world";
-
-const HOUR_MS = 3_600_000;
 
 /** Quêtes dont l'objectif est une quantité de ressource (comptée en millionièmes d'unité). */
 const AMOUNT_QUESTS: readonly QuestId[] = ["tapSugar", "bricksFromMap", "sugarFromMap"];
@@ -287,9 +285,10 @@ interface HeroChests {
  */
 function heroChestsOnClaim(items: readonly Quest[], index: number): HeroChests {
   if (items[index]?.challenge !== false) return { count: 0, bonus: 0 };
-  const allDone = tasks(items).every((quest) => quest.claimed);
-  const bonus = allDone ? HEROES.daily.allDone : 0;
-  return { count: HEROES.daily.perQuest + bonus, bonus };
+  return taskHeroChests(
+    1,
+    tasks(items).every((quest) => quest.claimed),
+  );
 }
 
 /**
@@ -300,8 +299,7 @@ function heroChestsAtMidnight(items: readonly Quest[]): HeroChests {
   const pending = tasks(items).filter((quest) => !quest.claimed && quest.progress >= quest.target);
   const allDone = tasks(items).every((quest) => quest.claimed || quest.progress >= quest.target);
   if (pending.length === 0) return { count: 0, bonus: 0 };
-  const bonus = allDone ? HEROES.daily.allDone : 0;
-  return { count: pending.length * HEROES.daily.perQuest + bonus, bonus };
+  return taskHeroChests(pending.length, allDone);
 }
 
 /**

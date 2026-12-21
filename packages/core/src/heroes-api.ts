@@ -3,8 +3,10 @@
  * Rangé à part pour que `index.ts` reste sous sa taille (règle C-03).
  */
 export {
+  HERO_RESEARCH,
   afterDevour,
   devourGain,
+  heroCellsNeeded,
   heroPercent,
   heroPower,
   heroSlotBonus,
@@ -18,11 +20,11 @@ export {
   chestsToGuaranteed,
   chestsToLegendary,
   earnHeroChests,
-  heroCellsNeeded,
+  nucleusHeroChests,
   openHeroChests,
+  taskHeroChests,
 } from "./hero-chests";
 export type { ChestChance } from "./hero-chests";
 export { amberOf } from "./amber";
 export { heroArmyPercent, heroSlotBonusIn } from "./stats";
 export type { Heroes, OwnedHero } from "./types";
-export { HERO_ORDER_TYPES } from "./hero-orders";

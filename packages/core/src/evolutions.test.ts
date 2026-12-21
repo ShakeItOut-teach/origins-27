@@ -203,7 +203,7 @@ describe("exprimer une évolution", () => {
       ),
     };
     const back = deserializeState(JSON.stringify(old));
-    expect(back.version).toBe(32);
+    expect(back.version).toBe(33);
     expect(back.research).toBeNull();
     expect(EVOLUTION_IDS.every((id) => back.evolutions[id] === 0)).toBe(true);
     // Le Noyau, lui, est là dès le départ : une vieille partie le reçoit au niveau 1.
@@ -232,6 +232,27 @@ describe("ce qu'une évolution donne, niveau par niveau", () => {
     expect([1, 5, 10, 12, 15, 20].map((level) => evolutionBonus("frugal", level))).toEqual([
       -1, -9, -26, -36, -56, -60,
     ]);
+  });
+
+  it("une réduction au plancher est finie : un niveau de plus ne s'exprime pas", () => {
+    const floor = RULES.reductionFloorPercent;
+    for (const id of EVOLUTION_IDS.filter((one) => BALANCE.evolutions[one].percentPerLevel < 0)) {
+      const atFloor = LEVELS.find((level) => evolutionBonus(id, level) <= floor);
+      if (atFloor === undefined || atFloor >= RULES.maxLevel) continue;
+      const rich = player(RULES.maxLevel);
+      const at = (level: number): PlayerState => ({
+        ...rich,
+        evolutions: { ...rich.evolutions, [id]: level },
+      });
+      // Juste avant le plancher, le niveau suivant compte encore ; au plancher, plus rien.
+      expect(evolutionBonus(id, atFloor - 1)).toBeGreaterThan(floor);
+      expect(researchOffer(at(atFloor - 1), id).blocked).toBeNull();
+      expect(researchOffer(at(atFloor), id).blocked).toBe("maxLevel");
+      expect(researchOffer(at(atFloor), id).missing).toEqual([]);
+      expect(refusal(at(atFloor), { type: "research", evolution: id }, rich.now)).toBe("maxLevel");
+    }
+    // Sobriété : -60 % dès le niveau 16, les niveaux 17 à 20 ne se paient plus.
+    expect(LEVELS.find((level) => evolutionBonus("frugal", level) <= floor)).toBe(16);
   });
 
   it("au niveau d'ancrage, le bonus vaut exactement l'ancienne valeur linéaire", () => {

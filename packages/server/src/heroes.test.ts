@@ -130,7 +130,7 @@ describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
     expect(HEROES.bonusRankPercent[chest.rank]).toBeGreaterThan(0);
     const seen = await handleState(deps, ALICE);
     if (seen.status !== "done") throw new Error("état attendu");
-    expect(seen.state.version).toBe(32);
+    expect(seen.state.version).toBe(33);
     expect(seen.state.heroes).toMatchObject({ chests: 0, bonus: 0 });
     expect(seen.state.boosts).toBe(HEROES.chestRanks[chest.rank].boosts);
   });

@@ -1,7 +1,7 @@
 /**
- * Les ordres des héros (ADR 0135) : ouvrir des coffres, placer, faire monter, dévorer. Tant que
- * l'écran n'existe pas, ils attendent dans `UNOPENED_ORDERS` (ADR 0077) : seuls les robots et les
- * tests les jouent, avec l'aperçu. Monter et dévorer attendent aussi le palier de leur contenu.
+ * Les ordres des héros (ADR 0135) : ouvrir des coffres, placer, faire monter, dévorer. Ouvrir et
+ * placer s'ouvrent au palier 0, monter et dévorer au palier `HEROES.growTier`, celui de leur
+ * contenu (table de déblocage, ADR 0077, 0139).
  */
 import { HEROES } from "@o27/data";
 import type { Order } from "@o27/data";
@@ -12,9 +12,6 @@ import type { OrderErrorCode, PlayerState, Step } from "./types";
 const HERO_ORDERS = ["openHeroChest", "assignHero", "levelUpHero", "devourHero"] as const;
 
 export type HeroOrder = Extract<Order, { readonly type: (typeof HERO_ORDERS)[number] }>;
-
-/** Les types d'ordres des héros. */
-export const HERO_ORDER_TYPES: readonly Order["type"][] = HERO_ORDERS;
 
 export function isHeroOrder(order: Order): order is HeroOrder {
   return HERO_ORDERS.some((type) => type === order.type);

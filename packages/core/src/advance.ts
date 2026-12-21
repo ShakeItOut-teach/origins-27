@@ -7,14 +7,14 @@ import { awaitsDuel, bounceRaid, escortBack, escortDue, holdMs } from "./escort"
 import { apexDue, apexLand } from "./apex";
 import { earnChest } from "./chests";
 import { contestStep } from "./contest";
-import { earnHeroChests } from "./hero-chests";
+import { earnHeroChests, nucleusHeroChests } from "./hero-chests";
 import { autoHarvest } from "./expeditions";
 import { anoxiaEdge } from "./events";
 import { leviathanDue, leviathanStrike } from "./leviathan";
 import { moveArrives } from "./moves";
 import { leagueStep } from "./power";
 import { trackReports } from "./reports";
-import { BALANCE, HEROES, PLACE_RESOURCE, SEASON_DAYS, TROOP_IDS } from "@o27/data";
+import { BALANCE, PLACE_RESOURCE, SEASON_DAYS, TROOP_IDS } from "@o27/data";
 import type { GeneFamily } from "@o27/data";
 import { capacity, levelDuration, modifierPercent } from "./stats";
 import { partyOf, partySize, resolveHunt, trainMs } from "./hunt";
@@ -295,7 +295,7 @@ function buildDone(ready: PlayerState, at: number): Step {
     level: construction.toLevel,
   });
   if (construction.organelle !== "nucleus") return done;
-  const chests = earnHeroChests(done.state, HEROES.nucleusChests, at);
+  const chests = earnHeroChests(done.state, nucleusHeroChests(1), at);
   return { state: chests.state, events: [...done.events, ...chests.events] };
 }
 

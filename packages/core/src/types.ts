@@ -1,6 +1,6 @@
 // Relais : les types du moteur vivent dans `types/`, un fichier par sujet. Ce fichier les
 // réexporte tous, pour que les imports `./types` restent les mêmes partout.
-export { DAY_MS, MICRO } from "./types/units";
+export { DAY_MS, HOUR_MS, MICRO } from "./types/units";
 export type {
   Battle,
   BattleHero,

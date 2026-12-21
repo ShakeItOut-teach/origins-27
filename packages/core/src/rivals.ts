@@ -11,6 +11,7 @@ import { along } from "./curve";
 import { humansBySlot } from "./crowd";
 import { attackTroops, line, side, troopDefense, versusPower, withFoeAt } from "./battle";
 import { heroSide } from "./battle-hero";
+import type { DefenseParts } from "./battle-hero";
 import { NO_PATHS, rivalPaths } from "./paths";
 import type { FoePaths } from "./paths";
 import { anoxiaAt } from "./events";
@@ -333,15 +334,7 @@ export function raidWins(force: number, guard: number): boolean {
  * Les morceaux de la défense du joueur : ses cellules, sa membrane et sa Paroi, ses bonus.
  * `foe` : les branches de l'attaquant (le contre des 27 chemins) ; aucune par défaut.
  */
-export function defenseParts(
-  state: PlayerState,
-  foe: FoePaths = NO_PATHS,
-): {
-  readonly cells: number;
-  readonly wall: number;
-  readonly bonusPercent: number;
-  readonly total: number;
-} {
+export function defenseParts(state: PlayerState, foe: FoePaths = NO_PATHS): DefenseParts {
   let cells = 0;
   // Chaque sorte de cellule fille défend plus ou moins bien.
   for (const id of TROOP_IDS) cells += state.troops[id] * troopDefense(id, foe);
@@ -379,19 +372,25 @@ function guardSide(state: PlayerState, raid: Raid): Battle["defender"] {
     [
       line("guard", full),
       line("weakened", weakened - full, anoxia),
-      // Les bonus d'attaque du joueur reviennent à affaiblir la garde qu'il affronte.
-      line("attackBonus", raid.power - weakened, modifierPercent(state, "attack")),
+      // Les bonus d'attaque du joueur reviennent à affaiblir la garde qu'il affronte : ceux du
+      // départ, qui ont fixé la garde (une attaque d'avant la version 33 lit ceux du moment).
+      line(
+        "attackBonus",
+        raid.power - weakened,
+        raid.attackPercent ?? modifierPercent(state, "attack"),
+      ),
     ],
     null,
   );
 }
 
 /**
- * Le héros qui part avec une attaque contre un organisme : la garde est fixée au départ, avec le
- * bonus d'attaque de ce moment-là, donc le rapport nomme ce héros-là, pas celui du retour.
+ * Le héros et le bonus d'attaque qui partent avec une attaque contre un organisme : la garde est
+ * fixée au départ, avec le bonus d'attaque de ce moment-là, donc le rapport nomme ce héros-là et ce
+ * bonus-là, pas ceux du retour.
  */
-export function departingHero(state: PlayerState): Pick<Raid, "hero"> {
-  return heroSide(state, "offense");
+export function departingHero(state: PlayerState): Pick<Raid, "hero" | "attackPercent"> {
+  return { ...heroSide(state, "offense"), attackPercent: modifierPercent(state, "attack") };
 }
 
 /** Le détail d'une attaque du joueur contre un organisme, pour le rapport. */

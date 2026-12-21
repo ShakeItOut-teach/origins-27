@@ -23,7 +23,6 @@ import { readIncoming, writeIncoming } from "./save-incoming";
 import { readPresenceOrganelles } from "./save-organelles";
 import { readHeroes, writeHeroes } from "./save-heroes";
 import { readRanks, writeRanks } from "./save-ranks";
-import { hasHeroShape } from "./save-version";
 import type {
   CellMove,
   OceanCell,
@@ -328,7 +327,7 @@ export const LATER_TROOPS: readonly TroopId[] = TROOP_IDS.filter(
 );
 
 /**
- * Les trois recherches qui renforcent les héros (version 30 de l'état, propriétaire, 19/12/2026) :
+ * Les trois recherches qui renforcent les héros (version 32 de l'état, propriétaire, 19/12/2026) :
  * une sauvegarde plus ancienne ne les a pas, elles y valent 0.
  */
 const HERO_EVOLUTIONS: readonly EvolutionId[] = ["ferocity", "rampart", "current"];
@@ -344,7 +343,7 @@ function readLevels(raw: Record<string, unknown>, version: number): Record<Evolu
   if (!isRecord(value)) throw new TypeError("sauvegarde invalide : évolutions");
   for (const id of EVOLUTION_IDS) {
     const entry = value[id];
-    if (entry === undefined && !hasHeroShape(version, 30) && HERO_EVOLUTIONS.includes(id)) continue;
+    if (entry === undefined && version < 32 && HERO_EVOLUTIONS.includes(id)) continue;
     if (!isCount(entry)) throw new TypeError(`sauvegarde invalide : ${id}`);
     levels[id] = entry;
   }

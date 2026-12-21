@@ -13,9 +13,13 @@
  *   d'arrivée ne comptent pas) donne un héros entier Légendaire, ou Mythique pour sa part. Il passe
  *   avant le garanti Peu commun et ne remet pas son compteur à zéro : le Peu commun vient au coffre
  *   suivant. Son hasard se tire après le tirage ordinaire de ce coffre.
- * - Le rang du coffre (ADR 0139), tiré en dernier : ses cellules et ses accélérateurs. Un coffre
- *   d'arrivée est toujours courant ; le coffre de plus des tâches du jour tire sur une table plus
- *   généreuse (propriétaire, 19/12/2026). Il s'ouvre juste après ceux d'arrivée.
+ * - Le rang du coffre (ADR 0139) : ses cellules et ses accélérateurs. Un coffre d'arrivée est
+ *   toujours courant ; le coffre de plus des tâches du jour tire sur une table plus généreuse
+ *   (propriétaire, 19/12/2026). Il s'ouvre juste après ceux d'arrivée. Les rangs ne se tirent pas
+ *   sur le tirage du coffre : le coffre de plus a son propre flux, indexé par le nombre de coffres
+ *   de plus déjà ouverts, et les coffres ordinaires le leur, indexé par le nombre de coffres
+ *   ordinaires ouverts sans les coffres de plus. Le joueur, qui peut prévoir les tirages, ne peut
+ *   donc pas choisir le rang de son coffre de plus en choisissant quand il le gagne.
  */
 import { CHEST_RANKS, HEROES, HERO_IDS, HERO_RARITIES } from "@o27/data";
 import type { ChestRank, HeroId, HeroRarity } from "@o27/data";
@@ -49,33 +53,50 @@ function heroOf(rarity: HeroRarity, rng: Rng): HeroId {
   return candidates[rng.int(candidates.length)] ?? HERO_IDS[0];
 }
 
+/** Un choix tiré selon des parts en pour cent (elles font 100) ; `fallback` si elles font moins. */
+function byPercent<T>(rng: Rng, ids: readonly T[], percentOf: (id: T) => number, fallback: T): T {
+  const roll = rng.int(100);
+  let seen = 0;
+  for (const id of ids) {
+    seen += percentOf(id);
+    if (roll < seen) return id;
+  }
+  return fallback;
+}
+
 /** Une rareté tirée selon des parts en pour cent (elles font 100). */
 function rarityBy(rng: Rng, key: "cellsPercent" | "guaranteedPercent"): HeroRarity {
-  const roll = rng.int(100);
-  let seen = 0;
-  for (const rarity of HERO_RARITIES) {
-    seen += HEROES.rarities[rarity][key];
-    if (roll < seen) return rarity;
-  }
-  return "common";
+  return byPercent(rng, HERO_RARITIES, (rarity) => HEROES.rarities[rarity][key], "common");
 }
 
-/** Le rang d'un coffre, selon les parts des rangs (elles font 100). */
-function rankOf(rng: Rng, percentOf: (rank: ChestRank) => number): ChestRank {
-  const roll = rng.int(100);
-  let seen = 0;
-  for (const rank of CHEST_RANKS) {
-    seen += percentOf(rank);
-    if (roll < seen) return rank;
-  }
-  return "standard";
+/** Les deux flux des rangs : celui des coffres ordinaires, celui des coffres de plus. */
+const ORDINARY_RANKS = 0x2c1b3c6d;
+const BONUS_RANKS = 0x297a2d39;
+
+/** Le tirage du rang numéro `index` d'un flux de rangs, pour toute la saison. */
+function rankRng(seed: number, stream: number, index: number): Rng {
+  const rng = createRng((seed ^ Math.imul(index + 1, 0x85ebca6b) ^ stream) >>> 0);
+  rng.next();
+  rng.next();
+  return rng;
 }
 
-/** Le rang du coffre qu'on ouvre : courant à l'arrivée, plus généreux pour le coffre de plus. */
-function rankFor(heroes: Heroes, rng: Rng): ChestRank {
+/**
+ * Le rang du coffre qu'on ouvre : courant à l'arrivée ; sinon tiré sur son flux, plus généreux
+ * pour le coffre de plus. Ni l'un ni l'autre ne dépend du numéro du coffre dans la saison.
+ */
+function rankFor(seed: number, heroes: Heroes): ChestRank {
   if (heroes.arrival > 0) return "standard";
-  if (heroes.bonus > 0) return rankOf(rng, (rank) => HEROES.bonusRankPercent[rank]);
-  return rankOf(rng, (rank) => HEROES.chestRanks[rank].percent);
+  if (heroes.bonus > 0) {
+    const rng = rankRng(seed, BONUS_RANKS, heroes.bonusOpened);
+    return byPercent(rng, CHEST_RANKS, (rank) => HEROES.bonusRankPercent[rank], "standard");
+  }
+  const rng = rankRng(
+    seed,
+    ORDINARY_RANKS,
+    Math.max(0, ordinaryOpened(heroes) - heroes.bonusOpened),
+  );
+  return byPercent(rng, CHEST_RANKS, (rank) => HEROES.chestRanks[rank].percent, "standard");
 }
 
 /** La rareté d'un héros entier, du plus rare au plus courant ; `null` : des cellules. */
@@ -129,8 +150,7 @@ function openOne(state: PlayerState, heroes: Heroes, events: GameEvent[]): Heroe
   const rng = chestRng(state.seed, heroes.opened);
   const draw = drawChest(heroes, rng);
   const arrival = heroes.arrival > 0;
-  // Le rang se tire après tout le reste : les tirages d'avant les rangs ne changent pas.
-  const rank = rankFor(heroes, rng);
+  const rank = rankFor(state.seed, heroes);
   const bonus = !arrival && heroes.bonus > 0;
   const { essences, boosts } = HEROES.chestRanks[rank];
   const better = draw.whole && !draw.legendary && HEROES.heroes[draw.hero].rarity !== "common";
@@ -140,6 +160,7 @@ function openOne(state: PlayerState, heroes: Heroes, events: GameEvent[]): Heroe
     arrival: arrival ? heroes.arrival - 1 : 0,
     bonus: bonus ? heroes.bonus - 1 : heroes.bonus,
     opened: heroes.opened + 1,
+    bonusOpened: bonus ? heroes.bonusOpened + 1 : heroes.bonusOpened,
     sinceGuaranteed: better ? 0 : heroes.sinceGuaranteed + 1,
   };
   const cells = draw.whole ? 0 : essences;
@@ -177,6 +198,23 @@ export function openHeroChests(
   );
   if (boosts > 0) events.push({ type: "boostGained", at: state.now, count: boosts });
   return { state: { ...state, heroes, boosts: state.boosts + boosts }, events };
+}
+
+/**
+ * Les coffres de héros de `tasks` tâches du jour ouvertes (ADR 0135) : un par tâche, et le coffre
+ * de plus quand toutes sont faites. `bonus` : combien sont des coffres de plus.
+ */
+export function taskHeroChests(
+  tasks: number,
+  allDone: boolean,
+): { readonly count: number; readonly bonus: number } {
+  const bonus = allDone ? HEROES.daily.allDone : 0;
+  return { count: tasks * HEROES.daily.perQuest + bonus, bonus };
+}
+
+/** Les coffres de héros gagnés en montant le Noyau de `levels` niveaux (ADR 0139). */
+export function nucleusHeroChests(levels: number): number {
+  return levels * HEROES.nucleusChests;
 }
 
 /**
@@ -233,9 +271,4 @@ export function chestsToGuaranteed(heroes: Heroes): number {
 export function chestsToLegendary(heroes: Heroes): number {
   const every = HEROES.legendaryGuaranteed.every;
   return heroes.arrival + (every - (ordinaryOpened(heroes) % every));
-}
-
-/** Les cellules qu'il faut réunir pour former ce héros (ou lui donner une étoile). */
-export function heroCellsNeeded(hero: HeroId): number {
-  return HEROES.rarities[HEROES.heroes[hero].rarity].cells;
 }

@@ -199,6 +199,11 @@ export interface Raid {
    * la garde fixée à ce moment (ADR 0146). Absent sans héros, ou d'une attaque partie avant.
    */
   readonly hero?: BattleHero;
+  /**
+   * Contre un organisme simulé : le bonus d'attaque du joueur au départ, en pour cent, celui qui a
+   * fixé la garde (version 33). Absent d'une attaque partie avant : le rapport lit le bonus courant.
+   */
+  readonly attackPercent?: number;
 }
 
 /** Des cellules filles parties défendre un allié humain attaqué. */

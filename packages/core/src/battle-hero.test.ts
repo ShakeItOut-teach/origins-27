@@ -2,7 +2,7 @@
  * Ce que le rapport d'un combat garde en plus de ses forces (ADR 0146) : le héros de chaque camp,
  * ce qu'il a vraiment apporté, et le niveau de la Paroi. Le combat lui-même ne change pas.
  */
-import { HEROES } from "@o27/data";
+import { BALANCE, HEROES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { heroSide } from "./battle-hero";
 import { heroPercent } from "./heroes";
@@ -16,6 +16,7 @@ import {
   MICRO,
   modifierPercent,
   partyOf,
+  reachableRivals,
   rivalStats,
   serializeState,
   visibleRivals,
@@ -118,11 +119,15 @@ describe("le héros et la Paroi dans le rapport d'une défense (ADR 0146)", () =
   });
 });
 
-/** Une attaque contre le premier voisin, partie avec `offense` en héros offensif. */
-function sentWith(offense: PlayerState["heroes"]["offense"]): PlayerState {
+/**
+ * Une attaque contre le premier voisin, partie avec `offense` en héros offensif ; `tier` : dès le
+ * palier de l'océan, le voisin est le premier organisme de l'océan.
+ */
+function sentWith(offense: PlayerState["heroes"]["offense"], tier?: number): PlayerState {
   const base = defender(12, false);
   const armed: PlayerState = {
     ...base,
+    ...(tier === undefined ? {} : { tier }),
     counters: {
       ...base.counters,
       harvests: 10,
@@ -139,7 +144,11 @@ function sentWith(offense: PlayerState["heroes"]["offense"]): PlayerState {
   };
   const result = applyOrder(
     armed,
-    { type: "sendRaid", rival: raider(armed).id, party: partyOf({ hunter: 12 }) },
+    {
+      type: "sendRaid",
+      rival: (reachableRivals(armed)[0] ?? raider(armed)).id,
+      party: partyOf({ hunter: 12 }),
+    },
     T0,
   );
   if (!result.ok) throw new Error(result.error);
@@ -187,6 +196,19 @@ describe("le héros d'une attaque contre un organisme : celui du départ (ADR 01
     expect(battle.attacker.hero).toBeUndefined();
   });
 
+  it("héros retiré en route : la ligne du bonus d'attaque garde le pourcentage du départ", () => {
+    const sent = sentWith("heros-helicoprion", BALANCE.ocean.tier);
+    const atStart = modifierPercent(sent, "attack");
+    expect(atStart).toBeGreaterThan(0);
+    expect(sent.raid?.attackPercent).toBe(atStart);
+    const battle = raidedAfter(sent, (state) => ({
+      ...state,
+      heroes: { ...state.heroes, offense: null },
+    }));
+    const bonus = battle.defender.lines.find((entry) => entry.key === "attackBonus");
+    expect(bonus?.percent).toBe(atStart);
+  });
+
   it("l'attaque en route garde son héros dans la sauvegarde ; une attaque d'avant, aucun", () => {
     const sent = sentWith("heros-helicoprion");
     expect(deserializeState(serializeState(sent)).raid).toEqual(sent.raid);
@@ -195,6 +217,28 @@ describe("le héros d'une attaque contre un organisme : celui du départ (ADR 01
     expect(deserializeState(JSON.stringify(raw)).raid?.hero).toBeUndefined();
     raw.raid.hero = { hero: "heros-dragon", level: 1, stars: 0, percent: 1 };
     expect(() => deserializeState(JSON.stringify(raw))).toThrow(TypeError);
+  });
+
+  it("l'attaque en route garde son bonus d'attaque du départ ; une attaque d'avant lit l'actuel", () => {
+    const sent = sentWith("heros-helicoprion", BALANCE.ocean.tier);
+    const raw = JSON.parse(serializeState(sent)) as { raid: Record<string, unknown> };
+    expect(raw.raid.attackPercent).toBe(modifierPercent(sent, "attack"));
+    delete raw.raid.attackPercent;
+    const old = deserializeState(JSON.stringify(raw));
+    expect(old.raid?.attackPercent).toBeUndefined();
+    // Sans le bonus du départ, le rapport lit celui du moment du combat.
+    const battle = raidedAfter(old, (state) => ({
+      ...state,
+      heroes: { ...state.heroes, offense: null },
+    }));
+    const bonus = battle.defender.lines.find((entry) => entry.key === "attackBonus");
+    expect(bonus?.percent).toBe(
+      modifierPercent({ ...old, heroes: { ...old.heroes, offense: null } }, "attack"),
+    );
+    for (const broken of ["12", null, Number.POSITIVE_INFINITY]) {
+      raw.raid.attackPercent = broken;
+      expect(() => deserializeState(JSON.stringify(raw))).toThrow(TypeError);
+    }
   });
 });
 
@@ -254,7 +298,7 @@ describe("le héros et la Paroi dans la sauvegarde (B-20)", () => {
   });
 });
 
-/** Le défenseur avec l'Archelon (un héros de défense) en garde, à ce niveau, et le Rempart. */
+/** Le défenseur avec l'Archelon (un héros de défense) en garde, à ce niveau, et la Ténacité. */
 function guardedBy(level: number, stars: number, rampart: number): PlayerState {
   const base = defender(4, false);
   return {
@@ -269,7 +313,7 @@ function guardedBy(level: number, stars: number, rampart: number): PlayerState {
 }
 
 describe("l'apport du héros dans le rapport suit les héros de la refonte (ADR 0145, ADR 0146)", () => {
-  it("il compte la recherche qui renforce sa place, le Rempart", () => {
+  it("il compte la recherche qui renforce sa place, la Ténacité", () => {
     const plain = fought(guardedBy(5, 0, 0)).defender.hero;
     const searched = guardedBy(5, 0, 3);
     const strong = fought(searched).defender.hero;

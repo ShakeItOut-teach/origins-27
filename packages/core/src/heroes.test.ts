@@ -7,6 +7,7 @@ import {
   applyOrder,
   createPlayer,
   deserializeState,
+  earnHeroChests,
   heroPercent,
   heroPower,
   modifierPercent,
@@ -340,6 +341,38 @@ describe("le rang d'un coffre (ADR 0139, décisions du 19/12/2026)", () => {
     const first = opened(young, HEROES.arrivalChests);
     expect(chestsOf(first.events).every((chest) => chest.rank === "standard")).toBe(true);
     expect(first.state.heroes).toMatchObject({ arrival: 0, bonus: 1, chests: 1 });
+  });
+
+  it("le joueur ne choisit pas le rang de son coffre de plus en choisissant quand il le gagne", () => {
+    // Les rangs obtenus, un coffre ouvert à la fois.
+    function ranksOpening(
+      state: PlayerState,
+      count: number,
+    ): { state: PlayerState; ranks: string[] } {
+      let current = state;
+      const ranks: string[] = [];
+      for (let i = 0; i < count; i++) {
+        const step = opened(current, 1);
+        current = step.state;
+        ranks.push(...chestsOf(step.events).map((chest) => chest.rank));
+      }
+      return { state: current, ranks };
+    }
+    const bonusOf = (state: PlayerState): PlayerState => earnHeroChests(state, 1, T0, 1).state;
+    for (let seed = 0; seed < 60; seed++) {
+      for (let ordinary = 0; ordinary <= 8; ordinary++) {
+        const start = withHeroes(
+          { arrival: 0, chests: ordinary, opened: HEROES.arrivalChests },
+          seed,
+        );
+        // La dernière tâche du jour faite avant d'ouvrir les coffres ordinaires…
+        const first = ranksOpening(bonusOf(start), ordinary + 1).ranks;
+        // … ou après les avoir ouverts un par un : les mêmes rangs, dans un autre ordre.
+        const opening = ranksOpening(start, ordinary);
+        const after = [...opening.ranks, ...ranksOpening(bonusOf(opening.state), 1).ranks];
+        expect([...after].sort()).toEqual([...first].sort());
+      }
+    }
   });
 });
 

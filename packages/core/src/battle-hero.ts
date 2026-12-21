@@ -26,7 +26,7 @@ export function heroSide(state: PlayerState, slot: HeroSlot): { readonly hero?: 
 }
 
 /** Les morceaux de la défense, tels que `defenseParts` les a comptés. */
-interface DefenseParts {
+export interface DefenseParts {
   readonly cells: number;
   readonly wall: number;
   readonly bonusPercent: number;

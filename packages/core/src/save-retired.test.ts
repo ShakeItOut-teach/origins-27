@@ -27,7 +27,7 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
   it("une partie de la version 27 perd leurs niveaux, et retrouve ce qu'elle avait payé", () => {
     const before = raw();
     const state = deserializeState(SAVE_V27_RETIRED);
-    expect(state.version).toBe(32);
+    expect(state.version).toBe(33);
     expect(state.organelles.golgi).toBe(0);
     expect(state.organelles.lysosome).toBe(0);
     expect(state.presence?.organelles.golgi).toBe(0);
@@ -66,9 +66,10 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
     const rest = (save: Raw): Record<string, unknown> =>
       Object.fromEntries(Object.entries(save).filter(([key]) => !changed.includes(key)));
     expect(rest(after)).toEqual(rest(before));
-    // Les héros gagnent seulement le compte des coffres de plus, à zéro (version 29).
-    expect(after.heroes).toEqual({ ...(before.heroes as object), bonus: 0 });
-    // Les évolutions gagnent seulement les trois recherches des héros, à zéro (version 30).
+    // Les héros gagnent seulement les comptes des coffres de plus, en attente (version 32) et
+    // ouverts (version 33), à zéro.
+    expect(after.heroes).toEqual({ ...(before.heroes as object), bonus: 0, bonusOpened: 0 });
+    // Les évolutions gagnent seulement les trois recherches des héros, à zéro (version 32).
     expect(after.evolutions).toEqual({
       ...(before.evolutions as object),
       ferocity: 0,

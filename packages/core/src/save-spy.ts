@@ -4,16 +4,9 @@
  */
 import { TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
+import { isCount, isRecord } from "./save-guards";
 import { writeTroops } from "./save-paths";
 import type { SpySeen } from "./types";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
 
 function bad(): never {
   throw new TypeError("sauvegarde invalide : espionnage");

@@ -9,6 +9,7 @@ import { BALANCE, ORGANELLE_IDS, SEASON_DAYS } from "@o27/data";
 import { pathSpyLevels } from "./paths";
 import { raidOffer } from "./rivals";
 import type { Rival } from "./rivals";
+import { foePower } from "./stats";
 import type { GameEvent, HumanIntel, OrderErrorCode, PlayerState, SpySeen, Step } from "./types";
 
 const RULES = BALANCE.rivals.spy;
@@ -112,11 +113,13 @@ export function guardEstimate(guard: number): { readonly low: number; readonly h
 
 /**
  * Ce que voit la sonde chez un organisme simulé (ADR 0146) : sa garde exacte, si le niveau la
- * révèle. C'est la seule chose que l'espionnage change à sa fiche.
+ * révèle, telle que le joueur la rencontre (ses bonus d'attaque l'affaiblissent), comme sa fiche
+ * et comme la garde que le moteur fige au départ d'une attaque. C'est la seule chose que
+ * l'espionnage change à sa fiche.
  */
 export function rivalSeen(state: PlayerState, rival: Rival, level: number): SpySeen {
   if (!spyReveal(level).power) return { level };
-  return { level, defense: raidOffer(state, rival, state.now).guard };
+  return { level, defense: foePower(state, raidOffer(state, rival, state.now).guard) };
 }
 
 /**

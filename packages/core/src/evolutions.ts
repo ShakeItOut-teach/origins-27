@@ -100,6 +100,18 @@ function grow(base: number, percent: number, times: number): number {
   return value;
 }
 
+/**
+ * Une évolution est-elle finie : au plus haut niveau, ou, pour une réduction, déjà au plancher de
+ * la courbe (`reductionFloorPercent`) : un niveau de plus se paierait sans rien changer.
+ */
+function evolutionDone(evolution: EvolutionId, level: number): boolean {
+  if (level >= BALANCE.research.maxLevel) return true;
+  const floor = BALANCE.research.reductionFloorPercent;
+  return (
+    BALANCE.evolutions[evolution].percentPerLevel < 0 && evolutionBonus(evolution, level) <= floor
+  );
+}
+
 /** Ce que coûte le niveau suivant d'une évolution, et ce qui pourrait l'empêcher. */
 export function researchOffer(state: PlayerState, evolution: EvolutionId): ResearchOffer {
   const rules = BALANCE.research;
@@ -110,9 +122,10 @@ export function researchOffer(state: PlayerState, evolution: EvolutionId): Resea
     grow(amount * MICRO, rules.costGrowthPercent, toLevel - 1);
   const raw = grow(data.seconds * 1000, rules.timeGrowthPercent, toLevel - 1);
   // Le Plasmide doit avoir au moins le niveau que l'on veut exprimer.
-  const missing = level < rules.maxLevel && genomeLevel(state) < toLevel ? genomeNeed(toLevel) : [];
+  const done = evolutionDone(evolution, level);
+  const missing = !done && genomeLevel(state) < toLevel ? genomeNeed(toLevel) : [];
   let blocked: ResearchOffer["blocked"] = null;
-  if (level >= rules.maxLevel) blocked = "maxLevel";
+  if (done) blocked = "maxLevel";
   else if (missing.length > 0) blocked = "needsOrganelle";
   return {
     toLevel,

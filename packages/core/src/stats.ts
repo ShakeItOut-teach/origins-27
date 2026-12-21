@@ -127,7 +127,8 @@ export function heroArmyPercent(state: PlayerState, stat: StatId): number {
 /**
  * Ce que le héros d'une place donne, pour l'écran : la statistique, sa force renforcée par la
  * recherche de sa place (`percent`), et ce qui en compte vraiment une fois le plafond de l'armée
- * appliqué (`counted`). `null` si la place est vide.
+ * appliqué (`counted`), ou, pour une réduction (un héros de mouvement), une fois le plancher des
+ * durées atteint. `null` si la place est vide.
  */
 export function heroSlotBonusIn(
   state: PlayerState,
@@ -137,9 +138,24 @@ export function heroSlotBonusIn(
   const owned = hero === null ? undefined : state.heroes.owned[hero];
   if (hero === null || owned === undefined) return null;
   const { stat, percent } = heroSlotBonus(hero, owned, slot, state);
+  if (percent < 0) return { stat, percent, counted: aboveFloor(state, slot, stat, percent) };
   // Ce que le plafond retire est retiré de la force de la place, jamais de son bonus propre.
   const cut = Math.max(0, heroPercent(state, stat) - heroArmyPercent(state, stat));
   return { stat, percent, counted: percent > 0 ? Math.max(0, percent - cut) : percent };
+}
+
+/**
+ * Ce qu'une réduction de la force d'un héros change vraiment, plancher compris : la statistique
+ * avec lui moins sans lui, sans son bonus propre s'il touche la même. Le plancher retire d'abord
+ * de la force de la place, comme le plafond.
+ */
+function aboveFloor(state: PlayerState, slot: HeroSlot, stat: StatId, percent: number): number {
+  const hero = state.heroes[slot];
+  const unique = hero === null ? undefined : HEROES.heroes[hero].unique;
+  const own = unique?.stat === stat ? unique.percent : 0;
+  const without: PlayerState = { ...state, heroes: { ...state.heroes, [slot]: null } };
+  const real = modifierPercent(state, stat) - modifierPercent(without, stat) - own;
+  return Math.min(0, Math.max(percent, real));
 }
 
 /**

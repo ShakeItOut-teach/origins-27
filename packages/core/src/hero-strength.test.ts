@@ -1,5 +1,5 @@
 /**
- * La force des héros grandit avec trois recherches (Férocité, Rempart, Courant porteur), et la
+ * La force des héros grandit avec trois recherches (Férocité, Ténacité, Courant porteur), et la
  * part des héros dans la force de l'armée ne dépasse jamais un plafond des données (décision du
  * propriétaire du 19/12/2026 : « le héros ne dépasse pas les 25% de la puissance de notre armée
  * sans l'APEX »).
@@ -75,7 +75,7 @@ describe("les recherches renforcent le héros de leur place", () => {
     expect(heroPercent(other, "attack")).toBe(base);
   });
 
-  it("le Rempart : de la force au héros défensif, selon son niveau, son bonus propre non", () => {
+  it("la Ténacité : de la force au héros défensif, selon son niveau, son bonus propre non", () => {
     const owned: OwnedHero = { level: 12, stars: 3, absorbed: 40 };
     const power = heroPower("heros-bothriolepis", owned);
     for (const level of [0, 1, 7, TOP]) {
@@ -207,10 +207,31 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
       percent: heroSlotBonus("heros-limule", OWN, "offense", weak).percent,
       counted: heroSlotBonus("heros-limule", OWN, "offense", weak).percent,
     });
-    // Un héros de mouvement n'a pas de plafond : ce qui compte est ce qu'il donne.
-    const swift = placed({ defense: ["heros-ichtyosaure", BEST] }, { current: TOP });
+    // Un héros de mouvement n'a pas le plafond de l'armée : loin du plancher des trajets, ce qui
+    // compte est ce qu'il donne (au plancher, voir le test suivant).
+    const swift = placed({ defense: ["heros-ichtyosaure", OWN] });
     const move = heroSlotBonusIn(swift, "defense");
     expect(move?.stat).toBe("travelTime");
+    expect(move?.percent).toBeLessThan(0);
     expect(move?.counted).toBe(move?.percent);
+  });
+
+  it("un héros de mouvement ne compte que ce qui reste au-dessus du plancher des trajets", () => {
+    const swift = placed({ defense: ["heros-ichtyosaure", BEST] }, { current: TOP });
+    const own = HEROES.heroes["heros-ichtyosaure"].unique;
+    const ownTravel = own.stat === "travelTime" ? own.percent : 0;
+    for (const cilia of [0, 5, 10, 15, TOP]) {
+      const state = { ...swift, organelles: { ...swift.organelles, cilia } };
+      const without = { ...state, heroes: { ...state.heroes, defense: null } };
+      const shown = heroSlotBonusIn(state, "defense");
+      const real = modifierPercent(state, "travelTime") - modifierPercent(without, "travelTime");
+      expect(shown?.percent).toBeLessThan(0);
+      expect(shown?.counted).toBe(Math.min(0, Math.max(shown?.percent ?? 0, real - ownTravel)));
+    }
+    // Les Cils au plus haut mettent déjà les trajets au plancher : le héros n'y change plus rien.
+    const floored = { ...swift, organelles: { ...swift.organelles, cilia: TOP } };
+    const alone = { ...floored, heroes: { ...floored.heroes, defense: null } };
+    expect(modifierPercent(alone, "travelTime")).toBe(BALANCE.modifierFloorPercent);
+    expect(heroSlotBonusIn(floored, "defense")?.counted).toBe(0);
   });
 });

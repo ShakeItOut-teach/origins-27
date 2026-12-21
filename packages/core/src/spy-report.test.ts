@@ -8,7 +8,9 @@ import {
   createPlayer,
   DAY_MS,
   deserializeState,
+  foePower,
   MICRO,
+  modifierPercent,
   oceanRivals,
   raidOffer,
   REPORTS_KEPT,
@@ -59,8 +61,26 @@ describe("le rapport d'espionnage d'un organisme simulé (ADR 0146)", () => {
     expect(report).toMatchObject({ kind: "spy", won: true, who: rival.id, troops: 0, sugar: 0 });
     expect(report?.spy).toEqual({
       level: spyPower(strong),
-      defense: raidOffer(strong, rival, strong.now).guard,
+      defense: foePower(strong, raidOffer(strong, rival, strong.now).guard),
     });
+  });
+
+  it("avec un bonus d'attaque, la garde vue est celle que le joueur rencontre, comme sa fiche", () => {
+    const base = spy(BALANCE.rivals.spy.reveal.power + 2);
+    const strong: PlayerState = {
+      ...base,
+      heroes: {
+        ...base.heroes,
+        owned: { "heros-helicoprion": { level: 10, stars: 2, absorbed: 0 } },
+        offense: "heros-helicoprion",
+      },
+    };
+    expect(modifierPercent(strong, "attack")).toBeGreaterThan(0);
+    const guard = raidOffer(strong, target(strong), strong.now).guard;
+    const defense = spied(strong).reports[0]?.spy?.defense;
+    // La garde que le moteur fige au départ d'une attaque (apply.ts), pas la garde brute.
+    expect(defense).toBe(foePower(strong, guard));
+    expect(defense).toBeLessThan(guard);
   });
 
   it("sous le niveau qui révèle la garde, le niveau seul", () => {

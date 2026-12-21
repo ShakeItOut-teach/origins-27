@@ -139,7 +139,7 @@ describe("la ressource d'un coffre de tâche suit la production (ADR 0139)", () 
     });
   }
 
-  it("une cellule riche : au moins une heure de sa production de sucre ou de briques", () => {
+  it("une cellule riche : au moins `productionHours` heures de sa production de sucre ou de briques", () => {
     const base = withTasks([{}]);
     const organelles = { ...base.organelles, mitochondrion: 20, ribosome: 20 };
     const rich = { ...base, organelles };
@@ -149,8 +149,9 @@ describe("la ressource d'un coffre de tâche suit la production (ADR 0139)", () 
         const amount = loot[resource];
         if (amount === undefined) continue;
         seen.add(resource);
-        const hour = productionRate(rich, resource) * BALANCE.chests.productionHours * 3_600_000;
-        expect(amount).toBe(Math.max(FIXED[resource], Math.floor(hour / MICRO)));
+        const produced =
+          productionRate(rich, resource) * BALANCE.chests.productionHours * 3_600_000;
+        expect(amount).toBe(Math.max(FIXED[resource], Math.floor(produced / MICRO)));
         expect(amount).toBeGreaterThan(FIXED[resource]);
       }
       if (loot.proteins !== undefined) expect(loot.proteins).toBe(FIXED.proteins);
@@ -324,7 +325,7 @@ describe("l'Emballeur et l'Estomac retirés (ADR 0135)", () => {
 describe("une partie d'avant les héros (version 26)", () => {
   it("reçoit les dix coffres d'arrivée, sans rien perdre d'autre", () => {
     const state = deserializeState(SAVE_V26);
-    expect(state.version).toBe(32);
+    expect(state.version).toBe(33);
     expect(state.heroes.chests).toBe(HEROES.arrivalChests);
     expect(state.heroes.arrival).toBe(HEROES.arrivalChests);
     expect(state.heroes.owned).toEqual({});

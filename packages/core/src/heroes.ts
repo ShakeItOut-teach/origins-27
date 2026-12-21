@@ -4,8 +4,8 @@
  * avec ses niveaux (l'ambre), ses étoiles (les doublons) et les héros qu'il a dévorés, plus un
  * bonus propre à chacun. Le hasard n'est que dans les coffres (`hero-chests.ts`).
  */
-import { HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
-import type { HeroId, HeroRole, HeroSlot, StatId } from "@o27/data";
+import { BALANCE, EVOLUTION_IDS, HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
+import type { EvolutionId, HeroId, HeroRole, HeroSlot, StatId } from "@o27/data";
 import { evolutionPercent } from "./evolutions";
 import type { GameEvent, Heroes, OrderErrorCode, OwnedHero, PlayerState, Step } from "./types";
 
@@ -19,6 +19,7 @@ export function newHeroes(): Heroes {
     arrival: HEROES.arrivalChests,
     bonus: 0,
     opened: 0,
+    bonusOpened: 0,
     sinceGuaranteed: 0,
     cells: Object.fromEntries(HERO_IDS.map((id) => [id, 0])) as Record<HeroId, number>,
     owned: {},
@@ -53,13 +54,18 @@ function mainStat(role: HeroRole, slot: HeroSlot): StatId {
 
 /**
  * La recherche qui renforce le héros de cette statistique (propriétaire, 19/12/2026) : la Férocité
- * l'offensif, le Rempart le défensif, le Courant porteur celui de mouvement.
+ * l'offensif, la Ténacité le défensif, le Courant porteur celui de mouvement.
  */
 const STRENGTH_STAT: Readonly<Partial<Record<StatId, StatId>>> = {
   attack: "heroAttack",
   defense: "heroDefense",
   travelTime: "heroSpeed",
 };
+
+/** Les recherches des héros : celles qui renforcent la force d'un héros en place (ADR 0145). */
+export const HERO_RESEARCH: readonly EvolutionId[] = EVOLUTION_IDS.filter((id) =>
+  Object.values(STRENGTH_STAT).includes(BALANCE.evolutions[id].stat),
+);
 
 /** Ce que les recherches ajoutent à la force d'un héros qui renforce cette statistique, en %. */
 export function heroStrengthPercent(state: PlayerState, stat: StatId): number {
@@ -140,13 +146,18 @@ export function gainHero(heroes: Heroes, hero: HeroId, at: number, events: GameE
 }
 
 /** Des cellules d'un héros : chaque fois qu'il y en a assez, elles forment le héros. */
+/** Les cellules qu'il faut réunir pour former ce héros (ou lui donner une étoile). */
+export function heroCellsNeeded(hero: HeroId): number {
+  return HEROES.rarities[HEROES.heroes[hero].rarity].cells;
+}
+
 export function addCells(
   heroes: Heroes,
   hero: HeroId,
   count: number,
   context: { readonly at: number; readonly events: GameEvent[] },
 ): Heroes {
-  const need = HEROES.rarities[HEROES.heroes[hero].rarity].cells;
+  const need = heroCellsNeeded(hero);
   let cells = heroes.cells[hero] + count;
   let current = heroes;
   while (cells >= need) {

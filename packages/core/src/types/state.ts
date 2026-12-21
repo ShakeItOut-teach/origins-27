@@ -215,6 +215,11 @@ export interface Heroes {
   readonly bonus: number;
   /** Les coffres déjà ouverts cette saison : le numéro du suivant fixe son tirage. */
   readonly opened: number;
+  /**
+   * Les coffres de plus déjà ouverts cette saison (version 33) : le numéro du suivant fixe son
+   * rang, à part du tirage du coffre, pour que le joueur ne puisse pas le choisir.
+   */
+  readonly bonusOpened: number;
   /** Les coffres ouverts depuis le dernier héros Peu commun ou mieux tiré d'un coffre. */
   readonly sinceGuaranteed: number;
   /** Les cellules réunies de chaque héros. */
@@ -264,13 +269,14 @@ export interface PlayerState {
    * recherche au Réticulum (lot 3, champs `troopRank` et `rankResearch`). 27 : les héros, leurs
    * coffres et l’ambre (ADR 0135, champ `heroes`). 28 : l’Emballeur et l’Estomac effacés (ADR 0136 :
    * même forme, leurs niveaux à 0 et leurs chantiers rendus à la relecture d’une version plus ancienne).
-   * 29 : le coffre de plus des tâches du jour gardé à part (champ `bonus` des héros). 30 : les
-   * trois recherches qui renforcent les héros (`ferocity`, `rampart`, `current` dans `evolutions`).
-   * 31 : les espionnages dans les rapports, le héros et le niveau de la Paroi dans un combat
-   * (ADR 0146), écrits sur la forme de la 28, sans le coffre de plus ni les recherches des héros.
-   * 32 : les deux réunies, la 31 et les héros des versions 29 et 30.
+   * 29 à 31 : écrites par les branches de la refonte, jamais mises en ligne, donc pas relues
+   * (règle B-20). 32 : le coffre de plus des tâches du jour gardé à part (champ `bonus` des
+   * héros), les trois recherches qui renforcent les héros (`ferocity`, `rampart`, `current` dans
+   * `evolutions`), les espionnages dans les rapports, le héros et le niveau de la Paroi dans un
+   * combat (ADR 0146). 33 : les coffres de plus déjà ouverts (champ `bonusOpened` des héros) et le
+   * bonus d'attaque du départ d'une attaque en route (champ `attackPercent` de `raid`).
    */
-  readonly version: 32;
+  readonly version: 33;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
