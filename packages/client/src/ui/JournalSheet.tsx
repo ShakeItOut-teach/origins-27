@@ -1,7 +1,7 @@
 import { rivalName } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { noteGesture } from "../game/gestures";
 import { SIDE_ICON } from "../game/cutIcons";
 import { factIcons, legendOf, line } from "../game/facts";
@@ -108,17 +108,21 @@ export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) 
   };
   const row = { state, lang, onRead: setOpen, ...(foe === null ? { onFoe } : {}) };
   const legend = useLegend("legendReports");
-  // La légende ne se calcule qu'ouverte, une fois par liste (F-16) ; le « ? » dès une ligne.
+  // La légende ne se calcule qu'ouverte, une fois par liste (F-16) ; le « ? » dès une ligne. Elle
+  // ne lit que des icônes, qui ne bougent pas d'un tic à l'autre : l'état du moment suffit, et elle
+  // ne se refait qu'avec les lignes.
   const shown = legend.open;
+  const now = useRef(state);
+  now.current = state;
   const legendEntries = useMemo(
     () =>
       shown
         ? legendOf(lang, [
-            ...factIcons(entries.flatMap((entry) => rowFacts(state, lang, entry))),
-            ...entries.flatMap((entry) => campIcon(state, entry)),
+            ...factIcons(entries.flatMap((entry) => rowFacts(now.current, lang, entry))),
+            ...entries.flatMap((entry) => campIcon(now.current, entry)),
           ])
         : [],
-    [shown, entries, lang, state],
+    [shown, entries, lang],
   );
   return (
     <SheetFrame
