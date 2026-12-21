@@ -177,13 +177,14 @@ export const OCEAN = {
     // diamètre de la zone (journal, 03/12/2026 ; remesurées avec les coûts de RA-03, 08/12/2026 ;
     // zone 3, sucre : remesuré après le lot 3, 14/12/2026 ; zones 0 et 2, sucre : remesurés avec
     // la grille des gènes, 15/12/2026, ADR 0112 ; zone 0, briques : remesurées avec les coffres
-    // et les recherches à vingt niveaux, 19/12/2026, ADR 0145 ; zone 3, sucre : remesuré avec les
-    // rangs 13 à 20 à ×1,26, 21/12/2026, ADR 0145).
+    // et les recherches à vingt niveaux, 19/12/2026, ADR 0145 ; zone 3, sucre : 490 pour repasser
+    // au-dessus du plancher de 4 h du test avec les rangs 13 à 20 à ×1,26, puis 550 avec les durées
+    // qui se multiplient (3,67 h à 490 mesurées, 4,12 h à 550), 21/12/2026, ADR 0145).
     perCell: [
       { sugar: 76, bricks: 270 },
       { sugar: 165, bricks: 420 },
       { sugar: 330, bricks: 795 },
-      { sugar: 490, bricks: 1405 },
+      { sugar: 550, bricks: 1405 },
     ],
     clearance: 2,
     searchCells: 10,
