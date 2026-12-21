@@ -105,7 +105,7 @@ p {
   outline-offset: 4px;
 }
 
-/* Un bandeau de la saison : le prochain rendez-vous, ou une alerte (garance), rangés dans les
+/* Un bandeau de la saison : le prochain rendez-vous, ou une alerte (corail), rangés dans les
    repères « Événements » et « Alertes » de la barre du haut (ui/ScreenNotes.tsx, ADR 0085, 0128). */
 .season-next {
   display: inline-flex;
@@ -2137,7 +2137,7 @@ body.trial {
  * Les écrans de papier (rivaux, recherche, rapports) sont des pages d'atlas : des lignes de
  * sommaire séparées par un filet fin, jamais des boîtes empilées (docs/identite/charte.md,
  * « Page »). Une page d'onglet commence par son contenu : son titre n'est que lu à voix haute
- * (ADR 0128), la rangée des rubriques dit déjà où l'on est.
+ * (ADR 0128), l'onglet allumé dit déjà où l'on est.
  */
 .page-title {
   position: absolute;
@@ -2158,7 +2158,7 @@ body.trial {
   background: none;
 }
 
-/* « Votre défense » est une étiquette (charte, partie 4) : Spectral en capitales, interlettrage 0,12 em. */
+/* « Votre défense » est une étiquette (charte, partie 4) : en capitales, interlettrage 0,12 em. */
 .defense-figure {
   display: flex;
   justify-content: space-between;

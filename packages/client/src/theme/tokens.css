@@ -241,14 +241,14 @@
      derrière l'en-tête (4) et la bulle de ses repères (5), où se lit l'objectif du tuto. */
   --layer-notes: 3;
   /* L'alerte : le filet corail au bord de l'écran, devant la page et ses bandeaux,
-     derrière la page de titre (ADR 0064). */
+     derrière les tutos et l'arrivée (ADR 0064). */
   --layer-alarm: 30;
   /* Une légende posée sur une planche, devant ce qui s'y trouve (les lieux de la goutte). */
   --layer-plate-legend: 1;
   /* Le titre d'une fiche d'organite et sa croix, devant le texte qui défile dessous. */
   --layer-sheet-head: 1;
   /* Les tutos (ADR 0068) : « À savoir », devant les fiches et le choix
-     d'une mutation qu'ils montrent, derrière la page de titre. */
+     d'une mutation qu'ils montrent, derrière l'arrivée. */
   --layer-tuto: 70;
   /* L’arrivée (ui/Arrival.tsx, ADR 0147) : la première page d’une partie neuve, devant tout le
      jeu qui l’attend dessous, les tutos compris. */
@@ -267,7 +267,7 @@
   --layer-counters: 4;
   /* Les grains qui volent vers un compteur (ui/GainFlights.tsx) : devant le voile du coffre (40,
      theme/app.css) et, sur un écran large, devant le bandeau qui le porte (50), pour que le butin
-     se voie aussi quand on passe au coffre suivant ; derrière la page de titre et les tutos. */
+     se voie aussi quand on passe au coffre suivant ; derrière les tutos. */
   --layer-flights: 51;
   /* La hauteur de l'en-tête, avant qu'elle soit mesurée (game/useRoom.ts) : la ligne de la zone
      et des boutons, puis une ligne de pastilles. */
