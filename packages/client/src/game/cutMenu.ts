@@ -3,10 +3,10 @@
  * la touche Menu. Il montre la carte en tableau (ou rend la coupe) et, l'océan ouvert, mène au
  * déménagement vers les eaux riches de la semaine, s'il y en a dans votre zone.
  */
+import { richWaterSpots } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Gesture, TextKey } from "@o27/data";
 import type { CutView } from "./cutMemory";
-import { weekRichWaters } from "./move";
 import { isOrderOpen } from "./unlock";
 
 import { MENU_ICONS } from "./cutIcons";
@@ -30,15 +30,10 @@ export const CUT_MENU_GESTURES: Readonly<Record<CutMenuEntry, Gesture>> = {
   move: "cutMenuMove",
 };
 
-/** Les eaux riches de votre zone, cette semaine ; la plus proche d'abord n'est pas jugée ici. */
-export function zoneRichWaters(state: PlayerState) {
-  return weekRichWaters(state).filter((water) => water.zone === state.zone);
-}
-
 /** Les entrées du menu, dans l'ordre : la vue, puis le déménagement s'il est ouvert. */
 export function cutMenuEntries(state: PlayerState, view: CutView): CutMenuEntry[] {
   const entries: CutMenuEntry[] = [view === "cut" ? "table" : "cut"];
-  if (isOrderOpen("moveCell", state.tier) && zoneRichWaters(state).length > 0) {
+  if (isOrderOpen("moveCell", state.tier) && richWaterSpots(state).length > 0) {
     entries.push("move");
   }
   return entries;

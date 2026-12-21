@@ -22,6 +22,7 @@ import {
   partyOf,
   playerCell,
   richRadius,
+  richWaterSpots,
   richWaters,
   richWeek,
   seenOrganisms,
@@ -365,5 +366,35 @@ describe("la mémoire de calcul des organismes vus (B-30)", () => {
     expect(seenOrganisms(two, 7)).toEqual(expected({ x: home.x - 7, y: home.y }));
     expect(seenOrganisms(one, 7)).toEqual(a);
     expect(seenOrganisms(state, 7)).toEqual(oceanOrganisms(27, 7));
+  });
+});
+
+describe("déménager vers les eaux riches de sa zone", () => {
+  it("une case libre par eau qui ne tient pas déjà la cellule, la plus proche d'abord", () => {
+    for (const zone of [0, 1, 2]) {
+      const state = atTier6(9, zone);
+      const home = playerCell(state);
+      const spots = richWaterSpots(state);
+      const waters = richWaters(state.worldSeed, zone, richWeek(state.seasonStart, state.now));
+      expect(spots.length).toBeGreaterThan(0);
+      expect(spots.length).toBeLessThanOrEqual(waters.length);
+      for (const spot of spots) {
+        expect(cellFree(state, spot, state.now)).toBe(true);
+        expect(inRichWater(state.worldSeed, state.seasonStart, spot, state.now)).toBe(true);
+        // L'ordre du déménagement ne bute pas sur une case prise.
+        expect(refusal(state, { type: "moveCell", ...spot }, state.now)).not.toBe("cellTaken");
+      }
+      const distances = spots.map((spot) => cellDistance(home, spot));
+      expect(distances).toEqual([...distances].sort((a, b) => a - b));
+    }
+  });
+
+  it("déjà dans une eau riche : celle-là n'est plus proposée", () => {
+    const state = atTier6(9, 0);
+    const [spot] = richWaterSpots(state);
+    if (spot === undefined) throw new Error("une eau riche attendue");
+    const inside = { ...state, place: spot };
+    const left = richWaterSpots(inside);
+    expect(left.length).toBe(richWaterSpots(state).length - 1);
   });
 });

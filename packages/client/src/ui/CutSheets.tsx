@@ -1,7 +1,7 @@
+import { richWaterSpots } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { useEffect } from "react";
-import { zoneRichWaters } from "../game/cutMenu";
 import { cutTargets, TABLE_LIMITS } from "../game/cutTargets";
 import type { CutShow, CutTarget } from "../game/cutTargets";
 import { SheetLead } from "../game/sheetLead";
@@ -57,7 +57,9 @@ export function CutSheets(props: Props) {
   const close = (): void => {
     onOpen(null);
   };
-  const water = open.type === "move" ? zoneRichWaters(state)[0] : undefined;
+  // La case libre la plus proche dans l'eau riche la plus proche : la fiche ne bute pas sur une
+  // case prise (le moteur, richWaterSpots).
+  const water = open.type === "move" ? richWaterSpots(state)[0] : undefined;
   const target = open.type === "target" ? sheetTarget(props, open.id) : undefined;
   const gone =
     (open.type === "move" && water === undefined) ||

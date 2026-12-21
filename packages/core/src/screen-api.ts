@@ -8,6 +8,7 @@ export { eventInReach } from "./events";
 export { reachableDeposits } from "./gather";
 export { devourRefusal, levelUpRefusal } from "./heroes";
 export { plannedLosses } from "./hunt";
+export { richWaterSpots } from "./moves";
 export { leviathanRefusal } from "./leviathan";
 export { zoneFacts } from "./ocean";
 export { findPredator, oceanPredators, predatorOffer, reachablePredators } from "./predators";
