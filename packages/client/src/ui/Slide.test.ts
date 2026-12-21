@@ -466,7 +466,8 @@ describe("une lame cachée ne bouge plus (règle F-16)", () => {
 /**
  * La file sur la lame (T1-322, F-10), calculée par les formules de la feuille, au téléphone : une
  * case de 40 px, la pastille de file (le bord, l'icône de 20 px, un chiffre de Plex Mono à 12 px,
- * la marge de droite), le niveau d'un chiffre, le minuteur « 12 min ».
+ * la marge de droite), le niveau détouré de deux chiffres en Plex Mono à 13 px, le minuteur
+ * « 12 min ».
  */
 describe("la file sur la lame ne touche jamais un voisin (T1-322, F-10)", () => {
   const CASE = 40;
@@ -476,7 +477,7 @@ describe("la file sur la lame ne touche jamais un voisin (T1-322, F-10)", () => 
   const DIGIT = 12 * 0.6;
   const QUEUE = { w: 1 + 20 + DIGIT + STEP + 1, h: 22 };
   const TIMER = { w: 1 + STEP + 6 * DIGIT + STEP + 1, h: 14 };
-  const LEVEL = { w: 24.4, h: 14 };
+  const LEVEL = { w: 2 * 13 * 0.6, h: 13 };
   const css = sheet("SlideLayer.css");
   type Box = readonly [number, number, number, number];
 
@@ -535,7 +536,13 @@ describe("la file sur la lame ne touche jamais un voisin (T1-322, F-10)", () => 
       CASE - value(rule(".slide-timer", "bottom"), spot, CASE) - TIMER.h + value(dy, spot, TIMER.h);
     return [x, y, x + TIMER.w, y + TIMER.h];
   };
-  const level: Box = [CASE - LEVEL.w, CASE - MARGIN - LEVEL.h, CASE, CASE - MARGIN];
+  /** Le niveau, détouré, posé sur l'organite (propriétaire, 21/12/2026, ADR 0152, décision 13). */
+  const levelAt = (): Box => {
+    const right = value(rule(".slide-level", "right"), { col: 0, row: 0 }, CASE);
+    const bottom = value(rule(".slide-level", "bottom"), { col: 0, row: 0 }, CASE);
+    return [CASE - right - LEVEL.w, CASE - bottom - LEVEL.h, CASE - right, CASE - bottom];
+  };
+  const level = levelAt();
   const moved = (box: Box, spot: Spot): Box => [
     box[0] + spot.col * CASE,
     box[1] + spot.row * CASE,
@@ -553,6 +560,17 @@ describe("la file sur la lame ne touche jamais un voisin (T1-322, F-10)", () => 
     const x = Math.max(box[0] + r, Math.min(cx, box[2] - r));
     return Math.hypot(cx - x, cy - (box[1] + box[3]) / 2) - r - CASE / 2;
   };
+  /** L'écart entre un rectangle et une pastille aux bouts ronds, posée à plat. */
+  const fromPill = (box: Box, pill: Box): number => {
+    const r = (pill[3] - pill[1]) / 2;
+    const y = (pill[1] + pill[3]) / 2;
+    const dx = Math.max(box[0] - (pill[2] - r), pill[0] + r - box[2], 0);
+    const dy = Math.max(box[1] - y, y - box[3], 0);
+    return Math.hypot(dx, dy) - r;
+  };
+  const corner = (spot: Spot): boolean =>
+    (spot.col === 0 || spot.col === SLIDE_SIZE - 1) &&
+    (spot.row === 0 || spot.row === SLIDE_SIZE - 1);
   const bottomCorner = (spot: Spot): boolean =>
     spot.row === SLIDE_SIZE - 1 && (spot.col === 0 || spot.col === SLIDE_SIZE - 1);
   const stacked = (a: Spot, b: Spot): boolean =>
@@ -589,9 +607,6 @@ describe("la file sur la lame ne touche jamais un voisin (T1-322, F-10)", () => 
   });
 
   it("au repos, elle ne touche pas le minuteur d'un voisin en chantier, hors des coins", () => {
-    const corner = (spot: Spot): boolean =>
-      (spot.col === 0 || spot.col === SLIDE_SIZE - 1) &&
-      (spot.row === 0 || spot.row === SLIDE_SIZE - 1);
     for (const spot of SPOTS)
       for (const other of SPOTS) {
         if (other === spot || corner(spot) || corner(other)) continue;
@@ -615,5 +630,35 @@ describe("la file sur la lame ne touche jamais un voisin (T1-322, F-10)", () => 
             `${JSON.stringify(spot)} / ${JSON.stringify(other)}`,
           ).toBeGreaterThanOrEqual(1);
     }
+  });
+
+  it("le niveau, détouré, reste sur son organite, sans toucher un voisin (ADR 0152, décision 13)", () => {
+    // Dans sa case, sur le dessin, jamais à cheval sur le bord.
+    expect(level[0]).toBeGreaterThanOrEqual(0);
+    expect(level[1]).toBeGreaterThanOrEqual(0);
+    expect(level[2]).toBeLessThanOrEqual(CASE);
+    expect(level[3]).toBeLessThanOrEqual(CASE);
+    for (const spot of SPOTS)
+      for (const other of SPOTS) {
+        if (other === spot) continue;
+        const box = moved(level, spot);
+        const also = `${JSON.stringify(spot)} / ${JSON.stringify(other)}`;
+        expect(fromRing(box, other), also).toBeGreaterThanOrEqual(2);
+        // Le minuteur d'un voisin en chantier, aux bouts ronds.
+        expect(fromPill(box, moved(timer(other), other)), also).toBeGreaterThanOrEqual(2);
+      }
+  });
+
+  it("le niveau perd sa pastille : un chiffre détouré, d'un trait net, sans halo (G-06, G-30)", () => {
+    const marks = sheet("SlotMarks.css");
+    expect(marks).toMatch(
+      /\.slot-mark:not\(\.slot-mark-level\) \{[^}]*border: var\(--line\);[^}]*background: var\(--panel\);/,
+    );
+    expect(marks).toMatch(
+      /\.slot-mark-level \{[^}]*-webkit-text-stroke: var\(--detour\);[^}]*paint-order: stroke fill;/,
+    );
+    expect(marks).not.toMatch(/text-shadow|drop-shadow|blur/);
+    // Le Noyau aussi : son niveau n'a plus de marge de pastille.
+    expect(sheet("CellSlots.css")).not.toMatch(/\.cell-core-level/);
   });
 });

@@ -1,7 +1,7 @@
 /*
  * Le Noyau, au cœur de la cellule (ADR 0104, 0151) : un bouton de 48 px, transparent, qui porte
- * son niveau sur une pastille au filet, et le minuteur de son chantier ; « en file » au-dessus quand
- * un autre attend ; visé par le prochain pas, l'anneau signature et son nom dessous.
+ * son niveau détouré au milieu de son médaillon, et le minuteur de son chantier ; « en file »
+ * au-dessus quand un autre attend ; visé par le prochain pas, l'anneau signature et son nom dessous.
  */
 .cell-core {
   position: absolute;
@@ -23,8 +23,8 @@
   user-select: none;
 }
 
-/* Ses pastilles (ui/SlotMarks.css) : le niveau au cœur, « en file » au-dessus, son nom dessous. */
-.cell-core-level,
+/* Ses marques (ui/SlotMarks.css) : le niveau détouré au cœur, sur le médaillon sombre du noyau,
+   sans pastille ; « en file » au-dessus, son nom dessous. */
 .cell-core-timer,
 .cell-core-queued,
 .cell-core-aim {

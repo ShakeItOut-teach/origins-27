@@ -76,30 +76,24 @@
   clip-path: inset(calc((1 - var(--done, 0)) * 100%) 0 0 0);
 }
 
-/* Les pastilles posées sur l'eau de la lame (ui/SlotMarks.css) ; elles ne flottent pas (G-51). */
+/* Les marques posées sur la lame (ui/SlotMarks.css) ; elles ne flottent pas (G-51). */
 .slide-level,
 .slide-timer,
 .slide-queued,
 .slide-aim {
   position: absolute;
   z-index: var(--layer-slide-mark);
-  padding: var(--space-1);
-  text-align: center;
 }
 
-/* Le niveau et le minuteur, en pastille fine : sur une case de la lame (40 px au téléphone), l'un
-   ou l'autre tient sous la file, et le minuteur d'un voisin passe sous le niveau. */
-.slide-level,
-.slide-timer {
-  padding-block: 0;
-}
-
-/* Le niveau, en bas à droite (G-06), un cran au-dessus du bord : le minuteur d'un voisin de
-   rangée, qui passe sous sa case, ne le touche pas. */
+/*
+ * Le niveau, détouré, sans pastille, posé sur l'organite, en bas à droite de sa case (G-06 ;
+ * propriétaire, 21/12/2026, ADR 0152, décision 13) : sur le bord du dessin, qu'il cache le moins,
+ * un cran en dedans pour ne pas toucher l'anneau du voisin, et assez haut pour que le minuteur d'un
+ * voisin de rangée, qui passe à cheval sous sa case, ne le touche pas.
+ */
 .slide-level {
-  right: 0;
+  right: var(--space-1);
   bottom: var(--space-2);
-  min-width: var(--space-5);
 }
 
 /*
@@ -145,6 +139,8 @@
         var(--on-right) * 100%
     )
     50%;
+  padding: 0 var(--space-1);
+  text-align: center;
 }
 
 /*

@@ -588,11 +588,15 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   étiquette serrée au coin de sa silhouette, le chiffre à 10 px en sombre sur la couleur de son
   rang : vert tendre, bleu clair, violet clair, ocre clair, le texte clair au rang 5 (`--rank-1` à
   `--rank-5` ; choix 9A, 17A, 18A, ADR 0107). La même étiquette partout ; dans un texte, à 20 px,
-  elle se tait. Deux exceptions. À côté d'une cellule fille réduite (une armée où marche un APEX,
+  elle se tait. Trois exceptions. À côté d'une cellule fille réduite (une armée où marche un APEX,
   ADR 0116), l'étiquette se pose à côté d'elle, pas au coin, pour ne pas la couvrir (accord du
   propriétaire : « Oui, à côté »). Sur la lame, pendant le chantier d'un organite, le minuteur prend
   la place de son niveau, qui revient dès la fin du chantier et reste dans sa fiche (propriétaire,
-  21/12/2026, « B », ADR 0152, décision 12) ; le Noyau garde les deux. — _Machine
+  21/12/2026, « B », ADR 0152, décision 12) ; le Noyau garde les deux. Sur la lame encore, le
+  niveau d'un organite et celui du Noyau n'ont pas de pilule : le chiffre seul, en Plex Mono,
+  détouré d'un trait net de la nuit (`--detour`, ni flou ni halo, G-30), posé sur le dessin, en
+  bas à droite de la case de l'organite, au milieu du médaillon du Noyau (propriétaire, 21/12/2026,
+  ADR 0152, décision 13). Le tableau de la lame et la fiche gardent l'étiquette. — _Machine
   (`ui/TroopGlyph.test.ts`, `ui/Slide.test.ts`) ; Gardien._
 - **G-07 — Toujours les mêmes états, dits de la même façon.** Actif ou choisi : le fond se lève
   (`--raised`) et l'icône passe à l'accent ; sur la planche, le filet passe à l'os ; sur la lame,

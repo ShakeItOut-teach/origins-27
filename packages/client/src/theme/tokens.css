@@ -150,6 +150,10 @@
 
   /* Le trait : un filet fin, couleur du bord. Ni double filet ni ombre dure (épuré, ADR 0138). */
   --line: 1px solid var(--edge);
+  /* Le détour d'un chiffre posé sur une gravure (le niveau d'un organite sur la lame, ADR 0152,
+     décision 13) : un trait net de la nuit autour de ses traits, peint sous le chiffre. Ni flou, ni
+     halo (G-30) : il se lit sur le dessin sans pastille. */
+  --detour: 3px var(--night);
   --shadow: none;
   --shadow-big: var(--float);
   /* Le relief : l'ombre portée d'un objet posé sur la planche noire. */

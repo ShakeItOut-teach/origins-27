@@ -259,12 +259,27 @@ geste et de l'écrire dans la charte comme une règle. » :
     de côté, en biais vers la cellule aux deux coins du haut. Cela complète l'ADR 0151, qui posait
     le niveau en bas à droite et le minuteur dessous.
 
+13. **Sur la lame, le niveau perd sa pastille : un chiffre détouré, posé sur l'organite.** Le
+    propriétaire, le 21/12/2026, mot pour mot : « J'aimerais que le niveau des éléments (noyau
+    compris soit détouré et placé sur le "bâtiment" comme ça, c'est moins de superposition et on
+    voit mieux l'icône ». C'est un écart à G-06 (« une étiquette en pilule »), limité à la lame :
+    le niveau d'un organite et celui du Noyau sont le chiffre seul, en Plex Mono, détouré d'un trait
+    net de la nuit (le jeton `--detour`, peint sous le chiffre ; ni flou ni halo, G-30), lisible
+    sur une gravure claire comme sur l'eau (contraste du chiffre sur son détour bien au-delà de AA,
+    F-11). Il se pose sur le dessin, en bas à droite de la case, un cran en dedans : l'anneau du
+    voisin et le minuteur d'un voisin de rangée, qui passe à cheval sous sa case, ne le touchent
+    pas ; celui du Noyau, au milieu de son médaillon sombre. Le tableau de la lame (un pictogramme
+    sur un médaillon levé) et la fiche (l'étiquette « Niv. » à côté du nom) gardent l'étiquette :
+    leur niveau n'est pas posé sur une gravure (`ui/SlotMarks.css`, `ui/SlideLayer.css`,
+    `ui/Slide.test.ts`).
+
 ## Ce qui change dans les documents
 
 - `docs/identite/charte.md` : G-05 nomme les tailles de la carte (décision 3) ; G-10 cite la ligne
   d'un récit (décision 5) ; G-30 nomme le halo du chapeau du coffre champignon (décision 10) ;
   G-54 a son exception pour ce même halo (décision 11). G-06 a son exception pour la lame pendant un
-  chantier, et G-07 dit que le minuteur y prend la place du niveau (décision 12).
+  chantier, et G-07 dit que le minuteur y prend la place du niveau (décision 12). G-06 a une
+  troisième exception : sur la lame, le niveau détouré, sans pilule (décision 13).
 - `packages/bots/mondes/saison.ts` : ses commentaires disent qu'une saison qui ne finit jamais est
   arrêtée par la limite du travail `mondes` de la CI (décision 11).
 - `docs/adr/0143-la-carte-en-v3.md` : l'icône du camp retirée de la carte, renvoi ici.
