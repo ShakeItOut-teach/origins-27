@@ -83,6 +83,10 @@ describe("les rapports, lot 2 du confort de jeu", () => {
     expect(html).toContain("3 récoltes rentrées");
     expect(html.match(/data-testid="journal-group"/g)).toHaveLength(1);
     expect(html).not.toContain('data-testid="journal-row"');
+    // Le bouton du groupe commence par un verbe, et dit ce qu'il fera (G-14).
+    expect(html).toMatch(
+      /aria-expanded="false"[^>]*data-testid="journal-group-open"[^>]*>Voir les récoltes</,
+    );
   });
 
   it("le nom du rival se touche pour ne voir que ses rapports (QV-05)", () => {

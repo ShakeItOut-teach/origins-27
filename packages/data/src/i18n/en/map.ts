@@ -62,7 +62,7 @@ export const enMap = {
   "predator.1.text": "Five eyes and a trunk ending in a claw.",
   "predator.2.name": "Anomalocaris",
   "predator.2.text": "The largest hunter of its time.",
-  "state.predatorGone": "Defeated",
+  "state.predatorGoneFor": "Defeated · back in {t}",
 
   "label.calendar": "Season calendar",
   "label.nextOpening": "Next opening",
@@ -74,7 +74,6 @@ export const enMap = {
   "label.endsIn": "Ends in",
   "label.youAreIn": "you are in it",
   "label.cellsAway": "{n} spots away",
-  "label.inRange": "Your cell is within its reach.",
   "state.noEvents": "Dead calm: no event under way in the zones you can reach.",
   "event.eruption.name": "Undersea eruption",
   "event.eruption.text":
@@ -103,6 +102,9 @@ export const enMap = {
   "event.leviathan.struck": "The Leviathan struck your cell",
   "event.leviathan.repelled": "Your defences held against the Leviathan",
   "event.leviathan.won": "Leviathan defeated",
+  "event.leviathan.note": "{text} {zone} · {depth} · Ends in {t}.",
+  "event.leviathan.noteStrike":
+    "{text} {zone} · {depth} · Ends in {t}. Your cell is within its reach. Next strike in {s}.",
   "event.leviathan.beaten": "You defeated it: it no longer threatens you.",
   "action.faceLeviathan": "Face it",
   "action.showOnMap": "Show in the ocean",

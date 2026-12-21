@@ -117,6 +117,9 @@ describe("un minuteur posé sur la lame, qui tient sous son organite (règle F-1
     expect(formatTimer(47 * 60 * MIN, "fr")).toBe("47 h");
     expect(formatTimer(49 * 60 * MIN, "en")).toBe(`3 ${translate("en", "unit.days")}`);
     expect(formatTimer(-5, "fr")).toBe("0 s");
+    // Chaque unité vient des textes de la langue (F-07).
+    expect(formatTimer(45_000, "en")).toBe(`45 ${translate("en", "unit.seconds")}`);
+    expect(formatTimer(11 * MIN, "en")).toBe(`11 ${translate("en", "unit.minutes")}`);
     for (const ms of [1_000, 59_000, 59 * MIN, 47 * 60 * MIN, 99 * 24 * 60 * MIN]) {
       expect(formatTimer(ms, "fr").length).toBeLessThanOrEqual(6);
     }

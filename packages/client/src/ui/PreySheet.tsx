@@ -71,7 +71,7 @@ export function PreySheet(props: Props) {
         </span>
       </div>
       <p className="sheet-role weakness">
-        {t("label.weakness")} : <TroopIcon id={weakness} />
+        {t("label.weaknessIs")} <TroopIcon id={weakness} />
         <strong>{t(`troop.${weakness}.name`)}</strong>
       </p>
 

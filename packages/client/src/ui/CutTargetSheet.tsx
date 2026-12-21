@@ -4,7 +4,7 @@ import type { Order, TextKey } from "@o27/data";
 import { placeLine } from "../game/coords";
 import { predatorKeys, targetName } from "../game/cutTargets";
 import type { CutTarget } from "../game/cutTargets";
-import { translate } from "../game/text";
+import { fillText, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isOrderOpen } from "../game/unlock";
 import { DepositSheet } from "./DepositSheet";
@@ -60,7 +60,7 @@ export function CutTargetSheet({ state, lang, target, onClose, onOrder }: Props)
         <PredatorSheet
           {...{ state, lang, onClose }}
           predator={target.predator}
-          resting={target.restingMs > 0}
+          restingMs={target.restingMs}
           onOrder={leave}
         />
       );
@@ -92,12 +92,12 @@ function PredatorSheet(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly predator: Predator;
-  /** Au repos : la cible de la coupe le sait déjà (`restingMs`), la fiche ne le recalcule pas. */
-  readonly resting: boolean;
+  /** Le temps de repos qui reste : la cible de la coupe le sait déjà, la fiche ne le recalcule pas. */
+  readonly restingMs: number;
   readonly onClose: () => void;
   readonly onOrder: (order: Order) => boolean;
 }) {
-  const { state, lang, predator, resting } = props;
+  const { state, lang, predator, restingMs } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const keys = predatorKeys(predator.level);
   const tame: Tame | null =
@@ -120,7 +120,11 @@ function PredatorSheet(props: {
       note={t("cut.predatorNote")
         .replace("{t}", t(keys.text))
         .replace("{w}", placeLine(lang, predator, predator.zone))}
-      closed={resting && state.hunt?.prey !== predator.id ? t("state.predatorGone") : null}
+      closed={
+        restingMs > 0 && state.hunt?.prey !== predator.id
+          ? fillText(t("state.predatorGoneFor"), { t: formatDuration(restingMs, lang) })
+          : null
+      }
       order={(party) => ({ type: "huntPredator", predator: predator.id, party })}
       {...(tame === null ? {} : { tame })}
       onClose={props.onClose}

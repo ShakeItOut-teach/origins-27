@@ -4,7 +4,6 @@ import { noteGesture } from "../game/gestures";
 import type { NextStep as Step } from "../game/slideSteps";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
-import { LineIcon } from "./LineIcon";
 import type { OrganelleGlyph } from "./OrganelleGlyph";
 import "./SignatureRing.css";
 import "./NextStep.css";
@@ -22,7 +21,8 @@ interface Props {
 /**
  * Le prochain pas (ADR 0134, 0140), en icônes (G-60) : une seule carte sous la lame, bordée du
  * dégradé signature, qui montre l'organite utile à bâtir ou à monter maintenant, l'icône de ce qu'on
- * y fera et le niveau visé ; la phrase d'avant est dite aux lecteurs d'écran. Elle ne fait rien
+ * y fera et le niveau visé, sans flèche que le « ? » aurait à nommer (G-60) : toute la carte est le
+ * bouton ; la phrase d'avant est dite aux lecteurs d'écran. Elle ne fait rien
  * elle-même : elle ouvre la fiche, où sont le coût et le bouton. Rien de possible : elle n'est pas là.
  */
 export function NextStep({ step, lang, onOpen, Glyph }: Props) {
@@ -43,7 +43,6 @@ export function NextStep({ step, lang, onOpen, Glyph }: Props) {
         <Glyph id={step.id} />
       </span>
       <FactView fact={fact} className="next-step-what" />
-      <LineIcon name="next" className="next-step-go" />
     </button>
   );
 }

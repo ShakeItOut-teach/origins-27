@@ -6,6 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cellSlots } from "../game/cellSlots";
+import { cellLegend } from "../game/cellLegend";
 import type { SlotLook } from "../game/cellSlots";
 import { SPOTS, settleLayout } from "../game/slideLayout";
 import type { Movable } from "../game/slideLayout";
@@ -204,6 +205,10 @@ describe("la lame de la cellule (ADR 0134)", () => {
       );
     expect(card(player(tier, true))).toContain('data-testid="next-step"');
     expect(card(player(tier, true))).toContain("Prochain pas");
+    // Chaque icône de la carte est nommée par le « ? » de la Cellule (G-60) : pas de flèche seule.
+    const icons = [...card(player(tier, true)).matchAll(/data-icon="([^"]+)"/g)].map((m) => m[1]);
+    const named = cellLegend(player(tier, true), "fr").map((entry) => entry.id);
+    for (const icon of icons) expect(named, icon).toContain(icon);
     expect(card(player(tier, false))).toBe("");
   });
 });

@@ -15,7 +15,7 @@ interface Props {
  * un rond corail avec son nombre pour une menace ou une tâche, un rond or pour une récompense ; sur
  * un onglet, la récompense est le point or, sans nombre ; sur une rubrique, son nombre suit un
  * point (WaitBadge.css). Jamais la couleur seule : la forme change partout (G-57), et le nom de
- * l'onglet dit le nombre à voix haute.
+ * l'onglet dit le nombre à voix haute, « à prendre » pour une récompense (waitingLabel).
  */
 export function WaitBadge({ waiting, on, testId }: Props) {
   if (waiting === undefined || waiting.count <= 0) return null;

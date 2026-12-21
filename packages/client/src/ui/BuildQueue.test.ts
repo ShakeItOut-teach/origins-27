@@ -70,8 +70,10 @@ describe("la file des constructions", () => {
     const text = seen(html);
     expect(text).not.toMatch(/[A-Za-zÀ-ÿ]{4,}/);
     // Chaque fait dit sa phrase aux lecteurs d'écran, dans l'ordre de la file.
-    expect(html.indexOf('aria-label="Vacuole, niveau 7"')).toBeLessThan(
-      html.indexOf('aria-label="Mitochondrie, niveau 5"'),
+    // Le nom dit le niveau visé (« vers le niveau »), pas celui de la lame.
+    expect(html).toContain('aria-label="Vacuole, vers le niveau 7"');
+    expect(html.indexOf('aria-label="Vacuole, vers le niveau 7"')).toBeLessThan(
+      html.indexOf('aria-label="Mitochondrie, vers le niveau 5"'),
     );
     expect(html.match(/aria-label="Fin vers /g)).toHaveLength(2);
     expect(html.match(/aria-label="Durée\u00A0: /g)).toHaveLength(2);

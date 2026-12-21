@@ -112,16 +112,21 @@ export const enCell = {
   "counter.of": "/{n}",
   "counter.energyNext": "+1 · {t}",
   "label.cell": "Your cell",
-  "label.cellFigure": "Fig. 1. — Your cell, under the microscope.",
 
+  "unit.seconds": "s",
+  "unit.minutes": "min",
   "unit.hours": "h",
   "unit.days": "d",
 
   "sheet.tooBig": "This price is more than your {o} can hold.",
   "sheet.openStore": "Upgrade the {o}",
   "sheet.buildStore": "Build the {o}",
+  "sheet.storeNeedsLand":
+    "Your {o} is at its highest under water: the {r} research makes it bigger, or leave the water.",
+  "sheet.storeTop": "Your {o} is at its highest: the {r} research makes it bigger.",
   "action.queue": "Queue it",
   "queue.label": "Worksite queue",
+  "queue.what": "{o}, to level {n}",
   "queue.here": "Queued: level {n}.",
   "queue.full": "The queue is full: {n} worksites are already waiting.",
   "queue.one": "One build at a time: the next can start in {t}.",

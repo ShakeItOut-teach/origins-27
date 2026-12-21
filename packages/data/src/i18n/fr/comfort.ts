@@ -23,7 +23,7 @@ export const frComfort = {
   "chat.quote": "« {name} : {text} »",
   "chat.takeBack": "Retirer · {s} s",
   "reports.harvestGroup": "{n} récoltes rentrées",
-  "reports.foeOnly": "Seulement les rapports avec {name}",
+  "reports.foeOnly": "Ne voir que les rapports avec {name}",
   "reports.foeAll": "Tous les rapports",
   "reports.missingGo": "Renforcer à la Pouponnière",
   "reports.again": "Refaire",

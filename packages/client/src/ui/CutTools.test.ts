@@ -7,12 +7,25 @@ import { cutScene } from "../game/cutScene";
 import { ICON_NAMES, LAYER_ICONS, namesAt, SIDE_NAMES } from "../game/cutIcons";
 import { SHOW_ALL, toggleLayer } from "../game/mapFilter";
 import { formatArrival } from "../game/move";
-import { translate } from "../game/text";
+import { formatDuration, translate } from "../game/text";
 import { CutCrowd } from "./CutCrowd";
 import { CutLegend } from "./CutLegend";
 import { CutMarks } from "./CutMarks";
 import { CutMine } from "./CutMine";
 import { CutMomentCard } from "./CutMomentCard";
+import { CutTargetSheet } from "./CutTargetSheet";
+
+/** Les fichiers du client tels qu'ils sont écrits (le client n'a pas les types de Node). */
+const disk = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => {
+        readFileSync: (path: URL, encoding: "utf8") => string;
+        readdirSync: (path: URL) => string[];
+      };
+    };
+  }
+).process.getBuiltinModule("node:fs");
 
 /** Les outils de la coupe repris de l'ancienne carte (ADR 0143) : calques, case marquée. */
 const SEASON = 1_800_000_000_000;
@@ -91,6 +104,23 @@ describe("le « ? » de la carte (règle du propriétaire du 20/12/2026)", () =>
     for (const icon of ["spy", "goto", "relocate", "deposit", "layers", "zoomIn"] as const) {
       expect(ocean).toContain(icon);
     }
+  });
+
+  it("chaque icône posée par la coupe, la fiche et le tableau est nommée par le « ? » (G-60)", () => {
+    const named = new Set<string>([...SIDE_NAMES, ...ICON_NAMES].map((entry) => entry.icon));
+    const drawn = new Set<string>();
+    for (const file of disk.readdirSync(new URL("./", import.meta.url))) {
+      if (!/^(Cut|OceanCut|Target).*(?<!\.test)\.tsx$/.test(file)) continue;
+      const text = disk.readFileSync(new URL(`./${file}`, import.meta.url), "utf8");
+      for (const [attr] of text.matchAll(/<LineIcon[^>]*?name=(?:"[^"]+"|\{[^}]*\})/g)) {
+        for (const [, name] of attr.matchAll(/(?:name=|[?:]\s*)"([a-zA-Z]+)"/g))
+          if (name !== undefined) drawn.add(name);
+      }
+    }
+    // Le bouton du « ? » lui-même : il s'ouvre et se ferme, il ne se nomme pas.
+    for (const own of ["help", "close"]) drawn.delete(own);
+    expect(drawn.has("power") && drawn.has("alert")).toBe(true);
+    expect([...drawn].filter((icon) => !named.has(icon))).toEqual([]);
   });
 
   it("chaque icône a son nom, et deux noms n'ont jamais le même dessin (G-04)", () => {
@@ -222,6 +252,28 @@ describe("une cible sur la coupe, un peu plus loin", () => {
     for (const zoom of ["near", "mid"] as const) {
       expect(button(mine(state, zoom), predator.target.id)).toContain(`>${level}</b>`);
     }
+  });
+
+  it("la fiche d'un prédateur vaincu dit quand il revient (G-38)", () => {
+    const found = cutScene(state, show).placed.find((entry) => entry.target.kind === "predator");
+    if (found?.target.kind !== "predator") throw new Error("aucun prédateur");
+    const id = found.target.id;
+    const away = {
+      ...state,
+      placeReadyAt: { ...state.placeReadyAt, [id]: state.now + 90 * 60_000 },
+    };
+    const again = cutScene(away, show).placed.find((entry) => entry.target.id === id);
+    if (again === undefined) throw new Error("le prédateur a disparu");
+    const sheet = renderToStaticMarkup(
+      createElement(CutTargetSheet, {
+        state: away,
+        lang: "fr",
+        target: again.target,
+        onClose: () => undefined,
+        onOrder: () => false,
+      }),
+    );
+    expect(sheet).toContain(`Vaincu · revient dans ${formatDuration(90 * 60_000, "fr")}`);
   });
 
   it("votre cellule dit si le menu de la carte est ouvert (F-11)", () => {

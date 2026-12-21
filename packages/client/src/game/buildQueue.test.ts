@@ -45,7 +45,7 @@ describe("les lignes de la file des chantiers", () => {
       ["2", "mitochondrion", [{ icon: { kind: "organelle", id: "mitochondrion" }, level: 5 }]],
     ]);
     // La phrase d'avant reste pour les lecteurs d'écran.
-    expect(lines[0]?.what.label).toBe("Vacuole, niveau 7");
+    expect(lines[0]?.what.label).toBe("Vacuole, vers le niveau 7");
     expect(lines[0]?.costs.map((cost) => cost.parts)).toEqual([
       [{ icon: { kind: "line", name: "sugar" }, text: formatAmount(1200 * MICRO, "fr") }],
       [{ icon: { kind: "line", name: "bricks" }, text: "300" }],
@@ -87,7 +87,7 @@ describe("les lignes de la file des chantiers", () => {
 
   it("se lit en anglais", () => {
     const lines = queueLines(queued(), "en", ZONE);
-    expect(lines[0]?.what.label).toBe("Vacuole, level 7");
+    expect(lines[0]?.what.label).toBe("Vacuole, to level 7");
     expect(lines[1]?.when[1].label).toMatch(/^Done around /);
     expect(lines[0]?.costs[0]?.label).toMatch(/: 1,200$/);
     expect(lines[1]?.removeLabel).toBe(

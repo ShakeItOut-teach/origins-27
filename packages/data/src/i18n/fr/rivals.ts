@@ -47,13 +47,14 @@ export const frRivals = {
   "raid.newFoe": "Nouvel ennemi vaincu, accélérateurs : +{n}",
   "gesture.newFoeBoost": "Accélérateur gagné contre un nouvel ennemi",
 
-  "label.nextStrike": "Prochaine frappe dans",
   "state.leviathanNear": "Un Léviathan tient votre cellule à sa portée",
 
   "label.reports": "Rapports",
   "reports.all": "Tous",
   "reports.fights": "Combats",
   "reports.harvests": "Récoltes",
+  "reports.harvestsShow": "Voir les récoltes",
+  "reports.harvestsHide": "Masquer les récoltes",
   "reports.none": "Rien à signaler pour l’instant.",
   "reports.ago": "il y a {t}",
   "reports.someone": "un rival",

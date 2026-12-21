@@ -437,9 +437,11 @@ describe("d'où viennent les pastilles", () => {
     expect(waitingLabel("fr", "Rivaux", undefined)).toBe("Rivaux");
     expect(waitingLabel("fr", "Rivaux", { count: 0, tone: "alert" })).toBe("Rivaux");
     expect(waitingLabel("fr", "Rivaux", { count: 3, tone: "alert" })).toBe("Rivaux, 3 en attente");
+    // Une récompense se dit autrement qu'une tâche : la voix double la couleur (G-57).
     expect(waitingLabel("en", "Quests", { count: 120, tone: "reward" })).toBe(
-      "Quests, 120 waiting",
+      "Quests, 120 to collect",
     );
+    expect(waitingLabel("fr", "Gènes", { count: 2, tone: "reward" })).toBe("Gènes, 2 à prendre");
   });
 
   it("une pastille ne dépasse pas 99", () => {

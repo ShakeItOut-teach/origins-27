@@ -2,7 +2,7 @@
  * Le prochain pas (ADR 0134, 0140) : un bouton discret (G-10) sous la lame, transparent, le texte
  * clair ; son filet est le dégradé signature, parce que c'est l'action précieuse (charte § 3).
  * Dedans, le pictogramme de l'organite dans son rond, l'icône de ce qu'il propose et le niveau visé
- * (G-60), et le chevron qui dit qu'on y va. La pilule, l'appui et l'état éteint viennent de
+ * (G-60) ; toute la carte est le bouton, sans chevron à nommer. La pilule, l'appui et l'état éteint viennent de
  * la sorte (`.button`, `.button-quiet`).
  */
 .button.next-step {
@@ -46,8 +46,4 @@
   flex: 1;
   min-width: 0;
   font-size: var(--font-size-4);
-}
-
-.next-step-go {
-  color: var(--text-soft);
 }

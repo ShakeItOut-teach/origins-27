@@ -12,7 +12,7 @@ export const enTroops = {
   "prey.soft.name": "Soft prey",
   "prey.aggressive.name": "Aggressive prey",
   "prey.fleeing.name": "Fleeing prey",
-  "label.weakness": "Weak spot",
+  "label.weaknessIs": "Weak spot:",
   "label.party": "Your group",
   "missing.title": "Missing:",
   "missing.wait": "ready in {t}",

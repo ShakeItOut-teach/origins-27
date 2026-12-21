@@ -46,15 +46,15 @@ interface TileFacts {
 function tileLabel(lang: Lang, { slot, timer, ready }: TileFacts): string {
   const t = (key: TextKey): string => translate(lang, key);
   const name = t(`organelle.${slot.id}.name`);
-  const parts = [
+  // Une phrase par clé, à trous nommés (F-07) : chaque état enveloppe la phrase d'avant.
+  let label =
     slot.level === 0
-      ? t("slide.organelleNew").replace("{o}", name)
-      : t("slide.organelle").replace("{o}", name).replace("{n}", String(slot.level)),
-  ];
-  if (timer !== null) parts.push(timer);
-  if (slot.queued > 0) parts.push(fillText(t("slide.table.queued"), { n: slot.queued }));
-  if (ready) parts.push(t("slide.readyNow"));
-  return parts.join(", ");
+      ? fillText(t("slide.organelleNew"), { o: name })
+      : fillText(t("slide.organelle"), { o: name, n: slot.level });
+  if (timer !== null) label = fillText(t("slide.withTimer"), { o: label, t: timer });
+  if (slot.queued > 0) label = fillText(t("slide.withQueue"), { o: label, n: slot.queued });
+  if (ready) label = fillText(t("slide.withReady"), { o: label });
+  return label;
 }
 
 interface TileProps {

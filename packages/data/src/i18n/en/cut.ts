@@ -13,6 +13,7 @@ export const enCut = {
   "cut.surface": "The surface",
   "cut.opens": "Opens on day {n}",
   "cut.goal": "The goal",
+  "cut.icon.alert": "Coordinates to check",
   "cut.goalTitle": "Leave the water, become the APEX",
   "cut.goalText": "Dry land is at the very top. Your genes will choose your APEX.",
   "cut.born": "You were born here",

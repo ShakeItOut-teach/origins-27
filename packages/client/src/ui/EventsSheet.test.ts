@@ -252,6 +252,12 @@ describe("la fiche du Léviathan, ouverte de la liste, lance la chasse", () => {
     expect(applyOrder(state, order, state.now).ok).toBe(true);
   });
 
+  it("sa note se lit d'une phrase à trous : le lieu, la fin, et rien d'écrit dans le code (F-07)", () => {
+    const html = renderToStaticMarkup(page(state, event.id));
+    expect(html).toMatch(/ · [\d\s\u202F]+\u00A0?m · Fin dans [^<]+\./u);
+    expect(html).not.toContain("{");
+  });
+
   it("déjà vaincu : la fiche le dit, et le bouton s'éteint", () => {
     const beaten: PlayerState = { ...state, placeReadyAt: { [event.id]: event.endsAt } };
     const html = renderToStaticMarkup(page(beaten, event.id));

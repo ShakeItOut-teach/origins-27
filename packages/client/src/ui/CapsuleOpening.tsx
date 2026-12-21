@@ -147,7 +147,7 @@ export function CapsuleOpening(props: Props) {
         <>
           <div ref={topRef} className="capsule-top">
             <h2 id={titleId} className="hero-caps">
-              {steps.done ? t("hero.summary") : <FactView fact={head} />}
+              {steps.done ? t("hero.summaryTitle") : <FactView fact={head} />}
             </h2>
             <LegendButton legend={legend} label={t("legend.open")} />
             <GlyphClose label={t("action.close")} onClose={props.onClose} />

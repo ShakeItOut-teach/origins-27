@@ -4,6 +4,7 @@ import type { frTabs } from "../fr/tabs";
 export const enTabs = {
   "tabs.label": "Game tabs",
   "tabs.waiting": "{name}, {n} waiting",
+  "tabs.waitingReward": "{name}, {n} to collect",
   "tabs.backToCell": "Back to the cell",
   "tab.cell": "Cell",
   "tab.map": "Map",

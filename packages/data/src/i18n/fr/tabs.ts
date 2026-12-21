@@ -2,6 +2,7 @@
 export const frTabs = {
   "tabs.label": "Les onglets du jeu",
   "tabs.waiting": "{name}, {n} en attente",
+  "tabs.waitingReward": "{name}, {n} à prendre",
   "tabs.backToCell": "Revenir à la cellule",
   "tab.cell": "Cellule",
   "tab.map": "Carte",

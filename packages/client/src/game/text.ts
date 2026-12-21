@@ -147,14 +147,14 @@ export function formatDepth(metres: number, lang: Lang): string {
  */
 export function formatDuration(ms: number, lang: Lang): string {
   const seconds = Math.max(0, Math.ceil(ms / 1000));
-  if (seconds < 60) return `${String(seconds)} s`;
+  if (seconds < 60) return `${String(seconds)} ${translate(lang, "unit.seconds")}`;
   if (seconds >= 3600)
     return formatHours(Math.ceil(seconds / 60) / 60, translate(lang, "unit.hours"));
   const minutes = Math.floor(seconds / 60);
   const rest = seconds % 60;
   return rest === 0
-    ? `${String(minutes)} min`
-    : `${String(minutes)} min ${String(rest).padStart(2, "0")}`;
+    ? `${String(minutes)} ${translate(lang, "unit.minutes")}`
+    : `${String(minutes)} ${translate(lang, "unit.minutes")} ${String(rest).padStart(2, "0")}`;
 }
 
 /**
@@ -164,9 +164,9 @@ export function formatDuration(ms: number, lang: Lang): string {
  */
 export function formatTimer(ms: number, lang: Lang): string {
   const seconds = Math.max(0, Math.ceil(ms / 1000));
-  if (seconds < 60) return `${String(seconds)} s`;
+  if (seconds < 60) return `${String(seconds)} ${translate(lang, "unit.seconds")}`;
   const minutes = Math.ceil(seconds / 60);
-  if (minutes < 60) return `${String(minutes)} min`;
+  if (minutes < 60) return `${String(minutes)} ${translate(lang, "unit.minutes")}`;
   const hours = Math.ceil(minutes / 60);
   if (hours < 48) return `${String(hours)} ${translate(lang, "unit.hours")}`;
   return `${String(Math.ceil(hours / 24))} ${translate(lang, "unit.days")}`;
@@ -175,7 +175,7 @@ export function formatTimer(ms: number, lang: Lang): string {
 /** Une longue durée, arrondie : « 12 min », « 8 h », « 3 j ». */
 export function formatAway(ms: number, lang: Lang): string {
   const minutes = Math.max(1, Math.floor(ms / 60_000));
-  if (minutes < 60) return `${String(minutes)} min`;
+  if (minutes < 60) return `${String(minutes)} ${translate(lang, "unit.minutes")}`;
   const hours = Math.floor(minutes / 60);
   if (hours < 48) return `${String(hours)} ${translate(lang, "unit.hours")}`;
   return `${String(Math.floor(hours / 24))} ${translate(lang, "unit.days")}`;
@@ -199,7 +199,7 @@ export function formatCountdown(ms: number, lang: Lang): string {
   if (hours > 0) {
     return `${String(hours)} ${translate(lang, "unit.hours")} ${String(minutes % 60).padStart(2, "0")}`;
   }
-  return `${String(Math.max(1, minutes))} min`;
+  return `${String(Math.max(1, minutes))} ${translate(lang, "unit.minutes")}`;
 }
 
 const LANG_KEY = "o27.langue";

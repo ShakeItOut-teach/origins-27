@@ -13,6 +13,7 @@ export const frCut = {
   "cut.surface": "La surface",
   "cut.opens": "S’ouvre au jour {n}",
   "cut.goal": "L’objectif",
+  "cut.icon.alert": "Coordonnées à revoir",
   "cut.goalTitle": "Sortir de l’eau, devenir l’APEX",
   "cut.goalText": "La terre ferme est tout en haut. Vos gènes choisiront votre APEX.",
   "cut.born": "Vous êtes né ici",

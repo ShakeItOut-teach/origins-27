@@ -24,6 +24,8 @@ export type CutIcon =
   | "add"
   | "approach"
   | "clash"
+  | "power"
+  | "alert"
   | "homeward"
   | "rest"
   | "route"
@@ -105,6 +107,8 @@ export const ICON_NAMES: readonly CutIconName[] = [
   { icon: MENU_ICONS.cut, name: "cut.toCut" },
   { icon: MENU_ICONS.move, name: "cut.move", needs: "migration" },
   { icon: "goto", name: "action.goTo", needs: "worldMap" },
+  { icon: "alert", name: "cut.icon.alert", needs: "worldMap" },
+  { icon: "power", name: "cut.goal" },
   { icon: "next", name: "action.showCoords", needs: "worldMap" },
   { icon: "layers", name: "map.filter", needs: "worldMap" },
   { icon: "zoomIn", name: "action.zoomIn", needs: "worldMap" },

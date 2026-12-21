@@ -134,6 +134,8 @@ describe("le tableau en grille d'icônes (ADR 0137)", () => {
       /class="slide-tile-queue" aria-hidden="true"><svg[^>]*data-icon="queue"[\s\S]*?<\/svg>\+1</,
     );
     expect(markup).toContain("1 en file");
+    // Le nom lu, une phrase à trous par état (F-07) : le chantier, puis la file.
+    expect(markup).toMatch(/aria-label="[^"]+, fini dans \d+[^",]+, 1 en file/);
   });
 
   it("un chantier se lit d'une seule unité, comme sur la lame (G-07) : 90 s, « 2 min »", () => {

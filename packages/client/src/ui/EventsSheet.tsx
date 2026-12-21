@@ -16,7 +16,7 @@ import { depthFact, eventsLegend, leftFact, whereFact } from "../game/eventFacts
 import { zoneEventKeys } from "../game/eventNames";
 import { noteGesture } from "../game/gestures";
 import { PageFrame } from "../game/pageFrame";
-import { formatCountdown, formatDepth, translate } from "../game/text";
+import { fillText, formatCountdown, formatDepth, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineFact } from "./LineFact";
 import { PreySheet } from "./PreySheet";
@@ -24,12 +24,25 @@ import { ScreenLegend } from "./ScreenLegend";
 import "./EventsSheet.css";
 import { SheetFrame } from "./SheetFrame";
 
-/** La phrase du lieu, pour la note du Léviathan (sa fiche de proie n'a pas encore d'icônes). */
-function placeText(lang: Lang, event: ZoneEvent): string {
-  return `${translate(lang, zoneNameKey(event.zone))} · ${translate(lang, "label.depth").replace(
-    "{n}",
-    formatDepth(depthAt(event.x, event.y), lang),
-  )}`;
+/**
+ * La note du Léviathan (sa fiche de proie n'a pas encore d'icônes) : une phrase par clé, à trous
+ * nommés (F-07), avec la frappe quand il menace votre cellule.
+ */
+function leviathanNote(state: PlayerState, lang: Lang, event: ZoneEvent): string {
+  const threat = leviathanThreat(state);
+  const strikes = threat !== null && threat.event.id === event.id;
+  return fillText(
+    translate(lang, strikes ? "event.leviathan.noteStrike" : "event.leviathan.note"),
+    {
+      text: translate(lang, zoneEventKeys(state, "leviathan").text),
+      zone: translate(lang, zoneNameKey(event.zone)),
+      depth: fillText(translate(lang, "label.depth"), {
+        n: formatDepth(depthAt(event.x, event.y), lang),
+      }),
+      t: formatCountdown(event.endsAt - state.now, lang),
+      s: strikes ? formatCountdown(threat.strikesAt - state.now, lang) : "",
+    },
+  );
 }
 
 interface ListProps {
@@ -154,14 +167,8 @@ interface SheetProps {
 /** La fiche d'un événement. Le Léviathan s'affronte comme une proie ; les autres s'expliquent. */
 export function EventSheet({ state, lang, event, onClose, onOrder }: SheetProps) {
   const t = (key: TextKey): string => translate(lang, key);
-  const ends = `${t("label.endsIn")} ${formatCountdown(event.endsAt - state.now, lang)}`;
   if (event.kind === "leviathan") {
     const inRange = eventCovers(event, playerCell(state));
-    const threat = leviathanThreat(state);
-    const strike =
-      threat !== null && threat.event.id === event.id
-        ? ` ${t("label.inRange")} ${t("label.nextStrike")} ${formatCountdown(threat.strikesAt - state.now, lang)}.`
-        : "";
     return (
       <PreySheet
         state={state}
@@ -169,7 +176,7 @@ export function EventSheet({ state, lang, event, onClose, onOrder }: SheetProps)
         target={{ id: event.id, kind: leviathanKind(event) }}
         offer={leviathanOffer(state, event, state.now)}
         title={t(zoneEventKeys(state, "leviathan").name)}
-        note={`${t(zoneEventKeys(state, "leviathan").text)} ${placeText(lang, event)} · ${ends}.${strike}`}
+        note={leviathanNote(state, lang, event)}
         closed={
           leviathanBeaten(state, event) && state.hunt?.prey !== event.id
             ? t("event.leviathan.beaten")

@@ -61,7 +61,7 @@ export const frMap = {
   "predator.1.text": "Cinq yeux et une trompe terminée par une pince.",
   "predator.2.name": "Anomalocaris",
   "predator.2.text": "Le plus grand chasseur de son époque.",
-  "state.predatorGone": "Vaincu",
+  "state.predatorGoneFor": "Vaincu · revient dans {t}",
 
   "label.calendar": "Calendrier de la saison",
   "label.nextOpening": "Prochaine ouverture",
@@ -73,7 +73,6 @@ export const frMap = {
   "label.endsIn": "Fin dans",
   "label.youAreIn": "vous y êtes",
   "label.cellsAway": "à {n} cases",
-  "label.inRange": "Votre cellule est à sa portée.",
   "state.noEvents":
     "Calme plat : aucun événement en cours dans les zones que vous pouvez atteindre.",
   "event.eruption.name": "Éruption sous-marine",
@@ -103,6 +102,9 @@ export const frMap = {
   "event.leviathan.struck": "Le Léviathan a frappé votre cellule",
   "event.leviathan.repelled": "Vos défenses ont tenu face au Léviathan",
   "event.leviathan.won": "Léviathan vaincu",
+  "event.leviathan.note": "{text} {zone} · {depth} · Fin dans {t}.",
+  "event.leviathan.noteStrike":
+    "{text} {zone} · {depth} · Fin dans {t}. Votre cellule est à sa portée. Prochaine frappe dans {s}.",
   "event.leviathan.beaten": "Vous l’avez vaincu : il ne vous menace plus.",
   "action.faceLeviathan": "Affronter",
   "action.showOnMap": "Voir dans l’océan",

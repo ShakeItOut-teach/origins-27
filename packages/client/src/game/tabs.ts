@@ -13,7 +13,7 @@ import { apexReady } from "./apexRace";
 import { constructionIdleKept, researchIdleKept } from "./idle";
 import { researchParts } from "./research";
 import type { ResearchPart } from "./research";
-import { translate } from "./text";
+import { fillText, translate } from "./text";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 
@@ -441,12 +441,15 @@ export function badgeNumber(count: number): number {
   return Math.min(count, BADGE_MAX);
 }
 
-/** Le nom d'un onglet ou d'une rubrique, lu à voix haute : avec ce qui l'attend, s'il y en a. */
+/**
+ * Le nom d'un onglet ou d'une rubrique, lu à voix haute : avec ce qui l'attend, s'il y en a. Une
+ * récompense se dit « à prendre », une tâche ou une menace « en attente » : la voix distingue ce
+ * que la couleur distingue (G-57).
+ */
 export function waitingLabel(lang: Lang, name: string, waiting: Waiting | undefined): string {
   if (waiting === undefined || waiting.count <= 0) return name;
-  return translate(lang, "tabs.waiting")
-    .replace("{name}", name)
-    .replace("{n}", String(waiting.count));
+  const key = waiting.tone === "reward" ? "tabs.waitingReward" : "tabs.waiting";
+  return fillText(translate(lang, key), { name, n: waiting.count });
 }
 
 /** Ajoute deux attentes : l'alerte l'emporte sur la récompense. */

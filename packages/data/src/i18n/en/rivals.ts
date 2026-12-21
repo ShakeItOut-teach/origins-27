@@ -47,13 +47,14 @@ export const enRivals = {
   "raid.newFoe": "New enemy beaten, boosters: +{n}",
   "gesture.newFoeBoost": "Booster won against a new enemy",
 
-  "label.nextStrike": "Next strike in",
   "state.leviathanNear": "A Leviathan has your cell within reach",
 
   "label.reports": "Reports",
   "reports.all": "All",
   "reports.fights": "Fights",
   "reports.harvests": "Harvests",
+  "reports.harvestsShow": "Show the harvests",
+  "reports.harvestsHide": "Hide the harvests",
   "reports.none": "Nothing to report yet.",
   "reports.ago": "{t} ago",
   "reports.someone": "a rival",

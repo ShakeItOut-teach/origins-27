@@ -22,7 +22,7 @@ export const enComfort = {
   "chat.quote": '"{name}: {text}"',
   "chat.takeBack": "Take back · {s} s",
   "reports.harvestGroup": "{n} harvests brought home",
-  "reports.foeOnly": "Only reports with {name}",
+  "reports.foeOnly": "See only reports with {name}",
   "reports.foeAll": "All reports",
   "reports.missingGo": "Reinforce at the Nursery",
   "reports.again": "Again",

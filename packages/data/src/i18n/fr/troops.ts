@@ -10,7 +10,7 @@ export const frTroops = {
   "prey.soft.name": "Proie molle",
   "prey.aggressive.name": "Proie agressive",
   "prey.fleeing.name": "Proie fuyante",
-  "label.weakness": "Point faible",
+  "label.weaknessIs": "Point faible\u00a0:",
   "label.party": "Votre groupe",
   "missing.title": "Il manque :",
   "missing.wait": "prêt dans {t}",

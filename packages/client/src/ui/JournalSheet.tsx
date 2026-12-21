@@ -227,7 +227,7 @@ function HarvestGroup({ state, lang, group, seen, onRead }: GroupProps) {
           setOpen(!open);
         }}
       >
-        {t("reports.harvests")}
+        {t(open ? "reports.harvestsHide" : "reports.harvestsShow")}
       </button>
       {open && (
         <ol className="story-list">

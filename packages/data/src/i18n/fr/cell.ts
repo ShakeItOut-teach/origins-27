@@ -113,16 +113,21 @@ export const frCell = {
   "counter.of": "/{n}",
   "counter.energyNext": "+1 · {t}",
   "label.cell": "Votre cellule",
-  "label.cellFigure": "Fig. 1. — Votre cellule, vue au microscope.",
 
+  "unit.seconds": "s",
+  "unit.minutes": "min",
   "unit.hours": "h",
   "unit.days": "j",
 
   "sheet.tooBig": "Ce prix dépasse ce que peut contenir votre {o}.",
   "sheet.openStore": "Améliorer la {o}",
   "sheet.buildStore": "Construire la {o}",
+  "sheet.storeNeedsLand":
+    "Votre {o} est au plus haut sous l’eau\u00a0: la recherche {r} l’agrandit encore, ou sortez des eaux.",
+  "sheet.storeTop": "Votre {o} est au plus haut\u00a0: la recherche {r} l’agrandit encore.",
   "action.queue": "Mettre en file",
   "queue.label": "File des chantiers",
+  "queue.what": "{o}, vers le niveau {n}",
   "queue.here": "En file : niveau {n}.",
   "queue.full": "La file est pleine : {n} chantiers attendent déjà.",
   "queue.one": "Un chantier à la fois : le suivant peut commencer dans {t}.",

@@ -35,7 +35,11 @@ export function queueLines(state: PlayerState, lang: Lang, timeZone?: string): Q
       key: `${String(index)}-${entry.organelle}-${String(entry.toLevel)}`,
       rank: String(index + 1),
       organelle: entry.organelle,
-      what: organelleFact(lang, entry.organelle, entry.toLevel),
+      // Les icônes de l'organite, mais un nom qui dit le niveau visé, pas le niveau atteint.
+      what: {
+        ...organelleFact(lang, entry.organelle, entry.toLevel),
+        label: fillText(translate(lang, "queue.what"), { o: name, n: entry.toLevel }),
+      },
       costs: costFacts(lang, entry.paid),
       when: [
         durationFact(lang, entry.durationMs),
