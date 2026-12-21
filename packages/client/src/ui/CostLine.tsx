@@ -1,7 +1,8 @@
 import type { PlayerState } from "@o27/core";
-import { RESOURCE_IDS } from "@o27/data";
 import type { ResourceId } from "@o27/data";
-import { fillText, formatAmount, formatDuration, translate } from "../game/text";
+import { amountLabel, durationFact } from "../game/cellFacts";
+import { shownResources } from "../game/priceIcons";
+import { formatAmount, formatDuration } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
@@ -23,7 +24,7 @@ interface Props {
  * corail ; la durée derrière le chronomètre. Chacun dit son nom aux lecteurs d'écran.
  */
 export function CostLine({ state, cost, lang, durationMs, paidOnly, testId }: Props) {
-  const shown = paidOnly === true ? RESOURCE_IDS.filter((key) => cost[key] > 0) : RESOURCE_IDS;
+  const shown = shownResources(cost, paidOnly === true);
   return (
     <span className="costs">
       {shown.map((key) => (
@@ -33,10 +34,7 @@ export function CostLine({ state, cost, lang, durationMs, paidOnly, testId }: Pr
           data-testid={testId === undefined ? undefined : `${testId}-${key}`}
           data-missing={state.resources[key] < cost[key] ? "" : undefined}
           role="img"
-          aria-label={fillText(translate(lang, "fact.amount"), {
-            what: translate(lang, `resource.${key}`),
-            n: formatAmount(cost[key], lang),
-          })}
+          aria-label={amountLabel(lang, key, cost[key])}
         >
           <ResourceIcon id={key} />
           {formatAmount(cost[key], lang)}
@@ -47,9 +45,7 @@ export function CostLine({ state, cost, lang, durationMs, paidOnly, testId }: Pr
           className="cost cost-time"
           data-testid={testId === undefined ? undefined : `${testId}-time`}
           role="img"
-          aria-label={fillText(translate(lang, "fact.duration"), {
-            d: formatDuration(durationMs, lang),
-          })}
+          aria-label={durationFact(lang, durationMs).label}
         >
           <LineIcon name="time" size={20} />
           {formatDuration(durationMs, lang)}

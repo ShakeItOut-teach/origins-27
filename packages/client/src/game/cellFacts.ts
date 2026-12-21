@@ -39,18 +39,20 @@ export function doneAtFact(lang: Lang, at: number, now: number, timeZone?: strin
   };
 }
 
+/** Ce que coûte une ressource, à voix haute : « Sucres : 12 ». Le seul endroit où la phrase se fait. */
+export function amountLabel(lang: Lang, id: ResourceId, amount: number): string {
+  return fillText(translate(lang, "fact.amount"), {
+    what: translate(lang, `resource.${id}`),
+    n: formatAmount(amount, lang),
+  });
+}
+
 /** Un prix, ressource par ressource ; ce qui ne coûte rien ne se montre pas. */
 export function costFacts(lang: Lang, cost: Readonly<Partial<Record<ResourceId, number>>>): Fact[] {
-  return RESOURCE_IDS.filter((id) => (cost[id] ?? 0) > 0).map((id) => {
-    const n = formatAmount(cost[id] ?? 0, lang);
-    return {
-      label: fillText(translate(lang, "fact.amount"), {
-        what: translate(lang, `resource.${id}`),
-        n,
-      }),
-      parts: [{ icon: line(id), text: n }],
-    };
-  });
+  return RESOURCE_IDS.filter((id) => (cost[id] ?? 0) > 0).map((id) => ({
+    label: amountLabel(lang, id, cost[id] ?? 0),
+    parts: [{ icon: line(id), text: formatAmount(cost[id] ?? 0, lang) }],
+  }));
 }
 
 /**

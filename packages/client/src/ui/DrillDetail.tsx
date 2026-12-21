@@ -2,7 +2,7 @@ import { drillMaxLevel, drillOffer, orderNeeds } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { DrillId, Order } from "@o27/data";
 import { shortfalls } from "../game/missing";
-import { drillFact } from "../game/drillFacts";
+import { drillFact, drillPriceShown } from "../game/drillFacts";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { CostLine } from "./CostLine";
@@ -29,7 +29,7 @@ export function DrillDetail({ state, lang, id, onOrder, onOpenStore }: Props) {
   const poor = shortfalls(state, offer.cost).length > 0;
   // Les entraînements se font au Réticulum : sans lui, le refus le nomme, en lien (ADR 0104).
   const needs = orderNeeds(state, "drill");
-  const open = offer.blocked === null && needs.length === 0;
+  const open = drillPriceShown(state, id);
   const tag = fillText(translate(lang, "tree.level"), { n: state.drills[id], m: drillMaxLevel() });
   return (
     <TreeDetail title={translate(lang, `drill.${id}.name`)} tag={tag} testId="drill-detail">
