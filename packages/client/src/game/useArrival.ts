@@ -31,6 +31,8 @@ export interface ArrivalInput {
   readonly hue: number;
   /** Ouvre un onglet : la cellule née, le joueur va aux coffres d'arrivée, dans Héros. */
   readonly go: (tab: Tab, rubric: Rubric) => void;
+  /** L'horloge injectée (F-18) : le temps passé sur chaque écran de l'arrivée (C-17). */
+  readonly clock: () => number;
 }
 
 export interface ArrivalView {
@@ -40,12 +42,12 @@ export interface ArrivalView {
   readonly newborn: boolean;
   /**
    * Ce que l'écran de l'arrivée reçoit : le pigment proposé, « Naître » touché (la cellule naît de
-   * ce pigment, la mesure des pas commence), l'heure du jeu pour mesurer chaque écran (F-18).
+   * ce pigment, la mesure des pas commence), l'horloge injectée pour mesurer chaque écran (F-18).
    */
   readonly screen: {
     readonly suggested: PigmentId;
     readonly onBorn: (pigment: PigmentId) => void;
-    readonly now: number;
+    readonly clock: () => number;
   };
   /** Les onglets à montrer dans la barre, et ceux où mène le tuto en cours (`running`). */
   readonly bar: (running: Running | null) => readonly Tab[];
@@ -129,7 +131,7 @@ export function useArrival(input: ArrivalInput): ArrivalView {
         setNewborn(true);
         input.go("heroes", HOMES.heroes);
       },
-      now: state.now,
+      clock: input.clock,
     },
   };
 }

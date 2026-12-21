@@ -16,7 +16,7 @@ const disk = (
 
 const render = (lang: "fr" | "en" = "fr"): string =>
   renderToStaticMarkup(
-    createElement(Arrival, { lang, suggested: "cobalt", onBorn: () => undefined, now: 0 }),
+    createElement(Arrival, { lang, suggested: "cobalt", onBorn: () => undefined, clock: () => 0 }),
   );
 
 /** L'arrivée (ADR 0147) : le premier écran d'une partie neuve dit l'objectif, tout de suite. */

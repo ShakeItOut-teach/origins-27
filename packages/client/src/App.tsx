@@ -111,6 +111,8 @@ interface Props {
   readonly installer: Installer;
   /** Le compte vient d'être supprimé : l'appareil oublie tout et repart de zéro. */
   readonly onAccountDeleted: () => void;
+  /** L'heure de l'appareil, celle que suit le magasin du jeu (F-18). */
+  readonly clock: () => number;
 }
 
 export function App({
@@ -121,6 +123,7 @@ export function App({
   community,
   installer,
   onAccountDeleted,
+  clock,
 }: Props) {
   const [accountOpen, setAccountOpen] = useState(false);
   /** L'onglet ouvert et sa rubrique (ADR 0062) ; la rubrique lue en dernier dans chaque onglet. */
@@ -260,7 +263,7 @@ export function App({
   }
   const tabs = tabsOf(tabsContext);
   // L'arrivée, puis les onglets un à un, chaque pas mesuré ; les coffres d'abord (ADR 0147).
-  const arrival = useArrival({ state, store, open: tabs, here, hue: creature.hue, go });
+  const arrival = useArrival({ state, store, open: tabs, here, hue: creature.hue, go, clock });
   // « Voir sur la carte » dans un rapport de combat ouvre l'onglet Carte (ADR 0063).
   useMapTabOnFocus(go);
   // Les fils d'alliance : lus quand on regarde l'alliance, ou les rivaux depuis l'océan.

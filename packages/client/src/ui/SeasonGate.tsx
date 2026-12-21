@@ -21,10 +21,8 @@ import { AccountSheet } from "./AccountSheet";
 import { ChatPanel } from "./ChatPanel";
 import { ClosedSeason } from "./ClosedSeason";
 
-type Props = ComponentProps<typeof App> & {
-  /** L'heure de l'appareil, celle que suit le magasin du jeu. */
-  readonly clock: () => number;
-};
+/** Ce que reçoit le jeu, dont l'heure de l'appareil, celle que suit le magasin du jeu. */
+type Props = ComponentProps<typeof App>;
 
 /**
  * La partie figée garde l'heure de la fermeture ; la discussion, elle, continue : le temps
@@ -40,7 +38,7 @@ export function SeasonGate(props: Props) {
   return store.isReady() && seasonClosed(state) ? (
     <Closed {...game} clock={clock} state={state} />
   ) : (
-    <App {...game} />
+    <App {...game} clock={clock} />
   );
 }
 

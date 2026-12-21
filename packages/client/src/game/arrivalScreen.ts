@@ -4,7 +4,7 @@
  * on lit les données.
  */
 import { BALANCE, SEASON_DAYS, zoneNameKey } from "@o27/data";
-import type { ArrivalPace, TextKey } from "@o27/data";
+import type { TextKey } from "@o27/data";
 import { line } from "./facts";
 import type { Fact, LegendWords } from "./facts";
 import { fillText, formatCount, formatDepth, translate } from "./text";
@@ -74,9 +74,3 @@ export const GOAL_WORDS: LegendWords = {
   levelUp: "arrival.legendLevel",
   time: "arrival.legendDays",
 };
-
-/** L'allure d'un pas d'écran (l'objectif, la naissance) : moins de 5 s, jusqu'à 30 s, au-delà. */
-export function screenPace(ms: number): ArrivalPace {
-  if (ms < 5_000) return "Fast";
-  return ms <= 30_000 ? "Slow" : "Late";
-}

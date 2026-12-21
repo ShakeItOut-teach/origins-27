@@ -10,10 +10,11 @@ import {
   readArrivalSteps,
   saveArrivalSteps,
   screenGesture,
+  screenPace,
   stepGesture,
 } from "./arrival";
 import { TABS_MET_KEY } from "./tabsMet";
-import { birthDepth, depthText, descentStops, goalFacts, screenPace } from "./arrivalScreen";
+import { birthDepth, depthText, descentStops, goalFacts } from "./arrivalScreen";
 
 const fresh = createPlayer(1, 1_800_000_000_000, 1_800_000_000_000, { worldSeed: 10, slot: 4 });
 
@@ -137,7 +138,7 @@ describe("chaque pas de l'arrivée se mesure (C-17)", () => {
   });
 });
 
-describe("le temps d'un écran de l'arrivée se lit à l'horloge du jeu (F-18)", () => {
+describe("le temps d'un écran de l'arrivée se lit à l'horloge injectée (F-18)", () => {
   it("une horloge qu'on avance fixe l'allure notée", () => {
     let clock = 1_000_000;
     const since = clock;

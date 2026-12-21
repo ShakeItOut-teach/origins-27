@@ -24,8 +24,8 @@ interface Props {
   readonly suggested: PigmentId;
   /** « Naître » touché : la cellule naît de ce pigment, l'arrivée se lève. */
   readonly onBorn: (pigment: PigmentId) => void;
-  /** L'heure du jeu (l'horloge injectée, F-18) : le temps passé sur chaque écran se mesure (C-17). */
-  readonly now: number;
+  /** L'horloge injectée (F-18), lue à l'arrivée et au départ de chaque écran (C-17). */
+  readonly clock: () => number;
 }
 
 /**
@@ -34,12 +34,13 @@ interface Props {
  * après zone, jusqu'à la cellule, tout en bas ; enfin la naissance, la teinte et « Naître ». Un
  * écran, une idée ; un geste suffit à chacun. Elle remplace la page de titre (ADR 0075).
  */
-export function Arrival({ lang, suggested, onBorn, now }: Props) {
+export function Arrival({ lang, suggested, onBorn, clock }: Props) {
   const [scene, setScene] = useState<ArrivalScene>("apex");
-  const since = useRef(now);
+  const [shownAt] = useState(clock);
+  const since = useRef(shownAt);
   // Le geste d'un écran, selon le temps qu'il est resté affiché (C-17).
   const noteScreen = (step: "Apex" | "Born"): void => {
-    noteGesture(screenGesture(step, since.current, now));
+    noteGesture(screenGesture(step, since.current, clock()));
   };
   const sceneRef = useRef<HTMLDivElement>(null);
   // Un écran remplace l'autre : le focus passe à son seul geste, jamais hors de la fenêtre (F-12).
@@ -56,7 +57,7 @@ export function Arrival({ lang, suggested, onBorn, now }: Props) {
               titleId={titleId}
               onDescend={() => {
                 noteScreen("Apex");
-                since.current = now;
+                since.current = clock();
                 setScene(reducedMotion() ? "birth" : "descent");
               }}
             />
@@ -67,7 +68,7 @@ export function Arrival({ lang, suggested, onBorn, now }: Props) {
               titleId={titleId}
               onEnd={(skipped) => {
                 if (skipped) noteGesture("arriveSkip");
-                since.current = now;
+                since.current = clock();
                 setScene("birth");
               }}
             />

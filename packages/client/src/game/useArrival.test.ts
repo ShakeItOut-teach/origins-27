@@ -50,6 +50,7 @@ function renderArrival(): { view: ArrivalView; sent: Order[]; went: [Tab, Rubric
       here: { tab: "heroes", rubric: null },
       hue: 0,
       go: (tab, rubric) => went.push([tab, rubric]),
+      clock: () => 0,
     });
     return null;
   };
