@@ -53,6 +53,7 @@
 /* La marque : une pastille ronde, comme ce qui attend sur un onglet, au coin de l'icône. */
 .info-rail-badge {
   position: absolute;
+  white-space: nowrap;
   top: 2px;
   right: 2px;
   min-width: 18px;

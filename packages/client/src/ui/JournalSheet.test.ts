@@ -130,6 +130,17 @@ describe("les rapports, lot 2 du confort de jeu", () => {
     // Tout déjà vu : aucun point.
     expect(render(reports, true, NOW)).not.toContain('data-testid="journal-new"');
   });
+
+  it("des récoltes nouvelles regroupées gardent la marque « nouveau », d'une autre forme que le point or", () => {
+    const harvests = [
+      report("harvest", { at: NOW - 60_000, sugar: 2_000_000 }),
+      report("harvest", { at: NOW - 120_000, sugar: 3_000_000 }),
+    ];
+    const html = render(harvests, true, NOW - 600_000);
+    expect(html).toMatch(/class="wait-badge is-alert" data-testid="journal-new"/);
+    expect(html).not.toContain("story-row-new");
+    expect(render(harvests, true, NOW)).not.toContain('data-testid="journal-new"');
+  });
 });
 
 describe("le demi-tour du rival annoncé (ADR 0105)", () => {

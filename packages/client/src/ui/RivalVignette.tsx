@@ -1,3 +1,4 @@
+import { memo } from "react";
 interface Props {
   /** La teinte du rival : la même que sur la carte ; `null` : celle de son camp (`currentColor`). */
   readonly hue: number | null;
@@ -20,7 +21,7 @@ const POINTS = 9;
  * La vignette d'un rival : une petite planche noire avec sa cellule gravée. La silhouette et
  * les cils viennent de son identifiant ; la teinte est celle de la carte. Purement décoratif.
  */
-export function RivalVignette({ hue, seed }: Props) {
+function Vignette({ hue, seed }: Props) {
   const base = hash(seed);
   const radii = Array.from({ length: POINTS }, (_, index) => {
     const wobble = ((base >>> (index * 3)) & 7) / 7;
@@ -78,3 +79,6 @@ export function RivalVignette({ hue, seed }: Props) {
     </svg>
   );
 }
+
+/** Dessinée une fois par rival : ses contours ne changent qu'avec sa graine et sa teinte (F-16). */
+export const RivalVignette = memo(Vignette);

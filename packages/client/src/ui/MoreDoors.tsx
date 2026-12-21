@@ -3,7 +3,7 @@ import { doorsByTab, waitingLabel } from "../game/tabs";
 import type { Rubric, TabsContext, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { LineIcon } from "./LineIcon";
+import { GoMark } from "./GoMark";
 import { PageHead } from "./PageHead";
 import { WaitBadge } from "./WaitBadge";
 import "./MoreDoors.css";
@@ -44,7 +44,7 @@ export function MoreDoors({ lang, context, waiting, onOpen }: Props) {
                   >
                     <span className="doors-name">{item.name}</span>
                     <WaitBadge waiting={item.wait} on="rubric" />
-                    <LineIcon name="next" size={20} />
+                    <GoMark />
                   </button>
                 </li>
               );

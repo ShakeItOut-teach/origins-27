@@ -126,13 +126,9 @@
   font-size: var(--font-size-2);
 }
 
-/* Le point de ce qui est nouveau : corail, comme une pastille ; le mot est dit à voix haute. */
-.story-row-new {
+/* Ce qui est nouveau : la pastille d'attente (ui/WaitBadge.css), le mot dit à voix haute. */
+.story-row .wait-badge {
   flex: none;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--coral);
 }
 
 .story-row-sr {
@@ -152,7 +148,6 @@
 }
 
 .story-row > .link-button,
-.story-group > .link-button,
 .story-foe-bar .link-button {
   justify-self: start;
   min-height: var(--touch);
@@ -164,9 +159,19 @@
   padding-top: var(--space-2);
 }
 
+/* Le bouton qui déplie le groupe : sur place, il ne mène pas ailleurs (G-10). */
+.story-group > .button {
+  justify-self: start;
+}
+
 .story-group .story-list {
   padding-left: var(--space-4);
   border-top: var(--line);
+}
+
+/* Le groupe déplié porte déjà le filet du bas : un seul sous sa dernière récolte (G-46). */
+.story-group .story-list > .story-row:last-child {
+  border-bottom: 0;
 }
 
 .story-foe-bar {

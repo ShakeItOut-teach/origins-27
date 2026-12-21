@@ -12,6 +12,7 @@ import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { LineIcon } from "./LineIcon";
 import { StoryFoeFace } from "./StoryFoeFace";
+import "./WaitBadge.css";
 
 export interface RowActions {
   /** Ouvre le récit d'un combat (ADR 0144). */
@@ -57,7 +58,7 @@ export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }
     </span>
   );
   const mark = fresh && (
-    <span className="story-row-new" data-testid="journal-new">
+    <span className="wait-badge is-alert" data-testid="journal-new">
       <span className="story-row-sr">{t("story.unread")}</span>
     </span>
   );

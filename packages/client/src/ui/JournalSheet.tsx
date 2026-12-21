@@ -22,10 +22,11 @@ import { FactView } from "./FactView";
 import { useLegend } from "../game/useLegend";
 import { IconLegend, LegendButton } from "./IconLegend";
 import { JournalRow, ReportGains } from "./JournalRow";
+import { StoryReader } from "./OnDemandViews";
 import { SheetFrame } from "./SheetFrame";
 import type { StoryActions } from "./StoryNext";
-import { StoryReader } from "./StoryReader";
 import "./Journal.css";
+import "./WaitBadge.css";
 
 const TABS: readonly JournalTab[] = ["all", "fights", "harvests"];
 
@@ -152,7 +153,14 @@ export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) 
           return entry.kind === "one" ? (
             <JournalRow key={key} report={entry.report} fresh={entry.report.at > seen} {...row} />
           ) : (
-            <HarvestGroup key={key} state={state} lang={lang} group={entry} onRead={setOpen} />
+            <HarvestGroup
+              key={key}
+              state={state}
+              lang={lang}
+              group={entry}
+              seen={seen}
+              onRead={setOpen}
+            />
           );
         })}
       </ol>
@@ -176,11 +184,13 @@ interface GroupProps {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly group: Extract<JournalEntry, { kind: "harvests" }>;
+  /** Le dernier rapport vu : ce qui est plus récent porte la marque « nouveau » (ADR 0144). */
+  readonly seen: number;
   readonly onRead: (report: BattleReport) => void;
 }
 
 /** Les récoltes rentrées à la suite, sur une ligne qui fait les comptes (QV-04) ; elle se déplie. */
-function HarvestGroup({ state, lang, group, onRead }: GroupProps) {
+function HarvestGroup({ state, lang, group, seen, onRead }: GroupProps) {
   const t = (key: TextKey): string => translate(lang, key);
   const [open, setOpen] = useState(false);
   const latest = group.reports[0]?.at ?? state.now;
@@ -202,9 +212,14 @@ function HarvestGroup({ state, lang, group, onRead }: GroupProps) {
         <FactView className="story-row-time" fact={reportAgo(lang, state, latest)} />
         <ReportGains report={total} lang={lang} />
       </span>
+      {latest > seen && (
+        <span className="wait-badge is-alert" data-testid="journal-new">
+          <span className="story-row-sr">{t("story.unread")}</span>
+        </span>
+      )}
       <button
         type="button"
-        className="link-button"
+        className="button button-quiet button-small"
         aria-expanded={open}
         data-testid="journal-group-open"
         onClick={() => {
@@ -222,6 +237,7 @@ function HarvestGroup({ state, lang, group, onRead }: GroupProps) {
               state={state}
               lang={lang}
               report={report}
+              fresh={report.at > seen}
               onRead={onRead}
             />
           ))}
