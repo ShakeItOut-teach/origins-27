@@ -94,23 +94,28 @@
   min-width: var(--space-5);
 }
 
-/* En chantier, le minuteur prend le bas : le niveau passe en haut à droite, toujours visible
-   (G-06, G-07). */
-.slide-organelle:has(> .slide-timer) .slide-level {
-  top: 0;
-  bottom: auto;
-}
-
-/* Le minuteur d'un chantier, centré dessous (G-07). */
-.slide-timer {
+/* En chantier, le minuteur et le niveau sur une même rangée, centrée dessous : ni l'un ni l'autre
+   ne se cache (G-06, G-07), et le haut reste à la file. */
+.slide-build {
+  position: absolute;
+  z-index: 1;
   bottom: 0;
   left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   transform: translateX(-50%);
 }
 
-/* D'autres chantiers attendent, en haut : l'icône de la file et leur nombre (G-60). */
+.slide-build > .slide-level,
+.slide-build > .slide-timer {
+  position: static;
+}
+
+/* D'autres chantiers attendent, en haut, un cran au-dessus de la case : l'icône de la file et
+   leur nombre (G-60). Ainsi elle ne touche ni le niveau ni le minuteur posés en bas. */
 .slide-queued {
-  top: 0;
+  top: calc(-1 * var(--space-1));
   left: 50%;
   display: inline-flex;
   align-items: center;

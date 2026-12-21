@@ -81,6 +81,10 @@ describe("le Noyau, au cœur de la cellule", () => {
     const markup = core(state);
     expect(markup).toContain("cell-core-timer");
     expect(markup).toMatch(/data-testid="nucleus-level">3</);
+    // Le minuteur puis le niveau, sur une même rangée : aucun ne couvre l'autre.
+    expect(markup).toMatch(
+      /data-testid="slot-build"><span[^>]*>[^<]+<\/span><span[^>]*data-testid="nucleus-level">3</,
+    );
   });
 
   it("avant les organites, pas de noyau à toucher", () => {

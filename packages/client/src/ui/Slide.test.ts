@@ -256,6 +256,12 @@ describe("un organite sur la lame", () => {
     const markup = drawn(undefined, 0.5, { endsAt: NOW + 90_000 });
     expect(markup).toContain(`slide-timer" aria-hidden="true">${formatTimer(90_000, "fr")}<`);
     expect(markup).toMatch(new RegExp(`slide-level"[^>]*>${String(slot.level)}<`));
+    // Le minuteur puis le niveau, sur une même rangée : aucun ne couvre l'autre, ni la file.
+    expect(markup).toMatch(
+      new RegExp(
+        `data-testid="slot-build"><span[^>]*>[^<]+</span><span[^>]*>${String(slot.level)}<`,
+      ),
+    );
   });
 
   it("son lavis est un jeton de pigment, posé sur la gravure", () => {

@@ -47,11 +47,16 @@
   top: calc(100% - var(--space-2));
 }
 
-/* En chantier : le minuteur au cœur, le niveau juste à sa droite ; ni l'un ni l'autre ne se cache
-   (G-06, G-07). */
-.cell-core:has(> .cell-core-timer) .cell-core-level {
+/* En chantier : le minuteur puis le niveau, côte à côte, centrés sur le Noyau ; ni l'un ni l'autre
+   ne se cache (G-06, G-07). */
+.cell-core-build {
   position: absolute;
-  left: calc(100% - var(--space-2));
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  transform: translate(-50%, -50%);
 }
 
 /* La cellule en petit, sur un autre onglet de l'ordinateur : on n'y touche que pour revenir. Le

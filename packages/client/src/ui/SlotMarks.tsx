@@ -36,23 +36,29 @@ export function SlotMarks(props: {
   readonly levelTestId?: string;
 }) {
   const { lang, slot, prefix } = props;
+  const level = slot.level > 0 && (
+    // Un niveau qui change remonte l'étiquette : elle sursaute.
+    <span
+      key={slot.level}
+      className={`slot-mark slot-mark-level ${prefix}-level`}
+      aria-hidden="true"
+      data-testid={props.levelTestId}
+    >
+      {slot.level}
+    </span>
+  );
   return (
     <>
-      {slot.endsAt !== null && props.timers && (
-        <span className={`slot-mark ${prefix}-timer`} aria-hidden="true">
-          {formatTimer(slot.endsAt - props.now, lang)}
+      {slot.endsAt !== null && props.timers ? (
+        // En chantier, le minuteur et le niveau côte à côte : aucun ne couvre l'autre (G-06, G-07).
+        <span className={`${prefix}-build`} data-testid="slot-build">
+          <span className={`slot-mark ${prefix}-timer`} aria-hidden="true">
+            {formatTimer(slot.endsAt - props.now, lang)}
+          </span>
+          {level}
         </span>
-      )}
-      {slot.level > 0 && (
-        // Un niveau qui change remonte l'étiquette : elle sursaute.
-        <span
-          key={slot.level}
-          className={`slot-mark slot-mark-level ${prefix}-level`}
-          aria-hidden="true"
-          data-testid={props.levelTestId}
-        >
-          {slot.level}
-        </span>
+      ) : (
+        level
       )}
       {slot.queued > 0 && (
         <QueueMark
