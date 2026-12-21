@@ -67,6 +67,6 @@
 /* Coupée par « … », elle garde la place des accents de ses capitales (« CRÉPUSCULAIRE »). */
 .season-zone {
   overflow: hidden;
-  line-height: 1.4;
+  padding-block: 0.2em;
   text-overflow: ellipsis;
 }
