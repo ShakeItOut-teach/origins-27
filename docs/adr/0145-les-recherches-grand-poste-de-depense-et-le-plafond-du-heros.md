@@ -59,7 +59,8 @@ finit au jour 18 au lieu de 19, et n'est plus à court qu'à 3 et 4 connexions s
 - Prix de chaque évolution au niveau 1 : **300 de sucre, 600 de briques, 2 protéines** (au lieu
   de 120 à 150, 320 à 480 et 15 à 25) ; ×1,5 à chaque niveau (`costGrowthPercent: 150`,
   inchangé). Le niveau 20 coûte environ 665 000 de sucre, 1,33 million de briques et 4 400
-  protéines. Les protéines restent légères : avec 3 protéines au niveau 1, la recherche vidait
+  protéines (depuis le 21/12/2026, aucune ressource d'un niveau ne dépasse 839 000 : les briques
+  des niveaux 19 et 20 s'y arrêtent, voir « Les décisions du 21/12/2026 sur l'équilibrage »). Les protéines restent légères : avec 3 protéines au niveau 1, la recherche vidait
   les protéines du présent et il attendait une journée entière, réserve pleine, les 1 200 de la
   sortie des eaux.
 - Durée : **30 minutes** au niveau 1, ×1,3 par niveau (`timeGrowthPercent` 180 → 130 ; avec 180,
@@ -133,8 +134,10 @@ autres. Le bonus propre d'un héros ne change pas. Moteur : `heroSlotBonus` et
 `heroSlotBonusIn` (`packages/core/src/heroes.ts`). Sauvegarde en **version 32** (les versions
 29 à 31 ne sont jamais allées en ligne ; la version 33 ajoute le compteur des coffres de plus
 ouverts et le bonus d'attaque gardé au départ) : une partie d'avant reçoit les trois recherches
-à 0 (règle B-20). **Le nom « Ténacité » est retenu** pour la recherche du héros défensif
-(décision du propriétaire du 21/12/2026 : « Oui tenacité me va »). Le chiffre 5 et les noms
+à 0 (règle B-20). **Le nom « Ténacité » est retenu** pour la recherche du héros défensif.
+La question n'a pas été posée seule : le message de la session de coordination du 21/12/2026
+l'annonçait parmi les questions à venir (« Vous poser vos questions : […] le nom « Ténacité » ; »),
+et le propriétaire a répondu « Oui tenacité me va ». Le chiffre 5 et les noms
 Férocité et Courant porteur restent **à valider**.
 
 ### 4. Le plafond : le héros ne pèse jamais plus de 25 % de l'armée (décision du propriétaire, règle nouvelle)
@@ -164,6 +167,9 @@ l'APEX »). Un malus n'est pas plafonné. Le calcul est dans `modifierPercent`
 
 ## La mesure
 
+Cette mesure précède le calage de la courbe (§ 2 bis) : pour le récolteur, la seule fourchette qui
+vaut est celle du calage retenu, **jours 25 à 27 dans les neuf mondes** (tableau du § 2 bis).
+
 Robots `simulateHuman`, mêmes graines que les tests (graine 7, monde 27, place 4 ; graine 1,
 monde 11, place 3). « Avant » : la branche juste après la fusion de `main` (commit `cb358219`) ;
 « après » : ce changement. Puis neuf mondes (les huit de l'ADR 0142 et celui des tests).
@@ -175,7 +181,7 @@ monde 11, place 3). « Avant » : la branche juste après la fusion de `main` (c
 | Grand pilleur (6 pillages/j) : tout au rang 20    | J18 ; J18         | J24 ; J22         | J22 à J24                 |
 | Grand pilleur : sortie des eaux                   | J19 ; J19         | J25 ; J23         | J23 à J25                 |
 | Quatre connexions par jour : tout au rang 20      | J21 ; J21         | J20 ; J20         | J20 à J21                 |
-| Récolteur (aucun pillage) : tout au rang 20       | J21 ; J24         | J25 ; J26         | J24 à J26, ou jamais      |
+| Récolteur (aucun pillage) : tout au rang 20       | J21 ; J24         | J25 ; J26         | voir le calage retenu     |
 | Présent : connexions à court (sur 270)            | 7 ; 16            | 54 ; 38           | 25 à 54                   |
 | Présent : réserve pleine au retour, dès J10       | 41 ; 41 sur 180   | 5 ; 0 sur 180     | 0 à 37                    |
 | Présent : jours premier du classement (≥ J9)      | 8 ; 14            | 0 ; 3             | 0 à 10                    |
@@ -204,9 +210,9 @@ de 2 %. Les accélérateurs se partagent : 222 sur les recherches, 374 sur les c
 - `packages/bots/src/human.test.ts` et `packages/bots/mondes/saison.ts`, bornes revues :
   présent 22 à 24 (inchangé dans les mondes) ; grand pilleur 21 à 24 (au lieu de 21 à 23) et
   sortie 23 à 25 (inchangée) ; récolteur au jour 25 au plus tôt et après le grand pilleur (au
-  lieu de jamais ; une lecture de Claude, à dire au propriétaire, plus bas) ; quatre connexions
+  lieu de jamais ; accepté par le propriétaire le 21/12/2026, complément plus bas) ; quatre connexions
   19 à 23 (au lieu de 24 à 26) ; au plus 60 connexions à court sur 270 (au lieu de 3 sur main ;
-  45 dans l'ADR 0139 ; à dire au propriétaire, plus bas). Les bornes du pilleur, du récolteur et du joueur à
+  45 dans l'ADR 0139 ; accepté par le propriétaire le 21/12/2026, complément plus bas). Les bornes du pilleur, du récolteur et du joueur à
   quatre connexions étaient déjà rouges après la fusion de `main`, avant ce changement.
 - `packages/bots/src/tournoi.test.ts` et `deplacements.test.ts` : verts, sans changer de seuil.
 - **Les tests d'équilibre au bord de leur seuil se mesurent en médiane** (décision de la session
@@ -215,7 +221,8 @@ de 2 %. Les accélérateurs se partagent : 222 sur les recherches, 374 sur les c
   seule graine, une retouche minime les faisait basculer : la réserve pleine valait 0 à 47
   connexions sur 180 selon le monde, 18 puis 26 dans le monde 27 ; chaque correction de l'une en
   faisait tomber une autre. **Les seuils restent identiques** (10 % des connexions, +25 % de
-  puissance et au moins le même rang, moins de 8 rencontres gagnées sur 8) ; seule la mesure change :
+  puissance, moins de 8 rencontres gagnées sur 8), sauf le rang du pilleur, assoupli à rang égal
+  avec l'accord du propriétaire (plus bas) ; pour le reste, seule la mesure change :
   - en CI (`pnpm test:mondes`), `packages/bots/mondes/equilibre.test.ts` prend la médiane des
     huit mondes de l'ADR 0142, sur les saisons que leurs fichiers jouent déjà (voir le complément
     « Chaque saison des mondes jouée une fois », plus bas) ;
@@ -226,9 +233,11 @@ de 2 %. Les accélérateurs se partagent : 222 sur les recherches, 374 sur les c
     20/12/2026) : dans six mondes sur huit, le grand pilleur et le récolteur finissent tous deux
     premiers. Le rang sature et ne départage plus rien. Les tests demandent donc un rang au moins
     égal (`rank <= farmer.rank`) au lieu d'un rang strictement meilleur, et 25 % de puissance de
-    plus, vérifiés à part. **C'est un critère abaissé** : il n'est pas du propriétaire, et lui est
-    soumis plus bas. S'il le refuse, on remet un rang strictement meilleur et on corrige
-    l'équilibre, pas le test.
+    plus, vérifiés à part. **C'est un critère assoupli à rang égal**, accepté par le propriétaire
+    le 21/12/2026 (question 3 : « Pilleur et récolteur au même rang. Le pilleur peut finir au même
+    rang que le récolteur, à condition d'avoir au moins 25 % de puissance en plus. → Je recommande
+    d'accepter. » ; sa réponse : « 1.2.3.4.5.6. ok pour tes recommandations. »). Un rang
+    strictement meilleur n'est donc plus exigé ; les 25 % de puissance en plus, si.
   - **L'ankylosaure** passe de 50/60 à **62/56** (attaque/défense, même valeur : 62 + 3 × 56 =
     230 ; il reste la lignée la plus défensive). Avec la courbe des évolutions, l'armée du grand
     pilleur le faisait gagner contre toutes les autres lignées dans six mondes sur huit (médiane
@@ -265,30 +274,28 @@ le 20/12/2026 : « Oui j'accepte ». Les bornes des tests (`packages/bots/src/hu
   une recherche de plus : c'est le grand poste de dépense voulu.
 - **La part du héros touche le plafond** (25 %) dans la plupart des mondes en fin de saison : les
   recherches des héros servent surtout avant ce moment, et à un héros moins fort.
-- **Le joueur présent à court jusqu'à 60 connexions sur 270**, contre 3 sur `main` : question à
-  poser (« accepte-t-il que le joueur présent soit à court jusqu'à 60 connexions sur 270, contre 3
-  sur main ? »). S'il refuse, c'est un réglage d'équilibre à reprendre (prix des recherches ou
-  ressources des coffres), pas un seuil à relever.
-- **Le pilleur au même rang que le récolteur** suffit aux tests (plus haut) : critère abaissé, à
-  faire accepter, ou à refuser.
-- **Le récolteur, assidu qui ne pille jamais, finit ses organites aux jours 25 à 27** (9 mondes
-  sur 9, calage 12 ; il n'y arrivait jamais sur `main`). La borne des tests (jour 25 au plus
-  tôt, après le pilleur) est une lecture de Claude : question à poser (« le joueur assidu qui ne
-  pille jamais peut finir ses organites aux jours 25 à 27 ; tu acceptes ? »).
-- **Les réductions de durée s'additionnent jusqu'au plancher** : chantiers, naissances et trajets
-  additionnent leurs pourcentages (ADR 0093, point 5, laisse la question ouverte), et la courbe
-  les mène au plancher bien avant le niveau 20. Une fois au plancher, la recherche est finie
-  (`researchOffer` la refuse : `maxLevel`). Les faire composer comme l'entretien est un choix
-  d'équilibrage à trancher.
-- **Courant porteur sert peu** : la force du héros de mouvement raccourcit des trajets déjà au
-  plancher ; seule la part au-dessus du plancher compte (`counted`). Le faire porter sur un
-  trajet jamais au plancher (les chasses de proies) ou l'appliquer après le plancher est un
-  choix à trancher.
+- Les cinq questions qui suivaient ici (le joueur à court jusqu'à 60 connexions sur 270, le
+  pilleur au même rang que le récolteur, le récolteur aux jours 25 à 27, les réductions de durée
+  qui s'additionnaient jusqu'au plancher, Courant porteur) ont reçu leur réponse le 21/12/2026 :
+  voir « Les décisions du 21/12/2026 sur l'équilibrage », plus bas, et ce qui en reste ouvert.
+- **Courant porteur ne sert toujours pas en fin de saison** (complément du 21/12/2026) : avec les
+  Cils au rang 20, les trajets sont au plancher sans lui. Question à poser : (a) appliquer la part
+  du héros de mouvement après le plancher, avec un plancher à lui (sans cela, un héros au plus
+  haut et Courant porteur 20 rendent un trajet instantané) ; (b) porter le plancher des trajets
+  plus bas que −75 % ; (c) des Cils moins forts sur les trajets. Je recommande (a), la seule qui
+  laisse à chaque niveau de Courant porteur un effet visible sans toucher aux autres recherches.
+- **Le prix d'une case de la zone 3** (550 sucres) et le calage du monde 88 sont des chiffres de
+  Claude ou de l'agent `equilibrage`, à valider.
 
 ## Complément du 21/12/2026 : les rangs 13 à 20 reviennent à ×1,26 (T1-2)
 
-**Décision du propriétaire** (21/12/2026), sur la proposition de l'agent `equilibrage` : « OK,
-applique le réglage ».
+**Décision du propriétaire** (21/12/2026), sur la proposition de l'agent `equilibrage`. Question
+posée, mot pour mot (message de la session de coordination) : « L'analyse d'équilibrage est
+terminée. Les 7 tests rouges ne signalent pas un vrai déséquilibre. […] **La correction proposée
+tient en deux chiffres de jeu :** les rangs 13 à 20 passent de ×1,24 à ×1,26. C'est la valeur
+d'avant la dernière retouche, un réglage choisi par Claude ; une case de la zone 3 coûte 490 sucres
+au lieu de 480. Aucune limite de test ne bouge. Avec ces deux chiffres, tous les tests des robots et
+des huit mondes passent. » Sa réponse : « OK, applique le réglage ».
 
 **Pourquoi.** T1-2 a séparé le tirage du rang des coffres de plus de celui du coffre (le rang
 n'est plus tiré juste après le héros). La loi est la même : sur 2 000 graines, avec les coffres
@@ -310,8 +317,11 @@ relâchée.
 - `higherRanks.late.timeGrowthPercent` **124 → 126** : la valeur d'avant la retouche ; le rang 20
   du Noyau dure de nouveau 2,75 journées brutes ;
 - `move.perCell[3].sugar` (une case de la zone 3) **480 → 490** : avec ×1,26 la traversée de la
-  zone 3 ne coûtait plus que 3,98 heures de production en sucre, sous la cible validée (environ six
-  heures, vérifiée entre 4 et 8 h par `deplacements.test.ts`).
+  zone 3 ne coûtait plus que 3,98 heures de production en sucre, sous le plancher de 4 h du test
+  (`deplacements.test.ts` vérifie entre 4 et 8 h ; la cible validée est d'environ six heures). À
+  490, la traversée n'a pas été chiffrée ce jour-là : le calcul, linéaire dans le prix, donne
+  environ 4,06 h, au ras du plancher. Remesurée ensuite avec le cumul des durées : 3,67 h à 490,
+  d'où 550 (complément « Les décisions du 21/12/2026 sur l'équilibrage », plus bas).
 
 **La mesure** (tirage du commit, tests lancés un fichier à la fois, sans couverture) :
 
@@ -326,7 +336,7 @@ Médianes des huit mondes, ×1,24 puis ×1,26 : présent tout au rang 20 au jour
 grand pilleur 22 puis 22,5 ; connexions à court 56 puis 46,5 ; puissance du pilleur sur celle du
 récolteur 150 % puis 149 % ; réserve pleine 4,2 % puis 4,4 %. Monde 27 : présent au jour 21 puis
 22, à court 67 puis 53, pilleur à 108 % puis 129 % de la puissance du récolteur. (Ces chiffres à ×1,26 sont mesurés avec le prix
-à 480 ; le prix à 490 a ensuite été vérifié par les tests eux-mêmes.)
+à 480 ; le prix à 490 a ensuite été vérifié par les tests eux-mêmes, sans relever les médianes.)
 
 Solidité face à d'autres tirages de la même loi (un « sel » décale les deux flux sans changer leur
 loi ; échecs avec le tirage du commit et trois sels) : ×1,24 → 7, 5, 6, 2 (20 en tout) ; ×1,25 →
@@ -337,7 +347,9 @@ fragiles du monde 27 (puissance du pilleur sur celle du récolteur, connexions �
 **À soumettre plus tard au propriétaire** (sans urgence) : une fenêtre de trois jours par monde
 est à peine plus large que le bruit des coffres ; la graine 7 sert à deux mondes (27 et 77), qui
 reçoivent donc les mêmes rangs. Une mesure des connexions à court en médiane et une autre graine
-pour le monde 77 demanderaient un ADR (`mondes/saison.ts` est dans la barrière).
+pour le monde 77 demanderaient un ADR (les mondes et leurs graines sont fixés par l'ADR 0142,
+décision 1 ; une fourchette ne change qu'avec une décision du propriétaire et un ADR, ADR 0142,
+Conséquences).
 
 ## Complément du 21/12/2026 : chaque saison des mondes jouée une fois (T1-3, T1-4, T1-5)
 
@@ -358,25 +370,129 @@ de chaque monde) étaient déjà jouées par les fichiers `graine-N.test.ts`, la
   échoue en le disant (jamais de lecture d'une course d'avant).
 - `vitest.mondes.config.ts` (barrière) : deux groupes, les huit mondes d'abord, en parallèle,
   puis `equilibre` (`sequence.groupOrder`) ; le dossier des mesures est neuf à chaque course,
-  donné aux tests par `provide`/`inject`, et retiré par `equilibre.test.ts` une fois lu.
+  donné aux tests par `provide`/`inject`. Il est créé et retiré par la mise en place de la
+  course (`globalSetup` : `packages/bots/mondes/course.ts`, une seule fois pour les deux
+  projets), à la fin de la course quel que soit le sort des fichiers ou le filtre
+  (`pnpm test:mondes graine-1` compris) ; en mode watch, chaque passe reçoit un dossier neuf.
+  Vérifié le 21/12/2026 : aucun dossier `o27-mondes-*` ne reste dans le dossier temporaire après
+  une course où un monde échoue.
 - `packages/bots/mondes/mesures.cjs` (et ses types, `mesures.d.cts`) : le seul accès au disque,
   en CommonJS comme les scripts du dépôt, puisque les paquets n'ont pas les types de Node ; pas de
   dépendance nouvelle.
 - `.github/workflows/ci.yml` (barrière) : le travail `mondes` a une limite de 15 minutes
-  (`timeout-minutes`). Les saisons sont des calculs d'un seul tenant, qu'aucun délai de vitest ne
-  peut interrompre : sans cette limite, une saison qui ne finirait pas bloquerait la mise en ligne
-  six heures, la limite de GitHub.
+  (`timeout-minutes`). Les saisons sont des calculs d'un seul tenant, qu'aucun délai ne peut
+  interrompre : sans cette limite, une saison qui ne finirait jamais bloquerait la mise en ligne six
+  heures, la limite de GitHub.
+- Les quatre saisons d'un monde se jouent dans un `beforeAll` à délai (`WORLD_TIMEOUT_MS`,
+  5 minutes, dans `packages/bots/mondes/saison.ts`) et non plus au chargement du fichier : une
+  saison trop longue fait échouer le test par ce délai, à la fin de son calcul (vitest compare
+  alors le temps passé au délai) ; une saison qui ne finirait jamais reste arrêtée par la limite
+  de 15 minutes du travail.
 
 **La mesure**, `pnpm test:mondes` sur ce poste (16 cœurs), le 21/12/2026 : **301 s avant** (48
 saisons, dont les 24 de `equilibre.test.ts` à la suite) ; **86 s après** (32 saisons, quatre par
-monde, les huit mondes en parallèle). Tout passe, les 28 tests des deux fois. Sur GitHub, la durée
-du travail `mondes` reste à relever au premier passage de la CI et à comparer à celle des
-vérifications (7 min 26 s au dernier passage relevé, ADR 0142), qu'elle ne doit pas dépasser.
+monde, les huit mondes en parallèle). Tout passe, les 28 tests des deux fois. Le 21/12/2026, avec
+les saisons dans un `beforeAll` : 109 à 131 s sur ce poste, chargé par deux autres chantiers.
+
+**Sur GitHub, la durée n'est pas encore mesurée** : la CI (`.github/workflows/ci.yml`) ne tourne
+que sur une demande de fusion et sur `main`, et la branche n'a eu ni l'une ni l'autre
+(`/actions/runs?branch=refonte-v3-noyau-fixe` : aucun passage, relevé le 21/12/2026). Repère, au
+dernier passage de `main` (commit `7f1684f8`, 20/12/2026, trois saisons par monde) : travail
+`mondes` 100 s, vérifications 379 s. La durée du travail `mondes` avec ce changement se relève au
+premier passage de la CI de la branche (sa demande de fusion) et s'inscrit ici, à côté de celle des
+vérifications, qu'elle ne doit pas dépasser (ADR 0142).
 
 Les deux autres saisons rejouées dans `pnpm check` étaient déjà retirées : `hero-chances.test.ts`
 ne rejoue plus la graine 7 (le joueur qui fait tout se mesure dans `human.test.ts`, sur la saison
 que ce fichier joue déjà), et la saison de la réserve pleine (graine 3, monde 33) est jouée au
 niveau du `describe`, hors de la limite de temps d'un test.
+
+## Complément du 21/12/2026 : les décisions du 21/12/2026 sur l'équilibrage
+
+La revue de la refonte a posé six questions d'équilibrage au propriétaire, avec une
+recommandation chacune (texte entier des treize questions : ADR 0152). Sa réponse, mot pour mot :
+« 1.2.3.4.5.6. ok pour tes recommandations. » Les questions, mot pour mot :
+
+1. « **Ressources épuisées.** Un joueur présent se connecte parfois et n'a pas assez de ressources
+   pour lancer quoi que ce soit. Dans la version actuelle du jeu, la limite était de 3 connexions
+   de ce genre sur 270 ; la v3 en accepte jusqu'à 60. → Je recommande d'accepter : avec les
+   recherches, on dépense plus. »
+2. « **Joueur qui ne pille jamais.** S'il joue assidûment, il peut finir tous ses organites entre
+   les jours 25 et 27. → Je recommande d'accepter. »
+3. « **Pilleur et récolteur au même rang.** Le pilleur peut finir au même rang que le récolteur, à
+   condition d'avoir au moins 25 % de puissance en plus. → Je recommande d'accepter. »
+4. « **Mythique garanti.** Tous les 50 coffres, le garanti donne un Mythique une fois sur cinq,
+   soit environ un joueur assidu sur deux par saison. → Je recommande d'accepter. »
+5. « **Recherches impayables.** Les niveaux 19 et 20 d'une recherche coûtent plus de briques que
+   la réserve ne peut en contenir, sauf avec la recherche « Réserve ». → Je recommande de baisser
+   ce prix en briques pour que le niveau 20 tienne dans la réserve. »
+6. « **Réductions de durée sans effet.** Au-delà de −75 %, ces recherches ne font plus rien :
+   Division de guerre, Nage rapide, Réparation rapide, Courant porteur. Le joueur les paie pour
+   rien. → Je recommande de cumuler ces réductions comme celles de l'entretien, pour que chaque
+   niveau garde un effet. »
+
+**Ce qui est appliqué.**
+
+- **1, 2, 3** : les bornes des robots restent celles écrites plus haut (au plus 60 connexions à
+  court sur 270 ; le récolteur finit au jour 25 au plus tôt, une seule fourchette, jours 25 à 27 ;
+  le pilleur au moins au même rang et 25 % de puissance en plus). Les tests les citent
+  (`packages/bots/src/human.test.ts`, `packages/bots/mondes/equilibre.test.ts`). Ce ne sont plus
+  des critères à faire accepter.
+- **4** : `legendaryGuaranteed.mythicPercent: 20` est validé (ADR 0139, point 5 du « Contenu des
+  coffres »).
+- **5** : **un plafond de prix par niveau**, `research.maxPrice: 839 000` (`packages/data/src/balance.ts`,
+  schéma `ResearchSchema`, `researchOffer` de `packages/core/src/evolutions.ts`). Aucune
+  ressource d'un niveau ne coûte plus que la réserve de la Vacuole 20 au Noyau 20 sans autre bonus
+  (839 386). Seules les briques des niveaux 19 (886 735) et 20 (1 330 102) changent ; tous les
+  autres prix restent. Le test « Même le dernier niveau reste payable »
+  (`packages/core/src/evolutions.test.ts`) compare maintenant chaque ressource à la réserve, sans
+  évolution Réserve ; il échouait avant (1 330 102 691 988 contre 839 386 380 000 unités). Baisser
+  le prix de base des briques (375 au lieu de 600, ce que proposait la revue) a été essayé et
+  rejeté : tous les niveaux devenaient moins chers, le joueur présent finissait au jour 20 et
+  quatre tests des robots échouaient (`human.test.ts`). Le plafond est un choix de Claude.
+- **6** : **les durées se multiplient comme l'entretien** (`COMPOUNDED` dans
+  `packages/core/src/stats.ts` : entretien, chantiers, naissances, trajets). Chaque source retire
+  son pourcentage de ce qui reste : −30 % puis −30 % font −51 %, et non plus −60 %. Le plancher
+  de −75 % reste le filet. La part du héros de mouvement entre dans le même produit. Le calcul
+  est exact (entiers longs), sans tri, arrondi au plus proche. Tests :
+  `packages/core/src/stats-upkeep.test.ts` (au Noyau 20, Réparation rapide 13 → 14 raccourcit un
+  chantier ; à l'addition, non) ; contre-épreuve : avec l'entretien seul multiplié, trois tests
+  échouent.
+
+**Ce que le cumul a demandé ailleurs** (choix de Claude, à valider) :
+
+- Une durée réduite par cumul l'est moins que par addition tant qu'elle n'est pas au plancher. Le
+  robot qui vient dix fois par jour arrive plus tard en zone 3 et y produit plus : la traversée de
+  la zone 3 tombait à **3,67 h** de production en sucre au prix de 490 (mesuré, médiane des
+  graines 1 à 3, monde 27, méthode de `deplacements.test.ts`), sous le plancher de 4 h du test
+  (cible validée : environ six heures). **Une case de la zone 3 coûte 550 sucres** au lieu de 490
+  (4,12 h, calcul linéaire sur la même mesure ; `deplacements.test.ts` passe). Les briques de la
+  zone 3 restent à 4,31 h ; zones 0, 1, 2 en sucre : 5,10 h, 5,30 h, 4,79 h.
+- `human.test.ts` (27 tests) et `tournoi.test.ts` (6) passent avec le plafond, le cumul et 550.
+
+**Ce qui reste rouge : le monde 88.** `pnpm test:mondes` (21/12/2026, plafond, cumul et 550) :
+27 tests sur 28 passent ; dans le monde 88 (graine 8, place 17), le joueur présent a tout au rang
+20 au jour 25, la borne de l'ADR 0141 demande le jour 24 au plus tard. La cause est le cumul : sans
+lui (l'entretien seul multiplié), le monde 88 passe ; sans le plafond, il échoue encore. Essayé et
+rejeté : les rangs 13 à 20 du Noyau à ×1,25 au lieu de ×1,26 (le monde 88 reste au jour 25 et le
+monde 77 finit au jour 21, sous sa borne). **Aucune borne n'est relâchée** : le calage revient à
+l'agent `equilibrage`, avant la revue de la branche.
+
+**Courant porteur (T1-64) : pas résolu par le cumul.** Mesures (Ichtyosaure niveau 30, cinq
+étoiles, aucune absorption ; trajets) : la part du héros vaut −30 %, −48 % et −85 % avec Courant
+porteur à 0, 12 et 20. Au Noyau 20 seul, sans Cils : −57 % (Courant porteur 0), −68 % (12). Les
+**Cils au rang 20 mettent les trajets au plancher à eux seuls**, avec ou sans héros ; au Noyau 20
+et Cils 10, Nage rapide 12 suffit aussi ; Courant porteur 20 seul y mène (héros −85 %). Le
+critère de la revue (Noyau 20, Cils 20, Nage rapide 12, Ichtyosaure au plus haut : Courant porteur
+20 plus court que 0) ne peut pas passer avec la règle choisie. Trois façons d'en sortir, à
+trancher par le propriétaire (« Ce qui reste à dire », plus bas).
+
+## Le piège 15 du livre de règles
+
+La revue de la refonte (le rang des coffres de plus tiré juste après le héros, point T1-2) a fait
+ajouter un piège à `docs/regles/pieges.md` (ADR 0133, décision 4) : **15. Un tirage prévisible
+que le joueur peut choisir** (règle B-19). Aucune règle nouvelle : le piège renvoie à B-19 et dit
+comment attaquer son travail avant la revue.
 
 ## Conséquences
 

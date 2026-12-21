@@ -91,7 +91,7 @@ les teintes éclaircies `--plate-prussian`, `--plate-madder`, `--plate-gamboge`,
 le nuancier de la cellule (`--pigment-*`, ADR 0075). Elles ne servent qu'aux dessins que le code
 fait (§ 7), jamais à l'interface.
 
-- Les noms de l'Atlas (`--ink`, `--paper`, `--prussian`, `--madder`, `--verdigris`, `--gamboge`,
+- Les noms de l'Atlas (`--ink`, `--prussian`, `--madder`, `--verdigris`, `--gamboge`,
   `--eosin`, `--algae`, `--iodine`, `--enemy`, `--plate-ally`…) **renvoient vers la v3** : toute
   l'interface a basculé d'un coup (ADR 0138). Le code neuf emploie les noms v3 ; les anciens
   disparaissent lot après lot.
@@ -577,7 +577,11 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   moins : 16, 12 et 10 px (ADR 0116). L'APEX en unité prend les tailles d'une cellule fille. La
   gravure d'un organite sur la lame prend la taille de sa case de la grille (ADR 0134). Dans l'image
   d'un récit, sur son panneau sombre, une cellule fille prend 64 px (80 sur un écran large), le
-  portrait d'en face et la Paroi 96 px, la figure de la clé 128 px (ADR 0144). —
+  portrait d'en face et la Paroi 96 px, la figure de la clé 128 px (ADR 0144). Sur la carte et
+  dans ses fiches (ADR 0143, propriétaire, 21/12/2026, « 8. Ok », ADR 0152), une gravure prend
+  64 px dans l'anneau d'une cible vue de près, 96 px en décor de zone, 52 px dans une ligne du
+  tableau et 132 px en tête de fiche ; les boutons de zoom gardent l'icône au trait de 24 px d'un
+  bouton icône. —
   _Machine, à construire._
 - **G-06 — Toujours un niveau visible.** Ce qui a un niveau le porte sur son icône : une étiquette
   en pilule, le chiffre en Plex Mono (« 10 », « Niv. 2 »). Le rang d'une cellule fille est une
@@ -631,6 +635,10 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   4. **icône** : un rond de 44 à 48 px, l'icône au trait de 24 px, son nom dit à voix haute ;
   5. **lien** : un mot souligné, qui ouvre une autre fiche ou une autre page.
      Seule exception : la bande de l'attaque (§ 6, ADR 0102), choisie par le propriétaire.
+     Une ligne de liste qui s'ouvre d'un toucher sur toute sa largeur (la ligne d'un récit,
+     ADR 0144, décision 1) n'est pas un bouton de ces cinq sortes : c'est une ligne, sans fond ni
+     filet de bouton, le geste le plus fluide au pouce (propriétaire, 21/12/2026, « Oui on
+     garde », ADR 0152).
      Un bouton écrit dans un écran porte la classe de sa sorte (`button`, `button-quiet`,
      `button-danger`, `glyph-button`, `link-button`) ou passe par le composant de sa sorte. — _Machine, à construire._
 - **G-11 — Toujours deux tailles de bouton seulement** : normal (48 px de haut, texte de 15 px) et
@@ -730,7 +738,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   d'un palier à l'autre (`--cut-water-*`) par marches nettes, une zone après l'autre, jamais par
   un dégradé lisse (ADR 0143) ; chaque zone change sa vie (plancton, prédateurs, sources chaudes),
   jamais ses boutons ni ses polices. La terre ferme est le dernier palier. — _Gardien._
-- **G-30 — Jamais de lumière qui brille** : ni halo, ni néon, ni reflet animé. — _Machine, à construire (aucun `filter: blur`, `drop-shadow` ou `text-shadow` hors des jetons) ; Gardien._
+- **G-30 — Jamais de lumière qui brille** : ni halo, ni néon, ni reflet animé. Seule exception :
+  le léger halo clair du chapeau d'un coffre de héros, à son ouverture, limité aux coffres
+  (propriétaire, 21/12/2026, « Non les deux me vont sur les coffres », ADR 0152). — _Machine, à construire (aucun `filter: blur`, `drop-shadow` ou `text-shadow` hors des jetons) ; Gardien._
 - **G-59 — Toujours une couleur des jetons.** Une couleur s'écrit `var(--…)` d'un jeton de
   `theme/tokens.css` (CSS) ou vient de `cell/plate.ts` (PixiJS). Jamais un code `#…`, `rgb()`, `hsl()`,
   `0x…` ou un nom de couleur ailleurs ; jamais de `color-mix()` ni de dégradé hors de `tokens.css` ;

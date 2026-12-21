@@ -1,0 +1,183 @@
+# ADR 0152 — Décisions du propriétaire du 21/12/2026 : les questions de la revue de la refonte
+
+Date : 2026-12-21 · État : acceptée (réponses du propriétaire du 21/12/2026, rapportées par la
+session qui coordonne la revue de la branche `refonte-v3-noyau-fixe`).
+Complète l'ADR 0143 (la Carte en v3 : l'icône du camp retirée, les étiquettes de devant
+transparentes, l'astuce du tableau, les tailles des gravures), l'ADR 0144 (la ligne d'un récit,
+l'icône du camp retirée aussi des Récits), l'ADR 0139 (l'ouverture d'un coffre) et la charte
+(`docs/identite/charte.md`, règles G-05, G-10 et G-30). Les questions 1 à 6 (équilibrage) sont
+inscrites dans l'ADR 0145 (complément « Les décisions du 21/12/2026 sur l'équilibrage »).
+
+## Contexte
+
+Ce qui n'est pas entre guillemets n'est pas de lui.
+
+La revue de la refonte (skill `/revue`, ADR 0148) a laissé treize points qui demandaient une
+décision du propriétaire. La session qui coordonne les lui a posés en une fois, le 21/12/2026, avec
+une recommandation pour chacun. **La question posée, mot pour mot :**
+
+> « Voici les 12 questions, avec une treizième ajoutée depuis. Pour chacune, je donne ce que je
+> recommande. Vous pouvez répondre par numéro, ou « OK pour tout ».
+>
+> **Équilibrage**
+>
+> 1. **Ressources épuisées.** Un joueur présent se connecte parfois et n'a pas assez de ressources
+>    pour lancer quoi que ce soit. Dans la version actuelle du jeu, la limite était de 3 connexions
+>    de ce genre sur 270 ; la v3 en accepte jusqu'à 60. → Je recommande d'accepter : avec les
+>    recherches, on dépense plus.
+> 2. **Joueur qui ne pille jamais.** S'il joue assidûment, il peut finir tous ses organites entre
+>    les jours 25 et 27. → Je recommande d'accepter.
+> 3. **Pilleur et récolteur au même rang.** Le pilleur peut finir au même rang que le récolteur, à
+>    condition d'avoir au moins 25 % de puissance en plus. → Je recommande d'accepter.
+> 4. **Mythique garanti.** Tous les 50 coffres, le garanti donne un Mythique une fois sur cinq, soit
+>    environ un joueur assidu sur deux par saison. → Je recommande d'accepter.
+> 5. **Recherches impayables.** Les niveaux 19 et 20 d'une recherche coûtent plus de briques que la
+>    réserve ne peut en contenir, sauf avec la recherche « Réserve ». → Je recommande de baisser ce
+>    prix en briques pour que le niveau 20 tienne dans la réserve.
+> 6. **Réductions de durée sans effet.** Au-delà de −75 %, ces recherches ne font plus rien :
+>    Division de guerre, Nage rapide, Réparation rapide, Courant porteur. Le joueur les paie pour
+>    rien. → Je recommande de cumuler ces réductions comme celles de l'entretien, pour que chaque
+>    niveau garde un effet.
+>
+> **Charte, choix de dessin** 7. **Camp sur la carte.** Une petite icône du camp est posée sur la carte, ce que la charte
+> interdit en principe. → Je recommande de garder cette icône, comme exception écrite. 8. **Taille des images sur la carte.** Elles dépassent les tailles permises (jusqu'à 132 px). → Je
+> recommande de les garder, comme exception écrite. 9. **Bouton « Voir ma cellule ».** Après une remontée, il porte la même icône que le bouton de
+> recentrage. → Je recommande de lui donner une autre icône. 10. **Lignes des Récits.** Toute la ligne se touche pour ouvrir le récit, ce que la charte ne
+> prévoit pas. → Je recommande de la garder, comme exception écrite.
+>
+> **Technique** 11. **Historique de la branche.** Il faudrait couper deux anciens enregistrements de la branche en
+> deux, une opération lourde et risquée. → Je recommande de laisser l'historique tel quel. 12. **Poids au chargement.** Ne charger que la langue du joueur libérerait de la place. → Je
+> recommande de le faire après la mise en ligne, comme chantier séparé. 13. **Ordres sans retour à l'écran.** Un ordre en attente, envoyé sans connexion ou refusé par le
+> serveur ne montre rien au joueur : en cas de refus, le jeu se corrige sans rien dire. Ce
+> manque existait déjà avant la v3. → Je recommande de le faire après la mise en ligne, comme
+> chantier séparé. »
+
+**Sa réponse, mot pour mot :**
+
+> « 1.2.3.4.5.6. ok pour tes recommandations. 7. A quoi ressemble cet icone ? Montre le moi sur la carte en question 8. Ok 9. Ok 10. Montre moi aussi 11. Ok 12. Ok pour la langue et si on change on charge l'autre. Ok après. 13. Okay »
+
+Puis, après les captures de la carte et de la liste des Récits, et la question « 7, l'icône du
+camp : c'est le petit arc vert, devant « Neige marine » et « Débris organiques » (première
+capture). Je recommande de la garder », il a répondu :
+
+> « 7.Non, mettons un effet de transparence sur ce qui est devant et on voit donc ce qui est
+> derrière.
+>
+> Ne recommande pas par flemme mais par fluidité et harmonieux. Quelque chose qui casse l'harmonie
+> et la beauté est forcément un mauvais choix.
+>
+> 10. Dès que c'est fait pour la première fois on enlève le récit
+>     11 précise »
+
+À la question « Tu parles de laquelle de ces deux choses ? A. L'astuce de la carte (« Gardez le
+doigt sur votre cellule pour voir la carte en tableau ») : elle disparaît dès que le joueur l'a fait
+une fois. B. Un récit de la liste : il disparaît de la liste dès qu'on l'a ouvert une fois. » :
+
+> « Du A »
+
+À la précision de la 11 (« Trois d'entre eux mélangent deux choses : un rangement sans effet […]
+une vraie modification […]. Je recommande de laisser tel quel, car le joueur n'y verra jamais
+rien. ») :
+
+> « Ok pour la 11 »
+
+À « Lignes des Récits : on touche toute la ligne pour ouvrir un récit. Je propose de garder ce
+geste et de l'écrire dans la charte comme une règle. » :
+
+> « Oui on garde »
+
+## Décisions
+
+1. **Questions 1 à 6 (équilibrage)** : voir l'ADR 0145, complément « Les décisions du 21/12/2026
+   sur l'équilibrage », qui dit ce qui a été appliqué et ce qui reste à reprendre.
+
+2. **Question 7 : l'icône du camp quitte la carte** (points T1-255 et T1-304 de la revue). La règle
+   G-01 ne change pas (« jamais une icône au trait posée dans le monde ») : l'écart que l'ADR 0143
+   prévoyait (l'icône du camp au coin de l'anneau et sous le nom) est retiré, sans exception
+   écrite. Le camp se reconnaît à la forme déjà dessinée autour de chaque cible (un rond pour le
+   monde, un losange pour un autre joueur, un anneau pour un allié), jamais à la seule couleur
+   (G-57). **Une étiquette posée devant une autre devient transparente** : on voit ce qui est
+   derrière (le nom d'une zone devant l'étiquette d'une cible, une pastille, l'astuce). La règle
+   du propriétaire pour toutes les recommandations qui suivent : ce qui casse l'harmonie et la
+   beauté est un mauvais choix, même s'il coûte moins de travail. Écrit par le lot de la Carte
+   (`packages/client/src/ui/CutMine.tsx`, `OceanCut.css` et voisins).
+
+   **Les Récits suivent la carte.** Question posée au propriétaire le 21/12/2026, mot pour mot :
+   « Sur le rond du rival, à côté de la barre verte (et sur chaque ligne de la liste des Récits),
+   il reste le petit arc vert, l'icône du camp que tu as fait retirer de la carte. Pour que ce
+   soit cohérent avec la carte, je propose de l'enlever aussi des Récits et de dire le camp de la
+   même façon, par la forme (rond plein ou anneau). On l'enlève aussi des Récits ? » Sa réponse,
+   mot pour mot : « Oui, enlève l'icône du camp des Récits aussi ». L'icône du camp quitte aussi
+   le rond du rival et les lignes de la liste des Récits (ADR 0144, ADR 0146) ; le camp s'y dit
+   par la forme, un rond plein ou un anneau, jamais par la seule couleur (G-57). Écrit par le lot
+   des Récits.
+
+3. **Question 8 : les tailles des gravures de la carte restent, comme exception écrite** (point
+   T1-306). La charte (G-05) nomme la carte parmi ses exceptions : sur la coupe et dans ses fiches
+   (ADR 0143), une gravure prend 64 px dans l'anneau de près, 96 px en décor de zone, 52 px dans
+   une ligne du tableau et 132 px en tête de fiche ; les boutons de zoom gardent une icône au trait
+   de 24 px, celle d'un bouton icône.
+
+4. **Question 9 : le bouton « Voir ma cellule » de la carte de remontée a son propre dessin**
+   (point T1-259), distinct de celui qui recentre la coupe sur votre cellule (G-04), et le « ? » le
+   nomme. Écrit par le lot de la Carte.
+
+5. **Question 10 : la ligne d'un récit se touche en entier, et c'est une règle de la charte**
+   (point T1-294). G-10 la cite : une ligne d'une liste qui s'ouvre d'un toucher sur toute sa
+   largeur (la ligne d'un récit, ADR 0144, décision 1) n'est pas une sixième sorte de bouton, mais
+   une ligne, sans fond ni filet de bouton. Le geste est le plus fluide au pouce.
+
+6. **La suite de la question 10 : l'astuce du tableau disparaît pour toujours après le premier
+   appui long** (point D-1, réponse « Du A »). L'astuce de la carte « Gardez le doigt sur votre
+   cellule pour voir la carte en tableau » n'est plus montrée dès que le joueur a fait cet appui
+   long une fois, même après un rechargement : le client le retient dans le stockage de l'appareil,
+   comme ses autres préférences de vue (règle F-19 : clé versionnée, valeur absente ou abîmée
+   gérée). Écrit et testé par le lot de la Carte.
+
+7. **Question 11 : l'historique de la branche reste tel quel** (points T1-346 et T2-11). Cinq
+   commits mêlent un remaniement sans effet et un changement de comportement, contre la règle C-13
+   (« Un remaniement et un changement de comportement ne voyagent pas dans le même commit ») :
+   `6d0ed971` (les schémas des évolutions sortis de `schema.ts`, avec la courbe ajoutée) et
+   `cdbf0657` (`EVOLUTION_IDS` sorti de `ids.ts`, avec les trois recherches des héros ajoutées),
+   puis `91269b2c` (le regroupement `screen` et le renommage de `born` en `onBorn`, avec l'heure du
+   jeu `now`), `46f408b9` (les `.replace` réécrits en `fillText`, avec l'icône du groupe vidé dans
+   la légende) et `5277ece1` (`var(--paper)` devenu `var(--panel)`, même valeur, avec la fiche de
+   côté `.sheet-side` et l'appui de `.glyph-button`). Les couper demanderait de réécrire l'histoire
+   de la branche, pour aucune différence dans le jeu. **C'est un écart à C-13, accepté pour ces
+   cinq commits seulement** ; la règle ne change pas pour les suivants.
+
+8. **Question 12 : ne charger que la langue du joueur, après la mise en ligne** (point T1-65).
+   Chantier séparé : le premier chargement ne porte que les textes de la langue du joueur ; s'il
+   change de langue, le jeu charge l'autre (« si on change on charge l'autre »). Il retire aussi du
+   premier chargement les textes des vues chargées à la demande (`hero.*`, `story.*`, `cut.*`,
+   `arrival.*`). À inscrire au plan après la mise en ligne de la v3.
+
+9. **Question 13 : les ordres en attente, hors ligne ou refusés se montreront, après la mise en
+   ligne** (point T1-154). Chantier séparé : chaque écran qui envoie un ordre montre son attente,
+   son envoi sans connexion et son refus, avec une capture au téléphone et à l'ordinateur de
+   chacun de ces états (règles F-05 et F-10). Ce manque existait avant la v3. À inscrire au plan
+   après la mise en ligne de la v3.
+
+10. **L'ouverture d'un coffre garde son voile transparent et le halo de son chapeau.** Question
+    posée au propriétaire le 21/12/2026, sur la capture de l'ouverture d'un coffre, mot pour mot :
+    « Ce qu'il y a derrière se devine encore. Le bouton « Ouvrir le coffre » de la page derrière
+    transparaît juste sous le titre. Le voile n'est pas assez opaque. » et « Le chapeau du coffre a
+    un léger halo clair. La charte interdit les halos. » Sa réponse, mot pour mot : « Non les deux
+    me vont sur les coffres ». Le voile de l'ouverture d'un coffre reste tel qu'il est, et le halo
+    clair du chapeau du coffre devient une exception écrite à G-30 (« Jamais de lumière qui
+    brille : ni halo »), **limitée aux coffres de héros**. Rien ne change dans le code.
+
+## Ce qui change dans les documents
+
+- `docs/identite/charte.md` : G-05 nomme les tailles de la carte (décision 3) ; G-10 cite la ligne
+  d'un récit (décision 5) ; G-30 nomme le halo du chapeau d'un coffre (décision 10).
+- `docs/adr/0143-la-carte-en-v3.md` : l'icône du camp retirée de la carte, renvoi ici.
+- `docs/adr/0145-les-recherches-grand-poste-de-depense-et-le-plafond-du-heros.md` : les décisions 1
+  à 6, avec ce qui a été appliqué et mesuré.
+
+## Conséquences
+
+- Les points T1-255, T1-304, T1-259 et D-1 sont écrits dans le code de la Carte ; les points
+  T1-306 et T1-294 dans la charte ; T1-346 et T2-11 n'ont rien à écrire dans le code.
+- Deux chantiers attendent la mise en ligne : la langue chargée seule (décision 8) et le retour
+  des ordres à l'écran (décision 9).

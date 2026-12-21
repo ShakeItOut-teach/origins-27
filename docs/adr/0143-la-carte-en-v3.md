@@ -150,9 +150,12 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
       chiffres du jeu) et le verdict qu'elle donnerait. Elle s'attrape d'un geste d'adresse pendant
       le combat : du talent, pas du hasard (ADR 0018). La force avec la bulle vient de `core`
       (`huntForce`, `raidForce` avec `struck`).
-      La couleur d'un camp n'est jamais seule (G-57) : de près, l'icône de son camp sous le nom ; un
-      peu plus loin, cette icône au coin de l'anneau ; de loin, la forme du point (un rond pour le
-      monde, un losange pour un autre joueur, un anneau pour un allié). Restent écrits : le nom des
+      La couleur d'un camp n'est jamais seule (G-57) : la forme du point ou de l'anneau le dit (un
+      rond pour le monde, un losange pour un autre joueur, un anneau pour un allié). L'icône au
+      trait du camp, d'abord posée sous le nom et au coin de l'anneau, est retirée de la carte
+      (G-01 ; propriétaire, 21/12/2026 : « 7.Non, mettons un effet de transparence sur ce qui est
+      devant et on voit donc ce qui est derrière. », ADR 0152) : une étiquette posée devant une
+      autre devient transparente. Restent écrits : le nom des
       zones et des cibles, les lignes d'astuce, qu'exige G-19 tant que le geste caché n'a pas servi,
       l'objectif de la saison, et les refus, qui disent ce qui manque (G-38). Les textes qui ne
       servent plus sont retirés de `@o27/data`.
@@ -226,6 +229,13 @@ moteur. La prévision lit les fonctions du moteur.
   `ui/CutMomentCard.css`.
 - Textes : `packages/data/src/i18n/fr/cut.ts`, `en/cut.ts` ; gestes mesurés : `packages/data/src/gestures.ts`.
 - Gravures : `packages/client/public/monde/` (lieux, gisements, proies, prédateurs, rivaux).
+
+## Le piège 14 du livre de règles
+
+La revue de cette Carte (point T1-1 : des couches et des légendes visibles avant leur palier) a
+fait ajouter un piège à `docs/regles/pieges.md` (ADR 0133, décision 4) : **14. Une mécanique
+visible avant son déblocage** (règles F-03 et B-23). Aucune règle nouvelle : le piège renvoie aux
+règles existantes et dit comment attaquer son travail avant la revue.
 
 ## Questions au propriétaire
 

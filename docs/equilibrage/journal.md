@@ -4533,7 +4533,9 @@ mondes sur huit recevaient moins que la moyenne.
 
 **Le changement.** `higherRanks.late.timeGrowthPercent` 124 → 126 (`balance.ts`) ;
 `move.perCell[3].sugar` 480 → 490 (`ocean.ts`) : à ×1,26 la traversée de la zone 3 tombait à
-3,98 h de production en sucre, sous les 4 h de la cible.
+3,98 h de production en sucre, sous le plancher de 4 h du test (cible : environ six heures). À
+490, la traversée n'a pas été chiffrée ce jour-là (calcul linéaire : environ 4,06 h) ; mesurée
+ensuite, avec le cumul des durées de l'entrée suivante : 3,67 h.
 
 **Mesure avant / après** (tirage du commit) :
 
@@ -4560,3 +4562,47 @@ Autres tirages de la même loi (échecs : tirage du commit, sels 1 à 3) : ×1,2
 **Ce qui reste.** Les bornes les plus fragiles du monde 27 (pilleur ÷ récolteur, connexions à
 court, une lignée à 8 sur 8) échouent avec certains autres tirages ; la graine 7 sert à deux
 mondes. Deux questions pour plus tard au propriétaire (ADR 0145, complément du 21/12/2026).
+
+## 2026-12-21 — Le plafond du prix des recherches, les durées qui se multiplient, la zone 3 à 550 (ADR 0145)
+
+Accord du propriétaire, 21/12/2026, aux questions 5 et 6 de la revue : « 1.2.3.4.5.6. ok pour tes
+recommandations. » (texte des questions : ADR 0145, complément « Les décisions du 21/12/2026 sur
+l'équilibrage »).
+
+**Intention.** Que le niveau 20 d'une recherche tienne dans la réserve sans l'évolution Réserve ;
+que chaque niveau d'une réduction de durée garde un effet.
+
+**Le changement.**
+
+- `research.maxPrice: 839 000` (`balance.ts`) : aucune ressource d'un niveau ne coûte plus que la
+  réserve de la Vacuole 20 au Noyau 20 sans autre bonus (839 386). Seules les briques des niveaux
+  19 (886 735) et 20 (1 330 102) baissent. Rejeté : le prix de base des briques à 375 (le présent
+  finit au jour 20, quatre échecs dans `human.test.ts`).
+- Chantiers, naissances et trajets se multiplient comme l'entretien (`stats.ts`, `COMPOUNDED`) ;
+  le plancher de −75 % reste.
+- `move.perCell[3].sugar` **490 → 550** (`ocean.ts`) : avec le cumul, la traversée de la zone 3
+  tombait à 3,67 h de production en sucre, sous le plancher de 4 h du test (cible : environ six
+  heures). Choix de Claude, à valider.
+
+**Mesure avant / après** (médiane des graines 1 à 3, monde 27, méthode de `deplacements.test.ts`,
+heures de production pour traverser une zone, sucre ; briques) :
+
+| Zone | Avant (calcul à 490) | Après, prix 490 | Après, prix 550 |
+| ---- | -------------------- | --------------- | --------------- |
+| 0    | non relevé           | 5,10 ; 6,24     | 5,10 ; 6,24     |
+| 1    | non relevé           | 5,30 ; 4,54     | 5,30 ; 4,54     |
+| 2    | non relevé           | 4,79 ; 4,74     | 4,79 ; 4,74     |
+| 3    | ≈ 4,06 ; non relevé  | 3,67 ; 4,31     | 4,12 ; 4,31     |
+
+| Test                                     | Avant      | Plafond + cumul + 550 |
+| ---------------------------------------- | ---------- | --------------------- |
+| `packages/bots/src/human.test.ts`        | tout passe | tout passe (27)       |
+| `packages/bots/src/tournoi.test.ts`      | tout passe | tout passe (6)        |
+| `packages/bots/src/deplacements.test.ts` | passe      | passe (rouge à 490)   |
+| `pnpm test:mondes` (8 mondes + médianes) | tout passe | 27 sur 28             |
+
+**Ce qui reste.** Monde 88 : le joueur présent a tout au rang 20 au jour 25 (borne : 24). Le cumul
+en est la cause (sans lui, le monde passe ; sans le plafond, non). Rangs 13 à 20 à ×1,25 essayés :
+monde 88 toujours au jour 25, monde 77 au jour 21 (borne : 22). Calage à reprendre par l'agent
+`equilibrage`, sans relâcher de borne. Courant porteur reste sans effet quand les Cils sont au
+rang 20 : question au propriétaire (ADR 0145, « Ce qui reste à dire au propriétaire »).

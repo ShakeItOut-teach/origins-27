@@ -159,9 +159,7 @@ les portes de Plus arrivent. Le code reste à 349,3 Ko (plafond 375). Aucun plaf
   retirés : `rub.chart.ocean`, `tabs.rubrics`, `label.dayTotal`) ; la charte
   (`docs/identite/charte.md`, `docs/identite/jetons.json`) ; le livre de règles
   (`docs/regles/interface.md`, règle F-14) ; `CLAUDE.md` et `packages/client/CLAUDE.md` ; l'agent
-  d'interface (`.claude/agents/interface-senior.md`, qui nommait encore l'Atlas). La revue de la
-  refonte ajoute deux pièges nouveaux (14 et 15) à `docs/regles/pieges.md` (ADR 0133, décision 4) :
-  une mécanique visible avant son déblocage, un tirage prévisible que le joueur peut choisir.
+  d'interface (`.claude/agents/interface-senior.md`, qui nommait encore l'Atlas).
 - Les tests : `theme/typography.test.ts` (une seule police téléchargée, le texte en 400),
   `game/tabs.test.ts` (les pages d'arrivée, les portes, les pastilles), `game/tutorialMarks.test.ts`
   (l'anneau d'un tuto mène à Plus puis à la porte), `ui/TroopGlyph.test.ts` (le rang 5), `theme/plate.test.ts` (ni couronne ni cadre),
