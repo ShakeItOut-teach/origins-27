@@ -167,9 +167,11 @@
   height: 24px;
 }
 
-/* La forme du camp, collée au petit portrait du duel sans le cacher. */
-.story-duel-label .side-mark {
-  padding: calc(var(--space-1) / 2);
+/* La forme du camp, collée au petit portrait du duel sans le cacher : une pastille plus petite,
+   le rond qui la porte garde le rembourrage de l'échelle (SideMark.css). */
+.story-duel-label .side-shape {
+  width: 6px;
+  height: 6px;
 }
 
 .story-duel-label .rival-vignette-plate {

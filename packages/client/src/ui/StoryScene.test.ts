@@ -123,3 +123,29 @@ describe("le camp d'en face dans la fiche d'un combat (G-57, D-2)", () => {
     expect(glyph).not.toContain("<svg");
   });
 });
+
+describe("la feuille de style des Récits", () => {
+  /** La feuille telle qu'elle est écrite (le client n'a pas les types de Node). */
+  const disk = (
+    globalThis as unknown as {
+      process: {
+        getBuiltinModule: (name: "node:fs") => {
+          readFileSync: (path: URL, encoding: "utf8") => string;
+        };
+      };
+    }
+  ).process.getBuiltinModule("node:fs");
+  const css = disk.readFileSync(new URL("./StoryScene.css", import.meta.url), "utf8");
+
+  it("chaque rembourrage, marge ou écart est un pas de l'échelle, de --space-1 à --space-6", () => {
+    const spacings = [
+      ...css.matchAll(/^\s*(?:padding|margin|gap|row-gap|column-gap)[a-z-]*:([^;]+);/gm),
+    ];
+    expect(spacings.length).toBeGreaterThan(0);
+    for (const [, value] of spacings) {
+      for (const part of (value ?? "").trim().split(/\s+/)) {
+        expect(part).toMatch(/^(0|auto|var\(--space-[1-6]\))$/);
+      }
+    }
+  });
+});
