@@ -1,7 +1,10 @@
-import { MICRO, createPlayer, nearRivals } from "@o27/core";
-import type { Alliance, Battle, HumanCard, PlayerState, Report } from "@o27/core";
+import { MICRO, createPlayer, nearRivals, raidOffer } from "@o27/core";
+import type { Alliance, Battle, HumanCard, PlayerState, Report, Rival } from "@o27/core";
 import { ALLIANCE_TECH_IDS, RANKING_IDS } from "@o27/data";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { StoryNext } from "../ui/StoryNext";
 import {
   againChoice,
   againChoiceKept,
@@ -159,7 +162,24 @@ describe("« Refaire » (QV-08)", () => {
     expect(againChoice(state, raid, true)).toMatchObject({
       order: { type: "sendRaid" },
       refusal: null,
+      // L'énergie du bouton : celle que le moteur dépense, la même que la fiche du rival.
+      energy: raidOffer(state, rival as Rival, state.now).energy,
     });
+    // Et le bouton « Refaire » du récit le montre : l'éclair et ce chiffre (G-20).
+    const html = renderToStaticMarkup(
+      createElement(StoryNext, {
+        state,
+        lang: "fr",
+        report: raid,
+        onClose: () => undefined,
+        onOrder: () => true,
+      }),
+    );
+    expect(html).toMatch(
+      new RegExp(
+        `data-testid="journal-again-energy">.*${String(raidOffer(state, rival as Rival, state.now).energy)}</span>`,
+      ),
+    );
   });
 
   it("un refus du moteur est dit avec le chemin", () => {

@@ -5,6 +5,7 @@ import { noteGesture } from "../game/gestures";
 import { againChoiceKept, foeOf, missingForce } from "../game/journal";
 import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
+import { EnergyIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
 
 export interface StoryActions {
@@ -54,6 +55,10 @@ export function StoryNext({ state, lang, report, onClose, ...actions }: Props) {
         >
           <LineIcon name="again" size={20} />
           {t("reports.again")}
+          <span className="cost" data-testid="journal-again-energy">
+            <EnergyIcon />
+            {again.energy}
+          </span>
         </button>
       )}
       {missing !== null && onOpenOrganelle !== undefined && (

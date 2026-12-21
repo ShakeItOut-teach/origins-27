@@ -99,9 +99,12 @@ export function againOrder(report: Report): Order | null {
     : { type: "sendHunt", prey: report.who, party };
 }
 
-/** Ce que « Refaire » montre sous un rapport : le bouton, avec l'ordre que le moteur accepte, ou le refus. */
+/**
+ * Ce que « Refaire » montre sous un rapport : le bouton, avec l'ordre que le moteur accepte et
+ * l'énergie qu'il dépensera (G-20, le coût avant l'action), ou le refus.
+ */
 export type AgainChoice =
-  | { readonly order: Order; readonly refusal: null }
+  | { readonly order: Order; readonly refusal: null; readonly energy: number }
   | { readonly order: null; readonly refusal: TextKey };
 
 /** `null` quand il n'y a rien à refaire, ou que l'écran ne sait pas envoyer d'ordre. */
@@ -112,8 +115,10 @@ export function againChoice(
 ): AgainChoice | null {
   const order = canOrder ? againOrder(report) : null;
   if (order === null) return null;
-  const refusal = againRefusal(state, order);
-  return refusal === null ? { order, refusal } : { order: null, refusal };
+  const result = applyOrder(state, order, state.now);
+  // L'énergie dépensée, lue dans l'état que rend le moteur : l'écran ne refait pas le prix.
+  if (result.ok) return { order, refusal: null, energy: state.energy - result.state.energy };
+  return { order: null, refusal: refusalOf(result.error) };
 }
 
 const keptAgain = keptPer<AgainChoice | null>();
@@ -160,8 +165,10 @@ export function againChoiceKept(
 /** Pourquoi le moteur refuserait de refaire l'envoi, dit avec le chemin ; `null` s'il l'accepte. */
 export function againRefusal(state: PlayerState, order: Order): TextKey | null {
   const result = applyOrder(state, order, state.now);
-  return result.ok ? null : (REFUSALS[result.error] ?? "again.other");
+  return result.ok ? null : refusalOf(result.error);
 }
+
+const refusalOf = (error: OrderErrorCode): TextKey => REFUSALS[error] ?? "again.other";
 
 const REFUSALS: Partial<Record<OrderErrorCode, TextKey>> = {
   busy: "state.oneSortie",
