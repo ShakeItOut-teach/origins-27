@@ -64,7 +64,7 @@ describe("les calques, dans la légende", () => {
     );
 
   it("tout montré, la légende fermée ne dit rien de plus que ses pastilles", () => {
-    expect(legend(true)).not.toContain("map-filter-mark");
+    expect(legend(true)).not.toContain('data-testid="map-filter-mark"');
   });
 
   it("un calque éteint se lit sur la légende fermée : combien sont montrés", () => {
@@ -74,7 +74,9 @@ describe("les calques, dans la légende", () => {
   });
 
   it("avant l'océan, pas de calque", () => {
-    expect(legend(false, toggleLayer(SHOW_ALL, "rivals"))).not.toContain("map-filter-mark");
+    expect(legend(false, toggleLayer(SHOW_ALL, "rivals"))).not.toContain(
+      'data-testid="map-filter-mark"',
+    );
   });
 });
 
@@ -158,7 +160,7 @@ describe("les déplacements sur la coupe", () => {
   it("les eaux riches portent leur nom, comme sur une carte marine ; de loin, elles se taisent", () => {
     expect(drawn({ waters: [water] })).toContain("Eaux riches");
     expect(drawn({ waters: [water] })).toContain('data-testid="rich-water"');
-    expect(drawn({ waters: [water], level: "far" })).not.toContain("rich-water");
+    expect(drawn({ waters: [water], level: "far" })).not.toContain('data-testid="rich-water"');
   });
 
   it("le déménagement en cours : son bout, et l'heure d'arrivée", () => {
@@ -167,7 +169,7 @@ describe("les déplacements sur la coupe", () => {
     const html = drawn({ state: moving, move: water });
     expect(html).toContain('data-testid="move-target"');
     expect(html).toContain(`Arrivée à ${formatArrival(arrivesAt, state.now, "fr")}`);
-    expect(drawn({ move: water })).not.toContain("move-target");
+    expect(drawn({ move: water })).not.toContain('data-testid="move-target"');
   });
 });
 
@@ -244,7 +246,7 @@ describe("une cible sur la coupe, un peu plus loin", () => {
       expect(html.slice(at, html.indexOf(">", at))).toMatch(/aria-label="[^"]*au repos [^"]+"/);
     }
     expect(button(mine(resting, "mid"), placeId)).toContain('data-testid="cut-rest-mark"');
-    expect(button(mine(state, "mid"), placeId)).not.toContain("cut-rest-mark");
+    expect(button(mine(state, "mid"), placeId)).not.toContain('data-testid="cut-rest-mark"');
   });
 
   it("un prédateur garde son niveau au zoom moyen, en pilule (G-06)", () => {

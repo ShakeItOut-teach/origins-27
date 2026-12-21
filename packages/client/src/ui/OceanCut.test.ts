@@ -201,7 +201,7 @@ describe("la carte en tableau", () => {
   it("un « ? » nomme les icônes du tableau, sans les calques de la coupe (G-60)", () => {
     const html = table();
     expect(html).toContain('data-testid="cut-legend-open"');
-    expect(html).not.toContain("map-filter-mark");
+    expect(html).not.toContain('data-testid="map-filter-mark"');
   });
 
   it("le bouton de la carte rend la coupe ; tenu, il ouvre le menu, et dit s'il est ouvert", () => {
@@ -289,8 +289,9 @@ describe("la prévision contre un autre joueur", () => {
     expect(html).toContain('aria-label="Espionner d’abord"');
     expect(html).not.toContain(">Espionner d’abord<");
     expect(html).not.toContain("Juste assez");
-    expect(html).not.toContain("forecast-bar");
-    expect(html).not.toContain("forecast-bubble");
+    // Ni les barres du duel, ni la bulle (F-22 : des attributs de sens, pas des classes).
+    expect(html).not.toContain('data-testid="forecast-duel"');
+    expect(html).not.toContain('data-testid="forecast-bubble"');
   });
 
   it("la bulle attrapée (ancien jeu) : son gain en chiffre, et le verdict qu'elle donnerait", () => {
@@ -317,6 +318,7 @@ describe("la prévision contre un autre joueur", () => {
         testId: "rival-chance",
       }),
     );
+    expect(html).toContain('data-testid="forecast-duel"');
     expect(html).toContain('data-testid="forecast-bubble"');
     expect(html).toContain('data-icon="strike"');
     expect(html).toContain("+25\u202F%");

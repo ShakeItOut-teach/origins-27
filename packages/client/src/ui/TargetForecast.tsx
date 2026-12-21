@@ -62,7 +62,7 @@ export function TargetForecast(props: {
         <p className="voice-only">{forecastVoice(verdict, margin, lang)}</p>
         <ForecastVerdict verdict={verdict} margin={margin} lang={lang} />
         {guard !== null && (
-          <div className="forecast-duel" aria-hidden="true">
+          <div className="forecast-duel" aria-hidden="true" data-testid="forecast-duel">
             <LineIcon name="attack" size={20} />
             <i className="forecast-bar is-you" style={bar(force)} />
             <b>{formatCount(force, lang)}</b>
