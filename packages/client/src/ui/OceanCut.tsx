@@ -127,10 +127,8 @@ function OceanCutView(props: Props) {
             lang={lang}
             show={show}
             sort={sort}
-            filter={filter}
             menuShown={menu !== null}
             onSort={setSort}
-            onFilter={setFilter}
             onOpen={setOpen}
             onMenu={openMenu}
             onCut={() => {

@@ -115,6 +115,30 @@ export const ICON_NAMES: readonly CutIconName[] = [
   { icon: "zoomOut", name: "action.zoomOut", needs: "worldMap" },
 ];
 
+/**
+ * Les icônes du tableau (`CutTable`) : le verdict de toutes vos cellules filles, le minuteur
+ * d'une sortie, le tri, le retour à la coupe. Son « ? » ne nomme qu'elles, et les camps (G-60).
+ */
+const TABLE_SHOWN: ReadonlySet<CutIcon> = new Set<CutIcon>([
+  "won",
+  "beaten",
+  "maybe",
+  "spy",
+  "harvest",
+  "rest",
+  "approach",
+  "clash",
+  "homeward",
+  "route",
+  "defense",
+  MENU_ICONS.cut,
+]);
+
+/** Ce que nomme le « ? » du tableau : les seules icônes que le tableau montre. */
+export function tableNames(names: readonly CutIconName[]): CutIconName[] {
+  return names.filter((entry) => TABLE_SHOWN.has(entry.icon));
+}
+
 /** Ce que le « ? » nomme à ce palier : seulement ce qui existe déjà à l'écran (F-03). */
 export function namesAt(names: readonly CutIconName[], tier: number): CutIconName[] {
   return names.filter((entry) => entry.needs === undefined || isVisible(entry.needs, tier));

@@ -6,7 +6,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CUT_MEMORY_KEY } from "../game/cutMemory";
 import { cutTargets, CUT_LIMITS } from "../game/cutTargets";
-import { SHOW_ALL } from "../game/mapFilter";
 import { formatFactor } from "../game/cutText";
 import { formatDepth, translate } from "../game/text";
 import { CutMomentCard } from "./CutMomentCard";
@@ -165,10 +164,8 @@ describe("la carte en tableau", () => {
         lang: "fr",
         show: { prey: true, world: true, predators: true },
         sort,
-        filter: SHOW_ALL,
         menuShown: false,
         onSort: noop,
-        onFilter: noop,
         onOpen: noop,
         onMenu: noop,
         onCut: noop,

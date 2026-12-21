@@ -5,7 +5,15 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { planeFrame } from "../game/cutLayout";
 import { cutScene } from "../game/cutScene";
-import { ICON_NAMES, LAYER_ICONS, namesAt, SIDE_NAMES } from "../game/cutIcons";
+import {
+  ICON_NAMES,
+  LAYER_ICONS,
+  MENU_ICONS,
+  namesAt,
+  SIDE_NAMES,
+  tableNames,
+} from "../game/cutIcons";
+import { TABLE_ICONS } from "../game/cutText";
 import { SHOW_ALL, toggleLayer } from "../game/mapFilter";
 import { formatArrival } from "../game/move";
 import { formatDuration, translate } from "../game/text";
@@ -56,6 +64,7 @@ describe("les calques, dans la légende", () => {
       createElement(CutLegend, {
         tier: 9,
         lang: "fr",
+        view: "cut",
         world,
         inAlliance: false,
         filter,
@@ -86,6 +95,7 @@ describe("le « ? » de la carte (règle du propriétaire du 20/12/2026)", () =>
       createElement(CutLegend, {
         tier: 9,
         lang: "fr",
+        view: "cut",
         world: true,
         inAlliance: false,
         filter: SHOW_ALL,
@@ -125,6 +135,22 @@ describe("le « ? » de la carte (règle du propriétaire du 20/12/2026)", () =>
     for (const own of ["help", "close"]) drawn.delete(own);
     expect(drawn.has("power") && drawn.has("alert")).toBe(true);
     expect([...drawn].filter((icon) => !named.has(icon))).toEqual([]);
+  });
+
+  it("dans le tableau, il ne nomme que les icônes du tableau (G-60)", () => {
+    const table = new Set<string>(
+      [...SIDE_NAMES, ...tableNames(ICON_NAMES)].map((entry) => entry.icon),
+    );
+    // Le verdict, le minuteur d'une sortie, le tri et le retour à la coupe.
+    const shown = [
+      ...Object.values(TABLE_ICONS),
+      ...["approach", "clash", "homeward", "rest", "route", "defense"],
+      MENU_ICONS.cut,
+    ];
+    expect(shown.filter((icon) => !table.has(icon))).toEqual([]);
+    for (const icon of ["zoomIn", "zoomOut", "goto", "layers", "rise", "power", "cell", "lock"]) {
+      expect(table.has(icon)).toBe(false);
+    }
   });
 
   it("chaque icône a son nom, et deux noms n'ont jamais le même dessin (G-04)", () => {

@@ -46,6 +46,7 @@ export function CutControls(props: {
       <CutLegend
         lang={lang}
         tier={state.tier}
+        view="cut"
         world={world}
         inAlliance={state.alliance !== null}
         filter={props.filter}

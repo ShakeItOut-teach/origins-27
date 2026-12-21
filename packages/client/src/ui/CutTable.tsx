@@ -4,7 +4,6 @@ import { cutTargets, targetName, TABLE_LIMITS } from "../game/cutTargets";
 import type { CutShow } from "../game/cutTargets";
 import { SIDE_ICONS, TABLE_ICONS, targetLine } from "../game/cutText";
 import { cutTrips } from "../game/cutTrips";
-import type { MapFilter } from "../game/mapFilter";
 import { menuTrigger } from "../game/nucleusMenu";
 import { byGuard, tableVerdict } from "../game/targetForecast";
 import { translate, fillText } from "../game/text";
@@ -32,11 +31,9 @@ export function CutTable(props: {
   readonly lang: Lang;
   readonly show: CutShow;
   readonly sort: CutSort;
-  readonly filter: MapFilter;
   /** Le menu de la carte est-il ouvert ? Le bouton le dit à voix haute (F-11). */
   readonly menuShown: boolean;
   readonly onSort: (sort: CutSort) => void;
-  readonly onFilter: (filter: MapFilter) => void;
   readonly onOpen: (open: CutOpen) => void;
   readonly onMenu: (trigger: HTMLElement) => void;
   readonly onCut: () => void;
@@ -62,14 +59,7 @@ export function CutTable(props: {
         >
           <LineIcon name="map" />
         </button>
-        <CutLegend
-          lang={lang}
-          tier={state.tier}
-          world={false}
-          inAlliance={state.alliance !== null}
-          filter={props.filter}
-          onFilter={props.onFilter}
-        />
+        <CutLegend lang={lang} tier={state.tier} view="table" />
         {guards && (
           <div className="cut-sort" role="group" aria-label={t("cut.sort")}>
             {(["trip", "guard"] as const).map((key) => (
