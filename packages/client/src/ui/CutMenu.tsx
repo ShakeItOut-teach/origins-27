@@ -34,7 +34,7 @@ export function CutMenu({ lang, state, view, anchor, onChoose, onClose }: Props)
       items={cutMenuEntries(state, view).map((entry) => ({
         key: entry,
         testId: `cut-menu-${entry}`,
-        className: "glyph-button cut-menu-item",
+        className: "cut-menu-item",
         kind: "icon",
         label: translate(lang, CUT_MENU_LABELS[entry]),
         content: <LineIcon name={CUT_MENU_ICONS[entry]} />,

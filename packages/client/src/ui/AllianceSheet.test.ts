@@ -35,8 +35,13 @@ describe("la page Entraide de l'alliance", () => {
         onOrder: () => true,
       }),
     );
-    expect(html).toMatch(/data-testid="alliance-gift" data-kind="main"/);
-    expect(html).toMatch(/data-testid="alliance-help-all" data-kind="quiet"/);
+    // La sorte de chaque bouton, lue sur sa balise, quel que soit l'ordre de ses attributs.
+    const tag = (id: string): string =>
+      /<button[^>]*>/.exec(
+        html.slice(html.lastIndexOf("<button", html.indexOf(`data-testid="${id}"`))),
+      )?.[0] ?? "";
+    expect(tag("alliance-gift")).toContain('data-kind="main"');
+    expect(tag("alliance-help-all")).toContain('data-kind="quiet"');
     expect(html.match(/data-kind="main"/g)).toHaveLength(1);
   });
 });

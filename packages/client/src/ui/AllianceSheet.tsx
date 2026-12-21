@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import type { Order, TextKey } from "@o27/data";
 import { allianceLegend } from "../game/allianceFacts";
 import { bannerLabel } from "../game/banner";
+import { pillButton } from "../game/buttonKind";
 import type { AlliancePart as Part } from "../game/tabs";
 import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
@@ -105,10 +106,9 @@ function PartHelp({ state, lang, onOrder }: PartProps) {
       <div className="alliance-acts">
         <button
           type="button"
-          className="button button-small"
+          {...pillButton("main", "small")}
           disabled={today.gift}
           data-testid="alliance-gift"
-          data-kind="main"
           onClick={() => {
             onOrder({ type: "claimGift" });
           }}
@@ -117,10 +117,9 @@ function PartHelp({ state, lang, onOrder }: PartProps) {
         </button>
         <button
           type="button"
-          className="button button-small button-quiet"
+          {...pillButton("quiet", "small")}
           disabled={requests === 0}
           data-testid="alliance-help-all"
-          data-kind="quiet"
           onClick={() => {
             onOrder({ type: "helpAllies" });
           }}

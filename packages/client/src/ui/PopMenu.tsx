@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
+import { KIND_CLASS } from "../game/buttonKind";
+import type { ButtonKind } from "../game/buttonKind";
 import { useCloseAway } from "../game/closeAway";
 import { menuKey, menuSpot } from "../game/nucleusMenu";
 
@@ -7,9 +9,13 @@ import { menuKey, menuSpot } from "../game/nucleusMenu";
 export interface PopItem {
   readonly key: string;
   readonly testId: string;
+  /** La classe propre de l'entrée (`nucleus-menu-item`, `cut-menu-item`), sans sa sorte. */
   readonly className: string;
-  /** La sorte du bouton (G-10), dite par un attribut lu par les essais ; la classe reste au style. */
-  readonly kind?: "main" | "quiet" | "danger" | "icon" | "link";
+  /**
+   * La sorte du bouton (G-10), écrite une seule fois : sa classe de style en découle
+   * (`KIND_CLASS`), et l'attribut `data-kind` que lisent les essais.
+   */
+  readonly kind: ButtonKind;
   /** Le nom dit à voix haute, quand l'entrée n'est qu'une icône. */
   readonly label?: string;
   readonly content: ReactNode;
@@ -77,7 +83,7 @@ export function PopMenu(props: {
           key={item.key}
           type="button"
           role="menuitem"
-          className={item.className}
+          className={`${KIND_CLASS[item.kind]} ${item.className}`}
           aria-label={item.label}
           data-testid={item.testId}
           data-kind={item.kind}

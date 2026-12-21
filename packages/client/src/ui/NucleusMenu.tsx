@@ -64,7 +64,7 @@ export function NucleusMenu({ lang, entries, anchor, onChoose, onClose }: Props)
       items={entries.map((entry) => ({
         key: entry,
         testId: `nucleus-menu-${entry}`,
-        className: "button-quiet nucleus-menu-item",
+        className: "nucleus-menu-item",
         kind: "quiet",
         content: translate(lang, LABELS[entry]),
         onClick: () => {
