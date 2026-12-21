@@ -77,8 +77,10 @@ export type FactLine =
   | "give"
   | "credits"
   | "officer"
-  // L'en-tête : le jour de la saison.
+  // L'en-tête : le jour de la saison, l'énergie, la puissance.
   | "day"
+  | "energy"
+  | "power"
   | "route";
 
 /** Une icône d'un fait : au trait, ou la gravure d'une cellule fille, de la Paroi, d'un organite. */
@@ -175,6 +177,8 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   credits: "label.credits",
   officer: "legend.officer",
   day: "legend.day",
+  energy: "label.energy",
+  power: "rub.power",
 };
 
 /** Les mots d'un écran pour une icône, quand le sens reste mais que la phrase change (G-04). */

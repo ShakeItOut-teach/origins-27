@@ -103,13 +103,17 @@ describe("le « ? » de l'en-tête", () => {
   };
   const tierOf = elementTier;
 
-  it("nomme le jour et chaque ressource que l'en-tête montre, rien de plus (G-60, F-03)", () => {
+  it("nomme le jour et chaque compteur que l'en-tête montre, rien de plus (G-60, F-03)", () => {
     const first = legend(0);
     expect(first).toHaveLength(2);
     const bricks = legend(tierOf("bricksCounter"));
     expect(bricks.length).toBeGreaterThan(first.length);
-    const all = legend(Math.max(tierOf("bricksCounter"), tierOf("hunt")));
-    expect(all).toEqual(["day", "sugar", "bricks", "proteins"]);
+    const top = Math.max(...(["bricksCounter", "hunt", "energy", "ranking"] as const).map(tierOf));
+    const all = legend(top);
+    expect(all).toEqual(["day", "sugar", "bricks", "proteins", "energy", "power"]);
     expect(new Set(all).size).toBe(all.length);
+    // Chaque compteur attend son palier, comme dans l'en-tête.
+    expect(legend(tierOf("energy") - 1)).not.toContain("energy");
+    expect(legend(tierOf("ranking") - 1)).not.toContain("power");
   });
 });

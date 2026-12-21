@@ -138,8 +138,8 @@ export function HelpSheet(props: {
       closeLabel={t("action.close")}
       onClose={props.onClose}
     >
-      {/* Le « ? » de l'en-tête : le soleil du jour, puis les ressources que l'en-tête montre à ce
-        palier, comme App.tsx les ouvre (G-60, F-03). */}
+      {/* Le « ? » de l'en-tête : le soleil du jour, puis les ressources, l'énergie et la puissance
+        que l'en-tête montre à ce palier, comme App.tsx les ouvre (G-60, F-03). */}
       <LazyLegend
         lang={props.lang}
         gesture="legendHeader"
@@ -149,6 +149,8 @@ export function HelpSheet(props: {
             line("sugar"),
             ...(isVisible("bricksCounter", props.tier) ? [line("bricks")] : []),
             ...(isVisible("hunt", props.tier) ? [line("proteins")] : []),
+            ...(isVisible("energy", props.tier) ? [line("energy")] : []),
+            ...(isVisible("ranking", props.tier) ? [line("power")] : []),
           ])
         }
         testId="header-legend"
