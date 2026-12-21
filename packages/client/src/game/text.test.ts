@@ -4,7 +4,7 @@ import { MICRO } from "@o27/core";
 import {
   fillText,
   formatDuration,
-  levelTag,
+  levelOutOf,
   localeOf,
   formatTimer,
   formatOrdinal,
@@ -30,8 +30,8 @@ describe("la locale et le niveau, pris aux textes", () => {
   });
 
   it("un niveau sur le plus haut, en pilule", () => {
-    expect(levelTag("fr", 3, 20)).toBe(fillText(translate("fr", "tree.level"), { n: 3, m: 20 }));
-    expect(levelTag("en", 3, 20)).toContain("3");
+    expect(levelOutOf("fr", 3, 20)).toBe(fillText(translate("fr", "tree.level"), { n: 3, m: 20 }));
+    expect(levelOutOf("en", 3, 20)).toContain("3");
   });
 });
 

@@ -6,7 +6,7 @@ import { shortfalls } from "../game/missing";
 import { evolutionBlockReason } from "../game/researchTree";
 import { evolutionEffectFact } from "../game/statFacts";
 import { FactView } from "./FactView";
-import { formatDuration, levelTag, translate } from "../game/text";
+import { formatDuration, levelOutOf, translate } from "../game/text";
 import { tutorialText } from "../game/tutorial";
 import type { Lang } from "../game/text";
 import { CostLine } from "./CostLine";
@@ -32,7 +32,7 @@ export function EvolutionDetail({ state, lang, id, onOrder, onOpenStore }: Props
   const running = state.research;
   const blocked = evolutionBlockReason(state, lang, id);
   const poor = shortfalls(state, offer.cost).length > 0;
-  const tag = levelTag(lang, state.evolutions[id], BALANCE.research.maxLevel);
+  const tag = levelOutOf(lang, state.evolutions[id], BALANCE.research.maxLevel);
   return (
     <TreeDetail title={translate(lang, `evolution.${id}.name`)} tag={tag} testId="evolution-detail">
       <p className="tree-detail-effect">

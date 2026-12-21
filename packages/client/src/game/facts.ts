@@ -7,7 +7,7 @@ import type { OceanCell, Report } from "@o27/core";
 import { RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId, TextKey, TroopId } from "@o27/data";
 import { formatCoords } from "./coords";
-import { fillText, formatAmount, formatCount, formatSigned, levelTag, translate } from "./text";
+import { fillText, formatAmount, formatCount, formatSigned, levelOutOf, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Les icônes au trait d'un rapport (`ui/LineIcon.tsx`) : chacune dit un seul rôle (G-04). */
@@ -268,7 +268,7 @@ export function signed(
 
 /** Un niveau sur le plus haut, en pilule : « 3/20 », le signe pris aux textes (F-07). */
 export function levelOf(lang: Lang, level: number, max: number): FactPart {
-  return { level, levelShown: levelTag(lang, level, max) };
+  return { level, levelShown: levelOutOf(lang, level, max) };
 }
 
 /** « 12 % » : un pour cent, l'espace insécable venue des textes. */

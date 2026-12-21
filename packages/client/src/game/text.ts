@@ -105,7 +105,7 @@ export function pluralForm(n: number, lang: Lang): "one" | "other" {
 }
 
 /** Un niveau sur le plus haut : « 3/20 », le signe pris aux textes (F-07). */
-export function levelTag(lang: Lang, level: number, max: number): string {
+export function levelOutOf(lang: Lang, level: number, max: number): string {
   return fillText(translate(lang, "tree.level"), { n: level, m: max });
 }
 
