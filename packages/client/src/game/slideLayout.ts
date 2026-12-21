@@ -136,11 +136,14 @@ export function stepSpot(spot: number, direction: 1 | -1): number {
 
 /** Les flèches du clavier : la case suivante, ou la précédente (ADR 0137). */
 const ARROWS: Readonly<Record<string, 1 | -1>> = {
-  ArrowRight: 1,
-  ArrowDown: 1,
   ArrowLeft: -1,
+  ArrowRight: 1,
   ArrowUp: -1,
+  ArrowDown: 1,
 };
+
+/** Les mêmes flèches, annoncées au lecteur d'écran par l'organite qui se déplace (G-19). */
+export const ARROW_KEYS = Object.keys(ARROWS).join(" ");
 
 /** Ce que fait le toucher d'un organite de la lame. */
 export type SlideTouch =

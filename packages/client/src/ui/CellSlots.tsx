@@ -4,7 +4,7 @@ import { useContext } from "react";
 import { SLOT_POSITION } from "../cell/slots";
 import { cellSlots } from "../game/cellSlots";
 import { AimedSlot } from "../game/aimedSlot";
-import { fillText, translate } from "../game/text";
+import { slotSpoken } from "../game/cellFacts";
 import type { Lang } from "../game/text";
 import { NucleusMenuContext, NucleusMenuShown, menuTrigger } from "../game/nucleusMenu";
 import { isVisible } from "../game/unlock";
@@ -32,22 +32,17 @@ export function CellSlots({ state, lang, onPick }: Props) {
   const trigger = menuTrigger(open, useContext(NucleusMenuShown));
   const aimedSlot = useContext(AimedSlot);
   if (!isVisible("buildSlots", state.tier)) return null;
-  const t = (key: Parameters<typeof translate>[1]): string => translate(lang, key);
   const timers = isVisible("constructionTimer", state.tier);
   const core = cellSlots(state).filter((slot) => slot.id === "nucleus");
   const aimed = aimedSlot === "nucleus";
   return core.map((slot) => {
-    const name = t(`organelle.${slot.id}.name`);
-    const named = fillText(t("slide.organelle"), { o: name, n: slot.level });
     return (
       <button
         key={slot.id}
         type="button"
         className={`cell-core ${slot.looks}${aimed ? " slot-aimed signature-ring" : ""}`}
         style={SLOT_POSITION[slot.id]}
-        aria-label={
-          slot.queued === 0 ? named : fillText(t("slide.withQueue"), { o: named, n: slot.queued })
-        }
+        aria-label={slotSpoken(lang, slot)}
         data-testid={`slot-${slot.id}`}
         {...trigger}
         {...hold}

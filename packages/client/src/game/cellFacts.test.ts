@@ -1,7 +1,16 @@
 import { MICRO, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { costFacts, doneAtFact, durationFact, nextStepFact, organelleFact } from "./cellFacts";
+import {
+  costFacts,
+  doneAtFact,
+  durationFact,
+  nextStepFact,
+  organelleFact,
+  organelleNamed,
+  queuedLevels,
+  slotSpoken,
+} from "./cellFacts";
 import { cellLegend } from "./cellLegend";
 import type { Fact } from "./facts";
 
@@ -121,5 +130,35 @@ describe("la légende du « ? » sous le tableau", () => {
     expect(cellLegend(rich(), "fr", false).map((entry) => entry.id)).not.toContain("ready");
     const poor = { ...queued(), resources: { sugar: 0, bricks: 0, proteins: 0 } };
     expect(cellLegend(poor, "fr", true).map((entry) => entry.id)).not.toContain("ready");
+  });
+});
+
+describe("un organite à voix haute, dit à un seul endroit (F-02)", () => {
+  it("son nom et son niveau, ou qu'il est à construire", () => {
+    expect(organelleNamed("fr", "mitochondrion", 4)).toBe("Mitochondrie, niveau 4");
+    expect(organelleNamed("fr", "mitochondrion", 0)).toMatch(/^Mitochondrie/);
+    expect(organelleNamed("fr", "mitochondrion", 0)).not.toContain("niveau");
+  });
+
+  it("et ses chantiers en file, s'il en a", () => {
+    const slot = { id: "nucleus", level: 2, queued: 0 } as const;
+    expect(slotSpoken("fr", slot)).toBe(organelleNamed("fr", "nucleus", 2));
+    expect(slotSpoken("fr", { ...slot, queued: 2 })).toContain(organelleNamed("fr", "nucleus", 2));
+    expect(slotSpoken("fr", { ...slot, queued: 2 })).not.toBe(organelleNamed("fr", "nucleus", 2));
+  });
+
+  it("les niveaux de la file, pour cet organite seulement, dans l'ordre", () => {
+    const base = createPlayer(3, NOW - 86_400_000, NOW);
+    const paid = { sugar: 0, bricks: 0 };
+    const state: PlayerState = {
+      ...base,
+      buildQueue: [
+        { organelle: "nucleus", toLevel: 3, paid },
+        { organelle: "mitochondrion", toLevel: 2, paid },
+        { organelle: "nucleus", toLevel: 4, paid },
+      ],
+    };
+    expect(queuedLevels(state, "nucleus")).toEqual([3, 4]);
+    expect(queuedLevels(state, "wall")).toEqual([]);
   });
 });

@@ -80,6 +80,7 @@ import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
 import { sheetShape } from "./game/sheetShape";
 import { sheetShownFor } from "./game/sheetLegend";
+import { queuedLevels } from "./game/cellFacts";
 import { sheetOffer } from "./game/sheetOffer";
 import { SheetOffer } from "./ui/SheetOffer";
 import { companionName } from "./ui/CompanionPanel";
@@ -909,7 +910,6 @@ function OrganelleSheet({
   const building = state.construction?.organelle === id ? state.construction : null;
   // Le niveau une fois achevés le chantier en cours et la file : on prévoit à partir de lui.
   const planned = plannedLevel(state, id);
-  const queuedHere = state.buildQueue.filter((entry) => entry.organelle === id);
   const busy = state.construction !== null;
   // Un chantier en cours sans place dans la file : le prix et le bouton restent, éteints, et la
   // fiche dit quand le suivant pourra partir (jamais une fiche muette).
@@ -948,7 +948,7 @@ function OrganelleSheet({
               {fillText(t("queue.full"), { n: String(BALANCE.buildQueue.size) })}
             </p>
           )}
-          {showLevel && maxed && !building && queuedHere.length === 0 && (
+          {showLevel && maxed && !building && queuedLevels(state, id).length === 0 && (
             <TopRankNote state={state} id={id} lang={lang} onGo={onGo} />
           )}
           {offers && (

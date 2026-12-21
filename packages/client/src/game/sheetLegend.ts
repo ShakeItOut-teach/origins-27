@@ -6,7 +6,7 @@
 import type { PlayerState } from "@o27/core";
 import { levelCost, levelDuration, nucleusCap, plannedLevel } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
-import { buildingFacts, costFacts, queuedHereFact } from "./cellFacts";
+import { buildingFacts, costFacts, queuedHereFact, queuedLevels } from "./cellFacts";
 import { factIcons, legendOf, line } from "./facts";
 import type { FactIcon, LegendEntry } from "./facts";
 import { sheetOffer } from "./sheetOffer";
@@ -34,16 +34,9 @@ export function sheetLegend(
     icons.push(...factIcons(buildingFacts(lang, building.endsAt, state.now)));
     if (state.boosts > 0) icons.push(line("boost"));
   }
-  const queued = state.buildQueue.filter((entry) => entry.organelle === id);
+  const queued = queuedLevels(state, id);
   if (queued.length > 0) {
-    icons.push(
-      ...factIcons([
-        queuedHereFact(
-          lang,
-          queued.map((entry) => entry.toLevel),
-        ),
-      ]),
-    );
+    icons.push(...factIcons([queuedHereFact(lang, queued)]));
   }
   if (shown.offer && !shown.capped) {
     const toLevel = plannedLevel(state, id) + 1;
@@ -61,7 +54,7 @@ export function sheetHasLegend(state: PlayerState, id: OrganelleId, shown: Sheet
   return (
     shown.level ||
     state.construction?.organelle === id ||
-    state.buildQueue.some((entry) => entry.organelle === id) ||
+    queuedLevels(state, id).length > 0 ||
     (shown.offer && !shown.capped)
   );
 }

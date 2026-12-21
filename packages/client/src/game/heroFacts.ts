@@ -27,7 +27,7 @@ import type { Fact, FactIcon, FactLine, LegendEntry, LegendWords } from "./facts
 import type { ChestLoot } from "./chestLoot";
 import type { Reveal } from "./heroReveal";
 import type { RevealSummary } from "./heroReveal";
-import { bonusText, chancePercent, heroName, rarityName, slotFits } from "./heroView";
+import { bonusText, chancePercent, heroName, preyFor, rarityName, slotFits } from "./heroView";
 import { signedPercent } from "./researchTree";
 import { statFact } from "./statFacts";
 import { fillText, formatAway, formatCount, pluralForm, translate } from "./text";
@@ -475,7 +475,7 @@ export function sheetLegend(
   if (HERO_SLOTS.some((slot) => state.heroes[slot] === hero)) extra.push(line("done"));
   if (isVisible("heroGrowth", state.tier)) {
     facts.push(amberMissingFact(lang, 0, owned.level + 1));
-    if (Object.keys(state.heroes.owned).length > 1) facts.push(devourFact(lang, hero));
+    if (preyFor(state.heroes, hero).length > 0) facts.push(devourFact(lang, hero));
     extra.push(line("devour"));
   }
   return heroLegend(lang, facts, extra);

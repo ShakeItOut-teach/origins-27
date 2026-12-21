@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cellSlots } from "../game/cellSlots";
 import { cellLegend } from "../game/cellLegend";
 import type { SlotLook } from "../game/cellSlots";
-import { SPOTS, settleLayout } from "../game/slideLayout";
+import { ARROW_KEYS, SPOTS, settleLayout } from "../game/slideLayout";
 import type { Movable } from "../game/slideLayout";
 import {
   ARRANGE_OPENS_WITH,
@@ -177,7 +177,8 @@ describe("la lame de la cellule (ADR 0134)", () => {
     expect(markup).toMatch(/class="[^"]*slide-level"[^>]*>4</);
     expect(markup).toContain('aria-label="Mitochondrie, niveau 4"');
     // Il se déplace aussi aux flèches du clavier, qu'il annonce (G-19).
-    expect(markup).toContain('aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"');
+    expect(markup).toContain(`aria-keyshortcuts="${ARROW_KEYS}"`);
+    expect(ARROW_KEYS).toBe("ArrowLeft ArrowRight ArrowUp ArrowDown");
     expect(markup).not.toContain("aria-pressed");
   });
 

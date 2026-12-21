@@ -3,6 +3,7 @@
  * gravure et son niveau en pilule, une durée par le chronomètre, l'heure de fin par le cadran, un
  * prix par le signe de chaque ressource. Chaque fait garde sa phrase pour les lecteurs d'écran.
  */
+import type { PlayerState } from "@o27/core";
 import { RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId } from "@o27/data";
 import { doneAtText } from "./doneAt";
@@ -19,6 +20,32 @@ export function organelleFact(lang: Lang, id: OrganelleId, level: number): Fact 
     label: fillText(translate(lang, "slide.organelle"), { o: name, n: level }),
     parts: [{ icon: organelleIcon(id), level }],
   };
+}
+
+/** Ce que dit un organite à voix haute : « Noyau, niveau 3 », ou « Noyau, à construire ». */
+export function organelleNamed(lang: Lang, id: OrganelleId, level: number): string {
+  const name = translate(lang, `organelle.${id}.name`);
+  if (level === 0) return fillText(translate(lang, "slide.organelleNew"), { o: name });
+  return fillText(translate(lang, "slide.organelle"), { o: name, n: level });
+}
+
+/** Une phrase sur un organite, et ses chantiers en file s'il en a. */
+export function withQueue(lang: Lang, said: string, queued: number): string {
+  if (queued === 0) return said;
+  return fillText(translate(lang, "slide.withQueue"), { o: said, n: queued });
+}
+
+/** Un organite de la lame à voix haute : son nom, son niveau, ses chantiers en file. */
+export function slotSpoken(
+  lang: Lang,
+  slot: { readonly id: OrganelleId; readonly level: number; readonly queued: number },
+): string {
+  return withQueue(lang, organelleNamed(lang, slot.id, slot.level), slot.queued);
+}
+
+/** Les niveaux de cet organite qui attendent dans la file, dans l'ordre. */
+export function queuedLevels(state: PlayerState, id: OrganelleId): number[] {
+  return state.buildQueue.filter((entry) => entry.organelle === id).map((entry) => entry.toLevel);
 }
 
 /** Une durée : le chronomètre, puis le temps (« 3 min »). */

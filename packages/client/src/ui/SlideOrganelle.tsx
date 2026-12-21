@@ -1,13 +1,13 @@
 import type { PigmentId } from "@o27/data";
 import type { CSSProperties, KeyboardEvent } from "react";
 import type { SlotLook } from "../game/cellSlots";
+import { slotSpoken } from "../game/cellFacts";
 import { swatchColor } from "../game/pigment";
 import { useScrollHold } from "../game/scrollHold";
 import type { DragHandlers } from "../game/useSlideDrag";
 import { gravureUrl } from "../game/slideGravure";
-import { SLIDE_SIZE } from "../game/slideLayout";
+import { ARROW_KEYS, SLIDE_SIZE } from "../game/slideLayout";
 import type { Spot } from "../game/slideLayout";
-import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { SlotMarks } from "./SlotMarks";
 
@@ -36,25 +36,6 @@ interface Props {
   readonly handlers: DragHandlers;
   /** Un organite est-il soulevé ? Le doigt ne fait alors plus défiler la page. */
   readonly lifting: () => boolean;
-}
-
-/** Les flèches qui le font passer d'une case à la voisine. */
-const ARROWS = "ArrowLeft ArrowRight ArrowUp ArrowDown";
-
-/** Ce que dit l'organite à voix haute : son nom et son niveau, ou qu'il est à construire. */
-function named(lang: Lang, slot: SlotLook): string {
-  const name = translate(lang, `organelle.${slot.id}.name`);
-  if (slot.level === 0) return fillText(translate(lang, "slide.organelleNew"), { o: name });
-  return fillText(translate(lang, "slide.organelle"), { o: name, n: String(slot.level) });
-}
-
-/** Et, s'il en a, ses chantiers en file : l'icône de la lame le montre, la voix le dit. */
-function spoken(lang: Lang, slot: SlotLook): string {
-  if (slot.queued === 0) return named(lang, slot);
-  return fillText(translate(lang, "slide.withQueue"), {
-    o: named(lang, slot),
-    n: slot.queued,
-  });
 }
 
 /** Sa case de la grille, sa gravure, son lavis, la part faite de son chantier, le doigt qui le glisse. */
@@ -98,9 +79,9 @@ export function SlideOrganelle(props: Props) {
       type="button"
       className={looks.join(" ")}
       style={placed(props)}
-      aria-label={spoken(lang, slot)}
+      aria-label={slotSpoken(lang, slot)}
       aria-pressed={props.picked ? true : undefined}
-      aria-keyshortcuts={props.movable ? ARROWS : undefined}
+      aria-keyshortcuts={props.movable ? ARROW_KEYS : undefined}
       data-testid={`slot-${slot.id}`}
       onClick={props.onClick}
       onKeyDown={props.onKeyDown}

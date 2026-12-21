@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import { cellSlots } from "../game/cellSlots";
 import type { SlotLook } from "../game/cellSlots";
 import { buildProgress } from "../game/slideSteps";
+import { organelleNamed, withQueue } from "../game/cellFacts";
 import { fillText, formatTimer, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
@@ -44,14 +45,10 @@ interface TileFacts {
 /** Ce que la case dit à voix haute : le nom, le niveau, puis le chantier, la file, et si c'est possible. */
 function tileLabel(lang: Lang, { slot, timer, ready }: TileFacts): string {
   const t = (key: TextKey): string => translate(lang, key);
-  const name = t(`organelle.${slot.id}.name`);
   // Une phrase par clé, à trous nommés (F-07) : chaque état enveloppe la phrase d'avant.
-  let label =
-    slot.level === 0
-      ? fillText(t("slide.organelleNew"), { o: name })
-      : fillText(t("slide.organelle"), { o: name, n: slot.level });
+  let label = organelleNamed(lang, slot.id, slot.level);
   if (timer !== null) label = fillText(t("slide.withTimer"), { o: label, t: timer });
-  if (slot.queued > 0) label = fillText(t("slide.withQueue"), { o: label, n: slot.queued });
+  label = withQueue(lang, label, slot.queued);
   if (ready) label = fillText(t("slide.withReady"), { o: label });
   return label;
 }

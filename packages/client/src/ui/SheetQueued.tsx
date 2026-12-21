@@ -1,6 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
-import { queuedHereFact } from "../game/cellFacts";
+import { queuedHereFact, queuedLevels } from "../game/cellFacts";
 import type { Lang } from "../game/text";
 import { LineFact } from "./LineFact";
 
@@ -10,9 +10,7 @@ export function SheetQueued(props: {
   readonly id: OrganelleId;
   readonly lang: Lang;
 }) {
-  const levels = props.state.buildQueue
-    .filter((entry) => entry.organelle === props.id)
-    .map((entry) => entry.toLevel);
+  const levels = queuedLevels(props.state, props.id);
   if (levels.length === 0) return null;
   return (
     <p className="sheet-note" data-testid="sheet-queued">
