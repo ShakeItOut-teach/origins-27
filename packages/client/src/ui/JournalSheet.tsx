@@ -25,7 +25,7 @@ import { FactView } from "./FactView";
 import { useLegend } from "../game/useLegend";
 import { IconLegend, LegendButton } from "./IconLegend";
 import { JournalRow, ReportGains } from "./JournalRow";
-import { StoryReader } from "./OnDemandViews";
+import { StoryReader } from "./LazyStoryReader";
 import { SheetFrame } from "./SheetFrame";
 import type { StoryActions } from "./StoryNext";
 import "./Journal.css";

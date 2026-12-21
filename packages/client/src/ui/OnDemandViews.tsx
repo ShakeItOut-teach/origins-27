@@ -21,7 +21,6 @@ import type { ResearchView as ResearchViewNow } from "./ResearchView";
 import type { RivalsView as RivalsViewNow } from "./RivalsView";
 import type { SanctionSheet as SanctionSheetNow } from "./SanctionSheet";
 import type { StatsPanel as StatsPanelNow } from "./StatsPanel";
-import type { StoryReader as StoryReaderNow } from "./StoryReader";
 import type { TournamentSection as TournamentSectionNow } from "./TournamentSection";
 import { StillPlate } from "./StillPlate";
 
@@ -71,7 +70,6 @@ const sanctionSheet = createPart(() =>
   import("./SanctionSheet").then((module) => module.SanctionSheet),
 );
 const statsPanel = createPart(() => import("./StatsPanel").then((module) => module.StatsPanel));
-const storyReader = createPart(() => import("./StoryReader").then((module) => module.StoryReader));
 const tournamentSection = createPart(() =>
   import("./TournamentSection").then((module) => module.TournamentSection),
 );
@@ -187,11 +185,6 @@ export function SanctionSheet(props: ComponentProps<typeof SanctionSheetNow>) {
 /** Le rapport entier d'un combat lu dans le fil de l'alliance (ADR 0144) : rare, chargé à la demande. */
 export function BattleSheet(props: ComponentProps<typeof BattleSheetNow>) {
   return <OnDemand part={battleSheet} props={props} sheet />;
-}
-
-/** Le récit d'un combat, ouvert de sa carte ou du bilan du retour (ADR 0144). */
-export function StoryReader(props: ComponentProps<typeof StoryReaderNow>) {
-  return <OnDemand part={storyReader} props={props} sheet />;
 }
 
 /** Le tournoi des APEX, sur l'écran de fermeture : il ne sert qu'après la fermeture (ADR 0111). */

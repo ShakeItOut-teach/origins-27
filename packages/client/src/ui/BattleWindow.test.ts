@@ -9,6 +9,8 @@ import { BattleWindow } from "./BattleWindow";
 // Les deux fenêtres se chargent à la demande (F-15) : ici, tout de suite, pour lire leur choix.
 vi.mock("./OnDemandViews", async () => ({
   BattleSheet: (await import("./BattleSheet")).BattleSheet,
+}));
+vi.mock("./LazyStoryReader", async () => ({
   StoryReader: (await import("./StoryReader")).StoryReader,
 }));
 
