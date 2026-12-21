@@ -50,7 +50,8 @@ export function SlotMarks(props: {
   return (
     <>
       {slot.endsAt !== null && props.timers ? (
-        // En chantier, le minuteur et le niveau côte à côte : aucun ne couvre l'autre (G-06, G-07).
+        // En chantier, le minuteur et le niveau ensemble, rangés par la vue (côte à côte sur le
+        // Noyau, selon le côté sur la lame) : aucun ne couvre l'autre (G-06, G-07).
         <span className={`${prefix}-build`} data-testid="slot-build">
           <span className={`slot-mark ${prefix}-timer`} aria-hidden="true">
             {formatTimer(slot.endsAt - props.now, lang)}
