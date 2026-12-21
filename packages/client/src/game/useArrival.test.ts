@@ -47,7 +47,7 @@ function renderArrival(): { view: ArrivalView; sent: Order[]; went: [Tab, Rubric
         isReady: () => true,
       },
       open: OPEN,
-      here: "heroes",
+      here: { tab: "heroes", rubric: null },
       hue: 0,
       go: (tab, rubric) => went.push([tab, rubric]),
     });

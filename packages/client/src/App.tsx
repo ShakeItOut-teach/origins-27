@@ -260,14 +260,7 @@ export function App({
   }
   const tabs = tabsOf(tabsContext);
   // L'arrivée, puis les onglets un à un, chaque pas mesuré ; les coffres d'abord (ADR 0147).
-  const arrival = useArrival({
-    state,
-    store,
-    open: tabs,
-    here: barTab(here),
-    hue: creature.hue,
-    go,
-  });
+  const arrival = useArrival({ state, store, open: tabs, here, hue: creature.hue, go });
   // « Voir sur la carte » dans un rapport de combat ouvre l'onglet Carte (ADR 0063).
   useMapTabOnFocus(go);
   // Les fils d'alliance : lus quand on regarde l'alliance, ou les rivaux depuis l'océan.
