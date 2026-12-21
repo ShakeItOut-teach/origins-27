@@ -21,6 +21,8 @@ import {
 import { signed } from "../game/facts";
 import { formatCount, translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
+import { forecastLegend } from "../game/forecastLegend";
+import { LazyLegend } from "./LazyLegend";
 import { LineIcon } from "./LineIcon";
 import type { PartyPick } from "./PartyPicker";
 import { TroopIcon } from "./TroopGlyph";
@@ -30,8 +32,8 @@ import "./TargetForecast.css";
  * La prévision d'un combat, sous le choix du groupe (prototype v3), en icônes et chiffres (règle du
  * propriétaire du 20/12/2026, ADR 0143) : le verdict et sa marge, deux barres (votre attaque, sa
  * garde), ce qui manque, ce que donne la bulle attrapée, et trois boutons ronds : le plus petit groupe qui gagne, ajouter ce qui
- * manque, espionner. Les phrases ne sont dites qu'à voix haute ; le « ? » de la carte nomme les
- * icônes. Les chiffres viennent de `core`.
+ * manque, espionner. Les phrases ne sont dites qu'à voix haute ; son « ? » nomme les icônes,
+ * dans la fiche même. Les chiffres viennent de `core`.
  */
 export function TargetForecast(props: {
   readonly state: PlayerState;
@@ -54,23 +56,32 @@ export function TargetForecast(props: {
   const bar = (value: number): CSSProperties => ({ transform: `scaleX(${String(value / scale)})` });
   const margin = guard === null || fight.guard.known === "range" ? null : force - guard;
   return (
-    <div className={`forecast is-${verdict}`} data-testid={props.testId} aria-live="polite">
-      <p className="voice-only">{forecastVoice(verdict, margin, lang)}</p>
-      <ForecastVerdict verdict={verdict} margin={margin} lang={lang} />
-      {guard !== null && (
-        <div className="forecast-duel" aria-hidden="true">
-          <LineIcon name="attack" size={20} />
-          <i className="forecast-bar is-you" style={bar(force)} />
-          <b>{formatCount(force, lang)}</b>
-          <LineIcon name="defense" size={20} />
-          <i className="forecast-bar is-guard" style={bar(guard)} />
-          <b>{guardText(fight.guard, lang)}</b>
-        </div>
-      )}
-      {missing !== null && <ForecastNeed missing={missing} lang={lang} />}
-      {guard !== null && !empty && <ForecastBubble fight={fight} pick={pick} lang={lang} />}
-      <ForecastActions {...props} best={best} add={add} />
-    </div>
+    <>
+      <div className={`forecast is-${verdict}`} data-testid={props.testId} aria-live="polite">
+        <p className="voice-only">{forecastVoice(verdict, margin, lang)}</p>
+        <ForecastVerdict verdict={verdict} margin={margin} lang={lang} />
+        {guard !== null && (
+          <div className="forecast-duel" aria-hidden="true">
+            <LineIcon name="attack" size={20} />
+            <i className="forecast-bar is-you" style={bar(force)} />
+            <b>{formatCount(force, lang)}</b>
+            <LineIcon name="defense" size={20} />
+            <i className="forecast-bar is-guard" style={bar(guard)} />
+            <b>{guardText(fight.guard, lang)}</b>
+          </div>
+        )}
+        {missing !== null && <ForecastNeed missing={missing} lang={lang} />}
+        {guard !== null && !empty && <ForecastBubble fight={fight} pick={pick} lang={lang} />}
+        <ForecastActions {...props} best={best} add={add} />
+      </div>
+      {/* Hors de la zone qui s'annonce : ouvrir la légende ne relit pas la prévision. */}
+      <LazyLegend
+        lang={lang}
+        gesture="legendForecast"
+        entries={() => forecastLegend(lang, state.tier)}
+        testId="forecast-legend"
+      />
+    </>
   );
 }
 

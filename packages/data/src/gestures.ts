@@ -85,7 +85,8 @@ import { UPDATE_GESTURES } from "./updates";
  * `legendRail`, celle des alertes et des événements ; `legendApex`, celle de la sortie des eaux ;
  * `legendArrival`, celle de l'arrivée ; `legendBattle`, celle de la fiche d'un combat ;
  * `legendReports`, celle de la liste des Récits ; `legendStory`, celle de la liseuse d'un récit ;
- * `legendMap`, celle de la Carte.
+ * `legendMap`, celle de la Carte ; `legendForecast`, celle de la prévision d'un combat (fiche d'une
+ * proie, d'un rival, du Léviathan).
  * `eventSheet` : la fiche d'un événement ouverte d'un toucher dans la liste des événements, le
  * seul endroit d'où elle s'ouvre et d'où part la chasse au Léviathan.
  */
@@ -224,6 +225,7 @@ export const GESTURES = [
   "legendReports",
   "legendStory",
   "legendMap",
+  "legendForecast",
   "eventSheet",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
