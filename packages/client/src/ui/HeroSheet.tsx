@@ -47,7 +47,7 @@ function Head(props: Props & { readonly step: Step }) {
   if (props.step.kind === "preview") return <>{t("hero.devourPreview")}</>;
   return (
     <span className="hero-sheet-title">
-      <span className="hero-sheet-sr">{heroName(props.lang, props.hero)}</span>
+      <span className="voice-only">{heroName(props.lang, props.hero)}</span>
       {rarityName(props.lang, rarityOf(props.hero))}
       <FactView fact={roleFact(props.lang, props.hero)} />
     </span>

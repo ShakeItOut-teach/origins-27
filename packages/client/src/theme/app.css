@@ -2147,18 +2147,10 @@ body.trial {
  * Les écrans de papier (rivaux, recherche, rapports) sont des pages d'atlas : des lignes de
  * sommaire séparées par un filet fin, jamais des boîtes empilées (docs/identite/charte.md,
  * « Page »). Une page d'onglet commence par son contenu : son titre n'est que lu à voix haute
- * (ADR 0128), l'onglet allumé dit déjà où l'on est.
+ * (ADR 0128), l'onglet allumé dit déjà où l'on est. Comme lui, ce qui n'est dit qu'à voix haute
+ * (`.voice-only`) : à l'écran, l'icône et le chiffre suffisent (ADR 0143).
  */
-.page-title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* Ce qui n'est dit qu'à voix haute : à l'écran, l'icône et le chiffre suffisent (ADR 0143). */
+.page-title,
 .voice-only {
   position: absolute;
   width: 1px;

@@ -111,7 +111,8 @@ describe("une page d'onglet commence par son contenu", () => {
   });
 
   it("le titre d'une page n'est dessiné nulle part : il est lu, pas vu", () => {
-    const rule = /(?:^|\}|\*\/)\s*\.page-title\s*\{([^}]*)\}/.exec(appCss)?.[1] ?? "";
+    const rule =
+      /(?:^|\}|\*\/)\s*\.page-title\s*(?:,\s*\.[\w-]+\s*)*\{([^}]*)\}/.exec(appCss)?.[1] ?? "";
     expect(rule).toContain("position: absolute");
     expect(rule).toContain("clip-path: inset(50%)");
   });
