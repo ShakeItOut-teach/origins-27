@@ -580,12 +580,12 @@ p {
 
 .mutation.is-picked {
   background: var(--slide);
-  color: var(--panel);
+  color: var(--on-light);
   box-shadow: var(--shadow);
 }
 
 .mutation.is-picked span {
-  color: var(--panel);
+  color: var(--on-light);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -785,7 +785,7 @@ p {
   border-radius: var(--radius);
   box-shadow: var(--shadow-big);
   background: var(--algae);
-  color: var(--panel);
+  color: var(--on-light);
   font-family: var(--font-text);
   cursor: pointer;
   animation: breathe 0.8s ease-in-out infinite;
@@ -989,7 +989,7 @@ p {
 
 .rank-tab.is-on {
   background: var(--ink);
-  color: var(--panel);
+  color: var(--on-light);
 }
 
 .rank-list {
@@ -1404,7 +1404,7 @@ p.season-next {
   justify-items: center;
   gap: var(--space-3);
   width: min(100%, 340px);
-  color: var(--panel);
+  color: var(--text);
   text-align: center;
 }
 
@@ -1488,10 +1488,11 @@ p.season-next {
   opacity: 0.9;
 }
 
+/* Le lavis éclaircit le papier sombre du chapeau de la teinte du coffre (charte, la planche noire). */
 .spore-wash {
   fill: var(--chest-tone);
   opacity: 0.6;
-  mix-blend-mode: multiply;
+  mix-blend-mode: screen;
 }
 
 .spore-cap-paper {

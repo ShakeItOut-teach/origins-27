@@ -275,7 +275,7 @@
 
 /* Le médaillon choisi : bleu de Prusse, ce qui est choisi. */
 .research-tree-node.is-chosen .research-tree-medallion {
-  color: var(--panel);
+  color: var(--on-light);
 }
 
 .is-chosen .research-tree-disc {

@@ -144,7 +144,7 @@
 /* Pris ou touché : le fond du médaillon passe à l'encre (G-07) ; touché, il est cerclé de pointillés. */
 .gene-grid-medallion.is-on {
   background: var(--ink);
-  color: var(--panel);
+  color: var(--on-light);
 }
 
 .gene-grid-cell.look-picked .gene-grid-medallion {
