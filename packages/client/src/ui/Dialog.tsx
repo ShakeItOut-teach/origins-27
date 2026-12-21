@@ -28,7 +28,8 @@ function keepTabInside(panel: HTMLElement, event: KeyboardEvent) {
  * Le seul dialogue du jeu (règle F-12). Il pose le focus à l'ouverture, le garde dedans et le
  * rend à la fermeture. Avec `close`, Échap et le clic à côté le ferment ; sans, le joueur doit
  * choisir. `children` reçoit l'identifiant à poser sur le titre, et celui de la phrase qui le
- * décrit : avec `described`, les lecteurs d'écran la lisent après le titre, à l'ouverture.
+ * décrit : avec `described`, les lecteurs d'écran la lisent après le titre, à l'ouverture. Une
+ * fiche qui nomme elle-même son titre (`titleId`) passe son contenu tel quel.
  */
 export function Dialog(props: {
   readonly role?: "dialog" | "alertdialog";
@@ -38,9 +39,11 @@ export function Dialog(props: {
   readonly close?: DialogClose;
   readonly initialFocus?: RefObject<HTMLElement | null>;
   readonly described?: boolean;
-  readonly children: (titleId: string, textId: string) => ReactNode;
+  readonly titleId?: string;
+  readonly children: ReactNode | ((titleId: string, textId: string) => ReactNode);
 }) {
-  const titleId = useId();
+  const ownTitleId = useId();
+  const titleId = props.titleId ?? ownTitleId;
   const textId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(props.close?.onClose);
@@ -93,7 +96,7 @@ export function Dialog(props: {
         tabIndex={-1}
         data-testid={props.testId}
       >
-        {props.children(titleId, textId)}
+        {typeof props.children === "function" ? props.children(titleId, textId) : props.children}
       </div>
     </div>
   );

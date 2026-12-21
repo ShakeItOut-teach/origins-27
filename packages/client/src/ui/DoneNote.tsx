@@ -3,6 +3,7 @@ import type { DoneNote as Note } from "../game/doneNote";
 import { fillText } from "../game/researchTree";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { MomentNote } from "./MomentNote";
 
 interface Props {
   readonly note: Note;
@@ -18,10 +19,15 @@ export function DoneNote({ note, lang, onClose }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const rank = note.kind === "rank";
   return (
-    <div className="loss is-good" role="status" data-testid={rank ? "rank-note" : "evolution-note"}>
-      <strong>
-        {note.kind === "rank" ? fillText(t("ranks.done"), { n: note.rank }) : t("evolution.done")}
-      </strong>
+    <MomentNote
+      lang={lang}
+      testId={rank ? "rank-note" : "evolution-note"}
+      good
+      title={
+        note.kind === "rank" ? fillText(t("ranks.done"), { n: note.rank }) : t("evolution.done")
+      }
+      onClose={onClose}
+    >
       <span>
         {note.kind === "rank" ? (
           t("ranks.doneText")
@@ -31,9 +37,6 @@ export function DoneNote({ note, lang, onClose }: Props) {
           </>
         )}
       </span>
-      <button type="button" className="close" aria-label={t("action.close")} onClick={onClose}>
-        ×
-      </button>
-    </div>
+    </MomentNote>
   );
 }

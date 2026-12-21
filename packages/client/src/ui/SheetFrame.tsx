@@ -3,11 +3,12 @@ import type { ReactNode } from "react";
 import { PageFrame } from "../game/pageFrame";
 import { SheetLead } from "../game/sheetLead";
 import { Dialog } from "./Dialog";
+import { GlyphClose } from "./GlyphClose";
 import { PageHead } from "./PageHead";
 import "./SheetFrame.css";
 
 /**
- * Le cadre d'une fiche qui monte du bas de l'écran : un titre, une croix, un contenu. Dans un
+ * Le cadre d'une fiche qui monte du bas de l'écran : un titre, la croix ronde au trait (G-17), un contenu. Dans un
  * onglet (ADR 0062), la même fiche devient une page d'atlas, sans croix ni voile : elle commence
  * par son contenu, son titre lu à voix haute seulement (ADR 0128).
  */
@@ -44,14 +45,7 @@ export function SheetFrame(props: {
             <div>
               <h2 id={titleId}>{props.title}</h2>
             </div>
-            <button
-              type="button"
-              className="close"
-              aria-label={props.closeLabel}
-              onClick={props.onClose}
-            >
-              ×
-            </button>
+            <GlyphClose label={props.closeLabel} onClose={props.onClose} />
           </div>
           {lead}
           {props.children}

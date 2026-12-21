@@ -1,0 +1,6 @@
+/* La croix d'une note du moment, en haut à droite : la note lui garde sa place (`.loss`). */
+.loss .glyph-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+}

@@ -23,15 +23,17 @@ import {
 import type { HumanIntel, OrderErrorCode, PlayerState, Rival } from "@o27/core";
 import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
-import { useContext, useState } from "react";
+import { useContext, useId, useState } from "react";
 import { outOfReach, raidBlocked } from "../game/blocked";
 import { placeLine } from "../game/coords";
-import { fightStatus, troopList } from "../game/cutText";
+import { fightStatus, guardText, troopList } from "../game/cutText";
 import { SheetLead } from "../game/sheetLead";
 import { rivalFight } from "../game/targetForecast";
-import { guardLine, guardRangeText, weakenedKey } from "../game/rivalGuard";
+import { guardRangeText, weakenedKey } from "../game/rivalGuard";
 import { formatAmount, formatAway, formatDuration, translate, type Lang } from "../game/text";
 import { bannerTag } from "../game/banner";
+import { Dialog } from "./Dialog";
+import { GlyphClose } from "./GlyphClose";
 import { EnergyIcon, ResourceIcon, TroopIcon } from "./icons";
 import { PageHead } from "./PageHead";
 import { RelationMark } from "./RelationMark";
@@ -63,10 +65,10 @@ export function RivalsView({ state, lang, onOrder }: Props) {
         {rivals.map((rival) => {
           const offer = raidOffer(state, rival, state.now);
           const spiedFor = (state.spiedUntil[rival.id] ?? 0) - state.now;
-          const knowsGuard = spyReveal(spiedLevel(state, rival.id)).power;
           const closedFor = (state.placeReadyAt[rival.id] ?? 0) - state.now;
           const mine = raid !== null && raid.rival === rival.id ? raid : null;
-          const guardText = guardLine(state, rival, offer.guard, knowsGuard, t);
+          const guard = rivalFight(state, rival).guard;
+          const shown = guard.known === "none" ? t("label.guardUnknown") : guardText(guard, lang);
           return (
             <li key={rival.id}>
               <button
@@ -90,7 +92,7 @@ export function RivalsView({ state, lang, onOrder }: Props) {
                     </span>
                   )}
                 </span>
-                <RivalGuard human={rival.human} value={guardText} lang={lang} />
+                <RivalGuard human={rival.human} value={shown} lang={lang} />
                 <span className="rival-state">
                   {mine !== null
                     ? formatDuration(mine.returnsAt - state.now, lang)
@@ -130,6 +132,7 @@ interface SheetProps extends Props {
 export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps) {
   const t = (key: TextKey): string => translate(lang, key);
   const lead = useContext(SheetLead);
+  const titleId = useId();
   const offer = raidOffer(state, rival, state.now);
   // Ce que l'espionnage a appris dépend du niveau des Récepteurs qui l'ont mené.
   const level = spiedLevel(state, rival.id);
@@ -158,11 +161,10 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
   const target = rival.human ? humanTarget(state, rival) : null;
   const intel: HumanIntel | undefined = rival.human ? state.intel[rival.id] : undefined;
   // Le garde-fou qui arrête l'attaque contre une espèce humaine, dit en clair.
+  const unreachable = rival.human ? t("state.human") : null;
   const humanBlock =
     target === null
-      ? rival.human
-        ? t("state.human")
-        : null
+      ? unreachable
       : versusText(t, lang, state, target.shield, versusBlock(state, target));
   const blocked = raidBlocked(
     state,
@@ -179,227 +181,220 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
   const waiting = mine !== null && awaitsDuel(mine) && state.now >= mine.resolveAt;
 
   return (
-    <div className="veil veil-bottom" onClick={onClose}>
-      <div
-        className="sheet sheet-tall"
-        role="dialog"
-        aria-modal="true"
-        data-testid="rival-sheet"
-        onClick={(event) => {
-          event.stopPropagation();
-        }}
-      >
-        <div className="sheet-head sheet-head-plain">
-          <div>
-            <h2>
-              {state.alliance !== null && rival.banner !== null && (
-                <small className="banner-tag">{bannerTag(lang, rival.banner)} </small>
-              )}
-              <RelationMark relation={relationOf(state, rival.id)} lang={lang} />
-              {rival.name}
-            </h2>
-          </div>
-          <button type="button" className="close" aria-label={t("action.close")} onClick={onClose}>
-            ×
-          </button>
+    <Dialog
+      veilClassName="veil veil-bottom"
+      className="sheet sheet-tall"
+      testId="rival-sheet"
+      close={{ label: t("action.close"), onClose }}
+      titleId={titleId}
+    >
+      <div className="sheet-head sheet-head-plain">
+        <div>
+          <h2 id={titleId}>
+            {state.alliance !== null && rival.banner !== null && (
+              <small className="banner-tag">{bannerTag(lang, rival.banner)} </small>
+            )}
+            <RelationMark relation={relationOf(state, rival.id)} lang={lang} />
+            {rival.name}
+          </h2>
         </div>
-        {lead}
+        <GlyphClose label={t("action.close")} onClose={onClose} />
+      </div>
+      {lead}
 
-        <div className="costs">
-          {!rival.human && (
-            <span className="cost">
-              {t("label.guard")}{" "}
-              {spied ? offer.guard : guardRangeText(t("label.range"), offer.guard)}
-            </span>
-          )}
-          <span className="cost cost-time">{formatDuration(offer.durationMs, lang)}</span>
-          <span className={`cost${state.energy < offer.energy ? " is-missing" : ""}`}>
-            <EnergyIcon />
-            {offer.energy}
+      <div className="costs">
+        {!rival.human && (
+          <span className="cost">
+            {t("label.guard")} {spied ? offer.guard : guardRangeText(t("label.range"), offer.guard)}
           </span>
-        </div>
-
-        {state.tier >= BALANCE.ocean.tier && (
-          <p className="sheet-role" data-testid="rival-zone">
-            {placeLine(lang, rival, rival.zone)}
-          </p>
         )}
+        <span className="cost cost-time">{formatDuration(offer.durationMs, lang)}</span>
+        <span className={`cost${state.energy < offer.energy ? " is-missing" : ""}`}>
+          <EnergyIcon />
+          {offer.energy}
+        </span>
+      </div>
 
-        {ally && (
-          <p className="sheet-level" data-testid="rival-ally">
-            <span className="badge">{t("label.ally")}</span>
+      {state.tier >= BALANCE.ocean.tier && (
+        <p className="sheet-role" data-testid="rival-zone">
+          {placeLine(lang, rival, rival.zone)}
+        </p>
+      )}
+
+      {ally && (
+        <p className="sheet-level" data-testid="rival-ally">
+          <span className="badge">{t("label.ally")}</span>
+        </p>
+      )}
+      {rival.human && (
+        <>
+          <p className="sheet-level" data-testid="rival-human">
+            <span className="human-tag">{t("label.human")}</span>
           </p>
-        )}
-        {rival.human && (
-          <>
-            <p className="sheet-level" data-testid="rival-human">
-              <span className="human-tag">{t("label.human")}</span>
+          {!ally && (
+            <p className="sheet-role" data-testid="rival-versus">
+              {t("versus.rules")}{" "}
+              {target !== null &&
+                t("versus.today")
+                  .replace("{n}", String(attacksToday(state, target.slot)))
+                  .replace("{max}", String(BALANCE.rivals.versus.perTargetPerDay))}
             </p>
-            {!ally && (
-              <p className="sheet-role" data-testid="rival-versus">
-                {t("versus.rules")}{" "}
-                {target !== null &&
-                  t("versus.today")
-                    .replace("{n}", String(attacksToday(state, target.slot)))
-                    .replace("{max}", String(BALANCE.rivals.versus.perTargetPerDay))}
-              </p>
-            )}
-          </>
-        )}
-        {offer.weakened && !peaceful && (
-          <p className="sheet-building is-warning" data-testid="rival-weakened">
-            {t(weakenedKey(state))}
-          </p>
-        )}
+          )}
+        </>
+      )}
+      {offer.weakened && !peaceful && (
+        <p className="sheet-building is-warning" data-testid="rival-weakened">
+          {t(weakenedKey(state))}
+        </p>
+      )}
 
-        {!peaceful && level > 0 && rival.human && intel !== undefined && (
-          <HumanReport state={state} lang={lang} intel={intel} />
-        )}
-        {!peaceful && level > 0 && !rival.human && (
-          <div className="spy-report" data-testid="rival-report" data-level={level}>
-            <p className="sheet-kicker">{t("spy.level").replace("{n}", String(level))}</p>
-            {reveal.total && (
-              <p className="sheet-role" data-testid="rival-total">
-                {t("spy.total").replace(
-                  "{n}",
-                  formatAmount((full.sugar + full.bricks + full.proteins) * MICRO, lang),
-                )}
-              </p>
-            )}
-            {reveal.available && (
-              <p className="costs" data-testid="rival-loot">
-                <span className="cost">{t("label.loot")}</span>
-                {(["sugar", "bricks", "proteins"] as const).map((id) => (
-                  <span key={id} className="cost cost-gain">
-                    <ResourceIcon id={id} />
-                    {formatAmount(offer[id] * MICRO, lang)}
-                  </span>
-                ))}
-              </p>
-            )}
-            {reveal.troopsMargin !== null && (
-              <>
-                <p className="sheet-role" data-testid="rival-troops">
-                  {reveal.troopsMargin === 0
-                    ? t("spy.troopsExact").replace("{n}", String(full.attack))
-                    : t("spy.troops")
-                        .replace(
-                          "{a}",
-                          String(Math.floor((full.attack * (100 - reveal.troopsMargin)) / 100)),
-                        )
-                        .replace(
-                          "{b}",
-                          String(Math.ceil((full.attack * (100 + reveal.troopsMargin)) / 100)),
-                        )}
-                </p>
-                <p className="sheet-role weakness">
-                  {t("label.weakness")} : <TroopIcon id={weakness} />
-                  <strong>{t(`troop.${weakness}.name`)}</strong>
-                </p>
-              </>
-            )}
-            {level < revealAt.everything && <p className="account-note">{t("spy.better")}</p>}
-          </div>
-        )}
-        {!peaceful && tried && level === 0 && myLevel > 0 && (
-          <p className="sheet-building is-warning" data-testid="rival-spy-failed">
-            {t("spy.failed")}
-          </p>
-        )}
-        {!peaceful &&
-          (myLevel === 0 ? (
-            <p className="sheet-role" data-testid="rival-spy-locked">
-              {t("spy.needReceptors")}
-            </p>
-          ) : (
-            level < myLevel && (
-              <button
-                type="button"
-                className="button button-quiet"
-                disabled={spies <= 0}
-                data-testid="rival-spy"
-                onClick={spy}
-              >
-                {t("action.spyProbe")
-                  .replace("{n}", String(spies))
-                  .replace("{max}", String(spyCapacity(state)))}
-              </button>
-            )
-          ))}
-
-        {mine !== null ? (
-          <>
-            <p className="sheet-building" data-testid="rival-status">
-              {waiting
-                ? t("versus.waiting")
-                : fightStatus(lang, face, undecided, mine.returnsAt - state.now)}
-            </p>
-            {face && (
-              <button
-                type="button"
-                className="button button-strike"
-                data-testid="rival-strike"
-                onClick={() => {
-                  onOrder({ type: "strikeRaid" });
-                }}
-              >
-                {t("action.strikeRaid")}
-              </button>
-            )}
-            {undecided && !face && state.now < mine.arrivesAt && (
-              <button
-                type="button"
-                className="button button-quiet"
-                data-testid="rival-cancel"
-                onClick={() => {
-                  onOrder({ type: "cancelRaid" });
-                }}
-              >
-                {t("action.cancelExpedition")}
-              </button>
-            )}
-          </>
-        ) : (
-          <>
-            {blocked === null && (
-              <>
-                <PartyRows {...pick} state={state} lang={lang} />
-                <TargetForecast
-                  state={state}
-                  lang={lang}
-                  fight={rivalFight(state, rival)}
-                  pick={pick}
-                  testId="rival-chance"
-                  onSpy={myLevel > 0 && spies > 0 && level < myLevel ? spy : undefined}
-                />
-              </>
-            )}
-            {blocked !== null && (
-              <p className="sheet-building" data-testid="rival-status">
-                {blocked}
-              </p>
-            )}
-            {blocked === null &&
-              (isNewcomer(state) || protectedUntil(state, state.now) > state.now) && (
-                <p className="sheet-building is-warning" data-testid="shield-drop">
-                  {t("label.shieldDrop")}
-                </p>
+      {!peaceful && level > 0 && rival.human && intel !== undefined && (
+        <HumanReport state={state} lang={lang} intel={intel} />
+      )}
+      {!peaceful && level > 0 && !rival.human && (
+        <div className="spy-report" data-testid="rival-report" data-level={level}>
+          <p className="sheet-kicker">{t("spy.level").replace("{n}", String(level))}</p>
+          {reveal.total && (
+            <p className="sheet-role" data-testid="rival-total">
+              {t("spy.total").replace(
+                "{n}",
+                formatAmount((full.sugar + full.bricks + full.proteins) * MICRO, lang),
               )}
+            </p>
+          )}
+          {reveal.available && (
+            <p className="costs" data-testid="rival-loot">
+              <span className="cost">{t("label.loot")}</span>
+              {(["sugar", "bricks", "proteins"] as const).map((id) => (
+                <span key={id} className="cost cost-gain">
+                  <ResourceIcon id={id} />
+                  {formatAmount(offer[id] * MICRO, lang)}
+                </span>
+              ))}
+            </p>
+          )}
+          {reveal.troopsMargin !== null && (
+            <>
+              <p className="sheet-role" data-testid="rival-troops">
+                {reveal.troopsMargin === 0
+                  ? t("spy.troopsExact").replace("{n}", String(full.attack))
+                  : t("spy.troops")
+                      .replace(
+                        "{a}",
+                        String(Math.floor((full.attack * (100 - reveal.troopsMargin)) / 100)),
+                      )
+                      .replace(
+                        "{b}",
+                        String(Math.ceil((full.attack * (100 + reveal.troopsMargin)) / 100)),
+                      )}
+              </p>
+              <p className="sheet-role weakness">
+                {t("label.weakness")} : <TroopIcon id={weakness} />
+                <strong>{t(`troop.${weakness}.name`)}</strong>
+              </p>
+            </>
+          )}
+          {level < revealAt.everything && <p className="account-note">{t("spy.better")}</p>}
+        </div>
+      )}
+      {!peaceful && tried && level === 0 && myLevel > 0 && (
+        <p className="sheet-building is-warning" data-testid="rival-spy-failed">
+          {t("spy.failed")}
+        </p>
+      )}
+      {!peaceful &&
+        (myLevel === 0 ? (
+          <p className="sheet-role" data-testid="rival-spy-locked">
+            {t("spy.needReceptors")}
+          </p>
+        ) : (
+          level < myLevel && (
             <button
               type="button"
-              className="button"
-              disabled={blocked !== null || partySize(party) === 0}
-              data-testid="rival-raid"
+              className="button button-quiet"
+              disabled={spies <= 0}
+              data-testid="rival-spy"
+              onClick={spy}
+            >
+              {t("action.spyProbe")
+                .replace("{n}", String(spies))
+                .replace("{max}", String(spyCapacity(state)))}
+            </button>
+          )
+        ))}
+
+      {mine !== null ? (
+        <>
+          <p className="sheet-building" data-testid="rival-status">
+            {waiting
+              ? t("versus.waiting")
+              : fightStatus(lang, face, undecided, mine.returnsAt - state.now)}
+          </p>
+          {face && (
+            <button
+              type="button"
+              className="button button-strike"
+              data-testid="rival-strike"
               onClick={() => {
-                if (pick.sent(onOrder({ type: "sendRaid", rival: rival.id, party }))) onClose();
+                onOrder({ type: "strikeRaid" });
               }}
             >
-              {t("action.raid")}
+              {t("action.strikeRaid")}
             </button>
-          </>
-        )}
-      </div>
-    </div>
+          )}
+          {undecided && !face && state.now < mine.arrivesAt && (
+            <button
+              type="button"
+              className="button button-quiet"
+              data-testid="rival-cancel"
+              onClick={() => {
+                onOrder({ type: "cancelRaid" });
+              }}
+            >
+              {t("action.cancelExpedition")}
+            </button>
+          )}
+        </>
+      ) : (
+        <>
+          {blocked === null && (
+            <>
+              <PartyRows {...pick} state={state} lang={lang} />
+              <TargetForecast
+                state={state}
+                lang={lang}
+                fight={rivalFight(state, rival)}
+                pick={pick}
+                testId="rival-chance"
+                onSpy={myLevel > 0 && spies > 0 && level < myLevel ? spy : undefined}
+              />
+            </>
+          )}
+          {blocked !== null && (
+            <p className="sheet-building" data-testid="rival-status">
+              {blocked}
+            </p>
+          )}
+          {blocked === null &&
+            (isNewcomer(state) || protectedUntil(state, state.now) > state.now) && (
+              <p className="sheet-building is-warning" data-testid="shield-drop">
+                {t("label.shieldDrop")}
+              </p>
+            )}
+          <button
+            type="button"
+            className="button"
+            disabled={blocked !== null || partySize(party) === 0}
+            data-testid="rival-raid"
+            onClick={() => {
+              if (pick.sent(onOrder({ type: "sendRaid", rival: rival.id, party }))) onClose();
+            }}
+          >
+            {t("action.raid")}
+          </button>
+        </>
+      )}
+    </Dialog>
   );
 }
 

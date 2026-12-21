@@ -12,6 +12,7 @@ import type { Community, FeedAttack, Feeds } from "../game/community";
 import { formatAway, formatCount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { BattleReport } from "../game/reportText";
+import { GlyphClose } from "./GlyphClose";
 import { PartyRows, useParty } from "./PartyPicker";
 
 /** Les fils sont relus toutes les trente secondes tant qu'ils sont à l'écran. */
@@ -370,9 +371,7 @@ function DefendSheet({
           <div>
             <h2>{fill(t("feed.defendTitle"), { name: attack.defenderName })}</h2>
           </div>
-          <button type="button" className="close" aria-label={t("action.close")} onClick={onClose}>
-            ×
-          </button>
+          <GlyphClose label={t("action.close")} onClose={onClose} />
         </div>
         <p className="sheet-role">{t("feed.defendHint")}</p>
         {trip !== null && (

@@ -4,6 +4,7 @@ import {
   createPlayer,
   humanCard,
   isAlly,
+  modifierPercent,
   nearRivals,
   partyOf,
   withCrowd,
@@ -13,8 +14,10 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { outOfReach } from "../game/blocked";
+import { guardText } from "../game/cutText";
+import { rivalFight } from "../game/targetForecast";
 import { MARK_SELECTORS } from "../game/tutorialMarks";
-import { RivalsView } from "./RivalsView";
+import { RivalSheet, RivalsView } from "./RivalsView";
 
 /**
  * Demande du propriétaire du 10/12/2026 : le tuto « Attaquer un rival » le menait vers son plus
@@ -93,6 +96,53 @@ describe("les rivaux montrés par les tutos", () => {
     for (const rival of rivals) {
       const classes = list.find((button) => button.id === rival.id)?.classes ?? [];
       expect(classes.includes("is-out")).toBe(outOfReach(state, rival));
+    }
+  });
+});
+
+describe("la fiche d'un rival passe par le dialogue commun (F-12, G-17)", () => {
+  it("titre relié au nom du rival, croix ronde au trait, aucun « × »", () => {
+    const state = allied();
+    const rival = nearRivals(state).find((one) => !isAlly(state, one));
+    if (rival === undefined) throw new Error("un voisin non allié attendu");
+    const html = renderToStaticMarkup(
+      createElement(RivalSheet, {
+        state,
+        rival,
+        lang: "fr",
+        onOrder: () => false,
+        onClose: () => undefined,
+      }),
+    );
+    const labelled = /role="dialog"[^>]*aria-labelledby="([^"]+)"/.exec(html)?.[1];
+    expect(labelled).toBeDefined();
+    expect(html).toMatch(new RegExp(`<h2 id="${labelled ?? "-"}">[^]*?${rival.name}[^]*?</h2>`));
+    expect(html).toContain('data-testid="glyph-close"');
+    expect(html).toContain('data-testid="dialog-backdrop"');
+    expect(html).not.toContain("×");
+  });
+});
+
+describe("la garde d'un rival : le même chiffre dans la liste et dans la prévision de sa fiche", () => {
+  it("avec un bonus d'attaque, la liste montre la garde que la prévision affronte", () => {
+    const base = allied();
+    const one = { level: 1, stars: 0, absorbed: 0 };
+    const state: PlayerState = {
+      ...base,
+      heroes: { ...base.heroes, owned: { "heros-limule": one }, offense: "heros-limule" },
+    };
+    expect(modifierPercent(state, "attack")).toBeGreaterThan(0);
+    const html = renderToStaticMarkup(
+      createElement(RivalsView, { state, lang: "fr", onOrder: () => false }),
+    );
+    const organisms = nearRivals(state).filter((rival) => !rival.human);
+    expect(organisms.length).toBeGreaterThan(0);
+    for (const rival of organisms) {
+      const row = new RegExp(
+        `data-testid="rival-${rival.id}"[^]*?data-testid="rival-guard"([^]*?)</strong></span>`,
+      );
+      const guard = rivalFight(state, rival).guard;
+      expect(row.exec(html)?.[1]).toContain(`<strong>${guardText(guard, "fr")}`);
     }
   });
 });
