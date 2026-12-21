@@ -78,7 +78,7 @@
   list-style: none;
 }
 
-/* Ce que l'écran dit en attendant : à l'encre pâle ; une panne, en garance (alerter). */
+/* Ce que l'écran dit en attendant : en texte doux ; une panne, en corail (alerter). */
 .closing-note {
   margin: 0;
   color: var(--ink-soft);
