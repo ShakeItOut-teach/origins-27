@@ -4522,7 +4522,13 @@ récolteur : 50/60 → 8 / 7 / 7 ; 56/58 → 7,5 / 8 / 7 ; **62/56 → 7 / 7 / 7
 
 **L'intention.** Le joueur présent a tout au rang 20 vers le jour 23, à un jour près, dans chaque
 monde ; le grand pilleur garde 25 % de puissance de plus que le récolteur ; aucune borne relâchée.
-Accord du propriétaire, 21/12/2026 : « OK, applique le réglage ».
+Question posée au propriétaire, mot pour mot (message de la session de coordination, sur la
+proposition de l'agent `equilibrage`) : « L'analyse d'équilibrage est terminée. Les 7 tests rouges
+ne signalent pas un vrai déséquilibre. […] **La correction proposée tient en deux chiffres de
+jeu :** les rangs 13 à 20 passent de ×1,24 à ×1,26. C'est la valeur d'avant la dernière retouche,
+un réglage choisi par Claude ; une case de la zone 3 coûte 490 sucres au lieu de 480. Aucune limite
+de test ne bouge. Avec ces deux chiffres, tous les tests des robots et des huit mondes passent. »
+Sa réponse, 21/12/2026 : « OK, applique le réglage ».
 
 **Le constat.** T1-2 a séparé le tirage du rang des coffres de plus de celui du coffre. La loi
 est la même (2 000 graines, coffres d'une saison de présent : 591,8 h d'accélérateurs en moyenne
