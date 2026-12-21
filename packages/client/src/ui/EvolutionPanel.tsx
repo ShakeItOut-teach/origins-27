@@ -2,12 +2,8 @@ import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { Gesture, Order, TextKey } from "@o27/data";
 import { useMemo } from "react";
-import { factIcons, legendOf } from "../game/facts";
-import type { Fact } from "../game/facts";
+import { evolutionLegend, runningFact } from "../game/evolutionFacts";
 import { chosenNode, evolutionTree } from "../game/researchTree";
-import { leftHoles } from "../game/doneAt";
-import { evolutionPriceIcons } from "../game/priceIcons";
-import { evolutionEffectFact } from "../game/statFacts";
 import { fillText, formatAway, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EvolutionDetail } from "./EvolutionDetail";
@@ -34,22 +30,6 @@ interface Props {
   readonly help: { readonly text: string; readonly gesture: Gesture } | null;
 }
 
-/** L'évolution qui s'exprime : son nom, le niveau visé, le temps qui reste et l'heure de fin. */
-function runningFact(state: PlayerState, lang: Lang): Fact | null {
-  const running = state.research;
-  if (running === null) return null;
-  const name = translate(lang, `evolution.${running.evolution}.name`);
-  const holes = leftHoles(running.endsAt, state.now, lang);
-  return {
-    label: fillText(translate(lang, "left.research"), { name, n: running.toLevel, ...holes }),
-    parts: [
-      { name, level: running.toLevel },
-      { icon: { kind: "line", name: "time" }, text: holes.d },
-      { text: holes.at },
-    ],
-  };
-}
-
 /**
  * Dans le Noyau : les évolutions de la cellule, dessinées en arbre. Le Noyau est le tronc, une
  * branche par famille, un médaillon par évolution. Toucher un médaillon montre son détail
@@ -68,20 +48,11 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore, title, help 
   const legend = useLegend(help?.gesture ?? "legendResearch");
   const shown = legend.open;
   const chosenId = chosen?.id ?? null;
-  const entries = useMemo(() => {
-    if (!shown) return [];
-    const facts: Fact[] = [
-      ...(runLine === null ? [] : [runLine]),
-      ...(chosenId === null ? [] : [evolutionEffectFact(state, lang, chosenId)]),
-    ];
-    const boost = running !== null && state.boosts > 0;
-    return legendOf(lang, [
-      ...factIcons(facts),
-      ...(boost ? [{ kind: "line", name: "boost" } as const] : []),
-      ...(chosenId !== null ? evolutionPriceIcons(state, lang, chosenId) : []),
-      ...(chosenId !== null ? (["level"] as const) : []),
-    ]);
-  }, [shown, runLine, chosenId, state, lang, running]);
+  // La légende ne se calcule qu'ouverte (F-16).
+  const entries = useMemo(
+    () => (shown ? evolutionLegend(state, lang, chosenId) : []),
+    [shown, chosenId, state, lang],
+  );
   return (
     <div className="evolutions" data-testid="evolutions">
       <div className="research-head">
