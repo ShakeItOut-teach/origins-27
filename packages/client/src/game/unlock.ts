@@ -11,6 +11,13 @@ export function isVisible(element: UiElementId, tier: number): boolean {
   return (ELEMENT_TIER.get(element) ?? Number.POSITIVE_INFINITY) <= tier;
 }
 
+/** Le palier où l'élément s'ouvre ; une erreur s'il n'est dans aucune ligne de la table. */
+export function elementTier(element: UiElementId): number {
+  const tier = ELEMENT_TIER.get(element);
+  if (tier === undefined) throw new RangeError(`élément hors de la table : ${element}`);
+  return tier;
+}
+
 const ORDER_TIER = new Map<OrderType, number>(
   UNLOCKS.flatMap((unlock) => unlock.orders.map((order) => [order, unlock.tier] as const)),
 );

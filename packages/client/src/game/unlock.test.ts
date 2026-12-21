@@ -1,6 +1,7 @@
 import { BALANCE, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
+  elementTier,
   isOrderOpen,
   isOrganelleOpen,
   isResourceShown,
@@ -115,5 +116,17 @@ describe("les organites ouverts", () => {
       expect(isOrganelleOpen(id, tier)).toBe(true);
       if (tier > 0) expect(isOrganelleOpen(id, tier - 1)).toBe(false);
     }
+  });
+});
+
+describe("le palier d'un élément, lu dans la table", () => {
+  it("rend le palier où l'élément s'ouvre, celui que suit isVisible", () => {
+    const tier = elementTier("buildSlots");
+    expect(isVisible("buildSlots", tier)).toBe(true);
+    if (tier > 0) expect(isVisible("buildSlots", tier - 1)).toBe(false);
+  });
+
+  it("un élément hors de la table est une erreur, pas un palier inventé", () => {
+    expect(() => elementTier("absent" as Parameters<typeof elementTier>[0])).toThrow(RangeError);
   });
 });

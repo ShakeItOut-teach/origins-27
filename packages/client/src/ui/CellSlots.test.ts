@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { AimedSlot } from "../game/aimedSlot";
 import { NucleusMenuContext, NucleusMenuShown } from "../game/nucleusMenu";
 import { nextStep } from "../game/slideSteps";
-import { isVisible } from "../game/unlock";
+import { elementTier, isVisible } from "../game/unlock";
 import { CellSlots } from "./CellSlots";
 
 /** Le Noyau, au cœur de la cellule sur la lame (ADR 0140) : son niveau sur une pastille, le menu. */
@@ -20,8 +20,7 @@ function player(tier: number, more: Partial<PlayerState> = {}): PlayerState {
 }
 
 /** Le premier palier où s'ouvre un élément de la table. */
-const tierOf = (id: Parameters<typeof isVisible>[0]): number =>
-  Array.from({ length: 30 }, (_, tier) => tier).find((tier) => isVisible(id, tier)) ?? 99;
+const tierOf = elementTier;
 
 /** Rendu avec le menu de la lame, ouvert ou non ; sans menu (avant son palier), `open` vaut null. */
 function withMenu(node: ReactNode, open: boolean | null): string {

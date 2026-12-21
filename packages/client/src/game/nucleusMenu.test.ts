@@ -14,11 +14,10 @@ import {
 import type { MenuEntry } from "./nucleusMenu";
 import { ARRANGE_OPENS_WITH, TABLE_OPENS_WITH } from "./slideLook";
 import type { SlideLook } from "./slideLook";
-import { isVisible } from "./unlock";
+import { elementTier } from "./unlock";
 
 const TIERS = Array.from({ length: 30 }, (_, tier) => tier);
-const tierOf = (id: Parameters<typeof isVisible>[0]): number =>
-  TIERS.find((tier) => isVisible(id, tier)) ?? 99;
+const tierOf = elementTier;
 
 describe("le menu du noyau (ADR 0137) : ses entrées et leurs paliers", () => {
   it("avant le palier de l'ancien Arranger, pas de menu du tout", () => {

@@ -9,7 +9,7 @@ import { cellSlots } from "../game/cellSlots";
 import { canStep } from "../game/slideSteps";
 import { TABLE_OPENS_WITH } from "../game/slideLook";
 import { formatTimer, translate } from "../game/text";
-import { isVisible } from "../game/unlock";
+import { elementTier } from "../game/unlock";
 import { menuTrigger } from "../game/nucleusMenu";
 import type { MenuTrigger } from "../game/nucleusMenu";
 import type { HoldHandlers } from "../game/useHold";
@@ -19,9 +19,7 @@ import { SlideTable } from "./SlideTable";
 /** La grille du tableau (ADR 0137) : une case par organite ouvert, tout d'un coup d'œil. */
 const NOW = Date.UTC(2026, 11, 19, 9, 0);
 const RICH = { sugar: 1e7 * MICRO, bricks: 1e7 * MICRO, proteins: 1e7 * MICRO } as const;
-const TABLE_TIER =
-  Array.from({ length: 30 }, (_, tier) => tier).find((tier) => isVisible(TABLE_OPENS_WITH, tier)) ??
-  99;
+const TABLE_TIER = elementTier(TABLE_OPENS_WITH);
 
 function player(rich = false): PlayerState {
   const base = createPlayer(3, NOW - 86_400_000, NOW);

@@ -7,7 +7,7 @@ import type { TutorialId } from "@o27/data";
 import type { LegendEntry } from "../game/facts";
 import { translate } from "../game/text";
 import { openSession } from "../game/tutorialRun";
-import { isVisible } from "../game/unlock";
+import { elementTier } from "../game/unlock";
 import { HelpButton } from "./HelpButton";
 import { HelpSheet } from "./HelpSheet";
 import { LazyLegend } from "./LazyLegend";
@@ -101,8 +101,7 @@ describe("le « ? » de l'en-tête", () => {
     const lazy = kids.find((kid): kid is Node => isValidElement(kid) && kid.type === LazyLegend);
     return (lazy?.props.entries?.() ?? []).map((entry) => entry.id);
   };
-  const tierOf = (id: Parameters<typeof isVisible>[0]): number =>
-    Array.from({ length: 30 }, (_, tier) => tier).find((tier) => isVisible(id, tier)) ?? 99;
+  const tierOf = elementTier;
 
   it("nomme le jour et chaque ressource que l'en-tête montre, rien de plus (G-60, F-03)", () => {
     const first = legend(0);

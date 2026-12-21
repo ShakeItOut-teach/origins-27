@@ -17,7 +17,7 @@ import {
   TABLE_OPENS_WITH,
 } from "../game/slideLook";
 import { formatTimer } from "../game/text";
-import { isOrganelleOpen, isVisible } from "../game/unlock";
+import { elementTier, isOrganelleOpen } from "../game/unlock";
 import { CellStage } from "./CellStage";
 import { nextStep } from "../game/slideSteps";
 import { NextStep } from "./NextStep";
@@ -100,21 +100,18 @@ function layer(state: PlayerState, picked: Movable | null = null): string {
 }
 
 /** Le premier palier où s'ouvre un élément de la table. */
-const tierOf = (id: Parameters<typeof isVisible>[0]): number =>
-  Array.from({ length: 30 }, (_, tier) => tier).find((tier) => isVisible(id, tier)) ?? 99;
+const tierOf = elementTier;
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
 /** Le premier palier où les organites se montrent. */
-const SLOTS_TIER = Array.from({ length: 30 }, (_, tier) => tier).find((tier) =>
-  isVisible("buildSlots", tier),
-);
+const SLOTS_TIER = elementTier("buildSlots");
 
 describe("la lame de la cellule (ADR 0134)", () => {
   it("dès le premier toucher, la lame et la cellule au milieu ; les organites attendent leur palier (ADR 0140)", () => {
-    const tier = (SLOTS_TIER ?? 1) - 1;
+    const tier = SLOTS_TIER - 1;
     const state = player(tier);
     const markup = stage(state);
     expect(markup).toMatch(/data-testid="slide"[\s\S]*data-testid="the-cell"/);
@@ -125,17 +122,17 @@ describe("la lame de la cellule (ADR 0134)", () => {
   });
 
   it("une eau sombre, la même dans chaque zone ; par-dessus, le fond choisi (réponse du propriétaire)", () => {
-    const markup = stage({ ...player(SLOTS_TIER ?? 1), zone: 3 });
+    const markup = stage({ ...player(SLOTS_TIER), zone: 3 });
     expect(markup).not.toContain("--slide-field");
     expect(markup).toContain("--slide-stain:var(--slide-plain)");
   });
 
   it("la cellule vivante au milieu de la lame, son étiquette ; ni bouton Arranger, ni bascule (ADR 0137)", () => {
-    const state = player(SLOTS_TIER ?? 1);
+    const state = player(SLOTS_TIER);
     const markup = stage(state);
     expect(markup).toMatch(/data-testid="slide"[\s\S]*data-testid="the-cell"/);
     expect(markup).toContain(speciesOf(state).name);
-    for (const tier of [SLOTS_TIER ?? 1, tierOf(ARRANGE_OPENS_WITH), tierOf(TABLE_OPENS_WITH)]) {
+    for (const tier of [SLOTS_TIER, tierOf(ARRANGE_OPENS_WITH), tierOf(TABLE_OPENS_WITH)]) {
       const later = stage(player(tier));
       expect(later).not.toContain("slide-arrange");
       expect(later).not.toContain("cell-view");
@@ -145,23 +142,23 @@ describe("la lame de la cellule (ADR 0134)", () => {
 
   it("l'appui long s'explique sous la lame, dès son palier, tant qu'il n'a pas servi", () => {
     expect(SLOTS_TIER).toBeLessThan(tierOf(ARRANGE_OPENS_WITH));
-    const before = stage(player(SLOTS_TIER ?? 1));
+    const before = stage(player(SLOTS_TIER));
     expect(before).not.toContain("Gardez le doigt");
     expect(before).toContain('data-testid="cell-caption"');
     expect(stage(player(tierOf(ARRANGE_OPENS_WITH)))).toContain("Gardez le doigt sur un organite");
   });
 
   it("l'échelle « 10 µm » est au bout de la légende « Fig. 1 », sous la lame (ADR 0137, 0140)", () => {
-    const markup = stage(player(SLOTS_TIER ?? 1));
+    const markup = stage(player(SLOTS_TIER));
     expect(markup).toContain(
       'data-testid="cell-caption">Fig. 1. — Votre cellule, vue au microscope. · <span class="cell-scale">10\u00A0µm</span></p>',
     );
     // Avant les organites aussi.
-    expect(stage(player((SLOTS_TIER ?? 1) - 1))).toContain("cell-scale");
+    expect(stage(player(SLOTS_TIER - 1))).toContain("cell-scale");
   });
 
   it("chaque organite ouvert, gravé, à sa place ; le Noyau reste au cœur de la cellule", () => {
-    const state = player(SLOTS_TIER ?? 1);
+    const state = player(SLOTS_TIER);
     const markup = layer(state);
     for (const id of ORGANELLE_IDS) {
       if (id === "nucleus") {
@@ -183,18 +180,18 @@ describe("la lame de la cellule (ADR 0134)", () => {
   });
 
   it("pendant le réglage des couleurs, l'organite choisi le dit, à voix haute et d'un anneau", () => {
-    const markup = layer(player(SLOTS_TIER ?? 1), "mitochondrion");
+    const markup = layer(player(SLOTS_TIER), "mitochondrion");
     expect(markup).toMatch(/class="slide-organelle[^"]*is-picked[^"]*"[^>]*aria-pressed="true"/);
   });
 
   it("ailleurs que sur la Cellule : la lame est cachée, la cellule y garde sa place", () => {
-    const markup = stage(player(SLOTS_TIER ?? 1, true), false);
+    const markup = stage(player(SLOTS_TIER, true), false);
     expect(markup).toContain('class="slide is-away"');
     expect(markup).toContain('data-testid="the-cell"');
   });
 
   it("le prochain pas n'est là que s'il y a quelque chose à faire maintenant", () => {
-    const tier = (SLOTS_TIER ?? 1) + 3;
+    const tier = SLOTS_TIER + 3;
     const card = (state: PlayerState): string =>
       renderToStaticMarkup(
         createElement(NextStep, {
@@ -215,7 +212,7 @@ describe("la lame de la cellule (ADR 0134)", () => {
 });
 
 describe("un organite sur la lame", () => {
-  const state = player(SLOTS_TIER ?? 1);
+  const state = player(SLOTS_TIER);
   const slot = cellSlots(state).find((one) => one.id === "mitochondrion");
   const drawn = (
     wash: "cobalt" | undefined,
