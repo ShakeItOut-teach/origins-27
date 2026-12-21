@@ -10,7 +10,7 @@
  * et laisse les mesures d'équilibre de son monde à `equilibre.test.ts`, qui en prend la médiane
  * une fois les huit mondes joués, en parallèle.
  */
-import { describe, expect, inject, it } from "vitest";
+import { beforeAll, describe, expect, inject, it } from "vitest";
 import { allMaxed, bestLineageWins, closedSeason, reserveWatch } from "../src/equilibre";
 import { HUMAN_TEN_A_DAY } from "../src/profiles";
 import { readMeasuresText, writeMeasuresText } from "./mesures.cjs";
@@ -105,25 +105,47 @@ export function readMeasures(seed: number): WorldMeasures {
   return JSON.parse(text) as WorldMeasures;
 }
 
+/**
+ * Le plus long qu'un monde peut prendre pour jouer ses quatre saisons : 10 à 25 secondes par
+ * saison d'après l'ADR 0142, donc bien moins d'une minute et demie. Au-delà, la saison est
+ * bloquée : le test échoue par ce délai, sous les 15 minutes du travail de la CI.
+ */
+const WORLD_TIMEOUT_MS = 300_000;
+
+/** Les quatre saisons d'un monde, et ses mesures laissées pour les médianes. */
+function playWorld(world: World) {
+  const watch = reserveWatch();
+  const present = season(world, {}, watch.order);
+  const raider = season(world, { raidsPerDay: 6 });
+  const four = season(world, { sessionsPerDay: 4, raidsPerDay: 1 });
+  const farmer = season(world, { raidsPerDay: 0 });
+  // Laissées avant les fourchettes : une date hors de la sienne ne cache pas les médianes.
+  const measures: WorldMeasures = {
+    seed: world.seed,
+    opened: watch.opened,
+    present: measure(present),
+    raider: measure(raider),
+    farmer: measure(farmer),
+  };
+  writeMeasuresText(inject("mondesMesures"), measuresName(world.seed), JSON.stringify(measures));
+  return { present, raider, four };
+}
+
 /** Les fourchettes de `human.test.ts`, dans un monde. */
 export function seasonDatesIn(world: World): void {
   describe(`le monde ${String(world.worldSeed)} (graine ${String(world.seed)}, place ${String(world.slot)})`, () => {
-    const watch = reserveWatch();
-    const present = season(world, {}, watch.order);
-    const raider = season(world, { raidsPerDay: 6 });
-    const four = season(world, { sessionsPerDay: 4, raidsPerDay: 1 });
-    const farmer = season(world, { raidsPerDay: 0 });
-    // Laissées avant les fourchettes : une date hors de la sienne ne cache pas les médianes.
-    const measures: WorldMeasures = {
-      seed: world.seed,
-      opened: watch.opened,
-      present: measure(present),
-      raider: measure(raider),
-      farmer: measure(farmer),
+    let played: ReturnType<typeof playWorld> | null = null;
+    const seasons = (): ReturnType<typeof playWorld> => {
+      if (played === null) throw new Error("les saisons du monde n'ont pas été jouées");
+      return played;
     };
-    writeMeasuresText(inject("mondesMesures"), measuresName(world.seed), JSON.stringify(measures));
+    // Jouées dans un `beforeAll` à délai : une saison bloquée fait échouer le test (ADR 0145).
+    beforeAll(() => {
+      played = playWorld(world);
+    }, WORLD_TIMEOUT_MS);
 
     it("le présent a tout au rang 20 au jour 23, à un jour près : « Garde le jour 23 » (ADR 0141)", () => {
+      const { present } = seasons();
       expect(allMaxed(present.report)).toBeGreaterThanOrEqual(22);
       expect(allMaxed(present.report)).toBeLessThanOrEqual(24);
       expect(present.report.milestones["sortie des eaux"]).toBeLessThanOrEqual(27);
@@ -132,6 +154,7 @@ export function seasonDatesIn(world: World): void {
     });
 
     it("le grand pilleur a tout au rang 20 aux jours 21 à 24 (ADR 0145) et sort parmi les dix premiers", () => {
+      const { raider } = seasons();
       expect(allMaxed(raider.report)).toBeGreaterThanOrEqual(21);
       // Jusqu'au jour 24 : « Oui j'accepte » (propriétaire, 20/12/2026).
       expect(allMaxed(raider.report)).toBeLessThanOrEqual(24);
@@ -142,6 +165,7 @@ export function seasonDatesIn(world: World): void {
     });
 
     it("le joueur qui vient quatre fois par jour a tout au rang 20 aux jours 19 à 23 (ADR 0145) et sort avant la fermeture", () => {
+      const { four } = seasons();
       // Dès le jour 19 : « Oui j'accepte » (propriétaire, 20/12/2026).
       expect(allMaxed(four.report)).toBeGreaterThanOrEqual(19);
       expect(allMaxed(four.report)).toBeLessThanOrEqual(23);

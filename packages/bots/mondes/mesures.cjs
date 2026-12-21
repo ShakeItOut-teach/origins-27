@@ -23,7 +23,7 @@ function readMeasuresText(dir, name) {
   }
 }
 
-/** Le dossier de la course, retiré une fois les médianes prises. */
+/** Le dossier d'une course, retiré à la fin de la course (`course.ts`). */
 function removeMeasuresDir(dir) {
   rmSync(dir, { recursive: true, force: true });
 }

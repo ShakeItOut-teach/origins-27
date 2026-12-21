@@ -65,8 +65,10 @@ jobs:
   # Les dates de la saison rejouées dans huit mondes (ADR 0142), et les médianes d'équilibre de
   # ces huit mondes (ADR 0145) : quatre saisons par monde, chacune jouée une fois, les mondes en
   # parallèle, trop long pour `pnpm check`. Ce travail tourne en même temps que les
-  # vérifications ; 86 secondes sur le poste de travail le 21/12/2026 (sur GitHub : à relever au
-  # premier passage). La mise en ligne l'attend ; une saison qui ne finit pas le fait échouer au
+  # vérifications ; 86 à 131 secondes sur le poste de travail le 21/12/2026. Sur GitHub : 100 s
+  # au dernier passage de main (20/12/2026, trois saisons par monde ; vérifications : 379 s) ; la
+  # durée avec quatre saisons se relève au premier passage de la demande de fusion (ADR 0145).
+  # La mise en ligne l'attend ; une saison qui ne finit pas le fait échouer au
   # bout de 15 minutes, au lieu de bloquer la mise en ligne six heures.
   mondes:
     name: Robots sur plusieurs mondes

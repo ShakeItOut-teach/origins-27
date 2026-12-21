@@ -12,15 +12,11 @@
  * (`vitest.mondes.config.ts`, `groupOrder`) et en prend la médiane (ADR 0145).
  */
 import { APEX_LINEAGES, SEASON_DAYS } from "@o27/data";
-import { afterAll, describe, expect, inject, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { median } from "../src/equilibre";
-import { removeMeasuresDir } from "./mesures.cjs";
 import { MONDES, readMeasures } from "./saison";
 
 const seasons = MONDES.map((world) => readMeasures(world.seed));
-afterAll(() => {
-  removeMeasuresDir(inject("mondesMesures"));
-});
 
 describe("l'équilibre en médiane sur les huit mondes (ADR 0145)", () => {
   it("à partir du jour 10, la réserve du présent n'est presque jamais pleine quand il se connecte (ADR 0080)", () => {
@@ -33,8 +29,9 @@ describe("l'équilibre en médiane sur les huit mondes (ADR 0145)", () => {
 
   it("à présence égale, six pillages par jour finissent devant aucun (ADR 0080)", () => {
     // Au moins au même rang : quand les deux finissent premiers, le rang sature (six mondes sur
-    // huit) et un rang strictement meilleur n'est plus exigé, critère abaissé encore à soumettre
-    // au propriétaire (ADR 0145). Devant par la puissance (+25 %).
+    // huit) et un rang strictement meilleur n'est plus exigé, avec au moins 25 % de puissance en
+    // plus : « 1.2.3.4.5.6. ok pour tes recommandations. » (propriétaire, 21/12/2026, question 3,
+    // ADR 0145).
     const ahead = seasons.map(({ raider, farmer }) => (raider.rank <= farmer.rank ? 1 : 0));
     expect(median(ahead)).toBeGreaterThan(0.5);
     const ratio = seasons.map(({ raider, farmer }) => (raider.power * 100) / farmer.power);
