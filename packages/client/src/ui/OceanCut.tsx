@@ -27,6 +27,7 @@ import { CutSheets } from "./CutSheets";
 import type { CutOpen } from "./CutSheets";
 import { CutTable } from "./CutTable";
 import type { CutSort } from "./CutTable";
+import "./SideShape.css";
 import "./OceanCut.css";
 import "./CutChrome.css";
 
