@@ -162,12 +162,10 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
   const peaceful = ally;
   const target = rival.human ? humanTarget(state, rival) : null;
   const intel: HumanIntel | undefined = rival.human ? state.intel[rival.id] : undefined;
-  // Le garde-fou qui arrête l'attaque contre une espèce humaine, dit en clair.
-  const unreachable = rival.human ? t("state.human") : null;
+  // Le garde-fou qui arrête l'attaque contre une espèce humaine, dit en clair. Un rival humain a
+  // toujours sa carte (humanTarget), tirée du même état : seul un organisme n'en a pas.
   const humanBlock =
-    target === null
-      ? unreachable
-      : versusText(t, lang, state, target.shield, versusBlock(state, target));
+    target === null ? null : versusText(t, lang, state, target.shield, versusBlock(state, target));
   const blocked = raidBlocked(
     state,
     { ally, humanBlock, mine: mine !== null, closedFor, energy: offer.energy },
