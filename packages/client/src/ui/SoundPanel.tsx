@@ -1,10 +1,9 @@
 import { useSyncExternalStore } from "react";
 import type { TextKey } from "@o27/data";
 import { MUSIC_LICENCE_URL, MUSIC_SOURCE_URL } from "../game/config";
-import { fillText } from "../game/researchTree";
 import { soundSettings } from "../game/soundSettings";
 import type { SoundSettings } from "../game/soundSettings";
-import { translate } from "../game/text";
+import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import "./SoundPanel.css";
 import { GoMark } from "./GoMark";

@@ -10,7 +10,7 @@ import { cutScene, targetAt } from "../game/cutScene";
 import type { CutTarget } from "../game/cutTargets";
 import { noteGesture } from "../game/gestures";
 import { SHOW_ALL } from "../game/mapFilter";
-import { useFocusSpot } from "../game/mapFocus";
+import { focusMove, useFocusSpot } from "../game/mapFocus";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isOrderOpen } from "../game/unlock";
@@ -97,16 +97,19 @@ function OceanCutView(props: Props) {
     camera.goCell(spot);
   };
   // Un rapport demande une case : la fiche de l'organisme qui s'y trouve, ou la case marquée.
-  const focus = useRef(goTo);
-  focus.current = (spot) => {
-    const found = targetAt(scene.placed, spot);
-    if (found !== null) setOpen({ type: "target", id: found.id });
-    else if (show.world) goTo(spot);
+  // Un simple cadrage (la bande d'attaque, ADR 0102) centre la coupe sans poser de marque.
+  const focus = useRef<(spot: Point, marked: boolean) => void>(() => undefined);
+  focus.current = (spot, marked) => {
+    const move = focusMove(marked, targetAt(scene.placed, spot)?.id ?? null, show.world);
+    if (move?.kind === "open") setOpen({ type: "target", id: move.id });
+    else if (move?.kind === "center") camera.goCell(spot);
+    else if (move?.kind === "mark") goTo(spot);
   };
   useFocusSpot(
-    useCallback((spot) => {
-      focus.current(spot);
+    useCallback((spot, marked) => {
+      focus.current(spot, marked);
     }, []),
+    hidden,
   );
   const moving = show.world && isOrderOpen("moveCell", state.tier);
   const openMenu = (trigger: HTMLElement): void => {

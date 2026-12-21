@@ -11,8 +11,7 @@ import {
   rarityName,
   slotOf,
 } from "../game/heroView";
-import { fillText } from "../game/researchTree";
-import { translate } from "../game/text";
+import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { HeroMedal } from "./HeroPlate";

@@ -1,8 +1,7 @@
 import { ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { ENGRAVED_RUBRICS, rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
+import { ENGRAVED_RUBRICS, rubricGlyph, SCREEN_GLYPHS } from "./glyphs";
 import { ORGANELLE_GLYPHS } from "./glyphsOrganelles";
-import { TABS } from "./tabs";
 
 /** Toutes les rubriques, comme à un palier sans fin, dans une alliance. */
 const RUBRIC_DRAWINGS = ENGRAVED_RUBRICS.map((rubric) => rubricGlyph(rubric).layers);
@@ -33,13 +32,7 @@ describe("les icônes gravées des quatorze bâtiments (G-01, G-04, ADR 0104)", 
       layers.map((layer) => layer.d).join("|");
     const buildings = ORGANELLE_IDS.map((id) => drawn(ORGANELLE_GLYPHS[id]));
     expect(new Set(buildings).size).toBe(ORGANELLE_IDS.length);
-    const others = new Set(
-      [
-        ...TABS.map((tab) => TAB_GLYPHS[tab]),
-        ...RUBRIC_DRAWINGS,
-        ...Object.values(SCREEN_GLYPHS),
-      ].map(drawn),
-    );
+    const others = new Set([...RUBRIC_DRAWINGS, ...Object.values(SCREEN_GLYPHS)].map(drawn));
     for (const building of buildings) expect(others.has(building)).toBe(false);
   });
 

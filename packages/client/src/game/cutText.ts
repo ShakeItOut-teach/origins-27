@@ -10,7 +10,7 @@ import type { CutIcon } from "./cutIcons";
 import type { CutTarget } from "./cutTargets";
 import type { CutTrip } from "./cutTrips";
 import type { Guard, Shortfall, Verdict } from "./targetForecast";
-import { signed as signedFact } from "./facts";
+import { signed } from "./facts";
 import { fillText, formatCount, formatDuration, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -137,14 +137,6 @@ export const TABLE_ICONS = {
 /** L'icône du camp d'une cible, qui double sa couleur (G-57) : celle que nomme le « ? ». */
 export const SIDE_ICONS = SIDE_ICON;
 
-/**
- * Une marge signée : « +12 », « −3 », « 0 ». Provisoire : un renvoi vers `signed` de facts.ts,
- * gardé tant que la fiche de prévision (ui/TargetForecast.tsx) l'appelle.
- */
-export function signed(value: number, lang: Lang): string {
-  return signedFact(lang, value);
-}
-
 /** Le verdict à voix haute : son nom, et sa marge quand elle se connaît. */
 export function forecastVoice(
   verdict: Verdict | "empty",
@@ -155,7 +147,7 @@ export function forecastVoice(
   if (margin === null || verdict === "empty") return title;
   return translate(lang, "cut.fore.voice")
     .replace("{v}", title)
-    .replace("{m}", signedFact(lang, margin));
+    .replace("{m}", signed(lang, margin));
 }
 
 /** La bulle à voix haute : « Si vous attrapez la bulle : +25 % · Gagné ». */

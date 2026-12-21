@@ -87,16 +87,7 @@ function GlyphLayer({
 }) {
   if (layer.kind === "body")
     return <GlyphBody layer={layer} clip={`${id}k${String(index)}`} wash={`${id}w`} />;
-  if (layer.kind === "stroke") return <GlyphStroke layer={layer} />;
-  return (
-    <path
-      d={layer.d}
-      className="glyph-wash"
-      fill={`var(--glyph-${layer.wash})`}
-      filter={`url(#${id}w)`}
-      stroke="none"
-    />
-  );
+  return <GlyphStroke layer={layer} />;
 }
 
 /**

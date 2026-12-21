@@ -1,7 +1,6 @@
 import type { TextKey } from "@o27/data";
 import type { DoneNote as Note } from "../game/doneNote";
-import { fillText } from "../game/researchTree";
-import { translate } from "../game/text";
+import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { MomentNote } from "./MomentNote";
 

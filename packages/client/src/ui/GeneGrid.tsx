@@ -5,8 +5,7 @@ import { BAND_HEIGHT, cellLabel, segmentLine, traitWord } from "../game/geneGrid
 import type { GeneCell, GeneRow, TraitSegment } from "../game/geneGrid";
 import { SCREEN_GLYPHS } from "../game/glyphs";
 import { GENE_GLYPHS } from "../game/glyphsGenes";
-import { fillText } from "../game/researchTree";
-import { translate } from "../game/text";
+import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { Glyph } from "./Glyph";
 import "./GeneGrid.css";

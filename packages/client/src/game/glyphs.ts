@@ -11,7 +11,7 @@ export { ENGRAVED_RUBRICS } from "./glyphsRubrics";
 export type { EngravedRubric } from "./glyphsRubrics";
 export { SCREEN_GLYPHS } from "./glyphsScreen";
 export type { ScreenGlyph } from "./glyphsScreen";
-export { ALLIANCE_GLYPH, TAB_GLYPHS } from "./glyphsTabs";
+export { ALLIANCE_GLYPH } from "./glyphsTabs";
 
 /** Le nom et les formes d'une gravure de rubrique. */
 interface RubricDrawing {
@@ -19,12 +19,7 @@ interface RubricDrawing {
   readonly layers: readonly Layer[];
 }
 
-/**
- * La gravure d'une rubrique. La signature à deux arguments est provisoire : le second ne change
- * plus rien (la goutte et l'océan ne sont plus dessinés ici) et part quand RelationMark,
- * RivalGuard et TournamentArmy ne le passent plus (lot L2, T1-89).
- */
-export function rubricGlyph(rubric: EngravedRubric, ocean?: boolean): RubricDrawing;
+/** La gravure d'une rubrique : la marque des rivaux, la défense, le compagnon. */
 export function rubricGlyph(rubric: EngravedRubric): RubricDrawing {
   return { name: `rubric-${rubric}`, layers: RUBRIC_GLYPHS[rubric] };
 }

@@ -1,10 +1,9 @@
 import { EVOLUTION_BRANCHES, MUTATION_IDS, ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { ENGRAVED_RUBRICS, rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
+import { ENGRAVED_RUBRICS, rubricGlyph, SCREEN_GLYPHS } from "./glyphs";
 import { BRANCH_GLYPHS, BRANCH_TONES } from "./glyphsBranches";
 import { GENE_GLYPHS } from "./glyphsGenes";
 import { ORGANELLE_GLYPHS } from "./glyphsOrganelles";
-import { TABS } from "./tabs";
 
 const drawn = (layers: readonly { readonly d: string }[]): string =>
   layers.map((layer) => layer.d).join("|");
@@ -43,7 +42,6 @@ describe("les icônes gravées des trois branches d'évolution (G-01, G-04, ADR 
       [
         ...MUTATION_IDS.map((id) => GENE_GLYPHS[id]),
         ...ORGANELLE_IDS.map((id) => ORGANELLE_GLYPHS[id]),
-        ...TABS.map((tab) => TAB_GLYPHS[tab]),
         ...rubrics,
         ...Object.values(SCREEN_GLYPHS),
       ].map(drawn),

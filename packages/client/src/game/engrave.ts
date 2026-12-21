@@ -48,21 +48,14 @@ export interface Stroke {
   readonly dash?: string;
 }
 
-/** Une tache de lavis seule, sans trait : les bandes d'une bouée. */
-export interface Blot {
-  readonly kind: "blot";
-  readonly d: string;
-  readonly wash: Wash;
-}
-
-export type Layer = Body | Stroke | Blot;
+export type Layer = Body | Stroke;
 
 /** Une forme gravée, prête à dessiner : ses hachures et son pointillé sont calculés. */
 export interface EngravedBody extends Body {
   readonly hatchD: string;
   readonly stippleD: string;
 }
-export type Engraved = EngravedBody | Stroke | Blot;
+export type Engraved = EngravedBody | Stroke;
 
 const SIZE = 48;
 /** L'écart des hachures en haut de l'ombre, et au plus serré. */
@@ -157,23 +150,6 @@ export const circle = (cx: number, cy: number, r: number): string =>
 export const ellipse = (cx: number, cy: number, rx: number, ry: number): string =>
   `M${f(cx - rx)} ${f(cy)}a${f(rx)} ${f(ry)} 0 1 0 ${f(2 * rx)} 0a${f(rx)} ${f(ry)} 0 1 0 ${f(-2 * rx)} 0z`;
 
-/** Une étoile de `points` branches, la première vers `turn` degrés. */
-export function star(
-  [cx, cy]: readonly [number, number],
-  outer: number,
-  inner: number,
-  points = 5,
-  turn = -90,
-): string {
-  const corners: string[] = [];
-  for (let i = 0; i < points * 2; i += 1) {
-    const a = ((turn + (i * 180) / points) * Math.PI) / 180;
-    const r = i % 2 === 0 ? outer : inner;
-    corners.push(`${f(cx + r * Math.cos(a))} ${f(cy + r * Math.sin(a))}`);
-  }
-  return `M${corners.join("L")}z`;
-}
-
 /** Des traits autour d'un centre, tous les `step` degrés : des graduations, des rayons. */
 export function spokes(
   [cx, cy]: readonly [number, number],
@@ -199,35 +175,6 @@ export const leaf = (cx: number, cy: number, rx: number, ry: number, turn: numbe
   const dy = rx * Math.sin(t);
   return `M${f(cx - dx)} ${f(cy - dy)}a${f(rx)} ${f(ry)} ${f(turn)} 1 0 ${f(2 * dx)} ${f(2 * dy)}a${f(rx)} ${f(ry)} ${f(turn)} 1 0 ${f(-2 * dx)} ${f(-2 * dy)}z`;
 };
-
-/** Deux branches de laurier autour d'un point (le classement). */
-export function laurel(cx: number, base: number, top: number, spread: number): string {
-  const parts: string[] = [];
-  for (const side of [-1, 1]) {
-    const x0 = cx + side * spread * 0.55;
-    const x1 = cx + side * spread;
-    const x2 = cx + side * spread * 0.6;
-    const y1 = (base + top) / 2 + 1;
-    parts.push(`M${f(x0)} ${f(base)}Q${f(x1)} ${f(y1)} ${f(x2)} ${f(top)}`);
-    for (const t of [0.16, 0.38, 0.6, 0.82]) {
-      const u = 1 - t;
-      const x = u * u * x0 + 2 * u * t * x1 + t * t * x2;
-      const y = u * u * base + 2 * u * t * y1 + t * t * top;
-      const angle =
-        (Math.atan2(
-          2 * u * (y1 - base) + 2 * t * (top - y1),
-          2 * u * (x1 - x0) + 2 * t * (x2 - x1),
-        ) *
-          180) /
-        Math.PI;
-      for (const turn of [-38, 38]) {
-        const a = ((angle + turn) * Math.PI) / 180;
-        parts.push(leaf(x + 1.5 * Math.cos(a), y + 1.5 * Math.sin(a), 1.9, 0.85, angle + turn));
-      }
-    }
-  }
-  return parts.join("");
-}
 
 // Les constructeurs de couches : une icône se lit comme une liste de gestes du graveur.
 

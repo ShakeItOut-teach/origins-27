@@ -16,9 +16,6 @@ import { missingText } from "./organelle-needs";
 import { fillText, levelTag, translate } from "./text";
 import type { Lang } from "./text";
 
-/** Provisoire : fillText vit dans text.ts ; les écrans qui l'importent encore d'ici suivront. */
-export { fillText } from "./text";
-
 /** Le pictogramme dans le médaillon d’un pouvoir militaire : il dit son rôle (charte, § 7). */
 export type TreeGlyph = "attack" | "shield" | "speed" | "heart";
 

@@ -1,7 +1,7 @@
 import type { TextKey } from "@o27/data";
 import { gestureShare } from "../game/gesture-stats";
-import { fillText } from "../game/researchTree";
 import type { GestureStats, GestureTotal, TutorialTotal } from "../game/gesture-stats";
+import { fillText } from "../game/text";
 
 /** Chaque tuto : commencé, fini, passé (ADR 0068). */
 function TutorialStatsList({

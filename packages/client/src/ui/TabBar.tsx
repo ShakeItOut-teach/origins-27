@@ -1,9 +1,8 @@
 import type { TextKey } from "@o27/data";
 import type { Ref } from "react";
-import { fillText } from "../game/researchTree";
 import { waitingLabel } from "../game/tabs";
 import type { Tab, Waiting } from "../game/tabs";
-import { translate } from "../game/text";
+import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 import { useIdleMeasure, useKeyShortcuts } from "./tabBarHooks";

@@ -6,11 +6,9 @@ import {
   ellipse,
   engrave,
   hatchPath,
-  laurel,
   leaf,
   seedOf,
   spokes,
-  star,
   stipplePath,
   stroke,
 } from "./engrave";
@@ -81,16 +79,6 @@ describe("les formes de base des icônes", () => {
     expect(ellipse(24, 20, 8, 4)).toBe("M16 20a8 4 0 1 0 16 0a8 4 0 1 0 -16 0z");
   });
 
-  it("donne à une étoile deux sommets par branche, alternés entre ses deux rayons", () => {
-    const points = corners(star([24, 24], 10, 4));
-    expect(points).toHaveLength(10);
-    const radii = points.map(([x, y]) => Math.round(Math.hypot((x ?? 0) - 24, (y ?? 0) - 24)));
-    expect(radii).toEqual([10, 4, 10, 4, 10, 4, 10, 4, 10, 4]);
-    // La première branche pointe vers le haut.
-    expect(points[0]).toEqual([24, 14]);
-    expect(corners(star([24, 24], 6, 2, 4))).toHaveLength(8);
-  });
-
   it("pose un trait tous les `step` degrés, du rayon intérieur au rayon extérieur", () => {
     const d = spokes([24, 24], 10, 20, 45);
     expect(d.match(/M/g)).toHaveLength(8);
@@ -103,15 +91,6 @@ describe("les formes de base des icônes", () => {
   it("tourne une feuille autour de son centre", () => {
     expect(leaf(10, 10, 2, 1, 0)).toBe("M8 10a2 1 0 1 0 4 0a2 1 0 1 0 -4 0z");
     expect(leaf(10, 10, 2, 1, 90).startsWith("M10 8a2 1 90")).toBe(true);
-  });
-
-  it("garnit chaque branche de laurier de huit feuilles, de part et d'autre", () => {
-    const d = laurel(24, 14, 3, 10);
-    expect(d.match(/Q/g)).toHaveLength(2);
-    expect(d.match(/z/g)).toHaveLength(16);
-    // Les deux branches sont symétriques autour du centre.
-    const starts = corners(d).filter((_, i) => i === 0);
-    expect(starts[0]?.[0]).toBeCloseTo(24 - 5.5);
   });
 
   it("fait d'un point d'encre un disque plein", () => {

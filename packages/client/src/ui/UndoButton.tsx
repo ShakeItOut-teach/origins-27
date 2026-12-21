@@ -1,8 +1,7 @@
 import type { PlayerState } from "@o27/core";
 import type { Order, UndoTarget } from "@o27/data";
 import { noteGesture } from "../game/gestures";
-import { fillText } from "../game/researchTree";
-import { translate } from "../game/text";
+import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { undoChoice } from "../game/undo";
 

@@ -1,10 +1,9 @@
 import { isFull } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId, ResourceId, TextKey } from "@o27/data";
-import { fillText } from "../game/researchTree";
 import { resourceFacts } from "../game/resourceFacts";
 import { startReserveLine } from "../game/startReserve";
-import { formatAmount, formatPerMinute, translate } from "../game/text";
+import { fillText, formatAmount, formatPerMinute, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
 import { SheetFrame } from "./SheetFrame";

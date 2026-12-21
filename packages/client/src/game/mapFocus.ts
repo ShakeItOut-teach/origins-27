@@ -61,12 +61,21 @@ export function takeFreshFocus(): FocusRequest | null {
   return taken;
 }
 
+/** Ce que fait la coupe d'une case demandée : ouvrir une fiche, centrer, ou marquer la case. */
+export type FocusMove =
+  | { readonly kind: "open"; readonly id: string }
+  | { readonly kind: "center" }
+  | { readonly kind: "mark" }
+  | null;
+
 /**
- * Oublie la demande. Provisoire : seul BattleFoeAt.test.ts l'appelle encore ; à retirer quand il
- * se remet à zéro par `takeFreshFocus` (lot L2, T1-92).
+ * La case d'un rapport (marquée) ouvre la fiche de l'organisme qui s'y trouve, sinon se marque
+ * sur l'océan ; un simple cadrage (la bande d'attaque, ADR 0102) centre la coupe sans marque.
  */
-export function clearMapFocus(): void {
-  focus = null;
+export function focusMove(marked: boolean, found: string | null, world: boolean): FocusMove {
+  if (!marked) return { kind: "center" };
+  if (found !== null) return { kind: "open", id: found };
+  return world ? { kind: "mark" } : null;
 }
 
 /** Ce qu'une demande fait aux onglets : l'onglet Carte s'ouvre, sur sa carte (ADR 0062). */
@@ -84,15 +93,17 @@ export function useMapTabOnFocus(go: (tab: "map", rubric: "chart") => void): voi
 /**
  * La coupe reçoit la case demandée (ADR 0143) : une seule fois, même si elle se monte après la
  * demande (elle se charge à la demande), avec `marked` pour ne marquer que l'autre camp. Elle y
- * ouvre la fiche de l'organisme qui s'y trouve, ou se pose sur la cellule du joueur.
+ * ouvre la fiche de l'organisme qui s'y trouve, ou se pose sur la case. Cachée, elle ne prend
+ * rien : la demande attend le rendu où la coupe s'affiche, après son atterrissage (T1-45).
  */
-export function useFocusSpot(shown: (spot: Spot, marked: boolean) => void): void {
+export function useFocusSpot(shown: (spot: Spot, marked: boolean) => void, hidden = false): void {
   useLayoutEffect(() => {
+    if (hidden) return;
     const take = (): void => {
       const taken = takeFreshFocus();
       if (taken !== null) shown(taken.spot, taken.marked);
     };
     take();
     return onMapFocusRequest(take);
-  }, [shown]);
+  }, [shown, hidden]);
 }

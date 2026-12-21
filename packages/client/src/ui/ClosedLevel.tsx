@@ -1,8 +1,7 @@
 import type { ClosedRank } from "@o27/core";
 import { touchClosed } from "../game/centrosomeView";
-import { fillText } from "../game/researchTree";
 import { followRankPath, levelPathText } from "../game/rankResearch";
-import { translate } from "../game/text";
+import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { MissingBuildings } from "./MissingBuildings";
 import { OrganelleGlyph } from "./OrganelleGlyph";

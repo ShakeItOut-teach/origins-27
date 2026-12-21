@@ -1,13 +1,12 @@
 import { BALANCE, EVOLUTION_IDS, MUTATION_IDS, ORGANELLE_IDS, TROOP_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import type { Layer } from "./engrave";
-import { ENGRAVED_RUBRICS, rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
+import { ENGRAVED_RUBRICS, rubricGlyph, SCREEN_GLYPHS } from "./glyphs";
 import { BRANCH_GLYPHS, BRANCH_TONES } from "./glyphsBranches";
 import { EVOLUTION_GLYPHS } from "./glyphsEvolutions";
 import { GENE_GLYPHS } from "./glyphsGenes";
 import { ORGANELLE_GLYPHS } from "./glyphsOrganelles";
 import { troopLook } from "./glyphsTroops";
-import { TABS } from "./tabs";
 
 const drawn = (layers: readonly Layer[]): string => layers.map((layer) => layer.d).join("|");
 
@@ -20,7 +19,6 @@ function otherDrawings(): Set<string> {
       ...MUTATION_IDS.map((id) => GENE_GLYPHS[id]),
       ...ORGANELLE_IDS.map((id) => ORGANELLE_GLYPHS[id]),
       ...TROOP_IDS.map((id) => troopLook(id).layers),
-      ...TABS.map((tab) => TAB_GLYPHS[tab]),
       ...rubrics,
       ...Object.values(SCREEN_GLYPHS),
     ].map(drawn),

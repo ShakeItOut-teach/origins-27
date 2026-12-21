@@ -1,8 +1,7 @@
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import { landStorage } from "../game/landRank";
-import { fillText } from "../game/researchTree";
-import { formatAmount, translate } from "../game/text";
+import { fillText, formatAmount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
 

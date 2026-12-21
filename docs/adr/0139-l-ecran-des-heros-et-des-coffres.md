@@ -369,8 +369,8 @@ les héros obtenus, les places et l'ambre). L'écran ajoute : les trois vues (`r
   l'ancienne charte, que cet écran contredit (icône au trait, lavis de la rareté derrière la
   carte retournée).
 - **Les rubriques gravées** de la rangée pour Équipe, Coffres, Collection (bouclier et lance,
-  capsule, médaillons), à la place de celle des quêtes : la rangée (cadre, lot de la charte) les
-  demande tant qu'elle existe.
+  capsule, médaillons) : retirées avec la rangée (ADR 0138). Des gravures de rubrique ne restent
+  que la défense, les rivaux et le compagnon, qui ont un appelant (`game/glyphs.ts`).
 - **Les gravures des héros** réduites à 480 px de large en WebP (environ 470 Ko pour les quatorze
   et la capsule), dans `public/heros/`, demandées seulement quand l'onglet s'ouvre.
 - **Le compagnon et le stock** restent dans l'onglet Héros, après les trois vues : les déplacer

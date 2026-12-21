@@ -17,8 +17,8 @@ import {
   forecastVoice,
   guardText,
   missingText,
-  signed,
 } from "../game/cutText";
+import { signed } from "../game/facts";
 import { formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
@@ -168,10 +168,10 @@ function ForecastNeed({ missing, lang }: { readonly missing: Shortfall; readonly
       <span className="forecast-say">{missingText(missing, lang)}</span>
       <span className="forecast-need" aria-hidden="true">
         <LineIcon name="attack" size={20} />
-        <b>{signed(-missing.need, lang)}</b>
+        <b>{signed(lang, -missing.need)}</b>
         {add !== null && (
           <>
-            <b>{signed(add.count, lang)}</b>
+            <b>{signed(lang, add.count)}</b>
             <TroopIcon id={add.troop} />
           </>
         )}
@@ -191,7 +191,7 @@ function ForecastVerdict(props: {
   return (
     <p className="forecast-verdict" aria-hidden="true" data-testid="forecast-verdict">
       <LineIcon name={icon} />
-      {props.margin !== null && <b>{signed(props.margin, props.lang)}</b>}
+      {props.margin !== null && <b>{signed(props.lang, props.margin)}</b>}
     </p>
   );
 }

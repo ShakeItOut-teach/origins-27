@@ -9,8 +9,7 @@ import {
   takeLabel,
 } from "../game/geneGrid";
 import { noteGesture } from "../game/gestures";
-import { fillText } from "../game/researchTree";
-import { formatCount, translate } from "../game/text";
+import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { CostLine } from "./CostLine";
 import { MissingBuildings } from "./MissingBuildings";

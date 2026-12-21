@@ -11,7 +11,7 @@ import { Glyph } from "./Glyph";
 import { TroopIcon } from "./icons";
 import "./TroopGlyphSmall.css";
 
-const COMPANION = rubricGlyph("companion", false);
+const COMPANION = rubricGlyph("companion");
 
 /**
  * Ce qui est entré au tournoi avec l'APEX, figé à la fermeture (ADR 0116 ; spécification du

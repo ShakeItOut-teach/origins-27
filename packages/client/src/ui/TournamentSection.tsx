@@ -7,13 +7,12 @@
 import type { TextKey } from "@o27/data";
 import { useEffect, useMemo, useState } from "react";
 import { noteGesture } from "../game/gestures";
-import { fillText } from "../game/researchTree";
 import { pollOffsetSeconds, pollServer } from "../game/serverPoll";
 import type { ServerView } from "../game/serverPoll";
 import { tournamentPending } from "../game/tournament";
 import type { TournamentReply } from "../game/tournament";
 import { meetingLines, mineLine } from "../game/tournament-text";
-import { translate } from "../game/text";
+import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ApexEngraving } from "./ApexEngraving";
 import { FameWorldView } from "./HallOfFame";

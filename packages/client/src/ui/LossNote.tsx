@@ -21,7 +21,7 @@ export function LossNote({ loss, lang, onClose }: Props) {
       title={
         <>
           {t("loss.title")} · <ResourceIcon id={loss.resource} />
-          {formatAmount(loss.amount, lang)}
+          <span className="loss-amount">{formatAmount(loss.amount, lang)}</span>
         </>
       }
       onClose={onClose}

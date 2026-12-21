@@ -12,7 +12,7 @@ import "./RelationMark.css";
 
 const MARKS = {
   ally: { name: "rubric-alliance", layers: ALLIANCE_GLYPH },
-  enemy: rubricGlyph("rivals", false),
+  enemy: rubricGlyph("rivals"),
 } as const;
 
 export function RelationMark({

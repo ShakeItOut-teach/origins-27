@@ -1,8 +1,7 @@
 import type { PlayerState } from "@o27/core";
 import { RESOURCE_IDS } from "@o27/data";
 import type { ResourceId } from "@o27/data";
-import { fillText } from "../game/researchTree";
-import { formatAmount, formatDuration, translate } from "../game/text";
+import { fillText, formatAmount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
 import { LineIcon } from "./LineIcon";

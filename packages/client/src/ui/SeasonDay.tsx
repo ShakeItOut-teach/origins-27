@@ -7,9 +7,8 @@
 import { seasonDay } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { SEASON_DAYS, zoneNameKey } from "@o27/data";
-import { fillText } from "../game/researchTree";
 import { closingCountdown } from "../game/season-close";
-import { translate } from "../game/text";
+import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { LineIcon } from "./LineIcon";

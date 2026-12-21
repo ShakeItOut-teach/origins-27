@@ -1,9 +1,8 @@
 import type { TextKey } from "@o27/data";
 import { useState } from "react";
-import { fillText } from "../game/researchTree";
 import { firstStandings, pointsText, standingCaption, wonText } from "../game/tournament-text";
 import type { BannerRow, StandingRow } from "../game/tournament";
-import { formatCount, formatOrdinal, translate } from "../game/text";
+import { fillText, formatCount, formatOrdinal, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ApexUnitIcon } from "./ApexUnitIcon";
 

@@ -1,10 +1,9 @@
 import type { ApexLineage, TextKey } from "@o27/data";
 import { useId, useState } from "react";
 import { noteGesture } from "../game/gestures";
-import { fillText } from "../game/researchTree";
 import { FIRST_ROWS, foeName, meetingResult, pointFor } from "../game/tournament-text";
 import type { MeetingLine } from "../game/tournament-text";
-import { formatCount, translate } from "../game/text";
+import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ApexEngraving } from "./ApexEngraving";
 import { ApexUnitIcon } from "./ApexUnitIcon";

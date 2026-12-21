@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { BattleFoeAt } from "./BattleFoeAt";
 import { BattleSheet } from "./BattleSheet";
 import { JournalSheet } from "./JournalSheet";
-import { clearMapFocus } from "../game/mapFocus";
+import { takeFreshFocus } from "../game/mapFocus";
 import { storyOf } from "../game/story";
 import { storyLines } from "../game/storyText";
 
@@ -44,7 +44,7 @@ function report(battle: Battle): Report & { readonly battle: Battle } {
 const noop = (): void => undefined;
 
 afterEach(() => {
-  clearMapFocus();
+  takeFreshFocus();
 });
 
 describe("la case de l'autre camp dans le rapport", () => {

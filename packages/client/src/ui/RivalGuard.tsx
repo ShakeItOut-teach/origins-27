@@ -10,7 +10,7 @@ interface Props {
   readonly lang: Lang;
 }
 
-const SHIELD = rubricGlyph("defense", false);
+const SHIELD = rubricGlyph("defense");
 
 /**
  * La garde d'un rival dans sa ligne (ADR 0121) : le bouclier gravé de la rubrique Défense à la

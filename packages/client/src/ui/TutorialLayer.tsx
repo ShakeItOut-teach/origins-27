@@ -1,11 +1,11 @@
 import type { TextKey } from "@o27/data";
-import { fillText } from "../game/researchTree";
 import { tutorialText } from "../game/tutorial";
 import { bandStep, chapterNumeral } from "../game/tutorialRun";
 import type { Band } from "../game/tutorialRun";
 import { rewardGains } from "../game/tutorialReward";
 import type { TutorialReward } from "../game/tutorialReward";
 import type { TutorialView } from "../game/useTutorial";
+import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 import { KnowFacts } from "./OnDemandViews";

@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  focusMove,
   mapTabOnFocus,
   onMapFocusRequest,
   requestMapCenter,
@@ -53,6 +54,14 @@ describe("le relais « Voir sur la carte »", () => {
     expect(renderToStaticMarkup(createElement(Probe))).toContain("coupe");
     expect(seen).toEqual([]);
     expect(takeFreshFocus()).toEqual({ spot: SPOT, marked: true });
+  });
+
+  it("la coupe ne marque que la case d'un rapport ; un cadrage centre sans marque (T1-43)", () => {
+    expect(focusMove(false, "o:12", true)).toEqual({ kind: "center" });
+    expect(focusMove(false, null, false)).toEqual({ kind: "center" });
+    expect(focusMove(true, "o:12", true)).toEqual({ kind: "open", id: "o:12" });
+    expect(focusMove(true, null, true)).toEqual({ kind: "mark" });
+    expect(focusMove(true, null, false)).toBeNull();
   });
 
   it("un simple cadrage ouvre l'océan et le centre, sans marque, puis s'oublie (ADR 0102)", () => {

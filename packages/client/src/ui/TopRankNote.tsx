@@ -1,9 +1,8 @@
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import { followApexRace, topRankNote } from "../game/landRank";
-import { fillText } from "../game/researchTree";
 import type { Place } from "../game/tabs";
-import { translate } from "../game/text";
+import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 
 /**

@@ -1,6 +1,5 @@
 import type { SlotLook } from "../game/cellSlots";
-import { fillText } from "../game/researchTree";
-import { formatTimer, translate } from "../game/text";
+import { fillText, formatTimer, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 import "./SignatureRing.css";

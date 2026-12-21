@@ -1,10 +1,9 @@
 import type { TextKey } from "@o27/data";
 import { useEffect, useRef } from "react";
-import { fillText } from "../game/researchTree";
 import type { BattleReport } from "../game/reportText";
 import { arrowToKeep, plateNumber } from "../game/story";
 import type { Story, StoryArrow } from "../game/story";
-import { translate } from "../game/text";
+import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 import { StoryScene } from "./StoryScene";

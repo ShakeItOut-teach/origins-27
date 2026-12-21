@@ -2,7 +2,8 @@ import { createPlayer, DAY_MS } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { cutCellLook } from "./cutCell";
 import { partyOf } from "@o27/core";
-import { bubbleVoice, fightStatus, guardText, signed, troopList, tripLine } from "./cutText";
+import { bubbleVoice, fightStatus, guardText, troopList, tripLine } from "./cutText";
+import { signed } from "./facts";
 import type { CutTrip } from "./cutTrips";
 import { washColor } from "./pigment";
 import { formatCount } from "./text";
@@ -35,9 +36,9 @@ describe("le minuteur d'une sortie", () => {
 
 describe("les chiffres signés et la garde", () => {
   it("le signe vient des textes : +12, −3, 0", () => {
-    expect(signed(12, "fr")).toBe("+12");
-    expect(signed(-3, "fr")).toBe("−3");
-    expect(signed(0, "en")).toBe("0");
+    expect(signed("fr", 12)).toBe("+12");
+    expect(signed("fr", -3)).toBe("−3");
+    expect(signed("en", 0)).toBe("0");
   });
 
   it("une fourchette s'écrit avec le trait des textes", () => {

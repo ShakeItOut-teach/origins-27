@@ -7,8 +7,7 @@ import type { DragHandlers } from "../game/useSlideDrag";
 import { gravureUrl } from "../game/slideGravure";
 import { SLIDE_SIZE } from "../game/slideLayout";
 import type { Spot } from "../game/slideLayout";
-import { fillText } from "../game/researchTree";
-import { translate } from "../game/text";
+import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { SlotMarks } from "./SlotMarks";
 

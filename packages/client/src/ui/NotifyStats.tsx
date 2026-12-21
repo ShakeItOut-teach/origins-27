@@ -1,8 +1,8 @@
 import type { TextKey } from "@o27/data";
 import { kindName } from "../game/notify";
 import type { NotifyKindStats } from "../game/notify-stats";
-import { fillText } from "../game/researchTree";
 import "./NotifyStats.css";
+import { fillText } from "../game/text";
 
 /**
  * Les notifications sur le téléphone, sur l'écran du gardien (QV-20, ADR 0083) : par sorte, les
