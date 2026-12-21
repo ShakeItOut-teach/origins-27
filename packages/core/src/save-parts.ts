@@ -362,9 +362,8 @@ function readResearch(value: unknown): Research | null {
 }
 
 /**
- * Les évolutions exprimées et celle en cours ; avant elles (version 9), rien. Avant la version 30,
- * et dans la version 31 écrite à côté (ADR 0146), les trois recherches des héros n'existaient pas :
- * elles valent 0.
+ * Les évolutions exprimées et celle en cours ; avant elles (version 9), rien. Avant la version 32,
+ * les trois recherches des héros n'existaient pas : elles valent 0.
  */
 export function readEvolutions(
   raw: Record<string, unknown>,

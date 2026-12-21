@@ -421,11 +421,14 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
     expect(state.heroes).toMatchObject({ chests: 7, arrival: 4, bonus: 1, bonusOpened: 0 });
     expect(state.evolutions).toMatchObject({ ferocity: 3, rampart: 1, current: 0 });
     expect(serializeState(state)).toBe(withBonusOpened(SAVE_V32));
-    // Dès la version 32, un coffre de plus ou une recherche des héros absents sont refusés.
+    // Dès la version 32, un coffre de plus ou une recherche des héros absents ou abîmés sont refusés.
     for (const broken of [
       SAVE_V32.replace('"bonus":1,', ""),
       SAVE_V32.replace('"ferocity":3,', ""),
+      SAVE_V32.replace('"rampart":1', '"rampart":-1'),
+      SAVE_V32.replace('"current":0', '"current":0.5'),
     ]) {
+      expect(broken).not.toBe(SAVE_V32);
       expect(() => deserializeState(broken)).toThrow(TypeError);
     }
   });

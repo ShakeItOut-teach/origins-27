@@ -114,7 +114,7 @@ describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
     expect(after.owned["heros-limule"]?.level).toBe(2);
   });
 
-  it("le coffre de plus des tâches se garde en base (version 29) et s'ouvre plus généreux", async () => {
+  it("le coffre de plus des tâches se garde en base (version 32) et s'ouvre plus généreux", async () => {
     const deps = await stored((state) => ({
       ...state,
       heroes: { ...state.heroes, chests: 1, arrival: 0, bonus: 1, opened: 20 },
