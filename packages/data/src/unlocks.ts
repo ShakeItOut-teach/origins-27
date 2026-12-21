@@ -5,7 +5,7 @@
  */
 import { z } from "zod";
 import { COUNTER_IDS, ORDER_TYPES, UI_ELEMENT_IDS } from "./ids";
-import type { OrderType, OrganelleId } from "./ids";
+import type { OrderType, OrganelleId, UiElementId } from "./ids";
 
 const positiveInt = z.number().int().positive();
 
@@ -147,6 +147,14 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     orders: ["leaveWater"],
   },
 ]);
+
+/**
+ * Le palier où un élément de l'écran s'ouvre, lu dans la table ; l'infini s'il n'y est pas : la
+ * seule recherche de ce palier, pour le moteur, le serveur, les données et les robots.
+ */
+export function elementTier(element: UiElementId): number {
+  return UNLOCKS.find((unlock) => unlock.ui.includes(element))?.tier ?? Number.POSITIVE_INFINITY;
+}
 
 /**
  * Dernier palier livré aux joueurs. Le moteur ne fait jamais dépasser ce palier,

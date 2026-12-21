@@ -62,7 +62,7 @@ export const enStories = {
   "story.after.held": "Driven back. Nothing was taken.",
   "story.after.taken": "It takes a share of your stores.",
   "story.after.escortHeld": "Your ally held.",
-  "story.after.escortTaken": "Your ally was raided.",
+  "story.after.escortTaken": "Your ally was looted.",
   "gesture.storyRead": "Stories: a story opened",
   "gesture.storyEnd": "Stories: read to the last picture",
   "gesture.storyDetail": "Stories: figures unfolded",
@@ -113,7 +113,7 @@ export const enStories = {
   "legend.rank": "Chest rank: the higher it is, the more the chest gives",
   "legend.guaranteed": "Guaranteed: within this many chests at most",
   "legend.unique": "The hero’s own bonus, while it holds a place",
-  "legend.build": "Construction",
+  "legend.build": "Worksites",
   "legend.price": "Cost",
   "legend.travel": "Travel in the ocean",
 } as const satisfies Record<keyof typeof frStories, string>;

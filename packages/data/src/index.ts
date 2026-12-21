@@ -63,6 +63,7 @@ export {
   RETIRED_ORGANELLES,
   ORDER_HOMES,
   UnlockSchema,
+  elementTier,
 } from "./unlocks";
 export type { Unlock } from "./unlocks";
 export {

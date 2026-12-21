@@ -69,8 +69,9 @@ export const BALANCE: Balance = BalanceSchema.parse({
     // prix des recherches et le bonus qu'elles donnaient », puis « 1.12% par niveau alors ») :
     // chaque niveau rapporte 12 % de plus que le précédent. Au niveau 12, une évolution donne ce
     // qu'elle donnait avant (12 × son pourcentage par niveau) ; une réduction s'arrête à −60 %.
-    // Calée au niveau 15, le joueur présent finissait au jour 25 dans un monde sur neuf ; au
-    // niveau 10 ou 11, au jour 21 (ADR 0145, mesures de quatre calages).
+    // Calée au niveau 15, le joueur présent finissait au jour 25 en médiane des neuf mondes (jours
+    // 22 à 26) ; au niveau 10 ou 11, entre le jour 21 et le jour 23, le jour 21 dans trois ou
+    // quatre mondes sur neuf (ADR 0145, mesures de quatre calages).
     bonusGrowthPercent: 112,
     bonusAnchorLevel: 12,
     reductionFloorPercent: -60,

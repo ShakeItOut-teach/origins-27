@@ -22,8 +22,8 @@ import {
   GESTURES,
   GestureCountSchema,
   OrderRequestSchema,
-  UNLOCKS,
   VisitInfoSchema,
+  elementTier,
 } from "@o27/data";
 import type { DeviceKind, Gestures, Order, OrderType, PathId } from "@o27/data";
 import { isRecord } from "./db";
@@ -35,8 +35,7 @@ export function dayOf(at: number): string {
 }
 
 /** Le palier où le Muséum s'ouvre, d'après la table de déblocage. */
-const MUSEUM_TIER =
-  UNLOCKS.find((unlock) => unlock.ui.includes("museum"))?.tier ?? Number.POSITIVE_INFINITY;
+const MUSEUM_TIER = elementTier("museum");
 
 /** Une visite : le joueur a ouvert le jeu. */
 export interface VisitRecord {

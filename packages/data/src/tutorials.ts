@@ -8,7 +8,7 @@ import { z } from "zod";
 import { BALANCE } from "./balance";
 import { SEASON_DAYS, TUTORIAL_IDS, UI_ELEMENT_IDS } from "./ids";
 import type { ResourceId, TutorialId, UiElementId } from "./ids";
-import { UNLOCKS } from "./unlocks";
+import { UNLOCKS, elementTier } from "./unlocks";
 
 /** Les endroits où une étape demande d'être : un onglet et sa rubrique. */
 export const TUTORIAL_PLACES = [
@@ -245,11 +245,7 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
 /** Le chapitre d'un tuto : le palier du premier élément qu'il apprend. */
 export function tutorialChapter(tutorial: Tutorial): number {
   if (tutorial.chapter !== undefined) return tutorial.chapter;
-  const tiers = tutorial.ui.map(
-    (element) =>
-      UNLOCKS.find((unlock) => unlock.ui.includes(element))?.tier ?? Number.POSITIVE_INFINITY,
-  );
-  return Math.min(...tiers);
+  return Math.min(...tutorial.ui.map(elementTier));
 }
 
 /**

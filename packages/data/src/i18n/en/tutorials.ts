@@ -173,10 +173,10 @@ export const enTutorials = {
   "know.tapFact": "Each tap: +{n} {r}",
   "know.heroesFact": "{n} heroes this season",
   "know.slotsFact": "One hero in attack, one in defence",
-  "know.buildFact": "{n} building at a time",
+  "know.buildFact": "{n} worksite at a time",
   "know.legendHeroes": "The heroes of the season",
   "know.legendAttack": "The attack hero’s place",
   "know.legendDefense": "The defence hero’s place",
-  "know.legendBuild": "Buildings at the same time",
+  "know.legendBuild": "Worksites at the same time",
   "gesture.legendKnow": "“Good to know” legend opened",
 } as const satisfies Record<keyof typeof frTutorials, string>;

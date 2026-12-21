@@ -100,7 +100,8 @@ export const EVOLUTIONS = {
     cost: { sugar: 300, bricks: 600, proteins: 2 },
     seconds: 1800,
   },
-  // La force des héros, place par place (propriétaire, 19/12/2026) : +5 % par niveau.
+  // La force des héros, place par place (propriétaire, 19/12/2026) : 5 % par niveau en moyenne
+  // jusqu'au niveau 12 (60 %), sur la courbe de research (ADR 0145).
   ferocity: {
     branch: "combat",
     stat: "heroAttack",

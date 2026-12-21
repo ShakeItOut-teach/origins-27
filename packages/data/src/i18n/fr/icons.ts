@@ -22,7 +22,7 @@ export const frIcons = {
   "fact.depth": "Profondeur\u00A0: {n} m",
   "fact.endsIn": "Fin dans {d}",
   "fact.level": "Niveau {n}",
-  "fact.building": "En construction, encore {d}",
+  "fact.building": "Chantier en cours, encore {d}",
   "boost.voice": "{what}, {n} en réserve",
   "slide.next.label": "Prochain pas\u00A0: {what}",
   "slide.withQueue": "{o}, {n} en file",

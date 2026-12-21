@@ -51,7 +51,7 @@ export const frHeroes = {
   "hero.arrival":
     "Coffres d’arrivée\u00a0: du Commun seulement, et un héros entier dans le premier.",
   "hero.chestRule":
-    "Les coffres se gagnent en jouant. Ils ne s’achètent jamais. Ce qu’ils donnent est une surprise\u00a0; en combat, le bonus d’un héros est toujours connu d’avance.",
+    "Les coffres se gagnent en jouant. Ce qu’ils donnent est une surprise\u00a0; en combat, le bonus d’un héros est toujours connu d’avance.",
   "hero.chances": "Ce qu’un coffre peut donner",
   "hero.chancesWhole": "Héros entier",
   "hero.chancesCells": "{min} à {max} cellules, selon le rang du coffre",
@@ -90,10 +90,10 @@ export const frHeroes = {
   "hero.devourConfirm": "Dévorer {name}",
   "hero.back": "Retour",
 
-  "hero.capsuleOf": "Capsule {n} sur {max}",
+  "hero.capsuleOf": "Coffre {n} sur {max}",
   "hero.capsuleArrival": "Coffre d’arrivée {n} sur {max}",
-  "hero.capsuleTap": "Touchez la capsule pour l’ouvrir.",
-  "hero.capsuleOpen": "Ouvrir la capsule",
+  "hero.capsuleTap": "Touchez le coffre pour l’ouvrir.",
+  "hero.capsuleOpen": "Ouvrir le coffre",
   "hero.next": "Suivante",
   "hero.chain": "Les {n} autres à la suite",
   "hero.newHero": "Nouveau héros",

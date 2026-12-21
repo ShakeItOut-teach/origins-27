@@ -8,7 +8,7 @@
 import { z } from "zod";
 import { UI_ELEMENT_IDS } from "./ids";
 import type { UiElementId } from "./ids";
-import { UNLOCKS } from "./unlocks";
+import { elementTier } from "./unlocks";
 
 export const FAQ_IDS = [
   "Words",
@@ -54,8 +54,7 @@ export const FAQS: readonly Faq[] = z.array(FaqSchema).parse([
 /** Le palier où une question s'ouvre : celui de l'élément dont elle parle, ou le premier. */
 export function faqTier(faq: Faq): number {
   if (faq.ui === null) return 0;
-  const element = faq.ui;
-  return UNLOCKS.find((unlock) => unlock.ui.includes(element))?.tier ?? Number.POSITIVE_INFINITY;
+  return elementTier(faq.ui);
 }
 
 /**

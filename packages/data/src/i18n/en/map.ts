@@ -73,7 +73,7 @@ export const enMap = {
   "label.events": "Events",
   "label.endsIn": "Ends in",
   "label.youAreIn": "you are in it",
-  "label.cellsAway": "{n} cells away",
+  "label.cellsAway": "{n} spots away",
   "label.inRange": "Your cell is within its reach.",
   "state.noEvents": "Dead calm: no event under way in the zones you can reach.",
   "event.eruption.name": "Undersea eruption",

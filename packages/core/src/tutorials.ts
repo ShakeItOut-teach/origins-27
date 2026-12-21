@@ -12,10 +12,10 @@ import {
   TUTORIAL_REWARD_COUNTERS,
   TUTORIAL_REWARD_FULL_AT,
   TUTORIAL_REWARD_STEP,
-  UNLOCKS,
+  elementTier,
   tutorialChapter,
 } from "@o27/data";
-import type { ResourceId, TutorialId, UiElementId } from "@o27/data";
+import type { ResourceId, TutorialId } from "@o27/data";
 import { MICRO } from "./types";
 import type { OrderErrorCode, PlayerState, Step } from "./types";
 
@@ -26,17 +26,12 @@ function chapterOf(id: TutorialId): number {
   return tutorial === undefined ? Number.POSITIVE_INFINITY : tutorialChapter(tutorial);
 }
 
-/** Le palier où un élément de l'écran s'ouvre, lu dans la table de déblocage. */
-function tierOf(element: UiElementId): number {
-  return UNLOCKS.find((unlock) => unlock.ui.includes(element))?.tier ?? Number.POSITIVE_INFINITY;
-}
-
 /** Ce que rapporte un tuto, en unités entières : rien d'une ressource pas encore à l'écran. */
 export function tutorialLoot(id: TutorialId): Readonly<Record<ResourceId, number>> {
   const chapter = chapterOf(id);
-  const share = TUTORIAL_REWARD_STEP ** Math.max(0, tierOf(TUTORIAL_REWARD_FULL_AT) - chapter);
+  const share = TUTORIAL_REWARD_STEP ** Math.max(0, elementTier(TUTORIAL_REWARD_FULL_AT) - chapter);
   const amount = (resource: ResourceId): number =>
-    chapter >= tierOf(TUTORIAL_REWARD_COUNTERS[resource])
+    chapter >= elementTier(TUTORIAL_REWARD_COUNTERS[resource])
       ? Math.floor(TUTORIAL_REWARD[resource] / share)
       : 0;
   return { sugar: amount("sugar"), bricks: amount("bricks"), proteins: amount("proteins") };

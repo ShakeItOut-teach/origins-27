@@ -35,7 +35,7 @@ function offenders(bad: (text: string) => boolean, only?: (set: string) => boole
  * de ce qui viendra, que le joueur n'a pas à lire. La liste grandit avec chaque phrase retirée.
  */
 const BACKSTAGE =
-  /hasard|tirage au sort|viendra avec|viendront avec|pour les plus assidus|rien ne vous empêche|no luck|with no draw|comes? with the server|for the most dedicated|nothing stops you/i;
+  /hasard|tirage au sort|viendra avec|viendront avec|pour les plus assidus|rien ne vous empêche|no luck|with no draw|comes? with the server|for the most dedicated|nothing stops you|ne s[’']achètent|never sold/i;
 const backstage = (text: string) => BACKSTAGE.test(text);
 
 /** Un trou `{n}` n'est pas un mot : on le retire avant de chercher. */
@@ -274,14 +274,15 @@ describe("la voix de la charte", () => {
 
 /**
  * G-34 : les mots que la charte bannit (dernière colonne du tableau, § 13), et leurs pendants
- * anglais. Contrôlés dans les textes des tâches : quêtes du jour et tutos. Le reste des textes
- * en compte encore (machine à construire pour eux, charte G-34).
+ * anglais. Contrôlés dans les textes des tâches (quêtes du jour, tutos et leurs « À savoir »,
+ * ADR 0147) et dans ceux de la coupe de l'océan (ADR 0143). Le reste des textes en compte encore
+ * (machine à construire pour eux, charte G-34).
  */
 const BANNED_FR =
   /(?<!\p{L})(expéditions?|sorties?|améliorations?|constructions?|bâtiments?|soldats?|troupes?|armées?|unités?|raids?|matériaux|caisses?|loot|farm(?:er)?|upgrades?|level|e-mail|mail|joueurs?|voisins?|paliers?)(?!\p{L})/iu;
 const BANNED_EN =
   /(?<!\p{L})(expeditions?|outings?|troops?|soldiers?|army|armies|units?|buildings|raids?|materials|loot|crates?|players?|neighbou?rs?|e-mail)(?!\p{L})/iu;
-const isTask = (key: string): boolean => /^(quest|tuto)\./.test(key);
+const isTask = (key: string): boolean => /^(quest|tuto|know|cut)\./.test(key);
 
 describe("G-34 : les mots du jeu dans les textes des tâches", () => {
   it("les quêtes et les tutos n'emploient aucun mot banni, en français et en anglais", () => {
