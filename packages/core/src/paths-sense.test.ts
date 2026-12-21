@@ -36,6 +36,7 @@ import {
 } from "./index";
 import { rivalSeen, spyOn } from "./spy";
 import type { OrderErrorCode, PlayerState } from "./index";
+import { compoundPercent } from "./stats";
 
 const SEASON = 1_800_000_000_000;
 /** Jour 10 : les fourches du souffle (jour 4) et de la perception (jour 9) sont passées. */
@@ -159,8 +160,12 @@ describe("ce que change chaque branche de la perception", () => {
   it("la Boussole raccourcit les trajets de 20 %", () => {
     const plain = ready();
     const compass = seeing("magnetosomes");
+    // Les réductions de durée se multiplient (ADR 0145, 21/12/2026) : 20 % de ce qui reste.
     expect(modifierPercent(compass, "travelTime")).toBe(
-      Math.max(BALANCE.modifierFloorPercent, modifierPercent(plain, "travelTime") - 20),
+      Math.max(
+        BALANCE.modifierFloorPercent,
+        compoundPercent([modifierPercent(plain, "travelTime"), -20]),
+      ),
     );
     expect(travelMs(compass, 600_000)).toBeLessThan(travelMs(plain, 600_000));
     for (const path of ["ocellus", "pseudopods"] as const) {

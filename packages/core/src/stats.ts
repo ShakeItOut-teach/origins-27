@@ -145,48 +145,64 @@ export function heroSlotBonusIn(
 }
 
 /**
- * Ce qu'une réduction de la force d'un héros change vraiment, plancher compris : la statistique
- * avec lui moins sans lui, sans son bonus propre s'il touche la même. Le plancher retire d'abord
- * de la force de la place, comme le plafond.
+ * Ce qu'une réduction de la force d'un héros change vraiment, plancher compris. Les durées se
+ * multiplient : tant que le plancher n'est pas atteint, la réduction compte en entier, sur ce que
+ * les autres sources ont laissé. Au plancher, elle ne compte que pour ce qu'elle retire encore à
+ * la durée sans elle (et sans son bonus propre s'il touche la même statistique).
  */
 function aboveFloor(state: PlayerState, slot: HeroSlot, stat: StatId, percent: number): number {
+  const withHero = modifierPercent(state, stat);
+  if (withHero > BALANCE.modifierFloorPercent) return percent;
   const hero = state.heroes[slot];
   const unique = hero === null ? undefined : HEROES.heroes[hero].unique;
   const own = unique?.stat === stat ? unique.percent : 0;
   const without: PlayerState = { ...state, heroes: { ...state.heroes, [slot]: null } };
-  const real = modifierPercent(state, stat) - modifierPercent(without, stat) - own;
+  const left = 100 + modifierPercent(without, stat);
+  const real = Math.round((100 * (100 + withHero)) / left) - 100 - own;
   return Math.min(0, Math.max(percent, real));
 }
 
 /**
  * Des pourcentages qui se multiplient : chacun s'applique à ce que les autres ont laissé.
- * −20 % puis −10 % laissent 80 % × 90 % = 72 %, soit −28 %. Arrondi au point le plus proche.
- * Un pourcentage seul reste le même ; un pourcentage sous −100 compte pour −100. Les facteurs
- * sont rangés avant d'être multipliés : l'ordre des sources ne change rien. Le calcul est fait
- * en entiers : exact pour sept réductions à la fois, et il n'y en a que cinq aujourd'hui.
+ * −20 % puis −10 % laissent 80 % × 90 % = 72 %, soit −28 %. Arrondi au point le plus proche (un
+ * demi vers le haut). Un pourcentage seul reste le même ; un pourcentage sous −100 compte pour
+ * −100. Le calcul est fait en grands entiers : exact quel que soit le nombre de sources, et
+ * l'ordre des sources ne change rien.
  */
 export function compoundPercent(parts: readonly number[]): number {
   const factors = parts
     .filter((percent) => percent !== 0)
-    .map((percent) => Math.max(0, 100 + percent))
-    .sort((a, b) => a - b);
-  let product = 1;
+    .map((percent) => BigInt(Math.max(0, 100 + percent)));
+  if (factors.length === 0) return 0;
+  let product = 1n;
   for (const factor of factors) product *= factor;
-  const scale = 100 ** Math.max(0, factors.length - 1);
-  return factors.length === 0 ? 0 : Math.round(product / scale) - 100;
+  const scale = 100n ** BigInt(factors.length - 1);
+  return Number((2n * product + scale) / (2n * scale)) - 100;
 }
 
 /**
- * Le pourcentage apporté à une statistique, toutes sources comptées. Les sources
- * s'additionnent ; pour l'entretien seulement, elles se multiplient : chaque réduction se
- * retire de l'entretien déjà réduit par les autres, et son chiffre dit ce qu'elle fait
- * (ADR 0093). Une durée, un coût ou un entretien ne tombe jamais sous le quart : le plancher
- * vient après, comme un filet.
+ * Les statistiques dont les sources se multiplient : l'entretien (ADR 0093) et les durées
+ * (propriétaire, 21/12/2026 : « ok pour tes recommandations », question 6, ADR 0145). Chaque
+ * réduction se retire de ce que les autres ont laissé, et son chiffre dit ce qu'elle fait.
+ */
+const COMPOUNDED: ReadonlySet<StatId> = new Set<StatId>([
+  "upkeep",
+  "buildTime",
+  "trainTime",
+  "travelTime",
+]);
+
+/**
+ * Le pourcentage apporté à une statistique, toutes sources comptées, les héros compris. Les
+ * sources s'additionnent, sauf pour l'entretien et les durées, où elles se multiplient
+ * (`COMPOUNDED`). Une durée, un coût ou un entretien ne tombe jamais sous le quart : le
+ * plancher vient après, comme un filet.
  */
 export function modifierPercent(state: PlayerState, stat: StatId): number {
   const parts = modifierParts(state, stat);
-  const total =
-    stat === "upkeep" ? compoundPercent(parts) : parts.reduce((sum, percent) => sum + percent, 0);
+  const total = COMPOUNDED.has(stat)
+    ? compoundPercent(parts)
+    : parts.reduce((sum, percent) => sum + percent, 0);
   return Math.max(BALANCE.modifierFloorPercent, total);
 }
 

@@ -18,6 +18,7 @@ import {
   heroSlotBonusIn,
   modifierPercent,
   newHeroes,
+  nucleusPercent,
 } from "./index";
 import type { OwnedHero, PlayerState } from "./index";
 
@@ -216,22 +217,44 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
     expect(move?.counted).toBe(move?.percent);
   });
 
-  it("un héros de mouvement ne compte que ce qui reste au-dessus du plancher des trajets", () => {
+  it("un héros de mouvement compte en entier hors du plancher, et ce qui reste au plancher", () => {
+    // Les durées se multiplient (propriétaire, 21/12/2026, question 6, ADR 0145) : tant que les
+    // trajets ne sont pas au plancher, la réduction du héros compte en entier, sur ce qui reste.
+    const plain = placed({ defense: ["heros-ichtyosaure", OWN] });
+    const shown = heroSlotBonusIn(plain, "defense");
+    expect(shown?.percent).toBeLessThan(0);
+    expect(modifierPercent(plain, "travelTime")).toBeGreaterThan(BALANCE.modifierFloorPercent);
+    expect(shown?.counted).toBe(shown?.percent);
     const swift = placed({ defense: ["heros-ichtyosaure", BEST] }, { current: TOP });
-    const own = HEROES.heroes["heros-ichtyosaure"].unique;
-    const ownTravel = own.stat === "travelTime" ? own.percent : 0;
     for (const cilia of [0, 5, 10, 15, TOP]) {
       const state = { ...swift, organelles: { ...swift.organelles, cilia } };
-      const without = { ...state, heroes: { ...state.heroes, defense: null } };
-      const shown = heroSlotBonusIn(state, "defense");
-      const real = modifierPercent(state, "travelTime") - modifierPercent(without, "travelTime");
-      expect(shown?.percent).toBeLessThan(0);
-      expect(shown?.counted).toBe(Math.min(0, Math.max(shown?.percent ?? 0, real - ownTravel)));
+      const counted = heroSlotBonusIn(state, "defense")?.counted ?? 0;
+      expect(counted).toBeLessThanOrEqual(0);
+      expect(counted).toBeGreaterThanOrEqual(heroSlotBonusIn(state, "defense")?.percent ?? 0);
     }
     // Les Cils au plus haut mettent déjà les trajets au plancher : le héros n'y change plus rien.
     const floored = { ...swift, organelles: { ...swift.organelles, cilia: TOP } };
     const alone = { ...floored, heroes: { ...floored.heroes, defense: null } };
     expect(modifierPercent(alone, "travelTime")).toBe(BALANCE.modifierFloorPercent);
     expect(heroSlotBonusIn(floored, "defense")?.counted).toBe(0);
+  });
+
+  it("Courant porteur raccourcit encore les trajets tant qu'ils ne sont pas au plancher", () => {
+    // Noyau au rang 20, Ichtyosaure monté au plus haut (sans repas), Courant porteur 12 contre 9.
+    const grown: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, absorbed: 0 };
+    const base = placed({ defense: ["heros-ichtyosaure", grown] });
+    const top = { ...base, organelles: { ...base.organelles, nucleus: TOP } };
+    const at = (current: number) => ({ ...top, evolutions: { ...top.evolutions, current } });
+    expect(modifierPercent(at(12), "travelTime")).toBeGreaterThan(BALANCE.modifierFloorPercent);
+    expect(modifierPercent(at(12), "travelTime")).toBeLessThan(
+      modifierPercent(at(9), "travelTime"),
+    );
+    // Avec l'addition, les deux étaient au plancher : les trois niveaux de plus ne changeaient rien.
+    const added = (state: PlayerState) =>
+      Math.max(
+        BALANCE.modifierFloorPercent,
+        nucleusPercent(state, "travelTime") + heroPercent(state, "travelTime"),
+      );
+    expect(added(at(12))).toBe(added(at(9)));
   });
 });

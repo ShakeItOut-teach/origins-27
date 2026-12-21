@@ -1,8 +1,8 @@
 /**
- * La règle de l'entretien déjà réduit (ADR 0093) : pour l'entretien seulement, chaque source de
- * réduction se retire de l'entretien déjà réduit par les autres. Les réductions se multiplient,
- * au lieu de s'additionner ; le plancher reste appliqué après, comme filet. Les autres
- * statistiques gardent l'addition.
+ * La règle de l'entretien déjà réduit (ADR 0093), étendue aux durées des chantiers, des naissances
+ * et des trajets (propriétaire, 21/12/2026, ADR 0145) : chaque source de réduction se retire de ce
+ * que les autres ont laissé. Les réductions se multiplient, au lieu de s'additionner ; le plancher
+ * reste appliqué après, comme filet. Les autres statistiques gardent l'addition.
  */
 import { BALANCE } from "@o27/data";
 import type { MutationId } from "@o27/data";
@@ -126,9 +126,48 @@ describe("l'entretien déjà réduit : les réductions se multiplient", () => {
 
   it("les autres statistiques gardent l'addition", () => {
     const state = player({ nucleus: 16, frugal: 10, dormancy: true });
-    const gain = nucleusPercent(state, "buildTime");
-    expect(modifierPercent(state, "buildTime")).toBe(Math.max(FLOOR, gain));
     const sugar = modifierPercent(state, "sugarProduction");
     expect(sugar).toBe(nucleusPercent(state, "sugarProduction"));
+    const evolved = { ...state, evolutions: { ...state.evolutions, synthesis: 12 } };
+    expect(modifierPercent(evolved, "bricksProduction")).toBe(
+      nucleusPercent(evolved, "bricksProduction") + evolutionPercent(evolved, "bricksProduction"),
+    );
+  });
+});
+
+describe("les durées se multiplient comme l'entretien (propriétaire, 21/12/2026)", () => {
+  /** Un joueur au Noyau 20, avec cette recherche de durée à ce niveau. */
+  function timed(id: "repair" | "frenzy" | "pursuit", level: number): PlayerState {
+    const state = player({ nucleus: BALANCE.research.maxLevel, frugal: 0, dormancy: false });
+    return { ...state, evolutions: { ...state.evolutions, [id]: level } };
+  }
+
+  it("au Noyau 20, Réparation rapide au niveau 14 raccourcit encore les chantiers", () => {
+    const at13 = timed("repair", 13);
+    const at14 = timed("repair", 14);
+    const nucleus = nucleusPercent(at13, "buildTime");
+    expect(modifierPercent(at13, "buildTime")).toBe(
+      Math.max(FLOOR, compoundPercent([nucleus, evolutionPercent(at13, "buildTime")])),
+    );
+    expect(modifierPercent(at14, "buildTime")).toBeLessThan(modifierPercent(at13, "buildTime"));
+    // Avec l'addition, les deux niveaux étaient déjà au plancher : le 14e ne changeait rien.
+    const added = (state: PlayerState) =>
+      Math.max(FLOOR, nucleus + evolutionPercent(state, "buildTime"));
+    expect(added(at14)).toBe(added(at13));
+  });
+
+  it("les naissances et les trajets se multiplient aussi", () => {
+    for (const [id, stat] of [
+      ["frenzy", "trainTime"],
+      ["pursuit", "travelTime"],
+    ] as const) {
+      const state = timed(id, 10);
+      expect(modifierPercent(state, stat)).toBe(
+        Math.max(
+          FLOOR,
+          compoundPercent([nucleusPercent(state, stat), evolutionPercent(state, stat)]),
+        ),
+      );
+    }
   });
 });
