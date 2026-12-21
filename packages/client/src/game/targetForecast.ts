@@ -4,7 +4,9 @@
  * viennent des fonctions de `core` (huntForce, forceAgainst, foePower, guardEstimate, huntWins,
  * raidWins), les mêmes que le moteur ; contre un organisme simulé, ses branches comprises.
  * Contre le monde, la garde est exacte (« Juste assez ») ; contre un rival non espionné, une
- * fourchette (« Assez au pire ») ; contre un autre joueur, rien sans espionnage.
+ * fourchette (« Assez au pire ») ; contre un autre joueur, rien sans espionnage, et avec, la
+ * défense de son rapport, un repère et jamais une garde exacte (décision du propriétaire du
+ * 18/12/2026 : la garde exacte contre les organismes simulés seulement, T1-18).
  */
 import {
   foePower,
@@ -31,6 +33,12 @@ type Party = Readonly<Record<TroopId, number>>;
 export type Guard =
   | { readonly known: "exact"; readonly value: number }
   | { readonly known: "range"; readonly low: number; readonly high: number }
+  /**
+   * La défense d'un autre joueur vue par l'espion : un repère, pas une garde. Le duel compte
+   * l'attaque contre ses branches, sa défense contre celles de l'attaquant et ses renforts
+   * arrivés à temps (resolveDuel), que le rapport ne voit pas ; et sa partie a bougé depuis.
+   */
+  | { readonly known: "report"; readonly value: number }
   | { readonly known: "none" };
 
 export interface Fight {
@@ -62,8 +70,8 @@ export function huntFight(state: PlayerState, kind: PreyKind, power: number): Fi
 }
 
 /**
- * Une attaque : contre un autre joueur, sa défense apprise en l'espionnant (rien sinon), les bonus
- * d'attaque ajoutés à l'attaque ; contre un rival simulé, sa garde exacte s'il est espionné, sa
+ * Une attaque : contre un autre joueur, la défense de son rapport d'espionnage (rien sinon), les
+ * bonus d'attaque ajoutés à l'attaque ; contre un rival simulé, sa garde exacte s'il est espionné, sa
  * fourchette sinon.
  */
 export function rivalFight(state: PlayerState, rival: Rival): Fight {
@@ -73,7 +81,10 @@ export function rivalFight(state: PlayerState, rival: Rival): Fight {
     const intel = state.intel[rival.id];
     return {
       force: force(false),
-      guard: intel !== undefined && intel.defense > 0 ? exact(intel.defense) : { known: "none" },
+      guard:
+        intel !== undefined && intel.defense > 0
+          ? { known: "report", value: intel.defense }
+          : { known: "none" },
       wins: raidWins,
       bubble,
     };
@@ -112,10 +123,18 @@ export function bubbleVerdict(fight: Fight, party: Party): Verdict {
   return verdictOf({ ...fight, force: fight.bubble.force }, party);
 }
 
-/** La garde à dépasser pour gagner à coup sûr ; `null` si on ne la connaît pas. */
+/**
+ * La garde à dépasser pour gagner à coup sûr ; `null` si on ne la connaît pas, ou si l'on n'a que
+ * le rapport d'un espion (rien n'est sûr contre un autre joueur).
+ */
 export function worstGuard(guard: Guard): number | null {
   if (guard.known === "exact") return guard.value;
   return guard.known === "range" ? guard.high : null;
+}
+
+/** Le chiffre de la garde dans la barre : la garde au pire, ou la défense du rapport. */
+export function shownGuard(guard: Guard): number | null {
+  return guard.known === "report" ? guard.value : worstGuard(guard);
 }
 
 /** Il faut être strictement plus fort : à égalité, la garde tient (la règle du moteur). */
@@ -123,6 +142,8 @@ export function verdictOf(fight: Fight, party: Party): Verdict {
   const force = fight.force(party);
   const guard = fight.guard;
   if (guard.known === "none") return "unknown";
+  // Contre un autre joueur, jamais de vainqueur annoncé : la marge au rapport seulement.
+  if (guard.known === "report") return "maybe";
   if (guard.known === "exact") return fight.wins(force, guard.value) ? "win" : "lose";
   if (fight.wins(force, guard.high)) return "win";
   return fight.wins(force, guard.low) ? "maybe" : "lose";
@@ -222,10 +243,10 @@ export function tableVerdict(state: PlayerState, target: CutTarget): TableVerdic
   return fight === null ? "harvest" : verdictOf(fight, state.troops);
 }
 
-/** La garde au pire, pour trier le tableau ; une récolte ou une garde inconnue passent après. */
+/** La garde au pire (ou celle du rapport), pour trier le tableau ; une récolte ou une garde inconnue passent après. */
 export function tableGuard(state: PlayerState, target: CutTarget): number {
   const fight = fightOf(state, target);
-  const guard = fight === null ? null : worstGuard(fight.guard);
+  const guard = fight === null ? null : shownGuard(fight.guard);
   return guard ?? Number.MAX_SAFE_INTEGER;
 }
 

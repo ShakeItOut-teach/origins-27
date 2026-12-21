@@ -172,7 +172,7 @@ export function missingText(missing: Shortfall, lang: Lang): string {
   });
 }
 
-/** La garde dans la barre : exacte, ou sa fourchette « 120–160 ». */
+/** La garde dans la barre : exacte (ou celle d'un rapport d'espion), ou sa fourchette « 120–160 ». */
 export function guardText(guard: Guard, lang: Lang): string {
   if (guard.known === "range") {
     return fillText(translate(lang, "label.guardSpan"), {
@@ -180,5 +180,5 @@ export function guardText(guard: Guard, lang: Lang): string {
       b: formatCount(guard.high, lang),
     });
   }
-  return guard.known === "exact" ? formatCount(guard.value, lang) : "";
+  return guard.known === "exact" || guard.known === "report" ? formatCount(guard.value, lang) : "";
 }

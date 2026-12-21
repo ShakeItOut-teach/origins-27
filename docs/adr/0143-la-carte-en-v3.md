@@ -41,7 +41,10 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
    les mêmes que le moteur : contre un rival simulé, ses branches du jour comptent ; contre un
    autre joueur, ses branches ne sont connues que du serveur. Il faut être strictement plus fort. Contre le monde, la garde est exacte. Contre un rival simulé non espionné, on garde
    la règle d'avant : sa fourchette, et « Assez au pire ». Contre un autre joueur, rien sans
-   espionnage : « Espionner d'abord ». La prévision est donnée sans la bulle attrapée au combat,
+   espionnage : « Espionner d'abord ». Espionné, la barre montre la défense de son rapport et la
+   marge à elle, jamais un verdict sûr ni « Juste assez » : le duel compte aussi ses branches,
+   celles de l'attaquant et ses renforts, que le rapport ne voit pas (décision du propriétaire du
+   18/12/2026, la garde exacte « pour les troupes ennemies type PNJ, genre PVE » ; T1-18). La prévision est donnée sans la bulle attrapée au combat,
    qui ne fait qu'ajouter.
 6. **La marche** : la sortie en route trace un pointillé de la cellule à sa cible, le groupe avance
    dessus (au plus trois silhouettes, ADR 0107 ; le signe de la ressource pour une récolte), et un

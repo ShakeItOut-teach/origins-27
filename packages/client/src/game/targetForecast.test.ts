@@ -26,6 +26,7 @@ import {
   tableGuard,
   tableVerdict,
   verdictOf,
+  worstGuard,
 } from "./targetForecast";
 import type { Fight, Guard } from "./targetForecast";
 
@@ -139,6 +140,60 @@ describe("la force contre un rival, celle du moteur (T1-17)", () => {
         raidForce(party, rival.kind, false),
     );
     expect(countered).toBe(true);
+  });
+});
+
+describe("contre un joueur espionné, la défense du rapport n'est pas une garde exacte (T1-18)", () => {
+  // Le duel compte l'attaque contre les branches du défenseur, la défense contre celles de
+  // l'attaquant, ses renforts arrivés à temps, et sa partie a bougé depuis le rapport : la
+  // défense vue par l'espion n'est qu'un repère. Décision du propriétaire (18/12/2026) : la garde
+  // exacte et « Juste assez » contre les organismes simulés seulement ; contre un humain, ce que
+  // donne l'espionnage.
+  const SEASON = 1_800_000_000_000;
+  const base = {
+    ...createPlayer(7, SEASON, SEASON + 20 * DAY_MS, { worldSeed: 27, slot: 4 }),
+    tier: 9,
+  };
+  const simulated = oceanRivals(base).find((rival) => !rival.human);
+  if (simulated === undefined) throw new Error("aucun rival");
+  const rival = { ...simulated, human: true };
+  const spied = {
+    ...base,
+    intel: {
+      [rival.id]: {
+        at: base.now,
+        level: 3,
+        total: 0,
+        sugar: 0,
+        bricks: 0,
+        proteins: 0,
+        defense: 40,
+        troopsLow: 0,
+        troopsHigh: 0,
+        troops: null,
+        shieldUntil: 0,
+      },
+    },
+  };
+  const all = partyOf(Object.fromEntries(TROOP_IDS.map((id) => [id, 50])));
+
+  it("la défense du rapport se montre, sans verdict sûr ni « Juste assez »", () => {
+    const found = rivalFight(spied, rival);
+    expect(found.guard).toEqual({ known: "report", value: 40 });
+    expect(guardText(found.guard, "fr")).toBe("40");
+    expect(worstGuard(found.guard)).toBeNull();
+    expect(justEnough(found, all)).toBeNull();
+    // Aucun groupe, si faible ou si fort soit-il, n'est donné gagnant ni perdant d'avance.
+    for (const count of [1, 2, 5, 20, 50]) {
+      const party = partyOf(Object.fromEntries(TROOP_IDS.map((id) => [id, count])));
+      expect(verdictOf(found, party)).toBe("maybe");
+      expect(shortfall(found, party, all)).toBeNull();
+    }
+  });
+
+  it("sans espionnage, rien ; contre un organisme simulé espionné ou non, jamais un « rapport »", () => {
+    expect(rivalFight(base, rival).guard).toEqual({ known: "none" });
+    expect(rivalFight(base, simulated).guard.known).not.toBe("report");
   });
 });
 

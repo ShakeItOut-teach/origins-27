@@ -7,8 +7,8 @@ import {
   justEnough,
   keptToSend,
   shortfall,
+  shownGuard,
   verdictOf,
-  worstGuard,
 } from "../game/targetForecast";
 import type { Fight, Shortfall, Verdict } from "../game/targetForecast";
 import {
@@ -48,7 +48,8 @@ export function TargetForecast(props: {
   const empty = partySize(pick.party) === 0;
   const verdict = empty ? "empty" : verdictOf(fight, pick.party);
   const force = fight.force(pick.party);
-  const guard = worstGuard(fight.guard);
+  // La garde au pire, ou la défense du rapport d'un espion (un repère : marge, jamais de verdict).
+  const guard = shownGuard(fight.guard);
   const best = justEnough(fight, state.troops);
   const missing = empty ? null : shortfall(fight, pick.party, state.troops);
   const add = missing?.add ?? null;
