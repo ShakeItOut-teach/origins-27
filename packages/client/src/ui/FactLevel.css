@@ -1,0 +1,15 @@
+/*
+ * Le niveau : une étiquette en pilule, le chiffre en Plex Mono (G-06). La même partout : l'en-tête
+ * d'une fiche, sa file, ses légendes et celles des rapports. Une feuille à part, légère, pour que
+ * l'en-tête de la fiche la porte sans charger les légendes.
+ */
+.fact-level {
+  padding: 0 var(--space-2);
+  border: var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--gold);
+  font-family: var(--font-number);
+  font-size: var(--font-size-1);
+  font-weight: 500;
+  line-height: 1.35;
+}

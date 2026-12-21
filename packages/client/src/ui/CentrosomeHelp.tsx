@@ -8,6 +8,7 @@ import type { HelpItem } from "../game/centrosomeView";
 import { fillText } from "../game/researchTree";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { FactGlyph, FactLevel } from "./FactView";
 import { ResourceIcon, TroopIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
 import { StatGlyph } from "./TroopFigure";
@@ -58,14 +59,14 @@ function sign(item: HelpItem, closed: TroopId | undefined): ReactNode {
   }
 }
 
-/** Le signe d'une icône de la partie organite : son trait, ou la pilule du niveau. */
+/**
+ * Le signe d'une entrée de la partie organite, dessiné comme dans toutes les légendes (IconLegend) :
+ * sa marque, sa pilule de niveau, ou son icône, au trait ou gravée.
+ */
 function SheetSign({ entry }: { readonly entry: LegendEntry }) {
-  if (entry.icon?.kind === "line") return <LineIcon name={entry.icon.name} size={20} />;
-  return (
-    <span className="sheet-pill" aria-hidden="true">
-      {1}
-    </span>
-  );
+  if (entry.mark !== undefined) return <span className="legend-mark">{entry.mark}</span>;
+  if (entry.icon === null) return <FactLevel level={1} />;
+  return <FactGlyph icon={entry.icon} />;
 }
 
 /**

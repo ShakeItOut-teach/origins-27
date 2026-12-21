@@ -22,18 +22,6 @@
   line-height: 1;
 }
 
-/* Le niveau : une étiquette en pilule, le chiffre en Plex Mono (G-06). */
-.fact-level {
-  padding: 0 var(--space-2);
-  border: var(--line);
-  border-radius: var(--radius-pill);
-  color: var(--gold);
-  font-family: var(--font-number);
-  font-size: var(--font-size-1);
-  font-weight: 500;
-  line-height: 1.35;
-}
-
 /* Le « ? » : un bouton icône discret, le trait en texte secondaire (G-10). */
 .legend-button {
   display: grid;

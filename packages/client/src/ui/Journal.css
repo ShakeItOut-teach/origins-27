@@ -57,6 +57,7 @@
 
 /* Le portrait d'en face, au code de la carte : le monde, ou un autre joueur (charte, § 3). */
 .story-row-face {
+  position: relative;
   flex: none;
   border: 2px solid var(--pve);
   border-radius: 50%;

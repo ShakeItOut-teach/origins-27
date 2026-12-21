@@ -5,6 +5,7 @@ import type { Story, StoryStep } from "../game/story";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { ResourceIcon, TroopIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
+import { SideMark } from "./SideMark";
 import { StoryFoeFace } from "./StoryFoeFace";
 import "./StoryScene.css";
 
@@ -30,11 +31,12 @@ function Troops({ troops, big = false }: { troops: readonly BattleTroop[]; big?:
   );
 }
 
-/** Le portrait de l'autre camp, cerné de son code : le monde ou un autre joueur. */
+/** Le portrait de l'autre camp, cerné de son code et marqué de l'icône de son camp (G-57). */
 function Foe({ story, big = false }: { story: Story; big?: boolean }) {
   return (
     <span className={`story-foe is-${story.foe.camp}${big ? " is-big" : ""}`}>
       <StoryFoeFace foe={story.foe} />
+      <SideMark camp={story.foe.camp} />
     </span>
   );
 }

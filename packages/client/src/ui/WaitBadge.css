@@ -17,8 +17,20 @@
   font-weight: 700;
 }
 
+/* Une récompense : l'or, et sa forme à elle, un point devant le nombre (G-57). */
 .wait-badge.is-reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   background: var(--gold);
+}
+
+.wait-badge.is-reward::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 /* Au téléphone, dans le coin de l'onglet, sans cacher le cœur de l'icône. */

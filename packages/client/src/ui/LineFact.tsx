@@ -1,5 +1,6 @@
 import type { Fact } from "../game/facts";
 import { LineIcon } from "./LineIcon";
+import "./FactLevel.css";
 import "./Facts.css";
 
 /**

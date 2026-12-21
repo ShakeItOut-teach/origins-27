@@ -1,6 +1,7 @@
 import { fillText } from "../game/researchTree";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import "./FactLevel.css";
 import "./SheetFacts.css";
 
 /**
@@ -10,7 +11,7 @@ import "./SheetFacts.css";
 export function SheetLevel({ lang, level }: { readonly lang: Lang; readonly level: number }) {
   return (
     <span
-      className="sheet-pill"
+      className="fact-level"
       role="img"
       aria-label={fillText(translate(lang, "fact.level"), { n: level })}
       data-testid="sheet-level"

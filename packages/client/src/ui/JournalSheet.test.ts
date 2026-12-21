@@ -92,6 +92,8 @@ describe("les rapports, lot 2 du confort de jeu", () => {
 
   it("un combat s'ouvre en récit, depuis sa ligne (ADR 0144)", () => {
     const html = render([report("raid", { who: "o:99999", won: false, battle: lost })]);
+    // Le camp d'en face se dit aussi par son icône, pas par la seule couleur de l'anneau (G-57).
+    expect(html).toMatch(/data-testid="side-mark" data-camp="pve"><svg[^>]*data-icon="wild"/);
     expect(html).toContain('data-testid="journal-battle"');
     // Le récit dit ce qui suit le combat : la ligne reste épurée.
     expect(html).not.toContain('data-testid="journal-again"');

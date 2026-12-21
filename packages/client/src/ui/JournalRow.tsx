@@ -11,6 +11,7 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { GoMark } from "./GoMark";
+import { SideMark } from "./SideMark";
 import { StoryFoeFace } from "./StoryFoeFace";
 import "./WaitBadge.css";
 
@@ -77,6 +78,7 @@ export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }
         >
           <span className={`story-row-face is-${foe.camp}`} aria-hidden="true">
             <StoryFoeFace foe={foe} />
+            <SideMark camp={foe.camp} />
           </span>
           {text}
           {mark}
