@@ -5,24 +5,33 @@ import { FactGlyph, FactLevel } from "./FactView";
 import { LineIcon } from "./LineIcon";
 import "./Facts.css";
 
-/** Le « ? » qui ouvre et ferme la légende : un bouton icône, son nom dit à voix haute (G-58). */
+/**
+ * Le « ? » qui ouvre et ferme la légende : un bouton icône, son nom dit à voix haute (G-58).
+ * `className` remplace la forme commune (la case de 48 px de la carte) ; `closes` dessine la
+ * croix une fois ouverte ; les enfants se posent dans le bouton (la pastille « 3/4 »).
+ */
 export function LegendButton(props: {
   readonly legend: ReturnType<typeof useLegend>;
   readonly label: string;
+  readonly className?: string;
+  readonly testId?: string;
+  readonly closes?: boolean;
+  readonly children?: ReactNode;
 }) {
   const { legend } = props;
   return (
     <button
       ref={legend.button}
       type="button"
-      className="glyph-button legend-button"
+      className={`glyph-button ${props.className ?? "legend-button"}`}
       aria-label={props.label}
       aria-expanded={legend.open}
       aria-controls={legend.id}
-      data-testid="legend-open"
+      data-testid={props.testId ?? "legend-open"}
       onClick={legend.toggle}
     >
-      <LineIcon name="help" />
+      <LineIcon name={props.closes === true && legend.open ? "close" : "help"} />
+      {props.children}
     </button>
   );
 }

@@ -66,7 +66,7 @@ export function BattleSheet({ state, lang, report, onClose, names }: Props) {
   const advice = battleAdvice(battle);
   const { key, gap, facts: tips } = battleKey(lang, battle, t);
   const detail = battleDetail(lang, state, report, names);
-  const legend = useLegend();
+  const legend = useLegend("legendBattle");
   const outcome: Fact = {
     label: t(advice.won ? "battle.won" : "battle.lost"),
     parts: [{ icon: line(advice.won ? "won" : "beaten") }],

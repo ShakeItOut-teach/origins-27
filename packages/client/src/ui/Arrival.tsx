@@ -99,7 +99,7 @@ export function Arrival({ lang, suggested, onBorn }: Props) {
 function Goal(props: { lang: Lang; titleId: string; onDescend: () => void }) {
   const { lang } = props;
   const t = (key: TextKey): string => translate(lang, key);
-  const legend = useLegend();
+  const legend = useLegend("legendArrival");
   const facts = useMemo(() => goalFacts(lang), [lang]);
   const depth = useMemo(() => birthDepth(), []);
   // La légende ne se calcule qu'ouverte (F-16).

@@ -41,7 +41,7 @@ export function StoryReader({ state, lang, report, onClose, ...actions }: Props)
   // Le récit d'un rapport ne change pas pendant qu'on le lit : calculé une fois.
   const [story] = useState(() => storyOf(state, report, report.battle));
   const [detail] = useState(() => battleDetail(lang, state, report));
-  const legend = useLegend();
+  const legend = useLegend("legendStory");
   const [index, setIndex] = useState(0);
   const [reading, setReading] = useState(false);
   // Le joueur a pris la main par une flèche : le récit ne tourne plus seul (F-11).

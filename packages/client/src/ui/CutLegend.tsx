@@ -6,6 +6,7 @@ import type { MapFilter } from "../game/mapFilter";
 import { translate } from "../game/text";
 import { useLegend } from "../game/useLegend";
 import type { Lang } from "../game/text";
+import { LegendButton } from "./IconLegend";
 import { LineIcon } from "./LineIcon";
 import "./Filters.css";
 
@@ -29,7 +30,7 @@ interface Props {
  */
 export function CutLegend(props: Props) {
   const { lang, world } = props;
-  const legend = useLegend();
+  const legend = useLegend("legendMap");
   const open = legend.open;
   const t = translate.bind(null, lang);
   const sides = namesAt(SIDE_NAMES, props.tier);
@@ -38,17 +39,13 @@ export function CutLegend(props: Props) {
   const shown = shownCount(props.filter, layers);
   return (
     <div className={`cut-legend${open ? " is-open" : ""}`} data-testid="cut-legend">
-      <button
-        type="button"
-        className="glyph-button cut-legend-button"
-        aria-label={t("cut.legend")}
-        data-testid="cut-legend-open"
-        aria-expanded={open}
-        aria-controls={legend.id}
-        ref={legend.button}
-        onClick={legend.toggle}
+      <LegendButton
+        legend={legend}
+        label={t("cut.legend")}
+        className="cut-legend-button"
+        testId="cut-legend-open"
+        closes
       >
-        <LineIcon name={open ? "close" : "help"} />
         {!open && shown < layers.length && (
           <span className="cut-legend-mark" data-testid="map-filter-mark">
             {t("map.filterMark")
@@ -56,7 +53,7 @@ export function CutLegend(props: Props) {
               .replace("{m}", String(layers.length))}
           </span>
         )}
-      </button>
+      </LegendButton>
       {open && (
         <div
           className="cut-legend-panel"

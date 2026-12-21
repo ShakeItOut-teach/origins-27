@@ -82,7 +82,10 @@ import { UPDATE_GESTURES } from "./updates";
  * G-60 partout : `legendCell`, la légende du « ? » de la Cellule ouverte ; `legendSheet`, celle de
  * la fiche d'un organite ; `legendEvents`, celle de la liste des événements ;
  * `legendDrills`, celle des pouvoirs militaires ; `legendAlliance`, celle de l'entraide de l'alliance ; `legendHeader`, celle de l'en-tête, dans l'aide ;
- * `legendRail`, celle des alertes et des événements ; `legendApex`, celle de la sortie des eaux.
+ * `legendRail`, celle des alertes et des événements ; `legendApex`, celle de la sortie des eaux ;
+ * `legendArrival`, celle de l'arrivée ; `legendBattle`, celle de la fiche d'un combat ;
+ * `legendReports`, celle de la liste des Récits ; `legendStory`, celle de la liseuse d'un récit ;
+ * `legendMap`, celle de la Carte.
  * `eventSheet` : la fiche d'un événement ouverte d'un toucher dans la liste des événements, le
  * seul endroit d'où elle s'ouvre et d'où part la chasse au Léviathan.
  */
@@ -216,6 +219,11 @@ export const GESTURES = [
   "legendHeader",
   "legendRail",
   "legendApex",
+  "legendArrival",
+  "legendBattle",
+  "legendReports",
+  "legendStory",
+  "legendMap",
   "eventSheet",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,

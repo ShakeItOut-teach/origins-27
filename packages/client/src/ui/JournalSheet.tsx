@@ -98,7 +98,7 @@ export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) 
     noteGesture("reportsFoe");
   };
   const row = { state, lang, onRead: setOpen, ...(foe === null ? { onFoe } : {}) };
-  const legend = useLegend();
+  const legend = useLegend("legendReports");
   // La légende ne se calcule qu'ouverte, une fois par liste (F-16) ; le « ? » dès une ligne.
   const shown = legend.open;
   const legendEntries = useMemo(
