@@ -49,17 +49,6 @@
   align-items: flex-end;
 }
 
-.tuto-skip {
-  min-height: var(--touch);
-  border: 0;
-  background: none;
-  padding: 0 var(--space-1);
-  font: inherit;
-  font-size: var(--font-size-3);
-  color: var(--ink-soft);
-  text-decoration: underline;
-}
-
 /*
  * Le cadre du tuto (ADR 0092, demande du propriétaire du 10/12/2026 : « encadré sans aucun
  * calcul »). L'élément montré porte la marque `data-tuto-ring` : un double filet de bleu de
@@ -114,14 +103,14 @@
   gap: var(--space-1) var(--space-3);
   align-items: center;
   max-width: 560px;
-  border-top: 1px solid var(--ink);
-  box-shadow:
-    0 -4px 0 -3px var(--ink),
-    inset 0 0 0 1px var(--rule);
-  background: var(--paper);
+  /* Un panneau qui flotte : un filet, des coins de 12 px, l'ombre --float (G-46, G-47). */
+  border: var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--float);
+  background: var(--panel);
   padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
   font-family: var(--font-text);
-  color: var(--ink);
+  color: var(--text);
 }
 
 /* Une fenêtre ouverte : « À savoir » attend qu'elle se ferme (charte, G-18 ; ADR 0101). */
@@ -148,16 +137,6 @@ body:has(.veil) .tuto-know {
   margin: 0;
   font-size: var(--font-size-4);
   line-height: 1.35;
-}
-
-.tuto-got-it {
-  min-height: var(--touch);
-  border: 1px solid var(--ink);
-  background: var(--paper);
-  padding: 0 var(--space-3);
-  font: inherit;
-  font-size: var(--font-size-3);
-  color: var(--ink);
 }
 
 /* La récompense d'un tuto (ADR 0070) : sous le texte, discrète, les gains à la suite. */

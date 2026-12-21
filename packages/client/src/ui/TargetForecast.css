@@ -1,43 +1,7 @@
 /*
- * La fiche d'une cible depuis la carte (ADR 0143) : sa gravure et qui elle est, puis la
- * prévision du combat, ses deux barres et la façon d'y arriver.
+ * La fiche d'une cible depuis la carte (ADR 0143) : la prévision du combat, ses deux barres et
+ * la façon d'y arriver. Le haut de la fiche, sa gravure et qui elle est : ui/TargetHead.css.
  */
-.target-head {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-
-.target-head img {
-  width: 132px;
-  height: 132px;
-  object-fit: contain;
-}
-
-.target-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  color: var(--text-soft);
-  font: 600 var(--font-size-1) var(--font-caps);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-.target-head.is-pve .target-kicker {
-  color: var(--pve-text);
-}
-
-.target-head.is-pvp .target-kicker {
-  color: var(--pvp-text);
-}
-
-.target-head.is-ally .target-kicker {
-  color: var(--ally-text);
-}
-
 /* À même la fiche, sans panneau (G-49) : des icônes, des barres et des chiffres. */
 .forecast {
   position: relative;

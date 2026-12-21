@@ -1,4 +1,9 @@
+import { createPlayer, describeCreature } from "@o27/core";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { CellCanvas } from "../cell/CellCanvas";
+import { cellScene } from "../cell/scene";
 
 const disk = (
   globalThis as unknown as {
@@ -11,18 +16,46 @@ const disk = (
 ).process.getBuiltinModule("node:fs");
 
 const css = disk.readFileSync(new URL("./TutorialLayer.css", import.meta.url), "utf8");
-const canvas = disk.readFileSync(new URL("../cell/CellCanvas.tsx", import.meta.url), "utf8");
+
+/** La cellule dessinée telle que le jeu la rend. */
+function drawn(): string {
+  const state = createPlayer(3, 0, 1000);
+  const scene = cellScene(
+    {
+      seed: state.seed,
+      organelles: state.organelles,
+      construction: state.construction,
+      research: state.research,
+      companion: state.companion,
+    },
+    describeCreature(state),
+  );
+  return renderToStaticMarkup(
+    createElement(CellCanvas, { scene, label: "Votre cellule", lang: "fr" }),
+  );
+}
 
 describe("le cadre du tuto sur la cellule (C-04)", () => {
   it("vise le canevas de la cellule dessinée, qui existe bien", () => {
-    expect(canvas).toContain('className="lens-canvas"');
+    // La règle du cadre vise une classe que le canevas rendu porte vraiment.
+    const aimed = /\.([\w-]+)\[data-tuto-ring\] \{([^}]*)\}/.exec(css);
+    expect(aimed).not.toBeNull();
+    expect(drawn()).toMatch(new RegExp(`class="[^"]*\\b${aimed?.[1] ?? "?"}\\b`));
+    // Le guide y a sa hauteur ; sa valeur exacte est un réglage de dessin, pas un comportement.
+    expect(aimed?.[2]).toContain("--tuto-guide-top:");
     expect(css).toMatch(/\.lens \[data-tuto-ring\]:not\(\.lens-canvas\) \{/);
-    expect(css).toMatch(
-      /\.lens-canvas\[data-tuto-ring\] \{[^}]*--tuto-guide-top: calc\(58% - 7px\);/,
-    );
   });
 
   it("ne vise plus la gravure retirée", () => {
     expect(css).not.toContain(".cell-art");
+  });
+});
+
+describe("la carte « À savoir » (charte v3)", () => {
+  it("un panneau qui flotte, et ses boutons sont des sortes de la charte, pas des boutons refaits (G-10, G-47)", () => {
+    const know = /\.tuto-know \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(know).toContain("box-shadow: var(--float);");
+    expect(know).toContain("border-radius: var(--radius);");
+    expect(css).not.toMatch(/\.tuto-(got-it|skip) \{/);
   });
 });

@@ -83,13 +83,6 @@
   fill: var(--night);
 }
 
-.story-row-face .rival-vignette-ring {
-  fill: none;
-  stroke: var(--bone);
-  stroke-width: 0.6;
-  stroke-dasharray: 0.6 2.2;
-}
-
 .story-row-text {
   display: grid;
   flex: 1;

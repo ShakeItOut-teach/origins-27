@@ -56,7 +56,7 @@ export function TutorialBand({
         {onSkipAll !== null && (
           <button
             type="button"
-            className="tuto-skip tuto-skip-all"
+            className="button button-quiet button-small tuto-skip-all"
             data-testid="tuto-skip-all"
             aria-description={t("tuto.skipAllHint")}
             title={t("tuto.skipAllHint")}
@@ -65,7 +65,12 @@ export function TutorialBand({
             {t("tuto.skipAll")}
           </button>
         )}
-        <button type="button" className="tuto-skip" data-testid="tuto-skip" onClick={onSkip}>
+        <button
+          type="button"
+          className="button button-quiet button-small"
+          data-testid="tuto-skip"
+          onClick={onSkip}
+        >
           {t("tuto.skip")}
         </button>
       </div>
@@ -110,7 +115,7 @@ export function TutorialLayer({ t, lang, view }: { t: Translate; lang: Lang; vie
           <p className="tuto-know-text">{tutorialText(t(text), t)}</p>
           <button
             type="button"
-            className="tuto-got-it"
+            className="button button-quiet button-small"
             data-testid="tuto-got-it"
             onClick={view.gotIt}
           >

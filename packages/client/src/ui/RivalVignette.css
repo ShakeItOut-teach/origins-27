@@ -1,0 +1,21 @@
+/*
+ * La vignette d'un rival (ui/RivalVignette.tsx) : sa planche et le pointillé clair qui la cerne.
+ * Partout la même : la liste des voisins, le récit, la ligne des Récits ne changent que sa
+ * taille et le fond de sa planche.
+ */
+.rival-vignette {
+  display: block;
+  width: 48px;
+  height: 48px;
+}
+
+.rival-vignette-plate {
+  fill: var(--plate);
+}
+
+.rival-vignette-ring {
+  fill: none;
+  stroke: var(--bone);
+  stroke-width: 0.6;
+  stroke-dasharray: 0.6 2.2;
+}

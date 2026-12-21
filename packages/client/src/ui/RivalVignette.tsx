@@ -1,4 +1,5 @@
 import { memo } from "react";
+import "./RivalVignette.css";
 interface Props {
   /** La teinte du rival : la même que sur la carte ; `null` : celle de son camp (`currentColor`). */
   readonly hue: number | null;

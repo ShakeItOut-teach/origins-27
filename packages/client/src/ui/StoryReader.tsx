@@ -19,7 +19,6 @@ import { IconLegend, LegendButton } from "./IconLegend";
 import { BattleFoeAt } from "./BattleFoeAt";
 import { Dialog } from "./Dialog";
 import { GlyphClose } from "./GlyphClose";
-import { LineIcon } from "./LineIcon";
 import { StoryNext } from "./StoryNext";
 import type { StoryActions } from "./StoryNext";
 import { StoryPlate } from "./StoryPlate";
@@ -46,6 +45,8 @@ export function StoryReader({ state, lang, report, onClose, ...actions }: Props)
   const legend = useLegend();
   const [index, setIndex] = useState(0);
   const [reading, setReading] = useState(false);
+  // Le joueur a pris la main par une flèche : le récit ne tourne plus seul (F-11).
+  const [held, setHeld] = useState(false);
   const [still, setStill] = useState(reducedMotion);
   const ended = useRef(false);
   const count = story.steps.length;
@@ -65,7 +66,7 @@ export function StoryReader({ state, lang, report, onClose, ...actions }: Props)
     noteGesture("storyEnd");
   }, [last]);
 
-  const playing = !still && !reading && !legend.open && !last;
+  const playing = !still && !reading && !held && !legend.open && !last;
   const facts = storyFacts(lang, state, report, story, step);
   const head = reportHead(lang, state, report);
   // La légende nomme chaque icône de l'écran : celles de toutes les images, et du détail (G-60).
@@ -114,12 +115,21 @@ export function StoryReader({ state, lang, report, onClose, ...actions }: Props)
               <p key={rule}>{rule}</p>
             ))}
           </IconLegend>
-          <StoryPlate lang={lang} report={report} story={story} index={index} onGo={go} />
+          <StoryPlate
+            lang={lang}
+            report={report}
+            story={story}
+            index={index}
+            onGo={(to) => {
+              setHeld(true);
+              go(to);
+            }}
+          />
           <div className="story-legend" aria-live="polite" data-testid="story-legend">
             <p className="story-step">
-              <span role="img" aria-label={t(`story.step.${step}`)}>
-                <LineIcon name={STEP_ICON[step]} size={20} />
-              </span>
+              <FactView
+                fact={{ label: t(`story.step.${step}`), parts: [{ icon: line(STEP_ICON[step]) }] }}
+              />
               <span className="story-position">
                 {fillText(t("story.position"), { i: index + 1, n: count })}
               </span>
@@ -137,9 +147,7 @@ export function StoryReader({ state, lang, report, onClose, ...actions }: Props)
             }}
           >
             <summary data-testid="story-detail">
-              <span role="img" aria-label={t("story.detail")}>
-                <LineIcon name="table" size={20} />
-              </span>
+              <FactView fact={{ label: t("story.detail"), parts: [{ icon: line("table") }] }} />
             </summary>
             <div className="story-detail-body">
               <BattleFoeAt

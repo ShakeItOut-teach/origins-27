@@ -1,6 +1,6 @@
 /* La barre du bas du Centrosome : la cellule fille choisie et ses lots (ADR 0131 ; ui/TroopBar.tsx). */
 
-/* La cellule fille choisie : collée en bas, sous un double filet, au-dessus de la liste. */
+/* La cellule fille choisie : collée en bas, sous un filet, au-dessus de la liste. */
 .troop-bar {
   position: sticky;
   bottom: calc(-1 * max(var(--space-5), env(safe-area-inset-bottom)));

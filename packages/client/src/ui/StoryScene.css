@@ -48,6 +48,12 @@
   height: 128px;
 }
 
+/* Agrandie, la silhouette garde son rang serré à son coin (G-06) : l'étiquette suit la boîte. */
+.story-scene .story-figure .troop-glyph .troop-rank {
+  right: 15%;
+  bottom: 15%;
+}
+
 /* Le portrait d'en face, cerné du code de la carte : le monde, ou un autre joueur (charte, § 3). */
 .story-foe {
   display: block;
@@ -81,13 +87,6 @@
 
 .story-foe .rival-vignette-plate {
   fill: var(--panel);
-}
-
-.story-foe .rival-vignette-ring {
-  fill: none;
-  stroke: var(--bone);
-  stroke-width: 0.6;
-  stroke-dasharray: 0.6 2.2;
 }
 
 .story-wall .organelle-glyph {

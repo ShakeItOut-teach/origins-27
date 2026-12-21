@@ -30,21 +30,31 @@ import "./WaitBadge.css";
 
 const TABS: readonly JournalTab[] = ["all", "fights", "harvests"];
 
+type HarvestEntry = Extract<JournalEntry, { kind: "harvests" }>;
+
+/**
+ * Le rapport qui fait les comptes d'un groupe de récoltes, à la date du plus récent : un seul pour la
+ * ligne et pour sa légende, qui nomme ainsi les icônes que la ligne montre (G-60).
+ */
+function groupTotal(group: HarvestEntry, latest: number): Report {
+  const { sugar, bricks, proteins, lost } = group;
+  return {
+    at: latest,
+    kind: "harvest",
+    won: true,
+    who: "",
+    troops: 0,
+    sugar,
+    bricks,
+    proteins,
+    lost,
+  };
+}
+
 /** Les faits que montre une ligne : la légende de la page nomme chaque icône vue (G-60). */
 function rowFacts(state: PlayerState, lang: Lang, entry: JournalEntry): Fact[] {
   if (entry.kind === "harvests") {
-    const { sugar, bricks, proteins, lost } = entry;
-    const total: Report = {
-      at: 0,
-      kind: "harvest",
-      won: true,
-      who: "",
-      troops: 0,
-      sugar,
-      bricks,
-      proteins,
-      lost,
-    };
+    const total = groupTotal(entry, entry.reports[0]?.at ?? state.now);
     return [harvestGroupHead(lang, entry.reports.length), ...reportGains(lang, total)];
   }
   const report = entry.report;
@@ -183,7 +193,7 @@ export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) 
 interface GroupProps {
   readonly state: PlayerState;
   readonly lang: Lang;
-  readonly group: Extract<JournalEntry, { kind: "harvests" }>;
+  readonly group: HarvestEntry;
   /** Le dernier rapport vu : ce qui est plus récent porte la marque « nouveau » (ADR 0144). */
   readonly seen: number;
   readonly onRead: (report: BattleReport) => void;
@@ -194,17 +204,7 @@ function HarvestGroup({ state, lang, group, seen, onRead }: GroupProps) {
   const t = (key: TextKey): string => translate(lang, key);
   const [open, setOpen] = useState(false);
   const latest = group.reports[0]?.at ?? state.now;
-  const total: Report = {
-    at: latest,
-    kind: "harvest",
-    won: true,
-    who: "",
-    sugar: group.sugar,
-    bricks: group.bricks,
-    proteins: group.proteins,
-    lost: group.lost,
-    troops: 0,
-  };
+  const total = groupTotal(group, latest);
   return (
     <li className="story-row is-harvest story-group" data-testid="journal-group">
       <span className="story-row-text">

@@ -1,11 +1,11 @@
 import type { TextKey } from "@o27/data";
 import { COLUMNS } from "../game/battleDetail";
+import { line } from "../game/facts";
 import type { Detail, DetailSide } from "../game/battleDetail";
 import type { StoryCamp } from "../game/story";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
-import { LineIcon } from "./LineIcon";
 import { TroopIcon } from "./TroopGlyph";
 import "./BattleDetail.css";
 
@@ -78,9 +78,7 @@ function SideView({ lang, side }: { readonly lang: Lang; readonly side: DetailSi
                   {icon === null ? (
                     <span className="battle-sr">{t(name)}</span>
                   ) : (
-                    <span role="img" aria-label={t(name)}>
-                      <LineIcon name={icon} size={20} />
-                    </span>
+                    <FactView fact={{ label: t(name), parts: [{ icon: line(icon) }] }} />
                   )}
                 </th>
               ))}

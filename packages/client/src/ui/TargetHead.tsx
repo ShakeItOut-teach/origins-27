@@ -3,7 +3,7 @@ import type { CutTarget } from "../game/cutTargets";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
-import "./TargetForecast.css";
+import "./TargetHead.css";
 
 /**
  * Le haut de la fiche d'une cible (prototype v3) : sa gravure sur la planche, et qui elle est :
