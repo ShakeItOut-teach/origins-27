@@ -64,3 +64,15 @@ export type BattleReport = Report & { readonly battle: Battle };
 export function hasBattle(report: Report): report is BattleReport {
   return report.battle !== undefined;
 }
+
+/**
+ * Le rapport du joueur lui-même pour ce combat, s'il le garde : seul lui sait le butin et les
+ * pertes. Un combat lu dans le fil de l'alliance n'en a pas ; il ne se raconte pas, il se lit
+ * en entier (ADR 0144), pour ne jamais dire « sans butin » d'un combat dont on ignore le butin.
+ */
+export function ownReport(state: PlayerState, report: Report): BattleReport | null {
+  const own = state.reports.find(
+    (kept) => kept.at === report.at && kept.kind === report.kind && kept.who === report.who,
+  );
+  return own !== undefined && hasBattle(own) ? own : null;
+}

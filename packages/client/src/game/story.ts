@@ -7,9 +7,7 @@
 import { battleAdvice, losesWithout, rivalFace } from "@o27/core";
 import type { Battle, BattleSide, BattleTroop, PlayerState, Report } from "@o27/core";
 import type { PreyKind, ReportKind, TroopId } from "@o27/data";
-import { hasBattle } from "./reportText";
 import { romanRank } from "./roman";
-import type { BattleReport } from "./reportText";
 
 /** De quel côté le joueur a vécu le combat. */
 export type StorySide = "raid" | "hunt" | "defense" | "escort";
@@ -154,18 +152,6 @@ export function storyFoe(state: PlayerState, report: Report, battle: Battle): St
  */
 function escortFoe(report: Report): StoryFoe {
   return { seed: report.kind, hue: null, camp: "pve", prey: null };
-}
-
-/**
- * Le rapport du joueur lui-même pour ce combat, s'il le garde : seul lui sait le butin et les
- * pertes. Un combat lu dans le fil de l'alliance n'en a pas ; il ne se raconte pas, il se lit
- * en entier (ADR 0144), pour ne jamais dire « sans butin » d'un combat dont on ignore le butin.
- */
-export function ownReport(state: PlayerState, report: Report): BattleReport | null {
-  const own = state.reports.find(
-    (kept) => kept.at === report.at && kept.kind === report.kind && kept.who === report.who,
-  );
-  return own !== undefined && hasBattle(own) ? own : null;
 }
 
 /** Le récit d'un rapport qui porte son combat. */

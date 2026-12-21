@@ -1,18 +1,10 @@
 import { DAY_MS, createPlayer, losesWithout } from "@o27/core";
 import type { Battle, PlayerState, Report } from "@o27/core";
 import { describe, expect, it } from "vitest";
+import { ownReport } from "./reportText";
 import type { BattleReport } from "./reportText";
 import { reportsOpening } from "./reports-seen";
-import {
-  arrowToKeep,
-  byCount,
-  ownReport,
-  plateNumber,
-  stepAt,
-  storyFoe,
-  storyOf,
-  storySide,
-} from "./story";
+import { arrowToKeep, byCount, plateNumber, stepAt, storyFoe, storyOf, storySide } from "./story";
 import { lostCells, storyFacts, troopsSaid } from "./storyText";
 
 /** Les phrases d'une image du récit : ce qu'entend un lecteur d'écran. */

@@ -1,7 +1,7 @@
 import type { PlayerState } from "@o27/core";
 import type { Order, OrganelleId } from "@o27/data";
 import type { BattleReport } from "../game/reportText";
-import { ownReport } from "../game/story";
+import { ownReport } from "../game/reportText";
 import type { Lang } from "../game/text";
 import { BattleSheet, StoryReader } from "./OnDemandViews";
 
