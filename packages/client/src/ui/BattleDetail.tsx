@@ -48,9 +48,11 @@ export function BattleDetail({ lang, detail, mine, foe }: Props) {
       {detail.sides.map((side) => (
         <SideView key={side.id} lang={lang} side={side} />
       ))}
-      {detail.loot !== null && (
+      {(detail.loot !== null || detail.overflow !== null) && (
         <section className="battle-side">
-          <FactView className="battle-loot" fact={detail.loot} testId="battle-loot" />
+          {detail.loot !== null && (
+            <FactView className="battle-loot" fact={detail.loot} testId="battle-loot" />
+          )}
           {detail.overflow !== null && <FactView className="battle-note" fact={detail.overflow} />}
         </section>
       )}
