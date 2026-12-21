@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { tripPath } from "../game/cutLayout";
-import type { Point } from "../game/cutLayout";
+import type { ScreenPoint } from "../game/cutLayout";
 import type { CutTrip } from "../game/cutTrips";
 import { tripLine } from "../game/cutText";
 import type { IconLine } from "../game/cutText";
@@ -19,9 +19,9 @@ export function CutTrips(props: {
   readonly trips: readonly CutTrip[];
   readonly lang: Lang;
   /** Votre cellule, en points. */
-  readonly you: Point;
+  readonly you: ScreenPoint;
   /** La place de chaque cible, en points. */
-  readonly placed: ReadonlyMap<string, Point>;
+  readonly placed: ReadonlyMap<string, ScreenPoint>;
 }) {
   return (
     <>

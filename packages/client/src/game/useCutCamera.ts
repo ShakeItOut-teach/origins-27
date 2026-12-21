@@ -3,9 +3,10 @@
  * (revenir à soi, aller à une zone, aller à une case). Avant l'océan, la goutte ne se zoome pas :
  * ses outils n'existent pas encore (F-03).
  */
+import type { OceanCell } from "@o27/core";
 import { useEffect, useRef, useState } from "react";
 import { planePx, toPlane } from "./cutLayout";
-import type { PlaneFrame, PlanePoint, Point } from "./cutLayout";
+import type { PlaneFrame, PlanePoint, ScreenPoint } from "./cutLayout";
 import { ZOOM, ZOOM_STEP, keyZoomFactor, zoomFloor } from "./cutZoom";
 import { keyForGame } from "./shortcuts";
 import { centerCut, useCutLanding, useCutViewport, useCutZoom, WIDE_CUT } from "./useCutView";
@@ -18,14 +19,14 @@ export interface CutCamera {
   /** Points d'écran par case. */
   readonly k: number;
   /** Votre cellule, en points dans la coupe. */
-  readonly you: Point;
-  readonly px: (point: PlanePoint) => Point;
+  readonly you: ScreenPoint;
+  readonly px: (point: PlanePoint) => ScreenPoint;
   /** `null` au bout du zoom de ce côté, et dans la goutte. */
   readonly zoomIn: (() => void) | null;
   readonly zoomOut: (() => void) | null;
   /** Aller à cette distance du centre, sans quitter la verticale du regard. */
   readonly goR: (r: number) => void;
-  readonly goCell: (cell: Point) => void;
+  readonly goCell: (cell: OceanCell) => void;
   readonly toYou: () => void;
 }
 
@@ -44,7 +45,7 @@ export function useCutCamera(plane: PlaneFrame, world: boolean, land: CutLanding
   const floor = world ? zoomFloor(view.height, plane.rBottom - plane.rTop) : start;
   const zoomed = useCutZoom(element, start, floor);
   const k = world ? zoomed.k : start;
-  const px = (point: PlanePoint): Point => planePx(plane, k, point);
+  const px = (point: PlanePoint): ScreenPoint => planePx(plane, k, point);
   const you = px({ u: 0, r: plane.r0 });
   const from = land.fromR === null ? null : px({ u: 0, r: land.fromR });
   // Le zoom de départ est dans la clé : mesurée large, la coupe se repose au bon zoom.

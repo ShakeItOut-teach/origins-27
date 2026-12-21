@@ -1,6 +1,6 @@
-import type { PlayerState } from "@o27/core";
+import type { OceanCell, PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
-import type { CutBand, Point } from "../game/cutLayout";
+import type { CutBand } from "../game/cutLayout";
 import type { CutCamera } from "../game/useCutCamera";
 import { rulerTicks, zoomLevel } from "../game/cutZoom";
 import type { MapFilter } from "../game/mapFilter";
@@ -30,7 +30,7 @@ export function CutControls(props: {
   /** L'astuce à dire ; `null` quand les appuis longs ont servi. */
   readonly tip: TextKey | null;
   readonly onFilter: (filter: MapFilter) => void;
-  readonly onGoTo: (spot: Point) => void;
+  readonly onGoTo: (spot: OceanCell) => void;
   readonly onOrder: (order: Order) => boolean;
 }) {
   const { state, lang, world, camera } = props;

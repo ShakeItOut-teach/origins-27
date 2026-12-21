@@ -7,7 +7,7 @@
  * (après le tableau), ils se rebranchent sur le nouvel élément.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { Point } from "./cutLayout";
+import type { ScreenPoint } from "./cutLayout";
 import { anchoredScroll, pinchFactor, wheelZoomFactor, zoomBy } from "./cutZoom";
 import { reducedMotion } from "./motion";
 
@@ -53,7 +53,7 @@ export function useCutViewport(element: HTMLElement | null): CutView {
 }
 
 /** Fait défiler la coupe pour mettre ce point au milieu de l'écran. */
-export function centerCut(element: HTMLElement | null, point: Point, smooth: boolean): void {
+export function centerCut(element: HTMLElement | null, point: ScreenPoint, smooth: boolean): void {
   if (element === null) return;
   element.scrollTo({
     left: Math.max(0, point.x - element.clientWidth * 0.5),
@@ -65,11 +65,11 @@ export function centerCut(element: HTMLElement | null, point: Point, smooth: boo
 export interface CutZoom {
   readonly k: number;
   /** Agrandir (> 1) ou réduire (< 1), autour d'un point de l'écran ; au centre sans point. */
-  readonly zoom: (factor: number, at?: Point) => void;
+  readonly zoom: (factor: number, at?: ScreenPoint) => void;
 }
 
 interface Anchor {
-  readonly at: Point;
+  readonly at: ScreenPoint;
   readonly before: number;
   readonly left: number;
   readonly top: number;
@@ -89,7 +89,7 @@ export function useCutZoom(element: HTMLElement | null, start: number, floor: nu
   }
   const anchor = useRef<Anchor | null>(null);
   const zoom = useCallback(
-    (factor: number, at?: Point) => {
+    (factor: number, at?: ScreenPoint) => {
       setTouched(true);
       setK((before) => {
         const after = zoomBy(before, factor, floor);
@@ -119,11 +119,11 @@ function usePinch(element: HTMLElement | null, zoom: CutZoom["zoom"]): void {
   useEffect(() => {
     if (element === null) return;
     let gap = 0;
-    const local = (x: number, y: number): Point => {
+    const local = (x: number, y: number): ScreenPoint => {
       const box = element.getBoundingClientRect();
       return { x: x - box.left, y: y - box.top };
     };
-    const spread = (touches: TouchList): { gap: number; at: Point } | null => {
+    const spread = (touches: TouchList): { gap: number; at: ScreenPoint } | null => {
       const [a, b] = [touches[0], touches[1]];
       if (a === undefined || b === undefined) return null;
       const at = local((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
@@ -172,8 +172,8 @@ export function shouldLand(hidden: boolean, landed: string | null, key: string):
 export function useCutLanding(
   element: HTMLElement | null,
   hidden: boolean,
-  you: Point,
-  from: Point | null,
+  you: ScreenPoint,
+  from: ScreenPoint | null,
   /** Ce qui fait se reposer la coupe : votre zone, votre case et le zoom de départ, pas le zoom du joueur. */
   key: string,
 ): void {

@@ -1,7 +1,7 @@
+import type { OceanCell } from "@o27/core";
 import { useState } from "react";
 import type { SubmitEvent } from "react";
 import { MAX_LENGTH, coordsHint, coordsRefusal, readCoords } from "../game/coords";
-import type { Point } from "../game/cutLayout";
 import { noteGesture } from "../game/gestures";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -12,7 +12,7 @@ import { LineIcon } from "./LineIcon";
  * coupe se pose dessus et la marque. La cellule ne bouge pas ; la marque se touche pour s'y
  * déplacer. C'est aussi le chemin du clavier vers une case libre (G-19).
  */
-export function CutGoTo(props: { readonly lang: Lang; readonly onGo: (spot: Point) => void }) {
+export function CutGoTo(props: { readonly lang: Lang; readonly onGo: (spot: OceanCell) => void }) {
   const t = translate.bind(null, props.lang);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");

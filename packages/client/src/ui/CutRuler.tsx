@@ -1,4 +1,4 @@
-import type { Point } from "../game/cutLayout";
+import type { ScreenPoint } from "../game/cutLayout";
 import { rulerTicks } from "../game/cutZoom";
 import type { CutView } from "../game/useCutView";
 
@@ -16,7 +16,7 @@ const LEGEND_ROOM = 190;
 export function CutRuler(props: {
   readonly view: CutView;
   /** Votre cellule, en points dans la coupe. */
-  readonly you: Point;
+  readonly you: ScreenPoint;
   readonly k: number;
 }) {
   const { view, you, k } = props;

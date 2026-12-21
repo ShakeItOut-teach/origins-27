@@ -1,7 +1,7 @@
-import type { PlayerState } from "@o27/core";
+import type { OceanCell, PlayerState } from "@o27/core";
 import { formatCoords } from "../game/coords";
 import { planePx, spotStyle, toPlane } from "../game/cutLayout";
-import type { PlaneFrame, PlanePoint, Point } from "../game/cutLayout";
+import type { PlaneFrame, PlanePoint } from "../game/cutLayout";
 import type { ZoomLevel } from "../game/cutZoom";
 import { formatArrival } from "../game/move";
 import { translate, fillText } from "../game/text";
@@ -16,9 +16,9 @@ interface Props {
   readonly waters: readonly PlanePoint[];
   readonly move: PlanePoint | null;
   /** La case marquée : écrite dans « Aller à », gardée du doigt, ou demandée par un rapport. */
-  readonly mark: Point | null;
+  readonly mark: OceanCell | null;
   /** Ouvrir « Se déplacer ici » sur la case marquée ; `null` tant qu'on ne peut pas déménager. */
-  readonly onMove: ((cell: Point) => void) | null;
+  readonly onMove: ((cell: OceanCell) => void) | null;
 }
 
 /**
@@ -57,7 +57,7 @@ export function CutMarks(props: Props) {
   );
 }
 
-function Marked(props: Props & { readonly mark: Point }) {
+function Marked(props: Props & { readonly mark: OceanCell }) {
   const { mark, lang, onMove } = props;
   const style = spotStyle(planePx(props.frame, props.k, toPlane(props.frame, mark)));
   const where = formatCoords(lang, mark);

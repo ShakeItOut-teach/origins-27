@@ -1,7 +1,7 @@
-import type { PlayerState } from "@o27/core";
+import type { OceanCell, PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { memo, useCallback, useMemo, useRef, useState } from "react";
-import type { Point } from "../game/cutLayout";
+
 import type { CutMemory } from "../game/cutMemory";
 import { beingsKey, keyMemo, oceanBeings } from "../game/cutCrowd";
 import type { Being } from "../game/cutCrowd";
@@ -69,7 +69,7 @@ function OceanCutView(props: Props) {
   const [open, setOpen] = useState<CutOpen | null>(null);
   const [menu, setMenu] = useState<HTMLElement | null>(null);
   const [filter, setFilter] = useState(SHOW_ALL);
-  const [mark, setMark] = useState<Point | null>(null);
+  const [mark, setMark] = useState<OceanCell | null>(null);
   // Le tri du tableau survit à la carte cachée, où le tableau n'est plus rendu (F-16).
   const [sort, setSort] = useState<CutSort>("trip");
   // La scène se refait au tic, avec la partie, ce qui est montré et les calques ; jamais au
@@ -92,13 +92,13 @@ function OceanCutView(props: Props) {
           oceanBeings(state, show, filter, scene.frame, scene.placed),
         )
       : NO_BEINGS;
-  const goTo = (spot: Point): void => {
+  const goTo = (spot: OceanCell): void => {
     setMark(spot);
     camera.goCell(spot);
   };
   // Un rapport demande une case : la fiche de l'organisme qui s'y trouve, ou la case marquée.
   // Un simple cadrage (la bande d'attaque, ADR 0102) centre la coupe sans poser de marque.
-  const focus = useRef<(spot: Point, marked: boolean) => void>(() => undefined);
+  const focus = useRef<(spot: OceanCell, marked: boolean) => void>(() => undefined);
   focus.current = (spot, marked) => {
     const move = focusMove(marked, targetAt(scene.placed, spot)?.id ?? null, show.world);
     if (move?.kind === "open") setOpen({ type: "target", id: move.id });

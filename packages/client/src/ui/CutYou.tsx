@@ -1,6 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import { cutCellLook } from "../game/cutCell";
-import type { Point } from "../game/cutLayout";
+import type { ScreenPoint } from "../game/cutLayout";
 import { spotStyle } from "../game/cutLayout";
 import { menuTrigger } from "../game/nucleusMenu";
 import { translate } from "../game/text";
@@ -15,7 +15,7 @@ import { useHold } from "../game/useHold";
 export function CutYou(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
-  readonly spot: Point;
+  readonly spot: ScreenPoint;
   readonly onHome: () => void;
   readonly onMenu: (trigger: HTMLElement) => void;
   /** Le menu de la carte est-il ouvert ? Le bouton le dit à voix haute (F-11). */

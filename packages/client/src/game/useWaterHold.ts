@@ -7,7 +7,7 @@
  */
 import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
-import type { Point } from "./cutLayout";
+import type { ScreenPoint } from "./cutLayout";
 import { browserWait, pressHold } from "./pressHold";
 import type { PressHold } from "./pressHold";
 
@@ -77,7 +77,7 @@ function touched(event: MouseEvent): WaterPointer {
 /** `pick` reçoit le point touché, relatif au coin de la coupe ; `null` : l'eau ne fait rien. */
 export function useWaterHold(
   lame: RefObject<HTMLElement | null>,
-  pick: ((local: Point) => void) | null,
+  pick: ((local: ScreenPoint) => void) | null,
 ): void {
   const latest = useRef(pick);
   latest.current = pick;

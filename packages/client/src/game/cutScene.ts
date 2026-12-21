@@ -4,9 +4,9 @@
  * lit à chaque image ; les calques n'enlèvent que ce qui se dessine.
  */
 import { playerCell, seasonDay } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { OceanCell, PlayerState } from "@o27/core";
 import { cutBands, dropSpots, planeFrame, spreadOut, toPlane } from "./cutLayout";
-import type { CutBand, PlaneFrame, PlanePoint, Point } from "./cutLayout";
+import type { CutBand, PlaneFrame, PlanePoint } from "./cutLayout";
 import { cutShown } from "./cutTargets";
 import type { CutShow, CutTarget } from "./cutTargets";
 import { cutTrips } from "./cutTrips";
@@ -33,7 +33,7 @@ export interface CutScene {
 }
 
 /** La case d'une cible qui en a une ; les lieux et les proies n'en ont pas. */
-function cellOf(target: CutTarget): Point | null {
+function cellOf(target: CutTarget): OceanCell | null {
   switch (target.kind) {
     case "rival":
       return target.rival;

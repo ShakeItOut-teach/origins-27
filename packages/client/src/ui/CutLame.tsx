@@ -1,7 +1,7 @@
-import type { PlayerState } from "@o27/core";
+import type { OceanCell, PlayerState } from "@o27/core";
 import { useRef } from "react";
 import { planeSize, pxPlane, toCell } from "../game/cutLayout";
-import type { Point } from "../game/cutLayout";
+
 import type { Being } from "../game/cutCrowd";
 import type { CutScene } from "../game/cutScene";
 import { zoomLevel } from "../game/cutZoom";
@@ -20,14 +20,14 @@ interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly world: boolean;
-  readonly mark: Point | null;
+  readonly mark: OceanCell | null;
   readonly onOpen: (open: CutOpen) => void;
   readonly onHome: () => void;
   readonly onMenu: (trigger: HTMLElement) => void;
   /** Le menu de la carte est-il ouvert ? Votre cellule le dit à voix haute (F-11). */
   readonly menuShown: boolean;
   /** Un doigt gardé sur l'eau (ou le clic droit) : la case touchée ; `null` s'il ne fait rien. */
-  readonly onPick: ((cell: Point) => void) | null;
+  readonly onPick: ((cell: OceanCell) => void) | null;
 }
 
 /**

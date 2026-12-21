@@ -1,7 +1,7 @@
 import type { PlayerState } from "@o27/core";
 import { useMemo } from "react";
 import { planePx, spotStyle } from "../game/cutLayout";
-import type { PlaneFrame, Point } from "../game/cutLayout";
+import type { PlaneFrame, ScreenPoint } from "../game/cutLayout";
 import type { CutPlaced } from "../game/cutScene";
 import { targetName } from "../game/cutTargets";
 import type { CutTarget } from "../game/cutTargets";
@@ -79,7 +79,7 @@ export function CutMine(props: Props) {
  */
 function CutTargetButton(props: {
   readonly target: CutTarget;
-  readonly spot: Point;
+  readonly spot: ScreenPoint;
   readonly trip: CutTrip | undefined;
   readonly level: Exclude<ZoomLevel, "far">;
   readonly lang: Lang;

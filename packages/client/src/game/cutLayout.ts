@@ -6,9 +6,11 @@
  * la vraie case. Ce n'est qu'un dessin : rien ici ne change une règle de jeu.
  */
 import { ZONE_COUNT, oceanRadius, zoneInner, zoneOpenDay } from "@o27/core";
+import type { OceanCell } from "@o27/core";
 import type { CSSProperties } from "react";
 
-export interface Point {
+/** Un point d'écran, en points dans la coupe (une case de l'océan est une `OceanCell`). */
+export interface ScreenPoint {
   readonly x: number;
   readonly y: number;
 }
@@ -56,7 +58,7 @@ const zoneOuter = (zone: number): number =>
   zone >= ZONE_COUNT ? zoneInner(ZONE_COUNT - 1) : zone === 0 ? oceanRadius() : zoneInner(zone - 1);
 
 /** Le déroulé autour de votre case ; avant l'océan, la coupe n'est que votre zone. */
-export function planeFrame(you: Point, zone: number, world: boolean): PlaneFrame {
+export function planeFrame(you: OceanCell, zone: number, world: boolean): PlaneFrame {
   const r0 = Math.max(1, Math.hypot(you.x, you.y));
   const theta0 = Math.atan2(you.y, you.x);
   if (world)
@@ -72,24 +74,24 @@ export function planeFrame(you: Point, zone: number, world: boolean): PlaneFrame
 }
 
 /** Une case de l'océan dans la coupe. Face au centre, ce qui est à votre droite est à droite. */
-export function toPlane(frame: PlaneFrame, cell: Point): PlanePoint {
+export function toPlane(frame: PlaneFrame, cell: OceanCell): PlanePoint {
   const r = Math.hypot(cell.x, cell.y);
   return { u: frame.r0 * wrap(frame.theta0 - Math.atan2(cell.y, cell.x)), r };
 }
 
 /** L'inverse : la case de l'océan sous un point de la coupe. */
-export function toCell(frame: PlaneFrame, point: PlanePoint): Point {
+export function toCell(frame: PlaneFrame, point: PlanePoint): OceanCell {
   const theta = frame.theta0 - point.u / frame.r0;
   return { x: Math.round(point.r * Math.cos(theta)), y: Math.round(point.r * Math.sin(theta)) };
 }
 
 /** La place d'un point dans la coupe, en points d'écran, pour `k` points par case. */
-export function planePx(frame: PlaneFrame, k: number, point: PlanePoint): Point {
+export function planePx(frame: PlaneFrame, k: number, point: PlanePoint): ScreenPoint {
   return { x: (point.u - frame.uMin) * k, y: (point.r - frame.rTop) * k };
 }
 
 /** L'inverse : le point de la coupe sous un point de l'écran. */
-export function pxPlane(frame: PlaneFrame, k: number, px: Point): PlanePoint {
+export function pxPlane(frame: PlaneFrame, k: number, px: ScreenPoint): PlanePoint {
   return { u: px.x / k + frame.uMin, r: px.y / k + frame.rTop };
 }
 
@@ -198,7 +200,7 @@ export function spreadOut(frame: PlaneFrame, points: readonly PlanePoint[]): Pla
 }
 
 /** La place d'un point de la coupe, en style. */
-export function spotStyle(spot: Point): CSSProperties {
+export function spotStyle(spot: ScreenPoint): CSSProperties {
   return { left: `${String(spot.x)}px`, top: `${String(spot.y)}px` };
 }
 
@@ -212,7 +214,7 @@ export interface TripPath {
 }
 
 /** Le chemin droit d'une sortie, et le point où en est le groupe (`reach` de 0 à 1). */
-export function tripPath(from: Point, to: Point, reach: number): TripPath {
+export function tripPath(from: ScreenPoint, to: ScreenPoint, reach: number): TripPath {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
   const part = Math.max(0, Math.min(1, reach));
