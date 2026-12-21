@@ -29,13 +29,14 @@ function floorMinutes(level: number): number {
 }
 
 describe("les rangs supérieurs en deux temps (lot 3)", () => {
-  it("les chiffres mesurés : plancher 70 min, puis dès le rang 13 : +27 %, +24 %, 20 min", () => {
-    // +24 % de durée depuis la courbe des évolutions (+26 % avant, ADR 0145).
+  it("les chiffres mesurés : plancher 70 min, puis dès le rang 13 : +27 %, +26 %, 20 min", () => {
+    // +26 % de durée (+24 % un temps avec la courbe des évolutions, puis +26 % de nouveau depuis le
+    // tirage séparé du rang des coffres, T1-2 ; ADR 0145).
     expect(RULES.minMinutesPerLevel).toBe(70);
     expect(late()).toEqual({
       fromLevel: 13,
       costGrowthPercent: 127,
-      timeGrowthPercent: 124,
+      timeGrowthPercent: 126,
       minMinutesPerLevel: 20,
     });
   });
@@ -73,11 +74,12 @@ describe("les rangs supérieurs en deux temps (lot 3)", () => {
     expect(units(20).sugar).toBeLessThan(296_000);
     expect(units(20).bricks).toBeGreaterThan(553_000);
     expect(units(20).bricks).toBeLessThan(554_000);
-    // Le rang 20 dure un peu moins de deux journées et demie brutes (au lieu de trente jours ;
+    // Le rang 20 dure un peu moins de deux journées trois quarts brutes (au lieu de trente jours ;
     // +20 % par rang depuis la grille des gènes, ADR 0112, +26 % depuis le retrait, ADR 0135,
-    // puis +24 % avec la courbe des évolutions, ADR 0145 : 2,7 à 2,8 journées avant).
-    expect(levelDuration(state, "nucleus", 20)).toBeGreaterThan(2.4 * DAY_MS);
-    expect(levelDuration(state, "nucleus", 20)).toBeLessThan(2.5 * DAY_MS);
+    // +24 % un temps avec la courbe des évolutions, 2,4 à 2,5 journées, puis +26 % de nouveau
+    // depuis le tirage séparé du rang des coffres, T1-2, ADR 0145).
+    expect(levelDuration(state, "nucleus", 20)).toBeGreaterThan(2.7 * DAY_MS);
+    expect(levelDuration(state, "nucleus", 20)).toBeLessThan(2.8 * DAY_MS);
   });
 
   it("chaque durée grandit au rythme lent dès le rang 13, jamais sous le plancher", () => {

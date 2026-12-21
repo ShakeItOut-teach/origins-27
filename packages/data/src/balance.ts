@@ -283,8 +283,9 @@ export const BALANCE: Balance = BalanceSchema.parse({
     costGrowthPercent: 165,
     timeGrowthPercent: 170,
     minMinutesPerLevel: 70,
-    // Rangs 13 à 20 : ×1,24 de durée par rang (×1,26 avant la courbe des évolutions, ADR 0145).
-    late: { fromLevel: 13, costGrowthPercent: 127, timeGrowthPercent: 124, minMinutesPerLevel: 20 },
+    // Rangs 13 à 20 : ×1,26 de durée par rang (×1,24 un temps avec la courbe des évolutions, puis
+    // ×1,26 de nouveau depuis le tirage séparé du rang des coffres, T1-2 ; ADR 0145).
+    late: { fromLevel: 13, costGrowthPercent: 127, timeGrowthPercent: 126, minMinutesPerLevel: 20 },
   },
   apex: {
     tier: 12,

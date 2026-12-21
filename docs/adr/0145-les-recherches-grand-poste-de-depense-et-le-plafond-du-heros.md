@@ -109,7 +109,7 @@ retouches pour ramener le monde 77 du jour 25 au jour 23 sans rien casser d'autr
 
 - les rangs 13 à 20 des organites durent **×1,24** de plus par rang au lieu de ×1,26
   (`higherRanks.late.timeGrowthPercent`) : le rang 20 du Noyau dure 2,4 journées brutes au lieu de
-  2,75 ;
+  2,75 (revenu à ×1,26 le 21/12/2026 : voir le complément plus bas) ;
 - la **Carapace** passe de **6 à 5 %** par niveau : avec la courbe, la défense des armées
   pillardes (+111 % au niveau 15 avec 6) faisait gagner une lignée défensive à tous les coups au
   tournoi.
@@ -133,8 +133,9 @@ autres. Le bonus propre d'un héros ne change pas. Moteur : `heroSlotBonus` et
 `heroSlotBonusIn` (`packages/core/src/heroes.ts`). Sauvegarde en **version 32** (les versions
 29 à 31 ne sont jamais allées en ligne ; la version 33 ajoute le compteur des coffres de plus
 ouverts et le bonus d'attaque gardé au départ) : une partie d'avant reçoit les trois recherches
-à 0 (règle B-20). Le chiffre 5 et les noms sont **à
-valider**.
+à 0 (règle B-20). **Le nom « Ténacité » est retenu** pour la recherche du héros défensif
+(décision du propriétaire du 21/12/2026 : « Oui tenacité me va »). Le chiffre 5 et les noms
+Férocité et Courant porteur restent **à valider**.
 
 ### 4. Le plafond : le héros ne pèse jamais plus de 25 % de l'armée (décision du propriétaire, règle nouvelle)
 
@@ -236,7 +237,8 @@ de 2 %. Les accélérateurs se partagent : 222 sur les recherches, 374 sur les c
   - Les aides de ces mesures (`reserveWatch`, `closedSeason`, `bestLineageWins`, `median`)
     sont dans `packages/bots/src/equilibre.ts`, partagées par les deux.
 - `packages/core/src/higher-ranks.test.ts` et `nucleus-price.test.ts` : les durées des rangs 13
-  à 20 relevées de nouveau (+24 % par rang) ; celles des rangs 5 à 12 ne bougent pas.
+  à 20 relevées de nouveau (+24 % par rang, puis +26 % de nouveau le 21/12/2026) ; celles des
+  rangs 5 à 12 ne bougent pas.
 - `packages/client/src/ui/TroopSummary.test.ts` : le joueur en crise a 450 chétognathes au lieu
   de 400. La crise frappe plus fort qui est haut au classement ; avec les armées des organismes
   simulés relevées, 400 ne le plaçaient plus assez haut pour que son gain passe sous zéro. Le
@@ -281,6 +283,60 @@ le 20/12/2026 : « Oui j'accepte ». Les bornes des tests (`packages/bots/src/hu
   plancher ; seule la part au-dessus du plancher compte (`counted`). Le faire porter sur un
   trajet jamais au plancher (les chasses de proies) ou l'appliquer après le plancher est un
   choix à trancher.
+
+## Complément du 21/12/2026 : les rangs 13 à 20 reviennent à ×1,26 (T1-2)
+
+**Décision du propriétaire** (21/12/2026), sur la proposition de l'agent `equilibrage` : « OK,
+applique le réglage ».
+
+**Pourquoi.** T1-2 a séparé le tirage du rang des coffres de plus de celui du coffre (le rang
+n'est plus tiré juste après le héros). La loi est la même : sur 2 000 graines, avec les coffres
+d'une saison de joueur présent (10 d'arrivée, 290 ordinaires, 3 de plus), les coffres donnent
+591,8 h d'accélérateurs en moyenne avec l'ancien tirage (écart type 30,8 h ; médiane 591) et
+592,2 h avec le nouveau (32,4 h ; 592). Mais le tirage d'une graine donnée a changé, et **la
+graine 7 des tests est passée d'avare à généreuse** : 547 h (7e centile) puis 640 h (92e
+centile), 93 heures de plus, environ trois écarts types. Elle sert au monde 27 de
+`human.test.ts` et au monde 77 des mondes. Sept tests d'équilibre ont échoué, sans qu'aucune règle
+ait changé en moyenne.
+
+La retouche ×1,26 → ×1,24 plus haut avait été calée sur l'ancien tirage, où sept mondes sur huit
+recevaient moins d'accélérateurs que la moyenne. Avec un tirage moyen, le jeu allait un peu plus
+vite que ce qui a servi au calage. Les deux chiffres sont des choix de Claude ; aucune borne n'est
+relâchée.
+
+**Le réglage** (`packages/data`) :
+
+- `higherRanks.late.timeGrowthPercent` **124 → 126** : la valeur d'avant la retouche ; le rang 20
+  du Noyau dure de nouveau 2,75 journées brutes ;
+- `move.perCell[3].sugar` (une case de la zone 3) **480 → 490** : avec ×1,26 la traversée de la
+  zone 3 ne coûtait plus que 3,98 heures de production en sucre, sous la cible validée (environ six
+  heures, vérifiée entre 4 et 8 h par `deplacements.test.ts`).
+
+**La mesure** (tirage du commit, tests lancés un fichier à la fois, sans couverture) :
+
+| Test                                     | ×1,24, prix 480 | ×1,26, prix 490 |
+| ---------------------------------------- | --------------- | --------------- |
+| `packages/bots/src/human.test.ts`        | 3 échecs        | tout passe      |
+| `packages/bots/src/tournoi.test.ts`      | 1 échec         | tout passe      |
+| `pnpm test:mondes` (8 mondes + médianes) | 3 échecs        | tout passe      |
+| `packages/bots/src/deplacements.test.ts` | passe           | passe           |
+
+Médianes des huit mondes, ×1,24 puis ×1,26 : présent tout au rang 20 au jour 22,5 puis 22,5 ;
+grand pilleur 22 puis 22,5 ; connexions à court 56 puis 46,5 ; puissance du pilleur sur celle du
+récolteur 150 % puis 149 % ; réserve pleine 4,2 % puis 4,4 %. Monde 27 : présent au jour 21 puis
+22, à court 67 puis 53, pilleur à 108 % puis 129 % de la puissance du récolteur. (Ces chiffres à ×1,26 sont mesurés avec le prix
+à 480 ; le prix à 490 a ensuite été vérifié par les tests eux-mêmes.)
+
+Solidité face à d'autres tirages de la même loi (un « sel » décale les deux flux sans changer leur
+loi ; échecs avec le tirage du commit et trois sels) : ×1,24 → 7, 5, 6, 2 (20 en tout) ; ×1,25 →
+2, 7, 6, 6 (21) ; **×1,26 → 0, 2, 2, 2 (6)**. Ceux qui restent touchent les bornes les plus
+fragiles du monde 27 (puissance du pilleur sur celle du récolteur, connexions à court, une lignée
+à 8 sur 8).
+
+**À soumettre plus tard au propriétaire** (sans urgence) : une fenêtre de trois jours par monde
+est à peine plus large que le bruit des coffres ; la graine 7 sert à deux mondes (27 et 77), qui
+reçoivent donc les mêmes rangs. Une mesure des connexions à court en médiane et une autre graine
+pour le monde 77 demanderaient un ADR (`mondes/saison.ts` est dans la barrière).
 
 ## Conséquences
 

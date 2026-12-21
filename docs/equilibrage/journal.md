@@ -4517,3 +4517,46 @@ désormais par la puissance au même seuil. Meilleure lignée avec l'armée du p
 six mondes (l'ankylosaure). Essais sur les mêmes parties figées, médianes pilleur / présent /
 récolteur : 50/60 → 8 / 7 / 7 ; 56/58 → 7,5 / 8 / 7 ; **62/56 → 7 / 7 / 7 (retenu)** ; 68/54 →
 7 / 7 / 7 ; 74/52 → 7 / 7 / 7.
+
+## 2026-12-21 — Rangs 13 à 20 de nouveau à ×1,26 après le tirage séparé du rang des coffres (T1-2, ADR 0145)
+
+**L'intention.** Le joueur présent a tout au rang 20 vers le jour 23, à un jour près, dans chaque
+monde ; le grand pilleur garde 25 % de puissance de plus que le récolteur ; aucune borne relâchée.
+Accord du propriétaire, 21/12/2026 : « OK, applique le réglage ».
+
+**Le constat.** T1-2 a séparé le tirage du rang des coffres de plus de celui du coffre. La loi
+est la même (2 000 graines, coffres d'une saison de présent : 591,8 h d'accélérateurs en moyenne
+avant, 592,2 h après ; écart type 30,8 h puis 32,4 h), mais la graine 7 des tests (monde 27 de
+`human.test.ts` et monde 77) est passée de 547 h (7e centile) à 640 h (92e centile). Sept tests
+d'équilibre ont échoué. Le dernier calage (×1,24) avait été fait sur l'ancien tirage, où sept
+mondes sur huit recevaient moins que la moyenne.
+
+**Le changement.** `higherRanks.late.timeGrowthPercent` 124 → 126 (`balance.ts`) ;
+`move.perCell[3].sugar` 480 → 490 (`ocean.ts`) : à ×1,26 la traversée de la zone 3 tombait à
+3,98 h de production en sucre, sous les 4 h de la cible.
+
+**Mesure avant / après** (tirage du commit) :
+
+| Test                                     | ×1,24, prix 480 | ×1,26, prix 490 |
+| ---------------------------------------- | --------------- | --------------- |
+| `packages/bots/src/human.test.ts`        | 3 échecs        | tout passe      |
+| `packages/bots/src/tournoi.test.ts`      | 1 échec         | tout passe      |
+| `pnpm test:mondes` (8 mondes + médianes) | 3 échecs        | tout passe      |
+| `packages/bots/src/deplacements.test.ts` | passe           | passe           |
+
+| Neuf mondes (médianes des huit)        | ×1,24            | ×1,26 (prix 480) |
+| -------------------------------------- | ---------------- | ---------------- |
+| Présent : tout au rang 20              | J22,5            | J22,5            |
+| Grand pilleur : tout au rang 20        | J22              | J22,5            |
+| Présent : connexions à court (sur 270) | 56               | 46,5             |
+| Puissance pilleur ÷ récolteur          | 150 %            | 149 %            |
+| Réserve pleine au retour               | 4,2 %            | 4,4 %            |
+| Monde 27 : présent r20 / à court / p÷r | J21 / 67 / 108 % | J22 / 53 / 129 % |
+
+Autres tirages de la même loi (échecs : tirage du commit, sels 1 à 3) : ×1,24 → 7, 5, 6, 2 ;
+×1,25 → 2, 7, 6, 6 ; ×1,26 → 0, 2, 2, 2. Rejetés aussi : recherches ×1,31 (4 échecs) et ×1,32
+(6) ; ×1,26 sans toucher à la zone 3 (`deplacements.test.ts` rouge).
+
+**Ce qui reste.** Les bornes les plus fragiles du monde 27 (pilleur ÷ récolteur, connexions à
+court, une lignée à 8 sur 8) échouent avec certains autres tirages ; la graine 7 sert à deux
+mondes. Deux questions pour plus tard au propriétaire (ADR 0145, complément du 21/12/2026).
