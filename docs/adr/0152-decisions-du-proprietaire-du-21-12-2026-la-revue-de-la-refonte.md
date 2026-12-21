@@ -109,8 +109,10 @@ geste et de l'écrire dans la charte comme une règle. » :
    même façon, par la forme (rond plein ou anneau). On l'enlève aussi des Récits ? » Sa réponse,
    mot pour mot : « Oui, enlève l'icône du camp des Récits aussi ». L'icône du camp quitte aussi
    le rond du rival et les lignes de la liste des Récits (ADR 0144, ADR 0146) ; le camp s'y dit
-   par la forme, un rond plein ou un anneau, jamais par la seule couleur (G-57). Écrit par le lot
-   des Récits.
+   par la forme de la pastille de la carte, un rond pour le monde, un losange pour un autre
+   joueur, un anneau pour un allié, jamais par la seule couleur (G-57). La question parlait d'un
+   « rond plein ou anneau » : c'est la forme de la carte qui a été reprise. Écrit par le lot des
+   Récits.
 
 3. **Question 8 : les tailles des gravures de la carte restent, comme exception écrite** (point
    T1-306). La charte (G-05) nomme la carte parmi ses exceptions : sur la coupe et dans ses fiches
