@@ -57,4 +57,13 @@ describe("l'en-tête sur une seule ligne à 375 px", () => {
     expect(rule).toContain("padding: 0 var(--space-1);");
     expect(rule).toContain("gap: var(--space-1);");
   });
+
+  it("la zone coupée garde l'accent de ses capitales par un pas de l'échelle (T1-318, G-42)", () => {
+    const css = disk.readFileSync(new URL("./SeasonDay.css", import.meta.url), "utf8");
+    const rule = /\n\.season-zone \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(rule).toContain("padding-block: var(--space-1);");
+    expect(rule).toContain("text-overflow: ellipsis;");
+    // L'interligne reste celui de l'étiquette (1), posé par `.season-day`.
+    expect(rule).not.toContain("line-height");
+  });
 });
