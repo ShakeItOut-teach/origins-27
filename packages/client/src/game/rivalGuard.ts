@@ -7,11 +7,12 @@ import type { PlayerState } from "@o27/core";
 import type { TextKey } from "@o27/data";
 
 import { landWordKey } from "./eventNames";
+import { fillText } from "./text";
 
 /** La fourchette d'une garde non espionnée, dans un texte à trous `{a}` et `{b}`. */
 export function guardRangeText(template: string, guard: number): string {
   const range = guardEstimate(guard);
-  return template.replace("{a}", String(range.low)).replace("{b}", String(range.high));
+  return fillText(template, { a: String(range.low), b: String(range.high) });
 }
 
 /** Une garde affaiblie par la zone sans oxygène ; par les cendres, pour un APEX (ADR 0115). */

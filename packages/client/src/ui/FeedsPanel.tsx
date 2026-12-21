@@ -9,7 +9,7 @@ import type { Order, TextKey, TroopId } from "@o27/data";
 import { useEffect, useState } from "react";
 import { escortBlocked } from "../game/blocked";
 import type { Community, FeedAttack, Feeds } from "../game/community";
-import { formatAway, formatCount, formatDuration, translate } from "../game/text";
+import { formatAway, formatCount, formatDuration, translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import type { BattleReport } from "../game/reportText";
 import { GlyphClose } from "./GlyphClose";
@@ -80,10 +80,12 @@ export function attackLine(lang: Lang, attack: FeedAttack, now: number): string 
       const won = attack.summary?.attackerWon === true;
       // Le joueur lui-même : les mêmes mots que son journal.
       if (attack.mine) {
-        return t(won ? "reports.raid.won" : "reports.raid.lost").replace("{name}", values.d);
+        return fillText(t(won ? "reports.raid.won" : "reports.raid.lost"), { name: values.d });
       }
       if (attack.aimed) {
-        return t(won ? "reports.defense.lost" : "reports.defense.won").replace("{name}", values.a);
+        return fillText(t(won ? "reports.defense.lost" : "reports.defense.won"), {
+          name: values.a,
+        });
       }
       return fill(t(won ? "feed.won" : "feed.lost"), values);
     }
@@ -237,10 +239,9 @@ export function FeedsPanel({ state, lang, feeds, onRefresh, onOrder, onOpenBattl
                 <strong>{attackLine(lang, attack, state.now)}</strong>
                 {attack.status !== "pending" && (
                   <span className="journal-time">
-                    {t("reports.ago").replace(
-                      "{t}",
-                      formatAway(state.now - attack.resolveAt, lang),
-                    )}
+                    {fillText(t("reports.ago"), {
+                      t: formatAway(state.now - attack.resolveAt, lang),
+                    })}
                   </span>
                 )}
               </div>
@@ -303,7 +304,7 @@ export function FeedsPanel({ state, lang, feeds, onRefresh, onOrder, onOpenBattl
             <div className="journal-head">
               <strong>{spyLine(lang, spy)}</strong>
               <span className="journal-time">
-                {t("reports.ago").replace("{t}", formatAway(state.now - spy.at, lang))}
+                {fillText(t("reports.ago"), { t: formatAway(state.now - spy.at, lang) })}
               </span>
             </div>
           </li>

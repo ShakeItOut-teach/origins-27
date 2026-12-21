@@ -96,13 +96,13 @@ function lineLabel(ctx: Ctx, entry: BattleLine, side: "attacker" | "defender"): 
   const { t } = ctx;
   const p = String(Math.abs(entry.percent));
   // Les renforts d'un allié humain, à son nom.
-  if (entry.name !== undefined) return t("battle.line.ally").replace("{name}", entry.name);
+  if (entry.name !== undefined) return fillText(t("battle.line.ally"), { name: entry.name });
   // Entre humains, les bonus d'attaque s'ajoutent à l'attaque au lieu d'affaiblir une garde.
   if (entry.key === "attackBonus" && side === "attacker") {
-    return t("battle.line.attackBonusOwn").replace("{p}", p);
+    return fillText(t("battle.line.attackBonusOwn"), { p });
   }
   // Sur la terre ferme, la garde affaiblie l'est par les cendres (ADR 0115).
-  return t(landWordKey(ctx.land, `battle.line.${entry.key}`)).replace("{p}", p);
+  return fillText(t(landWordKey(ctx.land, `battle.line.${entry.key}`)), { p });
 }
 
 /** Une ligne de force : son icône, son pour cent, ce qu'elle ajoute ; son nom à voix haute. */

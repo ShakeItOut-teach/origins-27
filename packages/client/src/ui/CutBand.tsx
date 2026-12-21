@@ -4,7 +4,7 @@ import { BALANCE, zoneNameKey } from "@o27/data";
 import type { CSSProperties } from "react";
 import type { CutBand as Band, PlaneFrame } from "../game/cutLayout";
 import { worldArt } from "../game/cutTargets";
-import { formatDepth, translate } from "../game/text";
+import { formatDepth, translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { isOrderOpen } from "../game/unlock";
 import { CutSeuil } from "./CutSeuil";
@@ -141,7 +141,7 @@ export function CutBandName(props: {
         <p className="cut-band-name">
           {t(zoneNameKey(band.zone))}
           {water !== undefined && (
-            <span>{t("label.depth").replace("{n}", formatDepth(water.depth, lang))}</span>
+            <span>{fillText(t("label.depth"), { n: formatDepth(water.depth, lang) })}</span>
           )}
         </p>
       </div>

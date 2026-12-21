@@ -114,12 +114,11 @@ function PredatorSheet(props: {
       lang={lang}
       target={predator}
       offer={predatorOffer(state, predator, state.now)}
-      title={t("cut.predatorTitle")
-        .replace("{n}", t(keys.name))
-        .replace("{l}", String(predator.level + 1))}
-      note={t("cut.predatorNote")
-        .replace("{t}", t(keys.text))
-        .replace("{w}", placeLine(lang, predator, predator.zone))}
+      title={fillText(t("cut.predatorTitle"), { n: t(keys.name), l: String(predator.level + 1) })}
+      note={fillText(t("cut.predatorNote"), {
+        t: t(keys.text),
+        w: placeLine(lang, predator, predator.zone),
+      })}
       closed={
         restingMs > 0 && state.hunt?.prey !== predator.id
           ? fillText(t("state.predatorGoneFor"), { t: formatDuration(restingMs, lang) })

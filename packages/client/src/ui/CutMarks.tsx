@@ -4,7 +4,7 @@ import { planePx, spotStyle, toPlane } from "../game/cutLayout";
 import type { PlaneFrame, PlanePoint, Point } from "../game/cutLayout";
 import type { ZoomLevel } from "../game/cutZoom";
 import { formatArrival } from "../game/move";
-import { translate } from "../game/text";
+import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 
 interface Props {
@@ -46,10 +46,9 @@ export function CutMarks(props: Props) {
       {props.move !== null && props.state.move !== null && (
         <span className="cut-mark is-target" style={px(props.move)} data-testid="move-target">
           <span className="cut-mark-time">
-            {t("label.moveArrives").replace(
-              "{t}",
-              formatArrival(props.state.move.arrivesAt, props.state.now, lang),
-            )}
+            {fillText(t("label.moveArrives"), {
+              t: formatArrival(props.state.move.arrivesAt, props.state.now, lang),
+            })}
           </span>
         </span>
       )}
@@ -74,7 +73,7 @@ function Marked(props: Props & { readonly mark: Point }) {
       type="button"
       className="cut-mark"
       style={style}
-      aria-label={translate(lang, "cut.moveHereAt").replace("{w}", where)}
+      aria-label={fillText(translate(lang, "cut.moveHereAt"), { w: where })}
       data-testid="cut-mark"
       onClick={() => {
         onMove(mark);

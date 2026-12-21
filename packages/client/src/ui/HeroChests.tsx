@@ -7,7 +7,7 @@ import type { ChestLoot } from "../game/chestLoot";
 import { chancesHeadFacts, chestsFact, guaranteedFacts } from "../game/heroFacts";
 import { capsuleImage, chancePercent, rarityName } from "../game/heroView";
 import { noteGesture } from "../game/gestures";
-import { translate } from "../game/text";
+import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { FactView } from "./FactView";
@@ -140,7 +140,7 @@ export function HeroChests(props: Props) {
                 props.onOpen(batch);
               }}
             >
-              {t("hero.openMany").replace("{n}", String(batch))}
+              {fillText(t("hero.openMany"), { n: String(batch) })}
             </button>
           )}
         </div>

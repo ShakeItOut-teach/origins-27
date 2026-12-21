@@ -14,7 +14,7 @@ import {
   uniqueBonusFact,
 } from "../game/heroFacts";
 import { cellsProgress, preyFor, slotFits, slotOf } from "../game/heroView";
-import { formatCount, translate } from "../game/text";
+import { formatCount, translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { FactView } from "./FactView";
@@ -128,11 +128,11 @@ function Growing({ state, lang, hero, send, onDevour }: Props) {
           onClick={() => send({ type: "levelUpHero", hero })}
         >
           <LineIcon name="levelUp" size={20} />
-          {t("hero.levelUp").replace("{n}", String(owned.level + 1))}
+          {fillText(t("hero.levelUp"), { n: String(owned.level + 1) })}
           <span
             className="hero-cost"
             role="img"
-            aria-label={t("hero.levelUpCost").replace("{n}", formatCount(cost, lang))}
+            aria-label={fillText(t("hero.levelUpCost"), { n: formatCount(cost, lang) })}
           >
             <LineIcon name="amber" size={20} />
             {formatCount(cost, lang)}

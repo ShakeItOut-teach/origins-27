@@ -7,7 +7,7 @@ import { capsuleFact, heroLegend, revealFacts, summaryFacts } from "../game/hero
 import { summaryOf } from "../game/heroReveal";
 import type { Reveal } from "../game/heroReveal";
 import { capsuleImage, heroImage, heroName } from "../game/heroView";
-import { translate } from "../game/text";
+import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { Dialog } from "./Dialog";
 import { GlyphClose } from "./GlyphClose";
@@ -197,7 +197,7 @@ export function CapsuleOpening(props: Props) {
                         act("chain");
                       }}
                     >
-                      {t("hero.chain").replace("{n}", String(left))}
+                      {fillText(t("hero.chain"), { n: String(left) })}
                     </button>
                   )}
                 </div>

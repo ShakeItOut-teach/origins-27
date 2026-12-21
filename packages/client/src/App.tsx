@@ -655,7 +655,7 @@ export function App({
                   setContestRank(null);
                 }}
               >
-                <span>{t("contest.endedRank").replace("{n}", String(contestRank))}</span>
+                <span>{fillText(t("contest.endedRank"), { n: String(contestRank) })}</span>
               </MomentNote>
             )}
             {landed !== null && (
@@ -945,7 +945,7 @@ function OrganelleSheet({
           <SheetQueued {...{ state, id, lang }} />
           {queueOpen && held && !maxed && (
             <p className="sheet-note" data-testid="sheet-queue-full">
-              {t("queue.full").replace("{n}", String(BALANCE.buildQueue.size))}
+              {fillText(t("queue.full"), { n: String(BALANCE.buildQueue.size) })}
             </p>
           )}
           {showLevel && maxed && !building && queuedHere.length === 0 && (

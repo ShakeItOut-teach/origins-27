@@ -7,7 +7,7 @@ import { ZONE_COUNT, migrateBlocked, migrateOffer, richWaters, richWeek } from "
 import type { MigrateRefusal, MoveOffer, MoveRefusal, PlayerState, RichWater } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
-import { formatCountdown, translate } from "./text";
+import { formatCountdown, translate, fillText } from "./text";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 
@@ -48,18 +48,20 @@ export function formatArrival(at: number, now: number, lang: Lang, timeZone?: st
 /** La ligne du trajet : la distance, la durée et l'heure d'arrivée, en un seul texte. */
 export function moveTripText(offer: MoveOffer, now: number, lang: Lang): string {
   const key = offer.distance === 1 ? "label.moveTripOne" : "label.moveTrip";
-  return translate(lang, key)
-    .replace("{n}", String(offer.distance))
-    .replace("{d}", formatCountdown(offer.durationMs, lang))
-    .replace("{t}", formatArrival(offer.arrivesAt, now, lang));
+  return fillText(translate(lang, key), {
+    n: String(offer.distance),
+    d: formatCountdown(offer.durationMs, lang),
+    t: formatArrival(offer.arrivesAt, now, lang),
+  });
 }
 
 /** Ce que les eaux riches changent, avec les chiffres de l'équilibrage. */
 export function richWatersText(lang: Lang): string {
   const { loadPercent, days } = BALANCE.ocean.richWaters;
-  return translate(lang, "label.richWatersText")
-    .replace("{n}", String(loadPercent - 100))
-    .replace("{d}", String(days));
+  return fillText(translate(lang, "label.richWatersText"), {
+    n: String(loadPercent - 100),
+    d: String(days),
+  });
 }
 
 /** Les eaux riches de la semaine, dans toutes les zones d'eau : les mêmes pour tout le monde. */
@@ -96,7 +98,7 @@ export function migrateRefusal(state: PlayerState, lang: Lang): string | null {
   if (code === null) return null;
   if (code === "zoneClosed") {
     const day = migrateOffer(state, state.now)?.openDay ?? 0;
-    return translate(lang, "state.zoneOpensDay").replace("{n}", String(day));
+    return fillText(translate(lang, "state.zoneOpensDay"), { n: String(day) });
   }
   if (code === "surface") return surfaceText(state, lang);
   return translate(lang, MIGRATE_REFUSALS[code]);

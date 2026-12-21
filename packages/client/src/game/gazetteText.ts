@@ -18,27 +18,25 @@ export function newsText(lang: Lang, news: GazetteNews, land: boolean): string {
   const zone = (index: number): string => translate(lang, `zone.${String(index)}.name` as TextKey);
   switch (news.kind) {
     case "zoneOpens":
-      return translate(lang, "news.zoneOpens").replace("{zone}", zone(news.zone));
+      return fillText(translate(lang, "news.zoneOpens"), { zone: zone(news.zone) });
     case "event":
-      return translate(lang, landWordKey(land, `news.event.${news.event}`)).replace(
-        "{zone}",
-        zone(news.zone),
-      );
+      return fillText(translate(lang, landWordKey(land, `news.event.${news.event}`)), {
+        zone: zone(news.zone),
+      });
     case "lastDays":
-      return translate(lang, "news.lastDays").replace("{n}", String(news.days));
+      return fillText(translate(lang, "news.lastDays"), { n: String(news.days) });
     case "leader":
       return news.me
         ? translate(lang, "news.leaderMe")
-        : translate(lang, "news.leader").replace("{name}", news.name);
+        : fillText(translate(lang, "news.leader"), { name: news.name });
     case "allianceLeads":
-      return translate(lang, "news.allianceLeads").replace(
-        "{name}",
-        bannerLabel(lang, news.banner),
-      );
+      return fillText(translate(lang, "news.allianceLeads"), {
+        name: bannerLabel(lang, news.banner),
+      });
     case "apexLanded":
       return news.me
         ? translate(lang, "news.apexLandedMe")
-        : translate(lang, "news.apexLanded").replace("{name}", news.name);
+        : fillText(translate(lang, "news.apexLanded"), { name: news.name });
   }
 }
 
@@ -90,9 +88,7 @@ export function apexJournalText(lang: Lang, apexes: readonly ApexEntry[]): strin
 export function gazetteText(lang: Lang, paper: Gazette): string {
   const t = (key: TextKey): string => translate(lang, key);
   const lines = [
-    `**${t("gazette.kicker")
-      .replace("{day}", String(Math.min(paper.day, SEASON_DAYS)))
-      .replace("{total}", String(SEASON_DAYS))}**`,
+    `**${fillText(t("gazette.kicker"), { day: String(Math.min(paper.day, SEASON_DAYS)), total: String(SEASON_DAYS) })}**`,
     `> ${paper.headline === null ? t("gazette.calm") : newsText(lang, paper.headline, false)}`,
     `${t("gazette.top")} : ${paper.top.map((row, index) => `${String(index + 1)}. ${rowName(lang, row)}`).join(" · ")}`,
   ];
@@ -106,7 +102,7 @@ export function gazetteText(lang: Lang, paper: Gazette): string {
     lines.push(`${t("gazette.families")} : ${familiesText(lang, paper.families)}`);
   }
   lines.push(
-    `${t("gazette.fossil")} : ${t(`fossil.${paper.fossil}.name`)} (${t("gazette.ago").replace("{n}", String(FOSSIL_AGES[paper.fossil]))}). ${t(`fossil.${paper.fossil}.fact`)}`,
+    `${t("gazette.fossil")} : ${t(`fossil.${paper.fossil}.name`)} (${fillText(t("gazette.ago"), { n: String(FOSSIL_AGES[paper.fossil]) })}). ${t(`fossil.${paper.fossil}.fact`)}`,
     `${t("gazette.myRank")} : ${String(paper.rank)} · ${t(`league.${String(paper.league)}.name` as TextKey)}`,
   );
   return lines.join("\n");

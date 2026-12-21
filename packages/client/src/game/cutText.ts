@@ -52,7 +52,7 @@ export function tripLine(trip: CutTrip, lang: Lang): IconLine {
   return {
     icon: TRIP_ICONS[trip.phase],
     text: time,
-    voice: translate(lang, TRIP_VOICES[trip.phase]).replace("{t}", time),
+    voice: fillText(translate(lang, TRIP_VOICES[trip.phase]), { t: time }),
   };
 }
 
@@ -64,7 +64,7 @@ export function targetLine(target: CutTarget, trip: CutTrip | undefined, lang: L
     return {
       icon: "rest",
       text: time,
-      voice: translate(lang, "cut.resting").replace("{t}", time),
+      voice: fillText(translate(lang, "cut.resting"), { t: time }),
     };
   }
   const time = formatDuration(target.durationMs, lang);
@@ -73,9 +73,10 @@ export function targetLine(target: CutTarget, trip: CutTrip | undefined, lang: L
 
 /** Où en est une sortie, et dans combien de temps elle rentre : « En route · 3 min ». */
 export function statusTime(lang: Lang, status: TextKey, leftMs: number): string {
-  return translate(lang, "cut.statusTime")
-    .replace("{s}", translate(lang, status))
-    .replace("{t}", formatDuration(leftMs, lang));
+  return fillText(translate(lang, "cut.statusTime"), {
+    s: translate(lang, status),
+    t: formatDuration(leftMs, lang),
+  });
 }
 
 /** Une sortie au combat, partie (sans réponse encore) ou sur le retour, et son temps. */
@@ -101,9 +102,10 @@ export function troopList(lang: Lang, troops: Readonly<Record<TroopId, number>>)
 
 /** Ce que dit la cible à voix haute : son nom, puis qui elle est. */
 export function targetVoice(name: string, target: CutTarget, lang: Lang): string {
-  return translate(lang, "cut.target")
-    .replace("{n}", name)
-    .replace("{s}", translate(lang, `cut.side.${target.side}`));
+  return fillText(translate(lang, "cut.target"), {
+    n: name,
+    s: translate(lang, `cut.side.${target.side}`),
+  });
 }
 
 const FORECAST_TITLES: Readonly<Record<Verdict | "empty", TextKey>> = {
@@ -120,7 +122,8 @@ export const FORECAST_ICONS = {
   lose: "beaten",
   maybe: "maybe",
   unknown: "spy",
-  empty: null,
+  // Un groupe vide : les cellules filles, à mettre dans le groupe (ADR 0143, point 13).
+  empty: "cells",
 } as const;
 
 /** L'icône de ce que donnerait toute l'armée, dans le tableau ; le mot est dit à voix haute. */
@@ -145,16 +148,15 @@ export function forecastVoice(
 ): string {
   const title = translate(lang, FORECAST_TITLES[verdict]);
   if (margin === null || verdict === "empty") return title;
-  return translate(lang, "cut.fore.voice")
-    .replace("{v}", title)
-    .replace("{m}", signed(lang, margin));
+  return fillText(translate(lang, "cut.fore.voice"), { v: title, m: signed(lang, margin) });
 }
 
 /** La bulle à voix haute : « Si vous attrapez la bulle : +25 % · Gagné ». */
 export function bubbleVoice(gain: string, verdict: Verdict, lang: Lang): string {
-  return translate(lang, "cut.fore.bubble")
-    .replace("{p}", gain)
-    .replace("{v}", translate(lang, FORECAST_TITLES[verdict]));
+  return fillText(translate(lang, "cut.fore.bubble"), {
+    p: gain,
+    v: translate(lang, FORECAST_TITLES[verdict]),
+  });
 }
 
 /**
@@ -163,18 +165,20 @@ export function bubbleVoice(gain: string, verdict: Verdict, lang: Lang): string 
  */
 export function missingText(missing: Shortfall, lang: Lang): string {
   if (missing.add === null) return translate(lang, "cut.fore.short");
-  return translate(lang, `cut.fore.missing.${pluralForm(missing.add.count, lang)}`)
-    .replace("{n}", formatCount(missing.need, lang))
-    .replace("{k}", String(missing.add.count))
-    .replace("{troop}", translate(lang, `troop.${missing.add.troop}.name`));
+  return fillText(translate(lang, `cut.fore.missing.${pluralForm(missing.add.count, lang)}`), {
+    n: formatCount(missing.need, lang),
+    k: String(missing.add.count),
+    troop: translate(lang, `troop.${missing.add.troop}.name`),
+  });
 }
 
 /** La garde dans la barre : exacte, ou sa fourchette « 120–160 ». */
 export function guardText(guard: Guard, lang: Lang): string {
   if (guard.known === "range") {
-    return translate(lang, "label.guardSpan")
-      .replace("{a}", formatCount(guard.low, lang))
-      .replace("{b}", formatCount(guard.high, lang));
+    return fillText(translate(lang, "label.guardSpan"), {
+      a: formatCount(guard.low, lang),
+      b: formatCount(guard.high, lang),
+    });
   }
   return guard.known === "exact" ? formatCount(guard.value, lang) : "";
 }

@@ -101,7 +101,7 @@ function approach(ctx: Ctx): Fact[] {
   if (at !== undefined && (ctx.report.kind === "raid" || ctx.report.kind === "defense")) {
     const where = formatCoords(ctx.lang, at);
     facts.push({
-      label: t(`reports.foeAt.${ctx.report.kind}`).replace("{at}", where),
+      label: fillText(t(`reports.foeAt.${ctx.report.kind}`), { at: where }),
       parts: [{ icon: line("place"), text: where }],
     });
   }

@@ -1,5 +1,5 @@
 import type { TextKey } from "@o27/data";
-import { formatOrdinal, translate } from "../game/text";
+import { formatOrdinal, translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { MomentNote } from "./MomentNote";
 
@@ -16,7 +16,7 @@ export function ApexNote({
   const t = (key: TextKey): string => translate(lang, key);
   return (
     <MomentNote lang={lang} testId="apex-note" good title={t("apex.done")} onClose={onClose}>
-      <span>{t("apex.place").replace("{n}", formatOrdinal(place, lang))}</span>
+      <span>{fillText(t("apex.place"), { n: formatOrdinal(place, lang) })}</span>
     </MomentNote>
   );
 }

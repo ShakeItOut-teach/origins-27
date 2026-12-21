@@ -1,7 +1,7 @@
 import { HEROES } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { heroImage, rarityName, rarityOf } from "../game/heroView";
-import { pluralForm, translate } from "../game/text";
+import { pluralForm, translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 
@@ -56,9 +56,10 @@ export function HeroMedal(props: { readonly hero: HeroId; readonly unknown?: boo
 
 /** Les étoiles d'un héros : pleines pour celles gagnées, au trait pour les autres. */
 export function HeroStars(props: { readonly stars: number; readonly lang: Lang }) {
-  const label = translate(props.lang, `hero.stars.${pluralForm(props.stars, props.lang)}`)
-    .replace("{n}", String(props.stars))
-    .replace("{max}", String(HEROES.maxStars));
+  const label = fillText(
+    translate(props.lang, `hero.stars.${pluralForm(props.stars, props.lang)}`),
+    { n: String(props.stars), max: String(HEROES.maxStars) },
+  );
   return (
     <span className="hero-stars" role="img" aria-label={label}>
       {Array.from({ length: HEROES.maxStars }, (_, index) => (

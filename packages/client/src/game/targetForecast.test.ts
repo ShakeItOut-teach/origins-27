@@ -143,7 +143,8 @@ describe("la force contre un rival, celle du moteur (T1-17)", () => {
 describe("la prévision en icônes et chiffres (ADR 0143)", () => {
   it("chaque verdict a son icône ; la marge s'écrit signée, la phrase est dite à voix haute", () => {
     expect(new Set(Object.values(FORECAST_ICONS)).size).toBe(5);
-    expect(FORECAST_ICONS.empty).toBeNull();
+    // Un groupe vide se voit aussi : l'icône des cellules filles, à côté du bouton éteint.
+    expect(FORECAST_ICONS.empty).toBe("cells");
     expect(forecastVoice("win", 4, "fr")).toBe("Victoire prévue · +4");
     expect(forecastVoice("unknown", null, "en")).toBe("Guard unknown");
     expect(guardText({ known: "range", low: 10, high: 20 }, "fr")).toBe("10–20");

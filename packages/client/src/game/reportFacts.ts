@@ -47,7 +47,7 @@ export function reportHead(lang: Lang, state: PlayerState, report: Report): Fact
 /** « 12 min » à l'écran, « il y a 12 min » à voix haute. */
 export function reportAgo(lang: Lang, state: PlayerState, at: number): Fact {
   const ago = formatAway(state.now - at, lang);
-  return { label: translate(lang, "reports.ago").replace("{t}", ago), parts: [{ text: ago }] };
+  return { label: fillText(translate(lang, "reports.ago"), { t: ago }), parts: [{ text: ago }] };
 }
 
 /** Ce qui a été gagné ou pris, les cellules filles perdues, ce que la réserve pleine a laissé. */
@@ -92,7 +92,7 @@ export function turnbackFact(lang: Lang, report: Report): Fact | null {
 /** Des récoltes rentrées à la suite : l'icône de la récolte, et combien. */
 export function harvestGroupHead(lang: Lang, count: number): Fact {
   return {
-    label: translate(lang, "reports.harvestGroup").replace("{n}", String(count)),
+    label: fillText(translate(lang, "reports.harvestGroup"), { n: String(count) }),
     parts: [{ icon: line("harvest"), text: formatCount(count, lang) }],
   };
 }

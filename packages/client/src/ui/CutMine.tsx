@@ -10,7 +10,7 @@ import { LineIcon } from "./LineIcon";
 import { SIDE_ICONS, targetLine, targetVoice } from "../game/cutText";
 import type { IconLine } from "../game/cutText";
 import type { ZoomLevel } from "../game/cutZoom";
-import { translate } from "../game/text";
+import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import type { CutOpen } from "./CutSheets";
 import type { Being } from "../game/cutCrowd";
@@ -98,9 +98,10 @@ function CutTargetButton(props: {
       type="button"
       className={look}
       style={spotStyle(props.spot)}
-      aria-label={translate(lang, "cut.target")
-        .replace("{n}", targetVoice(name, target, lang))
-        .replace("{s}", targetLine(target, trip, lang).voice)}
+      aria-label={fillText(translate(lang, "cut.target"), {
+        n: targetVoice(name, target, lang),
+        s: targetLine(target, trip, lang).voice,
+      })}
       data-testid={`cut-target-${target.kind}`}
       data-id={target.id}
       data-side={target.side}

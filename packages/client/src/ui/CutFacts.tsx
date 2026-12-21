@@ -1,5 +1,5 @@
 import { formatFactor } from "../game/cutText";
-import { translate } from "../game/text";
+import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 
@@ -25,19 +25,19 @@ export function CutFacts(props: {
         <span>
           <LineIcon name="day" size={20} />
           <b aria-hidden="true">{String(props.day)}</b>
-          <span className="voice-only">{t("cut.opens").replace("{n}", String(props.day))}</span>
+          <span className="voice-only">{fillText(t("cut.opens"), { n: String(props.day) })}</span>
         </span>
       )}
       <span>
         <LineIcon name="rich" size={20} />
-        <b aria-hidden="true">{t("cut.times").replace("{n}", rich)}</b>
-        <span className="voice-only">{t("cut.ascentRich").replace("{r}", rich)}</span>
+        <b aria-hidden="true">{fillText(t("cut.times"), { n: rich })}</b>
+        <span className="voice-only">{fillText(t("cut.ascentRich"), { r: rich })}</span>
       </span>
       {guard !== null && (
         <span>
           <LineIcon name="defense" size={20} />
-          <b aria-hidden="true">{t("cut.times").replace("{n}", guard)}</b>
-          <span className="voice-only">{t("cut.ascentGuard").replace("{g}", guard)}</span>
+          <b aria-hidden="true">{fillText(t("cut.times"), { n: guard })}</b>
+          <span className="voice-only">{fillText(t("cut.ascentGuard"), { g: guard })}</span>
         </span>
       )}
     </p>

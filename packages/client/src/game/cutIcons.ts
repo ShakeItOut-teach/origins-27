@@ -10,6 +10,7 @@ import type { MapLayer } from "./mapFilter";
 import { isVisible } from "./unlock";
 
 export type CutIcon =
+  | "cells"
   | "wild"
   | "rival"
   | "ally"
@@ -85,6 +86,7 @@ export const ICON_NAMES: readonly CutIconName[] = [
   { icon: "beaten", name: "cut.fore.lose", needs: "hunt" },
   { icon: "maybe", name: "cut.fore.maybe", needs: "rivals" },
   { icon: "spy", name: "cut.fore.spy", needs: "spy" },
+  { icon: "cells", name: "cut.fore.empty", needs: "hunt" },
   { icon: "fit", name: "cut.fore.justEnough", needs: "hunt" },
   { icon: "add", name: "cut.fore.add", needs: "hunt" },
   { icon: "strike", name: "cut.icon.bubble", needs: "hunt" },

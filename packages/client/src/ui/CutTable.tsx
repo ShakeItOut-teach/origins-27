@@ -7,7 +7,7 @@ import { cutTrips } from "../game/cutTrips";
 import type { MapFilter } from "../game/mapFilter";
 import { menuTrigger } from "../game/nucleusMenu";
 import { tableGuard, tableVerdict } from "../game/targetForecast";
-import { translate } from "../game/text";
+import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { useHold } from "../game/useHold";
@@ -108,11 +108,12 @@ export function CutTable(props: {
               <button
                 type="button"
                 className={`cut-row is-${target.side}`}
-                aria-label={t("cut.row")
-                  .replace("{n}", targetName(target, lang))
-                  .replace("{s}", t(`cut.side.${target.side}`))
-                  .replace("{l}", line.voice)
-                  .replace("{v}", t(`cut.v.${verdict}`))}
+                aria-label={fillText(t("cut.row"), {
+                  n: targetName(target, lang),
+                  s: t(`cut.side.${target.side}`),
+                  l: line.voice,
+                  v: t(`cut.v.${verdict}`),
+                })}
                 data-testid={`cut-row-${target.kind}`}
                 data-side={target.side}
                 onClick={() => {

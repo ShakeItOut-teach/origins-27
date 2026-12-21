@@ -3,7 +3,7 @@ import type { PlayerState, Report } from "@o27/core";
 import type { Order, OrganelleId, TextKey } from "@o27/data";
 import { noteGesture } from "../game/gestures";
 import { againChoiceKept, foeOf, missingForce } from "../game/journal";
-import { translate } from "../game/text";
+import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 
@@ -80,7 +80,7 @@ export function StoryNext({ state, lang, report, onClose, ...actions }: Props) {
             onFoe(foe);
           }}
         >
-          {t("reports.foeOnly").replace("{name}", rivalName(state, foe) || t("reports.someone"))}
+          {fillText(t("reports.foeOnly"), { name: rivalName(state, foe) || t("reports.someone") })}
         </button>
       )}
     </div>

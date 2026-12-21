@@ -1,7 +1,7 @@
 import { zoneNameKey } from "@o27/data";
 import type { CSSProperties } from "react";
 import type { CutBand } from "../game/cutLayout";
-import { translate } from "../game/text";
+import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 
@@ -47,7 +47,7 @@ export function CutDepth(props: {
                 type="button"
                 className={`cut-depth-zone${band.mine ? " is-mine" : ""}`}
                 style={look}
-                aria-label={t(band.mine ? "cut.you" : "cut.goTo").replace("{z}", name)}
+                aria-label={fillText(t(band.mine ? "cut.you" : "cut.goTo"), { z: name })}
                 aria-current={band.mine ? "location" : undefined}
                 onClick={() => {
                   props.onGo((band.rFrom + band.rTo) / 2);

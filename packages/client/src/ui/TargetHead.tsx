@@ -1,6 +1,6 @@
 import { SIDE_ICONS } from "../game/cutText";
 import type { CutTarget } from "../game/cutTargets";
-import { translate } from "../game/text";
+import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 import "./TargetHead.css";
@@ -18,9 +18,10 @@ export function TargetHead({ target, lang }: { readonly target: CutTarget; reado
         <i className={`cut-dot is-${target.side}`} aria-hidden="true" />
         <LineIcon name={SIDE_ICONS[target.side]} size={20} />
         <span className="voice-only">
-          {translate(lang, "cut.kicker")
-            .replace("{s}", translate(lang, `cut.side.${target.side}`))
-            .replace("{k}", translate(lang, `cut.kind.${target.kind}`))}
+          {fillText(translate(lang, "cut.kicker"), {
+            s: translate(lang, `cut.side.${target.side}`),
+            k: translate(lang, `cut.kind.${target.kind}`),
+          })}
         </span>
       </p>
     </div>

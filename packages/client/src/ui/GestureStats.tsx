@@ -55,7 +55,7 @@ export function GestureStatsList({
             <li key={total.gesture}>
               <span>{t(total.label)}</span>
               <strong>{total.count}</strong>
-              <small>{t("stats.share").replace("{n}", String(gestureShare(total, list)))}</small>
+              <small>{fillText(t("stats.share"), { n: String(gestureShare(total, list)) })}</small>
             </li>
           ))}
         </ul>

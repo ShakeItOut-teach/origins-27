@@ -24,22 +24,22 @@ export function axisLabel(lang: Lang, axis: "x" | "y", value: number): string {
       : rounded > 0
         ? "coords.south"
         : "coords.north";
-  return translate(lang, key).replace("{n}", String(Math.abs(rounded)));
+  return fillText(translate(lang, key), { n: String(Math.abs(rounded)) });
 }
 
 /** Les coordonnées d'une case : « 12 E · 40 N ». */
 export function formatCoords(lang: Lang, spot: Spot): string {
-  return translate(lang, "coords.pair")
-    .replace("{x}", axisLabel(lang, "x", spot.x))
-    .replace("{y}", axisLabel(lang, "y", spot.y));
+  return fillText(translate(lang, "coords.pair"), {
+    x: axisLabel(lang, "x", spot.x),
+    y: axisLabel(lang, "y", spot.y),
+  });
 }
 
 /** La zone, la profondeur et les coordonnées d'un lieu, sur une ligne. */
 export function placeLine(lang: Lang, spot: Spot, zone: number): string {
-  const depth = translate(lang, "label.depth").replace(
-    "{n}",
-    formatDepth(depthAt(spot.x, spot.y), lang),
-  );
+  const depth = fillText(translate(lang, "label.depth"), {
+    n: formatDepth(depthAt(spot.x, spot.y), lang),
+  });
   return fillText(translate(lang, "cut.placeLine"), {
     z: translate(lang, zoneNameKey(zone)),
     d: depth,
@@ -85,7 +85,7 @@ export function readCoords(text: string): CoordsReading {
 /** Ce que le refus dit au joueur : il dit toujours ce qui manque. */
 export function coordsRefusal(lang: Lang, problem: "unreadable" | "outside"): string {
   return problem === "outside"
-    ? translate(lang, "state.coordsOutside").replace("{n}", String(oceanRadius()))
+    ? fillText(translate(lang, "state.coordsOutside"), { n: String(oceanRadius()) })
     : translate(lang, "state.badCoords");
 }
 

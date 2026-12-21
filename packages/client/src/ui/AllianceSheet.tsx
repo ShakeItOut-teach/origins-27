@@ -5,7 +5,7 @@ import type { Order, TextKey } from "@o27/data";
 import { allianceLegend } from "../game/allianceFacts";
 import { bannerLabel } from "../game/banner";
 import type { AlliancePart as Part } from "../game/tabs";
-import { translate } from "../game/text";
+import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { AllianceFacts } from "./AllianceFacts";
 import { PartBanners, PartShop, PartTechs } from "./AllianceParts";
@@ -125,7 +125,7 @@ function PartHelp({ state, lang, onOrder }: PartProps) {
         >
           {requests === 0
             ? t("state.noHelp")
-            : t("action.helpAll").replace("{n}", String(requests))}
+            : fillText(t("action.helpAll"), { n: String(requests) })}
         </button>
       </div>
       {/* Dans une alliance, la demande d'aide part toute seule : plus de bouton. */}
@@ -143,21 +143,22 @@ function PartHelp({ state, lang, onOrder }: PartProps) {
           ) : (
             <>
               <p className="sheet-role">
-                {t("bench.text")
-                  .replace("{n}", String(benchOf(state, alliance.banner).length))
-                  .replace("{points}", String(benchPoints(state, alliance.banner)))}
+                {fillText(t("bench.text"), {
+                  n: String(benchOf(state, alliance.banner).length),
+                  points: String(benchPoints(state, alliance.banner)),
+                })}
               </p>
               <ol className="rank-list" data-testid="bench-list">
                 {benchOf(state, alliance.banner).map((mate) => (
                   <li key={mate.slot} className="rank-row">
-                    <span>{t("label.tierShort").replace("{n}", String(mate.tier))}</span>
+                    <span>{fillText(t("label.tierShort"), { n: String(mate.tier) })}</span>
                     <span className="rank-name">
                       <RelationMark relation="ally" lang={lang} />
                       {mate.name}
                       <span className="human-tag">{t("label.human")}</span>
                     </span>
                     <span className="rank-score">
-                      {t("bench.given").replace("{n}", String(mate.given))}
+                      {fillText(t("bench.given"), { n: String(mate.given) })}
                     </span>
                   </li>
                 ))}

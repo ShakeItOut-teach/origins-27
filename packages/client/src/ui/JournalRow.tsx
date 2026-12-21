@@ -7,7 +7,7 @@ import { hasBattle } from "../game/reportText";
 import type { BattleReport } from "../game/reportText";
 import { spyFacts } from "../game/spyText";
 import { storyFoe } from "../game/story";
-import { translate } from "../game/text";
+import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { GoMark } from "./GoMark";
@@ -109,7 +109,9 @@ export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }
             onFoe(rival);
           }}
         >
-          {t("reports.foeOnly").replace("{name}", rivalName(state, rival) || t("reports.someone"))}
+          {fillText(t("reports.foeOnly"), {
+            name: rivalName(state, rival) || t("reports.someone"),
+          })}
         </button>
       )}
     </li>

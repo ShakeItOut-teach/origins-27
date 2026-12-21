@@ -2,7 +2,7 @@ import { MICRO, questIsAmount, questsRenewAt } from "@o27/core";
 import type { PlayerState, Quest } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import type { ChestLoot } from "../game/chestLoot";
-import { bonusChestFact, renewFact, takenFact, taskChestFact } from "../game/heroFacts";
+import { bonusChestFact, countOf, renewFact, takenFact, taskChestFact } from "../game/heroFacts";
 import { fillText, formatSigned, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
@@ -35,10 +35,8 @@ function Task(props: Props & { readonly quest: Quest; readonly index: number }) 
   return (
     <li className={`hero-task${done && !quest.claimed ? " is-ready" : ""}`}>
       <span className="hero-task-text">
-        <strong>{t(`quest.${quest.id}`).replace("{n}", String(target))}</strong>
-        <span className="hero-task-count">
-          {t("hero.progress").replace("{n}", String(now)).replace("{max}", String(target))}
-        </span>
+        <strong>{fillText(t(`quest.${quest.id}`), { n: String(target) })}</strong>
+        <span className="hero-task-count">{countOf(lang, now, target)}</span>
         <span
           className="hero-gauge"
           role="progressbar"

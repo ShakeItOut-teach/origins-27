@@ -30,7 +30,8 @@ import { fightStatus, guardText, troopList } from "../game/cutText";
 import { SheetLead } from "../game/sheetLead";
 import { rivalFight } from "../game/targetForecast";
 import { guardRangeText, weakenedKey } from "../game/rivalGuard";
-import { formatAmount, formatAway, formatDuration, translate, type Lang } from "../game/text";
+import { fillText, formatAmount, formatAway, formatDuration, translate } from "../game/text";
+import type { Lang } from "../game/text";
 import { bannerTag } from "../game/banner";
 import { Dialog } from "./Dialog";
 import { GlyphClose } from "./GlyphClose";
@@ -235,9 +236,10 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
             <p className="sheet-role" data-testid="rival-versus">
               {t("versus.rules")}{" "}
               {target !== null &&
-                t("versus.today")
-                  .replace("{n}", String(attacksToday(state, target.slot)))
-                  .replace("{max}", String(BALANCE.rivals.versus.perTargetPerDay))}
+                fillText(t("versus.today"), {
+                  n: String(attacksToday(state, target.slot)),
+                  max: String(BALANCE.rivals.versus.perTargetPerDay),
+                })}
             </p>
           )}
         </>
@@ -253,13 +255,12 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
       )}
       {!peaceful && level > 0 && !rival.human && (
         <div className="spy-report" data-testid="rival-report" data-level={level}>
-          <p className="sheet-kicker">{t("spy.level").replace("{n}", String(level))}</p>
+          <p className="sheet-kicker">{fillText(t("spy.level"), { n: String(level) })}</p>
           {reveal.total && (
             <p className="sheet-role" data-testid="rival-total">
-              {t("spy.total").replace(
-                "{n}",
-                formatAmount((full.sugar + full.bricks + full.proteins) * MICRO, lang),
-              )}
+              {fillText(t("spy.total"), {
+                n: formatAmount((full.sugar + full.bricks + full.proteins) * MICRO, lang),
+              })}
             </p>
           )}
           {reveal.available && (
@@ -277,16 +278,11 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
             <>
               <p className="sheet-role" data-testid="rival-troops">
                 {reveal.troopsMargin === 0
-                  ? t("spy.troopsExact").replace("{n}", String(full.attack))
-                  : t("spy.troops")
-                      .replace(
-                        "{a}",
-                        String(Math.floor((full.attack * (100 - reveal.troopsMargin)) / 100)),
-                      )
-                      .replace(
-                        "{b}",
-                        String(Math.ceil((full.attack * (100 + reveal.troopsMargin)) / 100)),
-                      )}
+                  ? fillText(t("spy.troopsExact"), { n: String(full.attack) })
+                  : fillText(t("spy.troops"), {
+                      a: String(Math.floor((full.attack * (100 - reveal.troopsMargin)) / 100)),
+                      b: String(Math.ceil((full.attack * (100 + reveal.troopsMargin)) / 100)),
+                    })}
               </p>
               <p className="sheet-role weakness">
                 {t("label.weaknessIs")} <TroopIcon id={weakness} />
@@ -316,9 +312,10 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
               data-testid="rival-spy"
               onClick={spy}
             >
-              {t("action.spyProbe")
-                .replace("{n}", String(spies))
-                .replace("{max}", String(spyCapacity(state)))}
+              {fillText(t("action.spyProbe"), {
+                n: String(spies),
+                max: String(spyCapacity(state)),
+              })}
             </button>
           )
         ))}
@@ -410,10 +407,10 @@ function versusText(
   if (code === "newcomer") return t("versus.newcomer");
   if (code === "tooWeak") return t("versus.tooWeak");
   if (code === "tooOften") {
-    return t("versus.tooOften").replace("{n}", String(BALANCE.rivals.versus.perTargetPerDay));
+    return fillText(t("versus.tooOften"), { n: String(BALANCE.rivals.versus.perTargetPerDay) });
   }
   if (code === "shielded") {
-    return t("versus.shielded").replace("{t}", formatAway(shield - state.now, lang));
+    return fillText(t("versus.shielded"), { t: formatAway(shield - state.now, lang) });
   }
   return t("state.human");
 }
@@ -432,10 +429,10 @@ function HumanReport({
   const reveal = spyReveal(intel.level);
   return (
     <div className="spy-report" data-testid="rival-report" data-level={intel.level}>
-      <p className="sheet-kicker">{t("spy.level").replace("{n}", String(intel.level))}</p>
+      <p className="sheet-kicker">{fillText(t("spy.level"), { n: String(intel.level) })}</p>
       {reveal.total && (
         <p className="sheet-role" data-testid="rival-total">
-          {t("spy.total").replace("{n}", formatAmount(intel.total, lang))}
+          {fillText(t("spy.total"), { n: formatAmount(intel.total, lang) })}
         </p>
       )}
       {reveal.available && (
@@ -451,25 +448,25 @@ function HumanReport({
       )}
       {reveal.power && (
         <p className="sheet-role" data-testid="rival-defense">
-          {t("versus.defense").replace("{n}", String(intel.defense))}
+          {fillText(t("versus.defense"), { n: String(intel.defense) })}
         </p>
       )}
       {reveal.troopsMargin !== null && (
         <p className="sheet-role" data-testid="rival-troops">
           {intel.troops !== null
             ? troopList(lang, intel.troops)
-            : t("spy.troops")
-                .replace("{a}", String(intel.troopsLow))
-                .replace("{b}", String(intel.troopsHigh))}
+            : fillText(t("spy.troops"), {
+                a: String(intel.troopsLow),
+                b: String(intel.troopsHigh),
+              })}
         </p>
       )}
       {reveal.everything && (
         <p className="sheet-role" data-testid="rival-shield">
           {intel.shieldUntil > state.now
-            ? t("versus.shieldUntil").replace(
-                "{t}",
-                formatAway(intel.shieldUntil - state.now, lang),
-              )
+            ? fillText(t("versus.shieldUntil"), {
+                t: formatAway(intel.shieldUntil - state.now, lang),
+              })
             : t("versus.open")}
         </p>
       )}

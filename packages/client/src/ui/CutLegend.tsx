@@ -3,7 +3,7 @@ import type { CutIconName } from "../game/cutIcons";
 import { noteGesture } from "../game/gestures";
 import { mapLayers, shownCount, toggleLayer } from "../game/mapFilter";
 import type { MapFilter } from "../game/mapFilter";
-import { translate } from "../game/text";
+import { translate, fillText } from "../game/text";
 import { useLegend } from "../game/useLegend";
 import type { Lang } from "../game/text";
 import { LegendButton } from "./IconLegend";
@@ -48,9 +48,7 @@ export function CutLegend(props: Props) {
       >
         {!open && shown < layers.length && (
           <span className="cut-legend-mark" data-testid="map-filter-mark">
-            {t("map.filterMark")
-              .replace("{n}", String(shown))
-              .replace("{m}", String(layers.length))}
+            {fillText(t("map.filterMark"), { n: String(shown), m: String(layers.length) })}
           </span>
         )}
       </LegendButton>

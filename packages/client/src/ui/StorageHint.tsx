@@ -47,14 +47,14 @@ export function StorageHint({ state, cost, lang, onOpenStore }: Props) {
   const action = state.organelles.vacuole === 0 ? "sheet.buildStore" : "sheet.openStore";
   return (
     <p className="storage-hint" data-testid="storage-hint">
-      <span>{translate(lang, "sheet.tooBig").replace("{o}", store.toLowerCase())}</span>
+      <span>{fillText(translate(lang, "sheet.tooBig"), { o: store.toLowerCase() })}</span>
       <button
         type="button"
         className="link-button"
         data-testid="storage-hint-open"
         onClick={onOpenStore}
       >
-        {translate(lang, action).replace("{o}", store)}
+        {fillText(translate(lang, action), { o: store })}
         <GoMark />
       </button>
     </p>

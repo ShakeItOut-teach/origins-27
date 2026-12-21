@@ -3,7 +3,7 @@ import type { OrganelleId, TextKey } from "@o27/data";
 import { isHigherLevel, levelCost, levelDuration, orderMissing } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { isLandRank } from "../game/landRank";
-import { formatDuration, translate } from "../game/text";
+import { formatDuration, translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { LandRankHint } from "./LandRankHint";
 import { MissingHint } from "./MissingHint";
@@ -49,7 +49,7 @@ function actionLabel(queues: boolean, planned: number): TextKey {
 function OneBuildNote({ nextIn, lang }: { readonly nextIn: number; readonly lang: Lang }) {
   return (
     <p className="sheet-note" data-testid="sheet-one-build">
-      {translate(lang, "queue.one").replace("{t}", formatDuration(nextIn, lang))}
+      {fillText(translate(lang, "queue.one"), { t: formatDuration(nextIn, lang) })}
     </p>
   );
 }
@@ -94,10 +94,9 @@ export function SheetOffer(props: Props) {
       {capped && (
         <p className="storage-hint" data-testid="sheet-needs-nucleus">
           <span>
-            {t("nucleus.needed").replace(
-              "{n}",
-              String(toLevel - (id === "vacuole" ? BALANCE.nucleusRule.storageAhead : 0)),
-            )}
+            {fillText(t("nucleus.needed"), {
+              n: String(toLevel - (id === "vacuole" ? BALANCE.nucleusRule.storageAhead : 0)),
+            })}
           </span>
           <button
             type="button"

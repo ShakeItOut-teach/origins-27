@@ -3,7 +3,7 @@ import type { SlidePanel } from "../game/nucleusMenu";
 import type { Movable } from "../game/slideLayout";
 import { STAINS, stainOf, withWash } from "../game/slideLook";
 import type { SlideLook } from "../game/slideLook";
-import { translate } from "../game/text";
+import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { GlyphClose } from "./GlyphClose";
 import type { PigmentPicker } from "./PigmentPicker";
@@ -45,7 +45,7 @@ export function SlideTools({ lang, look, panel, picked, onLook, onClose, Picker 
         <div className="slide-panel">
           <Picker
             lang={lang}
-            title={t("slide.colorOf").replace("{o}", t(`organelle.${picked}.name`))}
+            title={fillText(t("slide.colorOf"), { o: t(`organelle.${picked}.name`) })}
             picked={look.wash[picked] ?? null}
             onPick={(pigment) => {
               onLook(withWash(look, picked, pigment));

@@ -19,7 +19,7 @@ import {
   missingText,
 } from "../game/cutText";
 import { signed } from "../game/facts";
-import { formatCount, translate } from "../game/text";
+import { formatCount, translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 import type { PartyPick } from "./PartyPicker";
@@ -147,7 +147,7 @@ function ForecastBubble(props: {
 }) {
   const { fight, lang } = props;
   const verdict = bubbleVerdict(fight, props.pick.party);
-  const gain = translate(lang, "cut.fore.percent").replace("{n}", String(fight.bubble.percent));
+  const gain = fillText(translate(lang, "cut.fore.percent"), { n: String(fight.bubble.percent) });
   return (
     <p className="forecast-bubble" data-testid="forecast-bubble">
       <span className="voice-only">{bubbleVoice(gain, verdict, lang)}</span>
@@ -180,14 +180,13 @@ function ForecastNeed({ missing, lang }: { readonly missing: Shortfall; readonly
   );
 }
 
-/** Le verdict en icône, et sa marge signée quand elle se connaît ; rien pour un groupe vide. */
+/** Le verdict en icône, et sa marge signée quand elle se connaît ; un groupe vide a la sienne. */
 function ForecastVerdict(props: {
   readonly verdict: Verdict | "empty";
   readonly margin: number | null;
   readonly lang: Lang;
 }) {
   const icon = FORECAST_ICONS[props.verdict];
-  if (icon === null) return null;
   return (
     <p className="forecast-verdict" aria-hidden="true" data-testid="forecast-verdict">
       <LineIcon name={icon} />

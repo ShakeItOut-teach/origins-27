@@ -1,7 +1,14 @@
 import type { PlayerState } from "@o27/core";
 import type { HeroId, TextKey } from "@o27/data";
 import { useMemo } from "react";
-import { cellsFact, collectionFact, heroLegend, levelFact, slotFact } from "../game/heroFacts";
+import {
+  cellsFact,
+  collectionFact,
+  countOf,
+  heroLegend,
+  levelFact,
+  slotFact,
+} from "../game/heroFacts";
 import type { Fact } from "../game/facts";
 import {
   cellsProgress,
@@ -120,11 +127,7 @@ export function HeroCollection(props: Props) {
           <h3 className={`hero-caps hero-shelf-head rarity-${shelf.rarity}`}>
             <i className={`hero-dot rarity-${shelf.rarity}`} aria-hidden />
             {rarityName(lang, shelf.rarity)}
-            <span>
-              {t("hero.progress")
-                .replace("{n}", String(shelf.found))
-                .replace("{max}", String(shelf.heroes.length))}
-            </span>
+            <span>{countOf(lang, shelf.found, shelf.heroes.length)}</span>
           </h3>
           <ul className="hero-grid">
             {shelf.heroes.map((hero) => (

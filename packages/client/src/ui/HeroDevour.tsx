@@ -4,7 +4,7 @@ import { HERO_SLOTS } from "@o27/data";
 import type { HeroId, Order, TextKey } from "@o27/data";
 import { devourFact, levelFact, slotBonusFact } from "../game/heroFacts";
 import { heroName, preyFor, slotOf } from "../game/heroView";
-import { translate } from "../game/text";
+import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { GoMark } from "./GoMark";
@@ -106,7 +106,7 @@ export function DevourPreview(
       <p className="hero-refusal" role="alert">
         <LineIcon name="warning" size={20} />
         <span>
-          <span>{t("hero.devourWarn").replace("{name}", heroName(lang, eaten))}</span>
+          <span>{fillText(t("hero.devourWarn"), { name: heroName(lang, eaten) })}</span>
           <span>{t("hero.devourCellsKept")}</span>
           {slotOf(heroes, eaten) !== null && <span>{t("hero.devourFreesSlot")}</span>}
         </span>
@@ -124,7 +124,7 @@ export function DevourPreview(
           }}
         >
           <LineIcon name="devour" size={20} />
-          {t("hero.devourConfirm").replace("{name}", heroName(lang, eaten))}
+          {fillText(t("hero.devourConfirm"), { name: heroName(lang, eaten) })}
         </button>
       </div>
     </>

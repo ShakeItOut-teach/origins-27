@@ -44,8 +44,8 @@ const ARROWS = "ArrowLeft ArrowRight ArrowUp ArrowDown";
 /** Ce que dit l'organite à voix haute : son nom et son niveau, ou qu'il est à construire. */
 function named(lang: Lang, slot: SlotLook): string {
   const name = translate(lang, `organelle.${slot.id}.name`);
-  if (slot.level === 0) return translate(lang, "slide.organelleNew").replace("{o}", name);
-  return translate(lang, "slide.organelle").replace("{o}", name).replace("{n}", String(slot.level));
+  if (slot.level === 0) return fillText(translate(lang, "slide.organelleNew"), { o: name });
+  return fillText(translate(lang, "slide.organelle"), { o: name, n: String(slot.level) });
 }
 
 /** Et, s'il en a, ses chantiers en file : l'icône de la lame le montre, la voix le dit. */

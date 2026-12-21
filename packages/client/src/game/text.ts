@@ -69,15 +69,15 @@ export function formatShort(micro: number, lang: Lang): string {
     });
   if (whole < 10_000) return whole.toLocaleString(locale);
   if (whole < 1_000_000)
-    return translate(lang, "amount.thousands").replace("{n}", cut(whole / 1000));
-  return translate(lang, "amount.millions").replace("{n}", cut(whole / 1_000_000));
+    return fillText(translate(lang, "amount.thousands"), { n: cut(whole / 1000) });
+  return fillText(translate(lang, "amount.millions"), { n: cut(whole / 1_000_000) });
 }
 
 /** Une quantité signée : « +12 » gagné, « −3 » perdu ; moins d'une unité, « 0 », sans signe. */
 export function formatSigned(micro: number, lang: Lang): string {
   const whole = formatAmount(Math.abs(micro), lang);
   if (Math.abs(micro) < MICRO) return whole;
-  return translate(lang, micro > 0 ? "amount.plus" : "amount.minus").replace("{n}", whole);
+  return fillText(translate(lang, micro > 0 ? "amount.plus" : "amount.minus"), { n: whole });
 }
 
 /** Les formes d'un rang, selon la règle des ordinaux de la langue (Intl.PluralRules). */
@@ -95,7 +95,7 @@ const ORDINALS: Readonly<Record<string, TextKey>> = {
 export function formatOrdinal(place: number, lang: Lang): string {
   const rule = new Intl.PluralRules(lang === "fr" ? "fr-FR" : "en-GB", { type: "ordinal" });
   const key = ORDINALS[rule.select(place)] ?? "ordinal.other";
-  return translate(lang, key).replace("{n}", String(place));
+  return fillText(translate(lang, key), { n: String(place) });
 }
 
 /** La forme d'un nom ou d'un verbe pour ce nombre, selon la règle de pluriel de la langue. */
