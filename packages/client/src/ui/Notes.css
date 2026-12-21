@@ -1,6 +1,6 @@
 /*
  * Les notes du moment (un recrutement, une évolution finie, une proie rentrée…), rangées ensemble
- * dans `.notes` (App.tsx, ADR 0149). Ailleurs que sur la Cellule, au téléphone, elles restent à la
+ * dans `.notes` (ui/MomentNotes.tsx, ADR 0149). Ailleurs que sur la Cellule, au téléphone, elles restent à la
  * suite de la page ; sur un écran large, dans le bandeau de droite (`.hub`, theme/app.css).
  */
 .notes {

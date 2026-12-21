@@ -1,9 +1,12 @@
 import { createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { GENE_FAMILIES } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CellStage } from "./CellStage";
+import { MomentNotes } from "./MomentNotes";
+import type { Moments } from "./MomentNotes";
 
 /**
  * La page de la Cellule ne défile jamais (ADR 0149). Le propriétaire, le 20/12/2026 : « pas de
@@ -19,6 +22,10 @@ const player = (tier: number): PlayerState => ({
   tier,
 });
 const noop = (): void => undefined;
+const GENES = Object.fromEntries(GENE_FAMILIES.map((family) => [family, 0])) as Record<
+  (typeof GENE_FAMILIES)[number],
+  number
+>;
 const stage = (state: PlayerState, shown = true): string =>
   renderToStaticMarkup(
     createElement(CellStage, {
@@ -85,13 +92,7 @@ describe("la page de la Cellule tient dans l'écran, à tout palier (ADR 0149)",
     expect(markup).toContain(
       '<div class="cell-foot"><p class="lens-caption" data-testid="cell-caption">',
     );
-    // Le « ? » se charge à la demande (SlideParts) : il est rangé dans la même ligne.
-    const source = disk.readFileSync(new URL("./CellStage.tsx", import.meta.url), "utf8");
-    const foot = source.slice(
-      source.indexOf('className="cell-foot"'),
-      source.indexOf('className="cell-more"'),
-    );
-    expect(foot).toContain("<CellLegend");
+    // Le « ? » se charge à la demande (SlideParts) : CellStageLegend.test le voit rangé dans la ligne.
     expect(markup).toContain('class="slide-room is-here"');
   });
 
@@ -121,27 +122,45 @@ describe("la page de la Cellule tient dans l'écran, à tout palier (ADR 0149)",
   });
 
   it("chaque note du moment est rangée dans le conteneur des notes", () => {
-    const app = disk.readFileSync(new URL("../App.tsx", import.meta.url), "utf8");
-    const start = app.indexOf('<div className="notes">');
-    const end = app.indexOf("{/* Fin des notes du moment. */}");
-    expect(start).toBeGreaterThan(-1);
-    expect(end).toBeGreaterThan(start);
-    const inside = app.slice(start, end);
-    for (const note of [
-      "<DoneNote",
+    const state = player(4);
+    const moments: Moments = {
+      doneNote: { kind: "rank", rank: 2 },
+      starved: 3,
+      contestRank: 1,
+      landed: 2,
+      enlisted: { banner: "aby", auto: false },
+      beastNote: { repelled: false, sugar: 1, bricks: 1, proteins: 1, troopsLost: 1 },
+      tamed: true,
+      huntNote: { won: true, gained: 1, losses: 0 },
+      loss: { resource: "sugar", amount: 1 },
+    };
+    const close = Object.fromEntries(Object.keys(moments).map((key) => [key, noop])) as Record<
+      keyof Moments,
+      () => void
+    >;
+    const html = renderToStaticMarkup(
+      createElement(MomentNotes, {
+        lang: "fr",
+        state: { ...state, companion: { species: 0, genes: GENES } },
+        moments,
+        close,
+      }),
+    );
+    // Un seul conteneur, qui s'ouvre au début et se ferme à la fin : chaque note est dedans.
+    expect(html.startsWith('<div class="notes">')).toBe(true);
+    expect(html.endsWith("</div>")).toBe(true);
+    for (const id of [
+      "rank-note",
       "starve-note",
       "contest-note",
-      "<ApexNote",
+      "apex-note",
       "alliance-note",
       "leviathan-note",
       "companion-note",
       "hunt-note",
-      "<LossNote",
+      "loss",
     ]) {
-      expect(inside).toContain(note);
+      expect(html).toContain(`data-testid="${id}"`);
     }
-    // Ailleurs dans la page, aucune note ne reste dans le fil.
-    const outside = app.slice(0, start) + app.slice(end);
-    expect(outside).not.toMatch(/className=\{?[`"]loss/);
   });
 });

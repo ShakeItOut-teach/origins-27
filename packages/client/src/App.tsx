@@ -13,18 +13,16 @@ import {
   netRate,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, RESOURCE_IDS } from "@o27/data";
-import type { BannerId, Order, OrganelleId, ResourceId, TextKey } from "@o27/data";
+import { BALANCE } from "@o27/data";
+import type { Order, OrganelleId, ResourceId, TextKey } from "@o27/data";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { GainFlights } from "./ui/GainFlights";
 import { ApexAnnounce } from "./ui/ApexAnnounce";
 import { geneRowReady, useFirstRowChoice } from "./game/geneWindow";
 import { Dialog } from "./ui/Dialog";
-import { LossNote } from "./ui/LossNote";
-import { MomentNote } from "./ui/MomentNote";
-import { DoneNote } from "./ui/DoneNote";
+import { MomentNotes } from "./ui/MomentNotes";
+import type { Moments } from "./ui/MomentNotes";
 import { doneNoteOf } from "./game/doneNote";
-import type { DoneNote as Done } from "./game/doneNote";
 import type { Account } from "./game/api";
 import type { Community } from "./game/community";
 import type { Installer } from "./game/visit";
@@ -32,7 +30,6 @@ import type { GameStore } from "./game/store";
 import {
   fillText,
   formatDuration,
-  formatSigned,
   saveScience,
   savedScience,
   setScience,
@@ -40,7 +37,6 @@ import {
 } from "./game/text";
 import type { Lang } from "./game/text";
 import { noteMove } from "./game/noteMove";
-import { strikeNoteKey } from "./game/eventNames";
 import { ALARM_FLASH_MS, screenAlarm } from "./game/attack";
 import {
   moveTo,
@@ -62,8 +58,6 @@ import type { ResearchPart } from "./game/research";
 import { isVisible } from "./game/unlock";
 import { NucleusPart } from "./ui/NucleusPart";
 import { AccountSheet } from "./ui/AccountSheet";
-import { ApexNote } from "./ui/ApexNote";
-import { bannerLabel } from "./game/banner";
 import { BattleWindow } from "./ui/BattleWindow";
 import type { BattleReport } from "./game/reportText";
 import { CellStage } from "./ui/CellStage";
@@ -72,7 +66,6 @@ import { BuildingNote, SheetLegend, SheetQueued } from "./ui/SlideParts";
 import { CellSlots } from "./ui/CellSlots";
 import { canAfford } from "./game/afford";
 import { OrganelleOpener } from "./game/organelleOpener";
-import { ResourceIcon } from "./ui/icons";
 import { Arrival, MapView, MutationChoice } from "./ui/OnDemandViews";
 import { useArrival } from "./game/useArrival";
 import { CellLive } from "./ui/CellLive";
@@ -83,7 +76,6 @@ import { sheetShownFor } from "./game/sheetLegend";
 import { queuedLevels } from "./game/cellFacts";
 import { sheetOffer } from "./game/sheetOffer";
 import { SheetOffer } from "./ui/SheetOffer";
-import { companionName } from "./ui/CompanionPanel";
 import { AdvancedSheet, ordinaryPathDone } from "./ui/AdvancedSheet";
 import { LexiconSheet } from "./ui/LexiconSheet";
 import { RaidBubble } from "./ui/RaidBubble";
@@ -138,7 +130,7 @@ export function App({
   const [stockFresh, setStockFresh] = useState(0);
   const questsTab = useRef<HTMLButtonElement>(null);
   /** Butin perdu au dernier retour, faute de place : on le dit, une fois. */
-  const [loss, setLoss] = useState<{ resource: ResourceId; amount: number } | null>(null);
+  const [loss, setLoss] = useState<Moments["loss"]>(null);
   const [tamed, setTamed] = useState(false);
   /** Le rapport de combat ouvert en page entière. */
   const [battle, setBattle] = useState<BattleReport | null>(null);
@@ -154,17 +146,11 @@ export function App({
   /** Instant de la dernière attaque subie : l'écran rougit quelques secondes. */
   const [hitAt, setHitAt] = useState(0);
   /** La bannière qui vient d'accueillir le joueur, et s'il a été recruté d'office. */
-  const [enlisted, setEnlisted] = useState<{ banner: BannerId; auto: boolean } | null>(null);
+  const [enlisted, setEnlisted] = useState<Moments["enlisted"]>(null);
   /** La dernière frappe du Léviathan : repoussée, ou ce qu'elle a coûté. */
-  const [beastNote, setBeastNote] = useState<{
-    repelled: boolean;
-    sugar: number;
-    bricks: number;
-    proteins: number;
-    troopsLost: number;
-  } | null>(null);
+  const [beastNote, setBeastNote] = useState<Moments["beastNote"]>(null);
   /** La dernière recherche achevée (évolution, niveau de cellules filles) : dite une fois. */
-  const [doneNote, setDoneNote] = useState<Done | null>(null);
+  const [doneNote, setDoneNote] = useState<Moments["doneNote"]>(null);
   /** Cellules filles mortes de faim depuis la dernière note. */
   const [starved, setStarved] = useState(0);
   /** Dernière récompense de ligue reçue. */
@@ -174,11 +160,7 @@ export function App({
   setScience(science);
   /** Contenu du dernier coffre ouvert. */
   /** Résultat de la dernière chasse rentrée. */
-  const [huntNote, setHuntNote] = useState<{
-    won: boolean;
-    gained: number;
-    losses: number;
-  } | null>(null);
+  const [huntNote, setHuntNote] = useState<Moments["huntNote"]>(null);
   const state = useSyncExternalStore(store.subscribe, store.getState);
   /** Le coffre que le joueur est en train d'ouvrir, et sa scène. */
   const { opening, present, overlay: chestOverlay } = useChestOpening(store, state, lang);
@@ -625,129 +607,49 @@ export function App({
 
         {/* Les nouvelles du moment : en bandeau à droite sur ordinateur ; au téléphone, chacune à sa place. */}
         <div className="hub">
-          {/* Les notes du moment, ensemble : elles flottent sur la Cellule au téléphone, dans le
-              bandeau de droite sur un écran large (ui/Notes.css, ADR 0149). */}
-          <div className="notes">
-            {doneNote !== null && (
-              <DoneNote
-                note={doneNote}
-                lang={lang}
-                onClose={() => {
-                  setDoneNote(null);
-                }}
-              />
-            )}
-            {starved > 0 && (
-              <MomentNote
-                {...{ lang, testId: "starve-note", good: false, title: t("starve.title") }}
-                onClose={() => {
-                  setStarved(0);
-                }}
-              >
-                <span>{fillText(t("fact.amount"), { what: t("starve.text"), n: starved })}</span>
-              </MomentNote>
-            )}
-            {contestRank !== null && (
-              <MomentNote
-                {...{ lang, testId: "contest-note", good: true, title: t("contest.ended") }}
-                onClose={() => {
-                  setContestRank(null);
-                }}
-              >
-                <span>{fillText(t("contest.endedRank"), { n: String(contestRank) })}</span>
-              </MomentNote>
-            )}
-            {landed !== null && (
-              <ApexNote
-                lang={lang}
-                place={landed}
-                onClose={() => {
-                  setLanded(null);
-                }}
-              />
-            )}
-            {enlisted !== null && (
-              <MomentNote
-                {...{ lang, testId: "alliance-note", good: true }}
-                title={enlisted.auto ? t("alliance.recruited") : t("alliance.joined")}
-                onClose={() => {
-                  setEnlisted(null);
-                }}
-              >
-                <span>{bannerLabel(lang, enlisted.banner)}</span>
-              </MomentNote>
-            )}
-            {beastNote !== null && (
-              <MomentNote
-                {...{ lang, testId: "leviathan-note", good: beastNote.repelled }}
-                title={t(strikeNoteKey(state, beastNote.repelled))}
-                onClose={() => {
-                  setBeastNote(null);
-                }}
-              >
-                {!beastNote.repelled && (
-                  <span className="chest-loot">
-                    {RESOURCE_IDS.map((id) => (
-                      <span key={id}>
-                        <ResourceIcon id={id} />
-                        {formatSigned(-beastNote[id], lang)}
-                      </span>
-                    ))}
-                    <span>
-                      {fillText(t("fact.amount"), {
-                        what: t("hunt.losses"),
-                        n: beastNote.troopsLost,
-                      })}
-                    </span>
-                  </span>
-                )}
-              </MomentNote>
-            )}
-            {tamed && state.companion !== null && (
-              <MomentNote
-                {...{ lang, testId: "companion-note", good: true, title: t("companion.tamed") }}
-                onClose={() => {
-                  setTamed(false);
-                }}
-              >
-                <span>{companionName(lang, state.companion)}</span>
-              </MomentNote>
-            )}
-            {huntNote !== null && (
-              <MomentNote
-                {...{ lang, testId: "hunt-note", good: huntNote.won }}
-                title={
-                  <>
-                    {huntNote.won ? t("hunt.won") : t("hunt.lost")}
-                    {huntNote.won && huntNote.gained > 0 && (
-                      <>
-                        {" · "}
-                        <ResourceIcon id="proteins" />
-                        {formatSigned(huntNote.gained, lang)}
-                      </>
-                    )}
-                  </>
-                }
-                onClose={() => {
-                  setHuntNote(null);
-                }}
-              >
-                <span>
-                  {fillText(t("fact.amount"), { what: t("hunt.losses"), n: huntNote.losses })}
-                </span>
-              </MomentNote>
-            )}
-            {loss !== null && (
-              <LossNote
-                loss={loss}
-                lang={lang}
-                onClose={() => {
-                  setLoss(null);
-                }}
-              />
-            )}
-          </div>
-          {/* Fin des notes du moment. */}
+          <MomentNotes
+            {...{ lang, state }}
+            moments={{
+              doneNote,
+              starved,
+              contestRank,
+              landed,
+              enlisted,
+              beastNote,
+              tamed,
+              huntNote,
+              loss,
+            }}
+            close={{
+              doneNote: () => {
+                setDoneNote(null);
+              },
+              starved: () => {
+                setStarved(0);
+              },
+              contestRank: () => {
+                setContestRank(null);
+              },
+              landed: () => {
+                setLanded(null);
+              },
+              enlisted: () => {
+                setEnlisted(null);
+              },
+              beastNote: () => {
+                setBeastNote(null);
+              },
+              tamed: () => {
+                setTamed(false);
+              },
+              huntNote: () => {
+                setHuntNote(null);
+              },
+              loss: () => {
+                setLoss(null);
+              },
+            }}
+          />
 
           {chestOverlay}
 
