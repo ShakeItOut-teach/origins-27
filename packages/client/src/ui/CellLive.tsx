@@ -40,8 +40,9 @@ export function CellLive({ state, creature, label, onTap, lang }: Props) {
   return (
     <div
       className={`cell-live${shivering ? " is-shivering" : ""}`}
-      onAnimationEnd={() => {
-        setShivering(false);
+      onAnimationEnd={(event) => {
+        // Seul son frisson le finit : le fondu d'un enfant (la planche fixe) ne le coupe pas.
+        if (event.animationName === "cell-shiver") setShivering(false);
       }}
     >
       <CellCanvas

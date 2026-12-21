@@ -1,7 +1,8 @@
 /*
  * Le menu du noyau (ADR 0137, 0140), chargé à la demande (règle F-15) : un panneau de la nuit posé
  * sous le noyau, qui flotte au-dessus de la page (`--float`, G-47) ; ses entrées sont des lignes
- * séparées d'un filet (G-46, G-49). Rien d'autre : ni titre, ni icône.
+ * séparées d'un filet (G-46, G-49), des boutons discrets (`button-quiet`, G-10) au texte de 15 px
+ * (G-11). Rien d'autre : ni titre, ni icône.
  */
 .nucleus-menu {
   position: fixed;
@@ -31,7 +32,7 @@
   color: var(--text);
   font-family: var(--font-text);
   font-weight: 400;
-  font-size: var(--font-size-4);
+  font-size: var(--font-size-3);
   text-align: left;
   cursor: pointer;
 }

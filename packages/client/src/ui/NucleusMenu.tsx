@@ -11,7 +11,7 @@ import "./NucleusMenu.css";
 interface Props {
   readonly lang: Lang;
   readonly entries: readonly MenuEntry[];
-  /** Le bouton qui l'a ouvert : le menu se pose sous lui, et lui rend le focus à la fermeture. */
+  /** Le bouton qui l'a ouvert : le menu se pose sous lui, et lui rend le focus quand il se ferme. */
   readonly anchor: HTMLElement;
   readonly onChoose: (entry: MenuEntry) => void;
   readonly onClose: () => void;
@@ -27,9 +27,18 @@ const LABELS: Readonly<Record<MenuEntry, TextKey>> = {
 };
 
 /**
+ * Les entrées qui changent de vue : le noyau qui a ouvert le menu disparaît avec elle, le focus va
+ * au noyau de la vue qui s'ouvre (F-11). Les autres le rendent au noyau qui l'a ouvert.
+ */
+const FOCUS_AFTER: Partial<Readonly<Record<MenuEntry, string>>> = {
+  table: '[data-testid="table-nucleus"]',
+  slide: '[data-testid="slot-nucleus"]',
+};
+
+/**
  * Le petit menu du noyau (ADR 0137, 0140) : un panneau de la nuit posé sous le noyau, des entrées
- * en lignes séparées d'un filet. Il se ferme en touchant ailleurs, avec Échap ou Tab, et rend
- * alors le focus au noyau ; au clavier, les flèches passent d'une entrée à l'autre (rôle `menu`,
+ * en lignes séparées d'un filet. Il se ferme en touchant ailleurs, avec Échap ou Tab, ou par une
+ * entrée choisie, et rend alors le focus au noyau (celui de la vue ouverte, si elle change) ; au clavier, les flèches passent d'une entrée à l'autre (rôle `menu`,
  * règle F-11).
  */
 export function NucleusMenu({ lang, entries, anchor, onChoose, onClose }: Props) {
@@ -79,11 +88,17 @@ export function NucleusMenu({ lang, entries, anchor, onChoose, onClose }: Props)
           key={entry}
           type="button"
           role="menuitem"
-          className="nucleus-menu-item"
+          className="button-quiet nucleus-menu-item"
           data-testid={`nucleus-menu-${entry}`}
           onKeyDown={onKeyDown}
           onClick={() => {
             onChoose(entry);
+            // La vue choisie est posée à l'image suivante : le focus la suit.
+            const after = FOCUS_AFTER[entry];
+            requestAnimationFrame(() => {
+              const target = after === undefined ? anchor : document.querySelector(after);
+              if (target instanceof HTMLElement) target.focus();
+            });
           }}
         >
           {translate(lang, LABELS[entry])}
