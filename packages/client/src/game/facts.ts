@@ -3,8 +3,10 @@
  * une icône et son chiffre à l'écran, la phrase entière gardée pour les lecteurs d'écran. La
  * légende de l'écran se tire des faits qu'il montre : chaque icône vue y est nommée, aucune autre.
  */
+import type { Report } from "@o27/core";
+import { RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId, TextKey, TroopId } from "@o27/data";
-import { fillText, formatCount, translate } from "./text";
+import { fillText, formatAmount, formatCount, formatSigned, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Les icônes au trait d'un rapport (`ui/LineIcon.tsx`) : chacune dit un seul rôle (G-04). */
@@ -172,10 +174,8 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
 /** Les mots d'un écran pour une icône, quand le sens reste mais que la phrase change (G-04). */
 export type LegendWords = Partial<Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>>>;
 
-const RESOURCES: readonly string[] = ["sugar", "bricks", "proteins"];
-
 function isResource(name: FactLine): name is ResourceId {
-  return RESOURCES.includes(name);
+  return (RESOURCE_IDS as readonly string[]).includes(name);
 }
 
 /** Une ligne de la légende : l'icône (ou une pilule de niveau) et ce qu'elle veut dire. */
@@ -257,4 +257,40 @@ export function levelOf(lang: Lang, level: number, max: number): FactPart {
 /** « 12 % » : un pour cent, l'espace insécable venue des textes. */
 export function percent(lang: Lang, value: number): string {
   return fillText(translate(lang, "stats.percent"), { n: formatCount(value, lang) });
+}
+
+/** Ce rapport raconte-t-il une perte de réserves plutôt qu'un gain ? Une défense ou un Léviathan perdus. */
+export function isTaken(report: Pick<Report, "won" | "kind">): boolean {
+  return !report.won && (report.kind === "defense" || report.kind === "leviathan");
+}
+
+/** Chaque ressource gagnée (+) ou prise (−) par un rapport, à son signe (G-09) ; rien de vide. */
+export function lootValues(
+  lang: Lang,
+  report: Pick<Report, ResourceId>,
+  taken: boolean,
+): (readonly [ResourceId, string])[] {
+  return RESOURCE_IDS.filter((id) => report[id] > 0).map((id) => [
+    id,
+    formatSigned(taken ? -report[id] : report[id], lang),
+  ]);
+}
+
+/** Le butin en icônes : chaque ressource et sa valeur signée. */
+export function lootParts(
+  lang: Lang,
+  report: Pick<Report, ResourceId>,
+  taken: boolean,
+): FactPart[] {
+  return lootValues(lang, report, taken).map(([id, text]) => ({ icon: line(id), text }));
+}
+
+/** Ce que la réserve pleine a laissé (`lost`, en millionièmes) ; `null` : rien de laissé. */
+export function overflowFact(lang: Lang, lost: number): Fact | null {
+  if (lost <= 0) return null;
+  const amount = formatAmount(lost, lang);
+  return {
+    label: fillText(translate(lang, "story.return.overflow"), { n: amount }),
+    parts: [{ icon: line("full"), text: amount }],
+  };
 }

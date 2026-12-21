@@ -1,4 +1,4 @@
-import { DAY_MS, createPlayer, partyOf } from "@o27/core";
+import { DAY_MS, createPlayer, partyOf, takeLosses } from "@o27/core";
 import type { Battle, PlayerState, Report } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { battleDetail, detailIcons } from "./battleDetail";
@@ -282,5 +282,58 @@ describe("les rapports en icônes (ADR 0146, G-60)", () => {
       kind: "line",
       name: "cell",
     });
+  });
+});
+
+describe("le détail d'un combat : ce que le moteur a épargné et ce que la réserve a laissé", () => {
+  /**
+   * Une attaque de dix chasseuses à 30 % de pertes : le moteur en prend trois (`takeLosses`) ;
+   * `spared` : celles qu'un pouvoir militaire a épargnées.
+   */
+  function raidWith(spared: number): Battle {
+    const lost = takeLosses({ ...partyOf(), hunter: 10 }, 30, true).hunter - spared;
+    return {
+      mine: "attacker",
+      attacker: {
+        troops: [{ troop: "hunter", count: 10, each: 12, strong: false, lost }],
+        lines: [],
+        total: 120,
+        lossPercent: 30,
+      },
+      defender: { troops: [], lines: [], total: 50, lossPercent: null },
+      attackerWon: true,
+      kind: "soft",
+    };
+  }
+
+  it("un pouvoir qui épargne des cellules : la seconde ligne dit combien", () => {
+    const detail = battleDetail("fr", state(), report("raid", raidWith(2)));
+    const spared = detail.sides[0]?.losses[1];
+    expect(spared?.parts).toEqual([{ icon: { kind: "line", name: "spared" }, text: "2" }]);
+  });
+
+  it("sans pouvoir, aucune seconde ligne", () => {
+    const detail = battleDetail("fr", state(), report("raid", raidWith(0)));
+    expect(detail.sides[0]?.losses).toHaveLength(1);
+  });
+
+  it("toutes les réserves pleines : rien de gagné, mais la réserve pleine se dit", () => {
+    const kept = report("raid", raidWith(0), { lost: 4_000_000 });
+    const detail = battleDetail("fr", state(), kept);
+    expect(detail.loot).toBeNull();
+    expect(detail.overflow?.parts).toEqual([{ icon: { kind: "line", name: "full" }, text: "4" }]);
+    expect(reportGains("fr", kept).at(-1)).toEqual(detail.overflow);
+  });
+});
+
+describe("un espionnage complet d'une cellule sans cellules filles", () => {
+  it("montre l'icône des cellules filles et zéro, jamais une case vide", () => {
+    const spied: Report = {
+      ...report("spy", held),
+      spy: { level: 9, troops: partyOf() },
+    };
+    const troops = spyFacts("fr", spied).at(-1);
+    expect(troops?.parts).toEqual([{ icon: { kind: "line", name: "cells" }, text: "0" }]);
+    expect(troops?.label).toBe("Cellules filles\u00A0: 0.");
   });
 });

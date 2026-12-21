@@ -13,7 +13,6 @@ import {
   toCell,
   toPlane,
   tripPath,
-  zoneAtR,
 } from "./cutLayout";
 
 /** La mise en page de la coupe (ADR 0143) : l'océan déroulé autour de vous, sans changer une règle. */
@@ -77,7 +76,12 @@ describe("les zones de la coupe", () => {
 
   it("chaque zone de la coupe est celle du moteur à cette distance du centre", () => {
     const bands = cutBands(ocean, 1, 10);
-    for (const r of [5, 30, 70, 100, 130]) expect(zoneAtR(bands, r)).toBe(zoneAt(r, 0));
+    for (const band of bands) {
+      // Juste après son bord intérieur, au milieu et juste avant son bord extérieur.
+      for (const r of [band.rFrom + 0.01, (band.rFrom + band.rTo) / 2, band.rTo - 0.01]) {
+        expect(zoneAt(r, 0), `zone ${String(band.zone)} à ${String(r)}`).toBe(band.zone);
+      }
+    }
   });
 
   it("avant l'océan, la goutte n'est que votre zone, un peu de chaque côté de vous", () => {

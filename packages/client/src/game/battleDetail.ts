@@ -3,18 +3,27 @@
  * de chaque camp, ses cellules filles, ce qui s'ajoute à sa force, ses pertes, le butin. Chaque
  * chiffre de la fiche d'avant y reste ; chaque phrase devient le nom dit à voix haute.
  */
-import { onLand, rivalName } from "@o27/core";
+import { onLand } from "@o27/core";
 import type { Battle, BattleLine, BattleSide, PlayerState, Report } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey, TroopId } from "@o27/data";
 import { battleRuleNumbers } from "./battleRules";
 import { landWordKey } from "./eventNames";
-import { WALL, factIcons, line, percent, signed, troopIcon } from "./facts";
+import {
+  WALL,
+  factIcons,
+  isTaken,
+  line,
+  lootParts,
+  overflowFact,
+  percent,
+  signed,
+  troopIcon,
+} from "./facts";
+import { nameOf as reportName } from "./reportText";
 import type { Fact, FactIcon, FactLine, FactPart } from "./facts";
-import { fillText, formatAmount, formatCount, formatSigned, localeOf, translate } from "./text";
+import { fillText, formatCount, localeOf, translate } from "./text";
 import type { Lang } from "./text";
-
-const RESOURCES = ["sugar", "bricks", "proteins"] as const;
 
 /** Une sorte de cellule fille d'un camp, sur une ligne du tableau. */
 export interface DetailTroop {
@@ -205,31 +214,21 @@ function sideOf(
   };
 }
 
-function lootFacts(ctx: Ctx, report: Report, taken: boolean): Pick<Detail, "loot" | "overflow"> {
-  const { t } = ctx;
-  const found = RESOURCES.filter((id) => report[id] > 0);
+/**
+ * Le butin gagné ou pris, et ce que la réserve pleine a laissé : ce fait-là se dit même quand rien
+ * n'a été gagné (toutes les réserves pleines), comme sur la ligne des Récits.
+ */
+function lootFacts(ctx: Ctx, report: Report): Pick<Detail, "loot" | "overflow"> {
+  const taken = isTaken(report);
+  const found = lootParts(ctx.lang, report, taken);
   const loot: Fact | null =
     found.length === 0
       ? null
       : {
-          label: t(taken ? "battle.loot.taken" : "battle.loot.gained"),
-          parts: [
-            { icon: line("loot") },
-            ...found.map((id) => ({
-              icon: line(id),
-              text: formatSigned(taken ? -report[id] : report[id], ctx.lang),
-            })),
-          ],
+          label: ctx.t(taken ? "battle.loot.taken" : "battle.loot.gained"),
+          parts: [{ icon: line("loot") }, ...found],
         };
-  const amount = formatAmount(report.lost, ctx.lang);
-  const overflow: Fact | null =
-    found.length > 0 && report.lost > 0
-      ? {
-          label: fillText(t("story.return.overflow"), { n: amount }),
-          parts: [{ icon: line("full"), text: amount }],
-        }
-      : null;
-  return { loot, overflow };
+  return { loot, overflow: overflowFact(ctx.lang, report.lost) };
 }
 
 /** Le détail d'un combat. `names` : les noms des deux camps d'un combat entre deux autres humains. */
@@ -245,7 +244,7 @@ export function battleDetail(
   const battle = report.battle;
   const attack = battle.attacker.total;
   const attackShare = Math.round((100 * attack) / Math.max(1, attack + battle.defender.total));
-  const foeName = rivalName(state, report.who) || t("reports.someone");
+  const foeName = reportName(lang, state, report) ?? t("reports.someone");
   const nameOf = (id: "attacker" | "defender"): string =>
     names !== undefined ? names[id] : id === battle.mine ? t("battle.you") : foeName;
   const shareFact = (id: "attacker" | "defender", part: number): Fact => {
@@ -262,7 +261,7 @@ export function battleDetail(
     share: [shareFact("attacker", attackShare), shareFact("defender", 100 - attackShare)],
     attackShare,
     sides: ids.map((id) => sideOf(ctx, battle, id, nameOf(id), names !== undefined)),
-    ...lootFacts(ctx, report, !report.won && battle.mine !== "attacker"),
+    ...lootFacts(ctx, report),
     simulated: ids.some((id) => battle[id].troops.length === 0 && id !== battle.mine),
   };
 }

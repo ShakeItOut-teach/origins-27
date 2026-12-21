@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { reportTitle } from "./reportText";
 import type { BattleReport } from "./reportText";
 import { foeOf } from "./journal";
-import { spyLines } from "./spyText";
+import { spyFacts } from "./spyText";
 import { storyOf } from "./story";
 import { storyLines } from "./storyText";
 import { translate } from "./text";
@@ -18,6 +18,10 @@ import type { Lang } from "./text";
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 9 * DAY_MS;
 const NBSP = String.fromCharCode(0xa0);
+
+/** Ce qu'entend un lecteur d'écran d'un espionnage : la phrase de chaque fait. */
+const spyLines = (lang: Lang, report: Report): string[] =>
+  spyFacts(lang, report).map((fact) => fact.label);
 const LIMULE = { hero: "heros-limule", level: 3, stars: 1, percent: 4 } as const;
 const HELICOPRION = { hero: "heros-helicoprion", level: 2, stars: 0, percent: 6 } as const;
 

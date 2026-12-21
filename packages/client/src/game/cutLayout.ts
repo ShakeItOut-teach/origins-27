@@ -114,12 +114,6 @@ export function cutBands(frame: PlaneFrame, mine: number, day: number): CutBand[
   return bands;
 }
 
-/** La zone à cette distance du centre. */
-export function zoneAtR(bands: readonly CutBand[], r: number): number {
-  const band = bands.find((entry) => r >= entry.rFrom && r < entry.rTo);
-  return band?.zone ?? bands[bands.length - 1]?.zone ?? 0;
-}
-
 /**
  * L'écart, en cases, qu'une cible laisse autour d'elle : plus large de côté, où son étiquette
  * déborde, qu'en hauteur. Avec les reculs de `cutZoom.ts`, deux gravures (et deux noms, de près)

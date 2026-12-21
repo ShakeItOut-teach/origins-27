@@ -8,6 +8,7 @@ import { battleAdvice, humansBySlot, seasonDay, seenOrganisms, visibleRivals } f
 import type { Battle, BattleSide, BattleTroop, PlayerState, Report } from "@o27/core";
 import type { PreyKind, ReportKind, TroopId } from "@o27/data";
 import { hasBattle } from "./reportText";
+import { romanRank } from "./roman";
 import type { BattleReport } from "./reportText";
 
 /** De quel côté le joueur a vécu le combat. */
@@ -77,6 +78,9 @@ const SIDES: Partial<Record<ReportKind, StorySide>> = {
   leviathan: "defense",
   escort: "escort",
 };
+
+/** Combien de sortes de cellules filles un récit nomme et montre : les plus nombreuses. */
+export const STORY_TROOPS = 3;
 
 /** Les images de chaque récit, dans l'ordre. */
 const STEPS: Readonly<Record<StorySide, readonly StoryStep[]>> = {
@@ -167,6 +171,14 @@ export function storyFoe(state: PlayerState, report: Report, battle: Battle): St
 }
 
 /**
+ * L'assaillant d'un allié défendu : le rapport ne garde que l'allié (`who`), jamais celui qui
+ * attaquait. Un portrait neutre, plutôt que celui de l'allié.
+ */
+function escortFoe(report: Report): StoryFoe {
+  return { seed: report.kind, hue: null, camp: "pve", prey: null };
+}
+
+/**
  * Le rapport du joueur lui-même pour ce combat, s'il le garde : seul lui sait le butin et les
  * pertes. Un combat lu dans le fil de l'alliance n'en a pas ; il ne se raconte pas, il se lit
  * en entier (ADR 0144), pour ne jamais dire « sans butin » d'un combat dont on ignore le butin.
@@ -182,32 +194,34 @@ export function ownReport(state: PlayerState, report: Report): BattleReport | nu
 export function storyOf(state: PlayerState, report: Report, battle: Battle): Story {
   const side = storySide(report, battle);
   const advice = battleAdvice(battle);
-  // Des renforts : c'est l'allié qui tient ou qui cède, comme le dit le rapport.
-  const won = side === "escort" ? report.won : advice.won;
+  // Des renforts : c'est l'allié qui tient ou qui cède, comme le dit le rapport. Le camp défendu
+  // est le sien : ses cellules, sa Paroi et ses pertes ne sont pas celles du joueur, et le rapport
+  // ne garde que les pertes du joueur (report.troops), pas les sortes qu'il a envoyées.
+  const escort = side === "escort";
+  const won = escort ? report.won : advice.won;
   const mine = battle.mine === "attacker" ? battle.attacker : battle.defender;
   const theirs = battle.mine === "attacker" ? battle.defender : battle.attacker;
   return {
     side,
     won,
     steps: STEPS[side],
-    mine: byCount(mine.troops),
+    mine: escort ? [] : byCount(mine.troops),
     theirs: byCount(theirs.troops),
     ours: mine.total,
     foes: theirs.total,
     attack: battle.attacker.total,
     defense: battle.defender.total,
     decisive: decisiveOf(battle, won),
-    wall: wallOf(battle, won),
+    wall: escort ? null : wallOf(battle, won),
     ...heroesOf(side, battle),
-    lost: mine.troops.reduce((sum, entry) => sum + entry.lost, 0),
-    foe: storyFoe(state, report, battle),
+    lost: escort ? report.troops : mine.troops.reduce((sum, entry) => sum + entry.lost, 0),
+    foe: escort ? escortFoe(report) : storyFoe(state, report, battle),
   };
 }
 
 /** « Pl. I » à « Pl. IV » : le numéro de l'image, en chiffres romains, comme une planche. */
 export function plateNumber(index: number): string {
-  const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
-  return ROMAN[index] ?? String(index + 1);
+  return romanRank(index);
 }
 
 /** L'image suivante ou précédente, sans sortir du récit. */

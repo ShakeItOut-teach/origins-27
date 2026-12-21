@@ -14,7 +14,7 @@ import {
   storyOf,
   storySide,
 } from "./story";
-import { lostCells, storyLines, troopList } from "./storyText";
+import { lostCells, storyLines, troopsSaid } from "./storyText";
 
 /** Le récit d'un combat (ADR 0144) : quatre images tirées du seul rapport, aucune invention. */
 const SEASON = 1_800_000_000_000;
@@ -177,6 +177,30 @@ describe("le récit d'un combat", () => {
     expect(storyLines("fr", state(), escort, story, "after")[0]).toBe("Votre allié a été pillé.");
   });
 
+  it("des renforts : le récit dit les pertes du joueur, jamais les cellules ni la Paroi de l'allié", () => {
+    const ally: Battle = {
+      ...defenseHeld,
+      defender: {
+        troops: [{ troop: "carrier", count: 10, each: 10, strong: false, lost: 2 }],
+        lines: [{ key: "wall", value: 24, percent: 0 }],
+        total: 124,
+        lossPercent: 20,
+      },
+    };
+    const escort = report("escort", ally, { troops: 1, who: "o:3" });
+    const story = storyOf(state(), escort, ally);
+    expect(story.mine).toEqual([]);
+    expect(story.wall).toBeNull();
+    expect(story.lost).toBe(1);
+    expect(story.foe.hue).toBeNull();
+    expect(storyLines("fr", state(), escort, story, "after")).toContain(lostCells("fr", 1));
+    expect(storyLines("fr", state(), escort, story, "approach").join(" ")).not.toMatch(
+      /Noctiluque/,
+    );
+    const key = storyLines("fr", state(), escort, story, "key").join(" ");
+    expect(key).not.toMatch(/maison|Paroi|membrane/);
+  });
+
   it("une défaite dit ce qui aurait suffi, sans jamais parler de chance", () => {
     const lost: Battle = {
       ...raidWon,
@@ -290,24 +314,24 @@ describe("le récit d'un combat", () => {
 
   it("les planches se numérotent en chiffres romains, et on ne sort pas du récit", () => {
     expect([0, 1, 2, 3].map(plateNumber)).toEqual(["I", "II", "III", "IV"]);
-    expect(plateNumber(9)).toBe("10");
+    expect(plateNumber(9)).toBe("X");
     expect(stepAt(-1, 4)).toBe(0);
     expect(stepAt(7, 4)).toBe(3);
   });
 
   it("au plus trois sortes nommées, et la sorte et l'heure en tête", () => {
-    expect(troopList("fr", [])).toBe("");
-    expect(troopList("fr", raidWon.defender.troops)).toBe("");
+    expect(troopsSaid("fr", [])).toBe("");
+    expect(troopsSaid("fr", raidWon.defender.troops)).toBe("");
     // Trois sortes : la virgule, le « et » et le point viennent des textes (F-07).
     const three = [
       { troop: "hunter", count: 4, each: 12, strong: false, lost: 0 },
       { troop: "carrier", count: 2, each: 9, strong: false, lost: 0 },
       { troop: "armored", count: 1, each: 20, strong: false, lost: 0 },
     ] as const;
-    expect(troopList("fr", three)).toBe(
+    expect(troopsSaid("fr", three)).toBe(
       `Phagocyte${NBSP}: 4, Noctiluque${NBSP}: 2 et Dinoflagellé cuirassé${NBSP}: 1`,
     );
-    expect(troopList("en", three)).toBe(
+    expect(troopsSaid("en", three)).toBe(
       "Phagocyte: 4, Noctiluca: 2 and Armoured dinoflagellate: 1",
     );
   });

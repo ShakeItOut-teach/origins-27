@@ -15,10 +15,9 @@ import type { Lang } from "./text";
 
 export interface BattleKey {
   readonly key: string;
-  readonly tips: readonly string[];
   /** L'écart, à l'écran : votre avance (+), ou ce qui vous manquait (−), et sa part en raid gagné. */
   readonly gap: readonly FactPart[];
-  /** Les mêmes conseils que `tips`, en faits : leur phrase, et leurs icônes. */
+  /** Les conseils, en faits : leur phrase, et leurs icônes. */
   readonly facts: readonly Fact[];
 }
 
@@ -70,5 +69,5 @@ export function battleKey(lang: Lang, battle: Battle, t: (key: TextKey) => strin
       ],
     });
   }
-  return { key, tips: facts.map((fact) => fact.label), gap, facts };
+  return { key, gap, facts };
 }

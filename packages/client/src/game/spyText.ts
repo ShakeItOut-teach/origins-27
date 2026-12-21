@@ -4,25 +4,16 @@
  * déjoué dit seulement que la sonde est perdue. Tout vient du rapport : ce qu'il ne garde pas
  * n'est pas dit.
  */
-import { TROOP_IDS } from "@o27/data";
+import { RESOURCE_IDS, TROOP_IDS } from "@o27/data";
 import type { Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { line, signed, troopIcon } from "./facts";
 import type { Fact } from "./facts";
+import { listText } from "./storyText";
 import { fillText, formatAmount, formatAway, formatCount, translate } from "./text";
 import type { Lang } from "./text";
 
 type Seen = NonNullable<Report["spy"]>;
-
-const RESOURCES = ["sugar", "bricks", "proteins"] as const;
-
-/** « A, B et C » : la liste dite par les textes, rien de collé dans le code (F-07). */
-function listOf(lang: Lang, parts: readonly string[]): string {
-  const t = (key: TextKey): string => translate(lang, key);
-  if (parts.length < 2) return parts[0] ?? "";
-  const head = parts.slice(0, -1).reduce((a, b) => fillText(t("story.comma"), { a, b }));
-  return fillText(t("story.and"), { a: head, b: parts.at(-1) ?? "" });
-}
 
 /**
  * Toutes les cellules filles vues, de la plus nombreuse à la moins nombreuse : un espionnage
@@ -31,28 +22,36 @@ function listOf(lang: Lang, parts: readonly string[]): string {
 function troopsFact(lang: Lang, troops: NonNullable<Seen["troops"]>): Fact {
   const t = (key: TextKey): string => translate(lang, key);
   const seen = TROOP_IDS.filter((id) => troops[id] > 0).sort((a, b) => troops[b] - troops[a]);
+  // Aucune cellule fille à la maison : l'icône et le zéro, jamais une case vide.
+  if (seen.length === 0) {
+    const zero = formatCount(0, lang);
+    return {
+      label: fillText(t("story.spy.troops"), { list: zero }),
+      parts: [{ icon: line("cells"), text: zero }],
+    };
+  }
   const said = seen.map((id) =>
     fillText(t("story.troops"), { n: formatCount(troops[id], lang), troop: t(`troop.${id}.name`) }),
   );
   return {
-    label: fillText(t("story.spy.troops"), { list: listOf(lang, said) }),
+    label: fillText(t("story.spy.troops"), { list: listText(lang, said) }),
     parts: seen.map((id) => ({ icon: troopIcon(id), text: formatCount(troops[id], lang) })),
   };
 }
 
 function lootFact(lang: Lang, loot: NonNullable<Seen["loot"]>): Fact {
   const t = (key: TextKey): string => translate(lang, key);
-  const items = RESOURCES.map((id) =>
+  const items = RESOURCE_IDS.map((id) =>
     fillText(t("story.spy.lootItem"), {
       what: t(`resource.${id}`),
       n: formatAmount(loot[id], lang),
     }),
   );
   return {
-    label: fillText(t("story.spy.loot"), { list: listOf(lang, items) }),
+    label: fillText(t("story.spy.loot"), { list: listText(lang, items) }),
     parts: [
       { icon: line("loot") },
-      ...RESOURCES.map((id) => ({ icon: line(id), text: formatAmount(loot[id], lang) })),
+      ...RESOURCE_IDS.map((id) => ({ icon: line(id), text: formatAmount(loot[id], lang) })),
     ],
   };
 }
@@ -114,9 +113,4 @@ export function spyFacts(lang: Lang, report: Report): Fact[] {
   }
   if (seen.shieldUntil !== undefined) facts.push(shieldFact(lang, report, seen.shieldUntil));
   return facts;
-}
-
-/** Les phrases d'un rapport d'espionnage : ce qu'entend un lecteur d'écran. */
-export function spyLines(lang: Lang, report: Report): string[] {
-  return spyFacts(lang, report).map((fact) => fact.label);
 }

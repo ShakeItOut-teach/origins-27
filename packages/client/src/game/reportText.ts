@@ -39,6 +39,19 @@ export function reportTitle(lang: Lang, state: PlayerState, report: Report): str
   }
 }
 
+/**
+ * Le nom d'en face, s'il en a un : le Léviathan (ses frappes et la chasse de son animal), sinon le
+ * rival, sinon « un rival » ; une proie, une récolte ou une famine n'ont pas de nom.
+ */
+export function nameOf(lang: Lang, state: PlayerState, report: Report): string | null {
+  const t = (key: TextKey): string => translate(lang, key);
+  if (report.kind === "leviathan" || (report.kind === "hunt" && report.who.startsWith("e:"))) {
+    return t("story.kind.leviathan");
+  }
+  if (report.kind === "hunt" || report.kind === "harvest" || report.kind === "famine") return null;
+  return rivalName(state, report.who) || t("reports.someone");
+}
+
 /** Pourquoi le rival annoncé a fait demi-tour ; `null` pour tout autre rapport. */
 export function turnbackWhy(lang: Lang, report: Report): string | null {
   if (report.kind !== "turnback") return null;

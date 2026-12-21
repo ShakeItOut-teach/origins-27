@@ -5,6 +5,7 @@
  * seul endroit où ces noms s'écrivent à l'écran ; ailleurs, ils ne sont dits qu'à voix haute.
  */
 import type { TextKey, UiElementId } from "@o27/data";
+import type { CutSide } from "./cutTargets";
 import type { MapLayer } from "./mapFilter";
 import { isVisible } from "./unlock";
 
@@ -22,6 +23,7 @@ export type CutIcon =
   | "strike"
   | "add"
   | "approach"
+  | "clash"
   | "homeward"
   | "rest"
   | "route"
@@ -47,16 +49,31 @@ export interface CutIconName {
   readonly icon: CutIcon;
   readonly name: TextKey;
   /** Le camp, dont la pastille de couleur précède l'icône. */
-  readonly side?: "pve" | "pvp" | "ally";
+  readonly side?: CutSide;
   /** Ce qui doit être débloqué pour que l'icône existe à l'écran (F-03) ; rien : dès la goutte. */
   readonly needs?: UiElementId;
 }
 
+/** L'icône de chaque camp, qui double sa couleur (G-57) : la seule table, reprise par cutText. */
+export const SIDE_ICON = { pve: "wild", pvp: "rival", ally: "ally" } as const satisfies Readonly<
+  Record<CutSide, CutIcon>
+>;
+
+/** Les entrées du menu de la carte (`cutMenu.ts`). */
+export type CutMenuEntry = "table" | "cut" | "move";
+
+/** L'icône de chaque entrée du menu de la carte : la seule table, reprise par cutMenu. */
+export const MENU_ICONS = {
+  table: "table",
+  cut: "map",
+  move: "relocate",
+} as const satisfies Readonly<Record<CutMenuEntry, CutIcon>>;
+
 /** Qui est qui : l'icône double la couleur (G-57). */
 export const SIDE_NAMES: readonly CutIconName[] = [
-  { icon: "wild", name: "cut.legend.pve", side: "pve" },
-  { icon: "rival", name: "cut.legend.pvp", side: "pvp", needs: "worldMap" },
-  { icon: "ally", name: "cut.legend.ally", side: "ally", needs: "alliances" },
+  { icon: SIDE_ICON.pve, name: "cut.legend.pve", side: "pve" },
+  { icon: SIDE_ICON.pvp, name: "cut.legend.pvp", side: "pvp", needs: "worldMap" },
+  { icon: SIDE_ICON.ally, name: "cut.legend.ally", side: "ally", needs: "alliances" },
 ];
 
 /** Les icônes du combat, de la marche et des outils. */
@@ -71,6 +88,7 @@ export const ICON_NAMES: readonly CutIconName[] = [
   { icon: "add", name: "cut.fore.add", needs: "hunt" },
   { icon: "strike", name: "cut.icon.bubble", needs: "hunt" },
   { icon: "approach", name: "cut.icon.out" },
+  { icon: "clash", name: "story.step.clash", needs: "hunt" },
   { icon: "homeward", name: "cut.icon.back" },
   { icon: "rest", name: "cut.icon.rest" },
   { icon: "route", name: "cut.sort.trip" },
@@ -83,9 +101,9 @@ export const ICON_NAMES: readonly CutIconName[] = [
   { icon: "day", name: "cut.icon.day", needs: "worldMap" },
   { icon: "cell", name: "cut.toYou" },
   { icon: "cycle", name: "autoHarvest.name", needs: "autoHarvest" },
-  { icon: "table", name: "cut.toTable" },
-  { icon: "map", name: "cut.toCut" },
-  { icon: "relocate", name: "cut.move", needs: "migration" },
+  { icon: MENU_ICONS.table, name: "cut.toTable" },
+  { icon: MENU_ICONS.cut, name: "cut.toCut" },
+  { icon: MENU_ICONS.move, name: "cut.move", needs: "migration" },
   { icon: "goto", name: "action.goTo", needs: "worldMap" },
   { icon: "next", name: "action.showCoords", needs: "worldMap" },
   { icon: "layers", name: "map.filter", needs: "worldMap" },

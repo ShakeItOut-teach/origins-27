@@ -3,17 +3,14 @@
  * rapport et son issue en icônes, le nom d'en face, ce qu'il a rapporté ou coûté. Chaque fait
  * garde sa phrase, le titre d'avant compris, pour les lecteurs d'écran.
  */
-import { rivalName } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
-import { line, signed } from "./facts";
+import { isTaken, line, lootValues, overflowFact, signed } from "./facts";
 import type { Fact, FactLine, FactPart } from "./facts";
-import { reportTitle, turnbackWhy } from "./reportText";
+import { nameOf, reportTitle, turnbackWhy } from "./reportText";
 import { lostCells } from "./storyText";
-import { fillText, formatAmount, formatAway, formatCount, formatSigned, translate } from "./text";
+import { fillText, formatAway, formatCount, translate } from "./text";
 import type { Lang } from "./text";
-
-const RESOURCES = ["sugar", "bricks", "proteins"] as const;
 
 /** L'icône de chaque sorte de rapport : une chasse est une attaque, un Léviathan une défense. */
 const KIND_ICON: Readonly<Record<Report["kind"], FactLine>> = {
@@ -38,16 +35,6 @@ const WITH_OUTCOME: readonly Report["kind"][] = [
   "spy",
 ];
 
-/** Le nom d'en face, s'il en a un : un rival, ou le Léviathan ; une proie n'a pas de nom. */
-function nameOf(lang: Lang, state: PlayerState, report: Report): string | null {
-  const t = (key: TextKey): string => translate(lang, key);
-  if (report.kind === "leviathan" || (report.kind === "hunt" && report.who.startsWith("e:"))) {
-    return t("story.kind.leviathan");
-  }
-  if (report.kind === "hunt" || report.kind === "harvest" || report.kind === "famine") return null;
-  return rivalName(state, report.who) || t("reports.someone");
-}
-
 /** Le titre d'un rapport : sa phrase pour les lecteurs d'écran, ses icônes et le nom à l'écran. */
 export function reportHead(lang: Lang, state: PlayerState, report: Report): Fact {
   const name = nameOf(lang, state, report);
@@ -63,35 +50,22 @@ export function reportAgo(lang: Lang, state: PlayerState, at: number): Fact {
   return { label: translate(lang, "reports.ago").replace("{t}", ago), parts: [{ text: ago }] };
 }
 
-/** Ce rapport raconte-t-il une perte de réserves plutôt qu'un gain ? */
-function isTaken(report: Report): boolean {
-  return !report.won && (report.kind === "defense" || report.kind === "leviathan");
-}
-
 /** Ce qui a été gagné ou pris, les cellules filles perdues, ce que la réserve pleine a laissé. */
 export function reportGains(lang: Lang, report: Report): Fact[] {
   const t = (key: TextKey): string => translate(lang, key);
   const taken = isTaken(report);
-  const facts: Fact[] = RESOURCES.filter((id) => report[id] > 0).map((id) => {
-    const value = formatSigned(taken ? -report[id] : report[id], lang);
-    return {
-      label: fillText(t("story.spy.lootItem"), { what: t(`resource.${id}`), n: value }),
-      parts: [{ icon: line(id), text: value }],
-    };
-  });
+  const facts: Fact[] = lootValues(lang, report, taken).map(([id, value]) => ({
+    label: fillText(t("story.spy.lootItem"), { what: t(`resource.${id}`), n: value }),
+    parts: [{ icon: line(id), text: value }],
+  }));
   if (report.troops > 0) {
     facts.push({
       label: lostCells(lang, report.troops),
       parts: [{ icon: line("fallen"), text: signed(lang, -report.troops) }],
     });
   }
-  if (report.lost > 0) {
-    const amount = formatAmount(report.lost, lang);
-    facts.push({
-      label: fillText(t("story.return.overflow"), { n: amount }),
-      parts: [{ icon: line("full"), text: amount }],
-    });
-  }
+  const overflow = overflowFact(lang, report.lost);
+  if (overflow !== null) facts.push(overflow);
   return facts;
 }
 

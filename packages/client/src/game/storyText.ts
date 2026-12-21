@@ -3,20 +3,21 @@
  * chaque fait garde sa phrase, tirée du rapport, pour les lecteurs d'écran. La clé reprend la
  * phrase du rapport de combat (`battle.key.*`) : elle dit pourquoi, sans hasard.
  */
-import { onLand, rivalName } from "@o27/core";
+import { onLand } from "@o27/core";
 import type { Battle, BattleTroop, PlayerState, Report } from "@o27/core";
+import { RESOURCE_IDS } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { battleKey } from "./battleKey";
 import { formatCoords } from "./coords";
-import { WALL, line, percent, signed, troopIcon } from "./facts";
+import { WALL, isTaken, line, lootParts, overflowFact, percent, signed, troopIcon } from "./facts";
 import type { Fact, FactLine, FactPart } from "./facts";
+import { nameOf } from "./reportText";
 import type { BattleReport } from "./reportText";
 import { landWordKey } from "./eventNames";
+import { STORY_TROOPS } from "./story";
 import type { Story, StoryHero, StoryStep } from "./story";
-import { fillText, formatAmount, formatCount, formatSigned, pluralForm, translate } from "./text";
+import { fillText, formatCount, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
-
-const RESOURCES = ["sugar", "bricks", "proteins"] as const;
 
 interface Ctx {
   readonly lang: Lang;
@@ -28,20 +29,26 @@ interface Ctx {
   readonly n: (value: number) => string;
 }
 
-/** « Chasseuse : 4, Porteuse : 2 et Cuirassée : 1 » : les trois sortes les plus nombreuses. */
-export function troopList(lang: Lang, troops: readonly BattleTroop[]): string {
+/** « A, B et C » : la liste dite par les textes ; les virgules, le « et », rien de collé (F-07). */
+export function listText(lang: Lang, parts: readonly string[]): string {
   const t = (key: TextKey): string => translate(lang, key);
-  const parts = troops.slice(0, 3).map((entry) =>
-    fillText(t("story.troops"), {
-      n: formatCount(entry.count, lang),
-      troop: t(`troop.${entry.troop}.name`),
-    }),
-  );
   if (parts.length < 2) return parts[0] ?? "";
-  const last = parts.pop() ?? "";
-  // Les virgules, le « et » : tout vient des textes, rien n'est collé dans le code (F-07).
-  const head = parts.reduce((a, b) => fillText(t("story.comma"), { a, b }));
-  return fillText(t("story.and"), { a: head, b: last });
+  const head = parts.slice(0, -1).reduce((a, b) => fillText(t("story.comma"), { a, b }));
+  return fillText(t("story.and"), { a: head, b: parts.at(-1) ?? "" });
+}
+
+/** « Chasseuse : 4, Porteuse : 2 et Cuirassée : 1 » : les sortes les plus nombreuses du récit. */
+export function troopsSaid(lang: Lang, troops: readonly BattleTroop[]): string {
+  const t = (key: TextKey): string => translate(lang, key);
+  return listText(
+    lang,
+    troops.slice(0, STORY_TROOPS).map((entry) =>
+      fillText(t("story.troops"), {
+        n: formatCount(entry.count, lang),
+        troop: t(`troop.${entry.troop}.name`),
+      }),
+    ),
+  );
 }
 
 /** L'icône du titre de chaque image (ADR 0146) : son nom est dit à voix haute. */
@@ -55,8 +62,7 @@ export const STEP_ICON: Readonly<Record<StoryStep, FactLine>> = {
 
 /** Le nom de l'autre camp, comme dans le titre du rapport. */
 function foeName(ctx: Ctx): string {
-  if (ctx.report.kind === "leviathan") return ctx.t("story.kind.leviathan");
-  return rivalName(ctx.state, ctx.report.who) || ctx.t("reports.someone");
+  return nameOf(ctx.lang, ctx.state, ctx.report) ?? ctx.t("reports.someone");
 }
 
 /** Combien de cellules filles en tout : le verbe s'accorde à ce nombre. */
@@ -67,7 +73,7 @@ function cellCount(troops: readonly BattleTroop[]): number {
 /** Chaque sorte de cellule fille, gravée, et son nombre : les trois premières, comme la phrase. */
 function troopParts(ctx: Ctx, troops: readonly BattleTroop[]): FactPart[] {
   return troops
-    .slice(0, 3)
+    .slice(0, STORY_TROOPS)
     .map((entry) => ({ icon: troopIcon(entry.troop), text: ctx.n(entry.count) }));
 }
 
@@ -85,7 +91,7 @@ function approach(ctx: Ctx): Fact[] {
       ? {
           label: fillText(t("story.then"), {
             a: head,
-            b: fillText(t("story.troopLine"), { list: troopList(ctx.lang, troops) }),
+            b: fillText(t("story.troopLine"), { list: troopsSaid(ctx.lang, troops) }),
           }),
           parts: troopParts(ctx, troops),
         }
@@ -180,6 +186,9 @@ function key(ctx: Ctx): Fact[] {
   const { story, t, n } = ctx;
   const { key: head, gap, facts: tips } = battleKey(ctx.lang, ctx.battle, t);
   const facts: Fact[] = [{ label: head, parts: gap }];
+  // Des renforts : le camp défendu est celui de l'allié ; ses conseils (sa maison, sa Paroi) ne
+  // sont pas ceux du joueur. Seul l'écart se dit.
+  if (story.side === "escort") return facts;
   const decisive = story.decisive;
   if (decisive !== null && story.mine.length > 1) {
     const form = pluralForm(decisive.count, ctx.lang);
@@ -214,30 +223,24 @@ function lossFact(ctx: Ctx): Fact {
 }
 
 /** Les ressources rapportées (+) ou prises (−), à leurs signes (G-09) ; sans rien, le butin à 0. */
-function lootParts(ctx: Ctx, taken: boolean): FactPart[] {
-  const found = RESOURCES.filter((id) => ctx.report[id] > 0);
-  if (found.length === 0) return [{ icon: line("loot"), text: ctx.n(0) }];
-  return found.map((id) => ({
-    icon: line(id),
-    text: formatSigned(taken ? -ctx.report[id] : ctx.report[id], ctx.lang),
-  }));
+function lootOrNothing(ctx: Ctx, taken: boolean): FactPart[] {
+  const found = lootParts(ctx.lang, ctx.report, taken);
+  return found.length === 0 ? [{ icon: line("loot"), text: ctx.n(0) }] : found;
 }
 
 /** Le retour d'une attaque ou d'une chasse : le butin, les pertes, ce qui n'a pas tenu. */
 function homeward(ctx: Ctx): Fact[] {
   const { report, t } = ctx;
-  const loot = RESOURCES.some((id) => report[id] > 0);
+  const loot = RESOURCE_IDS.some((id) => report[id] > 0);
   const facts: Fact[] = [
-    { label: t(loot ? "story.return.loot" : "story.return.empty"), parts: lootParts(ctx, false) },
+    {
+      label: t(loot ? "story.return.loot" : "story.return.empty"),
+      parts: lootOrNothing(ctx, false),
+    },
     lossFact(ctx),
   ];
-  if (report.lost > 0) {
-    const amount = formatAmount(report.lost, ctx.lang);
-    facts.push({
-      label: fillText(t("story.return.overflow"), { n: amount }),
-      parts: [{ icon: line("full"), text: amount }],
-    });
-  }
+  const overflow = overflowFact(ctx.lang, report.lost);
+  if (overflow !== null) facts.push(overflow);
   return facts;
 }
 
@@ -256,7 +259,7 @@ function after(ctx: Ctx): Fact[] {
   return [
     {
       label: t(story.won ? "story.after.held" : "story.after.taken"),
-      parts: lootParts(ctx, !story.won),
+      parts: lootOrNothing(ctx, isTaken(ctx.report)),
     },
     lossFact(ctx),
   ];

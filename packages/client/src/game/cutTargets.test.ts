@@ -6,9 +6,11 @@ import {
   cutShown,
   cutTargets,
   CUT_LIMITS,
+  ALL_LIMITS,
   TABLE_LIMITS,
-  targetAct,
+  targetById,
   targetName,
+  worldArt,
 } from "./cutTargets";
 import { toCell, apart } from "./cutLayout";
 import { cutScene, targetAt } from "./cutScene";
@@ -55,12 +57,15 @@ describe("les cibles de la coupe", () => {
     expect(trips).toEqual([...trips].sort((a, b) => a - b));
   });
 
-  it("chaque cible a sa gravure, un nom, et dit ce qu'on y fait", () => {
+  it("chaque cible a sa gravure et un nom", () => {
     for (const target of cutTargets(ocean, WORLD, TABLE_LIMITS)) {
       expect(target.art).toMatch(/^\/monde\/[a-zA-Z0-9-]+\.webp$/);
       expect(targetName(target, "fr").length).toBeGreaterThan(0);
-      expect(["harvest", "hunt", "raid", "ally"]).toContain(targetAct(target));
     }
+  });
+
+  it("le décor des zones et les cibles prennent leurs gravures au même endroit", () => {
+    expect(worldArt("place-carcass")).toBe("/monde/place-carcass.webp");
   });
 
   it("une cible lointaine où une sortie est en route reste sur la coupe", () => {
@@ -69,6 +74,16 @@ describe("les cibles de la coupe", () => {
     if (far === undefined) throw new Error("aucune cible");
     expect(cutTargets(ocean, WORLD, CUT_LIMITS).some((t) => t.id === far.id)).toBe(false);
     expect(cutShown(ocean, WORLD, [far.id]).some((t) => t.id === far.id)).toBe(true);
+  });
+
+  it("une cible hors des listes du tableau, visée par une sortie, reste sur la coupe et se retrouve", () => {
+    const all = cutTargets(ocean, WORLD, ALL_LIMITS);
+    const table = cutTargets(ocean, WORLD, TABLE_LIMITS);
+    const beyond = all.find((target) => !table.some((shown) => shown.id === target.id));
+    if (beyond === undefined) throw new Error("aucune cible au-delà du tableau");
+    expect(cutShown(ocean, WORLD, [beyond.id]).some((t) => t.id === beyond.id)).toBe(true);
+    expect(targetById(ocean, WORLD, beyond.id)?.id).toBe(beyond.id);
+    expect(targetById(ocean, WORLD, "inconnue")).toBeUndefined();
   });
 
   it("une case demandée par un rapport retrouve le rival qui s'y trouve, et rien ailleurs", () => {

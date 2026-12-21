@@ -33,7 +33,11 @@ export type CutSide = "pve" | "pvp" | "ally";
 interface Base {
   readonly id: string;
   readonly side: CutSide;
-  /** Le chemin de sa gravure, chargée à part du premier écran (règle F-15). */
+  /**
+   * Le chemin de sa gravure. La carte est montée cachée dès qu'elle est débloquée : ses images
+   * sont paresseuses (`loading="lazy"`), si bien qu'aucune n'est demandée tant que la carte reste
+   * cachée ; elles arrivent quand on l'ouvre (règle F-15).
+   */
   readonly art: string;
   /** L'aller-retour, d'après son offre. */
   readonly durationMs: number;
@@ -70,8 +74,11 @@ export interface CutLimits {
 export const CUT_LIMITS: CutLimits = { rival: 4, deposit: 2, predator: 1 };
 /** Dans le tableau : toutes les cibles qu'on peut viser, dans une liste qui reste lisible. */
 export const TABLE_LIMITS: CutLimits = { rival: 30, deposit: 6, predator: 3 };
+/** Sans plafond : chaque cible qu'on peut viser, pour retrouver celle d'une sortie même lointaine. */
+export const ALL_LIMITS: CutLimits = { rival: Infinity, deposit: Infinity, predator: Infinity };
 
-const art = (name: string): string => `/monde/${name}.webp`;
+/** Le chemin d'une gravure du monde : une cible, ou le décor d'une zone. */
+export const worldArt = (name: string): string => `/monde/${name}.webp`;
 const rest = (state: PlayerState, id: string): number =>
   Math.max(0, (state.placeReadyAt[id] ?? 0) - state.now);
 
@@ -99,7 +106,7 @@ function dropTargets(state: PlayerState, show: CutShow): CutTarget[] {
     place,
     id: place.id,
     side: "pve",
-    art: art(`place-${place.kind}`),
+    art: worldArt(`place-${place.kind}`),
     durationMs: placeOffer(place).durationMs,
     restingMs: rest(state, place.id),
   }));
@@ -110,7 +117,7 @@ function dropTargets(state: PlayerState, show: CutShow): CutTarget[] {
       prey,
       id: prey.id,
       side: "pve",
-      art: art(`prey-${prey.kind}`),
+      art: worldArt(`prey-${prey.kind}`),
       durationMs: preyOffer(prey, state).durationMs,
       restingMs: rest(state, prey.id),
     });
@@ -141,7 +148,7 @@ function oceanTargets(state: PlayerState, show: CutShow, limits: CutLimits): Cut
       rival,
       id: rival.id,
       side: sideOf(state, rival),
-      art: art(rival.hue % 2 === 0 ? "rival-a" : "rival-b"),
+      art: worldArt(rival.hue % 2 === 0 ? "rival-a" : "rival-b"),
       durationMs: raidOffer(state, rival, state.now).durationMs,
       restingMs: rest(state, rival.id),
     });
@@ -153,7 +160,7 @@ function oceanTargets(state: PlayerState, show: CutShow, limits: CutLimits): Cut
       id: deposit.id,
       side: "pve",
       // La carcasse d'un gisement est la même gravure que celle d'un lieu (G-04).
-      art: art(deposit.kind === "carcass" ? "place-carcass" : `deposit-${deposit.kind}`),
+      art: worldArt(deposit.kind === "carcass" ? "place-carcass" : `deposit-${deposit.kind}`),
       durationMs: gatherOffer(state, deposit, state.now).durationMs,
       restingMs: 0,
     });
@@ -165,7 +172,7 @@ function oceanTargets(state: PlayerState, show: CutShow, limits: CutLimits): Cut
       predator,
       id: predator.id,
       side: "pve",
-      art: art(`predator-${String(Math.min(2, predator.level))}`),
+      art: worldArt(`predator-${String(Math.min(2, predator.level))}`),
       durationMs: predatorOffer(state, predator, state.now).durationMs,
       restingMs: rest(state, predator.id),
     });
@@ -212,21 +219,20 @@ export function targetName(target: CutTarget, lang: Lang): string {
   }
 }
 
-/** Ce qu'on y fait : récolter (lieu, gisement), chasser (proie, prédateur), attaquer (rival). */
-export function targetAct(target: CutTarget): "harvest" | "hunt" | "raid" | "ally" {
-  if (target.side === "ally") return "ally";
-  if (target.kind === "place" || target.kind === "deposit") return "harvest";
-  return target.kind === "rival" ? "raid" : "hunt";
+/** Une cible par son identifiant, où qu'elle soit (sans plafond) ; `undefined` : elle n'existe plus. */
+export function targetById(state: PlayerState, show: CutShow, id: string): CutTarget | undefined {
+  return cutTargets(state, show, ALL_LIMITS).find((target) => target.id === id);
 }
 
 /**
  * Les cibles de la coupe : les plus proches de chaque sorte, plus celles où une sortie est en
- * route, pour qu'un groupe en marche ait toujours sa cible sous les yeux.
+ * route, cherchées sans plafond, pour qu'un groupe en marche ait toujours sa cible sous les yeux
+ * (ADR 0143 point 2), même si d'autres sont venues plus près pendant sa marche.
  */
 export function cutShown(state: PlayerState, show: CutShow, aimed: readonly string[]): CutTarget[] {
   const near = cutTargets(state, show, CUT_LIMITS);
   const missing = aimed.filter((id) => !near.some((target) => target.id === id));
   if (missing.length === 0) return near;
-  const far = cutTargets(state, show, TABLE_LIMITS).filter((target) => missing.includes(target.id));
+  const far = cutTargets(state, show, ALL_LIMITS).filter((target) => missing.includes(target.id));
   return [...near, ...far].sort((a, b) => a.durationMs - b.durationMs || a.id.localeCompare(b.id));
 }

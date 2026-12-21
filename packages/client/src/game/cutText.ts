@@ -5,11 +5,13 @@
  */
 import { TROOP_IDS } from "@o27/data";
 import type { TextKey, TroopId } from "@o27/data";
+import { SIDE_ICON } from "./cutIcons";
+import type { CutIcon } from "./cutIcons";
 import type { CutTarget } from "./cutTargets";
 import type { CutTrip } from "./cutTrips";
 import type { Guard, Shortfall, Verdict } from "./targetForecast";
 import { signed as signedFact } from "./facts";
-import { formatCount, formatDuration, translate } from "./text";
+import { fillText, formatCount, formatDuration, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Un pourcentage écrit en facteur, dans la langue du joueur : 140 → « 1,4 ». */
@@ -29,7 +31,8 @@ export interface IconLine {
   readonly voice: string;
 }
 
-export type TripIcon = "approach" | "clash" | "homeward" | "rest";
+/** Les icônes du minuteur d'une sortie : chacune nommée par le « ? » de la carte (`ICON_NAMES`). */
+export type TripIcon = Extract<CutIcon, "approach" | "clash" | "homeward" | "rest">;
 
 const TRIP_ICONS: Readonly<Record<CutTrip["phase"], TripIcon>> = {
   out: "approach",
@@ -88,9 +91,10 @@ export function fightStatus(lang: Lang, face: boolean, away: boolean, leftMs: nu
 export function troopList(lang: Lang, troops: Readonly<Record<TroopId, number>>): string {
   return TROOP_IDS.filter((id) => troops[id] > 0)
     .map((id) =>
-      translate(lang, "cut.troopCount")
-        .replace("{n}", String(troops[id]))
-        .replace("{t}", translate(lang, `troop.${id}.name`)),
+      fillText(translate(lang, "cut.troopCount"), {
+        n: formatCount(troops[id], lang),
+        t: translate(lang, `troop.${id}.name`),
+      }),
     )
     .join(translate(lang, "cut.listSep"));
 }
@@ -130,10 +134,13 @@ export const TABLE_ICONS = {
   resting: "rest",
 } as const;
 
-/** L'icône du camp d'une cible, qui double sa couleur (G-57). */
-export const SIDE_ICONS = { pve: "wild", pvp: "rival", ally: "ally" } as const;
+/** L'icône du camp d'une cible, qui double sa couleur (G-57) : celle que nomme le « ? ». */
+export const SIDE_ICONS = SIDE_ICON;
 
-/** Une marge signée : « +12 », « −3 », « 0 ». */
+/**
+ * Une marge signée : « +12 », « −3 », « 0 ». Provisoire : un renvoi vers `signed` de facts.ts,
+ * gardé tant que la fiche de prévision (ui/TargetForecast.tsx) l'appelle.
+ */
 export function signed(value: number, lang: Lang): string {
   return signedFact(lang, value);
 }
@@ -148,7 +155,7 @@ export function forecastVoice(
   if (margin === null || verdict === "empty") return title;
   return translate(lang, "cut.fore.voice")
     .replace("{v}", title)
-    .replace("{m}", signed(margin, lang));
+    .replace("{m}", signedFact(lang, margin));
 }
 
 /** La bulle à voix haute : « Si vous attrapez la bulle : +25 % · Gagné ». */

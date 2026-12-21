@@ -9,7 +9,10 @@ import type { CutView } from "./cutMemory";
 import { weekRichWaters } from "./move";
 import { isOrderOpen } from "./unlock";
 
-export type CutMenuEntry = "table" | "cut" | "move";
+import { MENU_ICONS } from "./cutIcons";
+import type { CutMenuEntry } from "./cutIcons";
+
+export type { CutMenuEntry } from "./cutIcons";
 
 export const CUT_MENU_LABELS: Readonly<Record<CutMenuEntry, TextKey>> = {
   table: "cut.toTable",
@@ -18,7 +21,7 @@ export const CUT_MENU_LABELS: Readonly<Record<CutMenuEntry, TextKey>> = {
 };
 
 /** L'icône de chaque entrée : le menu se lit en icônes, les mots sont dits à voix haute (ADR 0143). */
-export const CUT_MENU_ICONS = { table: "table", cut: "map", move: "relocate" } as const;
+export const CUT_MENU_ICONS = MENU_ICONS;
 
 /** Ce que compte chaque entrée choisie (C-17). */
 export const CUT_MENU_GESTURES: Readonly<Record<CutMenuEntry, Gesture>> = {
