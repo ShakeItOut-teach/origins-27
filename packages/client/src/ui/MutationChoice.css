@@ -13,7 +13,7 @@
   margin-top: var(--space-1);
   padding: 0 var(--space-1);
   border: var(--line);
-  border-color: var(--paper);
+  border-color: var(--panel);
   border-radius: var(--radius);
   font-size: var(--font-size-1);
   font-weight: 600;
@@ -24,7 +24,7 @@
 .mutation.is-picked .mutation-share,
 .mutation.is-picked .mutation-family,
 .mutation.is-picked .mutation-trait {
-  color: var(--paper);
+  color: var(--panel);
 }
 
 /* Le titre et la croix gravée en haut à droite (G-17), comme les autres fenêtres. */

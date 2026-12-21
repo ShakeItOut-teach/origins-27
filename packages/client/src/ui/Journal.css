@@ -125,15 +125,6 @@
   flex: none;
 }
 
-.story-row-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .story-row-note {
   display: flex;
   margin: 0 0 var(--space-2);

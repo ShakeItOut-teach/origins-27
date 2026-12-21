@@ -511,6 +511,42 @@ p {
   cursor: default;
 }
 
+/*
+ * La sorte « icône » (G-10) : chaque bouton garde sa forme dans sa feuille ; tous descendent d'un
+ * point à l'appui (G-12, G-15), immobiles avec « réduire les animations ».
+ */
+.glyph-button {
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-precise);
+}
+
+.glyph-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* Le rond d'icône posé sur un panneau, avec son filet : la carte, son tableau, la prévision. */
+.glyph-round {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.glyph-round:hover:not(:disabled) {
+  background: var(--raised);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glyph-button:active:not(:disabled) {
+    transform: none;
+  }
+}
+
 .mutations {
   display: grid;
   gap: var(--space-3);
@@ -544,12 +580,12 @@ p {
 
 .mutation.is-picked {
   background: var(--slide);
-  color: var(--paper);
+  color: var(--panel);
   box-shadow: var(--shadow);
 }
 
 .mutation.is-picked span {
-  color: var(--paper);
+  color: var(--panel);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -749,7 +785,7 @@ p {
   border-radius: var(--radius);
   box-shadow: var(--shadow-big);
   background: var(--algae);
-  color: var(--paper);
+  color: var(--panel);
   font-family: var(--font-text);
   cursor: pointer;
   animation: breathe 0.8s ease-in-out infinite;
@@ -953,7 +989,7 @@ p {
 
 .rank-tab.is-on {
   background: var(--ink);
-  color: var(--paper);
+  color: var(--panel);
 }
 
 .rank-list {
@@ -1368,7 +1404,7 @@ p.season-next {
   justify-items: center;
   gap: var(--space-3);
   width: min(100%, 340px);
-  color: var(--paper);
+  color: var(--panel);
   text-align: center;
 }
 
@@ -1459,7 +1495,7 @@ p.season-next {
 }
 
 .spore-cap-paper {
-  fill: var(--paper);
+  fill: var(--panel);
 }
 
 /* Le contour, posé en dernier par-dessus le lavis et les hachures. */
@@ -2114,6 +2150,16 @@ body.trial {
  * (ADR 0128), l'onglet allumé dit déjà où l'on est.
  */
 .page-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Ce qui n'est dit qu'à voix haute : à l'écran, l'icône et le chiffre suffisent (ADR 0143). */
+.voice-only {
   position: absolute;
   width: 1px;
   height: 1px;

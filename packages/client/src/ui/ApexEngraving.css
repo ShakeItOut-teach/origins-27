@@ -7,5 +7,5 @@
   width: 100%;
   aspect-ratio: 1200 / 760;
   border: 1px solid var(--ink);
-  background: var(--paper);
+  background: var(--panel);
 }

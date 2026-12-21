@@ -43,7 +43,7 @@
   padding: 0 var(--space-1);
   border: 1px solid var(--ink);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--panel);
   font-family: var(--font-number);
   font-weight: 500;
   font-size: var(--font-size-2);

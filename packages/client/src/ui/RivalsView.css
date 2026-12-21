@@ -64,7 +64,7 @@
   padding: 2px;
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--panel);
 }
 
 .rival-name {

@@ -129,7 +129,7 @@ export function StoryReader({ state, lang, report, onClose, ...actions }: Props)
               <FactView
                 fact={{ label: t(`story.step.${step}`), parts: [{ icon: line(STEP_ICON[step]) }] }}
               />
-              <span className="story-position">
+              <span className="voice-only">
                 {fillText(t("story.position"), { i: index + 1, n: count })}
               </span>
             </p>

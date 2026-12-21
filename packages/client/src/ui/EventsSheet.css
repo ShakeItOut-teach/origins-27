@@ -38,11 +38,6 @@
   transition: transform var(--dur-press) var(--ease-precise);
 }
 
-.event-row:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
 .event-dot {
   width: 12px;
   height: 12px;

@@ -1,6 +1,5 @@
-/* L'écran de fermeture : une page d'atlas sous la cellule figée (charte, partie 6, « Page »).
-   Titre en Spectral gras, double filet ; dessous, des lignes séparées par un filet fin,
-   jamais de boîtes empilées. Texte à l'encre sur le papier ; légendes en Spectral italique. */
+/* L'écran de fermeture, sous la cellule figée : le titre en demi-gras sur un filet (var(--line)) ;
+   dessous, des lignes séparées par un filet fin, jamais de boîtes empilées (charte v3). */
 /* La planche passe sous la barre du haut (langue, compte) : elle commence plus bas. */
 .page-closed > .lens {
   margin-top: var(--space-5);

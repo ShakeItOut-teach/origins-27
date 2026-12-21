@@ -9,7 +9,7 @@
   right: 0;
   bottom: var(--tabs-room);
   left: var(--tabs-side);
-  z-index: 6;
+  z-index: var(--layer-ocean);
   /* Dans l'océan, la bande du haut (légende, règle) et la colonne de droite (jauge, zoom) sont à
      elles : rien de la coupe ne passe dessous. */
   --cut-strip: calc(var(--touch) + 2 * var(--space-1));
@@ -69,7 +69,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  z-index: 7;
+  z-index: var(--layer-cut-ruler);
   overflow: clip;
   pointer-events: none;
 }
@@ -146,7 +146,7 @@
 }
 
 .cut-target {
-  z-index: 4;
+  z-index: var(--layer-cut-target);
   transform: translate(-50%, -38px);
 }
 
@@ -305,7 +305,7 @@
 
 /* Votre cellule : la cellule en petit, dans l'anneau signature, devant les cibles. */
 .cut-you-cell {
-  z-index: 5;
+  z-index: var(--layer-cut-you);
   transform: translate(-50%, -52px);
 }
 
@@ -423,7 +423,7 @@
 /* Les eaux riches, écrites sur l'eau comme une profondeur. */
 .cut-water {
   position: absolute;
-  z-index: 2;
+  z-index: var(--layer-cut-water);
   color: var(--pve-text);
   font: 600 var(--font-size-1) var(--font-caps);
   letter-spacing: 0.12em;
@@ -436,7 +436,7 @@
 /* La case marquée, et le bout d'un déménagement : un cercle au trait, comme un point de relèvement. */
 .cut-mark {
   position: absolute;
-  z-index: 6;
+  z-index: var(--layer-cut-mark);
   display: grid;
   justify-items: center;
   width: var(--touch);

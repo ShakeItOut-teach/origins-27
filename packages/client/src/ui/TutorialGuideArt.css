@@ -32,7 +32,7 @@
 [data-tuto-ring][data-tuto-ring]::before {
   --tuto-guide-shape: var(--tuto-guide-halo);
 
-  background: var(--paper);
+  background: var(--panel);
 }
 
 [data-tuto-ring][data-tuto-ring]::after {
@@ -94,7 +94,7 @@
 .tuto-swim-cell::before {
   --tuto-guide-shape: var(--tuto-guide-halo);
 
-  background: var(--paper);
+  background: var(--panel);
 }
 
 .tuto-swim-cell::after {
@@ -111,7 +111,7 @@
   height: 6px;
   border: 1px solid var(--tuto-swim-ink);
   border-radius: 50%;
-  background: var(--paper);
+  background: var(--panel);
   opacity: 0;
   animation: tuto-bubble calc(var(--dur-tuto-swim) * 5 / 7) var(--ease-enter) forwards;
 }

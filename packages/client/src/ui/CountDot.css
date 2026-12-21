@@ -13,7 +13,7 @@
   border: 1.5px solid var(--ink);
   border-radius: var(--radius);
   background: var(--madder);
-  color: var(--paper);
+  color: var(--panel);
   font-family: var(--font-number);
   font-size: var(--font-size-1);
 }

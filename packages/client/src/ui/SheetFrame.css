@@ -5,3 +5,12 @@
   flex-direction: column;
   gap: var(--space-3);
 }
+
+/* Sur un écran large, une fiche « de côté » se pose à droite, dans le bandeau (sa largeur vient
+   de app.css), sans couvrir la page ni la carte (G-16). Au téléphone, elle monte du bas. */
+@media (min-width: 1100px) {
+  .sheet-side {
+    place-content: end;
+    grid-template-columns: var(--page-side);
+  }
+}

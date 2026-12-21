@@ -84,7 +84,7 @@ export function CutTable(props: {
               <button
                 key={key}
                 type="button"
-                className={`glyph-button${props.sort === key ? " is-on" : ""}`}
+                className={`glyph-button glyph-round${props.sort === key ? " is-on" : ""}`}
                 aria-label={t(`cut.sort.${key}`)}
                 aria-pressed={props.sort === key}
                 onClick={() => {

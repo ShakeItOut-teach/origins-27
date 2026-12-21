@@ -8,12 +8,6 @@
   min-width: 0;
 }
 
-/* Le focus revient ici quand une carte part : il ne sort pas de la fiche, et il se voit. */
-.cheat:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
 .cheat-report {
   display: grid;
   gap: var(--space-2);

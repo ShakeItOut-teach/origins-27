@@ -2,7 +2,9 @@ import { createPlayer } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { SheetLead } from "../game/sheetLead";
 import { ResourceSheet } from "./ResourceSheet";
+import { SheetFrame } from "./SheetFrame";
 
 const state = { ...createPlayer(1, 0, 1000), tier: 4 };
 const html = (id: "sugar" | "proteins"): string =>
@@ -45,18 +47,36 @@ const disk = (
   }
 ).process.getBuiltinModule("node:fs");
 const sheetCss = disk.readFileSync(new URL("./ResourceSheet.css", import.meta.url), "utf8");
+const frameCss = disk.readFileSync(new URL("./SheetFrame.css", import.meta.url), "utf8");
 
 describe("la fiche d'une ressource à sa place (G-16)", () => {
   it("monte du bas au téléphone, et se pose à droite sur un écran large", () => {
     for (const id of ["sugar", "proteins"] as const) {
-      expect(html(id)).toMatch(/class="veil veil-bottom resource-veil"/);
+      expect(html(id)).toMatch(/class="veil veil-bottom sheet-side resource-veil"/);
     }
-    const wide = sheetCss.slice(sheetCss.indexOf("@media (min-width: 1100px)"));
+    const side = frameCss.slice(frameCss.indexOf("@media (min-width: 1100px)"));
     // Une seule colonne, de la largeur du bandeau de droite, poussée au bord droit et en bas.
-    expect(wide).toMatch(
-      /\.resource-veil \{\s*place-content: end;\s*grid-template-columns: var\(--page-side\);\s*\}/,
+    expect(side).toMatch(
+      /\.sheet-side \{\s*place-content: end;\s*grid-template-columns: var\(--page-side\);\s*\}/,
     );
+    const wide = sheetCss.slice(sheetCss.indexOf("@media (min-width: 1100px)"));
     // Un demi-écran au plus : la cellule en petit, au-dessus, reste visible.
     expect(wide).toMatch(/\.resource-veil > \.sheet \{\s*max-height: 50dvh;\s*\}/);
+  });
+});
+
+describe("une fiche ouverte depuis la carte se pose de côté (G-16)", () => {
+  it("avec la tête de la cible (SheetLead), la fiche est « de côté » ; sans, elle monte du bas", () => {
+    const frame = createElement(SheetFrame, {
+      title: "Proie",
+      testId: "prey-sheet",
+      closeLabel: "Fermer",
+      onClose: () => undefined,
+      children: "…",
+    });
+    expect(renderToStaticMarkup(createElement(SheetLead, { value: "tête" }, frame))).toMatch(
+      /class="veil veil-bottom sheet-side"/,
+    );
+    expect(renderToStaticMarkup(frame)).toMatch(/class="veil veil-bottom"/);
   });
 });

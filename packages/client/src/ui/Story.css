@@ -149,20 +149,9 @@
   cursor: pointer;
 }
 
-/* Survolée, la flèche s'éclaire ; touchée, elle descend d'un point (G-12, G-15). */
+/* Survolée, la flèche s'éclaire ; touchée, elle descend d'un point (`.glyph-button`, G-12). */
 .story-tap:hover {
   color: var(--text);
-}
-
-.story-tap:active {
-  transform: translateY(1px);
-  transition: transform var(--dur-press) var(--ease-precise);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .story-tap:active {
-    transform: none;
-  }
 }
 
 .story-tap.is-previous {
@@ -182,15 +171,6 @@
 .story-fact {
   display: flex;
   font-size: var(--font-size-3);
-}
-
-.story-position {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* Le détail chiffré, replié : une seule ligne bordée du filet, qui se déplie sur place. */

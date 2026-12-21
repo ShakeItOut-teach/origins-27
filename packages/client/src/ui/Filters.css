@@ -13,7 +13,7 @@
   padding: 0 var(--space-3);
   border: 1px solid var(--rule);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--panel);
   color: var(--ink-soft);
   font: inherit;
   font-size: var(--font-size-3);

@@ -63,7 +63,7 @@ export function CutGoTo(props: { readonly lang: Lang; readonly onGo: (spot: Poin
           />
           <button
             type="submit"
-            className="glyph-button"
+            className="glyph-button glyph-round"
             aria-label={t("action.showCoords")}
             data-testid="coords-go-show"
           >
@@ -86,7 +86,7 @@ export function GoToWrong(props: {
 }) {
   return (
     <p className="cut-goto-wrong" role="alert" data-testid="coords-go-wrong">
-      <span className="cut-say">{coordsRefusal(props.lang, props.wrong)}</span>
+      <span className="voice-only">{coordsRefusal(props.lang, props.wrong)}</span>
       <LineIcon name="alert" size={20} />
       <span aria-hidden="true">{coordsHint(props.lang, props.wrong)}</span>
     </p>

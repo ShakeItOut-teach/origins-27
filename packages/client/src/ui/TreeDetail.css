@@ -1,6 +1,6 @@
 /*
- * La fiche d'une recherche, sous l'arbre (TreeDetail.tsx) : une page d'atlas, pas une boîte.
- * Un filet double en tête, le nom en Spectral gras, l'étiquette du niveau à côté.
+ * La fiche d'une recherche, sous l'arbre (TreeDetail.tsx) : pas une boîte. Un filet en tête
+ * (var(--line)), le nom en demi-gras, l'étiquette du niveau à côté.
  * Elle reste collée en bas de l'écran, au-dessus des onglets, tant que l'arbre la repousserait
  * plus bas : le bouton et son coût se voient sans défiler (ADR 0085).
  */
@@ -14,7 +14,7 @@
   overflow-y: auto;
   padding: var(--space-3) 0 var(--space-2);
   border-top: var(--line);
-  background: var(--paper);
+  background: var(--panel);
 }
 
 /*

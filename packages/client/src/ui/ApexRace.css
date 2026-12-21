@@ -39,7 +39,7 @@
   height: var(--space-3);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--panel);
 }
 
 .apex-gauge-mark.is-done {
@@ -58,7 +58,7 @@
   gap: var(--space-2);
   padding: var(--space-2) 0;
   border-top: var(--line);
-  background: var(--paper);
+  background: var(--panel);
 }
 
 /*
@@ -100,7 +100,7 @@
 
 /*
  * La liste complète des organites qui manquent, où mène « et n autres » du bloc collé : elle
- * s'arrête sous la barre des compteurs et la rangée des rubriques, épinglées en haut.
+ * s'arrête sous la barre des compteurs, épinglée en haut, avec une marge d'un bouton.
  */
 .apex-lineage ~ .missing-buildings {
   scroll-margin-top: calc(var(--counters-room) + var(--space-2) + var(--touch) + var(--space-4));

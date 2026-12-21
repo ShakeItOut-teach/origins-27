@@ -20,6 +20,8 @@ export function SheetFrame(props: {
   readonly children: ReactNode;
   /** Une classe de plus pour le voile : une fiche y dit sa place sur un écran large (G-16). */
   readonly veilClass?: string;
+  /** Posée à droite sur un écran large (G-16) ; une fiche ouverte depuis la carte l'est toujours. */
+  readonly side?: boolean;
 }) {
   const inTab = useContext(PageFrame);
   const lead = useContext(SheetLead);
@@ -34,7 +36,13 @@ export function SheetFrame(props: {
   }
   return (
     <Dialog
-      veilClassName={`veil veil-bottom${props.veilClass === undefined ? "" : ` ${props.veilClass}`}`}
+      veilClassName={[
+        "veil veil-bottom",
+        props.side === true || lead !== null ? "sheet-side" : null,
+        props.veilClass ?? null,
+      ]
+        .filter((part) => part !== null)
+        .join(" ")}
       className="sheet"
       testId={props.testId}
       close={{ label: props.closeLabel, onClose: props.onClose }}

@@ -12,7 +12,7 @@
   z-index: var(--layer-sheet-head);
   margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) 0;
   padding: var(--space-5) var(--space-5) var(--space-3);
-  background: var(--paper);
+  background: var(--panel);
 }
 
 /* Exception : le Centrosome bâti prend tout l'écran. Il y a trop à lire ; on y choisit ses

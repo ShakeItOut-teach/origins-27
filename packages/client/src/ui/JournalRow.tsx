@@ -60,7 +60,7 @@ export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }
   );
   const mark = fresh && (
     <span className="wait-badge is-alert" data-testid="journal-new">
-      <span className="story-row-sr">{t("story.unread")}</span>
+      <span className="voice-only">{t("story.unread")}</span>
     </span>
   );
   const rowClass = `story-row is-${report.kind} ${report.won ? "is-won" : "is-lost"}`;
@@ -83,7 +83,7 @@ export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }
           {text}
           {mark}
           <GoMark />
-          <span className="story-row-sr">{t("story.read")}</span>
+          <span className="voice-only">{t("story.read")}</span>
         </button>
       </li>
     );

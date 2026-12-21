@@ -45,5 +45,5 @@
   z-index: var(--layer-tree-detail);
   padding: var(--space-2) 0;
   border-top: var(--line);
-  background: var(--paper);
+  background: var(--panel);
 }

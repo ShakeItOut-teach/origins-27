@@ -76,7 +76,7 @@ function SideView({ lang, side }: { readonly lang: Lang; readonly side: DetailSi
               {COLUMNS(side.id).map(([name, icon]) => (
                 <th key={name}>
                   {icon === null ? (
-                    <span className="battle-sr">{t(name)}</span>
+                    <span className="voice-only">{t(name)}</span>
                   ) : (
                     <FactView fact={{ label: t(name), parts: [{ icon: line(icon) }] }} />
                   )}

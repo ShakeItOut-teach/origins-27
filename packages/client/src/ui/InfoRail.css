@@ -74,7 +74,7 @@
 
 /*
  * Ce qu'ouvre un repère se pose sous la barre des compteurs, à droite, sans voile, devant la
- * rangée des rubriques et la page : rien ne bouge dessous, sur aucune page (ADR 0130).
+ * page : rien ne bouge dessous, sur aucune page (ADR 0130).
  */
 .info-rail-pop {
   position: fixed;

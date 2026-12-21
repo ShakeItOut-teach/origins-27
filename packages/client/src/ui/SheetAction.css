@@ -1,5 +1,5 @@
 /*
- * Le bouton d'une fiche d'organite et son prix (SheetAction.tsx), sous un double filet. Collés
+ * Le bouton d'une fiche d'organite et son prix (SheetAction.tsx), sous un filet. Collés
  * en bas de la fiche, comme la fiche d'une recherche sous un arbre (ADR 0085, ADR 0086) : le
  * texte de la fiche défile au-dessus ; le pouce trouve le bouton sans chercher. Au Centrosome,
  * plein écran, ils suivent la liste des cellules filles (ADR 0087).
@@ -17,5 +17,5 @@
   z-index: var(--layer-sheet-head);
   margin: 0 calc(-1 * var(--space-5)) calc(-1 * max(var(--space-5), env(safe-area-inset-bottom)));
   padding: var(--space-3) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom));
-  background: var(--paper);
+  background: var(--panel);
 }

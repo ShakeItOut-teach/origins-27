@@ -41,7 +41,7 @@ export function CutMomentCard(props: {
           {ascent ? (
             <p className="cut-moment-kicker">
               <LineIcon name="rise" />
-              <span className="cut-say">{t("cut.ascent")}</span>
+              <span className="voice-only">{t("cut.ascent")}</span>
             </p>
           ) : (
             <p className="cut-moment-kicker">{t("cut.ocean")}</p>

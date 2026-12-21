@@ -41,7 +41,7 @@ export function CutSeuil(props: {
       <div className="cut-seuil-head">
         <h3>
           <LineIcon name="rise" size={20} />
-          <span className="cut-say">{t("cut.icon.rise")}</span>
+          <span className="voice-only">{t("cut.icon.rise")}</span>
           {t(zoneNameKey(offer.zone))}
         </h3>
         <button

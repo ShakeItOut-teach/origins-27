@@ -17,7 +17,7 @@ export function TargetHead({ target, lang }: { readonly target: CutTarget; reado
       <p className="target-kicker">
         <i className={`cut-dot is-${target.side}`} aria-hidden="true" />
         <LineIcon name={SIDE_ICONS[target.side]} size={20} />
-        <span className="forecast-say">
+        <span className="voice-only">
           {translate(lang, "cut.kicker")
             .replace("{s}", translate(lang, `cut.side.${target.side}`))
             .replace("{k}", translate(lang, `cut.kind.${target.kind}`))}

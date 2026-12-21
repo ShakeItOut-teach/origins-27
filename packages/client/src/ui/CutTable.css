@@ -27,19 +27,6 @@
   margin-left: auto;
 }
 
-.cut-sort .glyph-button {
-  display: grid;
-  place-items: center;
-  width: var(--touch);
-  height: var(--touch);
-  padding: 0;
-  border: var(--line);
-  border-radius: 50%;
-  background: var(--panel);
-  color: var(--text);
-  cursor: pointer;
-}
-
 /* Le tri choisi : le fond se lève, l'icône et le filet passent à l'accent (G-07). */
 .cut-sort .glyph-button.is-on {
   border-color: var(--accent);

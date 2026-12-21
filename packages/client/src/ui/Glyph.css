@@ -6,7 +6,7 @@
  * cellule, est lui aussi une planche noire, comme l'océan où nagent les cellules filles en route.
  */
 .glyph {
-  --glyph-paper: var(--paper);
+  --glyph-paper: var(--panel);
   --glyph-ink: currentcolor;
   --glyph-shade: var(--ink);
   --glyph-wash-opacity: 0.5;

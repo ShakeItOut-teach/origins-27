@@ -81,11 +81,6 @@
   cursor: pointer;
 }
 
-.gene-grid-cell:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
 /*
  * Le médaillon : une case de 48 px, ronde (G-45), cerclée du filet ; l'icône gravée du gène y
  * mesure 40 px (G-05). Au survol, le fond passe au papier foncé (G-12).
@@ -98,7 +93,7 @@
   padding: var(--space-1);
   border: var(--line);
   border-radius: 50%;
-  background: var(--paper);
+  background: var(--panel);
   color: var(--ink);
 }
 
@@ -130,7 +125,7 @@
 
 .gene-grid-name span {
   position: relative;
-  background: var(--paper);
+  background: var(--panel);
 }
 
 /* Le mot sous le nom : le trait d'un gène pris ou touché, ou « Écarté ». */
@@ -141,7 +136,7 @@
   border: var(--line);
   border-color: currentColor;
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--panel);
   font-size: var(--font-size-1);
   line-height: 1.35;
 }
@@ -149,7 +144,7 @@
 /* Pris ou touché : le fond du médaillon passe à l'encre (G-07) ; touché, il est cerclé de pointillés. */
 .gene-grid-medallion.is-on {
   background: var(--ink);
-  color: var(--paper);
+  color: var(--panel);
 }
 
 .gene-grid-cell.look-picked .gene-grid-medallion {
@@ -215,7 +210,7 @@
 }
 
 .gene-grid-trait.is-gap {
-  stroke: var(--paper);
+  stroke: var(--panel);
   stroke-width: 1;
 }
 

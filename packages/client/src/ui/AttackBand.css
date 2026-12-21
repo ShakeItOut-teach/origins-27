@@ -21,7 +21,7 @@
   padding: 0 var(--space-3);
   border: 1px solid var(--coral);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--panel);
   color: var(--madder);
   font: 600 var(--font-size-4) / 1.35 var(--font-text);
   text-align: left;
@@ -51,11 +51,6 @@
   transform: translateY(1px);
   border-width: 2px;
   transition: transform var(--dur-press) var(--ease-precise);
-}
-
-.attack-band:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 
 /* Ce que le lecteur d'écran entend quand la bande paraît : rien à l'œil. */

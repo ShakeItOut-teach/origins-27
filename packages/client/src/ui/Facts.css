@@ -43,18 +43,6 @@
   color: var(--accent);
 }
 
-/* Appuyé, il descend d'un point (G-12, G-15) ; « réduire les animations » le garde immobile. */
-.legend-button:active {
-  transform: translateY(1px);
-  transition: transform var(--dur-press) var(--ease-precise);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .legend-button:active {
-    transform: none;
-  }
-}
-
 .legend {
   padding: var(--space-3) 0;
   border-top: var(--line);

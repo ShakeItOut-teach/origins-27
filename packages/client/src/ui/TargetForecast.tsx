@@ -55,7 +55,7 @@ export function TargetForecast(props: {
   const margin = guard === null || fight.guard.known === "range" ? null : force - guard;
   return (
     <div className={`forecast is-${verdict}`} data-testid={props.testId} aria-live="polite">
-      <p className="forecast-say">{forecastVoice(verdict, margin, lang)}</p>
+      <p className="voice-only">{forecastVoice(verdict, margin, lang)}</p>
       <ForecastVerdict verdict={verdict} margin={margin} lang={lang} />
       {guard !== null && (
         <div className="forecast-duel" aria-hidden="true">
@@ -93,7 +93,7 @@ function ForecastActions(props: {
       {best !== null && (
         <button
           type="button"
-          className="glyph-button"
+          className="glyph-button glyph-round"
           aria-label={t(fight.guard.known === "range" ? "cut.fore.worst" : "cut.fore.justEnough")}
           data-testid="forecast-just"
           onClick={() => {
@@ -107,7 +107,7 @@ function ForecastActions(props: {
       {add !== null && (
         <button
           type="button"
-          className="glyph-button"
+          className="glyph-button glyph-round"
           aria-label={t("cut.fore.add")}
           data-testid="forecast-add"
           onClick={() => {
@@ -121,7 +121,7 @@ function ForecastActions(props: {
       {fight.guard.known === "none" && props.onSpy !== undefined && (
         <button
           type="button"
-          className="glyph-button"
+          className="glyph-button glyph-round"
           aria-label={t("cut.fore.spy")}
           data-testid="forecast-spy"
           onClick={() => {
@@ -150,7 +150,7 @@ function ForecastBubble(props: {
   const gain = translate(lang, "cut.fore.percent").replace("{n}", String(fight.bubble.percent));
   return (
     <p className="forecast-bubble" data-testid="forecast-bubble">
-      <span className="forecast-say">{bubbleVoice(gain, verdict, lang)}</span>
+      <span className="voice-only">{bubbleVoice(gain, verdict, lang)}</span>
       <span className="forecast-need" aria-hidden="true">
         <LineIcon name="strike" size={20} />
         <b>{gain}</b>
@@ -165,7 +165,7 @@ function ForecastNeed({ missing, lang }: { readonly missing: Shortfall; readonly
   const add = missing.add;
   return (
     <p className="forecast-missing" data-testid="forecast-missing">
-      <span className="forecast-say">{missingText(missing, lang)}</span>
+      <span className="voice-only">{missingText(missing, lang)}</span>
       <span className="forecast-need" aria-hidden="true">
         <LineIcon name="attack" size={20} />
         <b>{signed(lang, -missing.need)}</b>

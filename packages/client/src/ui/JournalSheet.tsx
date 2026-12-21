@@ -214,7 +214,7 @@ function HarvestGroup({ state, lang, group, seen, onRead }: GroupProps) {
       </span>
       {latest > seen && (
         <span className="wait-badge is-alert" data-testid="journal-new">
-          <span className="story-row-sr">{t("story.unread")}</span>
+          <span className="voice-only">{t("story.unread")}</span>
         </span>
       )}
       <button

@@ -25,19 +25,19 @@ export function CutFacts(props: {
         <span>
           <LineIcon name="day" size={20} />
           <b aria-hidden="true">{String(props.day)}</b>
-          <span className="cut-say">{t("cut.opens").replace("{n}", String(props.day))}</span>
+          <span className="voice-only">{t("cut.opens").replace("{n}", String(props.day))}</span>
         </span>
       )}
       <span>
         <LineIcon name="rich" size={20} />
         <b aria-hidden="true">{t("cut.times").replace("{n}", rich)}</b>
-        <span className="cut-say">{t("cut.ascentRich").replace("{r}", rich)}</span>
+        <span className="voice-only">{t("cut.ascentRich").replace("{r}", rich)}</span>
       </span>
       {guard !== null && (
         <span>
           <LineIcon name="defense" size={20} />
           <b aria-hidden="true">{t("cut.times").replace("{n}", guard)}</b>
-          <span className="cut-say">{t("cut.ascentGuard").replace("{g}", guard)}</span>
+          <span className="voice-only">{t("cut.ascentGuard").replace("{g}", guard)}</span>
         </span>
       )}
     </p>

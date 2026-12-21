@@ -2,8 +2,8 @@
  * Les icônes gravées des quinze évolutions de la cellule (charte v3, § 7 ; G-01, G-04 ;
  * choix 3A du propriétaire, ADR 0100 et 0120). Chacune dit **ce que fait** l'évolution, pas ce
  * qu'elle est : le venin qui fait plus mal, la hotte qui rapporte plus, le marteau qui va plus
- * vite… Le lavis de sa forme principale est la teinte de rôle de sa branche (§ 3) : garance pour
- * le combat, bleu de Prusse pour la défense, vert-de-gris pour la récolte. Les signes des
+ * vite… Le lavis de sa forme principale est la teinte de rôle de sa branche (§ 3) : corail pour
+ * le combat (`madder`), clair pour la défense (`prussian`), vert pour la récolte (`verdigris`). Les signes des
  * ressources sont ceux du compteur (G-09) : l'hexagone du sucre, la brique, les grains.
  * Les formes sont sur une grille de 48 points ; la gravure est ajoutée par `game/engrave`.
  */

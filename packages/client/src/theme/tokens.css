@@ -237,6 +237,19 @@
   /* La barre des onglets : devant l'océan, qui prend tout l'écran
      (6, ui/OceanCut.css), pour qu'on change d'onglet de partout (ADR 0062). */
   --layer-tabs: 7;
+  /* L'océan de la Carte, qui prend tout l'écran (ui/OceanCut.css) : sous les onglets. Il fait
+     son propre empilement : les couches `--layer-cut-*` ne comptent qu'à l'intérieur. */
+  --layer-ocean: 6;
+  /* Dans l'océan, du fond vers le joueur : l'eau d'un événement, les cibles, votre cellule et
+     les cartes posées, les marques (lieu montré), la règle et le nom des bandes, les outils
+     (légende, profondeur, coin), puis la légende ouverte, devant le coin du bas. */
+  --layer-cut-water: 2;
+  --layer-cut-target: 4;
+  --layer-cut-you: 5;
+  --layer-cut-mark: 6;
+  --layer-cut-ruler: 7;
+  --layer-cut-tools: 8;
+  --layer-cut-open: 9;
   /* Ce qui flotte sur la page de la Cellule, qui ne défile jamais (ADR 0149) : les notes du
      moment (ui/Notes.css) et la légende ouverte du « ? » (ui/CellStage.css). Devant la page,
      derrière l'en-tête (4) et la bulle de ses repères (5), où se lit l'objectif du tuto. */

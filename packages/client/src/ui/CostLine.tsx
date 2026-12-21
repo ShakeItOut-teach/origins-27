@@ -20,7 +20,7 @@ interface Props {
 
 /**
  * Un prix, en icônes et en chiffres (G-60) : chaque ressource avec son signe, celle qui manque en
- * garance ; la durée derrière le chronomètre. Chacun dit son nom aux lecteurs d'écran.
+ * corail ; la durée derrière le chronomètre. Chacun dit son nom aux lecteurs d'écran.
  */
 export function CostLine({ state, cost, lang, durationMs, paidOnly, testId }: Props) {
   const shown = paidOnly === true ? RESOURCE_IDS.filter((key) => cost[key] > 0) : RESOURCE_IDS;
