@@ -153,6 +153,7 @@
 }
 
 .story-duel-label {
+  position: relative;
   display: grid;
   place-items: center;
   width: 24px;
@@ -164,6 +165,12 @@
 .story-duel-label .icon-prey {
   width: 24px;
   height: 24px;
+}
+
+/* La marque du camp, collée au petit portrait du duel sans le cacher. */
+.story-duel-label .side-mark .line-icon {
+  width: 12px;
+  height: 12px;
 }
 
 .story-duel-label .rival-vignette-plate {
