@@ -9,7 +9,7 @@ import { cellSlots } from "../game/cellSlots";
 import { cellLegend } from "../game/cellLegend";
 import type { SlotLook } from "../game/cellSlots";
 import { ARROW_KEYS, SLIDE_SIZE, SPOTS, settleLayout } from "../game/slideLayout";
-import type { Movable } from "../game/slideLayout";
+import type { Movable, Spot } from "../game/slideLayout";
 import {
   ARRANGE_OPENS_WITH,
   CELL_VIEW_KEY,
@@ -449,8 +449,9 @@ describe("une lame cachée ne bouge plus (règle F-16)", () => {
       const topCorner = spot.row === 0 && (spot.col === 0 || onRight);
       expect(read("--top-corner", spot), where).toBe(topCorner ? 1 : 0);
     }
-    // Sur une rangée, le minuteur passe à cheval sous la case ; sur une colonne, il reste dedans.
-    expect(css).toMatch(/\.slide-timer \{[^}]*calc\(var\(--on-row\) \* 50%\);/);
+    // Sur une rangée, le minuteur passe à cheval sous la case ; sur une colonne, à mi-hauteur.
+    expect(css).toMatch(/\.slide-timer \{[^}]*bottom: calc\(\(1 - var\(--on-row\)\) \* 50%/);
+    expect(css).toMatch(/\.slide-timer \{[^}]*\)\s+50%;/);
     // Le nom de l'organite visé en chantier passe sous ce débord (la moitié de la pastille).
     expect(css).toMatch(
       /\.is-building \.slide-aim \{[^}]*top: calc\(100% \+ var\(--font-size-1\) \/ 2 \+ var\(--space-2\)/,
@@ -459,5 +460,160 @@ describe("une lame cachée ne bouge plus (règle F-16)", () => {
 
   it("les couches de la lame sont des jetons, jamais un chiffre (F-08)", () => {
     expect(sheet("SlideLayer.css")).not.toMatch(/z-index:\s*\d/);
+  });
+});
+
+/**
+ * La file sur la lame (T1-322, F-10), calculée par les formules de la feuille, au téléphone : une
+ * case de 40 px, la pastille de file (le bord, l'icône de 20 px, un chiffre de Plex Mono à 12 px,
+ * la marge de droite), le niveau d'un chiffre, le minuteur « 12 min ».
+ */
+describe("la file sur la lame ne touche jamais un voisin (T1-322, F-10)", () => {
+  const CASE = 40;
+  const SPACE: Readonly<Record<string, number>> = { 1: 4, 2: 8, 3: 12, 5: 24, 6: 32 };
+  const STEP = 4;
+  const MARGIN = 8;
+  const DIGIT = 12 * 0.6;
+  const QUEUE = { w: 1 + 20 + DIGIT + STEP + 1, h: 22 };
+  const TIMER = { w: 1 + STEP + 6 * DIGIT + STEP + 1, h: 14 };
+  const LEVEL = { w: 24.4, h: 14 };
+  const css = sheet("SlideLayer.css");
+  type Box = readonly [number, number, number, number];
+
+  /** Une propriété d'une règle de la feuille, dans le premier bloc de ce sélecteur qui la porte. */
+  const rule = (selector: string, name: string): string => {
+    const blocks = css.matchAll(
+      new RegExp(`(?:^|\\n)${selector.replace(/[.]/g, "\\.")} \\{([^}]*)\\}`, "g"),
+    );
+    for (const block of blocks) {
+      const found = new RegExp(`(?:^|[\\s;])${name}: ([^;]+);`).exec(block[1] ?? "");
+      if (found !== null) return found[1] ?? "";
+    }
+    return "";
+  };
+  /** Une formule calculée pour une case : `%` est la case (ou la pastille, pour `translate`). */
+  const value = (formula: string, spot: Spot, percent: number): number => {
+    let text = formula;
+    for (let round = 0; round < 6 && text.includes("var("); round++) {
+      text = text.replace(/var\(--([\w-]+)\)/g, (_, name: string) => {
+        if (name === "row") return String(spot.row);
+        if (name === "col") return String(spot.col);
+        if (name === "slide-size") return String(SLIDE_SIZE);
+        if (name.startsWith("space-")) return String(SPACE[name.slice(6)] ?? Number.NaN);
+        return `(${new RegExp(`--${name}: ([^;]+);`).exec(css)?.[1] ?? "NaN"})`;
+      });
+    }
+    return solve(text.replace(/([\d.]+)%/g, (_, n: string) => String((Number(n) * percent) / 100)));
+  };
+  /** Les deux valeurs de `translate`, séparées hors des parenthèses. */
+  const translateOf = (formula: string): [string, string] => {
+    let depth = 0;
+    let cut = -1;
+    for (let at = 0; at < formula.length && cut < 0; at++) {
+      const char = formula[at];
+      if (char === "(") depth += 1;
+      if (char === ")") depth -= 1;
+      if (depth === 0 && /\s/.test(char ?? "") && formula.slice(0, at).trim() !== "") cut = at;
+    }
+    return cut < 0 ? [formula, "0"] : [formula.slice(0, cut), formula.slice(cut).trim()];
+  };
+  const queue = (spot: Spot, building: boolean): Box => {
+    const pick = (name: string): string =>
+      (building ? rule(".slide-organelle.is-building .slide-queued", name) : "") ||
+      rule(".slide-queued", name);
+    const [dx] = translateOf(
+      pick("translate") || (/translateX\((.+)\)/.exec(pick("transform"))?.[1] ?? "0"),
+    );
+    const x = value(pick("left"), spot, CASE) + value(dx, spot, QUEUE.w);
+    const y = value(pick("top"), spot, CASE);
+    return [x, y, x + QUEUE.w, y + QUEUE.h];
+  };
+  const timer = (spot: Spot): Box => {
+    const [dx, dy] = translateOf(rule(".slide-timer", "translate"));
+    const x = value(rule(".slide-timer", "left"), spot, CASE) + value(dx, spot, TIMER.w);
+    const y =
+      CASE - value(rule(".slide-timer", "bottom"), spot, CASE) - TIMER.h + value(dy, spot, TIMER.h);
+    return [x, y, x + TIMER.w, y + TIMER.h];
+  };
+  const level: Box = [CASE - LEVEL.w, CASE - MARGIN - LEVEL.h, CASE, CASE - MARGIN];
+  const moved = (box: Box, spot: Spot): Box => [
+    box[0] + spot.col * CASE,
+    box[1] + spot.row * CASE,
+    box[2] + spot.col * CASE,
+    box[3] + spot.row * CASE,
+  ];
+  /** L'écart entre deux rectangles ; négatif s'ils se chevauchent. */
+  const apart = (a: Box, b: Box): number =>
+    Math.max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3]);
+  /** L'écart entre une pastille (aux bouts ronds) et l'anneau d'une case. */
+  const fromRing = (box: Box, spot: Spot): number => {
+    const r = (box[3] - box[1]) / 2;
+    const cx = (spot.col + 0.5) * CASE;
+    const cy = (spot.row + 0.5) * CASE;
+    const x = Math.max(box[0] + r, Math.min(cx, box[2] - r));
+    return Math.hypot(cx - x, cy - (box[1] + box[3]) / 2) - r - CASE / 2;
+  };
+  const bottomCorner = (spot: Spot): boolean =>
+    spot.row === SLIDE_SIZE - 1 && (spot.col === 0 || spot.col === SLIDE_SIZE - 1);
+  const stacked = (a: Spot, b: Spot): boolean =>
+    a.col === b.col &&
+    ((bottomCorner(a) && b.row === a.row - 1) || (bottomCorner(b) && a.row === b.row - 1));
+  const where = (spot: Spot, building: boolean): string =>
+    `${JSON.stringify(spot)} ${building ? "en chantier" : "au repos"}`;
+
+  it("sur chaque case, en chantier ou non : ni l'anneau d'un voisin, ni son niveau, ni le bord de la lame", () => {
+    for (const spot of SPOTS)
+      for (const building of [true, false]) {
+        const box = moved(queue(spot, building), spot);
+        expect(box.every(Number.isFinite), where(spot, building)).toBe(true);
+        // Le bord de la lame : son champ, et la marge autour.
+        expect(box[0], where(spot, building)).toBeGreaterThanOrEqual(-MARGIN);
+        expect(box[1], where(spot, building)).toBeGreaterThanOrEqual(-MARGIN);
+        expect(box[2], where(spot, building)).toBeLessThanOrEqual(SLIDE_SIZE * CASE + MARGIN);
+        expect(box[3], where(spot, building)).toBeLessThanOrEqual(SLIDE_SIZE * CASE + MARGIN);
+        // Son niveau au repos, son minuteur en chantier : un cran d'écart.
+        const own = moved(building ? timer(spot) : level, spot);
+        expect(apart(box, own), where(spot, building)).toBeGreaterThanOrEqual(STEP);
+        for (const other of SPOTS) {
+          if (other === spot) continue;
+          const also = `${where(spot, building)} / ${JSON.stringify(other)}`;
+          expect(fromRing(box, other), also).toBeGreaterThanOrEqual(2);
+          expect(apart(box, moved(level, other)), also).toBeGreaterThanOrEqual(2);
+          // La file d'un voisin, au repos : aucune pastille n'en couvre une autre. Seule exception
+          // connue : à un coin du bas, la file n'a d'eau qu'en biais, là où se pose celle de la case
+          // du dessus ; elles ne se croisent que si toutes deux attendent.
+          if (stacked(spot, other)) continue;
+          expect(apart(box, moved(queue(other, false), other)), also).toBeGreaterThanOrEqual(2);
+        }
+      }
+  });
+
+  it("au repos, elle ne touche pas le minuteur d'un voisin en chantier, hors des coins", () => {
+    const corner = (spot: Spot): boolean =>
+      (spot.col === 0 || spot.col === SLIDE_SIZE - 1) &&
+      (spot.row === 0 || spot.row === SLIDE_SIZE - 1);
+    for (const spot of SPOTS)
+      for (const other of SPOTS) {
+        if (other === spot || corner(spot) || corner(other)) continue;
+        const box = moved(queue(spot, false), spot);
+        expect(
+          apart(box, moved(timer(other), other)),
+          `${where(spot, false)} / ${JSON.stringify(other)}`,
+        ).toBeGreaterThanOrEqual(2);
+      }
+  });
+
+  it("en chantier, son minuteur ne touche pas l'anneau d'un voisin, ni le bord de la lame", () => {
+    for (const spot of SPOTS) {
+      const box = moved(timer(spot), spot);
+      expect(box[0], JSON.stringify(spot)).toBeGreaterThanOrEqual(-MARGIN);
+      expect(box[3], JSON.stringify(spot)).toBeLessThanOrEqual(SLIDE_SIZE * CASE + MARGIN);
+      for (const other of SPOTS)
+        if (other !== spot)
+          expect(
+            fromRing(box, other),
+            `${JSON.stringify(spot)} / ${JSON.stringify(other)}`,
+          ).toBeGreaterThanOrEqual(1);
+    }
   });
 });

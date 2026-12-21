@@ -110,11 +110,14 @@
  * dessus et dessous sur une colonne de côté. Donc :
  * - sur une rangée (`--on-row` vaut 1), sous l'organite, à cheval sur le bord de sa case, là où
  *   l'anneau d'un voisin s'écarte et sous le niveau de ce voisin ;
- * - sur une colonne de côté, à la hauteur du niveau, à côté de l'organite, vers la cellule, dans
+ * - sur une colonne de côté, à mi-hauteur de sa case, à côté de l'organite, vers la cellule, dans
  *   l'eau qui l'entoure (`--on-right` : la colonne de droite ; `--inward` : 1 si la cellule est
- *   à droite, -1 si elle est à gauche) ;
+ *   à droite, -1 si elle est à gauche) ; il laisse ainsi la place de la file, de l'autre côté ;
  * - à un coin du haut (`--top-corner`), un voisin à côté et un dessous : en biais, vers la
  *   cellule, sous le voisin d'à côté et à droite (ou à gauche) de celui du dessous.
+ * La file a besoin de trois nombres de plus : `--beside` vaut 1 quand un voisin est au-dessus
+ * (colonne de côté, coins du bas), `--bottom-corner` aux deux coins du bas, `--row-one` sur la
+ * première case d'une colonne de côté, sous la rangée du haut.
  * Ces nombres viennent de la place de l'organite (`--row`, `--col`, ui/SlideOrganelle.tsx).
  */
 .slide-organelle {
@@ -123,31 +126,56 @@
   --on-right: clamp(0, var(--col) - var(--slide-last) + 1, 1);
   --inward: calc(1 - 2 * var(--on-right));
   --top-corner: calc(clamp(0, 1 - var(--row), 1) * (clamp(0, 1 - var(--col), 1) + var(--on-right)));
+  --bottom-corner: calc(
+    clamp(0, var(--row) - var(--slide-last) + 1, 1) *
+      (clamp(0, 1 - var(--col), 1) + var(--on-right))
+  );
+  --beside: calc(1 - var(--on-row) + var(--bottom-corner));
+  --row-one: calc(clamp(0, 2 - var(--row), 1) * (1 - var(--on-row)));
 }
 
 .slide-timer {
-  bottom: calc((1 - var(--on-row)) * var(--space-2) - var(--top-corner) * var(--space-3));
+  bottom: calc((1 - var(--on-row)) * 50% - var(--top-corner) * var(--space-3));
   left: calc(
     50% + var(--inward) *
-      ((1 - var(--on-row)) * (50% - var(--space-2)) + var(--top-corner) * (50% + var(--space-2)))
+      ((1 - var(--on-row)) * (50% - var(--space-1)) + var(--top-corner) * (50% + var(--space-2)))
   );
   translate: calc(
       var(--on-row) * -50% + var(--top-corner) * var(--inward) * 50% - (1 - var(--on-row)) *
         var(--on-right) * 100%
     )
-    calc(var(--on-row) * 50%);
+    50%;
 }
 
-/* D'autres chantiers attendent, en haut, un cran au-dessus de la case : l'icône de la file et
-   leur nombre (G-60). Ainsi elle ne touche ni le niveau ni le minuteur posés dessous. */
+/*
+ * D'autres chantiers attendent : l'icône de la file et leur nombre (G-60), serrés comme dans le
+ * tableau (ui/SlideTable.css). Ainsi la pastille est moins large qu'une case : elle ne touche ni
+ * l'anneau d'un voisin, ni sa pastille, ni le bord de la lame (F-10, T1-322).
+ * - Sur la rangée du haut ou du bas, ses voisins sont à côté : un cran au-dessus de l'organite,
+ *   au-dessus de son niveau ; le minuteur, en chantier, reste seul dessous (ADR 0152).
+ * - Quand un voisin est au-dessus (`--beside`) : à côté de l'organite, vers la cellule, en haut
+ *   de sa case, à côté de son niveau. Sous la rangée du haut (`--row-one`), un cran plus bas : le
+ *   minuteur d'un voisin du haut passe au-dessus. À un coin du bas, en biais, à la hauteur de la
+ *   case du dessus : à côté, c'est la case du voisin de rangée.
+ */
 .slide-queued {
-  top: calc(-1 * var(--space-1));
-  left: 50%;
+  top: calc(
+    var(--beside) * (var(--space-1) + var(--space-2)) - var(--space-2) + var(--row-one) *
+      var(--space-2) - var(--bottom-corner) * 100%
+  );
+  left: calc(50% + var(--beside) * var(--inward) * (50% + var(--space-1)));
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  transform: translateX(-50%);
-  padding: 0 var(--space-2) 0 var(--space-1);
+  gap: 0;
+  translate: calc(var(--beside) * (50% - var(--on-right) * 100%) - 50%) 0;
+  padding: 0 var(--space-1) 0 0;
+}
+
+/* En chantier, quand un voisin est au-dessus, le minuteur prend le côté de la cellule : la file
+   passe de l'autre côté, sur le bord de l'organite, en haut, vers le bord de la lame. */
+.slide-organelle.is-building .slide-queued {
+  top: calc(var(--beside) * (var(--space-1) + var(--space-2)) - var(--space-2));
+  left: calc(50% - var(--beside) * var(--inward) * (50% + var(--space-1)));
 }
 
 /*
@@ -177,6 +205,11 @@
 .slide-organelle.is-low .slide-aim {
   top: auto;
   bottom: calc(100% + var(--space-1));
+}
+
+/* Et au-dessus de la file, posée un cran au-dessus de la case. */
+.slide-organelle.is-low:has(> .slide-queued) .slide-aim {
+  bottom: calc(100% + var(--space-3));
 }
 
 /* Choisi pour sa couleur, ou soulevé : un seul anneau, à l'accent (G-07, G-46 ; ADR 0151). */
