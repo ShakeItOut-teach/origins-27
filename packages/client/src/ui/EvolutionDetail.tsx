@@ -23,6 +23,23 @@ interface Props {
   readonly onOpenStore: () => void;
 }
 
+/** Ce que fait l'évolution, et, passé le plancher, que le niveau suivant n'apporte rien (T1-63). */
+function EvolutionEffect({ state, lang, id }: Pick<Props, "state" | "lang" | "id">) {
+  const { floor } = evolutionSteps(state, id);
+  return (
+    <>
+      <p className="tree-detail-effect">
+        <FactView fact={evolutionEffectFact(state, lang, id)} testId="evolution-effect" />
+      </p>
+      {floor && (
+        <p className="tree-detail-note" data-testid="evolution-floor">
+          {translate(lang, "tree.state.floor")}
+        </p>
+      )}
+    </>
+  );
+}
+
 /**
  * Le détail d'une évolution, sous l'arbre : ce qu'elle fait par niveau, ce qui l'empêche,
  * ce qui manque pour la payer, son prix, et le geste « Exprimer ».
@@ -32,19 +49,10 @@ export function EvolutionDetail({ state, lang, id, onOrder, onOpenStore }: Props
   const running = state.research;
   const blocked = evolutionBlockReason(state, lang, id);
   const poor = shortfalls(state, offer.cost).length > 0;
-  const { floor } = evolutionSteps(state, id);
   const tag = levelOutOf(lang, state.evolutions[id], BALANCE.research.maxLevel);
   return (
     <TreeDetail title={translate(lang, `evolution.${id}.name`)} tag={tag} testId="evolution-detail">
-      <p className="tree-detail-effect">
-        <FactView fact={evolutionEffectFact(state, lang, id)} testId="evolution-effect" />
-      </p>
-      {/* Passé le plancher, le niveau suivant n'apporte rien : la fiche le dit (T1-63). */}
-      {floor && (
-        <p className="tree-detail-note" data-testid="evolution-floor">
-          {translate(lang, "tree.state.floor")}
-        </p>
-      )}
+      <EvolutionEffect state={state} lang={lang} id={id} />
       {/* Le Plasmide manque, ou n'est pas assez haut : le refus nomme l'organite, en lien (ADR 0104). */}
       {offer.blocked === "needsOrganelle" && (
         <MissingBuildings lang={lang} missing={offer.missing} />
