@@ -36,9 +36,10 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   genesRubric: id("rubric-genes"),
   // Les évolutions et les gènes ont leur porte dans Plus (ADR 0138).
   evolveTab: id("tab-more"),
-  // Sur la coupe de l'océan, chaque cible porte sa sorte (ADR 0143).
-  place: `button${id("cut-target-place")}`,
-  prey: `button${id("cut-target-prey")}`,
+  // Sur la coupe de l'océan, chaque cible porte sa sorte (ADR 0143) ; sa ligne aussi, dans la
+  // vue en tableau.
+  place: `button${id("cut-target-place")}, button${id("cut-row-place")}`,
+  prey: `button${id("cut-target-prey")}, button${id("cut-row-prey")}`,
   placeSend: id("place-send"),
   preySend: id("prey-send"),
   autoHarvest: id("auto-harvest"),
@@ -56,10 +57,12 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   nightSet: id("night-set"),
   // L'océan s'ouvre de lui-même sur la coupe : le tuto fait ouvrir sa légende (ADR 0143).
   worldOpen: `button${id("cut-legend-open")}`,
-  deposit: `button${id("cut-target-deposit")}`,
+  // La légende et la remontée n'existent que sur la coupe : en tableau, le chemin y ramène.
+  cutBack: `button${id("cut-table-back")}`,
+  deposit: `button${id("cut-target-deposit")}, button${id("cut-row-deposit")}`,
   depositSend: id("deposit-send"),
   migrateOpen: `button${id("cut-rise")}`,
-  predator: `button${id("cut-target-predator")}`,
+  predator: `button${id("cut-target-predator")}, button${id("cut-row-predator")}`,
   evolution: `button.research-tree-node${startsWith("evolution-")}`,
   express: startsWith("express-"),
   drill: `button.research-tree-node${startsWith("drill-")}`,

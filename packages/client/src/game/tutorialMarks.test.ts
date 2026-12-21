@@ -214,3 +214,20 @@ describe("les onglets où mène un tuto (ADR 0147)", () => {
     expect(shownTabs(open, ["heroes", "cell", "map"], false, need)).toContain("more");
   });
 });
+
+describe("la carte ouverte en tableau : les tutos de la coupe y gardent leur anneau", () => {
+  it("une cible de la coupe est aussi visée par sa ligne du tableau", () => {
+    for (const kind of ["place", "prey", "deposit", "predator"] as const) {
+      expect(MARK_SELECTORS[kind], kind).toContain(`data-testid="cut-row-${kind}"`);
+    }
+  });
+
+  it("la légende et la remontée, absentes du tableau, passent par le retour à la coupe", () => {
+    for (const id of ["Ocean", "Migrate"]) {
+      const steps = TUTORIALS.find((one) => one.id === id)?.steps ?? [];
+      const last = steps.at(-1);
+      expect(last !== undefined && "touch" in last ? last.via : [], id).toContain("cutBack");
+    }
+    expect(MARK_SELECTORS.cutBack).toContain('data-testid="cut-table-back"');
+  });
+});

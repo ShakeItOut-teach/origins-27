@@ -67,6 +67,8 @@ export const TUTORIAL_MARKS = [
   "spySend",
   "nightSet",
   "worldOpen",
+  // Le retour du tableau à la coupe : le chemin d'un repère qui n'existe que sur la coupe.
+  "cutBack",
   "deposit",
   "depositSend",
   "migrateOpen",
@@ -197,13 +199,17 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   },
   { id: "Night", ui: ["protections"], steps: [at("defense"), touch("nightSet")] },
   { id: "Report", ui: [], chapter: 5, steps: [at("reports")] },
-  { id: "Ocean", ui: ["worldMap"], steps: [at("map"), touch("worldOpen")] },
+  { id: "Ocean", ui: ["worldMap"], steps: [at("map"), touch("worldOpen", "cutBack")] },
   {
     id: "Deposit",
     ui: ["deposits"],
     steps: [at("map"), touch("deposit", "worldOpen"), touch("depositSend", "deposit")],
   },
-  { id: "Migrate", ui: ["migration"], steps: [at("map"), touch("migrateOpen", "worldOpen")] },
+  {
+    id: "Migrate",
+    ui: ["migration"],
+    steps: [at("map"), touch("migrateOpen", "worldOpen", "cutBack")],
+  },
   { id: "Calendar", ui: ["calendar"], steps: [at("calendar")] },
   { id: "Rank", ui: ["power", "ranking", "leagues"], steps: [at("ranking")] },
   { id: "Contest", ui: ["contest"], steps: [at("contest")] },
