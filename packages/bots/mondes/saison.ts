@@ -2,7 +2,9 @@
  * Les dates de la saison, rejouées dans plusieurs mondes (ADR 0142, tâche RD-03).
  *
  * `human.test.ts` vérifie ces fourchettes dans un seul monde (graine 7, monde 27), à chaque
- * `pnpm check`. Ici, les mêmes fourchettes tournent dans d'autres mondes : une saison entière par
+ * `pnpm check`. Ici, les mêmes fourchettes tournent dans d'autres mondes, à une réserve près : le
+ * présent peut y finir jusqu'au jour 25 (jour 24 dans `human.test.ts`), un monde sur huit au plus
+ * (`equilibre.test.ts` ; « D », ADR 0145, complément « le monde 88 »). Une saison entière par
  * rythme et par monde, trop long pour `pnpm check`. La CI les lance dans un travail à part, en
  * même temps que les vérifications (`pnpm test:mondes`).
  *
@@ -107,8 +109,11 @@ export function readMeasures(seed: number): WorldMeasures {
 
 /**
  * Le plus long qu'un monde peut prendre pour jouer ses quatre saisons : 10 à 25 secondes par
- * saison d'après l'ADR 0142, donc bien moins d'une minute et demie. Au-delà, la saison est
- * bloquée : le test échoue par ce délai, sous les 15 minutes du travail de la CI.
+ * saison d'après l'ADR 0142, donc bien moins d'une minute et demie. Les saisons sont un calcul
+ * d'un seul tenant, que ce délai n'interrompt pas : une saison trop longue fait échouer le test à
+ * la fin de son calcul (vitest compare alors le temps passé au délai) ; une saison qui ne finit
+ * jamais est arrêtée par la limite de 15 minutes du travail `mondes` de la CI
+ * (`timeout-minutes`, `.github/workflows/ci.yml`), pas par ce délai (ADR 0145).
  */
 const WORLD_TIMEOUT_MS = 300_000;
 
@@ -131,7 +136,10 @@ function playWorld(world: World) {
   return { present, raider, four };
 }
 
-/** Les fourchettes de `human.test.ts`, dans un monde. */
+/**
+ * Les fourchettes de `human.test.ts`, dans un monde ; le présent jusqu'au jour 25 au lieu de 24
+ * (« D », ADR 0145, complément « le monde 88 »), un monde sur huit au plus (`equilibre.test.ts`).
+ */
 export function seasonDatesIn(world: World): void {
   describe(`le monde ${String(world.worldSeed)} (graine ${String(world.seed)}, place ${String(world.slot)})`, () => {
     let played: ReturnType<typeof playWorld> | null = null;
@@ -139,7 +147,8 @@ export function seasonDatesIn(world: World): void {
       if (played === null) throw new Error("les saisons du monde n'ont pas été jouées");
       return played;
     };
-    // Jouées dans un `beforeAll` à délai : une saison bloquée fait échouer le test (ADR 0145).
+    // Jouées dans un `beforeAll` à délai : une saison trop longue fait échouer le test à la fin de
+    // son calcul ; une saison qui ne finit jamais est arrêtée par la limite du travail de la CI.
     beforeAll(() => {
       played = playWorld(world);
     }, WORLD_TIMEOUT_MS);

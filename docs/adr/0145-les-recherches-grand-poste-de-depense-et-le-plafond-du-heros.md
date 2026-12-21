@@ -208,7 +208,8 @@ de 2 %. Les accélérateurs se partagent : 222 sur les recherches, 374 sur les c
 - `packages/core/src/births.test.ts` : les empreintes refaites ; avec les chiffres d'avant, le
   code redonne exactement les anciennes.
 - `packages/bots/src/human.test.ts` et `packages/bots/mondes/saison.ts`, bornes revues :
-  présent 22 à 24 (inchangé dans les mondes) ; grand pilleur 21 à 24 (au lieu de 21 à 23) et
+  présent 22 à 24 (dans les mondes, depuis le 21/12/2026, jusqu'au jour 25 dans un monde sur huit
+  au plus : complément « le monde 88 ») ; grand pilleur 21 à 24 (au lieu de 21 à 23) et
   sortie 23 à 25 (inchangée) ; récolteur au jour 25 au plus tôt et après le grand pilleur (au
   lieu de jamais ; accepté par le propriétaire le 21/12/2026, complément plus bas) ; quatre connexions
   19 à 23 (au lieu de 24 à 26) ; au plus 60 connexions à court sur 270 (au lieu de 3 sur main ;
@@ -433,8 +434,10 @@ recommandation chacune (texte entier des treize questions : ADR 0152). Sa répon
 **Ce qui est appliqué.**
 
 - **1, 2, 3** : les bornes des robots restent celles écrites plus haut (au plus 60 connexions à
-  court sur 270 ; le récolteur finit au jour 25 au plus tôt, une seule fourchette, jours 25 à 27 ;
-  le pilleur au moins au même rang et 25 % de puissance en plus). Les tests les citent
+  court sur 270 ; le récolteur finit au jour 25 au plus tôt et après le grand pilleur, vérifié ;
+  jours 25 à 27 mesurés, mais sa fin avant la fermeture n'est pas vérifiée, puisque la décision 2
+  dit qu'il « peut » finir entre les jours 25 et 27 sans l'exiger ; le pilleur au moins au même
+  rang et 25 % de puissance en plus). Les tests les citent
   (`packages/bots/src/human.test.ts`, `packages/bots/mondes/equilibre.test.ts`). Ce ne sont plus
   des critères à faire accepter.
 - **4** : `legendaryGuaranteed.mythicPercent: 20` est validé (ADR 0139, point 5 du « Contenu des

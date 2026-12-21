@@ -323,8 +323,9 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
     expect(allMaxed(raider)).toBeGreaterThanOrEqual(21);
     // Jusqu'au jour 24 : « Oui j'accepte » (propriétaire, 20/12/2026).
     expect(allMaxed(raider)).toBeLessThanOrEqual(24);
-    // Le récolteur n'y arrivait jamais ; avec les coffres et les recherches, entre les jours 25
-    // et 27, toujours après le pilleur : « 1.2.3.4.5.6. ok pour tes recommandations. »
+    // Le récolteur n'y arrivait jamais ; avec les coffres et les recherches, au jour 25 au plus
+    // tôt et après le pilleur (vérifié ; jours 25 à 27 mesurés, sa fin avant la fermeture n'est
+    // pas vérifiée) : « 1.2.3.4.5.6. ok pour tes recommandations. »
     // (propriétaire, 21/12/2026, question 2 « Joueur qui ne pille jamais », ADR 0145).
     const farmed = allMaxed(farmer) ?? SEASON_DAYS + 1;
     expect(farmed).toBeGreaterThanOrEqual(25);
