@@ -53,6 +53,8 @@ function tagsWith(name: string, isPrefix: boolean): string[] {
   return written.flatMap((text) => {
     const tags: string[] = [];
     for (let at = code.indexOf(text); at >= 0; at = code.indexOf(text, at + 1)) {
+      // Un sélecteur écrit dans une chaîne (`[data-testid="…"]`) cherche la marque, il ne la pose pas.
+      if (code[at - 1] === "[") continue;
       const before = code.slice(Math.max(0, at - 3000), at);
       const open = [...before.matchAll(/<[a-zA-Z]/g)].at(-1)?.index ?? 0;
       tags.push(before.slice(open));
@@ -120,8 +122,10 @@ describe("les repères des tutos à l'écran", () => {
           (tag) =>
             tag.startsWith("<button") ||
             tag.includes('"button"') ||
-            // Un bouton gravé de la goutte ou de l'océan (ADR 0090) est un <button>.
-            tag.startsWith("<LensGlyphButton"),
+            // Un bouton gravé de la goutte ou de l'océan (ADR 0090) est un <button>, le « ? »
+            // d'une légende aussi (LegendButton).
+            tag.startsWith("<LensGlyphButton") ||
+            tag.startsWith("<LegendButton"),
         );
         // Un sélecteur qui commence par `button` écarte lui-même les autres éléments du même
         // préfixe (`slot-queue-…`) : il suffit qu'un bouton porte la marque, si elle est écrite
