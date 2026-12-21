@@ -4,14 +4,14 @@ import type { CSSProperties } from "react";
 import { cellSlots } from "../game/cellSlots";
 import type { SlotLook } from "../game/cellSlots";
 import { fillText } from "../game/researchTree";
-import { buildProgress, canStep } from "../game/slideSteps";
-import { formatDuration, translate } from "../game/text";
+import { buildProgress } from "../game/slideSteps";
+import { formatTimer, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import type { MenuTrigger } from "../game/nucleusMenu";
 import type { HoldHandlers } from "../game/useHold";
-import { LineIcon } from "./LineIcon";
 import type { OrganelleGlyph } from "./OrganelleGlyph";
+import { QueueMark } from "./SlotMarks";
 import "./SlideTable.css";
 
 interface Props {
@@ -27,12 +27,14 @@ interface Props {
   readonly trigger: MenuTrigger;
   /** Le pictogramme, passé par la Cellule : chargé à la demande, le tableau n'importe rien de ce que le premier écran porte déjà (règle F-15). */
   readonly Glyph: typeof OrganelleGlyph;
+  /** Les organites que le moteur bâtirait ou monterait maintenant, calculés par la Cellule. */
+  readonly ready: ReadonlySet<OrganelleId>;
 }
 
 /** Ce qu'une case montre d'un coup d'œil, en plus du pictogramme et du niveau. */
 interface TileFacts {
   readonly slot: SlotLook;
-  /** Le minuteur du chantier, s'il y en a un et qu'il se montre à ce palier. */
+  /** Le minuteur du chantier, d'une seule unité comme sur la lame (G-07), s'il se montre à ce palier. */
   readonly timer: string | null;
   /** La part faite du chantier, de 0 à 1, ou `null`. */
   readonly progress: number | null;
@@ -94,10 +96,7 @@ function SlideTile({ lang, facts, hold, trigger, onPick, Glyph }: TileProps) {
         )}
         {ready && <span className="slide-tile-ready">{t("slide.readyMark")}</span>}
         {slot.queued > 0 && (
-          <span className="slide-tile-queue">
-            <LineIcon name="queue" size={20} />
-            {fillText(t("slide.queuedMark"), { n: slot.queued })}
-          </span>
+          <QueueMark lang={lang} queued={slot.queued} className="slide-tile-queue" />
         )}
         {timer !== null && <span className="slide-tile-level">{timer}</span>}
         {timer === null && slot.level > 0 && slot.endsAt === null && (
@@ -117,7 +116,8 @@ function SlideTile({ lang, facts, hold, trigger, onPick, Glyph }: TileProps) {
  * fasse sur la lame : toucher une case mène au même endroit que toucher l'organite ; un appui long
  * sur le noyau ouvre son menu ; « Voir la lame » ramène la cellule.
  */
-export function SlideTable({ state, lang, onPick, onSlide, hold, trigger, Glyph }: Props) {
+export function SlideTable(props: Props) {
+  const { state, lang, onPick, onSlide, hold, trigger, Glyph } = props;
   if (!isVisible("buildSlots", state.tier)) return null;
   const timers = isVisible("constructionTimer", state.tier);
   return (
@@ -142,11 +142,9 @@ export function SlideTable({ state, lang, onPick, onSlide, hold, trigger, Glyph 
             facts={{
               slot,
               timer:
-                slot.endsAt !== null && timers
-                  ? formatDuration(slot.endsAt - state.now, lang)
-                  : null,
+                slot.endsAt !== null && timers ? formatTimer(slot.endsAt - state.now, lang) : null,
               progress: buildProgress(state, slot.id),
-              ready: canStep(state, slot.id),
+              ready: props.ready.has(slot.id),
             }}
             hold={slot.id === "nucleus" ? hold : null}
             trigger={slot.id === "nucleus" ? trigger : {}}

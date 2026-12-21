@@ -1,6 +1,7 @@
 import { MICRO, createPlayer, speciesOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { ORGANELLE_IDS } from "@o27/data";
+import type { OrganelleId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -14,8 +15,10 @@ import {
   SLIDE_LOOK_DEFAULT,
   TABLE_OPENS_WITH,
 } from "../game/slideLook";
+import { formatTimer } from "../game/text";
 import { isOrganelleOpen, isVisible } from "../game/unlock";
 import { CellStage } from "./CellStage";
+import { nextStep } from "../game/slideSteps";
 import { NextStep } from "./NextStep";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { SlideLayer } from "./SlideLayer";
@@ -90,6 +93,7 @@ function layer(state: PlayerState, picked: Movable | null = null): string {
       onPick: noop,
       onChoose: noop,
       onMove: noop,
+      aimed: nextStep(state)?.id ?? null,
     }),
   );
 }
@@ -149,10 +153,10 @@ describe("la lame de la cellule (ADR 0134)", () => {
   it("l'échelle « 10 µm » est au bout de la légende « Fig. 1 », sous la lame (ADR 0137, 0140)", () => {
     const markup = stage(player(SLOTS_TIER ?? 1));
     expect(markup).toContain(
-      'data-testid="cell-caption">Fig. 1. — Votre cellule, vue au microscope. · <span class="lens-scale">10\u00A0µm</span></p>',
+      'data-testid="cell-caption">Fig. 1. — Votre cellule, vue au microscope. · <span class="cell-scale">10\u00A0µm</span></p>',
     );
     // Avant les organites aussi.
-    expect(stage(player((SLOTS_TIER ?? 1) - 1))).toContain("lens-scale");
+    expect(stage(player((SLOTS_TIER ?? 1) - 1))).toContain("cell-scale");
   });
 
   it("chaque organite ouvert, gravé, à sa place ; le Noyau reste au cœur de la cellule", () => {
@@ -169,7 +173,7 @@ describe("la lame de la cellule (ADR 0134)", () => {
       if (open) expect(markup).toContain(`/organites/organite-${id}.webp`);
     }
     // Le niveau se lit sur l'étiquette (G-06).
-    expect(markup).toMatch(/class="slide-level"[^>]*>4</);
+    expect(markup).toMatch(/class="[^"]*slide-level"[^>]*>4</);
     expect(markup).toContain('aria-label="Mitochondrie, niveau 4"');
     // Il se déplace aussi aux flèches du clavier, qu'il annonce (G-19).
     expect(markup).toContain('aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"');
@@ -191,7 +195,12 @@ describe("la lame de la cellule (ADR 0134)", () => {
     const tier = (SLOTS_TIER ?? 1) + 3;
     const card = (state: PlayerState): string =>
       renderToStaticMarkup(
-        createElement(NextStep, { state, lang: "fr", onOpen: noop, Glyph: OrganelleGlyph }),
+        createElement(NextStep, {
+          step: nextStep(state),
+          lang: "fr",
+          onOpen: noop,
+          Glyph: OrganelleGlyph,
+        }),
       );
     expect(card(player(tier, true))).toContain('data-testid="next-step"');
     expect(card(player(tier, true))).toContain("Prochain pas");
@@ -205,14 +214,23 @@ describe("un organite sur la lame", () => {
   const drawn = (
     wash: "cobalt" | undefined,
     progress: number | null,
-    more: { readonly aimed?: boolean; readonly queued?: number; readonly row?: number } = {},
+    more: {
+      readonly aimed?: boolean;
+      readonly queued?: number;
+      readonly row?: number;
+      readonly endsAt?: number;
+    } = {},
   ): string =>
     slot === undefined
       ? ""
       : renderToStaticMarkup(
           createElement(SlideOrganelle, {
             lang: "fr",
-            slot: { ...slot, queued: more.queued ?? slot.queued },
+            slot: {
+              ...slot,
+              queued: more.queued ?? slot.queued,
+              endsAt: more.endsAt ?? slot.endsAt,
+            },
             spot: { ...(SPOTS[3] ?? { col: 0, row: 0 }), row: more.row ?? 0 },
             now: NOW,
             progress,
@@ -230,6 +248,13 @@ describe("un organite sur la lame", () => {
           }),
         );
 
+  it("en chantier : le minuteur d'une seule unité, et le niveau toujours là (G-06, G-07)", () => {
+    if (slot === undefined || slot.level === 0) return;
+    const markup = drawn(undefined, 0.5, { endsAt: NOW + 90_000 });
+    expect(markup).toContain(`slide-timer" aria-hidden="true">${formatTimer(90_000, "fr")}<`);
+    expect(markup).toMatch(new RegExp(`slide-level"[^>]*>${String(slot.level)}<`));
+  });
+
   it("son lavis est un jeton de pigment, posé sur la gravure", () => {
     expect(drawn("cobalt", null)).toContain("--slide-wash:var(--pigment-cobalt)");
     expect(drawn("cobalt", null)).toContain('class="slide-wash"');
@@ -239,21 +264,27 @@ describe("un organite sur la lame", () => {
   it("il flotte à son rythme ; son niveau, sur sa pastille, ne flotte pas avec lui (G-51)", () => {
     const markup = drawn(undefined, null);
     expect(markup).toContain("--pace:0.37");
-    expect(markup).toMatch(/class="slide-float"[\s\S]*<\/span><\/span><span class="slide-level"/);
+    expect(markup).toMatch(
+      /class="slide-float"[\s\S]*<\/span><\/span><span class="[^"]*slide-level"/,
+    );
   });
 
   it("visé par le prochain pas : l'anneau signature et son nom ; en bas de la lame, le nom passe au-dessus", () => {
-    expect(drawn(undefined, null, { aimed: true })).toMatch(/class="slide-organelle[^"]*is-aimed/);
-    expect(drawn(undefined, null, { aimed: true })).toContain('class="slide-aim"');
+    expect(drawn(undefined, null, { aimed: true })).toMatch(
+      /class="slide-organelle[^"]*slot-aimed/,
+    );
+    expect(drawn(undefined, null, { aimed: true })).toMatch(/class="[^"]*slide-aim"/);
     expect(drawn(undefined, null, { aimed: true })).toContain(">Mitochondrie<");
-    expect(drawn(undefined, null)).not.toContain("is-aimed");
+    expect(drawn(undefined, null)).not.toContain("slot-aimed");
     expect(drawn(undefined, null)).not.toContain("slide-aim");
-    expect(drawn(undefined, null, { aimed: true, row: 5 })).toMatch(/is-aimed is-low/);
+    expect(drawn(undefined, null, { aimed: true, row: 5 })).toMatch(
+      /slot-aimed signature-ring is-low/,
+    );
   });
 
   it("des chantiers qui attendent leur tour : l'icône de la file et leur nombre (G-60)", () => {
     const markup = drawn(undefined, null, { queued: 2 });
-    expect(markup).toMatch(/class="slide-queued"[^>]*>.*data-icon="queue".*<\/svg>\+2</);
+    expect(markup).toMatch(/class="[^"]*slide-queued"[^>]*>.*data-icon="queue".*<\/svg>\+2</);
     // L'organite le dit à voix haute.
     expect(markup).toContain(", 2 en file");
     expect(drawn(undefined, null)).not.toContain("slide-queued");
@@ -279,6 +310,7 @@ describe("le tableau de la Cellule", () => {
         hold: null,
         trigger: {},
         Glyph: OrganelleGlyph,
+        ready: new Set<OrganelleId>(),
       }),
     );
     expect(markup).toMatch(/<button[^>]*data-testid="table-to-slide"[^>]*>Voir la lame</);
@@ -326,7 +358,19 @@ describe("une lame cachée ne bouge plus (règle F-16)", () => {
     );
   });
 
+  it("le contour du focus est celui de la charte, jamais redéfini par une feuille de la Cellule", () => {
+    for (const name of [
+      "CellSlots.css",
+      "SlideLayer.css",
+      "BuildQueue.css",
+      "SlideTools.css",
+      "NextStep.css",
+    ]) {
+      expect(sheet(name), name).not.toContain(":focus-visible");
+    }
+  });
+
   it("l'anneau du prochain pas reste dans la case de l'organite visé (F-10)", () => {
-    expect(sheet("SlideLayer.css")).toMatch(/\.slide-organelle\.is-aimed::before \{[^}]*inset: 0;/);
+    expect(sheet("SlotMarks.css")).toMatch(/\.slot-aimed::before \{[^}]*inset: 0;/);
   });
 });

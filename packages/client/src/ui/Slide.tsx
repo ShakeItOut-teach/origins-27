@@ -3,11 +3,11 @@ import type { PlayerState } from "@o27/core";
 import { zoneNameKey } from "@o27/data";
 import type { OrganelleId, TextKey } from "@o27/data";
 import { useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cellSlots } from "../game/cellSlots";
 import type { SlotLook } from "../game/cellSlots";
 import type { SlidePanel } from "../game/nucleusMenu";
-import { placeOn, settleLayout } from "../game/slideLayout";
+import { SLIDE_SIZE, placeOn, settleLayout } from "../game/slideLayout";
 import type { Movable } from "../game/slideLayout";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -19,6 +19,9 @@ import { ARRANGE_OPENS_WITH, stainOf } from "../game/slideLook";
 import { PigmentPicker } from "./PigmentPicker";
 import { SlideLayer, SlideTools } from "./SlideParts";
 import "./Slide.css";
+
+/** La taille de la grille, lue par la feuille : la même partout où l'on pose et vise (slideLayout). */
+const FIELD_SIZE = { "--slide-size": SLIDE_SIZE } as CSSProperties;
 
 interface Props {
   readonly state: PlayerState;
@@ -33,6 +36,8 @@ interface Props {
   /** Le réglage ouvert depuis le menu du noyau, sous la lame, ou `null`. */
   readonly panel: SlidePanel | null;
   readonly onPanel: (panel: SlidePanel | null) => void;
+  /** L'organite visé par le prochain pas, calculé une fois par la Cellule (F-16), ou `null`. */
+  readonly aimed: OrganelleId | null;
   /** Un organite vient d'être soulevé par un appui long. */
   readonly onLift: () => void;
   /** La cellule, posée au milieu de la lame. */
@@ -99,7 +104,7 @@ export function Slide(props: Props) {
               <span className="slide-zone">{zone}</span>
             </p>
           </header>
-          <div className="slide-field" ref={field}>
+          <div className="slide-field" ref={field} style={FIELD_SIZE}>
             {children}
             {slots.length > 0 && (
               <SlideLayer
@@ -114,6 +119,7 @@ export function Slide(props: Props) {
                 drag={drag}
                 bind={bind}
                 lifting={lifting}
+                aimed={props.aimed}
                 onPick={props.onPick}
                 onChoose={setPicked}
                 onMove={move}

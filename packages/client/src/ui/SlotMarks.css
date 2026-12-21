@@ -1,0 +1,54 @@
+/*
+ * Les pastilles d'un organite, sur le Noyau comme sur la lame (ADR 0140) : une pilule sur
+ * `--panel`, au filet, le chiffre en Plex Mono. Chaque vue les place et règle leur marge
+ * (ui/CellSlots.css, ui/SlideLayer.css) ; elles ne flottent pas avec l'organite (G-51).
+ */
+.slot-mark {
+  border: var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--font-number);
+  font-weight: 500;
+  font-size: var(--font-size-1);
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Un niveau qui monte : la pastille part d'un cran plus haut et se repose (G-51). */
+.slot-mark-level {
+  animation: slot-mark-pop var(--dur-level) var(--ease-natural);
+}
+
+/* D'autres chantiers attendent : l'icône de la file et leur nombre (G-60). */
+.slot-mark-queued {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-soft);
+}
+
+.slot-mark-aim {
+  font-family: var(--font-text);
+  font-weight: 600;
+}
+
+/*
+ * Visé par le prochain pas : l'anneau signature (ui/SignatureRing.css), qui respire doucement (`breathe`, theme/app.css).
+ * Il reste dans la case de l'organite : le minuteur ou la pastille d'un voisin ne le touche pas
+ * (F-10).
+ */
+.slot-aimed::before {
+  inset: 0;
+  padding: 2px;
+  border-radius: 50%;
+  animation: breathe var(--dur-aim) var(--ease-natural) infinite;
+}
+
+@keyframes slot-mark-pop {
+  from {
+    opacity: 0.4;
+    transform: translateY(-4px);
+  }
+}

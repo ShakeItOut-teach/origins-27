@@ -5,11 +5,12 @@ import { swatchColor } from "../game/pigment";
 import { useScrollHold } from "../game/scrollHold";
 import type { DragHandlers } from "../game/useSlideDrag";
 import { gravureUrl } from "../game/slideGravure";
+import { SLIDE_SIZE } from "../game/slideLayout";
 import type { Spot } from "../game/slideLayout";
 import { fillText } from "../game/researchTree";
-import { formatTimer, translate } from "../game/text";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { LineIcon } from "./LineIcon";
+import { SlotMarks } from "./SlotMarks";
 
 interface Props {
   readonly lang: Lang;
@@ -72,44 +73,12 @@ function placed(props: Props): CSSProperties {
 }
 
 /**
- * Ses pastilles, posées sur la lame, qui ne flottent pas avec lui : le minuteur de son chantier ou
- * son niveau (G-06, G-07), l'icône de la file et leur nombre si d'autres chantiers attendent (G-60),
- * son nom s'il est visé.
- */
-function Marks(props: Props) {
-  const { lang, slot } = props;
-  return (
-    <>
-      {slot.endsAt !== null && props.timers && (
-        <span className="slide-timer">{formatTimer(slot.endsAt - props.now, lang)}</span>
-      )}
-      {slot.level > 0 && slot.endsAt === null && (
-        // Un niveau qui change remonte l'étiquette : elle sursaute.
-        <span key={slot.level} className="slide-level" aria-hidden="true">
-          {slot.level}
-        </span>
-      )}
-      {slot.queued > 0 && (
-        <span className="slide-queued" aria-hidden="true" data-testid={`slot-queue-${slot.id}`}>
-          <LineIcon name="queue" size={20} />
-          {fillText(translate(lang, "slide.queuedMark"), { n: slot.queued })}
-        </span>
-      )}
-      {props.aimed && (
-        <span className="slide-aim" aria-hidden="true">
-          {translate(lang, `organelle.${slot.id}.name`)}
-        </span>
-      )}
-    </>
-  );
-}
-
-/**
  * Un organite posé sur la lame (ADR 0134, 0140) : sa gravure détourée flotte dans l'eau, à son
- * rythme, sans médaillon (ADR 0137) ; sa couleur au choix du joueur, son niveau sur une pastille
- * (G-06), qui ne bouge pas avec lui (G-51). Pas encore bâti : son esquisse pâle, cerclée de
+ * rythme, sans médaillon (ADR 0137) ; sa couleur au choix du joueur, ses pastilles (ui/SlotMarks), qui
+ * ne bougent pas avec lui (G-51) : son niveau, toujours (G-06). Pas encore bâti : son esquisse pâle, cerclée de
  * pointillés. En chantier : l'encre monte dans l'esquisse au rythme du minuteur, sans trait au
- * bord (« le chantier vivant »), le minuteur dessous ; d'autres chantiers attendent : l'icône de la file. Visé
+ * bord (« le chantier vivant »), le minuteur dessous, le niveau
+ * passé en haut ; d'autres chantiers attendent : l'icône de la file. Visé
  * par le prochain pas : l'anneau signature et son nom.
  */
 export function SlideOrganelle(props: Props) {
@@ -121,8 +90,8 @@ export function SlideOrganelle(props: Props) {
     props.picked ? "is-picked" : "",
     drag === null ? "" : "is-dragged",
     wash === undefined ? "" : "is-washed",
-    props.aimed ? "is-aimed" : "",
-    props.spot.row === 5 ? "is-low" : "",
+    props.aimed ? "slot-aimed signature-ring" : "",
+    props.spot.row === SLIDE_SIZE - 1 ? "is-low" : "",
   ].filter((look) => look !== "");
   return (
     <button
@@ -145,7 +114,14 @@ export function SlideOrganelle(props: Props) {
           {progress !== null && <span className="slide-ink" />}
         </span>
       </span>
-      <Marks {...props} />
+      <SlotMarks
+        lang={lang}
+        slot={slot}
+        now={props.now}
+        timers={props.timers}
+        aimed={props.aimed}
+        prefix="slide"
+      />
     </button>
   );
 }

@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { cellSlots } from "../game/cellSlots";
 import { canStep } from "../game/slideSteps";
 import { TABLE_OPENS_WITH } from "../game/slideLook";
-import { translate } from "../game/text";
+import { formatTimer, translate } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { menuTrigger } from "../game/nucleusMenu";
 import type { MenuTrigger } from "../game/nucleusMenu";
@@ -55,6 +55,7 @@ const props = (
   hold,
   trigger,
   Glyph: OrganelleGlyph,
+  ready: new Set(cellSlots(state).flatMap((slot) => (canStep(state, slot.id) ? [slot.id] : []))),
 });
 const grid = (state: PlayerState): string =>
   renderToStaticMarkup(createElement(SlideTable, props(state)));
@@ -130,9 +131,20 @@ describe("le tableau en grille d'icônes (ADR 0137)", () => {
     expect(markup).not.toMatch(/class="slide-tile-level">\d+</);
     // La file au coin : son icône, puis « +1 » (G-60).
     expect(markup).toMatch(
-      /class="slide-tile-queue"><svg[^>]*data-icon="queue"[\s\S]*?<\/svg>\+1</,
+      /class="slide-tile-queue" aria-hidden="true"><svg[^>]*data-icon="queue"[\s\S]*?<\/svg>\+1</,
     );
     expect(markup).toContain("1 en file");
+  });
+
+  it("un chantier se lit d'une seule unité, comme sur la lame (G-07) : 90 s, « 2 min »", () => {
+    const base = player();
+    const state: PlayerState = {
+      ...base,
+      construction: { organelle: "mitochondrion", toLevel: 5, endsAt: NOW + 90_000, helped: false },
+    };
+    const markup = tile(grid(state), "mitochondrion");
+    expect(markup).toContain(`class="slide-tile-level">${formatTimer(90_000, "fr")}<`);
+    expect(formatTimer(90_000, "fr")).toMatch(/^2\smin$/);
   });
 
   it("ce qui peut monter maintenant porte la marque « + », et seulement cela", () => {

@@ -103,18 +103,19 @@
   text-overflow: ellipsis;
 }
 
-/* Le champ : 6 × 6 cases invisibles, où se posent la cellule et ses organites. */
+/* Le champ : 6 × 6 cases invisibles (`--slide-size`, posé par Slide.tsx depuis slideLayout), où se
+   posent la cellule et ses organites. */
 .slide-field {
   position: relative;
   aspect-ratio: 1;
 }
 
-/* La cellule, sur les 4 × 4 cases du milieu, dans l'eau : ni planche ni bord (ADR 0140). */
+/* La cellule, sur les cases du milieu (4 × 4), dans l'eau : ni planche ni bord (ADR 0140). */
 .slide .lens:not(.is-aside) {
   position: absolute;
-  top: calc(100% / 6);
-  left: calc(100% / 6);
-  width: calc(100% * 4 / 6);
+  top: calc(100% / var(--slide-size));
+  left: calc(100% / var(--slide-size));
+  width: calc(100% * (var(--slide-size) - 2) / var(--slide-size));
   margin: 0;
   border: 0;
   box-shadow: none;
@@ -124,18 +125,4 @@
 /* La cellule en petit, sur un autre onglet de l'ordinateur : un rond de la même eau. */
 .slide .lens.is-aside {
   background: var(--slide-water);
-}
-
-/* L'astuce de l'appui long, discrète : plus petite que la légende, et sans italique. */
-.slide-tip {
-  font-size: var(--font-size-2);
-  font-style: normal;
-}
-
-/* L'échelle de la cellule, dans sa légende (ADR 0137, 0140) : un trait et sa longueur. */
-.lens-scale {
-  border-bottom: 1.5px solid;
-  font-family: var(--font-number);
-  font-style: normal;
-  white-space: nowrap;
 }

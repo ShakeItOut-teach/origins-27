@@ -1,6 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId, TextKey } from "@o27/data";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -15,6 +15,8 @@ import {
 } from "../game/nucleusMenu";
 import type { MenuEntry, OpenMenu, SlidePanel } from "../game/nucleusMenu";
 import { ARRANGE_OPENS_WITH, TABLE_OPENS_WITH, cellParts, tipPending } from "../game/slideLook";
+import { cellSlots } from "../game/cellSlots";
+import { canStep, nextStep } from "../game/slideSteps";
 import { useHold } from "../game/useHold";
 import { useCellView, useSlideLook, useSlideTip } from "../game/useSlideLook";
 import { OrganelleGlyph } from "./OrganelleGlyph";
@@ -42,7 +44,7 @@ function Caption({ text, scale }: { readonly text: string; readonly scale: strin
   return (
     <p className="lens-caption" data-testid="cell-caption">
       {before}
-      <span className="lens-scale">{scale}</span>
+      <span className="cell-scale">{scale}</span>
       {after}
     </p>
   );
@@ -74,6 +76,16 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
         }
       : null;
   const tableHold = useHold(openMenu);
+  // Le prochain pas, une fois par rendu et seulement à l'écran ; le tableau, ce qui est possible
+  // maintenant, seulement ouvert (F-16).
+  const step = useMemo(() => (shown ? nextStep(state) : null), [shown, state]);
+  const ready = useMemo(
+    () =>
+      new Set(
+        parts.table ? cellSlots(state).flatMap((s) => (canStep(state, s.id) ? [s.id] : [])) : [],
+      ),
+    [parts.table, state],
+  );
   const choose = (entry: MenuEntry): void => {
     noteGesture(MENU_GESTURES[entry]);
     setMenu(null);
@@ -91,6 +103,7 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
             lang={lang}
             shown={parts.slide}
             onPick={onPick}
+            aimed={step?.id ?? null}
             look={look}
             onLook={saveLook}
             panel={panel}
@@ -126,10 +139,11 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
                   hold={tableHold}
                   trigger={menuTrigger(openMenu, menu !== null)}
                   Glyph={OrganelleGlyph}
+                  ready={ready}
                 />
               ) : (
                 tipShown && (
-                  <p className="lens-caption slide-tip" data-testid="slide-tip">
+                  <p className="lens-caption cell-tip" data-testid="slide-tip">
                     {t("slide.tip")}
                   </p>
                 )
@@ -143,7 +157,7 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
                 )}
               </div>
               <div className="cell-more">
-                <NextStep state={state} lang={lang} onOpen={onOpen} Glyph={OrganelleGlyph} />
+                <NextStep step={step} lang={lang} onOpen={onOpen} Glyph={OrganelleGlyph} />
                 <BuildQueue state={state} lang={lang} onUnqueue={onUnqueue} />
               </div>
             </>

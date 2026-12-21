@@ -1,6 +1,6 @@
 /*
  * Le Noyau, au cœur de la cellule (ADR 0104, 0140) : un bouton de 48 px, transparent, qui porte
- * son niveau sur une pastille au filet, ou le minuteur de son chantier ; « en file » au-dessus quand
+ * son niveau sur une pastille au filet, et le minuteur de son chantier ; « en file » au-dessus quand
  * un autre attend ; visé par le prochain pas, l'anneau signature et son nom dessous.
  */
 .cell-core {
@@ -23,31 +23,12 @@
   user-select: none;
 }
 
-.cell-core:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
+/* Ses pastilles (ui/SlotMarks.css) : le niveau au cœur, « en file » au-dessus, son nom dessous. */
 .cell-core-level,
 .cell-core-timer,
 .cell-core-queued,
 .cell-core-aim {
   padding: var(--space-1) var(--space-2);
-  border: var(--line);
-  border-radius: var(--radius-pill);
-  background: var(--panel);
-  color: var(--text);
-  font-family: var(--font-number);
-  font-weight: 500;
-  font-size: var(--font-size-1);
-  line-height: 1;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-/* Un niveau qui monte : la pastille part d'un cran plus haut et se repose (G-51). */
-.cell-core-level {
-  animation: cell-core-pop var(--dur-level) var(--ease-natural);
 }
 
 .cell-core-queued,
@@ -55,38 +36,22 @@
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  font-family: var(--font-text);
 }
 
-/* D'autres chantiers attendent : l'icône de la file et leur nombre (G-60). */
 .cell-core-queued {
   bottom: calc(100% - var(--space-2));
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
   padding-left: var(--space-1);
-  color: var(--text-soft);
-  font-family: var(--font-number);
 }
 
 .cell-core-aim {
   top: calc(100% - var(--space-2));
-  font-weight: 600;
 }
 
-/* Visé par le prochain pas : l'anneau signature autour de sa pastille, qui respire doucement. */
-.cell-core.is-aimed::before {
-  content: "";
+/* En chantier : le minuteur au cœur, le niveau juste à sa droite ; ni l'un ni l'autre ne se cache
+   (G-06, G-07). */
+.cell-core:has(> .cell-core-timer) .cell-core-level {
   position: absolute;
-  inset: 0;
-  padding: 2px;
-  border-radius: 50%;
-  background: var(--signature);
-  mask:
-    var(--mask-fill) content-box exclude,
-    var(--mask-fill);
-  animation: cell-core-aim var(--dur-aim) var(--ease-natural) infinite;
-  pointer-events: none;
+  left: calc(100% - var(--space-2));
 }
 
 /* La cellule en petit, sur un autre onglet de l'ordinateur : on n'y touche que pour revenir. Le
@@ -97,17 +62,4 @@
 
 .lens.is-aside .cell-core::before {
   animation-play-state: paused;
-}
-
-@keyframes cell-core-pop {
-  from {
-    opacity: 0.4;
-    transform: translateY(-4px);
-  }
-}
-
-@keyframes cell-core-aim {
-  50% {
-    opacity: 0.45;
-  }
 }

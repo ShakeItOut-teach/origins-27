@@ -1,16 +1,17 @@
-import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import { nextStepFact } from "../game/cellFacts";
 import { noteGesture } from "../game/gestures";
-import { nextStep } from "../game/slideSteps";
+import type { NextStep as Step } from "../game/slideSteps";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { LineIcon } from "./LineIcon";
 import type { OrganelleGlyph } from "./OrganelleGlyph";
+import "./SignatureRing.css";
 import "./NextStep.css";
 
 interface Props {
-  readonly state: PlayerState;
+  /** Le prochain pas, calculé une fois par la Cellule pour la lame et pour la carte (F-16). */
+  readonly step: Step | null;
   readonly lang: Lang;
   /** Ouvre la fiche de l'organite : c'est là, et seulement là, qu'on le bâtit (ADR 0134). */
   readonly onOpen: (id: OrganelleId) => void;
@@ -24,14 +25,13 @@ interface Props {
  * y fera et le niveau visé ; la phrase d'avant est dite aux lecteurs d'écran. Elle ne fait rien
  * elle-même : elle ouvre la fiche, où sont le coût et le bouton. Rien de possible : elle n'est pas là.
  */
-export function NextStep({ state, lang, onOpen, Glyph }: Props) {
-  const step = nextStep(state);
+export function NextStep({ step, lang, onOpen, Glyph }: Props) {
   if (step === null) return null;
   const fact = nextStepFact(lang, step);
   return (
     <button
       type="button"
-      className="button button-quiet next-step"
+      className="button button-quiet next-step signature-ring"
       aria-label={fact.label}
       data-testid="next-step"
       onClick={() => {

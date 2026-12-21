@@ -61,11 +61,6 @@
   outline-offset: 2px;
 }
 
-.slide-stain-pick:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
 /* L'échantillon : l'eau de la lame, et la coloration posée dessus. */
 .slide-swatch {
   position: relative;

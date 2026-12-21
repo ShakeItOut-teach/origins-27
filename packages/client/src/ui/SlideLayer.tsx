@@ -4,7 +4,7 @@ import type { SlotLook } from "../game/cellSlots";
 import { SPOTS, arrowSpot, slideTouch } from "../game/slideLayout";
 import type { Movable } from "../game/slideLayout";
 import type { SlideLook } from "../game/slideLook";
-import { buildProgress, nextStep } from "../game/slideSteps";
+import { buildProgress } from "../game/slideSteps";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import type { Drag, DragHandlers } from "../game/useSlideDrag";
@@ -26,6 +26,8 @@ export interface SlideLayerProps {
   readonly drag: Drag | null;
   readonly bind: (id: Movable) => DragHandlers;
   readonly lifting: () => boolean;
+  /** L'organite visé par le prochain pas, calculé une fois par la Cellule (F-16), ou `null`. */
+  readonly aimed: OrganelleId | null;
   /** L'organite touché mène à sa page, ou ouvre sa fiche. */
   readonly onPick: (id: OrganelleId) => void;
   /** Les couleurs se règlent : choisit un organite, ou le lâche. */
@@ -40,7 +42,6 @@ export interface SlideLayerProps {
 export function SlideLayer(props: SlideLayerProps) {
   const { state, lang, layout, look, choosing, picked } = props;
   const timers = isVisible("constructionTimer", state.tier);
-  const aimed = nextStep(state)?.id;
   return props.slots.map((slot, rank) => (
     <SlideOrganelle
       key={slot.id}
@@ -51,7 +52,7 @@ export function SlideLayer(props: SlideLayerProps) {
       progress={buildProgress(state, slot.id)}
       wash={look.wash[slot.id]}
       timers={timers}
-      aimed={aimed === slot.id}
+      aimed={props.aimed === slot.id}
       // Chacun flotte à son rythme : un pas d'un tiers de souffle d'un organite au suivant.
       pace={(rank * 0.37) % 1}
       picked={choosing && picked === slot.id}

@@ -1,0 +1,15 @@
+/*
+ * L'anneau du dégradé signature, évidé en son milieu (charte v3) : la bordure du prochain pas
+ * (ui/NextStep.css) et l'anneau de l'organite qu'il vise (ui/SlotMarks.css). Chacun règle son
+ * épaisseur (`padding`), son arrondi et, s'il respire, son animation.
+ */
+.signature-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--signature);
+  mask:
+    var(--mask-fill) content-box exclude,
+    var(--mask-fill);
+  pointer-events: none;
+}

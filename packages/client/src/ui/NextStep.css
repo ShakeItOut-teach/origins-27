@@ -18,23 +18,10 @@
   text-align: left;
 }
 
-/* La bordure signature : le dégradé, évidé en son milieu. */
+/* La bordure signature (ui/SignatureRing.css), fine, à l'arrondi du bouton. */
 .next-step::before {
-  content: "";
-  position: absolute;
-  inset: 0;
   padding: 1.5px;
   border-radius: inherit;
-  background: var(--signature);
-  mask:
-    var(--mask-fill) content-box exclude,
-    var(--mask-fill);
-  pointer-events: none;
-}
-
-.next-step:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 
 /* Le pictogramme de l'organite, 32 px dans son rond levé de 48 (G-05). */

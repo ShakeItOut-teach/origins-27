@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CellLegend } from "./CellLegend";
 import { IconLegend } from "./IconLegend";
+import { nextStep } from "../game/slideSteps";
 import { NextStep } from "./NextStep";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 
@@ -31,7 +32,7 @@ describe("le prochain pas", () => {
   it("une gravure, une icône, un niveau : pas un mot à l'écran, la phrase à voix haute", () => {
     const html = renderToStaticMarkup(
       createElement(NextStep, {
-        state: rich(),
+        step: nextStep(rich()),
         lang: "fr",
         onOpen: () => undefined,
         Glyph: OrganelleGlyph,
@@ -46,7 +47,7 @@ describe("le prochain pas", () => {
     const poor = { ...rich(), resources: { sugar: 0, bricks: 0, proteins: 0 } };
     const html = renderToStaticMarkup(
       createElement(NextStep, {
-        state: poor,
+        step: nextStep(poor),
         lang: "fr",
         onOpen: () => undefined,
         Glyph: OrganelleGlyph,

@@ -44,7 +44,9 @@ describe("le Noyau, au cœur de la cellule", () => {
       organelles: { ...createPlayer(3, 0, NOW).organelles, nucleus: 3 },
     });
     const markup = core(state, false);
-    expect(markup).toMatch(/class="cell-core-level" data-testid="nucleus-level">3</);
+    expect(markup).toMatch(
+      /class="[^"]*cell-core-level" aria-hidden="true" data-testid="nucleus-level">3</,
+    );
     expect(markup).toContain('aria-haspopup="menu"');
     expect(markup).toContain('aria-expanded="false"');
     expect(markup).toContain('aria-keyshortcuts="Shift+F10"');
@@ -58,9 +60,19 @@ describe("le Noyau, au cœur de la cellule", () => {
       buildQueue: [{ organelle: "nucleus", toLevel: 5, paid: { sugar: 0, bricks: 0 } }],
     });
     const markup = core(state);
-    expect(markup).toMatch(/class="cell-core-queued"[^>]*>.*data-icon="queue".*<\/svg>\+1</);
+    expect(markup).toMatch(/class="[^"]*cell-core-queued"[^>]*>.*data-icon="queue".*<\/svg>\+1</);
     expect(markup).toContain('aria-label="Noyau, niveau 3, 1 en file"');
     expect(core(player(slots))).not.toContain("cell-core-queued");
+  });
+
+  it("en chantier : son niveau reste visible à côté du minuteur (G-06, G-07)", () => {
+    const state = player(tierOf("constructionTimer"), {
+      organelles: { ...createPlayer(3, 0, NOW).organelles, nucleus: 3 },
+      construction: { organelle: "nucleus", toLevel: 4, endsAt: NOW + 60_000, helped: false },
+    });
+    const markup = core(state);
+    expect(markup).toContain("cell-core-timer");
+    expect(markup).toMatch(/data-testid="nucleus-level">3</);
   });
 
   it("avant les organites, pas de noyau à toucher", () => {
@@ -81,12 +93,14 @@ describe("le Noyau, au cœur de la cellule", () => {
     // Le Noyau est le plus bas : le prochain pas le vise.
     const capped = level(1, 3);
     expect(nextStep(capped)?.id).toBe("nucleus");
-    expect(core(capped)).toMatch(/class="cell-core[^"]*is-aimed/);
-    expect(core(capped)).toContain('<span class="cell-core-aim" aria-hidden="true">Noyau</span>');
+    expect(core(capped)).toMatch(/class="cell-core[^"]*slot-aimed/);
+    expect(core(capped)).toMatch(
+      /<span class="[^"]*cell-core-aim" aria-hidden="true">Noyau<\/span>/,
+    );
     // Un organite plus bas passe d'abord : le Noyau n'est pas visé.
     const low = level(3, 1);
     expect(nextStep(low)?.id).not.toBe("nucleus");
-    expect(core(low)).not.toContain("is-aimed");
+    expect(core(low)).not.toContain("slot-aimed");
     expect(core(low)).not.toContain("cell-core-aim");
   });
 });
