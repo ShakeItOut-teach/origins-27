@@ -78,5 +78,10 @@ que rien n'y mène, et tous les onglets ouverts par la table paraissaient d'un c
   chargé à la demande. Ses textes (`arrival.*`, en français et en anglais, dans les tables que
   `game/text.ts` importe dès le départ) et `game/useArrival.ts`, `game/arrival.ts`,
   `game/tabsMet.ts` (importés par `App.tsx`) entrent au premier chargement ; la page de titre
-  retirée en sort. L'écart n'est pas encore mesuré : à relever par `pnpm build` puis `pnpm poids`,
-  face à la même mesure sur `main`, et à inscrire ici (règle F-15).
+  retirée en sort. Mesuré le 21/12/2026 sur la branche de la refonte (`pnpm build` puis
+  `pnpm poids`) : 371,0 Ko de code au premier chargement, pour un plafond de 375 Ko, et 19,4 Ko de
+  styles (plafond 20 Ko). Les textes de la refonte (carte, héros, récits, arrivée, en français et
+  en anglais) pèsent environ 12 Ko compressés de plus que ceux de `main` (sources des tables
+  comparées, compressées) : ils servent des vues chargées à la demande, mais les tables entrent
+  entières au départ. Le remède, charger la seule langue du joueur avant le premier rendu, est
+  une refonte du chargement des textes, laissée à une tâche à part (règle F-15, cible de 250 Ko).
