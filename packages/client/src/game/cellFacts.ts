@@ -15,9 +15,8 @@ import type { Lang } from "./text";
 
 /** L'organite et son niveau : sa gravure, puis le niveau en pilule (G-06). */
 export function organelleFact(lang: Lang, id: OrganelleId, level: number): Fact {
-  const name = translate(lang, `organelle.${id}.name`);
   return {
-    label: fillText(translate(lang, "slide.organelle"), { o: name, n: level }),
+    label: organelleNamed(lang, id, level),
     parts: [{ icon: organelleIcon(id), level }],
   };
 }
