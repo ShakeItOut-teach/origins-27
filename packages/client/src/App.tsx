@@ -576,9 +576,7 @@ export function App({
         />
         {here.rubric !== "stock" && show("stock") && stock(false)}
 
-        {arrival.covered && (
-          <Arrival lang={lang} suggested={arrival.suggested} onBorn={arrival.born} />
-        )}
+        {arrival.covered && <Arrival lang={lang} {...arrival.screen} />}
 
         <CellStage
           state={state}

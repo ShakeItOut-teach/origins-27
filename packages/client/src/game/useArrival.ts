@@ -38,13 +38,19 @@ export interface ArrivalView {
   readonly covered: boolean;
   /** La cellule vient de naître : elle part d'un point et prend sa place. */
   readonly newborn: boolean;
-  readonly suggested: PigmentId;
+  /**
+   * Ce que l'écran de l'arrivée reçoit : le pigment proposé, « Naître » touché (la cellule naît de
+   * ce pigment, la mesure des pas commence), l'heure du jeu pour mesurer chaque écran (F-18).
+   */
+  readonly screen: {
+    readonly suggested: PigmentId;
+    readonly onBorn: (pigment: PigmentId) => void;
+    readonly now: number;
+  };
   /** Les onglets à montrer dans la barre, et ceux où mène le tuto en cours (`running`). */
   readonly bar: (running: Running | null) => readonly Tab[];
   /** L'onglet nouveau, à annoncer ; `null` : aucun. */
   readonly fresh: Tab | null;
-  /** « Naître » touché : la cellule naît de ce pigment, la mesure des pas commence. */
-  readonly born: (pigment: PigmentId) => void;
 }
 
 /**
@@ -105,7 +111,6 @@ export function useArrival(input: ArrivalInput): ArrivalView {
   return {
     covered,
     newborn,
-    suggested,
     bar: (running) =>
       arrivalTabs(
         open,
@@ -114,13 +119,17 @@ export function useArrival(input: ArrivalInput): ArrivalView {
         running === null ? [] : tutorialTabs(tutorialOf(running.id).steps),
       ).bar,
     fresh: arrivalTabs(open, met, state).fresh,
-    born: (pigment) => {
-      takePigment(store.send, pigment, { birth: true, suggested });
-      memory.current = { bornAt: state.now, counted: [] };
-      saveArrivalSteps(deviceShelf(), memory.current);
-      setCover(false);
-      setNewborn(true);
-      input.go("heroes", HOMES.heroes);
+    screen: {
+      suggested,
+      onBorn: (pigment) => {
+        takePigment(store.send, pigment, { birth: true, suggested });
+        memory.current = { bornAt: state.now, counted: [] };
+        saveArrivalSteps(deviceShelf(), memory.current);
+        setCover(false);
+        setNewborn(true);
+        input.go("heroes", HOMES.heroes);
+      },
+      now: state.now,
     },
   };
 }

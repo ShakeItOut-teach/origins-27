@@ -9,6 +9,7 @@ import {
   playPace,
   readArrivalSteps,
   saveArrivalSteps,
+  screenGesture,
   stepGesture,
 } from "./arrival";
 import { TABS_MET_KEY } from "./tabsMet";
@@ -133,5 +134,18 @@ describe("chaque pas de l'arrivée se mesure (C-17)", () => {
         },
       });
     }).not.toThrow();
+  });
+});
+
+describe("le temps d'un écran de l'arrivée se lit à l'horloge du jeu (F-18)", () => {
+  it("une horloge qu'on avance fixe l'allure notée", () => {
+    let clock = 1_000_000;
+    const since = clock;
+    clock += 2_000;
+    expect(screenGesture("Apex", since, clock)).toBe("arriveApexFast");
+    clock += 10_000;
+    expect(screenGesture("Apex", since, clock)).toBe("arriveApexSlow");
+    clock += 60_000;
+    expect(screenGesture("Born", since, clock)).toBe("arriveBornLate");
   });
 });

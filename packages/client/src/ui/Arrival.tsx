@@ -1,15 +1,8 @@
 import type { PigmentId, TextKey } from "@o27/data";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { stepGesture } from "../game/arrival";
-import {
-  GOAL_WORDS,
-  birthDepth,
-  depthText,
-  descentStops,
-  goalFacts,
-  screenPace,
-} from "../game/arrivalScreen";
+import { screenGesture } from "../game/arrival";
+import { GOAL_WORDS, birthDepth, depthText, descentStops, goalFacts } from "../game/arrivalScreen";
 import type { ArrivalScene } from "../game/arrivalScreen";
 import { apexFigureSrc } from "../game/apexFigure";
 import { factIcons, legendOf } from "../game/facts";
@@ -31,11 +24,8 @@ interface Props {
   readonly suggested: PigmentId;
   /** « Naître » touché : la cellule naît de ce pigment, l'arrivée se lève. */
   readonly onBorn: (pigment: PigmentId) => void;
-}
-
-/** Le geste d'un écran de l'arrivée, selon le temps qu'il est resté affiché (C-17). */
-function noteScreen(step: "Apex" | "Born", since: number): void {
-  noteGesture(stepGesture(step, screenPace(performance.now() - since)));
+  /** L'heure du jeu (l'horloge injectée, F-18) : le temps passé sur chaque écran se mesure (C-17). */
+  readonly now: number;
 }
 
 /**
@@ -44,9 +34,13 @@ function noteScreen(step: "Apex" | "Born", since: number): void {
  * après zone, jusqu'à la cellule, tout en bas ; enfin la naissance, la teinte et « Naître ». Un
  * écran, une idée ; un geste suffit à chacun. Elle remplace la page de titre (ADR 0075).
  */
-export function Arrival({ lang, suggested, onBorn }: Props) {
+export function Arrival({ lang, suggested, onBorn, now }: Props) {
   const [scene, setScene] = useState<ArrivalScene>("apex");
-  const since = useRef(performance.now());
+  const since = useRef(now);
+  // Le geste d'un écran, selon le temps qu'il est resté affiché (C-17).
+  const noteScreen = (step: "Apex" | "Born"): void => {
+    noteGesture(screenGesture(step, since.current, now));
+  };
   const sceneRef = useRef<HTMLDivElement>(null);
   // Un écran remplace l'autre : le focus passe à son seul geste, jamais hors de la fenêtre (F-12).
   useEffect(() => {
@@ -61,8 +55,8 @@ export function Arrival({ lang, suggested, onBorn }: Props) {
               lang={lang}
               titleId={titleId}
               onDescend={() => {
-                noteScreen("Apex", since.current);
-                since.current = performance.now();
+                noteScreen("Apex");
+                since.current = now;
                 setScene(reducedMotion() ? "birth" : "descent");
               }}
             />
@@ -73,7 +67,7 @@ export function Arrival({ lang, suggested, onBorn }: Props) {
               titleId={titleId}
               onEnd={(skipped) => {
                 if (skipped) noteGesture("arriveSkip");
-                since.current = performance.now();
+                since.current = now;
                 setScene("birth");
               }}
             />
@@ -84,7 +78,7 @@ export function Arrival({ lang, suggested, onBorn }: Props) {
               titleId={titleId}
               suggested={suggested}
               onBorn={(pigment) => {
-                noteScreen("Born", since.current);
+                noteScreen("Born");
                 onBorn(pigment);
               }}
             />

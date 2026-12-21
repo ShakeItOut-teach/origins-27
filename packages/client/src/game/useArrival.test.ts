@@ -65,8 +65,8 @@ describe("l'arrivée branchée sur l'écran", () => {
 
   it("« Naître » fait naître la cellule de son pigment et mène aux Héros", () => {
     const { view, sent, went } = renderArrival();
-    view.born(view.suggested);
-    expect(sent).toEqual([{ type: "choosePigment", pigment: view.suggested }]);
+    view.screen.onBorn(view.screen.suggested);
+    expect(sent).toEqual([{ type: "choosePigment", pigment: view.screen.suggested }]);
     expect(went).toEqual([["heroes", HOMES.heroes]]);
   });
 });

@@ -5,6 +5,7 @@
  */
 import type { ArrivalPace, ArrivalStep, Gesture } from "@o27/data";
 import type { PlayerState } from "@o27/core";
+import { screenPace } from "./arrivalScreen";
 import { isRecord } from "./read";
 import { readJson, writeJson } from "./shelf";
 import type { Shelf } from "./shelf";
@@ -28,6 +29,14 @@ export function playPace(ms: number): ArrivalPace {
 /** Le geste compté pour un pas atteint, à son allure. */
 export function stepGesture(step: ArrivalStep, pace: ArrivalPace): Gesture {
   return `arrive${step}${pace}`;
+}
+
+/**
+ * Le geste d'un écran de l'arrivée, d'après l'heure du jeu (l'horloge injectée, F-18) quand il
+ * s'est montré (`since`) et quand il est quitté (`now`).
+ */
+export function screenGesture(step: "Apex" | "Born", since: number, now: number): Gesture {
+  return stepGesture(step, screenPace(now - since));
 }
 
 /**
