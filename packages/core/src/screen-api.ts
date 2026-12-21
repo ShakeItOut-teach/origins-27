@@ -4,8 +4,12 @@
  * que le moteur, rangées à part pour que `index.ts` reste sous sa taille (règle C-03).
  */
 export { losesWithout } from "./battle";
+export { eventInReach } from "./events";
 export { reachableDeposits } from "./gather";
+export { devourRefusal, levelUpRefusal } from "./heroes";
 export { plannedLosses } from "./hunt";
+export { leviathanRefusal } from "./leviathan";
+export { zoneFacts } from "./ocean";
 export { findPredator, oceanPredators, predatorOffer, reachablePredators } from "./predators";
 export type { Predator } from "./predators";
 export { forceAgainst, rivalFace } from "./rivals";

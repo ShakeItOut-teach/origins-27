@@ -5,7 +5,7 @@
  */
 import { BALANCE, PREY_KINDS, TROOP_IDS } from "@o27/data";
 import type { PreyKind, TroopId } from "@o27/data";
-import { landGainPercent, playerTroubles } from "./events";
+import { eventInReach, landGainPercent, playerTroubles } from "./events";
 import type { ZoneEvent } from "./events";
 import { partySize } from "./hunt";
 import { cellDistance, playerCell } from "./ocean";
@@ -61,6 +61,18 @@ export function leviathanOffer(state: PlayerState, event: ZoneEvent, at: number)
 /** Le joueur a-t-il déjà vaincu ce Léviathan ? */
 export function leviathanBeaten(state: PlayerState, event: ZoneEvent): boolean {
   return state.placeReadyAt[event.id] !== undefined;
+}
+
+/**
+ * Pourquoi ce Léviathan ne peut pas être chassé maintenant, dans l'ordre du moteur : hors de
+ * portée, puis déjà vaincu ; `null` s'il peut l'être.
+ */
+export function leviathanRefusal(
+  state: PlayerState,
+  event: ZoneEvent,
+): "zoneClosed" | "placeResting" | null {
+  if (!eventInReach(state, event)) return "zoneClosed";
+  return leviathanBeaten(state, event) ? "placeResting" : null;
 }
 
 /** Prochaine frappe d'un Léviathan donné après l'instant `after` ; l'infini s'il n'y en a plus. */

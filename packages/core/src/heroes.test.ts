@@ -16,7 +16,7 @@ import {
   serializeState,
 } from "./index";
 import type { GameEvent, Heroes, OrderResult, PlayerState } from "./index";
-import { addCells, gainHero } from "./heroes";
+import { addCells, devourRefusal, gainHero, levelUpRefusal } from "./heroes";
 
 const T0 = 1_800_000_000_000;
 
@@ -486,6 +486,13 @@ describe("monter un héros, en dévorer un", () => {
       error: "maxLevel",
     });
     expect(play(tier4({ amber: 99 }), order, T0 + 1)).toMatchObject({ error: "noHero" });
+    // La fiche lit le même refus que l'ordre (F-01).
+    const refused = (heroes: Partial<Heroes>) =>
+      levelUpRefusal(tier4(heroes).heroes, "heros-limule");
+    expect(refused({ owned, amber: cost })).toBeNull();
+    expect(refused({ owned, amber: cost - 1 })).toBe("insufficient");
+    expect(refused({ owned: top, amber: 10 ** 6 })).toBe("maxLevel");
+    expect(refused({ amber: 99 })).toBe("noHero");
   });
 
   it("le dévoreur garde le quart de la force du dévoré ; le dévoré disparaît, et sa place se vide", () => {
@@ -514,6 +521,9 @@ describe("monter un héros, en dévorer un", () => {
     expect(play(state, self, T0 + 1)).toMatchObject({ error: "sameHero" });
     const ghost = { type: "devourHero", eater: "heros-limule", eaten: "heros-mosasaure" } as const;
     expect(play(state, ghost, T0 + 1)).toMatchObject({ error: "noHero" });
+    expect(devourRefusal(state.heroes, "heros-limule", "heros-limule")).toBe("sameHero");
+    expect(devourRefusal(state.heroes, "heros-limule", "heros-mosasaure")).toBe("noHero");
+    expect(devourRefusal(state.heroes, "heros-limule", "heros-megalodon")).toBeNull();
   });
 });
 

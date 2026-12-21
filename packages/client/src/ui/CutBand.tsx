@@ -1,4 +1,4 @@
-import { ZONE_COUNT, zoneOpenDay } from "@o27/core";
+import { ZONE_COUNT, zoneFacts, zoneOpenDay } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, zoneNameKey } from "@o27/data";
 import type { CSSProperties } from "react";
@@ -112,7 +112,7 @@ function Elsewhere(props: Props) {
           <CutFacts
             lang={lang}
             day={zoneOpenDay(band.zone)}
-            rich={BALANCE.ocean.zones[band.zone]?.richPercent ?? 100}
+            rich={zoneFacts(band.zone).richPercent}
           />
         </div>
       )}

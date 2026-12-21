@@ -1,4 +1,4 @@
-import { levelUpCost } from "@o27/core";
+import { levelUpCost, levelUpRefusal } from "@o27/core";
 import type { OrderResult, OwnedHero, PlayerState } from "@o27/core";
 import { HEROES, HERO_SLOTS } from "@o27/data";
 import type { HeroId, Order, TextKey } from "@o27/data";
@@ -111,16 +111,16 @@ function Growing({ state, lang, hero, send, onDevour }: Props) {
   const owned = state.heroes.owned[hero];
   if (owned === undefined || !isVisible("heroGrowth", state.tier)) return null;
   const cost = levelUpCost(hero, owned);
-  const amber = state.heroes.amber;
+  const refused = levelUpRefusal(state.heroes, hero);
   const prey = preyFor(state.heroes, hero).length > 0;
   return (
     <>
-      {cost === null ? (
+      {refused === "maxLevel" || cost === null ? (
         <FactView
           fact={{ ...levelFact(lang, owned.level, HEROES.maxLevel), label: t("hero.levelMax") }}
           className="hero-placed"
         />
-      ) : amber >= cost ? (
+      ) : refused === null ? (
         <button
           type="button"
           className="button hero-level-up"
@@ -140,7 +140,7 @@ function Growing({ state, lang, hero, send, onDevour }: Props) {
         </button>
       ) : (
         <div className="hero-refusal is-stacked">
-          <FactView fact={amberMissingFact(lang, cost - amber, owned.level + 1)} />
+          <FactView fact={amberMissingFact(lang, cost - state.heroes.amber, owned.level + 1)} />
           <span>{t("hero.amberWhere")}</span>
         </div>
       )}

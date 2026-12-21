@@ -1,5 +1,6 @@
+import { zoneFacts } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, zoneNameKey } from "@o27/data";
+import { zoneNameKey } from "@o27/data";
 import type { CutMoment } from "../game/cutMemory";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -25,7 +26,6 @@ export function CutMomentCard(props: {
 }) {
   const { state, lang, moment } = props;
   const t = translate.bind(null, lang);
-  const water = BALANCE.ocean.zones[state.zone];
   const ascent = moment.type === "ascent";
   return (
     <Dialog
@@ -54,8 +54,8 @@ export function CutMomentCard(props: {
             <div id={textId}>
               <CutFacts
                 lang={lang}
-                rich={water?.richPercent ?? 100}
-                guard={water?.guardPercent ?? 100}
+                rich={zoneFacts(state.zone).richPercent}
+                guard={zoneFacts(state.zone).guardPercent}
                 className="cut-moment-facts"
               />
             </div>

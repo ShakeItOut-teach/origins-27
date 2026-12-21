@@ -164,6 +164,14 @@ export function eventCovers(event: ZoneEvent, point: Point): boolean {
   return dx * dx + dy * dy <= event.radius * event.radius;
 }
 
+/**
+ * Un événement à portée du joueur : de sa zone ou d'en dessous, ou plus haut s'il tient déjà la
+ * cellule dans son rayon.
+ */
+export function eventInReach(state: PlayerState, event: ZoneEvent): boolean {
+  return event.zone <= state.zone || eventCovers(event, playerCell(state));
+}
+
 /** Autour d'une cheminée : cinq gisements en couronne. */
 const VENT_RING: readonly (readonly [number, number])[] = [
   [3, 0],

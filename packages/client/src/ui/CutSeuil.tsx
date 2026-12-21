@@ -1,6 +1,6 @@
-import { migrateOffer, ZONE_COUNT } from "@o27/core";
+import { migrateOffer, ZONE_COUNT, zoneFacts } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, zoneNameKey } from "@o27/data";
+import { zoneNameKey } from "@o27/data";
 import { migrateRefusal, surfaceText } from "../game/move";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -35,7 +35,7 @@ export function CutSeuil(props: {
     );
   }
   const refusal = migrateRefusal(state, lang);
-  const water = BALANCE.ocean.zones[offer.zone];
+  const water = zoneFacts(offer.zone);
   return (
     <div className="cut-card cut-seuil is-icons" data-testid="cut-seuil">
       <div className="cut-seuil-head">
@@ -54,7 +54,7 @@ export function CutSeuil(props: {
           <LineIcon name="rise" />
         </button>
       </div>
-      <CutFacts lang={lang} rich={water?.richPercent ?? 100} guard={water?.guardPercent ?? 100} />
+      <CutFacts lang={lang} rich={water.richPercent} guard={water.guardPercent} />
       {refusal !== null && <p>{refusal}</p>}
     </div>
   );

@@ -186,13 +186,28 @@ export function levelUpCost(hero: HeroId, owned: OwnedHero): number | null {
 }
 
 /** Faire monter un héros d'un niveau : de l'ambre, de plus en plus. */
+/**
+ * Pourquoi ce héros ne peut pas monter d'un niveau maintenant : pas trouvé, déjà au plus haut,
+ * ou pas assez d'ambre ; `null` s'il le peut. La règle de `levelUpHero`, lue aussi par la fiche.
+ */
+export function levelUpRefusal(
+  heroes: Heroes,
+  hero: HeroId,
+): "noHero" | "maxLevel" | "insufficient" | null {
+  const owned = heroes.owned[hero];
+  if (owned === undefined) return "noHero";
+  const amber = levelUpCost(hero, owned);
+  if (amber === null) return "maxLevel";
+  return heroes.amber < amber ? "insufficient" : null;
+}
+
 export function levelUpHero(state: PlayerState, hero: HeroId): Outcome {
   const heroes = state.heroes;
+  const refused = levelUpRefusal(heroes, hero);
+  if (refused !== null) return { error: refused };
   const owned = heroes.owned[hero];
-  if (owned === undefined) return { error: "noHero" };
-  const amber = levelUpCost(hero, owned);
-  if (amber === null) return { error: "maxLevel" };
-  if (heroes.amber < amber) return { error: "insufficient" };
+  const amber = owned === undefined ? null : levelUpCost(hero, owned);
+  if (owned === undefined || amber === null) return { error: "noHero" };
   const level = owned.level + 1;
   return {
     state: {
@@ -221,11 +236,22 @@ export function afterDevour(eater: OwnedHero, eaten: HeroId, owned: OwnedHero): 
  * Dévorer un héros : le dévoreur garde une part de sa force, le dévoré disparaît avec ses niveaux
  * et ses étoiles. Ses cellules réunies vers une prochaine copie restent (choix à valider, ADR 0135).
  */
+/** Pourquoi `eater` ne peut pas dévorer `eaten` : le même héros, ou l'un des deux pas trouvé. */
+export function devourRefusal(
+  heroes: Heroes,
+  eater: HeroId,
+  eaten: HeroId,
+): "sameHero" | "noHero" | null {
+  if (eater === eaten) return "sameHero";
+  return heroes.owned[eater] === undefined || heroes.owned[eaten] === undefined ? "noHero" : null;
+}
+
 export function devourHero(state: PlayerState, eater: HeroId, eaten: HeroId): Outcome {
   const heroes = state.heroes;
   const big = heroes.owned[eater];
   const small = heroes.owned[eaten];
-  if (eater === eaten) return { error: "sameHero" };
+  const refused = devourRefusal(heroes, eater, eaten);
+  if (refused !== null) return { error: refused };
   if (big === undefined || small === undefined) return { error: "noHero" };
   const absorbed = devourGain(eaten, small);
   const owned: Partial<Record<HeroId, OwnedHero>> = {};

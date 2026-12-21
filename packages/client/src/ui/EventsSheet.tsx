@@ -1,11 +1,10 @@
 import {
   depthAt,
-  eventCovers,
-  leviathanBeaten,
+  eventInReach,
   leviathanKind,
   leviathanOffer,
+  leviathanRefusal,
   leviathanThreat,
-  playerCell,
   visibleEvents,
 } from "@o27/core";
 import type { PlayerState, ZoneEvent } from "@o27/core";
@@ -74,9 +73,7 @@ export function EventsView(
 ) {
   const { state, lang, onClose, onPick } = props;
   const t = (key: TextKey): string => translate(lang, key);
-  const events = visibleEvents(state).filter(
-    (event) => event.zone <= state.zone || eventCovers(event, playerCell(state)),
-  );
+  const events = visibleEvents(state).filter((event) => eventInReach(state, event));
   const picked = events.find((event) => event.id === props.open) ?? null;
   return (
     <SheetFrame
@@ -168,7 +165,7 @@ interface SheetProps {
 export function EventSheet({ state, lang, event, onClose, onOrder }: SheetProps) {
   const t = (key: TextKey): string => translate(lang, key);
   if (event.kind === "leviathan") {
-    const inRange = eventCovers(event, playerCell(state));
+    const refused = leviathanRefusal(state, event);
     return (
       <PreySheet
         state={state}
@@ -178,10 +175,10 @@ export function EventSheet({ state, lang, event, onClose, onOrder }: SheetProps)
         title={t(zoneEventKeys(state, "leviathan").name)}
         note={leviathanNote(state, lang, event)}
         closed={
-          leviathanBeaten(state, event) && state.hunt?.prey !== event.id
-            ? t("event.leviathan.beaten")
-            : event.zone > state.zone && !inRange
-              ? t("state.zoneClosed")
+          refused === "zoneClosed"
+            ? t("state.zoneClosed")
+            : refused === "placeResting" && state.hunt?.prey !== event.id
+              ? t("event.leviathan.beaten")
               : null
         }
         order={(party) => ({ type: "huntLeviathan", event: event.id, party })}

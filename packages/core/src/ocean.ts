@@ -28,6 +28,18 @@ function zoneData(zone: number): (typeof OCEAN.zones)[number] {
   return data;
 }
 
+/**
+ * Ce qu'une zone fait aux gisements (richesse) et aux gardes, en pour cent ; une zone inconnue
+ * lève une erreur plutôt que de passer pour « ×1 ».
+ */
+export function zoneFacts(zone: number): {
+  readonly richPercent: number;
+  readonly guardPercent: number;
+} {
+  const { richPercent, guardPercent } = zoneData(zone);
+  return { richPercent, guardPercent };
+}
+
 /** Rayon du monde, en cases. */
 export function oceanRadius(): number {
   return zoneData(0).outer;

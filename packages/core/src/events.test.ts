@@ -20,6 +20,7 @@ import {
   leviathanBeaten,
   leviathanOffer,
   leviathanPower,
+  leviathanRefusal,
   leviathanThreat,
   oceanEvents,
   oceanRadius,
@@ -398,6 +399,9 @@ describe("le Léviathan", () => {
     const rest = advance(home.state, event.endsAt + HOUR);
     expect(rest.events.some((entry) => entry.type.startsWith("leviathan"))).toBe(false);
     expect(refusal(home.state, order, home.state.now)).toBe("placeResting");
+    // La fiche lit le même refus que l'ordre (F-01).
+    expect(leviathanRefusal(home.state, event)).toBe("placeResting");
+    expect(leviathanRefusal(state, event)).toBeNull();
   });
 
   it("on ne l'affronte pas plus haut que sa propre zone", () => {
@@ -409,5 +413,6 @@ describe("le Léviathan", () => {
     expect(
       refusal(state, { type: "huntLeviathan", event: high.id, party: state.troops }, state.now),
     ).toBe("zoneClosed");
+    expect(leviathanRefusal(state, high)).toBe("zoneClosed");
   });
 });

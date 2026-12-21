@@ -8,9 +8,9 @@ import { leaveWater } from "./apex";
 import { rewardOrder } from "./chests";
 import { drill } from "./drills";
 import { trackFights } from "./amber";
-import { eventCovers, findEvent } from "./events";
+import { findEvent } from "./events";
 import { cancelExpedition, gather, sendExpedition } from "./expeditions";
-import { leviathanBeaten, leviathanKind, leviathanOffer } from "./leviathan";
+import { leviathanKind, leviathanOffer, leviathanRefusal } from "./leviathan";
 import { releaseCompanion, shareGene } from "./companion";
 import { research } from "./evolutions";
 import { undoStart } from "./undo";
@@ -42,7 +42,6 @@ import type { HeroOrder } from "./hero-orders";
 import type { GeneOrder } from "./gene-grid";
 import { migrate, startMove, waitsForMove } from "./moves";
 import type { MoveContext } from "./moves";
-import { playerCell } from "./ocean";
 import type { PreyOffer } from "./world";
 import { findPredator, predatorInReach, predatorOffer } from "./predators";
 import { preyOffer, visiblePrey } from "./world";
@@ -198,10 +197,8 @@ function huntLeviathan(
   const event = findEvent(state.worldSeed, eventId, state.now);
   if (event === null || event.kind !== "leviathan") return { error: "unknownEvent" };
   // Plus haut que soi, on ne l'atteint pas, sauf s'il tient déjà la cellule à sa portée.
-  if (event.zone > state.zone && !eventCovers(event, playerCell(state))) {
-    return { error: "zoneClosed" };
-  }
-  if (leviathanBeaten(state, event)) return { error: "placeResting" };
+  const refused = leviathanRefusal(state, event);
+  if (refused !== null) return { error: refused };
   if (partySize(party) === 0 || TROOP_IDS.some((id) => party[id] > state.troops[id])) {
     return { error: "noTroops" };
   }

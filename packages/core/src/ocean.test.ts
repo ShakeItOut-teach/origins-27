@@ -29,6 +29,7 @@ import {
   playerCell,
   raidOffer,
   reachableDeposits,
+  zoneFacts,
   rankOf,
   reachableRivals,
   ringCells,
@@ -535,5 +536,17 @@ describe("la récolte auto plus futée (QV-13)", () => {
     const target = playerDeposit(sent, next.place, at);
     if (target === null) throw new Error("gisement attendu");
     expect(resourceOf(target)).not.toBe(want);
+  });
+});
+
+describe("ce qu'une zone fait aux gisements et aux gardes", () => {
+  it("lit la zone des données, et refuse une zone qui n'existe pas", () => {
+    BALANCE.ocean.zones.forEach((zone, index) => {
+      expect(zoneFacts(index)).toEqual({
+        richPercent: zone.richPercent,
+        guardPercent: zone.guardPercent,
+      });
+    });
+    expect(() => zoneFacts(BALANCE.ocean.zones.length)).toThrow(RangeError);
   });
 });
