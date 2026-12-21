@@ -2,6 +2,7 @@ import { chestChances, chestsToGuaranteed } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { HEROES } from "@o27/data";
 import type { TextKey } from "@o27/data";
+import { useState } from "react";
 import type { ChestLoot } from "../game/chestLoot";
 import { chancesHeadFacts, chestsFact, guaranteedFacts } from "../game/heroFacts";
 import { capsuleImage, chancePercent, rarityName } from "../game/heroView";
@@ -48,46 +49,57 @@ function Guaranteed({ state, lang }: Pick<Props, "state" | "lang">) {
   );
 }
 
-/** Ce qu'un coffre ordinaire peut donner, rareté par rareté, avec les vraies chances. */
+/**
+ * Ce qu'un coffre ordinaire peut donner, rareté par rareté, avec les vraies chances. Fermé, le
+ * tableau n'est ni rendu ni calculé (F-16).
+ */
 function Chances({ lang }: { readonly lang: Lang }) {
   const t = (key: TextKey): string => translate(lang, key);
-  const head = chancesHeadFacts(lang);
+  const [open, setOpen] = useState(false);
   return (
     <details
       className="hero-chances"
       onToggle={(event) => {
+        setOpen(event.currentTarget.open);
         if (event.currentTarget.open) noteGesture("heroChances");
       }}
     >
-      <summary aria-label={t("hero.chances")}>
-        <LineIcon name="list" size={20} />
+      <summary className="glyph-button" aria-label={t("hero.chances")}>
+        <LineIcon name="list" />
       </summary>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col" />
-            <th scope="col">
-              <FactView fact={head.whole} />
-            </th>
-            <th scope="col">
-              <FactView fact={head.cells} />
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {[...chestChances()].reverse().map((chance) => (
-            <tr key={chance.rarity}>
-              <th scope="row">
-                <i className={`hero-dot rarity-${chance.rarity}`} aria-hidden />
-                {rarityName(lang, chance.rarity)}
-              </th>
-              <td>{chancePercent(lang, chance.wholePpm)}</td>
-              <td>{chancePercent(lang, chance.cellsPpm)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {open && <ChancesTable lang={lang} />}
     </details>
+  );
+}
+
+function ChancesTable({ lang }: { readonly lang: Lang }) {
+  const head = chancesHeadFacts(lang);
+  return (
+    <table>
+      <thead>
+        <tr>
+          <th scope="col" />
+          <th scope="col">
+            <FactView fact={head.whole} />
+          </th>
+          <th scope="col">
+            <FactView fact={head.cells} />
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {[...chestChances()].reverse().map((chance) => (
+          <tr key={chance.rarity}>
+            <th scope="row">
+              <i className={`hero-dot rarity-${chance.rarity}`} aria-hidden />
+              {rarityName(lang, chance.rarity)}
+            </th>
+            <td>{chancePercent(lang, chance.wholePpm)}</td>
+            <td>{chancePercent(lang, chance.cellsPpm)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 

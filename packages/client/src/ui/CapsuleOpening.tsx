@@ -1,17 +1,17 @@
 import type { TextKey } from "@o27/data";
-import { useEffect, useMemo, useReducer } from "react";
+import { useEffect, useMemo, useReducer, useRef } from "react";
 import { FIRST_STEP, capsuleStep, capsulesLeft } from "../game/capsuleSteps";
 import type { CapsuleAction } from "../game/capsuleSteps";
 import { noteGesture } from "../game/gestures";
 import { capsuleFact, heroLegend, revealFacts, summaryFacts } from "../game/heroFacts";
 import { summaryOf } from "../game/heroReveal";
 import type { Reveal } from "../game/heroReveal";
-import { capsuleImage, heroName } from "../game/heroView";
+import { capsuleImage, heroImage, heroName } from "../game/heroView";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { Dialog } from "./Dialog";
+import { GlyphClose } from "./GlyphClose";
 import { HeroMedal } from "./HeroPlate";
-import { LineIcon } from "./LineIcon";
 import { RevealCard } from "./RevealCard";
 import { FactView } from "./FactView";
 import { IconLegend, LegendButton } from "./IconLegend";
@@ -67,6 +67,7 @@ function Summary({ reveals, lang, onSeeHeroes }: Omit<Props, "onClose">) {
         type="button"
         className="button"
         data-testid="capsule-see-heroes"
+        data-capsule-go
         onClick={onSeeHeroes}
       >
         {t("hero.seeHeroes")}
@@ -98,6 +99,28 @@ export function CapsuleOpening(props: Props) {
       window.clearTimeout(timer);
     };
   }, [steps]);
+  // Les gravures sortent du réseau avant que la carte se retourne, pas après (vide sur un
+  // réseau lent, surtout « à la suite ») : chacune est demandée dès l'ouverture de la fenêtre.
+  useEffect(() => {
+    const images = new Set([capsuleImage(true), ...reveals.map((one) => heroImage(one.hero))]);
+    for (const src of images) new Image().src = src;
+  }, [reveals]);
+  // Le geste d'un pas s'éteint ou disparaît au pas suivant : le focus passe au geste du pas
+  // nouveau (la capsule, « Suivant », le bilan), sinon à la fenêtre, jamais hors d'elle (F-12).
+  // Un focus laissé ailleurs dans la fenêtre (la croix, le « ? ») n'est pas déplacé.
+  const topRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const panel = topRef.current?.closest<HTMLElement>('[role="dialog"]');
+    if (panel === null || panel === undefined) return;
+    const active = document.activeElement;
+    const kept =
+      active instanceof HTMLElement &&
+      active !== panel &&
+      panel.contains(active) &&
+      !active.matches(":disabled, [data-capsule-go]");
+    if (kept) return;
+    (panel.querySelector<HTMLElement>("[data-capsule-go]:not(:disabled)") ?? panel).focus();
+  }, [steps.index, steps.open, steps.done]);
   const reveal = reveals[steps.index];
   const left = capsulesLeft(steps, total);
   const arrival = reveal?.arrival === true;
@@ -122,19 +145,12 @@ export function CapsuleOpening(props: Props) {
     >
       {(titleId) => (
         <>
-          <div className="capsule-top">
+          <div ref={topRef} className="capsule-top">
             <h2 id={titleId} className="hero-caps">
               {steps.done ? t("hero.summary") : <FactView fact={head} />}
             </h2>
             <LegendButton legend={legend} label={t("legend.open")} />
-            <button
-              type="button"
-              className="hero-round"
-              aria-label={t("action.close")}
-              onClick={props.onClose}
-            >
-              <LineIcon name="close" size={20} />
-            </button>
+            <GlyphClose label={t("action.close")} onClose={props.onClose} />
           </div>
           <IconLegend legend={legend} label={t("legend.title")} entries={entries}>
             {!steps.open && !steps.done && <p>{t("hero.capsuleTap")}</p>}
@@ -148,6 +164,7 @@ export function CapsuleOpening(props: Props) {
                 className="capsule-egg"
                 aria-label={t("hero.capsuleOpen")}
                 data-testid="capsule-egg"
+                data-capsule-go
                 disabled={steps.open}
                 onClick={() => {
                   noteGesture("heroCapsule");
@@ -163,6 +180,7 @@ export function CapsuleOpening(props: Props) {
                     type="button"
                     className="button"
                     data-testid="capsule-next"
+                    data-capsule-go
                     onClick={() => {
                       act("next");
                     }}

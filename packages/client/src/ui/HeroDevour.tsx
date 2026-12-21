@@ -7,6 +7,7 @@ import { heroName, preyFor, slotOf } from "../game/heroView";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
+import { GoMark } from "./GoMark";
 import { HeroMedal } from "./HeroPlate";
 import { LineIcon } from "./LineIcon";
 import "../theme/buttons.css";
@@ -31,7 +32,7 @@ export function DevourPick(props: Props & { readonly onPick: (eaten: HeroId) => 
           <li key={hero}>
             <button
               type="button"
-              className="hero-row"
+              className="button-quiet hero-row"
               data-testid={`hero-prey-${hero}`}
               onClick={() => {
                 props.onPick(hero);
@@ -40,7 +41,7 @@ export function DevourPick(props: Props & { readonly onPick: (eaten: HeroId) => 
               <HeroMedal hero={hero} />
               <strong>{heroName(lang, hero)}</strong>
               <FactView fact={levelFact(lang, heroes.owned[hero]?.level ?? 1)} />
-              <LineIcon name="next" size={20} />
+              <GoMark />
             </button>
           </li>
         ))}
@@ -77,7 +78,7 @@ export function DevourPreview(
         </div>
         <LineIcon name="devour" size={24} />
         <div>
-          <HeroMedal hero={eater} big />
+          <HeroMedal hero={eater} />
           <strong>{heroName(lang, eater)}</strong>
           <FactView fact={levelFact(lang, big.level)} />
         </div>

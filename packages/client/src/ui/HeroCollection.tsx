@@ -56,7 +56,7 @@ function Card({
     <li>
       <button
         type="button"
-        className={`hero-card${unknown ? " is-unknown" : ""}`}
+        className={`button-quiet hero-card${unknown ? " is-unknown" : ""}`}
         aria-label={
           unknown
             ? fillText(translate(lang, "hero.cardToFind"), { name: heroName(lang, hero) })
@@ -105,12 +105,12 @@ export function HeroCollection(props: Props) {
       <div className="heroes-top">
         <button
           type="button"
-          className="hero-round"
+          className="glyph-button hero-back"
           aria-label={t("hero.back")}
           data-testid="hero-collection-back"
           onClick={props.onBack}
         >
-          <LineIcon name="previous" size={20} />
+          <LineIcon name="previous" />
         </button>
         <FactView fact={collectionFact(lang, count.found, count.all)} />
         <LegendButton legend={legend} label={t("legend.open")} />

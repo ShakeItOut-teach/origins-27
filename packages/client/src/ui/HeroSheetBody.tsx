@@ -10,13 +10,15 @@ import {
   levelFact,
   slotBonusFact,
   slotFact,
+  slotLine,
   uniqueBonusFact,
 } from "../game/heroFacts";
-import { cellsProgress, slotFits, slotOf } from "../game/heroView";
+import { cellsProgress, preyFor, slotFits, slotOf } from "../game/heroView";
 import { formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { FactView } from "./FactView";
+import { GoMark } from "./GoMark";
 import { LineIcon } from "./LineIcon";
 
 interface Props {
@@ -86,7 +88,7 @@ function Placing({ state, lang, hero, send }: Props) {
           data-testid={`hero-assign-${slot}`}
           onClick={() => send({ type: "assignHero", slot, hero })}
         >
-          <LineIcon name={slot === "offense" ? "attack" : "defense"} size={20} />
+          <LineIcon name={slotLine(slot)} size={20} />
           {t(slot === "offense" ? "hero.placeOffense" : "hero.placeDefense")}
         </button>
       ))}
@@ -110,7 +112,7 @@ function Growing({ state, lang, hero, send, onDevour }: Props) {
   if (owned === undefined || !isVisible("heroGrowth", state.tier)) return null;
   const cost = levelUpCost(hero, owned);
   const amber = state.heroes.amber;
-  const prey = Object.keys(state.heroes.owned).length > 1;
+  const prey = preyFor(state.heroes, hero).length > 0;
   return (
     <>
       {cost === null ? (
@@ -143,11 +145,16 @@ function Growing({ state, lang, hero, send, onDevour }: Props) {
         </div>
       )}
       {prey && (
-        <button type="button" className="hero-row" data-testid="hero-devour" onClick={onDevour}>
+        <button
+          type="button"
+          className="button-quiet hero-row"
+          data-testid="hero-devour"
+          onClick={onDevour}
+        >
           <LineIcon name="devour" size={24} />
           <strong>{t("hero.devour")}</strong>
           <FactView fact={devourFact(lang, hero)} />
-          <LineIcon name="next" size={20} />
+          <GoMark />
         </button>
       )}
     </>

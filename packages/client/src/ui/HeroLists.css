@@ -69,18 +69,25 @@
 }
 
 .hero-ticks i.is-done {
-  background: var(--accent);
+  background: var(--gold);
 }
 
 /* Ce qu'un coffre peut donner : fermé par défaut, ouvert d'un toucher. */
+/* Le bouton qui déplie les chances : un bouton icône, le rond au filet (G-10, G-05 : 24 px). */
 .hero-chances summary {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  min-height: var(--touch);
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  border: var(--line);
+  border-radius: 50%;
   color: var(--text);
-  font-size: var(--font-size-3);
+  list-style: none;
   cursor: pointer;
+}
+
+.hero-chances summary::-webkit-details-marker {
+  display: none;
 }
 
 .hero-chances table {
@@ -259,11 +266,6 @@
   font-size: var(--font-size-1);
   text-align: center;
   cursor: pointer;
-}
-
-.hero-card .hero-medal {
-  width: calc(var(--touch) * 1.4);
-  height: calc(var(--touch) * 1.4);
 }
 
 .hero-card strong {

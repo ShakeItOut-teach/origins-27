@@ -41,17 +41,11 @@ function HeroLock() {
   );
 }
 
-/** Le médaillon rond d'un héros : la collection, dévorer. */
-export function HeroMedal(props: {
-  readonly hero: HeroId;
-  readonly unknown?: boolean;
-  readonly big?: boolean;
-}) {
+/** Le médaillon rond d'un héros, à la taille d'un médaillon gravé (G-05, 40 px) : la collection, dévorer. */
+export function HeroMedal(props: { readonly hero: HeroId; readonly unknown?: boolean }) {
   const rarity = rarityOf(props.hero);
   return (
-    <span
-      className={`hero-medal rarity-${rarity}${props.unknown === true ? " is-unknown" : ""}${props.big === true ? " is-big" : ""}`}
-    >
+    <span className={`hero-medal rarity-${rarity}${props.unknown === true ? " is-unknown" : ""}`}>
       <span className="hero-paper">
         <img src={heroImage(props.hero)} alt="" decoding="async" loading="lazy" />
       </span>

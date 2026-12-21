@@ -4,9 +4,6 @@
  */
 .sheet.hero-sheet {
   width: min(100%, 440px);
-  max-height: 92vh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
 }
 
 .hero-sheet-head {
@@ -24,8 +21,23 @@
   grid-column: 3;
 }
 
-.hero-sheet-head .hero-round:last-child {
+.hero-sheet-head .glyph-close {
   grid-column: 4;
+}
+
+/* Le nom du héros, lu dans le titre de la fiche mais écrit seulement sous sa planche. */
+.hero-sheet-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Le corps de l'étape : il ne fait que repérer où poser le focus, la fiche range ses lignes. */
+.hero-sheet-step {
+  display: contents;
 }
 
 .hero-sheet-title {
@@ -90,7 +102,7 @@
   display: grid;
   gap: var(--space-1);
   margin: 0;
-  color: var(--accent);
+  color: var(--text);
   font-family: var(--font-number);
   font-size: var(--font-size-2);
   text-align: right;
@@ -124,8 +136,7 @@
   gap: var(--space-2);
   align-items: flex-start;
   margin: 0;
-  padding: var(--space-3);
-  border-left: 2px solid var(--coral);
+  padding: var(--space-3) var(--space-3) var(--space-3) 0;
   color: var(--text);
   font-size: var(--font-size-2);
   line-height: 1.35;

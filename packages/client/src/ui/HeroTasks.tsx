@@ -4,7 +4,7 @@ import type { TextKey } from "@o27/data";
 import type { ChestLoot } from "../game/chestLoot";
 import { bonusChestFact, renewFact, takenFact, taskChestFact } from "../game/heroFacts";
 import { fillText } from "../game/researchTree";
-import { formatAmount, translate } from "../game/text";
+import { formatSigned, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { ResourceIcon } from "./icons";
@@ -78,20 +78,23 @@ function Taken({ loot, lang }: { readonly loot: ChestLoot; readonly lang: Lang }
       <LineIcon name="done" size={20} />
       {(["sugar", "bricks", "proteins"] as const)
         .filter((id) => loot[id] > 0)
-        .map((id) => (
-          <span
-            key={id}
-            className="hero-taken-res"
-            role="img"
-            aria-label={fillText(translate(lang, "hero.lootLine"), {
-              resource: translate(lang, `resource.${id}`),
-              n: translate(lang, "amount.plus").replace("{n}", formatAmount(loot[id], lang)),
-            })}
-          >
-            <ResourceIcon id={id} />
-            {translate(lang, "amount.plus").replace("{n}", formatAmount(loot[id], lang))}
-          </span>
-        ))}
+        .map((id) => {
+          const amount = formatSigned(loot[id], lang);
+          return (
+            <span
+              key={id}
+              className="hero-taken-res"
+              role="img"
+              aria-label={fillText(translate(lang, "hero.lootLine"), {
+                resource: translate(lang, `resource.${id}`),
+                n: amount,
+              })}
+            >
+              <ResourceIcon id={id} />
+              {amount}
+            </span>
+          );
+        })}
     </p>
   );
 }

@@ -9,8 +9,8 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { FactView } from "./FactView";
+import { GoMark } from "./GoMark";
 import { HeroPlate, HeroStars } from "./HeroPlate";
-import { LineIcon } from "./LineIcon";
 
 interface Props {
   readonly state: PlayerState;
@@ -65,7 +65,7 @@ function Place({
   return (
     <button
       type="button"
-      className="hero-place"
+      className="button-quiet hero-place"
       data-testid={`hero-place-${slot}`}
       onClick={() => {
         onOpenHero(hero);
@@ -102,7 +102,7 @@ export function HeroTeam(props: Props) {
       <div className="hero-team-line">
         <button
           type="button"
-          className="hero-door"
+          className="link-button hero-door"
           aria-label={fillText(translate(lang, "hero.collectionDoor"), {
             count: collection.label,
           })}
@@ -110,7 +110,7 @@ export function HeroTeam(props: Props) {
           onClick={props.onCollection}
         >
           <FactView fact={collection} />
-          <LineIcon name="next" size={20} />
+          <GoMark />
         </button>
         {isVisible("heroGrowth", state.tier) && (
           <FactView fact={amberFact(lang, state.heroes.amber)} className="hero-amber" />

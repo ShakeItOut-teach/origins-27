@@ -24,8 +24,8 @@
   margin-left: auto;
 }
 
-/* Un bouton rond, au trait : fermer, revenir (G-10, sorte « icône »). */
-.hero-round {
+/* Le bouton rond qui revient en arrière, au trait (G-10, sorte « icône » ; G-05, 24 px). */
+.hero-back {
   display: grid;
   place-items: center;
   width: var(--touch);
@@ -167,9 +167,9 @@
   position: relative;
   display: block;
   flex: none;
-  width: var(--touch);
-  height: var(--touch);
-  padding: 2px;
+  width: 40px;
+  height: 40px;
+  padding: var(--space-1);
   border-radius: 50%;
   background: var(--rarity);
 }
@@ -178,11 +178,6 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
-}
-
-.hero-medal.is-big {
-  width: calc(var(--touch) * 1.5);
-  height: calc(var(--touch) * 1.5);
 }
 
 .hero-stars {
@@ -223,13 +218,12 @@
 }
 
 .hero-bonus {
-  color: var(--accent);
+  color: var(--text);
   font-family: var(--font-number);
   font-size: var(--font-size-2);
 }
 
 .hero-place.is-empty {
-  border-style: dashed;
   background: transparent;
 }
 
