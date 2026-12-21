@@ -217,7 +217,8 @@ de 2 %. Les accélérateurs se partagent : 222 sur les recherches, 374 sur les c
   faisait tomber une autre. **Les seuils restent identiques** (10 % des connexions, +25 % de
   puissance et au moins le même rang, moins de 8 rencontres gagnées sur 8) ; seule la mesure change :
   - en CI (`pnpm test:mondes`), `packages/bots/mondes/equilibre.test.ts` prend la médiane des
-    huit mondes de l'ADR 0142 (24 saisons, trop long pour `pnpm check`) ;
+    huit mondes de l'ADR 0142, sur les saisons que leurs fichiers jouent déjà (voir le complément
+    « Chaque saison des mondes jouée une fois », plus bas) ;
   - dans `pnpm check`, la réserve pleine se mesure dans le monde médian des neuf mesurés
     (graine 3, monde 33 : 5 connexions sur 180) au lieu du monde 27 ; les deux autres restent dans
     le monde 27, où elles passent.
@@ -337,6 +338,45 @@ fragiles du monde 27 (puissance du pilleur sur celle du récolteur, connexions �
 est à peine plus large que le bruit des coffres ; la graine 7 sert à deux mondes (27 et 77), qui
 reçoivent donc les mêmes rangs. Une mesure des connexions à court en médiane et une autre graine
 pour le monde 77 demanderaient un ADR (`mondes/saison.ts` est dans la barrière).
+
+## Complément du 21/12/2026 : chaque saison des mondes jouée une fois (T1-3, T1-4, T1-5)
+
+La relecture a relevé que `packages/bots/mondes/equilibre.test.ts` jouait ses 24 saisons à la suite,
+dans un seul fichier donc un seul fil, alors que seize d'entre elles (le présent et le grand pilleur
+de chaque monde) étaient déjà jouées par les fichiers `graine-N.test.ts`, lancés en parallèle
+(ADR 0142). Le travail `mondes`, que les deux mises en ligne attendent, s'en trouvait allongé.
+
+**Décision.** Aucune borne, aucune graine, aucun monde ne change ; seule la façon de jouer change.
+
+- `packages/bots/mondes/saison.ts` : le fichier de chaque monde joue ses quatre saisons une seule
+  fois (présent, qui regarde aussi sa réserve, grand pilleur, joueur à quatre connexions, et le
+  récolteur qui était joué à part), vérifie ses fourchettes comme avant, et laisse les mesures
+  d'équilibre de son monde (réserve pleine à chaque connexion, rang et puissance de fin, jour où
+  tout est au rang 20, meilleure lignée à armée égale) dans un dossier de la course.
+- `packages/bots/mondes/equilibre.test.ts` ne joue plus aucune saison : il lit les huit mesures et
+  en prend les mêmes médianes, avec les mêmes seuils. Si un monde n'a pas laissé les siennes, il
+  échoue en le disant (jamais de lecture d'une course d'avant).
+- `vitest.mondes.config.ts` (barrière) : deux groupes, les huit mondes d'abord, en parallèle,
+  puis `equilibre` (`sequence.groupOrder`) ; le dossier des mesures est neuf à chaque course,
+  donné aux tests par `provide`/`inject`, et retiré par `equilibre.test.ts` une fois lu.
+- `packages/bots/mondes/mesures.cjs` (et ses types, `mesures.d.cts`) : le seul accès au disque,
+  en CommonJS comme les scripts du dépôt, puisque les paquets n'ont pas les types de Node ; pas de
+  dépendance nouvelle.
+- `.github/workflows/ci.yml` (barrière) : le travail `mondes` a une limite de 15 minutes
+  (`timeout-minutes`). Les saisons sont des calculs d'un seul tenant, qu'aucun délai de vitest ne
+  peut interrompre : sans cette limite, une saison qui ne finirait pas bloquerait la mise en ligne
+  six heures, la limite de GitHub.
+
+**La mesure**, `pnpm test:mondes` sur ce poste (16 cœurs), le 21/12/2026 : **301 s avant** (48
+saisons, dont les 24 de `equilibre.test.ts` à la suite) ; **86 s après** (32 saisons, quatre par
+monde, les huit mondes en parallèle). Tout passe, les 28 tests des deux fois. Sur GitHub, la durée
+du travail `mondes` reste à relever au premier passage de la CI et à comparer à celle des
+vérifications (7 min 26 s au dernier passage relevé, ADR 0142), qu'elle ne doit pas dépasser.
+
+Les deux autres saisons rejouées dans `pnpm check` étaient déjà retirées : `hero-chances.test.ts`
+ne rejoue plus la graine 7 (le joueur qui fait tout se mesure dans `human.test.ts`, sur la saison
+que ce fichier joue déjà), et la saison de la réserve pleine (graine 3, monde 33) est jouée au
+niveau du `describe`, hors de la limite de temps d'un test.
 
 ## Conséquences
 

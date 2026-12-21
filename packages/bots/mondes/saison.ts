@@ -5,12 +5,24 @@
  * `pnpm check`. Ici, les mêmes fourchettes tournent dans d'autres mondes : une saison entière par
  * rythme et par monde, trop long pour `pnpm check`. La CI les lance dans un travail à part, en
  * même temps que les vérifications (`pnpm test:mondes`).
+ *
+ * Chaque saison n'est jouée qu'une fois (ADR 0145) : le fichier du monde joue aussi le récolteur,
+ * et laisse les mesures d'équilibre de son monde à `equilibre.test.ts`, qui en prend la médiane
+ * une fois les huit mondes joués, en parallèle.
  */
 import { APEX_ORGANELLES } from "@o27/core";
-import { describe, expect, it } from "vitest";
-import { simulateHuman } from "../src/human";
+import { describe, expect, inject, it } from "vitest";
+import { bestLineageWins, closedSeason, reserveWatch } from "../src/equilibre";
 import type { HumanReport } from "../src/human";
 import { HUMAN_TEN_A_DAY } from "../src/profiles";
+import { readMeasuresText, writeMeasuresText } from "./mesures.cjs";
+
+declare module "vitest" {
+  export interface ProvidedContext {
+    /** Le dossier neuf où chaque monde laisse ses mesures (`vitest.mondes.config.ts`). */
+    readonly mondesMesures: string;
+  }
+}
 
 /** Un monde : la graine du joueur, celle de l'océan, et sa place de départ. */
 export interface World {
@@ -35,28 +47,87 @@ export const MONDES: readonly World[] = [
 export const allMaxed = (report: HumanReport): number | undefined =>
   report.days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length)?.day;
 
-/** Une saison, et la place prise sur la terre ferme à la fin (0 si jamais). */
-function season(world: World, rhythm: Partial<typeof HUMAN_TEN_A_DAY>) {
+/**
+ * Une saison, la partie figée à la fermeture, et la place prise sur la terre ferme à la fin
+ * (0 si jamais). `order` regarde chaque ordre, sans rien changer à la partie.
+ */
+function season(
+  world: World,
+  rhythm: Partial<typeof HUMAN_TEN_A_DAY>,
+  order?: ReturnType<typeof reserveWatch>["order"],
+) {
   let place = 0;
-  const report = simulateHuman({
+  const { report, frozen } = closedSeason({
     ...HUMAN_TEN_A_DAY,
     ...rhythm,
     ...world,
     observe: {
+      ...(order === undefined ? {} : { order }),
       dayEnd(state) {
         place = state.apex?.place ?? 0;
       },
     },
   });
-  return { report, place };
+  return { report, frozen, place };
+}
+
+/** Ce que `equilibre.test.ts` lit d'une saison : son classement, ses dates, ses lignées. */
+export interface Measure {
+  readonly rank: number;
+  readonly power: number;
+  /** Le jour où tout est au rang 20 ; `null` si jamais. */
+  readonly maxed: number | null;
+  /** À armée égale, le plus de rencontres qu'une lignée gagne (ADR 0111). */
+  readonly bestLineage: number;
+}
+
+/** Les mesures d'équilibre d'un monde, pour les médianes des huit (ADR 0145). */
+export interface WorldMeasures {
+  readonly seed: number;
+  /** À chaque connexion du présent à partir du jour 10 : sa réserve était-elle pleine ? */
+  readonly opened: readonly boolean[];
+  readonly present: Measure;
+  readonly raider: Measure;
+  readonly farmer: Measure;
+}
+
+function measure(played: ReturnType<typeof season>): Measure {
+  const closing = played.report.closing;
+  return {
+    rank: closing.rank,
+    power: closing.power,
+    maxed: allMaxed(played.report) ?? null,
+    bestLineage: bestLineageWins(played.frozen),
+  };
+}
+
+const measuresName = (seed: number): string => `graine-${String(seed)}.json`;
+
+/** Les mesures d'un monde, laissées par son fichier `graine-N.test.ts` pendant cette course. */
+export function readMeasures(seed: number): WorldMeasures {
+  const text = readMeasuresText(inject("mondesMesures"), measuresName(seed));
+  if (text === null)
+    throw new Error(`le monde de graine ${String(seed)} n'a pas laissé ses mesures`);
+  return JSON.parse(text) as WorldMeasures;
 }
 
 /** Les fourchettes de `human.test.ts`, dans un monde. */
 export function seasonDatesIn(world: World): void {
   describe(`le monde ${String(world.worldSeed)} (graine ${String(world.seed)}, place ${String(world.slot)})`, () => {
-    const present = season(world, {});
+    const watch = reserveWatch();
+    const present = season(world, {}, watch.order);
     const raider = season(world, { raidsPerDay: 6 });
     const four = season(world, { sessionsPerDay: 4, raidsPerDay: 1 });
+    const farmer = season(world, { raidsPerDay: 0 });
+    // Laissées avant les fourchettes : une date hors de la sienne ne cache pas les médianes.
+    const measures: WorldMeasures = {
+      seed: world.seed,
+      opened: watch.opened,
+      present: measure(present),
+      raider: measure(raider),
+      farmer: measure(farmer),
+    };
+    writeMeasuresText(inject("mondesMesures"), measuresName(world.seed), JSON.stringify(measures));
 
     it("le présent a tout au rang 20 au jour 23, à un jour près : « Garde le jour 23 » (ADR 0141)", () => {
       expect(allMaxed(present.report)).toBeGreaterThanOrEqual(22);
