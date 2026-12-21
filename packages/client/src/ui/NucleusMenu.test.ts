@@ -1,9 +1,9 @@
 import type * as React from "react";
-import { isValidElement } from "react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MenuEntry } from "../game/nucleusMenu";
 import { NucleusMenu } from "./NucleusMenu";
+import type { PopItem } from "./PopMenu";
 
 // Le menu appelé comme une fonction : ses crochets ne font rien, on lit l'arbre qu'il rend.
 vi.mock("react", async (original) => ({
@@ -15,7 +15,7 @@ vi.mock("react", async (original) => ({
 }));
 vi.mock("../game/closeAway", () => ({ useCloseAway: () => undefined }));
 
-type Item = ReactElement<{ "data-testid": string; className: string; onClick: () => void }>;
+type Item = Pick<PopItem, "testId" | "className" | "onClick">;
 
 /** Un bouton de la page, qu'on sait focaliser. */
 class Focusable {
@@ -32,12 +32,13 @@ function items(anchor: Focusable, onChoose: (entry: MenuEntry) => void): Item[] 
     anchor: anchor as unknown as HTMLElement,
     onChoose,
     onClose: () => undefined,
-  }) as ReactElement<{ children: unknown[] }>;
-  return menu.props.children.filter((child): child is Item => isValidElement(child));
+  }) as ReactElement<{ items: readonly PopItem[] }>;
+  // Le menu commun (PopMenu) reçoit ses entrées toutes rendues : on lit ce qu'il en fera.
+  return [...menu.props.items];
 }
 
 const click = (list: Item[], id: string): void => {
-  list.find((item) => item.props["data-testid"] === id)?.props.onClick();
+  list.find((item) => item.testId === id)?.onClick();
 };
 
 describe("le menu du noyau", () => {
@@ -47,7 +48,7 @@ describe("le menu du noyau", () => {
 
   it("ses entrées sont des boutons discrets de la charte (G-10)", () => {
     for (const item of items(new Focusable(), () => undefined)) {
-      expect(item.props.className).toContain("button-quiet");
+      expect(item.className).toContain("button-quiet");
     }
   });
 
