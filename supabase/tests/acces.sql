@@ -4985,6 +4985,119 @@ $$;
 set local enable_seqscan = on;
 delete from public.mesures_heros;
 
+-- 8 terdecies bis bis. La mesure des héros en un seul appel (B-12 ; migration
+-- 20261221000001) : un lot ajoute chaque mesure comme `noter_heros` ; un lot mal formé (nom,
+-- quantité, plus de 40 mesures) n'écrit rien ; une seule purge bornée à 100 lignes des saisons
+-- plus anciennes ; personne ne l'appelle sans le serveur.
+reset role;
+do $$
+declare
+  alice constant uuid := '00000000-0000-4000-8000-00000000000a';
+  s_ancienne bigint;
+  s_test bigint;
+  mesures jsonb;
+  lignes integer;
+begin
+  insert into public.saisons (debut, graine) values ('2003-10-01', 21) returning id into s_ancienne;
+  insert into public.saisons (debut, graine) values ('2003-11-01', 22) returning id into s_test;
+  insert into public.gardiens (joueur) values (alice) on conflict do nothing;
+  insert into public.mesures_heros (saison, mesure, nombre, quantite)
+  select s_ancienne, 'm' || translate(i::text, '0123456789', 'abcdefghij'), 1, 0
+  from generate_series(1, 150) i;
+
+  perform public.noter_heros_lot(
+    s_test, '{"chests:opened": 10, "rank:standard": 7, "rank:rare": 3, "boosts:chests": 14}'
+  );
+  select count(*) into lignes from public.mesures_heros m where m.saison = s_ancienne;
+  if lignes <> 50 then
+    raise exception 'ECHEC : la purge d''un lot n''est pas faite une fois, bornée à 100 lignes : %',
+      lignes;
+  end if;
+  perform public.noter_heros_lot(s_test, '{"chests:opened": 1, "hero:common": 1}');
+  mesures := public.statistiques_heros(alice, s_test);
+  if mesures <> '{"chests:opened": {"nombre": 2, "quantite": 11},
+      "rank:standard": {"nombre": 1, "quantite": 7},
+      "rank:rare": {"nombre": 1, "quantite": 3},
+      "boosts:chests": {"nombre": 1, "quantite": 14},
+      "hero:common": {"nombre": 1, "quantite": 1}}'::jsonb then
+    raise exception 'ECHEC : un lot de mesures des héros mal compté : %', mesures;
+  end if;
+
+  begin
+    perform public.noter_heros_lot(s_test, '{"hero:rare": 1, "pas une mesure": 1}');
+    raise exception 'ECHEC : un lot avec un nom mal formé est noté';
+  exception when raise_exception then
+    if sqlerrm <> 'mesure' then
+      raise;
+    end if;
+  end;
+  begin
+    perform public.noter_heros_lot(s_test, '{"hero:rare": 1, "amber:earned": 1.5}');
+    raise exception 'ECHEC : un lot avec une quantité non entière est noté';
+  exception when raise_exception then
+    if sqlerrm <> 'quantite' then
+      raise;
+    end if;
+  end;
+  begin
+    perform public.noter_heros_lot(s_test, '{"hero:rare": 1, "amber:earned": -1}');
+    raise exception 'ECHEC : un lot avec une quantité négative est noté';
+  exception when raise_exception then
+    if sqlerrm <> 'quantite' then
+      raise;
+    end if;
+  end;
+  begin
+    perform public.noter_heros_lot(s_test, (
+      select jsonb_object_agg('m:' || translate(i::text, '0123456789', 'abcdefghij'), 1)
+      from generate_series(1, 41) i
+    ));
+    raise exception 'ECHEC : un lot de plus de 40 mesures est noté';
+  exception when raise_exception then
+    if sqlerrm <> 'mesures' then
+      raise;
+    end if;
+  end;
+  begin
+    perform public.noter_heros_lot(s_test, '[1]');
+    raise exception 'ECHEC : un lot qui n''est pas un objet est noté';
+  exception when raise_exception then
+    if sqlerrm <> 'mesures' then
+      raise;
+    end if;
+  end;
+  mesures := public.statistiques_heros(alice, s_test);
+  if mesures ? 'hero:rare' then
+    raise exception 'ECHEC : un lot refusé écrit quand même : %', mesures;
+  end if;
+  delete from public.saisons z where z.id in (s_ancienne, s_test);
+end;
+$$;
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
+do $$
+begin
+  begin
+    perform public.noter_heros_lot(1, '{"hero:placed": 1}');
+    raise exception 'ECHEC : un joueur note un lot de mesures sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+do $$
+begin
+  begin
+    perform public.noter_heros_lot(1, '{"hero:placed": 1}');
+    raise exception 'ECHEC : un visiteur note un lot de mesures des héros';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+reset role;
+
 -- 8 terdecies ter. La mesure de la réserve de départ (C-17 ; ADR 0141) : chaque mesure ajoute
 -- un au nombre et sa quantité au total ; un nom mal formé ou une quantité négative sont refusés
 -- sans rien écrire ; un gardien seul lit les totaux, sans identifiant de joueur ; chaque mesure

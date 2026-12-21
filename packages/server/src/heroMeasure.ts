@@ -1,14 +1,16 @@
 /**
  * La mesure des héros (règle C-17, ADR 0135) : ce que les joueurs gagnent et font de leurs héros.
  * Des totaux par saison, sans le joueur : ni compte, ni place, ni nom (règle B-18). La base les
- * garde (`noter_heros`) ; un gardien les lit dans les statistiques (`statistiques_heros`).
+ * garde, toutes celles d'un ordre en un seul appel (`noter_heros_lot`, règle B-12) ; un gardien
+ * les lit dans les statistiques (`statistiques_heros`).
  *
  * Les mesures notées, après un ordre accepté (jamais un ordre rejoué), d'après ses événements :
- * - `chests:earned` : des coffres de héros gagnés (tâches du jour), leur nombre en quantité ;
+ * - `chests:earned` : des coffres de héros gagnés (tâches du jour et niveaux du Noyau), leur
+ *   nombre en quantité ;
  * - `chests:opened` : des coffres ouverts, leur nombre en quantité ;
  * - `rank:<rang>` : des coffres ouverts de ce rang (courant, rare, précieux, exceptionnel) ;
  * - `boosts:chests` : les accélérateurs sortis des coffres, leur nombre en quantité ;
- * - `research:<recherche>` : une des trois recherches des héros lancée (Férocité, Rempart,
+ * - `research:<recherche>` : une des trois recherches des héros lancée (Férocité, Ténacité,
  *   Courant porteur, ADR 0145) ;
  * - `hero:<rareté>` : des héros obtenus de cette rareté (entiers ou réunis par leurs cellules,
  *   doublons compris), leur nombre en quantité ;
@@ -18,17 +20,10 @@
  * écrit sans en rendre les événements, et les duels réglés par le serveur (`war.ts`,
  * `resolveDuel`). La mesure sous-estime donc les coffres gagnés et, surtout, l'ambre gagnée.
  */
-import { amberOf } from "@o27/core";
+import { HERO_RESEARCH, amberOf } from "@o27/core";
 import type { GameEvent } from "@o27/core";
-import {
-  BALANCE,
-  CHEST_RANKS,
-  EVOLUTION_IDS,
-  HEROES,
-  HERO_RARITIES,
-  OrderRequestSchema,
-} from "@o27/data";
-import type { ChestRank, EvolutionId, HeroRarity, StatId } from "@o27/data";
+import { CHEST_RANKS, HEROES, HERO_RARITIES, OrderRequestSchema } from "@o27/data";
+import type { ChestRank, EvolutionId, HeroRarity } from "@o27/data";
 import type { OrderReply } from "./service";
 
 /** Une mesure à ajouter : son nom, et la quantité qui s'ajoute à son total. */
@@ -43,13 +38,8 @@ export const rarityMeasure = (rarity: HeroRarity): string => `hero:${rarity}`;
 /** Le nom des coffres ouverts de ce rang. */
 export const rankMeasure = (rank: ChestRank): string => `rank:${rank}`;
 
-/** Ce que renforcent les trois recherches des héros (ADR 0145). */
-const HERO_STATS: readonly StatId[] = ["heroAttack", "heroDefense", "heroSpeed"];
-
-/** Les recherches des héros : celles qui renforcent un héros en place. */
-export const HERO_RESEARCH: readonly EvolutionId[] = EVOLUTION_IDS.filter((id) =>
-  HERO_STATS.includes(BALANCE.evolutions[id].stat),
-);
+/** Les recherches des héros, telles que le moteur les applique (`HERO_RESEARCH`). */
+export { HERO_RESEARCH };
 
 /** Le nom d'une recherche des héros lancée. */
 export const researchMeasure = (id: EvolutionId): string => `research:${id}`;

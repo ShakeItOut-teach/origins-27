@@ -1,5 +1,6 @@
 // La mesure des héros (règle C-17, ADR 0135) : ce que les joueurs gagnent et font de leurs héros,
-// sans les nommer. Notée après la réponse par `noter_heros`, jamais pour un ordre refusé ou rejoué.
+// sans les nommer. Notée après la réponse par `noter_heros_lot`, en un seul appel, jamais pour un
+// ordre refusé ou rejoué.
 import { advance, createPlayer, serializeState } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
 import { CHEST_RANKS, HEROES, HERO_RARITIES } from "@o27/data";
@@ -107,7 +108,7 @@ describe("la mesure des héros", () => {
     expect(heroMeasures(body({ type: "research", evolution: "venom" }), done([]))).toEqual([]);
   });
 
-  it("chaque nom possible passe le contrôle de la base (`noter_heros`)", () => {
+  it("chaque nom possible passe le contrôle de la base (`noter_heros_lot`)", () => {
     // La même forme que la contrainte de `mesures_heros` (migration 20261219000001).
     const shape = /^[a-zA-Z]{1,20}(:[a-zA-Z]{1,20}){0,2}$/;
     const names = [
@@ -122,6 +123,8 @@ describe("la mesure des héros", () => {
       ...HERO_RESEARCH.map(researchMeasure),
     ];
     for (const name of names) expect(name, name).toMatch(shape);
+    // Toutes ensemble tiennent dans un lot de `noter_heros_lot`, qui en refuse plus de 40.
+    expect(names.length).toBeLessThanOrEqual(40);
   });
 });
 
@@ -151,16 +154,16 @@ describe("la mesure des héros passe par le serveur", () => {
     const reply = await t.post("ordre", claim);
     expect(reply.body).toMatchObject({ status: "done", outcome: { ok: true } });
     await t.settle();
-    expect(t.db.argsOf("noter_heros")).toEqual([
-      { p_saison: 1, p_mesure: "chests:earned", p_quantite: 1 },
+    expect(t.db.argsOf("noter_heros_lot")).toEqual([
+      { p_saison: 1, p_mesures: { "chests:earned": 1 } },
     ]);
     // Rejoué : rien de plus.
     await t.post("ordre", claim);
     await t.settle();
-    expect(t.db.argsOf("noter_heros")).toHaveLength(1);
+    expect(t.db.argsOf("noter_heros_lot")).toHaveLength(1);
   });
 
-  it("un coffre ouvert note son rang et ses accélérateurs, une seule fois", async () => {
+  it("dix coffres ouverts notent leurs rangs et leurs accélérateurs en un seul appel, une seule fois", async () => {
     const t = setup();
     t.time.now = AT;
     const base = createPlayer(42, START, AT, { worldSeed: 27, slot: 0 });
@@ -169,15 +172,18 @@ describe("la mesure des héros passe par le serveur", () => {
     const reply = await t.post("ordre", open);
     expect(reply.body).toMatchObject({ status: "done", outcome: { ok: true } });
     await t.settle();
-    const noted = t.db.argsOf("noter_heros") as { p_mesure: string; p_quantite: number }[];
+    // Un seul appel à la base pour toute la mesure de l'ordre (règle B-12).
+    const noted = t.db.argsOf("noter_heros_lot") as { p_mesures: Record<string, number> }[];
+    expect(noted).toHaveLength(1);
+    const measures = Object.entries(noted[0]?.p_mesures ?? {});
     const count = (prefix: string): number =>
-      noted
-        .filter((row) => row.p_mesure.startsWith(prefix))
-        .reduce((n, row) => n + row.p_quantite, 0);
+      measures.filter(([name]) => name.startsWith(prefix)).reduce((n, [, amount]) => n + amount, 0);
+    expect(count("chests:opened")).toBe(HEROES.openAtOnce);
     expect(count("rank:")).toBe(HEROES.openAtOnce);
     expect(count("boosts:chests")).toBeGreaterThan(0);
+    expect(t.db.argsOf("noter_heros")).toEqual([]);
     await t.post("ordre", open);
     await t.settle();
-    expect(t.db.argsOf("noter_heros")).toHaveLength(noted.length);
+    expect(t.db.argsOf("noter_heros_lot")).toHaveLength(1);
   });
 });

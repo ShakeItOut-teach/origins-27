@@ -105,6 +105,7 @@ async function main() {
     // La mesure de la terre ferme (C-17, ADR 0115) : des totaux par saison, sans le joueur.
     noter_terre: () => null,
     noter_heros: () => null,
+    noter_heros_lot: () => null,
     statistiques_terre: () => (guardian ? { landRank: { nombre: 2, quantite: 0 } } : null),
     // La mesure des héros (C-17, ADR 0135) : des totaux par saison, sans le joueur.
     statistiques_heros: () => (guardian ? { "chests:opened": { nombre: 3, quantite: 12 } } : null),
@@ -452,12 +453,13 @@ async function main() {
     order: { type: "openHeroChest", count: 1 },
   });
   await Promise.all(waiting);
-  const heroNotes = calls.filter(([n]) => n === "noter_heros").map(([, a]) => a);
+  const heroNotes = calls.filter(([n]) => n === "noter_heros_lot").map(([, a]) => a);
   check(
-    "ordre des héros au palier 0 : accepté, et le coffre ouvert est compté",
+    "ordre des héros au palier 0 : accepté, et le coffre ouvert est compté en un seul appel",
     chest.status === 200 &&
       chest.body.outcome?.ok === true &&
-      heroNotes.some((a) => a.p_mesure === "chests:opened" && a.p_quantite === 1) &&
+      heroNotes.length === 1 &&
+      heroNotes[0]?.p_mesures?.["chests:opened"] === 1 &&
       heroNotes.every((a) => !("p_joueur" in a)),
     { chest: chest.body.outcome?.ok, heroNotes },
   );

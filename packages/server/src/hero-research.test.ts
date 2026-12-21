@@ -82,7 +82,7 @@ describe("les recherches des héros passent par le serveur", () => {
     expect(strong?.percent).toBeGreaterThan(weak?.percent ?? Number.POSITIVE_INFINITY);
   });
 
-  it("le Rempart et le Courant porteur sont acceptés ; une recherche inconnue est refusée par le schéma", async () => {
+  it("la Ténacité et le Courant porteur sont acceptés ; une recherche inconnue est refusée par le schéma", async () => {
     for (const [n, evolution] of [
       [2, "rampart"],
       [3, "current"],
@@ -97,7 +97,7 @@ describe("les recherches des héros passent par le serveur", () => {
     const deps = await ready({ now: NOW });
     const refused = await handleOrder(deps, ALICE, {
       orderId: id(4),
-      order: { type: "research", evolution: "heroAttack" },
+      order: { type: "research", evolution: "notAResearch" },
     });
     expect(refused).toEqual({ status: "invalid" });
   });

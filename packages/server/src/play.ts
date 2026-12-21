@@ -209,12 +209,13 @@ export async function playOrder(
       p_quantite: added.amount,
     });
   }
-  // La mesure des héros (règle C-17, ADR 0135) : sept appels au plus, sans le joueur.
-  for (const added of heroMeasures(body, reply)) {
-    later(deps, "noter_heros", {
+  // La mesure des héros (règle C-17, ADR 0135) : toutes celles de l'ordre en un seul appel
+  // (règle B-12 : pas de requête dans une boucle), sans le joueur.
+  const heroes = heroMeasures(body, reply);
+  if (heroes.length > 0) {
+    later(deps, "noter_heros_lot", {
       p_saison: deps.seasonId,
-      p_mesure: added.measure,
-      p_quantite: added.amount,
+      p_mesures: Object.fromEntries(heroes.map((added) => [added.measure, added.amount])),
     });
   }
   // Les gènes pris comptent dans la part des espèces de la saison (QV-18) : deux au plus, une
