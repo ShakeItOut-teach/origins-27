@@ -82,4 +82,29 @@ describe("l'appui long du noyau ouvre son menu (ADR 0137)", () => {
     expect(opened).toEqual([trigger]);
     expect(stopped()).toBe(1);
   });
+
+  it("Android envoie aussi le menu contextuel après l'appui long : le menu ne s'ouvre qu'une fois", () => {
+    // La minuterie d'abord, puis le menu contextuel.
+    const first = harness();
+    first.handlers.onPointerDown(first.pointer());
+    first.fire();
+    first.handlers.onContextMenu(first.event);
+    expect(first.opened).toEqual([first.trigger]);
+    // Le menu contextuel d'abord : l'attente s'arrête, la minuterie n'ouvre plus rien.
+    const second = harness();
+    second.handlers.onPointerDown(second.pointer());
+    second.handlers.onContextMenu(second.event);
+    second.fire();
+    expect(second.opened).toEqual([second.trigger]);
+  });
+
+  it("le doigt levé, le clic droit suivant ouvre de nouveau", () => {
+    const { handlers, trigger, opened, pointer, event, fire } = harness();
+    handlers.onPointerDown(pointer());
+    fire();
+    handlers.onPointerUp();
+    handlers.onPointerDown(pointer(2));
+    handlers.onContextMenu(event);
+    expect(opened).toEqual([trigger, trigger]);
+  });
 });

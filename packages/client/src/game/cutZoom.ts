@@ -30,6 +30,30 @@ export function zoomFloor(height: number, cases: number): number {
   return Math.min(ZOOM.max, Math.max(FLOOR, height / Math.max(1, cases)));
 }
 
+/** Un cran de molette (avec Ctrl, le pincement d'un pavé tactile) : un peu plus près, ou plus loin. */
+export const WHEEL_STEP = 1.15;
+
+/** Les touches + (ou =, la même touche sans Maj) et − : un cran de zoom ; une autre touche, rien. */
+export function keyZoomFactor(key: string): number | null {
+  if (key === "+" || key === "=") return ZOOM_STEP;
+  return key === "-" ? 1 / ZOOM_STEP : null;
+}
+
+/** La molette ne zoome qu'avec Ctrl ou Cmd ; seule, elle fait défiler (le navigateur). */
+export function wheelZoomFactor(wheel: {
+  readonly ctrlKey: boolean;
+  readonly metaKey: boolean;
+  readonly deltaY: number;
+}): number | null {
+  if (!wheel.ctrlKey && !wheel.metaKey) return null;
+  return wheel.deltaY > 0 ? 1 / WHEEL_STEP : WHEEL_STEP;
+}
+
+/** Deux doigts : l'écart d'avant et celui d'aujourd'hui donnent le zoom ; sans écart d'avant, rien. */
+export function pinchFactor(before: number, now: number): number | null {
+  return before > 0 && now > 0 ? now / before : null;
+}
+
 /** S'approcher (facteur > 1) ou reculer (facteur < 1), sans dépasser les bornes. */
 export function zoomBy(k: number, factor: number, floor: number): number {
   return Math.max(floor, Math.min(ZOOM.max, k * factor));

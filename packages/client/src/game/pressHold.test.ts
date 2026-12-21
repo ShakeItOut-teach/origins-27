@@ -73,4 +73,18 @@ describe("l'appui long (ADR 0137)", () => {
     press.up();
     expect(press.swallow()).toBe(false);
   });
+
+  it("le menu contextuel arrête l'attente et dit si l'appui long de ce doigt a déjà ouvert", () => {
+    const { press, fire, holds, cancelled } = harness();
+    press.down(10, 10);
+    expect(press.menu()).toBe(false);
+    expect(cancelled()).toBe(1);
+    fire();
+    expect(holds()).toBe(0);
+    press.down(10, 10);
+    fire();
+    expect(press.menu()).toBe(true);
+    press.up();
+    expect(press.menu()).toBe(false);
+  });
 });

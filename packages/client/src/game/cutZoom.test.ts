@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { ROOM } from "./cutLayout";
-import { ZOOM, anchoredScroll, rulerTicks, zoomBy, zoomFloor, zoomLevel } from "./cutZoom";
+import {
+  WHEEL_STEP,
+  ZOOM,
+  ZOOM_STEP,
+  anchoredScroll,
+  keyZoomFactor,
+  pinchFactor,
+  rulerTicks,
+  wheelZoomFactor,
+  zoomBy,
+  zoomFloor,
+  zoomLevel,
+} from "./cutZoom";
+import { keyForGame } from "./shortcuts";
 
 /** Le zoom et la règle de la coupe (ADR 0143), repris de l'ancienne carte de l'océan. */
 describe("le zoom de la coupe", () => {
@@ -38,6 +51,38 @@ describe("le zoom de la coupe", () => {
     const after = anchoredScroll(300, 100, 20, 40);
     expect((after + 100) / 40).toBeCloseTo(20);
     expect(anchoredScroll(0, 100, 40, 20)).toBe(0);
+  });
+});
+
+describe("les gestes du zoom (G-19 : le clavier aussi)", () => {
+  it("+ (ou =) s'approche d'un cran, − recule d'un cran ; une autre touche ne fait rien", () => {
+    expect(keyZoomFactor("+")).toBe(ZOOM_STEP);
+    expect(keyZoomFactor("=")).toBe(ZOOM_STEP);
+    expect(keyZoomFactor("-")).toBe(1 / ZOOM_STEP);
+    expect(keyZoomFactor("a")).toBeNull();
+  });
+
+  it("Ctrl, Alt ou Cmd avec + : le zoom du navigateur, pas celui de la coupe ; pas dans un champ", () => {
+    const plain = { ctrlKey: false, metaKey: false, altKey: false, tag: "DIV", editable: false };
+    expect(keyForGame(plain)).toBe(true);
+    for (const held of ["ctrlKey", "metaKey", "altKey"] as const) {
+      expect(keyForGame({ ...plain, [held]: true }), held).toBe(false);
+    }
+    expect(keyForGame({ ...plain, tag: "INPUT" })).toBe(false);
+    expect(keyForGame({ ...plain, tag: "SELECT" })).toBe(false);
+    expect(keyForGame({ ...plain, editable: true })).toBe(false);
+  });
+
+  it("la molette ne zoome qu'avec Ctrl ou Cmd : vers soi on recule, vers l'écran on s'approche", () => {
+    expect(wheelZoomFactor({ ctrlKey: false, metaKey: false, deltaY: 100 })).toBeNull();
+    expect(wheelZoomFactor({ ctrlKey: true, metaKey: false, deltaY: 100 })).toBe(1 / WHEEL_STEP);
+    expect(wheelZoomFactor({ ctrlKey: false, metaKey: true, deltaY: -100 })).toBe(WHEEL_STEP);
+  });
+
+  it("deux doigts qui s'écartent s'approchent d'autant ; le premier écart ne zoome pas", () => {
+    expect(pinchFactor(100, 150)).toBe(1.5);
+    expect(pinchFactor(0, 150)).toBeNull();
+    expect(pinchFactor(100, 0)).toBeNull();
   });
 });
 

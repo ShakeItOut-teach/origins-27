@@ -29,12 +29,20 @@ export interface PressHold {
   readonly up: () => void;
   /** Le clic qui suit : `true` s'il vient d'un appui long, et ne doit alors rien ouvrir. */
   readonly swallow: () => boolean;
+  /**
+   * Le menu contextuel arrive (clic droit, touche Menu, ou l'appui long d'Android, qui l'envoie
+   * aussi) : l'attente s'arrête, et `true` dit que l'appui long de ce doigt a déjà ouvert, pour
+   * ne pas ouvrir deux fois. Le drapeau tombe quand le doigt se lève.
+   */
+  readonly menu: () => boolean;
 }
 
 export function pressHold(wait: Wait, onHold: () => void): PressHold {
   let cancel: (() => void) | null = null;
   let from = { x: 0, y: 0 };
   let held = false;
+  /** L'appui long de ce doigt a ouvert : un menu contextuel qui suit n'ouvre rien de plus. */
+  let opened = false;
   const stop = (): void => {
     cancel?.();
     cancel = null;
@@ -44,21 +52,30 @@ export function pressHold(wait: Wait, onHold: () => void): PressHold {
       stop();
       // Un nouveau doigt efface l'appui d'avant : son clic, s'il n'est jamais venu, est oublié.
       held = false;
+      opened = false;
       from = { x, y };
       cancel = wait(HOLD_MS, () => {
         cancel = null;
         held = true;
+        opened = true;
         onHold();
       });
     },
     move: (x, y) => {
       if (cancel !== null && slid(from.x, from.y, x, y)) stop();
     },
-    up: stop,
+    up: () => {
+      stop();
+      opened = false;
+    },
     swallow: () => {
       const was = held;
       held = false;
       return was;
+    },
+    menu: () => {
+      stop();
+      return opened;
     },
   };
 }

@@ -3,16 +3,17 @@
  * (revenir à soi, aller à une zone, aller à une case). Avant l'océan, la goutte ne se zoome pas :
  * ses outils n'existent pas encore (F-03).
  */
-import { useEffect, useRef } from "react";
-import type { RefObject } from "react";
+import { useEffect, useRef, useState } from "react";
 import { planePx, toPlane } from "./cutLayout";
 import type { PlaneFrame, PlanePoint, Point } from "./cutLayout";
-import { ZOOM, ZOOM_STEP, zoomFloor } from "./cutZoom";
+import { ZOOM, ZOOM_STEP, keyZoomFactor, zoomFloor } from "./cutZoom";
+import { keyForGame } from "./shortcuts";
 import { centerCut, useCutLanding, useCutViewport, useCutZoom, WIDE_CUT } from "./useCutView";
 import type { CutView } from "./useCutView";
 
 export interface CutCamera {
-  readonly frame: RefObject<HTMLDivElement | null>;
+  /** À poser en `ref` sur le cadre qui défile : la coupe se rebranche quand il revient. */
+  readonly frame: (element: HTMLDivElement | null) => void;
   readonly view: CutView;
   /** Points d'écran par case. */
   readonly k: number;
@@ -37,16 +38,17 @@ export interface CutLandingAsk {
 }
 
 export function useCutCamera(plane: PlaneFrame, world: boolean, land: CutLandingAsk): CutCamera {
-  const frame = useRef<HTMLDivElement>(null);
-  const view = useCutViewport(frame);
+  const [element, frame] = useState<HTMLDivElement | null>(null);
+  const view = useCutViewport(element);
   const start = view.width >= WIDE_CUT ? ZOOM.wide : ZOOM.phone;
   const floor = world ? zoomFloor(view.height, plane.rBottom - plane.rTop) : start;
-  const zoomed = useCutZoom(frame, start, floor);
+  const zoomed = useCutZoom(element, start, floor);
   const k = world ? zoomed.k : start;
   const px = (point: PlanePoint): Point => planePx(plane, k, point);
   const you = px({ u: 0, r: plane.r0 });
   const from = land.fromR === null ? null : px({ u: 0, r: land.fromR });
-  useCutLanding(frame, land.hidden, you, from, land.key);
+  // Le zoom de départ est dans la clé : mesurée large, la coupe se repose au bon zoom.
+  useCutLanding(element, land.hidden, you, from, `${land.key}:${String(start)}`);
   const zoom = (factor: number): (() => void) | null => {
     const room = factor > 1 ? k < ZOOM.max : k > floor;
     return world && room
@@ -55,22 +57,30 @@ export function useCutCamera(plane: PlaneFrame, world: boolean, land: CutLanding
         }
       : null;
   };
-  // Les touches + et − agrandissent et réduisent, où que soit le focus dans la carte.
+  // Les touches + et − agrandissent et réduisent, où que soit le focus dans la carte ; jamais
+  // avec Ctrl, Alt ou Cmd (le zoom du navigateur), ni dans un champ où l'on écrit.
   const keyZoom = useRef(zoomed.zoom);
   keyZoom.current = zoomed.zoom;
   useEffect(() => {
-    const map = frame.current?.closest("section");
+    const map = element?.closest("section");
     if (!world || map === null || map === undefined) return undefined;
     const keys = (event: KeyboardEvent): void => {
-      if (event.target instanceof HTMLInputElement) return;
-      if (event.key === "+" || event.key === "=") keyZoom.current(ZOOM_STEP);
-      if (event.key === "-") keyZoom.current(1 / ZOOM_STEP);
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      const press = {
+        ctrlKey: event.ctrlKey,
+        metaKey: event.metaKey,
+        altKey: event.altKey,
+        tag: target?.tagName ?? "",
+        editable: target?.isContentEditable === true,
+      };
+      const factor = keyForGame(press) ? keyZoomFactor(event.key) : null;
+      if (factor !== null) keyZoom.current(factor);
     };
     map.addEventListener("keydown", keys);
     return () => {
       map.removeEventListener("keydown", keys);
     };
-  }, [world]);
+  }, [element, world]);
   return {
     frame,
     view,
@@ -80,14 +90,16 @@ export function useCutCamera(plane: PlaneFrame, world: boolean, land: CutLanding
     zoomIn: zoom(ZOOM_STEP),
     zoomOut: zoom(1 / ZOOM_STEP),
     goR: (r) => {
-      const u = (view.left + view.width / 2) / k + plane.uMin;
-      centerCut(frame.current, px({ u, r }), true);
+      // La verticale regardée, lue au moment du toucher sur le cadre lui-même.
+      if (element === null) return;
+      const u = (element.scrollLeft + element.clientWidth / 2) / k + plane.uMin;
+      centerCut(element, px({ u, r }), true);
     },
     goCell: (cell) => {
-      centerCut(frame.current, px(toPlane(plane, cell)), true);
+      centerCut(element, px(toPlane(plane, cell)), true);
     },
     toYou: () => {
-      centerCut(frame.current, you, true);
+      centerCut(element, you, true);
     },
   };
 }

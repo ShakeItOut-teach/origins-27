@@ -4,9 +4,10 @@
  * attendre : le menu n'est jamais derrière le seul appui long (G-19). Un toucher court garde son
  * effet ; le clic qui suit un appui long, lui, n'ouvre rien.
  */
-import { useEffect, useRef } from "react";
-import { browserWait, pressHold } from "./pressHold";
+import { useRef } from "react";
+import { pressHold } from "./pressHold";
 import type { PressHold } from "./pressHold";
+import { useBrowserWait } from "./useBrowserWait";
 
 /** Ce que l'appui long lit d'un événement. */
 interface Pointed {
@@ -62,9 +63,10 @@ export function holdHandlers(
       event.stopPropagation();
     },
     // Le clic droit, la touche Menu, et l'appui long d'Android : le menu du jeu, pas celui du
-    // navigateur.
+    // navigateur. Android l'envoie aussi après l'appui long qui a déjà ouvert : une seule fois.
     onContextMenu: (event) => {
       event.preventDefault();
+      if (press.menu()) return;
       open(event.currentTarget);
     },
   };
@@ -74,24 +76,14 @@ export function holdHandlers(
 export function useHold(open: ((trigger: HTMLElement) => void) | null): HoldHandlers | null {
   const latest = useRef(open);
   latest.current = open;
-  const stop = useRef<() => void>(() => undefined);
+  // Une attente en cours ne survit pas au bouton (règle F-16).
+  const wait = useBrowserWait();
   const handlers = useRef<HoldHandlers | null>(null);
   handlers.current ??= holdHandlers(
-    (onHold) =>
-      pressHold((ms, then) => {
-        stop.current = browserWait(ms, then);
-        return stop.current;
-      }, onHold),
+    (onHold) => pressHold(wait, onHold),
     (trigger) => {
       latest.current?.(trigger);
     },
-  );
-  // Une attente en cours ne survit pas au bouton (règle F-16).
-  useEffect(
-    () => () => {
-      stop.current();
-    },
-    [],
   );
   return open === null ? null : handlers.current;
 }

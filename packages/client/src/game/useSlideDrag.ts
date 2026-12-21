@@ -5,12 +5,13 @@
  * doigt levé avant est un simple toucher. Le glisser n'est jamais le seul chemin (G-19) : les
  * flèches du clavier déplacent aussi l'organite.
  */
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { RefObject } from "react";
-import { browserWait, pressHold } from "./pressHold";
+import { pressHold } from "./pressHold";
 import type { Wait } from "./pressHold";
 import { SLIDE_SIZE, nearestSpot } from "./slideLayout";
 import type { Movable } from "./slideLayout";
+import { useBrowserWait } from "./useBrowserWait";
 
 /** La vibration qui dit qu'un organite est soulevé, en millisecondes : un tapotement. */
 export const LIFT_BUZZ_MS = 12;
@@ -157,8 +158,9 @@ export function useSlideDrag(
   // Les chemins changent à chaque rendu ; le glisser en cours, lui, reste le même.
   const latest = useRef({ enabled, onDrop, onLift });
   latest.current = { enabled, onDrop, onLift };
+  // Une attente en cours ne survit pas à la lame (règle F-16).
+  const wait = useBrowserWait();
   const dragger = useRef<Dragger | null>(null);
-  const stop = useRef<() => void>(() => undefined);
   dragger.current ??= slideDragger({
     enabled: () => latest.current.enabled,
     box: () => field.current?.getBoundingClientRect(),
@@ -166,21 +168,11 @@ export function useSlideDrag(
     drop: (id, spot) => {
       latest.current.onDrop(id, spot);
     },
-    wait: (ms, then) => {
-      stop.current = browserWait(ms, then);
-      return stop.current;
-    },
+    wait,
     lifted: () => {
       buzz();
       latest.current.onLift();
     },
   });
-  // Une attente en cours ne survit pas à la lame (règle F-16).
-  useEffect(
-    () => () => {
-      stop.current();
-    },
-    [],
-  );
   return { drag, bind: dragger.current.bind, lifting: dragger.current.lifting };
 }

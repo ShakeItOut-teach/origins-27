@@ -32,9 +32,20 @@ const TYPING = new Set(["INPUT", "TEXTAREA", "SELECT"]);
 /** Dans la fiche, ces éléments ont déjà leur sens pour Entrée. */
 const PRESSABLE = new Set(["BUTTON", "A", "SUMMARY"]);
 
+/** Ce qu'il faut d'une touche pour savoir si elle est au jeu : ni raccourci du navigateur, ni frappe. */
+export type KeyPress = Pick<KeyFacts, "ctrlKey" | "metaKey" | "altKey" | "tag" | "editable">;
+
+/**
+ * La touche est-elle au jeu ? Non avec Ctrl, Alt ou Cmd (les raccourcis du navigateur), ni dans
+ * un champ où l'on écrit. Lu par les raccourcis et par le zoom de la coupe au clavier.
+ */
+export function keyForGame(press: KeyPress): boolean {
+  if (press.ctrlKey || press.metaKey || press.altKey) return false;
+  return !press.editable && !TYPING.has(press.tag);
+}
+
 export function shortcutOf(facts: KeyFacts): Shortcut | null {
-  if (facts.ctrlKey || facts.metaKey || facts.altKey) return null;
-  if (facts.editable || TYPING.has(facts.tag)) return null;
+  if (!keyForGame(facts)) return null;
   // Une fiche ouverte : on ne change pas d'onglet derrière elle.
   if (/^[1-5]$/.test(facts.key)) {
     return facts.dialogOpen ? null : { kind: "tab", index: Number(facts.key) - 1 };

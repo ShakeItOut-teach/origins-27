@@ -3,11 +3,12 @@
  * zoom. Un doigt fait défiler (le navigateur), deux doigts écartés ou la molette avec Ctrl
  * agrandissent, autour du point visé ; les boutons et les touches + et − font de même au centre.
  * « Réduire les animations » : le défilement va droit au but.
+ * Les crochets reçoivent l'élément de la coupe lui-même, gardé dans un état : quand la coupe revient
+ * (après le tableau), ils se rebranchent sur le nouvel élément.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { RefObject } from "react";
 import type { Point } from "./cutLayout";
-import { anchoredScroll, zoomBy } from "./cutZoom";
+import { anchoredScroll, pinchFactor, wheelZoomFactor, zoomBy } from "./cutZoom";
 import { reducedMotion } from "./motion";
 
 export interface CutView {
@@ -21,10 +22,9 @@ export interface CutView {
 export const WIDE_CUT = 700;
 
 /** La taille et le défilement de la coupe, suivis à chaque image. */
-export function useCutViewport(frame: RefObject<HTMLElement | null>): CutView {
+export function useCutViewport(element: HTMLElement | null): CutView {
   const [view, setView] = useState<CutView>({ width: 375, height: 600, left: 0, top: 0 });
   useLayoutEffect(() => {
-    const element = frame.current;
     if (element === null) return;
     let asked = 0;
     const read = (): void => {
@@ -48,7 +48,7 @@ export function useCutViewport(frame: RefObject<HTMLElement | null>): CutView {
       element.removeEventListener("scroll", soon);
       cancelAnimationFrame(asked);
     };
-  }, [frame]);
+  }, [element]);
   return view;
 }
 
@@ -75,17 +75,22 @@ interface Anchor {
   readonly top: number;
 }
 
-/** Le zoom, en points par case, et le point de la coupe qui reste sous le doigt. */
-export function useCutZoom(
-  frame: RefObject<HTMLElement | null>,
-  start: number,
-  floor: number,
-): CutZoom {
+/**
+ * Le zoom, en points par case, et le point de la coupe qui reste sous le doigt. Tant que le
+ * joueur n'a pas zoomé, il suit `start` : la coupe mesurée large s'ouvre un peu plus près.
+ */
+export function useCutZoom(element: HTMLElement | null, start: number, floor: number): CutZoom {
   const [k, setK] = useState(start);
+  const [touched, setTouched] = useState(false);
+  const [seen, setSeen] = useState(start);
+  if (seen !== start) {
+    setSeen(start);
+    if (!touched) setK(start);
+  }
   const anchor = useRef<Anchor | null>(null);
   const zoom = useCallback(
     (factor: number, at?: Point) => {
-      const element = frame.current;
+      setTouched(true);
       setK((before) => {
         const after = zoomBy(before, factor, floor);
         if (element !== null && after !== before) {
@@ -96,24 +101,22 @@ export function useCutZoom(
         return after;
       });
     },
-    [frame, floor],
+    [element, floor],
   );
   useLayoutEffect(() => {
-    const element = frame.current;
     const held = anchor.current;
     if (element === null || held === null) return;
     anchor.current = null;
     element.scrollLeft = anchoredScroll(held.left, held.at.x, held.before, k);
     element.scrollTop = anchoredScroll(held.top, held.at.y, held.before, k);
-  }, [frame, k]);
-  usePinch(frame, zoom);
+  }, [element, k]);
+  usePinch(element, zoom);
   return { k, zoom };
 }
 
 /** Deux doigts écartés, ou la molette avec Ctrl (le pincement d'un pavé tactile). */
-function usePinch(frame: RefObject<HTMLElement | null>, zoom: CutZoom["zoom"]): void {
+function usePinch(element: HTMLElement | null, zoom: CutZoom["zoom"]): void {
   useEffect(() => {
-    const element = frame.current;
     if (element === null) return;
     let gap = 0;
     const local = (x: number, y: number): Point => {
@@ -133,13 +136,15 @@ function usePinch(frame: RefObject<HTMLElement | null>, zoom: CutZoom["zoom"]): 
         return;
       }
       event.preventDefault();
-      if (gap > 0 && now.gap > 0) zoom(now.gap / gap, now.at);
+      const factor = pinchFactor(gap, now.gap);
+      if (factor !== null) zoom(factor, now.at);
       gap = now.gap;
     };
     const onWheel = (event: WheelEvent): void => {
-      if (!event.ctrlKey && !event.metaKey) return;
+      const factor = wheelZoomFactor(event);
+      if (factor === null) return;
       event.preventDefault();
-      zoom(event.deltaY > 0 ? 1 / 1.15 : 1.15, local(event.clientX, event.clientY));
+      zoom(factor, local(event.clientX, event.clientY));
     };
     element.addEventListener("touchstart", onTouch, { passive: false });
     element.addEventListener("touchmove", onTouch, { passive: false });
@@ -149,7 +154,15 @@ function usePinch(frame: RefObject<HTMLElement | null>, zoom: CutZoom["zoom"]): 
       element.removeEventListener("touchmove", onTouch);
       element.removeEventListener("wheel", onWheel);
     };
-  }, [frame, zoom]);
+  }, [element, zoom]);
+}
+
+/**
+ * La coupe doit-elle se poser ? Montrée, et pas déjà posée pour cette clé (votre zone, votre case,
+ * le zoom de départ) : le zoom du joueur, lui, ne la fait pas recommencer.
+ */
+export function shouldLand(hidden: boolean, landed: string | null, key: string): boolean {
+  return !hidden && landed !== key;
 }
 
 /**
@@ -157,24 +170,24 @@ function usePinch(frame: RefObject<HTMLElement | null>, zoom: CutZoom["zoom"]): 
  * l'ancienne zone et monte jusqu'à la nouvelle, la cellule au centre.
  */
 export function useCutLanding(
-  frame: RefObject<HTMLElement | null>,
+  element: HTMLElement | null,
   hidden: boolean,
   you: Point,
   from: Point | null,
-  /** Ce qui fait se reposer la coupe : votre zone et votre case, pas le zoom. */
+  /** Ce qui fait se reposer la coupe : votre zone, votre case et le zoom de départ, pas le zoom du joueur. */
   key: string,
 ): void {
   const landed = useRef<string | null>(null);
   useLayoutEffect(() => {
-    if (hidden || landed.current === key) return;
+    if (element === null || !shouldLand(hidden, landed.current, key)) return;
     landed.current = key;
     if (from === null) {
-      centerCut(frame.current, you, false);
+      centerCut(element, you, false);
       return;
     }
-    centerCut(frame.current, from, false);
-    centerCut(frame.current, you, true);
-  }, [frame, hidden, key, you, from]);
+    centerCut(element, from, false);
+    centerCut(element, you, true);
+  }, [element, hidden, key, you, from]);
   // Cachée, elle se reposera sur la cellule en revenant.
   useEffect(() => {
     if (hidden) landed.current = null;

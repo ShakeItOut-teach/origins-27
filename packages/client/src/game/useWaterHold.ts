@@ -2,16 +2,77 @@
  * L'appui long sur l'eau de la coupe (ADR 0143, point 11.5) : un doigt gardé sur l'eau, ou le clic
  * droit, choisit la case touchée. Un doigt qui bouge reste un défilement. Les écouteurs sont posés
  * à la main sur la coupe (comme ceux du pincement) : ce n'est pas un bouton, et le clavier choisit
- * une case par « Aller à » (G-19).
+ * une case par « Aller à » (G-19). La logique est en fonctions simples, testées ; le crochet ne
+ * fait que poser les écouteurs.
  */
 import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 import type { Point } from "./cutLayout";
 import { browserWait, pressHold } from "./pressHold";
+import type { PressHold } from "./pressHold";
+
+/** Ce qu'il faut d'un élément touché pour savoir s'il est de l'eau. */
+export interface Touched {
+  readonly closest: (selector: string) => unknown;
+}
 
 /** Ce qu'on garde du doigt : l'eau, pas une cible, une carte ou votre cellule. */
-const onWater = (target: EventTarget | null): boolean =>
-  target instanceof Element && target.closest("button, a, input, .cut-card") === null;
+export function onWater(target: Touched | null): boolean {
+  return target !== null && target.closest("button, a, input, .cut-card") === null;
+}
+
+/** Ce que l'appui long lit d'un événement du doigt ou du clic droit. */
+export interface WaterPointer {
+  readonly button: number;
+  readonly clientX: number;
+  readonly clientY: number;
+  readonly target: Touched | null;
+}
+
+export interface WaterHandlers {
+  readonly down: (event: WaterPointer) => void;
+  readonly move: (event: WaterPointer) => void;
+  readonly up: () => void;
+  /** Le clic droit, ou l'appui long d'Android : `true` s'il faut retirer le menu du navigateur. */
+  readonly menu: (event: WaterPointer) => boolean;
+}
+
+/**
+ * Les gestes de l'eau, sans React : `choose` reçoit le point touché, en coordonnées de l'écran.
+ * Seul le doigt principal (bouton gauche) sur l'eau lance l'attente ; le menu contextuel choisit
+ * sans attendre, une seule fois si l'appui long du même doigt a déjà choisi.
+ */
+export function waterHandlers(
+  start: (onHold: () => void) => PressHold,
+  choose: (x: number, y: number) => void,
+): WaterHandlers {
+  let at = { x: 0, y: 0 };
+  const hold = start(() => {
+    choose(at.x, at.y);
+  });
+  return {
+    down: (event) => {
+      if (event.button !== 0 || !onWater(event.target)) return;
+      at = { x: event.clientX, y: event.clientY };
+      hold.down(event.clientX, event.clientY);
+    },
+    move: (event) => {
+      hold.move(event.clientX, event.clientY);
+    },
+    up: hold.up,
+    menu: (event) => {
+      if (!onWater(event.target)) return false;
+      if (!hold.menu()) choose(event.clientX, event.clientY);
+      return true;
+    },
+  };
+}
+
+/** L'élément touché, s'il en est un (le texte d'une étiquette n'en est pas). */
+function touched(event: MouseEvent): WaterPointer {
+  const target = event.target instanceof Element ? event.target : null;
+  return { button: event.button, clientX: event.clientX, clientY: event.clientY, target };
+}
 
 /** `pick` reçoit le point touché, relatif au coin de la coupe ; `null` : l'eau ne fait rien. */
 export function useWaterHold(
@@ -24,38 +85,33 @@ export function useWaterHold(
   useEffect(() => {
     const element = lame.current;
     if (element === null || !on) return undefined;
-    let at = { x: 0, y: 0 };
-    const choose = (x: number, y: number): void => {
-      const box = element.getBoundingClientRect();
-      latest.current?.({ x: x - box.left, y: y - box.top });
-    };
-    const hold = pressHold(browserWait, () => {
-      choose(at.x, at.y);
-    });
+    const handlers = waterHandlers(
+      (onHold) => pressHold(browserWait, onHold),
+      (x, y) => {
+        const box = element.getBoundingClientRect();
+        latest.current?.({ x: x - box.left, y: y - box.top });
+      },
+    );
     const down = (event: PointerEvent): void => {
-      if (event.button !== 0 || !onWater(event.target)) return;
-      at = { x: event.clientX, y: event.clientY };
-      hold.down(event.clientX, event.clientY);
+      handlers.down(touched(event));
     };
     const move = (event: PointerEvent): void => {
-      hold.move(event.clientX, event.clientY);
+      handlers.move(touched(event));
     };
     const menu = (event: MouseEvent): void => {
-      if (!onWater(event.target)) return;
-      event.preventDefault();
-      choose(event.clientX, event.clientY);
+      if (handlers.menu(touched(event))) event.preventDefault();
     };
     const listeners = [
       ["pointerdown", down],
       ["pointermove", move],
-      ["pointerup", hold.up],
-      ["pointercancel", hold.up],
+      ["pointerup", handlers.up],
+      ["pointercancel", handlers.up],
       ["contextmenu", menu],
     ] as const;
     for (const [name, listener] of listeners)
       element.addEventListener(name, listener as EventListener);
     return () => {
-      hold.up();
+      handlers.up();
       for (const [name, listener] of listeners) {
         element.removeEventListener(name, listener as EventListener);
       }

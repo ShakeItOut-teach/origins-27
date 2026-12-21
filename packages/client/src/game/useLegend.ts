@@ -1,13 +1,54 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
 import type { Gesture } from "@o27/data";
 import { noteGesture } from "./gestures";
 
+/** Ce que la légende lit d'une touche. */
+export interface LegendKey {
+  readonly key: string;
+  readonly stopPropagation: () => void;
+  readonly preventDefault: () => void;
+}
+
+export interface LegendWays {
+  readonly open: boolean;
+  readonly setOpen: (open: boolean) => void;
+  /** Rend le focus au « ? ». */
+  readonly focusButton: () => void;
+  /** Compte un geste (C-17). */
+  readonly note: (gesture: Gesture) => void;
+  readonly gesture?: Gesture | undefined;
+}
+
+/**
+ * Les gestes de la légende, sans React : Échap la ferme, s'arrête là (la fenêtre autour reste
+ * ouverte) et rend le focus au « ? » ; le « ? » l'ouvre ou la ferme, et seule l'ouverture compte
+ * son geste.
+ */
+export function legendHandlers(ways: LegendWays): {
+  readonly onKeyDown: (event: LegendKey) => void;
+  readonly toggle: () => void;
+} {
+  return {
+    onKeyDown: (event) => {
+      if (event.key !== "Escape") return;
+      event.stopPropagation();
+      event.preventDefault();
+      ways.setOpen(false);
+      ways.focusButton();
+    },
+    toggle: () => {
+      if (!ways.open && ways.gesture !== undefined) ways.note(ways.gesture);
+      ways.setOpen(!ways.open);
+    },
+  };
+}
+
 /**
  * La légende d'un écran de rapports (ADR 0146, G-60), et celle de la carte (ADR 0143) : un petit
- * « ? » discret l'ouvre sur place, sans fenêtre de plus (G-18). Échap la referme et rend le focus au « ? », sans fermer la fenêtre
- * qui la porte ; le focus ne quitte jamais l'écran (F-12). `gesture` : le geste compté à chaque
- * ouverture (C-17).
+ * « ? » discret l'ouvre sur place, sans fenêtre de plus (G-18). Échap la referme et rend le focus
+ * au « ? », sans fermer la fenêtre qui la porte ; le focus ne quitte jamais l'écran (F-12).
+ * `gesture` : le geste compté à chaque ouverture (C-17). La logique est dans `legendHandlers`.
  */
 export function useLegend(gesture?: Gesture): {
   readonly open: boolean;
@@ -20,16 +61,22 @@ export function useLegend(gesture?: Gesture): {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const handlers = useMemo(
+    () =>
+      legendHandlers({
+        open,
+        setOpen,
+        focusButton: () => {
+          button.current?.focus();
+        },
+        note: noteGesture,
+        gesture,
+      }),
+    [open, gesture],
+  );
   useEffect(() => {
     if (!open) return;
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== "Escape") return;
-      // La touche s'arrête ici : la fenêtre autour reste ouverte, seule la légende se ferme.
-      event.stopPropagation();
-      event.preventDefault();
-      setOpen(false);
-      button.current?.focus();
-    };
+    const { onKeyDown } = handlers;
     const targets: HTMLElement[] = [button.current, panel.current].filter(
       (found): found is HTMLButtonElement | HTMLDivElement => found !== null,
     );
@@ -37,13 +84,10 @@ export function useLegend(gesture?: Gesture): {
     return () => {
       for (const target of targets) target.removeEventListener("keydown", onKeyDown);
     };
-  }, [open]);
+  }, [open, handlers]);
   return {
     open,
-    toggle: () => {
-      if (!open && gesture !== undefined) noteGesture(gesture);
-      setOpen(!open);
-    },
+    toggle: handlers.toggle,
     id,
     button,
     panel,
