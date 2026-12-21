@@ -4681,3 +4681,22 @@ briques, (d) ne rien changer et accepter qu'un monde sur huit finisse au jour 25
 devient : jour 24 au plus tard dans sept mondes au moins, un monde au plus au jour 25, jamais
 après (`packages/bots/mondes/saison.ts`, `packages/bots/mondes/equilibre.test.ts`). Le monde 27
 de `pnpm check` garde jour 22 à 24.
+
+**Décision du propriétaire, 21/12/2026, sur le −90 % et le niveau 3 de Courant porteur** (question
+citée mot pour mot dans l'ADR 0145). Sa réponse : « 1 oui ok 2 oui ok validé ». Le plancher −90 %
+reste. La durée d'un trajet lit la force d'un héros de mouvement en centièmes de pour cent
+(`heroTravelHundredths`) ; l'écran garde le pour cent entier.
+
+| Trajet d'une heure, Noyau 20, héros niveau 30, 5 étoiles  |   Avant |   Après |
+| --------------------------------------------------------- | ------: | ------: |
+| Ichtyosaure, Cils 20, Nage rapide 12, Courant porteur 2   |   612 s |   612 s |
+| Ichtyosaure, Cils 20, Nage rapide 12, Courant porteur 3   |   612 s |   604 s |
+| Ichtyosaure, Cils 20, Nage rapide 12, Courant porteur 20  |   135 s |   134 s |
+| Ichtyosaure, sans Cils, Courant porteur 0                 | 1 548 s | 1 551 s |
+| Ichtyosaure, sans Cils, Courant porteur 20                |   324 s |   333 s |
+| Basilosaurus, sans Cils, Courant porteur 12               |   900 s |   879 s |
+| Basilosaurus, Cils 20, Nage rapide 12, Courant porteur 20 |    90 s |    90 s |
+
+Les écarts de quelques secondes dans les deux sens viennent de l'arrondi qui disparaît (le total
+était arrondi au pour cent entier). Sans héros de mouvement, rien ne bouge. Aucun robot ne place
+de héros de mouvement : les huit mondes ne bougent pas (`pnpm test:mondes`, 29 sur 29).

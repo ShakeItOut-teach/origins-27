@@ -410,8 +410,8 @@ export const HEROES = HeroRulesSchema.parse({
   openAtOnce: 10,
   devourPercent: 25,
   movementPercent: 50,
-  // Choix de l'agent equilibrage (à valider) : sous le −85 % d'un Ichtyosaure monté au plus haut
-  // avec Courant porteur 20, pour que chaque niveau compte (ADR 0145).
+  // Proposé par l'agent equilibrage, validé par le propriétaire le 21/12/2026 (ADR 0145) : sous le
+  // −85 % d'un Ichtyosaure monté au plus haut avec Courant porteur 20 : chaque niveau compte.
   movementFloorPercent: -90,
   maxArmySharePercent: 25,
   daily: { perQuest: 1, allDone: 1 },

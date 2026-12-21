@@ -280,8 +280,9 @@ le 20/12/2026 : « Oui j'accepte ». Les bornes des tests (`packages/bots/src/hu
   voir « Les décisions du 21/12/2026 sur l'équilibrage », plus bas, et ce qui en reste ouvert.
 - **Courant porteur en fin de saison et le prix de la zone 3** : tranchés le 21/12/2026 (« Ok pour
   550 sucres et Courant porteur au-delà de la limite »), voir le complément « Courant porteur
-  au-delà de la limite, la zone 3 à 550 », plus bas. Reste à valider : **le plancher de la part
-  des héros sur les trajets, −90 %**, un chiffre de l'agent `equilibrage`.
+  au-delà de la limite, la zone 3 à 550 », plus bas. Le plancher de la part des héros sur les
+  trajets (−90 %) et l'arrondi du niveau 3 de Courant porteur : tranchés le même jour (« 1 oui ok
+  2 oui ok validé »), même complément.
 - **Le monde 88** : tranché le 21/12/2026 (« D ») : aucun chiffre ne change, un monde sur huit
   peut finir au jour 25. Voir le complément « le monde 88 », plus bas.
 
@@ -519,7 +520,7 @@ Sa réponse, mot pour mot : « Ok pour 550 sucres et Courant porteur au-delà de
   change (le produit de toutes les sources, en une fois). Code : `travelSteps` et `travelMs` dans
   `packages/core/src/stats.ts`. Ce que montre la carte d'une place de l'équipe (`counted`) suit
   la même règle : la part du héros compte en entier, sauf ce qui passe sous −90 %.
-- **Le chiffre −90 % est un choix de l'agent `equilibrage`, à valider** : c'est le plus haut
+- **Le chiffre −90 %, proposé par l'agent `equilibrage`, validé par le propriétaire** (plus bas) : c'est le plus haut
   plancher rond sous le −85 % d'un Ichtyosaure monté au plus haut (niveau 30, cinq étoiles, sans
   héros dévoré) avec Courant porteur 20 ; au-dessus, les derniers niveaux de Courant porteur ne
   compteraient plus pour lui.
@@ -532,10 +533,31 @@ Sa réponse, mot pour mot : « Ok pour 550 sucres et Courant porteur au-delà de
 30, cinq étoiles, sans repas). La part du héros vaut −30 % à Courant porteur 0, −48 % à 12, −85 %
 à 20. Avant : la récolte et le pillage duraient autant à Courant porteur 0 qu'à 20 (trajets au
 plancher). Après : chaque niveau qui fait gagner un point de force au héros raccourcit la récolte
-et le pillage, soit 19 niveaux sur 20 ; le niveau 3 ne lui en fait pas gagner (−32 % aux niveaux 2
-et 3 : la force d'un héros est un pour cent entier, ici comme loin du plancher). Test :
-`packages/core/src/hero-strength.test.ts` ; contre-épreuve : l'ancien `stats.ts` fait échouer les
-trois tests nouveaux.
+et le pillage, soit 19 niveaux sur 20 ; le niveau 3 ne lui en faisait pas gagner (−32 % aux
+niveaux 2 et 3 : la force d'un héros est un pour cent entier, ici comme loin du plancher), corrigé
+ensuite (plus bas). Test : `packages/core/src/hero-strength.test.ts` ; contre-épreuve : l'ancien
+`stats.ts` fait échouer les trois tests nouveaux.
+
+**Décision du propriétaire sur le −90 % et le niveau 3** (21/12/2026). La question posée, mot pour
+mot : « 1. La limite du héros de mouvement à −90 % : un trajet de 10 minutes peut descendre à 1 minute avec un héros très fort, mais jamais en dessous. Je recommande de l'accepter. 2. Le niveau 3 de Courant porteur, qui n'ajoute rien à cause d'un arrondi : je recommande de le corriger, pour que chaque niveau payé se sente. » Sa réponse, mot pour mot : « 1 oui ok 2 oui ok validé ».
+
+- **1** : `HEROES.movementFloorPercent: -90` reste, validé.
+- **2** : la durée d'un trajet lit la part des héros **en centièmes de pour cent**
+  (`heroTravelHundredths`, `packages/core/src/heroes.ts`), sans l'arrondir au pour cent entier ;
+  `travelMs` (`packages/core/src/stats.ts`) l'applique à la durée déjà réduite par les autres
+  sources (Noyau, Cils, Nage rapide…, arrêtées à −75 %). L'écran garde le pour cent entier
+  (`heroSlotBonus`, `heroPercent`, `modifierPercent` : rien ne change à l'écran ni pour les
+  autres héros). Une part en pour cent entier (aucun héros de mouvement, ou un seul bonus propre
+  sur les trajets, comme celui du Tiktaalik) garde le calcul d'avant, au chiffre près. Critère :
+  dans le cas ci-dessus, **les 20 niveaux de Courant porteur raccourcissent chacun la récolte et
+  le pillage**, et chacun raccourcit aussi une récolte loin du plancher (Noyau 20, sans Cils) ;
+  le test échouait avant, au niveau 3.
+- **Ce qui bouge** (un trajet d'une heure, Noyau 20, héros niveau 30 à cinq étoiles, sans repas ;
+  journal du 21/12/2026) : seulement les trajets d'un joueur qui a un héros de mouvement en place,
+  de quelques secondes, dans les deux sens (le pour cent entier arrondissait le total au plus
+  proche) : Ichtyosaure aux Cils 20, Courant porteur 3 : 612 s → 604 s ; Courant porteur 20 :
+  135 s → 134 s ; sans Cils, Courant porteur 0 : 1 548 s → 1 551 s, Courant porteur 20 : 324 s →
+  333 s. Aucun robot ne place de héros de mouvement : les saisons des huit mondes ne changent pas.
 
 **Les robots ne mesurent pas ce changement** : aucun robot ne place de héros de mouvement
 (`packages/bots/src/heroes.ts`). Les huit mondes, quatre rythmes chacun, donnent des saisons

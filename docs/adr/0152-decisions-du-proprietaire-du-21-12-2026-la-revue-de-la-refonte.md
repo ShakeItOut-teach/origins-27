@@ -107,6 +107,12 @@ geste et de l'écrire dans la charte comme une règle. » :
    héros de mouvement s'applique après le plancher des trajets, avec un plancher à elle (ADR 0145,
    complément « Courant porteur au-delà de la limite, la zone 3 à 550 »).
 
+   **La limite du héros de mouvement et le niveau 3 de Courant porteur.** Question posée au
+   propriétaire le 21/12/2026, mot pour mot : « 1. La limite du héros de mouvement à −90 % : un trajet de 10 minutes peut descendre à 1 minute avec un héros très fort, mais jamais en dessous. Je recommande de l'accepter. 2. Le niveau 3 de Courant porteur, qui n'ajoute rien à cause d'un arrondi : je recommande de le corriger, pour que chaque niveau payé se sente. » Sa réponse, mot pour mot : « 1 oui ok 2 oui ok validé ». Le plancher
+   de la part des héros sur les trajets reste à −90 % ; la durée d'un trajet compte la force d'un
+   héros de mouvement sans l'arrondir au pour cent entier, pour que chaque niveau de Courant
+   porteur la raccourcisse (ADR 0145, même complément).
+
    **Le monde 88.** Question posée au propriétaire le 21/12/2026, mot pour mot : « 3. Le monde où
    le joueur assidu finit au jour 25. L'agent a essayé 14 réglages. Aucun ne règle ce monde sans
    en dérégler un autre. Les trois meilleurs : (a) Recherches un peu moins chères (×1,49 par niveau
