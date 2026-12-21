@@ -318,6 +318,34 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
     expect(modifierPercent(alone(TOP), "travelTime")).toBe(BALANCE.modifierFloorPercent);
   });
 
+  it("un héros de mouvement faible : monter Courant porteur ou son niveau n'allonge jamais un trajet (T1-64)", () => {
+    // Noyau 4, un Ichtyosaure au niveau 1, un trajet de dix minutes.
+    const weak = (owned: OwnedHero, current: number): PlayerState => {
+      const state = placed({ defense: ["heros-ichtyosaure", owned] }, { current });
+      return { ...state, organelles: { ...state.organelles, nucleus: 4 } };
+    };
+    const trip = (owned: OwnedHero, current: number) => travelMs(weak(owned, current), 600_000);
+    expect(trip(OWN, 1)).toBeLessThan(trip(OWN, 0));
+    expect(trip(OWN, 2)).toBeLessThan(trip(OWN, 0));
+    for (let level = 1; level <= TOP; level++) {
+      expect(trip(OWN, level), `Courant porteur ${String(level)}`).toBeLessThanOrEqual(
+        trip(OWN, level - 1),
+      );
+    }
+    // Avec un Basilosaurus au niveau 1 à une étoile en attaque, Courant porteur 0 : l'Ichtyosaure
+    // au niveau 2 ne fait jamais un trajet plus long qu'au niveau 1.
+    const pair = (level: number) => {
+      const state = placed({
+        offense: ["heros-basilosaurus", { level: 1, stars: 1, absorbed: 0 }],
+        defense: ["heros-ichtyosaure", { ...OWN, level }],
+      });
+      return travelMs({ ...state, organelles: { ...state.organelles, nucleus: 4 } }, 600_000);
+    };
+    for (let level = 2; level <= HEROES.maxLevel; level++) {
+      expect(pair(level), `Ichtyosaure ${String(level)}`).toBeLessThanOrEqual(pair(level - 1));
+    }
+  });
+
   it("Courant porteur raccourcit encore les trajets tant qu'ils ne sont pas au plancher", () => {
     // Noyau au rang 20, Ichtyosaure monté au plus haut (sans repas), Courant porteur 12 contre 9.
     const grown: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, absorbed: 0 };

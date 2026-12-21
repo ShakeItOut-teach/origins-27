@@ -11,6 +11,7 @@ export {
   heroPower,
   heroSlotBonus,
   heroStrengthPercent,
+  heroTravelHundredths,
   levelUpCost,
   newHeroes,
   slotAccepts,

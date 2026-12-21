@@ -146,7 +146,7 @@ export function heroSlotBonusIn(
 
 /**
  * Ce qu'une réduction de la force d'un héros change vraiment. La part des héros sur les trajets
- * s'applique après le plancher des durées (`travelPercent`) : elle compte en entier, sauf ce qui
+ * s'applique après le plancher des durées (`travelSteps`) : elle compte en entier, sauf ce qui
  * passe sous son plancher à elle, une fois comptés les autres héros et les bonus propres.
  */
 function aboveFloor(state: PlayerState, stat: StatId, percent: number): number {
@@ -236,15 +236,15 @@ export function withAttackBonus(attacker: PlayerState, force: number): number {
 }
 
 /**
- * Durée d'un trajet dans l'océan, une fois comptés les gènes de mobilité et les héros. La part des
- * héros s'applique à la durée déjà réduite par les autres sources, sans arrondir le pourcentage :
- * chaque niveau de Courant porteur s'y voit (T1-64), même quand la force du héros, un pour cent
- * entier à l'écran, ne gagne pas de point. Une part en pour cent entier (aucun héros de
- * mouvement, ou un seul bonus propre) garde le calcul de `travelSteps`.
+ * Durée d'un trajet dans l'océan, une fois comptés les gènes de mobilité et les héros. Toujours
+ * deux pas : les autres sources, arrêtées au plancher des durées, puis la part des héros en
+ * centièmes de pour cent (`heroTravelHundredths`), arrêtée à son plancher à elle, sur la durée
+ * déjà réduite. Le pourcentage du héros n'est jamais arrondi : chaque niveau de Courant porteur
+ * et chaque niveau d'un héros de mouvement raccourcissent un trajet ou le laissent tel quel, sans
+ * jamais l'allonger (T1-64). `travelSteps` ne sert qu'à l'affichage (`modifierPercent`).
  */
 export function travelMs(state: PlayerState, ms: number): number {
   const hero = Math.max(HEROES.movementFloorPercent * 100, heroTravelHundredths(state));
-  if (hero % 100 === 0) return Math.max(1000, travelSteps(state).reduce(applyPercent, ms));
   const others = compoundPercent(otherParts(state, "travelTime"));
   const ground = applyPercent(ms, Math.max(BALANCE.modifierFloorPercent, others));
   return Math.max(1000, Math.floor((ground * (10_000 + hero)) / 10_000));

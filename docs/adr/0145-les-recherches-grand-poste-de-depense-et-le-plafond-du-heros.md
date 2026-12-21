@@ -516,8 +516,9 @@ Sa réponse, mot pour mot : « Ok pour 550 sucres et Courant porteur au-delà de
   `HEROES.movementFloorPercent: -90`** (`packages/data/src/heroes.ts`, schéma). Au plancher, la
   durée est réduite en deux temps (le quart, puis la part du héros), sans arrondir le pourcentage
   entre les deux : un point de force du héros se voit sur la durée. Un trajet garde toujours au
-  moins 2,5 % de sa durée (le quart du dixième) : jamais instantané. Loin du plancher, rien ne
-  change (le produit de toutes les sources, en une fois). Code : `travelSteps` et `travelMs` dans
+  moins 2,5 % de sa durée (le quart du dixième) : jamais instantané. Loin du plancher aussi, la
+  durée est réduite en ces deux temps (`travelMs`) ; le pourcentage montré à l'écran reste le
+  produit de toutes les sources, en une fois (`travelSteps`, lu par `modifierPercent`). Code :
   `packages/core/src/stats.ts`. Ce que montre la carte d'une place de l'équipe (`counted`) suit
   la même règle : la part du héros compte en entier, sauf ce qui passe sous −90 %.
 - **Le chiffre −90 %, proposé par l'agent `equilibrage`, validé par le propriétaire** (plus bas) : c'est le plus haut
@@ -525,8 +526,11 @@ Sa réponse, mot pour mot : « Ok pour 550 sucres et Courant porteur au-delà de
   héros dévoré) avec Courant porteur 20 ; au-dessus, les derniers niveaux de Courant porteur ne
   compteraient plus pour lui.
 - **La fiche de Courant porteur** (`evolutionSteps`, `packages/client/src/game/researchTree.ts`)
-  dit « Plancher atteint » quand, un héros de mouvement en place, le niveau suivant ne raccourcit
-  plus aucun trajet (sa part est à −90 %). Une réduction des trajets passée sous −75 % grâce au
+  dit « Plancher atteint » quand la part des héros sur les trajets, celle que lit la durée
+  (`heroTravelHundredths`, en centièmes de pour cent), est déjà à −90 % ou en dessous : le niveau
+  suivant ne raccourcit plus aucun trajet. Avant, la fiche comparait des pour cent entiers et
+  disait le plancher à tort quand un niveau ne faisait pas gagner de point à l'écran (revue du
+  21/12/2026, passe 4). Une réduction des trajets passée sous −75 % grâce au
   héros (Nage rapide aux Cils 20) dit aussi le plancher.
 
 **La mesure** (critère de la revue, T1-64 : Noyau et Cils 20, Nage rapide 12, Ichtyosaure niveau
@@ -547,13 +551,21 @@ mot : « 1. La limite du héros de mouvement à −90 % : un trajet de 10 minute
   `travelMs` (`packages/core/src/stats.ts`) l'applique à la durée déjà réduite par les autres
   sources (Noyau, Cils, Nage rapide…, arrêtées à −75 %). L'écran garde le pour cent entier
   (`heroSlotBonus`, `heroPercent`, `modifierPercent` : rien ne change à l'écran ni pour les
-  autres héros). Une part en pour cent entier (aucun héros de mouvement, ou un seul bonus propre
-  sur les trajets, comme celui du Tiktaalik) garde le calcul d'avant, au chiffre près. Critère :
+  autres héros). Le calcul a toujours ces deux pas, quels que soient les héros en place : sans
+  aucune part des héros sur les trajets, il donne la même durée qu'avant ; avec une part tout
+  ronde (un seul bonus propre comme celui du Tiktaalik, −8 %, ou un héros dont la force tombe
+  juste), la durée bouge à l'arrondi près, puisque le pourcentage total n'est plus arrondi (un
+  trajet d'une heure au Noyau 4 avec le Tiktaalik : 3 096 s → 3 113 s). Ainsi, monter Courant
+  porteur ou le niveau d'un héros de mouvement n'allonge jamais un trajet, même avec un héros
+  faible (Ichtyosaure niveau 1, Noyau 4, dix minutes : 530,2 s à Courant porteur 0, 529,5 s au
+  niveau 1, 528,5 s au niveau 2 ; avant, le niveau 0 tombait sur −6 % tout rond et donnait
+  528 s, plus court que les deux suivants : revue du 21/12/2026, passe 4). Critère :
   dans le cas ci-dessus, **les 20 niveaux de Courant porteur raccourcissent chacun la récolte et
   le pillage**, et chacun raccourcit aussi une récolte loin du plancher (Noyau 20, sans Cils) ;
   le test échouait avant, au niveau 3.
 - **Ce qui bouge** (un trajet d'une heure, Noyau 20, héros niveau 30 à cinq étoiles, sans repas ;
-  journal du 21/12/2026) : seulement les trajets d'un joueur qui a un héros de mouvement en place,
+  journal du 21/12/2026) : seulement les trajets d'un joueur qui a un héros de mouvement ou le
+  Tiktaalik en place (celui-ci à l'arrondi près, plus haut),
   de quelques secondes, dans les deux sens (le pour cent entier arrondissait le total au plus
   proche) : Ichtyosaure aux Cils 20, Courant porteur 3 : 612 s → 604 s ; Courant porteur 20 :
   135 s → 134 s ; sans Cils, Courant porteur 0 : 1 548 s → 1 551 s, Courant porteur 20 : 324 s →

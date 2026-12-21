@@ -8,12 +8,19 @@ import {
   drillBonus,
   drillMaxLevel,
   drillOffer,
-  heroPercent,
+  heroTravelHundredths,
   modifierPercent,
   researchOffer,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, DRILL_IDS, EVOLUTION_BRANCHES, EVOLUTION_IDS, STAT_NAME_KEYS } from "@o27/data";
+import {
+  BALANCE,
+  DRILL_IDS,
+  EVOLUTION_BRANCHES,
+  EVOLUTION_IDS,
+  HEROES,
+  STAT_NAME_KEYS,
+} from "@o27/data";
 import type { DrillId, EvolutionBranch, EvolutionId, StatId, TextKey } from "@o27/data";
 import type { Layer } from "./engrave";
 import { BRANCH_GLYPHS, BRANCH_TONES } from "./glyphsBranches";
@@ -263,16 +270,12 @@ export interface EvolutionSteps {
 }
 
 /**
- * Courant porteur renforce le héros de mouvement : son gain réel se lit sur les trajets. Avec un
- * héros de mouvement en place, un niveau qui ne raccourcit plus aucun trajet a atteint le plancher
- * de la part des héros (T1-64).
+ * Courant porteur renforce le héros de mouvement : son gain réel se lit sur les trajets. Le
+ * niveau suivant n'apporte plus rien quand la part des héros sur les trajets, celle que lit la
+ * durée d'un trajet (`heroTravelHundredths`, sans arrondi), est déjà à son plancher (T1-64).
  */
-function heroAtFloor(state: PlayerState, next: PlayerState): boolean {
-  return (
-    heroPercent(state, "travelTime") < 0 &&
-    modifierPercent(next, "travelTime") === modifierPercent(state, "travelTime") &&
-    heroPercent(next, "travelTime") < heroPercent(state, "travelTime")
-  );
+function heroAtFloor(state: PlayerState): boolean {
+  return heroTravelHundredths(state) <= HEROES.movementFloorPercent * 100;
 }
 
 /**
@@ -288,9 +291,7 @@ export function evolutionSteps(state: PlayerState, id: EvolutionId): EvolutionSt
   const after = { ...state, evolutions: { ...state.evolutions, [id]: state.evolutions[id] + 1 } };
   const next = modifierPercent(after, stat);
   const floor =
-    stat === "heroSpeed"
-      ? heroAtFloor(state, after)
-      : next === now && now <= BALANCE.modifierFloorPercent;
+    stat === "heroSpeed" ? heroAtFloor(state) : next === now && now <= BALANCE.modifierFloorPercent;
   return { now, next: floor ? null : next, floor };
 }
 

@@ -4700,3 +4700,24 @@ reste. La durée d'un trajet lit la force d'un héros de mouvement en centièmes
 Les écarts de quelques secondes dans les deux sens viennent de l'arrondi qui disparaît (le total
 était arrondi au pour cent entier). Sans héros de mouvement, rien ne bouge. Aucun robot ne place
 de héros de mouvement : les huit mondes ne bougent pas (`pnpm test:mondes`, 29 sur 29).
+
+**Correction de la revue (passe 4, T1-64).** La durée choisissait entre deux calculs selon que la
+part des héros tombait sur un pour cent entier ou non : monter Courant porteur ou le niveau d'un
+héros faible pouvait alors allonger un trajet. Elle n'a plus qu'un calcul : les autres sources,
+arrêtées à −75 %, puis la part des héros en centièmes, arrêtée à −90 %. Aucun chiffre ne change.
+
+| Trajet                                                   |   Avant |   Après |
+| -------------------------------------------------------- | ------: | ------: |
+| 10 min, Noyau 4, Ichtyosaure niveau 1, Courant porteur 0 | 528,0 s | 530,2 s |
+| 10 min, Noyau 4, Ichtyosaure niveau 1, Courant porteur 1 | 529,5 s | 529,5 s |
+| 10 min, Noyau 4, Ichtyosaure niveau 1, Courant porteur 2 | 528,5 s | 528,5 s |
+| 1 h, Noyau 4, Tiktaalik (bonus propre −8 %)              | 3 096 s | 3 113 s |
+| Sans aucune part des héros sur les trajets               |    égal |    égal |
+
+Avant, Courant porteur 0 tombait sur −6 % tout rond : le premier calcul arrondissait le total à
+−12 % et donnait 528 s, plus court que les niveaux 1 et 2. Une part tout ronde (un héros dont la
+force tombe juste, ou le Tiktaalik) donne maintenant la même durée que les autres, à l'arrondi
+près ; une part qui ne tombait pas juste ne change pas.
+
+La fiche de Courant porteur dit le plancher quand cette part en centièmes est déjà à −90 % ou en
+dessous, et non plus quand le pour cent entier ne bouge pas.

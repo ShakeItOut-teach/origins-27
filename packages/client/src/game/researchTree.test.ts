@@ -216,6 +216,18 @@ describe("le gain réel sur les trajets, la part du héros après le plancher (T
     expect(steps.next).toBeNull();
   });
 
+  it("le plancher de la fiche suit la part du héros sur les trajets, niveau par niveau", () => {
+    // Noyau et Cils 20, Ichtyosaure niveau 30 cinq étoiles sans repas : sa part reste au-dessus
+    // de −90 % jusqu'au dernier niveau, chaque niveau raccourcit un trajet, aucun n'est au plancher.
+    for (let level = 0; level < TOP; level++) {
+      const state = swimmer(grown, { current: level });
+      expect(heroPercent(state, "travelTime")).toBeGreaterThan(HEROES.movementFloorPercent);
+      expect(evolutionSteps(state, "current").floor, `Courant porteur ${String(level)}`).toBe(
+        false,
+      );
+    }
+  });
+
   it("sans héros de mouvement, Courant porteur renforce le héros à venir : pas de plancher", () => {
     const state = { ...swimmer(grown, { current: 12 }), heroes: newHeroes() };
     expect(evolutionSteps(state, "current").floor).toBe(false);
