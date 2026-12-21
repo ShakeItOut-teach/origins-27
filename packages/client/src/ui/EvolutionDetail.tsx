@@ -3,7 +3,7 @@ import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { EvolutionId, Order } from "@o27/data";
 import { shortfalls } from "../game/missing";
-import { evolutionBlockReason } from "../game/researchTree";
+import { evolutionBlockReason, evolutionSteps } from "../game/researchTree";
 import { evolutionEffectFact } from "../game/statFacts";
 import { FactView } from "./FactView";
 import { formatDuration, levelOutOf, translate } from "../game/text";
@@ -32,12 +32,19 @@ export function EvolutionDetail({ state, lang, id, onOrder, onOpenStore }: Props
   const running = state.research;
   const blocked = evolutionBlockReason(state, lang, id);
   const poor = shortfalls(state, offer.cost).length > 0;
+  const { floor } = evolutionSteps(state, id);
   const tag = levelOutOf(lang, state.evolutions[id], BALANCE.research.maxLevel);
   return (
     <TreeDetail title={translate(lang, `evolution.${id}.name`)} tag={tag} testId="evolution-detail">
       <p className="tree-detail-effect">
         <FactView fact={evolutionEffectFact(state, lang, id)} testId="evolution-effect" />
       </p>
+      {/* Passé le plancher, le niveau suivant n'apporte rien : la fiche le dit (T1-63). */}
+      {floor && (
+        <p className="tree-detail-note" data-testid="evolution-floor">
+          {translate(lang, "tree.state.floor")}
+        </p>
+      )}
       {/* Le Plasmide manque, ou n'est pas assez haut : le refus nomme l'organite, en lien (ADR 0104). */}
       {offer.blocked === "needsOrganelle" && (
         <MissingBuildings lang={lang} missing={offer.missing} />

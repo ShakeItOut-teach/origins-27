@@ -1,4 +1,4 @@
-import { DAY_MS, createPlayer } from "@o27/core";
+import { DAY_MS, createPlayer, modifierPercent } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, EVOLUTION_BRANCHES, EVOLUTION_IDS } from "@o27/data";
 import type { EvolutionId } from "@o27/data";
@@ -11,6 +11,7 @@ import {
   drillTree,
   evolutionBlockReason,
   evolutionEffect,
+  evolutionSteps,
   evolutionTree,
   signedPercent,
   treeHeight,
@@ -111,32 +112,69 @@ describe("les évolutions de la cellule en arbre", () => {
     expect(node?.label).toContain("Il vous manque\u00A0: Plasmide 4");
   });
 
-  it("au niveau 0, l'effet dit ce que donnera le premier niveau", () => {
+  // L'effet dit la statistique toutes sources comptées par le moteur, avant et après le niveau
+  // (T1-63) : ici, le Noyau 3 donne déjà +4 % en attaque et en défense, −4 % aux naissances et
+  // aux trajets.
+  it("au niveau 0, l'effet dit ce que donnera le premier niveau, sur ce qu'il y a déjà", () => {
     const state = player();
-    expect(evolutionEffect(state, "fr", "shell")).toBe("Défense : +2 %");
-    expect(evolutionEffect(state, "fr", "frenzy")).toBe("Durée des naissances : −1 %");
-    expect(evolutionEffect(state, "en", "shell")).toBe("Defence: +2%");
+    expect(evolutionEffect(state, "fr", "shell")).toBe("Défense : +4 % → +6 %");
+    expect(evolutionEffect(state, "fr", "frenzy")).toBe("Durée des naissances : −4 % → −5 %");
+    expect(evolutionEffect(state, "en", "shell")).toBe("Defence: +4% → +6%");
   });
 
   it("celles que le monde 27 favorisait avant RJ-03 donnent leur effet ordinaire", () => {
     const state = player();
-    expect(evolutionEffect(state, "fr", "venom")).toBe("Attaque : +2 %");
+    expect(evolutionEffect(state, "fr", "venom")).toBe("Attaque : +4 % → +6 %");
     const grown = { ...state, evolutions: { ...state.evolutions, venom: 2, repair: 1 } };
-    expect(evolutionEffect(grown, "fr", "venom")).toBe("Attaque : +4 % → +7 %");
-    expect(evolutionEffect(grown, "fr", "repair")).toBe("Durée des chantiers : −1 % → −3 %");
+    expect(evolutionEffect(grown, "fr", "venom")).toBe("Attaque : +8 % → +11 %");
+    expect(evolutionEffect(grown, "fr", "repair")).toBe("Durée des chantiers : −5 % → −7 %");
   });
 
   it("au plus haut niveau, l'effet ne promet plus de suite", () => {
     const state = player();
     const top = { ...state, evolutions: { ...state.evolutions, venom: 20, shell: 20 } };
-    expect(evolutionEffect(top, "fr", "venom")).toBe("Attaque : +143 %");
-    expect(evolutionEffect(top, "fr", "shell")).toBe("Défense : +179 %");
+    expect(evolutionEffect(top, "fr", "venom")).toBe("Attaque : +147 %");
+    expect(evolutionEffect(top, "fr", "shell")).toBe("Défense : +183 %");
   });
 
   it("celle que le monde 27 endormait avant RJ-03 dit ce qu'elle donnera", () => {
     expect(evolutionEffect(player(), "fr", "pursuit")).toBe(
-      "Durée des trajets dans l’océan : −1 %",
+      "Durée des trajets dans l’océan : −4 % → −5 %",
     );
+  });
+});
+
+describe("le gain réel d'un niveau de recherche (T1-63)", () => {
+  /** Au Noyau 20, Réparation rapide à ce niveau, sans autre réduction des chantiers. */
+  function repaired(level: number): PlayerState {
+    const state = player();
+    return {
+      ...state,
+      organelles: { ...state.organelles, nucleus: BALANCE.research.maxLevel },
+      evolutions: { ...state.evolutions, repair: level },
+    };
+  }
+
+  it("au Noyau 20, Réparation rapide 13 → 14 raccourcit les chantiers, et la fiche le montre", () => {
+    const at13 = repaired(13);
+    const now = modifierPercent(at13, "buildTime");
+    const next = modifierPercent(repaired(14), "buildTime");
+    expect(next).toBeLessThan(now);
+    expect(evolutionSteps(at13, "repair")).toEqual({ now, next, floor: false });
+    expect(evolutionEffect(at13, "fr", "repair")).toBe(
+      `Durée des chantiers\u00A0: ${signedPercent("fr", now)} → ${signedPercent("fr", next)}`,
+    );
+  });
+
+  it("au plancher, le niveau suivant n'apporte rien : la fiche le dit, sans flèche", () => {
+    const FLOOR = BALANCE.modifierFloorPercent;
+    // Le Noyau poussé très haut met déjà les chantiers au plancher, avant comme après le niveau.
+    const state = { ...repaired(10), organelles: { ...repaired(10).organelles, nucleus: 60 } };
+    const after = { ...state, evolutions: { ...state.evolutions, repair: 11 } };
+    expect(modifierPercent(state, "buildTime")).toBe(FLOOR);
+    expect(modifierPercent(after, "buildTime")).toBe(FLOOR);
+    expect(evolutionSteps(state, "repair")).toEqual({ now: FLOOR, next: null, floor: true });
+    expect(evolutionEffect(state, "fr", "repair")).toBe("Durée des chantiers : −75 %");
   });
 });
 

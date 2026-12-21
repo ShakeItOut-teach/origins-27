@@ -37,3 +37,38 @@ describe("le détail d'une évolution, une autre déjà en cours", () => {
     expect(detail("fr")).not.toContain("{o:");
   });
 });
+
+describe("le détail d'une évolution au plancher (T1-63)", () => {
+  /** Le Noyau poussé très haut : les chantiers sont déjà au plancher, Réparation rapide au 10. */
+  function floored(): PlayerState {
+    const base = createPlayer(7, SEASON, NOW, { worldSeed: 27, slot: 4 });
+    return {
+      ...base,
+      tier: 8,
+      organelles: { ...base.organelles, nucleus: 60, plasmid: 20 },
+      evolutions: { ...base.evolutions, repair: 10 },
+    };
+  }
+
+  const shown = (state: PlayerState, lang: "fr" | "en") =>
+    renderToStaticMarkup(
+      createElement(EvolutionDetail, {
+        state,
+        lang,
+        id: "repair",
+        onOrder: () => undefined,
+        onOpenStore: () => undefined,
+      }),
+    );
+
+  it("dit « plancher atteint » : le niveau suivant n'apporte rien", () => {
+    expect(shown(floored(), "fr")).toContain(
+      "Plancher atteint\u00A0: le niveau suivant n’apporte rien de plus",
+    );
+    expect(shown(floored(), "en")).toContain("Floor reached: the next level adds nothing more");
+  });
+
+  it("ne le dit pas tant qu'un niveau raccourcit encore les chantiers", () => {
+    expect(shown(expressingVenom(), "fr")).not.toContain('data-testid="evolution-floor"');
+  });
+});

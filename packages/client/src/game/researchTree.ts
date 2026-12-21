@@ -4,7 +4,7 @@
  * libellés lus au lecteur d'écran) et choisit le médaillon montré en détail. Le composant
  * `ResearchTree` ne fait que dessiner ce qu'il reçoit.
  */
-import { drillBonus, drillMaxLevel, drillOffer, evolutionBonus, researchOffer } from "@o27/core";
+import { drillBonus, drillMaxLevel, drillOffer, modifierPercent, researchOffer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, DRILL_IDS, EVOLUTION_BRANCHES, EVOLUTION_IDS, STAT_NAME_KEYS } from "@o27/data";
 import type { DrillId, EvolutionBranch, EvolutionId, StatId, TextKey } from "@o27/data";
@@ -246,17 +246,34 @@ function effectLine(lang: Lang, stat: StatId, steps: { now: number; next: number
   });
 }
 
-/** Ce que donne une évolution, et ce que donnera son niveau suivant (rien au plus haut). */
-export function evolutionSteps(
-  state: PlayerState,
-  id: EvolutionId,
-): { readonly now: number; readonly next: number | null } {
-  const level = state.evolutions[id];
-  const last = researchOffer(state, id).blocked === "maxLevel";
-  return { now: evolutionBonus(id, level), next: last ? null : evolutionBonus(id, level + 1) };
+/** Ce qu'une évolution change, toutes sources comptées : maintenant, et au niveau suivant. */
+export interface EvolutionSteps {
+  readonly now: number;
+  /** Rien au plus haut niveau, ni quand le niveau suivant n'apporte plus rien. */
+  readonly next: number | null;
+  /** Le plancher des durées et des coûts est atteint : le niveau suivant n'apporte rien. */
+  readonly floor: boolean;
 }
 
-/** L'effet d'une évolution : ce qu'elle donne, et ce que donnera le niveau suivant. */
+/**
+ * Le gain réel d'un niveau (T1-63) : la statistique, toutes sources comptées par le moteur
+ * (`modifierPercent`), avant et après ce niveau. Les réductions se multiplient et s'arrêtent au
+ * plancher : passé lui, le niveau suivant n'apporte rien, et la fiche le dit.
+ */
+export function evolutionSteps(state: PlayerState, id: EvolutionId): EvolutionSteps {
+  const stat = BALANCE.evolutions[id].stat;
+  const now = modifierPercent(state, stat);
+  if (researchOffer(state, id).blocked === "maxLevel") return { now, next: null, floor: false };
+  const evolutions = { ...state.evolutions, [id]: state.evolutions[id] + 1 };
+  const next = modifierPercent({ ...state, evolutions }, stat);
+  const floor = next === now && now === BALANCE.modifierFloorPercent;
+  return { now, next: floor ? null : next, floor };
+}
+
+/**
+ * L'effet d'une évolution : la statistique qu'elle touche, toutes sources comptées, et ce
+ * qu'elle sera au niveau suivant (T1-63).
+ */
 export function evolutionEffect(state: PlayerState, lang: Lang, id: EvolutionId): string {
   return effectLine(lang, BALANCE.evolutions[id].stat, evolutionSteps(state, id));
 }
