@@ -2,7 +2,7 @@ import { DAY_MS, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { startReserveEndNotice, startReserveLine } from "./startReserve";
+import { eventsNote, startReserveEndNotice, startReserveLine } from "./startReserve";
 
 const SEASON = 1_800_000_000_000;
 const LAST = BALANCE.startReserve.lastDay;
@@ -66,5 +66,15 @@ describe("l'annonce de la veille de la fin de la réserve de départ (ADR 0141, 
 
   it("se tait si aucune réserve ne garde plus que l'ordinaire", () => {
     expect(startReserveEndNotice(idle(LAST), "fr")).toBeNull();
+  });
+});
+
+describe("le repère des événements : ce qu'il dit, et quand il s'ouvre de lui-même", () => {
+  it("la veille, l'annonce et le réveil ; une ouverture seule, sans réveil ; rien, pas de repère", () => {
+    const eve = eventsNote(producer(LAST), "fr", false);
+    expect(eve?.reserveEnd).toBe(startReserveEndNotice(producer(LAST), "fr"));
+    expect(eve?.wake).toBe(true);
+    expect(eventsNote(producer(LAST - 1), "fr", true)).toEqual({ reserveEnd: null, wake: false });
+    expect(eventsNote(producer(LAST - 1), "fr", false)).toBeNull();
   });
 });

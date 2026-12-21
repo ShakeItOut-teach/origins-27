@@ -6,7 +6,8 @@ import { describe, expect, it } from "vitest";
 import { fillText, translate } from "../game/text";
 import { openSession } from "../game/tutorialRun";
 import type { TutorialView } from "../game/useTutorial";
-import { ScreenNotes, alertLeft } from "./ScreenNotes";
+import { alertLeft } from "../game/alertLeft";
+import { ScreenNotes } from "./ScreenNotes";
 
 const t = (key: TextKey): string => translate("fr", key);
 const tutorial: TutorialView = {
@@ -98,7 +99,7 @@ describe("les repères, dans la barre du haut", () => {
 
 describe("le temps d'une alerte en icône et en chiffre (G-60)", () => {
   it("ce qui finit : le chronomètre et le compte à rebours ; la phrase à voix haute", () => {
-    const left = alertLeft("anoxia", { ...base, anoxia });
+    const left = alertLeft("anoxia", { ...base, now: base.state.now, anoxia });
     expect(left?.icon).toBe("time");
     expect(left?.label).toBe(`Fin dans ${left?.text ?? ""}`);
     expect(left?.text).toMatch(/^([\d\s\u00A0\u202F]|min|h|j|s)+$/u);
@@ -112,8 +113,11 @@ describe("le temps d'une alerte en icône et en chiffre (G-60)", () => {
       endsAt: 900_000,
     } as const;
     const crisis = { ...warning, adapted: false, percent: 0 };
-    expect(alertLeft("crisis", { ...base, crisis })?.icon).toBe("approach");
-    expect(alertLeft("crisis", { ...base, crisis: { ...crisis, phase: "on" } })?.icon).toBe("time");
-    expect(alertLeft("leviathan", base)).toBeNull();
+    const input = { ...base, now: base.state.now };
+    expect(alertLeft("crisis", { ...input, crisis })?.icon).toBe("approach");
+    expect(alertLeft("crisis", { ...input, crisis: { ...crisis, phase: "on" } })?.icon).toBe(
+      "time",
+    );
+    expect(alertLeft("leviathan", input)).toBeNull();
   });
 });

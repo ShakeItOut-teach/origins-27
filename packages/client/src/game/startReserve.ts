@@ -40,3 +40,18 @@ export function startReserveEndNotice(state: PlayerState, lang: Lang): string | 
   if (!RESOURCE_IDS.some((id) => holdsMore(state, id))) return null;
   return translate(lang, "resource.reserveEndsTomorrow");
 }
+
+/**
+ * Ce que dit le repère des événements : l'annonce de la veille (`reserveEnd`) et, s'il y en a une,
+ * la prochaine ouverture ; il s'ouvre de lui-même (`wake`) le jour de l'annonce. `null` : rien à
+ * dire, pas de repère.
+ */
+export function eventsNote(
+  state: PlayerState,
+  lang: Lang,
+  upcoming: boolean,
+): { readonly reserveEnd: string | null; readonly wake: boolean } | null {
+  const reserveEnd = startReserveEndNotice(state, lang);
+  if (!upcoming && reserveEnd === null) return null;
+  return { reserveEnd, wake: reserveEnd !== null };
+}

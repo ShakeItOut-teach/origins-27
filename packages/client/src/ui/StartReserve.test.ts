@@ -2,13 +2,14 @@ import { DAY_MS, createPlayer, nextOpening } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
-import { Fragment, createElement } from "react";
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { translate } from "../game/text";
 import { openSession } from "../game/tutorialRun";
 import { ResourceSheet } from "./ResourceSheet";
-import { ScreenNotes, eventsItem } from "./ScreenNotes";
+import { eventsNote } from "../game/startReserve";
+import { EventsBody, ScreenNotes } from "./ScreenNotes";
 
 const SEASON = 1_800_000_000_000;
 const LAST = BALANCE.startReserve.lastDay;
@@ -52,9 +53,12 @@ const notes = (state: PlayerState, upcoming: Notes["upcoming"] = null): Notes =>
   onEvents: () => undefined,
 });
 /** Ce que montre le repère des événements une fois ouvert. */
+const noteOf = (props: Notes) => eventsNote(props.state, props.lang, props.upcoming !== null);
 const opened = (props: Notes): string => {
-  const item = eventsItem(props);
-  return item === null ? "" : renderToStaticMarkup(createElement(Fragment, null, item.body()));
+  const note = noteOf(props);
+  return note === null
+    ? ""
+    : renderToStaticMarkup(createElement(EventsBody, { reserveEnd: note.reserveEnd, props }));
 };
 
 describe("la réserve de départ dans la fiche d'une ressource (ADR 0141, RD-01)", () => {
@@ -75,7 +79,7 @@ describe("l'annonce de la veille, dans le repère des événements (ADR 0141, RD
     expect(renderToStaticMarkup(createElement(ScreenNotes, props))).toContain(
       'data-testid="rail-events"',
     );
-    expect(eventsItem(props)?.wake).toBe("reserveEnd");
+    expect(noteOf(props)?.wake).toBe(true);
     // Un simple paragraphe, sans le cadre pointillé de ce qui se touche ou s'éteint (G-46).
     expect(opened(props)).toMatch(/<p[^>]*data-testid="reserve-end-notice"/);
     expect(opened(props)).toContain("Demain, votre réserve revient à sa taille ordinaire.");
@@ -92,10 +96,10 @@ describe("l'annonce de la veille, dans le repère des événements (ADR 0141, RD
 
   it("les autres jours, rien : ni repère, ni réveil", () => {
     for (const day of [LAST - 1, LAST + 1]) {
-      expect(eventsItem(notes(producer(day)))).toBeNull();
+      expect(noteOf(notes(producer(day)))).toBeNull();
     }
     const upcoming = nextOpening(createPlayer(7, 0, 1000));
-    expect(eventsItem(notes(producer(LAST - 1), upcoming))?.wake).toBeUndefined();
+    expect(noteOf(notes(producer(LAST - 1), upcoming))?.wake).toBe(false);
     expect(opened(notes(producer(LAST - 1), upcoming))).not.toContain("reserve-end-notice");
   });
 });

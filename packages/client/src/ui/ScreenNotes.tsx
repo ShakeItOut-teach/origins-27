@@ -3,11 +3,12 @@ import type { PlayerState, crisisOf, leviathanThreat, nextOpening, playerAnoxia 
 import type { TextKey } from "@o27/data";
 import { landWordKey } from "../game/eventNames";
 import { railLegend } from "../game/railLegend";
-import type { RailIcon } from "../game/railLegend";
 import { screenAlerts } from "../game/screenAlerts";
-import { startReserveEndNotice } from "../game/startReserve";
+import { alertLeft, countdown } from "../game/alertLeft";
+import type { Left } from "../game/alertLeft";
+import { eventsNote } from "../game/startReserve";
 import type { ScreenAlert } from "../game/screenAlerts";
-import { fillText, formatCountdown } from "../game/text";
+import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import type { TutorialView } from "../game/useTutorial";
 import { openingName } from "./CalendarSheet";
@@ -19,7 +20,6 @@ import { TutorialBand } from "./TutorialLayer";
 import "./ScreenNotes.css";
 
 type Translate = (key: TextKey) => string;
-type Crisis = NonNullable<ReturnType<typeof crisisOf>>;
 
 interface Props {
   readonly t: Translate;
@@ -34,13 +34,6 @@ interface Props {
   readonly onCalendar: () => void;
   readonly onCrisis: () => void;
   readonly onEvents: () => void;
-}
-
-/** Le temps d'une alerte en icône et en chiffre (G-60) ; la phrase reste dite aux lecteurs d'écran. */
-interface Left {
-  readonly icon: RailIcon;
-  readonly text: string;
-  readonly label: string;
 }
 
 /** Le nom d'une alerte, puis son icône et le compte à rebours. */
@@ -81,7 +74,7 @@ function RailLegend(props: {
 
 /** Une alerte dans le repère « Alertes » : un bouton quand elle ouvre quelque chose. */
 function AlertStrip({ alert, props }: { readonly alert: ScreenAlert; readonly props: Props }) {
-  const text = <StripText name={alertName(alert, props)} left={alertLeft(alert, props)} />;
+  const text = <StripText name={alertName(alert, props)} left={leftOf(alert, props)} />;
   if (alert === "crisis")
     return (
       <button
@@ -114,31 +107,9 @@ function alertName(alert: ScreenAlert, props: Props): string {
   return t(landWordKey(land, "state.leviathanNear"));
 }
 
-/** « dans 3 h 00 », « Fin dans 2 h » : une phrase, le compte à rebours à sa place. */
-function leftText(key: TextKey, ms: number, props: Props): string {
-  return fillText(props.t(key), { t: formatCountdown(ms, props.lang) });
-}
-
-/** Le compte à rebours, son icône et sa phrase. */
-function left(icon: Left["icon"], key: TextKey, ms: number, props: Props): Left {
-  return { icon, text: formatCountdown(ms, props.lang), label: leftText(key, ms, props) };
-}
-
-function crisisLeft(crisis: Crisis, props: Props): Left {
-  return crisis.phase === "warning"
-    ? left("approach", "rail.left.crisisWarning", crisis.startsAt - props.state.now, props)
-    : left("time", "rail.left.crisisOn", crisis.endsAt - props.state.now, props);
-}
-
-/** Le temps qui reste avant (ou pendant) une alerte : ce qui arrive, ce qui finit, la frappe. */
-export function alertLeft(alert: ScreenAlert, props: Props): Left | null {
-  const { crisis, anoxia, threat } = props;
-  const now = props.state.now;
-  if (alert === "crisis" && crisis !== null) return crisisLeft(crisis, props);
-  if (alert === "anoxia" && anoxia !== null)
-    return left("time", "rail.left.endsIn", anoxia.endsAt - now, props);
-  if (threat !== null) return left("attack", "rail.left.nextStrike", threat.strikesAt - now, props);
-  return null;
+/** Le temps d'une alerte, lu dans src/game avec l'heure de l'état. */
+function leftOf(alert: ScreenAlert, props: Props): Left | null {
+  return alertLeft(alert, { ...props, now: props.state.now });
 }
 
 function alertsItem(alerts: readonly ScreenAlert[], props: Props): RailItem {
@@ -157,7 +128,7 @@ function alertsItem(alerts: readonly ScreenAlert[], props: Props): RailItem {
       <RailLegend
         key="legend"
         props={props}
-        icons={alerts.map((alert) => alertLeft(alert, props)?.icon)}
+        icons={alerts.map((alert) => leftOf(alert, props)?.icon)}
       />,
     ],
   };
@@ -201,7 +172,7 @@ function NextOpening({
     >
       <span className="season-next-label">{t("label.nextOpening")}</span>
       <strong>{openingName(lang, upcoming)}</strong>
-      <StripLeft left={left("time", "rail.left.in", upcoming.at - props.state.now, props)} />
+      <StripLeft left={countdown("time", "rail.left.in", upcoming.at - props.state.now, props)} />
     </button>
   );
 }
@@ -211,29 +182,41 @@ function NextOpening({
  * annonce (ADR 0141, RD-01). Ce jour-là, le repère s'ouvre de lui-même : le joueur lit que le
  * « max » baissera demain avant de le voir baisser.
  */
-export function eventsItem(props: Props): RailItem | null {
-  const { t, upcoming } = props;
-  const reserveEnd = startReserveEndNotice(props.state, props.lang);
-  if (upcoming === null && reserveEnd === null) return null;
+function eventsItem(props: Props): RailItem | null {
+  const { t } = props;
+  const note = eventsNote(props.state, props.lang, props.upcoming !== null);
+  if (note === null) return null;
   return {
     id: "events",
     gesture: "railEvents",
     label: t("rail.events"),
     voice: t("rail.events"),
-    ...(reserveEnd === null ? {} : { wake: "reserveEnd" }),
+    ...(note.wake ? { wake: "reserveEnd" } : {}),
     icon: <LineIcon name="events" />,
-    body: () => (
-      <>
-        {reserveEnd !== null && (
-          <p className="sheet-role" data-testid="reserve-end-notice">
-            {reserveEnd}
-          </p>
-        )}
-        {upcoming !== null && <NextOpening upcoming={upcoming} props={props} />}
-        {upcoming !== null && <RailLegend props={props} icons={["time"]} />}
-      </>
-    ),
+    body: () => <EventsBody reserveEnd={note.reserveEnd} props={props} />,
   };
+}
+
+/** Le repère des événements ouvert : l'annonce de la veille d'abord, puis la prochaine ouverture. */
+export function EventsBody({
+  reserveEnd,
+  props,
+}: {
+  readonly reserveEnd: string | null;
+  readonly props: Props;
+}) {
+  const { upcoming } = props;
+  return (
+    <>
+      {reserveEnd !== null && (
+        <p className="sheet-role" data-testid="reserve-end-notice">
+          {reserveEnd}
+        </p>
+      )}
+      {upcoming !== null && <NextOpening upcoming={upcoming} props={props} />}
+      {upcoming !== null && <RailLegend props={props} icons={["time"]} />}
+    </>
+  );
 }
 
 /**
