@@ -126,18 +126,7 @@ export function MomentNotes({
       {huntNote !== null && (
         <MomentNote
           {...{ lang, testId: "hunt-note", good: huntNote.won }}
-          title={
-            <>
-              {huntNote.won ? t("hunt.won") : t("hunt.lost")}
-              {huntNote.won && huntNote.gained > 0 && (
-                <>
-                  {" · "}
-                  <ResourceIcon id="proteins" />
-                  {formatSigned(huntNote.gained, lang)}
-                </>
-              )}
-            </>
-          }
+          title={<HuntTitle hunt={huntNote} lang={lang} />}
           onClose={close.huntNote}
         >
           <span>{fillText(t("fact.amount"), { what: t("hunt.losses"), n: huntNote.losses })}</span>
@@ -145,5 +134,27 @@ export function MomentNotes({
       )}
       {loss !== null && <LossNote loss={loss} lang={lang} onClose={close.loss} />}
     </div>
+  );
+}
+
+/** Le titre de la chasse rentrée : gagnée ou perdue, et les protéines rapportées. */
+function HuntTitle({
+  hunt,
+  lang,
+}: {
+  readonly hunt: NonNullable<Moments["huntNote"]>;
+  readonly lang: Lang;
+}) {
+  return (
+    <>
+      {translate(lang, hunt.won ? "hunt.won" : "hunt.lost")}
+      {hunt.won && hunt.gained > 0 && (
+        <>
+          {" · "}
+          <ResourceIcon id="proteins" />
+          {formatSigned(hunt.gained, lang)}
+        </>
+      )}
+    </>
   );
 }
