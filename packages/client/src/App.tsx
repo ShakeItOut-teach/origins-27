@@ -19,6 +19,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { GainFlights } from "./ui/GainFlights";
 import { ApexAnnounce } from "./ui/ApexAnnounce";
 import { geneRowReady, useFirstRowChoice } from "./game/geneWindow";
+import { Dialog } from "./ui/Dialog";
 import { LossNote } from "./ui/LossNote";
 import { MomentNote } from "./ui/MomentNote";
 import { DoneNote } from "./ui/DoneNote";
@@ -917,52 +918,51 @@ function OrganelleSheet({
   const capped = shown.capped;
 
   return (
-    <div className="veil veil-bottom" onClick={onClose}>
-      <div
-        className={`sheet organelle-sheet${shape.full ? " is-full" : ""}`}
-        role="dialog"
-        aria-modal="true"
-        data-testid="sheet"
-        onClick={(event) => {
-          event.stopPropagation();
-        }}
-      >
-        <SheetHead {...{ lang, id, onClose }} level={showLevel ? level : null} />
-        {shape.roleFirst && <p className="sheet-role">{t(`organelle.${id}.role`)}</p>}
-        {shape.full && (
-          <TroopPanel
-            state={state}
-            lang={lang}
-            onOrder={onOrder}
-            onResearch={() => {
-              onResearch("troops");
-            }}
-          />
-        )}
-        {id === "nucleus" && <NucleusPart {...{ state, lang, canUpgrade, onOrder }} />}
+    <Dialog
+      veilClassName="veil veil-bottom"
+      className={`sheet organelle-sheet${shape.full ? " is-full" : ""}`}
+      testId="sheet"
+      close={{ label: t("action.close"), onClose }}
+    >
+      {(titleId) => (
+        <>
+          <SheetHead {...{ lang, id, onClose, titleId }} level={showLevel ? level : null} />
+          {shape.roleFirst && <p className="sheet-role">{t(`organelle.${id}.role`)}</p>}
+          {shape.full && (
+            <TroopPanel
+              state={state}
+              lang={lang}
+              onOrder={onOrder}
+              onResearch={() => {
+                onResearch("troops");
+              }}
+            />
+          )}
+          {id === "nucleus" && <NucleusPart {...{ state, lang, canUpgrade, onOrder }} />}
 
-        {building && <BuildingNote {...{ state, lang, building, onOrder }} />}
+          {building && <BuildingNote {...{ state, lang, building, onOrder }} />}
 
-        <SheetQueued {...{ state, id, lang }} />
-        {queueOpen && held && !maxed && (
-          <p className="sheet-note" data-testid="sheet-queue-full">
-            {t("queue.full").replace("{n}", String(BALANCE.buildQueue.size))}
-          </p>
-        )}
-        {showLevel && maxed && !building && queuedHere.length === 0 && (
-          <TopRankNote state={state} id={id} lang={lang} onGo={onGo} />
-        )}
-        {offers && (
-          <SheetOffer
-            {...{ state, lang, id, level, planned, busy, held, nextIn, capped, onGoFurther }}
-            {...{ onOpen, onAct }}
-            affordable={canAfford(state, id, planned + 1)}
-            pinned={shape.pinned}
-          />
-        )}
-        {!shape.roleFirst && <p className="sheet-role">{t(`organelle.${id}.role`)}</p>}
-        <SheetLegend {...{ state, id, lang, shown }} />
-      </div>
-    </div>
+          <SheetQueued {...{ state, id, lang }} />
+          {queueOpen && held && !maxed && (
+            <p className="sheet-note" data-testid="sheet-queue-full">
+              {t("queue.full").replace("{n}", String(BALANCE.buildQueue.size))}
+            </p>
+          )}
+          {showLevel && maxed && !building && queuedHere.length === 0 && (
+            <TopRankNote state={state} id={id} lang={lang} onGo={onGo} />
+          )}
+          {offers && (
+            <SheetOffer
+              {...{ state, lang, id, level, planned, busy, held, nextIn, capped, onGoFurther }}
+              {...{ onOpen, onAct }}
+              affordable={canAfford(state, id, planned + 1)}
+              pinned={shape.pinned}
+            />
+          )}
+          {!shape.roleFirst && <p className="sheet-role">{t(`organelle.${id}.role`)}</p>}
+          <SheetLegend {...{ state, id, lang, shown }} />
+        </>
+      )}
+    </Dialog>
   );
 }

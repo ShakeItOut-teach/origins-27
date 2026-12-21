@@ -14,6 +14,8 @@ export function SheetHead(props: {
   readonly id: OrganelleId;
   readonly level: number | null;
   readonly onClose: () => void;
+  /** L'identifiant du titre, que la fenêtre (`Dialog`) relie par `aria-labelledby`. */
+  readonly titleId?: string;
 }) {
   const { lang, id, level } = props;
   return (
@@ -22,7 +24,7 @@ export function SheetHead(props: {
         <OrganelleGlyph id={id} />
       </span>
       <div>
-        <h2>{translate(lang, `organelle.${id}.name`)}</h2>
+        <h2 id={props.titleId}>{translate(lang, `organelle.${id}.name`)}</h2>
         {level !== null && <SheetLevel lang={lang} level={level} />}
       </div>
       <GlyphClose label={translate(lang, "action.close")} onClose={props.onClose} />
