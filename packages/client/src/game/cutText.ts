@@ -116,13 +116,15 @@ const FORECAST_TITLES: Readonly<Record<Verdict | "empty", TextKey>> = {
   empty: "cut.fore.empty",
 };
 
-/** L'icône du verdict ; un groupe vide n'en a pas. */
+/**
+ * L'icône du verdict ; un groupe vide a celle des cellules filles, à y mettre (ADR 0143,
+ * point 13).
+ */
 export const FORECAST_ICONS = {
   win: "won",
   lose: "beaten",
   maybe: "maybe",
   unknown: "spy",
-  // Un groupe vide : les cellules filles, à mettre dans le groupe (ADR 0143, point 13).
   empty: "cells",
 } as const;
 
