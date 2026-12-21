@@ -13,7 +13,7 @@ super beau, super facile à prendre en main dès la première seconde, sur tél�
 2. Lis le livre de règles : `docs/regles/README.md`, `communes.md` (cahier `C`) et
    `interface.md` (cahier `F`). Ces règles sont inflexibles ; tu tiens le cahier `F`.
    Lis aussi `docs/regles/pieges.md` : les pièges qui font refuser le plus souvent (ADR 0133).
-3. Lis `docs/identite/charte.md` (identité « Atlas ») et les décisions d'architecture (ADR)
+3. Lis `docs/identite/charte.md` (charte v3, ADR 0138) et les décisions d'architecture (ADR)
    qui concernent ta tâche. La stack est celle qu'elles fixent.
 4. Lis le plan ou le ticket en entier. Si le critère de « terminé » n'est pas vérifiable,
    demande-le avant de commencer.
@@ -38,8 +38,8 @@ Les principes ci-dessous en sont le résumé ; en cas de doute, le cahier fait f
   chiffres rares au début. Si un écran a besoin d'une explication, il est à refaire.
 - **La cellule est le personnage principal.** Elle respire, bouge, réagit au toucher,
   et montre les mutations du joueur.
-- **Une seule identité visuelle** : l'atlas gravé (identité « Atlas »,
-  `docs/identite/charte.md`). Couleurs, typographies et espacements viennent des jetons de
+- **Une seule identité visuelle** : la charte v3 (`docs/identite/charte.md`, ADR 0138) :
+  l'interface sombre au trait, le monde en gravures. Couleurs, typographies et espacements viennent des jetons de
   design, jamais d'une valeur écrite en dur.
 - **L'interface n'a aucune règle de jeu.** Elle affiche l'état et envoie des ordres ;
   tout calcul vient du moteur partagé (`core`).

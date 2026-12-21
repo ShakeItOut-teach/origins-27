@@ -30,7 +30,7 @@
       "packages/server/src/war.ts › afterCommit": 3
     },
     "C-03/fichier": {
-      "packages/bots/src/human.ts": 35,
+      "packages/bots/src/human.ts": 31,
       "packages/client/src/App.tsx": 480,
       "packages/client/src/cell/draw.ts": 216,
       "packages/client/src/cell/oceanLife.ts": 86,
@@ -41,7 +41,7 @@
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › act": 3,
-      "packages/bots/src/human.ts › simulateHuman": 276,
+      "packages/bots/src/human.ts › simulateHuman": 272,
       "packages/bots/src/simulate.ts › simulate": 168,
       "packages/client/src/App.tsx › App": 528,
       "packages/client/src/cell/draw.ts › drawScene": 382,

@@ -9,6 +9,9 @@ rubriques de chaque onglet se rangent autrement, plus bas), et dans l'ADR 0130, 
 rubriques, qui disparaît. Réécrit `docs/identite/charte.md`, `docs/identite/jetons.json`, la règle
 F-14 de `docs/regles/interface.md`, et les règles G-01 à G-12, G-19, G-27, G-39, G-41, G-43,
 G-45 à G-47, G-49 et G-59 de la charte, chacune dite plus bas.
+Modifiée par l'ADR 0146 (G-60) : le jour de l'en-tête est le soleil au trait suivi du chiffre
+(« 21 »), « Jour 21 » dit aux lecteurs d'écran (`ui/SeasonDay.tsx`), et non plus « ZONE · jour N »
+en texte (points ci-dessous marqués « voir l'en-tête »).
 
 ## Contexte
 
@@ -51,7 +54,8 @@ pour que tout le jeu change d'un coup et que les lots suivants partent d'elle.
   corail-rouge, les alliés en bleu.
 - **Les couleurs de rareté** : commun, peu commun, rare, épique, légendaire, et le mythique au
   **dégradé signature** (du pêche au magenta).
-- **Les pastilles de ressources** dans l'en-tête, « ZONE · jour N » au-dessus.
+- **Les pastilles de ressources** dans l'en-tête, « ZONE · jour N » au-dessus (voir l'en-tête :
+  le soleil et le chiffre depuis l'ADR 0146).
 - **La barre basse** Cellule · Carte · Héros · Récits · Plus, icônes au trait et libellés,
   pastilles et point or ; le rail à gauche sur ordinateur.
 - **Épuré** : un seul filet, jamais de double cadre ni de trait décoratif.
@@ -86,7 +90,7 @@ texte secondaire 7,0, le corail 6,8, le vert 8,7, l'or 10,4 ; tous au-dessus de 
    ressource (ADR 0098), qu'un toucher sur la pastille ouvre. Une réserve pleine le dit d'un mot.
 7. **Les boutons de l'en-tête** : l'aide et « Ma partie » passent à droite, au trait, à côté des
    repères ; le soleil du jour devient « ABYSSES · jour 21 » (la zone n'est écrite qu'une fois la
-   carte ouverte). Rien n'est en double : le calendrier reste un repère, ses pages ont leur porte
+   carte ouverte ; voir l'en-tête : le soleil au trait et le chiffre depuis l'ADR 0146). Rien n'est en double : le calendrier reste un repère, ses pages ont leur porte
    dans Plus. Le temps avant la prochaine énergie et la puissance ne s'écrivent dans l'en-tête qu'à
    partir de 600 px de large ; au téléphone, ils sont dans la fiche de l'énergie et dans la page
    Puissance.
@@ -106,7 +110,7 @@ texte secondaire 7,0, le corail 6,8, le vert 8,7, l'or 10,4 ; tous au-dessus de 
 | ------------------------------------------------------------------ | ------------------------------------------------ |
 | la rangée d'icônes des rubriques, sous l'en-tête                   | supprimée ; les portes de Plus                   |
 | « Ma partie » en haut à gauche                                     | en haut à droite, après l'aide                   |
-| le soleil gravé et « 21 / 27 »                                     | « ABYSSES · jour 21 », en texte                  |
+| le soleil gravé et « 21 / 27 »                                     | le soleil au trait et « 21 » (ADR 0146)          |
 | sous chaque ressource, le gain par minute et « max … »             | dans la fiche de la ressource seulement          |
 | les icônes gravées des onglets, des boutons du haut et des repères | des icônes au trait (`ui/LineIcon.tsx`)          |
 | l'Alliance, un bouton qui ouvrait une seconde rangée               | six portes dans Plus, sous le titre « Alliance » |
@@ -154,7 +158,10 @@ les portes de Plus arrivent. Le code reste à 349,3 Ko (plafond 375). Aucun plaf
   `ui/RubricBar.tsx`, `ui/RubricBar.css`, `game/taps.ts` (le retour des touchers) ; les textes (`packages/data/src/i18n/fr/tabs.ts`, `en/tabs.ts`, `fr/cell.ts`, `en/cell.ts` ;
   retirés : `rub.chart.ocean`, `tabs.rubrics`, `label.dayTotal`) ; la charte
   (`docs/identite/charte.md`, `docs/identite/jetons.json`) ; le livre de règles
-  (`docs/regles/interface.md`, règle F-14) ; `CLAUDE.md` et `packages/client/CLAUDE.md`.
+  (`docs/regles/interface.md`, règle F-14) ; `CLAUDE.md` et `packages/client/CLAUDE.md` ; l'agent
+  d'interface (`.claude/agents/interface-senior.md`, qui nommait encore l'Atlas). La revue de la
+  refonte ajoute deux pièges nouveaux (14 et 15) à `docs/regles/pieges.md` (ADR 0133, décision 4) :
+  une mécanique visible avant son déblocage, un tirage prévisible que le joueur peut choisir.
 - Les tests : `theme/typography.test.ts` (une seule police téléchargée, le texte en 400),
   `game/tabs.test.ts` (les pages d'arrivée, les portes, les pastilles), `game/tutorialMarks.test.ts`
   (l'anneau d'un tuto mène à Plus puis à la porte), `ui/TroopGlyph.test.ts` (le rang 5), `theme/plate.test.ts` (ni couronne ni cadre),

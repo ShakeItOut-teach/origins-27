@@ -92,7 +92,8 @@ un Légendaire entiers (0,002 % contre 0,01 %). Il dit « que l'on peut obtenir 
 possible pour l'assidu, pas promis. **À valider** par le propriétaire, comme le jour 23.
 
 **La mesure** (agent `equilibrage`, 19/12/2026 ; 2 000 joueurs, vrais tirages du moteur,
-`seasonTop` de `packages/bots/src/hero-chances.ts`). « Toutes les tâches » : 10 coffres d'arrivée
+mesure refaite aujourd'hui par `heroChances(400, 172)` et
+`seasonHeroes` de `packages/bots/src/hero-chances.ts`). « Toutes les tâches » : 10 coffres d'arrivée
 et 6 par jour (172). « Une tâche manquée par jour » : 4 par jour, jamais le coffre de plus (118),
 un peu plus que les robots au rythme humain, qui gagnent 104 à 114 coffres sur la saison
 (`simulateHuman`, graines 1, 7 et 13 ; dix ou quatre connexions par jour, ou six pillages par
@@ -113,8 +114,11 @@ refuse un garanti trop tôt ou un Mythique aussi courant que le Légendaire) ;
 `packages/core/src/heroes.test.ts` et `hero-view.test.ts` (sur 200 graines, le 138ᵉ coffre
 ordinaire donne toujours un Légendaire ou un Mythique, les autres coffres ne changent pas, la part
 de Mythique, l'arrivée non comptée, `chestsToLegendary`) ; `packages/bots/src/hero-chances.test.ts`
-(toutes les tâches : 100 % au jour 23, Mythique entre 10 et 30 % ; une tâche manquée : 3 % au
-plus) et `human.test.ts` (le robot « dix connexions par jour » n'atteint pas le garanti).
+(à 172 coffres, chacun a un Commun, un Peu commun et un Légendaire ou mieux, le Mythique entre
+35 et 65 %, le Rare plus courant que l'Épique) et `human.test.ts` (pour qui fait tout, tâches du
+jour et niveaux du Noyau : 372 coffres, 7 garantis, le premier au jour 1, le premier Mythique entre
+les jours 4 et 10, presque jamais un Légendaire par les seules essences). Les bornes du Mythique
+suivent `legendaryGuaranteed.mythicPercent`, un choix de Claude encore à valider.
 
 **Ce qui reste à l'écran** (lot de l'interface) : la vue Coffres ne montre que le garanti du
 Peu commun. Elle pourra dire « un Légendaire ou mieux dans N coffres » avec `chestsToLegendary` :
@@ -178,7 +182,8 @@ Sur le rythme de la saison (« las » se lit « pas »), et « Garde le jour 23 
    (`HEROES.bonusRankPercent`) : jamais courant, Rare 55 %, Précieux 33 %, Exceptionnel 12 %.
    Proposées par Claude, ces parts sont validées par le propriétaire le 19/12/2026, mot pour mot :
    « Les chances du coffre bonus me vont ». Il est gardé à
-   part dans la partie (champ `heroes.bonus`, sauvegarde en version 29) et s'ouvre juste après
+   part dans la partie (champ `heroes.bonus`, sauvegarde en version 29, réunie dans la 32 ; son rang se tire sur un
+   flux à lui, indexé par `heroes.bonusOpened`, version 33, pièges 15) et s'ouvre juste après
    ceux d'arrivée.
 4. **La ressource d'un coffre de tâche ou de défi** : le sucre ou les briques valent au moins une
    heure de la production du joueur à l'ouverture (`BALANCE.chests.productionHours: 1` ; deux
@@ -189,7 +194,7 @@ Sur le rythme de la saison (« las » se lit « pas »), et « Garde le jour 23 
 5. **Le Légendaire garanti tous les 50 coffres** (`HEROES.legendaryGuaranteed: { every: 50,
 mythicPercent: 20 }`) : chaque coffre ordinaire dont le numéro dans la saison est un multiple
    de 50 (les coffres d'arrivée ne comptent pas) donne un héros entier, Mythique une fois sur
-   cinq, sinon Légendaire. Il remplace le garanti unique du 138ᵉ coffre (section précédente). Il
+   cinq (choix de Claude, à valider, liste plus bas), sinon Légendaire. Il remplace le garanti unique du 138ᵉ coffre (section précédente). Il
    passe avant le garanti Peu commun sans remettre son compteur à zéro : le Peu commun vient au
    coffre suivant. `chestsToLegendary` dit toujours le prochain.
 6. **Dix coffres de héros à chaque niveau du Noyau** (`HEROES.nucleusChests: 10`), gagnés quand
@@ -334,6 +339,11 @@ les héros obtenus, les places et l'ambre). L'écran ajoute : les trois vues (`r
 (`heroChances`) et l'aperçu d'un dévoré (`heroDevourPreview`).
 
 ## Choix de Claude, à valider par le propriétaire
+
+- **Le Mythique une fois sur cinq garantis** (`legendaryGuaranteed.mythicPercent: 20`) : un
+  chiffre de Claude, pas du propriétaire. Mesuré : 1,5 Mythique garanti en moyenne pour qui fait
+  tout (7 garantis), un Mythique pour environ un joueur sur deux à 172 coffres. Les bornes des
+  tests (`hero-chances.test.ts`, `human.test.ts`) suivent ce chiffre.
 
 - **L'onglet Héros dès le palier 0.** Il porte les dix coffres d'arrivée, comme la maquette v3
   (« 10 coffres offerts », puis l'onglet Héros). Avant, l'onglet n'arrivait qu'au palier 4 avec les

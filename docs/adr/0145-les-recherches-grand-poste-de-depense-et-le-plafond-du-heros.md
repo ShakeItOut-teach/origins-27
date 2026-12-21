@@ -126,12 +126,14 @@ et de cet ADR, sans en élargir aucune.
 
 ### 3. Trois recherches de plus, pour les héros (décision du propriétaire)
 
-Férocité (branche Combat), Rempart (Défense), Courant porteur (Récolte) : chaque niveau
+Férocité (branche Combat), Ténacité (Défense ; « Rempart » au départ, déjà le nom d'une branche d'alliance), Courant porteur (Récolte) : chaque niveau
 renforce de **5 %** la force du héros à la place offensive, à la place défensive, ou celle d'un
 héros de mouvement (`heroAttack`, `heroDefense`, `heroSpeed`). Même prix et même durée que les
 autres. Le bonus propre d'un héros ne change pas. Moteur : `heroSlotBonus` et
-`heroSlotBonusIn` (`packages/core/src/heroes.ts`). Sauvegarde en **version 30** : une partie
-d'avant reçoit les trois recherches à 0 (règle B-20). Le chiffre 5 et les noms sont **à
+`heroSlotBonusIn` (`packages/core/src/heroes.ts`). Sauvegarde en **version 32** (les versions
+29 à 31 ne sont jamais allées en ligne ; la version 33 ajoute le compteur des coffres de plus
+ouverts et le bonus d'attaque gardé au départ) : une partie d'avant reçoit les trois recherches
+à 0 (règle B-20). Le chiffre 5 et les noms sont **à
 valider**.
 
 ### 4. Le plafond : le héros ne pèse jamais plus de 25 % de l'armée (décision du propriétaire, règle nouvelle)
@@ -199,10 +201,11 @@ de 2 %. Les accélérateurs se partagent : 222 sur les recherches, 374 sur les c
 - `packages/core/src/births.test.ts` : les empreintes refaites ; avec les chiffres d'avant, le
   code redonne exactement les anciennes.
 - `packages/bots/src/human.test.ts` et `packages/bots/mondes/saison.ts`, bornes revues :
-  présent 22 à 24 (inchangé dans les mondes) ; grand pilleur 21 à 24 (au lieu de 19 à 23) et
-  sortie 22 à 25 (au lieu de 20 à 24) ; récolteur au jour 25 au plus tôt et après le grand
-  pilleur (au lieu du jour 26) ; quatre connexions 19 à 23 (au lieu de 24 à 26) ; au plus 60
-  connexions à court sur 270 (au lieu de 45). Les bornes du pilleur, du récolteur et du joueur à
+  présent 22 à 24 (inchangé dans les mondes) ; grand pilleur 21 à 24 (au lieu de 21 à 23) et
+  sortie 23 à 25 (inchangée) ; récolteur au jour 25 au plus tôt et après le grand pilleur (au
+  lieu de jamais ; une lecture de Claude, à dire au propriétaire, plus bas) ; quatre connexions
+  19 à 23 (au lieu de 24 à 26) ; au plus 60 connexions à court sur 270 (au lieu de 3 sur main ;
+  45 dans l'ADR 0139 ; à dire au propriétaire, plus bas). Les bornes du pilleur, du récolteur et du joueur à
   quatre connexions étaient déjà rouges après la fusion de `main`, avant ce changement.
 - `packages/bots/src/tournoi.test.ts` et `deplacements.test.ts` : verts, sans changer de seuil.
 - **Les tests d'équilibre au bord de leur seuil se mesurent en médiane** (décision de la session
@@ -211,24 +214,26 @@ de 2 %. Les accélérateurs se partagent : 222 sur les recherches, 374 sur les c
   seule graine, une retouche minime les faisait basculer : la réserve pleine valait 0 à 47
   connexions sur 180 selon le monde, 18 puis 26 dans le monde 27 ; chaque correction de l'une en
   faisait tomber une autre. **Les seuils restent identiques** (10 % des connexions, +25 % de
-  puissance et un meilleur rang, moins de 8 rencontres gagnées sur 8) ; seule la mesure change :
+  puissance et au moins le même rang, moins de 8 rencontres gagnées sur 8) ; seule la mesure change :
   - en CI (`pnpm test:mondes`), `packages/bots/mondes/equilibre.test.ts` prend la médiane des
     huit mondes de l'ADR 0142 (24 saisons, trop long pour `pnpm check`) ;
   - dans `pnpm check`, la réserve pleine se mesure dans le monde médian des neuf mesurés
     (graine 3, monde 33 : 5 connexions sur 180) au lieu du monde 27 ; les deux autres restent dans
     le monde 27, où elles passent.
-  - **Le rang du pilleur départagé par la puissance** (décision de la session qui coordonne,
+  - **Le rang du pilleur : au moins le même** (décision de la session qui coordonne,
     20/12/2026) : dans six mondes sur huit, le grand pilleur et le récolteur finissent tous deux
-    premiers. Le rang sature et ne départage plus rien ; le but du test reste « le pilleur finit
-    devant ». À rang égal, il doit donc avoir 25 % de puissance de plus, le seuil du même test
-    (`raiderAhead`). Aucun seuil n'est abaissé.
+    premiers. Le rang sature et ne départage plus rien. Les tests demandent donc un rang au moins
+    égal (`rank <= farmer.rank`) au lieu d'un rang strictement meilleur, et 25 % de puissance de
+    plus, vérifiés à part. **C'est un critère abaissé** : il n'est pas du propriétaire, et lui est
+    soumis plus bas. S'il le refuse, on remet un rang strictement meilleur et on corrige
+    l'équilibre, pas le test.
   - **L'ankylosaure** passe de 50/60 à **62/56** (attaque/défense, même valeur : 62 + 3 × 56 =
     230 ; il reste la lignée la plus défensive). Avec la courbe des évolutions, l'armée du grand
     pilleur le faisait gagner contre toutes les autres lignées dans six mondes sur huit (médiane
     8 rencontres sur 8). Mesuré sur les mêmes parties figées des neuf mondes : 56/58 laisse la
     médiane du présent à 8 ; 62/56 donne 7, 7 et 7 (pilleur, présent, récolteur). Une lignée du
     tournoi plutôt que la Carapace : seule une lignée était en cause, et la Carapace sert à tous.
-  - Les aides de ces mesures (`reserveWatch`, `closedSeason`, `bestLineageWins`, `raiderAhead`, `median`)
+  - Les aides de ces mesures (`reserveWatch`, `closedSeason`, `bestLineageWins`, `median`)
     sont dans `packages/bots/src/equilibre.ts`, partagées par les deux.
 - `packages/core/src/higher-ranks.test.ts` et `nucleus-price.test.ts` : les durées des rangs 13
   à 20 relevées de nouveau (+24 % par rang) ; celles des rangs 5 à 12 ne bougent pas.
@@ -257,6 +262,25 @@ le 20/12/2026 : « Oui j'accepte ». Les bornes des tests (`packages/bots/src/hu
   une recherche de plus : c'est le grand poste de dépense voulu.
 - **La part du héros touche le plafond** (25 %) dans la plupart des mondes en fin de saison : les
   recherches des héros servent surtout avant ce moment, et à un héros moins fort.
+- **Le joueur présent à court jusqu'à 60 connexions sur 270**, contre 3 sur `main` : question à
+  poser (« accepte-t-il que le joueur présent soit à court jusqu'à 60 connexions sur 270, contre 3
+  sur main ? »). S'il refuse, c'est un réglage d'équilibre à reprendre (prix des recherches ou
+  ressources des coffres), pas un seuil à relever.
+- **Le pilleur au même rang que le récolteur** suffit aux tests (plus haut) : critère abaissé, à
+  faire accepter, ou à refuser.
+- **Le récolteur, assidu qui ne pille jamais, finit ses organites aux jours 25 à 27** (9 mondes
+  sur 9, calage 12 ; il n'y arrivait jamais sur `main`). La borne des tests (jour 25 au plus
+  tôt, après le pilleur) est une lecture de Claude : question à poser (« le joueur assidu qui ne
+  pille jamais peut finir ses organites aux jours 25 à 27 ; tu acceptes ? »).
+- **Les réductions de durée s'additionnent jusqu'au plancher** : chantiers, naissances et trajets
+  additionnent leurs pourcentages (ADR 0093, point 5, laisse la question ouverte), et la courbe
+  les mène au plancher bien avant le niveau 20. Une fois au plancher, la recherche est finie
+  (`researchOffer` la refuse : `maxLevel`). Les faire composer comme l'entretien est un choix
+  d'équilibrage à trancher.
+- **Courant porteur sert peu** : la force du héros de mouvement raccourcit des trajets déjà au
+  plancher ; seule la part au-dessus du plancher compte (`counted`). Le faire porter sur un
+  trajet jamais au plancher (les chasses de proies) ou l'appliquer après le plancher est un
+  choix à trancher.
 
 ## Conséquences
 

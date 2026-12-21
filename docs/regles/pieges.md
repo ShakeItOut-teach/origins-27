@@ -46,6 +46,15 @@ Relevés dans les refus réels du gardien. Pour chacun : la règle, puis la ques
 13. **Un fichier de la barrière sans son ADR** (`C-02`). L'ADR nomme chaque fichier de la
     barrière qu'il touche, par son chemin entier, pas seulement son dossier : la machine ne
     vérifie que le dossier, le gardien vérifie chaque fichier.
+14. **Une mécanique visible avant son déblocage** (`F-03`, `B-23`). Un écran neuf, une couche de
+    la carte, une légende, une icône : chacun lit-il la table de déblocage avant de se montrer,
+    et le serveur refuse-t-il l'ordre au même palier ? Joue un joueur du palier 0, puis du palier
+    juste avant : rien de ce qu'il ne peut pas encore faire ne doit se voir ni se calculer.
+15. **Un tirage prévisible que le joueur peut choisir** (`B-19`). Le client connaît la graine :
+    il calcule d'avance chaque tirage. Si l'index d'un tirage dépend d'un moment que le joueur
+    choisit (quand il gagne ou ouvre un coffre, l'ordre de ses ordres), il peut placer le bon
+    tirage là où il veut. Chaque flux de hasard est indexé par un compteur à lui, que le joueur
+    ne peut pas décaler ; un test le prouve en jouant les deux ordres possibles.
 
 ## Attaquer son propre travail
 

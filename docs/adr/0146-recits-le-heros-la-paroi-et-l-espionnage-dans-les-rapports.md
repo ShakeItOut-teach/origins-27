@@ -4,6 +4,10 @@ Date : 2026-12-20 · État : proposée (branche `refonte-v3-recits-donnees`, par
 v3, qui sort d'un seul tenant ; jamais seule sur `main`).
 Complète l'ADR 0144 : comble les trois manques de sa partie « Ce que le serveur ne garde pas ».
 S'appuie sur l'ADR 0135 (les héros), l'ADR 0018 (combats sans hasard) et la règle B-20.
+Change la règle F-14 de `docs/regles/interface.md` : les règles numérotées de la charte vont
+jusqu'à G-60, ajoutée ici (les rapports en icônes et en chiffres). Ce qu'on risque : un rapport
+en icônes se lit moins vite qu'une phrase tant qu'on ne connaît pas ses signes ; le « ? » de la
+légende les nomme, et la mesure des gestes dit s'il est ouvert.
 
 ## Contexte
 
@@ -149,11 +153,13 @@ choses »), `docs/regles/interface.md`, `docs/regles/dette.json`. Dans
 
 ## À la fusion avec la branche des héros (20/12/2026)
 
-- **Version 32.** Les versions 29 et 30 (le coffre de plus, les recherches des héros) et la 31
-  (ce lot) ont été écrites chacune sur la forme de la 28. La 32 les réunit ; une partie de la 31
-  se relit sans coffre de plus en attente et avec les trois recherches des héros à 0
-  (`hasHeroShape`, `save-version.ts`). Aucune de ces versions n'est sortie. Exemples figés :
-  `SAVE_V29` à `SAVE_V32` (`saves.fixture.ts`), relus par `saves.test.ts`.
+- **Version 32, puis 33.** Les versions 29 et 30 (le coffre de plus, les recherches des héros) et
+  la 31 (ce lot) ont été écrites chacune sur la forme de la 28. Aucune n'est sortie : la 32 les
+  réunit, et le moteur ne relit plus 29 à 31 (`main` est à la 28 ; une partie de la 28 se relit
+  sans coffre de plus et avec les trois recherches à 0). La 33 ajoute le compteur des coffres de
+  plus ouverts (`heroes.bonusOpened`) et le bonus d'attaque gardé au départ d'une attaque
+  (`Raid.attackPercent`). Exemples figés : `SAVE_V28`, `SAVE_V32` et `SAVE_V33`
+  (`saves.fixture.ts`), relus par `saves.test.ts`.
 - **Le pourcentage du héros** reste « avec lui, moins sans lui » : il compte donc la recherche
-  qui renforce sa place (Férocité, Rempart) et le plafond de 25 % de l'armée (ADR 0145). Testé
+  qui renforce sa place (Férocité, Ténacité) et le plafond de 25 % de l'armée (ADR 0145). Testé
   dans `battle-hero.test.ts` ; l'attaque garde au départ ce pourcentage plafonné (`Raid.hero`).

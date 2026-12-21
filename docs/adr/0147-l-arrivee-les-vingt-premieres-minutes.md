@@ -74,4 +74,9 @@ que rien n'y mène, et tous les onglets ouverts par la table paraissaient d'un c
 - Deux clés de stockage de plus, versionnées, tolérantes (F-19) : absentes ou abîmées, le jeu
   montre tout.
 - Ni la table de déblocage ni l'équilibrage ne changent.
-- Le premier chargement ne grossit pas : l'arrivée est une partie chargée à la demande.
+- Le premier chargement : seul l'écran de l'arrivée (`ui/Arrival.tsx`, `ui/Arrival.css`) est
+  chargé à la demande. Ses textes (`arrival.*`, en français et en anglais, dans les tables que
+  `game/text.ts` importe dès le départ) et `game/useArrival.ts`, `game/arrival.ts`,
+  `game/tabsMet.ts` (importés par `App.tsx`) entrent au premier chargement ; la page de titre
+  retirée en sort. L'écart n'est pas encore mesuré : à relever par `pnpm build` puis `pnpm poids`,
+  face à la même mesure sur `main`, et à inscrire ici (règle F-15).

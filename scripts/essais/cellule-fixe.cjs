@@ -33,7 +33,13 @@ const TIERS = [0, 9, 12];
 // `tableau` : la vue en tableau ; `menu` : le menu du noyau ouvert.
 const VARIANTS = ["repos", "riche", "legende", "tableau", "menu"];
 
-/** Avant chaque page : une partie neuve, puis le palier et les réglages voulus, avant le jeu. */
+/**
+ * Avant chaque page : une partie neuve, puis le palier et les réglages voulus, avant le jeu.
+ * Les clés recopiées du client : `o27.partie-essai.v1` (`TRIAL_SAVE_KEY`,
+ * packages/client/src/game/speed.ts) et `o27.cellule-vue.v1` (`CELL_VIEW_KEY`,
+ * packages/client/src/game/slideLook.ts). Si l'une change, l'essai ne force plus rien : le palier
+ * vérifié plus bas le fait échouer.
+ */
 const prepare = `(() => {
   const want = sessionStorage.getItem("essai-palier");
   if (want !== null) {
@@ -101,9 +107,10 @@ const measure = `(() => {
   const overTabs =
     tabs !== null &&
     notes.some((note) => note.bottom > tabs.top && note.top < tabs.bottom && note.right > tabs.left && note.left < tabs.right);
+  // null : absent de la page ; sinon, entier à l'écran ou non.
   const shown = (selector) => {
     const part = box(selector);
-    return part === null || (part.top >= 0 && part.bottom <= floor + 0.5);
+    return part === null ? null : part.top >= 0 && part.bottom <= floor + 0.5;
   };
   return {
     tier: main?.dataset.tier,
@@ -118,6 +125,20 @@ const measure = `(() => {
     legendShown: shown('[data-testid="cell-legend"] .legend-button'),
   };
 })()`;
+
+/**
+ * Ce qui doit être à l'écran, selon le cas : la lame et sa légende hors du tableau, le tableau
+ * dans sa vue, le « ? » dès le palier 1 (il vient avec les emplacements, table de déblocage).
+ */
+function expected(tier, variant) {
+  const table = variant === "tableau";
+  return {
+    slideShown: !table,
+    tableShown: table,
+    captionShown: !table,
+    legendShown: tier >= 1,
+  };
+}
 
 async function oneCase(browser, [width, height], tier, variant) {
   const page = await browser.page({ width, height, scale: 2, mobile: width < 768 });
@@ -143,8 +164,9 @@ async function oneCase(browser, [width, height], tier, variant) {
     }
     const note = await page.evaluate(ensureNote);
     await sleep(400);
+    let legendTapped = true;
     if (variant === "legende") {
-      await page.tap('[data-testid="cell-legend"] .legend-button');
+      legendTapped = await page.tap('[data-testid="cell-legend"] .legend-button');
       await sleep(300);
     }
     if (variant === "menu") {
@@ -165,8 +187,10 @@ async function oneCase(browser, [width, height], tier, variant) {
     if (seen.notes === 0) failures.push("aucune note montrée");
     if (seen.nucleusHidden) failures.push("une note cache le noyau");
     if (seen.overTabs) failures.push("une note cache la barre des onglets");
-    for (const part of ["slideShown", "tableShown", "captionShown", "legendShown"]) {
-      if (!seen[part]) failures.push(`${part} : coupé par le bas de l'écran`);
+    if (!legendTapped) failures.push("le « ? » de la légende est absent : rien à ouvrir");
+    for (const [part, needed] of Object.entries(expected(tier, variant))) {
+      if (seen[part] === false) failures.push(`${part} : coupé par le bas de l'écran`);
+      if (needed && seen[part] === null) failures.push(`${part} : absent de la page`);
     }
     return { name, note, failures };
   } finally {
@@ -182,8 +206,8 @@ async function main() {
     for (const size of SIZES) {
       for (const tier of TIERS) {
         for (const variant of VARIANTS) {
-          // Le tableau et le menu n'existent qu'à leur palier (ADR 0137) : à 0, rien à essayer.
-          if (tier === 0 && variant !== "repos" && variant !== "legende") continue;
+          // Au palier 0, ni tableau, ni menu, ni « ? » (ADR 0137) : seul le repos s'essaie.
+          if (tier === 0 && variant !== "repos") continue;
           const result = await oneCase(browser, size, tier, variant);
           if (result.failures.length > 0) failed += 1;
           console.log(

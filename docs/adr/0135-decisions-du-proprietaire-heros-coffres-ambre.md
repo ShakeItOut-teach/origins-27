@@ -246,8 +246,9 @@ au palier 4. Les textes de l'écran (noms des héros, raretés, places) attenden
 
 Mesuré avec le moteur (400 joueurs, tirages réels de `openHeroChests`), pour 172 coffres en
 27 jours (10 d'arrivée + 6 par jour). La mesure se refait par `heroChances(400, 172)`
-(`packages/bots/src/hero-chances.ts`) ; son test garde les deux premières lignes et les plafonds
-du Légendaire et du Mythique.
+(`packages/bots/src/hero-chances.ts`) ; son test (`hero-chances.test.ts`) garde les deux premières
+lignes (Commun et Peu commun à 100 %), un Légendaire ou mieux pour chacun, le Mythique entre 35 et
+65 % et le Rare plus courant que l'Épique ; le joueur qui fait tout se mesure dans `human.test.ts`.
 
 | Rareté     | A au moins un héros en fin de saison  | Coffres en moyenne pour le premier |
 | ---------- | ------------------------------------- | ---------------------------------- |
