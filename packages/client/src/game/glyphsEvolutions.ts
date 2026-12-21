@@ -216,7 +216,7 @@ export const EVOLUTION_GLYPHS: Readonly<Record<EvolutionId, readonly Layer[]>> =
     stroke("M2 22l4 2M2 30l4-2M46 22l-4 2M46 30l-4-2", 1.3),
   ],
 
-  // Rempart : le héros défensif tient plus longtemps. La muraille crénelée, et la bannière
+  // Ténacité : le héros défensif tient plus longtemps. La muraille crénelée, et la bannière
   // plantée au sommet.
   rampart: [
     body("M5 44V18h6.5v5h4v-5h6.5v5h4v-5h6.5v5h4v-5h6.5V44z", {

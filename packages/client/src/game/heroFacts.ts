@@ -30,7 +30,7 @@ import type { RevealSummary } from "./heroReveal";
 import { bonusText, chancePercent, heroName, rarityName, slotFits } from "./heroView";
 import { signedPercent } from "./researchTree";
 import { statFact } from "./statFacts";
-import { fillText, formatAway, formatCount, translate } from "./text";
+import { fillText, formatAway, formatCount, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 
@@ -163,7 +163,10 @@ export function chanceFacts(lang: Lang, hero: HeroId): Fact[] {
 /** Les héros trouvés, sur tous : la porte de la collection. */
 export function collectionFact(lang: Lang, found: number, all: number): Fact {
   return {
-    label: fillText(t(lang, "hero.collectionCount"), { n: found, max: all }),
+    label: fillText(t(lang, `hero.collectionCount.${pluralForm(found, lang)}`), {
+      n: found,
+      max: all,
+    }),
     parts: [{ icon: line("heroes"), text: countOf(lang, found, all) }],
   };
 }
@@ -222,10 +225,18 @@ export function guaranteedFacts(lang: Lang, heroes: Heroes): Fact[] {
   return [uncommon, legendary];
 }
 
+/**
+ * Le nom lu d'un nombre de coffres, écrit pour ce nombre (G-35) : le chiffre vient des données,
+ * jamais du texte (B-24).
+ */
+export function chestsLabel(lang: Lang, key: "hero.taskChest" | "hero.tasksBonus", n: number) {
+  return fillText(translate(lang, `${key}.${pluralForm(n, lang)}`), { n: formatCount(n, lang) });
+}
+
 /** Le coffre que donne une quête du jour. */
 export function taskChestFact(lang: Lang): Fact {
   return {
-    label: t(lang, "hero.taskChest"),
+    label: chestsLabel(lang, "hero.taskChest", HEROES.daily.perQuest),
     parts: [{ icon: line("chest"), text: formatCount(HEROES.daily.perQuest, lang) }],
   };
 }
@@ -238,7 +249,7 @@ export function takenFact(lang: Lang): Fact {
 /** Le coffre de plus : les quêtes faites sur toutes, puis un coffre de plus. */
 export function bonusChestFact(lang: Lang, done: number, all: number): Fact {
   return {
-    label: t(lang, "hero.tasksBonus"),
+    label: chestsLabel(lang, "hero.tasksBonus", HEROES.daily.allDone),
     parts: [
       { icon: line("done"), text: countOf(lang, done, all) },
       { icon: line("next") },

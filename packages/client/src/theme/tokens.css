@@ -160,10 +160,11 @@
   /* La planche noire s’assombrit vers son bord, comme sous l’objectif. */
   --plate-shade: inset 0 0 40px 10px rgba(0, 0, 0, 0.55);
   /* Les coins : arrondis pour un panneau, une étiquette ; en pilule pour un bouton ou une pastille ;
-     plus larges en haut d'une fiche qui monte. */
+     plus larges en haut d'une fiche qui monte ; en rond pour un bouton icône ou un médaillon. */
   --radius: 12px;
   --radius-pill: 999px;
   --radius-sheet: 26px;
+  --radius-round: 50%;
   --touch: 48px;
   /* Le grain du papier n'existe plus (ADR 0138) : vide, pour les feuilles de la lame (lot 1). */
   --paper-grain: none;

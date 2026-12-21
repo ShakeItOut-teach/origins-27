@@ -57,7 +57,10 @@ export const frCut = {
   "cut.fore.empty": "Aucune cellule",
   "cut.fore.justEnough": "Juste assez",
   "cut.fore.worst": "Assez au pire",
-  "cut.fore.missing": "Il vous manque {n} d’attaque, soit +{k} {troop}.",
+  "cut.fore.missing.one":
+    "Il vous manque {n} d’attaque, soit une cellule «\u00a0{troop}\u00a0» de plus.",
+  "cut.fore.missing.other":
+    "Il vous manque {n} d’attaque, soit {k} cellules «\u00a0{troop}\u00a0» de plus.",
   "cut.fore.add": "Ajouter",
   "cut.fore.short":
     "Toutes vos cellules filles n’y suffisent pas encore : faites-en naître à la Pouponnière.",

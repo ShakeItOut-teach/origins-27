@@ -13,6 +13,7 @@ import {
   cellsFact,
   chanceFacts,
   chestsFact,
+  chestsLabel,
   collectionFact,
   devourFact,
   guaranteedFacts,
@@ -162,5 +163,18 @@ describe("la légende des héros : chaque icône vue, une fois, rien d'avance (F
     const early = sheetLegend("fr", opened(0).state, hero, "hero", null).map((entry) => entry.id);
     expect(early).not.toContain("amber");
     expect(early).not.toContain("devour");
+  });
+
+  it("le nombre de coffres et de héros : la phrase suit le nombre, lu dans les données (G-35, B-24)", () => {
+    expect(chestsLabel("fr", "hero.taskChest", 1)).toBe("Un coffre de héros");
+    expect(chestsLabel("fr", "hero.taskChest", 2)).toBe("2 coffres de héros");
+    expect(chestsLabel("en", "hero.tasksBonus", 3)).toBe("All done: 3 more chests");
+    expect(chestsLabel("en", "hero.taskChest", HEROES.daily.perQuest)).toContain("chest");
+    expect(collectionFact("en", 1, HERO_IDS.length).label).toBe(
+      `1 hero out of ${String(HERO_IDS.length)}`,
+    );
+    expect(collectionFact("en", 2, HERO_IDS.length).label).toBe(
+      `2 heroes out of ${String(HERO_IDS.length)}`,
+    );
   });
 });

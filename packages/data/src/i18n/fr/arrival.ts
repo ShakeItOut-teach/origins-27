@@ -4,8 +4,6 @@
  * des pas mesurés (règle C-17).
  */
 export const frArrival = {
-  "arrival.goal": "L’objectif",
-  "arrival.title": "Sortir de l’eau, devenir l’APEX",
   "arrival.apexAlt": "Un APEX sur la terre ferme",
   "arrival.levelFact": "Tous vos organites au niveau {n}",
   "arrival.daysFact": "Une saison de {n} jours",

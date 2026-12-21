@@ -146,7 +146,7 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   devour: "legend.devour",
   done: "legend.done",
   next: "legend.next",
-  list: "legend.list",
+  list: "hero.chances",
   time: "legend.time",
   boost: "legend.boost",
   rank: "legend.rank",

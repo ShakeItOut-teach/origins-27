@@ -47,4 +47,17 @@ describe("la charte dans le code du client (docs/identite/charte.md, partie 13)"
       .map(({ path }) => path.replaceAll("\\", "/"));
     expect(found).toEqual(["game/motion.ts"]);
   });
+
+  it("C-15, G-45 : chaque jeton de docs/identite/jetons.json a sa variable dans tokens.css", () => {
+    const sheet = disk.readFileSync(new URL("theme/tokens.css", src), "utf8");
+    const book = JSON.parse(
+      disk.readFileSync(new URL("../../../docs/identite/jetons.json", src), "utf8"),
+    ) as Record<string, { tokens?: { name: string; value: string }[] }>;
+    const tokens = Object.values(book).flatMap((part) => part.tokens ?? []);
+    expect(tokens.some(({ name }) => name === "radius-round")).toBe(true);
+    const missing = tokens
+      .filter(({ name, value }) => !sheet.includes(`--${name}: ${value};`))
+      .map(({ name }) => name);
+    expect(missing).toEqual([]);
+  });
 });

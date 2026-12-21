@@ -107,7 +107,7 @@ function Goal(props: { lang: Lang; titleId: string; onDescend: () => void }) {
   const entries = legend.open ? legendOf(lang, factIcons(facts), t, GOAL_WORDS) : [];
   return (
     <>
-      <p className="arrival-kicker">{t("arrival.goal")}</p>
+      <p className="arrival-kicker">{t("cut.goal")}</p>
       <img
         className="arrival-apex"
         src={apexFigureSrc("tyrannosaur")}
@@ -116,7 +116,7 @@ function Goal(props: { lang: Lang; titleId: string; onDescend: () => void }) {
         height="200"
       />
       <h1 className="arrival-title" id={props.titleId}>
-        {t("arrival.title")}
+        {t("cut.goalTitle")}
       </h1>
       <p className="arrival-facts" data-testid="arrival-facts">
         {facts.map((fact) => (

@@ -4,6 +4,7 @@ import type { TroopId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { cutTargets, CUT_LIMITS } from "./cutTargets";
 import { FORECAST_ICONS, forecastVoice, guardText, missingText } from "./cutText";
+import { translate } from "./text";
 import {
   fightOf,
   justEnough,
@@ -68,13 +69,15 @@ describe("« Juste assez » et ce qui manque", () => {
     expect(justEnough(fight({ known: "none" }), army(5, 5))).toBeNull();
   });
 
-  it("toute l'armée ne suffit pas : rien n'est proposé, et la fiche le dit", () => {
+  it("toutes les cellules filles ne suffisent pas : rien n'est proposé, et la fiche le dit", () => {
     const tough = fight({ known: "exact", value: 100 });
     expect(justEnough(tough, army(2, 2))).toBeNull();
     const missing = shortfall(tough, army(2, 2), army(2, 2));
     expect(missing).toEqual({ need: 87, add: null });
     if (missing === null) throw new Error("rien ne manque");
-    expect(missingText(missing, "fr")).toBe("Toute votre armée n’y suffit pas encore.");
+    expect(missingText(missing, "fr")).toBe(
+      "Toutes vos cellules filles n’y suffisent pas encore : faites-en naître à la Pouponnière.",
+    );
   });
 
   it("ce qui manque : l'attaque, et la façon la plus courte de l'ajouter", () => {
@@ -83,6 +86,14 @@ describe("« Juste assez » et ce qui manque", () => {
     expect(missing?.need).toBe(7);
     expect(missing?.add).toEqual({ troop: STRONG, count: 2 });
     expect(shortfall(exact, army(3, 0), army(4, 4))).toBeNull();
+    // La phrase suit le nombre (G-35) : « une cellule de plus », « 2 cellules de plus ».
+    const name = translate("fr", `troop.${STRONG}.name`);
+    expect(missingText({ need: 7, add: { troop: STRONG, count: 2 } }, "fr")).toBe(
+      `Il vous manque 7 d’attaque, soit 2 cellules «\u00a0${name}\u00a0» de plus.`,
+    );
+    expect(missingText({ need: 3, add: { troop: STRONG, count: 1 } }, "fr")).toBe(
+      `Il vous manque 3 d’attaque, soit une cellule «\u00a0${name}\u00a0» de plus.`,
+    );
   });
 
   it("le groupe choisi devient ce qu'on garde à la maison", () => {

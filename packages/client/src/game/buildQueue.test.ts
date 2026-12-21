@@ -81,7 +81,7 @@ describe("les lignes de la file des chantiers", () => {
     const lines = queueLines(queued(), "fr", ZONE);
     expect(lines.map((line) => line.removeLabel)).toEqual([
       null,
-      "Retirer Mitochondrie niv. 5 de la file : son prix vous est rendu.",
+      "Retirer Mitochondrie, niveau 5, de la file : son prix vous est rendu.",
     ]);
   });
 
@@ -91,7 +91,7 @@ describe("les lignes de la file des chantiers", () => {
     expect(lines[1]?.when[1].label).toMatch(/^Done around /);
     expect(lines[0]?.costs[0]?.label).toMatch(/: 1,200$/);
     expect(lines[1]?.removeLabel).toBe(
-      "Remove Mitochondrion lvl 5 from the queue: its price is given back.",
+      "Remove Mitochondrion, level 5, from the queue: its price is given back.",
     );
   });
 });

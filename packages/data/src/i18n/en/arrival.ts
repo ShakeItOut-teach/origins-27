@@ -4,8 +4,6 @@
  * the measured steps (rule C-17).
  */
 export const enArrival = {
-  "arrival.goal": "The goal",
-  "arrival.title": "Leave the water, become the APEX",
   "arrival.apexAlt": "An APEX on dry land",
   "arrival.levelFact": "All your organelles at level {n}",
   "arrival.daysFact": "A season of {n} days",

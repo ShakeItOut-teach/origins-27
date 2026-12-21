@@ -11,7 +11,7 @@ import type { CutTarget } from "./cutTargets";
 import type { CutTrip } from "./cutTrips";
 import type { Guard, Shortfall, Verdict } from "./targetForecast";
 import { signed as signedFact } from "./facts";
-import { fillText, formatCount, formatDuration, translate } from "./text";
+import { fillText, formatCount, formatDuration, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Un pourcentage écrit en facteur, dans la langue du joueur : 140 → « 1,4 ». */
@@ -165,10 +165,13 @@ export function bubbleVoice(gain: string, verdict: Verdict, lang: Lang): string 
     .replace("{v}", translate(lang, FORECAST_TITLES[verdict]));
 }
 
-/** Ce qui manque : « Il vous manque 6 d'attaque, soit +2 Chasseuse. », ou l'armée ne suffit pas. */
+/**
+ * Ce qui manque : « Il vous manque 6 d'attaque, soit 2 cellules « Chasseuse » de plus. », ou
+ * toutes les cellules filles ne suffisent pas. La phrase suit le nombre (G-35).
+ */
 export function missingText(missing: Shortfall, lang: Lang): string {
   if (missing.add === null) return translate(lang, "cut.fore.short");
-  return translate(lang, "cut.fore.missing")
+  return translate(lang, `cut.fore.missing.${pluralForm(missing.add.count, lang)}`)
     .replace("{n}", formatCount(missing.need, lang))
     .replace("{k}", String(missing.add.count))
     .replace("{troop}", translate(lang, `troop.${missing.add.troop}.name`));

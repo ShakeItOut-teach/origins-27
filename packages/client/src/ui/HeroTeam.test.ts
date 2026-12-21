@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { translate } from "../game/text";
+import { HeroStars } from "./HeroPlate";
 import { HeroSheetBody } from "./HeroSheetBody";
 import { HeroTeam } from "./HeroTeam";
 
@@ -97,5 +98,13 @@ describe("la fiche d'un héros : placer et monter", () => {
     const poor = body(player([DEFENDER], cost - 1), DEFENDER);
     expect(poor).not.toContain('data-testid="hero-level-up"');
     expect(poor).toContain(translate("fr", "hero.amberWhere"));
+  });
+
+  it("les étoiles d'un héros : la phrase suit le nombre (G-35)", () => {
+    const stars = (n: number, lang: "fr" | "en") =>
+      renderToStaticMarkup(createElement(HeroStars, { stars: n, lang }));
+    expect(stars(1, "fr")).toContain('aria-label="1 étoile sur 5"');
+    expect(stars(1, "en")).toContain('aria-label="1 star out of 5"');
+    expect(stars(3, "fr")).toContain('aria-label="3 étoiles sur 5"');
   });
 });

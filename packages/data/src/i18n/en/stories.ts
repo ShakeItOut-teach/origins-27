@@ -107,7 +107,6 @@ export const enStories = {
   "legend.devour": "Devour: a hero keeps part of another’s strength",
   "legend.done": "Done, or taken",
   "legend.next": "Then: at the next level, or after",
-  "legend.list": "What a chest can give",
   "legend.time": "Duration, or time left",
   "legend.boost": "Speed-ups: each one shortens a wait",
   "legend.rank": "Chest rank: the higher it is, the more the chest gives",

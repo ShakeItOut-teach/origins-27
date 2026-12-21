@@ -110,7 +110,6 @@ export const frStories = {
   "legend.devour": "Dévorer\u00A0: un héros garde une part de la force d’un autre",
   "legend.done": "Fait, ou pris",
   "legend.next": "Ensuite\u00A0: au niveau suivant, ou après",
-  "legend.list": "Ce qu’un coffre peut donner",
   "legend.time": "Durée, ou temps qui reste",
   "legend.boost": "Accélérateurs\u00A0: chacun raccourcit une attente",
   "legend.rank": "Rang du coffre\u00A0: plus il est haut, plus le coffre donne",

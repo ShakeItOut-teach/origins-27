@@ -87,15 +87,15 @@ describe("la file des constructions", () => {
     const html = shown(queued());
     expect(html.match(/<button/g)).toHaveLength(1);
     expect(html).toMatch(
-      /aria-label="Retirer Mitochondrie niv\. 5 de la file\s:\sson prix vous est rendu\."/u,
+      /aria-label="Retirer Mitochondrie, niveau 5, de la file\s:\sson prix vous est rendu\."/u,
     );
     expect(html).toContain('data-icon="remove"');
   });
 
   it("se lit en anglais", () => {
     const html = shown(queued(), "en");
-    expect(html).toContain('aria-label="Construction queue"');
-    expect(html).toContain("Remove Mitochondrion lvl 5 from the queue");
+    expect(html).toContain('aria-label="Worksite queue"');
+    expect(html).toContain("Remove Mitochondrion, level 5, from the queue");
     expect(html).toContain('aria-label="Done around ');
   });
 

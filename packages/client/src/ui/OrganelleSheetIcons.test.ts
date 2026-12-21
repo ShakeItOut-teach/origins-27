@@ -63,7 +63,7 @@ describe("la fiche d'un organite en icônes (G-60)", () => {
     expect(html).toContain('data-icon="build"');
     expect(html).toContain('data-icon="time"');
     expect(html).toContain('data-icon="clock"');
-    expect(html).toContain('aria-label="En construction, encore 24 min"');
+    expect(html).toContain('aria-label="Chantier en cours, encore 24 min"');
     expect(html).toMatch(/aria-label="Fin vers \d\d:\d\d"/);
     const text = seen(html.replace(/<button[\s\S]*<\/button>/, ""));
     expect(text).not.toMatch(/[A-Za-zÀ-ÿ]{4,}/);
