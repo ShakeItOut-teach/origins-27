@@ -52,7 +52,12 @@ export function waterHandlers(
   });
   return {
     down: (event) => {
-      if (event.button !== 0 || !onWater(event.target)) return;
+      // Un autre bouton (le clic droit, avant son menu contextuel) efface l'appui d'avant.
+      if (event.button !== 0) {
+        hold.up();
+        return;
+      }
+      if (!onWater(event.target)) return;
       at = { x: event.clientX, y: event.clientY };
       hold.down(event.clientX, event.clientY);
     },

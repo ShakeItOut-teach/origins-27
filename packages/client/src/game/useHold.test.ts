@@ -107,4 +107,13 @@ describe("l'appui long du noyau ouvre son menu (ADR 0150)", () => {
     handlers.onContextMenu(event);
     expect(opened).toEqual([trigger, trigger]);
   });
+
+  it("un appui long resté sans doigt levé n'avale pas le clic droit suivant", () => {
+    const { handlers, trigger, opened, pointer, event, fire } = harness();
+    handlers.onPointerDown(pointer());
+    fire();
+    handlers.onPointerDown(pointer(2));
+    handlers.onContextMenu(event);
+    expect(opened).toEqual([trigger, trigger]);
+  });
 });

@@ -96,6 +96,15 @@ describe("l'appui long sur l'eau de la coupe (ADR 0143)", () => {
     second.fire();
     expect(second.chosen).toHaveLength(1);
   });
+
+  it("un appui long resté sans doigt levé n'avale pas le clic droit suivant", () => {
+    const { handlers, chosen, pointer, fire } = harness();
+    handlers.down(pointer());
+    fire();
+    handlers.down(pointer(water, 2));
+    expect(handlers.menu(pointer(water, 2))).toBe(true);
+    expect(chosen).toHaveLength(2);
+  });
 });
 
 describe("le point touché, relatif au coin de la coupe", () => {

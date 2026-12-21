@@ -47,7 +47,11 @@ export function holdHandlers(
   });
   return {
     onPointerDown: (event) => {
-      if (event.button !== 0) return;
+      // Un autre bouton (le clic droit, avant son menu contextuel) efface l'appui d'avant.
+      if (event.button !== 0) {
+        press.up();
+        return;
+      }
       trigger = event.currentTarget;
       press.down(event.clientX, event.clientY);
     },
