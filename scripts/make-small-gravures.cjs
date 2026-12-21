@@ -1,5 +1,6 @@
 // Fabrique les petites copies des gravures, pour qu'un écran ne charge pas plus grand qu'il ne
-// montre : le médaillon d'un héros (48 à 67 points, 160 px de large suffisent en DPR 2) dans
+// montre : le médaillon d'un héros (40 points, `.hero-medal` de Heroes.css ; 120 px de large
+// suffisent jusqu'à un écran de densité 3) dans
 // `public/heros/medaillon/`, et l'APEX de l'arrivée en 640 px de large (320 points au téléphone)
 // dans `public/apex/640/`. Les grandes gravures restent pour les planches.
 // Aucune bibliothèque : le navigateur sans fenêtre de la vidéo fait le dessin, comme
@@ -15,7 +16,7 @@ const QUALITY = 0.86;
 const heroes = fs
   .readdirSync(path.join(PUBLIC, "heros"))
   .filter((name) => name.startsWith("heros-") && name.endsWith(".webp"))
-  .map((name) => ({ from: `heros/${name}`, to: `heros/medaillon/${name}`, width: 160 }));
+  .map((name) => ({ from: `heros/${name}`, to: `heros/medaillon/${name}`, width: 120 }));
 const JOBS = [
   ...heroes,
   { from: "apex/tyrannosaur.webp", to: "apex/640/tyrannosaur.webp", width: 640 },
