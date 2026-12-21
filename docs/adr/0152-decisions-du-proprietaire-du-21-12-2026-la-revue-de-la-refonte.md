@@ -288,13 +288,48 @@ geste et de l'écrire dans la charte comme une règle. » :
     `ui/CellStage.tsx`, `game/slideLook.ts`). G-19 reste vraie : une ligne explique l'appui long
     tant qu'il n'a pas servi, et le clavier y mène aussi.
 
+15. **Pendant un chantier, le minuteur et la file ne font qu'une pastille.** La question posée au
+    propriétaire le 21/12/2026, mot pour mot : « Je réunis le minuteur et la file en une seule
+    pastille pendant le chantier ? » Sa réponse, mot pour mot : « Oui ». Un organite en chantier
+    dont d'autres niveaux attendent porte une seule pastille : le minuteur (« 12 min »), le point
+    d'imprimerie « · » (G-03), puis l'icône de la file à 20 px (G-05) et leur nombre, le point et la
+    file en texte doux (`ui/SlotMarks.tsx`, `ui/SlotMarks.css`). Au repos, la file seule reste à
+    sa place, et le niveau détouré sur l'organite (décision 13). Le lecteur d'écran dit le nom, le
+    niveau, le temps qui reste, puis la file (« Noyau, niveau 3, fini dans 12 min, 1 en file ») ;
+    le temps qui reste n'y était pas encore. La légende du « ? » nomme déjà l'icône de la file : elle
+    ne change pas (G-60).
+    Mesurée sur la lame (une case de 40 px dans les essais, 47 px au téléphone de 375 px pendant
+    un chantier), la pastille réunie fait 88 px de long : à cheval sous la case, à la place du
+    minuteur seul, elle toucherait l'anneau des deux voisins de rangée. Elle va donc dans l'eau,
+    entre l'organite et la cellule, et sa forme suit cette eau (`ui/SlideLayer.css`) :
+    - sur la rangée du haut, en long, un cran sous l'organite ; sur celle du bas, en long, au-dessus
+      de lui, au-dessus aussi de la file d'un voisin de rangée ; centrée sous l'organite, alignée
+      sur le bord extérieur de sa case au bout d'une rangée, en biais vers la cellule aux coins du
+      haut ;
+    - sur une colonne de côté et aux coins du bas, en hauteur (le minuteur dessus, la file
+      dessous, les coins arrondis de `--radius`), à la place de la file au repos (un cran plus
+      haut à un coin du bas, pour laisser la file du voisin de rangée), contre la case, vers la
+      cellule : à côté d'une colonne, l'eau est haute et étroite, et une pastille longue
+      couvrirait la cellule.
+
+    Dans quelques coins de la lame, la file d'un voisin occupe déjà cette eau : sous la rangée du
+    haut, la case de la colonne de côté juste dessous ; au-dessus de la rangée du bas, la case
+    au-dessus du coin et le coin ; au-dessus d'un coin du bas, ce coin. Si ce voisin a une file,
+    la pastille se sépare en deux, comme avant : le minuteur à cheval sous la case, la file à sa
+    place de chantier (`crowding`, `game/slideLayout.ts`). `ui/Slide.test.ts` calcule chaque
+    case par les formules de la feuille : la pastille réunie ne touche ni un anneau, ni un niveau,
+    ni la file d'un voisin, ni le bord de la lame, et ne se sépare que pour un voisin qu'elle
+    toucherait vraiment. Le Noyau a le même cas : sa pastille réunie se pose à côté de son niveau,
+    au milieu du médaillon, et la file ne se pose plus au-dessus de lui pendant son chantier.
+
 ## Ce qui change dans les documents
 
 - `docs/identite/charte.md` : G-05 nomme les tailles de la carte (décision 3) ; G-10 cite la ligne
   d'un récit (décision 5) ; G-30 nomme le halo du chapeau du coffre champignon (décision 10) ;
   G-54 a son exception pour ce même halo (décision 11). G-06 a son exception pour la lame pendant un
   chantier, et G-07 dit que le minuteur y prend la place du niveau (décision 12). G-06 a une
-  troisième exception : sur la lame, le niveau détouré, sans pilule (décision 13).
+  troisième exception : sur la lame, le niveau détouré, sans pilule (décision 13). G-07 dit que,
+  pendant un chantier, le minuteur et la file ne font qu'une pastille (décision 15).
 - `docs/adr/0150-decisions-du-proprietaire-l-appui-long-sur-la-lame.md` : la phrase de l'appui long, renvoi ici (décision 14).
 - `packages/bots/mondes/saison.ts` : ses commentaires disent qu'une saison qui ne finit jamais est
   arrêtée par la limite du travail `mondes` de la CI (décision 11).
