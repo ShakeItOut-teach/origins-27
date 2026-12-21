@@ -144,10 +144,12 @@ export function seasonDatesIn(world: World): void {
       played = playWorld(world);
     }, WORLD_TIMEOUT_MS);
 
-    it("le présent a tout au rang 20 au jour 23, à un jour près : « Garde le jour 23 » (ADR 0141)", () => {
+    it("le présent a tout au rang 20 au jour 23, à un jour près : « Garde le jour 23 » (ADR 0141), le jour 25 au pire", () => {
       const { present } = seasons();
       expect(allMaxed(present.report)).toBeGreaterThanOrEqual(22);
-      expect(allMaxed(present.report)).toBeLessThanOrEqual(24);
+      // Jamais après le jour 25, et un monde sur huit au plus au jour 25 (`equilibre.test.ts`) :
+      // « D » (propriétaire, 21/12/2026, ADR 0145, complément « le monde 88 »).
+      expect(allMaxed(present.report)).toBeLessThanOrEqual(25);
       expect(present.report.milestones["sortie des eaux"]).toBeLessThanOrEqual(27);
       expect(present.place).toBeGreaterThanOrEqual(1);
       expect(present.place).toBeLessThanOrEqual(50);

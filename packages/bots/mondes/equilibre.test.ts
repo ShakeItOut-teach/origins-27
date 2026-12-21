@@ -27,6 +27,15 @@ describe("l'équilibre en médiane sur les huit mondes (ADR 0145)", () => {
     expect(median(shares)).toBeLessThanOrEqual(10);
   });
 
+  it("le présent a tout au rang 20 au jour 24 au plus tard, sauf dans un monde sur huit au plus, au jour 25", () => {
+    // La borne de l'ADR 0141 (« Garde le jour 23 », à un jour près) tient dans sept mondes sur
+    // huit ; le huitième peut finir au jour 25, jamais après (`saison.ts`) : « D »
+    // (propriétaire, 21/12/2026, ADR 0145, complément « le monde 88 »).
+    const late = seasons.filter(({ present }) => (present.maxed ?? SEASON_DAYS + 1) > 24);
+    expect(late.length).toBeLessThanOrEqual(1);
+    for (const { present } of late) expect(present.maxed).toBe(25);
+  });
+
   it("à présence égale, six pillages par jour finissent devant aucun (ADR 0080)", () => {
     // Au moins au même rang : quand les deux finissent premiers, le rang sature (six mondes sur
     // huit) et un rang strictement meilleur n'est plus exigé, avec au moins 25 % de puissance en

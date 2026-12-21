@@ -4673,3 +4673,11 @@ réglages essayés, un ou deux chiffres à la fois (échecs des fourchettes des 
 **Ce qui reste.** Aucun réglage d'un seul chiffre ne fait tout passer : les dates bougent d'un
 jour d'un monde à l'autre au moindre réglage. Trois réglages proposés au propriétaire (ADR 0145),
 recommandé : le prix des recherches à ×1,49, à compléter par un second réglage pour le pilleur.
+
+**Décision du propriétaire, 21/12/2026** (question citée mot pour mot dans l'ADR 0145, complément
+« le monde 88 » : (a) recherches ×1,49, (b) recherches plus longues, (c) 400 sucres et 550
+briques, (d) ne rien changer et accepter qu'un monde sur huit finisse au jour 25 ; recommandé :
+(d)). Sa réponse : « D ». Aucun chiffre ne change. La borne des huit mondes pour le joueur présent
+devient : jour 24 au plus tard dans sept mondes au moins, un monde au plus au jour 25, jamais
+après (`packages/bots/mondes/saison.ts`, `packages/bots/mondes/equilibre.test.ts`). Le monde 27
+de `pnpm check` garde jour 22 à 24.

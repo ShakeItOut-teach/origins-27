@@ -282,8 +282,8 @@ le 20/12/2026 : « Oui j'accepte ». Les bornes des tests (`packages/bots/src/hu
   550 sucres et Courant porteur au-delà de la limite »), voir le complément « Courant porteur
   au-delà de la limite, la zone 3 à 550 », plus bas. Reste à valider : **le plancher de la part
   des héros sur les trajets, −90 %**, un chiffre de l'agent `equilibrage`.
-- **Le monde 88** : le joueur présent y finit au jour 25 (borne : 24). Trois réglages mesurés, à
-  choisir par le propriétaire : même complément.
+- **Le monde 88** : tranché le 21/12/2026 (« D ») : aucun chiffre ne change, un monde sur huit
+  peut finir au jour 25. Voir le complément « le monde 88 », plus bas.
 
 ## Complément du 21/12/2026 : les rangs 13 à 20 reviennent à ×1,26 (T1-2)
 
@@ -544,11 +544,9 @@ Risque : un joueur assidu avec un héros de mouvement fort récolte et pille plu
 saison (un trajet de 10 minutes au plancher en dure 1 à −90 %). L'énergie et le repos des rivaux
 bornent toujours le nombre de sorties.
 
-**Le monde 88** reste rouge (`pnpm test:mondes`, 27 sur 28) : cause et trois réglages mesurés
-dans le complément suivant, à choisir par le propriétaire. Aucun chiffre ni aucune borne n'a
-changé pour lui.
+**Le monde 88** : cause, réglages mesurés et décision du propriétaire dans le complément suivant.
 
-## Complément du 21/12/2026 : le monde 88, trois réglages à choisir (rien n'est appliqué)
+## Complément du 21/12/2026 : le monde 88, aucun chiffre ne change (décision du propriétaire)
 
 **Ce qui échoue.** `pnpm test:mondes` (21/12/2026, après Courant porteur) : 27 tests sur 28. Dans
 le monde 88 (graine 8, place 17), le joueur présent a tout au rang 20 au **jour 25** ; la borne
@@ -578,13 +576,37 @@ propriétaire (jours où tout est au rang 20, mondes 11, 22, 33, 44, 55, 66, 77,
 
 (« — » : jamais tout au rang 20, compté comme après la saison.)
 
-**La recommandation de l'agent `equilibrage` : le réglage 1**, mais il ne suffit pas seul. C'est le
+**La recommandation de l'agent `equilibrage`, avant la question au propriétaire : le réglage 1**, mais il ne suffit pas seul. C'est le
 seul qui suit la règle du propriétaire « Ne jamais bloquer qui a les ressources » (les recherches
 coûtent un peu moins, personne n'attend plus longtemps) et met la médiane du joueur présent au
 jour 23, l'objectif. Le 2 fait attendre plus longtemps chaque recherche ; le 3 vise la cause (le
 sucre qui dort paie les recherches à la place des briques) et resserre les huit mondes sur deux
 jours, mais avance tout le monde d'un jour. Quel que soit le choix, un second réglage sera à
-mesurer pour le pilleur. Aucun chiffre ni aucune borne n'a changé : le propriétaire choisit avant.
+mesurer pour le pilleur.
+
+**Décision du propriétaire** (21/12/2026). La question posée, mot pour mot :
+
+> « 3. Le monde où le joueur assidu finit au jour 25. L'agent a essayé 14 réglages. Aucun ne règle
+> ce monde sans en dérégler un autre. Les trois meilleurs : (a) Recherches un peu moins chères
+> (×1,49 par niveau au lieu de ×1,50). Personne n'attend plus. Mais dans un autre monde, le
+> pilleur sort des eaux un jour trop tôt, et il faudrait un second réglage. (b) Recherches un peu
+> plus longues. Tout le monde attend plus, et un récolteur finit trop tôt ailleurs. (c) Prix de
+> départ des recherches changé (400 sucres et 550 briques au lieu de 300 et 600). Les 8 mondes se
+> resserrent entre les jours 22 et 24. Mais deux récolteurs finissent trop tôt, et une lignée
+> gagne tout dans un monde. (d) Ne rien changer, et accepter qu'un monde sur huit finisse au jour 25. Je recommande (d), et ce n'est pas pour éviter le travail. En moyenne, le joueur assidu
+> finit au jour 22 ou 23, pile dans l'objectif, et il finit toujours avant la fin de la saison
+> (jour 27). Chaque réglage essayé crée un défaut ailleurs, parfois plus grave (pilleur trop
+> rapide, une lignée qui gagne tout). C'est le même genre d'accord que ta réponse n° 2 (finir
+> entre les jours 25 et 27 pour qui ne pille jamais). »
+
+Sa réponse, mot pour mot : « D ».
+
+**Ce qui est appliqué.** Aucun chiffre de jeu ne change. La borne du joueur présent dans les huit
+mondes (ADR 0141, « Garde le jour 23 », à un jour près) devient : **le jour 24 au plus tard dans
+sept mondes sur huit au moins ; un monde au plus peut finir au jour 25 ; jamais après le jour 25.** Le plancher (jour 22) ne change pas. Deux contrôles :
+`packages/bots/mondes/saison.ts` (chaque monde : jour 22 à 25) et
+`packages/bots/mondes/equilibre.test.ts` (les huit ensemble : au plus un au jour 25). La borne du
+monde 27, jouée à chaque `pnpm check` (`packages/bots/src/human.test.ts`), reste jour 22 à 24.
 
 ## Le piège 15 du livre de règles
 

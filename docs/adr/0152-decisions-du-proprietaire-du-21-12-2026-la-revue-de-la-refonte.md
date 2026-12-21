@@ -107,6 +107,23 @@ geste et de l'écrire dans la charte comme une règle. » :
    héros de mouvement s'applique après le plancher des trajets, avec un plancher à elle (ADR 0145,
    complément « Courant porteur au-delà de la limite, la zone 3 à 550 »).
 
+   **Le monde 88.** Question posée au propriétaire le 21/12/2026, mot pour mot : « 3. Le monde où
+   le joueur assidu finit au jour 25. L'agent a essayé 14 réglages. Aucun ne règle ce monde sans
+   en dérégler un autre. Les trois meilleurs : (a) Recherches un peu moins chères (×1,49 par niveau
+   au lieu de ×1,50). Personne n'attend plus. Mais dans un autre monde, le pilleur sort des eaux un
+   jour trop tôt, et il faudrait un second réglage. (b) Recherches un peu plus longues. Tout le
+   monde attend plus, et un récolteur finit trop tôt ailleurs. (c) Prix de départ des recherches
+   changé (400 sucres et 550 briques au lieu de 300 et 600). Les 8 mondes se resserrent entre les
+   jours 22 et 24. Mais deux récolteurs finissent trop tôt, et une lignée gagne tout dans un
+   monde. (d) Ne rien changer, et accepter qu'un monde sur huit finisse au jour 25. Je recommande
+   (d), et ce n'est pas pour éviter le travail. En moyenne, le joueur assidu finit au jour 22 ou
+   23, pile dans l'objectif, et il finit toujours avant la fin de la saison (jour 27). Chaque
+   réglage essayé crée un défaut ailleurs, parfois plus grave (pilleur trop rapide, une lignée qui
+   gagne tout). C'est le même genre d'accord que ta réponse n° 2 (finir entre les jours 25 et 27
+   pour qui ne pille jamais). » Sa réponse, mot pour mot : « D ». Aucun chiffre de jeu ne change ;
+   dans les huit mondes, un monde au plus peut voir le joueur présent finir au jour 25, jamais
+   après, les autres au jour 24 au plus tard (ADR 0145, complément « le monde 88 »).
+
 2. **Question 7 : l'icône du camp quitte la carte** (points T1-255 et T1-304 de la revue). La règle
    G-01 ne change pas (« jamais une icône au trait posée dans le monde ») : l'écart que l'ADR 0143
    prévoyait (l'icône du camp au coin de l'anneau et sous le nom) est retiré, sans exception
