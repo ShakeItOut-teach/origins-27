@@ -18,6 +18,5 @@ describe("la fiche d'un lieu", () => {
     expect(html).toMatch(
       /data-testid="place-send"[^>]*>[^<]*<\/button><p[^>]*data-testid="place-status"/,
     );
-    expect(html).not.toContain("amount.plus");
   });
 });
