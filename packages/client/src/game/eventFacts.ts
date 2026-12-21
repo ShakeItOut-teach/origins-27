@@ -5,10 +5,9 @@
  */
 import { cellDistance, depthAt, eventCovers, playerCell } from "@o27/core";
 import type { PlayerState, ZoneEvent } from "@o27/core";
-import { fillText } from "./researchTree";
 import { legendOf, factIcons, line } from "./facts";
 import type { Fact, LegendEntry } from "./facts";
-import { formatCountdown, formatDepth, translate } from "./text";
+import { fillText, formatCountdown, formatDepth, translate } from "./text";
 import type { Lang } from "./text";
 
 /** La profondeur de l'événement : la flèche qui descend, les mètres. */

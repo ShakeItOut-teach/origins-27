@@ -1,9 +1,11 @@
 import { createPlayer, openHeroChests } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { HEROES } from "@o27/data";
+import { HEROES, HERO_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { FIRST_STEP, capsuleStep, capsulesLeft } from "./capsuleSteps";
 import type { CapsuleSteps } from "./capsuleSteps";
+import { factIcons, line } from "./facts";
+import { revealFacts } from "./heroFacts";
 import { revealsOf, summaryOf } from "./heroReveal";
 
 /** Ouvre `count` coffres par le moteur, et rend les cartes que l'écran montrera. */
@@ -61,6 +63,56 @@ describe("les capsules montrent ce que le moteur a tiré (ADR 0139)", () => {
     );
     expect(summaryOf(reveals).boosts).toBe(step.state.boosts - player.boosts);
     expect(summaryOf(reveals).boosts).toBeGreaterThan(0);
+  });
+});
+
+/** Une partie dont les coffres d'arrivée sont déjà ouverts : des coffres ordinaires, de tout rang. */
+function afterArrival(seed: number, owned: PlayerState["heroes"]["owned"] = {}): PlayerState {
+  const player = createPlayer(seed, 0, 1000);
+  return {
+    ...player,
+    heroes: { ...player.heroes, arrival: 0, chests: 10, opened: HEROES.arrivalChests, owned },
+  };
+}
+
+describe("hors de l'arrivée, les cartes suivent toujours le moteur", () => {
+  it("des coffres ordinaires : cellules, étoiles et ambre comme dans l'état du moteur", () => {
+    for (let seed = 0; seed < 40; seed++) {
+      const player = afterArrival(seed);
+      const { state, reveals } = open(player, 10);
+      const last = new Map(reveals.map((reveal) => [reveal.hero, reveal]));
+      for (const [hero, reveal] of last) {
+        expect(reveal.gathered, `${hero}, graine ${String(seed)}`).toBe(state.heroes.cells[hero]);
+        expect(reveal.stars).toBe(state.heroes.owned[hero]?.stars ?? 0);
+      }
+      expect(summaryOf(reveals).amber).toBe(state.heroes.amber - player.heroes.amber);
+    }
+  });
+
+  it("un héros déjà à cinq étoiles donne de l'ambre, jamais une étoile de plus", () => {
+    const full = { level: 1, stars: HEROES.maxStars, absorbed: 0 };
+    const owned = Object.fromEntries(HERO_IDS.map((hero) => [hero, full]));
+    let formed = 0;
+    for (let seed = 0; seed < 40; seed++) {
+      const player = afterArrival(seed, owned);
+      const { state, reveals } = open(player, 10);
+      const summary = summaryOf(reveals);
+      expect(summary.stars).toBe(0);
+      expect(summary.amber).toBe(state.heroes.amber - player.heroes.amber);
+      for (const reveal of reveals.filter((one) => one.kind !== "cells")) {
+        expect(reveal.amber).toBeGreaterThan(0);
+        const icons = factIcons(revealFacts("fr", reveal));
+        expect(icons).toContainEqual(line("amber"));
+        expect(icons).not.toContainEqual(line("star"));
+        expect(
+          revealFacts("fr", reveal)
+            .map((fact) => fact.label)
+            .join(" "),
+        ).not.toMatch(/vous rejoint/);
+        if (reveal.kind === "formed") formed++;
+      }
+    }
+    expect(formed).toBeGreaterThan(0);
   });
 });
 

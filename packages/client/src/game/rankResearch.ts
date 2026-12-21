@@ -10,8 +10,7 @@ import type { TroopId } from "@o27/data";
 import { leftHoles } from "./doneAt";
 import { noteGesture } from "./gestures";
 import { shortfalls } from "./missing";
-import { fillText } from "./researchTree";
-import { formatCountdown, translate } from "./text";
+import { fillText, formatCountdown, translate } from "./text";
 import type { Lang } from "./text";
 
 /**

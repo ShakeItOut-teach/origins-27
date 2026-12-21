@@ -8,9 +8,8 @@ import type { OrganelleId, ResourceId } from "@o27/data";
 import { doneAtText } from "./doneAt";
 import { line, organelleIcon } from "./facts";
 import type { Fact } from "./facts";
-import { fillText } from "./researchTree";
 import type { NextStep } from "./slideSteps";
-import { formatAmount, formatDuration, translate } from "./text";
+import { fillText, formatAmount, formatDuration, translate } from "./text";
 import type { Lang } from "./text";
 
 /** L'organite et son niveau : sa gravure, puis le niveau en pilule (G-06). */

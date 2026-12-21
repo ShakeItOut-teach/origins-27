@@ -11,8 +11,7 @@ import { battleRuleNumbers } from "./battleRules";
 import { landWordKey } from "./eventNames";
 import { WALL, factIcons, line, percent, signed, troopIcon } from "./facts";
 import type { Fact, FactIcon, FactLine, FactPart } from "./facts";
-import { fillText } from "./researchTree";
-import { formatAmount, formatCount, formatSigned, translate } from "./text";
+import { fillText, formatAmount, formatCount, formatSigned, localeOf, translate } from "./text";
 import type { Lang } from "./text";
 
 const RESOURCES = ["sugar", "bricks", "proteins"] as const;
@@ -165,7 +164,7 @@ function troopRows(ctx: Ctx, side: BattleSide): DetailTroop[] {
       hasLost: entry.lost > 0,
       strong: entry.strong
         ? fillText(t("story.times"), {
-            n: BALANCE.hunt.strongMultiplier.toLocaleString(ctx.lang === "fr" ? "fr-FR" : "en-GB"),
+            n: BALANCE.hunt.strongMultiplier.toLocaleString(localeOf(ctx.lang)),
           })
         : null,
     };

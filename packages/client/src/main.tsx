@@ -19,6 +19,7 @@ import { keepPinchSettingOn, viewportContent } from "./game/pinch";
 import { keepSoundSettingsOn } from "./game/soundSettings";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
 import { SAVE_KEY, createStore } from "./game/store";
+import { forgetArrival } from "./game/arrival";
 import { sanctionTexts } from "./game/sanction";
 import { stopWhenTooOld } from "./game/tooOld";
 import { initialLang, saveLang } from "./game/text";
@@ -134,6 +135,7 @@ const linkReturn = SERVER !== null && isLinkReturn(address);
 if (linkReturn && bringsCode(address)) {
   // La session va peut-être changer : la partie affichée attend celle du serveur, qui la garde.
   window.localStorage.removeItem(SAVE_KEY);
+  forgetArrival(window.localStorage);
 }
 
 /**
@@ -284,6 +286,7 @@ function Root() {
               // Le choix du joueur : une nouvelle partie, l'ancienne n'est plus montrée ici.
               api.session.startOver();
               window.localStorage.removeItem(SAVE_KEY);
+              forgetArrival(window.localStorage);
               window.location.reload();
             }}
           />
@@ -298,6 +301,7 @@ function Root() {
           onAccountDeleted={() => {
             // Le compte n'existe plus : l'appareil oublie la partie et repart de zéro.
             window.localStorage.removeItem(SAVE_KEY);
+            forgetArrival(window.localStorage);
             window.location.reload();
           }}
           lang={lang}

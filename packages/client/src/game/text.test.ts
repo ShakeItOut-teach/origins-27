@@ -2,7 +2,10 @@ import { LEXICON, en, enScience, fr, frScience } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
 import { MICRO } from "@o27/core";
 import {
+  fillText,
   formatDuration,
+  levelTag,
+  localeOf,
   formatTimer,
   formatOrdinal,
   formatShort,
@@ -13,6 +16,24 @@ import {
   setScience,
   translate,
 } from "./text";
+
+describe("un texte à trous nommés", () => {
+  it("remplit les trous nommés, même répétés", () => {
+    expect(fillText("{n}/{m} · {n}", { n: 2, m: 10 })).toBe("2/10 · 2");
+  });
+});
+
+describe("la locale et le niveau, pris aux textes", () => {
+  it("une langue du jeu donne sa locale", () => {
+    expect(localeOf("fr")).toBe("fr-FR");
+    expect(localeOf("en")).toBe("en-GB");
+  });
+
+  it("un niveau sur le plus haut, en pilule", () => {
+    expect(levelTag("fr", 3, 20)).toBe(fillText(translate("fr", "tree.level"), { n: 3, m: 20 }));
+    expect(levelTag("en", 3, 20)).toContain("3");
+  });
+});
 
 describe("vrais termes ou mots simples", () => {
   afterEach(() => {
@@ -86,7 +107,7 @@ describe("une durée de minuteur", () => {
   });
 });
 
-describe("un minuteur posé sur la lame, qui tient sous son organite (charte F-10)", () => {
+describe("un minuteur posé sur la lame, qui tient sous son organite (règle F-10 d'interface.md)", () => {
   const MIN = 60_000;
   it("une seule unité, arrondie au-dessus, six signes au plus : « 45 s », « 12 min », « 5 h », « 3 j »", () => {
     expect(formatTimer(45_000, "fr")).toBe("45 s");

@@ -12,9 +12,8 @@ import { WALL, line, percent, signed, troopIcon } from "./facts";
 import type { Fact, FactLine, FactPart } from "./facts";
 import type { BattleReport } from "./reportText";
 import { landWordKey } from "./eventNames";
-import { fillText } from "./researchTree";
 import type { Story, StoryHero, StoryStep } from "./story";
-import { formatAmount, formatCount, formatSigned, pluralForm, translate } from "./text";
+import { fillText, formatAmount, formatCount, formatSigned, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 
 const RESOURCES = ["sugar", "bricks", "proteins"] as const;

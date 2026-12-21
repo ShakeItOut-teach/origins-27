@@ -3,8 +3,7 @@
  * « pas de valeur », le « % », la note, les séparateurs) vient de `@o27/data` (règle F-07, charte G-03).
  */
 import type { GameStats } from "./community";
-import { fillText } from "./researchTree";
-import { formatDuration, translate } from "./text";
+import { fillText, formatDuration, translate } from "./text";
 import type { Lang } from "./text";
 
 type FeedbackEntry = GameStats["feedback"]["latest"][number];

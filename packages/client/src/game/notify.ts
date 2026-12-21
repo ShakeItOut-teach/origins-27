@@ -7,7 +7,7 @@
 import { NOTIFY, NOTIFY_KINDS, NOTIFY_UNLOCK } from "@o27/data";
 import type { NotifyKind, TextKey } from "@o27/data";
 import { isRecord } from "./read";
-import { fillText } from "./researchTree";
+import { fillText } from "./text";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 

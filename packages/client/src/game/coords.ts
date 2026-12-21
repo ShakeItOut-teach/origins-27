@@ -5,7 +5,7 @@
  */
 import { depthAt, oceanRadius } from "@o27/core";
 import { zoneNameKey } from "@o27/data";
-import { formatDepth, translate } from "./text";
+import { fillText, formatDepth, translate } from "./text";
 import type { Lang } from "./text";
 
 export interface Spot {
@@ -40,10 +40,11 @@ export function placeLine(lang: Lang, spot: Spot, zone: number): string {
     "{n}",
     formatDepth(depthAt(spot.x, spot.y), lang),
   );
-  return translate(lang, "cut.placeLine")
-    .replace("{z}", translate(lang, zoneNameKey(zone)))
-    .replace("{d}", depth)
-    .replace("{c}", formatCoords(lang, spot));
+  return fillText(translate(lang, "cut.placeLine"), {
+    z: translate(lang, zoneNameKey(zone)),
+    d: depth,
+    c: formatCoords(lang, spot),
+  });
 }
 
 /** Au plus : deux nombres de quatre chiffres, leurs lettres et de quoi les séparer. */
@@ -91,6 +92,6 @@ export function coordsRefusal(lang: Lang, problem: "unreadable" | "outside"): st
 /** À l'écran, sous l'alerte : l'exemple à recopier, ou les distances permises (ADR 0143). */
 export function coordsHint(lang: Lang, problem: "unreadable" | "outside"): string {
   return problem === "outside"
-    ? translate(lang, "label.guardSpan").replace("{a}", "0").replace("{b}", String(oceanRadius()))
+    ? fillText(translate(lang, "label.guardSpan"), { a: 0, b: oceanRadius() })
     : translate(lang, "cut.coordsExample");
 }

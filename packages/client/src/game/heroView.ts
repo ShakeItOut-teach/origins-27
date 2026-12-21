@@ -14,7 +14,7 @@ import {
   STAT_NAME_KEYS,
 } from "@o27/data";
 import type { HeroId, HeroRarity, HeroSlot, StatId } from "@o27/data";
-import { formatCount, translate } from "./text";
+import { fillText, formatCount, localeOf, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Les deux pages de l'onglet Héros (ADR 0139) : l'arrivée (équipe, coffres, quêtes), la collection. */
@@ -45,9 +45,10 @@ export function rarityName(lang: Lang, rarity: HeroRarity): string {
 /** Un bonus en mots : « Attaque +12 % », « Pertes au combat −5 % ». */
 export function bonusText(lang: Lang, stat: StatId, percent: number): string {
   const key = percent < 0 ? "hero.bonusDown" : "hero.bonusUp";
-  return translate(lang, key)
-    .replace("{stat}", translate(lang, STAT_NAME_KEYS[stat]))
-    .replace("{n}", formatCount(Math.abs(percent), lang));
+  return fillText(translate(lang, key), {
+    stat: translate(lang, STAT_NAME_KEYS[stat]),
+    n: formatCount(Math.abs(percent), lang),
+  });
 }
 
 /** La place accepte-t-elle ce héros ? La règle du moteur (`slotAccepts`). */
@@ -101,10 +102,10 @@ export function cellsProgress(
 /** Une chance en millionièmes, écrite en pour cent : « 0,002 », « 1 », « 33,6 ». */
 export function chancePercent(lang: Lang, ppm: number): string {
   const percent = ppm / 10_000;
-  const format = new Intl.NumberFormat(lang === "fr" ? "fr-FR" : "en-GB", {
+  const format = new Intl.NumberFormat(localeOf(lang), {
     maximumSignificantDigits: 3,
   });
-  return translate(lang, "hero.chance").replace("{n}", format.format(percent));
+  return fillText(translate(lang, "hero.chance"), { n: format.format(percent) });
 }
 
 /** Les héros trouvés, sauf celui-ci : ceux qu'il peut dévorer. */

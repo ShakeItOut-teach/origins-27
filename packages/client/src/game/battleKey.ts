@@ -10,8 +10,7 @@ import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { WALL, line, percent, signed, troopIcon } from "./facts";
 import type { Fact, FactPart } from "./facts";
-import { fillText } from "./researchTree";
-import { formatCount, pluralForm } from "./text";
+import { fillText, formatCount, pluralForm } from "./text";
 import type { Lang } from "./text";
 
 export interface BattleKey {

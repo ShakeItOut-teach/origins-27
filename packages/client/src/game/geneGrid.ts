@@ -16,8 +16,7 @@ import {
   chapterDay,
 } from "@o27/data";
 import type { MutationId, Order, TextKey } from "@o27/data";
-import { fillText } from "./researchTree";
-import { formatCount, translate } from "./text";
+import { fillText, formatCount, translate } from "./text";
 import type { Lang } from "./text";
 import { isTierOpen } from "./unlock";
 

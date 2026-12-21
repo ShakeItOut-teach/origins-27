@@ -6,8 +6,7 @@
  */
 import type { CompanionForm, FameApex } from "@o27/core";
 import type { TextKey } from "@o27/data";
-import { fillText } from "./researchTree";
-import { formatCount, formatOrdinal, translate } from "./text";
+import { fillText, formatCount, formatOrdinal, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 import type { MeetingRow, StandingRow, TournamentReply } from "./tournament";
 
@@ -18,8 +17,7 @@ export const FIRST_ROWS = 10;
 
 /** Un nombre et son mot, au singulier ou au pluriel selon la langue (G-35 : jamais « (s) »). */
 function counted(lang: Lang, n: number, one: TextKey, other: TextKey): string {
-  const rule = new Intl.PluralRules(lang === "fr" ? "fr-FR" : "en-GB");
-  return fillText(translate(lang, rule.select(n) === "one" ? one : other), {
+  return fillText(translate(lang, pluralForm(n, lang) === "one" ? one : other), {
     n: formatCount(n, lang),
   });
 }

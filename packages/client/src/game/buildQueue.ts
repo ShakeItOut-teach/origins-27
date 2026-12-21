@@ -9,8 +9,7 @@ import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import { costFacts, doneAtFact, durationFact, organelleFact } from "./cellFacts";
 import type { Fact } from "./facts";
-import { fillText } from "./researchTree";
-import { translate } from "./text";
+import { fillText, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Une ligne de la file, en faits : chacun ses icônes, ses chiffres et sa phrase. */

@@ -9,8 +9,7 @@ import { capacity, ordinaryCapacity, seasonDay } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, RESOURCE_IDS, SEASON_DAYS } from "@o27/data";
 import type { ResourceId } from "@o27/data";
-import { fillText } from "./researchTree";
-import { translate } from "./text";
+import { fillText, translate } from "./text";
 import type { Lang } from "./text";
 
 /** La réserve de cette ressource garde-t-elle, en ce moment, plus que la réserve ordinaire ? */

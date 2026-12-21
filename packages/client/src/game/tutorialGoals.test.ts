@@ -12,7 +12,7 @@ import {
 import type { PlayerState } from "@o27/core";
 import type { Order, TutorialId } from "@o27/data";
 import { ORGANELLE_IDS, TUTORIAL_IDS } from "@o27/data";
-import { tutorialGoal } from "./tutorialGoals";
+import { arrivalChestOpened, tutorialGoal } from "./tutorialGoals";
 
 /**
  * Le but de chaque tuto, lu dans la partie : un cas « atteint » et un cas « pas atteint » par but,
@@ -137,6 +137,16 @@ describe("le but d'un tuto, lu dans la partie", () => {
 
   it("« Espionner » ne se lit pas dans la partie : une sonde perdue le finit par son événement", () => {
     expect(tutorialGoal("Spy", player())).toBeNull();
+  });
+});
+
+describe("le premier coffre d'arrivée ouvert (ADR 0147)", () => {
+  it("une partie neuve : faux ; un coffre ouvert : vrai, et c'est le but du tuto Héros", () => {
+    const born = createPlayer(1, 0, 0);
+    const opened = { ...born, heroes: { ...born.heroes, arrival: born.heroes.arrival - 1 } };
+    expect(arrivalChestOpened(born)).toBe(false);
+    expect(arrivalChestOpened(opened)).toBe(true);
+    expect(tutorialGoal("Heroes", opened)).toBe(true);
   });
 });
 

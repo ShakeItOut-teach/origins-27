@@ -2,14 +2,16 @@ import { createPlayer } from "@o27/core";
 import { BALANCE, GESTURES, HEROES, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
-  ARRIVAL_KEY,
+  ARRIVAL_STEPS_KEY,
+  forgetArrival,
   needsArrival,
   newSteps,
   playPace,
-  readArrival,
-  saveArrival,
+  readArrivalSteps,
+  saveArrivalSteps,
   stepGesture,
 } from "./arrival";
+import { TABS_MET_KEY } from "./tabsMet";
 import { birthDepth, depthText, descentStops, goalFacts, screenPace } from "./arrivalScreen";
 
 const fresh = createPlayer(1, 1_800_000_000_000, 1_800_000_000_000, { worldSeed: 10, slot: 4 });
@@ -108,10 +110,28 @@ describe("chaque pas de l'arrivée se mesure (C-17)", () => {
 
   it("la mémoire de l'arrivée se garde et se relit ; illisible, rien à compter", () => {
     const store = shelf();
-    saveArrival(store, { bornAt: 5, counted: ["Cell", "Chests"] });
-    expect(readArrival(store)).toEqual({ bornAt: 5, counted: ["Chests", "Cell"] });
-    expect(readArrival(shelf("{abîmé"))).toEqual({ bornAt: null, counted: [] });
-    expect(readArrival(shelf("3"))).toEqual({ bornAt: null, counted: [] });
-    expect(ARRIVAL_KEY).toBe("o27.arrivee.v1");
+    saveArrivalSteps(store, { bornAt: 5, counted: ["Cell", "Chests"] });
+    expect(readArrivalSteps(store)).toEqual({ bornAt: 5, counted: ["Chests", "Cell"] });
+    expect(readArrivalSteps(shelf("{abîmé"))).toEqual({ bornAt: null, counted: [] });
+    expect(readArrivalSteps(shelf("3"))).toEqual({ bornAt: null, counted: [] });
+    expect(readArrivalSteps(null)).toEqual({ bornAt: null, counted: [] });
+    expect(ARRIVAL_STEPS_KEY).toBe("o27.arrivee.v1");
+  });
+
+  it("la partie change : l'appareil oublie l'arrivée et les onglets vus, rien d'autre", () => {
+    const data = new Map([
+      [ARRIVAL_STEPS_KEY, "{}"],
+      [TABS_MET_KEY, "[]"],
+      ["o27.partie-locale.v1", "x"],
+    ]);
+    forgetArrival({ removeItem: (key) => data.delete(key) });
+    expect([...data.keys()]).toEqual(["o27.partie-locale.v1"]);
+    expect(() => {
+      forgetArrival({
+        removeItem: () => {
+          throw new Error("bloqué");
+        },
+      });
+    }).not.toThrow();
   });
 });

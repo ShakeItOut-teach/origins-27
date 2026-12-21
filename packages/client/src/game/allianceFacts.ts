@@ -10,8 +10,7 @@ import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { factIcons, legendOf, line } from "./facts";
 import type { Fact, LegendEntry } from "./facts";
-import { fillText } from "./researchTree";
-import { translate } from "./text";
+import { fillText, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Un chiffre et sa phrase : « Crédits d'alliance : 40 ». */

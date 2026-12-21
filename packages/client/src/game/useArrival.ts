@@ -1,13 +1,14 @@
 /**
  * L'arrivée branchée sur l'écran (ADR 0147) : les onglets qui apparaissent un à un, et la mesure
- * de chaque pas après la naissance (C-17). Tout ce qui décide est dans `arrival.ts` et
- * `tabsMet.ts`, testé ; ce hook lit et garde ce que retient l'appareil.
+ * de chaque pas après la naissance (C-17). Ce qui décide est dans `arrival.ts`, `tabsMet.ts` et
+ * `tutorialGoals.ts` (le premier coffre ouvert), testé ; ce hook lit et garde ce que retient
+ * l'appareil.
  */
 import type { PlayerState } from "@o27/core";
-import { HEROES } from "@o27/data";
 import type { PigmentId } from "@o27/data";
 import { useEffect, useRef, useState } from "react";
-import { PLAY_STEPS, needsArrival, newSteps, readArrival, saveArrival } from "./arrival";
+import { PLAY_STEPS, needsArrival, newSteps, readArrivalSteps, saveArrivalSteps } from "./arrival";
+import { deviceShelf } from "./autoHarvestNotice";
 import { noteGesture } from "./gestures";
 import { nearestPigment, takePigment } from "./pigment";
 import type { GameStore } from "./store";
@@ -16,6 +17,7 @@ import { HOMES } from "./tabs";
 import type { Rubric, Tab } from "./tabs";
 import { tutorialOf } from "./tutorial";
 import type { Running } from "./tutorial";
+import { arrivalChestOpened } from "./tutorialGoals";
 import { tutorialTabs } from "./tutorialMarks";
 
 export interface ArrivalInput {
@@ -45,6 +47,22 @@ export interface ArrivalView {
   readonly born: (pigment: PigmentId) => void;
 }
 
+/**
+ * La barre et l'onglet nouveau : tant que les onglets vus ne sont pas lus (`met` à null), tous les
+ * onglets ouverts ; ensuite, ceux vus et le seul nouveau, les Héros seuls tant que le premier
+ * coffre d'arrivée est fermé. `need` : les onglets où mène le tuto en cours.
+ */
+export function arrivalTabs(
+  open: readonly Tab[],
+  met: readonly Tab[] | null,
+  state: Pick<PlayerState, "heroes">,
+  need: readonly Tab[] = [],
+): { readonly bar: readonly Tab[]; readonly fresh: Tab | null } {
+  if (met === null) return { bar: open, fresh: null };
+  const hold = !arrivalChestOpened(state);
+  return { bar: shownTabs(open, met, hold, need), fresh: newTab(open, met, hold) };
+}
+
 export function useArrival(input: ArrivalInput): ArrivalView {
   const { state, store, open } = input;
   const ready = store.isReady();
@@ -55,20 +73,20 @@ export function useArrival(input: ArrivalInput): ArrivalView {
   const here = covered ? null : input.here;
   const [met, setMet] = useState<readonly Tab[] | null>(null);
   // La mémoire de l'arrivée se lit une seule fois, au premier rendu (F-16).
-  const [remembered] = useState(() => readArrival(window.localStorage));
+  const [remembered] = useState(() => readArrivalSteps(deviceShelf()));
   const memory = useRef(remembered);
 
   // Les onglets vus se lisent une fois la partie arrivée : une partie neuve n'en a vu aucun.
   useEffect(() => {
     if (!ready || met !== null) return;
-    setMet(readTabsMet(window.localStorage, open, needsArrival(state)));
+    setMet(readTabsMet(deviceShelf(), open, needsArrival(state)));
   }, [ready, met, open, state]);
 
   // L'onglet ouvert rejoint ceux qu'on a vus.
   useEffect(() => {
     if (met === null || here === null || met.includes(here)) return;
     const next = meet(met, here);
-    saveTabsMet(window.localStorage, next);
+    saveTabsMet(deviceShelf(), next);
     setMet(next);
   }, [met, here]);
 
@@ -78,31 +96,28 @@ export function useArrival(input: ArrivalInput): ArrivalView {
     const step = newSteps(memory.current, state);
     if (step.memory === memory.current) return;
     memory.current = step.memory;
-    saveArrival(window.localStorage, step.memory);
+    saveArrivalSteps(deviceShelf(), step.memory);
     for (const gesture of step.gestures) noteGesture(gesture);
   }, [state]);
 
   // Les coffres d'arrivée d'abord : les autres onglets se montrent une fois le premier ouvert.
-  const hold = state.heroes.arrival === HEROES.arrivalChests;
   const suggested = nearestPigment(input.hue);
   return {
     covered,
     newborn,
     suggested,
-    bar: (running) => {
-      if (met === null) return open;
-      return shownTabs(
+    bar: (running) =>
+      arrivalTabs(
         open,
         met,
-        hold,
+        state,
         running === null ? [] : tutorialTabs(tutorialOf(running.id).steps),
-      );
-    },
-    fresh: met === null ? null : newTab(open, met, hold),
+      ).bar,
+    fresh: arrivalTabs(open, met, state).fresh,
     born: (pigment) => {
       takePigment(store.send, pigment, { birth: true, suggested });
       memory.current = { bornAt: state.now, counted: [] };
-      saveArrival(window.localStorage, memory.current);
+      saveArrivalSteps(deviceShelf(), memory.current);
       setCover(false);
       setNewborn(true);
       input.go("heroes", HOMES.heroes);

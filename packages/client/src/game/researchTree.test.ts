@@ -12,7 +12,6 @@ import {
   evolutionBlockReason,
   evolutionEffect,
   evolutionTree,
-  fillText,
   signedPercent,
   treeHeight,
 } from "./researchTree";
@@ -40,10 +39,6 @@ function expressing(state: PlayerState, evolution: EvolutionId): PlayerState {
 const nodes = (tree: Tree) => tree.branches.flatMap((branch) => branch.nodes);
 
 describe("textes de l'arbre", () => {
-  it("remplit les trous nommés, même répétés", () => {
-    expect(fillText("{n}/{m} · {n}", { n: 2, m: 10 })).toBe("2/10 · 2");
-  });
-
   it("écrit un pourcentage signé dans la langue du joueur", () => {
     expect(signedPercent("fr", 4)).toBe("+4 %");
     expect(signedPercent("fr", -5)).toBe("−5 %");

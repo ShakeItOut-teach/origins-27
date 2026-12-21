@@ -25,9 +25,13 @@ const anyTroop = (state: PlayerState): boolean =>
  * « Espionner » n'est pas ici : l'état ne garde que les espionnages réussis, et les oublie à
  * l'expiration. Une sonde envoyée, même perdue, le finit par son événement (`DONE_BY`).
  */
+/** Le premier coffre d’arrivée est ouvert, d’où qu’on l’ait ouvert (ADR 0147). */
+export function arrivalChestOpened(state: Pick<PlayerState, "heroes">): boolean {
+  return state.heroes.arrival < HEROES.arrivalChests;
+}
+
 const GOALS: Partial<Readonly<Record<TutorialId, (state: PlayerState) => boolean>>> = {
-  // Un coffre d’arrivée ouvert, d’où qu’on l’ait ouvert (ADR 0147).
-  Heroes: (state) => state.heroes.arrival < HEROES.arrivalChests,
+  Heroes: arrivalChestOpened,
   Build: (state) =>
     state.counters.organellesBuilt > 0 ||
     state.construction !== null ||

@@ -8,10 +8,9 @@ import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { line, signed } from "./facts";
 import type { Fact, FactLine, FactPart } from "./facts";
-import { fillText } from "./researchTree";
 import { reportTitle, turnbackWhy } from "./reportText";
 import { lostCells } from "./storyText";
-import { formatAmount, formatAway, formatCount, formatSigned, translate } from "./text";
+import { fillText, formatAmount, formatAway, formatCount, formatSigned, translate } from "./text";
 import type { Lang } from "./text";
 
 const RESOURCES = ["sugar", "bricks", "proteins"] as const;

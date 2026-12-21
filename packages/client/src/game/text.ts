@@ -5,6 +5,19 @@ import type { ScienceTexts, TextKey } from "@o27/data";
 
 export type Lang = "fr" | "en";
 
+/** La locale d'une langue du jeu, pour les formateurs d'Intl. */
+export function localeOf(lang: Lang): string {
+  return lang === "fr" ? "fr-FR" : "en-GB";
+}
+
+/** Un texte à trous nommés : « {n}/{m} » devient « 2/10 ». */
+export function fillText(text: string, holes: Readonly<Record<string, string | number>>): string {
+  let out = text;
+  for (const [name, value] of Object.entries(holes))
+    out = out.replaceAll(`{${name}}`, String(value));
+  return out;
+}
+
 export function detectLang(languages: readonly string[]): Lang {
   return languages[0]?.toLowerCase().startsWith("fr") === true ? "fr" : "en";
 }
@@ -87,8 +100,13 @@ export function formatOrdinal(place: number, lang: Lang): string {
 
 /** La forme d'un nom ou d'un verbe pour ce nombre, selon la règle de pluriel de la langue. */
 export function pluralForm(n: number, lang: Lang): "one" | "other" {
-  const rule = new Intl.PluralRules(lang === "fr" ? "fr-FR" : "en-GB");
+  const rule = new Intl.PluralRules(localeOf(lang));
   return rule.select(n) === "one" ? "one" : "other";
+}
+
+/** Un niveau sur le plus haut : « 3/20 », le signe pris aux textes (F-07). */
+export function levelTag(lang: Lang, level: number, max: number): string {
+  return fillText(translate(lang, "tree.level"), { n: level, m: max });
 }
 
 /** Un nombre entier (une force, un nombre de cellules), écrit à la façon de la langue. */

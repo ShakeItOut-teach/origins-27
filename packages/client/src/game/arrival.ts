@@ -3,9 +3,13 @@
  * testées : quand l'arrivée se montre, et ce que l'on compte (règle C-17). Ce que montrent ses
  * écrans est dans `arrivalScreen.ts`, chargé avec eux. Aucune règle de jeu.
  */
-import { HEROES } from "@o27/data";
 import type { ArrivalPace, ArrivalStep, Gesture } from "@o27/data";
 import type { PlayerState } from "@o27/core";
+import { isRecord } from "./read";
+import { readJson, writeJson } from "./shelf";
+import type { Shelf } from "./shelf";
+import { TABS_MET_KEY } from "./tabsMet";
+import { tutorialGoal } from "./tutorialGoals";
 
 /**
  * L'arrivée se montre à une partie neuve : aucun pigment pris, aucune récolte. Un joueur né avant
@@ -26,17 +30,21 @@ export function stepGesture(step: ArrivalStep, pace: ArrivalPace): Gesture {
   return `arrive${step}${pace}`;
 }
 
-/** Les pas de jeu qui suivent la naissance, et ce qui dit, dans l'état, qu'ils sont faits. */
+/**
+ * Les pas de jeu qui suivent la naissance, et ce qui dit, dans l'état, qu'ils sont faits : les
+ * mêmes buts que les tutos (Héros, Bâtir, Chasser), pour que la mesure et le tuto comptent la même
+ * chose. La carte compte la première récolte sur la carte, pas l'expédition envoyée (ADR 0147).
+ */
 export const PLAY_STEPS: readonly (readonly [ArrivalStep, (state: PlayerState) => boolean])[] = [
-  ["Chests", (state) => state.heroes.arrival < HEROES.arrivalChests],
+  ["Chests", (state) => tutorialGoal("Heroes", state) === true],
   ["Cell", (state) => state.counters.harvests > 0],
-  ["Build", (state) => state.counters.organellesBuilt > 0 || state.construction !== null],
+  ["Build", (state) => tutorialGoal("Build", state) === true],
   ["Map", (state) => state.counters.mapHarvests > 0],
-  ["Hunt", (state) => state.hunt !== null || state.counters.huntsWon > 0],
+  ["Hunt", (state) => tutorialGoal("Hunt", state) === true],
 ];
 
-/** Où l'appareil retient l'arrivée : l'instant de la naissance et les pas déjà comptés. */
-export const ARRIVAL_KEY = "o27.arrivee.v1";
+/** Où l'appareil retient les pas de l'arrivée : l'instant de la naissance et les pas comptés. */
+export const ARRIVAL_STEPS_KEY = "o27.arrivee.v1";
 
 /** Ce que l'appareil retient de l'arrivée. */
 export interface ArrivalMemory {
@@ -45,31 +53,33 @@ export interface ArrivalMemory {
   readonly counted: readonly ArrivalStep[];
 }
 
-type Shelf = Pick<Storage, "getItem" | "setItem">;
+const NOTHING: ArrivalMemory = { bornAt: null, counted: [] };
 
 /** Ce que l'appareil retient ; rien ou illisible : né avant la mesure, rien à compter. */
-export function readArrival(storage: Shelf): ArrivalMemory {
-  try {
-    const saved: unknown = JSON.parse(storage.getItem(ARRIVAL_KEY) ?? "null");
-    if (typeof saved !== "object" || saved === null) return { bornAt: null, counted: [] };
-    const record = saved as { bornAt?: unknown; counted?: unknown };
-    const counted = Array.isArray(record.counted)
-      ? PLAY_STEPS.map(([step]) => step).filter((step) =>
-          (record.counted as unknown[]).includes(step),
-        )
-      : [];
-    return { bornAt: typeof record.bornAt === "number" ? record.bornAt : null, counted };
-  } catch {
-    return { bornAt: null, counted: [] };
-  }
+export function readArrivalSteps(shelf: Shelf | null): ArrivalMemory {
+  const saved = readJson(shelf, ARRIVAL_STEPS_KEY);
+  if (!isRecord(saved)) return NOTHING;
+  const stored: unknown[] = Array.isArray(saved.counted) ? saved.counted : [];
+  const counted = PLAY_STEPS.map(([step]) => step).filter((step) => stored.includes(step));
+  return { bornAt: typeof saved.bornAt === "number" ? saved.bornAt : null, counted };
 }
 
 /** Garde ce que l'appareil retient ; un appareil qui refuse d'écrire ne bloque rien. */
-export function saveArrival(storage: Shelf, memory: ArrivalMemory): void {
+export function saveArrivalSteps(shelf: Shelf | null, memory: ArrivalMemory): void {
+  writeJson(shelf, ARRIVAL_STEPS_KEY, memory);
+}
+
+/**
+ * La partie change sur cet appareil (retour par le lien de l'e-mail, nouvelle partie, compte
+ * effacé, essai recommencé) : il oublie l'arrivée et les onglets vus. Une partie neuve voit ses
+ * onglets paraître un à un ; une partie reprise retrouve tous les siens (`readTabsMet`).
+ */
+export function forgetArrival(storage: Pick<Storage, "removeItem">): void {
   try {
-    storage.setItem(ARRIVAL_KEY, JSON.stringify(memory));
+    storage.removeItem(ARRIVAL_STEPS_KEY);
+    storage.removeItem(TABS_MET_KEY);
   } catch {
-    // Le stockage bloqué ou plein : la mesure se perd, le jeu continue.
+    // Un stockage bloqué : rien à oublier.
   }
 }
 

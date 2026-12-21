@@ -13,30 +13,42 @@ import {
   heroSlotBonusIn,
 } from "@o27/core";
 import type { Heroes, OwnedHero, PlayerState } from "@o27/core";
-import { CHEST_RANKS, HEROES, HERO_SLOTS, HERO_SLOT_KEYS, SEASON_DAYS } from "@o27/data";
+import {
+  CHEST_RANKS,
+  HEROES,
+  HERO_SLOTS,
+  HERO_SLOT_KEYS,
+  RESOURCE_IDS,
+  SEASON_DAYS,
+} from "@o27/data";
 import type { HeroId, HeroRole, HeroSlot, StatId, TextKey } from "@o27/data";
-import { factIcons, legendOf, line, percent, signed } from "./facts";
+import { factIcons, legendOf, levelOf, line, percent, signed } from "./facts";
 import type { Fact, FactIcon, FactLine, LegendEntry, LegendWords } from "./facts";
 import type { ChestLoot } from "./chestLoot";
 import type { Reveal } from "./heroReveal";
 import type { RevealSummary } from "./heroReveal";
 import { bonusText, chancePercent, heroName, rarityName, slotFits } from "./heroView";
-import { fillText, signedPercent } from "./researchTree";
+import { signedPercent } from "./researchTree";
 import { statFact } from "./statFacts";
-import { formatAway, formatCount, translate } from "./text";
+import { fillText, formatAway, formatCount, translate } from "./text";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 
 const t = (lang: Lang, key: TextKey): string => translate(lang, key);
 
 /** « 12 / 100 » : un compte sur un total, le signe pris aux textes. */
-function countOf(lang: Lang, n: number, max: number): string {
+export function countOf(lang: Lang, n: number, max: number): string {
   return fillText(t(lang, "hero.progress"), { n, max });
 }
 
 /** L'icône d'une place : l'attaque pour l'offensive, la tour pour la défensive. */
+const SLOT_LINES = {
+  offense: "attack",
+  defense: "defense",
+} as const satisfies Readonly<Record<HeroSlot, FactLine>>;
+
 export function slotLine(slot: HeroSlot): FactLine {
-  return slot === "offense" ? "attack" : "defense";
+  return SLOT_LINES[slot];
 }
 
 /** Les icônes du rôle d'un héros : ce qu'il fait (G-04, « le pictogramme dit le rôle »). */
@@ -66,10 +78,9 @@ export function levelFact(lang: Lang, level: number, max?: number): Fact {
   if (max === undefined) {
     return { label: fillText(t(lang, "hero.levelLabel"), { n: level }), parts: [{ level }] };
   }
-  const levelShown = fillText(t(lang, "tree.level"), { n: level, m: max });
   return {
     label: fillText(t(lang, "hero.levelOfLabel"), { n: level, max }),
-    parts: [{ level, levelShown }],
+    parts: [levelOf(lang, level, max)],
   };
 }
 
@@ -213,7 +224,10 @@ export function guaranteedFacts(lang: Lang, heroes: Heroes): Fact[] {
 
 /** Le coffre que donne une quête du jour. */
 export function taskChestFact(lang: Lang): Fact {
-  return { label: t(lang, "hero.taskChest"), parts: [{ icon: line("chest"), text: "1" }] };
+  return {
+    label: t(lang, "hero.taskChest"),
+    parts: [{ icon: line("chest"), text: formatCount(HEROES.daily.perQuest, lang) }],
+  };
 }
 
 /** Une quête dont le coffre est pris. */
@@ -228,7 +242,7 @@ export function bonusChestFact(lang: Lang, done: number, all: number): Fact {
     parts: [
       { icon: line("done"), text: countOf(lang, done, all) },
       { icon: line("next") },
-      { icon: line("chest"), text: signed(lang, 1) },
+      { icon: line("chest"), text: signed(lang, HEROES.daily.allDone) },
     ],
   };
 }
@@ -292,23 +306,23 @@ function heroGainFact(lang: Lang, reveal: Reveal): Fact[] {
     label: fillText(t(lang, "hero.gotCells"), { n: reveal.cells, name }),
     parts: [{ icon: line("heroCells"), text: signed(lang, reveal.cells) }],
   };
+  const amber: Fact = {
+    label: fillText(t(lang, "hero.dupAmber"), { n: reveal.amber }),
+    parts: [{ icon: line("amber"), text: signed(lang, reveal.amber) }],
+  };
   switch (reveal.kind) {
     case "new":
       return [fresh];
     case "star":
       return [star];
     case "amber":
-      return [
-        {
-          label: fillText(t(lang, "hero.dupAmber"), { n: reveal.amber }),
-          parts: [{ icon: line("amber"), text: signed(lang, reveal.amber) }],
-        },
-      ];
+      return [amber];
     case "formed":
-      return [
-        { ...cells, label: fillText(t(lang, "hero.formed"), { name }) },
-        reveal.stars === 0 ? fresh : star,
-      ];
+      // Des cellules qui reforment un héros déjà là : une étoile, ou de l'ambre s'il les a
+      // toutes, comme le bilan ; « vous rejoint » ne se dit que d'un héros nouveau.
+      if (reveal.amber > 0) return [cells, amber];
+      if (reveal.stars > 0) return [cells, star];
+      return [{ ...cells, label: fillText(t(lang, "hero.formed"), { name }) }, fresh];
     case "cells":
       return [cells, cellsFact(lang, reveal.gathered, reveal.need)];
   }
@@ -388,9 +402,7 @@ export function homeLegend(lang: Lang, state: PlayerState, taken: ChestLoot | nu
   if (quests !== null) {
     facts.push(taskChestFact(lang), bonusChestFact(lang, 0, 0), renewFact(lang, 0));
     if (taken !== null) {
-      extra.push(
-        ...(["sugar", "bricks", "proteins"] as const).filter((id) => taken[id] > 0).map(line),
-      );
+      extra.push(...RESOURCE_IDS.filter((id) => taken[id] > 0).map(line));
     }
   }
   return heroLegend(lang, facts, extra);

@@ -9,9 +9,15 @@ import { BALANCE, STRONG_AGAINST } from "@o27/data";
 import type { Order, PreyKind, TroopId } from "@o27/data";
 import { leftHoles } from "./doneAt";
 import { noteGesture } from "./gestures";
-import { fillText } from "./researchTree";
 import type { Lang } from "./text";
-import { formatCount, formatCountdown, formatDuration, formatPerHour, translate } from "./text";
+import {
+  fillText,
+  formatCount,
+  formatCountdown,
+  formatDuration,
+  formatPerHour,
+  translate,
+} from "./text";
 
 const HOUR_MS = 3_600_000;
 

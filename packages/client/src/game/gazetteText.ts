@@ -7,8 +7,7 @@ import { FOSSIL_AGES, GENE_FAMILIES, SEASON_DAYS } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { bannerLabel } from "./banner";
 import { landWordKey } from "./eventNames";
-import { fillText } from "./researchTree";
-import { formatOrdinal, translate } from "./text";
+import { fillText, formatOrdinal, translate } from "./text";
 import type { Lang } from "./text";
 
 /**

@@ -4,6 +4,8 @@
  * annoncé et mis en lumière ; le suivant attend qu'on l'ait visité. Jamais un onglet avant son
  * palier (la table décide), jamais un piège : l'onglet nouveau est toujours là, à toucher.
  */
+import { readJson, writeJson } from "./shelf";
+import type { Shelf } from "./shelf";
 import type { Tab } from "./tabs";
 
 /** L'ordre où les onglets se présentent : les héros d'abord (les coffres d'arrivée), Plus en dernier. */
@@ -15,29 +17,19 @@ const HOLD_ORDER: readonly Tab[] = ["heroes"];
 /** Où l'appareil retient les onglets déjà visités. */
 export const TABS_MET_KEY = "o27.onglets.v1";
 
-type Shelf = Pick<Storage, "getItem" | "setItem">;
-
 /**
  * Les onglets déjà visités. Rien de gardé : un joueur d'avant cette règle a déjà vu tous ses
  * onglets ouverts (`open`), une partie neuve n'en a vu aucun.
  */
-export function readTabsMet(storage: Shelf, open: readonly Tab[], fresh: boolean): Tab[] {
-  try {
-    const saved: unknown = JSON.parse(storage.getItem(TABS_MET_KEY) ?? "null");
-    if (Array.isArray(saved)) return REVEAL_ORDER.filter((tab) => saved.includes(tab));
-  } catch {
-    // Illisible : comme rien de gardé.
-  }
+export function readTabsMet(shelf: Shelf | null, open: readonly Tab[], fresh: boolean): Tab[] {
+  const saved = readJson(shelf, TABS_MET_KEY);
+  if (Array.isArray(saved)) return REVEAL_ORDER.filter((tab) => saved.includes(tab));
   return fresh ? [] : [...open];
 }
 
 /** Garde les onglets visités ; un appareil qui refuse d'écrire ne bloque rien. */
-export function saveTabsMet(storage: Shelf, met: readonly Tab[]): void {
-  try {
-    storage.setItem(TABS_MET_KEY, JSON.stringify(met));
-  } catch {
-    // Le stockage bloqué ou plein : on le reverra nouveau, rien de plus.
-  }
+export function saveTabsMet(shelf: Shelf | null, met: readonly Tab[]): void {
+  writeJson(shelf, TABS_MET_KEY, met);
 }
 
 /**

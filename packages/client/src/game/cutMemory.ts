@@ -5,6 +5,10 @@
  * jeu. Une valeur absente, ancienne ou abîmée rend les choix de départ ; un appareil qui refuse
  * d'écrire garde le choix le temps de l'ouverture (règle F-19).
  */
+import { isRecord } from "./read";
+import { readJson, writeJson } from "./shelf";
+import type { Shelf } from "./shelf";
+
 export const CUT_MEMORY_KEY = "o27.coupe.v1";
 
 export type CutView = "cut" | "table";
@@ -29,22 +33,8 @@ export const CUT_MEMORY_DEFAULT: CutMemory = {
   picked: false,
 };
 
-type Shelf = Pick<Storage, "getItem" | "setItem">;
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-/** Ce que l'appareil a écrit ; `null` s'il n'y a rien, ou rien de lisible. */
-function readRaw(shelf: Shelf | null): unknown {
-  try {
-    return JSON.parse(shelf?.getItem(CUT_MEMORY_KEY) ?? "null");
-  } catch {
-    return null;
-  }
-}
-
 export function readCutMemory(shelf: Shelf | null): CutMemory {
-  const raw = readRaw(shelf);
+  const raw = readJson(shelf, CUT_MEMORY_KEY);
   if (!isRecord(raw)) return CUT_MEMORY_DEFAULT;
   const zone = raw.zone;
   return {
@@ -58,12 +48,7 @@ export function readCutMemory(shelf: Shelf | null): CutMemory {
 
 /** Écrit ; vrai si l'appareil l'a gardé. */
 export function saveCutMemory(shelf: Shelf | null, memory: CutMemory): boolean {
-  try {
-    shelf?.setItem(CUT_MEMORY_KEY, JSON.stringify(memory));
-    return shelf !== null;
-  } catch {
-    return false;
-  }
+  return writeJson(shelf, CUT_MEMORY_KEY, memory);
 }
 
 /** Ce que la coupe met en scène à cette visite : une remontée, l'océan qui s'ouvre, ou rien. */

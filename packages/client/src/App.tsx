@@ -1,7 +1,6 @@
 import {
   MICRO,
   crisisOf,
-  nucleusCap,
   plannedLevel,
   allianceToday,
   attackWarning,
@@ -14,7 +13,7 @@ import {
   netRate,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE } from "@o27/data";
+import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { BannerId, Order, OrganelleId, ResourceId, TextKey } from "@o27/data";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { GainFlights } from "./ui/GainFlights";
@@ -30,8 +29,9 @@ import type { Community } from "./game/community";
 import type { Installer } from "./game/visit";
 import type { GameStore } from "./game/store";
 import {
-  formatAmount,
+  fillText,
   formatDuration,
+  formatSigned,
   saveScience,
   savedScience,
   setScience,
@@ -78,6 +78,7 @@ import { CellLive } from "./ui/CellLive";
 import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
 import { sheetShape } from "./game/sheetShape";
+import { sheetShownFor } from "./game/sheetLegend";
 import { sheetOffer } from "./game/sheetOffer";
 import { SheetOffer } from "./ui/SheetOffer";
 import { companionName } from "./ui/CompanionPanel";
@@ -643,9 +644,7 @@ export function App({
                   setStarved(0);
                 }}
               >
-                <span>
-                  {t("starve.text")} : {starved}
-                </span>
+                <span>{fillText(t("fact.amount"), { what: t("starve.text"), n: starved })}</span>
               </MomentNote>
             )}
             {contestRank !== null && (
@@ -688,13 +687,17 @@ export function App({
               >
                 {!beastNote.repelled && (
                   <span className="chest-loot">
-                    {(["sugar", "bricks", "proteins"] as const).map((id) => (
+                    {RESOURCE_IDS.map((id) => (
                       <span key={id}>
-                        <ResourceIcon id={id} />−{formatAmount(beastNote[id], lang)}
+                        <ResourceIcon id={id} />
+                        {formatSigned(-beastNote[id], lang)}
                       </span>
                     ))}
                     <span>
-                      {t("hunt.losses")} : {beastNote.troopsLost}
+                      {fillText(t("fact.amount"), {
+                        what: t("hunt.losses"),
+                        n: beastNote.troopsLost,
+                      })}
                     </span>
                   </span>
                 )}
@@ -719,7 +722,8 @@ export function App({
                     {huntNote.won && huntNote.gained > 0 && (
                       <>
                         {" · "}
-                        <ResourceIcon id="proteins" />+{formatAmount(huntNote.gained, lang)}
+                        <ResourceIcon id="proteins" />
+                        {formatSigned(huntNote.gained, lang)}
                       </>
                     )}
                   </>
@@ -729,7 +733,7 @@ export function App({
                 }}
               >
                 <span>
-                  {t("hunt.losses")} : {huntNote.losses}
+                  {fillText(t("fact.amount"), { what: t("hunt.losses"), n: huntNote.losses })}
                 </span>
               </MomentNote>
             )}
@@ -896,7 +900,9 @@ function OrganelleSheet({
 }: SheetProps) {
   const t = (key: TextKey): string => translate(lang, key);
   const level = state.organelles[id];
-  const showLevel = level > 0 && canUpgrade;
+  // Ce que la fiche montre (niveau, prix, chemin du Noyau) : décidé au même endroit que son « ? ».
+  const shown = sheetShownFor(state, id);
+  const showLevel = shown.level;
   // Le Centrosome bâti prend tout l'écran : on y choisit ses cellules filles (ADR 0087).
   const shape = sheetShape(id, level);
   const building = state.construction?.organelle === id ? state.construction : null;
@@ -908,7 +914,7 @@ function OrganelleSheet({
   // fiche dit quand le suivant pourra partir (jamais une fiche muette).
   const { offers, held, maxed, queueOpen, nextIn } = sheetOffer(state, id, canUpgrade);
   // Le Noyau commande : un organite ne monte pas plus haut que lui.
-  const capped = planned > 0 && planned + 1 > nucleusCap(state, id);
+  const capped = shown.capped;
 
   return (
     <div className="veil veil-bottom" onClick={onClose}>
@@ -955,7 +961,7 @@ function OrganelleSheet({
           />
         )}
         {!shape.roleFirst && <p className="sheet-role">{t(`organelle.${id}.role`)}</p>}
-        <SheetLegend {...{ state, id, lang }} shown={{ level: showLevel, offer: offers, capped }} />
+        <SheetLegend {...{ state, id, lang, shown }} />
       </div>
     </div>
   );

@@ -13,8 +13,11 @@ import { BRANCH_GLYPHS, BRANCH_TONES } from "./glyphsBranches";
 import type { BranchTone } from "./glyphsBranches";
 import { EVOLUTION_GLYPHS } from "./glyphsEvolutions";
 import { missingText } from "./organelle-needs";
-import { translate } from "./text";
+import { fillText, levelTag, translate } from "./text";
 import type { Lang } from "./text";
+
+/** Provisoire : fillText vit dans text.ts ; les écrans qui l'importent encore d'ici suivront. */
+export { fillText } from "./text";
 
 /** Le pictogramme dans le médaillon d’un pouvoir militaire : il dit son rôle (charte, § 7). */
 export type TreeGlyph = "attack" | "shield" | "speed" | "heart";
@@ -66,14 +69,6 @@ export interface TreeBranch<Id extends string = string> {
 export interface Tree<Id extends string = string> {
   readonly trunk: string;
   readonly branches: readonly TreeBranch<Id>[];
-}
-
-/** Un texte à trous nommés : « {n}/{m} » devient « 2/10 ». */
-export function fillText(text: string, holes: Readonly<Record<string, string | number>>): string {
-  let out = text;
-  for (const [name, value] of Object.entries(holes))
-    out = out.replaceAll(`{${name}}`, String(value));
-  return out;
 }
 
 /** Un pourcentage signé, dans la langue du joueur : « +4 % », « −5 % ». */
@@ -132,7 +127,7 @@ function evolutionNode(state: PlayerState, lang: Lang, id: EvolutionId): TreeNod
       layers: EVOLUTION_GLYPHS[id],
       tone: BRANCH_TONES[BALANCE.evolutions[id].branch],
     },
-    tag: fillText(translate(lang, "tree.level"), { n: level, m: max }),
+    tag: levelTag(lang, level, max),
     caption: captionOf(lang, look),
     label: levelLabel(lang, name, level, max, evolutionState(state, lang, id)),
     testId: `evolution-${id}`,
@@ -178,7 +173,7 @@ function drillNode(state: PlayerState, lang: Lang, id: DrillId): TreeNode<DrillI
     look,
     glyph: DRILL_GLYPHS[id],
     icon: null,
-    tag: fillText(translate(lang, "tree.level"), { n: level, m: max }),
+    tag: levelTag(lang, level, max),
     caption: null,
     label: levelLabel(lang, name, level, max, maxed ? translate(lang, "tree.state.maxed") : null),
     testId: `drill-${id}`,

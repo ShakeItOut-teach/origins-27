@@ -8,15 +8,14 @@ import { HERO_IDS } from "@o27/data";
 import type { TextKey, TutorialId } from "@o27/data";
 import { line } from "./facts";
 import type { Fact, LegendWords } from "./facts";
-import { fillText } from "./researchTree";
-import { formatCount, translate } from "./text";
+import { fillText, formatCount, localeOf, translate } from "./text";
 import type { Lang } from "./text";
 
 type Facts = (lang: Lang, t: (key: TextKey) => string) => Fact[];
 
 /** Un toucher sur la cellule : son gain, une fraction de sucre. */
 const harvest: Facts = (lang, t) => {
-  const amount = (tapYield() / MICRO).toLocaleString(lang === "fr" ? "fr-FR" : "en-GB");
+  const amount = (tapYield() / MICRO).toLocaleString(localeOf(lang));
   const plus = fillText(t("amount.plus"), { n: amount });
   return [
     {

@@ -8,6 +8,9 @@
 import { ORGANELLE_IDS, PIGMENT_IDS } from "@o27/data";
 import type { OrganelleId, PigmentId, UiElementId } from "@o27/data";
 import type { CSSProperties } from "react";
+import { isRecord } from "./read";
+import { readJson, writeJson, writeText } from "./shelf";
+import type { Shelf } from "./shelf";
 import type { Layout } from "./slideLayout";
 
 /**
@@ -42,19 +45,6 @@ export interface SlideLook {
 
 export const SLIDE_LOOK_DEFAULT: SlideLook = { layout: {}, wash: {}, stain: "plain" };
 
-type Shelf = Pick<Storage, "getItem" | "setItem">;
-
-function readJson(storage: Shelf, key: string): unknown {
-  try {
-    return JSON.parse(storage.getItem(key) ?? "null");
-  } catch {
-    return null;
-  }
-}
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
 const isOrganelle = (value: string): value is OrganelleId =>
   ORGANELLE_IDS.some((id) => id === value);
 
@@ -84,12 +74,7 @@ export function readSlideLook(storage: Shelf): SlideLook {
 
 /** `false` si l'appareil refuse d'écrire : le choix vaut quand même jusqu'à la fermeture. */
 export function saveSlideLook(storage: Shelf, look: SlideLook): boolean {
-  try {
-    storage.setItem(SLIDE_LOOK_KEY, JSON.stringify(look));
-    return true;
-  } catch {
-    return false;
-  }
+  return writeJson(storage, SLIDE_LOOK_KEY, look);
 }
 
 /** La vue gardée : la lame, sauf si le joueur a choisi le tableau. */
@@ -102,12 +87,7 @@ export function readCellView(storage: Shelf): CellView {
 }
 
 export function saveCellView(storage: Shelf, view: CellView): boolean {
-  try {
-    storage.setItem(CELL_VIEW_KEY, view);
-    return true;
-  } catch {
-    return false;
-  }
+  return writeText(storage, CELL_VIEW_KEY, view);
 }
 
 /** Ce que montre l'onglet Cellule : le tableau n'existe qu'une fois débloqué. */
@@ -138,12 +118,7 @@ export function readSlideTip(storage: Shelf): SlideTip {
 }
 
 export function saveSlideTip(storage: Shelf, tip: SlideTip): boolean {
-  try {
-    storage.setItem(SLIDE_TIP_KEY, JSON.stringify(tip));
-    return true;
-  } catch {
-    return false;
-  }
+  return writeJson(storage, SLIDE_TIP_KEY, tip);
 }
 
 /** L'astuce se montre sous la lame tant que le joueur n'a pas fait les deux appuis longs. */

@@ -4,8 +4,7 @@
  * légende de l'écran se tire des faits qu'il montre : chaque icône vue y est nommée, aucune autre.
  */
 import type { OrganelleId, ResourceId, TextKey, TroopId } from "@o27/data";
-import { fillText } from "./researchTree";
-import { formatCount, translate } from "./text";
+import { fillText, formatCount, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Les icônes au trait d'un rapport (`ui/LineIcon.tsx`) : chacune dit un seul rôle (G-04). */

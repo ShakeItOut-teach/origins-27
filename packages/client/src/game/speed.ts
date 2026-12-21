@@ -5,6 +5,7 @@
  *
  * On l'ouvre avec l'adresse `?vitesse=60` ou `?vitesse=600` ; `?vitesse=1` revient au temps normal.
  */
+import { forgetArrival } from "./arrival";
 import { TUTORIALS_KEY } from "./tutorial";
 
 export const SPEEDS = [60, 600] as const;
@@ -84,4 +85,5 @@ export function resetTrial(storage: Store): void {
   storage.removeItem(TRIAL_SAVE_KEY);
   storage.removeItem(ANCHOR_KEY);
   storage.removeItem(TUTORIALS_KEY);
+  forgetArrival(storage);
 }

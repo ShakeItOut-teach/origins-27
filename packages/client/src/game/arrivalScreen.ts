@@ -7,8 +7,7 @@ import { BALANCE, SEASON_DAYS, zoneNameKey } from "@o27/data";
 import type { ArrivalPace, TextKey } from "@o27/data";
 import { line } from "./facts";
 import type { Fact, LegendWords } from "./facts";
-import { fillText } from "./researchTree";
-import { formatCount, translate } from "./text";
+import { fillText, formatCount, formatDepth, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Les trois écrans de l'arrivée : l'objectif devant l'APEX, la descente, la naissance. */
@@ -43,7 +42,7 @@ export function descentStops(): DescentStop[] {
 /** La profondeur d'un palier, écrite : « 0 m » à la surface, « −6 000 m » au fond. */
 export function depthText(lang: Lang, depth: number): string {
   if (depth === 0) return translate(lang, "arrival.surface");
-  return fillText(translate(lang, "arrival.depth"), { n: formatCount(depth, lang) });
+  return fillText(translate(lang, "arrival.depth"), { n: formatDepth(depth, lang) });
 }
 
 /** La profondeur où naît la cellule : le dernier palier de la descente. */
