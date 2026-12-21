@@ -431,7 +431,7 @@ function guardSide(state: PlayerState, raid: Raid): Battle["defender"] {
  * fixée au départ, avec le bonus d'attaque de ce moment-là, donc le rapport nomme ce héros-là et ce
  * bonus-là, pas ceux du retour.
  */
-export function departingHero(state: PlayerState): Pick<Raid, "hero" | "attackPercent"> {
+export function atDeparture(state: PlayerState): Pick<Raid, "hero" | "attackPercent"> {
   return { ...heroSide(state, "offense"), attackPercent: modifierPercent(state, "attack") };
 }
 

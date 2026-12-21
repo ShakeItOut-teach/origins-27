@@ -10,6 +10,7 @@ import {
   deserializeState,
   MICRO,
   placeOffer,
+  restingMs,
   serializeState,
   slotPosition,
   summarizeAbsence,
@@ -209,6 +210,12 @@ describe("palier 3 : expéditions", () => {
     const again = ok(back, send(target), T0 + offer.durationMs + offer.restMs);
     expect(again.expedition?.place).toBe(target.id);
     expect(again.placeReadyAt).toEqual({});
+    // Le repos que l'écran affiche est celui que le moteur attend, à la milliseconde.
+    const ready = T0 + offer.durationMs + offer.restMs;
+    expect(restingMs({ ...back, now: ready - 1 }, target.id)).toBe(1);
+    expect(restingMs({ ...back, now: ready }, target.id)).toBe(0);
+    expect(restingMs({ ...back, now: ready + 5000 }, target.id)).toBe(0);
+    expect(restingMs(back, "lieu-inconnu")).toBe(0);
   });
 
   it("le butin qui dépasse la réserve est perdu, et le dit", () => {

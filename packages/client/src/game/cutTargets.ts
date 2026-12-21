@@ -17,6 +17,7 @@ import {
   raidOffer,
   reachableDeposits,
   reachablePredators,
+  restingMs,
   visiblePlaces,
   visiblePrey,
 } from "@o27/core";
@@ -75,8 +76,6 @@ export const TABLE_LIMITS: CutLimits = { rival: 30, deposit: 6, predator: 3 };
 
 /** Le chemin d'une gravure du monde : une cible, ou le décor d'une zone. */
 export const worldArt = (name: string): string => `/monde/${name}.webp`;
-const rest = (state: PlayerState, id: string): number =>
-  Math.max(0, (state.placeReadyAt[id] ?? 0) - state.now);
 
 export function sideOf(state: PlayerState, rival: Rival): CutSide {
   if (isAlly(state, rival)) return "ally";
@@ -103,7 +102,7 @@ const placeTarget = (state: PlayerState, place: Place): CutTarget => ({
   side: "pve",
   art: worldArt(`place-${place.kind}`),
   durationMs: placeOffer(place).durationMs,
-  restingMs: rest(state, place.id),
+  restingMs: restingMs(state, place.id),
 });
 
 const preyTarget = (state: PlayerState, prey: Prey): CutTarget => ({
@@ -113,7 +112,7 @@ const preyTarget = (state: PlayerState, prey: Prey): CutTarget => ({
   side: "pve",
   art: worldArt(`prey-${prey.kind}`),
   durationMs: preyOffer(prey, state).durationMs,
-  restingMs: rest(state, prey.id),
+  restingMs: restingMs(state, prey.id),
 });
 
 const rivalTarget = (state: PlayerState, rival: Rival): CutTarget => ({
@@ -123,7 +122,7 @@ const rivalTarget = (state: PlayerState, rival: Rival): CutTarget => ({
   side: sideOf(state, rival),
   art: worldArt(rival.hue % 2 === 0 ? "rival-a" : "rival-b"),
   durationMs: raidOffer(state, rival, state.now).durationMs,
-  restingMs: rest(state, rival.id),
+  restingMs: restingMs(state, rival.id),
 });
 
 const depositTarget = (state: PlayerState, deposit: Deposit): CutTarget => ({
@@ -144,7 +143,7 @@ const predatorTarget = (state: PlayerState, predator: Predator): CutTarget => ({
   side: "pve",
   art: worldArt(`predator-${String(Math.min(2, predator.level))}`),
   durationMs: predatorOffer(state, predator, state.now).durationMs,
-  restingMs: rest(state, predator.id),
+  restingMs: restingMs(state, predator.id),
 });
 
 function dropTargets(state: PlayerState, show: CutShow): CutTarget[] {

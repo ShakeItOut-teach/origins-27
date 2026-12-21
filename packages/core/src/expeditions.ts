@@ -15,11 +15,20 @@ type Outcome =
   | { readonly state: PlayerState; readonly events: readonly GameEvent[] }
   | { readonly error: OrderErrorCode };
 
+/**
+ * Le repos qui reste à une place, une proie, un prédateur ou un rival avant qu'on puisse y
+ * retourner, en millisecondes ; 0 s'il est prêt. Le moteur refuse l'ordre tant qu'il reste du
+ * repos, et l'écran montre ce même temps.
+ */
+export function restingMs(state: PlayerState, id: string): number {
+  return Math.max(0, (state.placeReadyAt[id] ?? 0) - state.now);
+}
+
 export function sendExpedition(state: PlayerState, placeId: string): Outcome {
   if (state.expedition !== null) return { error: "busy" };
   const place = visiblePlaces(state.worldSeed, state.slot).find((entry) => entry.id === placeId);
   if (place === undefined) return { error: "unknownPlace" };
-  if ((state.placeReadyAt[placeId] ?? 0) > state.now) return { error: "placeResting" };
+  if (restingMs(state, placeId) > 0) return { error: "placeResting" };
   const offer = placeOffer(place);
   if (state.energy < offer.energy) return { error: "noEnergy" };
   const returnsAt = state.now + offer.durationMs;

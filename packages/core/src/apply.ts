@@ -9,7 +9,7 @@ import { rewardOrder } from "./chests";
 import { drill } from "./drills";
 import { trackFights } from "./amber";
 import { findEvent } from "./events";
-import { cancelExpedition, gather, sendExpedition } from "./expeditions";
+import { cancelExpedition, gather, restingMs, sendExpedition } from "./expeditions";
 import { leviathanKind, leviathanOffer, leviathanRefusal } from "./leviathan";
 import { releaseCompanion, shareGene } from "./companion";
 import { research } from "./evolutions";
@@ -25,7 +25,7 @@ import { claimQuest, trackQuests } from "./quests";
 import { trackReports } from "./reports";
 import { dropShield } from "./protection";
 import { isSettingOrder, settingOrder } from "./settings";
-import { departingHero, isAlly, raidOffer, reachableRivals, resolveRaid } from "./rivals";
+import { atDeparture, isAlly, raidOffer, reachableRivals, resolveRaid } from "./rivals";
 import { MICRO } from "./types";
 import { spyOn } from "./spy";
 import { countAttack, humanTarget, reinforceAlly, spyHuman, versusBlock } from "./versus";
@@ -80,7 +80,7 @@ function sendHunt(
   if (state.hunt !== null || state.raid !== null) return { error: "busy" };
   const prey = visiblePrey(state.worldSeed, state.slot).find((entry) => entry.id === preyId);
   if (prey === undefined) return { error: "unknownPrey" };
-  if ((state.placeReadyAt[preyId] ?? 0) > state.now) return { error: "placeResting" };
+  if (restingMs(state, preyId) > 0) return { error: "placeResting" };
   if (partySize(party) === 0 || TROOP_IDS.some((id) => party[id] > state.troops[id])) {
     return { error: "noTroops" };
   }
@@ -221,7 +221,7 @@ function huntPredator(
   const predator = findPredator(state.worldSeed, predatorId, state.now);
   if (predator === null) return { error: "unknownPredator" };
   if (!predatorInReach(state, predator)) return { error: "zoneClosed" };
-  if ((state.placeReadyAt[predatorId] ?? 0) > state.now) return { error: "placeResting" };
+  if (restingMs(state, predatorId) > 0) return { error: "placeResting" };
   if (partySize(party) === 0 || TROOP_IDS.some((id) => party[id] > state.troops[id])) {
     return { error: "noTroops" };
   }
@@ -263,7 +263,7 @@ function sendRaid(
     const block = versusBlock(state, target);
     if (block !== null) return { error: block };
   }
-  if ((state.placeReadyAt[rivalId] ?? 0) > state.now) return { error: "rivalClosed" };
+  if (restingMs(state, rivalId) > 0) return { error: "rivalClosed" };
   if (partySize(party) === 0 || TROOP_IDS.some((id) => party[id] > state.troops[id])) {
     return { error: "noTroops" };
   }
@@ -299,7 +299,7 @@ function sendRaid(
         cancelled: false,
         // Contre un humain, ni garde ni butin connus d'avance : le serveur jouera le combat.
         ...(target === null
-          ? departingHero(state)
+          ? atDeparture(state)
           : { versus: target.slot, power: 0, sugar: 0, bricks: 0, proteins: 0 }),
       },
     },

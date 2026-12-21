@@ -5,6 +5,7 @@
  */
 export { losesWithout } from "./battle";
 export { eventInReach } from "./events";
+export { restingMs } from "./expeditions";
 export { reachableDeposits } from "./gather";
 export { devourRefusal, levelUpRefusal } from "./heroes";
 export { plannedLosses } from "./hunt";

@@ -32,7 +32,7 @@ tu le veux ». Il a répondu « oui ».
    humains (`versus.ts`), des deux côtés. Les lignes d'une défense s'écrivent à un seul endroit
    (`defenseLines`). **Le héros nommé est celui qui a compté** (C-10) : contre un organisme
    simulé, la garde est fixée au départ avec le bonus de ce moment-là, donc l'attaque garde le
-   héros parti avec elle (`Raid.hero`, `departingHero`), et un héros changé ou monté en route
+   héros parti avec elle (`Raid.hero`, `atDeparture`), et un héros changé ou monté en route
    n'y change rien ; contre un humain, la force se calcule à l'heure du combat, et le héros
    nommé est celui de cette heure-là. Une attaque partie avant ce changement n'a pas de héros
    gardé : son rapport n'en nomme aucun.
