@@ -21,15 +21,15 @@ function reaches(state: PlayerState, id: OrganelleId, level: number): boolean {
 const anyTroop = (state: PlayerState): boolean =>
   Object.values(state.troops).some((count) => count > 0);
 
-/**
- * « Espionner » n'est pas ici : l'état ne garde que les espionnages réussis, et les oublie à
- * l'expiration. Une sonde envoyée, même perdue, le finit par son événement (`DONE_BY`).
- */
 /** Le premier coffre d’arrivée est ouvert, d’où qu’on l’ait ouvert (ADR 0147). */
 export function arrivalChestOpened(state: Pick<PlayerState, "heroes">): boolean {
   return state.heroes.arrival < HEROES.arrivalChests;
 }
 
+/**
+ * « Espionner » n'est pas ici : l'état ne garde que les espionnages réussis, et les oublie à
+ * l'expiration. Une sonde envoyée, même perdue, le finit par son événement (`DONE_BY`).
+ */
 const GOALS: Partial<Readonly<Record<TutorialId, (state: PlayerState) => boolean>>> = {
   Heroes: arrivalChestOpened,
   Build: (state) =>
