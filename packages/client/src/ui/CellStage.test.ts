@@ -3,7 +3,8 @@ import type { PlayerState } from "@o27/core";
 import { GENE_FAMILIES } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { SLIDE_TIP_KEY } from "../game/slideLook";
 import { CellStage } from "./CellStage";
 import { MomentNotes } from "./MomentNotes";
 import type { Moments } from "./MomentNotes";
@@ -162,5 +163,51 @@ describe("la page de la Cellule tient dans l'écran, à tout palier (ADR 0149)",
     ]) {
       expect(html).toContain(`data-testid="${id}"`);
     }
+  });
+});
+
+/** Un appareil en mémoire, avec ce qu'il a déjà gardé. */
+function device(start: Record<string, string> = {}) {
+  const items = new Map(Object.entries(start));
+  return {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      items.set(key, value);
+    },
+    removeItem: (key: string) => items.delete(key),
+  };
+}
+
+describe("la phrase de l'appui long (propriétaire, 21/12/2026, ADR 0152)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("elle se montre sur la lame, dans son en-tête, tant qu'aucun appui long n'a servi", () => {
+    vi.stubGlobal("window", { localStorage: device() });
+    const markup = stage(player(4));
+    // Dans l'en-tête de la lame, posée dessus : rien sous la lame.
+    expect(markup).toMatch(
+      /<header class="slide-head">[\s\S]*<p class="slide-tip" data-testid="slide-tip">Gardez le doigt/,
+    );
+    expect(markup).not.toContain("cell-tip");
+  });
+
+  it("après un seul appui long, sur un organite ou sur le noyau, elle ne revient plus", () => {
+    for (const done of [
+      { lift: true, menu: false },
+      { lift: false, menu: true },
+    ]) {
+      vi.stubGlobal("window", { localStorage: device({ [SLIDE_TIP_KEY]: JSON.stringify(done) }) });
+      expect(stage(player(4))).not.toContain("slide-tip");
+    }
+  });
+
+  it("elle flotte sur l'en-tête : la lame ne change pas de taille quand elle part", () => {
+    const tip = rule(file("./Slide.css"), ".slide-tip");
+    expect(tip).toMatch(/position:\s*absolute;/);
+    expect(tip).toMatch(/box-shadow:\s*var\(--float\);/);
+    // La place de la lame ne compte plus la phrase.
+    expect(file("./CellStage.css")).not.toMatch(/\.cell-tip/);
   });
 });

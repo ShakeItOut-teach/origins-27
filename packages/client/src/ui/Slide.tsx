@@ -40,6 +40,8 @@ interface Props {
   readonly aimed: OrganelleId | null;
   /** Un organite vient d'être soulevé par un appui long. */
   readonly onLift: () => void;
+  /** La phrase de l'appui long, tant qu'il n'a pas servi ; sinon rien. */
+  readonly tip: string | null;
   /** La cellule, posée au milieu de la lame. */
   readonly children: ReactNode;
 }
@@ -103,6 +105,11 @@ export function Slide(props: Props) {
               <span className="slide-species">{speciesOf(state).name}</span>
               <span className="slide-zone">{zone}</span>
             </p>
+            {props.tip !== null && (
+              <p className="slide-tip" data-testid="slide-tip">
+                {props.tip}
+              </p>
+            )}
           </header>
           <div className="slide-field" ref={field} style={FIELD_SIZE}>
             {children}

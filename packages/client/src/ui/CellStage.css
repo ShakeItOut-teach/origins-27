@@ -2,7 +2,8 @@
  * La page de la Cellule ne défile jamais (ADR 0149). Le propriétaire, le 20/12/2026 : « pas de
  * défilement possible lorsque l'on est sur la page principale (noyau). » La page a la hauteur de
  * l'écran ; dedans, la lame prend ce qui reste (ui/Slide.css), et le reste se pose dessous, à sa
- * taille : l'astuce de l'appui long, la légende et son « ? », le prochain pas et la file.
+ * taille : la légende et son « ? », le prochain pas et la file. L'astuce de l'appui long, elle, se
+ * pose sur la lame et ne prend aucune place (ADR 0152).
  */
 .page:has(> .cell-stage:not(.is-away)) {
   height: 100dvh;
@@ -28,13 +29,6 @@
 .cell-stage .slide-tools {
   flex: none;
   width: 100%;
-}
-
-/* L'astuce de l'appui long, discrète : plus petite que la légende, et sans italique. */
-.cell-tip {
-  flex: none;
-  font-size: var(--font-size-2);
-  font-style: normal;
 }
 
 /* L'échelle de la cellule, dans sa légende (ADR 0150, 0151) : un trait et sa longueur. */

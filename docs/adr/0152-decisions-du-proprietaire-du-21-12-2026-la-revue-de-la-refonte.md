@@ -274,6 +274,20 @@ geste et de l'écrire dans la charte comme une règle. » :
     en chantier n'est plus pris entre la file et le minuteur : les deux se posent l'un sur l'autre du
     côté de la cellule, et son dessin reste libre (`ui/SlideLayer.css`, `ui/Slide.test.ts`).
 
+14. **La phrase de l'appui long se tait après le premier, et se pose sur la lame.** Le
+    propriétaire, le 21/12/2026, mot pour mot : « La phrase en dessous "gardez le doigt appuyé sur
+    un organite..." Ne doit plus apparaître après l'avoir fait une fois. Donc je ne pense pas que sa
+    place soit bien en dessous. On pourrait du coup agrandir la taille de notre plaque ». Cela
+    change l'ADR 0150, qui la montrait sous la lame tant que les deux appuis longs n'avaient pas
+    servi. Un seul appui long, sur un organite ou sur le noyau, la fait taire pour de bon : le
+    relevé reste celui de l'ADR 0150, gardé sur l'appareil sous la clé `o27.lame-astuce.v1` (il ne
+    suit pas le joueur d'un appareil à l'autre ; une valeur absente ou abîmée la remontre, F-19).
+    Tant qu'elle se montre, c'est une bulle posée sur l'en-tête de la lame, au-dessus du nom de
+    l'espèce, qui flotte (`--float`) et ne prend aucune place : la lame garde la place libérée
+    une fois pour toutes, et la page ne bouge pas le jour où la phrase part (`ui/Slide.css`,
+    `ui/CellStage.tsx`, `game/slideLook.ts`). G-19 reste vraie : une ligne explique l'appui long
+    tant qu'il n'a pas servi, et le clavier y mène aussi.
+
 ## Ce qui change dans les documents
 
 - `docs/identite/charte.md` : G-05 nomme les tailles de la carte (décision 3) ; G-10 cite la ligne
@@ -281,6 +295,7 @@ geste et de l'écrire dans la charte comme une règle. » :
   G-54 a son exception pour ce même halo (décision 11). G-06 a son exception pour la lame pendant un
   chantier, et G-07 dit que le minuteur y prend la place du niveau (décision 12). G-06 a une
   troisième exception : sur la lame, le niveau détouré, sans pilule (décision 13).
+- `docs/adr/0150-decisions-du-proprietaire-l-appui-long-sur-la-lame.md` : la phrase de l'appui long, renvoi ici (décision 14).
 - `packages/bots/mondes/saison.ts` : ses commentaires disent qu'une saison qui ne finit jamais est
   arrêtée par la limite du travail `mondes` de la CI (décision 11).
 - `docs/adr/0143-la-carte-en-v3.md` : l'icône du camp retirée de la carte, renvoi ici.

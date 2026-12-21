@@ -121,9 +121,12 @@ export function saveSlideTip(storage: Shelf, tip: SlideTip): boolean {
   return writeJson(storage, SLIDE_TIP_KEY, tip);
 }
 
-/** L'astuce se montre sous la lame tant que le joueur n'a pas fait les deux appuis longs. */
+/**
+ * L'astuce se montre sur la lame tant que le joueur n'a fait aucun appui long ; un seul, sur un
+ * organite ou sur le noyau, la fait taire pour de bon (propriétaire, 21/12/2026, ADR 0152).
+ */
 export function tipPending(tip: SlideTip): boolean {
-  return !(tip.lift && tip.menu);
+  return !(tip.lift || tip.menu);
 }
 
 /** Le fond d'une lame : le jeton de sa coloration, posée sur la lame et sur sa pastille (ADR 0151). */

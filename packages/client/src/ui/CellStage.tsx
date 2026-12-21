@@ -95,7 +95,8 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
     if (choice.look !== null) saveLook(choice.look);
     setPanel(choice.panel);
   };
-  const tipShown = isVisible(ARRANGE_OPENS_WITH, state.tier) && tipPending(tip);
+  // La phrase de l'appui long se pose sur la lame, sans prendre de place (ADR 0152).
+  const tipShown = parts.slide && isVisible(ARRANGE_OPENS_WITH, state.tier) && tipPending(tip);
   return (
     <NucleusMenuContext value={openMenu}>
       <NucleusMenuShown value={menu !== null}>
@@ -114,6 +115,7 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
               onLift={() => {
                 markTip("lift");
               }}
+              tip={tipShown ? t("slide.tip") : null}
             >
               {children}
             </Slide>
@@ -130,7 +132,7 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
             )}
             {shown && (
               <>
-                {parts.table ? (
+                {parts.table && (
                   <SlideTable
                     state={state}
                     lang={lang}
@@ -144,12 +146,6 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
                     Glyph={OrganelleGlyph}
                     ready={ready}
                   />
-                ) : (
-                  tipShown && (
-                    <p className="lens-caption cell-tip" data-testid="slide-tip">
-                      {t("slide.tip")}
-                    </p>
-                  )
                 )}
                 {/* La légende et son « ? », sur une seule ligne ; l'échelle quitte la cellule pour la
                 légende (ADR 0150, 0151, 0149). */}

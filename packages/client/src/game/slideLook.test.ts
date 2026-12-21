@@ -127,9 +127,10 @@ describe("l'astuce de l'appui long (ADR 0150, règle F-19)", () => {
     expect(SLIDE_TIP_KEY).toMatch(/^o27\.[a-z-]+\.v\d+$/);
   });
 
-  it("elle se tait seulement quand les deux appuis longs ont servi", () => {
-    expect(tipPending({ lift: true, menu: false })).toBe(true);
-    expect(tipPending({ lift: false, menu: true })).toBe(true);
+  it("elle se tait dès le premier appui long, sur un organite ou sur le noyau (ADR 0152)", () => {
+    expect(tipPending({ lift: false, menu: false })).toBe(true);
+    expect(tipPending({ lift: true, menu: false })).toBe(false);
+    expect(tipPending({ lift: false, menu: true })).toBe(false);
     expect(tipPending({ lift: true, menu: true })).toBe(false);
   });
 

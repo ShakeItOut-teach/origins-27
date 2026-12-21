@@ -103,7 +103,8 @@ sur tout bouton de texte (« Vue en tableau » devient « Voir en tableau »). �
 doigt sur un organite pour le déplacer, sur le noyau pour les réglages de la lame. » Elle se montre
 dès le palier 2, tant que le joueur n'a pas fait les deux appuis longs, et se tait ensuite ; ce
 qu'il a fait est gardé sur l'appareil, sous la clé `o27.lame-astuce.v1` (règle F-19 : une valeur
-absente, abîmée ou refusée rend l'astuce visible).
+absente, abîmée ou refusée rend l'astuce visible). _Changé le 21/12/2026 (ADR 0152, décision 14) :
+elle se tait dès le premier appui long, et se pose en bulle sur l'en-tête de la lame._
 
 ### 3. Le tableau devient une grille d'icônes
 

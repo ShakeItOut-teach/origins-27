@@ -15,7 +15,7 @@
 
 /*
  * La place de la lame (ADR 0149) : la page de la Cellule ne défile jamais. La lame prend ce qui
- * reste de la hauteur, une fois posés l’astuce, la légende et ce qui suit ; son côté est le plus
+ * reste de la hauteur, une fois posés la légende et ce qui suit ; son côté est le plus
  * petit de la largeur et de la hauteur disponibles, et son champ reste carré. La lame mesure son
  * côté plus son en-tête (`--slide-top`, une hauteur fixée par les jetons, pour que le calcul
  * tombe juste) ; quand c’est la largeur qui manque, la place ne grandit pas plus que la lame :
@@ -72,6 +72,31 @@
   display: flex;
   height: var(--slide-head);
   margin-bottom: var(--space-2);
+}
+
+/*
+ * La phrase de l'appui long, tant qu'il n'a servi ni sur un organite ni sur le noyau (ADR 0150,
+ * 0152) : une bulle posée sur l'en-tête de la lame, au-dessus du nom de l'espèce, qui flotte
+ * (`--float`). Elle ne prend aucune place : quand elle part, la lame garde sa taille. Le doigt passe
+ * au travers.
+ */
+.slide-tip {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: var(--layer-slide-aim);
+  display: grid;
+  align-items: center;
+  min-height: 100%;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--float);
+  color: var(--text-soft);
+  font-size: var(--font-size-1);
+  line-height: 1.3;
+  text-align: center;
+  pointer-events: none;
 }
 
 /* Le nom latin de l'espèce, en italique, et la zone dessous, en capitales serrées : sans cadre. */
