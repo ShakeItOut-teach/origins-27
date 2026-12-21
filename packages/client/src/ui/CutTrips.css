@@ -1,7 +1,7 @@
 /* Les sorties sur la coupe (ADR 0143) : le chemin en pointillé, le groupe, son minuteur. */
 .cut-trip-line {
   position: absolute;
-  z-index: 3;
+  z-index: var(--layer-cut-trip);
   height: 0;
   border-top: 3px dotted var(--coral);
   transform-origin: 0 50%;
@@ -15,7 +15,7 @@
 .cut-trip-group,
 .cut-trip-time {
   position: absolute;
-  z-index: 6;
+  z-index: var(--layer-cut-trip-tag);
   display: flex;
   align-items: center;
   gap: var(--space-1);
