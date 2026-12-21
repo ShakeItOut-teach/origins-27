@@ -187,6 +187,15 @@ describe("la carte en tableau", () => {
     expect(html).not.toMatch(/>(récolte|victoire prévue|trop forte|incertain)</);
   });
 
+  it("ses gravures ne se chargent qu'une fois le tableau montré, sans bloquer l'écran (F-15)", () => {
+    const images = table().match(/<img [^>]*>/g) ?? [];
+    expect(images.length).toBeGreaterThan(0);
+    for (const image of images) {
+      expect(image).toContain('loading="lazy"');
+      expect(image).toContain('decoding="async"');
+    }
+  });
+
   it("avant la chasse, aucune garde : ni tri par garde ni son icône (F-03)", () => {
     const before = table({ ...state, tier: 3 }, "guard");
     expect(before).not.toContain('aria-label="Garde"');
