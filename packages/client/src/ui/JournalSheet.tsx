@@ -1,24 +1,15 @@
 import { rivalName } from "@o27/core";
-import type { PlayerState, Report } from "@o27/core";
+import type { PlayerState } from "@o27/core";
 import type { TextKey } from "@o27/data";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { noteGesture } from "../game/gestures";
-import { SIDE_ICON } from "../game/cutIcons";
-import { factIcons, legendOf, line } from "../game/facts";
-import type { Fact, FactIcon } from "../game/facts";
+import { legendOf } from "../game/facts";
+import type { FactIcon } from "../game/facts";
 import { foeReports, groupHarvests, inTab } from "../game/journal";
-import {
-  harvestGroupHead,
-  reportAgo,
-  reportGains,
-  reportHead,
-  turnbackFact,
-} from "../game/reportFacts";
-import { spyFacts } from "../game/spyText";
+import { groupTotal, journalCamps, journalIcons } from "../game/journalLegend";
+import { harvestGroupHead, reportAgo } from "../game/reportFacts";
 import type { JournalEntry, JournalTab } from "../game/journal";
-import { hasBattle } from "../game/reportText";
 import type { BattleReport } from "../game/reportText";
-import { storyFoe } from "../game/story";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
@@ -35,46 +26,8 @@ const TABS: readonly JournalTab[] = ["all", "fights", "harvests"];
 
 type HarvestEntry = Extract<JournalEntry, { kind: "harvests" }>;
 
-/**
- * Le rapport qui fait les comptes d'un groupe de récoltes, à la date du plus récent : un seul pour la
- * ligne et pour sa légende, qui nomme ainsi les icônes que la ligne montre (G-60).
- */
-function groupTotal(group: HarvestEntry, latest: number): Report {
-  const { sugar, bricks, proteins, lost } = group;
-  return {
-    at: latest,
-    kind: "harvest",
-    won: true,
-    who: "",
-    troops: 0,
-    sugar,
-    bricks,
-    proteins,
-    lost,
-  };
-}
-
-/** Les faits que montre une ligne : la légende de la page nomme chaque icône vue (G-60). */
-function rowFacts(state: PlayerState, lang: Lang, entry: JournalEntry): Fact[] {
-  if (entry.kind === "harvests") {
-    const total = groupTotal(entry, entry.reports[0]?.at ?? state.now);
-    return [harvestGroupHead(lang, entry.reports.length), ...reportGains(lang, total)];
-  }
-  const report = entry.report;
-  const why = turnbackFact(lang, report);
-  return [
-    reportHead(lang, state, report),
-    ...reportGains(lang, report),
-    ...(why === null ? [] : [why]),
-    ...spyFacts(lang, report),
-  ];
-}
-
-/** L'icône du camp d'en face d'un combat, posée sur son portrait (G-57) : la légende la nomme. */
-function campIcon(state: PlayerState, entry: JournalEntry): FactIcon[] {
-  if (entry.kind === "harvests" || !hasBattle(entry.report)) return [];
-  return [line(SIDE_ICON[storyFoe(state, entry.report, entry.report.battle).camp])];
-}
+/** La légende fermée ne lit aucun camp : un seul tableau vide, le même à chaque rendu. */
+const NO_ICONS: FactIcon[] = [];
 
 interface Props extends Omit<StoryActions, "onFoe"> {
   readonly state: PlayerState;
@@ -108,21 +61,13 @@ export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) 
   };
   const row = { state, lang, onRead: setOpen, ...(foe === null ? { onFoe } : {}) };
   const legend = useLegend("legendReports");
-  // La légende ne se calcule qu'ouverte, une fois par liste (F-16) ; le « ? » dès une ligne. Elle
-  // ne lit que des icônes, qui ne bougent pas d'un tic à l'autre : l'état du moment suffit, et elle
-  // ne se refait qu'avec les lignes.
+  // La légende ne se calcule qu'ouverte, une fois par liste (F-16) ; le « ? » dès une ligne. Les
+  // icônes ne lisent que les rapports ; le camp d'en face, la foule, gardée d'un tic à l'autre.
   const shown = legend.open;
-  const now = useRef(state);
-  now.current = state;
+  const camps = shown ? journalCamps(state, entries) : NO_ICONS;
   const legendEntries = useMemo(
-    () =>
-      shown
-        ? legendOf(lang, [
-            ...factIcons(entries.flatMap((entry) => rowFacts(now.current, lang, entry))),
-            ...entries.flatMap((entry) => campIcon(now.current, entry)),
-          ])
-        : [],
-    [shown, entries, lang],
+    () => (shown ? legendOf(lang, [...journalIcons(lang, entries), ...camps]) : []),
+    [shown, entries, lang, camps],
   );
   return (
     <SheetFrame

@@ -6,7 +6,7 @@
 import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { isTaken, line, lootValues, overflowFact, signed } from "./facts";
-import type { Fact, FactLine, FactPart } from "./facts";
+import type { Fact, FactIcon, FactLine, FactPart } from "./facts";
 import { nameOf, reportTitle, turnbackWhy } from "./reportText";
 import { lostCells } from "./storyText";
 import { fillText, formatAway, formatCount, translate } from "./text";
@@ -35,11 +35,17 @@ const WITH_OUTCOME: readonly Report["kind"][] = [
   "spy",
 ];
 
+/** Les icônes du titre d'un rapport : sa sorte, puis son issue. Elles ne lisent que le rapport. */
+export function reportHeadIcons(report: Report): FactIcon[] {
+  const icons = [line(KIND_ICON[report.kind])];
+  if (WITH_OUTCOME.includes(report.kind)) icons.push(line(report.won ? "won" : "beaten"));
+  return icons;
+}
+
 /** Le titre d'un rapport : sa phrase pour les lecteurs d'écran, ses icônes et le nom à l'écran. */
 export function reportHead(lang: Lang, state: PlayerState, report: Report): Fact {
   const name = nameOf(lang, state, report);
-  const parts: FactPart[] = [{ icon: line(KIND_ICON[report.kind]) }];
-  if (WITH_OUTCOME.includes(report.kind)) parts.push({ icon: line(report.won ? "won" : "beaten") });
+  const parts: FactPart[] = reportHeadIcons(report).map((icon) => ({ icon }));
   if (name !== null) parts.push({ name });
   return { label: reportTitle(lang, state, report), parts };
 }
