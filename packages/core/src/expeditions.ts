@@ -3,7 +3,7 @@
  * à la récolte automatique, qui relance les cellules dès leur retour.
  */
 import { BALANCE } from "@o27/data";
-import { gatherOffer, playerDeposit, playerDeposits } from "./gather";
+import { depositInReach, gatherOffer, playerDeposit, playerDeposits } from "./gather";
 import { cellDistance, playerCell } from "./ocean";
 import type { Deposit } from "./ocean";
 import { capacity, ordinaryCapacity } from "./stats";
@@ -64,7 +64,7 @@ export function gather(state: PlayerState, depositId: string): Outcome {
   if (state.expedition !== null) return { error: "busy" };
   const deposit = playerDeposit(state, depositId, state.now);
   if (deposit === null) return { error: "unknownPlace" };
-  if (deposit.zone > state.zone) return { error: "zoneClosed" };
+  if (!depositInReach(state, deposit)) return { error: "zoneClosed" };
   const offer = gatherOffer(state, deposit, state.now);
   if (offer.loot <= 0) return { error: "depleted" };
   if (state.energy < offer.energy) return { error: "noEnergy" };
@@ -139,7 +139,7 @@ export function autoHarvest(state: PlayerState, last: Expedition): Step {
   if (/^[dv]:/.test(last.place)) {
     const home = playerCell(state);
     const near = playerDeposits(state, state.now)
-      .filter((deposit) => deposit.zone <= state.zone && deposit.id !== last.place)
+      .filter((deposit) => depositInReach(state, deposit) && deposit.id !== last.place)
       .sort(
         (one, other) =>
           cellDistance(home, one) - cellDistance(home, other) || (one.id < other.id ? -1 : 1),

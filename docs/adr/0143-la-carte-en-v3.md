@@ -37,8 +37,9 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
    « Chance » des fiches de chasse et d'attaque : le verdict, deux barres (votre attaque, sa garde),
    « Juste assez » (le plus petit groupe qui gagne, choisi d'un toucher), « Il vous manque N
    d'attaque, soit +k … » avec « Ajouter ». Toutes les forces viennent de `core` (`huntForce`,
-   `raidForce`, `foePower`, `guardEstimate`), les mêmes que le moteur ; il faut être strictement
-   plus fort. Contre le monde, la garde est exacte. Contre un rival simulé non espionné, on garde
+   `forceAgainst`, `foePower`, `guardEstimate`), et qui l'emporte de `huntWins` et `raidWins`,
+   les mêmes que le moteur : contre un rival simulé, ses branches du jour comptent ; contre un
+   autre joueur, ses branches ne sont connues que du serveur. Il faut être strictement plus fort. Contre le monde, la garde est exacte. Contre un rival simulé non espionné, on garde
    la règle d'avant : sa fourchette, et « Assez au pire ». Contre un autre joueur, rien sans
    espionnage : « Espionner d'abord ». La prévision est donnée sans la bulle attrapée au combat,
    qui ne fait qu'ajouter.

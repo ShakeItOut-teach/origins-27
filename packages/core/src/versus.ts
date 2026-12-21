@@ -27,7 +27,7 @@ import { defenseParts, loadLoot, oceanRivals, raidForce, raidWins, reinforcement
 import type { Loot, Rival } from "./rivals";
 import { humanSpied, receptorLevel, spiedLevel, spiesAt, spyPower, spyReveal } from "./spy";
 import { speciesOf } from "./species";
-import { capacity, modifierPercent, travelMs } from "./stats";
+import { capacity, modifierPercent, travelMs, withAttackBonus } from "./stats";
 import { MICRO } from "./types";
 import type {
   Battle,
@@ -392,7 +392,7 @@ export function resolveDuel(input: DuelInput): DuelResult {
   const cells = raidForce(raid.party, raid.kind, false, chosenPaths(d));
   const strikeForce = raidForce(raid.party, raid.kind, struck, chosenPaths(d));
   const attackPercent = modifierPercent(a, "attack");
-  const force = Math.floor((strikeForce * (100 + attackPercent)) / 100);
+  const force = withAttackBonus(a, strikeForce);
 
   // Les renforts arrivés à temps, au nom de chaque allié.
   const counted = hSteps.map((step) => {

@@ -27,6 +27,20 @@ export function playerDeposits(state: PlayerState, at: number): readonly Deposit
   return born.length === 0 ? ordinary : [...ordinary, ...born];
 }
 
+/** Un gisement à portée : de votre zone ou d'en dessous. La règle de `gather`. */
+export function depositInReach(state: PlayerState, deposit: Deposit): boolean {
+  return deposit.zone <= state.zone;
+}
+
+/** Les gisements que ce joueur peut récolter maintenant : à portée, et pas encore vidés. */
+export function reachableDeposits(state: PlayerState): Deposit[] {
+  return playerDeposits(state, state.now).filter(
+    (deposit) =>
+      depositInReach(state, deposit) &&
+      depositLeft(deposit, state.taken, state.now, othersTaken(state, deposit.id)) > 0,
+  );
+}
+
 /** Retrouve un gisement par son identifiant, pour ce joueur ; `null` s'il n'existe pas ou plus. */
 export function playerDeposit(state: PlayerState, id: string, at: number): Deposit | null {
   if (!id.startsWith("v:")) return findDeposit(state.worldSeed, id, at, state.seasonStart);

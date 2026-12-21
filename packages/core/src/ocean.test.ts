@@ -28,6 +28,7 @@ import {
   organismZone,
   playerCell,
   raidOffer,
+  reachableDeposits,
   rankOf,
   reachableRivals,
   ringCells,
@@ -271,6 +272,12 @@ describe("les gisements communs", () => {
     const above = nearestDeposit(state, 1);
     expect(refusal(state, { type: "gather", deposit: above.id }, state.now)).toBe("zoneClosed");
     ok({ ...state, zone: 1 }, { type: "gather", deposit: above.id }, state.now);
+    // La liste que montre la carte suit la même règle que l'ordre (F-01).
+    const shown = reachableDeposits(state).map((found) => found.id);
+    expect(shown).toContain(deposit.id);
+    expect(shown).not.toContain(above.id);
+    expect(reachableDeposits(emptied).map((found) => found.id)).not.toContain(deposit.id);
+    expect(reachableDeposits({ ...state, zone: 1 }).map((found) => found.id)).toContain(above.id);
   });
 
   it("les gisements disparus sont oubliés à la récolte suivante", () => {

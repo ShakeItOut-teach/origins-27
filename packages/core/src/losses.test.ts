@@ -4,7 +4,7 @@ import { TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { partyOf, spareLosses, takeLosses } from "./hunt";
+import { partyOf, partySize, plannedLosses, spareLosses, takeLosses } from "./hunt";
 
 type Party = Record<TroopId, number>;
 
@@ -47,7 +47,10 @@ describe("les pertes d'un combat", () => {
         fc.integer({ min: 0, max: 100 }),
         fc.boolean(),
         (troops, percent, keep) => {
-          expect(takeLosses(troops, percent, keep)).toEqual(oneByOne(troops, percent, keep));
+          const lost = takeLosses(troops, percent, keep);
+          expect(lost).toEqual(oneByOne(troops, percent, keep));
+          // Le nombre prévu, lu aussi par la fiche de combat, est celui que le moteur prend.
+          expect(partySize(lost)).toBe(plannedLosses(partySize(troops), percent, keep));
         },
       ),
       { numRuns: 400 },

@@ -16,7 +16,7 @@ import { NO_PATHS, rivalPaths } from "./paths";
 import type { FoePaths } from "./paths";
 import { anoxiaAt } from "./events";
 import { combatLossPercent, spared, takeLosses } from "./hunt";
-import { modifierPercent, travelMs } from "./stats";
+import { modifierPercent, travelMs, withAttackBonus } from "./stats";
 import { cellRng, drawKind, drawName, drawTemper, organismDraw } from "./rival-draws";
 import type { Battle, PlayerState, Raid, Step } from "./types";
 import { seasonDay } from "./unlock";
@@ -192,11 +192,37 @@ export function nearRivals(state: PlayerState): readonly Rival[] {
   return reachableRivals(state).slice(0, BALANCE.rivals.count);
 }
 
+/** La place d'un identifiant de l'océan (« o:N ») ; `null` pour un voisin de la goutte. */
+function oceanSlot(id: string): number | null {
+  const ocean = /^o:(\d{1,4})$/.exec(id);
+  return ocean === null ? null : Number(ocean[1]);
+}
+
+/**
+ * La teinte d'un rival sur la carte, et s'il est humain, d'après son identifiant ; `null` s'il
+ * est inconnu. Les mêmes branches que `rivalName` : un humain à sa place, l'organisme de la
+ * place, ou un voisin de la goutte.
+ */
+export function rivalFace(
+  state: PlayerState,
+  id: string,
+): { readonly hue: number; readonly human: boolean } | null {
+  const slot = oceanSlot(id);
+  if (slot !== null) {
+    const human = humansBySlot(state).get(slot);
+    if (human !== undefined) return { hue: human.hue, human: true };
+    if (slot < BALANCE.world.organisms) {
+      return { hue: organismHue(state.worldSeed, slot), human: false };
+    }
+  }
+  const rival = visibleRivals(state.worldSeed, state.slot).find((found) => found.id === id);
+  return rival === undefined ? null : { hue: rival.hue, human: false };
+}
+
 /** Le nom d'un organisme, d'après son identifiant ; vide s'il est inconnu. */
 export function rivalName(state: PlayerState, id: string): string {
-  const ocean = /^o:(\d{1,4})$/.exec(id);
-  if (ocean !== null) {
-    const slot = Number(ocean[1]);
+  const slot = oceanSlot(id);
+  if (slot !== null) {
     const human = humansBySlot(state).get(slot);
     if (human !== undefined) return human.name;
     return organismAt(
@@ -323,6 +349,22 @@ export function raidForce(
   return struck
     ? Math.floor((power * (100 + BALANCE.rivals.raid.strikeAttackPercent)) / 100)
     : power;
+}
+
+/**
+ * La force d'un groupe contre ce rival, comptée comme le moteur la compte : un organisme simulé,
+ * contre ses branches du jour (le contre des 27 chemins, resolveRaid) ; un humain, avec les
+ * bonus d'attaque (resolveDuel) — ses branches ne sont connues que du serveur, qui a sa partie.
+ */
+export function forceAgainst(
+  state: PlayerState,
+  rival: Rival,
+  party: Readonly<Record<TroopId, number>>,
+  struck: boolean,
+  at = state.now,
+): number {
+  if (rival.human) return withAttackBonus(state, raidForce(party, rival.kind, struck));
+  return raidForce(party, rival.kind, struck, rivalPaths(state, rival.id, at));
 }
 
 /** L'attaque l'emporte-t-elle ? Il faut être plus fort que la garde ; à égalité, la garde tient. */

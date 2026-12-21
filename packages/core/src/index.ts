@@ -264,8 +264,6 @@ export {
 export type { ContestBoard, ContestReward, ContestRow } from "./contest";
 export { fossilOfDay, gazette } from "./gazette";
 export type { ApexEntry, Gazette, GazetteNews } from "./gazette";
-export { findPredator, oceanPredators, predatorOffer } from "./predators";
-export type { Predator } from "./predators";
 export {
   cellPower,
   leagueOf,
@@ -402,3 +400,5 @@ export { readPolitics } from "./crowd";
 export * from "./tournament-api";
 // Les héros, leurs coffres et l'ambre (ADR 0135).
 export * from "./heroes-api";
+// Les règles que l'écran lit au lieu de les refaire (F-01).
+export * from "./screen-api";

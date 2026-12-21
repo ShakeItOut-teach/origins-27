@@ -1,4 +1,4 @@
-import { createPlayer, DAY_MS, partyOf, preyOffer } from "@o27/core";
+import { createPlayer, DAY_MS, partyOf, preyOffer, raidWins } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import { createElement } from "react";
@@ -277,6 +277,7 @@ describe("la prévision contre un autre joueur", () => {
           force: () => 40,
           guard: { known: "none" },
           bubble: { percent: 25, force: () => 50 },
+          wins: raidWins,
         },
         pick,
         testId: "rival-chance",
@@ -310,6 +311,7 @@ describe("la prévision contre un autre joueur", () => {
           force: () => 40,
           guard: { known: "exact", value: 45 },
           bubble: { percent: 25, force: () => 50 },
+          wins: raidWins,
         },
         pick,
         testId: "rival-chance",

@@ -4,7 +4,7 @@
  * inventé : chaque image ne montre que ce que le rapport garde. La clé vient de `battleAdvice`,
  * le seul juge de l'issue ; l'écran ne refait aucun calcul de combat (règle F-01).
  */
-import { battleAdvice, humansBySlot, seasonDay, seenOrganisms, visibleRivals } from "@o27/core";
+import { battleAdvice, losesWithout, rivalFace } from "@o27/core";
 import type { Battle, BattleSide, BattleTroop, PlayerState, Report } from "@o27/core";
 import type { PreyKind, ReportKind, TroopId } from "@o27/data";
 import { hasBattle } from "./reportText";
@@ -100,18 +100,6 @@ export function byCount(troops: readonly BattleTroop[]): BattleTroop[] {
   return [...troops].sort((a, b) => b.count - a.count || b.each - a.each);
 }
 
-/**
- * Sans `value` de force, le joueur perdait-il ? On le demande à `battleAdvice`, le juge : le
- * même combat, le camp du joueur affaibli d'autant et compté perdant ; s'il lui manque alors de
- * la force, c'est que `value` faisait la différence.
- */
-export function losesWithout(battle: Battle, value: number): boolean {
-  const side = battle.mine === "attacker" ? "attacker" : "defender";
-  const weaker = { ...battle[side], total: battle[side].total - value };
-  const lost: Battle = { ...battle, [side]: weaker, attackerWon: battle.mine !== "attacker" };
-  return battleAdvice(lost).missing > 0;
-}
-
 /** La sorte de cellule qui a pesé le plus dans l'attaque. */
 function decisiveOf(battle: Battle, won: boolean): Story["decisive"] {
   if (battle.mine !== "attacker") return null;
@@ -154,18 +142,8 @@ function heroesOf(side: StorySide, battle: Battle): Pick<Story, "hero" | "foeHer
 /** Le portrait de l'autre camp : sa teinte sur la carte, et s'il s'agit d'un autre joueur. */
 export function storyFoe(state: PlayerState, report: Report, battle: Battle): StoryFoe {
   const seed = report.who === "" ? report.kind : report.who;
-  const ocean = /^o:(\d{1,4})$/.exec(report.who);
-  if (ocean !== null) {
-    const slot = Number(ocean[1]);
-    const human = humansBySlot(state).get(slot);
-    if (human !== undefined) return { seed, hue: human.hue, camp: "pvp", prey: null };
-    const organism = seenOrganisms(state, seasonDay(state, state.now)).find(
-      (found) => found.slot === slot,
-    );
-    if (organism !== undefined) return { seed, hue: organism.hue, camp: "pve", prey: null };
-  }
-  const rival = visibleRivals(state.worldSeed, state.slot).find((found) => found.id === report.who);
-  if (rival !== undefined) return { seed, hue: rival.hue, camp: "pve", prey: null };
+  const face = report.who === "" ? null : rivalFace(state, report.who);
+  if (face !== null) return { seed, hue: face.hue, camp: face.human ? "pvp" : "pve", prey: null };
   // Une proie, une bête : pas de teinte sur la carte, seulement leur sorte.
   return { seed, hue: null, camp: "pve", prey: battle.kind };
 }

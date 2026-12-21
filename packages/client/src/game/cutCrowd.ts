@@ -4,12 +4,12 @@
  * de l'océan, chacun à sa vraie case. Trop serrés pour se lire, ils se regroupent en un point qui
  * dit combien ils sont : aucun n'est retiré, et deux points ne se touchent jamais.
  */
-import { oceanRivals, playerCell } from "@o27/core";
+import { oceanRivals, playerCell, reachableDeposits, reachablePredators } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { toPlane } from "./cutLayout";
 import type { PlaneFrame, PlanePoint } from "./cutLayout";
 import type { CutPlaced } from "./cutScene";
-import { openDeposits, sideOf, zonePredators } from "./cutTargets";
+import { sideOf } from "./cutTargets";
 import type { CutShow, CutSide } from "./cutTargets";
 import { MAP_LAYERS } from "./mapFilter";
 import type { MapFilter, MapLayer } from "./mapFilter";
@@ -97,12 +97,12 @@ export function oceanBeings(
     }
   }
   if (filter.deposits) {
-    for (const deposit of openDeposits(state)) {
+    for (const deposit of reachableDeposits(state)) {
       found.push({ id: deposit.id, side: "pve", at: toPlane(frame, deposit) });
     }
   }
   if (show.predators) {
-    for (const predator of zonePredators(state)) {
+    for (const predator of reachablePredators(state)) {
       found.push({ id: predator.id, side: "pve", at: toPlane(frame, predator) });
     }
   }

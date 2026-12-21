@@ -42,6 +42,7 @@ describe("la mesure des héros", () => {
         guaranteed: false,
         rank: "standard",
         boosts: 1,
+        gathered: 0,
       },
       { type: "heroGained", at: AT, hero: "heros-limule", stars: 0, amber: 0 },
       {
@@ -53,6 +54,7 @@ describe("la mesure des héros", () => {
         guaranteed: false,
         rank: "precious",
         boosts: 3,
+        gathered: 0,
       },
       { type: "heroGained", at: AT, hero: "heros-tiktaalik", stars: 0, amber: 0 },
       { type: "heroLeveled", at: AT, hero: "heros-limule", level: 2, amber: 10 },

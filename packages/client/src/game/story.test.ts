@@ -1,4 +1,4 @@
-import { DAY_MS, createPlayer } from "@o27/core";
+import { DAY_MS, createPlayer, losesWithout } from "@o27/core";
 import type { Battle, PlayerState, Report } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import type { BattleReport } from "./reportText";
@@ -6,7 +6,6 @@ import { reportsOpening } from "./reports-seen";
 import {
   arrowToKeep,
   byCount,
-  losesWithout,
   ownReport,
   plateNumber,
   stepAt,

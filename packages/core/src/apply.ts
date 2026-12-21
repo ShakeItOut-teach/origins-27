@@ -44,7 +44,7 @@ import { migrate, startMove, waitsForMove } from "./moves";
 import type { MoveContext } from "./moves";
 import { playerCell } from "./ocean";
 import type { PreyOffer } from "./world";
-import { findPredator, predatorOffer } from "./predators";
+import { findPredator, predatorInReach, predatorOffer } from "./predators";
 import { preyOffer, visiblePrey } from "./world";
 
 type Outcome =
@@ -223,7 +223,7 @@ function huntPredator(
   if (state.hunt !== null || state.raid !== null) return { error: "busy" };
   const predator = findPredator(state.worldSeed, predatorId, state.now);
   if (predator === null) return { error: "unknownPredator" };
-  if (predator.zone > state.zone) return { error: "zoneClosed" };
+  if (!predatorInReach(state, predator)) return { error: "zoneClosed" };
   if ((state.placeReadyAt[predatorId] ?? 0) > state.now) return { error: "placeResting" };
   if (partySize(party) === 0 || TROOP_IDS.some((id) => party[id] > state.troops[id])) {
     return { error: "noTroops" };

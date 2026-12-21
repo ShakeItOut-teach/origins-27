@@ -202,6 +202,11 @@ export function foePower(state: PlayerState, power: number): number {
   return Math.max(1, Math.floor((power * 100) / (100 + modifierPercent(state, "attack"))));
 }
 
+/** Une force d'attaque, les bonus d'attaque de l'attaquant ajoutés (gènes, recherches). */
+export function withAttackBonus(attacker: PlayerState, force: number): number {
+  return applyPercent(force, modifierPercent(attacker, "attack"));
+}
+
 /** Durée d'un trajet dans l'océan, une fois comptés les gènes de mobilité. */
 export function travelMs(state: PlayerState, ms: number): number {
   return Math.max(1000, applyPercent(ms, modifierPercent(state, "travelTime")));

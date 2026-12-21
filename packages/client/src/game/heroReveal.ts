@@ -48,7 +48,6 @@ function kindOf(opened: Opened, gained: Gained | undefined): RevealKind {
 /** Les cartes, une par coffre ouvert, dans l'ordre ; `before` : les héros avant l'ordre. */
 export function revealsOf(events: readonly GameEvent[], before: Heroes): Reveal[] {
   const reveals: Reveal[] = [];
-  const cells = new Map<HeroId, number>();
   const stars = new Map<HeroId, number>();
   let opened: Opened | null = null;
   let gained: Gained | undefined;
@@ -56,9 +55,8 @@ export function revealsOf(events: readonly GameEvent[], before: Heroes): Reveal[
     if (opened === null) return;
     const hero = opened.hero;
     const need = heroCellsNeeded(hero);
-    const total = (cells.get(hero) ?? before.cells[hero]) + opened.cells;
-    const gathered = total % need;
-    cells.set(hero, gathered);
+    // Les cellules qui restent réunies : le moteur les compte dans l'événement du coffre (F-01).
+    const gathered = opened.gathered;
     const star = gained?.stars ?? stars.get(hero) ?? before.owned[hero]?.stars ?? 0;
     stars.set(hero, star);
     reveals.push({

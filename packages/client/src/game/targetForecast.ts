@@ -1,20 +1,22 @@
 /**
  * La prévision de la fiche d'une cible (ADR 0143) : ce que l'on sait de la garde à battre, et le
- * groupe qui suffit. Aucun calcul de combat ici : la force d'un groupe et la garde viennent des
- * fonctions de `core` (huntForce, raidForce, foePower, guardEstimate), les mêmes que le moteur.
+ * groupe qui suffit. Aucun calcul de combat ici : la force d'un groupe, la garde et qui l'emporte
+ * viennent des fonctions de `core` (huntForce, forceAgainst, foePower, guardEstimate, huntWins,
+ * raidWins), les mêmes que le moteur ; contre un organisme simulé, ses branches comprises.
  * Contre le monde, la garde est exacte (« Juste assez ») ; contre un rival non espionné, une
  * fourchette (« Assez au pire ») ; contre un autre joueur, rien sans espionnage.
  */
 import {
   foePower,
+  forceAgainst,
   guardEstimate,
   huntForce,
-  modifierPercent,
+  huntWins,
   partyOf,
   predatorOffer,
   preyOffer,
-  raidForce,
   raidOffer,
+  raidWins,
   spiedLevel,
   spyReveal,
 } from "@o27/core";
@@ -35,6 +37,8 @@ export interface Fight {
   /** La force d'un groupe contre cette cible, sans la bulle attrapée au combat. */
   readonly force: (party: Party) => number;
   readonly guard: Guard;
+  /** Qui l'emporte, à cette force contre cette garde : la règle du moteur (à égalité, la garde). */
+  readonly wins: (force: number, guard: number) => boolean;
   /**
    * La bulle (ancien jeu) : attrapée pendant le combat, un geste d'adresse et non de hasard, elle
    * fait frapper plus fort ; son gain, et la force du groupe qui l'attrape (fonctions de `core`).
@@ -49,6 +53,7 @@ export function huntFight(state: PlayerState, kind: PreyKind, power: number): Fi
   return {
     force: (party) => huntForce(party, kind, false),
     guard: exact(foePower(state, power)),
+    wins: huntWins,
     bubble: {
       percent: BALANCE.hunt.strikeAttackPercent,
       force: (party) => huntForce(party, kind, true),
@@ -62,23 +67,24 @@ export function huntFight(state: PlayerState, kind: PreyKind, power: number): Fi
  * fourchette sinon.
  */
 export function rivalFight(state: PlayerState, rival: Rival): Fight {
+  const force = (struck: boolean) => (party: Party) => forceAgainst(state, rival, party, struck);
+  const bubble = { percent: RAID_BUBBLE, force: force(true) };
   if (rival.human) {
-    const bonus = modifierPercent(state, "attack");
     const intel = state.intel[rival.id];
-    const boosted = (struck: boolean) => (party: Party) =>
-      Math.floor((raidForce(party, rival.kind, struck) * (100 + bonus)) / 100);
     return {
-      force: boosted(false),
+      force: force(false),
       guard: intel !== undefined && intel.defense > 0 ? exact(intel.defense) : { known: "none" },
-      bubble: { percent: RAID_BUBBLE, force: boosted(true) },
+      wins: raidWins,
+      bubble,
     };
   }
   const guard = raidOffer(state, rival, state.now).guard;
   const spied = spyReveal(spiedLevel(state, rival.id)).power;
   const range = guardEstimate(guard);
   return {
-    force: (party) => raidForce(party, rival.kind, false),
-    bubble: { percent: RAID_BUBBLE, force: (party) => raidForce(party, rival.kind, true) },
+    force: force(false),
+    wins: raidWins,
+    bubble,
     guard: spied
       ? exact(foePower(state, guard))
       : { known: "range", low: foePower(state, range.low), high: foePower(state, range.high) },
@@ -117,9 +123,9 @@ export function verdictOf(fight: Fight, party: Party): Verdict {
   const force = fight.force(party);
   const guard = fight.guard;
   if (guard.known === "none") return "unknown";
-  if (guard.known === "exact") return force > guard.value ? "win" : "lose";
-  if (force > guard.high) return "win";
-  return force <= guard.low ? "lose" : "maybe";
+  if (guard.known === "exact") return fight.wins(force, guard.value) ? "win" : "lose";
+  if (fight.wins(force, guard.high)) return "win";
+  return fight.wins(force, guard.low) ? "maybe" : "lose";
 }
 
 /** La force d'une seule cellule de chaque sorte, mesurée par la fonction du combat. */
@@ -142,10 +148,10 @@ export function justEnough(fight: Fight, troops: Party): Party | null {
   );
   const party = partyOf();
   for (const id of order) {
-    if (fight.force(party) > guard) break;
+    if (fight.wins(fight.force(party), guard)) break;
     party[id] = smallestCount(fight, party, id, troops[id], guard);
   }
-  if (fight.force(party) <= guard) return null;
+  if (!fight.wins(fight.force(party), guard)) return null;
   // On rend ce qui était de trop, en commençant par les dernières prises.
   for (const id of [...order].reverse()) {
     party[id] = smallestCount(fight, party, id, party[id], guard);
@@ -161,7 +167,8 @@ function smallestCount(
   max: number,
   guard: number,
 ): number {
-  const wins = (count: number): boolean => fight.force({ ...party, [id]: count }) > guard;
+  const wins = (count: number): boolean =>
+    fight.wins(fight.force({ ...party, [id]: count }), guard);
   if (!wins(max)) return max;
   let low = 0;
   let high = max;
@@ -185,13 +192,13 @@ export function shortfall(fight: Fight, party: Party, troops: Party): Shortfall 
   const guard = worstGuard(fight.guard);
   if (guard === null) return null;
   const force = fight.force(party);
-  if (force > guard) return null;
+  if (fight.wins(force, guard)) return null;
   let add: Shortfall["add"] = null;
   for (const id of TROOP_IDS) {
     const free = troops[id] - party[id];
     if (free <= 0) continue;
     const total = smallestCount(fight, { ...party }, id, party[id] + free, guard);
-    if (fight.force({ ...party, [id]: total }) <= guard) continue;
+    if (!fight.wins(fight.force({ ...party, [id]: total }), guard)) continue;
     const count = total - party[id];
     if (add === null || count < add.count) add = { troop: id, count };
   }

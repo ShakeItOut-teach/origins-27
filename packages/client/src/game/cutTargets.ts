@@ -7,18 +7,16 @@
  */
 import {
   cellDistance,
-  depositLeft,
   gatherOffer,
   isAlly,
-  oceanPredators,
   oceanRivals,
-  othersTaken,
   placeOffer,
   playerCell,
-  playerDeposits,
   predatorOffer,
   preyOffer,
   raidOffer,
+  reachableDeposits,
+  reachablePredators,
   visiblePlaces,
   visiblePrey,
 } from "@o27/core";
@@ -125,20 +123,6 @@ function dropTargets(state: PlayerState, show: CutShow): CutTarget[] {
   return found;
 }
 
-/** Les gisements qu'on peut récolter : de votre zone ou d'en dessous, pas encore vidés. */
-export function openDeposits(state: PlayerState): Deposit[] {
-  return playerDeposits(state, state.now).filter(
-    (deposit) =>
-      deposit.zone <= state.zone &&
-      depositLeft(deposit, state.taken, state.now, othersTaken(state, deposit.id)) > 0,
-  );
-}
-
-/** Les prédateurs de votre zone ou d'en dessous. */
-export function zonePredators(state: PlayerState): Predator[] {
-  return oceanPredators(state.worldSeed, state.now).filter((p) => p.zone <= state.zone);
-}
-
 function oceanTargets(state: PlayerState, show: CutShow, limits: CutLimits): CutTarget[] {
   const found: CutTarget[] = [];
   const rivals = [...oceanRivals(state)].sort((a, b) => a.steps - b.steps).slice(0, limits.rival);
@@ -153,7 +137,7 @@ function oceanTargets(state: PlayerState, show: CutShow, limits: CutLimits): Cut
       restingMs: rest(state, rival.id),
     });
   }
-  for (const deposit of nearest(state, openDeposits(state), limits.deposit)) {
+  for (const deposit of nearest(state, reachableDeposits(state), limits.deposit)) {
     found.push({
       kind: "deposit",
       deposit,
@@ -166,7 +150,7 @@ function oceanTargets(state: PlayerState, show: CutShow, limits: CutLimits): Cut
     });
   }
   if (!show.predators) return found;
-  for (const predator of nearest(state, zonePredators(state), limits.predator)) {
+  for (const predator of nearest(state, reachablePredators(state), limits.predator)) {
     found.push({
       kind: "predator",
       predator,

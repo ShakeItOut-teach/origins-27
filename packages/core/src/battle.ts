@@ -146,6 +146,17 @@ export interface BattleAdvice {
 }
 
 /**
+ * Sans `value` de force, le camp du joueur perdait-il ? La même règle que le combat : l'attaquant
+ * doit dépasser la garde, le défenseur n'a qu'à égaler l'attaque.
+ */
+export function losesWithout(battle: Battle, value: number): boolean {
+  const attacking = battle.mine === "attacker";
+  const left = (attacking ? battle.attacker : battle.defender).total - value;
+  const foe = (attacking ? battle.defender : battle.attacker).total;
+  return attacking ? left <= foe : left < foe;
+}
+
+/**
  * La clé du combat. En attaque, il faut être plus fort que la garde ; en défense, une défense
  * au moins égale à l'attaque la repousse. Aucun hasard : l'écart dit tout.
  */

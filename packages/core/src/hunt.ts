@@ -133,9 +133,7 @@ export function takeLosses(
   percent: number,
   keepOne: boolean,
 ): Record<TroopId, number> {
-  const size = partySize(party);
-  const most = keepOne ? Math.max(0, size - 1) : size;
-  const toLose = Math.max(0, Math.min(most, Math.floor((size * percent) / 100)));
+  const toLose = plannedLosses(partySize(party), percent, keepOne);
   const lost = partyOf();
   if (toLose === 0) return lost;
   const above = (level: number): number =>
@@ -157,6 +155,15 @@ export function takeLosses(
     }
   }
   return lost;
+}
+
+/**
+ * Combien de cellules un combat prend à un groupe de `size` cellules, avant les pouvoirs qui en
+ * épargnent : `percent` de lui, arrondi en dessous, en gardant une survivante si `keepOne`.
+ */
+export function plannedLosses(size: number, percent: number, keepOne: boolean): number {
+  const most = keepOne ? Math.max(0, size - 1) : size;
+  return Math.max(0, Math.min(most, Math.floor((size * percent) / 100)));
 }
 
 /** Accélération des naissances, en pourcentage ; `null` tant que rien ne fait naître de cellules. */

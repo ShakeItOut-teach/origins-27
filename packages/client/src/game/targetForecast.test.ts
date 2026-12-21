@@ -1,4 +1,15 @@
-import { createPlayer, DAY_MS, foePower, huntForce, partyOf, preyOffer } from "@o27/core";
+import {
+  createPlayer,
+  DAY_MS,
+  foePower,
+  huntForce,
+  oceanRivals,
+  partyOf,
+  preyOffer,
+  raidForce,
+  raidWins,
+  rivalPaths,
+} from "@o27/core";
 import { TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -9,6 +20,7 @@ import {
   fightOf,
   justEnough,
   keptToSend,
+  rivalFight,
   shortfall,
   tableVerdict,
   verdictOf,
@@ -22,6 +34,7 @@ const fight = (guard: Guard): Fight => ({
   force: (party) => party[STRONG] * 5 + party[WEAK] * 2,
   bubble: { percent: 25, force: (party) => party[STRONG] * 6 + party[WEAK] * 3 },
   guard,
+  wins: raidWins,
 });
 const army = (strong: number, weak: number): Party => ({
   ...partyOf(),
@@ -98,6 +111,32 @@ describe("« Juste assez » et ce qui manque", () => {
 
   it("le groupe choisi devient ce qu'on garde à la maison", () => {
     expect(keptToSend(army(4, 4), army(1, 3))).toEqual(army(3, 1));
+  });
+});
+
+describe("la force contre un rival, celle du moteur (T1-17)", () => {
+  it("un organisme simulé : ses branches du jour comptent, comme dans resolveRaid", () => {
+    const SEASON = 1_800_000_000_000;
+    const state = {
+      ...createPlayer(7, SEASON, SEASON + 20 * DAY_MS, { worldSeed: 27, slot: 4 }),
+      tier: 9,
+    };
+    const party = partyOf(Object.fromEntries(TROOP_IDS.map((id) => [id, 5])));
+    const rivals = oceanRivals(state).filter((rival) => !rival.human);
+    expect(rivals.length).toBeGreaterThan(0);
+    for (const rival of rivals) {
+      const paths = rivalPaths(state, rival.id, state.now);
+      expect(rivalFight(state, rival).force(party)).toBe(
+        raidForce(party, rival.kind, false, paths),
+      );
+    }
+    // Au moins un organisme a une branche qui change la force : la prévision la voit.
+    const countered = rivals.some(
+      (rival) =>
+        raidForce(party, rival.kind, false, rivalPaths(state, rival.id, state.now)) !==
+        raidForce(party, rival.kind, false),
+    );
+    expect(countered).toBe(true);
   });
 });
 

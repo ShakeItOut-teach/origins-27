@@ -7,6 +7,7 @@ import {
   advance,
   applyOrder,
   battleAdvice,
+  losesWithout,
   createPlayer,
   defensePower,
   deserializeState,
@@ -209,5 +210,25 @@ describe("le rapport détaillé d'une défense", () => {
       }
     }
     expect(seen).toBeGreaterThan(10);
+  });
+});
+
+describe("ce qu'une force a changé au combat", () => {
+  const side = (total: number) => ({ troops: [], lines: [], total, lossPercent: null });
+  const fight = (mine: "attacker" | "defender", attack: number, defense: number): Battle => ({
+    mine,
+    attacker: side(attack),
+    defender: side(defense),
+    attackerWon: attack > defense,
+    kind: null,
+  });
+
+  it("à égalité, l'attaque échoue et la défense tient : la règle du combat", () => {
+    // Attaque : 102 − 40 = 62, égale à la garde de 62 : l'attaque échouait.
+    expect(losesWithout(fight("attacker", 102, 62), 40)).toBe(true);
+    expect(losesWithout(fight("attacker", 102, 62), 39)).toBe(false);
+    // Défense : 54 − 6 = 48, égale à l'attaque de 48 : la défense tenait encore.
+    expect(losesWithout(fight("defender", 48, 54), 6)).toBe(false);
+    expect(losesWithout(fight("defender", 48, 54), 7)).toBe(true);
   });
 });

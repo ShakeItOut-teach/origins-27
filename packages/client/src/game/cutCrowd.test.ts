@@ -1,10 +1,16 @@
-import { createPlayer, DAY_MS, oceanRivals, playerCell } from "@o27/core";
+import {
+  createPlayer,
+  DAY_MS,
+  oceanRivals,
+  playerCell,
+  reachableDeposits,
+  reachablePredators,
+} from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { beingsKey, crowd, CROWD_PX, keyMemo, oceanBeings, YOU_CLEAR_PX } from "./cutCrowd";
 import type { Being } from "./cutCrowd";
 import { planeFrame } from "./cutLayout";
 import { cutScene } from "./cutScene";
-import { openDeposits, zonePredators } from "./cutTargets";
 import { SHOW_ALL, toggleLayer } from "./mapFilter";
 
 /** Tout l'océan, de loin (ADR 0143, « tout l'océan dezoomé ») : aucun être retiré, aucun collé. */
@@ -66,8 +72,8 @@ describe("tous les êtres de l'océan", () => {
     const loose = scene.placed.filter((p) => p.target.kind === "place" || p.target.kind === "prey");
     const expected =
       oceanRivals(state).length +
-      openDeposits(state).length +
-      zonePredators(state).length +
+      reachableDeposits(state).length +
+      reachablePredators(state).length +
       loose.length;
     expect(beings).toHaveLength(expected);
     // Bien plus que la vue de près, qui en garde quelques-uns.

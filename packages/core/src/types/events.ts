@@ -39,6 +39,8 @@ export type GameEvent =
       readonly rank: ChestRank;
       /** Les accélérateurs que donne ce coffre. */
       readonly boosts: number;
+      /** Les cellules du héros qui restent réunies après ce coffre, comptées par le moteur. */
+      readonly gathered: number;
     }
   /** Un héros obtenu, ou une étoile de plus ; à cinq étoiles, le doublon devient de l'ambre. */
   | {

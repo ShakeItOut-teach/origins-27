@@ -164,6 +164,12 @@ function openOne(state: PlayerState, heroes: Heroes, events: GameEvent[]): Heroe
     sinceGuaranteed: better ? 0 : heroes.sinceGuaranteed + 1,
   };
   const cells = draw.whole ? 0 : essences;
+  // Le héros ou les cellules d'abord, pour dire dans le coffre ce qui reste réuni ; ses
+  // événements suivent celui du coffre, dans le même ordre qu'avant.
+  const after: GameEvent[] = [];
+  const next = draw.whole
+    ? gainHero(counted, draw.hero, at, after)
+    : addCells(counted, draw.hero, cells, { at, events: after });
   events.push({
     type: "heroChestOpened",
     at,
@@ -173,10 +179,10 @@ function openOne(state: PlayerState, heroes: Heroes, events: GameEvent[]): Heroe
     guaranteed: draw.guaranteed,
     rank,
     boosts,
+    gathered: next.cells[draw.hero],
   });
-  return draw.whole
-    ? gainHero(counted, draw.hero, at, events)
-    : addCells(counted, draw.hero, cells, { at, events });
+  events.push(...after);
+  return next;
 }
 
 /**

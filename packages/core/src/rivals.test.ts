@@ -24,6 +24,8 @@ import {
   raidForce,
   raidWins,
   raidOffer,
+  rivalFace,
+  rivalName,
   rivalStats,
   serializeState,
   troopsOwned,
@@ -820,5 +822,17 @@ describe("la fin de la protection (palier 6)", () => {
     );
     expect(isNewcomer(step.state)).toBe(false);
     expect(step.state.nextRaidAt).not.toBeNull();
+  });
+});
+
+describe("le visage d'un rival, d'après son identifiant", () => {
+  it("un organisme de l'océan a la teinte de sa place ; un inconnu n'a rien", () => {
+    const state = createPlayer(7, 1_800_000_000_000, 1_800_000_000_000, { worldSeed: 27, slot: 4 });
+    const face = rivalFace(state, "o:12");
+    expect(face?.human).toBe(false);
+    expect(typeof face?.hue).toBe("number");
+    expect(rivalName(state, "o:12")).not.toBe("");
+    expect(rivalFace(state, `o:${String(BALANCE.world.organisms)}`)).toBeNull();
+    expect(rivalFace(state, "h:10:20")).toBeNull();
   });
 });

@@ -3,7 +3,7 @@
  * de chaque camp, ses cellules filles, ce qui s'ajoute à sa force, ses pertes, le butin. Chaque
  * chiffre de la fiche d'avant y reste ; chaque phrase devient le nom dit à voix haute.
  */
-import { onLand } from "@o27/core";
+import { onLand, plannedLosses } from "@o27/core";
 import type { Battle, BattleLine, BattleSide, PlayerState, Report } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey, TroopId } from "@o27/data";
@@ -137,9 +137,8 @@ function lossFacts(ctx: Ctx, side: BattleSide, attacker: boolean): Fact[] {
   const { t, n } = ctx;
   const size = side.troops.reduce((sum, entry) => sum + entry.count, 0);
   const lost = side.troops.reduce((sum, entry) => sum + entry.lost, 0);
-  // L'attaque garde toujours une survivante pour rentrer.
-  const most = attacker ? Math.max(0, size - 1) : size;
-  const planned = Math.min(most, Math.floor((size * side.lossPercent) / 100));
+  // L'attaque garde toujours une survivante pour rentrer : la règle du moteur.
+  const planned = plannedLosses(size, side.lossPercent, attacker);
   const facts: Fact[] = [
     {
       label: fillText(t("battle.losses"), { p: String(side.lossPercent), n: n(lost) }),

@@ -96,6 +96,16 @@ export function oceanPredators(worldSeed: number, at: number): readonly Predator
   return found;
 }
 
+/** Un prédateur à portée : de votre zone ou d'en dessous. La règle de la chasse au prédateur. */
+export function predatorInReach(state: PlayerState, predator: Predator): boolean {
+  return predator.zone <= state.zone;
+}
+
+/** Les prédateurs que ce joueur peut chasser : ceux de l'océan à portée. */
+export function reachablePredators(state: PlayerState): Predator[] {
+  return oceanPredators(state.worldSeed, state.now).filter((p) => predatorInReach(state, p));
+}
+
 /** Retrouve un prédateur par son identifiant ; `null` s'il n'existe pas ou plus. */
 export function findPredator(worldSeed: number, id: string, at: number): Predator | null {
   const match = PREDATOR_ID.exec(id);
