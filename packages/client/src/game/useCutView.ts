@@ -11,9 +11,14 @@ import type { ScreenPoint } from "./cutLayout";
 import { anchoredScroll, pinchFactor, wheelZoomFactor, zoomBy } from "./cutZoom";
 import { reducedMotion } from "./motion";
 
-export interface CutView {
+/** La taille de la coupe à l'écran. */
+export interface CutSize {
   readonly width: number;
   readonly height: number;
+}
+
+/** Où en est le défilement de la coupe, en points. */
+export interface CutScroll {
   readonly left: number;
   readonly top: number;
 }
@@ -21,35 +26,58 @@ export interface CutView {
 /** Une coupe plus large que ceci s'ouvre un peu plus près (ordinateur, tablette). */
 export const WIDE_CUT = 700;
 
-/** La taille et le défilement de la coupe, suivis à chaque image. */
-export function useCutViewport(element: HTMLElement | null): CutView {
-  const [view, setView] = useState<CutView>({ width: 375, height: 600, left: 0, top: 0 });
+/**
+ * La taille de la coupe, suivie quand elle change. Le défilement n'y est pas : la coupe entière
+ * ne refait pas son rendu à chaque image d'un défilement (F-16), seules la règle et les
+ * graduations le lisent (`useCutScroll`).
+ */
+export function useCutViewport(element: HTMLElement | null): CutSize {
+  const [size, setSize] = useState<CutSize>({ width: 375, height: 600 });
   useLayoutEffect(() => {
     if (element === null) return;
     let asked = 0;
     const read = (): void => {
       asked = 0;
-      setView({
-        width: element.clientWidth,
-        height: element.clientHeight,
-        left: element.scrollLeft,
-        top: element.scrollTop,
-      });
+      const width = element.clientWidth;
+      const height = element.clientHeight;
+      setSize((before) =>
+        before.width === width && before.height === height ? before : { width, height },
+      );
+    };
+    read();
+    const observer = new ResizeObserver(() => {
+      if (asked === 0) asked = requestAnimationFrame(read);
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(asked);
+    };
+  }, [element]);
+  return size;
+}
+
+/** Le défilement de la coupe, une fois par image au plus : pour la règle et les graduations. */
+export function useCutScroll(element: HTMLElement | null): CutScroll {
+  const [scroll, setScroll] = useState<CutScroll>({ left: 0, top: 0 });
+  useLayoutEffect(() => {
+    if (element === null) return;
+    let asked = 0;
+    const read = (): void => {
+      asked = 0;
+      setScroll({ left: element.scrollLeft, top: element.scrollTop });
     };
     const soon = (): void => {
       if (asked === 0) asked = requestAnimationFrame(read);
     };
     read();
-    const observer = new ResizeObserver(soon);
-    observer.observe(element);
     element.addEventListener("scroll", soon, { passive: true });
     return () => {
-      observer.disconnect();
       element.removeEventListener("scroll", soon);
       cancelAnimationFrame(asked);
     };
   }, [element]);
-  return view;
+  return scroll;
 }
 
 /** Fait défiler la coupe pour mettre ce point au milieu de l'écran. */

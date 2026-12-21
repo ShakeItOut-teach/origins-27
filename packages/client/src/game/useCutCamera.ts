@@ -10,12 +10,14 @@ import type { PlaneFrame, PlanePoint, ScreenPoint } from "./cutLayout";
 import { ZOOM, ZOOM_STEP, keyZoomFactor, zoomFloor } from "./cutZoom";
 import { keyForGame } from "./shortcuts";
 import { centerCut, useCutLanding, useCutViewport, useCutZoom, WIDE_CUT } from "./useCutView";
-import type { CutView } from "./useCutView";
+import type { CutSize } from "./useCutView";
 
 export interface CutCamera {
   /** À poser en `ref` sur le cadre qui défile : la coupe se rebranche quand il revient. */
   readonly frame: (element: HTMLDivElement | null) => void;
-  readonly view: CutView;
+  /** Le cadre qui défile, pour qui lit son défilement (la règle, les graduations). */
+  readonly scroller: HTMLDivElement | null;
+  readonly view: CutSize;
   /** Points d'écran par case. */
   readonly k: number;
   /** Votre cellule, en points dans la coupe. */
@@ -84,6 +86,7 @@ export function useCutCamera(plane: PlaneFrame, world: boolean, land: CutLanding
   }, [element, world]);
   return {
     frame,
+    scroller: element,
     view,
     k,
     you,

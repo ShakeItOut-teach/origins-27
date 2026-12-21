@@ -7,6 +7,7 @@ import type { MapFilter } from "../game/mapFilter";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
+import { useCutScroll } from "../game/useCutView";
 import { AutoHarvestButton } from "./AutoHarvestButton";
 import { CutDepth } from "./CutDepth";
 import { CutGoTo } from "./CutGoTo";
@@ -39,7 +40,9 @@ export function CutControls(props: {
   const tip = world && zoomLevel(camera.k) === "far" ? "label.worldHint" : props.tip;
   return (
     <>
-      {world && <CutRuler view={camera.view} you={camera.you} k={camera.k} />}
+      {world && (
+        <CutRuler view={camera.view} scroller={camera.scroller} you={camera.you} k={camera.k} />
+      )}
       <CutLegend
         lang={lang}
         tier={state.tier}
@@ -48,20 +51,7 @@ export function CutControls(props: {
         filter={props.filter}
         onFilter={props.onFilter}
       />
-      {world && (
-        <CutDepth
-          bands={props.bands}
-          lang={lang}
-          onGo={camera.goR}
-          onZoomIn={camera.zoomIn}
-          onZoomOut={camera.zoomOut}
-          ticks={rulerTicks(
-            (camera.view.top - camera.you.y) / camera.k,
-            camera.view.height / camera.k,
-            camera.k,
-          ).map((tick) => ({ y: tick.at * camera.view.height, value: tick.value }))}
-        />
-      )}
+      {world && <ScrolledDepth camera={camera} bands={props.bands} lang={lang} />}
       <div
         className={`cut-corner${autoHarvest !== null ? " has-auto" : ""}${world ? " has-goto" : ""}`}
       >
@@ -85,5 +75,29 @@ export function CutControls(props: {
         </button>
       </div>
     </>
+  );
+}
+
+/** La jauge, dont les graduations suivent le défilement : elle seule le lit, pas les contrôles (F-16). */
+function ScrolledDepth(props: {
+  readonly camera: CutCamera;
+  readonly bands: readonly CutBand[];
+  readonly lang: Lang;
+}) {
+  const { camera } = props;
+  const { top } = useCutScroll(camera.scroller);
+  return (
+    <CutDepth
+      bands={props.bands}
+      lang={props.lang}
+      onGo={camera.goR}
+      onZoomIn={camera.zoomIn}
+      onZoomOut={camera.zoomOut}
+      ticks={rulerTicks(
+        (top - camera.you.y) / camera.k,
+        camera.view.height / camera.k,
+        camera.k,
+      ).map((tick) => ({ y: tick.at * camera.view.height, value: tick.value }))}
+    />
   );
 }

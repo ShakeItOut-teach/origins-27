@@ -1,6 +1,7 @@
 import type { ScreenPoint } from "../game/cutLayout";
 import { rulerTicks } from "../game/cutZoom";
-import type { CutView } from "../game/useCutView";
+import { useCutScroll } from "../game/useCutView";
+import type { CutSize } from "../game/useCutView";
 
 /** La place de la légende fermée, en haut à gauche, en points. */
 const LEGEND_ROOM = 190;
@@ -14,14 +15,17 @@ const LEGEND_ROOM = 190;
  * dit, ADR 0143).
  */
 export function CutRuler(props: {
-  readonly view: CutView;
+  readonly view: CutSize;
+  /** Le cadre qui défile : la règle seule suit son défilement (F-16). */
+  readonly scroller: HTMLElement | null;
   /** Votre cellule, en points dans la coupe. */
   readonly you: ScreenPoint;
   readonly k: number;
 }) {
   const { view, you, k } = props;
+  const { left } = useCutScroll(props.scroller);
   // En haut à gauche, la légende : la règle commence après elle.
-  const across = rulerTicks((view.left - you.x) / k, view.width / k, k).filter(
+  const across = rulerTicks((left - you.x) / k, view.width / k, k).filter(
     (tick) => tick.at * view.width > LEGEND_ROOM,
   );
   return (
