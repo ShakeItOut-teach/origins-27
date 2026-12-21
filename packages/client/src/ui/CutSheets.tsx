@@ -1,5 +1,5 @@
 import { richWaterSpots } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { OceanCell, PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { useEffect } from "react";
 import { sheetTargetOf } from "../game/cutTargets";
@@ -19,7 +19,7 @@ export type CutOpen =
   | { readonly type: "target"; readonly id: string }
   | { readonly type: "rise" }
   | { readonly type: "move" }
-  | { readonly type: "cell"; readonly cell: { readonly x: number; readonly y: number } };
+  | { readonly type: "cell"; readonly cell: OceanCell };
 
 interface Props {
   readonly state: PlayerState;

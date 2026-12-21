@@ -1,4 +1,5 @@
 import { createPlayer, DAY_MS, playerCell } from "@o27/core";
+import type { OceanCell } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -34,7 +35,7 @@ const state = {
   tier: 9,
 };
 const frame = planeFrame(playerCell(state), state.zone, true);
-const marks = (onMove: ((cell: { x: number; y: number }) => void) | null): string =>
+const marks = (onMove: ((cell: OceanCell) => void) | null): string =>
   renderToStaticMarkup(
     createElement(CutMarks, {
       frame,

@@ -104,10 +104,7 @@ export function cutScene(
 }
 
 /** La case demandée par un rapport : la cible qui s'y trouve, s'il y en a une. */
-export function targetAt(
-  placed: readonly CutPlaced[],
-  spot: { readonly x: number; readonly y: number },
-): CutTarget | null {
+export function targetAt(placed: readonly CutPlaced[], spot: OceanCell): CutTarget | null {
   const found = placed.find(
     ({ target }) =>
       target.kind === "rival" && target.rival.x === spot.x && target.rival.y === spot.y,
