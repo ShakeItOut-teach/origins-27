@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CUT_MEMORY_KEY } from "../game/cutMemory";
 import { cutTargets, CUT_LIMITS } from "../game/cutTargets";
 import { formatFactor } from "../game/cutText";
-import { formatDepth, translate } from "../game/text";
+import { fillText, formatDepth, translate } from "../game/text";
 import { CutMomentCard } from "./CutMomentCard";
 import { CutTable } from "./CutTable";
 import { OceanCut } from "./OceanCut";
@@ -68,7 +68,7 @@ describe("la coupe de l'océan", () => {
     const depth = BALANCE.ocean.zones[0]?.depth ?? 0;
     expect(depth).toBeGreaterThan(0);
     expect(html).toContain(
-      `<span>${translate("fr", "label.depth").replace("{n}", formatDepth(depth, "fr"))}</span>`,
+      `<span>${fillText(translate("fr", "label.depth"), { n: formatDepth(depth, "fr") })}</span>`,
     );
   });
 
@@ -111,9 +111,9 @@ describe("la coupe de l'océan", () => {
     // À l'écran, le chiffre seul ; la phrase est dite à voix haute.
     const rich = formatFactor(BALANCE.ocean.zones[1]?.richPercent ?? 100, "fr");
     expect(html).toContain(
-      `<b aria-hidden="true">${translate("fr", "cut.times").replace("{n}", rich)}</b>`,
+      `<b aria-hidden="true">${fillText(translate("fr", "cut.times"), { n: rich })}</b>`,
     );
-    expect(html).toContain(`>${translate("fr", "cut.ascentRich").replace("{r}", rich)}</span>`);
+    expect(html).toContain(`>${fillText(translate("fr", "cut.ascentRich"), { r: rich })}</span>`);
   });
 
   it("les outils de l'océan n'existent qu'une fois l'océan ouvert (F-03)", () => {
