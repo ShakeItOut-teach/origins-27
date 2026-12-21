@@ -1,4 +1,4 @@
-import { BALANCE, EVOLUTION_IDS, SEASON_DAYS } from "@o27/data";
+import { BALANCE, EVOLUTION_IDS, RESOURCE_IDS, SEASON_DAYS } from "@o27/data";
 import type { EvolutionId, Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -169,7 +169,19 @@ describe("exprimer une évolution", () => {
       evolutions: { ...player(5).evolutions, [id]: RULES.maxLevel - 1 },
     };
     expect(researchOffer(last, id).blocked).toBeNull();
-    expect(researchOffer(last, id).cost.sugar).toBeLessThanOrEqual(capacity(last, "sugar"));
+    // Sans évolution Réserve : chaque ressource du prix tient dans la réserve (ADR 0145, 21/12).
+    for (const resource of RESOURCE_IDS) {
+      expect(researchOffer(last, id).cost[resource], resource).toBeLessThanOrEqual(
+        capacity(last, resource),
+      );
+    }
+    // Le plafond des prix n'arrête que les briques des deux derniers niveaux.
+    const bricksAt = (level: number) =>
+      researchOffer({ ...last, evolutions: { ...last.evolutions, [id]: level - 1 } }, id).cost
+        .bricks;
+    expect(bricksAt(RULES.maxLevel - 2)).toBeLessThan(RULES.maxPrice * MICRO);
+    expect(bricksAt(RULES.maxLevel - 1)).toBe(RULES.maxPrice * MICRO);
+    expect(bricksAt(RULES.maxLevel)).toBe(RULES.maxPrice * MICRO);
   });
 
   it("une évolution exprimée agit, selon son niveau", () => {

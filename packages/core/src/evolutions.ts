@@ -118,8 +118,10 @@ export function researchOffer(state: PlayerState, evolution: EvolutionId): Resea
   const data = BALANCE.evolutions[evolution];
   const level = state.evolutions[evolution];
   const toLevel = level + 1;
+  // Le prix grandit à chaque niveau, jusqu'au plafond des données : le dernier niveau tient
+  // toujours dans la réserve (ADR 0145, 21/12/2026).
   const price = (amount: number): number =>
-    grow(amount * MICRO, rules.costGrowthPercent, toLevel - 1);
+    Math.min(grow(amount * MICRO, rules.costGrowthPercent, toLevel - 1), rules.maxPrice * MICRO);
   const raw = grow(data.seconds * 1000, rules.timeGrowthPercent, toLevel - 1);
   // Le Plasmide doit avoir au moins le niveau que l'on veut exprimer.
   const done = evolutionDone(evolution, level);

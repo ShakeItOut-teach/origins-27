@@ -65,6 +65,12 @@ export const BALANCE: Balance = BalanceSchema.parse({
     maxLevel: 20,
     costGrowthPercent: 150,
     timeGrowthPercent: 130,
+    // Aucune ressource d’un niveau ne coûte plus que la réserve de la Vacuole 20 au Noyau 20, sans
+    // autre bonus (839 386) : sans ce plafond, les briques des niveaux 19 et 20 (886 735 et
+    // 1 330 102) ne tenaient que grâce à l’évolution Réserve. Seuls ces deux niveaux changent ;
+    // baisser le prix de base des briques (375 au lieu de 600) faisait finir le joueur présent au
+    // jour 20 (propriétaire, 21/12/2026, question 5, ADR 0145).
+    maxPrice: 839_000,
     // Le bonus suit une courbe (propriétaire, 20/12/2026, sur « x1.5 par lvl » : « c'était le
     // prix des recherches et le bonus qu'elles donnaient », puis « 1.12% par niveau alors ») :
     // chaque niveau rapporte 12 % de plus que le précédent. Au niveau 12, une évolution donne ce

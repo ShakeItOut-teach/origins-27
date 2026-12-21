@@ -16,6 +16,8 @@ export const ResearchSchema = z
     /** Le coût et la durée sont multipliés par ces pourcentages à chaque niveau. */
     costGrowthPercent: z.number().int().min(100),
     timeGrowthPercent: z.number().int().min(100),
+    /** Le plus qu’un niveau coûte, pour chaque ressource, en unités : la croissance s’y arrête. */
+    maxPrice: positiveInt,
     /**
      * Ce que rapporte chaque niveau d’une évolution, en pourcentage de ce que rapportait le
      * précédent (100 : tous les niveaux rapportent autant).
