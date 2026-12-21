@@ -4,10 +4,11 @@
  * Leur phrase reste, courte, en ligne d'astuce. Les chiffres viennent des données et du moteur.
  */
 import { MICRO, tapYield } from "@o27/core";
-import { HERO_IDS } from "@o27/data";
+import { HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { TextKey, TutorialId } from "@o27/data";
 import { line } from "./facts";
 import type { Fact, LegendWords } from "./facts";
+import { slotLine } from "./heroFacts";
 import { fillText, formatCount, localeOf, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -33,10 +34,7 @@ const heroes: Facts = (lang, t) => [
   },
   {
     label: t("know.slotsFact"),
-    parts: [
-      { icon: line("attack"), text: formatCount(1, lang) },
-      { icon: line("defense"), text: formatCount(1, lang) },
-    ],
+    parts: HERO_SLOTS.map((slot) => ({ icon: line(slotLine(slot)), text: formatCount(1, lang) })),
   },
 ];
 

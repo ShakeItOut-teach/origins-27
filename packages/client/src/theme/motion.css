@@ -26,19 +26,20 @@
 }
 
 /*
- * Une attaque reçue (0,42 s) : la planche se cerne de garance un instant et recule de 3 px,
- * une seule fois. Pas de tremblement répété, pas d'éclair.
+ * Une attaque reçue (0,42 s) : la planche se cerne d'un filet corail le temps de l'alerte et
+ * recule de 3 px, une seule fois. Pas de tremblement répété, pas d'éclair ; seul `transform`
+ * s'anime (G-54), le filet est posé, pas animé.
  */
 .lens.is-hit {
+  box-shadow:
+    0 0 0 3px var(--coral),
+    var(--plate-shade);
   animation: hit var(--dur-hit) var(--ease-precise);
 }
 
 @keyframes hit {
   0% {
     transform: translateX(0);
-    box-shadow:
-      0 0 0 3px var(--coral),
-      var(--plate-shade);
   }
 
   20% {
@@ -47,10 +48,6 @@
 
   45% {
     transform: translateX(2px);
-    box-shadow:
-      0 0 0 3px var(--paper),
-      0 0 0 6px var(--madder),
-      var(--plate-shade);
   }
 
   70% {

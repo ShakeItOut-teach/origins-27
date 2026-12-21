@@ -46,6 +46,8 @@
 
   /* Le voile sous une fiche, et l'ombre de ce qui flotte au-dessus de la page. */
   --veil: rgba(6, 8, 13, 0.55);
+  /* Le voile presque opaque du coffre qui s'ouvre : la nuit à 90 %. */
+  --veil-deep: rgba(9, 12, 20, 0.9);
   --float: 0 10px 30px rgba(0, 0, 0, 0.45);
 
   /* La planche noire : le fond des vues vivantes (cellule, carte), jusqu'à leur lot (ADR 0138). */
@@ -226,13 +228,13 @@
   --cut-shade: inset 0 0 60px rgba(0, 0, 0, 0.4);
 
   /* Les couches. La plus haute : ce que le joueur doit voir quoi qu'il arrive, devant tout
-     le reste, page de titre comprise. */
+     le reste. */
   --layer-top: 100;
   /* Les repères du haut de l'écran (langue, jour de la saison, compte à rebours), devant la
      page qui défile dessous. */
   --layer-top-bar: 5;
   /* La barre des onglets : devant l'océan, qui prend tout l'écran
-     (6, theme/app.css), pour qu'on change d'onglet de partout (ADR 0062). */
+     (6, ui/OceanCut.css), pour qu'on change d'onglet de partout (ADR 0062). */
   --layer-tabs: 7;
   /* Ce qui flotte sur la page de la Cellule, qui ne défile jamais (ADR 0149) : les notes du
      moment (ui/Notes.css) et la légende ouverte du « ? » (ui/CellStage.css). Devant la page,

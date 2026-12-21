@@ -96,13 +96,20 @@ export function rubricsOf(tab: Tab, context: TabsContext): Rubric[] {
 }
 
 /**
+ * Une rubrique est-elle une porte de Plus (ADR 0138) ? Oui, sauf la page d'arrivée d'un onglet et
+ * une page intérieure (la collection), qui restent dans leur onglet. Le seul endroit où cela se
+ * décide : les portes, l'onglet allumé et les pastilles le lisent ici.
+ */
+function isDoor(rubric: Rubric): boolean {
+  return !isHome(rubric) && !isInner(rubric);
+}
+
+/**
  * Les portes de Plus (ADR 0138) : chaque rubrique ouverte qui n'est pas la page d'arrivée de son
  * onglet, dans l'ordre des onglets.
  */
 export function doorsOf(context: TabsContext): Rubric[] {
-  return TABS.flatMap((tab) =>
-    shownRubrics(tab, context).filter((rubric) => !isHome(rubric) && !isInner(rubric)),
-  );
+  return TABS.flatMap((tab) => shownRubrics(tab, context).filter(isDoor));
 }
 
 function shownRubrics(tab: Tab, { tier, inAlliance }: TabsContext): Rubric[] {
@@ -175,9 +182,7 @@ export interface DoorGroup {
  */
 export function doorsByTab(context: TabsContext): DoorGroup[] {
   const groups = TABS.map((tab): DoorGroup => {
-    const rubrics = shownRubrics(tab, context).filter(
-      (one) => !isHome(one) && !isInner(one) && !isAlliancePart(one),
-    );
+    const rubrics = shownRubrics(tab, context).filter((one) => isDoor(one) && !isAlliancePart(one));
     const title: TextKey = tab === "more" ? "doors.season" : `tab.${tab}`;
     return { title, rubrics };
   });
@@ -197,7 +202,7 @@ export function tabOfRubric(rubric: Rubric): Tab {
  * puisque c'est là qu'elle se trouve (ADR 0138).
  */
 export function barTab(place: Place): Tab {
-  if (place.rubric === null || isHome(place.rubric) || isInner(place.rubric)) return place.tab;
+  if (place.rubric === null || !isDoor(place.rubric)) return place.tab;
   return "more";
 }
 
@@ -352,8 +357,8 @@ export function readsReports(place: Place): boolean {
 }
 
 /**
- * Ce qui attend dans un onglet ou une rubrique : un nombre, et sa teinte. `alert` (garance) :
- * une menace, une tâche ; `reward` (gomme-gutte) : un coffre, une mutation à portée.
+ * Ce qui attend dans un onglet ou une rubrique : un nombre, et sa teinte. `alert` (corail) :
+ * une menace, une tâche ; `reward` (or) : un coffre, une mutation à portée.
  */
 export interface Waiting {
   readonly count: number;
@@ -362,7 +367,7 @@ export interface Waiting {
   readonly idle?: number;
 }
 
-/** Une file débloquée qui pourrait travailler et ne fait rien : une tâche, en garance. */
+/** Une file débloquée qui pourrait travailler et ne fait rien : une tâche, en corail. */
 const IDLE: Waiting = { count: 1, tone: "alert", idle: 1 };
 
 /** Ce que le jeu sait de ce qui attend le joueur, d'où viennent les pastilles. */
@@ -386,8 +391,8 @@ export interface WaitingFacts {
 }
 
 /**
- * Ce qui attend, rubrique par rubrique (ADR 0062). Garance pour une menace ou une tâche,
- * gomme-gutte pour une récompense.
+ * Ce qui attend, rubrique par rubrique (ADR 0062). Corail pour une menace ou une tâche, or pour
+ * une récompense.
  */
 export function rubricsWaiting(facts: WaitingFacts): Partial<Record<Rubric, Waiting>> {
   const found: Partial<Record<Rubric, Waiting>> = {};
@@ -458,7 +463,8 @@ export function addWaiting(a: Waiting | undefined, b: Waiting | undefined): Wait
 
 /**
  * Ce qui attend dans chaque onglet : la somme de ce qui attend là où l'onglet mène. Une page
- * d'arrivée compte pour son onglet, une porte pour Plus, où elle se trouve (ADR 0138). La Cellule
+ * d'arrivée ou une page intérieure compte pour son onglet, une porte pour Plus, où elle se trouve
+ * (ADR 0138). La Cellule
  * porte en plus le chantier à l'arrêt (« rien ne tourne », QV-02), qui attend sur sa lame.
  */
 export function tabsWaiting(
@@ -471,7 +477,7 @@ export function tabsWaiting(
   const tabs = tabsOf(context);
   for (const tab of tabs) {
     for (const rubric of rubricsOf(tab, context)) {
-      const to = isHome(rubric) ? tab : "more";
+      const to = isDoor(rubric) ? "more" : tab;
       const sum = addWaiting(found[to], rubrics[rubric]);
       if (sum !== undefined && tabs.includes(to)) found[to] = sum;
     }

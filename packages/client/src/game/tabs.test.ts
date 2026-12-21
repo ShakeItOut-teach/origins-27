@@ -13,6 +13,7 @@ import {
   isHome,
   isInner,
   doorsByTab,
+  doorsOf,
   gestureName,
   isAlliancePart,
   moveTo,
@@ -247,6 +248,15 @@ describe("la pastille d'un onglet", () => {
         at(4),
       ),
     ).toEqual({ heroes: { count: 2, tone: "reward" }, more: { count: 1, tone: "alert" } });
+  });
+
+  it("une page intérieure (la collection) compte pour son onglet, pas pour Plus où elle n'a pas de porte", () => {
+    const waiting = tabsWaiting(
+      { collection: { count: 1, tone: "reward" } },
+      at(MAX_RELEASED_TIER),
+    );
+    expect(waiting).toEqual({ heroes: { count: 1, tone: "reward" } });
+    expect(doorsOf(at(MAX_RELEASED_TIER))).not.toContain("collection");
   });
 
   it("sur la Cellule, le chantier à l'arrêt s'ajoute à ce qui attend sous la lame", () => {

@@ -1,5 +1,5 @@
 /**
- * Les icônes gravées des quinze évolutions de la cellule (charte Atlas, § 7 ; G-01, G-04 ;
+ * Les icônes gravées des quinze évolutions de la cellule (charte v3, § 7 ; G-01, G-04 ;
  * choix 3A du propriétaire, ADR 0100 et 0120). Chacune dit **ce que fait** l'évolution, pas ce
  * qu'elle est : le venin qui fait plus mal, la hotte qui rapporte plus, le marteau qui va plus
  * vite… Le lavis de sa forme principale est la teinte de rôle de sa branche (§ 3) : garance pour
