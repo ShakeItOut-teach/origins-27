@@ -87,8 +87,8 @@
   text-align: center;
 }
 
-/* Le niveau et le minuteur, en pastille fine : une case de la lame (40 px au téléphone) en porte
-   trois l'une sur l'autre, la file comprise. */
+/* Le niveau et le minuteur, en pastille fine : sur une case de la lame (40 px au téléphone), l'un
+   ou l'autre tient sous la file, et le minuteur d'un voisin passe sous le niveau. */
 .slide-level,
 .slide-timer {
   padding-block: 0;
@@ -103,44 +103,39 @@
 }
 
 /*
- * En chantier, le minuteur et le niveau, sans que l'un couvre l'autre ni la file (G-06, G-07), et
- * sans entrer dans la case d'un voisin ni toucher son anneau (F-10). Les voisins d'un organite
- * sont sur le tour de la lame : à gauche et à droite sur la rangée du haut ou du bas, dessus et
- * dessous sur une colonne de côté. Les pastilles se rangent donc de l'autre façon :
- * - sur une rangée (`--on-row` vaut 1), en colonne : le niveau à sa place, sous la file, et le
- *   minuteur sous l'organite, à cheval sur le bord de sa case, là où l'anneau d'un voisin s'écarte
- *   et sous le niveau de ce voisin ;
- * - sur une colonne de côté, en ligne à la hauteur du niveau : le niveau vers le bord de la lame,
- *   le minuteur vers la cellule, dans l'eau qui l'entoure (`--on-right` : la colonne de droite).
- * Les deux nombres viennent de la place de l'organite (`--row`, `--col`, ui/SlideOrganelle.tsx).
+ * En chantier, le minuteur à la place du niveau (propriétaire, 21/12/2026, « B », ADR 0152 ;
+ * ui/SlotMarks.tsx), sans couvrir la file (G-07), sans entrer dans la case d'un voisin ni toucher
+ * son anneau (F-10). Plus large que la case, il va là où il n'y a pas de voisin. Les voisins d'un
+ * organite sont sur le tour de la lame : à gauche et à droite sur la rangée du haut ou du bas,
+ * dessus et dessous sur une colonne de côté. Donc :
+ * - sur une rangée (`--on-row` vaut 1), sous l'organite, à cheval sur le bord de sa case, là où
+ *   l'anneau d'un voisin s'écarte et sous le niveau de ce voisin ;
+ * - sur une colonne de côté, à la hauteur du niveau, à côté de l'organite, vers la cellule, dans
+ *   l'eau qui l'entoure (`--on-right` : la colonne de droite ; `--inward` : 1 si la cellule est
+ *   à droite, -1 si elle est à gauche) ;
+ * - à un coin du haut (`--top-corner`), un voisin à côté et un dessous : en biais, vers la
+ *   cellule, sous le voisin d'à côté et à droite (ou à gauche) de celui du dessous.
+ * Ces nombres viennent de la place de l'organite (`--row`, `--col`, ui/SlideOrganelle.tsx).
  */
 .slide-organelle {
   --slide-last: calc(var(--slide-size) - 1);
   --on-row: calc(clamp(0, 1 - var(--row), 1) + clamp(0, var(--row) - var(--slide-last) + 1, 1));
   --on-right: clamp(0, var(--col) - var(--slide-last) + 1, 1);
+  --inward: calc(1 - 2 * var(--on-right));
+  --top-corner: calc(clamp(0, 1 - var(--row), 1) * (clamp(0, 1 - var(--col), 1) + var(--on-right)));
 }
 
-.slide-build {
-  display: contents;
-}
-
-.slide-build > .slide-timer {
-  bottom: calc((1 - var(--on-row)) * var(--space-2));
-  left: 50%;
+.slide-timer {
+  bottom: calc((1 - var(--on-row)) * var(--space-2) - var(--top-corner) * var(--space-3));
+  left: calc(
+    50% + var(--inward) *
+      ((1 - var(--on-row)) * (50% - var(--space-2)) + var(--top-corner) * (50% + var(--space-2)))
+  );
   translate: calc(
-      var(--on-row) * -50% + (1 - var(--on-row)) *
-        ((1 - var(--on-right)) * var(--space-1) - var(--on-right) * (100% + var(--space-1)))
+      var(--on-row) * -50% + var(--top-corner) * var(--inward) * 50% - (1 - var(--on-row)) *
+        var(--on-right) * 100%
     )
     calc(var(--on-row) * 50%);
-}
-
-.slide-build > .slide-level {
-  right: auto;
-  left: calc(
-    var(--on-row) * 100% + (1 - var(--on-row)) *
-      (var(--on-right) * (100% + var(--space-1)) - (1 - var(--on-right)) * var(--space-1))
-  );
-  translate: calc(-100% * (var(--on-row) + (1 - var(--on-row)) * var(--on-right))) 0;
 }
 
 /* D'autres chantiers attendent, en haut, un cran au-dessus de la case : l'icône de la file et

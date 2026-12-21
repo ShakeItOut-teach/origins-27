@@ -251,17 +251,17 @@ describe("un organite sur la lame", () => {
           }),
         );
 
-  it("en chantier : le minuteur d'une seule unité, et le niveau toujours là (G-06, G-07)", () => {
+  it("en chantier, le minuteur d'une seule unité prend la place du niveau ; sans chantier, le niveau (ADR 0152, G-06, G-07)", () => {
     if (slot === undefined || slot.level === 0) return;
-    const markup = drawn(undefined, 0.5, { endsAt: NOW + 90_000 });
-    expect(markup).toContain(`slide-timer" aria-hidden="true">${formatTimer(90_000, "fr")}<`);
-    expect(markup).toMatch(new RegExp(`slide-level"[^>]*>${String(slot.level)}<`));
-    // Le minuteur et le niveau, ensemble ; ui/SlideLayer.css les range selon le côté de la case.
-    expect(markup).toMatch(
-      new RegExp(
-        `data-testid="slot-build"><span[^>]*>[^<]+</span><span[^>]*>${String(slot.level)}<`,
-      ),
-    );
+    const level = new RegExp(`data-testid="slot-level-mitochondrion">${String(slot.level)}<`);
+    const building = drawn(undefined, 0.5, { endsAt: NOW + 90_000 });
+    expect(building).toContain(`data-testid="slot-timer">${formatTimer(90_000, "fr")}<`);
+    expect(building).not.toMatch(level);
+    // Le niveau reste dit à voix haute.
+    expect(building).toContain(`aria-label="Mitochondrie, niveau ${String(slot.level)}"`);
+    const resting = drawn(undefined, null);
+    expect(resting).toMatch(level);
+    expect(resting).not.toContain("slot-timer");
   });
 
   it("son lavis est un jeton de pigment, posé sur la gravure", () => {
@@ -341,20 +341,44 @@ describe("le tableau de la Cellule", () => {
   });
 });
 
-/** Une somme de nombres (« 1 - 3 + 1 »), comme `calc()` la ferait. */
-const sum = (text: string): number =>
-  (text.replace(/\s+/g, "").match(/[+-]?[\d.]+/g) ?? []).reduce((total, n) => total + Number(n), 0);
+/** Des nombres liés par +, - et * (sans parenthèse), calculés comme `calc()` le ferait. */
+function flat(text: string): number {
+  const tokens = text.match(/[\d.]+|[+*-]/g) ?? [];
+  let at = 0;
+  const factor = (): number => {
+    const token = tokens[at];
+    at += 1;
+    return token === "-" ? -factor() : Number(token);
+  };
+  const term = (): number => {
+    let value = factor();
+    while (tokens[at] === "*") {
+      at += 1;
+      value *= factor();
+    }
+    return value;
+  };
+  let total = term();
+  while (tokens[at] === "+" || tokens[at] === "-") {
+    const sign = tokens[at] === "-" ? -1 : 1;
+    at += 1;
+    total += sign * term();
+  }
+  return total;
+}
 
-/** Une formule de feuille faite de `calc()`, de `clamp()` et de nombres, calculée. */
+/** Une formule de feuille faite de `calc()`, de `clamp()`, de parenthèses et de nombres, calculée. */
 function solve(formula: string): number {
   let text = formula;
-  const inner = /clamp\(([^(),]+),([^(),]+),([^(),]+)\)/;
+  const inner = /(clamp|calc)?\(([^()]*)\)/;
   for (let found = inner.exec(text); found !== null; found = inner.exec(text)) {
-    const [low, value, high] = [found[1], found[2], found[3]].map((part) => sum(part ?? ""));
-    const clamped = Math.min(high ?? 0, Math.max(low ?? 0, value ?? 0));
-    text = text.replace(found[0], String(clamped));
+    const [low = 0, value = 0, high = 0] = (found[2] ?? "").split(",").map(flat);
+    text = text.replace(
+      found[0],
+      String(found[1] === "clamp" ? Math.min(high, Math.max(low, value)) : low),
+    );
   }
-  return sum(text.replace(/calc\(|\)/g, ""));
+  return flat(text);
 }
 
 /** Les feuilles telles qu'elles sont écrites (le client n'a pas les types de Node). */
@@ -399,7 +423,7 @@ describe("une lame cachée ne bouge plus (règle F-16)", () => {
     expect(sheet("SlotMarks.css")).toMatch(/\.slot-aimed::before \{[^}]*inset: 0;/);
   });
 
-  it("en chantier, les pastilles se rangent selon le côté où sont les voisins (T1-322, F-10)", () => {
+  it("en chantier, le minuteur se range selon le côté où sont les voisins (T1-322, F-10)", () => {
     const css = sheet("SlideLayer.css");
     // La formule de la feuille, calculée pour une case : 1 ou 0.
     const read = (name: string, spot: { col: number; row: number }): number => {
@@ -407,19 +431,25 @@ describe("une lame cachée ne bouge plus (règle F-16)", () => {
       const plain = formula
         .replace(/var\(--slide-last\)/g, String(SLIDE_SIZE - 1))
         .replace(/var\(--row\)/g, String(spot.row))
-        .replace(/var\(--col\)/g, String(spot.col));
+        .replace(/var\(--col\)/g, String(spot.col))
+        .replace(/var\(--on-right\)/g, () => String(read("--on-right", spot)));
       return solve(plain);
     };
     for (const spot of SPOTS) {
       const onRow = spot.row === 0 || spot.row === SLIDE_SIZE - 1;
+      const onRight = spot.col === SLIDE_SIZE - 1;
+      const where = JSON.stringify(spot);
       // Voisins à gauche et à droite sur une rangée, dessus et dessous sur une colonne de côté.
-      expect(read("--on-row", spot), JSON.stringify(spot)).toBe(onRow ? 1 : 0);
-      expect(read("--on-right", spot), JSON.stringify(spot)).toBe(
-        spot.col === SLIDE_SIZE - 1 ? 1 : 0,
-      );
+      expect(read("--on-row", spot), where).toBe(onRow ? 1 : 0);
+      expect(read("--on-right", spot), where).toBe(onRight ? 1 : 0);
+      // La cellule est à droite de la colonne de gauche, à gauche de celle de droite.
+      expect(read("--inward", spot), where).toBe(onRight ? -1 : 1);
+      // Aux deux coins du haut, un voisin à côté et un dessous : le minuteur passe en biais.
+      const topCorner = spot.row === 0 && (spot.col === 0 || onRight);
+      expect(read("--top-corner", spot), where).toBe(topCorner ? 1 : 0);
     }
     // Sur une rangée, le minuteur passe à cheval sous la case ; sur une colonne, il reste dedans.
-    expect(css).toMatch(/\.slide-build > \.slide-timer \{[^}]*calc\(var\(--on-row\) \* 50%\);/);
+    expect(css).toMatch(/\.slide-timer \{[^}]*calc\(var\(--on-row\) \* 50%\);/);
   });
 
   it("les couches de la lame sont des jetons, jamais un chiffre (F-08)", () => {

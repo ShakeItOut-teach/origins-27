@@ -588,15 +588,18 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   étiquette serrée au coin de sa silhouette, le chiffre à 10 px en sombre sur la couleur de son
   rang : vert tendre, bleu clair, violet clair, ocre clair, le texte clair au rang 5 (`--rank-1` à
   `--rank-5` ; choix 9A, 17A, 18A, ADR 0107). La même étiquette partout ; dans un texte, à 20 px,
-  elle se tait. Seule exception : à côté d'une cellule fille réduite (une armée où marche un APEX,
+  elle se tait. Deux exceptions. À côté d'une cellule fille réduite (une armée où marche un APEX,
   ADR 0116), l'étiquette se pose à côté d'elle, pas au coin, pour ne pas la couvrir (accord du
-  propriétaire : « Oui, à côté »). — _Machine (`ui/TroopGlyph.test.ts`) ; Gardien._
+  propriétaire : « Oui, à côté »). Sur la lame, pendant le chantier d'un organite, le minuteur prend
+  la place de son niveau, qui revient dès la fin du chantier et reste dans sa fiche (propriétaire,
+  21/12/2026, « B », ADR 0152, décision 12) ; le Noyau garde les deux. — _Machine
+  (`ui/TroopGlyph.test.ts`, `ui/Slide.test.ts`) ; Gardien._
 - **G-07 — Toujours les mêmes états, dits de la même façon.** Actif ou choisi : le fond se lève
   (`--raised`) et l'icône passe à l'accent ; sur la planche, le filet passe à l'os ; sur la lame,
   un seul anneau à l'accent (ADR 0151). Verrouillé : le cadenas au trait et un filet en pointillé.
-  En cours : le minuteur en Plex Mono ; sur la lame, d'une seule unité (« 12 min »), pour tenir sous
-  son organite. Prêt : le point or sur un onglet ; sur une case du tableau de la lame, le « + »
-  sombre sur l'or (ADR 0151). Un état ne se dit jamais par la couleur seule. — _Gardien._
+  En cours : le minuteur en Plex Mono ; sur la lame, d'une seule unité (« 12 min »), à la place du
+  niveau de l'organite (G-06), là où ses voisins lui laissent de l'eau. Prêt : le point or sur un
+  onglet ; sur une case du tableau de la lame, le « + » sombre sur l'or (ADR 0151). Un état ne se dit jamais par la couleur seule. — _Gardien._
 - **G-08 — Jamais une icône retouchée à la main.** Une icône au trait est dessinée une fois, dans
   `ui/LineIcon.tsx` : grille de 24, trait de 1,5, bouts et angles ronds, sans remplissage, la
   couleur du texte qui la porte. Une gravure garde ses mesures calculées par `engrave.ts`

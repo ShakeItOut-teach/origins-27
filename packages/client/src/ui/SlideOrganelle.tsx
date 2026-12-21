@@ -55,11 +55,11 @@ function placed(props: Props): CSSProperties {
 /**
  * Un organite posé sur la lame (ADR 0134, 0151) : sa gravure détourée flotte dans l'eau, à son
  * rythme, sans médaillon (ADR 0150) ; sa couleur au choix du joueur, ses pastilles (ui/SlotMarks), qui
- * ne bougent pas avec lui (G-51) : son niveau, toujours (G-06). Pas encore bâti : son esquisse pâle, cerclée de
- * pointillés. En chantier : l'encre monte dans l'esquisse au rythme du minuteur, sans trait au
- * bord (« le chantier vivant »), le minuteur dessous, le niveau
- * passé en haut ; d'autres chantiers attendent : l'icône de la file. Visé
- * par le prochain pas : l'anneau signature et son nom.
+ * ne bougent pas avec lui (G-51) : son niveau (G-06). Pas encore bâti : son esquisse pâle, cerclée
+ * de pointillés. En chantier : l'encre monte dans l'esquisse au rythme du minuteur, sans trait au
+ * bord (« le chantier vivant »), et le minuteur prend la place du niveau, qui revient à la fin du
+ * chantier (ADR 0152) ; ui/SlideLayer.css le pose selon le côté de la lame. D'autres chantiers
+ * attendent : l'icône de la file. Visé par le prochain pas : l'anneau signature et son nom.
  */
 export function SlideOrganelle(props: Props) {
   const { lang, slot, progress, wash, drag } = props;
@@ -101,6 +101,7 @@ export function SlideOrganelle(props: Props) {
         timers={props.timers}
         aimed={props.aimed}
         prefix="slide"
+        levelTestId={`slot-level-${slot.id}`}
       />
     </button>
   );

@@ -21,10 +21,12 @@ export function QueueMark(props: {
 }
 
 /**
- * Les pastilles d'un organite, les mêmes sur le Noyau et sur la lame (ADR 0151) : son niveau,
- * toujours (G-06), le minuteur de son chantier (G-07), l'icône de la file et leur nombre si
- * d'autres chantiers attendent (G-60), son nom s'il est visé par le prochain pas. Chaque vue ne
- * fait que les placer, par le préfixe de ses classes (`cell-core`, `slide`).
+ * Les pastilles d'un organite, les mêmes sur le Noyau et sur la lame (ADR 0151) : son niveau
+ * (G-06), le minuteur de son chantier (G-07), l'icône de la file et leur nombre si d'autres
+ * chantiers attendent (G-60), son nom s'il est visé par le prochain pas. Chaque vue les place, par
+ * le préfixe de ses classes (`cell-core`, `slide`). En chantier, le Noyau porte le minuteur et
+ * le niveau côte à côte ; sur la lame, une case est trop petite : le minuteur prend la place du
+ * niveau, qui revient à la fin du chantier et reste dans la fiche (ADR 0152).
  */
 export function SlotMarks(props: {
   readonly lang: Lang;
@@ -47,19 +49,24 @@ export function SlotMarks(props: {
       {slot.level}
     </span>
   );
+  const timer = slot.endsAt !== null && props.timers && (
+    <span className={`slot-mark ${prefix}-timer`} aria-hidden="true" data-testid="slot-timer">
+      {formatTimer(slot.endsAt - props.now, lang)}
+    </span>
+  );
   return (
     <>
-      {slot.endsAt !== null && props.timers ? (
-        // En chantier, le minuteur et le niveau ensemble, rangés par la vue (côte à côte sur le
-        // Noyau, selon le côté sur la lame) : aucun ne couvre l'autre (G-06, G-07).
-        <span className={`${prefix}-build`} data-testid="slot-build">
-          <span className={`slot-mark ${prefix}-timer`} aria-hidden="true">
-            {formatTimer(slot.endsAt - props.now, lang)}
-          </span>
+      {timer === false ? (
+        level
+      ) : prefix === "cell-core" ? (
+        // Sur le Noyau, le minuteur puis le niveau, côte à côte : aucun ne couvre l'autre (G-06, G-07).
+        <span className="cell-core-build" data-testid="slot-build">
+          {timer}
           {level}
         </span>
       ) : (
-        level
+        // Sur la lame, le minuteur à la place du niveau (propriétaire, 21/12/2026, « B », ADR 0152).
+        timer
       )}
       {slot.queued > 0 && (
         <QueueMark

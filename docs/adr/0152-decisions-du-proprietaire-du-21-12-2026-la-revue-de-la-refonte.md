@@ -4,8 +4,8 @@ Date : 2026-12-21 · État : acceptée (réponses du propriétaire du 21/12/2026
 session qui coordonne la revue de la branche `refonte-v3-noyau-fixe`).
 Complète l'ADR 0143 (la Carte en v3 : l'icône du camp retirée, les étiquettes de devant
 transparentes, l'astuce du tableau, les tailles des gravures), l'ADR 0144 (la ligne d'un récit,
-l'icône du camp retirée aussi des Récits), l'ADR 0139 (l'ouverture d'un coffre) et la charte
-(`docs/identite/charte.md`, règles G-05, G-10, G-30 et G-54). Les questions 1 à 6 (équilibrage) sont
+l'icône du camp retirée aussi des Récits), l'ADR 0139 (l'ouverture d'un coffre), l'ADR 0151 (le chantier
+sur la lame) et la charte (`docs/identite/charte.md`, règles G-05, G-06, G-07, G-10, G-30 et G-54). Les questions 1 à 6 (équilibrage) sont
 inscrites dans l'ADR 0145 (complément « Les décisions du 21/12/2026 sur l'équilibrage »).
 
 ## Contexte
@@ -241,11 +241,30 @@ geste et de l'écrire dans la charte comme une règle. » :
       d'un chantier sur la lame. Empilés, ils se chevauchaient ; côte à côte, ils débordent sur le
       voisin. → Revoir leur place, avec une capture à te montrer avant de valider. »
 
+12. **Sur la lame, pendant le chantier d'un organite, le minuteur prend la place de son niveau**
+    (point T1-322, suite de la décision 11). Capture montrée au propriétaire le 21/12/2026, et la
+    question, mot pour mot : « Deux choix possibles : A. Garder ainsi : plus rien ne déborde chez le
+    voisin, mais l'organite reste couvert. B. Une pastille de moins pendant le chantier : le
+    minuteur prend la place du niveau. L'organite redevient visible, sous deux pastilles seulement.
+    Le niveau revient dès la fin du chantier, et reste lisible dans la fiche de l'organite. C'est ce
+    que je recommande : c'est le plus net et l'organite se voit. Tu choisis A ou B ? » Sa réponse,
+    mot pour mot : « B ». Sur la lame, un organite en chantier ne porte que le minuteur (et l'icône
+    de la file si d'autres chantiers attendent) ; son niveau revient à la fin du chantier, reste
+    dans sa fiche et dans ce que lit le lecteur d'écran. C'est une exception écrite à G-06
+    (« Toujours un niveau visible »), limitée à la lame : le Noyau, au cœur de la cellule, garde le
+    minuteur et le niveau côte à côte, et le tableau de la lame garde le minuteur à la place du
+    niveau (ADR 0137). Plus large qu'une case au téléphone, le minuteur se pose là où les voisins
+    lui laissent de l'eau, sans toucher leur anneau ni sortir de la lame (`ui/SlideLayer.css`) :
+    sous l'organite sur la rangée du haut ou du bas, à côté de lui vers la cellule sur une colonne
+    de côté, en biais vers la cellule aux deux coins du haut. Cela complète l'ADR 0151, qui posait
+    le niveau en bas à droite et le minuteur dessous.
+
 ## Ce qui change dans les documents
 
 - `docs/identite/charte.md` : G-05 nomme les tailles de la carte (décision 3) ; G-10 cite la ligne
   d'un récit (décision 5) ; G-30 nomme le halo du chapeau du coffre champignon (décision 10) ;
-  G-54 a son exception pour ce même halo (décision 11).
+  G-54 a son exception pour ce même halo (décision 11). G-06 a son exception pour la lame pendant un
+  chantier, et G-07 dit que le minuteur y prend la place du niveau (décision 12).
 - `packages/bots/mondes/saison.ts` : ses commentaires disent qu'une saison qui ne finit jamais est
   arrêtée par la limite du travail `mondes` de la CI (décision 11).
 - `docs/adr/0143-la-carte-en-v3.md` : l'icône du camp retirée de la carte, renvoi ici.
