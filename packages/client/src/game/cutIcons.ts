@@ -34,6 +34,7 @@ export type CutIcon =
   | "deposit"
   | "march"
   | "cell"
+  | "slide"
   | "cycle"
   | "map"
   | "table"
@@ -103,6 +104,7 @@ export const ICON_NAMES: readonly CutIconName[] = [
   { icon: "lock", name: "cut.icon.lock", needs: "worldMap" },
   { icon: "day", name: "cut.icon.day", needs: "worldMap" },
   { icon: "cell", name: "cut.toYou" },
+  { icon: "slide", name: "cut.ascentCell" },
   { icon: "cycle", name: "autoHarvest.name", needs: "autoHarvest" },
   { icon: MENU_ICONS.table, name: "cut.toTable" },
   { icon: MENU_ICONS.cut, name: "cut.toCut" },

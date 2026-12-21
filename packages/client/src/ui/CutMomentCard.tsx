@@ -78,7 +78,7 @@ export function CutMomentCard(props: {
               aria-label={t("cut.ascentCell")}
               onClick={props.onHome}
             >
-              <LineIcon name="cell" />
+              <LineIcon name="slide" />
             </button>
           </div>
         </>

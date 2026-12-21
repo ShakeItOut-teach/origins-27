@@ -17,6 +17,8 @@ const PATHS = {
     ring(12.5, 11.5, 3),
     "M6 14.5c1.2.8 2.3.8 3.2 0M16.5 16c.8-.4 1.4-1 1.6-1.8",
   ],
+  // La lame du microscope, où vit votre cellule : la plaque de verre, son étiquette, la cellule.
+  slide: ["M2.5 8h19v8h-19z", "M6.5 8v8", ring(14, 12, 2.5)],
   map: [
     "M3 7c3 0 3-2 6-2s3 2 6 2 3-2 6-2M3 12c3 0 3-2 6-2s3 2 6 2 3-2 6-2M3 17c3 0 3-2 6-2s3 2 6 2 3-2 6-2",
   ],
