@@ -1488,11 +1488,13 @@ p.season-next {
   opacity: 0.9;
 }
 
-/* Le lavis éclaircit le papier sombre du chapeau de la teinte du coffre (charte, la planche noire). */
+/* Le lavis : la teinte du coffre posée sur le papier sombre du chapeau, sans mélange (G-54), assez
+   claire pour que la quête, le défi et le Léviathan gardent trois tons. Son flou (ui/SporeChest.tsx)
+   fait le léger halo du chapeau, qui respire avec le coffre : seule exception écrite à G-30 et à
+   G-54 (ADR 0152, décisions 10 et 11). */
 .spore-wash {
   fill: var(--chest-tone);
   opacity: 0.6;
-  mix-blend-mode: screen;
 }
 
 .spore-cap-paper {
