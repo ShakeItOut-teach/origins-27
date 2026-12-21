@@ -98,68 +98,75 @@ function nearest<T extends { readonly x: number; readonly y: number }>(
     .map((entry) => entry.item);
 }
 
+const placeTarget = (state: PlayerState, place: Place): CutTarget => ({
+  kind: "place",
+  place,
+  id: place.id,
+  side: "pve",
+  art: worldArt(`place-${place.kind}`),
+  durationMs: placeOffer(place).durationMs,
+  restingMs: rest(state, place.id),
+});
+
+const preyTarget = (state: PlayerState, prey: Prey): CutTarget => ({
+  kind: "prey",
+  prey,
+  id: prey.id,
+  side: "pve",
+  art: worldArt(`prey-${prey.kind}`),
+  durationMs: preyOffer(prey, state).durationMs,
+  restingMs: rest(state, prey.id),
+});
+
+const rivalTarget = (state: PlayerState, rival: Rival): CutTarget => ({
+  kind: "rival",
+  rival,
+  id: rival.id,
+  side: sideOf(state, rival),
+  art: worldArt(rival.hue % 2 === 0 ? "rival-a" : "rival-b"),
+  durationMs: raidOffer(state, rival, state.now).durationMs,
+  restingMs: rest(state, rival.id),
+});
+
+const depositTarget = (state: PlayerState, deposit: Deposit): CutTarget => ({
+  kind: "deposit",
+  deposit,
+  id: deposit.id,
+  side: "pve",
+  // La carcasse d'un gisement est la même gravure que celle d'un lieu (G-04).
+  art: worldArt(deposit.kind === "carcass" ? "place-carcass" : `deposit-${deposit.kind}`),
+  durationMs: gatherOffer(state, deposit, state.now).durationMs,
+  restingMs: 0,
+});
+
+const predatorTarget = (state: PlayerState, predator: Predator): CutTarget => ({
+  kind: "predator",
+  predator,
+  id: predator.id,
+  side: "pve",
+  art: worldArt(`predator-${String(Math.min(2, predator.level))}`),
+  durationMs: predatorOffer(state, predator, state.now).durationMs,
+  restingMs: rest(state, predator.id),
+});
+
 function dropTargets(state: PlayerState, show: CutShow): CutTarget[] {
-  const found: CutTarget[] = visiblePlaces(state.worldSeed, state.slot).map((place) => ({
-    kind: "place",
-    place,
-    id: place.id,
-    side: "pve",
-    art: worldArt(`place-${place.kind}`),
-    durationMs: placeOffer(place).durationMs,
-    restingMs: rest(state, place.id),
-  }));
+  const found = visiblePlaces(state.worldSeed, state.slot).map((place) =>
+    placeTarget(state, place),
+  );
   if (!show.prey) return found;
-  for (const prey of visiblePrey(state.worldSeed, state.slot)) {
-    found.push({
-      kind: "prey",
-      prey,
-      id: prey.id,
-      side: "pve",
-      art: worldArt(`prey-${prey.kind}`),
-      durationMs: preyOffer(prey, state).durationMs,
-      restingMs: rest(state, prey.id),
-    });
-  }
+  for (const prey of visiblePrey(state.worldSeed, state.slot)) found.push(preyTarget(state, prey));
   return found;
 }
 
 function oceanTargets(state: PlayerState, show: CutShow, limits: CutLimits): CutTarget[] {
-  const found: CutTarget[] = [];
   const rivals = [...oceanRivals(state)].sort((a, b) => a.steps - b.steps).slice(0, limits.rival);
-  for (const rival of rivals) {
-    found.push({
-      kind: "rival",
-      rival,
-      id: rival.id,
-      side: sideOf(state, rival),
-      art: worldArt(rival.hue % 2 === 0 ? "rival-a" : "rival-b"),
-      durationMs: raidOffer(state, rival, state.now).durationMs,
-      restingMs: rest(state, rival.id),
-    });
-  }
+  const found = rivals.map((rival) => rivalTarget(state, rival));
   for (const deposit of nearest(state, reachableDeposits(state), limits.deposit)) {
-    found.push({
-      kind: "deposit",
-      deposit,
-      id: deposit.id,
-      side: "pve",
-      // La carcasse d'un gisement est la même gravure que celle d'un lieu (G-04).
-      art: worldArt(deposit.kind === "carcass" ? "place-carcass" : `deposit-${deposit.kind}`),
-      durationMs: gatherOffer(state, deposit, state.now).durationMs,
-      restingMs: 0,
-    });
+    found.push(depositTarget(state, deposit));
   }
   if (!show.predators) return found;
   for (const predator of nearest(state, reachablePredators(state), limits.predator)) {
-    found.push({
-      kind: "predator",
-      predator,
-      id: predator.id,
-      side: "pve",
-      art: worldArt(`predator-${String(Math.min(2, predator.level))}`),
-      durationMs: predatorOffer(state, predator, state.now).durationMs,
-      restingMs: rest(state, predator.id),
-    });
+    found.push(predatorTarget(state, predator));
   }
   return found;
 }
