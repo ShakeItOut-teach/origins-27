@@ -42,7 +42,6 @@
   border-bottom: var(--line);
 }
 
-.battle-key h3,
 .battle-side h3 {
   margin: 0;
   font-family: var(--font-title);
@@ -51,13 +50,9 @@
   line-height: 1.1;
 }
 
-.battle-key p {
-  margin: 0;
-  line-height: 1.35;
-}
-
+/* Le conseil : sa graisse le distingue, l'icône dit ce qu'il est (G-59 : l'accent est au choisi). */
 .battle-tip {
-  color: var(--accent);
+  color: var(--text);
   font-weight: 700;
 }
 
@@ -66,11 +61,19 @@
   height: 8px;
   overflow: hidden;
   border-radius: var(--radius-pill);
+}
+
+/* La part de chaque camp, à la teinte de qui la tient, comme la barre du récit (G-59). */
+.battle-scale-part.is-mine {
+  background: var(--signature);
+}
+
+.battle-scale-part.is-pve {
   background: var(--pve);
 }
 
-.battle-scale-attack {
-  background: var(--coral);
+.battle-scale-part.is-pvp {
+  background: var(--pvp);
 }
 
 .battle-scale-legend {
@@ -80,10 +83,6 @@
   margin: 0;
   color: var(--text-soft);
   font-size: var(--font-size-2);
-}
-
-.battle-side.is-mine h3 {
-  color: var(--accent);
 }
 
 .battle-side h3 .fact-name {

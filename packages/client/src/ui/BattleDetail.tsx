@@ -1,6 +1,7 @@
 import type { TextKey } from "@o27/data";
 import { COLUMNS } from "../game/battleDetail";
 import type { Detail, DetailSide } from "../game/battleDetail";
+import type { StoryCamp } from "../game/story";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
@@ -12,6 +13,10 @@ interface Props {
   readonly lang: Lang;
   /** Le détail tiré du rapport (`game/battleDetail.ts`) : l'écran qui le montre en fait la légende. */
   readonly detail: Detail;
+  /** Le camp du joueur (ou de l'allié, dans le fil de l'alliance) : sa part prend la signature. */
+  readonly mine: DetailSide["id"];
+  /** L'autre camp : un organisme du monde ou un autre joueur, chacun sa teinte (G-59). */
+  readonly foe: StoryCamp;
 }
 
 /**
@@ -20,11 +25,20 @@ interface Props {
  * rapport entier et dans le récit (ADR 0144), où il est replié. Les règles du combat sont dans
  * la légende du « ? » de l'écran.
  */
-export function BattleDetail({ lang, detail }: Props) {
+export function BattleDetail({ lang, detail, mine, foe }: Props) {
+  // Chaque part a la teinte de qui la tient, jamais celle de l'attaque ou de la défense (G-59).
+  const camp = (id: DetailSide["id"]): string => (id === mine ? "is-mine" : `is-${foe}`);
   return (
     <>
-      <div className="battle-scale" aria-hidden="true">
-        <span className="battle-scale-attack" style={{ width: `${String(detail.attackShare)}%` }} />
+      <div className="battle-scale" aria-hidden="true" data-testid="battle-scale">
+        <span
+          className={`battle-scale-part ${camp("attacker")}`}
+          style={{ width: `${String(detail.attackShare)}%` }}
+        />
+        <span
+          className={`battle-scale-part ${camp("defender")}`}
+          style={{ width: `${String(100 - detail.attackShare)}%` }}
+        />
       </div>
       <p className="battle-scale-legend" data-testid="battle-share">
         {detail.share.map((fact) => (

@@ -148,7 +148,12 @@ export function StoryReader({ state, lang, report, onClose, ...actions }: Props)
               onClose={onClose}
               quiet
             />
-            <BattleDetail lang={lang} detail={detail} />
+            <BattleDetail
+              lang={lang}
+              detail={detail}
+              mine={report.battle.mine}
+              foe={story.foe.camp}
+            />
           </details>
           <StoryNext state={state} lang={lang} report={report} onClose={onClose} {...actions} />
         </>

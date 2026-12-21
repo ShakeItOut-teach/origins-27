@@ -3,6 +3,7 @@ import type { Battle, PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { battleDetail, detailIcons, detailRules } from "../game/battleDetail";
 import { battleKey } from "../game/battleKey";
+import { storyFoe } from "../game/story";
 import { factIcons, legendOf, line } from "../game/facts";
 import type { Fact } from "../game/facts";
 import { reportAgo, reportHead } from "../game/reportFacts";
@@ -112,7 +113,12 @@ export function BattleSheet({ state, lang, report, onClose, names }: Props) {
         ))}
       </section>
 
-      <BattleDetail lang={lang} detail={detail} />
+      <BattleDetail
+        lang={lang}
+        detail={detail}
+        mine={battle.mine}
+        foe={storyFoe(state, report, battle).camp}
+      />
     </SheetFrame>
   );
 }

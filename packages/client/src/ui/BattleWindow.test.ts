@@ -81,3 +81,19 @@ describe("un combat ouvert hors des Récits", () => {
     expect(html).not.toContain('data-testid="legend"');
   });
 });
+
+describe("le combat que le joueur garde", () => {
+  it("son propre rapport s'ouvre en récit, jamais en rapport entier (ADR 0144)", () => {
+    const state = createPlayer(7, SEASON, NOW);
+    const html = render({ ...state, reports: [fromFeed] });
+    expect(html).toContain('data-testid="story-reader"');
+    expect(html).not.toContain('data-testid="battle-sheet"');
+  });
+
+  it("la barre des parts : sa part à la signature, l'autre à la teinte de son camp (G-59)", () => {
+    const html = render(createPlayer(7, SEASON, NOW));
+    const scale = /<div class="battle-scale"[^>]*>(.*?)<\/div>/.exec(html)?.[1] ?? "";
+    expect(scale).toMatch(/class="battle-scale-part is-mine" style="width:67%"/);
+    expect(scale).toMatch(/class="battle-scale-part is-pve" style="width:33%"/);
+  });
+});
