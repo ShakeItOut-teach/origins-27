@@ -101,26 +101,3 @@ export function migrateRefusal(state: PlayerState, lang: Lang): string | null {
   if (code === "surface") return surfaceText(state, lang);
   return translate(lang, MIGRATE_REFUSALS[code]);
 }
-
-/** Près d'un bord, une étiquette penche vers l'intérieur de la carte pour rester lisible. */
-export function leaning(x: number): "west" | "east" | null {
-  if (x > 0.7) return "west";
-  return x < 0.3 ? "east" : null;
-}
-
-/**
- * Où l'on a touché un cadre, de 0 à 1 dans chaque sens. Au clavier (`detail` vaut 0), ou si le
- * cadre n'a pas de taille, c'est son centre.
- */
-export function touchedAt(
-  box: {
-    readonly left: number;
-    readonly top: number;
-    readonly width: number;
-    readonly height: number;
-  },
-  touch: { readonly clientX: number; readonly clientY: number; readonly detail: number },
-): { readonly x: number; readonly y: number } {
-  if (touch.detail === 0 || box.width <= 0 || box.height <= 0) return { x: 0.5, y: 0.5 };
-  return { x: (touch.clientX - box.left) / box.width, y: (touch.clientY - box.top) / box.height };
-}

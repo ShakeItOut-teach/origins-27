@@ -4,11 +4,20 @@
  * façon d'avancer est celle des filaments de la goutte (`filamentReach`).
  */
 import type { PlayerState } from "@o27/core";
-import { BALANCE, PLACE_RESOURCE } from "@o27/data";
+import { BALANCE, PLACE_RESOURCE, TROOP_IDS } from "@o27/data";
 import type { ResourceId, TroopId } from "@o27/data";
 import { filamentReach } from "./mapLayout";
-import { marchTroops, MARCH_MAX } from "./troopMarch";
-import type { MarchPhase } from "./troopMarch";
+
+/** Au plus trois silhouettes par groupe, une par sorte de cellule fille (charte G-54). */
+export const MARCH_MAX = 3;
+
+/** À l'aller ; au choc, sur place ; au retour. */
+export type MarchPhase = "out" | "fight" | "back";
+
+/** Les sortes d'un groupe, de la plus nombreuse à la moins nombreuse (l'ordre du jeu à égalité). */
+export function marchTroops(party: Readonly<Record<TroopId, number>>): TroopId[] {
+  return TROOP_IDS.filter((id) => party[id] > 0).sort((a, b) => party[b] - party[a]);
+}
 
 export interface CutTrip {
   readonly kind: "expedition" | "hunt" | "raid";
@@ -34,6 +43,7 @@ interface Timed {
   readonly cancelled: boolean;
 }
 
+/** Annulée ou passé le combat : au retour ; passé l'arrivée : au choc ; sinon, à l'aller. */
 function phaseOf(trip: Timed, now: number): MarchPhase {
   if (trip.cancelled || now >= trip.resolveAt) return "back";
   return now >= trip.arrivesAt ? "fight" : "out";

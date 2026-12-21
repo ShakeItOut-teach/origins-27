@@ -4,13 +4,11 @@ import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   formatArrival,
-  leaning,
   migrateRefusal,
   surfaceText,
   moveRefusalKey,
   moveTripText,
   richWatersText,
-  touchedAt,
   weekRichWaters,
 } from "./move";
 import { translate } from "./text";
@@ -131,31 +129,5 @@ describe("remonter vers la zone suivante", () => {
     const after = { ...top, tier: 12 };
     expect(migrateRefusal(after, "fr")).toBe(translate("fr", "state.surface"));
     expect(surfaceText(after, "fr")).toContain("APEX");
-  });
-});
-
-describe("une étiquette près d'un bord", () => {
-  it("penche vers l'intérieur de la carte", () => {
-    expect(leaning(0.9)).toBe("west");
-    expect(leaning(0.1)).toBe("east");
-    expect(leaning(0.5)).toBeNull();
-    expect(leaning(0.7)).toBeNull();
-    expect(leaning(0.3)).toBeNull();
-  });
-});
-
-describe("l'endroit touché", () => {
-  const box = { left: 100, top: 50, width: 200, height: 100 };
-
-  it("se mesure de 0 à 1 dans le cadre", () => {
-    expect(touchedAt(box, { clientX: 150, clientY: 75, detail: 1 })).toEqual({ x: 0.25, y: 0.25 });
-  });
-
-  it("au clavier, ou sans taille, c'est le centre", () => {
-    expect(touchedAt(box, { clientX: 150, clientY: 75, detail: 0 })).toEqual({ x: 0.5, y: 0.5 });
-    expect(touchedAt({ ...box, width: 0 }, { clientX: 150, clientY: 75, detail: 1 })).toEqual({
-      x: 0.5,
-      y: 0.5,
-    });
   });
 });

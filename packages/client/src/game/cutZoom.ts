@@ -2,7 +2,8 @@
  * Le zoom de la coupe et sa règle (ADR 0143, réponse du propriétaire du 20/12/2026 : « On garde
  * le 12345 ») : de combien on s'approche, ce que la coupe montre à chaque recul, et les
  * graduations qui mesurent la distance à votre cellule. La logique est celle de l'ancienne carte
- * de l'océan (`worldView.ts`), comptée en points par case au lieu de cases par écran.
+ * de l'océan (retirée, voir ADR 0143, « Ce qui disparaît »), comptée en points par case au lieu
+ * de cases par écran.
  * Ceci n'est que de l'affichage : aucune règle du jeu ne dépend de ces valeurs.
  */
 
