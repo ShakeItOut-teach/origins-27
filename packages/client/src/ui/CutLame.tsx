@@ -7,7 +7,7 @@ import type { CutScene } from "../game/cutScene";
 import { zoomLevel } from "../game/cutZoom";
 import { useWaterHold } from "../game/useWaterHold";
 import type { Lang } from "../game/text";
-import { CutBand } from "./CutBand";
+import { CutBand, CutBandName } from "./CutBand";
 import { CutMarks } from "./CutMarks";
 import { CutMine } from "./CutMine";
 import type { CutOpen } from "./CutSheets";
@@ -24,12 +24,15 @@ interface Props {
   readonly onOpen: (open: CutOpen) => void;
   readonly onHome: () => void;
   readonly onMenu: (trigger: HTMLElement) => void;
+  /** Le menu de la carte est-il ouvert ? Votre cellule le dit à voix haute (F-11). */
+  readonly menuShown: boolean;
   /** Un doigt gardé sur l'eau (ou le clic droit) : la case touchée ; `null` s'il ne fait rien. */
   readonly onPick: ((cell: Point) => void) | null;
 }
 
 /**
- * La coupe elle-même (ADR 0143) : ses zones, vos cibles, vos marques. L'eau se garde du doigt : la
+ * La coupe elle-même (ADR 0143) : ses zones, vos cibles, vos marques, et par-dessus, le nom de
+ * chaque zone, que rien ne couvre. L'eau se garde du doigt : la
  * case touchée s'ouvre en « Se déplacer ici » (l'ancienne carte la choisissait d'un toucher ; la
  * coupe préfère l'appui long, goût du propriétaire). Le clavier passe par « Aller à ».
  */
@@ -77,6 +80,10 @@ export function CutLame(props: Props) {
         onMove={props.onPick}
       />
       <CutMine {...props} {...scene} frame={scene.frame} level={level} />
+      {props.world &&
+        scene.bands.map((band) => (
+          <CutBandName key={band.zone} band={band} frame={scene.frame} k={k} lang={lang} />
+        ))}
     </div>
   );
 }

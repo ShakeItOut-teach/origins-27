@@ -3,6 +3,7 @@ import type { PlayerState } from "@o27/core";
 import { BALANCE, zoneNameKey } from "@o27/data";
 import type { CSSProperties } from "react";
 import type { CutBand as Band, PlaneFrame } from "../game/cutLayout";
+import { worldArt } from "../game/cutTargets";
 import { formatDepth, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isOrderOpen } from "../game/unlock";
@@ -24,19 +25,26 @@ interface Props {
 /** Le décor gravé d'une zone qu'on ne fait que voir : sa matière la plus courante. */
 const DECOR = ["deposit-sugarCluster", "deposit-debris", "place-carcass", "place-sugarCluster"];
 
+/** La place d'une zone dans la coupe, en points. */
+function bandSpot(band: Band, frame: PlaneFrame, k: number): CSSProperties {
+  return {
+    top: `${String((band.rFrom - frame.rTop) * k)}px`,
+    height: `${String((band.rTo - band.rFrom) * k)}px`,
+  };
+}
+
 /**
- * Une zone de la coupe : son eau sombre, une marche par zone (G-29), son nom et sa profondeur.
- * Ce qui s'y lit reste au milieu de l'écran quand la coupe défile de côté. La zone juste au-dessus
- * de la vôtre porte, en bas, la carte du seuil ; plus haut, ce qui reste à ouvrir et, tout en
- * haut, l'objectif ; au-dessous, les zones traversées.
+ * Une zone de la coupe : son eau sombre, une marche par zone (G-29) ; son nom et sa profondeur
+ * sont posés par-dessus les cibles (`CutBandName`). Ce qui s'y lit reste au milieu de l'écran
+ * quand la coupe défile de côté. La zone juste au-dessus de la vôtre porte, en bas, la carte du
+ * seuil ; plus haut, ce qui reste à ouvrir et, tout en haut, l'objectif ; au-dessous, les zones
+ * traversées.
  */
 export function CutBand(props: Props) {
   const { band, lang, frame, k } = props;
   const t = translate.bind(null, lang);
-  const water = band.zone < ZONE_COUNT ? BALANCE.ocean.zones[band.zone] : undefined;
   const look = {
-    top: `${String((band.rFrom - frame.rTop) * k)}px`,
-    height: `${String((band.rTo - band.rFrom) * k)}px`,
+    ...bandSpot(band, frame, k),
     "--cut-field": `var(--cut-water-${String(band.zone)})`,
   } as CSSProperties;
   return (
@@ -47,12 +55,6 @@ export function CutBand(props: Props) {
       aria-label={t(zoneNameKey(band.zone))}
     >
       <div className="cut-band-view">
-        {props.world && (
-          <p className="cut-band-name">
-            {t(zoneNameKey(band.zone))}
-            {water !== undefined && <span>{formatDepth(water.depth, lang)}</span>}
-          </p>
-        )}
         {band.zone === ZONE_COUNT - 1 && props.world && (
           <span className="cut-surface">{t("cut.surface")}</span>
         )}
@@ -92,7 +94,14 @@ function Elsewhere(props: Props) {
   return (
     <>
       {decor !== undefined && (
-        <img className="cut-decor" src={`/monde/${decor}.webp`} alt="" draggable={false} />
+        <img
+          className="cut-decor"
+          src={worldArt(decor)}
+          alt=""
+          draggable={false}
+          loading="lazy"
+          decoding="async"
+        />
       )}
       {band.above && !band.open && (
         <div className="cut-card cut-closed">
@@ -109,5 +118,33 @@ function Elsewhere(props: Props) {
       )}
       {!band.above && <p className="cut-note">{t(band.zone === 0 ? "cut.born" : "cut.crossed")}</p>}
     </>
+  );
+}
+
+/**
+ * Le nom et la profondeur d'une zone, sur une étiquette (ADR 0143 : tout ce qui se lit est sur une
+ * étiquette), dans un calque posé au-dessus des cibles : rien ne les couvre. L'étiquette ne prend
+ * aucun toucher, qui passe aux cibles dessous.
+ */
+export function CutBandName(props: {
+  readonly band: Band;
+  readonly frame: PlaneFrame;
+  readonly k: number;
+  readonly lang: Lang;
+}) {
+  const { band, lang } = props;
+  const t = translate.bind(null, lang);
+  const water = band.zone < ZONE_COUNT ? BALANCE.ocean.zones[band.zone] : undefined;
+  return (
+    <div className="cut-band-label" style={bandSpot(band, props.frame, props.k)}>
+      <div className="cut-band-view">
+        <p className="cut-band-name">
+          {t(zoneNameKey(band.zone))}
+          {water !== undefined && (
+            <span>{t("label.depth").replace("{n}", formatDepth(water.depth, lang))}</span>
+          )}
+        </p>
+      </div>
+    </div>
   );
 }

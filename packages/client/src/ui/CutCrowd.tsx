@@ -26,14 +26,26 @@ export function CutCrowd(props: {
         const style = spotStyle(planePx(frame, k, point.at));
         if (point.count === 1 && point.side !== null) {
           return (
-            <span key={point.id} className={`cut-target is-${point.side}`} style={style}>
+            <span
+              key={point.id}
+              className={`cut-target is-${point.side}`}
+              style={style}
+              data-side={point.side}
+            >
               <span className="cut-ring" />
             </span>
           );
         }
         return (
-          <span key={point.id} className="cut-crowd-pill" style={style}>
-            {point.side !== null && <i className={`cut-dot is-${point.side}`} />}
+          <span
+            key={point.id}
+            className="cut-crowd-pill"
+            style={style}
+            data-testid="cut-crowd-pill"
+          >
+            {point.side !== null && (
+              <i className={`cut-dot is-${point.side}`} data-side={point.side} />
+            )}
             <b>{String(point.count)}</b>
           </span>
         );

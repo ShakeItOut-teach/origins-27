@@ -3,10 +3,12 @@ import type { PlayerState } from "@o27/core";
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { CUT_MEMORY_KEY } from "../game/cutMemory";
 import { cutTargets, CUT_LIMITS } from "../game/cutTargets";
+import { SHOW_ALL } from "../game/mapFilter";
 import { formatFactor } from "../game/cutText";
-import { translate } from "../game/text";
+import { formatDepth, translate } from "../game/text";
 import { CutMomentCard } from "./CutMomentCard";
 import { CutTable } from "./CutTable";
 import { OceanCut } from "./OceanCut";
@@ -19,10 +21,10 @@ const state: PlayerState = {
   ...createPlayer(7, SEASON, SEASON + 5 * DAY_MS, { worldSeed: 27, slot: 4 }),
   tier: 9,
 };
-const cut = (world: boolean): string =>
+const cut = (world: boolean, hidden = false): string =>
   renderToStaticMarkup(
     createElement(OceanCut, {
-      hidden: false,
+      hidden,
       state,
       lang: "fr",
       showPrey: true,
@@ -46,9 +48,9 @@ describe("la coupe de l'océan", () => {
     expect(count(html, /data-testid="cut-band-/g)).toBe(1);
     expect(html).toContain('data-testid="map-home"');
     expect(html).toContain('data-testid="cut-target-place"');
-    expect(html).not.toContain("cut-depth");
+    expect(html).not.toContain('data-testid="cut-depth"');
     expect(html).not.toContain('data-testid="cut-target-rival"');
-    expect(html).not.toContain("is-pvp");
+    expect(html).not.toContain('data-side="pvp"');
   });
 
   it("l'océan ouvert : toutes les zones, la terre ferme en haut, et le seuil", () => {
@@ -59,7 +61,23 @@ describe("la coupe de l'océan", () => {
     );
     expect(html).toContain('data-testid="cut-target-rival"');
     expect(html).toContain('data-testid="cut-seuil"');
-    expect(html).toContain("cut-depth");
+    expect(html).toContain('data-testid="cut-depth"');
+  });
+
+  it("le nom de chaque zone et sa profondeur, en mètres, sur une étiquette (G-29)", () => {
+    const html = cut(true);
+    const depth = BALANCE.ocean.zones[0]?.depth ?? 0;
+    expect(depth).toBeGreaterThan(0);
+    expect(html).toContain(
+      `<span>${translate("fr", "label.depth").replace("{n}", formatDepth(depth, "fr"))}</span>`,
+    );
+  });
+
+  it("les gravures de la carte ne se chargent qu'une fois la carte montrée (F-15)", () => {
+    const html = cut(true);
+    const images = html.match(/<img [^>]*>/g) ?? [];
+    expect(images.length).toBeGreaterThan(0);
+    for (const image of images) expect(image).toContain('loading="lazy"');
   });
 
   it("les cartes de la coupe se lisent en icônes et chiffres (ADR 0143)", () => {
@@ -89,14 +107,14 @@ describe("la coupe de l'océan", () => {
     expect(html).toContain('data-icon="defense"');
     expect(html).toContain('aria-label="Explorer la zone"');
     expect(html).not.toContain(">Explorer la zone<");
+    // La croix ronde, en haut à droite (G-17).
+    expect(html).toContain('data-testid="glyph-close"');
     // À l'écran, le chiffre seul ; la phrase est dite à voix haute.
     const rich = formatFactor(BALANCE.ocean.zones[1]?.richPercent ?? 100, "fr");
     expect(html).toContain(
       `<b aria-hidden="true">${translate("fr", "cut.times").replace("{n}", rich)}</b>`,
     );
-    expect(html).toContain(
-      `<span class="cut-say">${translate("fr", "cut.ascentRich").replace("{r}", rich)}</span>`,
-    );
+    expect(html).toContain(`>${translate("fr", "cut.ascentRich").replace("{r}", rich)}</span>`);
   });
 
   it("les outils de l'océan n'existent qu'une fois l'océan ouvert (F-03)", () => {
@@ -114,43 +132,52 @@ describe("la coupe de l'océan", () => {
 
   it("la règle dit la distance à votre cellule, en chiffres", () => {
     const html = cut(true);
-    expect(html).toContain("cut-ruler-across");
-    expect(html).toContain("cut-ruler-down");
+    expect(html).toContain('data-testid="cut-ruler-across"');
+    expect(html).toContain('data-testid="cut-ruler-down"');
     // Un nombre, sans unité : le « ? » la dit (ADR 0143).
     expect(html).not.toMatch(/\d+ cases/);
   });
 
   it("chaque cible dit à voix haute qui elle est ; la couleur n'est jamais seule", () => {
     const html = cut(true);
-    expect(html).toMatch(/aria-label="[^"]+, Le monde"/);
+    expect(html).toMatch(/aria-label="[^"]+, Le monde, [^"]+"/);
     expect(html).toContain("Légende");
     // Sous chaque nom, l'icône de son camp double sa couleur (G-57).
-    expect(html).toMatch(
-      /class="line-icon cut-side-icon"[^>]*data-icon="wild"|data-icon="wild"[^>]*class="[^"]*cut-side-icon/,
-    );
+    const place = html.slice(html.indexOf('data-testid="cut-target-place"'));
+    expect(place.slice(0, place.indexOf("</button>"))).toContain('data-icon="wild"');
   });
 
   it("l'appui long sur votre cellule s'annonce, et l'astuce le dit", () => {
     const html = cut(true);
+    // Le menu fermé se dit fermé (F-11).
     expect(html).toMatch(
-      /aria-haspopup="menu" aria-keyshortcuts="Shift\+F10" data-testid="map-home"/,
+      /aria-haspopup="menu" aria-expanded="false" aria-keyshortcuts="Shift\+F10" data-testid="map-home"/,
     );
     expect(html).toContain("Gardez le doigt sur votre cellule");
   });
 });
 
 describe("la carte en tableau", () => {
-  it("une ligne par cible, sa couleur doublée de l'icône de son camp, le verdict en icône", () => {
-    const html = renderToStaticMarkup(
+  const table = (player: PlayerState = state, sort: "trip" | "guard" = "trip"): string =>
+    renderToStaticMarkup(
       createElement(CutTable, {
-        state,
+        state: player,
         lang: "fr",
         show: { prey: true, world: true, predators: true },
+        sort,
+        filter: SHOW_ALL,
+        menuShown: false,
+        onSort: noop,
+        onFilter: noop,
         onOpen: noop,
         onMenu: noop,
+        onCut: noop,
       }),
     );
-    expect(count(html, /class="cut-row /g)).toBeGreaterThan(CUT_LIMITS.rival);
+
+  it("une ligne par cible, sa couleur doublée de l'icône de son camp, le verdict en icône", () => {
+    const html = table();
+    expect(count(html, /data-testid="cut-row-/g)).toBeGreaterThan(CUT_LIMITS.rival);
     expect(html).toContain('data-icon="wild"');
     expect(html).toMatch(/data-icon="(harvest|won|beaten|maybe)"/);
     // Les mots ne sont dits qu'à voix haute.
@@ -158,6 +185,46 @@ describe("la carte en tableau", () => {
     expect(html).toMatch(/aria-label="[^"]*Le monde[^"]*"/);
     expect(html).not.toContain(">Trajet<");
     expect(html).not.toMatch(/>(récolte|victoire prévue|trop forte|incertain)</);
+  });
+
+  it("avant la chasse, aucune garde : ni tri par garde ni son icône (F-03)", () => {
+    const before = table({ ...state, tier: 3 }, "guard");
+    expect(before).not.toContain('aria-label="Garde"');
+    expect(before).not.toContain('data-icon="defense"');
+    expect(before).not.toContain('aria-label="Trier"');
+    const after = table({ ...state, tier: 4 });
+    expect(after).toContain('aria-label="Trajet"');
+    expect(after).toContain('aria-label="Garde"');
+    expect(after).toContain('data-icon="defense"');
+  });
+
+  it("un « ? » nomme les icônes du tableau, sans les calques de la coupe (G-60)", () => {
+    const html = table();
+    expect(html).toContain('data-testid="cut-legend-open"');
+    expect(html).not.toContain("map-filter-mark");
+  });
+
+  it("le bouton de la carte rend la coupe ; tenu, il ouvre le menu, et dit s'il est ouvert", () => {
+    const html = table();
+    expect(html).toMatch(/aria-label="Voir la coupe" aria-haspopup="menu" aria-expanded="false"/);
+  });
+});
+
+describe("la carte cachée", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("restée en tableau, elle ne calcule plus un tableau que personne ne voit (F-16)", () => {
+    const shelf = new Map<string, string>([[CUT_MEMORY_KEY, JSON.stringify({ view: "table" })]]);
+    vi.stubGlobal("window", {
+      localStorage: {
+        getItem: (key: string) => shelf.get(key) ?? null,
+        setItem: (key: string, value: string) => shelf.set(key, value),
+      },
+    });
+    expect(cut(true)).toContain('data-testid="cut-table"');
+    expect(cut(true, true)).not.toContain('data-testid="cut-table"');
   });
 });
 

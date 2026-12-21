@@ -19,10 +19,10 @@ interface Props {
 }
 
 /**
- * Le « ? » de la coupe (ADR 0143, règle du propriétaire du 20/12/2026) : la carte se lit en icônes
- * et en chiffres ; un petit point d'interrogation ouvre ce que chacune veut dire. Ouvert, il dit qui
- * est qui (la couleur doublée de l'icône de son camp, G-57), nomme les icônes, et, l'océan ouvert,
- * porte les calques (QV-16, repris de l'ancienne carte) : ce qu'on montre ou cache, au même endroit
+ * Le « ? » de la coupe et du tableau (ADR 0143, règle du propriétaire du 20/12/2026) : la carte
+ * se lit en icônes et en chiffres ; un petit point d'interrogation ouvre ce que chacune veut dire.
+ * Ouvert, il dit qui est qui (la couleur doublée de l'icône de son camp, G-57), nomme les icônes,
+ * et, l'océan ouvert, porte les calques (QV-16, repris de l'ancienne carte) : ce qu'on montre ou cache, au même endroit
  * que ce qui le dit. Un calque éteint se lit fermé, en chiffres (« 3/4 »). Il ne nomme que ce qui
  * existe déjà à l'écran, palier par palier (F-03). Comme celle des rapports (G-60), Échap la
  * referme et rend le focus au « ? » (`useLegend`).
@@ -58,7 +58,15 @@ export function CutLegend(props: Props) {
         )}
       </button>
       {open && (
-        <div className="cut-legend-panel" id={legend.id} ref={legend.panel}>
+        <div
+          className="cut-legend-panel"
+          id={legend.id}
+          ref={legend.panel}
+          role="region"
+          aria-label={t("legend.title")}
+          tabIndex={-1}
+          data-testid="cut-legend-panel"
+        >
           {layers.length > 0 && (
             <div
               className="cut-layers"

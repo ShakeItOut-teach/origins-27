@@ -2,6 +2,7 @@ import type { PlayerState } from "@o27/core";
 import { cutCellLook } from "../game/cutCell";
 import type { Point } from "../game/cutLayout";
 import { spotStyle } from "../game/cutLayout";
+import { menuTrigger } from "../game/nucleusMenu";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useHold } from "../game/useHold";
@@ -17,6 +18,8 @@ export function CutYou(props: {
   readonly spot: Point;
   readonly onHome: () => void;
   readonly onMenu: (trigger: HTMLElement) => void;
+  /** Le menu de la carte est-il ouvert ? Le bouton le dit à voix haute (F-11). */
+  readonly menuShown: boolean;
 }) {
   const { state, lang } = props;
   const hold = useHold(props.onMenu);
@@ -27,8 +30,7 @@ export function CutYou(props: {
       className="cut-you-cell"
       style={look}
       aria-label={translate(lang, "label.backToCell")}
-      aria-haspopup="menu"
-      aria-keyshortcuts="Shift+F10"
+      {...menuTrigger(props.onMenu, props.menuShown)}
       data-testid="map-home"
       {...hold}
       onClick={props.onHome}

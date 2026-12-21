@@ -7,11 +7,12 @@ import { LineIcon } from "./LineIcon";
 
 /**
  * La jauge des zones, au bord droit de la coupe : une case par zone, dans son eau, la vôtre
- * marquée. Toucher une zone y mène (son nom est dit à voix haute). À côté, les graduations de la
- * règle en hauteur : la jauge part du haut de la coupe, ce qui sort entre les boutons est caché par
- * eux, jamais posé sur l'eau. Au-dessus et au-dessous, le
- * zoom (repris de l'ancienne carte, ADR 0143) : le pincement et Ctrl + molette en sont les
- * raccourcis, les touches + et − aussi.
+ * marquée. Toucher une zone y mène (son nom est dit à voix haute) : chaque case mesure 44 px au
+ * moins (G-11) ; quand la colonne est trop courte pour les cinq, elles défilent. À côté, dans un
+ * calque qui ne défile pas, les graduations de la règle en hauteur : la jauge part du haut de la
+ * coupe, ce qui sort entre les boutons est caché par eux, jamais posé sur l'eau. Au-dessus et
+ * au-dessous, le zoom (repris de l'ancienne carte, ADR 0143) : le pincement et Ctrl + molette en
+ * sont les raccourcis, les touches + et − aussi.
  */
 export function CutDepth(props: {
   readonly bands: readonly CutBand[];
@@ -25,39 +26,42 @@ export function CutDepth(props: {
 }) {
   const t = translate.bind(null, props.lang);
   return (
-    <nav className="cut-depth" aria-label={t("cut.depth")}>
+    <nav className="cut-depth" aria-label={t("cut.depth")} data-testid="cut-depth">
       <ZoomButton
         name={t("action.zoomIn")}
         icon="zoomIn"
         testId="zoom-in"
         onZoom={props.onZoomIn}
       />
-      <div className="cut-depth-zones">
-        {props.bands.map((band) => {
-          const look = {
-            flexGrow: band.rTo - band.rFrom,
-            "--cut-field": `var(--cut-water-${String(band.zone)})`,
-          } as CSSProperties;
-          const name = t(zoneNameKey(band.zone));
-          return (
-            <button
-              key={band.zone}
-              type="button"
-              className={`cut-depth-zone${band.mine ? " is-mine" : ""}`}
-              style={look}
-              aria-label={t(band.mine ? "cut.you" : "cut.goTo").replace("{z}", name)}
-              aria-current={band.mine ? "location" : undefined}
-              onClick={() => {
-                props.onGo((band.rFrom + band.rTo) / 2);
-              }}
-            />
-          );
-        })}
+      <div className="cut-depth-track">
+        <div className="cut-depth-zones">
+          {props.bands.map((band) => {
+            const look = {
+              flexGrow: band.rTo - band.rFrom,
+              "--cut-field": `var(--cut-water-${String(band.zone)})`,
+            } as CSSProperties;
+            const name = t(zoneNameKey(band.zone));
+            return (
+              <button
+                key={band.zone}
+                type="button"
+                className={`cut-depth-zone${band.mine ? " is-mine" : ""}`}
+                style={look}
+                aria-label={t(band.mine ? "cut.you" : "cut.goTo").replace("{z}", name)}
+                aria-current={band.mine ? "location" : undefined}
+                onClick={() => {
+                  props.onGo((band.rFrom + band.rTo) / 2);
+                }}
+              />
+            );
+          })}
+        </div>
         {props.ticks.map((tick) => (
           <span
             key={tick.y}
             className="cut-ruler-down"
             aria-hidden="true"
+            data-testid="cut-ruler-down"
             style={{ top: `calc(${String(tick.y)}px - var(--touch) - var(--space-1))` }}
           >
             {String(tick.value)}
@@ -90,7 +94,7 @@ function ZoomButton(props: {
       disabled={props.onZoom === null}
       onClick={props.onZoom ?? undefined}
     >
-      <LineIcon name={props.icon} size={20} />
+      <LineIcon name={props.icon} />
     </button>
   );
 }

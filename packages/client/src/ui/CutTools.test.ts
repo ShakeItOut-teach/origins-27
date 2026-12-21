@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { planeFrame } from "../game/cutLayout";
+import { cutScene } from "../game/cutScene";
 import { ICON_NAMES, LAYER_ICONS, namesAt, SIDE_NAMES } from "../game/cutIcons";
 import { SHOW_ALL, toggleLayer } from "../game/mapFilter";
 import { formatArrival } from "../game/move";
@@ -10,6 +11,8 @@ import { translate } from "../game/text";
 import { CutCrowd } from "./CutCrowd";
 import { CutLegend } from "./CutLegend";
 import { CutMarks } from "./CutMarks";
+import { CutMine } from "./CutMine";
+import { CutMomentCard } from "./CutMomentCard";
 
 /** Les outils de la coupe repris de l'ancienne carte (ADR 0143) : calques, case marquée. */
 const SEASON = 1_800_000_000_000;
@@ -165,8 +168,83 @@ describe("la coupe dézoomée, tout l'océan", () => {
       }),
     );
     expect(html).toContain('aria-hidden="true"');
-    expect(html).toContain('class="cut-crowd-pill"');
-    expect(html).toContain('<i class="cut-dot is-pvp"></i><b>2</b>');
-    expect(html).toContain('class="cut-target is-ally"');
+    expect(html).toContain('data-testid="cut-crowd-pill"');
+    expect(html).toMatch(/data-side="pvp"><\/i><b>2<\/b>/);
+    expect(html).toMatch(/<span [^>]*data-side="ally"/);
+  });
+});
+
+describe("une cible sur la coupe, un peu plus loin", () => {
+  const show = { prey: true, world: true, predators: true };
+  const mine = (player: typeof state, level: "near" | "mid"): string => {
+    const scene = cutScene(player, show);
+    return renderToStaticMarkup(
+      createElement(CutMine, {
+        ...scene,
+        k: 26,
+        level,
+        state: player,
+        lang: "fr",
+        beings: [],
+        menuShown: false,
+        onOpen: () => undefined,
+        onHome: () => undefined,
+        onMenu: () => undefined,
+      }),
+    );
+  };
+  const placeId = cutScene(state, show).placed.find((entry) => entry.target.kind === "place")
+    ?.target.id;
+  if (placeId === undefined) throw new Error("aucun lieu");
+  const resting = {
+    ...state,
+    placeReadyAt: { ...state.placeReadyAt, [placeId]: state.now + 3_600_000 },
+  };
+  const button = (html: string, id: string): string => {
+    const from = html.slice(html.indexOf(`data-id="${id}"`));
+    return from.slice(0, from.indexOf("</button>"));
+  };
+
+  it("au repos, elle le dit à voix haute et le montre par une icône, à tout zoom (G-07)", () => {
+    for (const level of ["near", "mid"] as const) {
+      const html = mine(resting, level);
+      const at = html.lastIndexOf("<button", html.indexOf(`data-id="${placeId}"`));
+      expect(html.slice(at, html.indexOf(">", at))).toMatch(/aria-label="[^"]*au repos [^"]+"/);
+    }
+    expect(button(mine(resting, "mid"), placeId)).toContain('data-testid="cut-rest-mark"');
+    expect(button(mine(state, "mid"), placeId)).not.toContain("cut-rest-mark");
+  });
+
+  it("un prédateur garde son niveau au zoom moyen, en pilule (G-06)", () => {
+    const predator = cutScene(state, show).placed.find((entry) => entry.target.kind === "predator");
+    if (predator?.target.kind !== "predator") throw new Error("aucun prédateur");
+    const level = String(predator.target.predator.level + 1);
+    for (const zoom of ["near", "mid"] as const) {
+      expect(button(mine(state, zoom), predator.target.id)).toContain(`>${level}</b>`);
+    }
+  });
+
+  it("votre cellule dit si le menu de la carte est ouvert (F-11)", () => {
+    expect(mine(state, "near")).toMatch(/aria-expanded="false"[^>]*data-testid="map-home"/);
+  });
+});
+
+describe("la carte d'un moment", () => {
+  it("se ferme aussi par la croix ronde, en haut à droite (G-17)", () => {
+    for (const moment of [
+      { type: "ocean" } as const,
+      { type: "ascent", from: 0, to: 1 } as const,
+    ]) {
+      const html = renderToStaticMarkup(
+        createElement(CutMomentCard, {
+          state,
+          lang: "fr",
+          moment,
+          onClose: () => undefined,
+          onHome: () => undefined,
+        }),
+      );
+      expect(html).toContain('data-testid="glyph-close"');
+    }
   });
 });

@@ -6,6 +6,7 @@ import type { Lang } from "../game/text";
 import { cutCellLook } from "../game/cutCell";
 import { CutFacts } from "./CutFacts";
 import { Dialog } from "./Dialog";
+import { GlyphClose } from "./GlyphClose";
 import { LineIcon } from "./LineIcon";
 import "./CutMomentCard.css";
 
@@ -36,6 +37,7 @@ export function CutMomentCard(props: {
     >
       {(titleId, textId) => (
         <>
+          <GlyphClose label={t("action.close")} onClose={props.onClose} />
           {ascent ? (
             <p className="cut-moment-kicker">
               <LineIcon name="rise" />

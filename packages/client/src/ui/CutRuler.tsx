@@ -30,6 +30,7 @@ export function CutRuler(props: {
         <span
           key={`x${String(tick.at)}`}
           className="cut-ruler-across"
+          data-testid="cut-ruler-across"
           style={{ left: `${String(tick.at * 100)}%` }}
         >
           {String(tick.value)}

@@ -1,8 +1,9 @@
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
+import { useEffect } from "react";
 import { zoneRichWaters } from "../game/cutMenu";
 import { cutTargets, TABLE_LIMITS } from "../game/cutTargets";
-import type { CutShow } from "../game/cutTargets";
+import type { CutShow, CutTarget } from "../game/cutTargets";
 import { SheetLead } from "../game/sheetLead";
 import type { Lang } from "../game/text";
 import { CutTargetSheet } from "./CutTargetSheet";
@@ -27,21 +28,43 @@ interface Props {
   readonly showWorld: boolean;
   readonly showPredators: boolean;
   readonly open: CutOpen;
+  /** La cible ouverte, quand la coupe la montre déjà ; `null` sinon (tableau, calque éteint). */
+  readonly found: CutTarget | null;
   readonly onOpen: (open: CutOpen | null) => void;
   readonly onOrder: (order: Order) => boolean;
   readonly onOpenStore: () => void;
 }
 
+/** La cible d'une fiche : celle que la coupe montre, sinon celle du tableau (F-16). */
+function sheetTarget(props: Props, id: string): CutTarget | undefined {
+  if (props.found?.id === id) return props.found;
+  const show: CutShow = {
+    prey: props.showPrey,
+    world: props.showWorld,
+    predators: props.showPredators,
+  };
+  return cutTargets(props.state, show, TABLE_LIMITS).find((entry) => entry.id === id);
+}
+
 /**
  * Les fiches qui s'ouvrent depuis la coupe ou son tableau. La fiche d'une cible garde son
  * contenu (lieu, proie, prédateur, rival, gisement), coiffé de sa gravure et de sa couleur. La
- * cible a disparu (récoltée, partie) : la fiche se ferme d'elle-même.
+ * cible a disparu (récoltée, partie) : la fiche se ferme vraiment, et ne revient pas seule si la
+ * cible revient.
  */
 export function CutSheets(props: Props) {
-  const { state, lang, open } = props;
+  const { state, lang, open, onOpen } = props;
   const close = (): void => {
-    props.onOpen(null);
+    onOpen(null);
   };
+  const water = open.type === "move" ? zoneRichWaters(state)[0] : undefined;
+  const target = open.type === "target" ? sheetTarget(props, open.id) : undefined;
+  const gone =
+    (open.type === "move" && water === undefined) ||
+    (open.type === "target" && target === undefined);
+  useEffect(() => {
+    if (gone) onOpen(null);
+  }, [gone, onOpen]);
   if (open.type === "rise") {
     return (
       <MigrateSheet
@@ -54,26 +77,19 @@ export function CutSheets(props: Props) {
       />
     );
   }
-  if (open.type === "move" || open.type === "cell") {
-    const water = open.type === "cell" ? open.cell : zoneRichWaters(state)[0];
-    if (water === undefined) return null;
+  const cell = open.type === "cell" ? open.cell : water;
+  if (cell !== undefined) {
     return (
       <MoveSheet
         state={state}
         lang={lang}
-        cell={{ x: water.x, y: water.y }}
+        cell={{ x: cell.x, y: cell.y }}
         onClose={close}
         onOrder={props.onOrder}
         onOpenStore={props.onOpenStore}
       />
     );
   }
-  const show: CutShow = {
-    prey: props.showPrey,
-    world: props.showWorld,
-    predators: props.showPredators,
-  };
-  const target = cutTargets(state, show, TABLE_LIMITS).find((entry) => entry.id === open.id);
   if (target === undefined) return null;
   return (
     <SheetLead value={<TargetHead target={target} lang={lang} />}>

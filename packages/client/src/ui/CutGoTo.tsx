@@ -67,7 +67,7 @@ export function CutGoTo(props: { readonly lang: Lang; readonly onGo: (spot: Poin
             aria-label={t("action.showCoords")}
             data-testid="coords-go-show"
           >
-            <LineIcon name="next" />
+            <LineIcon name="goto" />
           </button>
           {wrong !== null && <GoToWrong lang={props.lang} wrong={wrong} />}
         </form>

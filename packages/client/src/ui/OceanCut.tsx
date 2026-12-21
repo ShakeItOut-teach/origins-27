@@ -1,12 +1,13 @@
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 import type { Point } from "../game/cutLayout";
 import type { CutMemory } from "../game/cutMemory";
 import { beingsKey, keyMemo, oceanBeings } from "../game/cutCrowd";
 import type { Being } from "../game/cutCrowd";
 import { CUT_MENU_GESTURES } from "../game/cutMenu";
 import { cutScene, targetAt } from "../game/cutScene";
+import type { CutTarget } from "../game/cutTargets";
 import { noteGesture } from "../game/gestures";
 import { SHOW_ALL } from "../game/mapFilter";
 import { useFocusSpot } from "../game/mapFocus";
@@ -14,6 +15,7 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isOrderOpen } from "../game/unlock";
 import { useCutThread } from "../game/useCut";
+import type { CutThread } from "../game/useCut";
 import { useCutCamera } from "../game/useCutCamera";
 import { zoomLevel } from "../game/cutZoom";
 import { CutControls } from "./CutControls";
@@ -23,6 +25,7 @@ import { CutMomentCard } from "./CutMomentCard";
 import { CutSheets } from "./CutSheets";
 import type { CutOpen } from "./CutSheets";
 import { CutTable } from "./CutTable";
+import type { CutSort } from "./CutTable";
 import "./OceanCut.css";
 import "./CutChrome.css";
 
@@ -53,9 +56,9 @@ interface Props {
  * L'onglet Carte en v3 (ADR 0143) : la coupe de l'océan, déroulé autour de votre cellule, chaque
  * être à sa case et cerné de sa couleur. La goutte est la zone du joueur : quand l'océan s'ouvre,
  * elle devient l'océan, avec ses outils (zoom, règle, « Aller à », calques, case où déménager).
- * Un appui long sur sa cellule montre la carte en tableau ; sur l'eau, il choisit une case.
+ * Un appui long sur sa cellule ouvre le menu de la carte ; sur l'eau, il choisit une case.
  */
-export function OceanCut(props: Props) {
+function OceanCutView(props: Props) {
   const { state, lang, hidden } = props;
   const { showPrey, showWorld, showPredators } = props;
   const show = useMemo(
@@ -67,8 +70,10 @@ export function OceanCut(props: Props) {
   const [menu, setMenu] = useState<HTMLElement | null>(null);
   const [filter, setFilter] = useState(SHOW_ALL);
   const [mark, setMark] = useState<Point | null>(null);
-  // La scène ne change qu'avec la partie, ce qui est montré et les calques : pas au défilement,
-  // qui redessine la vue à chaque image (F-16).
+  // Le tri du tableau survit à la carte cachée, où le tableau n'est plus rendu (F-16).
+  const [sort, setSort] = useState<CutSort>("trip");
+  // La scène se refait au tic, avec la partie, ce qui est montré et les calques ; jamais au
+  // défilement ni au zoom, qui redessinent la vue à chaque image (F-16).
   const scene = useMemo(() => cutScene(state, show, filter), [state, show, filter]);
   const moment = thread.moment;
   const old = moment?.type === "ascent" ? scene.bands.find((b) => b.zone === moment.from) : null;
@@ -117,7 +122,25 @@ export function OceanCut(props: Props) {
       hidden={hidden}
     >
       {table ? (
-        <CutTable state={state} lang={lang} show={show} onOpen={setOpen} onMenu={openMenu} />
+        // Cachée, la carte ne calcule pas un tableau que personne ne voit (F-16).
+        !hidden && (
+          <CutTable
+            state={state}
+            lang={lang}
+            show={show}
+            sort={sort}
+            filter={filter}
+            menuShown={menu !== null}
+            onSort={setSort}
+            onFilter={setFilter}
+            onOpen={setOpen}
+            onMenu={openMenu}
+            onCut={() => {
+              noteGesture("cutMenuCut");
+              thread.setView("cut");
+            }}
+          />
+        )
       ) : (
         <>
           <div className="cut-scroll" ref={camera.frame} data-testid="cut">
@@ -128,6 +151,7 @@ export function OceanCut(props: Props) {
               beings={beings}
               world={show.world}
               mark={mark}
+              menuShown={menu !== null}
               onOpen={setOpen}
               onMenu={openMenu}
               onPick={
@@ -154,25 +178,65 @@ export function OceanCut(props: Props) {
           />
         </>
       )}
-      {menu !== null && (
+      <CutOverlays
+        {...props}
+        thread={thread}
+        menu={menu}
+        open={open}
+        found={open?.type === "target" ? shownTarget(scene.placed, open.id) : null}
+        onMenu={setMenu}
+        onOpen={setOpen}
+      />
+    </section>
+  );
+}
+
+/** La cible ouverte, si la coupe la montre déjà : la fiche n'a pas à refaire toute la liste. */
+function shownTarget(
+  placed: readonly { readonly target: CutTarget }[],
+  id: string,
+): CutTarget | null {
+  return placed.find((entry) => entry.target.id === id)?.target ?? null;
+}
+
+/**
+ * Ce qui s'ouvre sur la carte : son menu, la fiche d'une cible, et le moment mis en scène (une
+ * remontée, l'océan qui s'ouvre). Le moment attend qu'aucune fiche ne soit ouverte (G-18) : il
+ * reste dans le fil de la coupe et paraît à la fermeture de la fiche.
+ */
+function CutOverlays(
+  props: Props & {
+    readonly thread: CutThread;
+    readonly menu: HTMLElement | null;
+    readonly open: CutOpen | null;
+    readonly found: CutTarget | null;
+    readonly onMenu: (menu: HTMLElement | null) => void;
+    readonly onOpen: (open: CutOpen | null) => void;
+  },
+) {
+  const { state, lang, hidden, thread, open } = props;
+  const moment = thread.moment;
+  return (
+    <>
+      {props.menu !== null && (
         <CutMenu
           lang={lang}
           state={state}
           view={thread.memory.view}
-          anchor={menu}
+          anchor={props.menu}
           onChoose={(entry) => {
-            setMenu(null);
+            props.onMenu(null);
             noteGesture(CUT_MENU_GESTURES[entry]);
-            if (entry === "move") setOpen({ type: "move" });
+            if (entry === "move") props.onOpen({ type: "move" });
             else thread.setView(entry === "table" ? "table" : "cut");
           }}
           onClose={() => {
-            setMenu(null);
+            props.onMenu(null);
           }}
         />
       )}
-      {!hidden && open !== null && <CutSheets {...props} open={open} onOpen={setOpen} />}
-      {!hidden && moment !== null && (
+      {!hidden && open !== null && <CutSheets {...props} open={open} found={props.found} />}
+      {!hidden && open === null && moment !== null && (
         <CutMomentCard
           state={state}
           lang={lang}
@@ -184,6 +248,13 @@ export function OceanCut(props: Props) {
           }}
         />
       )}
-    </section>
+    </>
   );
 }
+
+/**
+ * La carte, cachée sur un autre onglet, ne se refait pas à chaque tic (F-16) : tant qu'elle reste
+ * cachée, rien ne la rend ; elle reste montée, son défilement et son zoom intacts, et un seul rendu
+ * la remet à jour quand elle se montre.
+ */
+export const OceanCut = memo(OceanCutView, (prev, next) => prev.hidden && next.hidden);

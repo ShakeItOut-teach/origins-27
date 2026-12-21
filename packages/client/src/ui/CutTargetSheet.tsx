@@ -1,12 +1,12 @@
 import { predatorOffer, preyOffer } from "@o27/core";
 import type { PlayerState, Predator } from "@o27/core";
-import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { placeLine } from "../game/coords";
-import { predatorKeys } from "../game/cutTargets";
+import { predatorKeys, targetName } from "../game/cutTargets";
 import type { CutTarget } from "../game/cutTargets";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { isOrderOpen } from "../game/unlock";
 import { DepositSheet } from "./DepositSheet";
 import { PlaceSheet } from "./PlaceSheet";
 import { PreySheet } from "./PreySheet";
@@ -26,7 +26,6 @@ interface Props {
  * ferme la fiche : on voit alors le groupe partir sur la coupe.
  */
 export function CutTargetSheet({ state, lang, target, onClose, onOrder }: Props) {
-  const t = (key: TextKey): string => translate(lang, key);
   const leave = (order: Order): boolean => {
     const sent = onOrder(order);
     if (sent) onClose();
@@ -50,7 +49,7 @@ export function CutTargetSheet({ state, lang, target, onClose, onOrder }: Props)
           lang={lang}
           target={target.prey}
           offer={preyOffer(target.prey, state)}
-          title={t(`prey.${target.prey.kind}.name`)}
+          title={targetName(target, lang)}
           order={(party) => ({ type: "sendHunt", prey: target.prey.id, party })}
           onClose={onClose}
           onOrder={leave}
@@ -58,7 +57,12 @@ export function CutTargetSheet({ state, lang, target, onClose, onOrder }: Props)
       );
     case "predator":
       return (
-        <PredatorSheet {...{ state, lang, onClose }} predator={target.predator} onOrder={leave} />
+        <PredatorSheet
+          {...{ state, lang, onClose }}
+          predator={target.predator}
+          resting={target.restingMs > 0}
+          onOrder={leave}
+        />
       );
     case "rival":
       return (
@@ -88,15 +92,16 @@ function PredatorSheet(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly predator: Predator;
+  /** Au repos : la cible de la coupe le sait déjà (`restingMs`), la fiche ne le recalcule pas. */
+  readonly resting: boolean;
   readonly onClose: () => void;
   readonly onOrder: (order: Order) => boolean;
 }) {
-  const { state, lang, predator } = props;
+  const { state, lang, predator, resting } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const keys = predatorKeys(predator.level);
-  const resting = (state.placeReadyAt[predator.id] ?? 0) > state.now;
   const tame: Tame | null =
-    state.tier >= BALANCE.companion.tier && state.companion === null
+    isOrderOpen("tamePredator", state.tier) && state.companion === null
       ? {
           label: t("action.tame"),
           note: t("companion.tameText"),

@@ -73,7 +73,7 @@ export function CutMenu({ lang, state, view, anchor, onChoose, onClose }: Props)
           key={entry}
           type="button"
           role="menuitem"
-          className="nucleus-menu-item"
+          className="glyph-button nucleus-menu-item"
           aria-label={translate(lang, CUT_MENU_LABELS[entry])}
           data-testid={`cut-menu-${entry}`}
           onKeyDown={onKeyDown}
