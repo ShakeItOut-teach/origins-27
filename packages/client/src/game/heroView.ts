@@ -26,8 +26,9 @@ export function heroImage(hero: HeroId): string {
 }
 
 /**
- * La vignette d'un héros pour son médaillon (48 à 67 points) : 160 px de large, faite par
- * `scripts/make-small-gravures.cjs` ; la grande gravure reste pour sa planche.
+ * La vignette d'un héros pour son médaillon (40 px, `.hero-medal` de Heroes.css ; l'image y tient
+ * en 32 px), faite à sa largeur par `scripts/make-small-gravures.cjs` ; la grande gravure reste
+ * pour sa planche.
  */
 export function heroMedalImage(hero: HeroId): string {
   return `/heros/medaillon/${hero}.webp`;
