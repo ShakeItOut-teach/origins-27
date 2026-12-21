@@ -5,6 +5,7 @@ import {
   cutMoment,
   readCutMemory,
   saveCutMemory,
+  tipOf,
 } from "./cutMemory";
 
 /** Une étagère en mémoire, comme le stockage du navigateur. */
@@ -64,5 +65,16 @@ describe("les moments de la coupe", () => {
   it("une remontée, de l'ancienne zone à la nouvelle ; rien sans changement", () => {
     expect(cutMoment(seen, 2, true)).toEqual({ type: "ascent", from: 1, to: 2 });
     expect(cutMoment(seen, 1, true)).toBeNull();
+  });
+});
+
+describe("l'astuce de l'appui long (G-19)", () => {
+  it("d'abord sur votre cellule, puis sur l'eau quand la coupe bouge, puis plus rien", () => {
+    expect(tipOf(CUT_MEMORY_DEFAULT, false)).toBe("cut.tip");
+    expect(tipOf(CUT_MEMORY_DEFAULT, true)).toBe("cut.tip");
+    const held = { ...CUT_MEMORY_DEFAULT, held: true };
+    expect(tipOf(held, false)).toBeNull();
+    expect(tipOf(held, true)).toBe("cut.tipWater");
+    expect(tipOf({ ...held, picked: true }, true)).toBeNull();
   });
 });

@@ -1,12 +1,12 @@
 import type { PlayerState } from "@o27/core";
 import { noteGesture } from "../game/gestures";
 import { cutTargets, targetName, TABLE_LIMITS } from "../game/cutTargets";
-import type { CutShow, CutTarget } from "../game/cutTargets";
+import type { CutShow } from "../game/cutTargets";
 import { SIDE_ICONS, TABLE_ICONS, targetLine } from "../game/cutText";
 import { cutTrips } from "../game/cutTrips";
 import type { MapFilter } from "../game/mapFilter";
 import { menuTrigger } from "../game/nucleusMenu";
-import { tableGuard, tableVerdict } from "../game/targetForecast";
+import { byGuard, tableVerdict } from "../game/targetForecast";
 import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
@@ -18,14 +18,6 @@ import "./CutTable.css";
 
 /** L'ordre du tableau : par trajet, ou par garde une fois la chasse ouverte. */
 export type CutSort = "trip" | "guard";
-
-/** Trié par garde : la garde de chaque ligne n'est calculée qu'une fois (F-16). */
-function byGuard(state: PlayerState, rows: readonly CutTarget[]): CutTarget[] {
-  return rows
-    .map((target) => ({ target, guard: tableGuard(state, target) }))
-    .sort((a, b) => a.guard - b.guard)
-    .map((entry) => entry.target);
-}
 
 /**
  * La carte en tableau (prototype v3) : toutes les cibles qu'on peut viser, triées par trajet ou,

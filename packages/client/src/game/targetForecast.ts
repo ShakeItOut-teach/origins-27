@@ -228,3 +228,11 @@ export function tableGuard(state: PlayerState, target: CutTarget): number {
   const guard = fight === null ? null : worstGuard(fight.guard);
   return guard ?? Number.MAX_SAFE_INTEGER;
 }
+
+/** Le tableau trié par garde, la plus faible d'abord : la garde de chaque ligne calculée une fois (F-16). */
+export function byGuard(state: PlayerState, rows: readonly CutTarget[]): CutTarget[] {
+  return rows
+    .map((target) => ({ target, guard: tableGuard(state, target) }))
+    .sort((a, b) => a.guard - b.guard)
+    .map((entry) => entry.target);
+}

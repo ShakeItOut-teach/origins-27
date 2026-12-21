@@ -17,11 +17,13 @@ import { cutTargets, CUT_LIMITS } from "./cutTargets";
 import { FORECAST_ICONS, forecastVoice, guardText, missingText } from "./cutText";
 import { translate } from "./text";
 import {
+  byGuard,
   fightOf,
   justEnough,
   keptToSend,
   rivalFight,
   shortfall,
+  tableGuard,
   tableVerdict,
   verdictOf,
 } from "./targetForecast";
@@ -172,6 +174,16 @@ describe("contre le monde, la garde est exacte", () => {
     });
     const party = army(3, 1);
     expect(found?.force(party)).toBe(huntForce(party, prey.prey.kind, false));
+  });
+
+  it("le tableau trié par garde : la plus faible d'abord, aucune ligne perdue", () => {
+    const rows = cutTargets(state, { prey: true, world: true, predators: true }, CUT_LIMITS);
+    const sorted = byGuard(state, rows);
+    expect(sorted).toHaveLength(rows.length);
+    expect(new Set(sorted)).toEqual(new Set(rows));
+    const guards = sorted.map((target) => tableGuard(state, target));
+    expect(guards).toEqual([...guards].sort((a, b) => a - b));
+    expect(new Set(guards).size).toBeGreaterThan(1);
   });
 
   it("un lieu se récolte : pas de combat", () => {

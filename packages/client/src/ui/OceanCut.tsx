@@ -2,7 +2,7 @@ import type { OceanCell, PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { memo, useCallback, useMemo, useRef, useState } from "react";
 
-import type { CutMemory } from "../game/cutMemory";
+import { tipOf } from "../game/cutMemory";
 import { beingsKey, keyMemo, oceanBeings } from "../game/cutCrowd";
 import type { Being } from "../game/cutCrowd";
 import { CUT_MENU_GESTURES } from "../game/cutMenu";
@@ -30,12 +30,6 @@ import "./OceanCut.css";
 import "./CutChrome.css";
 
 const NO_BEINGS: readonly Being[] = [];
-
-/** L'astuce d'un appui long qui n'a pas encore servi (G-19) : sur votre cellule, puis sur l'eau. */
-function tipOf(memory: CutMemory, moving: boolean): "cut.tip" | "cut.tipWater" | null {
-  if (!memory.held) return "cut.tip";
-  return moving && !memory.picked ? "cut.tipWater" : null;
-}
 
 interface Props {
   /** La carte reste en place quand on regarde ailleurs : elle est seulement cachée. */

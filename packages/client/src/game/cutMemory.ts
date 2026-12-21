@@ -68,3 +68,9 @@ export function cutMoment(memory: CutMemory, zone: number, world: boolean): CutM
   if (zone > memory.zone) return { type: "ascent", from: memory.zone, to: zone };
   return null;
 }
+
+/** L'astuce d'un appui long qui n'a pas encore servi (G-19) : sur votre cellule, puis sur l'eau. */
+export function tipOf(memory: CutMemory, moving: boolean): "cut.tip" | "cut.tipWater" | null {
+  if (!memory.held) return "cut.tip";
+  return moving && !memory.picked ? "cut.tipWater" : null;
+}
