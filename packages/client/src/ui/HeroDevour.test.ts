@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { heroName } from "../game/heroView";
-import { translate } from "../game/text";
+import { fillText, translate } from "../game/text";
 import { DevourPick, DevourPreview } from "./HeroDevour";
 
 /**
@@ -85,7 +85,7 @@ describe("dévorer : l'aperçu dit ce qui sera perdu, puis confirme (F-13)", () 
         preview(spy(true).send, () => undefined),
       ),
     );
-    const warn = translate("fr", "hero.devourWarn").replace("{name}", heroName("fr", EATEN));
+    const warn = fillText(translate("fr", "hero.devourWarn"), { name: heroName("fr", EATEN) });
     expect(html).toContain(warn.replace(/'/g, "&#x27;"));
     expect(html).toContain('data-testid="hero-devour-confirm"');
   });

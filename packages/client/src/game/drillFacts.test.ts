@@ -42,7 +42,7 @@ describe("un pouvoir militaire en icônes (G-60)", () => {
     expect(haste.slice(0, 2)).toEqual([line("cells"), line("time")]);
   });
 
-  it("ce qu'il donne, puis le niveau suivant derrière le double chevron ; la phrase à voix haute", () => {
+  it("ce qu'il donne, puis le niveau suivant derrière le chevron « ensuite » ; la phrase à voix haute", () => {
     const fact = drillFact(player({ fury: 2 }), "fr", "fury");
     expect(fact.label).toMatch(/^Attaque\s:\s\+4\s%\s→\s\+6\s%$/u);
     const numbers = fact.parts.filter((part) => part.text !== undefined);
