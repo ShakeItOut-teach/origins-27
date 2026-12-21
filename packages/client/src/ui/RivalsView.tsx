@@ -21,7 +21,7 @@ import {
   spyReveal,
 } from "@o27/core";
 import type { HumanIntel, OrderErrorCode, PlayerState, Rival } from "@o27/core";
-import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
+import { BALANCE, RESOURCE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { useContext, useId, useState } from "react";
 import { outOfReach, raidBlocked } from "../game/blocked";
@@ -266,7 +266,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
           {reveal.available && (
             <p className="costs" data-testid="rival-loot">
               <span className="cost">{t("label.loot")}</span>
-              {(["sugar", "bricks", "proteins"] as const).map((id) => (
+              {RESOURCE_IDS.map((id) => (
                 <span key={id} className="cost cost-gain">
                   <ResourceIcon id={id} />
                   {formatAmount(offer[id] * MICRO, lang)}
@@ -438,7 +438,7 @@ function HumanReport({
       {reveal.available && (
         <p className="costs" data-testid="rival-loot">
           <span className="cost">{t("label.loot")}</span>
-          {(["sugar", "bricks", "proteins"] as const).map((id) => (
+          {RESOURCE_IDS.map((id) => (
             <span key={id} className="cost cost-gain">
               <ResourceIcon id={id} />
               {formatAmount(intel[id], lang)}

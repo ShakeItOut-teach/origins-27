@@ -1,5 +1,6 @@
 import { MICRO, questIsAmount, questsRenewAt } from "@o27/core";
 import type { PlayerState, Quest } from "@o27/core";
+import { RESOURCE_IDS } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import type { ChestLoot } from "../game/chestLoot";
 import { bonusChestFact, countOf, renewFact, takenFact, taskChestFact } from "../game/heroFacts";
@@ -73,25 +74,23 @@ function Taken({ loot, lang }: { readonly loot: ChestLoot; readonly lang: Lang }
   return (
     <p className="hero-taken" role="status" aria-label={translate(lang, "hero.tookChest")}>
       <LineIcon name="done" size={20} />
-      {(["sugar", "bricks", "proteins"] as const)
-        .filter((id) => loot[id] > 0)
-        .map((id) => {
-          const amount = formatSigned(loot[id], lang);
-          return (
-            <span
-              key={id}
-              className="hero-taken-res"
-              role="img"
-              aria-label={fillText(translate(lang, "hero.lootLine"), {
-                resource: translate(lang, `resource.${id}`),
-                n: amount,
-              })}
-            >
-              <ResourceIcon id={id} />
-              {amount}
-            </span>
-          );
-        })}
+      {RESOURCE_IDS.filter((id) => loot[id] > 0).map((id) => {
+        const amount = formatSigned(loot[id], lang);
+        return (
+          <span
+            key={id}
+            className="hero-taken-res"
+            role="img"
+            aria-label={fillText(translate(lang, "hero.lootLine"), {
+              resource: translate(lang, `resource.${id}`),
+              n: amount,
+            })}
+          >
+            <ResourceIcon id={id} />
+            {amount}
+          </span>
+        );
+      })}
     </p>
   );
 }

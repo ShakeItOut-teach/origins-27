@@ -1,6 +1,8 @@
 import type { BattleTroop, Report } from "@o27/core";
+import { RESOURCE_IDS } from "@o27/data";
 import { formatCount, formatSigned } from "../game/text";
 import type { Lang } from "../game/text";
+import { STORY_TROOPS } from "../game/story";
 import type { Story, StoryStep } from "../game/story";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { ResourceIcon, TroopIcon } from "./icons";
@@ -16,13 +18,11 @@ interface Props {
   readonly step: StoryStep;
 }
 
-const RESOURCES = ["sugar", "bricks", "proteins"] as const;
-
 /** Trois sortes de cellules au plus, gravées, avec leur rang (G-06). */
 function Troops({ troops, big = false }: { troops: readonly BattleTroop[]; big?: boolean }) {
   return (
     <span className={`story-troops${big ? " is-big" : ""}`}>
-      {troops.slice(0, 3).map((entry) => (
+      {troops.slice(0, STORY_TROOPS).map((entry) => (
         <span key={entry.troop} className="story-figure">
           <TroopIcon id={entry.troop} size={32} />
         </span>
@@ -97,7 +97,7 @@ function KeyFigure({ story }: { story: Story }) {
 
 /** Le butin rapporté, ou ce qui a été pris, aux signes des ressources (G-09). */
 function Loot({ lang, report, taken }: { lang: Lang; report: Report; taken: boolean }) {
-  const found = RESOURCES.filter((id) => report[id] > 0);
+  const found = RESOURCE_IDS.filter((id) => report[id] > 0);
   if (found.length === 0) return null;
   return (
     <span className={`story-loot${taken ? " is-taken" : ""}`}>
