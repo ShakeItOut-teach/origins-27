@@ -77,4 +77,13 @@ describe("l'astuce de l'appui long (G-19)", () => {
     expect(tipOf(held, true)).toBe("cut.tipWater");
     expect(tipOf({ ...held, picked: true }, true)).toBeNull();
   });
+
+  it("fait une fois, l'appui long ne se rappelle plus, même la page rechargée (demande du propriétaire, 21/12/2026)", () => {
+    const store = shelf();
+    const first = readCutMemory(store);
+    expect(tipOf(first, false)).toBe("cut.tip");
+    // L'appui long sur votre cellule a servi : la coupe le retient sur l'appareil.
+    expect(saveCutMemory(store, { ...first, held: true })).toBe(true);
+    expect(tipOf(readCutMemory(store), false)).toBeNull();
+  });
 });
