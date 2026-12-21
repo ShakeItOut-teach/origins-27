@@ -209,6 +209,21 @@ export function targetById(state: PlayerState, show: CutShow, id: string): CutTa
 }
 
 /**
+ * La cible d'une fiche : dans le tableau d'abord (F-16), sinon plus loin, là où une sortie est en
+ * route (la coupe la garde, ADR 0143 point 2) ; `undefined` : elle n'existe plus.
+ */
+export function sheetTargetOf(
+  state: PlayerState,
+  show: CutShow,
+  id: string,
+): CutTarget | undefined {
+  return (
+    cutTargets(state, show, TABLE_LIMITS).find((target) => target.id === id) ??
+    targetById(state, show, id)
+  );
+}
+
+/**
  * Les cibles de la coupe : les plus proches de chaque sorte, plus celles où une sortie est en
  * route, cherchées sans plafond, pour qu'un groupe en marche ait toujours sa cible sous les yeux
  * (ADR 0143 point 2), même si d'autres sont venues plus près pendant sa marche.

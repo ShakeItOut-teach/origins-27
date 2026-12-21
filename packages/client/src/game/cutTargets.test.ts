@@ -8,6 +8,7 @@ import {
   CUT_LIMITS,
   ALL_LIMITS,
   TABLE_LIMITS,
+  sheetTargetOf,
   targetById,
   targetName,
   worldArt,
@@ -84,6 +85,10 @@ describe("les cibles de la coupe", () => {
     expect(cutShown(ocean, WORLD, [beyond.id]).some((t) => t.id === beyond.id)).toBe(true);
     expect(targetById(ocean, WORLD, beyond.id)?.id).toBe(beyond.id);
     expect(targetById(ocean, WORLD, "inconnue")).toBeUndefined();
+    // Toucher cette cible lointaine sur la coupe ouvre sa fiche, pas une fiche vide.
+    expect(sheetTargetOf(ocean, WORLD, beyond.id)?.id).toBe(beyond.id);
+    expect(sheetTargetOf(ocean, WORLD, table[0]?.id ?? "")?.id).toBe(table[0]?.id);
+    expect(sheetTargetOf(ocean, WORLD, "inconnue")).toBeUndefined();
   });
 
   it("une case demandée par un rapport retrouve le rival qui s'y trouve, et rien ailleurs", () => {
