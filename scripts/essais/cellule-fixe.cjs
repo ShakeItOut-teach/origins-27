@@ -35,10 +35,15 @@ const VARIANTS = ["repos", "riche", "legende", "tableau", "menu"];
 
 /**
  * Avant chaque page : une partie neuve, puis le palier et les réglages voulus, avant le jeu.
- * Les clés recopiées du client : `o27.partie-essai.v1` (`TRIAL_SAVE_KEY`,
- * packages/client/src/game/speed.ts) et `o27.cellule-vue.v1` (`CELL_VIEW_KEY`,
- * packages/client/src/game/slideLook.ts). Si l'une change, l'essai ne force plus rien : le palier
- * vérifié plus bas le fait échouer.
+ * Trois clés sont recopiées du client, et rien ne suit leur nom tout seul :
+ * - `o27.partie-essai.v1` (`TRIAL_SAVE_KEY`, packages/client/src/game/speed.ts) : si elle
+ *   change, le palier n'est plus forcé, et le contrôle du palier échoue (« palier … au lieu
+ *   de … ») ;
+ * - `o27.cellule-vue.v1` (`CELL_VIEW_KEY`, packages/client/src/game/slideLook.ts) : si elle
+ *   change, la vue retombe sur le monde ; seule la variante « tableau » échoue (« tableShown :
+ *   absent de la page ») ;
+ * - `o27.langue` (`LANG_KEY`, packages/client/src/game/text.ts) : si elle change, la page
+ *   prend la langue de l'appareil, et aucun contrôle ne le voit.
  */
 const prepare = `(() => {
   const want = sessionStorage.getItem("essai-palier");
