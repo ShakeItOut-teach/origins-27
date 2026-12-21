@@ -450,6 +450,10 @@ describe("une lame cachée ne bouge plus (règle F-16)", () => {
     }
     // Sur une rangée, le minuteur passe à cheval sous la case ; sur une colonne, il reste dedans.
     expect(css).toMatch(/\.slide-timer \{[^}]*calc\(var\(--on-row\) \* 50%\);/);
+    // Le nom de l'organite visé en chantier passe sous ce débord (la moitié de la pastille).
+    expect(css).toMatch(
+      /\.is-building \.slide-aim \{[^}]*top: calc\(100% \+ var\(--font-size-1\) \/ 2 \+ var\(--space-2\)/,
+    );
   });
 
   it("les couches de la lame sont des jetons, jamais un chiffre (F-08)", () => {

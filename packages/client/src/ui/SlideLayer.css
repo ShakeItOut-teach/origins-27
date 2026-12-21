@@ -167,6 +167,12 @@
   transform: translateX(-50%);
 }
 
+/* En chantier, son nom passe sous le minuteur, qui déborde de la case sur la rangée du haut (de la
+   moitié de sa hauteur) et plus bas encore aux coins du haut. */
+.slide-organelle.is-building .slide-aim {
+  top: calc(100% + var(--font-size-1) / 2 + var(--space-2) + var(--top-corner) * var(--space-5));
+}
+
 /* Sur la rangée du bas, son nom passe au-dessus, pour rester sur la lame. */
 .slide-organelle.is-low .slide-aim {
   top: auto;
