@@ -116,12 +116,12 @@ export function CheatPanel(props: ComponentProps<typeof CheatPanelNow>) {
   return <OnDemand part={cheatPanel} props={props} />;
 }
 
-/** La liste des événements des zones, en icônes (G-60) : chargée quand on l'ouvre. */
 /** La fiche de l'alliance et ses légendes : rien de cela n'est au premier écran. */
 export function AllianceSheet(props: ComponentProps<typeof AllianceSheetNow>) {
   return <OnDemand part={allianceSheet} props={props} />;
 }
 
+/** La liste des événements des zones, en icônes (G-60) : chargée quand on l'ouvre. */
 export function EventsSheet(props: ComponentProps<typeof EventsSheetNow>) {
   return <OnDemand part={eventsSheet} props={props} />;
 }
