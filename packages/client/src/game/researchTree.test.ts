@@ -1,6 +1,6 @@
-import { DAY_MS, createPlayer, modifierPercent } from "@o27/core";
-import type { PlayerState } from "@o27/core";
-import { BALANCE, EVOLUTION_BRANCHES, EVOLUTION_IDS } from "@o27/data";
+import { DAY_MS, createPlayer, heroPercent, modifierPercent, newHeroes } from "@o27/core";
+import type { OwnedHero, PlayerState } from "@o27/core";
+import { BALANCE, EVOLUTION_BRANCHES, EVOLUTION_IDS, HEROES } from "@o27/data";
 import type { EvolutionId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { BRANCH_GLYPHS, BRANCH_TONES } from "./glyphsBranches";
@@ -175,6 +175,57 @@ describe("le gain réel d'un niveau de recherche (T1-63)", () => {
     expect(modifierPercent(after, "buildTime")).toBe(FLOOR);
     expect(evolutionSteps(state, "repair")).toEqual({ now: FLOOR, next: null, floor: true });
     expect(evolutionEffect(state, "fr", "repair")).toBe("Durée des chantiers : −75 %");
+  });
+});
+
+describe("le gain réel sur les trajets, la part du héros après le plancher (T1-64)", () => {
+  const TOP = BALANCE.research.maxLevel;
+  /** Noyau et Cils au rang 20, un Ichtyosaure en place, ces recherches. */
+  function swimmer(owned: OwnedHero, levels: Partial<Record<EvolutionId, number>>): PlayerState {
+    const state = player();
+    return {
+      ...state,
+      organelles: { ...state.organelles, nucleus: TOP, cilia: TOP },
+      evolutions: { ...state.evolutions, ...levels },
+      heroes: {
+        ...newHeroes(),
+        owned: { "heros-ichtyosaure": owned },
+        defense: "heros-ichtyosaure",
+      },
+    };
+  }
+  const grown: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, absorbed: 0 };
+
+  it("Courant porteur raccourcit encore les trajets aux Cils 20 : la fiche montre le niveau suivant", () => {
+    const state = swimmer(grown, { current: 12 });
+    const after = swimmer(grown, { current: 13 });
+    expect(modifierPercent(after, "travelTime")).toBeLessThan(modifierPercent(state, "travelTime"));
+    expect(evolutionSteps(state, "current")).toEqual({
+      now: modifierPercent(state, "heroSpeed"),
+      next: modifierPercent(after, "heroSpeed"),
+      floor: false,
+    });
+  });
+
+  it("un héros au plancher de sa part : Courant porteur n'apporte plus rien, la fiche le dit", () => {
+    const fed: OwnedHero = { ...grown, absorbed: 5000 };
+    const state = swimmer(fed, { current: 12 });
+    expect(heroPercent(state, "travelTime")).toBeLessThan(HEROES.movementFloorPercent);
+    const steps = evolutionSteps(state, "current");
+    expect(steps.floor).toBe(true);
+    expect(steps.next).toBeNull();
+  });
+
+  it("sans héros de mouvement, Courant porteur renforce le héros à venir : pas de plancher", () => {
+    const state = { ...swimmer(grown, { current: 12 }), heroes: newHeroes() };
+    expect(evolutionSteps(state, "current").floor).toBe(false);
+  });
+
+  it("Nage rapide passé le plancher, le héros en place : la fiche dit le plancher, sans flèche", () => {
+    const state = swimmer(grown, { pursuit: 12, current: 12 });
+    const now = modifierPercent(state, "travelTime");
+    expect(now).toBeLessThan(BALANCE.modifierFloorPercent);
+    expect(evolutionSteps(state, "pursuit")).toEqual({ now, next: null, floor: true });
   });
 });
 

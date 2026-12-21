@@ -4,7 +4,14 @@
  * libellés lus au lecteur d'écran) et choisit le médaillon montré en détail. Le composant
  * `ResearchTree` ne fait que dessiner ce qu'il reçoit.
  */
-import { drillBonus, drillMaxLevel, drillOffer, modifierPercent, researchOffer } from "@o27/core";
+import {
+  drillBonus,
+  drillMaxLevel,
+  drillOffer,
+  heroPercent,
+  modifierPercent,
+  researchOffer,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, DRILL_IDS, EVOLUTION_BRANCHES, EVOLUTION_IDS, STAT_NAME_KEYS } from "@o27/data";
 import type { DrillId, EvolutionBranch, EvolutionId, StatId, TextKey } from "@o27/data";
@@ -256,17 +263,34 @@ export interface EvolutionSteps {
 }
 
 /**
+ * Courant porteur renforce le héros de mouvement : son gain réel se lit sur les trajets. Avec un
+ * héros de mouvement en place, un niveau qui ne raccourcit plus aucun trajet a atteint le plancher
+ * de la part des héros (T1-64).
+ */
+function heroAtFloor(state: PlayerState, next: PlayerState): boolean {
+  return (
+    heroPercent(state, "travelTime") < 0 &&
+    modifierPercent(next, "travelTime") === modifierPercent(state, "travelTime") &&
+    heroPercent(next, "travelTime") < heroPercent(state, "travelTime")
+  );
+}
+
+/**
  * Le gain réel d'un niveau (T1-63) : la statistique, toutes sources comptées par le moteur
  * (`modifierPercent`), avant et après ce niveau. Les réductions se multiplient et s'arrêtent au
- * plancher : passé lui, le niveau suivant n'apporte rien, et la fiche le dit.
+ * plancher (les trajets d'un joueur qui a un héros de mouvement le passent) : là, le niveau
+ * suivant n'apporte rien, et la fiche le dit.
  */
 export function evolutionSteps(state: PlayerState, id: EvolutionId): EvolutionSteps {
   const stat = BALANCE.evolutions[id].stat;
   const now = modifierPercent(state, stat);
   if (researchOffer(state, id).blocked === "maxLevel") return { now, next: null, floor: false };
-  const evolutions = { ...state.evolutions, [id]: state.evolutions[id] + 1 };
-  const next = modifierPercent({ ...state, evolutions }, stat);
-  const floor = next === now && now === BALANCE.modifierFloorPercent;
+  const after = { ...state, evolutions: { ...state.evolutions, [id]: state.evolutions[id] + 1 } };
+  const next = modifierPercent(after, stat);
+  const floor =
+    stat === "heroSpeed"
+      ? heroAtFloor(state, after)
+      : next === now && now <= BALANCE.modifierFloorPercent;
   return { now, next: floor ? null : next, floor };
 }
 
