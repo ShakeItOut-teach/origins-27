@@ -332,6 +332,18 @@
   border-color: var(--accent);
 }
 
+/* Un être ou le nom d'une zone passe dessous : l'astuce devient transparente, on le voit (le
+   propriétaire, 21/12/2026, `game/cutSeeThrough.ts`). */
+.cut-tip[data-through] {
+  opacity: 0.25;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cut-tip {
+    transition: opacity var(--dur-appear) var(--ease-natural);
+  }
+}
+
 .cut-tip {
   flex: 1;
   margin: 0;

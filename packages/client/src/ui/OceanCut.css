@@ -92,6 +92,18 @@
   text-transform: uppercase;
 }
 
+/* Un être passe dessous : le nom devient transparent, on le voit (le propriétaire, 21/12/2026,
+   `game/cutSeeThrough.ts`). */
+.cut-band-name[data-through] {
+  opacity: 0.25;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cut-band-name {
+    transition: opacity var(--dur-appear) var(--ease-natural);
+  }
+}
+
 .cut-band-name span {
   color: var(--text-soft);
   font: 500 var(--font-size-1) var(--font-number);
@@ -165,12 +177,9 @@
   --cut-side-text: var(--ally-text);
 }
 
-/* L'icône du camp double sa couleur (G-57) : dans l'étiquette, et au coin de l'anneau plus loin ;
-   à l'autre coin, celle du repos (G-07) ; au bas, le niveau d'un prédateur (G-06). */
-.cut-side-icon {
-  color: var(--cut-side-text);
-}
-
+/* La forme du camp double sa couleur (G-57) : devant le nom dans l'étiquette, et au coin de
+   l'anneau plus loin ; à l'autre coin, l'icône du repos (G-07) ; au bas, le niveau d'un
+   prédateur (G-06). */
 .cut-ring-marks {
   position: absolute;
   inset: 0;

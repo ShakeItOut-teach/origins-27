@@ -31,6 +31,7 @@ export function CutCrowd(props: {
               className={`cut-target is-${point.side}`}
               style={style}
               data-side={point.side}
+              data-see="being"
             >
               <span className="cut-ring" />
             </span>
@@ -42,6 +43,7 @@ export function CutCrowd(props: {
             className="cut-crowd-pill"
             style={style}
             data-testid="cut-crowd-pill"
+            data-see="being"
           >
             {point.side !== null && (
               <i className={`cut-dot is-${point.side}`} data-side={point.side} />

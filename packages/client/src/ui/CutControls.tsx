@@ -57,7 +57,7 @@ export function CutControls(props: {
         className={`cut-corner${autoHarvest !== null ? " has-auto" : ""}${world ? " has-goto" : ""}`}
       >
         {tip !== null && (
-          <p className="cut-tip" data-testid="cut-tip">
+          <p className="cut-tip" data-testid="cut-tip" data-see="tip">
             {translate(lang, tip)}
           </p>
         )}

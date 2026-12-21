@@ -32,6 +32,7 @@ export function CutYou(props: {
       aria-label={translate(lang, "label.backToCell")}
       {...menuTrigger(props.onMenu, props.menuShown)}
       data-testid="map-home"
+      data-see="being"
       {...hold}
       onClick={props.onHome}
     >

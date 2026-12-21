@@ -275,6 +275,14 @@ describe("une cible sur la coupe, un peu plus loin", () => {
     expect(button(mine(state, "mid"), placeId)).not.toContain('data-testid="cut-rest-mark"');
   });
 
+  it("la forme de son camp double sa couleur, au coin de l'anneau ; jamais une icône au trait (G-01, G-57)", () => {
+    for (const { target } of cutScene(state, show).placed) {
+      const html = button(mine(state, "mid"), target.id);
+      expect(html).toContain(`data-testid="cut-side-shape" data-side="${target.side}"`);
+      expect(html).not.toMatch(/data-icon="(wild|rival|ally)"/);
+    }
+  });
+
   it("un prédateur garde son niveau au zoom moyen, en pilule (G-06)", () => {
     const predator = cutScene(state, show).placed.find((entry) => entry.target.kind === "predator");
     if (predator?.target.kind !== "predator") throw new Error("aucun prédateur");

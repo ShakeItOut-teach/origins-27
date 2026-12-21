@@ -4,10 +4,10 @@ import { planePx, spotStyle } from "../game/cutLayout";
 import type { PlaneFrame, ScreenPoint } from "../game/cutLayout";
 import type { CutPlaced } from "../game/cutScene";
 import { targetName } from "../game/cutTargets";
-import type { CutTarget } from "../game/cutTargets";
+import type { CutSide, CutTarget } from "../game/cutTargets";
 import type { CutTrip } from "../game/cutTrips";
 import { LineIcon } from "./LineIcon";
-import { SIDE_ICONS, targetLine, targetVoice } from "../game/cutText";
+import { targetLine, targetVoice } from "../game/cutText";
 import type { IconLine } from "../game/cutText";
 import type { ZoomLevel } from "../game/cutZoom";
 import { translate, fillText } from "../game/text";
@@ -35,9 +35,11 @@ interface Props {
 
 /**
  * Votre cellule et ce qui l'entoure, chaque cible à sa vraie case (ADR 0143) : de près, sa gravure
- * dans l'anneau de sa couleur, l'icône de son camp, son nom et son trajet ; un peu plus loin, la
- * gravure et l'icône de son camp ; de loin, un point dont la forme dit le camp, qu'on ne touche
- * plus (« Agrandissez pour toucher »). La couleur n'est jamais seule (G-57). Et vos sorties.
+ * dans l'anneau de sa couleur, la forme de son camp, son nom et son trajet ; un peu plus loin, la
+ * gravure et la forme de son camp ; de loin, un point de cette forme, qu'on ne touche plus
+ * (« Agrandissez pour toucher »). La forme double la couleur (G-57) : un rond pour le monde, un
+ * losange pour un rival, un anneau pour un allié ; aucune icône au trait posée dans le monde
+ * (G-01). Et vos sorties.
  * Les places ne dépendent que du zoom : le défilement ne les refait pas (F-16).
  */
 export function CutMine(props: Props) {
@@ -74,8 +76,9 @@ export function CutMine(props: Props) {
 
 /**
  * Une cible sur la coupe. À voix haute, son nom, son camp, puis son repos, sa sortie ou son trajet,
- * à tout zoom. De près, son étiquette ; un peu plus loin, au bord de l'anneau, l'icône de son camp,
- * celle du repos s'il y est, et le niveau d'un prédateur (G-06, G-07).
+ * à tout zoom. De près, son étiquette, la forme de son camp devant son nom ; un peu plus loin, au
+ * bord de l'anneau, la forme de son camp, l'icône du repos s'il y est, et le niveau d'un
+ * prédateur (G-06, G-07).
  */
 function CutTargetButton(props: {
   readonly target: CutTarget;
@@ -105,6 +108,7 @@ function CutTargetButton(props: {
       data-testid={`cut-target-${target.kind}`}
       data-id={target.id}
       data-side={target.side}
+      data-see="being"
       onClick={() => {
         props.onOpen({ type: "target", id: target.id });
       }}
@@ -115,7 +119,7 @@ function CutTargetButton(props: {
       {props.level === "mid" && (
         <span className="cut-ring-marks" aria-hidden="true">
           <span className="cut-side-mark">
-            <LineIcon name={SIDE_ICONS[target.side]} size={20} />
+            <SideShape side={target.side} />
           </span>
           {resting && (
             <span className="cut-side-mark is-rest" data-testid="cut-rest-mark">
@@ -127,7 +131,7 @@ function CutTargetButton(props: {
       )}
       {props.level === "near" && (
         <span className="cut-label" aria-hidden="true">
-          <LineIcon name={SIDE_ICONS[target.side]} size={20} className="cut-side-icon" />
+          <SideShape side={target.side} />
           {name}
           {badge}
           <TargetLine line={targetLine(target, undefined, lang)} />
@@ -135,6 +139,11 @@ function CutTargetButton(props: {
       )}
     </button>
   );
+}
+
+/** La forme du camp, celle de la pastille de la légende et du point vu de loin (G-57). */
+function SideShape({ side }: { readonly side: CutSide }) {
+  return <i className={`cut-dot is-${side}`} data-testid="cut-side-shape" data-side={side} />;
 }
 
 /** Sous le nom : le repos ou le trajet, une icône et un temps. */

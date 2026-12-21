@@ -141,9 +141,14 @@ describe("la coupe de l'océan", () => {
     const html = cut(true);
     expect(html).toMatch(/aria-label="[^"]+, Le monde, [^"]+"/);
     expect(html).toContain("Légende");
-    // Sous chaque nom, l'icône de son camp double sa couleur (G-57).
-    const place = html.slice(html.indexOf('data-testid="cut-target-place"'));
-    expect(place.slice(0, place.indexOf("</button>"))).toContain('data-icon="wild"');
+    // Devant chaque nom, la forme de son camp double sa couleur (G-57) ; aucune icône au trait
+    // de camp n'est posée dans le monde (G-01, T1-255).
+    for (const kind of ["place", "rival"]) {
+      const from = html.slice(html.indexOf(`data-testid="cut-target-${kind}"`));
+      const button = from.slice(0, from.indexOf("</button>"));
+      expect(button).toMatch(/data-testid="cut-side-shape" data-side="(pve|pvp|ally)"/);
+      expect(button).not.toMatch(/data-icon="(wild|rival|ally)"/);
+    }
   });
 
   it("l'appui long sur votre cellule s'annonce, et l'astuce le dit", () => {

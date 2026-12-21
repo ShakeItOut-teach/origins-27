@@ -123,8 +123,9 @@ function Elsewhere(props: Props) {
 
 /**
  * Le nom et la profondeur d'une zone, sur une étiquette (ADR 0143 : tout ce qui se lit est sur une
- * étiquette), dans un calque posé au-dessus des cibles : rien ne les couvre. L'étiquette ne prend
- * aucun toucher, qui passe aux cibles dessous.
+ * étiquette), dans un calque posé au-dessus des cibles : rien ne la couvre. Quand un être passe
+ * dessous, elle devient transparente et on le voit (le propriétaire, 21/12/2026, `cutSeeThrough`).
+ * L'étiquette ne prend aucun toucher, qui passe aux cibles dessous.
  */
 export function CutBandName(props: {
   readonly band: Band;
@@ -138,7 +139,7 @@ export function CutBandName(props: {
   return (
     <div className="cut-band-label" style={bandSpot(band, props.frame, props.k)}>
       <div className="cut-band-view">
-        <p className="cut-band-name">
+        <p className="cut-band-name" data-see="name">
           {t(zoneNameKey(band.zone))}
           {water !== undefined && (
             <span>{fillText(t("label.depth"), { n: formatDepth(water.depth, lang) })}</span>

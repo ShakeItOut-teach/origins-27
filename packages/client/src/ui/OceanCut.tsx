@@ -17,6 +17,7 @@ import { isOrderOpen } from "../game/unlock";
 import { useCutThread } from "../game/useCut";
 import type { CutThread } from "../game/useCut";
 import { useCutCamera } from "../game/useCutCamera";
+import { useSeeThrough } from "../game/cutSeeThrough";
 import { zoomLevel } from "../game/cutZoom";
 import { CutControls } from "./CutControls";
 import { CutLame } from "./CutLame";
@@ -64,6 +65,7 @@ function OceanCutView(props: Props) {
   const [menu, setMenu] = useState<HTMLElement | null>(null);
   const [filter, setFilter] = useState(SHOW_ALL);
   const [mark, setMark] = useState<OceanCell | null>(null);
+  const [map, setMap] = useState<HTMLElement | null>(null);
   // Le tri du tableau survit à la carte cachée, où le tableau n'est plus rendu (F-16).
   const [sort, setSort] = useState<CutSort>("trip");
   // La scène se refait au tic, avec la partie, ce qui est montré et les calques ; jamais au
@@ -106,6 +108,8 @@ function OceanCutView(props: Props) {
     }, []),
     hidden || (!table && !camera.view.measured),
   );
+  // Ce qui est devant (le nom d'une zone, l'astuce) se laisse traverser quand un être passe dessous.
+  useSeeThrough(hidden ? null : map, camera.scroller);
   const moving = show.world && isOrderOpen("moveCell", state.tier);
   const openMenu = (trigger: HTMLElement): void => {
     thread.noteHeld();
@@ -115,6 +119,7 @@ function OceanCutView(props: Props) {
   return (
     <section
       className={`cut${show.world ? " is-ocean" : ""}`}
+      ref={setMap}
       data-testid="map"
       aria-label={translate(lang, "cut.label")}
       hidden={hidden}
