@@ -184,7 +184,9 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
 
   return (
     <Dialog
-      veilClassName="veil veil-bottom"
+      // Ouverte depuis la carte (sous sa tête), posée de côté sur un écran large, comme toute fiche
+      // de la carte (G-16, SheetFrame) ; depuis la liste des rivaux, elle monte du bas.
+      veilClassName={lead === null ? "veil veil-bottom" : "veil veil-bottom sheet-side"}
       className="sheet sheet-tall"
       testId="rival-sheet"
       close={{ label: t("action.close"), onClose }}

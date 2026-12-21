@@ -14,10 +14,12 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { outOfReach } from "../game/blocked";
+import { SheetLead } from "../game/sheetLead";
 import { guardText } from "../game/cutText";
 import { rivalFight } from "../game/targetForecast";
 import { MARK_SELECTORS } from "../game/tutorialMarks";
 import { RivalSheet, RivalsView } from "./RivalsView";
+import { SheetFrame } from "./SheetFrame";
 
 /**
  * Demande du propriétaire du 10/12/2026 : le tuto « Attaquer un rival » le menait vers son plus
@@ -168,5 +170,38 @@ describe("la garde d'un rival : le même chiffre dans la liste, la tête de sa f
       const guard = guardText(rivalFight(state, rival).guard, "fr");
       expect(html).toContain(`Garde ${guard}<`);
     }
+  });
+});
+
+describe("la fiche d'un rival à sa place (G-16)", () => {
+  /** Le voile d'une fiche : ce qui la pose, au bas de l'écran ou de côté. */
+  const veil = (html: string): string | undefined => /^<div class="([^"]*)"/.exec(html)?.[1];
+  const lead = (child: ReturnType<typeof createElement>) =>
+    createElement(SheetLead, { value: "tête" }, child);
+
+  it("ouverte depuis la carte, posée comme toute fiche de la carte ; depuis la liste, comme une fiche seule", () => {
+    const state = allied();
+    const rival = nearRivals(state).find((near) => !isAlly(state, near));
+    if (rival === undefined) throw new Error("un voisin non allié attendu");
+    const sheet = createElement(RivalSheet, {
+      state,
+      rival,
+      lang: "fr",
+      onOrder: () => false,
+      onClose: () => undefined,
+    });
+    const frame = createElement(SheetFrame, {
+      title: "Proie",
+      testId: "prey-sheet",
+      closeLabel: "Fermer",
+      onClose: () => undefined,
+      children: "…",
+    });
+    const fromMap = veil(renderToStaticMarkup(lead(sheet)));
+    const fromList = veil(renderToStaticMarkup(sheet));
+    expect(fromMap).toBeDefined();
+    expect(fromMap).not.toBe(fromList);
+    expect(fromMap).toBe(veil(renderToStaticMarkup(lead(frame))));
+    expect(fromList).toBe(veil(renderToStaticMarkup(frame)));
   });
 });
