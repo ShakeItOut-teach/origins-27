@@ -179,7 +179,8 @@ export const OCEAN = {
     // la grille des gènes, 15/12/2026, ADR 0112 ; zone 0, briques : remesurées avec les coffres
     // et les recherches à vingt niveaux, 19/12/2026, ADR 0145 ; zone 3, sucre : 490 pour repasser
     // au-dessus du plancher de 4 h du test avec les rangs 13 à 20 à ×1,26, puis 550 avec les durées
-    // qui se multiplient (3,67 h à 490 mesurées, 4,12 h à 550), 21/12/2026, ADR 0145).
+    // qui se multiplient (3,67 h à 490 mesurées, 4,12 h à 550), accepté par le propriétaire le
+    // 21/12/2026, ADR 0145).
     perCell: [
       { sugar: 76, bricks: 270 },
       { sugar: 165, bricks: 420 },

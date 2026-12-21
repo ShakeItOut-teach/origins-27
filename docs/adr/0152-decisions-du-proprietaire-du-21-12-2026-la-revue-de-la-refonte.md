@@ -91,6 +91,22 @@ geste et de l'écrire dans la charte comme une règle. » :
 1. **Questions 1 à 6 (équilibrage)** : voir l'ADR 0145, complément « Les décisions du 21/12/2026
    sur l'équilibrage », qui dit ce qui a été appliqué et ce qui reste à reprendre.
 
+   **La suite de la question 6 : le prix de la zone 3 et Courant porteur.** Deux questions posées
+   au propriétaire le 21/12/2026, mot pour mot : « Le prix d'une case de la zone 3. Les durées
+   raccourcies se cumulent désormais. Traverser la zone 3 était donc devenu trop bon marché : moins
+   de 4 h de production de sucre, sous le minimum voulu. L'agent a monté le prix d'une case de 490
+   à 550 sucres, ce qui ramène la traversée à environ 4 h. C'est un chiffre de jeu, donc c'est à
+   toi de le valider. Je recommande d'accepter : la zone 3 garde l'effort prévu. » et « Courant
+   porteur ne sert à rien en fin de saison. Avec les Cils au niveau 20, les trajets atteignent déjà
+   la vitesse maximale permise (−75 %). Courant porteur n'ajoute donc plus rien. Trois solutions :
+   (a) Courant porteur compte au-delà de cette limite, avec une limite à lui ; (b) on baisse la
+   limite générale des trajets sous −75 % ; (c) on rend les Cils moins forts sur les trajets. Je
+   recommande (a). Personne ne perd ce qu'il a déjà, et chaque niveau payé garde un effet visible :
+   c'est le plus fluide pour le joueur. » Sa réponse, mot pour mot : « Ok pour 550 sucres et
+   Courant porteur au-delà de la limite ». Une case de la zone 3 reste à 550 sucres ; la part du
+   héros de mouvement s'applique après le plancher des trajets, avec un plancher à elle (ADR 0145,
+   complément « Courant porteur au-delà de la limite, la zone 3 à 550 »).
+
 2. **Question 7 : l'icône du camp quitte la carte** (points T1-255 et T1-304 de la revue). La règle
    G-01 ne change pas (« jamais une icône au trait posée dans le monde ») : l'écart que l'ADR 0143
    prévoyait (l'icône du camp au coin de l'anneau et sous le nom) est retiré, sans exception

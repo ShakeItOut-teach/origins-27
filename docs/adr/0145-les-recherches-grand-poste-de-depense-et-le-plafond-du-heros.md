@@ -278,14 +278,12 @@ le 20/12/2026 : « Oui j'accepte ». Les bornes des tests (`packages/bots/src/hu
   pilleur au même rang que le récolteur, le récolteur aux jours 25 à 27, les réductions de durée
   qui s'additionnaient jusqu'au plancher, Courant porteur) ont reçu leur réponse le 21/12/2026 :
   voir « Les décisions du 21/12/2026 sur l'équilibrage », plus bas, et ce qui en reste ouvert.
-- **Courant porteur ne sert toujours pas en fin de saison** (complément du 21/12/2026) : avec les
-  Cils au rang 20, les trajets sont au plancher sans lui. Question à poser : (a) appliquer la part
-  du héros de mouvement après le plancher, avec un plancher à lui (sans cela, un héros au plus
-  haut et Courant porteur 20 rendent un trajet instantané) ; (b) porter le plancher des trajets
-  plus bas que −75 % ; (c) des Cils moins forts sur les trajets. Je recommande (a), la seule qui
-  laisse à chaque niveau de Courant porteur un effet visible sans toucher aux autres recherches.
-- **Le prix d'une case de la zone 3** (550 sucres) et le calage du monde 88 sont des chiffres de
-  Claude ou de l'agent `equilibrage`, à valider.
+- **Courant porteur en fin de saison et le prix de la zone 3** : tranchés le 21/12/2026 (« Ok pour
+  550 sucres et Courant porteur au-delà de la limite »), voir le complément « Courant porteur
+  au-delà de la limite, la zone 3 à 550 », plus bas. Reste à valider : **le plancher de la part
+  des héros sur les trajets, −90 %**, un chiffre de l'agent `equilibrage`.
+- **Le monde 88** : le joueur présent y finit au jour 25 (borne : 24). Trois réglages mesurés, à
+  choisir par le propriétaire : même complément.
 
 ## Complément du 21/12/2026 : les rangs 13 à 20 reviennent à ×1,26 (T1-2)
 
@@ -484,8 +482,109 @@ porteur à 0, 12 et 20. Au Noyau 20 seul, sans Cils : −57 % (Courant porteur 0
 **Cils au rang 20 mettent les trajets au plancher à eux seuls**, avec ou sans héros ; au Noyau 20
 et Cils 10, Nage rapide 12 suffit aussi ; Courant porteur 20 seul y mène (héros −85 %). Le
 critère de la revue (Noyau 20, Cils 20, Nage rapide 12, Ichtyosaure au plus haut : Courant porteur
-20 plus court que 0) ne peut pas passer avec la règle choisie. Trois façons d'en sortir, à
-trancher par le propriétaire (« Ce qui reste à dire », plus bas).
+20 plus court que 0) ne peut pas passer avec la règle choisie. Trois façons d'en sortir ont été
+soumises au propriétaire : il a choisi la première (complément suivant).
+
+## Complément du 21/12/2026 : Courant porteur au-delà de la limite, la zone 3 à 550
+
+**Décision du propriétaire** (21/12/2026). Les deux questions posées, mot pour mot :
+
+> « Le prix d'une case de la zone 3. Les durées raccourcies se cumulent désormais. Traverser la
+> zone 3 était donc devenu trop bon marché : moins de 4 h de production de sucre, sous le minimum
+> voulu. L'agent a monté le prix d'une case de 490 à 550 sucres, ce qui ramène la traversée à
+> environ 4 h. C'est un chiffre de jeu, donc c'est à toi de le valider. Je recommande d'accepter :
+> la zone 3 garde l'effort prévu. »
+
+> « Courant porteur ne sert à rien en fin de saison. Avec les Cils au niveau 20, les trajets
+> atteignent déjà la vitesse maximale permise (−75 %). Courant porteur n'ajoute donc plus rien.
+> Trois solutions : (a) Courant porteur compte au-delà de cette limite, avec une limite à lui ;
+> (b) on baisse la limite générale des trajets sous −75 % ; (c) on rend les Cils moins forts sur
+> les trajets. Je recommande (a). Personne ne perd ce qu'il a déjà, et chaque niveau payé garde un
+> effet visible : c'est le plus fluide pour le joueur. »
+
+Sa réponse, mot pour mot : « Ok pour 550 sucres et Courant porteur au-delà de la limite ».
+
+**Ce qui est appliqué.**
+
+- **La zone 3** : `move.perCell[3].sugar` reste à **550** (`packages/data/src/ocean.ts`), validé.
+- **Courant porteur (T1-64)**, solution (a) : les sources des trajets autres que les héros
+  (Noyau, Cils, Nage rapide, gènes, branches, compagnon…) se multiplient et s'arrêtent au
+  plancher des durées (−75 %), comme avant. **La part des héros** (le héros de mouvement, que
+  Courant porteur renforce, et un bonus propre sur les trajets comme celui du Tiktaalik)
+  **s'applique ensuite**, sur ce qui reste, et s'arrête à **son plancher à elle,
+  `HEROES.movementFloorPercent: -90`** (`packages/data/src/heroes.ts`, schéma). Au plancher, la
+  durée est réduite en deux temps (le quart, puis la part du héros), sans arrondir le pourcentage
+  entre les deux : un point de force du héros se voit sur la durée. Un trajet garde toujours au
+  moins 2,5 % de sa durée (le quart du dixième) : jamais instantané. Loin du plancher, rien ne
+  change (le produit de toutes les sources, en une fois). Code : `travelSteps` et `travelMs` dans
+  `packages/core/src/stats.ts`. Ce que montre la carte d'une place de l'équipe (`counted`) suit
+  la même règle : la part du héros compte en entier, sauf ce qui passe sous −90 %.
+- **Le chiffre −90 % est un choix de l'agent `equilibrage`, à valider** : c'est le plus haut
+  plancher rond sous le −85 % d'un Ichtyosaure monté au plus haut (niveau 30, cinq étoiles, sans
+  héros dévoré) avec Courant porteur 20 ; au-dessus, les derniers niveaux de Courant porteur ne
+  compteraient plus pour lui.
+- **La fiche de Courant porteur** (`evolutionSteps`, `packages/client/src/game/researchTree.ts`)
+  dit « Plancher atteint » quand, un héros de mouvement en place, le niveau suivant ne raccourcit
+  plus aucun trajet (sa part est à −90 %). Une réduction des trajets passée sous −75 % grâce au
+  héros (Nage rapide aux Cils 20) dit aussi le plancher.
+
+**La mesure** (critère de la revue, T1-64 : Noyau et Cils 20, Nage rapide 12, Ichtyosaure niveau
+30, cinq étoiles, sans repas). La part du héros vaut −30 % à Courant porteur 0, −48 % à 12, −85 %
+à 20. Avant : la récolte et le pillage duraient autant à Courant porteur 0 qu'à 20 (trajets au
+plancher). Après : chaque niveau qui fait gagner un point de force au héros raccourcit la récolte
+et le pillage, soit 19 niveaux sur 20 ; le niveau 3 ne lui en fait pas gagner (−32 % aux niveaux 2
+et 3 : la force d'un héros est un pour cent entier, ici comme loin du plancher). Test :
+`packages/core/src/hero-strength.test.ts` ; contre-épreuve : l'ancien `stats.ts` fait échouer les
+trois tests nouveaux.
+
+**Les robots ne mesurent pas ce changement** : aucun robot ne place de héros de mouvement
+(`packages/bots/src/heroes.ts`). Les huit mondes, quatre rythmes chacun, donnent des saisons
+identiques jour pour jour avant et après (dates, places, puissances ; journal du 21/12/2026).
+Risque : un joueur assidu avec un héros de mouvement fort récolte et pille plus souvent en fin de
+saison (un trajet de 10 minutes au plancher en dure 1 à −90 %). L'énergie et le repos des rivaux
+bornent toujours le nombre de sorties.
+
+**Le monde 88** reste rouge (`pnpm test:mondes`, 27 sur 28) : cause et trois réglages mesurés
+dans le complément suivant, à choisir par le propriétaire. Aucun chiffre ni aucune borne n'a
+changé pour lui.
+
+## Complément du 21/12/2026 : le monde 88, trois réglages à choisir (rien n'est appliqué)
+
+**Ce qui échoue.** `pnpm test:mondes` (21/12/2026, après Courant porteur) : 27 tests sur 28. Dans
+le monde 88 (graine 8, place 17), le joueur présent a tout au rang 20 au **jour 25** ; la borne
+de l'ADR 0141 (« Garde le jour 23 », à un jour près) demande le jour 24 au plus tard.
+
+**La cause, mesurée** (rapports du soir des robots, mondes 88, 77 et 11). Le présent du monde 88
+finit son Noyau tard : rang 20 au jour 23, contre le jour 19 dans le monde 77 et le jour 21 dans
+le monde 11. Il manque de briques (84 000 à 220 000 du jour 15 au jour 20, contre 76 000 à
+210 000 dans le monde 77) alors que le sucre dort (320 000 à 630 000). Dans ce monde, il garde
+des protéines (souvent 5 000 à 15 000 en réserve, presque rien dans le monde 77) : ses recherches
+ne sont jamais arrêtées par les protéines, il en exprime plus (192 niveaux au jour 16 contre 175),
+et chacune prend des briques au Noyau. Le joueur qui vient quatre fois par jour, dans le même
+monde, finit au jour 22. Depuis que les durées se multiplient, ce retard d'un monde à l'autre
+dépasse d'un jour la fourchette.
+
+**Ce qui a été essayé** (quatorze réglages, un ou deux chiffres à la fois, huit mondes, quatre rythmes chacun ;
+journal du 21/12/2026). **Aucun ne fait tout passer** : les dates bougent d'un jour d'un monde à
+l'autre au moindre réglage, dans les deux sens. Les trois meilleurs, à choisir par le
+propriétaire (jours où tout est au rang 20, mondes 11, 22, 33, 44, 55, 66, 77, 88) :
+
+| Réglage                                                                                          | Présent (médiane)              | Pilleur (médiane)              | Récolteur (médiane)            | Ce qui échoue encore                                                                                                                          |
+| ------------------------------------------------------------------------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Aujourd'hui                                                                                      | 22 22 23 22 24 23 22 25 (22,5) | 23 22 22 23 24 24 22 22 (22,5) | 27 25 26 25 25 27 27 27 (26,5) | monde 88 : présent au jour 25                                                                                                                 |
+| 1. Prix des recherches ×1,49 par niveau (×1,50)                                                  | 22 22 23 23 24 23 22 24 (23)   | 23 22 21 23 23 23 21 22 (22,5) | 27 25 26 26 25 — 27 26 (26)    | monde 77 : le pilleur sort des eaux au jour 22 (borne 23) ; monde 27 (`human.test.ts`) : six pillages par jour ne finissent plus devant aucun |
+| 2. Durée des recherches ×1,32 par niveau (×1,30)                                                 | 22 22 22 23 24 23 22 24 (22,5) | 22 22 23 23 24 22 23 22 (22,5) | 27 25 25 24 25 — 25 27 (25)    | monde 44 : le récolteur finit au jour 24 (borne 25) ; monde 27 : même échec que 1                                                             |
+| 3. Recherches payées plus en sucre (400 au lieu de 300) et moins en briques (550 au lieu de 600) | 22 22 22 22 22 22 22 24 (22)   | 22 22 22 22 23 23 22 23 (22)   | — 26 — 24 23 — 27 27 (27)      | mondes 44 et 55 : récolteur aux jours 24 et 23 ; monde 27 : présent au jour 21, zone 3 à 3,95 h, une lignée gagne tout                        |
+
+(« — » : jamais tout au rang 20, compté comme après la saison.)
+
+**La recommandation de l'agent `equilibrage` : le réglage 1**, mais il ne suffit pas seul. C'est le
+seul qui suit la règle du propriétaire « Ne jamais bloquer qui a les ressources » (les recherches
+coûtent un peu moins, personne n'attend plus longtemps) et met la médiane du joueur présent au
+jour 23, l'objectif. Le 2 fait attendre plus longtemps chaque recherche ; le 3 vise la cause (le
+sucre qui dort paie les recherches à la place des briques) et resserre les huit mondes sur deux
+jours, mais avance tout le monde d'un jour. Quel que soit le choix, un second réglage sera à
+mesurer pour le pilleur. Aucun chiffre ni aucune borne n'a changé : le propriétaire choisit avant.
 
 ## Le piège 15 du livre de règles
 

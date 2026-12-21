@@ -4606,3 +4606,70 @@ en est la cause (sans lui, le monde passe ; sans le plafond, non). Rangs 13 à 2
 monde 88 toujours au jour 25, monde 77 au jour 21 (borne : 22). Calage à reprendre par l'agent
 `equilibrage`, sans relâcher de borne. Courant porteur reste sans effet quand les Cils sont au
 rang 20 : question au propriétaire (ADR 0145, « Ce qui reste à dire au propriétaire »).
+
+## 2026-12-21 — Courant porteur au-delà du plancher, la zone 3 à 550 validée, le monde 88 (ADR 0145)
+
+Décision du propriétaire, 21/12/2026, sur les deux questions citées dans l'ADR 0145 (complément
+« Courant porteur au-delà de la limite, la zone 3 à 550 ») : « Ok pour 550 sucres et Courant
+porteur au-delà de la limite ».
+
+**Intention.** Avec les Cils au rang 20, chaque niveau de Courant porteur raccourcit encore une
+récolte et un pillage d'un joueur qui a un héros de mouvement ; un trajet n'est jamais
+instantané. Le prix de la zone 3 reste à 550 sucres.
+
+**Le changement.**
+
+- La part des héros sur les trajets s'applique après le plancher de −75 %, avec son plancher à
+  elle : `HEROES.movementFloorPercent: -90` (nouveau, `heroes.ts`). Chiffre de l'agent
+  `equilibrage`, à valider : sous le −85 % d'un Ichtyosaure au plus haut avec Courant porteur 20.
+  Un trajet garde au moins 2,5 % de sa durée.
+- `move.perCell[3].sugar: 550` : inchangé, validé.
+
+**Mesure avant / après** (critère T1-64 : Noyau et Cils 20, Nage rapide 12, Ichtyosaure niveau
+30, cinq étoiles, sans repas) :
+
+| Courant porteur            | Part du héros | Avant : récolte et pillage | Après                       |
+| -------------------------- | ------------- | -------------------------- | --------------------------- |
+| 0 → 20                     | −30 % → −85 % | aussi longs (au plancher)  | plus courts                 |
+| niveaux qui raccourcissent | —             | 0 sur 20                   | 19 sur 20 (pas le niveau 3) |
+
+Les saisons des robots (huit mondes, présent, grand pilleur, quatre connexions, récolteur) sont
+**identiques jour pour jour** avant et après : aucun robot ne place de héros de mouvement.
+
+| Huit mondes (médianes)              | Avant | Après |
+| ----------------------------------- | ----- | ----- |
+| Présent : tout au rang 20           | J22,5 | J22,5 |
+| Grand pilleur : tout au rang 20     | J22,5 | J22,5 |
+| Quatre connexions : tout au rang 20 | J22   | J22   |
+| Récolteur : tout au rang 20         | J26,5 | J26,5 |
+| Puissance pilleur ÷ récolteur       | 153 % | 153 % |
+
+`pnpm test:mondes` : 27 sur 28, comme avant (le monde 88).
+
+**Le monde 88, rien n'est appliqué.** Le présent y finit au jour 25 (borne 24) : son Noyau arrive
+au rang 20 au jour 23 (jour 19 dans le monde 77), faute de briques, parce que ses protéines
+abondantes laissent partir plus de recherches (ADR 0145, complément « le monde 88 »). Quatorze
+réglages essayés, un ou deux chiffres à la fois (échecs des fourchettes des huit mondes ; « J » : tout au rang 20,
+« sortie » : sortie des eaux) :
+
+| Réglage                            | Médianes présent / pilleur / récolteur | Ce qui échoue                                         |
+| ---------------------------------- | -------------------------------------- | ----------------------------------------------------- |
+| aucun                              | 22,5 / 22,5 / 26,5                     | 88 présent J25                                        |
+| recherches ×1,49 le niveau (prix)  | 23 / 22,5 / 26                         | 77 pilleur sortie J22 ; monde 27 : pilleur pas devant |
+| recherches ×1,48 (prix)            | 22,5 / 22 / 25                         | six échecs                                            |
+| recherches ×1,51 (prix)            | 23 / 22,5 / 26                         | 55 et 88 présent J25                                  |
+| recherches ×1,31 (durée)           | 23 / 22 / 26                           | 77 présent J21, 77 pilleur sortie J22, 88 présent J25 |
+| recherches ×1,32 (durée)           | 22,5 / 22,5 / 25                       | 44 récolteur J24 ; monde 27 : pilleur pas devant      |
+| recherches ×1,33 (durée)           | 22,5 / 22 / 25                         | 77 pilleur sortie J22 ; monde 27 : trois échecs       |
+| recherches ×1,34 (durée)           | 22,5 / 22 / 25                         | quatre échecs                                         |
+| prix ×1,49 et durée ×1,32          | 22 / 22 / 25                           | trois échecs                                          |
+| recherches à 3 protéines (2)       | 22 / 22 / 26,5                         | 22 présent J21, 22 récolteur J24                      |
+| recherches à 570 briques (600)     | 22 / 22 / 26                           | cinq échecs                                           |
+| rangs 13 à 20 : prix ×1,26 (×1,27) | 22 / 22 / 25,5                         | cinq échecs                                           |
+| recherches 400 sucre, 550 briques  | 22 / 22 / 27                           | 44 et 55 récolteur J24, J23 ; monde 27 : trois échecs |
+| recherches 400 sucre, 575 briques  | 22,5 / 22 / 27                         | 66 présent J25, 77 pilleur sortie J22                 |
+| recherches 450 sucre, 500 briques  | 22 / 22 / 26                           | trois échecs                                          |
+
+**Ce qui reste.** Aucun réglage d'un seul chiffre ne fait tout passer : les dates bougent d'un
+jour d'un monde à l'autre au moindre réglage. Trois réglages proposés au propriétaire (ADR 0145),
+recommandé : le prix des recherches à ×1,49, à compléter par un second réglage pour le pilleur.
