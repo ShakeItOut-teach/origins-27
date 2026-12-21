@@ -61,7 +61,7 @@ export const enCut = {
   "cut.fore.missing.one": "You are missing {n} attack, that is one more “{troop}” cell.",
   "cut.fore.missing.other": "You are missing {n} attack, that is {k} more “{troop}” cells.",
   "cut.fore.add": "Add",
-  "cut.fore.short": "All your daughter cells are not enough yet: grow more at the Nursery.",
+  "cut.fore.short": "All your daughter cells are not enough yet: grow more at the {o:nursery}.",
   "cut.fore.spy": "Spy first",
   "cut.ascent": "You have risen",
   "cut.ascentRich": "richness ×{r}",

@@ -12,6 +12,7 @@ import type { CutTrip } from "./cutTrips";
 import type { Guard, Shortfall, Verdict } from "./targetForecast";
 import { signed } from "./facts";
 import { fillText, formatCount, formatDuration, pluralForm, translate } from "./text";
+import { tutorialText } from "./tutorial";
 import type { Lang } from "./text";
 
 /** Un pourcentage écrit en facteur, dans la langue du joueur : 140 → « 1,4 ». */
@@ -166,7 +167,10 @@ export function bubbleVoice(gain: string, verdict: Verdict, lang: Lang): string 
  * toutes les cellules filles ne suffisent pas. La phrase suit le nombre (G-35).
  */
 export function missingText(missing: Shortfall, lang: Lang): string {
-  if (missing.add === null) return translate(lang, "cut.fore.short");
+  if (missing.add === null) {
+    // Le nom de l'organite suit les mots choisis par le joueur (G-34, `{o:…}`).
+    return tutorialText(translate(lang, "cut.fore.short"), (key) => translate(lang, key));
+  }
   return fillText(translate(lang, `cut.fore.missing.${pluralForm(missing.add.count, lang)}`), {
     n: formatCount(missing.need, lang),
     k: String(missing.add.count),

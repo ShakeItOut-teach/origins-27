@@ -64,7 +64,7 @@ export const frCut = {
     "Il vous manque {n} d’attaque, soit {k} cellules «\u00a0{troop}\u00a0» de plus.",
   "cut.fore.add": "Ajouter",
   "cut.fore.short":
-    "Toutes vos cellules filles n’y suffisent pas encore : faites-en naître à la Pouponnière.",
+    "Toutes vos cellules filles n’y suffisent pas encore : faites-en naître dans l’organite {o:nursery}.",
   "cut.fore.spy": "Espionner d’abord",
   "cut.ascent": "Vous avez remonté",
   "cut.ascentRich": "richesse ×{r}",
