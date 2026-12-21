@@ -177,10 +177,12 @@ describe("la carte en tableau", () => {
       }),
     );
 
-  it("une ligne par cible, sa couleur doublée de l'icône de son camp, le verdict en icône", () => {
+  it("une ligne par cible, sa couleur doublée de la forme de son camp, le verdict en icône", () => {
     const html = table();
     expect(count(html, /data-testid="cut-row-/g)).toBeGreaterThan(CUT_LIMITS.rival);
-    expect(html).toContain('data-icon="wild"');
+    // Le camp se dit par sa forme, jamais par une icône au trait (G-01, G-57).
+    expect(html).toContain('data-testid="cut-side-shape" data-side="pve"');
+    expect(html).not.toMatch(/data-icon="(wild|rival)"/);
     expect(html).toMatch(/data-icon="(harvest|won|beaten|maybe)"/);
     // Les mots ne sont dits qu'à voix haute.
     expect(html).toContain('aria-label="Trajet"');

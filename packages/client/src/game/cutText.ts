@@ -5,7 +5,6 @@
  */
 import { TROOP_IDS } from "@o27/data";
 import type { TextKey, TroopId } from "@o27/data";
-import { SIDE_ICON } from "./cutIcons";
 import type { CutIcon } from "./cutIcons";
 import type { CutTarget } from "./cutTargets";
 import type { CutTrip } from "./cutTrips";
@@ -139,9 +138,6 @@ export const TABLE_ICONS = {
   ally: "ally",
   resting: "rest",
 } as const;
-
-/** L'icône du camp d'une cible, qui double sa couleur (G-57) : celle que nomme le « ? ». */
-export const SIDE_ICONS = SIDE_ICON;
 
 /** Le verdict à voix haute : son nom, et sa marge quand elle se connaît. */
 export function forecastVoice(

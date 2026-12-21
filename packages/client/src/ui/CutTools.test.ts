@@ -23,6 +23,7 @@ import { CutMarks } from "./CutMarks";
 import { CutMine } from "./CutMine";
 import { CutMomentCard } from "./CutMomentCard";
 import { CutTargetSheet } from "./CutTargetSheet";
+import { TargetHead } from "./TargetHead";
 
 /** Les fichiers du client tels qu'ils sont écrits (le client n'a pas les types de Node). */
 const disk = (
@@ -113,7 +114,7 @@ describe("le « ? » de la carte (règle du propriétaire du 20/12/2026)", () =>
     for (const icon of later) {
       expect(drop).not.toContain(icon);
     }
-    expect(namesAt(SIDE_NAMES, 4).map((entry) => entry.icon)).toEqual(["wild"]);
+    expect(namesAt(SIDE_NAMES, 4).map((entry) => entry.side)).toEqual(["pve"]);
     const ocean = namesAt(ICON_NAMES, 9).map((entry) => entry.icon);
     for (const icon of later) {
       expect(ocean).toContain(icon);
@@ -121,7 +122,7 @@ describe("le « ? » de la carte (règle du propriétaire du 20/12/2026)", () =>
   });
 
   it("chaque icône posée par la coupe, la fiche et le tableau est nommée par le « ? » (G-60)", () => {
-    const named = new Set<string>([...SIDE_NAMES, ...ICON_NAMES].map((entry) => entry.icon));
+    const named = new Set<string>(ICON_NAMES.map((entry) => entry.icon));
     const drawn = new Set<string>();
     for (const file of disk.readdirSync(new URL("./", import.meta.url))) {
       if (!/^(Cut|OceanCut|Target).*(?<!\.test)\.tsx$/.test(file)) continue;
@@ -138,9 +139,7 @@ describe("le « ? » de la carte (règle du propriétaire du 20/12/2026)", () =>
   });
 
   it("dans le tableau, il ne nomme que les icônes du tableau (G-60)", () => {
-    const table = new Set<string>(
-      [...SIDE_NAMES, ...tableNames(ICON_NAMES)].map((entry) => entry.icon),
-    );
+    const table = new Set<string>(tableNames(ICON_NAMES).map((entry) => entry.icon));
     // Le verdict, le minuteur d'une sortie, le tri et le retour à la coupe.
     const shown = [
       ...Object.values(TABLE_ICONS),
@@ -154,13 +153,14 @@ describe("le « ? » de la carte (règle du propriétaire du 20/12/2026)", () =>
   });
 
   it("chaque icône a son nom, et deux noms n'ont jamais le même dessin (G-04)", () => {
-    const all = [...SIDE_NAMES, ...ICON_NAMES];
+    const all = ICON_NAMES;
     expect(new Set(all.map((entry) => entry.icon)).size).toBe(all.length);
     // Un calque a l'icône de ce qu'il montre, nommée une seule fois.
     for (const icon of Object.values(LAYER_ICONS)) {
       expect(all.filter((entry) => entry.icon === icon)).toHaveLength(1);
     }
-    expect(new Set(all.map((entry) => entry.name)).size).toBe(all.length);
+    const names = [...SIDE_NAMES, ...ICON_NAMES].map((entry) => entry.name);
+    expect(new Set(names).size).toBe(names.length);
     for (const entry of all) expect(translate("en", entry.name)).not.toBe(entry.name);
   });
 });
@@ -312,6 +312,14 @@ describe("une cible sur la coupe, un peu plus loin", () => {
       }),
     );
     expect(sheet).toContain(`Vaincu · revient dans ${formatDuration(90 * 60_000, "fr")}`);
+  });
+
+  it("le haut de la fiche dit le camp par sa forme, jamais par une icône au trait (G-01, G-57)", () => {
+    for (const { target } of cutScene(state, show).placed) {
+      const head = renderToStaticMarkup(createElement(TargetHead, { target, lang: "fr" }));
+      expect(head).toContain(`data-testid="cut-side-shape" data-side="${target.side}"`);
+      expect(head).not.toContain("data-icon=");
+    }
   });
 
   it("votre cellule dit si le menu de la carte est ouvert (F-11)", () => {

@@ -1,4 +1,4 @@
-/* Le haut de la fiche d'une cible (ADR 0143) : sa gravure et qui elle est, l'icône de son camp. */
+/* Le haut de la fiche d'une cible (ADR 0143) : sa gravure et qui elle est, la forme de son camp. */
 .target-head {
   display: grid;
   justify-items: center;

@@ -11,7 +11,6 @@ import { isVisible } from "./unlock";
 
 export type CutIcon =
   | "cells"
-  | "wild"
   | "rival"
   | "ally"
   | "attack"
@@ -51,16 +50,9 @@ export type CutIcon =
 export interface CutIconName {
   readonly icon: CutIcon;
   readonly name: TextKey;
-  /** Le camp, dont la pastille de couleur précède l'icône. */
-  readonly side?: CutSide;
   /** Ce qui doit être débloqué pour que l'icône existe à l'écran (F-03) ; rien : dès la goutte. */
   readonly needs?: UiElementId;
 }
-
-/** L'icône de chaque camp, qui double sa couleur (G-57) : la seule table, reprise par cutText. */
-export const SIDE_ICON = { pve: "wild", pvp: "rival", ally: "ally" } as const satisfies Readonly<
-  Record<CutSide, CutIcon>
->;
 
 /** Les entrées du menu de la carte (`cutMenu.ts`). */
 export type CutMenuEntry = "table" | "cut" | "move";
@@ -72,11 +64,22 @@ export const MENU_ICONS = {
   move: "relocate",
 } as const satisfies Readonly<Record<CutMenuEntry, CutIcon>>;
 
-/** Qui est qui : l'icône double la couleur (G-57). */
-export const SIDE_NAMES: readonly CutIconName[] = [
-  { icon: SIDE_ICON.pve, name: "cut.legend.pve", side: "pve" },
-  { icon: SIDE_ICON.pvp, name: "cut.legend.pvp", side: "pvp", needs: "worldMap" },
-  { icon: SIDE_ICON.ally, name: "cut.legend.ally", side: "ally", needs: "alliances" },
+/** Un camp nommé par le « ? » : sa seule forme, qui double sa couleur (G-57), et son nom. */
+export interface SideName {
+  readonly side: CutSide;
+  readonly name: TextKey;
+  /** Ce qui doit être débloqué pour que le camp existe à l'écran (F-03) ; rien : dès la goutte. */
+  readonly needs?: UiElementId;
+}
+
+/**
+ * Qui est qui : la forme double la couleur (G-57), sans icône au trait (G-01 ; propriétaire,
+ * 21/12/2026, ADR 0152).
+ */
+export const SIDE_NAMES: readonly SideName[] = [
+  { side: "pve", name: "cut.legend.pve" },
+  { side: "pvp", name: "cut.legend.pvp", needs: "worldMap" },
+  { side: "ally", name: "cut.legend.ally", needs: "alliances" },
 ];
 
 /** Les icônes du combat, de la marche et des outils. */
@@ -99,6 +102,9 @@ export const ICON_NAMES: readonly CutIconName[] = [
   { icon: "harvest", name: "cut.icon.harvest" },
   { icon: "deposit", name: "map.layer.deposits", needs: "deposits" },
   { icon: "march", name: "map.layer.marches", needs: "worldMap" },
+  // Le calque des rivaux, et celui des alliés, qui est aussi le verdict d'un allié au tableau.
+  { icon: "rival", name: "map.layer.rivals", needs: "worldMap" },
+  { icon: "ally", name: "map.layer.allies", needs: "alliances" },
   { icon: "rise", name: "cut.icon.rise", needs: "worldMap" },
   { icon: "rich", name: "cut.icon.rich", needs: "worldMap" },
   { icon: "lock", name: "cut.icon.lock", needs: "worldMap" },
@@ -119,7 +125,8 @@ export const ICON_NAMES: readonly CutIconName[] = [
 
 /**
  * Les icônes du tableau (`CutTable`) : le verdict de toutes vos cellules filles, le minuteur
- * d'une sortie, le tri, le retour à la coupe. Son « ? » ne nomme qu'elles, et les camps (G-60).
+ * d'une sortie, le tri, le retour à la coupe. Son « ? » ne nomme qu'elles, et les camps (G-60) ;
+ * `ally` y est le verdict d'un allié.
  */
 const TABLE_SHOWN: ReadonlySet<CutIcon> = new Set<CutIcon>([
   "won",
@@ -127,6 +134,7 @@ const TABLE_SHOWN: ReadonlySet<CutIcon> = new Set<CutIcon>([
   "maybe",
   "spy",
   "harvest",
+  "ally",
   "rest",
   "approach",
   "clash",
@@ -142,7 +150,10 @@ export function tableNames(names: readonly CutIconName[]): CutIconName[] {
 }
 
 /** Ce que le « ? » nomme à ce palier : seulement ce qui existe déjà à l'écran (F-03). */
-export function namesAt(names: readonly CutIconName[], tier: number): CutIconName[] {
+export function namesAt<T extends { readonly needs?: UiElementId }>(
+  names: readonly T[],
+  tier: number,
+): T[] {
   return names.filter((entry) => entry.needs === undefined || isVisible(entry.needs, tier));
 }
 

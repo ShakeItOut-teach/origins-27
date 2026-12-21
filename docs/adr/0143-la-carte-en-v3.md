@@ -124,8 +124,8 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
       de « Juste assez » ni de « Il vous manque… » à l'écran ;
     - le minuteur d'une marche : l'aller, le combat ou le retour en icône (`approach`, `clash`,
       `homeward`) et le temps ; le repos d'une cible (`rest`) ;
-    - le tableau : le camp en icône (`wild`, `rival`, `ally`, qui doublent la couleur, G-57), le
-      verdict en icône, les tris en boutons ronds ;
+    - le tableau : la forme de son camp (un rond, un losange, un anneau, qui doublent la couleur,
+      G-57), le verdict en icône, les tris en boutons ronds ;
     - le menu de la carte : trois boutons ronds (`table`, `map`, `relocate`) ;
     - les outils : la règle sans unité, « Aller à » en icône (le champ montre l'exemple
       « 12 E 40 N », une erreur est une alerte et ce qu'il faut écrire), les calques en icônes ;
@@ -143,7 +143,7 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
       (`defense`, « ×1,3 »), et ouvre la remontée d'un bouton rond (`rise`) ; la zone fermée dit
       le jour où elle s'ouvre (`day`, le jour de la saison comme dans l'en-tête) et sa richesse ;
       la carte de la remontée, le nom de la zone et ses deux chiffres, et deux boutons ronds
-      (`map` : explorer, `cell` : votre cellule) ; le haut de la fiche d'une cible, l'icône
+      (`map` : explorer, `cell` : votre cellule) ; le haut de la fiche d'une cible, la forme
       de son camp (« Le monde · proie » n'est dit qu'à voix haute) ;
     - la bulle (ancien jeu, « si vous attrapez la bulle ») revient dans la prévision : l'icône
       `strike`, son gain (« +25 % » contre un rival, « +100 % » à la chasse, lus dans les
@@ -152,7 +152,8 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
       (`huntForce`, `raidForce` avec `struck`).
       La couleur d'un camp n'est jamais seule (G-57) : la forme du point ou de l'anneau le dit (un
       rond pour le monde, un losange pour un autre joueur, un anneau pour un allié). L'icône au
-      trait du camp, d'abord posée sous le nom et au coin de l'anneau, est retirée de la carte
+      trait du camp, d'abord posée sous le nom et au coin de l'anneau, est retirée de la carte,
+      de son tableau, du haut de la fiche et du « ? », qui ne montre plus que la forme
       (G-01 ; propriétaire, 21/12/2026 : « 7.Non, mettons un effet de transparence sur ce qui est
       devant et on voit donc ce qui est derrière. », ADR 0152) : une étiquette posée devant une
       autre devient transparente. Restent écrits : le nom des

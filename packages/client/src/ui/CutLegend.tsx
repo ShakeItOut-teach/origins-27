@@ -8,6 +8,7 @@ import { useLegend } from "../game/useLegend";
 import type { Lang } from "../game/text";
 import { LegendButton } from "./IconLegend";
 import { LineIcon } from "./LineIcon";
+import { SideShape } from "./SideShape";
 import "./Filters.css";
 
 /** Les calques de l'océan : ce qu'on montre ou cache sur la coupe. */
@@ -29,7 +30,7 @@ type Props = { readonly lang: Lang; readonly tier: number } & (
 /**
  * Le « ? » de la coupe et du tableau (ADR 0143, règle du propriétaire du 20/12/2026) : la carte
  * se lit en icônes et en chiffres ; un petit point d'interrogation ouvre ce que chacune veut dire.
- * Ouvert, il dit qui est qui (la couleur doublée de l'icône de son camp, G-57), nomme les icônes,
+ * Ouvert, il dit qui est qui (la couleur doublée de la forme de son camp, G-57), nomme les icônes,
  * et, sur la coupe, l'océan ouvert, porte les calques (QV-16, repris de l'ancienne carte) : ce
  * qu'on montre ou cache, au même endroit que ce qui le dit. Un calque éteint se lit fermé, en
  * chiffres (« 3/4 »). Il ne nomme que ce qui existe déjà à l'écran, palier par palier (F-03), et
@@ -77,8 +78,11 @@ export function CutLegend(props: Props) {
                 {t("cut.legend.you")}
               </li>
             )}
-            {sides.map((side) => (
-              <Named key={side.icon} {...side} lang={lang} />
+            {sides.map((entry) => (
+              <li key={entry.side}>
+                <SideShape side={entry.side} />
+                {t(entry.name)}
+              </li>
             ))}
             {icons.map((entry) => (
               <Named key={entry.icon} {...entry} lang={lang} />
@@ -148,13 +152,10 @@ function LegendLayers(
   );
 }
 
-/** Une ligne du « ? » : la pastille du camp s'il y en a une, l'icône, son nom. */
+/** Une ligne du « ? » : l'icône, son nom. */
 function Named(props: CutIconName & { readonly lang: Lang }) {
   return (
     <li>
-      {props.side !== undefined && (
-        <i className={`side-shape is-${props.side}`} aria-hidden="true" />
-      )}
       <LineIcon name={props.icon} size={20} />
       {translate(props.lang, props.name)}
     </li>

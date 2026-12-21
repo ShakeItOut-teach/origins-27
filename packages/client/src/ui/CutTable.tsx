@@ -2,7 +2,7 @@ import type { PlayerState } from "@o27/core";
 import { noteGesture } from "../game/gestures";
 import { cutTargets, targetName, TABLE_LIMITS } from "../game/cutTargets";
 import type { CutShow } from "../game/cutTargets";
-import { SIDE_ICONS, TABLE_ICONS, targetLine } from "../game/cutText";
+import { TABLE_ICONS, targetLine } from "../game/cutText";
 import { cutTrips } from "../game/cutTrips";
 import { menuTrigger } from "../game/nucleusMenu";
 import { byGuard, tableVerdict } from "../game/targetForecast";
@@ -13,6 +13,7 @@ import { useHold } from "../game/useHold";
 import { CutLegend } from "./CutLegend";
 import type { CutOpen } from "./CutSheets";
 import { LineIcon } from "./LineIcon";
+import { SideShape } from "./SideShape";
 import "./CutTable.css";
 
 /** L'ordre du tableau : par trajet, ou par garde une fois la chasse ouverte. */
@@ -107,7 +108,7 @@ export function CutTable(props: {
                 <span className="cut-row-name" aria-hidden="true">
                   {targetName(target, lang)}
                   <small>
-                    <LineIcon name={SIDE_ICONS[target.side]} size={20} />
+                    <SideShape side={target.side} />
                     {line.icon !== null && <LineIcon name={line.icon} size={20} />}
                     {line.text}
                   </small>
