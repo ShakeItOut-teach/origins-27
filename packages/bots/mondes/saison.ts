@@ -10,10 +10,8 @@
  * et laisse les mesures d'équilibre de son monde à `equilibre.test.ts`, qui en prend la médiane
  * une fois les huit mondes joués, en parallèle.
  */
-import { APEX_ORGANELLES } from "@o27/core";
 import { describe, expect, inject, it } from "vitest";
-import { bestLineageWins, closedSeason, reserveWatch } from "../src/equilibre";
-import type { HumanReport } from "../src/human";
+import { allMaxed, bestLineageWins, closedSeason, reserveWatch } from "../src/equilibre";
 import { HUMAN_TEN_A_DAY } from "../src/profiles";
 import { readMeasuresText, writeMeasuresText } from "./mesures.cjs";
 
@@ -42,10 +40,6 @@ export const MONDES: readonly World[] = [
   { seed: 7, worldSeed: 77, slot: 10 },
   { seed: 8, worldSeed: 88, slot: 17 },
 ];
-
-/** Le jour où tous les organites sont au rang 20 ; `undefined` si jamais. */
-export const allMaxed = (report: HumanReport): number | undefined =>
-  report.days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length)?.day;
 
 /**
  * Une saison, la partie figée à la fermeture, et la place prise sur la terre ferme à la fin

@@ -5,6 +5,7 @@
  * mesures d'un côté à l'autre de leur seuil. Les seuils sont les mêmes partout.
  */
 import {
+  APEX_ORGANELLES,
   DAY_MS,
   advance,
   capacity,
@@ -20,6 +21,10 @@ import { simulateHuman } from "./human";
 import type { HumanOptions, HumanReport } from "./human";
 
 const MINUTE_MS = 60_000;
+
+/** Le jour où tous les organites sont au rang 20 ; `undefined` si jamais. */
+export const allMaxed = (report: HumanReport): number | undefined =>
+  report.days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length)?.day;
 
 /** La réserve est pleine : le sucre ou les briques à 95 % ou plus. */
 export function storeFull(state: PlayerState): boolean {

@@ -1,9 +1,9 @@
-import { APEX_ORGANELLES, nucleusHeroChests } from "@o27/core";
+import { APEX_ORGANELLES, createPlayer, evolutionBonus, nucleusHeroChests } from "@o27/core";
 import { BALANCE, EVOLUTION_IDS, HEROES, OrderSchema, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
-import { reserveWatch } from "./equilibre";
+import { allMaxed, reserveWatch } from "./equilibre";
 import { ALL_TASKS_PER_DAY, farmerSchedule, seasonHeroes } from "./hero-chances";
-import { simulateHuman } from "./human";
+import { simulateHuman, toppedEvolutions } from "./human";
 import { HUMAN_ABSENT, HUMAN_LATE, HUMAN_TEN_A_DAY, discoveryDay, sessionsOn } from "./profiles";
 
 vi.setConfig({ testTimeout: 60_000 });
@@ -12,6 +12,27 @@ const SEASON_START = 1_800_000_000_000;
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
 const MINUTE = 60_000;
+
+describe("les évolutions comptées au maximum par les jalons du robot", () => {
+  it("une réduction au plancher compte, une évolution sous le maximum non", () => {
+    const base = createPlayer(7, 1_800_000_000_000, 1_800_000_000_000, { worldSeed: 27, slot: 4 });
+    const floor = BALANCE.research.reductionFloorPercent;
+    // Le premier niveau où Division de guerre touche le plancher de sa courbe, avant le niveau 20.
+    const floored = Array.from({ length: BALANCE.research.maxLevel }, (_, i) => i + 1).find(
+      (level) => evolutionBonus("frenzy", level) <= floor,
+    );
+    expect(floored).toBeLessThan(BALANCE.research.maxLevel);
+    const state = {
+      ...base,
+      evolutions: {
+        ...base.evolutions,
+        frenzy: floored ?? 0,
+        shell: BALANCE.research.maxLevel - 1,
+      },
+    };
+    expect(toppedEvolutions(state)).toEqual(["frenzy"]);
+  });
+});
 
 describe("une saison au rythme humain (dix connexions par jour)", () => {
   const refusedBySchema: string[] = [];
@@ -90,6 +111,8 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     // poste de dépense voulu par le propriétaire (« ça fera utiliser des ressources ») : il y a
     // presque toujours un niveau de plus à payer, et 54 connexions sur 270 le trouvent à court
     // (25 à 54 dans neuf mondes), le plus souvent pour une évolution, avec un chantier en cours.
+    // Jusqu'à 60 sur 270 : « 1.2.3.4.5.6. ok pour tes recommandations. » (propriétaire,
+    // 21/12/2026, question 1 « Ressources épuisées », ADR 0145).
     const poor = report.days.reduce((sum, day) => sum + day.sessionsTooPoor, 0);
     expect(poor).toBeLessThanOrEqual(60);
     // Dix connexions par jour : il reste presque toujours un chantier à lancer, tant que tout
@@ -104,9 +127,9 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     // jour 22 (graine 7) avec les recherches à vingt niveaux qui absorbent ce que donnent les coffres
     // (ADR 0145 ; 22 à 24 dans neuf mondes). Le propriétaire, le 19/12/2026 : « Je veux que le jeu
     // finisse en 27 jours et las 23. »
-    const done = report.days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length);
-    expect(done?.day).toBeGreaterThanOrEqual(22);
-    expect(done?.day).toBeLessThanOrEqual(24);
+    const done = allMaxed(report);
+    expect(done).toBeGreaterThanOrEqual(22);
+    expect(done).toBeLessThanOrEqual(24);
   });
 
   it("il prend pied sur la terre ferme avant la fin, dans les places hautes (ADR 0108, 12A)", () => {
@@ -283,29 +306,28 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
 
   it("à présence égale, six pillages par jour finissent devant aucun", () => {
     // Au moins au même rang : à rang égal (le rang sature quand les deux finissent premiers), un
-    // rang strictement meilleur n'est plus exigé, c'est un critère abaissé, encore à soumettre au
-    // propriétaire (ADR 0145). Devant par la puissance, avec le seuil ci-dessous.
+    // rang strictement meilleur n'est plus exigé, avec au moins 25 % de puissance en plus :
+    // « 1.2.3.4.5.6. ok pour tes recommandations. » (propriétaire, 21/12/2026, question 3,
+    // ADR 0145).
     expect(raider.closing.rank).toBeLessThanOrEqual(farmer.closing.rank);
     // Avant RA-03 : 8 % de puissance de plus que le récolteur ; après : 36 %.
     expect(raider.closing.power * 100).toBeGreaterThan(farmer.closing.power * 125);
   });
 
   it("le pilleur a tout au rang 20 aux jours 21 à 24 (ADR 0145), le récolteur après lui", () => {
-    const done = (days: typeof raider.days) =>
-      days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length)?.day;
     // Jours 24 (graines 7 et 1) avant les accélérateurs des coffres, 18 après la fusion de
     // l'ADR 0141 ; 24 et 22 avec les recherches à vingt niveaux (22 à 24 dans neuf mondes) : son
     // butin paie d'abord son armée, puis plus de recherches que le présent (ADR 0145). « tant
     // mieux pour les super actifs pilleurs » (propriétaire, 19/12/2026).
-    expect(done(raider.days)).toBeGreaterThanOrEqual(21);
+    expect(allMaxed(raider)).toBeGreaterThanOrEqual(21);
     // Jusqu'au jour 24 : « Oui j'accepte » (propriétaire, 20/12/2026).
-    expect(done(raider.days)).toBeLessThanOrEqual(24);
-    // Le récolteur n'y arrivait jamais ; avec les coffres et les recherches, aux jours 25 et 26
-    // (ou jamais), toujours après le pilleur. Cette borne est une lecture de Claude, pas une
-    // décision du propriétaire : elle est dans « Ce qui reste à dire au propriétaire » (ADR 0145).
-    const farmed = done(farmer.days) ?? SEASON_DAYS + 1;
+    expect(allMaxed(raider)).toBeLessThanOrEqual(24);
+    // Le récolteur n'y arrivait jamais ; avec les coffres et les recherches, entre les jours 25
+    // et 27, toujours après le pilleur : « 1.2.3.4.5.6. ok pour tes recommandations. »
+    // (propriétaire, 21/12/2026, question 2 « Joueur qui ne pille jamais », ADR 0145).
+    const farmed = allMaxed(farmer) ?? SEASON_DAYS + 1;
     expect(farmed).toBeGreaterThanOrEqual(25);
-    expect(farmed).toBeGreaterThan(done(raider.days) ?? SEASON_DAYS);
+    expect(farmed).toBeGreaterThan(allMaxed(raider) ?? SEASON_DAYS);
   });
 
   it("le grand pilleur prend pied vers le jour 24, parmi les dix premiers arrivés (12A)", () => {
@@ -335,7 +357,7 @@ describe("le joueur qui vient quatre fois par jour (ADR 0141)", () => {
     // et de ressources qu'au joueur assidu : jour 21 après la fusion, 20 à 21 dans neuf mondes
     // avec les recherches à vingt niveaux, qu'il paie moins souvent (ADR 0145). Il finit donc
     // avant le joueur assidu, ce que le propriétaire accepte (ADR 0145).
-    const done = four.days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length)?.day;
+    const done = allMaxed(four);
     // Dès le jour 19 : « Oui j'accepte » (propriétaire, 20/12/2026).
     expect(done).toBeGreaterThanOrEqual(19);
     expect(done).toBeLessThanOrEqual(23);
