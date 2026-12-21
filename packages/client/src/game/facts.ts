@@ -31,6 +31,9 @@ export type FactLine =
   | "strike"
   | "heroes"
   | "ally"
+  // Le camp d'en face (G-57) : le monde, ou un autre joueur ; l'anneau seul ne suffit pas.
+  | "wild"
+  | "rival"
   | "share"
   | "weakened"
   | "harvest"
@@ -49,7 +52,7 @@ export type FactLine =
   | "levelUp"
   | "devour"
   | "done"
-  | "next"
+  | "then"
   | "list"
   | "time"
   | "boost"
@@ -128,6 +131,8 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   strike: "legend.strike",
   heroes: "legend.heroes",
   ally: "legend.ally",
+  wild: "cut.legend.pve",
+  rival: "cut.legend.pvp",
   share: "legend.share",
   weakened: "legend.weakened",
   harvest: "legend.harvest",
@@ -145,7 +150,7 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   levelUp: "legend.levelUp",
   devour: "legend.devour",
   done: "legend.done",
-  next: "legend.next",
+  then: "legend.next",
   list: "hero.chances",
   time: "legend.time",
   boost: "legend.boost",

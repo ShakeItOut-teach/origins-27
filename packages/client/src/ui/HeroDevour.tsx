@@ -96,7 +96,7 @@ export function DevourPreview(
                 </s>
               </dt>
               <dd>
-                <LineIcon name="next" size={20} />
+                <LineIcon name="then" size={20} />
                 <FactView fact={later} />
               </dd>
             </div>

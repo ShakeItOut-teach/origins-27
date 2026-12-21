@@ -49,7 +49,16 @@ function Duel({ lang, story }: { lang: Lang; story: Story }) {
   const most = Math.max(1, story.ours, story.foes);
   const rows = [
     { id: "mine", label: <LineIcon name="cell" size={20} />, value: story.ours },
-    { id: story.foe.camp, label: <StoryFoeFace foe={story.foe} />, value: story.foes },
+    {
+      id: story.foe.camp,
+      label: (
+        <>
+          <StoryFoeFace foe={story.foe} />
+          <SideMark camp={story.foe.camp} />
+        </>
+      ),
+      value: story.foes,
+    },
   ];
   return (
     <span className="story-duel" data-testid="story-duel">

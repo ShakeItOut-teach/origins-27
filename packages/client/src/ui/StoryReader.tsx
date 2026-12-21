@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { noteGesture } from "../game/gestures";
 import { onReducedMotionChange, reducedMotion } from "../game/motion";
 import { battleDetail, detailIcons, detailRules } from "../game/battleDetail";
+import { SIDE_ICON } from "../game/cutIcons";
 import { factIcons, legendOf, line } from "../game/facts";
 import { reportAgo, reportHead } from "../game/reportFacts";
 import type { BattleReport } from "../game/reportText";
@@ -78,6 +79,7 @@ export function StoryReader({ state, lang, report, onClose, ...actions }: Props)
         ]),
         ...story.steps.map((each) => line(STEP_ICON[each])),
         line("table"),
+        line(SIDE_ICON[story.foe.camp]),
         ...(report.battle.foeAt === undefined ? [] : [line("place")]),
         ...detailIcons(detail),
       ])

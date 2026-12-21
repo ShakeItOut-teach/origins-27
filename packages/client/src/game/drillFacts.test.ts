@@ -47,22 +47,22 @@ describe("un pouvoir militaire en icônes (G-60)", () => {
     expect(fact.label).toMatch(/^Attaque\s:\s\+4\s%\s→\s\+6\s%$/u);
     const numbers = fact.parts.filter((part) => part.text !== undefined);
     expect(numbers.map((part) => part.text?.replace(/\s/gu, " "))).toEqual(["+4 %", "+6 %"]);
-    expect(numbers[1]?.icon).toEqual(line("next"));
+    expect(numbers[1]?.icon).toEqual(line("then"));
   });
 
   it("au plus haut niveau, un seul chiffre", () => {
     const top = player({ fury: BALANCE.drills.maxLevel });
     const parts = drillFact(top, "fr", "fury").parts;
     expect(parts.filter((part) => part.text !== undefined)).toHaveLength(1);
-    expect(parts.map((part) => part.icon)).not.toContainEqual(line("next"));
+    expect(parts.map((part) => part.icon)).not.toContainEqual(line("then"));
   });
 
   it("la légende : l'icône du pouvoir, le chevron s'il y a un niveau suivant, le prix", () => {
     const ids = drillLegend(player({ fury: 2 }), "fr", "fury").map((entry) => entry.id);
     expect(ids).toContain("attack");
-    expect(ids).toContain("next");
+    expect(ids).toContain("then");
     expect(new Set(ids).size).toBe(ids.length);
-    expect(drillLegend(player(), "fr", "guard").map((entry) => entry.id)).not.toContain("next");
+    expect(drillLegend(player(), "fr", "guard").map((entry) => entry.id)).not.toContain("then");
   });
 
   it("le prix n'est nommé que montré ; le chronomètre du rang suivant, plus bas, l'est aussi", () => {

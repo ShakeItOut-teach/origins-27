@@ -252,7 +252,7 @@ export function bonusChestFact(lang: Lang, done: number, all: number): Fact {
     label: chestsLabel(lang, "hero.tasksBonus", HEROES.daily.allDone),
     parts: [
       { icon: line("done"), text: countOf(lang, done, all) },
-      { icon: line("next") },
+      { icon: line("then") },
       { icon: line("chest"), text: signed(lang, HEROES.daily.allDone) },
     ],
   };
@@ -455,7 +455,7 @@ export function sheetLegend(
       }
     }
     const extra: FactIcon[] =
-      step === "preview" ? [line("devour"), line("next")] : [line("devour")];
+      step === "preview" ? [line("devour"), line("then")] : [line("devour")];
     return heroLegend(lang, facts, extra);
   }
   const facts: Fact[] = [roleFact(lang, hero)];

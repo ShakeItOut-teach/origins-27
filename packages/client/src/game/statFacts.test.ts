@@ -25,7 +25,7 @@ describe("les effets en icônes", () => {
     expect(fact.parts).toEqual([
       { icon: { kind: "line", name: "attack" } },
       { text: "+12 %" },
-      { icon: { kind: "line", name: "next" }, text: "+24 %" },
+      { icon: { kind: "line", name: "then" }, text: "+24 %" },
     ]);
   });
 });

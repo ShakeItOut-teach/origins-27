@@ -3,8 +3,9 @@ import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { useMemo, useState } from "react";
 import { noteGesture } from "../game/gestures";
-import { factIcons, legendOf } from "../game/facts";
-import type { Fact } from "../game/facts";
+import { SIDE_ICON } from "../game/cutIcons";
+import { factIcons, legendOf, line } from "../game/facts";
+import type { Fact, FactIcon } from "../game/facts";
 import { foeReports, groupHarvests, inTab } from "../game/journal";
 import {
   harvestGroupHead,
@@ -15,7 +16,9 @@ import {
 } from "../game/reportFacts";
 import { spyFacts } from "../game/spyText";
 import type { JournalEntry, JournalTab } from "../game/journal";
+import { hasBattle } from "../game/reportText";
 import type { BattleReport } from "../game/reportText";
+import { storyFoe } from "../game/story";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
@@ -67,6 +70,12 @@ function rowFacts(state: PlayerState, lang: Lang, entry: JournalEntry): Fact[] {
   ];
 }
 
+/** L'icône du camp d'en face d'un combat, posée sur son portrait (G-57) : la légende la nomme. */
+function campIcon(state: PlayerState, entry: JournalEntry): FactIcon[] {
+  if (entry.kind === "harvests" || !hasBattle(entry.report)) return [];
+  return [line(SIDE_ICON[storyFoe(state, entry.report, entry.report.battle).camp])];
+}
+
 interface Props extends Omit<StoryActions, "onFoe"> {
   readonly state: PlayerState;
   readonly lang: Lang;
@@ -104,7 +113,10 @@ export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) 
   const legendEntries = useMemo(
     () =>
       shown
-        ? legendOf(lang, factIcons(entries.flatMap((entry) => rowFacts(state, lang, entry))))
+        ? legendOf(lang, [
+            ...factIcons(entries.flatMap((entry) => rowFacts(state, lang, entry))),
+            ...entries.flatMap((entry) => campIcon(state, entry)),
+          ])
         : [],
     [shown, entries, lang, state],
   );

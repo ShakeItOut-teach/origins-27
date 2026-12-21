@@ -46,7 +46,7 @@ export function statFact(label: string, stat: StatId, value: string, next?: stri
   const parts: FactPart[] = [...statParts(stat), { text: value }];
   return {
     label,
-    parts: next === undefined ? parts : [...parts, { icon: line("next"), text: next }],
+    parts: next === undefined ? parts : [...parts, { icon: line("then"), text: next }],
   };
 }
 
