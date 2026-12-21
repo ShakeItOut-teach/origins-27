@@ -98,7 +98,7 @@ export const frHeroes = {
   "hero.capsuleArrival": "Coffre d’arrivée {n} sur {max}",
   "hero.capsuleTap": "Touchez le coffre pour l’ouvrir.",
   "hero.capsuleOpen": "Ouvrir le coffre",
-  "hero.next": "Ouvrir la suivante",
+  "hero.next": "Ouvrir le suivant",
   "hero.chain": "Ouvrir les {n} autres",
   "hero.newHero": "Nouveau héros",
   "hero.newStar": "Une étoile de plus\u00a0: {n} sur {max}",

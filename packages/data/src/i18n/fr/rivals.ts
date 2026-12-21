@@ -9,7 +9,6 @@ export const frRivals = {
   "label.yourDefense": "Votre défense",
   "label.shield": "Vous êtes protégé encore {t}",
   "label.nextRaid": "Aucune protection : un rival peut attaquer.",
-  "label.range": "entre {a} et {b}",
   "label.guardSpan": "{a}–{b}",
   "label.guardUnknown": "?",
   "label.blind": "Vous attaquez sans avoir espionné.",

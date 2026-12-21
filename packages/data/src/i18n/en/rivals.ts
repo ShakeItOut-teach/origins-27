@@ -11,7 +11,6 @@ export const enRivals = {
   "label.yourDefense": "Your defence",
   "label.shield": "You are protected for {t}",
   "label.nextRaid": "No protection: a rival may attack.",
-  "label.range": "between {a} and {b}",
   "label.guardSpan": "{a}–{b}",
   "label.guardUnknown": "?",
   "label.blind": "You attack without spying first.",
