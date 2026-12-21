@@ -157,7 +157,7 @@ describe("exprimer une évolution", () => {
     expect(researchOffer(lab, id).durationMs).toBeLessThan(first.durationMs);
     const top = { ...player(5), evolutions: { ...player(5).evolutions, [id]: RULES.maxLevel } };
     expect(researchOffer(top, id).blocked).toBe("maxLevel");
-    // Même le dernier niveau reste payable, avec une Réserve du niveau du Plasmide qu'il demande.
+    // Même le dernier niveau reste payable, au Noyau, à la Vacuole et au Plasmide du plus haut rang.
     const last = {
       ...player(5),
       organelles: {
