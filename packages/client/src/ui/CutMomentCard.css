@@ -30,7 +30,7 @@
 .cut-moment-kicker {
   display: flex;
   justify-content: center;
-  color: var(--accent);
+  color: var(--text-soft);
   font: 600 var(--font-size-1) var(--font-caps);
   letter-spacing: 0.12em;
   text-transform: uppercase;

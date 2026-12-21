@@ -9,7 +9,7 @@ import { menuKey, menuSpot } from "../game/nucleusMenu";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
-import "./NucleusMenu.css";
+import "./CutMenu.css";
 
 interface Props {
   readonly lang: Lang;
@@ -60,7 +60,7 @@ export function CutMenu({ lang, state, view, anchor, onChoose, onClose }: Props)
   return (
     <div
       ref={menu}
-      className={`nucleus-menu is-icons${spot === null ? " is-placing" : ""}`}
+      className={`cut-menu${spot === null ? " is-placing" : ""}`}
       style={
         spot === null ? undefined : { left: `${String(spot.left)}px`, top: `${String(spot.top)}px` }
       }
@@ -73,7 +73,7 @@ export function CutMenu({ lang, state, view, anchor, onChoose, onClose }: Props)
           key={entry}
           type="button"
           role="menuitem"
-          className="glyph-button nucleus-menu-item"
+          className="glyph-button cut-menu-item"
           aria-label={translate(lang, CUT_MENU_LABELS[entry])}
           data-testid={`cut-menu-${entry}`}
           onKeyDown={onKeyDown}

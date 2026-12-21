@@ -34,11 +34,13 @@ autrement ; rien ne disparaît.
    ligne qu'on touche, avec le portrait d'en face (la vignette des rivaux à leur teinte de la
    carte, ou le pictogramme de la proie, cerclé vert pour le monde, corail pour un joueur), le
    titre, la sorte et l'heure, le butin ou les pertes (« 1 cellule perdue », accordé au nombre), et
-   un point corail tant qu'il n'a pas été vu. Ce « déjà vu » est figé par l'application à
-   l'ouverture de la page, avant qu'elle ne marque tout comme lu : la page, chargée à la demande,
-   le reçoit (`reportsOpening`, `game/reports-seen.ts`). Les onglets Tous, Combats et
-   Récoltes, le filtre « seulement les rapports avec… », les récoltes regroupées et les
-   demi-tours restent. La phrase d'introduction de la page s'en va : la liste se comprend seule.
+   la pastille d'attente corail (`wait-badge is-alert`, la même que sur l'onglet, jamais le point
+   or d'une récompense) tant qu'il n'a pas été vu, avec « Nouveau » dit aux lecteurs d'écran.
+   Ce « déjà vu » est figé par l'application à l'ouverture de la page, avant qu'elle ne marque
+   tout comme lu : la page, chargée à la demande, le reçoit (`reportsOpening`,
+   `game/reports-seen.ts`). Les onglets Tous, Combats et Récoltes, le filtre « seulement les
+   rapports avec… », les récoltes regroupées et les demi-tours restent. La phrase d'introduction
+   de la page s'en va : la liste se comprend seule.
 2. **Le récit** (`ui/StoryReader.tsx`, chargé à la demande) : quatre barres en haut, un panneau
    sombre de la charte v3 (`--panel`, pas la planche noire de l'Atlas) numéroté « Pl. I » à
    « Pl. IV », une légende de deux ou trois phrases dessous. Une

@@ -1,0 +1,45 @@
+/*
+ * Le menu de la carte (ADR 0143), ouvert d'un appui long sur votre cellule : un panneau de la
+ * nuit qui flotte au-dessus de la carte (`--float`, G-47), une rangée de boutons ronds en icônes
+ * (`glyph-button`, G-10) ; leurs noms sont dits à voix haute et dans le « ? ».
+ */
+.cut-menu {
+  position: fixed;
+  /* Devant la carte et ses fiches, comme un tuto : il ne dure qu'un geste. */
+  z-index: var(--layer-tuto);
+  display: grid;
+  grid-auto-flow: column;
+  max-width: calc(100vw - var(--space-4));
+  overflow: hidden;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--float);
+}
+
+/* Avant d'être mesuré, il ne se voit pas : il se pose d'un coup, à sa place. */
+.cut-menu.is-placing {
+  visibility: hidden;
+}
+
+.cut-menu-item {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.cut-menu-item:hover {
+  background: var(--raised);
+}
+
+.cut-menu-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}

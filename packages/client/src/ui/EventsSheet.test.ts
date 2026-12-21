@@ -126,7 +126,7 @@ describe("les événements en icônes et en chiffres (G-60)", () => {
         onOrder: () => true,
       }),
     );
-    expect(html).toContain("event-row");
+    expect(html).toContain('data-testid="event-row-');
     expect(html).not.toContain(" · ");
     expect(html).toContain('data-icon="depth"');
     expect(html).toContain('data-testid="events-legend"');
@@ -199,7 +199,7 @@ describe("toucher un événement de la liste ouvre sa fiche", () => {
     const picks: unknown[] = [];
     const html = renderToStaticMarkup(page(state, null));
     expect(html).toContain(`data-testid="event-row-${event.id}"`);
-    expect(html).not.toMatch(/<button[^>]*class="event-row[^"]*"[^>]*disabled/);
+    expect(html).not.toMatch(/<button(?=[^>]*data-testid="event-row-)[^>]*disabled/);
     const row = findIn(page(state, null, [], picks), (one) => {
       return one.type === "button" && one.props["data-testid"] === `event-row-${event.id}`;
     });
@@ -213,7 +213,10 @@ describe("toucher un événement de la liste ouvre sa fiche", () => {
       createElement(PageFrame.Provider, { value: true }, page(state, event.id)),
     );
     // La liste reste la page de l'onglet ; la fiche passe devant, avec sa croix.
-    expect(html).toContain('class="tab-page" data-testid="events-sheet"');
+    expect(html).toContain('data-testid="events-sheet"');
+    expect(html).not.toMatch(
+      /role="dialog"[^>]*data-testid="events-sheet"|data-testid="events-sheet"[^>]*role="dialog"/,
+    );
     expect(html).toContain('data-testid="event-sheet"');
     expect(html).toMatch(
       /role="dialog"[^>]*data-testid="event-sheet"|data-testid="event-sheet"[^>]*role="dialog"/,

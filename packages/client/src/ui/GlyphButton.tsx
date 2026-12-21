@@ -4,7 +4,7 @@ import { useNameBubble } from "./NameBubble";
 import { ScreenGlyph } from "./ScreenGlyph";
 
 /**
- * Un bouton du haut de l'écran, sans texte (ADR 0089) : son icône gravée, son nom dit aux
+ * Un bouton du haut de l'écran, sans texte (ADR 0089) : son icône au trait, son nom dit aux
  * lecteurs d'écran (`voice`, qui peut ajouter un nombre) et montré par un appui long (`name`).
  */
 export function GlyphButton(props: {

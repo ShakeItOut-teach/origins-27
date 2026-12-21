@@ -38,7 +38,6 @@ export type CutIcon =
   | "table"
   | "relocate"
   | "goto"
-  | "next"
   | "layers"
   | "rise"
   | "day"
@@ -109,7 +108,6 @@ export const ICON_NAMES: readonly CutIconName[] = [
   { icon: "goto", name: "action.goTo", needs: "worldMap" },
   { icon: "alert", name: "cut.icon.alert", needs: "worldMap" },
   { icon: "power", name: "cut.goal" },
-  { icon: "next", name: "action.showCoords", needs: "worldMap" },
   { icon: "layers", name: "map.filter", needs: "worldMap" },
   { icon: "zoomIn", name: "action.zoomIn", needs: "worldMap" },
   { icon: "zoomOut", name: "action.zoomOut", needs: "worldMap" },

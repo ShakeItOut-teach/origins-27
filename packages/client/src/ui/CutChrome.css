@@ -429,24 +429,6 @@
   font: 500 var(--font-size-1) var(--font-number);
 }
 
-/* Le menu de la carte en icônes : des boutons ronds (G-10) ; leurs noms sont dits à voix haute et
-   dans le « ? ». */
-.nucleus-menu.is-icons {
-  grid-auto-flow: column;
-  min-width: 0;
-}
-
-.nucleus-menu.is-icons .nucleus-menu-item {
-  display: grid;
-  place-items: center;
-  width: var(--touch);
-  min-height: var(--touch);
-  padding: 0;
-  border-top: 0;
-  border-radius: 50%;
-  color: var(--accent);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .cut-scroll {
     scroll-behavior: auto;
