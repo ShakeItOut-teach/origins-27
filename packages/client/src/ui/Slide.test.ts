@@ -713,11 +713,15 @@ describe("la file sur la lame ne touche jamais un voisin (T1-322, F-10)", () => 
 
   /*
    * En chantier, le minuteur et la file ne font qu'une pastille (propriétaire, 21/12/2026, « Oui »,
-   * ADR 0152, décision 15). Sous une rangée, en long : « 12 min », le point, l'icône de 20 px, le
-   * chiffre. À côté d'une colonne, en hauteur : le minuteur dessus, la file dessous, les coins
+   * ADR 0152, décision 15). Sous une rangée, en long : « 12 min », un cran, le point, l'icône de
+   * 20 px, le chiffre. À côté d'une colonne, en hauteur : le minuteur dessus, la file dessous, les coins
    * arrondis de `--radius`.
    */
-  const JOINED_ROW = { w: 1 + STEP + 6 * DIGIT + DIGIT + 20 + DIGIT + STEP + 1, h: 22, r: 11 };
+  const JOINED_ROW = {
+    w: 1 + STEP + 6 * DIGIT + STEP + DIGIT + 20 + DIGIT + STEP + 1,
+    h: 22,
+    r: 11,
+  };
   const JOINED_SIDE = { w: 1 + STEP + 6 * DIGIT + STEP + 1, h: 1 + STEP + 12 + 20 + 1, r: 12 };
   const besideAt = (spot: Spot): boolean => value("var(--beside)", spot, CASE) === 1;
   const joined = (spot: Spot): { readonly box: Box; readonly round: number } => {

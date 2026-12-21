@@ -260,14 +260,20 @@
   bottom: calc(100% + var(--space-3));
 }
 
-/* La pastille réunie passe sous la rangée du haut, au-dessus de celle du bas : son nom, plus loin. */
-.slide-organelle.is-joined .slide-aim {
-  top: calc(100% + var(--space-6));
+/*
+ * Une pastille réunie se pose sous la rangée du haut, au-dessus de celle du bas : le nom d'un
+ * organite visé sur la même rangée, le sien ou celui d'un voisin, passe au-delà d'elle, et ne la
+ * couvre pas (F-10).
+ */
+.slide:has(.slide-organelle.is-joined:not(.is-low, .is-beside))
+  .slide-organelle:not(.is-low, .is-beside)
+  .slide-aim {
+  top: calc(100% + var(--space-6) + var(--space-1));
 }
 
-.slide-organelle.is-low.is-joined .slide-aim {
+.slide:has(.slide-organelle.is-low.is-joined:not(.is-beside)) .slide-organelle.is-low .slide-aim {
   top: auto;
-  bottom: calc(100% + var(--space-6));
+  bottom: calc(100% + var(--space-6) + var(--space-1));
 }
 
 /* Choisi pour sa couleur, ou soulevé : un seul anneau, à l'accent (G-07, G-46 ; ADR 0151). */

@@ -62,6 +62,11 @@
   align-items: center;
 }
 
+/* Le point se tient à égale distance du minuteur et du dessin de l'icône, qui a sa propre marge. */
+.slot-mark-dot {
+  margin-left: var(--space-1);
+}
+
 .slot-mark-aim {
   font-family: var(--font-text);
   font-weight: 600;
