@@ -8,8 +8,17 @@ import type { Battle, BattleTroop, PlayerState, Report } from "@o27/core";
 import { RESOURCE_IDS } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { battleKey } from "./battleKey";
-import { formatCoords } from "./coords";
-import { WALL, isTaken, line, lootParts, overflowFact, percent, signed, troopIcon } from "./facts";
+import {
+  WALL,
+  isTaken,
+  line,
+  lootParts,
+  overflowFact,
+  percent,
+  placeFact,
+  signed,
+  troopIcon,
+} from "./facts";
 import type { Fact, FactLine, FactPart } from "./facts";
 import { nameOf } from "./reportText";
 import type { BattleReport } from "./reportText";
@@ -99,11 +108,7 @@ function approach(ctx: Ctx): Fact[] {
   ];
   const at = ctx.battle.foeAt;
   if (at !== undefined && (ctx.report.kind === "raid" || ctx.report.kind === "defense")) {
-    const where = formatCoords(ctx.lang, at);
-    facts.push({
-      label: fillText(t(`reports.foeAt.${ctx.report.kind}`), { at: where }),
-      parts: [{ icon: line("place"), text: where }],
-    });
+    facts.push(placeFact(ctx.lang, t(`reports.foeAt.${ctx.report.kind}`), at));
   }
   return facts;
 }

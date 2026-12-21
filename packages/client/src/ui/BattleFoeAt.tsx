@@ -1,11 +1,10 @@
 import type { Battle } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { useEffect } from "react";
-import { formatCoords } from "../game/coords";
 import { noteGesture } from "../game/gestures";
-import { translate, fillText } from "../game/text";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { line } from "../game/facts";
+import { placeFact } from "../game/facts";
 import type { Fact } from "../game/facts";
 import { requestMapFocus } from "../game/mapFocus";
 import { FactView } from "./FactView";
@@ -13,12 +12,8 @@ import "./BattleFoeAt.css";
 
 /** Où était l'autre camp : l'icône du lieu et ses coordonnées, la phrase à voix haute (G-60). */
 function foeAtFact(lang: Lang, mine: Battle["mine"], at: NonNullable<Battle["foeAt"]>): Fact {
-  const where = formatCoords(lang, at);
   const key = mine === "attacker" ? "battle.foeAt.raid" : "battle.foeAt.defense";
-  return {
-    label: fillText(translate(lang, key), { at: where }),
-    parts: [{ icon: line("place"), text: where }],
-  };
+  return placeFact(lang, translate(lang, key), at);
 }
 
 /**

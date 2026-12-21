@@ -3,9 +3,10 @@
  * une icône et son chiffre à l'écran, la phrase entière gardée pour les lecteurs d'écran. La
  * légende de l'écran se tire des faits qu'il montre : chaque icône vue y est nommée, aucune autre.
  */
-import type { Report } from "@o27/core";
+import type { OceanCell, Report } from "@o27/core";
 import { RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId, TextKey, TroopId } from "@o27/data";
+import { formatCoords } from "./coords";
 import { fillText, formatAmount, formatCount, formatSigned, levelTag, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -298,4 +299,13 @@ export function overflowFact(lang: Lang, lost: number): Fact | null {
     label: fillText(translate(lang, "story.return.overflow"), { n: amount }),
     parts: [{ icon: line("full"), text: amount }],
   };
+}
+
+/**
+ * Où était l'autre camp : l'icône du lieu et ses coordonnées ; `said` est la phrase à trou `{at}`
+ * déjà traduite (la courte du récit, la longue du détail).
+ */
+export function placeFact(lang: Lang, said: string, at: OceanCell): Fact {
+  const where = formatCoords(lang, at);
+  return { label: fillText(said, { at: where }), parts: [{ icon: line("place"), text: where }] };
 }
