@@ -34,6 +34,8 @@ describe("le menu de la carte", () => {
       expect(html).toContain('role="menu"');
       expect(html).toContain(`aria-label="${translate("fr", "cut.menu")}"`);
       expect(html.match(/role="menuitem"/g)).toHaveLength(entries.length);
+      // Chaque entrée est un bouton icône (G-10), lu par sa sorte et non par sa classe.
+      expect(html.match(/data-kind="icon"/g)).toHaveLength(entries.length);
       for (const entry of entries) {
         expect(html).toContain(`aria-label="${translate("fr", CUT_MENU_LABELS[entry])}"`);
         expect(html).toContain(`data-testid="cut-menu-${entry}"`);
