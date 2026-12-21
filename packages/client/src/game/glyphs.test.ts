@@ -1,53 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { ALLIANCE_GLYPH, engraved, rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
+import { ALLIANCE_GLYPH, ENGRAVED_RUBRICS, rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
 import { TABS } from "./tabs";
-import type { Rubric } from "./tabs";
 
-/** Toutes les rubriques des onglets (game/tabs.ts, `Rubrics`). */
-const RUBRICS: readonly Rubric[] = [
-  "slide",
-  "chart",
-  "events",
-  "calendar",
-  "cell",
-  "troops",
-  "genes",
-  "companion",
-  "chests",
-  "collection",
-  "stock",
-  "contest",
-  "rivals",
-  "defense",
-  "reports",
-  "power",
-  "gazette",
-  "species",
-  "apex",
-  "museum",
-  "news",
-  "help",
-  "techs",
-  "shop",
-  "politics",
-  "chat",
-];
-
-describe("les icônes gravées des boutons (ADR 0089)", () => {
-  it("dessine chaque onglet, chaque rubrique, l'océan et chaque bouton du haut", () => {
+describe("les gravures d'interface qui restent (ADR 0089)", () => {
+  it("dessine chaque onglet, les trois rubriques encore gravées, le cadenas et l'alliance", () => {
     const all = [
       ...TABS.map((tab) => TAB_GLYPHS[tab]),
-      ...RUBRICS.filter(engraved).map((rubric) => rubricGlyph(rubric, false).layers),
-      rubricGlyph("chart", true).layers,
-      ...Object.values(SCREEN_GLYPHS),
+      ...ENGRAVED_RUBRICS.map((rubric) => rubricGlyph(rubric).layers),
+      SCREEN_GLYPHS.lock,
       ALLIANCE_GLYPH,
     ];
-    // La langue et les vrais mots sont partis dans le menu du compte (ADR 0098) : six boutons du
-    // haut, la croix qui ferme une fenêtre (ADR 0101) et le cadenas de ce qui est fermé (G-07).
-    // Cinq onglets et vingt-six rubriques, la lame comprise (les coffres et la collection des
-    // héros ; l’équipe est en haut de l’onglet, sans rubrique à elle, ADR 0139), plus le bouton
-    // de l’alliance (ADR 0134).
-    expect(all).toHaveLength(5 + 26 + 1 + 8 + 1);
+    // Les onglets et les boutons du haut sont au trait (ADR 0138) : restent le compagnon, les
+    // rivaux et la défense (marques des rivaux, concours, Centrosome), le cadenas (G-07) et
+    // l'alliance.
+    expect(all).toHaveLength(5 + 3 + 1 + 1);
     for (const layers of all) {
       // Au moins une forme gravée (ombre, papier, contour), pas seulement des traits.
       expect(layers.some((layer) => layer.kind === "body")).toBe(true);
@@ -63,9 +29,11 @@ describe("les icônes gravées des boutons (ADR 0089)", () => {
     }
   });
 
-  it("change la goutte en océan quand la carte du monde s'ouvre", () => {
-    expect(rubricGlyph("chart", true).name).toBe("rubric-ocean");
-    expect(rubricGlyph("chart", false).name).toBe("rubric-chart");
-    expect(rubricGlyph("events", true).name).toBe("rubric-events");
+  it("chaque rubrique gravée porte son nom de gravure", () => {
+    expect(ENGRAVED_RUBRICS.map((rubric) => rubricGlyph(rubric).name)).toEqual([
+      "rubric-companion",
+      "rubric-rivals",
+      "rubric-defense",
+    ]);
   });
 });

@@ -17,6 +17,10 @@ const SPOTS: readonly (readonly [number, number, number])[] = [
   [9.4, 22.6, 1.4],
 ];
 
+/**
+ * Provisoire : la barre des onglets est au trait (ui/LineIcon.tsx) ; ces gravures ne servent plus
+ * qu'à ui/Glyph.test.ts, et partent quand il dessine une gravure encore employée (lot L2, T1-89).
+ */
 export const TAB_GLYPHS: Readonly<Record<Tab, readonly Layer[]>> = {
   // Votre cellule : sa membrane, son noyau, une mitochondrie, une vacuole, ses cils.
   cell: [

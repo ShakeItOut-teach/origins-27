@@ -1,34 +1,30 @@
 /**
- * Où trouver l'icône gravée d'un onglet, d'une rubrique ou d'un bouton de l'écran (ADR 0089).
- * Un onglet ou une rubrique ajouté sans icône est refusé par le compilateur.
+ * Les gravures d'interface qui restent (ADR 0089) : celles de trois rubriques (`glyphsRubrics`),
+ * le cadenas, le bouton de l'alliance. Les onglets et les boutons du haut sont au trait
+ * (`ui/LineIcon.tsx`, ADR 0138).
  */
 import type { Layer } from "./engrave";
-import type { Rubric } from "./tabs";
-import { OCEAN_GLYPH, RUBRIC_GLYPHS_A } from "./glyphsRubricsA";
-import { RUBRIC_GLYPHS_B } from "./glyphsRubricsB";
+import { RUBRIC_GLYPHS } from "./glyphsRubrics";
+import type { EngravedRubric } from "./glyphsRubrics";
 
+export { ENGRAVED_RUBRICS } from "./glyphsRubrics";
+export type { EngravedRubric } from "./glyphsRubrics";
 export { SCREEN_GLYPHS } from "./glyphsScreen";
 export type { ScreenGlyph } from "./glyphsScreen";
 export { ALLIANCE_GLYPH, TAB_GLYPHS } from "./glyphsTabs";
 
-/** Les portes de Plus n'ont pas d'icône : elles sont écrites (ADR 0138). */
-type Engraved = Exclude<Rubric, "hub">;
-
-/** Une rubrique qui a son icône gravée : toutes, sauf la page des portes. */
-export function engraved(rubric: Rubric): rubric is Engraved {
-  return rubric !== "hub";
+/** Le nom et les formes d'une gravure de rubrique. */
+interface RubricDrawing {
+  readonly name: string;
+  readonly layers: readonly Layer[];
 }
 
-const RUBRIC_GLYPHS: Readonly<Record<Engraved, readonly Layer[]>> = {
-  ...RUBRIC_GLYPHS_A,
-  ...RUBRIC_GLYPHS_B,
-};
-
-/** L'icône d'une rubrique ; la goutte devient l'océan quand la carte du monde s'ouvre. */
-export function rubricGlyph(
-  rubric: Engraved,
-  ocean: boolean,
-): { readonly name: string; readonly layers: readonly Layer[] } {
-  if (rubric === "chart" && ocean) return { name: "rubric-ocean", layers: OCEAN_GLYPH };
+/**
+ * La gravure d'une rubrique. La signature à deux arguments est provisoire : le second ne change
+ * plus rien (la goutte et l'océan ne sont plus dessinés ici) et part quand RelationMark,
+ * RivalGuard et TournamentArmy ne le passent plus (lot L2, T1-89).
+ */
+export function rubricGlyph(rubric: EngravedRubric, ocean?: boolean): RubricDrawing;
+export function rubricGlyph(rubric: EngravedRubric): RubricDrawing {
   return { name: `rubric-${rubric}`, layers: RUBRIC_GLYPHS[rubric] };
 }

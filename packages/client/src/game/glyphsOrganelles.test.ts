@@ -1,15 +1,11 @@
 import { ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { engraved, rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
+import { ENGRAVED_RUBRICS, rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
 import { ORGANELLE_GLYPHS } from "./glyphsOrganelles";
-import { rubricsOf, TABS } from "./tabs";
+import { TABS } from "./tabs";
 
 /** Toutes les rubriques, comme à un palier sans fin, dans une alliance. */
-const RUBRIC_DRAWINGS = TABS.flatMap((tab) =>
-  rubricsOf(tab, { tier: Number.POSITIVE_INFINITY, inAlliance: true })
-    .filter(engraved)
-    .map((rubric) => rubricGlyph(rubric, false).layers),
-);
+const RUBRIC_DRAWINGS = ENGRAVED_RUBRICS.map((rubric) => rubricGlyph(rubric).layers);
 
 describe("les icônes gravées des quatorze bâtiments (G-01, G-04, ADR 0104)", () => {
   it("dessine chaque bâtiment, gravé, dans la grille de 48 points", () => {

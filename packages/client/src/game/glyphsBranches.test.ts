@@ -1,10 +1,10 @@
 import { EVOLUTION_BRANCHES, MUTATION_IDS, ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { engraved, rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
+import { ENGRAVED_RUBRICS, rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
 import { BRANCH_GLYPHS, BRANCH_TONES } from "./glyphsBranches";
 import { GENE_GLYPHS } from "./glyphsGenes";
 import { ORGANELLE_GLYPHS } from "./glyphsOrganelles";
-import { rubricsOf, TABS } from "./tabs";
+import { TABS } from "./tabs";
 
 const drawn = (layers: readonly { readonly d: string }[]): string =>
   layers.map((layer) => layer.d).join("|");
@@ -38,11 +38,7 @@ describe("les icônes gravées des trois branches d'évolution (G-01, G-04, ADR 
   it("deux branches n'ont jamais le même dessin, ni celui d'un gène, d'un bâtiment, d'un onglet ou d'un bouton", () => {
     const branches = EVOLUTION_BRANCHES.map((branch) => drawn(BRANCH_GLYPHS[branch]));
     expect(new Set(branches).size).toBe(EVOLUTION_BRANCHES.length);
-    const rubrics = TABS.flatMap((tab) =>
-      rubricsOf(tab, { tier: Number.POSITIVE_INFINITY, inAlliance: true })
-        .filter(engraved)
-        .map((rubric) => rubricGlyph(rubric, false).layers),
-    );
+    const rubrics = ENGRAVED_RUBRICS.map((rubric) => rubricGlyph(rubric).layers);
     const others = new Set(
       [
         ...MUTATION_IDS.map((id) => GENE_GLYPHS[id]),

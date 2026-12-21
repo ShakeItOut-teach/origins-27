@@ -192,16 +192,6 @@ export function spokes(
   return out.join("");
 }
 
-/** Des points posés le long d'une ellipse : les perles d'un camée. */
-export function beads(cx: number, cy: number, rx: number, ry: number, count: number): string {
-  const out: string[] = [];
-  for (let i = 0; i < count; i += 1) {
-    const t = (i / count) * Math.PI * 2;
-    out.push(`M${f(cx + rx * Math.cos(t))} ${f(cy + ry * Math.sin(t))}h.01`);
-  }
-  return out.join("");
-}
-
 /** Une feuille (une petite ellipse tournée), pour les lauriers et les pousses. */
 export const leaf = (cx: number, cy: number, rx: number, ry: number, turn: number): string => {
   const t = (turn * Math.PI) / 180;
@@ -256,7 +246,6 @@ export const stroke = (
   width,
   ...rest,
 });
-export const blot = (d: string, wash: Wash): Blot => ({ kind: "blot", d, wash });
 /** Un point d'encre plein : un noyau, un œil. */
 export const dot = (cx: number, cy: number, r: number): Stroke =>
   stroke(circle(cx, cy, r), 0, { fill: "ink" });

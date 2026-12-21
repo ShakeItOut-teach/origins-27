@@ -1,11 +1,11 @@
 import { EVOLUTION_BRANCHES, MUTATION_IDS, ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { engraved, rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
+import { ENGRAVED_RUBRICS, rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
 import { BRANCH_GLYPHS } from "./glyphsBranches";
 import { GENE_GLYPHS } from "./glyphsGenes";
 import { ORGANELLE_GLYPHS } from "./glyphsOrganelles";
 import { STAT_GLYPHS, TROOP_STAT_GLYPHS } from "./glyphsTroopStats";
-import { rubricsOf, TABS } from "./tabs";
+import { TABS } from "./tabs";
 
 const drawn = (layers: readonly { readonly d: string }[]): string =>
   layers.map((layer) => layer.d).join("|");
@@ -29,18 +29,14 @@ describe("les signes gravés du Centrosome (G-01, G-02, G-04, G-07, ADR 0131)", 
   });
 
   it("la défense est l'écu de la rubrique Défense, le cadenas celui de ce qui est fermé : rien de redessiné", () => {
-    expect(STAT_GLYPHS.defense.layers).toBe(rubricGlyph("defense", false).layers);
+    expect(STAT_GLYPHS.defense.layers).toBe(rubricGlyph("defense").layers);
     expect(STAT_GLYPHS.lock.layers).toBe(SCREEN_GLYPHS.lock);
   });
 
   it("un signe neuf n'a jamais le dessin d'un autre signe du jeu (un rôle, un dessin)", () => {
     const own = Object.values(TROOP_STAT_GLYPHS).map(drawn);
     expect(new Set(own).size).toBe(own.length);
-    const rubrics = TABS.flatMap((tab) =>
-      rubricsOf(tab, { tier: Number.POSITIVE_INFINITY, inAlliance: true })
-        .filter(engraved)
-        .map((rubric) => rubricGlyph(rubric, false).layers),
-    );
+    const rubrics = ENGRAVED_RUBRICS.map((rubric) => rubricGlyph(rubric).layers);
     const others = new Set(
       [
         ...MUTATION_IDS.map((id) => GENE_GLYPHS[id]),

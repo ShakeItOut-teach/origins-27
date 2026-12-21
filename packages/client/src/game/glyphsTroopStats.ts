@@ -56,6 +56,6 @@ export const STAT_GLYPHS: Readonly<
   attack: { name: "stat-attack", layers: TROOP_STAT_GLYPHS.attack },
   birth: { name: "stat-birth", layers: TROOP_STAT_GLYPHS.birth },
   owned: { name: "stat-owned", layers: TROOP_STAT_GLYPHS.owned },
-  defense: rubricGlyph("defense", false),
+  defense: rubricGlyph("defense"),
   lock: { name: "screen-lock", layers: SCREEN_GLYPHS.lock },
 };

@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  beads,
-  blot,
   body,
   circle,
   dot,
@@ -102,16 +100,6 @@ describe("les formes de base des icônes", () => {
     expect(spokes([24, 24], 10, 20, 90, 45).startsWith("M31.07 31.07")).toBe(true);
   });
 
-  it("enfile des perles régulières sur une ellipse", () => {
-    const points = corners(beads(24, 24, 10, 5, 4));
-    expect(points).toEqual([
-      [34, 24],
-      [24, 29],
-      [14, 24],
-      [24, 19],
-    ]);
-  });
-
   it("tourne une feuille autour de son centre", () => {
     expect(leaf(10, 10, 2, 1, 0)).toBe("M8 10a2 1 0 1 0 4 0a2 1 0 1 0 -4 0z");
     expect(leaf(10, 10, 2, 1, 90).startsWith("M10 8a2 1 90")).toBe(true);
@@ -126,8 +114,7 @@ describe("les formes de base des icônes", () => {
     expect(starts[0]?.[0]).toBeCloseTo(24 - 5.5);
   });
 
-  it("fait d'un point d'encre un disque plein, et d'une tache un lavis sans trait", () => {
+  it("fait d'un point d'encre un disque plein", () => {
     expect(dot(5, 5, 1)).toEqual({ kind: "stroke", d: circle(5, 5, 1), width: 0, fill: "ink" });
-    expect(blot("M0 0h4v4z", "madder")).toEqual({ kind: "blot", d: "M0 0h4v4z", wash: "madder" });
   });
 });
