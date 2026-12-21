@@ -147,6 +147,13 @@ describe("un organite à voix haute, dit à un seul endroit (F-02)", () => {
     expect(slotSpoken("fr", { ...slot, queued: 2 })).not.toBe(organelleNamed("fr", "nucleus", 2));
   });
 
+  it("en chantier, le temps qui reste, puis la file : ce que la pastille réunie montre (ADR 0152)", () => {
+    const slot = { id: "nucleus", level: 2, queued: 1 } as const;
+    expect(slotSpoken("fr", slot, "12 min")).toBe("Noyau, niveau 2, fini dans 12 min, 1 en file");
+    expect(slotSpoken("en", slot, "12 min")).toBe("Nucleus, level 2, done in 12 min, 1 queued");
+    expect(slotSpoken("fr", slot, null)).toBe("Noyau, niveau 2, 1 en file");
+  });
+
   it("les niveaux de la file, pour cet organite seulement, dans l'ordre", () => {
     const base = createPlayer(3, NOW - 86_400_000, NOW);
     const paid = { sugar: 0, bricks: 0 };

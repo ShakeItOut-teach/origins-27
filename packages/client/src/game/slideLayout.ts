@@ -38,6 +38,34 @@ const isCorner = (spot: Spot): boolean =>
   (spot.row === 0 || spot.row === SLIDE_SIZE - 1);
 
 /**
+ * Une case d'une colonne de côté, sous la rangée du haut (coins du bas compris) : ses pastilles se
+ * posent à côté de l'organite, vers la cellule, et la pastille d'un chantier s'y range en hauteur
+ * (`--beside` de ui/SlideLayer.css, ADR 0152, décision 15).
+ */
+export function isBeside(spot: Spot): boolean {
+  return (spot.col === 0 || spot.col === SLIDE_SIZE - 1) && spot.row > 0;
+}
+
+/**
+ * Les cases voisines dont la file, au repos, occupe l'eau où se pose la pastille d'un chantier qui
+ * réunit le minuteur et la file (ADR 0152, décision 15) : sous la rangée du haut, la case de la
+ * colonne de côté, de la même moitié, juste dessous ; au-dessus de la rangée du bas, la case du
+ * dessus du coin et ce coin-là (sa file se pose en biais, à la hauteur de la case du dessus) ; au
+ * coin du bas, la case du dessus ; au-dessus d'un coin du bas, ce coin. Si l'une d'elles a une
+ * file, la pastille se sépare en deux, comme avant : le minuteur et la file chacun à sa place.
+ * Ailleurs, elle a toujours son eau.
+ */
+export function crowding(spot: Spot): Spot[] {
+  const last = SLIDE_SIZE - 1;
+  const side = spot.col < SLIDE_SIZE / 2 ? 0 : last;
+  if (spot.row === 0) return [{ col: side, row: 1 }];
+  if (spot.row === last - 1) return [{ col: spot.col, row: last }];
+  if (spot.row !== last) return [];
+  const above = { col: side, row: last - 1 };
+  return isCorner(spot) ? [above] : [above, { col: side, row: last }];
+}
+
+/**
  * La place d'origine de chaque organite : les cases du tour hors des coins, dans le sens des
  * aiguilles d'une montre depuis le bas à gauche, l'ordre des médaillons d'avant (`RING_ORDER`),
  * réparties à égale distance.

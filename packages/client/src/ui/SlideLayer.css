@@ -79,6 +79,7 @@
 /* Les marques posées sur la lame (ui/SlotMarks.css) ; elles ne flottent pas (G-51). */
 .slide-level,
 .slide-timer,
+.slide-joined,
 .slide-queued,
 .slide-aim {
   position: absolute;
@@ -132,6 +133,9 @@
   --row-one: calc(clamp(0, 2 - var(--row), 1) * (1 - var(--on-row)));
   --row-four: calc(clamp(0, var(--row) - var(--slide-last) + 2, 1) * (1 - var(--on-row)));
   --side-shift: calc(var(--row-one) * var(--space-1) * 0.5 - var(--row-four) * var(--space-3));
+  --low: clamp(0, var(--row) - var(--slide-last) + 1, 1);
+  --end-col: calc(clamp(0, 1 - var(--col), 1) + var(--on-right));
+  --toward: calc(clamp(0, 2 - var(--col), 1) - clamp(0, var(--col) - var(--slide-last) + 2, 1));
 }
 
 /* Le minuteur, en pastille fine : sur une case de la lame (40 px au téléphone), il tient sous la
@@ -188,6 +192,41 @@
 }
 
 /*
+ * En chantier avec une file : le minuteur et la file ne font qu'une pastille, « 12 min · », l'icône
+ * de la file, leur nombre (propriétaire, 21/12/2026, « Oui », ADR 0152, décision 15 ;
+ * ui/SlotMarks.css). Plus large qu'une case, elle ne passe pas entre les anneaux des voisins : elle
+ * va dans l'eau, entre l'organite et la cellule.
+ * - Sur la rangée du haut, sous l'organite ; sur celle du bas (`--low`), au-dessus : un cran
+ *   après sa case. Centrée sous l'organite ; au bout d'une rangée (`--toward` : 1 à gauche, -1 à
+ *   droite), alignée sur le bord extérieur de sa case, pour laisser l'anneau de la colonne de
+ *   côté ; à un coin du haut (`--end-col`), en biais, à partir du bord intérieur de sa case.
+ * - À côté d'une colonne (`is-beside`, ui/SlideOrganelle.tsx ; `--beside` ici), en hauteur : le
+ *   minuteur dessus, la file dessous, à la place de la file au repos, contre la case, vers la
+ *   cellule ; l'eau y est haute et étroite. À un coin du bas, un cran plus haut que sa file : la
+ *   file du voisin de rangée, posée au-dessus de sa case, passe dessous.
+ * Là où la file d'un voisin attend dans cette eau, la pastille se sépare : le minuteur et la file
+ * reprennent les places d'avant (game/slideLayout.ts, `crowding`).
+ */
+.slide-joined {
+  top: calc((1 - var(--low)) * (100% + var(--space-1)) - var(--low) * var(--space-3));
+  left: calc(50% + var(--toward) * ((var(--end-col) - 0.5) * 100% + var(--space-1)));
+  translate: calc(var(--toward) * 50% - 50%) calc(var(--low) * -100%);
+}
+
+.slide-organelle.is-beside .slide-joined {
+  top: calc(var(--side-shift) - var(--bottom-corner) * (100% + var(--space-2)));
+  left: calc(50% + var(--inward) * (50% + var(--on-row) * var(--space-1)));
+  flex-direction: column;
+  translate: calc(var(--on-right) * -100%) 0;
+  padding: var(--space-1) var(--space-1) 0;
+  border-radius: var(--radius);
+}
+
+.slide-organelle.is-beside .slot-mark-dot {
+  display: none;
+}
+
+/*
  * Visé par le prochain pas : l'anneau signature (ui/SlotMarks.css, ui/SignatureRing.css) reste dans la case de
  * l'organite : le minuteur ou la pastille d'un voisin ne le touche pas (F-10). Son nom, lui, se
  * pose sous la case. L'anneau remplace le pointillé : un seul cercle autour de l'organite.
@@ -219,6 +258,16 @@
 /* Et au-dessus de la file, posée un cran au-dessus de la case. */
 .slide-organelle.is-low:has(> .slide-queued) .slide-aim {
   bottom: calc(100% + var(--space-3));
+}
+
+/* La pastille réunie passe sous la rangée du haut, au-dessus de celle du bas : son nom, plus loin. */
+.slide-organelle.is-joined .slide-aim {
+  top: calc(100% + var(--space-6));
+}
+
+.slide-organelle.is-low.is-joined .slide-aim {
+  top: auto;
+  bottom: calc(100% + var(--space-6));
 }
 
 /* Choisi pour sa couleur, ou soulevé : un seul anneau, à l'accent (G-07, G-46 ; ADR 0151). */

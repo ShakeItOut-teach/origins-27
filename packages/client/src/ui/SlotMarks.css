@@ -41,6 +41,27 @@
   color: var(--text-soft);
 }
 
+/*
+ * En chantier avec une file, une seule pastille : le minuteur, le point d'imprimerie (G-03), puis
+ * l'icône de la file de 20 px (G-05) et leur nombre, serrés comme la file seule sur la lame
+ * (propriétaire, 21/12/2026, « Oui », ADR 0152, décision 15). Le point et la file en texte doux.
+ */
+.slot-mark-joined {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-1);
+}
+
+.slot-mark-dot,
+.slot-mark-in-queue {
+  color: var(--text-soft);
+}
+
+.slot-mark-in-queue {
+  display: inline-flex;
+  align-items: center;
+}
+
 .slot-mark-aim {
   font-family: var(--font-text);
   font-weight: 600;

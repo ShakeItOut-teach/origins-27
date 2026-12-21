@@ -1,12 +1,12 @@
 import type { PigmentId } from "@o27/data";
 import type { CSSProperties, KeyboardEvent } from "react";
 import type { SlotLook } from "../game/cellSlots";
-import { slotSpoken } from "../game/cellFacts";
+import { buildLeft, slotSpoken } from "../game/cellFacts";
 import { swatchColor } from "../game/pigment";
 import { useScrollHold } from "../game/scrollHold";
 import type { DragHandlers } from "../game/useSlideDrag";
 import { gravureUrl } from "../game/slideGravure";
-import { ARROW_KEYS, SLIDE_SIZE } from "../game/slideLayout";
+import { ARROW_KEYS, SLIDE_SIZE, isBeside } from "../game/slideLayout";
 import type { Spot } from "../game/slideLayout";
 import type { Lang } from "../game/text";
 import { SlotMarks } from "./SlotMarks";
@@ -22,6 +22,11 @@ interface Props {
   readonly timers: boolean;
   /** Visé par le prochain pas : l'anneau signature et son nom (ADR 0151). */
   readonly aimed: boolean;
+  /**
+   * En chantier avec une file : le minuteur et la file réunis en une pastille, sauf là où la file
+   * d'un voisin occupe l'eau où elle se poserait (ADR 0152, décision 15).
+   */
+  readonly joined: boolean;
   /** Où il en est de sa flottaison, de 0 à 1 : chacun à son rythme. */
   readonly pace: number;
   /** Choisi pour changer sa couleur. */
@@ -59,11 +64,14 @@ function placed(props: Props): CSSProperties {
  * de pointillés. En chantier : l'encre monte dans l'esquisse au rythme du minuteur, sans trait au
  * bord (« le chantier vivant »), et le minuteur prend la place du niveau, qui revient à la fin du
  * chantier (ADR 0152) ; ui/SlideLayer.css le pose selon le côté de la lame. D'autres chantiers
- * attendent : l'icône de la file. Visé par le prochain pas : l'anneau signature et son nom.
+ * attendent : l'icône de la file ; en chantier, elle rejoint le minuteur dans une seule pastille,
+ * en long sous une rangée, en hauteur à côté d'une colonne (`is-beside`). Visé par le prochain pas :
+ * l'anneau signature et son nom.
  */
 export function SlideOrganelle(props: Props) {
   const { lang, slot, progress, wash, drag } = props;
   const ref = useScrollHold(props.lifting);
+  const left = buildLeft(lang, slot, props.now, props.timers);
   const looks = [
     "slide-organelle",
     slot.looks,
@@ -72,6 +80,8 @@ export function SlideOrganelle(props: Props) {
     wash === undefined ? "" : "is-washed",
     props.aimed ? "slot-aimed signature-ring" : "",
     props.spot.row === SLIDE_SIZE - 1 ? "is-low" : "",
+    isBeside(props.spot) ? "is-beside" : "",
+    props.joined && left !== null && slot.queued > 0 ? "is-joined" : "",
   ].filter((look) => look !== "");
   return (
     <button
@@ -79,7 +89,7 @@ export function SlideOrganelle(props: Props) {
       type="button"
       className={looks.join(" ")}
       style={placed(props)}
-      aria-label={slotSpoken(lang, slot)}
+      aria-label={slotSpoken(lang, slot, left)}
       aria-pressed={props.picked ? true : undefined}
       aria-keyshortcuts={props.movable ? ARROW_KEYS : undefined}
       data-testid={`slot-${slot.id}`}
@@ -102,6 +112,7 @@ export function SlideOrganelle(props: Props) {
         aimed={props.aimed}
         prefix="slide"
         levelTestId={`slot-level-${slot.id}`}
+        joined={props.joined}
       />
     </button>
   );

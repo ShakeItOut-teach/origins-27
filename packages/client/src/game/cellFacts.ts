@@ -10,7 +10,7 @@ import { doneAtText } from "./doneAt";
 import { line, organelleIcon } from "./facts";
 import type { Fact } from "./facts";
 import type { NextStep } from "./slideSteps";
-import { fillText, formatAmount, formatDuration, translate } from "./text";
+import { fillText, formatAmount, formatDuration, formatTimer, translate } from "./text";
 import type { Lang } from "./text";
 
 /** L'organite et son niveau : sa gravure, puis le niveau en pilule (G-06). */
@@ -34,12 +34,29 @@ export function withQueue(lang: Lang, said: string, queued: number): string {
   return fillText(translate(lang, "slide.withQueue"), { o: said, n: queued });
 }
 
-/** Un organite de la lame à voix haute : son nom, son niveau, ses chantiers en file. */
+/**
+ * Un organite de la lame à voix haute : son nom, son niveau, le temps qui reste à son chantier
+ * (`left`, le minuteur affiché, ou `null`), ses chantiers en file ; l'ordre de sa pastille.
+ */
 export function slotSpoken(
   lang: Lang,
   slot: { readonly id: OrganelleId; readonly level: number; readonly queued: number },
+  left: string | null = null,
 ): string {
-  return withQueue(lang, organelleNamed(lang, slot.id, slot.level), slot.queued);
+  const named = organelleNamed(lang, slot.id, slot.level);
+  const said =
+    left === null ? named : fillText(translate(lang, "slide.withTimer"), { o: named, t: left });
+  return withQueue(lang, said, slot.queued);
+}
+
+/** Le minuteur d'un chantier, d'une seule unité (« 12 min »), s'il se montre à ce palier ; sinon `null`. */
+export function buildLeft(
+  lang: Lang,
+  slot: { readonly endsAt: number | null },
+  now: number,
+  timers: boolean,
+): string | null {
+  return slot.endsAt === null || !timers ? null : formatTimer(slot.endsAt - now, lang);
 }
 
 /** Les niveaux de cet organite qui attendent dans la file, dans l'ordre. */

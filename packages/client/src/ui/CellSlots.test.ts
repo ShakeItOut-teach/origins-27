@@ -61,10 +61,10 @@ describe("le Noyau, au cœur de la cellule", () => {
     expect(core(state, true)).toContain('aria-expanded="true"');
   });
 
-  it("des chantiers du Noyau en file : l'icône de la file et leur nombre, dits à voix haute (G-60)", () => {
+  it("des chantiers du Noyau en file, pendant le chantier d'un autre : l'icône de la file et leur nombre, seuls, dits à voix haute (G-60)", () => {
     const state = player(slots, {
       organelles: { ...createPlayer(3, 0, NOW).organelles, nucleus: 3 },
-      construction: { organelle: "nucleus", toLevel: 4, endsAt: NOW + 60_000, helped: false },
+      construction: { organelle: "mitochondrion", toLevel: 2, endsAt: NOW + 60_000, helped: false },
       buildQueue: [{ organelle: "nucleus", toLevel: 5, paid: { sugar: 0, bricks: 0 } }],
     });
     const markup = core(state);
@@ -85,6 +85,21 @@ describe("le Noyau, au cœur de la cellule", () => {
     expect(markup).toMatch(
       /data-testid="slot-build"><span[^>]*>[^<]+<\/span><span[^>]*data-testid="nucleus-level">3</,
     );
+  });
+
+  it("en chantier avec une file : le minuteur et la file ne font qu'une pastille, à côté du niveau (ADR 0152, décision 15)", () => {
+    const tier = Math.max(tierOf("constructionTimer"), tierOf("buildQueue"));
+    const state = player(tier, {
+      organelles: { ...createPlayer(3, 0, NOW).organelles, nucleus: 3 },
+      construction: { organelle: "nucleus", toLevel: 4, endsAt: NOW + 60_000, helped: false },
+      buildQueue: [{ organelle: "nucleus", toLevel: 5, paid: { sugar: 0, bricks: 0 } }],
+    });
+    const markup = core(state);
+    expect(markup).toMatch(
+      /data-testid="slot-build"><span class="slot-mark slot-mark-joined cell-core-joined"[^>]*><span data-testid="slot-timer">[^<]+<\/span><span class="slot-mark-dot">·<\/span><span class="slot-mark-in-queue"[^>]*><svg[^>]*data-icon="queue"[\s\S]*?<\/svg>1<\/span><\/span><span[^>]*data-testid="nucleus-level">3</,
+    );
+    expect(markup).not.toContain("cell-core-queued");
+    expect(markup).toMatch(/aria-label="Noyau, niveau 3, fini dans [^"]+, 1 en file"/);
   });
 
   it("avant les organites, pas de noyau à toucher", () => {

@@ -8,7 +8,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cellSlots } from "../game/cellSlots";
 import { cellLegend } from "../game/cellLegend";
 import type { SlotLook } from "../game/cellSlots";
-import { ARROW_KEYS, SLIDE_SIZE, SPOTS, settleLayout } from "../game/slideLayout";
+import {
+  ARROW_KEYS,
+  SLIDE_SIZE,
+  SPOTS,
+  crowding,
+  isBeside,
+  settleLayout,
+} from "../game/slideLayout";
 import type { Movable, Spot } from "../game/slideLayout";
 import {
   ARRANGE_OPENS_WITH,
@@ -222,6 +229,8 @@ describe("un organite sur la lame", () => {
       readonly queued?: number;
       readonly row?: number;
       readonly endsAt?: number;
+      readonly joined?: boolean;
+      readonly col?: number;
     } = {},
   ): string =>
     slot === undefined
@@ -234,12 +243,13 @@ describe("un organite sur la lame", () => {
               queued: more.queued ?? slot.queued,
               endsAt: more.endsAt ?? slot.endsAt,
             },
-            spot: { ...(SPOTS[3] ?? { col: 0, row: 0 }), row: more.row ?? 0 },
+            spot: { col: more.col ?? SPOTS[3]?.col ?? 0, row: more.row ?? 0 },
             now: NOW,
             progress,
             wash,
             timers: true,
             aimed: more.aimed ?? false,
+            joined: more.joined ?? true,
             pace: 0.37,
             picked: false,
             movable: false,
@@ -257,8 +267,10 @@ describe("un organite sur la lame", () => {
     const building = drawn(undefined, 0.5, { endsAt: NOW + 90_000 });
     expect(building).toContain(`data-testid="slot-timer">${formatTimer(90_000, "fr")}<`);
     expect(building).not.toMatch(level);
-    // Le niveau reste dit à voix haute.
-    expect(building).toContain(`aria-label="Mitochondrie, niveau ${String(slot.level)}"`);
+    // Le niveau reste dit à voix haute, et le temps qui reste.
+    expect(building).toContain(
+      `aria-label="Mitochondrie, niveau ${String(slot.level)}, fini dans ${formatTimer(90_000, "fr")}"`,
+    );
     const resting = drawn(undefined, null);
     expect(resting).toMatch(level);
     expect(resting).not.toContain("slot-timer");
@@ -299,6 +311,40 @@ describe("un organite sur la lame", () => {
     expect(markup).toContain(", 2 en file");
     expect(drawn(undefined, null)).not.toContain("slide-queued");
     expect(drawn(undefined, null)).not.toContain("en file");
+  });
+
+  it("en chantier, le minuteur et la file ne font qu'une pastille : « 12 min · », l'icône de la file, leur nombre (propriétaire, 21/12/2026, « Oui », ADR 0152, décision 15)", () => {
+    const left = formatTimer(90_000, "fr");
+    const markup = drawn(undefined, 0.5, { endsAt: NOW + 90_000, queued: 2 });
+    expect(markup).toMatch(
+      new RegExp(
+        `class="slot-mark slot-mark-joined slide-joined"[^>]*><span data-testid="slot-timer">${left}</span>` +
+          `<span class="slot-mark-dot">·</span><span class="slot-mark-in-queue"[^>]*data-testid="slot-queue-mitochondrion">` +
+          `<svg[^>]*data-icon="queue"[\\s\\S]*?</svg>2</span></span>`,
+      ),
+    );
+    expect(markup).not.toContain("slide-queued");
+    expect(markup).not.toContain("slide-timer");
+    expect(markup).toMatch(/class="slide-organelle[^"]*is-joined/);
+    // L'organite dit toujours, à voix haute, le temps qui reste et les chantiers en file.
+    expect(markup).toContain(`fini dans ${left}, 2 en file"`);
+    // Là où la file d'un voisin occupe l'eau, les deux pastilles d'avant.
+    const apart = drawn(undefined, 0.5, { endsAt: NOW + 90_000, queued: 2, joined: false });
+    expect(apart).toContain("slide-queued");
+    expect(apart).toContain('data-testid="slot-timer"');
+    expect(apart).not.toContain("slide-joined");
+    expect(apart).not.toContain("is-joined");
+    // Sans file, le minuteur seul.
+    expect(drawn(undefined, 0.5, { endsAt: NOW + 90_000 })).not.toContain("slide-joined");
+  });
+
+  it("à côté d'une colonne, la pastille réunie se range en hauteur (la classe du rendu)", () => {
+    expect(drawn(undefined, 0.5, { endsAt: NOW + 90_000, queued: 1, col: 0, row: 2 })).toMatch(
+      /class="slide-organelle[^"]*is-beside/,
+    );
+    expect(drawn(undefined, 0.5, { endsAt: NOW + 90_000, queued: 1, row: 0 })).not.toContain(
+      "is-beside",
+    );
   });
 
   it("le chantier vivant : la part faite du minuteur encre la gravure", () => {
@@ -552,13 +598,16 @@ describe("la file sur la lame ne touche jamais un voisin (T1-322, F-10)", () => 
   /** L'écart entre deux rectangles ; négatif s'ils se chevauchent. */
   const apart = (a: Box, b: Box): number =>
     Math.max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3]);
-  /** L'écart entre une pastille (aux bouts ronds) et l'anneau d'une case. */
-  const fromRing = (box: Box, spot: Spot): number => {
-    const r = (box[3] - box[1]) / 2;
+  /**
+   * L'écart entre une pastille et l'anneau d'une case : aux bouts ronds par défaut, ou aux coins
+   * arrondis de ce rayon.
+   */
+  const fromRing = (box: Box, spot: Spot, round = (box[3] - box[1]) / 2): number => {
     const cx = (spot.col + 0.5) * CASE;
     const cy = (spot.row + 0.5) * CASE;
-    const x = Math.max(box[0] + r, Math.min(cx, box[2] - r));
-    return Math.hypot(cx - x, cy - (box[1] + box[3]) / 2) - r - CASE / 2;
+    const x = Math.max(box[0] + round, Math.min(cx, box[2] - round));
+    const y = Math.max(box[1] + round, Math.min(cy, box[3] - round));
+    return Math.hypot(cx - x, cy - y) - round - CASE / 2;
   };
   /** L'écart entre un rectangle et une pastille aux bouts ronds, posée à plat. */
   const fromPill = (box: Box, pill: Box): number => {
@@ -660,6 +709,64 @@ describe("la file sur la lame ne touche jamais un voisin (T1-322, F-10)", () => 
       // L'une sur l'autre, du côté de la cellule : un cran d'écart, sans se couvrir.
       expect(apart(file, clock), JSON.stringify(spot)).toBeGreaterThanOrEqual(STEP);
     }
+  });
+
+  /*
+   * En chantier, le minuteur et la file ne font qu'une pastille (propriétaire, 21/12/2026, « Oui »,
+   * ADR 0152, décision 15). Sous une rangée, en long : « 12 min », le point, l'icône de 20 px, le
+   * chiffre. À côté d'une colonne, en hauteur : le minuteur dessus, la file dessous, les coins
+   * arrondis de `--radius`.
+   */
+  const JOINED_ROW = { w: 1 + STEP + 6 * DIGIT + DIGIT + 20 + DIGIT + STEP + 1, h: 22, r: 11 };
+  const JOINED_SIDE = { w: 1 + STEP + 6 * DIGIT + STEP + 1, h: 1 + STEP + 12 + 20 + 1, r: 12 };
+  const besideAt = (spot: Spot): boolean => value("var(--beside)", spot, CASE) === 1;
+  const joined = (spot: Spot): { readonly box: Box; readonly round: number } => {
+    const side = besideAt(spot);
+    const size = side ? JOINED_SIDE : JOINED_ROW;
+    const pick = (name: string): string =>
+      (side ? rule(".slide-organelle.is-beside .slide-joined", name) : "") ||
+      rule(".slide-joined", name);
+    const [dx, dy] = translateOf(pick("translate"));
+    const x = value(pick("left"), spot, CASE) + value(dx, spot, size.w);
+    const y = value(pick("top"), spot, CASE) + value(dy, spot, size.h);
+    return { box: moved([x, y, x + size.w, y + size.h], spot), round: size.r };
+  };
+  const same = (a: Spot, b: Spot): boolean => a.col === b.col && a.row === b.row;
+
+  it("en chantier, minuteur et file réunis : ni un anneau, ni un niveau, ni la file d'un voisin, ni le bord de la lame (ADR 0152, décision 15)", () => {
+    for (const spot of SPOTS) {
+      const { box, round } = joined(spot);
+      const here = JSON.stringify(spot);
+      expect(box.every(Number.isFinite), here).toBe(true);
+      expect(box[0], here).toBeGreaterThanOrEqual(-MARGIN);
+      expect(box[1], here).toBeGreaterThanOrEqual(-MARGIN);
+      expect(box[2], here).toBeLessThanOrEqual(SLIDE_SIZE * CASE + MARGIN);
+      expect(box[3], here).toBeLessThanOrEqual(SLIDE_SIZE * CASE + MARGIN);
+      // Le dessin de l'organite reste libre.
+      expect(fromRing(box, spot, round), here).toBeGreaterThanOrEqual(0);
+      for (const other of SPOTS) {
+        if (same(other, spot)) continue;
+        const also = `${here} / ${JSON.stringify(other)}`;
+        expect(fromRing(box, other, round), also).toBeGreaterThanOrEqual(2);
+        expect(apart(box, moved(level, other)), also).toBeGreaterThanOrEqual(2);
+        // Un voisin dont la file attend là où la pastille se poserait : elle se sépare en deux.
+        if (crowding(spot).some((near) => same(near, other))) continue;
+        expect(apart(box, moved(queue(other, false), other)), also).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+
+  it("elle ne se sépare que pour un voisin dont la file la toucherait vraiment", () => {
+    for (const spot of SPOTS)
+      for (const near of crowding(spot))
+        expect(
+          apart(joined(spot).box, moved(queue(near, false), near)),
+          `${JSON.stringify(spot)} / ${JSON.stringify(near)}`,
+        ).toBeLessThan(2);
+  });
+
+  it("la pastille se range en hauteur là où la feuille la met à côté de l'organite", () => {
+    for (const spot of SPOTS) expect(isBeside(spot), JSON.stringify(spot)).toBe(besideAt(spot));
   });
 
   it("le niveau perd sa pastille : un chiffre détouré, d'un trait net, sans halo (G-06, G-30)", () => {

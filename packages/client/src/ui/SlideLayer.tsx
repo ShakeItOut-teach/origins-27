@@ -1,7 +1,7 @@
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import type { SlotLook } from "../game/cellSlots";
-import { SPOTS, arrowSpot, slideTouch } from "../game/slideLayout";
+import { SPOTS, arrowSpot, crowding, slideTouch } from "../game/slideLayout";
 import type { Movable } from "../game/slideLayout";
 import type { SlideLook } from "../game/slideLook";
 import { buildProgress } from "../game/slideSteps";
@@ -42,35 +42,47 @@ export interface SlideLayerProps {
 export function SlideLayer(props: SlideLayerProps) {
   const { state, lang, layout, look, choosing, picked } = props;
   const timers = isVisible("constructionTimer", state.tier);
-  return props.slots.map((slot, rank) => (
-    <SlideOrganelle
-      key={slot.id}
-      lang={lang}
-      slot={slot}
-      spot={SPOTS[layout[slot.id]] ?? { col: 0, row: 0 }}
-      now={state.now}
-      progress={buildProgress(state, slot.id)}
-      wash={look.wash[slot.id]}
-      timers={timers}
-      aimed={props.aimed === slot.id}
-      // Chacun flotte à son rythme : un pas d'un tiers de souffle d'un organite au suivant.
-      pace={(rank * 0.37) % 1}
-      picked={choosing && picked === slot.id}
-      movable={props.movable}
-      drag={props.drag?.id === slot.id ? props.drag : null}
-      handlers={props.bind(slot.id)}
-      lifting={props.lifting}
-      onClick={() => {
-        const touch = slideTouch(choosing, picked, slot.id);
-        if (touch.kind === "open") props.onPick(touch.id);
-        else props.onChoose(touch.id);
-      }}
-      onKeyDown={(event) => {
-        const spot = arrowSpot(event.key, props.movable, slot.id, layout);
-        if (spot === null) return;
-        event.preventDefault();
-        props.onMove(slot.id, spot);
-      }}
-    />
-  ));
+  // Les cases dont la file attend : la pastille d'un chantier voisin ne s'y pose pas (ADR 0152).
+  const waiting = props.slots
+    .filter((slot) => slot.queued > 0)
+    .map((slot) => SPOTS[layout[slot.id]])
+    .filter((spot) => spot !== undefined);
+  return props.slots.map((slot, rank) => {
+    const spot = SPOTS[layout[slot.id]] ?? { col: 0, row: 0 };
+    const crowded = crowding(spot).some((near) =>
+      waiting.some((one) => one.col === near.col && one.row === near.row),
+    );
+    return (
+      <SlideOrganelle
+        key={slot.id}
+        lang={lang}
+        slot={slot}
+        spot={spot}
+        joined={!crowded}
+        now={state.now}
+        progress={buildProgress(state, slot.id)}
+        wash={look.wash[slot.id]}
+        timers={timers}
+        aimed={props.aimed === slot.id}
+        // Chacun flotte à son rythme : un pas d'un tiers de souffle d'un organite au suivant.
+        pace={(rank * 0.37) % 1}
+        picked={choosing && picked === slot.id}
+        movable={props.movable}
+        drag={props.drag?.id === slot.id ? props.drag : null}
+        handlers={props.bind(slot.id)}
+        lifting={props.lifting}
+        onClick={() => {
+          const touch = slideTouch(choosing, picked, slot.id);
+          if (touch.kind === "open") props.onPick(touch.id);
+          else props.onChoose(touch.id);
+        }}
+        onKeyDown={(event) => {
+          const spot = arrowSpot(event.key, props.movable, slot.id, layout);
+          if (spot === null) return;
+          event.preventDefault();
+          props.onMove(slot.id, spot);
+        }}
+      />
+    );
+  });
 }
