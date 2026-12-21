@@ -3,7 +3,7 @@ import type { PlayerState } from "@o27/core";
 import { EVOLUTION_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { line } from "./facts";
-import { costLineIcons, evolutionPriceIcons, rankPriceIcons } from "./priceIcons";
+import { costLineIcons, evolutionPriceIcons, rankPriceIcons, shownResources } from "./priceIcons";
 import { evolutionBlockReason } from "./researchTree";
 
 /**
@@ -24,7 +24,7 @@ function player(more: Partial<PlayerState> = {}): PlayerState {
 }
 
 describe("les icônes d'un prix", () => {
-  it("toutes les ressources, ou seulement celles à payer, puis le chronomètre", () => {
+  it("toutes les ressources, ou seulement celles à payer (une seule règle), puis le chronomètre", () => {
     const cost = { sugar: 5 * MICRO, bricks: 0, proteins: 2 * MICRO };
     expect(costLineIcons(cost, true)).toEqual([
       line("sugar"),
@@ -32,7 +32,9 @@ describe("les icônes d'un prix", () => {
       line("proteins"),
       line("time"),
     ]);
-    expect(costLineIcons(cost, false, true)).toEqual([line("sugar"), line("proteins")]);
+    expect(costLineIcons(cost, false)).toEqual([line("sugar"), line("bricks"), line("proteins")]);
+    expect(shownResources(cost, true)).toEqual(["sugar", "proteins"]);
+    expect(shownResources(cost)).toEqual(["sugar", "bricks", "proteins"]);
   });
 
   it("une évolution : son prix et sa durée seulement si sa fiche les montre", () => {

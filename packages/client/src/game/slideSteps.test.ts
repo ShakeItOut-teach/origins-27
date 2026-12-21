@@ -1,4 +1,4 @@
-import { MICRO, applyOrder, createPlayer, levelDuration } from "@o27/core";
+import { MICRO, applyOrder, createPlayer, levelDuration, plannedLevel } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -48,12 +48,9 @@ describe("le prochain pas : une seule carte, l'amélioration utile", () => {
     const step = nextStep(state);
     expect(step).not.toBeNull();
     if (step === null) return;
-    const type = state.organelles[step.id] === 0 ? "build" : "upgrade";
-    expect(applyOrder(state, { type, organelle: step.id }, state.now).ok).toBe(true);
+    expect(canStep(state, step.id)).toBe(true);
     for (const id of ORGANELLE_IDS) {
-      if (!isOrganelleOpen(id, state.tier)) continue;
-      const kind = state.organelles[id] === 0 ? "build" : "upgrade";
-      if (applyOrder(state, { type: kind, organelle: id }, state.now).ok) {
+      if (canStep(state, id)) {
         expect(state.organelles[id]).toBeGreaterThanOrEqual(step.toLevel - 1);
       }
     }
@@ -80,7 +77,7 @@ describe("canStep : ce que le moteur accepterait maintenant", () => {
     for (const rich of [true, false]) {
       const state = player(4, rich);
       for (const id of ORGANELLE_IDS) {
-        const type = state.organelles[id] === 0 ? "build" : "upgrade";
+        const type = plannedLevel(state, id) === 0 ? "build" : "upgrade";
         const engine =
           isOrganelleOpen(id, state.tier) &&
           applyOrder(state, { type, organelle: id }, state.now).ok;
@@ -89,5 +86,23 @@ describe("canStep : ce que le moteur accepterait maintenant", () => {
     }
     expect(ORGANELLE_IDS.some((id) => canStep(player(4), id))).toBe(true);
     expect(ORGANELLE_IDS.some((id) => canStep(player(0), id))).toBe(false);
+  });
+
+  it("un organite pas encore bâti dont le premier chantier est en cours : « Améliorer » reste possible", () => {
+    // Le noyau assez haut pour que le niveau 2 ne soit pas plafonné par lui.
+    const base = player(4);
+    const state = { ...base, organelles: { ...base.organelles, nucleus: 6 } };
+    const id = ORGANELLE_IDS.find(
+      (key) => isOrganelleOpen(key, state.tier) && state.organelles[key] === 0,
+    );
+    expect(id).toBeDefined();
+    if (id === undefined) return;
+    const started = applyOrder(state, { type: "build", organelle: id }, state.now);
+    expect(started.ok).toBe(true);
+    if (!started.ok) return;
+    expect(started.state.organelles[id]).toBe(0);
+    expect(plannedLevel(started.state, id)).toBe(1);
+    expect(canStep(started.state, id)).toBe(true);
+    expect(applyOrder(started.state, { type: "build", organelle: id }, state.now).ok).toBe(false);
   });
 });

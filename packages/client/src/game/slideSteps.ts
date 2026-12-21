@@ -32,11 +32,12 @@ export interface NextStep {
 
 /**
  * Le moteur accepterait-il de bâtir ou de monter cet organite maintenant (payé, ouvert, une place
- * dans la file) ?
+ * dans la file) ? « Bâtir » seulement s'il n'est ni bâti ni en chantier, comme la fiche et le
+ * moteur : un premier chantier en cours ou en file se poursuit par « Améliorer ».
  */
 export function canStep(state: PlayerState, id: OrganelleId): boolean {
   if (!isOrganelleOpen(id, state.tier)) return false;
-  const type = state.organelles[id] === 0 ? "build" : "upgrade";
+  const type = plannedLevel(state, id) === 0 ? "build" : "upgrade";
   return applyOrder(state, { type, organelle: id }, state.now).ok;
 }
 

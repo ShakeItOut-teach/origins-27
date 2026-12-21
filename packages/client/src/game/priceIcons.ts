@@ -11,14 +11,23 @@ import type { FactIcon } from "./facts";
 import { evolutionBlockReason } from "./researchTree";
 import type { Lang } from "./text";
 
-/** Dans l'ordre de `CostLine` : toutes les ressources (ou celles à payer), puis la durée. */
+/**
+ * Les ressources qu'une ligne de prix montre, dans l'ordre : toutes, ou seulement celles à payer
+ * (`paidOnly`, une greffe de gène). Le seul endroit où ce choix s'écrit, pour la ligne et sa légende.
+ */
+export function shownResources(
+  cost: Readonly<Record<ResourceId, number>>,
+  paidOnly = false,
+): readonly ResourceId[] {
+  return paidOnly ? RESOURCE_IDS.filter((id) => cost[id] > 0) : RESOURCE_IDS;
+}
+
+/** Dans l'ordre de `CostLine` : les ressources montrées, puis la durée. */
 export function costLineIcons(
   cost: Readonly<Record<ResourceId, number>>,
   withTime: boolean,
-  paidOnly = false,
 ): FactIcon[] {
-  const shown = paidOnly ? RESOURCE_IDS.filter((id) => cost[id] > 0) : RESOURCE_IDS;
-  return [...shown.map((id) => line(id)), ...(withTime ? [line("time")] : [])];
+  return [...shownResources(cost).map((id) => line(id)), ...(withTime ? [line("time")] : [])];
 }
 
 /** Le prix d'une évolution, quand sa fiche le montre (rien ne la bloque). */

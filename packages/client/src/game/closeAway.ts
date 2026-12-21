@@ -8,8 +8,10 @@ export interface Surroundings {
 }
 
 /**
- * Ferme un menu quand le doigt touche ailleurs que dessus, quand la page défile ou change de
- * taille. `inside` dit si le doigt est sur le menu. Rend de quoi retirer les écouteurs.
+ * Ferme un menu quand le doigt touche ailleurs que dessus, quand la page ou un élément qui défile
+ * en elle (la coupe, à la molette) défile, ou quand la fenêtre change de taille. Le défilement
+ * s'écoute sur la page, en capture : celui d'un élément intérieur ne remonte pas jusqu'à la
+ * fenêtre. `inside` dit si le doigt est sur le menu. Rend de quoi retirer les écouteurs.
  */
 export function closeAway(
   around: Surroundings,
@@ -20,11 +22,11 @@ export function closeAway(
     if (!inside(event.target)) close();
   };
   around.page.addEventListener("pointerdown", away, true);
-  around.screen.addEventListener("scroll", close, { passive: true });
+  around.page.addEventListener("scroll", close, { capture: true, passive: true });
   around.screen.addEventListener("resize", close);
   return () => {
     around.page.removeEventListener("pointerdown", away, true);
-    around.screen.removeEventListener("scroll", close);
+    around.page.removeEventListener("scroll", close, true);
     around.screen.removeEventListener("resize", close);
   };
 }

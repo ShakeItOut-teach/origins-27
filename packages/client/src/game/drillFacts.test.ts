@@ -5,13 +5,15 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { DrillPanel } from "../ui/DrillPanel";
-import { drillFact, drillLegend } from "./drillFacts";
+import { drillFact, drillLegend, drillPriceShown } from "./drillFacts";
 import { factIcons, legendOf, line } from "./facts";
 import { rankPriceIcons } from "./priceIcons";
+import { STAT_ICONS } from "./statFacts";
 
 /**
- * Les pouvoirs militaires en icônes et en chiffres (G-60) : l'icône de ce que le pouvoir change,
- * son chiffre, puis le double chevron et le chiffre du niveau suivant ; la phrase à voix haute.
+ * Les pouvoirs militaires en icônes et en chiffres (G-60) : les icônes de ce que le pouvoir change,
+ * les mêmes que pour une évolution (G-04), son chiffre, puis le chevron « ensuite » et le chiffre
+ * du niveau suivant ; la phrase à voix haute.
  */
 const NOW = Date.UTC(2026, 11, 7, 9, 0);
 
@@ -27,34 +29,40 @@ function player(drills: Partial<PlayerState["drills"]> = {}): PlayerState {
 }
 
 describe("un pouvoir militaire en icônes (G-60)", () => {
-  it("chaque pouvoir a son icône, une seule par sens", () => {
-    const icons = DRILL_IDS.map((id) => drillFact(player(), "fr", id).parts[0]?.icon);
-    expect(icons).toEqual([
-      { kind: "line", name: "attack" },
-      { kind: "line", name: "defense" },
-      { kind: "line", name: "fallen" },
-      { kind: "line", name: "time" },
-    ]);
+  it("chaque pouvoir a les icônes de son effet, celles d'une évolution au même effet (G-04)", () => {
+    for (const id of DRILL_IDS) {
+      const stat = BALANCE.drills.powers[id].stat;
+      const icons = drillFact(player(), "fr", id)
+        .parts.filter((part) => part.text === undefined)
+        .map((part) => part.icon);
+      expect(icons).toEqual(STAT_ICONS[stat].map((name) => line(name)));
+    }
+    // La durée des naissances : les cellules, puis le chronomètre, comme partout.
+    const haste = drillFact(player(), "fr", "haste").parts.map((part) => part.icon);
+    expect(haste.slice(0, 2)).toEqual([line("cells"), line("time")]);
   });
 
   it("ce qu'il donne, puis le niveau suivant derrière le double chevron ; la phrase à voix haute", () => {
     const fact = drillFact(player({ fury: 2 }), "fr", "fury");
     expect(fact.label).toMatch(/^Attaque\s:\s\+4\s%\s→\s\+6\s%$/u);
-    expect(fact.parts.map((part) => part.text?.replace(/\s/gu, " "))).toEqual(["+4 %", "+6 %"]);
-    expect(fact.parts[1]?.icon).toEqual({ kind: "line", name: "levelUp" });
+    const numbers = fact.parts.filter((part) => part.text !== undefined);
+    expect(numbers.map((part) => part.text?.replace(/\s/gu, " "))).toEqual(["+4 %", "+6 %"]);
+    expect(numbers[1]?.icon).toEqual(line("next"));
   });
 
   it("au plus haut niveau, un seul chiffre", () => {
     const top = player({ fury: BALANCE.drills.maxLevel });
-    expect(drillFact(top, "fr", "fury").parts).toHaveLength(1);
+    const parts = drillFact(top, "fr", "fury").parts;
+    expect(parts.filter((part) => part.text !== undefined)).toHaveLength(1);
+    expect(parts.map((part) => part.icon)).not.toContainEqual(line("next"));
   });
 
   it("la légende : l'icône du pouvoir, le chevron s'il y a un niveau suivant, le prix", () => {
     const ids = drillLegend(player({ fury: 2 }), "fr", "fury").map((entry) => entry.id);
     expect(ids).toContain("attack");
-    expect(ids).toContain("levelUp");
+    expect(ids).toContain("next");
     expect(new Set(ids).size).toBe(ids.length);
-    expect(drillLegend(player(), "fr", "guard").map((entry) => entry.id)).not.toContain("levelUp");
+    expect(drillLegend(player(), "fr", "guard").map((entry) => entry.id)).not.toContain("next");
   });
 
   it("le prix n'est nommé que montré ; le chronomètre du rang suivant, plus bas, l'est aussi", () => {
@@ -63,13 +71,23 @@ describe("un pouvoir militaire en icônes (G-60)", () => {
     expect(rank.at(-1)).toEqual(line("time"));
     const ids = drillLegend(base, "fr", "fury").map((entry) => entry.id);
     expect(ids).toEqual(expect.arrayContaining(["sugar", "bricks", "proteins", "time"]));
-    // Sans Réticulum, la fiche du pouvoir cache son prix : la légende ne le nomme pas.
-    const bare = { ...base, organelles: { ...base.organelles, reticulum: 0 } };
-    const shown = legendOf("fr", [
-      ...factIcons([drillFact(bare, "fr", "fury")]),
-      ...rankPriceIcons(bare),
-    ]);
-    expect(drillLegend(bare, "fr", "fury")).toEqual(shown);
+  });
+
+  it("sans Réticulum, la fiche cache le prix du pouvoir : la légende ne le nomme pas", () => {
+    // Un rang en cours : le prix du rang suivant n'est pas montré non plus, rien ne nomme le sucre.
+    const busy = { ...player({ fury: 2 }), rankResearch: { rank: 2, endsAt: NOW + 60_000 } };
+    expect(rankPriceIcons(busy)).toEqual([]);
+    expect(drillPriceShown(busy, "fury")).toBe(true);
+    const priced = drillLegend(busy, "fr", "fury").map((entry) => entry.id);
+    expect(priced).toEqual(expect.arrayContaining(["sugar", "bricks", "proteins"]));
+    const bare = { ...busy, organelles: { ...busy.organelles, reticulum: 0 } };
+    expect(drillPriceShown(bare, "fury")).toBe(false);
+    const ids = drillLegend(bare, "fr", "fury").map((entry) => entry.id);
+    expect(ids).not.toContain("sugar");
+    expect(ids).not.toContain("bricks");
+    expect(drillLegend(bare, "fr", "fury")).toEqual(
+      legendOf("fr", factIcons([drillFact(bare, "fr", "fury")])),
+    );
   });
 
   it("l'écran : l'effet sans phrase, un « ? » fermé", () => {
