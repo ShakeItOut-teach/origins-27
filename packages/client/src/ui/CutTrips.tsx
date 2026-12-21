@@ -7,6 +7,7 @@ import type { IconLine } from "../game/cutText";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 import { ResourceIcon, TroopIcon } from "./icons";
+import "./CutTrips.css";
 
 /**
  * Les sorties en route sur la coupe (ADR 0143) : le chemin en pointillé de la cellule à sa cible,

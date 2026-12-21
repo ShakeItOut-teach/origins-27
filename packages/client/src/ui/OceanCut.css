@@ -63,17 +63,32 @@
   height: 100%;
 }
 
+/* Le nom des zones : un calque au-dessus des cibles, à la place de chaque zone, qui ne prend aucun
+   toucher. */
+.cut-band-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 7;
+  overflow: clip;
+  pointer-events: none;
+}
+
+/* Son nom et sa profondeur, sur une étiquette sombre (ADR 0143). */
 .cut-band-name {
   position: absolute;
   /* Sous la légende, qui reste en haut à gauche. */
   top: calc(var(--touch) + var(--space-4));
   left: var(--space-3);
-  z-index: 3;
   display: grid;
+  gap: var(--space-1);
   margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  background: var(--cut-pill);
   color: var(--text);
-  font: 600 var(--font-size-1) / 1.3 var(--font-caps);
-  letter-spacing: 0.18em;
+  font: 600 var(--font-size-1) / 1 var(--font-caps);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -91,7 +106,7 @@
   transform: translateX(-50%);
   color: var(--text-soft);
   font: 600 var(--font-size-1) var(--font-caps);
-  letter-spacing: 0.24em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -118,7 +133,6 @@
 .cut-target,
 .cut-you-cell {
   position: absolute;
-  z-index: 4;
   display: grid;
   justify-items: center;
   gap: var(--space-1);
@@ -128,8 +142,12 @@
   border: 0;
   background: none;
   color: var(--text);
-  transform: translate(-50%, -38px);
   cursor: pointer;
+}
+
+.cut-target {
+  z-index: 4;
+  transform: translate(-50%, -38px);
 }
 
 .cut-target.is-pve {
@@ -147,15 +165,22 @@
   --cut-side-text: var(--ally-text);
 }
 
-/* L'icône du camp double sa couleur (G-57) : dans l'étiquette, et au coin de l'anneau plus loin. */
+/* L'icône du camp double sa couleur (G-57) : dans l'étiquette, et au coin de l'anneau plus loin ;
+   à l'autre coin, celle du repos (G-07) ; au bas, le niveau d'un prédateur (G-06). */
 .cut-side-icon {
   color: var(--cut-side-text);
 }
 
+.cut-ring-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 .cut-side-mark {
   position: absolute;
-  top: -6px;
-  right: -10px;
+  top: calc(-1 * var(--space-2));
+  right: calc(-1 * var(--space-2));
   display: grid;
   place-items: center;
   width: 24px;
@@ -163,6 +188,19 @@
   border-radius: 50%;
   background: var(--cut-pill);
   color: var(--cut-side-text);
+}
+
+.cut-side-mark.is-rest {
+  right: auto;
+  left: calc(-1 * var(--space-2));
+  color: var(--text-soft);
+}
+
+.cut-ring-marks .cut-level {
+  position: absolute;
+  right: calc(-1 * var(--space-2));
+  bottom: calc(-1 * var(--space-1));
+  background: var(--cut-pill);
 }
 
 .cut-ring {
@@ -206,7 +244,7 @@
   background: var(--cut-pill);
   font-size: var(--font-size-2);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.35;
   white-space: nowrap;
 }
 
@@ -220,9 +258,13 @@
   font: 500 var(--font-size-1) var(--font-number);
 }
 
+/* Le niveau d'un prédateur : une étiquette en pilule, le chiffre en Plex Mono (G-06). */
 .cut-level {
-  font: 600 var(--font-size-1) var(--font-number);
-  color: var(--text-soft);
+  padding: 0 var(--space-2);
+  border: var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--gold);
+  font: 500 var(--font-size-1) / 1.35 var(--font-number);
 }
 
 /* La pastille : sa forme double sa couleur (G-57). Le monde, un rond ; un autre joueur, un
@@ -248,12 +290,20 @@
 }
 
 .cut-dot.is-you {
-  padding: 2px;
+  position: relative;
   border: 1.5px solid var(--signature);
-  background: var(--signature) content-box;
+  background: none;
 }
 
-/* Votre cellule : la cellule en petit, dans l'anneau signature. */
+.cut-dot.is-you::after {
+  content: "";
+  position: absolute;
+  inset: 20%;
+  border-radius: 50%;
+  background: var(--signature);
+}
+
+/* Votre cellule : la cellule en petit, dans l'anneau signature, devant les cibles. */
 .cut-you-cell {
   z-index: 5;
   transform: translate(-50%, -52px);
@@ -263,7 +313,7 @@
   display: grid;
   width: 104px;
   height: 104px;
-  padding: 3px;
+  padding: var(--space-1);
   border-radius: 50%;
   background: var(--signature);
 }
@@ -338,14 +388,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: var(--space-1);
   min-width: 28px;
   height: 18px;
-  padding: 0 5px;
+  padding: 0 var(--space-1);
   border-radius: var(--radius-pill);
   background: var(--cut-pill);
   color: var(--text);
-  font: 600 var(--font-size-1) / 1 var(--font-number);
+  font: 500 var(--font-size-1) / 1 var(--font-number);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -376,7 +426,7 @@
   z-index: 2;
   color: var(--pve-text);
   font: 600 var(--font-size-1) var(--font-caps);
-  letter-spacing: 0.18em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   white-space: nowrap;
   transform: translate(-50%, -50%);
@@ -409,41 +459,6 @@
   border-radius: var(--radius-pill);
   background: var(--cut-pill);
   color: var(--text);
-  font: 600 var(--font-size-1) var(--font-number);
+  font: 500 var(--font-size-1) var(--font-number);
   white-space: nowrap;
-}
-
-/* Une sortie en route : le chemin en pointillé, le groupe, son minuteur. */
-.cut-trip-line {
-  position: absolute;
-  z-index: 3;
-  height: 0;
-  border-top: 3px dotted var(--coral);
-  transform-origin: 0 50%;
-  pointer-events: none;
-}
-
-.cut-trip.is-back .cut-trip-line {
-  border-top-color: var(--gold);
-}
-
-.cut-trip-group,
-.cut-trip-time {
-  position: absolute;
-  z-index: 6;
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  transform: translate(-50%, -100%);
-  pointer-events: none;
-}
-
-.cut-trip-time {
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--cut-pill);
-  color: var(--text);
-  font: 600 var(--font-size-1) var(--font-number);
-  white-space: nowrap;
-  transform: translate(-50%, var(--space-2));
 }

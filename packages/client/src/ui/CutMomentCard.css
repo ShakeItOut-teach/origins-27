@@ -1,11 +1,12 @@
 /* Un moment de la carte (ADR 0143) : la remontée, l'océan qui s'ouvre. */
 .cut-moment {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: var(--space-3);
   width: min(340px, 100%);
   padding: var(--space-5) var(--space-4);
-  border-radius: var(--radius-sheet);
+  border-radius: var(--radius);
   background: var(--panel);
   box-shadow: var(--float);
   color: var(--text);
@@ -19,7 +20,7 @@
 }
 
 .cut-moment h2 {
-  font: 700 var(--font-size-6) var(--font-title);
+  font: 600 var(--font-size-6) / 1.1 var(--font-title);
 }
 
 .cut-moment p {
@@ -31,7 +32,7 @@
   justify-content: center;
   color: var(--accent);
   font: 600 var(--font-size-1) var(--font-caps);
-  letter-spacing: 0.18em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -39,9 +40,16 @@
   display: grid;
   width: 140px;
   height: 140px;
-  padding: 3px;
+  padding: var(--space-1);
   border-radius: 50%;
   background: var(--signature);
+}
+
+/* La croix ronde, en haut à droite (G-17). */
+.cut-moment .glyph-close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
 }
 
 .cut-moment-facts {
