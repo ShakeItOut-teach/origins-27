@@ -20,7 +20,7 @@ import {
   visiblePlaces,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, HEROES, ORGANELLE_IDS, RETIRED_ORGANELLES, UNLOCKS } from "@o27/data";
+import { BALANCE, HEROES, ORGANELLE_IDS, RETIRED_ORGANELLES, elementTier } from "@o27/data";
 import type { Order, TutorialId } from "@o27/data";
 import { genesToChoose } from "./genes";
 
@@ -167,8 +167,7 @@ function countWaits(waits: Waits, state: PlayerState, second: number): void {
 }
 
 /** Le palier qui ouvre la chasse, lu dans la table de déblocage. */
-const HUNT_TIER =
-  UNLOCKS.find((unlock) => unlock.ui.includes("hunt"))?.tier ?? Number.POSITIVE_INFINITY;
+const HUNT_TIER = elementTier("hunt");
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 

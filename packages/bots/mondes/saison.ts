@@ -32,7 +32,7 @@ export const MONDES: readonly World[] = [
 ];
 
 /** Le jour où tous les organites sont au rang 20 ; `undefined` si jamais. */
-const allMaxed = (report: HumanReport): number | undefined =>
+export const allMaxed = (report: HumanReport): number | undefined =>
   report.days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length)?.day;
 
 /** Une saison, et la place prise sur la terre ferme à la fin (0 si jamais). */
@@ -83,4 +83,11 @@ export function seasonDatesIn(world: World): void {
       expect(four.report.milestones["sortie des eaux"]).toBeLessThanOrEqual(27);
     });
   });
+}
+
+/** Les fourchettes de `human.test.ts` dans le monde de `MONDES` qui a cette graine. */
+export function seasonDatesOf(seed: number): void {
+  const world = MONDES.find((entry) => entry.seed === seed);
+  if (world === undefined) throw new Error(`aucun monde de graine ${String(seed)}`);
+  seasonDatesIn(world);
 }

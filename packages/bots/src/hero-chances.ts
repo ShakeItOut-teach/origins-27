@@ -4,19 +4,36 @@
  * des joueurs qui en ont au moins un. Refaire la mesure de l'ADR : `heroChances(400, 172)`
  * (10 coffres d'arrivée et 6 par jour pendant 27 jours). Les Légendaires et les Mythiques d'une
  * saison selon le rythme des coffres (ADR 0139) : `seasonHeroes(400, farmerSchedule(nucleusOn))`.
+ * Les coffres s'ouvrent par l'ordre `openHeroChest`, comme un joueur (règle B-26). Aucun ordre ne
+ * donne de coffres : ils viennent des tâches du jour et du Noyau (`taskHeroChests`,
+ * `nucleusHeroChests` du moteur), d'où `earnHeroChests` pour les ranger.
  */
-import { createPlayer, earnHeroChests, openHeroChests } from "@o27/core";
+import {
+  applyOrder,
+  createPlayer,
+  earnHeroChests,
+  nucleusHeroChests,
+  taskHeroChests,
+} from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
-import { BALANCE, HEROES, HERO_IDS, HERO_RARITIES } from "@o27/data";
+import { BALANCE, HEROES, HERO_IDS, HERO_RARITIES, SEASON_DAYS } from "@o27/data";
 import type { HeroId, HeroRarity } from "@o27/data";
+
+/** Ouvre des coffres par l'ordre du joueur ; `null` si l'ordre est refusé. */
+function openChests(
+  state: PlayerState,
+): { state: PlayerState; events: readonly GameEvent[] } | null {
+  const result = applyOrder(state, { type: "openHeroChest", count: HEROES.openAtOnce }, state.now);
+  return result.ok ? { state: result.state, events: result.events } : null;
+}
 
 /** Les raretés qu'un joueur possède après avoir ouvert ce nombre de coffres. */
 function raritiesAfter(seed: number, chests: number): Set<HeroRarity> {
   const born = createPlayer(seed, 0, 0, { worldSeed: 27, slot: 1 });
   let state: PlayerState = { ...born, heroes: { ...born.heroes, chests } };
   while (state.heroes.chests > 0) {
-    const step = openHeroChests(state, HEROES.openAtOnce);
-    if ("error" in step) break;
+    const step = openChests(state);
+    if (step === null) break;
     state = step.state;
   }
   const owned = Object.keys(state.heroes.owned) as HeroId[];
@@ -48,8 +65,8 @@ export interface ChestRhythm {
 }
 
 /** Les coffres des tâches quand toutes sont faites chaque jour : un chacune, et celui de plus. */
-export const ALL_TASKS_PER_DAY =
-  BALANCE.quests.perDay * HEROES.daily.perQuest + HEROES.daily.allDone;
+const ALL_TASKS = taskHeroChests(BALANCE.quests.perDay, true);
+export const ALL_TASKS_PER_DAY = ALL_TASKS.count;
 
 /**
  * Le joueur qui fait tout : toutes ses tâches chaque jour (le coffre de plus compris), et les
@@ -61,8 +78,8 @@ export function farmerSchedule(nucleusOn: (day: number) => number): ChestRhythm 
     chestsBy: (day) =>
       HEROES.arrivalChests +
       day * ALL_TASKS_PER_DAY +
-      (Math.max(1, nucleusOn(day)) - 1) * HEROES.nucleusChests,
-    bonusPerDay: HEROES.daily.allDone,
+      nucleusHeroChests(Math.max(1, nucleusOn(day)) - 1),
+    bonusPerDay: ALL_TASKS.bonus,
   };
 }
 
@@ -84,8 +101,9 @@ export interface SeasonHeroes {
   readonly firstMythicDay: number | null;
   /**
    * Les Légendaires et Mythiques formés par leurs seules cellules (« essences ») : part des
-   * joueurs (en %), jour médian, et les cellules du plus avancé de chaque rareté en fin de saison
-   * (médiane des joueurs, sur les 100 ou 500 qu'il faut).
+   * joueurs (en %), jour atteint par la moitié des joueurs, et les cellules du plus avancé de
+   * chaque rareté en fin de saison (valeur atteinte par la moitié des joueurs, sur les 100 ou 500
+   * qu'il faut).
    */
   readonly legendaryByEssences: number;
   readonly legendaryByEssencesDay: number | null;
@@ -150,8 +168,8 @@ function playerTop(seed: number, rhythm: ChestRhythm, days: number): PlayerTop {
     const earned = rhythm.chestsBy(day) - rhythm.chestsBy(day - 1);
     state = earnHeroChests(state, earned, 0, Math.min(rhythm.bonusPerDay, earned)).state;
     while (state.heroes.chests > 0) {
-      const step = openHeroChests(state, HEROES.openAtOnce);
-      if ("error" in step) break;
+      const step = openChests(state);
+      if (step === null) break;
       state = step.state;
       tally(top, step.events, day);
     }
@@ -164,16 +182,24 @@ function playerTop(seed: number, rhythm: ChestRhythm, days: number): PlayerTop {
 }
 
 /** Les Légendaires et les Mythiques d'une saison de `days` jours, avec les vrais tirages. */
-export function seasonHeroes(players: number, rhythm: ChestRhythm, days = 27): SeasonHeroes {
+export function seasonHeroes(
+  players: number,
+  rhythm: ChestRhythm,
+  days = SEASON_DAYS,
+): SeasonHeroes {
   const tops = Array.from({ length: players }, (_, i) => playerTop((i + 1) * 7919, rhythm, days));
   const share = (count: number) => Math.round((count * 1000) / players) / 10;
   const mean = (pick: (top: PlayerTop) => number) =>
     Math.round((tops.reduce((sum, top) => sum + pick(top), 0) * 10) / players) / 10;
-  const middle = (values: readonly number[]) =>
+  /**
+   * La valeur basse du milieu, atteinte par au moins la moitié des joueurs : un jour entier,
+   * Infinity compris (ce n'est pas la médiane, qui ferait la moyenne des deux du milieu).
+   */
+  const halfReached = (values: readonly number[]) =>
     [...values].sort((a, b) => a - b)[Math.ceil(players / 2) - 1];
   /** Le jour où la moitié des joueurs y est arrivée ; `null` si moins de la moitié. */
   const medianDay = (pick: (top: PlayerTop) => number) => {
-    const day = middle(tops.map(pick));
+    const day = halfReached(tops.map(pick));
     return day === undefined || day > days ? null : day;
   };
   const reached = (pick: (top: PlayerTop) => number) =>
@@ -188,9 +214,9 @@ export function seasonHeroes(players: number, rhythm: ChestRhythm, days = 27): S
     firstMythicDay: medianDay((top) => top.first.mythic),
     legendaryByEssences: reached((top) => top.byCells.legendary),
     legendaryByEssencesDay: medianDay((top) => top.byCells.legendary),
-    legendaryCellsAtEnd: middle(tops.map((top) => top.cells.legendary)) ?? 0,
+    legendaryCellsAtEnd: halfReached(tops.map((top) => top.cells.legendary)) ?? 0,
     mythicByEssences: reached((top) => top.byCells.mythic),
     mythicByEssencesDay: medianDay((top) => top.byCells.mythic),
-    mythicCellsAtEnd: middle(tops.map((top) => top.cells.mythic)) ?? 0,
+    mythicCellsAtEnd: halfReached(tops.map((top) => top.cells.mythic)) ?? 0,
   };
 }

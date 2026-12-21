@@ -5,6 +5,7 @@
  * mesures d'un côté à l'autre de leur seuil. Les seuils sont les mêmes partout.
  */
 import {
+  DAY_MS,
   advance,
   capacity,
   cellPower,
@@ -17,11 +18,8 @@ import { APEX_LINEAGES, TOURNAMENT } from "@o27/data";
 import type { ApexLineage, Order } from "@o27/data";
 import { simulateHuman } from "./human";
 import type { HumanOptions, HumanReport } from "./human";
-import type { Closing } from "./profiles";
 
-const DAY_MS = 86_400_000;
 const MINUTE_MS = 60_000;
-const SEASON_START = 1_800_000_000_000;
 
 /** La réserve est pleine : le sucre ou les briques à 95 % ou plus. */
 export function storeFull(state: PlayerState): boolean {
@@ -44,7 +42,7 @@ export function reserveWatch(): {
     opened,
     order(_order, _result, before) {
       const opening = before.now - last > 20 * MINUTE_MS;
-      if (opening && before.now >= SEASON_START + 9 * DAY_MS) opened.push(storeFull(before));
+      if (opening && before.now >= before.seasonStart + 9 * DAY_MS) opened.push(storeFull(before));
       last = before.now;
     },
   };
@@ -120,16 +118,6 @@ export function bestLineageWins(frozen: PlayerState): number {
     });
   });
   return Math.max(...wins);
-}
-
-/**
- * Le pilleur finit-il devant le récolteur ? D'abord au rang. Quand les deux finissent au même
- * rang (le plus souvent tous deux premiers : le rang sature et ne départage plus rien), on les
- * départage par la puissance, avec le seuil du test : 25 % de plus (ADR 0145).
- */
-export function raiderAhead(raider: Closing, farmer: Closing): boolean {
-  if (raider.rank !== farmer.rank) return raider.rank < farmer.rank;
-  return raider.power * 100 > farmer.power * 125;
 }
 
 /** La médiane : la valeur du milieu, ou la moyenne des deux du milieu. */

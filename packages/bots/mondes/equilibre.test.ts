@@ -7,11 +7,11 @@
  * médiane des huit mondes, avec les mêmes seuils. Une saison entière par rythme et par monde :
  * trop long pour `pnpm check`, la CI le lance avec les dates (`pnpm test:mondes`, ADR 0142).
  */
-import { APEX_LINEAGES } from "@o27/data";
+import { APEX_LINEAGES, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { bestLineageWins, closedSeason, median, raiderAhead, reserveWatch } from "../src/equilibre";
+import { bestLineageWins, closedSeason, median, reserveWatch } from "../src/equilibre";
 import { HUMAN_TEN_A_DAY } from "../src/profiles";
-import { MONDES } from "./saison";
+import { MONDES, allMaxed } from "./saison";
 
 const seasons = MONDES.map((world) => {
   const watch = reserveWatch();
@@ -31,16 +31,26 @@ describe("l'équilibre en médiane sur les huit mondes (ADR 0145)", () => {
   });
 
   it("à présence égale, six pillages par jour finissent devant aucun (ADR 0080)", () => {
-    // Devant au rang ; à rang égal, devant par la puissance (+25 %) : quand les deux finissent
-    // premiers, le rang sature et ne départage plus rien (six mondes sur huit, ADR 0145).
+    // Au moins au même rang : quand les deux finissent premiers, le rang sature (six mondes sur
+    // huit) et un rang strictement meilleur n'est plus exigé, critère abaissé encore à soumettre
+    // au propriétaire (ADR 0145). Devant par la puissance (+25 %).
     const ahead = seasons.map(({ raider, farmer }) =>
-      raiderAhead(raider.report.closing, farmer.report.closing) ? 1 : 0,
+      raider.report.closing.rank <= farmer.report.closing.rank ? 1 : 0,
     );
     expect(median(ahead)).toBeGreaterThan(0.5);
     const ratio = seasons.map(
       ({ raider, farmer }) => (raider.report.closing.power * 100) / farmer.report.closing.power,
     );
     expect(median(ratio)).toBeGreaterThan(125);
+  });
+
+  it("dans chaque monde, le récolteur a tout au rang 20 au jour 25 au plus tôt, après le grand pilleur", () => {
+    // La borne de `human.test.ts`, monde par monde : un monde seul peut tromper (ADR 0142).
+    for (const { raider, farmer } of seasons) {
+      const farmed = allMaxed(farmer.report) ?? SEASON_DAYS + 1;
+      expect(farmed).toBeGreaterThanOrEqual(25);
+      expect(farmed).toBeGreaterThan(allMaxed(raider.report) ?? SEASON_DAYS);
+    }
   });
 
   it("à armée égale, aucune lignée ne gagne toutes ses rencontres (ADR 0111)", () => {

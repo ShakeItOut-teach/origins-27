@@ -1,19 +1,11 @@
 // Les cibles du tournoi des APEX (ADR 0111 ; plan BP-05), jouées sur les parties des robots figées
 // à la fermeture du monde. Les chiffres sont dans `TOURNAMENT` (packages/data) ; chaque réglage
 // est noté au journal d'équilibrage avec ses mesures sur onze saisons.
-import {
-  APEX_ORGANELLES,
-  advance,
-  seasonEndsAt,
-  simulatedEntries,
-  tournamentEntry,
-  tournamentMeeting,
-} from "@o27/core";
+import { APEX_ORGANELLES, simulatedEntries, tournamentEntry, tournamentMeeting } from "@o27/core";
 import type { PlayerState, TournamentEntry } from "@o27/core";
 import { APEX_LINEAGES, BALANCE, TROOP_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { bestLineageWins, entryOf } from "./equilibre";
-import { simulateHuman } from "./human";
+import { bestLineageWins, closedSeason, entryOf } from "./equilibre";
 import { HUMAN_TEN_A_DAY } from "./profiles";
 import type { HumanProfile } from "./profiles";
 
@@ -29,12 +21,10 @@ interface Visit {
 
 /** Une saison jouée, sa partie figée à la fermeture, et ses connexions après tout au rang 20. */
 function season(profile: HumanProfile): { frozen: PlayerState; visitsAfter: Visit[] } {
-  // Rempli par les rappels du robot : un objet, pour que le compilateur ne le croie pas toujours vide.
-  const closed: { state: PlayerState | null } = { state: null };
   let allAt20: number | null = null;
   const visits: { at: number; useful: boolean }[] = [];
   let last = 0;
-  simulateHuman({
+  const { frozen } = closedSeason({
     ...profile,
     ...WORLD,
     observe: {
@@ -55,13 +45,9 @@ function season(profile: HumanProfile): { frozen: PlayerState; visitsAfter: Visi
           visits[visits.length - 1] = { ...visit, useful: true };
         }
       },
-      dayEnd(state, day) {
-        if (day === profile.days) closed.state = advance(state, seasonEndsAt(state)).state;
-      },
     },
   });
-  if (closed.state === null) throw new Error("saison sans fermeture");
-  return { frozen: closed.state, visitsAfter: visits };
+  return { frozen, visitsAfter: visits };
 }
 
 /** Sa force et sa garde face à un adversaire sans branche, comme dans une rencontre. */

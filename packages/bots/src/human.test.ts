@@ -1,8 +1,8 @@
-import { APEX_ORGANELLES } from "@o27/core";
+import { APEX_ORGANELLES, nucleusHeroChests } from "@o27/core";
 import { BALANCE, EVOLUTION_IDS, HEROES, OrderSchema, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
-import { raiderAhead, reserveWatch } from "./equilibre";
-import { ALL_TASKS_PER_DAY } from "./hero-chances";
+import { reserveWatch } from "./equilibre";
+import { ALL_TASKS_PER_DAY, farmerSchedule, seasonHeroes } from "./hero-chances";
 import { simulateHuman } from "./human";
 import { HUMAN_ABSENT, HUMAN_LATE, HUMAN_TEN_A_DAY, discoveryDay, sessionsOn } from "./profiles";
 
@@ -23,6 +23,8 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
   let amberLevels = false;
   /** Les coffres de héros gagnés sur la saison, d'arrivée compris. */
   let heroChestsEarned = 0;
+  /** Le niveau du Noyau à la fin de chaque jour (le jour 0 : 1, à la naissance). */
+  const nucleusByDay: number[] = [1];
   const report = simulateHuman({
     ...HUMAN_TEN_A_DAY,
     seed: 7,
@@ -38,8 +40,19 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
         heroesAtEnd = [state.heroes.offense, state.heroes.defense];
         amberLevels = Object.values(state.heroes.owned).some((hero) => hero.level > 1);
         heroChestsEarned = state.heroes.opened + state.heroes.chests;
+        nucleusByDay.push(state.organelles.nucleus);
       },
     },
+  });
+  // La réserve pleine se mesure dans le monde médian des neuf mesurés (graine 3, monde 33), joué
+  // ici, au niveau du `describe` comme les autres saisons : hors de la limite de temps d'un test.
+  const watch = reserveWatch();
+  simulateHuman({
+    ...HUMAN_TEN_A_DAY,
+    seed: 3,
+    worldSeed: 33,
+    slot: 12,
+    observe: { order: watch.order },
   });
   const at = (day: number) => {
     const found = report.days.find((entry) => entry.day === day);
@@ -126,14 +139,6 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     // mesure ici dans le monde médian des neuf mondes mesurés (graine 3, monde 33 : 5 sur 180), et
     // la médiane des huit mondes de `packages/bots/mondes` est vérifiée en CI, avec le même
     // seuil (ADR 0145).
-    const watch = reserveWatch();
-    simulateHuman({
-      ...HUMAN_TEN_A_DAY,
-      seed: 3,
-      worldSeed: 33,
-      slot: 12,
-      observe: { order: watch.order },
-    });
     const openedFull = watch.opened;
     expect(openedFull.length).toBeGreaterThan(150);
     const full = openedFull.filter(Boolean).length;
@@ -147,12 +152,12 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
 
   it("il gagne les coffres du Noyau et plusieurs Légendaires garantis (ADR 0139)", () => {
     // Mesuré le 19/12/2026 : 311 coffres sur la saison (109 avant les coffres du Noyau), dont 200
-    // pour les 20 niveaux que gagne son Noyau (jusqu'au 21 de la terre ferme). Le garanti vient tous
-    // les 50 coffres ordinaires.
-    const nucleus = (BALANCE.higherRanks.maxLevel - 1) * HEROES.nucleusChests;
+    // pour les 20 niveaux que gagne son Noyau (du 1 au 21 de la terre ferme). Le garanti vient
+    // tous les 50 coffres ordinaires.
+    const nucleus = nucleusHeroChests(BALANCE.higherRanks.maxLevel);
     expect(heroChestsEarned).toBeGreaterThan(HEROES.arrivalChests + nucleus);
-    // Moins que celui qui fait toutes ses tâches chaque jour, et au moins cinq garantis.
-    const farmer = HEROES.arrivalChests + 27 * ALL_TASKS_PER_DAY + nucleus;
+    // Moins que celui qui fait toutes ses tâches chaque jour de sa saison, et au moins cinq garantis.
+    const farmer = HEROES.arrivalChests + HUMAN_TEN_A_DAY.days * ALL_TASKS_PER_DAY + nucleus;
     expect(heroChestsEarned).toBeLessThan(farmer);
     expect(heroChestsEarned).toBeGreaterThan(
       HEROES.arrivalChests + 5 * HEROES.legendaryGuaranteed.every,
@@ -165,6 +170,60 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     const lastWeek = report.days.slice(-7);
     const troops = lastWeek.reduce((sum, day) => sum + day.troops, 0) / lastWeek.length;
     expect(troops).toBeGreaterThan(50);
+  });
+
+  describe("le joueur qui fait tout : ses tâches chaque jour et les coffres du Noyau (ADR 0139)", () => {
+    // Le Noyau au rythme de cette saison (monde 27, place 4, graine 7), sans la rejouer.
+    const rhythm = farmerSchedule(
+      (day) => nucleusByDay[Math.min(day, nucleusByDay.length - 1)] ?? 1,
+    );
+    const season = seasonHeroes(400, rhythm);
+    const ordinary = season.chests - HEROES.arrivalChests;
+    const guaranteed = Math.floor(ordinary / HEROES.legendaryGuaranteed.every);
+
+    it("il ouvre 10 coffres d'arrivée, 6 par jour et 10 par niveau du Noyau : 372 sur la saison", () => {
+      expect(ALL_TASKS_PER_DAY).toBe(6);
+      expect(nucleusByDay.at(-1)).toBe(21);
+      expect(season.chests).toBe(
+        HEROES.arrivalChests +
+          SEASON_DAYS * ALL_TASKS_PER_DAY +
+          nucleusHeroChests(BALANCE.higherRanks.maxLevel),
+      );
+      expect(season.chests).toBe(372);
+    });
+
+    it("un Légendaire ou un Mythique tous les 50 coffres : sept garantis dans la saison", () => {
+      // « légendaire assuré au 50 ème », « Tous les 50 » (propriétaire, 19/12/2026).
+      expect(guaranteed).toBe(7);
+      expect(season.guaranteedLegendaries + season.guaranteedMythics).toBe(guaranteed);
+      // Un Mythique sur cinq garantis : ces bornes suivent `legendaryGuaranteed.mythicPercent`,
+      // un choix de Claude encore à valider par le propriétaire (ADR 0139).
+      expect(season.guaranteedMythics).toBeGreaterThan(1);
+      expect(season.guaranteedMythics).toBeLessThan(2);
+      expect(season.legendaries + season.mythics).toBeGreaterThanOrEqual(guaranteed);
+    });
+
+    it("le premier vient dès le jour 1 (les cinq premiers niveaux du Noyau), le premier Mythique vers le jour 7", () => {
+      // Mesuré le 19/12/2026 : le Noyau passe du niveau 1 au 6 le premier jour, soit 50 coffres
+      // de plus ; le 50e coffre ordinaire s'ouvre le soir même. À revoir si le propriétaire veut
+      // garder le Légendaire pour plus tard (ADR 0139, risques).
+      expect(season.firstTopDay).toBe(1);
+      expect(season.firstMythicDay).toBeGreaterThanOrEqual(4);
+      expect(season.firstMythicDay).toBeLessThanOrEqual(10);
+    });
+
+    it("les essences seules ne forment presque jamais un Légendaire dans la saison, jamais un Mythique", () => {
+      // Mesuré : 0,8 % des joueurs ; le Légendaire le plus avancé finit vers 56 cellules sur 100,
+      // le Mythique vers 70 sur 500.
+      expect(season.legendaryByEssences).toBeLessThanOrEqual(5);
+      expect(season.legendaryByEssencesDay).toBeNull();
+      expect(season.mythicByEssences).toBe(0);
+      expect(season.mythicByEssencesDay).toBeNull();
+      expect(season.legendaryCellsAtEnd).toBeGreaterThan(30);
+      expect(season.legendaryCellsAtEnd).toBeLessThan(HEROES.rarities.legendary.cells);
+      expect(season.mythicCellsAtEnd).toBeGreaterThan(30);
+      expect(season.mythicCellsAtEnd).toBeLessThan(HEROES.rarities.mythic.cells / 2);
+    });
   });
 });
 
@@ -223,9 +282,10 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
   const farmer = simulateHuman({ ...HUMAN_TEN_A_DAY, ...world, raidsPerDay: 0 });
 
   it("à présence égale, six pillages par jour finissent devant aucun", () => {
-    // Devant au rang ; à rang égal (le rang sature quand les deux finissent premiers), devant
-    // par la puissance, avec le seuil ci-dessous (ADR 0145).
-    expect(raiderAhead(raider.closing, farmer.closing)).toBe(true);
+    // Au moins au même rang : à rang égal (le rang sature quand les deux finissent premiers), un
+    // rang strictement meilleur n'est plus exigé, c'est un critère abaissé, encore à soumettre au
+    // propriétaire (ADR 0145). Devant par la puissance, avec le seuil ci-dessous.
+    expect(raider.closing.rank).toBeLessThanOrEqual(farmer.closing.rank);
     // Avant RA-03 : 8 % de puissance de plus que le récolteur ; après : 36 %.
     expect(raider.closing.power * 100).toBeGreaterThan(farmer.closing.power * 125);
   });
@@ -241,7 +301,8 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
     // Jusqu'au jour 24 : « Oui j'accepte » (propriétaire, 20/12/2026).
     expect(done(raider.days)).toBeLessThanOrEqual(24);
     // Le récolteur n'y arrivait jamais ; avec les coffres et les recherches, aux jours 25 et 26
-    // (ou jamais), toujours après le pilleur.
+    // (ou jamais), toujours après le pilleur. Cette borne est une lecture de Claude, pas une
+    // décision du propriétaire : elle est dans « Ce qui reste à dire au propriétaire » (ADR 0145).
     const farmed = done(farmer.days) ?? SEASON_DAYS + 1;
     expect(farmed).toBeGreaterThanOrEqual(25);
     expect(farmed).toBeGreaterThan(done(raider.days) ?? SEASON_DAYS);
@@ -250,8 +311,8 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
   it("le grand pilleur prend pied vers le jour 24, parmi les dix premiers arrivés (12A)", () => {
     // Ses mots : « Et les récompenses des premiers arrivés à l'avoir. » Jour 25 avant les
     // accélérateurs des coffres, 19 après la fusion de l'ADR 0141, 23 à 25 dans neuf mondes avec
-    // les recherches à vingt niveaux (ADR 0145).
-    expect(raider.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(22);
+    // les recherches à vingt niveaux (ADR 0145) : la même borne que `mondes/saison.ts`.
+    expect(raider.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(23);
     expect(raider.milestones["sortie des eaux"]).toBeLessThanOrEqual(25);
     expect(raiderPlace).toBeGreaterThanOrEqual(1);
     expect(raiderPlace).toBeLessThanOrEqual(10);

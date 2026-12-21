@@ -334,16 +334,19 @@ export function simulateHuman(options: HumanOptions): HumanReport {
   };
 
   /**
-   * Remonte d'une zone si elle est ouverte et payable (vrai alors) ; sinon fait naître des
-   * cellules, sauf s'il économise pour sortir des eaux ou pour cette remontée.
+   * Zone suivante fermée : fait naître des cellules (sauf s'il économise pour sortir des eaux), et
+   * rend faux. Zone suivante ouverte : aucune naissance, les cellules attendent la remontée ; rend
+   * vrai si elle est payable. Bâtir et exprimer ne l'attendent pas.
    */
   const moveOrTrain = (now: number, ready: boolean): boolean => {
-    // Remonter passe avant tout : on ne déménage pas avec des cellules dehors, donc on les attend.
+    // On ne déménage pas avec des cellules dehors : quand la remontée est ouverte, on les attend.
     const move = state.tier >= BALANCE.ocean.tier ? migrateOffer(state, now) : null;
     if (move?.open === true) return affordable(state, move.cost);
     if (!ready) train(now);
     return false;
   };
+  /** Toujours ouverte et payable après la recherche, qui a pu dépenser ce qu'elle demandait. */
+  const stillMoving = (moving: boolean, now: number) => moving && moveOrTrain(now, true);
 
   /** Tout ce que le joueur fait à un instant de sa connexion. */
   const act = (now: number): { build: string; research: string } => {
@@ -378,7 +381,9 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     for (let more = 0; built === "started" && more < BALANCE.buildQueue.size; more++) {
       if (build(now) !== "started") break;
     }
-    // Les cellules filles avant les évolutions : le butin du pilleur nourrit d'abord son armée.
+    // Zone suivante fermée, les naissances passent avant la recherche : le butin du pilleur
+    // nourrit d'abord son armée. Zone ouverte, seules les naissances attendent la remontée ; la
+    // recherche part quand même, et peut la rendre impayable (revérifié plus bas).
     const moving = moveOrTrain(now, ready);
     const researched = ready ? "poor" : research(now);
     if (state.boosts > 0) {
@@ -390,7 +395,8 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     }
     if (state.tier >= BALANCE.apex.tier && state.apex === null) send({ type: "leaveWater" }, now);
     if (state.tier >= 4 && !state.autoHarvest) send({ type: "setAutoHarvest", on: true }, now);
-    if (moving) send({ type: "migrate" }, now);
+    // La recherche a pu dépenser ce que demandait la remontée : alors il sort et récolte.
+    if (stillMoving(moving, now)) send({ type: "migrate" }, now);
     else {
       sortie(now);
       harvest(now);
@@ -476,14 +482,11 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     const maxed = open.filter((id) => state.organelles[id] >= maxLevelOf(state, id));
     reach("premier organite au niveau maximum", maxed.length > 0);
     reach("tous les organites au niveau maximum", state.tier >= 7 && maxed.length === open.length);
-    reach(
-      "première évolution au niveau maximum",
-      EVOLUTION_IDS.some((id) => state.evolutions[id] >= BALANCE.research.maxLevel),
-    );
-    reach(
-      "toutes les évolutions disponibles au maximum",
-      EVOLUTION_IDS.every((id) => state.evolutions[id] >= BALANCE.research.maxLevel),
-    );
+    // Au maximum : au plus haut niveau, ou, pour une réduction, déjà au plancher (le moteur refuse
+    // alors le niveau suivant).
+    const topped = EVOLUTION_IDS.filter((id) => researchOffer(state, id).blocked === "maxLevel");
+    reach("première évolution au niveau maximum", topped.length > 0);
+    reach("toutes les évolutions disponibles au maximum", topped.length === EVOLUTION_IDS.length);
     reach("zone de minuit atteinte", state.zone >= 1);
     reach("zone crépusculaire atteinte", state.zone >= 2);
     reach("zone éclairée atteinte", state.zone >= 3);
