@@ -9,7 +9,6 @@ import type { Place, Rubric, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
-import { AllianceSheet } from "./AllianceSheet";
 import { ArrivalBand } from "./ArrivalBand";
 import type { AlliancePart } from "./AllianceSheet";
 import { CalendarSheet } from "./CalendarSheet";
@@ -17,6 +16,7 @@ import { ContestSheet } from "./ContestSheet";
 import { DefensePanel } from "./DefensePanel";
 import { MoreDoors } from "./MoreDoors";
 import {
+  AllianceSheet,
   ApexSheet,
   EventsSheet,
   GazetteSheet,

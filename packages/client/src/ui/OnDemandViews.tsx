@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import type { AddressMoveSheet as AddressMoveNow } from "./AddressMoveSheet";
+import type { AllianceSheet as AllianceSheetNow } from "./AllianceSheet";
 import type { ApexAnnounceSheet as ApexAnnounceNow } from "./ApexAnnounceSheet";
 import type { Arrival as ArrivalNow } from "./Arrival";
 import type { ApexSheet as ApexSheetNow, MuseumSheet as MuseumSheetNow } from "./ApexSheets";
@@ -31,6 +32,9 @@ import { StillPlate } from "./StillPlate";
 
 const addressMove = createPart(() =>
   import("./AddressMoveSheet").then((module) => module.AddressMoveSheet),
+);
+const allianceSheet = createPart(() =>
+  import("./AllianceSheet").then((module) => module.AllianceSheet),
 );
 const apexAnnounce = createPart(() =>
   import("./ApexAnnounceSheet").then((module) => module.ApexAnnounceSheet),
@@ -115,6 +119,11 @@ export function CheatPanel(props: ComponentProps<typeof CheatPanelNow>) {
 }
 
 /** La liste des événements des zones, en icônes (G-60) : chargée quand on l'ouvre. */
+/** La fiche de l'alliance et ses légendes : rien de cela n'est au premier écran. */
+export function AllianceSheet(props: ComponentProps<typeof AllianceSheetNow>) {
+  return <OnDemand part={allianceSheet} props={props} />;
+}
+
 export function EventsSheet(props: ComponentProps<typeof EventsSheetNow>) {
   return <OnDemand part={eventsSheet} props={props} />;
 }

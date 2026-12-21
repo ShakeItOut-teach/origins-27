@@ -116,7 +116,7 @@ function PartHelp({ state, lang, onOrder }: PartProps) {
         </button>
         <button
           type="button"
-          className="button button-small"
+          className="button button-small button-quiet"
           disabled={requests === 0}
           data-testid="alliance-help-all"
           onClick={() => {
