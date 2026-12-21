@@ -449,9 +449,9 @@ describe("une lame cachée ne bouge plus (règle F-16)", () => {
       const topCorner = spot.row === 0 && (spot.col === 0 || onRight);
       expect(read("--top-corner", spot), where).toBe(topCorner ? 1 : 0);
     }
-    // Sur une rangée, le minuteur passe à cheval sous la case ; sur une colonne, à mi-hauteur.
-    expect(css).toMatch(/\.slide-timer \{[^}]*bottom: calc\(\(1 - var\(--on-row\)\) \* 50%/);
-    expect(css).toMatch(/\.slide-timer \{[^}]*\)\s+50%;/);
+    // Sur une rangée, le minuteur passe à cheval sous la case ; sur une colonne, en bas de sa case,
+    // sous la file (la place exacte est calculée plus bas, case par case).
+    expect(css).toMatch(/\.slide-timer \{[^}]*calc\(var\(--on-row\) \* 50%\);/);
     // Le nom de l'organite visé en chantier passe sous ce débord (la moitié de la pastille).
     expect(css).toMatch(
       /\.is-building \.slide-aim \{[^}]*top: calc\(100% \+ var\(--font-size-1\) \/ 2 \+ var\(--space-2\)/,
@@ -647,6 +647,19 @@ describe("la file sur la lame ne touche jamais un voisin (T1-322, F-10)", () => 
         // Le minuteur d'un voisin en chantier, aux bouts ronds.
         expect(fromPill(box, moved(timer(other), other)), also).toBeGreaterThanOrEqual(2);
       }
+  });
+
+  it("en chantier, sur une colonne de côté, la file et le minuteur laissent le dessin libre", () => {
+    for (const spot of SPOTS) {
+      if (spot.col !== 0 && spot.col !== SLIDE_SIZE - 1) continue;
+      if (corner(spot)) continue;
+      const file = moved(queue(spot, true), spot);
+      const clock = moved(timer(spot), spot);
+      expect(fromRing(file, spot), JSON.stringify(spot)).toBeGreaterThanOrEqual(0);
+      expect(fromRing(clock, spot), JSON.stringify(spot)).toBeGreaterThanOrEqual(0);
+      // L'une sur l'autre, du côté de la cellule : un cran d'écart, sans se couvrir.
+      expect(apart(file, clock), JSON.stringify(spot)).toBeGreaterThanOrEqual(STEP);
+    }
   });
 
   it("le niveau perd sa pastille : un chiffre détouré, d'un trait net, sans halo (G-06, G-30)", () => {

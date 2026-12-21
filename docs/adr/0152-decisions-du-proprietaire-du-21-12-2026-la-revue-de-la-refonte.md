@@ -270,8 +270,9 @@ geste et de l'écrire dans la charte comme une règle. » :
     voisin et le minuteur d'un voisin de rangée, qui passe à cheval sous sa case, ne le touchent
     pas ; celui du Noyau, au milieu de son médaillon sombre. Le tableau de la lame (un pictogramme
     sur un médaillon levé) et la fiche (l'étiquette « Niv. » à côté du nom) gardent l'étiquette :
-    leur niveau n'est pas posé sur une gravure (`ui/SlotMarks.css`, `ui/SlideLayer.css`,
-    `ui/Slide.test.ts`).
+    leur niveau n'est pas posé sur une gravure. Dans le même tour, sur une colonne de côté, l'organite
+    en chantier n'est plus pris entre la file et le minuteur : les deux se posent l'un sur l'autre du
+    côté de la cellule, et son dessin reste libre (`ui/SlideLayer.css`, `ui/Slide.test.ts`).
 
 ## Ce qui change dans les documents
 

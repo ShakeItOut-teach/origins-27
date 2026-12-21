@@ -104,14 +104,18 @@
  * dessus et dessous sur une colonne de côté. Donc :
  * - sur une rangée (`--on-row` vaut 1), sous l'organite, à cheval sur le bord de sa case, là où
  *   l'anneau d'un voisin s'écarte et sous le niveau de ce voisin ;
- * - sur une colonne de côté, à mi-hauteur de sa case, à côté de l'organite, vers la cellule, dans
- *   l'eau qui l'entoure (`--on-right` : la colonne de droite ; `--inward` : 1 si la cellule est
- *   à droite, -1 si elle est à gauche) ; il laisse ainsi la place de la file, de l'autre côté ;
+ * - sur une colonne de côté, en bas de sa case, à côté de l'organite, vers la cellule, dans l'eau
+ *   qui l'entoure (`--on-right` : la colonne de droite ; `--inward` : 1 si la cellule est à
+ *   droite, -1 si elle est à gauche) ; la file se pose au-dessus de lui, et le dessin de
+ *   l'organite reste libre. Au-dessus d'un coin du bas (`--row-four`), les deux montent d'un cran
+ *   et demi : la file du voisin du bas, posée au-dessus de sa case, ne les touche pas ; à la
+ *   première case, ils descendent d'un demi-cran, sous l'anneau du voisin du haut
+ *   (`--side-shift`) ;
  * - à un coin du haut (`--top-corner`), un voisin à côté et un dessous : en biais, vers la
  *   cellule, sous le voisin d'à côté et à droite (ou à gauche) de celui du dessous.
- * La file a besoin de trois nombres de plus : `--beside` vaut 1 quand un voisin est au-dessus
- * (colonne de côté, coins du bas), `--bottom-corner` aux deux coins du bas, `--row-one` sur la
- * première case d'une colonne de côté, sous la rangée du haut.
+ * La file a besoin de nombres de plus : `--beside` vaut 1 quand un voisin est au-dessus (colonne
+ * de côté, coins du bas), `--bottom-corner` aux deux coins du bas, `--row-one` et `--row-four`
+ * sur la première et la dernière case d'une colonne de côté.
  * Ces nombres viennent de la place de l'organite (`--row`, `--col`, ui/SlideOrganelle.tsx).
  */
 .slide-organelle {
@@ -126,19 +130,22 @@
   );
   --beside: calc(1 - var(--on-row) + var(--bottom-corner));
   --row-one: calc(clamp(0, 2 - var(--row), 1) * (1 - var(--on-row)));
+  --row-four: calc(clamp(0, var(--row) - var(--slide-last) + 2, 1) * (1 - var(--on-row)));
+  --side-shift: calc(var(--row-one) * var(--space-1) * 0.5 - var(--row-four) * var(--space-3));
 }
 
+/* Le minuteur, en pastille fine : sur une case de la lame (40 px au téléphone), il tient sous la
+   file. */
 .slide-timer {
-  bottom: calc((1 - var(--on-row)) * 50% - var(--top-corner) * var(--space-3));
+  bottom: calc(-1 * var(--side-shift) - var(--top-corner) * var(--space-3));
   left: calc(
-    50% + var(--inward) *
-      ((1 - var(--on-row)) * (50% - var(--space-1)) + var(--top-corner) * (50% + var(--space-2)))
+    50% + var(--inward) * ((1 - var(--on-row)) * 50% + var(--top-corner) * (50% + var(--space-2)))
   );
   translate: calc(
       var(--on-row) * -50% + var(--top-corner) * var(--inward) * 50% - (1 - var(--on-row)) *
         var(--on-right) * 100%
     )
-    50%;
+    calc(var(--on-row) * 50%);
   padding: 0 var(--space-1);
   text-align: center;
 }
@@ -147,12 +154,12 @@
  * D'autres chantiers attendent : l'icône de la file et leur nombre (G-60), serrés comme dans le
  * tableau (ui/SlideTable.css). Ainsi la pastille est moins large qu'une case : elle ne touche ni
  * l'anneau d'un voisin, ni sa pastille, ni le bord de la lame (F-10, T1-322).
- * - Sur la rangée du haut ou du bas, ses voisins sont à côté : un cran au-dessus de l'organite,
- *   au-dessus de son niveau ; le minuteur, en chantier, reste seul dessous (ADR 0152).
+ * - Sur la rangée du haut ou du bas, ses voisins sont à côté : un cran au-dessus de l'organite ;
+ *   le minuteur, en chantier, reste seul dessous (ADR 0152).
  * - Quand un voisin est au-dessus (`--beside`) : à côté de l'organite, vers la cellule, en haut
- *   de sa case, à côté de son niveau. Sous la rangée du haut (`--row-one`), un cran plus bas : le
- *   minuteur d'un voisin du haut passe au-dessus. À un coin du bas, en biais, à la hauteur de la
- *   case du dessus : à côté, c'est la case du voisin de rangée.
+ *   de sa case. Sous la rangée du haut (`--row-one`), un cran plus bas : le minuteur d'un voisin
+ *   du haut passe au-dessus. À un coin du bas, en biais, à la hauteur de la case du dessus : à
+ *   côté, c'est la case du voisin de rangée.
  */
 .slide-queued {
   top: calc(
@@ -167,11 +174,17 @@
   padding: 0 var(--space-1) 0 0;
 }
 
-/* En chantier, quand un voisin est au-dessus, le minuteur prend le côté de la cellule : la file
-   passe de l'autre côté, sur le bord de l'organite, en haut, vers le bord de la lame. */
+/* En chantier, sur une colonne de côté, la file se pose au-dessus du minuteur, contre la case,
+   du même côté : le dessin de l'organite reste libre (propriétaire, 21/12/2026, ADR 0152). */
 .slide-organelle.is-building .slide-queued {
-  top: calc(var(--beside) * (var(--space-1) + var(--space-2)) - var(--space-2));
-  left: calc(50% - var(--beside) * var(--inward) * (50% + var(--space-1)));
+  top: calc(
+    var(--beside) * (var(--space-1) + var(--space-2)) - var(--space-2) - (1 - var(--on-row)) *
+      var(--space-1) + var(--side-shift) - var(--bottom-corner) * 100%
+  );
+  left: calc(
+    50% + var(--beside) * var(--inward) * (50% + var(--space-1)) - (1 - var(--on-row)) *
+      var(--inward) * var(--space-1)
+  );
 }
 
 /*
