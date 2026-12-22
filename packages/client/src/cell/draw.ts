@@ -17,8 +17,8 @@ import { traceArc } from "./arc";
 import { CORE, drawNucleus, grainShown, vacuoleScale } from "./core";
 import type { CoreView } from "./core";
 import { BONE, LIGHT, SHADOW, WASH, castShadow, roundVolume } from "./engrave";
-import { CELL_TINTS, MEMBRANE_WAVES, cellTint, hsl } from "./look";
-import { PLATE } from "./plate";
+import { MEMBRANE_WAVES } from "./membrane";
+import { CELL_TINTS, PLATE, cellTint, hsl } from "./plate";
 
 export interface Scene {
   readonly seed: number;

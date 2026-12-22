@@ -15,7 +15,7 @@ L'icône du jeu (ADR 0155) est fabriquée par `scripts/make-icons.cjs`, qui écr
 `packages/client/src/theme/tokens.css` (`--plate`, `--bone`, `--plate-madder`, `--plate-shadow`,
 `--slide-water`) et n'écrit aucun code `#…`. Deux choses restent pourtant hors des jetons :
 
-- **les trois teintes de la cellule** : comme dans le jeu (`cell/look.ts`, `CELL_TINTS`), elles
+- **les trois teintes de la cellule** : comme dans le jeu (`cell/plate.ts`, `CELL_TINTS`), elles
   sont tirées de la couleur du pigment par `hsl()` (le trait, le lavis du corps, les grains de
   pigment). Le jeu les calcule pour chaque joueur ; elles n'ont pas de jeton ;
 - **le dégradé de l'eau** : le jeton `--slide-water` est un dégradé ; le script le recalcule point
@@ -47,7 +47,7 @@ Il a répondu, mot pour mot :
      la valeur des jetons qu'il a lus, les trois teintes de la cellule et le dégradé de l'eau.
 2. **Le test les tient** (`packages/client/src/theme/icons.test.ts`) : le script n'écrit aucun
    code `#…` ; ses jetons sont ceux de `tokens.css` ; ses trois teintes sont `CELL_TINTS` de
-   `cell/look.ts`, et la couleur qu'il en tire est celle que donne `cellTint` ; `icon.svg` et les
+   `cell/plate.ts`, et la couleur qu'il en tire est celle que donne `cellTint` ; `icon.svg` et les
    PNG sont exactement ce que fabrique le script.
 3. G-59, F-08, la charte § 3, l'en-tête de `theme/tokens.css` et `packages/client/CLAUDE.md`
    nomment l'exception. L'ADR 0156 renvoie ici.

@@ -7,7 +7,7 @@
  * autour des êtres vivants.
  */
 import type { Graphics } from "pixi.js";
-import { hsl } from "./look";
+import { hsl } from "./plate";
 
 interface Spot {
   readonly x: number;
