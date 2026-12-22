@@ -158,6 +158,9 @@ compte », jamais l'inverse (relu contre chaque `references` de `supabase/migrat
 
 ## Conséquences
 
+- L'effacement est sans retour : le flux ne garde aucune copie de ce qui part (« On se fiche des
+  parties actuelles »). Seules les sauvegardes propres à Supabase pourraient le rendre, selon
+  l'offre du projet, ce qui n'est pas vérifié ici.
 - Le flux reste dans le dépôt après usage : son garde-fou refuse toute nouvelle exécution, la
   saison 1 n'étant plus la dernière. Une autre remise à zéro demandera un autre bloc, un autre
   ADR et un autre accord écrit du propriétaire.
