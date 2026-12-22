@@ -49,6 +49,11 @@ export function slotSpoken(
   return withQueue(lang, said, slot.queued);
 }
 
+/** Le temps qui reste au chantier, en millisecondes, s'il se montre à ce palier ; sinon `null`. */
+function leftMs(slot: { readonly endsAt: number | null }, now: number, timers: boolean) {
+  return slot.endsAt === null || !timers ? null : slot.endsAt - now;
+}
+
 /** Le minuteur d'un chantier, d'une seule unité (« 12 min »), s'il se montre à ce palier ; sinon `null`. */
 export function buildLeft(
   lang: Lang,
@@ -56,7 +61,26 @@ export function buildLeft(
   now: number,
   timers: boolean,
 ): string | null {
-  return slot.endsAt === null || !timers ? null : formatTimer(slot.endsAt - now, lang);
+  const ms = leftMs(slot, now, timers);
+  return ms === null ? null : formatTimer(ms, lang);
+}
+
+/** Une minute : la voix ne compte pas plus fin. */
+const SPOKEN_STEP = 60_000;
+
+/**
+ * Le même minuteur, à voix haute (règle F-11) : jamais sous la minute. Compté à la seconde, le nom
+ * du bouton qui a le focus changerait chaque seconde, et un lecteur d'écran le relirait en boucle ;
+ * « 1 min » reste jusqu'à la fin. La pastille, muette, garde les secondes.
+ */
+export function spokenLeft(
+  lang: Lang,
+  slot: { readonly endsAt: number | null },
+  now: number,
+  timers: boolean,
+): string | null {
+  const ms = leftMs(slot, now, timers);
+  return ms === null ? null : formatTimer(Math.max(ms, SPOKEN_STEP), lang);
 }
 
 /**

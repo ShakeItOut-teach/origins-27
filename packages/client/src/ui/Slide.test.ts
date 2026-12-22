@@ -319,6 +319,16 @@ describe("un organite sur la lame", () => {
     expect(resting).not.toContain("slot-timer");
   });
 
+  it("sous la minute, son nom à voix haute ne change pas chaque seconde ; la pastille, muette, garde les secondes (F-11)", () => {
+    const label = (left: number): string =>
+      /aria-label="([^"]+)"/.exec(drawn(undefined, 0.9, { endsAt: NOW + left }))?.[1] ?? "";
+    expect(label(45_000)).toBe(label(44_000));
+    expect(label(45_000)).toContain("fini dans 1 min");
+    expect(drawn(undefined, 0.9, { endsAt: NOW + 45_000 })).toContain(
+      'data-testid="slot-timer">45 s<',
+    );
+  });
+
   it("son lavis est un jeton de pigment, posé sur la gravure", () => {
     expect(drawn("cobalt", null)).toContain("--slide-wash:var(--pigment-cobalt)");
     expect(drawn("cobalt", null)).toContain('class="slide-wash"');

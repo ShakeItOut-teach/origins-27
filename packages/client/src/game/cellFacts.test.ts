@@ -2,6 +2,7 @@ import { MICRO, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import {
+  buildLeft,
   costFacts,
   doneAtFact,
   durationFact,
@@ -11,6 +12,7 @@ import {
   organelleNamed,
   queuedLevels,
   slotSpoken,
+  spokenLeft,
 } from "./cellFacts";
 import { cellLegend } from "./cellLegend";
 import type { Fact } from "./facts";
@@ -153,6 +155,25 @@ describe("un organite à voix haute, dit à un seul endroit (F-02)", () => {
     expect(slotSpoken("fr", slot, "12 min")).toBe("Noyau, niveau 2, fini dans 12 min, 1 en file");
     expect(slotSpoken("en", slot, "12 min")).toBe("Nucleus, level 2, done in 12 min, 1 queued");
     expect(slotSpoken("fr", slot, null)).toBe("Noyau, niveau 2, 1 en file");
+  });
+
+  it("le minuteur d'un chantier, d'une seule unité, s'il se montre à ce palier", () => {
+    const now = NOW;
+    expect(buildLeft("fr", { endsAt: null }, now, true)).toBeNull();
+    expect(buildLeft("fr", { endsAt: now + 90_000 }, now, false)).toBeNull();
+    expect(buildLeft("fr", { endsAt: now + 90_000 }, now, true)).toBe("2 min");
+    expect(buildLeft("fr", { endsAt: now + 45_000 }, now, true)).toBe("45 s");
+  });
+
+  it("à voix haute, jamais sous la minute : le nom du bouton ne change pas chaque seconde (F-11)", () => {
+    const now = NOW;
+    expect(spokenLeft("fr", { endsAt: null }, now, true)).toBeNull();
+    expect(spokenLeft("fr", { endsAt: now + 90_000 }, now, false)).toBeNull();
+    expect(spokenLeft("fr", { endsAt: now + 90_000 }, now, true)).toBe("2 min");
+    const at45 = spokenLeft("fr", { endsAt: now + 45_000 }, now, true);
+    expect(at45).toBe("1 min");
+    expect(spokenLeft("fr", { endsAt: now + 44_000 }, now, true)).toBe(at45);
+    expect(spokenLeft("fr", { endsAt: now + 1_000 }, now, true)).toBe(at45);
   });
 
   it("le minuteur et la file ne font qu'une pastille : en chantier, avec une file, là où elle a son eau (ADR 0152)", () => {

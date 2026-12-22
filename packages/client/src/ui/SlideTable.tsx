@@ -4,8 +4,8 @@ import type { CSSProperties } from "react";
 import { cellSlots } from "../game/cellSlots";
 import type { SlotLook } from "../game/cellSlots";
 import { buildProgress } from "../game/slideSteps";
-import { organelleNamed, withQueue } from "../game/cellFacts";
-import { fillText, formatTimer, translate } from "../game/text";
+import { buildLeft, slotSpoken, spokenLeft } from "../game/cellFacts";
+import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import type { MenuTrigger } from "../game/nucleusMenu";
@@ -36,6 +36,8 @@ interface TileFacts {
   readonly slot: SlotLook;
   /** Le minuteur du chantier, d'une seule unité comme sur la lame (G-07), s'il se montre à ce palier. */
   readonly timer: string | null;
+  /** Le même, à voix haute : jamais sous la minute (game/cellFacts.ts, `spokenLeft`). */
+  readonly spoken: string | null;
   /** La part faite du chantier, de 0 à 1, ou `null`. */
   readonly progress: number | null;
   /** Le moteur le bâtirait ou le monterait maintenant. */
@@ -43,14 +45,10 @@ interface TileFacts {
 }
 
 /** Ce que la case dit à voix haute : le nom, le niveau, puis le chantier, la file, et si c'est possible. */
-function tileLabel(lang: Lang, { slot, timer, ready }: TileFacts): string {
-  const t = (key: TextKey): string => translate(lang, key);
-  // Une phrase par clé, à trous nommés (F-07) : chaque état enveloppe la phrase d'avant.
-  let label = organelleNamed(lang, slot.id, slot.level);
-  if (timer !== null) label = fillText(t("slide.withTimer"), { o: label, t: timer });
-  label = withQueue(lang, label, slot.queued);
-  if (ready) label = fillText(t("slide.withReady"), { o: label });
-  return label;
+function tileLabel(lang: Lang, { slot, spoken, ready }: TileFacts): string {
+  // Comme l'organite sur la lame (game/cellFacts.ts), puis si c'est possible maintenant (F-07).
+  const said = slotSpoken(lang, slot, spoken);
+  return ready ? fillText(translate(lang, "slide.withReady"), { o: said }) : said;
 }
 
 interface TileProps {
@@ -135,8 +133,8 @@ export function SlideTable(props: Props) {
             lang={lang}
             facts={{
               slot,
-              timer:
-                slot.endsAt !== null && timers ? formatTimer(slot.endsAt - state.now, lang) : null,
+              timer: buildLeft(lang, slot, state.now, timers),
+              spoken: spokenLeft(lang, slot, state.now, timers),
               progress: buildProgress(state, slot.id),
               ready: props.ready.has(slot.id),
             }}

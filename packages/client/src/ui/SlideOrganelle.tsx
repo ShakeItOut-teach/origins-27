@@ -1,7 +1,7 @@
 import type { PigmentId } from "@o27/data";
 import type { CSSProperties, KeyboardEvent } from "react";
 import type { SlotLook } from "../game/cellSlots";
-import { buildLeft, joinedMarks, slotSpoken } from "../game/cellFacts";
+import { buildLeft, joinedMarks, slotSpoken, spokenLeft } from "../game/cellFacts";
 import { swatchColor } from "../game/pigment";
 import { useScrollHold } from "../game/scrollHold";
 import type { DragHandlers } from "../game/useSlideDrag";
@@ -96,7 +96,7 @@ export function SlideOrganelle(props: Props) {
       type="button"
       className={looks.join(" ")}
       style={placed(props)}
-      aria-label={slotSpoken(lang, slot, left)}
+      aria-label={slotSpoken(lang, slot, spokenLeft(lang, slot, props.now, props.timers))}
       aria-pressed={props.picked ? true : undefined}
       aria-keyshortcuts={props.movable ? ARROW_KEYS : undefined}
       data-testid={`slot-${slot.id}`}

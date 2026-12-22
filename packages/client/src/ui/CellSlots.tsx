@@ -5,7 +5,7 @@ import { SLOT_POSITION } from "../cell/slots";
 import { cellSlots } from "../game/cellSlots";
 import { AimedSlot } from "../game/aimedSlot";
 import { CoreRoom } from "../game/coreRoom";
-import { buildLeft, joinedMarks, slotSpoken } from "../game/cellFacts";
+import { buildLeft, joinedMarks, slotSpoken, spokenLeft } from "../game/cellFacts";
 import type { Lang } from "../game/text";
 import { NucleusMenuContext, NucleusMenuShown, menuTrigger } from "../game/nucleusMenu";
 import { isVisible } from "../game/unlock";
@@ -46,7 +46,7 @@ export function CellSlots({ state, lang, onPick }: Props) {
         type="button"
         className={`cell-core ${slot.looks}${aimed ? " slot-aimed signature-ring" : ""}`}
         style={SLOT_POSITION[slot.id]}
-        aria-label={slotSpoken(lang, slot, left)}
+        aria-label={slotSpoken(lang, slot, spokenLeft(lang, slot, state.now, timers))}
         data-testid={`slot-${slot.id}`}
         {...trigger}
         {...hold}
