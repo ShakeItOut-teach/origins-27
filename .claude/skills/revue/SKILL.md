@@ -148,7 +148,9 @@ Bloc commun (fichier de contexte) :
 > bloquée ou écran blanc, sauvegarde ou site resté ouvert cassé, hasard dans un combat, mécanique
 > visible avant son déblocage, poids dépassé. `important` = régression probable, coût mesurable
 > (rendu, poids, requête), règle du livre dont la violation a un effet. `mineur` = forme (nom,
-> commentaire, libellé de test, mise en page), même interdite par une règle écrite.
+> libellé de test, mise en page), même interdite par une règle écrite. Ne demande jamais
+> d'ajouter un commentaire : le code n'en porte aucun (C-04, ADR 0158), un pourquoi qui manque
+> va dans l'ADR ou la spécification.
 
 Les axes :
 

@@ -56,13 +56,25 @@ compte comme un fichier de code : elle se découpe par thème.
 
 ### C-04 — Un code qui se lit
 
-Code en anglais ; commentaires, documents et messages au propriétaire en français simple. Un nom
-dit ce que la chose est ou fait. Pas de code mort, pas de code mis en commentaire, pas de
-« à faire plus tard » laissé dans le code : ce qui reste à faire va dans le plan.
+Code en anglais ; documents et messages au propriétaire en français simple. Un nom dit ce que la
+chose est ou fait. **Aucun commentaire dans le code**, tests compris (ADR 0158) : ni
+explication, ni renvoi d'une ligne (« voir ADR 0155 », « F-21 »), ni code mis en commentaire.
+Le « pourquoi » va dans un ADR (`docs/adr`) ou une spécification (`docs/specs`). Seules restent
+permises les consignes adressées aux outils, une liste fermée : `/// <reference … />` de
+TypeScript, et la ligne `#!` en tête d'un script. Pas de code mort, pas de « à faire plus tard » :
+ce qui reste à faire va dans le plan.
 
-- **Pourquoi :** le prochain agent n'a que le code pour comprendre.
+Le code, c'est tout `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.cjs`, `.mjs`, `.css` et
+`.sql` de `packages/`, `scripts/` et `supabase/`. Les commentaires d'avant cette règle sont
+comptés en dette (`C-04/commentaire`), en lignes, fichier par fichier : un fichier neuf n'a
+droit à aucun commentaire, et le compte d'un fichier ne fait que baisser.
+
+- **Pourquoi :** le prochain agent lit le code et les décisions, rien d'autre. Un commentaire
+  double la lecture, vieillit sans que rien ne le vérifie, et un commentaire devenu faux fait un
+  point de revue.
 - **Contrôle :** Machine (variables inutilisées ; `pnpm regles` : marques `TODO` et `FIXME`
-  refusées) ; Gardien (une note « à faire » écrite en toutes lettres, du code mort).
+  refusées, commentaires comptés par l'analyseur de TypeScript et un lecteur de CSS et de SQL) ;
+  Gardien (du code mort, un commentaire déplacé dans le même fichier pour garder son compte).
 
 ### C-05 — Aucune erreur avalée
 
