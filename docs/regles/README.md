@@ -131,6 +131,11 @@ pour ne pas se croire protégé à tort :
   laisser sa place à un autre, dans le même fichier.
 - Le contrôle d'une règle neuve est reconnu à sa clé écrite entre guillemets : un contrôle qui
   fabriquerait sa clé par collage passerait pour neuf. Le gardien le voit en relisant.
+- Un corps de fonction entre apostrophes est lu comme un texte : ses commentaires ne sont pas
+  comptés, le gardien les voit.
+- Tout texte entre dollars (`$$ … $$`, `$nom$ … $nom$`) est lu comme du SQL, corps de fonction
+  ou non : un `--` dans un tel texte compte comme un commentaire. Un tel texte s'écrit donc entre
+  apostrophes.
 - Retirer une ligne de la liste des contrôles « à construire » ne prouve pas que le contrôle
   existe : c'est le gardien qui le vérifie.
 - Le verdict est une discipline : un commit de verdict écrit à la main, sans relecture, aurait
