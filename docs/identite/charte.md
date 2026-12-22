@@ -482,7 +482,7 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
 | Figures des lignées d'APEX (jeu)       | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)              |
 | Gravures des organites (la lame)       | `packages/client/public/organites/` (ADR 0134 ; originaux dans `refonte-ux\gravures\`, hors du dépôt)  |
 | Gravures des lignées (film)            | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                              |
-| Icônes de l'application                | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`)                                  |
+| Icônes de l'application                | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`, ADR 0155)                        |
 | Page de présentation                   | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`)       |
 | Vidéo de présentation                  | `packages/client/public/decouvrir/origins27.webm` (faite par `scripts/make-video.cjs`)                 |
 | Pourquoi cette charte                  | `docs/adr/0138-charte-v3-l-interface-sombre-remplace-l-atlas.md` (l'Atlas d'avant : ADR 0014)          |
@@ -503,6 +503,14 @@ L'ordre compte : les planches, puis la vidéo (elle montre les planches et captu
 la page (elle montre la vidéo, les captures et les figures d'APEX du jeu, `public/apex/`).
 Un test relance le script de la page et refuse une page qui n'est pas exactement celle qu'il
 fabrique (ADR 0118) : un texte changé dans le jeu demande de relancer le script.
+
+**L'icône** (ADR 0155, choix du propriétaire du 22/12/2026) : la cellule du jeu, dessinée comme sur
+la lame, sur l'eau sombre (`--slide-water`), et autour d'elle les 72 rayons de la première icône,
+tracés en os (`--bone`). L'onglet (`icon.svg`) n'en garde que 24, plus épais, pour rester nets à
+32 points ; l'icône que découpe Android a sa cellule plus petite, pour tenir dans le cercle sûr.
+Un test (`theme/icons.test.ts`) refuse une icône qui n'est pas exactement celle que fabrique le
+script, ou une couleur qui n'est pas celle de son jeton. Une icône changée demande aussi un nouveau
+nom de réserve dans `public/sw.js` (`CACHE`), sinon les téléphones gardent l'ancienne.
 
 - **La vidéo est tournée dans le vrai jeu** : un navigateur sans fenêtre ouvre le jeu construit, à
   la taille d'un téléphone, et joue le scénario. Aucune image n'est truquée. Elle dure moins de
