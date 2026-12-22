@@ -604,9 +604,10 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   En cours : le minuteur en Plex Mono ; sur la lame, d'une seule unité (« 12 min »), à la place du
   niveau de l'organite (G-06), là où ses voisins lui laissent de l'eau. Si d'autres chantiers de
   cet organite attendent, le minuteur et la file ne font qu'une pastille : « 12 min », « · »,
-  l'icône de la file et leur nombre ; en long sous une rangée, en hauteur à côté d'une colonne ; la
-  file d'un voisin à cette place la sépare en deux (propriétaire, 21/12/2026, « Oui », ADR 0152,
-  décision 15). Le Noyau aussi. Prêt : le point or sur un
+  l'icône de la file et leur nombre ; en long sur une rangée, centrée sur l'organite, en hauteur
+  à côté d'une colonne ; la file d'un voisin à cette place la sépare en deux (propriétaire,
+  21/12/2026, « Oui », ADR 0152, décision 15). Celle du Noyau se pose sous la cellule, son niveau
+  reste au milieu du médaillon. Prêt : le point or sur un
   onglet ; sur une case du tableau de la lame, le « + » sombre sur l'or (ADR 0151). Un état ne se dit jamais par la couleur seule. — _Gardien._
 - **G-08 — Jamais une icône retouchée à la main.** Une icône au trait est dessinée une fois, dans
   `ui/LineIcon.tsx` : grille de 24, trait de 1,5, bouts et angles ronds, sans remplissage, la

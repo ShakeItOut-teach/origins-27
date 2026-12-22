@@ -135,9 +135,11 @@
   aspect-ratio: 1;
 }
 
-/* La cellule, sur les cases du milieu (4 × 4), dans l'eau : ni planche ni bord (ADR 0151). */
+/* La cellule, sur les cases du milieu (4 × 4), dans l'eau : ni planche ni bord (ADR 0151). Sa
+   largeur (`cqw`) place la pastille du Noyau en chantier sous la cellule (ui/CellSlots.css). */
 .slide .lens:not(.is-aside) {
   position: absolute;
+  container-type: inline-size;
   top: calc(100% / var(--slide-size));
   left: calc(100% / var(--slide-size));
   width: calc(100% * (var(--slide-size) - 2) / var(--slide-size));

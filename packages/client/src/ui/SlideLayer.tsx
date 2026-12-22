@@ -1,8 +1,8 @@
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import type { SlotLook } from "../game/cellSlots";
-import { SPOTS, arrowSpot, crowding, slideTouch } from "../game/slideLayout";
-import type { Movable } from "../game/slideLayout";
+import { SPOTS, arrowSpot, crowding, edgeSpot, slideTouch } from "../game/slideLayout";
+import type { Movable, Spot } from "../game/slideLayout";
 import type { SlideLook } from "../game/slideLook";
 import { buildProgress } from "../game/slideSteps";
 import type { Lang } from "../game/text";
@@ -47,11 +47,16 @@ export function SlideLayer(props: SlideLayerProps) {
     .filter((slot) => slot.queued > 0)
     .map((slot) => SPOTS[layout[slot.id]])
     .filter((spot) => spot !== undefined);
+  // Les cases occupées : au bout d'une rangée, la colonne de côté qui la borde.
+  const taken = props.slots
+    .map((slot) => SPOTS[layout[slot.id]])
+    .filter((spot) => spot !== undefined);
+  const holds = (list: readonly Spot[], spot: Spot): boolean =>
+    list.some((one) => one.col === spot.col && one.row === spot.row);
   return props.slots.map((slot, rank) => {
     const spot = SPOTS[layout[slot.id]] ?? { col: 0, row: 0 };
-    const crowded = crowding(spot).some((near) =>
-      waiting.some((one) => one.col === near.col && one.row === near.row),
-    );
+    const crowded = crowding(spot).some((near) => holds(waiting, near));
+    const edge = edgeSpot(spot);
     return (
       <SlideOrganelle
         key={slot.id}
@@ -59,6 +64,7 @@ export function SlideLayer(props: SlideLayerProps) {
         slot={slot}
         spot={spot}
         joined={!crowded}
+        edge={edge !== null && holds(taken, edge)}
         now={state.now}
         progress={buildProgress(state, slot.id)}
         wash={look.wash[slot.id]}

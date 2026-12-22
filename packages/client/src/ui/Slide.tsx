@@ -6,8 +6,9 @@ import { useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { cellSlots } from "../game/cellSlots";
 import type { SlotLook } from "../game/cellSlots";
+import { CoreRoom } from "../game/coreRoom";
 import type { SlidePanel } from "../game/nucleusMenu";
-import { SLIDE_SIZE, placeOn, settleLayout } from "../game/slideLayout";
+import { CORE_CROWDING, SLIDE_SIZE, SPOTS, placeOn, settleLayout } from "../game/slideLayout";
 import type { Movable } from "../game/slideLayout";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -74,6 +75,16 @@ export function Slide(props: Props) {
     slots.map((slot) => slot.id),
     look.layout,
   );
+  // La pastille du Noyau en chantier se pose sous la cellule ; la file d'un organite d'un coin du
+  // bas l'y empêcherait de réunir le minuteur et la file (ADR 0152, décision 15).
+  const coreRoom = !slots.some(
+    (slot) =>
+      slot.queued > 0 &&
+      CORE_CROWDING.some((near) => {
+        const spot = SPOTS[layout[slot.id]];
+        return spot !== undefined && spot.col === near.col && spot.row === near.row;
+      }),
+  );
   const move = (id: Movable, spot: number): void => {
     // Reposé sur sa case : rien n'a bougé, rien à garder ni à compter.
     if (layout[id] === spot) return;
@@ -112,7 +123,7 @@ export function Slide(props: Props) {
             )}
           </header>
           <div className="slide-field" ref={field} style={FIELD_SIZE}>
-            {children}
+            <CoreRoom value={coreRoom}>{children}</CoreRoom>
             {slots.length > 0 && (
               <SlideLayer
                 state={state}

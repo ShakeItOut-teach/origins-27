@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AimedSlot } from "../game/aimedSlot";
+import { CoreRoom } from "../game/coreRoom";
 import { NucleusMenuContext, NucleusMenuShown } from "../game/nucleusMenu";
 import { nextStep } from "../game/slideSteps";
 import { elementTier, isVisible } from "../game/unlock";
@@ -79,12 +80,12 @@ describe("le Noyau, au cœur de la cellule", () => {
       construction: { organelle: "nucleus", toLevel: 4, endsAt: NOW + 60_000, helped: false },
     });
     const markup = core(state);
-    expect(markup).toContain("cell-core-timer");
-    expect(markup).toMatch(/data-testid="nucleus-level">3</);
-    // Le minuteur puis le niveau, sur une même rangée : aucun ne couvre l'autre.
+    // Le niveau au milieu du médaillon, le minuteur à part, sous la cellule (ui/CellSlots.css) :
+    // aucun ne couvre l'autre, ni le cœur du dessin (propriétaire, 21/12/2026, « Oui »).
     expect(markup).toMatch(
-      /data-testid="slot-build"><span[^>]*>[^<]+<\/span><span[^>]*data-testid="nucleus-level">3</,
+      /<button[^>]*><span[^>]*data-testid="nucleus-level">3<\/span><span class="slot-mark cell-core-timer"/,
     );
+    expect(markup).not.toContain("slot-build");
   });
 
   it("en chantier avec une file : le minuteur et la file ne font qu'une pastille, à côté du niveau (ADR 0152, décision 15)", () => {
@@ -96,10 +97,22 @@ describe("le Noyau, au cœur de la cellule", () => {
     });
     const markup = core(state);
     expect(markup).toMatch(
-      /data-testid="slot-build"><span class="slot-mark slot-mark-joined cell-core-joined"[^>]*><span data-testid="slot-timer">[^<]+<\/span><span class="slot-mark-dot">·<\/span><span class="slot-mark-in-queue"[^>]*><svg[^>]*data-icon="queue"[\s\S]*?<\/svg>1<\/span><\/span><span[^>]*data-testid="nucleus-level">3</,
+      /<button[^>]*><span[^>]*data-testid="nucleus-level">3<\/span><span class="slot-mark slot-mark-joined cell-core-joined"[^>]*><span data-testid="slot-timer">[^<]+<\/span><span class="slot-mark-dot">·<\/span><span class="slot-mark-in-queue"[^>]*><svg[^>]*data-icon="queue"[\s\S]*?<\/svg>1<\/span><\/span>/,
     );
     expect(markup).not.toContain("cell-core-queued");
     expect(markup).toMatch(/aria-label="Noyau, niveau 3, fini dans [^"]+, 1 en file"/);
+    // Une file attend dans un coin du bas de la lame, là où la pastille se poserait : elle se
+    // sépare, le minuteur sous la cellule, la file au-dessus du Noyau (ui/Slide.tsx).
+    const apart = renderToStaticMarkup(
+      createElement(
+        CoreRoom,
+        { value: false },
+        createElement(CellSlots, { state, lang: "fr", onPick: noop }),
+      ),
+    );
+    expect(apart).toContain("cell-core-timer");
+    expect(apart).toContain("cell-core-queued");
+    expect(apart).not.toContain("cell-core-joined");
   });
 
   it("avant les organites, pas de noyau à toucher", () => {

@@ -24,7 +24,8 @@
 }
 
 /* Ses marques (ui/SlotMarks.css) : le niveau détouré au cœur, sur le médaillon sombre du noyau,
-   sans pastille ; « en file » au-dessus, son nom dessous. */
+   sans pastille ; « en file » au-dessus, son nom dessous ; en chantier, sa pastille sous la
+   cellule. */
 .cell-core-timer,
 .cell-core-queued,
 .cell-core-aim {
@@ -47,16 +48,20 @@
   top: calc(100% - var(--space-2));
 }
 
-/* En chantier : le minuteur puis le niveau, côte à côte, centrés sur le Noyau ; ni l'un ni l'autre
-   ne se cache (G-06, G-07). */
-.cell-core-build {
+/*
+ * En chantier : le niveau reste au milieu du médaillon ; le minuteur, seul ou réuni à la file, se
+ * pose sous la cellule, centré sous le Noyau, dans l'eau au-dessus de la rangée du bas
+ * (propriétaire, 21/12/2026, « Oui », ADR 0152, décision 15) : le cœur du dessin reste libre. Le
+ * bas de la lentille (`50cqw` sous son centre, ui/Slide.css) est le haut de la rangée du bas ; la
+ * pastille s'arrête trois crans au-dessus, comme celle d'un organite de cette rangée, pour laisser
+ * passer la file de ses voisins.
+ */
+.cell-core-timer,
+.cell-core-joined {
   position: absolute;
-  top: 50%;
+  top: calc(50% + 50cqw - var(--space-3));
   left: 50%;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  transform: translate(-50%, -50%);
+  translate: -50% -100%;
 }
 
 /* La cellule en petit, sur un autre onglet de l'ordinateur : on n'y touche que pour revenir. Le

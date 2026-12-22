@@ -303,9 +303,9 @@ geste et de l'écrire dans la charte comme une règle. » :
     minuteur seul, elle toucherait l'anneau des deux voisins de rangée. Elle va donc dans l'eau,
     entre l'organite et la cellule, et sa forme suit cette eau (`ui/SlideLayer.css`) :
     - sur la rangée du haut, en long, un cran sous l'organite ; sur celle du bas, en long, au-dessus
-      de lui, au-dessus aussi de la file d'un voisin de rangée ; centrée sous l'organite, alignée
-      sur le bord extérieur de sa case au bout d'une rangée, en biais vers la cellule aux coins du
-      haut ;
+      de lui, au-dessus aussi de la file d'un voisin de rangée ; centrée sur l'organite ; au bout
+      d'une rangée, si la case de la colonne de côté qui la borde est occupée, alignée sur le bord
+      extérieur de sa case (`is-edge`, `edgeSpot`) ; en biais vers la cellule aux coins du haut ;
     - sur une colonne de côté et aux coins du bas, en hauteur (le minuteur dessus, la file
       dessous, les coins arrondis de `--radius`), à la place de la file au repos (un cran plus
       haut à un coin du bas, pour laisser la file du voisin de rangée), contre la case, vers la
@@ -319,8 +319,30 @@ geste et de l'écrire dans la charte comme une règle. » :
     place de chantier (`crowding`, `game/slideLayout.ts`). `ui/Slide.test.ts` calcule chaque
     case par les formules de la feuille : la pastille réunie ne touche ni un anneau, ni un niveau,
     ni la file d'un voisin, ni le bord de la lame, et ne se sépare que pour un voisin qu'elle
-    toucherait vraiment. Le Noyau a le même cas : sa pastille réunie se pose à côté de son niveau,
-    au milieu du médaillon, et la file ne se pose plus au-dessus de lui pendant son chantier.
+    toucherait vraiment.
+
+    Deux places corrigées le même jour. La question posée au propriétaire, mot pour mot : « Je fais
+    corriger ces deux places : la pastille du Noyau sous la cellule, et celle du bas centrée
+    au-dessus de son organite ? » Sa réponse, mot pour mot : « Oui ».
+    - **Le Noyau.** Sa pastille réunie, posée sur le médaillon, cachait le cœur du dessin. Pendant
+      son chantier, son niveau détouré reste au milieu du médaillon ; sa pastille, le minuteur seul
+      ou réuni à la file, se pose sous la cellule, dans l'eau, centrée sous lui, trois crans
+      au-dessus de la rangée du bas, comme celle d'un organite de cette rangée
+      (`ui/CellSlots.css`, la largeur de la lentille en `cqw`) : sous la membrane, à sa plus
+      grande taille, et loin des anneaux, des niveaux et des files de la rangée du bas. Le nom visé
+      d'un organite du bas passe alors au-delà d'elle, comme pour la pastille d'un voisin. Si la
+      file d'un organite de la dernière case d'une colonne de côté, ou d'un coin du bas, attend
+      dans cette eau (`CORE_CROWDING`, `game/coreRoom.ts`), la pastille se sépare : le minuteur
+      sous la cellule, la file au-dessus du Noyau.
+    - **La rangée du bas, et celle du haut.** Au bout d'une rangée, la pastille réunie était
+      toujours alignée sur le bord extérieur de sa case : on ne voyait plus à qui elle était. Elle
+      est maintenant centrée sur son organite, sur toutes les cases de rangée. Une seule exception,
+      pour la même raison sur les deux rangées : la deuxième case depuis un coin, quand la case de
+      la colonne de côté qui la borde (juste dessous en haut, juste dessus en bas) porte un
+      organite. Centrée, la pastille, longue de 88 px, toucherait son anneau ; elle s'aligne alors
+      sur le bord extérieur de sa case, comme avant. Les coins du haut restent en biais, et les
+      colonnes de côté et les coins du bas en hauteur. `ui/Slide.test.ts` vérifie le centrage case
+      par case, et que l'exception tient vraiment à cet anneau.
 
 ## Ce qui change dans les documents
 
@@ -329,7 +351,8 @@ geste et de l'écrire dans la charte comme une règle. » :
   G-54 a son exception pour ce même halo (décision 11). G-06 a son exception pour la lame pendant un
   chantier, et G-07 dit que le minuteur y prend la place du niveau (décision 12). G-06 a une
   troisième exception : sur la lame, le niveau détouré, sans pilule (décision 13). G-07 dit que,
-  pendant un chantier, le minuteur et la file ne font qu'une pastille (décision 15).
+  pendant un chantier, le minuteur et la file ne font qu'une pastille, et où elle se pose ; celle
+  du Noyau sous la cellule (décision 15).
 - `docs/adr/0150-decisions-du-proprietaire-l-appui-long-sur-la-lame.md` : la phrase de l'appui long, renvoi ici (décision 14).
 - `packages/bots/mondes/saison.ts` : ses commentaires disent qu'une saison qui ne finit jamais est
   arrêtée par la limite du travail `mondes` de la CI (décision 11).

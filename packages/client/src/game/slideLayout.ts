@@ -66,6 +66,32 @@ export function crowding(spot: Spot): Spot[] {
 }
 
 /**
+ * Au bout de la rangée du haut ou du bas (la deuxième case depuis un coin), la case de la colonne
+ * de côté qui la borde, juste dessous ou juste dessus ; ailleurs, `null`. Si un organite s'y pose,
+ * la pastille d'un chantier qui réunit le minuteur et la file ne peut pas être centrée sur son
+ * organite : elle toucherait son anneau ; elle s'aligne sur le bord extérieur de sa case
+ * (`is-edge`, ADR 0152, décision 15).
+ */
+export function edgeSpot(spot: Spot): Spot | null {
+  const last = SLIDE_SIZE - 1;
+  if (spot.row !== 0 && spot.row !== last) return null;
+  if (spot.col !== 1 && spot.col !== last - 1) return null;
+  return { col: spot.col === 1 ? 0 : last, row: spot.row === 0 ? 1 : last - 1 };
+}
+
+/**
+ * Les cases dont la file, au repos, occupe l'eau sous la cellule où se pose la pastille réunie du
+ * Noyau en chantier : la dernière case des colonnes de côté et les coins du bas, dont les files
+ * se posent vers la cellule, à la même hauteur (`CoreRoom`, game/coreRoom.ts).
+ */
+export const CORE_CROWDING: readonly Spot[] = [
+  { col: 0, row: SLIDE_SIZE - 2 },
+  { col: SLIDE_SIZE - 1, row: SLIDE_SIZE - 2 },
+  { col: 0, row: SLIDE_SIZE - 1 },
+  { col: SLIDE_SIZE - 1, row: SLIDE_SIZE - 1 },
+];
+
+/**
  * La place d'origine de chaque organite : les cases du tour hors des coins, dans le sens des
  * aiguilles d'une montre depuis le bas à gauche, l'ordre des médaillons d'avant (`RING_ORDER`),
  * réparties à égale distance.

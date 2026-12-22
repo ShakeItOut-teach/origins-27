@@ -10,9 +10,11 @@ import { cellLegend } from "../game/cellLegend";
 import type { SlotLook } from "../game/cellSlots";
 import {
   ARROW_KEYS,
+  CORE_CROWDING,
   SLIDE_SIZE,
   SPOTS,
   crowding,
+  edgeSpot,
   isBeside,
   settleLayout,
 } from "../game/slideLayout";
@@ -250,6 +252,7 @@ describe("un organite sur la lame", () => {
             timers: true,
             aimed: more.aimed ?? false,
             joined: more.joined ?? true,
+            edge: false,
             pace: 0.37,
             picked: false,
             movable: false,
@@ -538,11 +541,21 @@ describe("la file sur la lame ne touche jamais un voisin (T1-322, F-10)", () => 
     }
     return "";
   };
-  /** Une formule calculée pour une case : `%` est la case (ou la pastille, pour `translate`). */
-  const value = (formula: string, spot: Spot, percent: number): number => {
+  /**
+   * Une formule calculée pour une case : `%` est la case (ou la pastille, pour `translate`) ;
+   * `given` impose la valeur de variables posées par le rendu (`--edge`).
+   */
+  const value = (
+    formula: string,
+    spot: Spot,
+    percent: number,
+    given: Readonly<Record<string, number>> = {},
+  ): number => {
     let text = formula;
     for (let round = 0; round < 6 && text.includes("var("); round++) {
       text = text.replace(/var\(--([\w-]+)\)/g, (_, name: string) => {
+        const fixed = given[name];
+        if (fixed !== undefined) return String(fixed);
         if (name === "row") return String(spot.row);
         if (name === "col") return String(spot.col);
         if (name === "slide-size") return String(SLIDE_SIZE);
@@ -724,39 +737,59 @@ describe("la file sur la lame ne touche jamais un voisin (T1-322, F-10)", () => 
   };
   const JOINED_SIDE = { w: 1 + STEP + 6 * DIGIT + STEP + 1, h: 1 + STEP + 12 + 20 + 1, r: 12 };
   const besideAt = (spot: Spot): boolean => value("var(--beside)", spot, CASE) === 1;
-  const joined = (spot: Spot): { readonly box: Box; readonly round: number } => {
+  /**
+   * La pastille réunie d'une case ; `edge` vaut 1 quand la case de la colonne de côté qui la
+   * borde est occupée (`is-edge`, ui/SlideOrganelle.tsx) : elle s'aligne alors sur le bord de sa case.
+   */
+  const joined = (spot: Spot, edge = 1): { readonly box: Box; readonly round: number } => {
     const side = besideAt(spot);
+    const given = { edge };
     const size = side ? JOINED_SIDE : JOINED_ROW;
     const pick = (name: string): string =>
       (side ? rule(".slide-organelle.is-beside .slide-joined", name) : "") ||
       rule(".slide-joined", name);
     const [dx, dy] = translateOf(pick("translate"));
-    const x = value(pick("left"), spot, CASE) + value(dx, spot, size.w);
-    const y = value(pick("top"), spot, CASE) + value(dy, spot, size.h);
+    const x = value(pick("left"), spot, CASE, given) + value(dx, spot, size.w, given);
+    const y = value(pick("top"), spot, CASE, given) + value(dy, spot, size.h, given);
     return { box: moved([x, y, x + size.w, y + size.h], spot), round: size.r };
   };
   const same = (a: Spot, b: Spot): boolean => a.col === b.col && a.row === b.row;
 
   it("en chantier, minuteur et file réunis : ni un anneau, ni un niveau, ni la file d'un voisin, ni le bord de la lame (ADR 0152, décision 15)", () => {
-    for (const spot of SPOTS) {
-      const { box, round } = joined(spot);
-      const here = JSON.stringify(spot);
-      expect(box.every(Number.isFinite), here).toBe(true);
-      expect(box[0], here).toBeGreaterThanOrEqual(-MARGIN);
-      expect(box[1], here).toBeGreaterThanOrEqual(-MARGIN);
-      expect(box[2], here).toBeLessThanOrEqual(SLIDE_SIZE * CASE + MARGIN);
-      expect(box[3], here).toBeLessThanOrEqual(SLIDE_SIZE * CASE + MARGIN);
-      // Le dessin de l'organite reste libre.
-      expect(fromRing(box, spot, round), here).toBeGreaterThanOrEqual(0);
-      for (const other of SPOTS) {
-        if (same(other, spot)) continue;
-        const also = `${here} / ${JSON.stringify(other)}`;
-        expect(fromRing(box, other, round), also).toBeGreaterThanOrEqual(2);
-        expect(apart(box, moved(level, other)), also).toBeGreaterThanOrEqual(2);
-        // Un voisin dont la file attend là où la pastille se poserait : elle se sépare en deux.
-        if (crowding(spot).some((near) => same(near, other))) continue;
-        expect(apart(box, moved(queue(other, false), other)), also).toBeGreaterThanOrEqual(2);
+    for (const spot of SPOTS)
+      for (const edge of edgeSpot(spot) === null ? [1] : [0, 1]) {
+        const { box, round } = joined(spot, edge);
+        const here = `${JSON.stringify(spot)} bord ${String(edge)}`;
+        // Sans bord, la case de la colonne de côté est vide : rien à y toucher.
+        const empty = edge === 0 ? edgeSpot(spot) : null;
+        expect(box.every(Number.isFinite), here).toBe(true);
+        expect(box[0], here).toBeGreaterThanOrEqual(-MARGIN);
+        expect(box[1], here).toBeGreaterThanOrEqual(-MARGIN);
+        expect(box[2], here).toBeLessThanOrEqual(SLIDE_SIZE * CASE + MARGIN);
+        expect(box[3], here).toBeLessThanOrEqual(SLIDE_SIZE * CASE + MARGIN);
+        // Le dessin de l'organite reste libre.
+        expect(fromRing(box, spot, round), here).toBeGreaterThanOrEqual(0);
+        for (const other of SPOTS) {
+          if (same(other, spot) || (empty !== null && same(other, empty))) continue;
+          const also = `${here} / ${JSON.stringify(other)}`;
+          expect(fromRing(box, other, round), also).toBeGreaterThanOrEqual(2);
+          expect(apart(box, moved(level, other)), also).toBeGreaterThanOrEqual(2);
+          // Un voisin dont la file attend là où la pastille se poserait : elle se sépare en deux.
+          if (crowding(spot).some((near) => same(near, other))) continue;
+          expect(apart(box, moved(queue(other, false), other)), also).toBeGreaterThanOrEqual(2);
+        }
       }
+  });
+
+  it("sur une rangée, centrée sur son organite, sauf au bout quand la colonne de côté est occupée (propriétaire, 21/12/2026, « Oui »)", () => {
+    for (const spot of SPOTS) {
+      if (besideAt(spot) || corner(spot)) continue;
+      const { box } = joined(spot, 0);
+      expect((box[0] + box[2]) / 2, JSON.stringify(spot)).toBeCloseTo((spot.col + 0.5) * CASE);
+      // Centrée au bout d'une rangée, elle toucherait l'anneau de la colonne de côté.
+      const blocking = edgeSpot(spot);
+      if (blocking !== null)
+        expect(fromRing(box, blocking, JOINED_ROW.r), JSON.stringify(spot)).toBeLessThan(2);
     }
   });
 
@@ -767,6 +800,51 @@ describe("la file sur la lame ne touche jamais un voisin (T1-322, F-10)", () => 
           apart(joined(spot).box, moved(queue(near, false), near)),
           `${JSON.stringify(spot)} / ${JSON.stringify(near)}`,
         ).toBeLessThan(2);
+  });
+
+  /*
+   * Le Noyau en chantier : sa pastille (le minuteur seul, ou réuni à la file) se pose sous la
+   * cellule, centrée sous lui, dans l'eau au-dessus de la rangée du bas ; son niveau reste au
+   * milieu du médaillon (propriétaire, 21/12/2026, « Oui », ADR 0152, décision 15). Le Noyau, un
+   * bouton de 48 px au centre des 4 × 4 cases du milieu (la lentille, `cqw`).
+   */
+  const TOUCH = 48;
+  const corePill = (wide: number): Box => {
+    const block =
+      /\n\.cell-core-timer,\n\.cell-core-joined \{([^}]*)\}/.exec(sheet("CellSlots.css"))?.[1] ??
+      "";
+    const top = /\stop: ([^;]+);/.exec(block)?.[1] ?? "NaN";
+    const lens = (SLIDE_SIZE - 2) * CASE;
+    const text = top
+      .replace(/var\(--space-(\d)\)/g, (_, n: string) => String(SPACE[n] ?? Number.NaN))
+      .replace(/([\d.]+)cqw/g, (_, n: string) => String((Number(n) * lens) / 100))
+      .replace(/([\d.]+)%/g, (_, n: string) => String((Number(n) * TOUCH) / 100));
+    expect(block).toMatch(/left: 50%;[^}]*translate: -50% -100%;/);
+    const middle = (SLIDE_SIZE / 2) * CASE;
+    const bottom = middle - TOUCH / 2 + solve(text);
+    return [middle - wide / 2, bottom - 22, middle + wide / 2, bottom];
+  };
+
+  it("le Noyau en chantier : sa pastille sous la cellule, centrée sous lui, sans toucher la rangée du bas ni une pastille voisine", () => {
+    for (const [name, wide] of [
+      // Le minuteur seul garde ses marges du Noyau : un cran et demi de chaque côté.
+      ["minuteur", 1 + 2 * (2 * STEP) + 6 * DIGIT + 1],
+      ["réunie", JOINED_ROW.w],
+    ] as const) {
+      const box = corePill(wide);
+      expect(box.every(Number.isFinite), name).toBe(true);
+      // Sous la cellule : plus bas que sa membrane, à sa plus grande taille (cell/draw.ts).
+      expect(box[1] - (SLIDE_SIZE / 2) * CASE, name).toBeGreaterThanOrEqual(0.277 * 4 * CASE);
+      for (const other of SPOTS) {
+        const also = `${name} / ${JSON.stringify(other)}`;
+        expect(fromRing(box, other), also).toBeGreaterThanOrEqual(2);
+        expect(apart(box, moved(level, other)), also).toBeGreaterThanOrEqual(2);
+        if (name === "réunie" && CORE_CROWDING.some((near) => same(near, other))) continue;
+        expect(apart(box, moved(queue(other, false), other)), also).toBeGreaterThanOrEqual(2);
+      }
+    }
+    for (const near of CORE_CROWDING)
+      expect(apart(corePill(JOINED_ROW.w), moved(queue(near, false), near))).toBeLessThan(2);
   });
 
   it("la pastille se range en hauteur là où la feuille la met à côté de l'organite", () => {

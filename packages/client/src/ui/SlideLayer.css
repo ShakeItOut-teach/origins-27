@@ -136,6 +136,13 @@
   --low: clamp(0, var(--row) - var(--slide-last) + 1, 1);
   --end-col: calc(clamp(0, 1 - var(--col), 1) + var(--on-right));
   --toward: calc(clamp(0, 2 - var(--col), 1) - clamp(0, var(--col) - var(--slide-last) + 2, 1));
+  --edge: 0;
+  --hold: calc(var(--toward) * (var(--end-col) + (1 - var(--end-col)) * var(--edge)));
+}
+
+/* Au bout d'une rangée, la case de la colonne de côté est occupée (ui/SlideOrganelle.tsx). */
+.slide-organelle.is-edge {
+  --edge: 1;
 }
 
 /* Le minuteur, en pastille fine : sur une case de la lame (40 px au téléphone), il tient sous la
@@ -196,10 +203,12 @@
  * de la file, leur nombre (propriétaire, 21/12/2026, « Oui », ADR 0152, décision 15 ;
  * ui/SlotMarks.css). Plus large qu'une case, elle ne passe pas entre les anneaux des voisins : elle
  * va dans l'eau, entre l'organite et la cellule.
- * - Sur la rangée du haut, sous l'organite ; sur celle du bas (`--low`), au-dessus : un cran
- *   après sa case. Centrée sous l'organite ; au bout d'une rangée (`--toward` : 1 à gauche, -1 à
- *   droite), alignée sur le bord extérieur de sa case, pour laisser l'anneau de la colonne de
- *   côté ; à un coin du haut (`--end-col`), en biais, à partir du bord intérieur de sa case.
+ * - Sur la rangée du haut, sous l'organite, un cran après sa case ; sur celle du bas (`--low`),
+ *   au-dessus, trois crans avant sa case, pour laisser passer la file d'un voisin de rangée.
+ *   Centrée sur l'organite (propriétaire, 21/12/2026, « Oui ») ; au bout d'une rangée, quand la
+ *   case de la colonne de côté est occupée (`--edge`, `is-edge`), alignée sur le bord extérieur
+ *   de sa case, pour laisser son anneau (`--toward` : 1 à gauche, -1 à droite) ; à un coin du
+ *   haut (`--end-col`), en biais, à partir du bord intérieur de sa case. `--hold` les réunit.
  * - À côté d'une colonne (`is-beside`, ui/SlideOrganelle.tsx ; `--beside` ici), en hauteur : le
  *   minuteur dessus, la file dessous, à la place de la file au repos, contre la case, vers la
  *   cellule ; l'eau y est haute et étroite. À un coin du bas, un cran plus haut que sa file : la
@@ -209,8 +218,8 @@
  */
 .slide-joined {
   top: calc((1 - var(--low)) * (100% + var(--space-1)) - var(--low) * var(--space-3));
-  left: calc(50% + var(--toward) * ((var(--end-col) - 0.5) * 100% + var(--space-1)));
-  translate: calc(var(--toward) * 50% - 50%) calc(var(--low) * -100%);
+  left: calc(50% + var(--hold) * ((var(--end-col) - 0.5) * 100% + var(--space-1)));
+  translate: calc(var(--hold) * 50% - 50%) calc(var(--low) * -100%);
 }
 
 .slide-organelle.is-beside .slide-joined {
@@ -263,7 +272,8 @@
 /*
  * Une pastille réunie se pose sous la rangée du haut, au-dessus de celle du bas : le nom d'un
  * organite visé sur la même rangée, le sien ou celui d'un voisin, passe au-delà d'elle, et ne la
- * couvre pas (F-10).
+ * couvre pas (F-10). La pastille du Noyau en chantier se pose dans cette même bande, au-dessus de
+ * la rangée du bas (ui/CellSlots.css).
  */
 .slide:has(.slide-organelle.is-joined:not(.is-low, .is-beside))
   .slide-organelle:not(.is-low, .is-beside)
@@ -271,7 +281,9 @@
   top: calc(100% + var(--space-6) + var(--space-1));
 }
 
-.slide:has(.slide-organelle.is-low.is-joined:not(.is-beside)) .slide-organelle.is-low .slide-aim {
+.slide:has(.slide-organelle.is-low.is-joined:not(.is-beside), .cell-core-timer, .cell-core-joined)
+  .slide-organelle.is-low
+  .slide-aim {
   top: auto;
   bottom: calc(100% + var(--space-6) + var(--space-1));
 }

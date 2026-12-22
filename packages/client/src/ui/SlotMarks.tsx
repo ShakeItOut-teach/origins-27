@@ -27,12 +27,13 @@ export function QueueMark(props: {
  * Les pastilles d'un organite, les mêmes sur le Noyau et sur la lame (ADR 0151) : son niveau
  * (G-06), le minuteur de son chantier (G-07), l'icône de la file et leur nombre si d'autres
  * chantiers attendent (G-60), son nom s'il est visé par le prochain pas. Chaque vue les place, par
- * le préfixe de ses classes (`cell-core`, `slide`). En chantier, le Noyau porte le minuteur et
- * le niveau côte à côte ; sur la lame, une case est trop petite : le minuteur prend la place du
- * niveau, qui revient à la fin du chantier et reste dans la fiche (ADR 0152). En chantier avec une
- * file, le minuteur et la file ne font qu'une pastille, « 12 min · », l'icône, le nombre
- * (propriétaire, 21/12/2026, « Oui », ADR 0152, décision 15) ; sur la lame, sauf là où la file
- * d'un voisin occupe l'eau (`joined` faux, ui/SlideLayer.tsx) : les deux pastilles d'avant.
+ * le préfixe de ses classes (`cell-core`, `slide`). En chantier, le Noyau garde son niveau au
+ * milieu du médaillon, et sa pastille se pose sous la cellule ; sur la lame, une case est trop
+ * petite : le minuteur prend la place du niveau, qui revient à la fin du chantier et reste dans la
+ * fiche (ADR 0152). En chantier avec une file, le minuteur et la file ne font qu'une pastille,
+ * « 12 min · », l'icône, le nombre (propriétaire, 21/12/2026, « Oui », ADR 0152, décision 15),
+ * sauf là où la file d'un voisin occupe l'eau où elle se poserait (`joined` faux,
+ * ui/SlideLayer.tsx, game/coreRoom.ts) : les deux pastilles d'avant.
  */
 export function SlotMarks(props: {
   readonly lang: Lang;
@@ -42,7 +43,7 @@ export function SlotMarks(props: {
   readonly aimed: boolean;
   readonly prefix: "cell-core" | "slide";
   readonly levelTestId?: string;
-  /** Sur la lame : le minuteur et la file peuvent-ils se réunir ici ? Le Noyau, toujours. */
+  /** Le minuteur et la file peuvent-ils se réunir ici (ui/SlideLayer.tsx, game/coreRoom.ts) ? */
   readonly joined?: boolean;
 }) {
   const { lang, slot, prefix } = props;
@@ -79,18 +80,10 @@ export function SlotMarks(props: {
     );
   return (
     <>
-      {timer === false ? (
-        level
-      ) : prefix === "cell-core" ? (
-        // Sur le Noyau, le minuteur puis le niveau, côte à côte : aucun ne couvre l'autre (G-06, G-07).
-        <span className="cell-core-build" data-testid="slot-build">
-          {timer}
-          {level}
-        </span>
-      ) : (
-        // Sur la lame, le minuteur à la place du niveau (propriétaire, 21/12/2026, « B », ADR 0152).
-        timer
-      )}
+      {/* Sur la lame, le minuteur à la place du niveau (propriétaire, 21/12/2026, « B », ADR 0152) ;
+          le Noyau garde son niveau au milieu du médaillon, sa pastille va sous la cellule. */}
+      {(prefix === "cell-core" || timer === false) && level}
+      {timer}
       {slot.queued > 0 && !together && (
         <QueueMark
           queued={slot.queued}

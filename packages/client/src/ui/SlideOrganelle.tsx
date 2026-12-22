@@ -27,6 +27,11 @@ interface Props {
    * d'un voisin occupe l'eau où elle se poserait (ADR 0152, décision 15).
    */
   readonly joined: boolean;
+  /**
+   * Au bout d'une rangée, la case de la colonne de côté est occupée : la pastille réunie s'aligne
+   * sur le bord extérieur de sa case au lieu d'être centrée (ADR 0152, décision 15).
+   */
+  readonly edge: boolean;
   /** Où il en est de sa flottaison, de 0 à 1 : chacun à son rythme. */
   readonly pace: number;
   /** Choisi pour changer sa couleur. */
@@ -82,6 +87,7 @@ export function SlideOrganelle(props: Props) {
     props.spot.row === SLIDE_SIZE - 1 ? "is-low" : "",
     isBeside(props.spot) ? "is-beside" : "",
     props.joined && left !== null && slot.queued > 0 ? "is-joined" : "",
+    props.edge ? "is-edge" : "",
   ].filter((look) => look !== "");
   return (
     <button

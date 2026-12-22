@@ -4,6 +4,7 @@ import { useContext } from "react";
 import { SLOT_POSITION } from "../cell/slots";
 import { cellSlots } from "../game/cellSlots";
 import { AimedSlot } from "../game/aimedSlot";
+import { CoreRoom } from "../game/coreRoom";
 import { buildLeft, slotSpoken } from "../game/cellFacts";
 import type { Lang } from "../game/text";
 import { NucleusMenuContext, NucleusMenuShown, menuTrigger } from "../game/nucleusMenu";
@@ -20,8 +21,9 @@ interface Props {
 }
 
 /**
- * Le Noyau, au cœur de la cellule (ADR 0104) : sur la gravure, une pastille porte son niveau
- * (G-06), et le minuteur de son chantier (G-07), et l'icône de la file s'il en attend d'autres (G-60). Visé par
+ * Le Noyau, au cœur de la cellule (ADR 0104) : son niveau détouré au milieu du médaillon (G-06) ;
+ * en chantier, le minuteur, réuni à l'icône de la file s'il en attend d'autres (G-07, G-60), sous
+ * la cellule (ADR 0152, décision 15) ; la file seule, au-dessus de lui. Visé par
  * le prochain pas, il porte l'anneau signature et son nom (ADR 0151). Les autres organites sont
  * posés autour, sur la lame (composant Slide). Un toucher mène à sa page ; un appui long, le clic
  * droit ou la touche Menu ouvrent le menu de la lame (ADR 0150).
@@ -31,6 +33,7 @@ export function CellSlots({ state, lang, onPick }: Props) {
   const hold = useHold(open);
   const trigger = menuTrigger(open, useContext(NucleusMenuShown));
   const aimedSlot = useContext(AimedSlot);
+  const room = useContext(CoreRoom);
   if (!isVisible("buildSlots", state.tier)) return null;
   const timers = isVisible("constructionTimer", state.tier);
   const core = cellSlots(state).filter((slot) => slot.id === "nucleus");
@@ -58,6 +61,7 @@ export function CellSlots({ state, lang, onPick }: Props) {
           aimed={aimed}
           prefix="cell-core"
           levelTestId="nucleus-level"
+          joined={room}
         />
       </button>
     );
