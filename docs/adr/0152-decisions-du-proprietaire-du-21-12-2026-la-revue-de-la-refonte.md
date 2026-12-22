@@ -344,6 +344,33 @@ geste et de l'écrire dans la charte comme une règle. » :
       colonnes de côté et les coins du bas en hauteur. `ui/Slide.test.ts` vérifie le centrage case
       par case, et que l'exception tient vraiment à cet anneau.
 
+16. **Les réglages de la lame s'ouvrent par-dessus le bas de l'écran.** La question posée au
+    propriétaire le 22/12/2026, mot pour mot : « Je fais corriger le panneau des réglages pour
+    qu'il s'ouvre par-dessus le bas de l'écran, et vérifier le nom de l'organite ? » Sa réponse,
+    mot pour mot : « Oi » (oui). Au téléphone (375 × 812), le panneau des couleurs ou du fond,
+    ouvert depuis le menu du noyau, se posait sous la lame, dans la page qui ne défile pas
+    (ADR 0149) : il la poussait, et elle rapetissait (vers 230 px avec le fond), les chiffres se
+    chevauchaient, le nom de l'espèce et la zone étaient coupés.
+    - La lame garde toujours sa taille de repos. Le panneau est une fiche qui monte du bas de
+      l'écran (`.sheet`), juste au-dessus des onglets, par-dessus la légende, le prochain pas et
+      la file (`ui/SlideTools.tsx`, `ui/SlideTools.css`, couche `--layer-slide-tools`). Son voile
+      ne voile rien : la lame reste visible, et le choix s'y voit en direct.
+    - Elle passe par le seul dialogue du jeu (F-12, `ui/Dialog.tsx`) : la phrase la nomme, le
+      focus va à sa croix à l'ouverture (`ui/NucleusMenu.tsx`), Échap et la croix la ferment, et
+      le focus revient au noyau. Pour le fond, elle est modale : toucher à côté la ferme. Pour une
+      couleur, on touche un organite sur la lame : le dialogue y laisse la lame libre (`modal`
+      faux, `around`) : ni fond qui la couvre, ni `aria-modal`, Tab passe de la lame à la fiche,
+      et Échap la ferme aussi depuis la lame.
+    - Mesuré : à 375 × 812, la lame reste à 301 × 352 px, fiche ouverte ou non, et la fiche
+      commence sous elle ; à 375 × 667, la fiche des couleurs commence sous la rangée du bas ; à
+      l'ordinateur, la lame ne bouge pas et la fiche se pose au bas de la colonne.
+
+    Le nom de l'organite : pendant les captures, après un appui sur l'organite `ribosome`, la
+    fiche disait « La couleur de Réticulum lisse » ; avec la Paroi, le nom était juste. Ce n'est pas
+    un défaut : dans les mots de la science, le réglage par défaut, l'organite `ribosome`
+    s'appelle « Réticulum lisse » (`packages/data/src/i18n/science.ts`), et c'est bien lui qui est
+    choisi (`is-picked`) et recoloré ; dans les mots simples, il s'appelle « Fabrique ».
+
 ## Ce qui change dans les documents
 
 - `docs/identite/charte.md` : G-05 nomme les tailles de la carte (décision 3) ; G-10 cite la ligne
@@ -353,7 +380,9 @@ geste et de l'écrire dans la charte comme une règle. » :
   troisième exception : sur la lame, le niveau détouré, sans pilule (décision 13). G-07 dit que,
   pendant un chantier, le minuteur et la file ne font qu'une pastille, et où elle se pose ; celle
   du Noyau sous la cellule (décision 15).
-- `docs/adr/0150-decisions-du-proprietaire-l-appui-long-sur-la-lame.md` : la phrase de l'appui long, renvoi ici (décision 14).
+- `docs/adr/0150-decisions-du-proprietaire-l-appui-long-sur-la-lame.md` : la phrase de l'appui long, renvoi ici (décision 14) ;
+  les réglages s'ouvrent par-dessus le bas de l'écran, et non plus sous la lame, renvoi ici
+  (décision 16).
 - `packages/bots/mondes/saison.ts` : ses commentaires disent qu'une saison qui ne finit jamais est
   arrêtée par la limite du travail `mondes` de la CI (décision 11).
 - `docs/adr/0143-la-carte-en-v3.md` : l'icône du camp retirée de la carte, renvoi ici.

@@ -28,7 +28,7 @@ class Focusable {
 function items(anchor: Focusable, onChoose: (entry: MenuEntry) => void): Item[] {
   const menu = NucleusMenu({
     lang: "fr",
-    entries: ["table", "colors"],
+    entries: ["table", "colors", "stain", "reset"],
     anchor: anchor as unknown as HTMLElement,
     onChoose,
     onClose: () => undefined,
@@ -69,14 +69,38 @@ describe("le menu du noyau", () => {
     const anchor = new Focusable();
     const chosen: MenuEntry[] = [];
     const list = items(anchor, (entry) => chosen.push(entry));
-    click(list, "nucleus-menu-colors");
-    expect(chosen).toEqual(["colors"]);
+    click(list, "nucleus-menu-reset");
+    expect(chosen).toEqual(["reset"]);
     expect(anchor.focused).toBe(1);
     click(list, "nucleus-menu-table");
-    expect(chosen).toEqual(["colors", "table"]);
+    expect(chosen).toEqual(["reset", "table"]);
     expect(asked).toEqual(['[data-testid="table-nucleus"]']);
     expect(table.focused).toBe(1);
     expect(anchor.focused).toBe(1);
+  });
+
+  it("un réglage ouvert : le focus va à la croix de sa fiche, pas au noyau qui la laisserait derrière (F-12)", () => {
+    const close = new Focusable();
+    const asked: string[] = [];
+    vi.stubGlobal("HTMLElement", Focusable);
+    vi.stubGlobal("requestAnimationFrame", (run: () => void) => {
+      run();
+      return 0;
+    });
+    vi.stubGlobal("document", {
+      querySelector: (selector: string) => {
+        asked.push(selector);
+        return close;
+      },
+    });
+    const anchor = new Focusable();
+    const list = items(anchor, () => undefined);
+    click(list, "nucleus-menu-colors");
+    click(list, "nucleus-menu-stain");
+    const cross = '[data-testid="slide-tools"] [data-testid="glyph-close"]';
+    expect(asked).toEqual([cross, cross]);
+    expect(close.focused).toBe(2);
+    expect(anchor.focused).toBe(0);
   });
 
   it("le tableau chargé à la demande : le focus attend qu'il soit posé", () => {

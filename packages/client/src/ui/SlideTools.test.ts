@@ -7,6 +7,22 @@ import { PigmentPicker } from "./PigmentPicker";
 import { SlideTools } from "./SlideTools";
 
 const noop = (): void => undefined;
+const disk = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => {
+        readFileSync: (path: URL, encoding: "utf8") => string;
+      };
+    };
+  }
+).process.getBuiltinModule("node:fs");
+const sheet = (name: string): string =>
+  disk.readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
+/** Le bloc d'une règle de la feuille, par son sélecteur exact. */
+const block = (css: string, selector: string): string =>
+  new RegExp(`(?:^|\\n)${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`).exec(
+    css,
+  )?.[1] ?? "";
 
 const render = (panel: SlidePanel): string =>
   renderToStaticMarkup(
@@ -35,5 +51,46 @@ describe("les réglages de la lame", () => {
     expect(html).toContain("Touchez un organite pour changer sa couleur.");
     expect(html).not.toContain("Le fond de la lame");
     expect(html).toContain('aria-label="Fermer"');
+  });
+
+  /*
+   * Le propriétaire, le 22/12/2026, à « Je fais corriger le panneau des réglages pour qu'il s'ouvre
+   * par-dessus le bas de l'écran, et vérifier le nom de l'organite ? » : « Oi » (ADR 0152,
+   * décision 16). Le panneau ne pousse plus la lame : il s'ouvre en fiche, par-dessus le bas de
+   * l'écran, et passe par le seul dialogue du jeu (F-12).
+   */
+  it("s'ouvre en fiche par-dessus le bas de l'écran, par le seul dialogue du jeu (F-12)", () => {
+    for (const panel of ["stain", "colors"] as const) {
+      const html = render(panel);
+      expect(html, panel).toMatch(/^<div class="veil veil-bottom slide-tools-veil">/);
+      expect(html, panel).toMatch(
+        /<div class="dialog sheet slide-tools" role="dialog"[^>]*aria-labelledby="([^"]+)"[^>]*data-testid="slide-tools">/,
+      );
+      // Le titre de la fiche : sa phrase.
+      const id = /aria-labelledby="([^"]+)"/.exec(html)?.[1] ?? "";
+      expect(html, panel).toContain(`id="${id}"`);
+    }
+  });
+
+  it("le fond se choisit dans la fiche seule ; les couleurs, en touchant la lame, qui reste libre", () => {
+    const stain = render("stain");
+    expect(stain).toContain('aria-modal="true"');
+    expect(stain).toContain('data-testid="dialog-backdrop"');
+    // Pour une couleur, on touche un organite sur la lame : rien ne la couvre, et Tab y passe.
+    const colors = render("colors");
+    expect(colors).not.toContain("aria-modal");
+    expect(colors).not.toContain("dialog-backdrop");
+  });
+
+  it("le voile ne cache ni ne pousse la lame : transparent, au-dessus des onglets, sans couche écrite en dur (F-08, ADR 0149)", () => {
+    const css = sheet("SlideTools.css");
+    const veil = block(css, ".veil.slide-tools-veil");
+    expect(veil).toMatch(/background: none;/);
+    expect(veil).toMatch(/pointer-events: none;/);
+    expect(veil).toMatch(/padding: 0 0 var\(--tabs-room, 0px\);/);
+    expect(veil).toMatch(/z-index: var\(--layer-slide-tools\);/);
+    expect(block(css, ".slide-tools-veil > *")).toMatch(/pointer-events: auto;/);
+    // Plus rien ne le range sous la lame, dans la page.
+    expect(sheet("CellStage.css")).not.toContain(".slide-tools");
   });
 });

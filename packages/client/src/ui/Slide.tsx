@@ -100,8 +100,8 @@ export function Slide(props: Props) {
   const open = arrangeable ? panel : null;
   const choosing = open === "colors";
   const zone = translate(lang, zoneNameKey(state.zone));
-  // La lame prend la place qui reste sur la page de la Cellule, carrée ; ses réglages se posent
-  // dessous, hors de sa place (ADR 0149).
+  // La lame prend la place qui reste sur la page de la Cellule, carrée (ADR 0149) ; ses réglages
+  // s'ouvrent par-dessus le bas de l'écran, sans la pousser (ADR 0152, décision 16).
   return (
     <>
       <div className={`slide-room${shown ? " is-here" : ""}`}>
@@ -156,7 +156,10 @@ export function Slide(props: Props) {
           onClose={() => {
             props.onPanel(null);
             setPicked(null);
+            // La fiche fermée rend le focus au noyau qui l'a ouverte (F-12).
+            field.current?.querySelector<HTMLElement>('[data-testid="slot-nucleus"]')?.focus();
           }}
+          field={field}
           Picker={PigmentPicker}
         />
       )}

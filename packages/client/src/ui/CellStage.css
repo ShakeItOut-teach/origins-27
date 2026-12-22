@@ -25,12 +25,6 @@
   display: contents;
 }
 
-/* Les réglages de la lame, sous elle, à la largeur de la page. */
-.cell-stage .slide-tools {
-  flex: none;
-  width: 100%;
-}
-
 /* L'échelle de la cellule, dans sa légende (ADR 0150, 0151) : un trait et sa longueur. */
 .cell-scale {
   border-bottom: 1.5px solid;

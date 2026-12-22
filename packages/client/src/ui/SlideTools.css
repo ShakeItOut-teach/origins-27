@@ -1,13 +1,27 @@
-/* Les réglages de la lame (ADR 0150, 0151), chargés à la demande (règle F-15) : un panneau de la
-   nuit posé sous le champ, sans filet ; une phrase et la croix qui referme, puis les choix. */
-.slide-tools {
-  position: relative;
-  display: grid;
+/*
+ * Les réglages de la lame (ADR 0150, 0151), chargés à la demande (règle F-15) : une fiche qui monte
+ * du bas de l'écran (`.sheet`, theme/app.css), par-dessus la légende, le prochain pas et la file,
+ * juste au-dessus des onglets ; une phrase et la croix qui referme, puis les choix. La lame garde sa
+ * taille, et le choix s'y voit tout de suite (propriétaire, 22/12/2026, « Oi », ADR 0152, décision 16).
+ */
+
+/* Le voile ne voile rien : la lame reste visible et, pour une couleur, se touche à travers lui.
+   Au téléphone, la fiche se pose juste au-dessus des onglets. */
+.veil.slide-tools-veil {
+  padding: 0 0 var(--tabs-room, 0px);
+  background: none;
+  z-index: var(--layer-slide-tools);
+  pointer-events: none;
+  animation: none;
+}
+
+.slide-tools-veil > * {
+  pointer-events: auto;
+}
+
+.sheet.slide-tools {
   gap: var(--space-2);
-  margin-top: var(--space-2);
-  padding: var(--space-2) var(--space-3) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--panel);
+  padding: var(--space-2) var(--space-4) var(--space-3);
   color: var(--text);
 }
 

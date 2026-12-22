@@ -88,6 +88,9 @@ posé sous le noyau ; de haut en bas :
 | « Changer le fond de la lame »          | ouvre, sous la lame, les quatre colorations                                                       | celui de l'ancien Arranger                                 |
 | « Remettre en place »                   | rend la disposition d'origine                                                                     | celui de l'ancien Arranger                                 |
 
+Les réglages ne s'ouvrent plus sous la lame, qu'ils poussaient : depuis le 22/12/2026, une
+fiche par-dessus le bas de l'écran, la lame à sa taille (ADR 0152, décision 16).
+
 Avant le palier 2, pas de menu : l'appui long sur le noyau ne fait rien. Depuis le tableau, les
 trois réglages ramènent d'abord à la lame, pour qu'on voie ce qui change. Le menu se ferme en
 touchant ailleurs, avec Échap ou Tab, ou quand la page défile ; il a le rôle `menu`, ses entrées
