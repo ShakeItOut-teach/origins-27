@@ -7,6 +7,7 @@ import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { noteGesture } from "../game/gestures";
 import {
+  keptPanel,
   menuChoice,
   NucleusMenuContext,
   NucleusMenuShown,
@@ -67,6 +68,9 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
   const [panel, setPanel] = useState<SlidePanel | null>(null);
   const entries = menuEntries(state.tier, view);
   const parts = cellParts(shown, isVisible(TABLE_OPENS_WITH, state.tier), view);
+  // La lame quittée, son réglage se ferme pour de bon (G-18).
+  const kept = keptPanel(panel, parts.slide);
+  if (kept !== panel) setPanel(kept);
   // Le menu ouvert est compté une fois (règle C-17), et l'astuce de l'appui long l'apprend.
   const openMenu: OpenMenu | null =
     shown && entries.length > 0

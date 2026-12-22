@@ -79,27 +79,25 @@ describe("le menu du noyau", () => {
     expect(anchor.focused).toBe(1);
   });
 
-  it("un réglage ouvert : le focus va à la croix de sa fiche, pas au noyau qui la laisserait derrière (F-12)", () => {
-    const close = new Focusable();
+  it("un réglage ouvert : le menu laisse le focus à sa fiche, qui le pose sur sa croix (F-12, ui/Dialog.tsx)", () => {
     const asked: string[] = [];
+    const frames: (() => void)[] = [];
     vi.stubGlobal("HTMLElement", Focusable);
-    vi.stubGlobal("requestAnimationFrame", (run: () => void) => {
-      run();
-      return 0;
-    });
+    vi.stubGlobal("requestAnimationFrame", (run: () => void) => frames.push(run));
     vi.stubGlobal("document", {
       querySelector: (selector: string) => {
         asked.push(selector);
-        return close;
+        return null;
       },
     });
     const anchor = new Focusable();
     const list = items(anchor, () => undefined);
     click(list, "nucleus-menu-colors");
     click(list, "nucleus-menu-stain");
-    const cross = '[data-testid="slide-tools"] [data-testid="glyph-close"]';
-    expect(asked).toEqual([cross, cross]);
-    expect(close.focused).toBe(2);
+    for (const frame of frames) frame();
+    // Ni le noyau qui laisserait la fiche derrière lui, ni une croix cherchée à la main.
+    expect(frames).toEqual([]);
+    expect(asked).toEqual([]);
     expect(anchor.focused).toBe(0);
   });
 

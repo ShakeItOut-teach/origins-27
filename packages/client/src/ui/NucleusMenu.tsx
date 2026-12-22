@@ -1,6 +1,7 @@
 import type { TextKey } from "@o27/data";
 import type { MenuEntry } from "../game/nucleusMenu";
 import { translate } from "../game/text";
+import { MARK_SELECTORS } from "../game/tutorialMarks";
 import type { Lang } from "../game/text";
 import { PopMenu } from "./PopMenu";
 import "./NucleusMenu.css";
@@ -25,17 +26,18 @@ const LABELS: Readonly<Record<MenuEntry, TextKey>> = {
 
 /**
  * Les entrées qui changent de vue : le noyau qui a ouvert le menu disparaît avec elle, le focus va
- * au noyau de la vue qui s'ouvre (F-11). Un réglage ouvre sa fiche par-dessus le bas de l'écran :
- * le focus va à sa croix, et la fiche le rend au noyau en se fermant (F-12, ADR 0152, décision 16).
- * Les autres le rendent au noyau qui l'a ouvert.
+ * au noyau de la vue qui s'ouvre (F-11). Les autres le rendent au noyau qui l'a ouvert.
  */
-const TOOLS_CLOSE = '[data-testid="slide-tools"] [data-testid="glyph-close"]';
 const FOCUS_AFTER: Partial<Readonly<Record<MenuEntry, string>>> = {
   table: '[data-testid="table-nucleus"]',
-  slide: '[data-testid="slot-nucleus"]',
-  colors: TOOLS_CLOSE,
-  stain: TOOLS_CLOSE,
+  slide: MARK_SELECTORS.slotNucleus,
 };
+
+/**
+ * Un réglage ouvre sa fiche par-dessus le bas de l'écran : la fiche pose elle-même le focus sur sa
+ * croix, et le rend au noyau en se fermant (F-12, ui/Dialog.tsx, ADR 0152, décision 16).
+ */
+const SHEET_FOCUS: ReadonlySet<MenuEntry> = new Set(["colors", "stain"]);
 
 /** Le plus d'images qu'on attend la vue choisie (le tableau se charge à la demande). */
 const FOCUS_TRIES = 60;
@@ -74,7 +76,7 @@ export function NucleusMenu({ lang, entries, anchor, onChoose, onClose }: Props)
         content: translate(lang, LABELS[entry]),
         onClick: () => {
           onChoose(entry);
-          refocus(FOCUS_AFTER[entry], anchor);
+          if (!SHEET_FOCUS.has(entry)) refocus(FOCUS_AFTER[entry], anchor);
         },
       }))}
     />

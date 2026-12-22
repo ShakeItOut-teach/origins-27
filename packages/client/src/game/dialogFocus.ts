@@ -1,4 +1,5 @@
-// Le focus d'un dialogue, sans navigateur : qui le reçoit à l'ouverture, où va Tab (règle F-12).
+// Le focus d'un dialogue (règle F-12) : qui le reçoit à l'ouverture, où va Tab, ce qui le ferme ; essayé
+// sans navigateur, avec des éléments factices.
 
 /** Ce qui peut recevoir le focus au clavier dans un dialogue. */
 export const FOCUSABLE = [
@@ -33,4 +34,68 @@ export function tabTarget(index: number, count: number, backwards: boolean): num
 export function dialogKey(key: string, closable: boolean): "close" | "tab" | null {
   if (key === "Tab") return "tab";
   return key === "Escape" && closable ? "close" : null;
+}
+
+/** Les éléments focalisables des anneaux d'un dialogue, dans l'ordre : la région libre, puis lui. */
+export function focusablesIn(rings: readonly HTMLElement[]): HTMLElement[] {
+  return rings.flatMap((ring) => Array.from(ring.querySelectorAll<HTMLElement>(FOCUSABLE)));
+}
+
+/** Ce qu'un dialogue ouvert tient : ses éléments, ce qui le ferme, la page où il écoute. */
+export interface DialogHold {
+  /** Le dialogue. */
+  readonly panel: HTMLElement;
+  /** Non modal : la région de la page qu'il laisse libre (la lame), ou `null`. */
+  readonly around: HTMLElement | null;
+  readonly modal: boolean;
+  /** L'élément qui reçoit le focus à l'ouverture, ou `null`. */
+  readonly designated: HTMLElement | null;
+  /** Ce qui le ferme, lu à chaque geste ; `undefined` : le joueur doit choisir. */
+  readonly closer: () => (() => void) | undefined;
+  /** À qui rendre le focus à la fermeture ; `null` : à l'élément qui l'avait à l'ouverture. */
+  readonly returnTo: () => HTMLElement | null;
+  readonly page: Pick<Document, "activeElement" | "addEventListener" | "removeEventListener">;
+}
+
+/**
+ * Ouvre un dialogue (règle F-12) : le focus posé, Tab qui tourne dans ses anneaux (la région qu'il
+ * laisse libre, puis lui), Échap qui le ferme depuis l'un ou l'autre. Non modal, un toucher hors
+ * de ses anneaux le ferme d'abord : rien ne s'ouvre par-dessus lui (G-18). Rend de quoi le
+ * refermer : les écouteurs retirés, le focus rendu.
+ */
+export function holdDialog(hold: DialogHold): () => void {
+  const { panel, page } = hold;
+  const previous = page.activeElement;
+  const rings = hold.around === null ? [panel] : [hold.around, panel];
+  firstFocus<HTMLElement>(hold.designated, focusablesIn([panel]), panel).focus();
+  const onKeyDown = (event: KeyboardEvent): void => {
+    const onClose = hold.closer();
+    const action = dialogKey(event.key, onClose !== undefined);
+    if (action === null) return;
+    // Un dialogue ouvert dans un autre : seul le plus proche de la touche répond.
+    event.stopPropagation();
+    if (action === "close") {
+      onClose?.();
+      return;
+    }
+    const focusables = focusablesIn(rings);
+    const index = focusables.findIndex((element) => element === page.activeElement);
+    const target = tabTarget(index, focusables.length, event.shiftKey);
+    if (target === null) return;
+    event.preventDefault();
+    (focusables[target] ?? panel).focus();
+  };
+  const away = (event: Event): void => {
+    const target = event.target instanceof Node ? event.target : null;
+    if (rings.some((ring) => ring.contains(target))) return;
+    hold.closer()?.();
+  };
+  for (const ring of rings) ring.addEventListener("keydown", onKeyDown);
+  if (!hold.modal) page.addEventListener("pointerdown", away, true);
+  return () => {
+    for (const ring of rings) ring.removeEventListener("keydown", onKeyDown);
+    if (!hold.modal) page.removeEventListener("pointerdown", away, true);
+    const back = hold.returnTo() ?? previous;
+    if (back instanceof HTMLElement && back.isConnected) back.focus();
+  };
 }

@@ -22,6 +22,8 @@ interface Props {
   readonly onClose: () => void;
   /** Le champ de la lame : pour une couleur, on y touche un organite, au doigt ou au clavier. */
   readonly field?: RefObject<HTMLElement | null>;
+  /** À qui rendre le focus quand la fiche se ferme : le noyau qui l'a ouverte (F-12). */
+  readonly returnFocus?: () => HTMLElement | null;
   /**
    * Le nuancier, passé par la lame : chargés à la demande, les réglages n'importent rien de ce que
    * le premier écran porte déjà (règle F-15), sinon il se couperait en morceaux plus lourds.
@@ -35,10 +37,12 @@ interface Props {
  * la lame (une coloration). Une fiche qui s'ouvre par-dessus le bas de l'écran, sur la légende, le
  * prochain pas et la file : la lame garde sa taille, et le choix s'y voit tout de suite
  * (propriétaire, 22/12/2026, « Oi », ADR 0152, décision 16). Elle passe par le seul dialogue du jeu
- * (F-12) : une phrase, la croix qui referme, Échap. Pour une couleur, elle laisse la lame libre
- * (`modal` faux) : on y touche un organite, et Tab y passe.
+ * (F-12) : une phrase, la croix qui referme, Échap ; fermée, elle rend le focus au noyau. Pour une
+ * couleur, elle laisse la lame libre (`modal` faux) : on y touche un organite, et Tab y passe ; un
+ * toucher ailleurs la ferme d'abord.
  */
-export function SlideTools({ lang, look, panel, picked, onLook, onClose, field, Picker }: Props) {
+export function SlideTools(props: Props) {
+  const { lang, look, panel, picked, onLook, onClose, Picker } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const closeLabel = t("action.close");
   return (
@@ -48,7 +52,8 @@ export function SlideTools({ lang, look, panel, picked, onLook, onClose, field, 
       testId="slide-tools"
       close={{ label: closeLabel, onClose }}
       modal={panel === "stain"}
-      around={field}
+      around={props.field}
+      returnFocus={props.returnFocus}
     >
       {(titleId) => (
         <>

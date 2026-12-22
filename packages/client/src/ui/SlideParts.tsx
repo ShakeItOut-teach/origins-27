@@ -43,9 +43,9 @@ export function SlideLayer(props: ComponentProps<typeof SlideLayerNow>) {
   return <OnDemand part={slideLayer} props={props} still={nothing} />;
 }
 
-/** Les réglages de la lame : les couleurs des organites, le fond. */
+/** Les réglages de la lame, une fiche : ni attente dans la page, et une panne en fiche (ADR 0152). */
 export function SlideTools(props: ComponentProps<typeof SlideToolsNow>) {
-  return <OnDemand part={slideTools} props={props} />;
+  return <OnDemand part={slideTools} props={props} sheet />;
 }
 
 /** Le menu du noyau. */

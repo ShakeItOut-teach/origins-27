@@ -60,6 +60,14 @@ export function menuChoice(entry: MenuEntry, look: SlideLook): MenuChoice {
 }
 
 /**
+ * Le réglage qui reste ouvert : seulement sur la lame montrée. Ailleurs (un autre onglet, le
+ * tableau), il se ferme pour de bon : il ne revient pas seul au retour sur la lame (G-18).
+ */
+export function keptPanel(panel: SlidePanel | null, slideShown: boolean): SlidePanel | null {
+  return slideShown ? panel : null;
+}
+
+/**
  * Ouvre le menu depuis le bouton qui l'a demandé (le noyau de la lame, ou sa case du tableau) ;
  * `null` quand le menu n'existe pas (avant son palier, ou la Cellule fermée).
  */

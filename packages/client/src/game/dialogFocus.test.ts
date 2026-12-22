@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { FOCUSABLE, dialogKey, firstFocus, tabTarget } from "./dialogFocus";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { FOCUSABLE, dialogKey, firstFocus, holdDialog, tabTarget } from "./dialogFocus";
+import type { DialogHold } from "./dialogFocus";
 
 describe("le premier élément qui reçoit le focus d'un dialogue", () => {
   it("l'élément que l'appelant désigne passe avant tout", () => {
@@ -71,5 +72,184 @@ describe("ce qui peut recevoir le focus", () => {
   it("écarte ce qui est éteint ou retiré du parcours au clavier", () => {
     expect(FOCUSABLE).toContain("button:not([disabled])");
     expect(FOCUSABLE).toContain(':not([tabindex="-1"])');
+  });
+});
+
+/** Une page factice : l'élément qui a le focus, et les écouteurs posés sur elle. */
+class FakePage {
+  activeElement: FakeElement | null = null;
+  readonly listeners = new Map<string, Set<(event: Event) => void>>();
+  addEventListener(type: string, listener: (event: Event) => void): void {
+    const set = this.listeners.get(type) ?? new Set();
+    set.add(listener);
+    this.listeners.set(type, set);
+  }
+  removeEventListener(type: string, listener: (event: Event) => void): void {
+    this.listeners.get(type)?.delete(listener);
+  }
+  count(type: string): number {
+    return this.listeners.get(type)?.size ?? 0;
+  }
+  fire(type: string, event: Readonly<Record<string, unknown>>): void {
+    for (const listener of this.listeners.get(type) ?? []) listener(event as unknown as Event);
+  }
+}
+
+/** Un élément factice : focalisable ou non, ses enfants, ses écouteurs. */
+class FakeElement extends FakePage {
+  isConnected = true;
+  constructor(
+    readonly page: FakePage,
+    readonly focusable: boolean,
+    readonly children: readonly FakeElement[] = [],
+  ) {
+    super();
+  }
+  focus(): void {
+    this.page.activeElement = this;
+  }
+  contains(node: unknown): boolean {
+    return node === this || this.children.some((child) => child.contains(node));
+  }
+  querySelectorAll(): FakeElement[] {
+    return this.children.flatMap((child) => [
+      ...(child.focusable ? [child] : []),
+      ...child.querySelectorAll(),
+    ]);
+  }
+}
+
+/** Une touche, et ce qu'elle a fait de l'évènement. */
+function key(name: string, shiftKey = false) {
+  const seen = { stopped: false, prevented: false };
+  const event = {
+    key: name,
+    shiftKey,
+    stopPropagation: () => {
+      seen.stopped = true;
+    },
+    preventDefault: () => {
+      seen.prevented = true;
+    },
+  };
+  return { event, seen };
+}
+
+/**
+ * La fiche des couleurs de la lame (ADR 0152, décision 16) : un dialogue non modal, qui laisse
+ * libre la lame. Le focus est gardé dans la lame et la fiche (F-12) ; Échap la ferme depuis l'une
+ * ou l'autre ; un toucher ailleurs la ferme d'abord (G-18).
+ */
+describe("un dialogue qui laisse la lame libre (F-12)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function open(more: Partial<DialogHold> = {}) {
+    vi.stubGlobal("Node", FakePage);
+    vi.stubGlobal("HTMLElement", FakeElement);
+    const page = new FakePage();
+    const organite = new FakeElement(page, true);
+    const noyau = new FakeElement(page, true);
+    const around = new FakeElement(page, false, [organite, noyau]);
+    const croix = new FakeElement(page, true);
+    const pigment = new FakeElement(page, true);
+    const panel = new FakeElement(page, false, [croix, pigment]);
+    const ailleurs = new FakeElement(page, true);
+    const menu = new FakeElement(page, true);
+    menu.focus();
+    let closed = 0;
+    const release = holdDialog({
+      panel: panel as unknown as HTMLElement,
+      around: around as unknown as HTMLElement,
+      modal: false,
+      designated: null,
+      closer: () => () => {
+        closed += 1;
+      },
+      returnTo: () => null,
+      page: page as unknown as Document,
+      ...more,
+    });
+    return {
+      page,
+      around,
+      panel,
+      organite,
+      noyau,
+      croix,
+      pigment,
+      ailleurs,
+      menu,
+      release,
+      closed: () => closed,
+    };
+  }
+
+  it("à l'ouverture, le focus va à la croix, premier élément de la fiche", () => {
+    const { page, croix } = open();
+    expect(page.activeElement === croix).toBe(true);
+  });
+
+  it("Tab tourne de la fiche à la lame, et Maj+Tab de la lame à la fiche", () => {
+    const { page, panel, around, organite, pigment } = open();
+    pigment.focus();
+    const forward = key("Tab");
+    panel.fire("keydown", forward.event);
+    expect(page.activeElement === organite).toBe(true);
+    expect(forward.seen.prevented).toBe(true);
+    const back = key("Tab", true);
+    around.fire("keydown", back.event);
+    expect(page.activeElement === pigment).toBe(true);
+  });
+
+  it("Échap la ferme depuis la lame comme depuis la fiche", () => {
+    const opened = open();
+    const fromSlide = key("Escape");
+    opened.around.fire("keydown", fromSlide.event);
+    expect(opened.closed()).toBe(1);
+    expect(fromSlide.seen.stopped).toBe(true);
+    opened.panel.fire("keydown", key("Escape").event);
+    expect(opened.closed()).toBe(2);
+  });
+
+  it("un toucher hors de la lame et de la fiche la ferme d'abord ; sur l'une ou l'autre, non", () => {
+    const opened = open();
+    opened.page.fire("pointerdown", { target: opened.organite });
+    opened.page.fire("pointerdown", { target: opened.pigment });
+    expect(opened.closed()).toBe(0);
+    opened.page.fire("pointerdown", { target: opened.ailleurs });
+    expect(opened.closed()).toBe(1);
+  });
+
+  it("modal, il n'écoute pas les touchers de la page : son voile s'en charge", () => {
+    const { page } = open({ modal: true, around: null });
+    expect(page.count("pointerdown")).toBe(0);
+  });
+
+  it("fermé, il retire chaque écouteur, de la lame, de la fiche et de la page", () => {
+    const { page, around, panel, release } = open();
+    expect(around.count("keydown")).toBe(1);
+    expect(page.count("pointerdown")).toBe(1);
+    release();
+    expect(around.count("keydown")).toBe(0);
+    expect(panel.count("keydown")).toBe(0);
+    expect(page.count("pointerdown")).toBe(0);
+  });
+
+  it("fermé, il rend le focus à l'élément désigné (le noyau), sinon à celui qui l'avait", () => {
+    const withTarget = open();
+    const released = open({ returnTo: () => withTarget.noyau as unknown as HTMLElement });
+    released.release();
+    expect(withTarget.page.activeElement === withTarget.noyau).toBe(true);
+    const plain = open();
+    plain.release();
+    expect(plain.page.activeElement === plain.menu).toBe(true);
+    // Ce qui n'est plus dans la page ne reçoit rien.
+    const gone = open();
+    gone.menu.isConnected = false;
+    gone.croix.focus();
+    gone.release();
+    expect(gone.page.activeElement === gone.croix).toBe(true);
   });
 });

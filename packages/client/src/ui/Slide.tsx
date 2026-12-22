@@ -11,6 +11,7 @@ import type { SlidePanel } from "../game/nucleusMenu";
 import { CORE_CROWDING, SLIDE_SIZE, SPOTS, placeOn, settleLayout } from "../game/slideLayout";
 import type { Movable } from "../game/slideLayout";
 import { translate } from "../game/text";
+import { MARK_SELECTORS } from "../game/tutorialMarks";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { noteGesture } from "../game/gestures";
@@ -99,6 +100,8 @@ export function Slide(props: Props) {
   });
   const open = arrangeable ? panel : null;
   const choosing = open === "colors";
+  // Le réglage des couleurs fermé, l'organite choisi est lâché.
+  if (!choosing && picked !== null) setPicked(null);
   const zone = translate(lang, zoneNameKey(state.zone));
   // La lame prend la place qui reste sur la page de la Cellule, carrée (ADR 0149) ; ses réglages
   // s'ouvrent par-dessus le bas de l'écran, sans la pousser (ADR 0152, décision 16).
@@ -155,11 +158,11 @@ export function Slide(props: Props) {
           onLook={onLook}
           onClose={() => {
             props.onPanel(null);
-            setPicked(null);
-            // La fiche fermée rend le focus au noyau qui l'a ouverte (F-12).
-            field.current?.querySelector<HTMLElement>('[data-testid="slot-nucleus"]')?.focus();
           }}
           field={field}
+          returnFocus={() =>
+            field.current?.querySelector<HTMLElement>(MARK_SELECTORS.slotNucleus) ?? null
+          }
           Picker={PigmentPicker}
         />
       )}

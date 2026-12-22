@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { SLIDE_LOOK_DEFAULT } from "../game/slideLook";
 import type { SlidePanel } from "../game/nucleusMenu";
 import { PigmentPicker } from "./PigmentPicker";
+import { SlideTools as SlideToolsOnDemand } from "./SlideParts";
 import { SlideTools } from "./SlideTools";
 
 const noop = (): void => undefined;
@@ -92,5 +93,20 @@ describe("les réglages de la lame", () => {
     expect(block(css, ".slide-tools-veil > *")).toMatch(/pointer-events: auto;/);
     // Plus rien ne le range sous la lame, dans la page.
     expect(sheet("CellStage.css")).not.toContain(".slide-tools");
+  });
+
+  it("chargée à la demande, c'est une fiche : son attente n'ajoute rien sous la lame (ADR 0152, décision 16)", () => {
+    const waiting = renderToStaticMarkup(
+      createElement(SlideToolsOnDemand, {
+        lang: "fr",
+        look: SLIDE_LOOK_DEFAULT,
+        panel: "colors",
+        picked: null,
+        onLook: noop,
+        onClose: noop,
+        Picker: PigmentPicker,
+      }),
+    );
+    expect(waiting).toBe("");
   });
 });
