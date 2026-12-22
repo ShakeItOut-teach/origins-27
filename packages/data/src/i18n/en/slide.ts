@@ -29,6 +29,7 @@ export const enSlide = {
   "slide.table": "Your organelles",
   "slide.withTimer": "{o}, done in {t}",
   "slide.withReady": "{o}, possible now",
+  "slide.joinedSep": "·",
   "gesture.slideArrange": "Slide: Arrange opened",
   "gesture.slideMove": "Slide: organelle moved",
   "gesture.slideWash": "Slide: wash changed",

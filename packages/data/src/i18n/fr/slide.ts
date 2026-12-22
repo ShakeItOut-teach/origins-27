@@ -27,6 +27,8 @@ export const frSlide = {
   "slide.table": "Vos organites",
   "slide.withTimer": "{o}, fini dans {t}",
   "slide.withReady": "{o}, possible maintenant",
+  // Le point qui sépare le minuteur de la file, dans la pastille réunie (ADR 0152, décision 15).
+  "slide.joinedSep": "·",
   "gesture.slideArrange": "Lame\u00A0: Arranger ouvert",
   "gesture.slideMove": "Lame\u00A0: organite déplacé",
   "gesture.slideWash": "Lame\u00A0: lavis changé",

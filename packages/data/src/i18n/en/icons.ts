@@ -25,7 +25,6 @@ export const enIcons = {
   "boost.voice": "{what}, {n} in stock",
   "slide.next.label": "Next step: {what}",
   "slide.withQueue": "{o}, {n} queued",
-  "slide.withTimer": "{o}, done in {t}",
   "gesture.legendSheet": "Organelle card: “?” legend opened",
   "gesture.legendEvents": "Events: “?” legend opened",
   "gesture.eventSheet": "Events: an event’s sheet opened",

@@ -26,7 +26,6 @@ export const frIcons = {
   "boost.voice": "{what}, {n} en réserve",
   "slide.next.label": "Prochain pas\u00A0: {what}",
   "slide.withQueue": "{o}, {n} en file",
-  "slide.withTimer": "{o}, fini dans {t}",
   "gesture.legendSheet": "Fiche d’un organite\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.legendEvents": "Événements\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.eventSheet": "Événements\u00A0: fiche d’un événement ouverte",

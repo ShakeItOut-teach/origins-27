@@ -30,7 +30,8 @@ export function QueueMark(props: {
  * milieu du médaillon, et sa pastille se pose sous la cellule ; sur la lame, une case est trop
  * petite : le minuteur prend la place du niveau, qui revient à la fin du chantier et reste dans la
  * fiche (ADR 0152). En chantier avec une file, le minuteur et la file ne font qu'une pastille,
- * « 12 min · », l'icône, le nombre (propriétaire, 21/12/2026, « Oui », ADR 0152, décision 15),
+ * « 12 min », le point (`slide.joinedSep`, @o27/data), l'icône, le nombre (propriétaire,
+ * 21/12/2026, « Oui », ADR 0152, décision 15),
  * sauf là où la file d'un voisin occupe l'eau où elle se poserait (`joined` faux ;
  * game/slideLayout.ts, `joinsAt` et `coreJoins`) : les deux pastilles d'avant.
  */
@@ -63,7 +64,7 @@ export function SlotMarks(props: {
     ) : props.joined ? (
       <span className={`slot-mark slot-mark-joined ${prefix}-joined`} aria-hidden="true">
         <span data-testid="slot-timer">{left}</span>
-        <span className="slot-mark-dot">·</span>
+        <span className="slot-mark-dot">{translate(lang, "slide.joinedSep")}</span>
         <QueueMark
           queued={slot.queued}
           className="slot-mark-in-queue"
