@@ -24,7 +24,7 @@
 .sound-panel-range {
   width: 100%;
   min-height: var(--touch);
-  accent-color: var(--prussian);
+  accent-color: var(--accent);
 }
 
 .sound-panel-value {

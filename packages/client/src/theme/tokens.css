@@ -4,6 +4,10 @@
  * du propriétaire. Aucune couleur, aucune police n'est écrite ailleurs que dans ce fichier.
  */
 :root {
+  /* La nuit jusque dans ce que dessine le navigateur (G-27) : la liste qui s'ouvre sous un choix,
+     la case à cocher, le curseur. Sans elle, ils gardent le thème clair. */
+  color-scheme: dark;
+
   /* L'interface : la nuit, les panneaux, ce qui est levé, le trait qui sépare. */
   --night: #090c14;
   --bar: #0a0d13;
