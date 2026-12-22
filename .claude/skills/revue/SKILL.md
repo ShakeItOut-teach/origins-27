@@ -413,9 +413,12 @@ relance sans rien changer (machine saturée), noté dans l'état (`relances`).
 - branche pas encore fusionnée : toute la branche, au `<sha>` courant ;
 - branche close : sur `<Base-relue>...<sha clos>`, lus dans son commit de verdict
   (`git show -s <verdict>` donne `Base-relue` ; le `<sha clos>` est `<verdict>^`) ;
-- CI rouge sur `main` : chaque branche dont le verdict est entré par le push fautif, de
-  `<avant>` à `<après>` ; aucun verdict (documents seuls) : le dernier verdict avant `<après>` :
-  `git log --format='%h %s' --grep='^chore(gardien): bon à sortir' <avant>..<après>` ;
+- CI rouge sur `main` : chaque branche dont le verdict est arrivé depuis le dernier passage vert.
+  Les runs « CI » de main (API publique, `actions/runs?branch=main&event=push`) donnent les deux
+  bornes : `<après>`, le `head_sha` du run rouge ; `<avant>`, celui du dernier run vert avant
+  lui. Puis `git log --format='%h %s' --grep='^chore(gardien): bon à sortir' <avant>..<après>` ;
+  s'il ne donne rien (documents seuls), le dernier verdict avant le push :
+  `git log -1 --format='%h %s' --grep='^chore(gardien): bon à sortir' <après>` ;
 - panne en ligne : la branche qui l'a causée (ADR 0154, question 6) ; si on ne sait pas
   laquelle, chaque branche close mise en ligne depuis le dernier état sain. Ses points vont à la branche qui corrige,
   relue à son tour.
