@@ -2,8 +2,8 @@ import { PIGMENT_HUES } from "@o27/data";
 import type { PigmentId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { CORE } from "../cell/core";
-import { CELL_TINTS, MEMBRANE_WAVES, cellTint } from "../cell/draw";
 import { LIGHT, SHADOW } from "../cell/engrave";
+import { CELL_TINTS, MEMBRANE_WAVES, cellTint } from "../cell/look";
 
 // Les icônes du jeu (écran d'accueil, lancement, onglet) sont fabriquées par
 // `scripts/make-icons.cjs` (charte § 12, ADR 0155) : on ne les retouche jamais à la main, leurs
@@ -162,7 +162,7 @@ describe("les icônes du jeu (ADR 0155)", () => {
     expect(PIGMENT_HUES[script.PIGMENT.id as PigmentId]).toBe(script.PIGMENT.hue);
   });
 
-  it("la cellule est mesurée comme celle du jeu (cell/core.ts, engrave.ts, draw.ts)", () => {
+  it("la cellule est mesurée comme celle du jeu (cell/core.ts, engrave.ts, look.ts)", () => {
     const core: Readonly<Record<string, unknown>> = CORE;
     expect(Object.keys(script.CELL.core).length).toBeGreaterThan(0);
     for (const [name, value] of Object.entries(script.CELL.core)) {
@@ -173,7 +173,7 @@ describe("les icônes du jeu (ADR 0155)", () => {
     expect(script.CELL.membrane).toEqual(MEMBRANE_WAVES);
   });
 
-  it("ses trois teintes sont celles de la cellule du jeu (cell/draw.ts)", () => {
+  it("ses trois teintes sont celles de la cellule du jeu (cell/look.ts)", () => {
     expect(script.CELL.tints).toEqual(CELL_TINTS);
     for (const [name, tint] of Object.entries(CELL_TINTS)) {
       expect(script.tint(script.PIGMENT.hue, tint), name).toBe(

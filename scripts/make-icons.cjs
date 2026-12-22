@@ -67,7 +67,7 @@ const PIGMENT = { id: "violet", hue: 280 };
 /**
  * Les mesures de la cellule du jeu, recopiées parce que le script ne lit pas le TypeScript ;
  * `theme/icons.test.ts` les compare à leur source. `core` : `CORE` de cell/core.ts ; `light`,
- * `shadow` : cell/engrave.ts ; `membrane`, `tints` : `MEMBRANE_WAVES`, `CELL_TINTS` de cell/draw.ts.
+ * `shadow` : cell/engrave.ts ; `membrane`, `tints` : `MEMBRANE_WAVES`, `CELL_TINTS` de cell/look.ts.
  */
 const CELL = {
   core: {
@@ -120,7 +120,7 @@ const rgb = (hex) => {
 };
 const toHex = (c) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
 
-/** Couleur HSL (teinte en degrés, saturation et lumière de 0 à 1), comme `hsl` de cell/draw.ts. */
+/** Couleur HSL (teinte en degrés, saturation et lumière de 0 à 1), comme `hsl` de cell/look.ts. */
 function hsl(h, s, l) {
   const hue = (((h % 360) + 360) % 360) / 60;
   const chroma = (1 - Math.abs(2 * l - 1)) * s;
@@ -141,7 +141,7 @@ function hsl(h, s, l) {
   return toHex([r, g, b].map((v) => (v + m) * 255));
 }
 
-/** Une teinte de la cellule (`CELL.tints`), pour la couleur `hue`, comme `cellTint` de cell/draw.ts. */
+/** Une teinte de la cellule (`CELL.tints`), pour la couleur `hue`, comme `cellTint` de cell/look.ts. */
 const tint = (hue, { shift, saturation, lightness }) => hsl(hue + shift, saturation, lightness);
 
 // ——— Le dessin : une liste de formes, en part de la taille de l'icône (de 0 à 1). ———

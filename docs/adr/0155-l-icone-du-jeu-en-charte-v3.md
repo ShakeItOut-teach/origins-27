@@ -59,7 +59,7 @@ le 22/12/2026 :
    le dessin et refuse un PNG dont les points diffèrent, ou un `icon.svg` différent, de ce que
    fabrique le script. Il vérifie aussi que le script n'écrit aucune couleur et que ses jetons
    sont lus tels quels, que `CELL` a les mesures de la cellule du jeu (`CORE` de `cell/core.ts`,
-   `LIGHT` et `SHADOW` de `cell/engrave.ts`, `MEMBRANE_WAVES` de `cell/draw.ts`) et ses trois
+   `LIGHT` et `SHADOW` de `cell/engrave.ts`, `MEMBRANE_WAVES` de `cell/look.ts`) et ses trois
    teintes (`CELL_TINTS`, avec la couleur que `cellTint` en tire), que le pigment est le violet du
    nuancier, et que l'onglet a 24 rayons. _Choix de Claude, pas du propriétaire._
    Les PNG sont comparés une fois décompressés : seuls les points comptent, pas la façon de les

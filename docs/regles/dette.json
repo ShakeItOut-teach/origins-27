@@ -30,7 +30,7 @@
     "C-03/fichier": {
       "packages/bots/src/human.ts": 31,
       "packages/client/src/App.tsx": 380,
-      "packages/client/src/cell/draw.ts": 216,
+      "packages/client/src/cell/draw.ts": 195,
       "packages/client/src/ui/RivalsView.tsx": 52,
       "packages/core/src/apply.ts": 14,
       "packages/core/src/player.ts": 364,
