@@ -6,7 +6,7 @@
  * celui de l'ancien bouton Arranger.
  */
 import type { Gesture } from "@o27/data";
-import { createContext } from "react";
+import { createContext, useState } from "react";
 import { bubbleCenter } from "./glyphName";
 import { ARRANGE_OPENS_WITH, TABLE_OPENS_WITH } from "./slideLook";
 import type { CellView, SlideLook } from "./slideLook";
@@ -65,6 +65,16 @@ export function menuChoice(entry: MenuEntry, look: SlideLook): MenuChoice {
  */
 export function keptPanel(panel: SlidePanel | null, slideShown: boolean): SlidePanel | null {
   return slideShown ? panel : null;
+}
+
+/** Le réglage ouvert de la lame, et de quoi le changer ; fermé pour de bon hors de la lame. */
+export function useSlidePanel(
+  slideShown: boolean,
+): readonly [SlidePanel | null, (panel: SlidePanel | null) => void] {
+  const [panel, setPanel] = useState<SlidePanel | null>(null);
+  const kept = keptPanel(panel, slideShown);
+  if (kept !== panel) setPanel(kept);
+  return [kept, setPanel];
 }
 
 /**

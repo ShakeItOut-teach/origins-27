@@ -7,14 +7,14 @@ import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { noteGesture } from "../game/gestures";
 import {
-  keptPanel,
   menuChoice,
   NucleusMenuContext,
   NucleusMenuShown,
   menuEntries,
+  useSlidePanel,
   menuTrigger,
 } from "../game/nucleusMenu";
-import type { MenuEntry, OpenMenu, SlidePanel } from "../game/nucleusMenu";
+import type { MenuEntry, OpenMenu } from "../game/nucleusMenu";
 import { ARRANGE_OPENS_WITH, TABLE_OPENS_WITH, cellParts, tipPending } from "../game/slideLook";
 import { cellSlots } from "../game/cellSlots";
 import { AimedSlot } from "../game/aimedSlot";
@@ -65,12 +65,10 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
   const [look, saveLook] = useSlideLook();
   const [tip, markTip] = useSlideTip();
   const [menu, setMenu] = useState<HTMLElement | null>(null);
-  const [panel, setPanel] = useState<SlidePanel | null>(null);
   const entries = menuEntries(state.tier, view);
   const parts = cellParts(shown, isVisible(TABLE_OPENS_WITH, state.tier), view);
   // La lame quittée, son réglage se ferme pour de bon (G-18).
-  const kept = keptPanel(panel, parts.slide);
-  if (kept !== panel) setPanel(kept);
+  const [panel, setPanel] = useSlidePanel(parts.slide);
   // Le menu ouvert est compté une fois (règle C-17), et l'astuce de l'appui long l'apprend.
   const openMenu: OpenMenu | null =
     shown && entries.length > 0
