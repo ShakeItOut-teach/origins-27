@@ -21,6 +21,13 @@ interface Props<P> {
    */
   readonly sheet?: boolean;
   /**
+   * Pour une fiche : ce que la croix de sa panne ferme en plus de la panne, chez l'appelant (les
+   * réglages de la lame, par exemple). Sans, seule la panne se ferme.
+   */
+  readonly onDismiss?: () => void;
+  /** Pour une fiche : à qui la panne rend le focus en se fermant (F-12). */
+  readonly returnFocus?: (() => HTMLElement | null) | undefined;
+  /**
    * Ce qui tient la place de l'écran pendant l'attente, quand le morceau n'est pas venu, et
    * quand l'écran a levé une erreur : la planche fixe de la cellule, par exemple.
    */
@@ -35,6 +42,8 @@ export function OnDemand<P extends { readonly lang: Lang }>({
   part,
   props,
   sheet = false,
+  onDismiss,
+  returnFocus,
   still,
 }: Props<P>) {
   // Le même état au rendu sur le serveur (un essai) : on y voit l'attente.
@@ -109,10 +118,13 @@ export function OnDemand<P extends { readonly lang: Lang }>({
         testId="on-demand-failed"
         close={{
           label: t("action.close"),
-          onClose: () => {
-            setClosed(true);
-          },
+          onClose:
+            onDismiss ??
+            (() => {
+              setClosed(true);
+            }),
         }}
+        returnFocus={returnFocus}
       >
         {body}
       </Dialog>

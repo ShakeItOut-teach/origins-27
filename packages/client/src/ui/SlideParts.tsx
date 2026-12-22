@@ -43,9 +43,20 @@ export function SlideLayer(props: ComponentProps<typeof SlideLayerNow>) {
   return <OnDemand part={slideLayer} props={props} still={nothing} />;
 }
 
-/** Les réglages de la lame, une fiche : ni attente dans la page, et une panne en fiche (ADR 0152). */
+/**
+ * Les réglages de la lame, une fiche : ni attente dans la page, et une panne en fiche (ADR 0152).
+ * La croix de la panne ferme aussi le réglage : rien ne revient seul au retour du réseau.
+ */
 export function SlideTools(props: ComponentProps<typeof SlideToolsNow>) {
-  return <OnDemand part={slideTools} props={props} sheet />;
+  return (
+    <OnDemand
+      part={slideTools}
+      props={props}
+      sheet
+      onDismiss={props.onClose}
+      returnFocus={props.returnFocus}
+    />
+  );
 }
 
 /** Le menu du noyau. */
