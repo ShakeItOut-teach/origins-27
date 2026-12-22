@@ -20,10 +20,16 @@ types et aux mesures.
 
 ### C-02 — Aucun contrôle affaibli
 
-Jamais de règle désactivée (`eslint-disable`), de mise en forme désactivée
-(`prettier-ignore`), de test ignoré ou conditionnel (`.skip`, `.only`, `.todo`, `.skipIf`…), de
-code retiré de la couverture, de plafond relevé, de fichier ajouté à une liste d'exceptions, de
-ligne ajoutée à un registre de dette, pour faire passer un changement.
+Jamais de règle désactivée (`eslint-disable`), de mise en forme désactivée (`prettier-ignore`), de
+test ignoré ou conditionnel (`.skip`, `.only`, `.todo`, `.skipIf`…), de code retiré de la
+couverture, de plafond relevé, de fichier ajouté à une liste d'exceptions, de ligne ajoutée à un
+registre de dette, pour faire passer un changement. Une seule porte, au registre
+`docs/regles/dette.json` seulement (ADR 0158) : une règle absente du registre
+`docs/regles/dette.json` de `main`, dont la clé entre guillemets (`"C-04/commentaire"`) n'est écrite
+dans aucun fichier de `scripts/regles/controles` de `main`, y entre si un ADR ajouté par le
+changement la nomme en entier ; chaque fichier n'y a droit qu'au compte que son contrôle mesure sur
+sa version de `main`, rien pour un fichier ajouté. Une règle déjà contrôlée sur `main`, avec ou sans
+dette, ne s'ouvre jamais.
 
 Toucher à un fichier de la barrière demande un ADR nouveau, qui le nomme, dans le même
 changement : `docs/regles`, `scripts/regles`, `.claude/agents`, `.claude/skills`,

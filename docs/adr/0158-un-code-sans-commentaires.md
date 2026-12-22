@@ -6,11 +6,17 @@ paquet, dans d'autres branches.
 
 Fichiers de la barrière touchés :
 
-- `docs/regles/communes.md` (`C-04`), `docs/regles/README.md` (ce que la machine ne garantit
-  pas), `docs/regles/pieges.md` et `docs/regles/dette.json` (la dette `C-04/commentaire`) ;
+- `docs/regles/communes.md` (`C-04`, et `C-02` pour la porte de la dette),
+  `docs/regles/README.md` (la porte, ce que la machine ne garantit pas), `docs/regles/pieges.md`
+  et `docs/regles/dette.json` (la dette `C-04/commentaire`) ; `CLAUDE.md` à la racine ;
 - `scripts/regles` : le contrôle `scripts/regles/controles/commentaires.cjs`, ses essais
-  `scripts/regles/commentaires.test.cjs`, son branchement (`controles.cjs`, `index.cjs`) et
-  l'ouverture de la dette d'une règle nouvelle (`controles/dette.cjs`) ;
+  `scripts/regles/commentaires.test.cjs`, son branchement (`scripts/regles/controles.cjs`,
+  `scripts/regles/index.cjs`) ; un seul lecteur de SQL (`scripts/regles/controles/sql.cjs`), un
+  seul lecteur de CSS (`scripts/regles/controles/css.cjs`, lu par
+  `scripts/regles/controles/styles.cjs`), une seule analyse de TypeScript
+  (`scripts/regles/mesures.cjs`) ; la porte de la dette (`scripts/regles/controles/dette.cjs`,
+  `scripts/regles/controles/depot.cjs`) ; leurs essais (`scripts/regles/regles.test.cjs`,
+  `scripts/regles/contournements.test.cjs`) ;
 - `package.json` : la commande `regles:essais` lance le nouveau fichier d'essais ;
 - `.claude/skills/revue/SKILL.md` : un relecteur ne demande jamais d'ajouter un commentaire.
 
@@ -55,17 +61,21 @@ machine l'applique, **choix de Claude, pas du propriétaire**.
    - `/// <reference types|path|lib="…" />`, la consigne de TypeScript qui charge des types.
      Une seule aujourd'hui : `packages/client/src/vite-env.d.ts` (les types de Vite).
    - La ligne `#!` en tête d'un script, qui dit au système quel programme le lance : le
-     langage ne la compte pas comme un commentaire. Aucune aujourd'hui.
+     langage ne la compte pas comme un commentaire. Aucune dans le périmètre aujourd'hui : la
+     seule du dépôt est en tête de `supabase/operations/remise-a-zero.sh`, hors périmètre.
 
    Les autres consignes d'outils restent interdites par `C-01` et `C-02` (`eslint-disable`,
    `@ts-expect-error`, `@ts-ignore`, `@ts-nocheck`, `prettier-ignore`, `v8 ignore`…) : aucune
    n'est présente dans le code ; celles qu'on trouve dans `scripts/regles/regles.test.cjs` sont
    des textes d'essai, pas des commentaires. Ajouter une consigne à la liste demande un ADR.
 
-3. **Le contrôle** (`pnpm regles`, choix de Claude) lit chaque fichier avec un vrai analyseur :
-   le compilateur TypeScript, déjà en dépendance, pour le code ; un petit lecteur pour le CSS et
-   le SQL, qui saute les textes, les noms entre guillemets et les textes `E'…'`, et lit les
-   corps de fonction (`$$ … $$`, `$cron$ … $cron$`) comme du SQL. Un `//` dans un texte, une
+3. **Le contrôle** (`pnpm regles`, choix de Claude) lit chaque fichier avec un vrai analyseur,
+   le même que les autres contrôles : le compilateur TypeScript, déjà en dépendance, dans la
+   passe qui mesure C-03 (`scripts/regles/mesures.cjs`) ; le lecteur de SQL de B-09 et B-10
+   (`scripts/regles/controles/sql.cjs`), qui saute les textes, les noms entre guillemets, les
+   textes `E'…'` et les commentaires imbriqués, et lit les corps de fonction (`$$ … $$`,
+   `$cron$ … $cron$`) comme du SQL ; le lecteur de CSS de F-08 et F-09
+   (`scripts/regles/controles/css.cjs`), qui saute les textes. Un `//` dans un texte, une
    adresse, un gabarit, une expression régulière ou le texte affiché d'un écran n'est pas un
    commentaire ; un commentaire en fin de ligne de code en est un. Aucune dépendance nouvelle.
 4. **La mesure** (choix de Claude) : le nombre de lignes qui portent un commentaire, par
@@ -77,9 +87,13 @@ machine l'applique, **choix de Claude, pas du propriétaire**.
    commentaire retiré se note par `pnpm dette`.
 6. **Ouvrir la dette d'une règle nouvelle** (choix de Claude). Jusqu'ici, le registre refusait
    toute ligne absente de `main` : aucune règle nouvelle ne pouvait y entrer. Désormais, une
-   règle **absente** du registre de `main` peut y entrer d'un bloc si un ADR nouveau du même
-   changement la nomme (ici `C-04/commentaire`). Une règle déjà comptée ne se rouvre jamais :
-   une ligne ajoutée ou un nombre qui monte reste refusé, ADR ou pas.
+   seule porte, au registre `docs/regles/dette.json` seulement : une règle absente du registre
+   `docs/regles/dette.json` de `main`, dont la clé entre guillemets (`"C-04/commentaire"`) n'est
+   écrite dans aucun fichier de `scripts/regles/controles` de `main`, y entre si un ADR ajouté
+   par le changement la nomme en entier ; chaque fichier n'y a droit qu'au compte que son
+   contrôle mesure sur sa version de `main`, rien pour un fichier ajouté. Une règle déjà
+   contrôlée sur `main`, avec ou sans dette, ne s'ouvre jamais. Une règle tombée à zéro ne se
+   rouvre pas : sa clé est déjà écrite dans les contrôles de `main`.
 
 ## Ce qu'on a compté au départ
 
@@ -115,15 +129,15 @@ font 17,7 % du périmètre : c'est le « 18 % du volume » annoncé au propriét
   planches, le paquet de la fonction serveur) est soit une image, soit ignoré par Git.
 - Hors périmètre, et donc encore libres : les réglages de la racine (`eslint.config.js`,
   `vitest.config.ts`, `.dependency-cruiser.cjs`, `commitlint.config.js`), les pages `.html`, les
-  fichiers `.json`, `.yaml` et `.toml`.
+  fichiers `.json`, `.yaml` et `.toml`, et le script `supabase/operations/remise-a-zero.sh`
+  (`.sh`), qui porte des explications et un renvoi d'ADR.
 
 ## Ce que l'on risque
 
 - Un commentaire retiré dans un fichier peut laisser sa place à un autre, dans le même fichier :
   le compte est par fichier, comme `eslint-suppressions.json`. Le gardien le voit en relisant.
-- Une règle dont la dette est tombée à zéro disparaît du registre : un ADR qui la nommerait
-  pourrait la rouvrir. C'est une décision écrite, que le gardien relit et que le propriétaire
-  accepte.
+- Le contrôle d'une règle neuve est reconnu à sa clé écrite entre guillemets : un contrôle qui
+  fabriquerait sa clé par collage passerait pour neuf. Le gardien le voit en relisant.
 - Chaque commentaire retiré demande `pnpm dette`, et deux branches qui touchent la même ligne
   du registre se gênent à la fusion.
 - Un « pourquoi » qui n'est écrit nulle part est perdu : le nettoyage (étape 3) déplace dans un

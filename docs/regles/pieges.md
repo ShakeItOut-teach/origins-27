@@ -59,6 +59,8 @@ Relevés dans les refus réels du gardien. Pour chacun : la règle, puis la ques
     compris, ni renvoi « voir ADR … ». Ce que le code ne dit pas par ses noms va dans l'ADR ou la
     spécification du changement. En déplaçant du code vers un fichier neuf, retire ses
     commentaires : un fichier neuf n'y a pas droit. Un commentaire retiré se note par `pnpm dette`.
+    Un commentaire en dette que ton changement rend faux se retire (`pnpm dette`), il ne se
+    corrige pas.
 
 ## Attaquer son propre travail
 

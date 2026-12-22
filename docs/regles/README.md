@@ -97,10 +97,14 @@ Ce que la machine garantit :
 
 1. **Aucun écart nouveau.** Un fichier neuf ou une fonction neuve n'a droit à rien, même dans
    un fichier déjà en dette. Un écart qui grossit est refusé.
-2. **La dette ne peut que baisser.** Ajouter une ligne à un registre, ou y augmenter un nombre,
-   fait échouer `pnpm regles`. Une seule porte d'entrée : une règle **nouvelle**, absente du
-   registre de `main`, y entre d'un bloc si un ADR nouveau du même changement la nomme
-   (ADR 0158). Une règle déjà comptée ne se rouvre jamais.
+2. **La dette ne peut que baisser.** Ajouter une ligne à un registre, ou y augmenter un nombre, fait
+   échouer `pnpm regles`. Une seule porte, au registre `docs/regles/dette.json` seulement
+   (ADR 0158) : une règle absente du registre `docs/regles/dette.json` de `main`, dont la clé entre
+   guillemets (`"C-04/commentaire"`) n'est écrite dans aucun fichier de `scripts/regles/controles`
+   de `main`, y entre si un ADR ajouté par le changement la nomme en entier ; chaque fichier n'y a
+   droit qu'au compte que son contrôle mesure sur sa version de `main`, rien pour un fichier ajouté.
+   Une règle déjà contrôlée sur `main`, avec ou sans dette, ne s'ouvre jamais. Une règle tombée à
+   zéro ne se rouvre pas : sa clé est déjà écrite dans les contrôles de `main`.
 3. **Un écart corrigé disparaît pour toujours.** Dès qu'une ligne du registre n'a plus lieu
    d'être, le contrôle exige qu'on la retire (`pnpm dette`).
 
@@ -125,8 +129,8 @@ pour ne pas se croire protégé à tort :
   libérée par l'une pourrait servir à l'autre.
 - Les commentaires sont comptés par fichier (`C-04/commentaire`) : un commentaire retiré peut
   laisser sa place à un autre, dans le même fichier.
-- Une règle dont la dette est tombée à zéro disparaît du registre : un ADR qui la nommerait
-  pourrait la rouvrir comme une règle nouvelle. Le gardien et le propriétaire le refusent.
+- Le contrôle d'une règle neuve est reconnu à sa clé écrite entre guillemets : un contrôle qui
+  fabriquerait sa clé par collage passerait pour neuf. Le gardien le voit en relisant.
 - Retirer une ligne de la liste des contrôles « à construire » ne prouve pas que le contrôle
   existe : c'est le gardien qui le vérifie.
 - Le verdict est une discipline : un commit de verdict écrit à la main, sans relecture, aurait
