@@ -57,12 +57,12 @@ function ecartsAvecDette(fichiers) {
     ...controles.fonctionServeur(fichiers),
     ...controles.feuillesDeStyle(fichiers),
     ...controles.accesDeLaBase(migrations),
+    ...controles.commentaires(fichiers),
   ];
 }
 
 /** Les écarts qui n'ont droit à aucune dette : interdits dès aujourd'hui, partout. */
-function ecartsSansDette(fichiers, base, changements) {
-  const adrs = changements.filter(controles.estNouvelAdr).map((c) => lireTexte(c.chemin) ?? "");
+function ecartsSansDette(fichiers, base, changements, adrs) {
   const paquets = changements
     .filter((c) => /(^|\/)package\.json$/.test(c.chemin))
     .map((c) => ({
@@ -82,13 +82,13 @@ function ecartsSansDette(fichiers, base, changements) {
 }
 
 /** La dette ne peut que baisser : on compare les deux registres à ce qui est déjà sur main. */
-function ecartsDesRegistres(base, registre) {
+function ecartsDesRegistres(base, registre, adrs) {
   const ecarts = [];
   const avant = git.avant(base, REGISTRE);
   if (avant !== null) {
     const ancien = JSON.parse(avant);
     ecarts.push(
-      ...controles.detteQuiBaisse(ancien.ecarts, registre.ecarts, REGISTRE),
+      ...controles.detteQuiBaisse(ancien.ecarts, registre.ecarts, REGISTRE, adrs),
       ...controlesAjoutes(ancien.controles_a_construire, registre.controles_a_construire),
     );
   }
@@ -145,6 +145,7 @@ function principal() {
   }
   console.log(`Changement comparé à ${git.decrire(base)}`);
   const changements = git.changements(base);
+  const adrs = changements.filter(controles.estNouvelAdr).map((c) => lireTexte(c.chemin) ?? "");
 
   const avecDette = ecartsAvecDette(fichiers);
   const registre = JSON.parse(
@@ -157,9 +158,9 @@ function principal() {
   }
   const { mesure, nouveaux, aRetirer } = controles.comparerAuRegistre(avecDette, registre.ecarts);
   const erreurs = [
-    ...ecartsSansDette(fichiers, base, changements),
+    ...ecartsSansDette(fichiers, base, changements, adrs),
     ...nouveaux,
-    ...ecartsDesRegistres(base, registre),
+    ...ecartsDesRegistres(base, registre, adrs),
   ];
 
   if (erreurs.length > 0) {

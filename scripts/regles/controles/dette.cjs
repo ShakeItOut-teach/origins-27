@@ -53,9 +53,10 @@ function comparerAuRegistre(ecarts, registre) {
  * La dette ne peut que baisser. Compare deux versions d'un registre : rien de nouveau, rien
  * qui monte.
  */
-function detteQuiBaisse(avant, apres, fichier) {
+function detteQuiBaisse(avant, apres, fichier, adrs = []) {
   const ecarts = [];
   for (const [regle, lignes] of Object.entries(apres)) {
+    if (avant[regle] === undefined && adrs.some((texte) => texte.includes(regle))) continue;
     for (const [cle, nombre] of Object.entries(lignes)) {
       const permis = avant[regle]?.[cle];
       if (permis === undefined) {

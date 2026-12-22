@@ -7,4 +7,5 @@ module.exports = {
   ...require("./controles/base.cjs"),
   ...require("./controles/depot.cjs"),
   ...require("./controles/dette.cjs"),
+  ...require("./controles/commentaires.cjs"),
 };
