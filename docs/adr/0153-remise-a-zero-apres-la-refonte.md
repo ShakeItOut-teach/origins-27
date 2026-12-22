@@ -271,7 +271,10 @@ le donne de toute façon. Les fichiers SQL du brouillon n'ont ni déclencheur ni
   aussi pour les deux verrous sur `auth.users` pris hors de la boucle : la lecture des comptes
   (ACCESS SHARE, toujours) et le retrait des tables du brouillon (ACCESS EXCLUSIVE, quand elles
   existent). Juste avant chacun, le bloc recalcule le reste de l'échéance et le donne à
-  `lock_timeout`, ou s'arrête s'il n'en reste rien.
+  `lock_timeout`, ou s'arrête s'il n'en reste rien. Une quatrième étape temporaire de la CI,
+  retirée aussi, l'a vérifié : l'échéance passée juste avant la lecture des comptes, puis juste
+  avant le retrait des tables du brouillon, faisait chaque fois échouer le test avec « Verrous non
+  obtenus en 15 secondes » ; les mutations précédentes échouaient encore comme attendu.
 - Le garde de branche (« seulement depuis `main` ») et la phrase de confirmation arrêtent une
   erreur, pas une copie modifiée du flux : lancée depuis une autre branche par l'API, ou poussée
   telle quelle sur `main`, qui n'est pas protégée, une copie modifiée recevrait les mêmes
