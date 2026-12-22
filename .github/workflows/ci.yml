@@ -112,6 +112,42 @@ jobs:
             echo "::error title=Remise à zéro::$(tr '\n' ' ' < erreurs.txt)"
             exit 1
           }
+      # TEMPORAIRE (revue T1, retiré par le commit suivant) : chaque mutation du bloc ou du test
+      # doit faire échouer le test, avec le message attendu.
+      - name: Remise à zéro, contre-épreuves par mutation (temporaire)
+        run: |
+          bloc=supabase/operations/remise-a-zero-saison-1.sql
+          test=supabase/tests/remise-a-zero.sql
+          essai() {
+            psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -X -q -v ON_ERROR_STOP=1 \
+              -f "$test" > /dev/null 2> erreurs.txt
+          }
+          mutant() {
+            sed -i "$2" "$1"
+            if git diff --quiet -- "$1"; then echo "::error::mutation sans effet : $3"; exit 1; fi
+            if essai; then echo "::error::mutation non vue : $3"; exit 1; fi
+            if ! grep -qF "$4" erreurs.txt; then
+              echo "::error::mutation vue par une autre erreur : $3"; cat erreurs.txt; exit 1
+            fi
+            echo "== $3 : le test échoue comme attendu"; cat erreurs.txt
+            git checkout -- "$1"
+          }
+          mutant "$bloc" "s/'r', 'p', 'f', 'm'/'r', 'p', 'f'/" "T1-7 vue matérialisée" \
+            "une table ou une vue inconnue n'arrête pas le bloc"
+          mutant "$bloc" "s/    if v_n <> 0 then/    if false then/" "T1-10 tables pleines" \
+            "une table de partie encore pleine n'arrête pas le bloc"
+          mutant "$bloc" "s/  if (select count(\*) from public.saisons) <> 2 or v_lue/  if false and ((select count(*) from public.saisons) <> 2 or v_lue/; s/    or v_lue.monde_ouvert <> 1 then/    or v_lue.monde_ouvert <> 1) then/" \
+            "T1-10 saison neuve" "une saison neuve faussée n'arrête pas le bloc"
+          mutant "$bloc" "s/where not exists (select 1 from auth.users u where u.id = k.id)/where false/" \
+            "compte disparu" "un compte disparu n'arrête pas le bloc"
+          mutant "$bloc" "s/'usage_refus', 'usage_gestes', /'usage_refus', /; s/'etats_joueur', 'ordres'\$/'etats_joueur', 'ordres', 'usage_gestes'/" \
+            "T1-8 usage_gestes effacée" "des tables gardées ont changé : usage_gestes"
+          mutant "$test" "s/('usage_refus', 'garde'), //" "T1-8 table absente du test" \
+            "des tables de public manquent au test : usage_refus"
+          mutant "$bloc" "s/interval '15 seconds'/interval '0 seconds'/" "T1-3 échéance épuisée" \
+            "Verrous non obtenus en 15 secondes"
+          essai || { cat erreurs.txt; exit 1; }
+          echo "== Le test non muté passe encore."
 
   # Règle C-14 : rien ne sort sans le verdict du gardien. Le verdict est un commit vide qui nomme
   # l'empreinte exacte de ce qui a été relu (`pnpm gardien bon`). Sur une PR, ce contrôle reste
