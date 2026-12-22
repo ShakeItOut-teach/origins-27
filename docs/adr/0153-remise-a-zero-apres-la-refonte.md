@@ -186,13 +186,24 @@ n'ont ni déclencheur ni autre fonction ; le droit `usage` sur le schéma `publi
 
 ## Ce qui arrive à un joueur connecté
 
-- **Pendant le bloc** (tous ses verrous en 15 secondes au total, puis un seul `truncate`) : ses
-  requêtes attendent les verrous. Le bloc les prend dans l'ordre où le jeu prend les siens
-  (`attaques` avant `etats_joueur`, comme `regler_attaque` ; `etats_joueur` avant `ordres`, comme
-  `enregistrer`). Un cas reste : la première écriture d'une partie (`enregistrer` insère dans
-  `etats_joueur`, puis sa clé vers `saisons`, déjà verrouillée par le bloc, la fait attendre)
-  peut se bloquer avec le bloc, qui attend `etats_joueur`. PostgreSQL arrête alors l'un des deux :
-  si c'est le bloc, rien n'est changé et on relance le flux.
+- **Pendant le bloc** (tous ses verrous en 15 secondes au total, puis un seul `truncate`) : une
+  requête qui n'a encore pris aucune des tables du bloc attend ses verrous. Pour deux paires, le
+  bloc prend les tables dans l'ordre du jeu : `attaques` avant `etats_joueur`, comme
+  `regler_attaque` ; `etats_joueur` avant `ordres`, comme `enregistrer`. Il ne suit pas l'ordre
+  de tous les verrous du jeu : aucun ordre ne le peut, car d'autres appels prennent ces tables
+  dans un autre ordre, et forment ensemble un cycle :
+  - `regler_attaque` prend `attaques`, puis `notifications_prevues` par le déclencheur
+    `attaques_prevenir` ;
+  - `noter_attaque` prend `places` et `vitrines`, puis `attaques`, puis `saisons` par le
+    contrôle de clé ;
+  - `transferer` prend `etats_joueur`, puis `places` et `fins_de_saison` ;
+  - la première écriture d'une partie (`enregistrer` insère dans `etats_joueur`, puis sa clé
+    vers `saisons`, déjà verrouillée par le bloc, la fait attendre) peut se bloquer avec le bloc,
+    qui attend `etats_joueur`.
+
+  Si l'un d'eux tourne pendant la prise des verrous, il peut se bloquer avec le bloc. PostgreSQL
+  arrête alors l'un des deux : si c'est le bloc, rien n'est changé et on relance le flux.
+
 - **Une requête partie juste avant** lit encore la saison 1. Comme elle est fermée, le serveur
   refuse d'y créer une partie (`closed`, `loadOrCreate` dans `packages/server/src/service.ts`) ;
   le client redemande alors l'état (`sendOrder` → `fetchState`, `packages/client/src/game/api.ts`).

@@ -76,13 +76,18 @@ begin
     order by c.relname
   );
 
-  -- 2. Les verrous : la saison d'abord, puis ce qui part. Dès que la saison est verrouillée, les
-  -- requêtes du jeu qui la lisent attendent la fin du bloc. Ce qui part est pris dans l'ordre où
-  -- le jeu prend ses propres verrous : `attaques` avant `etats_joueur` (`regler_attaque`),
-  -- `etats_joueur` avant `ordres` (`enregistrer`). Les tables du brouillon, que le jeu ne lit
-  -- jamais, viennent en dernier, si elles sont là. Tous les verrous ont 15 secondes au total :
-  -- avant chacun, `lock_timeout` reçoit ce qu'il reste de cette échéance, jamais 0 (0 voudrait
-  -- dire « attendre sans fin »). `clock_timestamp()` : l'heure réelle, qui avance pendant le bloc.
+  -- 2. Les verrous : la saison d'abord, puis ce qui part. Une requête du jeu qui n'a encore pris
+  -- aucune de ces tables attend la fin du bloc. Pour deux paires, le bloc suit l'ordre du jeu :
+  -- `attaques` avant `etats_joueur` (`regler_attaque`), `etats_joueur` avant `ordres`
+  -- (`enregistrer`). D'autres appels prennent ces tables dans un autre ordre (`regler_attaque`
+  -- par le déclencheur `attaques_prevenir`, `noter_attaque`, `transferer`, la première écriture
+  -- d'une partie) : aucun ordre ne les satisfait tous (ADR 0153, « Ce qui arrive à un joueur
+  -- connecté »). Si l'un d'eux tourne pendant la prise des verrous, PostgreSQL arrête l'un des
+  -- deux : si c'est le bloc, rien n'est changé et on relance le flux. Les tables du brouillon, que
+  -- le jeu ne lit jamais, viennent en dernier, si elles sont là. Tous les verrous ont 15 secondes
+  -- au total : avant chacun, `lock_timeout` reçoit ce qu'il reste de cette échéance, jamais 0
+  -- (0 voudrait dire « attendre sans fin »). `clock_timestamp()` : l'heure réelle, qui avance
+  -- pendant le bloc.
   v_fin := clock_timestamp() + interval '15 seconds';
   foreach v_t in array array['saisons'] || v_effacees || v_brouillon_la loop
     v_reste := floor(extract(epoch from v_fin - clock_timestamp()) * 1000);
