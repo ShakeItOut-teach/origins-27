@@ -141,6 +141,9 @@ describe("la lame de la cellule (ADR 0134)", () => {
     for (const tier of [SLOTS_TIER, tierOf(ARRANGE_OPENS_WITH), tierOf(TABLE_OPENS_WITH)]) {
       const later = stage(player(tier));
       expect(later).not.toContain("Arranger");
+      // Ni l'ancien bouton, ni l'ancienne bascule de la vue (leurs attributs d'essai).
+      expect(later).not.toContain('data-testid="slide-arrange"');
+      expect(later).not.toContain('data-testid="cell-view-');
     }
   });
 
@@ -154,8 +157,8 @@ describe("la lame de la cellule (ADR 0134)", () => {
 
   it("l'échelle « 10 µm » est au bout de la légende « Fig. 1 », sous la lame (ADR 0150, 0151)", () => {
     const markup = stage(player(SLOTS_TIER));
-    expect(markup).toContain(
-      'data-testid="cell-caption">Fig. 1. — Votre cellule, vue au microscope. · <span class="cell-scale" data-testid="cell-scale">10\u00A0µm</span></p>',
+    expect(markup).toMatch(
+      /data-testid="cell-caption">Fig\. 1\. — Votre cellule, vue au microscope\. · <span[^>]* data-testid="cell-scale">10\u00A0µm<\/span><\/p>/,
     );
     // Avant les organites aussi.
     expect(stage(player(SLOTS_TIER - 1))).toContain('data-testid="cell-scale"');

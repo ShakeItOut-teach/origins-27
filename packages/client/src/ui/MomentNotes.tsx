@@ -63,7 +63,7 @@ export function MomentNotes({
   const { doneNote, starved, contestRank, landed, enlisted, beastNote, tamed, huntNote, loss } =
     moments;
   return (
-    <div className="notes">
+    <div className="notes" data-testid="moment-notes">
       {doneNote !== null && <DoneNote note={doneNote} lang={lang} onClose={close.doneNote} />}
       {starved > 0 && (
         <MomentNote

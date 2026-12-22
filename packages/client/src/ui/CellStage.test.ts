@@ -148,7 +148,7 @@ describe("la page de la Cellule tient dans l'écran, à tout palier (ADR 0149)",
       }),
     );
     // Un seul conteneur, qui s'ouvre au début et se ferme à la fin : chaque note est dedans.
-    expect(html.startsWith('<div class="notes">')).toBe(true);
+    expect(html).toMatch(/^<div[^>]* data-testid="moment-notes">/);
     expect(html.endsWith("</div>")).toBe(true);
     for (const id of [
       "rank-note",
