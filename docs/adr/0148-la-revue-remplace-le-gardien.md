@@ -6,6 +6,9 @@ points, les fichiers croisés et sortis, et le code ajouté que personne n'a rel
 règles, le verrou avant `main` (C-14) et ses contrôles restent entiers ; le verrou se resserre sur
 un point (décision 7).
 
+Remplacé en partie par l'ADR 0154 (22/12/2026) : après le premier passage, la revue ne revérifie
+plus que ce qui a planté, et refait tout si ça bloque (décisions 3 et 9 ci-dessous).
+
 Fichiers de la barrière touchés :
 
 - `.claude/agents/chef-de-projet.md` (retiré) et `.claude/agents/relecteur.md` (ajouté) ;

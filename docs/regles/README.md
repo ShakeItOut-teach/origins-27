@@ -35,9 +35,10 @@ Les deux premiers sont définis dans `.claude/agents/`, le gardien dans `.claude
 - **Le gardien** est la revue `/revue` (`.claude/skills/revue/`, ADR 0148). Elle n'écrit pas
   de code. Des relecteurs neufs (`relecteur`), un angle chacun, relisent tout le changement ;
   chaque point est contre-vérifié avant d'arriver à l'auteur ; la liste des points est ensuite
-  gelée. La relecture suivante vérifie cette liste et les fichiers croisés et sortis ; le code
-  ajouté qu'aucun point ne demande repasse par une relecture complète. Un point avéré se
-  corrige, quelle que soit sa gravité. Personne ne passe outre, pas même l'auteur d'une règle :
+  gelée. Puis on ne revérifie que ce qui a planté : les points encore ouverts, chacun contre
+  son critère, et l'axe 1 sur les lignes des correctifs qui le déclenchent (serveur, base,
+  ordre, ce qu'un joueur voit d'un autre, `sw.js`) (ADR 0154) ; le code qui ne corrige aucun point est relu une fois ; si ça bloque (contrôles rouges, panne
+  en ligne), toute la revue est refaite (ADR 0154). Un point avéré se corrige, quelle que soit sa gravité. Personne ne passe outre, pas même l'auteur d'une règle :
   un désaccord revient au propriétaire. Le mot « gardien » reste dans les commandes
   (`pnpm gardien`) et dans les règles.
 
@@ -56,9 +57,10 @@ Celui qui écrit un changement n'est jamais celui qui le déclare bon à sortir.
    ajouté ensuite annule le verdict. Sans verdict, le push vers `main` est refusé. Une branche
    seulement remise à jour sur `main`, dont chaque fichier est celui qui a été relu, garde son
    verdict par `pnpm gardien reporte <verdict>` ; n'importe qui peut la lancer, puisque la
-   machine prouve que rien n'a bougé (ADR 0119). Après un refus, la revue vérifie sa liste de
-   points gelée et les fichiers croisés et sortis, sur ce qui a changé depuis ; le code ajouté
-   qu'aucun point ne demande repasse par une relecture complète (ADR 0148). Ce qui ne change que
+   machine prouve que rien n'a bougé (ADR 0119). Après un refus, la revue ne revérifie que les
+   points encore ouverts, et l'axe 1 sur les lignes des correctifs qui le déclenchent (serveur,
+   base, ordre, ce qu'un joueur voit d'un autre, `sw.js`) (ADR 0154), et relit une fois le code qui ne corrige aucun point ; si ça bloque, elle refait
+   tout (ADR 0154). Ce qui ne change que
    des documents depuis le dernier commit relu (hors règles, décisions, identité et consignes
    d'agents) part sans verdict (ADR 0127).
 5. La branche rejoint `main` par avance rapide ou par un commit de fusion, jamais en écrasant
