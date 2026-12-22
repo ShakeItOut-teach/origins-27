@@ -16,16 +16,25 @@ après (inscrit comme ta décision). », il a répondu « B » (ADR 0152, décis
 **après la mise en ligne**, sans rang fixé ; pour l'ordre des chantiers, il a écrit, mot pour
 mot : « Le premier chantier sera le centrosome qu'on avait travaillé ».
 
+L'étendue de ce choix, précisée ensuite par le propriétaire, mot pour mot : « Pour le B on
+applique aux petits téléphones en règle générale oui ». Tant que LP-01 n'est pas fait, F-10 est
+écarté sur tout écran où la case de la lame descend sous 40 px, à tout palier (ADR 0152,
+décision 17).
+
 ## LP-01 — Les pastilles de la lame ne se touchent plus sous 40 px de case (après la mise en ligne)
 
 - **Rôle :** `interface-senior`
-- **Quoi :** au téléphone de 375 × 667, aucune pastille de la lame ne touche un anneau, un niveau,
-  une file, un minuteur voisin ni le bord de la lame (T1-322, F-10). Deux chemins, à choisir
-  après mesure : la lame mesure sa case et la passe à `crowding` et à `CORE_CROWDING`, qui
-  séparent alors selon la taille ; ou les pastilles suivent la case (leur taille en unités de la
-  lame, sans descendre sous ce qui se lit). Entre les deux, on garde celui qui laisse la lame la
-  plus lisible et la plus belle.
-- **Fait quand :** `ui/SlideSheet.test.ts` fait aussi ses calculs à 31 px, sans exception, et les
-  captures à 375 × 667, chantier du Noyau et d'un organite du bas avec file, ne montrent aucune
-  pastille qui en touche une autre (F-10).
+- **Quoi :** sur tout écran où la case de la lame descend sous 40 px, à tout palier (le cas
+  mesuré : 31 px au téléphone de 375 × 667, au palier 9), aucune pastille de la lame ne touche
+  un anneau, un niveau, une file, un minuteur voisin ni le bord de la lame (T1-322, F-10). Deux
+  chemins, à choisir après mesure : la lame mesure sa case et la passe à `crowding` et à
+  `CORE_CROWDING`, qui séparent alors selon la taille ; ou les pastilles suivent la case (leur
+  taille en unités de la lame, sans descendre sous ce qui se lit). Entre les deux, on garde celui
+  qui laisse la lame la plus lisible et la plus belle.
+- **Fait quand :** toute case de lame sous 40 px est couverte. On mesure d'abord la plus petite
+  case au plus petit écran visé, par exemple 360 × 640, aux paliers 9 à 12 ;
+  `ui/SlideSheet.test.ts` fait ensuite ses calculs à 31 px et à cette plus petite case, sans
+  exception. Les captures à 375 × 667 et au plus petit écran visé (360 × 640 par exemple), aux
+  paliers 9 à 12, chantier du Noyau et d'un organite du bas avec file, ne montrent aucune pastille
+  qui en touche une autre (F-10).
 - **Mesure :** aucune nouvelle ; la Cellule est déjà mesurée par ses gestes (`noteGesture`).

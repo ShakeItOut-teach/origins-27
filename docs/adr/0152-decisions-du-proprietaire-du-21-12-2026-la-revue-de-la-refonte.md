@@ -420,11 +420,18 @@ geste et de l'écrire dans la charte comme une règle. » :
     ligne : les pastilles suivent la taille de la case (un petit lot et une vérification de plus,
     quelques heures). B. Mettre en ligne tel quel, et corriger juste après (inscrit comme ta
     décision). » Sa réponse, mot pour mot : « B ».
-    - Cette décision écarte F-10 pour ce seul cas : sur un écran de 375 × 667, au palier 9,
-      pendant un chantier, les pastilles de la lame (niveaux, minuteurs, files, anneaux voisins) se
-      touchent, la case n'y faisant que 31 px (décision 15, « Pour quelle taille de case ces
-      places valent »), jusqu'à la correction. Ailleurs, de 40 à 82 px de case, rien ne change :
-      aucune pastille ne touche un voisin (`ui/SlideSheet.test.ts`).
+    - Le préambule de cette question, mot pour mot : « Ce que c'est : sur un petit téléphone
+      (375 × 667, type iPhone SE), en fin de partie, pendant un chantier, une case ne fait plus que
+      31 pixels, et les niveaux, minuteurs et files se chevauchent. » Le propriétaire a ensuite
+      précisé l'étendue de son choix, mot pour mot : « Pour le B on applique aux petits téléphones
+      en règle générale oui ».
+    - Cette décision écarte donc F-10 sur tout écran où la case de la lame descend sous 40 px, à
+      tout palier, jusqu'à la correction : les pastilles de la lame (niveaux, minuteurs, files,
+      anneaux voisins) peuvent s'y toucher. Le cas mesuré : 31 px de case à 375 × 667, au palier
+      9, pendant un chantier (décision 15, « Pour quelle taille de case ces places valent »). Les
+      autres petits écrans et les autres paliers ne sont pas encore mesurés : LP-01 les mesure.
+      De 40 à 82 px de case, rien ne change : aucune pastille ne touche un voisin
+      (`ui/SlideSheet.test.ts`).
     - La correction se fait après la mise en ligne, sans rang fixé : la tâche LP-01 du plan
       `docs/plans/2026-12-22-lame-petits-telephones.md`. Pour l'ordre des chantiers, le
       propriétaire a écrit, mot pour mot : « Le premier chantier sera le centrosome qu'on avait
