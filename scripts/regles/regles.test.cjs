@@ -156,6 +156,11 @@ test("F-08 : une couleur écrite hors des jetons est refusée, sous toutes ses f
   for (const texte of refusees) assert.deepEqual(feuille(texte), ["F-08/couleur"], texte);
 });
 
+test("F-08 : un /* dans un texte n'efface pas la suite de la feuille", () => {
+  const texte = '.a::before { content: "/*"; }\n.b { color: red; }\n/* fin */\n';
+  assert.deepEqual(feuille(texte), ["F-08/couleur"]);
+});
+
 test("F-08 : un jeton, une adresse, « transparent » ou un commentaire passent", () => {
   const permises = [
     ".a { color: var(--ink); border: 1px solid var(--plate-gold); }",
@@ -325,6 +330,7 @@ test("C-01, C-02, C-04 : un contrôle affaibli est refusé, sous toutes ses form
     [],
   );
   assert.equal(dans("packages/client/src/theme/a.css", "/* prettier-ignore */").length, 1);
+  assert.equal(dans("supabase/tests/a.sql", "-- TODO : finir\nselect 1;\n").length, 1);
 });
 
 const ADR = "docs/adr/0099-une-decision.md";
@@ -441,6 +447,75 @@ test("dette : le registre ne peut que baisser", () => {
   assert.deepEqual(controles.detteQuiBaisse(avant, baisse, "dette.json"), []);
   assert.equal(controles.detteQuiBaisse(avant, monte, "dette.json").length, 1);
   assert.equal(controles.detteQuiBaisse(avant, ajoute, "dette.json").length, 2);
+});
+
+test("dette : une règle nouvelle n'entre que par un ADR nouveau qui la nomme en entier", () => {
+  const avant = { "C-03/fichier": { "a.ts": 3 } };
+  const apres = { ...avant, "C-04/commentaire": { "a.ts": 5 } };
+  const ouvrables = (adrs) =>
+    controles.reglesOuvrables({ avant, apres, adrs, controlesAvant: ['regle: "C-03/fichier"'] });
+  assert.deepEqual(ouvrables([]), []);
+  assert.deepEqual(ouvrables(["Un ADR qui parle d'autre chose."]), []);
+  assert.deepEqual(ouvrables(["Les commentaires (`C-04/commentaire`)."]), ["C-04/commentaire"]);
+  const ouvertes = { "C-04/commentaire": { "a.ts": 5 } };
+  assert.deepEqual(controles.detteQuiBaisse(avant, apres, "dette.json", ouvertes), []);
+  assert.equal(controles.detteQuiBaisse(avant, apres, "dette.json").length, 1);
+});
+
+test("dette : la règle nouvelle n'ouvre rien pour un fichier ajouté par le changement", () => {
+  const apres = { "C-04/commentaire": { "nouveau.ts": 40, "a.ts": 3 } };
+  const ouvertes = { "C-04/commentaire": { "a.ts": 3 } };
+  assert.equal(controles.detteQuiBaisse({}, apres, "dette.json", ouvertes).length, 1);
+  const hausse = { "C-04/commentaire": { "a.ts": 4 } };
+  assert.equal(controles.detteQuiBaisse({}, hausse, "dette.json", ouvertes).length, 1);
+});
+
+test("dette : une règle contrôlée sur main sans dette ne s'ouvre pas par un ADR", () => {
+  const apres = { "B-09/rls": { "supabase/migrations/a.sql › public.t": 1 } };
+  const ouvrables = controles.reglesOuvrables({
+    avant: {},
+    apres,
+    adrs: ["On ouvre `B-09/rls`."],
+    controlesAvant: ['{ regle: "B-09/rls", fichier }'],
+  });
+  assert.deepEqual(ouvrables, []);
+  assert.equal(controles.detteQuiBaisse({}, apres, "dette.json", {}).length, 1);
+});
+
+test("dette : une clé citée dans un autre nom n'ouvre pas la règle", () => {
+  const apres = { "B-10/nom": { "a.sql": 1 } };
+  const adrs = ["Le nom `B-10/nommage` change."];
+  assert.deepEqual(controles.reglesOuvrables({ avant: {}, apres, adrs, controlesAvant: [] }), []);
+});
+
+test("dette : seul un ADR ajouté (A) ouvre la dette, pas un ADR modifié ou supprimé", () => {
+  const changements = [
+    { etat: "A", chemin: "docs/adr/0200-a.md" },
+    { etat: "M", chemin: "docs/adr/0100-b.md" },
+    { etat: "D", chemin: "docs/adr/0101-c.md" },
+    { etat: "A", chemin: "docs/plans/d.md" },
+  ];
+  const lire = (chemin) => `texte de ${chemin}`;
+  assert.deepEqual(controles.textesDesAdrsNouveaux(changements, lire), [
+    "texte de docs/adr/0200-a.md",
+  ]);
+});
+
+test("dette : la base se mesure sans les fichiers ajoutés, et dans la version de main", () => {
+  const fichiers = [
+    { chemin: "a.ts", texte: "même" },
+    { chemin: "b.ts", texte: "après" },
+    { chemin: "c.ts", texte: "ajouté" },
+  ];
+  const changements = [
+    { etat: "M", chemin: "b.ts" },
+    { etat: "A", chemin: "c.ts" },
+  ];
+  const lireAvant = (chemin) => (chemin === "b.ts" ? "avant" : null);
+  assert.deepEqual(controles.fichiersALaBase(fichiers, changements, lireAvant), [
+    { chemin: "a.ts", texte: "même" },
+    { chemin: "b.ts", texte: "avant" },
+  ]);
 });
 
 test("dette : le registre d'ESLint se lit dans la même forme", () => {

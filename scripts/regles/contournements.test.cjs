@@ -51,6 +51,11 @@ test("B-09 : un commentaire ou un texte qui contient $$ ou ; ne cache rien", () 
   assert.deepEqual(base(texte), ["B-09/rls"]);
 });
 
+test("B-09 : un texte E'\\'' ou un commentaire imbriqué ne cache pas la table suivante", () => {
+  assert.deepEqual(base("select E'\\''; create table public.t (id int);"), ["B-09/rls"]);
+  assert.deepEqual(base("/* /* */ ' */ create table public.t (id int); -- '"), ["B-09/rls"]);
+});
+
 test("B-10 : un corps entre apostrophes n'est pas coupé à ses points-virgules", () => {
   const corps = `create function public.f (p int) returns int language sql security definer as 'select 1; select 2';\n${RETRAIT}`;
   assert.deepEqual(base(corps), ["B-10/search_path"]);
