@@ -145,9 +145,11 @@ export function heroSlotBonusIn(
 }
 
 /**
- * Ce qu'une réduction de la force d'un héros change vraiment. La part des héros sur les trajets
- * s'applique après le plancher des durées (`travelSteps`) : elle compte en entier, sauf ce qui
- * passe sous son plancher à elle, une fois comptés les autres héros et les bonus propres.
+ * Ce qu'une réduction de la force d'un héros change vraiment, pour le pourcentage montré à l'écran
+ * (`travelSteps`, `modifierPercent`), arrondi au pour cent entier. La part des héros sur les
+ * trajets compte après le plancher des durées : elle compte en entier, sauf ce qui passe sous son
+ * plancher à elle, une fois comptés les autres héros et les bonus propres. La durée réelle est
+ * calculée par `travelMs`, toujours en deux pas, et peut s'en écarter de l'arrondi.
  */
 function aboveFloor(state: PlayerState, stat: StatId, percent: number): number {
   const total = heroPercent(state, stat);
@@ -187,12 +189,12 @@ const COMPOUNDED: ReadonlySet<StatId> = new Set<StatId>([
 ]);
 
 /**
- * Les trajets (propriétaire, 21/12/2026 : « Ok pour 550 sucres et Courant porteur au-delà de la
- * limite », ADR 0145), en pourcentages appliqués l'un après l'autre à la durée. Loin du plancher
- * des durées, un seul : le produit de toutes les sources, comme pour les autres durées. Au
- * plancher, deux : le plancher, puis la part des héros (le héros de mouvement, que Courant
- * porteur renforce) sur ce qui reste, arrêtée à son plancher à elle
- * (`HEROES.movementFloorPercent`). Un trajet n'est donc jamais instantané.
+ * Le pourcentage des trajets montré à l'écran (`modifierPercent`), arrondi au pour cent entier
+ * (propriétaire, 21/12/2026 : « Ok pour 550 sucres et Courant porteur au-delà de la limite »,
+ * ADR 0145) : les autres sources, arrêtées au plancher des durées, puis la part des héros (le
+ * héros de mouvement, que Courant porteur renforce), arrêtée à son plancher à elle
+ * (`HEROES.movementFloorPercent`). La durée réelle est calculée par `travelMs`, toujours en deux
+ * pas, et peut s'en écarter de l'arrondi.
  */
 function travelSteps(state: PlayerState): readonly number[] {
   const floor = BALANCE.modifierFloorPercent;

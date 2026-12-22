@@ -394,13 +394,13 @@ saisons, dont les 24 de `equilibre.test.ts` à la suite) ; **86 s après** (32 s
 monde, les huit mondes en parallèle). Tout passe, les 28 tests des deux fois. Le 21/12/2026, avec
 les saisons dans un `beforeAll` : 109 à 131 s sur ce poste, chargé par deux autres chantiers.
 
-**Sur GitHub, la durée n'est pas encore mesurée** : la CI (`.github/workflows/ci.yml`) ne tourne
-que sur une demande de fusion et sur `main`, et la branche n'a eu ni l'une ni l'autre
-(`/actions/runs?branch=refonte-v3-noyau-fixe` : aucun passage, relevé le 21/12/2026). Repère, au
-dernier passage de `main` (commit `7f1684f8`, 20/12/2026, trois saisons par monde) : travail
-`mondes` 100 s, vérifications 379 s. La durée du travail `mondes` avec ce changement se relève au
-premier passage de la CI de la branche (sa demande de fusion) et s'inscrit ici, à côté de celle des
-vérifications, qu'elle ne doit pas dépasser (ADR 0142).
+**Sur GitHub, mesuré sur la demande de fusion n° 1** (commit `e1384876`, passage 51005260906,
+22/12/2026) : le travail « Robots sur plusieurs mondes » dure 2,4 min, dont « Les dates de la
+saison dans huit mondes » 2,0 min ; le travail « Vérifications » 7,8 min, dont « Tests et
+couverture » 5,7 min ; « Base de données » 1,0 min. Le travail `mondes` reste donc plus court
+que les vérifications (ADR 0142). Repère, au dernier passage de `main` avant ce changement
+(commit `7f1684f8`, 20/12/2026, trois saisons par monde) : travail `mondes` 100 s,
+vérifications 379 s.
 
 Les deux autres saisons rejouées dans `pnpm check` étaient déjà retirées : `hero-chances.test.ts`
 ne rejoue plus la graine 7 (le joueur qui fait tout se mesure dans `human.test.ts`, sur la saison
@@ -572,11 +572,14 @@ mot : « 1. La limite du héros de mouvement à −90 % : un trajet de 10 minute
   de quelques secondes, dans les deux sens (le pour cent entier arrondissait le total au plus
   proche) : Ichtyosaure aux Cils 20, Courant porteur 3 : 612 s → 604 s ; Courant porteur 20 :
   135 s → 134 s ; sans Cils, Courant porteur 0 : 1 548 s → 1 551 s, Courant porteur 20 : 324 s →
-  333 s. Aucun robot ne place de héros de mouvement : les saisons des huit mondes ne changent pas.
+  333 s. Aucun robot ne place de héros de mouvement, mais un robot place parfois le Tiktaalik
+  (rôle mixte, `packages/bots/src/heroes.ts`) : ses trajets bougent alors à l'arrondi près.
 
-**Les robots ne mesurent pas ce changement** : aucun robot ne place de héros de mouvement
-(`packages/bots/src/heroes.ts`). Les huit mondes, quatre rythmes chacun, donnent des saisons
-identiques jour pour jour avant et après (dates, places, puissances ; journal du 21/12/2026).
+**Les robots le mesurent peu** : aucun robot ne place de héros de mouvement, mais un robot place
+parfois le Tiktaalik (rôle mixte, `packages/bots/src/heroes.ts` ; seul le rôle « mouvement » est
+écarté), dont les trajets bougent à l'arrondi près. Les bornes des huit mondes tiennent :
+`pnpm test:mondes` est vert au commit `e1384876` (passage 51005260906 de la CI). Aucune mesure
+n'a été refaite pour dire si les saisons sont les mêmes jour pour jour avant et après.
 Risque : un joueur assidu avec un héros de mouvement fort récolte et pille plus souvent en fin de
 saison (un trajet de 10 minutes au plancher en dure 1 à −90 %). L'énergie et le repos des rivaux
 bornent toujours le nombre de sorties.

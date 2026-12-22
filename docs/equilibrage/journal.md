@@ -4710,7 +4710,8 @@ de héros de mouvement : les huit mondes ne bougent pas (`pnpm test:mondes`, 29 
 **Correction de la revue (passe 4, T1-64).** La durée choisissait entre deux calculs selon que la
 part des héros tombait sur un pour cent entier ou non : monter Courant porteur ou le niveau d'un
 héros faible pouvait alors allonger un trajet. Elle n'a plus qu'un calcul : les autres sources,
-arrêtées à −75 %, puis la part des héros en centièmes, arrêtée à −90 %. Aucun chiffre ne change.
+arrêtées à −75 %, puis la part des héros en centièmes, arrêtée à −90 %. Aucun réglage de `data`
+ne change ; les durées bougent à l'arrondi près (tableau).
 
 | Trajet                                                   |   Avant |   Après |
 | -------------------------------------------------------- | ------: | ------: |
