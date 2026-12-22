@@ -1,5 +1,6 @@
 import type { TextKey } from "@o27/data";
 import { useEffect, useId, useRef } from "react";
+import { useBrowserBar } from "../game/browserBar";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import "./CrashScreen.css";
@@ -25,6 +26,8 @@ export function CrashScreen({ lang, inline = false, reason = "crash" }: Props) {
   useEffect(() => {
     if (!inline) reload.current?.focus();
   }, [inline]);
+  // En page entière, l'écran n'a pas d'en-tête : la barre du navigateur prend son panneau.
+  useBrowserBar(inline ? null : "--panel");
   // En ligne, la page garde son propre titre principal.
   const Title = inline ? "h2" : "h1";
   return (
