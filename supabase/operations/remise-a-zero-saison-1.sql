@@ -85,10 +85,11 @@ begin
   -- d'une partie) : aucun ordre ne les satisfait tous (ADR 0153, « Ce qui arrive à un joueur
   -- connecté »). Si l'un d'eux tourne pendant la prise des verrous, PostgreSQL arrête l'un des
   -- deux : si c'est le bloc, rien n'est changé et on relance le flux. Les tables du brouillon, que
-  -- le jeu ne lit jamais, viennent en dernier, si elles sont là. Tous les verrous ont 15 secondes
-  -- au total : avant chacun, `lock_timeout` reçoit ce qu'il reste de cette échéance, jamais 0
-  -- (0 voudrait dire « attendre sans fin »). `clock_timestamp()` : l'heure réelle, qui avance
-  -- pendant le bloc.
+  -- le jeu ne lit jamais, viennent en dernier, si elles sont là ; les retirer (étape 4) verrouille
+  -- en plus `auth.users`, sous le reste de l'échéance. Tous les verrous ont 15 secondes au
+  -- total : avant chacun, `lock_timeout` reçoit ce qu'il reste de cette échéance, jamais 0 (0
+  -- voudrait dire « attendre sans fin »). `clock_timestamp()` : l'heure réelle, qui avance pendant
+  -- le bloc.
   v_fin := clock_timestamp() + interval '15 seconds';
   foreach v_t in array array['saisons'] || v_effacees || v_brouillon_la loop
     v_reste := floor(extract(epoch from v_fin - clock_timestamp()) * 1000);
@@ -121,6 +122,19 @@ begin
   end loop;
   execute 'truncate table '
     || (select string_agg(format('public.%I', t), ', ') from unnest(v_effacees) as t);
+  -- Retirer les tables du brouillon retire aussi leurs clés vers `auth.users` : PostgreSQL
+  -- verrouille alors `auth.users` en ACCESS EXCLUSIVE jusqu'à la fin du bloc. Toute requête
+  -- d'auth attend ; une suppression de compte (`/supprimer`) peut se bloquer avec le bloc, et
+  -- PostgreSQL arrête alors l'un des deux. Ce verrou n'est pas dans la boucle de l'étape 2 : il a
+  -- le reste de l'échéance de 15 secondes, recalculé ici. Sans tables du brouillon, `auth` n'est
+  -- pas touchée.
+  if cardinality(v_brouillon_la) > 0 then
+    v_reste := floor(extract(epoch from v_fin - clock_timestamp()) * 1000);
+    if v_reste <= 0 then
+      raise exception 'Verrous non obtenus en 15 secondes : rien n''est effacé.';
+    end if;
+    perform set_config('lock_timeout', v_reste::text, true);
+  end if;
   drop table if exists public.profiles, public.saves, public.leaderboard;
   -- La fonction du brouillon qui efface le compte de celui qui l'appelle, avec les droits de son
   -- auteur et sans `search_path` vide (règle B-10) : seul `/supprimer` doit effacer un compte.
