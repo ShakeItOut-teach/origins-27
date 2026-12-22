@@ -8,8 +8,8 @@
 //   - les fichiers de /assets/ portent une empreinte dans leur nom : un nom = un contenu, pour
 //     toujours. Ceux-là viennent de la réserve.
 // Changer ce nom vide l'ancienne réserve : à faire quand un fichier gardé change sans changer
-// de nom (les icônes, refaites pour l'identité « Atlas »).
-const CACHE = "o27-v2";
+// de nom (les icônes, refaites pour la charte v3 : ADR 0155).
+const CACHE = "o27-v3";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
