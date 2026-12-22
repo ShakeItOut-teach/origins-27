@@ -529,14 +529,15 @@ describe.each(MEASURED_CASES)(
       });
 
     /*
-     * Le nom visé d'un organite de la rangée du bas, pendant le chantier du Noyau (T1-322) : la
-     * pastille du Noyau, la file d'un coin du bas et le bas de la membrane prennent l'eau au-dessus
-     * de la rangée ; le nom passe sous sa case. Sa boîte : le plus long des noms d'organite, en
+     * Le nom visé d'un organite de la rangée du bas, quand une pastille de chantier prend l'eau
+     * au-dessus de la rangée (celle du Noyau, ou la pastille réunie d'un organite du bas ; T1-322) :
+     * avec la file d'un coin du bas et le bas de la membrane, elles la prennent toute ; le nom
+     * passe sous sa case. Sa boîte : le plus long des noms d'organite, en
      * français et en anglais, à 0,6 cadratin la lettre (plus large que le Plex Sans), ses marges et
      * son bord.
      */
     const AIM_CORE =
-      ".slide:has(.cell-core-timer, .cell-core-joined) .slide-organelle.is-low .slide-aim";
+      ".slide:has(.slide-organelle.is-low.is-joined:not(.is-beside), .cell-core-timer, .cell-core-joined) .slide-organelle.is-low .slide-aim";
     const longest = Math.max(
       ...ORGANELLE_IDS.flatMap((id) =>
         (["fr", "en"] as const).map((lang) => translate(lang, `organelle.${id}.name`).length),
@@ -555,7 +556,7 @@ describe.each(MEASURED_CASES)(
       return moved([x, y, x + AIM.w, y + AIM.h], spot);
     };
 
-    it("le Noyau en chantier : le nom visé d'un organite du bas laisse libres sa pastille, les files, les anneaux et la membrane (T1-322, F-14)", () => {
+    it("une pastille de chantier au-dessus de la rangée du bas : le nom visé d'un organite du bas laisse libres les pastilles, les files, les anneaux et la membrane (T1-322, F-14)", () => {
       for (const spot of SPOTS.filter((one) => one.row === SLIDE_SIZE - 1)) {
         const box = aimedLow(spot);
         const here = JSON.stringify(spot);
@@ -564,6 +565,13 @@ describe.each(MEASURED_CASES)(
         expect(box[1], here).toBeGreaterThanOrEqual(SLIDE_SIZE * CASE + STEP);
         for (const wide of [1 + 2 * (2 * STEP) + 6 * DIGIT + 1, JOINED_ROW.w])
           expect(apart(box, corePill(wide)), here).toBeGreaterThanOrEqual(2);
+        // La pastille réunie d'un organite du bas, le sien compris, au bord ou centrée.
+        for (const other of SPOTS.filter((one) => one.row === SLIDE_SIZE - 1))
+          for (const edge of [0, 1])
+            expect(
+              apart(box, joined(other, edge).box),
+              `${here} / réunie ${JSON.stringify(other)}`,
+            ).toBeGreaterThanOrEqual(2);
         for (const other of SPOTS) {
           const also = `${here} / ${JSON.stringify(other)}`;
           expect(fromRing(box, other), also).toBeGreaterThanOrEqual(2);

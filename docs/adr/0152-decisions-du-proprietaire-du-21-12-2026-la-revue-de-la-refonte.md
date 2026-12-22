@@ -361,8 +361,9 @@ geste et de l'écrire dans la charte comme une règle. » :
       grande taille, et loin des anneaux, des niveaux et des files de la rangée du bas. Le nom visé
       d'un organite du bas n'a plus d'eau au-dessus de sa case : la pastille du Noyau, la file
       d'un coin du bas et le bas de la membrane la prennent. Il passe sous sa case, sur le bord
-      de la lame, au-dessus de la légende (point T1-322, revue du 22/12/2026 ; ce n'est pas une
-      réponse du propriétaire, et une capture le montre). Si la
+      de la lame, au-dessus de la légende, comme quand la pastille réunie d'un organite du bas
+      prend cette eau (point T1-322, revue du 22/12/2026 ; ce n'est pas une réponse du
+      propriétaire, et une capture le montre). Si la
       file d'un organite de la dernière case d'une colonne de côté, ou d'un coin du bas, attend
       dans cette eau (`CORE_CROWDING`, `game/coreRoom.ts`), la pastille se sépare : le minuteur
       sous la cellule, la file au-dessus du Noyau.

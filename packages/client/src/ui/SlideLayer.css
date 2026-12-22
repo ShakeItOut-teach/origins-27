@@ -276,9 +276,8 @@
 }
 
 /*
- * Une pastille réunie se pose sous la rangée du haut, au-dessus de celle du bas : le nom d'un
- * organite visé sur la même rangée, le sien ou celui d'un voisin, passe au-delà d'elle, et ne la
- * couvre pas (F-10).
+ * Une pastille réunie se pose sous la rangée du haut : le nom d'un organite visé sur cette rangée,
+ * le sien ou celui d'un voisin, passe au-delà d'elle, et ne la couvre pas (F-10).
  */
 .slide:has(.slide-organelle.is-joined:not(.is-low, .is-beside))
   .slide-organelle:not(.is-low, .is-beside)
@@ -286,18 +285,16 @@
   top: calc(100% + var(--space-6) + var(--space-1));
 }
 
-.slide:has(.slide-organelle.is-low.is-joined:not(.is-beside)) .slide-organelle.is-low .slide-aim {
-  top: auto;
-  bottom: calc(100% + var(--space-6) + var(--space-1));
-}
-
 /*
- * Le Noyau en chantier : sa pastille (ui/CellSlots.css), la file d'un coin du bas et le bas de la
- * membrane se partagent l'eau au-dessus de la rangée du bas ; le nom visé d'un organite de cette
- * rangée n'y tient pas sans couvrir l'un d'eux (T1-322, F-10, F-14). Il passe sous sa case, sur le
- * bord de la lame, au-dessus de la légende.
+ * Au-dessus de la rangée du bas, une pastille de chantier (la pastille réunie d'un organite de la
+ * rangée, ou celle du Noyau, ui/CellSlots.css), la file d'un coin du bas et le bas de la membrane
+ * se partagent l'eau : le nom visé d'un organite de cette rangée n'y tient pas sans couvrir l'un
+ * d'eux (T1-322, F-10, F-14). Il passe sous sa case, sur le bord de la lame, au-dessus de la
+ * légende.
  */
-.slide:has(.cell-core-timer, .cell-core-joined) .slide-organelle.is-low .slide-aim {
+.slide:has(.slide-organelle.is-low.is-joined:not(.is-beside), .cell-core-timer, .cell-core-joined)
+  .slide-organelle.is-low
+  .slide-aim {
   top: calc(100% + var(--space-1));
   bottom: auto;
 }
