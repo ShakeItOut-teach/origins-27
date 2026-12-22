@@ -90,7 +90,8 @@ sauvegarde sont retirées à la bascule »), qui ne l'avait jamais été.
      changé : il faut relire le bloc) ; il connaît les trois tables du brouillon ;
    - il abandonne s'il n'a pas obtenu tous ses verrous en 15 secondes au total : une seule
      échéance, et avant chaque verrou `lock_timeout` reçoit ce qu'il en reste, y compris avant
-     le retrait des tables du brouillon, qui verrouille aussi `auth.users` ;
+     la lecture des comptes et le retrait des tables du brouillon, qui verrouillent aussi
+     `auth.users` ;
    - il refuse de tourner si la base a une autre saison que la 1 : une deuxième exécution ne
      touche jamais la saison neuve ;
    - il finit par des vérifications : les 25 tables de partie vides, les tables et la fonction
@@ -176,7 +177,8 @@ sauvegarde sont retirées à la bascule »), qui ne l'avait jamais été.
 - **Les comptes et leurs connexions** : aucune donnée de `auth` n'est touchée (comptes,
   identités, sessions, jetons). Quand les tables du brouillon existent, les déclencheurs de leurs
   clés vers `auth.users` partent avec elles, et `auth.users` est verrouillée (ACCESS EXCLUSIVE)
-  jusqu'à la fin du bloc ; sans elles, `auth` n'est pas touchée du tout. Restent aussi
+  jusqu'à la fin du bloc ; sans elles, `auth.users` est seulement lue (ACCESS SHARE, sous le
+  reste de l'échéance), pour vérifier qu'aucun compte ne disparaît. Restent aussi
   `gardiens`, `arrivees`, `abonnements_push`, `demenagements`, `marques_adresse`, `debits`.
 - **Les avis et les mesures d'audience** : `avis`, `presences`, `usage_ordres`, `usage_refus`,
   `usage_gestes`, `stats_notifications`, `stats_demenagements`, `appels_pousser`.
@@ -266,8 +268,9 @@ le donne de toute façon. Les fichiers SQL du brouillon n'ont ni déclencheur ni
 - Des verrous attendus plus de 15 secondes au total n'ont pas de test à deux sessions : c'est
   PostgreSQL qui arrête l'attente (`lock_timeout`), ou le bloc lui-même quand l'échéance est
   déjà passée (vérifié par l'une des sept mutations), et le bloc entier est annulé. Cela vaut
-  aussi pour le verrou sur `auth.users` que prend le retrait des tables du brouillon, hors de la
-  boucle : juste avant ce retrait, le bloc recalcule le reste de l'échéance et le donne à
+  aussi pour les deux verrous sur `auth.users` pris hors de la boucle : la lecture des comptes
+  (ACCESS SHARE, toujours) et le retrait des tables du brouillon (ACCESS EXCLUSIVE, quand elles
+  existent). Juste avant chacun, le bloc recalcule le reste de l'échéance et le donne à
   `lock_timeout`, ou s'arrête s'il n'en reste rien.
 - Le garde de branche (« seulement depuis `main` ») et la phrase de confirmation arrêtent une
   erreur, pas une copie modifiée du flux : lancée depuis une autre branche par l'API, ou poussée

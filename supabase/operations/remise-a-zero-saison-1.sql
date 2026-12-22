@@ -85,11 +85,12 @@ begin
   -- d'une partie) : aucun ordre ne les satisfait tous (ADR 0153, « Ce qui arrive à un joueur
   -- connecté »). Si l'un d'eux tourne pendant la prise des verrous, PostgreSQL arrête l'un des
   -- deux : si c'est le bloc, rien n'est changé et on relance le flux. Les tables du brouillon, que
-  -- le jeu ne lit jamais, viennent en dernier, si elles sont là ; les retirer (étape 4) verrouille
-  -- en plus `auth.users`, sous le reste de l'échéance. Tous les verrous ont 15 secondes au
-  -- total : avant chacun, `lock_timeout` reçoit ce qu'il reste de cette échéance, jamais 0 (0
-  -- voudrait dire « attendre sans fin »). `clock_timestamp()` : l'heure réelle, qui avance pendant
-  -- le bloc.
+  -- le jeu ne lit jamais, viennent en dernier, si elles sont là. Hors de cette boucle, deux
+  -- verrous de plus portent sur `auth.users`, chacun sous le reste de l'échéance : la lecture des
+  -- comptes (étape 3, ACCESS SHARE) et, si les tables du brouillon sont là, leur retrait (étape 4,
+  -- ACCESS EXCLUSIVE). Tous les verrous ont 15 secondes au total : avant chacun, `lock_timeout`
+  -- reçoit ce qu'il reste de cette échéance, jamais 0 (0 voudrait dire « attendre sans fin »).
+  -- `clock_timestamp()` : l'heure réelle, qui avance pendant le bloc.
   v_fin := clock_timestamp() + interval '15 seconds';
   foreach v_t in array array['saisons'] || v_effacees || v_brouillon_la loop
     v_reste := floor(extract(epoch from v_fin - clock_timestamp()) * 1000);
@@ -109,6 +110,15 @@ begin
   -- La saison neuve garde la goutte de la saison 1.
   select s.graine into strict v_graine from public.saisons s where s.id = 1;
 
+  -- Les comptes, relus à la fin pour vérifier qu'aucun ne disparaît. Cette lecture verrouille
+  -- `auth.users` en ACCESS SHARE jusqu'à la fin du bloc (elle ne gêne ni connexion ni
+  -- suppression de compte, seulement un verrou exclusif sur la table) : elle a, elle aussi, le
+  -- reste de l'échéance de 15 secondes, recalculé ici.
+  v_reste := floor(extract(epoch from v_fin - clock_timestamp()) * 1000);
+  if v_reste <= 0 then
+    raise exception 'Verrous non obtenus en 15 secondes : rien n''est effacé.';
+  end if;
+  perform set_config('lock_timeout', v_reste::text, true);
   v_comptes := array(select u.id from auth.users u);
 
   -- 4. L'effacement : le bilan d'abord, puis un seul `truncate` des 25 tables, en un temps qui ne
@@ -126,8 +136,9 @@ begin
   -- verrouille alors `auth.users` en ACCESS EXCLUSIVE jusqu'à la fin du bloc. Toute requête
   -- d'auth attend ; une suppression de compte (`/supprimer`) peut se bloquer avec le bloc, et
   -- PostgreSQL arrête alors l'un des deux. Ce verrou n'est pas dans la boucle de l'étape 2 : il a
-  -- le reste de l'échéance de 15 secondes, recalculé ici. Sans tables du brouillon, `auth` n'est
-  -- pas touchée.
+  -- le reste de l'échéance de 15 secondes, recalculé ici. Sans tables du brouillon, `auth.users`
+  -- est seulement lue (ACCESS SHARE, sous le reste de l'échéance), pour vérifier qu'aucun compte
+  -- ne disparaît.
   if cardinality(v_brouillon_la) > 0 then
     v_reste := floor(extract(epoch from v_fin - clock_timestamp()) * 1000);
     if v_reste <= 0 then
