@@ -311,7 +311,8 @@ points qu'il règle (`T1-3`) : un commit qui ne cite aucun point ouvert est du c
 Ce n'est pas une nouvelle revue. Un point `corrigé` ou `tranché` n'est plus jamais relu. Pour
 chaque point encore ouvert, deux questions et rien d'autre : son `critere` est-il rempli ? son
 `ne_doit_pas_casser` tient-il ? On ne cherche ni régression ni ligne en trop dans un correctif,
-et aucun tour ne s'ouvre sur des lignes voisines déjà validées. Aucun axe ne relit les correctifs.
+et aucun tour ne s'ouvre sur des lignes voisines déjà validées. Seul l'axe 1 relit des correctifs
+(« Triche », plus bas).
 
 **Ce qui est arrivé** depuis l'ancien `<sha>`, après `git fetch` (constat mécanique, pas une
 relecture) :
@@ -343,17 +344,25 @@ sans point ouvert.
 > Ne signale rien d'autre : ni défaut voisin, ni régression ailleurs, ni ligne en trop.
 > Rends un JSON : `points` (id, critere, ne_doit_pas_casser, preuve).
 
+**Triche** (la seule exception, ADR 0154). Un correctif qui touche ce qui déclenche l'axe 1 dans
+la table (`packages/server/`, `supabase/`, un ordre, ce qu'un joueur voit d'un autre, `sw.js`) :
+un relecteur de l'axe 1 relit les lignes de ce correctif (`git show <commit>`), et seulement
+elles, jamais les lignes voisines déjà validées. Son prompt : le fichier de contexte, la
+définition de l'axe 1, ces commits. Chaque défaut rendu porte l'id du point du correctif.
+
 **Traitement :**
 
 1. `rempli` et `tient` : `corrigé`, pour toujours.
 2. `non rempli` ou `cassé` : le point a planté. Il est rouvert (`essais` + 1, `critere` complété
    de ce qui a échoué) ; il ne crée pas de point.
-3. Code neuf : il bloque la clôture et passe par les passes 1 à 3, limitées à ses lignes, avec
+3. Défaut de l'axe 1 : contre-vérifié par un relecteur neuf, comme en passe 2 ; avéré, il rouvre
+   le point du correctif (`essais` + 1, `critere` complété), il ne crée pas de point.
+4. Code neuf : il bloque la clôture et passe par les passes 1 à 3, limitées à ses lignes, avec
    les axes que la table choisit pour ses fichiers. Ses points forment un nouveau tour gelé
    (`T<n>-1`, `T<n>-2`…), suivi comme les autres.
-4. Un point neuf qui reproche ce qu'un point précédent a demandé : le point précédent passe
+5. Un point neuf qui reproche ce qu'un point précédent a demandé : le point précédent passe
    `à arbitrer`, avec le neuf en regard.
-5. Désaccord de l'auteur sur un point avéré : le livre est inflexible, il n'y a pas de refus
+6. Désaccord de l'auteur sur un point avéré : le livre est inflexible, il n'y a pas de refus
    automatique. Le point passe `à arbitrer` et revient au propriétaire, avec les deux positions.
 
 **Deux essais par point.** Un essai se compte quand un correctif tenté a échoué. Un point rouvert se
@@ -425,7 +434,7 @@ Elle se fait avec l'accord de la session qui tient le dossier de la branche (rè
   l'entrée faite.
 - **Un commit ajouté après la clôture.** Le commit de verdict (même arbre que le `<sha>` clos) ne
   rouvre rien : réafficher le récap. Tout autre commit rouvre la revue : c'est du code neuf
-  (passe 4, Traitement, 3).
+  (passe 4, Traitement, 4).
 
 ## État
 
