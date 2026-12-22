@@ -41,8 +41,8 @@ laid ». Ne reviennent pas :
 
 Les valeurs vivent dans `packages/client/src/theme/tokens.css` (et dans `jetons.json`, à côté de
 ce fichier, pour les outils). Aucune couleur n'est écrite ailleurs, sauf là où le navigateur
-l'exige (G-59, ADR 0156). Pendant l'arrivée, la barre du navigateur prend l'eau du haut de
-l'écran, puis rend celle de l'en-tête (`game/browserBar.ts`).
+l'exige (G-59, ADR 0156) et dans l'icône du jeu (G-59, ADR 0157). Pendant l'arrivée, la barre du
+navigateur prend l'eau du haut de l'écran, puis rend celle de l'en-tête (`game/browserBar.ts`).
 
 **L'interface**
 
@@ -779,12 +779,15 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   `0x…` ou un nom de couleur ailleurs ; jamais de `color-mix()` ni de dégradé hors de `tokens.css` ;
   jamais les anciens noms de jetons dans le code neuf. Une teinte garde son rôle (§ 3) : le corail
   pour la menace, le vert pour la vie, l'or pour ce qui se gagne, le dégradé signature pour ce qui
-  est précieux ; sur la carte, PVE, PVP et alliés. Seule exception, là où le navigateur exige une
-  couleur écrite, sans lire les jetons (ADR 0156) : la balise `theme-color` de
+  est précieux ; sur la carte, PVE, PVP et alliés. Deux exceptions. D'abord, là où le navigateur
+  exige une couleur écrite, sans lire les jetons (ADR 0156) : la balise `theme-color` de
   `packages/client/index.html` (`--bar`), le manifeste `manifest.webmanifest` (`theme_color` :
   `--bar` ; `background_color` : `--night`), et les pages de présentation `/decouvrir/` et
   `/discover/`, dont les couleurs de l'Atlas sont écrites une fois, en tête de
-  `scripts/make-presentation.cjs`. — _Machine (couleur écrite dans une feuille de style : `pnpm regles`, règle F-08 ; la balise et le manifeste égalent leurs jetons : `theme/browserBar.test.ts` ; la page de présentation est celle de son script : `theme/presentation.test.ts`) ; à construire pour le code TypeScript, les `color-mix()`, les dégradés et les anciens noms de jetons._
+  `scripts/make-presentation.cjs`. Ensuite, l'icône du jeu (ADR 0157) : les trois teintes de la
+  cellule et le dégradé de l'eau dans `scripts/make-icons.cjs` ; dans
+  `packages/client/public/icons/icon.svg`, ces couleurs et celles des jetons que le script y
+  recopie ; rien d'autre. — _Machine (couleur écrite dans une feuille de style : `pnpm regles`, règle F-08 ; la balise et le manifeste égalent leurs jetons : `theme/browserBar.test.ts` ; la page de présentation est celle de son script : `theme/presentation.test.ts` ; l'icône lit ses jetons et les teintes de la cellule du jeu : `theme/icons.test.ts`) ; à construire pour le code TypeScript, les `color-mix()`, les dégradés et les anciens noms de jetons._
 
 ### Écriture
 

@@ -4,6 +4,8 @@ Date : 2026-12-22 · État : Accepté par le propriétaire le 22/12/2026 (branch
 `barre-navigateur-sombre`).
 Change les règles G-59 (charte, partie 13) et F-08 (`docs/regles/interface.md`). S'appuie sur
 l'ADR 0138 (la charte v3).
+Complété par l'ADR 0157 (22/12/2026) : l'icône du jeu est une troisième exception. Les « deux
+exceptions » et le « nulle part ailleurs » ci-dessous datent d'avant (renvoi ajouté par Claude).
 
 ## Contexte
 

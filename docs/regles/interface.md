@@ -88,18 +88,22 @@ casse d'une traduction.
 
 Aucune couleur ni police hors de `src/theme/tokens.css`, qui porte aussi les échelles : tailles
 de texte, espacements, couches (`z-index`), durées. PixiJS lit ses couleurs dans
-`src/cell/plate.ts`, le seul autre endroit permis. Seule exception, là où le navigateur exige une
-couleur écrite, sans lire les jetons (ADR 0156, G-59) : la balise `theme-color` d'`index.html`
-(`--bar`), le manifeste (`theme_color` : `--bar` ; `background_color` : `--night`) et les pages
-de présentation `/decouvrir/` et `/discover/`, écrites par `scripts/make-presentation.cjs`. Un
-style en ligne (`style={…}`) n'est permis que pour une valeur calculée : une position, une
-proportion, une variable CSS.
+`src/cell/plate.ts`, le seul autre endroit permis. Deux exceptions. D'abord, là où le
+navigateur exige une couleur écrite, sans lire les jetons (ADR 0156, G-59) : la balise
+`theme-color` d'`index.html` (`--bar`), le manifeste (`theme_color` : `--bar` ;
+`background_color` : `--night`) et les pages de présentation `/decouvrir/` et `/discover/`,
+écrites par `scripts/make-presentation.cjs`. Ensuite, l'icône du jeu (ADR 0157, G-59) : les trois
+teintes de la cellule et le dégradé de l'eau dans `scripts/make-icons.cjs` ; dans
+`public/icons/icon.svg`, ces couleurs et celles des jetons que le script y recopie ; rien
+d'autre. Un style en ligne (`style={…}`) n'est permis que pour une valeur calculée : une
+position, une proportion, une variable CSS.
 
 - **Pourquoi :** une identité se tient par un seul fichier, pas par mille valeurs éparpillées.
 - **Contrôle :** Machine (`pnpm regles` : couleurs et polices écrites dans une feuille de style ;
   `pnpm lint` : styles en ligne, dans tout le client ; `theme/browserBar.test.ts` : la balise
   et le manifeste égalent leurs jetons ; `theme/presentation.test.ts` : la page de présentation
-  est celle de son script) ; Gardien (police coupée sur plusieurs lignes, couleur fabriquée par
+  est celle de son script ; `theme/icons.test.ts` : l'icône lit ses jetons et les teintes de la
+  cellule du jeu) ; Gardien (police coupée sur plusieurs lignes, couleur fabriquée par
   le code). À construire : contrôle des tailles de texte et des couches, une fois les échelles
   écrites.
 

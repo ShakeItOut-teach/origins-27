@@ -52,7 +52,9 @@ le 22/12/2026 :
    et `icon.svg` est écrit à partir de la même liste. Il lit ses couleurs dans les jetons de
    `tokens.css` (`--plate`, `--bone`, `--plate-madder`, `--plate-shadow`, `--slide-water`) ; les
    mesures et les trois teintes de la cellule sont recopiées de `cell/` dans son objet `CELL`,
-   parce qu'il ne lit pas le TypeScript. _Choix de Claude, pas du propriétaire._
+   parce qu'il ne lit pas le TypeScript. Les teintes de la cellule et le dégradé de l'eau, écrits
+   hors des jetons dans le script et dans `icon.svg`, sont l'exception de l'ADR 0157, acceptée
+   par le propriétaire. _Le reste : choix de Claude, pas du propriétaire._
 6. **Un test garde les fichiers** (ADR 0118) : `packages/client/src/theme/icons.test.ts` relance
    le dessin et refuse un PNG dont les points diffèrent, ou un `icon.svg` différent, de ce que
    fabrique le script. Il vérifie aussi que le script n'écrit aucune couleur et que ses jetons
