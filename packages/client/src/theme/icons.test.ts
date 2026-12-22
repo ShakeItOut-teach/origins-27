@@ -1,10 +1,13 @@
 import { PIGMENT_HUES } from "@o27/data";
 import type { PigmentId } from "@o27/data";
 import { describe, expect, it } from "vitest";
+import { CORE } from "../cell/core";
+import { CELL_TINTS, MEMBRANE_WAVES, cellTint } from "../cell/draw";
+import { LIGHT, SHADOW } from "../cell/engrave";
 
 // Les icônes du jeu (écran d'accueil, lancement, onglet) sont fabriquées par
-// `scripts/make-icons.cjs` (charte § 12, ADR 0155) : on ne les retouche jamais à la main, et leurs
-// couleurs sont celles des jetons (ADR 0118).
+// `scripts/make-icons.cjs` (charte § 12, ADR 0155) : on ne les retouche jamais à la main, leurs
+// couleurs sont celles des jetons, et la cellule est mesurée comme celle du jeu (ADR 0118).
 
 interface Bytes {
   readonly length: number;
@@ -32,15 +35,36 @@ const { inflateSync } = node.getBuiltinModule("node:zlib") as {
 const { concat } = (
   node.getBuiltinModule("node:buffer") as { readonly Buffer: { concat: (list: Bytes[]) => Bytes } }
 ).Buffer;
+interface Hash {
+  update(data: Bytes | string): Hash;
+  digest(encoding: "hex"): string;
+}
+const { createHash } = node.getBuiltinModule("node:crypto") as {
+  readonly createHash: (algorithm: "sha256") => Hash;
+};
 
 interface Color {
   readonly token: string;
   readonly hex: string;
 }
+interface Tint {
+  readonly shift: number;
+  readonly saturation: number;
+  readonly lightness: number;
+}
+const SCRIPT = new URL("../../../../scripts/make-icons.cjs", import.meta.url);
 const script = createRequire(import.meta.url)("../../../../scripts/make-icons.cjs") as {
   readonly TOKENS: Readonly<Record<string, Color>>;
   readonly WATER: { readonly token: string; readonly css: string };
   readonly PIGMENT: { readonly id: string; readonly hue: number };
+  readonly CELL: {
+    readonly core: Readonly<Record<string, unknown>>;
+    readonly light: number;
+    readonly shadow: unknown;
+    readonly membrane: unknown;
+    readonly tints: Readonly<Record<string, Tint>>;
+  };
+  readonly tint: (hue: number, tint: Tint) => string;
   readonly FILES: readonly (readonly [string, number, boolean])[];
   readonly icons: () => Readonly<
     Record<string, { readonly size?: number; readonly raw?: Bytes; readonly text?: string }>
@@ -72,6 +96,36 @@ function token(name: string): string | null {
   return new RegExp(`${escaped}:\\s*([^;]+);`).exec(css)?.[1]?.trim() ?? null;
 }
 
+/**
+ * L'empreinte des icônes publiées : les points de chaque PNG, une fois décompressés, puis le texte
+ * d'`icon.svg`.
+ */
+function fingerprint(): string {
+  const hash = createHash("sha256");
+  for (const [name] of script.FILES)
+    hash.update(name).update(pixels(readFileSync(published(name))).raw);
+  return hash
+    .update("icon.svg")
+    .update(readFileSync(published("icon.svg")))
+    .digest("hex");
+}
+
+/**
+ * Les icônes publiées, de la plus ancienne à l'actuelle : le nom de la réserve de l'appareil
+ * (`CACHE` de `public/sw.js`) et l'empreinte des icônes servies sous ce nom. Une icône changée
+ * s'ajoute en bas, sous un nom neuf ; on ne réécrit jamais une ligne : sinon un téléphone qui a
+ * déjà le jeu garderait l'ancienne icône en réserve (charte § 12, ADR 0155).
+ */
+const RELEASES = [
+  // Les icônes de l'Atlas (ADR 0013).
+  { cache: "o27-v2", icons: "5350991475fb283dbf88e72b25ef5efc870ae6e0ce6dfa589e19821a6bd70e76" },
+  // A2, la cellule et ses rayons (ADR 0155).
+  { cache: "o27-v3", icons: "28ea8296bc13117be1dfc28e4f81562d3d1a2c71d9f36c31a687693d790612b1" },
+] as const;
+
+/** Une couleur du jeu (un entier, comme PixiJS) écrite comme dans le script. */
+const hex = (color: number) => `#${color.toString(16).padStart(6, "0")}`;
+
 describe("les icônes du jeu (ADR 0155)", () => {
   const made = script.icons();
 
@@ -95,14 +149,47 @@ describe("les icônes du jeu (ADR 0155)", () => {
     expect(rays?.[1]?.match(/M/g)?.length).toBe(24);
   });
 
-  it("ses couleurs sont celles des jetons de tokens.css (G-59)", () => {
+  it("le script n'écrit aucune couleur : il lit les jetons de tokens.css (G-59)", () => {
+    expect(readFileSync(SCRIPT, "utf8").match(/#[0-9a-f]{3,8}\b/gi) ?? []).toEqual([]);
     for (const color of Object.values(script.TOKENS)) {
       expect(token(color.token), color.token).toBe(color.hex);
     }
     expect(token(script.WATER.token)).toBe(script.WATER.css);
   });
 
-  it("la cellule a la teinte d'un pigment du nuancier (ADR 0075)", () => {
+  it("la cellule a la teinte du pigment violet du nuancier (ADR 0075)", () => {
+    expect(script.PIGMENT.id).toBe("violet");
     expect(PIGMENT_HUES[script.PIGMENT.id as PigmentId]).toBe(script.PIGMENT.hue);
+  });
+
+  it("la cellule est mesurée comme celle du jeu (cell/core.ts, engrave.ts, draw.ts)", () => {
+    const core: Readonly<Record<string, unknown>> = CORE;
+    expect(Object.keys(script.CELL.core).length).toBeGreaterThan(0);
+    for (const [name, value] of Object.entries(script.CELL.core)) {
+      expect(value, name).toEqual(core[name]);
+    }
+    expect(script.CELL.light).toBe(LIGHT);
+    expect(script.CELL.shadow).toEqual(SHADOW);
+    expect(script.CELL.membrane).toEqual(MEMBRANE_WAVES);
+  });
+
+  it("ses trois teintes sont celles de la cellule du jeu (cell/draw.ts)", () => {
+    expect(script.CELL.tints).toEqual(CELL_TINTS);
+    for (const [name, tint] of Object.entries(CELL_TINTS)) {
+      expect(script.tint(script.PIGMENT.hue, tint), name).toBe(
+        hex(cellTint(script.PIGMENT.hue, tint)),
+      );
+    }
+  });
+
+  it("une icône changée a un nouveau nom de réserve dans sw.js (charte § 12)", () => {
+    const worker = readFileSync(new URL("../../public/sw.js", import.meta.url), "utf8");
+    const current = RELEASES[RELEASES.length - 1];
+    expect(new Set(RELEASES.map((release) => release.cache)).size).toBe(RELEASES.length);
+    expect(new Set(RELEASES.map((release) => release.icons)).size).toBe(RELEASES.length);
+    expect(fingerprint(), "icônes changées : ajouter une ligne à RELEASES, nom neuf").toBe(
+      current?.icons,
+    );
+    expect(/const CACHE = "([^"]+)";/.exec(worker)?.[1]).toBe(current?.cache);
   });
 });

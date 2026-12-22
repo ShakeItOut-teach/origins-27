@@ -11,24 +11,93 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const zlib = require("node:zlib");
+const { rng } = require("./identite/gravure.cjs");
 
 const OUT = path.resolve(__dirname, "..", "packages", "client", "public", "icons");
+const TOKENS_CSS = fs.readFileSync(
+  path.resolve(__dirname, "..", "packages", "client", "src", "theme", "tokens.css"),
+  "utf8",
+);
 
-/** Les couleurs, chacune avec son jeton (packages/client/src/theme/tokens.css). */
-const TOKENS = {
-  plate: { token: "--plate", hex: "#14110e" },
-  bone: { token: "--bone", hex: "#f1ebdd" },
-  plateMadder: { token: "--plate-madder", hex: "#d98ba6" },
-  shadow: { token: "--plate-shadow", hex: "#000" },
-};
-/** L'eau de la lame : `--slide-water`, un dégradé rond, plus clair un peu au-dessus du milieu. */
-const WATER = { token: "--slide-water", inner: "#13232b", outer: "#0b131b", x: 0.5, y: 0.48 };
-WATER.css = `radial-gradient(circle at 50% 48%, ${WATER.inner}, ${WATER.outer} 72%)`;
+/** La valeur d'un jeton de tokens.css : il doit y être écrit une fois, et une seule. */
+function token(name) {
+  const found = [...TOKENS_CSS.matchAll(new RegExp(`(?<![\\w-])${name}:\\s*([^;]+);`, "g"))];
+  if (found.length !== 1) throw new Error(`${name} : ${found.length} valeurs dans tokens.css`);
+  return found[0][1].trim();
+}
+
+/** Les couleurs, chacune lue dans son jeton (packages/client/src/theme/tokens.css). */
+const TOKENS = Object.fromEntries(
+  Object.entries({
+    plate: "--plate",
+    bone: "--bone",
+    plateMadder: "--plate-madder",
+    shadow: "--plate-shadow",
+  }).map(([key, name]) => [key, { token: name, hex: token(name) }]),
+);
+
+/**
+ * L'eau de la lame : `--slide-water`, un dégradé rond, plus clair un peu au-dessus du milieu.
+ * Le centre (x, y) et la fin du dégradé (`stop`) sont en part de l'icône ; `far` est la distance
+ * du centre au coin le plus loin, que le dégradé prend pour 100 %.
+ */
+const WATER = (() => {
+  const css = token("--slide-water");
+  const parts =
+    /^radial-gradient\(circle at ([\d.]+)% ([\d.]+)%, (#[0-9a-f]+), (#[0-9a-f]+) ([\d.]+)%\)$/i.exec(
+      css,
+    );
+  if (parts === null) throw new Error(`--slide-water : dégradé inattendu, ${css}`);
+  const [x, y, stop] = [parts[1], parts[2], parts[5]].map((value) => Number(value) / 100);
+  const [inner, outer] = [parts[3], parts[4]];
+  return {
+    token: "--slide-water",
+    inner,
+    outer,
+    x,
+    y,
+    stop,
+    far: Math.hypot(Math.max(x, 1 - x), Math.max(y, 1 - y)),
+    css: `radial-gradient(circle at ${x * 100}% ${y * 100}%, ${inner}, ${outer} ${stop * 100}%)`,
+  };
+})();
 /** La teinte de la cellule : le pigment violet du nuancier (PIGMENT_HUES de packages/data). */
 const PIGMENT = { id: "violet", hue: 280 };
 
-const LIGHT = (-135 * Math.PI) / 180;
-const SHADOW = { x: 0.07, y: 0.09 };
+/**
+ * Les mesures de la cellule du jeu, recopiées parce que le script ne lit pas le TypeScript ;
+ * `theme/icons.test.ts` les compare à leur source. `core` : `CORE` de cell/core.ts ; `light`,
+ * `shadow` : cell/engrave.ts ; `membrane`, `tints` : `MEMBRANE_WAVES`, `CELL_TINTS` de cell/draw.ts.
+ */
+const CELL = {
+  core: {
+    nucleus: 0.23,
+    innerRing: 1.16,
+    outerRing: 1.34,
+    ticks: 48,
+    shortTick: 1.22,
+    vesicle: 2.24,
+    grain: { min: 0.004, spread: 0.007 },
+    clearing: 0.4,
+    drift: 0.03,
+    stroke: { vesicle: 0.8, ring: 1.2 },
+  },
+  light: (-135 * Math.PI) / 180,
+  shadow: { x: 0.07, y: 0.09 },
+  membrane: [
+    { amplitude: 0.04, lobes: 3, speed: 0.9 },
+    { amplitude: 0.025, lobes: 5, speed: -1.3 },
+    { amplitude: 0.012, lobes: 9, speed: 2.1 },
+  ],
+  tints: {
+    glow: { shift: 0, saturation: 0.22, lightness: 0.88 },
+    wash: { shift: 0, saturation: 0.4, lightness: 0.42 },
+    spot: { shift: 40, saturation: 0.45, lightness: 0.62 },
+  },
+};
+const LIGHT = CELL.light;
+const SHADOW = CELL.shadow;
+const CORE = CELL.core;
 /** Le rayon de la cellule sur la lame d'un téléphone, en points : les traits gardent ce poids. */
 const LIVE_RADIUS = 56;
 /** L'instant figé de la cellule : la forme de sa membrane, qui ondule dans le jeu. */
@@ -72,17 +141,8 @@ function hsl(h, s, l) {
   return toHex([r, g, b].map((v) => (v + m) * 255));
 }
 
-/** Un hasard fixe : les vésicules sont les mêmes à chaque fabrication. */
-function chance(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+/** Une teinte de la cellule (`CELL.tints`), pour la couleur `hue`, comme `cellTint` de cell/draw.ts. */
+const tint = (hue, { shift, saturation, lightness }) => hsl(hue + shift, saturation, lightness);
 
 // ——— Le dessin : une liste de formes, en part de la taille de l'icône (de 0 à 1). ———
 // Une forme est un rond (`circle`) ou une ligne de points (`line`, fermée ou non).
@@ -131,13 +191,10 @@ function bezierPoints(p0, p1, p2, p3) {
 }
 
 function membraneRadius(base, a) {
-  return (
-    base *
-    (1 +
-      0.04 * Math.sin(3 * a + MOMENT * 0.9) +
-      0.025 * Math.sin(5 * a - MOMENT * 1.3) +
-      0.012 * Math.sin(9 * a + MOMENT * 2.1))
-  );
+  let shape = 1;
+  for (const wave of CELL.membrane)
+    shape += wave.amplitude * Math.sin(wave.lobes * a + MOMENT * wave.speed);
+  return base * shape;
 }
 
 function ring(cx, cy, base, scale, dx = 0, dy = 0) {
@@ -205,16 +262,16 @@ function medallion(ops, nx, ny, nr, k) {
   }
   ops.push({ stroke: chromatin, width: 1.1 * k, color: bone, alpha: 0.75 });
   ops.push({ fill: [circle(nx + nr * 0.22, ny - nr * 0.18, nr * 0.3)], color: bone, alpha: 0.9 });
-  const filets = [circle(nx, ny, nr * 1.16), circle(nx, ny, nr * 1.34)];
-  ops.push({ stroke: filets, width: 1.2 * k, color: bone, alpha: 0.85 });
+  const rings = [circle(nx, ny, nr * CORE.innerRing), circle(nx, ny, nr * CORE.outerRing)];
+  ops.push({ stroke: rings, width: CORE.stroke.ring * k, color: bone, alpha: 0.85 });
   const ticks = [];
-  for (let i = 0; i < 48; i++) {
-    const a = (i / 48) * Math.PI * 2;
-    const from = i % 4 === 0 ? 1.16 : 1.22;
+  for (let i = 0; i < CORE.ticks; i++) {
+    const a = (i / CORE.ticks) * Math.PI * 2;
+    const from = i % 4 === 0 ? CORE.innerRing : CORE.shortTick;
     ticks.push(
       line([
         [nx + Math.cos(a) * nr * from, ny + Math.sin(a) * nr * from],
-        [nx + Math.cos(a) * nr * 1.34, ny + Math.sin(a) * nr * 1.34],
+        [nx + Math.cos(a) * nr * CORE.outerRing, ny + Math.sin(a) * nr * CORE.outerRing],
       ]),
     );
   }
@@ -225,12 +282,12 @@ function medallion(ops, nx, ny, nr, k) {
 function cell(ops, cx, cy, base) {
   const k = base / LIVE_RADIUS;
   const hue = PIGMENT.hue;
-  const glow = hsl(hue, 0.22, 0.88);
+  const glow = tint(hue, CELL.tints.glow);
   const bone = TOKENS.bone.hex;
   const lift = [base * SHADOW.x * 1.6, base * SHADOW.y * 1.6];
   ops.push({ fill: [ring(cx, cy, base, 1.02, ...lift)], color: TOKENS.shadow.hex, alpha: 0.55 });
   ops.push({ fill: [ring(cx, cy, base, 1)], color: TOKENS.plate.hex, alpha: 0.5 });
-  ops.push({ fill: [ring(cx, cy, base, 1)], color: hsl(hue, 0.4, 0.42), alpha: 0.26 });
+  ops.push({ fill: [ring(cx, cy, base, 1)], color: tint(hue, CELL.tints.wash), alpha: 0.26 });
   ops.push({ stroke: [ring(cx, cy, base, 1)], width: 2 * k, color: glow, alpha: 0.95 });
   const hatches = [];
   const lit = [];
@@ -267,13 +324,13 @@ function cell(ops, cx, cy, base) {
   ops.push({ stroke: rungs, width: 0.8 * k, color: glow, alpha: 0.5 });
   // Le cytoplasme : des vésicules, petites bulles vides, hors de la clairière du noyau (ADR 0095).
   // Elles sont rangées par intensité (au vingtième près), une opération par intensité.
-  const random = chance(7);
+  const random = rng(7);
   const byAlpha = new Map();
   for (let i = 0; i < 240; i++) {
     const angle = random() * Math.PI * 2;
     const distance = Math.pow(random(), 0.38) * 0.9;
-    const grain = 0.004 + random() * 0.007;
-    if (distance < 0.4) continue;
+    const grain = CORE.grain.min + random() * CORE.grain.spread;
+    if (distance < CORE.clearing) continue;
     const alpha = Math.round((0.3 + grain * 40) * 20) / 20;
     if (!byAlpha.has(alpha)) byAlpha.set(alpha, []);
     byAlpha
@@ -282,16 +339,16 @@ function cell(ops, cx, cy, base) {
         circle(
           cx + Math.cos(angle) * base * distance,
           cy + Math.sin(angle) * base * distance,
-          Math.max(0.7, LIVE_RADIUS * grain) * 2.24 * k,
+          Math.max(0.7, LIVE_RADIUS * grain) * CORE.vesicle * k,
         ),
       );
   }
   for (const [alpha, bubbles] of byAlpha) {
-    ops.push({ stroke: bubbles, width: 0.8 * k, color: bone, alpha });
+    ops.push({ stroke: bubbles, width: CORE.stroke.vesicle * k, color: bone, alpha });
   }
   // Les grains de pigment, propres à chaque cellule.
-  const spots = chance(21);
-  const tint = hsl(hue + 40, 0.45, 0.62);
+  const spots = rng(21);
+  const spot = tint(hue, CELL.tints.spot);
   for (let i = 0; i < 4; i++) {
     const angle = spots() * Math.PI * 2;
     const distance = 0.45 + spots() * 0.3;
@@ -306,10 +363,11 @@ function cell(ops, cx, cy, base) {
       ),
       true,
     );
-    ops.push({ fill: [shape], color: tint, alpha: 0.4 });
-    ops.push({ stroke: [shape], width: k, color: tint, alpha: 0.8 });
+    ops.push({ fill: [shape], color: spot, alpha: 0.4 });
+    ops.push({ stroke: [shape], width: k, color: spot, alpha: 0.8 });
   }
-  medallion(ops, cx, cy + base * 0.03, base * 0.23, k);
+  // Le noyau, à l'instant figé : décalé d'un balancement (`drift`) vers le bas.
+  medallion(ops, cx, cy + base * CORE.drift, base * CORE.nucleus, k);
 }
 
 /** L'icône : l'eau, les rayons, la cellule. `safe` : l'icône que découpe Android (« maskable »). */
@@ -352,12 +410,13 @@ function raster(ops, size) {
   // L'eau : un dégradé rond, calculé au centre de chaque point.
   const inner = rgb(WATER.inner);
   const outer = rgb(WATER.outer);
-  const far = Math.hypot(0.5, 0.52);
   for (let py = 0; py < size; py++) {
     for (let px = 0; px < size; px++) {
       const t = Math.min(
         1,
-        Math.hypot((px + 0.5) / size - WATER.x, (py + 0.5) / size - WATER.y) / far / 0.72,
+        Math.hypot((px + 0.5) / size - WATER.x, (py + 0.5) / size - WATER.y) /
+          WATER.far /
+          WATER.stop,
       );
       for (let c = 0; c < 3; c++)
         color[(py * size + px) * 3 + c] = inner[c] + (outer[c] - inner[c]) * t;
@@ -561,7 +620,7 @@ function svg(ops) {
     return `<path d="${paths}" fill="none" stroke="${op.color}" stroke-width="${at(op.width)}"${opacity}${cap} stroke-linejoin="round"/>`;
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-<defs><radialGradient id="water" cx="${at(WATER.x)}" cy="${at(WATER.y)}" r="${at(Math.hypot(0.5, 0.52) * 0.72)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${WATER.inner}"/><stop offset="1" stop-color="${WATER.outer}"/></radialGradient></defs>
+<defs><radialGradient id="water" cx="${at(WATER.x)}" cy="${at(WATER.y)}" r="${at(WATER.far * WATER.stop)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${WATER.inner}"/><stop offset="1" stop-color="${WATER.outer}"/></radialGradient></defs>
 ${body.join("\n")}
 </svg>
 `;
@@ -584,7 +643,7 @@ function icons() {
   return result;
 }
 
-module.exports = { TOKENS, WATER, PIGMENT, FILES, icons };
+module.exports = { TOKENS, WATER, PIGMENT, CELL, tint, FILES, icons };
 
 if (require.main === module) {
   fs.mkdirSync(OUT, { recursive: true });

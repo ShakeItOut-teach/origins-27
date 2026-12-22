@@ -109,18 +109,47 @@ export function hsl(h: number, s: number, l: number): number {
 
 const MEMBRANE_POINTS = 96;
 
+/**
+ * Les ondes de la membrane : chacune ajoute au rayon `amplitude` × sin(`lobes` × angle +
+ * `speed` × temps). L'icône du jeu (`scripts/make-icons.cjs`) les recopie, un test les compare.
+ */
+export const MEMBRANE_WAVES = [
+  { amplitude: 0.04, lobes: 3, speed: 0.9 },
+  { amplitude: 0.025, lobes: 5, speed: -1.3 },
+  { amplitude: 0.012, lobes: 9, speed: 2.1 },
+] as const;
+
+/**
+ * Les teintes de la cellule, tirées de la couleur de la créature : un écart de teinte, une
+ * saturation et une lumière. L'icône du jeu les recopie, un test les compare.
+ */
+export const CELL_TINTS = {
+  /** Le trait : couleur d'os, à peine teinté par la couleur propre à la créature. */
+  glow: { shift: 0, saturation: 0.22, lightness: 0.88 },
+  /** Le lavis du corps. */
+  wash: { shift: 0, saturation: 0.4, lightness: 0.42 },
+  /** Les grains de pigment. */
+  spot: { shift: 40, saturation: 0.45, lightness: 0.62 },
+} as const;
+
+/** Une teinte de la cellule, pour la couleur `hue` de la créature. */
+export function cellTint(
+  hue: number,
+  tint: { readonly shift: number; readonly saturation: number; readonly lightness: number },
+): number {
+  return hsl(hue + tint.shift, tint.saturation, tint.lightness);
+}
+
 /** La vue du noyau, gardée d'une image à l'autre pour ne rien créer (règle F-16). */
 const nucleusView: CoreView = { cx: 0, cy: 0, base: 0, t: 0, researching: false };
 
 function membraneRadius(base: number, angle: number, t: number, pulse: number): number {
-  return (
-    base *
-    (1 +
-      0.04 * Math.sin(3 * angle + t * 0.9) +
-      0.025 * Math.sin(5 * angle - t * 1.3) +
-      0.012 * Math.sin(9 * angle + t * 2.1) +
-      pulse * 0.07 * Math.sin(2 * angle + t * 9))
-  );
+  let shape = 1;
+  for (let index = 0; index < MEMBRANE_WAVES.length; index++) {
+    const wave = MEMBRANE_WAVES[index];
+    if (wave !== undefined) shape += wave.amplitude * Math.sin(wave.lobes * angle + t * wave.speed);
+  }
+  return base * (shape + pulse * 0.07 * Math.sin(2 * angle + t * 9));
 }
 
 /** Le contour d'une ellipse tournée, en points. */
@@ -203,8 +232,7 @@ export function drawScene(
   const unit = Math.min(width, height);
   const hue = creature.hue;
   const traits = new Set(creature.traits);
-  // Le trait : couleur d'os, à peine teinté par la couleur propre à la créature.
-  const glowColor = hsl(hue, 0.22, 0.88);
+  const glowColor = cellTint(hue, CELL_TINTS.glow);
   const pale = hsl(hue, 0.1, 0.9);
   g.clear();
 
@@ -347,7 +375,7 @@ export function drawScene(
   g.poly(ring(1), true)
     .fill({ color: PLATE.ground, alpha: 0.5 })
     .stroke({ width: 2, color: glowColor, alpha: 0.95 });
-  g.poly(ring(1), true).fill({ color: hsl(hue, 0.4, 0.42), alpha: 0.26 });
+  g.poly(ring(1), true).fill({ color: cellTint(hue, CELL_TINTS.wash), alpha: 0.26 });
   // Le volume : des hachures du côté de l'ombre, plus longues au plus sombre.
   for (let i = 0; i < MEMBRANE_POINTS; i++) {
     const angle = (i / MEMBRANE_POINTS) * Math.PI * 2;
@@ -457,7 +485,7 @@ export function drawScene(
     const x = cx + Math.cos(spot.angle + drift) * base * spot.distance;
     const y = cy + Math.sin(spot.angle + drift) * base * spot.distance;
     const mutated = traits.has("spots") && index >= creature.pigmentSpots;
-    const tint = mutated ? hsl(38, 0.7, 0.6) : hsl(hue + 40, 0.45, 0.62);
+    const tint = mutated ? hsl(38, 0.7, 0.6) : cellTint(hue, CELL_TINTS.spot);
     g.poly(ellipse(x, y, base * spot.r, base * spot.r * 0.62, spot.angle * 3, 12))
       .fill({ color: tint, alpha: 0.4 })
       .stroke({ width: 1, color: tint, alpha: 0.8 });
