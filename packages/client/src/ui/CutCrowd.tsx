@@ -3,6 +3,7 @@ import { crowd } from "../game/cutCrowd";
 import type { Being } from "../game/cutCrowd";
 import { planePx, spotStyle } from "../game/cutLayout";
 import type { PlaneFrame } from "../game/cutLayout";
+import { SideShape } from "./SideShape";
 
 /**
  * La coupe dézoomée (ADR 0143, « tout l'océan dezoomé ») : chaque être de l'océan est un point à sa
@@ -45,9 +46,7 @@ export function CutCrowd(props: {
             data-testid="cut-crowd-pill"
             data-see="being"
           >
-            {point.side !== null && (
-              <i className={`side-shape is-${point.side}`} data-side={point.side} />
-            )}
+            {point.side !== null && <SideShape side={point.side} />}
             <b>{String(point.count)}</b>
           </span>
         );

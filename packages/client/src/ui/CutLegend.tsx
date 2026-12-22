@@ -74,7 +74,7 @@ export function CutLegend(props: Props) {
           <ul>
             {cut !== null && (
               <li>
-                <i className="side-shape is-you" aria-hidden="true" />
+                <SideShape side="you" />
                 {t("cut.legend.you")}
               </li>
             )}
