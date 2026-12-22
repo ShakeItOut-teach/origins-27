@@ -1,6 +1,7 @@
 -- Test de la remise à zéro de la saison 1 (ADR 0153) : le bloc de
--- `supabase/operations/remise-a-zero-saison-1.sql` efface les parties, garde les comptes, ouvre
--- une saison neuve, et refuse de tourner une deuxième fois.
+-- `supabase/operations/remise-a-zero-saison-1.sql` efface les parties, retire les trois tables du
+-- premier brouillon quand elles sont là, garde les comptes, ouvre une saison neuve, et refuse de
+-- tourner une deuxième fois.
 -- Lancé par l'essai à blanc du flux « Remise à zéro de la saison »
 -- (`.github/workflows/remise-a-zero.yml`), sur une base jetable où les migrations viennent d'être
 -- rejouées, avec `psql -v ON_ERROR_STOP=1` ; pas par la CI de chaque demande de fusion. Toute
@@ -155,12 +156,67 @@ begin
 end;
 $$;
 
--- Les contre-épreuves 2 et 3 vérifient chacune que le bloc lève son erreur. Qu'il n'ait alors
+-- 1b. Sans les tables du premier brouillon (le cas de l'essai à blanc, où seules les migrations
+-- sont rejouées), le bloc va au bout. Annulé ensuite par le rollback to savepoint. Une erreur
+-- ici arrête le test (ON_ERROR_STOP).
+savepoint sans_brouillon;
+\ir ../operations/remise-a-zero-saison-1.sql
+do $$
+begin
+  if (select count(*) from public.saisons) <> 2 then
+    raise exception 'ECHEC : sans les tables du brouillon, le bloc n''ouvre pas la saison neuve';
+  end if;
+end;
+$$;
+rollback to savepoint sans_brouillon;
+
+-- 1c. Les trois tables du premier brouillon, encore en ligne (ADR 0007, ADR 0153), sur le modèle
+-- de `supabase/001_init.sql` et `002_droits.sql` de la branche `archive/brouillon-v1` : un
+-- profil, une sauvegarde, un classement vide. Le bloc les retire. Elles restent jusqu'à la
+-- vraie remise à zéro (4) : les contre-épreuves tournent avec elles.
+create table public.profiles (
+  id uuid primary key references auth.users on delete cascade,
+  pseudo text not null check (char_length(pseudo) between 2 and 24),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create table public.saves (
+  user_id uuid primary key references auth.users on delete cascade,
+  data text not null check (octet_length(data) < 3000000),
+  game_day real,
+  real_at bigint,
+  client_version text,
+  updated_at timestamptz not null default now()
+);
+create table public.leaderboard (
+  user_id uuid primary key references auth.users on delete cascade,
+  season int not null default 1,
+  pseudo text not null,
+  species text,
+  power int not null default 0 check (power >= 0),
+  stage int not null default 1,
+  ally text,
+  updated_at timestamptz not null default now()
+);
+alter table public.profiles enable row level security;
+alter table public.saves enable row level security;
+alter table public.leaderboard enable row level security;
+create policy "profils lisibles" on public.profiles for select using (true);
+create policy "sauvegarde privée lecture" on public.saves for select
+  using (auth.uid() = user_id);
+create policy "classement lisible" on public.leaderboard for select using (true);
+grant select on public.profiles, public.leaderboard to anon, authenticated;
+grant select, insert, update, delete on public.saves to authenticated;
+insert into public.profiles (id, pseudo) values ('00000000-0000-4000-8000-0000000000a1', 'Ancien');
+insert into public.saves (user_id, data) values ('00000000-0000-4000-8000-0000000000a1', 'O27Z:');
+
+-- Les contre-épreuves 2, 2b et 3 vérifient chacune que le bloc lève son erreur. Qu'il n'ait alors
 -- rien changé ne se vérifie pas ici (le rollback to savepoint remet tout en place) : cela vient
 -- de ce que le bloc est un seul `do`, lancé en une seule transaction
 -- (`--single-transaction`, `supabase/operations/remise-a-zero.sh`).
 
--- 2. Contre-épreuve : une table ou une vue matérialisée que le bloc ne connaît pas l'arrête.
+-- 2. Contre-épreuve : une table ou une vue matérialisée que le bloc ne connaît pas l'arrête ;
+-- les trois tables du brouillon, elles, ne sont pas citées.
 savepoint table_inconnue;
 create table public.table_que_le_bloc_ne_connait_pas (id integer);
 create materialized view public.vue_que_le_bloc_ne_connait_pas as select 1 as id;
@@ -174,6 +230,30 @@ begin
   if current_setting('test.erreur')
     not like 'Tables inconnues%table_que_le_bloc_ne_connait_pas%vue_que_le_bloc_ne_connait_pas%' then
     raise exception 'ECHEC : une table ou une vue inconnue n''arrête pas le bloc (erreur : %)',
+      current_setting('test.erreur');
+  end if;
+  if current_setting('test.erreur') ~ '(profiles|saves|leaderboard)' then
+    raise exception 'ECHEC : le bloc ne connaît pas les tables du brouillon (erreur : %)',
+      current_setting('test.erreur');
+  end if;
+end;
+$$;
+
+-- 2b. Contre-épreuve : un objet inattendu qui dépend d'une table du brouillon (ici une vue)
+-- arrête le bloc au lieu d'être retiré avec elle (`drop table` sans `cascade`).
+savepoint brouillon_lu;
+create view public.vue_qui_lit_le_brouillon with (security_invoker = true) as
+  select pseudo from public.profiles;
+\set ON_ERROR_STOP 0
+\ir ../operations/remise-a-zero-saison-1.sql
+\set ON_ERROR_STOP 1
+rollback to savepoint brouillon_lu;
+select set_config('test.erreur', :'LAST_ERROR_SQLSTATE', true);
+do $$
+begin
+  -- 2BP01 : « d'autres objets en dépendent ».
+  if current_setting('test.erreur') <> '2BP01' then
+    raise exception 'ECHEC : une vue qui lit le brouillon n''arrête pas le bloc (code : %)',
       current_setting('test.erreur');
   end if;
 end;
@@ -274,6 +354,18 @@ begin
   where r.sort = 'efface' and pg_temp.lignes(r.nom) <> 0;
   if v_ecarts is not null then
     raise exception 'ECHEC : des tables gardent des lignes après la remise à zéro : %', v_ecarts;
+  end if;
+
+  -- Les trois tables du brouillon sont retirées, avec leurs règles d'accès.
+  if to_regclass('public.profiles') is not null or to_regclass('public.saves') is not null
+    or to_regclass('public.leaderboard') is not null then
+    raise exception 'ECHEC : des tables du brouillon restent après la remise à zéro';
+  end if;
+  if exists (
+    select 1 from pg_catalog.pg_policies p
+    where p.schemaname = 'public' and p.tablename in ('profiles', 'saves', 'leaderboard')
+  ) then
+    raise exception 'ECHEC : des règles d''accès du brouillon restent après la remise à zéro';
   end if;
 
   -- Les comptes sont gardés, avec leurs connexions et les mesures. `saisons` est vérifiée plus
