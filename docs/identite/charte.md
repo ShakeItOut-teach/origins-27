@@ -41,10 +41,8 @@ laid ». Ne reviennent pas :
 
 Les valeurs vivent dans `packages/client/src/theme/tokens.css` (et dans `jetons.json`, à côté de
 ce fichier, pour les outils). Aucune couleur n'est écrite ailleurs, sauf là où le navigateur
-l'exige : la barre du navigateur (`theme-color` de `packages/client/index.html`, `--bar`) et
-l'application installée (`manifest.webmanifest` : `--bar`, et `--night` pour son écran de
-lancement). `theme/browserBar.test.ts` vérifie qu'elles égalent leurs jetons. Pendant l'arrivée,
-la barre prend l'eau du haut de l'écran, puis rend celle de l'en-tête (`game/browserBar.ts`).
+l'exige (G-59, ADR 0156). Pendant l'arrivée, la barre du navigateur prend l'eau du haut de
+l'écran, puis rend celle de l'en-tête (`game/browserBar.ts`).
 
 **L'interface**
 
@@ -768,7 +766,12 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   `0x…` ou un nom de couleur ailleurs ; jamais de `color-mix()` ni de dégradé hors de `tokens.css` ;
   jamais les anciens noms de jetons dans le code neuf. Une teinte garde son rôle (§ 3) : le corail
   pour la menace, le vert pour la vie, l'or pour ce qui se gagne, le dégradé signature pour ce qui
-  est précieux ; sur la carte, PVE, PVP et alliés. — _Machine (couleur écrite dans une feuille de style : `pnpm regles`, règle F-08) ; à construire pour le code TypeScript, les `color-mix()`, les dégradés et les anciens noms de jetons._
+  est précieux ; sur la carte, PVE, PVP et alliés. Seule exception, là où le navigateur exige une
+  couleur écrite, sans lire les jetons (ADR 0156) : la balise `theme-color` de
+  `packages/client/index.html` (`--bar`), le manifeste `manifest.webmanifest` (`theme_color` :
+  `--bar` ; `background_color` : `--night`), et les pages de présentation `/decouvrir/` et
+  `/discover/`, dont les couleurs de l'Atlas sont écrites une fois, en tête de
+  `scripts/make-presentation.cjs`. — _Machine (couleur écrite dans une feuille de style : `pnpm regles`, règle F-08 ; la balise et le manifeste égalent leurs jetons : `theme/browserBar.test.ts` ; la page de présentation est celle de son script : `theme/presentation.test.ts`) ; à construire pour le code TypeScript, les `color-mix()`, les dégradés et les anciens noms de jetons._
 
 ### Écriture
 

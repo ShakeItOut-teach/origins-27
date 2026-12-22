@@ -1,7 +1,10 @@
 /*
  * Jetons de design : la charte v3 (docs/identite/charte.md, ADR 0138, qui remplace l'Atlas).
  * L'interface est sombre et nette, ses icônes sont au trait ; le monde est fait des gravures
- * du propriétaire. Aucune couleur, aucune police n'est écrite ailleurs que dans ce fichier.
+ * du propriétaire. Aucune couleur, aucune police n'est écrite ailleurs que dans ce fichier, sauf là
+ * où le navigateur l'exige (G-59, ADR 0156) : la balise theme-color d'index.html et le manifeste
+ * (--bar, --night), les pages de présentation. Hors des jetons, ce fichier ne porte que
+ * color-scheme, la nuit jusque dans ce que dessine le navigateur.
  */
 :root {
   /* La nuit jusque dans ce que dessine le navigateur (G-27) : la liste qui s'ouvre sous un choix,
