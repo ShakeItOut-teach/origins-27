@@ -58,9 +58,10 @@ Chaque palier est livré complet avant de commencer le suivant.
 - **Rien n'arrive sur `main` sans une revue close** (le gardien, ADR 0148). Une branche prête
   se relit par le skill `/revue <branche>` : des relecteurs neufs, un angle chacun, puis chaque
   point contre-vérifié ; la liste des points est ensuite gelée. Puis on ne revérifie que ce
-  qui a planté : les points encore ouverts, et une fois le code qui ne corrige aucun point ; si
-  ça bloque (contrôles rouges, panne en ligne), on refait toute la revue (ADR 0154). Un point
-  avéré se corrige, quelle que soit sa gravité. À la clôture,
+  qui a planté : les points encore ouverts, et l'axe 1 sur les lignes des correctifs du serveur
+  ou de la base (ADR 0154), et une fois le code qui ne corrige aucun point ; si ça bloque
+  (contrôles rouges, panne en ligne), on refait toute la revue (ADR 0154). Un point avéré se
+  corrige, quelle que soit sa gravité. À la clôture,
   `pnpm gardien bon "…"` inscrit le verdict : un commit ajouté ensuite l'annule. Une branche
   seulement remise à jour sur `main`, aux fichiers identiques, le garde par
   `pnpm gardien reporte <verdict>` (ADR 0119). Ce qui ne change que des documents de `docs/`

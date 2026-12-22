@@ -168,9 +168,10 @@ ADR 0119) si elle change les mêmes fichiers, chacun avec le contenu relu octet 
 relance `pnpm check`. Sinon, le gardien relit.
 
 Après un refus, la revue ne revérifie que ce qui a planté : les points encore ouverts, chacun
-contre son critère ; le code qui ne corrige aucun point est relu une fois. Si ça bloque
-(`pnpm check`, crochet, CI ou `pnpm gardien bon` rouges, panne en ligne), toute la revue est
-refaite (ADR 0154).
+contre son critère, et l'axe 1 sur les lignes des correctifs du serveur ou de la base
+(ADR 0154) ; le code qui ne corrige aucun point est relu une fois. Si ça bloque (`pnpm check`,
+crochet, CI ou `pnpm gardien bon` rouges, panne en ligne), toute la revue est refaite
+(ADR 0154).
 
 Ce qui ne change que des documents depuis le dernier commit relu part sans verdict (ADR 0127) :
 des fichiers sous `docs/`, hors de `docs/regles`, `docs/adr` et `docs/identite`, et qui ne
