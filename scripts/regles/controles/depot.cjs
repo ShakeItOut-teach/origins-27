@@ -44,7 +44,8 @@ function secrets(fichiers) {
     );
 }
 
-const estCode = (chemin) => /\.(ts|tsx|js|cjs|mjs|jsx|mts|cts|css)$/.test(chemin);
+const EXTENSIONS_DU_CODE = /\.(ts|tsx|mts|cts|js|jsx|cjs|mjs|css|sql)$/;
+const estCode = (chemin) => EXTENSIONS_DU_CODE.test(chemin);
 const estTest = (chemin) => /\.test\.[a-z]+$/.test(chemin);
 /**
  * Les fichiers qui décrivent ces interdits ont le droit de les nommer : la barrière elle-même,
@@ -96,12 +97,24 @@ function controlesAffaiblis(fichiers) {
 
 const estNouvelAdr = (c) => c.etat === "A" && /^docs\/adr\/\d{4}-[a-z0-9-]+\.md$/.test(c.chemin);
 
+const textesDesAdrsNouveaux = (changements, lire) =>
+  changements.filter(estNouvelAdr).map((c) => lire(c.chemin) ?? "");
+
+function fichiersALaBase(fichiers, changements, lireAvant) {
+  const etats = new Map(changements.map((c) => [c.chemin, c.etat]));
+  return fichiers.flatMap((fichier) => {
+    const etat = etats.get(fichier.chemin);
+    if (etat === undefined) return [fichier];
+    const texte = etat === "A" ? null : lireAvant(fichier.chemin);
+    return texte === null ? [] : [{ chemin: fichier.chemin, texte }];
+  });
+}
+
 /** Un ADR ne couvre un changement que s'il le nomme : un ADR sans rapport n'ouvre rien. */
 const nommeDans = (adrs, mot) => adrs.some((texte) => texte.includes(mot));
 
 const pourMotif = (texte) => texte.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-/** Une bibliothèque est nommée en entier : parler de « zod-extra » ne nomme pas « zod ». */
-const bibliothequeNommee = (adrs, nom) => {
+const nommeEnEntier = (adrs, nom) => {
   const seule = new RegExp(`(?<![\\w@/.-])${pourMotif(nom)}(?![\\w/-])`);
   return adrs.some((texte) => seule.test(texte));
 };
@@ -171,7 +184,7 @@ function dependances({ paquets, verrouChange, adrs }) {
   for (const { chemin, avant, apres } of paquets) {
     const changees = dependancesChangees(avant, apres);
     toucheAuxDependances ||= changees.length > 0;
-    for (const nom of changees.filter((n) => !bibliothequeNommee(adrs, n))) {
+    for (const nom of changees.filter((n) => !nommeEnEntier(adrs, n))) {
       ecarts.push({
         regle: "C-07",
         fichier: chemin,
@@ -230,4 +243,15 @@ function gardeFous(changements, adrs) {
   return ecarts;
 }
 
-module.exports = { BINAIRE, controlesAffaiblis, dependances, estNouvelAdr, gardeFous, secrets };
+module.exports = {
+  BINAIRE,
+  EXTENSIONS_DU_CODE,
+  controlesAffaiblis,
+  dependances,
+  estNouvelAdr,
+  fichiersALaBase,
+  gardeFous,
+  nommeEnEntier,
+  secrets,
+  textesDesAdrsNouveaux,
+};

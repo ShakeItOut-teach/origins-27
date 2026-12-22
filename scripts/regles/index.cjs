@@ -50,14 +50,14 @@ function controlesAjoutes(avant, apres) {
 }
 
 /** Les écarts qu'on mesure et dont l'existant est compté dans le registre de dette. */
-function ecartsAvecDette(fichiers) {
+function ecartsAvecDette(fichiers, lireAvant = () => null) {
   const migrations = fichiers.filter((f) => /^supabase\/migrations\/.*\.sql$/.test(f.chemin));
   return [
     ...controles.codeDuJeu(fichiers),
     ...controles.fonctionServeur(fichiers),
     ...controles.feuillesDeStyle(fichiers),
     ...controles.accesDeLaBase(migrations),
-    ...controles.commentaires(fichiers),
+    ...controles.commentaires(fichiers, lireAvant),
   ];
 }
 
@@ -81,14 +81,30 @@ function ecartsSansDette(fichiers, base, changements, adrs) {
   ];
 }
 
-/** La dette ne peut que baisser : on compare les deux registres à ce qui est déjà sur main. */
-function ecartsDesRegistres(base, registre, adrs) {
+function reglesOuvertes({ base, ancien, registre, adrs, fichiers, changements }) {
+  if (adrs.length === 0) return {};
+  const controlesAvant = git
+    .fichiersAvant(base, "scripts/regles/controles")
+    .map((chemin) => git.avant(base, chemin) ?? "");
+  const avant = ancien.ecarts;
+  const apres = registre.ecarts;
+  const regles = controles.reglesOuvrables({ avant, apres, adrs, controlesAvant });
+  if (regles.length === 0) return {};
+  const lireAvant = (chemin) => git.avant(base, chemin);
+  const aLaBase = controles.fichiersALaBase(fichiers, changements, lireAvant);
+  const mesure = controles.compter(ecartsAvecDette(aLaBase));
+  return Object.fromEntries(regles.map((regle) => [regle, mesure[regle] ?? {}]));
+}
+
+function ecartsDesRegistres(contexte) {
+  const { base, registre } = contexte;
   const ecarts = [];
   const avant = git.avant(base, REGISTRE);
   if (avant !== null) {
     const ancien = JSON.parse(avant);
+    const ouvertes = reglesOuvertes({ ...contexte, ancien });
     ecarts.push(
-      ...controles.detteQuiBaisse(ancien.ecarts, registre.ecarts, REGISTRE, adrs),
+      ...controles.detteQuiBaisse(ancien.ecarts, registre.ecarts, REGISTRE, ouvertes),
       ...controlesAjoutes(ancien.controles_a_construire, registre.controles_a_construire),
     );
   }
@@ -145,9 +161,11 @@ function principal() {
   }
   console.log(`Changement comparé à ${git.decrire(base)}`);
   const changements = git.changements(base);
-  const adrs = changements.filter(controles.estNouvelAdr).map((c) => lireTexte(c.chemin) ?? "");
+  const adrs = controles.textesDesAdrsNouveaux(changements, lireTexte);
+  const modifies = new Set(changements.filter((c) => c.etat === "M").map((c) => c.chemin));
+  const lireAvant = (chemin) => (modifies.has(chemin) ? git.avant(base, chemin) : null);
 
-  const avecDette = ecartsAvecDette(fichiers);
+  const avecDette = ecartsAvecDette(fichiers, lireAvant);
   const registre = JSON.parse(
     lireTexte(REGISTRE) ?? '{ "ecarts": {}, "controles_a_construire": [] }',
   );
@@ -160,7 +178,7 @@ function principal() {
   const erreurs = [
     ...ecartsSansDette(fichiers, base, changements, adrs),
     ...nouveaux,
-    ...ecartsDesRegistres(base, registre, adrs),
+    ...ecartsDesRegistres({ base, registre, adrs, fichiers, changements }),
   ];
 
   if (erreurs.length > 0) {
