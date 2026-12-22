@@ -5,6 +5,7 @@
  */
 import { BALANCE, SEASON_DAYS, zoneNameKey } from "@o27/data";
 import type { TextKey } from "@o27/data";
+import type { ColorToken } from "./browserBar";
 import { line } from "./facts";
 import type { Fact, LegendWords } from "./facts";
 import { fillText, formatCount, formatDepth, translate } from "./text";
@@ -37,6 +38,21 @@ export function descentStops(): DescentStop[] {
     .map((zone, index) => ({ zone: index, depth: zone.depth, name: zoneNameKey(index) }))
     .reverse();
   return [land, ...water];
+}
+
+/** L'eau d'une zone, par son jeton : `--cut-water-0` au fond, la terre ferme tout en haut. */
+export function waterToken(zone: number): ColorToken {
+  return `--cut-water-${String(zone)}`;
+}
+
+/**
+ * La barre du navigateur pendant l'arrivée : l'eau qui est en haut de l'écran. L'objectif est sur
+ * la terre ferme, la naissance tout au fond ; la descente la donne elle-même, palier par palier.
+ */
+export function sceneBar(scene: ArrivalScene): ColorToken | null {
+  const stops = descentStops();
+  const stop = scene === "apex" ? stops[0] : scene === "birth" ? stops.at(-1) : undefined;
+  return stop === undefined ? null : waterToken(stop.zone);
 }
 
 /** La profondeur d'un palier, écrite : « 0 m » à la surface, « −6 000 m » au fond. */

@@ -40,7 +40,11 @@ laid ». Ne reviennent pas :
 ## 3. Couleurs
 
 Les valeurs vivent dans `packages/client/src/theme/tokens.css` (et dans `jetons.json`, à côté de
-ce fichier, pour les outils). Aucune couleur n'est écrite ailleurs.
+ce fichier, pour les outils). Aucune couleur n'est écrite ailleurs, sauf là où le navigateur
+l'exige : la barre du navigateur (`theme-color` de `packages/client/index.html`, `--bar`) et
+l'application installée (`manifest.webmanifest` : `--bar`, et `--night` pour son écran de
+lancement). `theme/browserBar.test.ts` vérifie qu'elles égalent leurs jetons. Pendant l'arrivée,
+la barre prend l'eau du haut de l'écran, puis rend celle de l'en-tête (`game/browserBar.ts`).
 
 **L'interface**
 

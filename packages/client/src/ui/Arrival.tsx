@@ -2,9 +2,18 @@ import type { PigmentId, TextKey } from "@o27/data";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { screenGesture } from "../game/arrival";
-import { GOAL_WORDS, birthDepth, depthText, descentStops, goalFacts } from "../game/arrivalScreen";
+import {
+  GOAL_WORDS,
+  birthDepth,
+  depthText,
+  descentStops,
+  goalFacts,
+  sceneBar,
+  waterToken,
+} from "../game/arrivalScreen";
 import type { ArrivalScene } from "../game/arrivalScreen";
 import { ARRIVAL_APEX } from "../game/apexFigure";
+import { useBrowserBar } from "../game/browserBar";
 import { factIcons, legendOf } from "../game/facts";
 import { noteGesture } from "../game/gestures";
 import { reducedMotion } from "../game/motion";
@@ -43,6 +52,8 @@ export function Arrival({ lang, suggested, onBorn, clock }: Props) {
     noteGesture(screenGesture(step, since.current, clock()));
   };
   const sceneRef = useRef<HTMLDivElement>(null);
+  // La barre du navigateur prend l'eau du haut de l'écran, puis rend celle de l'en-tête.
+  useBrowserBar(sceneBar(scene));
   // Un écran remplace l'autre : le focus passe à son seul geste, jamais hors de la fenêtre (F-12).
   useEffect(() => {
     sceneRef.current?.querySelector<HTMLElement>("[data-arrival-go]")?.focus();
@@ -145,6 +156,7 @@ function Descent(props: { lang: Lang; titleId: string; onEnd: (skipped: boolean)
   const stops = useMemo(() => descentStops(), []);
   const [at, setAt] = useState(0);
   const stop = stops[at] ?? stops[0];
+  useBrowserBar(stop === undefined ? null : waterToken(stop.zone));
   // Le premier glissement part après la première image, pour que la transition se joue.
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -177,7 +189,7 @@ function Descent(props: { lang: Lang; titleId: string; onEnd: (skipped: boolean)
           <span
             key={entry.zone}
             className="arrival-water"
-            style={{ "--cut-field": `var(--cut-water-${String(entry.zone)})` } as CSSProperties}
+            style={{ "--cut-field": `var(${waterToken(entry.zone)})` } as CSSProperties}
           />
         ))}
       </span>
