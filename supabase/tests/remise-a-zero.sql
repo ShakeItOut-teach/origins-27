@@ -362,16 +362,10 @@ begin
     raise exception 'ECHEC : des tables gardent des lignes après la remise à zéro : %', v_ecarts;
   end if;
 
-  -- Les trois tables du brouillon sont retirées, avec leurs règles d'accès.
+  -- Les trois tables du brouillon sont retirées, et sa fonction.
   if to_regclass('public.profiles') is not null or to_regclass('public.saves') is not null
     or to_regclass('public.leaderboard') is not null then
     raise exception 'ECHEC : des tables du brouillon restent après la remise à zéro';
-  end if;
-  if exists (
-    select 1 from pg_catalog.pg_policies p
-    where p.schemaname = 'public' and p.tablename in ('profiles', 'saves', 'leaderboard')
-  ) then
-    raise exception 'ECHEC : des règles d''accès du brouillon restent après la remise à zéro';
   end if;
   if to_regprocedure('public.delete_me()') is not null then
     raise exception 'ECHEC : la fonction delete_me du brouillon reste après la remise à zéro';
