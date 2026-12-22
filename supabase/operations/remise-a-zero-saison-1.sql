@@ -11,7 +11,7 @@
 --   1. il refuse de tourner s'il trouve dans `public` une table qu'il ne connaît pas (le schéma
 --      a changé depuis ce fichier : il faut le relire) ; il connaît les trois tables du premier
 --      brouillon, qu'il retire si elles sont là (ADR 0007) ;
---   2. il abandonne s'il n'a pas obtenu tous ses verrous en 15 secondes au total ;
+--   2. il abandonne s'il n'a pas obtenu tous ses verrous sur des tables en 15 secondes au total ;
 --   3. il refuse de tourner si la base a une autre saison que la 1 : une deuxième exécution
 --      n'efface donc jamais la saison neuve ;
 --   4. il se termine par des vérifications : tables des parties vides, tables et fonction du
@@ -88,9 +88,13 @@ begin
   -- le jeu ne lit jamais, viennent en dernier, si elles sont là. Hors de cette boucle, deux
   -- verrous de plus portent sur `auth.users`, chacun sous le reste de l'échéance : la lecture des
   -- comptes (étape 3, ACCESS SHARE) et, si les tables du brouillon sont là, leur retrait (étape 4,
-  -- ACCESS EXCLUSIVE). Tous les verrous ont 15 secondes au total : avant chacun, `lock_timeout`
-  -- reçoit ce qu'il reste de cette échéance, jamais 0 (0 voudrait dire « attendre sans fin »).
-  -- `clock_timestamp()` : l'heure réelle, qui avance pendant le bloc.
+  -- ACCESS EXCLUSIVE). Tous les verrous sur des tables ont 15 secondes au total : avant chaque
+  -- verrou sur une table, `lock_timeout` reçoit ce qu'il reste de cette échéance, jamais 0 (0
+  -- voudrait dire « attendre sans fin »). Deux verrous pris ensuite n'ont pas de recalcul : le
+  -- retrait de `delete_me()`, quand elle existe, et l'insert de la saison neuve, qui prend la
+  -- séquence d'identité de `saisons`. Seul un changement de schéma concurrent peut les faire
+  -- attendre ; ils gardent le dernier `lock_timeout` posé. `clock_timestamp()` : l'heure réelle,
+  -- qui avance pendant le bloc.
   v_fin := clock_timestamp() + interval '15 seconds';
   foreach v_t in array array['saisons'] || v_effacees || v_brouillon_la loop
     v_reste := floor(extract(epoch from v_fin - clock_timestamp()) * 1000);
@@ -112,8 +116,8 @@ begin
 
   -- Les comptes, relus à la fin pour vérifier qu'aucun ne disparaît. Cette lecture verrouille
   -- `auth.users` en ACCESS SHARE jusqu'à la fin du bloc (elle ne gêne ni connexion ni
-  -- suppression de compte, seulement un verrou exclusif sur la table) : elle a, elle aussi, le
-  -- reste de l'échéance de 15 secondes, recalculé ici.
+  -- suppression de compte, seulement un verrou ACCESS EXCLUSIVE sur la table) : elle a, elle
+  -- aussi, le reste de l'échéance de 15 secondes, recalculé ici.
   v_reste := floor(extract(epoch from v_fin - clock_timestamp()) * 1000);
   if v_reste <= 0 then
     raise exception 'Verrous non obtenus en 15 secondes : rien n''est effacé.';

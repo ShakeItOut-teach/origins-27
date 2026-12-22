@@ -88,10 +88,13 @@ sauvegarde sont retirées à la bascule »), qui ne l'avait jamais été.
    tout est annulé et la base reste telle qu'avant. Ses garde-fous :
    - il refuse de tourner s'il trouve dans `public` une table qu'il ne connaît pas (le schéma a
      changé : il faut relire le bloc) ; il connaît les trois tables du brouillon ;
-   - il abandonne s'il n'a pas obtenu tous ses verrous en 15 secondes au total : une seule
-     échéance, et avant chaque verrou `lock_timeout` reçoit ce qu'il en reste, y compris avant
-     la lecture des comptes et le retrait des tables du brouillon, qui verrouillent aussi
-     `auth.users` ;
+   - il abandonne s'il n'a pas obtenu tous ses verrous sur des tables en 15 secondes au total :
+     une seule échéance, et avant chaque verrou sur une table `lock_timeout` reçoit ce qu'il en
+     reste, y compris avant la lecture des comptes et le retrait des tables du brouillon, qui
+     verrouillent aussi `auth.users`. Deux verrous pris ensuite n'ont pas de recalcul : le
+     retrait de `delete_me()`, quand elle existe, et l'insert de la saison neuve, qui prend la
+     séquence d'identité de `saisons`. Seul un changement de schéma concurrent peut les faire
+     attendre ; ils gardent le dernier `lock_timeout` posé ;
    - il refuse de tourner si la base a une autre saison que la 1 : une deuxième exécution ne
      touche jamais la saison neuve ;
    - il finit par des vérifications : les 25 tables de partie vides, les tables et la fonction
@@ -195,12 +198,12 @@ le donne de toute façon. Les fichiers SQL du brouillon n'ont ni déclencheur ni
 
 ## Ce qui arrive à un joueur connecté
 
-- **Pendant le bloc** (tous ses verrous en 15 secondes au total, puis un seul `truncate`) : une
-  requête qui n'a encore pris aucune des tables du bloc attend ses verrous. Pour deux paires, le
-  bloc prend les tables dans l'ordre du jeu : `attaques` avant `etats_joueur`, comme
-  `regler_attaque` ; `etats_joueur` avant `ordres`, comme `enregistrer`. Il ne suit pas l'ordre
-  de tous les verrous du jeu : aucun ordre ne le peut, car d'autres appels prennent ces tables
-  dans un autre ordre, et forment ensemble un cycle :
+- **Pendant le bloc** (tous ses verrous sur des tables en 15 secondes au total, puis un seul
+  `truncate`) : une requête qui n'a encore pris aucune des tables du bloc attend ses verrous.
+  Pour deux paires, le bloc prend les tables dans l'ordre du jeu : `attaques` avant
+  `etats_joueur`, comme `regler_attaque` ; `etats_joueur` avant `ordres`, comme `enregistrer`.
+  Il ne suit pas l'ordre de tous les verrous du jeu : aucun ordre ne le peut, car d'autres appels
+  prennent ces tables dans un autre ordre, et forment ensemble un cycle :
   - `regler_attaque` prend `attaques`, puis `notifications_prevues` par le déclencheur
     `attaques_prevenir` ;
   - `noter_attaque` prend `places` et `vitrines`, puis `attaques`, puis `saisons` par le
@@ -274,7 +277,8 @@ le donne de toute façon. Les fichiers SQL du brouillon n'ont ni déclencheur ni
   `lock_timeout`, ou s'arrête s'il n'en reste rien. Une quatrième étape temporaire de la CI,
   retirée aussi, l'a vérifié : l'échéance passée juste avant la lecture des comptes, puis juste
   avant le retrait des tables du brouillon, faisait chaque fois échouer le test avec « Verrous non
-  obtenus en 15 secondes » ; les mutations précédentes échouaient encore comme attendu.
+  obtenus en 15 secondes » ; les huit mutations des deuxième et troisième étapes échouaient
+  encore comme attendu.
 - Le garde de branche (« seulement depuis `main` ») et la phrase de confirmation arrêtent une
   erreur, pas une copie modifiée du flux : lancée depuis une autre branche par l'API, ou poussée
   telle quelle sur `main`, qui n'est pas protégée, une copie modifiée recevrait les mêmes
