@@ -21,8 +21,9 @@ interface Props<P> {
    */
   readonly sheet?: boolean;
   /**
-   * Pour une fiche : ce que la croix de sa panne ferme en plus de la panne, chez l'appelant (les
-   * réglages de la lame, par exemple). Sans, seule la panne se ferme.
+   * Pour une fiche : ce que la fermeture de sa panne (Échap, un toucher sur le voile ; pas de
+   * croix, ADR 0152, décision 18) ferme en plus de la panne, chez l'appelant (les réglages de la
+   * lame, par exemple). Sans, seule la panne se ferme.
    */
   readonly onDismiss?: () => void;
   /** Pour une fiche : à qui la panne rend le focus en se fermant (F-12). */

@@ -402,8 +402,9 @@ geste et de l'écrire dans la charte comme une règle. » :
       revient pas seul (`game/nucleusMenu.ts`, `keptPanel`, `useSlidePanel`). Ce n'est pas une
       réponse du propriétaire : c'est l'exception que F-12 nomme désormais, la fiche non modale.
       Chargée à la demande, la fiche ne montre pas d'attente dans la page, et sa panne s'affiche
-      elle aussi en fiche, avec sa croix, qui ferme aussi le réglage et rend le focus au noyau
-      (`ui/SlideParts.tsx`, `onDismiss` et `returnFocus` de `ui/OnDemand.tsx`).
+      elle aussi en fiche, sans croix (décision 18) ; sa fermeture, par Échap ou par un toucher
+      sur le voile, ferme aussi le réglage et rend le focus au noyau (`ui/SlideParts.tsx`,
+      `onDismiss` et `returnFocus` de `ui/OnDemand.tsx`).
     - Mesuré : à 375 × 812, la lame reste à 301 × 352 px, fiche ouverte ou non, et la fiche
       commence sous elle ; à 375 × 667, la fiche des couleurs commence sous la rangée du bas ; à
       l'ordinateur, la lame ne bouge pas et la fiche se pose au bas de la colonne.
@@ -429,6 +430,27 @@ geste et de l'écrire dans la charte comme une règle. » :
       propriétaire a écrit, mot pour mot : « Le premier chantier sera le centrosome qu'on avait
       travaillé ».
 
+18. **La panne d'une fiche chargée à la demande se ferme sans croix.** Le 22/12/2026, la revue
+    (point T4-2) a demandé au propriétaire s'il fallait une croix ronde sur la fiche qui dit
+    qu'un morceau chargé à la demande n'est pas venu (ce résumé de la question n'est pas de ses
+    mots). Sa réponse, mot pour mot : « Y a t'il de l'espace pour cliquer à côté du message
+    d'erreur et le fermer ? Si oui on laisse ainsi. Si non on doit ajouter la croix. »
+    - Mesuré le même jour dans le vrai jeu, le morceau des réglages de la lame bloqué et Couleurs
+      ouvert depuis le menu du noyau (palier 9) : la panne monte du bas de l'écran, et le voile
+      libre au-dessus d'elle, qui la ferme au toucher, fait 641 px de haut au téléphone de
+      375 × 812 (la fiche de 641 à 788 px), 496 px à celui de 375 × 667 (de 496 à 643 px) et
+      629 px à l'ordinateur de 1280 × 800 (de 629 à 776 px, et 445 px de voile de chaque côté de
+      la fiche). Un toucher au milieu de cet espace tombe sur le fond du dialogue
+      (`dialog-backdrop`, `ui/Dialog.tsx`) : la panne se ferme, le réglage aussi, le focus revient
+      au noyau, et rien ne se rouvre quand le réseau revient ; Échap fait de même. Captures :
+      `capture/refonte-v3-noyau-fixe/corrections4/cellule/*-7-panne-reglages*` et
+      `*-8-panne-fermee-par-le-voile*`, hors du dépôt.
+    - L'espace existe à chaque format mesuré : on laisse ainsi. Cette décision écarte G-17 pour
+      la seule fiche de panne d'un morceau chargé à la demande (`ui/OnDemand.tsx`, en mode
+      `sheet`) : elle se ferme par Échap et par un toucher sur le voile, sans croix. Son contenu
+      est le même pour chaque fiche qui la montre (un titre, une phrase, un bouton), et donc sa
+      hauteur. Toute autre fenêtre garde ses trois façons de fermer.
+
 ## Ce qui change dans les documents
 
 - `docs/identite/charte.md` : G-05 nomme les tailles de la carte (décision 3) ; G-10 cite la ligne
@@ -437,7 +459,8 @@ geste et de l'écrire dans la charte comme une règle. » :
   chantier, et G-07 dit que le minuteur y prend la place du niveau (décision 12). G-06 a une
   troisième exception : sur la lame, le niveau détouré, sans pilule (décision 13). G-07 dit que,
   pendant un chantier, le minuteur et la file ne font qu'une pastille, et où elle se pose ; celle
-  du Noyau sous la cellule (décision 15).
+  du Noyau sous la cellule (décision 15). G-17 a son exception pour la fiche de panne d'un morceau
+  chargé à la demande, qui se ferme sans croix (décision 18).
 - `docs/regles/interface.md` : F-12 nomme la fiche non modale, seule exception au focus gardé
   dans la fiche (décision 16).
 - `docs/adr/0150-decisions-du-proprietaire-l-appui-long-sur-la-lame.md` : la phrase de l'appui long, renvoi ici (décision 14) ;

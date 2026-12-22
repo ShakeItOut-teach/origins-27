@@ -39,12 +39,18 @@ interface PanelProps {
   readonly testId?: string;
   readonly close?: { readonly onClose: () => void };
   readonly returnFocus?: () => HTMLElement | null;
+  readonly modal?: boolean;
 }
 
-/** La fiche de la panne, telle qu'OnDemand la rend. */
+/**
+ * La fiche de la panne, telle qu'OnDemand la rend. Elle n'a pas de croix (ADR 0152, décision 18) :
+ * elle reste modale, pour qu'un toucher sur le voile la ferme, et Échap aussi.
+ */
 function panne(rendered: unknown): ReactElement<PanelProps> | null {
   if (!isValidElement<PanelProps>(rendered)) return null;
   expect(rendered.props.testId).toBe("on-demand-failed");
+  expect(rendered.props.modal).not.toBe(false);
+  expect(rendered.props.close).toBeDefined();
   return rendered;
 }
 
@@ -56,11 +62,12 @@ function render(props: ComponentProps<typeof OnDemand<ToolsProps>>): unknown {
 
 describe("la panne d'une fiche chargée à la demande", () => {
   /*
-   * Les réglages de la lame, hors ligne (revue du 22/12/2026, T4-2) : la croix de la panne ferme
-   * aussi le réglage. Sinon la lame resterait en choix des couleurs sans fiche, et la fiche
-   * reviendrait seule au retour du réseau.
+   * Les réglages de la lame, hors ligne (revue du 22/12/2026, T4-2) : la fermeture de la panne
+   * (Échap, le voile ; pas de croix, ADR 0152, décision 18) ferme aussi le réglage. Sinon la
+   * lame resterait en choix des couleurs sans fiche, et la fiche reviendrait seule au retour du
+   * réseau.
    */
-  it("les réglages de la lame : la croix de la panne ferme le réglage, et le focus revient au noyau", () => {
+  it("les réglages de la lame : la fermeture de la panne ferme le réglage, et le focus revient au noyau", () => {
     slots.length = 0;
     const nucleus = (): HTMLElement | null => null;
     const closed: string[] = [];
@@ -85,7 +92,7 @@ describe("la panne d'une fiche chargée à la demande", () => {
     expect(closed).toEqual(["réglage"]);
   });
 
-  it("ailleurs, la croix ne ferme que la panne : l'appelant ne l'apprend pas", () => {
+  it("ailleurs, la fermeture de la panne ne ferme qu'elle : l'appelant ne l'apprend pas", () => {
     slots.length = 0;
     const props = { lang: "fr" } as unknown as ToolsProps;
     const failed = panne(render({ part: missing, props, sheet: true }));

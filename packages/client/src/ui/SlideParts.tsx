@@ -45,7 +45,8 @@ export function SlideLayer(props: ComponentProps<typeof SlideLayerNow>) {
 
 /**
  * Les réglages de la lame, une fiche : ni attente dans la page, et une panne en fiche (ADR 0152).
- * La croix de la panne ferme aussi le réglage : rien ne revient seul au retour du réseau.
+ * La fermeture de la panne (Échap, un toucher sur le voile) ferme aussi le réglage : rien ne
+ * revient seul au retour du réseau.
  */
 export function SlideTools(props: ComponentProps<typeof SlideToolsNow>) {
   return (

@@ -679,7 +679,10 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
     voir (un coffre, un combat, le bilan du retour, une confirmation).
     — _Gardien._
 - **G-17 — Toujours trois façons de fermer** : la croix ronde au trait en haut à droite, la touche Échap, et
-  un toucher sur le voile (sauf une confirmation). Jamais un bouton « Fermer » en texte seul. —
+  un toucher sur le voile (sauf une confirmation). Jamais un bouton « Fermer » en texte seul. Seule
+  exception : la fiche de panne d'un morceau chargé à la demande se ferme par Échap et par un
+  toucher sur le voile, sans croix, le voile libre au-dessus d'elle étant mesuré (propriétaire,
+  22/12/2026, « Si oui on laisse ainsi », ADR 0152, décision 18). —
   Toute fenêtre passe par le composant unique `ui/Dialog.tsx` (focus posé et gardé, titre relié) ;
   jamais une fenêtre faite à la main. — _Machine, à construire (test du composant de dialogue, règle F-12) ; Gardien._
 - **G-18 — Jamais deux fenêtres l'une sur l'autre.** Ce qui arrive pendant qu'une fenêtre est
