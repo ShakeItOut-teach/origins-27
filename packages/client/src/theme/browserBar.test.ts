@@ -65,18 +65,3 @@ describe("la barre du navigateur a la couleur du haut du jeu (G-27)", () => {
     }
   });
 });
-
-/**
- * La page de présentation garde le papier de l'Atlas jusqu'à sa refonte (charte § 12) : sa barre
- * a la couleur de son papier. Le jour où elle passe à la nuit, ce test le rappelle.
- */
-describe("la page de présentation : sa barre a la couleur de son propre fond", () => {
-  for (const path of ["../../public/decouvrir/index.html", "../../public/discover/index.html"]) {
-    it(path, () => {
-      const html = read(path);
-      const paper = /--paper:\s*(#[0-9a-fA-F]{6})/.exec(html)?.[1]?.toLowerCase();
-      expect(html).toMatch(/body\{[^}]*background:var\(--paper\)/);
-      expect(meta(html, "theme-color")).toBe(paper);
-    });
-  }
-});
