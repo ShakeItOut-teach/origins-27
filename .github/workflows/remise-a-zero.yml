@@ -44,7 +44,7 @@ jobs:
             exit 1
           fi
           if [ "$GITHUB_REF" != "refs/heads/main" ]; then
-            echo "::error::La remise à zéro ne se lance que depuis main (code relu) : rien n'est lancé."
+            echo "::error::La remise à zéro ne se lance que depuis main : rien n'est lancé."
             exit 1
           fi
       - uses: actions/checkout@v4.4.0
