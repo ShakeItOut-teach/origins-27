@@ -10,7 +10,6 @@
 .veil.slide-tools-veil {
   padding: 0 0 var(--tabs-room, 0px);
   background: none;
-  z-index: var(--layer-slide-tools);
   pointer-events: none;
   animation: none;
 }

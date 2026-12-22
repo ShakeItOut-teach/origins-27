@@ -26,7 +26,6 @@
  * décision 13 ; G-06). Un niveau qui monte part d'un cran plus haut et se repose (G-51).
  */
 .slot-mark-level {
-  font-weight: 600;
   font-size: var(--font-size-2);
   -webkit-text-stroke: var(--detour);
   paint-order: stroke fill;

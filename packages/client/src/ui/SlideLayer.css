@@ -23,6 +23,22 @@
   -webkit-user-select: none;
   user-select: none;
   transform: translate(var(--dx, 0px), var(--dy, 0px));
+  /* Les nombres de sa place, que lisent ses pastilles (expliqués plus bas, avec le minuteur). */
+  --slide-last: calc(var(--slide-size) - 1);
+  --beside: 0;
+  --low: 0;
+  --on-right: clamp(0, var(--col) - var(--slide-last) + 1, 1);
+  --inward: calc(1 - 2 * var(--on-right));
+  --end-col: calc(clamp(0, 1 - var(--col), 1) + var(--on-right));
+  --on-row: calc(clamp(0, 1 - var(--row), 1) + var(--low));
+  --top-corner: calc(clamp(0, 1 - var(--row), 1) * var(--end-col));
+  --bottom-corner: calc(var(--low) * var(--end-col));
+  --row-one: calc(clamp(0, 2 - var(--row), 1) * (1 - var(--on-row)));
+  --row-four: calc(clamp(0, var(--row) - var(--slide-last) + 2, 1) * (1 - var(--on-row)));
+  --side-shift: calc(var(--row-one) * var(--space-1) * 0.5 - var(--row-four) * var(--space-3));
+  --toward: calc(clamp(0, 2 - var(--col), 1) - clamp(0, var(--col) - var(--slide-last) + 2, 1));
+  --edge: 0;
+  --hold: calc(var(--toward) * (var(--end-col) + (1 - var(--end-col)) * var(--edge)));
 }
 
 /* Détourée (ADR 0150) : ni médaillon, ni filet ; la gravure flotte sur la lame, à son rythme. */
@@ -117,27 +133,18 @@
  * La file a besoin de nombres de plus : `--beside` vaut 1 quand un voisin est au-dessus (colonne
  * de côté, coins du bas), `--bottom-corner` aux deux coins du bas, `--row-one` et `--row-four`
  * sur la première et la dernière case d'une colonne de côté.
- * Ces nombres viennent de la place de l'organite (`--row`, `--col`, ui/SlideOrganelle.tsx).
+ * Ces nombres sont posés sur `.slide-organelle`, en haut de cette feuille. `--low` (la rangée du
+ * bas), `--beside` et `--edge` viennent des classes que le rendu pose sur l'organite
+ * (`is-low`, `is-beside`, `is-edge`, ui/SlideOrganelle.tsx) ; les autres, de sa place
+ * (`--row`, `--col`).
  */
-.slide-organelle {
-  --slide-last: calc(var(--slide-size) - 1);
-  --on-row: calc(clamp(0, 1 - var(--row), 1) + clamp(0, var(--row) - var(--slide-last) + 1, 1));
-  --on-right: clamp(0, var(--col) - var(--slide-last) + 1, 1);
-  --inward: calc(1 - 2 * var(--on-right));
-  --top-corner: calc(clamp(0, 1 - var(--row), 1) * (clamp(0, 1 - var(--col), 1) + var(--on-right)));
-  --bottom-corner: calc(
-    clamp(0, var(--row) - var(--slide-last) + 1, 1) *
-      (clamp(0, 1 - var(--col), 1) + var(--on-right))
-  );
-  --beside: calc(1 - var(--on-row) + var(--bottom-corner));
-  --row-one: calc(clamp(0, 2 - var(--row), 1) * (1 - var(--on-row)));
-  --row-four: calc(clamp(0, var(--row) - var(--slide-last) + 2, 1) * (1 - var(--on-row)));
-  --side-shift: calc(var(--row-one) * var(--space-1) * 0.5 - var(--row-four) * var(--space-3));
-  --low: clamp(0, var(--row) - var(--slide-last) + 1, 1);
-  --end-col: calc(clamp(0, 1 - var(--col), 1) + var(--on-right));
-  --toward: calc(clamp(0, 2 - var(--col), 1) - clamp(0, var(--col) - var(--slide-last) + 2, 1));
-  --edge: 0;
-  --hold: calc(var(--toward) * (var(--end-col) + (1 - var(--end-col)) * var(--edge)));
+.slide-organelle.is-low {
+  --low: 1;
+}
+
+/* Un voisin au-dessus : une colonne de côté sous la rangée du haut, ou un coin du bas. */
+.slide-organelle.is-beside {
+  --beside: 1;
 }
 
 /* Au bout d'une rangée, la case de la colonne de côté est occupée (ui/SlideOrganelle.tsx). */
@@ -228,7 +235,6 @@
   flex-direction: column;
   translate: calc(var(--on-right) * -100%) 0;
   padding: var(--space-1) var(--space-1) 0;
-  border-radius: var(--radius);
 }
 
 .slide-organelle.is-beside .slot-mark-dot {

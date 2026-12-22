@@ -24,6 +24,32 @@ const block = (css: string, selector: string): string =>
   new RegExp(`(?:^|\\n)${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`).exec(
     css,
   )?.[1] ?? "";
+/** La valeur d'une propriété dans un bloc, lue par son nom ; `null` si le bloc ne la pose pas. */
+const property = (rules: string, name: string): string | null =>
+  new RegExp(`(?:^|[\\s;])${name}:\\s*([^;]+);`).exec(rules)?.[1]?.trim() ?? null;
+/** Les valeurs d'une forme abrégée, séparées hors des parenthèses. */
+const values = (text: string): string[] => {
+  const parts: string[] = [];
+  let depth = 0;
+  let current = "";
+  for (const char of text) {
+    if (char === "(") depth += 1;
+    if (char === ")") depth -= 1;
+    if (depth === 0 && /\s/.test(char)) {
+      if (current !== "") parts.push(current);
+      current = "";
+    } else current += char;
+  }
+  if (current !== "") parts.push(current);
+  return parts;
+};
+/** La marge du bas d'un bloc, qu'elle soit écrite seule ou dans la forme abrégée. */
+const paddingBottom = (rules: string): string | null => {
+  const alone = property(rules, "padding-bottom");
+  if (alone !== null) return alone;
+  const short = values(property(rules, "padding") ?? "");
+  return short[short.length >= 3 ? 2 : 0] ?? null;
+};
 
 const render = (panel: SlidePanel): string =>
   renderToStaticMarkup(
@@ -83,16 +109,17 @@ describe("les réglages de la lame", () => {
     expect(colors).not.toContain("dialog-backdrop");
   });
 
-  it("le voile ne cache ni ne pousse la lame : transparent, au-dessus des onglets, sans couche écrite en dur (F-08, ADR 0149)", () => {
+  it("le voile ne cache ni ne pousse la lame : transparent, au-dessus des onglets, à la couche des fiches (F-08, ADR 0149)", () => {
     const css = sheet("SlideTools.css");
     const veil = block(css, ".veil.slide-tools-veil");
-    expect(veil).toMatch(/background: none;/);
-    expect(veil).toMatch(/pointer-events: none;/);
-    expect(veil).toMatch(/padding: 0 0 var\(--tabs-room, 0px\);/);
-    expect(veil).toMatch(/z-index: var\(--layer-slide-tools\);/);
-    expect(block(css, ".slide-tools-veil > *")).toMatch(/pointer-events: auto;/);
-    // Plus rien ne le range sous la lame, dans la page.
-    expect(sheet("CellStage.css")).not.toContain(".slide-tools");
+    expect(property(veil, "background")).toBe("none");
+    expect(property(veil, "pointer-events")).toBe("none");
+    expect(paddingBottom(veil)).toBe("var(--tabs-room, 0px)");
+    expect(property(block(css, ".slide-tools-veil > *"), "pointer-events")).toBe("auto");
+    // La couche des autres fiches, celle du voile : un seul jeton (F-08).
+    const own = property(veil, "z-index");
+    const layer = own ?? property(block(sheet("../theme/app.css"), ".veil"), "z-index");
+    expect(layer).toBe("var(--layer-veil)");
   });
 
   it("chargée à la demande, c'est une fiche : son attente n'ajoute rien sous la lame (ADR 0152, décision 16)", () => {

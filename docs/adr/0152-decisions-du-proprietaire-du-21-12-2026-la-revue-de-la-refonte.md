@@ -307,7 +307,7 @@ geste et de l'écrire dans la charte comme une règle. » :
       d'une rangée, si la case de la colonne de côté qui la borde est occupée, alignée sur le bord
       extérieur de sa case (`is-edge`, `edgeSpot`) ; en biais vers la cellule aux coins du haut ;
     - sur une colonne de côté et aux coins du bas, en hauteur (le minuteur dessus, la file
-      dessous, les coins arrondis de `--radius`), à la place de la file au repos (un cran plus
+      dessous, en pilule comme toute pastille, G-45), à la place de la file au repos (un cran plus
       haut à un coin du bas, pour laisser la file du voisin de rangée), contre la case, vers la
       cellule : à côté d'une colonne, l'eau est haute et étroite, et une pastille longue
       couvrirait la cellule.
@@ -353,7 +353,7 @@ geste et de l'écrire dans la charte comme une règle. » :
     chevauchaient, le nom de l'espèce et la zone étaient coupés.
     - La lame garde toujours sa taille de repos. Le panneau est une fiche qui monte du bas de
       l'écran (`.sheet`), juste au-dessus des onglets, par-dessus la légende, le prochain pas et
-      la file (`ui/SlideTools.tsx`, `ui/SlideTools.css`, couche `--layer-slide-tools`). Son voile
+      la file (`ui/SlideTools.tsx`, `ui/SlideTools.css`, couche du voile, `--layer-veil`). Son voile
       ne voile rien : la lame reste visible, et le choix s'y voit en direct.
     - Elle passe par le seul dialogue du jeu (F-12, `ui/Dialog.tsx`) : la phrase la nomme, le
       focus va à sa croix à l'ouverture (`ui/NucleusMenu.tsx`), Échap et la croix la ferment, et

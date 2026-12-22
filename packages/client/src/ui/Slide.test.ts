@@ -525,14 +525,16 @@ describe("une lame cachée ne bouge plus (règle F-16)", () => {
 
   it("en chantier, le minuteur se range selon le côté où sont les voisins (T1-322, F-10)", () => {
     const css = sheet("SlideLayer.css");
-    // La formule de la feuille, calculée pour une case : 1 ou 0.
+    // La formule de la feuille, calculée pour une case : 1 ou 0. La rangée du bas (`--low`) vient
+    // de la classe `is-low` que le rendu pose sur la case.
     const read = (name: string, spot: { col: number; row: number }): number => {
       const formula = new RegExp(`${name}: ([^;]+);`).exec(css)?.[1] ?? "";
       const plain = formula
         .replace(/var\(--slide-last\)/g, String(SLIDE_SIZE - 1))
         .replace(/var\(--row\)/g, String(spot.row))
         .replace(/var\(--col\)/g, String(spot.col))
-        .replace(/var\(--on-right\)/g, () => String(read("--on-right", spot)));
+        .replace(/var\(--low\)/g, spot.row === SLIDE_SIZE - 1 ? "1" : "0")
+        .replace(/var\((--[\w-]+)\)/g, (_, inner: string) => String(read(inner, spot)));
       return solve(plain);
     };
     for (const spot of SPOTS) {
@@ -593,8 +595,21 @@ describe("la file sur la lame ne touche jamais un voisin (T1-322, F-10)", () => 
   };
   /**
    * Une formule calculée pour une case : `%` est la case (ou la pastille, pour `translate`) ;
-   * `given` impose la valeur de variables posées par le rendu (`--edge`).
+   * `given` impose la valeur de variables posées par le rendu (`--edge`). `--low` et `--beside`
+   * viennent des classes que le rendu pose pour la case (`is-low`, `is-beside`).
    */
+  /** Les variables que les classes du rendu posent pour une case. */
+  const placed = (spot: Spot): Readonly<Record<string, number>> => ({
+    low: spot.row === SLIDE_SIZE - 1 ? 1 : 0,
+    beside: isBeside(spot) ? 1 : 0,
+  });
+
+  it("les classes du rendu posent la rangée du bas et le voisin du dessus ; ailleurs, 0", () => {
+    expect(rule(".slide-organelle", "--low")).toBe("0");
+    expect(rule(".slide-organelle", "--beside")).toBe("0");
+    expect(rule(".slide-organelle.is-low", "--low")).toBe("1");
+    expect(rule(".slide-organelle.is-beside", "--beside")).toBe("1");
+  });
   const value = (
     formula: string,
     spot: Spot,
@@ -604,7 +619,7 @@ describe("la file sur la lame ne touche jamais un voisin (T1-322, F-10)", () => 
     let text = formula;
     for (let round = 0; round < 6 && text.includes("var("); round++) {
       text = text.replace(/var\(--([\w-]+)\)/g, (_, name: string) => {
-        const fixed = given[name];
+        const fixed = given[name] ?? placed(spot)[name];
         if (fixed !== undefined) return String(fixed);
         if (name === "row") return String(spot.row);
         if (name === "col") return String(spot.col);
@@ -777,22 +792,22 @@ describe("la file sur la lame ne touche jamais un voisin (T1-322, F-10)", () => 
   /*
    * En chantier, le minuteur et la file ne font qu'une pastille (propriétaire, 21/12/2026, « Oui »,
    * ADR 0152, décision 15). Sous une rangée, en long : « 12 min », un cran, le point, l'icône de
-   * 20 px, le chiffre. À côté d'une colonne, en hauteur : le minuteur dessus, la file dessous, les coins
-   * arrondis de `--radius`.
+   * 20 px, le chiffre. À côté d'une colonne, en hauteur : le minuteur dessus, la file dessous, en
+   * pilule comme toute pastille (G-45) : ses bouts ronds ont la moitié de son plus petit côté.
    */
   const JOINED_ROW = {
     w: 1 + STEP + 6 * DIGIT + STEP + DIGIT + 20 + DIGIT + STEP + 1,
     h: 22,
     r: 11,
   };
-  const JOINED_SIDE = { w: 1 + STEP + 6 * DIGIT + STEP + 1, h: 1 + STEP + 12 + 20 + 1, r: 12 };
-  const besideAt = (spot: Spot): boolean => value("var(--beside)", spot, CASE) === 1;
+  const SIDE = { w: 1 + STEP + 6 * DIGIT + STEP + 1, h: 1 + STEP + 12 + 20 + 1 };
+  const JOINED_SIDE = { ...SIDE, r: Math.min(SIDE.w, SIDE.h) / 2 };
   /**
    * La pastille réunie d'une case ; `edge` vaut 1 quand la case de la colonne de côté qui la
    * borde est occupée (`is-edge`, ui/SlideOrganelle.tsx) : elle s'aligne alors sur le bord de sa case.
    */
   const joined = (spot: Spot, edge = 1): { readonly box: Box; readonly round: number } => {
-    const side = besideAt(spot);
+    const side = isBeside(spot);
     const given = { edge };
     const size = side ? JOINED_SIDE : JOINED_ROW;
     const pick = (name: string): string =>
@@ -833,7 +848,7 @@ describe("la file sur la lame ne touche jamais un voisin (T1-322, F-10)", () => 
 
   it("sur une rangée, centrée sur son organite, sauf au bout quand la colonne de côté est occupée (propriétaire, 21/12/2026, « Oui »)", () => {
     for (const spot of SPOTS) {
-      if (besideAt(spot) || corner(spot)) continue;
+      if (isBeside(spot) || corner(spot)) continue;
       const { box } = joined(spot, 0);
       expect((box[0] + box[2]) / 2, JSON.stringify(spot)).toBeCloseTo((spot.col + 0.5) * CASE);
       // Centrée au bout d'une rangée, elle toucherait l'anneau de la colonne de côté.
@@ -895,10 +910,6 @@ describe("la file sur la lame ne touche jamais un voisin (T1-322, F-10)", () => 
     }
     for (const near of CORE_CROWDING)
       expect(apart(corePill(JOINED_ROW.w), moved(queue(near, false), near))).toBeLessThan(2);
-  });
-
-  it("la pastille se range en hauteur là où la feuille la met à côté de l'organite", () => {
-    for (const spot of SPOTS) expect(isBeside(spot), JSON.stringify(spot)).toBe(besideAt(spot));
   });
 
   it("le niveau perd sa pastille : un chiffre détouré, d'un trait net, sans halo (G-06, G-30)", () => {
