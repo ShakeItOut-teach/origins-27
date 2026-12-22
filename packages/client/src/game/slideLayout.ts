@@ -41,8 +41,8 @@ export type Movable = (typeof RING_ORDER)[number];
  * mesuré le 22/12/2026). Plus grande que 40 px, l'eau s'élargit : `crowding` ne sépare que ce qui
  * toucherait jusqu'à 55 px, `CORE_CROWDING` à 40 px seulement ; au-delà, une pastille se sépare
  * parfois sans toucher, jamais l'inverse. Sous 40 px (31 px au téléphone de 375 × 667 au palier
- * 9), les pastilles de la lame se touchent, avec ou sans ces listes : un problème ouvert (ADR 0152,
- * décision 15). Pour qu'elles suivent la taille, `crowding` devrait recevoir la taille mesurée.
+ * 9), les pastilles de la lame se touchent, avec ou sans ces listes (ADR 0152, décision 15 ; plan
+ * docs/plans/2026-12-22-lame-petits-telephones.md, LP-01).
  */
 
 const isCorner = (spot: Spot): boolean =>

@@ -348,7 +348,8 @@ geste et de l'écrire dans la charte comme une règle. » :
     toucher, jamais l'inverse. **Sous 40 px, les pastilles de la lame se touchent** (au téléphone
     de 375 × 667 : niveaux, minuteurs, files et anneaux voisins), avec ou sans ces listes : un
     problème ouvert, qui demande que la lame mesure sa case (`crowding` recevrait la taille) ou
-    que les pastilles suivent la case.
+    que les pastilles suivent la case (plan `docs/plans/2026-12-22-lame-petits-telephones.md`,
+    LP-01).
 
     Deux places corrigées le même jour. La question posée au propriétaire, mot pour mot : « Je fais
     corriger ces deux places : la pastille du Noyau sous la cellule, et celle du bas centrée
