@@ -15,11 +15,26 @@ self.addEventListener("install", () => {
   self.skipWaiting();
 });
 
+// Avant d'effacer une ancienne réserve, on en garde ce qui n'est pas une icône : la page et le code
+// du jeu, pour qu'il s'ouvre encore sans réseau. Les icônes, elles, reviennent du réseau.
+async function keepFromOldReserve(name) {
+  const kept = await caches.open(CACHE);
+  const old = await caches.open(name);
+  for (const request of await old.keys()) {
+    if (new URL(request.url).pathname.startsWith("/icons/")) continue;
+    if ((await kept.match(request)) !== undefined) continue;
+    const response = await old.match(request);
+    if (response !== undefined) await kept.put(request, response);
+  }
+}
+
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       for (const name of await caches.keys()) {
-        if (name !== CACHE) await caches.delete(name);
+        if (name === CACHE) continue;
+        await keepFromOldReserve(name);
+        await caches.delete(name);
       }
       await self.clients.claim();
     })(),
