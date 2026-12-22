@@ -36,8 +36,8 @@ d'abord le défaut, et on ne corrige que s'il est avéré.
 
 - **Rôle :** `interface-senior`
 - **Règle :** G-16 (une fiche monte du bas, au bon endroit) et F-10 (téléphone d'abord).
-- **Quoi :** depuis que les réglages de la lame s'ouvrent en fiche (`ui/SlideParts.tsx`,
-  `SlideTools` passé en `sheet` par d21b3c3d, T4-2), leur panne (`ui/OnDemand.tsx`, mode `sheet`,
+- **Quoi :** depuis que la panne des réglages de la lame s'affiche en fiche (`ui/SlideParts.tsx`,
+  l'`OnDemand` de `SlideTools` passé en `sheet` par d21b3c3d, T4-2 ; les réglages eux-mêmes sont une fiche depuis e1384876), cette panne (`ui/OnDemand.tsx`, mode `sheet`,
   voile `veil-bottom` sans réserve en bas) monte au téléphone par-dessus les icônes de la barre
   des onglets. Elle se pose comme la fiche des couleurs qu'elle remplace (`ui/SlideTools.css`,
   `--tabs-room`), sans cacher cette barre ; les autres fiches du bas couvrent la barre, et leur
