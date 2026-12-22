@@ -134,7 +134,7 @@ jobs:
             "brouillon inconnu du bloc" "le bloc ne connaît pas les tables du brouillon"
           mutant "$bloc" "/  drop table if exists public.profiles, public.saves, public.leaderboard;/d" \
             "brouillon gardé" "une table du brouillon est encore là"
-          mutant "$bloc" "s/  drop table if exists public.profiles, public.saves, public.leaderboard;/  drop table if exists public.profiles cascade, public.saves, public.leaderboard;/" \
+          mutant "$bloc" "s/  drop table if exists public.profiles, public.saves, public.leaderboard;/  drop table if exists public.profiles, public.saves, public.leaderboard cascade;/" \
             "drop en cascade" "une vue qui lit le brouillon n'arrête pas le bloc"
           mutant "$bloc" "s/  drop table if exists public.profiles, public.saves, public.leaderboard;/  drop table if exists public.profiles;/; s/raise exception 'Vérification : une table du brouillon/raise notice 'Vérification : une table du brouillon/" \
             "brouillon gardé, vérification du bloc retirée" "des tables du brouillon restent après la remise à zéro"
