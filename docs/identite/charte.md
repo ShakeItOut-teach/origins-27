@@ -497,7 +497,7 @@ Tout ce qui sert à montrer le jeu est fabriqué par des scripts, jamais retouch
 | Quoi                     | Commande                                        | Ce qu'on change pour le modifier                         |
 | ------------------------ | ----------------------------------------------- | -------------------------------------------------------- |
 | Les neuf planches d'APEX | `node scripts/make-plates.cjs`                  | Les points de l'animal, dans `scripts/identite/lignees/` |
-| L'icône                  | `node scripts/make-icons.cjs`                   | Les mesures en tête du script                            |
+| L'icône                  | `node scripts/make-icons.cjs`                   | Les mesures en tête du script ; la cellule suit `cell/`  |
 | La vidéo et les captures | `pnpm build` puis `node scripts/make-video.cjs` | Le scénario, dans `scripts/video/scenario.cjs`           |
 | La page de présentation  | `node scripts/make-presentation.cjs`            | Les textes en tête du script                             |
 
@@ -510,9 +510,14 @@ fabrique (ADR 0118) : un texte changé dans le jeu demande de relancer le script
 la lame, sur l'eau sombre (`--slide-water`), et autour d'elle les 72 rayons de la première icône,
 tracés en os (`--bone`). L'onglet (`icon.svg`) n'en garde que 24, plus épais, pour rester nets à
 32 points ; l'icône que découpe Android a sa cellule plus petite, pour tenir dans le cercle sûr.
-Un test (`theme/icons.test.ts`) refuse une icône qui n'est pas exactement celle que fabrique le
-script, ou une couleur qui n'est pas celle de son jeton. Une icône changée demande aussi un nouveau
-nom de réserve dans `public/sw.js` (`CACHE`), sinon les téléphones gardent l'ancienne.
+Le script lit ses couleurs dans les jetons, et la cellule a les mesures et les teintes de celle du
+jeu (`cell/`). Une icône changée demande aussi un nouveau nom de réserve dans `public/sw.js`
+(`CACHE`), sinon les téléphones gardent l'ancienne en réserve. La machine contrôle tout cela
+(ADR 0118) : un test (`theme/icons.test.ts`) refuse une icône qui n'est pas exactement celle que
+fabrique le script, une couleur écrite dans le script, une mesure de la cellule différente de
+celle du jeu, et une icône changée sous un nom de réserve déjà pris. Une icône déjà posée sur
+l'écran d'accueil ne change pas pour autant : sur iPhone, elle reste l'ancienne jusqu'à ce que le
+joueur réinstalle le jeu ; sur Android, le navigateur la remet à jour à son rythme.
 
 - **La vidéo est tournée dans le vrai jeu** : un navigateur sans fenêtre ouvre le jeu construit, à
   la taille d'un téléphone, et joue le scénario. Aucune image n'est truquée. Elle dure moins de

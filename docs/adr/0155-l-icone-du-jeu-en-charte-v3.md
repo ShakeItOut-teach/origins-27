@@ -1,6 +1,8 @@
 # ADR 0155 — L'icône du jeu en charte v3 : la cellule et ses rayons
 
-Date : 2026-12-22 · État : décidé par le propriétaire (22/12/2026), construit.
+Date : 2026-12-22 · État : construit. L'icône (A2) et les 24 rayons de l'onglet sont décidés par
+le propriétaire (22/12/2026) ; le reste (décisions 3 à 7, sauf le nombre de rayons) est un choix de
+Claude, pas du propriétaire.
 
 Complète l'ADR 0013 (le jeu installable), qui disait des icônes : « Elles seront refaites quand
 l'identité visuelle le sera ». La charte v3 (ADR 0138) a remplacé l'identité Atlas ; voici
@@ -39,22 +41,40 @@ le 22/12/2026 :
    qui n'est plus dessiné, suit la cellule : 0,37 de l'icône pour une cellule de 0,355. Ils sont
    tracés en `--bone` à 55 % sur l'eau, sous la cellule.
 3. **L'onglet (`icon.svg`) porte 24 rayons**, un sur trois, au choix du propriétaire. Pour rester
-   nets à 32 points, ils sont plus épais (1,6 sur une grille de 100). À 16 points, sur un écran
-   d'ordinateur ordinaire, ils ne se voient presque plus, sans brouiller la cellule.
+   nets à 32 points, ils sont plus épais (1,6 sur une grille de 100 ; cette épaisseur est un choix
+   de Claude, pas du propriétaire). À 16 points, sur un écran d'ordinateur ordinaire, ils ne se
+   voient presque plus, sans brouiller la cellule.
 4. **L'icône que découpe Android** (`icon-maskable-512.png`) a sa cellule à 0,30 de l'icône, pour
-   tenir dans le cercle sûr ; ses rayons suivent la cellule.
+   tenir dans le cercle sûr ; ses rayons suivent la cellule. _Choix de Claude, pas du
+   propriétaire._
 5. **Le script reste sans bibliothèque** (ADR 0013) : `scripts/make-icons.cjs` décrit l'icône
    comme une liste de formes ; chaque PNG est calculé point par point, seize mesures par point,
-   et `icon.svg` est écrit à partir de la même liste.
+   et `icon.svg` est écrit à partir de la même liste. Il lit ses couleurs dans les jetons de
+   `tokens.css` (`--plate`, `--bone`, `--plate-madder`, `--plate-shadow`, `--slide-water`) ; les
+   mesures et les trois teintes de la cellule sont recopiées de `cell/` dans son objet `CELL`,
+   parce qu'il ne lit pas le TypeScript. _Choix de Claude, pas du propriétaire._
 6. **Un test garde les fichiers** (ADR 0118) : `packages/client/src/theme/icons.test.ts` relance
    le dessin et refuse un PNG dont les points diffèrent, ou un `icon.svg` différent, de ce que
-   fabrique le script ; il vérifie que les couleurs du script sont celles de leurs jetons
-   (`--plate`, `--bone`, `--plate-madder`, `--plate-shadow`, `--slide-water`), que la teinte est
-   celle du pigment violet, et que l'onglet a 24 rayons. Les PNG sont comparés une fois
-   décompressés : la compression peut changer d'une version de Node à l'autre, les points non.
+   fabrique le script. Il vérifie aussi que le script n'écrit aucune couleur et que ses jetons
+   sont lus tels quels, que `CELL` a les mesures de la cellule du jeu (`CORE` de `cell/core.ts`,
+   `LIGHT` et `SHADOW` de `cell/engrave.ts`, `MEMBRANE_WAVES` de `cell/draw.ts`) et ses trois
+   teintes (`CELL_TINTS`, avec la couleur que `cellTint` en tire), que le pigment est le violet du
+   nuancier, et que l'onglet a 24 rayons. _Choix de Claude, pas du propriétaire._
+   Les PNG sont comparés une fois décompressés : seuls les points comptent, pas la façon de les
+   compresser. Les points sont calculés avec des nombres à virgule (sinus, racines) : rien ne
+   garantit qu'une autre version de Node donne exactement les mêmes. Le 22/12/2026, le test a
+   tourné sous Node 26 (le poste) et sous Node 22 (celui de la CI, `.nvmrc`) : mêmes points, et
+   même des fichiers compressés identiques. Si une version de Node change un jour un point, le
+   test échoue : on relance le script, et la réserve change de nom (décision 7).
 7. **La réserve de l'appareil change de nom** : `CACHE` passe de `o27-v2` à `o27-v3` dans
    `packages/client/public/sw.js`. Sinon, un téléphone qui a déjà le jeu garderait l'ancienne
-   icône, puisque `/icons/` vient de la réserve.
+   icône, puisque `/icons/` vient de la réserve. À l'activation, la page et le code gardés passent
+   dans la nouvelle réserve, sans les icônes : le jeu s'ouvre encore sans réseau
+   (`src/serviceWorker.test.ts`). Le test des icônes note l'empreinte des icônes publiées avec
+   leur nom de réserve, et refuse une icône changée sous un nom déjà pris. Une icône déjà posée
+   sur l'écran d'accueil ne change pas pour autant : sur iPhone, elle reste l'ancienne jusqu'à ce
+   que le joueur réinstalle le jeu ; sur Android, le navigateur la remet à jour à son rythme.
+   _Choix de Claude, pas du propriétaire._
 
 ## Conséquences
 
@@ -64,7 +84,6 @@ le 22/12/2026 :
 - Le manifeste déclare aussi `icon.svg` pour toutes les tailles : un ordinateur qui installe le
   jeu peut donc montrer la version à 24 rayons.
 - Les couleurs du manifeste et de la barre du navigateur (le fond de l'écran de lancement) ne
-  sont pas changées ici : la branche `barre-navigateur-sombre` les fait passer à `--bar` et
-  `--night`.
+  sont pas changées ici : l'ADR 0156 les a fait passer à `--night` et `--bar`.
 - La page de présentation pointe vers `/icons/icon.svg` sans l'embarquer : elle n'a pas à être
   refaite.
