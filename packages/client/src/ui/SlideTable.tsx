@@ -63,7 +63,7 @@ interface TileProps {
 /**
  * Une case de la grille : le médaillon et son pictogramme, le niveau sur sa pastille (G-06), le
  * nom dessous. En chantier : le pictogramme pâle s'encre de bas en haut, le minuteur à la place du
- * niveau (G-07) ; la file au coin, son icône et « +2 » (G-60) ; ce qui est possible maintenant, la marque « + » à
+ * niveau (G-07) ; la file au coin, son icône et « 2 » (G-60) ; ce qui est possible maintenant, la marque « + » à
  * l'autre coin (G-07, ADR 0150). Pas encore bâti : pâle, cerclé de pointillés.
  */
 function SlideTile({ lang, facts, hold, trigger, onPick, Glyph }: TileProps) {

@@ -120,6 +120,10 @@ plus trois rangées pour les douze organites. Chaque case montre, d'un coup d'œ
 - le chantier en cours : le pictogramme pâle s'encre de haut en bas, le minuteur à la place du
   niveau (G-07) ;
 - la file : « +N » au coin ;
+
+  _Depuis le 22/12/2026, la file ne montre plus que son chiffre, sans « + » (ADR 0152, après la
+  décision 12)._
+
 - ce que le moteur accepterait maintenant (`canStep`, la même question que le prochain pas) : la
   marque « + » à l'autre coin (G-07), et « possible maintenant » à voix haute.
 

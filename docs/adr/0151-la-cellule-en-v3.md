@@ -116,11 +116,19 @@ Tous sur la nuit de la charte v3 :
 - **Les réglages** (couleurs, fond) : un panneau sous le champ. Les quatre fonds, deux par rangée,
   montrent chacun leur teinte sur l'eau de la lame ; chacun est un bouton discret (G-10). Le
   nuancier est uni, sans dégradé (G-59).
+
+  _Depuis le 22/12/2026, les réglages ne s'ouvrent plus sous le champ : une fiche par-dessus le bas
+  de l'écran, la lame à sa taille (ADR 0152, décision 16)._
+
 - **Le tableau** : quatre icônes par rangée, qui tiennent sur un téléphone sans défiler ; chacune
   dans son rond levé, le niveau sur sa pastille, le nom dessous. La marque « + » (possible
   maintenant) est sombre sur l'or (G-56, point 4 du gardien) ; « + » et « +N » viennent de clés de
   texte (F-07, point 18). On garde le « + » (point 6) ; la règle G-07 le dit désormais : « Prêt :
   le point or sur un onglet ; sur une case du tableau de la lame, le « + » sombre sur l'or ».
+
+  _Depuis le 22/12/2026, la file ne montre que son chiffre, sans « + » ; seul le « + » de
+  « possible maintenant » vient encore d'une clé de texte (ADR 0152, après la décision 12)._
+
 - **Le prochain pas** : un bouton discret (G-10 : `button button-quiet`), transparent, dont le
   filet est le dégradé signature, parce que c'est l'action précieuse (charte § 3) ; le pictogramme
   dans son rond, « Prochain pas » en capitales, ce qu'il propose, un chevron.

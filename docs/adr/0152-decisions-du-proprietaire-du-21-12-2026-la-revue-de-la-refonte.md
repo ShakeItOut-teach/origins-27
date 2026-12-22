@@ -4,8 +4,9 @@ Date : 2026-12-21 · État : acceptée (réponses du propriétaire du 21/12/2026
 session qui coordonne la revue de la branche `refonte-v3-noyau-fixe`).
 Complète l'ADR 0143 (la Carte en v3 : l'icône du camp retirée, les étiquettes de devant
 transparentes, l'astuce du tableau, les tailles des gravures), l'ADR 0144 (la ligne d'un récit,
-l'icône du camp retirée aussi des Récits), l'ADR 0139 (l'ouverture d'un coffre), l'ADR 0151 (le chantier
-sur la lame) et la charte (`docs/identite/charte.md`, règles G-05, G-06, G-07, G-10, G-30 et G-54). Les questions 1 à 6 (équilibrage) sont
+l'icône du camp retirée aussi des Récits), l'ADR 0139 (l'ouverture d'un coffre), l'ADR 0150 (la
+phrase de l'appui long, les réglages de la lame), l'ADR 0151 (le chantier sur la lame, les
+réglages, la file sans « + ») et la charte (`docs/identite/charte.md`, règles G-05, G-06, G-07, G-10, G-30 et G-54). Les questions 1 à 6 (équilibrage) sont
 inscrites dans l'ADR 0145 (complément « Les décisions du 21/12/2026 sur l'équilibrage »).
 
 ## Contexte
@@ -215,7 +216,11 @@ geste et de l'écrire dans la charte comme une règle. » :
     sur GitHub et garder le halo), pour que je lance le lot de corrections ? » Sa réponse, mot pour
     mot : « Oui validés ». Les recommandations ci-dessous sont celles que les points de correction
     citent mot pour mot ; celle de la demande de fusion (la durée du travail `mondes` mesurée sur
-    GitHub, point T1-4) s'inscrit avec sa mesure, par la session qui coordonne la revue.
+    GitHub, point T1-4) s'inscrit avec sa mesure. Mesurée sur la demande de fusion n° 1 (commit
+    `e1384876`, passage 51005260906) : « Robots sur plusieurs mondes » 2,4 min, dont « Les dates
+    de la saison dans huit mondes » 2,0 min ; « Vérifications » 7,8 min, dont « Tests et
+    couverture » 5,7 min ; « Base de données » 1,0 min. Le travail `mondes` est plus court que
+    les vérifications (ADR 0142 ; inscrit aussi dans l'ADR 0145).
 
     - **Le halo du chapeau du coffre, avec son exception à G-54** (point T2-12). La recommandation :
       « Halo du chapeau du coffre, la question déjà posée. → A : le garder et écrire
@@ -230,7 +235,9 @@ geste et de l'écrire dans la charte comme une règle. » :
       peut pas l'arrêter : c'est la limite de 15 minutes de GitHub qui l'arrête. → Garder cette
       limite et corriger le commentaire qui dit le contraire. » La limite du travail `mondes`
       (`timeout-minutes: 15`, `.github/workflows/ci.yml`) reste ; les commentaires de
-      `packages/bots/mondes/saison.ts` le disent.
+      `packages/bots/mondes/saison.ts` le disent. Mesuré sur la demande de fusion n° 1 (passage
+      51005260906), le travail `mondes` dure 2,4 min, loin de cette limite, et moins que les
+      vérifications (7,8 min).
     - **Les espacements** (points T1-39 et T1-318) : « Deux espacements hors de l'échelle (2 px
       dans les Récits, 0,2 em dans l'en-tête). → Les mettre sur les valeurs de l'échelle. »
     - **La sorte d'un bouton** (points T1-224 et T1-301) : « Sorte d'un bouton (menu du noyau et
@@ -259,6 +266,15 @@ geste et de l'écrire dans la charte comme une règle. » :
     de côté, en biais vers la cellule aux deux coins du haut. Cela complète l'ADR 0151, qui posait
     le niveau en bas à droite et le minuteur dessous.
 
+    **La file montre son seul chiffre** (point T1-322, suite ; ce choix n'est pas une réponse du
+    propriétaire à une question posée, il découle de la place). Sur une case de 40 px, la file
+    écrite « +2 » ne tenait pas dans la largeur de la case sans toucher un voisin : elle montre
+    l'icône de la file (G-60), qui dit déjà « en attente », et le seul chiffre, « 2 », comme le
+    niveau porte son seul chiffre. Le « + » n'avait pas d'autre sens que celui de l'icône ; le
+    lecteur d'écran dit toujours « 2 en file ». Le propriétaire, le 22/12/2026, à propos du niveau
+    et de la file qui montrent « 1 » sans « + », mot pour mot : « Oui ça me convient pour le 1 ».
+    Le « + » de « possible maintenant » (tableau de la lame, G-07) reste.
+
 13. **Sur la lame, le niveau perd sa pastille : un chiffre détouré, posé sur l'organite.** Le
     propriétaire, le 21/12/2026, mot pour mot : « J'aimerais que le niveau des éléments (noyau
     compris soit détouré et placé sur le "bâtiment" comme ça, c'est moins de superposition et on
@@ -272,7 +288,7 @@ geste et de l'écrire dans la charte comme une règle. » :
     sur un médaillon levé) et la fiche (l'étiquette « Niv. » à côté du nom) gardent l'étiquette :
     leur niveau n'est pas posé sur une gravure. Dans le même tour, sur une colonne de côté, l'organite
     en chantier n'est plus pris entre la file et le minuteur : les deux se posent l'un sur l'autre du
-    côté de la cellule, et son dessin reste libre (`ui/SlideLayer.css`, `ui/Slide.test.ts`).
+    côté de la cellule, et son dessin reste libre (`ui/SlideLayer.css`, `ui/SlideSheet.test.ts`).
 
 14. **La phrase de l'appui long se tait après le premier, et se pose sur la lame.** Le
     propriétaire, le 21/12/2026, mot pour mot : « La phrase en dessous "gardez le doigt appuyé sur
@@ -307,7 +323,7 @@ geste et de l'écrire dans la charte comme une règle. » :
       d'une rangée, si la case de la colonne de côté qui la borde est occupée, alignée sur le bord
       extérieur de sa case (`is-edge`, `edgeSpot`) ; en biais vers la cellule aux coins du haut ;
     - sur une colonne de côté et aux coins du bas, en hauteur (le minuteur dessus, la file
-      dessous, en pilule comme toute pastille, G-45), à la place de la file au repos (un cran plus
+      dessous, sans le point, en pilule comme toute pastille, G-45), à la place de la file au repos (un cran plus
       haut à un coin du bas, pour laisser la file du voisin de rangée), contre la case, vers la
       cellule : à côté d'une colonne, l'eau est haute et étroite, et une pastille longue
       couvrirait la cellule.
@@ -316,10 +332,23 @@ geste et de l'écrire dans la charte comme une règle. » :
     haut, la case de la colonne de côté juste dessous ; au-dessus de la rangée du bas, la case
     au-dessus du coin et le coin ; au-dessus d'un coin du bas, ce coin. Si ce voisin a une file,
     la pastille se sépare en deux, comme avant : le minuteur à cheval sous la case, la file à sa
-    place de chantier (`crowding`, `game/slideLayout.ts`). `ui/Slide.test.ts` calcule chaque
+    place de chantier (`crowding`, `game/slideLayout.ts`). `ui/SlideSheet.test.ts` calcule chaque
     case par les formules de la feuille : la pastille réunie ne touche ni un anneau, ni un niveau,
     ni la file d'un voisin, ni le bord de la lame, et ne se sépare que pour un voisin qu'elle
     toucherait vraiment.
+
+    **Pour quelle taille de case ces places valent** (revue du 22/12/2026, point T4-30). Les
+    pastilles gardent leur taille en pixels ; la case suit l'écran. Mesurée dans le navigateur
+    pendant un chantier du Noyau, au palier 9 : 31 px au téléphone de 375 × 667, 47 px à celui de
+    375 × 812, 52 px à celui de 390 × 844, 55 px à l'ordinateur de 1280 × 800, 82 px à la tablette
+    de 768 × 1024. `ui/SlideSheet.test.ts` refait ses calculs à 40, 47, 55 et 82 px : aucune
+    pastille n'y touche un anneau, un niveau, une file ou le bord de la lame. Les listes de
+    séparation sont écrites pour 40 px : `crowding` ne sépare que ce qui toucherait jusqu'à
+    55 px, `CORE_CROWDING` à 40 px seulement ; au-delà, une pastille se sépare parfois sans
+    toucher, jamais l'inverse. **Sous 40 px, les pastilles de la lame se touchent** (au téléphone
+    de 375 × 667 : niveaux, minuteurs, files et anneaux voisins), avec ou sans ces listes : un
+    problème ouvert, qui demande que la lame mesure sa case (`crowding` recevrait la taille) ou
+    que les pastilles suivent la case.
 
     Deux places corrigées le même jour. La question posée au propriétaire, mot pour mot : « Je fais
     corriger ces deux places : la pastille du Noyau sous la cellule, et celle du bas centrée
@@ -330,7 +359,10 @@ geste et de l'écrire dans la charte comme une règle. » :
       au-dessus de la rangée du bas, comme celle d'un organite de cette rangée
       (`ui/CellSlots.css`, la largeur de la lentille en `cqw`) : sous la membrane, à sa plus
       grande taille, et loin des anneaux, des niveaux et des files de la rangée du bas. Le nom visé
-      d'un organite du bas passe alors au-delà d'elle, comme pour la pastille d'un voisin. Si la
+      d'un organite du bas n'a plus d'eau au-dessus de sa case : la pastille du Noyau, la file
+      d'un coin du bas et le bas de la membrane la prennent. Il passe sous sa case, sur le bord
+      de la lame, au-dessus de la légende (point T1-322, revue du 22/12/2026 ; ce n'est pas une
+      réponse du propriétaire, et une capture le montre). Si la
       file d'un organite de la dernière case d'une colonne de côté, ou d'un coin du bas, attend
       dans cette eau (`CORE_CROWDING`, `game/coreRoom.ts`), la pastille se sépare : le minuteur
       sous la cellule, la file au-dessus du Noyau.
@@ -341,7 +373,7 @@ geste et de l'écrire dans la charte comme une règle. » :
       la colonne de côté qui la borde (juste dessous en haut, juste dessus en bas) porte un
       organite. Centrée, la pastille, longue de 88 px, toucherait son anneau ; elle s'aligne alors
       sur le bord extérieur de sa case, comme avant. Les coins du haut restent en biais, et les
-      colonnes de côté et les coins du bas en hauteur. `ui/Slide.test.ts` vérifie le centrage case
+      colonnes de côté et les coins du bas en hauteur. `ui/SlideSheet.test.ts` vérifie le centrage case
       par case, et que l'exception tient vraiment à cet anneau.
 
 16. **Les réglages de la lame s'ouvrent par-dessus le bas de l'écran.** La question posée au
@@ -390,7 +422,10 @@ geste et de l'écrire dans la charte comme une règle. » :
   dans la fiche (décision 16).
 - `docs/adr/0150-decisions-du-proprietaire-l-appui-long-sur-la-lame.md` : la phrase de l'appui long, renvoi ici (décision 14) ;
   les réglages s'ouvrent par-dessus le bas de l'écran, et non plus sous la lame, renvoi ici
-  (décision 16).
+  (décision 16) ; la file sans « + », renvoi ici (après la décision 12).
+- `docs/adr/0151-la-cellule-en-v3.md` : les réglages, une fiche par-dessus le bas de l'écran et non
+  plus un panneau sous le champ, renvoi ici (décision 16) ; la file sans « + », renvoi ici (après
+  la décision 12).
 - `packages/bots/mondes/saison.ts` : ses commentaires disent qu'une saison qui ne finit jamais est
   arrêtée par la limite du travail `mondes` de la CI (décision 11).
 - `docs/adr/0143-la-carte-en-v3.md` : l'icône du camp retirée de la carte, renvoi ici.

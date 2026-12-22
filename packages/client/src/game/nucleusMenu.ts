@@ -14,7 +14,7 @@ import { isVisible } from "./unlock";
 
 export type MenuEntry = "table" | "slide" | "colors" | "stain" | "reset";
 
-/** Les réglages qui s'ouvrent sous la lame, depuis le menu. */
+/** Les réglages qui s'ouvrent depuis le menu, dans une fiche par-dessus le bas de l'écran (ADR 0152, décision 16). */
 export type SlidePanel = "colors" | "stain";
 
 /** Les entrées du menu à ce palier, de haut en bas ; aucune : pas de menu. */
@@ -48,7 +48,7 @@ export interface MenuChoice {
 /**
  * Une entrée choisie : « tableau » passe en tableau, toute autre revient à la lame ; « remettre en
  * place » vide la disposition mais garde les couleurs et le fond ; « couleurs » et « fond » ouvrent
- * leur panneau sous la lame.
+ * leur fiche par-dessus le bas de l'écran (ADR 0152, décision 16).
  */
 export function menuChoice(entry: MenuEntry, look: SlideLook): MenuChoice {
   return {
