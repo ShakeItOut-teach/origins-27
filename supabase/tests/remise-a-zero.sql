@@ -1,9 +1,11 @@
 -- Test de la remise à zéro de la saison 1 (ADR 0153) : le bloc de
 -- `supabase/operations/remise-a-zero-saison-1.sql` efface les parties, garde les comptes, ouvre
 -- une saison neuve, et refuse de tourner une deuxième fois.
--- Lancé par la CI sur une base vide où les migrations viennent d'être rejouées (après
--- `acces.sql`, qui ne garde rien), avec `psql -v ON_ERROR_STOP=1`. Toute ligne « ECHEC » arrête
--- le script et fait échouer la CI. Rien n'est gardé (rollback).
+-- Lancé par l'essai à blanc du flux « Remise à zéro de la saison »
+-- (`.github/workflows/remise-a-zero.yml`), sur une base jetable où les migrations viennent d'être
+-- rejouées, avec `psql -v ON_ERROR_STOP=1` ; pas par la CI de chaque demande de fusion. Toute
+-- ligne « ECHEC » arrête le script, fait échouer l'essai, et le flux s'arrête avant la base en
+-- ligne. Rien n'est gardé (rollback).
 begin;
 
 -- 1. Une base comme en ligne : trois comptes, des parties, des combats, une alliance, les
@@ -90,11 +92,17 @@ begin
   insert into public.mesures_heros (saison, mesure) values (s, 'heros');
   insert into public.mesures_reserve (saison, mesure) values (s, 'reserve');
   insert into public.usage_ordres (jour, type) values (current_date, 'harvest');
+  insert into public.usage_refus (jour, code) values (current_date, 'closed');
+  insert into public.usage_gestes (jour, palier, geste) values (current_date, 0, 'tap');
+  insert into public.stats_notifications (jour, sorte) values (current_date, 'attack');
+  insert into public.stats_demenagements (jour, issue) values (current_date, 'donne');
+  insert into public.appels_pousser (qui, debut, nombre) values ('tache', 0, 1);
 end;
 $$;
 
--- Ce que la base contient avant : chaque table de partie a au moins une ligne. Les vérifications
--- suivantes comparent à ce relevé.
+-- Ce que la base contient avant : chaque table de `public`, ce que le bloc doit en faire
+-- (`efface` ou `garde`), et son nombre de lignes. C'est la seule liste de tables du test : les
+-- vérifications suivantes la lisent.
 create function pg_temp.lignes (p_table text) returns bigint
 language plpgsql
 as $$
@@ -107,49 +115,55 @@ end;
 $$;
 
 create temporary table releve_avant on commit drop as
-select t.nom, pg_temp.lignes(t.nom) as lignes
-from unnest(array[
-  'etats_joueur', 'ordres', 'sauvegardes', 'places', 'vitrines', 'prises', 'attaques',
-  'renforts', 'espionnages', 'notifications_prevues', 'votes_chef', 'guerres',
-  'messages_alliance', 'signalements_messages', 'masques_discussion', 'fins_de_saison',
-  'clotures_monde', 'podium_lignes', 'podium_lignees', 'podiums', 'palmares', 'planches',
-  'signalements_triche', 'signalements_comptes', 'sanctions',
-  'gardiens', 'arrivees', 'presences', 'avis', 'debits', 'marques_adresse', 'abonnements_push',
-  'demenagements', 'parts_mutations', 'mesures_terre', 'mesures_heros', 'mesures_reserve',
-  'usage_ordres', 'saisons'
-]) as t(nom);
+select t.nom, t.sort, pg_temp.lignes(t.nom) as lignes
+from (values
+  ('etats_joueur', 'efface'), ('ordres', 'efface'), ('sauvegardes', 'efface'),
+  ('places', 'efface'), ('vitrines', 'efface'), ('prises', 'efface'), ('attaques', 'efface'),
+  ('renforts', 'efface'), ('espionnages', 'efface'), ('notifications_prevues', 'efface'),
+  ('votes_chef', 'efface'), ('guerres', 'efface'), ('messages_alliance', 'efface'),
+  ('signalements_messages', 'efface'), ('masques_discussion', 'efface'),
+  ('fins_de_saison', 'efface'), ('clotures_monde', 'efface'), ('podium_lignes', 'efface'),
+  ('podium_lignees', 'efface'), ('podiums', 'efface'), ('palmares', 'efface'),
+  ('planches', 'efface'), ('signalements_triche', 'efface'), ('signalements_comptes', 'efface'),
+  ('sanctions', 'efface'),
+  ('saisons', 'garde'), ('gardiens', 'garde'), ('arrivees', 'garde'), ('presences', 'garde'),
+  ('avis', 'garde'), ('debits', 'garde'), ('marques_adresse', 'garde'),
+  ('abonnements_push', 'garde'), ('demenagements', 'garde'), ('parts_mutations', 'garde'),
+  ('mesures_terre', 'garde'), ('mesures_heros', 'garde'), ('mesures_reserve', 'garde'),
+  ('usage_ordres', 'garde'), ('usage_refus', 'garde'), ('usage_gestes', 'garde'),
+  ('stats_notifications', 'garde'), ('stats_demenagements', 'garde'),
+  ('appels_pousser', 'garde')
+) as t(nom, sort);
 
 do $$
+declare
+  v_manquantes text;
 begin
   if exists (select 1 from releve_avant where lignes = 0) then
     raise exception 'ECHEC : le test n''a pas rempli toutes les tables : %',
       (select string_agg(nom, ', ') from releve_avant where lignes = 0);
   end if;
-end;
-$$;
-
--- Rien n'a bougé depuis le relevé : la base est telle qu'avant le bloc.
-create function pg_temp.rien_n_a_bouge (p_quand text) returns void
-language plpgsql
-as $$
-declare
-  v_ecarts text;
-begin
-  select string_agg(r.nom, ', ') into v_ecarts
-  from releve_avant r
-  where r.lignes <> pg_temp.lignes(r.nom);
-  if v_ecarts is not null then
-    raise exception 'ECHEC : %, des tables ont changé : %', p_quand, v_ecarts;
-  end if;
-  if (select count(*) from auth.users) <> 3 then
-    raise exception 'ECHEC : %, le nombre de comptes a changé', p_quand;
+  -- Le test connaît chaque table de `public`, comme le bloc (mêmes sortes de relations).
+  select string_agg(c.relname, ', ' order by c.relname) into v_manquantes
+  from pg_catalog.pg_class c
+  join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind in ('r', 'p', 'f', 'm')
+    and c.relname not in (select r.nom from releve_avant r);
+  if v_manquantes is not null then
+    raise exception 'ECHEC : des tables de public manquent au test : %', v_manquantes;
   end if;
 end;
 $$;
 
--- 2. Contre-épreuve : une table que le bloc ne connaît pas l'arrête avant tout effacement.
+-- Les contre-épreuves 2 et 3 vérifient chacune que le bloc lève son erreur. Qu'il n'ait alors
+-- rien changé ne se vérifie pas ici (le rollback to savepoint remet tout en place) : cela vient
+-- de ce que le bloc est un seul `do`, lancé en une seule transaction
+-- (`--single-transaction`, `supabase/operations/remise-a-zero.sh`).
+
+-- 2. Contre-épreuve : une table ou une vue matérialisée que le bloc ne connaît pas l'arrête.
 savepoint table_inconnue;
 create table public.table_que_le_bloc_ne_connait_pas (id integer);
+create materialized view public.vue_que_le_bloc_ne_connait_pas as select 1 as id;
 \set ON_ERROR_STOP 0
 \ir ../operations/remise-a-zero-saison-1.sql
 \set ON_ERROR_STOP 1
@@ -157,16 +171,18 @@ rollback to savepoint table_inconnue;
 select set_config('test.erreur', :'LAST_ERROR_MESSAGE', true);
 do $$
 begin
-  if current_setting('test.erreur') not like 'Tables inconnues%table_que_le_bloc_ne_connait_pas%' then
-    raise exception 'ECHEC : une table inconnue n''arrête pas le bloc (erreur : %)',
+  if current_setting('test.erreur')
+    not like 'Tables inconnues%table_que_le_bloc_ne_connait_pas%vue_que_le_bloc_ne_connait_pas%' then
+    raise exception 'ECHEC : une table ou une vue inconnue n''arrête pas le bloc (erreur : %)',
       current_setting('test.erreur');
   end if;
-  perform pg_temp.rien_n_a_bouge('après une table inconnue');
 end;
 $$;
 
--- 3. Contre-épreuve : une vérification de la fin qui échoue annule tout. Ici, un compte qui
--- disparaît au moment où la saison neuve s'ouvre.
+-- 3. Contre-épreuves : chaque vérification de la fin qui échoue arrête le bloc. Le déclencheur,
+-- lancé quand la saison neuve s'ouvre, casse ce que la vérification doit voir ; il est retiré
+-- par le rollback to savepoint, avant la vraie remise à zéro.
+-- 3a. Un compte disparaît.
 savepoint compte_perdu;
 create function public.essai_perdre_un_compte () returns trigger
 language plpgsql
@@ -186,10 +202,61 @@ select set_config('test.erreur', :'LAST_ERROR_MESSAGE', true);
 do $$
 begin
   if current_setting('test.erreur') not like 'Vérification :%compte%' then
-    raise exception 'ECHEC : un compte disparu n''annule pas le bloc (erreur : %)',
+    raise exception 'ECHEC : un compte disparu n''arrête pas le bloc (erreur : %)',
       current_setting('test.erreur');
   end if;
-  perform pg_temp.rien_n_a_bouge('après un compte disparu');
+end;
+$$;
+
+-- 3b. Une table de partie a encore une ligne.
+savepoint partie_restee;
+create function public.essai_garder_une_prise () returns trigger
+language plpgsql
+as $$
+begin
+  insert into public.prises (saison, gisement, quantite) values (1, 'd:1:2:3', 5);
+  return null;
+end;
+$$;
+create trigger garder_une_prise after insert on public.saisons
+for each statement execute function public.essai_garder_une_prise();
+\set ON_ERROR_STOP 0
+\ir ../operations/remise-a-zero-saison-1.sql
+\set ON_ERROR_STOP 1
+rollback to savepoint partie_restee;
+select set_config('test.erreur', :'LAST_ERROR_MESSAGE', true);
+do $$
+begin
+  if current_setting('test.erreur') not like 'Vérification : prises a encore%' then
+    raise exception 'ECHEC : une table de partie encore pleine n''arrête pas le bloc (erreur : %)',
+      current_setting('test.erreur');
+  end if;
+end;
+$$;
+
+-- 3c. La saison neuve n'est pas celle attendue.
+savepoint saison_faussee;
+create function public.essai_fausser_la_saison () returns trigger
+language plpgsql
+as $$
+begin
+  update public.saisons set prochaine_place = 1 where id > 1;
+  return null;
+end;
+$$;
+create trigger fausser_la_saison after insert on public.saisons
+for each statement execute function public.essai_fausser_la_saison();
+\set ON_ERROR_STOP 0
+\ir ../operations/remise-a-zero-saison-1.sql
+\set ON_ERROR_STOP 1
+rollback to savepoint saison_faussee;
+select set_config('test.erreur', :'LAST_ERROR_MESSAGE', true);
+do $$
+begin
+  if current_setting('test.erreur') not like 'Vérification : la saison neuve%' then
+    raise exception 'ECHEC : une saison neuve faussée n''arrête pas le bloc (erreur : %)',
+      current_setting('test.erreur');
+  end if;
 end;
 $$;
 
@@ -198,38 +265,28 @@ $$;
 
 do $$
 declare
-  v_t text;
-  v_n bigint;
+  v_ecarts text;
   v_neuve record;
 begin
   -- Les parties sont effacées, et les souvenirs de la saison 1 avec elles.
-  foreach v_t in array array[
-    'etats_joueur', 'ordres', 'sauvegardes', 'places', 'vitrines', 'prises', 'attaques',
-    'renforts', 'espionnages', 'notifications_prevues', 'votes_chef', 'guerres',
-    'messages_alliance', 'signalements_messages', 'masques_discussion', 'fins_de_saison',
-    'clotures_monde', 'podium_lignes', 'podium_lignees', 'podiums', 'palmares', 'planches',
-    'signalements_triche', 'signalements_comptes', 'sanctions'
-  ] loop
-    execute format('select count(*) from public.%I', v_t) into v_n;
-    if v_n <> 0 then
-      raise exception 'ECHEC : % garde % lignes après la remise à zéro', v_t, v_n;
-    end if;
-  end loop;
+  select string_agg(r.nom, ', ') into v_ecarts
+  from releve_avant r
+  where r.sort = 'efface' and pg_temp.lignes(r.nom) <> 0;
+  if v_ecarts is not null then
+    raise exception 'ECHEC : des tables gardent des lignes après la remise à zéro : %', v_ecarts;
+  end if;
 
-  -- Les comptes sont gardés, avec leurs connexions et les mesures.
+  -- Les comptes sont gardés, avec leurs connexions et les mesures. `saisons` est vérifiée plus
+  -- bas : la saison neuve s'y ajoute.
   if (select count(*) from auth.users) <> 3 then
     raise exception 'ECHEC : des comptes ont disparu';
   end if;
-  foreach v_t in array array[
-    'gardiens', 'arrivees', 'presences', 'avis', 'debits', 'marques_adresse', 'abonnements_push',
-    'demenagements', 'parts_mutations', 'mesures_terre', 'mesures_heros', 'mesures_reserve',
-    'usage_ordres'
-  ] loop
-    execute format('select count(*) from public.%I', v_t) into v_n;
-    if v_n <> (select r.lignes from releve_avant r where r.nom = v_t) then
-      raise exception 'ECHEC : % a changé (% lignes)', v_t, v_n;
-    end if;
-  end loop;
+  select string_agg(r.nom, ', ') into v_ecarts
+  from releve_avant r
+  where r.sort = 'garde' and r.nom <> 'saisons' and pg_temp.lignes(r.nom) <> r.lignes;
+  if v_ecarts is not null then
+    raise exception 'ECHEC : des tables gardées ont changé : %', v_ecarts;
+  end if;
   if (select count(*) from public.avis where joueur is null) <> 0 then
     raise exception 'ECHEC : un avis a perdu son auteur';
   end if;
@@ -257,7 +314,7 @@ begin
 end;
 $$;
 
--- 5. Une deuxième exécution est refusée, et ne touche pas à la saison neuve.
+-- 5. Une deuxième exécution est refusée.
 savepoint deuxieme_fois;
 \set ON_ERROR_STOP 0
 \ir ../operations/remise-a-zero-saison-1.sql
@@ -269,9 +326,6 @@ begin
   if current_setting('test.erreur') not like 'La dernière saison n''est pas la 1%' then
     raise exception 'ECHEC : la deuxième exécution n''est pas refusée (erreur : %)',
       current_setting('test.erreur');
-  end if;
-  if (select count(*) from public.saisons) <> 2 or (select count(*) from public.places) <> 1 then
-    raise exception 'ECHEC : la deuxième exécution a changé la base';
   end if;
 end;
 $$;
