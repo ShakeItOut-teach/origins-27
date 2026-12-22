@@ -9,12 +9,16 @@
 -- Un seul bloc `do`, donc une seule transaction : à la moindre erreur, ou si une vérification
 -- échoue, tout est annulé et la base reste telle qu'avant. Garde-fous :
 --   1. il refuse de tourner s'il trouve dans `public` une table qu'il ne connaît pas (le schéma
---      a changé depuis ce fichier : il faut le relire) ;
+--      a changé depuis ce fichier : il faut le relire) ; il connaît les trois tables du premier
+--      brouillon, qu'il retire si elles sont là (ADR 0007) ;
 --   2. il abandonne s'il n'a pas obtenu tous ses verrous en 15 secondes au total ;
 --   3. il refuse de tourner si la base a une autre saison que la 1 : une deuxième exécution
 --      n'efface donc jamais la saison neuve ;
---   4. il se termine par des vérifications : tables des parties vides, aucun compte disparu,
---      saison neuve présente et lue par le serveur.
+--   4. il se termine par des vérifications : tables des parties vides, tables du brouillon
+--      retirées, aucun compte disparu, saison neuve présente et lue par le serveur.
+-- Les trois tables du premier brouillon (`profiles`, `saves`, `leaderboard`, créées à la main par
+-- `supabase/001_init.sql` de la branche `archive/brouillon-v1`, jamais par une migration) sont
+-- retirées dans la même transaction, après les garde-fous ; absentes, rien ne change.
 -- Il n'écrit dans le journal que des nombres : aucun identifiant, aucune donnée personnelle.
 
 do $$
@@ -36,6 +40,10 @@ declare
     'mesures_reserve', 'usage_ordres', 'usage_refus', 'usage_gestes', 'stats_notifications',
     'stats_demenagements', 'appels_pousser'
   ];
+  -- Ce qui est retiré s'il est là (3 tables du premier brouillon) : aucune ne pointe vers une
+  -- autre, toutes pointent vers `auth.users`, et aucune table du jeu ne pointe vers elles.
+  v_brouillon constant text[] := array['profiles', 'saves', 'leaderboard'];
+  v_brouillon_la text[];
   v_inconnues text;
   v_saisons bigint;
   v_derniere bigint;
@@ -54,20 +62,29 @@ begin
   from pg_catalog.pg_class c
   join pg_catalog.pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'public' and c.relkind in ('r', 'p', 'f', 'm')
-    and c.relname <> all (v_effacees || v_gardees);
+    and c.relname <> all (v_effacees || v_gardees || v_brouillon);
   if v_inconnues is not null then
     raise exception 'Tables inconnues de la remise à zéro : %. Rien n''est effacé : relire le bloc.',
       v_inconnues;
   end if;
+  v_brouillon_la := array(
+    select c.relname::text
+    from pg_catalog.pg_class c
+    join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind in ('r', 'p', 'f', 'm')
+      and c.relname = any (v_brouillon)
+    order by c.relname
+  );
 
   -- 2. Les verrous : la saison d'abord, puis ce qui part. Dès que la saison est verrouillée, les
   -- requêtes du jeu qui la lisent attendent la fin du bloc. Ce qui part est pris dans l'ordre où
   -- le jeu prend ses propres verrous : `attaques` avant `etats_joueur` (`regler_attaque`),
-  -- `etats_joueur` avant `ordres` (`enregistrer`). Tous les verrous ont 15 secondes au total :
+  -- `etats_joueur` avant `ordres` (`enregistrer`). Les tables du brouillon, que le jeu ne lit
+  -- jamais, viennent en dernier, si elles sont là. Tous les verrous ont 15 secondes au total :
   -- avant chacun, `lock_timeout` reçoit ce qu'il reste de cette échéance, jamais 0 (0 voudrait
   -- dire « attendre sans fin »). `clock_timestamp()` : l'heure réelle, qui avance pendant le bloc.
   v_fin := clock_timestamp() + interval '15 seconds';
-  foreach v_t in array array['saisons'] || v_effacees loop
+  foreach v_t in array array['saisons'] || v_effacees || v_brouillon_la loop
     v_reste := floor(extract(epoch from v_fin - clock_timestamp()) * 1000);
     if v_reste <= 0 then
       raise exception 'Verrous non obtenus en 15 secondes : rien n''est effacé.';
@@ -88,14 +105,17 @@ begin
   v_comptes := array(select u.id from auth.users u);
 
   -- 4. L'effacement : le bilan d'abord, puis un seul `truncate` des 25 tables, en un temps qui ne
-  -- dépend pas du nombre de lignes. Sans `cascade` : une table gardée qui pointerait vers une
-  -- table effacée fait échouer le bloc au lieu d'être vidée avec elle.
-  foreach v_t in array v_effacees loop
+  -- dépend pas du nombre de lignes, puis le retrait des tables du brouillon. Sans `cascade` : une
+  -- table gardée qui pointerait vers une table effacée, ou un objet inattendu qui dépendrait d'une
+  -- table du brouillon (une vue), fait échouer le bloc au lieu de partir avec elle. Leurs règles
+  -- d'accès, droits, index et clés partent avec elles.
+  foreach v_t in array v_effacees || v_brouillon_la loop
     execute format('select count(*) from public.%I', v_t) into v_n;
     v_bilan := v_bilan || jsonb_build_object(v_t, v_n);
   end loop;
   execute 'truncate table '
     || (select string_agg(format('public.%I', t), ', ') from unnest(v_effacees) as t);
+  drop table if exists public.profiles, public.saves, public.leaderboard;
 
   -- 5. La saison neuve : elle commence à l'instant, monde 1, place 0.
   insert into public.saisons (debut, graine) values (now(), v_graine) returning id into v_neuve;
@@ -113,6 +133,14 @@ begin
       raise exception 'Vérification : % a encore % lignes. Tout est annulé.', v_t, v_n;
     end if;
   end loop;
+  if exists (
+    select 1
+    from pg_catalog.pg_class c
+    join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relname = any (v_brouillon)
+  ) then
+    raise exception 'Vérification : une table du brouillon est encore là. Tout est annulé.';
+  end if;
   -- La saison que le serveur lira (`latestSeason`, packages/server/src/season.ts).
   select s.id, s.debut, s.graine, s.prochaine_place, s.monde_ouvert into v_lue
   from public.saisons s

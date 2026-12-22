@@ -41,6 +41,23 @@ select groupe, nom, lignes from (values
 ) as t(groupe, nom, lignes)
 order by groupe, nom;
 
+-- Les trois tables du premier brouillon (ADR 0007), que le bloc retire : leurs lignes si elles
+-- sont là, « aucune » sinon (après la remise à zéro, ou sur une base où seules les migrations
+-- ont été rejouées). La requête est fabriquée avec les seules tables présentes, puis lancée par
+-- `\gexec` : nommer une table absente serait une erreur.
+select coalesce(
+  string_agg(
+    format('select %L::text as brouillon, count(*) as lignes from public.%I', c.relname, c.relname),
+    ' union all ' order by c.relname
+  ),
+  'select ''aucune''::text as brouillon, null::bigint as lignes'
+)
+from pg_catalog.pg_class c
+join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relkind in ('r', 'p', 'f', 'm')
+  and c.relname in ('profiles', 'saves', 'leaderboard')
+\gexec
+
 -- Les deux dernières saisons : avant la remise à zéro, la 1 seule ; après, la neuve au jour 1.
 select id, debut, graine, prochaine_place, monde_ouvert,
   floor(extract(epoch from now() - debut) / 86400)::int + 1 as jour
