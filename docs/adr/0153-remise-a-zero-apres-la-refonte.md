@@ -244,7 +244,11 @@ le donne de toute façon. Les fichiers SQL du brouillon n'ont ni déclencheur ni
   brouillon inconnu du bloc, gardé, retiré en cascade, gardé sans la vérification du bloc, retiré
   sans `if exists`) le faisaient échouer chacune avec le message attendu ; et le bouton entier,
   sur une base qui avait les trois tables, les retirait puis refusait une deuxième exécution.
-  Désormais, il ne tourne que dans l'essai à blanc du flux.
+  Pour la fonction `delete_me()`, une troisième étape temporaire, retirée aussi, a refait ces
+  cinq mutations et en a ajouté trois (la ligne `drop function` retirée, retirée avec la
+  vérification du bloc, `drop function` sans `if exists`) : chacune faisait échouer le test avec
+  le message attendu ; le bouton entier, sur une base qui avait aussi la fonction, la retirait et
+  gardait le compte. Désormais, il ne tourne que dans l'essai à blanc du flux.
 - La connexion à la base en ligne par le pooler n'a jamais été essayée depuis GitHub ; la
   documentation de Supabase en donne la forme. Si elle échoue, le second travail s'arrête avant
   le bloc, sans rien changer.
