@@ -97,14 +97,14 @@ $$;
 -- suivantes comparent à ce relevé.
 create function pg_temp.lignes (p_table text) returns bigint
 language plpgsql
-as $
+as $$
 declare
   v_n bigint;
 begin
   execute format('select count(*) from public.%I', p_table) into v_n;
   return v_n;
 end;
-$;
+$$;
 
 create temporary table releve_avant on commit drop as
 select t.nom, pg_temp.lignes(t.nom) as lignes
