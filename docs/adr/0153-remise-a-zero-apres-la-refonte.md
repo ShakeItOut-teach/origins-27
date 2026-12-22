@@ -47,6 +47,33 @@ Le 22/12/2026, la question posée, mot pour mot dans ses passages cités :
 
 Réponse : « A ».
 
+Le même jour, une deuxième question, sur ce qui restait du premier brouillon, posée mot pour mot :
+
+> « Une décision vous revient. La base en ligne contient encore 3 tables du tout premier
+> brouillon du jeu, que personne n'a jamais retirées :
+>
+> - une liste de profils, avec 1 profil, lisible par n'importe qui sur internet ;
+> - un ancien classement, vide ;
+> - d'anciennes sauvegardes, protégées. Je n'ai pas pu compter leurs lignes.
+>
+> Le bouton s'arrête sans rien effacer dès qu'il trouve une table qu'il ne connaît pas. Tel
+> quel, il refuserait donc de faire la remise à zéro.
+>
+> - A, que je recommande : les effacer avec le reste. Une ancienne décision prévoyait déjà de les
+>   retirer, et le profil ne serait plus visible de tous.
+> - B : les laisser telles quelles ; le bouton les ignore.
+>
+> A ou B ? »
+
+Réponse : « A ».
+
+Ce n'est pas de lui : ces trois tables (`profiles`, `leaderboard`, `saves`) ont été créées à la
+main par `supabase/001_init.sql` et `002_droits.sql` de la branche `archive/brouillon-v1`,
+jamais par une migration. Mesure du 22/12/2026 par l'API publique, en lisant seulement les
+comptes : `profiles` a 1 ligne, lisible par la clé publique ; `leaderboard` en a 0 ; `saves`
+répond 401 à la clé publique. Les retirer applique l'ADR 0007 (« Les anciennes tables de
+sauvegarde sont retirées à la bascule »), qui ne l'avait jamais été.
+
 ## Décision
 
 1. **Pas une migration.** Une migration se rejoue sur toute base neuve et ne perd jamais de
@@ -60,18 +87,18 @@ Réponse : « A ».
 2. **Un seul bloc, une seule transaction.** À la moindre erreur, ou si une vérification échoue,
    tout est annulé et la base reste telle qu'avant. Ses garde-fous :
    - il refuse de tourner s'il trouve dans `public` une table qu'il ne connaît pas (le schéma a
-     changé : il faut relire le bloc) ;
+     changé : il faut relire le bloc) ; il connaît les trois tables du brouillon ;
    - il abandonne s'il n'a pas obtenu tous ses verrous en 15 secondes au total : une seule
      échéance, et avant chaque verrou `lock_timeout` reçoit ce qu'il en reste ;
    - il refuse de tourner si la base a une autre saison que la 1 : une deuxième exécution ne
      touche jamais la saison neuve ;
-   - il finit par des vérifications : les 25 tables de partie vides, aucun compte disparu, la
-     saison neuve présente et lue par le serveur (`latestSeason`). Il ne compte pas les
-     connexions (`gardiens`, `arrivees`, `abonnements_push`, `demenagements`,
-     `marques_adresse`, `debits`) : aucune clé ne mène d'une table effacée vers elles (voir « Ce
-     qui reste »), donc un tel compte ne verrait aucune perte due au bloc, alors qu'un
-     désabonnement ou un ménage validé pendant le bloc le ferait échouer et annulerait tout. Le
-     test du bloc vérifie qu'elles restent entières.
+   - il finit par des vérifications : les 25 tables de partie vides, les tables du brouillon
+     retirées, aucun compte disparu, la saison neuve présente et lue par le serveur
+     (`latestSeason`). Il ne compte pas les connexions (`gardiens`, `arrivees`,
+     `abonnements_push`, `demenagements`, `marques_adresse`, `debits`) : aucune clé ne mène
+     d'une table effacée vers elles (voir « Ce qui reste »), donc un tel compte ne verrait aucune
+     perte due au bloc, alors qu'un désabonnement ou un ménage validé pendant le bloc le ferait
+     échouer et annulerait tout. Le test du bloc vérifie qu'elles restent entières.
 3. **La saison neuve** est une ligne de `public.saisons` : elle commence à l'instant de
    l'effacement, avec la goutte (graine) de la saison 1, au monde 1, place 0. Sa durée de 27 jours
    vient de `data`, comme pour la saison 1 : rien de chiffré dans le bloc.
@@ -90,7 +117,8 @@ Réponse : « A ».
      le pooler, en TLS, le mot de passe dans `PGPASSWORD`. Il ne tourne jamais en même temps
      qu'une mise en ligne du serveur (même groupe `supabase`). Il finit par vérifier que la
      fonction du jeu répond (401 sans jeton).
-   - Le journal montre les comptes avant et après, et le bilan du bloc : que des nombres et la
+   - Le journal montre les comptes avant et après (les tables du brouillon comprises si elles
+     sont là, « aucune » sinon), et le bilan du bloc : que des nombres et la
      date de la saison neuve. Aucun secret, aucun identifiant, aucune donnée personnelle.
    - Permissions du flux : `contents: read`, rien d'autre.
 5. **Le test, dans l'essai à blanc seulement** : `supabase/tests/remise-a-zero.sql`, lancé par
@@ -99,13 +127,16 @@ Réponse : « A ».
    ajouterait une table à `public` le ferait échouer (garde-fou « table inconnue ») et
    bloquerait toute mise en ligne. Il remplit chaque table de `public` et échoue s'il en manque
    une, lance le bloc, et vérifie que les parties sont effacées, que les comptes et les tables
-   gardées sont intacts, et qu'une deuxième exécution est refusée. Ses contre-épreuves : une
-   table ou une vue matérialisée inconnue, un compte disparu, une table de partie encore pleine,
-   une saison neuve faussée. Chacune vérifie que le bloc lève son erreur ; qu'il n'ait alors
+   gardées sont intacts, que les trois tables du brouillon sont retirées avec leurs règles
+   d'accès, et qu'une deuxième exécution est refusée. Il lance aussi le bloc sans les tables du
+   brouillon (le cas de l'essai à blanc), qui doit aller au bout. Ses contre-épreuves : une
+   table ou une vue matérialisée inconnue (qui arrête le bloc sans citer le brouillon), une vue
+   qui lit une table du brouillon, un compte disparu, une table de partie encore pleine, une
+   saison neuve faussée. Chacune vérifie que le bloc lève son erreur ; qu'il n'ait alors
    rien changé vient de ce qu'il est un seul `do`, lancé en une seule transaction
    (`--single-transaction`, `supabase/operations/remise-a-zero.sh`).
 
-## Ce qui part (25 tables)
+## Ce qui part (25 tables, et les 3 du brouillon)
 
 - **Les parties** : `etats_joueur` (la partie), `ordres`, `sauvegardes`, `places`, `vitrines`,
   `prises` (les gisements pris).
@@ -117,6 +148,17 @@ Réponse : « A ».
   `podium_lignees`.
 - **Les souvenirs de la saison d'essai** : `podiums` (podium), `palmares` (Hall of Fame),
   `planches` (Muséum), `signalements_triche`, `signalements_comptes` et `sanctions` (triche).
+
+- **Les trois tables du premier brouillon**, si elles sont là (ADR 0007, réponse « A » du
+  22/12/2026) : `profiles` (les pseudos, lisibles par tous), `leaderboard` (l'ancien classement)
+  et `saves` (les anciennes sauvegardes). Elles ne sont pas vidées mais retirées
+  (`drop table if exists`, sans `cascade`), après les garde-fous, dans la même transaction et
+  sous la même échéance de 15 secondes pour les verrous. Leurs règles d'accès, leurs droits
+  (`002_droits.sql`), leurs index et leurs clés vers `auth.users` partent avec elles. Aucune ne
+  pointe vers une autre, et aucune table du jeu ne pointe vers elles : l'ordre de retrait est
+  sans effet. Un objet inattendu qui en dépendrait (une vue, par exemple) fait échouer et annuler
+  tout le bloc. Sur une base où seules les migrations ont été rejouées, elles n'existent pas et
+  rien ne change.
 
 ## Ce qui reste (19 tables, et tout `auth`)
 
@@ -131,6 +173,16 @@ Réponse : « A ».
 
 Aucune table gardée ne pointe vers une table effacée : le sens des clés est toujours « partie →
 compte », jamais l'inverse (relu contre chaque `references` de `supabase/migrations`).
+
+Reste aussi, du brouillon, la fonction `public.delete_me()` (`001_init.sql`), si elle est en
+ligne (pas vérifié : la mesure du 22/12 n'a lu que des tables) : elle efface le compte de celui
+qui l'appelle, avec les droits de son auteur, et le brouillon donnait à tout joueur connecté le
+droit de l'appeler. Elle ne dépend pas des trois tables (son corps ne touche qu'`auth.users`)
+et ne sert pas qu'à elles : elle supprime un compte, ce que le jeu fait déjà par son serveur
+(`handleDelete`, `packages/server/src/account.ts`). La retirer sort de la réponse « A », qui
+porte sur les trois tables : c'est un point à décider à part. Les fichiers SQL du brouillon
+n'ont ni déclencheur ni autre fonction ; le droit `usage` sur le schéma `public`
+(`002_droits.sql`) reste, Supabase le donne de toute façon.
 
 ## Ce qui arrive à un joueur connecté
 
@@ -171,14 +223,20 @@ compte », jamais l'inverse (relu contre chaque `references` de `supabase/migrat
 - Le flux n'a jamais tourné : il ne se lance que depuis `main`, à la main. Le poste de travail
   n'a ni Docker ni `psql`. Le test du bloc a tourné dans la CI de la demande de fusion, avec une
   étape temporaire, retirée ensuite : elle cassait le bloc ou le test de sept façons, et chaque
-  fois le test échouait avec le message attendu. Désormais, il ne tourne que dans l'essai à
-  blanc du flux.
+  fois le test échouait avec le message attendu. Pour les tables du brouillon, une deuxième
+  étape temporaire, retirée aussi, l'a relancé : il passait ; cinq mutations du bloc (le
+  brouillon inconnu du bloc, gardé, retiré en cascade, gardé sans la vérification du bloc, retiré
+  sans `if exists`) le faisaient échouer chacune avec le message attendu ; et le bouton entier,
+  sur une base qui avait les trois tables, les retirait puis refusait une deuxième exécution.
+  Désormais, il ne tourne que dans l'essai à blanc du flux.
 - La connexion à la base en ligne par le pooler n'a jamais été essayée depuis GitHub ; la
   documentation de Supabase en donne la forme. Si elle échoue, le second travail s'arrête avant
   le bloc, sans rien changer.
-- Le rôle par lequel le pooler se connecte doit pouvoir vider les 25 tables (`truncate`). Le
-  propriétaire des tables, celui qui joue les migrations, le peut ; que le pooler se connecte
-  bien sous ce rôle n'a pas été vérifié en ligne. Sinon, le bloc échoue sans rien changer.
+- Le rôle par lequel le pooler se connecte doit pouvoir vider les 25 tables (`truncate`) et
+  retirer les trois tables du brouillon (`drop`). Le propriétaire des tables, celui qui joue les
+  migrations, le peut ; les tables du brouillon ont été créées depuis l'éditeur SQL de Supabase,
+  donc sans doute par ce même rôle. Ni l'un ni l'autre n'a été vérifié en ligne. Sinon, le bloc
+  échoue sans rien changer.
 - Des verrous attendus plus de 15 secondes au total n'ont pas de test à deux sessions : c'est
   PostgreSQL qui arrête l'attente (`lock_timeout`), ou le bloc lui-même quand l'échéance est
   déjà passée (vérifié par l'une des sept mutations), et le bloc entier est annulé.
