@@ -1,5 +1,7 @@
+import { ZONE_COUNT } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { ARRIVAL_SCENES, descentStops, sceneBar, waterToken } from "../game/arrivalScreen";
+import { ARRIVAL_SCENES, descentStops, sceneBar } from "../game/arrivalScreen";
+import { waterToken } from "../game/tokens";
 
 /** Les fichiers tels qu'ils sont servis (le client n'a pas les types de Node). */
 const disk = (
@@ -16,7 +18,6 @@ const read = (path: string): string => disk.readFileSync(new URL(path, import.me
 const tokens = read("./tokens.css");
 const page = read("../../index.html");
 const manifest = JSON.parse(read("../../public/manifest.webmanifest")) as Record<string, unknown>;
-const arrival = read("../ui/Arrival.css");
 
 /** La valeur écrite d'un jeton de `tokens.css`, en minuscules, ou null. */
 function token(name: string): string | null {
@@ -51,13 +52,10 @@ describe("la barre du navigateur a la couleur du haut du jeu (G-27)", () => {
     expect(meta(page, "apple-mobile-web-app-status-bar-style")).toBe("black");
   });
 
-  it("à l'arrivée, la barre prend l'eau que peint l'écran, un jeton qui existe", () => {
-    const painted = {
-      apex: /\.arrival-scene\.is-apex\s*\{\s*background:\s*var\((--[\w-]+)\)/.exec(arrival)?.[1],
-      birth: /\.arrival-scene\.is-birth\s*\{\s*background:\s*var\((--[\w-]+)\)/.exec(arrival)?.[1],
-    };
-    expect(sceneBar("apex")).toBe(painted.apex);
-    expect(sceneBar("birth")).toBe(painted.birth);
+  it("à l'arrivée, l'écran et la barre ont l'eau de la zone, un jeton qui existe", () => {
+    // L'objectif est sur la terre ferme, la naissance tout au fond.
+    expect(sceneBar("apex")).toBe(waterToken(ZONE_COUNT));
+    expect(sceneBar("birth")).toBe(waterToken(0));
     for (const scene of ARRIVAL_SCENES) {
       const bar = sceneBar(scene);
       if (bar !== null) expect(token(bar)).toMatch(/^#[0-9a-f]{6}$/);

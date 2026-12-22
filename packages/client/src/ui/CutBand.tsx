@@ -6,6 +6,7 @@ import type { CutBand as Band, PlaneFrame } from "../game/cutLayout";
 import { worldArt } from "../game/cutTargets";
 import { formatDepth, translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
+import { waterToken } from "../game/tokens";
 import { isOrderOpen } from "../game/unlock";
 import { CutSeuil } from "./CutSeuil";
 import { CutFacts } from "./CutFacts";
@@ -45,7 +46,7 @@ export function CutBand(props: Props) {
   const t = translate.bind(null, lang);
   const look = {
     ...bandSpot(band, frame, k),
-    "--cut-field": `var(--cut-water-${String(band.zone)})`,
+    "--cut-field": `var(${waterToken(band.zone)})`,
   } as CSSProperties;
   return (
     <section

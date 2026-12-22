@@ -6,15 +6,14 @@
  * `theme/tokens.css`, lue dans la page : aucune couleur n'est écrite ici (G-59).
  */
 import { useEffect } from "react";
+import { tokenValue } from "./tokens";
+import type { ColorToken } from "./tokens";
 
 /** Ce que la barre lit de la page : la balise, et la valeur d'un jeton. */
 export interface BarPage {
   readonly meta: { content: string } | null;
   readonly token: (name: string) => string;
 }
-
-/** Un jeton de couleur de `theme/tokens.css`, par son nom (`--cut-water-4`). */
-export type ColorToken = `--${string}`;
 
 /**
  * Peint la barre de la couleur d'un jeton, et rend de quoi remettre celle d'avant. Sans balise,
@@ -31,11 +30,16 @@ export function paintBar(page: BarPage, token: ColorToken): () => void {
   };
 }
 
+/** Ce que fait `useBrowserBar` à chaque jeton : peindre, et rendre de quoi défaire ; rien pour `null`. */
+export function barEffect(token: ColorToken | null, page: () => BarPage): (() => void) | undefined {
+  return token === null ? undefined : paintBar(page(), token);
+}
+
 /** La vraie page : la balise `theme-color` de `index.html`, les jetons de la racine. */
 function livePage(): BarPage {
   return {
     meta: document.querySelector<HTMLMetaElement>('meta[name="theme-color"]'),
-    token: (name) => getComputedStyle(document.documentElement).getPropertyValue(name),
+    token: tokenValue,
   };
 }
 
@@ -44,5 +48,5 @@ function livePage(): BarPage {
  * Au démontage, ou quand le jeton change, la couleur d'avant revient.
  */
 export function useBrowserBar(token: ColorToken | null, page: () => BarPage = livePage): void {
-  useEffect(() => (token === null ? undefined : paintBar(page(), token)), [token, page]);
+  useEffect(() => barEffect(token, page), [token, page]);
 }

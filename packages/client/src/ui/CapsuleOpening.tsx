@@ -9,6 +9,7 @@ import type { Reveal } from "../game/heroReveal";
 import { capsuleImage, heroImage, heroName } from "../game/heroView";
 import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
+import { tokenValue } from "../game/tokens";
 import { Dialog } from "./Dialog";
 import { GlyphClose } from "./GlyphClose";
 import { HeroMedal } from "./HeroPlate";
@@ -27,9 +28,7 @@ interface Props {
 
 /** Une durée des jetons, en millisecondes (G-50 : jamais écrite ici). */
 function tokenMs(name: string): number {
-  const seconds = Number.parseFloat(
-    getComputedStyle(document.documentElement).getPropertyValue(name),
-  );
+  const seconds = Number.parseFloat(tokenValue(name));
   return Number.isFinite(seconds) ? seconds * 1000 : 0;
 }
 

@@ -5,11 +5,12 @@
  */
 import { BALANCE, SEASON_DAYS, zoneNameKey } from "@o27/data";
 import type { TextKey } from "@o27/data";
-import type { ColorToken } from "./browserBar";
 import { line } from "./facts";
 import type { Fact, LegendWords } from "./facts";
 import { fillText, formatCount, formatDepth, translate } from "./text";
 import type { Lang } from "./text";
+import { waterToken } from "./tokens";
+import type { ColorToken } from "./tokens";
 
 /** Les trois écrans de l'arrivée : l'objectif devant l'APEX, la descente, la naissance. */
 export const ARRIVAL_SCENES = ["apex", "descent", "birth"] as const;
@@ -40,19 +41,28 @@ export function descentStops(): DescentStop[] {
   return [land, ...water];
 }
 
-/** L'eau d'une zone, par son jeton : `--cut-water-0` au fond, la terre ferme tout en haut. */
-export function waterToken(zone: number): ColorToken {
-  return `--cut-water-${String(zone)}`;
-}
-
 /**
- * La barre du navigateur pendant l'arrivée : l'eau qui est en haut de l'écran. L'objectif est sur
- * la terre ferme, la naissance tout au fond ; la descente la donne elle-même, palier par palier.
+ * L'eau d'un écran de l'arrivée, que prend aussi la barre du navigateur. L'objectif est sur la
+ * terre ferme, la naissance tout au fond ; la descente la donne elle-même, palier par palier.
  */
 export function sceneBar(scene: ArrivalScene): ColorToken | null {
   const stops = descentStops();
   const stop = scene === "apex" ? stops[0] : scene === "birth" ? stops.at(-1) : undefined;
   return stop === undefined ? null : waterToken(stop.zone);
+}
+
+/** Où en est la descente : l'eau glisse vers le palier `at` ; `landed`, le dernier atteint, se lit. */
+export interface DescentSlide {
+  readonly at: number;
+  readonly landed: number;
+}
+
+/**
+ * La fin d'un glissement : le palier atteint se lit (son nom, sa profondeur, la barre du
+ * navigateur), et l'eau repart vers le suivant ; `null` quand le fond est atteint.
+ */
+export function slideEnded(slide: DescentSlide, count: number): DescentSlide | null {
+  return slide.at < count - 1 ? { at: slide.at + 1, landed: slide.at } : null;
 }
 
 /** La profondeur d'un palier, écrite : « 0 m » à la surface, « −6 000 m » au fond. */
