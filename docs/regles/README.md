@@ -36,8 +36,8 @@ Les deux premiers sont définis dans `.claude/agents/`, le gardien dans `.claude
   de code. Des relecteurs neufs (`relecteur`), un angle chacun, relisent tout le changement ;
   chaque point est contre-vérifié avant d'arriver à l'auteur ; la liste des points est ensuite
   gelée. Puis on ne revérifie que ce qui a planté : les points encore ouverts, chacun contre
-  son critère, et l'axe 1 sur les lignes des correctifs du serveur ou de la base (ADR 0154) ;
-  le code qui ne corrige aucun point est relu une fois ; si ça bloque (contrôles rouges, panne
+  son critère, et l'axe 1 sur les lignes des correctifs qui le déclenchent (serveur, base,
+  ordre, ce qu'un joueur voit d'un autre, `sw.js`) (ADR 0154) ; le code qui ne corrige aucun point est relu une fois ; si ça bloque (contrôles rouges, panne
   en ligne), toute la revue est refaite (ADR 0154). Un point avéré se corrige, quelle que soit sa gravité. Personne ne passe outre, pas même l'auteur d'une règle :
   un désaccord revient au propriétaire. Le mot « gardien » reste dans les commandes
   (`pnpm gardien`) et dans les règles.
@@ -58,8 +58,8 @@ Celui qui écrit un changement n'est jamais celui qui le déclare bon à sortir.
    seulement remise à jour sur `main`, dont chaque fichier est celui qui a été relu, garde son
    verdict par `pnpm gardien reporte <verdict>` ; n'importe qui peut la lancer, puisque la
    machine prouve que rien n'a bougé (ADR 0119). Après un refus, la revue ne revérifie que les
-   points encore ouverts, et l'axe 1 sur les lignes des correctifs du serveur ou de la base
-   (ADR 0154), et relit une fois le code qui ne corrige aucun point ; si ça bloque, elle refait
+   points encore ouverts, et l'axe 1 sur les lignes des correctifs qui le déclenchent (serveur,
+   base, ordre, ce qu'un joueur voit d'un autre, `sw.js`) (ADR 0154), et relit une fois le code qui ne corrige aucun point ; si ça bloque, elle refait
    tout (ADR 0154). Ce qui ne change que
    des documents depuis le dernier commit relu (hors règles, décisions, identité et consignes
    d'agents) part sans verdict (ADR 0127).

@@ -168,8 +168,8 @@ ADR 0119) si elle change les mêmes fichiers, chacun avec le contenu relu octet 
 relance `pnpm check`. Sinon, le gardien relit.
 
 Après un refus, la revue ne revérifie que ce qui a planté : les points encore ouverts, chacun
-contre son critère, et l'axe 1 sur les lignes des correctifs du serveur ou de la base
-(ADR 0154) ; le code qui ne corrige aucun point est relu une fois. Si ça bloque (`pnpm check`,
+contre son critère, et l'axe 1 sur les lignes des correctifs qui le déclenchent (serveur, base,
+ordre, ce qu'un joueur voit d'un autre, `sw.js`) (ADR 0154) ; le code qui ne corrige aucun point est relu une fois. Si ça bloque (`pnpm check`,
 crochet, CI ou `pnpm gardien bon` rouges, panne en ligne), toute la revue est refaite
 (ADR 0154).
 

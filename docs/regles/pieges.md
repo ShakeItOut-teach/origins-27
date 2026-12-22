@@ -70,8 +70,8 @@ le gardien :
   scénario, le test qui le couvre, et ce qui reste non couvert.
 
 Le gardien ne relit pas moins pour autant : au premier passage, il relit tout. Ensuite, il ne
-revérifie que ce qui a planté, et l'axe 1 sur les lignes des correctifs du serveur ou de la base
-(ADR 0154), et relit une fois le code qui ne corrige aucun point ; si ça bloque, il refait tout
+revérifie que ce qui a planté, et l'axe 1 sur les lignes des correctifs qui le déclenchent
+(serveur, base, ordre, ce qu'un joueur voit d'un autre, `sw.js`) (ADR 0154), et relit une fois le code qui ne corrige aucun point ; si ça bloque, il refait tout
 (ADR 0154). Cette page sert à ce qu'il ne trouve rien.
 
 ## Tenir cette liste à jour
