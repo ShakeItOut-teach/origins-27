@@ -102,6 +102,83 @@ jobs:
             echo "::error title=Base de données::$(tr '\n' ' ' < erreurs.txt)"
             exit 1
           }
+      # TEMPORAIRE (revue T1-2 et T3-1, retiré par le commit suivant) : le test de la remise à zéro sur une
+      # vraie base, chaque mutation du bloc qui doit le faire échouer avec le message attendu, puis
+      # le bouton entier sur une base qui a les trois tables et la fonction du brouillon.
+      - name: Remise à zéro, tables du brouillon (temporaire)
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "54322"
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: postgres
+        run: |
+          bloc=supabase/operations/remise-a-zero-saison-1.sql
+          test=supabase/tests/remise-a-zero.sql
+          essai() {
+            psql -X -q -v ON_ERROR_STOP=1 -f "$test" > /dev/null 2> erreurs.txt
+          }
+          mutant() {
+            sed -i "$2" "$1"
+            if git diff --quiet -- "$1"; then echo "::error::mutation sans effet : $3"; exit 1; fi
+            if essai; then echo "::error::mutation non vue : $3"; exit 1; fi
+            if ! grep -qF "$4" erreurs.txt; then
+              echo "::error::mutation vue par une autre erreur : $3"; cat erreurs.txt; exit 1
+            fi
+            echo "== $3 : le test échoue comme attendu"; cat erreurs.txt
+            git checkout -- "$1"
+          }
+          essai || { cat erreurs.txt; exit 1; }
+          echo "== Le test non muté passe."
+          mutant "$bloc" "s/v_effacees || v_gardees || v_brouillon);/v_effacees || v_gardees);/" \
+            "brouillon inconnu du bloc" "le bloc ne connaît pas les tables du brouillon"
+          mutant "$bloc" "/  drop table if exists public.profiles, public.saves, public.leaderboard;/d" \
+            "brouillon gardé" "une table du brouillon est encore là"
+          mutant "$bloc" "s/  drop table if exists public.profiles, public.saves, public.leaderboard;/  drop table if exists public.profiles, public.saves, public.leaderboard cascade;/" \
+            "drop en cascade" "une vue qui lit le brouillon n'arrête pas le bloc"
+          mutant "$bloc" "s/  drop table if exists public.profiles, public.saves, public.leaderboard;/  drop table if exists public.profiles;/; s/raise exception 'Vérification : une table du brouillon/raise notice 'Vérification : une table du brouillon/" \
+            "brouillon gardé, vérification du bloc retirée" "des tables du brouillon restent après la remise à zéro"
+          mutant "$bloc" "s/  drop table if exists public.profiles, public.saves, public.leaderboard;/  drop table public.profiles, public.saves, public.leaderboard;/" \
+            "brouillon absent" 'table "profiles" does not exist'
+          mutant "$bloc" "/  drop function if exists public.delete_me();/d" \
+            "T3-1 fonction gardée" "la fonction du brouillon est encore là"
+          mutant "$bloc" "/  drop function if exists public.delete_me();/d; s/raise exception 'Vérification : la fonction du brouillon/raise notice 'Vérification : la fonction du brouillon/" \
+            "T3-1 fonction gardée, vérification du bloc retirée" "la fonction delete_me du brouillon reste après la remise à zéro"
+          mutant "$bloc" "s/  drop function if exists public.delete_me();/  drop function public.delete_me();/" \
+            "T3-1 fonction absente" "delete_me() does not exist"
+          essai || { cat erreurs.txt; exit 1; }
+          echo "== Le test non muté passe encore."
+          echo "== Le bouton entier, avec les trois tables du brouillon."
+          psql -X -v ON_ERROR_STOP=1 <<'SQL'
+          insert into auth.users (id) values ('00000000-0000-4000-8000-0000000000d4');
+          create table public.profiles (id uuid primary key references auth.users on delete cascade,
+            pseudo text not null);
+          create table public.saves (user_id uuid primary key references auth.users on delete cascade,
+            data text not null);
+          create table public.leaderboard (user_id uuid primary key references auth.users on delete cascade,
+            pseudo text not null);
+          alter table public.profiles enable row level security;
+          alter table public.saves enable row level security;
+          alter table public.leaderboard enable row level security;
+          insert into public.profiles values ('00000000-0000-4000-8000-0000000000d4', 'Ancien');
+          create function public.delete_me() returns void
+          language sql security definer set search_path = public, auth as $fn$
+            delete from auth.users where id = auth.uid();
+          $fn$;
+          grant execute on function public.delete_me() to authenticated;
+          SQL
+          bash supabase/operations/remise-a-zero.sh 2>&1 | tee bouton.txt
+          grep -q '"profiles": 1' bouton.txt || { echo "::error::bilan sans le profil"; exit 1; }
+          grep -q 'aucune' bouton.txt || { echo "::error::comptes après sans « aucune »"; exit 1; }
+          test "$(psql -X -At -c "select to_regprocedure('public.delete_me()') is null")" = t \
+            || { echo "::error::delete_me encore là après le bouton"; exit 1; }
+          test "$(psql -X -At -c "select count(*) from auth.users where id = '00000000-0000-4000-8000-0000000000d4'")" = 1 \
+            || { echo "::error::un compte a disparu"; exit 1; }
+          if psql -X -v ON_ERROR_STOP=1 --single-transaction -f "$bloc" 2> refus.txt; then
+            echo "::error::deuxième exécution acceptée"; exit 1
+          fi
+          grep -q "La dernière saison n'est pas la 1" refus.txt
+          echo "== Le bouton retire le brouillon et sa fonction, garde le compte, et refuse une deuxième fois."
 
   # Règle C-14 : rien ne sort sans le verdict du gardien. Le verdict est un commit vide qui nomme
   # l'empreinte exacte de ce qui a été relu (`pnpm gardien bon`). Sur une PR, ce contrôle reste

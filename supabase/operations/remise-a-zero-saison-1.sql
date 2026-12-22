@@ -14,11 +14,12 @@
 --   2. il abandonne s'il n'a pas obtenu tous ses verrous en 15 secondes au total ;
 --   3. il refuse de tourner si la base a une autre saison que la 1 : une deuxième exécution
 --      n'efface donc jamais la saison neuve ;
---   4. il se termine par des vérifications : tables des parties vides, tables du brouillon
---      retirées, aucun compte disparu, saison neuve présente et lue par le serveur.
+--   4. il se termine par des vérifications : tables des parties vides, tables et fonction du
+--      brouillon retirées, aucun compte disparu, saison neuve présente et lue par le serveur.
 -- Les trois tables du premier brouillon (`profiles`, `saves`, `leaderboard`, créées à la main par
--- `supabase/001_init.sql` de la branche `archive/brouillon-v1`, jamais par une migration) sont
--- retirées dans la même transaction, après les garde-fous ; absentes, rien ne change.
+-- `supabase/001_init.sql` de la branche `archive/brouillon-v1`, jamais par une migration) et sa
+-- fonction `delete_me()` sont retirées dans la même transaction, après les garde-fous ;
+-- absentes, rien ne change.
 -- Il n'écrit dans le journal que des nombres : aucun identifiant, aucune donnée personnelle.
 
 do $$
@@ -121,6 +122,9 @@ begin
   execute 'truncate table '
     || (select string_agg(format('public.%I', t), ', ') from unnest(v_effacees) as t);
   drop table if exists public.profiles, public.saves, public.leaderboard;
+  -- La fonction du brouillon qui efface le compte de celui qui l'appelle, avec les droits de son
+  -- auteur et sans `search_path` vide (règle B-10) : seul `/supprimer` doit effacer un compte.
+  drop function if exists public.delete_me();
 
   -- 5. La saison neuve : elle commence à l'instant, monde 1, place 0.
   insert into public.saisons (debut, graine) values (now(), v_graine) returning id into v_neuve;
@@ -145,6 +149,9 @@ begin
     where n.nspname = 'public' and c.relname = any (v_brouillon)
   ) then
     raise exception 'Vérification : une table du brouillon est encore là. Tout est annulé.';
+  end if;
+  if to_regprocedure('public.delete_me()') is not null then
+    raise exception 'Vérification : la fonction du brouillon est encore là. Tout est annulé.';
   end if;
   -- La saison que le serveur lira (`latestSeason`, packages/server/src/season.ts).
   select s.id, s.debut, s.graine, s.prochaine_place, s.monde_ouvert into v_lue

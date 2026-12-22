@@ -92,8 +92,8 @@ sauvegarde sont retirées à la bascule »), qui ne l'avait jamais été.
      échéance, et avant chaque verrou `lock_timeout` reçoit ce qu'il en reste ;
    - il refuse de tourner si la base a une autre saison que la 1 : une deuxième exécution ne
      touche jamais la saison neuve ;
-   - il finit par des vérifications : les 25 tables de partie vides, les tables du brouillon
-     retirées, aucun compte disparu, la saison neuve présente et lue par le serveur
+   - il finit par des vérifications : les 25 tables de partie vides, les tables et la fonction
+     du brouillon retirées, aucun compte disparu, la saison neuve présente et lue par le serveur
      (`latestSeason`). Il ne compte pas les connexions (`gardiens`, `arrivees`,
      `abonnements_push`, `demenagements`, `marques_adresse`, `debits`) : aucune clé ne mène
      d'une table effacée vers elles (voir « Ce qui reste »), donc un tel compte ne verrait aucune
@@ -118,7 +118,7 @@ sauvegarde sont retirées à la bascule »), qui ne l'avait jamais été.
      qu'une mise en ligne du serveur (même groupe `supabase`). Il finit par vérifier que la
      fonction du jeu répond (401 sans jeton).
    - Le journal montre les comptes avant et après (les tables du brouillon comprises si elles
-     sont là, « aucune » sinon), et le bilan du bloc : que des nombres et la
+     sont là, « aucune » sinon, et si sa fonction est là), et le bilan du bloc : que des nombres et la
      date de la saison neuve. Aucun secret, aucun identifiant, aucune donnée personnelle.
    - Permissions du flux : `contents: read`, rien d'autre.
 5. **Le test, dans l'essai à blanc seulement** : `supabase/tests/remise-a-zero.sql`, lancé par
@@ -128,15 +128,16 @@ sauvegarde sont retirées à la bascule »), qui ne l'avait jamais été.
    bloquerait toute mise en ligne. Il remplit chaque table de `public` et échoue s'il en manque
    une, lance le bloc, et vérifie que les parties sont effacées, que les comptes et les tables
    gardées sont intacts, que les trois tables du brouillon sont retirées avec leurs règles
-   d'accès, et qu'une deuxième exécution est refusée. Il lance aussi le bloc sans les tables du
-   brouillon (le cas de l'essai à blanc), qui doit aller au bout. Ses contre-épreuves : une
+   d'accès, ainsi que sa fonction `delete_me()`, et qu'une deuxième exécution est refusée. Il
+   lance aussi le bloc sans les tables ni la fonction du brouillon (le cas de l'essai à blanc),
+   qui doit aller au bout. Ses contre-épreuves : une
    table ou une vue matérialisée inconnue (qui arrête le bloc sans citer le brouillon), une vue
    qui lit une table du brouillon, un compte disparu, une table de partie encore pleine, une
    saison neuve faussée. Chacune vérifie que le bloc lève son erreur ; qu'il n'ait alors
    rien changé vient de ce qu'il est un seul `do`, lancé en une seule transaction
    (`--single-transaction`, `supabase/operations/remise-a-zero.sh`).
 
-## Ce qui part (25 tables, et les 3 du brouillon)
+## Ce qui part (25 tables, et les 3 tables et la fonction du brouillon)
 
 - **Les parties** : `etats_joueur` (la partie), `ordres`, `sauvegardes`, `places`, `vitrines`,
   `prises` (les gisements pris).
@@ -159,6 +160,16 @@ sauvegarde sont retirées à la bascule »), qui ne l'avait jamais été.
   sans effet. Un objet inattendu qui en dépendrait (une vue, par exemple) fait échouer et annuler
   tout le bloc. Sur une base où seules les migrations ont été rejouées, elles n'existent pas et
   rien ne change.
+- **La fonction `public.delete_me()` du brouillon** (`001_init.sql`), si elle est là (pas vérifié
+  en ligne : la mesure du 22/12 n'a lu que des tables). Elle efface le compte de celui qui
+  l'appelle, avec les droits de son auteur (`security definer`, `search_path = public, auth`), et
+  le brouillon donnait à tout joueur connecté (`authenticated`) le droit de l'appeler : sans la
+  confirmation, la limite de débit ni le journal de `/supprimer` (`handleDelete`,
+  `packages/server/src/account.ts`). Elle enfreint la règle B-10, et rien d'autre ne la retire.
+  Ce n'est pas une décision du propriétaire : B-10 s'applique, et retirer une fonction n'efface
+  aucune donnée de joueur (B-27). Elle part juste après les tables (`drop function if exists`,
+  sans `cascade`), dans la même transaction ; le bloc vérifie à la fin qu'elle n'est plus là.
+  Absente, rien ne change. `/supprimer` reste la seule façon d'effacer un compte.
 
 ## Ce qui reste (19 tables, et tout `auth`)
 
@@ -174,15 +185,9 @@ sauvegarde sont retirées à la bascule »), qui ne l'avait jamais été.
 Aucune table gardée ne pointe vers une table effacée : le sens des clés est toujours « partie →
 compte », jamais l'inverse (relu contre chaque `references` de `supabase/migrations`).
 
-Reste aussi, du brouillon, la fonction `public.delete_me()` (`001_init.sql`), si elle est en
-ligne (pas vérifié : la mesure du 22/12 n'a lu que des tables) : elle efface le compte de celui
-qui l'appelle, avec les droits de son auteur, et le brouillon donnait à tout joueur connecté le
-droit de l'appeler. Elle ne dépend pas des trois tables (son corps ne touche qu'`auth.users`)
-et ne sert pas qu'à elles : elle supprime un compte, ce que le jeu fait déjà par son serveur
-(`handleDelete`, `packages/server/src/account.ts`). La retirer sort de la réponse « A », qui
-porte sur les trois tables : c'est un point à décider à part. Les fichiers SQL du brouillon
-n'ont ni déclencheur ni autre fonction ; le droit `usage` sur le schéma `public`
-(`002_droits.sql`) reste, Supabase le donne de toute façon.
+Du brouillon, ne reste que le droit `usage` sur le schéma `public` (`002_droits.sql`) : Supabase
+le donne de toute façon. Les fichiers SQL du brouillon n'ont ni déclencheur ni autre fonction que
+`delete_me()`.
 
 ## Ce qui arrive à un joueur connecté
 
@@ -244,9 +249,9 @@ n'ont ni déclencheur ni autre fonction ; le droit `usage` sur le schéma `publi
   documentation de Supabase en donne la forme. Si elle échoue, le second travail s'arrête avant
   le bloc, sans rien changer.
 - Le rôle par lequel le pooler se connecte doit pouvoir vider les 25 tables (`truncate`) et
-  retirer les trois tables du brouillon (`drop`). Le propriétaire des tables, celui qui joue les
-  migrations, le peut ; les tables du brouillon ont été créées depuis l'éditeur SQL de Supabase,
-  donc sans doute par ce même rôle. Ni l'un ni l'autre n'a été vérifié en ligne. Sinon, le bloc
+  retirer les trois tables et la fonction du brouillon (`drop`). Le propriétaire des tables,
+  celui qui joue les migrations, le peut ; les objets du brouillon ont été créés depuis l'éditeur
+  SQL de Supabase, donc sans doute par ce même rôle. Ni l'un ni l'autre n'a été vérifié en ligne. Sinon, le bloc
   échoue sans rien changer.
 - Des verrous attendus plus de 15 secondes au total n'ont pas de test à deux sessions : c'est
   PostgreSQL qui arrête l'attente (`lock_timeout`), ou le bloc lui-même quand l'échéance est

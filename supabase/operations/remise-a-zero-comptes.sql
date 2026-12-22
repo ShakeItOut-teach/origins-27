@@ -58,6 +58,9 @@ where n.nspname = 'public' and c.relkind in ('r', 'p', 'f', 'm')
   and c.relname in ('profiles', 'saves', 'leaderboard')
 \gexec
 
+-- La fonction `delete_me()` du brouillon, que le bloc retire : là ou non.
+select to_regprocedure('public.delete_me()') is not null as fonction_delete_me_la;
+
 -- Les deux dernières saisons : avant la remise à zéro, la 1 seule ; après, la neuve au jour 1.
 select id, debut, graine, prochaine_place, monde_ouvert,
   floor(extract(epoch from now() - debut) / 86400)::int + 1 as jour
