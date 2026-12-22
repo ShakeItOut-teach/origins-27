@@ -1,0 +1,121 @@
+# La remise à zéro de la base en ligne après la refonte v3 (ADR 0153) : on efface les parties de
+# la saison 1, on garde les comptes et leurs connexions, une saison neuve commence.
+#
+# Déclenchée seulement à la main (onglet « Actions », « Remise à zéro de la saison », « Run
+# workflow »), depuis main, avec la phrase de confirmation exacte : EFFACER-SAISON-1.
+# 1. « Essai à blanc » : une base jetable, migrations rejouées, sur laquelle tourne le test du bloc
+#    puis la même commande qu'en ligne, et une deuxième exécution qui doit être refusée.
+# 2. « Remise à zéro en ligne », seulement si l'essai a réussi : la même commande, sur la base en
+#    ligne, avec les secrets déjà lus par la mise en ligne du serveur (`ci.yml`). Le bloc tient en
+#    une seule transaction : à la moindre erreur, rien n'est changé.
+# Le journal ne montre que des nombres, avant et après : aucun secret, aucune donnée personnelle.
+name: Remise à zéro de la saison
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "Écrire EFFACER-SAISON-1 pour effacer les parties en ligne (sans retour)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  essai:
+    name: Essai à blanc sur une base jetable
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # La phrase passe par une variable, jamais collée dans la commande.
+      CONFIRMATION: ${{ inputs.confirmation }}
+      # La base locale jetable que lance `supabase db start` (comme le travail « Base de données »).
+      PGHOST: 127.0.0.1
+      PGPORT: "54322"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - name: La phrase de confirmation et la branche
+        run: |
+          if [ "$CONFIRMATION" != "EFFACER-SAISON-1" ]; then
+            echo "::error::Phrase de confirmation absente ou fausse : rien n'est lancé."
+            exit 1
+          fi
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::La remise à zéro ne se lance que depuis main (code relu) : rien n'est lancé."
+            exit 1
+          fi
+      - uses: actions/checkout@v4.4.0
+      - name: Base jetable, migrations rejouées
+        run: npx --yes supabase@2.122.1 db start
+      - name: Le test du bloc
+        run: psql -X -v ON_ERROR_STOP=1 -f supabase/tests/remise-a-zero.sql
+      - name: La commande d'en ligne, sur la base jetable
+        run: bash supabase/operations/remise-a-zero.sh
+      - name: Une deuxième exécution est refusée
+        run: |
+          if psql -X -v ON_ERROR_STOP=1 --single-transaction \
+            -f supabase/operations/remise-a-zero-saison-1.sql 2> refus.txt; then
+            echo "::error::La deuxième exécution n'a pas été refusée."
+            exit 1
+          fi
+          cat refus.txt
+          grep -q "pas la 1" refus.txt
+
+  en-ligne:
+    name: Remise à zéro en ligne
+    needs: essai
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Jamais en même temps qu'une mise en ligne du serveur (`ci.yml`, même groupe).
+    concurrency:
+      group: supabase
+      cancel-in-progress: false
+    env:
+      CONFIRMATION: ${{ inputs.confirmation }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      # Identifiant public du projet (il figure déjà dans l'adresse du serveur).
+      SUPABASE_PROJECT: dzotlvwbmjiqyfiymmlz
+    steps:
+      - name: La phrase de confirmation, la branche et les secrets
+        run: |
+          if [ "$CONFIRMATION" != "EFFACER-SAISON-1" ] || [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Phrase de confirmation fausse, ou lancé hors de main : rien n'est lancé."
+            exit 1
+          fi
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$PGPASSWORD" ]; then
+            echo "::error::Secrets SUPABASE_ACCESS_TOKEN et SUPABASE_DB_PASSWORD absents : rien n'est lancé."
+            exit 1
+          fi
+      - uses: actions/checkout@v4.4.0
+      # L'adresse de la base, donnée par l'API de gestion de Supabase (« Get pooler config ») :
+      # la base principale, par le pooler, joignable depuis GitHub. Le mot de passe reste dans
+      # PGPASSWORD, jamais dans une commande ni dans le journal.
+      - name: Trouver la base en ligne
+        run: |
+          config=$(curl -sf --max-time 30 -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT/config/database/pooler")
+          base=$(echo "$config" | jq -c 'map(select(.database_type == "PRIMARY")) | first')
+          if [ "$base" = "null" ] || [ -z "$base" ]; then
+            echo "::error::Base principale introuvable dans la configuration du pooler."
+            exit 1
+          fi
+          {
+            echo "PGHOST=$(echo "$base" | jq -r .db_host)"
+            echo "PGPORT=$(echo "$base" | jq -r .db_port)"
+            echo "PGUSER=$(echo "$base" | jq -r .db_user)"
+            echo "PGDATABASE=$(echo "$base" | jq -r .db_name)"
+            echo "PGSSLMODE=require"
+          } >> "$GITHUB_ENV"
+          echo "Pooler en mode $(echo "$base" | jq -r .pool_mode)."
+      - name: Effacer les parties, ouvrir la saison neuve
+        run: bash supabase/operations/remise-a-zero.sh
+      # Comme après une mise en ligne (`ci.yml`) : le serveur répond et refuse un inconnu.
+      - name: La fonction du jeu répond
+        run: |
+          code=$(curl -s --max-time 30 -o /dev/null -w "%{http_code}" -X POST "https://$SUPABASE_PROJECT.supabase.co/functions/v1/jeu/etat")
+          echo "Réponse sans jeton : $code"
+          test "$code" = "401"
