@@ -1,7 +1,7 @@
 -- Test de la remise à zéro de la saison 1 (ADR 0153) : le bloc de
--- `supabase/operations/remise-a-zero-saison-1.sql` efface les parties, retire les trois tables du
--- premier brouillon quand elles sont là, garde les comptes, ouvre une saison neuve, et refuse de
--- tourner une deuxième fois.
+-- `supabase/operations/remise-a-zero-saison-1.sql` efface les parties, retire les trois tables et
+-- la fonction du premier brouillon quand elles sont là, garde les comptes, ouvre une saison
+-- neuve, et refuse de tourner une deuxième fois.
 -- Lancé par l'essai à blanc du flux « Remise à zéro de la saison »
 -- (`.github/workflows/remise-a-zero.yml`), sur une base jetable où les migrations viennent d'être
 -- rejouées, avec `psql -v ON_ERROR_STOP=1` ; pas par la CI de chaque demande de fusion. Toute
@@ -170,10 +170,10 @@ end;
 $$;
 rollback to savepoint sans_brouillon;
 
--- 1c. Les trois tables du premier brouillon, encore en ligne (ADR 0007, ADR 0153), sur le modèle
--- de `supabase/001_init.sql` et `002_droits.sql` de la branche `archive/brouillon-v1` : un
--- profil, une sauvegarde, un classement vide. Le bloc les retire. Elles restent jusqu'à la
--- vraie remise à zéro (4) : les contre-épreuves tournent avec elles.
+-- 1c. Les trois tables du premier brouillon, encore en ligne (ADR 0007, ADR 0153), et sa fonction
+-- `delete_me()`, sur le modèle de `supabase/001_init.sql` et `002_droits.sql` de la branche
+-- `archive/brouillon-v1` : un profil, une sauvegarde, un classement vide. Le bloc les retire.
+-- Elles restent jusqu'à la vraie remise à zéro (4) : les contre-épreuves tournent avec elles.
 create table public.profiles (
   id uuid primary key references auth.users on delete cascade,
   pseudo text not null check (char_length(pseudo) between 2 and 24),
@@ -209,6 +209,12 @@ grant select on public.profiles, public.leaderboard to anon, authenticated;
 grant select, insert, update, delete on public.saves to authenticated;
 insert into public.profiles (id, pseudo) values ('00000000-0000-4000-8000-0000000000a1', 'Ancien');
 insert into public.saves (user_id, data) values ('00000000-0000-4000-8000-0000000000a1', 'O27Z:');
+create or replace function public.delete_me() returns void
+language sql security definer set search_path = public, auth as $$
+  delete from auth.users where id = auth.uid();
+$$;
+revoke all on function public.delete_me() from public, anon;
+grant execute on function public.delete_me() to authenticated;
 
 -- Les contre-épreuves 2, 2b et 3 vérifient chacune que le bloc lève son erreur. Qu'il n'ait alors
 -- rien changé ne se vérifie pas ici (le rollback to savepoint remet tout en place) : cela vient
@@ -366,6 +372,9 @@ begin
     where p.schemaname = 'public' and p.tablename in ('profiles', 'saves', 'leaderboard')
   ) then
     raise exception 'ECHEC : des règles d''accès du brouillon restent après la remise à zéro';
+  end if;
+  if to_regprocedure('public.delete_me()') is not null then
+    raise exception 'ECHEC : la fonction delete_me du brouillon reste après la remise à zéro';
   end if;
 
   -- Les comptes sont gardés, avec leurs connexions et les mesures. `saisons` est vérifiée plus
