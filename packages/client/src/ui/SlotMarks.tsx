@@ -1,5 +1,4 @@
 import type { SlotLook } from "../game/cellSlots";
-import { buildLeft } from "../game/cellFacts";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
@@ -32,22 +31,21 @@ export function QueueMark(props: {
  * petite : le minuteur prend la place du niveau, qui revient à la fin du chantier et reste dans la
  * fiche (ADR 0152). En chantier avec une file, le minuteur et la file ne font qu'une pastille,
  * « 12 min · », l'icône, le nombre (propriétaire, 21/12/2026, « Oui », ADR 0152, décision 15),
- * sauf là où la file d'un voisin occupe l'eau où elle se poserait (`joined` faux,
- * ui/SlideLayer.tsx, game/coreRoom.ts) : les deux pastilles d'avant.
+ * sauf là où la file d'un voisin occupe l'eau où elle se poserait (`joined` faux ;
+ * game/slideLayout.ts, `joinsAt` et `coreJoins`) : les deux pastilles d'avant.
  */
 export function SlotMarks(props: {
   readonly lang: Lang;
   readonly slot: SlotLook;
-  readonly now: number;
-  readonly timers: boolean;
+  /** Le minuteur du chantier (game/cellFacts.ts, `buildLeft`), ou `null`. */
+  readonly left: string | null;
   readonly aimed: boolean;
   readonly prefix: "cell-core" | "slide";
   readonly levelTestId?: string;
-  /** Le minuteur et la file peuvent-ils se réunir ici (ui/SlideLayer.tsx, game/coreRoom.ts) ? */
-  readonly joined?: boolean;
+  /** Le minuteur et la file ne font qu'une pastille (game/cellFacts.ts, `joinedMarks`). */
+  readonly joined: boolean;
 }) {
-  const { lang, slot, prefix } = props;
-  const left = buildLeft(lang, slot, props.now, props.timers);
+  const { lang, slot, prefix, left } = props;
   const level = slot.level > 0 && (
     // Un niveau qui change remonte l'étiquette : elle sursaute.
     <span
@@ -59,11 +57,10 @@ export function SlotMarks(props: {
       {slot.level}
     </span>
   );
-  const together = left !== null && slot.queued > 0 && props.joined !== false;
   const timer =
     left === null ? (
       false
-    ) : together ? (
+    ) : props.joined ? (
       <span className={`slot-mark slot-mark-joined ${prefix}-joined`} aria-hidden="true">
         <span data-testid="slot-timer">{left}</span>
         <span className="slot-mark-dot">·</span>
@@ -84,7 +81,7 @@ export function SlotMarks(props: {
           le Noyau garde son niveau au milieu du médaillon, sa pastille va sous la cellule. */}
       {(prefix === "cell-core" || timer === false) && level}
       {timer}
-      {slot.queued > 0 && !together && (
+      {slot.queued > 0 && !props.joined && (
         <QueueMark
           queued={slot.queued}
           className={`slot-mark slot-mark-queued ${prefix}-queued`}

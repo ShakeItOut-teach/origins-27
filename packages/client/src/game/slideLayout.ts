@@ -91,6 +91,63 @@ export const CORE_CROWDING: readonly Spot[] = [
   { col: SLIDE_SIZE - 1, row: SLIDE_SIZE - 1 },
 ];
 
+/** Deux cases sont-elles la même ? */
+export function sameSpot(a: Spot, b: Spot): boolean {
+  return a.col === b.col && a.row === b.row;
+}
+
+/** Les cases où sont posés ces organites, dans la disposition montrée. */
+export function placedSpots(
+  ids: readonly Movable[],
+  layout: Readonly<Partial<Record<Movable, number>>>,
+): Spot[] {
+  return ids.flatMap((id) => {
+    const spot = SPOTS[layout[id] ?? -1];
+    return spot === undefined ? [] : [spot];
+  });
+}
+
+/** Les cases des organites dont d'autres chantiers attendent : calculées une fois par lame. */
+export function queuedSpots(
+  slots: readonly { readonly id: Movable; readonly queued: number }[],
+  layout: Readonly<Partial<Record<Movable, number>>>,
+): Spot[] {
+  return placedSpots(
+    slots.filter((slot) => slot.queued > 0).map((slot) => slot.id),
+    layout,
+  );
+}
+
+const holds = (list: readonly Spot[], spot: Spot): boolean =>
+  list.some((one) => sameSpot(one, spot));
+
+/**
+ * Sur cette case, la pastille d'un chantier peut-elle réunir le minuteur et la file ? Oui, sauf si
+ * la file d'un voisin attend dans l'eau où elle se poserait (`crowding`, `queued` : les cases en
+ * file).
+ */
+export function joinsAt(spot: Spot, queued: readonly Spot[]): boolean {
+  return !crowding(spot).some((near) => holds(queued, near));
+}
+
+/**
+ * La pastille réunie s'aligne-t-elle sur le bord extérieur de sa case ? Seulement au bout d'une
+ * rangée, quand la case de la colonne de côté qui la borde est occupée (`edgeSpot`, `taken` : les
+ * cases occupées).
+ */
+export function edgeAt(spot: Spot, taken: readonly Spot[]): boolean {
+  const edge = edgeSpot(spot);
+  return edge !== null && holds(taken, edge);
+}
+
+/**
+ * La pastille du Noyau en chantier peut-elle réunir le minuteur et la file sous la cellule ? Oui,
+ * sauf si la file d'un organite attend dans cette eau (`CORE_CROWDING`).
+ */
+export function coreJoins(queued: readonly Spot[]): boolean {
+  return !CORE_CROWDING.some((near) => holds(queued, near));
+}
+
 /**
  * La place d'origine de chaque organite : les cases du tour hors des coins, dans le sens des
  * aiguilles d'une montre depuis le bas à gauche, l'ordre des médaillons d'avant (`RING_ORDER`),

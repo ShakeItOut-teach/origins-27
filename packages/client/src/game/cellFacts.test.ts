@@ -5,6 +5,7 @@ import {
   costFacts,
   doneAtFact,
   durationFact,
+  joinedMarks,
   nextStepFact,
   organelleFact,
   organelleNamed,
@@ -152,6 +153,13 @@ describe("un organite à voix haute, dit à un seul endroit (F-02)", () => {
     expect(slotSpoken("fr", slot, "12 min")).toBe("Noyau, niveau 2, fini dans 12 min, 1 en file");
     expect(slotSpoken("en", slot, "12 min")).toBe("Nucleus, level 2, done in 12 min, 1 queued");
     expect(slotSpoken("fr", slot, null)).toBe("Noyau, niveau 2, 1 en file");
+  });
+
+  it("le minuteur et la file ne font qu'une pastille : en chantier, avec une file, là où elle a son eau (ADR 0152)", () => {
+    expect(joinedMarks("12 min", 1, true)).toBe(true);
+    expect(joinedMarks(null, 1, true)).toBe(false);
+    expect(joinedMarks("12 min", 0, true)).toBe(false);
+    expect(joinedMarks("12 min", 1, false)).toBe(false);
   });
 
   it("les niveaux de la file, pour cet organite seulement, dans l'ordre", () => {

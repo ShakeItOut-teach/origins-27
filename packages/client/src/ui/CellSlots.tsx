@@ -5,7 +5,7 @@ import { SLOT_POSITION } from "../cell/slots";
 import { cellSlots } from "../game/cellSlots";
 import { AimedSlot } from "../game/aimedSlot";
 import { CoreRoom } from "../game/coreRoom";
-import { buildLeft, slotSpoken } from "../game/cellFacts";
+import { buildLeft, joinedMarks, slotSpoken } from "../game/cellFacts";
 import type { Lang } from "../game/text";
 import { NucleusMenuContext, NucleusMenuShown, menuTrigger } from "../game/nucleusMenu";
 import { isVisible } from "../game/unlock";
@@ -39,13 +39,14 @@ export function CellSlots({ state, lang, onPick }: Props) {
   const core = cellSlots(state).filter((slot) => slot.id === "nucleus");
   const aimed = aimedSlot === "nucleus";
   return core.map((slot) => {
+    const left = buildLeft(lang, slot, state.now, timers);
     return (
       <button
         key={slot.id}
         type="button"
         className={`cell-core ${slot.looks}${aimed ? " slot-aimed signature-ring" : ""}`}
         style={SLOT_POSITION[slot.id]}
-        aria-label={slotSpoken(lang, slot, buildLeft(lang, slot, state.now, timers))}
+        aria-label={slotSpoken(lang, slot, left)}
         data-testid={`slot-${slot.id}`}
         {...trigger}
         {...hold}
@@ -56,12 +57,11 @@ export function CellSlots({ state, lang, onPick }: Props) {
         <SlotMarks
           lang={lang}
           slot={slot}
-          now={state.now}
-          timers={timers}
+          left={left}
           aimed={aimed}
           prefix="cell-core"
           levelTestId="nucleus-level"
-          joined={room}
+          joined={joinedMarks(left, slot.queued, room)}
         />
       </button>
     );

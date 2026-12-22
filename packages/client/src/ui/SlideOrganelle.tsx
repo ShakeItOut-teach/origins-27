@@ -1,7 +1,7 @@
 import type { PigmentId } from "@o27/data";
 import type { CSSProperties, KeyboardEvent } from "react";
 import type { SlotLook } from "../game/cellSlots";
-import { buildLeft, slotSpoken } from "../game/cellFacts";
+import { buildLeft, joinedMarks, slotSpoken } from "../game/cellFacts";
 import { swatchColor } from "../game/pigment";
 import { useScrollHold } from "../game/scrollHold";
 import type { DragHandlers } from "../game/useSlideDrag";
@@ -77,6 +77,7 @@ export function SlideOrganelle(props: Props) {
   const { lang, slot, progress, wash, drag } = props;
   const ref = useScrollHold(props.lifting);
   const left = buildLeft(lang, slot, props.now, props.timers);
+  const joined = joinedMarks(left, slot.queued, props.joined);
   const looks = [
     "slide-organelle",
     slot.looks,
@@ -86,7 +87,7 @@ export function SlideOrganelle(props: Props) {
     props.aimed ? "slot-aimed signature-ring" : "",
     props.spot.row === SLIDE_SIZE - 1 ? "is-low" : "",
     isBeside(props.spot) ? "is-beside" : "",
-    props.joined && left !== null && slot.queued > 0 ? "is-joined" : "",
+    joined ? "is-joined" : "",
     props.edge ? "is-edge" : "",
   ].filter((look) => look !== "");
   return (
@@ -113,12 +114,11 @@ export function SlideOrganelle(props: Props) {
       <SlotMarks
         lang={lang}
         slot={slot}
-        now={props.now}
-        timers={props.timers}
+        left={left}
         aimed={props.aimed}
         prefix="slide"
         levelTestId={`slot-level-${slot.id}`}
-        joined={props.joined}
+        joined={joined}
       />
     </button>
   );

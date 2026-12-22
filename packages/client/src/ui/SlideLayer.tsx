@@ -1,7 +1,7 @@
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import type { SlotLook } from "../game/cellSlots";
-import { SPOTS, arrowSpot, crowding, edgeSpot, slideTouch } from "../game/slideLayout";
+import { SPOTS, arrowSpot, edgeAt, joinsAt, placedSpots, slideTouch } from "../game/slideLayout";
 import type { Movable, Spot } from "../game/slideLayout";
 import type { SlideLook } from "../game/slideLook";
 import { buildProgress } from "../game/slideSteps";
@@ -17,6 +17,8 @@ export interface SlideLayerProps {
   /** Les organites du tour de la lame (le Noyau reste au cœur de la cellule). */
   readonly slots: readonly (SlotLook & { readonly id: Movable })[];
   readonly layout: Readonly<Record<Movable, number>>;
+  /** Les cases dont la file attend (game/slideLayout.ts, `queuedSpots`), calculées par la lame. */
+  readonly queued: readonly Spot[];
   readonly look: SlideLook;
   /** Un organite se déplace : d'un appui long, ou aux flèches du clavier (son palier). */
   readonly movable: boolean;
@@ -42,29 +44,21 @@ export interface SlideLayerProps {
 export function SlideLayer(props: SlideLayerProps) {
   const { state, lang, layout, look, choosing, picked } = props;
   const timers = isVisible("constructionTimer", state.tier);
-  // Les cases dont la file attend : la pastille d'un chantier voisin ne s'y pose pas (ADR 0152).
-  const waiting = props.slots
-    .filter((slot) => slot.queued > 0)
-    .map((slot) => SPOTS[layout[slot.id]])
-    .filter((spot) => spot !== undefined);
-  // Les cases occupées : au bout d'une rangée, la colonne de côté qui la borde.
-  const taken = props.slots
-    .map((slot) => SPOTS[layout[slot.id]])
-    .filter((spot) => spot !== undefined);
-  const holds = (list: readonly Spot[], spot: Spot): boolean =>
-    list.some((one) => one.col === spot.col && one.row === spot.row);
+  // Les cases occupées : au bout d'une rangée, la colonne de côté qui la borde (ADR 0152).
+  const taken = placedSpots(
+    props.slots.map((slot) => slot.id),
+    layout,
+  );
   return props.slots.map((slot, rank) => {
     const spot = SPOTS[layout[slot.id]] ?? { col: 0, row: 0 };
-    const crowded = crowding(spot).some((near) => holds(waiting, near));
-    const edge = edgeSpot(spot);
     return (
       <SlideOrganelle
         key={slot.id}
         lang={lang}
         slot={slot}
         spot={spot}
-        joined={!crowded}
-        edge={edge !== null && holds(taken, edge)}
+        joined={joinsAt(spot, props.queued)}
+        edge={edgeAt(spot, taken)}
         now={state.now}
         progress={buildProgress(state, slot.id)}
         wash={look.wash[slot.id]}

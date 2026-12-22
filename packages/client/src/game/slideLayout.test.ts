@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { RING_ORDER } from "../cell/slots";
 import {
+  CORE_CROWDING,
   DEFAULT_LAYOUT,
   SLIDE_SIZE,
   SPOTS,
   arrowSpot,
+  coreJoins,
+  edgeAt,
+  joinsAt,
+  placedSpots,
+  queuedSpots,
+  sameSpot,
   nearestSpot,
   placeOn,
   settleLayout,
@@ -131,5 +138,63 @@ describe("toucher et flèches sur la lame (ADR 0150, G-19)", () => {
     expect(arrowSpot("Enter", true, "cilia", layout)).toBeNull();
     // Avant son palier, les flèches ne déplacent rien.
     expect(arrowSpot("ArrowRight", false, "cilia", layout)).toBeNull();
+  });
+});
+
+/*
+ * La pastille d'un chantier, minuteur et file réunis (ADR 0152, décision 15) : où elle se sépare,
+ * où elle s'aligne au bord, et la place de celle du Noyau, à partir de la disposition et des files.
+ */
+describe("la pastille réunie sur la lame (ADR 0152, décision 15)", () => {
+  const last = SLIDE_SIZE - 1;
+  const index = (col: number, row: number): number =>
+    SPOTS.findIndex((spot) => spot.col === col && spot.row === row);
+  const at = (col: number, row: number) => ({ col, row });
+
+  it("deux cases sont la même seulement si colonne et rangée le sont", () => {
+    expect(sameSpot(at(1, 0), at(1, 0))).toBe(true);
+    expect(sameSpot(at(1, 0), at(0, 1))).toBe(false);
+    expect(sameSpot(at(1, 0), at(1, 5))).toBe(false);
+  });
+
+  it("les cases en file : celles des organites dont d'autres chantiers attendent, une fois", () => {
+    const layout = { mitochondrion: index(1, 0), ribosome: index(0, 1), wall: index(last, 2) };
+    const slots = [
+      { id: "mitochondrion", queued: 0 },
+      { id: "ribosome", queued: 2 },
+      { id: "wall", queued: 1 },
+    ] as const;
+    expect(queuedSpots(slots, layout)).toEqual([at(0, 1), at(last, 2)]);
+    expect(placedSpots(["mitochondrion", "wall"], layout)).toEqual([at(1, 0), at(last, 2)]);
+    // Un organite sans case ne compte pas.
+    expect(placedSpots(["vacuole"], layout)).toEqual([]);
+  });
+
+  it("elle se sépare seulement pour la file d'un voisin qui attend là où elle se poserait", () => {
+    const top = at(1, 0);
+    // Sous la rangée du haut, la case de la colonne de côté juste dessous.
+    expect(joinsAt(top, [])).toBe(true);
+    expect(joinsAt(top, [at(0, 1)])).toBe(false);
+    // Une file ailleurs ne la sépare pas.
+    expect(joinsAt(top, [at(last, 1), at(2, 0)])).toBe(true);
+    // Au-dessus de la rangée du bas : la case au-dessus du coin, et le coin.
+    expect(joinsAt(at(1, last), [at(0, last - 1)])).toBe(false);
+    expect(joinsAt(at(1, last), [at(0, last)])).toBe(false);
+    expect(joinsAt(at(2, last), [at(last, last)])).toBe(true);
+  });
+
+  it("au bout d'une rangée, elle s'aligne sur le bord seulement si la case de côté qui la borde est occupée", () => {
+    expect(edgeAt(at(1, 0), [at(0, 1)])).toBe(true);
+    expect(edgeAt(at(1, 0), [])).toBe(false);
+    expect(edgeAt(at(last - 1, last), [at(last, last - 1)])).toBe(true);
+    expect(edgeAt(at(last - 1, last), [at(0, last - 1)])).toBe(false);
+    // Ailleurs qu'au bout d'une rangée, jamais.
+    expect(edgeAt(at(2, 0), [at(0, 1), at(1, 0), at(3, 0)])).toBe(false);
+  });
+
+  it("celle du Noyau se sépare pour la file de la dernière case d'une colonne de côté ou d'un coin du bas", () => {
+    expect(coreJoins([])).toBe(true);
+    for (const near of CORE_CROWDING) expect(coreJoins([near]), JSON.stringify(near)).toBe(false);
+    expect(coreJoins([at(0, 1), at(2, 0), at(2, last)])).toBe(true);
   });
 });

@@ -16,6 +16,7 @@ import {
   crowding,
   edgeSpot,
   isBeside,
+  queuedSpots,
   settleLayout,
 } from "../game/slideLayout";
 import type { Movable, Spot } from "../game/slideLayout";
@@ -80,19 +81,25 @@ const HANDLERS = {
 };
 
 /** Les organites de la lame, chargés à la demande : dessinés ici sans attendre. */
-function layer(state: PlayerState, picked: Movable | null = null): string {
+function layer(
+  state: PlayerState,
+  picked: Movable | null = null,
+  saved: Readonly<Partial<Record<Movable, number>>> = {},
+): string {
   const slots = cellSlots(state).filter(
     (slot): slot is SlotLook & { readonly id: Movable } => slot.id !== "nucleus",
+  );
+  const layout = settleLayout(
+    slots.map((slot) => slot.id),
+    saved,
   );
   return renderToStaticMarkup(
     createElement(SlideLayer, {
       state,
       lang: "fr",
       slots,
-      layout: settleLayout(
-        slots.map((slot) => slot.id),
-        {},
-      ),
+      layout,
+      queued: queuedSpots(slots, layout),
       look: SLIDE_LOOK_DEFAULT,
       movable: true,
       choosing: picked !== null,
@@ -186,6 +193,39 @@ describe("la lame de la cellule (ADR 0134)", () => {
     expect(markup).toContain(`aria-keyshortcuts="${ARROW_KEYS}"`);
     expect(ARROW_KEYS).toBe("ArrowLeft ArrowRight ArrowUp ArrowDown");
     expect(markup).not.toContain("aria-pressed");
+  });
+
+  it("la pastille réunie d'un chantier se sépare quand la file d'un voisin attend là où elle se poserait (ADR 0152, décision 15)", () => {
+    const index = (col: number, row: number): number =>
+      SPOTS.findIndex((spot) => spot.col === col && spot.row === row);
+    const tier = Math.max(tierOf("constructionTimer"), tierOf("buildQueue"), SLOTS_TIER);
+    const paid = { sugar: 0, bricks: 0 };
+    const building = (neighbour: boolean): string => {
+      const base = player(tier);
+      return layer(
+        {
+          ...base,
+          construction: {
+            organelle: "mitochondrion",
+            toLevel: 5,
+            endsAt: NOW + 90_000,
+            helped: false,
+          },
+          buildQueue: [
+            { organelle: "mitochondrion", toLevel: 6, paid },
+            ...(neighbour ? [{ organelle: "ribosome" as const, toLevel: 2, paid }] : []),
+          ],
+        },
+        null,
+        // Au bout de la rangée du haut, et la case de la colonne de côté juste dessous.
+        { mitochondrion: index(1, 0), ribosome: index(0, 1) },
+      );
+    };
+    const mito = (markup: string): string =>
+      /<button[^>]*data-testid="slot-mitochondrion"/.exec(markup)?.[0] ?? "";
+    expect(mito(building(false))).toContain("is-joined");
+    expect(mito(building(false))).toContain("is-edge");
+    expect(mito(building(true))).not.toContain("is-joined");
   });
 
   it("pendant le réglage des couleurs, l'organite choisi le dit, à voix haute et d'un anneau", () => {
