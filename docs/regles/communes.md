@@ -167,10 +167,11 @@ ADR 0119) si elle change les mêmes fichiers, chacun avec le contenu relu octet 
 `main` n'a touché à aucun d'eux depuis la base nommée dans le verdict ; la machine le prouve et
 relance `pnpm check`. Sinon, le gardien relit.
 
-Après un refus, la revue vérifie sa liste de points gelée et les fichiers croisés et sortis, sur
-ce qui a changé depuis ; le code ajouté qu'aucun point ne demande repasse par une relecture
-complète (ADR 0148). `pnpm gardien depuis <commit relu>` donne les fichiers concernés
-(ADR 0126).
+Après un refus, la revue ne revérifie que ce qui a planté : les points encore ouverts, chacun
+contre son critère, et l'axe 1 sur les lignes des correctifs qui le déclenchent (serveur, base,
+ordre, ce qu'un joueur voit d'un autre, `sw.js`) (ADR 0154) ; le code qui ne corrige aucun point est relu une fois. Si ça bloque (`pnpm check`,
+crochet, CI ou `pnpm gardien bon` rouges, panne en ligne), toute la revue est refaite
+(ADR 0154).
 
 Ce qui ne change que des documents depuis le dernier commit relu part sans verdict (ADR 0127) :
 des fichiers sous `docs/`, hors de `docs/regles`, `docs/adr` et `docs/identite`, et qui ne
@@ -180,8 +181,7 @@ dossier `.claude`). La machine le prouve au push et dans la CI.
 - **Pourquoi :** tout le code est écrit par des agents ; il faut un regard qui n'est pas celui
   de l'auteur.
 - **Contrôle :** Machine (`pnpm gardien` : crochet avant le push vers `main`, et CI avant la
-  mise en ligne ; `pnpm gardien reporte` pour garder un verdict, `pnpm gardien depuis` après
-  un refus ; le passage des documents seuls sans verdict ; essais dans
+  mise en ligne ; `pnpm gardien reporte` pour garder un verdict ; le passage des documents seuls sans verdict ; essais dans
   `scripts/regles/regles.test.cjs`).
 
 ### C-15 — Une décision d'architecture a son ADR

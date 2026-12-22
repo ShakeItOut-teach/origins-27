@@ -153,7 +153,11 @@ const COPY = {
   },
 };
 
-// Les mêmes valeurs que packages/client/src/theme/tokens.css : cette page ne charge pas le jeu.
+// Le papier de l'Atlas : le fond de la page et la barre du navigateur au-dessus (G-59, ADR 0156).
+const PAPER = "#ede6d6";
+
+// Les couleurs et les polices de l'Atlas, que la page garde jusqu'à sa refonte (charte § 12) :
+// elle ne charge pas le jeu, ni donc ses jetons (`packages/client/src/theme/tokens.css`).
 const STYLE = `
 @font-face{font-family:"Bodoni Moda";src:url("/decouvrir/polices/bodoni.woff2") format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:"Spectral";src:url("/decouvrir/polices/spectral-400.woff2") format("woff2");font-weight:400;font-display:swap}
@@ -161,7 +165,7 @@ const STYLE = `
 @font-face{font-family:"Spectral";src:url("/decouvrir/polices/spectral-600.woff2") format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"IBM Plex Mono";src:url("/decouvrir/polices/plex-500.woff2") format("woff2");font-weight:500;font-display:swap}
 :root{
-  --ink:#1e1b18;--ink-soft:#5a5148;--paper:#ede6d6;--paper-deep:#e0d7c3;
+  --ink:#1e1b18;--ink-soft:#5a5148;--paper:${PAPER};--paper-deep:#e0d7c3;
   --prussian:#1d4f73;--madder:#a63d60;--gamboge:#d9a520;--verdigris:#356b5e;--plate:#14110e;--bone:#f1ebdd;
   --font-title:"Bodoni Moda","Didot","Bodoni MT",Georgia,serif;
   --font-text:"Spectral",Georgia,"Times New Roman",serif;
@@ -247,7 +251,7 @@ function page(lang) {
 if (${JSON.stringify(FORMER_HOSTS)}.indexOf(location.hostname) >= 0) location.replace("${HOME}" + location.pathname + location.search + location.hash);
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ede6d6">
+<meta name="theme-color" content="${PAPER}">
 <title>${escape(c.title)}</title>
 <meta name="description" content="${escape(c.description)}">
 <meta property="og:type" content="website">

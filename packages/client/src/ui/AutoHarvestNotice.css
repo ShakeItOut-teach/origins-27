@@ -1,7 +1,7 @@
 /*
  * La fenêtre de la récolte automatique (ADR 0101) : une note au centre, son titre à gauche et la
  * croix gravée à droite, puis la phrase et la case « J'ai compris », de la taille d'un doigt
- * (`--touch`), cochée à l'encre.
+ * (`--touch`), cochée de l'accent (`--accent`).
  */
 .auto-harvest-notice {
   gap: var(--space-3);
@@ -36,6 +36,6 @@
   width: 24px;
   height: 24px;
   margin: 0;
-  accent-color: var(--ink);
+  accent-color: var(--accent);
   cursor: pointer;
 }

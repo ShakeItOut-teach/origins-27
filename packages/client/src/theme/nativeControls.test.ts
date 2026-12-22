@@ -25,6 +25,52 @@ function rules(text: string): { selector: string; body: string }[] {
 }
 const all = sheets.flatMap(({ path, text }) => rules(text).map((rule) => ({ path, ...rule })));
 
+/** Les noms de l'Atlas que `tokens.css` renvoie encore vers la v3 (charte § 3). */
+const tokens = disk.readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
+const atlasBlock = tokens.slice(tokens.indexOf("Les noms de l'Atlas"));
+const atlasNames = [
+  ...atlasBlock.slice(0, atlasBlock.indexOf("/*")).matchAll(/(--[\w-]+):\s*var\(--[\w-]+\);/g),
+].map((found) => found[1] ?? "");
+
+/** Ce que dit une propriété dans chaque règle du jeu : où, et quoi. */
+function uses(property: string): { path: string; value: string }[] {
+  return all.flatMap(({ path, body }) =>
+    [...body.matchAll(new RegExp(`(?:^|[;\\s])${property}\\s*:\\s*([^;]+);`, "g"))].map(
+      (found) => ({ path, value: (found[1] ?? "").trim() }),
+    ),
+  );
+}
+
+/**
+ * Ce que dessine le navigateur lui-même (la liste qui s'ouvre sous un choix, la case à cocher, le
+ * curseur) suit la nuit de la charte v3, jamais le thème clair d'origine (G-27, ADR 0138).
+ */
+describe("les contrôles du navigateur sont sombres (G-27)", () => {
+  it("toute la page est déclarée sombre", () => {
+    const page = all.filter((rule) => rule.selector === ":root" || rule.selector === "html");
+    expect(page.some(({ body }) => /color-scheme:\s*dark;/.test(body))).toBe(true);
+  });
+
+  it("aucune règle du jeu ne la repasse en clair", () => {
+    expect(uses("color-scheme").filter(({ value }) => value !== "dark")).toEqual([]);
+  });
+
+  it("la couleur d'une case ou d'un curseur est un jeton v3, jamais un nom de l'Atlas", () => {
+    expect(atlasNames).toContain("--ink");
+    expect(atlasNames).toContain("--prussian");
+    const accents = uses("accent-color");
+    expect(accents.length).toBeGreaterThan(0);
+    for (const { path, value } of accents) {
+      const name = /^var\((--[\w-]+)\)$/.exec(value)?.[1];
+      expect({ path, value, v3: name !== undefined && !atlasNames.includes(name) }).toEqual({
+        path,
+        value,
+        v3: true,
+      });
+    }
+  });
+});
+
 /**
  * Demande du propriétaire du 15/12/2026 (ADR 0122) : « Il y a énormément de petits décalages de
  * la barre d'outils du haut quand on change d'onglets [...] Ca doit rester fixé partout. »

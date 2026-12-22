@@ -23,8 +23,8 @@ pages la largeur de l'écran changeait selon que la page dépassait ou non.
    de la page ne change plus d'un onglet à l'autre : la barre du haut ne bouge plus.
 2. **Plus aucune place n'est gardée à la barre** (`scrollbar-gutter`) : l'océan, le voile des
    fiches et les autres calques plein écran vont d'un bord à l'autre, comme avant.
-3. Un test (`theme/scrollbar.test.ts`) vérifie les deux : la page cache sa barre, et aucune règle
-   de style ne garde de place à la barre.
+3. Un test (`theme/scrollbar.test.ts`, rangé le 22/12/2026 dans `theme/nativeControls.test.ts`)
+   vérifie les deux : la page cache sa barre, et aucune règle de style ne garde de place à la barre.
 
 ## Lecture de Claude
 

@@ -3,6 +3,9 @@
 Date : 2026-12-16 · État : accepté. Il change un contrôle : la relecture de la règle C-14
 (`scripts/regles/gardien.cjs`, `.claude/agents/chef-de-projet.md`).
 
+Remplacé en partie par l'ADR 0154 (22/12/2026) : la revue ne relit plus les trois listes
+(décision 2) ; elle revérifie les points encore ouverts, et rien d'autre de validé (décision 3).
+
 ## Contexte
 
 Le 16/12/2026, après une nuit où le gardien a relu six fois les mêmes branches, le propriétaire a

@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import type { CutBand } from "../game/cutLayout";
 import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
+import { waterToken } from "../game/tokens";
 import { LineIcon } from "./LineIcon";
 
 /**
@@ -38,7 +39,7 @@ export function CutDepth(props: {
           {props.bands.map((band) => {
             const look = {
               flexGrow: band.rTo - band.rFrom,
-              "--cut-field": `var(--cut-water-${String(band.zone)})`,
+              "--cut-field": `var(${waterToken(band.zone)})`,
             } as CSSProperties;
             const name = t(zoneNameKey(band.zone));
             return (

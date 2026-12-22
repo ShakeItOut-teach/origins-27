@@ -31,13 +31,10 @@
   text-align: center;
 }
 
-/* En haut, la terre ferme ; en bas, l'eau la plus profonde. */
-.arrival-scene.is-apex {
-  background: var(--cut-water-4);
-}
-
-.arrival-scene.is-birth {
-  background: var(--cut-water-0);
+/* L'eau de l'écran, posée par Arrival.tsx (`sceneBar`), celle que prend la barre du navigateur :
+   la terre ferme pour l'objectif, l'eau la plus profonde pour la naissance. */
+.arrival-scene {
+  background: var(--cut-field);
 }
 
 .arrival-scene.is-descent {
