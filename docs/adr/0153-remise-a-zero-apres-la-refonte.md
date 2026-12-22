@@ -9,8 +9,9 @@ et le récapitulatif ») : ici, seuls les comptes restent.
 Fichiers de la barrière touchés :
 
 - `.github/workflows/remise-a-zero.yml` (ajouté) : le bouton de la remise à zéro ;
-- `.github/workflows/ci.yml` : le travail « Base de données » lance aussi le test du bloc,
-  `supabase/tests/remise-a-zero.sql`.
+- `.github/workflows/ci.yml` : le travail « Base de données » démarre sa base avec `supabase` en
+  version exacte, `supabase@2.122.1`, la même que l'essai à blanc du flux (règle C-18). Le test
+  du bloc n'y tourne pas (point 5).
 
 ## Contexte
 
@@ -39,9 +40,10 @@ Le 22/12/2026, la question posée, mot pour mot dans ses passages cités :
 > entièrement à la moindre erreur. […] B : vous ouvrez Supabase avec votre compte et vous y
 > collez trois blocs de texte que je vous donne. […] Ce qui part : les parties, les combats et
 > les alliances ; les souvenirs de la saison d'essai : podium, Hall of Fame, Muséum, et les
-> sanctions de triche. Ce qui reste : les comptes et les connexions, ainsi que les mesures
-> d'audience. La saison neuve commencera au moment de l'effacement et durera 27 jours. […] On
-> part sur la solution A ? »
+> sanctions de triche (les sanctions repartaient déjà à zéro d'après une décision précédente).
+> Ce qui reste : les comptes et les connexions, ainsi que les mesures d'audience. La saison
+> neuve commencera au moment de l'effacement et durera 27 jours. […] On part sur la solution
+> A ? »
 
 Réponse : « A ».
 
@@ -59,12 +61,17 @@ Réponse : « A ».
    tout est annulé et la base reste telle qu'avant. Ses garde-fous :
    - il refuse de tourner s'il trouve dans `public` une table qu'il ne connaît pas (le schéma a
      changé : il faut relire le bloc) ;
-   - il abandonne si un verrou n'est pas obtenu en 15 secondes ;
+   - il abandonne s'il n'a pas obtenu tous ses verrous en 15 secondes au total : une seule
+     échéance, et avant chaque verrou `lock_timeout` reçoit ce qu'il en reste ;
    - il refuse de tourner si la base a une autre saison que la 1 : une deuxième exécution ne
      touche jamais la saison neuve ;
-   - il finit par des vérifications : les 25 tables de partie vides, aucun compte disparu, les
-     connexions gardées entières, la saison neuve présente et lue par le serveur
-     (`latestSeason`).
+   - il finit par des vérifications : les 25 tables de partie vides, aucun compte disparu, la
+     saison neuve présente et lue par le serveur (`latestSeason`). Il ne compte pas les
+     connexions (`gardiens`, `arrivees`, `abonnements_push`, `demenagements`,
+     `marques_adresse`, `debits`) : aucune clé ne mène d'une table effacée vers elles (voir « Ce
+     qui reste »), donc un tel compte ne verrait aucune perte due au bloc, alors qu'un
+     désabonnement ou un ménage validé pendant le bloc le ferait échouer et annulerait tout. Le
+     test du bloc vérifie qu'elles restent entières.
 3. **La saison neuve** est une ligne de `public.saisons` : elle commence à l'instant de
    l'effacement, avec la goutte (graine) de la saison 1, au monde 1, place 0. Sa durée de 27 jours
    vient de `data`, comme pour la saison 1 : rien de chiffré dans le bloc.
@@ -86,12 +93,17 @@ Réponse : « A ».
    - Le journal montre les comptes avant et après, et le bilan du bloc : que des nombres et la
      date de la saison neuve. Aucun secret, aucun identifiant, aucune donnée personnelle.
    - Permissions du flux : `contents: read`, rien d'autre.
-5. **Le test dans la CI normale** : `supabase/tests/remise-a-zero.sql`, lancé par le travail
-   « Base de données » de `ci.yml` à chaque demande de fusion. Il remplit chaque table de partie
-   et de compte, lance le bloc, et vérifie que les parties sont effacées, que les comptes sont
-   gardés, et qu'une deuxième exécution est refusée. Deux contre-épreuves : une table inconnue
-   arrête le bloc avant tout effacement ; un compte qui disparaît pendant le bloc l'annule en
-   entier.
+5. **Le test, dans l'essai à blanc seulement** : `supabase/tests/remise-a-zero.sql`, lancé par
+   le premier travail du flux, avant la base en ligne, et pas par la CI de chaque demande de
+   fusion. Il vérifie une opération faite une seule fois : dans la CI, la première migration qui
+   ajouterait une table à `public` le ferait échouer (garde-fou « table inconnue ») et
+   bloquerait toute mise en ligne. Il remplit chaque table de `public` et échoue s'il en manque
+   une, lance le bloc, et vérifie que les parties sont effacées, que les comptes et les tables
+   gardées sont intacts, et qu'une deuxième exécution est refusée. Ses contre-épreuves : une
+   table ou une vue matérialisée inconnue, un compte disparu, une table de partie encore pleine,
+   une saison neuve faussée. Chacune vérifie que le bloc lève son erreur ; qu'il n'ait alors
+   rien changé vient de ce qu'il est un seul `do`, lancé en une seule transaction
+   (`--single-transaction`, `supabase/operations/remise-a-zero.sh`).
 
 ## Ce qui part (25 tables)
 
@@ -122,9 +134,13 @@ compte », jamais l'inverse (relu contre chaque `references` de `supabase/migrat
 
 ## Ce qui arrive à un joueur connecté
 
-- **Pendant le bloc** (quelques secondes au plus) : ses requêtes attendent les verrous. Si le bloc
-  et une requête du jeu se bloquent l'un l'autre, PostgreSQL arrête l'un des deux : si c'est le
-  bloc, rien n'est changé et on relance le flux.
+- **Pendant le bloc** (tous ses verrous en 15 secondes au total, puis un seul `truncate`) : ses
+  requêtes attendent les verrous. Le bloc les prend dans l'ordre où le jeu prend les siens
+  (`attaques` avant `etats_joueur`, comme `regler_attaque` ; `etats_joueur` avant `ordres`, comme
+  `enregistrer`). Un cas reste : la première écriture d'une partie (`enregistrer` insère dans
+  `etats_joueur`, puis sa clé vers `saisons`, déjà verrouillée par le bloc, la fait attendre)
+  peut se bloquer avec le bloc, qui attend `etats_joueur`. PostgreSQL arrête alors l'un des deux :
+  si c'est le bloc, rien n'est changé et on relance le flux.
 - **Une requête partie juste avant** lit encore la saison 1. Comme elle est fermée, le serveur
   refuse d'y créer une partie (`closed`, `loadOrCreate` dans `packages/server/src/service.ts`) ;
   le client redemande alors l'état (`sendOrder` → `fetchState`, `packages/client/src/game/api.ts`).
@@ -132,29 +148,45 @@ compte », jamais l'inverse (relu contre chaque `references` de `supabase/migrat
 - **Son compte et sa connexion** ne bougent pas : même compte, même jeton, aucune reconnexion.
 - **Sa prochaine visite** : le serveur ne trouve plus de partie, en crée une neuve dans la saison
   neuve, avec une place dans le monde 1. Il retrouve l'arrivée (« Naître »). Les tutoriels
-  repartent de zéro, ils sont rangés par début de saison (`turnSeason`).
+  finis pendant la saison 1 reviennent, et peuvent être passés d'un coup (« J'ai déjà joué ») ;
+  ceux qu'il avait passés restent passés (`turnSeason`,
+  `packages/client/src/game/tutorialSeason.ts`, voulu par QV-19).
 - **Un onglet resté ouvert** reçoit l'état neuf du serveur à sa prochaine visite et remplace ce
   qu'il affichait (`adopt`, `packages/client/src/game/store.ts`), la partie gardée sur l'appareil
   comprise. Ce qu'il avait prévu localement disparaît.
 - **Ses notifications** prévues pour l'ancienne partie ne partiront pas ; son abonnement reste.
 - **Le Hall of Fame** peut rester affiché jusqu'à 10 minutes (mémoire de chaque instance du
   serveur, `HALL_OF_FAME_MS`), puis il se vide.
-- **Les onglets déjà vus** (`o27.onglets.v1`) et les étapes de l'arrivée déjà comptées restent
-  sur l'appareil : le client ne les oublie qu'en cas de nouvelle partie, de compte effacé ou de
-  retour par e-mail (`forgetArrival`), pas quand la saison change. Sur un appareil qui a déjà
-  joué, les onglets de la partie neuve se montrent sans l'annonce une à une (ADR 0147). Rien ne
-  casse ; la mise en scène de l'arrivée est seulement plus courte. Le corriger touche à
-  l'interface : ce n'est pas dans ce changement.
+- **Les pas de l'arrivée** repartent de zéro : « Naître » les remet à zéro (`onBorn`,
+  `packages/client/src/game/useArrival.ts`), et ils sont recomptés pour la partie neuve.
+- **Seuls les onglets déjà vus** (`o27.onglets.v1`) restent sur l'appareil : le client ne les
+  oublie qu'en cas de nouvelle partie, de compte effacé ou de retour par e-mail
+  (`forgetArrival`), pas quand la saison change. Sur un appareil qui a déjà joué, les onglets de
+  la partie neuve se montrent sans l'annonce une à une (ADR 0147). Rien ne casse ; la mise en
+  scène de l'arrivée est seulement plus courte. Le corriger touche à l'interface : ce n'est pas
+  dans ce changement.
 
 ## Ce qui n'est pas vérifié ici
 
-- Le flux n'a jamais tourné : il ne se lance que depuis `main`, à la main. Le test du bloc tourne
-  dans la CI d'une demande de fusion ; le poste de travail n'a ni Docker ni `psql`.
+- Le flux n'a jamais tourné : il ne se lance que depuis `main`, à la main. Le poste de travail
+  n'a ni Docker ni `psql`. Le test du bloc a tourné dans la CI de la demande de fusion, avec une
+  étape temporaire, retirée ensuite : elle cassait le bloc ou le test de sept façons, et chaque
+  fois le test échouait avec le message attendu. Désormais, il ne tourne que dans l'essai à
+  blanc du flux.
 - La connexion à la base en ligne par le pooler n'a jamais été essayée depuis GitHub ; la
   documentation de Supabase en donne la forme. Si elle échoue, le second travail s'arrête avant
   le bloc, sans rien changer.
-- Un verrou attendu plus de 15 secondes n'a pas de test (il en faudrait deux sessions) : c'est
-  PostgreSQL qui l'arrête, et le bloc entier est annulé.
+- Le rôle par lequel le pooler se connecte doit pouvoir vider les 25 tables (`truncate`). Le
+  propriétaire des tables, celui qui joue les migrations, le peut ; que le pooler se connecte
+  bien sous ce rôle n'a pas été vérifié en ligne. Sinon, le bloc échoue sans rien changer.
+- Des verrous attendus plus de 15 secondes au total n'ont pas de test à deux sessions : c'est
+  PostgreSQL qui arrête l'attente (`lock_timeout`), ou le bloc lui-même quand l'échéance est
+  déjà passée (vérifié par l'une des sept mutations), et le bloc entier est annulé.
+- Le garde de branche (« seulement depuis `main` ») et la phrase de confirmation arrêtent une
+  erreur, pas une copie modifiée du flux : lancée depuis une autre branche par l'API, ou poussée
+  telle quelle sur `main`, qui n'est pas protégée, une copie modifiée recevrait les mêmes
+  secrets. C'est le trou que décrit déjà `docs/regles/README.md` : protéger `main` demande une
+  décision du propriétaire (ADR 0017).
 
 ## Conséquences
 
