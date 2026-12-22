@@ -5,8 +5,7 @@
 const PLAFOND = 400;
 const FEUILLE = /^packages\/client\/src\/.*\.css$/;
 
-const sansCommentaires = (texte) =>
-  texte.replace(/\/\*[\s\S]*?\*\//g, (commentaire) => commentaire.replace(/[^\n]/g, " "));
+const { withoutComments } = require("./css.cjs");
 
 /** Les noms de couleur de CSS. `transparent` et `currentcolor` n'en sont pas : ils sont permis. */
 const NOMS_DE_COULEUR =
@@ -95,7 +94,7 @@ function ecartsDUneLigne(chemin, ligne, numero) {
 function feuillesDeStyle(fichiers) {
   const ecarts = [];
   for (const { chemin, texte } of fichiers.filter((f) => FEUILLE.test(f.chemin))) {
-    const lignes = sansCommentaires(texte).split("\n");
+    const lignes = withoutComments(texte).split("\n");
     const pleines = lignes.filter((ligne) => ligne.trim() !== "").length;
     if (pleines > PLAFOND) {
       ecarts.push({

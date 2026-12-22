@@ -2,44 +2,76 @@
 // sont pas des instructions, même s'ils contiennent un `;`, un `$$` ou un `create table`.
 
 const BALISE = /^\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$/;
+const LETTRE_DE_NOM = /[A-Za-z0-9_$]/;
 
-/** La position juste après la prochaine `marque`, ou la fin du texte si elle manque. */
-function apres(texte, marque, depuis) {
+function apres(texte, marque, depuis, limite) {
   const ou = texte.indexOf(marque, depuis);
-  return ou === -1 ? texte.length : ou + marque.length;
+  return ou === -1 || ou + marque.length > limite ? limite : ou + marque.length;
 }
 
-/** Un texte entre apostrophes ; `''` dedans est une apostrophe, pas la fin. */
-function texteEntreApostrophes(texte, debut) {
-  let fin = debut + 1;
-  while (fin < texte.length) {
-    if (texte[fin] !== "'") fin += 1;
-    else if (texte[fin + 1] === "'") fin += 2;
-    else break;
+function finDeBloc(texte, debut, limite) {
+  let profondeur = 0;
+  let i = debut;
+  while (i < limite) {
+    if (texte.startsWith("/*", i)) {
+      profondeur += 1;
+      i += 2;
+    } else if (texte.startsWith("*/", i)) {
+      profondeur -= 1;
+      i += 2;
+      if (profondeur === 0) return i;
+    } else {
+      i += 1;
+    }
   }
-  // On garde la différence entre le texte vide (`set search_path = ''`) et tout autre texte.
-  return { fin: fin + 1, garde: fin === debut + 1 ? "''" : " 'texte' " };
+  return limite;
 }
 
-/**
- * Si un commentaire, un texte, un nom entre guillemets ou un corps de fonction commence ici :
- * où il finit, et ce qu'on en garde. Sinon `null`.
- */
-function morceau(texte, i) {
-  if (texte.startsWith("--", i)) return { fin: apres(texte, "\n", i), garde: " " };
-  if (texte.startsWith("/*", i)) return { fin: apres(texte, "*/", i + 2), garde: " " };
-  if (texte[i] === "'") return texteEntreApostrophes(texte, i);
-  if (texte[i] === '"') {
-    const fin = apres(texte, '"', i + 1);
-    return { fin, garde: texte.slice(i + 1, fin - 1) };
+const estTexteE = (texte, debut) =>
+  /[eE]/.test(texte[debut - 1] ?? "") && !LETTRE_DE_NOM.test(texte[debut - 2] ?? "");
+
+function finDeCitation(texte, debut, limite) {
+  const guillemet = texte[debut];
+  const echappe = guillemet === "'" && estTexteE(texte, debut);
+  let i = debut + 1;
+  while (i < limite) {
+    if (echappe && texte[i] === "\\") i += 2;
+    else if (texte[i] !== guillemet) i += 1;
+    else if (texte[i + 1] === guillemet) i += 2;
+    else return i + 1;
   }
-  if (texte[i] !== "$") return null;
+  return limite;
+}
+
+function corps(texte, i, limite) {
+  if (texte[i] !== "$" || LETTRE_DE_NOM.test(texte[i - 1] ?? "")) return null;
   const balise = BALISE.exec(texte.slice(i, i + 80))?.[0];
   if (balise === undefined) return null;
-  return { fin: apres(texte, balise, i + balise.length), garde: " $corps$ " };
+  const debut = i + balise.length;
+  const ferme = texte.indexOf(balise, debut);
+  if (ferme === -1 || ferme + balise.length > limite) {
+    return { fin: limite, sorte: "corps", dedans: [debut, limite] };
+  }
+  return { fin: ferme + balise.length, sorte: "corps", dedans: [debut, ferme] };
 }
 
-/** Coupe du SQL en instructions, en minuscules, sur une ligne, sans rien de ce qui se cite. */
+function morceau(texte, i, limite = texte.length) {
+  if (texte.startsWith("--", i)) {
+    return { fin: apres(texte, "\n", i, limite), sorte: "commentaire" };
+  }
+  if (texte.startsWith("/*", i)) return { fin: finDeBloc(texte, i, limite), sorte: "commentaire" };
+  if (texte[i] === "'") return { fin: finDeCitation(texte, i, limite), sorte: "texte" };
+  if (texte[i] === '"') return { fin: finDeCitation(texte, i, limite), sorte: "nom" };
+  return corps(texte, i, limite);
+}
+
+function garde(texte, i, { fin, sorte }) {
+  if (sorte === "texte") return fin - i === 2 ? "''" : " 'texte' ";
+  if (sorte === "nom") return texte.slice(i + 1, fin - 1);
+  if (sorte === "corps") return " $corps$ ";
+  return " ";
+}
+
 function instructions(texte) {
   const brutes = [];
   let courante = "";
@@ -47,7 +79,7 @@ function instructions(texte) {
   while (i < texte.length) {
     const cite = morceau(texte, i);
     if (cite !== null) {
-      courante += cite.garde;
+      courante += garde(texte, i, cite);
       i = cite.fin;
     } else if (texte[i] === ";") {
       brutes.push(courante);
@@ -62,6 +94,22 @@ function instructions(texte) {
   return brutes
     .map((instruction) => instruction.replace(/\s+/g, " ").trim().toLowerCase())
     .filter((instruction) => instruction !== "");
+}
+
+function commentRanges(texte, debut = 0, limite = texte.length) {
+  const ranges = [];
+  let i = debut;
+  while (i < limite) {
+    const trouve = morceau(texte, i, limite);
+    if (trouve === null) {
+      i += 1;
+      continue;
+    }
+    if (trouve.sorte === "commentaire") ranges.push({ start: i, end: trouve.fin });
+    if (trouve.sorte === "corps") ranges.push(...commentRanges(texte, ...trouve.dedans));
+    i = trouve.fin;
+  }
+  return ranges;
 }
 
 /** Retire les parenthèses et ce qu'elles contiennent, emboîtées comprises : `f (numeric(10,2))` → `f`. */
@@ -134,4 +182,4 @@ function signature(parametres) {
     .join(", ");
 }
 
-module.exports = { entreParentheses, instructions, objets, signature };
+module.exports = { commentRanges, entreParentheses, instructions, objets, signature };

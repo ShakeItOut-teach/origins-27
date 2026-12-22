@@ -17,8 +17,15 @@ function estCommentaireDeDoc(noeud) {
   return noeud.kind >= ts.SyntaxKind.FirstJSDocNode && noeud.kind <= ts.SyntaxKind.LastJSDocNode;
 }
 
-/** Les numéros des lignes qui portent du code : ni vides, ni faites seulement de commentaires. */
-function lignesDeCode(source) {
+function commentairesAvant(source, position, trouves) {
+  const autour = [
+    ...(ts.getTrailingCommentRanges(source.text, position) ?? []),
+    ...(ts.getLeadingCommentRanges(source.text, position) ?? []),
+  ];
+  for (const r of autour) trouves.set(r.pos, { start: r.pos, end: r.end });
+}
+
+function lignesDeCode(source, commentaires) {
   const lignes = new Set();
   const ligneDe = (position) => source.getLineAndCharacterOfPosition(position).line;
   const visiter = (noeud) => {
@@ -28,6 +35,7 @@ function lignesDeCode(source) {
       enfants.forEach(visiter);
       return;
     }
+    if (noeud.kind !== ts.SyntaxKind.JsxText) commentairesAvant(source, noeud.pos, commentaires);
     if (noeud.kind === ts.SyntaxKind.EndOfFileToken) return;
     if (noeud.kind === ts.SyntaxKind.JsxText && noeud.containsOnlyTriviaWhiteSpaces) return;
     const fin = ligneDe(noeud.getEnd());
@@ -239,15 +247,22 @@ function textesEnDur(source) {
   return resultat;
 }
 
-/** Tout ce qu'on mesure d'un fichier de code, en une fois. */
+const deja = new Map();
+
 function mesurer(chemin, texte) {
+  const connu = deja.get(chemin);
+  if (connu?.texte === texte) return connu.mesure;
   const source = lire(chemin, texte);
-  const lignes = lignesDeCode(source);
-  return {
+  const commentaires = new Map();
+  const lignes = lignesDeCode(source, commentaires);
+  const mesure = {
     lignes: lignes.size,
     fonctions: fonctions(source, lignes),
     textes: /\.[jt]sx$/.test(chemin) ? textesEnDur(source) : [],
+    commentaires: [...commentaires.values()].sort((x, y) => x.start - y.start),
   };
+  deja.set(chemin, { texte, mesure });
+  return mesure;
 }
 
 module.exports = { mesurer };
