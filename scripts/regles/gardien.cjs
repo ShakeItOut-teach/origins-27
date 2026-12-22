@@ -328,9 +328,10 @@ function reporter(ancien) {
 }
 
 /**
- * Après un refus, ce que le gardien relit (ADR 0126), à partir des fichiers du changement relu
- * (`alors`), de ceux d'aujourd'hui (`aujourdhui`), de ceux dont le contenu a changé depuis la
- * relecture (`changes`) et de ceux que main a changés entre-temps (`surMain`) :
+ * Les fichiers changés depuis un commit relu en entier (ADR 0126 ; la revue ne s'en sert plus,
+ * ADR 0154), à partir des fichiers du changement relu (`alors`), de ceux d'aujourd'hui
+ * (`aujourdhui`), de ceux dont le contenu a changé depuis la relecture (`changes`) et de ceux que
+ * main a changés entre-temps (`surMain`) :
  * - `aRelire` : nouveaux dans le changement, ou au contenu différent de celui relu ;
  * - `croises` : inchangés, mais main les a changés entre-temps (leurs effets croisés) ;
  * - `sortis` : relus, mais plus dans le changement (un test retiré, un fichier rendu à main).
@@ -371,7 +372,7 @@ function depuis(relu) {
     "À relire : nouveaux, ou changés depuis (git diff <relu> HEAD -- <fichier>) :",
     ...liste(aRelire),
     "",
-    "Changés sur main entre-temps et touchés par le changement (relire leurs effets croisés) :",
+    "Changés sur main entre-temps et touchés par le changement :",
     ...liste(croises),
     "",
     "Sortis du changement depuis ta relecture (ce qu'ils couvraient l'est-il encore ?) :",

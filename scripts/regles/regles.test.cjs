@@ -570,7 +570,7 @@ test("gardien : un morceau relu, reposé ailleurs dans le même fichier, n'est p
   }
 });
 
-test("gardien depuis : après un refus, seuls les fichiers changés sont à relire (ADR 0126)", () => {
+test("gardien depuis : les fichiers changés depuis le commit relu (ADR 0126)", () => {
   const r = aRelireDepuis({
     alors: ["a.ts", "b.ts", "c.test.ts"],
     aujourdhui: ["a.ts", "b.ts", "d.ts"],
