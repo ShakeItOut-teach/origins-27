@@ -26,3 +26,23 @@ export function declared(css: string, selector: string, name: string): string | 
   }
   return null;
 }
+
+/**
+ * Les valeurs d'une propriété qui en porte plusieurs (une forme abrégée comme `padding`, ou
+ * `translate`), séparées par les blancs hors des parenthèses : `calc(1px + 2px) 0` en donne deux.
+ */
+export function spaced(value: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let current = "";
+  for (const char of value) {
+    if (char === "(") depth += 1;
+    if (char === ")") depth -= 1;
+    if (depth === 0 && /\s/.test(char)) {
+      if (current !== "") parts.push(current);
+      current = "";
+    } else current += char;
+  }
+  if (current !== "") parts.push(current);
+  return parts;
+}

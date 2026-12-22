@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { declared } from "./sheetRules";
+import { declared, spaced } from "./sheetRules";
 
 const CSS = `
 /* Un commentaire { qui } trompe */
@@ -28,5 +28,17 @@ describe("lire une feuille de style par le nom d'une propriété (C-12)", () => 
     expect(declared(CSS, ".a", "color")).toBe("red");
     expect(declared(CSS, ".b .c", "padding")).toBeNull();
     expect(declared(CSS, ".a, .b .c", "margin")).toBeNull();
+  });
+});
+
+describe("les valeurs d'une forme abrégée, séparées hors des parenthèses", () => {
+  it("un blanc dans une parenthèse ne sépare pas ; les blancs en trop ne comptent pas", () => {
+    expect(spaced("0 0 var(--x, 0px)")).toEqual(["0", "0", "var(--x, 0px)"]);
+    expect(spaced("  calc(-50% + var(--a) * 2px)   calc(var(--b) * 50%) ")).toEqual([
+      "calc(-50% + var(--a) * 2px)",
+      "calc(var(--b) * 50%)",
+    ]);
+    expect(spaced("-50% -100%")).toEqual(["-50%", "-100%"]);
+    expect(spaced("")).toEqual([]);
   });
 });

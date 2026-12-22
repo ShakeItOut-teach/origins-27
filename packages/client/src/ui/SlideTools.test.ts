@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { declared, spaced } from "../game/sheetRules";
 import { SLIDE_LOOK_DEFAULT } from "../game/slideLook";
 import type { SlidePanel } from "../game/nucleusMenu";
 import { PigmentPicker } from "./PigmentPicker";
@@ -19,35 +20,11 @@ const disk = (
 ).process.getBuiltinModule("node:fs");
 const sheet = (name: string): string =>
   disk.readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
-/** Le bloc d'une règle de la feuille, par son sélecteur exact. */
-const block = (css: string, selector: string): string =>
-  new RegExp(`(?:^|\\n)${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`).exec(
-    css,
-  )?.[1] ?? "";
-/** La valeur d'une propriété dans un bloc, lue par son nom ; `null` si le bloc ne la pose pas. */
-const property = (rules: string, name: string): string | null =>
-  new RegExp(`(?:^|[\\s;])${name}:\\s*([^;]+);`).exec(rules)?.[1]?.trim() ?? null;
-/** Les valeurs d'une forme abrégée, séparées hors des parenthèses. */
-const values = (text: string): string[] => {
-  const parts: string[] = [];
-  let depth = 0;
-  let current = "";
-  for (const char of text) {
-    if (char === "(") depth += 1;
-    if (char === ")") depth -= 1;
-    if (depth === 0 && /\s/.test(char)) {
-      if (current !== "") parts.push(current);
-      current = "";
-    } else current += char;
-  }
-  if (current !== "") parts.push(current);
-  return parts;
-};
-/** La marge du bas d'un bloc, qu'elle soit écrite seule ou dans la forme abrégée. */
-const paddingBottom = (rules: string): string | null => {
-  const alone = property(rules, "padding-bottom");
+/** La marge du bas d'une règle, qu'elle soit écrite seule ou dans la forme abrégée. */
+const paddingBottom = (css: string, selector: string): string | null => {
+  const alone = declared(css, selector, "padding-bottom");
   if (alone !== null) return alone;
-  const short = values(property(rules, "padding") ?? "");
+  const short = spaced(declared(css, selector, "padding") ?? "");
   return short[short.length >= 3 ? 2 : 0] ?? null;
 };
 
@@ -111,14 +88,14 @@ describe("les réglages de la lame", () => {
 
   it("le voile ne cache ni ne pousse la lame : transparent, au-dessus des onglets, à la couche des fiches (F-08, ADR 0149)", () => {
     const css = sheet("SlideTools.css");
-    const veil = block(css, ".veil.slide-tools-veil");
-    expect(property(veil, "background")).toBe("none");
-    expect(property(veil, "pointer-events")).toBe("none");
-    expect(paddingBottom(veil)).toBe("var(--tabs-room, 0px)");
-    expect(property(block(css, ".slide-tools-veil > *"), "pointer-events")).toBe("auto");
+    const veil = ".veil.slide-tools-veil";
+    expect(declared(css, veil, "background")).toBe("none");
+    expect(declared(css, veil, "pointer-events")).toBe("none");
+    expect(paddingBottom(css, veil)).toBe("var(--tabs-room, 0px)");
+    expect(declared(css, ".slide-tools-veil > *", "pointer-events")).toBe("auto");
     // La couche des autres fiches, celle du voile : un seul jeton (F-08).
-    const own = property(veil, "z-index");
-    const layer = own ?? property(block(sheet("../theme/app.css"), ".veil"), "z-index");
+    const own = declared(css, veil, "z-index");
+    const layer = own ?? declared(sheet("../theme/app.css"), ".veil", "z-index");
     expect(layer).toBe("var(--layer-veil)");
   });
 

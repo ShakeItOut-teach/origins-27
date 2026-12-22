@@ -14,7 +14,7 @@ import {
 } from "../game/slideLayout";
 import type { Spot } from "../game/slideLayout";
 import { translate } from "../game/text";
-import { declared } from "../game/sheetRules";
+import { declared, spaced } from "../game/sheetRules";
 
 /** Des nombres liés par +, - et * (sans parenthèse), calculés comme `calc()` le ferait. */
 function flat(text: string): number {
@@ -162,10 +162,39 @@ const MEASURED_CASES = [40, 47, 55, 82] as const;
 /*
  * Les listes de séparation sont écrites pour une case de 40 px. Plus grande, l'eau s'élargit :
  * `crowding` sépare encore juste ce qui toucherait jusqu'à 55 px, `CORE_CROWDING` à 40 px
- * seulement. Au-delà, une pastille se sépare parfois sans toucher : jamais un chevauchement.
+ * seulement. Au-delà, une pastille se sépare parfois sans toucher : jamais un chevauchement. Les
+ * voisins séparés sans toucher, mesurés à chaque taille : un changement d'une liste, dans un sens
+ * ou dans l'autre, fait échouer l'essai (dans l'un, une pastille touche ; dans l'autre, celle-ci
+ * change).
  */
-const CROWDING_EXACT_UP_TO = 55;
-const CORE_CROWDING_EXACT_UP_TO = 40;
+/** Une case, colonne puis rangée. */
+const cell = (spot: Spot): string => `${String(spot.col)},${String(spot.row)}`;
+/** La pastille d'un chantier, puis la case voisine dont la file la sépare sans la toucher. */
+const LOOSE: Readonly<Record<number, readonly string[]>> = {
+  40: [],
+  47: [],
+  55: [],
+  82: [
+    "2,0 / 0,1",
+    "3,0 / 5,1",
+    "4,5 / 5,4",
+    "4,5 / 5,5",
+    "3,5 / 5,4",
+    "3,5 / 5,5",
+    "2,5 / 0,4",
+    "2,5 / 0,5",
+    "1,5 / 0,4",
+    "1,5 / 0,5",
+  ],
+};
+/** Les cases dont la file sépare la pastille du Noyau sans la toucher. */
+const CORE_ALL = ["0,4", "5,4", "0,5", "5,5"];
+const CORE_LOOSE: Readonly<Record<number, readonly string[]>> = {
+  40: [],
+  47: CORE_ALL,
+  55: CORE_ALL,
+  82: CORE_ALL,
+};
 
 /**
  * La file sur la lame (T1-322, F-10), calculée par les formules de la feuille, pour une case de la
@@ -199,11 +228,6 @@ describe.each(MEASURED_CASES)(
       }
       return "";
     };
-    /**
-     * Une formule calculée pour une case : `%` est la case (ou la pastille, pour `translate`) ;
-     * `given` impose la valeur de variables posées par le rendu (`--edge`). `--low` et `--beside`
-     * viennent des classes que le rendu pose pour la case (`is-low`, `is-beside`).
-     */
     /** Les variables que les classes du rendu posent pour une case. */
     const placed = (spot: Spot): Readonly<Record<string, number>> => ({
       low: spot.row === SLIDE_SIZE - 1 ? 1 : 0,
@@ -216,6 +240,11 @@ describe.each(MEASURED_CASES)(
       expect(rule(".slide-organelle.is-low", "--low")).toBe("1");
       expect(rule(".slide-organelle.is-beside", "--beside")).toBe("1");
     });
+    /**
+     * Une formule calculée pour une case : `%` est la case (ou la pastille, pour `translate`) ;
+     * `given` impose la valeur de variables posées par le rendu (`--edge`). `--low` et `--beside`
+     * viennent des classes que le rendu pose pour la case (`is-low`, `is-beside`).
+     */
     const value = (
       formula: string,
       spot: Spot,
@@ -239,17 +268,10 @@ describe.each(MEASURED_CASES)(
         text.replace(/([\d.]+)%/g, (_, n: string) => String((Number(n) * percent) / 100)),
       );
     };
-    /** Les deux valeurs de `translate`, séparées hors des parenthèses. */
+    /** Les deux valeurs de `translate`, séparées hors des parenthèses (la seconde vaut 0 si absente). */
     const translateOf = (formula: string): [string, string] => {
-      let depth = 0;
-      let cut = -1;
-      for (let at = 0; at < formula.length && cut < 0; at++) {
-        const char = formula[at];
-        if (char === "(") depth += 1;
-        if (char === ")") depth -= 1;
-        if (depth === 0 && /\s/.test(char ?? "") && formula.slice(0, at).trim() !== "") cut = at;
-      }
-      return cut < 0 ? [formula, "0"] : [formula.slice(0, cut), formula.slice(cut).trim()];
+      const [x = formula, y = "0"] = spaced(formula);
+      return [x, y];
     };
     const queue = (spot: Spot, building: boolean): Box => {
       const pick = (name: string): string =>
@@ -468,16 +490,14 @@ describe.each(MEASURED_CASES)(
       }
     });
 
-    // Défini seulement aux tailles où la liste est exacte (voir CROWDING_EXACT_UP_TO).
-    if (CASE <= CROWDING_EXACT_UP_TO)
-      it("elle ne se sépare que pour un voisin dont la file la toucherait vraiment", () => {
-        for (const spot of SPOTS)
-          for (const near of crowding(spot))
-            expect(
-              apart(joined(spot).box, moved(queue(near, false), near)),
-              `${JSON.stringify(spot)} / ${JSON.stringify(near)}`,
-            ).toBeLessThan(2);
-      });
+    it("elle ne se sépare que pour un voisin dont la file la toucherait, sauf ceux mesurés plus grand", () => {
+      const loose = SPOTS.flatMap((spot) =>
+        crowding(spot)
+          .filter((near) => apart(joined(spot).box, moved(queue(near, false), near)) >= 2)
+          .map((near) => `${cell(spot)} / ${cell(near)}`),
+      );
+      expect(loose).toEqual(LOOSE[CASE]);
+    });
 
     /*
      * Le Noyau en chantier : sa pastille (le minuteur seul, ou réuni à la file) se pose sous la
@@ -522,11 +542,12 @@ describe.each(MEASURED_CASES)(
       }
     });
 
-    if (CASE <= CORE_CROWDING_EXACT_UP_TO)
-      it("la pastille du Noyau ne se sépare que pour une file qui la toucherait vraiment", () => {
-        for (const near of CORE_CROWDING)
-          expect(apart(corePill(JOINED_ROW.w), moved(queue(near, false), near))).toBeLessThan(2);
-      });
+    it("la pastille du Noyau ne se sépare que pour une file qui la toucherait, sauf celles mesurées plus grand", () => {
+      const loose = CORE_CROWDING.filter(
+        (near) => apart(corePill(JOINED_ROW.w), moved(queue(near, false), near)) >= 2,
+      ).map(cell);
+      expect(loose).toEqual(CORE_LOOSE[CASE]);
+    });
 
     /*
      * Le nom visé d'un organite de la rangée du bas, quand une pastille de chantier prend l'eau
