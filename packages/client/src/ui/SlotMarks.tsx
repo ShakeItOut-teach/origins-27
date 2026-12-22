@@ -62,7 +62,11 @@ export function SlotMarks(props: {
     left === null ? (
       false
     ) : props.joined ? (
-      <span className={`slot-mark slot-mark-joined ${prefix}-joined`} aria-hidden="true">
+      <span
+        className={`slot-mark slot-mark-joined ${prefix}-joined`}
+        aria-hidden="true"
+        data-testid="slot-joined"
+      >
         <span data-testid="slot-timer">{left}</span>
         <span className="slot-mark-dot">{translate(lang, "slide.joinedSep")}</span>
         <QueueMark
@@ -90,7 +94,11 @@ export function SlotMarks(props: {
         />
       )}
       {props.aimed && (
-        <span className={`slot-mark slot-mark-aim ${prefix}-aim`} aria-hidden="true">
+        <span
+          className={`slot-mark slot-mark-aim ${prefix}-aim`}
+          aria-hidden="true"
+          data-testid="slot-aim"
+        >
           {translate(lang, `organelle.${slot.id}.name`)}
         </span>
       )}

@@ -5,6 +5,7 @@ import { buildLeft, joinedMarks, slotSpoken, spokenLeft } from "../game/cellFact
 import { swatchColor } from "../game/pigment";
 import { useScrollHold } from "../game/scrollHold";
 import type { DragHandlers } from "../game/useSlideDrag";
+import { flagLook } from "../game/flagLook";
 import { gravureUrl } from "../game/slideGravure";
 import { ARROW_KEYS, SLIDE_SIZE, isBeside } from "../game/slideLayout";
 import type { Spot } from "../game/slideLayout";
@@ -78,6 +79,13 @@ export function SlideOrganelle(props: Props) {
   const ref = useScrollHold(props.lifting);
   const left = buildLeft(lang, slot, props.now, props.timers);
   const joined = joinedMarks(left, slot.queued, props.joined);
+  // Sa place, dite à la feuille par ses classes et aux essais par ses attributs (F-22).
+  const place = flagLook({
+    low: props.spot.row === SLIDE_SIZE - 1,
+    beside: isBeside(props.spot),
+    joined,
+    edge: props.edge,
+  });
   const looks = [
     "slide-organelle",
     slot.looks,
@@ -85,10 +93,7 @@ export function SlideOrganelle(props: Props) {
     drag === null ? "" : "is-dragged",
     wash === undefined ? "" : "is-washed",
     props.aimed ? "slot-aimed signature-ring" : "",
-    props.spot.row === SLIDE_SIZE - 1 ? "is-low" : "",
-    isBeside(props.spot) ? "is-beside" : "",
-    joined ? "is-joined" : "",
-    props.edge ? "is-edge" : "",
+    place.className,
   ].filter((look) => look !== "");
   return (
     <button
@@ -100,15 +105,17 @@ export function SlideOrganelle(props: Props) {
       aria-pressed={props.picked ? true : undefined}
       aria-keyshortcuts={props.movable ? ARROW_KEYS : undefined}
       data-testid={`slot-${slot.id}`}
+      data-aimed={props.aimed ? "true" : undefined}
+      {...place.data}
       onClick={props.onClick}
       onKeyDown={props.onKeyDown}
       {...props.handlers}
     >
       <span className="slide-disc" aria-hidden="true">
-        <span className="slide-float">
+        <span className="slide-float" data-testid="slide-float">
           <img className="slide-gravure" src={gravureUrl(slot.id)} alt="" draggable={false} />
-          {wash !== undefined && <span className="slide-wash" />}
-          {progress !== null && <span className="slide-ink" />}
+          {wash !== undefined && <span className="slide-wash" data-testid="slide-wash" />}
+          {progress !== null && <span className="slide-ink" data-testid="slide-ink" />}
         </span>
       </span>
       <SlotMarks

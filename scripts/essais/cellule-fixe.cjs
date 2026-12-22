@@ -11,7 +11,9 @@
 // - la page ne défile pas, même d'un pixel (hauteur à défiler <= hauteur visible) ;
 // - une note du moment est montrée (la vraie, ou une note de la même sorte posée par l'essai) et
 //   ne cache ni le noyau ni la barre des onglets ;
-// - la lame, sa légende et le « ? » restent entiers à l'écran, au-dessus de la barre des onglets.
+// - la lame, sa légende et le « ? » restent entiers à l'écran, au-dessus de la barre des onglets ;
+// - les couleurs ouvertes (une fiche par-dessus le bas de l'écran, ADR 0152, décision 16), la lame
+//   garde sa place et sa taille, au demi-pixel près.
 const fs = require("node:fs");
 const path = require("node:path");
 const { open, sleep } = require("../video/navigateur.cjs");
@@ -30,8 +32,17 @@ const SIZES = [
 // Le palier 0, le palier des alliances (la note « Vous êtes recruté »), le dernier palier.
 const TIERS = [0, 9, 12];
 // `riche` : assez de ressources pour que le prochain pas se montre ; `legende` : le « ? » ouvert ;
-// `tableau` : la vue en tableau ; `menu` : le menu du noyau ouvert.
-const VARIANTS = ["repos", "riche", "legende", "tableau", "menu"];
+// `tableau` : la vue en tableau ; `menu` : le menu du noyau ouvert ; `couleurs` : la fiche des
+// couleurs ouverte depuis ce menu.
+const VARIANTS = ["repos", "riche", "legende", "tableau", "menu", "couleurs"];
+
+/** La boîte de la lame à l'écran, ou null si elle n'y est pas. */
+const slideBox = `(() => {
+  const found = document.querySelector(".slide:not(.is-away) .slide-field");
+  if (!found) return null;
+  const { top, left, width, height } = found.getBoundingClientRect();
+  return { top, left, width, height };
+})()`;
 
 /**
  * Avant chaque page : une partie neuve, puis le palier et les réglages voulus, avant le jeu.
@@ -174,11 +185,21 @@ async function oneCase(browser, [width, height], tier, variant) {
       legendTapped = await page.tap('[data-testid="cell-legend"] .legend-button');
       await sleep(300);
     }
-    if (variant === "menu") {
+    const before = await page.evaluate(slideBox);
+    if (variant === "menu" || variant === "couleurs") {
       await page.evaluate(`document.querySelector('.slide [aria-haspopup="menu"]')
         ?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))`);
       await sleep(400);
     }
+    let sheetOpen = true;
+    if (variant === "couleurs") {
+      await page.tap('[data-testid="nucleus-menu-colors"]');
+      await sleep(1200);
+      sheetOpen = await page.evaluate(
+        `document.querySelector('[data-testid="slide-tools"]') !== null`,
+      );
+    }
+    const after = await page.evaluate(slideBox);
     const seen = await page.evaluate(measure);
     const name = `${String(width)}x${String(height)}-palier${String(tier)}-${variant}`;
     if (OUT !== null) fs.writeFileSync(path.join(OUT, `${name}.jpg`), await page.shot(88));
@@ -193,6 +214,13 @@ async function oneCase(browser, [width, height], tier, variant) {
     if (seen.nucleusHidden) failures.push("une note cache le noyau");
     if (seen.overTabs) failures.push("une note cache la barre des onglets");
     if (!legendTapped) failures.push("le « ? » de la légende est absent : rien à ouvrir");
+    if (!sheetOpen) failures.push("la fiche des couleurs ne s'est pas ouverte");
+    const moved =
+      before !== null &&
+      after !== null &&
+      ["top", "left", "width", "height"].some((side) => Math.abs(before[side] - after[side]) > 0.5);
+    if (moved)
+      failures.push(`la lame a bougé (${JSON.stringify(before)} → ${JSON.stringify(after)})`);
     for (const [part, needed] of Object.entries(expected(tier, variant))) {
       if (seen[part] === false) failures.push(`${part} : coupé par le bas de l'écran`);
       if (needed && seen[part] === null) failures.push(`${part} : absent de la page`);

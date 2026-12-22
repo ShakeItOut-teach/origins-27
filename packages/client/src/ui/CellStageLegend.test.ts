@@ -29,7 +29,7 @@ describe("la légende de la Cellule et son « ? » (ADR 0149, G-60)", () => {
         children: createElement("section", { className: "lens lens-cell" }),
       }),
     );
-    const foot = markup.indexOf('<div class="cell-foot">');
+    const foot = markup.indexOf('data-testid="cell-foot"');
     const legend = markup.indexOf('data-testid="cell-legend"');
     expect(foot).toBeGreaterThan(-1);
     expect(legend).toBeGreaterThan(foot);
@@ -38,6 +38,6 @@ describe("la légende de la Cellule et son « ? » (ADR 0149, G-60)", () => {
     const opened = (between.match(/<div/g) ?? []).length;
     const closed = (between.match(/<\/div>/g) ?? []).length;
     expect(opened - closed).toBeGreaterThan(0);
-    expect(markup.indexOf('class="cell-more"', foot)).toBeGreaterThan(legend);
+    expect(markup.indexOf('data-testid="cell-more"', foot)).toBeGreaterThan(legend);
   });
 });

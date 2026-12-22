@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
+import { flagLook } from "../game/flagLook";
 import { noteGesture } from "../game/gestures";
 import {
   menuChoice,
@@ -46,7 +47,9 @@ function Caption({ text, scale }: { readonly text: string; readonly scale: strin
   return (
     <p className="lens-caption" data-testid="cell-caption">
       {before}
-      <span className="cell-scale">{scale}</span>
+      <span className="cell-scale" data-testid="cell-scale">
+        {scale}
+      </span>
       {after}
     </p>
   );
@@ -98,12 +101,17 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
     setPanel(choice.panel);
   };
   // La phrase de l'appui long se pose sur la lame, sans prendre de place (ADR 0152).
+  const away = flagLook({ away: !shown });
   const tipShown = parts.slide && isVisible(ARRANGE_OPENS_WITH, state.tier) && tipPending(tip);
   return (
     <NucleusMenuContext value={openMenu}>
       <NucleusMenuShown value={menu !== null}>
         <AimedSlot value={step?.id ?? null}>
-          <div className={shown ? "cell-stage" : "cell-stage is-away"}>
+          <div
+            className={`cell-stage ${away.className}`.trim()}
+            data-testid="cell-stage"
+            {...away.data}
+          >
             <Slide
               state={state}
               lang={lang}
@@ -151,13 +159,13 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
                 )}
                 {/* La légende et son « ? », sur une seule ligne ; l'échelle quitte la cellule pour la
                 légende (ADR 0150, 0151, 0149). */}
-                <div className="cell-foot">
+                <div className="cell-foot" data-testid="cell-foot">
                   {!parts.table && <Caption text={t("slide.caption")} scale={t("slide.scale")} />}
                   {isVisible("buildSlots", state.tier) && (
                     <CellLegend state={state} lang={lang} table={parts.table} />
                   )}
                 </div>
-                <div className="cell-more">
+                <div className="cell-more" data-testid="cell-more">
                   <NextStep step={step} lang={lang} onOpen={onOpen} Glyph={OrganelleGlyph} />
                   <BuildQueue state={state} lang={lang} onUnqueue={onUnqueue} />
                 </div>

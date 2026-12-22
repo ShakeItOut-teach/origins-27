@@ -33,6 +33,18 @@ export type Layout = Readonly<Partial<Record<OrganelleId, number>>>;
 /** Les organites qui se déplacent : tous, sauf le Noyau, qui reste au cœur de la cellule. */
 export type Movable = (typeof RING_ORDER)[number];
 
+/*
+ * La taille pour laquelle valent les listes qui suivent (`crowding`, `edgeSpot`, `CORE_CROWDING`) :
+ * les pastilles gardent leur taille en pixels, la case suit l'écran. Elles sont écrites pour une
+ * case de 40 px, celle des essais, et prouvées sans chevauchement de 40 à 82 px (47 px au
+ * téléphone de 375 × 812, 55 px à l'ordinateur de 1280 × 800, 82 px à la tablette ; ui/SlideSheet.test.ts,
+ * mesuré le 22/12/2026). Plus grande que 40 px, l'eau s'élargit : `crowding` ne sépare que ce qui
+ * toucherait jusqu'à 55 px, `CORE_CROWDING` à 40 px seulement ; au-delà, une pastille se sépare
+ * parfois sans toucher, jamais l'inverse. Sous 40 px (31 px au téléphone de 375 × 667 au palier
+ * 9), les pastilles de la lame se touchent, avec ou sans ces listes : un problème ouvert (ADR 0152,
+ * décision 15). Pour qu'elles suivent la taille, `crowding` devrait recevoir la taille mesurée.
+ */
+
 const isCorner = (spot: Spot): boolean =>
   (spot.col === 0 || spot.col === SLIDE_SIZE - 1) &&
   (spot.row === 0 || spot.row === SLIDE_SIZE - 1);

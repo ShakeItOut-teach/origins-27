@@ -48,6 +48,7 @@ export function CellSlots({ state, lang, onPick }: Props) {
         style={SLOT_POSITION[slot.id]}
         aria-label={slotSpoken(lang, slot, spokenLeft(lang, slot, state.now, timers))}
         data-testid={`slot-${slot.id}`}
+        data-aimed={aimed ? "true" : undefined}
         {...trigger}
         {...hold}
         onClick={() => {

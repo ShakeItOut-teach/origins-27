@@ -152,8 +152,8 @@
   --edge: 1;
 }
 
-/* Le minuteur, en pastille fine : sur une case de la lame (40 px au téléphone), il tient sous la
-   file. */
+/* Le minuteur, en pastille fine : sur une case de 40 px, celle des essais (47 px au téléphone de
+   375 × 812 pendant un chantier, ADR 0152), il tient sous la file. */
 .slide-timer {
   bottom: calc(-1 * var(--side-shift) - var(--top-corner) * var(--space-3));
   left: calc(
@@ -278,8 +278,7 @@
 /*
  * Une pastille réunie se pose sous la rangée du haut, au-dessus de celle du bas : le nom d'un
  * organite visé sur la même rangée, le sien ou celui d'un voisin, passe au-delà d'elle, et ne la
- * couvre pas (F-10). La pastille du Noyau en chantier se pose dans cette même bande, au-dessus de
- * la rangée du bas (ui/CellSlots.css).
+ * couvre pas (F-10).
  */
 .slide:has(.slide-organelle.is-joined:not(.is-low, .is-beside))
   .slide-organelle:not(.is-low, .is-beside)
@@ -287,11 +286,20 @@
   top: calc(100% + var(--space-6) + var(--space-1));
 }
 
-.slide:has(.slide-organelle.is-low.is-joined:not(.is-beside), .cell-core-timer, .cell-core-joined)
-  .slide-organelle.is-low
-  .slide-aim {
+.slide:has(.slide-organelle.is-low.is-joined:not(.is-beside)) .slide-organelle.is-low .slide-aim {
   top: auto;
   bottom: calc(100% + var(--space-6) + var(--space-1));
+}
+
+/*
+ * Le Noyau en chantier : sa pastille (ui/CellSlots.css), la file d'un coin du bas et le bas de la
+ * membrane se partagent l'eau au-dessus de la rangée du bas ; le nom visé d'un organite de cette
+ * rangée n'y tient pas sans couvrir l'un d'eux (T1-322, F-10, F-14). Il passe sous sa case, sur le
+ * bord de la lame, au-dessus de la légende.
+ */
+.slide:has(.cell-core-timer, .cell-core-joined) .slide-organelle.is-low .slide-aim {
+  top: calc(100% + var(--space-1));
+  bottom: auto;
 }
 
 /* Choisi pour sa couleur, ou soulevé : un seul anneau, à l'accent (G-07, G-46 ; ADR 0151). */

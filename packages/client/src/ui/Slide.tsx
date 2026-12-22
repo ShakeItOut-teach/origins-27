@@ -14,6 +14,7 @@ import { translate } from "../game/text";
 import { MARK_SELECTORS } from "../game/tutorialMarks";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
+import { flagLook } from "../game/flagLook";
 import { noteGesture } from "../game/gestures";
 import type { SlideLook } from "../game/slideLook";
 import { useSlideDrag } from "../game/useSlideDrag";
@@ -35,7 +36,7 @@ interface Props {
   /** Les choix du joueur pour sa lame, gardés sur l'appareil. */
   readonly look: SlideLook;
   readonly onLook: (next: SlideLook) => void;
-  /** Le réglage ouvert depuis le menu du noyau, sous la lame, ou `null`. */
+  /** Le réglage ouvert depuis le menu du noyau, dans une fiche par-dessus le bas de l'écran (ADR 0152, décision 16), ou `null`. */
   readonly panel: SlidePanel | null;
   readonly onPanel: (panel: SlidePanel | null) => void;
   /** L'organite visé par le prochain pas, calculé une fois par la Cellule (F-16), ou `null`. */
@@ -57,7 +58,7 @@ const onRing = (slot: SlotLook): slot is SlotLook & { readonly id: Movable } =>
  * ses organites détourés autour ; dessus, le nom latin de l'espèce et la zone. Elle est là dès le premier
  * toucher ; les organites la rejoignent à leur palier. Un appui long
  * soulève un organite, qu'on glisse (il s'aimante à la grille, jamais par-dessus un autre) ; au
- * clavier, les flèches le déplacent (ADR 0150). Les couleurs et le fond se règlent sous la lame,
+ * clavier, les flèches le déplacent (ADR 0150). Les couleurs et le fond se règlent dans une fiche par-dessus le bas de l'écran (ADR 0152, décision 16),
  * ouverts depuis le menu du noyau.
  */
 export function Slide(props: Props) {
@@ -98,13 +99,20 @@ export function Slide(props: Props) {
   // Le réglage des couleurs fermé, l'organite choisi est lâché.
   if (!choosing && picked !== null) setPicked(null);
   const zone = translate(lang, zoneNameKey(state.zone));
+  const here = flagLook({ here: shown });
+  const away = flagLook({ away: !shown });
   // La lame prend la place qui reste sur la page de la Cellule, carrée (ADR 0149) ; ses réglages
   // s'ouvrent par-dessus le bas de l'écran, sans la pousser (ADR 0152, décision 16).
   return (
     <>
-      <div className={`slide-room${shown ? " is-here" : ""}`}>
+      <div
+        className={`slide-room ${here.className}`.trim()}
+        data-testid="slide-room"
+        {...here.data}
+      >
         <section
-          className={`slide${shown ? "" : " is-away"}`}
+          className={`slide ${away.className}`.trim()}
+          {...away.data}
           style={stainOf(look.stain)}
           aria-label={t("slide.label")}
           data-testid="slide"

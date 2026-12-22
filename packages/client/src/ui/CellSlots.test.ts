@@ -53,9 +53,7 @@ describe("le Noyau, au cœur de la cellule", () => {
       organelles: { ...createPlayer(3, 0, NOW).organelles, nucleus: 3 },
     });
     const markup = core(state, false);
-    expect(markup).toMatch(
-      /class="[^"]*cell-core-level" aria-hidden="true" data-testid="nucleus-level">3</,
-    );
+    expect(markup).toMatch(/data-testid="nucleus-level">3</);
     expect(markup).toContain('aria-haspopup="menu"');
     expect(markup).toContain('aria-expanded="false"');
     expect(markup).toContain('aria-keyshortcuts="Shift+F10"');
@@ -69,9 +67,9 @@ describe("le Noyau, au cœur de la cellule", () => {
       buildQueue: [{ organelle: "nucleus", toLevel: 5, paid: { sugar: 0, bricks: 0 } }],
     });
     const markup = core(state);
-    expect(markup).toMatch(/class="[^"]*cell-core-queued"[^>]*>.*data-icon="queue".*<\/svg>1</);
+    expect(markup).toMatch(/data-testid="slot-queue-nucleus">.*data-icon="queue".*<\/svg>1</);
     expect(markup).toContain('aria-label="Noyau, niveau 3, 1 en file"');
-    expect(core(player(slots))).not.toContain("cell-core-queued");
+    expect(core(player(slots))).not.toContain("slot-queue-");
   });
 
   it("en chantier : son niveau reste visible à côté du minuteur (G-06, G-07)", () => {
@@ -83,9 +81,8 @@ describe("le Noyau, au cœur de la cellule", () => {
     // Le niveau au milieu du médaillon, le minuteur à part, sous la cellule (ui/CellSlots.css) :
     // aucun ne couvre l'autre, ni le cœur du dessin (propriétaire, 21/12/2026, « Oui »).
     expect(markup).toMatch(
-      /<button[^>]*><span[^>]*data-testid="nucleus-level">3<\/span><span class="slot-mark cell-core-timer"/,
+      /<button[^>]*><span[^>]*data-testid="nucleus-level">3<\/span><span[^>]*data-testid="slot-timer"/,
     );
-    expect(markup).not.toContain("slot-build");
   });
 
   it("en chantier avec une file : le minuteur et la file ne font qu'une pastille, à côté du niveau (ADR 0152, décision 15)", () => {
@@ -97,11 +94,13 @@ describe("le Noyau, au cœur de la cellule", () => {
     });
     const markup = core(state);
     expect(markup).toMatch(
-      /<button[^>]*><span[^>]*data-testid="nucleus-level">3<\/span><span class="slot-mark slot-mark-joined cell-core-joined"[^>]*><span data-testid="slot-timer">[^<]+<\/span><span class="slot-mark-dot">·<\/span><span class="slot-mark-in-queue"[^>]*><svg[^>]*data-icon="queue"[\s\S]*?<\/svg>1<\/span><\/span>/,
+      /<button[^>]*><span[^>]*data-testid="nucleus-level">3<\/span><span[^>]*data-testid="slot-joined"><span data-testid="slot-timer">[^<]+<\/span><span[^>]*>·<\/span><span[^>]*data-testid="slot-queue-nucleus"><svg[^>]*data-icon="queue"[\s\S]*?<\/svg>1<\/span><\/span>/,
     );
-    expect(markup).not.toContain("cell-core-queued");
+    // La file n'a pas de seconde pastille.
+    expect(markup.match(/data-testid="slot-queue-nucleus"/g)).toHaveLength(1);
     expect(markup).toMatch(/aria-label="Noyau, niveau 3, fini dans [^"]+, 1 en file"/);
-    // Une file attend dans un coin du bas de la lame, là où la pastille se poserait : elle se
+    // Une file attend dans la dernière case d'une colonne de côté ou un coin du bas de la lame,
+    // là où la pastille se poserait : elle se
     // sépare, le minuteur sous la cellule, la file au-dessus du Noyau (ui/Slide.tsx).
     const apart = renderToStaticMarkup(
       createElement(
@@ -110,9 +109,9 @@ describe("le Noyau, au cœur de la cellule", () => {
         createElement(CellSlots, { state, lang: "fr", onPick: noop }),
       ),
     );
-    expect(apart).toContain("cell-core-timer");
-    expect(apart).toContain("cell-core-queued");
-    expect(apart).not.toContain("cell-core-joined");
+    expect(apart).toContain('data-testid="slot-timer"');
+    expect(apart).toContain('data-testid="slot-queue-nucleus"');
+    expect(apart).not.toContain("slot-joined");
   });
 
   it("avant les organites, pas de noyau à toucher", () => {
@@ -133,14 +132,12 @@ describe("le Noyau, au cœur de la cellule", () => {
     // Le Noyau est le plus bas : le prochain pas le vise.
     const capped = level(1, 3);
     expect(nextStep(capped)?.id).toBe("nucleus");
-    expect(core(capped)).toMatch(/class="cell-core[^"]*slot-aimed/);
-    expect(core(capped)).toMatch(
-      /<span class="[^"]*cell-core-aim" aria-hidden="true">Noyau<\/span>/,
-    );
+    expect(core(capped)).toMatch(/data-testid="slot-nucleus" data-aimed="true"/);
+    expect(core(capped)).toMatch(/<span[^>]*data-testid="slot-aim">Noyau<\/span>/);
     // Un organite plus bas passe d'abord : le Noyau n'est pas visé.
     const low = level(3, 1);
     expect(nextStep(low)?.id).not.toBe("nucleus");
-    expect(core(low)).not.toContain("slot-aimed");
-    expect(core(low)).not.toContain("cell-core-aim");
+    expect(core(low)).not.toContain("data-aimed");
+    expect(core(low)).not.toContain("slot-aim");
   });
 });

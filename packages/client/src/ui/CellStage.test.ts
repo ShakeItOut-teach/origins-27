@@ -5,6 +5,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SLIDE_TIP_KEY } from "../game/slideLook";
+import { declared } from "../game/sheetRules";
 import { CellStage } from "./CellStage";
 import { MomentNotes } from "./MomentNotes";
 import type { Moments } from "./MomentNotes";
@@ -62,21 +63,21 @@ function rule(text: string, selector: string): string {
 describe("la page de la Cellule tient dans l'écran, à tout palier (ADR 0149)", () => {
   it("la page de la Cellule a la hauteur de l'écran, sans couper ce qui dépasse", () => {
     const sheet = file("./CellStage.css");
-    const page = rule(sheet, ".page:has(> .cell-stage:not(.is-away))");
-    expect(page).toMatch(/height:\s*100dvh;/);
+    const page = declared(sheet, ".page:has(> .cell-stage:not(.is-away))", "height");
+    expect(page).toBe("100dvh");
     // Tout tient : rien n'est caché pour faire croire que ça tient.
     expect(sheet).not.toMatch(/overflow(-y)?:\s*(hidden|clip)/);
   });
 
   it("la lame prend la place qui reste : le plus petit de la largeur et de la hauteur, carrée", () => {
     const sheet = file("./Slide.css");
-    expect(rule(sheet, ".slide-room.is-here")).toMatch(/container-type:\s*size;/);
-    expect(rule(sheet, ".slide-room.is-here .slide")).toMatch(
-      /width:\s*min\(100cqw,\s*100cqh - var\(--slide-top\)\);/,
+    expect(declared(sheet, ".slide-room.is-here", "container-type")).toBe("size");
+    expect(declared(sheet, ".slide-room.is-here .slide", "width")).toBe(
+      "min(100cqw, 100cqh - var(--slide-top))",
     );
-    expect(rule(sheet, ".slide-field")).toMatch(/aspect-ratio:\s*1;/);
+    expect(declared(sheet, ".slide-field", "aspect-ratio")).toBe("1");
     // Plus de largeur écrite en dur pour la lame, et rien de coupé autour d'elle.
-    expect(rule(sheet, ".slide")).not.toMatch(/\d+px\)/);
+    expect(declared(sheet, ".slide", "width") ?? "").not.toMatch(/\d+px/);
     for (const selector of [
       ".slide",
       ".slide-room.is-here",
@@ -89,37 +90,36 @@ describe("la page de la Cellule tient dans l'écran, à tout palier (ADR 0149)",
 
   it("la page s'assemble dans un seul conteneur ; la légende et son « ? » sur une ligne", () => {
     const markup = stage(player(4));
-    expect(markup.startsWith('<div class="cell-stage">')).toBe(true);
-    expect(markup).toContain(
-      '<div class="cell-foot"><p class="lens-caption" data-testid="cell-caption">',
-    );
+    expect(markup).toMatch(/^<div[^>]*data-testid="cell-stage">/);
+    expect(markup).toMatch(/<div[^>]*data-testid="cell-foot"><p[^>]*data-testid="cell-caption">/);
     // Le « ? » se charge à la demande (SlideParts) : CellStageLegend.test le voit rangé dans la ligne.
-    expect(markup).toContain('class="slide-room is-here"');
+    expect(markup).toMatch(/data-testid="slide-room" data-here="true"/);
   });
 
   it("ailleurs que sur la Cellule, le conteneur et la lame ne prennent aucune place", () => {
     const markup = stage(player(2), false);
-    expect(markup.startsWith('<div class="cell-stage is-away">')).toBe(true);
-    expect(markup).toContain('class="slide-room"');
+    expect(markup).toMatch(/^<div[^>]*data-testid="cell-stage" data-away="true">/);
+    expect(markup).toMatch(/data-testid="slide-room">/);
     expect(markup).not.toContain("cell-foot");
     const sheet = file("./CellStage.css");
-    expect(rule(sheet, ".cell-stage.is-away")).toMatch(/display:\s*contents;/);
-    expect(rule(file("./Slide.css"), ".slide-room")).toMatch(/display:\s*contents;/);
+    expect(declared(sheet, ".cell-stage.is-away", "display")).toBe("contents");
+    expect(declared(file("./Slide.css"), ".slide-room", "display")).toBe("contents");
   });
 
   it("les notes du moment flottent sur la Cellule au téléphone : elles ne poussent pas la page", () => {
     const sheet = file("./Notes.css");
-    const notes = rule(sheet, ".page:has(> .cell-stage:not(.is-away)) .notes");
-    expect(notes).toMatch(/position:\s*fixed;/);
+    const notes = (name: string): string | null =>
+      declared(sheet, ".page:has(> .cell-stage:not(.is-away)) .notes", name);
+    expect(notes("position")).toBe("fixed");
     // Sous l'en-tête, jamais dessus.
-    expect(notes).toMatch(/top:\s*calc\(var\(--counters-room\) \+ var\(--space-2\)\);/);
+    expect(notes("top")).toBe("calc(var(--counters-room) + var(--space-2))");
     // Bornées au quart de l'écran : elles ne descendent jamais jusqu'au noyau, au milieu de la
     // lame, ni jusqu'à la barre des onglets.
-    expect(notes).toMatch(/max-height:\s*25dvh;/);
+    expect(notes("max-height")).toBe("25dvh");
     // La bulle d'un repère ouverte prend leur place sous l'en-tête : elles descendent alors
     // au-dessus de la barre des onglets, jamais dessus.
-    const low = rule(sheet, ".page:has(> .cell-stage:not(.is-away)):has(.info-rail-pop) .notes");
-    expect(low).toMatch(/bottom:\s*calc\(var\(--tabs-room\) \+ var\(--space-2\)\);/);
+    const low = ".page:has(> .cell-stage:not(.is-away)):has(.info-rail-pop) .notes";
+    expect(declared(sheet, low, "bottom")).toBe("calc(var(--tabs-room) + var(--space-2))");
   });
 
   it("chaque note du moment est rangée dans le conteneur des notes", () => {
@@ -187,10 +187,7 @@ describe("la phrase de l'appui long (propriétaire, 21/12/2026, ADR 0152)", () =
     vi.stubGlobal("window", { localStorage: device() });
     const markup = stage(player(4));
     // Dans l'en-tête de la lame, posée dessus : rien sous la lame.
-    expect(markup).toMatch(
-      /<header class="slide-head">[\s\S]*<p class="slide-tip" data-testid="slide-tip">Gardez le doigt/,
-    );
-    expect(markup).not.toContain("cell-tip");
+    expect(markup).toMatch(/<header[^>]*>[\s\S]*<p[^>]*data-testid="slide-tip">Gardez le doigt/);
   });
 
   it("après un seul appui long, sur un organite ou sur le noyau, elle ne revient plus", () => {
@@ -204,10 +201,8 @@ describe("la phrase de l'appui long (propriétaire, 21/12/2026, ADR 0152)", () =
   });
 
   it("elle flotte sur l'en-tête : la lame ne change pas de taille quand elle part", () => {
-    const tip = rule(file("./Slide.css"), ".slide-tip");
-    expect(tip).toMatch(/position:\s*absolute;/);
-    expect(tip).toMatch(/box-shadow:\s*var\(--float\);/);
-    // La place de la lame ne compte plus la phrase.
-    expect(file("./CellStage.css")).not.toMatch(/\.cell-tip/);
+    // Sortie du flux, la phrase ne compte pas dans la place de la lame.
+    expect(declared(file("./Slide.css"), ".slide-tip", "position")).toBe("absolute");
+    expect(declared(file("./Slide.css"), ".slide-tip", "box-shadow")).toBe("var(--float)");
   });
 });
