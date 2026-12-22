@@ -148,3 +148,26 @@ font 17,7 % du périmètre : c'est le « 18 % du volume » annoncé au propriét
   du registre se gênent à la fusion.
 - Un « pourquoi » qui n'est écrit nulle part est perdu : le nettoyage (étape 3) déplace dans un
   ADR ou une spécification ce qui n'y est pas encore, avant de supprimer.
+
+## L'historique de la branche reste tel quel (point T2-6)
+
+Deux commits de la branche mêlent un remaniement et un changement de comportement, contre la
+règle C-13 (« Un remaniement et un changement de comportement ne voyagent pas dans le même
+commit ») :
+
+- `41d1cb5d` : la recherche des ADR nouveaux sortie de `index.cjs` vers `depot.cjs`
+  (`textesDesAdrsNouveaux`) et le test « nommé en entier » mis en commun (`nommeEnEntier`), avec
+  la porte de la dette restreinte au contrôle neuf et au compte de `main` ;
+- `87570b67` : les lecteurs de SQL, de CSS et de TypeScript mis en commun (`sql.cjs`, `css.cjs`,
+  `mesures.cjs`) et les identifiants renommés en anglais, avec les textes `E'…'` et les
+  commentaires imbriqués lus juste, la consigne `/// <reference />` restreinte et l'écart qui
+  pointe la ligne ajoutée.
+
+La question posée au propriétaire, mot pour mot : « Pour la règle : certaines étapes enregistrées
+mêlent rangement et corrections, le résultat final est juste. Je les garde telles quelles, comme
+pour l'icône ? »
+
+Sa réponse, le 23/12/2026, mot pour mot : « Oui garde-les et mets la règle en ligne ».
+
+L'historique reste tel quel. **C'est un écart à C-13, accepté pour ces deux commits seulement** ;
+la règle ne change pas pour les suivants.
