@@ -70,9 +70,10 @@ le 22/12/2026 :
    test échoue : on relance le script, et la réserve change de nom (décision 7).
 7. **La réserve de l'appareil change de nom** : `CACHE` passe de `o27-v2` à `o27-v3` dans
    `packages/client/public/sw.js`. Sinon, un téléphone qui a déjà le jeu garderait l'ancienne
-   icône, puisque `/icons/` vient de la réserve. À l'activation, la page et le code gardés passent
-   dans la nouvelle réserve, sans les icônes : le jeu s'ouvre encore sans réseau
-   (`src/serviceWorker.test.ts`). Le test des icônes note l'empreinte des icônes publiées avec
+   icône, puisque `/icons/` vient de la réserve. À l'activation, la page gardée et les fichiers de
+   `/assets/` qu'elle cite, de proche en proche, passent dans la nouvelle réserve ; ni les
+   icônes, ni le code des versions passées, ni une page gardée sous `/assets/` : le jeu s'ouvre
+   encore sans réseau (`src/serviceWorker.test.ts`). Le test des icônes note l'empreinte des icônes publiées avec
    leur nom de réserve, et refuse une icône changée sous un nom déjà pris. Une icône déjà posée
    sur l'écran d'accueil ne change pas pour autant : sur iPhone, elle reste l'ancienne jusqu'à ce
    que le joueur réinstalle le jeu ; sur Android, le navigateur la remet à jour à son rythme.

@@ -1,7 +1,8 @@
 // Le petit programme qui garde le jeu en réserve (`public/sw.js`, ADR 0013) : quand la réserve
-// change de nom (une icône refaite, ADR 0155), le jeu gardé sur l'appareil reste, pour s'ouvrir
-// sans réseau ; seules les anciennes icônes partent. Le programme tourne ici dans un faux
-// navigateur : ses réserves sont des tableaux, et le réseau est coupé.
+// change de nom (une icône refaite, ADR 0155), la page gardée et les fichiers de /assets/ qu'elle
+// cite passent dans la nouvelle réserve, pour que le jeu s'ouvre sans réseau ; le reste part.
+// Le programme tourne ici dans un faux navigateur : ses réserves sont des tableaux, et le réseau
+// est coupé.
 import { describe, expect, it } from "vitest";
 
 const node = (
@@ -21,9 +22,30 @@ const ORIGIN = "https://origins27.com";
 /** Le nom de la réserve, tel qu'il est écrit dans `sw.js`. */
 const CACHE = /const CACHE = "([^"]+)";/.exec(SOURCE)?.[1] ?? "";
 
-interface Kept {
+/** Une réponse gardée : son texte et sa sorte (`content-type`). */
+class Kept {
   readonly body: string;
+  readonly type: string;
+  readonly headers = {
+    get: (name: string): string | null =>
+      name.toLowerCase() === "content-type" ? this.type : null,
+  };
+  constructor(body: string, type: string) {
+    this.body = body;
+    this.type = type;
+  }
+  clone(): Kept {
+    return new Kept(this.body, this.type);
+  }
+  text(): Promise<string> {
+    return Promise.resolve(this.body);
+  }
 }
+const html = (body: string) => new Kept(body, "text/html; charset=utf-8");
+const js = (body: string) => new Kept(body, "application/javascript");
+const css = (body: string) => new Kept(body, "text/css");
+const binary = (body: string) => new Kept(body, "application/octet-stream");
+
 type Key = string | { readonly url: string };
 const href = (key: Key): string => new URL(typeof key === "string" ? key : key.url, ORIGIN).href;
 
@@ -42,6 +64,13 @@ class Shelf {
   }
 }
 
+/** Une réserve pleine : elle refuse tout ce qu'on y met. */
+class FullShelf extends Shelf {
+  override put(): Promise<void> {
+    return Promise.reject(new Error("réserve pleine"));
+  }
+}
+
 interface Event {
   readonly request?: { readonly url: string; readonly method: string; readonly mode: string };
   waitUntil(work: Promise<unknown>): void;
@@ -49,12 +78,13 @@ interface Event {
 }
 
 /** Un appareil qui a déjà le jeu, gardé sous `old`, et qui reçoit la nouvelle version de `sw.js`. */
-function device(old: string, kept: Readonly<Record<string, string>>) {
+function device(old: string, kept: Readonly<Record<string, Kept>>) {
   const shelves = new Map<string, Shelf>();
   const shelf = new Shelf();
-  for (const [path, body] of Object.entries(kept)) shelf.entries.set(href(path), { body });
+  for (const [path, response] of Object.entries(kept)) shelf.entries.set(href(path), response);
   shelves.set(old, shelf);
   const listeners = new Map<string, (event: Event) => void>();
+  const claims: number[] = [];
   const context = {
     URL,
     self: {
@@ -63,7 +93,12 @@ function device(old: string, kept: Readonly<Record<string, string>>) {
         listeners.set(type, listener);
       },
       skipWaiting: () => undefined,
-      clients: { claim: () => Promise.resolve() },
+      clients: {
+        claim: () => {
+          claims.push(claims.length);
+          return Promise.resolve();
+        },
+      },
     },
     caches: {
       keys: () => Promise.resolve([...shelves.keys()]),
@@ -92,38 +127,72 @@ function device(old: string, kept: Readonly<Record<string, string>>) {
     await Promise.all(work);
     return answer;
   }
-  return { shelves, dispatch };
+  return { shelves, claims, dispatch };
 }
 
 const page = (path: string) => ({ url: `${ORIGIN}${path}`, method: "GET", mode: "navigate" });
 const file = (path: string) => ({ url: `${ORIGIN}${path}`, method: "GET", mode: "no-cors" });
+const bodyOf = async (answer: unknown) => ((await answer) as Kept | undefined)?.body;
 
 describe("la réserve de l'appareil change de nom (sw.js, ADR 0155)", () => {
+  // Écrits comme Vite les écrit : la page cite le code d'entrée par `/assets/…` ; le code cite les
+  // morceaux chargés à la demande par `"assets/…"` et `./…` ; les styles citent les polices par
+  // `url(/assets/…)`.
   const before = {
-    "/": "la page du jeu",
-    "/assets/index-abc.js": "le code du jeu",
-    "/icons/icon-192.png": "l'ancienne icône",
+    "/": html('<script type="module" src="/assets/index-abc.js"></script>'),
+    "/assets/index-abc.js": js(
+      'const m=["assets/lazy-def.js","assets/page-ghi.css"];import(`./lazy-def.js`);import("./absent-jkl.js")',
+    ),
+    "/assets/lazy-def.js": js("le code chargé à la demande"),
+    "/assets/page-ghi.css": css("@font-face{src:url(/assets/font-mno.woff2)}"),
+    "/assets/font-mno.woff2": binary("la police"),
+    "/assets/absent-jkl.js": html("la page que le site renvoie pour un fichier absent"),
+    "/assets/vieux-xyz.js": js("le code d'une version passée"),
+    "/icons/icon-192.png": binary("l'ancienne icône"),
   };
 
   it("le nom de la réserve est lu dans sw.js", () => {
     expect(CACHE).toMatch(/^o27-v\d+$/);
   });
 
-  it("le jeu gardé passe dans la nouvelle réserve ; l'ancienne icône, non", async () => {
+  it("la page et les fichiers qu'elle cite, de proche en proche, passent ; rien d'autre", async () => {
     const { shelves, dispatch } = device("o27-v2", before);
     await dispatch("activate");
     expect([...shelves.keys()]).toEqual([CACHE]);
     const kept = [...(shelves.get(CACHE)?.entries.keys() ?? [])].sort();
-    expect(kept).toEqual([`${ORIGIN}/`, `${ORIGIN}/assets/index-abc.js`]);
+    expect(kept).toEqual(
+      [
+        "/",
+        "/assets/font-mno.woff2",
+        "/assets/index-abc.js",
+        "/assets/lazy-def.js",
+        "/assets/page-ghi.css",
+      ].map((path) => `${ORIGIN}${path}`),
+    );
+  });
+
+  it("le code d'une version passée, que la page ne cite plus, ne passe pas", async () => {
+    const { shelves, dispatch } = device("o27-v2", before);
+    await dispatch("activate");
+    expect(shelves.get(CACHE)?.entries.has(`${ORIGIN}/assets/vieux-xyz.js`)).toBe(false);
+  });
+
+  it("une page gardée sous /assets/ (un fichier absent) ne passe pas, même citée", async () => {
+    const { shelves, dispatch } = device("o27-v2", before);
+    await dispatch("activate");
+    expect(shelves.get(CACHE)?.entries.has(`${ORIGIN}/assets/absent-jkl.js`)).toBe(false);
   });
 
   it("hors connexion, après le changement de nom, le jeu s'ouvre encore", async () => {
     const { dispatch } = device("o27-v2", before);
     await dispatch("activate");
-    expect(await dispatch("fetch", page("/"))).toEqual({ body: "la page du jeu" });
-    expect(await dispatch("fetch", file("/assets/index-abc.js"))).toEqual({
-      body: "le code du jeu",
-    });
+    expect(await bodyOf(dispatch("fetch", page("/")))).toBe(before["/"].body);
+    expect(await bodyOf(dispatch("fetch", file("/assets/index-abc.js")))).toBe(
+      before["/assets/index-abc.js"].body,
+    );
+    expect(await bodyOf(dispatch("fetch", file("/assets/lazy-def.js")))).toBe(
+      "le code chargé à la demande",
+    );
   });
 
   it("l'ancienne icône n'est jamais resservie : elle vient du réseau, la nouvelle", async () => {
@@ -135,8 +204,16 @@ describe("la réserve de l'appareil change de nom (sw.js, ADR 0155)", () => {
   it("ce que la nouvelle réserve a déjà n'est pas remplacé par l'ancien", async () => {
     const { shelves, dispatch } = device("o27-v2", before);
     shelves.set(CACHE, new Shelf());
-    await shelves.get(CACHE)?.put("/", { body: "la page neuve" });
+    await shelves.get(CACHE)?.put("/", html("la page neuve"));
     await dispatch("activate");
-    expect(await dispatch("fetch", page("/"))).toEqual({ body: "la page neuve" });
+    expect(await bodyOf(dispatch("fetch", page("/")))).toBe("la page neuve");
+  });
+
+  it("une recopie qui échoue (réserve pleine) efface quand même l'ancienne réserve", async () => {
+    const { shelves, claims, dispatch } = device("o27-v2", before);
+    shelves.set(CACHE, new FullShelf());
+    await expect(dispatch("activate")).rejects.toThrow("réserve pleine");
+    expect(shelves.has("o27-v2")).toBe(false);
+    expect(claims.length).toBe(1);
   });
 });

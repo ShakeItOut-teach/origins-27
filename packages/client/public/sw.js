@@ -7,36 +7,56 @@
 //   - la page elle-même est toujours demandée au réseau d'abord ; la réserve ne sert qu'en panne ;
 //   - les fichiers de /assets/ portent une empreinte dans leur nom : un nom = un contenu, pour
 //     toujours. Ceux-là viennent de la réserve.
-// Changer ce nom vide l'ancienne réserve : à faire quand un fichier gardé change sans changer
-// de nom (les icônes, refaites pour la charte v3 : ADR 0155).
+// Changer ce nom remplace les icônes gardées (/icons/) : à faire quand un fichier gardé change
+// sans changer de nom (les icônes, refaites pour la charte v3 : ADR 0155). La page gardée et les
+// fichiers de /assets/ qu'elle cite passent dans la nouvelle réserve ; les autres partent.
 const CACHE = "o27-v3";
+
+/** Les fichiers de /assets/ qu'un fichier cite, comme Vite les écrit : `/assets/…`, `assets/…`, `./…`. */
+const CITED = /(?:\/?assets\/|\.\/)([\w.-]+\.\w+)/g;
+
+const isPage = (response) => (response.headers.get("content-type") || "").includes("text/html");
 
 self.addEventListener("install", () => {
   self.skipWaiting();
 });
 
-// Avant d'effacer une ancienne réserve, on en garde ce qui n'est pas une icône : la page et le code
-// du jeu, pour qu'il s'ouvre encore sans réseau. Les icônes, elles, reviennent du réseau.
+// D'une ancienne réserve, on garde la page et, de proche en proche, les fichiers de /assets/
+// qu'elle cite : le jeu s'ouvre encore sans réseau. Jamais une page gardée sous /assets/ (le site
+// la renvoie pour un fichier absent), jamais une icône.
 async function keepFromOldReserve(name) {
   const kept = await caches.open(CACHE);
   const old = await caches.open(name);
-  for (const request of await old.keys()) {
-    if (new URL(request.url).pathname.startsWith("/icons/")) continue;
-    if ((await kept.match(request)) !== undefined) continue;
-    const response = await old.match(request);
-    if (response !== undefined) await kept.put(request, response);
+  const wanted = ["/"];
+  const seen = new Set(wanted);
+  while (wanted.length > 0) {
+    const path = wanted.shift();
+    let response = await kept.match(path);
+    if (response === undefined) {
+      response = await old.match(path);
+      if (response === undefined || (path !== "/" && isPage(response))) continue;
+      await kept.put(path, response.clone());
+    }
+    if (path !== "/" && !/\.(js|css)$/.test(path)) continue;
+    for (const [, cited] of (await response.text()).matchAll(CITED)) {
+      const next = `/assets/${cited}`;
+      if (seen.has(next)) continue;
+      seen.add(next);
+      wanted.push(next);
+    }
   }
 }
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      for (const name of await caches.keys()) {
-        if (name === CACHE) continue;
-        await keepFromOldReserve(name);
-        await caches.delete(name);
+      const olds = (await caches.keys()).filter((name) => name !== CACHE);
+      try {
+        for (const name of olds) await keepFromOldReserve(name);
+      } finally {
+        for (const name of olds) await caches.delete(name);
+        await self.clients.claim();
       }
-      await self.clients.claim();
     })(),
   );
 });
