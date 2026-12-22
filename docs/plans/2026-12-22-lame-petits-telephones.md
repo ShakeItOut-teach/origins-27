@@ -16,8 +16,14 @@ après (inscrit comme ta décision). », il a répondu « B » (ADR 0152, décis
 **après la mise en ligne**, sans rang fixé ; pour l'ordre des chantiers, il a écrit, mot pour
 mot : « Le premier chantier sera le centrosome qu'on avait travaillé ».
 
-L'étendue de ce choix, précisée ensuite par le propriétaire, mot pour mot : « Pour le B on
-applique aux petits téléphones en règle générale oui ». Tant que LP-01 n'est pas fait, F-10 est
+L'étendue de ce choix lui a ensuite été demandée (revue du 22/12/2026, point T4-30), mot pour
+mot : « L'étendue de votre « B ». Votre décision est écrite pour le seul écran de 375 × 667. Or le
+problème vaut pour tout téléphone assez petit pour que les cases de la lame passent sous 40
+pixels, par exemple un écran de 360 × 640. Je conseille d'étendre le « B » à tous ces petits
+écrans, sans rien changer d'autre : mise en ligne telle quelle, correction après le Centrosome. »
+La question se terminait par : « Je corrige la croix, et j'étends votre « B » à tous les petits
+écrans ? » Sa réponse, mot pour mot : « Pour le B on applique aux petits téléphones en règle
+générale oui ». Tant que LP-01 n'est pas fait, F-10 est
 écarté sur tout écran où la case de la lame descend sous 40 px, à tout palier (ADR 0152,
 décision 17).
 

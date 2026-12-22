@@ -422,9 +422,15 @@ geste et de l'écrire dans la charte comme une règle. » :
     décision). » Sa réponse, mot pour mot : « B ».
     - Le préambule de cette question, mot pour mot : « Ce que c'est : sur un petit téléphone
       (375 × 667, type iPhone SE), en fin de partie, pendant un chantier, une case ne fait plus que
-      31 pixels, et les niveaux, minuteurs et files se chevauchent. » Le propriétaire a ensuite
-      précisé l'étendue de son choix, mot pour mot : « Pour le B on applique aux petits téléphones
-      en règle générale oui ».
+      31 pixels, et les niveaux, minuteurs et files se chevauchent. »
+    - Le propriétaire a ensuite été interrogé sur l'étendue de son choix (point T4-30), mot pour
+      mot : « L'étendue de votre « B ». Votre décision est écrite pour le seul écran de 375 × 667.
+      Or le problème vaut pour tout téléphone assez petit pour que les cases de la lame passent
+      sous 40 pixels, par exemple un écran de 360 × 640. Je conseille d'étendre le « B » à tous ces
+      petits écrans, sans rien changer d'autre : mise en ligne telle quelle, correction après le
+      Centrosome. » La question se terminait, avec celle de la décision 18, par : « Je corrige la
+      croix, et j'étends votre « B » à tous les petits écrans ? » Sa réponse, mot pour mot : « Pour
+      le B on applique aux petits téléphones en règle générale oui ».
     - Cette décision écarte donc F-10 sur tout écran où la case de la lame descend sous 40 px, à
       tout palier, jusqu'à la correction : les pastilles de la lame (niveaux, minuteurs, files,
       anneaux voisins) peuvent s'y toucher. Le cas mesuré : 31 px de case à 375 × 667, au palier
@@ -437,11 +443,18 @@ geste et de l'écrire dans la charte comme une règle. » :
       propriétaire a écrit, mot pour mot : « Le premier chantier sera le centrosome qu'on avait
       travaillé ».
 
-18. **La panne d'une fiche chargée à la demande se ferme sans croix.** Le 22/12/2026, la revue
-    (point T4-2) a demandé au propriétaire s'il fallait une croix ronde sur la fiche qui dit
-    qu'un morceau chargé à la demande n'est pas venu (ce résumé de la question n'est pas de ses
-    mots). Sa réponse, mot pour mot : « Y a t'il de l'espace pour cliquer à côté du message
-    d'erreur et le fermer ? Si oui on laisse ainsi. Si non on doit ajouter la croix. »
+18. **La panne d'une fiche chargée à la demande se ferme sans croix.** La question posée au
+    propriétaire le 22/12/2026 (point T4-2), mot pour mot : « La croix du message de panne. Hors
+    connexion, la fiche des couleurs affiche un message de panne. Ce message ne se ferme que par la
+    touche Échap ou en touchant à côté. Il n'a pas la croix ronde que la charte exige sur toute
+    fiche, et sur un téléphone on ne voit donc aucun moyen d'en sortir. Les deux lots ne l'ont pas
+    ajoutée : le premier a été jugé bon à tort, le second ne la visait pas. Je conseille corriger :
+    il s'agit d'ajouter la croix et deux captures. » Posée avec celle de T4-30 (décision 17), elle
+    se terminait par : « Je corrige la croix, et j'étends votre « B » à tous les petits écrans ? »
+    Sa réponse, mot pour mot : « Y a t'il de l'espace pour cliquer à côté du message d'erreur et le
+    fermer ? Si oui on laisse ainsi. Si non on doit ajouter la croix. » Ce qui suit n'est pas de
+    lui : la recommandation de la revue (ajouter la croix) n'est pas suivie, car le voile mesuré
+    ci-dessous répond « oui » à sa question.
     - Mesuré le même jour dans le vrai jeu, le morceau des réglages de la lame bloqué et Couleurs
       ouvert depuis le menu du noyau (palier 9) : la panne monte du bas de l'écran, et le voile
       libre au-dessus d'elle, qui la ferme au toucher, fait 641 px de haut au téléphone de
@@ -456,7 +469,10 @@ geste et de l'écrire dans la charte comme une règle. » :
       la seule fiche de panne d'un morceau chargé à la demande (`ui/OnDemand.tsx`, en mode
       `sheet`) : elle se ferme par Échap et par un toucher sur le voile, sans croix. Son contenu
       est le même pour chaque fiche qui la montre (un titre, une phrase, un bouton), et donc sa
-      hauteur. Toute autre fenêtre garde ses trois façons de fermer.
+      hauteur. Toute autre fenêtre reste tenue aux trois façons de fermer de G-17 ; quatre fenêtres
+      n'ont pas encore leur croix (`ui/CombatCard.tsx`, `ui/ReturnSummary.tsx`,
+      `ui/AddressMoveSheet.tsx`, `ui/LinkArrivalSheet.tsx`), un écart antérieur que cette décision
+      ne couvre pas : il est porté par le plan `docs/plans/2026-12-22-fenetres-apres-mise-en-ligne.md`.
 
 ## Ce qui change dans les documents
 
