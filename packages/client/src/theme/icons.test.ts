@@ -8,7 +8,8 @@ import { CELL_TINTS, cellTint } from "../cell/plate";
 
 // Les icônes du jeu (écran d'accueil, lancement, onglet) sont fabriquées par
 // `scripts/make-icons.cjs` (charte § 12, ADR 0155) : on ne les retouche jamais à la main, leurs
-// couleurs sont celles des jetons, et la cellule est mesurée comme celle du jeu (ADR 0118).
+// couleurs sont celles des jetons, et les cinq constantes de la cellule que le script recopie sont
+// celles du jeu (ADR 0118). Le reste du dessin de la cellule n'est pas comparé.
 
 interface Bytes {
   readonly length: number;
@@ -150,7 +151,7 @@ describe("les icônes du jeu (ADR 0155)", () => {
     expect(rays?.[1]?.match(/M/g)?.length).toBe(24);
   });
 
-  it("le script n'écrit aucune couleur : il lit les jetons de tokens.css (G-59)", () => {
+  it("le script n'écrit aucun code #… : il lit les jetons de tokens.css (G-59)", () => {
     expect(readFileSync(SCRIPT, "utf8").match(/#[0-9a-f]{3,8}\b/gi) ?? []).toEqual([]);
     for (const color of Object.values(script.TOKENS)) {
       expect(token(color.token), color.token).toBe(color.hex);
@@ -163,7 +164,7 @@ describe("les icônes du jeu (ADR 0155)", () => {
     expect(PIGMENT_HUES[script.PIGMENT.id as PigmentId]).toBe(script.PIGMENT.hue);
   });
 
-  it("la cellule est mesurée comme celle du jeu (cell/core.ts, engrave.ts, membrane.ts)", () => {
+  it("les constantes recopiées de la cellule sont celles du jeu (CORE, LIGHT, SHADOW, MEMBRANE_WAVES)", () => {
     const core: Readonly<Record<string, unknown>> = CORE;
     expect(Object.keys(script.CELL.core).length).toBeGreaterThan(0);
     for (const [name, value] of Object.entries(script.CELL.core)) {
@@ -174,7 +175,7 @@ describe("les icônes du jeu (ADR 0155)", () => {
     expect(script.CELL.membrane).toEqual(MEMBRANE_WAVES);
   });
 
-  it("ses trois teintes sont celles de la cellule du jeu (cell/plate.ts)", () => {
+  it("les trois teintes recopiées de la cellule sont celles du jeu (CELL_TINTS)", () => {
     expect(script.CELL.tints).toEqual(CELL_TINTS);
     for (const [name, tint] of Object.entries(CELL_TINTS)) {
       expect(script.tint(script.PIGMENT.hue, tint), name).toBe(

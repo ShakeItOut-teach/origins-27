@@ -101,15 +101,19 @@ const SHADOW = CELL.shadow;
 const CORE = CELL.core;
 /** Le rayon de la cellule sur la lame d'un téléphone, en points : les traits gardent ce poids. */
 const LIVE_RADIUS = 56;
-/** L'instant figé de la cellule : la forme de sa membrane, qui ondule dans le jeu. */
+/**
+ * L'instant figé de la membrane, qui ondule dans le jeu, et des pores et de la chromatine du
+ * noyau. La place du noyau, elle, est celle de l'instant 0 (voir `cell()`).
+ */
 const MOMENT = 2;
 
 /**
  * Les rayons de la première icône (ADR 0013) : 72 rayons, qui partent à 1,15 fois le rayon de
  * l'objectif ; un sur deux file jusqu'au bord, les autres s'arrêtent à 1,34 + (n mod 6) × 0,03 ;
  * épaisseur : 0,022 fois l'objectif. L'objectif suit la cellule : 0,37 pour une cellule de 0,355.
- * L'onglet (icon.svg) n'en garde que 24, un sur trois, plus épais pour rester nets à 32 points
- * (choix du propriétaire : « mettons 24 traits pour le petit onglet de navigateur »).
+ * L'onglet (icon.svg) n'en garde que 24, un sur trois (choix du propriétaire : « mettons 24 traits
+ * pour le petit onglet de navigateur ») ; ils y sont plus épais pour rester nets à 32 points (choix
+ * de Claude, pas du propriétaire).
  */
 const RAYS = { count: 72, from: 1.15, width: 0.022, alpha: 0.55, lensPerCell: 0.37 / 0.355 };
 const TAB_RAYS = { every: 3, width: 0.016 };
@@ -367,7 +371,8 @@ function cell(ops, cx, cy, base) {
     ops.push({ fill: [shape], color: spot, alpha: 0.4 });
     ops.push({ stroke: [shape], width: k, color: spot, alpha: 0.8 });
   }
-  // Le noyau, à l'instant figé : décalé d'un balancement (`drift`) vers le bas.
+  // La place du noyau est celle de l'instant 0, pas de `MOMENT` : `cell/core.ts` le met alors à
+  // `drift` sous le centre.
   medallion(ops, cx, cy + base * CORE.drift, base * CORE.nucleus, k);
 }
 

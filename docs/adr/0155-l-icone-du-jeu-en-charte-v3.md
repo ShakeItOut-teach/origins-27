@@ -32,9 +32,11 @@ le 22/12/2026 :
 
 1. **L'icône est A2.** La cellule du jeu, dessinée comme sur la lame (`cell/draw.ts`,
    `cell/core.ts` : membrane en double feuillet, hachures, reflet, vésicules, grains de pigment,
-   noyau en médaillon), à la teinte du pigment violet du nuancier, figée à un instant de sa
-   respiration ; dessous, l'eau sombre de la lame (`--slide-water`). Ni planche, ni cadre, ni
-   double filet autour (charte § 2).
+   noyau en médaillon), à la teinte du pigment violet du nuancier, figée : sa membrane, les pores
+   et la chromatine du noyau à l'instant `MOMENT` = 2 de sa respiration, mais la place du noyau à
+   l'instant 0 (décalé de `drift` vers le bas, là où `cell/core.ts` le met à cet instant).
+   Dessous, l'eau sombre de la lame (`--slide-water`). Ni planche, ni cadre, ni double filet
+   autour (charte § 2).
 2. **Les rayons sont ceux de l'ancienne icône, en os.** 72 rayons, qui partent à 1,15 fois le
    rayon de l'objectif ; un sur deux file jusqu'au bord, les autres s'arrêtent à
    1,34 + (n mod 6) × 0,03 fois l'objectif ; épaisseur : 0,022 fois l'objectif. L'objectif,
@@ -50,18 +52,23 @@ le 22/12/2026 :
 5. **Le script reste sans bibliothèque** (ADR 0013) : `scripts/make-icons.cjs` décrit l'icône
    comme une liste de formes ; chaque PNG est calculé point par point, seize mesures par point,
    et `icon.svg` est écrit à partir de la même liste. Il lit ses couleurs dans les jetons de
-   `tokens.css` (`--plate`, `--bone`, `--plate-madder`, `--plate-shadow`, `--slide-water`) ; les
-   mesures et les trois teintes de la cellule sont recopiées de `cell/` dans son objet `CELL`,
-   parce qu'il ne lit pas le TypeScript. Les teintes de la cellule et le dégradé de l'eau, écrits
-   hors des jetons dans le script et dans `icon.svg`, sont l'exception de l'ADR 0157, acceptée
-   par le propriétaire. _Le reste : choix de Claude, pas du propriétaire._
+   `tokens.css` (`--plate`, `--bone`, `--plate-madder`, `--plate-shadow`, `--slide-water`). Il
+   ne lit pas le TypeScript : dans son objet `CELL`, il recopie de `cell/` cinq constantes, que
+   le test compare (décision 6) : les valeurs de `CORE` qu'il emploie, `LIGHT`, `SHADOW`,
+   `MEMBRANE_WAVES` et `CELL_TINTS`. Le reste du dessin de la cellule (hachures, reflet,
+   vésicules, grains de pigment, pores, chromatine et nucléole du noyau, et les nombres écrits
+   dans `cell/draw.ts`) est recopié à la main, sans contrôle : un changement de ce dessin dans le
+   jeu ne change pas l'icône, et aucun test ne le voit. Les teintes de la cellule et le dégradé
+   de l'eau, écrits hors des jetons dans le script et dans `icon.svg`, sont l'exception de
+   l'ADR 0157, acceptée par le propriétaire. _Le reste : choix de Claude, pas du propriétaire._
 6. **Un test garde les fichiers** (ADR 0118) : `packages/client/src/theme/icons.test.ts` relance
    le dessin et refuse un PNG dont les points diffèrent, ou un `icon.svg` différent, de ce que
-   fabrique le script. Il vérifie aussi que le script n'écrit aucune couleur et que ses jetons
-   sont lus tels quels, que `CELL` a les mesures de la cellule du jeu (`CORE` de `cell/core.ts`,
-   `LIGHT` et `SHADOW` de `cell/engrave.ts`, `MEMBRANE_WAVES` de `cell/membrane.ts`) et ses trois
-   teintes (`CELL_TINTS`, avec la couleur que `cellTint` en tire), que le pigment est le violet du
-   nuancier, et que l'onglet a 24 rayons. _Choix de Claude, pas du propriétaire._
+   fabrique le script. Il vérifie aussi que le script n'écrit aucun code `#…` et que ses jetons
+   sont lus tels quels, que les cinq constantes recopiées dans `CELL` sont celles du jeu (les
+   valeurs recopiées de `CORE`, de `cell/core.ts` ; `LIGHT` et `SHADOW`, de `cell/engrave.ts` ;
+   `MEMBRANE_WAVES`, de `cell/membrane.ts` ; `CELL_TINTS`, de `cell/plate.ts`, avec la couleur
+   que `cellTint` en tire), que le pigment est le violet du nuancier, et que l'onglet a 24
+   rayons. _Choix de Claude, pas du propriétaire._
    Les PNG sont comparés une fois décompressés : seuls les points comptent, pas la façon de les
    compresser. Les points sont calculés avec des nombres à virgule (sinus, racines) : rien ne
    garantit qu'une autre version de Node donne exactement les mêmes. Le 22/12/2026, le test a
@@ -73,10 +80,12 @@ le 22/12/2026 :
    icône, puisque `/icons/` vient de la réserve. À l'activation, la page gardée et les fichiers de
    `/assets/` qu'elle cite, de proche en proche, passent dans la nouvelle réserve ; ni les
    icônes, ni le code des versions passées, ni une page gardée sous `/assets/` : le jeu s'ouvre
-   encore sans réseau (`src/serviceWorker.test.ts`). Le test des icônes note l'empreinte des icônes publiées avec
-   leur nom de réserve, et refuse une icône changée sous un nom déjà pris. Une icône déjà posée
-   sur l'écran d'accueil ne change pas pour autant : sur iPhone, elle reste l'ancienne jusqu'à ce
-   que le joueur réinstalle le jeu ; sur Android, le navigateur la remet à jour à son rythme.
+   encore sans réseau (`src/serviceWorker.test.ts`). Le test des icônes note dans `RELEASES`
+   l'empreinte des icônes publiées avec leur nom de réserve, et refuse une icône changée qui
+   garde le nom de la dernière ligne. Une ligne réécrite au lieu d'ajoutée lui échappe : seule
+   la relecture du changement la voit. Une icône déjà posée sur l'écran d'accueil ne change pas
+   pour autant : sur iPhone, elle reste l'ancienne jusqu'à ce que le joueur réinstalle le jeu ;
+   sur Android, le navigateur la remet à jour à son rythme.
    _Choix de Claude, pas du propriétaire._
 
 ## Conséquences
@@ -86,7 +95,8 @@ le 22/12/2026 :
   navigateur le garde en réserve.
 - Le manifeste déclare aussi `icon.svg` pour toutes les tailles : un ordinateur qui installe le
   jeu peut donc montrer la version à 24 rayons.
-- Les couleurs du manifeste et de la barre du navigateur (le fond de l'écran de lancement) ne
-  sont pas changées ici : l'ADR 0156 les a fait passer à `--night` et `--bar`.
+- La couleur de la barre du navigateur (`theme_color` du manifeste et `theme-color`
+  d'`index.html`, `--bar`) et celle du fond de l'écran de lancement (`background_color` du
+  manifeste, `--night`) ne sont pas changées ici : l'ADR 0156 les a fixées.
 - La page de présentation pointe vers `/icons/icon.svg` sans l'embarquer : elle n'a pas à être
   refaite.

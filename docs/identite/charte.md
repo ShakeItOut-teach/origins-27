@@ -497,7 +497,7 @@ Tout ce qui sert à montrer le jeu est fabriqué par des scripts, jamais retouch
 | Quoi                     | Commande                                        | Ce qu'on change pour le modifier                         |
 | ------------------------ | ----------------------------------------------- | -------------------------------------------------------- |
 | Les neuf planches d'APEX | `node scripts/make-plates.cjs`                  | Les points de l'animal, dans `scripts/identite/lignees/` |
-| L'icône                  | `node scripts/make-icons.cjs`                   | Les mesures en tête du script ; la cellule suit `cell/`  |
+| L'icône                  | `node scripts/make-icons.cjs`                   | Les mesures en tête du script, recopiées de `cell/`      |
 | La vidéo et les captures | `pnpm build` puis `node scripts/make-video.cjs` | Le scénario, dans `scripts/video/scenario.cjs`           |
 | La page de présentation  | `node scripts/make-presentation.cjs`            | Les textes en tête du script                             |
 
@@ -506,16 +506,20 @@ la page (elle montre la vidéo, les captures et les figures d'APEX du jeu, `publ
 Un test relance le script de la page et refuse une page qui n'est pas exactement celle qu'il
 fabrique (ADR 0118) : un texte changé dans le jeu demande de relancer le script.
 
-**L'icône** (ADR 0155, choix du propriétaire du 22/12/2026) : la cellule du jeu, dessinée comme sur
-la lame, sur l'eau sombre (`--slide-water`), et autour d'elle les 72 rayons de la première icône,
-tracés en os (`--bone`). L'onglet (`icon.svg`) n'en garde que 24, plus épais, pour rester nets à
-32 points ; l'icône que découpe Android a sa cellule plus petite, pour tenir dans le cercle sûr.
-Le script lit ses couleurs dans les jetons, et la cellule a les mesures et les teintes de celle du
-jeu (`cell/`). Une icône changée demande aussi un nouveau nom de réserve dans `public/sw.js`
-(`CACHE`), sinon les téléphones gardent l'ancienne en réserve. La machine contrôle tout cela
-(ADR 0118) : un test (`theme/icons.test.ts`) refuse une icône qui n'est pas exactement celle que
-fabrique le script, une couleur écrite dans le script, une mesure de la cellule différente de
-celle du jeu, et une icône changée sous un nom de réserve déjà pris. Une icône déjà posée sur
+**L'icône** (ADR 0155 ; l'icône A2 et les 24 rayons de l'onglet sont des choix du propriétaire du
+22/12/2026) : la cellule du jeu, dessinée comme sur la lame, sur l'eau sombre (`--slide-water`), et
+autour d'elle les 72 rayons de la première icône, tracés en os (`--bone`). L'onglet (`icon.svg`)
+n'en garde que 24, plus épais pour rester nets à 32 points ; l'icône que découpe Android a sa
+cellule plus petite, pour tenir dans le cercle sûr (cette épaisseur et cette cellule sont des
+choix de Claude, pas du propriétaire). Le script lit ses couleurs dans les jetons. De la cellule du
+jeu (`cell/`), il recopie cinq constantes : les valeurs de `CORE` qu'il emploie, `LIGHT`, `SHADOW`,
+`MEMBRANE_WAVES` et `CELL_TINTS` ; le reste de son dessin est recopié à la main, sans contrôle.
+Une icône changée demande aussi un nouveau nom de réserve dans `public/sw.js` (`CACHE`), sinon les
+téléphones gardent l'ancienne en réserve. La machine en contrôle une partie (ADR 0118) : un test
+(`theme/icons.test.ts`) refuse une icône qui n'est pas exactement celle que fabrique le script, un
+code `#…` écrit dans le script, une des cinq constantes différente de celle du jeu, et une icône
+changée qui garde le nom de réserve de la dernière ligne de `RELEASES` ; une ligne de `RELEASES`
+réécrite au lieu d'ajoutée ne se voit qu'à la relecture du changement. Une icône déjà posée sur
 l'écran d'accueil ne change pas pour autant : sur iPhone, elle reste l'ancienne jusqu'à ce que le
 joueur réinstalle le jeu ; sur Android, le navigateur la remet à jour à son rythme.
 
