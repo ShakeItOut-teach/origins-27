@@ -1,10 +1,10 @@
 ---
 name: revue
-description: Revue d'une branche d'Origins 27 avant qu'elle rejoigne main ou une branche d'intégration (refonte-v3…). Remplace le gardien chef-de-projet (ADR 0148). Relecteurs en parallèle, un angle chacun, choisis selon le diff, plus le skill natif code-review ; tri, contre-vérification de chaque point par un relecteur neuf, récap, puis vérification des correctifs sur une liste gelée (seul du code que personne n'a relu ouvre un tour à part). À lancer quand une branche est prête à sortir, ou quand ses corrections sont poussées.
+description: Revue d'une branche d'Origins 27 avant qu'elle rejoigne main ou une branche d'intégration (refonte-v3…). Remplace le gardien chef-de-projet (ADR 0148). Relecteurs en parallèle, un angle chacun, choisis selon le diff, plus le skill natif code-review ; tri, contre-vérification de chaque point par un relecteur neuf, récap ; ensuite, on ne revérifie que ce qui a planté, et tout si ça bloque (ADR 0154). À lancer quand une branche est prête à sortir, ou quand ses corrections sont poussées.
 argument-hint: <branche> [base] [contexte libre]
 ---
 
-# /revue : relecture par angles, tout vérifié, liste gelée
+# /revue : relecture par angles, tout vérifié, puis seulement ce qui plante
 
 Arguments : `$ARGUMENTS`
 
@@ -19,11 +19,12 @@ Arguments : `$ARGUMENTS`
 façon de le faire respecter, pas les règles : un point avéré se corrige, quelle que soit sa
 gravité. La gravité sert à ordonner, jamais à écarter.
 
-**Exhaustif au premier passage, liste gelée ensuite.** La recherche large se fait une fois, sur
-toute la branche (passes 1 à 3). Ensuite, on vérifie les points de cette liste et rien d'autre
-(passe 4), sauf du code ajouté que personne n'a relu : il repasse par les passes 1 à 3. Un
-correctif raté rouvre son point, il n'en crée pas un nouveau. Un point tu au premier passage
-ressortirait plus tard : c'est la cause des boucles sans fin. Donc aucun plafond.
+**On ne revérifie que ce qui a planté** (le propriétaire, 22/12/2026, ADR 0154). La recherche
+large se fait une fois, sur toute la branche (passes 1 à 3), sans plafond : un point tu
+ressortirait plus tard. Ce qu'elle a validé n'est plus relu : le code relu, chaque point
+`corrigé` ou `tranché`. Ensuite (passe 4), seuls les points encore ouverts sont revérifiés,
+chacun contre son critère ; du code que personne n'a relu passe une fois par les passes 1 à 3.
+Si ça bloque (section « Blocage »), on refait toute la revue.
 
 **Tu orchestres, tu ne relis pas le code toi-même.** L'orchestrateur n'est jamais l'agent ni la
 session qui a écrit le changement ; un auteur rend la main, il ne lance pas `/revue`. Tu ne
@@ -62,6 +63,7 @@ git diff --stat <base>...<sha> -- <EXCLUSIONS>
   `$(git rev-parse --path-format=absolute --git-common-dir)/revues/`, commun à tous les dossiers
   de branches et hors de GitHub. Lire `<dossier d'état>/<branche>.json` s'il existe (format en
   fin de fichier), puis, dans cet ordre :
+  - un blocage constaté ou signalé par la session qui lance la revue : section « Blocage » ;
   - pas d'état : revue complète ;
   - le dernier `<sha>` de l'état est déjà ancêtre de `<base>`
     (`git merge-base --is-ancestor <dernier sha> <base>`) : c'est une branche close qui reprend
@@ -301,73 +303,56 @@ peut sortir, ce qui reste à faire.
 **Correction.** L'auteur (ou un agent qui écrit du code) traite tous les points du tour, mineurs
 compris, en un lot : lire tous les correctifs avant d'en écrire un ; le plus petit changement qui
 règle la cause, sans rien ajouter que le point ne demande ; vérifier chaque `critere` et chaque
-`ne_doit_pas_casser` ; puis `pnpm check` vert et un push.
+`ne_doit_pas_casser` ; puis `pnpm check` vert et un push. Chaque commit cite dans son message les
+points qu'il règle (`T1-3`) : un commit qui ne cite aucun point ouvert est du code neuf.
 
-## Passe 4 : vérification des correctifs (liste gelée)
+## Passe 4 : revérifier ce qui a planté
 
-Ce n'est pas une nouvelle revue. Une question : chaque point est-il réglé, sans rien casser ? La
-liste ne grandit jamais, chaque point a deux essais : la boucle se termine toujours. Seul du code
-que personne n'a relu ouvre un tour à part (Traitement, 3).
+Ce n'est pas une nouvelle revue. Un point `corrigé` ou `tranché` n'est plus jamais relu. Pour
+chaque point encore ouvert, deux questions et rien d'autre : son `critere` est-il rempli ? son
+`ne_doit_pas_casser` tient-il ? On ne cherche ni régression ni ligne en trop dans un correctif,
+et aucun tour ne s'ouvre sur des lignes voisines déjà validées. Aucun axe ne relit les correctifs.
 
-**Fichiers à relire** depuis l'ancien `<sha>` (ADR 0126, décision 2), après `git fetch` :
+**Ce qui est arrivé** depuis l'ancien `<sha>`, après `git fetch` (constat mécanique, pas une
+relecture) :
 
-- base `origin/main` : `pnpm gardien depuis <ancien-sha>`, lancé dans un dossier dont le HEAD est
-  `<sha>` (`git -C <dossier> rev-parse HEAD`). Il donne trois listes : `aRelire`, `croises` et
-  `sortis` ;
-- autre base : les mêmes listes par `git diff --name-only`. `aRelire` : les fichiers de
-  `<base>...<sha>` absents de `<base>...<ancien-sha>`, ou présents dans `<ancien-sha> <sha>`.
-  `croises` : les autres fichiers de `<base>...<sha>` que la base a changés entre
-  `git merge-base <base> <ancien-sha>` et `git merge-base <base> <sha>`. `sortis` : les fichiers
-  de `<base>...<ancien-sha>` absents de `<base>...<sha>`.
+```bash
+git log --first-parent --no-merges --format='%h %s%n%b' <ancien-sha>..<sha>   # commits et points cités
+git log --first-parent --merges --format=%h <ancien-sha>..<sha>                # fusions
+git show <fusion>                                                             # aucun morceau : sans conflit
+```
 
-**Delta.** `git merge-base --is-ancestor <ancien-sha> <sha>` :
+- un commit qui cite un point ouvert : le correctif de ce point ;
+- un commit qui ne cite aucun point ouvert, ou ce que `git show <fusion>` affiche (une
+  résolution de conflit) : du **code neuf**, que personne n'a relu ;
+- une fusion de la base sans conflit : rien à relire, chaque côté est validé ;
+- historique réécrit (`git merge-base --is-ancestor <ancien-sha> <sha>` faux) :
+  `git range-diff <base> <ancien-sha> <sha>` ; un commit nouveau ou changé suit la même règle.
 
-- vrai : delta = `git diff <ancien-sha> <sha> -- <EXCLUSIONS>`, limité aux fichiers de `aRelire`.
-  Ce qu'une fusion de la base apporte tel quel est déjà relu (le comparer au diff à trois
-  points) ; une résolution de conflit ne l'est pas, elle reste dans le delta ;
-- faux (historique réécrit) : `git range-diff <base> <ancien-sha> <sha>`.
+**Vérificateurs.** Un relecteur opus pour 10 points ouverts au plus, regroupés par zone. Aucun
+sans point ouvert.
 
-**Relecteurs.** Un relecteur opus « correctifs » pour 10 points au plus, regroupés par zone. Il en
-faut au moins un, même sans point ouvert, dès que le delta, `croises` ou `sortis` n'est pas vide :
-il reçoit aussi ces deux listes. Plus un relecteur par axe déclenché par les fichiers du delta
-parmi 1, 6 et 7 (limité à ce que le delta ajoute ou réécrit). Jamais les axes 2, 3, 5, 8 ni 9 sur
-les lignes d'un correctif : ce sont eux qui ramènent des points neufs sur du code déjà relu.
-
-> Lis d'abord `<chemin du fichier de contexte>`. Tu ne relis pas la branche : tu vérifies un lot
-> de corrections. Delta : `<commande>`. Hors du delta, lis seulement ce qu'il faut pour suivre un
-> appelant. Points : <id, fichier:ligne, problème, correctif attendu, `critere`,
-> `ne_doit_pas_casser`>. Fichiers croisés : <croises>. Fichiers sortis : <sortis>.
+> Lis d'abord `<chemin du fichier de contexte>`. Tu ne relis pas la branche : tu vérifies des
+> correctifs au commit `<sha>`. Points : <id, fichier:ligne, problème, correctif attendu,
+> `critere`, `ne_doit_pas_casser`, commits qui le citent (`git show <commit>`)>. Lis seulement ce
+> qu'il faut pour répondre. Pour chaque point :
 >
-> 1. Pour chaque point, réponds à son `critere` : `corrigé` (cite la ligne) ou `non corrigé`. Un
->    autre correctif qui remplit le critère est `corrigé`.
-> 2. Régressions : un défaut que les lignes **ajoutées, modifiées ou supprimées par le delta**
->    introduisent, avec `parent` (l'id du point dont le correctif l'a causé, ou `null`) et
->    `ligne_delta`. Pour chaque ligne supprimée, nomme ce qu'elle garantissait et où c'est
->    rétabli ; nulle part : c'est une régression. Hors périmètre : un défaut que le delta
->    n'introduit pas.
-> 3. Fichiers croisés : la base les a changés pendant que la branche les touchait ; leurs effets
->    croisés cassent-ils quelque chose ? Fichiers sortis : ce qu'ils couvraient (un test, une
->    garde) l'est-il encore, et où ? Un défaut trouvé est une régression, marquée
->    `croise_ou_sorti` (le nom du fichier) ; sa `ligne_delta` peut être hors du delta.
-> 4. Code sans parent : les lignes du delta qu'aucun point ne demande (`fichier:lignes`),
->    résolution de conflit comprise.
+> 1. `critere` : `rempli` ou `non rempli`, ligne citée. Un autre correctif qui le remplit compte.
+> 2. `ne_doit_pas_casser` : `tient` ou `cassé`, ligne citée et ce qui casse.
 >
-> Rends un JSON : `points` (id, statut, preuve), `regressions` et `sans_parent`. Aucune : `[]`.
+> Ne signale rien d'autre : ni défaut voisin, ni régression ailleurs, ni ligne en trop.
+> Rends un JSON : `points` (id, critere, ne_doit_pas_casser, preuve).
 
-**Traitement**, dans cet ordre :
+**Traitement :**
 
-1. Régression marquée `croise_ou_sorti` : jamais rejetée d'office. Elle est contre-vérifiée par
-   un relecteur neuf, comme en passe 2. Avérée, elle rouvre son parent s'il en a un (comme au 2),
-   sinon elle suit le chemin du code sans parent (comme au 3).
-2. Régression avec parent : contre-vérifiée comme en passe 2 ; avérée, elle **rouvre son parent**
-   (`essais` + 1, `critere` complété), elle ne crée pas de point.
-3. Autre régression sans parent, ou ligne `sans_parent` : `ligne_delta` absente de la sortie de
-   la commande du delta, la rejeter (constat mécanique, pas un jugement).
-   Présente, c'est du code que personne n'a relu. Il bloque la clôture et repasse par les passes 1
-   à 3, limitées à ces lignes, avec les axes que la table choisit pour leurs fichiers. Ses points
-   forment un nouveau tour gelé (`T<n>-1`, `T<n>-2`…), suivi comme les autres.
-4. Régression qui reproche ce qu'un tour précédent a demandé : le point qui l'a demandé passe
-   `à arbitrer`, avec la régression en regard.
+1. `rempli` et `tient` : `corrigé`, pour toujours.
+2. `non rempli` ou `cassé` : le point a planté. Il est rouvert (`essais` + 1, `critere` complété
+   de ce qui a échoué) ; il ne crée pas de point.
+3. Code neuf : il bloque la clôture et passe par les passes 1 à 3, limitées à ses lignes, avec
+   les axes que la table choisit pour ses fichiers. Ses points forment un nouveau tour gelé
+   (`T<n>-1`, `T<n>-2`…), suivi comme les autres.
+4. Un point neuf qui reproche ce qu'un point précédent a demandé : le point précédent passe
+   `à arbitrer`, avec le neuf en regard.
 5. Désaccord de l'auteur sur un point avéré : le livre est inflexible, il n'y a pas de refus
    automatique. Le point passe `à arbitrer` et revient au propriétaire, avec les deux positions.
 
@@ -385,8 +370,30 @@ au propriétaire en deux phrases (pourquoi les deux approches échouent, quelle 
 
 **Fin du tour.** Le récap commence par le compte (« 12 corrigés, 1 rouvert, 1 à arbitrer ») et
 ne reliste que les points ouverts ou à arbitrer. Des points ouverts : nouveau lot, puis nouvelle
-vérification limitée à eux. Tous les points `corrigé` ou `tranché`, et aucun code sans parent en
+vérification limitée à eux. Tous les points `corrigé` ou `tranché`, et aucun code neuf en
 attente : clôture.
+
+## Blocage : on refait toute la revue
+
+« Sauf si ça bloque alors on re check tout » (ADR 0154). Ça bloque quand l'un de ces faits touche
+un commit déjà soumis à la revue, ou ce qu'elle a laissé sortir :
+
+- `pnpm check` rouge ;
+- un push refusé par le crochet sur un contrôle ;
+- la CI rouge sur la PR ou sur `main` ;
+- `pnpm gardien bon` qui échoue sur un contrôle ;
+- une panne en ligne après la mise en ligne.
+
+Ne bloquent pas : le `pnpm check` rouge de l'auteur avant de pousser ses correctifs ; le verrou
+qui refuse un push sans verdict, ou `pnpm gardien bon` qui refuse parce que HEAD a bougé ou que
+la base a avancé ; un échec qui passe à la relance sans rien changer (machine saturée), noté dans
+l'état.
+
+Alors, passes 1 à 3 sur toute la branche, au `<sha>` courant, comme un premier passage. Les
+points `tranché` le restent : leurs arbitrages, cités mot pour mot, vont dans le contexte libre.
+Les points trouvés forment un nouveau tour gelé ; le fait constaté va dans l'état (`blocage`).
+Après une panne en ligne, c'est la branche close qui l'a mise en ligne qui est relue, sur
+`<Base-relue de son verdict>...<sha clos>` ; ses points vont à la branche qui corrige.
 
 ## Clôture
 
@@ -400,24 +407,25 @@ Elle se fait avec l'accord de la session qui tient le dossier de la branche (rè
   `clos` (« Vers `main` », fin).
   Sinon, ne rien inscrire : passe 4 sur l'écart.
 - **La base est à jour.** `git merge-base --is-ancestor <base> <sha>`. Faux : l'auteur met la
-  branche à jour par une fusion, puis passe 4 sur cette fusion ; si `aRelire`, `croises` et
-  `sortis` sont vides, clore au nouveau `<sha>` sans relecteur. Un verdict déjà inscrit avant que
-  la base avance se garde par `pnpm gardien reporte <verdict>` si les fichiers sont identiques
-  (ADR 0119).
+  branche à jour par une fusion. Sans conflit (`git show <fusion>` sans morceau), clore au
+  nouveau `<sha>` sans relecteur ; une résolution de conflit est du code neuf (passe 4). Un
+  verdict déjà inscrit avant que la base avance se garde par `pnpm gardien reporte <verdict>` si
+  les fichiers sont identiques (ADR 0119).
 - **Vers `main`** : depuis le dossier de la branche, `pnpm gardien bon "Revue close (/revue, tour <n>) : <ce que fait le changement, en une phrase>."`.
   La commande relance tous les contrôles et inscrit le verdict exigé par le verrou (C-14). Elle
   refuse si HEAD bouge pendant les contrôles. Si elle échoue, la revue n'est pas close : le dire,
-  avec la sortie, sans écrire `clos`. Après son succès, `git -C <dossier> rev-parse HEAD~1` doit
-  donner `<sha>` ; sinon, ne rien pousser et le dire. Puis pousser la branche ou la fusionner sur
-  `main` par avance rapide ou commit de fusion, jamais en écrasant les commits. Une fois le push
-  réussi, écrire le statut `clos` dans l'état, avec le `<sha>` final. Push refusé : le dire, avec
-  la sortie, sans écrire `clos`.
+  avec la sortie, sans écrire `clos` ; un contrôle qui échoue est un blocage. Après son succès,
+  `git -C <dossier> rev-parse HEAD~1` doit donner `<sha>` ; sinon, ne rien pousser et le dire.
+  Puis pousser la branche ou la fusionner sur `main` par avance rapide ou commit de fusion,
+  jamais en écrasant les commits. Une fois le push réussi, écrire le statut `clos` dans l'état,
+  avec le `<sha>` final. Push refusé : le dire, avec la sortie, sans écrire `clos` ; refusé sur un
+  contrôle, c'est un blocage.
 - **Vers une branche d'intégration** (`refonte-v3`…) : rien à inscrire ; l'entrée se fait par
   avance rapide, après `git merge-base --is-ancestor <base> <sha>`. Écrire `clos` une fois
   l'entrée faite.
 - **Un commit ajouté après la clôture.** Le commit de verdict (même arbre que le `<sha>` clos) ne
-  rouvre rien : réafficher le récap. Tout autre commit rouvre la revue : ses lignes sont du code
-  sans parent (passe 4, Traitement, 3).
+  rouvre rien : réafficher le récap. Tout autre commit rouvre la revue : c'est du code neuf
+  (passe 4, Traitement, 3).
 
 ## État
 
@@ -434,6 +442,7 @@ clôture :
       "tour": 1,
       "sha": "<commit relu>",
       "axes": [1, 3, 4, 5, 7, 9],
+      "blocage": "le fait constaté (section « Blocage »), ou null",
       "points": [
         {
           "id": "T1-1",
