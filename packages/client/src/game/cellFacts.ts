@@ -36,7 +36,8 @@ export function withQueue(lang: Lang, said: string, queued: number): string {
 
 /**
  * Un organite de la lame à voix haute : son nom, son niveau, le temps qui reste à son chantier
- * (`left`, le minuteur affiché, ou `null`), ses chantiers en file ; l'ordre de sa pastille.
+ * (`left`, le minuteur à voix haute, `spokenLeft`, jamais sous la minute, ou `null`), ses chantiers
+ * en file ; l'ordre de sa pastille.
  */
 export function slotSpoken(
   lang: Lang,

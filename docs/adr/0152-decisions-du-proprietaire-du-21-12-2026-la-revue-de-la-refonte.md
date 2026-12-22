@@ -388,18 +388,20 @@ geste et de l'écrire dans la charte comme une règle. » :
       l'écran (`.sheet`), juste au-dessus des onglets, par-dessus la légende, le prochain pas et
       la file (`ui/SlideTools.tsx`, `ui/SlideTools.css`, couche du voile, `--layer-veil`). Son voile
       ne voile rien : la lame reste visible, et le choix s'y voit en direct.
-    - Elle passe par le seul dialogue du jeu (F-12, `ui/Dialog.tsx`) : la phrase la nomme, le
-      focus va à sa croix à l'ouverture (`ui/NucleusMenu.tsx`), Échap et la croix la ferment, et
-      le focus revient au noyau. Pour le fond, elle est modale : toucher à côté la ferme. Pour une
-      couleur, on touche un organite sur la lame : le dialogue y laisse la lame libre (`modal`
-      faux, `around`) : ni fond qui la couvre, ni `aria-modal`, Tab passe de la lame à la fiche,
-      et Échap la ferme aussi depuis la lame. Le reste de la page ne reste pas actif sous elle : un
-      toucher hors de la fiche et de la lame (le prochain pas, le « ? », l'en-tête, un onglet) la
-      ferme d'abord, et rien ne s'ouvre par-dessus elle (G-18) ; la lame quittée, le réglage se
-      ferme pour de bon et ne revient pas seul (`game/dialogFocus.ts`, `keptPanel`). Ce n'est pas
-      une réponse du propriétaire : c'est l'exception que F-12 nomme désormais, la fiche non
-      modale. Chargée à la demande, la fiche ne montre pas d'attente dans la page, et sa panne
-      s'affiche elle aussi en fiche, avec sa croix (`ui/SlideParts.tsx`).
+    - Elle passe par le seul dialogue du jeu (F-12, `ui/Dialog.tsx`) : la phrase la nomme, le focus
+      va à sa croix à l'ouverture (`ui/Dialog.tsx`, `holdDialog` de `game/dialogFocus.ts`), Échap et
+      la croix la ferment, et le focus revient au noyau. Pour le fond, elle est modale : toucher à
+      côté la ferme. Pour une couleur, on touche un organite sur la lame : le dialogue y laisse la
+      lame libre (`modal` faux, `around`) : ni fond qui la couvre, ni `aria-modal`, Tab passe de la
+      lame à la fiche, et Échap la ferme aussi depuis la lame. Le reste de la page ne reste pas
+      actif sous elle : un toucher hors de la fiche et de la lame (le prochain pas, le « ? »,
+      l'en-tête, un onglet) la ferme d'abord, et rien ne s'ouvre par-dessus elle (G-18 ;
+      `game/dialogFocus.ts`, `holdDialog`) ; la lame quittée, le réglage se ferme pour de bon et ne
+      revient pas seul (`game/nucleusMenu.ts`, `keptPanel`, `useSlidePanel`). Ce n'est pas une
+      réponse du propriétaire : c'est l'exception que F-12 nomme désormais, la fiche non modale.
+      Chargée à la demande, la fiche ne montre pas d'attente dans la page, et sa panne s'affiche
+      elle aussi en fiche, avec sa croix, qui ferme aussi le réglage et rend le focus au noyau
+      (`ui/SlideParts.tsx`, `onDismiss` et `returnFocus` de `ui/OnDemand.tsx`).
     - Mesuré : à 375 × 812, la lame reste à 301 × 352 px, fiche ouverte ou non, et la fiche
       commence sous elle ; à 375 × 667, la fiche des couleurs commence sous la rangée du bas ; à
       l'ordinateur, la lame ne bouge pas et la fiche se pose au bas de la colonne.
