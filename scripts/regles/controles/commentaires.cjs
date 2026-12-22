@@ -1,14 +1,14 @@
 const { mesurer } = require("../mesures.cjs");
 const css = require("./css.cjs");
 const sql = require("./sql.cjs");
-const { EXTENSIONS_DU_CODE } = require("./depot.cjs");
+const { CODE_EXTENSIONS } = require("./depot.cjs");
 
 const RULE = "C-04/commentaire";
 const FOLDERS = /^(packages|scripts|supabase)\//;
 const TYPESCRIPT = /\.[cm]?tsx?$/;
 const DIRECTIVES = [/^\/\/\/\s*<reference\s+(types|path|lib)=(["'])[^"'\s]+\2\s*\/>\s*$/];
 
-const isCode = (path) => FOLDERS.test(path) && EXTENSIONS_DU_CODE.test(path);
+const isCode = (path) => FOLDERS.test(path) && CODE_EXTENSIONS.test(path);
 
 const isDirective = (path, text) =>
   TYPESCRIPT.test(path) && DIRECTIVES.some((pattern) => pattern.test(text));

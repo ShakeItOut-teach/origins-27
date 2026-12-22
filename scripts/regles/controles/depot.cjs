@@ -44,8 +44,8 @@ function secrets(fichiers) {
     );
 }
 
-const EXTENSIONS_DU_CODE = /\.(ts|tsx|mts|cts|js|jsx|cjs|mjs|css|sql)$/;
-const estCode = (chemin) => EXTENSIONS_DU_CODE.test(chemin);
+const CODE_EXTENSIONS = /\.(ts|tsx|mts|cts|js|jsx|cjs|mjs|css|sql)$/;
+const estCode = (chemin) => CODE_EXTENSIONS.test(chemin);
 const estTest = (chemin) => /\.test\.[a-z]+$/.test(chemin);
 /**
  * Les fichiers qui décrivent ces interdits ont le droit de les nommer : la barrière elle-même,
@@ -245,7 +245,7 @@ function gardeFous(changements, adrs) {
 
 module.exports = {
   BINAIRE,
-  EXTENSIONS_DU_CODE,
+  CODE_EXTENSIONS,
   controlesAffaiblis,
   dependances,
   estNouvelAdr,
