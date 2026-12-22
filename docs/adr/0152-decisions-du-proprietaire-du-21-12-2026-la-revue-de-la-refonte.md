@@ -424,8 +424,10 @@ geste et de l'écrire dans la charte comme une règle. » :
       touchent, la case n'y faisant que 31 px (décision 15, « Pour quelle taille de case ces
       places valent »), jusqu'à la correction. Ailleurs, de 40 à 82 px de case, rien ne change :
       aucune pastille ne touche un voisin (`ui/SlideSheet.test.ts`).
-    - La correction est le premier chantier après la mise en ligne : la tâche LP-01 du plan
-      `docs/plans/2026-12-22-lame-petits-telephones.md`.
+    - La correction se fait après la mise en ligne, sans rang fixé : la tâche LP-01 du plan
+      `docs/plans/2026-12-22-lame-petits-telephones.md`. Pour l'ordre des chantiers, le
+      propriétaire a écrit, mot pour mot : « Le premier chantier sera le centrosome qu'on avait
+      travaillé ».
 
 ## Ce qui change dans les documents
 
@@ -455,5 +457,5 @@ geste et de l'écrire dans la charte comme une règle. » :
 - Les points T1-255, T1-304, T1-259 et D-1 sont écrits dans le code de la Carte ; les points
   T1-306 et T1-294 dans la charte ; T1-346 et T2-11 n'ont rien à écrire dans le code.
 - Deux chantiers attendent la mise en ligne : la langue chargée seule (décision 8) et le retour
-  des ordres à l'écran (décision 9). Un troisième passe avant eux, le premier après la mise en
-  ligne : les pastilles de la lame sous 40 px de case (décision 17, LP-01).
+  des ordres à l'écran (décision 9). Un troisième aussi : les pastilles de la lame sous 40 px
+  de case (décision 17, LP-01).

@@ -12,10 +12,11 @@ pastilles voisines se touchent, avec ou sans ces listes (revue du 22/12/2026, po
 Le propriétaire a choisi, le 22/12/2026, de mettre en ligne tel quel et de corriger juste après :
 à « A. Corriger avant la mise en ligne : les pastilles suivent la taille de la case (un petit lot
 et une vérification de plus, quelques heures). B. Mettre en ligne tel quel, et corriger juste
-après (inscrit comme ta décision). », il a répondu « B » (ADR 0152, décision 17). LP-01 est donc
-**le premier chantier après la mise en ligne**.
+après (inscrit comme ta décision). », il a répondu « B » (ADR 0152, décision 17). LP-01 se fait donc
+**après la mise en ligne**, sans rang fixé ; pour l'ordre des chantiers, il a écrit, mot pour
+mot : « Le premier chantier sera le centrosome qu'on avait travaillé ».
 
-## LP-01 — Les pastilles de la lame ne se touchent plus sous 40 px de case (premier chantier après la mise en ligne)
+## LP-01 — Les pastilles de la lame ne se touchent plus sous 40 px de case (après la mise en ligne)
 
 - **Rôle :** `interface-senior`
 - **Quoi :** au téléphone de 375 × 667, aucune pastille de la lame ne touche un anneau, un niveau,
