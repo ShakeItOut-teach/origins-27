@@ -1,6 +1,6 @@
 # Plan — la lame sur les petits téléphones
 
-Date : 2026-12-22 · Livre de règles : `docs/regles/` · Décisions : ADR 0152 (décision 15)
+Date : 2026-12-22 · Livre de règles : `docs/regles/` · Décisions : ADR 0152 (décisions 15 et 17)
 
 Les pastilles de la lame (niveaux, minuteurs, files, pastilles réunies d'un chantier) gardent leur
 taille en pixels ; la case de la lame suit l'écran. Leurs places et les listes qui les séparent
@@ -9,7 +9,13 @@ sans chevauchement pour une case de 40 à 82 px (`packages/client/src/ui/SlideSh
 Mesurée le 22/12/2026 au palier 9, la case fait 31 px au téléphone de 375 × 667 : là, des
 pastilles voisines se touchent, avec ou sans ces listes (revue du 22/12/2026, point T4-30).
 
-## LP-01 — Les pastilles de la lame ne se touchent plus sous 40 px de case
+Le propriétaire a choisi, le 22/12/2026, de mettre en ligne tel quel et de corriger juste après :
+à « A. Corriger avant la mise en ligne : les pastilles suivent la taille de la case (un petit lot
+et une vérification de plus, quelques heures). B. Mettre en ligne tel quel, et corriger juste
+après (inscrit comme ta décision). », il a répondu « B » (ADR 0152, décision 17). LP-01 est donc
+**le premier chantier après la mise en ligne**.
+
+## LP-01 — Les pastilles de la lame ne se touchent plus sous 40 px de case (premier chantier après la mise en ligne)
 
 - **Rôle :** `interface-senior`
 - **Quoi :** au téléphone de 375 × 667, aucune pastille de la lame ne touche un anneau, un niveau,

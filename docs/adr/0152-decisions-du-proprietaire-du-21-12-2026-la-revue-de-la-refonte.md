@@ -348,7 +348,8 @@ geste et de l'écrire dans la charte comme une règle. » :
     toucher, jamais l'inverse. **Sous 40 px, les pastilles de la lame se touchent** (au téléphone
     de 375 × 667 : niveaux, minuteurs, files et anneaux voisins), avec ou sans ces listes : un
     problème ouvert, qui demande que la lame mesure sa case (`crowding` recevrait la taille) ou
-    que les pastilles suivent la case (plan `docs/plans/2026-12-22-lame-petits-telephones.md`,
+    que les pastilles suivent la case. Le propriétaire a choisi de mettre en ligne tel quel et de
+    corriger juste après (décision 17 ; plan `docs/plans/2026-12-22-lame-petits-telephones.md`,
     LP-01).
 
     Deux places corrigées le même jour. La question posée au propriétaire, mot pour mot : « Je fais
@@ -413,6 +414,19 @@ geste et de l'écrire dans la charte comme une règle. » :
     s'appelle « Réticulum lisse » (`packages/data/src/i18n/science.ts`), et c'est bien lui qui est
     choisi (`is-picked`) et recoloré ; dans les mots simples, il s'appelle « Fabrique ».
 
+17. **Sous 40 px de case, la lame part en ligne telle quelle et se corrige juste après.** La
+    question posée au propriétaire le 22/12/2026, mot pour mot : « A. Corriger avant la mise en
+    ligne : les pastilles suivent la taille de la case (un petit lot et une vérification de plus,
+    quelques heures). B. Mettre en ligne tel quel, et corriger juste après (inscrit comme ta
+    décision). » Sa réponse, mot pour mot : « B ».
+    - Cette décision écarte F-10 pour ce seul cas : sur un écran de 375 × 667, au palier 9,
+      pendant un chantier, les pastilles de la lame (niveaux, minuteurs, files, anneaux voisins) se
+      touchent, la case n'y faisant que 31 px (décision 15, « Pour quelle taille de case ces
+      places valent »), jusqu'à la correction. Ailleurs, de 40 à 82 px de case, rien ne change :
+      aucune pastille ne touche un voisin (`ui/SlideSheet.test.ts`).
+    - La correction est le premier chantier après la mise en ligne : la tâche LP-01 du plan
+      `docs/plans/2026-12-22-lame-petits-telephones.md`.
+
 ## Ce qui change dans les documents
 
 - `docs/identite/charte.md` : G-05 nomme les tailles de la carte (décision 3) ; G-10 cite la ligne
@@ -441,4 +455,5 @@ geste et de l'écrire dans la charte comme une règle. » :
 - Les points T1-255, T1-304, T1-259 et D-1 sont écrits dans le code de la Carte ; les points
   T1-306 et T1-294 dans la charte ; T1-346 et T2-11 n'ont rien à écrire dans le code.
 - Deux chantiers attendent la mise en ligne : la langue chargée seule (décision 8) et le retour
-  des ordres à l'écran (décision 9).
+  des ordres à l'écran (décision 9). Un troisième passe avant eux, le premier après la mise en
+  ligne : les pastilles de la lame sous 40 px de case (décision 17, LP-01).
