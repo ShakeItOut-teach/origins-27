@@ -1,10 +1,9 @@
 import { FEEDBACK_MAX_LENGTH } from "@o27/data";
 import type { TextKey } from "@o27/data";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Community, FeedbackResult } from "../game/community";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { Voice } from "./Voice";
 
 interface Props {
   readonly community: Community;
@@ -26,6 +25,10 @@ export function FeedbackPanel({ community, lang }: Props) {
   const [words, setWords] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<FeedbackResult | null>(null);
+  const doneRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (result === "done") doneRef.current?.focus();
+  }, [result]);
   const empty = rating === null && words.trim() === "";
 
   const send = (): void => {
@@ -39,12 +42,9 @@ export function FeedbackPanel({ community, lang }: Props) {
 
   if (result === "done") {
     return (
-      <>
-        <p className="sheet-role" data-testid="feedback-done">
-          {t("feedback.done")}
-        </p>
-        <Voice>{t("feedback.done")}</Voice>
-      </>
+      <p className="sheet-role" ref={doneRef} tabIndex={-1} data-testid="feedback-done">
+        {t("feedback.done")}
+      </p>
     );
   }
 

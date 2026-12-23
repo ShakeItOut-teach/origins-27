@@ -2,15 +2,13 @@ import { MICRO, createPlayer, drawQuests } from "@o27/core";
 import { enAddress, frAddress } from "@o27/data";
 import type * as React from "react";
 import { createElement } from "react";
-import type { ComponentType, ReactElement, ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Community } from "../game/community";
 import type { Part } from "../game/lazyPart";
 import { mountLive } from "../game/liveHooks.fixture";
 import type { Lang } from "../game/text";
 import { AddressWait } from "./AddressWait";
-import { FeedbackPanel } from "./FeedbackPanel";
 import { HeroTasks } from "./HeroTasks";
 import { MomentNotes } from "./MomentNotes";
 import type { Moments } from "./MomentNotes";
@@ -132,20 +130,6 @@ describe("aucune zone vocale ne naît avec son texte", () => {
     const region = after.slice(after.indexOf('role="status"'));
     expect(region).toMatch(/^role="status"><span[^>]*>Coffre de héros pris</);
     expect(region).toMatch(/aria-label="ATP\s: \+120".*aria-label="Protéines\s: \+40"/);
-  });
-
-  it("l'avis envoyé : le merci se voit, et se dit après", async () => {
-    const community = { sendFeedback: () => Promise.resolve("done") } as unknown as Community;
-    const panel = mountLive(FeedbackPanel, { community, lang: "fr" });
-    const form = panel.tree() as ReactElement<{
-      readonly onSubmit: (event: { readonly preventDefault: () => void }) => void;
-    }>;
-    form.props.onSubmit({ preventDefault: nothing });
-    await Promise.resolve();
-    const html = draw(panel.tree());
-    expect(html).toContain('data-testid="feedback-done"');
-    expect(regions(html)).toEqual(["</"]);
-    expect(said(panel.tree())).toBe(read(html));
   });
 
   it("un écran qu'on attend : l'attente se voit, et se dit après", () => {
