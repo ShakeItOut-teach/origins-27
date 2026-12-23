@@ -1,8 +1,6 @@
 import {
   MICRO,
   attacksToday,
-  awaitsDuel,
-  canStrikeSortie,
   humanTarget,
   versusBlock,
   isAlly,
@@ -20,9 +18,7 @@ import {
   spiesAt,
   spyCapacity,
   spyReveal,
-  recallOrder,
   sortieAt,
-  strikeOrder,
 } from "@o27/core";
 import type { HumanIntel, OrderErrorCode, PlayerState, Rival } from "@o27/core";
 import { BALANCE, RESOURCE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
@@ -30,7 +26,7 @@ import type { Order, TextKey } from "@o27/data";
 import { useContext, useId, useState } from "react";
 import { outOfReach, raidBlocked } from "../game/blocked";
 import { placeLine } from "../game/coords";
-import { fightStatus, guardText, troopList } from "../game/cutText";
+import { guardText, troopList } from "../game/cutText";
 import { SheetLead } from "../game/sheetLead";
 import { rivalFight } from "../game/targetForecast";
 import { weakenedKey } from "../game/rivalGuard";
@@ -40,6 +36,7 @@ import { bannerTag } from "../game/banner";
 import { Dialog } from "./Dialog";
 import { GlyphClose } from "./GlyphClose";
 import { EnergyIcon, ResourceIcon, TroopIcon } from "./icons";
+import { MarchNow } from "./MarchNow";
 import { PageHead } from "./PageHead";
 import { RelationMark } from "./RelationMark";
 import { RivalGuard } from "./RivalGuard";
@@ -173,11 +170,6 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
     { rival: rival.id, ally, humanBlock, closedFor, energy: offer.energy },
     lang,
   );
-
-  const undecided = mine !== null && !mine.cancelled && mine.outcome === null;
-  // Contre un humain, la fenêtre du combat se ferme à l'heure du combat ; puis le serveur joue.
-  const face = mine !== null && canStrikeSortie(mine, state.now);
-  const waiting = mine !== null && awaitsDuel(mine) && state.now >= mine.resolveAt;
 
   return (
     <Dialog
@@ -321,37 +313,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
         ))}
 
       {mine !== null ? (
-        <>
-          <p className="sheet-building" data-testid="rival-status">
-            {waiting
-              ? t("versus.waiting")
-              : fightStatus(lang, face, undecided, mine.returnsAt - state.now)}
-          </p>
-          {face && (
-            <button
-              type="button"
-              className="button button-strike"
-              data-testid="rival-strike"
-              onClick={() => {
-                onOrder(strikeOrder(state, mine));
-              }}
-            >
-              {t("action.strikeRaid")}
-            </button>
-          )}
-          {undecided && !face && state.now < mine.arrivesAt && (
-            <button
-              type="button"
-              className="button button-quiet"
-              data-testid="rival-cancel"
-              onClick={() => {
-                onOrder(recallOrder(state, mine));
-              }}
-            >
-              {t("action.cancelExpedition")}
-            </button>
-          )}
-        </>
+        <MarchNow {...{ state, lang, onOrder }} sortie={mine} name="rival" />
       ) : (
         <>
           {blocked === null && (

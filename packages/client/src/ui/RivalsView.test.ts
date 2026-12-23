@@ -14,6 +14,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { outOfReach } from "../game/blocked";
+import { duel } from "../game/sorties.fixture";
+import { translate } from "../game/text";
 import { SheetLead } from "../game/sheetLead";
 import { guardText } from "../game/cutText";
 import { rivalFight } from "../game/targetForecast";
@@ -122,6 +124,31 @@ describe("la fiche d'un rival passe par le dialogue commun (F-12, G-17)", () => 
     expect(html).toContain('data-testid="glyph-close"');
     expect(html).toContain('data-testid="dialog-backdrop"');
     expect(html).not.toContain("×");
+  });
+});
+
+describe("la fiche d'un rival pendant l'attaque", () => {
+  it("bulle attrapée : la fiche dit « Au combat » jusqu'à l'heure du combat", () => {
+    const state = duel({ struck: true });
+    const [attack] = state.sorties;
+    if (attack?.type !== "raid") throw new Error("attaque attendue");
+    const rival = nearRivals(state).find((one) => one.id === attack.rival);
+    if (rival === undefined) throw new Error("rival attendu");
+    const sheet = (now: number): string =>
+      renderToStaticMarkup(
+        createElement(RivalSheet, {
+          state: { ...state, now },
+          rival,
+          lang: "fr",
+          onClose: () => undefined,
+          onOrder: () => false,
+        }),
+      );
+    const fighting = sheet(attack.arrivesAt + 1000);
+    expect(fighting).toContain(translate("fr", "state.fighting"));
+    expect(fighting).not.toContain('data-testid="rival-strike"');
+    expect(fighting).not.toContain('data-testid="rival-cancel"');
+    expect(sheet(attack.resolveAt)).toContain(translate("fr", "versus.waiting"));
   });
 });
 

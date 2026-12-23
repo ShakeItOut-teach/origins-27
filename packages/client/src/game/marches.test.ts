@@ -1,8 +1,21 @@
-import { advance, recallOrder, sortieAt, sortieSlots } from "@o27/core";
+import { advance, partyOf, recallOrder, sortieAt, sortieSlots } from "@o27/core";
+import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { marchCount, marches, marchesLeft, marchLegend } from "./marches";
-import { PLACES, PREYS, RIVALS, at, hunt, raid, sent, trip, troopPlayer } from "./sorties.fixture";
+import { cutTrips } from "./cutTrips";
+import {
+  PLACES,
+  PREYS,
+  RIVALS,
+  at,
+  duel,
+  hunt,
+  raid,
+  sent,
+  trip,
+  troopPlayer,
+} from "./sorties.fixture";
 import { fillText, formatDuration, translate } from "./text";
 
 const SHOW = { prey: true, world: true, predators: true };
@@ -57,6 +70,39 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
     const [row] = marches(advance(state, arrives).state, SHOW, "fr");
     expect(row?.phase).toBe("fight");
     expect(row?.recall).toBeNull();
+  });
+
+  it("la fiche et la carte disent la même phase : duel en attente, proie frappée, récolte au retour", () => {
+    const phases = (state: PlayerState) => ({
+      list: marches(state, SHOW, "fr").map((row) => row.phase),
+      cut: cutTrips(state).map((entry) => entry.phase),
+    });
+    const waiting = duel();
+    const [attack] = waiting.sorties;
+    if (attack?.type !== "raid") throw new Error("attaque attendue");
+    const both = (phase: string) => ({ list: [phase], cut: [phase] });
+    const late = attack.returnsAt + 1000;
+    expect(phases({ ...waiting, now: attack.resolveAt + 1000 })).toEqual(both("fight"));
+    expect(phases({ ...waiting, now: late })).toEqual(both("fight"));
+    expect(cutTrips({ ...waiting, now: late })[0]?.reach).toBe(1);
+    const chased = sent(troopPlayer(), hunt(0));
+    const struck = {
+      ...chased,
+      sorties: chased.sorties.map((out) =>
+        out.type === "hunt"
+          ? { ...out, outcome: { won: true, struck: true, losses: partyOf() } }
+          : out,
+      ),
+    };
+    const landed = sortieAt(chased, "hunt", at(PREYS, 0))?.arrivesAt ?? 0;
+    expect(phases({ ...struck, now: landed + 1000 })).toEqual(both("back"));
+    const gone = sent(troopPlayer(), trip(0));
+    const { startedAt = 0, returnsAt = 0 } = gone.sorties[0] ?? {};
+    const half = (startedAt + returnsAt) / 2;
+    expect(phases({ ...gone, now: half - 1000 })).toEqual(both("out"));
+    expect(phases({ ...gone, now: half + 1000 })).toEqual(both("back"));
+    const [home] = marches({ ...gone, now: half + 1000 }, SHOW, "fr");
+    expect(home?.recall).not.toBeNull();
   });
 
   it("la récolte automatique se dit à voix haute, et tient une ligne", () => {

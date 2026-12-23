@@ -1,5 +1,4 @@
-import { partySize, recallOrder, sortieAt, strikeOrder } from "@o27/core";
-import { fightStatus } from "../game/cutText";
+import { partySize, sortieAt } from "@o27/core";
 import type { PlayerState, PreyOffer } from "@o27/core";
 import { STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, PreyKind, TextKey, TroopId } from "@o27/data";
@@ -9,6 +8,7 @@ import { preyTarget } from "../game/partyMemory";
 import { formatDuration, formatSigned, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon, TroopIcon } from "./icons";
+import { MarchNow } from "./MarchNow";
 import { SheetFrame } from "./SheetFrame";
 import { PartyRows, useParty } from "./PartyPicker";
 import { TargetForecast } from "./TargetForecast";
@@ -47,9 +47,6 @@ export function PreySheet(props: Props) {
 
   const blocked = preyBlocked(state, props, lang);
 
-  const undecided = mine !== null && !mine.cancelled && mine.outcome === null;
-  const face = undecided && state.now >= mine.arrivesAt;
-
   return (
     <SheetFrame
       title={props.title}
@@ -75,35 +72,7 @@ export function PreySheet(props: Props) {
       </p>
 
       {mine !== null ? (
-        <>
-          <p className="sheet-building" data-testid="prey-status">
-            {fightStatus(lang, face, undecided, mine.returnsAt - state.now)}
-          </p>
-          {face && (
-            <button
-              type="button"
-              className="button button-strike"
-              data-testid="prey-strike"
-              onClick={() => {
-                onOrder(strikeOrder(state, mine));
-              }}
-            >
-              {t("action.strike")}
-            </button>
-          )}
-          {undecided && !face && (
-            <button
-              type="button"
-              className="button button-quiet"
-              data-testid="prey-cancel"
-              onClick={() => {
-                onOrder(recallOrder(state, mine));
-              }}
-            >
-              {t("action.cancelExpedition")}
-            </button>
-          )}
-        </>
+        <MarchNow {...{ state, lang, onOrder }} sortie={mine} name="prey" />
       ) : (
         <>
           {blocked === null && (

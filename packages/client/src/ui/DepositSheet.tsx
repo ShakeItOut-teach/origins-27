@@ -1,12 +1,4 @@
-import {
-  capacity,
-  depositLeft,
-  gatherOffer,
-  onLand,
-  othersTaken,
-  recallOrder,
-  sortieAt,
-} from "@o27/core";
+import { capacity, depositLeft, gatherOffer, onLand, othersTaken, sortieAt } from "@o27/core";
 import type { Deposit, PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { depositBlocked } from "../game/blocked";
@@ -15,6 +7,7 @@ import { landWordKey } from "../game/eventNames";
 import { formatAmount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon } from "./icons";
+import { MarchNow } from "./MarchNow";
 import { SheetFrame } from "./SheetFrame";
 
 /** Fiche d'un gisement commun : ce qu'il reste, ce que l'on peut en rapporter, un bouton. */
@@ -72,24 +65,7 @@ export function DepositSheet(props: {
       )}
 
       {mine !== null ? (
-        <>
-          <p className="sheet-building" data-testid="deposit-status">
-            {mine.cancelled ? t("state.returning") : t("state.away")} ·{" "}
-            {formatDuration(mine.returnsAt - state.now, lang)}
-          </p>
-          {!mine.cancelled && (
-            <button
-              type="button"
-              className="button button-quiet"
-              data-testid="deposit-cancel"
-              onClick={() => {
-                if (onOrder(recallOrder(state, mine))) onClose();
-              }}
-            >
-              {t("action.cancelExpedition")}
-            </button>
-          )}
-        </>
+        <MarchNow {...{ state, lang, onOrder }} sortie={mine} name="deposit" />
       ) : (
         <>
           {blocked !== null && (

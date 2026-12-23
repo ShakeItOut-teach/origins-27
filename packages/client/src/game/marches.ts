@@ -3,9 +3,10 @@ import type { PlayerState, Sortie, SortieView } from "@o27/core";
 import type { Order } from "@o27/data";
 import { ICON_NAMES, namesAt } from "./cutIcons";
 import type { TripIcon } from "./cutText";
-import { fightStatus } from "./cutText";
+import { marchStatus } from "./cutText";
 import { targetById, targetName, worldArt } from "./cutTargets";
 import type { CutShow } from "./cutTargets";
+import { MARCH_PHASES } from "./cutTrips";
 import type { MarchPhase } from "./cutTrips";
 import { line } from "./facts";
 import type { LegendEntry } from "./facts";
@@ -24,14 +25,6 @@ export interface March {
   readonly voice: string;
   readonly recall: Order | null;
 }
-
-const PHASES: Readonly<Record<SortieView["phase"], MarchPhase>> = {
-  gathering: "out",
-  going: "out",
-  fighting: "fight",
-  waiting: "fight",
-  returning: "back",
-};
 
 const LEGEND_ICONS = ["approach", "clash", "homeward", "cycle"] as const satisfies readonly (
   TripIcon | "cycle"
@@ -57,9 +50,9 @@ function marchOf(state: PlayerState, show: CutShow, view: SortieView, lang: Lang
   if (sortie === null) return null;
   const target = targetById(state, show, view.target);
   const name = target === undefined ? farName(state, sortie, lang) : targetName(target, lang);
-  const phase = PHASES[view.phase];
+  const phase = MARCH_PHASES[view.phase];
   const backMs = Math.max(0, view.returnsAt - state.now);
-  const said = [name, fightStatus(lang, phase === "fight", phase === "out", backMs)];
+  const said = [name, marchStatus(lang, phase, backMs)];
   if (view.auto) said.push(translate(lang, "autoHarvest.name"));
   return {
     id: view.target,

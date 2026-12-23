@@ -155,12 +155,14 @@ describe("les sorties sur la coupe", () => {
       outcome: null,
       cancelled: false,
     };
-    const at = (time: number) => cutTrips({ ...ocean, now: time, sorties: [hunt] })[0];
+    const done: Hunt = { ...hunt, outcome: { won: true, struck: true, losses: partyOf() } };
+    const at = (time: number) =>
+      cutTrips({ ...ocean, now: time, sorties: [time < hunt.resolveAt ? hunt : done] })[0];
     expect(at(now)).toMatchObject({ kind: "hunt", target: prey.id, phase: "out", leftMs: 60_000 });
     expect(at(now)?.troops.length).toBeLessThanOrEqual(3);
     expect(at(now + 70_000)).toMatchObject({ phase: "fight", leftMs: 0 });
     expect(at(now + 120_000)).toMatchObject({ phase: "back", leftMs: 60_000 });
-    expect(cutTrips({ ...ocean, now: now + 200_000, sorties: [hunt] })).toEqual([]);
+    expect(cutTrips({ ...ocean, now: now + 200_000, sorties: [done] })).toEqual([]);
     const reach = [now - 30_000, now, now + 30_000].map((time) => at(time)?.reach ?? -1);
     expect(reach).toEqual([...reach].sort((a, b) => a - b));
   });
