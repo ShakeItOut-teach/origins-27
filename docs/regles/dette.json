@@ -1095,7 +1095,7 @@
       "packages/core/src/tournament-army.ts": 9,
       "packages/core/src/tournament-banners.test.ts": 5,
       "packages/core/src/tournament-entry.test.ts": 1,
-      "packages/core/src/tournament-entry.ts": 14,
+      "packages/core/src/tournament-entry.ts": 10,
       "packages/core/src/tournament-fame.test.ts": 4,
       "packages/core/src/tournament-fame.ts": 29,
       "packages/core/src/tournament-meetings.test.ts": 3,

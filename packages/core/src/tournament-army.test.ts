@@ -5,7 +5,8 @@ import { BALANCE, TROOP_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { partyOf } from "./hunt";
 import { apexArmy } from "./tournament-army";
-import { heroUnit, tournamentEntry } from "./tournament-entry";
+import { tournamentEntry } from "./tournament-entry";
+import { heroUnit } from "./tournament-units";
 import { apexPlayer, entry } from "./tournament.fixture";
 
 describe("l'armée figée d'un APEX", () => {

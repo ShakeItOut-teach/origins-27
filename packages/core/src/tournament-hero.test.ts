@@ -1,9 +1,11 @@
-import { BALANCE, HEROES, HERO_IDS, TOURNAMENT } from "@o27/data";
+import { BALANCE, HEROES, HERO_IDS, TOURNAMENT, TROOP_IDS } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { heroPower } from "./heroes";
-import { apexUnit, heroUnit, tournamentEntry } from "./tournament-entry";
+import { partyOf } from "./hunt";
+import { tournamentEntry } from "./tournament-entry";
+import { apexUnit, heroUnit } from "./tournament-units";
 import { apexPlayer } from "./tournament.fixture";
 import type { TournamentUnit } from "./tournament";
 import type { OwnedHero, PlayerState } from "./types";
@@ -29,6 +31,19 @@ function led({ offense, defense }: Team, more: Partial<PlayerState> = {}): Playe
     },
     ...more,
   });
+}
+
+function strength(state: PlayerState, withUnit: boolean): number {
+  const found = tournamentEntry(state);
+  if (found === null) throw new Error("entrée attendue");
+  const hero = withUnit ? found.hero : null;
+  const cells = (pick: "power" | "defense") =>
+    TROOP_IDS.reduce((sum, id) => sum + found.troops[id] * BALANCE.troops[id][pick], 0);
+  return (
+    (cells("power") + found.apex.attack + (hero?.attack ?? 0)) * (100 + found.attackPercent) +
+    (cells("defense") + found.wall + found.apex.defense + (hero?.defense ?? 0)) *
+      (100 + found.defensePercent)
+  );
 }
 
 const total = (unit: TournamentUnit | null): number => (unit?.attack ?? 0) + (unit?.defense ?? 0);
@@ -84,6 +99,42 @@ describe("le héros du joueur comme unité du tournoi (ADR 0170)", () => {
         expect(total(heroUnit(state))).toBeLessThan(total(apexUnit(state)));
       }),
     );
+  });
+
+  it("unité et bonus ensemble, il ne dépasse jamais 25 % de l'armée (ADR 0145)", () => {
+    const owned = fc.record({
+      level: fc.integer({ min: 1, max: HEROES.maxLevel }),
+      stars: fc.integer({ min: 0, max: HEROES.maxStars }),
+      absorbed: fc.integer({ min: 0, max: 20_000 }),
+    });
+    const hunters = fc.integer({ min: 0, max: 50_000 });
+    fc.assert(
+      fc.property(fc.constantFrom(...HERO_IDS), owned, hunters, (hero, mine, hunter) => {
+        const slot = HEROES.heroes[hero].role === "defense" ? "defense" : "offense";
+        const state = led({ [slot]: [hero, mine] }, { troops: partyOf({ hunter, guardian: 30 }) });
+        const alone = { ...state, heroes: { ...state.heroes, [slot]: null } };
+        const whole = strength(state, true);
+        const share = ((whole - strength(alone, false)) * 100) / whole;
+        expect(share).toBeLessThanOrEqual(HEROES.maxArmySharePercent);
+        expect(share).toBeGreaterThan(0);
+      }),
+    );
+  });
+
+  it("un héros plus fort n'affaiblit pas l'armée, à l'arrondi du pour cent près", () => {
+    for (const hunter of [100, 1000, 3000, 10_000, 40_000]) {
+      const at = (level: number) =>
+        strength(
+          led(
+            { offense: ["heros-limule", { ...NEW, level }] },
+            { troops: partyOf({ hunter, guardian: 3000 }) },
+          ),
+          true,
+        );
+      for (let level = 2; level <= HEROES.maxLevel; level += 1) {
+        expect(at(level)).toBeGreaterThan(at(level - 1) * 0.99);
+      }
+    }
   });
 
   it("garde ses bonus : l'entrée a plus d'attaque avec un héros d'attaque", () => {

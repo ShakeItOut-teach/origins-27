@@ -4980,3 +4980,49 @@ le plus haut) :
 le pire monde du joueur calme. Une armée plus grosse ou plus petite en fin de saison demandera de remesurer.
 Le plafond de ce joueur est vérifié dans le monde des tests (`packages/bots/src/tournoi.test.ts`, rouge à
 1000 : 25,18 %), pas dans les huit autres.
+
+## 2026-12-23 — Le compagnon retiré, le héros à sa place (ADR 0170)
+
+**Intention :** retirer le compagnon sans déplacer la fin de la saison (« Garde le jour 23 »), et donner
+sa place au tournoi au héros du joueur, dans les mêmes bornes.
+
+**Changement :**
+
+- le Symbiosome est là dès le début, au niveau 1 (avant : palier 8, à bâtir pour 160 sucre et 480
+  briques). Son bonus reste à 2 % d'attaque par niveau au-delà du premier, dans la part des héros ;
+- `TOURNAMENT.hero` : `perGene` 900 et les formes disparaissent ; `perPowerTenth` 9 et les rôles (attaque
+  60/40, défense 40/60, autres 50/50) les remplacent ; `perSymbiosomeLevel` reste à 100 ;
+- au tournoi, unité et bonus ensemble, le héros est tenu à 25 % de la force de l'armée.
+
+**Tout au rang 20** (monde des tests puis graines 1 à 8) :
+
+| Joueur          | Avant                                   | Après                                          |
+| --------------- | --------------------------------------- | ---------------------------------------------- |
+| Présent         | 23 ; 23, 24, 24, 23, 23, 23, 23, 24     | 23 ; 23, 23, 24, 22, 24, 23, 23, 25            |
+| Grand pilleur   | 23 ; 23, 23, 22, 23, 23, 24, 23, 22     | 23 ; 22, 24, 24, 22, 24, 24, 23, 24            |
+| Quatre visites  | 22 ; 21, 22, 22, 22, 21, 22, 23, 22     | 22 ; 22, 22, 22, 22, 21, 22, 23, 22            |
+| Ne pille jamais | 27 ; 25, 26, 25, 27, 25, jamais, 27, 27 | 26 ; jamais, 25, jamais, 26, 26, jamais ×2, 27 |
+
+« Avant » est la dernière mesure de ce journal (trois sorties, 23/12/2026). La médiane du présent reste
+au jour 23. Un monde sur huit finit au jour 25, le plus que la borne permet.
+
+**Le héros au tournoi** (médiane des huit mondes, puis le plus bas et le plus haut) :
+
+| Mesure                          | Borne        | Sans le plafond      | Retenu               |
+| ------------------------------- | ------------ | -------------------- | -------------------- |
+| Unité seule, grand pilleur      | 5 % ou plus  | 5,4 % (4,6 à 6,6)    | 5,4 % (4,6 à 6,6)    |
+| Unité seule, présent            | 5 % ou plus  | 7,2 % (6,0 à 8,0)    | 7,2 % (6,0 à 8,0)    |
+| Unité et bonus, grand pilleur   | 10 à 25 %    | 25,5 % (24,9 à 26,4) | 24,9 % (24,8 à 25,0) |
+| Unité et bonus, présent         | 10 à 25 %    | 26,1 % (24,9 à 26,6) | 24,9 % (24,8 à 25,0) |
+| Unité et bonus, joueur calme    | 25 % au plus | 30,7 % (29,7 à 33,6) | 24,8 % (24,8 à 24,9) |
+| Lignée qui gagne le plus, sur 8 | moins de 8   | 8 (présent)          | 7,3 et 7             |
+| Simulés battus par le présent   | 60 à 90 %    | 75 %                 | 79 %                 |
+
+**Écarté :** baisser la force de l'unité. À `perPowerTenth` 5, le grand pilleur passe sous 25 %, mais son
+unité tombe à 3,9 % et le joueur calme reste à 27,8 %. Aucune valeur ne tenait les deux bornes : les seuls
+bonus du héros pèsent déjà 19 à 21 %. Le partage 75/25 du compagnon laissait une lignée gagner toutes ses
+rencontres chez le grand pilleur.
+
+**À surveiller :** en fin de saison, les bonus des héros dépassent déjà leur plafond chez tous les robots
+(95 à 152 % pour un plafond de 64 à 86 %) : le Symbiosome n'ajoute alors plus rien en attaque. Le monde 88
+(graine 8) est au jour 25 pour le présent : un second monde à cette date ferait échouer la borne.

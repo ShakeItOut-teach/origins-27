@@ -114,10 +114,10 @@ export const TOURNAMENT: Tournament = TournamentSchema.parse({
     perSymbiosomeLevel: 100,
     maxApexPercent: 75,
     roles: {
-      attack: { attackPercent: 75, defensePercent: 25 },
-      defense: { attackPercent: 25, defensePercent: 75 },
+      attack: { attackPercent: 60, defensePercent: 40 },
+      defense: { attackPercent: 40, defensePercent: 60 },
       mixed: { attackPercent: 50, defensePercent: 50 },
-      movement: { attackPercent: 60, defensePercent: 40 },
+      movement: { attackPercent: 50, defensePercent: 50 },
     },
   },
   simulated: { belowHumans: 50, troop: "hunter", armyPercent: 400, unitPercent: 25 },
