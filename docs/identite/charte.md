@@ -781,7 +781,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   règle de conception (« aucun hasard »), ni une promesse ou une décision de l'équipe (« pour les
   plus assidus », « nous lisons tout »), ni l'annonce de ce qui viendra (« plus tard, on les
   apprivoise ») : ce qui arrive dans le jeu s'écrit dans les notes de mise à jour (ADR 0100,
-  point 8). Une règle dont le joueur a besoin pour décider reste (« à égalité, la garde tient »). —
+  point 8). Une règle dont le joueur a besoin pour décider reste (« à égalité, la garde tient »).
+  Seule exception : l'accroche de la fiche de l'objectif, à l'arrivée (`arrival.pitch*`), écrite
+  par le propriétaire le 23/12/2026, qui dit que le jeu se joue à armes égales (ADR 0159). —
   _Machine (`packages/data/src/charte.test.ts` : le point d'exclamation, et une liste de mots des
   coulisses qui grandit avec chaque phrase retirée) ; Gardien (le reste)._
 - **G-33 — Jamais de capitales écrites dans un texte pour crier.** Les capitales des
@@ -809,6 +811,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   | une adresse      | courriel                                                              | courriel        | e-mail, mail                        |
 
   Les noms des organites passent toujours par `{o:…}` (Centrale / Mitochondrie, Réserve / Vacuole…).
+  Seule exception : l'accroche de la fiche de l'objectif, à l'arrivée (`arrival.pitch*`), garde les
+  mots du propriétaire, « joueurs » et « armée » (ADR 0159).
   — _Machine (ADR 0118) pour le nom des lignées : chaque mot qui commence comme le nom d'une
   lignée est ce nom, dans les textes du jeu (`charte.test.ts` de `data`) et sur la page de
   présentation (`theme/presentation.test.ts` du client) ; pour les mots interdits dans les
