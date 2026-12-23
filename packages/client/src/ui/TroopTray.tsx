@@ -1,7 +1,7 @@
 import { trainingCost, trainingRefusal } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId, TextKey, TroopId } from "@o27/data";
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
 import { birthTime, growthOf, strongLabel, troopSheet } from "../game/centrosome";
 import { birthCount, birthLimit, birthMax, showsDefense } from "../game/centrosomeView";
@@ -89,6 +89,7 @@ export function TroopTray(props: Props) {
   const lastSent = useRef<Sent | null>(null);
   const why = useId();
   const keyboard = useKeyboardRoom();
+  const [quiet, setQuiet] = useState(false);
   const max = birthMax(state, troop);
   const count = birthCount(state, troop, props.asked);
   const cost = trainingCost(troop, count);
@@ -100,12 +101,14 @@ export function TroopTray(props: Props) {
       className={`troop-tray${keyboard > 0 ? " is-lifted" : ""}`}
       style={{ "--keyboard": `${String(keyboard)}px` } as CSSProperties}
       tabIndex={-1}
+      data-quiet={quiet ? "" : undefined}
       data-testid="troop-tray"
       onSubmit={(event) => {
         event.preventDefault();
         if (refusal !== null || isDoubleSend(lastSent.current, event.timeStamp)) return;
         lastSent.current = { count, at: event.timeStamp };
         onLaunch({ count, by: props.asked.by });
+        setQuiet(keyboard > 0);
         if (document.activeElement === fieldRef.current)
           formRef.current?.focus({ preventScroll: true });
       }}

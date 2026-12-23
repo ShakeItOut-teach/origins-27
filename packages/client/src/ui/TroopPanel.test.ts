@@ -96,6 +96,12 @@ describe("le panneau au clavier (F-11)", () => {
     expect(read("./TroopTray.css")).not.toMatch(/outline: (?:none|0)\b/);
     expect(rule(".troop-tray:focus")).toContain("outline-offset: -2px;");
   });
+
+  it("le panneau qui a le focus garde son contour, écran tactile compris", () => {
+    expect(css).not.toContain("hover: none");
+    expect(css.match(/outline-color: transparent/g)).toHaveLength(1);
+    expect(rule(".troop-tray[data-quiet]:focus")).toContain("outline-color: transparent;");
+  });
 });
 
 describe("le Centrosome sans texte : la gravure et la planche (ADR 0131, G-05, G-40, G-44, G-49)", () => {

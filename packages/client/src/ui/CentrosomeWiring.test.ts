@@ -19,6 +19,9 @@ import { TroopTiles } from "./TroopTiles";
 import { TroopTray } from "./TroopTray";
 import { UpgradeLine } from "./UpgradeLine";
 
+const phone = vi.hoisted(() => ({ keyboard: 0 }));
+vi.mock("../game/useKeyboardRoom", () => ({ useKeyboardRoom: () => phone.keyboard }));
+
 const slots: unknown[] = [];
 let at = 0;
 vi.mock("react", async (original) => ({
@@ -295,6 +298,21 @@ describe("l'envoi du formulaire", () => {
     press(1150);
     return sent;
   };
+
+  it("le contour du panneau ne se tait que si le clavier de l'écran était ouvert à l'envoi (F-11)", () => {
+    vi.stubGlobal("document", { activeElement: null });
+    const { render } = screen(player({ toxic: 3 }));
+    const quietAfter = (keyboard: number, timeStamp: number): unknown => {
+      type Form = ReactElement<{ onSubmit: (event: unknown) => void; "data-quiet"?: string }>;
+      const draw = (): Form => TroopTray(render().bar) as Form;
+      phone.keyboard = keyboard;
+      draw().props.onSubmit({ preventDefault: nothing, timeStamp });
+      return draw().props["data-quiet"];
+    };
+    expect(quietAfter(0, 1000)).toBeUndefined();
+    expect(quietAfter(253, 2000)).toBe("");
+    expect(quietAfter(0, 3000)).toBeUndefined();
+  });
 
   it("un double toucher sur un lot n'envoie qu'un ordre", () => {
     expect(sendTwice(30)).toEqual([{ type: "trainTroop", troop: "toxic", count: 30 }]);
