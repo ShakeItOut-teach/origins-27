@@ -90,9 +90,12 @@ total est arrondi au point le plus proche, puis s'arrête au plancher commun, �
 | Survie, 5 % par niveau, huit niveaux                |        −40 % |
 | Flagelle                                            |        −15 % |
 | Lignée Mobilité                                     |        −10 % |
-| Bonus propres de deux héros (Mosasaure, Cœlacanthe) |  −15 et −8 % |
-| Tout réuni, sur la terre ferme                      |        −78 % |
+| Bonus propres de deux héros (Mosasaure, Cœlacanthe) |        −23 % |
+| Tout réuni, sur la terre ferme                      |        −79 % |
 | Ce que le jeu applique                              |        −75 % |
+
+Les bonus propres des deux héros s'additionnent entre eux (`heroPercent`, −15 et −8 %), et leur somme
+compte pour une seule source.
 
 « −15 % » veut donc dire 15 % de morts en moins, à l'arrondi près, quoi que le joueur ait déjà. Entre
 parenthèses, ce que donnait l'addition, la règle d'avant :
@@ -112,11 +115,15 @@ Ce qu'il faut en savoir :
 - **Chaque niveau de Survie sert**, sans héros de pertes : le plancher n'est jamais atteint. Avec
   l'addition, un joueur qui avait le gène et la lignée au Noyau 20 ne gagnait plus rien après la
   Survie 3.
-- **Le plancher reste atteint avec deux héros qui réduisent les pertes** : au Noyau 20, avec le gène,
-  la lignée, Mosasaure et Cœlacanthe, dès la Survie 7. La fiche de la Survie le dit alors,
+- **Avec le gène, la lignée et un héros de pertes, le plancher reste atteint.** Mosasaure seul y
+  suffit : dès la Survie 7 au Noyau 21, à la Survie 8 au Noyau 20. Avec Mosasaure et Cœlacanthe, dès
+  la Survie 7 au Noyau 20. S'il reste un niveau de Survie à acheter, sa fiche le dit alors,
   « Plancher atteint : le niveau suivant n'apporte rien de plus », sans promettre de suite. Le
-  détail du Flagelle dit le total quand le plancher le coupe (« −71 % → −75 % »). La fiche de la
-  lignée, elle, garde « 10 % de pertes en moins au combat » dans ce seul cas où elle en donne moins.
+  détail du Flagelle dit le total quand le plancher le coupe (« −71 % → −75 % », au Noyau 20 et à la
+  Survie 8, avec ces deux héros).
+- **La fiche de la lignée garde « 10 % de pertes en moins au combat » même là où le plancher la
+  coupe.** Au Noyau 20 et à la Survie 8, avec Mosasaure seul, elle ferait passer de −73 à −76 % : le
+  jeu s'arrête à −75 %.
 
 La phrase « Plancher atteint : ce gène n'apporte rien de plus. » (ADR 0162) sert encore à
 l'Essaimage, quand la durée des naissances est déjà au plancher.
