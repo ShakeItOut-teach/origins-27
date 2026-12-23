@@ -10,7 +10,7 @@ import type { CheatPanel as CheatPanelNow } from "./CheatPanel";
 import type { EventsSheet as EventsSheetNow } from "./EventsSheet";
 import { createPart } from "../game/lazyPart";
 import type { GazetteSheet as GazetteSheetNow } from "./GazetteSheet";
-import type { GenesOpen as GenesOpenNow } from "./GenesOpen";
+import type { GenesOpenSheet as GenesOpenNow } from "./GenesOpenSheet";
 import type { HeroesView as HeroesViewNow } from "./HeroesView";
 import type { JournalSheet as JournalSheetNow } from "./JournalSheet";
 import type { KnowFacts as KnowFactsNow } from "./KnowFacts";
@@ -51,7 +51,9 @@ const gazetteSheet = createPart(() =>
   import("./GazetteSheet").then((module) => module.GazetteSheet),
 );
 const heroesView = createPart(() => import("./HeroesView").then((module) => module.HeroesView));
-const genesOpen = createPart(() => import("./GenesOpen").then((module) => module.GenesOpen));
+const genesOpen = createPart(() =>
+  import("./GenesOpenSheet").then((module) => module.GenesOpenSheet),
+);
 const journalSheet = createPart(() =>
   import("./JournalSheet").then((module) => module.JournalSheet),
 );
@@ -152,8 +154,8 @@ export function JournalSheet(props: ComponentProps<typeof JournalSheetNow>) {
   return <OnDemand part={journalSheet} props={props} />;
 }
 
-export function GenesOpen(props: ComponentProps<typeof GenesOpenNow>) {
-  return <OnDemand part={genesOpen} props={props} sheet />;
+export function GenesOpenSheet(props: ComponentProps<typeof GenesOpenNow>) {
+  return <OnDemand part={genesOpen} props={props} sheet onDismiss={props.onClose} />;
 }
 
 /**

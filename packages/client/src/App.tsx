@@ -66,7 +66,8 @@ import { BuildingNote, SheetLegend, SheetQueued } from "./ui/SlideParts";
 import { CellSlots } from "./ui/CellSlots";
 import { canAfford } from "./game/afford";
 import { OrganelleOpener } from "./game/organelleOpener";
-import { Arrival, GenesOpen, MapView } from "./ui/OnDemandViews";
+import { Arrival, MapView } from "./ui/OnDemandViews";
+import { GenesOpen } from "./ui/GenesOpen";
 import { useArrival } from "./game/useArrival";
 import { CellLive } from "./ui/CellLive";
 import { useChestOpening } from "./ui/useChestOpening";
@@ -747,15 +748,7 @@ export function App({
 
         <ReturnWindows news={news} state={state} lang={lang} onBattle={setBattle} />
 
-        {announcing && (
-          <GenesOpen
-            lang={lang}
-            season={state.seasonStart}
-            onGo={() => {
-              go("cell", "genes");
-            }}
-          />
-        )}
+        {announcing && <GenesOpen lang={lang} season={state.seasonStart} onGo={go} />}
         <ApexAnnounce {...{ store, state, lang }} />
       </main>
     </OrganelleOpener.Provider>

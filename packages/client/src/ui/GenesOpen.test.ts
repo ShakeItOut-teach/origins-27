@@ -1,9 +1,22 @@
+import { MICRO, createPlayer } from "@o27/core";
 import { MUTATION_IDS } from "@o27/data";
-import { createElement } from "react";
+import type * as React from "react";
+import { createElement, isValidElement } from "react";
+import type { ComponentProps, ComponentType, FunctionComponent, ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { reopenFirstRow, useFirstRowOpen } from "../game/geneWindow";
+import type { Part } from "../game/lazyPart";
+import { mountLive } from "../game/liveHooks.fixture";
 import type { Lang } from "../game/text";
-import { GenesOpen, GenesOpenSheet } from "./GenesOpen";
+import { GenesOpen } from "./GenesOpen";
+import { GenesOpenSheet } from "./GenesOpenSheet";
+import type { OnDemand } from "./OnDemand";
+
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
+});
 
 const nothing = (): void => undefined;
 const sheet = (lang: Lang = "fr"): string =>
@@ -37,5 +50,85 @@ describe("la fenêtre qui annonce les gènes (ADR 0162)", () => {
     expect(
       renderToStaticMarkup(createElement(GenesOpen, { lang: "fr", season: 0, onGo: nothing })),
     ).toBe("");
+  });
+});
+
+type SheetProps = ComponentProps<typeof GenesOpenSheet>;
+type Asked = ComponentProps<typeof OnDemand<SheetProps>>;
+
+const T0 = 1_800_000_000_000;
+const base = createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 });
+const state = { ...base, tier: 2, resources: { sugar: 1_000 * MICRO, bricks: 0, proteins: 0 } };
+
+describe("l'annonce des gènes, son morceau en panne (F-05)", () => {
+  let veiled = true;
+  let tellScreen: () => void = nothing;
+  beforeEach(() => {
+    reopenFirstRow();
+    veiled = true;
+    vi.stubGlobal("document", { querySelector: () => (veiled ? {} : null), body: {} });
+    vi.stubGlobal(
+      "MutationObserver",
+      class {
+        constructor(tell: () => void) {
+          tellScreen = tell;
+        }
+        observe = nothing;
+        disconnect = nothing;
+      },
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("le bouton de l'annonce la ferme et mène à la rubrique", () => {
+    veiled = false;
+    const went: string[] = [];
+    const view = mountLive(GenesOpen, {
+      lang: "fr",
+      season: state.seasonStart,
+      onGo: (...to: readonly string[]) => went.push(to.join()),
+    });
+    const announced = mountLive(
+      () => useFirstRowOpen(state, { tab: "cell", rubric: null }, true),
+      null,
+    );
+    (view.tree() as ReactElement<SheetProps>).props.onGo();
+    expect(went).toEqual(["cell,genes"]);
+    expect(announced.tree()).toBe(false);
+  });
+
+  it("la panne de l'annonce attend l'écran libre, et sa fermeture ferme l'annonce (G-18)", () => {
+    const start = vi.fn(() => Promise.resolve());
+    const missing: Part<ComponentType<SheetProps>> = {
+      read: () => ({ status: "failed", tries: 1 }),
+      subscribe: () => nothing,
+      start,
+    };
+    vi.stubGlobal("window", { addEventListener: nothing, removeEventListener: nothing });
+    const announced = mountLive(
+      () => useFirstRowOpen(state, { tab: "cell", rubric: null }, true),
+      null,
+    );
+    const view = mountLive(GenesOpen, { lang: "fr", season: state.seasonStart, onGo: nothing });
+    expect(view.tree()).toBeNull();
+    expect(announced.tree()).toBe(true);
+
+    veiled = false;
+    tellScreen();
+    const lazy = view.tree() as ReactElement<SheetProps, FunctionComponent<SheetProps>>;
+    expect(isValidElement(lazy)).toBe(true);
+    const asked = lazy.type(lazy.props) as ReactElement<Asked, FunctionComponent<Asked>>;
+    expect(asked.props.sheet).toBe(true);
+    const broken = mountLive(asked.type, { ...asked.props, part: missing });
+    expect(start).toHaveBeenCalledTimes(1);
+    const panel = broken.tree() as ReactElement<{
+      readonly testId: string;
+      readonly close: { readonly onClose: () => void };
+    }>;
+    expect(panel.props.testId).toBe("on-demand-failed");
+    panel.props.close.onClose();
+    expect(announced.tree()).toBe(false);
   });
 });

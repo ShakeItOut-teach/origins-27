@@ -393,11 +393,6 @@ p {
   color: var(--ink-soft);
 }
 
-.note-wide {
-  transform: none;
-  width: min(100%, 460px);
-}
-
 /* Une apparition : la feuille se pose, de 8 px, sans zoom, sans rebond ni rotation. */
 @keyframes drop {
   from {

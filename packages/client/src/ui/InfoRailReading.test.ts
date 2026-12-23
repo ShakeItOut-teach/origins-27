@@ -1,0 +1,82 @@
+import type * as React from "react";
+import type { ReactElement } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { mountLive } from "../game/liveHooks.fixture";
+import { walk } from "./heldHooks.fixture";
+import { InfoRail } from "./InfoRail";
+
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
+});
+vi.mock("./NameBubble", () => ({ useNameBubble: () => ({ bind: () => ({}), bubble: null }) }));
+
+interface Marked {
+  readonly ref?: { current: unknown };
+  readonly className?: string;
+  readonly onClick?: () => void;
+}
+
+const box = (top: number, bottom: number) => ({
+  left: 0,
+  width: 300,
+  top,
+  height: bottom - top,
+});
+const BUBBLE = box(100, 200);
+let reading: ReturnType<typeof box> | null = null;
+
+const found = (tree: unknown, name: string): ReactElement<Marked> | undefined =>
+  (walk(tree) as ReactElement<Marked>[]).find((one) =>
+    (one.props.className ?? "").split(" ").includes(name),
+  );
+
+const rail = (wake: boolean) =>
+  mountLive(
+    InfoRail,
+    {
+      name: "Repères",
+      items: [
+        {
+          id: "tuto",
+          label: "Tuto",
+          voice: "Tuto",
+          icon: null,
+          gesture: "railTuto" as const,
+          body: () => "Touchez un gène.",
+          ...(wake ? { wake: "genes" } : {}),
+        },
+      ],
+      avoid: { ...box(500, 540), inRail: false },
+    },
+    (tree) => {
+      const pop = found(tree, "info-rail-pop")?.props.ref;
+      if (pop !== undefined) pop.current = { getBoundingClientRect: () => BUBBLE };
+    },
+  );
+
+describe("la bulle d'un tuto et la consigne à lire (ADR 0162)", () => {
+  beforeEach(() => {
+    vi.stubGlobal("document", {
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      querySelector: () => (reading === null ? null : { getBoundingClientRect: () => reading }),
+    });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("une bulle réveillée qui recouvre la consigne se referme ; ouverte d'un toucher, ou à côté, elle reste", () => {
+    reading = box(150, 190);
+    expect(found(rail(true).tree(), "info-rail-pop")).toBeUndefined();
+
+    reading = box(250, 290);
+    expect(found(rail(true).tree(), "info-rail-pop")).toBeDefined();
+
+    reading = box(150, 190);
+    const touched = rail(false);
+    found(touched.tree(), "info-rail-button")?.props.onClick?.();
+    expect(found(touched.tree(), "info-rail-pop")).toBeDefined();
+  });
+});

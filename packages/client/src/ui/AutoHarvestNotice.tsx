@@ -2,7 +2,7 @@ import type { TextKey } from "@o27/data";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { Dialog } from "./Dialog";
-import { GlyphClose } from "./GlyphClose";
+import { NoteHead } from "./NoteHead";
 import "./AutoHarvestNotice.css";
 
 /**
@@ -28,10 +28,9 @@ export function AutoHarvestNotice(props: {
     >
       {(titleId, textId) => (
         <>
-          <div className="auto-harvest-notice-head">
+          <NoteHead closeLabel={t("action.close")} onClose={props.onClose}>
             <h2 id={titleId}>{t("autoHarvest.name")}</h2>
-            <GlyphClose label={t("action.close")} onClose={props.onClose} />
-          </div>
+          </NoteHead>
           <p id={textId}>{t("autoHarvest.notice")}</p>
           <label className="auto-harvest-understood">
             {/* La case garde elle-même son état : un rendu qui passe entre le toucher et sa

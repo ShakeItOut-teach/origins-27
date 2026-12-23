@@ -1,9 +1,8 @@
 import { apexLineage } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { announcesApex } from "../game/geneGrid";
-import { nextPhase, useScreenBusy } from "../game/screenBusy";
-import type { AnnouncePhase } from "../game/screenBusy";
+import { useAnnounce } from "../game/screenBusy";
 import type { GameStore } from "../game/store";
 import type { Lang } from "../game/text";
 import { ApexAnnounceSheet } from "./OnDemandViews";
@@ -21,18 +20,14 @@ interface Props {
  * à la demande (`ApexAnnounceSheet.tsx`).
  */
 export function ApexAnnounce({ store, state, lang }: Props) {
-  const [phase, setPhase] = useState<AnnouncePhase>("idle");
+  const [phase, setPhase] = useAnnounce("idle");
   useEffect(
     () =>
       store.onEvents((events) => {
         if (announcesApex(events)) setPhase("due");
       }),
-    [store],
+    [store, setPhase],
   );
-  const busy = useScreenBusy(phase === "due");
-  useEffect(() => {
-    setPhase((now) => nextPhase(now, busy));
-  }, [busy, phase]);
   if (phase !== "shown") return null;
   return (
     <ApexAnnounceSheet
