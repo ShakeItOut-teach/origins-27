@@ -148,11 +148,11 @@ describe("passer, et « À savoir »", () => {
 });
 
 describe("ce que l'écran laisse faire", () => {
-  it("une fiche ouverte fait attendre, sauf le choix d'une mutation", () => {
-    expect(screenFree({ free: true, choosing: false, veilOpen: false })).toBe(true);
-    expect(screenFree({ free: true, choosing: false, veilOpen: true })).toBe(false);
-    expect(screenFree({ free: true, choosing: true, veilOpen: true })).toBe(true);
-    expect(screenFree({ free: false, choosing: true, veilOpen: false })).toBe(false);
+  it("une fenêtre ouverte, ou l'annonce des gènes à venir, fait attendre", () => {
+    expect(screenFree({ free: true, announcing: false, veilOpen: false })).toBe(true);
+    expect(screenFree({ free: true, announcing: false, veilOpen: true })).toBe(false);
+    expect(screenFree({ free: true, announcing: true, veilOpen: false })).toBe(false);
+    expect(screenFree({ free: false, announcing: false, veilOpen: false })).toBe(false);
   });
 
   it("un tuto commence si ses endroits existent et que son premier repère est à l'écran", () => {
@@ -160,17 +160,16 @@ describe("ce que l'écran laisse faire", () => {
     const all = () => true;
     const none = () => false;
     const build = tutorialOf("Build");
-    expect(startable(build, { tabs, choosing: false, shown: none })).toBe(true);
-    expect(startable(build, { tabs, choosing: true, shown: all })).toBe(false);
+    expect(startable(build, { tabs, shown: none })).toBe(true);
     const mutate = tutorialOf("Mutate");
-    expect(startable(mutate, { tabs, choosing: true, shown: all })).toBe(true);
-    expect(startable(mutate, { tabs, choosing: true, shown: none })).toBe(false);
+    expect(startable(mutate, { tabs, shown: all })).toBe(true);
+    expect(startable(mutate, { tabs, shown: none })).toBe(false);
     const only = (mark: TutorialMark) => mark === "mutationConfirm";
-    expect(startable(mutate, { tabs, choosing: true, shown: only })).toBe(false);
+    expect(startable(mutate, { tabs, shown: only })).toBe(false);
     const help = tutorialOf("HelpAlly");
-    expect(startable(help, { tabs, choosing: false, shown: all })).toBe(false);
+    expect(startable(help, { tabs, shown: all })).toBe(false);
     const joined = { tier: MAX_RELEASED_TIER, inAlliance: true };
-    expect(startable(help, { tabs: joined, choosing: false, shown: all })).toBe(true);
+    expect(startable(help, { tabs: joined, shown: all })).toBe(true);
   });
 
   it("le tuto « La crise » commence quand son bouton est rangé dans « Alertes », et le trouve", () => {
@@ -180,7 +179,7 @@ describe("ce que l'écran laisse faire", () => {
     if (step === undefined) throw new Error("le tuto « La crise » a une étape");
     // « Alertes » fermé : seul son repère est à l'écran ; l'anneau le montre.
     const closed = (mark: TutorialMark) => mark === "alerts";
-    expect(startable(crisis, { tabs, choosing: false, shown: closed })).toBe(true);
+    expect(startable(crisis, { tabs, shown: closed })).toBe(true);
     expect(ringTarget(step, closed)).toEqual({ kind: "mark", mark: "alerts" });
     // « Alertes » ouvert : le bouton de la crise est à l'écran ; l'anneau passe dessus.
     const opened = (mark: TutorialMark) => mark === "alerts" || mark === "crisis";

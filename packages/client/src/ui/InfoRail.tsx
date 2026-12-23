@@ -2,7 +2,14 @@ import type { Gesture } from "@o27/data";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { noteGesture } from "../game/gestures";
-import { closesRail, hidesTarget, staysOpen, toggleRail, wakeRail } from "../game/infoRail";
+import {
+  closesRail,
+  hidesReading,
+  hidesTarget,
+  staysOpen,
+  toggleRail,
+  wakeRail,
+} from "../game/infoRail";
 import type { Box, RailOpening } from "../game/infoRail";
 import { useNameBubble } from "./NameBubble";
 import "./InfoRail.css";
@@ -95,7 +102,10 @@ export function InfoRail(props: {
   useLayoutEffect(() => {
     const pop = popRef.current;
     if (opened === null || pop === null || avoid === null) return;
-    if (!staysOpen(opened.how, hidesTarget(pop.getBoundingClientRect(), avoid))) setOpened(null);
+    const box = pop.getBoundingClientRect();
+    const reading = document.querySelector("[data-rail-clear]")?.getBoundingClientRect() ?? null;
+    if (!staysOpen(opened.how, hidesTarget(box, avoid) || hidesReading(box, reading)))
+      setOpened(null);
   }, [opened, avoid]);
 
   if (items.length === 0) return null;

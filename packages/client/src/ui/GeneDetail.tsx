@@ -2,11 +2,15 @@ import { familyGenes, hasLineage } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
+import { geneEffectFact, geneFloorText } from "../game/geneFacts";
 import { traitWord } from "../game/geneGrid";
 import type { GeneCell, GeneLook } from "../game/geneGrid";
+import { shareText } from "../game/mutationShares";
 import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { FactView } from "./FactView";
 import { TreeDetail } from "./TreeDetail";
+import "./GeneDetail.css";
 
 interface Props {
   readonly state: PlayerState;
@@ -16,6 +20,7 @@ interface Props {
   readonly families: boolean;
   /** Ce qu'attend sa ligne, si elle est fermée. */
   readonly opens: string | null;
+  readonly share: number | undefined;
 }
 
 const STATE_TEXTS: Readonly<Record<Exclude<GeneLook, "locked">, TextKey>> = {
@@ -25,15 +30,11 @@ const STATE_TEXTS: Readonly<Record<Exclude<GeneLook, "locked">, TextKey>> = {
   discarded: "genes.detail.discarded",
 };
 
-/**
- * Le détail du gène touché, sous la grille (ADR 0112) : ce qu'il fait, son état (pris, touché,
- * libre, écarté, ou ce qu'attend sa ligne) ; à partir du palier des familles, sa famille et sa
- * lignée, que trois gènes de la même colonne ouvrent. Elle est posée dans la page : la grille
- * reste entière à l'écran.
- */
-export function GeneDetail({ state, lang, cell, families, opens }: Props) {
+export function GeneDetail({ state, lang, cell, families, opens, share }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const status = cell.look === "locked" ? (opens ?? "") : t(STATE_TEXTS[cell.look]);
+  const free = cell.look === "open" || cell.look === "picked";
+  const floor = free ? geneFloorText(state, lang, cell.id) : null;
   return (
     <TreeDetail
       title={t(`mutation.${cell.id}.name`)}
@@ -41,10 +42,23 @@ export function GeneDetail({ state, lang, cell, families, opens }: Props) {
       testId="gene-detail"
       still
     >
-      <p className="tree-detail-effect">{t(`mutation.${cell.id}.effect`)}</p>
+      <p className="tree-detail-effect gene-detail-effect">
+        {cell.look !== "locked" && <FactView fact={geneEffectFact(lang, cell.id)} />}
+        <span>{t(`mutation.${cell.id}.effect`)}</span>
+      </p>
+      {floor !== null && (
+        <p className="tree-detail-note" data-testid="gene-floor">
+          {floor}
+        </p>
+      )}
       <p className="tree-detail-note" data-testid="gene-detail-state">
         {status}
       </p>
+      {share !== undefined && (
+        <p className="tree-detail-note" data-testid="gene-share">
+          {shareText(share, lang)}
+        </p>
+      )}
       {families && <FamilyLines state={state} lang={lang} cell={cell} />}
     </TreeDetail>
   );
@@ -67,7 +81,9 @@ function FamilyLines({ state, lang, cell }: Pick<Props, "state" | "lang" | "cell
       <p className={`family-line${lineage ? " is-on" : ""}`}>
         <span>
           {fillText(t(lineage ? "tree.family.lineageOpen" : "tree.family.lineage"), {
-            text: t(`lineage.${family}.text`),
+            text: fillText(t(`lineage.${family}.text`), {
+              n: formatCount(BALANCE.lineages[family].percent, lang),
+            }),
           })}
         </span>
       </p>

@@ -112,7 +112,13 @@ async function main() {
     // La mesure de la réserve de départ (C-17, ADR 0141) : des totaux par saison, sans le joueur.
     noter_reserve: () => null,
     statistiques_reserve: () => (guardian ? { "early:above": { nombre: 5, quantite: 6 } } : null),
-    lire_parts_mutations: () => ({ "": 25, thickWall: 10, nePasLire: 3 }),
+    lire_parts_mutations: () => ({
+      "": 25,
+      thickWall: 10,
+      fastMetabolism: 25,
+      digestivePouch: 15,
+      nePasLire: 3,
+    }),
     // Les notifications (QV-20) : la clé du serveur gardée au premier besoin, un abonnement.
     prevoir_notifications: () => null,
     lire_cle_push: () => pushKey,

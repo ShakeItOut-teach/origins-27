@@ -125,7 +125,25 @@
 
 .gene-grid-name span {
   position: relative;
-  background: var(--panel);
+}
+
+.gene-grid-effect {
+  position: relative;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 0;
+  margin-top: var(--space-1);
+  font-size: var(--font-size-2);
+  white-space: nowrap;
+}
+
+.gene-grid-effect .fact-text {
+  margin-left: var(--space-1);
+}
+
+li[data-trait] .gene-grid-name span,
+li[data-trait] .gene-grid-effect {
+  background: var(--night);
 }
 
 /* Le mot sous le nom : le trait d'un gène pris ou touché, ou « Écarté ». */
@@ -136,7 +154,7 @@
   border: var(--line);
   border-color: currentColor;
   border-radius: var(--radius);
-  background: var(--panel);
+  background: var(--night);
   font-size: var(--font-size-1);
   line-height: 1.35;
 }
@@ -177,9 +195,9 @@
   font-style: italic;
 }
 
-/* Le gène montré en détail sous la grille : son nom souligné d'un filet. */
 .gene-grid-cell.is-shown .gene-grid-name span {
-  border-bottom: var(--line);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .gene-grid-opens {
@@ -210,7 +228,7 @@
 }
 
 .gene-grid-trait.is-gap {
-  stroke: var(--panel);
+  stroke: var(--night);
   stroke-width: 1;
 }
 

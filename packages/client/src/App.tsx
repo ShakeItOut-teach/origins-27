@@ -17,7 +17,7 @@ import type { Order, OrganelleId, ResourceId, TextKey } from "@o27/data";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { GainFlights } from "./ui/GainFlights";
 import { ApexAnnounce } from "./ui/ApexAnnounce";
-import { geneRowReady, useFirstRowChoice } from "./game/geneWindow";
+import { geneRowReady, useFirstRowOpen } from "./game/geneWindow";
 import { Dialog } from "./ui/Dialog";
 import { MomentNotes } from "./ui/MomentNotes";
 import type { Moments } from "./ui/MomentNotes";
@@ -58,7 +58,8 @@ import { BuildingNote, SheetLegend, SheetQueued } from "./ui/SlideParts";
 import { CellSlots } from "./ui/CellSlots";
 import { canAfford } from "./game/afford";
 import { OrganelleOpener } from "./game/organelleOpener";
-import { Arrival, MapView, MutationChoice } from "./ui/OnDemandViews";
+import { Arrival, MapView } from "./ui/OnDemandViews";
+import { GenesOpen } from "./ui/GenesOpen";
 import { useArrival } from "./game/useArrival";
 import { CellLive } from "./ui/CellLive";
 import { useChestOpening } from "./ui/useChestOpening";
@@ -239,7 +240,7 @@ export function App({
 
   const tabsContext = { tier: state.tier, inAlliance: state.alliance !== null };
   const here = settlePlace(place, tabsContext);
-  const choosing = useFirstRowChoice(state, here, show("mutationChoice")) && !news.shown;
+  const announcing = useFirstRowOpen(state, here, show("mutationChoice")) && !news.shown;
   /** Ouvre un onglet, à la rubrique voulue ou à celle qu'on y lisait ; compte le geste (C-17). */
   function go(tab: Tab, rubric?: Rubric): void {
     const move = moveTo(here, memory, { tab, rubric }, tabsContext);
@@ -286,7 +287,7 @@ export function App({
     here,
     tabs: tabsContext,
     free: !news.pending && !arrival.covered && !sheetOpen,
-    choosing,
+    announcing,
   });
   // Une carte ou le bilan attend la fin du tuto en cours, et que l'écran soit libre.
   const { running, know } = tutorial.session;
@@ -297,7 +298,7 @@ export function App({
     pathDone: show("upgradeButton") && ordinaryPathDone(state),
     news: news.pending,
     sheet: sheetOpen || selected !== null,
-    choosing,
+    announcing,
     tutorial: running !== null,
   });
   // Ce qui pèse sur la cellule en ce moment : une zone anoxique, un Léviathan à portée.
@@ -689,15 +690,7 @@ export function App({
 
         <ReturnWindows news={news} state={state} lang={lang} onBattle={setBattle} />
 
-        {choosing && (
-          <MutationChoice
-            state={state}
-            families={show("genome")}
-            lang={lang}
-            community={community}
-            onOrder={(order) => store.send(order)}
-          />
-        )}
+        {announcing && <GenesOpen lang={lang} season={state.seasonStart} onGo={go} />}
         <ApexAnnounce {...{ store, state, lang }} />
       </main>
     </OrganelleOpener.Provider>

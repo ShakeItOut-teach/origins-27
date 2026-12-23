@@ -244,7 +244,11 @@ export function shownSteps(
   return next !== null && now !== 0 ? { now, next } : { now: next ?? now, next: null };
 }
 
-function effectLine(lang: Lang, stat: StatId, steps: { now: number; next: number | null }): string {
+export function effectLine(
+  lang: Lang,
+  stat: StatId,
+  steps: { now: number; next: number | null },
+): string {
   const name = translate(lang, STAT_NAME_KEYS[stat]);
   const { now, next } = shownSteps(steps.now, steps.next);
   if (next === null) {
@@ -278,6 +282,16 @@ function heroAtFloor(state: PlayerState): boolean {
   return heroTravelHundredths(state) <= HEROES.movementFloorPercent * 100;
 }
 
+export function statSteps(
+  before: PlayerState,
+  after: PlayerState,
+  stat: StatId,
+): { readonly now: number; readonly next: number; readonly still: boolean } {
+  const now = modifierPercent(before, stat);
+  const next = modifierPercent(after, stat);
+  return { now, next, still: next === now && now <= BALANCE.modifierFloorPercent };
+}
+
 /**
  * Le gain réel d'un niveau (T1-63) : la statistique, toutes sources comptées par le moteur
  * (`modifierPercent`), avant et après ce niveau. Les réductions se multiplient et s'arrêtent au
@@ -286,12 +300,12 @@ function heroAtFloor(state: PlayerState): boolean {
  */
 export function evolutionSteps(state: PlayerState, id: EvolutionId): EvolutionSteps {
   const stat = BALANCE.evolutions[id].stat;
-  const now = modifierPercent(state, stat);
-  if (researchOffer(state, id).blocked === "maxLevel") return { now, next: null, floor: false };
+  if (researchOffer(state, id).blocked === "maxLevel") {
+    return { now: modifierPercent(state, stat), next: null, floor: false };
+  }
   const after = { ...state, evolutions: { ...state.evolutions, [id]: state.evolutions[id] + 1 } };
-  const next = modifierPercent(after, stat);
-  const floor =
-    stat === "heroSpeed" ? heroAtFloor(state) : next === now && now <= BALANCE.modifierFloorPercent;
+  const { now, next, still } = statSteps(state, after, stat);
+  const floor = stat === "heroSpeed" ? heroAtFloor(state) : still;
   return { now, next: floor ? null : next, floor };
 }
 

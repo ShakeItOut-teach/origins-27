@@ -1,6 +1,7 @@
 import type { PlayerState } from "@o27/core";
-import type { MutationId, Order } from "@o27/data";
-import { useEffect, useState } from "react";
+import type { Gesture, MutationId, Order } from "@o27/data";
+import { useEffect, useRef, useState } from "react";
+import { genesLegend } from "../game/geneFacts";
 import {
   choosableRow,
   chooseOrder,
@@ -12,29 +13,35 @@ import {
   togglePick,
   traitSegments,
 } from "../game/geneGrid";
+import { useShares } from "../game/geneShares";
+import type { ShareSource } from "../game/geneShares";
 import { noteGesture } from "../game/gestures";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useTreeChoice } from "../game/treeChoice";
+import { useLegend } from "../game/useLegend";
 import { GeneDetail } from "./GeneDetail";
 import { GeneGrid } from "./GeneGrid";
 import { GeneRowTake } from "./GeneRowTake";
+import { GenesIntro } from "./GenesIntro";
+import { IconLegend, LegendButton } from "./IconLegend";
+import { PageHead } from "./PageHead";
 
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   /** Les familles de gènes ne se montrent qu'à leur palier. */
   readonly families: boolean;
+  readonly community: ShareSource | null;
+  readonly title: string;
+  readonly help: { readonly text: string; readonly gesture: Gesture };
   readonly onOrder: (order: Order) => void;
 }
 
-/**
- * Les gènes (ADR 0112) : la grille entière, trois lignes de quatre gènes, une colonne par
- * famille. Dans la ligne ouverte, toucher un gène le choisit (le premier touché ouvre le premier
- * trait) ; « Prendre » demande la confirmation. Le détail du gène touché suit la grille ; le
- * bouton qui prend la ligne reste collé en bas de l'écran (ADR 0085).
- */
-export function GenesPanel({ state, lang, families, onOrder }: Props) {
+export function GenesPanel(props: Props) {
+  const { state, lang, families, community, title, help, onOrder } = props;
   const [touched, setTouched] = useTreeChoice("genes");
+  const root = useRef<HTMLDivElement>(null);
   const [chosen, setChosen] = useState<readonly MutationId[]>([]);
   // La grille ouverte est un geste compté (C-17).
   useEffect(() => {
@@ -45,15 +52,48 @@ export function GenesPanel({ state, lang, families, onOrder }: Props) {
   const grid = geneGrid(state, picks);
   const opens = rowsOpening(state, grid, lang);
   const shown = shownGene(grid, touched);
+  const shares = useShares(community, offer !== null);
+  const share = shown === null ? undefined : shares[shown.id];
+  const shareRead = share !== undefined;
+  useEffect(() => {
+    if (shareRead) noteGesture("mutationShare");
+  }, [shareRead]);
+  const legend = useLegend(help.gesture);
+  const shownId = shown?.id ?? null;
+  const detail = shown !== null && (
+    <GeneDetail
+      state={state}
+      lang={lang}
+      cell={shown}
+      families={families}
+      opens={opens[shown.row] ?? null}
+      share={share}
+    />
+  );
+  const inGrid =
+    shown !== null && grid.some((row) => row.row === shown.row && row.state !== "done");
 
   return (
-    <div className="genes" data-testid="genes">
+    <div className="genes" data-testid="genes" ref={root} tabIndex={-1}>
+      <div className="research-head">
+        <PageHead title={title} />
+        {offer !== null && <GenesIntro offer={offer} lang={lang} />}
+        <LegendButton legend={legend} label={translate(lang, "legend.open")} />
+      </div>
+      <IconLegend
+        legend={legend}
+        label={translate(lang, "legend.title")}
+        entries={legend.open ? genesLegend(lang, grid, shownId, offer) : []}
+      >
+        <p>{help.text}</p>
+      </IconLegend>
       <GeneGrid
         grid={grid}
         bands={traitSegments(grid)}
         families={families}
         opens={rowNotes(grid, opens)}
-        shown={shown?.id ?? null}
+        shown={shownId}
+        under={inGrid ? { row: shown.row, detail } : null}
         lang={lang}
         onTouch={(cell) => {
           setTouched(cell.id);
@@ -62,15 +102,7 @@ export function GenesPanel({ state, lang, families, onOrder }: Props) {
           }
         }}
       />
-      {shown !== null && (
-        <GeneDetail
-          state={state}
-          lang={lang}
-          cell={shown}
-          families={families}
-          opens={opens[shown.row] ?? null}
-        />
-      )}
+      {!inGrid && detail}
       {offer !== null && (
         <GeneRowTake
           state={state}
@@ -81,8 +113,8 @@ export function GenesPanel({ state, lang, families, onOrder }: Props) {
           onTake={(genes) => {
             onOrder(chooseOrder(genes));
             setChosen([]);
+            root.current?.focus({ preventScroll: true });
           }}
-          docked
         />
       )}
     </div>
