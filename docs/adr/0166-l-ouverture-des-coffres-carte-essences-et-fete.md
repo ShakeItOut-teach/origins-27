@@ -75,9 +75,12 @@ une ligne de chiffres les séparait.
 - La scène vient avec la page Héros, à la demande. Le champignon a quitté le premier chargement : son
   code et sa feuille se chargent quand un coffre attend.
 
+« Avant » est `prochaine-version` avec le rapport de combat (ADR 0168), « Après » la même avec ce
+changement.
+
 | Premier chargement | Avant    | Après    | Plafond |
 | ------------------ | -------- | -------- | ------- |
-| Code               | 374,5 Ko | 373,3 Ko | 375 Ko  |
+| Code               | 374,7 Ko | 373,5 Ko | 375 Ko  |
 | Styles             | 19,4 Ko  | 18,9 Ko  | 20 Ko   |
 
 ## Mesures (C-17)
