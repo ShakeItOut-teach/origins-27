@@ -38,8 +38,9 @@ describe("une fenêtre à la fois (G-18) : l'annonce de l'APEX attend son tour",
     expect(nextPhase("idle", false)).toBe("idle");
   });
 
-  it("un petit menu ouvert (le noyau, la carte) occupe l'écran : rien ne s'ouvre dessous", () => {
+  it("un petit menu ouvert (le noyau, la carte) occupe l'écran et le couvre : rien ne s'ouvre dessous", () => {
     expect(screenBusy(screen(['[role="menu"]']))).toBe(true);
+    expect(pageCovered(screen(['[role="menu"]']))).toBe(true);
   });
 
   it("une fiche demandée, pas encore arrivée, occupe l'écran : aucune annonce ne passe devant", () => {

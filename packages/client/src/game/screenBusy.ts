@@ -15,7 +15,7 @@ const KNOW = "[data-tuto-know]";
 export const WINDOW_SELECTOR = `${SHEET}, .loss, ${KNOW}`;
 
 export function pageCovered(page: Pick<Document, "querySelector" | "hidden">): boolean {
-  return page.hidden || page.querySelector(`${SHEET}, ${KNOW}, .strike`) !== null;
+  return page.hidden || panelOpen(page) || page.querySelector(`${KNOW}, .strike`) !== null;
 }
 
 export function screenBusy(root: Pick<ParentNode, "querySelector">): boolean {
