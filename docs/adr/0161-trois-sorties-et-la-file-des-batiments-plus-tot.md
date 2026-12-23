@@ -375,5 +375,13 @@ Le 23/12/2026, avant la mise en ligne. **Tout est un choix de Claude**, sans rè
   demandé de ne pas mesurer ; il a ensuite demandé le réglage.
 - Le moteur donne à l'écran `sortieViews`, `sortieSlots`, `sortieTo`, `sortieRefusal`, `recallOrder`
   et `strikeOrder` ; les écrans ne refont aucun de ces calculs.
+- Le commit `8455d7b9` de cette branche mêle un déplacement sans effet et un changement de comportement,
+  contre la règle C-13 : il sort les ordres de chasse et d'attaque de `core/apply.ts` et la lecture des
+  sorties de `core/player.ts` vers des fichiers neufs, et passe en même temps d'une sortie à trois et la
+  sauvegarde de la version 33 à la 34. Question posée au propriétaire le 23/12/2026, mot pour mot :
+  « Acceptez-vous de garder tel quel l'historique des étapes enregistrées du rapport de combat, du
+  Centrosome, des petits défauts et des trois sorties ? » Sa réponse, mot pour mot : « 2. Oui » (la
+  deuxième question du message). L'historique reste tel quel. **C'est un écart à C-13, accepté pour ce
+  seul commit** dans cette branche ; la règle ne change pas pour les suivants.
 - Mettre en défense un héros parti reste accepté par le moteur : il ne défend qu'à son retour, et
   sa place le dit.
