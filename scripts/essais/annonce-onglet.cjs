@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { open, sleep } = require("../video/navigateur.cjs");
+const { closeWindows, openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] ?? null;
@@ -13,60 +14,18 @@ const CASES = [
   { width: 1280, height: 800 },
 ];
 
-const SAVE = "o27.partie-essai.v1";
 const TOLD = "o27.onglets-annonces.v1";
-
-const prepare = `(() => {
-  const step = sessionStorage.getItem("essai");
-  if (step === null) {
-    localStorage.clear();
-    localStorage.setItem("o27.langue", "fr");
-    sessionStorage.setItem("essai", "naissance");
-    return;
-  }
-  if (step !== "pret") return;
-  const raw = localStorage.getItem("${SAVE}");
-  if (raw === null) return;
-  const state = JSON.parse(raw);
-  if (state.tier !== 4) {
-    state.tier = 4;
-    state.heroes.arrival -= 1;
-    localStorage.setItem("${SAVE}", JSON.stringify(state));
-  }
-})();`;
 
 const seen = `(() => ({
   notice: document.querySelector('[data-testid="tab-new"]')?.textContent ?? null,
   more: document.querySelector('[data-testid="tab-more"]') !== null,
   account: document.querySelector('[data-testid="account"]') !== null,
-  covered: document.querySelector(".veil, [data-tuto-know]") !== null,
 }))()`;
-
-const closeAll = `(() => {
-  const cover = document.querySelector(".veil, [data-tuto-know]");
-  const buttons = [...(cover?.querySelectorAll("button") ?? [])];
-  const button =
-    buttons.find((one) => one.matches('[data-testid="glyph-close"]')) ??
-    buttons.find((one) => /Continuer|Compris|Fermer/.test(one.textContent)) ??
-    buttons.at(-1);
-  button?.click();
-  return cover?.outerHTML.slice(0, 300) ?? null;
-})()`;
 
 const tabsAt = `JSON.stringify([...document.querySelectorAll('[role="tab"]')].map((tab) => {
   const { x, y } = tab.getBoundingClientRect();
   return [x, y];
 }))`;
-
-async function uncover(page) {
-  let last = null;
-  for (let turn = 0; turn < 20; turn++) {
-    if (!(await page.evaluate(seen)).covered) return;
-    last = await page.evaluate(closeAll);
-    await sleep(300);
-  }
-  throw new Error(`une fenêtre reste ouverte : ${String(last)}`);
-}
 
 async function load(page) {
   await page.goto(`${BASE}/?vitesse=60`);
@@ -79,25 +38,10 @@ async function load(page) {
   })`);
 }
 
-async function begin(page) {
-  await page.before(prepare);
-  await load(page);
-  await sleep(1200);
-  for (const id of ["arrival-descend", "arrival-skip", "opening-start"]) {
-    await page.tap(`[data-testid="${id}"]`);
-    await sleep(500);
-  }
-  await page.evaluate(`(() => {
-    sessionStorage.setItem("essai", "pret");
-    localStorage.setItem("o27.onglets.v1", '["heroes","cell","map","stories"]');
-  })()`);
-  await load(page);
-}
-
 async function untilGone(page, limit) {
   const start = Date.now();
   while (Date.now() - start < limit) {
-    await uncover(page);
+    await closeWindows(page);
     if ((await page.evaluate(seen)).notice === null) return Date.now() - start;
     await sleep(100);
   }
@@ -119,17 +63,13 @@ async function oneCase(browser, { width, height, still = false }) {
     await page.call("Emulation.setEmulatedMedia", {
       features: [{ name: "prefers-reduced-motion", value: "reduce" }],
     });
-  await begin(page);
-  await page
-    .evaluate(
-      `new Promise((done, stop) => {
-      setTimeout(stop, 5000);
-      const look = () => (document.querySelector(".veil") ? done(true) : setTimeout(look, 50));
-      look();
-    })`,
-    )
-    .catch(() => failures.push("le bilan du retour ne s'est pas ouvert"));
-  await uncover(page);
+  await openTrial(page, {
+    base: BASE,
+    tier: 4,
+    change: "state.heroes.arrival = Math.max(0, state.heroes.arrival - 1);",
+    local: { "o27.onglets.v1": '["heroes","cell","map","stories"]' },
+  });
+  failures.push(...(await tierProblems(page, 4)));
   const place = await page.evaluate(tabsAt);
   check((await page.evaluate(seen)).notice === "Nouveau\u00a0: Plus", "l'annonce ne paraît pas");
   await keep("avec");
@@ -139,7 +79,7 @@ async function oneCase(browser, { width, height, still = false }) {
   const under = await page.evaluate(seen);
   check(under.account, "la fenêtre du compte ne s'est pas ouverte");
   check(under.notice !== null, "le temps s'écoule sous une fenêtre");
-  await uncover(page);
+  await closeWindows(page);
 
   const lasted = await untilGone(page, 9000);
   check(lasted !== null, "l'annonce reste");
@@ -158,7 +98,7 @@ async function oneCase(browser, { width, height, still = false }) {
 
   await page.evaluate(`localStorage.removeItem("${TOLD}")`);
   await load(page);
-  await uncover(page);
+  await closeWindows(page);
   check((await page.evaluate(seen)).notice !== null, "l'annonce ne paraît pas, deuxième fois");
   await page.tap('[data-testid="tab-more"]');
   await sleep(300);
