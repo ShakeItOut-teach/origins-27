@@ -3,9 +3,10 @@
  * (décision 6) devient une armée qui ne bouge plus. L'APEX lui-même (décision 2) et son héros
  * (décision 11) y combattent comme des unités, à côté de ses cellules filles.
  */
-import { TOURNAMENT } from "@o27/data";
+import { HEROES, HERO_SLOTS, TOURNAMENT } from "@o27/data";
+import type { HeroId } from "@o27/data";
 import { apexLineage } from "./apex";
-import { companionForm, companionPoints } from "./companion";
+import { heroPower } from "./heroes";
 import { chosenPaths } from "./paths";
 import { cellPower } from "./power";
 import { defenseParts } from "./rivals";
@@ -28,15 +29,27 @@ export function apexUnit(state: PlayerState): TournamentUnit {
   };
 }
 
+export function tournamentHero(state: PlayerState): HeroId | null {
+  const { heroes } = state;
+  for (const slot of HERO_SLOTS) {
+    const hero = heroes[slot];
+    if (hero !== null && heroes.owned[hero] !== undefined) return hero;
+  }
+  return null;
+}
+
 export function heroUnit(state: PlayerState): TournamentUnit | null {
-  const companion = state.companion;
-  if (companion === null) return null;
+  const hero = tournamentHero(state);
+  const owned = hero === null ? undefined : state.heroes.owned[hero];
+  if (hero === null || owned === undefined) return null;
   const rules = TOURNAMENT.hero;
-  const form = companionForm(companion);
-  const base =
-    companionPoints(companion) * rules.perGene +
-    state.organelles.symbiosome * rules.perSymbiosomeLevel;
-  const split = rules.forms[form.family ?? "young"];
+  const apex = apexUnit(state);
+  const base = Math.min(
+    heroPower(hero, owned) * rules.perPowerTenth +
+      state.organelles.symbiosome * rules.perSymbiosomeLevel,
+    Math.floor(((apex.attack + apex.defense) * rules.maxApexPercent) / 100),
+  );
+  const split = rules.roles[HEROES.heroes[hero].role];
   return {
     attack: Math.floor((base * split.attackPercent) / 100),
     defense: Math.floor((base * split.defensePercent) / 100),
@@ -51,6 +64,7 @@ export function heroUnit(state: PlayerState): TournamentUnit | null {
 export function tournamentEntry(state: PlayerState): TournamentEntry | null {
   if (state.apex === null || state.apex.place === 0) return null;
   const home = { ...state, sorties: [] };
+  const heroId = tournamentHero(state);
   return {
     slot: state.slot,
     name: speciesOf(state).name,
@@ -66,6 +80,6 @@ export function tournamentEntry(state: PlayerState): TournamentEntry | null {
     wall: defenseParts(state).wall,
     apex: apexUnit(state),
     hero: heroUnit(state),
-    ...(state.companion === null ? {} : { heroForm: companionForm(state.companion) }),
+    ...(heroId === null ? {} : { heroId }),
   };
 }

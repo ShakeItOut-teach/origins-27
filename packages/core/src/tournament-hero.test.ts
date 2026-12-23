@@ -1,103 +1,94 @@
-// Le héros du tournoi (ADR 0111, décision 11) : « un peu comme le chien de compagnie de l'homme,
-// il ajoute des dégats des stats et des bonus ». Ses bonus restent ; il combat aussi comme une unité.
-import { BALANCE, EVOLUTION_IDS, TOURNAMENT } from "@o27/data";
-import type { GeneFamily } from "@o27/data";
+import { BALANCE, HEROES, HERO_IDS, TOURNAMENT } from "@o27/data";
+import type { HeroId } from "@o27/data";
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { apexLineage } from "./apex";
-import { companionPercent } from "./companion";
-import { evolutionLevels } from "./evolutions";
+import { heroPower } from "./heroes";
 import { apexUnit, heroUnit, tournamentEntry } from "./tournament-entry";
 import { apexPlayer } from "./tournament.fixture";
-import type { Companion } from "./types";
+import type { TournamentUnit } from "./tournament";
+import type { OwnedHero, PlayerState } from "./types";
 
 const HERO = TOURNAMENT.hero;
 const SYMBIOSOME = BALANCE.apex.allBuildingsLevel;
+const NEW: OwnedHero = { level: 1, stars: 0, absorbed: 0 };
 
-function companion(species: number, genes: Partial<Record<GeneFamily, number>>): Companion {
-  return {
-    species,
-    genes: { metabolism: 0, predation: 0, mobility: 0, resilience: 0, ...genes },
-  };
+interface Team {
+  readonly offense?: readonly [HeroId, OwnedHero];
+  readonly defense?: readonly [HeroId, OwnedHero];
 }
 
-/** L'espèce dont la famille de prédilection est celle-ci. */
-function speciesFor(family: GeneFamily): number {
-  return BALANCE.companion.species.findIndex((entry) => entry.affinity === family);
+function led({ offense, defense }: Team, more: Partial<PlayerState> = {}): PlayerState {
+  const { heroes } = apexPlayer();
+  const placed = [offense, defense].filter((entry) => entry !== undefined);
+  return apexPlayer({
+    heroes: {
+      ...heroes,
+      owned: Object.fromEntries(placed),
+      offense: offense?.[0] ?? null,
+      defense: defense?.[0] ?? null,
+    },
+    ...more,
+  });
 }
 
-describe("le héros comme unité du tournoi", () => {
-  it("n'existe pas sans compagnon", () => {
-    const state = apexPlayer({ companion: null });
+const total = (unit: TournamentUnit | null): number => (unit?.attack ?? 0) + (unit?.defense ?? 0);
+
+describe("le héros du joueur comme unité du tournoi (ADR 0170)", () => {
+  it("n'existe pas sans héros placé, même avec un Symbiosome au plus haut", () => {
+    const state = led({});
     expect(heroUnit(state)).toBeNull();
     expect(tournamentEntry(state)?.hero).toBeNull();
+    expect(tournamentEntry(state)).not.toHaveProperty("heroId");
   });
 
-  it("jeune, il ne compte que le Symbiosome, moitié en attaque, moitié en défense", () => {
-    const state = apexPlayer({ companion: companion(0, {}) });
-    const base = SYMBIOSOME * HERO.perSymbiosomeLevel;
+  it("sa force vient de la sienne et du Symbiosome, partagée selon son rôle", () => {
+    const state = led({ offense: ["heros-limule", NEW] });
+    const base =
+      heroPower("heros-limule", NEW) * HERO.perPowerTenth + SYMBIOSOME * HERO.perSymbiosomeLevel;
     expect(heroUnit(state)).toEqual({
-      attack: Math.floor((base * HERO.forms.young.attackPercent) / 100),
-      defense: Math.floor((base * HERO.forms.young.defensePercent) / 100),
+      attack: Math.floor((base * HERO.roles.attack.attackPercent) / 100),
+      defense: Math.floor((base * HERO.roles.attack.defensePercent) / 100),
     });
+    expect(tournamentEntry(state)).toMatchObject({ hero: heroUnit(state), heroId: "heros-limule" });
   });
 
-  it("grandit avec chaque gène partagé", () => {
-    const total = (genes: number) => {
-      const unit = heroUnit(apexPlayer({ companion: companion(0, { metabolism: genes }) }));
-      return (unit?.attack ?? 0) + (unit?.defense ?? 0);
-    };
-    expect(total(1)).toBeGreaterThan(total(0));
-    expect(total(3)).toBeGreaterThan(total(1));
-    expect(total(5)).toBeGreaterThan(total(3));
+  it("grandit avec ses niveaux, ses étoiles et la maison des héros", () => {
+    const at = (owned: OwnedHero, more: Partial<PlayerState> = {}) =>
+      total(heroUnit(led({ offense: ["heros-limule", owned] }, more)));
+    expect(at({ ...NEW, level: 5 })).toBeGreaterThan(at(NEW));
+    expect(at({ ...NEW, stars: 2 })).toBeGreaterThan(at(NEW));
+    const { organelles } = apexPlayer();
+    expect(at(NEW, { organelles: { ...organelles, symbiosome: 1 } })).toBeLessThan(at(NEW));
   });
 
-  it("sa forme règle le partage : la prédation frappe, la résilience tient", () => {
-    const fierce = heroUnit(apexPlayer({ companion: companion(0, { predation: 5 }) }));
-    const sturdy = heroUnit(apexPlayer({ companion: companion(1, { resilience: 5 }) }));
-    expect(fierce?.attack ?? 0).toBeGreaterThan(fierce?.defense ?? 0);
-    expect(sturdy?.defense ?? 0).toBeGreaterThan(sturdy?.attack ?? 0);
+  it("c'est le héros d'attaque ; sans lui, celui qui garde la cellule", () => {
+    const both = led({ offense: ["heros-limule", NEW], defense: ["heros-ammonite", NEW] });
+    expect(tournamentEntry(both)?.heroId).toBe("heros-limule");
+    const guard = led({ defense: ["heros-ammonite", NEW] });
+    expect(tournamentEntry(guard)?.heroId).toBe("heros-ammonite");
+    const unit = heroUnit(guard);
+    expect(unit?.defense ?? 0).toBeGreaterThan(unit?.attack ?? 0);
   });
 
-  it("l'espèce dans sa famille de prédilection a de plus forts bonus, pas une plus forte unité", () => {
-    const genes = { predation: 5 };
-    const fond = apexPlayer({ companion: companion(speciesFor("predation"), genes) });
-    const other = apexPlayer({ companion: companion(speciesFor("mobility"), genes) });
-    expect(heroUnit(fond)).toEqual(heroUnit(other));
-    expect(companionPercent(fond, "attack")).toBe(
-      Math.trunc((companionPercent(other, "attack") * BALANCE.companion.affinityPercent) / 100),
+  it("il reste plus petit que l'APEX, quel que soit le héros et sa force", () => {
+    const owned = fc.record({
+      level: fc.integer({ min: 1, max: HEROES.maxLevel }),
+      stars: fc.integer({ min: 0, max: HEROES.maxStars }),
+      absorbed: fc.integer({ min: 0, max: 20_000 }),
+    });
+    fc.assert(
+      fc.property(fc.constantFrom(...HERO_IDS), owned, (hero, mine) => {
+        const slot = HEROES.heroes[hero].role === "defense" ? "defense" : "offense";
+        const state = led({ [slot]: [hero, mine] });
+        expect(total(heroUnit(state))).toBeGreaterThan(0);
+        expect(total(heroUnit(state))).toBeLessThan(total(apexUnit(state)));
+      }),
     );
-    expect(tournamentEntry(fond)?.attackPercent ?? 0).toBeGreaterThan(
-      tournamentEntry(other)?.attackPercent ?? 0,
-    );
   });
 
-  it("le héros reste plus petit que l'APEX, dans sa famille de prédilection aussi", () => {
-    const base = apexPlayer();
-    const max = BALANCE.research.maxLevel;
-    const evolutions = { ...base.evolutions };
-    EVOLUTION_IDS.forEach((id, index) => {
-      evolutions[id] = Math.min(max, Math.max(0, 190 - index * max));
-    });
-    const state = apexPlayer({
-      organelles: { ...base.organelles, golgi: 0, lysosome: 0 },
-      mutations: ["thickWall", "armorPlates", "dormancy", "thrift", "voracity", "harpoon"],
-      evolutions,
-      companion: companion(speciesFor("resilience"), { resilience: 5 }),
-    });
-    expect(apexLineage(state)).toBe("ankylosaur");
-    expect(evolutionLevels(state)).toBe(190);
-    const total = (unit: { attack: number; defense: number } | null) =>
-      (unit?.attack ?? 0) + (unit?.defense ?? 0);
-    expect(total(heroUnit(state))).toBeGreaterThan(0);
-    expect(total(heroUnit(state))).toBeLessThan(total(apexUnit(state)));
-  });
-
-  it("garde ses bonus : l'entrée a plus d'attaque avec un héros de prédation", () => {
-    const without = tournamentEntry(apexPlayer({ companion: null }));
-    const withHero = tournamentEntry(apexPlayer({ companion: companion(2, { predation: 5 }) }));
+  it("garde ses bonus : l'entrée a plus d'attaque avec un héros d'attaque", () => {
+    const without = tournamentEntry(led({}));
+    const withHero = tournamentEntry(led({ offense: ["heros-limule", NEW] }));
     expect(withHero?.attackPercent ?? 0).toBeGreaterThan(without?.attackPercent ?? 0);
-    expect(withHero?.hero).toEqual(
-      heroUnit(apexPlayer({ companion: companion(2, { predation: 5 }) })),
-    );
   });
 });

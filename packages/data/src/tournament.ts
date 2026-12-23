@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { TROOP_IDS } from "./ids";
-import type { ApexLineage, GeneFamily } from "./ids";
+import type { HeroRole } from "./heroes";
+import type { ApexLineage } from "./ids";
 
 const percent = z.number().int().min(0).max(100);
 
@@ -60,23 +61,18 @@ export const TournamentSchema = z
       pterosaur: LineageSplitSchema,
       earlyBird: LineageSplitSchema,
     } satisfies Record<ApexLineage, unknown>),
-    /**
-     * Le héros (le compagnon) comme unité : sa force vient des gènes qu'on lui a partagés et du
-     * Symbiosome qui l'accueille, puis se répartit selon sa forme (jeune, ou la famille qu'il a le
-     * plus reçue). Toutes les formes ont le même total.
-     */
     hero: z.strictObject({
-      perGene: z.number().int().min(0).max(10_000),
+      perPowerTenth: z.number().int().min(0).max(1000),
       perSymbiosomeLevel: z.number().int().min(0).max(10_000),
-      forms: z
+      maxApexPercent: z.number().int().min(0).max(99),
+      roles: z
         .strictObject({
-          young: SplitSchema,
-          metabolism: SplitSchema,
-          predation: SplitSchema,
-          mobility: SplitSchema,
-          resilience: SplitSchema,
-        } satisfies Record<GeneFamily | "young", unknown>)
-        .refine(sameTotal, { message: "toutes les formes ont le même total" }),
+          attack: SplitSchema,
+          defense: SplitSchema,
+          mixed: SplitSchema,
+          movement: SplitSchema,
+        } satisfies Record<HeroRole, unknown>)
+        .refine(sameTotal, { message: "tous les rôles ont le même total" }),
     }),
     /**
      * Les organismes simulés sortis des eaux jouent tant que le monde a moins de `belowHumans`
@@ -114,14 +110,14 @@ export const TOURNAMENT: Tournament = TournamentSchema.parse({
     earlyBird: { attackPercent: 140, defensePercent: 30 },
   },
   hero: {
-    perGene: 900,
+    perPowerTenth: 9,
     perSymbiosomeLevel: 100,
-    forms: {
-      young: { attackPercent: 50, defensePercent: 50 },
-      metabolism: { attackPercent: 50, defensePercent: 50 },
-      predation: { attackPercent: 75, defensePercent: 25 },
-      mobility: { attackPercent: 60, defensePercent: 40 },
-      resilience: { attackPercent: 25, defensePercent: 75 },
+    maxApexPercent: 75,
+    roles: {
+      attack: { attackPercent: 75, defensePercent: 25 },
+      defense: { attackPercent: 25, defensePercent: 75 },
+      mixed: { attackPercent: 50, defensePercent: 50 },
+      movement: { attackPercent: 60, defensePercent: 40 },
     },
   },
   simulated: { belowHumans: 50, troop: "hunter", armyPercent: 400, unitPercent: 25 },

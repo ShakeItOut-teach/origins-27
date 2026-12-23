@@ -306,7 +306,14 @@ describe("le chemin tournoi", () => {
     t.db.answer("lire_tournoi", () => counted(5));
     const reply = await readTournament(t.deps, "compte-secret");
     const text = reply.body ?? "";
-    for (const word of ["troops", "paths", "attackPercent", "lossesPercent", "hero", "landedAt"]) {
+    for (const word of [
+      "troops",
+      "paths",
+      "attackPercent",
+      "lossesPercent",
+      "heroId",
+      "landedAt",
+    ]) {
       expect(text).not.toContain(word);
     }
     expect(text).not.toContain("compte-secret");

@@ -36,8 +36,7 @@ export const frTournament = {
   "tournament.army": "Ce qui est entré au tournoi",
   "tournament.armyFrozen": "Tel que c’était à la fermeture.",
   "tournament.armyApex": "APEX",
-  "tournament.armyCompanion": "Votre compagnon",
-  "tournament.armyForm": "Forme : {form}",
+  "tournament.armyHero": "Votre héros",
   "tournament.mineLine": "{place} sur {total} · {points} · {won}",
   "tournament.notApex":
     "Votre lignée n’a pas pris pied sur la terre ferme : elle n’a pas joué le tournoi.",
@@ -64,7 +63,7 @@ export const frTournament = {
   "apex.tournamentAhead":
     "À la fermeture, chaque lignée sortie des eaux affronte toutes les autres au tournoi des APEX.",
   "apex.tournamentLanded":
-    "Le tournoi des APEX se joue à la fermeture. Vos cellules filles, votre compagnon et votre APEX y entreront tels qu’ils seront à ce moment-là.",
+    "Le tournoi des APEX se joue à la fermeture. Vos cellules filles, votre héros et votre APEX y entreront tels qu’ils seront à ce moment-là.",
   "apex.tournamentLandedAlone":
     "Le tournoi des APEX se joue à la fermeture. Vos cellules filles et votre APEX y entreront tels qu’ils seront à ce moment-là.",
   "gazette.tournament":

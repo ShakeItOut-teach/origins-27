@@ -45,7 +45,7 @@ export function apexReady(state: PlayerState): boolean {
 /**
  * Ce que la fiche dit du tournoi des APEX, qui se joue à la fermeture (ADR 0111 ; spécification
  * du tournoi, partie 3, point 1). Qui y entre, le moteur le dit (`tournamentEntry`) ; la lignée y
- * entrera telle qu'elle sera alors, le compagnon nommé seulement s'il combattra (`heroUnit`).
+ * entrera telle qu'elle sera alors, le héros nommé seulement s'il combattra (`heroUnit`).
  */
 export function tournamentNote(state: PlayerState): TextKey {
   if (tournamentEntry(state) === null) return "apex.tournamentAhead";

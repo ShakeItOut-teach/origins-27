@@ -87,7 +87,8 @@ export const ARMY = {
     { troop: "toxic", rank: 2, count: 300 },
     { troop: "rotifer", rank: 3, count: 120 },
   ],
-  companion: { form: { stage: 2, family: "predation", second: null, pure: false } },
+  hero: { id: "heros-megalodon" },
+  companion: null,
 } as const;
 
 /** Le monde compté, vu par le joueur de la place 7. */

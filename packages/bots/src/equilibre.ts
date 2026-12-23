@@ -102,9 +102,10 @@ export interface HeroShares {
 export function heroShares(frozen: PlayerState): HeroShares {
   const share = (whole: number, without: number): number => ((whole - without) * 100) / whole;
   const entry = entryOf(frozen, 1);
+  const alone = { ...frozen, heroes: { ...frozen.heroes, offense: null } };
   const bare = { ...entry, attackPercent: 0, defensePercent: 0 };
   return {
-    total: share(strength(entry), strength(entryOf({ ...frozen, companion: null }, 1))),
+    total: share(strength(entry), strength({ ...entryOf(alone, 1), hero: null })),
     unit: share(strength(bare), strength({ ...bare, hero: null })),
   };
 }
