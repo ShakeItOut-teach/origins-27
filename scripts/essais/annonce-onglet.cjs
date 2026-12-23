@@ -39,7 +39,7 @@ const seen = `(() => ({
   notice: document.querySelector('[data-testid="tab-new"]')?.textContent ?? null,
   more: document.querySelector('[data-testid="tab-more"]') !== null,
   account: document.querySelector('[data-testid="account"]') !== null,
-  covered: document.querySelector(".veil, [data-tuto-know], .arrival-veil") !== null,
+  covered: document.querySelector(".veil, [data-tuto-know]") !== null,
 }))()`;
 
 const closeAll = `(() => {

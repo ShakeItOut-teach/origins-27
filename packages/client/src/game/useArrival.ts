@@ -55,20 +55,23 @@ export interface ArrivalView {
   readonly fresh: Tab | null;
 }
 
-/**
- * La barre et l'onglet nouveau : tant que les onglets vus ne sont pas lus (`met` à null), tous les
- * onglets ouverts ; ensuite, ceux vus et le seul nouveau, les Héros seuls tant que le premier
- * coffre d'arrivée est fermé. `need` : les onglets où mène le tuto en cours.
- */
+interface TabsAsk {
+  readonly need?: readonly Tab[];
+  readonly covered?: boolean;
+}
+
 export function arrivalTabs(
   open: readonly Tab[],
   met: readonly Tab[] | null,
   state: Pick<PlayerState, "heroes">,
-  need: readonly Tab[] = [],
+  { need = [], covered = false }: TabsAsk = {},
 ): { readonly bar: readonly Tab[]; readonly fresh: Tab | null } {
   if (met === null) return { bar: open, fresh: null };
   const hold = !arrivalChestOpened(state);
-  return { bar: shownTabs(open, met, hold, need), fresh: newTab(open, met, hold) };
+  return {
+    bar: shownTabs(open, met, hold, need),
+    fresh: covered ? null : newTab(open, met, hold),
+  };
 }
 
 export function useArrival(input: ArrivalInput): ArrivalView {
@@ -114,13 +117,10 @@ export function useArrival(input: ArrivalInput): ArrivalView {
     covered,
     newborn,
     bar: (running) =>
-      arrivalTabs(
-        open,
-        met,
-        state,
-        running === null ? [] : tutorialTabs(tutorialOf(running.id).steps),
-      ).bar,
-    fresh: arrivalTabs(open, met, state).fresh,
+      arrivalTabs(open, met, state, {
+        need: running === null ? [] : tutorialTabs(tutorialOf(running.id).steps),
+      }).bar,
+    fresh: arrivalTabs(open, met, state, { covered }).fresh,
     screen: {
       suggested,
       onBorn: (pigment) => {

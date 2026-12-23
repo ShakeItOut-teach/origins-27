@@ -27,7 +27,13 @@ describe("la barre de l'arrivée (ADR 0147)", () => {
   });
 
   it("le tuto en cours montre l'onglet où il mène", () => {
-    expect(arrivalTabs(OPEN, ["heroes"], born, ["map"]).bar).toEqual(["heroes", "map"]);
+    expect(arrivalTabs(OPEN, ["heroes"], born, { need: ["map"] }).bar).toEqual(["heroes", "map"]);
+  });
+
+  it("sous l'arrivée, aucun onglet n'est annoncé, et la barre reste la même", () => {
+    const bare = arrivalTabs(OPEN, ["cell"], born);
+    expect(bare).toEqual({ bar: ["heroes", "cell"], fresh: "heroes" });
+    expect(arrivalTabs(OPEN, ["cell"], born, { covered: true })).toEqual({ ...bare, fresh: null });
   });
 });
 

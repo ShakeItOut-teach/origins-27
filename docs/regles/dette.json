@@ -462,7 +462,7 @@
       "packages/client/src/game/unlock.ts": 9,
       "packages/client/src/game/updates.ts": 13,
       "packages/client/src/game/useArrival.test.ts": 1,
-      "packages/client/src/game/useArrival.ts": 30,
+      "packages/client/src/game/useArrival.ts": 25,
       "packages/client/src/game/useBrowserWait.test.ts": 1,
       "packages/client/src/game/useBrowserWait.ts": 7,
       "packages/client/src/game/useBuildingArrival.test.ts": 9,

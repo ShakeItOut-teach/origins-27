@@ -70,7 +70,7 @@ export const TABS_TOLD_KEY = "o27.onglets-annonces.v1";
 
 export const TAB_NEW_SECONDS = 6;
 
-const TAB_NEW_COVERS = ".veil, [data-tuto-know], .arrival-veil, .arrival-wait";
+const TAB_NEW_COVERS = ".veil, [data-tuto-know]";
 
 function readTold(shelf: Shelf | null): Tab[] {
   return readTabs(shelf, TABS_TOLD_KEY) ?? [];

@@ -60,19 +60,16 @@ describe("l'annonce d'un onglet nouveau ne reste pas (ADR 0147)", () => {
     expect(show()).toBeNull();
   });
 
-  it.each([".veil", "[data-tuto-know]", ".arrival-veil"])(
-    "couverte par %s, son temps ne s'écoule pas",
-    (over) => {
-      cover = over;
-      show();
-      vi.advanceTimersByTime(60_000);
-      expect(set).not.toHaveBeenCalled();
-      expect(saved.size).toBe(0);
-      cover = null;
-      vi.advanceTimersByTime(TAB_NEW_SECONDS * 1000);
-      expect(set).toHaveBeenCalledExactlyOnceWith(false);
-    },
-  );
+  it.each([".veil", "[data-tuto-know]"])("couverte par %s, son temps ne s'écoule pas", (over) => {
+    cover = over;
+    show();
+    vi.advanceTimersByTime(60_000);
+    expect(set).not.toHaveBeenCalled();
+    expect(saved.size).toBe(0);
+    cover = null;
+    vi.advanceTimersByTime(TAB_NEW_SECONDS * 1000);
+    expect(set).toHaveBeenCalledExactlyOnceWith(false);
+  });
 
   it("son onglet ouvert, plus rien ne court", () => {
     show();

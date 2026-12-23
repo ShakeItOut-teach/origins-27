@@ -90,8 +90,8 @@ Le reste est la lecture de Claude, la durée comprise :
   retenue par l'appareil sous une clé à part (`o27.onglets-annonces.v1`) : `o27.onglets.v1` garde
   son sens et sa forme, et se relit comme avant. Un joueur dont l'annonce restait la voit donc une
   dernière fois.
-- **Son temps ne s'écoule que si on la voit** : une fiche ou une fenêtre (`.veil`), la carte « À
-  savoir » d'un tuto ou l'arrivée la couvre, il attend.
+- **Son temps ne s'écoule que si on la voit** : une fiche ou une fenêtre (`.veil`), ou la carte « À
+  savoir » d'un tuto, la couvre, il attend. Sous l'arrivée, aucun onglet n'est annoncé.
 - **Rien ne bouge quand elle part** : sur un écran large, elle passe sous les onglets du rail.
   Avant eux, son départ les aurait fait remonter sous la souris.
 - **Un minuteur plutôt que la fin d'une animation** : avec « réduire les animations », aucune
