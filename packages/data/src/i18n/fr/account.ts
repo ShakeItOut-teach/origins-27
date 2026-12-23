@@ -85,7 +85,6 @@ export const frAccount = {
   "delete.confirm": "Oui, tout effacer",
   "delete.cancel": "Non, je garde ma partie",
   "delete.failed": "Suppression impossible pour l’instant. Réessayez plus tard.",
-  "stats.loading": "Chargement…",
   "stats.players": "Joueurs arrivés",
   "stats.linked": "Comptes liés à un e-mail",
   "stats.today": "Actifs aujourd’hui",

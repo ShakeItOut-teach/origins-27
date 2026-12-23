@@ -64,7 +64,6 @@ export const enMap = {
 
   "label.calendar": "Season calendar",
   "label.nextOpening": "Next opening",
-  "label.in": "in",
   "state.open": "Open",
   "calendar.end": "End of the season",
 
@@ -99,13 +98,10 @@ export const enMap = {
     "Ash covers the zone. Cells there produce less, and their guards weaken: this is the time to attack them.",
   "event.leviathan.struck": "The Leviathan struck your cell",
   "event.leviathan.repelled": "Your defences held against the Leviathan",
-  "event.leviathan.won": "Leviathan defeated",
   "event.leviathan.note": "{text} {zone} · {depth} · Ends in {t}.",
   "event.leviathan.noteStrike":
     "{text} {zone} · {depth} · Ends in {t}. Your cell is within its reach. Next strike in {s}.",
   "event.leviathan.beaten": "You defeated it: it no longer threatens you.",
-  "action.faceLeviathan": "Face it",
-  "action.showOnMap": "Show in the ocean",
   "state.anoxic": "Zone without oxygen: your production is down 30%",
   "state.weakened": "Weakened by the lack of oxygen",
   "label.eventDeposit": "Born of an event",
