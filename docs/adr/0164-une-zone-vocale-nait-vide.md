@@ -76,6 +76,8 @@ Le reste est le choix de Claude :
   de ce qui est choisi, et non plus l'or, celle de ce qui se gagne (G-59).
 - L'étoile mesure 24 px (G-05) dans un bouton rond de 48 px. Le nom dit à voix haute (« 4 sur 5 »),
   le clavier et le second toucher qui retire la note ne changent pas.
+- Le formulaire se charge à la demande, à son ouverture, comme les statistiques : le premier
+  chargement dépassait son plafond de code de 0,2 Ko (F-15).
 
 ## Conséquences
 
