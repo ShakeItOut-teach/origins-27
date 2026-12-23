@@ -1,6 +1,7 @@
 import type { CutSide } from "../game/cutTargets";
 import type { IconLine, TripIcon } from "../game/cutText";
 import { onKeyFocus } from "../game/keyFocus";
+import { TIME_HIGH } from "../game/mapLabels";
 import type { LabelSide } from "../game/mapLabels";
 import { spotAt } from "../game/spotStyle";
 import { LineIcon } from "./LineIcon";
@@ -85,7 +86,7 @@ function SpotLabel(props: {
       {props.name}
       {(icon !== null || text !== "") && (
         <small data-testid={icon === "rest" ? "map-rest-time" : "map-trip-time"}>
-          {icon !== null && <LineIcon name={icon} size={20} />}
+          {icon !== null && <LineIcon name={icon} size={TIME_HIGH} />}
           {text}
         </small>
       )}

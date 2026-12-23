@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ruleOf, sheet } from "./sheet.fixture";
 
 const mapCss = sheet("./MapView.css");
+const tripsCss = sheet("./MapTrips.css");
 
 const sideOf = (rule: string, side: "width" | "height"): number =>
   Number(new RegExp(`(?:^|[\\s;])${side}: (\\d+)px`).exec(rule)?.[1] ?? 0);
@@ -12,6 +13,21 @@ describe("les feuilles de la carte", () => {
     const badge = ruleOf(mapCss, ".map-ring-rest");
     expect(sideOf(badge, "width")).toBeGreaterThanOrEqual(20);
     expect(sideOf(badge, "height")).toBeGreaterThanOrEqual(20);
+  });
+
+  it("les étiquettes de la carte suivent les échelles (G-42, G-44)", () => {
+    for (const css of [mapCss, tripsCss]) {
+      const spacings = [...css.matchAll(/\n\s+(?:padding|gap|margin|top|bottom)[a-z-]*: ([^;]+);/g)]
+        .map(([, value = ""]) => value)
+        .filter((value) => /\d+px/.test(value));
+      expect(spacings).toEqual([]);
+      const lines = [
+        ...css.matchAll(/line-height: ([^;]+);/g),
+        ...css.matchAll(/font: [^;/]+\/ ([\d.a-z]+)/g),
+      ].map(([, value = ""]) => value);
+      for (const value of lines) expect(["1", "1.1", "1.35"]).toContain(value);
+      expect(lines.length).toBeGreaterThan(0);
+    }
   });
 
   it("aucune règle ne change la taille d'une icône au trait, ni ne la cache", () => {

@@ -87,13 +87,15 @@ le moteur ne leur donne qu'un côté et une distance (proche, moyenne, lointaine
   de leur côté et de leur distance (`game/nearSpots.ts`, qui place aussi la goutte), sans toucher un anneau, un nom, un point,
   une coordonnée ni un bouton. Deux d'entre eux échangent leur place si cela remet le côté et l'ordre.
 - **Serrés, c'est l'autre qui cède.** Quand la place manque, un rival perd son nom, puis son anneau,
-  et reste un point à sa case, qui se touche. Si rien ne suffit (un écran de 320 px), le lieu ou la
-  proie perd son nom, jamais sa place.
+  et reste un point à sa case, qui se touche. Si rien ne suffit (souvent à 320 px, très rarement
+  à 375), le lieu ou la proie perd son nom, jamais sa place. Le point n'est jamais dessous.
 - **La vue de départ est réglée pour eux** (`game/nearCamera.ts`) : une case y fait environ 26
   points d'écran, soit 14 cases de large sur un petit téléphone au lieu de 20. Elle se décale d'au
   plus 72 points dans chaque sens et change un peu de grossissement ; un nom qui passerait encore sous un bouton ou sous la ligne du bas
   s'écrit de l'autre côté de son anneau, ou se tait (la fiche et la voix le disent).
-- **Dézoomés, ils se fondent dans la cellule.** Un point dirait une case qu'ils n'ont pas. « Ma
+- **Un peu dézoomés, un nom qui toucherait un voisin se tait** ; les anneaux restent séparés jusqu'au
+  repli, à 86 % du départ.
+- **Plus loin, ils se fondent dans la cellule.** Un point dirait une case qu'ils n'ont pas. « Ma
   cellule » les ramène. Une sortie en cours vers l'un d'eux reste dessinée.
 - **Visés, leur étiquette dit le temps à la place du nom**, qui reste dit à voix haute : elle garde
   ainsi sa taille et ne touche rien. L'icône de l'aller, du combat ou du retour est en pastille sur

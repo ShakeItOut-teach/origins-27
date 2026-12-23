@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOME_PX, RING_PX, standOut } from "./mapLabels";
+import { HOME_PX, LABEL_HIGH, RING_PX, standOut, TIME_HIGH } from "./mapLabels";
 
 const HOME = { x: 0, y: 0 };
 const none: ReadonlySet<string> = new Set();
@@ -36,6 +36,12 @@ describe("ce qui se dresse sur l'océan sans se chevaucher", () => {
     const items = [spot("haut", 0, -8), spot("bas", 0, 8)];
     const { standing } = standOut(items, { ...LOOK, aimed: new Set(["haut", "bas"]) });
     expect(standing.map(({ label }) => label)).toEqual(["above", "below"]);
+  });
+
+  it("une cible visée réserve la hauteur de son nom et de son temps", () => {
+    const [aimed] = standOut([spot("bas", 0, 8)], { ...LOOK, aimed: new Set(["bas"]) }).standing;
+    expect(aimed?.box?.height).toBe(LABEL_HIGH + TIME_HIGH);
+    expect(TIME_HIGH).toBe(20);
   });
 
   it("un nom sans place d'un côté passe de l'autre ; sans place du tout, il se tait", () => {

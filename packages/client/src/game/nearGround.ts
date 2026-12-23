@@ -1,11 +1,11 @@
 import { playerCell, visiblePlaces, visiblePrey } from "@o27/core";
-import type { Place, PlayerState, Prey } from "@o27/core";
+import type { OceanCell, Place, PlayerState, Prey } from "@o27/core";
 import { targetById, targetName } from "./cutTargets";
 import type { CutShow } from "./cutTargets";
 import type { Being, NearBeing } from "./mapBeings";
-import { BoxSet, LETTER_PX } from "./mapBoxes";
+import { BoxSet, LETTER_PX, overlaps } from "./mapBoxes";
 import type { Box } from "./mapBoxes";
-import { AIMED_HIGH, HOME_PX, RING_PX, standOut } from "./mapLabels";
+import { HOME_PX, RING_GAP, RING_PX, standOut, TIME_HIGH } from "./mapLabels";
 import { aimedAngle, aimedCell } from "./mapTrips";
 import { marches } from "./marches";
 import type { March } from "./marches";
@@ -23,15 +23,15 @@ const NEAR_TEXT = 80;
 const NEAR_MIN = 72;
 const NEAR_PAD = 10;
 const NEAR_GAP = 6;
+const NAME_ROOM = 36;
 const DOT_PX = 14;
 const HOME_ROOM = HOME_PX + 12;
 const WIDEST = { width: 560, height: 600 } as const;
-const TIME_LINE = 16;
 const VISITOR_WIDE = 96;
 const VISITOR_BAND = 3;
 const SPAN_TRIES = [1, 0.93, 1.07, 0.87, 1.14] as const;
 const ZOOM_COST = 0.5;
-const FOLD = 0.8;
+const FOLD = 0.86;
 
 type NearSubject =
   | { readonly being: NearBeing; readonly march: null }
@@ -121,7 +121,7 @@ function crowdOf(
     aimed,
     nameOf: (being) => targetName(being, lang),
     quiet,
-    high: AIMED_HIGH,
+    high: NAME_ROOM,
   });
   const at = ({ x, y }: Being, size: number): Box => ({
     x: x * cell,
@@ -129,15 +129,14 @@ function crowdOf(
     width: size,
     height: size,
   });
-  const tall = new Set(standing.map(({ item }) => item.id));
   const labelsOf = (found: typeof standing): Box[] =>
     found.flatMap(({ box }) => (box === null ? [] : [box]));
   const led = standing.filter(({ item }) => aimed.has(item.id));
   return {
-    rings: standing.map(({ item }) => at(item, RING_PX + NEAR_GAP)),
+    rings: standing.map(({ item }) => at(item, RING_PX + RING_GAP)),
     labels: labelsOf(standing),
-    aimed: [...led.map(({ item }) => at(item, RING_PX + NEAR_GAP)), ...labelsOf(led)],
-    dots: near.filter(({ id }) => !tall.has(id)).map((being) => at(being, DOT_PX)),
+    aimed: [...led.map(({ item }) => at(item, RING_PX + RING_GAP)), ...labelsOf(led)],
+    dots: near.map((being) => at(being, DOT_PX)),
   };
 }
 
@@ -169,7 +168,7 @@ function visitors(state: PlayerState, look: NearLook, known: ReadonlySet<string>
     .filter(({ id }) => !known.has(id) && aimedCell(state, id) === null)
     .map((march): Neighbour => {
       const item = visitorItem(state, march);
-      return { being: null, march, item: { ...item, height: item.height + TIME_LINE } };
+      return { being: null, march, item: { ...item, height: item.height + TIME_HIGH } };
     });
 }
 
@@ -185,6 +184,35 @@ function bestStart(state: PlayerState, look: NearLook): WorldCamera {
     return { start, cost: shift.cost + ZOOM_COST * Math.abs(1 - part) };
   });
   return tried.reduce((best, one) => (one.cost < best.cost ? one : best)).start;
+}
+
+export function fittedNear(
+  placed: readonly NearPlaced[],
+  home: OceanCell,
+  cell: number,
+  aimed: ReadonlySet<string>,
+): readonly NearPlaced[] {
+  const ringOf = ({ x, y }: OceanCell, size: number): Box => ({
+    x: x * cell,
+    y: y * cell,
+    width: size,
+    height: size,
+  });
+  const labelOf = ({ x, y, box }: NearPlaced): Box => {
+    const height = box.height - NEAR_RING_PX;
+    return { ...box, x: x * cell, y: y * cell + (NEAR_RING_PX + height) / 2, height };
+  };
+  const rings = [ringOf(home, HOME_PX), ...placed.map((one) => ringOf(one, NEAR_RING_PX))];
+  const labels = placed.filter(({ id, isBare }) => aimed.has(id) && !isBare).map(labelOf);
+  return placed.map((one): NearPlaced => {
+    if (one.isBare || aimed.has(one.id)) return one;
+    const label = labelOf(one);
+    if (![...rings, ...labels].some((other) => overlaps(label, other))) {
+      labels.push(label);
+      return one;
+    }
+    return { ...one, isBare: true, box: { x: 0, y: 0, width: BARE_PX, height: BARE_PX } };
+  });
 }
 
 export function nearGround(state: PlayerState, look: NearLook): NearGround {
@@ -220,13 +248,14 @@ export function nearGround(state: PlayerState, look: NearLook): NearGround {
   const spots = nearSpots(
     found.map(({ item }) => item),
     room,
-    [
-      freeOf([...fixed, ...crowd.rings, ...crowd.labels]),
-      freeOf([...fixed, ...crowd.rings]),
-      freeOf(fixed),
-      freeOf([...solid, line]),
-      freeOf(solid),
-    ],
+    {
+      named: [
+        freeOf([...fixed, ...crowd.rings, ...crowd.labels]),
+        freeOf([...fixed, ...crowd.rings]),
+        freeOf(fixed),
+      ],
+      bare: [freeOf([...solid, line]), freeOf(solid)],
+    },
   );
   const placed = found.flatMap((one): NearPlaced[] => {
     const { id } = one.item;

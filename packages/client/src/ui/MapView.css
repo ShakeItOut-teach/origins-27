@@ -174,13 +174,13 @@
   display: grid;
   justify-items: center;
   max-width: 150px;
-  padding: 0 6px;
+  padding: var(--space-1);
   overflow: hidden;
   border-radius: var(--radius);
   background: var(--panel);
   font-size: var(--font-size-1);
   font-weight: 600;
-  line-height: 20px;
+  line-height: 1;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -195,14 +195,12 @@
   align-items: center;
   gap: var(--space-1);
   color: var(--text-soft);
-  font: 500 var(--font-size-1) / 16px var(--font-number);
+  font: 500 var(--font-size-1) / 1 var(--font-number);
 }
 
 .map-drop .map-label {
-  top: calc(100% + 2px);
   max-width: 88px;
-  padding: 0 var(--space-1) 2px;
-  line-height: 14px;
+  padding-top: 0;
   text-align: center;
   white-space: normal;
 }
@@ -212,10 +210,8 @@
 }
 
 .map-drop .map-label small {
-  gap: 2px;
   justify-content: center;
   white-space: nowrap;
-  line-height: 14px;
 }
 
 .map-drop .map-ring {
@@ -239,10 +235,8 @@
 }
 
 .map-ocean .is-near .map-label {
-  top: calc(100% + 2px);
   max-width: 90px;
-  padding: 0 var(--space-1) 2px;
-  line-height: 14px;
+  padding-top: 0;
   text-align: center;
   white-space: normal;
 }
@@ -290,11 +284,11 @@
 .map-mark-text {
   position: absolute;
   top: calc(100% + var(--space-1));
-  padding: 0 var(--space-2);
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--panel);
   color: var(--text);
-  font: 500 var(--font-size-1) / 1.6 var(--font-number);
+  font: 500 var(--font-size-1) / 1 var(--font-number);
   white-space: nowrap;
 }
 

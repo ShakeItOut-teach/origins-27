@@ -80,7 +80,9 @@ export function dropSpots(
     width: frame.width - 2 * EDGE_PX,
     height: frame.height - 2 * EDGE_PX,
   };
-  const found = nearSpots(itemsOf(state, show, lang), room, [(box) => !solid.hits(box)]);
+  const found = nearSpots(itemsOf(state, show, lang), room, {
+    named: [(box) => !solid.hits(box)],
+  });
   return new Map(
     [...found].map(([id, { x, y, height }]) => {
       const isBare = height === BARE_PX;

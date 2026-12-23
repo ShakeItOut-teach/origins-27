@@ -25,6 +25,11 @@ export interface NearSpot {
 
 export type IsFree = (box: Box) => boolean;
 
+export interface NearTries {
+  readonly named: readonly IsFree[];
+  readonly bare?: readonly IsFree[];
+}
+
 export const BARE_PX = 50;
 
 const STEP = 6;
@@ -118,7 +123,7 @@ function untangle(start: readonly Seat[], reach: Reach): readonly Seat[] {
 export function nearSpots(
   items: readonly NearItem[],
   room: NearRoom,
-  tries: readonly IsFree[],
+  { named, bare = [] }: NearTries,
 ): ReadonlyMap<string, NearSpot> {
   const reach = { wide: (room.width - BARE_PX) / 2, high: (room.height - BARE_PX) / 2 };
   const seats: Seat[] = [];
@@ -128,9 +133,9 @@ export function nearSpots(
   const apart = (box: Box): boolean => !seats.some(({ spot }) => overlaps(box, spot));
   const found = (item: NearItem, wanted: Wish["wanted"]): Box | null => {
     const { width, height } = item;
-    for (const size of [
-      { width, height },
-      { width: BARE_PX, height: BARE_PX },
+    for (const { size, tries } of [
+      { size: { width, height }, tries: named },
+      { size: { width: BARE_PX, height: BARE_PX }, tries: [...named, ...bare] },
     ]) {
       for (const isFree of tries) {
         for (const loose of LOOSE) {

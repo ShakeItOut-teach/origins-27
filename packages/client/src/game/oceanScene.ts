@@ -24,6 +24,7 @@ import { oceanGuests } from "./mapTrips";
 import type { Guest } from "./mapTrips";
 import { slid } from "./nearCamera";
 import type { ScreenTools } from "./nearCamera";
+import { fittedNear } from "./nearGround";
 import type { NearPlaced } from "./nearGround";
 import type { Anchored } from "./oceanLabels";
 import { weekRichWaters } from "./move";
@@ -115,6 +116,7 @@ function farSolid(
 function nearSolid(
   home: OceanCell,
   look: OceanLook,
+  near: readonly NearPlaced[],
   standing: readonly Standing<Candidate>[],
 ): Anchored[] {
   const labelled = standing.flatMap(({ item: { x, y }, box }): Anchored[] =>
@@ -123,7 +125,7 @@ function nearSolid(
   return [
     square(home, HOME_PX),
     ...look.marks.map(markAt),
-    ...(look.near ?? []).map(({ x, y, box }) => ({ x, y, box })),
+    ...near.map(({ x, y, box }) => ({ x, y, box })),
     ...standing.map(({ item }) => square(item, RING_PX + BADGE)),
     ...labelled,
   ];
@@ -131,9 +133,9 @@ function nearSolid(
 
 export function oceanCrowd(state: PlayerState, look: OceanLook): OceanCrowd {
   const { show, lang, beings, cell, touchable } = look;
-  const near = look.near ?? [];
   const home = playerCell(state);
   const aimed = new Set(state.sorties.map(sortieTarget));
+  const near = fittedNear(look.near ?? [], home, cell, aimed);
   const shown = new Set([...beings, ...near].map(({ id }) => id));
   const guests = oceanGuests(state, show, lang, shown, cell);
   if (!touchable) {
@@ -183,7 +185,7 @@ export function oceanCrowd(state: PlayerState, look: OceanLook): OceanCrowd {
     small,
     guests,
     isFree: (box) => isFree(box) && !kept.hits(box),
-    solid: [...nearSolid(home, look, found), ...small.map((being) => square(being, DOT_PX))],
+    solid: [...nearSolid(home, look, near, found), ...small.map((being) => square(being, DOT_PX))],
   };
 }
 

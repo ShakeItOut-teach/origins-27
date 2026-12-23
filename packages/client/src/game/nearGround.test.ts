@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { SHOW_ALL } from "./mapFilter";
 import { targetName } from "./cutTargets";
 import { oceanBeings } from "./mapBeings";
+import type { Being } from "./mapBeings";
 import { overlaps } from "./mapBoxes";
 import type { Box } from "./mapBoxes";
 import { HOME_PX, labelBox, RING_PX } from "./mapLabels";
@@ -11,6 +12,7 @@ import { screenBlocks, slid } from "./nearCamera";
 import { NEAR_RING_PX, nearGround, nearSize } from "./nearGround";
 import type { NearGround } from "./nearGround";
 import { oceanCrowd } from "./oceanScene";
+import type { OceanCrowd } from "./oceanScene";
 import { cellSize, SPAN, startSpan } from "./worldView";
 import type { WorldFrame } from "./worldView";
 
@@ -36,6 +38,23 @@ function groundOf(state: PlayerState, frame: WorldFrame, aimed: readonly string[
   const look = { show: SHOW, lang: "fr", beings, aimed: new Set(aimed), frame, ...ROOM } as const;
   return { beings, ground: nearGround(state, look) };
 }
+
+const crowdAt = (
+  state: PlayerState,
+  beings: readonly Being[],
+  ground: NearGround,
+  cell: number,
+): OceanCrowd =>
+  oceanCrowd(state, {
+    show: SHOW,
+    lang: "fr",
+    beings,
+    cell,
+    touchable: true,
+    marks: [],
+    near: ground.placed,
+    quiet: ground.quiet,
+  });
 
 function boxesOf(state: PlayerState, ground: NearGround, cell: number): Box[] {
   const home = playerCell(state);
@@ -81,16 +100,7 @@ describe("les lieux et les proies de la goutte, autour de la cellule dans l'océ
       const state = player(slot);
       const { beings, ground } = groundOf(state, frame);
       const cell = cellSize(ground.start, frame);
-      const crowd = oceanCrowd(state, {
-        show: SHOW,
-        lang: "fr",
-        beings,
-        cell,
-        touchable: true,
-        marks: [],
-        near: ground.placed,
-        quiet: ground.quiet,
-      });
+      const crowd = crowdAt(state, beings, ground, cell);
       const rings = crowd.standing.map(({ item, guest, isNear }): Box => {
         const { x, y } = item ?? guest;
         const size = isNear === true ? NEAR_RING_PX : RING_PX;
@@ -110,6 +120,66 @@ describe("les lieux et les proies de la goutte, autour de la cellule dans l'océ
       }
     },
   );
+
+  it("aucun être resté en point n'est sous un lieu ou une proie", () => {
+    const crowded = [
+      [190, 0],
+      [222, 0],
+      [13, 1],
+      [120, 1],
+      [4, 0],
+      [250, 0],
+    ] as const;
+    for (const frame of FRAMES) {
+      for (const [slot, zone] of crowded) {
+        const state = player(slot, { zone, now: SEASON + 9 * DAY_MS });
+        const { beings, ground } = groundOf(state, frame);
+        const cell = cellSize(ground.start, frame);
+        const crowd = crowdAt(state, beings, ground, cell);
+        const covers = ground.placed.map(({ x, y, box }) => slid(box, x * cell, y * cell));
+        const centres = crowd.small.map(({ x, y }) => ({
+          x: x * cell,
+          y: y * cell,
+          width: 0,
+          height: 0,
+        }));
+        const hidden = centres.filter((at) => covers.some((box) => overlaps(at, box)));
+        expect(hidden, `${String(frame.width)} ${String(slot)}`).toEqual([]);
+      }
+    }
+  });
+
+  it("un peu dézoomés, les lieux et les proies ne se couvrent pas", () => {
+    const frame = { width: 375, height: 510 };
+    for (const slot of [...SLOTS, 13, 97, 181, 349]) {
+      const state = player(slot);
+      const { beings, ground } = groundOf(state, frame);
+      const from = cellSize(ground.start, frame);
+      expect(from * 0.87).toBeGreaterThanOrEqual(ground.foldBelow);
+      for (const part of [0.97, 0.93, 0.87]) {
+        const cell = from * part;
+        const { standing } = crowdAt(state, beings, ground, cell);
+        const near = standing.filter(({ isNear }) => isNear === true);
+        expect(near).toHaveLength(ground.placed.length);
+        const home = playerCell(state);
+        const labels: Box[] = [];
+        const rings: Box[] = [
+          { x: home.x * cell, y: home.y * cell, width: HOME_PX, height: HOME_PX },
+        ];
+        for (const { item, guest, label } of near) {
+          const { id, x, y } = item ?? guest;
+          rings.push({ x: x * cell, y: y * cell, width: NEAR_RING_PX, height: NEAR_RING_PX });
+          const box = ground.placed.find((one) => one.id === id)?.box;
+          if (label === null || box === undefined) continue;
+          const height = box.height - NEAR_RING_PX;
+          const down = (NEAR_RING_PX + height) / 2;
+          labels.push({ x: x * cell, y: y * cell + down, width: box.width, height });
+        }
+        expect(crossed(rings, rings)).toBe(false);
+        expect(crossed(labels, [...rings, ...labels])).toBe(false);
+      }
+    }
+  });
 
   it("les plus proches du moteur restent presque toujours les plus proches à l'écran", () => {
     const frame = { width: 412, height: 743 };

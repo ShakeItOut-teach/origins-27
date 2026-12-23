@@ -3,10 +3,11 @@ import type { Box } from "./mapBoxes";
 
 export const RING_PX = 52;
 export const HOME_PX = 64;
-const RING_GAP = 6;
+export const RING_GAP = 6;
 const POINT_PX = 10;
 export const LABEL_HIGH = 20;
-export const AIMED_HIGH = 36;
+export const TIME_HIGH = 20;
+export const AIMED_HIGH = LABEL_HIGH + TIME_HIGH;
 const LABEL_GAP = 4;
 const LABEL_PAD = 14;
 const TIME_LETTERS = 13;
