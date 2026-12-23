@@ -1,4 +1,5 @@
 import {
+  crowdStamp,
   higherDeposits,
   higherRivals,
   playerCell,
@@ -20,9 +21,12 @@ import {
   sideOf,
 } from "./cutTargets";
 import type { CutShow, CutSide, CutTarget } from "./cutTargets";
+import { SHOW_ALL } from "./mapFilter";
 import type { MapFilter } from "./mapFilter";
 import { translate } from "./text";
 import type { Lang } from "./text";
+
+const MINUTE_MS = 60_000;
 
 interface At {
   readonly id: string;
@@ -50,19 +54,43 @@ export interface FarBeing {
   readonly y: number;
 }
 
-export function oceanBeings(state: PlayerState, show: CutShow, filter: MapFilter): Being[] {
+export function oceanMarks(state: PlayerState): readonly unknown[] {
+  const { x, y } = playerCell(state);
+  return [
+    Math.floor(state.now / MINUTE_MS),
+    state.zone,
+    x,
+    y,
+    state.tier,
+    state.alliance?.banner,
+    Object.entries(state.taken).join(),
+    crowdStamp(state),
+  ];
+}
+
+const isShown = ({ kind, side }: Being, filter: MapFilter): boolean => {
+  if (kind === "rival") return filter[side === "ally" ? "allies" : "rivals"];
+  return kind !== "deposit" || filter.deposits;
+};
+
+export function shownBeings(all: readonly Being[], filter: MapFilter): readonly Being[] {
+  return filter === SHOW_ALL ? all : all.filter((being) => isShown(being, filter));
+}
+
+export function oceanBeings(
+  state: PlayerState,
+  show: CutShow,
+  filter: MapFilter,
+): readonly Being[] {
   const home = playerCell(state);
   const found: Being[] = [];
   for (const rival of oceanRivals(state)) {
-    const side = sideOf(state, rival);
-    if (!filter[side === "ally" ? "allies" : "rivals"]) continue;
-    found.push({ kind: "rival", rival, id: rival.id, side, x: rival.x, y: rival.y });
+    const { id, x, y } = rival;
+    found.push({ kind: "rival", rival, id, side: sideOf(state, rival), x, y });
   }
-  if (filter.deposits) {
-    for (const deposit of reachableDeposits(state)) {
-      const { id, x, y } = deposit;
-      found.push({ kind: "deposit", deposit, id, side: "pve", x, y });
-    }
+  for (const deposit of reachableDeposits(state)) {
+    const { id, x, y } = deposit;
+    found.push({ kind: "deposit", deposit, id, side: "pve", x, y });
   }
   if (show.predators) {
     for (const predator of reachablePredators(state)) {
@@ -71,7 +99,8 @@ export function oceanBeings(state: PlayerState, show: CutShow, filter: MapFilter
     }
   }
   const far = (being: Being): number => (being.x - home.x) ** 2 + (being.y - home.y) ** 2;
-  return found.sort((a, b) => far(a) - far(b) || a.id.localeCompare(b.id));
+  found.sort((a, b) => far(a) - far(b) || a.id.localeCompare(b.id));
+  return shownBeings(found, filter);
 }
 
 export function higherBeings(state: PlayerState, show: CutShow, filter: MapFilter): FarBeing[] {

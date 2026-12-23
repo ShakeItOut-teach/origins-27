@@ -1,6 +1,6 @@
 import { createPlayer, DAY_MS, playerCell } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { placeLine } from "./coords";
 import { higherBeings, oceanBeings } from "./mapBeings";
 import { overlaps } from "./mapBoxes";
@@ -8,7 +8,7 @@ import type { Box } from "./mapBoxes";
 import { SHOW_ALL } from "./mapFilter";
 import { screenBlocks } from "./nearCamera";
 import { nearGround } from "./nearGround";
-import { isLineCovered, lineBox, solidBoxes } from "./oceanLabels";
+import { farNames, isLineCovered, lineBox, oceanShot } from "./oceanLabels";
 import type { Written } from "./oceanLabels";
 import { paintOcean } from "./oceanPaint";
 import type { Ink, OceanScene } from "./oceanPaint";
@@ -42,9 +42,18 @@ const INK: Ink = {
   sides: { pve: "", pvp: "", ally: "" },
 };
 
-function pen(): { readonly ctx: CanvasRenderingContext2D; readonly texts: Written[] } {
+interface Pen {
+  readonly ctx: CanvasRenderingContext2D;
+  readonly texts: Written[];
+  readonly strokes: () => number;
+}
+
+function pen(): Pen {
   const texts: Written[] = [];
+  let count = 0;
   const known: Readonly<Record<string, unknown>> = {
+    fill: () => (count += 1),
+    stroke: () => (count += 1),
     measureText: (text: string) => ({ width: text.length * 7 }),
     fillText: (text: string, x: number, y: number) => texts.push({ text, x, y: y - 1 }),
   };
@@ -52,7 +61,7 @@ function pen(): { readonly ctx: CanvasRenderingContext2D; readonly texts: Writte
     {},
     { get: (_, key) => known[String(key)] ?? (() => undefined), set: () => true },
   );
-  return { ctx: ctx as unknown as CanvasRenderingContext2D, texts };
+  return { ctx: ctx as unknown as CanvasRenderingContext2D, texts, strokes: () => count };
 }
 
 const pill = ({ text, x, y }: Written): Box => ({
@@ -69,6 +78,7 @@ interface View {
   readonly zones: readonly Box[];
   readonly ticks: readonly Box[];
   readonly solid: readonly Box[];
+  readonly strokes: number;
   readonly isFar: boolean;
 }
 
@@ -89,14 +99,16 @@ function viewOf(state: PlayerState, frame: WorldFrame, pick: (start: WorldCamera
   const faint = higherBeings(state, SHOW, SHOW_ALL);
   const scene = oceanScene(state, crowd, { lang: "fr", faint, cell, tools: TOOLS, line });
   const [water, edges] = [pen(), pen()];
-  const names = paintOcean({ water: water.ctx, edges: edges.ctx }, camera, frame, scene, INK);
+  const shot = oceanShot(scene, camera, frame);
+  const names = paintOcean({ water: water.ctx, edges: edges.ctx }, shot, scene, INK);
   const view: View = {
     scene,
     camera,
     names,
     zones: water.texts.map(pill),
     ticks: edges.texts.map(pill),
-    solid: solidBoxes(scene.solid, camera, frame),
+    solid: shot.solid,
+    strokes: water.strokes(),
     isFar,
   };
   return view;
@@ -166,15 +178,54 @@ describe("les repères et les noms de l'océan ne cachent personne", () => {
     }
   });
 
+  it("les obstacles ne sont lus qu'une fois par image", () => {
+    const frame = { width: 412, height: 743 };
+    const { scene, camera } = viewOf(player(4), frame, (start) => start);
+    let read = 0;
+    const solid = scene.solid.map(({ x, y, box }) => ({
+      get x() {
+        read += 1;
+        return x;
+      },
+      y,
+      box,
+    }));
+    const counted = { ...scene, solid };
+    const shot = oceanShot(counted, camera, frame);
+    const names = paintOcean({ water: pen().ctx, edges: pen().ctx }, shot, counted, INK);
+    isLineCovered(counted, shot, names);
+    expect(solid.length).toBeGreaterThan(500);
+    expect(read).toBe(solid.length);
+    expect(shot.solid.length).toBeLessThan(100);
+  });
+
+  it("de loin, un tracé par camp", () => {
+    const { strokes, scene } = viewOf(player(4), { width: 412, height: 743 }, (camera) =>
+      away(camera, 6),
+    );
+    expect(scene.dots.length + scene.faint.length).toBeGreaterThan(500);
+    expect(strokes).toBeLessThan(40);
+  });
+
+  it("un nom de zone s'arrête à la première place libre", () => {
+    const frame = { width: 412, height: 743 };
+    const { scene, camera, names } = viewOf(player(4), frame, (one) => away(one, 6));
+    const cos = vi.spyOn(Math, "cos");
+    expect(farNames(scene, oceanShot(scene, camera, frame))).toEqual(names);
+    expect(cos.mock.calls.length).toBeLessThan(40);
+    cos.mockRestore();
+  });
+
   it("la ligne du bas s'efface quand un être ou un nom passe dessous, et revient ensuite", () => {
     const frame = { width: 412, height: 743 };
     const { scene, camera, names } = viewOf(player(4), frame, (start) => start);
-    expect(isLineCovered(scene, camera, frame, names)).toBe(false);
+    const shot = oceanShot(scene, camera, frame);
+    expect(isLineCovered(scene, shot, names)).toBe(false);
     const { x, y } = lineBox(scene.line, frame);
-    expect(isLineCovered(scene, camera, frame, [{ text: "Eaux riches", x, y }])).toBe(true);
+    expect(isLineCovered(scene, shot, [{ text: "Eaux riches", x, y }])).toBe(true);
     const home = playerCell(player(4));
     const cell = cellSize(camera, frame);
     const under = { ...camera, x: home.x, y: home.y - (y - frame.height / 2) / cell };
-    expect(isLineCovered(scene, under, frame, [])).toBe(true);
+    expect(isLineCovered(scene, oceanShot(scene, under, frame), [])).toBe(true);
   });
 });

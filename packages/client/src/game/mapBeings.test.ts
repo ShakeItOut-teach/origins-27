@@ -9,11 +9,14 @@ import {
   beingTarget,
   higherBeings,
   oceanBeings,
+  oceanMarks,
   rivalAtCell,
+  shownBeings,
   touchedAt,
 } from "./mapBeings";
 import { oceanCrowd } from "./oceanScene";
 import { hunt, sent, troopPlayer } from "./sorties.fixture";
+import { sameMarks } from "./useSteady";
 
 const WORLD = { prey: true, world: true, predators: true };
 const state = troopPlayer();
@@ -53,6 +56,38 @@ describe("les êtres de l'océan", () => {
     expect(kinds(oceanBeings(state, { ...WORLD, predators: false }, SHOW_ALL))).not.toContain(
       "predator",
     );
+  });
+
+  it("un calque trie la liste sans la refaire", () => {
+    const quiet = { ...SHOW_ALL, rivals: false };
+    const shown = shownBeings(all, quiet);
+    expect(shown.length).toBeLessThan(all.length);
+    for (const being of shown) expect(all).toContain(being);
+    expect(shown.map(({ id }) => id)).toEqual(oceanBeings(state, WORLD, quiet).map(({ id }) => id));
+    expect(shownBeings(all, SHOW_ALL)).toBe(all);
+  });
+
+  it("une foule relue à l'identique ne refait pas la liste des êtres", () => {
+    const seen = (card: Partial<HumanCard> = {}): PlayerState => ({
+      ...state,
+      crowd: { cards: [{ ...human(12, null), ...card }], taken: {} },
+    });
+    expect(sameMarks(oceanMarks(seen()), oceanMarks(seen()))).toBe(true);
+    expect(sameMarks(oceanMarks(seen()), oceanMarks(seen({ x: 3, y: 90 })))).toBe(false);
+    expect(sameMarks(oceanMarks(seen()), oceanMarks({ ...seen(), now: state.now + 60_000 }))).toBe(
+      false,
+    );
+  });
+
+  it("une seconde récolte au même gisement refait la liste", () => {
+    const [vein] = all.filter(({ kind }) => kind === "deposit");
+    if (vein === undefined) throw new Error("aucun gisement");
+    const once = { ...state, taken: { [vein.id]: 5 } };
+    const twice = { ...state, taken: { [vein.id]: 9 } };
+    expect(sameMarks(oceanMarks(once), oceanMarks({ ...once, taken: { [vein.id]: 5 } }))).toBe(
+      true,
+    );
+    expect(sameMarks(oceanMarks(once), oceanMarks(twice))).toBe(false);
   });
 
   it("un être garde le même identifiant sur la carte et dans sa fiche", () => {

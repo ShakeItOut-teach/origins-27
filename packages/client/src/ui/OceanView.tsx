@@ -8,13 +8,13 @@ import { placeLine } from "../game/coords";
 import type { CutShow } from "../game/cutTargets";
 import type { CutTrip } from "../game/cutTrips";
 import { noteGesture } from "../game/gestures";
-import { higherBeings, oceanBeings, touchedAt } from "../game/mapBeings";
+import { higherBeings, oceanBeings, oceanMarks, shownBeings, touchedAt } from "../game/mapBeings";
 import type { Being } from "../game/mapBeings";
 import { SHOW_ALL } from "../game/mapFilter";
 import type { MapFilter } from "../game/mapFilter";
 import type { Box } from "../game/mapBoxes";
 import { RING_PX } from "../game/mapLabels";
-import { isLineCovered } from "../game/oceanLabels";
+import { isLineCovered, oceanShot } from "../game/oceanLabels";
 import { nearGround } from "../game/nearGround";
 import type { NearGround, NearPlaced } from "../game/nearGround";
 import { oceanCrowd, oceanScene } from "../game/oceanScene";
@@ -33,7 +33,6 @@ import { MapTrips } from "./MapTrips";
 import { OceanSpots } from "./OceanSpots";
 import { LineIcon } from "./LineIcon";
 
-const MINUTE_MS = 60_000;
 const INSIDE = -0.04;
 const NO_NEAR: readonly NearPlaced[] = [];
 const NO_QUIET: readonly Box[] = [];
@@ -95,7 +94,7 @@ function usePainting(
   const ink = useRef<Ink | null>(null);
   const shown = useRef(scene);
   shown.current = scene;
-  const { settled, watch, look } = view;
+  const { watch, look } = view;
   const draw = useCallback(
     (camera: WorldCamera, size: WorldFrame) => {
       const ctx = readyContext(canvas, size);
@@ -107,15 +106,16 @@ function usePainting(
       board.style.transform = `translate(${String(size.width / 2 - camera.x * cell)}px, ${String(size.height / 2 - camera.y * cell)}px)`;
       ink.current ??= readInk(ZONE_COUNT + 1);
       const seen = shown.current;
-      const names = paintOcean({ water: ctx, edges: over }, camera, size, seen, ink.current);
-      line.current?.toggleAttribute("data-covered", isLineCovered(seen, camera, size, names));
+      const shot = oceanShot(seen, camera, size);
+      const names = paintOcean({ water: ctx, edges: over }, shot, seen, ink.current);
+      line.current?.toggleAttribute("data-covered", isLineCovered(seen, shot, names));
     },
     [canvas, ruler, layer, line],
   );
   useEffect(() => watch(draw), [watch, draw]);
   useLayoutEffect(() => {
     draw(look(), frame);
-  }, [draw, look, frame, settled, scene]);
+  }, [draw, look, frame, scene]);
 }
 
 function useGround(
@@ -137,20 +137,11 @@ function useBeings(props: Props): {
   readonly faint: ReturnType<typeof higherBeings>;
 } {
   const { state, show, filter } = props;
-  const minute = Math.floor(state.now / MINUTE_MS);
-  const { zone, tier, crowd } = state;
-  const { x, y } = playerCell(state);
-  const banner = state.alliance?.banner;
-  const emptied = Object.keys(state.taken).length;
-  const steady = useSteady(state, [minute, zone, x, y, tier, banner, emptied, crowd]);
-  return useMemo(() => {
-    const all = oceanBeings(steady, show, SHOW_ALL);
-    return {
-      all,
-      beings: filter === SHOW_ALL ? all : oceanBeings(steady, show, filter),
-      faint: higherBeings(steady, show, filter),
-    };
-  }, [steady, show, filter]);
+  const steady = useSteady(state, oceanMarks(state));
+  const all = useMemo(() => oceanBeings(steady, show, SHOW_ALL), [steady, show]);
+  const beings = useMemo(() => shownBeings(all, filter), [all, filter]);
+  const faint = useMemo(() => higherBeings(steady, show, filter), [steady, show, filter]);
+  return { all, beings, faint };
 }
 
 export function OceanView(props: Props) {
@@ -191,7 +182,7 @@ function Ocean(props: OceanProps) {
   const { x, y } = playerCell(state);
   const home = useMemo(() => ({ x, y }), [x, y]);
   const { all, beings, faint } = useBeings(props);
-  const steady = useSteady(state, [beings, state.sorties.map(sortieTarget).join(" ")]);
+  const steady = useSteady(state, [all, state.sorties.map(sortieTarget).join(" ")]);
   const ground = useGround(props, all, steady, frame);
   const view = useWorldCamera({ start: kept.current ?? ground.start, clip, frame });
   const { settled } = view;

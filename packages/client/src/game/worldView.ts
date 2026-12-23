@@ -208,11 +208,12 @@ export function inWindow(window: Window, spot: Spot): boolean {
 }
 
 const DRIFT = 0.18;
-const ZOOM_DRIFT = 1.08;
+const DRIFT_OUT = 1.08;
+const DRIFT_IN = 1.3;
 
 export function hasDrifted(from: WorldCamera, to: WorldCamera, frame: WorldFrame): boolean {
   const ratio = to.span / from.span;
-  if (ratio > ZOOM_DRIFT || ratio < 1 / ZOOM_DRIFT) return true;
+  if (ratio > DRIFT_OUT || ratio < 1 / DRIFT_IN) return true;
   const cell = cellSize(to, frame);
   return (
     Math.abs(to.x - from.x) * cell > frame.width * DRIFT ||

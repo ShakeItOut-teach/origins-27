@@ -47,17 +47,31 @@ export function solidBoxes(
   camera: WorldCamera,
   frame: WorldFrame,
 ): Box[] {
-  return solid.flatMap(({ x, y, box }) => {
-    const at = project(camera, frame, { x, y });
-    const put = { ...box, x: at.x + box.x, y: at.y + box.y };
-    const isSeen =
-      put.x + put.width / 2 > 0 &&
-      put.x - put.width / 2 < frame.width &&
-      put.y + put.height / 2 > 0 &&
-      put.y - put.height / 2 < frame.height;
-    return isSeen ? [put] : [];
-  });
+  const cell = cellSize(camera, frame);
+  const [left, top] = [frame.width / 2 - camera.x * cell, frame.height / 2 - camera.y * cell];
+  const seen: Box[] = [];
+  for (const { x: column, y: row, box } of solid) {
+    const { width, height } = box;
+    const x = left + column * cell + box.x;
+    if (x + width / 2 <= 0 || x - width / 2 >= frame.width) continue;
+    const y = top + row * cell + box.y;
+    if (y + height / 2 <= 0 || y - height / 2 >= frame.height) continue;
+    seen.push({ x, y, width, height });
+  }
+  return seen;
 }
+
+export interface OceanShot {
+  readonly camera: WorldCamera;
+  readonly frame: WorldFrame;
+  readonly solid: readonly Box[];
+}
+
+export const oceanShot = (
+  scene: LabelScene,
+  camera: WorldCamera,
+  frame: WorldFrame,
+): OceanShot => ({ camera, frame, solid: solidBoxes(scene.solid, camera, frame) });
 
 export function lineBox(text: string, frame: WorldFrame): Box {
   const room = frame.width - LINE_SIDES;
@@ -110,28 +124,20 @@ const hitsAny = (box: Box, others: readonly Box[]): boolean =>
 
 export function shownTicks(
   scene: LabelScene,
-  camera: WorldCamera,
-  frame: WorldFrame,
+  { camera, frame, solid }: OceanShot,
   names: readonly Written[],
 ): Written[] {
-  const taken = [
-    ...solidBoxes(scene.solid, camera, frame),
-    ...buttonBoxes(scene, frame),
-    ...names.map(writtenBox),
-  ];
+  const taken = [...solid, ...buttonBoxes(scene, frame), ...names.map(writtenBox)];
   return allTicks(scene, camera, frame).filter((tick) => !hitsAny(tickBox(tick), taken));
 }
 
 export function isLineCovered(
   scene: LabelScene,
-  camera: WorldCamera,
-  frame: WorldFrame,
+  { frame, solid }: OceanShot,
   names: readonly Written[],
 ): boolean {
-  return hitsAny(lineBox(scene.line, frame), [
-    ...solidBoxes(scene.solid, camera, frame),
-    ...names.map(writtenBox),
-  ]);
+  const line = lineBox(scene.line, frame);
+  return hitsAny(line, solid) || names.some((name) => overlaps(line, writtenBox(name)));
 }
 
 function* turns(reach: number): Generator<number> {
@@ -149,32 +155,28 @@ const isInside = (box: Box, frame: WorldFrame): boolean =>
   box.y - box.height / 2 >= EDGE &&
   box.y + box.height / 2 <= frame.height - EDGE;
 
-export function farNames(scene: LabelScene, camera: WorldCamera, frame: WorldFrame): Written[] {
+export function farNames(scene: LabelScene, { camera, frame, solid }: OceanShot): Written[] {
   const cell = cellSize(camera, frame);
   const center = project(camera, frame, { x: 0, y: 0 });
   const facing = Math.hypot(camera.x, camera.y) < 1 ? -Math.PI / 2 : Math.atan2(camera.y, camera.x);
-  const taken = [
-    ...solidBoxes(scene.solid, camera, frame),
-    ...buttonBoxes(scene, frame),
-    lineBox(scene.line, frame),
-  ];
+  const taken = [...solid, ...buttonBoxes(scene, frame), lineBox(scene.line, frame)];
   const ticks = allTicks(scene, camera, frame).map(tickBox);
   const names: Written[] = [];
   for (const { outer, label } of scene.zones) {
     if (label === "") continue;
     const reach = outer * cell;
-    const spots = [...turns(reach)]
-      .map((turn) => ({
-        text: label,
-        x: center.x + Math.cos(facing + turn) * reach,
-        y: center.y + Math.sin(facing + turn) * reach,
-      }))
-      .filter((spot) => {
-        const box = writtenBox(spot);
-        return isInside(box, frame) && !hitsAny(box, taken);
-      });
-    const best = spots.find((spot) => !hitsAny(writtenBox(spot), ticks)) ?? spots[0];
-    if (best === undefined) continue;
+    let best: Written | null = null;
+    for (const turn of turns(reach)) {
+      const x = center.x + Math.cos(facing + turn) * reach;
+      const y = center.y + Math.sin(facing + turn) * reach;
+      const spot = { text: label, x, y };
+      const box = writtenBox(spot);
+      if (!isInside(box, frame) || hitsAny(box, taken)) continue;
+      const isClear = !hitsAny(box, ticks);
+      if (isClear || best === null) best = spot;
+      if (isClear) break;
+    }
+    if (best === null) continue;
     names.push(best);
     taken.push(writtenBox(best));
   }

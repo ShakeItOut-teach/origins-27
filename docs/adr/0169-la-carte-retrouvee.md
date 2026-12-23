@@ -129,7 +129,7 @@ centaines de points, un repère ou un nom de zone peut passer dessus, sinon plus
 L'eau, la grille, les cercles et les points sont peints sur une toile ; les coordonnées sur une
 seconde, devant les êtres. Les êtres qu'on touche sont des boutons posés sur une couche que la caméra
 déplace d'un bloc. Rien n'est peint quand rien ne bouge. La liste des êtres n'est refaite qu'à la
-minute, ou quand la case, la zone ou les calques changent (`game/useSteady.ts`), et la place des
+minute, ou quand la case, la zone, les calques ou la foule changent (`game/useSteady.ts`), et la place des
 lieux et des proies avec elle. Seuls les êtres de l'écran et de ses abords ont un bouton et une
 cible calculée. PixiJS ne revient pas : la carte reste chargée à la demande.
 

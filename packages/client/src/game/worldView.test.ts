@@ -5,6 +5,7 @@ import {
   cameraOn,
   cellSize,
   centerCamera,
+  hasDrifted,
   inWindow,
   isAtStart,
   isTouchable,
@@ -117,6 +118,17 @@ describe("la caméra de l'océan", () => {
     expect(isAtStart(panCamera(start, FRAME, 150, 0), start, FRAME)).toBe(false);
     expect(isAtStart(panCamera(start, FRAME, 0, 3), start, FRAME)).toBe(false);
     expect(isAtStart(zoomCamera(start, 1.05), start, FRAME)).toBe(false);
+  });
+
+  it("s'approcher ne replace pas tout à chaque pas", () => {
+    const zoomed = (factor: number): boolean =>
+      hasDrifted(CENTER, zoomCamera(CENTER, factor), FRAME);
+    expect(zoomed(1 / 1.2)).toBe(false);
+    expect(zoomed(1 / 1.35)).toBe(true);
+    expect(zoomed(1.05)).toBe(false);
+    expect(zoomed(1.09)).toBe(true);
+    expect(hasDrifted(CENTER, panCamera(CENTER, FRAME, 40, 0), FRAME)).toBe(false);
+    expect(hasDrifted(CENTER, panCamera(CENTER, FRAME, 90, 0), FRAME)).toBe(true);
   });
 
   it("un trajet de caméra part d'où elle est et arrive où on l'envoie", () => {

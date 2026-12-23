@@ -1,7 +1,8 @@
 import type { CutSide } from "./cutTargets";
 import type { NameSpot } from "./oceanNames";
 import { farNames, shownTicks } from "./oceanLabels";
-import type { LabelScene, Written } from "./oceanLabels";
+import type { LabelScene, OceanShot, Written } from "./oceanLabels";
+import type { Box } from "./mapBoxes";
 import { cellSize, project, rulerTicks } from "./worldView";
 import type { ScreenPoint, WorldCamera, WorldFrame } from "./worldView";
 import { tokenValue, waterToken } from "./tokens";
@@ -60,6 +61,7 @@ interface Brush {
   readonly ctx: CanvasRenderingContext2D;
   readonly camera: WorldCamera;
   readonly frame: WorldFrame;
+  readonly solid: readonly Box[];
   readonly ink: Ink;
 }
 
@@ -124,38 +126,48 @@ function paintZones(brush: Brush, scene: OceanScene): void {
   ctx.setLineDash([]);
 }
 
-function paintDot(brush: Brush, dot: PaintedDot, radius: number): void {
-  const { ctx, camera, frame, ink } = brush;
-  const { x, y } = project(camera, frame, dot);
-  if (x < -radius || y < -radius || x > frame.width + radius || y > frame.height + radius) return;
+const SIDES: readonly CutSide[] = ["pve", "pvp", "ally"];
+
+function traceSide(brush: Brush, dots: readonly PaintedDot[], side: CutSide, cell: number): void {
+  const { ctx, camera, frame } = brush;
+  const radius = dotRadius(cell);
+  const [left, top] = [frame.width / 2 - camera.x * cell, frame.height / 2 - camera.y * cell];
   ctx.beginPath();
-  if (dot.side === "pvp") {
-    const reach = radius * 1.25;
-    ctx.moveTo(x, y - reach);
-    ctx.lineTo(x + reach, y);
-    ctx.lineTo(x, y + reach);
-    ctx.lineTo(x - reach, y);
-    ctx.closePath();
-  } else {
-    ctx.arc(x, y, radius, 0, FULL);
+  for (const dot of dots) {
+    if (dot.side !== side) continue;
+    const [x, y] = [left + dot.x * cell, top + dot.y * cell];
+    if (x < -radius || y < -radius || x > frame.width + radius || y > frame.height + radius)
+      continue;
+    if (side === "pvp") {
+      const reach = radius * 1.25;
+      ctx.moveTo(x, y - reach);
+      ctx.lineTo(x + reach, y);
+      ctx.lineTo(x, y + reach);
+      ctx.lineTo(x - reach, y);
+      ctx.closePath();
+    } else {
+      ctx.moveTo(x + radius, y);
+      ctx.arc(x, y, radius, 0, FULL);
+    }
   }
-  if (dot.side === "ally") {
-    ctx.strokeStyle = ink.sides.ally;
-    ctx.lineWidth = Math.max(1.5, radius / 2);
-    ctx.stroke();
-    return;
-  }
-  ctx.fillStyle = ink.sides[dot.side];
-  ctx.fill();
 }
 
-function paintDots(brush: Brush, scene: OceanScene): void {
+const dotRadius = (cell: number): number => Math.max(1.8, Math.min(5, cell * 0.3));
+
+function paintDots(brush: Brush, dots: readonly PaintedDot[]): void {
+  const { ctx, ink } = brush;
   const cell = cellSize(brush.camera, brush.frame);
-  const radius = Math.max(1.8, Math.min(5, cell * 0.3));
-  brush.ctx.globalAlpha = 0.3;
-  for (const dot of scene.faint) paintDot(brush, dot, radius);
-  brush.ctx.globalAlpha = 1;
-  for (const dot of scene.dots) paintDot(brush, dot, radius);
+  for (const side of SIDES) {
+    traceSide(brush, dots, side, cell);
+    if (side === "ally") {
+      ctx.strokeStyle = ink.sides.ally;
+      ctx.lineWidth = Math.max(1.5, dotRadius(cell) / 2);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = ink.sides[side];
+      ctx.fill();
+    }
+  }
 }
 
 interface Tint {
@@ -185,12 +197,11 @@ function onScreen(brush: Brush, spots: readonly NameSpot[]): Written[] {
 }
 
 function paintNames(brush: Brush, scene: OceanScene): readonly Written[] {
-  const { ctx, camera, frame, ink } = brush;
+  const { ctx, ink } = brush;
   ctx.font = ink.caps;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  const zones =
-    scene.names === null ? farNames(scene, camera, frame) : onScreen(brush, scene.names);
+  const zones = scene.names === null ? farNames(scene, brush) : onScreen(brush, scene.names);
   const waters = onScreen(brush, scene.waterNames);
   for (const name of zones) paintLabel(brush, name.text, name, { text: ink.text, pill: ink.pill });
   for (const name of waters)
@@ -199,11 +210,11 @@ function paintNames(brush: Brush, scene: OceanScene): readonly Written[] {
 }
 
 function paintRuler(brush: Brush, scene: OceanScene, names: readonly Written[]): void {
-  const { ctx, camera, frame, ink } = brush;
+  const { ctx, ink } = brush;
   ctx.font = ink.number;
   ctx.textBaseline = "middle";
   ctx.textAlign = "center";
-  for (const tick of shownTicks(scene, camera, frame, names))
+  for (const tick of shownTicks(scene, brush, names))
     paintLabel(brush, tick.text, tick, { text: ink.soft, pill: ink.panel });
 }
 
@@ -214,18 +225,20 @@ export interface OceanSheets {
 
 export function paintOcean(
   { water, edges }: OceanSheets,
-  camera: WorldCamera,
-  frame: WorldFrame,
+  shot: OceanShot,
   scene: OceanScene,
   ink: Ink,
 ): readonly Written[] {
-  const brush = { ctx: water, camera, frame, ink };
+  const brush = { ...shot, ctx: water, ink };
   paintWater(brush, scene);
   paintGrid(brush);
   paintZones(brush, scene);
-  paintDots(brush, scene);
+  water.globalAlpha = 0.3;
+  paintDots(brush, scene.faint);
+  water.globalAlpha = 1;
+  paintDots(brush, scene.dots);
   const names = paintNames(brush, scene);
-  edges.clearRect(0, 0, frame.width, frame.height);
+  edges.clearRect(0, 0, shot.frame.width, shot.frame.height);
   paintRuler({ ...brush, ctx: edges }, scene, names);
   return names;
 }
