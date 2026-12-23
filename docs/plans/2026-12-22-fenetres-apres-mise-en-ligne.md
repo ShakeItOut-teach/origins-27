@@ -53,7 +53,7 @@ d'abord le défaut, et on ne corrige que s'il est avéré.
   qu'une autre s'ouvre).
 - **Quoi :** pour toute fiche `OnDemand` en `sheet` sans `onDismiss` (les quatre
   de `ui/OnDemandViews.tsx` : `ApexAnnounceSheet`, `AddressMoveSheet`, `LinkArrivalSheet`,
-  `SanctionSheet`, et `ui/LazyStoryReader.tsx`), la fermeture de la panne se fait
+  `SanctionSheet`), la fermeture de la panne se fait
   seulement dans `ui/OnDemand.tsx` (`setClosed`) : l'appelant croit peut-être la fiche encore
   ouverte. Au retour du réseau, `retryWhenOnline` (`game/lazyPart.ts`), toujours à l'écoute,
   redemande le morceau ; une fois prêt, `OnDemand` rend la fiche sans regarder `closed`. Elle
