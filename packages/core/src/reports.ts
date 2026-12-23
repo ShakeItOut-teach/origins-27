@@ -94,7 +94,6 @@ function leviathanReport(event: GameEvent): Report | null {
   return null;
 }
 
-/** Ce que d'autres ont fait à la cellule, ou ce qu'elle a appris d'eux : défense, demi-tour, espionnage. */
 function metReport(event: GameEvent): Report | null {
   return defenseReport(event) ?? spyReport(event) ?? leviathanReport(event);
 }
