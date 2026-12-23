@@ -1,13 +1,13 @@
 import { MICRO, questIsAmount, questsRenewAt } from "@o27/core";
 import type { PlayerState, Quest } from "@o27/core";
-import { RESOURCE_IDS } from "@o27/data";
+import { CHEST_REWARDS } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import type { ChestLoot } from "../game/chestLoot";
 import { bonusChestFact, countOf, renewFact, takenFact, taskChestFact } from "../game/heroFacts";
 import { fillText, formatSigned, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
-import { ResourceIcon } from "./icons";
+import { EnergyIcon, ResourceIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
 
 interface Props {
@@ -76,19 +76,20 @@ function Taken({ loot, lang }: { readonly loot: ChestLoot; readonly lang: Lang }
     <>
       <span className="voice-only">{translate(lang, "hero.tookChest")}</span>
       <LineIcon name="done" size={20} />
-      {RESOURCE_IDS.filter((id) => loot[id] > 0).map((id) => {
-        const amount = formatSigned(loot[id], lang);
+      {CHEST_REWARDS.filter((id) => loot[id] > 0).map((id) => {
+        const energy = id === "energy";
+        const amount = formatSigned(energy ? loot.energy * MICRO : loot[id], lang);
         return (
           <span
             key={id}
             className="hero-taken-res"
             role="img"
             aria-label={fillText(translate(lang, "hero.lootLine"), {
-              resource: translate(lang, `resource.${id}`),
+              resource: translate(lang, energy ? "label.energy" : `resource.${id}`),
               n: amount,
             })}
           >
-            <ResourceIcon id={id} />
+            {energy ? <EnergyIcon /> : <ResourceIcon id={id} />}
             {amount}
           </span>
         );

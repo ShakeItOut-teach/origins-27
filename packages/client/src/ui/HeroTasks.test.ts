@@ -1,7 +1,9 @@
 import { createPlayer, drawQuests } from "@o27/core";
 import type { OrderResult } from "@o27/core";
 import type * as React from "react";
+import { createElement } from "react";
 import type { Key, ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { ChestLoot } from "../game/chestLoot";
 import { mountLive } from "../game/liveHooks.fixture";
@@ -39,6 +41,23 @@ function voice(home: Home): { readonly zone: Key | null; readonly said: Key | nu
 }
 
 describe("le coffre d'une quête pris", () => {
+  it("un coffre qui donne de l'énergie la montre et la dit", () => {
+    const taken = { sugar: 0, bricks: 0, proteins: 0, energy: 2, boosts: 0 };
+    for (const [lang, name] of [
+      ["fr", "Énergie\u00A0: +2"],
+      ["en", "Energy: +2"],
+    ] as const) {
+      const html = renderToStaticMarkup(
+        createElement(HeroTasks, { state, lang, onClaim: () => null, taken, takes: 1 }),
+      );
+      const zone = html.slice(html.indexOf('role="status"'));
+      expect(zone).toMatch(
+        new RegExp(`aria-label="${name.replace("+", "\\+")}"[^>]*><svg[^>]*icon-energy`),
+      );
+      expect(zone).toMatch(/icon-energy.*<\/svg>\+2<\/span>/);
+    }
+  });
+
   it("deux coffres pareils de suite : le second est annoncé aussi", () => {
     const event = { type: "chestOpened", at: 0, index: 0, challenge: false, loot: { sugar: 80 } };
     let ok = true;
