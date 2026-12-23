@@ -10,14 +10,16 @@ import {
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, TRAIN_COUNT_MAX } from "@o27/data";
-import type { Order } from "@o27/data";
-import { afterEach, describe, expect, it } from "vitest";
+import type { Order, TroopId } from "@o27/data";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { birthLines } from "./centrosome";
 import {
   ONE_BIRTH,
   birthCount,
   birthLimit,
   birthMax,
   centrosomeSheetLegend,
+  growthOf,
   helpItems,
   hungerWith,
   sendAsked,
@@ -264,5 +266,41 @@ describe("l'unique « ? » du Centrosome bâti nomme aussi sa partie organite (G
     const none = { ...bare, organelles: { ...bare.organelles, nursery: 0 } };
     expect(sheetShownFor(none, "nursery").level).toBe(false);
     expect(sheetShownFor(none, "nursery").capped).toBe(false);
+  });
+});
+
+describe("ce qui va naître d'une sorte, dit dans le panneau", () => {
+  const queued = (...lots: readonly (readonly [TroopId, number])[]): PlayerState =>
+    lots.reduce((state, [troop, count]) => {
+      const step = applyOrder(state, { type: "trainTroop", troop, count }, state.now);
+      if (!step.ok) throw new Error(step.error);
+      return step.state;
+    }, player(4));
+
+  it("ses lots ensemble, jusqu'à la fin du dernier ; rien pour une autre", () => {
+    const state = queued(["hunter", 3], ["swift", 2], ["hunter", 4]);
+    const last = birthLines(state, "fr").at(-1)?.holes;
+    expect(growthOf(state, "hunter", "fr")).toEqual({ count: 7, ...last });
+    expect(growthOf(state, "swift", "fr")?.count).toBe(2);
+    expect(growthOf(state, "armored", "fr")).toBeNull();
+  });
+
+  it("six lots en file : une seule heure est mise en forme, aucune pour une sorte absente (F-16)", () => {
+    const formats = (state: PlayerState, troop: TroopId): number => {
+      const format = vi.spyOn(Intl, "DateTimeFormat");
+      growthOf(state, troop, "fr");
+      const made = format.mock.calls.length;
+      format.mockRestore();
+      return made;
+    };
+    const pair = [
+      ["swift", 1],
+      ["hunter", 2],
+    ] as const;
+    const six = queued(...pair, ...pair, ...pair);
+    expect(birthLines(six, "fr")).toHaveLength(6);
+    expect(formats(six, "hunter")).toBeGreaterThan(0);
+    expect(formats(six, "hunter")).toBe(formats(queued(["hunter", 1]), "hunter"));
+    expect(formats(six, "armored")).toBe(0);
   });
 });

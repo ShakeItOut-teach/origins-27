@@ -1,5 +1,6 @@
 import {
   MICRO,
+  birthSchedule,
   birthUpkeep,
   closedRanks,
   maxTrainable,
@@ -9,7 +10,8 @@ import {
 import type { PlayerState } from "@o27/core";
 import { TRAIN_COUNT_MAX, TROOP_ROLE_KEYS } from "@o27/data";
 import type { Gesture, Order, TroopId } from "@o27/data";
-import { sendBirths } from "./centrosome";
+import { growingOf } from "./army";
+import { birthHoles, sendBirths } from "./centrosome";
 import { legendOf, line } from "./facts";
 import type { FactIcon, LegendEntry } from "./facts";
 import { noteGesture } from "./gestures";
@@ -82,6 +84,21 @@ export function hungerWith(
     said: say(formatPerHour),
     short: outruns,
   };
+}
+
+export interface Growth {
+  readonly count: number;
+  readonly d: string;
+  readonly at: string;
+}
+
+export function growthOf(state: PlayerState, troop: TroopId, lang: Lang): Growth | null {
+  const count = growingOf(state).get(troop);
+  const last = birthSchedule(state)
+    .filter((batch) => batch.troop === troop)
+    .at(-1);
+  if (count === undefined || last === undefined) return null;
+  return { count, ...birthHoles(last.endsAt, state.now, lang) };
 }
 
 export function touchClosed(): void {

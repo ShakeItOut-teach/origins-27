@@ -6,7 +6,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   birthLines,
   birthsWaiting,
-  growthOf,
   pickTroop,
   sendBirths,
   strongLabel,
@@ -130,21 +129,6 @@ describe("faire naître depuis le Centrosome (sendBirths)", () => {
     countGesturesOn(shelf);
     sendBirths(player(), "hunter", 5000, () => undefined);
     expect(pendingGestures(shelf)).toEqual({ birthsOutrun: 1 });
-  });
-});
-
-describe("ce qui va naître d'une sorte, dit dans le panneau", () => {
-  it("ses lots ensemble, jusqu'à la fin du dernier ; rien pour une autre", () => {
-    const order = (state: PlayerState, troop: TroopId, count: number): PlayerState => {
-      const step = applyOrder(state, { type: "trainTroop", troop, count }, state.now);
-      if (!step.ok) throw new Error(step.error);
-      return step.state;
-    };
-    const state = order(order(order(player(), "hunter", 3), "swift", 2), "hunter", 4);
-    const last = birthLines(state, "fr").at(-1)?.holes;
-    expect(growthOf(state, "hunter", "fr")).toEqual({ count: 7, ...last });
-    expect(growthOf(state, "swift", "fr")?.count).toBe(2);
-    expect(growthOf(state, "armored", "fr")).toBeNull();
   });
 });
 

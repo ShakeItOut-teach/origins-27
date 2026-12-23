@@ -44,17 +44,13 @@ export function birthTime(state: PlayerState, troop: TroopId, count: number, lan
   return leftText(birthsMs(state, troop, count), lang);
 }
 
-export interface Growth {
-  readonly count: number;
-  readonly d: string;
-  readonly at: string;
-}
-
-export function growthOf(state: PlayerState, troop: TroopId, lang: Lang): Growth | null {
-  const lots = birthLines(state, lang).filter((line) => line.troop === troop);
-  const last = lots.at(-1);
-  if (last === undefined) return null;
-  return { count: lots.reduce((sum, lot) => sum + lot.count, 0), ...last.holes };
+export function birthHoles(
+  endsAt: number,
+  now: number,
+  lang: Lang,
+  timeZone?: string,
+): ReturnType<typeof leftHoles> {
+  return { ...leftHoles(endsAt, now, lang, timeZone), d: leftText(endsAt - now, lang) };
 }
 
 /** Une ligne de la file : le lot, le temps qui reste avant sa dernière naissance, et l'heure. */
@@ -63,20 +59,17 @@ export interface BirthLine {
   readonly count: number;
   /** Le premier lot, celui qui naît en ce moment. */
   readonly running: boolean;
-  readonly holes: { readonly d: string; readonly at: string };
+  readonly holes: ReturnType<typeof leftHoles>;
 }
 
 /** Les lots, celui qui naît d'abord ; vide si rien ne naît. `timeZone` ne sert qu'aux tests. */
 export function birthLines(state: PlayerState, lang: Lang, timeZone?: string): BirthLine[] {
-  return birthSchedule(state).map((batch, index) => {
-    const holes = leftHoles(batch.endsAt, state.now, lang, timeZone);
-    return {
-      troop: batch.troop,
-      count: batch.count,
-      running: index === 0,
-      holes: { ...holes, d: leftText(batch.endsAt - state.now, lang) },
-    };
-  });
+  return birthSchedule(state).map((batch, index) => ({
+    troop: batch.troop,
+    count: batch.count,
+    running: index === 0,
+    holes: birthHoles(batch.endsAt, state.now, lang, timeZone),
+  }));
 }
 
 /**
