@@ -1,11 +1,11 @@
-import { recallOrder, rivalName, sortieSlots, sortieTo, sortieViews } from "@o27/core";
+import { recallOrder, rivalFace, rivalName, sortieSlots, sortieTo, sortieViews } from "@o27/core";
 import type { PlayerState, Sortie, SortieView } from "@o27/core";
 import type { Order } from "@o27/data";
 import { ICON_NAMES, namesAt } from "./cutIcons";
 import type { TripIcon } from "./cutText";
 import { marchStatus } from "./cutText";
-import { targetById, targetName, worldArt } from "./cutTargets";
-import type { CutShow } from "./cutTargets";
+import { depositArt, predatorArt, preyArt, rivalArt, targetName } from "./cutTargets";
+import type { CutTarget } from "./cutTargets";
 import { MARCH_PHASES } from "./cutTrips";
 import type { MarchPhase } from "./cutTrips";
 import { line } from "./facts";
@@ -13,6 +13,8 @@ import type { LegendEntry } from "./facts";
 import { sortiesFull } from "./sortieText";
 import { fillText, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
+
+type TargetOf = (id: string) => CutTarget | undefined;
 
 export interface March {
   readonly id: string;
@@ -39,16 +41,21 @@ function farName(state: PlayerState, sortie: Sortie, lang: Lang): string {
   return translate(lang, leviathan ? "story.kind.leviathan" : `prey.${sortie.kind}.name`);
 }
 
-function farArt(sortie: Sortie): string {
-  if (sortie.type === "raid") return worldArt("rival-a");
-  if (sortie.type === "expedition") return worldArt(`place-${sortie.kind}`);
-  return worldArt(sortie.prey.startsWith("e:") ? "predator-2" : `prey-${sortie.kind}`);
+function farArt(state: PlayerState, sortie: Sortie): string {
+  if (sortie.type === "raid") return rivalArt(rivalFace(state, sortie.rival)?.hue ?? 0);
+  if (sortie.type === "expedition") return depositArt(sortie.kind);
+  return sortie.prey.startsWith("e:") ? predatorArt(2) : preyArt(sortie.kind);
 }
 
-function marchOf(state: PlayerState, show: CutShow, view: SortieView, lang: Lang): March | null {
+function marchOf(
+  state: PlayerState,
+  targetOf: TargetOf,
+  view: SortieView,
+  lang: Lang,
+): March | null {
   const sortie = sortieTo(state, view.target);
   if (sortie === null) return null;
-  const target = targetById(state, show, view.target);
+  const target = targetOf(view.target);
   const name = target === undefined ? farName(state, sortie, lang) : targetName(target, lang);
   const phase = MARCH_PHASES[view.phase];
   const left = view.returnsAt - state.now;
@@ -61,7 +68,7 @@ function marchOf(state: PlayerState, show: CutShow, view: SortieView, lang: Lang
   return {
     id: view.target,
     name,
-    art: target === undefined ? farArt(sortie) : target.art,
+    art: target === undefined ? farArt(state, sortie) : target.art,
     opens: target !== undefined,
     phase,
     auto: view.auto,
@@ -71,9 +78,9 @@ function marchOf(state: PlayerState, show: CutShow, view: SortieView, lang: Lang
   };
 }
 
-export function marches(state: PlayerState, show: CutShow, lang: Lang): March[] {
+export function marches(state: PlayerState, targetOf: TargetOf, lang: Lang): March[] {
   return sortieViews(state)
-    .map((view) => marchOf(state, show, view, lang))
+    .map((view) => marchOf(state, targetOf, view, lang))
     .filter((march) => march !== null)
     .sort((a, b) => (a.backMs ?? 0) - (b.backMs ?? 0));
 }

@@ -1,3 +1,4 @@
+import { reachableDeposits } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { createElement, isValidElement } from "react";
@@ -28,7 +29,7 @@ function sheet(state: PlayerState): string {
       showWorld: true,
       showPredators: true,
       open: { type: "marches" },
-      found: null,
+      shown: () => null,
       onOpen: noop,
       onOrder: () => true,
       onOpenStore: noop,
@@ -77,6 +78,17 @@ describe("les marches sur la carte", () => {
     if (!isValidElement<{ children: ReactNode[] }>(tree)) throw new Error("trajets attendus");
     const keys = tree.props.children.map((child) => (isValidElement(child) ? child.key : null));
     expect(new Set(keys).size).toBe(3);
+  });
+
+  it("une récolte qui vide son gisement garde son trajet", () => {
+    const home = troopPlayer();
+    const [vein] = reachableDeposits(home);
+    if (vein === undefined) throw new Error("gisement attendu");
+    const away = sent(home, { type: "gather", deposit: vein.id });
+    const html = map({ ...away, taken: { [vein.id]: vein.total } });
+    expect(count(html, /data-testid="cut-trip"/g)).toBe(1);
+    const card = sheet({ ...away, taken: { [vein.id]: vein.total } });
+    expect(card).toMatch(/<button[^>]*class="cut-row"/);
   });
 
   it("au départ, un groupe se voit au bord de la cellule, pas dessous", () => {

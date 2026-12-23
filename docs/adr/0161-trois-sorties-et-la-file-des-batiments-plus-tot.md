@@ -128,16 +128,23 @@ récolte ». Il n'a rien dit de l'allure des écrans. **Tout ce qui suit est un 
 3. **Sa fiche montre une ligne par marche**, la première à rentrer en tête : la cible, si elle va
    ou se bat, le temps avant le retour, et « Rappeler » tant que le moteur le permet. Toucher la
    ligne ouvre la cible. La marche de la récolte automatique porte l'icône du cycle. Le bas de la
-   fiche dit combien de marches peuvent encore partir. La fiche se ferme quand tout est rentré.
+   fiche porte le compte des places prises, « 2/3 », comme le bouton ; la voix dit combien de
+   marches peuvent encore partir. La fiche se ferme quand tout est rentré. La phase d'une marche
+   (elle va, elle se bat, elle rentre) vient du moteur, la même sur la carte, dans cette fiche et
+   dans la fiche de la cible. Un combat dont le résultat tarde le dit : aucun retour n'est promis.
 4. **Chaque départ demande à `sortieRefusal`**, et à rien d'autre : l'écran ne compte pas les places
    (F-01). Places pleines : « une place se libère dans… ». Cible déjà visée : la fiche montre la
    marche en route et son rappel. Plus une cellule fille au nid parce que toutes sont en route : le
-   texte dit quand rentre le premier groupe, au lieu d'envoyer en produire.
+   texte dit quand rentre le premier groupe, au lieu d'envoyer en produire. Toutes parties défendre un
+   allié : elles rentrent après le combat, et le texte le dit.
 5. **Un héros parti se dit à trois endroits** : sa place dans l'onglet Héros, sa fiche, et la fiche
    de départ d'une chasse ou d'une attaque, qui part alors sans son bonus. La force annoncée est
    celle du moteur, déjà sans ce bonus.
 6. **Les trajets se dessinent ensemble**, un par marche. Au départ, un groupe est posé au bord de la
    cellule, du côté de sa cible : posés au centre, trois groupes se cachaient l'un l'autre.
+   Le trajet reste jusqu'au retour, même si le gisement s'est vidé ou si le prédateur est parti. Une
+   exception, à lever dans une autre branche : une chasse au Léviathan n'a pas de trajet sur la
+   carte, seulement sa ligne dans « Mes marches ».
 7. **Frapper vise le combat qui se joue** : l'ordre nomme sa cible. Si deux chasses, ou deux
    attaques, se battent au même moment, l'écran montre celle que rend `fightingSortie` : celle dont
    le combat finit en premier. Si une chasse et une attaque se battent ensemble, le bouton de la

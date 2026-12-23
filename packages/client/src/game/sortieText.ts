@@ -6,6 +6,9 @@ import type { Lang } from "./text";
 const backIn = (at: number, now: number, lang: Lang): string =>
   formatDuration(Math.max(1000, at - now), lang);
 
+export const backTime = (at: number, now: number, lang: Lang): string =>
+  at > now ? formatDuration(at - now, lang) : translate(lang, "versus.waiting");
+
 export function sortiesFull(now: number, places: number, backAt: number, lang: Lang): string {
   const key = backAt > now ? "state.sortiesFull" : "state.sortiesHeld";
   return fillText(translate(lang, key), { n: places, t: backIn(backAt, now, lang) });

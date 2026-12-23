@@ -2,7 +2,7 @@ import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { marches, marchesLeft, marchLegend } from "../game/marches";
 import type { March } from "../game/marches";
-import type { CutShow } from "../game/cutTargets";
+import type { CutTarget } from "../game/cutTargets";
 import { fillText, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
@@ -13,7 +13,7 @@ import "./CutMarches.css";
 export function CutMarches(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
-  readonly show: CutShow;
+  readonly targetOf: (id: string) => CutTarget | undefined;
   readonly onTarget: (id: string) => void;
   readonly onClose: () => void;
   readonly onOrder: (order: Order) => boolean;
@@ -28,7 +28,7 @@ export function CutMarches(props: {
       side
     >
       <ul className="marches">
-        {marches(state, props.show, lang).map((march) => (
+        {marches(state, props.targetOf, lang).map((march) => (
           <MarchRow
             key={march.id}
             march={march}

@@ -109,7 +109,7 @@ const overlays = (more: Partial<ComponentProps<typeof CutOverlays>> = {}): strin
       },
       menu: null,
       open: null,
-      found: null,
+      shown: () => null,
       notice: false,
       onMenu: () => undefined,
       onOpen: () => undefined,

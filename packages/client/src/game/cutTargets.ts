@@ -7,17 +7,20 @@
  */
 import {
   cellDistance,
+  findPredator,
   gatherOffer,
   isAlly,
   oceanRivals,
   placeOffer,
   playerCell,
+  playerDeposit,
   predatorOffer,
   preyOffer,
   raidOffer,
   reachableDeposits,
   reachablePredators,
   restingMs,
+  sortieTo,
   visiblePlaces,
   visiblePrey,
 } from "@o27/core";
@@ -214,10 +217,6 @@ export function targetName(target: CutTarget, lang: Lang): string {
   }
 }
 
-/**
- * Une cible par son identifiant, où qu'elle soit (sans plafond) : cherchée d'abord, seule son offre
- * est calculée (F-16) ; `undefined` : elle n'existe plus, ou n'est pas débloquée (F-03).
- */
 export function targetById(state: PlayerState, show: CutShow, id: string): CutTarget | undefined {
   const byId = <T extends { readonly id: string }>(items: readonly T[]): T | undefined =>
     items.find((item) => item.id === id);
@@ -231,7 +230,18 @@ export function targetById(state: PlayerState, show: CutShow, id: string): CutTa
   const deposit = byId(reachableDeposits(state));
   if (deposit !== undefined) return depositTarget(state, deposit);
   const predator = show.predators ? byId(reachablePredators(state)) : undefined;
-  return predator === undefined ? undefined : predatorTarget(state, predator);
+  return predator === undefined ? leftTarget(state, show, id) : predatorTarget(state, predator);
+}
+
+function leftTarget(state: PlayerState, show: CutShow, id: string): CutTarget | undefined {
+  const sortie = sortieTo(state, id);
+  if (sortie?.type === "expedition") {
+    const deposit = playerDeposit(state, id, sortie.startedAt);
+    return deposit === null ? undefined : depositTarget(state, deposit);
+  }
+  if (sortie?.type !== "hunt" || !show.predators) return undefined;
+  const predator = findPredator(state.worldSeed, id, sortie.startedAt);
+  return predator === null ? undefined : predatorTarget(state, predator);
 }
 
 /**

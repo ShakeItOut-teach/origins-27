@@ -49,7 +49,7 @@ export function DepositSheet(props: {
       <div className="costs">
         <span className="cost cost-gain">
           <ResourceIcon id={offer.resource} />
-          {formatSigned(offer.loot, lang)}
+          {formatSigned(mine?.loot ?? offer.loot, lang)}
         </span>
         <span className="cost cost-time">{formatDuration(offer.durationMs, lang)}</span>
         <span className={`cost${state.energy < offer.energy ? " is-missing" : ""}`}>

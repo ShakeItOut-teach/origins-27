@@ -1,11 +1,24 @@
-import { advance, partyOf, recallOrder, sortieAt, sortieSlots } from "@o27/core";
+import {
+  DAY_MS,
+  advance,
+  oceanRivals,
+  partyOf,
+  recallOrder,
+  rivalFace,
+  sortieAt,
+  sortieSlots,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { marchCount, marches, marchesLeft, marchLegend } from "./marches";
+import * as list from "./marches";
+import { marchCount, marchesLeft, marchLegend } from "./marches";
+import { cutTargets, targetById, TABLE_LIMITS } from "./cutTargets";
+import type { CutShow } from "./cutTargets";
 import { cutTrips } from "./cutTrips";
 import {
   LEADER,
+  PARTY,
   PLACES,
   PREYS,
   RIVALS,
@@ -20,8 +33,11 @@ import {
 import { sortieBlocked } from "./sortieText";
 import { awayFact, awayText } from "./heroAway";
 import { fillText, formatDuration, translate } from "./text";
+import type { Lang } from "./text";
 
 const SHOW = { prey: true, world: true, predators: true };
+const marches = (state: PlayerState, show: CutShow, lang: Lang) =>
+  list.marches(state, (id) => targetById(state, show, id), lang);
 const MIXED = [trip(0), hunt(0), raid(0)];
 
 describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)", () => {
@@ -132,6 +148,43 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
     expect(names).toContain(translate("fr", "deposit.debris.name"));
     expect(names).toContain(translate("fr", "story.kind.leviathan"));
     expect(names).toContain(translate("fr", "reports.someone"));
+  });
+
+  it("un prédateur parti, un gisement vidé, un rival sorti de la liste gardent leur nom et leur gravure", () => {
+    const home = troopPlayer();
+    const targets = cutTargets(home, SHOW, TABLE_LIMITS);
+    const prowler = targets.find((target) => target.kind === "predator");
+    const vein = targets.find(
+      (target) => target.kind === "deposit" && target.deposit.kind !== "carcass",
+    );
+    if (prowler?.kind !== "predator" || vein?.kind !== "deposit") throw new Error("cibles");
+    const away = sent(
+      home,
+      { type: "gather", deposit: vein.id },
+      { type: "huntPredator", predator: prowler.id, party: PARTY },
+    );
+    const known = (state: PlayerState) =>
+      marches(state, SHOW, "fr").map(({ id, name, art, opens }) => ({ id, name, art, opens }));
+    const before = known(away);
+    expect(before.map((row) => row.art).sort()).toEqual([vein.art, prowler.art].sort());
+    const emptied = { ...away, taken: { [vein.id]: vein.deposit.total } };
+    expect(known(emptied)).toEqual(before);
+    const later = { ...emptied, now: emptied.now + DAY_MS };
+    expect(known(later)).toEqual(expect.arrayContaining(before));
+    const near = new Set(oceanRivals(home).map((rival) => rival.id));
+    const high = Array.from({ length: 200 }, (_, slot) => `o:${String(slot)}`).filter(
+      (id) => !near.has(id) && id !== `o:${String(home.slot)}`,
+    );
+    const arts = high.slice(0, 20).map((rival) => {
+      const chasing = sent(home, raid(0));
+      const sorties = chasing.sorties.map((out) => ({ ...out, rival }));
+      const [row] = marches({ ...chasing, sorties }, SHOW, "fr");
+      expect(row?.art).toMatch(
+        (rivalFace(home, rival)?.hue ?? 0) % 2 === 0 ? /rival-a/ : /rival-b/,
+      );
+      return row?.art;
+    });
+    expect(new Set(arts).size).toBe(2);
   });
 
   it("ce qui reste : le nombre au singulier, au pluriel, puis quand revient la prochaine", () => {

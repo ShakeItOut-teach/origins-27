@@ -30,6 +30,7 @@ import { guardText, troopList } from "../game/cutText";
 import { SheetLead } from "../game/sheetLead";
 import { rivalFight } from "../game/targetForecast";
 import { weakenedKey } from "../game/rivalGuard";
+import { backTime } from "../game/sortieText";
 import { fillText, formatAmount, formatAway, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { bannerTag } from "../game/banner";
@@ -96,9 +97,7 @@ export function RivalsView({ state, lang, onOrder }: Props) {
                 <RivalGuard human={rival.human} value={shown} lang={lang} />
                 <span className="rival-state">
                   {mine !== null
-                    ? mine.returnsAt > state.now
-                      ? formatDuration(mine.returnsAt - state.now, lang)
-                      : t("versus.waiting")
+                    ? backTime(mine.returnsAt, state.now, lang)
                     : closedFor > 0
                       ? `${t("state.rivalClosed")} ${formatAway(closedFor, lang)}`
                       : spiedFor > 0

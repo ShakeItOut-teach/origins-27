@@ -26,8 +26,7 @@ interface Props {
   readonly showWorld: boolean;
   readonly showPredators: boolean;
   readonly open: CutOpen;
-  /** La cible ouverte, quand la coupe la montre déjà ; `null` sinon (tableau, calque éteint). */
-  readonly found: CutTarget | null;
+  readonly shown: (id: string) => CutTarget | null;
   readonly onOpen: (open: CutOpen | null) => void;
   readonly onOrder: (order: Order) => boolean;
   readonly onOpenStore: () => void;
@@ -39,8 +38,7 @@ interface Props {
  * la garde, ADR 0143 point 2), sans calculer l'offre des autres (F-16).
  */
 function sheetTarget(props: Props, id: string): CutTarget | undefined {
-  if (props.found?.id === id) return props.found;
-  return targetById(props.state, showOf(props), id);
+  return props.shown(id) ?? targetById(props.state, showOf(props), id);
 }
 
 const showOf = (props: Props): CutShow => ({
@@ -89,7 +87,7 @@ export function CutSheets(props: Props) {
       <CutMarches
         state={state}
         lang={lang}
-        show={showOf(props)}
+        targetOf={(id) => sheetTarget(props, id)}
         onTarget={(id) => {
           onOpen({ type: "target", id });
         }}

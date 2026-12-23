@@ -1,6 +1,16 @@
-import { cellDistance, createPlayer, DAY_MS, gatherOffer, partyOf, raidOffer } from "@o27/core";
+import {
+  advance,
+  cellDistance,
+  createPlayer,
+  DAY_MS,
+  gatherOffer,
+  partyOf,
+  raidOffer,
+} from "@o27/core";
 import type { Hunt, PlayerState } from "@o27/core";
 import { TROOP_IDS } from "@o27/data";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import {
   cutShown,
@@ -11,9 +21,11 @@ import {
   targetName,
   worldArt,
 } from "./cutTargets";
+import { CutSheets } from "../ui/CutSheets";
 import { toCell, apart } from "./cutLayout";
 import { cutScene, targetAt } from "./cutScene";
 import { cutTrips } from "./cutTrips";
+import { sent } from "./sorties.fixture";
 
 // Les vraies offres du moteur, comptées : une fiche ne calcule que la sienne (F-16).
 vi.mock(import("@o27/core"), async (original) => {
@@ -117,6 +129,67 @@ describe("les cibles de la coupe", () => {
     expect(targetById(ocean, WORLD, deposit.id)?.id).toBe(deposit.id);
     expect(vi.mocked(raidOffer)).toHaveBeenCalledTimes(1);
     expect(vi.mocked(gatherOffer)).toHaveBeenCalledTimes(1);
+  });
+
+  it("la cible d'une marche reste sur la coupe jusqu'au retour : gisement vidé, gisement expiré, prédateur parti", () => {
+    const targets = cutTargets(ocean, WORLD, ALL_LIMITS);
+    const vein = targets.find((target) => target.kind === "deposit");
+    const prowler = targets.find((target) => target.kind === "predator");
+    if (vein?.kind !== "deposit" || prowler === undefined) throw new Error("cibles attendues");
+    const ready = { ...ocean, energy: 20, troops: partyOf({ hunter: 9 }) };
+    const away = sent(
+      ready,
+      { type: "gather", deposit: vein.id },
+      { type: "huntPredator", predator: prowler.id, party: partyOf({ hunter: 9 }) },
+    );
+    const placed = (state: PlayerState): string[] =>
+      cutScene(state, WORLD).placed.map((entry) => entry.target.id);
+    const emptied = { ...away, taken: { [vein.id]: vein.deposit.total } };
+    const returnsAt = ocean.now + 4 * DAY_MS;
+    const slow = emptied.sorties.map((sortie) => ({ ...sortie, returnsAt }));
+    const expired = { ...emptied, now: ocean.now + 3 * DAY_MS, sorties: slow };
+    for (const state of [away, emptied, expired]) {
+      expect(placed(state)).toEqual(expect.arrayContaining([vein.id, prowler.id]));
+    }
+    const back = placed({ ...expired, sorties: [] });
+    expect(back).not.toContain(vein.id);
+    expect(back).not.toContain(prowler.id);
+    expect(targetById({ ...expired, sorties: [] }, WORLD, vein.id)).toBeUndefined();
+    expect(targetById(expired, DROP, prowler.id)).toBeUndefined();
+  });
+
+  it("la fiche des marches ne recalcule aucune offre d'une cible déjà sur la coupe (F-16)", () => {
+    const party = partyOf({ hunter: 9 });
+    const ready = advance({ ...ocean, energy: 20, troops: party }, ocean.now).state;
+    const near = cutTargets(ready, WORLD, CUT_LIMITS);
+    const deposit = near.find((target) => target.kind === "deposit");
+    const rival = near.find((target) => target.kind === "rival" && target.side !== "ally");
+    if (deposit === undefined || rival === undefined) throw new Error("cibles attendues");
+    const state = sent(
+      ready,
+      { type: "gather", deposit: deposit.id },
+      { type: "sendRaid", rival: rival.id, party },
+    );
+    const { placed } = cutScene(state, WORLD);
+    vi.mocked(raidOffer).mockClear();
+    vi.mocked(gatherOffer).mockClear();
+    const html = renderToStaticMarkup(
+      createElement(CutSheets, {
+        state,
+        lang: "fr",
+        showPrey: true,
+        showWorld: true,
+        showPredators: true,
+        open: { type: "marches" },
+        shown: (id) => placed.find((entry) => entry.target.id === id)?.target ?? null,
+        onOpen: () => undefined,
+        onOrder: () => true,
+        onOpenStore: () => undefined,
+      }),
+    );
+    expect(html.match(/data-testid="march-row"/g)).toHaveLength(2);
+    expect(vi.mocked(raidOffer)).not.toHaveBeenCalled();
+    expect(vi.mocked(gatherOffer)).not.toHaveBeenCalled();
   });
 
   it("une case demandée par un rapport retrouve le rival qui s'y trouve, et rien ailleurs", () => {

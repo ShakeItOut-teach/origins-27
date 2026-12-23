@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { sent, troopPlayer } from "../game/sorties.fixture";
+import { formatSigned } from "../game/text";
 import { DepositSheet } from "./DepositSheet";
 
 const noop = (): void => undefined;
@@ -40,5 +41,15 @@ describe("la fiche d'un gisement", () => {
     expect(sheet(home, second)).not.toContain('data-testid="deposit-warning"');
     const away = sent(home, { type: "gather", deposit: first.id });
     expect(sheet(away, second)).toContain('data-testid="deposit-warning"');
+  });
+
+  it("gisement vidé par votre récolte : la fiche dit ce qu'elle rapporte, pas zéro", () => {
+    const base = troopPlayer();
+    const [vein] = twoDeposits();
+    const gain = formatSigned(gatherOffer(base, vein, base.now).loot, "fr");
+    const away = sent(base, { type: "gather", deposit: vein.id });
+    const html = sheet({ ...away, taken: { [vein.id]: vein.total } }, vein);
+    expect(html).toContain(`${gain}</span>`);
+    expect(html).toContain('data-testid="deposit-cancel"');
   });
 });

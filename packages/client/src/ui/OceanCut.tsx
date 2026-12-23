@@ -198,7 +198,7 @@ function OceanCutView(props: Props) {
         thread={thread}
         menu={menu}
         open={open}
-        found={open?.type === "target" ? shownTarget(scene.placed, open.id) : null}
+        shown={(id) => shownTarget(scene.placed, id)}
         notice={notice}
         onMenu={setMenu}
         onOpen={setOpen}
@@ -210,7 +210,6 @@ function OceanCutView(props: Props) {
   );
 }
 
-/** La cible ouverte, si la coupe la montre déjà : la fiche n'a pas à refaire toute la liste. */
 function shownTarget(
   placed: readonly { readonly target: CutTarget }[],
   id: string,
@@ -223,7 +222,7 @@ export function CutOverlays(
     readonly thread: CutThread;
     readonly menu: HTMLElement | null;
     readonly open: CutOpen | null;
-    readonly found: CutTarget | null;
+    readonly shown: (id: string) => CutTarget | null;
     readonly notice: boolean;
     readonly onMenu: (menu: HTMLElement | null) => void;
     readonly onOpen: (open: CutOpen | null) => void;
@@ -251,7 +250,7 @@ export function CutOverlays(
           }}
         />
       )}
-      {open !== null && <CutSheets {...props} open={open} found={props.found} />}
+      {open !== null && <CutSheets {...props} open={open} />}
       {!hidden && props.notice && <AutoHarvestWindow lang={lang} onClose={props.onNoticeClose} />}
       {!hidden && open === null && props.menu === null && !props.notice && moment !== null && (
         <CutMomentCard
