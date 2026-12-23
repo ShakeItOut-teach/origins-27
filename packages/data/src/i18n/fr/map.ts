@@ -23,7 +23,7 @@ export const frMap = {
   "label.day": "Jour {n}",
   // Une espace insécable devant : dans une boîte flexible, une espace ordinaire serait mangée.
   "label.depth": "{n} m",
-  "label.left": "Reste",
+  "deposit.left": "Reste\u00A0: {n} / {m} · {s}",
   "label.shared": "Gisement commun : tous les organismes s’y servent. Il se vide.",
   "label.migrateToZone": "Remonter vers {zone}",
   "label.migrateAbout": "{science} · {text}",

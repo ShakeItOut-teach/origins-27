@@ -1,10 +1,10 @@
-import { capacity, depositLeft, gatherOffer, onLand, othersTaken, sortieAt } from "@o27/core";
+import { depositLeft, gatherOffer, harvestRoom, onLand, othersTaken, sortieAt } from "@o27/core";
 import type { Deposit, PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { depositBlocked } from "../game/blocked";
 import { placeLine } from "../game/coords";
 import { landWordKey } from "../game/eventNames";
-import { formatAmount, formatDuration, translate } from "../game/text";
+import { fillText, formatAmount, formatDuration, formatSigned, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon } from "./icons";
 import { MarchNow } from "./MarchNow";
@@ -23,7 +23,12 @@ export function DepositSheet(props: {
   const offer = gatherOffer(state, deposit, state.now);
   const left = depositLeft(deposit, state.taken, state.now, othersTaken(state, deposit.id));
   const mine = sortieAt(state, "expedition", deposit.id);
-  const room = capacity(state, offer.resource) - state.resources[offer.resource];
+  const room = harvestRoom(state, offer.resource);
+
+  const [before = "", after = ""] = fillText(t("deposit.left"), {
+    m: formatAmount(deposit.total, lang),
+    s: t(deposit.steady ? "label.steady" : "label.shared"),
+  }).split("{n}");
 
   const blocked = depositBlocked(
     state,
@@ -43,7 +48,8 @@ export function DepositSheet(props: {
       </p>
       <div className="costs">
         <span className="cost cost-gain">
-          <ResourceIcon id={offer.resource} />+{formatAmount(offer.loot, lang)}
+          <ResourceIcon id={offer.resource} />
+          {formatSigned(offer.loot, lang)}
         </span>
         <span className="cost cost-time">{formatDuration(offer.durationMs, lang)}</span>
         <span className={`cost${state.energy < offer.energy ? " is-missing" : ""}`}>
@@ -52,9 +58,9 @@ export function DepositSheet(props: {
         </span>
       </div>
       <p className="sheet-role" data-testid="deposit-left">
-        {t("label.left")} : <strong>{formatAmount(left, lang)}</strong> /{" "}
-        {formatAmount(deposit.total, lang)} ·{" "}
-        {deposit.steady ? t("label.steady") : t("label.shared")}
+        {before}
+        <strong>{formatAmount(left, lang)}</strong>
+        {after}
       </p>
       {(deposit.id.startsWith("v:") || offer.bloomPercent > 0) && (
         <p className="sheet-level" data-testid="deposit-event">
