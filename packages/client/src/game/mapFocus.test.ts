@@ -11,10 +11,6 @@ import {
   useFocusSpot,
 } from "./mapFocus";
 
-/**
- * « Voir sur la carte » depuis un rapport de combat (ADR 0063) : l'onglet Carte s'ouvre,
- * la carte prend la case une seule fois, marquée ou non (ADR 0143).
- */
 const SPOT = { x: 12, y: -40 };
 
 afterEach(() => {
@@ -50,7 +46,6 @@ describe("le relais « Voir sur la carte »", () => {
       return createElement("p", null, "coupe");
     };
     requestMapFocus(SPOT);
-    // Le rendu côté serveur ne joue pas les effets : la case attend la carte montée.
     expect(renderToStaticMarkup(createElement(Probe))).toContain("coupe");
     expect(seen).toEqual([]);
     expect(takeFreshFocus()).toEqual({ spot: SPOT, marked: true });

@@ -7,12 +7,6 @@ export interface Surroundings {
   readonly screen: Pick<Window, "addEventListener" | "removeEventListener">;
 }
 
-/**
- * Ferme un menu quand le doigt touche ailleurs que dessus, quand la page ou un élément qui défile
- * en elle (la carte, à la molette) défile, ou quand la fenêtre change de taille. Le défilement
- * s'écoute sur la page, en capture : celui d'un élément intérieur ne remonte pas jusqu'à la
- * fenêtre. `inside` dit si le doigt est sur le menu. Rend de quoi retirer les écouteurs.
- */
 export function closeAway(
   around: Surroundings,
   inside: (target: EventTarget | null) => boolean,

@@ -1,10 +1,4 @@
 /**
- * Où en est une sortie sur son trajet, de la cellule à sa cible : la façon d'avancer des filaments
- * de la goutte, reprise par les sorties de la carte (`cutTrips.ts`). Ceci n'est que de
- * l'affichage : aucune règle du jeu ne dépend de ces positions.
- */
-
-/**
  * Où en est un filament, de 0 (dans la cellule) à 1 (sur sa cible).
  * `arrivesAt` et `leavesAt` encadrent le temps passé sur place (nul pour une expédition).
  * Rappelé, il revient en accéléré depuis l'endroit où il se trouvait.

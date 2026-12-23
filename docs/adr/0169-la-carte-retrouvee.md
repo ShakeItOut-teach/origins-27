@@ -136,12 +136,14 @@ centaines de points, un repère ou un nom de zone peut passer dessus, sinon plus
 
 ## Dessiner sans fatiguer le téléphone (F-16)
 
-L'eau, la grille, les cercles et les points sont peints sur une toile ; les coordonnées sur une
-seconde, devant les êtres. Les êtres qu'on touche sont des boutons posés sur une couche que la caméra
-déplace d'un bloc. Rien n'est peint quand rien ne bouge. La liste des êtres n'est refaite qu'à la
+L'eau, la grille et les cercles sont peints sur une toile ; les coordonnées et, de près, les points
+sur une seconde, devant les êtres. Les êtres qu'on touche sont des boutons posés sur une couche que la caméra
+déplace d'un bloc ; à l'arrêt, rien n'est repeint. Rien n'est peint quand rien ne bouge. La liste des êtres n'est refaite qu'à la
 minute, ou quand la case, la zone, les calques ou la foule changent (`game/useSteady.ts`), et la place des
 lieux et des proies avec elle. Seuls les êtres de l'écran et de ses abords ont un bouton et une
-cible calculée. PixiJS ne revient pas : la carte reste chargée à la demande.
+cible calculée. Du fond vers le joueur : l'eau, le trajet et son groupe, les cibles, la cellule, les
+marques et le temps d'une sortie, les points et les repères, les outils, la légende ouverte
+(`--layer-cut-*`). PixiJS ne revient pas : la carte reste chargée à la demande.
 
 ## Ce qui est écarté
 

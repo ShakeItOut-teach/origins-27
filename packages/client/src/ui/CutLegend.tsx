@@ -22,7 +22,6 @@ import { LegendTools } from "./LegendTools";
 import type { MapActions } from "./LegendTools";
 import "./Filters.css";
 
-/** Les calques de l'océan : ce qu'on montre ou cache sur la carte. */
 interface Layers {
   readonly world: boolean;
   readonly inAlliance: boolean;
@@ -30,24 +29,10 @@ interface Layers {
   readonly onFilter: (filter: MapFilter) => void;
 }
 
-/**
- * Le « ? » de la carte (avec ses calques une fois l'océan ouvert), ou celui du tableau, qui ne
- * nomme que les icônes du tableau, sans calque, sans « vous » ni règle (G-60).
- */
 type Props = { readonly lang: Lang; readonly tier: number } & (
   ({ readonly view: "cut" } & Layers & MapActions) | { readonly view: "table" }
 );
 
-/**
- * Le « ? » de la carte et du tableau (ADR 0143, règle du propriétaire du 20/12/2026) : la carte
- * se lit en icônes et en chiffres ; un petit point d'interrogation ouvre ce que chacune veut dire.
- * Ouvert, il dit qui est qui (la couleur doublée de la forme de son camp, G-57), nomme les icônes,
- * et, sur la carte, l'océan ouvert, porte les calques (QV-16, repris de l'ancienne carte) : ce
- * qu'on montre ou cache, au même endroit que ce qui le dit. Un calque éteint se lit fermé, en
- * chiffres (« 3/4 »). Il ne nomme que ce qui existe déjà à l'écran, palier par palier (F-03), et
- * dans le tableau, que les icônes du tableau (G-60). Comme celle des rapports (G-60), Échap la
- * referme et rend le focus au « ? » (`useLegend`).
- */
 export function CutLegend(props: Props) {
   const { lang } = props;
   const cut = props.view === "cut" ? props : null;
@@ -57,7 +42,6 @@ export function CutLegend(props: Props) {
   const sides = namesAt(SIDE_NAMES, props.tier);
   const named = namesAt(ICON_NAMES, props.tier);
   const icons = cut === null ? tableNames(named) : named.filter(({ icon }) => !isAction(icon));
-  // L'océan ouvert, sur la carte : ses calques et sa règle.
   const ocean = cut !== null && cut.world;
   const goTo = (go: (spot: OceanCell) => void) => (spot: OceanCell) => {
     legend.toggle();
@@ -141,7 +125,6 @@ function LayersMark(props: {
   );
 }
 
-/** Les calques de l'océan, dans le « ? » ouvert de la carte. */
 function LegendLayers(
   props: Layers & { readonly lang: Lang; readonly layers: readonly MapLayer[] },
 ) {

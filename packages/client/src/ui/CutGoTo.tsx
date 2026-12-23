@@ -7,11 +7,6 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 
-/**
- * « Aller à… » sur la carte (repris de l'ancienne carte, ADR 0143) : on écrit des coordonnées, la
- * coupe se pose dessus et la marque. La cellule ne bouge pas ; la marque se touche pour s'y
- * déplacer. C'est aussi le chemin du clavier vers une case libre (G-19).
- */
 export function CutGoTo(props: { readonly lang: Lang; readonly onGo: (spot: OceanCell) => void }) {
   const t = translate.bind(null, props.lang);
   const [open, setOpen] = useState(false);

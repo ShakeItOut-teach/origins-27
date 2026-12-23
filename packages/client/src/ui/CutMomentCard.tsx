@@ -11,12 +11,6 @@ import { GlyphClose } from "./GlyphClose";
 import { LineIcon } from "./LineIcon";
 import "./CutMomentCard.css";
 
-/**
- * Un moment de la carte mis en scène comme une récompense (prototype v3) : la remontée dans une
- * nouvelle zone (son nom, sa richesse et sa garde en icônes et chiffres, ADR 0143), ou l'océan qui
- * s'ouvre au-dessus de la goutte.
- * Elle se ferme sur l'océan ou sur la cellule.
- */
 export function CutMomentCard(props: {
   readonly state: PlayerState;
   readonly lang: Lang;

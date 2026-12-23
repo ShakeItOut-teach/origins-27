@@ -1,9 +1,3 @@
-/**
- * Ce que dit le « ? » de la carte (ADR 0143, règle du propriétaire du 20/12/2026 : « des icônes
- * à la place des mots. Un petit point d'interrogation pour que les gens comprennent ce que sont
- * tous ces icônes ») : chaque icône de la carte, de la fiche et du tableau, et son nom. C'est le
- * seul endroit où ces noms s'écrivent à l'écran ; ailleurs, ils ne sont dits qu'à voix haute.
- */
 import type { TextKey, UiElementId } from "@o27/data";
 import type { CutSide } from "./cutTargets";
 import type { MapLayer } from "./mapFilter";

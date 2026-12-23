@@ -121,7 +121,6 @@ describe("le « ? » de la carte (règle du propriétaire du 20/12/2026)", () =>
 
   it("dans le tableau, il ne nomme que les icônes du tableau (G-60)", () => {
     const table = new Set<string>(tableNames(ICON_NAMES).map((entry) => entry.icon));
-    // Le verdict, le minuteur d'une sortie, le tri et le retour à la carte.
     const shown = [
       ...Object.values(TABLE_ICONS),
       ...["approach", "clash", "homeward", "rest", "route", "defense"],

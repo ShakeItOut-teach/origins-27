@@ -273,12 +273,6 @@ describe("la voix de la charte", () => {
   });
 });
 
-/**
- * G-34 : les mots que la charte bannit (dernière colonne du tableau, § 13), et leurs pendants
- * anglais. Contrôlés dans les textes des tâches (quêtes du jour, tutos et leurs « À savoir »,
- * ADR 0147) et dans ceux de la carte (ADR 0143). Le reste des textes en compte encore
- * (machine à construire pour eux, charte G-34).
- */
 const BANNED_FR =
   /(?<!\p{L})(expéditions?|sorties?|améliorations?|constructions?|bâtiments?|soldats?|troupes?|armées?|unités?|raids?|matériaux|caisses?|loot|farm(?:er)?|upgrades?|level|e-mail|mail|joueurs?|voisins?|paliers?)(?!\p{L})/iu;
 const BANNED_EN =

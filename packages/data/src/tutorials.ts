@@ -69,7 +69,6 @@ export const TUTORIAL_MARKS = [
   "worldOpen",
   "mapHome",
   "mapTable",
-  // Le retour du tableau à la carte : le chemin d'un repère qui n'existe que sur la carte.
   "cutBack",
   "deposit",
   "depositSend",

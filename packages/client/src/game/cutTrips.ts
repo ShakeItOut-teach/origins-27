@@ -1,8 +1,3 @@
-/**
- * Les sorties du joueur sur la carte (ADR 0143) : la récolte, la chasse et l'attaque en cours,
- * chacune vers sa cible, avec où elle en est et son minuteur. Les heures viennent de l'état ; la
- * façon d'avancer est celle des filaments de la goutte (`filamentReach`).
- */
 import { sortieArrival, sortieView } from "@o27/core";
 import type { PlayerState, Sortie, SortiePhase } from "@o27/core";
 import { BALANCE, PLACE_RESOURCE, TROOP_IDS } from "@o27/data";

@@ -36,12 +36,6 @@ const showOf = (props: Props): CutShow => ({
   predators: props.showPredators,
 });
 
-/**
- * Les fiches qui s'ouvrent depuis la carte ou son tableau. La fiche d'une cible garde son
- * contenu (lieu, proie, prédateur, rival, gisement), coiffé de sa gravure et de sa couleur. La
- * cible a disparu (récoltée, partie) : la fiche se ferme vraiment, et ne revient pas seule si la
- * cible revient.
- */
 export function CutSheets(props: Props) {
   const { state, lang, open, onOpen } = props;
   const close = (): void => {

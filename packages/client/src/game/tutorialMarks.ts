@@ -33,8 +33,6 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   genesRubric: id("rubric-genes"),
   // Les évolutions et les gènes ont leur porte dans Plus (ADR 0138).
   evolveTab: id("tab-more"),
-  // Sur la carte, chaque cible porte sa sorte (ADR 0143) ; sa ligne aussi, dans la
-  // vue en tableau.
   place: `button${id("cut-target-place")}:not([data-away]), button${id("cut-row-place")}`,
   prey: `button${id("cut-target-prey")}:not([data-away]), button${id("cut-row-prey")}`,
   placeSend: id("place-send"),
@@ -52,11 +50,9 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   raidSend: id("rival-raid"),
   spySend: id("rival-spy"),
   nightSet: id("night-set"),
-  // L'océan s'ouvre de lui-même sur la carte : le tuto fait ouvrir sa légende (ADR 0143).
   worldOpen: `button${id("cut-legend-open")}`,
   mapHome: `button${id("cut-you")}`,
   mapTable: `button${id("map-to-table")}`,
-  // La légende et la remontée n'existent que sur la carte : en tableau, le chemin y ramène.
   cutBack: `button${id("cut-table-back")}`,
   deposit: `button${id("cut-target-deposit")}:not([data-away]), button${id("cut-row-deposit")}`,
   depositSend: id("deposit-send"),

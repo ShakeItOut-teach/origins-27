@@ -3,11 +3,6 @@ import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 
-/**
- * Ce qu'on sait d'une zone, en icônes et en chiffres (règle du propriétaire du 20/12/2026, ADR
- * 0143) : sa richesse (« ×1,4 »), sa garde (« ×1,3 »). Chaque chiffre est
- * dit en entier à voix haute ; le « ? » de la carte nomme les icônes.
- */
 export function CutFacts(props: {
   readonly lang: Lang;
   readonly rich: number;

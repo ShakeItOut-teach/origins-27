@@ -1,8 +1,3 @@
-/**
- * Ce que montre la carte (ADR 0143, ADR 0169) : une seule liste de cibles, pour la carte, son
- * tableau et la fiche. Chaque cible dit qui elle est (le monde, un autre joueur, un allié), sa
- * gravure et son trajet ; tout chiffre vient d'une offre de `core`.
- */
 import {
   cellDistance,
   findPredator,

@@ -1,4 +1,3 @@
-/** Textes français : la carte, la fiche d'une cible et sa prévision (ADR 0143). */
 export const frCut = {
   "cut.legend": "Légende",
   "cut.legend.you": "Vous",

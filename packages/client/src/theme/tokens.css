@@ -233,9 +233,6 @@
   /* Le bord seul d’une forme : le masque qui évide son milieu (anneau signature). */
   --mask-fill: linear-gradient(#000 0 0);
 
-  /* La carte de l'océan (ADR 0143, ADR 0169) : la même eau sombre que la lame, une marche par zone, des
-     Abysses (presque la nuit) à la Zone éclairée, puis la terre ferme, sombre et chaude (G-29).
-     Ce qui s'y lit est posé sur une étiquette. */
   --cut-water-0: #070a10;
   --cut-water-1: #0a121b;
   --cut-water-2: #0e1a24;
@@ -287,13 +284,8 @@
   /* La barre des onglets : devant l'océan, qui prend tout l'écran
      (6, ui/MapView.css), pour qu'on change d'onglet de partout (ADR 0062). */
   --layer-tabs: 7;
-  /* L'océan de la Carte, qui prend tout l'écran (ui/MapView.css) : sous les onglets. Il fait
-     son propre empilement : les couches `--layer-cut-*` ne comptent qu'à l'intérieur. */
   --layer-ocean: 6;
   --layer-menu: 8;
-  /* Dans l'océan, du fond vers le joueur : le chemin d'une sortie et son groupe (ui/MapTrips.css),
-     les cibles, votre cellule, les marques avec le minuteur d'une sortie, la ligne du bas, les
-     outils, puis la légende ouverte. */
   --layer-cut-trip: 3;
   --layer-cut-target: 4;
   --layer-cut-you: 5;

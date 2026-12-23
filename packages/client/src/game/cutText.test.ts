@@ -8,7 +8,6 @@ import type { CutTrip } from "./cutTrips";
 import { washColor } from "./pigment";
 import { formatCount } from "./text";
 
-/** Les mots de la carte (ADR 0143) : une icône et un chiffre à l'écran, la phrase à voix haute. */
 const trip = (phase: CutTrip["phase"], leftMs: number): CutTrip => ({
   kind: "hunt",
   target: "p:1",

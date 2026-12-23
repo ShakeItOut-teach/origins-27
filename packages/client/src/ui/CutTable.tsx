@@ -18,13 +18,6 @@ import "./CutTable.css";
 /** L'ordre du tableau : par trajet, ou par garde une fois la chasse ouverte. */
 export type CutSort = "trip" | "guard";
 
-/**
- * La carte en tableau (prototype v3) : toutes les cibles qu'on peut viser, triées par trajet ou,
- * une fois la chasse ouverte, par garde (avant, aucune garde n'existe à l'écran, F-03), chacune
- * avec sa couleur doublée de l'icône de son camp et ce que donnerait toute votre armée, en icônes
- * (ADR 0143) ; les mots sont dits à voix haute, et le « ? » nomme les icônes. Toucher une ligne
- * ouvre sa fiche. Le bouton de la carte y ramène.
- */
 export function CutTable(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
