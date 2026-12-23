@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { layerNumber } from "../game/sheetRules";
 
 /**
  * Les repères montent dans la barre du haut, en ligne, juste à gauche de la bouée (demande du
@@ -63,8 +64,7 @@ describe("les repères, dans la barre du haut", () => {
 
   it("devant l'en-tête, sur la couche des boutons du haut", () => {
     const tokens = disk.readFileSync(new URL("../theme/tokens.css", import.meta.url), "utf8");
-    const layer = (name: string): number =>
-      Number(new RegExp(`--layer-${name}:\\s*(\\d+);`).exec(tokens)?.[1] ?? Number.NaN);
+    const layer = (name: string): number => layerNumber(tokens, `var(--layer-${name})`);
     expect(valueOf(ruleOf(railCss, ".info-rail"), "z-index")).toBe("var(--layer-top-bar)");
     expect(layer("top-bar")).toBeGreaterThan(layer("counters"));
   });
