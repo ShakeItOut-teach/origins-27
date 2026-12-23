@@ -96,7 +96,9 @@ export function RivalsView({ state, lang, onOrder }: Props) {
                 <RivalGuard human={rival.human} value={shown} lang={lang} />
                 <span className="rival-state">
                   {mine !== null
-                    ? formatDuration(mine.returnsAt - state.now, lang)
+                    ? mine.returnsAt > state.now
+                      ? formatDuration(mine.returnsAt - state.now, lang)
+                      : t("versus.waiting")
                     : closedFor > 0
                       ? `${t("state.rivalClosed")} ${formatAway(closedFor, lang)}`
                       : spiedFor > 0

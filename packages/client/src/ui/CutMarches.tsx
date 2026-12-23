@@ -105,8 +105,14 @@ function MarchLine({ march, lang }: { readonly march: March; readonly lang: Lang
           {march.auto && <LineIcon name="cycle" size={20} />}
           {march.phase === "out" && <LineIcon name="approach" size={20} />}
           {march.phase === "fight" && <LineIcon name="clash" size={20} />}
-          <LineIcon name="homeward" size={20} />
-          {formatDuration(march.backMs, lang)}
+          {march.backMs === null ? (
+            <span className="march-wait">{translate(lang, "versus.waiting")}</span>
+          ) : (
+            <span className="march-back">
+              <LineIcon name="homeward" size={20} />
+              {formatDuration(march.backMs, lang)}
+            </span>
+          )}
         </small>
       </span>
     </>

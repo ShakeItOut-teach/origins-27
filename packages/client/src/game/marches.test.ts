@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { marchCount, marches, marchesLeft, marchLegend } from "./marches";
 import { cutTrips } from "./cutTrips";
 import {
+  LEADER,
   PLACES,
   PREYS,
   RIVALS,
@@ -16,6 +17,8 @@ import {
   trip,
   troopPlayer,
 } from "./sorties.fixture";
+import { sortieBlocked } from "./sortieText";
+import { awayFact, awayText } from "./heroAway";
 import { fillText, formatDuration, translate } from "./text";
 
 const SHOW = { prey: true, world: true, predators: true };
@@ -39,13 +42,13 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
     expect(new Set(rows.map((row) => row.id))).toEqual(
       new Set([at(PLACES, 0), at(PREYS, 0), at(RIVALS, 0)]),
     );
-    const times = rows.map((row) => row.backMs);
+    const times = rows.map((row) => row.backMs ?? 0);
     expect(times).toEqual([...times].sort((a, b) => a - b));
     for (const row of rows) {
       expect(row.name).not.toBe("");
       expect(row.opens).toBe(true);
       expect(row.voice).toContain(row.name);
-      expect(row.voice).toContain(formatDuration(row.backMs, "fr"));
+      expect(row.voice).toContain(formatDuration(row.backMs ?? 0, "fr"));
     }
   });
 
@@ -144,6 +147,37 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
         t: formatDuration(back, "fr"),
       }),
     );
+  });
+
+  it("un duel sans réponse après l'heure du retour : ni minuteur à zéro, ni retour promis", () => {
+    const sent = duel({ leader: LEADER });
+    const [attack] = sent.sorties;
+    if (attack?.type !== "raid") throw new Error("attaque attendue");
+    const others = [1, 2].map((index) => ({
+      ...attack,
+      rival: at(RIVALS, index),
+      returnsAt: 9e15,
+    }));
+    const waits = translate("fr", "versus.waiting");
+    const full = { ...sent, now: attack.returnsAt + 1000, sorties: [attack, ...others] };
+    const [row] = marches(full, SHOW, "fr");
+    expect(row?.backMs).toBeNull();
+    expect(row?.phase).toBe("fight");
+    expect(row?.voice).toContain(waits);
+    const texts = [
+      row?.voice,
+      marchesLeft(full, "fr"),
+      sortieBlocked(full, at(PLACES, 0), "fr"),
+      sortieBlocked(full, attack.rival, "fr"),
+      awayText("fr", full, LEADER),
+      awayFact("fr", full, LEADER)?.label,
+    ];
+    for (const text of texts) {
+      expect(text).toMatch(/résultat/);
+      expect(text).not.toMatch(/\d s\b|[{}]/);
+    }
+    const soon = { ...full, now: attack.returnsAt - 60_000 };
+    expect(marches(soon, SHOW, "fr")[0]?.backMs).toBe(60_000);
   });
 
   it("la légende ne nomme que ce que le palier montre (F-03)", () => {

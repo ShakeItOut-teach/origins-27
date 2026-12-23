@@ -21,7 +21,7 @@ export interface March {
   readonly opens: boolean;
   readonly phase: MarchPhase;
   readonly auto: boolean;
-  readonly backMs: number;
+  readonly backMs: number | null;
   readonly voice: string;
   readonly recall: Order | null;
 }
@@ -51,8 +51,12 @@ function marchOf(state: PlayerState, show: CutShow, view: SortieView, lang: Lang
   const target = targetById(state, show, view.target);
   const name = target === undefined ? farName(state, sortie, lang) : targetName(target, lang);
   const phase = MARCH_PHASES[view.phase];
-  const backMs = Math.max(0, view.returnsAt - state.now);
-  const said = [name, marchStatus(lang, phase, backMs)];
+  const left = view.returnsAt - state.now;
+  const backMs = view.phase === "waiting" && left <= 0 ? null : Math.max(0, left);
+  const said = [
+    name,
+    backMs === null ? translate(lang, "versus.waiting") : marchStatus(lang, phase, backMs),
+  ];
   if (view.auto) said.push(translate(lang, "autoHarvest.name"));
   return {
     id: view.target,
@@ -71,7 +75,7 @@ export function marches(state: PlayerState, show: CutShow, lang: Lang): March[] 
   return sortieViews(state)
     .map((view) => marchOf(state, show, view, lang))
     .filter((march) => march !== null)
-    .sort((a, b) => a.backMs - b.backMs);
+    .sort((a, b) => (a.backMs ?? 0) - (b.backMs ?? 0));
 }
 
 export function marchCount(state: PlayerState, lang: Lang): string | null {

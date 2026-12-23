@@ -1,4 +1,4 @@
-import { groupsOut, partySize, sortieRefusal } from "@o27/core";
+import { aliveParty, groupsOut, partySize, sortieRefusal } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { fillText, formatDuration, translate } from "./text";
 import type { Lang } from "./text";
@@ -7,8 +7,8 @@ const backIn = (at: number, now: number, lang: Lang): string =>
   formatDuration(Math.max(1000, at - now), lang);
 
 export function sortiesFull(now: number, places: number, backAt: number, lang: Lang): string {
-  const t = backIn(backAt, now, lang);
-  return fillText(translate(lang, "state.sortiesFull"), { n: places, t });
+  const key = backAt > now ? "state.sortiesFull" : "state.sortiesHeld";
+  return fillText(translate(lang, key), { n: places, t: backIn(backAt, now, lang) });
 }
 
 export function sortieBlocked(state: PlayerState, target: string, lang: Lang): string | null {
@@ -17,14 +17,22 @@ export function sortieBlocked(state: PlayerState, target: string, lang: Lang): s
   if (refusal.reason === "sortiesFull") {
     return sortiesFull(state.now, refusal.places, refusal.backAt, lang);
   }
+  if (refusal.backAt <= state.now) return translate(lang, "versus.waiting");
   const t = backIn(refusal.backAt, state.now, lang);
   return fillText(translate(lang, "state.sameTarget"), { t });
 }
 
 export function cellsBlocked(state: PlayerState, lang: Lang): string | null {
   if (partySize(state.troops) > 0) return null;
-  const groups = groupsOut(state);
-  if (groups.length === 0) return translate(lang, "state.noTroops");
-  const first = Math.min(...groups.map((group) => group.returnsAt));
-  return fillText(translate(lang, "state.allOut"), { t: backIn(first, state.now, lang) });
+  if (partySize(aliveParty(state)) === 0) return translate(lang, "state.noTroops");
+  const { escort, now } = state;
+  const groups = groupsOut(state).map((group) => group.returnsAt);
+  const alive = escort !== null && partySize(escort.party) > partySize(escort.losses);
+  const first = Math.min(
+    ...[...groups, (alive ? escort.returnsAt : null) ?? Infinity].filter((at) => at > now),
+  );
+  if (first < Infinity) {
+    return fillText(translate(lang, "state.allOut"), { t: backIn(first, now, lang) });
+  }
+  return translate(lang, groups.length > 0 ? "versus.waiting" : "state.allGuarding");
 }

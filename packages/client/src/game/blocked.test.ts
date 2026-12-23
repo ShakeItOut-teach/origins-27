@@ -226,6 +226,38 @@ describe("trois places, récoltes, chasses et attaques mélangées", () => {
   });
 });
 
+describe("plus une cellule au nid", () => {
+  const raid = { rival: RIVAL, ally: false, humanBlock: null, closedFor: 0, energy: 5 };
+  const hunt = {
+    target: { id: PREY_2 },
+    offer: { energy: 5 },
+    order: () => ({ type: "sendHunt" as const }),
+  };
+  const both = (state: PlayerState): (string | null)[] => [
+    raidBlocked(state, raid, "fr"),
+    preyBlocked(state, hunt, "fr"),
+  ];
+
+  it("toutes les cellules chez un allié : la fiche dit d'attendre leur retour", () => {
+    const { escort, ...rest } = escorting({ ...player(), troops: partyOf() });
+    if (escort === null) throw new Error("renfort attendu");
+    const guarding = fr("state.allGuarding");
+    expect(both({ ...rest, escort })).toEqual([guarding, guarding]);
+    const returning = { ...escort, returnsAt: NOW + 120_000 };
+    const text = fillText(fr("state.allOut"), { t: back(NOW + 120_000, NOW) });
+    expect(both({ ...rest, escort: returning })).toEqual([text, text]);
+    const lost = { ...returning, losses: escort.party };
+    expect(both({ ...rest, escort: lost })).toEqual([fr("state.noTroops"), fr("state.noTroops")]);
+  });
+
+  it("toutes dans une attaque dont le résultat tarde : la fiche ne promet pas un retour passé", () => {
+    const state = player();
+    const sent = after(state, { type: "sendRaid", rival: RIVAL, party: state.troops });
+    const late = (sortieTo(sent, RIVAL)?.returnsAt ?? 0) + 1000;
+    expect(preyBlocked({ ...sent, now: late }, hunt, "fr")).toBe(fr("versus.waiting"));
+  });
+});
+
 describe("récolter un gisement de l'océan", () => {
   it("rien ne l'empêche, ou la raison qui tient", () => {
     const state = player();
