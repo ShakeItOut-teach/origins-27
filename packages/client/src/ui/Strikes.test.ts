@@ -2,12 +2,15 @@ import { advance, sortieAt } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { createElement, isValidElement } from "react";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { PREYS, RIVALS, at, hunt, raid, sent, trip, troopPlayer } from "../game/sorties.fixture";
 import { LazyStrikes } from "./LazyStrikes";
+import { OnDemand } from "./OnDemand";
 import { HuntStrike, RaidStrike, Strikes } from "./Strikes";
+
+type StrikesProps = ComponentProps<typeof Strikes>;
 
 const html = (state: PlayerState): string =>
   renderToStaticMarkup(createElement(Strikes, { state, lang: "fr", onOrder: () => undefined }));
@@ -64,10 +67,27 @@ describe("frapper pendant un combat, à plusieurs sorties", () => {
     expect(isValidElement(part(sent(troopPlayer(), hunt(0))))).toBe(true);
   });
 
+  it("le morceau des frappes ne vient pas : la panne se voit, avec Réessayer", () => {
+    const state = sent(troopPlayer(), hunt(0));
+    const asked = LazyStrikes({ state, lang: "fr", onOrder: () => undefined });
+    if (asked === null) throw new Error("morceau attendu");
+    const props = asked.props as ComponentProps<typeof OnDemand<StrikesProps>>;
+    const failed: typeof props.part = {
+      read: () => ({ status: "failed", tries: 1 }),
+      subscribe: () => () => undefined,
+      start: () => Promise.resolve(),
+    };
+    const page = renderToStaticMarkup(
+      createElement(OnDemand<StrikesProps>, { ...props, part: failed }),
+    );
+    expect(page).toContain('data-testid="on-demand-failed"');
+    expect(page).toContain('data-testid="on-demand-retry"');
+  });
+
   it("une attaque seule garde son repère", () => {
     const state = together();
     const alone = { ...state, sorties: state.sorties.filter((out) => out.type === "raid") };
-    expect(html(alone)).toContain('data-testid="strike-raid"');
+    expect(html(alone)).toMatch(/data-testid="strike-raid".*Votre groupe attaque [^{}<]+ · 7 s</);
   });
 
   it("une chasse et une attaque en même temps : le bouton de la chasse n'est pas recouvert", () => {

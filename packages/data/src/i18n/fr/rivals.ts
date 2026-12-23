@@ -25,7 +25,7 @@ export const frRivals = {
   "state.spied": "Espionné encore",
   "state.rivalClosed": "Sur ses gardes encore",
   "state.rivalClosedFor": "Sur ses gardes encore {t}",
-  "raid.strikeHint": "Votre groupe attaque",
+  "raid.strikeHint": "Votre groupe attaque {n}",
   "action.away": "Mode absent",
   "label.awayHint": "Protégé 3 jours. Attaquer y met fin.",
   "label.awayResting": "Mode absent de nouveau possible dans {t}",

@@ -26,7 +26,7 @@ export const enRivals = {
   "state.spied": "Spied on for",
   "state.rivalClosed": "On guard for",
   "state.rivalClosedFor": "On guard for {t}",
-  "raid.strikeHint": "Your group is attacking",
+  "raid.strikeHint": "Your group is attacking {n}",
   "action.away": "Away mode",
   "label.awayHint": "Protected for 3 days. Attacking ends it.",
   "label.awayResting": "Away mode available again in {t}",

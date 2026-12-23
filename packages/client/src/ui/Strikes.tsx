@@ -1,7 +1,8 @@
 import { fightingSortie, rivalName, strikeOrder } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
-import { formatDuration, translate } from "../game/text";
+import { statusTime } from "../game/cutText";
+import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { RaidBubble } from "./RaidBubble";
 
@@ -24,9 +25,7 @@ export function HuntStrike({ state, lang, onOrder }: Props) {
       }}
     >
       <strong>{translate(lang, "action.strike")}</strong>
-      <span>
-        {translate(lang, "hunt.strikeHint")} · {formatDuration(hunt.resolveAt - state.now, lang)}
-      </span>
+      <span>{statusTime(lang, "hunt.strikeHint", hunt.resolveAt - state.now)}</span>
     </button>
   );
 }
@@ -40,8 +39,9 @@ export function RaidStrike({ state, lang, onOrder }: Props) {
         <div className="strike is-hint" role="status" data-testid="strike-raid">
           <strong>{translate(lang, "action.strikeRaid")}</strong>
           <span>
-            {translate(lang, "raid.strikeHint")} {rivalName(state, raid.rival)} ·{" "}
-            {formatDuration(raid.resolveAt - state.now, lang)}
+            {fillText(statusTime(lang, "raid.strikeHint", raid.resolveAt - state.now), {
+              n: rivalName(state, raid.rival),
+            })}
           </span>
         </div>
       )}
