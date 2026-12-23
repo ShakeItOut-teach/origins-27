@@ -81,7 +81,7 @@ export const enComfort = {
   "stats.notify.title": "Phone notifications",
   "stats.notify.text": "Per kind: devices subscribed today, then what happened over 7 days.",
   "stats.notify.row":
-    "Sent: {sent} · games opened within the hour: {visits} · subscribers: +{subscribed} / −{unsubscribed} · devices lost: {lost} · dropped late: {late}",
+    "Sent: {sent} · games opened within the hour: {visits} · subscribers: +{subscribed}\u00A0/\u00A0−{unsubscribed} · devices lost: {lost} · dropped late: {late}",
   "stats.move.title": "Moving to origins27.com",
   "stats.move.text": "Over 30 days: games that followed, and games that stayed at the old address.",
   "stats.move.given": "Departures from the old address",

@@ -59,7 +59,6 @@ export const enHeroes = {
   "hero.tasks": "Daily quests",
   "hero.tasksBonus.one": "All done: one more chest",
   "hero.tasksBonus.other": "All done: {n} more chests",
-  "hero.progress": "{n} / {max}",
   "hero.take": "Take",
   "hero.taskChest.one": "One hero chest",
   "hero.taskChest.other": "{n} hero chests",
@@ -68,7 +67,7 @@ export const enHeroes = {
 
   "hero.collectionCount.one": "{n} hero out of {max}",
   "hero.collectionCount.other": "{n} heroes out of {max}",
-  "hero.cellsOf": "{n} / {max} essences",
+  "hero.cellsOf": "{n}\u00A0/\u00A0{max} essences",
 
   "hero.notThere": "not in this place",
   "hero.placeOffense": "Lead the attack",

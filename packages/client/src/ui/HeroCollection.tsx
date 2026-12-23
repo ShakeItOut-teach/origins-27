@@ -1,9 +1,9 @@
 import type { PlayerState } from "@o27/core";
 import type { HeroId, TextKey } from "@o27/data";
 import { useMemo } from "react";
-import { cardFacts, collectionFact, collectionLegend, countOf } from "../game/heroFacts";
+import { cardFacts, collectionFact, collectionLegend } from "../game/heroFacts";
 import { collectionCount, collectionShelves, heroName, rarityName } from "../game/heroView";
-import { fillText, translate } from "../game/text";
+import { countOf, fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { HeroMedal } from "./HeroPlate";

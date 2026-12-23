@@ -241,7 +241,7 @@
       "packages/client/src/game/helpSeen.test.ts": 1,
       "packages/client/src/game/helpSeen.ts": 16,
       "packages/client/src/game/heroFacts.test.ts": 8,
-      "packages/client/src/game/heroFacts.ts": 42,
+      "packages/client/src/game/heroFacts.ts": 41,
       "packages/client/src/game/heroReveal.test.ts": 2,
       "packages/client/src/game/heroReveal.ts": 13,
       "packages/client/src/game/heroView.test.ts": 1,

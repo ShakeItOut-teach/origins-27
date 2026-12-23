@@ -3,7 +3,7 @@ import type { frGazette } from "../fr/gazette";
 
 export const enGazette = {
   "label.gazette": "Gazette",
-  "gazette.kicker": "Ocean Gazette · day {day} / {total}",
+  "gazette.kicker": "Ocean Gazette · day {day}\u00A0/\u00A0{total}",
   "gazette.calm": "Dead calm in the ocean",
   "gazette.daysLeft": "Season ends in {n} d",
   "gazette.over": "The season is over.",

@@ -18,6 +18,7 @@ import type { Asked } from "../game/centrosomeView";
 import { birthLines } from "../game/centrosome";
 import { formatCount, formatPerHour } from "../game/text";
 import { ArmyFolds } from "./ArmyFolds";
+import { BirthQueue } from "./BirthQueue";
 import { CentrosomeHelp } from "./CentrosomeHelp";
 import { CentrosomePanel } from "./CentrosomePanel";
 import { ClosedLevel } from "./ClosedLevel";
@@ -222,7 +223,7 @@ describe("la tête : toutes les cellules filles ensemble, comptées par le moteu
     expect(html).toContain(
       `aria-label="Défense de toutes\u00A0: ${formatCount(force.defense, "fr")}"`,
     );
-    expect(html).toMatch(/aria-label="Entretien\u00A0: [^"]*\/ h/);
+    expect(html).toMatch(/aria-label="Entretien\u00A0: [^"]*\u00A0\/\u00A0h/);
   });
 
   it("un « ? » en tête, qui ouvre l'aide des signes", () => {
@@ -248,7 +249,9 @@ const help = (
       picked: more.picked ?? null,
       old: more.old ?? [],
       hunger:
-        more.short === undefined ? null : { text: "−9 / h", said: "−9 / h", short: more.short },
+        more.short === undefined
+          ? null
+          : { text: "−9\u00A0/\u00A0h", said: "−9\u00A0/\u00A0h", short: more.short },
       legend: {
         ...{ open: true, id: "aide", button: { current: null }, panel: { current: null } },
         toggle: nothing,
@@ -543,6 +546,19 @@ describe("la file des naissances (ADR 0096)", () => {
     expect(at).toEqual([...at].sort((one, other) => one - other));
   });
 
+  it("le compte d'un lot reste sur une ligne, en français et en anglais", () => {
+    for (const lang of ["fr", "en"] as const) {
+      const html = renderToStaticMarkup(
+        createElement(BirthQueue, {
+          state: ordered(player(true), [hunters(3)]),
+          lang,
+          onOrder: nothing,
+        }),
+      );
+      expect(html).toContain("<strong>×\u00A03</strong>");
+    }
+  });
+
   it("une naissance en cours n'éteint pas « Naître »", () => {
     const html = panel(ordered(player(true), [hunters(3)]));
     expect(html).not.toMatch(/disabled=""[^>]*data-testid="train-hunter"/);
@@ -594,7 +610,7 @@ describe("la faim : un seul chiffre, en tête (ADR 0103)", () => {
     const state = withTroops(player(true), { hunter: 40 });
     const perHour = formatPerHour(birthUpkeep(state, null, 0).perHour, "fr");
     const html = panel(state);
-    expect(count(html, new RegExp(`>−${perHour} / h<`, "g"))).toBe(1);
-    expect(bar(state, "hunter", typed(5))).not.toContain("/ h");
+    expect(count(html, new RegExp(`>−${perHour}\u00A0/\u00A0h<`, "g"))).toBe(1);
+    expect(bar(state, "hunter", typed(5))).not.toContain("/\u00A0h");
   });
 });

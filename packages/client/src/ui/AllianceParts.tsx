@@ -14,7 +14,7 @@ import type { PlayerState } from "@o27/core";
 import { ALLIANCE_BRANCHES, ALLIANCE_SHOP_IDS, ALLIANCE_TECH_IDS, BALANCE } from "@o27/data";
 import type { AllianceShopId, AllianceTechId, Order, TextKey } from "@o27/data";
 import { DISCORD_URL } from "../game/config";
-import { formatAmount, formatCountdown, translate } from "../game/text";
+import { countOf, formatAmount, formatCountdown, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { bannerLabel } from "../game/banner";
 import { ResourceIcon } from "./icons";
@@ -145,11 +145,7 @@ export function PartTechs({ state, lang, onOrder }: PartProps) {
                         }}
                       />
                     </span>
-                    <span className="tech-points">
-                      {t("alliance.techPoints")
-                        .replace("{n}", String(points - from))
-                        .replace("{max}", String(need))}
-                    </span>
+                    <span className="tech-points">{countOf(lang, points - from, need)}</span>
                     {officer && !recommended && (
                       <button
                         type="button"

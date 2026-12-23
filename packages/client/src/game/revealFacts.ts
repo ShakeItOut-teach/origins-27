@@ -3,13 +3,13 @@ import type { TextKey } from "@o27/data";
 import { boostsFact } from "./chestGains";
 import { line, signed } from "./facts";
 import type { Fact, LegendEntry } from "./facts";
-import { cellsFact, countOf, heroLegend } from "./heroFacts";
+import { cellsFact, heroLegend } from "./heroFacts";
 import type { Reveal } from "./heroReveal";
 import { heroName } from "./heroView";
 import { isUnlocked } from "./revealKind";
 import { revealLoot } from "./revealLoot";
 import type { RevealLoot } from "./revealLoot";
-import { fillText, translate } from "./text";
+import { countOf, fillText, translate } from "./text";
 import type { Lang } from "./text";
 
 const t = (lang: Lang, key: TextKey): string => translate(lang, key);

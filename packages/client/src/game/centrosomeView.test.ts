@@ -160,7 +160,7 @@ describe("la faim en tête suit le nombre qu'on règle (ADR 0103)", () => {
   it("très grand, il s'abrège ; l'aide nomme alors la famine", () => {
     const vast = { ...player(4), troops: partyOf({ hunter: 90_000 }) };
     const hunger = hungerWith(vast, null, ONE_BIRTH, "fr");
-    expect(hunger?.text).toMatch(/^−[\d,]+[kM] \/ h$/);
+    expect(hunger?.text).toMatch(/^−[\d,]+[kM]\u00A0\/\u00A0h$/);
     expect(helpItems(vast, { ...NOTHING, hunger })).toContain("short");
     expect(helpItems(vast, { ...NOTHING, hunger })).not.toContain("upkeep");
   });

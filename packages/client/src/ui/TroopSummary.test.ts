@@ -65,8 +65,8 @@ describe("l'en-tête du Centrosome : les cellules filles mangent-elles trop ?", 
   it("très grande, la faim s'abrège à l'écran et se dit en entier", () => {
     const vast = inCrisis(20, 90_000);
     const said = formatPerHour(birthUpkeep(vast, null, 0).perHour, "fr");
-    expect(html(vast)).toContain(`−${said} / h, plus que la production"`);
-    expect(html(vast)).toMatch(/<\/svg>−[\d,]+[kM] \/ h</);
+    expect(html(vast)).toContain(`−${said}\u00A0/\u00A0h, plus que la production"`);
+    expect(html(vast)).toMatch(/<\/svg>−[\d,]+[kM]\u00A0\/\u00A0h</);
   });
 
   it("sans cellule fille, aucun entretien en tête", () => {

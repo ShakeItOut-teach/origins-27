@@ -233,7 +233,7 @@ describe("les touchers", () => {
       return (head as unknown as Parameters<typeof TroopSummary>[0]).hunger?.text ?? "";
     };
     const one = hunger();
-    expect(one).toContain("/ h");
+    expect(one).toContain("/\u00A0h");
     render().bar.onAsked({ count: 40, by: "slid" });
     expect(hunger()).not.toBe(one);
   });

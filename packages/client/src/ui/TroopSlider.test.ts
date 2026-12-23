@@ -162,9 +162,9 @@ describe("ses deux tailles, et ce qui prend sa place", () => {
   it("en ligne : pas de bouton « Max », le plus grand nombre s'écrit à côté du champ", () => {
     const line = html({ size: "line" });
     expect(line).not.toContain("slider-max");
-    expect(line).toContain(">/ 36<");
+    expect(line).toContain(">/\u00A036<");
     expect(line).toContain('type="range"');
-    expect(html()).not.toContain("/ 36");
+    expect(html()).not.toContain("/\u00A036");
   });
 
   it("un refus prend la place du curseur et de « Max » ; le nombre ne se change plus", () => {

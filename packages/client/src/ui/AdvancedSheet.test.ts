@@ -47,12 +47,14 @@ function evolutionCount(state: PlayerState, lang: Lang): string {
 describe("« Aller plus loin » compte les quinze évolutions (RJ-03)", () => {
   it("dans tous les mondes, le compte est sur quinze", () => {
     for (const worldSeed of [0, 1, 7, 27, 40]) {
-      expect(evolutionCount(player(worldSeed), "fr")).toBe("Au-delà du niveau 5 : 3 / 15");
+      expect(evolutionCount(player(worldSeed), "fr")).toBe(
+        "Au-delà du niveau 5 : 3\u00A0/\u00A015",
+      );
     }
   });
 
   it("en anglais aussi", () => {
-    expect(evolutionCount(player(27), "en")).toBe("Beyond level 5: 3 / 15");
+    expect(evolutionCount(player(27), "en")).toBe("Beyond level 5: 3\u00A0/\u00A015");
   });
 });
 
