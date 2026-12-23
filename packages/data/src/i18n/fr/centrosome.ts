@@ -52,6 +52,7 @@ export const frCentrosome = {
   "gesture.foldHelpCentrosome": "Aide « ? » ouverte : Centrosome",
   "gesture.oldTroops": "Anciennes cellules filles montrées au Centrosome",
   "gesture.closedTroops": "Niveaux fermés montrés au Centrosome",
+  "gesture.upgradeShown": "Amélioration dépliée au Centrosome",
   "gesture.birthLast": "Naissance lancée sur la cellule fille retenue",
   "gesture.birthTyped": "Naissance lancée avec un nombre écrit",
   "gesture.birthSlid": "Naissance lancée avec le curseur",

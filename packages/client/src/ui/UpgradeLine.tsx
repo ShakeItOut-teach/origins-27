@@ -3,6 +3,7 @@ import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { turnFold } from "../game/centrosomeView";
 import { line } from "../game/facts";
 import { sheetShownFor } from "../game/sheetLegend";
 import { fillText, translate } from "../game/text";
@@ -53,7 +54,7 @@ export function UpgradeLine({ state, lang, onOpen, children }: Props) {
         fold={{ open, controls: "centro-upgrade" }}
         testId="upgrade-fold"
         onClick={() => {
-          setOpen(!open);
+          turnFold(open, "upgradeShown", setOpen);
         }}
       />
       {open && (

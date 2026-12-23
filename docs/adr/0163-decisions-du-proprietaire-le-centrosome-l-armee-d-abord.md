@@ -125,7 +125,8 @@ cases nommées et un panneau fixe en bas. Ses réponses, dans l'ordre :
 
 - `birthTyped` : une naissance lancée avec un nombre écrit ; `birthSlid`, avec le curseur ;
   `birthLotMax` compte toujours « Max ».
-- `oldTroops` : les anciennes montrées ; `closedTroops` : les niveaux fermés montrés.
+- `oldTroops` : les anciennes montrées ; `closedTroops` : les niveaux fermés montrés ;
+  `upgradeShown` : « Améliorer » déplié.
 - `birthLast` : une naissance lancée sur la cellule fille retenue, sans avoir touché de case.
 - `birthLotTen` et `birthLotHundred` ne sont plus envoyés. Ils restent dans la liste : un site resté
   ouvert peut encore les envoyer, et leurs totaux passés se lisent toujours (C-16).

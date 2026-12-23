@@ -333,6 +333,22 @@ describe("les touchers", () => {
     expect(shortfalls).toHaveBeenCalledOnce();
   });
 
+  it("déplier « Améliorer » compte `upgradeShown` ; le replier ne compte rien", () => {
+    const base = player({});
+    const touch = (): void => {
+      at = 0;
+      const drawn = UpgradeLine({
+        state: { ...base, organelles: { ...base.organelles, nursery: 9, nucleus: 20 } },
+        ...{ lang: "fr" as const, onOpen: nothing, children: null },
+      });
+      byId(walk(drawn), "upgrade-fold").onClick?.();
+    };
+    touch();
+    expect(pendingGestures(shelf)).toEqual({ upgradeShown: 1 });
+    touch();
+    expect(pendingGestures(shelf)).toEqual({ upgradeShown: 1 });
+  });
+
   it("montrer les niveaux fermés compte `closedTroops` ; les ranger ne compte rien", () => {
     const touch = (): void => {
       at = 0;

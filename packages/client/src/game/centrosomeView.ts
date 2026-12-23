@@ -108,7 +108,7 @@ export function touchClosed(): void {
 
 export function turnFold(
   open: boolean,
-  gesture: "oldTroops" | "closedTroops",
+  gesture: "oldTroops" | "closedTroops" | "upgradeShown",
   onOpen: (open: boolean) => void,
 ): void {
   if (!open) noteGesture(gesture);
