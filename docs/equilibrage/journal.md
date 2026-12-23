@@ -5133,8 +5133,8 @@ sa place au tournoi au héros du joueur, dans les mêmes bornes.
 | Quatre visites  | 22 ; 21, 22, 22, 22, 21, 22, 23, 22     | 22 ; 22, 22, 22, 22, 21, 22, 23, 22            |
 | Ne pille jamais | 27 ; 25, 26, 25, 27, 25, jamais, 27, 27 | 26 ; jamais, 25, jamais, 26, 26, jamais ×2, 27 |
 
-« Avant » est la dernière mesure de ce journal (trois sorties, 23/12/2026). La médiane du présent reste
-au jour 23. Un monde sur huit finit au jour 25, le plus que la borne permet.
+« Avant » est la colonne « Après » de l'entrée T1-23 (trois sorties, 23/12/2026), avec l'addition des
+pertes. La médiane du présent reste au jour 23. Un monde sur huit finit au jour 25, le plus que la borne permet.
 
 **Les héros au tournoi** (médiane des huit mondes, puis le plus bas et le plus haut). « Bonus et unité »
 compte les deux héros en place, sans l'APEX : c'est la règle du propriétaire. Le premier plafond ne
@@ -5161,8 +5161,8 @@ rencontres chez le grand pilleur.
 **À surveiller :** en fin de saison, les bonus des héros dépassent déjà leur plafond chez tous les robots
 (95 à 152 % pour un plafond de 64 à 86 %) : le Symbiosome n'ajoute alors plus rien en attaque. Au tournoi,
 au même plafond, monter le héros d'attaque ou sa maison déplace un peu d'attaque vers la garde, à force
-égale. Le joueur qui ne pille jamais n'a pas tout au rang 20 dans quatre mondes sur huit, contre un puis
-trois aux deux mesures d'avant : il ne peut alors pas devenir APEX. La part de ce changement et celle du
+égale. Le joueur qui ne pille jamais n'a pas tout au rang 20 dans quatre mondes sur huit, contre un
+après T1-23 et trois avant : il ne peut alors pas devenir APEX. La part de ce changement et celle du
 bruit ne sont pas séparées, et aucune borne ne l'exige (ADR 0145, décision 2). Le monde 88
 (graine 8) est au jour 25 pour le présent : un second monde à cette date ferait échouer la borne.
 

@@ -85,7 +85,7 @@ version : celle-ci n'y touche pas.
   des héros valent déjà 95 à 152 % au jour 27, pour un plafond de 64 à 86 % : monter la maison y sert
   surtout au début et au milieu de la saison, puis au rang 20 que demande l'APEX. Sa fiche dit cette limite.
 - **Le joueur assidu qui ne pille jamais n'a pas tout au rang 20 avant la fermeture dans quatre mondes sur
-  huit** (un à la mesure d'avant, trois à celle d'encore avant). Il ne peut alors pas devenir APEX. La part de
+  huit** (un après le réglage des recherches T1-23, trois avant). Il ne peut alors pas devenir APEX. La part de
   ce changement et celle du bruit ne sont pas séparées, et aucune borne n'exige qu'il finisse (ADR 0145,
   décision 2).
 - Les ADR et les spécifications qui décrivaient le compagnon le disent en tête, et gardent leur texte :
