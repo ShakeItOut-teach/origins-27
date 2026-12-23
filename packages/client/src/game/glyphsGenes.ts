@@ -8,7 +8,7 @@
  */
 import type { MutationId } from "@o27/data";
 import type { Layer } from "./engrave";
-import { body, circle, dot, ellipse, spokes, stroke } from "./engrave";
+import { body, circle, dot, spokes, stroke } from "./engrave";
 import { hexagon } from "./glyphsOrganelles";
 
 /** Le sillage de ce qui va plus vite : trois traits en pointillé, à gauche. */
@@ -143,14 +143,16 @@ export const GENE_GLYPHS: Readonly<Record<MutationId, readonly Layer[]>> = {
   ],
 
   flagellum: [
-    stroke("M24 24c-3-5-6 5-9 0s-6 5-9 0-4 4-5 2", 1.8),
-    body(ellipse(33, 24, 10, 7.5), {
-      box: [23, 16, 43, 32],
+    body(`${circle(24, 17, 5.6)}${circle(17.5, 28, 5.6)}${circle(30.5, 28, 5.6)}`, {
+      box: [11.9, 11.4, 36.1, 33.6],
       wash: "verdigris",
-      hatch: { from: 56, cross: 66 },
-      stipple: 1.6,
+      hatch: { from: 48, cross: 60 },
+      line: 1.9,
     }),
-    dot(36, 23, 2),
+    dot(24, 17, 1.6),
+    dot(17.5, 28, 1.6),
+    dot(30.5, 28, 1.6),
+    stroke("M7 44c1-4 4-1 5-5 1-3-4-6-5.5-13C5 13 13 5 24 5s19 8 17.5 20C40.5 34 34 40 26 40", 2.4),
   ],
 
   // Dormance : les cellules filles mangent moins, un kyste fermé où dort un croissant de lune.
