@@ -556,6 +556,11 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
+    perform public.rendre_gisement(1, 'd:0:0:1', 1, '00000000-0000-4000-8000-00000000000a');
+    raise exception 'ECHEC : un joueur remplit lui-même un gisement';
+  exception when insufficient_privilege then null;
+  end;
+  begin
     perform public.noter_refus('2027-01-11', 'x');
     raise exception 'ECHEC : un joueur note lui-même un refus';
   exception when insufficient_privilege then null;
@@ -690,6 +695,39 @@ begin
     raise exception 'ECHEC : une attaque rappelée attend encore son combat';
   end if;
 
+  insert into public.vitrines (saison, monde, place, joueur, carte)
+  values (saison, public.monde_de(saison, alice), 41, fred, '{}'::jsonb);
+  perform public.noter_attaques(saison, alice, jsonb_build_array(
+    jsonb_build_object(
+      'attackerSlot', 3, 'defenderSlot', 41, 'startedAt', maintenant + 40,
+      'arrivesAt', maintenant + 50, 'resolveAt', maintenant + 60),
+    jsonb_build_object(
+      'attackerSlot', 3, 'defenderSlot', 5, 'startedAt', maintenant + 40,
+      'arrivesAt', maintenant + 50, 'resolveAt', maintenant + 60)));
+  begin
+    perform public.noter_attaques(saison, alice, (
+      select jsonb_agg(jsonb_build_object('startedAt', n, 'defenderSlot', n))
+      from generate_series(1, 11) n));
+    raise exception 'ECHEC : plus de dix attaques passent dans un seul appel';
+  exception when raise_exception then
+    if sqlerrm like 'ECHEC%' then raise; end if;
+  end;
+  perform public.noter_attaque(saison, alice, jsonb_build_object(
+    'attackerSlot', 3, 'defenderSlot', 41, 'startedAt', maintenant + 40,
+    'arrivesAt', maintenant + 50, 'resolveAt', maintenant + 60, 'cancelled', true));
+  if (select count(*) from public.attaques where depart = maintenant + 40) <> 2
+    or (select etat from public.attaques where depart = maintenant + 40 and place_defenseur = 5)
+      <> 'en_route'
+    or (select etat from public.attaques
+      where depart = maintenant + 40 and place_defenseur = 41) <> 'annulee' then
+    raise exception 'ECHEC : deux attaques parties au même instant se confondent';
+  end if;
+  if jsonb_array_length(public.attaques_dues(saison, maintenant + 60, alice, 5)) <> 1 then
+    raise exception 'ECHEC : une des attaques parties ensemble n''est pas proposée';
+  end if;
+  delete from public.attaques where depart = maintenant + 40;
+  delete from public.vitrines where joueur = fred;
+
   -- L'espionnage, et les fils : Bob (bannière « tox ») voit l'attaque et l'espionnage.
   perform public.noter_espionnage(saison, jsonb_build_object(
     'spy', alice, 'target', bob, 'spySlot', 3, 'targetSlot', 5, 'spyName', 'Alicia',
@@ -773,6 +811,11 @@ begin
   begin
     perform public.noter_attaque(1, '00000000-0000-4000-8000-00000000000a', '{}');
     raise exception 'ECHEC : un joueur écrit lui-même dans la file des attaques';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.noter_attaques(1, '00000000-0000-4000-8000-00000000000a', '[]');
+    raise exception 'ECHEC : un joueur écrit plusieurs attaques dans la file';
   exception when insufficient_privilege then null;
   end;
   begin
@@ -1280,6 +1323,24 @@ begin
     or (public.lire_foule_du_monde(la_saison, 2, 500, 5000) -> 'taken' ->> 'd:1:1:1')::bigint <> 7 then
     raise exception 'ECHEC : un gisement est partagé entre deux mondes';
   end if;
+  perform public.prendre_gisement(la_saison, 'd:1:1:1', 9, joueurs[1]);
+  perform public.rendre_gisement(la_saison, 'd:1:1:1', 9, joueurs[1]);
+  if (public.lire_foule_du_monde(la_saison, 1, 500, 5000) -> 'taken' ->> 'd:1:1:1')::bigint <> 5
+    or (public.lire_foule_du_monde(la_saison, 2, 500, 5000) -> 'taken' ->> 'd:1:1:1')::bigint <> 7 then
+    raise exception 'ECHEC : prendre puis rendre ne redonne pas le total d''avant';
+  end if;
+  perform public.rendre_gisement(la_saison, 'd:1:1:1', -4, joueurs[501]);
+  perform public.rendre_gisement(la_saison, 'd:1:1:3', 50, joueurs[1]);
+  perform public.rendre_gisement(la_saison, 'd:1:1:9', 50, joueurs[1]);
+  if (select p.quantite from public.prises p
+        where p.saison = la_saison and p.monde = 2 and p.gisement = 'd:1:1:1') <> 7
+    or (select p.quantite from public.prises p
+        where p.saison = la_saison and p.monde = 1 and p.gisement = 'd:1:1:3') <> 0
+    or exists (select 1 from public.prises p
+        where p.saison = la_saison and p.gisement = 'd:1:1:9') then
+    raise exception 'ECHEC : rendre une prise passe sous zéro, prend, ou invente un gisement';
+  end if;
+  perform public.prendre_gisement(la_saison, 'd:1:1:3', 5, joueurs[1]);
   if (select count(*) from jsonb_object_keys(public.lire_foule_du_monde(la_saison, 1, 500, 2) -> 'taken')) <> 2 then
     raise exception 'ECHEC : la liste des prises n''est pas bornée';
   end if;
@@ -1310,6 +1371,33 @@ begin
     or jsonb_array_length(public.attaques_dues(la_saison, maintenant + 9, joueurs[2], 5)) <> 1 then
     raise exception 'ECHEC : les attaques dues sortent de leur monde';
   end if;
+  declare
+    dues jsonb;
+  begin
+    perform public.noter_attaque(la_saison, joueurs[10], jsonb_build_object(
+      'attackerSlot', 9, 'defenderSlot', 19, 'startedAt', maintenant, 'arrivesAt', maintenant + 3,
+      'resolveAt', maintenant + 4));
+    for cible in 19..21 loop
+      perform public.noter_attaque(la_saison, joueurs[11], jsonb_build_object(
+        'attackerSlot', 10, 'defenderSlot', cible, 'startedAt', maintenant,
+        'arrivesAt', maintenant + 4, 'resolveAt', maintenant + cible - 14));
+    end loop;
+    dues := public.attaques_dues(la_saison, maintenant + 9, joueurs[11], 3);
+    if jsonb_array_length(dues) <> 3
+      or dues -> 0 ->> 'attacker' <> joueurs[10]::text
+      or dues -> 1 ->> 'attacker' <> joueurs[11]::text
+      or dues -> 1 ->> 'defender' <> joueurs[20]::text then
+      raise exception
+        'ECHEC : le combat le plus ancien contre la même cible ne passe pas avant celui du visiteur : %',
+        dues;
+    end if;
+    dues := public.attaques_dues(la_saison, maintenant + 9, joueurs[2], 1);
+    if dues -> 0 ->> 'id' <> attaque::text then
+      raise exception 'ECHEC : sans combat à soi, le plus ancien ne passe pas en premier : %', dues;
+    end if;
+    raise exception using errcode = 'ZZ001';
+  exception when sqlstate 'ZZ001' then null;
+  end;
   if public.trouver_attaque(attaque, joueurs[501]) is not null
     or public.trouver_attaque(attaque, joueurs[2]) is null then
     raise exception 'ECHEC : trouver_attaque sort du monde du joueur';
@@ -1548,9 +1636,11 @@ begin
   -- attaques_dues : les attaques en route d'un monde arrivées à l'heure, par l'index partiel
   -- des attaques en route ou par celui du monde.
   perform pg_temp.plan_par_index(format(
-    'select a.id from public.attaques a where a.saison = %s and a.monde = 2 '
-    'and a.etat = ''en_route'' and a.combat <= 1500 '
-    'order by (a.attaquant = %L or a.defenseur = %L) desc, a.combat limit 3', s, j, j),
+    'with dues as (select a.id, a.attaquant, a.defenseur, a.combat from public.attaques a '
+    'where a.saison = %s and a.monde = 2 and a.etat = ''en_route'' and a.combat <= 1500) '
+    'select r.id from dues r order by exists (select 1 from dues m '
+    'where (m.attaquant = %L or m.defenseur = %L) and m.defenseur = r.defenseur '
+    'and r.combat <= m.combat) desc, r.combat, r.id limit 10', s, j, j),
     'attaques', 'attaques_dues|attaques_par_monde');
   -- attaque_en_attente (R-141) : une attaque en route contre ce joueur, dans sa saison et son
   -- monde ? Par l'index partiel des attaques en route d'un défenseur, ou par celui du défenseur.

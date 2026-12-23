@@ -4830,3 +4830,255 @@ l'APEX y bougent d'un jour au plus. Avec la lignée, un dixième de troupes perd
 calcul (`packages/core/src/genes.test.ts`). Un présent avec la lignée finit toujours tard : deux
 mondes puis un seul où le rang 20 n'est jamais atteint, cinq mondes puis quatre où il devient APEX.
 C'est la même instabilité d'un monde à l'autre que dans l'entrée précédente.
+
+## 2026-12-23 — La file des bâtiments dès le palier 1
+
+**Intention :** demande du propriétaire (ADR 0161). Le joueur enchaîne ses premiers bâtiments sans
+revenir entre deux ; un seul chantier avance toujours.
+
+**Changement :** `buildQueue.tier` passe de 4 à 1. La taille de la file (5) ne bouge pas. Le tuto de
+la file passe au chapitre du palier 1 : sa récompense est celle de ce chapitre.
+
+**Mesure avant et après :** aucune campagne de robots, par décision du propriétaire du 23/12/2026
+(« Non ne mesure pas. On priorise tout sur les changements que je t'annonce »). Les tests
+d'équilibre de `pnpm check` tournent et passent, sans borne changée.
+
+## 2026-12-23 — Trois sorties de troupes en même temps
+
+**Intention :** demande du propriétaire (ADR 0161). Le joueur envoie ses troupes récolter, chasser
+et attaquer en même temps, comme il veut.
+
+**Changement :** `sorties.places` = 3, une valeur nouvelle. Avant, une récolte pouvait
+partir en même temps qu'une chasse ou qu'une attaque, mais jamais une chasse avec une attaque, ni deux
+sorties de la même sorte. Aucun autre chiffre du
+jeu ne bouge. Les robots se servent des places : deux récoltes au plus, la troisième place reste
+pour une chasse ou une attaque.
+
+**Mesure avant et après :** aucune campagne, par décision du propriétaire du 23/12/2026 (« Non ne
+mesure pas. On priorise tout sur les changements que je t'annonce »). Les tests d'équilibre de
+`pnpm check` disent pourtant que la saison va plus vite. Quatre sortent de leur borne ; aucune
+borne n'est changée, et la suite est à décider :
+
+| Test                                                              | Borne        | Valeur |
+| ----------------------------------------------------------------- | ------------ | -----: |
+| Joueur humain : tous ses organites au rang 20 (`human.test.ts`)   | jour 22 à 24 |     21 |
+| Joueur qui ne pille jamais : tout au rang 20 (`human.test.ts`)    | jour 25 ou + |     24 |
+| Traverser la zone 3, en heures de sucre (`deplacements.test.ts`)  | plus de 4 h  | 3,98 h |
+| Part d'un héros unité dans la force d'un APEX (`tournoi.test.ts`) | 5 % ou plus  | 4,66 % |
+
+## 2026-12-23 — Trois sorties : la fin revient au jour 23
+
+**Intention :** avec trois sorties en même temps, le joueur présent a tout au rang 20 au jour 23, et
+celui qui ne pille jamais au jour 25 ou après. Demande du propriétaire (« aller fais donc », ADR
+0161). Aucune borne ne bouge.
+
+**Cause :** l'énergie est partagée entre les récoltes et les chasses. La deuxième récolte retire
+des chasses (de 18 à 14 par jour pour le récolteur), donc des protéines et des recherches. L'armée
+coupée en groupes rapporte moins par attaque. Le sucre des récoltes pèse moins de 0,3 % de la
+production.
+
+**Changement :** protéines des prédateurs de 55, 160, 400 à 60, 175, 440 ; `rivals.sugar.perDay`
+de 2200 à 2420 ; `rivals.bricks.perDay` de 1100 à 1210 ; `tournament.hero.perGene` de 600 à 700.
+
+**Mesure avant et après** (neuf mondes : celui des tests et huit autres) :
+
+| Mesure                                             | Borne        |  Avant |  Après |
+| -------------------------------------------------- | ------------ | -----: | -----: |
+| Présent, tout au rang 20, monde des tests          | jour 22 à 24 |     21 |     23 |
+| Récolteur, tout au rang 20, monde des tests        | jour 25 ou + |     24 |     26 |
+| Traverser la zone 3, en heures de sucre            | plus de 4 h  | 3,98 h | 5,92 h |
+| Part du héros unité dans la force du grand pilleur | 5 % ou plus  | 4,66 % | 5,15 % |
+| Présent au jour 25, sur les huit mondes            | 1 au plus    |      2 |      1 |
+
+Protéines des chasses du récolteur, par jour, jours 15 à 21 : 8 220 avec une seule récolte, 7 792
+avec deux, 8 567 après le réglage. Sucre pillé par le présent, jours 9 à 14 : 119 900, 94 800, puis
+101 900.
+
+**Huit autres mondes, jamais regardés pendant le réglage** (jour en médiane) : présent entre 23 et 24,
+grand pilleur 23, récolteur 25. Deux bornes y cassent (récolteur au jour 24 dans un monde, présent au
+jour 25 dans deux). Le jeu d'avant les trois sorties en cassait deux dans ces mêmes mondes, et la
+branche sans réglage quatre.
+
+**À surveiller :** le récolteur n'a pas tout au rang 20 avant la fin de la saison dans trois des neuf
+mondes. Avant les trois sorties, il y arrivait dans les neuf.
+
+**Écarté :**
+
+| Piste                                            | Bornes qui cassent |
+| ------------------------------------------------ | -----------------: |
+| Entretien 9 à 10 et charge d'une cellule 65 à 70 |                  0 |
+| Protéines +10 %, charge d'une cellule 65 à 75    |                  3 |
+| Prix des rangs 13 à 20 à 128 %, rivaux +10 %     |                  1 |
+| Prix des recherches à 151 %, rivaux +5 %         |                  2 |
+| Les mêmes valeurs, sans toucher aux protéines    |                  6 |
+| Les mêmes valeurs, sans toucher aux briques      |                  2 |
+| Charge des récoltes −30 %                        |                  8 |
+
+La première tient, mais elle change l'entretien de 9 choisi par le propriétaire (« La B », ADR 0093).
+
+**Le Flagelle et la Mobilité** (−15 % et −10 % de pertes, sur une autre branche), essayés ici sans être
+gardés : dates identiques, au jour près, car les robots ne prennent pas ces gènes. Des robots forcés
+de les prendre finissent au même jour en médiane, avec l'ancien effet ou le nouveau (présent au jour
+26, grand pilleur au jour 22). Ce choix de gènes les rend plus lents que les autres dans les deux cas.
+
+**Limite :** pour ces robots, trois groupes ne font pas finir plus tôt qu'un seul (jour 23 en médiane
+dans les deux cas). Il faudrait toucher à l'énergie pour changer cela.
+
+## 2026-12-23 — Trois sorties : mesures refaites après la revue
+
+**Intention :** la revue a corrigé le moteur et la conduite des robots (ADR 0161, cinquième partie).
+Vérifier que les chiffres de l'entrée précédente tiennent, et mesurer la part du héros au tournoi
+ailleurs que dans le monde des tests. Aucun chiffre du jeu ne change.
+
+**Les dates** (tout au rang 20, monde des tests puis les huit autres mondes) :
+
+| Joueur          | Tests | Les huit mondes, graines 1 à 8             | Médiane des neuf |
+| --------------- | ----: | ------------------------------------------ | ---------------: |
+| Présent         |    23 | 22, 23, 23, 23, 24, 25, 23, 25             |               23 |
+| Grand pilleur   |    23 | 23, 22, 22, 22, 23, 22, 22, 22             |               22 |
+| Quatre visites  |    21 | 21, 22, 21, 22, 21, 23, 23, 22             |               22 |
+| Ne pille jamais |    26 | 25, 26, jamais, 26, 25, jamais, jamais, 26 |               26 |
+
+**Une borne casse :** le présent finit au jour 25 dans deux mondes sur huit (graines 6 et 8), un au
+plus est permis (ADR 0145). Le robot qui chasse pendant un apprivoisement, au lieu de redemander un
+apprivoisement refusé, fait passer la graine 6 du jour 24 au jour 25 ; sans ce changement, il n'y a
+qu'un monde au jour 25. Le trajet du héros, la récolte automatique et la part de la réserve, retirés un
+à un, ne changent aucune date. La borne n'est pas touchée : la suite est à décider.
+
+**La part du héros au tournoi**, en médiane sur les huit mondes :
+
+| Mesure                        | Borne       | 600 par gène | 700 par gène |
+| ----------------------------- | ----------- | -----------: | -----------: |
+| Unité seule, présent          | 5 % ou plus |       5,45 % |       5,95 % |
+| Unité seule, grand pilleur    | 5 % ou plus |       4,18 % |       4,57 % |
+| Unité et bonus, présent       | 10 à 25 %   |      13,40 % |      13,83 % |
+| Unité et bonus, grand pilleur | 10 à 25 %   |      11,85 % |      12,19 % |
+
+À 600, la médiane du grand pilleur est sous 5 % : 700 est gardé. À 700 elle y est encore, entre 4,43
+et 4,99 % selon le monde ; seul le monde des tests passe (5,15 %). `mondes/equilibre.test.ts` vérifie
+les quatre lignes aux mêmes seuils : il échoue donc sur celle-ci, et la suite est à décider.
+
+**La première session :** le robot note le rang du Noyau quand son chantier part, et non plus quand il
+entre dans la file ; il reçoit aussi les récompenses des tutos de l'équipe et de la file. Sans récolte,
+le rang 2 du Noyau part à 553 s dans les huit mondes, sous la borne de 600 s.
+
+## 2026-12-23 — Les recherches un peu plus en sucre, un peu moins en briques (T1-23)
+
+**Intention :** le joueur présent a tout au rang 20 au jour 23, à un jour près, dans chacun des huit
+mondes. Mandat du propriétaire (« Garde le jour 23 », « aller fais donc », ADR 0161). Aucune borne, aucune
+graine, aucun robot ne change.
+
+**Cause :** les briques décident de la fin de saison, et une recherche en coûte deux fois plus que de
+sucre. Un joueur riche en protéines n'est jamais arrêté dans ses recherches : elles prennent les briques
+de ses derniers bâtiments pendant que son sucre dort. C'est le cas des graines 6 et 8 (209 et 207 niveaux
+de recherche au jour 21 ; 195 dans la graine 1). Sur 48 mondes, la date de fin suit le nombre de
+recherches (corrélation 0,54). Le correctif du robot (T1-23) ne fait que déplacer la graine 6, déjà au
+bord : avec ou sans lui, elle gagne 385 ou 387 chasses, et la graine 8 finit au jour 25. D'un réglage à
+l'autre, un monde lent reste lent (0,8) : ce n'est pas seulement du bruit.
+
+**Ce que ça remplace :** la réponse « D » du propriétaire, le 21/12 (« Ne rien changer »), pour le prix de
+départ des recherches seulement (ADR 0161, « Le prix des recherches »). L'essai voisin de ce jour-là, 400 et
+575, est plus haut dans ce journal.
+
+**Changement :** chaque recherche coûte au niveau 1 400 de sucre (300 avant) et 580 de briques (600
+avant), toujours ×1,5 par niveau ; `rivals.sugar.perDay` de 2420 à 2300, `rivals.bricks.perDay` de 1210
+à 1150 (2200 et 1100 avant les trois sorties).
+
+**Mesure avant et après** (tout au rang 20, monde des tests puis graines 1 à 8) :
+
+| Joueur          | Avant                                           | Après                                   |
+| --------------- | ----------------------------------------------- | --------------------------------------- |
+| Présent         | 23 ; 22, 23, 23, 23, 24, 25, 23, 25             | 23 ; 23, 24, 24, 23, 23, 23, 23, 24     |
+| Grand pilleur   | 23 ; 23, 22, 22, 22, 23, 22, 22, 22             | 23 ; 23, 23, 22, 23, 23, 24, 23, 22     |
+| Quatre visites  | 21 ; 21, 22, 21, 22, 21, 23, 23, 22             | 22 ; 21, 22, 22, 22, 21, 22, 23, 22     |
+| Ne pille jamais | 26 ; 25, 26, jamais, 26, 25, jamais, jamais, 26 | 27 ; 25, 26, 25, 27, 25, jamais, 27, 27 |
+
+| Médiane des huit mondes                    | Borne         |  Avant |  Après |
+| ------------------------------------------ | ------------- | -----: | -----: |
+| Présent : mondes au jour 25                | 1 au plus     |      2 |      0 |
+| Présent : réserve pleine à la connexion    | 10 % ou moins |  8,3 % |  0,8 % |
+| Présent : connexions à court, sur 270      | 60 au plus    |     38 |     33 |
+| Présent : niveaux de recherche à la fin    | —             |    222 |    220 |
+| Pilleur : puissance sur celle du récolteur | plus de 125 % |  152 % |  154 % |
+| Traverser la zone 3, en heures de sucre    | plus de 4 h   | 5,92 h | 4,65 h |
+
+**Cent mondes** (ces huit et 92 autres, pris sans choisir), jour où tout est au rang 20 :
+
+| Joueur                       | Avant         | Après       |
+| ---------------------------- | ------------- | ----------- |
+| Présent, moyenne             | 23,8          | 23,6        |
+| Présent, jour 21 ; 25        | 2 mondes ; 11 | 1 monde ; 5 |
+| Grand pilleur, jour 25       | 1 monde       | 2 mondes    |
+| Grand pilleur, sorti jour 22 | 1 monde       | aucun       |
+| Ne pille jamais, avant le 25 | 15 mondes     | 19 mondes   |
+
+**Écarté** (les mêmes huit mondes ; « casse » : une borne en dehors de celle du héros) :
+
+| Piste                                        | Présent, graines 1 à 8         | Ce qui casse                       |
+| -------------------------------------------- | ------------------------------ | ---------------------------------- |
+| Briques des rivaux +5 %                      | 22, 23, 23, 24, 24, 24, 23, 25 | le pilleur sort au jour 22         |
+| Briques des rivaux +10 %                     | 22, 23, 23, 23, 24, 24, 23, 25 | le pilleur sort au jour 22         |
+| Sucre et briques des rivaux +5 %             | 23, 23, 22, 23, 25, 23, 23, 25 | deux mondes au jour 25             |
+| Protéines des rivaux 100 à 80                | 22, 23, 23, 23, 25, 24, 23, 24 | le pilleur sort au jour 22         |
+| Protéines des rivaux 100 à 60                | 22, 22, 24, 23, 25, 23, 23, 25 | quatre pilleurs trop tôt           |
+| Prédateurs 175 et 440 à 170 et 420           | 22, 23, 22, 23, 24, 25, 23, 25 | deux mondes au jour 25             |
+| Charge d'une cellule 65 à 68                 | 22, 23, 24, 23, 24, 24, 23, 25 | le pilleur sort au jour 22         |
+| Deux accélérations par nouvel ennemi         | 22, 23, 23, 23, 25, 24, 23, 25 | deux mondes au jour 25             |
+| Jonctions, 400 briques au lieu de 480        | 22, 23, 24, 23, 24, 23, 21, 24 | le présent au jour 21              |
+| Prix des rangs 13 à 20 à 126 %               | 22, 22, 22, 22, 24, 23, 22, 24 | le récolteur au jour 24, deux fois |
+| Durée des rangs 13 à 20 à 125 %              | 23, 23, 22, 24, 24, 24, 23, 24 | rien, mais voir dessous            |
+| Recherches 400 et 580, rivaux inchangés      | 23, 23, 22, 23, 23, 23, 23, 24 | le pilleur sort au jour 22         |
+| Recherches 400 et 580, rivaux d'avant (2200) | 23, 24, 23, 24, 23, 23, 23, 24 | rien, mais voir dessous            |
+| Recherches 400 et 600, rivaux inchangés      | 23, 23, 24, 22, 24, 23, 23, 24 | rien, mais voir dessous            |
+
+- **La durée à 125 %** : ×1,26 a l'accord du propriétaire (ADR 0145), et sur 48 mondes le jour 25 ne passe
+  que de 5 mondes à 4.
+- **Les rivaux d'avant** : sur cent mondes, le grand pilleur finit au jour 25 dans 5 mondes au lieu de 2.
+- **400 et 600** : tout le monde paie plus, et 3 mondes sur 48 finissent au jour 25 ou après, contre 2.
+- **400 et 550** : la médiane du présent tombe au jour 22 sur cent mondes.
+
+**À surveiller :** les dates restent au jour près. Un autre changement du moteur ou d'un prix peut encore
+faire passer un monde d'un jour à l'autre : 5 mondes sur cent finissent au jour 25.
+
+## 2026-12-23 — La force du héros au tournoi (T1-41)
+
+**Intention :** l'unité du héros pèse nettement plus de 5 % de la force du grand pilleur, sans jamais
+passer 25 % avec ses bonus, chez aucun robot mesuré. Ces deux bornes sont des cibles de Claude du
+15/12/2026 pour le compagnon, l'APEX compté dans le total. Le plafond de 25 % du propriétaire (ADR 0145),
+« sans l'APEX », porte sur les héros en place, et le moteur le tient. Le joueur calme ne sort pas des
+eaux : on le fait entrer au tournoi comme s'il était APEX, par prudence.
+
+**Cause :** l'unité vaut la même chose pour tous en fin de saison, gènes et Symbiosome au maximum ;
+l'armée du grand pilleur, elle, a grossi avec les trois sorties.
+
+**Changement :** `TOURNAMENT.hero.perGene` de 700 à 900. L'unité ne compte plus l'affinité de l'espèce
+(×1,5), qui reste sur les bonus (T2-6) : à 900, un héros de Résilience dans sa famille valait 9 749,
+plus que l'APEX d'un Ankylosaure à 190 niveaux de recherche (9 592) ; il vaut 6 500. Les mesures
+dessous valent pour les deux : aucun robot n'a de héros dans sa famille de prédilection.
+
+**Mesure avant et après** (les huit mondes, recherches et rivaux déjà réglés ; médiane, puis le plus bas et
+le plus haut) :
+
+| Mesure                        | Borne       | 700 par gène         | 900 par gène         |
+| ----------------------------- | ----------- | -------------------- | -------------------- |
+| Unité seule, grand pilleur    | 5 % ou plus | 4,61 % (4,42 à 5,40) | 5,38 % (5,16 à 6,31) |
+| Unité seule, présent          | 5 % ou plus | 5,89 % (5,52 à 6,32) | 6,87 % (6,46 à 7,37) |
+| Unité et bonus, grand pilleur | 10 à 25 %   | 12,3 % (11,0 à 13,1) | 12,9 % (11,7 à 13,9) |
+| Unité et bonus, présent       | 10 à 25 %   | 14,2 % (12,4 à 15,2) | 15,1 % (13,2 à 16,1) |
+
+**Écarté :**
+
+- **850** : 5,21 % en médiane chez le grand pilleur, mais 4,98 % dans un monde.
+- **1000** : 5,77 % chez lui, mais le joueur calme (deux visites, aucun pillage), qui a la plus petite armée,
+  passe le plafond dans deux mondes sur neuf :
+
+| Joueur calme, unité et bonus |    700 |    900 |   1000 |
+| ---------------------------- | -----: | -----: | -----: |
+| Graine 4                     | 22,7 % | 24,8 % | 25,9 % |
+| Monde des tests              | 22,0 % | 24,2 % | 25,2 % |
+| Les sept autres, au plus     | 19,6 % | 21,3 % | 22,2 % |
+
+**À surveiller :** la marge est mince des deux côtés, 0,38 point au-dessus de 5 % et 0,2 point sous 25 % dans
+le pire monde du joueur calme. Une armée plus grosse ou plus petite en fin de saison demandera de remesurer.
+Le plafond de ce joueur est vérifié dans le monde des tests (`packages/bots/src/tournoi.test.ts`, rouge à
+1000 : 25,18 %), pas dans les huit autres.

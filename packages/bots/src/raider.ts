@@ -16,11 +16,13 @@ import {
   MICRO,
   seasonDay,
   winChance,
+  groupsOut,
 } from "@o27/core";
 import type { Party, PlayerState } from "@o27/core";
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { PreyKind, TroopId } from "@o27/data";
 import { RAIDER_RAIDS_PER_DAY } from "./genes";
+import { isOpenTarget } from "./groups";
 
 /** Chances qu'il exige avant d'attaquer, en pourcentage. */
 export const SURE_PERCENT = 60;
@@ -127,7 +129,7 @@ export function raidTarget(
   const candidates: RaidCandidate[] = [];
   for (const rival of reachableRivals(state).slice(0, 20)) {
     if (isAlly(state, rival) || lostTo.has(rival.id)) continue;
-    if ((state.placeReadyAt[rival.id] ?? 0) > now) continue;
+    if (!isOpenTarget(state, rival.id, now)) continue;
     // L'opportuniste est l'organisme moyen : c'est ce que le joueur suppose sans l'espionner.
     const offer = raidOffer(state, { ...rival, character: "opportunist" }, now);
     const guard = foePower(state, offer.guard);
@@ -176,7 +178,7 @@ export function portersMissing(state: PlayerState, now: number): number {
   }
   const each = Math.max(1, Math.floor(troopCarry(state, PORTER) / MICRO));
   let have = state.troops[PORTER];
-  for (const sortie of [state.hunt, state.raid]) if (sortie !== null) have += sortie.party[PORTER];
+  for (const sortie of groupsOut(state)) have += sortie.party[PORTER];
   return Math.max(0, Math.ceil((most * MARGIN_PERCENT) / 100 / each) - have);
 }
 

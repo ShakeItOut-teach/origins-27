@@ -40,6 +40,7 @@ import {
 } from "./index";
 import type { OrderErrorCode, PlayerState, ZoneEvent } from "./index";
 import { cellTroubles } from "./events";
+import { firstSortie } from "./sorties";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -221,11 +222,11 @@ describe("éruption et efflorescence", () => {
     const offer = gatherOffer(state, rich, at);
     expect(offer.loot).toBe(rich.load);
     const sent = ok(state, { type: "gather", deposit: rich.id }, at);
-    expect(sent.expedition?.place).toBe(rich.id);
+    expect(firstSortie(sent, "expedition")?.place).toBe(rich.id);
     expect(sent.taken[rich.id]).toBe(offer.loot);
     expect(deserializeState(serializeState(sent))).toEqual(sent);
-    const back = advance(sent, sent.expedition?.returnsAt ?? 0);
-    expect(back.state.expedition).toBeNull();
+    const back = advance(sent, firstSortie(sent, "expedition")?.returnsAt ?? 0);
+    expect(firstSortie(back.state, "expedition")).toBeNull();
     expect(back.events.some((event) => event.type === "expeditionReturned")).toBe(true);
     // Un joueur du palier 8 ne peut pas y toucher : pour lui, ce gisement n'existe pas.
     const early = player({ now: SEASON + 5 * DAY_MS, tier: 8 });
@@ -380,19 +381,19 @@ describe("le Léviathan", () => {
     expect(refusal(state, { ...order, event: "e:0:0:1" }, at)).toBe("unknownEvent");
     expect(refusal(state, { ...order, party: partyOf() }, at)).toBe("noTroops");
     const sent = ok(state, order, at);
-    expect(sent.hunt?.prey).toBe(event.id);
+    expect(firstSortie(sent, "hunt")?.prey).toBe(event.id);
     expect(sent.energy).toBe(state.energy - DATA.leviathan.energy);
     expect(deserializeState(serializeState(sent))).toEqual(sent);
-    const fought = ok(sent, { type: "strikeHunt" }, sent.hunt?.arrivesAt ?? 0);
-    expect(fought.hunt?.outcome?.won).toBe(true);
-    const home = advance(fought, fought.hunt?.returnsAt ?? 0);
-    expect(home.state.hunt).toBeNull();
+    const fought = ok(sent, { type: "strikeHunt" }, firstSortie(sent, "hunt")?.arrivesAt ?? 0);
+    expect(firstSortie(fought, "hunt")?.outcome?.won).toBe(true);
+    const home = advance(fought, firstSortie(fought, "hunt")?.returnsAt ?? 0);
+    expect(firstSortie(home.state, "hunt")).toBeNull();
     // Sa récompense attend dans un coffre : rien n'entre tant qu'il n'est pas ouvert.
     expect(home.state.resources.proteins).toBe(state.resources.proteins);
     expect(home.state.chests).toEqual([
       {
         kind: "leviathan",
-        at: fought.hunt?.returnsAt,
+        at: firstSortie(fought, "hunt")?.returnsAt,
         level: 0,
         sugar: 0,
         bricks: 0,
@@ -430,6 +431,19 @@ describe("le Léviathan", () => {
     expect(findEvent(27, event.id, at)).toEqual(event);
   });
 
+  it("un groupe déjà parti vers lui n'ouvre pas la voie à une autre écriture", () => {
+    const { slot, event } = troubled("leviathan");
+    const at = event.startsAt + 60_000;
+    const state = player({ slot, now: at, patch: { troops: partyOf({ toxic: 400 }) } });
+    const party = partyOf({ toxic: 100 });
+    const sent = ok(state, { type: "huntLeviathan", event: event.id, party }, at);
+    for (const alias of aliases(event.id)) {
+      expect(refusal(sent, { type: "huntLeviathan", event: alias, party }, at)).toBe(
+        "unknownEvent",
+      );
+    }
+  });
+
   it("une partie qui garde une autre écriture se relit, et son groupe rentre avec son coffre", () => {
     const { slot, event } = troubled("leviathan");
     const at = event.startsAt + 60_000;
@@ -440,17 +454,18 @@ describe("le Léviathan", () => {
       state.now,
     );
     const alias = aliases(event.id)[0] ?? "";
-    if (sent.hunt === null) throw new Error("chasse attendue");
+    const chase = firstSortie(sent, "hunt");
+    if (chase === null) throw new Error("chasse attendue");
     const kept: PlayerState = {
       ...sent,
-      hunt: { ...sent.hunt, prey: alias },
+      sorties: [{ ...chase, prey: alias }],
       placeReadyAt: { ...sent.placeReadyAt, [alias]: event.endsAt },
     };
     const text = serializeState(kept);
     const again = deserializeState(text);
     expect(serializeState(again)).toBe(text);
-    const home = advance(again, sent.hunt.returnsAt).state;
-    expect(home.hunt).toBeNull();
+    const home = advance(again, chase.returnsAt).state;
+    expect(home.sorties).toEqual([]);
     expect(home.troops.toxic).toBeGreaterThan(0);
     expect(home.chests).toHaveLength(1);
     expect(serializeState(deserializeState(serializeState(home)))).toBe(serializeState(home));

@@ -35,6 +35,16 @@ export const CUT_MENU_FOCUS: Readonly<Record<Exclude<CutMenuEntry, "move">, stri
   cut: '[data-testid="map-home"]',
 };
 
+const STAYING = ["cut-marches", "cut-you", "cut-table-back"];
+
+export function marchesFocus(page: Pick<Document, "querySelector">): HTMLElement | null {
+  for (const id of STAYING) {
+    const button = page.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+    if (button !== null) return button;
+  }
+  return null;
+}
+
 /** Les entrées du menu, dans l'ordre : la vue, puis le déménagement s'il est ouvert. */
 export function cutMenuEntries(state: PlayerState, view: CutView): CutMenuEntry[] {
   const entries: CutMenuEntry[] = [view === "cut" ? "table" : "cut"];

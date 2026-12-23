@@ -1,4 +1,4 @@
-import { DAY_MS, ZONE_COUNT, oceanEvents, partyOf, serializeState } from "@o27/core";
+import { DAY_MS, ZONE_COUNT, firstSortie, oceanEvents, partyOf, serializeState } from "@o27/core";
 import type { PlayerState, ZoneEvent } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -68,11 +68,11 @@ describe("un Léviathan vaincu ne se rechasse pas sous une autre écriture (B-01
     const alias = [prefix, column, row, `0${String(cycle)}`].join(":");
     const early = await hunt(1, alias);
     expect(early.outcome).toEqual({ ok: false, error: "unknownEvent" });
-    expect(early.state.hunt).toBeNull();
+    expect(early.state.sorties).toEqual([]);
 
     const sent = await hunt(2, event.id);
     expect(sent.outcome.ok).toBe(true);
-    time.now = sent.state.hunt?.returnsAt ?? 0;
+    time.now = firstSortie(sent.state, "hunt")?.returnsAt ?? 0;
     expect(time.now).toBeLessThan(event.endsAt);
     const home = await handleState(deps, ALICE);
     if (home.status !== "done") throw new Error("état attendu");

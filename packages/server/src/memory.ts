@@ -40,6 +40,8 @@ export function createMemoryRepository(): MemoryRepository {
     },
     nextSlot: () => Promise.resolve(slots++),
     load: (playerId) => Promise.resolve(players.get(playerId) ?? null),
+    loadMany: (ids) =>
+      Promise.resolve(new Map([...players].filter(([playerId]) => ids.includes(playerId)))),
     findOutcome: (playerId, orderId) =>
       Promise.resolve(outcomes.get(key(playerId, orderId)) ?? null),
     commit(change: Commit) {
@@ -74,18 +76,32 @@ export interface MemoryAttack {
   readonly battle: Battle | null;
 }
 
-/** Les attaques arrivées à l'heure du combat ; celles du joueur d'abord. */
+/** Les attaques arrivées à l'heure du combat ; celles du joueur d'abord, chaque cible à son tour. */
 function dueRows(
   all: Iterable<MemoryAttack>,
   now: number,
   playerId: string,
   limit: number,
 ): AttackRow[] {
-  const mine = (entry: MemoryAttack): number =>
-    entry.record.attacker === playerId || entry.defender === playerId ? 0 : 1;
-  return [...all]
-    .filter((entry) => entry.status === "pending" && entry.record.resolveAt <= now)
-    .sort((one, other) => mine(one) - mine(other) || one.record.resolveAt - other.record.resolveAt)
+  const due = [...all].filter(
+    (entry) => entry.status === "pending" && entry.record.resolveAt <= now,
+  );
+  const mine = due.filter(
+    (entry) => entry.record.attacker === playerId || entry.defender === playerId,
+  );
+  const rank = (entry: MemoryAttack): number =>
+    mine.some(
+      (own) => own.defender === entry.defender && entry.record.resolveAt <= own.record.resolveAt,
+    )
+      ? 0
+      : 1;
+  return due
+    .sort(
+      (one, other) =>
+        rank(one) - rank(other) ||
+        one.record.resolveAt - other.record.resolveAt ||
+        (one.id < other.id ? -1 : 1),
+    )
     .slice(0, limit)
     .map((entry) => ({
       id: entry.id,
@@ -106,8 +122,22 @@ export function createMemoryWar(repo: MemoryRepository): MemoryWar {
   const escorts = new Map<string, EscortRecord>();
   const spies: SpyRecord[] = [];
   let next = 1;
-  const keyOf = (record: RaidRecord): string => `${record.attacker}/${String(record.startedAt)}`;
+  const keyOf = (record: RaidRecord): string =>
+    [record.attacker, record.startedAt, record.defenderSlot].join("/");
   const byKey = new Map<string, string>();
+  const noteRaid = (record: RaidRecord): void => {
+    const defender = owners.get(record.defenderSlot);
+    if (defender === undefined) return;
+    const known = attacks.get(byKey.get(keyOf(record)) ?? "");
+    if (known === undefined) {
+      const id = `00000000-0000-4000-8000-${String(next++).padStart(12, "0")}`;
+      byKey.set(keyOf(record), id);
+      const status = record.cancelled ? "cancelled" : "pending";
+      attacks.set(id, { id, record, defender, status, summary: null, battle: null });
+    } else if (known.status === "pending" && record.cancelled) {
+      attacks.set(known.id, { ...known, status: "cancelled" });
+    }
+  };
 
   return {
     place: (slot, playerId) => {
@@ -116,27 +146,8 @@ export function createMemoryWar(repo: MemoryRepository): MemoryWar {
     attacks: () => [...attacks.values()],
     spies: () => spies,
     ownerOf: (slot) => Promise.resolve(owners.get(slot) ?? null),
-    syncRaid(record) {
-      const defender = owners.get(record.defenderSlot);
-      if (defender === undefined) return Promise.resolve();
-      const known = byKey.get(keyOf(record));
-      if (known === undefined) {
-        const id = `00000000-0000-4000-8000-${String(next++).padStart(12, "0")}`;
-        byKey.set(keyOf(record), id);
-        attacks.set(id, {
-          id,
-          record,
-          defender,
-          status: record.cancelled ? "cancelled" : "pending",
-          summary: null,
-          battle: null,
-        });
-        return Promise.resolve();
-      }
-      const entry = attacks.get(known);
-      if (entry?.status === "pending" && record.cancelled) {
-        attacks.set(known, { ...entry, status: "cancelled" });
-      }
+    syncRaids(_attacker, records) {
+      records.forEach(noteRaid);
       return Promise.resolve();
     },
     syncEscort(record) {

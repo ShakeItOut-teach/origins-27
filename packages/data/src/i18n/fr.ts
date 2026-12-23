@@ -21,6 +21,7 @@ import { frPigments } from "./fr/pigments";
 import { frPaths } from "./fr/paths";
 import { frComfort } from "./fr/comfort";
 import { frReturns } from "./fr/returns";
+import { frSorties } from "./fr/sorties";
 import { frCentrosome } from "./fr/centrosome";
 import { frUpdates } from "./fr/updates";
 import { frBuildings } from "./fr/buildings";
@@ -55,6 +56,7 @@ export const fr = {
   ...frPaths,
   ...frComfort,
   ...frReturns,
+  ...frSorties,
   ...frCentrosome,
   ...frUpdates,
   ...frBuildings,

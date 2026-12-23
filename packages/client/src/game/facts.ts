@@ -39,6 +39,10 @@ export type FactLine =
   | "turnback"
   | "again"
   | "approach"
+  | "clash"
+  | "homeward"
+  | "cycle"
+  | "march"
   | "strong"
   // Les héros, les coffres et les recherches (G-60, lot de l'interface) : mêmes dessins partout.
   | "chest"
@@ -144,6 +148,10 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   turnback: "legend.turnback",
   again: "reports.again",
   approach: "cut.icon.out",
+  clash: "cut.icon.clash",
+  homeward: "cut.icon.back",
+  cycle: "autoHarvest.name",
+  march: "map.layer.marches",
   strong: "legend.strong",
   chest: "legend.chest",
   amber: "legend.amber",

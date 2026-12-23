@@ -10,6 +10,7 @@ import {
   oceanEvents,
   othersTaken,
   partyOf,
+  firstSortie,
 } from "@o27/core";
 import type { PlayerState, ZoneEvent } from "@o27/core";
 import { BALANCE } from "@o27/data";
@@ -85,9 +86,9 @@ describe("la terre ferme passe par le serveur (ADR 0115, décision 5)", () => {
     if (land.status !== "done" || sea.status !== "done") throw new Error("réponse attendue");
     expect(land.outcome).toMatchObject({ ok: true });
     expect(sea.outcome).toMatchObject({ ok: true });
-    const seaLoot = sea.state.expedition?.loot ?? 0;
+    const seaLoot = firstSortie(sea.state, "expedition")?.loot ?? 0;
     expect(seaLoot).toBeGreaterThan(0);
-    expect(land.state.expedition?.loot).toBe(Math.floor((seaLoot * LAND) / 100));
+    expect(firstSortie(land.state, "expedition")?.loot).toBe(Math.floor((seaLoot * LAND) / 100));
     expect(land.state.taken[deposit.id]).toBe(sea.state.taken[deposit.id]);
     // Rejoué, l'ordre ne récolte pas une seconde fois.
     const again = await handleOrder(deps, ALICE, { orderId: id(1), order });
@@ -113,7 +114,7 @@ describe("la terre ferme passe par le serveur (ADR 0115, décision 5)", () => {
     // Le gisement perd autant, que la récolte soit faite sur la terre ferme ou sous la mer.
     expect(landTake.amount).toBe(seaTake.amount);
     expect(landTake.amount).toBe(land.state.taken[deposit.id]);
-    expect(landTake.amount).toBeLessThan(land.state.expedition?.loot ?? 0);
+    expect(landTake.amount).toBeLessThan(firstSortie(land.state, "expedition")?.loot ?? 0);
     // La foule relue : chacun voit la prise de l'autre dans le gisement, et rien de plus.
     const taken = { [deposit.id]: landTake.amount + seaTake.amount };
     const crowded = { ...deps, crowd: () => Promise.resolve({ cards: [], taken }) };
@@ -137,12 +138,12 @@ describe("la terre ferme passe par le serveur (ADR 0115, décision 5)", () => {
     if (land.status !== "done" || sea.status !== "done") throw new Error("réponse attendue");
     expect(land.outcome).toMatchObject({ ok: true });
     expect(sea.outcome).toMatchObject({ ok: true });
-    const seaProteins = sea.state.hunt?.proteins ?? 0;
+    const seaProteins = firstSortie(sea.state, "hunt")?.proteins ?? 0;
     expect(seaProteins).toBeGreaterThan(0);
-    expect(land.state.hunt?.proteins).toBe(Math.floor((seaProteins * LAND) / 100));
+    expect(firstSortie(land.state, "hunt")?.proteins).toBe(Math.floor((seaProteins * LAND) / 100));
     // Le prix ne change pas : la même énergie, payée une fois.
-    expect(land.state.hunt?.energy).toBe(BALANCE.events.leviathan.energy);
-    expect(sea.state.hunt?.energy).toBe(BALANCE.events.leviathan.energy);
+    expect(firstSortie(land.state, "hunt")?.energy).toBe(BALANCE.events.leviathan.energy);
+    expect(firstSortie(sea.state, "hunt")?.energy).toBe(BALANCE.events.leviathan.energy);
   });
 
   it("un gisement d'événement inconnu reste refusé, APEX ou non", async () => {

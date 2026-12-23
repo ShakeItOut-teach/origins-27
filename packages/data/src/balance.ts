@@ -65,11 +65,6 @@ export const BALANCE: Balance = BalanceSchema.parse({
     maxLevel: 20,
     costGrowthPercent: 150,
     timeGrowthPercent: 130,
-    // Aucune ressource d’un niveau ne coûte plus que la réserve de la Vacuole 20 au Noyau 20, sans
-    // autre bonus (839 386) : sans ce plafond, les briques des niveaux 19 et 20 (886 735 et
-    // 1 330 102) ne tenaient que grâce à l’évolution Réserve. Seuls ces deux niveaux changent ;
-    // baisser le prix de base des briques (375 au lieu de 600) faisait finir le joueur présent au
-    // jour 20 (propriétaire, 21/12/2026, question 5, ADR 0145).
     maxPrice: 839_000,
     // Le bonus suit une courbe (propriétaire, 20/12/2026, sur « x1.5 par lvl » : « c'était le
     // prix des recherches et le bonus qu'elles donnaient », puis « 1.12% par niveau alors ») :
@@ -243,20 +238,15 @@ export const BALANCE: Balance = BalanceSchema.parse({
     { topPercent: 100, rewardPercent: 50 },
   ],
   leagueReward: { sugar: 100, bricks: 50, proteins: 10 },
-  /**
-   * Les protéines des prédateurs : près de deux fois celles d'avant le retrait de l'Estomac (30,
-   * 90 et 220), qui en ajoutait 10 % par niveau à chaque chasse (ADR 0135). Sur la saison, le
-   * joueur présent en range autant qu'avec l'Estomac. Mesures : journal d'équilibrage.
-   */
   predators: {
     sector: 14,
     chancePercent: 55,
     epochHours: 12,
     energy: 2,
     levels: [
-      { power: 30, proteins: 55 },
-      { power: 80, proteins: 160 },
-      { power: 180, proteins: 400 },
+      { power: 30, proteins: 60 },
+      { power: 80, proteins: 175 },
+      { power: 180, proteins: 440 },
     ],
   },
   events: EVENTS,
@@ -348,7 +338,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
   },
   rewardChests: { kept: 30 },
   boost: { minutes: 60 },
-  buildQueue: { tier: 4, size: 5 },
+  buildQueue: { tier: 1, size: 5 },
   alliance: {
     tier: 9,
     /**
@@ -415,6 +405,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
       { energy: 3, seconds: 600, sugar: 400, bricks: 120, restSeconds: 1800 },
     ],
   },
+  sorties: { places: 3 },
   world: {
     organisms: 500,
     playerSpacing: 1000,

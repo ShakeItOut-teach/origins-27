@@ -41,17 +41,23 @@ export type {
   CheatSanctionRead,
   CheatMeasuresRead,
 } from "./cheat";
-export { ARRIVAL_GESTURES, ARRIVAL_PACES, ARRIVAL_STEPS } from "./arrival";
+export { ARRIVAL_PACES, ARRIVAL_STEPS } from "./arrival";
 export type { ArrivalPace, ArrivalStep } from "./arrival";
-export { PIGMENT_GESTURES, PIGMENT_HUES, PIGMENT_IDS, PigmentHuesSchema } from "./pigments";
+export { PIGMENT_HUES, PIGMENT_IDS, PigmentHuesSchema } from "./pigments";
 export type { PigmentId } from "./pigments";
-export { GESTURE_KEEP_DAYS, GESTURE_MAX, GESTURES, GestureCountSchema } from "./gestures";
-export type { Gesture, Gestures } from "./gestures";
+export {
+  GESTURE_KEEP_DAYS,
+  GESTURE_MAX,
+  GESTURES,
+  GestureCountSchema,
+  SORTIE_GESTURES,
+} from "./gestures";
+export type { Gesture, Gestures, SortieGesture } from "./gestures";
 export { SOUND_DEFAULTS, SOUND_EARLY_CUT_MS, SOUND_GESTURES } from "./sound";
-export { UPDATE_GESTURES, UPDATES } from "./updates";
+export { UPDATES } from "./updates";
 export type { UpdateId } from "./updates";
 export type { SoundGesture } from "./sound";
-export { CHAT_COMFORT, COMFORT_GESTURES, MUTATION_SHARE, UNDO } from "./comfort";
+export { CHAT_COMFORT, MUTATION_SHARE, UNDO } from "./comfort";
 export type { ComfortGesture } from "./comfort";
 export { NOTIFY, NOTIFY_KINDS, NOTIFY_UNLOCK, PUSH_HOSTS } from "./notify";
 export type { NotifyKind } from "./notify";
@@ -83,7 +89,6 @@ export { FAQS, FAQ_IDS, HELP_GESTURES, faqTier } from "./faq";
 export type { Faq, FaqId } from "./faq";
 export {
   TUTORIALS,
-  TUTORIAL_GESTURES,
   TUTORIAL_MARKS,
   TUTORIAL_PLACES,
   TUTORIAL_REWARD,

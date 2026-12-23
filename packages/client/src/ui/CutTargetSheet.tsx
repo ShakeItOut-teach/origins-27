@@ -1,4 +1,4 @@
-import { predatorOffer, preyOffer } from "@o27/core";
+import { predatorOffer, preyOffer, sortieTo } from "@o27/core";
 import type { PlayerState, Predator } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { placeLine } from "../game/coords";
@@ -120,7 +120,7 @@ function PredatorSheet(props: {
         w: placeLine(lang, predator, predator.zone),
       })}
       closed={
-        restingMs > 0 && state.hunt?.prey !== predator.id
+        restingMs > 0 && sortieTo(state, predator.id) === null
           ? fillText(t("state.predatorGoneFor"), { t: formatDuration(restingMs, lang) })
           : null
       }

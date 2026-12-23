@@ -12,6 +12,7 @@
 import { ORGANELLE_IDS, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
 import type { OrganelleId, ReportKind, ResourceId, TroopId } from "@o27/data";
 import { partyOf } from "./hunt";
+import { awayParty } from "./troop-force";
 import type { PlayerState, Presence, Report } from "./types";
 
 /** Une sorte de cellule fille au retour : à la maison, en route, tombées au combat. */
@@ -94,21 +95,6 @@ function resourceFlows(
   return { gained, lost };
 }
 
-/** Les cellules encore dehors : chasse, attaque, renforts, moins celles déjà tombées. */
-function troopsAway(after: PlayerState): Record<TroopId, number> {
-  const away = partyOf();
-  const parties = [
-    after.hunt === null ? null : { party: after.hunt.party, losses: after.hunt.outcome?.losses },
-    after.raid === null ? null : { party: after.raid.party, losses: after.raid.outcome?.losses },
-    after.escort === null ? null : { party: after.escort.party, losses: after.escort.losses },
-  ];
-  for (const sortie of parties) {
-    if (sortie === null) continue;
-    for (const id of TROOP_IDS) away[id] += sortie.party[id] - (sortie.losses?.[id] ?? 0);
-  }
-  return away;
-}
-
 /**
  * Les cellules tombées. Le détail par sorte vient du combat, du côté du joueur ; un renfort, lui,
  * voit le combat du côté de l'allié : ses pertes n'ont pas de détail par sorte.
@@ -134,7 +120,7 @@ function troopTallies(
   reports: readonly Report[],
   after: PlayerState,
 ): Pick<AbsenceSummary, "troops" | "lostOther"> {
-  const away = troopsAway(after);
+  const away = awayParty(after);
   const { byTroop, lostOther } = troopLosses(reports);
   const troops = Object.fromEntries(
     TROOP_IDS.map((id) => [id, { home: after.troops[id], away: away[id], lost: byTroop[id] }]),

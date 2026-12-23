@@ -1,0 +1,48 @@
+.marches {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.marches li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.marches li + li {
+  border-top: var(--line);
+}
+
+.marches .cut-row {
+  flex: 1;
+  gap: var(--space-2);
+  min-width: 0;
+  border-bottom: 0;
+}
+
+.marches div.cut-row {
+  cursor: default;
+}
+
+.marches .button {
+  flex: none;
+  min-width: 0;
+}
+
+.marches small {
+  flex-wrap: wrap;
+}
+
+.march-back,
+.marches-left {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.marches-left {
+  font: 500 var(--font-size-1) var(--font-number);
+}

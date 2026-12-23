@@ -31,6 +31,7 @@ import {
 } from "./index";
 import type { PlayerState, ZoneEvent } from "./index";
 import { cellTroubles } from "./events";
+import { firstSortie } from "./sorties";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -102,24 +103,44 @@ describe("sur la terre ferme, les événements rapportent deux fois plus", () =>
     expect(above.loot).toBe(Math.floor((below.loot * LAND) / 100));
     // L'ordre passe : le gisement ne perd que ce qu'il aurait perdu sous la mer.
     const sent = ok(land, { type: "gather", deposit: rich.id }, at);
-    expect(sent.expedition?.loot).toBe(above.loot);
+    expect(firstSortie(sent, "expedition")?.loot).toBe(above.loot);
     expect(sent.taken[rich.id]).toBe(above.drawn);
     const seaSent = ok(sea, { type: "gather", deposit: rich.id }, at);
     expect(depositLeft(rich, sent.taken, at)).toBe(depositLeft(rich, seaSent.taken, at));
     // Ce que le serveur note pour les autres humains : ce que la récolte a retiré, pas le double.
-    if (sent.expedition === null || seaSent.expedition === null)
-      throw new Error("récolte attendue");
-    expect(gatherDrawn(sent, sent.expedition)).toBe(above.drawn);
-    expect(gatherDrawn(seaSent, seaSent.expedition)).toBe(below.drawn);
+    const landTrip = firstSortie(sent, "expedition");
+    const seaTrip = firstSortie(seaSent, "expedition");
+    if (landTrip === null || seaTrip === null) throw new Error("récolte attendue");
+    expect(gatherDrawn(sent, landTrip)).toBe(above.drawn);
+    expect(gatherDrawn(seaSent, seaTrip)).toBe(below.drawn);
     // Ce que la mesure de la terre ferme compte (règle C-17) : la récolte d'un APEX seulement.
     expect(landEventGather(land, rich.id, at)).toEqual({ kind: "eruption", born: true });
     expect(landEventGather(sea, rich.id, at)).toBeNull();
     expect(landEventGather(land, rich.id, eruption.endsAt)).toBeNull();
     // Au retour, tout le double entre dans la réserve (ou déborde, comme toute récolte).
-    const back = advance(sent, sent.expedition.returnsAt);
+    const back = advance(sent, landTrip.returnsAt);
     const returned = back.events.find((event) => event.type === "expeditionReturned");
     if (returned?.type !== "expeditionReturned") throw new Error("retour attendu");
     expect(returned.gained + returned.lost).toBe(above.loot);
+  });
+
+  it("une récolte partie sous la mer et rappelée une fois APEX rend tout ce qu'elle avait pris", () => {
+    const eruption = seen("eruption").find((event) => event.zone === 0);
+    if (eruption === undefined) throw new Error("éruption attendue dans les abysses");
+    const at = eruption.startsAt + HOUR;
+    const rich = eventDeposits(eruption).find((deposit) => deposit.zone === 0);
+    if (rich === undefined) throw new Error("gisement attendu");
+    const leaving = { ...player(at, false), apex: { endsAt: at + 1000, place: 0 } };
+    const { drawn } = gatherOffer(leaving, rich, at);
+    const sent = ok(leaving, { type: "gather", deposit: rich.id }, at);
+    expect(sent.taken[rich.id]).toBe(drawn);
+    const recalled = applyOrder(sent, { type: "cancelExpedition" }, at + 2000);
+    if (!recalled.ok) throw new Error(recalled.error);
+    expect(onLand(recalled.state)).toBe(true);
+    expect(recalled.state.taken).toEqual(leaving.taken);
+    expect(recalled.events).toContainEqual(
+      expect.objectContaining({ type: "expeditionCancelled", drawn }),
+    );
   });
 
   it("efflorescence : son supplément double sur un gisement ordinaire, ses gisements rapportent le double", () => {
@@ -172,9 +193,9 @@ describe("sur la terre ferme, les événements rapportent deux fois plus", () =>
     expect(above).toEqual({ ...below, proteins: Math.floor((below.proteins * LAND) / 100) });
     const order: Order = { type: "huntLeviathan", event: beast.id, party: troops };
     const sent = ok(land, order, at);
-    const fought = ok(sent, { type: "strikeHunt" }, sent.hunt?.arrivesAt ?? 0);
-    expect(fought.hunt?.outcome?.won).toBe(true);
-    const home = advance(fought, fought.hunt?.returnsAt ?? 0).state;
+    const fought = ok(sent, { type: "strikeHunt" }, firstSortie(sent, "hunt")?.arrivesAt ?? 0);
+    expect(firstSortie(fought, "hunt")?.outcome?.won).toBe(true);
+    const home = advance(fought, firstSortie(fought, "hunt")?.returnsAt ?? 0).state;
     expect(home.chests.find((chest) => chest.kind === "leviathan")).toMatchObject({
       proteins: above.proteins,
       energy: DATA.leviathan.energyGain,

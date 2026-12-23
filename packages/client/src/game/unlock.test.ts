@@ -24,9 +24,10 @@ describe("ce que l'écran montre à chaque palier", () => {
     expect(visibleElements(0).sort()).toEqual(["cell", "heroes", "sugarCounter"]);
   });
 
-  it("palier 1 : s'ajoutent les emplacements, la production et le chantier", () => {
+  it("palier 1 : s'ajoutent les emplacements, la production, le chantier et sa file", () => {
     expect(visibleElements(1).sort()).toEqual(
       [
+        "buildQueue",
         "buildSlots",
         "cell",
         "constructionTimer",
@@ -41,6 +42,7 @@ describe("ce que l'écran montre à chaque palier", () => {
     expect(visibleElements(2).sort()).toEqual(
       [
         "bricksCounter",
+        "buildQueue",
         "buildSlots",
         "cell",
         "constructionTimer",

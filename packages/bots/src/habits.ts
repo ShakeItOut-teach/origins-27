@@ -2,7 +2,14 @@
  * Les habitudes du joueur au rythme humain (`human.ts`) : ce qu'il bâtit d'abord, ce qu'il
  * peut payer (organites, cellules filles), et les étapes de la saison dont il note le jour.
  */
-import { ZONE_COUNT, capacity, orderTier, plannedLevel, rankResearchOffer } from "@o27/core";
+import {
+  ZONE_COUNT,
+  capacity,
+  isTaming,
+  orderTier,
+  plannedLevel,
+  rankResearchOffer,
+} from "@o27/core";
 import type { OrderResult, OrganelleNeed, PlayerState } from "@o27/core";
 import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, TroopId } from "@o27/data";
@@ -73,6 +80,7 @@ export function canTame(state: PlayerState): boolean {
   return (
     state.tier >= BALANCE.companion.tier &&
     state.companion === null &&
+    !isTaming(state) &&
     state.organelles.symbiosome > 0
   );
 }

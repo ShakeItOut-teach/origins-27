@@ -80,7 +80,7 @@ export const UPDATES: readonly Update[] = UpdatesSchema.parse([
   // (palier 2), puis les rangs des cellules filles (palier 8).
   { id: "nucleusRotation", date: "2026-12-14", shows: "upgradeButton", organelle: "nucleus" },
   { id: "rankResearch", date: "2026-12-14", shows: "rank2Troops", organelle: "reticulum" },
-  { id: "plasmidArrives", date: "2026-12-14", shows: "buildQueue", organelle: "plasmid" },
+  { id: "plasmidArrives", date: "2026-12-14", shows: "hunt", organelle: "plasmid" },
   {
     id: "reticulumArrives",
     date: "2026-12-14",

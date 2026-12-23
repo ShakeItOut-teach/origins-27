@@ -10,7 +10,6 @@
  * Aucune règle ici : tout le combat est dans `core`.
  */
 import {
-  awaitsDuel,
   chosenPaths,
   deserializeState,
   withCrowd,
@@ -18,6 +17,7 @@ import {
   resolveDuel,
   serializeState,
   slotOf,
+  sortiesOf,
   speciesOf,
   withoutFoeAt,
 } from "@o27/core";
@@ -33,11 +33,15 @@ import type {
 } from "@o27/core";
 import type { BannerId, Order, TroopId } from "@o27/data";
 
+interface Stored {
+  readonly state: string;
+  readonly version: number;
+}
+
 /** Ce que la file lit des parties : la base des joueurs (`Repository` de service.ts). */
 interface PlayerStore {
-  readonly load: (
-    playerId: string,
-  ) => Promise<{ readonly state: string; readonly version: number } | null>;
+  readonly load: (playerId: string) => Promise<Stored | null>;
+  readonly loadMany: (playerIds: readonly string[]) => Promise<ReadonlyMap<string, Stored>>;
 }
 
 /** Une attaque de la file, arrivée (ou non) à l'heure du combat. */
@@ -122,11 +126,17 @@ export interface Settlement {
   readonly battle: Battle | null;
 }
 
+export interface SettleDeps {
+  readonly repo: PlayerStore;
+  readonly war?: WarRepository;
+  readonly crowd?: () => Promise<Crowd>;
+  readonly log?: (error: unknown) => void;
+}
+
 export interface WarRepository {
   /** Le joueur qui tient cette place dans l'océan de la saison ; `null` si personne. */
   readonly ownerOf: (slot: number) => Promise<string | null>;
-  /** Inscrit ou met à jour une attaque (même attaquant, même départ : la même ligne). */
-  readonly syncRaid: (record: RaidRecord) => Promise<void>;
+  readonly syncRaids: (attacker: string, records: readonly RaidRecord[]) => Promise<void>;
   readonly syncEscort: (record: EscortRecord) => Promise<void>;
   /** Une attaque d'un autre joueur vise celui-ci et attend encore son combat (R-141). */
   readonly underAttack: (playerId: string) => Promise<boolean>;
@@ -134,7 +144,7 @@ export interface WarRepository {
   readonly findAttack: (
     id: string,
   ) => Promise<{ readonly slot: number; readonly resolveAt: number } | null>;
-  /** Les attaques arrivées à l'heure du combat ; celles du joueur d'abord. */
+  /** Les attaques arrivées à l'heure du combat ; celles du joueur d'abord, chaque cible à son tour. */
   readonly dueAttacks: (now: number, playerId: string, limit: number) => Promise<AttackRow[]>;
   /** Les joueurs qui ont envoyé des renforts pour cette attaque. */
   readonly escortsOf: (attack: string) => Promise<string[]>;
@@ -143,8 +153,8 @@ export interface WarRepository {
   readonly recordSpy: (record: SpyRecord) => Promise<void>;
 }
 
-/** Combien d'attaques une visite peut jouer, pour ne pas la ralentir. */
-const SETTLE_PER_VISIT = 3;
+const SETTLE_READ = 10;
+const SETTLE_FOR_OTHERS = 3;
 const SETTLE_ATTEMPTS = 3;
 
 interface Loaded {
@@ -157,16 +167,6 @@ function readPlayer(text: string, crowd?: Crowd): PlayerState {
   return crowd === undefined ? state : withCrowd(state, crowd);
 }
 
-async function loadPlayer(
-  repo: PlayerStore,
-  playerId: string,
-  crowd?: Crowd,
-): Promise<Loaded | null> {
-  const stored = await repo.load(playerId);
-  if (stored === null) return null;
-  return { state: readPlayer(stored.state, crowd), version: stored.version };
-}
-
 /** Joue une attaque arrivée à l'heure du combat. */
 async function settleOne(
   repo: PlayerStore,
@@ -175,17 +175,20 @@ async function settleOne(
   crowd?: Crowd,
 ): Promise<void> {
   for (let attempt = 0; attempt < SETTLE_ATTEMPTS; attempt += 1) {
-    const attacker = await loadPlayer(repo, row.attacker, crowd);
-    const defender = await loadPlayer(repo, row.defender, crowd);
+    if (attempt > 0 && (await war.findAttack(row.id)) === null) return;
     const helperIds = (await war.escortsOf(row.id)).filter(
       (id) => id !== row.attacker && id !== row.defender,
     );
-    const helpers: { readonly id: string; readonly loaded: Loaded }[] = [];
-    for (const id of helperIds) {
-      const loaded = await loadPlayer(repo, id, crowd);
-      if (loaded !== null) helpers.push({ id, loaded });
-    }
-    if (attacker === null || defender === null) {
+    const stored = await repo.loadMany([row.attacker, row.defender, ...helperIds]);
+    const read = (id: string): readonly { readonly id: string; readonly loaded: Loaded }[] => {
+      const found = stored.get(id);
+      if (found === undefined) return [];
+      return [{ id, loaded: { state: readPlayer(found.state, crowd), version: found.version } }];
+    };
+    const attacker = read(row.attacker)[0]?.loaded;
+    const defender = read(row.defender)[0]?.loaded;
+    const helpers = helperIds.flatMap(read);
+    if (attacker === undefined || defender === undefined) {
       // Un compte supprimé entre-temps : l'attaque est close, sans combat.
       await war.settle({ attack: row.id, writes: [], summary: null, battle: null });
       return;
@@ -195,6 +198,7 @@ async function settleOne(
       attacker: attacker.state,
       defender: defender.state,
       helpers: helpers.map((entry) => entry.loaded.state),
+      resolveAt: row.resolveAt,
     });
     const writes = [
       {
@@ -212,28 +216,31 @@ async function settleOne(
         expectedVersion: entry.loaded.version,
         state: serializeState(result.helpers[index]?.state ?? entry.loaded.state),
       })),
-    ];
-    const fought = result.attacker.state.raid?.outcome?.battle;
+    ].sort((one, other) => (one.playerId < other.playerId ? -1 : 1));
     // Le fil d'alliance raconte le combat sans la case de la cible (ADR 0063).
-    const battle = fought === undefined ? null : withoutFoeAt(fought);
+    const battle = result.battle === null ? null : withoutFoeAt(result.battle);
     const summary = settledDuel(result.summary, attacker.state, defender.state);
     if (await war.settle({ attack: row.id, writes, summary, battle })) return;
   }
 }
 
 /** Joue les attaques arrivées à l'heure du combat. Une panne ici ne bloque jamais le joueur. */
-export async function settleDue(
-  repo: PlayerStore,
-  war: WarRepository | undefined,
-  playerId: string,
-  now: number,
-  crowd?: () => Promise<Crowd>,
-): Promise<void> {
+export async function settleDue(deps: SettleDeps, playerId: string, now: number): Promise<void> {
+  const { repo, war } = deps;
   if (war === undefined) return;
-  const rows = await war.dueAttacks(now, playerId, SETTLE_PER_VISIT);
-  if (rows.length === 0) return;
-  const known = crowd === undefined ? undefined : await crowd();
-  for (const row of rows) await settleOne(repo, war, row, known);
+  const due = await war.dueAttacks(now, playerId, SETTLE_READ);
+  if (due.length === 0) return;
+  const known = await deps.crowd?.();
+  const lastMine = due
+    .map((row) => row.attacker === playerId || row.defender === playerId)
+    .lastIndexOf(true);
+  for (const row of due.slice(0, lastMine + 1 + SETTLE_FOR_OTHERS)) {
+    try {
+      await settleOne(repo, war, row, known);
+    } catch (error) {
+      deps.log?.(error);
+    }
+  }
 }
 
 /** L'humain visé par un ordre d'espionnage ou d'attaque, s'il y en a un. */
@@ -298,28 +305,15 @@ export async function contextFor(
   return { context: { opponent }, targetId: opponent === null ? null : owner };
 }
 
-/** Après une écriture : la file suit l'attaque et les renforts du joueur, et note l'espionnage. */
-export async function afterCommit(
-  war: WarRepository | undefined,
-  playerId: string,
-  state: PlayerState,
-  events: readonly GameEvent[],
-  targetId: string | null,
-): Promise<void> {
-  if (war === undefined) return;
-  const raid = state.raid;
-  const me = speciesOf(state).name;
-  const banner = state.alliance?.banner ?? null;
-  if (
-    raid?.versus !== undefined &&
-    (awaitsDuel(raid) || (raid.cancelled && raid.outcome === null))
-  ) {
+function raidRecords(state: PlayerState, playerId: string): readonly RaidRecord[] {
+  return sortiesOf(state, "raid").flatMap((raid) => {
+    if (raid.versus === undefined || raid.outcome !== null) return [];
     const card = humansBySlot(state).get(raid.versus);
-    await war.syncRaid({
+    return {
       attacker: playerId,
       attackerSlot: state.slot,
-      attackerName: me,
-      attackerBanner: banner,
+      attackerName: speciesOf(state).name,
+      attackerBanner: state.alliance?.banner ?? null,
       defenderSlot: raid.versus,
       defenderName: card?.name ?? "",
       defenderBanner: card?.banner ?? null,
@@ -328,8 +322,22 @@ export async function afterCommit(
       arrivesAt: raid.arrivesAt,
       resolveAt: raid.resolveAt,
       cancelled: raid.cancelled,
-    });
-  }
+    };
+  });
+}
+
+export async function afterCommit(
+  war: WarRepository | undefined,
+  playerId: string,
+  state: PlayerState,
+  events: readonly GameEvent[],
+  targetId: string | null,
+): Promise<void> {
+  if (war === undefined) return;
+  const me = speciesOf(state).name;
+  const banner = state.alliance?.banner ?? null;
+  const raids = raidRecords(state, playerId);
+  if (raids.length > 0) await war.syncRaids(playerId, raids);
   const escort = state.escort;
   if (escort !== null && escort.returnsAt === null) {
     await war.syncEscort({

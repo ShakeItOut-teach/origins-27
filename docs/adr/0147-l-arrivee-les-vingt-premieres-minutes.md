@@ -93,9 +93,10 @@ Le reste est la lecture de Claude, la durée comprise :
   son sens et sa forme, et se relit comme avant. Un joueur dont l'annonce restait la voit donc une
   dernière fois.
 - **Son temps ne s'écoule que si on la voit.** Il attend quand la page est cachée (un autre onglet
-  du navigateur, le téléphone en veille), et quand une fiche ou une fenêtre (`.veil`), la carte
-  « À savoir » d'un tuto ou le bouton du combat (`.strike`) la couvre. Un bandeau (`.loss`) ne la
-  couvre pas. L'écran est regardé quatre fois par seconde : seuls les moments où on la voit
+  du navigateur, le téléphone en veille), et quand une fiche ou une fenêtre (`.veil`), même
+  demandée et pas encore arrivée, un petit menu ouvert (celui du noyau, celui de la carte), la
+  carte « À savoir » d'un tuto ou le bouton du combat (`.strike`) la couvre. Un bandeau (`.loss`)
+  ne la couvre pas. L'écran est regardé quatre fois par seconde : seuls les moments où on la voit
   comptent. Sous l'arrivée, aucun onglet n'est annoncé.
 - **À voix haute, une fois, au même moment.** Un lecteur d'écran dit un texte qui arrive dans sa
   zone (`role="status"`), pas un texte né avec elle, ni sous une fenêtre. La zone naît vide, à côté

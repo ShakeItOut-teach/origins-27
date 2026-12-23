@@ -20,6 +20,7 @@ import {
   visibleRivals,
 } from "./index";
 import type { PlayerState, Rival } from "./index";
+import { firstSortie } from "./sorties";
 import { compoundPercent, topLevel } from "./stats";
 import { tournamentEntry } from "./tournament-entry";
 import { apexPlayer } from "./tournament.fixture";
@@ -57,6 +58,7 @@ function eachWay(lost: (mutations: readonly MutationId[]) => number): void {
 
 function huntLosses(state: PlayerState, prey: string, power: number): number {
   const hunt: Hunt = {
+    type: "hunt",
     prey,
     kind: "soft",
     power,
@@ -71,8 +73,9 @@ function huntLosses(state: PlayerState, prey: string, power: number): number {
     outcome: null,
     cancelled: false,
   };
-  const fought = resolveHunt(state, hunt, NOW + HOUR, false).state.hunt;
-  return fought?.outcome?.losses.hunter ?? 0;
+  const away = { ...state, sorties: [hunt] };
+  const fought = resolveHunt(away, hunt, NOW + HOUR, false).state;
+  return firstSortie(fought, "hunt")?.outcome?.losses.hunter ?? 0;
 }
 
 function near(state: PlayerState): Rival {
@@ -89,9 +92,12 @@ function sent(state: PlayerState): PlayerState {
 }
 
 function flying(state: PlayerState): Raid {
-  if (state.raid === null) throw new Error("attaque attendue");
-  return state.raid;
+  const raid = firstSortie(state, "raid");
+  if (raid === null) throw new Error("attaque attendue");
+  return raid;
 }
+
+const raidLost = (state: PlayerState): number => flying(state).outcome?.losses.hunter ?? 0;
 
 const AT_ONCE = {
   startedAt: NOW - HOUR,
@@ -124,7 +130,7 @@ function duel(
   };
   const result = resolveDuel({
     attack: ATTACK,
-    attacker: { ...player(attacker), raid },
+    attacker: { ...player(attacker), sorties: [raid] },
     defender: player(defender, 4000, 5),
     helpers: [{ ...player(helper, 0, 6), escort }],
   });
@@ -150,8 +156,7 @@ describe("le Flagelle et la lignée Mobilité épargnent des cellules filles", (
     eachWay((mutations) => {
       const state = sent(player(mutations));
       const raid = { ...flying(state), power: 4000 };
-      const fought = advance({ ...state, raid }, raid.resolveAt).state.raid;
-      return fought?.outcome?.losses.hunter ?? 0;
+      return raidLost(advance({ ...state, sorties: [raid] }, raid.resolveAt).state);
     });
   });
 
@@ -208,26 +213,25 @@ describe("une partie déjà en cours", () => {
       resolveAt: early + BALANCE.hunt.strikeWindowSeconds * 1000,
       returnsAt: early + BALANCE.hunt.strikeWindowSeconds * 1000 + half,
     };
-    const text = serializeState({ ...now, raid: old });
+    const text = serializeState({ ...now, sorties: [old] });
     const loaded = deserializeState(text);
     expect(serializeState(loaded)).toBe(text);
     expect(loaded.mutations).toEqual(GENE);
     const fought = advance(loaded, old.resolveAt).state;
-    const lost = (state: PlayerState): number => state.raid?.outcome?.losses.hunter ?? 0;
     const without = advance({ ...loaded, mutations: [] }, old.resolveAt).state;
-    expect(lost(without)).toBeGreaterThan(20);
-    expect(lost(fought)).toBe(less(lost(without), 15));
-    expect(fought.raid?.returnsAt).toBe(old.returnsAt);
+    expect(raidLost(without)).toBeGreaterThan(20);
+    expect(raidLost(fought)).toBe(less(raidLost(without), 15));
+    expect(flying(fought).returnsAt).toBe(old.returnsAt);
     const home = advance(fought, old.returnsAt).state;
-    expect(home.raid).toBeNull();
-    expect(home.troops.hunter).toBe(4000 - lost(fought));
+    expect(home.sorties).toEqual([]);
+    expect(home.troops.hunter).toBe(4000 - raidLost(fought));
   });
 
   it("un combat déjà joué garde ses pertes", () => {
     const now = sent(player(GENE));
     const raid = flying(now);
     const outcome = { won: true, struck: false, losses: partyOf({ hunter: 1000 }) };
-    const loaded = deserializeState(serializeState({ ...now, raid: { ...raid, outcome } }));
+    const loaded = deserializeState(serializeState({ ...now, sorties: [{ ...raid, outcome }] }));
     expect(advance(loaded, raid.returnsAt).state.troops.hunter).toBe(3000);
   });
 });

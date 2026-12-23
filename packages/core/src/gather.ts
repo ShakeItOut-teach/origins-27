@@ -104,15 +104,10 @@ export function drawnFromLoot(loot: number, percent: number): number {
   return percent <= 100 ? loot : Math.ceil((loot * 100) / percent);
 }
 
-/**
- * Ce que la récolte qui vient de partir a retiré de son gisement : ce que le serveur note pour
- * les autres humains (ADR 0115, décision 5). Sur la terre ferme, un gisement né d'un événement
- * rapporte plus qu'il ne perd ; ailleurs, le retiré est le butin. À lire juste après l'ordre de
- * récolte : le joueur est alors sur la terre ferme ou non, comme au départ des cellules.
- */
 export function gatherDrawn(state: PlayerState, expedition: Expedition): number {
   if (!expedition.place.startsWith("v:")) return expedition.loot;
-  return drawnFromLoot(expedition.loot, landGainPercent(state));
+  const landed = onLand(state) && expedition.startedAt >= (state.apex?.endsAt ?? 0);
+  return landed ? drawnFromLoot(expedition.loot, landGainPercent(state)) : expedition.loot;
 }
 
 /** L'événement d'où vient le supplément d'une récolte faite sur la terre ferme. */

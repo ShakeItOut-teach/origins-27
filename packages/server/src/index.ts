@@ -13,6 +13,7 @@ export {
   createMemoryCommunity,
   dayOf,
   describeOrder,
+  describeReturn,
   describeTake,
   describeVisit,
   handleFeedback,

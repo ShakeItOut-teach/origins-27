@@ -38,9 +38,11 @@ lieu écrit deux fois. Son message, mot pour mot :
    l'écran aurait écrit « Sans héros » à tort. Sa rareté est écrite, pas seulement colorée (G-57).
 4. **Rien n'est inventé.** Un organisme simulé ou une proie n'a qu'une garde : sa force en chiffre,
    « Sans cellules filles », et aucune ligne de pertes. Une chasse ne montre pas de héros, alors que
-   le sien compte : ses bonus d'attaque abaissent la force de la proie dès le départ. Le moteur ne
-   garde ni ces bonus ni le héros du départ d'une chasse, et le héros peut changer en route ; le « ? »
-   le dit, plutôt que d'inventer. Les garder changerait la forme de la sauvegarde. Le
+   le sien compte : ses bonus d'attaque abaissent la force de la proie dès le départ. La
+   sortie retient le héros qui la mène (`leader`, ADR 0161) : en changer en route ne change plus ce
+   combat. Mais ni son niveau, ni ses étoiles, ni son bonus du départ ne sont gardés, et le rapport
+   d'une chasse ne le nomme pas encore ; le « ? » dit que ses bonus comptent, plutôt que d'inventer.
+   Garder ce niveau, ces étoiles et ce bonus changerait la forme de la sauvegarde. Le
    héros en chasse est décidé par le propriétaire le 23/12/2026 (« On peut rajouter le héros a la
    chasse oui ») : il viendra dans une autre branche, avec sa version de la sauvegarde. Un combat du
    fil, dont le butin n'est pas connu, n'a pas de bilan ; sa propre attaque, une fois rentrée, y retrouve

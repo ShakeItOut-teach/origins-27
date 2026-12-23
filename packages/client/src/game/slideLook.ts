@@ -13,16 +13,8 @@ import { readJson, writeJson, writeText } from "./shelf";
 import type { Shelf } from "./shelf";
 import type { Layout } from "./slideLayout";
 
-/**
- * Déplacer un organite et les réglages de la lame s'ouvrent un peu après elle, avec le bouton
- * Améliorer (palier 2) : il y a alors plusieurs organites à placer. La vue en tableau vient avec la
- * file des chantiers (palier 4), quand la lame en porte assez pour qu'un tableau aide. Deux
- * éléments déjà dans la table de déblocage : une ligne à eux demanderait un tuto chacun, et sa
- * récompense (ADR 0134). Les paliers sont ceux de l'ancien Arranger et de l'ancienne bascule
- * (ADR 0150).
- */
 export const ARRANGE_OPENS_WITH: UiElementId = "upgradeButton";
-export const TABLE_OPENS_WITH: UiElementId = "buildQueue";
+export const TABLE_OPENS_WITH: UiElementId = "stock";
 
 export const SLIDE_LOOK_KEY = "o27.lame.v1";
 export const CELL_VIEW_KEY = "o27.cellule-vue.v1";

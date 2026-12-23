@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WINDOW_SELECTOR, nextPhase, pageCovered, screenBusy } from "./screenBusy";
+import { WINDOW_SELECTOR, nextPhase, pageCovered, panelOpen, screenBusy } from "./screenBusy";
 
 /** Un écran de test : il ne connaît que les sélecteurs qu'on lui donne. */
 function screen(present: readonly string[], hidden = false) {
@@ -36,5 +36,21 @@ describe("une fenêtre à la fois (G-18) : l'annonce de l'APEX attend son tour",
     expect(nextPhase("due", false)).toBe("shown");
     expect(nextPhase("shown", true)).toBe("shown");
     expect(nextPhase("idle", false)).toBe("idle");
+  });
+
+  it("un petit menu ouvert (le noyau, la carte) occupe l'écran et le couvre : rien ne s'ouvre dessous", () => {
+    expect(screenBusy(screen(['[role="menu"]']))).toBe(true);
+    expect(pageCovered(screen(['[role="menu"]']))).toBe(true);
+  });
+
+  it("une fiche demandée, pas encore arrivée, occupe l'écran : aucune annonce ne passe devant", () => {
+    expect(screenBusy(screen(["[data-sheet-wait]"]))).toBe(true);
+  });
+
+  it("un bandeau occupe l'écran pour une annonce, pas pour la carte d'un combat", () => {
+    for (const banner of [".loss", "[data-tuto-know]"]) {
+      expect(screenBusy(screen([banner])), banner).toBe(true);
+      expect(panelOpen(screen([banner])), banner).toBe(false);
+    }
   });
 });

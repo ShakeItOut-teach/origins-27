@@ -2,8 +2,9 @@
 import {
   advance,
   applyOrder,
-  capacity,
   createPlayer,
+  harvestRoom,
+  onTheWay,
   partySize,
   placeOffer,
   preyOffer,
@@ -15,17 +16,23 @@ import {
   visiblePrey,
   reachableRivals,
   nearRivals,
-  oceanDeposits,
-  playerCell,
-  cellDistance,
   winChance,
   plannedLevel,
+  sortiesOf,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, OrganelleId } from "@o27/data";
 import { countEvents, emptyTally } from "./tally";
 import { genesToChoose } from "./genes";
+import {
+  canGather,
+  canSendGroup,
+  cellsLeft,
+  isOpenTarget,
+  nearestDeposit,
+  strikes,
+} from "./groups";
 
 export interface Profile {
   readonly name: string;
@@ -184,37 +191,18 @@ export function simulate(
     }
     const now = SEASON_START + second * 1000;
     clock = second;
-    const hadHunt = state.hunt !== null;
+    const hunts = sortiesOf(state, "hunt").length;
     const step = advance(state, now);
     state = step.state;
     absorb(step.events);
-    if (hadHunt && state.hunt === null) {
-      const left = partySize(state.troops);
+    if (sortiesOf(state, "hunt").length < hunts) {
+      const left = cellsLeft(state);
       fewestTroops = fewestTroops === null ? left : Math.min(fewestTroops, left);
     }
     let acted = false;
 
-    // Son groupe se bat chez un rival : le robot présent l'aide.
-    if (
-      profile.strikes &&
-      state.raid !== null &&
-      state.raid.outcome === null &&
-      !state.raid.cancelled &&
-      now >= state.raid.arrivesAt &&
-      send({ type: "strikeRaid" }, now)
-    ) {
-      acted = true;
-    }
-    // Le groupe est face à la proie : le robot présent la touche.
-    if (
-      profile.strikes &&
-      state.hunt !== null &&
-      state.hunt.outcome === null &&
-      !state.hunt.cancelled &&
-      now >= state.hunt.arrivesAt &&
-      send({ type: "strikeHunt" }, now)
-    ) {
-      acted = true;
+    for (const order of profile.strikes ? strikes(state) : []) {
+      if (send(order, now)) acted = true;
     }
 
     if (second % profile.decisionEverySeconds === 0) {
@@ -261,14 +249,13 @@ export function simulate(
       // s'il en a au moins une sur deux. Sinon il continue de chasser.
       // Tant qu'un rival est ouvert, il garde de quoi l'attaquer : le pillage passe avant le reste.
       const raidReserve =
-        state.tier >= 5 &&
-        nearRivals(state).some((rival) => (state.placeReadyAt[rival.id] ?? 0) <= now)
+        state.tier >= 5 && nearRivals(state).some((rival) => isOpenTarget(state, rival.id, now))
           ? BALANCE.rivals.raid.energy
           : 0;
-      if (state.tier >= 5 && state.hunt === null && state.raid === null) {
+      if (state.tier >= 5 && canSendGroup(state)) {
         let best: { id: string; chance: number } | null = null;
         for (const rival of reachableRivals(state).slice(0, 12)) {
-          if ((state.placeReadyAt[rival.id] ?? 0) > now) continue;
+          if (!isOpenTarget(state, rival.id, now)) continue;
           const chance = winChance(state.troops, rival.kind, raidOffer(state, rival, now).guard);
           if (best === null || chance > best.chance) best = { id: rival.id, chance };
         }
@@ -285,8 +272,8 @@ export function simulate(
       // Chasse : le robot vise la proie disponible la plus proche, fait naître le type de
       // cellule qui compte double contre elle, puis envoie tout son monde.
       if (state.tier >= 4 && canTrain(state)) {
-        const prey = visiblePrey(state.worldSeed, state.slot).find(
-          (entry) => (state.placeReadyAt[entry.id] ?? 0) <= now,
+        const prey = visiblePrey(state.worldSeed, state.slot).find((entry) =>
+          isOpenTarget(state, entry.id, now),
         );
         if (prey !== undefined) {
           const strong = TROOP_IDS.find((id) => STRONG_AGAINST[id] === prey.kind) ?? "hunter";
@@ -313,8 +300,7 @@ export function simulate(
           // Le soigneux attend d'avoir de vraies chances ; le débutant part dès qu'il a trois cellules.
           const ready = profile.careful ? chance >= 50 : partySize(state.troops) >= 4;
           if (
-            state.hunt === null &&
-            state.raid === null &&
+            canSendGroup(state) &&
             ready &&
             state.energy >= offer.energy + raidReserve &&
             send({ type: "sendHunt", prey: prey.id, party: state.troops }, now)
@@ -328,33 +314,25 @@ export function simulate(
       // gisement commun le plus proche de chez lui.
       if (state.tier >= BALANCE.ocean.tier && second % 300 === 0) {
         if (send({ type: "migrate" }, now)) acted = true;
-        if (
-          state.expedition === null &&
-          state.energy - raidReserve >= BALANCE.ocean.deposit.energy
-        ) {
-          const home = playerCell(state);
-          const zone = state.zone;
-          const [nearest] = oceanDeposits(state.worldSeed, now, state.seasonStart)
-            .filter((deposit) => deposit.zone <= zone)
-            .sort((one, other) => cellDistance(home, one) - cellDistance(home, other));
-          if (nearest !== undefined && send({ type: "gather", deposit: nearest.id }, now)) {
+        if (canGather(state) && state.energy - raidReserve >= BALANCE.ocean.deposit.energy) {
+          const nearest = nearestDeposit(state, now);
+          if (nearest !== null && send({ type: "gather", deposit: nearest.id }, now)) {
             acted = true;
           }
         }
       }
       // Sur la carte, le robot prend le lieu disponible le plus proche qu'il peut se payer.
-      if (state.tier >= 3 && state.expedition === null) {
+      if (state.tier >= 3 && canGather(state)) {
         const open = visiblePlaces(state.worldSeed, state.slot).filter(
           (place) =>
-            (state.placeReadyAt[place.id] ?? 0) <= now &&
+            isOpenTarget(state, place.id, now) &&
             placeOffer(place).energy <= state.energy - raidReserve,
         );
         const fits = open.find((place) => {
           const offer = placeOffer(place);
           // Il compte aussi ce que la cellule produira pendant le trajet.
           const made = productionRate(state, offer.resource) * offer.durationMs;
-          const room = capacity(state, offer.resource) - state.resources[offer.resource];
-          return room - made >= offer.loot;
+          return harvestRoom(state, offer.resource) - made >= offer.loot;
         });
         // Le soigneux attend qu'un butin tienne dans sa réserve plutôt que d'en perdre.
         const target = profile.careful ? fits : open[0];
@@ -365,21 +343,12 @@ export function simulate(
       }
     }
     const awaitingSugar =
-      profile.careful &&
-      state.expedition !== null &&
-      !state.expedition.cancelled &&
-      state.expedition.kind === "sugarCluster" &&
-      capacity(state, "sugar") - state.resources.sugar <= state.expedition.loot;
+      profile.careful && onTheWay(state, "sugar") > 0 && harvestRoom(state, "sugar") === 0;
     if (!awaitingSugar && send({ type: "harvest", taps: profile.tapsPerSecond }, now)) {
       acted = true;
     }
     // Attendre le retour d'un filament, c'est avoir quelque chose en cours.
-    if (
-      state.expedition !== null ||
-      state.hunt !== null ||
-      state.raid !== null ||
-      state.training !== null
-    ) {
+    if (state.sorties.length > 0 || state.training !== null) {
       acted = true;
     }
 

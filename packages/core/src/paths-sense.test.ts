@@ -37,6 +37,7 @@ import {
 import { rivalSeen, spyOn } from "./spy";
 import type { OrderErrorCode, PlayerState } from "./index";
 import { compoundPercent } from "./stats";
+import { firstSortie } from "./sorties";
 
 const SEASON = 1_800_000_000_000;
 /** Jour 10 : les fourches du souffle (jour 4) et de la perception (jour 9) sont passées. */
@@ -348,7 +349,9 @@ describe("la Boussole raccourcit aussi les chasses de proies", () => {
     const armed = { ...compass, troops: { ...compass.troops, [troop]: 3 } };
     const party = { ...partyOf(), [troop]: 3 };
     const hunting = run(armed, { type: "sendHunt", prey: target.id, party });
-    expect(hunting.hunt?.returnsAt).toBe(NOW + preyOffer(target, compass).durationMs);
+    expect(firstSortie(hunting, "hunt")?.returnsAt).toBe(
+      NOW + preyOffer(target, compass).durationMs,
+    );
   });
 
   it("sans branche, avec ou sans Cils : la même durée qu'avant les 27 chemins", () => {

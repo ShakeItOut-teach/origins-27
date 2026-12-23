@@ -60,8 +60,8 @@ de la saison** : un voisin facile le jour 2 ne l'est plus le jour 10.
 - **Toucher pendant le combat ajoute 15 points de chance. Il ne rend pas la victoire certaine**
   (c'est la différence avec la chasse, annoncée lors du palier 4).
 - Le butin dépend du nombre de **survivantes** : chacune porte une charge limitée.
-- Une attaque et une chasse ne partent pas en même temps : ce sont les mêmes cellules.
-  (Une expédition, elle, reste possible en parallèle.)
+- Une attaque prend une des **trois places** que se partagent récoltes, chasses et attaques, jamais
+  deux vers la même cible (ADR 0161). Les cellules parties ne servent à rien d'autre d'ici leur retour.
 
 ### Être attaqué
 

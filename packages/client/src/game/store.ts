@@ -14,6 +14,7 @@ import {
   deserializeState,
   serializeState,
   stampPresence,
+  sortiesOf,
 } from "@o27/core";
 import type { AbsenceNews, AbsenceSummary, GameEvent, OrderResult, PlayerState } from "@o27/core";
 import type { Order, SanctionNoticeRead } from "@o27/data";
@@ -40,8 +41,8 @@ const DUEL_POLL_MS = 15_000;
 
 /** Le joueur attend-il le serveur : un combat contre un humain, ou des renforts partis ? */
 export function awaitsServer(state: PlayerState, now: number): boolean {
-  const raid = state.raid;
-  if (raid !== null && awaitsDuel(raid) && now >= raid.resolveAt) return true;
+  const waits = sortiesOf(state, "raid").some((raid) => awaitsDuel(raid) && now >= raid.resolveAt);
+  if (waits) return true;
   const escort = state.escort;
   return escort !== null && escort.returnsAt === null && now >= escort.arrivesAt;
 }

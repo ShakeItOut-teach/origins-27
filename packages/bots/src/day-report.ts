@@ -15,6 +15,7 @@ import {
   techLevel,
   totalPower,
   upkeepRate,
+  groupsOut,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { ALLIANCE_TECH_IDS, BALANCE, EVOLUTION_IDS, ORGANELLE_IDS } from "@o27/data";
@@ -98,8 +99,7 @@ export function dayReport(state: PlayerState, tally: DayTally): DayReport {
     mutations: state.mutations.length,
     troops:
       partySize(state.troops) +
-      (state.hunt === null ? 0 : partySize(state.hunt.party)) +
-      (state.raid === null ? 0 : partySize(state.raid.party)),
+      groupsOut(state).reduce((sum, sortie) => sum + partySize(sortie.party), 0),
     sugarPerSecond: Math.round(production / 100) / 10,
     upkeepPercent: production === 0 ? 0 : Math.round((100 * upkeepRate(state)) / production),
     storage: Math.round(capacity(state, "sugar") / MICRO),

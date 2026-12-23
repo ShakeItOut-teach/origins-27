@@ -189,7 +189,11 @@ describe("la lame de la cellule (ADR 0134)", () => {
   it("la pastille réunie d'un chantier se sépare quand la file d'un voisin attend là où elle se poserait (ADR 0152, décision 15)", () => {
     const index = (col: number, row: number): number =>
       SPOTS.findIndex((spot) => spot.col === col && spot.row === row);
-    const tier = Math.max(tierOf("constructionTimer"), tierOf("buildQueue"), SLOTS_TIER);
+    const tier = Math.max(
+      tierOf("constructionTimer"),
+      tierOf("buildQueue"),
+      elementTier(ARRANGE_OPENS_WITH),
+    );
     const paid = { sugar: 0, bricks: 0 };
     const building = (neighbour: boolean): string => {
       const base = player(tier);

@@ -118,6 +118,7 @@ export interface DailyRecord {
 }
 
 export interface Expedition {
+  readonly type: "expedition";
   /** Le lieu visé (sa case dans le monde). */
   readonly place: string;
   readonly kind: PlaceKind;
@@ -131,7 +132,10 @@ export interface Expedition {
   readonly returnsAt: number;
   /** Rappelée par le joueur : elle revient à vide. */
   readonly cancelled: boolean;
+  readonly auto?: true;
 }
+
+export type Sortie = Expedition | Hunt | Raid;
 
 /** L'évolution que le Noyau est en train d'exprimer. */
 export interface Research {
@@ -273,10 +277,9 @@ export interface PlayerState {
    * (règle B-20). 32 : le coffre de plus des tâches du jour gardé à part (champ `bonus` des
    * héros), les trois recherches qui renforcent les héros (`ferocity`, `rampart`, `current` dans
    * `evolutions`), les espionnages dans les rapports, le héros et le niveau de la Paroi dans un
-   * combat (ADR 0146). 33 : les coffres de plus déjà ouverts (champ `bonusOpened` des héros) et le
-   * bonus d'attaque du départ d'une attaque en route (champ `attackPercent` de `raid`).
+   * combat (ADR 0146). 33 : les coffres de plus déjà ouverts (champ `bonusOpened` des héros).
    */
-  readonly version: 33;
+  readonly version: 34;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
@@ -353,7 +356,7 @@ export interface PlayerState {
   /** Points d'énergie, et instant à partir duquel le prochain se regagne. */
   readonly energy: number;
   readonly energyAt: number;
-  readonly expedition: Expedition | null;
+  readonly sorties: readonly Sortie[];
   /** Lieux qui se regarnissent : pour chacun, l'instant où il redevient disponible. */
   readonly placeReadyAt: Readonly<Record<string, number>>;
   /** Cellules filles à la maison, par type. */
@@ -361,10 +364,8 @@ export interface PlayerState {
   readonly training: Training | null;
   /** Les lots de naissances qui attendent derrière celui en cours, dans l'ordre (ADR 0096). */
   readonly trainingQueue: readonly QueuedTraining[];
-  readonly hunt: Hunt | null;
   /** Quêtes du jour ; `null` tant que le joueur n'y a pas droit. */
   readonly quests: DailyQuests | null;
-  readonly raid: Raid | null;
   /** Des cellules parties défendre un allié humain ; `null` sinon. */
   readonly escort: Escort | null;
   readonly duels: Duels;
@@ -392,8 +393,6 @@ export interface PlayerState {
   /** Instant à partir duquel l'heure de la nuit peut être changée. */
   readonly nightReadyAt: number;
   readonly companion: Companion | null;
-  /** Espèce du prédateur que le groupe de chasse en route cherche à apprivoiser, s'il y en a un. */
-  readonly taming: number | null;
   /** Niveau exprimé de chaque évolution (0 : jamais exprimée). */
   readonly evolutions: Readonly<Record<EvolutionId, number>>;
   readonly research: Research | null;

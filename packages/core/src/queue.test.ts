@@ -8,6 +8,7 @@ import {
   createPlayer,
   deserializeState,
   levelDuration,
+  orderTier,
   plannedLevel,
   queueSchedule,
   serializeState,
@@ -16,6 +17,7 @@ import type { PlayerState } from "./index";
 
 const SEASON = 1_800_000_000_000;
 const RULES = BALANCE.buildQueue;
+const UPGRADES = orderTier("upgrade");
 
 /** Un joueur bien pourvu, au palier demandé, au deuxième jour. */
 function player(tier: number): PlayerState {
@@ -32,6 +34,11 @@ function player(tier: number): PlayerState {
   };
 }
 
+function beginner(): PlayerState {
+  const { now, resources } = player(RULES.tier);
+  return { ...createPlayer(7, SEASON, now, { worldSeed: 27, slot: 4 }), resources };
+}
+
 function ok(state: PlayerState, order: Parameters<typeof applyOrder>[1]): PlayerState {
   const result = applyOrder(state, order, state.now);
   if (!result.ok) throw new Error(`refusé : ${result.error}`);
@@ -39,16 +46,27 @@ function ok(state: PlayerState, order: Parameters<typeof applyOrder>[1]): Player
 }
 
 describe("la file de chantiers", () => {
-  it("avant son palier, un seul chantier à la fois", () => {
-    const busy = ok(player(RULES.tier - 1), { type: "upgrade", organelle: "mitochondrion" });
-    expect(applyOrder(busy, { type: "upgrade", organelle: "vacuole" }, busy.now)).toEqual({
+  it("s'ouvre avec les premiers bâtiments : le deuxième attend derrière le premier", () => {
+    expect(RULES.tier).toBe(orderTier("build"));
+    const bare = { ...beginner(), tier: RULES.tier };
+    const first = ok(bare, { type: "build", organelle: "mitochondrion" });
+    const second = ok(first, { type: "build", organelle: "vacuole" });
+    expect(second.construction?.organelle).toBe("mitochondrion");
+    expect(second.buildQueue).toMatchObject([{ organelle: "vacuole", toLevel: 1 }]);
+    const back = ok(second, { type: "unqueue" });
+    expect(back.resources).toEqual(first.resources);
+  });
+
+  it("avant ce palier, on ne bâtit pas : aucune file ne peut exister", () => {
+    const early = { ...beginner(), tier: RULES.tier - 1 };
+    expect(applyOrder(early, { type: "build", organelle: "cilia" }, early.now)).toEqual({
       ok: false,
-      error: "busy",
+      error: "locked",
     });
   });
 
   it("on met en file ce qu'on peut payer, payé d'avance, jusqu'à la taille de la file", () => {
-    let state = ok(player(RULES.tier), { type: "upgrade", organelle: "mitochondrion" });
+    let state = ok(player(UPGRADES), { type: "upgrade", organelle: "mitochondrion" });
     const before = state.resources.sugar;
     const queued = applyOrder(state, { type: "upgrade", organelle: "mitochondrion" }, state.now);
     if (!queued.ok) throw new Error("file refusée");
@@ -80,7 +98,7 @@ describe("la file de chantiers", () => {
   });
 
   it("chaque chantier démarre tout seul quand le précédent s'achève", () => {
-    let state = ok(player(RULES.tier), { type: "upgrade", organelle: "mitochondrion" });
+    let state = ok(player(UPGRADES), { type: "upgrade", organelle: "mitochondrion" });
     state = ok(state, { type: "upgrade", organelle: "vacuole" });
     state = ok(state, { type: "upgrade", organelle: "mitochondrion" });
     const firstEnd = state.construction?.endsAt ?? 0;
@@ -99,7 +117,7 @@ describe("la file de chantiers", () => {
   });
 
   it("on retire le dernier de la file, et il est remboursé", () => {
-    const start = ok(player(RULES.tier), { type: "upgrade", organelle: "mitochondrion" });
+    const start = ok(player(UPGRADES), { type: "upgrade", organelle: "mitochondrion" });
     expect(applyOrder(start, { type: "unqueue" }, start.now)).toEqual({
       ok: false,
       error: "queueEmpty",
@@ -108,14 +126,16 @@ describe("la file de chantiers", () => {
     const back = ok(queued, { type: "unqueue" });
     expect(back.resources).toEqual(start.resources);
     expect(back.buildQueue).toEqual([]);
-    expect(applyOrder(player(RULES.tier - 1), { type: "unqueue" }, start.now)).toEqual({
+    expect(
+      applyOrder({ ...beginner(), tier: RULES.tier - 1 }, { type: "unqueue" }, start.now),
+    ).toEqual({
       ok: false,
       error: "locked",
     });
   });
 
   it("prévoit la durée et la fin de chaque chantier en file, comme le moteur les fera", () => {
-    const base = player(RULES.tier);
+    const base = player(UPGRADES);
     const rich: PlayerState = {
       ...base,
       // Ce que le Noyau 5 demande, au rang 4 (rotation du lot 3).
@@ -148,6 +168,6 @@ describe("la file de chantiers", () => {
   });
 
   it("une file vide ne prévoit rien", () => {
-    expect(queueSchedule(player(RULES.tier))).toEqual([]);
+    expect(queueSchedule(player(UPGRADES))).toEqual([]);
   });
 });

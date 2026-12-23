@@ -11,6 +11,7 @@ import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { useHold } from "../game/useHold";
 import { CutLegend } from "./CutLegend";
+import { CutMarchesButton } from "./CutMarchesButton";
 import type { CutOpen } from "./CutSheets";
 import { LineIcon } from "./LineIcon";
 import { SideShape } from "./SideShape";
@@ -61,6 +62,15 @@ export function CutTable(props: {
           <LineIcon name="map" />
         </button>
         <CutLegend lang={lang} tier={state.tier} view="table" />
+        <span className="cut-table-marches">
+          <CutMarchesButton
+            state={state}
+            lang={lang}
+            onOpen={() => {
+              props.onOpen({ type: "marches" });
+            }}
+          />
+        </span>
         {guards && (
           <div className="cut-sort" role="group" aria-label={t("cut.sort")}>
             {(["trip", "guard"] as const).map((key) => (

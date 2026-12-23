@@ -168,6 +168,9 @@ const PATHS = {
   warning: [ring(12, 12, 8.5), "M12 7.5v5.5M12 16.2v.3"],
   // Une étoile d'un héros, à quatre branches (la puissance en a cinq) : pleine si elle est gagnée.
   star: ["M12 3l2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3z"],
+  rating: [
+    "M12 2.4l1.9 6.4 6.4-1.6-4.6 4.8 4.6 4.8-6.4-1.6L12 21.6l-1.9-6.4-6.4 1.6L8.3 12 3.7 7.2l6.4 1.6z",
+  ],
   // Les cellules d'un héros, qui le forment (pas les cellules filles, `cells`).
   heroCells: [
     "M8 6a3 3 0 1 1 0 6a3 3 0 1 1 0-6M15.5 5.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5M12 12.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7",
@@ -204,11 +207,7 @@ const PATHS = {
 
 export type LineIconName = keyof typeof PATHS;
 
-/**
- * Une icône au trait, cachée aux lecteurs d'écran : le bouton qui la porte dit son nom. `filled` :
- * une étoile gagnée, pleine ; une étoile à gagner reste au trait (la forme le dit, pas seulement la
- * couleur).
- */
+/** Une icône au trait, cachée aux lecteurs d'écran : le bouton qui la porte dit son nom. */
 export function LineIcon(props: {
   readonly name: LineIconName;
   readonly size?: 20 | 24;

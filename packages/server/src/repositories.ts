@@ -12,7 +12,7 @@ import type { CommunityRepository } from "./community";
 import { DbFailure, isRecord, mustCall, unreadable } from "./db";
 import type { DbClient } from "./db";
 import type { PoliticsRepository } from "./politics";
-import type { Outcome, Repository } from "./service";
+import type { Outcome, Repository, StoredPlayer } from "./service";
 import type { AttackRow, WarRepository } from "./war";
 
 export interface SupabaseRepositories {
@@ -95,6 +95,11 @@ function readAttack(row: unknown): AttackRow {
   };
 }
 
+function readStored(row: unknown): StoredPlayer {
+  if (!isRecord(row) || typeof row.version !== "number") throw unreadable("etats_joueur");
+  return { state: JSON.stringify(row.etat), version: row.version };
+}
+
 /** Une place rendue par la base : un entier positif ou nul, en nombre ou en texte. */
 function readPlace(value: unknown): number {
   const place = typeof value === "string" ? Number(value) : value;
@@ -127,9 +132,22 @@ function playersOf(db: DbClient, season: number, player: string): Repository {
         .eq("joueur", id)
         .maybeSingle();
       if (error !== null) throw new DbFailure(error);
-      if (data === null) return null;
-      if (!isRecord(data) || typeof data.version !== "number") throw unreadable("etats_joueur");
-      return { state: JSON.stringify(data.etat), version: data.version };
+      return data === null ? null : readStored(data);
+    },
+    async loadMany(ids) {
+      const { data, error } = await db
+        .from("etats_joueur")
+        .select("joueur, etat, version")
+        .in("joueur", ids)
+        .limit(ids.length);
+      if (error !== null) throw new DbFailure(error);
+      if (!Array.isArray(data)) throw unreadable("etats_joueur");
+      return new Map(
+        data.map((row: unknown) => {
+          if (!isRecord(row) || typeof row.joueur !== "string") throw unreadable("etats_joueur");
+          return [row.joueur, readStored(row)] as const;
+        }),
+      );
     },
     async findOutcome(id, orderId) {
       const { data, error } = await db
@@ -171,11 +189,11 @@ function warOf(db: DbClient, season: number, player: string): WarRepository {
       });
       return typeof owner === "string" ? owner : null;
     },
-    async syncRaid(record) {
-      await mustCall(db, "noter_attaque", {
+    async syncRaids(attacker, records) {
+      await mustCall(db, "noter_attaques", {
         p_saison: season,
-        p_attaquant: record.attacker,
-        p_attaque: record,
+        p_attaquant: attacker,
+        p_attaques: records,
       });
     },
     async syncEscort(record) {

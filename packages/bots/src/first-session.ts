@@ -23,6 +23,7 @@ import type { PlayerState } from "@o27/core";
 import { BALANCE, HEROES, ORGANELLE_IDS, RETIRED_ORGANELLES, elementTier } from "@o27/data";
 import type { Order, TutorialId } from "@o27/data";
 import { genesToChoose } from "./genes";
+import { isGathering } from "./groups";
 
 const SEASON_START = 1_800_000_000_000;
 
@@ -111,9 +112,11 @@ function nucleusLack(state: PlayerState): { readonly sugar: number; readonly bri
 }
 
 /** Les tutos du chemin, et ce qui les termine : le joueur reçoit sa récompense aussitôt. */
-const TUTORIALS_DONE: readonly [TutorialId, (state: PlayerState) => boolean][] = [
+export const TUTORIALS_DONE: readonly [TutorialId, (state: PlayerState) => boolean][] = [
+  ["Heroes", (state) => state.heroes.arrival === 0],
   ["Harvest", (state) => state.tier >= 1],
   ["Build", (state) => state.counters.organellesBuilt >= 1],
+  ["BuildQueue", (state) => state.buildQueue.length > 0],
   ["Mutate", (state) => state.mutations.length > 0],
   ["Bricks", (state) => state.organelles.ribosome >= 1],
   ["Nucleus", (state) => plannedLevel(state, "nucleus") >= 2],
@@ -137,7 +140,7 @@ function collect(state: PlayerState, send: Send): void {
 
 /** Le lieu où il envoie son filament : le plus proche, du côté de ce qui manque au Noyau. */
 function harvestTarget(state: PlayerState, now: number): string | undefined {
-  if (state.tier < 3 || state.expedition !== null) return undefined;
+  if (state.tier < 3 || isGathering(state)) return undefined;
   const lack = nucleusLack(state);
   const kind = lack.sugar > lack.bricks ? "sugarCluster" : "debris";
   return visiblePlaces(state.worldSeed, state.slot).find(
@@ -159,7 +162,7 @@ interface Waits {
 
 function countWaits(waits: Waits, state: PlayerState, second: number): void {
   waits.withoutWork = state.construction === null ? waits.withoutWork + 1 : 0;
-  waits.idle = state.construction === null && state.expedition === null ? waits.idle + 1 : 0;
+  waits.idle = state.construction === null && !isGathering(state) ? waits.idle + 1 : 0;
   // Avant le palier 1, aucun chantier n'est encore possible : ces secondes ne comptent pas.
   if (second > FIRST_MINUTES_SECONDS || state.tier < 1) return;
   waits.longestWithoutWork = Math.max(waits.longestWithoutWork, waits.withoutWork);
@@ -183,6 +186,11 @@ function noteArrival(seen: Mutable<ArrivalSeconds>, state: PlayerState, second: 
   for (const key of Object.keys(done) as (keyof ArrivalSeconds)[]) {
     if (done[key] && seen[key] === null) seen[key] = second;
   }
+}
+
+export function noteNucleus(seconds: number[], state: PlayerState, second: number): void {
+  const work = state.construction;
+  if (work?.organelle === "nucleus" && work.toLevel === seconds.length + 2) seconds.push(second);
 }
 
 /** Fait jouer la première session et dit où le joueur a attendu. */
@@ -217,9 +225,8 @@ export function playFirstSession(options: FirstSessionOptions): FirstSessionRepo
     }
     collect(state, send);
     const step = nextStepOrder(state);
-    if (step !== null && send(step) && step.type === "upgrade" && step.organelle === "nucleus") {
-      nucleusSeconds.push(second);
-    }
+    if (step !== null) send(step);
+    noteNucleus(nucleusSeconds, state, second);
     const place = options.harvests ? harvestTarget(state, now) : undefined;
     if (place !== undefined) send({ type: "sendExpedition", place });
     if (fabriqueSeconds === null && state.organelles.ribosome >= 1) {

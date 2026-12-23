@@ -23,6 +23,7 @@ function home(): PlayerState {
 }
 
 const hunt: Hunt = {
+  type: "hunt",
   prey: "h:1:1",
   kind: "soft",
   power: 1,
@@ -39,6 +40,7 @@ const hunt: Hunt = {
 };
 
 const raid: Raid = {
+  type: "raid",
   rival: "r:1",
   kind: "soft",
   power: 1,
@@ -78,7 +80,7 @@ describe("la force de toutes les cellules filles (troopForce, ADR 0131)", () => 
   });
 
   it("en chasse, en attaque et en renfort, elles comptent ; les tombées au combat, non", () => {
-    const state = { ...home(), hunt, raid, escort };
+    const state = { ...home(), sorties: [hunt, raid], escort };
     const force = troopForce(state);
     // 12 à la maison, 4 − 1 en chasse, 3 en attaque, 5 − 2 en renfort.
     expect(force.count).toBe(12 + 3 + 3 + 3);

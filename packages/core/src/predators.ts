@@ -7,6 +7,7 @@ import { BALANCE, PREY_KINDS } from "@o27/data";
 import type { PreyKind } from "@o27/data";
 import { ZONE_COUNT, cellDistance, oceanRadius, playerCell, zoneAt } from "./ocean";
 import { createRng } from "./rng";
+import { departing } from "./sortie-hero";
 import { travelMs } from "./stats";
 import { MICRO } from "./types";
 import type { PlayerState } from "./types";
@@ -125,7 +126,7 @@ export function predatorOffer(state: PlayerState, predator: Predator, at: number
     proteins: predator.proteins,
     energy: BALANCE.predators.energy,
     durationMs:
-      travelMs(state, BALANCE.rivals.raid.stepSeconds * steps * 1000) +
+      travelMs(departing(state), BALANCE.rivals.raid.stepSeconds * steps * 1000) +
       BALANCE.hunt.strikeWindowSeconds * 1000,
     // Vaincu, il ne revient pas : un autre apparaîtra ailleurs au cycle suivant.
     restMs: Math.max(0, predator.endsAt - at),

@@ -22,6 +22,7 @@ import { enPigments } from "./en/pigments";
 import { enPaths } from "./en/paths";
 import { enComfort } from "./en/comfort";
 import { enReturns } from "./en/returns";
+import { enSorties } from "./en/sorties";
 import { enCentrosome } from "./en/centrosome";
 import { enUpdates } from "./en/updates";
 import { enBuildings } from "./en/buildings";
@@ -56,6 +57,7 @@ export const en = {
   ...enPaths,
   ...enComfort,
   ...enReturns,
+  ...enSorties,
   ...enCentrosome,
   ...enUpdates,
   ...enBuildings,

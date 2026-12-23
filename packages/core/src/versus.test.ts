@@ -3,6 +3,7 @@ import type { BannerId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   DAY_MS,
+  MICRO,
   advance,
   applyOrder,
   attacksToday,
@@ -15,10 +16,12 @@ import {
   partyOf,
   resolveDuel,
   serializeState,
+  sortieTo,
   totalPower,
   withCrowd,
 } from "./index";
-import type { PlayerState } from "./index";
+import type { PlayerState, Raid } from "./index";
+import { firstSortie } from "./sorties";
 
 const SEASON = 1_800_000_000_000;
 /** Jour 10, midi : alliances ouvertes, océan ouvert. */
@@ -89,8 +92,8 @@ describe("les garde-fous entre humains", () => {
     const result = send(a, d, 30);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.state.raid?.versus).toBe(d.slot);
-    expect(result.state.raid?.outcome).toBeNull();
+    expect(firstSortie(result.state, "raid")?.versus).toBe(d.slot);
+    expect(firstSortie(result.state, "raid")?.outcome).toBeNull();
     expect(attacksToday(result.state, d.slot)).toBe(1);
   });
 
@@ -149,12 +152,12 @@ describe("le combat entre humains, joué par le serveur", () => {
     const { a, d } = pair();
     const sent = send(a, d, 30);
     if (!sent.ok) throw new Error("envoi attendu");
-    const raid = sent.state.raid;
+    const raid = firstSortie(sent.state, "raid");
     if (raid === null) throw new Error("attaque attendue");
     const waiting = advance(sent.state, raid.returnsAt + 1000).state;
-    expect(waiting.raid?.outcome).toBeNull();
+    expect(firstSortie(waiting, "raid")?.outcome).toBeNull();
     const later = advance(sent.state, raid.returnsAt + BALANCE.rivals.versus.holdHours * 3_600_000);
-    expect(later.state.raid).toBeNull();
+    expect(firstSortie(later.state, "raid")).toBeNull();
     expect(later.events.map((event) => event.type)).toContain("raidBounced");
     const back = later.events.find((event) => event.type === "raidReturned");
     expect(back?.type === "raidReturned" && back.losses).toBe(0);
@@ -170,7 +173,7 @@ describe("le combat entre humains, joué par le serveur", () => {
     expect(summary?.attackerWon).toBe(true);
     expect(summary?.attackerForce).toBeGreaterThan(summary?.defenderForce ?? 0);
 
-    const raid = result.attacker.state.raid;
+    const raid = firstSortie(result.attacker.state, "raid");
     expect(raid?.outcome?.won).toBe(true);
     // Le rapport de l'attaquant montre les cellules des deux camps.
     const battle = raid?.outcome?.battle;
@@ -192,7 +195,7 @@ describe("le combat entre humains, joué par le serveur", () => {
 
     // Au retour, le butin entre dans la réserve de l'attaquant.
     const home = advance(result.attacker.state, raid?.returnsAt ?? 0).state;
-    expect(home.raid).toBeNull();
+    expect(firstSortie(home, "raid")).toBeNull();
     expect(home.resources.sugar).toBeGreaterThan(sent.state.resources.sugar);
     expect(home.reports[0]?.kind).toBe("raid");
     expect(home.reports[0]?.battle?.defender.troops.length).toBe(1);
@@ -218,7 +221,10 @@ describe("le combat entre humains, joué par le serveur", () => {
     if (!sent.ok) throw new Error("envoi attendu");
     const fought = resolveDuel({ attack: "x", attacker: sent.state, defender: won.d, helpers: [] });
     const killed = fought.summary?.defenderLost ?? 0;
-    const home = advance(fought.attacker.state, fought.attacker.state.raid?.returnsAt ?? 0).state;
+    const home = advance(
+      fought.attacker.state,
+      firstSortie(fought.attacker.state, "raid")?.returnsAt ?? 0,
+    ).state;
     expect(home.heroes.amber - sent.state.heroes.amber).toBe(
       human.raidWon + Math.floor(killed / human.killsPerAmber),
     );
@@ -241,11 +247,11 @@ describe("le combat entre humains, joué par le serveur", () => {
     const { a, d } = pair(40, 10);
     const sent = send(a, d, 40);
     if (!sent.ok) throw new Error("envoi attendu");
-    const raid = sent.state.raid;
+    const raid = firstSortie(sent.state, "raid");
     if (raid === null) throw new Error("attaque attendue");
     const struck = applyOrder(sent.state, { type: "strikeRaid" }, raid.arrivesAt);
     if (!struck.ok) throw new Error("toucher attendu");
-    expect(struck.state.raid?.struck).toBe(true);
+    expect(firstSortie(struck.state, "raid")?.struck).toBe(true);
     const plain = resolveDuel({ attack: "x", attacker: sent.state, defender: d, helpers: [] });
     const strong = resolveDuel({ attack: "x", attacker: struck.state, defender: d, helpers: [] });
     expect(strong.summary?.attackerForce).toBeGreaterThan(plain.summary?.attackerForce ?? 0);
@@ -258,7 +264,7 @@ describe("le combat entre humains, joué par le serveur", () => {
     const away = { ...d, shieldUntil: NOW + 2 * DAY_MS };
     const result = resolveDuel({ attack: "x", attacker: sent.state, defender: away, helpers: [] });
     expect(result.summary?.fought).toBe(false);
-    expect(result.attacker.state.raid?.cancelled).toBe(true);
+    expect(firstSortie(result.attacker.state, "raid")?.cancelled).toBe(true);
     expect(result.defender.state.troops.hunter).toBe(20);
   });
 
@@ -286,7 +292,7 @@ describe("défendre un allié", () => {
     const helper = withCrowd(h0, { cards: [humanCard(d), humanCard(a)] });
     const sent = send(a, d, 60);
     if (!sent.ok) throw new Error(`envoi attendu : ${sent.error}`);
-    const raid = sent.state.raid;
+    const raid = firstSortie(sent.state, "raid");
     if (raid === null) throw new Error("attaque attendue");
 
     const order = {
@@ -361,16 +367,20 @@ describe("aucun échange entre joueurs : le pillage est le seul passage", () => 
     const h0 = human(9, Number(spot.id.slice(2)), 5, banner(1), 0, NOW - 2 * 3_600_000);
     const helper = withCrowd(h0, { cards: [humanCard(d), humanCard(a)] });
     const sent = send(a, d, attackers);
-    if (!sent.ok || sent.state.raid === null) throw new Error("envoi attendu");
+    if (!sent.ok) throw new Error("envoi attendu");
+    const sentRaid = firstSortie(sent.state, "raid");
+    if (sentRaid === null) throw new Error("envoi attendu");
     const attack = "00000000-0000-4000-8000-000000000002";
     const went = applyOrder(
       helper,
       { type: "reinforceAlly", attack, slot: d.slot, party: partyOf({ hunter: 5 }) },
       helper.now,
-      { attack: { id: attack, slot: d.slot, resolveAt: sent.state.raid.resolveAt } },
+      {
+        attack: { id: attack, slot: d.slot, resolveAt: sentRaid.resolveAt },
+      },
     );
     if (!went.ok) throw new Error(`renforts attendus : ${went.error}`);
-    const when = sent.state.raid.resolveAt;
+    const when = sentRaid.resolveAt;
     const result = resolveDuel({
       attack,
       attacker: sent.state,
@@ -383,7 +393,12 @@ describe("aucun échange entre joueurs : le pillage est le seul passage", () => 
       defender: advance(d, when).state,
       helper: advance(went.state, when).state,
     };
-    return { result, before, raid: sent.state.raid, escort: partyOf({ hunter: 5 }) };
+    return {
+      result,
+      before,
+      raid: firstSortie(sent.state, "raid"),
+      escort: partyOf({ hunter: 5 }),
+    };
   }
 
   /** Les troupes que la partie gagne au seul instant `at` (le retour d'un groupe). */
@@ -396,7 +411,7 @@ describe("aucun échange entre joueurs : le pillage est le seul passage", () => 
   it("ce que perd le défenseur est exactement ce que porte l'attaquant, rien de plus", () => {
     const { result, before } = guarded(60, 10);
     expect(result.summary?.attackerWon).toBe(true);
-    const raid = result.attacker.state.raid;
+    const raid = firstSortie(result.attacker.state, "raid");
     if (raid === null) throw new Error("attaque attendue");
     const after = result.defender.state.resources;
     expect(before.defender.resources.sugar - after.sugar).toBe(raid.sugar);
@@ -416,7 +431,7 @@ describe("aucun échange entre joueurs : le pillage est le seul passage", () => 
     const duel = (attacker: PlayerState) => {
       const result = resolveDuel({ attack: "x", attacker, defender: d, helpers: [] });
       expect(result.summary?.attackerWon).toBe(true);
-      const raid = result.attacker.state.raid;
+      const raid = firstSortie(result.attacker.state, "raid");
       if (raid === null) throw new Error("attaque attendue");
       return { raid, kept: result.defender.state.resources };
     };
@@ -438,13 +453,68 @@ describe("aucun échange entre joueurs : le pillage est le seul passage", () => 
     expect(full.kept.bricks).toBeGreaterThan(roomy.kept.bricks);
   });
 
+  it("le butin d'un autre duel déjà gagné, encore en route, tient sa part de la réserve (ADR 0161)", () => {
+    const { a, d } = pair(40, 10);
+    const sent = send(a, d, 40);
+    if (!sent.ok) throw new Error("envoi attendu");
+    const taken = (attacker: PlayerState) => {
+      const result = resolveDuel({ attack: "x", attacker, defender: d, helpers: [] });
+      expect(result.summary?.attackerWon).toBe(true);
+      const raid = sortieTo(result.attacker.state, `o:${String(d.slot)}`);
+      if (raid?.type !== "raid") throw new Error("attaque attendue");
+      return raid;
+    };
+    const alone = taken(sent.state);
+    const other: Raid = {
+      ...alone,
+      rival: "o:499",
+      versus: 499,
+      sugar: capacity(sent.state, "sugar"),
+      bricks: 0,
+      proteins: 0,
+    };
+    const second = taken({ ...sent.state, sorties: [...sent.state.sorties, other] });
+    expect(alone.sugar).toBeGreaterThan(0);
+    expect(second.sugar).toBe(0);
+    expect(second.bricks).toBeGreaterThanOrEqual(alone.bricks);
+  });
+
+  it("un pillage d'organisme qui rentre avant un duel gagné lui laisse sa part de la réserve (ADR 0161)", () => {
+    const { a, d } = pair(40, 10);
+    const sent = send(a, d, 40);
+    if (!sent.ok) throw new Error("envoi attendu");
+    const result = resolveDuel({ attack: "x", attacker: sent.state, defender: d, helpers: [] });
+    const duel = firstSortie(result.attacker.state, "raid");
+    if (duel === null) throw new Error("attaque attendue");
+    const loot = 40 * MICRO;
+    const won: Raid = { ...duel, sugar: loot, bricks: 0, proteins: 0 };
+    const raid: Raid = { ...won, rival: "r:1:1", returnsAt: duel.returnsAt - 1 };
+    Reflect.deleteProperty(raid, "versus");
+    const back = (room: number, sorties: readonly Raid[]) => {
+      const st = result.attacker.state;
+      const at = duel.returnsAt - 1;
+      const sugar = capacity(st, "sugar") - room;
+      const ready = { ...st, now: at, troops: partyOf(), resources: { ...st.resources, sugar } };
+      const { events } = advance({ ...ready, sorties }, duel.returnsAt);
+      return events.flatMap((event) =>
+        event.type === "raidReturned" ? [{ sugar: event.gained.sugar, lost: event.lost }] : [],
+      );
+    };
+    const made = 5 * MICRO;
+    const [first, second] = back(loot + made, [raid, won]);
+    expect(first?.lost).toBe(0);
+    expect(first?.sugar).toBeLessThanOrEqual(made);
+    expect(second).toEqual({ sugar: loot, lost: 0 });
+    expect(back(loot + made, [won])).toEqual([{ sugar: loot, lost: 0 }]);
+  });
+
   it("réserve remplie pendant le trajet : ce que le duel a pris et que la réserve ne garde pas est perdu, et compté", () => {
     const { a, d } = pair(40, 10);
     const sent = send(a, d, 40);
     if (!sent.ok) throw new Error("envoi attendu");
     const result = resolveDuel({ attack: "x", attacker: sent.state, defender: d, helpers: [] });
     expect(result.summary?.attackerWon).toBe(true);
-    const raid = result.attacker.state.raid;
+    const raid = firstSortie(result.attacker.state, "raid");
     if (raid === null) throw new Error("attaque attendue");
     const st = result.attacker.state;
     // Le combat fini, la réserve de sucre et de briques de l'attaquant se remplit.
@@ -463,7 +533,7 @@ describe("aucun échange entre joueurs : le pillage est le seul passage", () => 
   it("une attaque repoussée ne fait passer aucune ressource", () => {
     const { result, before } = guarded(20, 60);
     expect(result.summary?.attackerWon).toBe(false);
-    const raid = result.attacker.state.raid;
+    const raid = firstSortie(result.attacker.state, "raid");
     expect([raid?.sugar, raid?.bricks, raid?.proteins]).toEqual([0, 0, 0]);
     expect(result.defender.state.resources).toEqual(before.defender.resources);
     expect(result.helpers[0]?.state.resources).toEqual(before.helper.resources);
@@ -475,7 +545,7 @@ describe("aucun échange entre joueurs : le pillage est le seul passage", () => 
       [20, 60],
     ] as const) {
       const { result, before, raid: sentRaid, escort: sentEscort } = guarded(attackers, defenders);
-      const raid = result.attacker.state.raid;
+      const raid = firstSortie(result.attacker.state, "raid");
       const helperState = result.helpers[0]?.state;
       const escort = helperState?.escort;
       if (raid === null || helperState === undefined || escort === null || escort === undefined) {
@@ -483,7 +553,7 @@ describe("aucun échange entre joueurs : le pillage est le seul passage", () => 
       }
       // Pendant le combat : les groupes partis restent ceux qui sont partis, et personne ne perd
       // plus de troupes qu'il n'en a envoyé.
-      expect(raid.party).toEqual(sentRaid.party);
+      expect(raid.party).toEqual(sentRaid?.party);
       expect(escort.party).toEqual(sentEscort);
       const raidLosses = raid.outcome?.losses;
       if (raidLosses === undefined) throw new Error("issue attendue");
@@ -499,8 +569,8 @@ describe("aucun échange entre joueurs : le pillage est le seul passage", () => 
 
       // Au retour, chacun ne retrouve que les siennes : le groupe parti moins ses pertes.
       const attackerBack = gainedAt(result.attacker.state, raid.returnsAt);
-      expect(attackerBack.just.raid).not.toBeNull();
-      expect(attackerBack.home.raid).toBeNull();
+      expect(firstSortie(attackerBack.just, "raid")).not.toBeNull();
+      expect(firstSortie(attackerBack.home, "raid")).toBeNull();
       if (escort.returnsAt === null) throw new Error("retour attendu");
       const helperBack = gainedAt(helperState, escort.returnsAt);
       expect(helperBack.just.escort).not.toBeNull();
@@ -613,7 +683,7 @@ describe("le héros et la Paroi dans le rapport d'un duel (ADR 0146)", () => {
       defender: keeper,
       helpers: [],
     });
-    const mine = result.attacker.state.raid?.outcome?.battle;
+    const mine = firstSortie(result.attacker.state, "raid")?.outcome?.battle;
     expect(mine?.attacker.hero).toMatchObject({ hero: "heros-helicoprion", level: 2 });
     expect(mine?.attacker.hero?.percent).toBeGreaterThan(0);
     expect(mine?.defender.hero).toMatchObject({ hero: "heros-limule", level: 2 });
@@ -638,7 +708,7 @@ describe("le héros et la Paroi dans le rapport d'un duel (ADR 0146)", () => {
     };
     const sent = send(leader, d, 40);
     if (!sent.ok) throw new Error("envoi attendu");
-    expect(sent.state.raid?.hero).toBeUndefined();
+    expect(firstSortie(sent.state, "raid")?.hero).toBeUndefined();
     const duel = (attacker: PlayerState) =>
       resolveDuel({ attack: "x", attacker, defender: d, helpers: [] });
     const raised: PlayerState = {
@@ -650,10 +720,10 @@ describe("le héros et la Paroi dans le rapport d'un duel (ADR 0146)", () => {
     };
     const before = duel(sent.state);
     const after = duel(raised);
-    const named = after.attacker.state.raid?.outcome?.battle?.attacker.hero;
+    const named = firstSortie(after.attacker.state, "raid")?.outcome?.battle?.attacker.hero;
     expect(named?.level).toBe(9);
     expect(named?.percent).toBeGreaterThan(
-      before.attacker.state.raid?.outcome?.battle?.attacker.hero?.percent ?? 0,
+      firstSortie(before.attacker.state, "raid")?.outcome?.battle?.attacker.hero?.percent ?? 0,
     );
     // Le bonus nommé est bien dans la force du combat.
     expect(after.summary?.attackerForce).toBeGreaterThan(before.summary?.attackerForce ?? 0);
@@ -683,7 +753,9 @@ describe("la sauvegarde garde les combats entre humains", () => {
     if (!sent.ok) throw new Error("envoi attendu");
     const state: PlayerState = {
       ...sent.state,
-      raid: sent.state.raid === null ? null : { ...sent.state.raid, struck: true },
+      sorties: sent.state.sorties.map((sortie) =>
+        sortie.type === "raid" ? { ...sortie, struck: true } : sortie,
+      ),
       escort: {
         attack: "00000000-0000-4000-8000-000000000002",
         slot: 9,

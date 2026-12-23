@@ -22,7 +22,7 @@ import { readNotifyStats } from "./notify-stats";
 import { askPodium } from "./podium";
 import type { PodiumReply } from "./podium";
 import type { TournamentReply } from "./tournament";
-import { isRecord, num, rows, text } from "./read";
+import { isRecord, num, readPlates, rows, text } from "./read";
 
 /** Ce qu'il advient d'un avis : gardé, refusé par le serveur, trop pour aujourd'hui, ou panne. */
 export type FeedbackResult = "done" | "invalid" | "tooMany" | "failed";
@@ -313,24 +313,6 @@ export interface Community {
 
 function shares(value: unknown): Share[] {
   return rows(value).map((row) => ({ name: text(row.nom), players: num(row.joueurs) }));
-}
-
-/** Relit les planches envoyées par le serveur ; ce qui n'en a pas la forme est écarté. */
-export function readPlates(payload: unknown): MuseumPlate[] {
-  if (!isRecord(payload)) return [];
-  return rows(payload.plates)
-    .filter((row) => typeof row.season === "number" && typeof row.name === "string")
-    .map((row) => ({
-      season: num(row.season),
-      name: text(row.name),
-      cousin: text(row.cousin),
-      rank: num(row.rank),
-      of: num(row.of),
-      league: num(row.league),
-      lineage: text(row.lineage),
-      place: num(row.place),
-      crisis: text(row.crisis),
-    }));
 }
 
 /** Relit les statistiques envoyées par le serveur. Un champ absent vaut zéro, ou une liste vide. */

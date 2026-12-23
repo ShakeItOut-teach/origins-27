@@ -8,6 +8,8 @@ import { apexPath, tournamentNote } from "../game/apexRace";
 import { noteGesture } from "../game/gestures";
 import { reducedMotion } from "../game/motion";
 import { NO_FILTER, filterPlates } from "../game/museumFilter";
+import { readPlates } from "../game/read";
+import { deviceShelf, readJson, writeJson } from "../game/shelf";
 import { formatCountdown, formatOrdinal, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ApexDeparture } from "./ApexRace";
@@ -116,16 +118,13 @@ function showList(id: string): void {
   list.querySelector("button")?.focus({ preventScroll: true });
 }
 
-const MUSEUM_KEY = "o27.museum";
+const MUSEUM_KEY = "o27.museum.v1";
+const OLD_MUSEUM_KEY = "o27.museum";
 
 /** Les planches gardées sur l'appareil : celles d'avant le serveur, et celles de l'essai. */
 function localPlates(): MuseumPlate[] {
-  try {
-    const raw: unknown = JSON.parse(window.localStorage.getItem(MUSEUM_KEY) ?? "[]");
-    return Array.isArray(raw) ? (raw as MuseumPlate[]) : [];
-  } catch {
-    return [];
-  }
+  const shelf = deviceShelf();
+  return readPlates({ plates: readJson(shelf, MUSEUM_KEY) ?? readJson(shelf, OLD_MUSEUM_KEY) });
 }
 
 interface MuseumProps extends Props {
@@ -150,7 +149,7 @@ export function MuseumSheet({ state, lang, onClose, loadPlates }: MuseumProps) {
     const local = localPlates();
     if (local.some((plate) => plate.season === mine.season)) return;
     const next = [mine, ...local].slice(0, 20);
-    window.localStorage.setItem(MUSEUM_KEY, JSON.stringify(next));
+    writeJson(deviceShelf(), MUSEUM_KEY, next);
     setKept(next);
     // La planche n'entre qu'une fois, à la fin : seul le passage de la fin de saison compte.
   }, [over]);
