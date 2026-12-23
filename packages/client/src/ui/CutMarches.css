@@ -34,7 +34,3 @@
   flex-wrap: wrap;
   white-space: nowrap;
 }
-
-.cut-table-marches {
-  margin-left: calc(var(--touch) + var(--space-3));
-}

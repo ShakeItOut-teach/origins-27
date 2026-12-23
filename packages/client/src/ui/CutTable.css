@@ -21,6 +21,10 @@
   left: calc(var(--touch) + var(--space-3));
 }
 
+.cut-table-marches {
+  margin-left: calc(var(--touch) + var(--space-3));
+}
+
 .cut-sort {
   display: flex;
   gap: var(--space-2);
