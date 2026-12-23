@@ -169,8 +169,8 @@ export const RIVALS: Rivals = RivalsSchema.parse({
     [24, 1815],
     [27, 2200],
   ],
-  sugar: { base: 4000, perDay: 2420 },
-  bricks: { base: 2000, perDay: 1210 },
+  sugar: { base: 4000, perDay: 2300 },
+  bricks: { base: 2000, perDay: 1150 },
   proteins: { base: 240, perDay: 100 },
   /**
    * Les caractères (ADR 0073) : le pillard attaque fort et souvent mais garde mal ; le défensif

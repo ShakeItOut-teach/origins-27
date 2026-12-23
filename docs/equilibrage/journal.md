@@ -4859,3 +4859,77 @@ les quatre lignes aux mêmes seuils : il échoue donc sur celle-ci, et la suite 
 **La première session :** le robot note le rang du Noyau quand son chantier part, et non plus quand il
 entre dans la file ; il reçoit aussi les récompenses des tutos de l'équipe et de la file. Sans récolte,
 le rang 2 du Noyau part à 553 s dans les huit mondes, sous la borne de 600 s.
+
+## 2026-12-23 — Les recherches un peu plus en sucre, un peu moins en briques (T1-23)
+
+**Intention :** le joueur présent a tout au rang 20 au jour 23, à un jour près, dans chacun des huit
+mondes. Mandat du propriétaire (« Garde le jour 23 », « aller fais donc », ADR 0161). Aucune borne, aucune
+graine, aucun robot ne change.
+
+**Cause :** les briques décident de la fin de saison, et une recherche en coûte deux fois plus que de
+sucre. Un joueur riche en protéines n'est jamais arrêté dans ses recherches : elles prennent les briques
+de ses derniers bâtiments pendant que son sucre dort. C'est le cas des graines 6 et 8 (209 et 207 niveaux
+de recherche au jour 21 ; 195 dans la graine 1). Sur 48 mondes, la date de fin suit le nombre de
+recherches (corrélation 0,54). Le correctif du robot (T1-23) ne fait que déplacer la graine 6, déjà au
+bord : avec ou sans lui, elle gagne 385 ou 387 chasses, et la graine 8 finit au jour 25. D'un réglage à l'autre, un monde lent reste lent (0,8) : ce n'est pas
+seulement du bruit.
+
+**Changement :** chaque recherche coûte au niveau 1 400 de sucre (300 avant) et 580 de briques (600
+avant), toujours ×1,5 par niveau ; `rivals.sugar.perDay` de 2420 à 2300, `rivals.bricks.perDay` de 1210
+à 1150 (2200 et 1100 avant les trois sorties).
+
+**Mesure avant et après** (tout au rang 20, monde des tests puis graines 1 à 8) :
+
+| Joueur          | Avant                                           | Après                                   |
+| --------------- | ----------------------------------------------- | --------------------------------------- |
+| Présent         | 23 ; 22, 23, 23, 23, 24, 25, 23, 25             | 23 ; 23, 24, 24, 23, 23, 23, 23, 24     |
+| Grand pilleur   | 23 ; 23, 22, 22, 22, 23, 22, 22, 22             | 23 ; 23, 23, 22, 23, 23, 24, 23, 22     |
+| Quatre visites  | 21 ; 21, 22, 21, 22, 21, 23, 23, 22             | 22 ; 21, 22, 22, 22, 21, 22, 23, 22     |
+| Ne pille jamais | 26 ; 25, 26, jamais, 26, 25, jamais, jamais, 26 | 27 ; 25, 26, 25, 27, 25, jamais, 27, 27 |
+
+| Médiane des huit mondes                    | Borne         |  Avant |  Après |
+| ------------------------------------------ | ------------- | -----: | -----: |
+| Présent : mondes au jour 25                | 1 au plus     |      2 |      0 |
+| Présent : réserve pleine à la connexion    | 10 % ou moins |  8,3 % |  0,8 % |
+| Présent : connexions à court, sur 270      | 60 au plus    |     38 |     33 |
+| Présent : niveaux de recherche à la fin    | —             |    222 |    220 |
+| Pilleur : puissance sur celle du récolteur | plus de 125 % |  152 % |  154 % |
+| Traverser la zone 3, en heures de sucre    | plus de 4 h   | 5,92 h | 4,65 h |
+
+**Cent mondes** (ces huit et 92 autres, pris sans choisir), jour où tout est au rang 20 :
+
+| Joueur                       | Avant         | Après       |
+| ---------------------------- | ------------- | ----------- |
+| Présent, moyenne             | 23,8          | 23,6        |
+| Présent, jour 21 ; 25        | 2 mondes ; 11 | 1 monde ; 5 |
+| Grand pilleur, jour 25       | 1 monde       | 2 mondes    |
+| Grand pilleur, sorti jour 22 | 1 monde       | aucun       |
+| Ne pille jamais, avant le 25 | 15 mondes     | 19 mondes   |
+
+**Écarté** (les mêmes huit mondes ; « casse » : une borne en dehors de celle du héros) :
+
+| Piste                                        | Présent, graines 1 à 8         | Ce qui casse                       |
+| -------------------------------------------- | ------------------------------ | ---------------------------------- |
+| Briques des rivaux +5 %                      | 22, 23, 23, 24, 24, 24, 23, 25 | le pilleur sort au jour 22         |
+| Briques des rivaux +10 %                     | 22, 23, 23, 23, 24, 24, 23, 25 | le pilleur sort au jour 22         |
+| Sucre et briques des rivaux +5 %             | 23, 23, 22, 23, 25, 23, 23, 25 | deux mondes au jour 25             |
+| Protéines des rivaux 100 à 80                | 22, 23, 23, 23, 25, 24, 23, 24 | le pilleur sort au jour 22         |
+| Protéines des rivaux 100 à 60                | 22, 22, 24, 23, 25, 23, 23, 25 | quatre pilleurs trop tôt           |
+| Prédateurs 175 et 440 à 170 et 420           | 22, 23, 22, 23, 24, 25, 23, 25 | deux mondes au jour 25             |
+| Charge d'une cellule 65 à 68                 | 22, 23, 24, 23, 24, 24, 23, 25 | le pilleur sort au jour 22         |
+| Deux accélérations par nouvel ennemi         | 22, 23, 23, 23, 25, 24, 23, 25 | deux mondes au jour 25             |
+| Jonctions, 400 briques au lieu de 480        | 22, 23, 24, 23, 24, 23, 21, 24 | le présent au jour 21              |
+| Prix des rangs 13 à 20 à 126 %               | 22, 22, 22, 22, 24, 23, 22, 24 | le récolteur au jour 24, deux fois |
+| Durée des rangs 13 à 20 à 125 %              | 23, 23, 22, 24, 24, 24, 23, 24 | rien, mais voir dessous            |
+| Recherches 400 et 580, rivaux inchangés      | 23, 23, 22, 23, 23, 23, 23, 24 | le pilleur sort au jour 22         |
+| Recherches 400 et 580, rivaux d'avant (2200) | 23, 24, 23, 24, 23, 23, 23, 24 | rien, mais voir dessous            |
+| Recherches 400 et 600, rivaux inchangés      | 23, 23, 24, 22, 24, 23, 23, 24 | rien, mais voir dessous            |
+
+- **La durée à 125 %** : ×1,26 a l'accord du propriétaire (ADR 0145), et sur 48 mondes le jour 25 ne passe
+  que de 5 mondes à 4.
+- **Les rivaux d'avant** : sur cent mondes, le grand pilleur finit au jour 25 dans 5 mondes au lieu de 2.
+- **400 et 600** : tout le monde paie plus, et 3 mondes sur 48 finissent au jour 25 ou après, contre 2.
+- **400 et 550** : la médiane du présent tombe au jour 22 sur cent mondes.
+
+**À surveiller :** les dates restent au jour près. Un autre changement du moteur ou d'un prix peut encore
+faire passer un monde d'un jour à l'autre : 5 mondes sur cent finissent au jour 25.
