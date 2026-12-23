@@ -9,6 +9,7 @@ import {
   chestChances,
   chestsToGuaranteed,
   chestsToLegendary,
+  heroArmyPercent,
   heroSlotBonus,
   heroSlotBonusIn,
 } from "@o27/core";
@@ -97,6 +98,12 @@ export function levelFact(lang: Lang, level: number, max?: number): Fact {
 export function placeBonusFact(lang: Lang, state: PlayerState, slot: HeroSlot): Fact | null {
   const bonus = heroSlotBonusIn(state, slot);
   return bonus === null ? null : bonusFact(lang, bonus.stat, bonus.counted);
+}
+
+export function houseBonusFact(lang: Lang, state: PlayerState, slot: HeroSlot): Fact | null {
+  if (slot !== "offense" || heroSlotBonusIn(state, slot)?.stat === "attack") return null;
+  const house = heroArmyPercent(state, "attack");
+  return house > 0 ? bonusFact(lang, "attack", house) : null;
 }
 
 /** Ce que ce héros donnerait à cette place ; rien si elle ne le prend pas. */
