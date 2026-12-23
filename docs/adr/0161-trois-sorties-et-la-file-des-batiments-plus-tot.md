@@ -153,8 +153,10 @@ récolte ». Il n'a rien dit de l'allure des écrans. **Tout ce qui suit est un 
 8. **Le bandeau des frappes se charge à la demande**, dès qu'un groupe part au combat (F-15) : il
    n'est pas du premier écran, et le premier chargement garde sa place sous le plafond. S'il ne
    vient pas, sa panne s'ouvre en fiche, avec « Réessayer » (F-05).
-   Le chef de la bannière et ses guerres aussi : avec le rapport de combat (ADR 0168), le premier
-   chargement montait à 375,1 Ko, pour un plafond de 375. L'attente se dit, la panne propose de réessayer.
+   Le chef de la bannière et ses guerres viennent avec la fiche d'alliance, elle aussi chargée à la
+   demande : une seule attente, et les bannières ne sont pas poussées vers le bas (G-51). Ils quittent
+   ainsi le premier chargement, monté à 375,1 Ko avec le rapport de combat (ADR 0168), pour un
+   plafond de 375.
 9. **Deux retours à la suite se lisent l'un après l'autre.** Les notes de chasse font une file, la
    croix montre la suivante. Les pertes d'une réserve pleine s'additionnent par ressource : la
    récolte automatique, écran laissé ouvert, n'en fait pas une pile.

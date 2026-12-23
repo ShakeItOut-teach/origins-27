@@ -16,7 +16,6 @@ import type { KnowFacts as KnowFactsNow } from "./KnowFacts";
 import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
 import type { OceanCut as MapViewNow } from "./OceanCut";
 import { OnDemand } from "./OnDemand";
-import type { PoliticsPanel as PoliticsPanelNow } from "./PoliticsPanel";
 import type { ResearchView as ResearchViewNow } from "./ResearchView";
 import type { RivalsView as RivalsViewNow } from "./RivalsView";
 import type { SanctionSheet as SanctionSheetNow } from "./SanctionSheet";
@@ -61,9 +60,6 @@ const linkArrival = createPart(() =>
   import("./LinkArrivalSheet").then((module) => module.LinkArrivalSheet),
 );
 const mapView = createPart(() => import("./OceanCut").then((module) => module.OceanCut));
-const politicsPanel = createPart(() =>
-  import("./PoliticsPanel").then((module) => module.PoliticsPanel),
-);
 const researchView = createPart(() =>
   import("./ResearchView").then((module) => module.ResearchView),
 );
@@ -153,10 +149,6 @@ export function MapView(props: ComponentProps<typeof MapViewNow>) {
 
 export function JournalSheet(props: ComponentProps<typeof JournalSheetNow>) {
   return <OnDemand part={journalSheet} props={props} />;
-}
-
-export function PoliticsPanel(props: ComponentProps<typeof PoliticsPanelNow>) {
-  return <OnDemand part={politicsPanel} props={props} />;
 }
 
 export function GenesOpenSheet(props: ComponentProps<typeof GenesOpenNow>) {

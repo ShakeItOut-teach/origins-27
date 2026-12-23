@@ -61,7 +61,7 @@ import { BuildingNote, SheetLegend, SheetQueued } from "./ui/SlideParts";
 import { CellSlots } from "./ui/CellSlots";
 import { canAfford } from "./game/afford";
 import { OrganelleOpener } from "./game/organelleOpener";
-import { Arrival, MapView, PoliticsPanel } from "./ui/OnDemandViews";
+import { Arrival, MapView } from "./ui/OnDemandViews";
 import { GenesOpen } from "./ui/GenesOpen";
 import { useArrival } from "./game/useArrival";
 import { CellLive } from "./ui/CellLive";
@@ -509,9 +509,6 @@ export function App({
                   setBattleNames(opened.names);
                 }}
               />
-            ),
-            politics: (
-              <PoliticsPanel state={state} lang={lang} onOrder={(order) => store.send(order).ok} />
             ),
             chat: <ChatPanel lang={lang} community={community} now={state.now} />,
           }}

@@ -20,7 +20,7 @@
     },
     "C-03/fichier": {
       "packages/bots/src/human.ts": 15,
-      "packages/client/src/App.tsx": 316,
+      "packages/client/src/App.tsx": 313,
       "packages/client/src/cell/draw.ts": 195,
       "packages/client/src/ui/RivalsView.tsx": 16,
       "packages/core/src/player.ts": 132,
@@ -29,7 +29,7 @@
     "C-03/fonction": {
       "packages/bots/src/human.ts › simulateHuman": 257,
       "packages/bots/src/simulate.ts › simulate": 132,
-      "packages/client/src/App.tsx › App": 374,
+      "packages/client/src/App.tsx › App": 371,
       "packages/client/src/cell/draw.ts › drawScene": 382,
       "packages/client/src/cell/oceanLife.ts › drawPredator": 29,
       "packages/client/src/game/store.ts › createStore": 49,
@@ -509,7 +509,7 @@
       "packages/client/src/ui/AllianceFacts.tsx": 5,
       "packages/client/src/ui/AllianceParts.tsx": 10,
       "packages/client/src/ui/AllianceSheet.test.ts": 2,
-      "packages/client/src/ui/AllianceSheet.tsx": 13,
+      "packages/client/src/ui/AllianceSheet.tsx": 12,
       "packages/client/src/ui/AllianceStats.tsx": 1,
       "packages/client/src/ui/ApexAnnounce.css": 4,
       "packages/client/src/ui/ApexAnnounce.tsx": 6,
