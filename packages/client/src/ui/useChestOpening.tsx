@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { keptQuests, lootOf, openAllChests } from "../game/chestLoot";
 import { noteGesture } from "../game/gestures";
-import type { ChestLoot } from "../game/chestLoot";
+import type { OpenedChests } from "../game/chestLoot";
 import { chestTitle } from "../game/chestTitle";
 import { createPart } from "../game/lazyPart";
 import type { Opening } from "../game/chestTitle";
@@ -59,16 +59,17 @@ export function useChestOpening(store: GameStore, state: PlayerState, lang: Lang
     setOpening(next);
     setCount((before) => before + 1);
   };
-  const open = (): ChestLoot | null => {
+  const open = (): OpenedChests | null => {
     if (opening === null) return null;
     const result = store.send(orderOf(opening));
-    return result.ok ? lootOf(result.events) : null;
+    const loot = result.ok ? lootOf(result.events) : null;
+    return loot === null ? null : { loot, count: 1 };
   };
   // QV-09 : tous les coffres qui attendent, chacun par son propre ordre, et un seul récapitulatif.
-  const openAll = (): ChestLoot | null => {
-    const total = openAllChests(store.send, state.chests.length);
-    if (total !== null) noteGesture("chestAll");
-    return total;
+  const openAll = (): OpenedChests | null => {
+    const opened = openAllChests(store.send, state.chests.length);
+    if (opened !== null) noteGesture("chestAll");
+    return opened;
   };
   const close = (): void => {
     setOpening(null);

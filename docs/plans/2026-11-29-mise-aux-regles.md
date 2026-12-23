@@ -1525,7 +1525,8 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   perdue » de R-01 (`SessionLostSheet.tsx`) y passe aussi. Restent : les copies de
   `SheetFrame` listées dans « Fichiers », `GuidePanel.tsx`, la pile de fiches et le contrôle
   F-12, encore « à construire ». Ce contrôle devra aussi monter la fiche « session perdue »
-  (un `alertdialog` sans fermeture) ; un outil de test React demande un ADR.
+  (un `alertdialog` sans fermeture) ; un outil de test React demande un ADR. Le 23/12/2026,
+  `ChestOverlay.tsx` passe par le dialogue, avec sa croix (ADR 0166).
 - **Attend :** rien
 - **Écarts couverts :** écrans n° 19, 48
 
@@ -2758,6 +2759,8 @@ number` sur des valeurs de la base (`player.ts:908-909`).
 - **Constat :** coffre refusé fermé sans un mot (`ChestOverlay.tsx:46-47`), « espionnage
   échoué » même quand l'ordre est refusé (`RivalsView.tsx:436, 454`).
 - **Terminé quand :** message de refus, d'attente ou d'échec à chaque endroit cité ; tests.
+- **Avancement :** le 23/12/2026, le coffre refusé garde sa scène et dit pourquoi (ADR 0166). Les
+  autres endroits restent.
 - **Attend :** R-38
 - **Écarts couverts :** écrans n° 40
 

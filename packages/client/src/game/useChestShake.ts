@@ -1,35 +1,32 @@
 import { useEffect, useEffectEvent, useState } from "react";
-import type { ChestLoot } from "./chestLoot";
+import type { ChestLoot, OpenedChests } from "./chestLoot";
 import { reducedMotion } from "./motion";
 import { tokenMs } from "./tokens";
 
-type Opener = () => ChestLoot | null;
+export type ChestOpener = () => OpenedChests | null;
 
-interface Shake {
-  readonly opener: Opener;
-  readonly count: number | null;
+interface Ask {
+  readonly opener: ChestOpener;
 }
 
 export interface ChestShake {
   readonly shaking: boolean;
   readonly loot: ChestLoot | null;
   readonly all: number | null;
-  readonly touch: (opener: Opener, count: number | null) => void;
+  readonly refused: boolean;
+  readonly touch: (opener: ChestOpener, all: boolean) => void;
 }
 
-export function useChestShake(onRefused: () => void): ChestShake {
-  const [shake, setShake] = useState<Shake | null>(null);
-  const [loot, setLoot] = useState<ChestLoot | null>(null);
-  const [all, setAll] = useState<number | null>(null);
+export function useChestShake(): ChestShake {
+  const [shake, setShake] = useState<Ask | null>(null);
+  const [opened, setOpened] = useState<OpenedChests | null>(null);
+  const [refused, setRefused] = useState(false);
 
-  const reveal = ({ opener, count }: Shake): void => {
+  const reveal = ({ opener }: Ask): void => {
     setShake(null);
     const found = opener();
-    if (found === null) onRefused();
-    else {
-      setLoot(found);
-      setAll(count);
-    }
+    if (found === null) setRefused(true);
+    else setOpened(found);
   };
   const onShaken = useEffectEvent(reveal);
   useEffect(() => {
@@ -41,11 +38,18 @@ export function useChestShake(onRefused: () => void): ChestShake {
       window.clearTimeout(timer);
     };
   }, [shake]);
-  const touch = (opener: Opener, count: number | null): void => {
-    if (loot !== null) return;
-    if (shake !== null) reveal(shake);
-    else if (reducedMotion()) reveal({ opener, count });
-    else setShake({ opener, count });
+  const touch = (opener: ChestOpener, all: boolean): void => {
+    if (opened !== null || refused) return;
+    if (shake !== null) reveal(all ? { opener } : shake);
+    else if (reducedMotion()) reveal({ opener });
+    else setShake({ opener });
   };
-  return { shaking: shake !== null, loot, all, touch };
+  const count = opened?.count ?? 1;
+  return {
+    shaking: shake !== null,
+    loot: opened?.loot ?? null,
+    all: count > 1 ? count : null,
+    refused,
+    touch,
+  };
 }
