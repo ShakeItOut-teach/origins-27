@@ -35,7 +35,7 @@ export function StoryNext({ state, lang, report, onClose, ...actions }: Props) {
   const foe = foeOf(report);
   const { onOrder, onOpenOrganelle, onFoe } = actions;
   return (
-    <div className="story-next">
+    <div className="story-next" data-testid="story-next">
       {again !== null && again.refusal !== null && (
         <p className="story-refusal" data-testid="journal-again-refusal">
           {t(again.refusal)}

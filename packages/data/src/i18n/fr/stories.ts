@@ -1,6 +1,5 @@
 export const frStories = {
   "story.unread": "Nouveau",
-  "story.kind.leviathan": "Léviathan",
   "story.troops": "{troop}\u00A0: {n}",
   "story.and": "{a} et {b}",
   "story.comma": "{a}, {b}",
@@ -25,7 +24,7 @@ export const frStories = {
   "story.then": "{a} {b}",
   "story.range": "{a}–{b}",
   "story.times": "×{n}",
-  "battle.lineValue": "{line}\u00A0: {n}",
+  "battle.lineValue": "{line}\u00A0: {n}.",
   "battle.side": "{what}, {name}\u00A0: {n}",
   "battle.each": "{n} × {each}",
   "battle.camp.you": "Vous",
@@ -48,7 +47,7 @@ export const frStories = {
   "battle.decisive": "Sans cela, c’était perdu.",
   "battle.unkept": "Le détail de ce combat n’a pas été gardé.",
   "battle.rules.hunt":
-    "Une chasse réussit si votre attaque dépasse la force de la proie\u00A0; à force égale, elle s’échappe. Plus vous la dominez, moins vous perdez de cellules filles.",
+    "Une chasse réussit si votre attaque dépasse la force de la proie\u00A0; à force égale, elle s’échappe. Plus vous la dominez, moins vous perdez de cellules filles. La force affichée de la proie compte déjà vos bonus d’attaque, ceux de votre héros compris.",
   "battle.rules.leviathan":
     "Une défense au moins égale à sa force le repousse, sans perte. Sinon, il dévore {p}\u00A0% de vos cellules filles et de vos réserves.",
   "legend.strong": "Du bon type\u00A0: sa force est multipliée",

@@ -28,6 +28,7 @@ interface Ctx {
   readonly lang: Lang;
   readonly battle: Battle;
   readonly own: boolean;
+  readonly hunt: boolean;
   readonly advice: BattleAdvice;
   readonly t: (key: TextKey) => string;
   readonly n: (value: number) => string;
@@ -114,33 +115,33 @@ function wallLabel(ctx: Ctx, level: number): string {
   });
 }
 
+function lineKey(ctx: Ctx, entry: BattleLine, id: CampId): TextKey {
+  if (entry.key === "guard" && ctx.hunt) return "battle.line.prey";
+  if (entry.key !== "attackBonus") return `battle.line.${entry.key}`;
+  if (id === "attacker") return "battle.line.attackBonusOwn";
+  return entry.percent < 0 ? "battle.line.attackMalus" : "battle.line.attackBonus";
+}
+
 function lineLabel(ctx: Ctx, entry: BattleLine, id: CampId): string {
-  const p = String(Math.abs(entry.percent));
   if (entry.name !== undefined) return fillText(ctx.t("battle.line.ally"), { name: entry.name });
   if (entry.key === "wall" && entry.level !== undefined) return wallLabel(ctx, entry.level);
-  if (entry.key === "attackBonus" && id === "attacker") {
-    return fillText(ctx.t("battle.line.attackBonusOwn"), { p });
-  }
-  return fillText(ctx.t(`battle.line.${entry.key}`), { p });
+  const bonus = entry.key === "attackBonus" || entry.key === "defenseBonus";
+  return fillText(ctx.t(lineKey(ctx, entry, id)), {
+    p: bonus ? signed(ctx.lang, entry.percent) : Math.abs(entry.percent),
+  });
 }
 
 function lineFact(ctx: Ctx, side: BattleSide, id: CampId, entry: BattleLine): Fact {
   const start = entry === side.lines[0] && side.troops.length === 0;
   const value = start ? ctx.n(Math.abs(entry.value)) : signed(ctx.lang, entry.value);
-  const p = Math.abs(entry.percent);
+  const p = entry.percent;
   const parts: FactPart[] = [
     {
       icon: entry.name === undefined ? LINE_ICON[entry.key] : line("ally"),
       ...(entry.name === undefined ? {} : { name: entry.name }),
       ...(entry.level === undefined ? {} : { level: entry.level }),
     },
-    ...(p === 0
-      ? []
-      : [
-          {
-            text: signed(ctx.lang, entry.key === "weakened" ? -p : p, percent(ctx.lang, p)),
-          },
-        ]),
+    ...(p === 0 ? [] : [{ text: signed(ctx.lang, p, percent(ctx.lang, Math.abs(p))) }]),
     { text: value },
   ];
   return {
@@ -153,6 +154,7 @@ function troopFacts(ctx: Ctx, side: BattleSide): Fact[] {
   return side.troops.map((entry) => {
     const each = fillText(ctx.t("battle.each"), { n: ctx.n(entry.count), each: ctx.n(entry.each) });
     const total = ctx.n(entry.count * entry.each);
+    const sum = fillText(ctx.t("battle.sum"), { each, n: total });
     const times = fillText(ctx.t("story.times"), {
       n: BALANCE.hunt.strongMultiplier.toLocaleString(localeOf(ctx.lang)),
     });
@@ -165,10 +167,9 @@ function troopFacts(ctx: Ctx, side: BattleSide): Fact[] {
       label: entry.strong
         ? fillText(ctx.t("story.then"), { a: said, b: ctx.t("battle.strong") })
         : said,
-      parts: [
-        { icon: troopIcon(entry.troop), text: fillText(ctx.t("battle.sum"), { each, n: total }) },
-        ...(entry.strong ? [{ icon: line("strong"), text: times }] : []),
-      ],
+      parts: entry.strong
+        ? [{ icon: troopIcon(entry.troop) }, { icon: line("strong"), text: times }, { text: sum }]
+        : [{ icon: troopIcon(entry.troop), text: sum }],
     };
   });
 }
@@ -237,6 +238,7 @@ export function battleWhy(
     lang,
     battle: report.battle,
     own: camps.some((camp) => camp.mine),
+    hunt: report.kind === "hunt",
     advice: battleAdvice(report.battle, report.kind),
     t: (key) => translate(lang, landWordKey(land, key)),
     n: (value) => formatCount(value, lang),
@@ -249,11 +251,8 @@ export function battleWhy(
 }
 
 export function whyIcons(why: Why): (FactIcon | "level")[] {
-  return factIcons([
-    why.gap,
-    ...why.tips,
-    ...why.camps.flatMap((camp) => [camp.title, ...camp.facts]),
-  ]);
+  const facts = [why.gap, ...why.tips, ...why.camps.flatMap((camp) => [camp.title, ...camp.facts])];
+  return [line("key"), ...factIcons(facts)];
 }
 
 export function battleRules(lang: Lang, report: BattleReport): string[] {

@@ -1,7 +1,7 @@
 import { onLand, rivalName } from "@o27/core";
 import type { Battle, PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
-import { landWordKey } from "./eventNames";
+import { landWordKey, zoneEventKeys } from "./eventNames";
 import { translate } from "./text";
 import type { Lang } from "./text";
 
@@ -46,7 +46,7 @@ export function reportTitle(lang: Lang, state: PlayerState, report: Report): str
 export function nameOf(lang: Lang, state: PlayerState, report: Report): string | null {
   const t = (key: TextKey): string => translate(lang, key);
   if (report.kind === "leviathan" || (report.kind === "hunt" && report.who.startsWith("e:"))) {
-    return t("story.kind.leviathan");
+    return t(zoneEventKeys(state, "leviathan").name);
   }
   if (report.kind === "hunt" || report.kind === "harvest" || report.kind === "famine") return null;
   return rivalName(state, report.who) || t("reports.someone");
@@ -70,9 +70,23 @@ export function hasBattle(report: Report): report is BattleReport {
   return report.battle !== undefined;
 }
 
-export function ownReport(state: PlayerState, report: Report): BattleReport | null {
-  const own = state.reports.find(
-    (kept) => kept.at === report.at && kept.kind === report.kind && kept.who === report.who,
+export function ownReport(state: PlayerState, report: BattleReport): BattleReport | null {
+  return (
+    state.reports
+      .filter(hasBattle)
+      .filter((kept) => sameFight(kept, report))
+      .at(-1) ?? null
   );
-  return own !== undefined && hasBattle(own) ? own : null;
+}
+
+function sameFight(kept: BattleReport, read: BattleReport): boolean {
+  const [a, b] = [kept.battle, read.battle];
+  return (
+    kept.kind === read.kind &&
+    kept.who === read.who &&
+    kept.at >= read.at &&
+    a.attackerWon === b.attackerWon &&
+    a.attacker.total === b.attacker.total &&
+    a.defender.total === b.defender.total
+  );
 }

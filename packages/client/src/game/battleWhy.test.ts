@@ -69,6 +69,7 @@ function why(kind: Report["kind"], battle: Battle, lang: Lang = "fr", names?: Ba
   return battleWhy(lang, state(), kept, battleFacing(lang, state(), kept, names).camps);
 }
 
+const even = (text = ""): string => text.replaceAll(/[\u00A0\u202F]/g, " ");
 const facts = (told: Why): Fact[] => [
   told.gap,
   ...told.tips,
@@ -97,8 +98,13 @@ describe("comprendre le résultat", () => {
   it("chaque cellule fille montre son calcul, et le bon type se voit", () => {
     const own = why("raid", lost).camps[0]?.facts[0];
     expect(own?.parts).toEqual([
-      { icon: { kind: "troop", id: "hunter" }, text: "3 × 9 = 27" },
+      { icon: { kind: "troop", id: "hunter" } },
       { icon: line("strong"), text: "×2" },
+      { text: "3 × 9 = 27" },
+    ]);
+    const plain: Battle = { ...lost, attacker: { ...lost.attacker, troops: held.attacker.troops } };
+    expect(why("raid", plain).camps[0]?.facts[0]?.parts).toEqual([
+      { icon: { kind: "troop", id: "hunter" }, text: "4 × 12 = 48" },
     ]);
     expect(own?.label).toContain("Du bon type");
   });
@@ -132,7 +138,7 @@ describe("comprendre le résultat", () => {
     const told = keyed(why("defense", held));
     expect(told).toHaveLength(1);
     expect(told[0]).toMatch(/^defender:Paroi/);
-    expect(told[0]).toContain("Sans cela, c’était perdu.");
+    expect(told[0]).toContain("+31. Sans cela, c’était perdu.");
     const easy: Battle = { ...held, attacker: { ...held.attacker, total: 5 } };
     expect(keyed(why("defense", easy))).toEqual([]);
     expect(keyed(why("raid", lost))).toEqual([]);
@@ -165,6 +171,114 @@ describe("comprendre le résultat", () => {
       );
     expect(bubble(why("hunt", close))).toEqual([`+100${NBSP}%`]);
     expect(bubble(why("raid", close))).toEqual([]);
+  });
+
+  it("le conseil d'une seule cellule est au singulier, en attaque comme en défense", () => {
+    const close: Battle = { ...lost, defender: { ...lost.defender, total: 35 } };
+    const taken: Battle = {
+      ...held,
+      attacker: { ...held.attacker, total: 52 },
+      defender: {
+        ...held.defender,
+        lines: held.defender.lines.filter((entry) => entry.key !== "defenseBonus"),
+        total: 50,
+      },
+      attackerWon: true,
+    };
+    expect(even(why("raid", close).tips[0]?.label)).toBe(
+      "Avec une cellule « Phagocyte » de plus, vous l’emportiez.",
+    );
+    expect(even(why("defense", taken).tips[0]?.label)).toBe(
+      "Avec une cellule « Noctiluque » de plus à la maison, la défense tenait.",
+    );
+    expect(why("raid", close, "en").tips[0]?.label).toMatch(/^With one more .* cell/);
+    expect(why("defense", taken, "en").tips[0]?.label).toMatch(/^With one more .* cell at home/);
+  });
+
+  it("une défense perdue sans cellule à la maison conseille des cellules ou une Paroi plus haute", () => {
+    const empty: Battle = {
+      ...held,
+      attackerWon: true,
+      defender: {
+        ...held.defender,
+        troops: [],
+        lines: [{ key: "wall", value: 31, percent: 0, level: 3 }],
+        total: 31,
+      },
+    };
+    expect(why("defense", empty).tips).toEqual([
+      {
+        label: "Il fallait des cellules filles à la maison, ou une Paroi plus haute.",
+        parts: [{ icon: line("gap") }, { icon: line("cells") }, { icon: { kind: "wall" } }],
+      },
+    ]);
+  });
+
+  it("un malus garde son signe, à l'écran et à la voix", () => {
+    const weak: Battle = {
+      ...held,
+      defender: {
+        ...held.defender,
+        lines: [
+          { key: "wall", value: 31, percent: 0, level: 3 },
+          { key: "defenseBonus", value: -6, percent: -12 },
+        ],
+      },
+    };
+    const slow: Battle = {
+      ...lost,
+      defender: {
+        ...lost.defender,
+        lines: [
+          { key: "guard", value: 40, percent: 0 },
+          { key: "attackBonus", value: 4, percent: -10 },
+        ],
+      },
+    };
+    const human: Battle = {
+      ...lost,
+      attacker: { ...lost.attacker, lines: [{ key: "attackBonus", value: -2, percent: -5 }] },
+    };
+    const read = (told: Why, id: "attacker" | "defender"): Fact | undefined =>
+      told.camps
+        .find((camp) => camp.id === id)
+        ?.facts.find((fact) => /malus|bonus|penalty/i.test(fact.label));
+    const shown = read(why("defense", weak), "defender");
+    expect(even(shown?.label)).toBe("Bonus de défense (−12 %) : −6.");
+    expect(shown?.parts.map((part) => even(part.text))).toEqual(["", "−12 %", "−6"]);
+    expect(even(read(why("defense", weak, "en"), "defender")?.label)).toBe(
+      "Defence bonus (−12%): −6.",
+    );
+    expect(even(read(why("raid", slow), "defender")?.label)).toBe(
+      "Votre malus d’attaque la renforce (−10 %) : +4.",
+    );
+    expect(even(read(why("raid", slow, "en"), "defender")?.label)).toMatch(
+      /penalty strengthens it \(−10%\)/,
+    );
+    expect(even(read(why("raid", human), "attacker")?.label)).toContain("(−5 %)");
+  });
+
+  it("un bonus se lit toujours avec son plus, et la garde affaiblie avec son moins", () => {
+    const helped: Battle = {
+      ...lost,
+      defender: {
+        ...lost.defender,
+        lines: [
+          { key: "guard", value: 60, percent: 0 },
+          { key: "weakened", value: -18, percent: -30 },
+          { key: "attackBonus", value: -2, percent: 5 },
+        ],
+      },
+    };
+    expect(even(labels(why("raid", helped)))).toContain("l’affaiblissent (+5 %)");
+    expect(even(labels(why("raid", helped)))).toContain("(−30 %)");
+    expect(even(labels(why("defense", held)))).toContain("Bonus de défense (+4 %)");
+  });
+
+  it("une chasse dit la force de la proie, jamais la garde de l'organisme", () => {
+    expect(labels(why("hunt", lost))).toContain(`Force de la proie${NBSP}: 40.`);
+    expect(labels(why("hunt", lost))).not.toContain("Garde de l’organisme");
+    expect(labels(why("raid", lost))).toContain(`Garde de l’organisme${NBSP}: 40.`);
   });
 
   it("un combat entre deux autres, ou une escorte : ni « votre », ni conseil", () => {
@@ -218,6 +332,15 @@ describe("ce qu'un pouvoir a épargné", () => {
 });
 
 describe("les règles que dit la légende", () => {
+  it("la règle d'une chasse dit que la force de la proie compte déjà vos bonus d'attaque", () => {
+    expect(battleRules("fr", report("hunt", lost))[0]).toMatch(
+      /compte déjà vos bonus d’attaque, ceux de votre héros compris/,
+    );
+    expect(battleRules("en", report("hunt", lost))[0]).toMatch(
+      /already counts your attack bonuses, your hero’s included/,
+    );
+  });
+
   it("une chasse et le Léviathan ont leurs règles, pas celles d'une attaque", () => {
     expect(battleRules("fr", report("hunt", lost))).toEqual([expect.stringMatching(/^Une chasse/)]);
     expect(battleRules("fr", report("leviathan", held))[0]).toMatch(/repousse, sans perte/);

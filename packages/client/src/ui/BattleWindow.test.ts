@@ -3,6 +3,7 @@ import type { Battle, PlayerState } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import type { BattleNames } from "../game/battleReport";
 import type { BattleReport } from "../game/reportText";
 import { BattleWindow } from "./BattleWindow";
 
@@ -41,9 +42,7 @@ const fromFeed: BattleReport = {
   battle,
 };
 
-type Names = { readonly attacker: string; readonly defender: string; readonly title: string };
-
-function render(state: PlayerState, names?: Names): string {
+function render(state: PlayerState, names?: BattleNames): string {
   return renderToStaticMarkup(
     createElement(BattleWindow, {
       state,
@@ -63,7 +62,7 @@ describe("un combat ouvert hors des Récits", () => {
     expect(html).toContain('data-testid="battle-sheet"');
     expect(html).not.toContain('data-testid="battle-spoils"');
     expect(html).not.toMatch(/butin/i);
-    expect(html).not.toContain('class="story-next"');
+    expect(html).not.toContain('data-testid="story-next"');
   });
 
   it("entre deux autres joueurs : leurs noms et des icônes, la phrase seulement à voix haute (G-60)", () => {
@@ -75,12 +74,36 @@ describe("un combat ouvert hors des Récits", () => {
     expect(head).toContain(">Ragophe<");
     expect(head).toContain(">Limule<");
     expect(html.replaceAll(/aria-label="[^"]*"/g, "")).not.toContain(title);
-    // La légende fermée n'est ni montrée ni calculée (F-16).
     expect(html).not.toContain('data-testid="legend"');
   });
 });
 
 describe("le combat que le joueur garde", () => {
+  it("sa propre attaque ouverte depuis le fil retrouve le rapport daté du retour", () => {
+    const foeAt = { x: 3, y: 4 };
+    const kept = {
+      ...fromFeed,
+      at: fromFeed.at + 40_000,
+      sugar: 12_000_000,
+      battle: { ...battle, foeAt },
+    };
+    const player = createPlayer(7, SEASON, NOW);
+    const html = render({
+      ...player,
+      reports: [{ ...kept, at: kept.at + 5_000, sugar: 7_000_000 }, kept],
+    });
+    expect(html).toMatch(/data-testid="battle-spoils".*?>\+12</);
+    expect(html).toContain('data-testid="battle-foe-at"');
+    expect(html).toContain('data-testid="story-next"');
+    const stronger = { ...battle, attacker: { ...battle.attacker, total: 90 } };
+    for (const other of [
+      { ...kept, at: fromFeed.at - 1 },
+      { ...kept, battle: stronger },
+      { ...kept, who: "o:13" },
+    ])
+      expect(render({ ...player, reports: [other] })).not.toContain('data-testid="battle-spoils"');
+  });
+
   it("son propre rapport s'ouvre avec le bilan du pillage qu'il a gardé (ADR 0168)", () => {
     const kept = { ...fromFeed, sugar: 12_000_000 };
     const html = render({ ...createPlayer(7, SEASON, NOW), reports: [kept] });
