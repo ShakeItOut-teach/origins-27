@@ -38,5 +38,5 @@ export function readApexArmy(value: unknown): ApexArmy | null {
   const cells = list.map(readCell);
   const hero = readHero(value);
   if (lineage === undefined || hero === undefined || cells.includes(null)) return null;
-  return { lineage, cells: cells.filter((cell) => cell !== null), hero, companion: null };
+  return { lineage, cells: cells.filter((cell) => cell !== null), hero };
 }

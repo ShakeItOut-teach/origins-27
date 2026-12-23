@@ -88,7 +88,6 @@ export const ARMY = {
     { troop: "rotifer", rank: 3, count: 120 },
   ],
   hero: { id: "heros-megalodon" },
-  companion: null,
 } as const;
 
 /** Le monde compté, vu par le joueur de la place 7. */

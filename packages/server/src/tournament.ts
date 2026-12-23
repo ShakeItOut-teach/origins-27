@@ -90,7 +90,7 @@ export type TournamentView =
        * Son armée figée, à dessiner (ADR 0116) : la sienne seulement, jamais celle d'un autre
        * (règle B-18) ; `null` s'il n'est pas APEX ou si son entrée est illisible.
        */
-      readonly army: ApexArmy | null;
+      readonly army: SentArmy | null;
       readonly meetings: readonly MeetingView[];
     };
 
@@ -151,10 +151,12 @@ function worldFame(deps: TournamentDeps, value: unknown): TournamentFame | null 
   return fame;
 }
 
+type SentArmy = ApexArmy & { readonly companion: null };
+
 /** L'armée du joueur, depuis sa propre entrée seulement. */
-function armyOf(entries: readonly TournamentEntry[], place: number): ApexArmy | null {
+function armyOf(entries: readonly TournamentEntry[], place: number): SentArmy | null {
   const mine = entries.find((entry) => entry.slot === place && entry.human);
-  return mine === undefined ? null : apexArmy(mine);
+  return mine === undefined ? null : { ...apexArmy(mine), companion: null };
 }
 
 function tournamentView(deps: TournamentDeps, data: unknown): TournamentView {

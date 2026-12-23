@@ -20,7 +20,6 @@ export interface ApexArmy {
   /** Les sortes présentes, dans l'ordre des sortes ; aucune à zéro. */
   readonly cells: readonly ArmyCell[];
   readonly hero: { readonly id: HeroId | null } | null;
-  readonly companion: null;
 }
 
 /** L'armée à dessiner, depuis l'entrée du tournoi. */
@@ -33,6 +32,5 @@ export function apexArmy(entry: TournamentEntry): ApexArmy {
       count: entry.troops[id],
     })),
     hero: entry.hero === null ? null : { id: entry.heroId ?? null },
-    companion: null,
   };
 }

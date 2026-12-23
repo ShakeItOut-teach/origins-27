@@ -56,6 +56,10 @@ version : celle-ci n'y touche pas.
    devenu inutile, est rendu. Une saison déjà close n'est pas touchée.
 7. **Les anciennes mesures restent lisibles** (C-17) : la rubrique du compagnon, son « ? » et son tuto
    gardent leur nom dans les relevés, mais ne sont plus envoyés.
+8. **La réponse du tournoi garde un champ `companion`, toujours vide** (C-16). Un site resté ouvert depuis
+   avant ce changement le lit, et sans lui ne montrerait plus aucune armée. Seul le serveur l'ajoute
+   (`packages/server/src/tournament.ts`) ; il part à la version qui suit celle-ci, quand plus aucun site
+   ouvert ne le demande.
 
 ## Choix de Claude, à confirmer par le propriétaire
 

@@ -21,14 +21,13 @@ describe("l'armée figée d'un APEX", () => {
         { troop: "guardian", rank: BALANCE.troops.guardian.rank, count: 7 },
       ],
       hero: null,
-      companion: null,
     });
     expect(TROOP_IDS.indexOf("hunter")).toBeLessThan(TROOP_IDS.indexOf("guardian"));
   });
 
   it("ne dit rien d'autre que ce qui se dessine", () => {
     const army = apexArmy(entry(4, { hero: { attack: 3, defense: 4 } }));
-    expect(Object.keys(army).sort()).toEqual(["cells", "companion", "hero", "lineage"]);
+    expect(Object.keys(army).sort()).toEqual(["cells", "hero", "lineage"]);
     const text = JSON.stringify(army);
     for (const word of [
       "attack",
@@ -60,10 +59,10 @@ describe("l'armée figée d'un APEX", () => {
     expect(apexArmy({ ...entry(kept.slot), ...older, hero: kept.hero }).hero).toEqual({ id: null });
   });
 
-  it("sans héros placé, aucun héros ; un site d'avant lit toujours son champ, vide (C-16)", () => {
+  it("sans héros placé, aucun héros", () => {
     const kept = tournamentEntry(apexPlayer());
     if (kept === null) throw new Error("pas d'entrée");
     expect(tournamentLead(apexPlayer()).unit).toBeNull();
-    expect(apexArmy(kept)).toMatchObject({ hero: null, companion: null });
+    expect(apexArmy(kept).hero).toBeNull();
   });
 });

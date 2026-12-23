@@ -77,7 +77,9 @@ async function viewAt(place: number, entrees: readonly unknown[] = ENTRIES.map(s
 describe("l'armée figée du joueur, au chemin tournoi", () => {
   it("un APEX reçoit la sienne : lignée, cellules par sorte, héros", async () => {
     const { view, logs } = await viewAt(5);
-    expect(view.army).toEqual(JSON.parse(JSON.stringify(apexArmy(ENTRIES[1] ?? BASE))));
+    expect(view.army).toMatchObject(
+      JSON.parse(JSON.stringify(apexArmy(ENTRIES[1] ?? BASE))) as object,
+    );
     expect(view.army).toEqual({
       lineage: "tyrannosaur",
       cells: [
