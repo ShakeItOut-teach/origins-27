@@ -104,10 +104,43 @@ Ce que les autres voient d'un joueur ne change pas : ni ses sorties, ni leurs ci
 (`sortieOne`, `sortieTwo`, `sortieThree`), par jour et par palier, sans nom de joueur. Le client ne
 peut pas envoyer ces noms. Les refus sont déjà comptés par leur code.
 
+## Décision, troisième partie : les écrans des trois sorties
+
+Le propriétaire a dit : « Les troupes peuvent partir ensemble » et « 3 files d'attaques ou de
+récolte ». Il n'a rien dit de l'allure des écrans. **Tout ce qui suit est un choix de Claude.**
+
+1. **Un mot : la marche.** Une récolte, une chasse ou une attaque en route s'appelle « marche »
+   quand on les compte ensemble. La carte disait déjà « Mes marches », et la règle G-34 écarte
+   « sortie » et « expédition » des textes du jeu.
+2. **Un bouton rond de la carte, « Mes marches »**, porte le compte des places prises, « 2/3 ». Il
+   n'existe pas tant qu'aucune marche n'est en cours (F-03) : il arrive avec la première. Il est
+   aussi dans l'en-tête de la carte en tableau.
+3. **Sa fiche montre une ligne par marche**, la première à rentrer en tête : la cible, si elle va
+   ou se bat, le temps avant le retour, et « Rappeler » tant que le moteur le permet. Toucher la
+   ligne ouvre la cible. La marche de la récolte automatique porte l'icône du cycle. Le bas de la
+   fiche dit combien de marches peuvent encore partir. La fiche se ferme quand tout est rentré.
+4. **Chaque départ demande à `sortieRefusal`**, et à rien d'autre : l'écran ne compte pas les places
+   (F-01). Places pleines : « la prochaine rentre dans… ». Cible déjà visée : la fiche montre la
+   marche en route et son rappel. Plus une cellule fille au nid parce que toutes sont en route : le
+   texte dit quand rentre le premier groupe, au lieu d'envoyer en produire.
+5. **Un héros parti se dit à trois endroits** : sa place dans l'onglet Héros, sa fiche, et la fiche
+   de départ d'une chasse ou d'une attaque, qui part alors sans son bonus. La force annoncée est
+   celle du moteur, déjà sans ce bonus.
+6. **Les trajets se dessinent ensemble**, un par marche. Au départ, un groupe est posé au bord de la
+   cellule, du côté de sa cible : posés au centre, trois groupes se cachaient l'un l'autre.
+7. **Frapper vise le combat qui se joue** : l'ordre nomme sa cible. Si deux chasses, ou deux
+   attaques, se battent au même moment, l'écran montre celle que rend `fightingSortie`. Si une
+   chasse et une attaque se battent ensemble, le bouton de la chasse et la bulle de l'attaque
+   restent tous les deux ; seul le bandeau de texte de l'attaque s'efface, pour ne rien recouvrir.
+8. **Le bandeau des frappes se charge à la demande**, dès qu'un groupe part au combat (F-15) : il
+   n'est pas du premier écran, et le premier chargement garde sa place sous le plafond.
+
 ## Conséquences
 
 - Trois récoltes rapportent plus qu'une : la saison va plus vite. Le propriétaire a demandé de ne
   pas mesurer avant. Les tests d'équilibre qui sortent de leur borne sont au journal d'équilibrage,
   sans qu'aucune borne ni aucun autre chiffre ait bougé.
-- L'écran n'est pas redessiné ici. Il lit `sortieViews`, `sortieSlots`, `sortieTo`, `sortieRefusal`,
-  `recallOrder` et `strikeOrder` du moteur ; un changement d'interface suit.
+- Le moteur donne à l'écran `sortieViews`, `sortieSlots`, `sortieTo`, `sortieRefusal`, `recallOrder`
+  et `strikeOrder` ; les écrans ne refont aucun de ces calculs.
+- Mettre en défense un héros parti reste accepté par le moteur : il ne défend qu'à son retour, et
+  sa place le dit.
