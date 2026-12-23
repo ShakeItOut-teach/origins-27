@@ -27,7 +27,6 @@ interface Props {
   readonly lang: Lang;
   readonly open: boolean;
   readonly anchor: RefObject<HTMLButtonElement | null>;
-  /** Combien d'objets nouveaux attendent : la pastille de l'onglet et de la rubrique. */
   readonly onFresh: (count: number) => void;
   /** Ouvre le premier coffre, comme avant : le joueur le touche lui-même. */
   readonly onOpenChest: () => void;

@@ -14,7 +14,7 @@ const GLOW =
   /radial-gradient|mask-image|drop-shadow|blur\((?!var\(--hero-unknown-blur\))|text-shadow|box-shadow/;
 const UNKNOWN_BLUR = "blur(var(--hero-unknown-blur))";
 
-describe("l'onglet Héros sans lumière qui brille (G-30)", () => {
+describe("les pages des héros sans lumière qui brille (G-30)", () => {
   it.each(FILES)("%s : ni halo, ni lueur, ni ombre", (name) => {
     const css = readSheet(`../ui/${name}`);
     expect(css).not.toMatch(GLOW);

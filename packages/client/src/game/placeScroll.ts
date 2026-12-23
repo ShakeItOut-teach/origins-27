@@ -19,7 +19,6 @@ export function placeKey(place: Place): string {
 }
 
 function isCell(key: string): boolean {
-  // La lame seule (ADR 0134) : ses rubriques d'évolution, elles, gardent leur hauteur.
   return key === "cell/" || key === "cell/slide";
 }
 

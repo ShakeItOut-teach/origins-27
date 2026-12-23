@@ -1,7 +1,3 @@
-/**
- * English texts: the Heroes tab, its chests and amber (ADR 0135, ADR 0139). No balance figure is
- * written here (rule B-24): numbers come in through the `{n}` holes.
- */
 export const enHeroes = {
   "hero.heros-ammonite.name": "Ammonite",
   "hero.heros-limule.name": "Horseshoe crab",

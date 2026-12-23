@@ -93,7 +93,7 @@ describe("l'annonce de la veille, dans le repère des événements (ADR 0141, RD
     );
   });
 
-  it("les autres jours, rien : ni repère, ni réveil", () => {
+  it("les autres jours, aucune annonce, et le repère ne s'ouvre pas de lui-même", () => {
     for (const day of [LAST - 1, LAST + 1]) {
       expect(noteOf(notes(producer(day)))).toBeNull();
     }

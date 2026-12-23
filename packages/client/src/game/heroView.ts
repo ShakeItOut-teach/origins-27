@@ -14,7 +14,6 @@ import type { Lang } from "./text";
 
 export type HeroView = "chests" | "collection";
 
-/** La gravure d'un héros, demandée seulement quand l'onglet s'ouvre (règle F-15). */
 export function heroImage(hero: HeroId): string {
   return `/heros/${hero}.webp`;
 }

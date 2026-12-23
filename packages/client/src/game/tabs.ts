@@ -50,7 +50,6 @@ export function isInner(rubric: Rubric): boolean {
   return INNER.includes(rubric);
 }
 
-/** Les rubriques ouvertes d'un onglet. Aucune : l'onglet n'existe pas. */
 export function rubricsOf<T extends Tab>(tab: T, context: TabsContext): Rubrics[T][];
 export function rubricsOf(tab: Tab, { tier, inAlliance }: TabsContext): Rubric[] {
   const map = isVisible("map", tier);
@@ -96,7 +95,6 @@ export function pageRow(tab: Tab, context: TabsContext): readonly Rubric[] {
   return row.length > 1 ? row : [];
 }
 
-/** Les onglets qui existent : ceux dont une page est ouverte. */
 export function tabsOf(context: TabsContext): Tab[] {
   return TABS.filter((tab) => rubricsOf(tab, context).length > 0);
 }

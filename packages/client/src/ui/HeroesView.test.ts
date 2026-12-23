@@ -31,7 +31,7 @@ const page = (state: PlayerState, view: HeroView): string =>
 /** Combien de fois ce morceau est écrit dans la page. */
 const count = (html: string, part: string): number => html.split(part).length - 1;
 
-describe("l'onglet Héros : l'équipe d'abord, la collection derrière ses icônes (ADR 0139)", () => {
+describe("les pages des héros : l'équipe d'abord, la collection derrière ses icônes (ADR 0139)", () => {
   it("la page d'arrivée : l'équipe avant les coffres, la porte de la collection, un seul « ? »", () => {
     const html = page(player(8), "chests");
     const door = html.indexOf('data-testid="hero-collection-door"');

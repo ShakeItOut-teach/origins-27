@@ -223,7 +223,6 @@ export function App({
   const chestsReady = (quests?.items ?? []).filter(
     (quest) => !quest.claimed && quest.progress >= quest.target,
   ).length;
-  // Une ligne de gènes à prendre : la rubrique Gènes de l'onglet Cellule le signale (ADR 0112).
   const mutationReady = show("mutationChoice") && geneRowReady(state);
 
   const tabsContext = { tier: state.tier, inAlliance: state.alliance !== null };
@@ -550,7 +549,6 @@ export function App({
           current={here.tab}
           waiting={tabsWaiting(rubricWaiting, tabsContext, state)}
           onPick={(tab) => {
-            // Un onglet mène toujours à sa page d'arrivée (ADR 0138).
             go(tab, HOMES[tab]);
           }}
           stockRef={cellTab}

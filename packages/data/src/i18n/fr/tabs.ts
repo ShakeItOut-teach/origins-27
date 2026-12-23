@@ -1,4 +1,3 @@
-/** Textes français : le jeu par onglets (ADR 0062, ADR 0134), ses six onglets et leurs pages. */
 export const frTabs = {
   "tabs.label": "Les onglets du jeu",
   "tabs.waiting": "{name}, {n} en attente",

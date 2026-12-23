@@ -1,9 +1,3 @@
-/**
- * Les raccourcis clavier sur ordinateur (QV-03, ADR 0082) : les touches 1 à 6 ouvrent les
- * onglets, Entrée touche le bouton principal de la fiche ouverte. Jamais pendant qu'on écrit,
- * jamais avec Ctrl, Alt ou Cmd (ce sont les raccourcis du navigateur). Seules les fiches qui
- * marquent leur bouton principal (`data-enter`) répondent à Entrée.
- */
 import type { ComfortGesture } from "@o27/data";
 
 export type Shortcut =

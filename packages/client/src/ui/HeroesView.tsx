@@ -27,7 +27,6 @@ interface Props {
   readonly view: HeroView;
   /** Envoie un ordre et rend ce que le moteur en a fait (les événements d'une ouverture). */
   readonly send: (order: Order) => OrderResult;
-  /** Passe à l'autre page de l'onglet. */
   readonly onView: (view: HeroView) => void;
 }
 

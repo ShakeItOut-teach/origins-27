@@ -54,7 +54,7 @@ function expectOnlyNumbers(facts: readonly Fact[]): void {
   }
 }
 
-describe("l'onglet Héros en icônes et en chiffres (G-60)", () => {
+describe("les pages des héros en icônes et en chiffres (G-60)", () => {
   for (const lang of ["fr", "en"] as const satisfies readonly Lang[]) {
     it(`${lang} : à l'écran, des chiffres ; la phrase entière pour les lecteurs d'écran`, () => {
       const { state, reveals } = opened(8);

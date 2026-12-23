@@ -14,7 +14,6 @@ import { ResearchView } from "./ResearchView";
 import type { Place } from "../game/tabs";
 import { TabPages } from "./TabPages";
 
-/** Un joueur du palier 12, sa Paroi au niveau 3. */
 function player(): PlayerState {
   const base = createPlayer(7, 0, 1000, { worldSeed: 3, slot: 4 });
   return { ...base, tier: 12, organelles: { ...base.organelles, wall: 3 } };
