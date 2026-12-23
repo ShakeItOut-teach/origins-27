@@ -44,6 +44,18 @@ export { HERO_RESEARCH };
 /** Le nom d'une recherche des héros lancée. */
 export const researchMeasure = (id: EvolutionId): string => `research:${id}`;
 
+const MEASURES: readonly string[] = [
+  "chests:earned",
+  "chests:opened",
+  ...CHEST_RANKS.map(rankMeasure),
+  "boosts:chests",
+  ...HERO_RARITIES.map(rarityMeasure),
+  "hero:placed",
+  "amber:earned",
+  "amber:spent",
+  ...HERO_RESEARCH.map(researchMeasure),
+];
+
 /** Les totaux des événements d'un ordre : ce qui se compte, et combien. */
 function totals(events: readonly GameEvent[]): Map<string, number> {
   const sums = new Map<string, number>();
@@ -64,6 +76,13 @@ function totals(events: readonly GameEvent[]): Map<string, number> {
   return sums;
 }
 
+function counted(sums: ReadonlyMap<string, number>): HeroMeasure[] {
+  return MEASURES.flatMap((measure) => {
+    const amount = sums.get(measure);
+    return amount === undefined ? [] : [{ measure, amount }];
+  });
+}
+
 /** Ce qu'un ordre accepté ajoute à la mesure des héros ; rien pour un ordre rejoué. */
 export function heroMeasures(body: unknown, reply: OrderReply): HeroMeasure[] {
   if (reply.status !== "done" || !reply.outcome.ok || reply.replayed === true) return [];
@@ -74,19 +93,5 @@ export function heroMeasures(body: unknown, reply: OrderReply): HeroMeasure[] {
   if (order?.type === "research" && HERO_RESEARCH.includes(order.evolution)) {
     sums.set(researchMeasure(order.evolution), 1);
   }
-  const names = [
-    "chests:earned",
-    "chests:opened",
-    ...CHEST_RANKS.map(rankMeasure),
-    "boosts:chests",
-    ...HERO_RARITIES.map(rarityMeasure),
-    "hero:placed",
-    "amber:earned",
-    "amber:spent",
-    ...HERO_RESEARCH.map(researchMeasure),
-  ];
-  return names.flatMap((measure) => {
-    const amount = sums.get(measure);
-    return amount === undefined ? [] : [{ measure, amount }];
-  });
+  return counted(sums);
 }
