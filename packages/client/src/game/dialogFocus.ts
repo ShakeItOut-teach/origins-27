@@ -8,6 +8,7 @@ export const FOCUSABLE = [
   "input:not([disabled])",
   "select:not([disabled])",
   "textarea:not([disabled])",
+  "summary",
   "[tabindex]",
 ]
   .map((selector) => `${selector}:not([tabindex="-1"])`)

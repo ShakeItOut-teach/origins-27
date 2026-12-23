@@ -1,0 +1,34 @@
+.foe-face {
+  position: relative;
+  flex: none;
+  border: 2px solid var(--pve);
+  border-radius: 50%;
+  color: var(--pve-text);
+}
+
+.foe-face.is-ally {
+  border-color: var(--ally);
+  color: var(--ally-text);
+}
+
+.foe-face.is-pvp {
+  border-color: var(--pvp);
+  color: var(--pvp-text);
+}
+
+.foe-face .rival-vignette,
+.foe-face .icon-prey,
+.foe-face > .line-icon {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+
+.foe-face .icon-prey,
+.foe-face > .line-icon {
+  padding: var(--space-2);
+}
+
+.foe-face .rival-vignette-plate {
+  fill: var(--night);
+}

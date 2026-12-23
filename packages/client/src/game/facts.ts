@@ -33,16 +33,12 @@ export type FactLine =
   | "strike"
   | "heroes"
   | "ally"
-  | "share"
   | "weakened"
   | "harvest"
   | "famine"
   | "turnback"
   | "approach"
-  | "clash"
-  | "homeward"
-  | "after"
-  | "table"
+  | "strong"
   // Les héros, les coffres et les recherches (G-60, lot de l'interface) : mêmes dessins partout.
   | "chest"
   | "amber"
@@ -141,16 +137,12 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   strike: "legend.strike",
   heroes: "legend.heroes",
   ally: "legend.ally",
-  share: "legend.share",
   weakened: "legend.weakened",
   harvest: "legend.harvest",
   famine: "legend.famine",
   turnback: "legend.turnback",
-  approach: "story.step.approach",
-  clash: "story.step.clash",
-  homeward: "story.step.return",
-  after: "story.step.after",
-  table: "story.detail",
+  approach: "cut.icon.out",
+  strong: "legend.strong",
   chest: "legend.chest",
   amber: "legend.amber",
   star: "legend.star",

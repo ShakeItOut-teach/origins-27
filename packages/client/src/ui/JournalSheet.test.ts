@@ -3,14 +3,10 @@ import type { Battle, PlayerState, Report } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { storyOf } from "../game/story";
-import { storyFacts } from "../game/storyText";
+import { battleFacing } from "../game/battleReport";
+import { battleWhy } from "../game/battleWhy";
 import { JournalSheet } from "./JournalSheet";
 import { StoryNext } from "./StoryNext";
-
-/** Les phrases d'une image du récit : ce qu'entend un lecteur d'écran. */
-const storyLines = (...args: Parameters<typeof storyFacts>): string[] =>
-  storyFacts(...args).map((fact) => fact.label);
 
 /** Le confort des rapports (lot 2, ADR 0082), vu à l'écran. */
 const SEASON = 1_800_000_000_000;
@@ -61,7 +57,6 @@ function render(reports: readonly Report[], full = true, seen = 0): string {
   );
 }
 
-/** Ce qui suit un récit : les gestes du lot 2 du confort (ADR 0082), sous le récit. */
 function next(shown: Report, full = true): string {
   const state: PlayerState = { ...createPlayer(7, SEASON, NOW), reports: [shown] };
   const actions = full ? { onOrder: () => true, onOpenOrganelle: noop } : {};
@@ -94,11 +89,15 @@ describe("les rapports, lot 2 du confort de jeu", () => {
   });
 
   it("le nom du rival se touche pour ne voir que ses rapports (QV-05)", () => {
-    const html = render([report("raid", { who: "o:99999", won: true })]);
-    expect(html).toContain('data-testid="journal-foe"');
+    const shown = report("raid", { who: "o:99999", won: true });
+    const state: PlayerState = { ...createPlayer(7, SEASON, NOW), reports: [shown] };
+    const props = { state, lang: "fr" as const, report: shown, onClose: noop, onFoe: noop };
+    expect(renderToStaticMarkup(createElement(StoryNext, props))).toContain(
+      'data-testid="journal-foe"',
+    );
   });
 
-  it("un combat s'ouvre en récit, depuis sa ligne (ADR 0144)", () => {
+  it("un combat s'ouvre en rapport, depuis sa ligne (ADR 0168)", () => {
     const html = render([report("raid", { who: "o:99999", won: false, battle: lost })]);
     // Le camp d'en face se dit par la forme de la carte, pas par la seule couleur de l'anneau
     // (G-57) ; plus d'icône au trait du camp (le propriétaire, 21/12/2026, D-2).
@@ -107,14 +106,21 @@ describe("les rapports, lot 2 du confort de jeu", () => {
     );
     expect(html).not.toMatch(/data-icon="(wild|rival|ally)"/);
     expect(html).toContain('data-testid="journal-battle"');
-    // Le récit dit ce qui suit le combat : la ligne reste épurée.
     expect(html).not.toContain('data-testid="journal-again"');
+  });
+
+  it("un combat d'avant, sans son détail, s'ouvre aussi ; une récolte ou un demi-tour, non", () => {
+    for (const kind of ["raid", "hunt", "defense", "leviathan", "escort"] as const)
+      expect(render([report(kind, { who: "o:12" })])).toContain('data-testid="journal-battle"');
+    for (const kind of ["harvest", "famine", "turnback", "spy"] as const)
+      expect(render([report(kind, { who: "o:12" })])).not.toContain('data-testid="journal-battle"');
   });
 
   it("une attaque perdue dit la force qui manquait et mène à la Pouponnière (QV-06)", () => {
     const shown = { ...report("raid", { who: "o:99999", won: false }), battle: lost };
     const state: PlayerState = { ...createPlayer(7, SEASON, NOW), reports: [shown] };
-    const key = storyLines("fr", state, shown, storyOf(state, shown, lost), "key").join(" ");
+    const { camps } = battleFacing("fr", state, shown);
+    const key = battleWhy("fr", state, shown, camps).gap.label;
     // Une seule tournure, et le bon chiffre : 200 − 80 + 1, car à égalité la garde tient.
     expect(key).toContain("Il vous manquait 121 de force");
     expect(next(shown)).toContain('data-testid="journal-loss-fix"');
@@ -179,7 +185,7 @@ describe("le demi-tour du rival annoncé (ADR 0105)", () => {
 });
 
 describe("l'espionnage dans les Récits (ADR 0146)", () => {
-  it("une ligne sans récit, et dessous ce que la sonde a vu ; déjoué, la sonde perdue", () => {
+  it("une ligne qui ne s'ouvre pas, et dessous ce que la sonde a vu ; déjoué, la sonde perdue", () => {
     const seen = report("spy", { who: "o:12", spy: { level: 4, defense: 18 } });
     const html = render([seen]);
     expect(html).toContain('data-kind="spy"');
@@ -193,7 +199,6 @@ describe("l'espionnage dans les Récits (ADR 0146)", () => {
     expect(html).toContain('data-testid="legend-open"');
     // La légende fermée n'est ni montrée ni calculée (F-16).
     expect(html).not.toContain('data-testid="legend"');
-    // Pas de combat : rien ne s'ouvre en images.
     expect(html).not.toContain('data-testid="journal-battle"');
     // Le filtre sur l'adversaire marche aussi depuis un espionnage.
     expect(html).toContain('data-testid="journal-foe"');

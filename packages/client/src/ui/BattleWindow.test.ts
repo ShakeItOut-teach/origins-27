@@ -6,15 +6,10 @@ import { describe, expect, it, vi } from "vitest";
 import type { BattleReport } from "../game/reportText";
 import { BattleWindow } from "./BattleWindow";
 
-// Les deux fenêtres se chargent à la demande (F-15) : ici, tout de suite, pour lire leur choix.
-vi.mock("./OnDemandViews", async () => ({
+vi.mock("./LazyBattleSheet", async () => ({
   BattleSheet: (await import("./BattleSheet")).BattleSheet,
 }));
-vi.mock("./LazyStoryReader", async () => ({
-  StoryReader: (await import("./StoryReader")).StoryReader,
-}));
 
-/** Un combat ouvert hors des Récits (ADR 0144) : raconté seulement si le joueur en garde le rapport. */
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 9 * DAY_MS;
 const noop = (): void => undefined;
@@ -63,11 +58,12 @@ function render(state: PlayerState, names?: Names): string {
 }
 
 describe("un combat ouvert hors des Récits", () => {
-  it("lu dans le fil, sans rapport du joueur : le rapport entier, jamais un récit « sans butin »", () => {
+  it("lu dans le fil, sans rapport du joueur : le même rapport, qui ne parle pas du butin qu'il ignore", () => {
     const html = render(createPlayer(7, SEASON, NOW));
     expect(html).toContain('data-testid="battle-sheet"');
-    expect(html).not.toContain("sans butin");
-    expect(html).not.toContain('data-testid="story-reader"');
+    expect(html).not.toContain('data-testid="battle-spoils"');
+    expect(html).not.toMatch(/butin/i);
+    expect(html).not.toContain('class="story-next"');
   });
 
   it("entre deux autres joueurs : leurs noms et des icônes, la phrase seulement à voix haute (G-60)", () => {
@@ -85,17 +81,10 @@ describe("un combat ouvert hors des Récits", () => {
 });
 
 describe("le combat que le joueur garde", () => {
-  it("son propre rapport s'ouvre en récit, jamais en rapport entier (ADR 0144)", () => {
-    const state = createPlayer(7, SEASON, NOW);
-    const html = render({ ...state, reports: [fromFeed] });
-    expect(html).toContain('data-testid="story-reader"');
-    expect(html).not.toContain('data-testid="battle-sheet"');
-  });
-
-  it("la barre des parts : sa part à la signature, l'autre à la teinte de son camp (G-59)", () => {
-    const html = render(createPlayer(7, SEASON, NOW));
-    const scale = /<div class="battle-scale"[^>]*>(.*?)<\/div>/.exec(html)?.[1] ?? "";
-    expect(scale).toMatch(/class="battle-scale-part is-mine" style="width:67%"/);
-    expect(scale).toMatch(/class="battle-scale-part is-pve" style="width:33%"/);
+  it("son propre rapport s'ouvre avec le bilan du pillage qu'il a gardé (ADR 0168)", () => {
+    const kept = { ...fromFeed, sugar: 12_000_000 };
+    const html = render({ ...createPlayer(7, SEASON, NOW), reports: [kept] });
+    expect(html).toContain('data-testid="battle-sheet"');
+    expect(html).toMatch(/data-testid="battle-spoils".*?>\+12</);
   });
 });

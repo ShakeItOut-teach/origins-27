@@ -128,7 +128,9 @@ describe("le détail d'un combat contre une garde affaiblie", () => {
     battle,
   };
   const page = (state: PlayerState): string =>
-    renderToStaticMarkup(createElement(BattleSheet, { state, lang: "fr", report, onClose: noop }));
+    renderToStaticMarkup(
+      createElement(BattleSheet, { state, lang: "fr", report, known: true, onClose: noop }),
+    );
 
   it("un APEX lit que les cendres l'ont affaiblie", () => {
     expect(page(land)).toContain("Affaiblie par les cendres (−30\u00A0%)");

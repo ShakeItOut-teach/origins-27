@@ -9,7 +9,7 @@ import type { Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { line, signed, troopIcon } from "./facts";
 import type { Fact } from "./facts";
-import { listText } from "./storyText";
+import { listText } from "./battleWords";
 import { fillText, formatAmount, formatAway, formatCount, translate } from "./text";
 import type { Lang } from "./text";
 

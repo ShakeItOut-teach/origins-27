@@ -1,0 +1,148 @@
+.battle-facing {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-2);
+}
+
+.battle-camp {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 4;
+  align-items: start;
+  align-content: start;
+  padding: var(--space-3) var(--space-2);
+}
+
+.battle-facing.has-heroes .battle-camp {
+  grid-row: span 5;
+}
+
+.battle-camp.is-mine {
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+
+.battle-camp-head {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  font: inherit;
+}
+
+.battle-camp-role {
+  color: var(--text-soft);
+  font-family: var(--font-caps);
+  font-size: var(--font-size-1);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.battle-camp-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--font-size-4);
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.battle-camp-name .line-icon {
+  flex: none;
+  color: var(--icon);
+}
+
+.battle-camp-force {
+  color: var(--icon);
+}
+
+.battle-camp-force .fact-text {
+  color: var(--text);
+  font-size: var(--font-size-6);
+}
+
+.battle-camp-none {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+}
+
+.battle-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.battle-hero-text {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.battle-hero-name {
+  font-weight: 600;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.battle-hero-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--font-size-2);
+}
+
+.battle-hero .hero-stars {
+  grid-column: 1 / -1;
+}
+
+.battle-troops {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.battle-troops th,
+.battle-troops td {
+  padding: var(--space-1) 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.battle-troops td {
+  padding-left: var(--space-1);
+}
+
+.battle-troops th:first-child {
+  text-align: left;
+}
+
+.battle-troops thead {
+  color: var(--icon);
+}
+
+.battle-troops td {
+  font-family: var(--font-number);
+  font-size: var(--font-size-3);
+  font-weight: 500;
+}
+
+.battle-troops td.is-spared {
+  color: var(--text-soft);
+}
+
+.battle-troops td.is-lost,
+.battle-camp-lost {
+  color: var(--coral);
+}
+
+.battle-camp-lost {
+  justify-content: flex-end;
+}
+
+.battle-troop {
+  display: inline-flex;
+  vertical-align: middle;
+}
