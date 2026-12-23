@@ -17,6 +17,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { open, sleep } = require("../video/navigateur.cjs");
+const { openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] ?? null;
@@ -42,49 +43,6 @@ const slideBox = `(() => {
   if (!found) return null;
   const { top, left, width, height } = found.getBoundingClientRect();
   return { top, left, width, height };
-})()`;
-
-/**
- * Avant chaque page : une partie neuve, puis le palier et les réglages voulus, avant le jeu.
- * Trois clés sont recopiées du client, et rien ne suit leur nom tout seul :
- * - `o27.partie-essai.v1` (`TRIAL_SAVE_KEY`, packages/client/src/game/speed.ts) : si elle
- *   change, le palier n'est plus forcé, et le contrôle du palier échoue (« palier … au lieu
- *   de … ») ;
- * - `o27.cellule-vue.v1` (`CELL_VIEW_KEY`, packages/client/src/game/slideLook.ts) : si elle
- *   change, la vue retombe sur le monde ; seule la variante « tableau » échoue (« tableShown :
- *   absent de la page ») ;
- * - `o27.langue` (`LANG_KEY`, packages/client/src/game/text.ts) : si elle change, la page
- *   prend la langue de l'appareil, et aucun contrôle ne le voit.
- */
-const prepare = `(() => {
-  const want = sessionStorage.getItem("essai-palier");
-  if (want !== null) {
-    const raw = localStorage.getItem("o27.partie-essai.v1");
-    if (raw) {
-      const state = JSON.parse(raw);
-      state.tier = Number(want);
-      if (sessionStorage.getItem("essai-riche") === "1") {
-        state.resources = { ...state.resources, sugar: 1e13, bricks: 1e13, proteins: 1e13 };
-      }
-      localStorage.setItem("o27.partie-essai.v1", JSON.stringify(state));
-    }
-    return;
-  }
-  if (sessionStorage.getItem("essai")) return;
-  localStorage.clear();
-  localStorage.setItem("o27.langue", "fr");
-  sessionStorage.setItem("essai", "1");
-})();`;
-
-/** Referme ce qui s'ouvre seul au retour (le bilan, une carte) : on veut la page dessous. */
-const closeWindows = `(() => {
-  const open = document.querySelector("dialog[open], .veil, [role=dialog]");
-  if (!open) return false;
-  const button =
-    [...open.querySelectorAll("button")].find((one) => /Continuer|Continue/.test(one.textContent)) ??
-    open.querySelector(".glyph-close, .close");
-  button?.click();
-  return true;
 })()`;
 
 /** Une note du moment de la même sorte que celle du recrutement, si le jeu n'en montre aucune. */
@@ -129,7 +87,6 @@ const measure = `(() => {
     return part === null ? null : part.top >= 0 && part.bottom <= floor + 0.5;
   };
   return {
-    tier: main?.dataset.tier,
     scroll: [root.scrollHeight, root.clientHeight],
     mainScroll: [main.scrollHeight, main.clientHeight],
     notes: notes.length,
@@ -159,25 +116,15 @@ function expected(tier, variant) {
 async function oneCase(browser, [width, height], tier, variant) {
   const page = await browser.page({ width, height, scale: 2, mobile: width < 768 });
   try {
-    await page.before(prepare);
-    await page.goto(`${BASE}/?vitesse=60`);
-    await sleep(2500);
-    for (const id of ["arrival-descend", "arrival-skip", "opening-start"]) {
-      await page.tap(`[data-testid="${id}"]`);
-      await sleep(500);
-    }
-    await sleep(600);
-    await page.evaluate(`(() => {
-      sessionStorage.setItem("essai-palier", "${String(tier)}");
-      sessionStorage.setItem("essai-riche", "${variant === "riche" ? "1" : "0"}");
-      localStorage.setItem("o27.cellule-vue.v1", "${variant === "tableau" ? "table" : "world"}");
-    })()`);
-    await page.goto(`${BASE}/`);
-    await sleep(3000);
-    for (let round = 0; round < 4; round++) {
-      if (!(await page.evaluate(closeWindows))) break;
-      await sleep(400);
-    }
+    await openTrial(page, {
+      base: BASE,
+      tier,
+      change:
+        variant === "riche"
+          ? "state.resources = { ...state.resources, sugar: 1e13, bricks: 1e13, proteins: 1e13 };"
+          : "",
+      local: { "o27.cellule-vue.v1": variant === "tableau" ? "table" : "world" },
+    });
     const note = await page.evaluate(ensureNote);
     await sleep(400);
     let legendTapped = true;
@@ -203,9 +150,7 @@ async function oneCase(browser, [width, height], tier, variant) {
     const seen = await page.evaluate(measure);
     const name = `${String(width)}x${String(height)}-palier${String(tier)}-${variant}`;
     if (OUT !== null) fs.writeFileSync(path.join(OUT, `${name}.jpg`), await page.shot(88));
-    const failures = [];
-    if (seen.tier !== String(tier))
-      failures.push(`palier ${String(seen.tier)} au lieu de ${String(tier)}`);
+    const failures = await tierProblems(page, tier);
     if (seen.scroll[0] > seen.scroll[1])
       failures.push(`la page défile (${seen.scroll.join(" / ")})`);
     if (seen.mainScroll[0] > seen.mainScroll[1])

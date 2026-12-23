@@ -1,6 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId, TextKey } from "@o27/data";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -12,10 +12,10 @@ import {
   NucleusMenuContext,
   NucleusMenuShown,
   menuEntries,
-  useSlidePanel,
   menuTrigger,
 } from "../game/nucleusMenu";
-import type { MenuEntry, OpenMenu } from "../game/nucleusMenu";
+import type { MenuEntry, OpenMenu, SlidePanel } from "../game/nucleusMenu";
+import { useKeptOpen } from "../game/keptOpen";
 import { ARRANGE_OPENS_WITH, TABLE_OPENS_WITH, cellParts, tipPending } from "../game/slideLook";
 import { cellSlots } from "../game/cellSlots";
 import { AimedSlot } from "../game/aimedSlot";
@@ -67,11 +67,11 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
   const [view, setView] = useCellView();
   const [look, saveLook] = useSlideLook();
   const [tip, markTip] = useSlideTip();
-  const [menu, setMenu] = useState<HTMLElement | null>(null);
+  const [menu, setMenu] = useKeptOpen<HTMLElement>(shown);
   const entries = menuEntries(state.tier, view);
   const parts = cellParts(shown, isVisible(TABLE_OPENS_WITH, state.tier), view);
   // La lame quittée, son réglage se ferme pour de bon (G-18).
-  const [panel, setPanel] = useSlidePanel(parts.slide);
+  const [panel, setPanel] = useKeptOpen<SlidePanel>(parts.slide);
   // Le menu ouvert est compté une fois (règle C-17), et l'astuce de l'appui long l'apprend.
   const openMenu: OpenMenu | null =
     shown && entries.length > 0

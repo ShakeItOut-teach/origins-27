@@ -399,7 +399,7 @@ geste et de l'écrire dans la charte comme une règle. » :
       actif sous elle : un toucher hors de la fiche et de la lame (le prochain pas, le « ? »,
       l'en-tête, un onglet) la ferme d'abord, et rien ne s'ouvre par-dessus elle (G-18 ;
       `game/dialogFocus.ts`, `holdDialog`) ; la lame quittée, le réglage se ferme pour de bon et ne
-      revient pas seul (`game/nucleusMenu.ts`, `keptPanel`, `useSlidePanel`). Ce n'est pas une
+      revient pas seul (`game/keptOpen.ts`, `useKeptOpen`). Ce n'est pas une
       réponse du propriétaire : c'est l'exception que F-12 nomme désormais, la fiche non modale.
       Chargée à la demande, la fiche ne montre pas d'attente dans la page, et sa panne s'affiche
       elle aussi en fiche, sans croix (décision 18) ; sa fermeture, par Échap ou par un toucher

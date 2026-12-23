@@ -246,6 +246,7 @@
   /* L'océan de la Carte, qui prend tout l'écran (ui/OceanCut.css) : sous les onglets. Il fait
      son propre empilement : les couches `--layer-cut-*` ne comptent qu'à l'intérieur. */
   --layer-ocean: 6;
+  --layer-menu: 8;
   /* Dans l'océan, du fond vers le joueur : l'eau d'un événement, le chemin d'une sortie
      (ui/CutTrips.css), les cibles, votre cellule et les cartes posées, les marques (lieu montré)
      avec le groupe et le minuteur d'une sortie, la règle et le nom des bandes, les outils

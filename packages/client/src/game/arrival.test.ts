@@ -14,7 +14,7 @@ import {
   stepGesture,
 } from "./arrival";
 import { TABS_MET_KEY, TABS_TOLD_KEY } from "./tabsMet";
-import { birthDepth, depthText, descentStops, goalFacts } from "./arrivalScreen";
+import { depthText, descentStops, goalFacts } from "./arrivalScreen";
 
 const fresh = createPlayer(1, 1_800_000_000_000, 1_800_000_000_000, { worldSeed: 10, slot: 4 });
 
@@ -45,7 +45,7 @@ describe("la descente, par paliers (G-29)", () => {
     expect(stops[0]?.depth).toBe(BALANCE.ocean.shoreDepth);
     expect(stops[0]?.zone).toBe(BALANCE.ocean.zones.length);
     expect(stops.at(-1)?.zone).toBe(0);
-    expect(birthDepth()).toBe(BALANCE.ocean.zones[0]?.depth);
+    expect(stops.at(-1)?.depth).toBe(BALANCE.ocean.zones[0]?.depth);
     const depths = stops.map((stop) => stop.depth);
     expect(depths).toEqual([...depths].sort((a, b) => a - b));
   });

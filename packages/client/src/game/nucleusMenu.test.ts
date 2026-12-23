@@ -3,9 +3,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { NucleusMenu } from "../ui/NucleusMenu";
+import { keptOpen } from "./keptOpen";
 import {
   MENU_GESTURES,
-  keptPanel,
   menuChoice,
   menuEntries,
   menuKey,
@@ -172,9 +172,9 @@ describe("ce que fait chaque entrée choisie", () => {
 describe("un réglage de la lame ouvert (G-18)", () => {
   it("il reste ouvert sur la lame montrée, et se ferme pour de bon ailleurs : il ne revient pas seul", () => {
     for (const panel of ["colors", "stain"] as const) {
-      expect(keptPanel(panel, true)).toBe(panel);
-      expect(keptPanel(panel, false)).toBeNull();
+      expect(keptOpen(panel, true)).toBe(panel);
+      expect(keptOpen(panel, false)).toBeNull();
     }
-    expect(keptPanel(null, true)).toBeNull();
+    expect(keptOpen(null, true)).toBeNull();
   });
 });

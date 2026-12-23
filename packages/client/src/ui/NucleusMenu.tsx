@@ -1,5 +1,6 @@
 import type { TextKey } from "@o27/data";
 import type { MenuEntry } from "../game/nucleusMenu";
+import { refocus } from "../game/refocus";
 import { translate } from "../game/text";
 import { MARK_SELECTORS } from "../game/tutorialMarks";
 import type { Lang } from "../game/text";
@@ -39,21 +40,6 @@ const FOCUS_AFTER: Partial<Readonly<Record<MenuEntry, string>>> = {
  */
 const SHEET_FOCUS: ReadonlySet<MenuEntry> = new Set(["colors", "stain"]);
 
-/** Le plus d'images qu'on attend la vue choisie (le tableau se charge à la demande). */
-const FOCUS_TRIES = 60;
-
-/**
- * Rend le focus au noyau qui a ouvert le menu, ou à celui de la vue choisie dès qu'elle est posée :
- * le tableau, chargé à la demande, peut arriver quelques images plus tard.
- */
-function refocus(after: string | undefined, anchor: HTMLElement, tries = FOCUS_TRIES): void {
-  requestAnimationFrame(() => {
-    const target = after === undefined ? anchor : document.querySelector(after);
-    if (target instanceof HTMLElement) target.focus();
-    else if (tries > 1) refocus(after, anchor, tries - 1);
-  });
-}
-
 /**
  * Le petit menu du noyau (ADR 0150, 0151) : un panneau de la nuit posé sous le noyau, des entrées
  * en lignes séparées d'un filet. Il se ferme en touchant ailleurs, avec Échap ou Tab, ou par une
@@ -76,7 +62,7 @@ export function NucleusMenu({ lang, entries, anchor, onChoose, onClose }: Props)
         content: translate(lang, LABELS[entry]),
         onClick: () => {
           onChoose(entry);
-          if (!SHEET_FOCUS.has(entry)) refocus(FOCUS_AFTER[entry], anchor);
+          if (!SHEET_FOCUS.has(entry)) refocus(FOCUS_AFTER[entry] ?? anchor);
         },
       }))}
     />

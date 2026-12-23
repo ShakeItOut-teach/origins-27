@@ -5,6 +5,7 @@
  * rien : la fenêtre s'ouvre de nouveau, ou on oublie simplement d'écrire.
  */
 import type { Gesture, Order } from "@o27/data";
+import { noteGesture } from "./gestures";
 
 type Shelf = Pick<Storage, "getItem" | "setItem">;
 
@@ -80,4 +81,8 @@ export function deviceShelf(): Shelf | null {
   } catch {
     return null;
   }
+}
+
+export function noticeDevice(): NoticeDevice {
+  return { storage: deviceShelf(), note: noteGesture };
 }
