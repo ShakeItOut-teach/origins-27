@@ -99,7 +99,7 @@ La liste des gestes vit dans `packages/data/src/gestures.ts`, lue par le serveur
 ## Conséquences
 
 - L'essentiel tient sans défiler à 375 × 667 : l'armée, le nombre, le prix et le bouton. Avec une
-  file ou plus de six cases, les deux boutons du bas demandent de défiler.
+  file, une famine annoncée ou plus de six cases, les deux boutons du bas demandent de défiler.
 - Le moteur, les ordres, les prix et la sauvegarde ne changent pas.
 - L'ouverture du clavier est essayée dans un navigateur d'ordinateur qui imite un téléphone, avec un
   clavier simulé. Elle reste à vérifier sur un iPhone et un Android réels.
