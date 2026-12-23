@@ -205,11 +205,12 @@ function eventsItem(props: Props): RailItem | null {
   const { t } = props;
   const note = eventsNote(props.state, props.lang);
   if (note === null) return null;
+  const name = t(isVisible("calendar", props.state.tier) ? "rub.calendar" : "rail.events");
   return {
     id: "events",
     gesture: "railEvents",
-    label: t("rail.events"),
-    voice: t("rail.events"),
+    label: name,
+    voice: name,
     ...(note.wake ? { wake: "reserveEnd" } : {}),
     icon: <LineIcon name="events" />,
     body: (leave) => <EventsBody reserveEnd={note.reserveEnd} props={leaving(props, leave)} />,

@@ -111,6 +111,13 @@ describe("le calendrier et les événements, par le repère du haut (ADR 0172)",
     const html = renderToStaticMarkup(createElement(ScreenNotes, notes(at(6))));
     expect(html).toContain('data-testid="rail-events"');
     expect(opened(notes(at(6)))).toMatch(/data-testid="season-next"[^>]*><strong>Calendrier</);
+    const nameOf = (state: PlayerState): string | undefined =>
+      /data-testid="rail-events" aria-label="([^"]*)"/.exec(
+        renderToStaticMarkup(createElement(ScreenNotes, notes(state))),
+      )?.[1];
+    expect(nameOf(at(6))).toBe("Calendrier");
+    expect(nameOf(producer(LAST))).toBe(translate("fr", "rail.events"));
+    expect(nameOf(producer(LAST))).not.toBe("Calendrier");
   });
 
   it("les événements ont leur bouton dès qu'ils sont ouverts, pas avant", () => {
