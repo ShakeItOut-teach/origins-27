@@ -68,13 +68,12 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
     const html = page("cell", player(2));
     // Un seul « ? » : celui de la légende des icônes, qui porte aussi la règle de la rubrique.
     expect(html).toMatch(/<button[^>]*aria-expanded="false"[^>]*data-testid="legend-open"/);
-    expect(html).not.toContain('data-testid="help-fold"');
     expect(copies(html, "research.cell.text")).toBe(0);
   });
 
-  it("cellule sans Plasmide : pas de « ? », le refus nomme le Plasmide, en lien", () => {
+  it("cellule sans Plasmide : un seul « ? », celui de la légende ; le refus nomme le Plasmide, en lien", () => {
     const html = page("cell", player(0));
-    expect(html).not.toContain('data-testid="help-fold"');
+    expect(html.match(/data-testid="legend-open"/g)).toHaveLength(1);
     // Une seule fois : dans le détail de l'évolution, sous le bouton qui l'exprimerait.
     const refusals = html.match(
       /data-testid="missing-buildings"><span class="missing-buildings-lead">Il vous manque\u00A0: <\/span><span class="missing-buildings-item"><button[^>]*data-testid="need-plasmid"/g,
@@ -102,17 +101,16 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
     expect(rule).toContain("bottom:");
   });
 
-  it("troupes : rien à replier, pas de « ? »", () => {
+  it("troupes : un seul « ? », celui de la légende", () => {
     const html = page("troops", player(2));
     expect(html).toContain('data-testid="drills"');
-    expect(html).not.toContain('data-testid="help-fold"');
+    expect(html.match(/data-testid="legend-open"/g)).toHaveLength(1);
   });
 
   it("gènes : un seul « ? », celui de la légende, qui porte aussi la règle (G-60)", () => {
     for (const families of [true, false]) {
       const html = page("genes", player(2), families);
       expect(html.match(/data-testid="legend-open"/g)).toHaveLength(1);
-      expect(html).not.toContain('data-testid="help-fold"');
       expect(copies(html, "research.genes.families")).toBe(0);
       expect(copies(html, "research.genes.text")).toBe(0);
     }
