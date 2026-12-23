@@ -14,7 +14,7 @@ export const enBuildings = {
     "A folded network of membranes near the nucleus, where the cell puts its proteins together.",
   "organelle.symbiosome.name": "Symbiosome",
   "organelle.symbiosome.role":
-    "The heroes’ home: they live here from the start. Every level makes your attacks stronger, through the hero placed on attack.",
+    "The heroes’ home: they live here from the start. Every level makes your attacks stronger, through the hero placed on attack, until your heroes reach their highest share of the army.",
   "building.heroesLink": "Your heroes and their chests",
   "organelle.junctions.name": "Junctions",
   "organelle.junctions.role":

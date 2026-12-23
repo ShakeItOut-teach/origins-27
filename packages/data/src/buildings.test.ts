@@ -127,6 +127,12 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     expect(accepted({})).toBe(true);
   });
 
+  it("le Symbiosome dit la limite de la part des héros", () => {
+    expect(fr["organelle.symbiosome.role"]).toContain("leur part la plus haute dans l’armée");
+    expect(en["organelle.symbiosome.role"]).toContain("their highest share of the army");
+    for (const texts of [fr, en]) expect(texts["organelle.symbiosome.role"]).not.toMatch(/\d/);
+  });
+
   it("chaque bâtiment a son nom et son rôle ; ceux dont le nom savant change, leur mot du lexique", () => {
     for (const id of ["plasmid", "reticulum", "symbiosome", "junctions"] as const) {
       expect(fr[`organelle.${id}.name`].length).toBeGreaterThan(0);
