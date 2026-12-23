@@ -238,6 +238,8 @@ export const GESTURES = [
   ...ARRIVAL_GESTURES,
 ] as const;
 export type Gesture = (typeof GESTURES)[number];
+export const SORTIE_GESTURES = ["sortieOne", "sortieTwo", "sortieThree"] as const;
+export type SortieGesture = (typeof SORTIE_GESTURES)[number];
 /**
  * Au plus, pour un geste, entre deux visites : un compte plus grand serait abîmé ou inventé.
  * La base le vérifie aussi (entre 1 et 1000).

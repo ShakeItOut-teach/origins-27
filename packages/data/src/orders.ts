@@ -23,6 +23,9 @@ import { PIGMENT_IDS } from "./pigments";
 import { PartySchema } from "./party";
 
 const RIVAL_ID = /^(r:-?\d{1,6}:-?\d{1,6}|o:\d{1,4})$/;
+const TRIP_ID =
+  /^(-?\d{1,6}:-?\d{1,6}|d:-?\d{1,4}:-?\d{1,4}:\d{1,9}|v:-?\d{1,4}:-?\d{1,4}:\d{1,9}:\d)$/;
+const QUARRY_ID = /^(h:-?\d{1,6}:-?\d{1,6}|[pe]:-?\d{1,4}:-?\d{1,4}:\d{1,9})$/;
 const DEPOSIT_ID = /^(d:-?\d{1,4}:-?\d{1,4}:\d{1,9}|v:-?\d{1,4}:-?\d{1,4}:\d{1,9}:\d)$/;
 
 /** Le plus grand nombre de cellules filles qu'un ordre accepte : la borne refuse l'absurde. */
@@ -40,7 +43,10 @@ export const OrderSchema = z.discriminatedUnion("type", [
     type: z.literal("sendExpedition"),
     place: z.string().regex(/^-?\d{1,6}:-?\d{1,6}$/),
   }),
-  z.strictObject({ type: z.literal("cancelExpedition") }),
+  z.strictObject({
+    type: z.literal("cancelExpedition"),
+    target: z.string().regex(TRIP_ID).optional(),
+  }),
   z.strictObject({
     type: z.literal("trainTroop"),
     troop: z.enum(TROOP_IDS),
@@ -53,8 +59,8 @@ export const OrderSchema = z.discriminatedUnion("type", [
     prey: z.string().regex(/^h:-?\d{1,6}:-?\d{1,6}$/),
     party: PartySchema,
   }),
-  z.strictObject({ type: z.literal("strikeHunt") }),
-  z.strictObject({ type: z.literal("cancelHunt") }),
+  z.strictObject({ type: z.literal("strikeHunt"), target: z.string().regex(QUARRY_ID).optional() }),
+  z.strictObject({ type: z.literal("cancelHunt"), target: z.string().regex(QUARRY_ID).optional() }),
   /** Ancien achat d'un tirage : refusé depuis la grille (ADR 0112), lu pour un vieux site. */
   z.strictObject({ type: z.literal("buyMutation") }),
   /**
@@ -77,7 +83,7 @@ export const OrderSchema = z.discriminatedUnion("type", [
     rival: z.string().regex(RIVAL_ID),
     party: PartySchema,
   }),
-  z.strictObject({ type: z.literal("strikeRaid") }),
+  z.strictObject({ type: z.literal("strikeRaid"), target: z.string().regex(RIVAL_ID).optional() }),
   /**
    * Envoyer des cellules filles défendre un allié humain attaqué : l'attaque (son numéro dans la
    * file du serveur) et la place de l'allié dans l'océan.
@@ -88,7 +94,7 @@ export const OrderSchema = z.discriminatedUnion("type", [
     slot: z.number().int().min(0).max(9999),
     party: PartySchema,
   }),
-  z.strictObject({ type: z.literal("cancelRaid") }),
+  z.strictObject({ type: z.literal("cancelRaid"), target: z.string().regex(RIVAL_ID).optional() }),
   /** Exprimer le niveau suivant d'une évolution, dans le Noyau. */
   z.strictObject({ type: z.literal("research"), evolution: z.enum(EVOLUTION_IDS) }),
   /** Passer en mode absent : une longue protection, que la première attaque envoyée fait tomber. */

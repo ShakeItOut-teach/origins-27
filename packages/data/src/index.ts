@@ -45,8 +45,14 @@ export { ARRIVAL_GESTURES, ARRIVAL_PACES, ARRIVAL_STEPS } from "./arrival";
 export type { ArrivalPace, ArrivalStep } from "./arrival";
 export { PIGMENT_GESTURES, PIGMENT_HUES, PIGMENT_IDS, PigmentHuesSchema } from "./pigments";
 export type { PigmentId } from "./pigments";
-export { GESTURE_KEEP_DAYS, GESTURE_MAX, GESTURES, GestureCountSchema } from "./gestures";
-export type { Gesture, Gestures } from "./gestures";
+export {
+  GESTURE_KEEP_DAYS,
+  GESTURE_MAX,
+  GESTURES,
+  GestureCountSchema,
+  SORTIE_GESTURES,
+} from "./gestures";
+export type { Gesture, Gestures, SortieGesture } from "./gestures";
 export { SOUND_DEFAULTS, SOUND_EARLY_CUT_MS, SOUND_GESTURES } from "./sound";
 export { UPDATE_GESTURES, UPDATES } from "./updates";
 export type { UpdateId } from "./updates";
