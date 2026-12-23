@@ -1,4 +1,4 @@
-import { MICRO, createPlayer, geneRowOffer } from "@o27/core";
+import { MICRO, createPlayer, geneRowOffer, modifierPercent } from "@o27/core";
 import type { GeneRowOffer, PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { GeneFamily, MutationId } from "@o27/data";
@@ -42,6 +42,16 @@ function player(change: Partial<PlayerState> = {}): PlayerState {
 const secondRow = (): PlayerState => player({ tier: 8, mutations: ["swiftCilia", "thickWall"] });
 const thirdRow = (): PlayerState =>
   player({ tier: 11, mutations: ["swiftCilia", "thickWall", "thrift", "harpoon"] });
+
+const SURVIVING = { fury: 0, guard: 0, survival: 8, haste: 0 };
+const MOBILITY: readonly MutationId[] = ["swiftCilia", "quickDivision", "flagellum"];
+
+function led(base: PlayerState): PlayerState {
+  const hero = { level: 1, stars: 0, absorbed: 0 };
+  const owned = { "heros-mosasaure": hero, "heros-coelacanthe": hero };
+  const slots = { offense: "heros-mosasaure", defense: "heros-coelacanthe" } as const;
+  return { ...base, heroes: { ...base.heroes, owned, ...slots } };
+}
 
 interface Marked {
   readonly "data-testid"?: string;
@@ -302,6 +312,20 @@ describe("le détail d'un gène", () => {
     );
   });
 
+  it("le Flagelle dit qu'il épargne des cellules filles au combat, plus rien des trajets", () => {
+    const fr = detail("flagellum", { state: thirdRow() });
+    expect(fr).toContain('aria-label="Pertes au combat −15\u00A0%"');
+    expect(fr).toContain(
+      "Vous perdez moins de cellules filles au combat, à la chasse comme en attaque et en défense.",
+    );
+    expect(fr).not.toMatch(/trajet/i);
+    const en = detail("flagellum", { state: thirdRow(), lang: "en" });
+    expect(en).toContain(
+      "You lose fewer daughter cells in combat, whether hunting, attacking or defending.",
+    );
+    expect(en).not.toMatch(/trip|travel/i);
+  });
+
   it("une baisse garde son signe", () => {
     expect(detail("thrift", { state: secondRow() })).toContain("−10 %");
   });
@@ -317,24 +341,56 @@ describe("le détail d'un gène", () => {
     expect(detail("digestivePouch", { state: taken })).toContain("+25 %");
   });
 
-  it("au plancher des trajets, le détail du Flagelle dit qu'il n'apporte rien de plus", () => {
-    const at = (level: number): string => {
+  it("au plancher d'une statistique, le détail d'un gène dit qu'il n'apporte rien de plus", () => {
+    const at = (frenzy: number): string => {
       const base = thirdRow();
-      const organelles = { ...base.organelles, nucleus: level, cilia: level };
-      return detail("flagellum", { state: { ...base, organelles } });
+      const organelles = { ...base.organelles, nucleus: 20 };
+      const evolutions = { ...base.evolutions, frenzy };
+      return detail("swarming", { state: { ...base, organelles, evolutions } });
     };
-    expect(at(16)).toContain("Plancher atteint\u00A0: ce gène n’apporte rien de plus");
-    expect(at(15)).toContain("−71 % → −75 %");
+    expect(at(20)).toContain("Plancher atteint\u00A0: ce gène n’apporte rien de plus");
+    expect(at(15)).toContain("−73 % → −75 %");
     expect(at(15)).not.toContain("Plancher atteint");
-    expect(at(5)).not.toContain("gene-floor");
+    expect(at(11)).not.toContain("gene-floor");
+  });
+
+  it("le Flagelle épargne toujours des cellules ; coupé par le plancher, son détail dit le total", () => {
+    const base = thirdRow();
+    const organelles = { ...base.organelles, nucleus: 20 };
+    const alone = { ...base, organelles, drills: SURVIVING };
+    expect(detail("flagellum", { state: alone })).not.toContain("gene-floor");
+    const full = detail("flagellum", { state: led(alone) });
+    expect(full).toContain("−71 % → −75 %");
+    expect(full).not.toContain("Plancher atteint");
+  });
+
+  it("sans héros, la lignée Mobilité donne les 10 % de sa fiche, à chaque niveau de Survie", () => {
+    const base = player({ tier: 11, mutations: [...MOBILITY] });
+    const organelles = { ...base.organelles, nucleus: 20 };
+    const promised = /10[ \u00A0]% de pertes en moins au combat/u;
+    expect(detail("flagellum", { state: base, families: true })).toMatch(promised);
+    for (let survival = 0; survival <= BALANCE.drills.maxLevel; survival++) {
+      const opened = { ...base, organelles, drills: { ...SURVIVING, survival } };
+      const without = { ...opened, mutations: ["flagellum" as const] };
+      const kept = (state: PlayerState): number => 100 + modifierPercent(state, "losses");
+      expect(
+        Math.abs(kept(opened) - kept(without) * 0.9),
+        `Survie ${String(survival)}`,
+      ).toBeLessThan(1);
+      expect(kept(opened)).toBeGreaterThan(100 + BALANCE.modifierFloorPercent);
+    }
   });
 
   it("un gène pris ou écarté ne parle pas du plancher", () => {
     const base = thirdRow();
-    const organelles = { ...base.organelles, nucleus: 20, cilia: 20 };
-    const taken = { ...base, organelles, mutations: [...base.mutations, "voracity", "swarming"] };
+    const organelles = { ...base.organelles, nucleus: 20 };
+    const mutations: MutationId[] = [...base.mutations, "voracity", "swarming"];
+    const taken = led({ ...base, organelles, mutations, drills: SURVIVING });
     for (const id of ["swarming", "flagellum"] as const) {
-      expect(detail(id, { state: taken as PlayerState })).not.toContain("gene-floor");
+      const again = { ...taken, mutations: [...mutations, id] };
+      const stat = BALANCE.mutations[id].stat;
+      expect(modifierPercent(again, stat), id).toBe(BALANCE.modifierFloorPercent);
+      expect(detail(id, { state: taken }), id).not.toContain("gene-floor");
     }
   });
 
@@ -342,16 +398,17 @@ describe("le détail d'un gène", () => {
     const genes: readonly (readonly [MutationId, GeneFamily])[] = [
       ["fastMetabolism", "metabolism"],
       ["digestivePouch", "predation"],
+      ["swiftCilia", "mobility"],
     ];
     try {
       for (const science of [false, true]) {
         setScience(science);
         for (const lang of ["fr", "en"] as const) {
           for (const [id, family] of genes) {
-            const n = formatCount(BALANCE.lineages[family].percent, lang);
+            const n = formatCount(Math.abs(BALANCE.lineages[family].percent), lang);
             const html = detail(id, { lang, families: true });
             const line = html.slice(html.indexOf("family-line"));
-            expect(line, `${lang} ${id}`).toMatch(new RegExp(`${n}[ \u00A0]?%`));
+            expect(line, `${lang} ${id}`).toMatch(new RegExp(`[^−-]${n}[ \u00A0]?%`));
             expect(line).not.toMatch(/cinquième|fifth/);
           }
         }

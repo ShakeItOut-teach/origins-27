@@ -302,7 +302,6 @@ export function troopsOwned(state: PlayerState): number {
   return total;
 }
 
-/** Les pertes une fois comptés les pouvoirs qui épargnent des cellules (recherche militaire). */
 export function spared(
   state: PlayerState,
   losses: Readonly<Record<TroopId, number>>,

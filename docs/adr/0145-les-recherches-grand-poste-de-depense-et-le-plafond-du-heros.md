@@ -458,7 +458,8 @@ recommandation chacune (texte entier des treize questions : ADR 0152). Sa répon
   rejeté : tous les niveaux devenaient moins chers, le joueur présent finissait au jour 20 et
   quatre tests des robots échouaient (`human.test.ts`). Le plafond est un choix de Claude.
 - **6** : **les durées se multiplient comme l'entretien** (`COMPOUNDED` dans
-  `packages/core/src/stats.ts` : entretien, chantiers, naissances, trajets). Chaque source retire
+  `packages/core/src/stats.ts` : entretien, chantiers, naissances, trajets ; les pertes au combat
+  aussi depuis l'ADR 0165). Chaque source retire
   son pourcentage de ce qui reste : −30 % puis −30 % font −51 %, et non plus −60 %. Le plancher
   de −75 % reste le filet. La part du héros de mouvement entre dans le même produit. Le calcul
   est exact (entiers longs), sans tri, arrondi au plus proche. Tests :

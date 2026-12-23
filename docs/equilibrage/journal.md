@@ -4729,6 +4729,110 @@ près ; une part qui ne tombait pas juste ne change pas.
 La fiche de Courant porteur dit le plancher quand cette part en centièmes est déjà à −90 % ou en
 dessous, et non plus quand le pour cent entier ne bouge pas.
 
+## 2026-12-23 — Le Flagelle et la lignée Mobilité : des pertes en moins (ADR 0165)
+
+Décision du propriétaire, 23/12/2026 : « Oui on peut faire la solution A. Mais de 15 et 10%
+respectivement » (question citée mot pour mot dans l'ADR 0165).
+
+**Intention.** Un joueur qui prend le Flagelle au jour 17 y gagne quelque chose : il perd moins de
+cellules filles. Les robots, qui prennent d'autres gènes, finissent aux mêmes dates.
+
+**Changement.** `mutations.flagellum` : `travelTime` −20 → `losses` −15. `lineages.mobility` :
+`travelTime` −25 → `losses` −10. Rien d'autre.
+
+**Mesure 1 : les robots tels qu'ils sont.** Saisons entières, mondes 27, 11 et 22 (graines 7, 1
+et 2), dix connexions par jour. Avant et après sont identiques : aucun robot ne prend ces gènes.
+
+| Rythme              | Tout au rang 20 | APEX            | Puissance finale            |
+| ------------------- | --------------- | --------------- | --------------------------- |
+| présent, 2 attaques | J22 · J22 · J22 | J23 · J23 · J23 | 114 807 · 188 715 · 180 142 |
+| pilleur, 6 attaques | J23 · J23 · J22 | J24 · J24 · J24 | 203 827 · 256 035 · 251 180 |
+
+**Mesure 2 : un présent qui prend la lignée Mobilité** (Métabolisme rapide et Cils vifs, Économe et
+Division rapide, Voracité et Flagelle), dans les huit mondes de `packages/bots/mondes`. « Sans
+effet » : le Flagelle et la lignée à zéro.
+
+| Mesure                               | Avant       | Sans effet  | Après       |
+| ------------------------------------ | ----------- | ----------- | ----------- |
+| puissance finale, médiane            | 193 875     | 193 875     | 198 513     |
+| cellules filles à la maison, médiane | 2 701       | 2 701       | 2 764       |
+| mondes où tout est au rang 20        | 7 sur 8     | 7 sur 8     | 6 sur 8     |
+| mondes où il devient APEX            | 5 sur 8     | 5 sur 8     | 5 sur 8     |
+| pertes au combat à la fin            | −38 à −53 % | −38 à −53 % | −63 à −75 % |
+
+L'ancien effet valait exactement zéro : les huit saisons sont les mêmes, au point près, avec lui et
+sans rien.
+
+**Mesure 3 : les cellules filles perdues du jour 17 à la fin**, sorties et défenses, avec la lignée
+Mobilité (le pilleur : Poche digestive et Cils vifs, Division rapide et Harpons, Essaimage et
+Flagelle).
+
+| Rythme              | Monde 27      | Monde 11  | Monde 22    |
+| ------------------- | ------------- | --------- | ----------- |
+| présent, 2 attaques | 1 653 → 1 046 | 863 → 455 | 1 091 → 739 |
+| pilleur, 6 attaques | 1 671 → 1 046 | 997 → 503 | 1 346 → 907 |
+
+**Ce que cela dit.** Le gène épargne un tiers à la moitié des morts, mais un robot perd peu de
+cellules (une à quatre sur mille envoyées, il choisit des combats sûrs) : il en garde quelques
+centaines sur deux à trois mille. Il vaut surtout pour qui se bat à forces proches, contre d'autres
+joueurs. Choisir la Mobilité au lieu des gènes d'économie fait toujours finir le présent aux jours
+24 à 27, ou jamais, au lieu du jour 22, et manquer l'APEX dans trois mondes sur huit : c'était déjà
+le cas avant (stratégie dominante de l'économie, point ouvert de l'ADR 0112).
+
+**Ce qui va dans l'autre sens.** Avec la lignée Mobilité et 2 attaques par jour, sur neuf mondes (les
+huit de la mesure 2 et le monde 27), le tout au rang 20 vient plus tard ou plus du tout dans quatre
+(22 : J24 → J26 ; 27 : J25 → J27 ; 66 : J26 → jamais ; 77 : J27 → jamais), plus tôt dans deux
+(33 : jamais → J26 ; 44 : J26 → J25), et ne bouge pas dans trois. Le monde 27 y perd l'APEX (J26 →
+jamais), avec plus de puissance à la fin (107 275 → 178 890). La cause n'est pas établie : plus de
+survivantes à nourrir, ou une saison qui prend un autre cours après le premier combat différent.
+
+**Le cumul** touche le plancher de −75 % avec la Survie : tableau et question ouverte dans
+l'ADR 0165.
+
+## 2026-12-23 — Les réductions de pertes se multiplient (ADR 0165)
+
+Décision du propriétaire, 23/12/2026 : « Validé pour le combat et les pertes. Ok 3 boutons » (la
+question citée mot pour mot et les chiffres montrés sont dans l'ADR 0165).
+
+**Intention.** « −15 % de pertes » veut dire 15 % de morts en moins, quoi que le joueur ait déjà, et
+chaque niveau de Survie épargne encore des cellules filles.
+
+**Changement.** `losses` rejoint `COMPOUNDED` (`packages/core/src/stats.ts`), avec l'entretien et les
+durées. Aucun chiffre d'équilibrage ne bouge ; le plancher de −75 % reste.
+
+**Ce que cela fait à un joueur** (Noyau 20, sans héros, sur 100 troupes perdues sans aucune réduction) :
+
+| Ce qu'il a                        | Restent, avant | Restent, après |
+| --------------------------------- | -------------: | -------------: |
+| Noyau seul                        |             62 |             62 |
+| Noyau, Flagelle                   |             47 |             53 |
+| Noyau, Flagelle, lignée           |             37 |             47 |
+| Noyau, Survie 8                   |             25 |             37 |
+| Noyau, Survie 8, Flagelle, lignée |             25 |             28 |
+
+**Mesure.** Saisons entières, dix connexions par jour, neuf mondes (27 et les huit de
+`packages/bots/mondes`), addition puis multiplication. « Lignée » : les gènes de la mesure 3 de
+l'entrée précédente. Troupes perdues sur la saison, sorties et défenses. Mesuré
+avant la fusion 9a8aafe5 de `prochaine-version` (le rapport de combat), qui ne change aucun chiffre
+d'équilibrage. La fusion suivante apporte les trois sorties et leurs réglages : voir plus bas « Les
+pertes multipliées et les trois sorties, ensemble ».
+
+| Médiane des neuf mondes               | Tout au rang 20 | APEX               | Puissance finale  | Troupes perdues | Pertes à la fin           |
+| ------------------------------------- | --------------- | ------------------ | ----------------- | --------------- | ------------------------- |
+| gènes des robots, présent, 2 attaques | J22 → J22       | J24 → J24          | 197 162 → 197 162 | 2 008 → 2 011   | −40 à −55 % → −40 à −49 % |
+| gènes des robots, pilleur, 6 attaques | J23 → J23       | J24 → J24          | 251 180 → 251 180 | 3 164 → 3 164   | −40 à −55 % → −40 à −49 % |
+| lignée, présent, 2 attaques           | J26 → J27       | 5 → 4 mondes sur 9 | 198 490 → 198 725 | 1 758 → 1 953   | −63 à −75 % → −53 à −60 % |
+| lignée, pilleur, 6 attaques           | J23 → J23       | J24 → J24          | 232 127 → 230 030 | 2 357 → 2 602   | −65 à −75 % → −54 à −61 % |
+
+**Ce que cela dit.** Sans la lignée, six mondes sur neuf sont identiques au point près : le Noyau y
+est la seule réduction. Les trois autres (11, 55 et 88) ont aussi un héros de pertes : le rang 20 et
+l'APEX y bougent d'un jour au plus. Avec la lignée, un dixième de troupes perdues en plus.
+
+**Ce que cela ne dit pas.** Aucun robot n'apprend la Survie : ses niveaux ne sont vérifiés que par le
+calcul (`packages/core/src/genes.test.ts`). Un présent avec la lignée finit toujours tard : deux
+mondes puis un seul où le rang 20 n'est jamais atteint, cinq mondes puis quatre où il devient APEX.
+C'est la même instabilité d'un monde à l'autre que dans l'entrée précédente.
+
 ## 2026-12-23 — La file des bâtiments dès le palier 1
 
 **Intention :** demande du propriétaire (ADR 0161). Le joueur enchaîne ses premiers bâtiments sans
@@ -4981,6 +5085,28 @@ le pire monde du joueur calme. Une armée plus grosse ou plus petite en fin de s
 Le plafond de ce joueur est vérifié dans le monde des tests (`packages/bots/src/tournoi.test.ts`, rouge à
 1000 : 25,18 %), pas dans les huit autres.
 
+## 2026-12-23 — Les pertes multipliées et les trois sorties, ensemble
+
+**Intention :** les deux changements se rencontrent pour la première fois. Vérifier les bornes des huit
+mondes. Aucun chiffre du jeu ne change.
+
+**Mesure** (graines 1 à 8, le même code, l'addition puis la multiplication des pertes) :
+
+| Mesure                                | Addition                           | Multiplication                         |
+| ------------------------------------- | ---------------------------------- | -------------------------------------- |
+| Tout au rang 20, présent              | 23, 24, 24, 23, 23, 23, 23, 24     | 23, 24, 24, 23, 24, 23, 23, 23         |
+| Tout au rang 20, grand pilleur        | 23, 23, 22, 23, 23, 24, 23, 22     | 24, 23, 22, 23, 24, 24, 23, 22         |
+| Tout au rang 20, ne pille jamais      | 25, 26, 25, 27, 25, jamais, 27, 27 | 26, 26, 25, 27, **24**, jamais, 27, 26 |
+| Puissance finale, présent, médiane    | 203 729                            | 203 729                                |
+| Puissance du pilleur sur le récolteur | 154,0 %                            | 156,2 %                                |
+| Unité du héros seule, grand pilleur   | 5,38 %                             | 5,38 %                                 |
+| Unité et bonus du héros, présent      | 15,1 %                             | 15,2 %                                 |
+
+**Une borne casse :** dans le monde de graine 5, celui qui ne pille jamais a tout au rang 20 au jour 24.
+La borne est le jour 25 au plus tôt, et après le grand pilleur, qui y finit aussi au jour 24
+(`packages/bots/mondes/equilibre.test.ts`). Avec l'addition, ce monde donnait 25 et 23, juste sur la
+borne. Les vingt-neuf autres tests passent. La borne n'est pas touchée : la suite est à décider.
+
 ## 2026-12-23 — Le compagnon retiré, le héros à sa place (ADR 0170)
 
 **Intention :** retirer le compagnon sans déplacer la fin de la saison (« Garde le jour 23 »), et donner
@@ -5007,8 +5133,8 @@ sa place au tournoi au héros du joueur, dans les mêmes bornes.
 | Quatre visites  | 22 ; 21, 22, 22, 22, 21, 22, 23, 22     | 22 ; 22, 22, 22, 22, 21, 22, 23, 22            |
 | Ne pille jamais | 27 ; 25, 26, 25, 27, 25, jamais, 27, 27 | 26 ; jamais, 25, jamais, 26, 26, jamais ×2, 27 |
 
-« Avant » est la dernière mesure de ce journal (trois sorties, 23/12/2026). La médiane du présent reste
-au jour 23. Un monde sur huit finit au jour 25, le plus que la borne permet.
+« Avant » est la colonne « Après » de l'entrée T1-23 (trois sorties, 23/12/2026), avec l'addition des
+pertes. La médiane du présent reste au jour 23. Un monde sur huit finit au jour 25, le plus que la borne permet.
 
 **Les héros au tournoi** (médiane des huit mondes, puis le plus bas et le plus haut). « Bonus et unité »
 compte les deux héros en place, sans l'APEX : c'est la règle du propriétaire. Le premier plafond ne
@@ -5035,7 +5161,40 @@ rencontres chez le grand pilleur.
 **À surveiller :** en fin de saison, les bonus des héros dépassent déjà leur plafond chez tous les robots
 (95 à 152 % pour un plafond de 64 à 86 %) : le Symbiosome n'ajoute alors plus rien en attaque. Au tournoi,
 au même plafond, monter le héros d'attaque ou sa maison déplace un peu d'attaque vers la garde, à force
-égale. Le joueur qui ne pille jamais n'a pas tout au rang 20 dans quatre mondes sur huit, contre un puis
-trois aux deux mesures d'avant : il ne peut alors pas devenir APEX. La part de ce changement et celle du
+égale. Le joueur qui ne pille jamais n'a pas tout au rang 20 dans quatre mondes sur huit, contre un
+après T1-23 et trois avant : il ne peut alors pas devenir APEX. La part de ce changement et celle du
 bruit ne sont pas séparées, et aucune borne ne l'exige (ADR 0145, décision 2). Le monde 88
 (graine 8) est au jour 25 pour le présent : un second monde à cette date ferait échouer la borne.
+
+## 2026-12-23 — Les pertes multipliées, avec les trois sorties et sans le compagnon (T4-1)
+
+**Intention :** savoir si la borne cassée deux entrées plus haut (celui qui ne pille jamais, jour 24 dans
+le monde de graine 5) l'est encore une fois le compagnon retiré. Aucun chiffre du jeu ni aucune borne ne
+change.
+
+**Mesure** (`pnpm test:mondes`, graines 1 à 8, le même code, l'addition puis la multiplication des
+pertes) : les trente tests passent dans les deux cas.
+
+| Mesure                                | Borne            | Addition                                  | Multiplication                            |
+| ------------------------------------- | ---------------- | ----------------------------------------- | ----------------------------------------- |
+| Tout au rang 20, présent              | 22 à 24, un à 25 | 23, 23, 24, 22, 24, 23, 23, 25            | 23, 23, 24, 22, 22, 23, 23, 24            |
+| Tout au rang 20, grand pilleur        | 21 à 24          | 22, 24, 24, 22, 24, 24, 23, 24            | 22, 24, 24, 22, 24, 24, 23, 22            |
+| Tout au rang 20, quatre visites       | 19 à 23          | 22, 22, 22, 22, 21, 22, 23, 22            | 21, 22, 22, 22, 21, 23, 23, 22            |
+| Tout au rang 20, ne pille jamais      | 25 ou après      | jamais, 25, jamais, 26, 26, jamais ×2, 27 | jamais, 25, jamais, 26, **26**, jamais ×3 |
+| Puissance finale, présent, médiane    | aucune           | 188 841                                   | 188 841                                   |
+| Puissance du pilleur sur le récolteur | plus de 125 %    | 165,7 %                                   | 166,0 %                                   |
+| Unité du héros seule, grand pilleur   | 5 % ou plus      | 5,42 %                                    | 5,61 %                                    |
+| Unité et bonus du héros, présent      | 10 à 25 %        | 24,89 %                                   | 24,93 %                                   |
+
+**La borne tient :** dans le monde de graine 5, celui qui ne pille jamais finit au jour 26, le grand
+pilleur au jour 24. Aucun monde n'a plus le présent au jour 25.
+
+**À surveiller :**
+
+- la marge est mince : celui qui ne pille jamais finit au jour 25 dans le monde de graine 2, juste sur
+  la borne, et le grand pilleur au jour 24, sa limite, dans quatre mondes sur huit ;
+- la borne ne regarde que les fins trop tôt. Celui qui ne pille jamais n'a pas tout au rang 20 dans cinq
+  mondes sur huit, contre quatre avec l'addition, et ne devient APEX que dans trois mondes, avec l'une
+  comme avec l'autre ;
+- d'un monde à l'autre, les dates bougent d'un ou deux jours dans les deux sens : ces écarts ne se
+  séparent pas du bruit.
