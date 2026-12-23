@@ -6,13 +6,15 @@ import { PARTIES, partyLevel } from "./hatchParty";
 import type { Reveal } from "./heroReveal";
 import { rarityOf } from "./heroView";
 import { onReducedMotionChange, reducedMotion } from "./motion";
+import { restMs } from "./revealTiming";
 import { askCue } from "./soundAsk";
 import { revealCue } from "./soundCues";
 import { tokenMs } from "./tokens";
 
 export function showMs(reveal: Reveal): number {
   const level = partyLevel(reveal, rarityOf(reveal.hero));
-  return tokenMs(level === null ? "--dur-chest" : PARTIES[level].duration);
+  const party = level === null ? 0 : tokenMs(PARTIES[level].duration);
+  return Math.max(party, restMs(reveal));
 }
 
 export function cueMs(reveal: Reveal): number {

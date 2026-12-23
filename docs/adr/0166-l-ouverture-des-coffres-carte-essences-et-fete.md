@@ -52,8 +52,10 @@ une ligne de chiffres les séparait.
    | Mythique   | 6 s   | la capsule tremble encore, le plancton de tout l'écran se rassemble vers elle ; la carte sort, la bête traverse derrière elle ; sept rangs, quatre méduses, les teintes de la signature |
 
 7. **Elle ne retient jamais le joueur.** « Ouvrir le suivant » est là dès l'ouverture. Toucher
-   n'importe où pose tout de suite l'image finale ; toucher encore passe à la suite. À la suite, un
-   coffre d'essences tient 2,4 s, vibration comprise, contre 3 s avant ; une fête se joue en entier.
+   n'importe où pose tout de suite l'image finale ; toucher encore passe à la suite. Sans
+   toucher, elle ne se pose qu'une fois le dernier mouvement fini : la jauge, la dernière essence, le
+   dernier gain. À la suite, un coffre d'essences tient 2,7 s, 2,85 s à dix essences, vibration
+   comprise, contre 3 s avant ; une fête se joue en entier.
    « Ouvrir le suivant » fait vibrer la capsule d'après sans second toucher.
 8. **« Réduire les animations »** donne la même image finale, couronne comprise, sans mouvement.
 9. **À voix haute** : une zone `role="status"` est dans la page avant l'ouverture. Elle dit « Héros
@@ -108,7 +110,8 @@ Sa réponse, mot pour mot : « Ça me convient ».
 **Écrit dans la question, donc accepté :**
 
 - **La durée (G-55)** : la fête va de 1,8 à 6 s à partir du Peu commun, au lieu de 1,2 s au plus.
-  Des essences sont posées 1,3 s après le toucher, vibration comprise : moins que les 2 s annoncées.
+  Des essences sont posées 1,6 s après le toucher, 1,75 s quand il y en a dix, vibration comprise :
+  sous les 2 s annoncées.
 - **Le plein écran (G-17)** : la scène couvre le voile. Toucher à côté n'y ferme donc plus, mais fait
   avancer ; cette conséquence n'était pas écrite dans la question. La croix et Échap ferment toujours.
 - **Le mot « essences »** (décision 10).

@@ -118,8 +118,8 @@
   border: var(--line);
   border-radius: var(--radius-pill);
   background: var(--panel);
-  animation: loot-out var(--dur-chest) var(--ease-natural)
-    calc(var(--dur-press) * var(--loot-order)) both;
+  animation: loot-out var(--dur-chest) var(--ease-natural) calc(var(--dur-press) * var(--loot-lag))
+    both;
 }
 
 .reveal-card,

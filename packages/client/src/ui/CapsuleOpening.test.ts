@@ -59,8 +59,8 @@ describe("un héros débloqué ne se confond pas avec des essences (ADR 0166)", 
   });
 
   it("les accélérateurs et le rang sortent aussi, seulement une fois ouvert", () => {
-    expect(count(scene(revealFor("rare", "cells")), "--loot-order")).toBe(2);
-    expect(scene(revealFor("rare", "cells"), { moment: "shaking" })).not.toContain("--loot-order");
+    expect(count(scene(revealFor("rare", "cells")), "--loot-lag")).toBe(2);
+    expect(scene(revealFor("rare", "cells"), { moment: "shaking" })).not.toContain("--loot-lag");
   });
 });
 

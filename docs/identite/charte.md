@@ -957,7 +957,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   essences (ADR 0166 ; le film accepté par le propriétaire le 23/12/2026 en montrait cinq). — _Machine, à construire (propriétés animées) ; Gardien._
 - **G-55 — Toujours moins d'une seconde** pour un retour (la victoire seule va à 1,2 s), et il ne
   bloque jamais le geste suivant. Seule exception : la fête d'un héros débloqué, de 1,2 à 6 s selon sa
-  rareté, qu'un toucher passe à tout moment (propriétaire, 23/12/2026, « Ça me convient », ADR 0166). — _Machine, à construire (les jetons de durée)._
+  rareté, qu'un toucher passe à tout moment, et des essences, posées en 2 s au plus, vibration comprise
+  (propriétaire, 23/12/2026, « Ça me convient », ADR 0166). — _Machine, à construire (les jetons de durée)._
 
 ### Accessibilité
 

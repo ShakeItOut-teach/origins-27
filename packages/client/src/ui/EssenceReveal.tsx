@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { cellsFact, heroGainFact } from "../game/heroFacts";
 import type { Reveal } from "../game/heroReveal";
 import { heroImage, heroName, rarityName, rarityOf } from "../game/heroView";
+import { lagOf } from "../game/revealTiming";
 import { essencePlaces, revealWord } from "../game/revealWords";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
@@ -30,7 +31,7 @@ export function EssenceReveal({ reveal, lang }: { readonly reveal: Reveal; reado
             className="essence"
             data-testid="essence"
             style={
-              { "--essence-x": x, "--essence-y": y, "--essence-order": index } as CSSProperties
+              { "--essence-x": x, "--essence-y": y, "--essence-lag": lagOf(index) } as CSSProperties
             }
           >
             <PlanktonMark figure="essence" rarity={rarity} />

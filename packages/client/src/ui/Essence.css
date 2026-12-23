@@ -60,7 +60,7 @@
   height: var(--essence-size);
   --essence-size: 46px;
   animation: essence-out var(--dur-chest) var(--ease-natural)
-    calc(var(--dur-press) * var(--essence-order) / 2) both;
+    calc(var(--dur-press) * var(--essence-lag)) both;
 }
 
 .essence canvas {
