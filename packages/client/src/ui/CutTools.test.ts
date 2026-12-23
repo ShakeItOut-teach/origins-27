@@ -80,7 +80,14 @@ describe("le « ? » de la carte (règle du propriétaire du 20/12/2026)", () =>
     expect(html).not.toContain(">Légende<");
   });
 
-  it("il ne nomme que ce qui est débloqué (F-03) : l'objectif, la terre ferme, avec l'océan", () => {
+  it("il ne nomme que ce qui est débloqué (F-03) : la chasse, puis l'océan", () => {
+    const first = namesAt(ICON_NAMES, 3).map((entry) => entry.icon);
+    for (const icon of ["cell", "slide", "route", "harvest"]) expect(first).not.toContain(icon);
+    const before = namesAt(ICON_NAMES, 5).map((entry) => entry.icon);
+    for (const icon of ["cell", "slide"]) expect(before).not.toContain(icon);
+    for (const icon of ["route", "harvest"]) expect(before).toContain(icon);
+    const known = namesAt(ICON_NAMES, 9).map((entry) => entry.icon);
+    for (const icon of ["cell", "slide", "route", "harvest"]) expect(known).toContain(icon);
     const later = ["spy", "goto", "deposit", "layers", "zoomIn"] as const;
     const drop = namesAt(ICON_NAMES, 4).map((entry) => entry.icon);
     for (const icon of later) {

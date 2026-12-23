@@ -119,8 +119,8 @@ export const enMap = {
   "label.movePick": "Pick a spot in the ocean",
   "label.moveText":
     "A slow trip, paid when you leave: it cannot be cancelled. Your cell stays where it is until it arrives. Not while an attack is heading for you.",
-  "label.moveTrip": "{n} cells · {d} · arrives at {t}",
-  "label.moveTripOne": "1 cell · {d} · arrives at {t}",
+  "label.moveTrip": "{n} spots · {d} · arrives at {t}",
+  "label.moveTripOne": "1 spot · {d} · arrives at {t}",
   "label.moveArrives": "Arrives at {t}",
   "label.richWaters": "Rich waters",
   "label.richWatersText":

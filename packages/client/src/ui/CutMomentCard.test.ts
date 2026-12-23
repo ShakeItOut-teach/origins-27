@@ -9,6 +9,27 @@ import { state } from "./mapView.fixture";
 
 const noop = (): void => undefined;
 
+describe("l'océan annoncé", () => {
+  it("la terre ferme est au centre de la carte, comme dans la vue qui s'ouvre", () => {
+    for (const [lang, center, top] of [
+      ["fr", "au centre de la carte, la terre ferme", "tout en haut"],
+      ["en", "at the centre of the map, dry land", "at the very top"],
+    ] as const) {
+      const html = renderToStaticMarkup(
+        createElement(CutMomentCard, {
+          state,
+          lang,
+          moment: { type: "ocean" },
+          onClose: noop,
+          onHome: noop,
+        }),
+      );
+      expect(html).toContain(center);
+      expect(html).not.toContain(top);
+    }
+  });
+});
+
 describe("la remontée mise en scène", () => {
   it("la zone nommée, sa richesse et sa garde en icônes, deux boutons ronds, une croix", () => {
     const html = renderToStaticMarkup(

@@ -9,7 +9,6 @@ export { restingMs } from "./expeditions";
 export { higherDeposits, reachableDeposits } from "./gather";
 export { devourRefusal, levelUpRefusal } from "./heroes";
 export { plannedLosses } from "./hunt";
-export { richWaterSpots } from "./moves";
 export { leviathanRefusal } from "./leviathan";
 export { zoneFacts } from "./ocean";
 export {

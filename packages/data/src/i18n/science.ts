@@ -32,8 +32,8 @@ export const frScience = {
   "loss.text": "La vacuole était pleine. Améliorez la Vacuole pour tout garder.",
   "quest.tapSugar": "Récoltez {n} ATP en touchant la cellule",
   "quest.upgradeStore": "Améliorez la Vacuole",
-  "quest.bricksFromMap": "Rapportez {n} lipides de la goutte",
-  "quest.sugarFromMap": "Rapportez {n} ATP de la goutte",
+  "quest.bricksFromMap": "Récoltez {n} lipides sur la carte",
+  "quest.sugarFromMap": "Récoltez {n} ATP sur la carte",
   "label.upkeepText":
     "Chaque cellule fille consomme de l’ATP. Si la vacuole tombe à zéro, les cellules en trop meurent de faim.",
   "state.starving": "Vous dépensez plus d’ATP que vous n’en produisez.",
@@ -109,8 +109,8 @@ export const enScience = {
   "loss.text": "The vacuole was full. Upgrade the Vacuole to keep everything.",
   "quest.tapSugar": "Gather {n} ATP by tapping the cell",
   "quest.upgradeStore": "Upgrade the Vacuole",
-  "quest.bricksFromMap": "Bring back {n} lipids from the drop",
-  "quest.sugarFromMap": "Bring back {n} ATP from the drop",
+  "quest.bricksFromMap": "Harvest {n} lipids on the map",
+  "quest.sugarFromMap": "Harvest {n} ATP on the map",
   "label.upkeepText":
     "Each daughter cell uses up ATP. If the vacuole drops to zero, the cells you cannot feed starve.",
   "state.starving": "You are spending more ATP than you make.",

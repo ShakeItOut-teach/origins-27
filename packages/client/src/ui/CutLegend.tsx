@@ -11,6 +11,7 @@ import type { CutIconName } from "../game/cutIcons";
 import { noteGesture } from "../game/gestures";
 import { mapLayers, shownCount, toggleLayer } from "../game/mapFilter";
 import type { MapFilter, MapLayer } from "../game/mapFilter";
+import { axisLabel } from "../game/coords";
 import { translate, fillText } from "../game/text";
 import { useLegend } from "../game/useLegend";
 import type { Lang } from "../game/text";
@@ -111,7 +112,7 @@ export function CutLegend(props: Props) {
             ))}
             {ocean && (
               <li className="cut-legend-ruler">
-                <b aria-hidden="true">10</b>
+                <b aria-hidden="true">{axisLabel(lang, "x", 10)}</b>
                 {t("map.ruler")}
               </li>
             )}

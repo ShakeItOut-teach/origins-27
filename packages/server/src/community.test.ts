@@ -73,6 +73,18 @@ describe("ce que le serveur note d'une visite", () => {
     }
   });
 
+  it("les gestes de la carte d'avant sont encore comptés", () => {
+    const state = player(3);
+    const gestures = {
+      cutMenu: 1,
+      cutMenuTable: 2,
+      cutMenuCut: 3,
+      cutMenuMove: 4,
+      cutPickCell: 5,
+    };
+    expect(describeVisit(ALICE, state, state.now, { info, gestures }).gestures).toEqual(gestures);
+  });
+
   it("les gestes comptés par l'appareil : un geste connu et un compte entier sont gardés", () => {
     const state = player(3);
     expect(

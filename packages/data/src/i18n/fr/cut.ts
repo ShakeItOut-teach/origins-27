@@ -56,7 +56,7 @@ export const frCut = {
   "cut.ocean": "L’océan s’ouvre",
   "cut.oceanTitle": "La goutte devient l’océan",
   "cut.oceanText":
-    "Au-dessus de vous, d’autres zones, d’autres rivaux, et tout en haut la terre ferme.",
+    "Plus près de la surface, d’autres zones, d’autres rivaux, et au centre de la carte, la terre ferme.",
   "cut.icon.attack": "Votre attaque",
   "cut.icon.guard": "Sa garde",
   "cut.icon.out": "À l’aller",
@@ -89,7 +89,13 @@ export const frCut = {
   "map.drop": "La goutte autour de votre cellule",
   "map.ocean": "L’océan vu d’en haut",
   "map.toMap": "Revenir à la carte",
-  "map.ruler": "Au bord, les coordonnées, en cases depuis la terre ferme",
+  "map.ruler":
+    "Au bord, les cases à l’est (E), à l’ouest (O), au nord (N) ou au sud (S) du centre de la terre ferme",
+  "gesture.cutMenu": "Carte\u00A0: menu ouvert",
+  "gesture.cutMenuTable": "Menu de la carte\u00A0: le tableau",
+  "gesture.cutMenuCut": "Menu de la carte\u00A0: la coupe",
+  "gesture.cutMenuMove": "Menu de la carte\u00A0: déménager",
+  "gesture.cutPickCell": "Carte\u00A0: une case choisie sur l’eau",
   "gesture.mapTable": "Carte\u00A0: le tableau ouvert",
   "gesture.mapPickCell": "Carte\u00A0: une case touchée sur l’eau",
 } as const;

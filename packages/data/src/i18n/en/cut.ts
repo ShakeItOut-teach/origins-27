@@ -52,7 +52,8 @@ export const enCut = {
   "cut.ascentCell": "See my cell",
   "cut.ocean": "The ocean opens",
   "cut.oceanTitle": "The drop becomes the ocean",
-  "cut.oceanText": "Above you, other zones, other rivals, and at the very top, dry land.",
+  "cut.oceanText":
+    "Closer to the surface, other zones, other rivals, and at the centre of the map, dry land.",
   "cut.icon.attack": "Your attack",
   "cut.icon.guard": "Its guard",
   "cut.icon.out": "On the way",
@@ -85,7 +86,13 @@ export const enCut = {
   "map.drop": "The drop around your cell",
   "map.ocean": "The ocean from above",
   "map.toMap": "Back to the map",
-  "map.ruler": "On the edge, coordinates, in cells from dry land",
+  "map.ruler":
+    "On the edge, spots east (E), west (W), north (N) or south (S) of the centre of dry land",
+  "gesture.cutMenu": "Map: menu opened",
+  "gesture.cutMenuTable": "Map menu: the table",
+  "gesture.cutMenuCut": "Map menu: the cut",
+  "gesture.cutMenuMove": "Map menu: move",
+  "gesture.cutPickCell": "Map: a spot picked on the water",
   "gesture.mapTable": "Map: table opened",
-  "gesture.mapPickCell": "Map: a cell of water tapped",
+  "gesture.mapPickCell": "Map: a spot tapped on the water",
 } as const;

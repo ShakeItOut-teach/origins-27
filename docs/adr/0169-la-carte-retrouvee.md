@@ -1,7 +1,8 @@
 # ADR 0169 — La carte retrouvée : la goutte, puis l'océan vu d'en haut
 
 Date : 2026-12-23 · État : accepté. Remplace, dans l'ADR 0143, les points 1, 2, 7 (la carte du seuil), 8 (le menu), 10, 11, 16
-et 17. Reprend le fonctionnement des ADR 0063, 0090, 0091 et 0130. Change la charte v3 :
+et 17, et, en partie, les points 6 (où s'écrit le temps, `ui/MapTrips.tsx`), 13 (le menu, « Aller à »,
+la place du « ? », les cartes du seuil) et 15 (les gestes du menu). Reprend le fonctionnement des ADR 0063, 0090, 0091 et 0130. Change la charte v3 :
 G-05, G-19, G-27, G-29 et la partie « La carte ».
 
 ## Ce que le propriétaire a dit
@@ -161,7 +162,10 @@ cible calculée. PixiJS ne revient pas : la carte reste chargée à la demande.
 `game/cutMemory.ts`, `game/cutMenu.ts`, `game/cutScene.ts`, `game/cutSeeThrough.ts`,
 `game/cutZoom.ts`, `game/useCut.ts`, `game/useCutCamera.ts`, `game/useCutView.ts`,
 `game/useWaterHold.ts`, leurs styles, leurs textes et leurs tests. La clé `o27.coupe.v1` n'est plus
-lue. Les gestes mesurés `cutMenu…` et `cutPickCell` deviennent `mapTable` et `mapPickCell`. La clé
+lue. « Déménager vers les eaux riches » part avec le menu : on touche une case de ces eaux, peintes et
+nommées. La carte compte désormais `mapTable` et `mapPickCell` ; `cutMenu`, `cutMenuTable`,
+`cutMenuCut`, `cutMenuMove` et `cutPickCell` restent dans la liste et gardent leur nom, pour les
+sites encore ouverts et les totaux déjà comptés (C-16). La clé
 `o27.carte.v1` ne retient que la zone et l'ouverture de l'océan, pour leurs moments.
 
 ## Aucune règle de jeu ne change

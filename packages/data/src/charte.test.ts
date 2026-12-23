@@ -305,4 +305,14 @@ describe("G-34 : les mots du jeu dans les tâches et la carte", () => {
     expect(BANNED_FR.test("Ramenez 4 récoltes. Chantiers à terminer : 2.")).toBe(false);
     expect(BANNED_EN.test("Bring back 4 harvests. Worksites to finish: 2.")).toBe(false);
   });
+
+  it("aucune quête, aucun but de tuto ne parle de la goutte", () => {
+    const found = ALL.flatMap(([set, texts]) =>
+      Object.entries(texts)
+        .filter(([key]) => /^(quest|tuto)\./.test(key))
+        .filter(([, text]) => text !== undefined && /\b(goutte|drop)\b/i.test(text))
+        .map(([key]) => `${set}:${key}`),
+    );
+    expect(found).toEqual([]);
+  });
 });

@@ -1,4 +1,5 @@
 import { createElement } from "react";
+import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { SHOW_ALL } from "../game/mapFilter";
@@ -20,6 +21,8 @@ vi.mock("../game/useLegend", () => ({
 function lines(html: string): string[] {
   return [...html.matchAll(/<li[^>]*>(.*?)<\/li>/g)].map((found) => found[1] ?? "");
 }
+
+type Props = ComponentProps<typeof CutLegend>;
 
 describe("le « ? » de la carte", () => {
   const sides = ["Le monde", "Les espèces humaines", "Vos alliés"];
@@ -47,6 +50,19 @@ describe("le « ? » de la carte", () => {
         expect(line).not.toContain("data-icon=");
       }
     }
+  });
+
+  it("les coordonnées s'y lisent avec leur lettre, et les quatre directions sont nommées", () => {
+    const ruler = (lang: "fr" | "en", view: number): string => {
+      const { props } = views[view] ?? {};
+      const html = renderToStaticMarkup(createElement(CutLegend, { ...props, lang } as Props));
+      return /<li class="cut-legend-ruler">(.*?)<\/li>/.exec(html)?.[1] ?? "";
+    };
+    expect(ruler("fr", 1)).toMatch(
+      />10 E<.*\(E\).*\(O\).*\(N\).*\(S\) du centre de la terre ferme/,
+    );
+    expect(ruler("en", 1)).toMatch(/>10 E<.*spots.*\(E\).*\(W\).*\(N\).*\(S\) of the centre of/);
+    expect(ruler("fr", 0)).toBe("");
   });
 
   it("sur la carte, le tableau et « Aller à » y sont des boutons, leur nom écrit, dit une seule fois", () => {
