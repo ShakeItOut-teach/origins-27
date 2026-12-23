@@ -167,6 +167,32 @@ describe("ses deux tailles, et ce qui prend sa place", () => {
     expect(html()).not.toContain("/\u00A036");
   });
 
+  it("en ligne : ce qui suit le nom s'écrit à côté de lui, et le nombre dit sa largeur", () => {
+    const line = html({ size: "line", children: "×2", value: 24 });
+    expect(line).toMatch(/troop-slider-title"><strong[^>]*>[^<]*<\/strong>×2<\/span>/);
+    expect(line).toContain("--digits:2");
+    expect(html({ size: "line", value: 1340, max: 2000 })).toContain("--digits:4");
+  });
+
+  it("en ligne : une troupe à zéro se dit au dessin, une troupe qui part non", () => {
+    expect(html({ size: "line", min: 0, value: 0 })).toContain('data-none=""');
+    expect(html({ size: "line", min: 0, value: 1 })).not.toContain("data-none");
+  });
+
+  it("hors d'un formulaire, Entrée garde le nombre écrit et ferme le clavier, sans rien envoyer", () => {
+    const blur = vi.fn();
+    const press = (key: string, form: unknown): void => {
+      part("slider-field", { size: "line" }).onKeyDown?.({ key, currentTarget: { form, blur } });
+    };
+    press("1", null);
+    press("Enter", {});
+    expect(blur).not.toHaveBeenCalled();
+    press("Enter", null);
+    expect(blur).toHaveBeenCalledOnce();
+    expect(html({ size: "line" })).toContain('enterKeyHint="done"');
+    expect(html()).toContain('enterKeyHint="go"');
+  });
+
   it("un refus prend la place du curseur et de « Max » ; le nombre ne se change plus", () => {
     const refused = html({ instead: "Il manque", value: 1, max: 0 });
     expect(refused).toContain("Il manque");

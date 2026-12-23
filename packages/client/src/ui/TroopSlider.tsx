@@ -43,22 +43,37 @@ export function TroopSlider(props: Props) {
   const said = formatCount(value, lang);
   const text = typing ? draft.text : String(value);
   const locked = instead !== undefined;
-  return (
-    <div className={`troop-slider is-${size}`} role="group" aria-label={name}>
-      <span className="troop-slider-figure">
-        <TroopIcon id={troop} size={32} alive={props.alive ?? "still"} />
-      </span>
+  const line = size === "line";
+  const title = (
+    <>
       <strong className="troop-slider-name" data-long={name.length > 15 ? "" : undefined}>
         {name}
       </strong>
       {props.children}
-      <span className="troop-slider-value" data-long={text.length > 4 ? "" : undefined}>
+    </>
+  );
+  return (
+    <div
+      className={`troop-slider is-${size}`}
+      role="group"
+      aria-label={name}
+      data-none={line && value === 0 ? "" : undefined}
+    >
+      <span className="troop-slider-figure">
+        <TroopIcon id={troop} size={32} alive={props.alive ?? "still"} />
+      </span>
+      {line ? <span className="troop-slider-title">{title}</span> : title}
+      <label
+        className="troop-slider-value"
+        data-long={text.length > 4 ? "" : undefined}
+        style={{ "--digits": Math.max(1, text.length) } as CSSProperties}
+      >
         <input
           ref={props.fieldRef}
           className="troop-slider-field"
           type="text"
           inputMode="numeric"
-          enterKeyHint="go"
+          enterKeyHint={line ? "done" : "go"}
           autoComplete="off"
           aria-label={label}
           data-testid="slider-field"
@@ -70,6 +85,10 @@ export function TroopSlider(props: Props) {
             setDraft({ troop, ...read });
             onValue(read.value, "typed");
           }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && event.currentTarget.form === null)
+              event.currentTarget.blur();
+          }}
           onMouseDown={(event) => {
             if (document.activeElement === event.currentTarget) event.preventDefault();
           }}
@@ -80,10 +99,10 @@ export function TroopSlider(props: Props) {
             setDraft(null);
           }}
         />
-        {size === "line" && (
+        {line && (
           <small aria-hidden="true">{fillText(translate(lang, "slider.most"), { n: most })}</small>
         )}
-      </span>
+      </label>
       {instead ?? (
         <>
           <span
@@ -113,7 +132,7 @@ export function TroopSlider(props: Props) {
               }}
             />
           </span>
-          {size === "large" && (
+          {!line && (
             <button
               type="button"
               className="button button-small button-quiet troop-slider-max"
