@@ -105,6 +105,7 @@ export function TroopSlider(props: Props) {
               onKeyDown={(event) => {
                 if (event.key !== "Enter") return;
                 event.preventDefault();
+                if (event.repeat) return;
                 event.currentTarget.form?.requestSubmit();
               }}
               onChange={(event) => {

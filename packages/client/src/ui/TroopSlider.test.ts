@@ -107,6 +107,18 @@ describe("un nombre, réglé au doigt ou au clavier", () => {
     expect(requestSubmit).toHaveBeenCalledOnce();
   });
 
+  it("Entrée maintenue n'envoie qu'une fois", () => {
+    const requestSubmit = vi.fn();
+    const preventDefault = vi.fn();
+    for (const repeat of [false, true, true])
+      part("slider-range").onKeyDown?.({
+        ...{ key: "Enter", repeat, preventDefault },
+        currentTarget: { form: { requestSubmit } },
+      });
+    expect(requestSubmit).toHaveBeenCalledOnce();
+    expect(preventDefault).toHaveBeenCalledTimes(3);
+  });
+
   it("taper trop grand donne le plus grand nombre, dans le champ aussi", () => {
     type("999");
     expect(heard).toEqual([[36, "typed"]]);

@@ -6,6 +6,8 @@ import type { CSSProperties, RefObject } from "react";
 import { birthTime, growthOf, strongLabel, troopSheet } from "../game/centrosome";
 import { birthCount, birthLimit, birthMax, showsDefense } from "../game/centrosomeView";
 import type { Asked } from "../game/centrosomeView";
+import { isDoubleSend } from "../game/doubleSend";
+import type { Sent } from "../game/doubleSend";
 import { keepKeyboard } from "../game/keyboardRoom";
 import type { Alive } from "../game/livingTroops";
 import type { Place } from "../game/tabs";
@@ -84,6 +86,7 @@ export function TroopTray(props: Props) {
   const { state, lang, troop, fieldRef, onAsked, onLaunch } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const formRef = useRef<HTMLFormElement>(null);
+  const lastSent = useRef<Sent | null>(null);
   const why = useId();
   const keyboard = useKeyboardRoom();
   const max = birthMax(state, troop);
@@ -100,7 +103,8 @@ export function TroopTray(props: Props) {
       data-testid="troop-tray"
       onSubmit={(event) => {
         event.preventDefault();
-        if (refusal !== null) return;
+        if (refusal !== null || isDoubleSend(lastSent.current, event.timeStamp)) return;
+        lastSent.current = { count, at: event.timeStamp };
         onLaunch({ count, by: props.asked.by });
         if (document.activeElement === fieldRef.current)
           formRef.current?.focus({ preventScroll: true });

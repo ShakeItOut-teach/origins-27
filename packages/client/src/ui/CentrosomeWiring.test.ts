@@ -281,4 +281,26 @@ describe("l'envoi du formulaire", () => {
     expect(submit(player({}), 3)).toEqual([[{ count: 3, by: "typed" }]]);
     expect(submit(player({}, 0), 3)).toEqual([]);
   });
+
+  const sendTwice = (count: number): Order[] => {
+    vi.stubGlobal("document", { activeElement: null });
+    const { sent, render } = screen(player({ toxic: 3 }));
+    const press = (timeStamp: number): void => {
+      const { bar } = render();
+      const form = TroopTray(bar) as ReactElement<{ onSubmit: (event: unknown) => void }>;
+      form.props.onSubmit({ preventDefault: nothing, timeStamp });
+    };
+    render().bar.onAsked({ count, by: "typed" });
+    press(1000);
+    press(1150);
+    return sent;
+  };
+
+  it("un double toucher sur un lot n'envoie qu'un ordre", () => {
+    expect(sendTwice(30)).toEqual([{ type: "trainTroop", troop: "toxic", count: 30 }]);
+  });
+
+  it("une par une, deux touchers font deux ordres (ADR 0096)", () => {
+    expect(sendTwice(1)).toHaveLength(2);
+  });
 });
