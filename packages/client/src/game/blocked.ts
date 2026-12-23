@@ -4,7 +4,17 @@
  * première raison qui tient est la seule dite. Pendant un trajet, c'est toujours celle-là, comme
  * pour le moteur (`waitsForMove`).
  */
-import { humanTarget, isAlly, partyOf, partySize, versusBlock, waitsForMove } from "@o27/core";
+import {
+  humanTarget,
+  isAlly,
+  partyOf,
+  partySize,
+  versusBlock,
+  waitsForMove,
+  firstSortie,
+  groupsOut,
+  sortieTarget,
+} from "@o27/core";
 import type { PlayerState, Rival } from "@o27/core";
 import type { OrderType, TroopId } from "@o27/data";
 import { formatAway, formatDuration, translate } from "./text";
@@ -29,7 +39,7 @@ export function raidBlocked(state: PlayerState, raid: RaidSituation, lang: Lang)
   if (waitsForMove(state, "sendRaid")) return translate(lang, "state.moving");
   if (raid.ally) return translate(lang, "state.ally");
   if (raid.humanBlock !== null) return raid.humanBlock;
-  if ((state.raid !== null && !raid.mine) || state.hunt !== null) {
+  if ((!raid.mine && firstSortie(state, "raid") !== null) || firstSortie(state, "hunt") !== null) {
     return translate(lang, "state.oneSortie");
   }
   if (raid.closedFor > 0) {
@@ -78,7 +88,8 @@ export function placeBlocked(
   lang: Lang,
 ): string | null {
   if (waitsForMove(state, "sendExpedition")) return translate(lang, "state.moving");
-  if (state.expedition !== null && !trip.mine) return oneAtATime(state.expedition, state.now, lang);
+  const out = firstSortie(state, "expedition");
+  if (out !== null && !trip.mine) return oneAtATime(out, state.now, lang);
   if (trip.restingFor > 0) {
     return translate(lang, "state.restingFor").replace(
       "{t}",
@@ -97,7 +108,8 @@ export function depositBlocked(
 ): string | null {
   if (waitsForMove(state, "gather")) return translate(lang, "state.moving");
   if (trip.zone > state.zone) return translate(lang, "state.zoneClosed");
-  if (state.expedition !== null && !trip.mine) return oneAtATime(state.expedition, state.now, lang);
+  const out = firstSortie(state, "expedition");
+  if (out !== null && !trip.mine) return oneAtATime(out, state.now, lang);
   if (trip.left <= 0) return translate(lang, "state.depleted");
   if (state.energy < trip.energy) return translate(lang, "state.noEnergy");
   return null;
@@ -117,7 +129,7 @@ export interface HuntSituation {
 export function preyBlocked(state: PlayerState, hunt: HuntSituation, lang: Lang): string | null {
   if (waitsForMove(state, hunt.order(partyOf()).type)) return translate(lang, "state.moving");
   if (hunt.closed !== undefined && hunt.closed !== null) return hunt.closed;
-  if ((state.hunt !== null && state.hunt.prey !== hunt.target.id) || state.raid !== null) {
+  if (groupsOut(state).some((sortie) => sortieTarget(sortie) !== hunt.target.id)) {
     return translate(lang, "state.oneHunt");
   }
   const restingFor = (state.placeReadyAt[hunt.target.id] ?? 0) - state.now;

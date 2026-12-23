@@ -1,4 +1,4 @@
-import { capacity, placeOffer } from "@o27/core";
+import { capacity, placeOffer, recallOrder, sortieAt } from "@o27/core";
 import { statusTime } from "../game/cutText";
 import type { Place, PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
@@ -25,8 +25,7 @@ export function PlaceSheet({
 }: SheetProps & { place: Place }) {
   const t = (key: TextKey): string => translate(lang, key);
   const offer = placeOffer(place);
-  const trip = state.expedition;
-  const mine = trip !== null && trip.place === place.id ? trip : null;
+  const mine = sortieAt(state, "expedition", place.id);
   const restingFor = (state.placeReadyAt[place.id] ?? 0) - state.now;
   const room = capacity(state, offer.resource) - state.resources[offer.resource];
 
@@ -70,7 +69,7 @@ export function PlaceSheet({
               className="button button-quiet"
               data-testid="place-cancel"
               onClick={() => {
-                onOrder({ type: "cancelExpedition" });
+                onOrder(recallOrder(state, mine));
               }}
             >
               {t("action.cancelExpedition")}

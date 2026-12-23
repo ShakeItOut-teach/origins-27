@@ -10,7 +10,6 @@
  * Aucune règle ici : tout le combat est dans `core`.
  */
 import {
-  awaitsDuel,
   chosenPaths,
   deserializeState,
   withCrowd,
@@ -18,6 +17,7 @@ import {
   resolveDuel,
   serializeState,
   slotOf,
+  sortiesOf,
   speciesOf,
   withoutFoeAt,
 } from "@o27/core";
@@ -125,8 +125,8 @@ export interface Settlement {
 export interface WarRepository {
   /** Le joueur qui tient cette place dans l'océan de la saison ; `null` si personne. */
   readonly ownerOf: (slot: number) => Promise<string | null>;
-  /** Inscrit ou met à jour une attaque (même attaquant, même départ : la même ligne). */
-  readonly syncRaid: (record: RaidRecord) => Promise<void>;
+  /** Inscrit ou met à jour des attaques (même attaquant, même départ, même cible : la même ligne). */
+  readonly syncRaids: (attacker: string, records: readonly RaidRecord[]) => Promise<void>;
   readonly syncEscort: (record: EscortRecord) => Promise<void>;
   /** Une attaque d'un autre joueur vise celui-ci et attend encore son combat (R-141). */
   readonly underAttack: (playerId: string) => Promise<boolean>;
@@ -192,6 +192,7 @@ async function settleOne(
       attacker: attacker.state,
       defender: defender.state,
       helpers: helpers.map((entry) => entry.loaded.state),
+      resolveAt: row.resolveAt,
     });
     const writes = [
       {
@@ -210,9 +211,8 @@ async function settleOne(
         state: serializeState(result.helpers[index]?.state ?? entry.loaded.state),
       })),
     ];
-    const fought = result.attacker.state.raid?.outcome?.battle;
     // Le fil d'alliance raconte le combat sans la case de la cible (ADR 0063).
-    const battle = fought === undefined ? null : withoutFoeAt(fought);
+    const battle = result.battle === null ? null : withoutFoeAt(result.battle);
     const summary = settledDuel(result.summary, attacker.state, defender.state);
     if (await war.settle({ attack: row.id, writes, summary, battle })) return;
   }
@@ -276,28 +276,15 @@ export async function contextFor(
   return { context: { opponent: opponent.state }, targetId: owner };
 }
 
-/** Après une écriture : la file suit l'attaque et les renforts du joueur, et note l'espionnage. */
-export async function afterCommit(
-  war: WarRepository | undefined,
-  playerId: string,
-  state: PlayerState,
-  events: readonly GameEvent[],
-  targetId: string | null,
-): Promise<void> {
-  if (war === undefined) return;
-  const raid = state.raid;
-  const me = speciesOf(state).name;
-  const banner = state.alliance?.banner ?? null;
-  if (
-    raid?.versus !== undefined &&
-    (awaitsDuel(raid) || (raid.cancelled && raid.outcome === null))
-  ) {
+function raidRecords(state: PlayerState, playerId: string): readonly RaidRecord[] {
+  return sortiesOf(state, "raid").flatMap((raid) => {
+    if (raid.versus === undefined || raid.outcome !== null) return [];
     const card = humansBySlot(state).get(raid.versus);
-    await war.syncRaid({
+    return {
       attacker: playerId,
       attackerSlot: state.slot,
-      attackerName: me,
-      attackerBanner: banner,
+      attackerName: speciesOf(state).name,
+      attackerBanner: state.alliance?.banner ?? null,
       defenderSlot: raid.versus,
       defenderName: card?.name ?? "",
       defenderBanner: card?.banner ?? null,
@@ -306,8 +293,22 @@ export async function afterCommit(
       arrivesAt: raid.arrivesAt,
       resolveAt: raid.resolveAt,
       cancelled: raid.cancelled,
-    });
-  }
+    };
+  });
+}
+
+export async function afterCommit(
+  war: WarRepository | undefined,
+  playerId: string,
+  state: PlayerState,
+  events: readonly GameEvent[],
+  targetId: string | null,
+): Promise<void> {
+  if (war === undefined) return;
+  const me = speciesOf(state).name;
+  const banner = state.alliance?.banner ?? null;
+  const raids = raidRecords(state, playerId);
+  if (raids.length > 0) await war.syncRaids(playerId, raids);
   const escort = state.escort;
   if (escort !== null && escort.returnsAt === null) {
     await war.syncEscort({

@@ -83,7 +83,7 @@ async function main() {
     // Les combats entre humains.
     attaques_dues: () => due.splice(0),
     place_de: () => null,
-    noter_attaque: () => null,
+    noter_attaques: () => null,
     noter_renfort: () => null,
     trouver_attaque: () => null,
     attaque_en_attente: () => true,

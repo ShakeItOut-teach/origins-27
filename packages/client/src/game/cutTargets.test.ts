@@ -1,5 +1,5 @@
 import { cellDistance, createPlayer, DAY_MS, gatherOffer, partyOf, raidOffer } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { Hunt, PlayerState } from "@o27/core";
 import { TROOP_IDS } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -139,7 +139,8 @@ describe("les sorties sur la coupe", () => {
     const party = partyOf();
     for (const id of TROOP_IDS) party[id] = 2;
     const now = ocean.now;
-    const hunt = {
+    const hunt: Hunt = {
+      type: "hunt",
       prey: prey.id,
       kind: prey.prey.kind,
       power: 1,
@@ -154,12 +155,12 @@ describe("les sorties sur la coupe", () => {
       outcome: null,
       cancelled: false,
     };
-    const at = (time: number) => cutTrips({ ...ocean, now: time, hunt })[0];
+    const at = (time: number) => cutTrips({ ...ocean, now: time, sorties: [hunt] })[0];
     expect(at(now)).toMatchObject({ kind: "hunt", target: prey.id, phase: "out", leftMs: 60_000 });
     expect(at(now)?.troops.length).toBeLessThanOrEqual(3);
     expect(at(now + 70_000)).toMatchObject({ phase: "fight", leftMs: 0 });
     expect(at(now + 120_000)).toMatchObject({ phase: "back", leftMs: 60_000 });
-    expect(cutTrips({ ...ocean, now: now + 200_000, hunt })).toEqual([]);
+    expect(cutTrips({ ...ocean, now: now + 200_000, sorties: [hunt] })).toEqual([]);
     const reach = [now - 30_000, now, now + 30_000].map((time) => at(time)?.reach ?? -1);
     expect(reach).toEqual([...reach].sort((a, b) => a - b));
   });

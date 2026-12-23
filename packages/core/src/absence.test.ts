@@ -21,6 +21,8 @@ import {
   worthTelling,
 } from "./index";
 import type { AbsenceSummary, PlayerState, Report } from "./index";
+import { firstSortie } from "./sorties";
+import { formerSave } from "./save-former.fixture";
 
 const SEASON = 1_800_000_000_000;
 /** Jour 10, midi : alliances ouvertes, océan ouvert. */
@@ -151,7 +153,7 @@ describe("le cliché de présence", () => {
       );
     }
     // Avant la version 21, le cliché n'existait pas : il est ignoré.
-    const old = deserializeState(text.replace('"version":33', '"version":20'));
+    const old = deserializeState(formerSave(text, 20));
     expect(old.presence).toBeNull();
   });
 });
@@ -186,7 +188,7 @@ describe("le bilan d'une absence", () => {
 
   it("ce qui est gagné moins ce qui est perdu est exactement la différence", () => {
     const { bob, sent, result } = duel();
-    const raid = result.attacker.state.raid;
+    const raid = firstSortie(result.attacker.state, "raid");
     if (raid === null) throw new Error("attaque attendue");
     fc.assert(
       fc.property(fc.integer({ min: 0, max: 30 * HOUR }), (extra) => {
@@ -221,7 +223,7 @@ describe("le bilan d'une absence", () => {
     expect(away.troops.hunter).toEqual({ home: 0, away: 40 - lost, lost: 0 });
     expect(away.raidsWon).toBe(0);
     // Rentrées : le butin compte en gain, les pertes par type.
-    const raid = fought.raid;
+    const raid = firstSortie(fought, "raid");
     if (raid === null) throw new Error("attaque attendue");
     const home = advance(fought, raid.returnsAt + 1000).state;
     const summary = summarizeAbsence(home, fought);

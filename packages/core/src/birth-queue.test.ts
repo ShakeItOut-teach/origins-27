@@ -21,6 +21,7 @@ import {
   undoWindow,
 } from "./index";
 import type { PlayerState } from "./index";
+import { formerSave } from "./save-former.fixture";
 
 const SEASON = 1_800_000_000_000;
 
@@ -218,7 +219,7 @@ describe("la file dans la sauvegarde (B-20)", () => {
     const busy = ok(player(), train("hunter"));
     expect(serializeState(busy)).not.toContain("trainingQueue");
     const queued = ok(busy, train("armored"));
-    const old = serializeState(queued).replace('"version":33', '"version":21');
+    const old = formerSave(serializeState(queued), 21);
     expect(deserializeState(old).trainingQueue).toEqual([]);
   });
 

@@ -5,6 +5,7 @@
  * ensemble. Le moteur fait les sommes : l'écran ne fait que les écrire (règle F-01).
  */
 import { BALANCE, TROOP_IDS } from "@o27/data";
+import { groupsOut } from "./sorties";
 import { partyDefense } from "./battle";
 import { partyOf, partySize } from "./hunt";
 import type { Party } from "./hunt";
@@ -23,9 +24,7 @@ export interface TroopForce {
 export function aliveParty(state: PlayerState): Party {
   const alive = partyOf(state.troops);
   const away = [
-    ...[state.hunt, state.raid].map((sortie) =>
-      sortie === null ? null : { party: sortie.party, losses: sortie.outcome?.losses },
-    ),
+    ...groupsOut(state).map(({ party, outcome }) => ({ party, losses: outcome?.losses })),
     state.escort === null ? null : { party: state.escort.party, losses: state.escort.losses },
   ];
   for (const sortie of away) {

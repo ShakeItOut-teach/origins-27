@@ -13,6 +13,7 @@ import {
   serializeState,
 } from "./index";
 import type { GameEvent, PlayerState } from "./index";
+import { firstSortie } from "./sorties";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -84,7 +85,7 @@ describe("la case de l'autre camp dans le rapport", () => {
     const found = tries.find((entry) => entry.result.ok);
     if (found === undefined || !found.result.ok) throw new Error("cible attendue");
     const { rival: target, result: sent } = found;
-    const returnsAt = sent.state.raid?.returnsAt ?? 0;
+    const returnsAt = firstSortie(sent.state, "raid")?.returnsAt ?? 0;
     const back = advance(sent.state, returnsAt + 1000).state;
     const report = back.reports.find((entry) => entry.kind === "raid");
     expect(report?.battle?.foeAt).toEqual({ x: target.x, y: target.y });

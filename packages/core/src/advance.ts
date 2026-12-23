@@ -24,7 +24,10 @@ import { announceDue } from "./incoming-raid";
 import { ensureIncoming } from "./protection";
 import { raidBack, reserveRoom } from "./loot";
 import { resolveRaid } from "./rivals";
-import type { Construction, Expedition, GameEvent, Hunt, PlayerState, Raid, Step } from "./types";
+import { ledBy } from "./sortie-hero";
+import { removeSortie, sortiesOf } from "./sorties";
+import type { SortieOf, SortieType } from "./sorties";
+import type { Construction, Expedition, GameEvent, Hunt, PlayerState, Sortie, Step } from "./types";
 import { DAY_MS } from "./types";
 import { evaluateTier, seasonDay, seasonEndsAt } from "./unlock";
 import { spiesAt } from "./spy";
@@ -69,8 +72,7 @@ function comeBack(state: PlayerState, expedition: Expedition): Step {
   const room = Math.max(0, capacity(state, resource) - state.resources[resource]);
   const gained = Math.min(room, loot);
   const next: PlayerState = {
-    ...state,
-    expedition: null,
+    ...removeSortie(state, expedition),
     resources: { ...state.resources, [resource]: state.resources[resource] + gained },
     counters: expedition.cancelled
       ? state.counters
@@ -107,20 +109,20 @@ function huntBack(state: PlayerState, hunt: Hunt): Step {
   const troops = { ...state.troops };
   for (const id of TROOP_IDS) troops[id] += hunt.party[id] - losses[id];
   const promised = won
-    ? Math.floor((hunt.proteins * (100 + modifierPercent(state, "huntProteins"))) / 100)
+    ? Math.floor(
+        (hunt.proteins * (100 + modifierPercent(ledBy(state, hunt), "huntProteins"))) / 100,
+      )
     : 0;
   // Un Léviathan vaincu ne rentre pas dans la réserve : sa récompense attend dans un coffre.
   const beast = won && hunt.prey.startsWith("e:");
   const room = Math.max(0, capacity(state, "proteins") - state.resources.proteins);
   const gained = beast ? 0 : Math.min(room, promised);
   const home: PlayerState = {
-    ...state,
-    hunt: null,
-    taming: null,
+    ...removeSortie(state, hunt),
     // Le prédateur visé a été battu sans être tué : il suit le groupe jusqu'à la cellule.
     companion:
-      won && state.taming !== null && state.companion === null
-        ? { species: state.taming, genes: emptyGenes() }
+      won && hunt.taming !== undefined && state.companion === null
+        ? { species: hunt.taming, genes: emptyGenes() }
         : state.companion,
     troops,
     resources: { ...state.resources, proteins: state.resources.proteins + gained },
@@ -155,16 +157,25 @@ function huntBack(state: PlayerState, hunt: Hunt): Step {
 }
 
 /** Prochain instant où un groupe sorti (chasse ou attaque) demande quelque chose : le combat, puis le retour. */
-function sortieDue(
-  sortie: {
-    readonly cancelled: boolean;
-    readonly outcome: unknown;
-    readonly returnsAt: number;
-    readonly resolveAt: number;
-  } | null,
-): number {
-  if (sortie === null) return Number.POSITIVE_INFINITY;
-  return sortie.cancelled || sortie.outcome !== null ? sortie.returnsAt : sortie.resolveAt;
+function sortieDue(sortie: Sortie): number {
+  if (sortie.type === "expedition" || sortie.cancelled) return sortie.returnsAt;
+  if (sortie.outcome !== null) return sortie.returnsAt;
+  // Contre un humain, le combat est rendu par le serveur : on ne l'attend pas sans fin.
+  return sortie.type === "raid" && awaitsDuel(sortie)
+    ? sortie.returnsAt + holdMs()
+    : sortie.resolveAt;
+}
+
+function nextSortie<T extends SortieType>(state: PlayerState, type: T): SortieOf<T> | null {
+  return sortiesOf(state, type).reduce<SortieOf<T> | null>(
+    (first, sortie) => (first === null || sortieDue(sortie) < sortieDue(first) ? sortie : first),
+    null,
+  );
+}
+
+function nextDue(state: PlayerState, type: SortieType): number {
+  const sortie = nextSortie(state, type);
+  return sortie === null ? Number.POSITIVE_INFINITY : sortieDue(sortie);
 }
 
 /** Énergie remise à jour, lieux regarnis oubliés. */
@@ -245,7 +256,6 @@ function inSeason(current: PlayerState, at: number): number {
 
 function dueTimes(current: PlayerState): Due {
   const never = Number.POSITIVE_INFINITY;
-  const raid = current.raid;
   return {
     // Chaque minuit de saison est un événement : les quêtes changent, et un palier qui
     // attendait son jour s'ouvre à cet instant précis, pas « quand le joueur revient ».
@@ -254,10 +264,9 @@ function dueTimes(current: PlayerState): Due {
     research: current.research?.endsAt ?? never,
     rank: current.rankResearch?.endsAt ?? never,
     birth: current.training?.nextAt ?? never,
-    trip: current.expedition?.returnsAt ?? never,
-    hunt: sortieDue(current.hunt),
-    // Contre un humain, le combat est rendu par le serveur : on ne l'attend pas sans fin.
-    raid: raid !== null && awaitsDuel(raid) ? raid.returnsAt + holdMs() : sortieDue(raid),
+    trip: nextDue(current, "expedition"),
+    hunt: nextDue(current, "hunt"),
+    raid: nextDue(current, "raid"),
     escort: escortDue(current.escort),
     move: current.move?.arrivesAt ?? never,
     // L'attaque est annoncée un peu avant : son attaquant est fixé à cet instant (ADR 0105).
@@ -313,7 +322,7 @@ function researchDone(ready: PlayerState, at: number): Step {
 }
 
 function tripBack(ready: PlayerState): Step {
-  const expedition = ready.expedition;
+  const expedition = nextSortie(ready, "expedition");
   if (expedition === null) return idle(ready);
   const back = comeBack(ready, expedition);
   // Récolte automatique : sitôt rentrées, les cellules repartent.
@@ -322,7 +331,7 @@ function tripBack(ready: PlayerState): Step {
 }
 
 function huntStep(ready: PlayerState, at: number): Step {
-  const hunt = ready.hunt;
+  const hunt = nextSortie(ready, "hunt");
   if (hunt === null) return idle(ready);
   return hunt.cancelled || hunt.outcome !== null
     ? huntBack(ready, hunt)
@@ -330,7 +339,7 @@ function huntStep(ready: PlayerState, at: number): Step {
 }
 
 function raidStep(ready: PlayerState, at: number): Step {
-  const raid: Raid | null = ready.raid;
+  const raid = nextSortie(ready, "raid");
   if (raid === null) return idle(ready);
   if (raid.cancelled || raid.outcome !== null) {
     return raidBack(ready, raid, reserveRoom(ready));

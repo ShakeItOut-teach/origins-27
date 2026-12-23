@@ -4,6 +4,7 @@
  * ressource.
  */
 import type { PigmentId } from "@o27/data";
+import { firstSortie } from "./sorties";
 import { goAway, setNight } from "./protection";
 import type { OrderErrorCode, PlayerState, Step } from "./types";
 
@@ -17,7 +18,7 @@ export type SettingOrder =
 
 /** Passer en mode absent. Impossible avec un groupe parti attaquer, ou trop tôt après le précédent. */
 function startAway(state: PlayerState): Outcome {
-  if (state.raid !== null) return { error: "busy" };
+  if (firstSortie(state, "raid") !== null) return { error: "busy" };
   if (state.awayReadyAt > state.now) return { error: "awayResting" };
   return { state: goAway(state, state.now), events: [] };
 }

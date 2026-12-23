@@ -4,6 +4,7 @@
  */
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { TroopId, TurnbackReason } from "@o27/data";
+import { groupsOut } from "./sorties";
 import { defenseTroops, line, side, withFoeAt } from "./battle";
 import { defenseLines, heroSide } from "./battle-hero";
 import { combatLossPercent, partySize, spared, takeLosses } from "./hunt";
@@ -105,7 +106,7 @@ function suffer(state: PlayerState, attacker: Rival, at: number, fight: Defence)
  */
 export function attackEnvy(state: PlayerState, rival: Rival, at: number): number {
   const character = BALANCE.rivals.characters[rival.character];
-  const out = state.raid !== null || state.hunt !== null;
+  const out = groupsOut(state).length > 0;
   const robbed = state.placeReadyAt[rival.id];
   const grudge = robbed !== undefined && robbed + BALANCE.rivals.grudgeHours * HOUR_MS > at;
   const outPercent = out ? character.troopsOutPercent : 100;

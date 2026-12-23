@@ -11,6 +11,7 @@
  */
 import { ORGANELLE_IDS, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
 import type { OrganelleId, ReportKind, ResourceId, TroopId } from "@o27/data";
+import { groupsOut } from "./sorties";
 import { partyOf } from "./hunt";
 import type { PlayerState, Presence, Report } from "./types";
 
@@ -99,8 +100,7 @@ function resourceFlows(
 function troopsAway(after: PlayerState): Record<TroopId, number> {
   const away = partyOf();
   const parties = [
-    after.hunt === null ? null : { party: after.hunt.party, losses: after.hunt.outcome?.losses },
-    after.raid === null ? null : { party: after.raid.party, losses: after.raid.outcome?.losses },
+    ...groupsOut(after).map(({ party, outcome }) => ({ party, losses: outcome?.losses })),
     after.escort === null ? null : { party: after.escort.party, losses: after.escort.losses },
   ];
   for (const sortie of parties) {

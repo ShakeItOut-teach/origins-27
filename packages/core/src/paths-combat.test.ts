@@ -26,6 +26,7 @@ import {
   withCrowd,
 } from "./index";
 import type { Battle, PlayerState, Rival } from "./index";
+import { firstSortie } from "./sorties";
 
 const SEASON = 1_800_000_000_000;
 /** Jour 10, midi : l'océan, les alliances et la fourche du souffle sont ouverts. */
@@ -105,9 +106,9 @@ describe("piller un organisme qui a une branche", () => {
       NOW,
     );
     if (!sent.ok) throw new Error(`ordre refusé : ${sent.error}`);
-    const at = sent.state.raid?.resolveAt ?? NOW;
+    const at = firstSortie(sent.state, "raid")?.resolveAt ?? NOW;
     const done = advance(sent.state, at);
-    const battle = done.state.raid?.outcome?.battle;
+    const battle = firstSortie(done.state, "raid")?.outcome?.battle;
     const mine = battle?.attacker.troops[0];
     expect(mine?.each).toBe(BALANCE.troops[troopOf(winner)].power * 2);
     expect(mine?.strong).toBe(true);
@@ -125,8 +126,8 @@ describe("piller un organisme qui a une branche", () => {
         NOW,
       );
       if (!sent.ok) throw new Error(`ordre refusé : ${sent.error}`);
-      const done = advance(sent.state, sent.state.raid?.resolveAt ?? NOW).state;
-      return issue(done.raid?.outcome?.battle);
+      const done = advance(sent.state, firstSortie(sent.state, "raid")?.resolveAt ?? NOW).state;
+      return issue(firstSortie(done, "raid")?.outcome?.battle);
     });
     expect(outcomes[0]).not.toBeNull();
     expect(outcomes[1]).toEqual(outcomes[0]);
@@ -206,7 +207,7 @@ describe("le duel entre deux humains qui ont des branches", () => {
 
   it("chaque camp compte le contre face à la branche de l'autre", () => {
     const result = duel(7, "photosynthesis", "fermentation");
-    const battle = result.attacker.state.raid?.outcome?.battle;
+    const battle = firstSortie(result.attacker.state, "raid")?.outcome?.battle;
     // La Photosynthèse bat la Fermentation : ×2 à l'attaque, ×½ pour la défense d'en face.
     expect(battle?.attacker.troops[0]?.each).toBe(BALANCE.troops.diatom.power * 2);
     expect(battle?.defender.troops[0]?.each).toBe(Math.ceil(BALANCE.troops.metopus.defense / 2));
@@ -222,7 +223,7 @@ describe("le duel entre deux humains qui ont des branches", () => {
         const result = duel(seed, attacker, defender);
         return {
           summary: result.summary,
-          battle: issue(result.attacker.state.raid?.outcome?.battle),
+          battle: issue(firstSortie(result.attacker.state, "raid")?.outcome?.battle),
         };
       });
       expect(outcomes[0]?.summary?.fought).toBe(true);
@@ -233,7 +234,7 @@ describe("le duel entre deux humains qui ont des branches", () => {
 
   it("à la perception aussi : l'Œil compte double contre la Boussole, qui compte moitié", () => {
     const result = duel(7, "fermentation", "fermentation", ["ocellus", "magnetosomes"]);
-    const battle = result.attacker.state.raid?.outcome?.battle;
+    const battle = firstSortie(result.attacker.state, "raid")?.outcome?.battle;
     const nauplius = BALANCE.troops.nauplius.defense;
     expect(battle?.attacker.troops[0]?.troop).toBe("erythropsidinium");
     expect(battle?.attacker.troops[0]?.each).toBe(BALANCE.troops.erythropsidinium.power * 2);
@@ -251,7 +252,7 @@ describe("le duel entre deux humains qui ont des branches", () => {
         const result = duel(seed, "photosynthesis", "chemosynthesis", senses);
         return {
           summary: result.summary,
-          battle: issue(result.attacker.state.raid?.outcome?.battle),
+          battle: issue(firstSortie(result.attacker.state, "raid")?.outcome?.battle),
         };
       });
       expect(outcomes[0]?.summary?.fought).toBe(true);

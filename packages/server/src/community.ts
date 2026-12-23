@@ -11,6 +11,7 @@ import {
   museumPlate,
   seasonDay,
   seasonOver,
+  sortieAt,
   spiedLevel,
   totalPower,
 } from "@o27/core";
@@ -200,8 +201,8 @@ export function describeTake(
   if (reply.status !== "done" || !reply.outcome.ok || reply.replayed === true) return null;
   const parsed = OrderRequestSchema.safeParse(body);
   if (!parsed.success || parsed.data.order.type !== "gather") return null;
-  const expedition = reply.state.expedition;
-  if (expedition === null || expedition.place !== parsed.data.order.deposit) return null;
+  const expedition = sortieAt(reply.state, "expedition", parsed.data.order.deposit);
+  if (expedition === null) return null;
   // Ce que la récolte a retiré du gisement, pas ce qu'elle rapporte : sur la terre ferme, un
   // gisement né d'un événement rapporte plus qu'il ne perd (ADR 0115, décision 5).
   return {

@@ -6,6 +6,8 @@
 import { BALANCE, ORGANELLE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { PreyKind, ResourceId, TroopId } from "@o27/data";
 import { modifierPercent } from "./stats";
+import { ledBy } from "./sortie-hero";
+import { fallen, groupsOut, updateSortie } from "./sorties";
 import { MICRO } from "./types";
 import type { GameEvent, Hunt, PlayerState, Step } from "./types";
 
@@ -226,9 +228,7 @@ function upkeepParts(state: PlayerState): number {
   let parts = 0;
   for (const id of TROOP_IDS) {
     let alive = state.troops[id];
-    for (const sortie of [state.hunt, state.raid]) {
-      if (sortie !== null) alive += sortie.party[id] - (sortie.outcome?.losses[id] ?? 0);
-    }
+    for (const sortie of groupsOut(state)) alive += sortie.party[id] - fallen(sortie, id);
     // Une cellule de rang 2 mange davantage.
     parts += alive * BALANCE.troops[id].upkeep;
   }
@@ -295,13 +295,9 @@ export function upkeepSeries(state: PlayerState, troop: TroopId): UpkeepSeries {
 export function troopsOwned(state: PlayerState): number {
   let total = partySize(state.troops) + (state.training?.remaining ?? 0);
   for (const lot of state.trainingQueue) total += lot.count;
-  if (state.hunt !== null) {
-    total += partySize(state.hunt.party);
-    if (state.hunt.outcome !== null) total -= partySize(state.hunt.outcome.losses);
-  }
-  if (state.raid !== null) {
-    total += partySize(state.raid.party);
-    if (state.raid.outcome !== null) total -= partySize(state.raid.outcome.losses);
+  for (const sortie of groupsOut(state)) {
+    total += partySize(sortie.party);
+    if (sortie.outcome !== null) total -= partySize(sortie.outcome.losses);
   }
   return total;
 }
@@ -341,10 +337,10 @@ export function resolveHunt(state: PlayerState, hunt: Hunt, at: number, struck: 
   // guerre. Les prédateurs (identifiants « p: ») gardent leurs pertes entières.
   const prey = !hunt.prey.startsWith("p:");
   const scaled = prey ? scaleLosses(full, BALANCE.hunt.preyLossPercent) : full;
-  const losses = spared(state, scaled);
-  const event: GameEvent = { type: "huntResolved", at, won, struck, losses };
+  const losses = spared(ledBy(state, hunt), scaled);
+  const event: GameEvent = { type: "huntResolved", at, prey: hunt.prey, won, struck, losses };
   return {
-    state: { ...state, hunt: { ...hunt, outcome: { won, struck, losses } } },
+    state: updateSortie(state, { ...hunt, outcome: { won, struck, losses } }),
     events: [event],
   };
 }

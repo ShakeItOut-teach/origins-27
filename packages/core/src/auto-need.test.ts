@@ -8,6 +8,7 @@ import { DAY_MS, capacity, createPlayer, placeOffer, visiblePlaces } from "./ind
 import type { PlayerState } from "./index";
 import { autoHarvest, byNeed } from "./expeditions";
 import type { Expedition } from "./types";
+import { firstSortie } from "./sorties";
 
 const SEASON = Date.UTC(2026, 0, 1);
 const NOW = SEASON + DAY_MS;
@@ -33,6 +34,7 @@ function lastTrip(state: PlayerState): Expedition {
   const [place] = visiblePlaces(state.worldSeed, state.slot);
   if (place === undefined) throw new Error("lieu attendu");
   return {
+    type: "expedition",
     place: place.id,
     kind: place.kind,
     loot: 0,
@@ -46,7 +48,8 @@ function lastTrip(state: PlayerState): Expedition {
 
 function sentFor(state: PlayerState): string | undefined {
   const place = visiblePlaces(state.worldSeed, state.slot).find(
-    (entry) => entry.id === autoHarvest(state, lastTrip(state)).state.expedition?.place,
+    (entry) =>
+      entry.id === firstSortie(autoHarvest(state, lastTrip(state)).state, "expedition")?.place,
   );
   return place === undefined ? undefined : placeOffer(place).resource;
 }

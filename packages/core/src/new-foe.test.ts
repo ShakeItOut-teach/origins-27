@@ -14,6 +14,7 @@ import {
   reachableRivals,
 } from "./index";
 import type { GameEvent, PlayerState, Rival } from "./index";
+import { firstSortie } from "./sorties";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -72,7 +73,7 @@ function raidOnce(
 ): { readonly state: PlayerState; readonly events: readonly GameEvent[] } {
   const sent = applyOrder(state, { type: "sendRaid", rival: target.id, party: state.troops }, at);
   if (!sent.ok) throw new Error(sent.error);
-  const raid = sent.state.raid;
+  const raid = firstSortie(sent.state, "raid");
   if (raid === null) throw new Error("pillage attendu");
   return advance(sent.state, raid.returnsAt);
 }

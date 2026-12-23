@@ -5,6 +5,7 @@
  */
 import { BALANCE, TOURNAMENT, TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
+import { groupsOut } from "./sorties";
 import { apexLineage } from "./apex";
 import { companionForm, companionPoints } from "./companion";
 import { partyOf } from "./hunt";
@@ -65,11 +66,9 @@ function survivors(party: Party, losses: Party | null): Party {
 
 /** Toutes les cellules filles vivantes : à la maison, à la chasse, au pillage, en renfort. */
 function wholeArmy(state: PlayerState): Party {
-  const away: Party[] = [];
-  if (state.hunt !== null)
-    away.push(survivors(state.hunt.party, state.hunt.outcome?.losses ?? null));
-  if (state.raid !== null)
-    away.push(survivors(state.raid.party, state.raid.outcome?.losses ?? null));
+  const away: Party[] = groupsOut(state).map((sortie) =>
+    survivors(sortie.party, sortie.outcome?.losses ?? null),
+  );
   if (state.escort !== null) away.push(survivors(state.escort.party, state.escort.losses));
   const army = partyOf();
   for (const id of TROOP_IDS) {

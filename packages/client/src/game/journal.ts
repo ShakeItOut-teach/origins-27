@@ -4,7 +4,7 @@
  * manquait après une défaite (QV-06) et « Refaire » (QV-08). Le moteur reste seul juge de ce
  * qui part.
  */
-import { applyOrder, battleAdvice, crowdStamp, partyOf, totalPower } from "@o27/core";
+import { applyOrder, battleAdvice, crowdStamp, partyOf, totalPower, sortieTarget } from "@o27/core";
 import type { OrderErrorCode, PlayerState, Report } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { keptPer } from "./recheck";
@@ -137,9 +137,7 @@ export function againReading(state: PlayerState, canOrder: boolean): Reading {
       state.alliance?.banner ?? "",
       crowdStamp(state),
       totalPower(state),
-      state.expedition === null,
-      state.hunt === null,
-      state.raid === null,
+      ...state.sorties.map(sortieTarget),
       state.move === null,
       state.place?.x ?? "",
       state.place?.y ?? "",

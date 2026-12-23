@@ -19,6 +19,7 @@ import {
 } from "./index";
 import type { OrderErrorCode, PlayerState } from "./index";
 import { curvedBonus } from "./evolutions";
+import { withSingleSorties } from "./save-former.fixture";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -214,8 +215,8 @@ describe("exprimer une évolution", () => {
         ),
       ),
     };
-    const back = deserializeState(JSON.stringify(old));
-    expect(back.version).toBe(33);
+    const back = deserializeState(JSON.stringify(withSingleSorties(old)));
+    expect(back.version).toBe(34);
     expect(back.research).toBeNull();
     expect(EVOLUTION_IDS.every((id) => back.evolutions[id] === 0)).toBe(true);
     // Le Noyau, lui, est là dès le départ : une vieille partie le reçoit au niveau 1.

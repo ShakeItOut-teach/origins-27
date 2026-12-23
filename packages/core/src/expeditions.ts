@@ -9,6 +9,14 @@ import type { Deposit } from "./ocean";
 import { capacity, ordinaryCapacity } from "./stats";
 import type { ResourceId } from "@o27/data";
 import type { Expedition, GameEvent, OrderErrorCode, PlayerState, Step } from "./types";
+import {
+  addSortie,
+  canCancelSortie,
+  pickSortie,
+  sortieRefusal,
+  sortiesOf,
+  updateSortie,
+} from "./sorties";
 import { cancelReturnMs, placeOffer, refundedEnergy, visiblePlaces } from "./world";
 
 type Outcome =
@@ -25,7 +33,8 @@ export function restingMs(state: PlayerState, id: string): number {
 }
 
 export function sendExpedition(state: PlayerState, placeId: string): Outcome {
-  if (state.expedition !== null) return { error: "busy" };
+  const refused = sortieRefusal(state, placeId);
+  if (refused !== null) return { error: refused.reason };
   const place = visiblePlaces(state.worldSeed, state.slot).find((entry) => entry.id === placeId);
   if (place === undefined) return { error: "unknownPlace" };
   if (restingMs(state, placeId) > 0) return { error: "placeResting" };
@@ -33,10 +42,10 @@ export function sendExpedition(state: PlayerState, placeId: string): Outcome {
   if (state.energy < offer.energy) return { error: "noEnergy" };
   const returnsAt = state.now + offer.durationMs;
   return {
-    state: {
-      ...state,
-      energy: state.energy - offer.energy,
-      expedition: {
+    state: addSortie(
+      { ...state, energy: state.energy - offer.energy },
+      {
+        type: "expedition",
         place: placeId,
         kind: place.kind,
         loot: offer.loot,
@@ -46,31 +55,31 @@ export function sendExpedition(state: PlayerState, placeId: string): Outcome {
         returnsAt,
         cancelled: false,
       },
-    },
+    ),
     events: [{ type: "expeditionSent", at: state.now, place: placeId, returnsAt }],
   };
 }
 
 /** Rappeler la récolte en cours : l'énergie est rendue, le filament rentre à vide. */
-export function cancelExpedition(state: PlayerState): Outcome {
-  const expedition = state.expedition;
-  if (expedition === null || expedition.cancelled) return { error: "noExpedition" };
+export function cancelExpedition(state: PlayerState, target?: string): Outcome {
+  const expedition = pickSortie(state, "expedition", target, canCancelSortie);
+  if ("error" in expedition) return expedition;
   const returnsAt =
     state.now + cancelReturnMs(expedition.startedAt, expedition.returnsAt, state.now);
   return {
-    state: {
-      ...state,
-      // L'énergie est rendue tout de suite ; le filament, lui, met un instant à rentrer.
-      energy: refundedEnergy(state.energy, expedition.energy),
-      expedition: { ...expedition, returnsAt, cancelled: true },
-    },
-    events: [{ type: "expeditionCancelled", at: state.now, returnsAt }],
+    // L'énergie est rendue tout de suite ; le filament, lui, met un instant à rentrer.
+    state: updateSortie(
+      { ...state, energy: refundedEnergy(state.energy, expedition.energy) },
+      { ...expedition, returnsAt, cancelled: true },
+    ),
+    events: [{ type: "expeditionCancelled", at: state.now, place: expedition.place, returnsAt }],
   };
 }
 
 /** Récolter un gisement commun : ce que l'on charge n'est plus là pour les autres. */
 export function gather(state: PlayerState, depositId: string): Outcome {
-  if (state.expedition !== null) return { error: "busy" };
+  const refused = sortieRefusal(state, depositId);
+  if (refused !== null) return { error: refused.reason };
   const deposit = playerDeposit(state, depositId, state.now);
   if (deposit === null) return { error: "unknownPlace" };
   if (!depositInReach(state, deposit)) return { error: "zoneClosed" };
@@ -85,11 +94,10 @@ export function gather(state: PlayerState, depositId: string): Outcome {
   }
   taken[depositId] = (taken[depositId] ?? 0) + offer.drawn;
   return {
-    state: {
-      ...state,
-      energy: state.energy - offer.energy,
-      taken,
-      expedition: {
+    state: addSortie(
+      { ...state, energy: state.energy - offer.energy, taken },
+      {
+        type: "expedition",
         place: depositId,
         kind: deposit.kind,
         loot: offer.loot,
@@ -99,7 +107,7 @@ export function gather(state: PlayerState, depositId: string): Outcome {
         returnsAt,
         cancelled: false,
       },
-    },
+    ),
     events: [{ type: "expeditionSent", at: state.now, place: depositId, returnsAt }],
   };
 }
@@ -135,6 +143,11 @@ export function byNeed<T>(
     .map((entry) => entry.item);
 }
 
+function markAuto(state: PlayerState): PlayerState {
+  const trip = sortiesOf(state, "expedition").at(-1);
+  return trip === undefined ? state : updateSortie(state, { ...trip, auto: true });
+}
+
 /**
  * Récolte automatique : les cellules qui rentrent repartent aussitôt, vers ce dont la cellule
  * manque le plus (ADR 0099). Dans l'océan, parmi le gisement de la dernière récolte et les six
@@ -143,8 +156,11 @@ export function byNeed<T>(
  */
 export function autoHarvest(state: PlayerState, last: Expedition): Step {
   const nothing: Step = { state, events: [] };
-  if (!state.autoHarvest || state.expedition !== null) return nothing;
-  const tryStart = (outcome: Outcome): Step | null => ("error" in outcome ? null : outcome);
+  if (!state.autoHarvest || sortiesOf(state, "expedition").some((trip) => trip.auto === true)) {
+    return nothing;
+  }
+  const tryStart = (outcome: Outcome): Step | null =>
+    "error" in outcome ? null : { ...outcome, state: markAuto(outcome.state) };
   if (/^[dv]:/.test(last.place)) {
     const home = playerCell(state);
     const near = playerDeposits(state, state.now)

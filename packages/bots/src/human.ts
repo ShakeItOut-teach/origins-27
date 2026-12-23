@@ -28,7 +28,6 @@ import {
   leviathanThreat,
   migrateOffer,
   oceanPredators,
-  partySize,
   placeOffer,
   playerCell,
   playerDeposits,
@@ -65,6 +64,7 @@ export type { DayReport } from "./day-report";
 import { pathOrder, previews, withPathTroop, type PathPreview } from "./paths";
 import { raidTarget, trainChoice, upkeepBudget } from "./raider";
 import { collectRewards } from "./heroes";
+import { canGather, canSendGroup, isOpenTarget, onTheWay, strikes } from "./groups";
 import type { Closing, HumanProfile } from "./profiles";
 
 const DAY_MS = 86_400_000;
@@ -261,7 +261,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
 
   /** Envoie le groupe : Léviathan menaçant, rival à piller, prédateur, proie. */
   const sortie = (now: number): void => {
-    if (state.hunt !== null || state.raid !== null || partySize(state.troops) === 0) return;
+    if (!canSendGroup(state)) return;
     const party = state.troops;
     const threat = leviathanThreat(state);
     if (threat !== null) {
@@ -283,7 +283,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
       const home = playerCell(state);
       const zone = state.zone;
       const predators = oceanPredators(state.worldSeed, now)
-        .filter((entry) => entry.zone <= zone && (state.placeReadyAt[entry.id] ?? 0) <= now)
+        .filter((entry) => entry.zone <= zone && isOpenTarget(state, entry.id, now))
         .sort((one, other) => cellDistance(home, one) - cellDistance(home, other))
         .slice(0, 8);
       for (const predator of predators) {
@@ -298,7 +298,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     }
     if (state.tier >= 4) {
       for (const prey of visiblePrey(state.worldSeed, state.slot)) {
-        if ((state.placeReadyAt[prey.id] ?? 0) > now) continue;
+        if (!isOpenTarget(state, prey.id, now)) continue;
         const power = foePower(state, preyOffer(prey).power);
         if (winChance(party, prey.kind, power) <= 50) continue;
         if (send({ type: "sendHunt", prey: prey.id, party }, now)) return;
@@ -308,15 +308,18 @@ export function simulateHuman(options: HumanOptions): HumanReport {
 
   /** Envoie récolter : le gisement de l'océan qui rapporte le plus, sinon un lieu de la goutte. */
   const harvest = (now: number): void => {
-    if (state.expedition !== null) return;
+    if (!canGather(state)) return;
     if (state.tier >= BALANCE.ocean.tier) {
       const zone = state.zone;
       let best: { id: string; value: number } | null = null;
       for (const deposit of playerDeposits(state, now)) {
-        if (deposit.zone > zone) continue;
+        if (deposit.zone > zone || !isOpenTarget(state, deposit.id, now)) continue;
         const offer = gatherOffer(state, deposit, now);
         if (offer.loot <= 0 || offer.durationMs > 20 * 60_000) continue;
-        const room = capacity(state, offer.resource) - state.resources[offer.resource];
+        const room =
+          capacity(state, offer.resource) -
+          state.resources[offer.resource] -
+          onTheWay(state, offer.resource);
         const value = Math.min(offer.loot, Math.max(0, room));
         if (value > 0 && (best === null || value > best.value)) best = { id: deposit.id, value };
       }
@@ -324,10 +327,10 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     }
     if (state.tier >= 3) {
       for (const place of visiblePlaces(state.worldSeed, state.slot)) {
-        if ((state.placeReadyAt[place.id] ?? 0) > now) continue;
+        if (!isOpenTarget(state, place.id, now)) continue;
         const offer = placeOffer(place);
-        if (capacity(state, offer.resource) - state.resources[offer.resource] < offer.loot / 2)
-          continue;
+        const held = state.resources[offer.resource] + onTheWay(state, offer.resource);
+        if (capacity(state, offer.resource) - held < offer.loot / 2) continue;
         if (send({ type: "sendExpedition", place: place.id }, now)) return;
       }
     }
@@ -350,12 +353,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
 
   /** Tout ce que le joueur fait à un instant de sa connexion. */
   const act = (now: number): { build: string; research: string } => {
-    if (state.hunt !== null && state.hunt.outcome === null && now >= state.hunt.arrivesAt) {
-      send({ type: "strikeHunt" }, now);
-    }
-    if (state.raid !== null && state.raid.outcome === null && now >= state.raid.arrivesAt) {
-      send({ type: "strikeRaid" }, now);
-    }
+    for (const order of strikes(state, now)) send(order, now);
     collectRewards(
       () => state,
       (order) => send(order, now),

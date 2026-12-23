@@ -34,6 +34,7 @@ export type {
   Raid,
   Quest,
   Expedition,
+  Sortie,
   CellMove,
   IncomingRaid,
   OceanCell,
@@ -356,7 +357,7 @@ export type {
   PendingAttack,
   VersusContext,
 } from "./versus";
-export { awaitsDuel } from "./escort";
+export * from "./sortie-api";
 export { parseBattle } from "./save-battle";
 export {
   anoxiaProof,

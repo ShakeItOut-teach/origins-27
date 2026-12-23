@@ -10,6 +10,7 @@ import {
   visiblePrey,
   reachableRivals,
   withCrowd,
+  firstSortie,
 } from "@o27/core";
 import type { Escort, PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
@@ -161,7 +162,7 @@ describe("envoyer une expédition vers un lieu", () => {
     expect(placeBlocked(state, trip, "fr")).toBeNull();
     // Une autre expédition en route : le refus dit quand elle rentre.
     const away = out.expedition(state);
-    const back = away.expedition?.returnsAt ?? 0;
+    const back = firstSortie(away, "expedition")?.returnsAt ?? 0;
     expect(placeBlocked(away, trip, "fr")).toBe(
       fr("state.oneAtATimeBack").replace("{t}", formatDuration(back - away.now, "fr")),
     );

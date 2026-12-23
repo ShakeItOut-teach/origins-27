@@ -1,0 +1,367 @@
+import { BALANCE } from "@o27/data";
+import type { HeroId, Order } from "@o27/data";
+import { describe, expect, it } from "vitest";
+import {
+  DAY_MS,
+  MICRO,
+  advance,
+  applyOrder,
+  createPlayer,
+  defensePower,
+  deserializeState,
+  fightingSortie,
+  isAlly,
+  isHeroAway,
+  nearRivals,
+  oceanPredators,
+  partyOf,
+  recallOrder,
+  serializeState,
+  sortieRefusal,
+  sortieSlots,
+  sortieTo,
+  sortieViews,
+  sortiesOf,
+  strikeOrder,
+  troopsOwned,
+  visiblePlaces,
+  visiblePrey,
+} from "./index";
+import type { OrderErrorCode, PlayerState } from "./index";
+import { heroPercent } from "./heroes";
+
+const HOUR = 3_600_000;
+const SEASON = 1_800_000_000_000;
+const NOW = SEASON + 8 * DAY_MS + HOUR;
+const ATTACKER: HeroId = "heros-helicoprion";
+const OTHER: HeroId = "heros-coelacanthe";
+const OWNED = { level: 10, stars: 2, absorbed: 0 };
+
+function player(more: Partial<PlayerState> = {}): PlayerState {
+  const base = createPlayer(7, SEASON, NOW, { worldSeed: 27, slot: 4 });
+  return advance(
+    {
+      ...base,
+      tier: 9,
+      mutations: ["fastMetabolism", "harpoon", "flagellum", "armorPlates"],
+      counters: { ...base.counters, organellesBuilt: 4, mutationsChosen: 4, mapHarvests: 5 },
+      organelles: { ...base.organelles, mitochondrion: 5, vacuole: 9, nursery: 4, symbiosome: 1 },
+      resources: { sugar: 900 * MICRO, bricks: 900 * MICRO, proteins: 0 },
+      troops: partyOf({ hunter: 60, armored: 60, swift: 60 }),
+      energy: BALANCE.energy.max,
+      shieldUntil: NOW + 20 * DAY_MS,
+      nextRaidAt: NOW + 25 * DAY_MS,
+      ...more,
+    },
+    NOW,
+  ).state;
+}
+
+function led(offense: HeroId | null, defense: HeroId | null = null): PlayerState {
+  const { heroes } = player();
+  return player({
+    heroes: { ...heroes, owned: { [ATTACKER]: OWNED, [OTHER]: OWNED }, offense, defense },
+  });
+}
+
+function refusal(state: PlayerState, order: Order, now = state.now): OrderErrorCode | null {
+  const result = applyOrder(state, order, now);
+  return result.ok ? null : result.error;
+}
+
+function ok(state: PlayerState, order: Order, now = state.now): PlayerState {
+  const result = applyOrder(state, order, now);
+  if (!result.ok) throw new Error(`ordre refusé : ${result.error}`);
+  return result.state;
+}
+
+const PARTY = partyOf({ hunter: 15, armored: 15, swift: 15 });
+const PREYS = visiblePrey(27, 4).map((prey) => prey.id);
+const PLACES = visiblePlaces(27, 4).map((place) => place.id);
+const RIVALS = nearRivals(player())
+  .filter((rival) => !isAlly(player(), rival))
+  .map((rival) => rival.id);
+
+const at = (ids: readonly string[], index: number): string => ids[index] ?? "";
+const hunt = (index: number): Order => ({
+  type: "sendHunt",
+  prey: at(PREYS, index),
+  party: PARTY,
+});
+const raid = (index: number): Order => ({
+  type: "sendRaid",
+  rival: at(RIVALS, index),
+  party: PARTY,
+});
+const trip = (index: number): Order => ({ type: "sendExpedition", place: at(PLACES, index) });
+
+function send(state: PlayerState, ...orders: readonly Order[]): PlayerState {
+  return orders.reduce((current, order) => ok(current, order), state);
+}
+
+describe("trois sorties à la fois, chacune librement choisie (ADR 0161)", () => {
+  it.each([
+    ["trois attaques", [raid(0), raid(1), raid(2)]],
+    ["trois chasses", [hunt(0), hunt(1), hunt(2)]],
+    ["deux récoltes et une attaque", [trip(0), trip(1), raid(0)]],
+    ["une de chaque", [trip(0), hunt(0), raid(0)]],
+  ])("%s partent, et une quatrième est refusée sans rien changer", (_name, orders) => {
+    const full = send(player(), ...orders);
+    expect(full.sorties).toHaveLength(BALANCE.sorties.places);
+    for (const more of [trip(3), hunt(3), raid(3)]) {
+      expect(refusal(full, more)).toBe("sortiesFull");
+    }
+  });
+
+  it("une place se libère au retour, pas avant", () => {
+    const full = send(player(), trip(0), hunt(0), raid(0));
+    const { nextBackAt } = sortieSlots(full);
+    if (nextBackAt === null) throw new Error("retour attendu");
+    expect(refusal(full, trip(1), nextBackAt - 1)).toBe("sortiesFull");
+    expect(refusal(full, trip(1), nextBackAt)).toBeNull();
+  });
+
+  it("jamais deux sorties vers la même cible, même rappelée, même avec d'autres cellules", () => {
+    for (const order of [trip(0), hunt(0), raid(0)]) {
+      const sent = ok(player(), order);
+      expect(refusal(sent, order)).toBe("sameTarget");
+      const [out] = sent.sorties;
+      if (out === undefined) throw new Error("sortie attendue");
+      const recalled = ok(sent, recallOrder(sent, out), NOW + 5_000);
+      expect(refusal(recalled, order)).toBe("sameTarget");
+    }
+  });
+
+  it("les cellules parties ne repartent pas et ne défendent plus", () => {
+    const start = player();
+    const sent = ok(start, raid(0));
+    expect(sent.troops.hunter).toBe(45);
+    expect(refusal(sent, { ...hunt(0), party: partyOf({ hunter: 46 }) } as Order)).toBe("noTroops");
+    expect(defensePower(sent)).toBeLessThan(defensePower(start));
+    const all = send(start, raid(0), raid(1), hunt(0));
+    expect(all.troops.hunter).toBe(15);
+    expect(troopsOwned(all)).toBe(troopsOwned(start));
+  });
+
+  it("défendre un allié ne prend pas de place", () => {
+    const escort = {
+      attack: "00000000-0000-4000-8000-000000000002",
+      slot: 9,
+      party: partyOf({ hunter: 3 }),
+      startedAt: NOW,
+      arrivesAt: NOW + 60_000,
+      returnsAt: null,
+      losses: partyOf(),
+      held: false,
+    };
+    const full = send(player({ escort }), trip(0), hunt(0), raid(0));
+    expect(sortieSlots(full)).toMatchObject({ total: 3, used: 3, free: 0 });
+  });
+
+  it("deux apprivoisements à la fois sont refusés : on n'a qu'un compagnon", () => {
+    const state = player();
+    const [first, second] = oceanPredators(state.worldSeed, NOW)
+      .filter((predator) => predator.zone <= state.zone)
+      .map((predator) => predator.id);
+    if (first === undefined || second === undefined) throw new Error("deux prédateurs attendus");
+    const taming = ok(state, { type: "tamePredator", predator: first, party: PARTY });
+    const again: Order = { type: "tamePredator", predator: second, party: PARTY };
+    expect(refusal(taming, again)).toBe("alreadyTaming");
+    expect(refusal(taming, { type: "huntPredator", predator: second, party: PARTY })).toBeNull();
+    const recalled = ok(taming, { type: "cancelHunt" }, NOW + 1000);
+    expect(refusal(recalled, again)).toBeNull();
+  });
+
+  it("les trois retours donnent le même état en une fois ou étape par étape", () => {
+    const full = send(player(), trip(0), hunt(0), raid(0));
+    const end = NOW + 6 * HOUR;
+    let stepped = full;
+    for (let now = NOW; now <= end; now += 61_000) stepped = advance(stepped, now).state;
+    stepped = advance(stepped, end).state;
+    const once = advance(full, end).state;
+    expect(serializeState(stepped)).toBe(serializeState(once));
+    expect(once.sorties).toEqual([]);
+    expect(once.counters.mapHarvests).toBe(full.counters.mapHarvests + 1);
+  });
+
+  it("deux attaques parties ensemble rentrent au même instant, chacune avec son butin", () => {
+    const sent = send(player(), raid(0), raid(1));
+    const back = advance(sent, NOW + 6 * HOUR);
+    const returned = back.events.filter((event) => event.type === "raidReturned");
+    expect(returned.map((event) => event.rival).sort()).toEqual(
+      [at(RIVALS, 0), at(RIVALS, 1)].sort(),
+    );
+    expect(back.state.reports.filter((report) => report.kind === "raid")).toHaveLength(2);
+    expect(back.state.sorties).toEqual([]);
+  });
+});
+
+describe("l'ordre dit de quelle sortie il parle", () => {
+  const strike = (target?: string): Order => ({
+    type: "strikeRaid",
+    ...(target === undefined ? {} : { target }),
+  });
+
+  it("rappeler ou frapper vise la sortie nommée, et elle seule", () => {
+    const sent = send(player(), raid(0), raid(1));
+    const second = at(RIVALS, 1);
+    const recalled = ok(sent, { type: "cancelRaid", target: second }, NOW + 1000);
+    expect(sortieTo(recalled, second)?.cancelled).toBe(true);
+    expect(sortieTo(recalled, at(RIVALS, 0))?.cancelled).toBe(false);
+    expect(refusal(recalled, { type: "cancelRaid", target: second }, NOW + 2000)).toBe("noRaid");
+    expect(refusal(sent, { type: "cancelRaid", target: at(RIVALS, 2) })).toBe("noRaid");
+    const trips = send(player(), trip(0), trip(1));
+    const back = ok(trips, { type: "cancelExpedition", target: at(PLACES, 1) }, NOW + 1000);
+    expect(sortieTo(back, at(PLACES, 0))?.cancelled).toBe(false);
+    expect(sortieTo(back, at(PLACES, 1))?.cancelled).toBe(true);
+  });
+
+  it("l'ancien ordre sans cible vaut tant qu'une seule sortie peut l'être, sinon il est refusé", () => {
+    const one = ok(player(), raid(0));
+    expect(refusal(one, { type: "cancelRaid" }, NOW + 1000)).toBeNull();
+    const two = ok(one, raid(1), NOW);
+    expect(refusal(two, { type: "cancelRaid" }, NOW + 1000)).toBe("whichSortie");
+    const left = ok(two, { type: "cancelRaid", target: at(RIVALS, 0) }, NOW + 1000);
+    expect(refusal(left, { type: "cancelRaid" }, NOW + 2000)).toBeNull();
+    expect(refusal(two, strike(), NOW + 1000)).toBe("notFighting");
+    const chases = send(player(), hunt(0), hunt(1));
+    expect(refusal(chases, { type: "cancelHunt" }, NOW + 1000)).toBe("whichSortie");
+    const trips = send(player(), trip(0), trip(1));
+    expect(refusal(trips, { type: "cancelExpedition" }, NOW + 1000)).toBe("whichSortie");
+  });
+
+  it("frapper joue le combat de la cible nommée, et l'autre attend son heure", () => {
+    const sent = send(player(), raid(0), raid(1));
+    const [one, two] = sortiesOf(sent, "raid");
+    if (one === undefined || two === undefined) throw new Error("deux attaques attendues");
+    const now = Math.max(one.arrivesAt, two.arrivesAt);
+    const played = ok(sent, strike(two.rival), now);
+    const [first, second] = sortiesOf(played, "raid");
+    expect(second?.outcome?.struck).toBe(true);
+    expect(first?.outcome?.struck ?? false).toBe(false);
+  });
+});
+
+describe("un héros n'est que dans une sortie à la fois", () => {
+  it("il part avec la première attaque ; la suivante part sans lui, sans son bonus", () => {
+    const sent = send(led(ATTACKER), raid(0), raid(1));
+    const [first, second] = sortiesOf(sent, "raid");
+    expect(first).toMatchObject({ leader: ATTACKER, hero: { hero: ATTACKER } });
+    expect(second?.leader).toBeUndefined();
+    expect(second?.hero).toBeUndefined();
+    const alone = sortiesOf(ok(led(null), raid(1)), "raid")[0];
+    expect(second?.power).toBe(alone?.power);
+    expect(second?.returnsAt).toBe(alone?.returnsAt);
+    expect(isHeroAway(sent, ATTACKER)).toBe(true);
+  });
+
+  it("il ne part pas avec une récolte, et repart une fois rentré", () => {
+    const gathering = ok(led(ATTACKER), trip(0));
+    expect(isHeroAway(gathering, ATTACKER)).toBe(false);
+    const sent = ok(gathering, hunt(0));
+    expect(sortieTo(sent, at(PREYS, 0))).toMatchObject({ leader: ATTACKER });
+    const home = advance(sent, sortieTo(sent, at(PREYS, 0))?.returnsAt ?? NOW).state;
+    expect(isHeroAway(home, ATTACKER)).toBe(false);
+    expect(sortieTo(ok(home, raid(0)), at(RIVALS, 0))).toMatchObject({ leader: ATTACKER });
+  });
+
+  it("un autre héros mis en place mène la suivante ; le premier, mis en défense, n'y compte pas", () => {
+    const sent = ok(led(OTHER), raid(0));
+    const swapped: PlayerState = {
+      ...sent,
+      heroes: { ...sent.heroes, offense: ATTACKER, defense: OTHER },
+    };
+    const both = ok(swapped, raid(1));
+    expect(sortiesOf(both, "raid").map((entry) => entry.leader)).toEqual([OTHER, ATTACKER]);
+    const empty = { ...both, heroes: { ...both.heroes, defense: null } };
+    expect(heroPercent(both, "defense")).toBe(heroPercent(empty, "defense"));
+    expect(heroPercent({ ...both, sorties: [] }, "defense")).toBeGreaterThan(0);
+  });
+});
+
+describe("la récolte automatique et les trois places", () => {
+  const auto = (): PlayerState => player({ autoHarvest: true });
+
+  it("elle ne tient qu'une place, même quand deux récoltes rentrent", () => {
+    let state = send(auto(), trip(0), trip(1));
+    for (let now = NOW; now < NOW + 3 * HOUR; now += 20_000) {
+      state = advance(state, now).state;
+      expect(sortiesOf(state, "expedition").filter((entry) => entry.auto).length).toBeLessThan(2);
+    }
+    expect(state.counters.mapHarvests).toBeGreaterThan(player().counters.mapHarvests + 2);
+  });
+
+  it("elle relance dans la place rendue, et n'en prend aucune à une sortie du joueur", () => {
+    const full = send(auto(), trip(0), hunt(0), raid(0));
+    const back = sortieTo(full, at(PLACES, 0))?.returnsAt ?? NOW;
+    const after = advance(full, back).state;
+    expect(after.sorties).toHaveLength(3);
+    expect(sortiesOf(after, "expedition")[0]?.auto).toBe(true);
+    const manual = send(player(), trip(0), hunt(0), raid(0));
+    expect(advance(manual, back).state.sorties).toHaveLength(2);
+  });
+});
+
+describe("ce que l'interface lit", () => {
+  it("les places, les sorties et leur moment, à chaque étape d'une attaque", () => {
+    const sent = send(led(ATTACKER), raid(0), trip(0));
+    const [out] = sortiesOf(sent, "raid");
+    if (out === undefined) throw new Error("attaque attendue");
+    expect(sortieSlots(player())).toEqual({ total: 3, used: 0, free: 3, nextBackAt: null });
+    expect(sortieSlots(sent)).toMatchObject({ used: 2, free: 1 });
+    const view = (now: number) => sortieViews({ ...sent, now })[0];
+    expect(view(NOW)).toMatchObject({
+      type: "raid",
+      target: at(RIVALS, 0),
+      phase: "going",
+      leader: ATTACKER,
+      canCancel: true,
+      canStrike: false,
+      won: null,
+    });
+    expect(view(out.arrivesAt)).toMatchObject({
+      phase: "fighting",
+      canCancel: false,
+      canStrike: true,
+    });
+    expect(view(out.resolveAt)).toMatchObject({ phase: "waiting", canStrike: false });
+    const done = advance(sent, out.resolveAt).state;
+    expect(sortieViews(done)[0]).toMatchObject({ phase: "returning", canCancel: false });
+    expect(sortieViews(sent)[1]).toMatchObject({
+      type: "expedition",
+      phase: "gathering",
+      party: null,
+      arrivesAt: null,
+      auto: false,
+      canCancel: true,
+    });
+  });
+
+  it("le motif d'un refus dit la cible déjà visée, ou l'heure où une place se libère", () => {
+    const two = send(player(), trip(0), raid(0));
+    expect(sortieRefusal(two, at(PREYS, 0))).toBeNull();
+    expect(sortieRefusal(two, at(PLACES, 0))).toEqual({
+      reason: "sameTarget",
+      backAt: sortieTo(two, at(PLACES, 0))?.returnsAt,
+    });
+    const full = ok(two, hunt(0));
+    expect(sortieRefusal(full, at(PREYS, 1))).toEqual({
+      reason: "sortiesFull",
+      places: 3,
+      backAt: sortieSlots(full).nextBackAt,
+    });
+  });
+
+  it("les ordres tout faits nomment leur cible dès qu'il y a un doute", () => {
+    const one = ok(player(), raid(0));
+    const two = ok(one, raid(1));
+    const [first] = sortiesOf(two, "raid");
+    if (first === undefined) throw new Error("attaque attendue");
+    expect(recallOrder(one, first)).toEqual({ type: "cancelRaid" });
+    expect(recallOrder(two, first)).toEqual({ type: "cancelRaid", target: at(RIVALS, 0) });
+    expect(strikeOrder(two, first)).toEqual({ type: "strikeRaid", target: at(RIVALS, 0) });
+    expect(fightingSortie(two, "raid")).toBeNull();
+    expect(fightingSortie({ ...two, now: first.arrivesAt }, "raid")).toBe(first);
+    expect(deserializeState(serializeState(two))).toEqual(two);
+  });
+});

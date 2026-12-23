@@ -11,6 +11,8 @@ import {
   rivalName as nameOfRival,
   describeCreature,
   netRate,
+  fightingSortie,
+  strikeOrder,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
@@ -238,12 +240,9 @@ export function App({
   const counters: ResourceId[] = ["sugar"];
   if (show("bricksCounter")) counters.push("bricks");
   if (show("hunt")) counters.push("proteins");
-  const hunt = state.hunt;
+  const hunt = fightingSortie(state, "hunt");
   /** Le groupe est face à la proie : le joueur peut la toucher. */
-  const strikeLeft =
-    hunt !== null && !hunt.cancelled && hunt.outcome === null && state.now >= hunt.arrivesAt
-      ? hunt.resolveAt - state.now
-      : null;
+  const strikeLeft = hunt === null ? null : hunt.resolveAt - state.now;
   const quests = show("dailyQuests") ? state.quests : null;
   const chestsReady = (quests?.items ?? []).filter(
     (quest) => !quest.claimed && quest.progress >= quest.target,
@@ -314,12 +313,9 @@ export function App({
     choosing,
     tutorial: running !== null,
   });
-  const raid = state.raid;
+  const raid = fightingSortie(state, "raid");
   /** Le groupe se bat chez un rival : le joueur peut l'aider. */
-  const raidStrikeLeft =
-    raid !== null && !raid.cancelled && raid.outcome === null && state.now >= raid.arrivesAt
-      ? raid.resolveAt - state.now
-      : null;
+  const raidStrikeLeft = raid === null ? null : raid.resolveAt - state.now;
   const rivalName = (id: string): string => nameOfRival(state, id);
   // Ce qui pèse sur la cellule en ce moment : une zone anoxique, un Léviathan à portée.
   const anoxia = show("zoneEvents") ? playerAnoxia(state) : null;
@@ -678,13 +674,13 @@ export function App({
             />
           )}
         </div>
-        {strikeLeft !== null && (
+        {hunt !== null && strikeLeft !== null && (
           <button
             type="button"
             className="strike"
             data-testid="strike"
             onClick={() => {
-              store.send({ type: "strikeHunt" });
+              store.send(strikeOrder(state, hunt));
             }}
           >
             <strong>{t("action.strike")}</strong>
@@ -710,7 +706,7 @@ export function App({
                 elapsedMs={state.now - raid.arrivesAt}
                 label={t("label.bubble")}
                 onCatch={() => {
-                  store.send({ type: "strikeRaid" });
+                  store.send(strikeOrder(state, raid));
                 }}
               />
             )}

@@ -171,11 +171,11 @@ function warOf(db: DbClient, season: number, player: string): WarRepository {
       });
       return typeof owner === "string" ? owner : null;
     },
-    async syncRaid(record) {
-      await mustCall(db, "noter_attaque", {
+    async syncRaids(attacker, records) {
+      await mustCall(db, "noter_attaques", {
         p_saison: season,
-        p_attaquant: record.attacker,
-        p_attaque: record,
+        p_attaquant: attacker,
+        p_attaques: records,
       });
     },
     async syncEscort(record) {

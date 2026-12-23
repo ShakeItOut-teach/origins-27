@@ -23,6 +23,7 @@ import type { PlayerState } from "@o27/core";
 import { BALANCE, HEROES, ORGANELLE_IDS, RETIRED_ORGANELLES, elementTier } from "@o27/data";
 import type { Order, TutorialId } from "@o27/data";
 import { genesToChoose } from "./genes";
+import { isGathering } from "./groups";
 
 const SEASON_START = 1_800_000_000_000;
 
@@ -137,7 +138,7 @@ function collect(state: PlayerState, send: Send): void {
 
 /** Le lieu où il envoie son filament : le plus proche, du côté de ce qui manque au Noyau. */
 function harvestTarget(state: PlayerState, now: number): string | undefined {
-  if (state.tier < 3 || state.expedition !== null) return undefined;
+  if (state.tier < 3 || isGathering(state)) return undefined;
   const lack = nucleusLack(state);
   const kind = lack.sugar > lack.bricks ? "sugarCluster" : "debris";
   return visiblePlaces(state.worldSeed, state.slot).find(
@@ -159,7 +160,7 @@ interface Waits {
 
 function countWaits(waits: Waits, state: PlayerState, second: number): void {
   waits.withoutWork = state.construction === null ? waits.withoutWork + 1 : 0;
-  waits.idle = state.construction === null && state.expedition === null ? waits.idle + 1 : 0;
+  waits.idle = state.construction === null && !isGathering(state) ? waits.idle + 1 : 0;
   // Avant le palier 1, aucun chantier n'est encore possible : ces secondes ne comptent pas.
   if (second > FIRST_MINUTES_SECONDS || state.tier < 1) return;
   waits.longestWithoutWork = Math.max(waits.longestWithoutWork, waits.withoutWork);

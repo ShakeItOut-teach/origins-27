@@ -1,4 +1,4 @@
-import { partySize } from "@o27/core";
+import { partySize, recallOrder, sortieAt, strikeOrder } from "@o27/core";
 import { fightStatus } from "../game/cutText";
 import type { PlayerState, PreyOffer } from "@o27/core";
 import { STRONG_AGAINST, TROOP_IDS } from "@o27/data";
@@ -39,8 +39,7 @@ interface Props {
 export function PreySheet(props: Props) {
   const { state, lang, target, offer, onClose, onOrder } = props;
   const t = (key: TextKey): string => translate(lang, key);
-  const hunt = state.hunt;
-  const mine = hunt !== null && hunt.prey === target.id ? hunt : null;
+  const mine = sortieAt(state, "hunt", target.id);
   const weakness = TROOP_IDS.find((id) => STRONG_AGAINST[id] === target.kind) ?? "hunter";
   // Par défaut, tout le monde part. Le joueur peut en garder à la maison.
   const pick = useParty(state, preyTarget(target.id));
@@ -86,7 +85,7 @@ export function PreySheet(props: Props) {
               className="button button-strike"
               data-testid="prey-strike"
               onClick={() => {
-                onOrder({ type: "strikeHunt" });
+                onOrder(strikeOrder(state, mine));
               }}
             >
               {t("action.strike")}
@@ -98,7 +97,7 @@ export function PreySheet(props: Props) {
               className="button button-quiet"
               data-testid="prey-cancel"
               onClick={() => {
-                onOrder({ type: "cancelHunt" });
+                onOrder(recallOrder(state, mine));
               }}
             >
               {t("action.cancelExpedition")}

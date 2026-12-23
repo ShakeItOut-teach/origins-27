@@ -12,6 +12,7 @@ import {
   undoWindow,
 } from "./index";
 import type { PlayerState } from "./index";
+import { formerSave } from "./save-former.fixture";
 
 const SEASON = 1_800_000_000_000;
 const WINDOW_MS = UNDO.seconds * 1000;
@@ -190,7 +191,7 @@ describe("annuler pendant une minute (QV-12)", () => {
     expect(text).toMatch(paid);
     expect(() => deserializeState(text.replace(paid, '"paid":7'))).toThrow(TypeError);
     expect(() => deserializeState(text.replace(paid, '"paid":{"sugar":-1}'))).toThrow(TypeError);
-    const old = deserializeState(text.replace('"version":33', '"version":19'));
+    const old = deserializeState(formerSave(text, 19));
     expect(old.undo).toBeNull();
   });
 

@@ -6,6 +6,7 @@
  */
 import { BALANCE, EVOLUTION_IDS, HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { EvolutionId, HeroId, HeroRole, HeroSlot, StatId } from "@o27/data";
+import { isHeroAway } from "./sortie-hero";
 import { evolutionPercent } from "./evolutions";
 import type { GameEvent, Heroes, OrderErrorCode, OwnedHero, PlayerState, Step } from "./types";
 
@@ -100,6 +101,10 @@ function movementHundredths(power: number, grown: number): number {
   return Math.trunc((power * HEROES.movementPercent * grown) / 1000);
 }
 
+function leftDefense(state: PlayerState, slot: HeroSlot): boolean {
+  return slot === "defense" && isHeroAway(state, state.heroes.defense);
+}
+
 /**
  * La part des héros en place sur les trajets, en centièmes de pour cent (négative) : celle de
  * `heroPercent`, sans arrondir au pour cent entier la force d'un héros de mouvement. La durée
@@ -111,7 +116,7 @@ export function heroTravelHundredths(state: PlayerState): number {
   for (const slot of HERO_SLOTS) {
     const hero = state.heroes[slot];
     const owned = hero === null ? undefined : state.heroes.owned[hero];
-    if (hero === null || owned === undefined) continue;
+    if (hero === null || owned === undefined || leftDefense(state, slot)) continue;
     if (mainStat(HEROES.heroes[hero].role, slot) === "travelTime") {
       const grown = 100 + heroStrengthPercent(state, "travelTime");
       total -= movementHundredths(heroPower(hero, owned), grown);
@@ -132,7 +137,7 @@ export function heroPercent(state: PlayerState, stat: StatId): number {
   for (const slot of HERO_SLOTS) {
     const hero = state.heroes[slot];
     const owned = hero === null ? undefined : state.heroes.owned[hero];
-    if (hero === null || owned === undefined) continue;
+    if (hero === null || owned === undefined || leftDefense(state, slot)) continue;
     const bonus = heroSlotBonus(hero, owned, slot, state);
     if (bonus.stat === stat) total += bonus.percent;
     const unique = HEROES.heroes[hero].unique;

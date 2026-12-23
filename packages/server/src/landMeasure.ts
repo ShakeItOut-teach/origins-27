@@ -13,7 +13,7 @@
  *   couvre (l'efflorescence), et son butin.
  * Le butin est en millionièmes d'unité, chargé au départ : ce qui déborde au retour y est compté.
  */
-import { landEventGather, onLand, plannedLevel } from "@o27/core";
+import { landEventGather, onLand, plannedLevel, sortieAt } from "@o27/core";
 import type { GameEvent, LandEventGather, PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS, OrderRequestSchema } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
@@ -63,8 +63,8 @@ function rankMeasures(
 
 /** Une récolte qu'un événement grossit, et son butin chargé. */
 function gatherMeasures(state: PlayerState, deposit: string): LandMeasure[] {
-  const expedition = state.expedition;
-  if (expedition === null || expedition.place !== deposit) return [];
+  const expedition = sortieAt(state, "expedition", deposit);
+  if (expedition === null) return [];
   const source = landEventGather(state, expedition.place, expedition.startedAt);
   return source === null ? [] : [{ measure: gatherMeasure(source), amount: expedition.loot }];
 }

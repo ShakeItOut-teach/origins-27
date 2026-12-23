@@ -36,13 +36,13 @@ const RAID: RaidRecord = {
 describe("la file des combats", () => {
   it("écrit les attaques, renforts, espionnages et combats avec les arguments d'avant", async () => {
     const t = setup();
-    for (const name of ["noter_attaque", "noter_renfort", "noter_espionnage"]) {
+    for (const name of ["noter_attaques", "noter_renfort", "noter_espionnage"]) {
       t.db.answer(name, () => null);
     }
     t.db.answer("place_de", () => "joueur-b");
     t.db.answer("regler_attaque", () => true);
     expect(await t.war.ownerOf(2)).toBe("joueur-b");
-    await t.war.syncRaid(RAID);
+    await t.war.syncRaids("a", [RAID]);
     const escort = {
       helper: "h",
       helperName: "H",
@@ -61,7 +61,7 @@ describe("la file des combats", () => {
     expect(settled).toBe(true);
     expect(t.db.calls.map((call) => call.args)).toEqual([
       { p_saison: 7, p_place: 2, p_joueur: "visiteur" },
-      { p_saison: 7, p_attaquant: "a", p_attaque: RAID },
+      { p_saison: 7, p_attaquant: "a", p_attaques: [RAID] },
       { p_aidant: "h", p_renfort: escort },
       {
         p_attaque: "x",

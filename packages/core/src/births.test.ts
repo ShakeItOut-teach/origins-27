@@ -12,6 +12,7 @@ import {
   serializeState,
 } from "./index";
 import type { GameEvent, PlayerState, Step } from "./index";
+import { withSingleSorties } from "./save-former.fixture";
 
 const SEASON = 1_800_000_000_000;
 const WORLD = { worldSeed: 27, slot: 4 };
@@ -191,7 +192,7 @@ function withoutFoeAt(value: unknown): string {
  * L’empreinte reste ainsi comparable à celle d’avant.
  */
 function asVersion11(state: PlayerState): string {
-  const parsed = JSON.parse(serializeState(state)) as Record<string, unknown>;
+  const parsed = withSingleSorties(JSON.parse(serializeState(state)) as Record<string, unknown>);
   // L'attaque annoncée (version 23) n'existait pas dans la version 11.
   delete parsed.incoming;
   // Le rang des cellules filles (version 26) non plus.
@@ -201,7 +202,7 @@ function asVersion11(state: PlayerState): string {
   delete parsed.heroes;
   const { version, place, move, undo, ...rest } = parsed;
   const organelles = rest.organelles;
-  if (version !== 33) throw new Error("une autre version");
+  if (version !== 34) throw new Error("une autre version");
   if (typeof organelles !== "object" || organelles === null) throw new Error("sans organites");
   const { plasmid, reticulum, symbiosome, junctions, ...older } = organelles as Record<
     string,

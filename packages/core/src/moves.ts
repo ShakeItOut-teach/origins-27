@@ -35,9 +35,7 @@ export interface MoveContext {
 
 /** Des cellules du joueur sont dehors : on ne part pas en les laissant. */
 function cellsOut(state: PlayerState): boolean {
-  return (
-    state.expedition !== null || state.hunt !== null || state.raid !== null || state.escort !== null
-  );
+  return state.sorties.length > 0 || state.escort !== null;
 }
 
 /** Les ordres qui envoient des cellules dehors : refusés pendant un trajet. */
@@ -233,7 +231,7 @@ export function migrateBlocked(state: PlayerState): MigrateRefusal | null {
   if (offer === null || offer.zone >= ZONE_COUNT) return "surface";
   if (!offer.open) return "zoneClosed";
   // On ne déménage pas en laissant des cellules dehors.
-  if (state.expedition !== null || state.hunt !== null || state.raid !== null) return "busy";
+  if (state.sorties.length > 0) return "busy";
   if (RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id])) return "insufficient";
   return null;
 }

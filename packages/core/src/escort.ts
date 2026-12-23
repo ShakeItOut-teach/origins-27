@@ -5,6 +5,7 @@
  */
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import { partySize } from "./hunt";
+import { updateSortie } from "./sorties";
 import type { Escort, PlayerState, Raid, Step } from "./types";
 
 const HOUR_MS = 3_600_000;
@@ -25,7 +26,11 @@ export function awaitsDuel(raid: Raid): boolean {
  */
 export function bounceRaid(state: PlayerState, raid: Raid, at: number): Step {
   return {
-    state: { ...state, raid: { ...raid, cancelled: true, returnsAt: Math.max(at, state.now) } },
+    state: updateSortie(state, {
+      ...raid,
+      cancelled: true,
+      returnsAt: Math.max(at, state.now),
+    }),
     events: [{ type: "raidBounced", at, rival: raid.rival }],
   };
 }

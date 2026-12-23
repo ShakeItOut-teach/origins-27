@@ -17,6 +17,7 @@ import {
   visiblePlaces,
 } from "./index";
 import type { OrderErrorCode, Place, PlayerState } from "./index";
+import { firstSortie } from "./sorties";
 
 const T0 = 1_800_000_000_000;
 const WORLD = { worldSeed: 27, slot: 4 };
@@ -161,15 +162,15 @@ describe("palier 3 : expéditions", () => {
     const offer = placeOffer(target);
     const sent = ok(atTier3(), send(target), T0);
     expect(sent.energy).toBe(BALANCE.energy.max - offer.energy);
-    expect(sent.expedition?.returnsAt).toBe(T0 + offer.durationMs);
+    expect(firstSortie(sent, "expedition")?.returnsAt).toBe(T0 + offer.durationMs);
     expect(sent.resources[offer.resource]).toBe(0);
 
     const almost = advance(sent, T0 + offer.durationMs - 1).state;
-    expect(almost.expedition).not.toBeNull();
+    expect(firstSortie(almost, "expedition")).not.toBeNull();
     expect(almost.resources[offer.resource]).toBe(0);
 
     const back = advance(sent, T0 + offer.durationMs);
-    expect(back.state.expedition).toBeNull();
+    expect(firstSortie(back.state, "expedition")).toBeNull();
     expect(back.state.resources[offer.resource]).toBe(offer.loot);
     expect(back.state.counters.mapHarvests).toBe(1);
     expect(back.events).toContainEqual({
@@ -183,9 +184,16 @@ describe("palier 3 : expéditions", () => {
     });
   });
 
-  it("une seule expédition à la fois", () => {
-    const sent = ok(atTier3(), send(place(0)), T0);
-    expect(refusal(sent, send(place(1)), T0 + 1000)).toBe("busy");
+  it("trois récoltes à la fois, jamais deux vers le même lieu, la quatrième refusée (ADR 0161)", () => {
+    let state: PlayerState = { ...atTier3(), energy: BALANCE.energy.max };
+    const [first, second, third, fourth] = visiblePlaces(state.worldSeed, state.slot);
+    if (!first || !second || !third || !fourth) throw new Error("quatre lieux attendus");
+    for (const target of [first, second, third]) {
+      state = ok(state, send(target), T0);
+      expect(refusal(state, send(target), T0)).toBe("sameTarget");
+    }
+    expect(state.sorties).toHaveLength(3);
+    expect(refusal(state, send(fourth), T0)).toBe("sortiesFull");
   });
 
   it("refuse un lieu inconnu ou hors de vue", () => {
@@ -208,7 +216,7 @@ describe("palier 3 : expéditions", () => {
       "placeResting",
     );
     const again = ok(back, send(target), T0 + offer.durationMs + offer.restMs);
-    expect(again.expedition?.place).toBe(target.id);
+    expect(firstSortie(again, "expedition")?.place).toBe(target.id);
     expect(again.placeReadyAt).toEqual({});
     // Le repos que l'écran affiche est celui que le moteur attend, à la milliseconde.
     const ready = T0 + offer.durationMs + offer.restMs;
@@ -259,8 +267,8 @@ describe("annuler une expédition", () => {
     const elapsed = 100_000;
     const cancelled = ok(sent, { type: "cancelExpedition" }, T0 + elapsed);
     expect(cancelled.energy).toBe(BALANCE.energy.max);
-    expect(cancelled.expedition?.cancelled).toBe(true);
-    expect(cancelled.expedition?.returnsAt).toBe(
+    expect(firstSortie(cancelled, "expedition")?.cancelled).toBe(true);
+    expect(firstSortie(cancelled, "expedition")?.returnsAt).toBe(
       T0 + elapsed + elapsed / BALANCE.expedition.cancelSpeedup,
     );
   });
@@ -270,14 +278,16 @@ describe("annuler une expédition", () => {
     const left = 60_000;
     const at = T0 + offer.durationMs - left;
     const cancelled = ok(sent, { type: "cancelExpedition" }, at);
-    expect(cancelled.expedition?.returnsAt).toBe(at + left / BALANCE.expedition.cancelSpeedup);
+    expect(firstSortie(cancelled, "expedition")?.returnsAt).toBe(
+      at + left / BALANCE.expedition.cancelSpeedup,
+    );
   });
 
   it("elle rentre à vide : ni butin, ni récolte comptée, lieu intact", () => {
     const sent = ok(atTier3(), send(target), T0);
     const cancelled = ok(sent, { type: "cancelExpedition" }, T0 + 50_000);
     const home = advance(cancelled, T0 + 50_000 + 5000);
-    expect(home.state.expedition).toBeNull();
+    expect(firstSortie(home.state, "expedition")).toBeNull();
     expect(home.state.resources).toEqual({ sugar: 0, bricks: 0, proteins: 0 });
     expect(home.state.counters.mapHarvests).toBe(0);
     expect(home.state.placeReadyAt).toEqual({});
@@ -287,7 +297,7 @@ describe("annuler une expédition", () => {
   it("pendant le court retour, on ne peut ni renvoyer ni annuler encore", () => {
     const sent = ok(atTier3(), send(target), T0);
     const cancelled = ok(sent, { type: "cancelExpedition" }, T0 + 50_000);
-    expect(refusal(cancelled, send(place(0)), T0 + 50_001)).toBe("busy");
+    expect(refusal(cancelled, send(target), T0 + 50_001)).toBe("sameTarget");
     expect(refusal(cancelled, { type: "cancelExpedition" }, T0 + 50_001)).toBe("noExpedition");
   });
 
@@ -401,7 +411,7 @@ describe("garanties du moteur avec la carte", () => {
     const text = JSON.stringify({ ...old, version: 1 });
 
     const alone = deserializeState(text);
-    expect(alone.version).toBe(33);
+    expect(alone.version).toBe(34);
     expect(alone.counters.harvests).toBe(10);
     expect(alone.energy).toBe(BALANCE.energy.max);
     expect(alone.slot).toBe(0);

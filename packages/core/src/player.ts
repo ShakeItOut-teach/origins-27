@@ -7,8 +7,6 @@ import {
   DRILL_IDS,
   MUTATION_IDS,
   ORGANELLE_IDS,
-  PLACE_KINDS,
-  PREY_KINDS,
   QUEST_IDS,
   EVOLUTION_IDS,
   GENE_FAMILIES,
@@ -17,7 +15,7 @@ import {
 } from "@o27/data";
 import type { CounterId, MutationId, ResourceId } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
-import { readRaidExtras, writeRaidExtras } from "./save-raid";
+import { readSorties, writeSorties } from "./save-sorties";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
 import { readOrganelles, withoutRetired } from "./save-organelles";
@@ -45,10 +43,7 @@ import type {
   Construction,
   QueuedBuild,
   DailyQuests,
-  Expedition,
-  Hunt,
   PlayerState,
-  Raid,
 } from "./types";
 
 function fill<K extends string>(keys: readonly K[], value: number): Record<K, number> {
@@ -70,7 +65,7 @@ export function createPlayer(
 ): PlayerState {
   if (now < seasonStart) throw new RangeError("createPlayer : la saison n'a pas commencé");
   return {
-    version: 33,
+    version: 34,
     paths: noChoices(),
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
@@ -84,7 +79,6 @@ export function createPlayer(
     ...readExtras({}),
     contest: null,
     companion: null,
-    taming: null,
     evolutions: fill(EVOLUTION_IDS, 0),
     research: null,
     zone: 0,
@@ -92,7 +86,6 @@ export function createPlayer(
     move: null,
     taken: {},
     quests: null,
-    raid: null,
     escort: null,
     duels: { day: 0, targets: {}, week: 0, lost: fill(RESOURCE_IDS, 0) },
     intel: {},
@@ -110,11 +103,10 @@ export function createPlayer(
     slot: world?.slot ?? 0,
     energy: BALANCE.energy.max,
     energyAt: now,
-    expedition: null,
+    sorties: [],
     placeReadyAt: {},
     troops: fill(TROOP_IDS, 0),
     training: null,
-    hunt: null,
     seed: seed >>> 0,
     rngState: seed >>> 0,
     seasonStart,
@@ -191,19 +183,7 @@ export function serializeState(state: PlayerState): string {
     slot: state.slot,
     energy: state.energy,
     energyAt: state.energyAt,
-    expedition:
-      state.expedition === null
-        ? null
-        : {
-            place: state.expedition.place,
-            kind: state.expedition.kind,
-            loot: state.expedition.loot,
-            energy: state.expedition.energy,
-            restMs: state.expedition.restMs,
-            startedAt: state.expedition.startedAt,
-            returnsAt: state.expedition.returnsAt,
-            cancelled: state.expedition.cancelled,
-          },
+    sorties: writeSorties(state.sorties),
     placeReadyAt: Object.fromEntries(
       Object.keys(state.placeReadyAt)
         .sort()
@@ -216,7 +196,6 @@ export function serializeState(state: PlayerState): string {
             species: state.companion.species,
             genes: pick(GENE_FAMILIES, state.companion.genes),
           },
-    taming: state.taming,
     evolutions: pick(EVOLUTION_IDS, state.evolutions),
     research:
       state.research === null
@@ -245,37 +224,6 @@ export function serializeState(state: PlayerState): string {
               challenge: quest.challenge,
               claimed: quest.claimed,
             })),
-          },
-    raid:
-      state.raid === null
-        ? null
-        : {
-            rival: state.raid.rival,
-            kind: state.raid.kind,
-            power: state.raid.power,
-            sugar: state.raid.sugar,
-            bricks: state.raid.bricks,
-            proteins: state.raid.proteins,
-            energy: state.raid.energy,
-            restMs: state.raid.restMs,
-            party: writeTroops(state.raid.party),
-            startedAt: state.raid.startedAt,
-            arrivesAt: state.raid.arrivesAt,
-            resolveAt: state.raid.resolveAt,
-            returnsAt: state.raid.returnsAt,
-            outcome:
-              state.raid.outcome === null
-                ? null
-                : {
-                    won: state.raid.outcome.won,
-                    struck: state.raid.outcome.struck,
-                    losses: writeTroops(state.raid.outcome.losses),
-                    ...(state.raid.outcome.battle === undefined
-                      ? {}
-                      : { battle: writeBattle(state.raid.outcome.battle) }),
-                  },
-            cancelled: state.raid.cancelled,
-            ...writeRaidExtras(state.raid),
           },
     escort:
       state.escort === null
@@ -317,31 +265,6 @@ export function serializeState(state: PlayerState): string {
     troops: writeTroops(state.troops),
     ...writePaths(state),
     training: writeTraining(state.training),
-    hunt:
-      state.hunt === null
-        ? null
-        : {
-            prey: state.hunt.prey,
-            kind: state.hunt.kind,
-            power: state.hunt.power,
-            proteins: state.hunt.proteins,
-            energy: state.hunt.energy,
-            restMs: state.hunt.restMs,
-            party: writeTroops(state.hunt.party),
-            startedAt: state.hunt.startedAt,
-            arrivesAt: state.hunt.arrivesAt,
-            resolveAt: state.hunt.resolveAt,
-            returnsAt: state.hunt.returnsAt,
-            outcome:
-              state.hunt.outcome === null
-                ? null
-                : {
-                    won: state.hunt.outcome.won,
-                    struck: state.hunt.outcome.struck,
-                    losses: writeTroops(state.hunt.outcome.losses),
-                  },
-            cancelled: state.hunt.cancelled,
-          },
   });
 }
 
@@ -459,27 +382,6 @@ function readDaily(value: unknown): DailyRecord {
   return { day: value.day, wins: value.wins, losses: value.losses };
 }
 
-function readExpedition(value: unknown): Expedition | null {
-  if (value === null) return null;
-  if (!isRecord(value)) throw new TypeError("sauvegarde invalide : expédition");
-  const kind = PLACE_KINDS.find((id) => id === value.kind);
-  const { place, loot, energy, restMs, startedAt, returnsAt, cancelled } = value;
-  if (
-    kind === undefined ||
-    typeof place !== "string" ||
-    !PLACE_ID.test(place) ||
-    !isCount(loot) ||
-    !isCount(energy) ||
-    !isCount(restMs) ||
-    !isCount(startedAt) ||
-    !isCount(returnsAt) ||
-    typeof cancelled !== "boolean"
-  ) {
-    throw new TypeError("sauvegarde invalide : expédition");
-  }
-  return { place, kind, loot, energy, restMs, startedAt, returnsAt, cancelled };
-}
-
 function readPlaceTimes(value: unknown): Record<string, number> {
   if (!isRecord(value)) throw new TypeError("sauvegarde invalide : lieux");
   const result: Record<string, number> = {};
@@ -488,61 +390,6 @@ function readPlaceTimes(value: unknown): Record<string, number> {
     result[id] = readyAt;
   }
   return result;
-}
-
-function readHunt(value: unknown): Hunt | null {
-  if (value === null) return null;
-  if (!isRecord(value)) throw new TypeError("sauvegarde invalide : chasse");
-  const kind = PREY_KINDS.find((id) => id === value.kind);
-  const { prey, power, proteins, energy, restMs, startedAt, arrivesAt, resolveAt, returnsAt } =
-    value;
-  const { cancelled, outcome } = value;
-  if (
-    kind === undefined ||
-    typeof prey !== "string" ||
-    !PLACE_ID.test(prey) ||
-    !isCount(power) ||
-    !isCount(proteins) ||
-    !isCount(energy) ||
-    !isCount(restMs) ||
-    !isCount(startedAt) ||
-    !isCount(arrivesAt) ||
-    !isCount(resolveAt) ||
-    !isCount(returnsAt) ||
-    typeof cancelled !== "boolean"
-  ) {
-    throw new TypeError("sauvegarde invalide : chasse");
-  }
-  let result: Hunt["outcome"] = null;
-  if (outcome !== null) {
-    if (
-      !isRecord(outcome) ||
-      typeof outcome.won !== "boolean" ||
-      typeof outcome.struck !== "boolean"
-    ) {
-      throw new TypeError("sauvegarde invalide : issue de la chasse");
-    }
-    result = {
-      won: outcome.won,
-      struck: outcome.struck,
-      losses: readCounts(TROOP_IDS, outcome.losses, LATER_TROOPS),
-    };
-  }
-  return {
-    prey,
-    kind,
-    power,
-    proteins,
-    energy,
-    restMs,
-    party: readCounts(TROOP_IDS, value.party, LATER_TROOPS),
-    startedAt,
-    arrivesAt,
-    resolveAt,
-    returnsAt,
-    outcome: result,
-    cancelled,
-  };
 }
 
 function readEscort(value: unknown): Escort | null {
@@ -618,66 +465,6 @@ function readIntel(value: unknown): Record<string, HumanIntel> {
   return found;
 }
 
-function readRaid(value: unknown): Raid | null {
-  if (value === null) return null;
-  if (!isRecord(value)) throw new TypeError("sauvegarde invalide : attaque");
-  const kind = PREY_KINDS.find((id) => id === value.kind);
-  const { rival, power, sugar, bricks, proteins, energy, restMs } = value;
-  const { startedAt, arrivesAt, resolveAt, returnsAt, cancelled, outcome } = value;
-  if (
-    kind === undefined ||
-    typeof rival !== "string" ||
-    !PLACE_ID.test(rival) ||
-    !isCount(power) ||
-    !isCount(sugar) ||
-    !isCount(bricks) ||
-    !isCount(proteins) ||
-    !isCount(energy) ||
-    !isCount(restMs) ||
-    !isCount(startedAt) ||
-    !isCount(arrivesAt) ||
-    !isCount(resolveAt) ||
-    !isCount(returnsAt) ||
-    typeof cancelled !== "boolean"
-  ) {
-    throw new TypeError("sauvegarde invalide : attaque");
-  }
-  let result: Raid["outcome"] = null;
-  if (outcome !== null) {
-    if (
-      !isRecord(outcome) ||
-      typeof outcome.won !== "boolean" ||
-      typeof outcome.struck !== "boolean"
-    ) {
-      throw new TypeError("sauvegarde invalide : issue de l'attaque");
-    }
-    result = {
-      won: outcome.won,
-      struck: outcome.struck,
-      losses: readCounts(TROOP_IDS, outcome.losses, LATER_TROOPS),
-      ...(outcome.battle === undefined ? {} : { battle: readBattle(outcome.battle) }),
-    };
-  }
-  return {
-    rival,
-    kind,
-    power,
-    sugar,
-    bricks,
-    proteins,
-    energy,
-    restMs,
-    party: readCounts(TROOP_IDS, value.party, LATER_TROOPS),
-    startedAt,
-    arrivesAt,
-    resolveAt,
-    returnsAt,
-    outcome: result,
-    cancelled,
-    ...readRaidExtras(value),
-  };
-}
-
 function readQuests(value: unknown): DailyQuests | null {
   if (value === null) return null;
   if (!isRecord(value) || !isCount(value.day) || !Array.isArray(value.items)) {
@@ -739,8 +526,9 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
   if (!old && (!isCount(worldSeed) || !isCount(slot) || !isCount(energy) || !isCount(energyAt))) {
     throw new TypeError("sauvegarde invalide : carte");
   }
+  const extras = readExtras(raw);
   return withoutRetired(version, {
-    version: 33,
+    version: 34,
     ...readPaths(raw),
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance),
@@ -754,23 +542,19 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     buildQueue: raw.buildQueue === undefined ? [] : readQueue(raw.buildQueue),
     apex: readApex(raw.apex),
     reports: raw.reports === undefined ? [] : readReports(raw.reports),
-    ...readExtras(raw),
+    ...extras,
     // Avant les concours : le joueur y entrera au prochain passage du temps.
     contest:
       isRecord(raw.contest) && isCount(raw.contest.week) && isCount(raw.contest.base)
         ? { week: raw.contest.week, base: raw.contest.base }
         : null,
-    // Avant le compagnon : personne à apprivoiser, personne en route.
     companion: version < 10 ? null : readCompanion(raw.companion),
-    taming: version < 10 || !isCount(raw.taming) ? null : raw.taming,
     // Avant les évolutions : rien d'exprimé, et trois organites de moins.
     ...readEvolutions(raw, version),
     // Avant l'océan : le joueur est dans les abysses et n'a touché à aucun gisement.
     zone: readZone(raw, version),
     taken: version < 6 ? {} : readPlaceTimes(raw.taken),
     ...readWhere(raw, version),
-    // Avant les rivaux : ni attaque en cours, ni espionnage, ni protection.
-    raid: version < 5 ? null : readRaid(raw.raid),
     // Avant les combats entre humains : personne en renfort, rien de compté, rien d'espionné.
     escort: readEscort(raw.escort),
     duels: readDuels(raw.duels),
@@ -789,13 +573,12 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     quests: version < 4 ? null : readQuests(raw.quests),
     troops: beforeHunt ? fill(TROOP_IDS, 0) : readCounts(TROOP_IDS, raw.troops, LATER_TROOPS),
     training: beforeHunt ? null : readTraining(raw.training),
-    hunt: beforeHunt ? null : readHunt(raw.hunt),
     worldSeed: old ? (world?.worldSeed ?? seed) >>> 0 : (worldSeed as number),
     slot: old ? (world?.slot ?? 0) : (slot as number),
     // Un cadeau peut faire dépasser la jauge : on relit l'énergie telle qu'elle est.
     energy: old ? BALANCE.energy.max : (energy as number),
     energyAt: old ? now : (energyAt as number),
-    expedition: old ? null : readExpedition(raw.expedition),
+    ...readSorties(raw, version, extras.heroes.offense),
     placeReadyAt: old ? {} : readPlaceTimes(raw.placeReadyAt),
     seed,
     rngState,

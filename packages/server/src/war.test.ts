@@ -12,6 +12,7 @@ import {
   playerCell,
   readCrowd,
   serializeState,
+  firstSortie,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, BANNER_IDS, SEASON_DAYS } from "@o27/data";
@@ -175,8 +176,8 @@ describe("la file des attaques entre humains", () => {
 
     // Alice, à son retour, a le rapport et le butin.
     const alice = await stateOf(repo, ALICE);
-    expect(alice.raid?.outcome?.won).toBe(true);
-    time.now = (alice.raid?.returnsAt ?? 0) + 1000;
+    expect(firstSortie(alice, "raid")?.outcome?.won).toBe(true);
+    time.now = (firstSortie(alice, "raid")?.returnsAt ?? 0) + 1000;
     const back = await handleState(deps, ALICE);
     if (back.status !== "done") throw new Error("état attendu");
     expect(back.state.reports[0]?.kind).toBe("raid");
@@ -192,10 +193,10 @@ describe("la file des attaques entre humains", () => {
       order: { type: "sendRaid", rival: `o:${String(bob0.slot)}`, party: partyOf({ hunter: 60 }) },
     });
     expect(sent.status === "done" && sent.outcome).toMatchObject({ ok: true });
-    const queued = (await stateOf(repo, ALICE)).raid;
+    const queued = firstSortie(await stateOf(repo, ALICE), "raid");
     time.now = (queued?.resolveAt ?? 0) + 1000;
     await handleState(deps, BOB);
-    const fought = (await stateOf(repo, ALICE)).raid;
+    const fought = firstSortie(await stateOf(repo, ALICE), "raid");
     expect(fought?.outcome?.won).toBe(true);
     expect(fought?.sugar).toBeGreaterThan(0);
 
@@ -299,7 +300,7 @@ describe("la file des attaques entre humains", () => {
     expect(bob.troops).toEqual(bob0.troops);
     expect(bob.reports.some((entry) => entry.kind === "defense")).toBe(false);
     // Les chasseuses d'Alice restent en sortie dans sa partie figée : la puissance les compte.
-    expect((await stateOf(repo, ALICE)).raid?.party).toEqual(party);
+    expect(firstSortie(await stateOf(repo, ALICE), "raid")?.party).toEqual(party);
   });
 
   it("le serveur juge les garde-fous sur la vraie partie de la cible", async () => {
@@ -426,9 +427,9 @@ describe("la file des attaques entre humains", () => {
     const defense = bob.reports.find((entry) => entry.kind === "defense")?.battle;
     expect(defense?.defender.hero?.percent).toBeGreaterThan(0);
     expect(defense?.defender.lines.find((line) => line.key === "wall")?.level).toBe(2);
-    expect((await stateOf(repo, ALICE)).raid?.outcome?.battle?.attacker.hero?.hero).toBe(
-      "heros-helicoprion",
-    );
+    expect(
+      firstSortie(await stateOf(repo, ALICE), "raid")?.outcome?.battle?.attacker.hero?.hero,
+    ).toBe("heros-helicoprion");
   });
 
   it("héros changé en route : le combat entre humains nomme celui de l'heure du combat (ADR 0146)", async () => {
@@ -473,7 +474,9 @@ describe("la file des attaques entre humains", () => {
       hero: "heros-helicoprion",
       level: 9,
     });
-    expect((await stateOf(repo, ALICE)).raid?.outcome?.battle?.attacker.hero?.level).toBe(9);
+    expect(
+      firstSortie(await stateOf(repo, ALICE), "raid")?.outcome?.battle?.attacker.hero?.level,
+    ).toBe(9);
   });
 
   it("chaque camp garde la case de l'autre au moment du combat, même s'il bouge ensuite (ADR 0063)", async () => {
@@ -514,7 +517,7 @@ describe("la file des attaques entre humains", () => {
     if (bobMove === null) throw new Error("trajet attendu");
 
     const alice = await stateOf(repo, ALICE);
-    time.now = Math.max(alice.raid?.returnsAt ?? 0, bobMove.arrivesAt) + 1000;
+    time.now = Math.max(firstSortie(alice, "raid")?.returnsAt ?? 0, bobMove.arrivesAt) + 1000;
     const back = await handleState(deps, ALICE);
     if (back.status !== "done") throw new Error("état attendu");
     const raid = back.state.reports.find((entry) => entry.kind === "raid");

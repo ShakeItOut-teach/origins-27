@@ -1,4 +1,12 @@
-import { capacity, depositLeft, gatherOffer, onLand, othersTaken } from "@o27/core";
+import {
+  capacity,
+  depositLeft,
+  gatherOffer,
+  onLand,
+  othersTaken,
+  recallOrder,
+  sortieAt,
+} from "@o27/core";
 import type { Deposit, PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { depositBlocked } from "../game/blocked";
@@ -21,8 +29,7 @@ export function DepositSheet(props: {
   const t = (key: TextKey): string => translate(lang, key);
   const offer = gatherOffer(state, deposit, state.now);
   const left = depositLeft(deposit, state.taken, state.now, othersTaken(state, deposit.id));
-  const trip = state.expedition;
-  const mine = trip !== null && trip.place === deposit.id ? trip : null;
+  const mine = sortieAt(state, "expedition", deposit.id);
   const room = capacity(state, offer.resource) - state.resources[offer.resource];
 
   const blocked = depositBlocked(
@@ -76,7 +83,7 @@ export function DepositSheet(props: {
               className="button button-quiet"
               data-testid="deposit-cancel"
               onClick={() => {
-                if (onOrder({ type: "cancelExpedition" })) onClose();
+                if (onOrder(recallOrder(state, mine))) onClose();
               }}
             >
               {t("action.cancelExpedition")}

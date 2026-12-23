@@ -21,6 +21,8 @@ import {
 } from "./index";
 import type { DailyQuests, OrderErrorCode, PlayerState, Quest } from "./index";
 import { trackQuests } from "./quests";
+import { firstSortie } from "./sorties";
+import { withSingleSorties } from "./save-former.fixture";
 
 const T0 = 1_800_000_000_000;
 const WORLD = { worldSeed: 27, slot: 4 };
@@ -266,7 +268,7 @@ describe("progression des quêtes", () => {
 
     const party = partyOf({ [strong]: born.troops[strong] });
     const sent = ok(born, { type: "sendHunt", prey: prey.id, party }, T0 + 60_000);
-    const struck = ok(sent, { type: "strikeHunt" }, sent.hunt?.arrivesAt ?? T0);
+    const struck = ok(sent, { type: "strikeHunt" }, firstSortie(sent, "hunt")?.arrivesAt ?? T0);
     expect(quest(struck, 2).progress).toBe(1);
     expect(quest(struck, 1).progress).toBe(0);
     const home = advance(struck, T0 + 60_000 + preyOffer(prey).durationMs).state;
@@ -486,7 +488,7 @@ describe("garanties du moteur avec les quêtes", () => {
   it("une sauvegarde d'avant les quêtes en reçoit dès que le temps avance", () => {
     const current = JSON.parse(serializeState(atTier4())) as Record<string, unknown>;
     const old = Object.fromEntries(Object.entries(current).filter(([key]) => key !== "quests"));
-    const back = deserializeState(JSON.stringify({ ...old, version: 3 }));
+    const back = deserializeState(JSON.stringify(withSingleSorties({ ...old, version: 3 })));
     expect(back.quests).toBeNull();
     expect(advance(back, T0 + 1000).state.quests?.items).toHaveLength(BALANCE.quests.perDay + 1);
   });

@@ -1,4 +1,4 @@
-import { defensePower, isNewcomer, protectedUntil } from "@o27/core";
+import { defensePower, isNewcomer, protectedUntil, firstSortie } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
@@ -22,7 +22,7 @@ interface Props {
  */
 export function DefensePanel({ state, lang, onOrder, incoming }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
-  const raid = state.raid;
+  const raid = firstSortie(state, "raid");
   const shieldLeft = protectedUntil(state, state.now) - state.now;
   // L'heure de la nuit est gardée en temps universel ; le joueur la choisit à son heure locale.
   const zone = new Date(state.now).getTimezoneOffset();

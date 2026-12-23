@@ -2,6 +2,7 @@ import {
   MICRO,
   attacksToday,
   awaitsDuel,
+  canStrikeSortie,
   humanTarget,
   versusBlock,
   isAlly,
@@ -19,6 +20,9 @@ import {
   spiesAt,
   spyCapacity,
   spyReveal,
+  recallOrder,
+  sortieAt,
+  strikeOrder,
 } from "@o27/core";
 import type { HumanIntel, OrderErrorCode, PlayerState, Rival } from "@o27/core";
 import { BALANCE, RESOURCE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
@@ -56,7 +60,6 @@ export function RivalsView({ state, lang, onOrder }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [selected, setSelected] = useState<string | null>(null);
   const rivals = nearRivals(state);
-  const raid = state.raid;
   const open = rivals.find((rival) => rival.id === selected) ?? null;
 
   return (
@@ -67,7 +70,7 @@ export function RivalsView({ state, lang, onOrder }: Props) {
           const offer = raidOffer(state, rival, state.now);
           const spiedFor = (state.spiedUntil[rival.id] ?? 0) - state.now;
           const closedFor = (state.placeReadyAt[rival.id] ?? 0) - state.now;
-          const mine = raid !== null && raid.rival === rival.id ? raid : null;
+          const mine = sortieAt(state, "raid", rival.id);
           const guard = rivalFight(state, rival).guard;
           const shown = guard.known === "none" ? t("label.guardUnknown") : guardText(guard, lang);
           return (
@@ -143,8 +146,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
   const full = rivalStats(rival, seasonDay(state, state.now));
   const [tried, setTried] = useState(false);
   const closedFor = (state.placeReadyAt[rival.id] ?? 0) - state.now;
-  const raid = state.raid;
-  const mine = raid !== null && raid.rival === rival.id ? raid : null;
+  const mine = sortieAt(state, "raid", rival.id);
   const weakness = TROOP_IDS.find((id) => STRONG_AGAINST[id] === rival.kind) ?? "hunter";
   const pick = useParty(state, "rival");
   const { party } = pick;
@@ -174,10 +176,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
 
   const undecided = mine !== null && !mine.cancelled && mine.outcome === null;
   // Contre un humain, la fenêtre du combat se ferme à l'heure du combat ; puis le serveur joue.
-  const face =
-    undecided &&
-    state.now >= mine.arrivesAt &&
-    (mine.versus === undefined || (state.now < mine.resolveAt && mine.struck !== true));
+  const face = mine !== null && canStrikeSortie(mine, state.now);
   const waiting = mine !== null && awaitsDuel(mine) && state.now >= mine.resolveAt;
 
   return (
@@ -334,7 +333,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
               className="button button-strike"
               data-testid="rival-strike"
               onClick={() => {
-                onOrder({ type: "strikeRaid" });
+                onOrder(strikeOrder(state, mine));
               }}
             >
               {t("action.strikeRaid")}
@@ -346,7 +345,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
               className="button button-quiet"
               data-testid="rival-cancel"
               onClick={() => {
-                onOrder({ type: "cancelRaid" });
+                onOrder(recallOrder(state, mine));
               }}
             >
               {t("action.cancelExpedition")}

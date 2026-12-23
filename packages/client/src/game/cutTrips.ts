@@ -3,6 +3,7 @@
  * chacune vers sa cible, avec où elle en est et son minuteur. Les heures viennent de l'état ; la
  * façon d'avancer est celle des filaments de la goutte (`filamentReach`).
  */
+import { groupsOut, sortieTarget, sortiesOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, PLACE_RESOURCE, TROOP_IDS } from "@o27/data";
 import type { ResourceId, TroopId } from "@o27/data";
@@ -70,8 +71,8 @@ function tripOf(
 export function cutTrips(state: PlayerState): CutTrip[] {
   const now = state.now;
   const trips: CutTrip[] = [];
-  const { expedition, hunt, raid } = state;
-  if (expedition !== null && now < expedition.returnsAt) {
+  for (const expedition of sortiesOf(state, "expedition")) {
+    if (now >= expedition.returnsAt) continue;
     // Une récolte n'a pas de combat : elle arrive à mi-chemin de son aller-retour.
     const half = expedition.startedAt + (expedition.returnsAt - expedition.startedAt) / 2;
     const timed = { ...expedition, arrivesAt: half, resolveAt: half };
@@ -80,11 +81,10 @@ export function cutTrips(state: PlayerState): CutTrip[] {
       resource: PLACE_RESOURCE[expedition.kind],
     });
   }
-  if (hunt !== null && now < hunt.returnsAt) {
-    trips.push(tripOf("hunt", hunt.prey, hunt, marchTroops(hunt.party).slice(0, MARCH_MAX), now));
-  }
-  if (raid !== null && now < raid.returnsAt) {
-    trips.push(tripOf("raid", raid.rival, raid, marchTroops(raid.party).slice(0, MARCH_MAX), now));
+  for (const group of groupsOut(state)) {
+    if (now >= group.returnsAt) continue;
+    const troops = marchTroops(group.party).slice(0, MARCH_MAX);
+    trips.push(tripOf(group.type, sortieTarget(group), group, troops, now));
   }
   return trips;
 }

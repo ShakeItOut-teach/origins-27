@@ -133,6 +133,7 @@ export interface Battle {
 }
 
 export interface Hunt {
+  readonly type: "hunt";
   /** La proie visée (sa case dans le monde, précédée de « h: »). */
   readonly prey: string;
   readonly kind: PreyKind;
@@ -159,10 +160,13 @@ export interface Hunt {
   } | null;
   /** Rappelée avant d'atteindre la proie. */
   readonly cancelled: boolean;
+  readonly taming?: number;
+  readonly leader?: HeroId;
 }
 
 /** Une attaque contre un rival : comme une chasse, mais le butin se prend chez lui. */
 export interface Raid {
+  readonly type: "raid";
   /** Le rival visé (sa place dans la goutte, précédée de « r: »). */
   readonly rival: string;
   readonly kind: PreyKind;
@@ -204,6 +208,7 @@ export interface Raid {
    * fixé la garde (version 33). Absent d'une attaque partie avant : le rapport lit le bonus courant.
    */
   readonly attackPercent?: number;
+  readonly leader?: HeroId;
 }
 
 /** Des cellules filles parties défendre un allié humain attaqué. */

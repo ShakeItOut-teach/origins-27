@@ -26,6 +26,8 @@ import {
 } from "./index";
 import type { OrderErrorCode, PlayerState, Predator } from "./index";
 import { along, organismHabits, organismScore } from "./power";
+import { firstSortie } from "./sorties";
+import { withSingleSorties } from "./save-former.fixture";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -305,7 +307,7 @@ describe("les prédateurs de l'océan", () => {
     const above = nearestPredator(state, 1);
     expect(refusal(state, { ...order, predator: above.id }, state.now)).toBe("zoneClosed");
     const sent = ok(state, order, state.now);
-    expect(refusal(sent, order, state.now)).toBe("busy");
+    expect(refusal(sent, order, state.now)).toBe("sameTarget");
   });
 
   it("vaincu, le prédateur donne ses protéines et ne revient pas", () => {
@@ -314,11 +316,11 @@ describe("les prédateurs de l'océan", () => {
     const offer = predatorOffer(state, predator, state.now);
     const order: Order = { type: "huntPredator", predator: predator.id, party: state.troops };
     const sent = ok(state, order, state.now);
-    expect(sent.hunt?.power).toBe(predator.power);
-    expect(sent.hunt?.returnsAt).toBe(state.now + offer.durationMs);
-    const fought = ok(sent, { type: "strikeHunt" }, sent.hunt?.arrivesAt ?? 0);
-    const back = advance(fought, fought.hunt?.returnsAt ?? 0).state;
-    expect(back.hunt).toBeNull();
+    expect(firstSortie(sent, "hunt")?.power).toBe(predator.power);
+    expect(firstSortie(sent, "hunt")?.returnsAt).toBe(state.now + offer.durationMs);
+    const fought = ok(sent, { type: "strikeHunt" }, firstSortie(sent, "hunt")?.arrivesAt ?? 0);
+    const back = advance(fought, firstSortie(fought, "hunt")?.returnsAt ?? 0).state;
+    expect(firstSortie(back, "hunt")).toBeNull();
     // Vingt cellules contre le plus faible des prédateurs : la victoire est acquise.
     expect(back.resources.proteins).toBe(state.resources.proteins + predator.proteins);
     expect(back.counters.huntsWon).toBe(state.counters.huntsWon + 1);
@@ -337,8 +339,8 @@ describe("la sauvegarde", () => {
         ([key]) => key !== "lootTaken" && key !== "attacksRepelled",
       ),
     );
-    const back = deserializeState(JSON.stringify(old));
-    expect(back.version).toBe(33);
+    const back = deserializeState(JSON.stringify(withSingleSorties(old)));
+    expect(back.version).toBe(34);
     expect(back.counters.lootTaken).toBe(0);
     expect(back.counters.attacksRepelled).toBe(0);
   });

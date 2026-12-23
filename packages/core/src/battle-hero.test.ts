@@ -25,6 +25,7 @@ import type { Battle, PlayerState, Rival } from "./index";
 import { trackReports } from "./reports";
 import { readBattle, writeBattle } from "./save-battle";
 import { heroArmyPercent } from "./stats";
+import { firstSortie } from "./sorties";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -157,7 +158,7 @@ function sentWith(offense: PlayerState["heroes"]["offense"], tier?: number): Pla
 
 /** L'attaque menée jusqu'au retour, après `change` pendant le trajet : le combat raconté. */
 function raidedAfter(sent: PlayerState, change: (state: PlayerState) => PlayerState): Battle {
-  const raid = sent.raid;
+  const raid = firstSortie(sent, "raid");
   if (raid === null) throw new Error("attaque attendue");
   const back = advance(change(sent), raid.returnsAt).state;
   const battle = back.reports[0]?.battle;
@@ -168,13 +169,13 @@ function raidedAfter(sent: PlayerState, change: (state: PlayerState) => PlayerSt
 describe("le héros d'une attaque contre un organisme : celui du départ (ADR 0146, C-10)", () => {
   it("l'attaque garde le héros parti avec elle, celui dont le bonus a fixé la garde", () => {
     const sent = sentWith("heros-helicoprion");
-    expect(sent.raid?.hero).toEqual(heroSide(sent, "offense").hero);
-    expect(sent.raid?.hero?.hero).toBe("heros-helicoprion");
+    expect(firstSortie(sent, "raid")?.hero).toEqual(heroSide(sent, "offense").hero);
+    expect(firstSortie(sent, "raid")?.hero?.hero).toBe("heros-helicoprion");
   });
 
   it("héros changé en route : le rapport nomme celui du départ, à son niveau d'alors", () => {
     const sent = sentWith("heros-helicoprion");
-    const departed = sent.raid?.hero;
+    const departed = firstSortie(sent, "raid")?.hero;
     const swapped = raidedAfter(sent, (state) => ({
       ...state,
       heroes: {
@@ -188,7 +189,7 @@ describe("le héros d'une attaque contre un organisme : celui du départ (ADR 01
 
   it("parti sans héros, puis un héros mis en route : le rapport n'en nomme aucun", () => {
     const sent = sentWith(null);
-    expect(sent.raid?.hero).toBeUndefined();
+    expect(firstSortie(sent, "raid")?.hero).toBeUndefined();
     const battle = raidedAfter(sent, (state) => ({
       ...state,
       heroes: { ...state.heroes, offense: "heros-helicoprion" },
@@ -200,7 +201,7 @@ describe("le héros d'une attaque contre un organisme : celui du départ (ADR 01
     const sent = sentWith("heros-helicoprion", BALANCE.ocean.tier);
     const atStart = modifierPercent(sent, "attack");
     expect(atStart).toBeGreaterThan(0);
-    expect(sent.raid?.attackPercent).toBe(atStart);
+    expect(firstSortie(sent, "raid")?.attackPercent).toBe(atStart);
     const battle = raidedAfter(sent, (state) => ({
       ...state,
       heroes: { ...state.heroes, offense: null },
@@ -211,21 +212,25 @@ describe("le héros d'une attaque contre un organisme : celui du départ (ADR 01
 
   it("l'attaque en route garde son héros dans la sauvegarde ; une attaque d'avant, aucun", () => {
     const sent = sentWith("heros-helicoprion");
-    expect(deserializeState(serializeState(sent)).raid).toEqual(sent.raid);
-    const raw = JSON.parse(serializeState(sent)) as { raid: Record<string, unknown> };
-    delete raw.raid.hero;
-    expect(deserializeState(JSON.stringify(raw)).raid?.hero).toBeUndefined();
-    raw.raid.hero = { hero: "heros-dragon", level: 1, stars: 0, percent: 1 };
+    expect(deserializeState(serializeState(sent)).sorties).toEqual(sent.sorties);
+    const raw = JSON.parse(serializeState(sent)) as { sorties: Record<string, unknown>[] };
+    const [raid] = raw.sorties;
+    if (raid === undefined) throw new Error("attaque attendue");
+    delete raid.hero;
+    expect(firstSortie(deserializeState(JSON.stringify(raw)), "raid")?.hero).toBeUndefined();
+    raid.hero = { hero: "heros-dragon", level: 1, stars: 0, percent: 1 };
     expect(() => deserializeState(JSON.stringify(raw))).toThrow(TypeError);
   });
 
   it("l'attaque en route garde son bonus d'attaque du départ ; une attaque d'avant lit l'actuel", () => {
     const sent = sentWith("heros-helicoprion", BALANCE.ocean.tier);
-    const raw = JSON.parse(serializeState(sent)) as { raid: Record<string, unknown> };
-    expect(raw.raid.attackPercent).toBe(modifierPercent(sent, "attack"));
-    delete raw.raid.attackPercent;
+    const raw = JSON.parse(serializeState(sent)) as { sorties: Record<string, unknown>[] };
+    const [raid] = raw.sorties;
+    if (raid === undefined) throw new Error("attaque attendue");
+    expect(raid.attackPercent).toBe(modifierPercent(sent, "attack"));
+    delete raid.attackPercent;
     const old = deserializeState(JSON.stringify(raw));
-    expect(old.raid?.attackPercent).toBeUndefined();
+    expect(firstSortie(old, "raid")?.attackPercent).toBeUndefined();
     // Sans le bonus du départ, le rapport lit celui du moment du combat.
     const battle = raidedAfter(old, (state) => ({
       ...state,
@@ -236,7 +241,7 @@ describe("le héros d'une attaque contre un organisme : celui du départ (ADR 01
       modifierPercent({ ...old, heroes: { ...old.heroes, offense: null } }, "attack"),
     );
     for (const broken of ["12", null, Number.POSITIVE_INFINITY]) {
-      raw.raid.attackPercent = broken;
+      raid.attackPercent = broken;
       expect(() => deserializeState(JSON.stringify(raw))).toThrow(TypeError);
     }
   });
@@ -336,6 +341,6 @@ describe("l'apport du héros dans le rapport suit les héros de la refonte (ADR 
 
   it("la garde d'une attaque garde, au départ, l'apport plafonné du héros offensif", () => {
     const sent = sentWith("heros-helicoprion");
-    expect(sent.raid?.hero?.percent).toBe(heroArmyPercent(sent, "attack"));
+    expect(firstSortie(sent, "raid")?.hero?.percent).toBe(heroArmyPercent(sent, "attack"));
   });
 });

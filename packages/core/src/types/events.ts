@@ -111,7 +111,12 @@ export type GameEvent =
       readonly place: string;
       readonly returnsAt: number;
     }
-  | { readonly type: "expeditionCancelled"; readonly at: number; readonly returnsAt: number }
+  | {
+      readonly type: "expeditionCancelled";
+      readonly at: number;
+      readonly place?: string;
+      readonly returnsAt: number;
+    }
   | {
       readonly type: "expeditionReturned";
       readonly at: number;
@@ -139,10 +144,16 @@ export type GameEvent =
       readonly arrivesAt: number;
       readonly returnsAt: number;
     }
-  | { readonly type: "huntCancelled"; readonly at: number; readonly returnsAt: number }
+  | {
+      readonly type: "huntCancelled";
+      readonly at: number;
+      readonly prey?: string;
+      readonly returnsAt: number;
+    }
   | {
       readonly type: "huntResolved";
       readonly at: number;
+      readonly prey?: string;
       readonly won: boolean;
       readonly struck: boolean;
       readonly losses: Readonly<Record<TroopId, number>>;
@@ -184,7 +195,12 @@ export type GameEvent =
       readonly arrivesAt: number;
       readonly returnsAt: number;
     }
-  | { readonly type: "raidCancelled"; readonly at: number; readonly returnsAt: number }
+  | {
+      readonly type: "raidCancelled";
+      readonly at: number;
+      readonly rival?: string;
+      readonly returnsAt: number;
+    }
   /** La cible humaine était à l'abri à l'arrivée : le groupe rentre sans combattre. */
   | { readonly type: "raidBounced"; readonly at: number; readonly rival: string }
   | {
@@ -207,6 +223,7 @@ export type GameEvent =
   | {
       readonly type: "raidResolved";
       readonly at: number;
+      readonly rival?: string;
       readonly won: boolean;
       readonly struck: boolean;
       readonly losses: Readonly<Record<TroopId, number>>;
