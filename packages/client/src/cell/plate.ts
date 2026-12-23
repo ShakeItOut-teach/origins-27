@@ -2,7 +2,6 @@
  * Les teintes de la planche noire, pour tout ce qui est dessiné par PixiJS (la cellule, la
  * goutte, l'océan). Ce sont les valeurs de `theme/tokens.css` (`--plate`, `--bone`,
  * `--ink` et les `--plate-*`), écrites ici en nombres parce que PixiJS ne lit pas les jetons.
- * Plus bas, les teintes de la cellule, tirées de la couleur propre à la créature.
  * Règles : docs/identite/charte.md, « La planche noire ».
  */
 export const PLATE = {
@@ -40,7 +39,6 @@ export function blend(from: number, to: number, part: number): number {
   return channel(16) | channel(8) | channel(0);
 }
 
-/** Couleur HSL (teinte en degrés, saturation et lumière de 0 à 1) vers un entier RGB. */
 export function hsl(h: number, s: number, l: number): number {
   const hue = (((h % 360) + 360) % 360) / 60;
   const chroma = (1 - Math.abs(2 * l - 1)) * s;
@@ -62,21 +60,12 @@ export function hsl(h: number, s: number, l: number): number {
   return (channel(r) << 16) | (channel(g) << 8) | channel(b);
 }
 
-/**
- * Les teintes de la cellule, tirées de la couleur de la créature : un écart de teinte, une
- * saturation et une lumière. L'icône du jeu (`scripts/make-icons.cjs`) les recopie, un test les
- * compare (ADR 0157).
- */
 export const CELL_TINTS = {
-  /** Le trait : couleur d'os, à peine teinté par la couleur propre à la créature. */
   glow: { shift: 0, saturation: 0.22, lightness: 0.88 },
-  /** Le lavis du corps. */
   wash: { shift: 0, saturation: 0.4, lightness: 0.42 },
-  /** Les grains de pigment. */
   spot: { shift: 40, saturation: 0.45, lightness: 0.62 },
 } as const;
 
-/** Une teinte de la cellule, pour la couleur `hue` de la créature. */
 export function cellTint(
   hue: number,
   tint: { readonly shift: number; readonly saturation: number; readonly lightness: number },

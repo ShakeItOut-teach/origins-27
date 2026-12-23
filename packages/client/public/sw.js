@@ -7,12 +7,8 @@
 //   - la page elle-même est toujours demandée au réseau d'abord ; la réserve ne sert qu'en panne ;
 //   - les fichiers de /assets/ portent une empreinte dans leur nom : un nom = un contenu, pour
 //     toujours. Ceux-là viennent de la réserve.
-// Changer ce nom remplace les icônes gardées (/icons/) : à faire quand un fichier gardé change
-// sans changer de nom (les icônes, refaites pour la charte v3 : ADR 0155). La page gardée et les
-// fichiers de /assets/ qu'elle cite passent dans la nouvelle réserve ; les autres partent.
 const CACHE = "o27-v3";
 
-/** Les fichiers de /assets/ qu'un fichier cite, comme Vite les écrit : `/assets/…`, `assets/…`, `./…`. */
 const CITED = /(?:\/?assets\/|\.\/)([\w.-]+\.\w+)/g;
 
 const isPage = (response) => (response.headers.get("content-type") || "").includes("text/html");
@@ -21,9 +17,6 @@ self.addEventListener("install", () => {
   self.skipWaiting();
 });
 
-// D'une ancienne réserve, on garde la page et, de proche en proche, les fichiers de /assets/
-// qu'elle cite : le jeu s'ouvre encore sans réseau. Jamais une page gardée sous /assets/ (le site
-// la renvoie pour un fichier absent), jamais une icône.
 async function keepFromOldReserve(name) {
   const kept = await caches.open(CACHE);
   const old = await caches.open(name);

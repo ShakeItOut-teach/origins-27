@@ -1,8 +1,3 @@
-// Le petit programme qui garde le jeu en réserve (`public/sw.js`, ADR 0013) : quand la réserve
-// change de nom (une icône refaite, ADR 0155), la page gardée et les fichiers de /assets/ qu'elle
-// cite passent dans la nouvelle réserve, pour que le jeu s'ouvre sans réseau ; le reste part.
-// Le programme tourne ici dans un faux navigateur : ses réserves sont des tableaux, et le réseau
-// est coupé.
 import { describe, expect, it } from "vitest";
 
 const node = (
@@ -19,10 +14,8 @@ const { runInNewContext } = node.getBuiltinModule("node:vm") as {
 
 const SOURCE = readFileSync(new URL("../public/sw.js", import.meta.url), "utf8");
 const ORIGIN = "https://origins27.com";
-/** Le nom de la réserve, tel qu'il est écrit dans `sw.js`. */
 const CACHE = /const CACHE = "([^"]+)";/.exec(SOURCE)?.[1] ?? "";
 
-/** Une réponse gardée : son texte et sa sorte (`content-type`). */
 class Kept {
   readonly body: string;
   readonly type: string;
@@ -49,7 +42,6 @@ const binary = (body: string) => new Kept(body, "application/octet-stream");
 type Key = string | { readonly url: string };
 const href = (key: Key): string => new URL(typeof key === "string" ? key : key.url, ORIGIN).href;
 
-/** Une réserve du faux navigateur : une adresse, une réponse. */
 class Shelf {
   readonly entries = new Map<string, Kept>();
   private reads = 0;
@@ -67,7 +59,6 @@ class Shelf {
   }
 }
 
-/** Une réserve pleine : elle refuse tout ce qu'on y met. */
 class FullShelf extends Shelf {
   override put(): Promise<void> {
     return Promise.reject(new Error("réserve pleine"));
@@ -80,7 +71,6 @@ interface Event {
   respondWith(answer: Promise<unknown>): void;
 }
 
-/** Un appareil qui a déjà le jeu, gardé sous `old`, et qui reçoit la nouvelle version de `sw.js`. */
 function device(old: string, kept: Readonly<Record<string, Kept>>) {
   const shelves = new Map<string, Shelf>();
   const shelf = new Shelf();
@@ -112,11 +102,9 @@ function device(old: string, kept: Readonly<Record<string, Kept>>) {
       },
       delete: (name: string) => Promise.resolve(shelves.delete(name)),
     },
-    // Le réseau est coupé.
     fetch: () => Promise.reject(new Error("hors connexion")),
   };
   runInNewContext(SOURCE, context);
-  /** Lance un évènement du programme et attend ce qu'il a promis. */
   async function dispatch(type: string, request?: Event["request"]): Promise<unknown> {
     const work: Promise<unknown>[] = [];
     let answer: Promise<unknown> | undefined;

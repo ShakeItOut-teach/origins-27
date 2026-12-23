@@ -1,13 +1,3 @@
-// Fabrique les icônes du jeu (écran d'accueil, écran de lancement, onglet) dans la charte v3
-// (docs/identite/charte.md, ADR 0155) : la cellule du jeu, dessinée comme sur la lame
-// (packages/client/src/cell/draw.ts et core.ts), posée sur l'eau sombre, et autour d'elle les
-// rayons de la première icône, tracés en os. Le propriétaire a choisi cette icône, « A2 », le
-// 22/12/2026.
-// Aucune bibliothèque : le dessin est une liste de formes ; chaque PNG est calculé point par point
-// (seize mesures par point, pour des bords doux), et la version vectorielle (icon.svg) est écrite
-// à partir de la même liste.
-// À relancer si l'icône change : `node scripts/make-icons.cjs`. Un test vérifie que les fichiers du
-// dépôt sont exactement ceux que ce script fabrique (packages/client/src/theme/icons.test.ts).
 const fs = require("node:fs");
 const path = require("node:path");
 const zlib = require("node:zlib");
@@ -19,14 +9,12 @@ const TOKENS_CSS = fs.readFileSync(
   "utf8",
 );
 
-/** La valeur d'un jeton de tokens.css : il doit y être écrit une fois, et une seule. */
 function token(name) {
   const found = [...TOKENS_CSS.matchAll(new RegExp(`(?<![\\w-])${name}:\\s*([^;]+);`, "g"))];
   if (found.length !== 1) throw new Error(`${name} : ${found.length} valeurs dans tokens.css`);
   return found[0][1].trim();
 }
 
-/** Les couleurs, chacune lue dans son jeton (packages/client/src/theme/tokens.css). */
 const TOKENS = Object.fromEntries(
   Object.entries({
     plate: "--plate",
@@ -36,11 +24,6 @@ const TOKENS = Object.fromEntries(
   }).map(([key, name]) => [key, { token: name, hex: token(name) }]),
 );
 
-/**
- * L'eau de la lame : `--slide-water`, un dégradé rond, plus clair un peu au-dessus du milieu.
- * Le centre (x, y) et la fin du dégradé (`stop`) sont en part de l'icône ; `far` est la distance
- * du centre au coin le plus loin, que le dégradé prend pour 100 %.
- */
 const WATER = (() => {
   const css = token("--slide-water");
   const parts =
@@ -61,15 +44,8 @@ const WATER = (() => {
     css: `radial-gradient(circle at ${x * 100}% ${y * 100}%, ${inner}, ${outer} ${stop * 100}%)`,
   };
 })();
-/** La teinte de la cellule : le pigment violet du nuancier (PIGMENT_HUES de packages/data). */
 const PIGMENT = { id: "violet", hue: 280 };
 
-/**
- * Les mesures de la cellule du jeu, recopiées parce que le script ne lit pas le TypeScript ;
- * `theme/icons.test.ts` les compare à leur source. `core` : `CORE` de cell/core.ts ; `light`,
- * `shadow` : cell/engrave.ts ; `membrane` : `MEMBRANE_WAVES` de cell/membrane.ts ; `tints` :
- * `CELL_TINTS` de cell/plate.ts.
- */
 const CELL = {
   core: {
     nucleus: 0.23,
@@ -99,22 +75,9 @@ const CELL = {
 const LIGHT = CELL.light;
 const SHADOW = CELL.shadow;
 const CORE = CELL.core;
-/** Le rayon de la cellule sur la lame d'un téléphone, en points : les traits gardent ce poids. */
 const LIVE_RADIUS = 56;
-/**
- * L'instant figé de la membrane, qui ondule dans le jeu, et des pores et de la chromatine du
- * noyau. La place du noyau, elle, est celle de l'instant 0 (voir `cell()`).
- */
 const MOMENT = 2;
 
-/**
- * Les rayons de la première icône (ADR 0013) : 72 rayons, qui partent à 1,15 fois le rayon de
- * l'objectif ; un sur deux file jusqu'au bord, les autres s'arrêtent à 1,34 + (n mod 6) × 0,03 ;
- * épaisseur : 0,022 fois l'objectif. L'objectif suit la cellule : 0,37 pour une cellule de 0,355.
- * L'onglet (icon.svg) n'en garde que 24, un sur trois (choix du propriétaire : « mettons 24 traits
- * pour le petit onglet de navigateur ») ; ils y sont plus épais pour rester nets à 32 points (choix
- * de Claude, pas du propriétaire).
- */
 const RAYS = { count: 72, from: 1.15, width: 0.022, alpha: 0.55, lensPerCell: 0.37 / 0.355 };
 const TAB_RAYS = { every: 3, width: 0.016 };
 
@@ -125,7 +88,6 @@ const rgb = (hex) => {
 };
 const toHex = (c) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
 
-/** Couleur HSL (teinte en degrés, saturation et lumière de 0 à 1), comme `hsl` de cell/plate.ts. */
 function hsl(h, s, l) {
   const hue = (((h % 360) + 360) % 360) / 60;
   const chroma = (1 - Math.abs(2 * l - 1)) * s;
@@ -146,12 +108,7 @@ function hsl(h, s, l) {
   return toHex([r, g, b].map((v) => (v + m) * 255));
 }
 
-/** Une teinte de la cellule (`CELL.tints`), pour la couleur `hue`, comme `cellTint` de cell/plate.ts. */
 const tint = (hue, { shift, saturation, lightness }) => hsl(hue + shift, saturation, lightness);
-
-// ——— Le dessin : une liste de formes, en part de la taille de l'icône (de 0 à 1). ———
-// Une forme est un rond (`circle`) ou une ligne de points (`line`, fermée ou non).
-// Une opération remplit ou trace des formes : { fill | stroke, shapes, color, alpha, width, cap }.
 
 const circle = (x, y, r) => ({ circle: true, x, y, r });
 const line = (points, closed = false) => ({ points, closed });
@@ -212,7 +169,6 @@ function ring(cx, cy, base, scale, dx = 0, dy = 0) {
   return line(points, true);
 }
 
-/** Le noyau en médaillon (cell/core.ts) : sombre, cerné d'os, nucléole, double filet gradué. */
 function medallion(ops, nx, ny, nr, k) {
   const bone = TOKENS.bone.hex;
   ops.push({
@@ -283,7 +239,6 @@ function medallion(ops, nx, ny, nr, k) {
   ops.push({ stroke: ticks, width: 0.9 * k, color: bone, alpha: 0.6 });
 }
 
-/** La cellule entière (cell/draw.ts) : ombre, corps, double feuillet, volume, vésicules, noyau. */
 function cell(ops, cx, cy, base) {
   const k = base / LIVE_RADIUS;
   const hue = PIGMENT.hue;
@@ -327,8 +282,6 @@ function cell(ops, cx, cy, base) {
     );
   }
   ops.push({ stroke: rungs, width: 0.8 * k, color: glow, alpha: 0.5 });
-  // Le cytoplasme : des vésicules, petites bulles vides, hors de la clairière du noyau (ADR 0095).
-  // Elles sont rangées par intensité (au vingtième près), une opération par intensité.
   const random = rng(7);
   const byAlpha = new Map();
   for (let i = 0; i < 240; i++) {
@@ -351,7 +304,6 @@ function cell(ops, cx, cy, base) {
   for (const [alpha, bubbles] of byAlpha) {
     ops.push({ stroke: bubbles, width: CORE.stroke.vesicle * k, color: bone, alpha });
   }
-  // Les grains de pigment, propres à chaque cellule.
   const spots = rng(21);
   const spot = tint(hue, CELL.tints.spot);
   for (let i = 0; i < 4; i++) {
@@ -371,12 +323,9 @@ function cell(ops, cx, cy, base) {
     ops.push({ fill: [shape], color: spot, alpha: 0.4 });
     ops.push({ stroke: [shape], width: k, color: spot, alpha: 0.8 });
   }
-  // La place du noyau est celle de l'instant 0, pas de `MOMENT` : `cell/core.ts` le met alors à
-  // `drift` sous le centre.
   medallion(ops, cx, cy + base * CORE.drift, base * CORE.nucleus, k);
 }
 
-/** L'icône : l'eau, les rayons, la cellule. `safe` : l'icône que découpe Android (« maskable »). */
 function drawing({ safe = false, tab = false } = {}) {
   const base = safe ? 0.3 : 0.355;
   const cx = 0.49;
@@ -386,7 +335,6 @@ function drawing({ safe = false, tab = false } = {}) {
   const rays = [];
   for (let i = 0; i < RAYS.count; i += tab ? TAB_RAYS.every : 1) {
     const a = (i / RAYS.count) * Math.PI * 2;
-    // Un rayon long file jusqu'au bord : jusqu'aux coins, à 0,75 du centre.
     const reach = i % 2 === 0 ? 0.75 / lens : 1.34 + (i % 6) * 0.03;
     rays.push(
       line([
@@ -405,15 +353,12 @@ function drawing({ safe = false, tab = false } = {}) {
   return ops;
 }
 
-// ——— Le PNG : chaque opération marque, dans un masque, les mesures qu'elle couvre. ———
-
 const SAMPLES = 4;
 
 function raster(ops, size) {
   const n = size * SAMPLES;
   const color = new Float64Array(size * size * 3);
   const mask = new Uint16Array(size * size);
-  // L'eau : un dégradé rond, calculé au centre de chaque point.
   const inner = rgb(WATER.inner);
   const outer = rgb(WATER.outer);
   for (let py = 0; py < size; py++) {
@@ -442,7 +387,6 @@ function raster(ops, size) {
         Math.max(box[3], y1),
       ];
     };
-    // Coordonnées en mesures : x en part de l'icône, fois n.
     const span = (lo, hi) => [
       Math.max(0, Math.floor(lo * n - 0.5)),
       Math.min(n - 1, Math.ceil(hi * n - 0.5)),
@@ -502,7 +446,6 @@ function raster(ops, size) {
         for (let i = 0; i < last; i++) {
           const [ax, ay] = pts[i];
           const [bx, by] = pts[(i + 1) % pts.length];
-          // Les jointures sont rondes ; les bouts, ronds ou droits selon `cap`.
           const roundStart = shape.closed || i > 0 || round;
           const roundEnd = shape.closed || i < last - 1 || round;
           const [y0, y1] = span(Math.min(ay, by) - half, Math.max(ay, by) + half);
@@ -582,13 +525,12 @@ function chunk(type, data) {
   return Buffer.concat([head, data, tail]);
 }
 
-/** Un PNG en rouge, vert, bleu, à partir des lignes de points (chacune précédée de son filtre). */
 function png(size, raw) {
   const header = Buffer.alloc(13);
   header.writeUInt32BE(size, 0);
   header.writeUInt32BE(size, 4);
-  header[8] = 8; // 8 bits par couleur
-  header[9] = 2; // rouge, vert, bleu
+  header[8] = 8;
+  header[9] = 2;
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk("IHDR", header),
@@ -596,8 +538,6 @@ function png(size, raw) {
     chunk("IEND", Buffer.alloc(0)),
   ]);
 }
-
-// ——— Le SVG : la même liste de formes, sur une grille de 100. ———
 
 function svg(ops) {
   const at = (v) => String(Math.round(v * 1000) / 10);
@@ -632,7 +572,6 @@ ${body.join("\n")}
 `;
 }
 
-/** Les fichiers : nom, taille, et l'icône que découpe Android (« maskable »). */
 const FILES = [
   ["icon-192.png", 192, false],
   ["icon-512.png", 512, false],
@@ -640,7 +579,6 @@ const FILES = [
   ["apple-touch-icon.png", 180, false],
 ];
 
-/** Les points de chaque PNG (lignes filtrées, avant compression) et le texte du SVG. */
 function icons() {
   const result = {};
   for (const [name, size, safe] of FILES)

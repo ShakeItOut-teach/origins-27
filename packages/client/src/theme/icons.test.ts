@@ -6,11 +6,6 @@ import { LIGHT, SHADOW } from "../cell/engrave";
 import { MEMBRANE_WAVES } from "../cell/membrane";
 import { CELL_TINTS, cellTint } from "../cell/plate";
 
-// Les icônes du jeu (écran d'accueil, lancement, onglet) sont fabriquées par
-// `scripts/make-icons.cjs` (charte § 12, ADR 0155) : on ne les retouche jamais à la main, leurs
-// couleurs sont celles des jetons, et les cinq constantes de la cellule que le script recopie sont
-// celles du jeu (ADR 0118). Le reste du dessin de la cellule n'est pas comparé.
-
 interface Bytes {
   readonly length: number;
   readonly [index: number]: number;
@@ -75,7 +70,6 @@ const script = createRequire(import.meta.url)("../../../../scripts/make-icons.cj
 
 const published = (name: string) => new URL(`../../public/icons/${name}`, import.meta.url);
 
-/** Les points d'un PNG du dépôt : sa taille, et ses lignes filtrées, une fois décompressées. */
 function pixels(file: Bytes): { size: number; raw: Bytes } {
   let at = 8;
   let size = 0;
@@ -91,17 +85,12 @@ function pixels(file: Bytes): { size: number; raw: Bytes } {
   return { size, raw: inflateSync(concat(data)) };
 }
 
-/** La valeur d'un jeton dans `tokens.css`, ou null. */
 function token(name: string): string | null {
   const css = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
   const escaped = name.replace(/[-]/g, "\\-");
   return new RegExp(`${escaped}:\\s*([^;]+);`).exec(css)?.[1]?.trim() ?? null;
 }
 
-/**
- * L'empreinte des icônes publiées : les points de chaque PNG, une fois décompressés, puis le texte
- * d'`icon.svg`.
- */
 function fingerprint(): string {
   const hash = createHash("sha256");
   for (const [name] of script.FILES)
@@ -112,20 +101,11 @@ function fingerprint(): string {
     .digest("hex");
 }
 
-/**
- * Les icônes publiées, de la plus ancienne à l'actuelle : le nom de la réserve de l'appareil
- * (`CACHE` de `public/sw.js`) et l'empreinte des icônes servies sous ce nom. Une icône changée
- * s'ajoute en bas, sous un nom neuf ; on ne réécrit jamais une ligne : sinon un téléphone qui a
- * déjà le jeu garderait l'ancienne icône en réserve (charte § 12, ADR 0155).
- */
 const RELEASES = [
-  // Les icônes de l'Atlas (ADR 0013).
   { cache: "o27-v2", icons: "5350991475fb283dbf88e72b25ef5efc870ae6e0ce6dfa589e19821a6bd70e76" },
-  // A2, la cellule et ses rayons (ADR 0155).
   { cache: "o27-v3", icons: "28ea8296bc13117be1dfc28e4f81562d3d1a2c71d9f36c31a687693d790612b1" },
 ] as const;
 
-/** Une couleur du jeu (un entier, comme PixiJS) écrite comme dans le script. */
 const hex = (color: number) => `#${color.toString(16).padStart(6, "0")}`;
 
 describe("les icônes du jeu (ADR 0155)", () => {
