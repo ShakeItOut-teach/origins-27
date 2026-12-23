@@ -25,13 +25,15 @@ const NEAR_PAD = 10;
 const NEAR_GAP = 6;
 const NAME_ROOM = 36;
 const DOT_PX = 14;
-const HOME_ROOM = HOME_PX + 12;
 const WIDEST = { width: 560, height: 600 } as const;
 const VISITOR_WIDE = 96;
 const VISITOR_BAND = 3;
 const SPAN_TRIES = [1, 0.93, 1.07, 0.87, 1.14] as const;
 const ZOOM_COST = 0.5;
-const FOLD = 0.86;
+const FOLD = 0.863;
+const roomBeside = (ring: number): number => Math.ceil((ring + NEAR_RING_PX) / FOLD) - NEAR_RING_PX;
+const HOME_ROOM = roomBeside(HOME_PX);
+const AIMED_ROOM = roomBeside(RING_PX);
 const TOUCHING = 1;
 const MOVE_RING = 48;
 const MOVE_SAID = { y: 38, width: 160, height: 24 } as const;
@@ -139,7 +141,7 @@ function crowdOf(
   return {
     rings: standing.map(({ item }) => at(item, RING_PX + RING_GAP)),
     labels: labelsOf(standing),
-    aimed: [...led.map(({ item }) => at(item, RING_PX + RING_GAP)), ...labelsOf(led)],
+    aimed: [...led.map(({ item }) => at(item, AIMED_ROOM)), ...labelsOf(led)],
     dots: near.map((being) => at(being, DOT_PX)),
   };
 }

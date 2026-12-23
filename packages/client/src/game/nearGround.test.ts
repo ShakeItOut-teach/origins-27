@@ -26,6 +26,15 @@ const FRAMES: readonly WorldFrame[] = [
   { width: 1200, height: 700 },
 ];
 const SLOTS = [4, 61, 250, 433] as const;
+const AIMS = [
+  ...SLOTS.map((slot) => [slot, null] as const),
+  [37, null],
+  [89, null],
+  [65, "o:198"],
+  [25, "o:461"],
+  [185, "p:8:0:41677"],
+  [235, "o:67"],
+] as const;
 const ROOM = { tools: 2, zoom: 2, dock: 3 };
 
 const player = (slot: number, more: Partial<PlayerState> = {}): PlayerState => ({
@@ -241,6 +250,43 @@ describe("les lieux et les proies de la goutte, autour de la cellule dans l'océ
     }
     expect(aimed).toBeGreaterThan(20);
     expect(over).toEqual([]);
+  });
+
+  it.each(FRAMES)("à $width px, aucun anneau ne mord sur un autre jusqu'au repli", (frame) => {
+    const bites: string[] = [];
+    const seen = new Set<string>();
+    for (const [slot, target] of AIMS) {
+      for (const id of target === null ? [null] : [null, target]) {
+        const sorties = (id === null ? [] : [raidOn(id)]) as unknown as PlayerState["sorties"];
+        const state = player(slot, { sorties });
+        const { beings, ground } = groundOf(state, frame, id === null ? [] : [id]);
+        const from = cellSize(ground.start, frame);
+        for (const cell of [from * 0.97, from * 0.93, from * 0.87, ground.foldBelow]) {
+          const { standing } = crowdAt(state, beings, ground, cell);
+          const spots = standing.map(({ item, guest, isNear }) => ({
+            ...(item ?? guest),
+            isNear,
+          }));
+          const near = spots.filter(({ isNear }) => isNear === true);
+          const led = spots.filter((one) => one.id === id && one.isNear !== true);
+          for (const one of led) seen.add(one.id);
+          const rings = [
+            ...near.map((one) => ({ ...one, size: NEAR_RING_PX })),
+            ...led.map((one) => ({ ...one, size: RING_PX })),
+            { id: "cellule", ...playerCell(state), size: HOME_PX },
+          ];
+          for (const [index, one] of near.entries()) {
+            for (const other of rings.slice(index + 1)) {
+              const far = Math.hypot(one.x - other.x, one.y - other.y) * cell;
+              if (far >= (NEAR_RING_PX + other.size) / 2) continue;
+              bites.push(`${String(slot)} ${(cell / from).toFixed(3)} ${one.id} ${other.id}`);
+            }
+          }
+        }
+      }
+    }
+    expect(bites).toEqual([]);
+    expect(seen.size).toBe(4);
   });
 
   it("les plus proches du moteur restent presque toujours les plus proches à l'écran", () => {
