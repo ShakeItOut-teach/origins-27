@@ -7,7 +7,6 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isOrderOpen, isVisible } from "../game/unlock";
 import { AutoHarvestButton } from "./AutoHarvestButton";
-import { CutGoTo } from "./CutGoTo";
 import { CutLegend } from "./CutLegend";
 import { CutMarchesButton } from "./CutMarchesButton";
 import type { CutOpen } from "./CutSheets";
@@ -51,7 +50,7 @@ export function MapTools(props: Props) {
   return (
     <>
       <div className="map-tools">
-        <ViewTools {...props} />
+        {props.world && <Rise {...props} />}
         <CutLegend
           lang={props.lang}
           tier={props.state.tier}
@@ -60,6 +59,8 @@ export function MapTools(props: Props) {
           inAlliance={props.state.alliance !== null}
           filter={props.filter}
           onFilter={props.onFilter}
+          onTable={isVisible("hunt", props.state.tier) ? props.onTable : null}
+          onGoTo={props.world ? props.onGoTo : null}
         />
       </div>
       <Dock {...props} />
@@ -67,32 +68,18 @@ export function MapTools(props: Props) {
   );
 }
 
-function ViewTools(props: Props) {
-  const { state, lang, world } = props;
-  const t = translate.bind(null, lang);
+function Rise({ state, lang, onOpen }: Props) {
+  if (!isOrderOpen("migrate", state.tier)) return null;
   return (
-    <>
-      {world && isOrderOpen("migrate", state.tier) && (
-        <RoundTool
-          testId="cut-rise"
-          label={t("action.migrate")}
-          icon="rise"
-          go={migrateBlocked(state) === null}
-          onPress={() => {
-            props.onOpen({ type: "rise" });
-          }}
-        />
-      )}
-      {world && <CutGoTo lang={lang} onGo={props.onGoTo} />}
-      {isVisible("hunt", state.tier) && (
-        <RoundTool
-          testId="map-to-table"
-          label={t("cut.toTable")}
-          icon="table"
-          onPress={props.onTable}
-        />
-      )}
-    </>
+    <RoundTool
+      testId="cut-rise"
+      label={translate(lang, "action.migrate")}
+      icon="rise"
+      go={migrateBlocked(state) === null}
+      onPress={() => {
+        onOpen({ type: "rise" });
+      }}
+    />
   );
 }
 

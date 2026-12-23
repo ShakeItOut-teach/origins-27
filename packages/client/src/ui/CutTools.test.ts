@@ -38,6 +38,8 @@ describe("les calques, dans la légende", () => {
         inAlliance: false,
         filter,
         onFilter: () => undefined,
+        onTable: null,
+        onGoTo: null,
       }),
     );
 
@@ -69,6 +71,8 @@ describe("le « ? » de la carte (règle du propriétaire du 20/12/2026)", () =>
         inAlliance: false,
         filter: SHOW_ALL,
         onFilter: () => undefined,
+        onTable: null,
+        onGoTo: null,
       }),
     );
     expect(html).toContain('data-icon="help"');

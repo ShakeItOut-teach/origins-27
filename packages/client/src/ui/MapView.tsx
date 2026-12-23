@@ -106,7 +106,7 @@ function MapViewNow(props: Props) {
               onOpen={setOpen}
               onBack={() => {
                 setTable(false);
-                refocus('[data-testid="map-to-table"]', { preventScroll: true });
+                refocus('[data-testid="cut-legend-open"]', { preventScroll: true });
               }}
             />
           )

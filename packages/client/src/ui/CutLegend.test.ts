@@ -32,6 +32,8 @@ describe("le « ? » de la carte", () => {
       inAlliance: true,
       filter: SHOW_ALL,
       onFilter: () => undefined,
+      onTable: () => undefined,
+      onGoTo: () => undefined,
     }),
   ];
 
@@ -44,5 +46,34 @@ describe("le « ? » de la carte", () => {
         expect(line).not.toContain("data-icon=");
       }
     }
+  });
+
+  it("sur la carte, le tableau et « Aller à » y sont des boutons, leur nom écrit, dit une seule fois", () => {
+    const html = renderToStaticMarkup(views[1]);
+    for (const [id, name] of [
+      ["map-to-table", "Voir en tableau"],
+      ["coords-go-open", "Aller à…"],
+    ] as const) {
+      expect(html).toMatch(
+        new RegExp(`<button[^>]*data-testid="${id}"[^>]*><svg.*?</svg>${name}</button>`),
+      );
+      expect(html.split(name)).toHaveLength(2);
+    }
+    expect(renderToStaticMarkup(views[0])).not.toContain('data-testid="cut-actions"');
+  });
+
+  it("avant la chasse et l'océan, aucun des deux n'existe (F-03)", () => {
+    const drop = createElement(CutLegend, {
+      view: "cut",
+      lang: "fr",
+      tier: 3,
+      world: false,
+      inAlliance: false,
+      filter: SHOW_ALL,
+      onFilter: () => undefined,
+      onTable: null,
+      onGoTo: null,
+    });
+    expect(renderToStaticMarkup(drop)).not.toContain('data-testid="cut-actions"');
   });
 });

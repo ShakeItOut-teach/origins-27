@@ -1,4 +1,12 @@
-import { ICON_NAMES, LAYER_ICONS, namesAt, SIDE_NAMES, tableNames } from "../game/cutIcons";
+import type { OceanCell } from "@o27/core";
+import {
+  ICON_NAMES,
+  isAction,
+  LAYER_ICONS,
+  namesAt,
+  SIDE_NAMES,
+  tableNames,
+} from "../game/cutIcons";
 import type { CutIconName } from "../game/cutIcons";
 import { noteGesture } from "../game/gestures";
 import { mapLayers, shownCount, toggleLayer } from "../game/mapFilter";
@@ -9,6 +17,8 @@ import type { Lang } from "../game/text";
 import { LegendButton } from "./IconLegend";
 import { LineIcon } from "./LineIcon";
 import { SideShape } from "./SideShape";
+import { LegendTools } from "./LegendTools";
+import type { MapActions } from "./LegendTools";
 import "./Filters.css";
 
 /** Les calques de l'océan : ce qu'on montre ou cache sur la carte. */
@@ -24,7 +34,7 @@ interface Layers {
  * nomme que les icônes du tableau, sans calque, sans « vous » ni règle (G-60).
  */
 type Props = { readonly lang: Lang; readonly tier: number } & (
-  ({ readonly view: "cut" } & Layers) | { readonly view: "table" }
+  ({ readonly view: "cut" } & Layers & MapActions) | { readonly view: "table" }
 );
 
 /**
@@ -45,9 +55,14 @@ export function CutLegend(props: Props) {
   const t = translate.bind(null, lang);
   const sides = namesAt(SIDE_NAMES, props.tier);
   const named = namesAt(ICON_NAMES, props.tier);
-  const icons = cut === null ? tableNames(named) : named;
+  const icons = cut === null ? tableNames(named) : named.filter(({ icon }) => !isAction(icon));
   // L'océan ouvert, sur la carte : ses calques et sa règle.
   const ocean = cut !== null && cut.world;
+  const goTo = (go: (spot: OceanCell) => void) => (spot: OceanCell) => {
+    legend.toggle();
+    legend.button.current?.focus({ preventScroll: true });
+    go(spot);
+  };
   const layers = ocean ? mapLayers(cut.inAlliance) : [];
   return (
     <div className={`cut-legend${open ? " is-open" : ""}`} data-testid="cut-legend">
@@ -70,6 +85,13 @@ export function CutLegend(props: Props) {
           tabIndex={-1}
           data-testid="cut-legend-panel"
         >
+          {cut !== null && (
+            <LegendTools
+              lang={lang}
+              onTable={cut.onTable}
+              onGoTo={cut.onGoTo === null ? null : goTo(cut.onGoTo)}
+            />
+          )}
           {cut !== null && <LegendLayers {...cut} lang={lang} layers={layers} />}
           <ul>
             {cut !== null && (

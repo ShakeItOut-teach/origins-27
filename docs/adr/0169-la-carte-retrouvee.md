@@ -19,6 +19,13 @@ pour passer de l'une à l'autre :
 
 Il l'avait déjà dit (ADR 0143) : « la goutte devient l'océan quand celui ci s'ouvre au joueur ».
 
+Et sur les boutons posés au bord de la carte, à la question : garder visibles le changement de vue,
+« remonter » et le « ? », et ranger « Aller à » et le tableau dans le « ? », avec leurs noms écrits ?
+
+> « Ok 3 boutons »
+
+Le changement de vue est parti avec la goutte : il en reste deux en haut à droite.
+
 Ce qui n'est pas entre guillemets n'est pas de lui.
 
 ## La cause
@@ -51,9 +58,13 @@ Le tableau et le déménagement se cachaient derrière un appui long.
    temps restant est écrit sous le nom de la cible (sur le trajet, vu de loin). Une cible absente
    de la vue y entre le temps de la sortie : un rival attaqué avant l'ouverture de l'océan, dans la
    goutte puis près de la cellule ; le Léviathan, à sa case (`game/mapTrips.ts`).
-6. **Aucun geste caché.** Le menu par appui long disparaît, sur la cellule comme sur l'eau. Le
-   tableau a son bouton. Pour déménager, on touche une case libre ou on l'écrit dans « Aller à »,
-   puis « Se déplacer ici ». La remontée a son bouton dans l'océan ; la carte du seuil disparaît.
+6. **Aucun geste caché.** Le menu par appui long disparaît, sur la cellule comme sur l'eau. Pour
+   déménager, on touche une case libre ou on l'écrit dans « Aller à », puis « Se déplacer ici ».
+   La remontée a son bouton dans l'océan ; la carte du seuil disparaît.
+   À droite, « remonter » et le « ? » en haut, + et − en bas ; à gauche, les sorties, « ma cellule »
+   et la récolte automatique. « Voir en tableau » et « Aller à… » sont en tête du « ? » ouvert, leur
+   nom écrit à côté de l'icône, qui n'est donc plus nommée une seconde fois dans la liste. Revenir du
+   tableau rend le focus au « ? ».
 7. **L'habit reste celui de la charte v3** : eaux sombres par zone (`--cut-water-*`), icônes au
    trait, gravures, étiquettes. Rien de l'Atlas. La grille est le seul trait de décor, parce
    qu'elle sert à se repérer.
@@ -74,7 +85,8 @@ le moteur ne leur donne qu'un côté et une distance (proche, moyenne, lointaine
   proie perd son nom, jamais sa place.
 - **La vue de départ est réglée pour eux** (`game/nearCamera.ts`) : une case y fait environ 26
   points d'écran, soit 14 cases de large sur un petit téléphone au lieu de 20. Elle se décale d'au
-  plus 56 points et change un peu de grossissement pour qu'aucun nom ne passe sous un bouton.
+  plus 72 points et change un peu de grossissement ; un nom qui passerait encore sous un bouton ou sous la ligne du bas
+  s'écrit de l'autre côté de son anneau, ou se tait (la fiche et la voix le disent).
 - **Dézoomés, ils se fondent dans la cellule.** Un point dirait une case qu'ils n'ont pas. « Ma
   cellule » les ramène. Une sortie en cours vers l'un d'eux reste dessinée.
 - **Visés, leur étiquette dit le temps à la place du nom**, qui reste dit à voix haute : elle garde
@@ -95,16 +107,16 @@ L'eau, la grille, les cercles et les points sont peints sur une toile ; les coor
 seconde, devant les êtres. Les êtres qu'on touche sont des boutons posés sur une couche que la caméra
 déplace d'un bloc. Rien n'est peint quand rien ne bouge. La liste des êtres n'est refaite qu'à la
 minute, ou quand la case, la zone ou les calques changent (`game/useSteady.ts`), et la place des
-lieux et des proies avec elle. Seuls les êtres de
-l'écran et de ses abords ont un bouton et une cible calculée. PixiJS ne revient pas : la carte
-reste chargée à la demande.
+lieux et des proies avec elle. Seuls les êtres de l'écran et de ses abords ont un bouton et une
+cible calculée. PixiJS ne revient pas : la carte reste chargée à la demande.
 
 ## Ce qui est écarté
 
 - **Remettre l'ancien code tel quel** : il dessinait en PixiJS et portait l'Atlas crème et doré, que
   le propriétaire refuse de mélanger au style d'aujourd'hui.
 - **Garder la coupe à côté** : trois vues pour un seul océan, et celle où il ne se retrouve pas.
-- **Un bouton entre la goutte et l'océan** : c'était la première version, le propriétaire l'a refusée.
+- **Un bouton entre la goutte et l'océan** : c'était la première version ; sa
+  question du 23/12/2026 la retire.
 - **Donner une case aux lieux et aux proies** : ce serait une règle de jeu, elle appartient au moteur.
 - **Regrouper les êtres serrés en une pastille chiffrée**, comme la coupe dézoomée : on ne sait plus
   où est chacun.

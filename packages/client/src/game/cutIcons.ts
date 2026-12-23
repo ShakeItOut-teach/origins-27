@@ -123,6 +123,10 @@ const TABLE_SHOWN: ReadonlySet<CutIcon> = new Set<CutIcon>([
   "map",
 ]);
 
+const NAMED_ACTIONS: ReadonlySet<CutIcon> = new Set<CutIcon>(["table", "goto"]);
+
+export const isAction = (icon: CutIcon): boolean => NAMED_ACTIONS.has(icon);
+
 /** Ce que nomme le « ? » du tableau : les seules icônes que le tableau montre. */
 export function tableNames(names: readonly CutIconName[]): CutIconName[] {
   return names.filter((entry) => TABLE_SHOWN.has(entry.icon));

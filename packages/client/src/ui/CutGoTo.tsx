@@ -33,8 +33,7 @@ export function CutGoTo(props: { readonly lang: Lang; readonly onGo: (spot: Ocea
     <>
       <button
         type="button"
-        className="glyph-button cut-round cut-goto"
-        aria-label={t("action.goTo")}
+        className="cut-action"
         aria-expanded={open}
         data-testid="coords-go-open"
         onClick={() => {
@@ -43,6 +42,7 @@ export function CutGoTo(props: { readonly lang: Lang; readonly onGo: (spot: Ocea
         }}
       >
         <LineIcon name="goto" />
+        {t("action.goTo")}
       </button>
       {open && (
         <form className="cut-goto-form" data-testid="coords-go-form" onSubmit={submit}>
