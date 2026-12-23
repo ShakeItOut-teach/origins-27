@@ -431,8 +431,9 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
   devant ses dix coffres d'arrivée. Puis **les onglets paraissent un à un**, chacun annoncé
   une seule fois (« Nouveau : Cellule »), le temps d'une image d'un récit (`--dur-story`), au-dessus
   de la barre au téléphone, sous les onglets du rail sur un écran large ; l'annonce s'en va
-  d'elle-même, ou dès qu'on ouvre l'onglet. Aucun filet sur l'onglet ; Plus vient en dernier,
-  et l'onglet où mène un tuto en cours se montre toujours. Un joueur qui a déjà joué ne revoit rien de tout cela (`packages/client/src/ui/Arrival.tsx`).
+  d'elle-même, ou dès qu'on ouvre l'onglet. Aucun filet sur l'onglet ; Plus vient en dernier.
+  Un onglet annoncé et pas encore ouvert retient les autres, et l'onglet où mène un tuto en cours se
+  montre toujours. Un joueur qui a déjà joué ne revoit rien de tout cela (`packages/client/src/ui/Arrival.tsx`).
 - Un retour dure moins d'une seconde (la victoire seule va jusqu'à 1,2 s) et ne bloque
   jamais le geste suivant.
 - « Réduire les animations » coupe tout mouvement de l'interface ; la cellule reste dessinée, immobile.

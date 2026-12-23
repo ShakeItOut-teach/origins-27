@@ -31,12 +31,13 @@ export function saveTabsMet(shelf: Shelf | null, met: readonly Tab[]): void {
   writeJson(shelf, TABS_MET_KEY, met);
 }
 
-/**
- * L'onglet nouveau du moment : le premier ouvert et pas encore visité, dans l'ordre. `hold` : les
- * coffres d'arrivée sont encore fermés ; seuls les Héros, qui les gardent, peuvent être nouveaux.
- */
-export function newTab(open: readonly Tab[], met: readonly Tab[], hold = false): Tab | null {
-  const order = hold ? HOLD_ORDER : REVEAL_ORDER;
+export function newTab(
+  open: readonly Tab[],
+  met: readonly Tab[],
+  hold = false,
+  told: readonly Tab[] = [],
+): Tab | null {
+  const order = hold ? HOLD_ORDER : [...told, ...REVEAL_ORDER];
   return order.find((tab) => open.includes(tab) && !met.includes(tab)) ?? null;
 }
 
@@ -47,7 +48,7 @@ export function shownTabs(
   need: readonly Tab[] = [],
   told: readonly Tab[] = [],
 ): Tab[] {
-  const kept = [...met, ...need, ...told, newTab(open, met, hold)];
+  const kept = [...met, ...need, ...told, newTab(open, met, hold, told)];
   return open.filter((tab) => kept.includes(tab));
 }
 

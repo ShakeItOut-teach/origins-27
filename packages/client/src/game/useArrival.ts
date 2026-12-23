@@ -70,7 +70,7 @@ export function arrivalTabs(
   const hold = !arrivalChestOpened(state);
   return {
     bar: shownTabs(open, met, hold, need, told),
-    fresh: covered ? null : newTab(open, met, hold),
+    fresh: covered ? null : newTab(open, met, hold, told),
   };
 }
 
@@ -111,9 +111,10 @@ export function useArrival(input: ArrivalInput): ArrivalView {
     for (const gesture of step.gestures) noteGesture(gesture);
   }, [state]);
 
-  const { fresh } = arrivalTabs(open, met, state, { covered });
-  const [told, setTold] = useState(() => ({ at: fresh, tabs: readTabsTold(deviceShelf()) }));
-  if (told.at !== fresh) setTold({ at: fresh, tabs: readTabsTold(deviceShelf()) });
+  const next = arrivalTabs(open, met, state, { covered }).fresh;
+  const [told, setTold] = useState(() => ({ at: next, tabs: readTabsTold(deviceShelf()) }));
+  if (told.at !== next) setTold({ at: next, tabs: readTabsTold(deviceShelf()) });
+  const { fresh } = arrivalTabs(open, met, state, { covered, told: told.tabs });
 
   // Les coffres d'arrivée d'abord : les autres onglets se montrent une fois le premier ouvert.
   const suggested = nearestPigment(input.hue);

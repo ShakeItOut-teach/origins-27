@@ -44,7 +44,8 @@ que rien n'y mène, et tous les onglets ouverts par la table paraissaient d'un c
 3. **Les onglets paraissent un à un.** La table de déblocage ne change pas : elle dit quels
    onglets sont ouverts. L'appareil retient ceux que le joueur a vus (`o27.onglets.v1`) ; un seul
    onglet nouveau se montre à la fois, dans l'ordre Héros, Cellule, Carte, Récits, Plus (Plus en
-   dernier : c'est le « Plus » du plan), annoncé par « Nouveau : … » au-dessus de la barre, sans
+   dernier : c'est le « Plus » du plan), sauf si un onglet déjà annoncé n'a pas encore été ouvert : il
+   retient les autres (voir « L'annonce s'en va »). Il est annoncé par « Nouveau : … » au-dessus de la barre, sans
    filet sur l'onglet (G-46) ; l'annonce ne reste pas (voir « L'annonce s'en va »). Tant que les dix coffres sont fermés, les Héros restent toujours
    là et les autres onglets attendent ; si l'arrivée n'a pas pu se montrer et que la cellule a
    été vue d'abord, les Héros ne disparaissent pas. Un tuto en cours montre toujours l'onglet où
@@ -85,8 +86,8 @@ Le reste est la lecture de Claude, la durée comprise :
 
 - **Chaque onglet s'annonce une seule fois**, 6 secondes (la durée d'une image d'un récit, lue dans
   le jeton `--dur-story`), puis l'annonce s'en va d'elle-même ; tout de suite si l'on ouvre
-  l'onglet. L'onglet reste dans la barre, même jamais ouvert et même quand un autre paraît ; l'ordre
-  où les onglets paraissent ne change pas.
+  l'onglet. L'onglet reste dans la barre, même jamais ouvert, et retient les autres tant qu'il ne
+  l'est pas (voir plus bas).
 - **Elle ne revient pas** en changeant d'onglet ni en rechargeant. Montrée une seconde, elle est
   retenue par l'appareil sous une clé à part (`o27.onglets-annonces.v1`) : `o27.onglets.v1` garde
   son sens et sa forme, et se relit comme avant. Un joueur dont l'annonce restait la voit donc une
@@ -123,11 +124,20 @@ Sa réponse, mot pour mot :
 Il ne valide donc pas l'onglet « Plus » lui-même : son remplacement se décide à part, dans une autre
 branche.
 
-Écart constaté le même jour, pas encore tranché : le code fait attendre les onglets rangés après
-celui qu'on n'a pas ouvert, dans l'ordre du point 3. « Plus » y est le dernier : pas ouvert, il ne
-retient ni la Carte ni les Récits, qui paraissent tout de suite.
+La règle, telle que le code la fait (`newTab`, `packages/client/src/game/tabsMet.ts`) :
 
-Vérifié par `src/ui/TabNew.test.ts` à chaque `pnpm check`, et à la main dans un vrai navigateur,
+- **Un onglet annoncé et pas encore ouvert retient tout autre onglet nouveau**, quel que soit son
+  rang dans l'ordre du point 3, qui ne sert qu'à choisir le suivant. Aucun onglet n'est nommé.
+- Il reste montré sans être annoncé une deuxième fois. L'ouvrir présente aussitôt le suivant.
+- Trois exceptions : l'onglet où mène un tuto en cours se montre toujours ; tant que les coffres
+  d'arrivée sont fermés, seuls les Héros se présentent ; un onglet déjà visité ne disparaît jamais.
+- Personne ne reste coincé : l'onglet qui retient est toujours dans la barre, et le toucher suffit.
+- « Ouvert » se retient par appareil. « Plus » annoncé sur un téléphone et ouvert seulement sur un
+  ordinateur retient donc encore la Carte sur le téléphone, jusqu'à ce qu'on l'y touche ou qu'un
+  tuto mène à la Carte.
+
+Vérifié par `src/ui/TabNew.test.ts` (l'annonce) et `src/game/tabsMet.test.ts` (qui retient qui) à chaque
+`pnpm check`, et à la main dans un vrai navigateur,
 « réduire les animations » compris : `node scripts/essais/annonce-onglet.cjs [adresse] [dossier des
 captures] [port]`, un serveur du jeu ouvert.
 
