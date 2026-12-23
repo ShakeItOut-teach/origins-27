@@ -1,3 +1,4 @@
+import { allianceToday } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { useEffect, useState } from "react";
@@ -51,7 +52,8 @@ export function useChestOpening(store: GameStore, state: PlayerState, lang: Lang
       }),
     [store],
   );
-  const chestWaits = state.chests.length > 0;
+  const giftWaits = state.alliance !== null && !allianceToday(state).gift;
+  const chestWaits = state.chests.length > 0 || giftWaits;
   useEffect(() => {
     if (chestWaits) void chestOverlay.start();
   }, [chestWaits]);

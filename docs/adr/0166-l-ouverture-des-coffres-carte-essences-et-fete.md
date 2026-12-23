@@ -75,7 +75,7 @@ une ligne de chiffres les séparait.
   vient du moteur.
 - La boucle s'arrête à la fin, au toucher et à la fermeture (F-16). Rien n'est créé à chaque image.
 - La scène vient avec la page Héros, à la demande. Le champignon a quitté le premier chargement : son
-  code et sa feuille se chargent quand un coffre attend.
+  code et sa feuille se chargent quand un coffre ou le cadeau d'alliance attend.
 
 « Avant » est `prochaine-version` avec le rapport de combat (ADR 0168), « Après » la même avec ce
 changement.
