@@ -119,7 +119,8 @@ async function run(page, width, say) {
   await shoot("5-cible-deja-visee");
   await closeSheet(page);
 
-  await touch(page, byId("tab-heroes"));
+  await touch(page, byId("tab-cell"));
+  await touch(page, byId("slot-symbiosome"));
   await sleep(1500);
   await shoot("8-heros-en-route");
 }

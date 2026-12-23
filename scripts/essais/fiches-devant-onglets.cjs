@@ -133,7 +133,7 @@ async function start(page, scene) {
     change: `state.zone = ${String(scene.zone)};
       state.heroes.arrival = Math.max(0, state.heroes.arrival - 1);`,
     local: {
-      "o27.onglets.v1": JSON.stringify(["heroes", "cell", "map", "stories"]),
+      "o27.onglets.v2": JSON.stringify(["cell", "evolve", "map", "stories"]),
       "o27.coupe.v1": JSON.stringify({
         zone: scene.zone,
         world: scene.tier >= 6 && scene.moment !== true,

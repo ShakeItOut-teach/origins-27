@@ -18,7 +18,7 @@ const TOLD = "o27.onglets-annonces.v1";
 
 const seen = `(() => ({
   notice: document.querySelector('[data-testid="tab-new"]')?.textContent ?? null,
-  more: document.querySelector('[data-testid="tab-more"]') !== null,
+  stories: document.querySelector('[data-testid="tab-stories"]') !== null,
   account: document.querySelector('[data-testid="account"]') !== null,
 }))()`;
 
@@ -54,13 +54,13 @@ async function oneCase(browser, { width, height, still = false }) {
     });
   await openTrial(page, {
     base: BASE,
-    tier: 4,
+    tier: 5,
     change: "state.heroes.arrival = Math.max(0, state.heroes.arrival - 1);",
-    local: { "o27.onglets.v1": '["heroes","cell","map","stories"]' },
+    local: { "o27.onglets.v2": '["cell","evolve","map"]' },
   });
-  failures.push(...(await tierProblems(page, 4)));
+  failures.push(...(await tierProblems(page, 5)));
   const place = await page.evaluate(tabsAt);
-  check((await page.evaluate(seen)).notice === "Nouveau\u00a0: Plus", "l'annonce ne paraît pas");
+  check((await page.evaluate(seen)).notice === "Nouveau\u00a0: Récits", "l'annonce ne paraît pas");
   await keep("avec");
 
   await page.tap('[data-testid="account-open"]');
@@ -74,7 +74,7 @@ async function oneCase(browser, { width, height, still = false }) {
   check(lasted !== null, "l'annonce reste");
   await sleep(300);
   const after = await page.evaluate(seen);
-  check(after.notice === null && after.more, "l'onglet a quitté la barre avec son annonce");
+  check(after.notice === null && after.stories, "l'onglet a quitté la barre avec son annonce");
   check((await page.evaluate(tabsAt)) === place, "les onglets bougent quand elle part");
   await keep("sans");
 
@@ -89,7 +89,7 @@ async function oneCase(browser, { width, height, still = false }) {
   await load(page, `${BASE}/`);
   await closeWindows(page);
   check((await page.evaluate(seen)).notice !== null, "l'annonce ne paraît pas, deuxième fois");
-  await page.tap('[data-testid="tab-more"]');
+  await page.tap('[data-testid="tab-stories"]');
   await sleep(300);
   check((await page.evaluate(seen)).notice === null, "ouvrir l'onglet ne la retire pas");
 
