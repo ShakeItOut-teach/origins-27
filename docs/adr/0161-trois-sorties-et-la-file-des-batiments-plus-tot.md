@@ -323,6 +323,11 @@ Le 23/12/2026, avant la mise en ligne. **Tout est un choix de Claude**, sans rè
 - **Une récolte partie sous la mer rend tout, même si le joueur est devenu APEX en route.** Le
   double de la terre ferme ne se retire du butin que si les cellules sont parties après l'arrivée
   (`apex.endsAt`).
+- **Une récolte en route d'une partie de la version 33 est tenue pour automatique si la récolte
+  automatique y est allumée.** La version 33 ne disait pas qui l'avait lancée, et la base n'a jamais
+  compté une récolte automatique : son rappel n'y rend donc rien. Une récolte lancée à la main, avec
+  le réglage allumé, est dans le même cas jusqu'à son retour. Reste possible : un joueur qui éteint le
+  réglage juste avant la mise en ligne, puis rappelle après.
 
 ### Les robots
 

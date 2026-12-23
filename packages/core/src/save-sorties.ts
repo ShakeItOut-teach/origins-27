@@ -115,7 +115,7 @@ function readSingles(raw: Raw, version: number, offense: HeroId | null): readonl
     if (version < since || value === null) return null;
     return isRecord(value) ? { ...value, ...more } : invalid("sorties");
   };
-  const trip = single(expedition, 2, {});
+  const trip = single(expedition, 2, raw.autoHarvest === true ? { auto: true } : {});
   const tamed = version >= 10 && isCount(taming) ? { taming } : {};
   const chase = single(hunt, 3, { ...tamed, ...leader });
   const attack = single(raid, 5, leader);
