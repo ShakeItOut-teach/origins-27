@@ -647,8 +647,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   cellules filles parties et perdues, le butin, le héros et ce qu'il a ajouté, le niveau de la
   Paroi, ce que la sonde a vu. Restent écrits : les noms
   propres (un rival, un héros), les onglets et les boutons d'action (un verbe, G-14). Le rapport d'un
-  combat écrit aussi ce que le propriétaire a demandé à lire d'un coup d'œil (ADR 0168, à valider) :
-  « Victoire » ou « Défaite », « Attaque » et « Défense », « Vous », « La proie » ou « Un rival » à la
+  combat écrit aussi ce que le propriétaire a demandé à lire d'un coup d'œil (ADR 0168), et validé le
+  23/12/2026 : « Oui je confirme ces mots en plus nécessaires a la bonne compréhension des rapports ».
+  Ce sont « Victoire » ou « Défaite », « Attaque » et « Défense », « Vous », « La proie » ou « Un rival » à la
   place d'un nom que le jeu n'a pas, le nom de la rareté d'un héros, et une absence dite (« Aucun
   butin », « Sans héros », « Sans cellules filles », un détail qui n'a pas été gardé). Chaque fait
   garde sa phrase entière pour les lecteurs d'écran (`aria-label`), jamais affichée. Un « ? »

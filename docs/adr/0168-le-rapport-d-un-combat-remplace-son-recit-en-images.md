@@ -40,15 +40,18 @@ lieu écrit deux fois. Son message, mot pour mot :
    « Sans cellules filles », et aucune ligne de pertes. Une chasse ne montre pas de héros, alors que
    le sien compte : ses bonus d'attaque abaissent la force de la proie dès le départ. Le moteur ne
    garde ni ces bonus ni le héros du départ d'une chasse, et le héros peut changer en route ; le « ? »
-   le dit, plutôt que d'inventer. Les garder changerait la forme de la sauvegarde. Un combat du fil,
-   dont le butin n'est pas connu, n'a pas de bilan ; sa propre attaque, une fois rentrée, y retrouve
+   le dit, plutôt que d'inventer. Les garder changerait la forme de la sauvegarde. Le
+   héros en chasse est décidé par le propriétaire le 23/12/2026 (« On peut rajouter le héros a la
+   chasse oui ») : il viendra dans une autre branche, avec sa version de la sauvegarde. Un combat du
+   fil, dont le butin n'est pas connu, n'a pas de bilan ; sa propre attaque, une fois rentrée, y retrouve
    le rapport gardé. Un renfort nomme l'allié, dit son sort en icônes, et à part les pertes
    du joueur. Une bête dont la sorte n'a pas été gardée, et le Léviathan, n'ont que l'anneau et la
    forme du camp pour portrait : aucun dessin emprunté (G-04).
 5. **Ce qui explique le résultat est replié** sous « Comprendre le résultat » : l'écart, ce qui aurait
    suffi, le calcul de chaque cellule fille, le bon type, la Paroi et son niveau, les bonus, la
    bulle, les renforts, les pertes en pour cent. Ce sans quoi c'était perdu porte la clé.
-6. **Des mots en plus de G-60, à valider par le propriétaire** : « Victoire », « Défaite », « Attaque »,
+6. **Des mots en plus de G-60, validés par le propriétaire** le 23/12/2026 (« Oui je confirme ces mots en
+   plus nécessaires a la bonne compréhension des rapports ») : « Victoire », « Défaite », « Attaque »,
    « Défense », « Vous », « Sans héros », « Sans cellules filles », les phrases du bilan quand il n'y a
    rien, « La proie » et « Un rival » à la place d'un nom que le jeu n'a pas, le nom de la rareté d'un
    héros, et « Le détail de ce combat n'a pas été gardé. ». Il demande à savoir qui attaque, qui
