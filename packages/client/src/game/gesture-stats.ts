@@ -4,7 +4,7 @@
  * les autres gestes. Que des totaux, sans joueur.
  */
 import { FAQ_IDS, TUTORIAL_IDS, TUTORIAL_TIMING_GESTURES } from "@o27/data";
-import type { Gesture, TextKey, TutorialId } from "@o27/data";
+import type { Gesture, SortieGesture, TextKey, TutorialId } from "@o27/data";
 import { ARRIVAL_GESTURE_NAMES } from "./arrivalMeasure";
 import { COMFORT_GESTURE_NAMES } from "./comfortMeasure";
 import { num, rows, text } from "./read";
@@ -31,7 +31,10 @@ type OtherGesture = Exclude<
 >;
 
 /** Leur nom : un geste ajouté à la liste sans nom est refusé par le compilateur. */
-const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
+const OTHER_NAMES: Readonly<Record<OtherGesture | SortieGesture, TextKey>> = {
+  sortieOne: "gesture.sortieOne",
+  sortieTwo: "gesture.sortieTwo",
+  sortieThree: "gesture.sortieThree",
   goTo: "gesture.goTo",
   stockOpen: "gesture.stockOpen",
   stockNewSeen: "gesture.stockNewSeen",
@@ -137,7 +140,7 @@ const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
   ...COMFORT_GESTURE_NAMES,
 };
 
-function isOther(gesture: string): gesture is OtherGesture {
+function isOther(gesture: string): gesture is keyof typeof OTHER_NAMES {
   return Object.hasOwn(OTHER_NAMES, gesture);
 }
 

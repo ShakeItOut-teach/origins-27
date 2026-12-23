@@ -1,0 +1,284 @@
+import {
+  DAY_MS,
+  MICRO,
+  advance,
+  createPlayer,
+  deserializeState,
+  humanCard,
+  oceanRivals,
+  partyOf,
+  readCrowd,
+  serializeState,
+  slotOf,
+  sortiesOf,
+  visiblePlaces,
+  visiblePrey,
+} from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { BALANCE, BANNER_IDS, GESTURE_KEEP_DAYS, GESTURE_MAX } from "@o27/data";
+import type { BannerId, Order } from "@o27/data";
+import { describe, expect, it } from "vitest";
+import { createMemoryRepository, createMemoryWar } from "./memory";
+import { NOW as ROUTER_NOW, START, setup } from "./router-setup";
+import { handleOrder, handleState } from "./service";
+import type { OrderReply, ServerDeps } from "./service";
+import type { RaidRecord, WarRepository } from "./war";
+
+const SEASON = 1_800_000_000_000;
+const NOW = SEASON + 9 * DAY_MS + 12 * 3_600_000;
+const ALICE = "joueur-alice";
+const PARTY = partyOf({ hunter: 20 });
+
+function id(n: number): string {
+  return `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+}
+
+function human(seed: number, slot: number, hunters: number, flag: number): PlayerState {
+  const born = createPlayer(seed, SEASON, NOW, { worldSeed: 27, slot });
+  const banner: BannerId = BANNER_IDS[flag] ?? BANNER_IDS[0];
+  const ready: PlayerState = {
+    ...born,
+    tier: 9,
+    energy: BALANCE.energy.max,
+    organelles: { ...born.organelles, vacuole: 30, mitochondrion: 5 },
+    resources: { sugar: 900 * MICRO, bricks: 900 * MICRO, proteins: 90 * MICRO },
+    troops: partyOf({ hunter: hunters }),
+    shieldUntil: 0,
+    nextRaidAt: NOW + 20 * DAY_MS,
+  };
+  const { state } = advance(ready, NOW);
+  if (state.alliance === null) throw new Error("alliance attendue");
+  return { ...state, alliance: { ...state.alliance, banner } };
+}
+
+async function world() {
+  const repo = createMemoryRepository();
+  const war = createMemoryWar(repo);
+  const time = { now: NOW };
+  const alice = human(7, 4, 90, 0);
+  const slots = oceanRivals(alice)
+    .slice(0, 4)
+    .map((rival) => slotOf(rival.id) ?? -1);
+  const targets = slots.map((slot, index) => human(8 + index, slot, 6, 1));
+  const seeds: [string, PlayerState][] = [
+    [ALICE, alice],
+    ...targets.map((state, index): [string, PlayerState] => [`cible-${String(index)}`, state]),
+  ];
+  for (const [playerId, state] of seeds) {
+    await repo.commit({ playerId, expectedVersion: 0, state: serializeState(state), order: null });
+    war.place(state.slot, playerId);
+  }
+  const stateOf = async (playerId: string): Promise<PlayerState> => {
+    const stored = await repo.load(playerId);
+    if (stored === null) throw new Error("partie attendue");
+    return deserializeState(stored.state);
+  };
+  const deps: ServerDeps = {
+    repo,
+    war,
+    crowd: async () =>
+      readCrowd({
+        cards: await Promise.all(seeds.map(async ([who]) => humanCard(await stateOf(who)))),
+      }),
+    clock: () => time.now,
+    newSeed: () => 1,
+    seasonStart: SEASON,
+    worldSeed: 27,
+  };
+  let sent = 0;
+  const order = (body: Order, orderId = id((sent += 1)), queue: WarRepository = war) =>
+    handleOrder({ ...deps, war: queue }, ALICE, { orderId, order: body });
+  const rival = (index: number): string => `o:${String(slots[index])}`;
+  const raid = (index: number): Order => ({ type: "sendRaid", rival: rival(index), party: PARTY });
+  return { repo, war, time, deps, targets, stateOf, order, rival, raid };
+}
+
+const done = (reply: OrderReply) => (reply.status === "done" ? reply.outcome : reply.status);
+
+describe("trois attaques contre des humains en même temps (ADR 0161)", () => {
+  it("parties au même instant, elles font trois lignes, et chacune se joue une seule fois", async () => {
+    const { war, time, deps, stateOf, order, raid } = await world();
+    for (const index of [0, 1, 2])
+      expect(done(await order(raid(index)))).toMatchObject({ ok: true });
+    expect(new Set(war.attacks().map((attack) => attack.record.startedAt)).size).toBe(1);
+    expect(war.attacks().map((attack) => attack.defender)).toEqual([
+      "cible-0",
+      "cible-1",
+      "cible-2",
+    ]);
+
+    time.now = Math.max(...war.attacks().map((attack) => attack.record.resolveAt)) + 1000;
+    const visits = ["cible-0", ALICE, "cible-1", "cible-2"].map((who) => handleState(deps, who));
+    for (const reply of await Promise.all(visits)) expect(reply.status).toBe("done");
+    await handleState(deps, ALICE);
+    expect(war.attacks().map((attack) => attack.status)).toEqual([
+      "resolved",
+      "resolved",
+      "resolved",
+    ]);
+    for (const index of [0, 1, 2]) {
+      const target = await stateOf(`cible-${String(index)}`);
+      expect(target.reports.filter((report) => report.kind === "defense")).toHaveLength(1);
+      expect(war.attacks()[index]?.summary?.fought).toBe(true);
+    }
+
+    time.now += 6 * 3_600_000;
+    const home = await handleState(deps, ALICE);
+    if (home.status !== "done") throw new Error("état attendu");
+    expect(home.state.sorties).toEqual([]);
+    expect(home.state.reports.filter((report) => report.kind === "raid")).toHaveLength(3);
+  });
+
+  it("chaque ordre écrit toutes ses attaques en un seul appel à la base (B-12)", async () => {
+    const { war, order, raid } = await world();
+    const calls: number[] = [];
+    const watched = {
+      ...war,
+      syncRaids: (who: string, records: readonly RaidRecord[]) => {
+        calls.push(records.length);
+        return war.syncRaids(who, records);
+      },
+    };
+    for (const index of [0, 1, 2]) await order(raid(index), undefined, watched);
+    expect(calls).toEqual([1, 2, 3]);
+  });
+
+  it("rappeler l'une laisse les deux autres se battre", async () => {
+    const { war, time, deps, targets, stateOf, order, raid, rival } = await world();
+    for (const index of [0, 1, 2]) await order(raid(index));
+    time.now += 1000;
+    expect(done(await order({ type: "cancelRaid" }))).toMatchObject({ error: "whichSortie" });
+    const recalled = await order({ type: "cancelRaid", target: rival(1) });
+    expect(done(recalled)).toMatchObject({ ok: true });
+    expect(war.attacks().map((attack) => attack.status)).toEqual([
+      "pending",
+      "cancelled",
+      "pending",
+    ]);
+    time.now += 6 * 3_600_000;
+    await handleState(deps, ALICE);
+    expect(war.attacks().map((attack) => attack.status)).toEqual([
+      "resolved",
+      "cancelled",
+      "resolved",
+    ]);
+    expect((await stateOf("cible-1")).troops).toEqual(targets[1]?.troops);
+  });
+
+  it("quatre ordres au même instant : trois partent, le quatrième est refusé, rien en double", async () => {
+    const { war, stateOf, order, raid } = await world();
+    const replies = [];
+    for (const pair of [
+      [raid(0), raid(1)],
+      [raid(2), raid(3)],
+    ]) {
+      replies.push(...(await Promise.all(pair.map((body) => order(body)))));
+    }
+    const outcomes = replies.map(done);
+    expect(outcomes.filter((outcome) => typeof outcome === "object" && outcome.ok)).toHaveLength(3);
+    expect(outcomes).toContainEqual(expect.objectContaining({ ok: false, error: "sortiesFull" }));
+    const alice = await stateOf(ALICE);
+    expect(sortiesOf(alice, "raid")).toHaveLength(3);
+    expect(alice.troops.hunter).toBe(30);
+    expect(war.attacks()).toHaveLength(3);
+  });
+
+  it("rejouer un départ ou un rappel ne refait rien", async () => {
+    const { time, stateOf, order, raid, rival } = await world();
+    await order(raid(0), id(50));
+    await order(raid(1), id(51));
+    const energy = (await stateOf(ALICE)).energy;
+    expect(await order(raid(0), id(50))).toMatchObject({ replayed: true, outcome: { ok: true } });
+    expect((await stateOf(ALICE)).energy).toBe(energy);
+    time.now += 1000;
+    const recall: Order = { type: "cancelRaid", target: rival(0) };
+    await order(recall, id(52));
+    const after = await stateOf(ALICE);
+    expect(await order(recall, id(52))).toMatchObject({ replayed: true, outcome: { ok: true } });
+    expect((await stateOf(ALICE)).sorties).toEqual(after.sorties);
+    expect((await stateOf(ALICE)).energy).toBe(after.energy);
+  });
+
+  it("la carte que les autres voient ne dit ni les sorties, ni leurs cibles (B-18)", async () => {
+    const { stateOf, order, raid, rival } = await world();
+    const before = humanCard(await stateOf(ALICE));
+    for (const index of [0, 1, 2]) await order(raid(index));
+    const card = humanCard(await stateOf(ALICE));
+    expect(Object.keys(card).sort()).toEqual(Object.keys(before).sort());
+    for (const index of [0, 1, 2]) expect(JSON.stringify(card)).not.toContain(rival(index));
+  });
+});
+
+describe("les ordres de sortie passent la porte du serveur", () => {
+  const at = START + 3 * DAY_MS + 3_600_000;
+  const slot = 4;
+
+  function ready(): unknown {
+    const born = createPlayer(7, START, at, { worldSeed: 27, slot });
+    const state: PlayerState = {
+      ...born,
+      tier: 4,
+      energy: BALANCE.energy.max,
+      organelles: { ...born.organelles, nursery: 1, mitochondrion: 3 },
+      troops: partyOf({ hunter: 40 }),
+    };
+    return JSON.parse(serializeState(state)) as unknown;
+  }
+
+  const [first, second] = visiblePlaces(27, slot);
+  const [prey] = visiblePrey(27, slot);
+
+  it("avec leur cible, comme les anciens sans cible ; une cible mal formée est refusée", async () => {
+    if (!first || !second || !prey) throw new Error("cibles attendues");
+    expect(ROUTER_NOW).toBe(at);
+    const t = setup();
+    t.states.set("joueur-1", { etat: ready(), version: 1 });
+    let n = 0;
+    const post = async (order: unknown) => {
+      n += 1;
+      const reply = await t.post("ordre", { orderId: id(n), order });
+      return reply.body;
+    };
+    const ok = { status: "done", outcome: { ok: true } };
+    expect(await post({ type: "sendExpedition", place: first.id })).toMatchObject(ok);
+    expect(await post({ type: "sendExpedition", place: second.id })).toMatchObject(ok);
+    expect(
+      await post({ type: "sendHunt", prey: prey.id, party: partyOf({ hunter: 5 }) }),
+    ).toMatchObject(ok);
+    expect(await post({ type: "cancelExpedition", target: "' or 1=1" })).toEqual({
+      status: "invalid",
+    });
+    expect(await post({ type: "cancelExpedition" })).toMatchObject({
+      outcome: { ok: false, error: "whichSortie" },
+    });
+    expect(await post({ type: "cancelExpedition", target: second.id })).toMatchObject(ok);
+    expect(await post({ type: "cancelExpedition" })).toMatchObject(ok);
+    expect(await post({ type: "cancelHunt" })).toMatchObject(ok);
+
+    await t.settle();
+    const count = (gesture: string) => ({
+      p_jour: "2027-01-04",
+      p_palier: 4,
+      p_gestes: { [gesture]: 1 },
+      p_plafond: GESTURE_MAX,
+      p_garder_jours: GESTURE_KEEP_DAYS,
+    });
+    expect(t.db.argsOf("noter_gestes")).toEqual([
+      count("sortieOne"),
+      count("sortieTwo"),
+      count("sortieThree"),
+    ]);
+  });
+
+  it("un départ refusé ou rejoué ne compte pas dans la mesure", async () => {
+    if (!first) throw new Error("lieu attendu");
+    const t = setup();
+    t.states.set("joueur-1", { etat: ready(), version: 1 });
+    const body = { orderId: id(1), order: { type: "sendExpedition", place: first.id } };
+    await t.post("ordre", body);
+    await t.post("ordre", body);
+    await t.post("ordre", { ...body, orderId: id(2) });
+    await t.settle();
+    expect(t.db.argsOf("noter_gestes")).toHaveLength(1);
+  });
+});
