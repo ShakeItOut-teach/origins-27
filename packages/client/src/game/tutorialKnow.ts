@@ -38,7 +38,6 @@ const heroes: Facts = (lang, t) => [
   },
 ];
 
-/** Un chantier à la fois : la file n'existe pas encore à ce palier, elle ne se dit pas. */
 const build: Facts = (lang, t) => [
   {
     label: fillText(t("know.buildFact"), { n: 1 }),

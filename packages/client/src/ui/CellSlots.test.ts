@@ -120,7 +120,7 @@ describe("le Noyau, au cœur de la cellule", () => {
   });
 
   it("visé par le prochain pas : l'anneau signature et son nom ; sinon, ni l'un ni l'autre", () => {
-    const base = player(tierOf("buildQueue"));
+    const base = player(tierOf("stock"));
     const rich = { sugar: 1e9 * MICRO, bricks: 1e9 * MICRO, proteins: 1e9 * MICRO };
     const level = (nucleus: number, others: number): PlayerState => ({
       ...base,

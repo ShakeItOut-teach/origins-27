@@ -4728,3 +4728,15 @@ près ; une part qui ne tombait pas juste ne change pas.
 
 La fiche de Courant porteur dit le plancher quand cette part en centièmes est déjà à −90 % ou en
 dessous, et non plus quand le pour cent entier ne bouge pas.
+
+## 2026-12-23 — La file des bâtiments dès le palier 1
+
+**Intention :** demande du propriétaire (ADR 0161). Le joueur enchaîne ses premiers bâtiments sans
+revenir entre deux ; un seul chantier avance toujours.
+
+**Changement :** `buildQueue.tier` passe de 4 à 1. La taille de la file (5) ne bouge pas. Le tuto de
+la file passe au chapitre du palier 1 : sa récompense est celle de ce chapitre.
+
+**Mesure avant et après :** aucune campagne de robots, par décision du propriétaire du 23/12/2026
+(« Non ne mesure pas. On priorise tout sur les changements que je t'annonce »). Les tests
+d'équilibre de `pnpm check` tournent et passent, sans borne changée.

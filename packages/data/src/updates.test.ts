@@ -71,7 +71,7 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
       note.shows,
     ]);
     expect(named).toEqual([
-      ["plasmid", "buildQueue"],
+      ["plasmid", "hunt"],
       ["reticulum", "militaryResearch"],
       ["symbiosome", "companion"],
       ["junctions", "alliances"],

@@ -78,6 +78,13 @@ describe("table de déblocage", () => {
     expect([...released, ...UNOPENED_ORDERS].sort()).toEqual([...ORDER_TYPES].sort());
   });
 
+  it("la file des chantiers s'ouvre avec les premiers bâtiments, réglage et table d'accord", () => {
+    const opens = UNLOCKS.find((unlock) => unlock.orders.includes("build"));
+    expect(opens?.ui).toContain("buildQueue");
+    expect(opens?.orders).toContain("unqueue");
+    expect(BALANCE.buildQueue).toEqual({ tier: opens?.tier, size: 5 });
+  });
+
   it("les dates minimales ne reculent jamais", () => {
     let last = 0;
     for (const u of UNLOCKS) {

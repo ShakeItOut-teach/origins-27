@@ -36,8 +36,8 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     tier: 1,
     condition: { counter: "harvests", atLeast: 10 },
     minDay: null,
-    ui: ["buildSlots", "productionRate", "constructionTimer"],
-    orders: ["build", "undoStart"],
+    ui: ["buildSlots", "productionRate", "constructionTimer", "buildQueue"],
+    orders: ["build", "undoStart", "unqueue"],
   },
   {
     tier: 2,
@@ -57,7 +57,7 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     tier: 4,
     condition: { counter: "mapHarvests", atLeast: 5 },
     minDay: null,
-    ui: ["troops", "hunt", "stock", "dailyQuests", "autoHarvest", "buildQueue", "heroGrowth"],
+    ui: ["troops", "hunt", "stock", "dailyQuests", "autoHarvest", "heroGrowth"],
     orders: [
       "trainTroop",
       "sendHunt",
@@ -67,7 +67,6 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
       "claimQuest",
       "openReward",
       "setAutoHarvest",
-      "unqueue",
       // Monter et dévorer, avec l'ambre des combats (`HEROES.growTier`, ADR 0135, 0139).
       "levelUpHero",
       "devourHero",

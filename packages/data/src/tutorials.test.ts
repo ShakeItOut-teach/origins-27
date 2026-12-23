@@ -34,6 +34,19 @@ describe("les tutos", () => {
     }
   });
 
+  it("la file des chantiers s'apprend juste après le premier bâtiment, à son palier", () => {
+    const queue = TUTORIALS.find((tutorial) => tutorial.id === "BuildQueue");
+    const build = TUTORIALS.find((tutorial) => tutorial.id === "Build");
+    if (queue === undefined || build === undefined) throw new Error("tuto absent");
+    expect(tutorialChapter(queue)).toBe(tutorialChapter(build));
+    expect(TUTORIAL_IDS.indexOf("BuildQueue")).toBe(TUTORIAL_IDS.indexOf("Build") + 1);
+    expect(queue.steps).toContainEqual({
+      touch: "sheetAction",
+      times: 2,
+      via: ["slotFree", "slotNucleus"],
+    });
+  });
+
   it("chaque tuto est dans la liste, une fois, et dans son ordre", () => {
     expect(TUTORIALS.map((tutorial) => tutorial.id)).toEqual([...TUTORIAL_IDS]);
   });
