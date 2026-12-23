@@ -37,7 +37,6 @@
   display: grid;
   flex: 1 1 0;
   min-width: 0;
-  line-height: 1.2;
 }
 
 .troop-bar-who small {
@@ -58,7 +57,7 @@
   min-width: 0;
   font-family: var(--font-number);
   font-size: var(--font-size-5);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .troop-count .button {
@@ -66,7 +65,6 @@
   width: auto;
   min-width: var(--touch);
   min-height: var(--touch);
-  font-family: var(--font-number);
 }
 
 .troop-bar-none {

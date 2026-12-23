@@ -23,8 +23,36 @@ function rule(selector: string): string {
 describe("la case choisie (charte, § 3 : texte à l'encre seulement)", () => {
   it("garde ses chiffres à l'encre", () => {
     const picked = rule('.troop-tile[aria-pressed="true"]');
-    expect(picked).toContain("background: var(--paper-deep);");
-    expect(css).not.toMatch(/\.troop-tile[^{]*\{[^}]*color: var\(--ink-soft\)/);
+    expect(picked).toContain("background: var(--raised);");
+    expect(css).not.toMatch(/\.troop-tile[^{]*\{[^}]*color: var\(--(?:ink|text)-soft\)/);
+  });
+
+  it("se marque par son icône à l'accent, sans trait qui ne sépare rien (G-07, G-46)", () => {
+    expect(rule('.troop-tile[aria-pressed="true"] .troop-glyph')).toContain(
+      "color: var(--accent);",
+    );
+    expect(read("./TroopPanel.css")).not.toContain("border-left");
+  });
+
+  it("une case et un repli répondent au survol et à l'appui (G-12, G-15)", () => {
+    expect(rule(".troop-tile:hover,\n.troop-fold:hover")).toContain("background: var(--raised);");
+    expect(rule(".troop-tile:active,\n.troop-fold:active")).toContain("translateY(1px)");
+    expect(css).toMatch(
+      /prefers-reduced-motion: reduce\) \{\s*\.troop-tile:active,\s*\.troop-fold:active \{\s*transform: none;/,
+    );
+  });
+});
+
+describe("les chiffres du Centrosome (G-39, G-41, G-42)", () => {
+  it("Plex Mono en 500 seulement, et la police des boutons pour « Max »", () => {
+    for (const selector of [".troop-count-field", ".troop-tile-count", ".birth-line strong"])
+      expect(rule(selector), selector).toContain("font-weight: 500;");
+    expect(rule(".troop-count .button")).not.toContain("font-family");
+  });
+
+  it("aucun interligne hors de l'échelle", () => {
+    for (const [, height] of css.matchAll(/line-height: ([^;]+);/g))
+      expect(["1", "1.1", "1.35"]).toContain(height);
   });
 });
 

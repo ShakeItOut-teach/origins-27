@@ -90,17 +90,37 @@
   min-height: var(--touch);
   padding: var(--space-2);
   border: 0;
-  border-left: 3px solid transparent;
   background: none;
-  color: var(--ink);
+  color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
 .troop-tile[aria-pressed="true"] {
-  background: var(--paper-deep);
-  border-left-color: var(--ink);
+  background: var(--raised);
+}
+
+.troop-tile[aria-pressed="true"] .troop-glyph {
+  color: var(--accent);
+}
+
+.troop-tile:hover,
+.troop-fold:hover {
+  background: var(--raised);
+}
+
+.troop-tile:active,
+.troop-fold:active {
+  transform: translateY(1px);
+  transition: transform var(--dur-press) var(--ease-precise);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .troop-tile:active,
+  .troop-fold:active {
+    transform: none;
+  }
 }
 
 .troop-tile:focus-visible,
@@ -128,8 +148,9 @@
 .troop-tile-count {
   font-family: var(--font-number);
   font-size: var(--font-size-5);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
+  line-height: 1;
 }
 
 .troop-tile-worth {
@@ -154,7 +175,7 @@
   border: 0;
   border-radius: var(--radius);
   background: none;
-  color: var(--ink);
+  color: var(--text);
   font: inherit;
   font-size: var(--font-size-3);
   cursor: pointer;
@@ -197,18 +218,19 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-2);
-  color: var(--ink-soft);
+  color: var(--text-soft);
   font-family: var(--font-number);
   font-size: var(--font-size-2);
 }
 
 .birth-line strong {
   flex: 1 1 auto;
-  color: var(--ink);
+  color: var(--text);
+  font-weight: 500;
 }
 
 .birth-list [aria-current] .birth-line {
-  color: var(--ink);
+  color: var(--text);
 }
 
 .births .button {
