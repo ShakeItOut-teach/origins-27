@@ -1,7 +1,9 @@
+import type { PlayerState } from "@o27/core";
 import type * as React from "react";
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AUTO_HARVEST_UNDERSTOOD_KEY } from "../game/autoHarvestNotice";
+import { requestMapFocus } from "../game/mapFocus";
 import type * as UseFrame from "../game/useFrame";
 import { AutoHarvestNotice } from "./AutoHarvestNotice";
 import { AutoHarvestWindow } from "./AutoHarvestWindow";
@@ -9,7 +11,7 @@ import { CutSheets } from "./CutSheets";
 import type { CutOpen } from "./CutSheets";
 import { CutTable } from "./CutTable";
 import { DropView } from "./DropView";
-import { forgetHooks, propsOf, renderHeld } from "./heldHooks.fixture";
+import { forgetHooks, playEffects, propsOf, renderHeld } from "./heldHooks.fixture";
 import { MapTools } from "./MapTools";
 import { MapOverlays, MapView } from "./MapView";
 import { FRAME, mapProps, stubShelf } from "./mapView.fixture";
@@ -93,6 +95,40 @@ describe("une seule vue à la fois", () => {
     const ocean = found(map(false), OceanView);
     expect(ocean.mark).toEqual({ x: 60, y: -90 });
     expect(ocean.aim?.spot).toEqual({ x: 60, y: -90 });
+  });
+});
+
+describe("la case du joueur change", () => {
+  const away = (state: PlayerState): PlayerState => ({ ...state, place: { x: 40, y: -60 } });
+
+  beforeEach(() => {
+    vi.stubGlobal("requestAnimationFrame", () => 0);
+  });
+
+  it("la case du joueur change : la carte revient à la vue de départ", () => {
+    const ocean = (more: Partial<ComponentProps<typeof MapView>> = {}) =>
+      found(map(false, more), OceanView);
+    const { kept } = ocean();
+    playEffects();
+    expect(ocean().aim).toBeNull();
+    (kept as { current: unknown }).current = { x: 1, y: 2, span: 14 };
+    const moved = { state: away(mapProps(true).state) };
+    ocean(moved);
+    playEffects();
+    expect(ocean(moved).aim).toEqual({ spot: null, close: true });
+    expect(kept.current).toBeNull();
+  });
+
+  it("une case demandée au même moment par un rapport reste prioritaire", () => {
+    map(false);
+    playEffects();
+    const moved = { state: away(mapProps(true).state) };
+    map(true);
+    playEffects();
+    requestMapFocus({ x: 60, y: -90 });
+    map(false, moved);
+    playEffects();
+    expect(found(map(false, moved), OceanView).aim?.spot).toEqual({ x: 60, y: -90 });
   });
 });
 

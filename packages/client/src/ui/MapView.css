@@ -32,6 +32,12 @@
 }
 
 .map-ocean {
+  bottom: var(--dock-room);
+}
+
+.map-sea {
+  position: absolute;
+  inset: 0;
   touch-action: none;
   cursor: grab;
   user-select: none;
@@ -275,7 +281,7 @@
   height: 92px;
 }
 
-.map-ocean.is-far .map-home-ring {
+.map-sea.is-far .map-home-ring {
   width: var(--touch);
   height: var(--touch);
 }
@@ -328,13 +334,13 @@
 
 .map-zoom {
   right: var(--space-1);
-  bottom: calc(var(--space-1) + var(--dock-room));
+  bottom: var(--space-1);
 }
 
 .map-line {
   position: absolute;
   right: calc(var(--touch) + var(--space-3));
-  bottom: calc(var(--space-2) + var(--dock-room));
+  bottom: var(--space-2);
   left: calc(var(--touch) + var(--space-3));
   z-index: var(--layer-cut-ruler);
   justify-self: center;

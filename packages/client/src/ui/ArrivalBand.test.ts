@@ -119,11 +119,24 @@ const disk = (
 ).process.getBuiltinModule("node:fs");
 const researchCss = disk.readFileSync(new URL("./ResearchView.css", import.meta.url), "utf8");
 
+const mapCss = disk.readFileSync(new URL("./MapView.css", import.meta.url), "utf8");
+
 /** Le corps de la règle CSS écrite pour ce sélecteur exact, ou "". */
 function ruleOf(css: string, selector: string): string {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(`(?:^|\\}|\\*\\/)\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? "";
 }
+
+describe("le bandeau d'arrivée au-dessus de la carte", () => {
+  it("sur la carte, l'océan s'arrête au-dessus du bandeau", () => {
+    expect(ruleOf(mapCss, ".map-ocean")).toContain("bottom: var(--dock-room)");
+    expect(ruleOf(mapCss, ".map-dock")).toContain("var(--dock-room)");
+    for (const inside of [".map-zoom", ".map-line"]) {
+      expect(ruleOf(mapCss, inside), inside).toContain("bottom: ");
+      expect(ruleOf(mapCss, inside), inside).not.toContain("--dock-room");
+    }
+  });
+});
 
 describe("le « ? » de l'aide ouvert sous le bandeau d'arrivée (F-10)", () => {
   it.each(["companion"] as const)(

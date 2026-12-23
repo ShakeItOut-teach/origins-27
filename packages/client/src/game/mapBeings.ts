@@ -7,8 +7,9 @@ import {
   reachablePredators,
   seasonDay,
   seenOrganisms,
+  zoneAt,
 } from "@o27/core";
-import type { Deposit, Place, PlayerState, Predator, Prey, Rival } from "@o27/core";
+import type { Deposit, OceanCell, Place, PlayerState, Predator, Prey, Rival } from "@o27/core";
 import {
   depositTarget,
   placeTarget,
@@ -143,6 +144,23 @@ export function beingAt(
     best = being;
   }
   return best;
+}
+
+export type Touched =
+  | { readonly kind: "being"; readonly id: string }
+  | { readonly kind: "cell"; readonly cell: OceanCell }
+  | null;
+
+export function touchedAt(
+  beings: readonly Being[],
+  point: { readonly x: number; readonly y: number },
+  { reach, moving }: { readonly reach: number; readonly moving: boolean },
+): Touched {
+  const being = beingAt(beings, point, reach);
+  if (being !== null) return { kind: "being", id: being.id };
+  const cell = { x: Math.round(point.x), y: Math.round(point.y) };
+  if (!moving || zoneAt(cell.x, cell.y) < 0) return null;
+  return { kind: "cell", cell };
 }
 
 export function rivalAtCell(

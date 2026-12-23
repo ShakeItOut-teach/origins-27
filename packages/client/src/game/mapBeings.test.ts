@@ -1,7 +1,14 @@
-import { oceanRivals, playerCell } from "@o27/core";
+import { oceanRadius, oceanRivals, playerCell } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { SHOW_ALL } from "./mapFilter";
-import { beingAt, beingTarget, higherBeings, oceanBeings, rivalAtCell } from "./mapBeings";
+import {
+  beingAt,
+  beingTarget,
+  higherBeings,
+  oceanBeings,
+  rivalAtCell,
+  touchedAt,
+} from "./mapBeings";
 import { oceanCrowd } from "./oceanScene";
 import { hunt, sent, troopPlayer } from "./sorties.fixture";
 
@@ -49,6 +56,20 @@ describe("le doigt sur l'océan", () => {
     if (first === undefined) throw new Error("océan vide");
     expect(beingAt(all, { x: first.x + 0.2, y: first.y }, 1)?.id).toBe(first.id);
     expect(beingAt([first], { x: first.x + 5, y: first.y }, 1)).toBeNull();
+  });
+
+  it("l'eau touchée : l'être sous le doigt, sinon la case où déménager, sinon rien", () => {
+    const [first] = all;
+    if (first === undefined) throw new Error("océan vide");
+    const spot = { x: first.x + 0.4, y: first.y };
+    const free = { reach: 1, moving: true };
+    expect(touchedAt(all, spot, free)).toEqual({ kind: "being", id: first.id });
+    expect(touchedAt([], { x: 3.4, y: -7.6 }, free)).toEqual({
+      kind: "cell",
+      cell: { x: 3, y: -8 },
+    });
+    expect(touchedAt([], { x: oceanRadius() + 2, y: 0 }, free)).toBeNull();
+    expect(touchedAt([], { x: 3, y: -8 }, { reach: 1, moving: false })).toBeNull();
   });
 
   it("une case donnée par un rapport retrouve son rival, et rien ailleurs", () => {

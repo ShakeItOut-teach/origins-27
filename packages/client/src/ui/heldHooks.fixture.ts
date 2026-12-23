@@ -10,6 +10,55 @@ function slot(first: () => unknown): number {
   return key;
 }
 
+type Deps = readonly unknown[] | undefined;
+
+interface HeldEffect {
+  readonly late: boolean;
+  run: () => unknown;
+  deps: Deps;
+  due: boolean;
+  stop: unknown;
+}
+
+const changed = (was: Deps, now: Deps): boolean =>
+  was === undefined ||
+  now === undefined ||
+  now.some((value, index) => !Object.is(value, was[index]));
+
+const heldEffect =
+  (late: boolean) =>
+  (run: () => unknown, deps?: readonly unknown[]): void => {
+    const known = at in slots;
+    const held = slots[slot(() => ({ late, run, deps, due: true, stop: null }))] as HeldEffect;
+    if (!known) return;
+    held.due ||= changed(held.deps, deps);
+    held.run = run;
+    held.deps = deps;
+  };
+
+const heldMemo = (make: () => unknown, deps?: readonly unknown[]): unknown => {
+  const held = slots[slot(() => ({ value: make(), deps }))] as { value: unknown; deps: Deps };
+  if (changed(held.deps, deps)) {
+    held.value = make();
+    held.deps = deps;
+  }
+  return held.value;
+};
+
+const isEffect = (held: unknown): held is HeldEffect =>
+  typeof held === "object" && held !== null && "due" in held && "late" in held;
+
+export function playEffects(): void {
+  const effects = slots.filter(isEffect);
+  for (const late of [false, true]) {
+    for (const effect of effects.filter((one) => one.due && one.late === late)) {
+      effect.due = false;
+      if (typeof effect.stop === "function") (effect.stop as () => void)();
+      effect.stop = effect.run();
+    }
+  }
+}
+
 export const heldHooks = {
   useState: (first: unknown) => {
     const key = slot(() => (typeof first === "function" ? (first as () => unknown)() : first));
@@ -31,13 +80,16 @@ export const heldHooks = {
   useSyncExternalStore: (_: unknown, read: () => unknown) => read(),
   useEffectEvent: (run: unknown) => run,
   useRef: (first: unknown) => slots[slot(() => ({ current: first }))],
-  useEffect: () => undefined,
-  useLayoutEffect: () => undefined,
-  useMemo: (make: () => unknown) => make(),
-  useCallback: (run: unknown) => run,
+  useEffect: heldEffect(true),
+  useLayoutEffect: heldEffect(false),
+  useMemo: heldMemo,
+  useCallback: (run: unknown, deps?: readonly unknown[]) => heldMemo(() => run, deps),
 };
 
 export function forgetHooks(): void {
+  for (const { stop } of slots.filter(isEffect)) {
+    if (typeof stop === "function") (stop as () => void)();
+  }
   slots.length = 0;
 }
 

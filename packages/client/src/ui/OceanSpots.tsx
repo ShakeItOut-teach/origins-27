@@ -22,7 +22,6 @@ interface Props {
   readonly camera: WorldCamera;
   readonly frame: WorldFrame;
   readonly onOpen: (open: CutOpen) => void;
-  readonly act: (run: () => void) => () => void;
   readonly onSeen: (spot: { readonly x: number; readonly y: number }) => void;
 }
 
@@ -37,7 +36,7 @@ export function OceanSpots(props: Props) {
 }
 
 function OceanSpot(props: Props & { readonly stander: Stander }) {
-  const { state, lang, stander, onOpen, act } = props;
+  const { state, lang, stander, onOpen } = props;
   const { item, guest, isNear = false } = stander;
   const at = item ?? guest;
   const trip = props.trips.find((entry) => entry.target === at.id);
@@ -69,9 +68,9 @@ function OceanSpot(props: Props & { readonly stander: Stander }) {
         resting={null}
         timed={false}
         trip={way}
-        onOpen={act(() => {
+        onOpen={() => {
           onOpen(march.opens ? { type: "target", id: march.id } : { type: "marches" });
-        })}
+        }}
         onSeen={seen}
       />
     );
@@ -99,9 +98,9 @@ function OceanSpot(props: Props & { readonly stander: Stander }) {
       resting={target.restingMs > 0 && trip === undefined ? line.text : null}
       timed={false}
       trip={trip === undefined ? null : line}
-      onOpen={act(() => {
+      onOpen={() => {
         onOpen({ type: "target", id: item.id });
-      })}
+      }}
       onSeen={seen}
     />
   );

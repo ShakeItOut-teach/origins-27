@@ -31,6 +31,11 @@ const START_CELL = 26;
 
 const OVERSHOOT = 0.5;
 
+export const ZOOM_STEP = 1.6;
+const WHEEL_STEP = 1.15;
+const WHEEL_NOTCH = 100;
+const PINCH_GAIN = 10;
+
 const clamp = (value: number, low: number, high: number): number =>
   Math.max(low, Math.min(high, value));
 
@@ -85,6 +90,16 @@ export function zoomCamera(
   });
 }
 
+export function wheelFactor(wheel: { readonly deltaY: number; readonly ctrlKey: boolean }): number {
+  const notches = (wheel.deltaY / WHEEL_NOTCH) * (wheel.ctrlKey ? PINCH_GAIN : 1);
+  return WHEEL_STEP ** clamp(notches, -1, 1);
+}
+
+export function keyZoomFactor(key: string): number | null {
+  if (key === "+" || key === "=") return 1 / ZOOM_STEP;
+  return key === "-" ? ZOOM_STEP : null;
+}
+
 export function panCamera(
   camera: WorldCamera,
   frame: WorldFrame,
@@ -105,6 +120,15 @@ export function cameraOn(camera: WorldCamera, spot: Spot, span?: number): WorldC
   return missed <= 1 || span !== undefined
     ? at
     : centerCamera({ ...camera, span: SPAN.start }, spot);
+}
+
+export function isAtStart(camera: WorldCamera, start: WorldCamera, frame: WorldFrame): boolean {
+  const near = 1 / cellSize(start, frame);
+  return (
+    Math.abs(camera.x - start.x) <= near &&
+    Math.abs(camera.y - start.y) <= near &&
+    Math.abs(camera.span - start.span) <= near
+  );
 }
 
 export function between(from: WorldCamera, to: WorldCamera, part: number): WorldCamera {

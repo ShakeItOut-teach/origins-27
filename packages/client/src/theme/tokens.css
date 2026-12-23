@@ -183,6 +183,7 @@
      rien ne clignote. « Réduire les animations » les coupe toutes. */
   --dur-press: 0.1s; /* toucher un bouton */
   --dur-appear: 0.3s; /* une fiche, une note qui apparaît */
+  --dur-glide: 0.26s;
   --dur-level: 0.9s; /* un niveau qui monte */
   --dur-hit: 0.42s; /* une attaque reçue */
   --dur-chest: 0.85s; /* un coffre qui s'ouvre */

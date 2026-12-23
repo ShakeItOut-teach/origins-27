@@ -6,8 +6,10 @@ import {
   cellSize,
   centerCamera,
   inWindow,
+  isAtStart,
   isTouchable,
   keepInside,
+  keyZoomFactor,
   panCamera,
   project,
   rulerStep,
@@ -15,7 +17,9 @@ import {
   seenWindow,
   SPAN,
   unproject,
+  wheelFactor,
   zoomCamera,
+  ZOOM_STEP,
 } from "./worldView";
 import type { WorldCamera } from "./worldView";
 
@@ -85,6 +89,34 @@ describe("la caméra de l'océan", () => {
     expect(isTouchable({ ...CENTER, span: SPAN.start }, FRAME)).toBe(true);
     expect(isTouchable({ ...CENTER, span: SPAN.max }, FRAME)).toBe(false);
     expect(cellSize(CENTER, FRAME)).toBe(12.5);
+  });
+
+  it("la molette : un cran par cran, un pavé tactile avance peu à peu, l'horizontal ne grossit rien", () => {
+    const turn = (deltaY: number, ctrlKey = false): number => wheelFactor({ deltaY, ctrlKey });
+    expect(turn(0)).toBe(1);
+    expect(turn(100)).toBeCloseTo(1.15);
+    expect(turn(-100)).toBeCloseTo(1 / 1.15);
+    expect(turn(4)).toBeGreaterThan(1);
+    expect(turn(4)).toBeLessThan(1.01);
+    expect(turn(1000)).toBeCloseTo(1.15);
+    expect(turn(4, true)).toBeGreaterThan(1.05);
+  });
+
+  it("+ (ou =) s'approche d'un cran, − recule d'un cran ; une autre touche ne fait rien", () => {
+    expect(keyZoomFactor("+")).toBe(1 / ZOOM_STEP);
+    expect(keyZoomFactor("=")).toBe(1 / ZOOM_STEP);
+    expect(keyZoomFactor("-")).toBe(ZOOM_STEP);
+    expect(keyZoomFactor("a")).toBeNull();
+  });
+
+  it("glisser sans grossir quitte la vue de départ", () => {
+    const start = { x: -40, y: 25, span: 14 };
+    const cell = cellSize(start, FRAME);
+    expect(isAtStart(start, start, FRAME)).toBe(true);
+    expect(isAtStart({ ...start, x: start.x + 0.5 / cell }, start, FRAME)).toBe(true);
+    expect(isAtStart(panCamera(start, FRAME, 150, 0), start, FRAME)).toBe(false);
+    expect(isAtStart(panCamera(start, FRAME, 0, 3), start, FRAME)).toBe(false);
+    expect(isAtStart(zoomCamera(start, 1.05), start, FRAME)).toBe(false);
   });
 
   it("un trajet de caméra part d'où elle est et arrive où on l'envoie", () => {

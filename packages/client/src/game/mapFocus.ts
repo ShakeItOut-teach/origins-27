@@ -90,12 +90,6 @@ export function useMapTabOnFocus(go: (tab: "map", rubric: "chart") => void): voi
   useEffect(() => onMapFocusRequest(mapTabOnFocus(go)), [go]);
 }
 
-/**
- * La carte reçoit la case demandée (ADR 0143) : une seule fois, même si elle se monte après la
- * demande (elle se charge à la demande), avec `marked` pour ne marquer que l'autre camp. Elle y
- * ouvre la fiche de l'organisme qui s'y trouve, ou se pose sur la case. Cachée, elle ne prend
- * rien : la demande attend le rendu où la carte s'affiche, après son atterrissage (T1-45).
- */
 export function useFocusSpot(shown: (spot: Spot, marked: boolean) => void, hidden = false): void {
   useLayoutEffect(() => {
     if (hidden) return;

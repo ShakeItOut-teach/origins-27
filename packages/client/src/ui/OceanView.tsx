@@ -1,4 +1,4 @@
-import { oceanRadius, playerCell, sortieTarget } from "@o27/core";
+import { playerCell, sortieTarget } from "@o27/core";
 import type { OceanCell, PlayerState } from "@o27/core";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import type { MouseEvent, RefObject } from "react";
@@ -8,7 +8,7 @@ import { placeLine } from "../game/coords";
 import type { CutShow } from "../game/cutTargets";
 import type { CutTrip } from "../game/cutTrips";
 import { noteGesture } from "../game/gestures";
-import { beingAt, higherBeings, oceanBeings } from "../game/mapBeings";
+import { higherBeings, oceanBeings, touchedAt } from "../game/mapBeings";
 import type { Being } from "../game/mapBeings";
 import { SHOW_ALL } from "../game/mapFilter";
 import type { MapFilter } from "../game/mapFilter";
@@ -24,7 +24,7 @@ import { useFrame } from "../game/useFrame";
 import { useSteady } from "../game/useSteady";
 import { useWorldCamera } from "../game/useWorldCamera";
 import type { WorldCameraControl } from "../game/useWorldCamera";
-import { cellSize, inWindow, isTouchable, seenWindow, SPAN } from "../game/worldView";
+import { cellSize, inWindow, isAtStart, isTouchable, seenWindow, SPAN } from "../game/worldView";
 import type { WorldCamera, WorldFrame } from "../game/worldView";
 import type { CutOpen } from "./CutSheets";
 import { MapHome } from "./MapHome";
@@ -58,6 +58,11 @@ interface Props {
   readonly tools: number;
   readonly dock: number;
   readonly onHome: () => void;
+}
+
+interface OceanProps extends Props {
+  readonly clip: RefObject<HTMLDivElement | null>;
+  readonly frame: WorldFrame;
 }
 
 interface Boards {
@@ -149,26 +154,48 @@ function useBeings(props: Props): {
 }
 
 export function OceanView(props: Props) {
-  const { state, lang, show, trips, onOpen, aim, kept } = props;
+  const clip = useRef<HTMLDivElement>(null);
+  const frame = useFrame(clip);
+  return (
+    <div className="map-ocean" ref={clip} data-testid="map-ocean-view">
+      {frame.width > 0 && <Ocean {...props} clip={clip} frame={frame} />}
+    </div>
+  );
+}
+
+function useStart(
+  view: WorldCameraControl,
+  { aim, kept, frame }: Pick<OceanProps, "aim" | "kept" | "frame">,
+  start: WorldCamera,
+): boolean {
+  const { settled, go, look, put } = view;
+  const from = useRef(start);
+  useLayoutEffect(() => {
+    const was = from.current;
+    from.current = start;
+    if (was !== start && isAtStart(look(), was, frame)) put(start);
+  }, [start, frame, look, put]);
+  const atStart = isAtStart(settled, start, frame);
+  useEffect(() => {
+    kept.current = atStart ? null : settled;
+  }, [kept, settled, atStart]);
+  useEffect(() => {
+    if (aim === null) return;
+    go(aim.spot ?? from.current, aim.close ? from.current.span : undefined);
+  }, [aim, go]);
+  return atStart;
+}
+
+function Ocean(props: OceanProps) {
+  const { state, lang, show, trips, onOpen, kept, clip, frame } = props;
   const { x, y } = playerCell(state);
   const home = useMemo(() => ({ x, y }), [x, y]);
   const { all, beings, faint } = useBeings(props);
-  const clip = useRef<HTMLDivElement>(null);
-  const frame = useFrame(clip);
   const steady = useSteady(state, [beings, state.sorties.map(sortieTarget).join(" ")]);
   const ground = useGround(props, all, steady, frame);
   const view = useWorldCamera({ start: kept.current ?? ground.start, clip, frame });
   const { settled, go } = view;
-  const startNow = useRef(ground.start);
-  startNow.current = ground.start;
-  useEffect(() => {
-    if (frame.width > 0) kept.current = settled;
-  }, [kept, frame, settled]);
-  useEffect(() => {
-    if (aim === null) return;
-    const start = startNow.current;
-    go(aim.spot ?? start, aim.close ? start.span : undefined);
-  }, [aim, go]);
+  const atStart = useStart(view, props, ground.start);
   const canvas = useRef<HTMLCanvasElement>(null);
   const ruler = useRef<HTMLCanvasElement>(null);
   const layer = useRef<HTMLDivElement>(null);
@@ -179,7 +206,7 @@ export function OceanView(props: Props) {
   const { move } = state;
   const marks = useMemo(() => [mark, move].filter((spot) => spot !== null), [mark, move]);
   const near = cell >= ground.foldBelow ? ground.placed : NO_NEAR;
-  const quiet = Math.abs(settled.span - ground.start.span) < 0.5 ? ground.quiet : NO_QUIET;
+  const quiet = atStart ? ground.quiet : NO_QUIET;
   const crowd = useMemo(
     () => oceanCrowd(steady, { show, lang, beings, cell, touchable, marks, near, quiet }),
     [steady, show, lang, beings, cell, touchable, marks, near, quiet],
@@ -196,29 +223,17 @@ export function OceanView(props: Props) {
     [beings, near, crowd],
   );
   const touch = (event: MouseEvent): void => {
-    if (view.wasDragged() || !touchable) return;
+    if (!touchable) return;
     const point = view.cellUnder(event.clientX, event.clientY);
-    const near = beingAt(beings, point, RING_PX / 2 / cell);
-    if (near !== null) {
-      onOpen({ type: "target", id: near.id });
-      return;
-    }
-    const spot = { x: Math.round(point.x), y: Math.round(point.y) };
-    if (!props.moving || Math.hypot(spot.x, spot.y) > oceanRadius()) return;
+    const found = touchedAt(beings, point, { reach: RING_PX / 2 / cell, moving: props.moving });
+    if (found?.kind === "being") onOpen({ type: "target", id: found.id });
+    if (found?.kind !== "cell") return;
     noteGesture("mapPickCell");
-    props.onPick(spot);
+    props.onPick(found.cell);
   };
   const seen = seenWindow(settled, frame, 0);
-  const act = (run: () => void) => (): void => {
-    if (!view.wasDragged()) run();
-  };
   return (
-    <div
-      className={`map-ocean${touchable ? "" : " is-far"}`}
-      ref={clip}
-      {...view.handlers}
-      data-testid="map-ocean-view"
-    >
+    <div className={`map-sea${touchable ? "" : " is-far"}`} {...view.handlers}>
       <canvas ref={canvas} aria-hidden="true" onClick={touch} />
       <canvas ref={ruler} className="map-ruler" aria-hidden="true" />
       <div className="map-layer" ref={layer}>
@@ -230,7 +245,6 @@ export function OceanView(props: Props) {
           camera={settled}
           frame={frame}
           onOpen={onOpen}
-          act={act}
           onSeen={go}
         />
         <MapMarks
@@ -245,7 +259,7 @@ export function OceanView(props: Props) {
           state={state}
           label={translate(lang, "label.backToCell")}
           testId="map-home-ocean"
-          onOpen={act(props.onHome)}
+          onOpen={props.onHome}
         />
         <MapTrips
           isTimed={(spot) => !touchable || (near.length === 0 && !inWindow(seen, spot))}

@@ -1,3 +1,4 @@
+import { playerCell } from "@o27/core";
 import type { OceanCell, PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { memo, useCallback, useMemo, useRef, useState } from "react";
@@ -12,6 +13,7 @@ import { refocus } from "../game/refocus";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isOrderOpen } from "../game/unlock";
+import { useCellMoved } from "../game/useCellMoved";
 import { useMapThread } from "../game/useMapThread";
 import type { MapThread } from "../game/useMapThread";
 import type { WorldCamera } from "../game/worldView";
@@ -77,6 +79,10 @@ function MapViewNow(props: Props) {
     if (move.kind === "open") setOpen({ type: "target", id: move.id });
     if (move.kind === "mark") setMark(spot);
   };
+  useCellMoved(playerCell(state), () => {
+    kept.current = null;
+    toStart();
+  });
   useFocusSpot(
     useCallback((spot, marked) => {
       focus.current(spot, marked);

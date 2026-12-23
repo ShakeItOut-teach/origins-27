@@ -1,14 +1,24 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { PointerEvent as ReactPointerEvent, RefObject } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { RefObject } from "react";
+import { easeOut } from "./hatchMotion";
 import { reducedMotion } from "./motion";
+import { keyForGame } from "./shortcuts";
+import { tokenMs } from "./tokens";
 import { EMPTY_FRAME } from "./useFrame";
-import { between, cameraOn, hasDrifted, panCamera, unproject, zoomCamera } from "./worldView";
+import {
+  between,
+  cameraOn,
+  hasDrifted,
+  keyZoomFactor,
+  panCamera,
+  unproject,
+  wheelFactor,
+  zoomCamera,
+  ZOOM_STEP,
+} from "./worldView";
 import type { ScreenPoint, WorldCamera, WorldFrame } from "./worldView";
 
 const TAP_PX = 6;
-const GLIDE_MS = 260;
-const ZOOM_STEP = 1.6;
-const WHEEL_STEP = 1.15;
 const SETTLE_MS = 120;
 
 interface Spot {
@@ -16,11 +26,28 @@ interface Spot {
   readonly y: number;
 }
 
+export interface FingerFacts {
+  readonly pointerId: number;
+  readonly buttons: number;
+  readonly clientX: number;
+  readonly clientY: number;
+  readonly currentTarget: {
+    readonly hasPointerCapture: (pointerId: number) => boolean;
+    readonly setPointerCapture: (pointerId: number) => void;
+  };
+}
+
+export interface ClickFacts {
+  readonly detail: number;
+  readonly stopPropagation: () => void;
+}
+
 export interface CameraHandlers {
-  readonly onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void;
-  readonly onPointerMove: (event: ReactPointerEvent<HTMLElement>) => void;
-  readonly onPointerUp: (event: ReactPointerEvent<HTMLElement>) => void;
-  readonly onPointerCancel: (event: ReactPointerEvent<HTMLElement>) => void;
+  readonly onPointerDown: (event: FingerFacts) => void;
+  readonly onPointerMove: (event: FingerFacts) => void;
+  readonly onPointerUp: (event: FingerFacts) => void;
+  readonly onPointerCancel: (event: FingerFacts) => void;
+  readonly onClickCapture: (event: ClickFacts) => void;
 }
 
 export interface WorldCameraControl {
@@ -28,14 +55,14 @@ export interface WorldCameraControl {
   readonly handlers: CameraHandlers;
   readonly watch: (draw: (camera: WorldCamera, frame: WorldFrame) => void) => () => void;
   readonly look: () => WorldCamera;
-  readonly wasDragged: () => boolean;
+  readonly put: (camera: WorldCamera) => void;
   readonly cellUnder: (clientX: number, clientY: number) => Spot;
   readonly go: (spot: Spot, span?: number) => void;
   readonly zoomIn: () => void;
   readonly zoomOut: () => void;
 }
 
-class CameraMover {
+export class CameraMover {
   camera: WorldCamera;
   settled: WorldCamera;
   frame: WorldFrame = EMPTY_FRAME;
@@ -92,15 +119,16 @@ class CameraMover {
 
   glideTo(next: WorldCamera): void {
     this.halt();
-    if (reducedMotion() || this.frame.width === 0) {
+    const lasts = reducedMotion() ? 0 : tokenMs("--dur-glide");
+    if (lasts === 0) {
       this.move(next);
       return;
     }
     const from = this.camera;
     const start = performance.now();
     const step = (at: number): void => {
-      const part = Math.min(1, Math.max(0, (at - start) / GLIDE_MS));
-      this.move(part === 1 ? next : between(from, next, 1 - (1 - part) ** 3));
+      const part = Math.min(1, Math.max(0, (at - start) / lasts));
+      this.move(part === 1 ? next : between(from, next, easeOut(part)));
       this.glide = part === 1 ? 0 : requestAnimationFrame(step);
     };
     this.glide = requestAnimationFrame(step);
@@ -114,62 +142,104 @@ class CameraMover {
   }
 }
 
-function useFingers(
+export function mapFingers(
   mover: CameraMover,
-  clip: RefObject<HTMLDivElement | null>,
-): { readonly handlers: CameraHandlers; readonly wasDragged: () => boolean } {
-  const fingers = useRef(new Map<number, ScreenPoint>());
-  const dragged = useRef(false);
-  return useMemo(() => {
-    const inside = (event: { readonly clientX: number; readonly clientY: number }): ScreenPoint => {
-      const box = clip.current?.getBoundingClientRect();
-      return { x: event.clientX - (box?.left ?? 0), y: event.clientY - (box?.top ?? 0) };
-    };
-    const lift = (event: ReactPointerEvent<HTMLElement>): void => {
-      fingers.current.delete(event.pointerId);
-    };
-    const hold = (event: ReactPointerEvent<HTMLElement>): void => {
-      if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
-        event.currentTarget.setPointerCapture(event.pointerId);
+  corner: () => { readonly left: number; readonly top: number } | undefined,
+): CameraHandlers {
+  const fingers = new Map<number, ScreenPoint>();
+  let dragged = false;
+  const inside = (event: FingerFacts): ScreenPoint => {
+    const box = corner();
+    return { x: event.clientX - (box?.left ?? 0), y: event.clientY - (box?.top ?? 0) };
+  };
+  const lift = (event: FingerFacts): void => {
+    fingers.delete(event.pointerId);
+  };
+  const hold = (event: FingerFacts): void => {
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    dragged = true;
+  };
+  const pinch = (before: ScreenPoint, now: ScreenPoint, other: ScreenPoint): void => {
+    const was = Math.hypot(before.x - other.x, before.y - other.y);
+    const is = Math.hypot(now.x - other.x, now.y - other.y);
+    const middle = { x: (now.x + other.x) / 2, y: (now.y + other.y) / 2 };
+    const [dx, dy] = [(now.x - before.x) / 2, (now.y - before.y) / 2];
+    const slid = panCamera(mover.camera, mover.frame, dx, dy);
+    if (was > 0 && is > 0) mover.move(zoomCamera(slid, was / is, mover.frame, middle));
+  };
+  return {
+    onPointerDown: (event) => {
+      mover.halt();
+      fingers.set(event.pointerId, inside(event));
+      if (fingers.size === 1) dragged = false;
+    },
+    onPointerMove: (event) => {
+      if (event.buttons === 0) {
+        lift(event);
+        return;
       }
-      dragged.current = true;
+      const before = fingers.get(event.pointerId);
+      if (before === undefined) return;
+      const now = inside(event);
+      const other = [...fingers].find(([id]) => id !== event.pointerId)?.[1];
+      if (other === undefined) {
+        const [dx, dy] = [now.x - before.x, now.y - before.y];
+        if (!dragged && Math.hypot(dx, dy) < TAP_PX) return;
+        hold(event);
+        mover.move(panCamera(mover.camera, mover.frame, dx, dy));
+      } else {
+        hold(event);
+        pinch(before, now, other);
+      }
+      fingers.set(event.pointerId, now);
+    },
+    onPointerUp: lift,
+    onPointerCancel: lift,
+    onClickCapture: (event) => {
+      if (!dragged || event.detail === 0) return;
+      event.stopPropagation();
+      dragged = false;
+    },
+  };
+}
+
+function useWheel(mover: CameraMover, clip: RefObject<HTMLElement | null>): void {
+  useEffect(() => {
+    const element = clip.current;
+    if (element === null) return;
+    const wheel = (event: WheelEvent): void => {
+      event.preventDefault();
+      const factor = wheelFactor(event);
+      if (factor === 1) return;
+      mover.halt();
+      const box = element.getBoundingClientRect();
+      const point = { x: event.clientX - box.left, y: event.clientY - box.top };
+      mover.move(zoomCamera(mover.camera, factor, mover.frame, point));
     };
-    return {
-      wasDragged: () => dragged.current,
-      handlers: {
-        onPointerDown: (event) => {
-          mover.halt();
-          fingers.current.set(event.pointerId, inside(event));
-          if (fingers.current.size === 1) dragged.current = false;
-        },
-        onPointerMove: (event) => {
-          const before = fingers.current.get(event.pointerId);
-          if (before === undefined) return;
-          const now = inside(event);
-          const other = [...fingers.current].find(([id]) => id !== event.pointerId)?.[1];
-          if (other === undefined) {
-            const [dx, dy] = [now.x - before.x, now.y - before.y];
-            if (!dragged.current && Math.hypot(dx, dy) < TAP_PX) return;
-            hold(event);
-            mover.move(panCamera(mover.camera, mover.frame, dx, dy));
-          } else {
-            const was = Math.hypot(before.x - other.x, before.y - other.y);
-            const is = Math.hypot(now.x - other.x, now.y - other.y);
-            hold(event);
-            const middle = { x: (now.x + other.x) / 2, y: (now.y + other.y) / 2 };
-            const slid = panCamera(
-              mover.camera,
-              mover.frame,
-              (now.x - before.x) / 2,
-              (now.y - before.y) / 2,
-            );
-            if (was > 0 && is > 0) mover.move(zoomCamera(slid, was / is, mover.frame, middle));
-          }
-          fingers.current.set(event.pointerId, now);
-        },
-        onPointerUp: lift,
-        onPointerCancel: lift,
-      },
+    element.addEventListener("wheel", wheel, { passive: false });
+    return () => {
+      element.removeEventListener("wheel", wheel);
+    };
+  }, [mover, clip]);
+}
+
+function useZoomKeys(mover: CameraMover, clip: RefObject<HTMLElement | null>): void {
+  useEffect(() => {
+    const map = clip.current?.closest("section") ?? null;
+    if (map === null) return;
+    const keys = (event: KeyboardEvent): void => {
+      const { ctrlKey, metaKey, altKey } = event;
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      const [tag, editable] = [target?.tagName ?? "", target?.isContentEditable ?? false];
+      const factor = keyZoomFactor(event.key);
+      if (factor === null || !keyForGame({ ctrlKey, metaKey, altKey, tag, editable })) return;
+      mover.glideTo(zoomCamera(mover.camera, factor));
+    };
+    map.addEventListener("keydown", keys);
+    return () => {
+      map.removeEventListener("keydown", keys);
     };
   }, [mover, clip]);
 }
@@ -184,36 +254,18 @@ export function useWorldCamera({ start, clip, frame }: CameraStart): WorldCamera
   const [settled, setSettled] = useState(start);
   const [mover] = useState(() => new CameraMover(settled, setSettled));
   mover.frame = frame;
-  const { handlers, wasDragged } = useFingers(mover, clip);
-  const [first] = useState(frame);
-  const isSet = useRef(first.width > 0);
-  useLayoutEffect(() => {
-    if (isSet.current || frame.width === 0) return;
-    isSet.current = true;
-    mover.put(start);
-  }, [mover, frame, start]);
+  const handlers = useMemo(
+    () => mapFingers(mover, () => clip.current?.getBoundingClientRect()),
+    [mover, clip],
+  );
   useEffect(
     () => () => {
       mover.stop();
     },
     [mover],
   );
-  useEffect(() => {
-    const element = clip.current;
-    if (element === null) return;
-    const wheel = (event: WheelEvent): void => {
-      event.preventDefault();
-      mover.halt();
-      const box = element.getBoundingClientRect();
-      const point = { x: event.clientX - box.left, y: event.clientY - box.top };
-      const factor = event.deltaY > 0 ? WHEEL_STEP : 1 / WHEEL_STEP;
-      mover.move(zoomCamera(mover.camera, factor, mover.frame, point));
-    };
-    element.addEventListener("wheel", wheel, { passive: false });
-    return () => {
-      element.removeEventListener("wheel", wheel);
-    };
-  }, [mover, clip]);
+  useWheel(mover, clip);
+  useZoomKeys(mover, clip);
   const go = useCallback(
     (spot: Spot, span?: number) => {
       mover.glideTo(cameraOn(mover.camera, spot, span));
@@ -223,10 +275,15 @@ export function useWorldCamera({ start, clip, frame }: CameraStart): WorldCamera
   return {
     settled,
     handlers,
-    wasDragged,
     go,
     watch: useCallback((draw) => mover.watch(draw), [mover]),
     look: useCallback(() => mover.camera, [mover]),
+    put: useCallback(
+      (camera) => {
+        mover.put(camera);
+      },
+      [mover],
+    ),
     cellUnder: (clientX, clientY) => {
       const box = clip.current?.getBoundingClientRect();
       const point = { x: clientX - (box?.left ?? 0), y: clientY - (box?.top ?? 0) };

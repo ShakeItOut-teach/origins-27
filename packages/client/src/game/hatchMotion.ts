@@ -42,7 +42,7 @@ const frac = (n: number): number => n - Math.floor(n);
 const seed = (index: number, salt: number): number =>
   frac((index + 1) * (STRIDES[salt % STRIDES.length] ?? STRIDES[0]) + salt * 0.37);
 const clamp = (n: number): number => Math.min(1, Math.max(0, n));
-const easeOut = (n: number): number => 1 - (1 - n) ** 3;
+export const easeOut = (n: number): number => 1 - (1 - n) ** 3;
 const easeInOut = (n: number): number => (n < 0.5 ? 4 * n ** 3 : 1 - (-2 * n + 2) ** 3 / 2);
 const mix = (from: number, to: number, at: number): number => from + (to - from) * at;
 
