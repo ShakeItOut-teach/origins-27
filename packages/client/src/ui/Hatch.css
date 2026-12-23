@@ -218,8 +218,9 @@
   background: var(--panel) url("/heros/capsule-oeufs.webp") center / 62% no-repeat;
 }
 
+.capsule-scene.is-calm,
 .capsule-scene.is-calm *,
-.capsule-scene.is-calm {
+.capsule-scene.is-calm *::before {
   animation: none;
 }
 

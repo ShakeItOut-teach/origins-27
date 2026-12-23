@@ -61,6 +61,15 @@ describe("la scène d'essences ne se fige qu'une fois tout posé (ADR 0166)", ()
     expect(ms("--dur-chest-shake") + showMs(reveal)).toBeLessThanOrEqual(2000);
   });
 
+  it("posée d’un toucher, plus rien ne bouge, la jauge comprise", () => {
+    const calm = /([^{}]*\.is-calm[^{}]*)\{\s*animation: none;/.exec(css)?.[1] ?? "";
+    const stopped = calm.split(",").map((one) => one.trim());
+    expect(stopped).toContain(".capsule-scene.is-calm *");
+    const pseudo = [...css.matchAll(/(::[\w-]+) \{[^{}]*animation:/g)].map(([, one]) => one);
+    expect(pseudo.length).toBeGreaterThan(0);
+    for (const one of pseudo) expect(stopped).toContain(`.capsule-scene.is-calm *${one ?? ""}`);
+  });
+
   it.each(["star", "amber"] as const)("%s : les gains sont posés avant la fin", (kind) => {
     for (const guaranteed of [false, true]) {
       const reveal = revealFor("rare", kind, { guaranteed });
