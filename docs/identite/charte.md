@@ -363,8 +363,10 @@ fondent en elle.
   s'ouvre. La grille est le seul trait de décor permis, parce qu'elle sert à se repérer. Un repère ne
   cache personne : devant un être, un nom ou un bouton, c'est lui qui s'efface, comme la ligne du bas. Une case
   marquée est un cercle pointillé, une arrivée un cercle plein, avec ses coordonnées sur une étiquette.
-- **Deux êtres ne se chevauchent jamais, et aucun n'est déplacé ni retiré** : le plus proche de la
-  cellule garde son anneau et son nom, l'autre reste un point à sa case, qui se touche aussi. Un
+- **Aucun être n'est déplacé ni retiré, et deux êtres ne se chevauchent pas** : le plus proche de la
+  cellule garde son anneau et son nom, l'autre reste un point à sa case, qui se touche aussi. Une
+  exception : la cible d'une sortie garde toujours son anneau, à sa vraie case ; trop près de la
+  cellule ou d'une autre cible visée, leurs anneaux peuvent se recouvrir (ADR 0169). Un
   point a la couleur et la forme de son camp (un rond pour le monde, un losange pour un autre
   joueur, un anneau pour un allié). De loin, tous sont des points.
 

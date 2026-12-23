@@ -57,8 +57,11 @@ Le tableau et le déménagement se cachaient derrière un appui long.
    bas dit la zone, la profondeur et la case de sa cellule. Un nom de zone ou d'eaux riches ne
    s'écrit jamais sur un être ni sur une case marquée (`game/oceanNames.ts`).
 4. **Personne n'est déplacé ni retiré.** De près, un être a sa gravure dans l'anneau de son camp et
-   son nom. Deux anneaux ne se chevauchent jamais : le plus proche de la cellule garde le sien,
-   l'autre reste un point, à sa case, et se touche aussi. Grossir en dresse la plupart ; sur un
+   son nom. Deux anneaux ne se chevauchent pas : le plus proche de la cellule garde le sien,
+   l'autre reste un point, à sa case, et se touche aussi. Une exception : la cible d'une sortie garde
+   toujours son anneau, à sa vraie case ; trop près de la cellule ou d'une autre cible visée, leurs
+   anneaux peuvent se recouvrir. Sur un téléphone, même au plus près, une case d'écart ne suffit pas à
+   les séparer. Grossir en dresse la plupart ; sur un
    téléphone, deux êtres à une case l'un de l'autre restent serrés, et le point se touche. Il est peint
    devant les anneaux et s'ouvre si le doigt est plus près de lui que du centre de l'anneau ; au clavier
    et à la voix, c'est un bouton qui dit son nom et son camp (`ui/OceanTouch.tsx`). Le contrôle de F-11 dans
@@ -102,8 +105,8 @@ le moteur ne leur donne qu'un côté et une distance (proche, moyenne, lointaine
   points d'écran, soit 14 cases de large sur un petit téléphone au lieu de 20. Elle se décale d'au
   plus 72 points dans chaque sens et change un peu de grossissement ; un nom qui passerait encore sous un bouton ou sous la ligne du bas
   s'écrit de l'autre côté de son anneau, ou se tait (la fiche et la voix le disent).
-- **Un peu dézoomés, un nom qui toucherait un voisin se tait** ; les anneaux restent séparés jusqu'au
-  repli, à 86 % du départ.
+- **Un peu dézoomés, un nom qui toucherait un voisin se tait** ; aucun anneau ne mord sur celui d'un
+  lieu ou d'une proie jusqu'au repli, à 86 % du départ.
 - **Plus loin, ils se fondent dans la cellule.** Un point dirait une case qu'ils n'ont pas. « Ma
   cellule » les ramène. Une sortie en cours vers l'un d'eux reste dessinée.
 - **Visés, leur étiquette dit le temps à la place du nom**, qui reste dit à voix haute : elle garde
@@ -184,8 +187,8 @@ Ni le moteur, ni le serveur, ni la table de déblocage, ni un chiffre d'équilib
 ## Comment c'est vérifié
 
 - `game/worldView.test.ts` : le point tenu reste sous le doigt, on ne sort pas de l'océan.
-- `game/mapLabels.test.ts`, `game/dropScene.test.ts` : aucun chevauchement, ni dans l'océan ni dans
-  la goutte, dès 320 px.
+- `game/mapLabels.test.ts`, `game/dropScene.test.ts` : aucun chevauchement, ni dans l'océan (sauf une
+  cible visée, toujours dressée) ni dans la goutte, dès 320 px.
 - `game/nearGround.test.ts` : à quatre tailles d'écran, les neuf lieux et proies sont là, ne se
   touchent pas, ne passent sous aucun bouton, et aucun autre être ne quitte sa case.
 - `game/mapBeings.test.ts` : personne ne disparaît, dressé ou point.
