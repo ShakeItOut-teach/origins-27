@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { open, sleep } = require("../video/navigateur.cjs");
-const { closeWindows, openTrial, tierProblems } = require("./partie.cjs");
+const { closeWindows, load, openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] ?? null;
@@ -26,17 +26,6 @@ const tabsAt = `JSON.stringify([...document.querySelectorAll('[role="tab"]')].ma
   const { x, y } = tab.getBoundingClientRect();
   return [x, y];
 }))`;
-
-async function load(page) {
-  await page.goto(`${BASE}/?vitesse=60`);
-  await page.evaluate(`new Promise((done) => {
-    const look = () =>
-      document.querySelector('[data-testid="tabbar"], [data-testid="arrival"]') === null
-        ? setTimeout(look, 50)
-        : done(true);
-    look();
-  })`);
-}
 
 async function untilGone(page, limit) {
   const start = Date.now();
@@ -92,12 +81,12 @@ async function oneCase(browser, { width, height, still = false }) {
   await page.tap('[data-testid="tab-cell"]');
   await sleep(700);
   check((await page.evaluate(seen)).notice === null, "elle revient en changeant d'onglet");
-  await load(page);
+  await load(page, `${BASE}/`);
   await sleep(1500);
   check((await page.evaluate(seen)).notice === null, "elle revient au rechargement");
 
   await page.evaluate(`localStorage.removeItem("${TOLD}")`);
-  await load(page);
+  await load(page, `${BASE}/`);
   await closeWindows(page);
   check((await page.evaluate(seen)).notice !== null, "l'annonce ne paraît pas, deuxième fois");
   await page.tap('[data-testid="tab-more"]');

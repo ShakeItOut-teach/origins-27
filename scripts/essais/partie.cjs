@@ -38,9 +38,29 @@ async function closeWindows(page) {
   throw new Error(`une fenêtre reste ouverte : ${last}`);
 }
 
+const gameShown = `new Promise((done) => {
+  const look = () =>
+    document.querySelector('main.page:not([data-tier="loading"])') === null
+      ? setTimeout(look, 50)
+      : done(true);
+  look();
+})`;
+
+async function load(page, url) {
+  let timer;
+  const late = new Promise((_, stop) => {
+    timer = setTimeout(() => stop(new Error(`le jeu ne s'affiche pas : ${url}`)), 20_000);
+  });
+  try {
+    await Promise.race([page.goto(url).then(() => page.evaluate(gameShown)), late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function openTrial(page, { base, tier, change = "", local = {} }) {
   await page.before(prepare({ tier, change }));
-  await page.goto(`${base}/?vitesse=60`);
+  await load(page, `${base}/?vitesse=60`);
   await sleep(2500);
   for (const id of ["arrival-descend", "arrival-skip", "opening-start"]) {
     await page.tap(`[data-testid="${id}"]`);
@@ -53,7 +73,7 @@ async function openTrial(page, { base, tier, change = "", local = {} }) {
       localStorage.setItem(key, value);
     }
   })()`);
-  await page.goto(`${base}/`);
+  await load(page, `${base}/`);
   await sleep(3000);
   await closeWindows(page);
 }
@@ -63,4 +83,4 @@ async function tierProblems(page, tier) {
   return seen === String(tier) ? [] : [`palier ${String(seen)} au lieu de ${String(tier)}`];
 }
 
-module.exports = { closeWindows, openTrial, tierProblems };
+module.exports = { closeWindows, load, openTrial, tierProblems };
