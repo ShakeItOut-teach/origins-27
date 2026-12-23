@@ -276,7 +276,11 @@ ci-dessus ne bougent pas, et la part des bonus d'un tel héros n'est pas mesuré
 
 **Pourquoi pas 1000.** Celui qui ne pille jamais et vient deux fois par jour a la plus petite armée : son
 héros y pèse le plus. À 900, sa part totale monte à 24,8 % dans le pire des neuf mondes ; à 1000, elle
-passe 25 % dans deux mondes (25,2 et 25,9 %), au-dessus du plafond décidé par le propriétaire.
+passe 25 % dans deux mondes (25,2 et 25,9 %), au-dessus de la borne de 25 % que Claude s'est donnée le
+15/12/2026 pour le compagnon, l'APEX compté dans le total. Ce n'est pas le plafond du propriétaire
+(ADR 0145), « sans l'APEX », qui porte sur les héros en place et que le moteur tient. Ce joueur ne sort
+pas des eaux : on le fait entrer au tournoi comme s'il était APEX. La borne est donc une marge de
+prudence.
 
 ### Pistes écartées
 

@@ -4937,7 +4937,10 @@ faire passer un monde d'un jour à l'autre : 5 mondes sur cent finissent au jour
 ## 2026-12-23 — La force du héros au tournoi (T1-41)
 
 **Intention :** l'unité du héros pèse nettement plus de 5 % de la force du grand pilleur, sans jamais
-passer 25 % avec ses bonus, chez personne (décision du propriétaire).
+passer 25 % avec ses bonus, chez aucun robot mesuré. Ces deux bornes sont des cibles de Claude du
+15/12/2026 pour le compagnon, l'APEX compté dans le total. Le plafond de 25 % du propriétaire (ADR 0145),
+« sans l'APEX », porte sur les héros en place, et le moteur le tient. Le joueur calme ne sort pas des
+eaux : on le fait entrer au tournoi comme s'il était APEX, par prudence.
 
 **Cause :** l'unité vaut la même chose pour tous en fin de saison, gènes et Symbiosome au maximum ;
 l'armée du grand pilleur, elle, a grossi avec les trois sorties.
