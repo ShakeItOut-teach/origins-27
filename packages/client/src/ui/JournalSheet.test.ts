@@ -8,6 +8,16 @@ import { battleWhy } from "../game/battleWhy";
 import { JournalSheet } from "./JournalSheet";
 import { StoryNext } from "./StoryNext";
 
+const { readFileSync } = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => {
+        readFileSync: (path: URL, encoding: "utf8") => string;
+      };
+    };
+  }
+).process.getBuiltinModule("node:fs");
+
 /** Le confort des rapports (lot 2, ADR 0082), vu à l'écran. */
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 9 * DAY_MS;
@@ -79,6 +89,16 @@ describe("les tris des rapports", () => {
       for (const word of ["Tous", "Combats", "Récoltes"]) expect(html).toContain(`>${word}<`);
       expect(html).not.toContain("edge-tabs");
       expect(html).not.toContain('data-icon="list"');
+    }
+  });
+});
+
+describe("le poids du journal", () => {
+  it("le journal n'importe rien que le premier écran porte déjà (F-15)", () => {
+    for (const file of ["./JournalSheet.tsx", "./JournalRow.tsx"]) {
+      const source = readFileSync(new URL(file, import.meta.url), "utf8");
+      expect(source).not.toContain('"./EdgeTabs"');
+      expect(source).not.toContain('"./WaitBadge.css"');
     }
   });
 });

@@ -11,7 +11,6 @@ import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { FoeFace } from "./FoeFace";
 import { GoMark } from "./GoMark";
-import "./WaitBadge.css";
 
 export interface RowActions {
   readonly onRead: (report: Report) => void;

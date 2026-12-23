@@ -20,7 +20,6 @@ import { SheetFrame } from "./SheetFrame";
 import type { StoryActions } from "./StoryNext";
 import "./Journal.css";
 import "./WordChoice.css";
-import "./WaitBadge.css";
 
 const TABS: readonly JournalTab[] = ["all", "fights", "harvests"];
 
