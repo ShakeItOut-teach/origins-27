@@ -111,5 +111,5 @@ décide des pertes.
 
 - Les gènes ne raccourcissent plus aucun trajet. Restent le Noyau, les Cils, la Nage rapide, la
   Boussole, les Courants rapides de l'alliance, le compagnon et les héros.
-- `docs/specs/2026-11-24-palier-8-genes-et-lignees-design.md` et
+- L'ADR 0096 (point 4), l'ADR 0112, `docs/specs/2026-11-24-palier-8-genes-et-lignees-design.md` et
   `docs/specs/2026-12-06-les-27-chemins-design.md` disent l'effet d'avant, avec un renvoi ici.

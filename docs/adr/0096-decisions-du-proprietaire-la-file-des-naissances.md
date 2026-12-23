@@ -4,7 +4,8 @@ Date : 2026-12-13 · État : acceptée (demandes du propriétaire après une par
 taille de la file (cinq lots) est une proposition de notre part · changée en partie par l'ADR 0131
 (point 4 : plus de fiche dépliée ni de phrase sur la vitesse ; point 6 : ce qu'une cellule mange
 seule ne se lit plus ; point 7 : la tête montre aussi l'attaque et la défense de toutes, les
-niveaux fermés suivent sous cadenas)
+niveaux fermés suivent sous cadenas) et par l'ADR 0165 (point 4 : le Flagelle et la lignée Mobilité
+ne changent plus la durée des trajets)
 
 ## Contexte
 
