@@ -150,8 +150,7 @@ export function nearSpots(
       x: Math.cos(item.angle) * reach.wide * part,
       y: Math.sin(item.angle) * reach.high * part,
     };
-    const spot = found(item, wanted);
-    if (spot === null) continue;
+    const spot = found(item, wanted) ?? { ...wanted, width: BARE_PX, height: BARE_PX };
     seats.push({ item, wanted, spot });
     last = Math.max(last, howFar(reach, spot));
   }

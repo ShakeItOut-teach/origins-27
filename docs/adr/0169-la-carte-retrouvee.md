@@ -84,7 +84,7 @@ palier 7 les proies sont la seule chasse. Ils vivent donc autour de la cellule, 
 le moteur ne leur donne qu'un côté et une distance (proche, moyenne, lointaine), pas une case.
 
 - **Un être qui a une vraie case la garde.** Lieux et proies prennent la place libre la plus proche
-  de leur côté et de leur distance (`game/nearSpots.ts`), sans toucher un anneau, un nom, un point,
+  de leur côté et de leur distance (`game/nearSpots.ts`, qui place aussi la goutte), sans toucher un anneau, un nom, un point,
   une coordonnée ni un bouton. Deux d'entre eux échangent leur place si cela remet le côté et l'ordre.
 - **Serrés, c'est l'autre qui cède.** Quand la place manque, un rival perd son nom, puis son anneau,
   et reste un point à sa case, qui se touche. Si rien ne suffit (un écran de 320 px), le lieu ou la
@@ -96,7 +96,9 @@ le moteur ne leur donne qu'un côté et une distance (proche, moyenne, lointaine
 - **Dézoomés, ils se fondent dans la cellule.** Un point dirait une case qu'ils n'ont pas. « Ma
   cellule » les ramène. Une sortie en cours vers l'un d'eux reste dessinée.
 - **Visés, leur étiquette dit le temps à la place du nom**, qui reste dit à voix haute : elle garde
-  ainsi sa taille et ne touche rien.
+  ainsi sa taille et ne touche rien. L'icône de l'aller, du combat ou du retour est en pastille sur
+  l'anneau ; au combat, sans temps à dire, le nom revient. La goutte fait de même pour une sortie ou
+  un repos, l'icône à côté du temps.
 
 Ce qui reste imparfait, mesuré sur 42 places de joueur à trois moments de la saison : sur un écran de
 412 px, un lieu est en moyenne à 20 ou 45 degrés de son côté ; sur 375 px, à 35 ou 60. Une paire sur
@@ -162,7 +164,8 @@ Ni le moteur, ni le serveur, ni la table de déblocage, ni un chiffre d'équilib
 ## Comment c'est vérifié
 
 - `game/worldView.test.ts` : le point tenu reste sous le doigt, on ne sort pas de l'océan.
-- `game/mapLabels.test.ts`, `game/dropLayout.test.ts` : aucun chevauchement.
+- `game/mapLabels.test.ts`, `game/dropScene.test.ts` : aucun chevauchement, ni dans l'océan ni dans
+  la goutte, dès 320 px.
 - `game/nearGround.test.ts` : à quatre tailles d'écran, les neuf lieux et proies sont là, ne se
   touchent pas, ne passent sous aucun bouton, et aucun autre être ne quitte sa case.
 - `game/mapBeings.test.ts` : personne ne disparaît, dressé ou point.

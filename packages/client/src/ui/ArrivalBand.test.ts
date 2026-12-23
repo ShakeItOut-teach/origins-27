@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { PageArrival } from "../game/pageFrame";
 import { ArrivalBand } from "./ArrivalBand";
 import { ResearchView } from "./ResearchView";
+import { ruleOf, sheet } from "./sheet.fixture";
 import type { Place } from "../game/tabs";
 import { TabPages } from "./TabPages";
 
@@ -108,25 +109,8 @@ describe("le bandeau d'arrivée se pose en haut de la page", () => {
   });
 });
 
-const disk = (
-  globalThis as unknown as {
-    process: {
-      getBuiltinModule: (name: "node:fs") => {
-        readFileSync: (path: URL, encoding: "utf8") => string;
-      };
-    };
-  }
-).process.getBuiltinModule("node:fs");
-const researchCss = disk.readFileSync(new URL("./ResearchView.css", import.meta.url), "utf8");
-
-const mapCss = disk.readFileSync(new URL("./MapView.css", import.meta.url), "utf8");
-
-/** Le corps de la règle CSS écrite pour ce sélecteur exact, ou "". */
-function ruleOf(css: string, selector: string): string {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?:^|\\}|\\*\\/)\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? "";
-}
-
+const researchCss = sheet("./ResearchView.css");
+const mapCss = sheet("./MapView.css");
 describe("le bandeau d'arrivée au-dessus de la carte", () => {
   it("sur la carte, l'océan s'arrête au-dessus du bandeau", () => {
     expect(ruleOf(mapCss, ".map-ocean")).toContain("bottom: var(--dock-room)");

@@ -1,13 +1,13 @@
 import { createPlayer, DAY_MS, partyOf, playerCell, visibleEvents } from "@o27/core";
 import type { Hunt, PlayerState, Raid } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { dropScene } from "./dropScene";
+import { dropScene, dropSpots } from "./dropScene";
 import { aimedCell, oceanGuests } from "./mapTrips";
 import { hunt, raid, RIVALS, sent, trip, troopPlayer } from "./sorties.fixture";
 
 const WORLD = { prey: true, world: true, predators: true };
 const DROP = { prey: true, world: false, predators: false };
-const FRAME = { width: 375, height: 509 };
+const LOOK = { frame: { width: 375, height: 509 }, tools: 1, zoom: 0, dock: 2 };
 const CELL = 18;
 const SEASON = 1_800_000_000_000;
 
@@ -60,20 +60,19 @@ describe("une sortie en route se voit toujours", () => {
     const [guest] = oceanGuests(state, WORLD, "fr", new Set(), CELL);
     expect(guest).toMatchObject({ id: prey, x: event?.x, y: event?.y });
     expect(guest?.march.name).toContain("Léviathan");
-    const scene = dropScene(state, WORLD, "fr", FRAME, []);
-    expect(scene.guests.map((march) => march.id)).toEqual([prey]);
-    expect(scene.spots.has(prey)).toBe(true);
+    expect(dropScene(state, WORLD, "fr").guests.map((march) => march.id)).toEqual([prey]);
+    expect(dropSpots(state, WORLD, "fr", LOOK).has(prey)).toBe(true);
   });
 
   it("une attaque lancée avant l'ouverture de l'océan : le rival rejoint la goutte", () => {
     const state = sent(troopPlayer(), raid(0));
     const [attack] = state.sorties.filter((one): one is Raid => one.type === "raid");
     if (attack === undefined) throw new Error("aucune attaque");
-    const scene = dropScene({ ...state, tier: 5 }, DROP, "fr", FRAME, []);
-    expect(scene.guests.map((march) => march.id)).toEqual([attack.rival]);
-    const spot = scene.spots.get(attack.rival);
+    const early = { ...state, tier: 5 };
+    expect(dropScene(early, DROP, "fr").guests.map((march) => march.id)).toEqual([attack.rival]);
+    const spot = dropSpots(early, DROP, "fr", LOOK).get(attack.rival);
     expect(spot?.x).toBeGreaterThan(0);
-    expect(spot?.x).toBeLessThan(FRAME.width);
-    expect(dropScene(troopPlayer(), DROP, "fr", FRAME, []).guests).toEqual([]);
+    expect(spot?.x).toBeLessThan(LOOK.frame.width);
+    expect(dropScene(troopPlayer(), DROP, "fr").guests).toEqual([]);
   });
 });

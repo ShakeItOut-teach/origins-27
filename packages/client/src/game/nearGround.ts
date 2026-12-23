@@ -11,6 +11,7 @@ import { aimedAngle, aimedCell } from "./mapTrips";
 import { marches } from "./marches";
 import type { March } from "./marches";
 import { clearShift, screenBlocks, slid, tickBoxes } from "./nearCamera";
+import type { ScreenTools } from "./nearCamera";
 import { BARE_PX, nearSpots } from "./nearSpots";
 import type { IsFree, NearItem } from "./nearSpots";
 import type { Lang } from "./text";
@@ -51,17 +52,18 @@ export interface NearGround {
   readonly quiet: readonly Box[];
 }
 
-export interface NearLook {
+export interface NearLook extends ScreenTools {
   readonly show: CutShow;
   readonly lang: Lang;
   readonly beings: readonly Being[];
   readonly aimed: ReadonlySet<string>;
   readonly frame: WorldFrame;
-  readonly tools: number;
-  readonly dock: number;
 }
 
-export function nearSize(name: string): { readonly width: number; readonly height: number } {
+export function nearSize(
+  name: string,
+  ring = NEAR_RING_PX,
+): { readonly width: number; readonly height: number } {
   let lines = 1;
   let long = 0;
   let widest = 0;
@@ -74,9 +76,26 @@ export function nearSize(name: string): { readonly width: number; readonly heigh
   }
   return {
     width: Math.max(NEAR_MIN, Math.min(NEAR_TEXT, widest) + NEAR_PAD),
-    height: NEAR_RING_PX + lines * NEAR_LINE + NEAR_GAP,
+    height: ring + lines * NEAR_LINE + NEAR_GAP,
   };
 }
+
+export const nearItem = (from: Place | Prey, name: string, ring = NEAR_RING_PX): NearItem => ({
+  id: from.id,
+  angle: Math.atan2(from.y, from.x),
+  band: from.band,
+  ...nearSize(name, ring),
+});
+
+export const visitorItem = (
+  state: PlayerState,
+  { id, name }: March,
+  ring = NEAR_RING_PX,
+): NearItem => {
+  const { width, height } = nearSize(name, ring);
+  const angle = aimedAngle(state, id);
+  return { id, angle, band: VISITOR_BAND, width: Math.max(VISITOR_WIDE, width), height };
+};
 
 interface Crowd {
   readonly rings: readonly Box[];
@@ -145,12 +164,7 @@ function neighbours(state: PlayerState, look: NearLook): Neighbour[] {
   const nearby = (being: NearBeing, from: Place | Prey): Neighbour => ({
     being,
     march: null,
-    item: {
-      id: from.id,
-      angle: Math.atan2(from.y, from.x),
-      band: from.band,
-      ...nearSize(beingName(being, lang)),
-    },
+    item: nearItem(from, beingName(being, lang)),
   });
   const places = visiblePlaces(state.worldSeed, state.slot).map((place) =>
     nearby({ ...at(place), kind: "place", place }, place),
@@ -164,10 +178,8 @@ function visitors(state: PlayerState, look: NearLook, known: ReadonlySet<string>
   return marches(state, (id) => targetById(state, look.show, id), look.lang)
     .filter(({ id }) => !known.has(id) && aimedCell(state, id) === null)
     .map((march) => {
-      const { width, height } = nearSize(march.name);
-      const size = { width: Math.max(VISITOR_WIDE, width), height: height + TIME_LINE };
-      const angle = aimedAngle(state, march.id);
-      return { being: null, march, item: { id: march.id, angle, band: VISITOR_BAND, ...size } };
+      const item = visitorItem(state, march);
+      return { being: null, march, item: { ...item, height: item.height + TIME_LINE } };
     });
 }
 

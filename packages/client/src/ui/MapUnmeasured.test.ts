@@ -1,8 +1,10 @@
-import { playerCell } from "@o27/core";
+import { DAY_MS, playerCell } from "@o27/core";
 import type * as React from "react";
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SHOW_ALL } from "../game/mapFilter";
+import { nearSpots } from "../game/nearSpots";
+import type * as NearSpots from "../game/nearSpots";
 import { nearGround } from "../game/nearGround";
 import type * as NearGround from "../game/nearGround";
 import { EMPTY_FRAME } from "../game/useFrame";
@@ -11,6 +13,7 @@ import { cellSize } from "../game/worldView";
 import type { WorldCamera, WorldFrame } from "../game/worldView";
 import { forgetHooks, playEffects, propsOf, renderHeld, walk } from "./heldHooks.fixture";
 import { FRAME, state } from "./mapView.fixture";
+import { DropView } from "./DropView";
 import { OceanSpots } from "./OceanSpots";
 import { OceanView } from "./OceanView";
 import type { MapAim } from "./OceanView";
@@ -32,7 +35,13 @@ vi.mock("../game/nearGround", async (original) => {
   return { ...real, nearGround: vi.fn(real.nearGround) };
 });
 
+vi.mock("../game/nearSpots", async (original) => {
+  const real = await original<typeof NearSpots>();
+  return { ...real, nearSpots: vi.fn(real.nearSpots) };
+});
+
 const noop = (): void => undefined;
+const DROP = { prey: true, world: false, predators: false };
 const SHOW = { prey: true, world: true, predators: true };
 const kept: { current: WorldCamera | null } = { current: null };
 
@@ -77,6 +86,7 @@ beforeEach(() => {
   vi.stubGlobal("requestAnimationFrame", () => 0);
   vi.stubGlobal("cancelAnimationFrame", noop);
   vi.mocked(nearGround).mockClear();
+  vi.mocked(nearSpots).mockClear();
   frame = EMPTY_FRAME;
   kept.current = null;
 });
@@ -111,6 +121,30 @@ describe("la carte pas encore mesurée", () => {
     playEffects();
     frame = FRAME;
     expect(camera({ spot, close: true })).toMatchObject(spot);
+  });
+});
+
+describe("la goutte", () => {
+  const drop = (now: number): unknown =>
+    renderHeld(DropView, {
+      state: { ...state, now },
+      lang: "fr",
+      show: DROP,
+      trips: [],
+      tools: 1,
+      dock: 1,
+      onOpen: noop,
+      onHome: noop,
+    });
+
+  it("la goutte pas encore mesurée ne place personne", () => {
+    drop(state.now);
+    expect(nearSpots).not.toHaveBeenCalled();
+    frame = FRAME;
+    drop(state.now);
+    drop(state.now + 250);
+    drop(state.now + DAY_MS / 24);
+    expect(nearSpots).toHaveBeenCalledOnce();
   });
 });
 

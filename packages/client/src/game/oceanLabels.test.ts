@@ -19,7 +19,7 @@ import type { WorldCamera, WorldFrame } from "./worldView";
 
 const SEASON = 1_800_000_000_000;
 const SHOW = { prey: true, world: true, predators: true };
-const TOOLS = { tools: 2, dock: 3 };
+const TOOLS = { tools: 2, zoom: 2, dock: 3 };
 const FRAMES: readonly WorldFrame[] = [
   { width: 320, height: 411 },
   { width: 375, height: 509 },

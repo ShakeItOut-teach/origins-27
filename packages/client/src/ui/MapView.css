@@ -152,6 +152,8 @@
 .map-ring-rest {
   right: auto;
   left: calc(-1 * var(--space-1));
+  width: 24px;
+  height: 24px;
   color: var(--text-soft);
 }
 
@@ -209,11 +211,6 @@
   max-width: 92px;
 }
 
-.map-drop .map-label svg {
-  width: 16px;
-  height: 16px;
-}
-
 .map-drop .map-label small {
   gap: 2px;
   justify-content: center;
@@ -229,10 +226,6 @@
 .map-drop .map-ring img {
   width: 38px;
   height: 38px;
-}
-
-.map-drop .map-spot {
-  transform: translate(-50%, calc(-50% - 14px));
 }
 
 .map-ocean .is-near .map-ring {
@@ -257,10 +250,6 @@
 .map-ocean .is-near small {
   justify-content: center;
   white-space: nowrap;
-}
-
-.map-ocean .is-brief small svg {
-  display: none;
 }
 
 .map-home {

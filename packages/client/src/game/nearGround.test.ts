@@ -22,7 +22,7 @@ const FRAMES: readonly WorldFrame[] = [
   { width: 1200, height: 700 },
 ];
 const SLOTS = [4, 61, 250, 433] as const;
-const ROOM = { tools: 2, dock: 3 };
+const ROOM = { tools: 2, zoom: 2, dock: 3 };
 
 const player = (slot: number, more: Partial<PlayerState> = {}): PlayerState => ({
   ...createPlayer(7, SEASON, SEASON + 5 * DAY_MS, { worldSeed: 27, slot }),

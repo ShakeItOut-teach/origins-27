@@ -34,6 +34,7 @@ import { OceanSpots } from "./OceanSpots";
 import { LineIcon } from "./LineIcon";
 
 const INSIDE = -0.04;
+const ZOOM_TOOLS = 2;
 const NO_NEAR: readonly NearPlaced[] = [];
 const NO_QUIET: readonly Box[] = [];
 
@@ -127,7 +128,16 @@ function useGround(
   const { show, lang, tools, dock } = props;
   return useMemo(() => {
     const aimed = new Set(steady.sorties.map(sortieTarget));
-    return nearGround(steady, { show, lang, beings: all, aimed, frame, tools, dock });
+    return nearGround(steady, {
+      show,
+      lang,
+      beings: all,
+      aimed,
+      frame,
+      tools,
+      dock,
+      zoom: ZOOM_TOOLS,
+    });
   }, [steady, show, lang, all, frame, tools, dock]);
 }
 
@@ -204,10 +214,10 @@ function Ocean(props: OceanProps) {
   );
   const { tools, dock } = props;
   const words = touchable ? placeLine(lang, home, state.zone) : translate(lang, "label.worldHint");
-  const scene = useMemo(
-    () => oceanScene(steady, crowd, { lang, faint, cell, tools: { tools, dock }, line: words }),
-    [steady, lang, crowd, faint, cell, tools, dock, words],
-  );
+  const scene = useMemo(() => {
+    const corners = { tools, zoom: ZOOM_TOOLS, dock };
+    return oceanScene(steady, crowd, { lang, faint, cell, tools: corners, line: words });
+  }, [steady, lang, crowd, faint, cell, tools, dock, words]);
   usePainting({ canvas, ruler, layer, line }, view, scene, frame);
   const placed = useMemo(
     () => new Map([...beings, ...near, ...crowd.guests].map((spot) => [spot.id, spot])),

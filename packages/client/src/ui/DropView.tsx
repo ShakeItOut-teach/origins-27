@@ -7,29 +7,19 @@ import type { CutShow } from "../game/cutTargets";
 import { targetLine, targetVoice, tripLine } from "../game/cutText";
 import type { IconLine } from "../game/cutText";
 import type { CutTrip } from "../game/cutTrips";
-import { dropScene } from "../game/dropScene";
-import type { Box } from "../game/mapBoxes";
+import { dropMarks, dropScene, dropSpots } from "../game/dropScene";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { waterToken } from "../game/tokens";
 import { useFrame } from "../game/useFrame";
+import { useSteady } from "../game/useSteady";
 import type { CutOpen } from "./CutSheets";
 import { MapHome } from "./MapHome";
 import { MapSpot } from "./MapSpot";
 import { MapTrips } from "./MapTrips";
 
-const TOOL_PX = 56;
-
 function lighter(zone: number, by: number): number {
   return zone >= ZONE_COUNT ? zone : Math.min(ZONE_COUNT - 1, zone + by);
-}
-
-function cornersOf(width: number, height: number, tools: number, dock: number): Box[] {
-  const [up, down] = [tools * TOOL_PX, dock * TOOL_PX];
-  return [
-    { x: width - TOOL_PX / 2, y: up / 2, width: TOOL_PX, height: up },
-    { x: TOOL_PX / 2, y: height - down / 2, width: TOOL_PX, height: down },
-  ];
 }
 
 export function DropView(props: {
@@ -42,14 +32,15 @@ export function DropView(props: {
   readonly onOpen: (open: CutOpen) => void;
   readonly onHome: () => void;
 }) {
-  const { state, lang, show, trips, onOpen } = props;
+  const { state, lang, show, trips, tools, dock, onOpen } = props;
   const clip = useRef<HTMLDivElement>(null);
   const frame = useFrame(clip);
-  const corners = useMemo(
-    () => cornersOf(frame.width, frame.height, props.tools, props.dock),
-    [frame, props.tools, props.dock],
+  const scene = dropScene(state, show, lang);
+  const steady = useSteady(state, dropMarks(state, scene));
+  const spots = useMemo(
+    () => dropSpots(steady, show, lang, { frame, tools, zoom: 0, dock }),
+    [steady, show, lang, frame, tools, dock],
   );
-  const scene = dropScene(state, show, lang, frame, corners);
   const home = { x: frame.width / 2, y: frame.height / 2 };
   const guestLine = (id: string): IconLine | null => {
     const trip = trips.find((entry) => entry.target === id);
@@ -66,7 +57,7 @@ export function DropView(props: {
       {frame.width > 0 && (
         <>
           {scene.targets.map((target) => {
-            const spot = scene.spots.get(target.id);
+            const spot = spots.get(target.id);
             if (spot === undefined) return null;
             const trip = trips.find((entry) => entry.target === target.id);
             const name = targetName(target, lang);
@@ -74,7 +65,8 @@ export function DropView(props: {
             return (
               <MapSpot
                 key={target.id}
-                {...spot}
+                x={spot.x}
+                y={spot.y}
                 id={target.id}
                 testId={`cut-target-${target.kind}`}
                 side={target.side}
@@ -84,7 +76,7 @@ export function DropView(props: {
                   n: targetVoice(name, target, lang),
                   s: line.voice,
                 })}
-                label="below"
+                label={spot.isBare ? null : "below"}
                 level={null}
                 resting={target.restingMs > 0 && trip === undefined ? line.text : null}
                 timed
@@ -96,19 +88,20 @@ export function DropView(props: {
             );
           })}
           {scene.guests.map((march) => {
-            const spot = scene.spots.get(march.id);
+            const spot = spots.get(march.id);
             if (spot === undefined) return null;
             return (
               <MapSpot
                 key={march.id}
-                {...spot}
+                x={spot.x}
+                y={spot.y}
                 id={march.id}
                 testId="map-guest"
                 side={march.side}
                 art={march.art}
                 name={march.name}
                 voice={march.voice}
-                label="below"
+                label={spot.isBare ? null : "below"}
                 level={null}
                 resting={null}
                 timed
@@ -126,13 +119,7 @@ export function DropView(props: {
             testId="map-home"
             onOpen={props.onHome}
           />
-          <MapTrips
-            isTimed={() => false}
-            trips={trips}
-            lang={lang}
-            home={home}
-            placed={scene.spots}
-          />
+          <MapTrips isTimed={() => false} trips={trips} lang={lang} home={home} placed={spots} />
         </>
       )}
     </div>

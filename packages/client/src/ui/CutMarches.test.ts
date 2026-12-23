@@ -1,4 +1,4 @@
-import { reachableDeposits } from "@o27/core";
+import { reachableDeposits, sortieArrival } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { createElement, isValidElement } from "react";
@@ -112,6 +112,32 @@ describe("les marches sur la carte", () => {
       ),
     );
     expect(far).toContain('role="timer"');
+  });
+
+  it("un lieu visé dit l'aller et le retour par une icône", () => {
+    const state = sent(troopPlayer(), trip(0));
+    const [out] = state.sorties;
+    if (out?.type !== "expedition") throw new Error("récolte attendue");
+    const spot = (now: number): string => {
+      const html = map({ ...state, now });
+      const from = html.lastIndexOf("<button", html.indexOf('data-testid="map-trip-time"'));
+      return html.slice(from, html.indexOf("</button>", from));
+    };
+    const [going, back] = [spot(state.now), spot(sortieArrival(out) + 1000)];
+    expect(going).toMatch(/data-testid="map-trip-mark"><svg[^>]*data-icon="approach"/);
+    expect(back).toMatch(/data-testid="map-trip-mark"><svg[^>]*data-icon="homeward"/);
+  });
+
+  it("au combat, la proie garde son nom et montre le choc", () => {
+    const state = sent(troopPlayer(), hunt(0));
+    const [out] = state.sorties;
+    if (out?.type !== "hunt") throw new Error("chasse attendue");
+    const html = map({ ...state, now: out.arrivesAt + 1000 });
+    const from = html.lastIndexOf("<button", html.indexOf('data-testid="map-trip-mark"'));
+    const prey = html.slice(from, html.indexOf("</button>", from));
+    expect(prey).toMatch(/data-testid="map-trip-mark"><svg[^>]*data-icon="clash"/);
+    const label = prey.slice(prey.indexOf('class="map-label'));
+    expect(label).toContain(translate("fr", `prey.${out.kind}.name`));
   });
 
   it("une récolte qui vide son gisement garde son trajet", () => {

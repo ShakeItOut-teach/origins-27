@@ -16,6 +16,7 @@ const PIXEL_COST = 0.005;
 
 export interface ScreenTools {
   readonly tools: number;
+  readonly zoom: number;
   readonly dock: number;
 }
 
@@ -30,7 +31,7 @@ export interface Shift {
   readonly cost: number;
 }
 
-export function screenBlocks(frame: WorldFrame, { tools, dock }: ScreenTools): ScreenBlocks {
+export function screenBlocks(frame: WorldFrame, { tools, zoom, dock }: ScreenTools): ScreenBlocks {
   const [wide, high] = [frame.width / 2, frame.height / 2];
   const column = (x: number, y: number, count: number): Box => ({
     x: x * (wide - TOOL_PX / 2),
@@ -39,7 +40,7 @@ export function screenBlocks(frame: WorldFrame, { tools, dock }: ScreenTools): S
     height: count * TOOL_PX,
   });
   return {
-    buttons: [column(1, -1, tools), column(1, 1, 2), column(-1, 1, dock)],
+    buttons: [column(1, -1, tools), column(1, 1, zoom), column(-1, 1, dock)],
     line: { x: 0, y: high - LINE_ROOM.height / 2, ...LINE_ROOM },
   };
 }
