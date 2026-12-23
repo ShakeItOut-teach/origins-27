@@ -72,12 +72,3 @@ export function toggleAutoHarvest(
 export function closeNotice(understood: boolean, device: NoticeDevice): void {
   if (understood && saveUnderstood(device.storage)) device.note("autoHarvestUnderstood");
 }
-
-/** Le stockage de l'appareil, ou `null` s'il n'y en a pas (rendu hors navigateur, accès refusé). */
-export function deviceShelf(): Shelf | null {
-  try {
-    return typeof window === "undefined" ? null : window.localStorage;
-  } catch {
-    return null;
-  }
-}

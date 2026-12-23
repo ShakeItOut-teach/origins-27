@@ -1,6 +1,7 @@
 import type { Order } from "@o27/data";
 import { useState } from "react";
-import { closeNotice, deviceShelf, toggleAutoHarvest } from "../game/autoHarvestNotice";
+import { closeNotice, toggleAutoHarvest } from "../game/autoHarvestNotice";
+import { deviceShelf } from "../game/shelf";
 import type { NoticeDevice } from "../game/autoHarvestNotice";
 import { noteGesture } from "../game/gestures";
 import { translate } from "../game/text";

@@ -8,7 +8,7 @@ import type { PlayerState } from "@o27/core";
 import type { PigmentId } from "@o27/data";
 import { useEffect, useRef, useState } from "react";
 import { PLAY_STEPS, needsArrival, newSteps, readArrivalSteps, saveArrivalSteps } from "./arrival";
-import { deviceShelf } from "./autoHarvestNotice";
+import { deviceShelf } from "./shelf";
 import { noteGesture } from "./gestures";
 import { nearestPigment, takePigment } from "./pigment";
 import type { GameStore } from "./store";

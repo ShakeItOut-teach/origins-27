@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { LAST_BIRTH_KEY, readLastBirth, saveLastBirth } from "./birthMemory";
+import { readLastBirth, saveLastBirth } from "./birthMemory";
+import { LAST_BIRTH_KEY } from "./shelf";
 
 function shelf(value?: string) {
   const data = new Map(value === undefined ? [] : [[LAST_BIRTH_KEY, value]]);

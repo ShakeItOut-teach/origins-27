@@ -4,7 +4,7 @@
  * garde le choix le temps de l'ouverture.
  */
 import { useState } from "react";
-import { deviceShelf } from "./autoHarvestNotice";
+import { deviceShelf } from "./shelf";
 import {
   SLIDE_LOOK_DEFAULT,
   readCellView,

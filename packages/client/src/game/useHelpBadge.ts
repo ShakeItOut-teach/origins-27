@@ -6,7 +6,7 @@
  */
 import { useState } from "react";
 import type { Gesture, TutorialId } from "@o27/data";
-import { deviceShelf } from "./autoHarvestNotice";
+import { deviceShelf } from "./shelf";
 import { noteGesture } from "./gestures";
 import { helpShown, helpWaiting } from "./help";
 import { markHelpSeen, readHelpSeen } from "./helpSeen";

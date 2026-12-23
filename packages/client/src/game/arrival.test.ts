@@ -13,7 +13,7 @@ import {
   screenPace,
   stepGesture,
 } from "./arrival";
-import { LAST_BIRTH_KEY } from "./birthMemory";
+import { LAST_BIRTH_KEY } from "./shelf";
 import { TABS_MET_KEY } from "./tabsMet";
 import { birthDepth, depthText, descentStops, goalFacts } from "./arrivalScreen";
 

@@ -21,7 +21,6 @@ export const frTroops = {
   "hunt.strikeHint": "Votre groupe est sur la proie",
   "action.hunt": "Chasser",
   "action.strike": "Touchez la proie.",
-  "state.nurseryFull": "Pouponnière pleine",
   "state.noTroops": "Faites d’abord naître des cellules filles.",
   "state.fighting": "Au combat",
   "state.oneHunt": "Une chasse à la fois",

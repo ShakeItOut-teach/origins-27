@@ -1,9 +1,7 @@
 import { TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
-import { readJson, writeJson } from "./shelf";
+import { LAST_BIRTH_KEY, readJson, writeJson } from "./shelf";
 import type { Shelf } from "./shelf";
-
-export const LAST_BIRTH_KEY = "o27.derniere-naissance.v1";
 
 export function readLastBirth(shelf: Shelf | null): TroopId | null {
   const saved = readJson(shelf, LAST_BIRTH_KEY);

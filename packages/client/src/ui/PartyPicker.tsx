@@ -4,13 +4,8 @@ import { TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import { useState } from "react";
 import { noteGesture } from "../game/gestures";
-import {
-  afterSend,
-  deviceShelf,
-  keptFor,
-  readPartyMemory,
-  savePartyMemory,
-} from "../game/partyMemory";
+import { afterSend, keptFor, readPartyMemory, savePartyMemory } from "../game/partyMemory";
+import { deviceShelf } from "../game/shelf";
 import type { PartyTarget } from "../game/partyMemory";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";

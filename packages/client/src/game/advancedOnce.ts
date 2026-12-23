@@ -5,7 +5,7 @@
  * remontre pas pour autant pendant l'ouverture).
  */
 import { useEffect, useState } from "react";
-import { deviceShelf } from "./autoHarvestNotice";
+import { deviceShelf } from "./shelf";
 import { useScreenBusy } from "./screenBusy";
 
 /** Où l'appareil retient que la fenêtre a déjà été montrée. */

@@ -22,15 +22,6 @@ type Party = Record<TroopId, number>;
 type Shelf = Pick<Storage, "getItem" | "setItem">;
 type Memory = Partial<Record<PartyTarget, Party>>;
 
-/** Le stockage de l'appareil ; `null` s'il est refusé ou absent : rien n'est alors retenu. */
-export function deviceShelf(): Shelf | null {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
 /** Un groupe lisible : un nombre entier positif ou nul pour chaque sorte de cellule. */
 function asParty(value: unknown): Party | null {
   if (typeof value !== "object" || value === null) return null;

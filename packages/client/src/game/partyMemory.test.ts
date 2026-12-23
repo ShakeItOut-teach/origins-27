@@ -2,13 +2,13 @@ import { partyOf } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import {
   PARTY_MEMORY_KEY,
-  deviceShelf,
   afterSend,
   keptFor,
   preyTarget,
   readPartyMemory,
   savePartyMemory,
 } from "./partyMemory";
+import { deviceShelf } from "./shelf";
 
 function shelf(start: Record<string, string> = {}) {
   const data = new Map(Object.entries(start));
