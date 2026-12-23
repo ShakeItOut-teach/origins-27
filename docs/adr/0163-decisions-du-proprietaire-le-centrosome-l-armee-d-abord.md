@@ -156,8 +156,8 @@ La liste des gestes vit dans `packages/data/src/gestures.ts`, lue par le serveur
   téléphone ; le panneau les écrit en entier, plus petits, et le lecteur d'écran les dit.
 - « Les mots du jeu » (`ui/LexiconSheet.tsx`) se charge à son ouverture, et onze textes qu'aucun écran
   ne montrait plus sont retirés, pour rester sous le plafond du premier chargement (F-15).
-- Du moteur, seules deux lectures changent (`birthUpkeep`, `maxTrainable`) ; les ordres, les prix et la
-  sauvegarde ne changent pas.
+- Du moteur, seules des lectures changent : `birthUpkeep` et `maxTrainable` changent, `birthsMs`
+  s'ajoute, `troopUpkeepPerHour` s'en va ; les ordres, les prix et la sauvegarde ne changent pas.
 - L'ouverture du clavier est essayée dans un navigateur d'ordinateur qui imite un téléphone, avec un
   clavier simulé. Elle reste à vérifier sur un iPhone et un Android réels.
 - Le commit `40027491` de cette branche mêle un remaniement et un changement que le joueur lit, contre
