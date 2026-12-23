@@ -2,7 +2,7 @@ import { BALANCE, BANNER_IDS, HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { BannerId, HeroId, HeroSlot, Order } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { SAVE_V33_HALF_INSTANT } from "./half-instant.fixture";
+import { SAVE_V33_HALF_INSTANT } from "./saves.fixture";
 import { slotAccepts } from "./heroes";
 import {
   DAY_MS,
