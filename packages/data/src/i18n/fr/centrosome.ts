@@ -32,7 +32,7 @@ export const frCentrosome = {
   "centro.help.cost": "Le prix de celles que vous faites naître.",
   "centro.help.pick":
     "Touchez une cellule fille pour la choisir. Écrivez combien en faire naître, puis «\u00A0Naître\u00A0».",
-  "centro.help.queue": "Celles qui naissent, puis celles qui attendent.",
+  "centro.help.queue": "En file\u00A0: ce qui attend son tour.",
   "centro.help.old": "Les niveaux dépassés. Touchez pour les revoir et en refaire.",
   "centro.help.closed":
     "Les niveaux fermés. Touchez pour lire ce qui manque : montez les organites nommés, puis lancez la recherche du niveau au {o}.",

@@ -4,7 +4,8 @@ import { TRAIN_COUNT_MAX, TROOP_ROLE_KEYS } from "@o27/data";
 import type { Gesture, Order, TroopId } from "@o27/data";
 import { countOf } from "./birthCount";
 import { sendBirths } from "./centrosome";
-import type { LegendEntry } from "./facts";
+import { legendOf, line } from "./facts";
+import type { FactIcon, LegendEntry } from "./facts";
 import { noteGesture } from "./gestures";
 import { sheetLegend, sheetShownFor } from "./sheetLegend";
 import type { Lang } from "./text";
@@ -58,7 +59,6 @@ export type HelpItem =
   | "birth"
   | "cost"
   | "pick"
-  | "queue"
   | "old"
   | "closed";
 
@@ -78,7 +78,6 @@ export function helpItems(state: PlayerState, picked: TroopId | null, hasOld: bo
     ["birth", true],
     ["cost", true],
     ["pick", true],
-    ["queue", state.training !== null],
     ["old", hasOld],
     ["closed", closedRanks(state).length > 0],
   ];
@@ -86,7 +85,11 @@ export function helpItems(state: PlayerState, picked: TroopId | null, hasOld: bo
 }
 
 export function centrosomeSheetLegend(state: PlayerState, lang: Lang): LegendEntry[] {
-  return sheetLegend(state, "nursery", lang, sheetShownFor(state, "nursery")).filter(
-    (entry) => entry.id !== "sugar",
-  );
+  const waiting: FactIcon[] = [];
+  if (state.training !== null) waiting.push(line("time"));
+  if (state.trainingQueue.length > 0) waiting.push(line("queue"));
+  const births = legendOf(lang, waiting, undefined, { queue: "centro.help.queue" });
+  const named = ["sugar", ...births.map((entry) => entry.id)];
+  const sheet = sheetLegend(state, "nursery", lang, sheetShownFor(state, "nursery"));
+  return [...births, ...sheet.filter((entry) => !named.includes(entry.id))];
 }

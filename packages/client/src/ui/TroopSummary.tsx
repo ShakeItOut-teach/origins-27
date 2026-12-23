@@ -5,21 +5,21 @@ import { upkeepLabel, upkeepPerHour } from "../game/centrosome";
 import { showsDefense } from "../game/centrosomeView";
 import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import type { useLegend } from "../game/useLegend";
 import { CentrosomeHelp } from "./CentrosomeHelp";
-import { HelpFoldButton } from "./HelpFold";
+import { LegendButton } from "./IconLegend";
 import { ResourceIcon } from "./icons";
 import { TroopFigure } from "./TroopFigure";
 
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
+  readonly legend: ReturnType<typeof useLegend>;
   readonly picked: TroopId | null;
-  readonly hasOld: boolean;
-  readonly helpOpen: boolean;
-  readonly onHelp: () => void;
+  readonly old: readonly TroopId[];
 }
 
-export function TroopSummary({ state, lang, picked, hasOld, helpOpen, onHelp }: Props) {
+export function TroopSummary({ state, lang, legend, picked, old }: Props) {
   const force = troopForce(state);
   const starving = netRate(state, "sugar") < 0;
   const perHour = upkeepLabel(state, lang);
@@ -66,16 +66,9 @@ export function TroopSummary({ state, lang, picked, hasOld, helpOpen, onHelp }: 
             {perHour}
           </span>
         )}
-        <HelpFoldButton
-          lang={lang}
-          open={helpOpen}
-          onToggle={onHelp}
-          id="centro-help"
-          gesture="foldHelpCentrosome"
-          label={translate(lang, "centro.help.open")}
-        />
+        <LegendButton legend={legend} label={translate(lang, "centro.help.open")} />
       </div>
-      <CentrosomeHelp {...{ state, lang, picked, hasOld }} id="centro-help" open={helpOpen} />
+      <CentrosomeHelp {...{ state, lang, legend, picked, old }} />
       {starving && (
         <p className="troops-starving" data-testid="starving">
           {translate(lang, "state.starving")}

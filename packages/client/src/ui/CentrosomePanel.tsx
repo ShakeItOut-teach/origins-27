@@ -11,6 +11,7 @@ import { deviceShelf } from "../game/shelf";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
+import { useLegend } from "../game/useLegend";
 import { ArmyFolds } from "./ArmyFolds";
 import { BirthQueue } from "./BirthQueue";
 import { TroopBar } from "./TroopBar";
@@ -31,7 +32,7 @@ export function CentrosomePanel({ state, lang, onOrder, onResearch, onOpenStore 
   const [opened] = useState(() => armyView(state, last));
   const [chosen, setChosen] = useState(() => openingPick(state, last));
   const [asked, setAsked] = useState<Asked>(ONE_BIRTH);
-  const [helpOpen, setHelpOpen] = useState(false);
+  const legend = useLegend("foldHelpCentrosome");
   const [oldOpen, setOldOpen] = useState(false);
   const fieldRef = useRef<HTMLInputElement>(null);
   const army = keptArmy(opened, state);
@@ -58,13 +59,7 @@ export function CentrosomePanel({ state, lang, onOrder, onResearch, onOpenStore 
 
   return (
     <div className="troops" data-testid="troops">
-      <TroopSummary
-        {...{ state, lang, helpOpen, picked }}
-        hasOld={army.old.length > 0}
-        onHelp={() => {
-          setHelpOpen(!helpOpen);
-        }}
-      />
+      <TroopSummary {...{ state, lang, legend, picked }} old={army.old} />
       <TroopTiles {...tiles} troops={army.front} />
       <BirthQueue state={state} lang={lang} onOrder={onOrder} />
       <ArmyFolds {...{ state, lang, oldOpen, onResearch }} old={army.old} onOld={setOldOpen}>

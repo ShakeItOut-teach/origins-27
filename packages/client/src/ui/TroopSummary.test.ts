@@ -31,9 +31,12 @@ function inCrisis(level: number, troops: number): PlayerState {
 const html = (state: PlayerState) =>
   renderToStaticMarkup(
     createElement(TroopSummary, {
-      ...{ state, picked: null, hasOld: false, helpOpen: false },
+      ...{ state, picked: null, old: [] },
       lang: "fr",
-      onHelp: () => undefined,
+      legend: {
+        ...{ open: false, id: "aide", button: { current: null }, panel: { current: null } },
+        toggle: () => undefined,
+      },
     }),
   );
 

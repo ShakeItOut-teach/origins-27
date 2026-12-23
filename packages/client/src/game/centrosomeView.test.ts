@@ -1,4 +1,4 @@
-import { MICRO, closedRanks, createPlayer, maxTrainable, partyOf } from "@o27/core";
+import { MICRO, applyOrder, closedRanks, createPlayer, maxTrainable, partyOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, TRAIN_COUNT_MAX } from "@o27/data";
 import type { Order } from "@o27/data";
@@ -126,11 +126,26 @@ describe("l'aide « ? » ne parle que de ce qui est ouvert (F-03)", () => {
 });
 
 describe("l'aide suit ce que l'écran montre", () => {
-  it("la cellule choisie dit son rôle, si elle en a un ; les anciennes et la file, si elles sont là", () => {
+  it("la cellule choisie dit son rôle, si elle en a un ; les anciennes, si elles sont là", () => {
     expect(helpItems(player(8), "hunter", false)).not.toContain("role");
     expect(helpItems(player(8), "carrier", false)).toContain("role");
     expect(helpItems(player(8), null, true)).toContain("old");
-    expect(helpItems(player(8), null, false)).not.toContain("queue");
+    expect(helpItems(player(8), null, false)).not.toContain("old");
+  });
+
+  it("la file se nomme quand un lot attend, jamais avant", () => {
+    const births = (state: PlayerState, troop: "hunter" | "swift"): PlayerState => {
+      const step = applyOrder(state, { type: "trainTroop", troop, count: 2 }, state.now);
+      if (!step.ok) throw new Error(step.error);
+      return step.state;
+    };
+    const ids = (state: PlayerState) => centrosomeSheetLegend(state, "fr").map(({ id }) => id);
+    const one = births(player(8), "hunter");
+    expect(ids(player(8))).not.toContain("queue");
+    expect(ids(one)).not.toContain("queue");
+    const two = births(one, "swift");
+    expect(ids(two)).toContain("queue");
+    expect(new Set(ids(two)).size).toBe(ids(two).length);
   });
 
   it("sans aucune cellule fille : rien sur un total qui n'est pas montré", () => {

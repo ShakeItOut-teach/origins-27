@@ -8,6 +8,7 @@ import type { LegendEntry } from "../game/facts";
 import type { HelpItem } from "../game/centrosomeView";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import type { useLegend } from "../game/useLegend";
 import { FactGlyph, FactLevel } from "./FactView";
 import { ResourceIcon, TroopIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
@@ -22,7 +23,6 @@ const KEYS: Readonly<Record<Exclude<HelpItem, "role">, TextKey>> = {
   birth: "centro.help.birth",
   cost: "centro.help.cost",
   pick: "centro.help.pick",
-  queue: "centro.help.queue",
   old: "centro.help.old",
   closed: "centro.help.closed",
 };
@@ -37,17 +37,15 @@ function phrase(item: HelpItem, picked: TroopId | null, lang: Lang): string {
   });
 }
 
-function sign(item: HelpItem, picked: TroopId | null, closed: TroopId | undefined): ReactNode {
+type Examples = Readonly<Record<"role" | "old" | "closed", TroopId | undefined>>;
+
+function sign(item: HelpItem, examples: Examples): ReactNode {
   switch (item) {
     case "role":
-      return picked === null ? null : <TroopIcon id={picked} size={24} />;
-    case "queue":
-      return (
-        <>
-          <LineIcon name="time" size={20} />
-          <LineIcon name="queue" size={20} />
-        </>
-      );
+    case "old": {
+      const example = examples[item];
+      return example === undefined ? null : <TroopIcon id={example} size={24} />;
+    }
     case "owned":
     case "attack":
     case "defense":
@@ -65,13 +63,12 @@ function sign(item: HelpItem, picked: TroopId | null, closed: TroopId | undefine
     case "closed":
       return (
         <span className="troop-closed-sign">
-          {closed !== undefined && <TroopIcon id={closed} size={24} />}
+          {examples.closed !== undefined && <TroopIcon id={examples.closed} size={24} />}
           <StatGlyph name="lock" />
         </span>
       );
     case "head":
     case "pick":
-    case "old":
       return null;
   }
 }
@@ -85,23 +82,33 @@ function SheetSign({ entry }: { readonly entry: LegendEntry }) {
 export function CentrosomeHelp(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
-  readonly id: string;
-  readonly open: boolean;
+  readonly legend: ReturnType<typeof useLegend>;
   readonly picked: TroopId | null;
-  readonly hasOld: boolean;
+  readonly old: readonly TroopId[];
 }) {
-  const { state, lang, picked, hasOld } = props;
-  const closed = closedRanks(state)[0]?.troops[0];
+  const { state, lang, legend, picked, old } = props;
+  if (!legend.open) return null;
+  const examples: Examples = {
+    role: picked ?? undefined,
+    old: old[0],
+    closed: closedRanks(state)[0]?.troops[0],
+  };
   return (
-    <dl className="centro-help" id={props.id} hidden={!props.open} data-testid="centro-help">
-      {helpItems(state, picked, hasOld).map((item) => (
-        <div key={item} data-testid={`centro-help-${item}`}>
-          <dt>{sign(item, picked, closed)}</dt>
-          <dd>{phrase(item, picked, lang)}</dd>
-        </div>
-      ))}
-      {props.open &&
-        centrosomeSheetLegend(state, lang).map((entry) => (
+    <div
+      ref={legend.panel}
+      id={legend.id}
+      role="region"
+      aria-label={translate(lang, "legend.title")}
+      tabIndex={-1}
+    >
+      <dl className="centro-help" data-testid="centro-help">
+        {helpItems(state, picked, old.length > 0).map((item) => (
+          <div key={item} data-testid={`centro-help-${item}`}>
+            <dt>{sign(item, examples)}</dt>
+            <dd>{phrase(item, picked, lang)}</dd>
+          </div>
+        ))}
+        {centrosomeSheetLegend(state, lang).map((entry) => (
           <div key={entry.id} data-testid={`centro-help-sheet-${entry.id}`}>
             <dt>
               <SheetSign entry={entry} />
@@ -109,6 +116,7 @@ export function CentrosomeHelp(props: {
             <dd>{entry.text}</dd>
           </div>
         ))}
-    </dl>
+      </dl>
+    </div>
   );
 }

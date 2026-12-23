@@ -31,7 +31,7 @@ export const enCentrosome = {
   "centro.help.birth": "How long the ones you ask for take to be born.",
   "centro.help.cost": "The price of those you are about to grow.",
   "centro.help.pick": "Touch a daughter cell to choose it. Write how many to grow, then “Grow”.",
-  "centro.help.queue": "Those being born, then those waiting.",
+  "centro.help.queue": "Queued: what waits its turn.",
   "centro.help.old": "Outgrown levels. Touch to see them and grow more.",
   "centro.help.closed":
     "The locked levels. Touch to read what is missing: raise the organelles named there, then start the research of the level in the {o}.",

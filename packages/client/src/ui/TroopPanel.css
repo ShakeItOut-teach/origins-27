@@ -33,7 +33,7 @@
   font-size: var(--font-size-4);
 }
 
-.troops-summary .help-fold {
+.troops-summary .legend-button {
   margin-left: auto;
 }
 
@@ -46,10 +46,6 @@
   border-bottom: 1px solid var(--rule);
   color: var(--ink);
   font-size: var(--font-size-2);
-}
-
-.centro-help[hidden] {
-  display: none;
 }
 
 .centro-help > div {

@@ -128,7 +128,7 @@ describe("à l'ouverture : son armée d'abord", () => {
   it("aucune cellule fille encore : pas de tête remplie de zéros, on en fait naître tout de suite", () => {
     const html = panel(player(true, 4));
     expect(html).not.toContain('data-testid="troops-count"');
-    expect(html).toContain('data-testid="help-fold"');
+    expect(html).toContain('data-testid="legend-open"');
     expect(shownTiles(html)).toEqual(["hunter", "armored", "swift"]);
     expect(html).toMatch(/data-testid="train-hunter">Naître × 1</);
     expect(html.replace(/<[^>]*>/g, " ")).not.toMatch(/(^|\s)0(\s|$)/);
@@ -170,24 +170,38 @@ describe("la tête : toutes les cellules filles ensemble, comptées par le moteu
 
   it("un « ? » en tête, qui ouvre l'aide des signes", () => {
     const html = panel(player(true));
-    expect(html).toMatch(/aria-label="Que disent ces signes\u00A0\?"[^>]*data-testid="help-fold"/);
-    expect(html).toContain('aria-expanded="false"');
-    expect(html).toMatch(/<dl[^>]*id="centro-help"[^>]*hidden=""/);
+    expect(html).toMatch(
+      /aria-label="Que disent ces signes\u00A0\?"[^>]*aria-expanded="false"[^>]*data-testid="legend-open"/,
+    );
+  });
+
+  it("fermée, l'aide n'est pas rendue", () => {
+    expect(panel(player(true))).not.toContain("centro-help");
   });
 });
 
+const help = (state: PlayerState, more: { picked?: TroopId; old?: readonly TroopId[] } = {}) =>
+  renderToStaticMarkup(
+    createElement(CentrosomeHelp, {
+      state,
+      lang: "fr",
+      picked: more.picked ?? null,
+      old: more.old ?? [],
+      legend: {
+        ...{ open: true, id: "aide", button: { current: null }, panel: { current: null } },
+        toggle: nothing,
+      },
+    }),
+  );
+
 describe("l'aide « ? » ne parle que de ce qui est ouvert (F-03)", () => {
-  const help = (state: PlayerState): string =>
-    renderToStaticMarkup(
-      createElement(CentrosomeHelp, {
-        state,
-        lang: "fr",
-        id: "aide",
-        open: true,
-        picked: null,
-        hasOld: false,
-      }),
-    );
+  it("l'aide montre une ancienne, avec son niveau", () => {
+    const old = /data-testid="centro-help-old"[^]*?<\/dt>/;
+    const sign = old.exec(help(player(true), { old: ["hunter"] }))?.[0] ?? "";
+    expect(sign).toContain('data-troop-glyph="hunter"');
+    expect(sign).toContain('data-testid="troop-rank">1<');
+    expect(help(player(true))).not.toMatch(old);
+  });
 
   it("chaque signe, avec sa phrase ; le cadenas seulement quand un niveau est fermé", () => {
     const early = help(player(true, 4));
@@ -348,17 +362,9 @@ describe("la barre du bas : le nombre qu'on tape, son prix, « Naître × n »",
 
   it("le rôle ne s'écrit que dans l'aide « ? »", () => {
     expect(bar(player(true), "carrier")).not.toContain("Porte six fois");
-    const help = renderToStaticMarkup(
-      createElement(CentrosomeHelp, {
-        state: player(true),
-        lang: "fr",
-        id: "aide",
-        open: true,
-        picked: "carrier",
-        hasOld: false,
-      }),
+    expect(help(player(true), { picked: "carrier" })).toMatch(
+      /data-testid="centro-help-role"[^]*?Porte six fois plus de butin/,
     );
-    expect(help).toMatch(/data-testid="centro-help-role"[^]*?Porte six fois plus de butin/);
   });
 });
 
