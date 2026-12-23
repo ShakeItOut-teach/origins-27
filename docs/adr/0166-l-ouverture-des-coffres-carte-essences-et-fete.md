@@ -23,20 +23,26 @@ une ligne de chiffres les séparait.
 1. **Le coffre vibre, puis s'ouvre, et ce qu'il contient en sort.** Les deux coffres, la capsule
    d'œufs et le champignon, tremblent 0,45 s sous le doigt. Le coffre seul : l'écran ne bouge pas
    (G-52). Toucher pendant la vibration ouvre aussitôt. L'ordre du champignon part à l'ouverture :
-   une scène fermée pendant la vibration laisse le coffre à ouvrir.
+   une scène fermée pendant la vibration laisse le coffre à ouvrir. Un coffre déjà ouvert sur un
+   autre appareil garde la scène et le dit : « Ce coffre n'est plus là : il a déjà été ouvert. »
+   (F-05). Le champignon passe par le dialogue du jeu, avec sa croix (F-12, G-17). Ses gains ont
+   l'habit de ceux de la capsule : une pastille, une icône, un chiffre (G-60).
 2. **Un héros entier est une carte.** Elle monte par la fente de la capsule, de profil, puis se
    tourne : gravure nette, rareté, nom, et une bande pleine à la teinte de la rareté, « Héros
    débloqué ». Des essences qui réunissent un héros nouveau donnent la même carte.
 3. **Une étoile de plus, ou de l'ambre** : une carte aussi, sans la bande, avec ce qu'elle apporte
    (« Une étoile de plus » et ses étoiles, « Changé en ambre » et son compte), et une petite fête de
-   bulles, la même à toutes les raretés.
+   bulles, la même à toutes les raretés. Des essences qui réunissent un héros, une étoile ou de
+   l'ambre sortent aussi en pastille, avec leur nombre.
 4. **Des essences ne sont jamais une carte.** C'est une goutte d'eau ronde vue au microscope ; la
    forme du héros y est floue, au fond ; devant, autant d'essences gravées que le coffre en a donné,
    puis le mot « Essences », le gain, la jauge et « réunies / nécessaires ». Rectangle ou rond, net
    ou flou, bande pleine ou jauge : la différence tient sans lire et sans la couleur (G-57).
 5. **La forme floue dit si le héros est déjà à vous.** Inconnu : noir et flou, comme dans la
    collection. Déjà à vous : le même flou, dans ses couleurs. Le noir veut dire « jamais vu » partout
-   ailleurs ; le montrer pour un héros que l'on possède aurait menti.
+   ailleurs ; le montrer pour un héros que l'on possède aurait menti. La couleur ne le dit pas seule
+   (G-57) : le nom d'un héros inconnu porte le petit cadenas de la collection, et la voix dit d'un
+   héros à vous qu'il l'est.
 6. **La fête est une éclosion.** Au XIXᵉ siècle, on rangeait des diatomées en rosaces sous le
    microscope. Des œufs, des larves et des bulles jaillissent de la capsule, puis le plancton se
    range en couronne autour de la carte. La couronne reste.
@@ -60,6 +66,8 @@ une ligne de chiffres les séparait.
 8. **« Réduire les animations »** donne la même image finale, couronne comprise, sans mouvement.
 9. **À voix haute** : une zone `role="status"` est dans la page avant l'ouverture. Elle dit « Héros
    débloqué : Mégalodon, Mythique. » ou « 5 essences pour Mégalodon : 7 réunies sur 500. »
+   D'un héros déjà là, elle ajoute « déjà à vous ». Le champignon a la même zone : elle dit chaque
+   gain, ou pourquoi le coffre ne s'ouvre pas.
 10. **Le mot « essences »** remplace « cellules » pour un héros, partout : c'est celui du
     propriétaire, et « cellules » se confondait avec les cellules filles (G-34).
 11. **Le son** reprend trois sons présents : `win` pour un héros débloqué, `reward` pour une étoile
@@ -87,8 +95,19 @@ changement.
 
 ## Mesures (C-17)
 
-`heroCapsule` et `heroChain` restent. `heroPartySkip` compte les fêtes passées d'un toucher : si
-presque toutes le sont, elles sont trop longues.
+`heroCapsule` et `heroChain` restent. `heroPartySkip` compte les fêtes passées d'un toucher ou d'un
+bouton, jamais des essences, qui n'ont pas de fête : si presque toutes le sont, elles sont trop
+longues.
+
+## Ce que la revue a corrigé
+
+Le 23/12/2026, après la réponse du propriétaire ci-dessous. Ce sont des corrections de la revue :
+ni ses demandes, ni couvertes par son accord.
+
+- la croix du champignon, et sa phrase quand le coffre est déjà ouvert ailleurs ;
+- le petit cadenas devant le nom d'un héros inconnu, sur la ligne du nom, jamais sur la goutte ;
+- la pastille au filet et l'icône des gains du champignon, à la place des mots ;
+- « Voir le coffre suivant », à la place de « Coffre suivant ».
 
 ## Ce que le propriétaire a accepté, et ce qu'il reste à lui demander
 
@@ -141,6 +160,13 @@ n'accepte pas.
 
 - Un héros dont la fête paraît trop longue se règle par un jeton, `--dur-party-…`.
 - Une rareté nouvelle ne compile pas sans sa fête.
+- Deux commits de cette branche mêlent un déplacement sans effet et un changement de comportement,
+  contre la règle C-13 : `0d04fae0` sort `ChestItems.tsx` et `CapsuleSummary.tsx` de leurs fichiers
+  avec la vibration et la fête ; `b1c6a5f6` déplace la feuille du champignon et le charge à la
+  demande. Question posée au propriétaire, mot pour mot : « Acceptez-vous de garder tel quel
+  l'historique des deux étapes enregistrées du chantier des coffres ? » Sa réponse, le 23/12/2026,
+  mot pour mot : « Oui, garde l'historique des coffres tel quel ». **C'est un écart à C-13, accepté
+  pour ces deux commits seulement** dans cette branche ; la règle ne change pas pour les suivants.
 - Le contraste des textes ne change pas. La couronne passe derrière les boutons, et tout
   texte posé sur elle a un fond plein.
 
