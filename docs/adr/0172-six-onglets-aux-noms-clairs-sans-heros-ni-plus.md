@@ -42,8 +42,9 @@ Il lui a été dit que les héros et les coffres s'ouvrent là, avec une pastill
 3. **Chaque page a un seul onglet et un seul chemin** (l'inventaire est plus bas). Les pages d'un
    onglet sont dans **une seule rangée**, en haut. Un onglet qui n'a qu'une page n'a pas de rangée.
 4. **Ce qui ne tient pas dans la rangée va sur le bord droit**, en icônes de 48 px, avec le nom de la
-   page ouverte en titre : les six classements, les six pages de l'alliance, les trois tris des
-   rapports. Un appui long dit le nom d'une icône, une voix le lit.
+   page ouverte en titre : les six classements et les six pages de l'alliance. Un appui long dit le
+   nom d'une icône, une voix le lit. Les trois tris des rapports tiennent sur une ligne : ils restent
+   écrits en toutes lettres (G-60).
 5. **Un onglet nouveau attend que le précédent soit ouvert**, dans l'ordre de la barre. À la naissance,
    seule la Cellule existe ; le joueur arrive sur ses coffres.
 6. **La carte ne s'ouvre plus depuis la cellule.** Les Cils et les Récepteurs ouvrent leur propre
@@ -100,7 +101,7 @@ Il a vu la maquette, et sa réponse l'a changée. Il n'a pas validé mot pour mo
 - **Rivaux dans Récits**, à côté de la défense : l'onglet Carte ne montre plus que l'océan.
 - **Événements et Calendrier derrière le repère du calendrier**, en haut. Ce repère est maintenant
   toujours là une fois le calendrier ouvert, même quand rien n'approche.
-- **Les icônes sur le bord droit** pour les classements, l'alliance et les tris des rapports.
+- **Les icônes sur le bord droit** pour les classements et l'alliance.
 - **La Vacuole porte aussi une pastille** quand le stock a du nouveau : c'est son seul chemin.
 - **Au tout début, la barre ne paraît pas sur la cellule** : elle n'aurait qu'un onglet. Elle paraît sur
   une page, pour revenir à la cellule, puis pour de bon au deuxième onglet.

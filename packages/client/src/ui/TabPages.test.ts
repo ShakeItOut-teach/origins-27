@@ -5,7 +5,7 @@ import { createElement, isValidElement } from "react";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { JOURNAL_ICONS, RANKING_ICONS, ALLIANCE_ICONS, TAB_ICONS } from "../game/pageIcons";
+import { RANKING_ICONS, ALLIANCE_ICONS, TAB_ICONS } from "../game/pageIcons";
 import { ALLIANCE_PARTS } from "../game/tabs";
 import type { Place } from "../game/tabs";
 import { translate } from "../game/text";
@@ -127,7 +127,7 @@ describe("les icônes du bord droit (ADR 0172)", () => {
   });
 
   it("dans un même groupe, deux pages n'ont jamais la même icône", () => {
-    for (const group of [TAB_ICONS, ALLIANCE_ICONS, RANKING_ICONS, JOURNAL_ICONS]) {
+    for (const group of [TAB_ICONS, ALLIANCE_ICONS, RANKING_ICONS]) {
       const icons = Object.values(group);
       expect(new Set(icons).size).toBe(icons.length);
     }

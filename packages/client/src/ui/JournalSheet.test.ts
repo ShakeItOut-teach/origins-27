@@ -72,6 +72,17 @@ describe("le journal", () => {
   });
 });
 
+describe("les tris des rapports", () => {
+  it("les trois tris des rapports restent écrits (G-60)", () => {
+    for (const reports of [[], [report("harvest")]]) {
+      const html = render(reports);
+      for (const word of ["Tous", "Combats", "Récoltes"]) expect(html).toContain(`>${word}<`);
+      expect(html).not.toContain("edge-tabs");
+      expect(html).not.toContain('data-icon="list"');
+    }
+  });
+});
+
 describe("les rapports, lot 2 du confort de jeu", () => {
   it("les récoltes à la suite tiennent sur une ligne qui fait les comptes (QV-04)", () => {
     const html = render([

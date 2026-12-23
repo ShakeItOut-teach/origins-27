@@ -23,7 +23,6 @@ interface Props<T extends string> {
   readonly current: T;
   readonly onPick: (id: T) => void;
   readonly pages?: boolean;
-  readonly aside?: ReactNode;
   readonly children: ReactNode;
 }
 
@@ -60,12 +59,9 @@ export function EdgeTabs<T extends string>(props: Props<T>) {
         ))}
       </div>
       <div className="edge-body">
-        <div className="edge-head">
-          <h3 className="edge-title" data-testid="edge-title">
-            {tabs.find((tab) => tab.id === current)?.name}
-          </h3>
-          {props.aside}
-        </div>
+        <h3 className="edge-title" data-testid="edge-title">
+          {tabs.find((tab) => tab.id === current)?.name}
+        </h3>
         {props.children}
       </div>
       {bubble}
