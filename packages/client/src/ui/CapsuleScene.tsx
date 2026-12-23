@@ -14,6 +14,7 @@ import { EssenceReveal } from "./EssenceReveal";
 import { FactView } from "./FactView";
 import { HatchParty } from "./HatchParty";
 import { RevealCard } from "./RevealCard";
+import "./ChestGain.css";
 
 export function CapsuleScene(props: {
   readonly run: CapsuleRun;
@@ -87,6 +88,7 @@ export function CapsuleScene(props: {
           loot.map((fact, index) => (
             <li
               key={fact.label}
+              className="chest-gain"
               style={
                 {
                   "--loot-from": (loot.length - 1) / 2 - index,

@@ -130,12 +130,6 @@
 }
 
 .hatch-loot li {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-1) var(--space-3);
-  border: var(--line);
-  border-radius: var(--radius-pill);
-  background: var(--panel);
   animation: loot-out var(--dur-chest) var(--ease-natural) calc(var(--dur-press) * var(--loot-lag))
     both;
 }

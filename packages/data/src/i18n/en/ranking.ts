@@ -25,7 +25,6 @@ export const enRanking = {
   "action.openChest": "Open the chest",
   "state.chestOpened": "Chest opened",
   "chest.title": "In the chest",
-  "chest.energy": "Energy",
 
   "label.ranking": "Ranking",
   "label.league": "League",
@@ -53,7 +52,6 @@ export const enRanking = {
   "quest.challengeRaid": "Win an attack against a rival",
   "quest.challengeRaids": "Win {n} attacks against rivals",
 
-  "label.boost": "Booster",
   "action.boost": "Speed up by {t}",
   "boost.gained": "Booster won",
   "boost.text": "{t} less on a worksite or an evolution.",

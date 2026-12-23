@@ -23,7 +23,6 @@ export const frRanking = {
   "action.openChest": "Ouvrir le coffre",
   "state.chestOpened": "Coffre ouvert",
   "chest.title": "Dans le coffre",
-  "chest.energy": "Énergie",
 
   "label.ranking": "Classement",
   "label.league": "Ligue",
@@ -52,7 +51,6 @@ export const frRanking = {
   "quest.challengeRaid": "Gagnez une attaque contre un rival",
   "quest.challengeRaids": "Gagnez {n} attaques contre des rivaux",
 
-  "label.boost": "Accélérateur",
   "action.boost": "Accélérer de {t}",
   "boost.gained": "Accélérateur gagné",
   "boost.text": "{t} de moins sur un chantier ou sur une évolution.",

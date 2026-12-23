@@ -22,6 +22,7 @@ import {
   SEASON_DAYS,
 } from "@o27/data";
 import type { HeroId, HeroRole, HeroSlot, TextKey } from "@o27/data";
+import { boostsFact } from "./chestGains";
 import { factIcons, legendOf, levelOf, line, percent, signed } from "./facts";
 import type { Fact, FactIcon, FactLine, LegendEntry, LegendWords } from "./facts";
 import type { ChestLoot } from "./chestLoot";
@@ -338,10 +339,7 @@ export function heroGainFact(lang: Lang, reveal: Reveal): Fact[] {
 function lootFact(lang: Lang, reveal: Reveal, loot: RevealLoot): Fact {
   switch (loot) {
     case "boosts":
-      return {
-        label: fillText(t(lang, "hero.boostsLine"), { n: reveal.boosts }),
-        parts: [{ icon: line("boost"), text: signed(lang, reveal.boosts) }],
-      };
+      return boostsFact(lang, reveal.boosts);
     case "rank":
       return rankFact(lang, reveal);
     case "guaranteed":

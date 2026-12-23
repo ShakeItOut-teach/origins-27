@@ -125,7 +125,7 @@ export const enHeroes = {
   "hero.legendaryOne": "Legendary or better guaranteed in the next chest",
   "hero.legendaryMany": "Legendary or better guaranteed within {n} chests",
   "hero.rankLine": "Chest rank: {n} of {max}",
-  "hero.boostsLine": "Speed-ups gained: {n}",
+  "hero.boostsLine": "Boosters gained: {n}",
   "hero.summaryHeroes": "New heroes: {n}",
   "hero.summaryAmber": "Amber gained: {n}",
   "hero.cellsStars": "Enough essences: one more star, up to {stars}.",
