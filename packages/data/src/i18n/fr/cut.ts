@@ -57,14 +57,17 @@ export const frCut = {
   "cut.fore.unknown": "Garde inconnue",
   "cut.fore.empty": "Aucune cellule",
   "cut.fore.justEnough": "Juste assez",
-  "cut.fore.worst": "Assez au pire",
   "cut.fore.missing.one":
     "Il vous manque {n} d’attaque, soit une cellule «\u00a0{troop}\u00a0» de plus.",
   "cut.fore.missing.other":
     "Il vous manque {n} d’attaque, soit {k} cellules «\u00a0{troop}\u00a0» de plus.",
   "cut.fore.add": "Ajouter",
+  "cut.fore.adding": "Ajouter\u00A0: +{n} {t}",
   "cut.fore.short":
     "Toutes vos cellules filles n’y suffisent pas encore : faites-en naître dans l’organite {o:nursery}.",
+  "cut.fore.unsure":
+    "Même toutes vos cellules filles ne rendent pas la victoire sûre\u00A0: espionnez d’abord, ou faites-en naître dans l’organite {o:nursery}.",
+  "cut.fore.double": "Plus forte contre cette cible",
   "cut.fore.spy": "Espionner d’abord",
   "cut.ascent": "Vous avez remonté",
   "cut.ascentRich": "richesse ×{r}",

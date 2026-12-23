@@ -79,19 +79,3 @@ export function afterSend(
   const keep = accepted && memory !== undefined ? memory : null;
   return { keep, counted: keep !== null && remembered };
 }
-
-/**
- * Ce qu'on garde à la maison pour reproposer le dernier groupe : le reste des cellules. Si plus
- * aucune de ses cellules n'est là, rien n'est proposé (`null`) et tout le monde part.
- */
-export function keptFor(troops: Readonly<Party>, remembered: Party | null): Party | null {
-  if (remembered === null) return null;
-  const kept = partyOf();
-  let going = 0;
-  for (const id of TROOP_IDS) {
-    const sent = Math.min(troops[id], remembered[id]);
-    kept[id] = troops[id] - sent;
-    going += sent;
-  }
-  return going > 0 ? kept : null;
-}

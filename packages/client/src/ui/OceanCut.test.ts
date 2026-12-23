@@ -1,18 +1,15 @@
-import { partyOf, preyOffer, raidWins } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, TROOP_IDS } from "@o27/data";
+import { BALANCE } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CUT_MEMORY_KEY } from "../game/cutMemory";
-import { cutTargets, CUT_LIMITS } from "../game/cutTargets";
+import { CUT_LIMITS } from "../game/cutTargets";
 import { formatFactor } from "../game/cutText";
 import { fillText, formatDepth, translate } from "../game/text";
 import { CutMomentCard } from "./CutMomentCard";
 import { CutTable } from "./CutTable";
 import { cut, state } from "./oceanCut.fixture";
-import { PreySheet } from "./PreySheet";
-import { TargetForecast } from "./TargetForecast";
 
 const noop = (): void => undefined;
 const count = (html: string, pattern: RegExp): number => html.match(pattern)?.length ?? 0;
@@ -219,106 +216,5 @@ describe("la carte cachée", () => {
     });
     expect(cut(true)).toContain('data-testid="cut-table"');
     expect(cut(true, true)).not.toContain('data-testid="cut-table"');
-  });
-});
-
-describe("la prévision dans la fiche d'une proie", () => {
-  it("contre le monde, la garde est exacte : la victoire, sa marge, et le bouton « Juste assez »", () => {
-    const prey = cutTargets(state, { prey: true, world: false, predators: false }, CUT_LIMITS).find(
-      (target) => target.kind === "prey",
-    );
-    if (prey?.kind !== "prey") throw new Error("aucune proie");
-    const troops = partyOf();
-    for (const id of TROOP_IDS) troops[id] = 20;
-    const armed = { ...state, troops };
-    const html = renderToStaticMarkup(
-      createElement(PreySheet, {
-        state: armed,
-        lang: "fr",
-        target: prey.prey,
-        offer: preyOffer(prey.prey, armed),
-        title: "Proie",
-        order: (party) => ({ type: "sendHunt", prey: prey.id, party }),
-        onClose: noop,
-        onOrder: () => true,
-      }),
-    );
-    expect(html).toContain('data-testid="prey-chance"');
-    expect(html).toContain('data-icon="won"');
-    expect(html).toContain('aria-label="Juste assez"');
-    expect(html).toContain('data-icon="fit"');
-    expect(html).not.toContain(">Juste assez<");
-    expect(html).not.toContain("Prévision");
-  });
-});
-
-describe("la prévision contre un autre joueur", () => {
-  it("sans espionnage, sa garde est inconnue : l'œil, et rien d'autre", () => {
-    const troops = partyOf();
-    for (const id of TROOP_IDS) troops[id] = 5;
-    const pick = {
-      kept: partyOf(),
-      setKept: noop,
-      party: troops,
-      remembered: false,
-      sent: () => true,
-    };
-    const html = renderToStaticMarkup(
-      createElement(TargetForecast, {
-        state: { ...state, troops },
-        lang: "fr",
-        fight: {
-          force: () => 40,
-          guard: { known: "none" },
-          bubble: { percent: 25, force: () => 50 },
-          wins: raidWins,
-        },
-        pick,
-        testId: "rival-chance",
-        onSpy: noop,
-      }),
-    );
-    expect(html).toContain('data-icon="spy"');
-    expect(html).toContain('data-testid="forecast-spy"');
-    expect(html).toContain('aria-label="Espionner d’abord"');
-    expect(html).not.toContain(">Espionner d’abord<");
-    expect(html).not.toContain("Juste assez");
-    // Ni les barres du duel, ni la bulle (F-22 : des attributs de sens, pas des classes).
-    expect(html).not.toContain('data-testid="forecast-duel"');
-    expect(html).not.toContain('data-testid="forecast-bubble"');
-  });
-
-  it("la bulle attrapée (ancien jeu) : son gain en chiffre, et le verdict qu'elle donnerait", () => {
-    const troops = partyOf();
-    for (const id of TROOP_IDS) troops[id] = 5;
-    const pick = {
-      kept: partyOf(),
-      setKept: noop,
-      party: troops,
-      remembered: false,
-      sent: () => true,
-    };
-    const html = renderToStaticMarkup(
-      createElement(TargetForecast, {
-        state: { ...state, troops },
-        lang: "fr",
-        fight: {
-          force: () => 40,
-          guard: { known: "exact", value: 45 },
-          bubble: { percent: 25, force: () => 50 },
-          wins: raidWins,
-        },
-        pick,
-        testId: "rival-chance",
-      }),
-    );
-    expect(html).toContain('data-testid="forecast-duel"');
-    expect(html).toContain('data-testid="forecast-bubble"');
-    expect(html).toContain('data-icon="strike"');
-    expect(html).toContain("+25\u202F%");
-    expect(html).toContain("Si vous attrapez la bulle");
-    // Sans la bulle, perdu ; en l'attrapant, gagné : les deux icônes sont là.
-    expect(html).toContain('data-icon="beaten"');
-    expect(html).toContain('data-icon="won"');
   });
 });

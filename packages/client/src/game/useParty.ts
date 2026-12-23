@@ -1,0 +1,61 @@
+import { partySize } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import type { TroopId } from "@o27/data";
+import { useState } from "react";
+import { noteGesture } from "./gestures";
+import { choiceGesture, markOf, openingChoice, partyFor, shortcutParty } from "./partyChoice";
+import type { Choice, ChosenBy, Shortcut } from "./partyChoice";
+import { afterSend, readPartyMemory, savePartyMemory } from "./partyMemory";
+import type { PartyTarget } from "./partyMemory";
+import { deviceShelf } from "./shelf";
+import { justEnough } from "./targetForecast";
+import type { Fight } from "./targetForecast";
+
+type Party = Readonly<Record<TroopId, number>>;
+
+export interface PartyPick {
+  readonly party: Party;
+  readonly count: number;
+  readonly best: Party | null;
+  readonly mark: Shortcut | null;
+  readonly choose: (by: Shortcut) => void;
+  readonly set: (troop: TroopId, count: number, by: ChosenBy) => void;
+  readonly sent: (accepted: boolean) => boolean;
+}
+
+interface Against {
+  readonly memory?: PartyTarget;
+  readonly fight?: Fight;
+}
+
+export function useParty(state: PlayerState, { memory, fight }: Against = {}): PartyPick {
+  const { troops } = state;
+  const best = fight === undefined ? null : justEnough(fight, troops);
+  const [opened] = useState(() => {
+    const last = memory === undefined ? null : readPartyMemory(deviceShelf(), memory);
+    return openingChoice(troops, last, best);
+  });
+  const [choice, setChoice] = useState<Choice>(opened);
+  const party = partyFor(choice, troops);
+  return {
+    party,
+    count: partySize(party),
+    best,
+    mark: markOf(choice, troops, best),
+    choose: (by) => {
+      setChoice(shortcutParty(by, troops, best));
+    },
+    set: (troop, count, by) => {
+      setChoice({ by, party: { ...party, [troop]: count } });
+    },
+    sent: (accepted) => {
+      const untouched = choice === opened;
+      const after = afterSend(accepted, memory, untouched && opened.recalled);
+      if (after.keep !== null) savePartyMemory(deviceShelf(), after.keep, party);
+      if (after.counted) noteGesture("troopKept");
+      const gesture = accepted && !untouched ? choiceGesture(choice.by) : null;
+      if (gesture !== null) noteGesture(gesture);
+      return accepted;
+    },
+  };
+}

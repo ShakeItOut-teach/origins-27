@@ -196,7 +196,7 @@ describe("la garde d'un rival : le même chiffre dans la liste, la tête de sa f
         }),
       );
       const guard = guardText(rivalFight(state, rival).guard, "fr");
-      expect(html).toContain(`Garde ${guard}<`);
+      expect(html).toMatch(new RegExp(`Garde[^\\d<"]{1,3}${guard}[<"]`));
     }
   });
 });

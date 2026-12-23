@@ -23,7 +23,7 @@ import {
   spyReveal,
 } from "@o27/core";
 import type { PlayerState, Rival } from "@o27/core";
-import { BALANCE, TROOP_IDS } from "@o27/data";
+import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { PreyKind, TroopId } from "@o27/data";
 import type { CutTarget } from "./cutTargets";
 
@@ -226,11 +226,32 @@ export function shortfall(fight: Fight, party: Party, troops: Party): Shortfall 
   return { need: guard - force + 1, add };
 }
 
-/** Ce qu'on garde à la maison pour que parte exactement ce groupe. */
-export function keptToSend(troops: Party, party: Party): Record<TroopId, number> {
-  const kept = partyOf();
-  for (const id of TROOP_IDS) kept[id] = Math.max(0, troops[id] - party[id]);
-  return kept;
+export interface Gauge {
+  readonly fill: number;
+  readonly low: number;
+  readonly high: number;
+}
+
+const GAUGE_ROOM = 1.04;
+
+export function gaugeOf(fight: Fight, party: Party, troops: Party): Gauge | null {
+  const { guard } = fight;
+  if (guard.known === "none") return null;
+  const [low, high] =
+    guard.known === "range" ? [guard.low, guard.high] : [guard.value, guard.value];
+  const full = Math.max(1, fight.force(troops), high) * GAUGE_ROOM;
+  return { fill: fight.force(party) / full, low: low / full, high: high / full };
+}
+
+export const guardFound = (guard: Guard): boolean => worstGuard(guard) !== null;
+
+const SAMPLE = 100;
+
+export function counterOf(fight: Fight, kind: PreyKind, troop: TroopId): number | null {
+  if (STRONG_AGAINST[troop] !== kind) return null;
+  const sample = fight.force(partyOf({ [troop]: SAMPLE }));
+  const percent = Math.round((sample * 100) / (SAMPLE * BALANCE.troops[troop].power));
+  return percent > 100 ? percent : null;
 }
 
 /** Le mot court du tableau : ce que donnerait toute l'armée, ou ce qu'est la cible. */

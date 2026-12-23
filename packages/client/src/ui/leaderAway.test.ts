@@ -5,28 +5,18 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { homeLegend } from "../game/heroFacts";
 import { heroName } from "../game/heroView";
-import { huntFight } from "../game/targetForecast";
-import { LEADER, PARTY, PREYS, at, hunt, sent, trip, troopPlayer } from "../game/sorties.fixture";
+import { LEADER, PREYS, at, hunt, sent, trip, troopPlayer } from "../game/sorties.fixture";
 import { fillText, formatDuration, translate } from "../game/text";
 import { HeroSheetBody } from "./HeroSheetBody";
 import { HeroTeam } from "./HeroTeam";
-import { TargetForecast } from "./TargetForecast";
+import { PartyLeader } from "./PartyPicker";
 
 const nothing = (): void => undefined;
 const back = (state: PlayerState): string =>
   formatDuration((sortieAt(state, "hunt", at(PREYS, 0))?.returnsAt ?? 0) - state.now, "fr");
 
-function forecast(state: PlayerState): string {
-  return renderToStaticMarkup(
-    createElement(TargetForecast, {
-      state,
-      lang: "fr",
-      fight: huntFight(state, "soft", 50),
-      pick: { party: PARTY } as Parameters<typeof TargetForecast>[0]["pick"],
-      testId: "prey-chance",
-    }),
-  );
-}
+const leader = (state: PlayerState): string =>
+  renderToStaticMarkup(createElement(PartyLeader, { state, lang: "fr" }));
 
 function team(state: PlayerState): string {
   return renderToStaticMarkup(
@@ -59,9 +49,16 @@ describe("un héros n'est que dans une sortie à la fois (ADR 0161)", () => {
     const out = sent(troopPlayer(), hunt(0));
     expect(isHeroAway(out, LEADER)).toBe(true);
     const text = fillText(translate("fr", "hero.leads"), { h: heroName("fr", LEADER) });
-    expect(forecast(out)).toContain(text);
-    expect(forecast(troopPlayer())).not.toContain('data-testid="leader-away"');
-    expect(forecast(sent(troopPlayer(), trip(0)))).not.toContain('data-testid="leader-away"');
+    expect(leader(out)).toContain(text);
+    expect(leader(out)).not.toContain(translate("fr", "hero.leading"));
+    expect(leader(troopPlayer())).toContain(translate("fr", "hero.leading"));
+    expect(leader(troopPlayer())).not.toContain('data-testid="leader-away"');
+    expect(leader(sent(troopPlayer(), trip(0)))).not.toContain('data-testid="leader-away"');
+  });
+
+  it("sans héros offensif, aucune ligne ne l'annonce", () => {
+    const base = troopPlayer();
+    expect(leader({ ...base, heroes: { ...base.heroes, offense: null } })).toBe("");
   });
 
   it("l'équipe et sa fiche disent qu'il est en route, et quand il rentre", () => {

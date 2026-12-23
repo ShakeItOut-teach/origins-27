@@ -4,16 +4,16 @@ import type { Order, TextKey } from "@o27/data";
 import { useState } from "react";
 import { outOfReach } from "../game/blocked";
 import { guardText } from "../game/cutText";
-import { rivalFight } from "../game/targetForecast";
+import { relationOf } from "../game/rivalView";
 import { backTime } from "../game/sortieText";
+import { rivalFight } from "../game/targetForecast";
 import { formatAway, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { PageHead } from "./PageHead";
 import { RelationMark } from "./RelationMark";
 import { RivalGuard } from "./RivalGuard";
-import { RivalVignette } from "./RivalVignette";
 import { RivalSheet } from "./RivalSheet";
-import { relationOf } from "../game/rivalView";
+import { RivalVignette } from "./RivalVignette";
 import "./RivalsView.css";
 
 interface Props {

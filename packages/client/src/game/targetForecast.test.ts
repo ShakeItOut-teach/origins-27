@@ -10,7 +10,7 @@ import {
   raidWins,
   rivalPaths,
 } from "@o27/core";
-import { TROOP_IDS } from "@o27/data";
+import { STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { cutTargets, CUT_LIMITS } from "./cutTargets";
@@ -18,9 +18,12 @@ import { FORECAST_ICONS, forecastVoice, guardText, missingText } from "./cutText
 import { setScience, translate } from "./text";
 import {
   byGuard,
+  counterOf,
   fightOf,
+  gaugeOf,
+  guardFound,
+  huntFight,
   justEnough,
-  keptToSend,
   rivalFight,
   shortfall,
   tableGuard,
@@ -122,9 +125,57 @@ describe("« Juste assez » et ce qui manque", () => {
       `Il vous manque 3 d’attaque, soit une cellule «\u00a0${name}\u00a0» de plus.`,
     );
   });
+});
 
-  it("le groupe choisi devient ce qu'on garde à la maison", () => {
-    expect(keptToSend(army(4, 4), army(1, 3))).toEqual(army(3, 1));
+describe("la jauge d'un envoi (ADR 0174)", () => {
+  it("garde exacte : un repère, et le remplissage le dépasse seulement quand on gagne", () => {
+    const exact = fight({ known: "exact", value: 10 });
+    const lost = gaugeOf(exact, army(2, 0), army(4, 0));
+    const won = gaugeOf(exact, army(3, 0), army(4, 0));
+    expect(lost?.low).toBe(lost?.high);
+    expect(lost?.fill).toBeLessThanOrEqual(lost?.low ?? 0);
+    expect(won?.fill).toBeGreaterThan(won?.high ?? 1);
+  });
+
+  it("garde estimée : une plage ; inconnue : pas de jauge", () => {
+    const span = gaugeOf(fight({ known: "range", low: 10, high: 20 }), army(1, 0), army(4, 0));
+    expect(span?.high).toBeGreaterThan(span?.low ?? 1);
+    expect(gaugeOf(fight({ known: "none" }), army(1, 0), army(4, 0))).toBeNull();
+  });
+
+  it("tout tient dans la piste, même une garde bien plus forte que l'armée, et l'échelle ne bouge pas", () => {
+    for (const value of [1, 10, 9999]) {
+      const exact = fight({ known: "exact", value });
+      const none = gaugeOf(exact, army(0, 0), army(4, 4));
+      const all = gaugeOf(exact, army(4, 4), army(4, 4));
+      expect(none?.fill).toBe(0);
+      expect(all?.fill).toBeLessThanOrEqual(1);
+      expect(all?.high).toBeLessThan(1);
+      expect(all?.high).toBe(none?.high);
+    }
+  });
+
+  it("« Juste assez » n'a de sens que si la garde est connue, même de loin", () => {
+    expect(guardFound({ known: "exact", value: 3 })).toBe(true);
+    expect(guardFound({ known: "range", low: 3, high: 5 })).toBe(true);
+    expect(guardFound({ known: "none" })).toBe(false);
+  });
+});
+
+describe("le « ×2 » d'une ligne (ADR 0174)", () => {
+  const state = createPlayer(7, 0, 1000, { worldSeed: 27, slot: 4 });
+  const prey = huntFight(state, "soft", 50);
+  const good = TROOP_IDS.filter((id) => STRONG_AGAINST[id] === "soft");
+
+  it("seulement pour les cellules fortes contre cette proie, et du double", () => {
+    expect(good.length).toBeGreaterThan(0);
+    for (const id of TROOP_IDS)
+      expect(counterOf(prey, "soft", id)).toBe(good.includes(id) ? 200 : null);
+  });
+
+  it("un combat qui n'accorde pas cet avantage ne l'annonce pas", () => {
+    const flat = { ...prey, force: (party: Party) => party[good[0] ?? STRONG] };
+    expect(counterOf(flat, "soft", good[0] ?? STRONG)).toBeNull();
   });
 });
 

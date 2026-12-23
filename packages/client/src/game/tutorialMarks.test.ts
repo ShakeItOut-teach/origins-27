@@ -125,7 +125,8 @@ describe("les repères des tutos à l'écran", () => {
             // Un bouton gravé de la goutte ou de l'océan (ADR 0090) est un <button>, le « ? »
             // d'une légende aussi (LegendButton).
             tag.startsWith("<LensGlyphButton") ||
-            tag.startsWith("<LegendButton"),
+            tag.startsWith("<LegendButton") ||
+            tag.startsWith("<SendDock"),
         );
         // Un sélecteur qui commence par `button` écarte lui-même les autres éléments du même
         // préfixe (`slot-queue-…`) : il suffit qu'un bouton porte la marque, si elle est écrite

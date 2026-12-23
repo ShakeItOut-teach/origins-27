@@ -61,10 +61,14 @@ export function markOf(choice: Choice, troops: Party, best: Party | null): Short
   return same(partyFor(choice, troops), best) ? "just" : null;
 }
 
-export function openingChoice(troops: Party, last: Party | null, best: Party | null): Choice {
+export interface Opening extends Choice {
+  readonly recalled: boolean;
+}
+
+export function openingChoice(troops: Party, last: Party | null, best: Party | null): Opening {
   const party = last === null ? partyOf() : within(last, troops);
-  if (TROOP_IDS.every((id) => party[id] === 0) || same(party, troops))
-    return { by: "all", party: troops };
-  if (same(party, thirdOf(troops))) return { by: "third", party };
-  return { by: best !== null && same(party, best) ? "just" : "last", party };
+  const recalled = TROOP_IDS.some((id) => party[id] > 0);
+  if (!recalled || same(party, troops)) return { by: "all", party: troops, recalled };
+  if (same(party, thirdOf(troops))) return { by: "third", party, recalled };
+  return { by: best !== null && same(party, best) ? "just" : "last", party, recalled };
 }

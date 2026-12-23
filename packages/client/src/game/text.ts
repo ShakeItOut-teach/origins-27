@@ -73,6 +73,9 @@ export function formatShort(micro: number, lang: Lang): string {
   return fillText(translate(lang, "amount.millions"), { n: cut(whole / 1_000_000) });
 }
 
+export const formatShortCount = (value: number, lang: Lang): string =>
+  formatShort(Math.round(value) * MICRO, lang);
+
 /** Une quantité signée : « +12 » gagné, « −3 » perdu ; moins d'une unité, « 0 », sans signe. */
 export function formatSigned(micro: number, lang: Lang): string {
   const whole = formatAmount(Math.abs(micro), lang);

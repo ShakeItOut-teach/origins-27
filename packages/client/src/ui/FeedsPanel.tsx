@@ -11,7 +11,10 @@ import type { Community, FeedAttack, Feeds } from "../game/community";
 import { formatAway, formatCount, formatDuration, translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import type { BattleReport } from "../game/reportText";
-import { DefendSheet } from "./DefendSheet";
+import { createPart } from "../game/lazyPart";
+import { OnDemand } from "./OnDemand";
+
+const defendSheet = createPart(() => import("./DefendSheet").then((module) => module.DefendSheet));
 
 /** Les fils sont relus toutes les trente secondes tant qu'ils sont à l'écran. */
 const REFRESH_MS = 30_000;
@@ -310,24 +313,31 @@ export function FeedsPanel({ state, lang, feeds, onRefresh, onOrder, onOpenBattl
       </ol>
 
       {defending !== null && (
-        <DefendSheet
-          state={state}
-          lang={lang}
-          attack={defending}
-          onClose={() => {
+        <OnDemand
+          part={defendSheet}
+          sheet
+          onDismiss={() => {
             setDefending(null);
           }}
-          onSend={(party) => {
-            const sent = onOrder({
-              type: "reinforceAlly",
-              attack: defending.id,
-              slot: defending.defenderSlot,
-              party,
-            });
-            if (sent) {
+          props={{
+            ...{ state, lang },
+            attack: defending,
+            onClose: () => {
               setDefending(null);
-              onRefresh();
-            }
+            },
+            onSend: (party) => {
+              const sent = onOrder({
+                type: "reinforceAlly",
+                attack: defending.id,
+                slot: defending.defenderSlot,
+                party,
+              });
+              if (sent) {
+                setDefending(null);
+                onRefresh();
+              }
+              return sent;
+            },
           }}
         />
       )}

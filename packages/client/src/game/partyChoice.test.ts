@@ -83,7 +83,7 @@ describe("le groupe choisi", () => {
 
 describe("le groupe proposé à l'ouverture", () => {
   it("sans dernier groupe, tout le monde part", () => {
-    expect(openingChoice(ARMY, null, null).by).toBe("all");
+    expect(openingChoice(ARMY, null, null)).toMatchObject({ by: "all", recalled: false });
   });
 
   it("le dernier groupe, dans la limite des cellules présentes, sans raccourci marqué", () => {
@@ -95,13 +95,14 @@ describe("le groupe proposé à l'ouverture", () => {
 
   it("le dernier groupe égal à un raccourci : ce raccourci est marqué", () => {
     const just = partyOf({ scout: 6 });
-    expect(openingChoice(ARMY, ARMY, just).by).toBe("all");
+    expect(openingChoice(ARMY, ARMY, just)).toMatchObject({ by: "all", recalled: true });
     expect(openingChoice(ARMY, thirdOf(ARMY), just).by).toBe("third");
     expect(openingChoice(ARMY, just, just).by).toBe("just");
   });
 
   it("plus aucune de ses cellules : tout le monde part", () => {
-    expect(openingChoice(partyOf({ armored: 2 }), partyOf({ hunter: 3 }), null).by).toBe("all");
+    const gone = openingChoice(partyOf({ armored: 2 }), partyOf({ hunter: 3 }), null);
+    expect(gone).toMatchObject({ by: "all", recalled: false });
   });
 });
 

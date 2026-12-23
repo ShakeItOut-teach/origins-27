@@ -104,6 +104,8 @@ function PredatorSheet(props: {
       target={predator}
       offer={predatorOffer(state, predator, state.now)}
       title={fillText(t("cut.predatorTitle"), { n: t(keys.name), l: String(predator.level + 1) })}
+      name={t(keys.name)}
+      level={predator.level + 1}
       note={fillText(t("cut.predatorNote"), {
         t: t(keys.text),
         w: placeLine(lang, predator, predator.zone),

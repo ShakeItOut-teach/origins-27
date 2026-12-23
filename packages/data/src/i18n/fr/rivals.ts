@@ -11,6 +11,8 @@ export const frRivals = {
   "label.nextRaid": "Aucune protection : un rival peut attaquer.",
   "label.guardSpan": "{a}–{b}",
   "label.guardUnknown": "?",
+  "action.spy": "Espionner",
+  "spy.empty": "Plus de sonde\u00A0: la prochaine arrive dans {t}.",
   "action.spyProbe": "Espionner · 1 sonde ({n}\u00A0/\u00A0{max})",
   "spy.needReceptors": "Construisez les Récepteurs pour espionner : ils logent vos sondes.",
   "spy.failed":
