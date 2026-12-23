@@ -7,7 +7,7 @@ import type { Party } from "./hunt";
 import { leviathanKind, leviathanOffer, leviathanRefusal } from "./leviathan";
 import { findPredator, predatorInReach, predatorOffer } from "./predators";
 import { leaderOf } from "./sortie-hero";
-import { addSortie, canStrikeSortie, pickSortie, sortieRefusal, sortiesOf } from "./sorties";
+import { addSortie, canStrikeSortie, isTaming, pickSortie, sortieRefusal } from "./sorties";
 import { foePower } from "./stats";
 import type { GameEvent, OrderErrorCode, PlayerState } from "./types";
 import { preyOffer, visiblePrey } from "./world";
@@ -111,10 +111,7 @@ export function huntPredator(
 
 export function tamePredator(state: PlayerState, predatorId: string, party: Party): Outcome {
   if (state.companion !== null) return { error: "hasCompanion" };
-  const taming = sortiesOf(state, "hunt").some(
-    (hunt) => hunt.taming !== undefined && !hunt.cancelled && hunt.outcome?.won !== false,
-  );
-  if (taming) return { error: "alreadyTaming" };
+  if (isTaming(state)) return { error: "alreadyTaming" };
   return huntPredator(state, predatorId, party, true);
 }
 

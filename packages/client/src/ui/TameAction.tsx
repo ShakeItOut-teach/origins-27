@@ -1,4 +1,4 @@
-import { applyOrder, orderNeeds, partySize } from "@o27/core";
+import { isTaming, orderNeeds, partySize } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order, TroopId } from "@o27/data";
 import { translate } from "../game/text";
@@ -31,8 +31,7 @@ interface Props {
 export function TameAction({ state, lang, tame, party, blocked, onOrder, onLeave }: Props) {
   const order = tame.order(party);
   const needs = orderNeeds(state, order.type);
-  const tried = applyOrder(state, order, state.now);
-  const busy = !tried.ok && tried.error === "alreadyTaming";
+  const busy = isTaming(state);
   return (
     <>
       <MissingBuildings lang={lang} missing={needs} onLeave={onLeave} />

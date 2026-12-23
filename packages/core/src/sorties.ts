@@ -83,6 +83,12 @@ export function sortieAt<T extends SortieType>(
   return sortiesOf(state, type).find((sortie) => sortieTarget(sortie) === target) ?? null;
 }
 
+export function isTaming(state: Pick<PlayerState, "sorties">): boolean {
+  return sortiesOf(state, "hunt").some(
+    (hunt) => hunt.taming !== undefined && !hunt.cancelled && hunt.outcome?.won !== false,
+  );
+}
+
 export function addSortie(state: PlayerState, sortie: Sortie): PlayerState {
   return { ...state, sorties: [...state.sorties, sortie] };
 }
@@ -126,8 +132,10 @@ export function fightingSortie<T extends "hunt" | "raid">(
   state: PlayerState,
   type: T,
 ): SortieOf<T> | null {
-  const fighting = sortiesOf(state, type).filter((sortie) => canStrikeSortie(sortie, state.now));
-  return fighting[0] ?? null;
+  const [first] = groupsOut(state)
+    .filter((sortie) => sortie.type === type && canStrikeSortie(sortie, state.now))
+    .sort((one, other) => one.resolveAt - other.resolveAt);
+  return sortiesOf(state, type).find((sortie) => sortie === first) ?? null;
 }
 
 function viewOf(sortie: Sortie, now: number): SortieView {

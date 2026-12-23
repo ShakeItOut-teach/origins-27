@@ -13,6 +13,7 @@ import {
   groupsOut,
   isAlly,
   isHeroAway,
+  isTaming,
   nearRivals,
   oceanPredators,
   partyOf,
@@ -192,6 +193,27 @@ describe("trois sorties à la fois, chacune librement choisie (ADR 0161)", () =>
     expect(refusal(recalled, again)).toBeNull();
   });
 
+  it("un apprivoisement en cours se demande au moteur : vrai en route, faux une fois rappelé, perdu, ou pour une simple chasse", () => {
+    const state = player();
+    const predator = oceanPredators(state.worldSeed, NOW).find((entry) => entry.zone <= state.zone);
+    if (predator === undefined) throw new Error("prédateur attendu");
+    const aim = { predator: predator.id, party: PARTY };
+    const taming = ok(state, { type: "tamePredator", ...aim });
+    const ended = (won: boolean): PlayerState => ({
+      ...taming,
+      sorties: sortiesOf(taming, "hunt").map((entry) => ({
+        ...entry,
+        outcome: { won, struck: false, losses: partyOf() },
+      })),
+    });
+    expect(isTaming(state)).toBe(false);
+    expect(isTaming(taming)).toBe(true);
+    expect(isTaming(ended(true))).toBe(true);
+    expect(isTaming(ended(false))).toBe(false);
+    expect(isTaming(ok(taming, { type: "cancelHunt" }, NOW + 1000))).toBe(false);
+    expect(isTaming(ok(state, { type: "huntPredator", ...aim }))).toBe(false);
+  });
+
   it("les trois retours donnent le même état en une fois ou étape par étape", () => {
     const full = send(player(), trip(0), hunt(0), raid(0));
     const end = NOW + 6 * HOUR;
@@ -205,14 +227,32 @@ describe("trois sorties à la fois, chacune librement choisie (ADR 0161)", () =>
   });
 
   it("deux attaques parties ensemble rentrent au même instant, chacune avec son butin", () => {
-    const sent = send(player(), raid(0), raid(1));
-    const back = advance(sent, NOW + 6 * HOUR);
-    const returned = back.events.filter((event) => event.type === "raidReturned");
-    expect(returned.map((event) => event.rival).sort()).toEqual(
-      [at(RIVALS, 0), at(RIVALS, 1)].sort(),
-    );
-    expect(back.state.reports.filter((report) => report.kind === "raid")).toHaveLength(2);
-    expect(back.state.sorties).toEqual([]);
+    const party = partyOf({ hunter: 500, armored: 500, swift: 500 });
+    const troops = partyOf({ hunter: 1000, armored: 1000, swift: 1000 });
+    const organelles = { ...player().organelles, vacuole: 20 };
+    const home = player({ troops, organelles, resources: { sugar: 0, bricks: 0, proteins: 0 } });
+    const foes = nearRivals(home).filter(({ id }) => RIVALS.includes(id));
+    const twin = foes.find((foe) => foes.find(({ steps }) => steps === foe.steps) !== foe);
+    const first = foes.find(({ steps }) => steps === twin?.steps);
+    if (twin === undefined || first === undefined) throw new Error("deux voisins attendus");
+    const orders = [first, twin].map(({ id }): Order => ({ type: "sendRaid", rival: id, party }));
+    const returns = (sent: PlayerState) =>
+      advance(sent, NOW + 6 * HOUR).events.flatMap((event) =>
+        event.type === "raidReturned" ? [event] : [],
+      );
+    const both = send(home, ...orders);
+    const together = returns(both);
+    const alone = orders.flatMap((order) => returns(send(home, order)));
+    expect(new Set(both.sorties.map((sortie) => sortie.returnsAt)).size).toBe(1);
+    expect(together.map(({ rival }) => rival)).toEqual([first.id, twin.id]);
+    for (const [index, event] of together.entries()) {
+      expect(event.won).toBe(true);
+      expect(event.gained.sugar).toBeGreaterThan(0);
+      expect(event.gained).toEqual(alone[index]?.gained);
+    }
+    const back = advance(both, NOW + 6 * HOUR).state;
+    expect(back.reports.filter((report) => report.kind === "raid")).toHaveLength(2);
+    expect(back.sorties).toEqual([]);
   });
 });
 
@@ -499,5 +539,16 @@ describe("ce que l'interface lit", () => {
     expect(fightingSortie(two, "raid")).toBeNull();
     expect(fightingSortie({ ...two, now: first.arrivesAt }, "raid")).toBe(first);
     expect(deserializeState(serializeState(two))).toEqual(two);
+  });
+
+  it("deux combats du même genre ensemble : celui qui finit le premier est montré, même parti le second", () => {
+    const two = send(player(), raid(0), raid(1), hunt(0));
+    const [far, near] = sortiesOf(two, "raid");
+    if (far === undefined || near === undefined) throw new Error("deux attaques attendues");
+    const now = near.arrivesAt;
+    const late = { ...far, arrivesAt: now - 1, resolveAt: near.resolveAt + 1 };
+    expect(fightingSortie({ ...two, now, sorties: [late, near] }, "raid")).toBe(near);
+    const same = { ...late, resolveAt: near.resolveAt };
+    expect(fightingSortie({ ...two, now, sorties: [same, near] }, "raid")).toBe(same);
   });
 });

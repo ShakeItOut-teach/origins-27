@@ -4,6 +4,7 @@ export {
   fightingSortie,
   firstSortie,
   groupsOut,
+  isTaming,
   recallOrder,
   sortieAt,
   sortieRefusal,
