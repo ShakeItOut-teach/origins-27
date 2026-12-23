@@ -8,7 +8,6 @@ import { RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId, TextKey, TroopId } from "@o27/data";
 import { formatCoords } from "./coords";
 import type { CutSide } from "./cutTargets";
-import type { Waiting } from "./tabs";
 import { fillText, formatAmount, formatCount, formatSigned, levelOutOf, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -208,7 +207,7 @@ export interface LegendEntry {
   readonly text: string;
   /** Une marque tapée plutôt qu'une icône (le « + » d'une case prête, G-07). */
   readonly mark?: string;
-  readonly waiting?: Waiting;
+  readonly look?: string;
 }
 
 function iconId(icon: FactIcon): string {

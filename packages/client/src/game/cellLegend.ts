@@ -11,7 +11,7 @@ import { cellSlots } from "./cellSlots";
 import { factIcons, legendOf, line } from "./facts";
 import type { FactIcon, LegendEntry } from "./facts";
 import { canStep, nextStep } from "./slideSteps";
-import { waitingLabel } from "./tabs";
+import { badgeNumber, waitingLabel } from "./tabs";
 import type { Rubric, Waiting } from "./tabs";
 import { translate } from "./text";
 import type { Lang } from "./text";
@@ -35,7 +35,11 @@ export function cellLegend(
     const wait = organelleWaiting(id, waiting);
     if (wait === undefined || wait.count <= 0) return [];
     const text = waitingLabel(lang, translate(lang, `organelle.${id}.name`), wait);
-    return [{ id: `waiting-${id}`, icon: null, waiting: wait, text }];
+    const drawn =
+      wait.tone === "reward"
+        ? { mark: "", look: "wait-dot on-legend" }
+        : { mark: String(badgeNumber(wait.count)), look: "wait-badge" };
+    return [{ id: `waiting-${id}`, icon: null, ...drawn, text }];
   });
   const ready: LegendEntry = {
     id: "ready",

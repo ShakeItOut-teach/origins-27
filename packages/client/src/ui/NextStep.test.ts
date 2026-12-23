@@ -84,14 +84,14 @@ describe("une marque tapée dans la légende", () => {
         label: "Légende",
         entries: [
           { id: "ready", icon: null, mark: "+", text: "Possible maintenant" },
-          { id: "w", icon: null, waiting: { count: 3, tone: "reward" }, text: "Symbiosome" },
-          { id: "v", icon: null, waiting: { count: 2, tone: "alert" }, text: "Vacuole" },
+          { id: "w", icon: null, mark: "", look: "wait-dot on-legend", text: "Symbiosome" },
+          { id: "v", icon: null, mark: "2", look: "wait-badge", text: "Vacuole" },
         ],
       }),
     );
     expect(html).toContain('<span class="legend-mark">+</span>');
-    expect(html).toContain('<span class="wait-dot on-legend" aria-hidden="true"></span>');
-    expect(html).toMatch(/<span class="wait-badge is-alert on-legend"[^>]*>2</);
+    expect(html).toContain('<span class="wait-dot on-legend"></span>');
+    expect(html).toContain('<span class="wait-badge">2</span>');
     expect(html).not.toContain("fact-level");
   });
 });

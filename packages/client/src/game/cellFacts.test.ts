@@ -124,14 +124,18 @@ describe("la légende du « ? » : les pastilles d'attente", () => {
     } as const;
     for (const table of [false, true]) {
       const entries = cellLegend(queued(), "fr", table, waiting);
-      const marks = entries.filter((entry) => entry.waiting !== undefined);
+      const marks = entries.filter((entry) => entry.id.startsWith("waiting-"));
       expect(marks.map((entry) => entry.text)).toEqual([
         "Vacuole, 1 en attente",
         "Symbiosome, 3 à prendre",
       ]);
+      expect(marks.map((entry) => [entry.look, entry.mark])).toEqual([
+        ["wait-badge", "1"],
+        ["wait-dot on-legend", ""],
+      ]);
       expect(entries.at(-1)?.id).toBe("level");
       const none = cellLegend(queued(), "fr", table);
-      expect(none.some((entry) => entry.waiting !== undefined)).toBe(false);
+      expect(none.some((entry) => entry.id.startsWith("waiting-"))).toBe(false);
       expect(entries).toHaveLength(none.length + 2);
     }
   });
