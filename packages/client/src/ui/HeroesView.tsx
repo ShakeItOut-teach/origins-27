@@ -16,6 +16,7 @@ import { HeroCollection } from "./HeroCollection";
 import { HeroSheet } from "./HeroSheet";
 import { HeroTeam } from "./HeroTeam";
 import { IconLegend, LegendButton } from "./IconLegend";
+import { PageHead } from "./PageHead";
 import { useLegend } from "../game/useLegend";
 import "./Heroes.css";
 import "./HeroLists.css";
@@ -56,6 +57,7 @@ function HeroesHome(
   const chests = useRef<HTMLDivElement>(null);
   return (
     <>
+      <PageHead title={t("rub.chests")} />
       <HeroTeam
         state={state}
         lang={lang}
@@ -128,14 +130,17 @@ export function HeroesView(props: Props) {
         />
       )}
       {props.view === "collection" && (
-        <HeroCollection
-          state={state}
-          lang={lang}
-          onOpenHero={openHero}
-          onBack={() => {
-            props.onView("chests");
-          }}
-        />
+        <>
+          <PageHead title={translate(lang, "rub.collection")} />
+          <HeroCollection
+            state={state}
+            lang={lang}
+            onOpenHero={openHero}
+            onBack={() => {
+              props.onView("chests");
+            }}
+          />
+        </>
       )}
       {sheet !== null && (
         <HeroSheet

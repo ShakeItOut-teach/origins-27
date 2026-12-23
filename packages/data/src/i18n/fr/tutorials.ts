@@ -139,9 +139,6 @@ export const frTutorials = {
   "tuto.RankTwo.know":
     "Chaque niveau de cellules filles demande des organites assez hauts, puis sa recherche. Ses cellules filles, plus fortes, s’ouvrent alors.",
   "tuto.Companion.title": "Le compagnon",
-  "tuto.Companion.goal": "Ouvrez la page du compagnon.",
-  "tuto.Companion.know":
-    "Apprivoisez un prédateur, partagez-lui vos gènes : il grandit, et sa forme en dépend.",
   "tuto.Drill.title": "La recherche militaire",
   "tuto.Drill.goal": "Lancez une recherche militaire.",
   "tuto.Drill.know":

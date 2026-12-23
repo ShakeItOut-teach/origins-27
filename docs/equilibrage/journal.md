@@ -4980,3 +4980,62 @@ le plus haut) :
 le pire monde du joueur calme. Une armée plus grosse ou plus petite en fin de saison demandera de remesurer.
 Le plafond de ce joueur est vérifié dans le monde des tests (`packages/bots/src/tournoi.test.ts`, rouge à
 1000 : 25,18 %), pas dans les huit autres.
+
+## 2026-12-23 — Le compagnon retiré, le héros à sa place (ADR 0170)
+
+**Intention :** retirer le compagnon sans déplacer la fin de la saison (« Garde le jour 23 »), et donner
+sa place au tournoi au héros du joueur, dans les mêmes bornes.
+
+**Changement :**
+
+- le Symbiosome est là dès le début, au niveau 1 (avant : palier 8, à bâtir pour 160 sucre et 480
+  briques). Son bonus reste à 2 % d'attaque par niveau au-delà du premier, dans la part des héros ;
+- `TOURNAMENT.hero` : `perGene` 900 et les formes disparaissent ; `perPowerTenth` 9 et les rôles (attaque
+  60/40, défense 40/60, autres 50/50) les remplacent ; `perSymbiosomeLevel` reste à 100 ;
+- `TOURNAMENT.hero.maxApexPercent` 75, nouveau, rien avant : l'unité du héros vaut au plus 75 % de l'unité
+  APEX, pour rester derrière son maître (ADR 0161). Il joue pour les héros très forts. Aucun robot ne
+  l'atteint : au plus près, une unité de 6 744 pour un plafond de 7 999 (joueur calme, monde 66) ;
+- au tournoi, bonus et unité ensemble, les deux héros en place sont tenus à 25 % de la force de l'armée,
+  sans l'APEX (ADR 0145).
+
+**Tout au rang 20** (monde des tests puis graines 1 à 8) :
+
+| Joueur          | Avant                                   | Après                                          |
+| --------------- | --------------------------------------- | ---------------------------------------------- |
+| Présent         | 23 ; 23, 24, 24, 23, 23, 23, 23, 24     | 23 ; 23, 23, 24, 22, 24, 23, 23, 25            |
+| Grand pilleur   | 23 ; 23, 23, 22, 23, 23, 24, 23, 22     | 23 ; 22, 24, 24, 22, 24, 24, 23, 24            |
+| Quatre visites  | 22 ; 21, 22, 22, 22, 21, 22, 23, 22     | 22 ; 22, 22, 22, 22, 21, 22, 23, 22            |
+| Ne pille jamais | 27 ; 25, 26, 25, 27, 25, jamais, 27, 27 | 26 ; jamais, 25, jamais, 26, 26, jamais ×2, 27 |
+
+« Avant » est la dernière mesure de ce journal (trois sorties, 23/12/2026). La médiane du présent reste
+au jour 23. Un monde sur huit finit au jour 25, le plus que la borne permet.
+
+**Les héros au tournoi** (médiane des huit mondes, puis le plus bas et le plus haut). « Bonus et unité »
+compte les deux héros en place, sans l'APEX : c'est la règle du propriétaire. Le premier plafond ne
+comptait que le héros d'attaque, APEX compris ; la relecture l'a fait corriger :
+
+| Mesure                          | Borne        | Premier plafond      | Retenu               |
+| ------------------------------- | ------------ | -------------------- | -------------------- |
+| Unité seule, grand pilleur      | 5 % ou plus  | 5,4 % (4,6 à 6,6)    | 5,4 % (4,6 à 6,6)    |
+| Unité seule, présent            | 5 % ou plus  | 7,2 % (6,0 à 8,0)    | 7,2 % (6,0 à 8,0)    |
+| Bonus et unité, grand pilleur   | 10 à 25 %    | 28,2 % (28,0 à 28,5) | 24,9 % (24,8 à 25,0) |
+| Bonus et unité, présent         | 10 à 25 %    | 29,0 % (28,8 à 29,2) | 24,9 % (24,8 à 25,0) |
+| Bonus et unité, joueur calme    | 25 % au plus | 31,7 % (31,2 à 35,8) | 24,9 % (24,8 à 25,0) |
+| Lignée qui gagne le plus, sur 8 | moins de 8   | 7,3 et 7             | 7 et 7               |
+| Simulés battus par le présent   | 60 à 90 %    | 79 %                 | 79 %                 |
+
+La lignée est celle du grand pilleur puis du présent ; les simulés sont ceux du monde des tests. Le bonus
+d'attaque du héros baisse au tournoi de 246 à 224 % chez le grand pilleur, de 205 à 179 % chez le présent.
+
+**Écarté :** baisser la force de l'unité. À `perPowerTenth` 5, le grand pilleur passe sous 25 %, mais son
+unité tombe à 3,9 % et le joueur calme reste à 27,8 % (mesuré avec le héros d'attaque seul, APEX compris).
+Aucune valeur ne tenait les deux bornes : les seuls bonus du héros pèsent déjà 19 à 21 %. Le partage 75/25 du compagnon laissait une lignée gagner toutes ses
+rencontres chez le grand pilleur.
+
+**À surveiller :** en fin de saison, les bonus des héros dépassent déjà leur plafond chez tous les robots
+(95 à 152 % pour un plafond de 64 à 86 %) : le Symbiosome n'ajoute alors plus rien en attaque. Au tournoi,
+au même plafond, monter le héros d'attaque ou sa maison déplace un peu d'attaque vers la garde, à force
+égale. Le joueur qui ne pille jamais n'a pas tout au rang 20 dans quatre mondes sur huit, contre un puis
+trois aux deux mesures d'avant : il ne peut alors pas devenir APEX. La part de ce changement et celle du
+bruit ne sont pas séparées, et aucune borne ne l'exige (ADR 0145, décision 2). Le monde 88
+(graine 8) est au jour 25 pour le présent : un second monde à cette date ferait échouer la borne.

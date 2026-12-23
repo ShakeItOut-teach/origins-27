@@ -70,11 +70,15 @@ describe("le tournoi des APEX annoncé sur la fiche (ADR 0111)", () => {
     );
   });
 
-  it("sortie des eaux : ce qui y entrera, le compagnon seulement s'il existe", () => {
+  it("sortie des eaux : ce qui y entrera, le héros seulement s'il est placé", () => {
     const landed = racer({ apex: { endsAt: 5000, place: 4 } });
     expect(tournamentNote(landed)).toBe("apex.tournamentLandedAlone");
-    const genes = { metabolism: 2, predation: 1, mobility: 0, resilience: 0 };
-    const withCompanion = { ...landed, companion: { species: 1, genes } };
-    expect(tournamentNote(withCompanion)).toBe("apex.tournamentLanded");
+    const heroes = {
+      ...landed.heroes,
+      owned: { "heros-limule": { level: 1, stars: 0, absorbed: 0 } },
+    };
+    expect(tournamentNote({ ...landed, heroes })).toBe("apex.tournamentLandedAlone");
+    const led = { ...landed, heroes: { ...heroes, offense: "heros-limule" as const } };
+    expect(tournamentNote(led)).toBe("apex.tournamentLanded");
   });
 });

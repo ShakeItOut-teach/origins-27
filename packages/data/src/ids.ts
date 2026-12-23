@@ -242,9 +242,6 @@ export const ORDER_TYPES = [
   "goAway",
   "setNight",
   "research",
-  "tamePredator",
-  "shareGene",
-  "releaseCompanion",
   "gather",
   "migrate",
   "moveCell",
@@ -401,7 +398,6 @@ export const UI_ELEMENT_IDS = [
   "evolutions",
   "calendar",
   "genome",
-  "companion",
   "rank2Troops",
   "militaryResearch",
   "ranking",
@@ -454,7 +450,6 @@ export const TUTORIAL_IDS = [
   "Evolve",
   "Genes",
   "RankTwo",
-  "Companion",
   "Drill",
   "Events",
   "Banner",
@@ -467,3 +462,6 @@ export const TUTORIAL_IDS = [
   "Museum",
 ] as const;
 export type TutorialId = (typeof TUTORIAL_IDS)[number];
+
+export const RETIRED_TUTORIALS = ["Companion"] as const;
+export type RetiredTutorial = (typeof RETIRED_TUTORIALS)[number];

@@ -493,15 +493,15 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Attend :** R-06 en ligne
 - **Écarts couverts :** moteur n° 1, 9
 
-### R-09 — Quitter sa bannière ou relâcher son compagnon demande une confirmation
+### R-09 — Quitter sa bannière demande une confirmation
 
 - **Règles :** F-13
 - **Gravité :** bloquant
 - **Rôle :** interface-senior
 - **Fichiers :** nouveau `client/ui/ConfirmButton.tsx`, `client/ui/AllianceSheet.tsx`,
-  `client/ui/CompanionPanel.tsx`, `client/ui/PoliticsPanel.tsx`, liste des ordres dans `data`
-- **Constat :** « Rejoindre » une autre bannière (`AllianceSheet.tsx:371-380`) et « Relâcher »
-  le compagnon (`CompanionPanel.tsx:106-115`) partent en un toucher, sans retour possible.
+  `client/ui/PoliticsPanel.tsx`, liste des ordres dans `data`
+- **Constat :** « Rejoindre » une autre bannière (`AllianceSheet.tsx:371-380`) part en un toucher,
+  sans retour possible. Le compagnon n'existe plus (ADR 0170).
 - **Terminé quand :** liste des ordres destructeurs dans `data` ; confirmation en deux temps qui
   dit ce qui sera perdu ; livre le contrôle **F-13 « chaque ordre irréversible passe par la
   confirmation »**.

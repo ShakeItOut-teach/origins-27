@@ -124,11 +124,6 @@ describe("tout ce qui s'achète tient dans la réserve", () => {
         proteins: troop.proteins * MICRO,
       });
     }
-    if (tier >= BALANCE.companion.tier) {
-      for (const price of BALANCE.companion.sharePrices) {
-        fits("partage de gène", { sugar: 0, bricks: 0, proteins: price * MICRO });
-      }
-    }
     if (tier >= BALANCE.apex.tier) fits("sortie des eaux", apexOffer(state).cost);
   }
 

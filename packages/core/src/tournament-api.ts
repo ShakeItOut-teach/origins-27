@@ -10,7 +10,8 @@ export {
   readHallOfFame,
 } from "./hall-of-fame";
 export { tournamentMeeting } from "./tournament";
-export { apexUnit, heroUnit, tournamentEntry } from "./tournament-entry";
+export { tournamentEntry } from "./tournament-entry";
+export { apexUnit } from "./tournament-units";
 export { apexArmy } from "./tournament-army";
 export type { ApexArmy, ArmyCell } from "./tournament-army";
 export { simulatedEntries, simulatedPlay } from "./tournament-simulated";

@@ -6,7 +6,6 @@ import { COUNTED_PAYLOAD, NOT_APEX_PAYLOAD } from "./tournament.fixture";
 import {
   FIRST_ROWS,
   apexLine,
-  companionFormText,
   firstStandings,
   foeName,
   meetingLines,
@@ -48,24 +47,6 @@ describe("les mots du tournoi", () => {
     const start = Date.UTC(2027, 0, 4);
     expect(seasonDate("fr", start)).toBe("4 janvier 2027");
     expect(seasonDate("en", start)).toBe("4 January 2027");
-  });
-});
-
-describe("la forme du compagnon entré au tournoi", () => {
-  const form = (stage: 0 | 1 | 2, pure = false) => ({
-    stage,
-    family: stage === 0 ? null : ("predation" as const),
-    second: null,
-    pure,
-  });
-
-  it("jeune, première forme, adulte, adulte pure ; rien d'écrit sans forme gardée", () => {
-    expect(companionFormText("fr", form(0))).toBe("Forme : jeune");
-    expect(companionFormText("fr", form(1))).toBe("Forme : chasseur");
-    expect(companionFormText("fr", form(2))).toBe("Forme : traqueur");
-    expect(companionFormText("fr", form(2, true))).toBe("Forme : fléau");
-    expect(companionFormText("en", form(2))).toBe("Form: stalker");
-    expect(companionFormText("fr", null)).toBeNull();
   });
 });
 

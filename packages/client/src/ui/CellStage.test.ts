@@ -1,6 +1,5 @@
 import { createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { GENE_FAMILIES } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -24,10 +23,6 @@ const player = (tier: number): PlayerState => ({
   tier,
 });
 const noop = (): void => undefined;
-const GENES = Object.fromEntries(GENE_FAMILIES.map((family) => [family, 0])) as Record<
-  (typeof GENE_FAMILIES)[number],
-  number
->;
 const stage = (state: PlayerState, shown = true): string =>
   renderToStaticMarkup(
     createElement(CellStage, {
@@ -131,7 +126,6 @@ describe("la page de la Cellule tient dans l'écran, à tout palier (ADR 0149)",
       landed: 2,
       enlisted: { banner: "aby", auto: false },
       beastNote: { repelled: false, sugar: 1, bricks: 1, proteins: 1, troopsLost: 1 },
-      tamed: true,
       huntNote: { won: true, gained: 1, losses: 0 },
       loss: { resource: "sugar", amount: 1 },
     };
@@ -142,7 +136,7 @@ describe("la page de la Cellule tient dans l'écran, à tout palier (ADR 0149)",
     const html = renderToStaticMarkup(
       createElement(MomentNotes, {
         lang: "fr",
-        state: { ...state, companion: { species: 0, genes: GENES } },
+        state,
         moments,
         close,
       }),
@@ -157,7 +151,6 @@ describe("la page de la Cellule tient dans l'écran, à tout palier (ADR 0149)",
       "apex-note",
       "alliance-note",
       "leviathan-note",
-      "companion-note",
       "hunt-note",
       "loss",
     ]) {

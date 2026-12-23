@@ -17,7 +17,6 @@ export type {
   BattleLineKey,
   BattleSide,
   BattleTroop,
-  Companion,
   Construction,
   Crowd,
   HallOfFameLine,
@@ -84,10 +83,10 @@ export {
   allianceHelpPercent,
   donationsPerDay,
   genomeLevel,
+  heroHousePercent,
   mutationCostPercent,
   orderNeeds,
   researchSpeedPercent,
-  symbiosomePercent,
 } from "./buildings";
 export { nucleusNeeds, orderMissing, rotationRow } from "./rotation";
 export { rankAcquired, rankNeeds, rankResearchOffer } from "./troop-ranks";
@@ -279,14 +278,6 @@ export { familyGenes, hasLineage } from "./genes";
 export { evolutionBonus, evolutionLevels, evolutionPercent, researchOffer } from "./evolutions";
 export type { ResearchOffer } from "./evolutions";
 export { nextOpening, seasonCalendar } from "./calendar";
-export {
-  companionEffects,
-  companionForm,
-  companionPercent,
-  companionPoints,
-  shareOffer,
-} from "./companion";
-export type { CompanionEffect, CompanionForm, ShareOffer } from "./companion";
 export type { CalendarEntry } from "./calendar";
 export {
   capacity,

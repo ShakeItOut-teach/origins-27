@@ -1,40 +1,18 @@
-/**
- * Ce qui est entré au tournoi avec l'APEX, figé à la fermeture, tel que le chemin `tournoi` le rend
- * au joueur seul (ADR 0116 ; spécification du tournoi, partie 11) : sa lignée, ses cellules filles
- * par sorte, et son compagnon avec sa forme. Relu champ par champ (règle C-01) : une valeur abîmée
- * rend le tout illisible, pour ne jamais dessiner une moitié.
- */
-import type { ApexArmy, ArmyCell, CompanionForm } from "@o27/core";
-import { APEX_LINEAGES, GENE_FAMILIES, TROOP_IDS } from "@o27/data";
-import type { GeneFamily } from "@o27/data";
+import type { ApexArmy, ArmyCell } from "@o27/core";
+import { APEX_LINEAGES, HERO_IDS, TROOP_IDS } from "@o27/data";
 import { isRecord } from "./read";
 
 const isPositive = (value: unknown): value is number =>
   typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 
-/** Une famille de gènes, `null` permise ; `undefined` si la valeur n'en est pas une. */
-function family(value: unknown): GeneFamily | null | undefined {
-  if (value === null) return null;
-  return GENE_FAMILIES.find((one) => one === value);
-}
-
-function readForm(value: unknown): CompanionForm | null | undefined {
-  if (value === null) return null;
-  if (!isRecord(value) || typeof value.pure !== "boolean") return undefined;
-  const { stage } = value;
-  const first = family(value.family);
-  const second = family(value.second);
-  if ((stage !== 0 && stage !== 1 && stage !== 2) || first === undefined || second === undefined) {
-    return undefined;
-  }
-  return { stage, family: first, second, pure: value.pure };
-}
-
-function readCompanion(value: unknown): ApexArmy["companion"] | undefined {
-  if (value === null) return null;
-  if (!isRecord(value)) return undefined;
-  const form = readForm(value.form);
-  return form === undefined ? undefined : { form };
+function readHero(value: Readonly<Record<string, unknown>>): ApexArmy["hero"] | undefined {
+  const { hero, companion } = value;
+  if (hero === undefined) return isRecord(companion) ? { id: null } : null;
+  if (hero === null) return null;
+  if (!isRecord(hero)) return undefined;
+  if (hero.id === null) return { id: null };
+  const id = HERO_IDS.find((one) => one === hero.id);
+  return id === undefined ? undefined : { id };
 }
 
 function readCell(value: unknown): ArmyCell | null {
@@ -52,7 +30,7 @@ export function readApexArmy(value: unknown): ApexArmy | null {
   const lineage = APEX_LINEAGES.find((one) => one === value.lineage);
   const list: readonly unknown[] = value.cells;
   const cells = list.map(readCell);
-  const companion = readCompanion(value.companion);
-  if (lineage === undefined || companion === undefined || cells.includes(null)) return null;
-  return { lineage, cells: cells.filter((cell) => cell !== null), companion };
+  const hero = readHero(value);
+  if (lineage === undefined || hero === undefined || cells.includes(null)) return null;
+  return { lineage, cells: cells.filter((cell) => cell !== null), hero };
 }

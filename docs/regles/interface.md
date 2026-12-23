@@ -151,8 +151,8 @@ l'autre, et un toucher ailleurs la ferme d'abord.
 
 ### F-13 — Aucune perte sans confirmation
 
-Un ordre qui détruit un acquis du joueur (quitter une bannière, relâcher un compagnon, supprimer
-son compte…) passe par une confirmation en deux temps qui dit ce qui sera perdu. La liste de ces
+Un ordre qui détruit un acquis du joueur (quitter une bannière, supprimer son
+compte…) passe par une confirmation en deux temps qui dit ce qui sera perdu. La liste de ces
 ordres est dans `data`.
 
 - **Pourquoi :** un doigt qui glisse sur un téléphone ne doit pas coûter trois jours de jeu.

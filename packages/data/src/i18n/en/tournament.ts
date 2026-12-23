@@ -31,8 +31,7 @@ export const enTournament = {
   "tournament.army": "What went into the tournament",
   "tournament.armyFrozen": "As it was at the close.",
   "tournament.armyApex": "APEX",
-  "tournament.armyCompanion": "Your companion",
-  "tournament.armyForm": "Form: {form}",
+  "tournament.armyHero": "Your hero",
   "tournament.mineLine": "{place} of {total} · {points} · {won}",
   "tournament.notApex":
     "Your lineage did not set foot on dry land: it did not play the tournament.",
@@ -59,7 +58,7 @@ export const enTournament = {
   "apex.tournamentAhead":
     "At the close, every lineage that left the water meets all the others in the APEX tournament.",
   "apex.tournamentLanded":
-    "The APEX tournament is played at the close. Your daughter cells, your companion and your APEX will enter it as they are at that moment.",
+    "The APEX tournament is played at the close. Your daughter cells, your hero and your APEX will enter it as they are at that moment.",
   "apex.tournamentLandedAlone":
     "The APEX tournament is played at the close. Your daughter cells and your APEX will enter it as they are at that moment.",
   "gazette.tournament":

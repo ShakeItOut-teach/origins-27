@@ -3,6 +3,9 @@
 Date : 2026-12-23 · État : Demandé par le propriétaire (23/12/2026). Ses mots sont entre
 guillemets ; tout le reste est écrit par Claude, et dit comme tel.
 
+Remplacé en partie par l'ADR 0170 (23/12/2026) : il n'y a plus d'apprivoisement (point 6, robots)
+ni de compagnon au tournoi (la force du héros, T1-41) ; le héros du joueur y combat.
+
 ## Ce que le propriétaire a dit
 
 Le 23/12/2026, mot pour mot, dans l'ordre :

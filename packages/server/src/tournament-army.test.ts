@@ -1,6 +1,6 @@
 // L'armée figée du joueur, rendue par le chemin `tournoi` pour être dessinée (ADR 0116) : la sienne
 // seulement, jamais celle d'un autre (règle B-18) ; relue champ par champ (règle C-01).
-import { apexArmy, companionForm, DAY_MS, partyOf } from "@o27/core";
+import { apexArmy, DAY_MS, partyOf } from "@o27/core";
 import type { TournamentEntry } from "@o27/core";
 import { BALANCE, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -13,10 +13,6 @@ const START = Date.UTC(2027, 0, 1, 7);
 const END = START + SEASON_DAYS * DAY_MS;
 const SEED = 27;
 const HUMANS = Array.from({ length: BALANCE.world.organisms }, (_, slot) => slot);
-const COMPANION = {
-  species: 0,
-  genes: { metabolism: 0, predation: 5, mobility: 0, resilience: 0 },
-};
 
 const readEntryOf = (value: unknown): TournamentEntry => {
   const entry = readEntry(value);
@@ -34,7 +30,7 @@ const ENTRIES: TournamentEntry[] = [
     lineage: "tyrannosaur",
     troops: partyOf({ guardian: 40, toxic: 2 }),
     hero: { attack: 9, defense: 9 },
-    heroForm: companionForm(COMPANION),
+    heroId: "heros-limule",
   },
   { ...BASE, slot: 8, lineage: "pterosaur", troops: partyOf({ armored: 77 }), hero: null },
 ];
@@ -79,16 +75,19 @@ async function viewAt(place: number, entrees: readonly unknown[] = ENTRIES.map(s
 }
 
 describe("l'armée figée du joueur, au chemin tournoi", () => {
-  it("un APEX reçoit la sienne : lignée, cellules par sorte, héros et sa forme", async () => {
+  it("un APEX reçoit la sienne : lignée, cellules par sorte, héros", async () => {
     const { view, logs } = await viewAt(5);
-    expect(view.army).toEqual(JSON.parse(JSON.stringify(apexArmy(ENTRIES[1] ?? BASE))));
+    expect(view.army).toMatchObject(
+      JSON.parse(JSON.stringify(apexArmy(ENTRIES[1] ?? BASE))) as object,
+    );
     expect(view.army).toEqual({
       lineage: "tyrannosaur",
       cells: [
         { troop: "toxic", rank: BALANCE.troops.toxic.rank, count: 2 },
         { troop: "guardian", rank: BALANCE.troops.guardian.rank, count: 40 },
       ],
-      companion: { form: companionForm(COMPANION) },
+      hero: { id: "heros-limule" },
+      companion: null,
     });
     expect(logs).toEqual([]);
   });
@@ -104,7 +103,7 @@ describe("l'armée figée du joueur, au chemin tournoi", () => {
     expect(other.view.army?.cells).toEqual([
       { troop: "hunter", rank: BALANCE.troops.hunter.rank, count: 11 },
     ]);
-    expect(other.view.army?.companion).toBeNull();
+    expect(other.view.army?.hero).toBeNull();
   });
 
   it("une partie restée dans l'eau, ou sans entrée lisible, n'a pas d'armée", async () => {
@@ -114,28 +113,23 @@ describe("l'armée figée du joueur, au chemin tournoi", () => {
     expect(broken.logs).toHaveLength(1);
   });
 
-  it("une entrée d'avant, sans forme du héros, se dessine avec un héros sans forme (B-20)", async () => {
+  it("une entrée d'avant se dessine avec un héros sans nom (B-20)", async () => {
     // L'exemple figé est à la place 6, avec un héros.
     const { view } = await viewAt(BASE.slot, [TOURNAMENT_ENTRY_ROW]);
     expect(BASE.hero).not.toBeNull();
-    expect(view.army?.companion).toEqual({ form: null });
+    expect(view.army?.hero).toEqual({ id: null });
   });
 
-  it("la forme du héros est relue champ par champ : abîmée, l'entrée l'est (C-01)", () => {
+  it("le héros est relu : inconnu, l'entrée est abîmée ; la forme d'un compagnon d'avant ne passe plus (C-01)", () => {
     const good = stored(ENTRIES[1] ?? BASE);
     if (typeof good !== "object" || good === null) throw new Error("entrée");
-    const form = companionForm(COMPANION);
-    expect(readEntry({ ...good, heroForm: { ...form, compte: "x" } })?.heroForm).toEqual(form);
-    for (const heroForm of [
-      { ...form, stage: 3 },
-      { ...form, family: "licorne" },
-      { ...form, second: 4 },
-      { ...form, pure: "oui" },
-      "adulte",
-    ]) {
-      expect(readEntry({ ...good, heroForm })).toBeNull();
+    expect(readEntry(good)?.heroId).toBe("heros-limule");
+    for (const heroId of ["licorne", 4, null, {}]) {
+      expect(readEntry({ ...good, heroId })).toBeNull();
     }
-    // Sans héros, une forme n'a pas de sens : elle ne passe pas.
-    expect(readEntry({ ...good, hero: null, heroForm: form })).not.toHaveProperty("heroForm");
+    const older = { ...good, heroId: undefined, heroForm: { stage: 2, family: "predation" } };
+    expect(readEntry(older)).not.toHaveProperty("heroForm");
+    expect(readEntry(older)?.hero).toEqual({ attack: 9, defense: 9 });
+    expect(readEntry({ ...good, hero: null })).not.toHaveProperty("heroId");
   });
 });

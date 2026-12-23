@@ -3,45 +3,15 @@
  * (décision 6) devient une armée qui ne bouge plus. L'APEX lui-même (décision 2) et son héros
  * (décision 11) y combattent comme des unités, à côté de ses cellules filles.
  */
-import { TOURNAMENT } from "@o27/data";
 import { apexLineage } from "./apex";
-import { companionForm, companionPoints } from "./companion";
 import { chosenPaths } from "./paths";
-import { cellPower } from "./power";
 import { defenseParts } from "./rivals";
 import { speciesOf } from "./species";
 import { modifierPercent } from "./stats";
-import type { TournamentEntry, TournamentUnit } from "./tournament";
+import type { TournamentEntry } from "./tournament";
+import { apexUnit, tournamentLead } from "./tournament-units";
 import { aliveParty } from "./troop-force";
 import type { PlayerState } from "./types";
-
-/**
- * L'unité APEX : une part de la puissance de la cellule (organites, mutations, évolutions, zone),
- * en attaque et en défense selon la lignée. Choix de Claude (spécification du tournoi, partie 5).
- */
-export function apexUnit(state: PlayerState): TournamentUnit {
-  const base = cellPower(state);
-  const split = TOURNAMENT.lineages[apexLineage(state)];
-  return {
-    attack: Math.floor((base * split.attackPercent) / 100),
-    defense: Math.floor((base * split.defensePercent) / 100),
-  };
-}
-
-export function heroUnit(state: PlayerState): TournamentUnit | null {
-  const companion = state.companion;
-  if (companion === null) return null;
-  const rules = TOURNAMENT.hero;
-  const form = companionForm(companion);
-  const base =
-    companionPoints(companion) * rules.perGene +
-    state.organelles.symbiosome * rules.perSymbiosomeLevel;
-  const split = rules.forms[form.family ?? "young"];
-  return {
-    attack: Math.floor((base * split.attackPercent) / 100),
-    defense: Math.floor((base * split.defensePercent) / 100),
-  };
-}
 
 /**
  * L'entrée d'un APEX, depuis sa partie figée ; `null` s'il n'a pas pris pied sur la terre
@@ -51,6 +21,7 @@ export function heroUnit(state: PlayerState): TournamentUnit | null {
 export function tournamentEntry(state: PlayerState): TournamentEntry | null {
   if (state.apex === null || state.apex.place === 0) return null;
   const home = { ...state, sorties: [] };
+  const lead = tournamentLead(state);
   return {
     slot: state.slot,
     name: speciesOf(state).name,
@@ -60,12 +31,12 @@ export function tournamentEntry(state: PlayerState): TournamentEntry | null {
     landedAt: state.apex.endsAt,
     troops: aliveParty(state),
     paths: chosenPaths(state),
-    attackPercent: modifierPercent(home, "attack"),
-    defensePercent: modifierPercent(home, "defense"),
+    attackPercent: lead.percent.attack,
+    defensePercent: lead.percent.defense,
     lossesPercent: modifierPercent(home, "losses"),
     wall: defenseParts(state).wall,
     apex: apexUnit(state),
-    hero: heroUnit(state),
-    ...(state.companion === null ? {} : { heroForm: companionForm(state.companion) }),
+    hero: lead.unit,
+    ...(lead.hero === null ? {} : { heroId: lead.hero }),
   };
 }

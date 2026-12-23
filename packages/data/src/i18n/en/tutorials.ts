@@ -135,9 +135,6 @@ export const enTutorials = {
   "tuto.RankTwo.know":
     "Each daughter cell level asks for organelles high enough, then its research. Its stronger daughter cells then open.",
   "tuto.Companion.title": "The companion",
-  "tuto.Companion.goal": "Open the companion page.",
-  "tuto.Companion.know":
-    "Tame a predator, share your genes with it: it grows, and its shape depends on them.",
   "tuto.Drill.title": "Military research",
   "tuto.Drill.goal": "Start a military research.",
   "tuto.Drill.know": "More strength, fewer losses. Each level costs more than the last.",

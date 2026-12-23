@@ -5,6 +5,9 @@ jamais seule sur `main`).
 S'appuie sur l'ADR 0150 (l'appui long sur le noyau, son menu, l'astuce sous la lame), l'ADR 0151
 (la Cellule en v3) et la règle G-60 (le « ? » de l'écran).
 
+Remplacé en partie par l'ADR 0170 (23/12/2026) : la note « un compagnon apprivoisé » n'existe
+plus.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

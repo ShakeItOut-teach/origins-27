@@ -74,15 +74,11 @@ export function mutationCostPercent(state: PlayerState): number {
   return Math.max(BALANCE.modifierFloorPercent, percent);
 }
 
-/**
- * L'attaque que le Symbiosome donne aux cellules filles, tant qu'un compagnon les mène : le
- * compagnon ne part pas avec un groupe, il donne ses forces à toute l'armée ; le Symbiosome
- * s'ajoute là, au même endroit.
- */
-export function symbiosomePercent(state: PlayerState, stat: StatId): number {
-  if (stat !== "attack" || state.companion === null) return 0;
-  const home = holder(state, "companion");
-  if (home?.effect.kind !== "companion") return 0;
+export function heroHousePercent(state: PlayerState, stat: StatId): number {
+  const { offense, owned } = state.heroes;
+  if (stat !== "attack" || offense === null || owned[offense] === undefined) return 0;
+  const home = holder(state, "heroHouse");
+  if (home?.effect.kind !== "heroHouse") return 0;
   return home.effect.attackPercentPerLevel * beyondFirst(home.level);
 }
 

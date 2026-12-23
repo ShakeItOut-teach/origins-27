@@ -65,16 +65,7 @@ export function missingParts(
   };
 }
 
-/**
- * Un bâtiment du refus touché : ce qui est ouvert se ferme (G-18 : une fiche à la fois), le
- * geste est compté (règle C-17), puis la fiche du bâtiment s’ouvre.
- */
-export function followNeed(
-  organelle: OrganelleId,
-  open: (id: OrganelleId) => void,
-  onLeave?: () => void,
-): void {
-  onLeave?.();
+export function followNeed(organelle: OrganelleId, open: (id: OrganelleId) => void): void {
   noteGesture("missingBuildingLink");
   open(organelle);
 }

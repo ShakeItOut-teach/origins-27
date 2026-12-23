@@ -263,7 +263,7 @@ paramètre rempli depuis `BALANCE`. Tout changement de chiffre est noté dans
 ### B-25 — Aucun hasard dans l'issue d'un combat
 
 Dans tout affrontement — attaque d'un joueur ou d'un organisme simulé, défense, chasse d'une
-proie, d'un prédateur ou du Léviathan, apprivoisement —, l'issue et les pertes ne dépendent que
+proie, d'un prédateur ou du Léviathan —, l'issue et les pertes ne dépendent que
 des forces en présence et des choix des joueurs, jamais d'un tirage. Le hasard semé peut
 décider où et quand quelque chose apparaît, jamais qui gagne ni combien on perd.
 

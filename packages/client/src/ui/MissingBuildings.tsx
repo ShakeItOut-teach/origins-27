@@ -9,8 +9,6 @@ interface Props {
   readonly lang: Lang;
   /** Ce que le moteur dit qu'il manque (`orderNeeds`, `researchOffer`…), dans l'ordre où le bâtir. */
   readonly missing: readonly OrganelleNeed[];
-  /** Ferme ce qui est ouvert avant de montrer la fiche du bâtiment (G-18 : une fiche à la fois). */
-  readonly onLeave?: () => void;
   /**
    * Une longue liste (les quatorze organites de l'APEX) : les organites se rangent en colonnes
    * sous la phrase, pour se lire d'un coup d'œil au téléphone.
@@ -33,7 +31,7 @@ interface Props {
  * complète quand la page en a une. Rien ne manque : rien.
  */
 export function MissingBuildings(props: Props) {
-  const { lang, missing, onLeave, columns = false, onMore } = props;
+  const { lang, missing, columns = false, onMore } = props;
   const open = useOpenOrganelle();
   const parts = missingParts(lang, missing, props.limit);
   if (parts === null) return null;
@@ -53,7 +51,7 @@ export function MissingBuildings(props: Props) {
             className="link-button missing-buildings-link"
             data-testid={`need-${item.organelle}`}
             onClick={() => {
-              followNeed(item.organelle, open, onLeave);
+              followNeed(item.organelle, open);
             }}
           >
             <OrganelleGlyph id={item.organelle} />

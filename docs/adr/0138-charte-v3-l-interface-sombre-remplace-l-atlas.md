@@ -13,6 +13,8 @@ Modifiée par l'ADR 0146 (G-60) : le jour de l'en-tête est le soleil au trait s
 (« 21 »), « Jour 21 » dit aux lecteurs d'écran (`ui/SeasonDay.tsx`), et non plus « ZONE · jour N »
 en texte (points ci-dessous marqués « voir l'en-tête »).
 
+Remplacé en partie par l'ADR 0170 (23/12/2026) : Plus n'a plus de porte vers le compagnon.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

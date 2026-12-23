@@ -14,7 +14,7 @@ export const frBuildings = {
     "Un réseau de membranes replié près du noyau, où la cellule assemble ses protéines.",
   "organelle.symbiosome.name": "Symbiosome",
   "organelle.symbiosome.role":
-    "La maison du compagnon\u00A0: il permet d’en apprivoiser un et de lui partager vos gènes. Chaque niveau rend plus fortes les cellules filles qu’il mène.",
+    "La maison des héros\u00A0: ils y vivent dès le début. Chaque niveau rend vos attaques plus fortes, à travers le héros placé à l’attaque, tant que vos héros n’ont pas atteint leur part la plus haute dans l’armée.",
   "organelle.junctions.name": "Jonctions",
   "organelle.junctions.role":
     "L’ambassade\u00A0: elle permet de changer de bannière. Chaque niveau ajoute des dons par jour et renforce l’aide de vos alliés.",

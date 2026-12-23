@@ -125,7 +125,6 @@ export function App({
   const [stockFresh, setStockFresh] = useState(0);
   const questsTab = useRef<HTMLButtonElement>(null);
   const [losses, setLosses] = useState<readonly Loss[]>([]);
-  const [tamed, setTamed] = useState(false);
   /** Le rapport de combat ouvert en page entière. */
   const [battle, setBattle] = useState<BattleReport | null>(null);
   /** Un combat entre deux autres humains, ouvert depuis le fil : les noms des deux camps. */
@@ -173,7 +172,6 @@ export function App({
         for (const event of events) {
           setLosses((notes) => withLoss(notes, event));
           setHunts((notes) => withHunt(notes, event));
-          if (event.type === "companionTamed") setTamed(true);
           if (event.type === "apexReached") setLanded(event.place);
           if (event.type === "contestEnded") setContestRank(event.rank);
           if (event.type === "allianceJoined") {
@@ -258,8 +256,7 @@ export function App({
   const openResearch = (next: ResearchPart): void => {
     setSelected(null);
     setAdvancedOpen(false);
-    // Le compagnon est dans Héros ; les autres recherches, sous la lame (ADR 0134).
-    go(next === "companion" ? "heroes" : "cell", next);
+    go("cell", next);
   };
   // Les tutos (ADR 0068) : un tuto commence quand rien d'autre n'est ouvert.
   const sheetOpen =
@@ -270,7 +267,6 @@ export function App({
     lexiconOpen ||
     helpOpen ||
     opening !== null ||
-    tamed ||
     landed !== null ||
     enlisted !== null ||
     doneNote !== null;
@@ -582,7 +578,6 @@ export function App({
               landed,
               enlisted,
               beastNote,
-              tamed,
               huntNote: firstNote(hunts),
               loss: firstNote(losses),
             }}
@@ -604,9 +599,6 @@ export function App({
               },
               beastNote: () => {
                 setBeastNote(null);
-              },
-              tamed: () => {
-                setTamed(false);
               },
               huntNote: () => {
                 setHunts((notes) => notes.slice(1));
@@ -699,7 +691,6 @@ interface SheetProps {
   readonly onOpen: (id: OrganelleId) => void;
   /** Ouvre la fenêtre « Aller plus loin ». */
   readonly onGoFurther: () => void;
-  /** Ouvre la bonne rubrique d'évolution : sous la lame, ou le Compagnon dans Héros. */
   readonly onResearch: (part: ResearchPart) => void;
   /** Ferme la fiche et ouvre l'onglet visé (la course à l'APEX, au plus haut niveau). */
   readonly onGo: (place: Place) => void;

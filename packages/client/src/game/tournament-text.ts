@@ -4,7 +4,7 @@
  * par le moteur ; ici, on les range et on les écrit. Chaque phrase est une clé de `data` à trous
  * (règle F-07) ; les nombres passent par `formatCount`, les rangs par `formatOrdinal`.
  */
-import type { CompanionForm, FameApex } from "@o27/core";
+import type { FameApex } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { fillText, formatCount, formatOrdinal, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
@@ -46,20 +46,6 @@ export function mineLine(lang: Lang, me: StandingRow, total: number): string {
     points: pointsText(lang, me.points),
     won: wonText(lang, me.won),
   });
-}
-
-/**
- * La forme du compagnon entré au tournoi, en une légende : « Forme : traqueur », « Forme : jeune ».
- * Les mêmes mots que sa fiche. `null` : une entrée ancienne n'a pas gardé sa forme.
- */
-export function companionFormText(lang: Lang, form: CompanionForm | null): string | null {
-  if (form === null) return null;
-  const step = form.stage === 1 ? "1" : form.pure ? "pure" : "2";
-  const word =
-    form.family === null
-      ? translate(lang, "companion.young")
-      : translate(lang, `companion.form.${form.family}.${step}`);
-  return fillText(translate(lang, "tournament.armyForm"), { form: word });
 }
 
 /** Les premiers du classement, et le joueur s'il est plus loin : il se retrouve toujours. */

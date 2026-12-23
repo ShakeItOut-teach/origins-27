@@ -108,6 +108,9 @@ montré au propriétaire, téléphone et ordinateur, avant la mise en ligne.
 
 ### BP-07 — Le héros grandit par les combats
 
+Abandonné sous cette forme : les héros viennent des coffres (ADR 0135) et le compagnon n’existe plus
+(ADR 0170, 23/12/2026).
+
 - **Quoi :** décision 3 de l'ADR 0108, qui reprend la décision 8 de l'ADR 0073. Le compagnon
   devient le héros : il gagne de l'expérience à chaque combat et renforce les troupes qu'il
   mène. Le joueur qui ne fait que récolter ne rattrape jamais celui qui combat. Son classement

@@ -16,7 +16,6 @@ import { moveArrives } from "./moves";
 import { leagueStep } from "./power";
 import { trackReports } from "./reports";
 import { BALANCE, PLACE_RESOURCE, SEASON_DAYS, TROOP_IDS } from "@o27/data";
-import type { GeneFamily } from "@o27/data";
 import { capacity, levelDuration, modifierPercent } from "./stats";
 import { partyOf, partySize, resolveHunt, trainMs } from "./hunt";
 import { ensureQuests, renewQuests, trackQuests } from "./quests";
@@ -99,10 +98,6 @@ function comeBack(state: PlayerState, expedition: Expedition): Step {
   };
 }
 
-function emptyGenes(): Record<GeneFamily, number> {
-  return { metabolism: 0, predation: 0, mobility: 0, resilience: 0 };
-}
-
 /** Le groupe de chasse est rentré : survivantes à la maison, protéines dans la réserve. */
 function huntBack(state: PlayerState, hunt: Hunt): Step {
   const won = hunt.outcome?.won === true;
@@ -120,11 +115,6 @@ function huntBack(state: PlayerState, hunt: Hunt): Step {
   const gained = beast ? 0 : Math.min(room, promised);
   const home: PlayerState = {
     ...removeSortie(state, hunt),
-    // Le prédateur visé a été battu sans être tué : il suit le groupe jusqu'à la cellule.
-    companion:
-      won && hunt.taming !== undefined && state.companion === null
-        ? { species: hunt.taming, genes: emptyGenes() }
-        : state.companion,
     troops,
     resources: { ...state.resources, proteins: state.resources.proteins + gained },
     counters: won ? { ...state.counters, huntsWon: state.counters.huntsWon + 1 } : state.counters,

@@ -4,22 +4,9 @@
  * le moteur, ni vers l'appareil (règle B-18). Aucune assertion de type.
  */
 import { NO_PATHS, partyOf } from "@o27/core";
-import type {
-  BannerStanding,
-  CompanionForm,
-  FoePaths,
-  TournamentEntry,
-  TournamentUnit,
-} from "@o27/core";
-import {
-  APEX_LINEAGES,
-  BANNER_IDS,
-  GENE_FAMILIES,
-  PATH_FORKS,
-  PATH_IDS,
-  TROOP_IDS,
-} from "@o27/data";
-import type { ApexLineage, BannerId, GeneFamily, PathFork, PathId } from "@o27/data";
+import type { BannerStanding, FoePaths, TournamentEntry, TournamentUnit } from "@o27/core";
+import { APEX_LINEAGES, BANNER_IDS, HERO_IDS, PATH_FORKS, PATH_IDS, TROOP_IDS } from "@o27/data";
+import type { ApexLineage, BannerId, PathFork, PathId } from "@o27/data";
 import { isRecord, unreadable } from "./db";
 
 /** Une ligne du classement, telle qu'elle est gardée et lue : ni instant ni entrée. */
@@ -136,37 +123,13 @@ function readIdentity(value: Readonly<Record<string, unknown>>): Identity | null
   return { slot, name, lineage, banner, human, landedAt };
 }
 
-const isFamily = (value: unknown): value is GeneFamily =>
-  GENE_FAMILIES.some((family) => family === value);
-
-/** La forme du héros, pour le dessiner (ADR 0116) ; `null` si elle est abîmée. */
-function readHeroForm(value: unknown): CompanionForm | null {
-  if (!isRecord(value)) return null;
-  const { stage, family, second, pure } = value;
-  if (
-    !(stage === 0 || stage === 1 || stage === 2) ||
-    !(family === null || isFamily(family)) ||
-    !(second === null || isFamily(second)) ||
-    typeof pure !== "boolean"
-  ) {
-    return null;
-  }
-  return { stage, family, second, pure };
-}
-
-/**
- * Son héros et sa forme ; `null` si l'un est abîmé. Sans héros, une forme ne passe pas ; une
- * entrée d'avant n'a pas de forme (règle B-20).
- */
-function readHero(
-  value: Readonly<Record<string, unknown>>,
-): Pick<Army, "hero" | "heroForm"> | null {
+function readHero(value: Readonly<Record<string, unknown>>): Pick<Army, "hero" | "heroId"> | null {
   if (value.hero === null) return { hero: null };
   const hero = readUnit(value.hero);
   if (hero === null) return null;
-  if (value.heroForm === undefined) return { hero };
-  const heroForm = readHeroForm(value.heroForm);
-  return heroForm === null ? null : { hero, heroForm };
+  if (value.heroId === undefined) return { hero };
+  const heroId = HERO_IDS.find((id) => id === value.heroId);
+  return heroId === undefined ? null : { hero, heroId };
 }
 
 /** Son armée : ses cellules, ses branches, ses bonus, sa membrane, son unité APEX et son héros. */

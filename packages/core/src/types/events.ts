@@ -11,7 +11,6 @@ import type {
   EvolutionId,
   PathFork,
   PathId,
-  GeneFamily,
   HeroId,
   MutationId,
   OrganelleId,
@@ -259,8 +258,6 @@ export type GameEvent =
     }
   /** La cellule s'est installée à la case x:y : celle visée, ou la plus proche qui était libre. */
   | { readonly type: "cellMoved"; readonly at: number; readonly x: number; readonly y: number }
-  | { readonly type: "companionTamed"; readonly at: number; readonly species: number }
-  | { readonly type: "geneShared"; readonly at: number; readonly family: GeneFamily }
   | {
       readonly type: "evolutionDone";
       readonly at: number;

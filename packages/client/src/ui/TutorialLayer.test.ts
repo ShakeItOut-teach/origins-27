@@ -26,7 +26,6 @@ function drawn(): string {
       organelles: state.organelles,
       construction: state.construction,
       research: state.research,
-      companion: state.companion,
     },
     describeCreature(state),
   );

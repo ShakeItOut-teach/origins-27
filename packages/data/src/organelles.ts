@@ -110,15 +110,13 @@ export const ORGANELLES = {
     maxLevel: 5,
     effect: { kind: "research", percentPerLevel: 20 },
   },
-  // L’hôtel du héros : le compagnon. Chaque niveau au-delà du premier donne de l’attaque aux
-  // cellules filles, tant qu’un compagnon les mène.
   symbiosome: {
-    tier: 8,
+    tier: 0,
     buildCost: { sugar: 160, bricks: 480 },
     buildSeconds: 150,
     upgradeBricks: 480,
     maxLevel: 5,
-    effect: { kind: "companion", attackPercentPerLevel: 2 },
+    effect: { kind: "heroHouse", attackPercentPerLevel: 2 },
   },
   // L’ambassade : l’alliance. Chaque niveau au-delà du premier ajoute un don par jour et
   // allonge l’aide reçue sur un chantier.

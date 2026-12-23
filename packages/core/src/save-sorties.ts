@@ -1,5 +1,6 @@
 import { HERO_IDS, PLACE_KINDS, PREY_KINDS, TROOP_IDS } from "@o27/data";
 import type { HeroId } from "@o27/data";
+import { findPredator } from "./predators";
 import { readBattle, writeBattle } from "./save-battle";
 import { isCount, isRecord, readCounts } from "./save-guards";
 import { LATER_TROOPS } from "./save-parts";
@@ -71,14 +72,21 @@ function readGroup<K extends string>(group: Raw, what: string, counts: readonly 
   };
 }
 
-function readHunt(value: Raw): Hunt {
+function formerTaming(value: Raw, worldSeed: unknown): Raw {
+  const { taming, prey, startedAt } = value;
+  if (!isCount(taming)) return value;
+  const known = isCount(worldSeed) && typeof prey === "string" && isCount(startedAt);
+  const predator = known ? findPredator(worldSeed, prey, startedAt) : null;
+  return { ...value, proteins: predator?.proteins ?? 0 };
+}
+
+function readHunt(former: Raw, worldSeed: unknown): Hunt {
   const what = "chasse";
-  const { prey, taming } = value;
+  const value = formerTaming(former, worldSeed);
   return {
     type: "hunt",
-    prey: targetOf(prey, what),
+    prey: targetOf(value.prey, what),
     ...readGroup(value, what, HUNT),
-    ...(taming === undefined ? {} : { taming: isCount(taming) ? taming : invalid(what) }),
   };
 }
 
@@ -97,16 +105,16 @@ function readRaid(value: Raw): Raid {
   };
 }
 
-function readSortie(value: unknown): Sortie {
+function readSortie(value: unknown, worldSeed: unknown): Sortie {
   if (!isRecord(value)) return invalid("sorties");
   if (value.type === "expedition") return readExpedition(value);
-  if (value.type === "hunt") return readHunt(value);
+  if (value.type === "hunt") return readHunt(value, worldSeed);
   return value.type === "raid" ? readRaid(value) : invalid("sorties");
 }
 
-function readList(value: unknown): readonly Sortie[] {
+function readList(value: unknown, worldSeed: unknown): readonly Sortie[] {
   if (!Array.isArray(value)) return invalid("sorties");
-  const sorties = value.map(readSortie);
+  const sorties = value.map((entry) => readSortie(entry, worldSeed));
   if (new Set(sorties.map(sortieTarget)).size !== sorties.length) invalid("sorties");
   return sorties;
 }
@@ -124,7 +132,7 @@ function readSingles(raw: Raw, version: number, offense: HeroId | null): readonl
   const attack = single(raid, 5, leader);
   const sorties: readonly (Sortie | null)[] = [
     trip === null ? null : readExpedition(trip),
-    chase === null ? null : readHunt(chase),
+    chase === null ? null : readHunt(chase, raw.worldSeed),
     attack === null ? null : readRaid(attack),
   ];
   return sorties
@@ -137,7 +145,10 @@ export function readSorties(
   version: number,
   offense: HeroId | null,
 ): { readonly sorties: readonly Sortie[] } {
-  return { sorties: version >= 34 ? readList(raw.sorties) : readSingles(raw, version, offense) };
+  return {
+    sorties:
+      version >= 34 ? readList(raw.sorties, raw.worldSeed) : readSingles(raw, version, offense),
+  };
 }
 
 function writeOutcome(outcome: Raid["outcome"]): Raw | null {

@@ -157,7 +157,6 @@ export interface Hunt {
   } | null;
   /** Rappelée avant d'atteindre la proie. */
   readonly cancelled: boolean;
-  readonly taming?: number;
   readonly leader?: HeroId;
 }
 

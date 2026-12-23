@@ -10,6 +10,7 @@ import type { OrganelleId, TextKey } from "@o27/data";
 import { noteGesture } from "./gestures";
 import { settlePlace } from "./tabs";
 import type { Place, Rubric, Tab, TabsContext } from "./tabs";
+import { isVisible } from "./unlock";
 
 /** Une page : un onglet, et la rubrique visée. */
 type Home = readonly [Tab, Rubric];
@@ -41,7 +42,7 @@ const HOMES: Readonly<Record<OrganelleId, readonly Home[]>> = {
     ["cell", "cell"],
     ["cell", "genes"],
   ],
-  symbiosome: [["heroes", "companion"]],
+  symbiosome: [["heroes", "chests"]],
   junctions: [["more", "news"]],
 };
 
@@ -108,5 +109,7 @@ export function followArrival(id: OrganelleId, open: (id: OrganelleId) => void):
 
 /** Le verbe du bandeau : « Améliorer » ; au plus haut niveau, la fiche ne fait que s'ouvrir. */
 export function arrivalVerb(state: PlayerState, id: OrganelleId): TextKey {
-  return state.organelles[id] >= maxLevelOf(state, id) ? "building.arrivalOpen" : "action.upgrade";
+  const canRise =
+    isVisible("upgradeButton", state.tier) && state.organelles[id] < maxLevelOf(state, id);
+  return canRise ? "action.upgrade" : "building.arrivalOpen";
 }

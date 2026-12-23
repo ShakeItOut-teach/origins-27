@@ -2,14 +2,7 @@
  * Les habitudes du joueur au rythme humain (`human.ts`) : ce qu'il bâtit d'abord, ce qu'il
  * peut payer (organites, cellules filles), et les étapes de la saison dont il note le jour.
  */
-import {
-  ZONE_COUNT,
-  capacity,
-  isTaming,
-  orderTier,
-  plannedLevel,
-  rankResearchOffer,
-} from "@o27/core";
+import { ZONE_COUNT, capacity, orderTier, plannedLevel, rankResearchOffer } from "@o27/core";
 import type { OrderResult, OrganelleNeed, PlayerState } from "@o27/core";
 import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, TroopId } from "@o27/data";
@@ -75,16 +68,6 @@ export function buildPriority(
   return { first, open: [...first, ...even.filter((id) => !first.includes(id))] };
 }
 
-/** Apprivoiser : au palier du compagnon, sans compagnon, une fois le Symbiosome bâti (ADR 0104). */
-export function canTame(state: PlayerState): boolean {
-  return (
-    state.tier >= BALANCE.companion.tier &&
-    state.companion === null &&
-    !isTaming(state) &&
-    state.organelles.symbiosome > 0
-  );
-}
-
 /**
  * La recherche du rang suivant des cellules filles peut-elle partir (lot 3) ? L'ordre ouvert, le
  * Réticulum bâti, aucune recherche de rang en cours, ses organites au niveau, de quoi la payer.
@@ -118,8 +101,6 @@ const MILESTONES: readonly string[] = [
   "première évolution au niveau maximum",
   "toutes les évolutions disponibles au maximum",
   "première cellule de rang 2",
-  "compagnon apprivoisé",
-  "compagnon adulte",
   "zone de minuit atteinte",
   "zone crépusculaire atteinte",
   "zone éclairée atteinte",

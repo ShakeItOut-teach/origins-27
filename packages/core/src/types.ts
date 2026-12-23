@@ -27,7 +27,6 @@ export type {
 export type {
   Alliance,
   CellMove,
-  Companion,
   Construction,
   DailyQuests,
   DailyRecord,

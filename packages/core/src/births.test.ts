@@ -118,6 +118,7 @@ function ordered(absence: Absence, extra: Extra = NO_EXTRA): PlayerState {
       vacuole: absence.vacuole,
       nursery: absence.nursery,
       mitochondrion: extra.mitochondrion,
+      symbiosome: 0,
     },
     resources: {
       sugar: (absence.sugar + cost + 400) * MICRO,
@@ -212,7 +213,7 @@ function asVersion11(state: PlayerState): string {
   delete parsed.heroes;
   const { version, place, move, undo, ...rest } = parsed;
   const organelles = rest.organelles;
-  if (version !== 34) throw new Error("une autre version");
+  if (version !== 35) throw new Error("une autre version");
   if (typeof organelles !== "object" || organelles === null) throw new Error("sans organites");
   const { plasmid, reticulum, symbiosome, junctions, ...older } = organelles as Record<
     string,

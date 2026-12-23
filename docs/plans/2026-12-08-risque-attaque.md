@@ -46,9 +46,9 @@ propriétaire.
 ### RA-04 — Le classement des meilleurs héros
 
 - **Rôle :** à prendre
-- **Attend :** le héros lui-même (ADR 0073, décision 8 : le compagnon devient le héros et gagne
-  de l'expérience au combat).
-- **Quoi :** un classement de plus, rangé par l'expérience du héros (ADR 0080, décision 6).
+- **Attend :** rien : les héros viennent des coffres (ADR 0135), le compagnon n'existe plus (ADR 0170).
+- **Quoi :** un classement de plus (ADR 0080, décision 6). Il devait être rangé par l'expérience du héros :
+  les héros des coffres n'en ont pas, donc ce qui les classe est à redemander au propriétaire.
 
 ### RA-05 — Refaire la boucle des 200 saisons
 

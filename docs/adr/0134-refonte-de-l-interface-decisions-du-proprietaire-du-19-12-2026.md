@@ -14,6 +14,8 @@ chantier sans trait de plume, les gravures détourées, l'échelle sous la lame.
 l'ADR 0151 : la cellule du milieu de la lame est la gravure de son stade, plus dessinée en direct
 (§ 7 ci-dessous).
 
+Remplacé en partie par l'ADR 0170 (23/12/2026) : la rubrique Compagnon n'existe plus.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

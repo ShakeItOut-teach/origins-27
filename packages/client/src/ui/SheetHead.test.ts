@@ -40,4 +40,13 @@ describe("la fiche d'un organite, une fenêtre nommée", () => {
     expect(body).not.toContain('role="dialog"');
     expect(body).not.toContain("onClick={onClose}");
   });
+
+  it("la fiche d'un organite ne porte aucun lien vers sa page (ADR 0125, décision 4)", () => {
+    const sheet = app.slice(app.indexOf("function OrganelleSheet("));
+    const body = sheet.slice(0, sheet.indexOf("\n}\n"));
+    const parts = [...body.matchAll(/<([A-Z]\w+)/g)].map(([, name]) => name);
+    expect(parts).toContain("SheetHead");
+    expect(parts.filter((name) => /Link|Home|House/.test(name ?? ""))).toEqual([]);
+    expect(body).not.toMatch(/buildingPage|heroesPage|buildingHomeLink/);
+  });
 });
