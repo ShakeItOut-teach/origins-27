@@ -194,4 +194,6 @@ Ni le moteur, ni le serveur, ni la table de déblocage, ni un chiffre d'équilib
   des essais de la coupe.
 - `scripts/essais/carte.cjs` : les captures aux trois tailles, et l'échec si deux anneaux ou deux
   noms se chevauchent, si un bouton est trop petit, si un trajet manque, si un nom
-  passe sous un bouton au départ, ou si un lieu ou une proie ne se touche pas.
+  passe sous un bouton au départ, si un lieu ou une proie ne se touche pas, si un être resté en point
+  n'ouvre pas sa propre fiche, si la carte est repeinte à l'arrêt, ou si le combat, le retour, le
+  repos, un déménagement en route ou un « Aller à » refusé manque à l'écran.

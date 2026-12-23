@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { open, sleep } = require("../video/navigateur.cjs");
 const { openTrial, tierProblems } = require("./partie.cjs");
-const { openTool } = require("./gestes.cjs");
+const { openTool, writeCoords } = require("./gestes.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] ?? null;
@@ -181,13 +181,7 @@ async function markCell(page) {
   await sleep(400);
   await openTool(page, "coords-go-open");
   await sleep(300);
-  await page.evaluate(`(() => {
-    const input = document.querySelector('[data-testid="coords-go-input"]');
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(
-      input, "${String(Number(x) + 2)} ${side} ${String(Number(y) + 1)} ${up}");
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-  })()`);
-  await sleep(200);
+  await writeCoords(page, `${String(Number(x) + 2)} ${side} ${String(Number(y) + 1)} ${up}`);
   await page.tap('[data-testid="coords-go-show"]');
   await sleep(900);
 }

@@ -76,6 +76,15 @@ async function openMap(page) {
   await sleep(900);
 }
 
+async function writeCoords(page, text) {
+  await page.evaluate(`(() => {
+    const input = document.querySelector('${byId("coords-go-input")}');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, "${text}");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  })()`);
+  await sleep(200);
+}
+
 async function openTool(page, id) {
   if (!(await page.evaluate(`document.querySelector('${byId(id)}') !== null`))) {
     await touch(page, byId("cut-legend-open"));
@@ -97,4 +106,5 @@ module.exports = {
   shooter,
   textOf,
   touch,
+  writeCoords,
 };

@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { open, sleep } = require("../video/navigateur.cjs");
-const { openTool } = require("./gestes.cjs");
+const { SLOW, byId, count, openTool, writeCoords } = require("./gestes.cjs");
 const { openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
@@ -16,16 +16,18 @@ const SIZES = [
   [1280, 800],
 ].filter((size) => ONLY === null || size.join("x") === ONLY);
 
-const CHANGE = `const real = Date.now.bind(Date);
-  const start = real();
-  Date.now = () => start + Math.floor((real() - start) / 60);
+const CHANGE = `${SLOW}
+  const soon = (hours) =>
+    Object.fromEntries(Object.entries(hours).map(([name, ms]) => [name, state.now + ms]));
+  const more = JSON.parse(localStorage.getItem("essai-etat") ?? "{}");
   state.worldSeed = Number(localStorage.getItem("essai-monde") ?? "27");
-  state.slot = 4;
+  state.slot = more.slot ?? 4;
+  state.placeReadyAt = { ...state.placeReadyAt, ...soon(more.resting ?? {}) };
+  state.move = more.move ? { ...more.move.cell, ...soon(more.move.hours) } : state.move;
   state.alliance = null;
   state.zone = 0;
   state.energy = 10;
-  state.sorties = JSON.parse(localStorage.getItem("essai-sorties") ?? "[]").map((sortie) => ({
-    ...sortie,
+  state.sorties = JSON.parse(localStorage.getItem("essai-sorties") ?? "[]").map(({ hours = {}, ...sortie }) => ({
     outcome: null,
     cancelled: false,
     kind: "aggressive",
@@ -42,11 +44,11 @@ const CHANGE = `const real = Date.now.bind(Date);
     arrivesAt: state.now + 240000,
     resolveAt: state.now + 270000,
     returnsAt: state.now + 570000,
+    ...sortie,
+    ...soon(hours),
   }));
   state.troops = { ...state.troops, hunter: 60, armored: 60, swift: 60 };
-  state.organelles = { ...state.organelles, nursery: 6, symbiosome: 1 };`;
-
-const byId = (id) => `[data-testid="${id}"]`;
+  state.organelles = { ...state.organelles, nursery: 6, symbiosome: 1, cilia: 1 };`;
 
 const TABS = JSON.stringify(["heroes", "cell", "map", "stories", "more"]);
 
@@ -103,7 +105,7 @@ async function openMap(
   browser,
   [width, height],
   tier,
-  { sorties = [], world = 27, opened = tier >= 6 } = {},
+  { sorties = [], world = 27, opened = tier >= 6, more = {} } = {},
 ) {
   const page = await browser.page({
     width,
@@ -120,19 +122,11 @@ async function openMap(
       "o27.carte.v1": JSON.stringify({ zone: 0, world: opened }),
       "essai-monde": String(world),
       "essai-sorties": JSON.stringify(sorties),
+      "essai-etat": JSON.stringify(more),
     },
   });
   await touch(page, byId("tab-map"), 1800);
   return page;
-}
-
-async function writeCoords(page, text) {
-  await page.evaluate(`(() => {
-    const input = document.querySelector('${byId("coords-go-input")}');
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, "${text}");
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-  })()`);
-  await sleep(200);
 }
 
 async function sendOnce(page, kind, button) {
@@ -224,11 +218,159 @@ async function centred(page, say) {
     say(`« ma cellule » laisse la cellule à ${String(Math.round(off))} points du milieu`);
 }
 
+const DOTS = `(() => {
+  const map = document.querySelector('${byId("map-ocean-view")}').getBoundingClientRect();
+  return [...document.querySelectorAll('${byId("map-dot")}')]
+    .map((dot) => ({ name: dot.ariaLabel, box: dot.getBoundingClientRect() }))
+    .map(({ name, box }) => ({ name, x: box.x + box.width / 2, y: box.y + box.height / 2 }))
+    .filter(({ x, y }) => x > map.left && x < map.right && y > map.top && y < map.bottom);
+})()`;
+
+async function touchDots(browser, size, slot, say) {
+  const page = await openMap(browser, size, 12, { more: { slot } });
+  const dots = await page.evaluate(DOTS);
+  for (const { name, x, y } of dots) {
+    await page.tapAt(x, y);
+    await sleep(600);
+    const title = await page.evaluate(`document.querySelector(".sheet h2")?.textContent ?? ""`);
+    if (!title.includes(name.split(",")[0]))
+      say(`place ${String(slot)} : le point « ${name} » ouvre « ${title} »`);
+    await touch(page, byId("glyph-close"), 400);
+  }
+  await leave(page);
+  return dots.length;
+}
+
+async function points(browser, size, say) {
+  let seen = 0;
+  for (const slot of [4, 190, 222]) seen += await touchDots(browser, size, slot, say);
+  if (seen === 0) say("aucun être resté en point à toucher, l'essai ne prouve rien");
+}
+
+async function stillness(page, say) {
+  await page.evaluate(`(() => {
+    const clear = CanvasRenderingContext2D.prototype.clearRect;
+    CanvasRenderingContext2D.prototype.clearRect = function (...box) {
+      if (this.canvas.classList.contains("map-ruler")) window.paints += 1;
+      return clear.apply(this, box);
+    };
+  })()`);
+  const mouse = (type, x) =>
+    page.call("Input.dispatchMouseEvent", { type, x, y: 300, button: "left", buttons: 1 });
+  const drag = async () => {
+    await page.evaluate("window.paints = 0");
+    await mouse("mousePressed", 200);
+    for (let step = 1; step <= 6; step += 1) await mouse("mouseMoved", 200 - step * 5);
+    await sleep(60);
+    const moving = await page.evaluate("window.paints");
+    await sleep(700);
+    const still = await page.evaluate("window.paints");
+    await mouse("mouseReleased", 170);
+    await sleep(300);
+    return { moving, still };
+  };
+  await drag();
+  const { moving, still } = await drag();
+  if (moving === 0) say("glisser ne repeint pas la carte, l'essai ne prouve rien");
+  if (still !== moving) say(`à l'arrêt, la carte est repeinte ${String(still - moving)} fois`);
+}
+
+async function expect(page, selector, what, say) {
+  if ((await page.evaluate(count(selector))) === 0) say(`${what} : ${selector} manque`);
+}
+
+const NEAR = `(async () => {
+  const core = await import("${CORE}");
+  const state = JSON.parse(localStorage.getItem("o27.partie-essai.v1"));
+  const id = (kind) => document.querySelector('${byId("cut-target-KIND")}'.replace("KIND", kind)).dataset.id;
+  const home = core.playerCell(state);
+  const around = Array.from({ length: 81 }, (_, index) => ({
+    x: home.x + 4 - (index % 9),
+    y: home.y - 5 + Math.floor(index / 9),
+  }));
+  return {
+    rival: core.nearRivals(state)[0].id,
+    prey: id("prey"),
+    place: id("place"),
+    cell: around.find((cell) => core.cellFree(state, cell, state.now)),
+  };
+})()`;
+
+async function states(browser, size, look, say) {
+  const probe = await openMap(browser, size, 12);
+  const { rival, prey, place, cell } = await probe.evaluate(NEAR);
+  await leave(probe);
+  const shown = [
+    {
+      what: "14a-au-combat",
+      selector: ".map-trip.is-fight",
+      trips: 1,
+      sorties: [
+        {
+          type: "raid",
+          rival,
+          hours: { arrivesAt: -60_000, resolveAt: 600_000, returnsAt: 1_200_000 },
+        },
+      ],
+    },
+    {
+      what: "14b-sur-le-retour",
+      selector: ".map-trip.is-back",
+      trips: 1,
+      sorties: [{ type: "hunt", prey, cancelled: true }],
+    },
+    {
+      what: "14c-au-repos",
+      selector: `${byId("map-rest-mark")}, ${byId("map-rest-time")}`,
+      trips: 0,
+      more: { resting: { [place]: 1_800_000 } },
+    },
+    {
+      what: "14d-demenagement-en-route",
+      selector: byId("move-target"),
+      trips: 0,
+      more: { move: { cell, hours: { startsAt: -60_000, arrivesAt: 1_800_000 } } },
+    },
+  ];
+  for (const { what, selector, trips, ...prepared } of shown) {
+    const page = await openMap(browser, size, 12, prepared);
+    await expect(page, selector, what, say);
+    await look(page, what, trips, true);
+    await leave(page);
+  }
+}
+
+async function refused(page, look, say) {
+  await openTool(page, "coords-go-open");
+  await writeCoords(page, "ici");
+  await touch(page, byId("coords-go-show"));
+  await expect(page, byId("coords-go-wrong"), "14e-aller-a-refuse", say);
+  await look(page, "14e-aller-a-refuse", 0);
+}
+
+async function band(browser, size, look, say) {
+  const page = await openMap(browser, size, 12);
+  await touch(page, byId("tab-cell"), 900);
+  await touch(page, byId("slot-cilia"), 1800);
+  await expect(page, byId("building-arrival"), "13-bandeau-d-arrivee", say);
+  await look(page, "13-bandeau-d-arrivee", 0);
+  await leave(page);
+}
+
+async function narrow(browser, say) {
+  const size = [320, 568];
+  const page = await openMap(browser, size, 5);
+  await reporter(size, (problem) => say(`320 px, ${problem}`))(page, "1-goutte-avant-ocean", 0);
+  await leave(page);
+}
+
 async function views(browser, size, look, say) {
   const page = await openMap(browser, size, 12);
   if (await page.evaluate(`document.querySelector('${byId("map-drop-view")}') !== null`))
     say("la goutte est encore là, l'océan ouvert");
   await look(page, "2-ocean-depart", 0, true);
+  await stillness(page, say);
+  await touch(page, byId("cut-you"), 900);
   await touch(page, byId("zoom-out"), 700);
   await look(page, "3a-ocean-un-peu-plus-loin", 0);
   for (let step = 0; step < 5; step += 1) await touch(page, byId("zoom-out"), 400);
@@ -249,6 +391,7 @@ async function views(browser, size, look, say) {
   await look(page, "7b-aller-a-arrive", 0);
   await touch(page, byId("cut-legend-open"));
   await look(page, "8-point-d-interrogation", 0);
+  await refused(page, look, say);
   await leave(page);
 }
 
@@ -261,6 +404,9 @@ async function sorties(browser, size, look, say) {
   await look(page, "6-trois-sorties", 3, true);
   await openTool(page, "map-to-table");
   await look(page, "9-tableau");
+  await touch(page, byId("cut-legend-open"));
+  await expect(page, byId("cut-legend-panel"), "9b-tableau-point-d-interrogation", say);
+  await look(page, "9b-tableau-point-d-interrogation");
   await leave(page);
 }
 
@@ -306,6 +452,10 @@ async function main() {
       await sorties(browser, size, look, say);
       await leviathan(browser, size, look, say);
       await opening(browser, size, look, say);
+      await points(browser, size, say);
+      await states(browser, size, look, say);
+      await band(browser, size, look, say);
+      if (size[0] === 375) await narrow(browser, say);
     }
   } finally {
     await browser.close();
