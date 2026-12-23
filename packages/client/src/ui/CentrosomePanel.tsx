@@ -1,6 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import type { Order, OrganelleId, TroopId } from "@o27/data";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { armyView, keptArmy, openingPick, pickedTroop } from "../game/army";
 import { readLastBirth, saveLastBirth } from "../game/birthMemory";
@@ -46,9 +46,12 @@ export function CentrosomePanel(props: Props) {
   const legend = useLegend("foldHelpCentrosome");
   const [oldOpen, setOldOpen] = useState(false);
   const fieldRef = useRef<HTMLInputElement>(null);
-  const army = keptArmy(opened, state);
+  const army = useMemo(() => keptArmy(opened, state), [opened, state]);
   const picked = pickedTroop(army, chosen, last);
-  const living = livingTroops(oldOpen ? [...army.front, ...army.old] : army.front, picked);
+  const living = useMemo(
+    () => livingTroops(oldOpen ? [...army.front, ...army.old] : army.front, picked),
+    [army, oldOpen, picked],
+  );
   const hunger = hungerWith(state, picked, asked, lang);
 
   useLayoutEffect(() => {
@@ -56,29 +59,36 @@ export function CentrosomePanel(props: Props) {
     if (field !== null && document.activeElement === field) field.select();
   }, [picked]);
 
-  const pick = (troop: TroopId): void => {
-    pickTroop(troop, setChosen);
-    setTouched(true);
-    if (troop !== picked) setAsked(ONE_BIRTH);
-  };
   const launch = (troop: TroopId, sent: Asked): void => {
     if (!touched && troop === last) noteGesture("birthLast");
     sendAsked(state, troop, sent, onOrder);
     saveLastBirth(deviceShelf(), troop);
     setAsked(ONE_BIRTH);
   };
-  const tiles = { state, lang, picked, living, onPick: pick };
+  const tiles = useMemo(() => {
+    const onPick = (troop: TroopId): void => {
+      pickTroop(troop, setChosen);
+      setTouched(true);
+      if (troop !== picked) setAsked(ONE_BIRTH);
+    };
+    const shared = { state, lang, picked, living, onPick };
+    return {
+      front: <TroopTiles {...shared} troops={army.front} />,
+      old: <TroopTiles {...shared} troops={army.old} id="troops-old" />,
+    };
+  }, [state, lang, army, picked, living]);
+  const queue = useMemo(() => <BirthQueue {...{ state, lang, onOrder }} />, [state, lang, onOrder]);
 
   return (
     <div className="troops" data-testid="troops">
       <TroopSummary {...{ state, lang, legend, hunger }} />
       <div className="troops-scroll" data-testid="troops-scroll">
         <CentrosomeHelp {...{ state, lang, legend, picked, hunger }} old={army.old} />
-        <TroopTiles {...tiles} troops={army.front} />
-        <BirthQueue state={state} lang={lang} onOrder={onOrder} />
+        {tiles.front}
+        {queue}
         <div className="troop-lines">
           <ArmyFolds {...{ state, lang, oldOpen, onResearch }} old={army.old} onOld={setOldOpen}>
-            <TroopTiles {...tiles} troops={army.old} id="troops-old" />
+            {tiles.old}
           </ArmyFolds>
           {isVisible("militaryResearch", state.tier) && (
             <TroopLine

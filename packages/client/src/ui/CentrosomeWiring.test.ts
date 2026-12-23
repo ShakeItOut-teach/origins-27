@@ -12,6 +12,7 @@ import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { shortfalls } from "../game/missing";
 import type * as Missing from "../game/missing";
 import { ArmyFolds } from "./ArmyFolds";
+import { BirthQueue } from "./BirthQueue";
 import { CentrosomePanel } from "./CentrosomePanel";
 import { TroopLine } from "./TroopLine";
 import { TroopRefusal } from "./TroopRefusal";
@@ -48,7 +49,16 @@ vi.mock("react", async (original) => ({
   useEffect: () => undefined,
   useLayoutEffect: () => undefined,
   useId: () => "aide",
-  useMemo: (make: () => unknown) => make(),
+  useMemo: (make: () => unknown, needs: readonly unknown[]) => {
+    const key = at++;
+    const kept = slots[key] as
+      { readonly made: unknown; readonly needs: readonly unknown[] } | undefined;
+    if (kept?.needs.every((need, index) => Object.is(need, needs[index])) === true)
+      return kept.made;
+    const made = make();
+    slots[key] = { made, needs };
+    return made;
+  },
 }));
 
 const T0 = 1_800_000_000_000;
@@ -102,12 +112,12 @@ function memory(kept?: string) {
 function screen(opened: PlayerState) {
   const sent: Order[] = [];
   const field = { focus: vi.fn(), select: vi.fn() };
+  const onOrder = (order: Order): void => void sent.push(order);
   const render = (state: PlayerState = opened) => {
     at = 0;
     const tree = walk(
       CentrosomePanel({
-        ...{ state, lang: "fr" as const },
-        onOrder: (order) => sent.push(order),
+        ...{ state, lang: "fr" as const, onOrder },
         onResearch: nothing,
         ...{ onOpen: nothing, onGo: nothing, offer: null, children: null },
       }),
@@ -226,6 +236,23 @@ describe("les touchers", () => {
     expect(one).toContain("/ h");
     render().bar.onAsked({ count: 40, by: "slid" });
     expect(hunger()).not.toBe(one);
+  });
+
+  it("glisser le nombre ne redessine ni la planche ni la file (F-16)", () => {
+    const { render } = screen(player({ toxic: 3, hunter: 2 }));
+    const still = () => {
+      const { tree } = render();
+      const one = (type: unknown) => tree.find((node) => node.type === type);
+      return { tiles: one(TroopTiles), queue: one(BirthQueue), head: one(TroopSummary) };
+    };
+    const before = still();
+    render().bar.onAsked({ count: 12, by: "slid" });
+    const after = still();
+    expect(after.head?.props).not.toEqual(before.head?.props);
+    expect(after.tiles).toBeDefined();
+    expect(after.tiles).toBe(before.tiles);
+    expect(after.queue).toBeDefined();
+    expect(after.queue).toBe(before.queue);
   });
 
   it("améliorer, le Noyau trop bas : mène à la fiche du Noyau", () => {
