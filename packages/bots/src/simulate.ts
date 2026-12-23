@@ -196,7 +196,6 @@ export function simulate(
     }
     let acted = false;
 
-    // Un de ses groupes se bat : le robot présent l'aide.
     for (const order of profile.strikes ? strikes(state) : []) {
       if (send(order, now)) acted = true;
     }

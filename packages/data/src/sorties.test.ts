@@ -37,7 +37,7 @@ describe("les sorties", () => {
       expect(lang["state.sortiesFull"]).toContain("{n}");
       expect(lang["state.sortiesFull"]).toContain("{t}");
       expect(lang["state.sameTarget"]).toContain("{t}");
-      for (const key of ["sortiesFull", "sameTarget", "alreadyTaming", "whichSortie"]) {
+      for (const key of ["sortiesFull", "sameTarget", "alreadyTaming"]) {
         expect(lang[`state.${key}`], key).toBeTruthy();
         expect(lang[`state.${key}`], key).not.toMatch(/\d/);
       }

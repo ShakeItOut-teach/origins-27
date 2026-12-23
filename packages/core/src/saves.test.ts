@@ -39,17 +39,6 @@ import {
 import { compoundPercent } from "./stats";
 import { LATER_BUILDINGS } from "./save-organelles";
 
-/**
- * Ce que la version 34 écrit d’une partie plus ancienne : le numéro ; les quatre bâtiments de
- * l'ADR 0104 à la fin de chaque liste d'organites (la partie, son cliché de présence), au niveau
- * 1 si le palier de la partie les ouvrait, au niveau 0 sinon (version 24) ; et le rang des
- * cellules filles que son palier lui avait ouvert, juste avant les rapports (version 26, lot 3) ;
- * puis ses héros : les dix coffres d’arrivée d’une partie neuve (version 27, ADR 0135). Leur
- * Emballeur et leur Estomac sont déjà à 0, sans chantier : la version 28 n’y change rien d’autre
- * (ADR 0136). Aucun coffre de plus des tâches n'attend, et aucun n'a été ouvert (versions 32 et 33).
- * Les trois recherches des héros sont à 0, à la fin des évolutions (version 32). La version 32
- * n’ajoute rien d'autre à une partie sans espionnage (ADR 0146).
- */
 function rewritten(former: string, version: number): string {
   const save = withSorties(former);
   const { tier } = JSON.parse(save) as { tier: number };
@@ -77,10 +66,6 @@ function withHeroResearch(save: string): string {
   return save.replace(/("digestion":\d+)\}/, '$1,"ferocity":0,"rampart":0,"current":0}');
 }
 
-/**
- * Une partie de la version 27 ou 28 réécrite : le numéro, aucun coffre de plus en attente ni
- * ouvert, et les trois recherches des héros à 0.
- */
 function withoutBonus(save: string, version: number): string {
   return withHeroResearch(
     withSorties(save)
@@ -92,7 +77,6 @@ function withoutBonus(save: string, version: number): string {
   );
 }
 
-/** Une partie de la version 32 réécrite : le numéro, et aucun coffre de plus encore ouvert. */
 function withBonusOpened(save: string): string {
   return withSorties(save)
     .replace('"version":32', '"version":34')
@@ -105,7 +89,6 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
     expect(state.version).toBe(34);
     expect(state.place).toBeNull();
     expect(state.move).toBeNull();
-    // Récrite, elle ne diffère de l'ancienne que par le numéro et les champs nouveaux.
     const again = JSON.parse(serializeState(state)) as Record<string, unknown>;
     const before = JSON.parse(SAVE_V11) as Record<string, unknown>;
     const { expedition, hunt, taming, raid, ...kept } = before;
@@ -375,8 +358,6 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
     expect(state.version).toBe(34);
     expect(state.troopRank).toBe(3);
     expect(state.rankResearch).toEqual({ rank: 4, endsAt: 1800860400000 });
-    // Récrite, elle ne gagne que ses héros : les dix coffres d'arrivée (version 27, ADR 0135),
-    // et les trois recherches des héros à 0 (version 32).
     expect(serializeState(state)).toBe(
       withHeroResearch(
         withSorties(SAVE_V26)

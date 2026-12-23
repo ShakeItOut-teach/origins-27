@@ -3,7 +3,6 @@ export const enSorties = {
   "state.sameTarget": "One of your marches is already heading there: it is back in {t}.",
   "state.alreadyTaming":
     "A group is already out taming a predator: wait for it to return, or call it back.",
-  "state.whichSortie": "Several marches fit: open the sheet of the one you mean.",
   "state.allOut": "All your daughter cells are out: a first group is back in {t}.",
   "march.left.one": "{n} more march can leave.",
   "march.left.other": "{n} more marches can leave.",

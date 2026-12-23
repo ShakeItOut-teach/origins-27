@@ -125,7 +125,6 @@ export interface Settlement {
 export interface WarRepository {
   /** Le joueur qui tient cette place dans l'océan de la saison ; `null` si personne. */
   readonly ownerOf: (slot: number) => Promise<string | null>;
-  /** Inscrit ou met à jour des attaques (même attaquant, même départ, même cible : la même ligne). */
   readonly syncRaids: (attacker: string, records: readonly RaidRecord[]) => Promise<void>;
   readonly syncEscort: (record: EscortRecord) => Promise<void>;
   /** Une attaque d'un autre joueur vise celui-ci et attend encore son combat (R-141). */
