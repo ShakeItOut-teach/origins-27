@@ -238,6 +238,20 @@ describe("les touchers", () => {
     expect(hunger()).not.toBe(one);
   });
 
+  it("une ancienne choisie, son repli refermé : elle nage encore dans le panneau (ADR 0107)", () => {
+    const { render } = screen({ ...player({ conodont: 2, hunter: 4 }), troopRank: 5 });
+    const folds = () => {
+      const drawn = render().tree.find((node) => node.type === ArmyFolds)?.props;
+      return drawn as unknown as Parameters<typeof ArmyFolds>[0];
+    };
+    expect(folds().old).toContain("hunter");
+    folds().onOld(true);
+    byId(render().tree, "troop-pick-hunter").onClick?.();
+    expect(render().bar).toMatchObject({ troop: "hunter", alive: "swim" });
+    folds().onOld(false);
+    expect(render().bar).toMatchObject({ troop: "hunter", alive: "swim" });
+  });
+
   it("glisser le nombre ne redessine ni la planche ni la file (F-16)", () => {
     const { render } = screen(player({ toxic: 3, hunter: 2 }));
     const still = () => {

@@ -50,7 +50,8 @@ export function CentrosomePanel(props: Props) {
   const army = useMemo(() => keptArmy(opened, state), [opened, state]);
   const picked = pickedTroop(army, chosen, last);
   const living = useMemo(
-    () => livingTroops(oldOpen ? [...army.front, ...army.old] : army.front, picked),
+    () =>
+      livingTroops([...army.front, ...army.old.filter((id) => oldOpen || id === picked)], picked),
     [army, oldOpen, picked],
   );
   const hunger = hungerWith(state, picked, asked, lang);
