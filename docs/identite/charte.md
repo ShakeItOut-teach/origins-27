@@ -660,8 +660,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   — _Machine (`game/facts.test.ts`, pour l'espionnage et les gains, et `game/battleWhy.test.ts`, pour
   l'explication d'un combat : à l'écran, un chiffre ou un nom propre, jamais un mot ;
   `game/battleWhy.test.ts` : la légende nomme chaque icône de l'explication, une fois ;
-  `game/battleReport.test.ts` : elle reçoit les icônes des deux camps ; `ui/JournalSheet.test.ts` : la phrase n'est qu'en
-  `aria-label`) ; Gardien (le reste, sur les captures)._
+  `game/battleReport.test.ts` : elle reçoit les icônes des deux camps ; `ui/JournalSheet.test.ts` : la
+  phrase n'est qu'en `aria-label`) ; Gardien (le reste, sur les captures)._
 
 ### Boutons
 

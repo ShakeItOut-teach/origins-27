@@ -5,7 +5,8 @@ Remplace en partie l'ADR 0144 : les quatre images d'un récit, leur lecture minu
 chiffré replié dessous, la fiche à part d'un combat lu dans le fil, et les tailles qu'elle ajoutait à
 G-05. Garde de l'ADR 0144 la liste des Récits, « Refaire » et le reste de la suite, et sa règle :
 rien n'est inventé. Garde de l'ADR 0146 les données du rapport et G-60, avec les mots en plus de la
-décision 6, et change sa décision 1 pour un héros sans effet au combat (décision 3). Change la charte (G-05, G-60, les durées, « où vit quoi »).
+décision 6, et change sa décision 1 pour un héros sans effet au combat (décision 3). Change la charte
+(G-05, G-60, les durées, « où vit quoi »).
 
 ## Contexte
 
@@ -39,9 +40,9 @@ lieu écrit deux fois. Son message, mot pour mot :
    « Sans cellules filles », et aucune ligne de pertes. Une chasse ne montre pas de héros, alors que
    le sien compte : ses bonus d'attaque abaissent la force de la proie dès le départ. Le moteur ne
    garde ni ces bonus ni le héros du départ d'une chasse, et le héros peut changer en route ; le « ? »
-   le dit, plutôt que d'inventer. Les garder changerait la forme de la sauvegarde. Un combat
-   du fil, dont le butin n'est pas connu, n'a pas de bilan ; sa propre attaque, une fois rentrée, y
-   retrouve le rapport gardé. Un renfort nomme l'allié, dit son sort en icônes, et à part les pertes
+   le dit, plutôt que d'inventer. Les garder changerait la forme de la sauvegarde. Un combat du fil,
+   dont le butin n'est pas connu, n'a pas de bilan ; sa propre attaque, une fois rentrée, y retrouve
+   le rapport gardé. Un renfort nomme l'allié, dit son sort en icônes, et à part les pertes
    du joueur. Une bête dont la sorte n'a pas été gardée, et le Léviathan, n'ont que l'anneau et la
    forme du camp pour portrait : aucun dessin emprunté (G-04).
 5. **Ce qui explique le résultat est replié** sous « Comprendre le résultat » : l'écart, ce qui aurait
@@ -58,12 +59,15 @@ lieu écrit deux fois. Son message, mot pour mot :
    avec les règles du combat. Aucune règle, aucun chiffre d'équilibrage ne change, et la forme de
    la sauvegarde non plus : `Report.battle` acceptait déjà ces sortes de rapports. Une chasse n'a pas
    un seul pour-cent de pertes, donc elle n'en affiche pas.
+
    Pour le Léviathan, les empreintes figées de `births.test.ts` le prouvent : sans ce combat, elles
    sont celles d'avant. Pour une chasse, `hunt.test.ts` (« victoire : les survivantes rentrent avec les
    protéines, la proie se repose »), inchangé, fige le gain et les pertes.
+
    L'issue d'une chasse est figée au combat, mais ses forces sont recalculées au retour. Si une mise
    en ligne change entre les deux l'équilibrage au point de contredire l'issue, le combat n'est pas
    gardé et l'écran l'avoue. Des forces un peu fausses, sans changement d'issue, restent possibles.
+
 9. **Un rapport d'avant s'ouvre aussi**, même sans détail : l'issue, le bilan, vos pertes, et l'aveu que
    le détail n'a pas été gardé.
 10. **Les gestes** : `storyRead` compte un rapport ouvert, `storyDetail` l'explication dépliée.
