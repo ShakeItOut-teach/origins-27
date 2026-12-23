@@ -24,7 +24,11 @@ export function TroopLine({ icon, label, testId, fold, children, onClick }: Prop
       <LineIcon name={icon} size={20} />
       <span className="troop-line-label">{label}</span>
       {children}
-      <LineIcon name={fold === undefined ? "next" : "fold"} size={20} className="troop-line-mark" />
+      <LineIcon
+        name={fold === undefined ? "next" : "unfold"}
+        size={20}
+        className="troop-line-mark"
+      />
     </button>
   );
 }

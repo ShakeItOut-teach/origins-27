@@ -97,7 +97,7 @@ describe("les choix de la lame sur l'appareil (règle F-19)", () => {
 });
 
 describe("ce que montre l'onglet Cellule (ADR 0134)", () => {
-  it("Arranger vient un palier après la lame, la bascule Lame / Tableau avec la file des chantiers", () => {
+  it("Arranger vient un palier après la lame, la bascule Lame / Tableau au palier 4", () => {
     const slide = UNLOCKS.find((unlock) => unlock.ui.includes("buildSlots"))?.tier ?? 0;
     expect(slide).toBe(1);
     expect(isVisible(ARRANGE_OPENS_WITH, slide)).toBe(false);

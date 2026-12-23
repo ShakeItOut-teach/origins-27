@@ -6,6 +6,7 @@ import {
   leviathanRefusal,
   leviathanThreat,
   visibleEvents,
+  sortieTo,
 } from "@o27/core";
 import type { PlayerState, ZoneEvent } from "@o27/core";
 import { zoneNameKey } from "@o27/data";
@@ -177,7 +178,7 @@ export function EventSheet({ state, lang, event, onClose, onOrder }: SheetProps)
         closed={
           refused === "zoneClosed"
             ? t("state.zoneClosed")
-            : refused === "placeResting" && state.hunt?.prey !== event.id
+            : refused === "placeResting" && sortieTo(state, event.id) === null
               ? t("event.leviathan.beaten")
               : null
         }

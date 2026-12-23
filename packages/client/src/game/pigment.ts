@@ -3,7 +3,7 @@
  * pastille et du lavis (des jetons de `tokens.css`), et ce qu'on en mesure (règle C-17).
  */
 import { PIGMENT_HUES, PIGMENT_IDS } from "@o27/data";
-import type { Gesture, Order, PIGMENT_GESTURES, PigmentId, TextKey } from "@o27/data";
+import type { Gesture, Order, PigmentId } from "@o27/data";
 import { noteGesture } from "./gestures";
 
 /** L'écart entre deux teintes, sur le cercle des couleurs : de 0 à 180. */
@@ -48,19 +48,6 @@ export function swatchEdge(id: PigmentId): string {
 export function washColor(id: PigmentId): string {
   return `var(${PIGMENT_TOKEN[id]}-wash)`;
 }
-
-/** Le nom de chaque geste du nuancier, sur l'écran du gardien. */
-export const PIGMENT_GESTURE_NAMES: Readonly<Record<(typeof PIGMENT_GESTURES)[number], TextKey>> = {
-  pigKept: "gesture.pigKept",
-  pigBorn: "gesture.pigBorn",
-  pigChanged: "gesture.pigChanged",
-  pigMadder: "gesture.pigMadder",
-  pigOchre: "gesture.pigOchre",
-  pigSapGreen: "gesture.pigSapGreen",
-  pigVerdigris: "gesture.pigVerdigris",
-  pigCobalt: "gesture.pigCobalt",
-  pigViolet: "gesture.pigViolet",
-};
 
 const PIGMENT_GESTURE: Readonly<Record<PigmentId, Gesture>> = {
   madder: "pigMadder",

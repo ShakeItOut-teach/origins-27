@@ -27,6 +27,7 @@ import {
 } from "./index";
 import type { PlayerState } from "./index";
 import { spared } from "./hunt";
+import { firstSortie } from "./sorties";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -150,19 +151,19 @@ describe("la récolte automatique", () => {
     if (place === undefined) throw new Error("lieu attendu");
     const sent = applyOrder(on.state, { type: "sendExpedition", place: place.id }, state.now);
     if (!sent.ok) throw new Error("expédition refusée");
-    const back = advance(sent.state, sent.state.expedition?.returnsAt ?? 0);
+    const back = advance(sent.state, firstSortie(sent.state, "expedition")?.returnsAt ?? 0);
     // Rentrées, elles sont déjà reparties : vers un autre lieu, celui-ci se repose.
     expect(back.events.map((event) => event.type)).toContain("expeditionReturned");
     expect(back.events.filter((event) => event.type === "expeditionSent")).toHaveLength(1);
-    expect(back.state.expedition).not.toBeNull();
-    expect(back.state.expedition?.place).not.toBe(place.id);
+    expect(firstSortie(back.state, "expedition")).not.toBeNull();
+    expect(firstSortie(back.state, "expedition")?.place).not.toBe(place.id);
     expect(deserializeState(serializeState(back.state))).toEqual(back.state);
     // Sans le réglage, elles restent à la maison.
     const manual = applyOrder(state, { type: "sendExpedition", place: place.id }, state.now);
     if (!manual.ok) throw new Error("expédition refusée");
     expect(
-      advance(manual.state, manual.state.expedition?.returnsAt ?? 0).state.expedition,
-    ).toBeNull();
+      advance(manual.state, firstSortie(manual.state, "expedition")?.returnsAt ?? 0).state.sorties,
+    ).toEqual([]);
     // Laissées à elles-mêmes, elles s'arrêtent quand l'énergie manque.
     const later = advance(back.state, back.state.now + 6 * HOUR);
     const count = later.events.filter((event) => event.type === "expeditionSent").length;

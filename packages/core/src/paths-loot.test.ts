@@ -32,6 +32,7 @@ import {
 } from "./index";
 import type { GameEvent, PlayerState, Raid, Rival } from "./index";
 import { raidBack } from "./loot";
+import { firstSortie } from "./sorties";
 
 const SEASON = 1_800_000_000_000;
 /** Jour 18, une heure après minuit : les trois fourches (jours 4, 9 et 17) sont passées. */
@@ -85,8 +86,9 @@ function target(state: PlayerState): Rival {
 function sent(state: PlayerState, troops: Partial<Record<TroopId, number>> = ARMY): Raid {
   const party = partyOf(troops);
   const result = applyOrder(state, { type: "sendRaid", rival: target(state).id, party }, NOW);
-  if (!result.ok || result.state.raid === null) throw new Error("pillage attendu");
-  return result.state.raid;
+  const raid = result.ok ? firstSortie(result.state, "raid") : null;
+  if (raid === null) throw new Error("pillage attendu");
+  return raid;
 }
 
 /** Ce que le joueur range au retour d'un groupe d'attaque. */
@@ -101,8 +103,9 @@ function plundered(body: PathId | null) {
   const state = player(body);
   const party = partyOf(ARMY);
   const went = applyOrder(state, { type: "sendRaid", rival: target(state).id, party }, NOW);
-  if (!went.ok || went.state.raid === null) throw new Error("pillage attendu");
-  const raid = went.state.raid;
+  if (!went.ok) throw new Error("pillage attendu");
+  const raid = firstSortie(went.state, "raid");
+  if (raid === null) throw new Error("pillage attendu");
   const home = advance(went.state, raid.returnsAt);
   return { raid, home: home.state, back: returned(home.events) };
 }
@@ -241,10 +244,13 @@ describe("ni la chasse, ni la récolte, ni la défense ne changent", () => {
       const state = player(body);
       const party = partyOf({ krill: 50 });
       const hunting = applyOrder(state, { type: "sendHunt", prey: prey.id, party }, NOW);
-      if (!hunting.ok || hunting.state.hunt === null) throw new Error("chasse attendue");
-      const home = advance(hunting.state, hunting.state.hunt.returnsAt);
+      if (!hunting.ok) throw new Error("chasse attendue");
+      const home = advance(hunting.state, firstSortie(hunting.state, "hunt")?.returnsAt ?? NOW);
       const back = home.events.find((event) => event.type === "huntReturned");
-      return { back, proteins: home.state.resources.proteins };
+      if (back?.type !== "huntReturned") throw new Error("retour attendu");
+      const { battle, ...gained } = back;
+      expect(battle?.defender.total).toBe(firstSortie(hunting.state, "hunt")?.power);
+      return { back: gained, proteins: home.state.resources.proteins };
     });
     expect(gains[0]?.back).toMatchObject({ won: true });
     expect(gains[0]?.proteins).toBeGreaterThan(0);
@@ -300,7 +306,7 @@ describe("le duel entre humains : le butin d'une attaque gagnée", () => {
     const went = applyOrder(a, order, NOW, { opponent: d });
     if (!went.ok) throw new Error(`ordre refusé : ${went.error}`);
     const fought = resolveDuel({ attack: "x", attacker: went.state, defender: d, helpers: [] });
-    const raid = fought.attacker.state.raid;
+    const raid = firstSortie(fought.attacker.state, "raid");
     if (raid === null) throw new Error("attaque attendue");
     const home = advance(fought.attacker.state, raid.returnsAt);
     return { raid, defender: fought.defender.state, back: returned(home.events) };

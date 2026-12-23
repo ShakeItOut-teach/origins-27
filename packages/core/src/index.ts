@@ -34,6 +34,7 @@ export type {
   Raid,
   Quest,
   Expedition,
+  Sortie,
   CellMove,
   IncomingRaid,
   OceanCell,
@@ -114,9 +115,8 @@ export {
   upkeepRate,
   winChance,
 } from "./hunt";
-export { birthSchedule } from "./birth-queue";
+export { birthSchedule, type BirthBatch } from "./birth-queue";
 export { trainingRefusal } from "./births";
-export type { BirthBatch } from "./birth-queue";
 export type { Party } from "./hunt";
 export { drawQuests, questIsAmount, questsRenewAt } from "./quests";
 export { tutorialLoot } from "./tutorials";
@@ -125,7 +125,7 @@ export { incomingRaid } from "./incoming-raid";
 export type { IncomingView } from "./incoming-raid";
 export { notifyKindOpen, notifyMoments } from "./notify";
 export type { NotifyMoment } from "./notify";
-export { loadLoot, partyCarry, reserveRoom, troopCarry } from "./loot";
+export { harvestRoom, loadLoot, onTheWay, partyCarry, reserveRoom, troopCarry } from "./loot";
 export {
   defensePower,
   isAlly,
@@ -357,7 +357,7 @@ export type {
   PendingAttack,
   VersusContext,
 } from "./versus";
-export { awaitsDuel } from "./escort";
+export * from "./sortie-api";
 export { parseBattle } from "./save-battle";
 export {
   anoxiaProof,

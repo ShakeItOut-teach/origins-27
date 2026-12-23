@@ -12,14 +12,17 @@ import {
   playerCell,
   readCrowd,
   serializeState,
+  firstSortie,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, BANNER_IDS, SEASON_DAYS } from "@o27/data";
-import type { BannerId, PathId } from "@o27/data";
+import type { BannerId, Order, PathId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { createMemoryRepository, createMemoryWar } from "./memory";
+import type { MemoryWar } from "./memory";
 import { handleOrder, handleState } from "./service";
 import type { ServerDeps } from "./service";
+import { settleDue } from "./war";
 
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 9 * DAY_MS + 12 * 3_600_000;
@@ -175,8 +178,8 @@ describe("la file des attaques entre humains", () => {
 
     // Alice, à son retour, a le rapport et le butin.
     const alice = await stateOf(repo, ALICE);
-    expect(alice.raid?.outcome?.won).toBe(true);
-    time.now = (alice.raid?.returnsAt ?? 0) + 1000;
+    expect(firstSortie(alice, "raid")?.outcome?.won).toBe(true);
+    time.now = (firstSortie(alice, "raid")?.returnsAt ?? 0) + 1000;
     const back = await handleState(deps, ALICE);
     if (back.status !== "done") throw new Error("état attendu");
     expect(back.state.reports[0]?.kind).toBe("raid");
@@ -192,10 +195,10 @@ describe("la file des attaques entre humains", () => {
       order: { type: "sendRaid", rival: `o:${String(bob0.slot)}`, party: partyOf({ hunter: 60 }) },
     });
     expect(sent.status === "done" && sent.outcome).toMatchObject({ ok: true });
-    const queued = (await stateOf(repo, ALICE)).raid;
+    const queued = firstSortie(await stateOf(repo, ALICE), "raid");
     time.now = (queued?.resolveAt ?? 0) + 1000;
     await handleState(deps, BOB);
-    const fought = (await stateOf(repo, ALICE)).raid;
+    const fought = firstSortie(await stateOf(repo, ALICE), "raid");
     expect(fought?.outcome?.won).toBe(true);
     expect(fought?.sugar).toBeGreaterThan(0);
 
@@ -299,7 +302,7 @@ describe("la file des attaques entre humains", () => {
     expect(bob.troops).toEqual(bob0.troops);
     expect(bob.reports.some((entry) => entry.kind === "defense")).toBe(false);
     // Les chasseuses d'Alice restent en sortie dans sa partie figée : la puissance les compte.
-    expect((await stateOf(repo, ALICE)).raid?.party).toEqual(party);
+    expect(firstSortie(await stateOf(repo, ALICE), "raid")?.party).toEqual(party);
   });
 
   it("le serveur juge les garde-fous sur la vraie partie de la cible", async () => {
@@ -426,9 +429,9 @@ describe("la file des attaques entre humains", () => {
     const defense = bob.reports.find((entry) => entry.kind === "defense")?.battle;
     expect(defense?.defender.hero?.percent).toBeGreaterThan(0);
     expect(defense?.defender.lines.find((line) => line.key === "wall")?.level).toBe(2);
-    expect((await stateOf(repo, ALICE)).raid?.outcome?.battle?.attacker.hero?.hero).toBe(
-      "heros-helicoprion",
-    );
+    expect(
+      firstSortie(await stateOf(repo, ALICE), "raid")?.outcome?.battle?.attacker.hero?.hero,
+    ).toBe("heros-helicoprion");
   });
 
   it("héros changé en route : le combat entre humains nomme celui de l'heure du combat (ADR 0146)", async () => {
@@ -473,7 +476,9 @@ describe("la file des attaques entre humains", () => {
       hero: "heros-helicoprion",
       level: 9,
     });
-    expect((await stateOf(repo, ALICE)).raid?.outcome?.battle?.attacker.hero?.level).toBe(9);
+    expect(
+      firstSortie(await stateOf(repo, ALICE), "raid")?.outcome?.battle?.attacker.hero?.level,
+    ).toBe(9);
   });
 
   it("chaque camp garde la case de l'autre au moment du combat, même s'il bouge ensuite (ADR 0063)", async () => {
@@ -514,7 +519,7 @@ describe("la file des attaques entre humains", () => {
     if (bobMove === null) throw new Error("trajet attendu");
 
     const alice = await stateOf(repo, ALICE);
-    time.now = Math.max(alice.raid?.returnsAt ?? 0, bobMove.arrivesAt) + 1000;
+    time.now = Math.max(firstSortie(alice, "raid")?.returnsAt ?? 0, bobMove.arrivesAt) + 1000;
     const back = await handleState(deps, ALICE);
     if (back.status !== "done") throw new Error("état attendu");
     const raid = back.state.reports.find((entry) => entry.kind === "raid");
@@ -564,6 +569,140 @@ describe("la file des attaques entre humains", () => {
   });
 });
 
+describe("une visite règle la file sans se bloquer (B-12, B-28, B-29, ADR 0161)", () => {
+  const raidOn = (state: PlayerState, hunters: number): Order => ({
+    type: "sendRaid",
+    rival: `o:${String(state.slot)}`,
+    party: partyOf({ hunter: hunters }),
+  });
+
+  async function accepted(deps: ServerDeps, player: string, n: number, order: Order) {
+    const reply = await handleOrder(deps, player, { orderId: id(n), order });
+    expect(reply.status === "done" && reply.outcome).toMatchObject({ ok: true });
+  }
+
+  function help(war: MemoryWar, target: PlayerState): Order {
+    const queued = war.attacks().at(-1);
+    if (queued === undefined) throw new Error("attaque attendue");
+    const party = partyOf({ hunter: 5 });
+    return { type: "reinforceAlly", attack: queued.id, slot: target.slot, party };
+  }
+
+  const lastFight = (war: MemoryWar): number =>
+    Math.max(...war.attacks().map((attack) => attack.record.resolveAt));
+
+  it("un combat illisible n'empêche pas le suivant de se jouer, et l'erreur est au journal", async () => {
+    const { repo, war, time, deps, bob0, carol0 } = await world();
+    await accepted(deps, ALICE, 1, raidOn(bob0, 30));
+    await accepted(deps, ALICE, 2, raidOn(carol0, 30));
+    time.now = lastFight(war) + 1000;
+    const [first] = await war.dueAttacks(time.now, ALICE, 1);
+    if (first === undefined) throw new Error("attaque attendue");
+    const crowd = await deps.crowd?.();
+    if (crowd === undefined) throw new Error("foule attendue");
+    const stored = await repo.load(first.defender);
+    const expectedVersion = stored?.version ?? 0;
+    await repo.commit({ playerId: first.defender, expectedVersion, state: "{}", order: null });
+    const logs: unknown[] = [];
+    const log = (error: unknown) => logs.push(error);
+    const seen = await handleState({ ...deps, crowd: () => Promise.resolve(crowd), log }, ALICE);
+    expect(seen.status).toBe("done");
+    const status = (mine: boolean) =>
+      war.attacks().find((attack) => (attack.id === first.id) === mine)?.status;
+    expect([status(true), status(false)]).toEqual(["pending", "resolved"]);
+    expect(logs).toHaveLength(1);
+    expect(String(logs[0])).toContain("sauvegarde invalide");
+  });
+
+  it("deux attaques contre la même cible : la première arrivée se bat, même si l'autre attaquant ouvre le jeu d'abord", async () => {
+    const { repo, war, time, deps, alice0, bob0, carol0 } = await world();
+    const carol = serializeState({ ...carol0, alliance: alice0.alliance });
+    await repo.commit({ playerId: CAROL, expectedVersion: 1, state: carol, order: null });
+    await accepted(deps, ALICE, 1, raidOn(bob0, 60));
+    await accepted(deps, CAROL, 2, raidOn(bob0, 30));
+    const [late, early] = war.attacks();
+    expect(early?.record.resolveAt).toBeLessThan(late?.record.resolveAt ?? 0);
+    time.now = lastFight(war) + 1000;
+    await handleState(deps, ALICE);
+    expect(war.attacks().map((attack) => [attack.record.attacker, attack.status])).toEqual([
+      [ALICE, "bounced"],
+      [CAROL, "resolved"],
+    ]);
+  });
+
+  it("les parties d'un combat s'écrivent par identifiant croissant, renforts compris", async () => {
+    const { war, time, deps, carol0 } = await world();
+    await accepted(deps, ALICE, 1, raidOn(carol0, 60));
+    await accepted(deps, BOB, 2, help(war, carol0));
+    time.now = lastFight(war) + 1000;
+    const written: string[][] = [];
+    const settle: MemoryWar["settle"] = (settlement) => {
+      written.push(settlement.writes.map((entry) => entry.playerId));
+      return war.settle(settlement);
+    };
+    await handleState({ ...deps, war: { ...war, settle } }, ALICE);
+    expect(written).toEqual([[ALICE, BOB, CAROL]]);
+    expect(war.attacks()[0]?.summary?.helpers).toBe(1);
+  });
+
+  it("un combat avec trois alliés en renfort lit toutes les parties en un seul appel", async () => {
+    const reads = async (allies: readonly string[]) => {
+      const { repo, war, time, deps, bob0 } = await world();
+      await accepted(deps, ALICE, 1, raidOn(bob0, 60));
+      await accepted(deps, CAROL, 2, help(war, bob0));
+      const state = (await repo.load(CAROL))?.state ?? "";
+      for (const playerId of allies) {
+        await repo.commit({ playerId, expectedVersion: 0, state, order: null });
+      }
+      time.now = lastFight(war) + 1000;
+      const rows = await war.dueAttacks(time.now, ALICE, 1);
+      const calls: (readonly string[])[] = [];
+      const watched: ServerDeps["repo"] = {
+        ...repo,
+        load: (one) => {
+          calls.push([one]);
+          return repo.load(one);
+        },
+        loadMany: (ids) => {
+          calls.push(ids);
+          return repo.loadMany(ids);
+        },
+      };
+      const escortsOf = () => Promise.resolve([CAROL, ...allies, "sans-partie"]);
+      await settleDue({ repo: watched, war: { ...war, escortsOf } }, ALICE, time.now);
+      expect(rows).toHaveLength(1);
+      expect(war.attacks()[0]?.summary?.helpers).toBe(1 + allies.length);
+      return calls;
+    };
+    expect(await reads([])).toEqual([[ALICE, BOB, CAROL, "sans-partie"]]);
+    expect(await reads(["joueur-dan", "joueur-eve"])).toEqual([
+      [ALICE, BOB, CAROL, "joueur-dan", "joueur-eve", "sans-partie"],
+    ]);
+  });
+
+  it("un combat déjà réglé par une autre visite ne se retente pas ; une version périmée, si", async () => {
+    const visit = async (late: (real: MemoryWar["settle"], n: number) => MemoryWar["settle"]) => {
+      const { war, time, deps, bob0 } = await world();
+      await accepted(deps, ALICE, 1, raidOn(bob0, 60));
+      time.now = lastFight(war) + 1000;
+      let settles = 0;
+      const settle: MemoryWar["settle"] = (settlement) => {
+        settles += 1;
+        return late(war.settle, settles)(settlement);
+      };
+      await handleState({ ...deps, war: { ...war, settle } }, ALICE);
+      return { settles, status: war.attacks()[0]?.status };
+    };
+    const other = await visit((real) => async (settlement) => {
+      await real(settlement);
+      return false;
+    });
+    expect(other).toEqual({ settles: 1, status: "resolved" });
+    const stale = await visit((real, n) => (n === 1 ? () => Promise.resolve(false) : real));
+    expect(stale).toEqual({ settles: 2, status: "resolved" });
+  });
+});
+
 describe("une attaque menée par un héros de mouvement garde des instants entiers (B-20)", () => {
   const led = (state: PlayerState): PlayerState => ({
     ...state,
@@ -576,7 +715,7 @@ describe("une attaque menée par un héros de mouvement garde des instants entie
 
   async function aliceAttacks(refuseRaid: boolean) {
     const played = await world(SEASON, null, { alice: led, bob: AS_BORN });
-    const closed = { ...played.war, syncRaid: () => Promise.reject(new Error("bigint")) };
+    const closed = { ...played.war, syncRaids: () => Promise.reject(new Error("bigint")) };
     const sent = await handleOrder(
       { ...played.deps, war: refuseRaid ? closed : played.war },
       ALICE,
@@ -603,10 +742,10 @@ describe("une attaque menée par un héros de mouvement garde des instants entie
     time.now = record.resolveAt + 1000;
     expect((await handleState(deps, BOB)).status).toBe("done");
     expect(war.attacks()[0]?.status).toBe("resolved");
-    time.now = ((await stateOf(repo, ALICE)).raid?.returnsAt ?? 0) + 1000;
+    time.now = (firstSortie(await stateOf(repo, ALICE), "raid")?.returnsAt ?? 0) + 1000;
     const back = await handleState(deps, ALICE);
     if (back.status !== "done") throw new Error("état attendu");
-    expect(back.state.raid).toBeNull();
+    expect(back.state.sorties).toEqual([]);
     expect(back.state.reports[0]?.kind).toBe("raid");
   }
 
@@ -672,7 +811,7 @@ describe("la partie illisible d'un autre ne bloque pas un joueur sain (B-31)", (
     expect(after.spies).toBe(before.spies);
     expect(after.energy).toBe(before.energy);
     expect(after.troops).toEqual(before.troops);
-    expect(after.raid).toBeNull();
+    expect(after.sorties).toEqual([]);
     expect(after.duels).toEqual(before.duels);
     expect(after.spiedUntil).toEqual(before.spiedUntil);
     expect(war.attacks()).toEqual([]);

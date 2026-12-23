@@ -19,6 +19,7 @@ import {
 import type { EvolutionId, PigmentId, TroopId, TutorialId, UndoTarget } from "@o27/data";
 import { PATH_TROOPS } from "./paths";
 import { readTrainingQueue, writeTrainingQueue } from "./save-births";
+import { readCounts } from "./save-guards";
 import { readIncoming, writeIncoming } from "./save-incoming";
 import { readPresenceOrganelles } from "./save-organelles";
 import { readHeroes, writeHeroes } from "./save-heroes";
@@ -279,17 +280,6 @@ function pickCounts<K extends string>(
   return Object.fromEntries(keys.map((key) => [key, from[key]])) as Record<K, number>;
 }
 
-function readCountsOf<K extends string>(keys: readonly K[], value: unknown): Record<K, number> {
-  if (!isRecord(value)) throw new TypeError("sauvegarde invalide : présence");
-  return Object.fromEntries(
-    keys.map((key) => {
-      const amount = value[key];
-      if (!isCount(amount)) throw new TypeError("sauvegarde invalide : présence");
-      return [key, amount];
-    }),
-  ) as Record<K, number>;
-}
-
 /** Avant la version 21 de l'état, le joueur n'a jamais été vu : aucun cliché. */
 function readPresence(raw: Readonly<Record<string, unknown>>): Presence | null {
   const version = typeof raw.version === "number" ? raw.version : 0;
@@ -301,7 +291,7 @@ function readPresence(raw: Readonly<Record<string, unknown>>): Presence | null {
   }
   return {
     at: value.at,
-    resources: readCountsOf(RESOURCE_IDS, value.resources),
+    resources: readCounts(RESOURCE_IDS, value.resources, [], "présence"),
     organelles: readPresenceOrganelles(value.organelles, version, isCount(raw.tier) ? raw.tier : 0),
     tier: value.tier,
   };

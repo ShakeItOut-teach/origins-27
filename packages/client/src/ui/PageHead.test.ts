@@ -35,7 +35,7 @@ function tabPage(place: Place): string {
       waiting: {},
       onRubric: () => undefined,
       community: null,
-      feeds: { news: nothing, politics: nothing, chat: nothing },
+      feeds: { news: nothing, chat: nothing },
       incoming: nothing,
       onOrder: () => true,
       send: () => ({ ok: false as const, error: "locked" as const }),

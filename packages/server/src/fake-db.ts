@@ -64,20 +64,27 @@ export function createFakeDb(): FakeDb {
   const answers = new Map<string, Answer>([["prendre_jeton", createRateWindows()]]);
   const rows = new Map<string, Row>();
 
+  const read = (table: string, steps: unknown[], filters: Record<string, unknown>) => {
+    calls.push({ kind: "from", name: table, args: steps });
+    const row = rows.get(table);
+    if (row === undefined) throw new Error(`table inattendue : ${table}`);
+    return lazy(() => row(filters));
+  };
+
   const query = (table: string, steps: unknown[], filters: Record<string, unknown>): DbQuery => ({
+    then: (resolve, reject) => read(table, steps, filters).then(resolve, reject),
     eq: (column, value) => {
       filters[column] = value;
       return query(table, [...steps, ["eq", column, value]], filters);
     },
+    in: (column, values) => {
+      filters[column] = values;
+      return query(table, [...steps, ["in", column, values]], filters);
+    },
     lte: (column, value) => query(table, [...steps, ["lte", column, value]], filters),
     order: (column, options) => query(table, [...steps, ["order", column, options]], filters),
     limit: (count) => query(table, [...steps, ["limit", count]], filters),
-    maybeSingle: () => {
-      calls.push({ kind: "from", name: table, args: steps });
-      const row = rows.get(table);
-      if (row === undefined) throw new Error(`table inattendue : ${table}`);
-      return lazy(() => row(filters));
-    },
+    maybeSingle: () => read(table, steps, filters),
   });
 
   return {

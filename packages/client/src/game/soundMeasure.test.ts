@@ -1,6 +1,7 @@
 import { SOUND_DEFAULTS, SOUND_EARLY_CUT_MS, SOUND_GESTURES } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { SOUND_GESTURE_NAMES, changeGestures, openingGestures, volumeStep } from "./soundMeasure";
+import { gestureLabel } from "./gesture-stats";
+import { changeGestures, openingGestures, volumeStep } from "./soundMeasure";
 import { translate } from "./text";
 
 describe("les mesures du son (règle C-17)", () => {
@@ -37,7 +38,8 @@ describe("les mesures du son (règle C-17)", () => {
 
   it("chaque mesure a un nom lisible, en français et en anglais", () => {
     for (const gesture of SOUND_GESTURES) {
-      const key = SOUND_GESTURE_NAMES[gesture];
+      const key = gestureLabel(gesture);
+      if (key === null) throw new Error("nom attendu");
       expect(translate("fr", key)).not.toBe(key);
       expect(translate("en", key)).not.toBe(key);
     }

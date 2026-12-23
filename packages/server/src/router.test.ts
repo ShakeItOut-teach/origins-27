@@ -106,7 +106,7 @@ describe("/etat", () => {
       "purger_signalements",
     ]);
     expect(t.db.argsOf("attaques_dues")).toEqual([
-      { p_saison: 1, p_maintenant: NOW, p_joueur: "joueur-1", p_limite: 3 },
+      { p_saison: 1, p_maintenant: NOW, p_joueur: "joueur-1", p_limite: 10 },
     ]);
     // La place est prise pour ce joueur, dans un monde de la taille écrite dans data ; puis la
     // foule lue est celle de son monde, bornée.

@@ -41,6 +41,7 @@ function HeroesHome(
     readonly onOpen: (count: number) => void;
     readonly onClaim: (index: number) => ChestLoot | null;
     readonly taken: ChestLoot | null;
+    readonly takes: number;
   },
 ) {
   const { state, lang, taken } = props;
@@ -80,6 +81,7 @@ function HeroesHome(
           onOpen={props.onOpen}
           onClaim={props.onClaim}
           taken={taken}
+          takes={props.takes}
         />
       </div>
     </>
@@ -96,6 +98,7 @@ export function HeroesView(props: Props) {
   const [sheet, setSheet] = useState<HeroId | null>(null);
   const [opening, setOpening] = useState<readonly Reveal[] | null>(null);
   const [taken, setTaken] = useState<ChestLoot | null>(null);
+  const [takes, setTakes] = useState(0);
   const openHero = (hero: HeroId): void => {
     noteGesture("heroSheet");
     setSheet(hero);
@@ -109,12 +112,20 @@ export function HeroesView(props: Props) {
     const result = send({ type: "claimQuest", index });
     const loot = result.ok ? lootOf(result.events) : null;
     setTaken(loot);
+    if (loot !== null) setTakes((count) => count + 1);
     return loot;
   };
   return (
     <div className="heroes-view">
       {props.view === "chests" && (
-        <HeroesHome {...props} onOpenHero={openHero} onOpen={open} onClaim={claim} taken={taken} />
+        <HeroesHome
+          {...props}
+          onOpenHero={openHero}
+          onOpen={open}
+          onClaim={claim}
+          taken={taken}
+          takes={takes}
+        />
       )}
       {props.view === "collection" && (
         <HeroCollection

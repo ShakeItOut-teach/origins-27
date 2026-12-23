@@ -8,6 +8,7 @@ export const FOCUSABLE = [
   "input:not([disabled])",
   "select:not([disabled])",
   "textarea:not([disabled])",
+  "summary",
   "[tabindex]",
 ]
   .map((selector) => `${selector}:not([tabindex="-1"])`)
@@ -50,6 +51,14 @@ function browserMovesOn(panel: HTMLElement, from: Element | null, backwards: boo
   return focusablesIn([panel]).some(
     (element) => (from.compareDocumentPosition(element) & side) !== 0,
   );
+}
+
+export function keepFocus(
+  panel: HTMLElement,
+  page: Pick<Document, "activeElement" | "body">,
+): void {
+  const { activeElement, body } = page;
+  if (activeElement === null || activeElement === body) panel.focus({ preventScroll: true });
 }
 
 /** Ce qu'un dialogue ouvert tient : ses éléments, ce qui le ferme, la page où il écoute. */

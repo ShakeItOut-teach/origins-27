@@ -15,12 +15,17 @@ const KNOW = "[data-tuto-know]";
 export const WINDOW_SELECTOR = `${SHEET}, .loss, ${KNOW}`;
 
 export function pageCovered(page: Pick<Document, "querySelector" | "hidden">): boolean {
-  return page.hidden || page.querySelector(`${SHEET}, ${KNOW}, .strike`) !== null;
+  return page.hidden || panelOpen(page) || page.querySelector(`${KNOW}, .strike`) !== null;
 }
 
-/** Vrai si une fenêtre, une fiche ou un bandeau est ouvert sous `root`. */
 export function screenBusy(root: Pick<ParentNode, "querySelector">): boolean {
-  return root.querySelector(WINDOW_SELECTOR) !== null;
+  return panelOpen(root) || root.querySelector(WINDOW_SELECTOR) !== null;
+}
+
+const PANEL_SELECTOR = `${SHEET}, [role="dialog"], [role="alertdialog"], [role="menu"], [data-sheet-wait]`;
+
+export function panelOpen(root: Pick<ParentNode, "querySelector">): boolean {
+  return root.querySelector(PANEL_SELECTOR) !== null;
 }
 
 /**

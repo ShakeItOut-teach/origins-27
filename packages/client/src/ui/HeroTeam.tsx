@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { HERO_SLOTS } from "@o27/data";
 import type { HeroId, HeroSlot, TextKey } from "@o27/data";
 import { amberFact, collectionFact, levelFact, placeBonusFact, slotFact } from "../game/heroFacts";
+import { awayFact } from "../game/heroAway";
 import { collectionCount, hasHeroFor, heroName } from "../game/heroView";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -61,6 +62,7 @@ function Place({
     );
   }
   const bonus = placeBonusFact(lang, state, slot);
+  const away = awayFact(lang, state, hero);
   return (
     <button
       type="button"
@@ -78,6 +80,7 @@ function Place({
         <HeroStars stars={owned.stars} lang={lang} />
       </span>
       {bonus !== null && <FactView fact={bonus} className="hero-bonus" />}
+      {away !== null && <FactView fact={away} testId={`hero-away-${slot}`} />}
     </button>
   );
 }

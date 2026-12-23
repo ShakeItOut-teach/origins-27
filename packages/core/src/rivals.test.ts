@@ -35,6 +35,8 @@ import {
 } from "./index";
 import { spyOn } from "./spy";
 import type { GameEvent, OrderErrorCode, PlayerState, Rival } from "./index";
+import { firstSortie, sortieTarget } from "./sorties";
+import { withSingleSorties } from "./save-former.fixture";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -306,21 +308,24 @@ describe("attaquer un rival", () => {
     const sent = ok(start, raid(target, party({ [strong]: 10 })), T0);
     expect(sent.energy).toBe(start.energy - offer.energy);
     expect(sent.troops[strong]).toBe(2);
-    expect(sent.raid).toMatchObject({ rival: target.id, power: offer.guard, outcome: null });
-    expect(sent.raid?.returnsAt).toBe(T0 + offer.durationMs);
+    expect(firstSortie(sent, "raid")).toMatchObject({
+      rival: target.id,
+      power: offer.guard,
+      outcome: null,
+    });
+    expect(firstSortie(sent, "raid")?.returnsAt).toBe(T0 + offer.durationMs);
   });
 
-  it("chasse et attaque ne partent pas ensemble : ce sont les mêmes cellules", () => {
+  it("chasse et attaque partent ensemble, jamais avec les mêmes cellules (ADR 0161)", () => {
     const [prey] = visiblePrey(WORLD.worldSeed, WORLD.slot);
     if (prey === undefined) throw new Error("proie attendue");
     const start = atTier5({ hunter: 6 });
     const hunting = ok(start, { type: "sendHunt", prey: prey.id, party: party({ hunter: 3 }) }, T0);
-    expect(refusal(hunting, raid(target, party({ hunter: 3 })), T0 + 1)).toBe("busy");
-    const raiding = ok(start, raid(target, party({ hunter: 3 })), T0);
-    expect(
-      refusal(raiding, { type: "sendHunt", prey: prey.id, party: party({ hunter: 3 }) }, T0 + 1),
-    ).toBe("busy");
-    expect(troopsOwned(raiding)).toBe(6);
+    expect(refusal(hunting, raid(target, party({ hunter: 4 })), T0 + 1)).toBe("noTroops");
+    const both = ok(hunting, raid(target, party({ hunter: 3 })), T0 + 1);
+    expect(both.sorties.map((sortie) => sortie.type)).toEqual(["hunt", "raid"]);
+    expect(both.troops.hunter).toBe(0);
+    expect(troopsOwned(both)).toBe(6);
   });
 
   it("refuse : groupe vide, cellules qu'on n'a pas, rival inconnu, pas d'énergie", () => {
@@ -343,9 +348,9 @@ describe("attaquer un rival", () => {
         T0,
       );
       const done = struck
-        ? ok(sent, { type: "strikeRaid" }, sent.raid?.arrivesAt ?? T0)
-        : advance(sent, sent.raid?.resolveAt ?? T0).state;
-      return done.raid?.outcome?.won;
+        ? ok(sent, { type: "strikeRaid" }, firstSortie(sent, "raid")?.arrivesAt ?? T0)
+        : advance(sent, firstSortie(sent, "raid")?.resolveAt ?? T0).state;
+      return firstSortie(done, "raid")?.outcome?.won;
     };
     let turned = 0;
     for (let count = 1; count <= 40; count++) {
@@ -384,7 +389,7 @@ describe("attaquer un rival", () => {
 
   it("on ne touche qu'une fois, pendant le combat ; on ne rappelle qu'avant", () => {
     const sent = ok(atTier5({ [strong]: 6 }), raid(target, party({ [strong]: 6 })), T0);
-    const arrives = sent.raid?.arrivesAt ?? T0;
+    const arrives = firstSortie(sent, "raid")?.arrivesAt ?? T0;
     expect(refusal(sent, { type: "strikeRaid" }, arrives - 1)).toBe("notFighting");
     const struck = ok(sent, { type: "strikeRaid" }, arrives);
     expect(refusal(struck, { type: "strikeRaid" }, arrives + 1)).toBe("tooLate");
@@ -399,7 +404,7 @@ describe("attaquer un rival", () => {
     const called = ok(sent, { type: "cancelRaid" }, T0 + 20_000);
     expect(called.energy).toBe(start.energy);
     const home = advance(called, T0 + 60_000).state;
-    expect(home.raid).toBeNull();
+    expect(firstSortie(home, "raid")).toBeNull();
     expect(home.troops[strong]).toBe(6);
     expect(home.counters.rivalFights).toBe(0);
   });
@@ -424,13 +429,14 @@ describe("attaquer un rival", () => {
       };
       const offer = raidOffer(empty, target, T0);
       const sent = ok(empty, raid(target, party({ [strong]: 14 })), T0);
-      const struck = ok(sent, { type: "strikeRaid" }, sent.raid?.arrivesAt ?? T0);
-      if (struck.raid?.outcome?.won !== true) continue;
+      const struck = ok(sent, { type: "strikeRaid" }, firstSortie(sent, "raid")?.arrivesAt ?? T0);
+      const outcome = firstSortie(struck, "raid")?.outcome;
+      if (outcome?.won !== true) continue;
       checked += 1;
-      const losses = partySize(struck.raid.outcome.losses);
+      const losses = partySize(outcome.losses);
       const back = advance(struck, T0 + offer.durationMs);
       const home = back.state;
-      expect(home.raid).toBeNull();
+      expect(firstSortie(home, "raid")).toBeNull();
       expect(home.troops[strong]).toBe(14 - losses);
       expect(home.counters.rivalFights).toBe(1);
       const carried = home.resources.sugar + 2 * home.resources.bricks;
@@ -733,10 +739,11 @@ describe("garanties du moteur avec les rivaux", () => {
           check(step, state.resources.proteins >= 0, "protéines : jamais négatif");
           check(step, state.energy >= 0, "énergie : jamais négative");
           check(step, state.nextRaidAt !== null && state.nextRaidAt > now, "une attaque à venir");
+          check(step, state.sorties.length <= BALANCE.sorties.places, "jamais plus de places");
           check(
             step,
-            state.hunt === null || state.raid === null,
-            "jamais chasse et attaque à la fois",
+            new Set(state.sorties.map(sortieTarget)).size === state.sorties.length,
+            "jamais deux sorties vers la même cible",
           );
         });
         expect(broken).toEqual([]);
@@ -776,7 +783,7 @@ describe("garanties du moteur avec les rivaux", () => {
     const target = rival();
     const spied = ok(atTier5({ hunter: 6 }), { type: "spyRival", rival: target.id }, T0);
     const sent = ok(spied, raid(target, party({ hunter: 6 })), T0);
-    const fought = advance(sent, sent.raid?.resolveAt ?? T0).state;
+    const fought = advance(sent, firstSortie(sent, "raid")?.resolveAt ?? T0).state;
     for (const state of [spied, sent, fought]) {
       expect(deserializeState(serializeState(state))).toEqual(state);
     }
@@ -786,14 +793,16 @@ describe("garanties du moteur avec les rivaux", () => {
     const current = JSON.parse(serializeState(atTier5({ hunter: 3 }))) as Record<string, unknown>;
     const gone = ["raid", "spiedUntil", "shieldUntil", "nextRaidAt"];
     const organelles = { ...(current.organelles as Record<string, number>) };
-    const old = Object.fromEntries(Object.entries(current).filter(([key]) => !gone.includes(key)));
+    const old = Object.fromEntries(
+      Object.entries(withSingleSorties(current)).filter(([key]) => !gone.includes(key)),
+    );
     const text = JSON.stringify({
       ...old,
       version: 4,
       organelles: Object.fromEntries(Object.entries(organelles).filter(([key]) => key !== "wall")),
     });
     const back = deserializeState(text);
-    expect(back.version).toBe(33);
+    expect(back.version).toBe(34);
     expect(back.organelles.wall).toBe(0);
     expect(back.nextRaidAt).toBeNull();
     expect(back.troops.hunter).toBe(3);

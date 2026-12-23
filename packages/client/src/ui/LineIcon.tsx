@@ -49,11 +49,10 @@ const PATHS = {
     "M12 11v6M9 14h6",
   ],
   next: ["M9 5l7 7-7 7"],
-  fold: ["M5 9l7 7 7-7"],
+  unfold: ["M5 9l7 7 7-7"],
   // « Puis », « devient » dans un fait : la hampe et sa pointe (le chevron seul dit « aller », G-04).
   then: ["M4 12h15M14 7l5 5-5 5"],
   previous: ["M15 5l-7 7 7 7"],
-  // Le détail chiffré d'un récit : un tableau (ADR 0144).
   table: ["M4 5h16v14H4zM4 10h16M4 14.5h16M10 10v9"],
   // Refaire le même envoi : la flèche qui revient sur elle-même.
   again: ["M19 12a7 7 0 1 1-2.05-4.95", "M19 4.5V8h-3.5"],
@@ -79,19 +78,14 @@ const PATHS = {
   key: [ring(7, 12, 3.5), "M10.5 12H21M17.5 12v3.5M20.5 12v2.5"],
   strike: [ring(11, 13, 7), "M18.5 3.5v4M16.5 5.5h4"],
   ally: [ring(9, 12, 5.5), ring(15, 12, 5.5)],
-  share: [ring(12, 12, 8.5), "M12 3.5V12l6 6"],
+  strong: [ring(12, 12, 8.5), "M8 12l4-4 4 4M8 16.5l4-4 4 4"],
   weakened: ["M3.5 7l6 6 4-4 7 7", "M20.5 11v5h-5"],
   harvest: ["M12 3.5v10M8 9.5l4 4 4-4", "M4 14.5v5h16v-5"],
   famine: ["M3.5 11h17a8.5 8.5 0 0 1-17 0z"],
   turnback: ["M9 20.5V10a4.5 4.5 0 0 1 9 0v4.5", "M14.5 11.5L18 15l3.5-3.5"],
-  // Les quatre images d'un récit : l'approche, le choc, le retour, l'après (la clé : `key`).
   approach: ["M4 19.5C6 12 11 7.5 19 6.5", "M15.5 3.5L19 6.5l-3 3.5"],
   clash: ["M2.5 12H10M6.5 8.5L10 12l-3.5 3.5", "M21.5 12H14M17.5 8.5L14 12l3.5 3.5"],
   homeward: [ring(16.5, 12, 4.5), "M2.5 12H10M6.5 8.5L10 12l-3.5 3.5"],
-  after: [
-    "M7 3.5h10M7 20.5h10",
-    "M8 3.5c0 4.5 8 4.5 8 8.5s-8 4-8 8.5M16 3.5c0 4.5-8 4.5-8 8.5s8 4 8 8.5",
-  ],
   power: ["M12 3l2.6 5.8 6.4.6-4.8 4.3 1.4 6.3L12 16.8 6.4 20l1.4-6.3L3 9.4l6.4-.6z"],
   // La carte (ADR 0143) : revenir à soi, remonter, le trajet, la garde, ajouter.
   rise: ["M5 4h14M12 20V8M7 13l5-5 5 5"],
@@ -174,6 +168,9 @@ const PATHS = {
   warning: [ring(12, 12, 8.5), "M12 7.5v5.5M12 16.2v.3"],
   // Une étoile d'un héros, à quatre branches (la puissance en a cinq) : pleine si elle est gagnée.
   star: ["M12 3l2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3z"],
+  rating: [
+    "M12 2.4l1.9 6.4 6.4-1.6-4.6 4.8 4.6 4.8-6.4-1.6L12 21.6l-1.9-6.4-6.4 1.6L8.3 12 3.7 7.2l6.4 1.6z",
+  ],
   // Les cellules d'un héros, qui le forment (pas les cellules filles, `cells`).
   heroCells: [
     "M8 6a3 3 0 1 1 0 6a3 3 0 1 1 0-6M15.5 5.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5M12 12.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7",
@@ -210,11 +207,7 @@ const PATHS = {
 
 export type LineIconName = keyof typeof PATHS;
 
-/**
- * Une icône au trait, cachée aux lecteurs d'écran : le bouton qui la porte dit son nom. `filled` :
- * une étoile gagnée, pleine ; une étoile à gagner reste au trait (la forme le dit, pas seulement la
- * couleur).
- */
+/** Une icône au trait, cachée aux lecteurs d'écran : le bouton qui la porte dit son nom. */
 export function LineIcon(props: {
   readonly name: LineIconName;
   readonly size?: 20 | 24;

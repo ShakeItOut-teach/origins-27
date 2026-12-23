@@ -1,6 +1,16 @@
-import { cellDistance, createPlayer, DAY_MS, gatherOffer, partyOf, raidOffer } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import {
+  advance,
+  cellDistance,
+  createPlayer,
+  DAY_MS,
+  gatherOffer,
+  partyOf,
+  raidOffer,
+} from "@o27/core";
+import type { Hunt, PlayerState } from "@o27/core";
 import { TROOP_IDS } from "@o27/data";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import {
   cutShown,
@@ -11,9 +21,11 @@ import {
   targetName,
   worldArt,
 } from "./cutTargets";
+import { CutSheets } from "../ui/CutSheets";
 import { toCell, apart } from "./cutLayout";
 import { cutScene, targetAt } from "./cutScene";
 import { cutTrips } from "./cutTrips";
+import { sent } from "./sorties.fixture";
 
 // Les vraies offres du moteur, comptées : une fiche ne calcule que la sienne (F-16).
 vi.mock(import("@o27/core"), async (original) => {
@@ -119,6 +131,67 @@ describe("les cibles de la coupe", () => {
     expect(vi.mocked(gatherOffer)).toHaveBeenCalledTimes(1);
   });
 
+  it("la cible d'une marche reste sur la coupe jusqu'au retour : gisement vidé, gisement expiré, prédateur parti", () => {
+    const targets = cutTargets(ocean, WORLD, ALL_LIMITS);
+    const vein = targets.find((target) => target.kind === "deposit");
+    const prowler = targets.find((target) => target.kind === "predator");
+    if (vein?.kind !== "deposit" || prowler === undefined) throw new Error("cibles attendues");
+    const ready = { ...ocean, energy: 20, troops: partyOf({ hunter: 9 }) };
+    const away = sent(
+      ready,
+      { type: "gather", deposit: vein.id },
+      { type: "huntPredator", predator: prowler.id, party: partyOf({ hunter: 9 }) },
+    );
+    const placed = (state: PlayerState): string[] =>
+      cutScene(state, WORLD).placed.map((entry) => entry.target.id);
+    const emptied = { ...away, taken: { [vein.id]: vein.deposit.total } };
+    const returnsAt = ocean.now + 4 * DAY_MS;
+    const slow = emptied.sorties.map((sortie) => ({ ...sortie, returnsAt }));
+    const expired = { ...emptied, now: ocean.now + 3 * DAY_MS, sorties: slow };
+    for (const state of [away, emptied, expired]) {
+      expect(placed(state)).toEqual(expect.arrayContaining([vein.id, prowler.id]));
+    }
+    const back = placed({ ...expired, sorties: [] });
+    expect(back).not.toContain(vein.id);
+    expect(back).not.toContain(prowler.id);
+    expect(targetById({ ...expired, sorties: [] }, WORLD, vein.id)).toBeUndefined();
+    expect(targetById(expired, DROP, prowler.id)).toBeUndefined();
+  });
+
+  it("la fiche des marches ne recalcule aucune offre d'une cible déjà sur la coupe (F-16)", () => {
+    const party = partyOf({ hunter: 9 });
+    const ready = advance({ ...ocean, energy: 20, troops: party }, ocean.now).state;
+    const near = cutTargets(ready, WORLD, CUT_LIMITS);
+    const deposit = near.find((target) => target.kind === "deposit");
+    const rival = near.find((target) => target.kind === "rival" && target.side !== "ally");
+    if (deposit === undefined || rival === undefined) throw new Error("cibles attendues");
+    const state = sent(
+      ready,
+      { type: "gather", deposit: deposit.id },
+      { type: "sendRaid", rival: rival.id, party },
+    );
+    const { placed } = cutScene(state, WORLD);
+    vi.mocked(raidOffer).mockClear();
+    vi.mocked(gatherOffer).mockClear();
+    const html = renderToStaticMarkup(
+      createElement(CutSheets, {
+        state,
+        lang: "fr",
+        showPrey: true,
+        showWorld: true,
+        showPredators: true,
+        open: { type: "marches" },
+        shown: (id) => placed.find((entry) => entry.target.id === id)?.target ?? null,
+        onOpen: () => undefined,
+        onOrder: () => true,
+        onOpenStore: () => undefined,
+      }),
+    );
+    expect(html.match(/data-testid="march-row"/g)).toHaveLength(2);
+    expect(vi.mocked(raidOffer)).not.toHaveBeenCalled();
+    expect(vi.mocked(gatherOffer)).not.toHaveBeenCalled();
+  });
+
   it("une case demandée par un rapport retrouve le rival qui s'y trouve, et rien ailleurs", () => {
     const placed = cutScene(ocean, WORLD).placed;
     const rival = placed.map((entry) => entry.target).find((target) => target.kind === "rival");
@@ -139,7 +212,8 @@ describe("les sorties sur la coupe", () => {
     const party = partyOf();
     for (const id of TROOP_IDS) party[id] = 2;
     const now = ocean.now;
-    const hunt = {
+    const hunt: Hunt = {
+      type: "hunt",
       prey: prey.id,
       kind: prey.prey.kind,
       power: 1,
@@ -154,12 +228,14 @@ describe("les sorties sur la coupe", () => {
       outcome: null,
       cancelled: false,
     };
-    const at = (time: number) => cutTrips({ ...ocean, now: time, hunt })[0];
+    const done: Hunt = { ...hunt, outcome: { won: true, struck: true, losses: partyOf() } };
+    const at = (time: number) =>
+      cutTrips({ ...ocean, now: time, sorties: [time < hunt.resolveAt ? hunt : done] })[0];
     expect(at(now)).toMatchObject({ kind: "hunt", target: prey.id, phase: "out", leftMs: 60_000 });
     expect(at(now)?.troops.length).toBeLessThanOrEqual(3);
     expect(at(now + 70_000)).toMatchObject({ phase: "fight", leftMs: 0 });
     expect(at(now + 120_000)).toMatchObject({ phase: "back", leftMs: 60_000 });
-    expect(cutTrips({ ...ocean, now: now + 200_000, hunt })).toEqual([]);
+    expect(cutTrips({ ...ocean, now: now + 200_000, sorties: [done] })).toEqual([]);
     const reach = [now - 30_000, now, now + 30_000].map((time) => at(time)?.reach ?? -1);
     expect(reach).toEqual([...reach].sort((a, b) => a - b));
   });

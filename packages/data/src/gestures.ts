@@ -29,8 +29,6 @@ import { UPDATE_GESTURES } from "./updates";
  * d'une icône sans texte lu en gardant le doigt dessus (ADR 0089). `barThrough` : un toucher qui
  * traverse la barre des compteurs pour atteindre la cellule, la goutte ou l'océan (ADR 0091).
  * `resourceSheet` : la fiche d'une ressource ouverte en touchant son compteur (ADR 0098).
- * `storyRead`, `storyEnd`, `storyDetail` : un récit ouvert, lu jusqu’à sa dernière image, son
- * détail chiffré déplié (ADR 0144).
  * `foldHelp…` : une aide repliée derrière un « ? » ouverte, sur l'onglet Évoluer (ADR 0097),
  * une par aide, pour savoir quelles règles restent obscures : `foldHelpCell` (la règle du
  * Noyau, évolutions de la cellule), `foldHelpGenes` (la mutation, gènes avant les familles),
@@ -83,8 +81,7 @@ import { UPDATE_GESTURES } from "./updates";
  * la fiche d'un organite ; `legendEvents`, celle de la liste des événements ;
  * `legendDrills`, celle des pouvoirs militaires ; `legendAlliance`, celle de l'entraide de l'alliance ; `legendHeader`, celle de l'en-tête, dans l'aide ;
  * `legendRail`, celle des alertes et des événements ; `legendApex`, celle de la sortie des eaux ;
- * `legendArrival`, celle de l'arrivée ; `legendBattle`, celle de la fiche d'un combat ;
- * `legendReports`, celle de la liste des Récits ; `legendStory`, celle de la liseuse d'un récit ;
+ * `legendArrival`, celle de l'arrivée ; `legendReports`, celle de la liste des Récits ;
  * `legendMap`, celle de la Carte ; `legendForecast`, celle de la prévision d'un combat (fiche d'une
  * proie, d'un rival, du Léviathan).
  * `eventSheet` : la fiche d'un événement ouverte d'un toucher dans la liste des événements, le
@@ -218,6 +215,7 @@ export const GESTURES = [
   "forecastAdd",
   "forecastSpy",
   "cutPickCell",
+  "cutMarches",
   // G-60 partout : la légende du « ? » ouverte, écran par écran.
   "legendCell",
   "legendSheet",
@@ -233,6 +231,7 @@ export const GESTURES = [
   "legendStory",
   "legendMap",
   "legendForecast",
+  "legendMarches",
   "eventSheet",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
@@ -245,6 +244,8 @@ export const GESTURES = [
   ...ARRIVAL_GESTURES,
 ] as const;
 export type Gesture = (typeof GESTURES)[number];
+export const SORTIE_GESTURES = ["sortieOne", "sortieTwo", "sortieThree"] as const;
+export type SortieGesture = (typeof SORTIE_GESTURES)[number];
 /**
  * Au plus, pour un geste, entre deux visites : un compte plus grand serait abîmé ou inventé.
  * La base le vérifie aussi (entre 1 et 1000).

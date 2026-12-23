@@ -12,6 +12,7 @@ import {
   serializeState,
 } from "./index";
 import type { GameEvent, PlayerState, Step } from "./index";
+import { withSingleSorties } from "./save-former.fixture";
 
 const SEASON = 1_800_000_000_000;
 const WORLD = { worldSeed: 27, slot: 4 };
@@ -163,10 +164,20 @@ function withoutFoeAt(value: unknown): string {
   return JSON.stringify(value, (key, entry: unknown) => {
     if (key === "foeAt") return undefined;
     if (typeof entry !== "object" || entry === null) return entry;
+    if ("type" in entry && String(entry.type).startsWith("leviathan"))
+      return without(entry, "battle");
+    if ("kind" in entry && entry.kind === "leviathan") return without(entry, "battle");
     if ("key" in entry && entry.key === "wall") return without(entry, "level");
-    if ("lines" in entry && "total" in entry) return without(entry, "hero");
+    if ("lines" in entry && "total" in entry)
+      return { ...without(entry, "hero"), lines: withoutRoundedBonus(entry.lines) };
     return entry;
   });
+}
+
+function withoutRoundedBonus(lines: unknown): unknown {
+  const rounded = (entry: { key: string; value: number }): boolean =>
+    entry.value === 0 && ["attackBonus", "defenseBonus"].includes(entry.key);
+  return (lines as { key: string; value: number }[]).filter((entry) => !rounded(entry));
 }
 
 /**
@@ -191,7 +202,7 @@ function withoutFoeAt(value: unknown): string {
  * L’empreinte reste ainsi comparable à celle d’avant.
  */
 function asVersion11(state: PlayerState): string {
-  const parsed = JSON.parse(serializeState(state)) as Record<string, unknown>;
+  const parsed = withSingleSorties(JSON.parse(serializeState(state)) as Record<string, unknown>);
   // L'attaque annoncée (version 23) n'existait pas dans la version 11.
   delete parsed.incoming;
   // Le rang des cellules filles (version 26) non plus.
@@ -201,7 +212,7 @@ function asVersion11(state: PlayerState): string {
   delete parsed.heroes;
   const { version, place, move, undo, ...rest } = parsed;
   const organelles = rest.organelles;
-  if (version !== 33) throw new Error("une autre version");
+  if (version !== 34) throw new Error("une autre version");
   if (typeof organelles !== "object" || organelles === null) throw new Error("sans organites");
   const { plasmid, reticulum, symbiosome, junctions, ...older } = organelles as Record<
     string,

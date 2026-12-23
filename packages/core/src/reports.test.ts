@@ -22,7 +22,10 @@ import {
 } from "./index";
 import type { Battle, OrderErrorCode, PlayerState, Report, ZoneEvent } from "./index";
 import { cellTroubles } from "./events";
+import { partySize } from "./hunt";
+import { defensePower, reinforcements } from "./rivals";
 import { trackReports } from "./reports";
+import { firstSortie } from "./sorties";
 
 const HOUR = 3_600_000;
 /** Une défense repoussée, détaillée : une cellule et la membrane contre une attaque de 1. */
@@ -116,8 +119,8 @@ describe("l'accélérateur", () => {
     const state = player({ troops: partyOf({ toxic: 600 }) }, at, slot);
     expect(state.boosts).toBe(0);
     const sent = ok(state, { type: "huntLeviathan", event: event.id, party: state.troops }, at);
-    const fought = ok(sent, { type: "strikeHunt" }, sent.hunt?.arrivesAt ?? 0);
-    const back = advance(fought, fought.hunt?.returnsAt ?? 0);
+    const fought = ok(sent, { type: "strikeHunt" }, firstSortie(sent, "hunt")?.arrivesAt ?? 0);
+    const back = advance(fought, firstSortie(fought, "hunt")?.returnsAt ?? 0);
     // Il attend dans le coffre du Léviathan : on l'a quand on ouvre le coffre.
     expect(back.state.boosts).toBe(0);
     expect(back.state.chests[0]).toMatchObject({
@@ -216,10 +219,10 @@ describe("le journal des rapports", () => {
     if (deposit === undefined) throw new Error("gisement attendu");
     const sent = ok(state, { type: "gather", deposit: deposit.id });
     expect(sent.reports).toEqual([]);
-    const back = advance(sent, sent.expedition?.returnsAt ?? 0).state;
+    const back = advance(sent, firstSortie(sent, "expedition")?.returnsAt ?? 0).state;
     const [report] = back.reports;
     expect(report).toMatchObject({
-      at: sent.expedition?.returnsAt,
+      at: firstSortie(sent, "expedition")?.returnsAt,
       kind: "harvest",
       won: true,
       who: deposit.id,
@@ -231,7 +234,9 @@ describe("le journal des rapports", () => {
     expect(deserializeState(serializeState(back))).toEqual(back);
     // Une récolte rappelée ne se raconte pas.
     const called = ok(sent, { type: "cancelExpedition" }, sent.now + 1000);
-    expect(advance(called, called.expedition?.returnsAt ?? 0).state.reports).toEqual([]);
+    expect(
+      advance(called, firstSortie(called, "expedition")?.returnsAt ?? 0).state.reports,
+    ).toEqual([]);
   });
 
   it("raconte une attaque envoyée, avec son butin et ses pertes", () => {
@@ -239,8 +244,8 @@ describe("le journal des rapports", () => {
     const foe = oceanRivals(state).find((rival) => !isAlly(state, rival));
     if (foe === undefined) throw new Error("rival attendu");
     const sent = ok(state, { type: "sendRaid", rival: foe.id, party: state.troops });
-    const fought = ok(sent, { type: "strikeRaid" }, sent.raid?.arrivesAt ?? 0);
-    const back = advance(fought, fought.raid?.returnsAt ?? 0).state;
+    const fought = ok(sent, { type: "strikeRaid" }, firstSortie(sent, "raid")?.arrivesAt ?? 0);
+    const back = advance(fought, firstSortie(fought, "raid")?.returnsAt ?? 0).state;
     const report = back.reports.find((entry) => entry.kind === "raid");
     expect(report).toMatchObject({ won: true, who: foe.id });
     expect(report?.sugar).toBeGreaterThan(0);
@@ -281,6 +286,24 @@ describe("le journal des rapports", () => {
       won: false,
       who: event.id,
       troops: 2,
+    });
+    const battle = struck.reports[0]?.battle;
+    expect(battle).toMatchObject({ mine: "defender", attackerWon: true });
+    expect(battle?.defender.total).toBe(defensePower(state) + reinforcements(state, first));
+    expect(battle?.defender.troops.reduce((sum, entry) => sum + entry.lost, 0)).toBe(2);
+    expect(partySize(state.troops) - partySize(struck.troops)).toBe(2);
+  });
+
+  it("raconte une frappe repoussée : la défense a tenu, sans aucune perte", () => {
+    const { slot, event } = leviathan();
+    const first = event.startsAt + BALANCE.events.leviathan.strikeHours * HOUR;
+    const state = player({ troops: partyOf({ guardian: 300 }) }, first - 1000, slot);
+    const report = advance(state, first).state.reports[0];
+    expect(report).toMatchObject({ kind: "leviathan", won: true, troops: 0 });
+    expect(report?.battle).toMatchObject({
+      mine: "defender",
+      attackerWon: false,
+      defender: { lossPercent: 0, troops: [{ troop: "guardian", count: 300, lost: 0 }] },
     });
   });
 

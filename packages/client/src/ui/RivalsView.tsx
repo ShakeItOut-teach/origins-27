@@ -1,7 +1,6 @@
 import {
   MICRO,
   attacksToday,
-  awaitsDuel,
   humanTarget,
   versusBlock,
   isAlly,
@@ -19,6 +18,7 @@ import {
   spiesAt,
   spyCapacity,
   spyReveal,
+  sortieAt,
 } from "@o27/core";
 import type { HumanIntel, OrderErrorCode, PlayerState, Rival } from "@o27/core";
 import { BALANCE, RESOURCE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
@@ -26,16 +26,18 @@ import type { Order, TextKey } from "@o27/data";
 import { useContext, useId, useState } from "react";
 import { outOfReach, raidBlocked } from "../game/blocked";
 import { placeLine } from "../game/coords";
-import { fightStatus, guardText, troopList } from "../game/cutText";
+import { guardText, troopList } from "../game/cutText";
 import { SheetLead } from "../game/sheetLead";
 import { rivalFight } from "../game/targetForecast";
 import { weakenedKey } from "../game/rivalGuard";
+import { backTime } from "../game/sortieText";
 import { fillText, formatAmount, formatAway, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { bannerTag } from "../game/banner";
 import { Dialog } from "./Dialog";
 import { GlyphClose } from "./GlyphClose";
 import { EnergyIcon, ResourceIcon, TroopIcon } from "./icons";
+import { MarchNow } from "./MarchNow";
 import { PageHead } from "./PageHead";
 import { RelationMark } from "./RelationMark";
 import { RivalGuard } from "./RivalGuard";
@@ -56,7 +58,6 @@ export function RivalsView({ state, lang, onOrder }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [selected, setSelected] = useState<string | null>(null);
   const rivals = nearRivals(state);
-  const raid = state.raid;
   const open = rivals.find((rival) => rival.id === selected) ?? null;
 
   return (
@@ -67,7 +68,7 @@ export function RivalsView({ state, lang, onOrder }: Props) {
           const offer = raidOffer(state, rival, state.now);
           const spiedFor = (state.spiedUntil[rival.id] ?? 0) - state.now;
           const closedFor = (state.placeReadyAt[rival.id] ?? 0) - state.now;
-          const mine = raid !== null && raid.rival === rival.id ? raid : null;
+          const mine = sortieAt(state, "raid", rival.id);
           const guard = rivalFight(state, rival).guard;
           const shown = guard.known === "none" ? t("label.guardUnknown") : guardText(guard, lang);
           return (
@@ -96,7 +97,7 @@ export function RivalsView({ state, lang, onOrder }: Props) {
                 <RivalGuard human={rival.human} value={shown} lang={lang} />
                 <span className="rival-state">
                   {mine !== null
-                    ? formatDuration(mine.returnsAt - state.now, lang)
+                    ? backTime(mine.returnsAt, state.now, lang)
                     : closedFor > 0
                       ? `${t("state.rivalClosed")} ${formatAway(closedFor, lang)}`
                       : spiedFor > 0
@@ -143,8 +144,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
   const full = rivalStats(rival, seasonDay(state, state.now));
   const [tried, setTried] = useState(false);
   const closedFor = (state.placeReadyAt[rival.id] ?? 0) - state.now;
-  const raid = state.raid;
-  const mine = raid !== null && raid.rival === rival.id ? raid : null;
+  const mine = sortieAt(state, "raid", rival.id);
   const weakness = TROOP_IDS.find((id) => STRONG_AGAINST[id] === rival.kind) ?? "hunter";
   const pick = useParty(state, "rival");
   const { party } = pick;
@@ -168,17 +168,9 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
     target === null ? null : versusText(t, lang, state, target.shield, versusBlock(state, target));
   const blocked = raidBlocked(
     state,
-    { ally, humanBlock, mine: mine !== null, closedFor, energy: offer.energy },
+    { rival: rival.id, ally, humanBlock, closedFor, energy: offer.energy },
     lang,
   );
-
-  const undecided = mine !== null && !mine.cancelled && mine.outcome === null;
-  // Contre un humain, la fenêtre du combat se ferme à l'heure du combat ; puis le serveur joue.
-  const face =
-    undecided &&
-    state.now >= mine.arrivesAt &&
-    (mine.versus === undefined || (state.now < mine.resolveAt && mine.struck !== true));
-  const waiting = mine !== null && awaitsDuel(mine) && state.now >= mine.resolveAt;
 
   return (
     <Dialog
@@ -322,37 +314,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
         ))}
 
       {mine !== null ? (
-        <>
-          <p className="sheet-building" data-testid="rival-status">
-            {waiting
-              ? t("versus.waiting")
-              : fightStatus(lang, face, undecided, mine.returnsAt - state.now)}
-          </p>
-          {face && (
-            <button
-              type="button"
-              className="button button-strike"
-              data-testid="rival-strike"
-              onClick={() => {
-                onOrder({ type: "strikeRaid" });
-              }}
-            >
-              {t("action.strikeRaid")}
-            </button>
-          )}
-          {undecided && !face && state.now < mine.arrivesAt && (
-            <button
-              type="button"
-              className="button button-quiet"
-              data-testid="rival-cancel"
-              onClick={() => {
-                onOrder({ type: "cancelRaid" });
-              }}
-            >
-              {t("action.cancelExpedition")}
-            </button>
-          )}
-        </>
+        <MarchNow {...{ state, lang, onOrder }} sortie={mine} name="rival" />
       ) : (
         <>
           {blocked === null && (

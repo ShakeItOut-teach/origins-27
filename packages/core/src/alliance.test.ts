@@ -37,6 +37,7 @@ import {
 } from "./index";
 import type { OrderErrorCode, PlayerState } from "./index";
 import { allianceDue, pour, techOrder } from "./banners";
+import { withSingleSorties } from "./save-former.fixture";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -490,8 +491,8 @@ describe("alliés et ennemis", () => {
       construction,
       version: 10,
     };
-    const back = deserializeState(JSON.stringify(old));
-    expect(back.version).toBe(33);
+    const back = deserializeState(JSON.stringify(withSingleSorties(old)));
+    expect(back.version).toBe(34);
     expect(back.alliance).toBeNull();
     expect(back.daily).toEqual({ day: 0, wins: 0, losses: 0 });
     expect(back.construction?.helped).toBe(false);

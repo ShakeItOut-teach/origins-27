@@ -111,7 +111,13 @@ export type GameEvent =
       readonly place: string;
       readonly returnsAt: number;
     }
-  | { readonly type: "expeditionCancelled"; readonly at: number; readonly returnsAt: number }
+  | {
+      readonly type: "expeditionCancelled";
+      readonly at: number;
+      readonly place?: string;
+      readonly drawn?: number;
+      readonly returnsAt: number;
+    }
   | {
       readonly type: "expeditionReturned";
       readonly at: number;
@@ -139,10 +145,16 @@ export type GameEvent =
       readonly arrivesAt: number;
       readonly returnsAt: number;
     }
-  | { readonly type: "huntCancelled"; readonly at: number; readonly returnsAt: number }
+  | {
+      readonly type: "huntCancelled";
+      readonly at: number;
+      readonly prey?: string;
+      readonly returnsAt: number;
+    }
   | {
       readonly type: "huntResolved";
       readonly at: number;
+      readonly prey?: string;
       readonly won: boolean;
       readonly struck: boolean;
       readonly losses: Readonly<Record<TroopId, number>>;
@@ -157,6 +169,7 @@ export type GameEvent =
       readonly lost: number;
       readonly losses: number;
       readonly cancelled: boolean;
+      readonly battle?: Battle;
     }
   | {
       readonly type: "chestOpened";
@@ -184,7 +197,12 @@ export type GameEvent =
       readonly arrivesAt: number;
       readonly returnsAt: number;
     }
-  | { readonly type: "raidCancelled"; readonly at: number; readonly returnsAt: number }
+  | {
+      readonly type: "raidCancelled";
+      readonly at: number;
+      readonly rival?: string;
+      readonly returnsAt: number;
+    }
   /** La cible humaine était à l'abri à l'arrivée : le groupe rentre sans combattre. */
   | { readonly type: "raidBounced"; readonly at: number; readonly rival: string }
   | {
@@ -207,6 +225,7 @@ export type GameEvent =
   | {
       readonly type: "raidResolved";
       readonly at: number;
+      readonly rival?: string;
       readonly won: boolean;
       readonly struck: boolean;
       readonly losses: Readonly<Record<TroopId, number>>;
@@ -295,8 +314,14 @@ export type GameEvent =
       readonly bricks: number;
       readonly proteins: number;
       readonly troopsLost: number;
+      readonly battle: Battle;
     }
-  | { readonly type: "leviathanRepelled"; readonly at: number; readonly event: string }
+  | {
+      readonly type: "leviathanRepelled";
+      readonly at: number;
+      readonly event: string;
+      readonly battle: Battle;
+    }
   | { readonly type: "boostGained"; readonly at: number; readonly count: number }
   /** La lignée du joueur a pris pied sur la terre ferme. */
   | {

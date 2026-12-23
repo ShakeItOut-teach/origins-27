@@ -159,7 +159,7 @@ describe("à l'ouverture : son armée d'abord", () => {
   it("un repli porte son propre dessin, pas celui d'« aller » (G-04)", () => {
     const html = panel(state);
     for (const id of ["old-fold", "closed-fold"]) {
-      expect(fold(html, id)).toContain('data-icon="fold"');
+      expect(fold(html, id)).toContain('data-icon="unfold"');
       expect(fold(html, id)).not.toContain('data-icon="next"');
     }
   });

@@ -23,6 +23,7 @@ import {
   upkeepRate,
 } from "./index";
 import type { OrderErrorCode, PlayerState } from "./index";
+import { withSingleSorties } from "./save-former.fixture";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -212,8 +213,8 @@ describe("les cellules filles de rang 2", () => {
     const old = JSON.parse(serializeState(state)) as { version: number; troops: object };
     old.version = 7;
     old.troops = { hunter: 4, armored: 0, swift: 0 };
-    const back = deserializeState(JSON.stringify(old));
-    expect(back.version).toBe(33);
+    const back = deserializeState(JSON.stringify(withSingleSorties(old)));
+    expect(back.version).toBe(34);
     expect(back.troops).toEqual(partyOf({ hunter: 4 }));
     const full = { ...player(8, two), troops: partyOf({ toxic: 3, hunter: 2 }) };
     expect(deserializeState(serializeState(full))).toEqual(full);

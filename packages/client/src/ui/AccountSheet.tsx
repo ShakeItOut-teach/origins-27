@@ -11,14 +11,13 @@ import type { InstallMode, Installer } from "../game/visit";
 import { AccountLink } from "./AccountLink";
 import { CountDot } from "./CountDot";
 import { DeletePanel } from "./DeletePanel";
-import { FeedbackPanel } from "./FeedbackPanel";
 import { LegalPanel } from "./LegalPanel";
 import { NotifyEntry, NotifyPanel } from "./NotifyPanel";
 import { SettingsEntries } from "./SettingsEntries";
 import { SoundPanel } from "./SoundPanel";
 import { UpdatesPanel } from "./UpdatesPanel";
 import { ZoomEntry, ZoomPanel } from "./ZoomPanel";
-import { CheatPanel, StatsPanel } from "./OnDemandViews";
+import { CheatPanel, FeedbackPanel, StatsPanel } from "./OnDemandViews";
 import { GlyphClose } from "./GlyphClose";
 import { GoMark } from "./GoMark";
 

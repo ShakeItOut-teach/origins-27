@@ -32,6 +32,7 @@ export type {
   DailyQuests,
   DailyRecord,
   Expedition,
+  Sortie,
   Heroes,
   OwnedHero,
   IncomingRaid,

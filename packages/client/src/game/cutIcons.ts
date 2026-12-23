@@ -95,13 +95,13 @@ export const ICON_NAMES: readonly CutIconName[] = [
   { icon: "add", name: "cut.fore.add", needs: "hunt" },
   { icon: "strike", name: "cut.icon.bubble", needs: "hunt" },
   { icon: "approach", name: "cut.icon.out" },
-  { icon: "clash", name: "story.step.clash", needs: "hunt" },
+  { icon: "clash", name: "cut.icon.clash", needs: "hunt" },
   { icon: "homeward", name: "cut.icon.back" },
   { icon: "rest", name: "cut.icon.rest" },
   { icon: "route", name: "cut.sort.trip" },
   { icon: "harvest", name: "cut.icon.harvest" },
   { icon: "deposit", name: "map.layer.deposits", needs: "deposits" },
-  { icon: "march", name: "map.layer.marches", needs: "worldMap" },
+  { icon: "march", name: "map.layer.marches" },
   // Le calque des rivaux, et celui des alliés, qui est aussi le verdict d'un allié au tableau.
   { icon: "rival", name: "map.layer.rivals", needs: "worldMap" },
   { icon: "ally", name: "map.layer.allies", needs: "alliances" },
@@ -123,11 +123,6 @@ export const ICON_NAMES: readonly CutIconName[] = [
   { icon: "zoomOut", name: "action.zoomOut", needs: "worldMap" },
 ];
 
-/**
- * Les icônes du tableau (`CutTable`) : le verdict de toutes vos cellules filles, le minuteur
- * d'une sortie, le tri, le retour à la coupe. Son « ? » ne nomme qu'elles, et les camps (G-60) ;
- * `ally` y est le verdict d'un allié.
- */
 const TABLE_SHOWN: ReadonlySet<CutIcon> = new Set<CutIcon>([
   "won",
   "beaten",
@@ -139,6 +134,7 @@ const TABLE_SHOWN: ReadonlySet<CutIcon> = new Set<CutIcon>([
   "approach",
   "clash",
   "homeward",
+  "march",
   "route",
   "defense",
   MENU_ICONS.cut,

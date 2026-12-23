@@ -153,6 +153,11 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
     steps: [at("cell"), touch("slotFree"), touch("sheetAction", "slotFree")],
   },
   {
+    id: "BuildQueue",
+    ui: ["buildQueue"],
+    steps: [at("cell"), { touch: "sheetAction", times: 2, via: ["slotFree", "slotNucleus"] }],
+  },
+  {
     id: "Mutate",
     ui: ["mutationChoice", "creatureTraits"],
     steps: [
@@ -174,11 +179,6 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   // Monter un héros et dévorer s'ouvrent avec les troupes (ADR 0135, 0139) : la fiche d'un héros.
   { id: "HeroGrowth", ui: ["heroGrowth"], steps: [at("heroTeam")] },
   { id: "AutoHarvest", ui: ["autoHarvest"], steps: [at("map"), touch("autoHarvest")] },
-  {
-    id: "BuildQueue",
-    ui: ["buildQueue"],
-    steps: [at("cell"), { touch: "sheetAction", times: 2, via: ["slotNucleus"] }],
-  },
   {
     id: "Attack",
     ui: ["rivals", "raid"],

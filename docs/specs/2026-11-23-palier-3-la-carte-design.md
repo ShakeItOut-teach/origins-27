@@ -58,13 +58,14 @@ Un écran, une idée : la fiche d'un lieu a la même forme que la fiche d'un org
 
 ### Les expéditions
 
-- **Une seule à la fois** au palier 3. (Une deuxième sera une récompense plus tard.)
+- **Trois places en tout** pour les récoltes, les chasses et les attaques, mélangées librement,
+  jamais deux sorties vers la même cible (ADR 0161). Au palier 3, seules les récoltes existent.
 - Le butin est fixé au départ, livré au retour. Ce qui dépasse la réserve est perdu : cela
   donne enfin une raison d'améliorer la Réserve.
 - **Une expédition peut être annulée** tant qu'elle n'est pas revenue (décision du
   propriétaire). Le filament revient **dix fois plus vite** qu'à l'aller, depuis l'endroit où
   il se trouve : pas de butin, l'énergie dépensée est rendue, le lieu reste intact. Pendant ce
-  court retour, on ne peut pas envoyer une autre expédition.
+  court retour, elle garde sa place parmi les trois (ADR 0161).
 - Elle continue pendant l'absence ; le résumé « Pendant votre absence » la raconte.
 - Le compteur « récoltes sur la carte » augmente au retour.
 

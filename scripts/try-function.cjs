@@ -78,12 +78,13 @@ async function main() {
     lire_foule_du_monde: () => ({ cards: [BOB_CARD], taken: { "d:1:1:5": "2000" } }),
     montrer_vitrine: () => null,
     prendre_gisement: () => null,
+    rendre_gisement: () => null,
     noter_refus: () => null,
     statistiques_ocean: () => (guardian ? { humains: 2 } : null),
     // Les combats entre humains.
     attaques_dues: () => due.splice(0),
     place_de: () => null,
-    noter_attaque: () => null,
+    noter_attaques: () => null,
     noter_renfort: () => null,
     trouver_attaque: () => null,
     attaque_en_attente: () => true,
@@ -220,6 +221,15 @@ async function main() {
       eq(column, value) {
         filters[column] = value;
         return api;
+      },
+      in(column, values) {
+        if (table !== "etats_joueur" || column !== "joueur") {
+          throw new Error(`liste inattendue : ${table}.${column}`);
+        }
+        const data = values.flatMap((joueur) =>
+          states.has(joueur) ? [{ joueur, ...states.get(joueur) }] : [],
+        );
+        return { limit: () => Promise.resolve({ data, error: null }) };
       },
       maybeSingle() {
         if (table === "saisons") {

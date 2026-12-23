@@ -1,0 +1,127 @@
+.battle-veil {
+  place-items: stretch center;
+  padding: 0;
+}
+
+.battle {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  width: min(100%, 560px);
+  max-height: 100dvh;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-3) max(var(--space-5), env(safe-area-inset-bottom));
+  background: var(--night);
+  color: var(--text);
+  animation: drop var(--dur-appear) var(--ease-enter);
+}
+
+.battle-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.battle-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.battle-head h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--coral);
+  font-family: var(--font-title);
+  font-size: var(--font-size-6);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.battle-head.is-won h2 {
+  color: var(--green);
+}
+
+.battle-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  margin: var(--space-1) 0 0;
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+}
+
+.battle-foe {
+  color: var(--text);
+  font-size: var(--font-size-3);
+  font-weight: 600;
+}
+
+.battle-spoils {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--font-size-5);
+}
+
+.battle-spoils > span:not(.fact) {
+  font-size: var(--font-size-3);
+}
+
+.battle-unkept {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.story-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.story-next .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.story-next .icon-energy {
+  color: inherit;
+}
+
+.story-next .link-button {
+  padding-inline: 0;
+}
+
+.story-refusal {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+}
+
+@media (min-width: 900px) {
+  .battle-veil {
+    place-items: center;
+    padding: var(--space-5);
+  }
+
+  .battle {
+    max-height: calc(100dvh - 2 * var(--space-5));
+    padding: var(--space-4) var(--space-5) var(--space-5);
+    border: var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--float);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle {
+    animation: none;
+  }
+}

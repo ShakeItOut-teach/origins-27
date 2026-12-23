@@ -52,6 +52,11 @@ describe("le cadre du tuto sur la cellule (C-04)", () => {
 });
 
 describe("la carte « À savoir » (charte v3)", () => {
+  it("un petit menu ouvert la cache aussi, comme une fenêtre (G-18)", () => {
+    const covered = /body:has\(([^)]*)\) \.tuto-know \{\s*display: none;/.exec(css)?.[1] ?? "";
+    expect(covered.split(",").map((one) => one.trim())).toEqual([".veil", '[role="menu"]']);
+  });
+
   it("un panneau qui flotte, et ses boutons sont des sortes de la charte, pas des boutons refaits (G-10, G-47)", () => {
     const know = /\.tuto-know \{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(know).toContain("box-shadow: var(--float);");

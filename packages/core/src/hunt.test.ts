@@ -28,6 +28,8 @@ import {
   partyOf,
 } from "./index";
 import type { OrderErrorCode, Prey, PlayerState } from "./index";
+import { firstSortie } from "./sorties";
+import { withSingleSorties } from "./save-former.fixture";
 
 const T0 = 1_800_000_000_000;
 const WORLD = { worldSeed: 27, slot: 4 };
@@ -352,10 +354,10 @@ describe("l'entretien des cellules filles", () => {
       resources: { sugar: 0, bricks: 0, proteins: 0 },
     };
     const away = ok(state, hunt(prey(0), party({ hunter: 80 })), T0);
-    const out = advance(away, (away.hunt?.arrivesAt ?? 0) - 1);
+    const out = advance(away, (firstSortie(away, "hunt")?.arrivesAt ?? 0) - 1);
     expect(out.events.some((event) => event.type === "troopsStarved")).toBe(false);
-    expect(partySize(out.state.hunt?.party ?? party({}))).toBe(80);
-    const back = advance(away, (away.hunt?.returnsAt ?? 0) + 3_600_000);
+    expect(partySize(firstSortie(out.state, "hunt")?.party ?? party({}))).toBe(80);
+    const back = advance(away, (firstSortie(away, "hunt")?.returnsAt ?? 0) + 3_600_000);
     expect(back.events.some((event) => event.type === "troopsStarved")).toBe(true);
     expect(back.state.troops.hunter).toBeLessThanOrEqual(Math.floor(500 / perCell));
   });
@@ -371,7 +373,7 @@ describe("la chasse", () => {
     const sent = ok(atTier4({ [strong]: 6 }), hunt(target, party({ [strong]: 4 })), T0);
     expect(sent.energy).toBe(BALANCE.energy.max - offer.energy);
     expect(sent.troops[strong]).toBe(2);
-    expect(sent.hunt).toMatchObject({
+    expect(firstSortie(sent, "hunt")).toMatchObject({
       prey: target.id,
       kind: target.kind,
       arrivesAt: T0 + half,
@@ -381,7 +383,7 @@ describe("la chasse", () => {
     });
   });
 
-  it("refuse : groupe vide, cellules qu'on n'a pas, proie inconnue, deuxième chasse, énergie", () => {
+  it("refuse : groupe vide, cellules qu'on n'a pas, proie inconnue, cible déjà visée, énergie", () => {
     const state = atTier4({ hunter: 2 });
     expect(refusal(state, hunt(target, NONE), T0)).toBe("noTroops");
     expect(refusal(state, hunt(target, party({ hunter: 3 })), T0)).toBe("noTroops");
@@ -390,7 +392,7 @@ describe("la chasse", () => {
       refusal(state, { type: "sendHunt", prey: "h:900:900", party: party({ hunter: 1 }) }, T0),
     ).toBe("unknownPrey");
     const sent = ok(state, hunt(target, party({ hunter: 1 })), T0);
-    expect(refusal(sent, hunt(prey(1), party({ hunter: 1 })), T0 + 1)).toBe("busy");
+    expect(refusal(sent, hunt(target, party({ hunter: 1 })), T0 + 1)).toBe("sameTarget");
     expect(refusal({ ...state, energy: 0 }, hunt(target, party({ hunter: 1 })), T0)).toBe(
       "noEnergy",
     );
@@ -402,7 +404,7 @@ describe("la chasse", () => {
       const sent = ok(atTier4({ [strong]: 3 }, seed), hunt(target, group), T0);
       expect(huntWins(huntForce(group, target.kind, true), offer.power)).toBe(true);
       const struck = ok(sent, { type: "strikeHunt" }, T0 + half + 1000);
-      expect(struck.hunt?.outcome).toMatchObject({ won: true, struck: true });
+      expect(firstSortie(struck, "hunt")?.outcome).toMatchObject({ won: true, struck: true });
     }
   });
 
@@ -421,9 +423,12 @@ describe("la chasse", () => {
     const expected = huntWins(huntForce(group, target.kind, false), offer.power);
     for (let seed = 1; seed <= 40; seed++) {
       const sent = ok(atTier4({ [strong]: 3 }, seed), hunt(target, group), T0);
-      expect(advance(sent, T0 + half + WINDOW - 1).state.hunt?.outcome).toBeNull();
+      expect(firstSortie(advance(sent, T0 + half + WINDOW - 1).state, "hunt")?.outcome).toBeNull();
       const resolved = advance(sent, T0 + half + WINDOW).state;
-      expect(resolved.hunt?.outcome).toMatchObject({ struck: false, won: expected });
+      expect(firstSortie(resolved, "hunt")?.outcome).toMatchObject({
+        struck: false,
+        won: expected,
+      });
     }
   });
 
@@ -438,17 +443,19 @@ describe("la chasse", () => {
     if (count === undefined) throw new Error("un groupe entre les deux est attendu");
     const group = party({ [strong]: count });
     const sent = ok(atTier4({ [strong]: count }), hunt(target, group), T0);
-    expect(advance(sent, T0 + half + WINDOW).state.hunt?.outcome?.won).toBe(false);
-    expect(ok(sent, { type: "strikeHunt" }, T0 + half).hunt?.outcome?.won).toBe(true);
+    expect(firstSortie(advance(sent, T0 + half + WINDOW).state, "hunt")?.outcome?.won).toBe(false);
+    expect(firstSortie(ok(sent, { type: "strikeHunt" }, T0 + half), "hunt")?.outcome?.won).toBe(
+      true,
+    );
   });
 
   it("victoire : les survivantes rentrent avec les protéines, la proie se repose", () => {
     const group = party({ [strong]: 3 });
     const sent = ok(atTier4({ [strong]: 3 }), hunt(target, group), T0);
     const struck = ok(sent, { type: "strikeHunt" }, T0 + half);
-    const losses = partySize(struck.hunt?.outcome?.losses ?? NONE);
+    const losses = partySize(firstSortie(struck, "hunt")?.outcome?.losses ?? NONE);
     const home = advance(struck, T0 + offer.durationMs);
-    expect(home.state.hunt).toBeNull();
+    expect(firstSortie(home.state, "hunt")).toBeNull();
     expect(home.state.resources.proteins).toBe(offer.proteins);
     expect(home.state.troops[strong]).toBe(3 - losses);
     expect(home.state.counters.huntsWon).toBe(1);
@@ -493,9 +500,11 @@ describe("la chasse", () => {
     const elapsed = 10_000;
     const called = ok(sent, { type: "cancelHunt" }, T0 + elapsed);
     expect(called.energy).toBe(BALANCE.energy.max);
-    expect(called.hunt?.returnsAt).toBe(T0 + elapsed + elapsed / BALANCE.expedition.cancelSpeedup);
+    expect(firstSortie(called, "hunt")?.returnsAt).toBe(
+      T0 + elapsed + elapsed / BALANCE.expedition.cancelSpeedup,
+    );
     const home = advance(called, T0 + elapsed + 1000).state;
-    expect(home.hunt).toBeNull();
+    expect(firstSortie(home, "hunt")).toBeNull();
     expect(home.troops.swift).toBe(5);
     expect(home.counters.huntsWon).toBe(0);
     expect(home.resources.proteins).toBe(0);
@@ -527,7 +536,7 @@ describe("la chasse gagnée ouvre le palier 5", () => {
     const target = prey(0);
     const strong = strongType(target);
     const sent = ok(atTier4({ [strong]: 3 }), hunt(target, party({ [strong]: 3 })), T0);
-    const struck = ok(sent, { type: "strikeHunt" }, sent.hunt?.arrivesAt ?? T0);
+    const struck = ok(sent, { type: "strikeHunt" }, firstSortie(sent, "hunt")?.arrivesAt ?? T0);
     const day = 86_400_000;
     expect(advance(struck, T0 + day - 1).state.tier).toBe(4);
     const opened = advance(struck, T0 + day);
@@ -624,7 +633,7 @@ describe("garanties du moteur avec la chasse", () => {
       T0,
     );
     const sent = ok(training, hunt(target, party({ swift: 4 })), T0);
-    const fought = advance(sent, sent.hunt?.resolveAt ?? T0).state;
+    const fought = advance(sent, firstSortie(sent, "hunt")?.resolveAt ?? T0).state;
     for (const state of [training, sent, fought]) {
       expect(deserializeState(serializeState(state))).toEqual(state);
     }
@@ -635,7 +644,9 @@ describe("garanties du moteur avec la chasse", () => {
     const resources = { ...(current.resources as Record<string, number>) };
     const organelles = { ...(current.organelles as Record<string, number>) };
     const old = Object.fromEntries(
-      Object.entries(current).filter(([key]) => !["troops", "training", "hunt"].includes(key)),
+      Object.entries(withSingleSorties(current)).filter(
+        ([key]) => !["troops", "training", "hunt"].includes(key),
+      ),
     );
     const text = JSON.stringify({
       ...old,
@@ -646,7 +657,7 @@ describe("garanties du moteur avec la chasse", () => {
       ),
     });
     const back = deserializeState(text);
-    expect(back.version).toBe(33);
+    expect(back.version).toBe(34);
     expect(back.resources).toEqual({ sugar: 500 * MICRO, bricks: 300 * MICRO, proteins: 0 });
     expect(back.organelles.nursery).toBe(0);
     expect(back.troops).toEqual(NONE);

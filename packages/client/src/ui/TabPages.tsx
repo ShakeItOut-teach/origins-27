@@ -46,7 +46,6 @@ interface Props {
   /** Ce qui vient d'ailleurs : la page de l'alliance et la défense lisent les fils. */
   readonly feeds: {
     readonly news: ReactNode;
-    readonly politics: ReactNode;
     readonly chat: ReactNode;
   };
   readonly incoming: ReactNode;
@@ -200,7 +199,6 @@ function Alliance(props: Props & { readonly part: AlliancePart }) {
       onClose={stay}
       onOrder={props.onOrder}
       news={props.feeds.news}
-      politics={props.feeds.politics}
       chat={props.feeds.chat}
     />
   );

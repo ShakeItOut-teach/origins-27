@@ -15,9 +15,10 @@ import { defenseLines, heroSide } from "./battle-hero";
 import { humansBySlot } from "./crowd";
 import { trackFights } from "./amber";
 import { duelDefenderEvent } from "./duel-events";
-import { awaitsDuel, bounceRaid } from "./escort";
+import { bounceRaid } from "./escort";
 import { combatLossPercent, partyOf, partySize, spared, takeLosses } from "./hunt";
-import { partyCarry, reserveRoom } from "./loot";
+import { duelRoom, partyCarry } from "./loot";
+import { missingTroops, troopsLeft } from "./party";
 import { chosenPaths } from "./paths";
 import { totalPower } from "./power";
 import { trackQuests } from "./quests";
@@ -28,6 +29,8 @@ import type { Loot, Rival } from "./rivals";
 import { humanSpied, receptorLevel, spiedLevel, spiesAt, spyPower, spyReveal } from "./spy";
 import { speciesOf } from "./species";
 import { capacity, modifierPercent, travelMs, withAttackBonus } from "./stats";
+import { awaitedRaid, foughtRaid } from "./duel-raid";
+import { ledBy } from "./sortie-hero";
 import { MICRO } from "./types";
 import type {
   Battle,
@@ -255,21 +258,17 @@ export function reinforceAlly(
   if (card.banner !== state.alliance.banner) return { error: "notAlly" };
   const trip = escortTrip(state, slot);
   if (trip === null) return { error: "unknownRival" };
-  if (partySize(party) === 0 || TROOP_IDS.some((id) => party[id] > state.troops[id])) {
-    return { error: "noTroops" };
-  }
+  if (missingTroops(state, party)) return { error: "noTroops" };
   const arrivesAt = state.now + trip;
   if (context?.attack !== undefined) {
     const known = context.attack;
     if (known?.id !== attack || known.slot !== slot) return { error: "noAttack" };
     if (arrivesAt > known.resolveAt) return { error: "tooLate" };
   }
-  const troops = { ...state.troops };
-  for (const id of TROOP_IDS) troops[id] -= party[id];
   return {
     state: {
       ...state,
-      troops,
+      troops: troopsLeft(state, party),
       escort: {
         attack,
         slot,
@@ -316,6 +315,7 @@ export interface DuelInput {
   readonly defender: PlayerState;
   /** Les parties des alliés qui ont envoyé des renforts pour cette attaque. */
   readonly helpers: readonly PlayerState[];
+  readonly resolveAt?: number;
 }
 
 export interface DuelResult {
@@ -324,6 +324,7 @@ export interface DuelResult {
   readonly helpers: readonly Step[];
   /** `null` : l'attaque n'existe plus chez l'attaquant (rappelée, déjà jouée, trop ancienne). */
   readonly summary: DuelSummary | null;
+  readonly battle: Battle | null;
 }
 
 /** Ce que les rapports, les quêtes et la Gazette retiennent d'événements arrivés hors d'un ordre. */
@@ -341,22 +342,23 @@ function joined(first: Step, state: PlayerState, events: readonly GameEvent[]): 
  */
 export function resolveDuel(input: DuelInput): DuelResult {
   const { attack } = input;
-  const raid0 = input.attacker.raid;
+  const raid0 = awaitedRaid(input.attacker, input.defender.slot, input.resolveAt);
   const unchanged = (state: PlayerState): Step => ({ state, events: [] });
   const stale = (): DuelResult => ({
     attacker: unchanged(input.attacker),
     defender: unchanged(input.defender),
     helpers: input.helpers.map((state) => unchanged(releaseEscort(state, attack, state.now))),
     summary: null,
+    battle: null,
   });
-  if (raid0 === null || raid0.versus !== input.defender.slot || !awaitsDuel(raid0)) return stale();
+  if (raid0 === undefined) return stale();
 
   // Le défenseur à l'heure du combat (ou plus tard s'il a déjà joué au-delà).
   const dStep = at(input.defender, raid0.resolveAt);
   const when = dStep.state.now;
   const aStep = at(input.attacker, when);
-  const raid = aStep.state.raid;
-  if (raid === null || raid.versus !== input.defender.slot || !awaitsDuel(raid)) return stale();
+  const raid = awaitedRaid(aStep.state, input.defender.slot, input.resolveAt);
+  if (raid === undefined) return stale();
   const hSteps = input.helpers.map((state) => at(state, when));
 
   // À l'abri à l'arrivée (mode absent, nuit, attaque subie juste avant) : pas de combat.
@@ -380,17 +382,19 @@ export function resolveDuel(input: DuelInput): DuelResult {
         helpers: 0,
         loot: 0,
       },
+      battle: null,
     };
   }
 
   const a = aStep.state;
+  const led = ledBy(a, raid);
   const d = dStep.state;
   const struck = raid.struck === true;
   // Le contre des 27 chemins : chaque camp face aux branches de l'autre.
   const cells = raidForce(raid.party, raid.kind, false, chosenPaths(d));
   const strikeForce = raidForce(raid.party, raid.kind, struck, chosenPaths(d));
-  const attackPercent = modifierPercent(a, "attack");
-  const force = withAttackBonus(a, strikeForce);
+  const attackPercent = modifierPercent(led, "attack");
+  const force = withAttackBonus(led, strikeForce);
 
   // Les renforts arrivés à temps, au nom de chaque allié.
   const counted = hSteps.map((step) => {
@@ -418,7 +422,7 @@ export function resolveDuel(input: DuelInput): DuelResult {
   const combat = BALANCE.rivals.combat;
   const attackerPercent = combatLossPercent(combat.attackerLossPercent, force, defense);
   const defenderPercent = combatLossPercent(combat.defenderLossPercent, defense, force);
-  const attackerLosses = spared(a, takeLosses(raid.party, attackerPercent, true));
+  const attackerLosses = spared(led, takeLosses(raid.party, attackerPercent, true));
   const defenderLosses = spared(d, takeLosses(d.troops, defenderPercent, false));
   const helperLosses = hSteps.map((step, index) => {
     const escort = step.state.escort;
@@ -436,7 +440,7 @@ export function resolveDuel(input: DuelInput): DuelResult {
         line("attackBonus", force - strikeForce, attackPercent),
       ],
       attackerPercent,
-      heroSide(a, "offense"),
+      heroSide(led, "offense"),
     ),
     defender: side(
       defenseTroops(d.troops, defenderLosses, chosenPaths(a)),
@@ -452,9 +456,9 @@ export function resolveDuel(input: DuelInput): DuelResult {
 
   // Le butin : tout ce que les survivantes peuvent porter, sous le plafond de la semaine, et
   // seulement ce que la réserve de l'attaquant peut garder (ADR 0124).
-  const carry = partyCarry(a, raid.party, attackerLosses);
+  const carry = partyCarry(led, raid.party, attackerLosses);
   const taken: Loot = won
-    ? loadLoot(carry, lootable(d, when), reserveRoom(a))
+    ? loadLoot(carry, lootable(d, when), duelRoom(a))
     : { sugar: 0, bricks: 0, proteins: 0 };
 
   // Le défenseur : ses pertes, ce qu'on lui a pris, et une heure à l'abri s'il a été pillé.
@@ -496,21 +500,12 @@ export function resolveDuel(input: DuelInput): DuelResult {
 
   // L'attaquant : l'issue rangée dans son attaque ; le butin entre à son retour.
   const helpersLost = helperLosses.reduce((sum, losses) => sum + partySize(losses), 0);
-  const attacked: PlayerState = {
-    ...a,
-    raid: {
-      ...raid,
-      sugar: taken.sugar,
-      bricks: taken.bricks,
-      proteins: taken.proteins,
-      returnsAt: Math.max(raid.returnsAt, a.now),
-      outcome: { won, struck, losses: attackerLosses, battle },
-    },
-    counters: { ...a.counters, duelPoints: a.counters.duelPoints + defenderLost + helpersLost },
-  };
+  const outcome = { won, struck, losses: attackerLosses, battle };
+  const attacked = foughtRaid(a, raid, outcome, taken, defenderLost + helpersLost);
   const attackerEvent: GameEvent = {
     type: "raidResolved",
     at: when,
+    rival: raid.rival,
     won,
     struck,
     losses: attackerLosses,
@@ -553,5 +548,6 @@ export function resolveDuel(input: DuelInput): DuelResult {
       helpers: helperLines.length,
       loot: Math.floor((taken.sugar + taken.bricks + taken.proteins) / MICRO),
     },
+    battle,
   };
 }

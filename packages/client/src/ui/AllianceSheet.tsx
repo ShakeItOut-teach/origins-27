@@ -10,6 +10,7 @@ import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { AllianceFacts } from "./AllianceFacts";
 import { PartBanners, PartShop, PartTechs } from "./AllianceParts";
+import { PoliticsPanel } from "./PoliticsPanel";
 import { RelationMark } from "./RelationMark";
 import { ScreenLegend } from "./ScreenLegend";
 import { SheetFrame } from "./SheetFrame";
@@ -25,8 +26,6 @@ interface Props {
   readonly onClose: () => void;
   /** Les fils d'alliance (attaques et espionnages du banc), lus par l'écran principal. */
   readonly news?: ReactNode;
-  /** Le chef de la bannière et les guerres. */
-  readonly politics?: ReactNode;
   /** La discussion du banc. */
   readonly chat?: ReactNode;
   /** Envoie un ordre ; renvoie vrai s'il a été accepté. */
@@ -38,16 +37,7 @@ interface Props {
  * ce qu'il y apporte, le cadeau du jour), les technologies communes, la boutique, la politique
  * et les autres bannières, la discussion.
  */
-export function AllianceSheet({
-  state,
-  lang,
-  part,
-  onClose,
-  onOrder,
-  news,
-  politics,
-  chat,
-}: Props) {
+export function AllianceSheet({ state, lang, part, onClose, onOrder, news, chat }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const alliance = state.alliance;
   if (alliance === null || allianceView(state) === null) return null;
@@ -69,7 +59,7 @@ export function AllianceSheet({
       {part === "shop" && <PartShop state={state} lang={lang} onOrder={onOrder} />}
       {part === "politics" && (
         <>
-          {politics}
+          <PoliticsPanel state={state} lang={lang} onOrder={onOrder} />
           <PartBanners state={state} lang={lang} onOrder={onOrder} />
         </>
       )}

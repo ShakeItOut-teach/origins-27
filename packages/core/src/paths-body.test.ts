@@ -41,6 +41,7 @@ import {
 } from "./index";
 import type { Battle, OrderErrorCode, PlayerState, Rival } from "./index";
 import { compoundPercent } from "./stats";
+import { firstSortie } from "./sorties";
 
 const SEASON = 1_800_000_000_000;
 /** Jour 18, une heure après minuit : les trois fourches (jours 4, 9 et 17) sont passées. */
@@ -339,7 +340,8 @@ describe("piller un organisme qui a un corps", () => {
     const party = partyOf({ [troopOf(winner)]: 30 });
     const sent = applyOrder(state, { type: "sendRaid", rival: target.rival.id, party }, NOW);
     if (!sent.ok) throw new Error(`ordre refusé : ${sent.error}`);
-    return advance(sent.state, sent.state.raid?.resolveAt ?? NOW).state.raid?.outcome?.battle;
+    const fought = advance(sent.state, firstSortie(sent.state, "raid")?.resolveAt ?? NOW).state;
+    return firstSortie(fought, "raid")?.outcome?.battle;
   }
 
   it("le corps qui bat le sien compte double, sans sorte de proie", () => {
@@ -404,7 +406,8 @@ describe("le duel entre deux humains qui ont un corps", () => {
   }
 
   it("la Coque arrête le Grand prédateur : ses Peignes comptent moitié, ses Cuirassées double", () => {
-    const battle = duel(7, "greatPredator", "shell").attacker.state.raid?.outcome?.battle;
+    const battle = firstSortie(duel(7, "greatPredator", "shell").attacker.state, "raid")?.outcome
+      ?.battle;
     expect(battle?.attacker.troops[0]?.troop).toBe("ctenophore");
     expect(battle?.attacker.troops[0]?.each).toBe(Math.ceil(BALANCE.troops.ctenophore.power / 2));
     expect(battle?.attacker.troops[0]?.strong).toBe(false);
@@ -412,7 +415,8 @@ describe("le duel entre deux humains qui ont un corps", () => {
   });
 
   it("le Grand prédateur dévore la Colonie", () => {
-    const battle = duel(7, "greatPredator", "colony").attacker.state.raid?.outcome?.battle;
+    const battle = firstSortie(duel(7, "greatPredator", "colony").attacker.state, "raid")?.outcome
+      ?.battle;
     expect(battle?.attacker.troops[0]?.each).toBe(BALANCE.troops.ctenophore.power * 2);
     expect(battle?.attacker.troops[0]?.strong).toBe(true);
     expect(battle?.defender.troops[0]?.each).toBe(Math.ceil(BALANCE.troops.volvox.defense / 2));
@@ -428,7 +432,7 @@ describe("le duel entre deux humains qui ont un corps", () => {
         const result = duel(seed, attacker, defender);
         return {
           summary: result.summary,
-          battle: issue(result.attacker.state.raid?.outcome?.battle),
+          battle: issue(firstSortie(result.attacker.state, "raid")?.outcome?.battle),
         };
       });
       expect(outcomes[0]?.summary?.fought).toBe(true);
@@ -459,9 +463,9 @@ describe("le corps des organismes simulés", () => {
     const party = partyOf({ [troopOf(winner)]: 30 });
     const sent = applyOrder(state, { type: "sendRaid", rival: rival.id, party }, departure);
     if (!sent.ok) throw new Error(`ordre refusé : ${sent.error}`);
-    const resolveAt = sent.state.raid?.resolveAt ?? 0;
+    const resolveAt = firstSortie(sent.state, "raid")?.resolveAt ?? 0;
     expect(resolveAt).toBeGreaterThan(SEASON + 16 * DAY_MS);
-    const battle = advance(sent.state, resolveAt).state.raid?.outcome?.battle;
+    const battle = firstSortie(advance(sent.state, resolveAt).state, "raid")?.outcome?.battle;
     // Sans corps en face au départ : ×1, ni contre ni sorte de proie.
     expect(battle?.attacker.troops[0]?.each).toBe(BALANCE.troops[troopOf(winner)].power);
   });

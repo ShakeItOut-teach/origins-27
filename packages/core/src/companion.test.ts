@@ -22,6 +22,8 @@ import {
   shareOffer,
 } from "./index";
 import type { Companion, OrderErrorCode, PlayerState, Predator } from "./index";
+import { firstSortie } from "./sorties";
+import { withSingleSorties } from "./save-former.fixture";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -102,12 +104,12 @@ describe("apprivoiser", () => {
       { type: "tamePredator", predator: predator.id, party: state.troops },
       NOW,
     );
-    expect(sent.taming).toBe(predator.level);
-    expect(sent.hunt?.proteins).toBe(0);
+    expect(firstSortie(sent, "hunt")?.taming).toBe(predator.level);
+    expect(firstSortie(sent, "hunt")?.proteins).toBe(0);
     expect(deserializeState(serializeState(sent))).toEqual(sent);
-    const struck = ok(sent, { type: "strikeHunt" }, sent.hunt?.arrivesAt ?? 0);
-    const step = advance(struck, struck.hunt?.returnsAt ?? 0);
-    expect(step.state.taming).toBeNull();
+    const struck = ok(sent, { type: "strikeHunt" }, firstSortie(sent, "hunt")?.arrivesAt ?? 0);
+    const step = advance(struck, firstSortie(struck, "hunt")?.returnsAt ?? 0);
+    expect(step.state.sorties).toEqual([]);
     expect(step.state.companion).toEqual(pet(predator.level));
     expect(step.state.resources.proteins).toBe(state.resources.proteins);
     expect(companionForm(pet(predator.level)).stage).toBe(0);
@@ -123,9 +125,9 @@ describe("apprivoiser", () => {
       { type: "huntPredator", predator: predator.id, party: state.troops },
       NOW,
     );
-    expect(sent.taming).toBeNull();
-    const struck = ok(sent, { type: "strikeHunt" }, sent.hunt?.arrivesAt ?? 0);
-    expect(advance(struck, struck.hunt?.returnsAt ?? 0).state.companion).toBeNull();
+    expect(firstSortie(sent, "hunt")?.taming).toBeUndefined();
+    const struck = ok(sent, { type: "strikeHunt" }, firstSortie(sent, "hunt")?.arrivesAt ?? 0);
+    expect(advance(struck, firstSortie(struck, "hunt")?.returnsAt ?? 0).state.companion).toBeNull();
     expect(refusal(state, { type: "releaseCompanion" }, NOW)).toBe("noCompanion");
     expect(ok(player(pet(2)), { type: "releaseCompanion" }, NOW).companion).toBeNull();
   });
@@ -225,13 +227,15 @@ describe("l'arbre d'évolution du compagnon", () => {
     const saved = JSON.parse(serializeState(state)) as Record<string, unknown>;
     const old = {
       ...Object.fromEntries(
-        Object.entries(saved).filter(([key]) => key !== "companion" && key !== "taming"),
+        Object.entries(withSingleSorties(saved)).filter(
+          ([key]) => key !== "companion" && key !== "taming",
+        ),
       ),
       version: 9,
     };
     const back = deserializeState(JSON.stringify(old));
-    expect(back.version).toBe(33);
+    expect(back.version).toBe(34);
     expect(back.companion).toBeNull();
-    expect(back.taming).toBeNull();
+    expect(back.sorties).toEqual([]);
   });
 });

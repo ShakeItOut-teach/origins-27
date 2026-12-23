@@ -1,9 +1,12 @@
 // Le héros du tournoi (ADR 0111, décision 11) : « un peu comme le chien de compagnie de l'homme,
 // il ajoute des dégats des stats et des bonus ». Ses bonus restent ; il combat aussi comme une unité.
-import { BALANCE, TOURNAMENT } from "@o27/data";
+import { BALANCE, EVOLUTION_IDS, TOURNAMENT } from "@o27/data";
 import type { GeneFamily } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { heroUnit, tournamentEntry } from "./tournament-entry";
+import { apexLineage } from "./apex";
+import { companionPercent } from "./companion";
+import { evolutionLevels } from "./evolutions";
+import { apexUnit, heroUnit, tournamentEntry } from "./tournament-entry";
 import { apexPlayer } from "./tournament.fixture";
 import type { Companion } from "./types";
 
@@ -55,13 +58,38 @@ describe("le héros comme unité du tournoi", () => {
     expect(sturdy?.defense ?? 0).toBeGreaterThan(sturdy?.attack ?? 0);
   });
 
-  it("l'espèce dans sa famille de prédilection est plus forte, comme pour ses bonus", () => {
+  it("l'espèce dans sa famille de prédilection a de plus forts bonus, pas une plus forte unité", () => {
     const genes = { predation: 5 };
-    const fond = heroUnit(apexPlayer({ companion: companion(speciesFor("predation"), genes) }));
-    const other = heroUnit(apexPlayer({ companion: companion(speciesFor("mobility"), genes) }));
-    expect(fond?.attack).toBe(
-      Math.floor(((other?.attack ?? 0) * BALANCE.companion.affinityPercent) / 100),
+    const fond = apexPlayer({ companion: companion(speciesFor("predation"), genes) });
+    const other = apexPlayer({ companion: companion(speciesFor("mobility"), genes) });
+    expect(heroUnit(fond)).toEqual(heroUnit(other));
+    expect(companionPercent(fond, "attack")).toBe(
+      Math.trunc((companionPercent(other, "attack") * BALANCE.companion.affinityPercent) / 100),
     );
+    expect(tournamentEntry(fond)?.attackPercent ?? 0).toBeGreaterThan(
+      tournamentEntry(other)?.attackPercent ?? 0,
+    );
+  });
+
+  it("le héros reste plus petit que l'APEX, dans sa famille de prédilection aussi", () => {
+    const base = apexPlayer();
+    const max = BALANCE.research.maxLevel;
+    const evolutions = { ...base.evolutions };
+    EVOLUTION_IDS.forEach((id, index) => {
+      evolutions[id] = Math.min(max, Math.max(0, 190 - index * max));
+    });
+    const state = apexPlayer({
+      organelles: { ...base.organelles, golgi: 0, lysosome: 0 },
+      mutations: ["thickWall", "armorPlates", "dormancy", "thrift", "voracity", "harpoon"],
+      evolutions,
+      companion: companion(speciesFor("resilience"), { resilience: 5 }),
+    });
+    expect(apexLineage(state)).toBe("ankylosaur");
+    expect(evolutionLevels(state)).toBe(190);
+    const total = (unit: { attack: number; defense: number } | null) =>
+      (unit?.attack ?? 0) + (unit?.defense ?? 0);
+    expect(total(heroUnit(state))).toBeGreaterThan(0);
+    expect(total(heroUnit(state))).toBeLessThan(total(apexUnit(state)));
   });
 
   it("garde ses bonus : l'entrée a plus d'attaque avec un héros de prédation", () => {

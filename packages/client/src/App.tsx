@@ -1,5 +1,4 @@
 import {
-  MICRO,
   crisisOf,
   plannedLevel,
   allianceToday,
@@ -8,7 +7,6 @@ import {
   leviathanThreat,
   playerAnoxia,
   nextOpening,
-  rivalName as nameOfRival,
   describeCreature,
   netRate,
 } from "@o27/core";
@@ -23,11 +21,15 @@ import { Dialog } from "./ui/Dialog";
 import { MomentNotes } from "./ui/MomentNotes";
 import type { Moments } from "./ui/MomentNotes";
 import { doneNoteOf } from "./game/doneNote";
+import { withHunt } from "./game/huntNotes";
+import type { HuntNote } from "./game/huntNotes";
+import { firstNote, withLoss } from "./game/lossNotes";
+import type { Loss } from "./game/lossNotes";
 import type { Account } from "./game/api";
 import type { Community } from "./game/community";
 import type { Installer } from "./game/visit";
 import type { GameStore } from "./game/store";
-import { formatDuration, saveScience, savedScience, setScience, translate } from "./game/text";
+import { saveScience, savedScience, setScience, translate } from "./game/text";
 import type { Lang } from "./game/text";
 import { noteMove } from "./game/noteMove";
 import { ALARM_FLASH_MS, screenAlarm } from "./game/attack";
@@ -71,10 +73,9 @@ import { sheetOffer } from "./game/sheetOffer";
 import { SheetOffer } from "./ui/SheetOffer";
 import { AdvancedSheet, ordinaryPathDone } from "./ui/AdvancedSheet";
 import { LexiconSheet } from "./ui/LexiconSheet";
-import { RaidBubble } from "./ui/RaidBubble";
+import { LazyStrikes } from "./ui/LazyStrikes";
 import { FeedsPanel, IncomingAttacks, useFeeds } from "./ui/FeedsPanel";
 import { ChatPanel } from "./ui/ChatPanel";
-import { PoliticsPanel } from "./ui/PoliticsPanel";
 import type { feedReport } from "./ui/FeedsPanel";
 import { CrisisSheet } from "./ui/SeasonSheets";
 import { SeasonDay } from "./ui/SeasonDay";
@@ -124,8 +125,7 @@ export function App({
   /** Les objets nouveaux du stock, et l'onglet Héros jusqu'où ils volent. */
   const [stockFresh, setStockFresh] = useState(0);
   const questsTab = useRef<HTMLButtonElement>(null);
-  /** Butin perdu au dernier retour, faute de place : on le dit, une fois. */
-  const [loss, setLoss] = useState<Moments["loss"]>(null);
+  const [losses, setLosses] = useState<readonly Loss[]>([]);
   const [tamed, setTamed] = useState(false);
   /** Le rapport de combat ouvert en page entière. */
   const [battle, setBattle] = useState<BattleReport | null>(null);
@@ -154,8 +154,7 @@ export function App({
   const [lexiconOpen, setLexiconOpen] = useState(false);
   setScience(science);
   /** Contenu du dernier coffre ouvert. */
-  /** Résultat de la dernière chasse rentrée. */
-  const [huntNote, setHuntNote] = useState<Moments["huntNote"]>(null);
+  const [hunts, setHunts] = useState<readonly HuntNote[]>([]);
   const state = useSyncExternalStore(store.subscribe, store.getState);
   /** Le coffre que le joueur est en train d'ouvrir, et sa scène. */
   const { opening, present, overlay: chestOverlay } = useChestOpening(store, state, lang);
@@ -173,9 +172,8 @@ export function App({
     () =>
       store.onEvents((events) => {
         for (const event of events) {
-          if (event.type === "expeditionReturned" && event.lost >= MICRO) {
-            setLoss({ resource: event.resource, amount: event.lost });
-          }
+          setLosses((notes) => withLoss(notes, event));
+          setHunts((notes) => withHunt(notes, event));
           if (event.type === "companionTamed") setTamed(true);
           if (event.type === "apexReached") setLanded(event.place);
           if (event.type === "contestEnded") setContestRank(event.rank);
@@ -203,9 +201,6 @@ export function App({
             const dead = event.count;
             setStarved((count) => count + dead);
           }
-          if (event.type === "huntReturned" && !event.cancelled) {
-            setHuntNote({ won: event.won, gained: event.gained, losses: event.losses });
-          }
         }
       }),
     [store],
@@ -230,12 +225,6 @@ export function App({
   const counters: ResourceId[] = ["sugar"];
   if (show("bricksCounter")) counters.push("bricks");
   if (show("hunt")) counters.push("proteins");
-  const hunt = state.hunt;
-  /** Le groupe est face à la proie : le joueur peut la toucher. */
-  const strikeLeft =
-    hunt !== null && !hunt.cancelled && hunt.outcome === null && state.now >= hunt.arrivesAt
-      ? hunt.resolveAt - state.now
-      : null;
   const quests = show("dailyQuests") ? state.quests : null;
   const chestsReady = (quests?.items ?? []).filter(
     (quest) => !quest.claimed && quest.progress >= quest.target,
@@ -306,13 +295,6 @@ export function App({
     announcing,
     tutorial: running !== null,
   });
-  const raid = state.raid;
-  /** Le groupe se bat chez un rival : le joueur peut l'aider. */
-  const raidStrikeLeft =
-    raid !== null && !raid.cancelled && raid.outcome === null && state.now >= raid.arrivesAt
-      ? raid.resolveAt - state.now
-      : null;
-  const rivalName = (id: string): string => nameOfRival(state, id);
   // Ce qui pèse sur la cellule en ce moment : une zone anoxique, un Léviathan à portée.
   const anoxia = show("zoneEvents") ? playerAnoxia(state) : null;
   const threat = show("zoneEvents") ? leviathanThreat(state) : null;
@@ -526,9 +508,6 @@ export function App({
                 }}
               />
             ),
-            politics: (
-              <PoliticsPanel state={state} lang={lang} onOrder={(order) => store.send(order).ok} />
-            ),
             chat: <ChatPanel lang={lang} community={community} now={state.now} />,
           }}
           incoming={<IncomingAttacks state={state} lang={lang} feeds={feeds} />}
@@ -605,8 +584,8 @@ export function App({
               enlisted,
               beastNote,
               tamed,
-              huntNote,
-              loss,
+              huntNote: firstNote(hunts),
+              loss: firstNote(losses),
             }}
             close={{
               doneNote: () => {
@@ -631,10 +610,10 @@ export function App({
                 setTamed(false);
               },
               huntNote: () => {
-                setHuntNote(null);
+                setHunts((notes) => notes.slice(1));
               },
               loss: () => {
-                setLoss(null);
+                setLosses((notes) => notes.slice(1));
               },
             }}
           />
@@ -670,44 +649,7 @@ export function App({
             />
           )}
         </div>
-        {strikeLeft !== null && (
-          <button
-            type="button"
-            className="strike"
-            data-testid="strike"
-            onClick={() => {
-              store.send({ type: "strikeHunt" });
-            }}
-          >
-            <strong>{t("action.strike")}</strong>
-            <span>
-              {t("hunt.strikeHint")} · {formatDuration(strikeLeft, lang)}
-            </span>
-          </button>
-        )}
-
-        {raidStrikeLeft !== null && (
-          <>
-            <div className="strike is-hint" role="status" data-testid="strike-raid">
-              <strong>{t("action.strikeRaid")}</strong>
-              <span>
-                {t("raid.strikeHint")} {raid === null ? "" : rivalName(raid.rival)} ·{" "}
-                {formatDuration(raidStrikeLeft, lang)}
-              </span>
-            </div>
-            {raid !== null && (
-              <RaidBubble
-                key={raid.arrivesAt}
-                fightStart={raid.arrivesAt}
-                elapsedMs={state.now - raid.arrivesAt}
-                label={t("label.bubble")}
-                onCatch={() => {
-                  store.send({ type: "strikeRaid" });
-                }}
-              />
-            )}
-          </>
-        )}
+        <LazyStrikes state={state} lang={lang} onOrder={store.send} />
 
         {selected !== null && (
           <OrganelleSheet

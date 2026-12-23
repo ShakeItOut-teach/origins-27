@@ -4,11 +4,11 @@ import type { AllianceSheet as AllianceSheetNow } from "./AllianceSheet";
 import type { ApexAnnounceSheet as ApexAnnounceNow } from "./ApexAnnounceSheet";
 import type { Arrival as ArrivalNow } from "./Arrival";
 import type { ApexSheet as ApexSheetNow, MuseumSheet as MuseumSheetNow } from "./ApexSheets";
-import type { BattleSheet as BattleSheetNow } from "./BattleSheet";
 import type { CellCanvas as CellCanvasNow } from "../cell/CellCanvas";
 import type { CheatPanel as CheatPanelNow } from "./CheatPanel";
 import type { EventsSheet as EventsSheetNow } from "./EventsSheet";
 import { createPart } from "../game/lazyPart";
+import type { FeedbackPanel as FeedbackPanelNow } from "./FeedbackPanel";
 import type { GazetteSheet as GazetteSheetNow } from "./GazetteSheet";
 import type { GenesOpenSheet as GenesOpenNow } from "./GenesOpenSheet";
 import type { HeroesView as HeroesViewNow } from "./HeroesView";
@@ -41,12 +41,14 @@ const apexAnnounce = createPart(() =>
 const arrival = createPart(() => import("./Arrival").then((module) => module.Arrival));
 const apexSheet = createPart(() => import("./ApexSheets").then((module) => module.ApexSheet));
 const museumSheet = createPart(() => import("./ApexSheets").then((module) => module.MuseumSheet));
-const battleSheet = createPart(() => import("./BattleSheet").then((module) => module.BattleSheet));
 const cellCanvas = createPart(() =>
   import("../cell/CellCanvas").then((module) => module.CellCanvas),
 );
 const cheatPanel = createPart(() => import("./CheatPanel").then((module) => module.CheatPanel));
 const eventsSheet = createPart(() => import("./EventsSheet").then((module) => module.EventsSheet));
+const feedbackPanel = createPart(() =>
+  import("./FeedbackPanel").then((module) => module.FeedbackPanel),
+);
 const gazetteSheet = createPart(() =>
   import("./GazetteSheet").then((module) => module.GazetteSheet),
 );
@@ -149,7 +151,6 @@ export function MapView(props: ComponentProps<typeof MapViewNow>) {
   return <OnDemand part={mapView} props={props} />;
 }
 
-/** Les Récits et leurs histoires en quatre images (ADR 0144) : ils n'existent qu'après le premier combat. */
 export function JournalSheet(props: ComponentProps<typeof JournalSheetNow>) {
   return <OnDemand part={journalSheet} props={props} />;
 }
@@ -176,14 +177,13 @@ export function StatsPanel(props: ComponentProps<typeof StatsPanelNow>) {
   return <OnDemand part={statsPanel} props={props} />;
 }
 
+export function FeedbackPanel(props: ComponentProps<typeof FeedbackPanelNow>) {
+  return <OnDemand part={feedbackPanel} props={props} />;
+}
+
 /** La fenêtre d'une sanction : elle ne sert qu'au joueur sanctionné (R-142d2). */
 export function SanctionSheet(props: ComponentProps<typeof SanctionSheetNow>) {
   return <OnDemand part={sanctionSheet} props={props} sheet />;
-}
-
-/** Le rapport entier d'un combat lu dans le fil de l'alliance (ADR 0144) : rare, chargé à la demande. */
-export function BattleSheet(props: ComponentProps<typeof BattleSheetNow>) {
-  return <OnDemand part={battleSheet} props={props} sheet />;
 }
 
 /** Le tournoi des APEX, sur l'écran de fermeture : il ne sert qu'après la fermeture (ADR 0111). */

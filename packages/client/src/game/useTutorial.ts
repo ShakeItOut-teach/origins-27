@@ -27,6 +27,7 @@ import {
   tapped,
 } from "./tutorialRun";
 import { noteGesture } from "./gestures";
+import { panelOpen } from "./screenBusy";
 import { claimReward, rewardDue, shownReward } from "./tutorialReward";
 import { canSkipAll, seasonMove, skipAll } from "./tutorialSeason";
 import type { TutorialReward } from "./tutorialReward";
@@ -86,7 +87,11 @@ function sceneOf(input: TutorialInput): Scene {
     tier: input.state.tier,
     now: input.state.now,
     isAt: (place) => isAtPlace(input.here, place),
-    free: screenFree({ free: input.free, announcing: input.announcing, veilOpen: veilOpen() }),
+    free: screenFree({
+      free: input.free,
+      announcing: input.announcing,
+      veilOpen: panelOpen(document),
+    }),
     canStart: (tutorial) => startable(tutorial, { tabs: input.tabs, shown: markShown }),
     achieved: (id) => tutorialGoal(id, input.state),
   };
@@ -131,18 +136,26 @@ function useTaps(
   latest: { readonly current: TutorialInput },
 ): void {
   useEffect(() => {
+    let covered = false;
+    const onPress = (): void => {
+      covered = panelOpen(document);
+    };
     const onClick = (event: MouseEvent): void => {
+      const held = covered || panelOpen(document);
+      covered = false;
       const target = event.target;
       if (!(target instanceof Element)) return;
       const tap = {
         inKnow: target.closest("[data-tuto-know]") !== null,
-        veilOpen: veilOpen(),
+        veilOpen: held,
         hits: (mark: TutorialMark) => target.closest(MARK_SELECTORS[mark]) !== null,
       };
       apply(tapped(current.current, tap, sceneOf(latest.current)));
     };
+    document.addEventListener("pointerdown", onPress, true);
     document.addEventListener("click", onClick, true);
     return () => {
+      document.removeEventListener("pointerdown", onPress, true);
       document.removeEventListener("click", onClick, true);
     };
   }, [apply, current, latest]);
