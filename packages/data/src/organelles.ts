@@ -116,7 +116,7 @@ export const ORGANELLES = {
     buildSeconds: 150,
     upgradeBricks: 480,
     maxLevel: 5,
-    effect: { kind: "heroHouse", attackPercentPerLevel: 2 },
+    effect: { kind: "heroHouse", attackPercentPerLevel: 1 },
   },
   // L’ambassade : l’alliance. Chaque niveau au-delà du premier ajoute un don par jour et
   // allonge l’aide reçue sur un chantier.

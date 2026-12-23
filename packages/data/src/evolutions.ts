@@ -1,5 +1,5 @@
 const FIRST_LEVEL = {
-  cost: { sugar: 400, bricks: 580, proteins: 2 },
+  cost: { sugar: 400, bricks: 590, proteins: 2 },
   seconds: 1800,
 } as const;
 

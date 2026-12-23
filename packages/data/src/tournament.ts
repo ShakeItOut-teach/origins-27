@@ -62,8 +62,8 @@ export const TournamentSchema = z
       earlyBird: LineageSplitSchema,
     } satisfies Record<ApexLineage, unknown>),
     hero: z.strictObject({
-      perPowerTenth: z.number().int().min(0).max(1000),
-      perSymbiosomeLevel: z.number().int().min(0).max(10_000),
+      armyPpmPerPowerTenth: z.number().int().min(0).max(10_000),
+      armyPpmPerSymbiosomeLevel: z.number().int().min(0).max(10_000),
       maxApexPercent: z.number().int().min(0).max(99),
       roles: z
         .strictObject({
@@ -110,9 +110,9 @@ export const TOURNAMENT: Tournament = TournamentSchema.parse({
     earlyBird: { attackPercent: 140, defensePercent: 30 },
   },
   hero: {
-    perPowerTenth: 9,
-    perSymbiosomeLevel: 100,
-    maxApexPercent: 75,
+    armyPpmPerPowerTenth: 1050,
+    armyPpmPerSymbiosomeLevel: 450,
+    maxApexPercent: 40,
     roles: {
       attack: { attackPercent: 60, defensePercent: 40 },
       defense: { attackPercent: 40, defensePercent: 60 },

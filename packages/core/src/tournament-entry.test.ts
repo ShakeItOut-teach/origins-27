@@ -74,7 +74,7 @@ describe("l'entrée d'un APEX dans le tournoi", () => {
       ...born,
       heroes: {
         ...born.heroes,
-        owned: { [hero]: { level: 10, stars: 2, absorbed: 0 } },
+        owned: { [hero]: { level: 10, stars: 2, experience: 0 } },
         defense: hero,
       },
     };

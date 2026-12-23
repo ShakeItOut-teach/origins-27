@@ -46,7 +46,7 @@ describe("l'armée figée d'un APEX", () => {
       ...base,
       heroes: {
         ...base.heroes,
-        owned: { "heros-limule": { level: 2, stars: 1, absorbed: 0 } },
+        owned: { "heros-limule": { level: 2, stars: 1, experience: 0 } },
         offense: "heros-limule",
       },
     });

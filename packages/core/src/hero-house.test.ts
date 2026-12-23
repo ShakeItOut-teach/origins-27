@@ -20,8 +20,8 @@ const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 9 * DAY_MS + HOUR;
 
 const OWNED = {
-  "heros-limule": { level: 1, stars: 0, absorbed: 0 },
-  "heros-archelon": { level: 1, stars: 0, absorbed: 0 },
+  "heros-limule": { level: 1, stars: 0, experience: 0 },
+  "heros-archelon": { level: 1, stars: 0, experience: 0 },
 } as const;
 
 function player(symbiosome: number, heroes: Partial<PlayerState["heroes"]> = {}): PlayerState {
@@ -74,7 +74,7 @@ describe("le Symbiosome, maison des héros dès le début (ADR 0170)", () => {
   });
 
   it("chaque niveau au-delà du premier donne de l'attaque à travers le héros d'attaque placé", () => {
-    expect(perLevel()).toBe(2);
+    expect(perLevel()).toBe(1);
     expect(heroHousePercent(player(4, LEADING), "attack")).toBe(3 * perLevel());
     expect(heroHousePercent(player(1, LEADING), "attack")).toBe(0);
     expect(heroHousePercent(player(4, LEADING), "defense")).toBe(0);
@@ -109,7 +109,7 @@ describe("le Symbiosome, maison des héros dès le début (ADR 0170)", () => {
   it("il compte dans la part des héros : le plafond de 25 % de l'armée reste vrai", () => {
     const strong = player(29, {
       ...LEADING,
-      owned: { ...OWNED, "heros-limule": { level: 30, stars: 5, absorbed: 400 } },
+      owned: { ...OWNED, "heros-limule": { level: 300, stars: 5, experience: 0 } },
     });
     const all = 100 + modifierPercent(strong, "attack");
     const part = heroArmyPercent(strong, "attack");
@@ -176,7 +176,7 @@ describe("une partie de la version 34 reçoit son Symbiosome (B-20)", () => {
   it("une fois reçue, la partie se relit telle quelle", () => {
     for (const save of [SAVE_V34_COMPANION, SAVE_V34_TAMING, SAVE_V34_SITE]) {
       const state = deserializeState(save);
-      expect(state.version).toBe(35);
+      expect(state.version).toBe(36);
       expect(deserializeState(serializeState(state))).toEqual(state);
     }
   });

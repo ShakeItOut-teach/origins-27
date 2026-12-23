@@ -63,12 +63,16 @@ function splitUnit(
   };
 }
 
-function wantedBase(state: PlayerState, { hero, owned }: PlacedHero): number {
+const PPM = 1_000_000;
+
+function wantedBase(state: PlayerState, army: TournamentUnit, { hero, owned }: PlacedHero): number {
   const rules = TOURNAMENT.hero;
   const apex = apexUnit(state);
+  const ppm =
+    heroPower(hero, owned) * rules.armyPpmPerPowerTenth +
+    state.organelles.symbiosome * rules.armyPpmPerSymbiosomeLevel;
   return Math.min(
-    heroPower(hero, owned) * rules.perPowerTenth +
-      state.organelles.symbiosome * rules.perSymbiosomeLevel,
+    Math.floor(((army.attack + army.defense) * ppm) / PPM),
     Math.floor(((apex.attack + apex.defense) * rules.maxApexPercent) / 100),
   );
 }
@@ -90,7 +94,7 @@ export function tournamentLead(state: PlayerState): TournamentLead {
   const weight =
     split.attackPercent * (100 + least.attack) + split.defensePercent * (100 + least.defense);
   const room = Math.floor((Math.max(0, ceiling - strengthOf(army, least)) * 100) / weight);
-  const unit = splitUnit(Math.min(wantedBase(state, placed), room), split);
+  const unit = splitUnit(Math.min(wantedBase(state, army, placed), room), split);
   const full = { attack: army.attack + unit.attack, defense: army.defense + unit.defense };
   const left = Math.floor((ceiling - strengthOf(full, least)) / Math.max(1, full[boosted]));
   const percent = { ...led, [boosted]: Math.min(led[boosted], least[boosted] + Math.max(0, left)) };

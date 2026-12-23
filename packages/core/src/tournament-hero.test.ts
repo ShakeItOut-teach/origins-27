@@ -4,6 +4,8 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { heroPower } from "./heroes";
 import { partyOf } from "./hunt";
+import { defenseParts } from "./rivals";
+import { troopForce } from "./troop-force";
 import { tournamentEntry } from "./tournament-entry";
 import { apexUnit, tournamentLead } from "./tournament-units";
 import { apexPlayer } from "./tournament.fixture";
@@ -12,12 +14,12 @@ import type { OwnedHero, PlayerState } from "./types";
 
 const HERO = TOURNAMENT.hero;
 const SYMBIOSOME = BALANCE.apex.allBuildingsLevel;
-const NEW: OwnedHero = { level: 1, stars: 0, absorbed: 0 };
+const NEW: OwnedHero = { level: 1, stars: 0, experience: 0 };
 const ARMY: Partial<PlayerState> = { troops: partyOf({ hunter: 10_000, guardian: 3000 }) };
 const ANY_OWNED = fc.record({
   level: fc.integer({ min: 1, max: HEROES.maxLevel }),
   stars: fc.integer({ min: 0, max: HEROES.maxStars }),
-  absorbed: fc.integer({ min: 0, max: 20_000 }),
+  experience: fc.constant(0),
 });
 const ANY_TROOPS = fc
   .record({
@@ -68,7 +70,27 @@ function heroesShare(state: PlayerState): number {
 
 const total = (unit: TournamentUnit | null): number => (unit?.attack ?? 0) + (unit?.defense ?? 0);
 
+const armyForce = (state: PlayerState): number => {
+  const cells = troopForce(state);
+  return cells.attack + cells.defense + defenseParts(state).wall;
+};
+const wantedPpm = (owned: OwnedHero): number =>
+  heroPower("heros-limule", owned) * HERO.armyPpmPerPowerTenth +
+  SYMBIOSOME * HERO.armyPpmPerSymbiosomeLevel;
+
 describe("le héros du joueur comme unité du tournoi (ADR 0170)", () => {
+  it("une armée deux fois plus grande a une unité deux fois plus grande : la part ne tient qu'au héros (ADR 0173)", () => {
+    const unitOf = (hunter: number): number => {
+      const state = led(
+        { offense: ["heros-limule", NEW] },
+        { troops: partyOf({ hunter, guardian: 3000 }) },
+      );
+      return total(tournamentLead(state).unit) / armyForce(state);
+    };
+    expect(unitOf(4000)).toBeGreaterThan(0);
+    expect(unitOf(4000) / unitOf(10_000)).toBeCloseTo(1, 1);
+  });
+
   it("n'existe pas sans héros placé, même avec un Symbiosome au plus haut", () => {
     const state = led({});
     expect(tournamentLead(state).unit).toBeNull();
@@ -76,10 +98,9 @@ describe("le héros du joueur comme unité du tournoi (ADR 0170)", () => {
     expect(tournamentEntry(state)).not.toHaveProperty("heroId");
   });
 
-  it("sa force vient de la sienne et du Symbiosome, partagée selon son rôle", () => {
+  it("elle est une part de l'armée : la force du héros et le Symbiosome, partagée selon son rôle", () => {
     const state = led({ offense: ["heros-limule", NEW] }, ARMY);
-    const base =
-      heroPower("heros-limule", NEW) * HERO.perPowerTenth + SYMBIOSOME * HERO.perSymbiosomeLevel;
+    const base = Math.floor((armyForce(state) * wantedPpm(NEW)) / 1_000_000);
     expect(tournamentLead(state).unit).toEqual({
       attack: Math.floor((base * HERO.roles.attack.attackPercent) / 100),
       defense: Math.floor((base * HERO.roles.attack.defensePercent) / 100),

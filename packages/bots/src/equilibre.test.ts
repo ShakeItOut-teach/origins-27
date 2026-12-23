@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { heroShares } from "./equilibre";
 
 const T0 = 1_800_000_000_000;
-const STRONG = { level: 20, stars: 3, absorbed: 0 };
+const STRONG = { level: 30, stars: 5, experience: 0 };
 
 function balancedArmy(): PlayerState {
   const base = createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 });
@@ -18,8 +18,8 @@ function balancedArmy(): PlayerState {
     troops: { ...base.troops, hunter: 500, guardian: 500 },
     heroes: {
       ...newHeroes(),
-      owned: { "heros-limule": STRONG, "heros-ammonite": STRONG },
-      offense: "heros-limule",
+      owned: { "heros-megalodon": STRONG, "heros-ammonite": STRONG },
+      offense: "heros-megalodon",
       defense: "heros-ammonite",
     },
   };
