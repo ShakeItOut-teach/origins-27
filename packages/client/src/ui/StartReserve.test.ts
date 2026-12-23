@@ -6,7 +6,6 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { translate } from "../game/text";
-import { isVisible } from "../game/unlock";
 import { openSession } from "../game/tutorialRun";
 import { ResourceSheet } from "./ResourceSheet";
 import { eventsNote } from "../game/startReserve";
@@ -54,8 +53,7 @@ const notes = (state: PlayerState, upcoming: Notes["upcoming"] = null): Notes =>
   onEvents: () => undefined,
 });
 /** Ce que montre le repère des événements une fois ouvert. */
-const noteOf = (props: Notes) =>
-  eventsNote(props.state, props.lang, isVisible("calendar", props.state.tier));
+const noteOf = (props: Notes) => eventsNote(props.state, props.lang);
 const opened = (props: Notes): string => {
   const note = noteOf(props);
   return note === null
@@ -108,7 +106,7 @@ describe("l'annonce de la veille, dans le repère des événements (ADR 0141, RD
 describe("le calendrier et les événements, par le repère du haut (ADR 0172)", () => {
   const at = (tier: number): PlayerState => ({ ...producer(LAST + 1), tier });
 
-  it("le repère existe dès le calendrier, même sans prochaine ouverture", () => {
+  it("le repère du haut s'appelle Calendrier dès que le calendrier est ouvert, pas avant", () => {
     expect(noteOf(notes(at(5)))).toBeNull();
     const html = renderToStaticMarkup(createElement(ScreenNotes, notes(at(6))));
     expect(html).toContain('data-testid="rail-events"');

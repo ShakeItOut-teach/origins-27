@@ -11,6 +11,7 @@ import { BALANCE, RESOURCE_IDS, SEASON_DAYS } from "@o27/data";
 import type { ResourceId } from "@o27/data";
 import { fillText, translate } from "./text";
 import type { Lang } from "./text";
+import { isVisible } from "./unlock";
 
 /** La réserve de cette ressource garde-t-elle, en ce moment, plus que la réserve ordinaire ? */
 function holdsMore(state: PlayerState, id: ResourceId): boolean {
@@ -41,17 +42,11 @@ export function startReserveEndNotice(state: PlayerState, lang: Lang): string | 
   return translate(lang, "resource.reserveEndsTomorrow");
 }
 
-/**
- * Ce que dit le repère des événements : l'annonce de la veille (`reserveEnd`) et, s'il y en a une,
- * la prochaine ouverture ; il s'ouvre de lui-même (`wake`) le jour de l'annonce. `null` : rien à
- * dire, pas de repère.
- */
 export function eventsNote(
   state: PlayerState,
   lang: Lang,
-  upcoming: boolean,
 ): { readonly reserveEnd: string | null; readonly wake: boolean } | null {
   const reserveEnd = startReserveEndNotice(state, lang);
-  if (!upcoming && reserveEnd === null) return null;
+  if (!isVisible("calendar", state.tier) && reserveEnd === null) return null;
   return { reserveEnd, wake: reserveEnd !== null };
 }

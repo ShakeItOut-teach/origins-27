@@ -201,14 +201,9 @@ function NextOpening({
   );
 }
 
-/**
- * Les événements : la prochaine ouverture, et la veille de la fin de la réserve de départ, son
- * annonce (ADR 0141, RD-01). Ce jour-là, le repère s'ouvre de lui-même : le joueur lit que le
- * « max » baissera demain avant de le voir baisser.
- */
 function eventsItem(props: Props): RailItem | null {
   const { t } = props;
-  const note = eventsNote(props.state, props.lang, isVisible("calendar", props.state.tier));
+  const note = eventsNote(props.state, props.lang);
   if (note === null) return null;
   return {
     id: "events",
@@ -221,7 +216,6 @@ function eventsItem(props: Props): RailItem | null {
   };
 }
 
-/** Le repère des événements ouvert : l'annonce de la veille d'abord, puis la prochaine ouverture. */
 export function EventsBody({
   reserveEnd,
   props,
@@ -254,13 +248,6 @@ export function EventsBody({
   );
 }
 
-/**
- * Ce qui était en bandeaux sous les compteurs, rangé en trois repères dans la barre du haut (ADR 0085, 0128) : les
- * alertes (crise, zone anoxique, Léviathan ; l'attaque a sa bande, ADR 0102), le tuto en cours, et les événements (la
- * prochaine ouverture, la fin de la réserve de départ). Chaque repère n'existe que s'il a quelque chose à dire ; leur contenu est
- * celui des anciens bandeaux, avec les mêmes boutons. Une alerte qui arrive est annoncée au
- * lecteur d'écran, repère ouvert ou non.
- */
 export function ScreenNotes(props: Props) {
   const { t, tutorial } = props;
   const alerts = screenAlerts(props);
