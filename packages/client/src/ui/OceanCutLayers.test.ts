@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { cutScene } from "../game/cutScene";
 import { SHOW_ALL } from "../game/mapFilter";
 import type * as MapFocus from "../game/mapFocus";
-import { declared } from "../game/sheetRules";
+import { declared, layerNumber } from "../game/sheetRules";
 import { AutoHarvestButton } from "./AutoHarvestButton";
 import { cut, state } from "./oceanCut.fixture";
 
@@ -45,8 +45,7 @@ function layerOf(classes: readonly string[]): number | null {
     for (const css of styles) {
       const value = declared(css, `.${name}`, "z-index");
       if (value === null || value === "auto") continue;
-      const token = /^var\((--[\w-]+)\)$/.exec(value)?.[1];
-      return Number(token === undefined ? value : declared(tokens, ":root", token));
+      return layerNumber(tokens, value);
     }
   }
   return null;

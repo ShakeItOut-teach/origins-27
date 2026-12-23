@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { declared, spaced } from "./sheetRules";
+import { declared, layerNumber, spaced } from "./sheetRules";
 
 const CSS = `
 /* Un commentaire { qui } trompe */
@@ -28,6 +28,22 @@ describe("lire une feuille de style par le nom d'une propriété (C-12)", () => 
     expect(declared(CSS, ".a", "color")).toBe("red");
     expect(declared(CSS, ".b .c", "padding")).toBeNull();
     expect(declared(CSS, ".a, .b .c", "margin")).toBeNull();
+  });
+});
+
+describe("la couche d'une règle, en nombre", () => {
+  const tokens = ":root { --layer-veil: 10; }\n.autre { --layer-loin: 3; }";
+
+  it("un nombre écrit reste ce nombre", () => {
+    expect(layerNumber(tokens, "9")).toBe(9);
+  });
+
+  it("un jeton déclaré dans :root donne son nombre", () => {
+    expect(layerNumber(tokens, "var(--layer-veil)")).toBe(10);
+  });
+
+  it("un jeton absent de :root est une erreur qui le nomme", () => {
+    expect(() => layerNumber(tokens, "var(--layer-loin)")).toThrow("--layer-loin");
   });
 });
 
