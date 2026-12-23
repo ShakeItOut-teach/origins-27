@@ -59,7 +59,7 @@ une ligne de chiffres les séparait.
    « Ouvrir le suivant » fait vibrer la capsule d'après sans second toucher.
 8. **« Réduire les animations »** donne la même image finale, couronne comprise, sans mouvement.
 9. **À voix haute** : une zone `role="status"` est dans la page avant l'ouverture. Elle dit « Héros
-   débloqué : Mégalodon, Mythique. » ou « 5 essences pour Mégalodon : 12 réunies sur 60. »
+   débloqué : Mégalodon, Mythique. » ou « 5 essences pour Mégalodon : 7 réunies sur 500. »
 10. **Le mot « essences »** remplace « cellules » pour un héros, partout : c'est celui du
     propriétaire, et « cellules » se confondait avec les cellules filles (G-34).
 11. **Le son** reprend trois sons présents : `win` pour un héros débloqué, `reward` pour une étoile

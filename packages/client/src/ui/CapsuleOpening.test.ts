@@ -25,7 +25,7 @@ describe("un héros débloqué ne se confond pas avec des essences (ADR 0166)", 
     const html = sceneOf(revealFor("rare", "cells", { cells: 7, gathered: 19 }));
     expect(count(html, 'data-testid="essence"')).toBe(7);
     expect(html).toContain("+7");
-    expect(html).toMatch(/19\s*\/\s*60/);
+    expect(html).toMatch(/19\s*\/\s*40/);
     expect(html).not.toContain('data-testid="reveal-card"');
     expect(html).not.toContain('data-testid="hatch-party"');
     expect(html).not.toContain("débloqué");

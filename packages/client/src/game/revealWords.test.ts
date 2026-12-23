@@ -24,7 +24,7 @@ describe("le mot de la révélation (ADR 0166)", () => {
       "Héros débloqué\u00a0: Mégalodon, Mythique.",
     );
     expect(revealSaid("fr", revealFor("mythic", "cells"))).toBe(
-      "5 essences pour Mégalodon\u00a0: 12 réunies sur 60.",
+      "5 essences pour Mégalodon\u00a0: 7 réunies sur 500.",
     );
     expect(revealSaid("en", revealFor("mythic", "cells"))).toContain("5 essences for");
   });
