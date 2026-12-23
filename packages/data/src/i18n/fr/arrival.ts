@@ -9,7 +9,12 @@ export const frArrival = {
   "arrival.daysFact": "Une saison de {n} jours",
   "arrival.legendLevel": "Le niveau de tous vos organites pour sortir de l’eau",
   "arrival.legendDays": "Les jours de la saison",
-  "arrival.tip": "Vous naissez tout en bas, à {n} m de fond.",
+  "arrival.pitchStrongest":
+    "Quatre cents joueurs qui ne veulent qu’une chose : être *le* plus fort.",
+  "arrival.pitchAbyss":
+    "Les abysses vous attendent : plongez-y, formez une armée, dominez les autres et devenez le plus puissant APEX que la Terre ait connu.",
+  "arrival.pitchTalent":
+    "Un jeu où seul le talent compte. Vous vous battez à armes égales : votre réussite ne dépend pas de votre porte-monnaie.",
   "arrival.descend": "Descendre jusqu’à vous",
   "arrival.skip": "Passer la descente",
   "arrival.depth": "−{n} m",

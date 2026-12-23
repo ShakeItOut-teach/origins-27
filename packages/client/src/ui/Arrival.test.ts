@@ -38,9 +38,19 @@ describe("l'arrivée, devant l'APEX", () => {
     expect(html).toContain('data-testid="legend-open"');
   });
 
-  it("dit d'où l'on part, à la bonne profondeur, et parle anglais", () => {
-    expect(render()).toContain("6\u202f000\u00a0m");
-    expect(render("en")).toContain("Leave the water, become the APEX");
+  it("dit l'enjeu en trois paragraphes, le mot « le » appuyé, et parle anglais", () => {
+    const html = render();
+    expect(html.match(/<p class="arrival-pitch-line">/gu)).toHaveLength(3);
+    expect(html).toContain(
+      'Quatre cents joueurs qui ne veulent qu’une chose\u00a0: être <strong class="arrival-pitch-strong">le</strong> plus fort.',
+    );
+    expect(html).toContain("le plus puissant APEX que la Terre ait connu.");
+    expect(html).toContain("votre réussite ne dépend pas de votre porte-monnaie.");
+    expect(html).not.toContain("*");
+    expect(html).not.toContain("naissez");
+    const english = render("en");
+    expect(english).toContain("Leave the water, become the APEX");
+    expect(english).toContain('to be <strong class="arrival-pitch-strong">the</strong> strongest.');
   });
 
   it("est une fenêtre qui garde le focus (F-12)", () => {

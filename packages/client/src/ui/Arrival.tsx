@@ -4,7 +4,6 @@ import type { CSSProperties } from "react";
 import { screenGesture } from "../game/arrival";
 import {
   GOAL_WORDS,
-  birthDepth,
   depthText,
   descentStops,
   goalFacts,
@@ -13,12 +12,13 @@ import {
 } from "../game/arrivalScreen";
 import type { ArrivalScene, DescentSlide } from "../game/arrivalScreen";
 import { ARRIVAL_APEX } from "../game/apexFigure";
+import { emphasisParts } from "../game/emphasis";
 import { useBrowserBar } from "../game/browserBar";
 import { factIcons, legendOf } from "../game/facts";
 import { noteGesture } from "../game/gestures";
 import { reducedMotion } from "../game/motion";
 import { washColor } from "../game/pigment";
-import { fillText, formatCount, translate } from "../game/text";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { waterToken } from "../game/tokens";
 import { useLegend } from "../game/useLegend";
@@ -27,6 +27,12 @@ import { FactView } from "./FactView";
 import { IconLegend, LegendButton } from "./IconLegend";
 import { PigmentPicker } from "./PigmentPicker";
 import "./Arrival.css";
+
+const PITCH = [
+  "arrival.pitchStrongest",
+  "arrival.pitchAbyss",
+  "arrival.pitchTalent",
+] as const satisfies readonly TextKey[];
 
 interface Props {
   readonly lang: Lang;
@@ -114,7 +120,6 @@ function Goal(props: { lang: Lang; titleId: string; onDescend: () => void }) {
   const t = (key: TextKey): string => translate(lang, key);
   const legend = useLegend("legendArrival");
   const facts = useMemo(() => goalFacts(lang), [lang]);
-  const depth = useMemo(() => birthDepth(), []);
   // La légende ne se calcule qu'ouverte (F-16).
   const entries = legend.open ? legendOf(lang, factIcons(facts), t, GOAL_WORDS) : [];
   return (
@@ -139,7 +144,21 @@ function Goal(props: { lang: Lang; titleId: string; onDescend: () => void }) {
         <LegendButton legend={legend} label={t("legend.open")} />
       </p>
       <IconLegend legend={legend} label={t("legend.title")} entries={entries} />
-      <p className="arrival-tip">{fillText(t("arrival.tip"), { n: formatCount(depth, lang) })}</p>
+      <div className="arrival-pitch">
+        {PITCH.map((key) => (
+          <p key={key} className="arrival-pitch-line">
+            {emphasisParts(t(key)).map((part, index) =>
+              part.strong ? (
+                <strong key={index} className="arrival-pitch-strong">
+                  {part.text}
+                </strong>
+              ) : (
+                part.text
+              ),
+            )}
+          </p>
+        ))}
+      </div>
       <button
         type="button"
         className="button"

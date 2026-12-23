@@ -71,11 +71,6 @@ export function depthText(lang: Lang, depth: number): string {
   return fillText(translate(lang, "arrival.depth"), { n: formatDepth(depth, lang) });
 }
 
-/** La profondeur où naît la cellule : le dernier palier de la descente. */
-export function birthDepth(): number {
-  return descentStops().at(-1)?.depth ?? 0;
-}
-
 /**
  * L'objectif en icônes et en chiffres (G-60) : le niveau de tous les organites pour sortir de
  * l'eau, et les jours de la saison. La phrase entière reste pour les lecteurs d'écran.
