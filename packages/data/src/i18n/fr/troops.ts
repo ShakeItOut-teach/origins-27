@@ -1,4 +1,3 @@
-/** Textes français : les troupes : cellules filles, proies, chasse, gènes, lignées, entraînement. */
 export const frTroops = {
   "organelle.nursery.name": "Pouponnière",
   "organelle.nursery.role":

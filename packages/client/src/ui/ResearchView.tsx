@@ -25,12 +25,6 @@ interface Props {
   readonly onOpenStore: () => void;
 }
 
-/**
- * Les rubriques d'évolution (ADR 0134 : sous la lame de la Cellule).
- * Les évolutions de la cellule, la recherche militaire (les rangs des cellules filles, puis les
- * pouvoirs), les gènes : une rubrique à la fois, choisie dans la rangée des
- * rubriques de l'onglet (ADR 0062).
- */
 export function ResearchView(props: Props) {
   const { state, lang, part, families, community, onOrder, onOpenStore } = props;
   const t = (key: TextKey): string => translate(lang, key);

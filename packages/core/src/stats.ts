@@ -53,12 +53,6 @@ export function nucleusCap(state: PlayerState, organelle: OrganelleId): number {
   return nucleus + (storage ? BALANCE.nucleusRule.storageAhead : 0);
 }
 
-/**
- * Les pourcentages apportés à une statistique par toutes les sources sauf les héros : le Noyau,
- * les lignées, les évolutions exprimées,
- * l'alliance, les pouvoirs militaires, les branches des 27 chemins, chaque organite qui donne un
- * bonus par niveau, chaque mutation.
- */
 function otherParts(state: PlayerState, stat: StatId): number[] {
   const parts = [
     nucleusPercent(state, stat),

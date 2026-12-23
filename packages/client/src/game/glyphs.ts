@@ -19,7 +19,6 @@ interface RubricDrawing {
   readonly layers: readonly Layer[];
 }
 
-/** La gravure d'une rubrique : la marque des rivaux, la défense. */
 export function rubricGlyph(rubric: EngravedRubric): RubricDrawing {
   return { name: `rubric-${rubric}`, layers: RUBRIC_GLYPHS[rubric] };
 }

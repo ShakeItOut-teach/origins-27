@@ -10,12 +10,6 @@ import { HeroMedal } from "./HeroPlate";
 import { TroopIcon } from "./icons";
 import "./TroopGlyphSmall.css";
 
-/**
- * Ce qui est entré au tournoi avec l'APEX, figé à la fermeture (ADR 0116 ; spécification du
- * tournoi, partie 11) : l'APEX en unité, son héros, puis ses cellules filles par
- * sorte, deux fois plus petites puisqu'un APEX marche parmi elles, chacune avec son nombre.
- * Le serveur ne la rend qu'à l'APEX lui-même ; sans APEX, rien.
- */
 export function TournamentArmy({ lang, army }: { readonly lang: Lang; readonly army: ApexArmy }) {
   const t = (key: TextKey): string => translate(lang, key);
   const { hero } = army;

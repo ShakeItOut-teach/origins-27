@@ -8,9 +8,6 @@ describe("les gravures d'interface qui restent (ADR 0089)", () => {
       SCREEN_GLYPHS.lock,
       ALLIANCE_GLYPH,
     ];
-    // Les onglets et les boutons du haut sont au trait (ADR 0138) : restent les
-    // rivaux et la défense (marques des rivaux, concours, Centrosome), le cadenas (G-07) et
-    // l'alliance.
     expect(all).toHaveLength(2 + 1 + 1);
     for (const layers of all) {
       // Au moins une forme gravée (ombre, papier, contour), pas seulement des traits.

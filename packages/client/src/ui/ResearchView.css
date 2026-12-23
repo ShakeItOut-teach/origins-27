@@ -1,8 +1,3 @@
-/*
- * L'en-tête d'une rubrique d'évolution (ADR 0128, ADR 0134) : le titre n'y est que lu à voix haute ;
- * à l'écran, le « ? » de la légende (IconLegend.tsx), à droite, et le bandeau d'arrivée du
- * Plasmide ou du Réticulum à sa gauche, sur la même ligne (ADR 0125).
- */
 .research-head {
   display: flex;
   flex-wrap: wrap;

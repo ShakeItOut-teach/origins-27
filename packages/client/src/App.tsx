@@ -694,7 +694,6 @@ interface SheetProps {
   readonly onOpen: (id: OrganelleId) => void;
   /** Ouvre la fenêtre « Aller plus loin ». */
   readonly onGoFurther: () => void;
-  /** Ouvre la bonne rubrique d'évolution : sous la lame. */
   readonly onResearch: (part: ResearchPart) => void;
   /** Ferme la fiche et ouvre l'onglet visé (la course à l'APEX, au plus haut niveau). */
   readonly onGo: (place: Place) => void;

@@ -489,7 +489,6 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
   });
 
   it("une partie d’avant la version 24 reçoit les bâtiments de ses paliers déjà atteints, au niveau 1", () => {
-    // Palier 11 : tout est ouvert, rien n’est retiré (bannière, évolutions).
     const late = deserializeState(SAVE_V22);
     expect(late.organelles).toMatchObject({
       plasmid: 1,

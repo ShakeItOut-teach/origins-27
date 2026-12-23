@@ -1,9 +1,3 @@
-/**
- * Ce qui est entré au tournoi avec l'APEX, figé à la fermeture, tel que le chemin `tournoi` le rend
- * au joueur seul (ADR 0116 ; spécification du tournoi, partie 11) : sa lignée, ses cellules filles
- * par sorte, et son héros. Relu champ par champ (règle C-01) : une valeur abîmée
- * rend le tout illisible, pour ne jamais dessiner une moitié.
- */
 import type { ApexArmy, ArmyCell } from "@o27/core";
 import { APEX_LINEAGES, HERO_IDS, TROOP_IDS } from "@o27/data";
 import { isRecord } from "./read";

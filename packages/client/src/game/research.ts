@@ -1,14 +1,8 @@
-/**
- * Les rubriques d'évolution (ADR 0062, ADR 0134) : Évolutions, Troupes et Gènes sous la lame de
- * l'onglet Cellule.
- * Chaque rubrique suit la table de déblocage : elle n'existe qu'à partir de son palier.
- */
 import { genomeLevel } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Gesture, TextKey } from "@o27/data";
 import { isVisible } from "./unlock";
 
-/** Les évolutions du Plasmide, la recherche militaire, les gènes. */
 export type ResearchPart = "cell" | "troops" | "genes";
 
 /** Les rubriques ouvertes à ce palier, dans l'ordre où on les montre. Aucune : pas d'onglet. */

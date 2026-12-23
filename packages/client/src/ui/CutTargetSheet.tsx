@@ -85,7 +85,6 @@ export function CutTargetSheet({ state, lang, target, onClose, onOrder }: Props)
   }
 }
 
-/** La fiche d'un prédateur : une chasse. */
 function PredatorSheet(props: {
   readonly state: PlayerState;
   readonly lang: Lang;

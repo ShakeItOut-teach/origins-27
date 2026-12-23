@@ -29,10 +29,6 @@ export interface Rubrics {
   /** La lame (la cellule et ses organites), puis ce qui la fait évoluer (ADR 0134). */
   readonly cell: "slide" | ResearchPart;
   readonly map: "chart" | "rivals" | "events" | "calendar";
-  /**
-   * Les héros (ADR 0139) : la page d'arrivée (l'équipe en tête, les coffres et les quêtes du jour
-   * dessous), la collection qui s'ouvre depuis elle, et le stock.
-   */
   readonly heroes: "chests" | "collection" | "stock";
   readonly stories: "reports" | "defense";
   readonly more:

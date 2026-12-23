@@ -1,4 +1,3 @@
-/** Textes anglais : les troupes : cellules filles, proies, chasse, gènes, lignées, entraînement. Mêmes clés que `fr/troops.ts`, vérifiées par le compilateur. */
 import type { frTroops } from "../fr/troops";
 
 export const enTroops = {

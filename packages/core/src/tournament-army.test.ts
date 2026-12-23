@@ -1,6 +1,3 @@
-// L'armée figée d'un APEX, à dessiner (ADR 0116 : « quand un APEX est dans l'armée, les cellules
-// filles deviennent 2x plus petites ») : sa lignée, ses cellules filles par sorte avec leur rang
-// et leur nombre, et son héros. Rien d'autre : ni force, ni bonus, ni branches.
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { partyOf } from "./hunt";

@@ -1,9 +1,3 @@
-/*
- * L'aide repliée d'une page (HelpFold.tsx) : un « ? » sur un petit carré de papier cerclé d'un
- * filet, en haut à droite de la page (ui/ResearchView.css). La zone que l'on touche a la taille
- * d'un doigt (`--touch`, 48 px) ; le carré dessiné, moins : seul lui compte dans la hauteur de la
- * ligne, la zone déborde au-dessus et au-dessous (ADR 0128).
- */
 .help-fold {
   flex: none;
   margin-block: calc(-1 * var(--space-3));

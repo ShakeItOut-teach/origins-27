@@ -1,9 +1,3 @@
-/**
- * L'armée figée d'un APEX, telle que l'écran du tournoi la dessine (ADR 0116 : « quand un APEX est
- * dans l'armée, les cellules filles deviennent 2x plus petites ») : sa lignée, ses cellules filles
- * par sorte, avec leur rang et leur nombre, et son héros. Rien d'autre : ni force,
- * ni bonus, ni branches, ni place, ni instant. Le serveur ne la rend qu'à l'APEX lui-même (B-18).
- */
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { ApexLineage, HeroId, TroopId } from "@o27/data";
 import type { TournamentEntry } from "./tournament";

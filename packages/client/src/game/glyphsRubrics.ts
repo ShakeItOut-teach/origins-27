@@ -1,9 +1,3 @@
-/**
- * Les gravures des rubriques encore dessinées par `Glyph` (ADR 0089) : les rivaux
- * et la défense, qu'emploient la marque d'un rival, sa garde, l'armée du concours et les
- * caractéristiques des troupes. Les onglets et les boutons du haut sont au trait
- * (`ui/LineIcon.tsx`, ADR 0138). Grille de 48 points ; la gravure est ajoutée par `game/engrave`.
- */
 import type { Layer } from "./engrave";
 import { body, circle, dot, spokes, stroke } from "./engrave";
 
