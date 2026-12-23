@@ -47,5 +47,5 @@ export const frFaq = {
     "Oui. Une défense au moins égale à l’attaque la repousse. Et chaque jour, {h:nightHours} sont sans attaque.",
   "faq.Next.q": "Quand s’ouvre la suite ?",
   "faq.Next.a":
-    "Chaque chapitre s’ouvre à son jour, ou en jouant. Le calendrier, sur la carte, dit quand.",
+    "Chaque chapitre s’ouvre à son jour, ou en jouant. Le calendrier, en haut, dit quand.",
 } as const;
