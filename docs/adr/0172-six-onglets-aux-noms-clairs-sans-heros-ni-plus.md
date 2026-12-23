@@ -55,9 +55,10 @@ Il lui a été dit que les héros et les coffres s'ouvrent là, avec une pastill
 8. **Un joueur qui revient ne perd rien.** Ses onglets déjà vus (`o27.onglets.v1`) sont relus une fois
    et rangés sous `o27.onglets.v2`. S'il avait ouvert « Plus », Évoluer, Saison et Alliance sont déjà
    vus : rien ne s'annonce. L'ancienne clé n'est ni changée ni effacée (C-16).
-9. **Les mesures d'usage gardent leurs clés** (C-17). `tabQuests`, `rubQuests` et `rubTeam` ne sont
-   plus envoyés, et se lisent encore par leur nom. `tabRanking` comptait « Plus » : il compte
-   maintenant Saison. `tabEvolve` et `tabAlliance`, qui ne servaient plus, comptent de nouveau.
+9. **Les mesures d'usage gardent leurs clés** (C-17). `tabQuests` (Héros), `tabRanking` (« Plus »),
+   `rubQuests` et `rubTeam` ne sont plus envoyés, et se lisent encore par leur nom. Saison a sa
+   propre clé, `tabSeason`. `tabEvolve` et `tabAlliance`, qui ne servaient plus, comptent de
+   nouveau.
 
 ### L'inventaire des pages
 

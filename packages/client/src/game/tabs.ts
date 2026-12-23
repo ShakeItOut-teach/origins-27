@@ -133,12 +133,13 @@ const TAB_GESTURES: Readonly<Record<Tab, Gesture>> = {
   evolve: "tabEvolve",
   map: "tabMap",
   stories: "tabRivals",
-  season: "tabRanking",
+  season: "tabSeason",
   alliance: "tabAlliance",
 };
 
 const FORMER_TABS: ReadonlyMap<string, TextKey> = new Map([
   ["tabQuests", "tab.heroes"],
+  ["tabRanking", "tab.more"],
   ["rubQuests", "rub.quests"],
   ["rubTeam", "rub.team"],
   ["rubCompanion", "rub.companion"],

@@ -72,6 +72,7 @@ export const enTabs = {
   "gesture.railTuto": "Current tutorial opened, on the left",
   "gesture.railEvents": "Events opened, on the left",
   "tab.heroes": "Heroes",
+  "tab.more": "More",
   "tab.stories": "Stories",
   "tab.season": "Season",
   "rub.slide": "The slide",

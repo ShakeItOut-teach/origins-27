@@ -95,6 +95,7 @@ export const GESTURES = [
   "tabQuests",
   "tabRivals",
   "tabRanking",
+  "tabSeason",
   "tabAlliance",
   "rubChart",
   "rubEvents",

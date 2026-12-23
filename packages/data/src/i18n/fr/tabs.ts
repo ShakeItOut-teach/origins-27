@@ -70,6 +70,7 @@ export const frTabs = {
   "gesture.railTuto": "Tuto en cours ouvert, à gauche",
   "gesture.railEvents": "Événements ouverts, à gauche",
   "tab.heroes": "Héros",
+  "tab.more": "Plus",
   "tab.stories": "Récits",
   "tab.season": "Saison",
   "rub.slide": "La lame",

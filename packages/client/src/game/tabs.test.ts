@@ -159,7 +159,7 @@ describe("chaque onglet et chaque rubrique ouverts sont comptés (règle C-17)",
       evolve: "tabEvolve",
       map: "tabMap",
       stories: "tabRivals",
-      season: "tabRanking",
+      season: "tabSeason",
       alliance: "tabAlliance",
     };
     for (const tab of TABS) {
@@ -167,6 +167,7 @@ describe("chaque onglet et chaque rubrique ouverts sont comptés (règle C-17)",
       expect(gestureName(names[tab])).toBe(`tab.${tab}`);
     }
     expect(gestureName("tabQuests")).toBe("tab.heroes");
+    expect(gestureName("tabRanking")).toBe("tab.more");
     expect(gestureName("rubTeam")).toBe("rub.team");
   });
 });
