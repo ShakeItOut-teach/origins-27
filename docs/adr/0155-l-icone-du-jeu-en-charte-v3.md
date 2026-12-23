@@ -58,7 +58,9 @@ le 22/12/2026 :
    `MEMBRANE_WAVES` et `CELL_TINTS`. Le reste du dessin de la cellule (hachures, reflet,
    vésicules, grains de pigment, pores, chromatine et nucléole du noyau, et les nombres écrits
    dans `cell/draw.ts`) est recopié à la main, sans contrôle : un changement de ce dessin dans le
-   jeu ne change pas l'icône, et aucun test ne le voit. Les teintes de la cellule et le dégradé
+   jeu ne change pas l'icône, et aucun test ne le voit. Les épaisseurs de trait sont celles du
+   jeu pour une cellule de 56 points de rayon (à peu près sa taille sur la lame d'un téléphone),
+   mises à l'échelle de l'icône (`LIVE_RADIUS`). Les teintes de la cellule et le dégradé
    de l'eau, écrits hors des jetons dans le script et dans `icon.svg`, sont l'exception de
    l'ADR 0157, acceptée par le propriétaire. _Le reste : choix de Claude, pas du propriétaire._
 6. **Un test garde les fichiers** (ADR 0118) : `packages/client/src/theme/icons.test.ts` relance
@@ -80,10 +82,12 @@ le 22/12/2026 :
    icône, puisque `/icons/` vient de la réserve. À l'activation, la page gardée et les fichiers de
    `/assets/` qu'elle cite, de proche en proche, passent dans la nouvelle réserve ; ni les
    icônes, ni le code des versions passées, ni une page gardée sous `/assets/` : le jeu s'ouvre
-   encore sans réseau (`src/serviceWorker.test.ts`). Le test des icônes note dans `RELEASES`
-   l'empreinte des icônes publiées avec leur nom de réserve, et refuse une icône changée qui
-   garde le nom de la dernière ligne. Une ligne réécrite au lieu d'ajoutée lui échappe : seule
-   la relecture du changement la voit. Une icône déjà posée sur l'écran d'accueil ne change pas
+   encore sans réseau (`src/serviceWorker.test.ts`). Les citations sont lues sous les trois
+   formes que Vite écrit (`/assets/…`, `assets/…`, `./…`) ; une réponse HTML sous `/assets/` est
+   refusée parce que le site renvoie la page du jeu pour un fichier absent. Le test des icônes note
+   dans `RELEASES` l'empreinte des icônes publiées avec leur nom de réserve, et refuse une icône
+   changée qui garde le nom de la dernière ligne. Une ligne réécrite au lieu d'ajoutée lui
+   échappe : seule la relecture du changement la voit. Une icône déjà posée sur l'écran d'accueil ne change pas
    pour autant : sur iPhone, elle reste l'ancienne jusqu'à ce que le joueur réinstalle le jeu ;
    sur Android, le navigateur la remet à jour à son rythme.
    _Choix de Claude, pas du propriétaire._
