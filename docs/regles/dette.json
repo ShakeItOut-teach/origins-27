@@ -139,7 +139,7 @@
       "packages/client/src/game/api.ts": 42,
       "packages/client/src/game/arrival.ts": 36,
       "packages/client/src/game/arrivalMeasure.ts": 4,
-      "packages/client/src/game/arrivalScreen.ts": 28,
+      "packages/client/src/game/arrivalScreen.ts": 27,
       "packages/client/src/game/attack.ts": 21,
       "packages/client/src/game/autoHarvestNotice.test.ts": 2,
       "packages/client/src/game/autoHarvestNotice.ts": 22,
