@@ -1,7 +1,7 @@
 import { applyOrder, createPlayer } from "@o27/core";
 import type { Alliance, PlayerState } from "@o27/core";
 import { ALLIANCE_TECH_IDS, RANKING_IDS } from "@o27/data";
-import { createElement, isValidElement } from "react";
+import { createElement } from "react";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -11,6 +11,7 @@ import type { Place } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EdgeTabs } from "./EdgeTabs";
+import { walk } from "./heldHooks.fixture";
 import { PageTabs } from "./PageTabs";
 import { TabPages } from "./TabPages";
 
@@ -78,17 +79,9 @@ function page(
 const names = (html: string): string[] =>
   [...html.matchAll(/data-testid="rubric-([a-z]+)"/g)].flatMap((found) => found[1] ?? []);
 
-function find(node: unknown, id: string): ReactElement<{ onClick: () => void }> | null {
-  if (Array.isArray(node)) {
-    for (const one of node) {
-      const found = find(one, id);
-      if (found !== null) return found;
-    }
-    return null;
-  }
-  if (!isValidElement<{ children?: unknown; "data-testid"?: string; onClick: () => void }>(node))
-    return null;
-  return node.props["data-testid"] === id ? node : find(node.props.children, id);
+interface Marked {
+  readonly "data-testid"?: string;
+  readonly onClick?: () => void;
 }
 
 describe("les pages d'un onglet, en une seule rangée (ADR 0172)", () => {
@@ -126,7 +119,9 @@ describe("les pages d'un onglet, en une seule rangée (ADR 0172)", () => {
       waiting: {},
       onPick: (rubric) => asked.push(rubric),
     });
-    find(row, "rubric-apex")?.props.onClick();
+    (walk(row) as ReactElement<Marked>[])
+      .find((one) => one.props["data-testid"] === "rubric-apex")
+      ?.props.onClick?.();
     expect(asked).toEqual(["apex"]);
   });
 });
