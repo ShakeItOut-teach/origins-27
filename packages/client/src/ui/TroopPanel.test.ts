@@ -59,6 +59,10 @@ describe("chaque feuille ne porte que son composant (F-08, F-09)", () => {
     expect(rule(".troop-slider.is-large .troop-rank")).toContain("font-size: var(--font-size-1);");
   });
 
+  it("dans l'aide, les deux signes des anciennes s'empilent, sans couvrir le texte", () => {
+    expect(rule(".centro-help dt")).toContain("flex-wrap: wrap;");
+  });
+
   it("la couche du curseur est un jeton", () => {
     expect(read("./TroopSlider.css")).toContain("z-index: var(--layer-slider-range);");
   });

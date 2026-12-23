@@ -77,6 +77,7 @@
 
 .centro-help dt {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
 }
 
