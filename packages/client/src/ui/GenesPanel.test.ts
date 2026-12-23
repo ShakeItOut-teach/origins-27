@@ -364,12 +364,12 @@ describe("le détail d'un gène", () => {
     expect(full).not.toContain("Plancher atteint");
   });
 
-  it("au plancher des pertes, la lignée Mobilité ne promet rien de plus", () => {
+  it("sans héros, la lignée Mobilité donne les 10 % de sa fiche, à chaque niveau de Survie", () => {
     const base = player({ tier: 11, mutations: [...MOBILITY] });
     const organelles = { ...base.organelles, nucleus: 20 };
     const promised = /10[ \u00A0]% de pertes en moins au combat/u;
     expect(detail("flagellum", { state: base, families: true })).toMatch(promised);
-    for (const survival of [0, 5, BALANCE.drills.maxLevel]) {
+    for (let survival = 0; survival <= BALANCE.drills.maxLevel; survival++) {
       const opened = { ...base, organelles, drills: { ...SURVIVING, survival } };
       const without = { ...opened, mutations: ["flagellum" as const] };
       const kept = (state: PlayerState): number => 100 + modifierPercent(state, "losses");
@@ -385,9 +385,12 @@ describe("le détail d'un gène", () => {
     const base = thirdRow();
     const organelles = { ...base.organelles, nucleus: 20 };
     const mutations: MutationId[] = [...base.mutations, "voracity", "swarming"];
-    const taken = { ...base, organelles, mutations, drills: SURVIVING };
+    const taken = led({ ...base, organelles, mutations, drills: SURVIVING });
     for (const id of ["swarming", "flagellum"] as const) {
-      expect(detail(id, { state: taken })).not.toContain("gene-floor");
+      const again = { ...taken, mutations: [...mutations, id] };
+      const stat = BALANCE.mutations[id].stat;
+      expect(modifierPercent(again, stat), id).toBe(BALANCE.modifierFloorPercent);
+      expect(detail(id, { state: taken }), id).not.toContain("gene-floor");
     }
   });
 
