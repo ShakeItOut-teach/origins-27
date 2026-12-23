@@ -18,7 +18,7 @@ export function TroopCount({ lang, asked, max, fieldRef, onAsked }: Props) {
     <div className="troop-count">
       <input
         ref={fieldRef}
-        className="troop-count-field"
+        className="field troop-count-field"
         type="text"
         inputMode="numeric"
         enterKeyHint="go"
