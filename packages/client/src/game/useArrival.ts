@@ -88,7 +88,7 @@ export function useArrival(input: ArrivalInput): ArrivalView {
   useEffect(() => {
     if (!ready || met !== null) return;
     const seen = readTabsMet(deviceShelf(), open, needsArrival(state));
-    saveTabsMet(deviceShelf(), seen);
+    if (seen.length > 0) saveTabsMet(deviceShelf(), seen);
     setMet(seen);
   }, [ready, met, open, state]);
 

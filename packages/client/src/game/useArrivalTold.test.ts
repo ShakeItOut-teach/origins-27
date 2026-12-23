@@ -95,6 +95,16 @@ it("une partie neuve, sous l'arrivée : la cellule est là, sans être annoncée
   expect(view.fresh).toBeNull();
 });
 
+it("une partie pas encore née n'écrit aucun onglet vu", () => {
+  saved.clear();
+  render(["cell"], born);
+  expect(saved.has(TABS_MET_KEY)).toBe(false);
+  forgetHooks();
+  const view = render(["cell", "evolve", "map"]);
+  expect(view.fresh).toBeNull();
+  expect(view.bar(null)).toEqual(["cell", "evolve", "map"]);
+});
+
 it("un joueur d'avant qui avait ouvert Plus ne voit rien s'annoncer, même après un rechargement", () => {
   saved.clear();
   saved.set(TABS_MET_V1_KEY, '["heroes","cell","map","more"]');
