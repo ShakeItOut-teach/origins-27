@@ -20,10 +20,16 @@ types et aux mesures.
 
 ### C-02 — Aucun contrôle affaibli
 
-Jamais de règle désactivée (`eslint-disable`), de mise en forme désactivée
-(`prettier-ignore`), de test ignoré ou conditionnel (`.skip`, `.only`, `.todo`, `.skipIf`…), de
-code retiré de la couverture, de plafond relevé, de fichier ajouté à une liste d'exceptions, de
-ligne ajoutée à un registre de dette, pour faire passer un changement.
+Jamais de règle désactivée (`eslint-disable`), de mise en forme désactivée (`prettier-ignore`), de
+test ignoré ou conditionnel (`.skip`, `.only`, `.todo`, `.skipIf`…), de code retiré de la
+couverture, de plafond relevé, de fichier ajouté à une liste d'exceptions, de ligne ajoutée à un
+registre de dette, pour faire passer un changement. Une seule porte, au registre
+`docs/regles/dette.json` seulement (ADR 0158) : une règle absente du registre
+`docs/regles/dette.json` de `main`, dont la clé entre guillemets (`"C-04/commentaire"`) n'est écrite
+dans aucun fichier de `scripts/regles/controles` de `main`, y entre si un ADR ajouté par le
+changement la nomme en entier ; chaque fichier n'y a droit qu'au compte que son contrôle mesure sur
+sa version de `main`, rien pour un fichier ajouté. Une règle déjà contrôlée sur `main`, avec ou sans
+dette, ne s'ouvre jamais.
 
 Toucher à un fichier de la barrière demande un ADR nouveau, qui le nomme, dans le même
 changement : `docs/regles`, `scripts/regles`, `.claude/agents`, `.claude/skills`,
@@ -56,13 +62,25 @@ compte comme un fichier de code : elle se découpe par thème.
 
 ### C-04 — Un code qui se lit
 
-Code en anglais ; commentaires, documents et messages au propriétaire en français simple. Un nom
-dit ce que la chose est ou fait. Pas de code mort, pas de code mis en commentaire, pas de
-« à faire plus tard » laissé dans le code : ce qui reste à faire va dans le plan.
+Code en anglais ; documents et messages au propriétaire en français simple. Un nom dit ce que la
+chose est ou fait. **Aucun commentaire dans le code**, tests compris (ADR 0158) : ni
+explication, ni renvoi d'une ligne (« voir ADR 0155 », « F-21 »), ni code mis en commentaire.
+Le « pourquoi » va dans un ADR (`docs/adr`) ou une spécification (`docs/specs`). Seules restent
+permises les consignes adressées aux outils, une liste fermée : `/// <reference … />` de
+TypeScript, et la ligne `#!` en tête d'un script. Pas de code mort, pas de « à faire plus tard » :
+ce qui reste à faire va dans le plan.
 
-- **Pourquoi :** le prochain agent n'a que le code pour comprendre.
+Le code, c'est tout `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.cjs`, `.mjs`, `.css` et
+`.sql` de `packages/`, `scripts/` et `supabase/`. Les commentaires d'avant cette règle sont
+comptés en dette (`C-04/commentaire`), en lignes, fichier par fichier : un fichier neuf n'a
+droit à aucun commentaire, et le compte d'un fichier ne fait que baisser.
+
+- **Pourquoi :** le prochain agent lit le code et les décisions, rien d'autre. Un commentaire
+  double la lecture, vieillit sans que rien ne le vérifie, et un commentaire devenu faux fait un
+  point de revue.
 - **Contrôle :** Machine (variables inutilisées ; `pnpm regles` : marques `TODO` et `FIXME`
-  refusées) ; Gardien (une note « à faire » écrite en toutes lettres, du code mort).
+  refusées, commentaires comptés par l'analyseur de TypeScript et un lecteur de CSS et de SQL) ;
+  Gardien (du code mort, un commentaire déplacé dans le même fichier pour garder son compte).
 
 ### C-05 — Aucune erreur avalée
 

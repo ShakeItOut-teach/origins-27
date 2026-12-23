@@ -70,10 +70,19 @@ Chaque palier est livré complet avant de commencer le suivant.
   d'agents) part sans verdict (ADR 0127). Sinon, le push vers `main` est refusé et la CI ne met
   rien en ligne.
 - Le code d'avant les règles a une dette comptée (`eslint-suppressions.json`,
-  `docs/regles/dette.json`). Elle ne peut que baisser : n'y ajoute jamais rien ; quand tu
-  corriges un écart, lance `pnpm dette`.
+  `docs/regles/dette.json`). Elle ne peut que baisser : n'y ajoute jamais rien ; quand tu corriges
+  un écart, lance `pnpm dette`. Une seule porte, au registre `docs/regles/dette.json` seulement
+  (C-02, ADR 0158) : une règle absente du registre `docs/regles/dette.json` de `main`, dont la clé
+  entre guillemets (`"C-04/commentaire"`) n'est écrite dans aucun fichier de
+  `scripts/regles/controles` de `main`, y entre si un ADR ajouté par le changement la nomme en
+  entier ; chaque fichier n'y a droit qu'au compte que son contrôle mesure sur sa version de `main`,
+  rien pour un fichier ajouté. Une règle déjà contrôlée sur `main`, avec ou sans dette, ne s'ouvre
+  jamais.
 - Pas de dépendance nouvelle sans ADR. TypeScript reste en version 6 tant que typescript-eslint ne gère pas la 7.
-- Code en anglais ; commentaires, documents et messages au propriétaire en français simple.
+- Code en anglais ; documents et messages au propriétaire en français simple.
+- **Aucun commentaire dans le code**, tests compris, ni renvoi « voir ADR … » (C-04, ADR 0158) :
+  le pourquoi va dans les ADR et les spécifications. Seules les consignes aux outils restent
+  (`/// <reference … />`, `#!`). Les commentaires d'avant sont en dette et ne font que baisser.
 - Déployer ne demande pas d'accord une fois `pnpm check` et la CI au vert. Demander un accord
   pour : ressource payante, effacement de données de joueurs, ancien site.
 - Agents spécialisés : `.claude/agents/` — `backend-senior` (tient le cahier `B`),
