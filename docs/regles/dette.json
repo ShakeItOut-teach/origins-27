@@ -1162,7 +1162,7 @@
       "packages/core/src/vitrine.ts": 17,
       "packages/core/src/world.ts": 44,
       "packages/data/src/arrival.ts": 14,
-      "packages/data/src/balance.ts": 86,
+      "packages/data/src/balance.ts": 81,
       "packages/data/src/buildings.test.ts": 15,
       "packages/data/src/charte.test.ts": 42,
       "packages/data/src/cheat.test.ts": 2,

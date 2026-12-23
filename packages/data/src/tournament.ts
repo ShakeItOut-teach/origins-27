@@ -120,7 +120,7 @@ export const TOURNAMENT: Tournament = TournamentSchema.parse({
     earlyBird: { attackPercent: 140, defensePercent: 30 },
   },
   hero: {
-    perGene: 600,
+    perGene: 700,
     perSymbiosomeLevel: 100,
     forms: {
       young: { attackPercent: 50, defensePercent: 50 },

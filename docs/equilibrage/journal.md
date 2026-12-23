@@ -4762,3 +4762,61 @@ borne n'est changée, et la suite est à décider :
 | Joueur qui ne pille jamais : tout au rang 20 (`human.test.ts`)    | jour 25 ou + |     24 |
 | Traverser la zone 3, en heures de sucre (`deplacements.test.ts`)  | plus de 4 h  | 3,98 h |
 | Part d'un héros unité dans la force d'un APEX (`tournoi.test.ts`) | 5 % ou plus  | 4,66 % |
+
+## 2026-12-23 — Trois sorties : la fin revient au jour 23
+
+**Intention :** avec trois sorties en même temps, le joueur présent a tout au rang 20 au jour 23, et
+celui qui ne pille jamais au jour 25 ou après. Demande du propriétaire (« aller fais donc », ADR
+0161). Aucune borne ne bouge.
+
+**Cause :** l'énergie est partagée entre les récoltes et les chasses. La deuxième récolte retire
+des chasses (de 18 à 14 par jour pour le récolteur), donc des protéines et des recherches. L'armée
+coupée en groupes rapporte moins par attaque. Le sucre des récoltes pèse moins de 0,3 % de la
+production.
+
+**Changement :** protéines des prédateurs de 55, 160, 400 à 60, 175, 440 ; `rivals.sugar.perDay`
+de 2200 à 2420 ; `rivals.bricks.perDay` de 1100 à 1210 ; `tournament.hero.perGene` de 600 à 700.
+
+**Mesure avant et après** (neuf mondes : celui des tests et huit autres) :
+
+| Mesure                                             | Borne        |  Avant |  Après |
+| -------------------------------------------------- | ------------ | -----: | -----: |
+| Présent, tout au rang 20, monde des tests          | jour 22 à 24 |     21 |     23 |
+| Récolteur, tout au rang 20, monde des tests        | jour 25 ou + |     24 |     26 |
+| Traverser la zone 3, en heures de sucre            | plus de 4 h  | 3,98 h | 5,92 h |
+| Part du héros unité dans la force du grand pilleur | 5 % ou plus  | 4,66 % | 5,15 % |
+| Présent au jour 25, sur les huit mondes            | 1 au plus    |      2 |      1 |
+
+Protéines des chasses du récolteur, par jour, jours 15 à 21 : 8 220 avec une seule récolte, 7 792
+avec deux, 8 567 après le réglage. Sucre pillé par le présent, jours 9 à 14 : 119 900, 94 800, puis
+101 900.
+
+**Huit autres mondes, jamais regardés pendant le réglage** (jour en médiane) : présent entre 23 et 24,
+grand pilleur 23, récolteur 25. Deux bornes y cassent (récolteur au jour 24 dans un monde, présent au
+jour 25 dans deux). Le jeu d'avant les trois sorties en cassait deux dans ces mêmes mondes, et la
+branche sans réglage quatre.
+
+**À surveiller :** le récolteur n'a pas tout au rang 20 avant la fin de la saison dans trois des neuf
+mondes. Avant les trois sorties, il y arrivait dans les neuf.
+
+**Écarté :**
+
+| Piste                                            | Bornes qui cassent |
+| ------------------------------------------------ | -----------------: |
+| Entretien 9 à 10 et charge d'une cellule 65 à 70 |                  0 |
+| Protéines +10 %, charge d'une cellule 65 à 75    |                  3 |
+| Prix des rangs 13 à 20 à 128 %, rivaux +10 %     |                  1 |
+| Prix des recherches à 151 %, rivaux +5 %         |                  2 |
+| Les mêmes valeurs, sans toucher aux protéines    |                  6 |
+| Les mêmes valeurs, sans toucher aux briques      |                  2 |
+| Charge des récoltes −30 %                        |                  8 |
+
+La première tient, mais elle change l'entretien de 9 choisi par le propriétaire (« La B », ADR 0093).
+
+**Le Flagelle et la Mobilité** (−15 % et −10 % de pertes, sur une autre branche), essayés ici sans être
+gardés : dates identiques, au jour près, car les robots ne prennent pas ces gènes. Des robots forcés
+de les prendre finissent au même jour en médiane, avec l'ancien effet ou le nouveau (présent au jour
+26, grand pilleur au jour 22). Ce choix de gènes les rend plus lents que les autres dans les deux cas.
+
+**Limite :** pour ces robots, trois groupes ne font pas finir plus tôt qu'un seul (jour 23 en médiane
+dans les deux cas). Il faudrait toucher à l'énergie pour changer cela.

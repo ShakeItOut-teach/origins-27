@@ -243,20 +243,15 @@ export const BALANCE: Balance = BalanceSchema.parse({
     { topPercent: 100, rewardPercent: 50 },
   ],
   leagueReward: { sugar: 100, bricks: 50, proteins: 10 },
-  /**
-   * Les protéines des prédateurs : près de deux fois celles d'avant le retrait de l'Estomac (30,
-   * 90 et 220), qui en ajoutait 10 % par niveau à chaque chasse (ADR 0135). Sur la saison, le
-   * joueur présent en range autant qu'avec l'Estomac. Mesures : journal d'équilibrage.
-   */
   predators: {
     sector: 14,
     chancePercent: 55,
     epochHours: 12,
     energy: 2,
     levels: [
-      { power: 30, proteins: 55 },
-      { power: 80, proteins: 160 },
-      { power: 180, proteins: 400 },
+      { power: 30, proteins: 60 },
+      { power: 80, proteins: 175 },
+      { power: 180, proteins: 440 },
     ],
   },
   events: EVENTS,

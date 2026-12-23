@@ -135,11 +135,77 @@ récolte ». Il n'a rien dit de l'allure des écrans. **Tout ce qui suit est un 
 8. **Le bandeau des frappes se charge à la demande**, dès qu'un groupe part au combat (F-15) : il
    n'est pas du premier écran, et le premier chargement garde sa place sous le plafond.
 
+## Décision, quatrième partie : la fin revient au jour 23
+
+La question posée au propriétaire, le 23/12/2026 : « Voulez-vous que je lance ce réglage des gains
+et des prix, pour revenir au jour 23 ? » Sa réponse, mot pour mot, transmise par la session de
+coordination : « aller fais donc ». Avant, il avait dit : « Garde le jour 23 » et « Je veux que le
+jeu finisse en 27 jours et las 23 ». **Les valeurs ci-dessous sont un choix de Claude.**
+
+### D'où venait l'écart
+
+Mesuré avec les robots, dans neuf mondes. Le sucre des récoltes n'y est presque pour rien : moins de
+0,3 % de ce que la cellule produit. L'énergie, elle, est partagée. Une deuxième récolte prend
+celle d'une chasse, et une armée coupée en groupes pille avec un groupe plus petit.
+
+- Le joueur qui ne pille jamais chasse 14 fois par jour au lieu de 18. Il a moins de protéines, donc
+  moins de recherches, et met ses ressources dans ses organites : il finit un jour trop tôt.
+- Le joueur présent rapporte 15 à 25 % de moins par attaque, des jours 6 à 21. Sa date varie plus
+  d'un monde à l'autre : du jour 21 au jour 25.
+- Le grand pilleur perd moins de cellules. Son armée est plus grosse, et son héros y pèse moins.
+
+### Les valeurs
+
+| Valeur                                                 | Avant        | Après        |
+| ------------------------------------------------------ | ------------ | ------------ |
+| Protéines d'un prédateur (`predators.levels`)          | 55, 160, 400 | 60, 175, 440 |
+| Sucre d'un rival, par jour passé (`rivals.sugar`)      | 2200         | 2420         |
+| Briques d'un rival, par jour passé (`rivals.bricks`)   | 1100         | 1210         |
+| Force d'un héros au tournoi, par gène (`hero.perGene`) | 600          | 700          |
+
+Aucun prix ne bouge. Le premier jour non plus : les prédateurs arrivent au palier 7, et un rival
+porte autant qu'avant au jour 1. La force du héros ne sert qu'au tournoi de fin de saison, et ne
+touche ni les chances des héros ni leurs bonus.
+
+Chaque valeur est nécessaire. Sans les protéines, six bornes cassent ; sans les briques, deux ; sans
+les rivaux, une ; sans la force du héros, une.
+
+### Ce que ça donne
+
+Le jour où tout est au rang 20, médiane de neuf mondes, et entre parenthèses le monde des tests :
+
+| Joueur          | Avant les trois sorties | Trois sorties, sans réglage | Trois sorties, réglées |
+| --------------- | ----------------------: | --------------------------: | ---------------------: |
+| Présent         |                 22 (22) |                     23 (21) |                23 (23) |
+| Grand pilleur   |                 23 (23) |                     23 (23) |                22 (23) |
+| Quatre visites  |                 22 (21) |                     22 (21) |                22 (21) |
+| Ne pille jamais |                 26 (26) |                     25 (24) |                26 (26) |
+
+Le joueur présent finit au jour 23 dans le monde des tests et en médiane, du jour 22 au jour 25 selon
+le monde. Dans trois mondes sur neuf, celui qui ne pille jamais n'a pas tout au rang 20 avant la fin
+de la saison ; avant les trois sorties, il y arrivait partout, au jour 27 au plus tard.
+
+### Pistes écartées
+
+- **L'entretien des cellules de 9 à 10 et la charge d'une cellule de 65 à 70.** Deux valeurs
+  seulement, et toutes les bornes tenaient. Mais 9 est un choix du propriétaire (« La B », ADR
+  0093), gardé par deux tests qu'il aurait fallu changer. Une armée déjà au maximum aurait aussi
+  mangé 11 % de plus en pleine saison.
+- **Le prix des rangs 13 à 20 de 127 à 128 %, et le sucre et les briques des rivaux à
+  +10 %.** Une borne cassait, et tout le monde payait plus cher.
+- **Les récoltes** : charge réduite de 30 % ou énergie moins chère. De deux à huit bornes cassaient :
+  la cause n'est pas là.
+
+### Ce qui reste vrai
+
+Trois groupes ne font pas finir plus tôt qu'un seul. Un robot qui n'envoie qu'un groupe de chaque
+sorte finit aussi au jour 23 en médiane. Trois groupes donnent plus de choix, plus de récoltes et
+moins de pertes, mais ils partagent la même énergie et la même armée.
+
 ## Conséquences
 
-- Trois récoltes rapportent plus qu'une : la saison va plus vite. Le propriétaire a demandé de ne
-  pas mesurer avant. Les tests d'équilibre qui sortent de leur borne sont au journal d'équilibrage,
-  sans qu'aucune borne ni aucun autre chiffre ait bougé.
+- Trois sorties changent l'équilibre : la quatrième partie le règle. Le propriétaire avait d'abord
+  demandé de ne pas mesurer ; il a ensuite demandé le réglage.
 - Le moteur donne à l'écran `sortieViews`, `sortieSlots`, `sortieTo`, `sortieRefusal`, `recallOrder`
   et `strikeOrder` ; les écrans ne refont aucun de ces calculs.
 - Mettre en défense un héros parti reste accepté par le moteur : il ne défend qu'à son retour, et
