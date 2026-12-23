@@ -5,13 +5,13 @@ import "./WaitBadge.css";
 interface Props {
   /** Ce qui attend ; rien, ou zéro : pas de pastille. */
   readonly waiting: Waiting | undefined;
-  readonly on: "tab" | "page" | "slot" | "legend" | "rubric";
+  readonly on: "tab" | "page" | "slot" | "legend" | "help";
   readonly testId?: string;
 }
 
 export function WaitBadge({ waiting, on, testId }: Props) {
   if (waiting === undefined || waiting.count <= 0) return null;
-  if (on !== "rubric" && waiting.tone === "reward") {
+  if (waiting.tone === "reward") {
     return <span className={`wait-dot on-${on}`} aria-hidden="true" data-testid={testId} />;
   }
   return (
