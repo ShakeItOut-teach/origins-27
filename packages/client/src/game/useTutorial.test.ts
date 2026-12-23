@@ -1,13 +1,20 @@
 import { createPlayer } from "@o27/core";
+import type * as React from "react";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { mountLive } from "./liveHooks.fixture";
 import { TUTORIALS_KEY } from "./tutorial";
 import { fillText, translate } from "./text";
 import { openSession } from "./tutorialRun";
 import { useTutorial } from "./useTutorial";
 import type { TutorialInput, TutorialView } from "./useTutorial";
 import { TutorialBand, TutorialLayer } from "../ui/TutorialLayer";
+
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("./liveHooks.fixture")).liveHooks({ ...real }) };
+});
 
 /**
  * Les tutos à l'écran : le hook lit la mémoire de l'appareil au premier rendu, sans rien
@@ -65,6 +72,88 @@ describe("le hook des tutos", () => {
 
   it("une mémoire abîmée ne casse rien", () => {
     expect(seen("{pas du json")?.session.running).toBeNull();
+  });
+});
+
+describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)", () => {
+  class Spot {
+    getClientRects(): readonly unknown[] {
+      return [{}];
+    }
+    getBoundingClientRect() {
+      return { top: 100, left: 100, right: 140, bottom: 140, width: 40, height: 40 };
+    }
+    closest(): null {
+      return null;
+    }
+    scrollIntoView(): void {
+      return;
+    }
+    hasAttribute(): boolean {
+      return false;
+    }
+    setAttribute(): void {
+      return;
+    }
+    removeAttribute(): void {
+      return;
+    }
+  }
+
+  function screen(menu: { open: boolean }) {
+    const listening = new Map<string, (event: unknown) => void>();
+    vi.stubGlobal("Element", Spot);
+    vi.stubGlobal("getComputedStyle", () => ({ position: "relative" }));
+    vi.stubGlobal("window", {
+      localStorage: shelf(null),
+      innerWidth: 375,
+      innerHeight: 667,
+      setInterval: () => 0,
+      clearInterval: () => undefined,
+    });
+    vi.stubGlobal("document", {
+      addEventListener: (name: string, run: (event: unknown) => void) => listening.set(name, run),
+      removeEventListener: (name: string) => listening.delete(name),
+      querySelector: (selector: string) =>
+        menu.open && selector.includes('[role="menu"]') ? new Spot() : null,
+      querySelectorAll: (selector: string) => (selector.includes("tab-") ? [] : [new Spot()]),
+    });
+    return (name: string) => listening.get(name)?.({ target: new Spot() });
+  }
+
+  it("le petit menu ouvert : aucun tuto ne commence, « À savoir » attend", () => {
+    const menu = { open: true };
+    screen(menu);
+    const live = mountLive(useTutorial, input);
+    const running = () => (live.tree() as TutorialView).session.running;
+    expect(running()).toBeNull();
+    menu.open = false;
+    live.set({ ...input });
+    expect(running()).not.toBeNull();
+    live.unmount();
+  });
+
+  it("le toucher qui ferme le menu, ou qui y choisit une entrée, laisse « À savoir » ; le suivant le ferme", () => {
+    const menu = { open: false };
+    const touch = screen(menu);
+    const heroes = { ...input.state.heroes, arrival: 0 };
+    const live = mountLive(useTutorial, { ...input, state: { ...input.state, heroes } });
+    const know = () => (live.tree() as TutorialView).session.know?.id;
+    expect(know()).toBe("Heroes");
+    menu.open = true;
+    touch("pointerdown");
+    menu.open = false;
+    touch("click");
+    expect(know()).toBe("Heroes");
+    menu.open = true;
+    touch("pointerdown");
+    touch("click");
+    expect(know()).toBe("Heroes");
+    menu.open = false;
+    touch("pointerdown");
+    touch("click");
+    expect(know()).not.toBe("Heroes");
+    live.unmount();
   });
 });
 

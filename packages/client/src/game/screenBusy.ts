@@ -12,7 +12,14 @@ import { useEffect, useState } from "react";
 export const WINDOW_SELECTOR = ".veil, .loss, [data-tuto-know]";
 
 export function screenBusy(root: Pick<ParentNode, "querySelector">): boolean {
-  return root.querySelector(`${WINDOW_SELECTOR}, [role="menu"]`) !== null;
+  return panelOpen(root) || root.querySelector(WINDOW_SELECTOR) !== null;
+}
+
+const PANEL_SELECTOR =
+  '.veil, [role="dialog"], [role="alertdialog"], [role="menu"], [data-sheet-wait]';
+
+export function panelOpen(root: Pick<ParentNode, "querySelector">): boolean {
+  return root.querySelector(PANEL_SELECTOR) !== null;
 }
 
 /**

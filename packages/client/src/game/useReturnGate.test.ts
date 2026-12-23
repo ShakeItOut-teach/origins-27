@@ -16,12 +16,16 @@ describe("la carte d'un combat et le bilan attendent un écran libre (G-18)", ()
     vi.unstubAllGlobals();
   });
 
-  for (const role of ["menu", "dialog", "alertdialog"]) {
-    it(`un « ${role} » ouvert les retient ; fermé, ils s'ouvrent au pas de jeu suivant`, () => {
+  for (const [what, selector] of [
+    ["un petit menu ouvert", '[role="menu"]'],
+    ["une fenêtre ouverte", '[role="dialog"]'],
+    ["une question posée", '[role="alertdialog"]'],
+    ["une fiche demandée, pas encore arrivée,", "[data-sheet-wait]"],
+  ] as const) {
+    it(`${what} les retient ; ensuite, ils s'ouvrent au pas de jeu suivant`, () => {
       let present = true;
       vi.stubGlobal("document", {
-        querySelector: (selector: string) =>
-          present && selector.includes(`[role="${role}"]`) ? {} : null,
+        querySelector: (asked: string) => (present && asked.includes(selector) ? {} : null),
       });
       const open = vi.fn();
       const news: ReturnNews = {

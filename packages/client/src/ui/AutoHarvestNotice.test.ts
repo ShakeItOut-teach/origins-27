@@ -95,6 +95,6 @@ const disk = (
 describe("jamais deux fenêtres l'une sur l'autre (G-18)", () => {
   it("« À savoir » du tuto se cache tant qu'une fenêtre est ouverte, et revient après", () => {
     const css = disk.readFileSync(new URL("./TutorialLayer.css", import.meta.url), "utf8");
-    expect(css).toMatch(/body:has\(\.veil\) \.tuto-know \{\s*display: none;\s*\}/);
+    expect(css).toMatch(/body:has\(\.veil, \[role="menu"\]\) \.tuto-know \{\s*display: none;\s*\}/);
   });
 });

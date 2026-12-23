@@ -114,7 +114,7 @@
 }
 
 /* Une fenêtre ouverte : « À savoir » attend qu'elle se ferme (charte, G-18 ; ADR 0101). */
-body:has(.veil) .tuto-know {
+body:has(.veil, [role="menu"]) .tuto-know {
   display: none;
 }
 

@@ -84,7 +84,7 @@ export function OnDemand<P extends { readonly lang: Lang }>({
   }
   const t = (key: TextKey): string => translate(props.lang, key);
   if (state.status === "waiting") {
-    if (sheet) return null;
+    if (sheet) return <span hidden data-sheet-wait="" />;
     return (
       <>
         <p className="on-demand-wait" data-testid="on-demand-wait">
