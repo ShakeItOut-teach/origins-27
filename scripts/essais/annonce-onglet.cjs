@@ -180,8 +180,6 @@ async function main() {
   let failed = 0;
   try {
     for (const one of CASES) if (!(await oneCase(browser, one))) failed += 1;
-    const last = await browser.page({ width: 375, height: 667 });
-    await last.call("Browser.close").catch(() => undefined);
   } finally {
     await browser.close();
   }

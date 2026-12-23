@@ -103,6 +103,12 @@ Vérifié par `src/ui/TabNew.test.ts` à chaque `pnpm check`, et à la main dans
 « réduire les animations » compris : `node scripts/essais/annonce-onglet.cjs [adresse] [dossier des
 captures] [port]`, un serveur du jeu ouvert.
 
+Le navigateur de cet essai, comme celui des autres scripts, se ferme par `close()`
+(`scripts/video/navigateur.cjs`), même si l'essai échoue en route : `close()` lui demande de se
+fermer (`Browser.close`), puis arrête son processus. Edge, lancé par un script, se relançait dans un
+second processus que personne n'arrêtait ; `--edge-skip-compat-layer-relaunch` l'en empêche. Et
+`open()` refuse un port où un navigateur répond déjà : sinon il fermerait celui d'un autre.
+
 ## Conséquences
 
 - La page de titre, ses styles et ses textes morts (`opening.text`, `opening.note`) disparaissent ;

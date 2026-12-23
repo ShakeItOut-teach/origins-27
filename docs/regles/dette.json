@@ -1405,7 +1405,7 @@
       "scripts/regles/regles.test.cjs": 41,
       "scripts/try-function.cjs": 30,
       "scripts/video/duree.cjs": 8,
-      "scripts/video/navigateur.cjs": 9,
+      "scripts/video/navigateur.cjs": 7,
       "scripts/video/scenario.cjs": 7,
       "supabase/functions/jeu/index.ts": 11,
       "supabase/functions/pousser/index.ts": 11,

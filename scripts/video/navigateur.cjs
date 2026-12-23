@@ -18,12 +18,37 @@ const CANDIDATES = [
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+async function versionAt(port) {
+  try {
+    return await (await fetch(`http://127.0.0.1:${String(port)}/json/version`)).json();
+  } catch {
+    return null;
+  }
+}
+
+async function connect(port) {
+  let info = await versionAt(port);
+  for (let attempt = 1; attempt < 60 && info === null; attempt++) {
+    await sleep(250);
+    info = await versionAt(port);
+  }
+  if (info === null) throw new Error("Le navigateur ne répond pas sur son port de débogage.");
+  const socket = new WebSocket(info.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    socket.onopen = resolve;
+    socket.onerror = () => reject(new Error("Connexion au navigateur refusée."));
+  });
+  return socket;
+}
+
 /** Ouvre le navigateur. Rend de quoi ouvrir des pages, et de quoi tout refermer. */
 async function open(port = 9333) {
   const exe = CANDIDATES.find((candidate) => fs.existsSync(candidate));
   if (exe === undefined) {
     throw new Error("Aucun navigateur trouvé. Indiquez-en un : O27_BROWSER=/chemin/vers/chrome");
   }
+  if ((await versionAt(port)) !== null)
+    throw new Error(`Un autre navigateur répond déjà sur le port ${String(port)}.`);
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "o27-video-"));
   const child = spawn(
     exe,
@@ -33,6 +58,7 @@ async function open(port = 9333) {
       `--user-data-dir=${profile}`,
       "--no-first-run",
       "--no-default-browser-check",
+      "--edge-skip-compat-layer-relaunch",
       "--hide-scrollbars",
       "--force-color-profile=srgb",
       "--autoplay-policy=no-user-gesture-required",
@@ -40,21 +66,22 @@ async function open(port = 9333) {
     ],
     { stdio: "ignore" },
   );
-  let info = null;
-  for (let attempt = 0; attempt < 60 && info === null; attempt++) {
+  const clean = async () => {
+    child.kill();
+    await sleep(800);
     try {
-      info = await (await fetch(`http://127.0.0.1:${String(port)}/json/version`)).json();
-    } catch {
-      await sleep(250);
+      fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+    } catch (error) {
+      console.warn(`Dossier du navigateur non effacé : ${profile} (${String(error.code)})`);
     }
+  };
+  let socket;
+  try {
+    socket = await connect(port);
+  } catch (error) {
+    await clean();
+    throw error;
   }
-  if (info === null) throw new Error("Le navigateur ne répond pas sur son port de débogage.");
-
-  const socket = new WebSocket(info.webSocketDebuggerUrl);
-  await new Promise((resolve, reject) => {
-    socket.onopen = resolve;
-    socket.onerror = () => reject(new Error("Connexion au navigateur refusée."));
-  });
   let nextId = 1;
   const waiting = new Map();
   const listeners = new Set();
@@ -161,15 +188,10 @@ async function open(port = 9333) {
   return {
     page,
     async close() {
+      const closing = send("Browser.close").catch(() => undefined);
+      await Promise.race([closing, sleep(2000)]);
       socket.close();
-      child.kill();
-      // Le dossier de travail du navigateur : on l'efface si le système le rend ; sinon tant pis.
-      await sleep(800);
-      try {
-        fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
-      } catch {
-        // Windows garde parfois un fichier ouvert quelques secondes de plus.
-      }
+      await clean();
     },
   };
 }
