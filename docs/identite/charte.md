@@ -648,7 +648,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   Paroi, ce que la sonde a vu. Restent écrits : les noms
   propres (un rival, un héros), les onglets et les boutons d'action (un verbe, G-14). Le rapport d'un
   combat écrit aussi ce que le propriétaire a demandé à lire d'un coup d'œil (ADR 0168, à valider) :
-  « Victoire » ou « Défaite », « Attaque » et « Défense », « Vous », et une absence dite (« Aucun
+  « Victoire » ou « Défaite », « Attaque » et « Défense », « Vous », « La proie » ou « Un rival » à la
+  place d'un nom que le jeu n'a pas, le nom de la rareté d'un héros, et une absence dite (« Aucun
   butin », « Sans héros », « Sans cellules filles », un détail qui n'a pas été gardé). Chaque fait
   garde sa phrase entière pour les lecteurs d'écran (`aria-label`), jamais affichée. Un « ? »
   discret, bouton icône, ouvre sur place la légende de toutes les icônes de l'écran, et d'aucune
@@ -656,8 +657,10 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   icônes sont celles de `ui/LineIcon.tsx` et les gravures du monde (cellules filles, Paroi) ; une
   icône d'interface n'est jamais posée dans le monde (G-01). Rien ne disparaît : chaque chiffre
   d'avant reste. « En règle générale » : les autres écrans y viendront avec le lot qui les refait.
-  — _Machine (`game/facts.test.ts` : à l'écran, un chiffre ou un nom propre, jamais un mot ; la
-  légende nomme chaque icône vue, une fois ; `ui/JournalSheet.test.ts` : la phrase n'est qu'en
+  — _Machine (`game/facts.test.ts`, pour l'espionnage et les gains, et `game/battleWhy.test.ts`, pour
+  l'explication d'un combat : à l'écran, un chiffre ou un nom propre, jamais un mot ;
+  `game/battleWhy.test.ts` : la légende nomme chaque icône de l'explication, une fois ;
+  `game/battleReport.test.ts` : elle reçoit les icônes des deux camps ; `ui/JournalSheet.test.ts` : la phrase n'est qu'en
   `aria-label`) ; Gardien (le reste, sur les captures)._
 
 ### Boutons

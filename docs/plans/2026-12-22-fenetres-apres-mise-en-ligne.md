@@ -51,8 +51,9 @@ d'abord le défaut, et on ne corrige que s'il est avéré.
 - **Rôle :** `interface-senior`
 - **Règle :** F-12 (le focus rendu à la fermeture) et G-18 (une fiche ouverte se ferme avant
   qu'une autre s'ouvre).
-- **Quoi :** pour toute fiche `OnDemand` en `sheet` sans `onDismiss` (les six de
-  `ui/OnDemandViews.tsx`, et `ui/LazyStoryReader.tsx`), la fermeture de la panne se fait
+- **Quoi :** pour toute fiche `OnDemand` en `sheet` sans `onDismiss` (les quatre
+  de `ui/OnDemandViews.tsx` : `ApexAnnounceSheet`, `AddressMoveSheet`, `LinkArrivalSheet`,
+  `SanctionSheet`, et `ui/LazyStoryReader.tsx`), la fermeture de la panne se fait
   seulement dans `ui/OnDemand.tsx` (`setClosed`) : l'appelant croit peut-être la fiche encore
   ouverte. Au retour du réseau, `retryWhenOnline` (`game/lazyPart.ts`), toujours à l'écoute,
   redemande le morceau ; une fois prêt, `OnDemand` rend la fiche sans regarder `closed`. Elle
