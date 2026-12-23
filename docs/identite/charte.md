@@ -883,7 +883,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   points de suspension en un seul signe (…), espace insécable avant « : ; ? ». Jamais « (s) » pour un
   pluriel : on écrit la phrase pour le nombre. En français comme en anglais, un compte reste sur une
   seule ligne : « 2 / 2 », « 3 / h » ont une espace insécable de chaque côté de la barre (le
-  propriétaire, le 23/12/2026 : « que ce soit 2/2 sur la même ligne »). Dans une
+  propriétaire, le 23/12/2026 : « que ce soit 2/2 sur la même ligne », ADR 0171). Dans une
   pastille, une étiquette ou un compteur serré, il s'écrit collé, sans aucune espace (« 7/10 »,
   « 3/4 ») ; jamais d'espace ordinaire à côté de la barre. Jamais un texte abîmé par un double encodage
   (« Ã© » à la place de « é »). — _Machine (`charte.test.ts` de `data` et du client : le pluriel entre parenthèses, le texte abîmé ;
