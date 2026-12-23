@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { layerNumber } from "../game/sheetRules";
 import { SanctionSheet } from "./SanctionSheet";
 
 /**
@@ -61,18 +62,15 @@ describe("la fenêtre d'une sanction", () => {
  * une lecture en une passe, qui reste rapide quand la machine est chargée.
  */
 function layers(css: string): { selector: string; layer: number }[] {
-  const token = (name: string): number =>
-    Number(new RegExp(`${name}:\\s*(\\d+)`).exec(tokensCss)?.[1] ?? Number.NaN);
   return css.split("}").flatMap((block) => {
     const open = block.lastIndexOf("{");
     const value = /z-index:\s*([^;]+);/.exec(block.slice(open + 1))?.[1]?.trim();
     if (open < 0 || value === undefined || value === "auto") return [];
     const head = block.slice(0, open);
-    const name = /var\((--[a-z-]+)\)/.exec(value)?.[1];
     return [
       {
         selector: head.slice(head.lastIndexOf("{") + 1).trim(),
-        layer: name === undefined ? Number(value) : token(name),
+        layer: layerNumber(tokensCss, value),
       },
     ];
   });
@@ -89,7 +87,7 @@ const ROOT_SHEETS = [
 ];
 
 describe("la fenêtre d'une sanction est la fiche du dessus", () => {
-  const top = Number(/--layer-top:\s*(\d+)/.exec(tokensCss)?.[1]);
+  const top = layerNumber(tokensCss, "var(--layer-top)");
 
   it("elle est sur la couche du dessus", () => {
     expect(render("avertissement")).toContain("sanction-veil");

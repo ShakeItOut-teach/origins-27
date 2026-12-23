@@ -116,9 +116,20 @@ async function open(port = 9333) {
       return result.result.value;
     }
 
+    async function tapAt(x, y) {
+      const at = { x, y, button: "left", clickCount: 1 };
+      await call("Input.dispatchMouseEvent", { type: "mousePressed", ...at });
+      await call("Input.dispatchMouseEvent", { type: "mouseReleased", ...at });
+    }
+
     return {
       call,
       evaluate,
+      tapAt,
+      async press(key) {
+        await call("Input.dispatchKeyEvent", { type: "keyDown", ...key });
+        await call("Input.dispatchKeyEvent", { type: "keyUp", ...key });
+      },
       /** Du code lancé avant celui de la page, à chaque ouverture (pour préparer la sauvegarde). */
       before: (source) => call("Page.addScriptToEvaluateOnNewDocument", { source }),
       async goto(url) {
@@ -135,9 +146,7 @@ async function open(port = 9333) {
           return [box.x + box.width / 2, box.y + box.height / 2];
         })()`);
         if (point === null) return false;
-        const at = { x: point[0], y: point[1], button: "left", clickCount: 1 };
-        await call("Input.dispatchMouseEvent", { type: "mousePressed", ...at });
-        await call("Input.dispatchMouseEvent", { type: "mouseReleased", ...at });
+        await tapAt(point[0], point[1]);
         return true;
       },
       /** Une image de la page, en JPEG. */
