@@ -58,7 +58,8 @@ finit au jour 18 au lieu de 19, et n'est plus à court qu'à 3 et 4 connexions s
   monte jusqu'à 20 sous l'eau).
 - Prix de chaque évolution au niveau 1 : **300 de sucre, 600 de briques, 2 protéines** (au lieu
   de 120 à 150, 320 à 480 et 15 à 25) ; ×1,5 à chaque niveau (`costGrowthPercent: 150`,
-  inchangé). Le niveau 20 coûte environ 665 000 de sucre, 1,33 million de briques et 4 400
+  inchangé). Depuis le 23/12/2026, le niveau 1 coûte 400 de sucre et 580 de briques, et le sucre du
+  niveau 20 s'arrête aussi à 839 000 (ADR 0161). Au départ, le niveau 20 coûtait environ 665 000 de sucre, 1,33 million de briques et 4 400
   protéines (depuis le 21/12/2026, aucune ressource d'un niveau ne dépasse 839 000 : les briques
   des niveaux 19 et 20 s'y arrêtent, voir « Les décisions du 21/12/2026 sur l'équilibrage »). Les protéines restent légères : avec 3 protéines au niveau 1, la recherche vidait
   les protéines du présent et il attendait une journée entière, réserve pleine, les 1 200 de la

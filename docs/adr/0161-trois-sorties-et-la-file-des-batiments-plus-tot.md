@@ -182,24 +182,24 @@ celle d'une chasse, et une armée coupée en groupes pille avec un groupe plus p
 | Valeur                                                 | Avant        | Après        |
 | ------------------------------------------------------ | ------------ | ------------ |
 | Protéines d'un prédateur (`predators.levels`)          | 55, 160, 400 | 60, 175, 440 |
-| Sucre d'un rival, par jour passé (`rivals.sugar`)      | 2200         | 2420         |
-| Briques d'un rival, par jour passé (`rivals.bricks`)   | 1100         | 1210         |
-| Force d'un héros au tournoi, par gène (`hero.perGene`) | 600          | 700          |
+| Sucre d'un rival, par jour passé (`rivals.sugar`)      | 2200         | 2300         |
+| Briques d'un rival, par jour passé (`rivals.bricks`)   | 1100         | 1150         |
+| Sucre d'une recherche, au niveau 1 (`evolutions`)      | 300          | 400          |
+| Briques d'une recherche, au niveau 1 (`evolutions`)    | 600          | 580          |
+| Force d'un héros au tournoi, par gène (`hero.perGene`) | 600          | 900          |
 
-Aucun prix ne bouge. Le premier jour non plus : les prédateurs arrivent au palier 7, et un rival
-porte autant qu'avant au jour 1. La force du héros ne sert qu'au tournoi de fin de saison, et ne
+Un seul prix bouge, celui des recherches ; il monte toujours de ×1,5 par niveau. Le premier jour ne
+change pas : les prédateurs et les recherches arrivent au palier 7, et un rival porte autant qu'avant
+au jour 1. La force du héros ne sert qu'au tournoi de fin de saison, et ne
 touche ni les chances des héros ni leurs bonus.
 
-Chaque valeur est nécessaire. Sans les protéines, six bornes cassent ; sans les briques, deux ; sans
-les rivaux, une ; sans la force du héros, une.
+Le premier réglage donnait aux rivaux 2420 de sucre et 1210 de briques, sans toucher aux recherches.
+Après les corrections de la revue, deux mondes sur huit finissaient au jour 25 : la suite est dans « Le
+prix des recherches ».
 
 La force du héros n'était vérifiée que dans un monde. Elle l'est maintenant aussi dans les huit autres
-(`mondes/equilibre.test.ts`, ADR 0145). La part de son unité seule, en médiane, avec 600 puis 700 par
-gène : 5,45 % puis 5,95 % chez le présent, 4,18 % puis 4,57 % chez le grand pilleur. Sa part totale
-reste entre 10 et 25 % dans les deux cas. À 600, la médiane du grand pilleur passe sous 5 % : 700 est
-donc gardé. **Reste ouvert :** à 700 elle y est encore. Seul le monde des tests (5,15 %) tient la borne
-de 5 % pour lui. Le test des huit mondes garde le même seuil et échoue sur ce point : monter
-encore la force du héros, ou accepter moins chez lui, est un choix d'équilibrage à faire.
+(`mondes/equilibre.test.ts`, ADR 0145) : son unité seule doit peser 5 % ou plus, et 10 à 25 % avec ses
+bonus. Voir « La force du héros ».
 
 ### Ce que ça donne
 
@@ -208,15 +208,69 @@ Le jour où tout est au rang 20, médiane de neuf mondes, et entre parenthèses 
 | Joueur          | Avant les trois sorties | Trois sorties, sans réglage | Trois sorties, réglées |
 | --------------- | ----------------------: | --------------------------: | ---------------------: |
 | Présent         |                 22 (22) |                     23 (21) |                23 (23) |
-| Grand pilleur   |                 23 (23) |                     23 (23) |                22 (23) |
-| Quatre visites  |                 22 (21) |                     22 (21) |                22 (21) |
-| Ne pille jamais |                 26 (26) |                     25 (24) |                26 (26) |
+| Grand pilleur   |                 23 (23) |                     23 (23) |                23 (23) |
+| Quatre visites  |                 22 (21) |                     22 (21) |                22 (22) |
+| Ne pille jamais |                 26 (26) |                     25 (24) |                27 (27) |
 
-Le joueur présent finit au jour 23 dans le monde des tests et en médiane, du jour 22 au jour 25
-selon le monde. Deux mondes sur neuf finissent au jour 25, un de plus que la borne de l'ADR 0145 (un
-sur huit) ne le permet : voir la cinquième partie. Dans trois mondes sur neuf, celui qui ne pille
-jamais n'a pas tout au rang 20 avant la fin de la saison ; avant les trois sorties, il y arrivait
-partout, au jour 27 au plus tard.
+Le joueur présent finit au jour 23 ou 24 dans les neuf mondes. Dans un monde sur neuf (graine 6), celui
+qui ne pille jamais n'a pas tout au rang 20 avant la fin de la saison ; il y en avait trois avec le
+premier réglage.
+
+### Le prix des recherches (T1-23)
+
+**La cause.** Les briques décident de la fin : chaque matin, la réserve de la nuit paie les derniers
+chantiers. Une recherche coûte deux fois plus de briques que de sucre, et le sucre dort (plus d'un
+million en réserve au jour 23 dans la graine 8). Un joueur qui a beaucoup de protéines n'est jamais
+arrêté dans ses recherches ; elles prennent alors ses briques, et ses derniers bâtiments attendent. Les
+graines 6 et 8 sont dans ce cas : 209 et 207 niveaux de recherche au jour 21, contre 195 dans la graine
+1, qui finit au jour 22. Sur 48 mondes, plus un joueur a de niveaux de recherche, plus il finit tard
+(corrélation de 0,54).
+
+Le correctif du robot (T1-23) n'est pas la vraie cause. Il évite de 7 à 38 ordres refusés au jour 4, sans
+donner plus de chasses sur la saison (385 au lieu de 387 dans la graine 6). Il déplace seulement la
+partie de la graine 6, qui était déjà au bord du jour 24. La graine 8 finit au jour 25 avec ou sans lui.
+
+**Le réglage.** Les recherches se paient un peu plus en sucre et un peu moins en briques : 400 et 580 au
+lieu de 300 et 600. Elles rendent aux bâtiments des briques, et donnent un emploi au sucre. Le sucre du
+niveau 20 touche à son tour le plafond d'un prix (`research.maxPrice`, 839 000), comme les briques des
+niveaux 19 et 20 : aucun niveau ne dépasse la réserve. Le butin des rivaux monte alors moins : 2300 et
+1150, au lieu de 2420 et 1210. Avec les anciens 2420 et 1210, le grand pilleur sortait des eaux au jour
+22 dans un monde (graine 7), un jour trop tôt.
+
+| Les huit mondes, graines 1 à 8         | Avant                          | Après                          |
+| -------------------------------------- | ------------------------------ | ------------------------------ |
+| Présent                                | 22, 23, 23, 23, 24, 25, 23, 25 | 23, 24, 24, 23, 23, 23, 23, 24 |
+| Grand pilleur                          | 23, 22, 22, 22, 23, 22, 22, 22 | 23, 23, 22, 23, 23, 24, 23, 22 |
+| Présent au jour 25 (1 au plus)         | 2 mondes                       | aucun                          |
+| Présent, réserve pleine (10 % au plus) | 8,3 % des visites              | 0,8 %                          |
+
+**Cent mondes, pour ne pas régler sur huit** (les huit et 92 autres) : le présent finit au jour 25 dans
+5 mondes au lieu de 11, au jour 21 dans 1 au lieu de 2, et au jour 22, 23 ou 24 dans tous les autres.
+Le réglage divise donc le retard par deux ; il ne le supprime pas. Celui qui ne pille jamais ne gagne
+rien : il finit avant le jour 25 dans 19 mondes sur cent, contre 15 avant.
+
+### La force du héros (T1-41)
+
+**La cause.** L'unité d'un héros au tournoi vaut la même chose pour tous : ses gènes et le rang du
+Symbiosome, tous deux au maximum chez les deux joueurs en fin de saison. L'armée, elle, a grossi avec les
+trois sorties : la part du héros a donc baissé, surtout chez le grand pilleur, qui a la plus grande armée.
+Il n'y peut rien.
+
+**Le réglage.** 900 par gène. Cette force ne sert qu'au tournoi de fin de saison. Les chances des héros,
+leurs bonus et les combats de la saison ne changent pas.
+
+| Médiane des huit mondes       | Borne       |    700 |    900 |
+| ----------------------------- | ----------- | -----: | -----: |
+| Unité seule, grand pilleur    | 5 % ou plus | 4,61 % | 5,38 % |
+| Unité seule, présent          | 5 % ou plus | 5,89 % | 6,87 % |
+| Unité et bonus, grand pilleur | 10 à 25 %   | 12,3 % | 12,9 % |
+| Unité et bonus, présent       | 10 à 25 %   | 14,2 % | 15,1 % |
+
+Avec 900, le grand pilleur est au-dessus de 5 % dans chacun des huit mondes (5,16 % au plus bas).
+
+**Pourquoi pas 1000.** Celui qui ne pille jamais et vient deux fois par jour a la plus petite armée : son
+héros y pèse le plus. À 900, sa part totale monte à 24,8 % dans le pire des neuf mondes ; à 1000, elle
+passe 25 % dans deux mondes (25,2 et 25,9 %), au-dessus du plafond décidé par le propriétaire.
 
 ### Pistes écartées
 
@@ -228,6 +282,15 @@ partout, au jour 27 au plus tard.
   +10 %.** Une borne cassait, et tout le monde payait plus cher.
 - **Les récoltes** : charge réduite de 30 % ou énergie moins chère. De deux à huit bornes cassaient :
   la cause n'est pas là.
+
+- **Pour le retard de la graine 6 et de la graine 8 (T1-23)**, le journal donne les mesures :
+  - plus de briques chez les rivaux : le grand pilleur sort un jour trop tôt ;
+  - moins de protéines chez eux : même défaut ;
+  - des Jonctions moins chères : le présent finit au jour 21 dans un monde ;
+  - un prix qui monte moins vite aux rangs 13 à 20 : celui qui ne pille jamais finit trop tôt ;
+  - des rangs 13 à 20 plus courts (×1,25) : les huit mondes passaient, mais ×1,26 a l'accord du
+    propriétaire (ADR 0145), et sur 48 mondes le retard ne baissait presque pas ;
+  - 550 briques par recherche au lieu de 580 : la médiane tombe au jour 22.
 
 ### Ce qui reste vrai
 
@@ -262,12 +325,9 @@ Le 23/12/2026, avant la mise en ligne. **Tout est un choix de Claude**, sans rè
 
 - Un groupe parti apprivoiser, le robot chasse le prédateur suivant au lieu de redemander un
   apprivoisement refusé. Il saute aussi le gisement déjà en récolte, et compte ses groupes dehors.
-- **Reste ouvert :** les dates ne bougent pas en médiane (présent au jour 23, grand pilleur au jour
-  22), mais ce premier changement fait passer un monde (graine 6) du jour 24 au jour 25 pour le
-  présent. Deux mondes sur huit y sont alors, et `mondes/equilibre.test.ts` en permet un. Retiré,
-  la graine 6 revient au jour 24 ; retirer à sa place une des corrections du trajet, de la récolte
-  automatique ou de la réserve ne change aucune date. Ni la borne ni les chiffres du jeu ne sont touchés :
-  la suite est à décider.
+- Ce premier changement faisait passer un monde (graine 6) du jour 24 au jour 25 pour le présent :
+  deux mondes sur huit y étaient, et `mondes/equilibre.test.ts` en permet un. Il reste. Le prix des
+  recherches le compense (quatrième partie), sans toucher à la borne.
 
 ### Les combats entre humains
 
