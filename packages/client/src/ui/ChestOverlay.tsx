@@ -1,209 +1,121 @@
 import type { TextKey } from "@o27/data";
-import { useRef, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { chestGains } from "../game/chestGains";
 import type { ChestLoot } from "../game/chestLoot";
 import type { ChestTone } from "../game/chestTitle";
-import { FLYING, lootLaunches, sendLootHome } from "../game/lootFlight";
-import { formatAmount, translate } from "../game/text";
+import { lootLaunches, sendLootHome } from "../game/lootFlight";
+import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { EnergyIcon, ResourceIcon } from "./icons";
+import { useChestShake } from "../game/useChestShake";
+import type { ChestOpener } from "../game/useChestShake";
+import { ChestActs } from "./ChestActs";
+import { ChestItems } from "./ChestItems";
+import { Dialog } from "./Dialog";
+import { GlyphClose } from "./GlyphClose";
 import { SporeChest } from "./SporeChest";
+import "./ChestOverlay.css";
 
-/** D'où vient le coffre : sa couleur en dépend. */
 export type { ChestTone };
 
 interface Props {
   readonly lang: Lang;
   readonly title: string;
   readonly tone: ChestTone;
-  /** Coffres qui attendent encore (celui-ci compris tant qu'il est fermé). */
   readonly waiting: number;
-  /** Le joueur touche le coffre : on envoie l'ordre, et on rend ce qu'il contenait. */
-  readonly onOpen: () => ChestLoot | null;
-  /** Ouvre tous les coffres qui attendent et rend ce qu'ils ont donné ensemble (QV-09). */
-  readonly onOpenAll?: () => ChestLoot | null;
+  readonly onOpen: ChestOpener;
+  readonly onOpenAll?: ChestOpener;
   readonly onNext: () => void;
   readonly onClose: () => void;
 }
 
-/** Une ligne du butin ; `flies` : elle part vers son compteur quand le coffre se referme. */
-interface LootItem {
-  readonly key: string;
-  readonly node: ReactNode;
-  readonly flies: boolean;
+function sendHome(loot: ChestLoot, list: HTMLUListElement | null): void {
+  sendLootHome(
+    lootLaunches(loot, (kind) => {
+      const item = list?.querySelector(`[data-flight="${kind}"]`);
+      if (item === null || item === undefined) return null;
+      const box = item.getBoundingClientRect();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    }),
+  );
 }
 
-/** Les lignes du butin : chaque ressource, l'énergie, puis les accélérateurs (qui vont au stock). */
-function lootItems(loot: ChestLoot, lang: Lang): LootItem[] {
-  const items: LootItem[] = [];
-  for (const id of ["sugar", "bricks", "proteins"] as const) {
-    if (loot[id] > 0) {
-      items.push({
-        key: id,
-        flies: FLYING.includes(id),
-        node: (
-          <>
-            <ResourceIcon id={id} />+{formatAmount(loot[id], lang)}
-          </>
-        ),
-      });
-    }
-  }
-  if (loot.energy > 0) {
-    items.push({
-      key: "energy",
-      flies: FLYING.includes("energy"),
-      node: (
-        <>
-          <EnergyIcon />+{loot.energy} {translate(lang, "chest.energy")}
-        </>
-      ),
-    });
-  }
-  if (loot.boosts > 0) {
-    items.push({
-      key: "boosts",
-      flies: false,
-      node: (
-        <>
-          +{loot.boosts} {translate(lang, "label.boost")}
-        </>
-      ),
-    });
-  }
-  return items;
-}
-
-/**
- * Un coffre à ouvrir : un champignon, son voile fermé. Le joueur le touche, le chapeau se
- * soulève, les spores s'échappent, et ce qu'il contenait en sort. Refermé, son butin vole
- * jusqu'aux compteurs (retour du 13/12/2026). Ce n'est que de l'affichage : le contenu est fixé par
- * le moteur avant l'ouverture.
- */
 export function ChestOverlay(props: Props) {
-  const { lang, title, tone, waiting, onOpen, onOpenAll, onNext, onClose } = props;
+  const { lang, title, tone, waiting, onOpen, onOpenAll } = props;
   const t = (key: TextKey): string => translate(lang, key);
-  // Le titre est figé à l'apparition : après l'ouverture, la liste des coffres a déjà avancé.
+  const titleId = useId();
   const [shown] = useState({ title, tone });
-  const [loot, setLoot] = useState<ChestLoot | null>(null);
-  // Combien de coffres ont été ouverts d'un geste ; `null` pour un seul coffre.
-  const [all, setAll] = useState<number | null>(null);
+  const { shaking, loot, all, refused, touch } = useChestShake();
+  const box = useRef<HTMLButtonElement>(null);
+  const main = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  /** Le butin part vers ses compteurs, d'où il est écrit, puis la scène fait ce qu'on lui demande. */
-  const leave = (then: () => void): void => {
-    if (loot !== null) {
-      sendLootHome(
-        lootLaunches(loot, (kind) => {
-          const item = list.current?.querySelector(`[data-flight="${kind}"]`);
-          if (item === null || item === undefined) return null;
-          const box = item.getBoundingClientRect();
-          return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-        }),
-      );
-    }
+  const done = loot !== null || refused;
+  const more = loot !== null && waiting > 0;
+  useEffect(() => {
+    if (done) main.current?.focus();
+  }, [done, more]);
+  const leave = (then: () => void) => (): void => {
+    if (loot !== null) sendHome(loot, list.current);
     then();
   };
-  const open = (opener: () => ChestLoot | null, count: number | null): void => {
-    if (loot !== null) return;
-    const found = opener();
-    if (found === null) onClose();
-    else {
-      setLoot(found);
-      setAll(count);
-    }
-  };
-  const items = loot === null ? [] : lootItems(loot, lang);
+  const close = { label: t("action.close"), onClose: leave(props.onClose) };
+  const gained = loot === null ? [] : chestGains(lang, loot).map(({ fact }) => fact.label);
   return (
-    <div
-      className="veil chest-veil"
-      onClick={() => {
-        leave(onClose);
-      }}
+    <Dialog
+      veilClassName="veil chest-veil"
+      className={`chest-stage is-${shown.tone}${loot !== null ? " is-open" : ""}${shaking ? " is-shaking" : ""}`}
+      testId="chest-overlay"
+      titleId={titleId}
+      close={close}
+      initialFocus={box}
     >
-      <div
-        className={`chest-stage is-${shown.tone}${loot !== null ? " is-open" : ""}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label={shown.title}
-        data-testid="chest-overlay"
-        data-open={loot !== null}
-        onClick={(event) => {
-          event.stopPropagation();
+      <GlyphClose {...close} />
+      <h2 id={titleId} className="chest-title" data-testid="chest-title">
+        {all === null ? shown.title : fillText(t("chest.allOpened"), { n: all })}
+      </h2>
+      <p className="voice-only" role="status" data-testid="chest-said">
+        {refused ? t("chest.refused") : gained.join(", ")}
+      </p>
+      <button
+        ref={box}
+        type="button"
+        className="chest-box"
+        aria-label={t("action.openChest")}
+        disabled={done}
+        data-testid="chest-box"
+        onClick={() => {
+          touch(onOpen, false);
         }}
       >
-        <h2 className="chest-title" data-testid="chest-title">
-          {all === null ? shown.title : t("chest.allOpened").replace("{n}", String(all))}
-        </h2>
+        <SporeChest />
+      </button>
+      {loot === null ? (
+        <p className="chest-hint" data-testid="chest-hint">
+          {t(refused ? "chest.refused" : "chest.tap")}
+        </p>
+      ) : (
+        <ChestItems loot={loot} lang={lang} list={list} />
+      )}
+      {!done && waiting > 1 && onOpenAll !== undefined && (
         <button
           type="button"
-          className="chest-box"
-          aria-label={t("action.openChest")}
-          disabled={loot !== null}
-          data-testid="chest-box"
+          className="button button-quiet"
+          data-testid="chest-open-all"
           onClick={() => {
-            open(onOpen, null);
+            touch(onOpenAll, true);
           }}
         >
-          <SporeChest />
+          {fillText(t("action.openAllChests"), { n: waiting })}
         </button>
-        {loot === null ? (
-          <>
-            <p className="chest-hint" data-testid="chest-hint">
-              {t("chest.tap")}
-            </p>
-            {waiting > 1 && onOpenAll !== undefined && (
-              <button
-                type="button"
-                className="button button-quiet"
-                data-testid="chest-open-all"
-                onClick={() => {
-                  open(onOpenAll, waiting);
-                }}
-              >
-                {t("action.openAllChests").replace("{n}", String(waiting))}
-              </button>
-            )}
-          </>
-        ) : (
-          <>
-            <ul className="chest-items" data-testid="chest-items" ref={list}>
-              {items.map((item, index) => (
-                <li
-                  key={item.key}
-                  data-flight={item.flies ? item.key : undefined}
-                  style={{ "--chest-order": index } as CSSProperties}
-                >
-                  {item.node}
-                </li>
-              ))}
-            </ul>
-            <div className="chest-acts">
-              {waiting > 0 && (
-                <button
-                  type="button"
-                  className="button"
-                  data-testid="chest-next"
-                  onClick={() => {
-                    leave(onNext);
-                  }}
-                >
-                  {t("action.nextChest").replace("{n}", String(waiting))}
-                </button>
-              )}
-              <button
-                type="button"
-                className={`button${waiting > 0 ? " button-quiet" : ""}`}
-                data-testid="chest-close"
-                onClick={() => {
-                  leave(onClose);
-                }}
-              >
-                {t("action.continue")}
-              </button>
-            </div>
-          </>
-        )}
-      </div>
-    </div>
+      )}
+      {done && (
+        <ChestActs
+          lang={lang}
+          waiting={more ? waiting : 0}
+          main={main}
+          onNext={leave(props.onNext)}
+          onClose={close.onClose}
+        />
+      )}
+    </Dialog>
   );
 }

@@ -81,7 +81,10 @@ describe("plusieurs coffres ouverts d'un geste (QV-09)", () => {
       if (result.ok) state = result.state;
       return result;
     };
-    expect(openAllChests(send, 3)).toMatchObject({ sugar: 9 * MICRO, energy: 6, boosts: 3 });
+    expect(openAllChests(send, 3)).toMatchObject({
+      loot: { sugar: 9 * MICRO, energy: 6, boosts: 3 },
+      count: 3,
+    });
     expect(sent).toHaveLength(3);
     expect(state.chests).toHaveLength(0);
   });
@@ -92,6 +95,16 @@ describe("plusieurs coffres ouverts d'un geste (QV-09)", () => {
     expect(
       openAllChests((order) => applyOrder({ ...state, chests: [] }, order, 1000), 2),
     ).toBeNull();
-    expect(openAllChests(send, 1)).toMatchObject({ sugar: 3 * MICRO });
+    expect(openAllChests(send, 1)).toMatchObject({ loot: { sugar: 3 * MICRO } });
+  });
+
+  it("trois demandés, deux ouverts : le compte dit deux", () => {
+    let state: PlayerState = { ...createPlayer(1, 0, 1000), tier: 4, chests: [chest, chest] };
+    const send = (order: Order) => {
+      const result = applyOrder(state, order, 1000);
+      if (result.ok) state = result.state;
+      return result;
+    };
+    expect(openAllChests(send, 3)).toMatchObject({ loot: { energy: 4 }, count: 2 });
   });
 });

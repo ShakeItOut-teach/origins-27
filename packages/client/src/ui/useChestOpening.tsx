@@ -1,18 +1,24 @@
+import { allianceToday } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { keptQuests, lootOf, openAllChests } from "../game/chestLoot";
 import { noteGesture } from "../game/gestures";
-import type { ChestLoot } from "../game/chestLoot";
+import type { OpenedChests } from "../game/chestLoot";
 import { chestTitle } from "../game/chestTitle";
+import { createPart } from "../game/lazyPart";
 import type { Opening } from "../game/chestTitle";
 import type { GameStore } from "../game/store";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { ChestOverlay } from "./ChestOverlay";
+import { OnDemand } from "./OnDemand";
 
 export type { Opening };
+
+const chestOverlay = createPart(() =>
+  import("./ChestOverlay").then((module) => module.ChestOverlay),
+);
 
 export interface ChestOpening {
   /** Le coffre que le joueur est en train d'ouvrir, s'il y en a un. */
@@ -46,35 +52,47 @@ export function useChestOpening(store: GameStore, state: PlayerState, lang: Lang
       }),
     [store],
   );
+  const giftWaits = state.alliance !== null && !allianceToday(state).gift;
+  const chestWaits = state.chests.length > 0 || giftWaits;
+  useEffect(() => {
+    if (chestWaits) void chestOverlay.start();
+  }, [chestWaits]);
   const present = (next: Opening): void => {
     setOpening(next);
     setCount((before) => before + 1);
   };
-  const open = (): ChestLoot | null => {
+  const open = (): OpenedChests | null => {
     if (opening === null) return null;
     const result = store.send(orderOf(opening));
-    return result.ok ? lootOf(result.events) : null;
+    const loot = result.ok ? lootOf(result.events) : null;
+    return loot === null ? null : { loot, count: 1 };
   };
   // QV-09 : tous les coffres qui attendent, chacun par son propre ordre, et un seul récapitulatif.
-  const openAll = (): ChestLoot | null => {
-    const total = openAllChests(store.send, state.chests.length);
-    if (total !== null) noteGesture("chestAll");
-    return total;
+  const openAll = (): OpenedChests | null => {
+    const opened = openAllChests(store.send, state.chests.length);
+    if (opened !== null) noteGesture("chestAll");
+    return opened;
+  };
+  const close = (): void => {
+    setOpening(null);
   };
   const overlay =
     opening === null ? null : (
-      <ChestOverlay
+      <OnDemand
         key={count}
-        lang={lang}
-        {...chestTitle(state, opening, t)}
-        waiting={state.chests.length}
-        onOpen={open}
-        {...(opening.kind === "reward" ? { onOpenAll: openAll } : {})}
-        onNext={() => {
-          present({ kind: "reward" });
-        }}
-        onClose={() => {
-          setOpening(null);
+        part={chestOverlay}
+        sheet
+        onDismiss={close}
+        props={{
+          lang,
+          ...chestTitle(state, opening, t),
+          waiting: state.chests.length,
+          onOpen: open,
+          ...(opening.kind === "reward" ? { onOpenAll: openAll } : {}),
+          onNext: () => {
+            present({ kind: "reward" });
+          },
+          onClose: close,
         }}
       />
     );

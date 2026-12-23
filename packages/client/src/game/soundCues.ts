@@ -6,6 +6,8 @@ import { MICRO, attackWarning, leviathanThreat, nightEnd, seasonDay } from "@o27
 import type { GameEvent, PlayerState } from "@o27/core";
 import { BALANCE, SEASON_DAYS } from "@o27/data";
 import { birthsWaiting } from "./centrosome";
+import type { Reveal } from "./heroReveal";
+import { isUnlocked } from "./revealKind";
 import type { SoundSettings } from "./soundSettings";
 import type { Tab } from "./tabs";
 import { isVisible } from "./unlock";
@@ -92,6 +94,11 @@ export function eventCue(event: GameEvent): Cue | null {
   if (event.type === "rewardOpened") return event.auto ? null : "reward";
   if (event.type === "harvested") return event.amount >= MICRO ? "harvest" : null;
   return BY_EVENT[event.type] ?? null;
+}
+
+export function revealCue(reveal: Reveal): Cue {
+  if (reveal.kind === "cells") return "harvest";
+  return isUnlocked(reveal) ? "win" : "reward";
 }
 
 /** Les sons d'une salve : chacun une fois, les plus importants d'abord, pas plus de deux. */

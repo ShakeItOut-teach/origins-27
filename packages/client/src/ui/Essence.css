@@ -1,0 +1,141 @@
+.has-essences {
+  --drop: calc(var(--card) * 0.88);
+}
+
+.has-essences.is-open .capsule-egg,
+.has-essences.is-open .capsule-lip {
+  transform: scale(0.4);
+}
+
+.has-essences .hatch-rise {
+  bottom: 0;
+}
+
+.essence-reveal {
+  display: grid;
+  grid-template-rows: var(--drop) auto auto auto auto;
+  gap: var(--space-1);
+  justify-items: center;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+}
+
+.essence-drop {
+  position: relative;
+  width: var(--drop);
+  height: var(--drop);
+}
+
+.essence-drop > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.essence-drop .hero-paper {
+  position: absolute;
+  inset: 0;
+  padding: var(--space-4);
+  border-radius: 50%;
+  background: none;
+}
+
+.essence-drop.is-known .hero-paper img {
+  filter: blur(var(--hero-unknown-blur));
+}
+
+.essence-cover {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--night);
+  opacity: 0;
+  animation: essence-uncover var(--dur-chest) var(--ease-natural);
+}
+
+.essence {
+  position: absolute;
+  top: calc(var(--essence-y) * 100% - var(--essence-size) / 2);
+  left: calc(var(--essence-x) * 100% - var(--essence-size) / 2);
+  width: var(--essence-size);
+  height: var(--essence-size);
+  --essence-size: 40px;
+  animation: essence-out var(--dur-chest) var(--ease-natural)
+    calc(var(--dur-press) * var(--essence-lag)) both;
+}
+
+.essence canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.essence-word {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: var(--font-size-5);
+  font-weight: 600;
+}
+
+.essence-word .fact {
+  font-size: var(--font-size-6);
+}
+
+.essence-hero {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--text-soft);
+  font-size: var(--font-size-3);
+}
+
+.essence-gauge {
+  position: relative;
+  width: 100%;
+  height: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--empty);
+}
+
+.essence-gauge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--rarity);
+  transform: scaleX(var(--essence-after));
+  transform-origin: 0 50%;
+  animation: essence-fill var(--dur-chest) var(--ease-natural) var(--dur-appear) both;
+}
+
+@keyframes essence-uncover {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes essence-out {
+  from {
+    opacity: 0;
+    transform: translate(
+      calc((0.5 - var(--essence-x)) * var(--drop)),
+      calc((1.55 - var(--essence-y)) * var(--drop))
+    );
+  }
+
+  45% {
+    opacity: 1;
+    transform: translate(
+      calc((0.5 - var(--essence-x)) * var(--drop) * -0.25),
+      calc((0.35 - var(--essence-y)) * var(--drop))
+    );
+  }
+}
+
+@keyframes essence-fill {
+  from {
+    transform: scaleX(var(--essence-before));
+  }
+}

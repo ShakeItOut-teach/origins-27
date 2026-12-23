@@ -19,11 +19,6 @@
       "count": 1
     }
   },
-  "packages/client/src/ui/ChestOverlay.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "packages/client/src/ui/FeedsPanel.tsx": {
     "no-restricted-syntax": {
       "count": 2

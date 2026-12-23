@@ -15,6 +15,11 @@ export interface ChestLoot {
   readonly boosts: number;
 }
 
+export interface OpenedChests {
+  readonly loot: ChestLoot;
+  readonly count: number;
+}
+
 /** Ce que plusieurs coffres ont donné, mis ensemble (QV-09). */
 export function addLoot(a: ChestLoot, b: ChestLoot): ChestLoot {
   return {
@@ -27,21 +32,23 @@ export function addLoot(a: ChestLoot, b: ChestLoot): ChestLoot {
 }
 
 /**
- * Ouvre les `count` coffres qui attendent, chacun par son propre ordre `openReward`, et rend ce
- * qu'ils ont donné ensemble ; s'arrête au premier refus. `null` si aucun ne s'est ouvert.
+ * Ouvre les `asked` coffres qui attendent, chacun par son propre ordre `openReward`, et rend ce
+ * qu'ils ont donné ensemble ; s'arrête au premier refus, et le nombre ouvert. `null` si aucun ne s'est ouvert.
  */
 export function openAllChests(
   send: (order: Order) => OrderResult,
-  count: number,
-): ChestLoot | null {
+  asked: number,
+): OpenedChests | null {
   let total: ChestLoot | null = null;
-  for (let left = count; left > 0; left -= 1) {
+  let count = 0;
+  for (let left = asked; left > 0; left -= 1) {
     const result = send({ type: "openReward", index: 0 });
     const loot = result.ok ? lootOf(result.events) : null;
     if (loot === null) break;
     total = total === null ? loot : addLoot(total, loot);
+    count += 1;
   }
-  return total;
+  return total === null ? null : { loot: total, count };
 }
 
 /**
