@@ -59,7 +59,7 @@ export function TroopSummary({ state, lang, legend, hunger }: Props) {
             role="img"
             aria-label={say(
               hunger.short ? "centro.voice.famine" : "centro.voice.upkeep",
-              hunger.text,
+              hunger.said,
             )}
             data-testid="upkeep"
           >

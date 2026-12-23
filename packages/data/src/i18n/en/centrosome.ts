@@ -1,6 +1,6 @@
 export const enCentrosome = {
   "centro.perHour": "−{n} / h",
-  "centro.upkeepOutruns": "Production will fall short: without harvests, famine will kill some.",
+  "centro.upkeepOutruns": "Production falls short: without harvests, famine will kill some.",
   "centro.born.title": "Births",
   "centro.born.lot": "× {n}",
   "centro.born.voice": "{troop} × {n}, {d}, ends {at}",

@@ -6,9 +6,11 @@
 import { BALANCE } from "@o27/data";
 import type { ResourceId, TroopId } from "@o27/data";
 import { crisisRate } from "./crisis";
-import { troopUpkeepPerHour, upkeepRate } from "./hunt";
+import { upkeepRate } from "./hunt";
 import { capacity, productionRate } from "./stats";
 import type { PlayerState } from "./types";
+
+const HOUR_MS = 3_600_000;
 
 /** La réserve est-elle pleine ? */
 export function isFull(state: PlayerState, resource: ResourceId): boolean {
@@ -26,27 +28,17 @@ export function nextEnergyIn(state: PlayerState): number {
   return state.energyAt + BALANCE.energy.regenSeconds * 1000 - state.now;
 }
 
-/** Ce qu'ajoutent des naissances, vu avant de les lancer (ADR 0103). */
 export interface BirthUpkeep {
-  /** L'entretien ajouté, en millionièmes de sucre par heure, réductions comprises. */
-  readonly addedPerHour: number;
-  /** Vrai si, toutes nées, la production de sucre ne suffirait plus à les nourrir. */
+  readonly perHour: number;
   readonly outruns: boolean;
 }
 
-/**
- * Ce que coûtent à nourrir `count` naissances de plus de la sorte `troop`. La production est
- * comparée à l'entretien de toutes les cellules filles attendues : celles qui vivent, le lot en
- * cours, la file, puis ces naissances-ci. La crise de saison compte, comme dans `netRate`.
- */
-export function birthUpkeep(state: PlayerState, troop: TroopId, count: number): BirthUpkeep {
+export function birthUpkeep(state: PlayerState, troop: TroopId | null, count: number): BirthUpkeep {
   const coming: Record<TroopId, number> = { ...state.troops };
   if (state.training !== null) coming[state.training.troop] += state.training.remaining;
   for (const lot of state.trainingQueue) coming[lot.troop] += lot.count;
-  coming[troop] += Math.max(0, count);
+  if (troop !== null) coming[troop] += Math.max(0, count);
   const after = upkeepRate({ ...state, troops: coming });
   const made = crisisRate(state, productionRate(state, "sugar"));
-  // Par heure, comme la fiche de la cellule fille la lit : exact, sans l'arrondi à la milliseconde.
-  const addedPerHour = Math.max(0, count) * troopUpkeepPerHour(state, troop);
-  return { addedPerHour, outruns: after > made };
+  return { perHour: after * HOUR_MS, outruns: after > made };
 }

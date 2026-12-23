@@ -1,10 +1,10 @@
 import {
   MICRO,
   applyOrder,
+  birthUpkeep,
   closedRanks,
   createPlayer,
   maxTrainable,
-  troopUpkeepPerHour,
   troopForce,
   troopShown,
 } from "@o27/core";
@@ -246,7 +246,8 @@ const help = (
       lang: "fr",
       picked: more.picked ?? null,
       old: more.old ?? [],
-      hunger: more.short === undefined ? null : { text: "−9 / h", short: more.short },
+      hunger:
+        more.short === undefined ? null : { text: "−9 / h", said: "−9 / h", short: more.short },
       legend: {
         ...{ open: true, id: "aide", button: { current: null }, panel: { current: null } },
         toggle: nothing,
@@ -565,7 +566,7 @@ describe("la faim : un seul chiffre, en tête (ADR 0103)", () => {
 
   it("l'entretien n'est écrit qu'une fois", () => {
     const state = withTroops(player(true), { hunter: 40 });
-    const perHour = formatPerHour(40 * troopUpkeepPerHour(state, "hunter"), "fr");
+    const perHour = formatPerHour(birthUpkeep(state, null, 0).perHour, "fr");
     const html = panel(state);
     expect(count(html, new RegExp(`>−${perHour} / h<`, "g"))).toBe(1);
     expect(bar(state, "hunter", typed(5))).not.toContain("/ h");

@@ -99,9 +99,11 @@ cases nommées et un panneau fixe en bas. Ses réponses, dans l'ordre :
   l'ancien. Clavier ouvert, changer de case le laisse ouvert.
 - **Au clavier de l'ordinateur** : les flèches changent d'un, Page haut et Page bas d'un pas plus
   grand, Début et Fin vont aux bouts, Entrée fait naître.
-- **La faim : un seul chiffre, en tête.** Au repos, ce que l'armée mange ; dès qu'on règle un nombre,
-  ce qu'elle mangerait avec elles. Quand la production ne suit plus, il passe au corail et son signe
-  change ; la phrase est dans le « ? », et le lecteur d'écran la dit. L'avertissement écrit dans la
+- **La faim : un seul chiffre, en tête.** Au repos, ce que l'armée mange, celles qui vont naître
+  comprises ; dès qu'on règle un nombre, ce qu'elle mangerait avec elles aussi. Le chiffre et l'alerte
+  comptent les mêmes cellules filles (`birthUpkeep`, dans le moteur) : quand ce chiffre dépasse la
+  production, il passe au corail et son signe change. « Naître × 1 », sans rien régler, n'alerte donc
+  qu'une fois lancé, si c'est cette cellule-là qui fait déborder ; la phrase est dans le « ? », et le lecteur d'écran la dit. L'avertissement écrit dans la
   barre (ADR 0103, point 1) disparaît.
 - **Les explications sont dans le « ? »**, posé à côté de la croix : le rôle du Centrosome et celui
   de la cellule choisie y sont. La proie qu'elle frappe plus fort reste écrite en mots, comme il l'a

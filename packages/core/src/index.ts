@@ -111,7 +111,6 @@ export {
   birthsMs,
   trainMs,
   troopsOwned,
-  troopUpkeepPerHour,
   upkeepRate,
   winChance,
 } from "./hunt";

@@ -1,4 +1,13 @@
-import { MICRO, applyOrder, closedRanks, createPlayer, maxTrainable, partyOf } from "@o27/core";
+import {
+  MICRO,
+  applyOrder,
+  closedRanks,
+  createPlayer,
+  crisisRate,
+  maxTrainable,
+  partyOf,
+  productionRate,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, TRAIN_COUNT_MAX } from "@o27/data";
 import type { Order } from "@o27/data";
@@ -97,6 +106,29 @@ describe("la faim en tête suit le nombre qu'on règle (ADR 0103)", () => {
     const state = { ...player(4), troops: partyOf({ hunter: 1 }) };
     expect(hungerWith(state, "hunter", ONE_BIRTH, "fr")?.short).toBe(false);
     expect(hungerWith(state, "hunter", { count: 1000, by: "max" }, "fr")?.short).toBe(true);
+  });
+
+  it("la file dépasse la production : le chiffre la compte, et l'alerte reste quand la case n'est plus payable", () => {
+    const queued = (hunter: number, sugar: number): PlayerState => ({
+      ...player(4, sugar),
+      troops: partyOf({ hunter }),
+      training: { troop: "hunter", remaining: 400, nextAt: T0 + 1000 },
+      trainingQueue: [{ troop: "hunter", count: 100, paid: player(4).resources }],
+    });
+    const made = (state: PlayerState): number =>
+      (crisisRate(state, productionRate(state, "sugar")) * 3_600_000) / MICRO;
+    for (const [hunter, sugar] of [
+      [10, 50_000],
+      [10, 0],
+      [0, 0],
+    ] as const) {
+      const state = queued(hunter, sugar);
+      const hunger = hungerWith(state, "hunter", ONE_BIRTH, "fr");
+      const born = { ...player(4), troops: partyOf({ hunter: hunter + 500 }) };
+      expect(hunger?.text).toBe(hungerWith(born, "hunter", ONE_BIRTH, "fr")?.text);
+      expect(perHour(hunger?.text)).toBeGreaterThan(made(state));
+      expect(hunger?.short).toBe(true);
+    }
   });
 
   it("aucune cellule fille : rien, puis ce que mangeront les premières", () => {

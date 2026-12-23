@@ -3,7 +3,7 @@
  * cellules filles par heure, les lots qui naissent avec le temps qui reste et l'heure de fin, ce
  * que vaut une cellule fille. Aucune règle ici : les durées, l'entretien et les forces viennent de `core`.
  */
-import { birthSchedule, birthUpkeep, birthsMs, troopDefense, upkeepRate } from "@o27/core";
+import { birthSchedule, birthUpkeep, birthsMs, troopDefense } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, STRONG_AGAINST } from "@o27/data";
 import type { Order, PreyKind, TroopId } from "@o27/data";
@@ -28,11 +28,6 @@ export function troopSheet(troop: TroopId): TroopSheet {
     defense: troopDefense(troop),
     strong: STRONG_AGAINST[troop],
   };
-}
-
-/** Ce que mangent toutes les cellules filles vivantes, en millionièmes de sucre par heure. */
-export function upkeepPerHour(state: PlayerState): number {
-  return upkeepRate(state) * HOUR_MS;
 }
 
 /** Les cellules filles qui vont naître : le lot en cours et la file. */

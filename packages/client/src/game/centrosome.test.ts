@@ -1,12 +1,4 @@
-import {
-  MICRO,
-  applyOrder,
-  createPlayer,
-  partyOf,
-  troopDefense,
-  trainMs,
-  upkeepRate,
-} from "@o27/core";
+import { MICRO, applyOrder, createPlayer, partyOf, troopDefense, trainMs } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, PREY_KINDS } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
@@ -19,10 +11,9 @@ import {
   sendBirths,
   strongLabel,
   troopSheet,
-  upkeepPerHour,
 } from "./centrosome";
 import { countGesturesOn, pendingGestures } from "./gestures";
-import { formatDuration, formatPerHour } from "./text";
+import { formatDuration } from "./text";
 
 /** Un rangement en mémoire, pour lire les gestes comptés. */
 function memory() {
@@ -65,13 +56,6 @@ function ordered(state: PlayerState, orders: readonly Order[]): PlayerState {
 }
 
 describe("le Centrosome : ce qu'on a, ce qui naît", () => {
-  it("l'entretien se lit par heure : le même que celui du moteur", () => {
-    const state = player();
-    expect(upkeepPerHour(state)).toBe(upkeepRate(state) * 3_600_000);
-    expect(upkeepPerHour(state)).toBeGreaterThan(0);
-    expect(formatPerHour(upkeepPerHour(state), "fr")).toMatch(/^\d/);
-  });
-
   it("les cellules qui vont naître se comptent : le lot en cours et la file", () => {
     const state = ordered(player(), [
       { type: "trainTroop", troop: "hunter", count: 3 },

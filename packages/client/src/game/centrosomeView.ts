@@ -3,14 +3,13 @@ import {
   birthUpkeep,
   closedRanks,
   maxTrainable,
-  netRate,
   trainingRefusal,
   troopForce,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { TRAIN_COUNT_MAX, TROOP_ROLE_KEYS } from "@o27/data";
 import type { Gesture, Order, TroopId } from "@o27/data";
-import { sendBirths, upkeepPerHour } from "./centrosome";
+import { sendBirths } from "./centrosome";
 import { legendOf, line } from "./facts";
 import type { FactIcon, LegendEntry } from "./facts";
 import { noteGesture } from "./gestures";
@@ -53,6 +52,7 @@ const LONG_HUNGER = 100_000 * MICRO;
 
 export interface Hunger {
   readonly text: string;
+  readonly said: string;
   readonly short: boolean;
 }
 
@@ -62,15 +62,16 @@ export function hungerWith(
   asked: Asked,
   lang: Lang,
 ): Hunger | null {
-  const birth = troop !== null && trainingRefusal(state, troop, asked.count) === null;
-  const more = birth ? birthUpkeep(state, troop, asked.count) : null;
-  const added = asked.by === "one" ? 0 : (more?.addedPerHour ?? 0);
-  const perHour = upkeepPerHour(state) + added;
+  const counted =
+    troop !== null && asked.by !== "one" && trainingRefusal(state, troop, asked.count) === null;
+  const { perHour, outruns } = birthUpkeep(state, troop, counted ? asked.count : 0);
   if (perHour <= 0) return null;
-  const write = perHour < LONG_HUNGER ? formatPerHour : formatShort;
+  const say = (write: typeof formatPerHour): string =>
+    fillText(translate(lang, "centro.perHour"), { n: write(perHour, lang) });
   return {
-    text: fillText(translate(lang, "centro.perHour"), { n: write(perHour, lang) }),
-    short: netRate(state, "sugar") < 0 || more?.outruns === true,
+    text: say(perHour < LONG_HUNGER ? formatPerHour : formatShort),
+    said: say(formatPerHour),
+    short: outruns,
   };
 }
 

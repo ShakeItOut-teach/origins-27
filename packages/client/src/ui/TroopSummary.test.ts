@@ -1,10 +1,19 @@
-import { createPlayer, crisisKind, netRate, productionRate, upkeepRate, DAY_MS } from "@o27/core";
+import {
+  birthUpkeep,
+  createPlayer,
+  crisisKind,
+  netRate,
+  productionRate,
+  upkeepRate,
+  DAY_MS,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { hungerWith, ONE_BIRTH } from "../game/centrosomeView";
+import { formatPerHour } from "../game/text";
 import { TroopSummary } from "./TroopSummary";
 
 const SEASON = 1_790_000_000_000;
@@ -51,6 +60,13 @@ describe("l'en-tête du Centrosome : les cellules filles mangent-elles trop ?", 
     expect(netRate(state, "sugar")).toBeLessThan(0);
     expect(html(state)).toMatch(/is-missing[^>]*aria-label="[^"]*plus que la production"/);
     expect(html(state)).toContain('data-icon="famine"');
+  });
+
+  it("très grande, la faim s'abrège à l'écran et se dit en entier", () => {
+    const vast = inCrisis(20, 90_000);
+    const said = formatPerHour(birthUpkeep(vast, null, 0).perHour, "fr");
+    expect(html(vast)).toContain(`−${said} / h, plus que la production"`);
+    expect(html(vast)).toMatch(/<\/svg>−[\d,]+[kM] \/ h</);
   });
 
   it("sans cellule fille, aucun entretien en tête", () => {
