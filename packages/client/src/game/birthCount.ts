@@ -1,9 +1,9 @@
 import { TRAIN_COUNT_MAX } from "@o27/data";
 
-const GROUP_SEPARATOR = /(?<=\d)[\s.,'’](?=\d{3}(?!\d))/g;
+const GROUP_SEPARATOR = /(\d)[\s.,'’](?=\d{3}(?!\d))/g;
 
 export function cleanCount(raw: string): string {
-  const digits = /\d+/.exec(raw.replace(GROUP_SEPARATOR, ""))?.[0];
+  const digits = /\d+/.exec(raw.replace(GROUP_SEPARATOR, "$1"))?.[0];
   return digits === undefined ? "" : String(Math.min(TRAIN_COUNT_MAX, Number(digits)));
 }
 
