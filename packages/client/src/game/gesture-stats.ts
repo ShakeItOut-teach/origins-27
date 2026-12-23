@@ -60,6 +60,8 @@ const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
   troopSheet: "gesture.troopSheet",
   lockedTroops: "gesture.lockedTroops",
   oldTroops: "gesture.oldTroops",
+  closedTroops: "gesture.closedTroops",
+  birthLast: "gesture.birthLast",
   birthTyped: "gesture.birthTyped",
   birthLotTen: "gesture.birthLotTen",
   birthLotHundred: "gesture.birthLotHundred",

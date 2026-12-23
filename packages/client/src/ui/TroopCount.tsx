@@ -39,7 +39,7 @@ export function TroopCount({ lang, asked, max, fieldRef, onAsked }: Props) {
         data-testid="count-one"
         onMouseDown={keepKeyboard}
         onClick={() => {
-          onAsked({ text: addOne(asked.text), by: asked.by === "typed" ? "typed" : "one" });
+          onAsked({ text: addOne(asked.text), by: asked.by });
         }}
       >
         {fillText(translate(lang, "centro.lot.add"), { n: 1 })}

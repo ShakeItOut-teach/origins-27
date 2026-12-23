@@ -150,6 +150,8 @@ export const GESTURES = [
   "troopSheet",
   "lockedTroops",
   "oldTroops",
+  "closedTroops",
+  "birthLast",
   "birthTyped",
   "birthLotTen",
   "birthLotHundred",

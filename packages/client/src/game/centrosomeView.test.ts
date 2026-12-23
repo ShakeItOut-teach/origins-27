@@ -10,7 +10,7 @@ import {
   helpItems,
   sendAsked,
   touchClosed,
-  turnOld,
+  turnFold,
 } from "./centrosomeView";
 import { sheetShownFor } from "./sheetLegend";
 import { countGesturesOn, pendingGestures } from "./gestures";
@@ -92,8 +92,8 @@ describe("les anciennes, montrées d'un toucher (C-17)", () => {
     const shelf = memory();
     countGesturesOn(shelf);
     const said: boolean[] = [];
-    turnOld(false, (open) => said.push(open));
-    turnOld(true, (open) => said.push(open));
+    turnFold(false, "oldTroops", (open) => said.push(open));
+    turnFold(true, "oldTroops", (open) => said.push(open));
     expect(said).toEqual([true, false]);
     expect(pendingGestures(shelf)).toEqual({ oldTroops: 1 });
   });

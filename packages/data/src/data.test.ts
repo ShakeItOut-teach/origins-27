@@ -305,7 +305,14 @@ describe("gestes comptés", () => {
     expect(new Set(GESTURES).size).toBe(GESTURES.length);
     for (const gesture of GESTURES) expect(gesture).toMatch(/^[a-zA-Z]{1,24}$/);
     expect(GESTURES).toEqual(
-      expect.arrayContaining(["birthTyped", "oldTroops", "birthLotTen", "birthLotHundred"]),
+      expect.arrayContaining([
+        "birthTyped",
+        "oldTroops",
+        "closedTroops",
+        "birthLast",
+        "birthLotTen",
+        "birthLotHundred",
+      ]),
     );
   });
 

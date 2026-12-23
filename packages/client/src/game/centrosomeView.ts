@@ -44,9 +44,13 @@ export function touchClosed(): void {
   noteGesture("lockedTroops");
 }
 
-export function turnOld(open: boolean, onOld: (open: boolean) => void): void {
-  if (!open) noteGesture("oldTroops");
-  onOld(!open);
+export function turnFold(
+  open: boolean,
+  gesture: "oldTroops" | "closedTroops",
+  onOpen: (open: boolean) => void,
+): void {
+  if (!open) noteGesture(gesture);
+  onOpen(!open);
 }
 
 export type HelpItem =

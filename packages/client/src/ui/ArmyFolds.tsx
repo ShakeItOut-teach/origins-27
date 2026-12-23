@@ -4,7 +4,7 @@ import type { TroopId } from "@o27/data";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { ranksOf } from "../game/army";
-import { turnOld } from "../game/centrosomeView";
+import { turnFold } from "../game/centrosomeView";
 import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ClosedLevel } from "./ClosedLevel";
@@ -37,7 +37,7 @@ export function ArmyFolds({ state, lang, old, oldOpen, onOld, onResearch, childr
             lang={lang}
             open={oldOpen}
             onToggle={() => {
-              turnOld(oldOpen, onOld);
+              turnFold(oldOpen, "oldTroops", onOld);
             }}
             controls="troops-old"
             voice={translate(lang, "centro.old.voice")}
@@ -58,7 +58,7 @@ export function ArmyFolds({ state, lang, old, oldOpen, onOld, onResearch, childr
             lang={lang}
             open={closedOpen}
             onToggle={() => {
-              setClosedOpen(!closedOpen);
+              turnFold(closedOpen, "closedTroops", setClosedOpen);
             }}
             controls="troops-closed"
             voice={translate(lang, "centro.closed.fold")}

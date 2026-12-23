@@ -48,6 +48,8 @@ export const enCentrosome = {
   "gesture.lockedTroops": "Locked daughter cell touched in the Centrosome",
   "gesture.foldHelpCentrosome": "Help “?” opened: Centrosome",
   "gesture.oldTroops": "Older daughter cells shown in the Centrosome",
+  "gesture.closedTroops": "Locked levels shown in the Centrosome",
+  "gesture.birthLast": "Births launched on the remembered daughter cell",
   "gesture.birthTyped": "Births launched with a written number",
   "gesture.birthLotTen": "Births launched by a batch of 10",
   "gesture.birthLotHundred": "Births launched by a batch of 100",

@@ -6,6 +6,7 @@ import { readLastBirth, saveLastBirth } from "../game/birthMemory";
 import { pickTroop } from "../game/centrosome";
 import { ONE_BIRTH, sendAsked } from "../game/centrosomeView";
 import type { Asked } from "../game/centrosomeView";
+import { noteGesture } from "../game/gestures";
 import { livingTroops } from "../game/livingTroops";
 import { deviceShelf } from "../game/shelf";
 import { translate } from "../game/text";
@@ -31,6 +32,7 @@ export function CentrosomePanel({ state, lang, onOrder, onResearch, onOpenStore 
   const [last] = useState(() => readLastBirth(deviceShelf()));
   const [opened] = useState(() => armyView(state, last));
   const [chosen, setChosen] = useState(() => openingPick(state, last));
+  const [touched, setTouched] = useState(false);
   const [asked, setAsked] = useState<Asked>(ONE_BIRTH);
   const legend = useLegend("foldHelpCentrosome");
   const [oldOpen, setOldOpen] = useState(false);
@@ -48,9 +50,11 @@ export function CentrosomePanel({ state, lang, onOrder, onResearch, onOpenStore 
     fieldRef.current?.focus({ preventScroll: true });
     fieldRef.current?.select();
     pickTroop(troop, setChosen);
+    setTouched(true);
     if (troop !== picked) setAsked(ONE_BIRTH);
   };
   const launch = (troop: TroopId): void => {
+    if (!touched && troop === last) noteGesture("birthLast");
     sendAsked(state, troop, asked, onOrder);
     saveLastBirth(deviceShelf(), troop);
     setAsked(ONE_BIRTH);
