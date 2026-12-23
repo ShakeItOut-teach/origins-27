@@ -113,7 +113,7 @@ export {
   upkeepRate,
   winChance,
 } from "./hunt";
-export { birthQueueHasRoom, birthSchedule } from "./birth-queue";
+export { birthSchedule } from "./birth-queue";
 export { trainingRefusal } from "./births";
 export type { BirthBatch } from "./birth-queue";
 export type { Party } from "./hunt";

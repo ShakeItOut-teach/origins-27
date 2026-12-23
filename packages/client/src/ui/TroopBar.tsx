@@ -7,13 +7,14 @@ import { countOf } from "../game/birthCount";
 import { birthUpkeepLine, strongLabel, troopSheet } from "../game/centrosome";
 import { birthMax } from "../game/centrosomeView";
 import type { Asked } from "../game/centrosomeView";
+import { keepKeyboard } from "../game/keyboardRoom";
 import { fillText, formatCount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useKeyboardRoom } from "../game/useKeyboardRoom";
 import { LineIcon } from "./LineIcon";
 import { MissingHint } from "./MissingHint";
 import { PreyIcon, ResourceIcon, TroopIcon } from "./icons";
-import { TroopCount, keepKeyboard } from "./TroopCount";
+import { TroopCount } from "./TroopCount";
 import { TroopCost, TroopFigure } from "./TroopFigure";
 import "./TroopBar.css";
 

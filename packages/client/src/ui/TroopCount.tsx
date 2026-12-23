@@ -1,6 +1,7 @@
-import type { MouseEvent, RefObject } from "react";
+import type { RefObject } from "react";
 import { addOne, cleanCount } from "../game/birthCount";
 import type { Asked } from "../game/centrosomeView";
+import { keepKeyboard } from "../game/keyboardRoom";
 import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 
@@ -10,10 +11,6 @@ interface Props {
   readonly max: number;
   readonly fieldRef: RefObject<HTMLInputElement | null>;
   readonly onAsked: (asked: Asked) => void;
-}
-
-export function keepKeyboard(event: MouseEvent): void {
-  event.preventDefault();
 }
 
 export function TroopCount({ lang, asked, max, fieldRef, onAsked }: Props) {

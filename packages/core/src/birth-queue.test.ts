@@ -8,7 +8,6 @@ import {
   MICRO,
   advance,
   applyOrder,
-  birthQueueHasRoom,
   birthSchedule,
   createPlayer,
   deserializeState,
@@ -21,6 +20,7 @@ import {
   undoWindow,
 } from "./index";
 import type { PlayerState } from "./index";
+import { birthQueueHasRoom } from "./birth-queue";
 
 const SEASON = 1_800_000_000_000;
 

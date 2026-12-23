@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { keyboardRoom } from "./keyboardRoom";
+import { describe, expect, it, vi } from "vitest";
+import { keepKeyboard, keyboardRoom } from "./keyboardRoom";
 
 describe("la place que prend le clavier du téléphone", () => {
   it("la barre monte de ce que le clavier couvre", () => {
@@ -15,5 +15,13 @@ describe("la place que prend le clavier du téléphone", () => {
     expect(keyboardRoom({ page: 667, height: 667, top: 0, scale: 1 })).toBe(0);
     expect(keyboardRoom({ page: 667, height: 611, top: 0, scale: 1 })).toBe(0);
     expect(keyboardRoom({ page: 667, height: 333, top: 0, scale: 2 })).toBe(0);
+  });
+});
+
+describe("un appui sur un bouton de la barre", () => {
+  it("un bouton de la barre garde le clavier ouvert", () => {
+    const preventDefault = vi.fn();
+    keepKeyboard({ preventDefault });
+    expect(preventDefault).toHaveBeenCalledTimes(1);
   });
 });
