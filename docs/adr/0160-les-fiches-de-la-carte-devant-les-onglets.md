@@ -49,7 +49,8 @@ qui s'ouvre. Un toucher sur un onglet changeait d'onglet au lieu de fermer la fi
 6. **Le focus suit ce qu'on choisit** (F-11, F-12). « Déménager » rend le focus au bouton qui a
    ouvert le menu avant que la fiche s'ouvre : la fiche le lui rend en se fermant. Le tableau ou la
    coupe choisis dans le menu, et « Voir la coupe » du tableau, posent le focus dans la vue qui
-   s'ouvre (`game/refocus.ts`, commun au menu du noyau), sans faire défiler la carte.
+   s'ouvre (`game/refocus.ts`, commun au menu du noyau), sans faire défiler la carte. Une vue
+   chargée à la demande peut arriver quelques images plus tard : on l'attend soixante images au plus.
 
 Écartés : monter la couche de l'océan au-dessus des onglets (on ne changerait plus d'onglet depuis
 la carte) ; un portail React dans `ui/Dialog.tsx` (il déplacerait toutes les fiches du jeu, dont
