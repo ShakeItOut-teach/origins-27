@@ -87,7 +87,7 @@ export const UPDATES: readonly Update[] = UpdatesSchema.parse([
     shows: "militaryResearch",
     organelle: "reticulum",
   },
-  { id: "symbiosomeArrives", date: "2026-12-14", shows: "heroes", organelle: "symbiosome" },
+  { id: "symbiosomeArrives", date: "2026-12-14", shows: "buildSlots", organelle: "symbiosome" },
   { id: "junctionsArrives", date: "2026-12-14", shows: "alliances", organelle: "junctions" },
   { id: "missingPath", date: "2026-12-14", shows: "evolutions" },
   { id: "birthUpkeep", date: "2026-12-14", shows: "troops" },

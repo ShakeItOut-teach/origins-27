@@ -59,6 +59,13 @@ describe("la page « Nouveautés »", () => {
     }
   });
 
+  it("au palier 0, aucune note ne nomme un organite", () => {
+    const shown = (tier: number) => updateDays("fr", tier).flatMap((day) => day.ids);
+    const named = UPDATES.filter((note) => note.organelle !== undefined).map((note) => note.id);
+    expect(shown(0).filter((id) => named.includes(id))).toEqual([]);
+    expect(shown(1)).toContain("symbiosomeArrives");
+  });
+
   it("au palier du Plasmide, aucune note ne nomme un organite plus haut (règle n° 1)", () => {
     const shown = updateDays("fr", 4)
       .flatMap((day) => day.ids)
