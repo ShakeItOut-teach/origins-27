@@ -18,7 +18,6 @@ import {
   createPlayer,
   donationCost,
   foePower,
-  gatherOffer,
   helpRequests,
   levelCost,
   maxLevelOf,
@@ -30,7 +29,6 @@ import {
   oceanPredators,
   placeOffer,
   playerCell,
-  playerDeposits,
   predatorOffer,
   preyOffer,
   researchOffer,
@@ -64,7 +62,7 @@ export type { DayReport } from "./day-report";
 import { pathOrder, previews, withPathTroop, type PathPreview } from "./paths";
 import { raidTarget, trainChoice, upkeepBudget } from "./raider";
 import { collectRewards } from "./heroes";
-import { canGather, canSendGroup, isOpenTarget, onTheWay, strikes } from "./groups";
+import { bestDeposit, canGather, canSendGroup, isOpenTarget, onTheWay, strikes } from "./groups";
 import type { Closing, HumanProfile } from "./profiles";
 
 const DAY_MS = 86_400_000;
@@ -310,20 +308,8 @@ export function simulateHuman(options: HumanOptions): HumanReport {
   const harvest = (now: number): void => {
     if (!canGather(state)) return;
     if (state.tier >= BALANCE.ocean.tier) {
-      const zone = state.zone;
-      let best: { id: string; value: number } | null = null;
-      for (const deposit of playerDeposits(state, now)) {
-        if (deposit.zone > zone || !isOpenTarget(state, deposit.id, now)) continue;
-        const offer = gatherOffer(state, deposit, now);
-        if (offer.loot <= 0 || offer.durationMs > 20 * 60_000) continue;
-        const room =
-          capacity(state, offer.resource) -
-          state.resources[offer.resource] -
-          onTheWay(state, offer.resource);
-        const value = Math.min(offer.loot, Math.max(0, room));
-        if (value > 0 && (best === null || value > best.value)) best = { id: deposit.id, value };
-      }
-      if (best !== null && send({ type: "gather", deposit: best.id }, now)) return;
+      const best = bestDeposit(state, now);
+      if (best !== null && send({ type: "gather", deposit: best }, now)) return;
     }
     if (state.tier >= 3) {
       for (const place of visiblePlaces(state.worldSeed, state.slot)) {
