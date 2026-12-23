@@ -11,7 +11,7 @@ plus de gènes.
 1. **Au palier 2**, une fenêtre annonce que les gènes sont ouverts, avec un bouton qui mène à la
    rubrique Gènes (ADR 0162, qui remplace la première version de ce point : le choix s'y faisait).
    Elle se ferme comme toutes les autres (croix, Échap, voile ; G-17) ; fermée, elle ne revient pas
-   pendant la visite, et le tutoriel et la pastille de Plus mènent le joueur à la rubrique.
+   pendant la visite, et le tutoriel et la pastille d'Évoluer mènent le joueur à la rubrique.
    Dans la rubrique, la page dit de choisir deux gènes, que ce choix décide de l'APEX, sans dire
    lequel, et qu'il est définitif. Chaque gène de la ligne montre son effet, en icône et en chiffre.
    Le joueur en touche deux : le premier touché commence son premier trait, le second son second
@@ -20,7 +20,7 @@ plus de gènes.
    autres gènes de cette ligne ne pourront plus être pris. » et le prix. Il confirme ou revient.
 3. Les deux gènes sont à lui. Les deux autres de la ligne passent au gris, en pointillé, avec le
    mot « Écarté » : on ne peut plus les prendre.
-4. **Dans l'onglet Évoluer, rubrique Gènes** (depuis l'ADR 0134 : onglet Cellule, rubrique Gènes), ouverte dès le palier 2, la grille entière :
+4. **Dans l'onglet Évoluer, rubrique Gènes**, ouverte dès le palier 2, la grille entière :
    trois lignes de quatre gènes, une colonne par famille, chaque gène avec son icône gravée. Les
    lignes pas encore ouvertes portent le cadenas gravé et disent quand elles s'ouvrent.
 5. **Au palier 8**, la deuxième ligne s'ouvre ; **au palier 11**, la troisième. Le joueur
