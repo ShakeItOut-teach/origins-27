@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { PageArrival } from "../game/pageFrame";
+import { elementTier } from "../game/unlock";
 import { ArrivalBand } from "./ArrivalBand";
 import { HeroesView } from "./HeroesView";
 import { ResearchView } from "./ResearchView";
@@ -37,6 +38,21 @@ describe("le bandeau d'arrivée : on vient de toucher le bâtiment (ADR 0125)", 
     // Une sorte de bouton de la charte (G-10), jamais une flèche dessinée par un caractère (G-03).
     expect(html).toContain('class="button button-quiet arrival-band"');
     expect(html).not.toContain("→");
+  });
+
+  it("pas de bandeau avant les organites", () => {
+    const tier = elementTier("buildSlots");
+    const at = (now: number): string =>
+      renderToStaticMarkup(
+        createElement(ArrivalBand, {
+          state: { ...player(), tier: now },
+          lang: "fr",
+          id: "symbiosome",
+          onOpen: () => undefined,
+        }),
+      );
+    expect(at(tier - 1)).toBe("");
+    expect(at(tier)).toContain("Niv. 1");
   });
 
   it("touché, il ouvre la fiche du bâtiment", () => {

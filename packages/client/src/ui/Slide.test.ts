@@ -5,9 +5,8 @@ import type { OrganelleId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cellSlots } from "../game/cellSlots";
+import { cellSlots, ringSlots } from "../game/cellSlots";
 import { cellLegend } from "../game/cellLegend";
-import type { SlotLook } from "../game/cellSlots";
 import { ARROW_KEYS, SPOTS, queuedSpots, settleLayout } from "../game/slideLayout";
 import type { Movable } from "../game/slideLayout";
 import {
@@ -77,9 +76,7 @@ function layer(
   saved: Readonly<Partial<Record<Movable, number>>> = {},
   waiting?: Parameters<typeof SlideLayer>[0]["waiting"],
 ): string {
-  const slots = cellSlots(state).filter(
-    (slot): slot is SlotLook & { readonly id: Movable } => slot.id !== "nucleus",
-  );
+  const slots = ringSlots(state);
   const layout = settleLayout(
     slots.map((slot) => slot.id),
     saved,
@@ -121,15 +118,24 @@ describe("la pastille d'un organite sur la lame (ADR 0172)", () => {
   const badge = (id: string) => `data-testid="slot-badge-${id}"`;
 
   it("un coffre attend : le Symbiosome porte le point d'une récompense, dit à voix haute", () => {
-    const html = layer(player(0), null, {}, { chests: { count: 3, tone: "reward" } });
+    const html = layer(player(SLOTS_TIER), null, {}, { chests: { count: 3, tone: "reward" } });
     expect(html).toContain(badge("symbiosome"));
     expect(html).toMatch(/aria-label="Symbiosome, niveau 1, 3 à prendre"/);
   });
 
   it("plus de coffre : ni point, ni mot", () => {
-    const html = layer(player(0));
+    const html = layer(player(SLOTS_TIER));
     expect(html).not.toContain("slot-badge-");
     expect(html).toMatch(/aria-label="Symbiosome, niveau 1"/);
+  });
+
+  it("avant les organites, le Symbiosome tait son niveau", () => {
+    const chests = { count: 3, tone: "reward" } as const;
+    const html = layer(player(SLOTS_TIER - 1), null, {}, { chests });
+    expect(html).toContain(badge("symbiosome"));
+    expect(html).toContain('aria-label="Symbiosome, 3 à prendre"');
+    expect(html).not.toContain("slot-level-symbiosome");
+    expect(layer(player(SLOTS_TIER))).toContain("slot-level-symbiosome");
   });
 
   it("la Vacuole dit ce qui est nouveau dans le stock ; la défense se lit dans Récits", () => {
@@ -300,6 +306,7 @@ describe("un organite sur la lame", () => {
       ? ""
       : renderToStaticMarkup(
           createElement(SlideOrganelle, {
+            levels: true,
             lang: "fr",
             slot: {
               ...slot,

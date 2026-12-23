@@ -11,6 +11,7 @@ import { ARROW_KEYS, SLIDE_SIZE, isBeside } from "../game/slideLayout";
 import type { Spot } from "../game/slideLayout";
 import { waitingLabel } from "../game/tabs";
 import type { Waiting } from "../game/tabs";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { SlotMarks } from "./SlotMarks";
 import { WaitBadge } from "./WaitBadge";
@@ -24,6 +25,7 @@ interface Props {
   readonly progress: number | null;
   readonly wash: PigmentId | undefined;
   readonly timers: boolean;
+  readonly levels: boolean;
   /** Visé par le prochain pas : l'anneau signature et son nom (ADR 0151). */
   readonly aimed: boolean;
   readonly waiting?: Waiting | undefined;
@@ -82,7 +84,9 @@ export function SlideOrganelle(props: Props) {
   const { lang, slot, progress, wash, drag } = props;
   const ref = useScrollHold(props.lifting);
   const left = buildLeft(lang, slot, props.now, props.timers);
-  const said = slotSpoken(lang, slot, spokenLeft(lang, slot, props.now, props.timers));
+  const said = props.levels
+    ? slotSpoken(lang, slot, spokenLeft(lang, slot, props.now, props.timers))
+    : translate(lang, `organelle.${slot.id}.name`);
   const joined = joinedMarks(left, slot.queued, props.joined);
   // Sa place, dite à la feuille par ses classes et aux essais par ses attributs (F-22).
   const place = flagLook({
@@ -123,15 +127,17 @@ export function SlideOrganelle(props: Props) {
           {progress !== null && <span className="slide-ink" data-testid="slide-ink" />}
         </span>
       </span>
-      <SlotMarks
-        lang={lang}
-        slot={slot}
-        left={left}
-        aimed={props.aimed}
-        prefix="slide"
-        levelTestId={`slot-level-${slot.id}`}
-        joined={joined}
-      />
+      {props.levels && (
+        <SlotMarks
+          lang={lang}
+          slot={slot}
+          left={left}
+          aimed={props.aimed}
+          prefix="slide"
+          levelTestId={`slot-level-${slot.id}`}
+          joined={joined}
+        />
+      )}
       <WaitBadge waiting={props.waiting} on="slot" testId={`slot-badge-${slot.id}`} />
     </button>
   );

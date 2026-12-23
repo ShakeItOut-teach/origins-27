@@ -47,6 +47,7 @@ export interface SlideLayerProps {
 export function SlideLayer(props: SlideLayerProps) {
   const { state, lang, layout, look, choosing, picked } = props;
   const timers = isVisible("constructionTimer", state.tier);
+  const levels = isVisible("buildSlots", state.tier);
   // Les cases occupées : au bout d'une rangée, la colonne de côté qui la borde (ADR 0152).
   const taken = placedSpots(
     props.slots.map((slot) => slot.id),
@@ -66,6 +67,7 @@ export function SlideLayer(props: SlideLayerProps) {
         progress={buildProgress(state, slot.id)}
         wash={look.wash[slot.id]}
         timers={timers}
+        levels={levels}
         aimed={props.aimed === slot.id}
         waiting={organelleWaiting(slot.id, props.waiting)}
         // Chacun flotte à son rythme : un pas d'un tiers de souffle d'un organite au suivant.

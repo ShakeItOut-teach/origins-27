@@ -3,6 +3,7 @@ import type { OrganelleId } from "@o27/data";
 import { arrivalVerb, followArrival } from "../game/buildingHomes";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { isVisible } from "../game/unlock";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import "./ArrivalBand.css";
 
@@ -21,6 +22,7 @@ interface Props {
  * du bâtiment : changer d'onglet ou de rubrique le retire.
  */
 export function ArrivalBand({ state, lang, id, onOpen }: Props) {
+  if (!isVisible("buildSlots", state.tier)) return null;
   const t = (key: Parameters<typeof translate>[1]): string => translate(lang, key);
   return (
     <button
