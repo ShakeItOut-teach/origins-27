@@ -3,7 +3,7 @@
  * (décision 6) devient une armée qui ne bouge plus. L'APEX lui-même (décision 2) et son héros
  * (décision 11) y combattent comme des unités, à côté de ses cellules filles.
  */
-import { BALANCE, TOURNAMENT } from "@o27/data";
+import { TOURNAMENT } from "@o27/data";
 import { apexLineage } from "./apex";
 import { companionForm, companionPoints } from "./companion";
 import { chosenPaths } from "./paths";
@@ -28,28 +28,18 @@ export function apexUnit(state: PlayerState): TournamentUnit {
   };
 }
 
-/**
- * Le héros comme unité (décision 11) : « il ajoute des dégats des stats et des bonus ». Ses bonus
- * sont déjà dans les pourcentages de l'armée ; son unité vient des gènes partagés et du Symbiosome,
- * renforcée par l'affinité de son espèce comme ses bonus, puis répartie selon sa forme. Choix de
- * Claude (spécification du tournoi, partie 6). Sans compagnon : `null`.
- */
 export function heroUnit(state: PlayerState): TournamentUnit | null {
   const companion = state.companion;
   if (companion === null) return null;
   const rules = TOURNAMENT.hero;
   const form = companionForm(companion);
-  const affinity = BALANCE.companion.species[companion.species]?.affinity;
-  const scale =
-    form.family !== null && affinity === form.family ? BALANCE.companion.affinityPercent : 100;
   const base =
-    (companionPoints(companion) * rules.perGene +
-      state.organelles.symbiosome * rules.perSymbiosomeLevel) *
-    scale;
+    companionPoints(companion) * rules.perGene +
+    state.organelles.symbiosome * rules.perSymbiosomeLevel;
   const split = rules.forms[form.family ?? "young"];
   return {
-    attack: Math.floor((base * split.attackPercent) / 10_000),
-    defense: Math.floor((base * split.defensePercent) / 10_000),
+    attack: Math.floor((base * split.attackPercent) / 100),
+    defense: Math.floor((base * split.defensePercent) / 100),
   };
 }
 

@@ -226,14 +226,13 @@ apex.defense = floor(base × lignée.defensePercent / 100)
 
 ```
 base         = gènes reçus × heroPerGene + niveau du Symbiosome × heroPerSymbiosomeLevel
-base affine  = base × affinityPercent / 100 si l'espèce a pour famille celle de sa forme
-hero.attack  = floor(base affine × forme.attackPercent / 100)
-hero.defense = floor(base affine × forme.defensePercent / 100)
+hero.attack  = floor(base × forme.attackPercent / 100)
+hero.defense = floor(base × forme.defensePercent / 100)
 ```
 
-- **Choix de Claude :** la force vient de ce qui existe : les gènes que le joueur lui a donnés,
-  le Symbiosome qui l'accueille, et l'affinité de son espèce (`BALANCE.companion.affinityPercent`,
-  la même règle que pour ses bonus).
+- **Choix de Claude :** la force vient de ce qui existe : les gènes que le joueur lui a donnés et
+  le Symbiosome qui l'accueille. L'affinité de son espèce ne grossit que ses bonus : depuis le
+  23/12/2026, son unité ne la compte plus, pour rester plus petite que l'APEX (ADR 0161).
 - **Choix de Claude :** sa forme règle le partage. Prédation : surtout l'attaque ; Résilience :
   surtout la défense ; Métabolisme et Mobilité : entre les deux ; jeune : moitié-moitié.
 - Pas de compagnon : pas d'unité ni de bonus. Comme l'APEX, le héros ne meurt pas et ne compte pas
@@ -434,7 +433,7 @@ Le test d'abord (règle `C-10`).
   égalité de force et de garde, la garde tient ; les troupes restantes départagées sans hasard ;
 - les unités : la même valeur pour toutes les lignées et la même somme pour toutes les formes
   du héros (tests de `data`) ; l'unité APEX grandit avec les mutations et les évolutions ; le
-  héros avec ses gènes, le Symbiosome et l'affinité ; pas de compagnon, pas d'unité ;
+  héros avec ses gènes et le Symbiosome, sans dépasser l'APEX ; pas de compagnon, pas d'unité ;
 - l'entrée : nulle sans APEX ; elle compte les cellules en route ; elle ne modifie pas la partie ;
 - le classement : ne dépend pas de l'ordre des entrées (test de propriété) ; la somme des points
   vaut trois fois le nombre de rencontres ; deux APEX n'ont jamais le même rang ; le départage à
@@ -490,8 +489,7 @@ début janvier 2027. Le podium ne change pas (27B) : aucune PR ne le touche.
 
 1. L'unité APEX vient de la puissance de la cellule ; chaque lignée a sa part d'attaque et de
    défense, même valeur pour toutes, la défense comptant plus que l'attaque (partie 5).
-2. L'unité du héros vient de ses gènes, du Symbiosome et de son affinité ; sa forme règle le
-   partage (partie 6).
+2. L'unité du héros vient de ses gènes et du Symbiosome ; sa forme règle le partage (partie 6).
 3. Les troupes restantes se comptent en valeur, pas une à une (partie 7).
 4. Troupes restantes égales : le premier sorti des eaux, puis la plus petite place (partie 7).
 5. Pas de bonus de « sorte de proie » dans le tournoi (partie 7).

@@ -268,6 +268,12 @@ leurs bonus et les combats de la saison ne changent pas.
 
 Avec 900, le grand pilleur est au-dessus de 5 % dans chacun des huit mondes (5,16 % au plus bas).
 
+**L'affinité ne compte plus dans l'unité (T2-6).** Une espèce dans sa famille de prédilection avait une
+unité ×1,5. À 900 par gène, elle valait 9 749 et dépassait l'APEX d'un Ankylosaure à 190 niveaux de
+recherche (9 592), alors que le héros doit rester derrière son maître. L'affinité reste sur les bonus ;
+l'unité vaut 6 500 au plus. Aucun robot n'a de héros dans sa famille de prédilection : les mesures
+ci-dessus ne bougent pas, et la part des bonus d'un tel héros n'est pas mesurée. **Choix de Claude.**
+
 **Pourquoi pas 1000.** Celui qui ne pille jamais et vient deux fois par jour a la plus petite armée : son
 héros y pèse le plus. À 900, sa part totale monte à 24,8 % dans le pire des neuf mondes ; à 1000, elle
 passe 25 % dans deux mondes (25,2 et 25,9 %), au-dessus du plafond décidé par le propriétaire.

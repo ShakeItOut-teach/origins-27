@@ -4942,7 +4942,10 @@ passer 25 % avec ses bonus, chez personne (décision du propriétaire).
 **Cause :** l'unité vaut la même chose pour tous en fin de saison, gènes et Symbiosome au maximum ;
 l'armée du grand pilleur, elle, a grossi avec les trois sorties.
 
-**Changement :** `TOURNAMENT.hero.perGene` de 700 à 900. Rien d'autre.
+**Changement :** `TOURNAMENT.hero.perGene` de 700 à 900. L'unité ne compte plus l'affinité de l'espèce
+(×1,5), qui reste sur les bonus (T2-6) : à 900, un héros de Résilience dans sa famille valait 9 749,
+plus que l'APEX d'un Ankylosaure à 190 niveaux de recherche (9 592) ; il vaut 6 500. Les mesures
+dessous valent pour les deux : aucun robot n'a de héros dans sa famille de prédilection.
 
 **Mesure avant et après** (les huit mondes, recherches et rivaux déjà réglés ; médiane, puis le plus bas et
 le plus haut) :
