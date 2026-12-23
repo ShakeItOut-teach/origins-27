@@ -169,8 +169,7 @@ function paintDots(brush: Brush, dots: readonly PaintedDot[]): void {
   }
 }
 
-function paintLabel({ ctx, ink }: Brush, { text, fact, x, y }: Written, color: string): void {
-  const caps = text.toUpperCase();
+function paintLabels({ ctx, ink }: Brush, labels: readonly Written[], color: string): void {
   const asName = (): void => {
     ctx.font = ink.caps;
     ctx.letterSpacing = CAPS_SPACING;
@@ -179,22 +178,30 @@ function paintLabel({ ctx, ink }: Brush, { text, fact, x, y }: Written, color: s
     ctx.font = ink.number;
     ctx.letterSpacing = "0px";
   };
-  asName();
-  const first = ctx.measureText(caps).width;
-  asFact();
-  const long = first + ctx.measureText(fact).width;
-  const from = x - long / 2;
   ctx.fillStyle = ink.pill;
   ctx.beginPath();
-  ctx.roundRect(from - LABEL_PAD, y - LABEL_HALF, long + 2 * LABEL_PAD, 2 * LABEL_HALF, LABEL_HALF);
+  const placed = labels.map(({ text, fact, x, y }) => {
+    const caps = text.toUpperCase();
+    asName();
+    const first = ctx.measureText(caps).width;
+    asFact();
+    const long = first + ctx.measureText(fact).width;
+    const from = x - long / 2;
+    const [left, wide] = [from - LABEL_PAD, long + 2 * LABEL_PAD];
+    ctx.roundRect(left, y - LABEL_HALF, wide, 2 * LABEL_HALF, LABEL_HALF);
+    return { caps, fact, first, from, y };
+  });
   ctx.fill();
   ctx.fillStyle = color;
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  if (fact !== "") ctx.fillText(fact, from + first, y + 1);
-  if (caps === "") return;
-  asName();
-  ctx.fillText(caps, from, y + 1);
+  for (const { caps, fact, first, from, y } of placed) {
+    asFact();
+    if (fact !== "") ctx.fillText(fact, from + first, y + 1);
+    if (caps === "") continue;
+    asName();
+    ctx.fillText(caps, from, y + 1);
+  }
 }
 
 function onScreen(brush: Brush, scene: OceanScene, spots: readonly NameSpot[]): Written[] {
@@ -214,13 +221,13 @@ function paintNames(brush: Brush, scene: OceanScene): readonly Written[] {
   const { ink } = brush;
   const zones = scene.names === null ? farNames(scene, brush) : onScreen(brush, scene, scene.names);
   const waters = onScreen(brush, scene, scene.waterNames);
-  for (const name of zones) paintLabel(brush, name, ink.text);
-  for (const name of waters) paintLabel(brush, name, ink.sides.pve);
+  for (const name of zones) paintLabels(brush, [name], ink.text);
+  for (const name of waters) paintLabels(brush, [name], ink.sides.pve);
   return [...zones, ...waters];
 }
 
 function paintRuler(brush: Brush, scene: OceanScene, names: readonly Written[]): void {
-  for (const tick of shownTicks(scene, brush, names)) paintLabel(brush, tick, brush.ink.soft);
+  paintLabels(brush, shownTicks(scene, brush, names), brush.ink.soft);
 }
 
 export interface OceanSheets {

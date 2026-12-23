@@ -122,7 +122,7 @@ function viewOf(state: PlayerState, frame: WorldFrame, pick: (start: WorldCamera
     texts: [...water.texts, ...edges.texts],
     solid: shot.solid,
     near: solidBoxes(near, camera, frame),
-    strokes: water.strokes(),
+    strokes: water.strokes() + edges.strokes(),
     frontDots: edges.dots(),
     isFar,
   };
