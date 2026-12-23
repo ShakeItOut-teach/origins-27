@@ -151,7 +151,12 @@ récolte ». Il n'a rien dit de l'allure des écrans. **Tout ce qui suit est un 
    chasse et la bulle de l'attaque restent tous les deux ; seul le bandeau de texte de l'attaque
    s'efface, pour ne rien recouvrir.
 8. **Le bandeau des frappes se charge à la demande**, dès qu'un groupe part au combat (F-15) : il
-   n'est pas du premier écran, et le premier chargement garde sa place sous le plafond.
+   n'est pas du premier écran, et le premier chargement garde sa place sous le plafond. S'il ne
+   vient pas, sa panne s'ouvre en fiche, avec « Réessayer » (F-05).
+9. **Deux retours à la suite se lisent l'un après l'autre.** Les notes de chasse font une file, la
+   croix montre la suivante. Les pertes d'une réserve pleine s'additionnent par ressource : la
+   récolte automatique, écran laissé ouvert, n'en fait pas une pile.
+10. **« Mode absent » éteint dit pourquoi** : une attaque est en route, et quand rentre la dernière.
 
 ## Décision, quatrième partie : la fin revient au jour 23
 
