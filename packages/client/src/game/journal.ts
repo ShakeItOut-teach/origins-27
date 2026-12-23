@@ -4,8 +4,17 @@
  * manquait après une défaite (QV-06) et « Refaire » (QV-08). Le moteur reste seul juge de ce
  * qui part.
  */
-import { applyOrder, battleAdvice, crowdStamp, partyOf, totalPower, sortieTarget } from "@o27/core";
+import {
+  aliveParty,
+  applyOrder,
+  battleAdvice,
+  crowdStamp,
+  partyOf,
+  totalPower,
+  sortieTarget,
+} from "@o27/core";
 import type { OrderErrorCode, PlayerState, Report } from "@o27/core";
+import { TROOP_IDS } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { keptPer } from "./recheck";
 import type { Reading } from "./recheck";
@@ -108,7 +117,7 @@ export function againOrder(report: Report): Order | null {
  */
 export type AgainChoice =
   | { readonly order: Order; readonly refusal: null; readonly energy: number }
-  | { readonly order: null; readonly refusal: TextKey };
+  | { readonly order: null; readonly refusal: OrderErrorCode };
 
 /** `null` quand il n'y a rien à refaire, ou que l'écran ne sait pas envoyer d'ordre. */
 export function againChoice(
@@ -121,7 +130,7 @@ export function againChoice(
   const result = applyOrder(state, order, state.now);
   // L'énergie dépensée, lue dans l'état que rend le moteur : l'écran ne refait pas le prix.
   if (result.ok) return { order, refusal: null, energy: state.energy - result.state.energy };
-  return { order: null, refusal: refusalOf(result.error) };
+  return { order: null, refusal: result.error };
 }
 
 const keptAgain = keptPer<AgainChoice | null>();
@@ -166,18 +175,24 @@ export function againChoiceKept(
 export function againRefusal(
   state: PlayerState,
   report: Report,
-  refusal: TextKey,
+  refusal: OrderErrorCode,
   lang: Lang,
 ): string {
-  const out = refusal === "state.sortiesFull" || refusal === "state.sameTarget";
-  return (out ? sortieBlocked(state, report.who, lang) : null) ?? translate(lang, refusal);
+  const out = refusal === "sortiesFull" || refusal === "sameTarget";
+  const text = out ? sortieBlocked(state, report.who, lang) : null;
+  if (text !== null) return text;
+  if (refusal === "noTroops" && cellsOut(state, report)) return translate(lang, "again.cellsOut");
+  return translate(lang, REFUSALS[refusal] ?? "again.other");
 }
 
-const refusalOf = (error: OrderErrorCode): TextKey => REFUSALS[error] ?? "again.other";
+function cellsOut(state: PlayerState, report: Report): boolean {
+  const order = againOrder(report);
+  if (order === null || !("party" in order)) return false;
+  const alive = aliveParty(state);
+  return TROOP_IDS.every((id) => alive[id] >= order.party[id]);
+}
 
 const REFUSALS: Partial<Record<OrderErrorCode, TextKey>> = {
-  sortiesFull: "state.sortiesFull",
-  sameTarget: "state.sameTarget",
   moving: "state.moving",
   noEnergy: "state.noEnergy",
   noTroops: "again.noTroops",

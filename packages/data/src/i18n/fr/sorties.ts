@@ -9,6 +9,8 @@ export const frSorties = {
     "Toutes vos cellules filles sont en route\u00A0: un premier groupe rentre dans {t}.",
   "state.allGuarding":
     "Toutes vos cellules filles défendent un allié\u00A0: elles rentrent après le combat.",
+  "again.cellsOut":
+    "Des cellules de la dernière fois sont encore en route\u00A0: attendez leur retour.",
   "march.left.one": "Encore {n} marche possible en même temps.",
   "march.left.other": "Encore {n} marches possibles en même temps.",
   "hero.leads": "{h} mène déjà un autre groupe\u00A0: celui-ci part sans son bonus.",

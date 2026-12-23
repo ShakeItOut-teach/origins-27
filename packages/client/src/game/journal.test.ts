@@ -1,11 +1,13 @@
-import { MICRO, createPlayer, nearRivals, raidOffer } from "@o27/core";
+import { MICRO, createPlayer, nearRivals, partyOf, raidOffer } from "@o27/core";
 import type { Alliance, Battle, HumanCard, PlayerState, Report, Rival } from "@o27/core";
 import { ALLIANCE_TECH_IDS, RANKING_IDS } from "@o27/data";
+import type { Order } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { StoryNext } from "../ui/StoryNext";
-import { RIVALS, at, hunt, raid, sent, trip, troopPlayer } from "./sorties.fixture";
+import { translate } from "./text";
+import { PREYS, RIVALS, at, hunt, raid, sent, trip, troopPlayer } from "./sorties.fixture";
 import {
   againChoice,
   againChoiceKept,
@@ -309,5 +311,14 @@ describe("« Refaire » quand des marches sont en cours (ADR 0161)", () => {
     expect(story(full, again(1))).toMatch(/Vos 3 marches sont déjà en cours.* dans \d/);
     expect(story(full, again(0))).toMatch(/vise déjà cette cible.* dans \d/);
     expect(story(full, again(1))).not.toMatch(/\{[nt]\}/);
+  });
+
+  it("les cellules demandées sont en route : le refus dit d'attendre leur retour", () => {
+    const { troops } = troopPlayer();
+    const chase: Order = { type: "sendHunt", prey: at(PREYS, 0), party: troops };
+    const away = sent(troopPlayer(), chase);
+    expect(story(away, again(0))).toContain(translate("fr", "again.cellsOut"));
+    const dead = { ...troopPlayer(), troops: partyOf({ hunter: 2, armored: 2 }) };
+    expect(story(dead, again(0))).toContain(translate("fr", "again.noTroops"));
   });
 });
