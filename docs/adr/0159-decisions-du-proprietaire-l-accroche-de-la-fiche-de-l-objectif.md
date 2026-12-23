@@ -3,8 +3,8 @@
 Date : 2026-12-23 · État : acceptée (demande et réponses du propriétaire du 23/12/2026, rapportées par la
 session qui coordonne ; branche `objectif-textes`).
 Remplace, dans la décision 1 de l'ADR 0147, la ligne d'astuce de l'écran de l'objectif (« Vous
-naissez tout en bas, à 6 000 m de fond. »). Écrit trois exceptions dans la
-charte (`docs/identite/charte.md`, règles G-32, G-33 et G-34).
+naissez tout en bas, à 6 000 m de fond. ») et le texte de son bouton (« Descendre jusqu'à vous »).
+Écrit quatre exceptions dans la charte (`docs/identite/charte.md`, règles G-14, G-32, G-33 et G-34).
 
 ## Contexte
 
@@ -50,6 +50,11 @@ session qui coordonne lui a alors posé quatre questions. **La question posée, 
 
 Il n'a rien dit de la question 2.
 
+Le même jour, après avoir vu la fiche, il a changé le bouton. La session qui coordonne n'a rapporté
+aucune question posée avant. **Sa demande, mot pour mot :**
+
+> « Le bouton pour aller dans le jeu serait "c'est parti" »
+
 ## Décision
 
 1. **La phrase de la profondeur laisse la place à trois paragraphes**, ses mots, les fautes
@@ -69,8 +74,9 @@ Il n'a rien dit de la question 2.
    Il a écrit « Marque 500 ». Nous gardons le nombre en lettres, comme dans le texte qu'il a dicté :
    c'est notre lecture, pas une phrase de lui.
 
-   Le reste de la fiche ne change pas : l'APEX, le titre, les icônes, le bouton. La profondeur de
-   naissance se lit toujours à la fin de la descente, sur l'écran de la naissance.
+   Le reste de la fiche ne change pas : l'APEX, le titre, les icônes. Le bouton change de texte
+   (décision 6). La profondeur de naissance se lit toujours à la fin de la descente, sur l'écran
+   de la naissance.
 
 2. **« LE » est en gras et en capitales**, « THE » en anglais (« Le en gras et en majuscule c'est
    bien »). La graisse est celle d'un mot appuyé (700, G-41), dans la couleur du texte principal.
@@ -83,9 +89,11 @@ Il n'a rien dit de la question 2.
    phrase d'accroche, est un cran plus grand (`--font-size-4`) et dans la couleur du texte ; les
    deux autres restent dans la couleur douce (`--text-soft`, `--font-size-3`). Les lignes sont
    équilibrées (`text-wrap: balance`) pour qu'aucun mot ne reste seul en fin de paragraphe. La
-   fiche tient sans défilement sur un téléphone de 375 × 667.
+   fiche tient sans défilement sur un téléphone de 375 × 667, dans les deux langues.
 
-4. **Trois exceptions écrites dans la charte**, limitées à cette fiche :
+4. **Quatre exceptions écrites dans la charte**, limitées à cette fiche :
+   - G-14 (`arrival.descend`) : « C'est parti » ne dit pas ce qui va se passer (la descente
+     commence), ce que G-14 demande à tout bouton de texte. Elle vient de sa demande, citée plus haut.
    - G-33 : les capitales de « LE » et « THE », pour ce seul mot de `arrival.pitchStrongest`. Elle
      vient de sa réponse, citée plus haut. Le contrôle (`packages/data/src/charte.test.ts`) ne
      compte qu'à partir de trois capitales : « LE » passait déjà, « THE » non. Il attend maintenant
@@ -105,11 +113,17 @@ Il n'a rien dit de la question 2.
    déjà 500 : aucune donnée d'équilibre ne change. Le chantier « monde à 400 » est abandonné. Un
    test (`ui/Arrival.test.ts`) échoue si ce nombre n'est plus 500 alors que la fiche dit cinq cents.
 
+6. **Le bouton dit « C'est parti »** au lieu de « Descendre jusqu'à vous ». La majuscule est celle
+   de G-36. En anglais : « Let's go » au lieu de « Dive down to you » ; la traduction est de nous.
+   Seul le texte change : le bouton lance toujours la descente, ou mène droit à la naissance avec
+   « réduire les animations », et la clé `arrival.descend` et le repère `arrival-descend` gardent
+   leur nom.
+
 ## Fichiers
 
 - `packages/data/src/i18n/fr/arrival.ts`, `packages/data/src/i18n/en/arrival.ts` : la clé
   `arrival.tip` retirée, `arrival.pitchStrongest`, `arrival.pitchAbyss` et `arrival.pitchTalent`
-  ajoutées.
+  ajoutées, et le texte d'`arrival.descend`.
 - `packages/client/src/ui/Arrival.tsx`, `packages/client/src/ui/Arrival.css`,
   `packages/client/src/ui/Arrival.test.ts` : la fiche et son test.
 - `packages/client/src/game/emphasis.ts`, `packages/client/src/game/emphasis.test.ts` : le mot
@@ -118,10 +132,14 @@ Il n'a rien dit de la question 2.
   `birthDepth`, qui ne servait qu'à la phrase retirée, est retirée ; son test lit le dernier palier
   de la descente.
 - `packages/data/src/charte.test.ts` : l'exception de G-33, réduite à une clé et un mot.
-- `docs/identite/charte.md` : les exceptions de G-32, G-33 et G-34.
+- `docs/identite/charte.md` : les exceptions de G-14, G-32, G-33 et G-34, et le premier écran (§ 8).
+- `packages/client/src/ui/ArrivalClock.test.ts`, `scripts/video/scenario.cjs` : un commentaire
+  retiré dans chacun, parce qu'il nommait le bouton « Descendre ». Le second disait aussi pourquoi le
+  film touche la cellule vingt-six fois : assez pour qu'elle propose de grandir.
 
 Un seul fichier de la barrière (règle C-02) est touché : `docs/regles/dette.json`, à la baisse, par
-`pnpm dette` (un commentaire de moins dans `arrivalScreen.ts`, parti avec `birthDepth`).
+`pnpm dette` (un commentaire de moins dans `arrivalScreen.ts`, parti avec `birthDepth`, et ceux qui
+nommaient le bouton « Descendre »).
 
 ## Conséquences
 

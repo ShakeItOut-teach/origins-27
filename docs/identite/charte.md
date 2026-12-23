@@ -423,7 +423,7 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
 - **Le premier écran** d'une partie neuve est l'arrivée (ADR 0147), trois écrans d'un seul
   geste chacun. **L'objectif d'abord** : sur la terre ferme, un APEX gravé, « Sortir de l'eau,
   devenir l'APEX », le but en icônes et en chiffres (tous les organites au niveau 20, 27 jours)
-  avec son « ? », une ligne d'astuce et « Descendre jusqu'à vous ». **La descente** : l'eau passe
+  avec son « ? », l'accroche en trois paragraphes et « C'est parti » (ADR 0159). **La descente** : l'eau passe
   d'une zone à l'autre par paliers (G-29), la profondeur à chacun, jusqu'aux abysses ; un toucher
   la passe, et « réduire les animations » n'y entre jamais. **La naissance** : la bactérie gravée,
   le nuancier « Votre teinte » (six pastilles, un pigment proposé d'office, ADR 0075) et
@@ -683,7 +683,11 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-13 — Jamais un bouton éteint muet.** Un bouton éteint dit, juste dessous, ce qui manque et où
   le trouver (règle F-03). — _Gardien._
 - **G-14 — Toujours un verbe sur un bouton de texte**, qui dit ce qui va se passer (« Naître »,
-  « Ouvrir le coffre »). Jamais « OK », « Valider », « Cliquez ici ». — _Gardien._
+  « Ouvrir le coffre »). Jamais « OK », « Valider », « Cliquez ici ».
+  Seule exception : le bouton de la fiche de l'objectif, à l'arrivée (`arrival.descend`), qui dit
+  « C'est parti » (« Let's go » en anglais) sans dire qu'il lance la descente (propriétaire,
+  23/12/2026 : « Le bouton pour aller dans le jeu serait "c'est parti" », ADR 0159). —
+  _Gardien ; Machine pour le texte de cette exception (`packages/client/src/ui/Arrival.test.ts`)._
 
 ### Fonctionnement et clics
 

@@ -6,6 +6,10 @@ Remplace la page de titre de l'ADR 0075 (le nuancier reste). S'appuie sur l'ADR 
 l'ADR 0135 (les héros et leurs dix coffres d'arrivée), la règle C-17 (mesurer) et G-60 (des
 icônes et des chiffres plutôt que des mots).
 
+Remplacé en partie par l'ADR 0159 (23/12/2026) : sur l'écran de l'objectif (décision 1), la ligne
+d'astuce laisse la place à l'accroche du propriétaire, et le bouton dit « C'est parti » au lieu de
+« Descendre jusqu'à vous ».
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

@@ -14,7 +14,7 @@ export const enArrival = {
     "The abyss awaits you: dive in, build an army, rule over the others and become the mightiest APEX the Earth has ever known.",
   "arrival.pitchTalent":
     "A game where only skill matters. You fight on equal terms: your success does not depend on your wallet.",
-  "arrival.descend": "Dive down to you",
+  "arrival.descend": "Let’s go",
   "arrival.skip": "Skip the dive",
   "arrival.depth": "−{n} m",
   "arrival.surface": "0 m",

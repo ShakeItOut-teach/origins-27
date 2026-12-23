@@ -14,7 +14,7 @@ export const frArrival = {
     "Les abysses vous attendent : plongez-y, formez une armée, dominez les autres et devenez le plus puissant APEX que la Terre ait connu.",
   "arrival.pitchTalent":
     "Un jeu où seul le talent compte. Vous vous battez à armes égales : votre réussite ne dépend pas de votre porte-monnaie.",
-  "arrival.descend": "Descendre jusqu’à vous",
+  "arrival.descend": "C’est parti",
   "arrival.skip": "Passer la descente",
   "arrival.depth": "−{n} m",
   "arrival.surface": "0 m",

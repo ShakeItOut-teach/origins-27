@@ -53,6 +53,12 @@ describe("l'arrivée, devant l'APEX", () => {
     expect(english).toContain('to be <strong class="arrival-pitch-strong">THE</strong> strongest.');
   });
 
+  it("son seul bouton dit « C’est parti », et « Let’s go » en anglais", () => {
+    const label = (html: string) => /data-testid="arrival-descend"[^>]*>([^<]*)</u.exec(html)?.[1];
+    expect(label(render())).toBe("C’est parti");
+    expect(label(render("en"))).toBe("Let’s go");
+  });
+
   it("annonce cinq cents joueurs, le nombre de places du monde", () => {
     expect(BALANCE.world.organisms).toBe(500);
     expect(render()).toContain("Cinq cents joueurs");
