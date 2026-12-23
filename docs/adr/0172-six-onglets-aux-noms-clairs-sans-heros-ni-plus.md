@@ -112,8 +112,8 @@ Il a vu la maquette, et sa réponse l'a changée. Il n'a pas validé mot pour mo
 
 ## Conséquences
 
-- **Le stock demande que la Vacuole soit bâtie.** Tant qu'elle ne l'est pas, la toucher ouvre sa fiche
-  de construction. Le stock s'ouvre au palier 4, la Vacuole se bâtit dès le palier 1.
+- **Le stock s'ouvre par la Vacuole, toujours bâtie avant lui** : le palier 2 demande trois organites,
+  et le palier 1 n'en ouvre que trois, dont elle.
 - Le filtre du Muséum a deux lignes de tri quand le joueur a au moins deux planches : ce sont des tris
   dans la page, pas des pages, et il ne change pas ici.
 - Les classements se changent sans remonter, leurs icônes restant à l'écran : en choisir un remonte
