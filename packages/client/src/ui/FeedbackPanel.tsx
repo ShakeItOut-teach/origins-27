@@ -95,6 +95,11 @@ export function FeedbackPanel({ community, lang }: Props) {
       <button type="submit" className="button" disabled={busy || empty} data-testid="feedback-send">
         {t("feedback.send")}
       </button>
+      {empty && (
+        <p className="account-note" data-testid="feedback-missing">
+          {t("feedback.missing")}
+        </p>
+      )}
     </form>
   );
 }

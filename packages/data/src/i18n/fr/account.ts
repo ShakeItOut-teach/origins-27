@@ -41,6 +41,7 @@ export const frAccount = {
   "feedback.star": "{n} sur 5",
   "feedback.placeholder": "Quelques mots (facultatif)",
   "feedback.send": "Envoyer",
+  "feedback.missing": "Donnez une note ou écrivez quelques mots.",
   "feedback.done": "Merci. Votre avis est bien arrivé.",
   "feedback.tooMany": "Vous avez déjà donné plusieurs avis aujourd’hui. Revenez demain.",
   "feedback.failed": "Envoi impossible pour l’instant. Réessayez plus tard.",

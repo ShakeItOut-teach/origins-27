@@ -42,6 +42,7 @@ export const enAccount = {
   "feedback.star": "{n} out of 5",
   "feedback.placeholder": "A few words (optional)",
   "feedback.send": "Send",
+  "feedback.missing": "Give a rating or write a few words.",
   "feedback.done": "Thank you. Your opinion has arrived.",
   "feedback.tooMany": "You have already given several opinions today. Come back tomorrow.",
   "feedback.failed": "Could not send right now. Try again later.",
