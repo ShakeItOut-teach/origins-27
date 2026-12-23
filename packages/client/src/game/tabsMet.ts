@@ -17,14 +17,17 @@ const HOLD_ORDER: readonly Tab[] = ["heroes"];
 /** Où l'appareil retient les onglets déjà visités. */
 export const TABS_MET_KEY = "o27.onglets.v1";
 
+function readTabs(shelf: Shelf | null, key: string): Tab[] | null {
+  const saved = readJson(shelf, key);
+  return Array.isArray(saved) ? REVEAL_ORDER.filter((tab) => saved.includes(tab)) : null;
+}
+
 /**
  * Les onglets déjà visités. Rien de gardé : un joueur d'avant cette règle a déjà vu tous ses
  * onglets ouverts (`open`), une partie neuve n'en a vu aucun.
  */
 export function readTabsMet(shelf: Shelf | null, open: readonly Tab[], fresh: boolean): Tab[] {
-  const saved = readJson(shelf, TABS_MET_KEY);
-  if (Array.isArray(saved)) return REVEAL_ORDER.filter((tab) => saved.includes(tab));
-  return fresh ? [] : [...open];
+  return readTabs(shelf, TABS_MET_KEY) ?? (fresh ? [] : [...open]);
 }
 
 /** Garde les onglets visités ; un appareil qui refuse d'écrire ne bloque rien. */
@@ -70,8 +73,7 @@ export const TAB_NEW_SECONDS = 6;
 const TAB_NEW_COVERS = ".veil, [data-tuto-know], .arrival-veil, .arrival-wait";
 
 function readTold(shelf: Shelf | null): Tab[] {
-  const saved = readJson(shelf, TABS_TOLD_KEY);
-  return Array.isArray(saved) ? REVEAL_ORDER.filter((tab) => saved.includes(tab)) : [];
+  return readTabs(shelf, TABS_TOLD_KEY) ?? [];
 }
 
 export function tabTold(shelf: Shelf | null, tab: Tab): boolean {
