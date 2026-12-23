@@ -63,7 +63,7 @@ function TroopWorth({ state, lang, troop }: Pick<Props, "state" | "lang" | "troo
       <span className="troop-tray-fact">
         {growth !== null && (
           <span
-            className="troop-figure is-growing"
+            className="troop-figure troop-tray-growing"
             role="img"
             aria-label={fillText(translate(lang, "centro.born.voice"), {
               ...growth,

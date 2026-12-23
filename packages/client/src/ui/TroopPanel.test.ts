@@ -42,6 +42,19 @@ describe("la case choisie (charte, § 3)", () => {
   });
 });
 
+describe("chaque feuille ne porte que son composant (F-08, F-09)", () => {
+  it("la planche ne règle pas le panneau, ni le panneau la planche", () => {
+    expect(read("./TroopPanel.css")).not.toContain(".troop-tray");
+    expect(read("./TroopTray.css")).not.toMatch(/\.troops-|\.is-growing/);
+    const small = read("./TroopPanel.css").split("@media (max-width: 359px)")[1];
+    expect(small?.match(/\.troops-summary/g)).toHaveLength(1);
+  });
+
+  it("la couche du curseur est un jeton", () => {
+    expect(read("./TroopSlider.css")).toContain("z-index: var(--layer-slider-range);");
+  });
+});
+
 describe("les lignes calmes", () => {
   it("un organite gravé y a la taille d'une icône au trait : les libellés restent alignés", () => {
     expect(rule(".troop-line .organelle-glyph")).toMatch(/width: 20px;\s*height: 20px;/);

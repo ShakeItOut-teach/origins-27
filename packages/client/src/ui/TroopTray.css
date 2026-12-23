@@ -43,7 +43,7 @@
   color: var(--text-soft);
 }
 
-.is-growing {
+.troop-tray-growing {
   color: var(--green);
 }
 
@@ -120,12 +120,12 @@
 }
 
 @media (max-width: 359px) {
+  .troop-tray {
+    padding-inline: var(--space-4);
+  }
+
   .troop-tray .troop-slider.is-large .troop-slider-name:not([data-long]) {
     padding-top: var(--space-1);
     font-size: var(--font-size-3);
-  }
-
-  .troops-scroll:has(+ .is-lifted) {
-    visibility: hidden;
   }
 }
