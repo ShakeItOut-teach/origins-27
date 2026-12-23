@@ -221,7 +221,7 @@ apex.defense = floor(base × lignée.defensePercent / 100)
 « un peu comme le chien de compagnie de l'homme, il ajoute des dégats des stats et des bonus »
 (23B). Le héros garde ses **bonus** (ses pourcentages, déjà dans `attackPercent` et
 `defensePercent`) et devient en plus une **unité**, avec ses dégâts (attaque) et ses statistiques
-(défense) (`heroUnit`) :
+(défense) (`tournamentLead`) :
 
 ```
 base         = force du héros × hero.perPowerTenth + niveau du Symbiosome × hero.perSymbiosomeLevel

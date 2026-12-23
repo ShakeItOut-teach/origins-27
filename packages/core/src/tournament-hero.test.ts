@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { heroPower } from "./heroes";
 import { partyOf } from "./hunt";
 import { tournamentEntry } from "./tournament-entry";
-import { apexUnit, heroUnit } from "./tournament-units";
+import { apexUnit, tournamentLead } from "./tournament-units";
 import { apexPlayer } from "./tournament.fixture";
 import type { TournamentUnit } from "./tournament";
 import type { OwnedHero, PlayerState } from "./types";
@@ -71,7 +71,7 @@ const total = (unit: TournamentUnit | null): number => (unit?.attack ?? 0) + (un
 describe("le héros du joueur comme unité du tournoi (ADR 0170)", () => {
   it("n'existe pas sans héros placé, même avec un Symbiosome au plus haut", () => {
     const state = led({});
-    expect(heroUnit(state)).toBeNull();
+    expect(tournamentLead(state).unit).toBeNull();
     expect(tournamentEntry(state)?.hero).toBeNull();
     expect(tournamentEntry(state)).not.toHaveProperty("heroId");
   });
@@ -80,16 +80,19 @@ describe("le héros du joueur comme unité du tournoi (ADR 0170)", () => {
     const state = led({ offense: ["heros-limule", NEW] }, ARMY);
     const base =
       heroPower("heros-limule", NEW) * HERO.perPowerTenth + SYMBIOSOME * HERO.perSymbiosomeLevel;
-    expect(heroUnit(state)).toEqual({
+    expect(tournamentLead(state).unit).toEqual({
       attack: Math.floor((base * HERO.roles.attack.attackPercent) / 100),
       defense: Math.floor((base * HERO.roles.attack.defensePercent) / 100),
     });
-    expect(tournamentEntry(state)).toMatchObject({ hero: heroUnit(state), heroId: "heros-limule" });
+    expect(tournamentEntry(state)).toMatchObject({
+      hero: tournamentLead(state).unit,
+      heroId: "heros-limule",
+    });
   });
 
   it("grandit avec ses niveaux, ses étoiles et la maison des héros", () => {
     const at = (owned: OwnedHero, more: Partial<PlayerState> = {}) =>
-      total(heroUnit(led({ offense: ["heros-limule", owned] }, { ...ARMY, ...more })));
+      total(tournamentLead(led({ offense: ["heros-limule", owned] }, { ...ARMY, ...more })).unit);
     expect(at({ ...NEW, level: 5 })).toBeGreaterThan(at(NEW));
     expect(at({ ...NEW, stars: 2 })).toBeGreaterThan(at(NEW));
     const { organelles } = apexPlayer();
@@ -101,7 +104,7 @@ describe("le héros du joueur comme unité du tournoi (ADR 0170)", () => {
     expect(tournamentEntry(both)?.heroId).toBe("heros-limule");
     const guard = led({ defense: ["heros-ammonite", NEW] });
     expect(tournamentEntry(guard)?.heroId).toBe("heros-ammonite");
-    const unit = heroUnit(guard);
+    const unit = tournamentLead(guard).unit;
     expect(unit?.defense ?? 0).toBeGreaterThan(unit?.attack ?? 0);
   });
 
@@ -110,8 +113,8 @@ describe("le héros du joueur comme unité du tournoi (ADR 0170)", () => {
       fc.property(fc.constantFrom(...HERO_IDS), ANY_OWNED, (hero, mine) => {
         const slot = IS_GUARD(hero) ? "defense" : "offense";
         const state = led({ [slot]: [hero, mine] }, ARMY);
-        expect(total(heroUnit(state))).toBeGreaterThan(0);
-        expect(total(heroUnit(state))).toBeLessThan(total(apexUnit(state)));
+        expect(total(tournamentLead(state).unit)).toBeGreaterThan(0);
+        expect(total(tournamentLead(state).unit)).toBeLessThan(total(apexUnit(state)));
       }),
     );
   });

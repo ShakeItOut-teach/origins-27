@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { partyOf } from "./hunt";
 import { apexArmy } from "./tournament-army";
 import { tournamentEntry } from "./tournament-entry";
-import { heroUnit } from "./tournament-units";
+import { tournamentLead } from "./tournament-units";
 import { apexPlayer, entry } from "./tournament.fixture";
 
 describe("l'armée figée d'un APEX", () => {
@@ -63,7 +63,7 @@ describe("l'armée figée d'un APEX", () => {
   it("sans héros placé, aucun héros ; un site d'avant lit toujours son champ, vide (C-16)", () => {
     const kept = tournamentEntry(apexPlayer());
     if (kept === null) throw new Error("pas d'entrée");
-    expect(heroUnit(apexPlayer())).toBeNull();
+    expect(tournamentLead(apexPlayer()).unit).toBeNull();
     expect(apexArmy(kept)).toMatchObject({ hero: null, companion: null });
   });
 });

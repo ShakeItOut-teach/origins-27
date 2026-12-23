@@ -121,7 +121,7 @@
       "packages/client/src/game/apexFigure.test.ts": 2,
       "packages/client/src/game/apexFigure.ts": 9,
       "packages/client/src/game/apexRace.test.ts": 3,
-      "packages/client/src/game/apexRace.ts": 20,
+      "packages/client/src/game/apexRace.ts": 15,
       "packages/client/src/game/apexUnit.test.ts": 2,
       "packages/client/src/game/apexUnit.ts": 19,
       "packages/client/src/game/api.ts": 42,

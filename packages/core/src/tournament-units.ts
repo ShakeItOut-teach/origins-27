@@ -10,12 +10,7 @@ import { troopForce } from "./troop-force";
 import type { OwnedHero, PlayerState } from "./types";
 
 export function apexUnit(state: PlayerState): TournamentUnit {
-  const base = cellPower(state);
-  const split = TOURNAMENT.lineages[apexLineage(state)];
-  return {
-    attack: Math.floor((base * split.attackPercent) / 100),
-    defense: Math.floor((base * split.defensePercent) / 100),
-  };
+  return splitUnit(cellPower(state), TOURNAMENT.lineages[apexLineage(state)]);
 }
 
 interface PlacedHero {
@@ -58,7 +53,10 @@ function strengthOf(army: TournamentUnit, percent: TournamentUnit): number {
   return army.attack * (100 + percent.attack) + army.defense * (100 + percent.defense);
 }
 
-function splitUnit(base: number, split: { attackPercent: number; defensePercent: number }) {
+function splitUnit(
+  base: number,
+  split: { attackPercent: number; defensePercent: number },
+): TournamentUnit {
   return {
     attack: Math.floor((base * split.attackPercent) / 100),
     defense: Math.floor((base * split.defensePercent) / 100),
@@ -97,8 +95,4 @@ export function tournamentLead(state: PlayerState): TournamentLead {
   const left = Math.floor((ceiling - strengthOf(full, least)) / Math.max(1, full[boosted]));
   const percent = { ...led, [boosted]: Math.min(led[boosted], least[boosted] + Math.max(0, left)) };
   return { hero, unit, percent };
-}
-
-export function heroUnit(state: PlayerState): TournamentUnit | null {
-  return tournamentLead(state).unit;
 }
