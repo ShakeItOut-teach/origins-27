@@ -690,6 +690,39 @@ begin
     raise exception 'ECHEC : une attaque rappelée attend encore son combat';
   end if;
 
+  insert into public.vitrines (saison, monde, place, joueur, carte)
+  values (saison, public.monde_de(saison, alice), 41, fred, '{}'::jsonb);
+  perform public.noter_attaques(saison, alice, jsonb_build_array(
+    jsonb_build_object(
+      'attackerSlot', 3, 'defenderSlot', 41, 'startedAt', maintenant + 40,
+      'arrivesAt', maintenant + 50, 'resolveAt', maintenant + 60),
+    jsonb_build_object(
+      'attackerSlot', 3, 'defenderSlot', 5, 'startedAt', maintenant + 40,
+      'arrivesAt', maintenant + 50, 'resolveAt', maintenant + 60)));
+  begin
+    perform public.noter_attaques(saison, alice, (
+      select jsonb_agg(jsonb_build_object('startedAt', n, 'defenderSlot', n))
+      from generate_series(1, 11) n));
+    raise exception 'ECHEC : plus de dix attaques passent dans un seul appel';
+  exception when raise_exception then
+    if sqlerrm like 'ECHEC%' then raise; end if;
+  end;
+  perform public.noter_attaque(saison, alice, jsonb_build_object(
+    'attackerSlot', 3, 'defenderSlot', 41, 'startedAt', maintenant + 40,
+    'arrivesAt', maintenant + 50, 'resolveAt', maintenant + 60, 'cancelled', true));
+  if (select count(*) from public.attaques where depart = maintenant + 40) <> 2
+    or (select etat from public.attaques where depart = maintenant + 40 and place_defenseur = 5)
+      <> 'en_route'
+    or (select etat from public.attaques
+      where depart = maintenant + 40 and place_defenseur = 41) <> 'annulee' then
+    raise exception 'ECHEC : deux attaques parties au même instant se confondent';
+  end if;
+  if jsonb_array_length(public.attaques_dues(saison, maintenant + 60, alice, 5)) <> 1 then
+    raise exception 'ECHEC : une des attaques parties ensemble n''est pas proposée';
+  end if;
+  delete from public.attaques where depart = maintenant + 40;
+  delete from public.vitrines where joueur = fred;
+
   -- L'espionnage, et les fils : Bob (bannière « tox ») voit l'attaque et l'espionnage.
   perform public.noter_espionnage(saison, jsonb_build_object(
     'spy', alice, 'target', bob, 'spySlot', 3, 'targetSlot', 5, 'spyName', 'Alicia',
@@ -773,6 +806,11 @@ begin
   begin
     perform public.noter_attaque(1, '00000000-0000-4000-8000-00000000000a', '{}');
     raise exception 'ECHEC : un joueur écrit lui-même dans la file des attaques';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.noter_attaques(1, '00000000-0000-4000-8000-00000000000a', '[]');
+    raise exception 'ECHEC : un joueur écrit plusieurs attaques dans la file';
   exception when insufficient_privilege then null;
   end;
   begin
