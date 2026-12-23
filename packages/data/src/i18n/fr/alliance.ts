@@ -18,7 +18,6 @@ export const frAlliance = {
   "label.credits": "Crédits d’alliance",
   "label.yourRank": "Votre rang",
   "label.officer": "Officier",
-  "label.techs": "Technologies d’alliance",
   "alliance.techText":
     "Chaque don rapporte {n} points, et {m} sur la technologie recommandée. Dons aujourd’hui : {done}\u00A0/\u00A0{max}.",
   "alliance.officerText": "Officier : c’est vous qui choisissez la technologie recommandée.",
@@ -44,7 +43,6 @@ export const frAlliance = {
   "state.giftClaimed": "Cadeau reçu : il revient demain",
   "action.helpAll": "Aider tout le monde ({n})",
   "state.noHelp": "Personne à aider pour l’instant",
-  "label.shop": "Boutique d’alliance",
   "alliance.shopText": "Les crédits se gagnent en donnant et en aidant les autres membres.",
   "alliance.shop.energy": "+{n} énergie",
   "alliance.shop.ration": "{n} protéines",

@@ -19,7 +19,6 @@ export const enAlliance = {
   "label.credits": "Alliance credits",
   "label.yourRank": "Your rank",
   "label.officer": "Officer",
-  "label.techs": "Alliance technologies",
   "alliance.techText":
     "Each donation gives {n} points, and {m} on the recommended technology. Donations today: {done}\u00A0/\u00A0{max}.",
   "alliance.officerText": "Officer: you choose the recommended technology.",
@@ -45,7 +44,6 @@ export const enAlliance = {
   "state.giftClaimed": "Gift claimed: back tomorrow",
   "action.helpAll": "Help everyone ({n})",
   "state.noHelp": "Nobody to help right now",
-  "label.shop": "Alliance shop",
   "alliance.shopText": "Credits are earned by donating and by helping other members.",
   "alliance.shop.energy": "+{n} energy",
   "alliance.shop.ration": "{n} proteins",

@@ -13,8 +13,6 @@ interface Props {
   readonly id: OrganelleId;
   /** Ouvre la fiche du bâtiment, sur la cellule. */
   readonly onOpen: (id: OrganelleId) => void;
-  /** Sur la carte, l'océan prend tout l'écran : le bandeau se pose dessus. */
-  readonly overMap: boolean;
 }
 
 /**
@@ -22,12 +20,12 @@ interface Props {
  * son nom et son niveau ; le toucher ouvre sa fiche, où on le monte. Il n'est là qu'en arrivant
  * du bâtiment : changer d'onglet ou de rubrique le retire.
  */
-export function ArrivalBand({ state, lang, id, onOpen, overMap }: Props) {
+export function ArrivalBand({ state, lang, id, onOpen }: Props) {
   const t = (key: Parameters<typeof translate>[1]): string => translate(lang, key);
   return (
     <button
       type="button"
-      className={`button button-quiet arrival-band${overMap ? " is-over-map" : ""}`}
+      className="button button-quiet arrival-band"
       data-testid="building-arrival"
       onClick={() => {
         followArrival(id, onOpen);

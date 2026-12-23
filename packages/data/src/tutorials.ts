@@ -111,7 +111,6 @@ const at = (place: TutorialPlace): TutorialStep => ({ at: place });
 const touch = (mark: TutorialMark, ...via: TutorialMark[]): TutorialStep =>
   via.length > 0 ? { touch: mark, via } : { touch: mark };
 const firstHarvests = UNLOCKS[1]?.condition?.atLeast ?? 1;
-/** Le chemin de la grille des gènes : la rubrique Gènes, sinon l'onglet Cellule (ADR 0134). */
 const TO_GENES: readonly TutorialMark[] = ["genesRubric", "evolveTab"];
 const organelle = (slot: TutorialMark): TutorialStep[] => [
   at("cell"),

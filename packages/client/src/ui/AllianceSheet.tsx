@@ -15,7 +15,6 @@ import { RelationMark } from "./RelationMark";
 import { ScreenLegend } from "./ScreenLegend";
 import { SheetFrame } from "./SheetFrame";
 
-/** Les rubriques de l'alliance, rangées dans Plus (ADR 0062, ADR 0134). */
 export type AlliancePart = Part;
 
 interface Props {

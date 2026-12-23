@@ -21,11 +21,6 @@ import { ResourceIcon } from "./icons";
 import { MissingBuildings } from "./MissingBuildings";
 import { RelationMark } from "./RelationMark";
 
-/*
- * Les parties de l'Alliance, dans l'onglet Plus, qui ont leur page à elles (ADR 0062, ADR 0134) :
- * les technologies communes, la boutique, les six bannières.
- */
-
 const RULES = BALANCE.alliance;
 
 /** Ce qu'une technologie apporte à ce niveau : « Défense +6 % ». */
@@ -85,7 +80,6 @@ export function PartTechs({ state, lang, onOrder }: PartProps) {
   const spent = today.donations >= RULES.donation.perDay;
   return (
     <>
-      <h3 className="sheet-title">{t("label.techs")}</h3>
       <p className="sheet-role" data-testid="alliance-donations">
         {t("alliance.techText")
           .replace("{n}", String(RULES.donation.points))
@@ -188,7 +182,6 @@ export function PartShop({ state, lang, onOrder }: PartProps) {
   const construction = state.construction;
   return (
     <>
-      <h3 className="sheet-title">{t("label.shop")}</h3>
       <p className="sheet-role">{t("alliance.shopText")}</p>
       <div className="shop" data-testid="alliance-shop">
         {ALLIANCE_SHOP_IDS.map((item) => {

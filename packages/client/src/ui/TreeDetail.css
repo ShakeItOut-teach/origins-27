@@ -6,7 +6,7 @@
  */
 .tree-detail {
   position: sticky;
-  bottom: calc(var(--tabs-room, 0px) + var(--dock-room, 0px));
+  bottom: var(--tabs-room, 0px);
   z-index: var(--layer-tree-detail);
   display: grid;
   gap: var(--space-2);

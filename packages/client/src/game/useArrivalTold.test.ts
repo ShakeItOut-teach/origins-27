@@ -2,7 +2,7 @@ import { createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type * as React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { TABS_MET_KEY, TABS_TOLD_KEY } from "./tabsMet";
+import { TABS_MET_KEY, TABS_MET_V1_KEY, TABS_TOLD_KEY } from "./tabsMet";
 import type { Place, Tab } from "./tabs";
 import { useArrival } from "./useArrival";
 import type { ArrivalInput, ArrivalView } from "./useArrival";
@@ -22,8 +22,8 @@ const opened = {
   counters: { ...born.counters, harvests: 1 },
   heroes: { ...born.heroes, arrival: born.heroes.arrival - 1 },
 };
-const BEFORE: readonly Tab[] = ["cell", "map", "heroes", "more"];
-const AFTER: readonly Tab[] = ["cell", "map", "heroes", "stories", "more"];
+const BEFORE: readonly Tab[] = ["cell", "evolve", "map", "season"];
+const AFTER: readonly Tab[] = ["cell", "evolve", "map", "stories", "season"];
 
 const saved = new Map<string, string>();
 const getItem = vi.fn((key: string) => saved.get(key) ?? null);
@@ -50,7 +50,7 @@ const toldReads = (): number => getItem.mock.calls.filter(([key]) => key === TAB
 
 beforeEach(() => {
   forgetHooks();
-  saved.set(TABS_MET_KEY, '["heroes","cell","map"]');
+  saved.set(TABS_MET_KEY, '["cell","evolve","map"]');
   vi.stubGlobal("window", {
     localStorage: { getItem, setItem: (key: string, value: string) => saved.set(key, value) },
   });
@@ -62,37 +62,46 @@ afterEach(() => {
   getItem.mockClear();
 });
 
-it("Plus, annoncé pendant la partie et jamais ouvert, fait attendre Récits qui s'ouvre", () => {
+it("Saison, annoncé pendant la partie et jamais ouvert, fait attendre Récits qui s'ouvre", () => {
   const first = render(BEFORE);
-  expect(first.fresh).toBe("more");
-  saved.set(TABS_TOLD_KEY, '["more"]');
+  expect(first.fresh).toBe("season");
+  saved.set(TABS_TOLD_KEY, '["season"]');
   const next = render(AFTER);
-  expect(next.fresh).toBe("more");
+  expect(next.fresh).toBe("season");
   expect(next.bar(null)).toEqual(BEFORE);
 });
 
-it("Plus ouvert, Récits qui attendait se présente", () => {
-  saved.set(TABS_TOLD_KEY, '["more"]');
-  expect(render(AFTER).fresh).toBe("more");
-  const next = render(AFTER, opened, { tab: "more", rubric: "hub" });
+it("Saison ouvert, Récits qui attendait se présente", () => {
+  saved.set(TABS_TOLD_KEY, '["season"]');
+  expect(render(AFTER).fresh).toBe("season");
+  const next = render(AFTER, opened, { tab: "season", rubric: "power" });
   expect(next.fresh).toBe("stories");
   expect(next.bar(null)).toEqual(AFTER);
 });
 
-it("Carte et Récits déjà visités restent dans la barre, Plus annoncé et jamais ouvert", () => {
-  saved.set(TABS_MET_KEY, '["heroes","cell","map","stories"]');
-  saved.set(TABS_TOLD_KEY, '["more"]');
+it("Carte et Récits déjà visités restent dans la barre, Saison annoncé et jamais ouvert", () => {
+  saved.set(TABS_MET_KEY, '["cell","evolve","map","stories"]');
+  saved.set(TABS_TOLD_KEY, '["season"]');
   const view = render(AFTER);
-  expect(view.fresh).toBe("more");
+  expect(view.fresh).toBe("season");
   expect(view.bar(null)).toEqual(AFTER);
 });
 
-it("une partie neuve, sous l'arrivée : les Héros sont là, sans être annoncés", () => {
+it("une partie neuve, sous l'arrivée : la cellule est là, sans être annoncée", () => {
   saved.clear();
-  const view = render(["cell", "heroes"], born);
+  const view = render(["cell"], born);
   expect(view.covered).toBe(true);
-  expect(view.bar(null)).toContain("heroes");
+  expect(view.bar(null)).toEqual(["cell"]);
   expect(view.fresh).toBeNull();
+});
+
+it("un joueur d'avant qui avait ouvert Plus ne voit rien s'annoncer, même après un rechargement", () => {
+  saved.clear();
+  saved.set(TABS_MET_V1_KEY, '["heroes","cell","map","more"]');
+  expect(render(["cell", "evolve", "map"]).fresh).toBeNull();
+  expect(saved.get(TABS_MET_KEY)).toBe('["cell","evolve","map"]');
+  forgetHooks();
+  expect(render(["cell", "evolve", "map", "stories"]).fresh).toBe("stories");
 });
 
 it("la liste des onglets annoncés ne se relit pas à chaque rendu", () => {

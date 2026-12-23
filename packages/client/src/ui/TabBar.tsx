@@ -5,6 +5,7 @@ import type { Tab, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
+import { TAB_ICONS } from "../game/pageIcons";
 import { TabNew } from "./TabNew";
 import { useIdleMeasure, useKeyShortcuts } from "./tabBarHooks";
 import { WaitBadge } from "./WaitBadge";
@@ -17,8 +18,7 @@ interface Props {
   /** Ce qui attend dans chaque onglet : une pastille avec son nombre. */
   readonly waiting: Partial<Record<Tab, Waiting>>;
   readonly onPick: (tab: Tab) => void;
-  /** Le bouton des héros, où est le stock : les objets qui y arrivent volent jusqu'à lui. */
-  readonly questsRef?: Ref<HTMLButtonElement>;
+  readonly stockRef?: Ref<HTMLButtonElement>;
   readonly fresh?: Tab | null;
 }
 
@@ -26,9 +26,9 @@ interface Props {
  * La barre des onglets (ADR 0062, ADR 0138) : en bas de l'écran au téléphone, où elle ne défile
  * jamais ; en rail à gauche sur un écran large. Chaque onglet a son icône au trait et son nom écrit
  * dessous. Ce qui attend : une pastille avec son nombre, ou le point or d'une récompense ; les
- * lecteurs d'écran disent le nombre. Sur ordinateur, les touches 1 à 5 ouvrent les onglets (QV-03).
+ * lecteurs d'écran disent le nombre. Sur ordinateur, les touches 1 à 6 ouvrent les onglets (QV-03).
  */
-export function TabBar({ lang, tabs, current, waiting, onPick, questsRef, fresh = null }: Props) {
+export function TabBar({ lang, tabs, current, waiting, onPick, stockRef, fresh = null }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   useKeyShortcuts(tabs, onPick);
   useIdleMeasure(waiting);
@@ -41,7 +41,7 @@ export function TabBar({ lang, tabs, current, waiting, onPick, questsRef, fresh 
           return (
             <button
               key={tab}
-              ref={tab === "heroes" ? questsRef : undefined}
+              ref={tab === "cell" ? stockRef : undefined}
               type="button"
               role="tab"
               aria-selected={tab === current}
@@ -53,7 +53,7 @@ export function TabBar({ lang, tabs, current, waiting, onPick, questsRef, fresh 
                 onPick(tab);
               }}
             >
-              <LineIcon name={tab} />
+              <LineIcon name={TAB_ICONS[tab]} />
               <span className="tabbar-name" aria-hidden="true">
                 {name}
               </span>

@@ -12,10 +12,10 @@ import { ResearchView } from "./ResearchView";
 import type { Place } from "../game/tabs";
 import { TabPages } from "./TabPages";
 
-/** Un joueur du palier 12, son appareil de Golgi au niveau 3. */
+/** Un joueur du palier 12, sa Paroi au niveau 3. */
 function player(): PlayerState {
   const base = createPlayer(7, 0, 1000, { worldSeed: 3, slot: 4 });
-  return { ...base, tier: 12, organelles: { ...base.organelles, golgi: 3, wall: 2 } };
+  return { ...base, tier: 12, organelles: { ...base.organelles, wall: 3 } };
 }
 
 describe("le bandeau d'arrivée : on vient de toucher le bâtiment (ADR 0125)", () => {
@@ -24,14 +24,13 @@ describe("le bandeau d'arrivée : on vient de toucher le bâtiment (ADR 0125)", 
       createElement(ArrivalBand, {
         state: player(),
         lang: "fr",
-        id: "golgi",
+        id: "wall",
         onOpen: () => undefined,
-        overMap: false,
       }),
     );
     expect(html).toContain('data-testid="building-arrival"');
-    expect(html).toContain('data-glyph="organelle-golgi"');
-    expect(html).toContain("Appareil de Golgi");
+    expect(html).toContain('data-glyph="organelle-wall"');
+    expect(html).toContain("Paroi");
     expect(html).toContain("Niv. 3");
     expect(html).toContain("Améliorer");
     // Une sorte de bouton de la charte (G-10), jamais une flèche dessinée par un caractère (G-03).
@@ -44,14 +43,13 @@ describe("le bandeau d'arrivée : on vient de toucher le bâtiment (ADR 0125)", 
     const band = ArrivalBand({
       state: player(),
       lang: "fr",
-      id: "golgi",
+      id: "wall",
       onOpen: (id) => opened.push(id),
-      overMap: false,
     });
     // Le bandeau est le bouton lui-même : son toucher est le sien.
     expect(isValidElement<{ readonly onClick?: () => void }>(band)).toBe(true);
     if (isValidElement<{ readonly onClick?: () => void }>(band)) band.props.onClick?.();
-    expect(opened).toEqual(["golgi"]);
+    expect(opened).toEqual(["wall"]);
   });
 });
 
@@ -102,15 +100,9 @@ describe("le bandeau d'arrivée se pose en haut de la page", () => {
     expect(count(plain, 'data-testid="page-title"')).toBe(1);
   });
 
-  it("sur la carte, sans titre, le bandeau se pose quand même, une fois", () => {
-    const map = tabPage({ tab: "map", rubric: "chart" }, "golgi");
-    expect(count(map, 'data-testid="building-arrival"')).toBe(1);
-    expect(map).toContain("is-over-map");
-  });
-
   it("en arrivant du Symbiosome, la page des coffres montre son bandeau, une fois, avant son titre lu", () => {
     const state = player();
-    const act = { onOpen: () => undefined, overMap: false };
+    const act = { onOpen: () => undefined };
     const band = createElement(ArrivalBand, { state, lang: "fr", id: "symbiosome", ...act });
     const send = () => ({ ok: false as const, error: "locked" as const });
     const props = { state, lang: "fr", view: "chests", send, onView: () => undefined } as const;
@@ -122,7 +114,7 @@ describe("le bandeau d'arrivée se pose en haut de la page", () => {
     const title = chests.search(/<h2[^>]*data-testid="page-title"[^>]*>/);
     expect(title).toBeGreaterThan(chests.indexOf('data-testid="building-arrival"'));
     expect(chests.indexOf('data-testid="hero-team"')).toBeGreaterThan(title);
-    const around = tabPage({ tab: "heroes", rubric: "chests" }, "symbiosome");
+    const around = tabPage({ tab: "cell", rubric: "chests" }, "symbiosome");
     expect(around).not.toContain('data-testid="building-arrival"');
   });
 });
@@ -155,7 +147,6 @@ describe("le « ? » de la légende sous le bandeau d'arrivée (F-10)", () => {
         lang: "fr",
         id: "plasmid",
         onOpen: () => undefined,
-        overMap: false,
       });
       const html = renderToStaticMarkup(
         createElement(

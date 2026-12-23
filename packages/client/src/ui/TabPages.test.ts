@@ -1,0 +1,158 @@
+import { applyOrder, createPlayer } from "@o27/core";
+import type { Alliance, PlayerState } from "@o27/core";
+import { ALLIANCE_TECH_IDS, RANKING_IDS } from "@o27/data";
+import { createElement, isValidElement } from "react";
+import type { ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { JOURNAL_ICONS, RANKING_ICONS, ALLIANCE_ICONS, TAB_ICONS } from "../game/pageIcons";
+import { ALLIANCE_PARTS } from "../game/tabs";
+import type { Place } from "../game/tabs";
+import { translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { EdgeTabs } from "./EdgeTabs";
+import { PageTabs } from "./PageTabs";
+import { TabPages } from "./TabPages";
+
+const NOW = Date.UTC(2026, 11, 23, 12, 0);
+const base = createPlayer(7, NOW - 86_400_000, NOW);
+const alliance: Alliance = {
+  banner: "aby",
+  freeUntil: 0,
+  points: 0,
+  credits: 0,
+  day: 0,
+  donations: 0,
+  helped: 0,
+  gift: false,
+  tech: Object.fromEntries(ALLIANCE_TECH_IDS.map((id) => [id, 0])) as Alliance["tech"],
+  recommended: null,
+  syncedAt: 0,
+};
+const noop = (): void => undefined;
+
+function page(
+  place: Place,
+  tier: number,
+  { member = false, lang = "fr" }: { readonly member?: boolean; readonly lang?: Lang } = {},
+): string {
+  const state: PlayerState = { ...base, tier, alliance: member ? alliance : null };
+  return renderToStaticMarkup(
+    createElement(TabPages, {
+      state,
+      lang,
+      place,
+      seen: 0,
+      waiting: { apex: { count: 1, tone: "reward" }, reports: { count: 4, tone: "alert" } },
+      onRubric: noop,
+      community: null,
+      feeds: { news: "fil", chat: "discussion" },
+      incoming: null,
+      onOrder: () => true,
+      send: (order) => applyOrder(state, order, state.now),
+      onOpenStore: noop,
+      onOpenOrganelle: noop,
+      stock: null,
+      arrival: null,
+    }),
+  );
+}
+
+const names = (html: string): string[] =>
+  [...html.matchAll(/data-testid="rubric-([a-z]+)"/g)].flatMap((found) => found[1] ?? []);
+
+function find(node: unknown, id: string): ReactElement<{ onClick: () => void }> | null {
+  if (Array.isArray(node)) {
+    for (const one of node) {
+      const found = find(one, id);
+      if (found !== null) return found;
+    }
+    return null;
+  }
+  if (!isValidElement<{ children?: unknown; "data-testid"?: string; onClick: () => void }>(node))
+    return null;
+  return node.props["data-testid"] === id ? node : find(node.props.children, id);
+}
+
+describe("les pages d'un onglet, en une seule rangée (ADR 0172)", () => {
+  it("Saison : ses pages ouvertes, la page lue choisie, ce qui attend dit à voix haute", () => {
+    const html = page({ tab: "season", rubric: "power" }, 12);
+    expect(names(html)).toEqual(["power", "apex", "gazette", "species", "contest", "museum"]);
+    expect(html).toMatch(/aria-selected="true"[^>]*data-testid="rubric-power"/);
+    expect(html).toContain('aria-label="APEX, 1 à prendre"');
+    expect(html.match(/data-testid="page-tabs"/g)).toHaveLength(1);
+  });
+
+  it("rien d'un palier à venir dans la rangée", () => {
+    expect(names(page({ tab: "season", rubric: "power" }, 7))).toEqual(["power", "contest"]);
+  });
+
+  it("une page seule, ou une page qu'un organite ouvre, n'a pas de rangée", () => {
+    expect(names(page({ tab: "map", rubric: "calendar" }, 12))).toEqual([]);
+    expect(names(page({ tab: "stories", rubric: "reports" }, 5))).toHaveLength(3);
+  });
+
+  it("toucher une page la demande", () => {
+    const asked: string[] = [];
+    const row = PageTabs({
+      lang: "fr",
+      label: "Saison",
+      pages: ["power", "apex"],
+      current: "power",
+      waiting: {},
+      onPick: (rubric) => asked.push(rubric),
+    });
+    find(row, "rubric-apex")?.props.onClick();
+    expect(asked).toEqual(["apex"]);
+  });
+});
+
+describe("les icônes du bord droit (ADR 0172)", () => {
+  it("l'alliance : ses six pages au bord, le nom de l'ouverte en titre", () => {
+    const html = page({ tab: "alliance", rubric: "chat" }, 12, { member: true });
+    expect(names(html)).toEqual([...ALLIANCE_PARTS]);
+    expect(html).not.toContain('data-testid="page-tabs"');
+    expect(html).toMatch(/data-testid="edge-title">Discussion</);
+  });
+
+  it("les six classements au bord, en français et en anglais, chacun nommé à voix haute", () => {
+    for (const lang of ["fr", "en"] as const) {
+      const html = page({ tab: "season", rubric: "power" }, 12, { lang });
+      for (const id of RANKING_IDS) {
+        const name = translate(lang, `ranking.${id}`);
+        expect(html).toMatch(new RegExp(`aria-label="${name}"[^>]*data-testid="ranking-${id}"`));
+      }
+      expect(html).toContain(`data-testid="edge-title">${translate(lang, "ranking.power")}<`);
+    }
+  });
+
+  it("dans un même groupe, deux pages n'ont jamais la même icône", () => {
+    for (const group of [TAB_ICONS, ALLIANCE_ICONS, RANKING_ICONS, JOURNAL_ICONS]) {
+      const icons = Object.values(group);
+      expect(new Set(icons).size).toBe(icons.length);
+    }
+  });
+
+  it("ce qui attend se dit et se voit sur l'icône", () => {
+    const html = renderToStaticMarkup(
+      createElement(EdgeTabs<"help">, {
+        lang: "fr",
+        label: "Alliance",
+        tabs: [
+          {
+            id: "help",
+            icon: "ally",
+            name: "Entraide",
+            testId: "rubric-help",
+            waiting: { count: 2, tone: "alert" },
+          },
+        ],
+        current: "help",
+        onPick: noop,
+        children: "page",
+      }),
+    );
+    expect(html).toContain('aria-label="Entraide, 2 en attente"');
+    expect(html).toMatch(/>2<\/span>/);
+  });
+});

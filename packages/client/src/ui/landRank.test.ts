@@ -91,10 +91,10 @@ describe("sous la mer, au rang 20, le refus dit le chemin", () => {
     expect(html).not.toContain(fr("sheet.maxed"));
   });
 
-  it("le lien mène à la course à l'APEX, dans Plus", () => {
+  it("le lien mène à la course à l'APEX, dans Saison", () => {
     expect(fr("landRank.goApex").length).toBeGreaterThan(0);
     expect(note(player("sea"), "ribosome")).toContain(fr("landRank.goApex"));
-    expect(APEX_RACE_PLACE).toEqual({ tab: "more", rubric: "apex" });
+    expect(APEX_RACE_PLACE).toEqual({ tab: "season", rubric: "apex" });
   });
 
   it("avant la course à l'APEX, la fiche dit seulement le plus haut niveau atteint", () => {

@@ -34,11 +34,11 @@ import type { Lang } from "./game/text";
 import { noteMove } from "./game/noteMove";
 import { ALARM_FLASH_MS, screenAlarm } from "./game/attack";
 import {
+  barShown,
   moveTo,
   onSlide,
   readsFeeds,
   readsReports,
-  barTab,
   HOMES,
   rubricsWaiting,
   settlePlace,
@@ -121,9 +121,8 @@ export function App({
   /** L'onglet ouvert et sa rubrique (ADR 0062) ; la rubrique lue en dernier dans chaque onglet. */
   const [place, setPlace] = useState<Place>({ tab: "cell", rubric: null });
   const [memory, setMemory] = useState<Memory>({});
-  /** Les objets nouveaux du stock, et l'onglet Héros jusqu'où ils volent. */
   const [stockFresh, setStockFresh] = useState(0);
-  const questsTab = useRef<HTMLButtonElement>(null);
+  const cellTab = useRef<HTMLButtonElement>(null);
   const [losses, setLosses] = useState<readonly Loss[]>([]);
   /** Le rapport de combat ouvert en page entière. */
   const [battle, setBattle] = useState<BattleReport | null>(null);
@@ -256,7 +255,7 @@ export function App({
   const openResearch = (next: ResearchPart): void => {
     setSelected(null);
     setAdvancedOpen(false);
-    go("cell", next);
+    go("evolve", next);
   };
   // Les tutos (ADR 0068) : un tuto commence quand rien d'autre n'est ouvert.
   const sheetOpen =
@@ -323,13 +322,12 @@ export function App({
     allianceToDo,
     state,
   });
-  /** Le stock : monté partout, pour la pastille et les vols ; sa page s'ouvre dans l'onglet Héros. */
   const stock = (open: boolean) => (
     <Stock
       state={state}
       lang={lang}
       open={open}
-      anchor={questsTab}
+      anchor={cellTab}
       onFresh={setStockFresh}
       onOpenChest={() => {
         present({ kind: "reward" });
@@ -528,9 +526,7 @@ export function App({
           shown={onSlide(here)}
           onPick={arrived.touch}
           onOpen={openOrganelle}
-          onUnqueue={() => {
-            store.send({ type: "unqueue" });
-          }}
+          onUnqueue={() => store.send({ type: "unqueue" })}
         >
           <section
             className={`lens lens-cell${arrival.newborn ? " is-newborn" : ""}${onSlide(here) ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
@@ -552,18 +548,18 @@ export function App({
           </section>
         </CellStage>
 
-        {arrival.bar(running).length > 1 && (
+        {barShown(here, arrival.bar(running)) && (
           <TabBar
             lang={lang}
             tabs={arrival.bar(running)}
             fresh={arrival.fresh}
-            current={barTab(here)}
+            current={here.tab}
             waiting={tabsWaiting(rubricWaiting, tabsContext, state)}
             onPick={(tab) => {
               // Un onglet mène toujours à sa page d'arrivée (ADR 0138).
               go(tab, HOMES[tab]);
             }}
-            questsRef={questsTab}
+            stockRef={cellTab}
           />
         )}
 

@@ -1,9 +1,3 @@
-/*
- * Le stock (tâche R-141) : le point rouge dit ce qui est nouveau ; un objet qui arrive vole
- * jusqu'à l'onglet Héros, où vit le stock, et l'onglet sursaute une fois
- * (docs/identite/charte.md, « Mouvement » ; ADR 0062).
- */
-
 /* Le point : un rond plein de garance cerné d'encre, la teinte « Alerter » de la charte. */
 .stock-dot {
   display: inline-block;

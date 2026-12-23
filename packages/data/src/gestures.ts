@@ -55,7 +55,6 @@ import { UPDATE_GESTURES } from "./updates";
  * `tournamentMeeting` : une rencontre du joueur ouverte, combat par combat (ADR 0111).
  * `geneGrid` : la grille des gènes ouverte ; `geneRowConfirm` : la confirmation d’une ligne de gènes
  * montrée ; `geneTraitsSwap` : les deux traits croisés avant de prendre ses gènes (ADR 0112).
- * L'onglet Héros (ADR 0139) : `rubTeam`, `rubChests`, `rubCollection`, ses trois vues ;
  * `heroSheet`, la fiche d'un héros ouverte ; `heroCapsule`, une capsule d'œufs ouverte d'un toucher ;
  * `heroChain`, les capsules suivantes ouvertes à la suite ; `heroChances`, « Ce qu'un coffre peut
  * donner » déplié ; `heroDevourPreview`, l'aperçu avant et après de dévorer montré. Ouvrir, placer,

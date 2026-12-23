@@ -9,10 +9,6 @@ import { heroName } from "../game/heroView";
 import { fillText, translate } from "../game/text";
 import { DevourPick, DevourPreview } from "./HeroDevour";
 
-/**
- * Dévorer, seul ordre irréversible de l'onglet Héros (règle F-13, C-10) : choisir le dévoré
- * n'envoie rien ; l'aperçu dit ce qui sera perdu ; seule la confirmation envoie l'ordre, une fois.
- */
 const EATER: HeroId = "heros-limule";
 const EATEN: HeroId = "heros-ammonite";
 

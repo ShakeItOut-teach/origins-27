@@ -5,6 +5,7 @@ import type { Community } from "../game/community";
 import { PageArrival, PageFrame } from "../game/pageFrame";
 import type { HeroView } from "../game/heroView";
 import type { ResearchPart } from "../game/research";
+import { ALLIANCE_PARTS, pageRow } from "../game/tabs";
 import type { Place, Rubric, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -14,7 +15,6 @@ import type { AlliancePart } from "./AllianceSheet";
 import { CalendarSheet } from "./CalendarSheet";
 import { ContestSheet } from "./ContestSheet";
 import { DefensePanel } from "./DefensePanel";
-import { MoreDoors } from "./MoreDoors";
 import {
   AllianceSheet,
   ApexSheet,
@@ -26,7 +26,10 @@ import {
   ResearchView,
   RivalsView,
 } from "./OnDemandViews";
+import { EdgeTabs } from "./EdgeTabs";
 import { PageHead } from "./PageHead";
+import { PageTabs } from "./PageTabs";
+import { ALLIANCE_ICONS } from "../game/pageIcons";
 import { RankingSheet } from "./RankingSheet";
 import { useRememberedScroll } from "../game/placeScroll";
 import { SpeciesSheet } from "./SeasonSheets";
@@ -38,9 +41,7 @@ interface Props {
   readonly place: Place;
   /** Le dernier rapport vu avant cette visite des Récits : les plus récents sont nouveaux. */
   readonly seen: number;
-  /** Ce qui attend derrière chaque porte de Plus. */
   readonly waiting: Partial<Record<Rubric, Waiting>>;
-  /** Une porte de Plus touchée : sa page s'ouvre. */
   readonly onRubric: (rubric: Rubric) => void;
   readonly community: Community | null;
   /** Ce qui vient d'ailleurs : la page de l'alliance et la défense lisent les fils. */
@@ -51,7 +52,6 @@ interface Props {
   readonly incoming: ReactNode;
   /** Envoie un ordre ; renvoie vrai s'il a été accepté. */
   readonly onOrder: (order: Order) => boolean;
-  /** Envoie un ordre et rend ce que le moteur en a fait : l'onglet Héros lit les événements. */
   readonly send: (order: Order) => OrderResult;
   readonly onOpenStore: () => void;
   readonly onOpenOrganelle: (id: OrganelleId) => void;
@@ -64,10 +64,6 @@ interface Props {
 /** Une page d'onglet n'a pas de croix : on la quitte par la barre des onglets. */
 const stay = (): void => undefined;
 
-/**
- * La page de l'onglet ouvert (ADR 0062) : sa page d'arrivée, ou celle qu'une porte de Plus a
- * ouverte (ADR 0138). Les fiches d'avant s'y affichent en pages, sans titre à l'écran (ADR 0128).
- */
 export function TabPages(props: Props) {
   const { state, lang, place } = props;
   // Chaque page rouvre où on l'avait laissée ; la cellule, toujours en haut (ADR 0067).
@@ -76,33 +72,51 @@ export function TabPages(props: Props) {
   if (rubric === null) return null;
   const arrival =
     props.arrival === null ? null : (
-      <ArrivalBand
-        state={state}
-        lang={lang}
-        id={props.arrival}
-        onOpen={props.onOpenOrganelle}
-        overMap={place.tab === "map"}
-      />
+      <ArrivalBand state={state} lang={lang} id={props.arrival} onOpen={props.onOpenOrganelle} />
     );
-  return (
+  const page = (
     <PageFrame.Provider value={true}>
-      {rubric === "chart" && arrival}
       <PageArrival.Provider value={arrival}>{PAGES[rubric](props, rubric)}</PageArrival.Provider>
     </PageFrame.Provider>
+  );
+  return (
+    <PageRow {...props} rubric={rubric}>
+      {page}
+    </PageRow>
+  );
+}
+
+function PageRow(props: Props & { readonly rubric: Rubric; readonly children: ReactNode }) {
+  const { state, lang, place, rubric, waiting, onRubric, children } = props;
+  const pages = pageRow(place.tab, { tier: state.tier, inAlliance: state.alliance !== null });
+  const label = translate(lang, `tab.${place.tab}`);
+  if (place.tab === "alliance") {
+    const tabs = ALLIANCE_PARTS.map((id) => ({
+      id,
+      icon: ALLIANCE_ICONS[id],
+      name: translate(lang, `rub.${id}`),
+      testId: `rubric-${id}`,
+      waiting: waiting[id],
+    }));
+    return (
+      <EdgeTabs {...{ lang, label, tabs }} pages current={rubric} onPick={onRubric}>
+        {children}
+      </EdgeTabs>
+    );
+  }
+  return (
+    <>
+      {pages.includes(rubric) && (
+        <PageTabs {...{ lang, label, pages, waiting }} current={rubric} onPick={onRubric} />
+      )}
+      {children}
+    </>
   );
 }
 
 /** Chaque rubrique et sa page ; la goutte et l'océan sont dessinés par la carte, dans App. */
 const PAGES: Readonly<Record<Rubric, (props: Props, rubric: Rubric) => ReactNode>> = {
   slide: () => null,
-  hub: ({ state, lang, waiting, onRubric }) => (
-    <MoreDoors
-      lang={lang}
-      context={{ tier: state.tier, inAlliance: state.alliance !== null }}
-      waiting={waiting}
-      onOpen={onRubric}
-    />
-  ),
   chart: () => null,
   events: ({ state, lang, onOrder }) => (
     <EventsSheet state={state} lang={lang} onClose={stay} onOrder={onOrder} />
@@ -143,7 +157,6 @@ const PAGES: Readonly<Record<Rubric, (props: Props, rubric: Rubric) => ReactNode
   chat: (props) => <Alliance {...props} part="chat" />,
 };
 
-/** L'onglet Héros (ADR 0139) : sa page d'arrivée, et la collection qui s'ouvre depuis elle. */
 function Heroes(props: Props & { readonly view: HeroView }) {
   return (
     <HeroesView

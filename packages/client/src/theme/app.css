@@ -63,11 +63,8 @@ p {
   justify-content: center;
   gap: var(--space-5);
   padding: max(var(--space-5), env(safe-area-inset-top)) var(--space-4)
-    calc(max(var(--space-5), env(safe-area-inset-bottom)) + var(--tabs-room) + var(--dock-room));
-  /* La place de ce qui est posé en bas (ADR 0062) : la barre des onglets, et sur la carte le
-     bandeau d'arrivée (ui/ArrivalBand.css). Rien de la page n'est caché dessous. */
+    calc(max(var(--space-5), env(safe-area-inset-bottom)) + var(--tabs-room));
   --tabs-room: 0px;
-  --dock-room: 0px;
   /* Sur un écran large, la colonne des onglets à gauche : rien de l’océan n’y est caché. */
   --tabs-side: 0px;
 }

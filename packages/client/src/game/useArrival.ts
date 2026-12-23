@@ -13,7 +13,6 @@ import { noteGesture } from "./gestures";
 import { nearestPigment, takePigment } from "./pigment";
 import type { GameStore } from "./store";
 import { meet, newTab, readTabsMet, readTabsTold, saveTabsMet, shownTabs } from "./tabsMet";
-import { HOMES, barTab } from "./tabs";
 import type { Place, Rubric, Tab } from "./tabs";
 import { tutorialOf } from "./tutorial";
 import type { Running } from "./tutorial";
@@ -25,11 +24,9 @@ export interface ArrivalInput {
   readonly store: Pick<GameStore, "send" | "isReady">;
   /** Les onglets ouverts par la table de déblocage. */
   readonly open: readonly Tab[];
-  /** La page ouverte : son onglet de la barre rejoint ceux qu'on a vus. */
   readonly here: Place;
   /** La teinte que la cellule a déjà : le pigment proposé d'office en est le plus proche. */
   readonly hue: number;
-  /** Ouvre un onglet : la cellule née, le joueur va aux coffres d'arrivée, dans Héros. */
   readonly go: (tab: Tab, rubric: Rubric) => void;
   /** L'horloge injectée (F-18) : le temps passé sur chaque écran de l'arrivée (C-17). */
   readonly clock: () => number;
@@ -81,7 +78,7 @@ export function useArrival(input: ArrivalInput): ArrivalView {
   const [cover, setCover] = useState(() => needsArrival(state));
   const [newborn, setNewborn] = useState(false);
   const covered = cover && needsArrival(state);
-  const here = covered ? null : barTab(input.here);
+  const here = covered ? null : input.here.tab;
   const [met, setMet] = useState<readonly Tab[] | null>(null);
   // La mémoire de l'arrivée se lit une seule fois, au premier rendu (F-16).
   const [remembered] = useState(() => readArrivalSteps(deviceShelf()));
@@ -90,7 +87,9 @@ export function useArrival(input: ArrivalInput): ArrivalView {
   // Les onglets vus se lisent une fois la partie arrivée : une partie neuve n'en a vu aucun.
   useEffect(() => {
     if (!ready || met !== null) return;
-    setMet(readTabsMet(deviceShelf(), open, needsArrival(state)));
+    const seen = readTabsMet(deviceShelf(), open, needsArrival(state));
+    saveTabsMet(deviceShelf(), seen);
+    setMet(seen);
   }, [ready, met, open, state]);
 
   // L'onglet ouvert rejoint ceux qu'on a vus.
@@ -135,7 +134,7 @@ export function useArrival(input: ArrivalInput): ArrivalView {
         saveArrivalSteps(deviceShelf(), memory.current);
         setCover(false);
         setNewborn(true);
-        input.go("heroes", HOMES.heroes);
+        input.go("cell", "chests");
       },
       clock: input.clock,
     },

@@ -58,7 +58,7 @@ export const frRanking = {
   "stock.constructionIdle":
     "Aucun chantier en cours : lancez-en un en touchant un organite de la cellule.",
   "stock.researchIdle":
-    "Aucune évolution en cours : lancez-en une dans l’onglet Cellule, rubrique Évolutions.",
+    "Aucune évolution en cours : lancez-en une dans l’onglet Évoluer, page Évolutions.",
   "chest.leagueName": "Coffre de ligue · {league}",
   "action.boostConstruction": "Accélérer le chantier",
   "action.boostResearch": "Accélérer l’évolution",

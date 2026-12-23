@@ -411,7 +411,6 @@ export const UI_ELEMENT_IDS = [
   "crisis",
   "apexRace",
   "museum",
-  // L'onglet Héros (ADR 0139) : l'équipe, les coffres, la collection ; monter et dévorer.
   "heroes",
   "heroGrowth",
 ] as const;

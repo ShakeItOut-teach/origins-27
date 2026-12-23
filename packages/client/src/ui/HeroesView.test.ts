@@ -9,10 +9,6 @@ import { translate } from "../game/text";
 import { HeroesView } from "./HeroesView";
 import { HeroMedal, HeroPlate } from "./HeroPlate";
 
-/**
- * L'onglet Héros (ADR 0139) : l'équipe en haut de sa page d'arrivée, les coffres et les quêtes
- * dessous, la collection derrière une ligne d'icônes ; un seul « ? », qui ouvre la légende (G-60).
- */
 function player(tier: number): PlayerState {
   const base = createPlayer(7, 0, 1000);
   const before = { ...base, tier, quests: tier >= 8 ? drawQuests(base, 0) : null };

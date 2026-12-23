@@ -1,12 +1,3 @@
-/**
- * Le jeu par onglets : cinq onglets (ADR 0134, qui remplace les sept de l'ADR 0062), chacun rangé
- * en rubriques. Un onglet n'existe qu'à partir du palier de sa première rubrique, une rubrique
- * qu'à partir du sien : tout suit la table de déblocage, rien n'est affiché en avance.
- *
- * Plus de rangée de rubriques sous l'en-tête (ADR 0138) : chaque onglet s'ouvre sur sa page
- * d'arrivée (`HOMES`) ; les autres rubriques sont des portes, toutes rangées dans Plus, et l'organite
- * qui les abrite y mène aussi (ADR 0125).
- */
 import type { PlayerState } from "@o27/core";
 import type { Gesture, TextKey } from "@o27/data";
 import { apexReady } from "./apexRace";
@@ -17,22 +8,20 @@ import { fillText, translate } from "./text";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 
-export const TABS = ["cell", "map", "heroes", "stories", "more"] as const;
+export const TABS = ["cell", "evolve", "map", "stories", "season", "alliance"] as const;
 export type Tab = (typeof TABS)[number];
 
-/** Les rubriques de l'alliance : six portes de Plus, sous le titre « Alliance » (ADR 0138). */
 export const ALLIANCE_PARTS = ["news", "help", "techs", "shop", "politics", "chat"] as const;
 export type AlliancePart = (typeof ALLIANCE_PARTS)[number];
 
 /** Les rubriques de chaque onglet, dans l'ordre où on les montre. */
 export interface Rubrics {
-  /** La lame (la cellule et ses organites), puis ce qui la fait évoluer (ADR 0134). */
-  readonly cell: "slide" | ResearchPart;
-  readonly map: "chart" | "rivals" | "events" | "calendar";
-  readonly heroes: "chests" | "collection" | "stock";
-  readonly stories: "reports" | "defense";
-  readonly more:
-    "hub" | "power" | "gazette" | "species" | "apex" | "museum" | "contest" | AlliancePart;
+  readonly cell: "slide" | "chests" | "collection" | "stock";
+  readonly evolve: ResearchPart;
+  readonly map: "chart" | "events" | "calendar";
+  readonly stories: "reports" | "defense" | "rivals";
+  readonly season: "power" | "apex" | "gazette" | "species" | "contest" | "museum";
+  readonly alliance: AlliancePart;
 }
 export type Rubric = Rubrics[Tab];
 
@@ -46,107 +35,70 @@ type Pairs = readonly (readonly [Rubric, boolean])[];
 const open = (pairs: Pairs): Rubric[] =>
   pairs.filter(([, shown]) => shown).map(([rubric]) => rubric);
 
-/**
- * La cellule : la lame seule, sans rangée, tant que rien ne la fait évoluer ; ensuite la lame
- * d'abord, puis les évolutions, les cellules filles et les gènes (ADR 0134).
- */
-function cellRubrics(tier: number): Rubric[] {
-  const research = researchParts(tier);
-  return research.length === 0 ? [] : ["slide", ...research];
-}
-
-/**
- * La page où mène chaque onglet, toujours la même (ADR 0138) : la lame, la carte, les quêtes du jour
- * (rangées dans les Coffres des héros, ADR 0139), les rapports, et dans Plus, ses portes.
- */
 export const HOMES: Readonly<Record<Tab, Rubric>> = {
   cell: "slide",
+  evolve: "cell",
   map: "chart",
-  heroes: "chests",
   stories: "reports",
-  more: "hub",
+  season: "power",
+  alliance: "news",
 };
 
-/** Une page d'arrivée d'onglet, ou une porte de Plus ? */
-export function isHome(rubric: Rubric): boolean {
-  return TABS.some((tab) => HOMES[tab] === rubric);
-}
+const INNER: readonly Rubric[] = ["chests", "collection", "stock", "events", "calendar"];
 
-/**
- * Les pages qui s'ouvrent depuis la page d'arrivée de leur onglet, et nulle part ailleurs : la
- * collection des héros, touchée sous l'équipe (ADR 0139). Elles n'ont pas de porte dans Plus et
- * gardent leur onglet allumé : une action, un endroit.
- */
-const INNER: readonly Rubric[] = ["collection"];
-
-/** Une page ouverte depuis la page d'arrivée de son onglet ? */
 export function isInner(rubric: Rubric): boolean {
   return INNER.includes(rubric);
 }
 
-/** Les rubriques ouvertes d'un onglet. Aucune : l'onglet n'existe pas (sauf la cellule). */
+/** Les rubriques ouvertes d'un onglet. Aucune : l'onglet n'existe pas. */
 export function rubricsOf<T extends Tab>(tab: T, context: TabsContext): Rubrics[T][];
-export function rubricsOf(tab: Tab, context: TabsContext): Rubric[] {
-  if (tab !== "more") return shownRubrics(tab, context);
-  return doorsOf(context).length === 0 ? [] : ["hub", ...shownRubrics("more", context)];
-}
-
-/**
- * Une rubrique est-elle une porte de Plus (ADR 0138) ? Oui, sauf la page d'arrivée d'un onglet et
- * une page intérieure (la collection), qui restent dans leur onglet. Le seul endroit où cela se
- * décide : les portes, l'onglet allumé et les pastilles le lisent ici.
- */
-function isDoor(rubric: Rubric): boolean {
-  return !isHome(rubric) && !isInner(rubric);
-}
-
-/**
- * Les portes de Plus (ADR 0138) : chaque rubrique ouverte qui n'est pas la page d'arrivée de son
- * onglet, dans l'ordre des onglets.
- */
-export function doorsOf(context: TabsContext): Rubric[] {
-  return TABS.flatMap((tab) => shownRubrics(tab, context).filter(isDoor));
-}
-
-function shownRubrics(tab: Tab, { tier, inAlliance }: TabsContext): Rubric[] {
+export function rubricsOf(tab: Tab, { tier, inAlliance }: TabsContext): Rubric[] {
   const map = isVisible("map", tier);
-  const rivals = isVisible("rivals", tier);
   switch (tab) {
     case "cell":
-      return cellRubrics(tier);
-    case "map":
       return open([
-        ["chart", map],
-        ["rivals", map && rivals],
-        ["events", map && isVisible("zoneEvents", tier)],
-        ["calendar", map && isVisible("calendar", tier)],
-      ]);
-    case "heroes":
-      return open([
+        ["slide", true],
         ["chests", isVisible("heroes", tier)],
         ["collection", isVisible("heroes", tier)],
         ["stock", isVisible("stock", tier)],
       ]);
+    case "evolve":
+      return researchParts(tier);
+    case "map":
+      return open([
+        ["chart", map],
+        ["events", map && isVisible("zoneEvents", tier)],
+        ["calendar", map && isVisible("calendar", tier)],
+      ]);
     case "stories":
-      return rivals ? ["reports", "defense"] : [];
-    case "more":
-      return [
-        ...open([
-          ["power", isVisible("ranking", tier)],
-          ["gazette", isVisible("gazette", tier)],
-          ["species", isVisible("speciesSheet", tier)],
-          ["apex", isVisible("apexRace", tier)],
-          ["museum", isVisible("museum", tier)],
-          ["contest", isVisible("contest", tier)],
-        ]),
-        ...(isVisible("alliances", tier) && inAlliance ? ALLIANCE_PARTS : []),
-      ];
+      return isVisible("rivals", tier) ? ["reports", "defense", "rivals"] : [];
+    case "season":
+      return open([
+        ["power", isVisible("ranking", tier)],
+        ["apex", isVisible("apexRace", tier)],
+        ["gazette", isVisible("gazette", tier)],
+        ["species", isVisible("speciesSheet", tier)],
+        ["contest", isVisible("contest", tier)],
+        ["museum", isVisible("museum", tier)],
+      ]);
+    case "alliance":
+      return isVisible("alliances", tier) && inAlliance ? [...ALLIANCE_PARTS] : [];
   }
 }
 
-/** Les onglets qui existent : la cellule toujours, en premier ; les autres avec leurs rubriques. */
+export function barShown(place: Place, bar: readonly Tab[]): boolean {
+  return !onSlide(place) || bar.length > 1;
+}
+
+export function pageRow(tab: Tab, context: TabsContext): readonly Rubric[] {
+  const pages: readonly Rubric[] = rubricsOf(tab, context);
+  const row = pages.filter((rubric) => !isInner(rubric));
+  return row.length > 1 ? row : [];
+}
+
+/** Les onglets qui existent : ceux dont une page est ouverte. */
 export function tabsOf(context: TabsContext): Tab[] {
-  return TABS.filter((tab) => tab === "cell" || rubricsOf(tab, context).length > 0);
+  return TABS.filter((tab) => rubricsOf(tab, context).length > 0);
 }
 
 /** Où l'on est : un onglet, et la rubrique ouverte de cet onglet (aucune pour la lame seule). */
@@ -160,45 +112,9 @@ export function onSlide(place: Place): boolean {
   return place.tab === "cell" && (place.rubric === null || place.rubric === "slide");
 }
 
-/** Une rubrique de l'alliance. */
-export function isAlliancePart(rubric: Rubric | null): rubric is AlliancePart {
-  return ALLIANCE_PARTS.some((part) => part === rubric);
-}
-
-/** Un groupe de portes de Plus : le titre (l'onglet d'où vient la page), puis ses portes. */
-export interface DoorGroup {
-  readonly title: TextKey;
-  readonly rubrics: readonly Rubric[];
-}
-
-/**
- * Les portes de Plus rangées (ADR 0138) : celles de chaque onglet sous son nom, celles de Plus sous
- * « La saison », les six parties de l'alliance sous « Alliance ». Un groupe vide n'existe pas.
- */
-export function doorsByTab(context: TabsContext): DoorGroup[] {
-  const groups = TABS.map((tab): DoorGroup => {
-    const rubrics = shownRubrics(tab, context).filter((one) => isDoor(one) && !isAlliancePart(one));
-    const title: TextKey = tab === "more" ? "doors.season" : `tab.${tab}`;
-    return { title, rubrics };
-  });
-  const alliance = shownRubrics("more", context).filter(isAlliancePart);
-  const allianceGroup: DoorGroup = { title: "rub.alliance", rubrics: alliance };
-  return [...groups, allianceGroup].filter((group) => group.rubrics.length > 0);
-}
-
-/** L'onglet où se range une rubrique (celui de sa page), quel que soit le palier. */
 export function tabOfRubric(rubric: Rubric): Tab {
   const everything = { tier: Number.MAX_SAFE_INTEGER, inAlliance: true };
-  return TABS.find((tab) => shownRubrics(tab, everything).includes(rubric)) ?? "more";
-}
-
-/**
- * L'onglet allumé dans la barre : celui de la page, ou Plus pour une page ouverte par une porte,
- * puisque c'est là qu'elle se trouve (ADR 0138).
- */
-export function barTab(place: Place): Tab {
-  if (place.rubric === null || !isDoor(place.rubric)) return place.tab;
-  return "more";
+  return TABS.find((tab) => (rubricsOf(tab, everything) as Rubric[]).includes(rubric)) ?? "cell";
 }
 
 /**
@@ -224,27 +140,17 @@ export function placeIn(tab: Tab, memory: Memory, context: TabsContext): Place {
   return settlePlace({ tab, rubric: memory[tab] ?? null }, context);
 }
 
-/**
- * Le geste compté quand on ouvre un onglet (règle C-17) : un nom de la liste GESTURES. Les cinq
- * onglets gardent les noms de ceux qu'ils prolongent, pour que les totaux se suivent (ADR 0134) :
- * Héros compte comme Quêtes, Récits comme Rivaux, Plus comme Classement.
- */
 const TAB_GESTURES: Readonly<Record<Tab, Gesture>> = {
   cell: "tabCell",
+  evolve: "tabEvolve",
   map: "tabMap",
-  heroes: "tabQuests",
   stories: "tabRivals",
-  more: "tabRanking",
+  season: "tabRanking",
+  alliance: "tabAlliance",
 };
 
-/**
- * Les gestes des onglets et des rubriques d'avant : leurs totaux déjà comptés gardent un nom. La
- * rubrique « Du jour » (`rubQuests`) est rangée dans les Coffres de l'onglet Héros, et l'Équipe
- * (`rubTeam`) en tête de sa page d'arrivée (ADR 0139).
- */
 const FORMER_TABS: ReadonlyMap<string, TextKey> = new Map([
-  ["tabEvolve", "tab.evolve"],
-  ["tabAlliance", "tab.alliance"],
+  ["tabQuests", "tab.heroes"],
   ["rubQuests", "rub.quests"],
   ["rubTeam", "rub.team"],
   ["rubCompanion", "rub.companion"],
@@ -256,7 +162,6 @@ const FORMER_TABS: ReadonlyMap<string, TextKey> = new Map([
  */
 const RUBRIC_GESTURES: Readonly<Record<Rubric, Gesture | null>> = {
   slide: null,
-  hub: null,
   chart: "rubChart",
   events: "rubEvents",
   calendar: "rubCalendar",
@@ -337,13 +242,8 @@ export function moveTo(
   return { place, memory: { ...memory, [place.tab]: place.rubric }, gestures };
 }
 
-/**
- * Les fils d'alliance se lisent quand on regarde l'alliance, ou, une fois l'océan ouvert, les
- * rivaux et les récits (ADR 0134).
- */
 export function readsFeeds(place: Place, ocean: boolean): boolean {
-  if (isAlliancePart(place.rubric)) return true;
-  return ocean && (place.rubric === "rivals" || place.tab === "stories");
+  return place.tab === "alliance" || (ocean && place.tab === "stories");
 }
 
 /** Les rapports se lisent dans leur rubrique : l'ouvrir les marque comme lus. */
@@ -459,12 +359,6 @@ export function addWaiting(a: Waiting | undefined, b: Waiting | undefined): Wait
   };
 }
 
-/**
- * Ce qui attend dans chaque onglet : la somme de ce qui attend là où l'onglet mène. Une page
- * d'arrivée ou une page intérieure compte pour son onglet, une porte pour Plus, où elle se trouve
- * (ADR 0138). La Cellule
- * porte en plus le chantier à l'arrêt (« rien ne tourne », QV-02), qui attend sur sa lame.
- */
 export function tabsWaiting(
   rubrics: Partial<Record<Rubric, Waiting>>,
   context: TabsContext,
@@ -472,12 +366,10 @@ export function tabsWaiting(
 ): Partial<Record<Tab, Waiting>> {
   const found: Partial<Record<Tab, Waiting>> = {};
   if (state !== undefined && constructionIdleKept(state)) found.cell = IDLE;
-  const tabs = tabsOf(context);
-  for (const tab of tabs) {
+  for (const tab of tabsOf(context)) {
     for (const rubric of rubricsOf(tab, context)) {
-      const to = isDoor(rubric) ? "more" : tab;
-      const sum = addWaiting(found[to], rubrics[rubric]);
-      if (sum !== undefined && tabs.includes(to)) found[to] = sum;
+      const sum = addWaiting(found[tab], rubrics[rubric]);
+      if (sum !== undefined) found[tab] = sum;
     }
   }
   return found;

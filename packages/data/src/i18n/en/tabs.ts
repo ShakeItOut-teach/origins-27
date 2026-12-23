@@ -15,8 +15,6 @@ export const enTabs = {
   "rub.calendar": "Calendar",
   "rub.cell": "Evolutions",
   "rub.troops": "Daughter cells",
-  "rub.hub": "More",
-  "doors.season": "The season",
   "rub.genes": "Genes",
   "rub.companion": "Companion",
   "rub.quests": "Today",
@@ -75,9 +73,8 @@ export const enTabs = {
   "gesture.railEvents": "Events opened, on the left",
   "tab.heroes": "Heroes",
   "tab.stories": "Stories",
-  "tab.more": "More",
+  "tab.season": "Season",
   "rub.slide": "The slide",
-  "rub.alliance": "Alliance",
   // The tab that has just appeared (ADR 0147).
   "tabs.new": "New: {tab}",
 } as const satisfies Record<keyof typeof frTabs, string>;

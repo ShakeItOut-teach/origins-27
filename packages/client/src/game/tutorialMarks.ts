@@ -4,7 +4,7 @@
  * qu'un tuto le montre.
  */
 import type { TutorialMark, TutorialPlace, TutorialStep } from "@o27/data";
-import { HOMES, isHome, onSlide, settlePlace } from "./tabs";
+import { HOMES, onSlide, settlePlace } from "./tabs";
 import type { Place, Tab, TabsContext } from "./tabs";
 
 const id = (testId: string): string => `[data-testid="${testId}"]`;
@@ -31,8 +31,7 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   mutationTake: id("mutation-take"),
   mutationConfirm: id("mutation-confirm"),
   genesRubric: id("rubric-genes"),
-  // Les évolutions et les gènes ont leur porte dans Plus (ADR 0138).
-  evolveTab: id("tab-more"),
+  evolveTab: id("tab-evolve"),
   // Sur la coupe de l'océan, chaque cible porte sa sorte (ADR 0143) ; sa ligne aussi, dans la
   // vue en tableau.
   place: `button${id("cut-target-place")}, button${id("cut-row-place")}`,
@@ -69,47 +68,54 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   crisis: id("crisis-strip"),
   // Le bouton de la crise est rangé dans le repère « Alertes », dans la barre du haut (ADR 0085, ADR 0128).
   alerts: id("rail-alerts"),
-  // « Ouvrir les 10 » : les coffres d’arrivée, dans Héros (ADR 0147).
   heroOpen: id("hero-open-many"),
 };
 
 /** L'onglet et la rubrique de chaque endroit des tutos. */
 export const TUTORIAL_PLACE_OF: Readonly<Record<TutorialPlace, Place>> = {
-  // La cellule : sa lame, la première rubrique de l'onglet quand il en a (ADR 0134).
-  cell: { tab: "cell", rubric: null },
+  cell: { tab: "cell", rubric: "slide" },
   map: { tab: "map", rubric: "chart" },
   events: { tab: "map", rubric: "events" },
   calendar: { tab: "map", rubric: "calendar" },
-  quests: { tab: "heroes", rubric: "chests" },
-  heroTeam: { tab: "heroes", rubric: "chests" },
-  contest: { tab: "more", rubric: "contest" },
-  rivals: { tab: "map", rubric: "rivals" },
+  quests: { tab: "cell", rubric: "chests" },
+  heroTeam: { tab: "cell", rubric: "chests" },
+  contest: { tab: "season", rubric: "contest" },
+  rivals: { tab: "stories", rubric: "rivals" },
   defense: { tab: "stories", rubric: "defense" },
   reports: { tab: "stories", rubric: "reports" },
-  ranking: { tab: "more", rubric: "power" },
-  gazette: { tab: "more", rubric: "gazette" },
-  species: { tab: "more", rubric: "species" },
-  apex: { tab: "more", rubric: "apex" },
-  museum: { tab: "more", rubric: "museum" },
-  allianceTechs: { tab: "more", rubric: "techs" },
-  allianceHelp: { tab: "more", rubric: "help" },
-  researchCell: { tab: "cell", rubric: "cell" },
-  researchTroops: { tab: "cell", rubric: "troops" },
-  researchGenes: { tab: "cell", rubric: "genes" },
+  ranking: { tab: "season", rubric: "power" },
+  gazette: { tab: "season", rubric: "gazette" },
+  species: { tab: "season", rubric: "species" },
+  apex: { tab: "season", rubric: "apex" },
+  museum: { tab: "season", rubric: "museum" },
+  allianceTechs: { tab: "alliance", rubric: "techs" },
+  allianceHelp: { tab: "alliance", rubric: "help" },
+  researchCell: { tab: "evolve", rubric: "cell" },
+  researchTroops: { tab: "evolve", rubric: "troops" },
+  researchGenes: { tab: "evolve", rubric: "genes" },
 };
 
-/** Est-on à cet endroit ? La cellule, c'est sa lame : une rubrique d'évolution n'en est pas. */
+const fromRail = (link: string): string =>
+  `${id("rail-events")}[aria-expanded="false"], ${id(link)}`;
+
+const RAIL_PATHS: Readonly<Partial<Record<TutorialPlace, string>>> = {
+  calendar: fromRail("season-next"),
+  events: fromRail("events-open"),
+};
+
+const SYMBIOSOME = `.slide:not(.is-away) ${id("slot-symbiosome")}, ${id("table-symbiosome")}`;
+
+/** Est-on à cet endroit ? */
 export function isAtPlace(here: Place, place: TutorialPlace): boolean {
+  if (place === "cell") return onSlide(here);
   const wanted = TUTORIAL_PLACE_OF[place];
-  if (wanted.tab === "cell" && wanted.rubric === null) return onSlide(here);
-  return here.tab === wanted.tab && (wanted.rubric === null || here.rubric === wanted.rubric);
+  return here.tab === wanted.tab && here.rubric === wanted.rubric;
 }
 
 /** Cet endroit existe-t-il pour ce joueur (onglet ouvert, rubrique ouverte, alliance) ? */
 export function canReach(place: TutorialPlace, context: TabsContext): boolean {
   const wanted = TUTORIAL_PLACE_OF[place];
   const shown = settlePlace(wanted, context);
-  if (wanted.rubric === null) return shown.tab === wanted.tab;
   return shown.tab === wanted.tab && shown.rubric === wanted.rubric;
 }
 
@@ -123,20 +129,16 @@ export function canTeach(steps: readonly TutorialStep[], context: TabsContext): 
  * (`placeSelector`). La barre les montre tant qu'il court, même pas encore visités (ADR 0147).
  */
 export function tutorialTabs(steps: readonly TutorialStep[]): Tab[] {
-  return steps.flatMap((step) => {
-    if (!("at" in step)) return [];
-    const wanted = TUTORIAL_PLACE_OF[step.at];
-    return [isHome(wanted.rubric ?? HOMES[wanted.tab]) ? wanted.tab : "more"];
-  });
+  return steps.flatMap((step) =>
+    "at" in step && RAIL_PATHS[step.at] === undefined ? [TUTORIAL_PLACE_OF[step.at].tab] : [],
+  );
 }
 
-/**
- * Ce que le cadre entoure pour mener à un endroit (ADR 0138). Une page d'arrivée : son onglet, qui
- * y mène toujours. Une autre rubrique : l'onglet Plus, puis, sur ses portes, la sienne.
- */
 export function placeSelector(here: Place, place: TutorialPlace): string {
-  const wanted = TUTORIAL_PLACE_OF[place];
-  const rubric = wanted.rubric ?? HOMES[wanted.tab];
-  if (isHome(rubric)) return id(`tab-${wanted.tab}`);
-  return id(here.rubric === "hub" ? `rubric-${rubric}` : "tab-more");
+  const rail = RAIL_PATHS[place];
+  if (rail !== undefined) return rail;
+  const { tab, rubric } = TUTORIAL_PLACE_OF[place];
+  const toTab = id(`tab-${tab}`);
+  if (rubric === "chests") return onSlide(here) ? SYMBIOSOME : toTab;
+  return here.tab !== tab || rubric === HOMES[tab] ? toTab : id(`rubric-${String(rubric)}`);
 }

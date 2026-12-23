@@ -12,12 +12,12 @@
   z-index: var(--layer-tabs);
   border-top: var(--line);
   background: var(--bar);
-  padding: var(--space-1) var(--space-1) max(var(--space-1), env(safe-area-inset-bottom));
+  padding: var(--space-1) 0 max(var(--space-1), env(safe-area-inset-bottom));
 }
 
 .tabbar-list {
   display: flex;
-  gap: var(--space-1);
+  gap: 2px;
   max-width: 640px;
   margin: 0 auto;
 }
@@ -34,7 +34,7 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: var(--space-1) 2px;
+  padding: var(--space-1) 0;
   border: 0;
   border-radius: var(--radius);
   background: transparent;
