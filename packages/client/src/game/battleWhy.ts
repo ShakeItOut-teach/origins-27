@@ -1,5 +1,5 @@
 import { battleAdvice, losesWithout, onLand, plannedLosses } from "@o27/core";
-import type { Battle, BattleLine, BattleSide, PlayerState } from "@o27/core";
+import type { Battle, BattleAdvice, BattleLine, BattleSide, PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import type { Camp, CampId } from "./battleReport";
@@ -28,7 +28,7 @@ interface Ctx {
   readonly lang: Lang;
   readonly battle: Battle;
   readonly own: boolean;
-  readonly strike: number;
+  readonly advice: BattleAdvice;
   readonly t: (key: TextKey) => string;
   readonly n: (value: number) => string;
 }
@@ -45,8 +45,7 @@ const LINE_ICON: Readonly<Record<BattleLine["key"], FactIcon>> = {
 };
 
 function gapFact(ctx: Ctx): Fact {
-  const { lang, battle, t, n } = ctx;
-  const advice = battleAdvice(battle, ctx.strike);
+  const { lang, battle, advice, t, n } = ctx;
   if (!ctx.own) {
     const m = n(advice.margin);
     return {
@@ -72,8 +71,7 @@ function gapFact(ctx: Ctx): Fact {
 }
 
 function tipFacts(ctx: Ctx): Fact[] {
-  const { lang, battle, t, n } = ctx;
-  const advice = battleAdvice(battle, ctx.strike);
+  const { lang, battle, advice, t, n } = ctx;
   if (advice.won || !ctx.own) return [];
   const raid = battle.mine === "attacker";
   const facts: Fact[] = [];
@@ -96,11 +94,12 @@ function tipFacts(ctx: Ctx): Fact[] {
     });
   }
   if (advice.strikeWouldWin) {
+    const p = advice.strikePercent;
     facts.push({
-      label: fillText(t("battle.advice.strike"), { p: ctx.strike }),
+      label: fillText(t("battle.advice.strike"), { p }),
       parts: [
         { icon: line("gap") },
-        { icon: line("strike"), text: signed(lang, ctx.strike, percent(lang, ctx.strike)) },
+        { icon: line("strike"), text: signed(lang, p, percent(lang, p)) },
       ],
     });
   }
@@ -202,7 +201,7 @@ function decisive(ctx: Ctx, side: BattleSide, forces: readonly Fact[]): Fact[] {
   ];
   const top = values.indexOf(Math.max(...values));
   const alone = values.length < 2 || top === -1 || !losesWithout(ctx.battle, values[top] ?? 0);
-  if (alone || !battleAdvice(ctx.battle).won) return [...forces];
+  if (alone || !ctx.advice.won) return [...forces];
   return forces.map((fact, index) =>
     index === top
       ? {
@@ -238,10 +237,7 @@ export function battleWhy(
     lang,
     battle: report.battle,
     own: camps.some((camp) => camp.mine),
-    strike:
-      report.kind === "hunt"
-        ? BALANCE.hunt.strikeAttackPercent
-        : BALANCE.rivals.raid.strikeAttackPercent,
+    advice: battleAdvice(report.battle, report.kind),
     t: (key) => translate(lang, landWordKey(land, key)),
     n: (value) => formatCount(value, lang),
   };

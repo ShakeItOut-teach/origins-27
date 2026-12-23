@@ -125,7 +125,12 @@ export function leviathanStrike(state: PlayerState, at: number): Step {
     return {
       state,
       events: [
-        { type: "leviathanRepelled", at, event: event.id, battle: strikeBattle(state, attack, at) },
+        {
+          type: "leviathanRepelled",
+          at,
+          event: event.id,
+          battle: strikeBattle(state, attack, at, null),
+        },
       ],
     };
   }

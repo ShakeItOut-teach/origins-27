@@ -22,6 +22,8 @@ import {
 } from "./index";
 import type { Battle, OrderErrorCode, PlayerState, Report, ZoneEvent } from "./index";
 import { cellTroubles } from "./events";
+import { partySize } from "./hunt";
+import { defensePower, reinforcements } from "./rivals";
 import { trackReports } from "./reports";
 
 const HOUR = 3_600_000;
@@ -281,6 +283,24 @@ describe("le journal des rapports", () => {
       won: false,
       who: event.id,
       troops: 2,
+    });
+    const battle = struck.reports[0]?.battle;
+    expect(battle).toMatchObject({ mine: "defender", attackerWon: true });
+    expect(battle?.defender.total).toBe(defensePower(state) + reinforcements(state, first));
+    expect(battle?.defender.troops.reduce((sum, entry) => sum + entry.lost, 0)).toBe(2);
+    expect(partySize(state.troops) - partySize(struck.troops)).toBe(2);
+  });
+
+  it("raconte une frappe repoussée : la défense a tenu, sans aucune perte", () => {
+    const { slot, event } = leviathan();
+    const first = event.startsAt + BALANCE.events.leviathan.strikeHours * HOUR;
+    const state = player({ troops: partyOf({ guardian: 300 }) }, first - 1000, slot);
+    const report = advance(state, first).state.reports[0];
+    expect(report).toMatchObject({ kind: "leviathan", won: true, troops: 0 });
+    expect(report?.battle).toMatchObject({
+      mine: "defender",
+      attackerWon: false,
+      defender: { lossPercent: 0, troops: [{ troop: "guardian", count: 300, lost: 0 }] },
     });
   });
 

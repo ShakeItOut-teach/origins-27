@@ -4,7 +4,7 @@
  * Ce module ne décide rien : il raconte les nombres que le combat a vraiment utilisés.
  */
 import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
-import type { PreyKind, TroopId } from "@o27/data";
+import type { PreyKind, ReportKind, TroopId } from "@o27/data";
 import { playerCell, seenOrganisms } from "./ocean";
 import { counterPercent, NO_PATHS } from "./paths";
 import type { FoePaths } from "./paths";
@@ -143,6 +143,7 @@ export interface BattleAdvice {
   readonly troopCount: number;
   /** En attaque : toucher la bulle pendant le combat aurait suffi. */
   readonly strikeWouldWin: boolean;
+  readonly strikePercent: number;
 }
 
 /**
@@ -160,39 +161,66 @@ export function losesWithout(battle: Battle, value: number): boolean {
  * La clé du combat. En attaque, il faut être plus fort que la garde ; en défense, une défense
  * au moins égale à l'attaque la repousse. Aucun hasard : l'écart dit tout.
  */
-export function battleAdvice(
-  battle: Battle,
-  strikePercent: number = BALANCE.rivals.raid.strikeAttackPercent,
-): BattleAdvice {
-  const mine = battle.mine === "attacker" ? battle.attacker : battle.defender;
-  const foe = battle.mine === "attacker" ? battle.defender : battle.attacker;
-  const won = battle.mine === "attacker" ? battle.attackerWon : !battle.attackerWon;
+export function battleAdvice(battle: Battle, kind: ReportKind): BattleAdvice {
+  const attacking = battle.mine === "attacker";
+  const [mine, foe] = attacking
+    ? [battle.attacker, battle.defender]
+    : [battle.defender, battle.attacker];
+  const won = attacking === battle.attackerWon;
   const margin = Math.abs(mine.total - foe.total);
   const weaker = Math.max(1, Math.min(mine.total, foe.total));
-  // L'attaquant doit dépasser la garde ; le défenseur n'a qu'à l'égaler.
-  const missing = won
-    ? 0
-    : battle.mine === "attacker"
-      ? foe.total - mine.total + 1
-      : foe.total - mine.total;
-  let best: BattleTroop | null = null;
-  for (const entry of mine.troops) if (best === null || entry.each > best.each) best = entry;
+  const target = attacking ? foe.total + 1 : foe.total;
+  const missing = won ? 0 : Math.max(0, target - mine.total);
+  const best = missing > 0 ? bestTroop(mine) : null;
+  const strikePercent =
+    kind === "hunt" ? BALANCE.hunt.strikeAttackPercent : BALANCE.rivals.raid.strikeAttackPercent;
   const struck = mine.lines.some((entry) => entry.key === "strike");
-  const cells = troopsTotal(mine.troops);
-  const strikeWouldWin =
-    !won &&
-    battle.mine === "attacker" &&
-    !struck &&
-    mine.total + Math.floor((cells * strikePercent) / 100) > foe.total;
   return {
     won,
     margin,
     marginPercent: Math.round((100 * margin) / weaker),
-    missing: Math.max(0, missing),
-    troop: missing > 0 && best !== null ? best.troop : null,
-    troopCount: missing > 0 && best !== null ? Math.ceil(missing / Math.max(1, best.each)) : 0,
-    strikeWouldWin,
+    missing,
+    troop: best?.troop ?? null,
+    troopCount: best === null ? 0 : cellsToWin(battle, target, best.each),
+    strikeWouldWin: !won && attacking && !struck && forceIfStruck(mine, strikePercent) >= target,
+    strikePercent,
   };
+}
+
+function bestTroop(mine: BattleSide): BattleTroop | null {
+  let best: BattleTroop | null = null;
+  for (const entry of mine.troops) if (best === null || entry.each > best.each) best = entry;
+  return best;
+}
+
+function percentOf(mine: BattleSide, key: BattleLine["key"]): number {
+  return mine.lines.find((entry) => entry.key === key)?.percent ?? 0;
+}
+
+function valueOf(mine: BattleSide, key: BattleLine["key"]): number {
+  return mine.lines.reduce((sum, entry) => sum + (entry.key === key ? entry.value : 0), 0);
+}
+
+function forceIfStruck(mine: BattleSide, strikePercent: number): number {
+  const struck = Math.floor((troopsTotal(mine.troops) * (100 + strikePercent)) / 100);
+  return Math.floor((struck * (100 + percentOf(mine, "attackBonus"))) / 100);
+}
+
+function beforePercent(value: number, percent: number): number {
+  return Math.ceil((value * 100) / (100 + percent));
+}
+
+function cellsToWin(battle: Battle, target: number, each: number): number {
+  const mine = battle[battle.mine];
+  const needed =
+    battle.mine === "attacker"
+      ? beforePercent(
+          beforePercent(target, percentOf(mine, "attackBonus")),
+          percentOf(mine, "strike"),
+        )
+      : beforePercent(target - valueOf(mine, "reinforcements"), percentOf(mine, "defenseBonus")) -
+        valueOf(mine, "wall");
+  return Math.ceil((needed - troopsTotal(mine.troops)) / Math.max(1, each));
 }
 
 /**

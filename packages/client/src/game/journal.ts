@@ -82,7 +82,7 @@ export function missingForce(report: Report): number | null {
   const battle = report.battle;
   if (report.won || battle === undefined || battle.mine !== "attacker") return null;
   if (report.kind !== "raid" && report.kind !== "hunt") return null;
-  return battleAdvice(battle).missing;
+  return battleAdvice(battle, report.kind).missing;
 }
 
 /** Le même envoi que dans le rapport : même cible, même troupe. `null` si on ne sait pas le refaire. */

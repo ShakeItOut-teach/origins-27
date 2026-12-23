@@ -66,6 +66,15 @@ describe("le détail d'une chasse (ADR 0168)", () => {
     expect(huntBattle({ ...hunt(60), cancelled: true })).toEqual({});
   });
 
+  it("une chasse gagnée ne montre jamais une force inférieure à la garde", () => {
+    const won = fought(hunt(30), false);
+    expect(won.outcome?.won).toBe(true);
+    expect(huntBattle(won).battle?.attackerWon).toBe(true);
+    expect(huntBattle({ ...won, power: 9_999 })).toEqual({});
+    const lost = fought(hunt(9_999), false);
+    expect(huntBattle({ ...lost, power: 1 })).toEqual({});
+  });
+
   it("le rapport le garde, et la sauvegarde le relit tel quel", () => {
     const event: GameEvent = {
       type: "huntReturned",
@@ -87,8 +96,29 @@ describe("le détail d'une chasse (ADR 0168)", () => {
     const { battle } = huntBattle(fought(hunt(60), false));
     if (battle === undefined) throw new Error("combat attendu");
     expect(battle.attackerWon).toBe(false);
-    expect(battleAdvice(battle, BALANCE.hunt.strikeAttackPercent).strikeWouldWin).toBe(true);
-    expect(battleAdvice(battle).strikeWouldWin).toBe(false);
+    expect(battleAdvice(battle, "hunt")).toMatchObject({
+      strikeWouldWin: true,
+      strikePercent: BALANCE.hunt.strikeAttackPercent,
+    });
+    expect(battleAdvice(battle, "raid")).toMatchObject({
+      strikeWouldWin: false,
+      strikePercent: BALANCE.rivals.raid.strikeAttackPercent,
+    });
+  });
+
+  it("après une bulle touchée, le conseil d'une chasse suffit tout juste", () => {
+    for (const power of [151, 200, 237, 400]) {
+      const target = fought(hunt(power), true);
+      const { battle } = huntBattle(target);
+      if (battle === undefined) throw new Error("combat attendu");
+      const { troop, troopCount } = battleAdvice(battle, "hunt");
+      if (troop === null) throw new Error("conseil attendu");
+      const wins = (more: number): boolean => {
+        const party = { ...target.party, [troop]: target.party[troop] + more };
+        return huntWins(huntForce(party, target.kind, true), power);
+      };
+      expect([wins(troopCount), wins(troopCount - 1)]).toEqual([true, false]);
+    }
   });
 });
 
@@ -96,7 +126,7 @@ describe("le détail d'une frappe du Léviathan (ADR 0168)", () => {
   it("la défense comptée est celle du joueur ; à égalité, elle tient", () => {
     const state = player();
     const defense = defensePower(state);
-    const held = strikeBattle(state, defense, NOW);
+    const held = strikeBattle(state, defense, NOW, null);
     expect(held.defender.total).toBe(defense);
     expect(held.attackerWon).toBe(false);
     expect(held.defender.lossPercent).toBe(0);
@@ -104,5 +134,12 @@ describe("le détail d'une frappe du Léviathan (ADR 0168)", () => {
     expect(lost.attackerWon).toBe(true);
     expect(lost.attacker).toMatchObject({ total: defense + 1, troops: [], lossPercent: null });
     expect(lost.defender.troops[0]).toMatchObject({ troop: "hunter", count: 30, lost: 4 });
+  });
+
+  it("le rapport d'une frappe reprend l'issue reçue, sans la recalculer", () => {
+    const state = player();
+    const attack = defensePower(state) + 1;
+    expect(strikeBattle(state, attack, NOW, null).attackerWon).toBe(false);
+    expect(strikeBattle(state, attack - 1, NOW, partyOf()).attackerWon).toBe(true);
   });
 });
