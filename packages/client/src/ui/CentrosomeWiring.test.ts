@@ -85,10 +85,10 @@ function memory(kept?: string) {
   };
 }
 
-function screen(state: PlayerState) {
+function screen(opened: PlayerState) {
   const sent: Order[] = [];
   const field = { focus: vi.fn(), select: vi.fn() };
-  const render = () => {
+  const render = (state: PlayerState = opened) => {
     at = 0;
     const tree = walk(
       CentrosomePanel({
@@ -154,6 +154,19 @@ describe("la dernière cellule fille qu'on a fait naître", () => {
       .render()
       .bar.onLaunch();
     expect(pendingGestures(shelf)).not.toHaveProperty("birthLast");
+  });
+});
+
+describe("écran ouvert", () => {
+  it("une naissance venue d'ailleurs ne change ni les cases, ni la cellule choisie, ni le nombre", () => {
+    const { render } = screen(player({ scout: 9 }));
+    const tiles = (tree: ReactElement<Anything>[]) =>
+      tree.flatMap(({ props }) => props["data-testid"]?.match(/^troop-pick-\w+$/) ?? []);
+    const before = render();
+    before.bar.onAsked({ text: "37", by: "typed" });
+    const after = render(player({ scout: 9, toxic: 1 }));
+    expect(tiles(after.tree)).toEqual(tiles(before.tree));
+    expect([after.bar.troop, after.bar.asked.text]).toEqual(["scout", "37"]);
   });
 });
 
