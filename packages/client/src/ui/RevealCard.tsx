@@ -1,4 +1,4 @@
-import { heroGainFact } from "../game/heroFacts";
+import { heroGainFact } from "../game/revealFacts";
 import type { Reveal } from "../game/heroReveal";
 import { heroName, rarityOf } from "../game/heroView";
 import { isUnlocked } from "../game/revealKind";

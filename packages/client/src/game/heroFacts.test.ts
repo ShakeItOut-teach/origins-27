@@ -7,7 +7,6 @@ import type { Fact } from "./facts";
 import {
   amberMissingFact,
   bonusChestFact,
-  capsuleFact,
   cellsRange,
   chancesHeadFacts,
   cellsFact,
@@ -21,7 +20,6 @@ import {
   homeNotes,
   levelFact,
   renewFact,
-  revealFacts,
   roleFact,
   sheetLegend,
   slotBonusFact,
@@ -29,6 +27,7 @@ import {
   uniqueFact,
 } from "./heroFacts";
 import { revealsOf, summaryOf } from "./heroReveal";
+import { capsuleFact, revealFacts } from "./revealFacts";
 import type { Reveal } from "./heroReveal";
 import type { Lang } from "./text";
 

@@ -3,7 +3,7 @@ import type { PlayerState } from "@o27/core";
 import { HEROES, HERO_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { factIcons, line } from "./facts";
-import { revealFacts } from "./heroFacts";
+import { revealFacts } from "./revealFacts";
 import { revealsOf, summaryOf } from "./heroReveal";
 
 /** Ouvre `count` coffres par le moteur, et rend les cartes que l'écran montrera. */

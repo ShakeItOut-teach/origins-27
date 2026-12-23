@@ -1,9 +1,10 @@
 import type { TextKey } from "@o27/data";
 import { useEffect, useMemo, useRef } from "react";
-import { capsuleFact, heroLegend, revealFacts, summaryFacts } from "../game/heroFacts";
+import { heroLegend, summaryFacts } from "../game/heroFacts";
 import { summaryOf } from "../game/heroReveal";
 import type { Reveal } from "../game/heroReveal";
 import { capsuleImage, heroImage } from "../game/heroView";
+import { capsuleFact, revealFacts } from "../game/revealFacts";
 import { revealSaid } from "../game/revealWords";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
