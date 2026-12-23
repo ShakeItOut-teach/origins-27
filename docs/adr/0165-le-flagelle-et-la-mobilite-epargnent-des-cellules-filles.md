@@ -115,8 +115,8 @@ Ce qu'il faut en savoir :
 - **Chaque niveau de Survie sert**, sans héros de pertes : le plancher n'est jamais atteint. Avec
   l'addition, un joueur qui avait le gène et la lignée au Noyau 20 ne gagnait plus rien après la
   Survie 3.
-- **Avec le gène, la lignée et un héros de pertes, le plancher reste atteint.** Mosasaure seul y
-  suffit : dès la Survie 7 au Noyau 21, à la Survie 8 au Noyau 20. Avec Mosasaure et Cœlacanthe, dès
+- **Avec le gène, la lignée et un héros de pertes, le plancher peut encore être atteint.** Mosasaure
+  seul y suffit : dès la Survie 7 au Noyau 21, à la Survie 8 au Noyau 20. Avec Mosasaure et Cœlacanthe, dès
   la Survie 7 au Noyau 20. S'il reste un niveau de Survie à acheter, sa fiche le dit alors,
   « Plancher atteint : le niveau suivant n'apporte rien de plus », sans promettre de suite. Le
   détail du Flagelle dit le total quand le plancher le coupe (« −71 % → −75 % », au Noyau 20 et à la
