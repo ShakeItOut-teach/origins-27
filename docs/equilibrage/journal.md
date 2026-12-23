@@ -5165,3 +5165,36 @@ au même plafond, monter le héros d'attaque ou sa maison déplace un peu d'atta
 trois aux deux mesures d'avant : il ne peut alors pas devenir APEX. La part de ce changement et celle du
 bruit ne sont pas séparées, et aucune borne ne l'exige (ADR 0145, décision 2). Le monde 88
 (graine 8) est au jour 25 pour le présent : un second monde à cette date ferait échouer la borne.
+
+## 2026-12-23 — Les pertes multipliées, avec les trois sorties et sans le compagnon (T4-1)
+
+**Intention :** savoir si la borne cassée deux entrées plus haut (celui qui ne pille jamais, jour 24 dans
+le monde de graine 5) l'est encore une fois le compagnon retiré. Aucun chiffre du jeu ni aucune borne ne
+change.
+
+**Mesure** (`pnpm test:mondes`, graines 1 à 8, le même code, l'addition puis la multiplication des
+pertes) : les trente tests passent dans les deux cas.
+
+| Mesure                                | Borne            | Addition                                  | Multiplication                            |
+| ------------------------------------- | ---------------- | ----------------------------------------- | ----------------------------------------- |
+| Tout au rang 20, présent              | 22 à 24, un à 25 | 23, 23, 24, 22, 24, 23, 23, 25            | 23, 23, 24, 22, 22, 23, 23, 24            |
+| Tout au rang 20, grand pilleur        | 21 à 24          | 22, 24, 24, 22, 24, 24, 23, 24            | 22, 24, 24, 22, 24, 24, 23, 22            |
+| Tout au rang 20, quatre visites       | 19 à 23          | 22, 22, 22, 22, 21, 22, 23, 22            | 21, 22, 22, 22, 21, 23, 23, 22            |
+| Tout au rang 20, ne pille jamais      | 25 ou après      | jamais, 25, jamais, 26, 26, jamais ×2, 27 | jamais, 25, jamais, 26, **26**, jamais ×3 |
+| Puissance finale, présent, médiane    | aucune           | 188 841                                   | 188 841                                   |
+| Puissance du pilleur sur le récolteur | plus de 125 %    | 165,7 %                                   | 166,0 %                                   |
+| Unité du héros seule, grand pilleur   | 5 % ou plus      | 5,42 %                                    | 5,61 %                                    |
+| Unité et bonus du héros, présent      | 10 à 25 %        | 24,89 %                                   | 24,93 %                                   |
+
+**La borne tient :** dans le monde de graine 5, celui qui ne pille jamais finit au jour 26, le grand
+pilleur au jour 24. Aucun monde n'a plus le présent au jour 25.
+
+**À surveiller :**
+
+- la marge est mince : celui qui ne pille jamais finit au jour 25 dans le monde de graine 2, juste sur
+  la borne, et le grand pilleur au jour 24, sa limite, dans quatre mondes sur huit ;
+- la borne ne regarde que les fins trop tôt. Celui qui ne pille jamais n'a pas tout au rang 20 dans cinq
+  mondes sur huit, contre quatre avec l'addition, et ne devient APEX que dans trois mondes, avec l'une
+  comme avec l'autre ;
+- d'un monde à l'autre, les dates bougent d'un ou deux jours dans les deux sens : ces écarts ne se
+  séparent pas du bruit.
