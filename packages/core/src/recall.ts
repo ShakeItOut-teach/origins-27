@@ -4,39 +4,50 @@
  */
 import type { GameEvent, OrderErrorCode, PlayerState } from "./types";
 import { canCancelSortie, pickSortie, updateSortie } from "./sorties";
+import type { GroupSortie } from "./sorties";
 import { cancelReturnMs, refundedEnergy } from "./world";
 
 type Outcome =
   | { readonly state: PlayerState; readonly events: readonly GameEvent[] }
   | { readonly error: OrderErrorCode };
 
-/** Rappeler le groupe n'est possible que tant qu'il n'a pas atteint la proie. */
+function recalled(
+  state: PlayerState,
+  group: GroupSortie,
+  event: (returnsAt: number) => GameEvent,
+): Outcome {
+  const { startedAt, arrivesAt } = group;
+  if (state.now >= arrivesAt) return { error: "tooLate" };
+  const returnsAt = state.now + cancelReturnMs(startedAt, 2 * arrivesAt - startedAt, state.now);
+  return {
+    state: updateSortie(
+      { ...state, energy: refundedEnergy(state.energy, group.energy) },
+      { ...group, returnsAt, cancelled: true },
+    ),
+    events: [event(returnsAt)],
+  };
+}
+
 export function cancelHunt(state: PlayerState, target?: string): Outcome {
   const hunt = pickSortie(state, "hunt", target, canCancelSortie);
   if ("error" in hunt) return hunt;
-  if (state.now >= hunt.arrivesAt) return { error: "tooLate" };
-  const returnsAt =
-    state.now + cancelReturnMs(hunt.startedAt, 2 * hunt.arrivesAt - hunt.startedAt, state.now);
-  return {
-    state: updateSortie(
-      { ...state, energy: refundedEnergy(state.energy, hunt.energy) },
-      { ...hunt, returnsAt, cancelled: true },
-    ),
-    events: [{ type: "huntCancelled", at: state.now, prey: hunt.prey, returnsAt }],
-  };
+  const { prey } = hunt;
+  return recalled(state, hunt, (returnsAt) => ({
+    type: "huntCancelled",
+    at: state.now,
+    prey,
+    returnsAt,
+  }));
 }
 
 export function cancelRaid(state: PlayerState, target?: string): Outcome {
   const raid = pickSortie(state, "raid", target, canCancelSortie);
   if ("error" in raid) return raid;
-  if (state.now >= raid.arrivesAt) return { error: "tooLate" };
-  const returnsAt =
-    state.now + cancelReturnMs(raid.startedAt, 2 * raid.arrivesAt - raid.startedAt, state.now);
-  return {
-    state: updateSortie(
-      { ...state, energy: refundedEnergy(state.energy, raid.energy) },
-      { ...raid, returnsAt, cancelled: true },
-    ),
-    events: [{ type: "raidCancelled", at: state.now, rival: raid.rival, returnsAt }],
-  };
+  const { rival } = raid;
+  return recalled(state, raid, (returnsAt) => ({
+    type: "raidCancelled",
+    at: state.now,
+    rival,
+    returnsAt,
+  }));
 }

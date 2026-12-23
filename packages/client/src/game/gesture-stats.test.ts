@@ -20,6 +20,8 @@ describe("les gestes sur l'écran du gardien", () => {
     expect(gestureLabel("spotBack")).toBe("gesture.spotBack");
     expect(gestureLabel("railTuto")).toBe("gesture.railTuto");
     expect(gestureLabel("sortieThree")).toBe("gesture.sortieThree");
+    expect(gestureLabel("tutoSkipAll")).toBe("gesture.tutoSkipAll");
+    expect(gestureLabel("undo")).toBe("gesture.undo");
     expect(gestureLabel("tabMap")).toBe("tab.map");
     expect(gestureLabel("inconnu")).toBeNull();
     expect(gestureLabel("toString")).toBeNull();

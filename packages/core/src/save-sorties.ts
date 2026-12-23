@@ -65,14 +65,10 @@ function readExpedition(value: Raw): Expedition {
   };
 }
 
-function readHunt(value: Raw): Hunt {
-  const what = "chasse";
-  const { outcome, taming } = value;
-  if (taming !== undefined && !isCount(taming)) invalid(what);
-  if (outcome !== null && !isRecord(outcome)) return invalid("issue de la chasse");
+function readGroup(value: Raw, what: string) {
+  const { outcome } = value;
+  if (outcome !== null && !isRecord(outcome)) return invalid(what);
   return {
-    type: "hunt",
-    prey: targetOf(value.prey, what),
     kind: PREY_KINDS.find((id) => id === value.kind) ?? invalid(what),
     ...counts(value, GROUP, what),
     party: readTroops(value.party, what),
@@ -80,38 +76,39 @@ function readHunt(value: Raw): Hunt {
       outcome === null
         ? null
         : {
-            won: flag(outcome.won, "issue de la chasse"),
-            struck: flag(outcome.struck, "issue de la chasse"),
-            losses: readTroops(outcome.losses, "issue de la chasse"),
+            won: flag(outcome.won, what),
+            struck: flag(outcome.struck, what),
+            losses: readTroops(outcome.losses, what),
           },
     cancelled: flag(value.cancelled, what),
-    ...(isCount(taming) ? { taming } : {}),
     ...readLeader(value, what),
+  };
+}
+
+function readHunt(value: Raw): Hunt {
+  const what = "chasse";
+  const { prey, taming } = value;
+  return {
+    type: "hunt",
+    prey: targetOf(prey, what),
+    ...readGroup(value, what),
+    ...(taming === undefined ? {} : { taming: isCount(taming) ? taming : invalid(what) }),
   };
 }
 
 function readRaid(value: Raw): Raid {
   const what = "attaque";
-  const { outcome } = value;
-  if (outcome !== null && !isRecord(outcome)) return invalid("issue de l'attaque");
+  const group = readGroup(value, what);
+  const battle = isRecord(value.outcome) ? value.outcome.battle : undefined;
   return {
     type: "raid",
     rival: targetOf(value.rival, what),
-    kind: PREY_KINDS.find((id) => id === value.kind) ?? invalid(what),
-    ...counts(value, [...GROUP, "sugar", "bricks"], what),
-    party: readTroops(value.party, what),
-    outcome:
-      outcome === null
-        ? null
-        : {
-            won: flag(outcome.won, "issue de l'attaque"),
-            struck: flag(outcome.struck, "issue de l'attaque"),
-            losses: readTroops(outcome.losses, "issue de l'attaque"),
-            ...(outcome.battle === undefined ? {} : { battle: readBattle(outcome.battle) }),
-          },
-    cancelled: flag(value.cancelled, what),
+    ...group,
+    ...counts(value, ["sugar", "bricks"], what),
+    ...(group.outcome === null || battle === undefined
+      ? {}
+      : { outcome: { ...group.outcome, battle: readBattle(battle) } }),
     ...readRaidExtras(value),
-    ...readLeader(value, what),
   };
 }
 
@@ -158,81 +155,21 @@ export function readSorties(
   return { sorties: version >= 34 ? readList(raw.sorties) : readSingles(raw, version, offense) };
 }
 
-function writeExpedition(sortie: Expedition): Raw {
+function writeOutcome(outcome: Raid["outcome"]): Raw | null {
+  if (outcome === null) return null;
+  const { battle } = outcome;
   return {
-    type: sortie.type,
-    place: sortie.place,
-    kind: sortie.kind,
-    loot: sortie.loot,
-    energy: sortie.energy,
-    restMs: sortie.restMs,
-    startedAt: sortie.startedAt,
-    returnsAt: sortie.returnsAt,
-    cancelled: sortie.cancelled,
-    ...(sortie.auto === true ? { auto: true } : {}),
-  };
-}
-
-function writeHunt(sortie: Hunt): Raw {
-  const { outcome } = sortie;
-  return {
-    type: sortie.type,
-    prey: sortie.prey,
-    kind: sortie.kind,
-    power: sortie.power,
-    proteins: sortie.proteins,
-    energy: sortie.energy,
-    restMs: sortie.restMs,
-    party: writeTroops(sortie.party),
-    startedAt: sortie.startedAt,
-    arrivesAt: sortie.arrivesAt,
-    resolveAt: sortie.resolveAt,
-    returnsAt: sortie.returnsAt,
-    outcome:
-      outcome === null
-        ? null
-        : { won: outcome.won, struck: outcome.struck, losses: writeTroops(outcome.losses) },
-    cancelled: sortie.cancelled,
-    ...(sortie.taming === undefined ? {} : { taming: sortie.taming }),
-    ...(sortie.leader === undefined ? {} : { leader: sortie.leader }),
-  };
-}
-
-function writeRaid(sortie: Raid): Raw {
-  const { outcome } = sortie;
-  return {
-    type: sortie.type,
-    rival: sortie.rival,
-    kind: sortie.kind,
-    power: sortie.power,
-    sugar: sortie.sugar,
-    bricks: sortie.bricks,
-    proteins: sortie.proteins,
-    energy: sortie.energy,
-    restMs: sortie.restMs,
-    party: writeTroops(sortie.party),
-    startedAt: sortie.startedAt,
-    arrivesAt: sortie.arrivesAt,
-    resolveAt: sortie.resolveAt,
-    returnsAt: sortie.returnsAt,
-    outcome:
-      outcome === null
-        ? null
-        : {
-            won: outcome.won,
-            struck: outcome.struck,
-            losses: writeTroops(outcome.losses),
-            ...(outcome.battle === undefined ? {} : { battle: writeBattle(outcome.battle) }),
-          },
-    cancelled: sortie.cancelled,
-    ...writeRaidExtras(sortie),
-    ...(sortie.leader === undefined ? {} : { leader: sortie.leader }),
+    ...outcome,
+    losses: writeTroops(outcome.losses),
+    ...(battle === undefined ? {} : { battle: writeBattle(battle) }),
   };
 }
 
 export function writeSorties(sorties: readonly Sortie[]): readonly Raw[] {
   return sorties.map((sortie) => {
-    if (sortie.type === "expedition") return writeExpedition(sortie);
-    return sortie.type === "hunt" ? writeHunt(sortie) : writeRaid(sortie);
+    if (sortie.type === "expedition") return { ...sortie };
+    const extras = sortie.type === "raid" ? writeRaidExtras(sortie) : {};
+    const outcome = writeOutcome(sortie.outcome);
+    return { ...sortie, party: writeTroops(sortie.party), outcome, ...extras };
   });
 }

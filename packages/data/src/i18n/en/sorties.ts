@@ -5,7 +5,7 @@ export const enSorties = {
   "state.alreadyTaming":
     "A group is already out taming a predator: wait for it to return, or call it back.",
   "state.whichSortie": "Several sorties fit: open the sheet of the one you mean.",
-  "gesture.sortieOne": "Group sent, the only one out",
-  "gesture.sortieTwo": "Group sent: two out",
-  "gesture.sortieThree": "Group sent: three out",
+  "gesture.sortieOne": "One sortie out",
+  "gesture.sortieTwo": "Two sorties out",
+  "gesture.sortieThree": "Three sorties out",
 } as const;

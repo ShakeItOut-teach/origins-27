@@ -6,7 +6,7 @@ export const frSorties = {
     "Un groupe est déjà parti apprivoiser un prédateur : attendez son retour, ou rappelez-le.",
   "state.whichSortie":
     "Plusieurs sorties sont possibles : ouvrez la fiche de celle que vous visez.",
-  "gesture.sortieOne": "Sortie partie seule",
-  "gesture.sortieTwo": "Sortie partie : deux en cours",
-  "gesture.sortieThree": "Sortie partie : trois en cours",
+  "gesture.sortieOne": "Une sortie en cours",
+  "gesture.sortieTwo": "Deux sorties en cours",
+  "gesture.sortieThree": "Trois sorties en cours",
 } as const;

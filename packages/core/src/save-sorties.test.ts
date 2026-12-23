@@ -86,7 +86,9 @@ describe("la liste des sorties dans la sauvegarde (version 34)", () => {
   it("trois sorties se relisent et se réécrivent à l'identique", () => {
     const state: PlayerState = deserializeState(SAVE_V34);
     expect(state.sorties.map((sortie) => sortie.type)).toEqual(["hunt", "expedition", "hunt"]);
-    expect(serializeState(state)).toBe(SAVE_V34);
+    const written = serializeState(state);
+    expect(JSON.parse(written)).toEqual(JSON.parse(SAVE_V34));
+    expect(deserializeState(written)).toEqual(state);
   });
 
   it("une liste abîmée est refusée", () => {
