@@ -47,7 +47,7 @@ const SURVIVING = { fury: 0, guard: 0, survival: 8, haste: 0 };
 const MOBILITY: readonly MutationId[] = ["swiftCilia", "quickDivision", "flagellum"];
 
 function led(base: PlayerState): PlayerState {
-  const hero = { level: 1, stars: 0, absorbed: 0 };
+  const hero = { level: 1, stars: 0, experience: 0 };
   const owned = { "heros-mosasaure": hero, "heros-coelacanthe": hero };
   const slots = { offense: "heros-mosasaure", defense: "heros-coelacanthe" } as const;
   return { ...base, heroes: { ...base.heroes, owned, ...slots } };

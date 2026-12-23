@@ -33,7 +33,7 @@ describe("la scène d'essences ne se fige qu'une fois tout posé (ADR 0166)", ()
     const essences = endsOf("essence-out", html);
     const loot = endsOf("loot-out", html);
     expect(essences).toHaveLength(cells);
-    expect(loot).toHaveLength(guaranteed ? 3 : 2);
+    expect(loot).toHaveLength(guaranteed ? 4 : 3);
     const last = Math.max(
       ...essences,
       ...loot,
@@ -62,13 +62,13 @@ describe("la scène d'essences ne se fige qu'une fois tout posé (ADR 0166)", ()
     for (const one of strong) expect(one).toMatch(/:not\(\.is-calm\)|\.is-closed|\.is-shaking/);
   });
 
-  it.each(["star", "amber"] as const)("%s : les gains sont posés avant la fin", (kind) => {
+  it("un héros déjà à vous : les gains sont posés avant la fin, en une seconde au plus", () => {
     for (const guaranteed of [false, true]) {
-      const reveal = revealFor("rare", kind, { guaranteed });
+      const reveal = revealFor("rare", "double", { guaranteed });
       const last = Math.max(...endsOf("loot-out", sceneOf(reveal)));
       expect(last).toBeGreaterThan(ms("--dur-chest"));
       expect(showMs(reveal)).toBeGreaterThanOrEqual(last - 0.001);
-      expect(showMs(reveal)).toBeLessThan(1000);
+      expect(showMs(reveal)).toBeLessThanOrEqual(1000);
     }
   });
 

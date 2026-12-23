@@ -30,12 +30,11 @@ function player(day = 1): PlayerState {
 const quiet: Watch = { births: 0, danger: false, day: 3, asleep: false };
 
 describe("le son d'une capsule ouverte (G-22)", () => {
-  it("des essences, un héros débloqué, une étoile ou de l'ambre ne sonnent pas pareil", () => {
+  it("des essences, un héros débloqué, un héros déjà à vous ne sonnent pas pareil", () => {
     expect(revealCue(revealFor("rare", "cells"))).toBe("harvest");
     expect(revealCue(revealFor("mythic", "new"))).toBe("win");
     expect(revealCue(revealFor("rare", "formed"))).toBe("win");
-    expect(revealCue(revealFor("rare", "star"))).toBe("reward");
-    expect(revealCue(revealFor("rare", "amber"))).toBe("reward");
+    expect(revealCue(revealFor("rare", "double"))).toBe("reward");
   });
 });
 

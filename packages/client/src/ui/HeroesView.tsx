@@ -106,7 +106,7 @@ export function HeroesView(props: Props) {
     setSheet(hero);
   };
   const open = (count: number): void => {
-    const before = state.heroes;
+    const before = state;
     const result = send({ type: "openHeroChest", count });
     if (result.ok) setOpening(revealsOf(result.events, before));
   };

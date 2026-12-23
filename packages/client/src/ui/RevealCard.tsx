@@ -1,11 +1,11 @@
-import { heroGainFact, showsStars } from "../game/revealFacts";
+import { heroGainFact } from "../game/revealFacts";
 import type { Reveal } from "../game/heroReveal";
 import { heroName, rarityOf } from "../game/heroView";
 import { isUnlocked } from "../game/revealKind";
 import { revealWord } from "../game/revealWords";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
-import { HeroPlate, HeroStars } from "./HeroPlate";
+import { HeroPlate } from "./HeroPlate";
 
 export function RevealCard({ reveal, lang }: { readonly reveal: Reveal; readonly lang: Lang }) {
   const unlocked = isUnlocked(reveal);
@@ -22,10 +22,9 @@ export function RevealCard({ reveal, lang }: { readonly reveal: Reveal; readonly
         <span className="reveal-word" data-testid="reveal-word">
           {revealWord(lang, reveal)}
         </span>
-        {!unlocked && (
+        {gain !== undefined && (
           <span className="reveal-gain">
-            {showsStars(reveal) && <HeroStars stars={reveal.stars} lang={lang} />}
-            {gain !== undefined && <FactView fact={gain} />}
+            <FactView fact={gain} />
           </span>
         )}
       </div>

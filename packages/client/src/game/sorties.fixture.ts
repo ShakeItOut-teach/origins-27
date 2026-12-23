@@ -22,7 +22,7 @@ export const PARTY = partyOf({ hunter: 15, armored: 15, swift: 15 });
 
 export function troopPlayer(more: Partial<PlayerState> = {}): PlayerState {
   const base = createPlayer(7, SEASON, NOW, { worldSeed: 27, slot: 4 });
-  const owned = { [LEADER]: { level: 1, stars: 0, absorbed: 0 } };
+  const owned = { [LEADER]: { level: 1, stars: 0, experience: 0 } };
   return advance(
     {
       ...base,

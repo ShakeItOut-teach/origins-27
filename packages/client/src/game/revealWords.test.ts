@@ -11,12 +11,9 @@ describe("le mot de la révélation (ADR 0166)", () => {
     }
   });
 
-  it("des essences, une étoile, de l'ambre : chacun son mot", () => {
+  it("des essences, un héros déjà à vous : chacun son mot", () => {
     expect(revealWord("fr", revealFor("epic", "cells"))).toBe("Essences");
-    expect(revealWord("fr", revealFor("epic", "star"))).toBe("Une étoile de plus");
-    expect(revealWord("fr", revealFor("epic", "amber"))).toBe("Changé en ambre");
-    expect(revealWord("fr", revealFor("epic", "formed", { stars: 1 }))).toBe("Une étoile de plus");
-    expect(revealWord("fr", revealFor("epic", "formed", { amber: 30 }))).toBe("Changé en ambre");
+    expect(revealWord("fr", revealFor("epic", "double"))).toBe("Déjà à vous\u00a0: ses essences");
   });
 
   it("à voix haute : le héros et sa rareté, ou le compte des essences", () => {
@@ -39,10 +36,16 @@ describe("le mot de la révélation (ADR 0166)", () => {
     expect(revealSaid("fr", revealFor("mythic", "cells"))).not.toContain("déjà à vous");
   });
 
+  it("un héros entier déjà à vous se dit en essences, à voix haute", () => {
+    expect(revealSaid("fr", revealFor("epic", "double"))).toBe(
+      "70 essences pour Dunkleosteus, déjà à vous\u00a0: 72 réunies sur 70.",
+    );
+  });
+
   it("aucune phrase ne garde une accolade à remplir", () => {
     for (const lang of ["fr", "en"] as const)
       for (const rarity of HERO_RARITIES)
-        for (const kind of ["new", "star", "amber", "cells", "formed"] as const)
+        for (const kind of ["new", "double", "cells", "formed"] as const)
           expect(revealSaid(lang, revealFor(rarity, kind))).not.toMatch(/[{}]/);
   });
 });

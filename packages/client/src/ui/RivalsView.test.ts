@@ -156,7 +156,7 @@ describe("la garde d'un rival : le même chiffre dans la liste, la tête de sa f
   /** Le joueur allié, un héros offensif en plus : un bonus d'attaque. */
   const boosted = (): PlayerState => {
     const base = allied();
-    const one = { level: 1, stars: 0, absorbed: 0 };
+    const one = { level: 1, stars: 0, experience: 0 };
     return {
       ...base,
       heroes: { ...base.heroes, owned: { "heros-limule": one }, offense: "heros-limule" },

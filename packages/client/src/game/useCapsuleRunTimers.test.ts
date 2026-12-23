@@ -19,7 +19,7 @@ vi.mock("./tokens", () => ({ tokenMs: (name: string) => readTokens().seconds(nam
 
 const MYTHIC = revealFor("mythic", "new");
 const ESSENCES = revealFor("rare", "cells");
-const STAR = revealFor("rare", "star");
+const DOUBLE = revealFor("rare", "double");
 const SHAKE = readTokens().seconds("--dur-chest-shake") * 1000;
 
 let heard: Cue[] = [];
@@ -86,7 +86,7 @@ afterEach(() => {
 
 describe("les minuteries d'une ouverture (ADR 0166)", () => {
   it("à la suite, les capsules s'ouvrent seules jusqu'au bilan", () => {
-    const { run, pass } = opened([ESSENCES, ESSENCES, STAR]);
+    const { run, pass } = opened([ESSENCES, ESSENCES, DOUBLE]);
     run().chain();
     run();
     const seen = new Set<number>();

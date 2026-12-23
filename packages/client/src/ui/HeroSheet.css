@@ -103,7 +103,7 @@
   font-family: var(--font-text);
 }
 
-.button.hero-level-up {
+.button.hero-star-up {
   display: inline-flex;
   gap: var(--space-2);
   align-items: center;
@@ -143,7 +143,7 @@
   gap: var(--space-1);
 }
 
-/* Le refus de monter : ce qui manque en icônes, puis où le trouver, dessous (G-38). */
+/* Le refus d'une étoile : ce qui manque en icônes, puis où le trouver, dessous (G-38). */
 .hero-refusal.is-stacked {
   flex-direction: column;
 }
@@ -170,7 +170,7 @@
   font-weight: 600;
 }
 
-/* L'aperçu avant et après : le dévoré qui disparaît, le dévoreur qui se renforce. */
+/* L'aperçu avant et après : le dévoreur qui se renforce. */
 .hero-devour {
   display: grid;
   grid-template-columns: 1fr auto 1fr;

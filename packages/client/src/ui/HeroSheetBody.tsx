@@ -123,7 +123,6 @@ function NotFound({ state, lang, hero, onChests }: Props) {
   );
 }
 
-/** Le corps de la fiche : les bonus, les cellules, placer, monter, dévorer. */
 export function HeroSheetBody(props: Props) {
   const { state, lang, hero } = props;
   const owned = state.heroes.owned[hero];

@@ -26,7 +26,7 @@ import type { HeroId, HeroRole, HeroSlot, TextKey } from "@o27/data";
 import { factIcons, legendOf, levelOf, line, signed } from "./facts";
 import type { Fact, FactIcon, FactLine, LegendEntry, LegendWords } from "./facts";
 import type { ChestLoot } from "./chestLoot";
-import { amberMissingFact, devourFact } from "./heroGrowthFacts";
+import { devourFact, growthFacts } from "./heroGrowthFacts";
 import type { RevealSummary } from "./heroReveal";
 import { awayFact } from "./heroAway";
 import {
@@ -269,11 +269,10 @@ export function chancesHeadFacts(lang: Lang): { readonly whole: Fact; readonly c
   };
 }
 
-/** Le bilan d'une ouverture : les étoiles, les cellules, l'ambre et les accélérateurs gagnés. */
+/** Le bilan d'une ouverture : les cellules, l'ambre et les accélérateurs gagnés. */
 export function summaryFacts(lang: Lang, summary: RevealSummary): Fact[] {
   const rows: readonly (readonly [number, FactLine, TextKey])[] = [
     [summary.newHeroes.length, "heroes", "hero.summaryHeroes"],
-    [summary.stars, "star", "hero.summaryStars"],
     [summary.cells, "heroCells", "hero.summaryCells"],
     [summary.amber, "amber", "hero.summaryAmber"],
     [summary.boosts, "boost", "hero.boostsLine"],
@@ -363,14 +362,17 @@ export function homeNotes(lang: Lang, state: PlayerState): string[] {
     "hero.chestsNote",
     ...(state.heroes.arrival > 0 ? (["hero.arrival"] as const) : []),
     "hero.chestRule",
-    ...(growth ? (["hero.helpLevel", "hero.helpDevour"] as const) : []),
+    ...(growth ? (["hero.helpLevel", "hero.helpStar", "hero.helpDevour"] as const) : []),
     quests ? "hero.helpRare" : "hero.helpRareEarly",
     ...(quests ? (["hero.challengeNote"] as const) : []),
     "hero.season",
   ];
-  return keys.map((key) =>
-    fillText(t(lang, key), { n: key === "hero.season" ? SEASON_DAYS : HEROES.devourPercent }),
-  );
+  const counts: Partial<Record<TextKey, number>> = {
+    "hero.season": SEASON_DAYS,
+    "hero.helpLevel": HEROES.experience.timesHuman,
+    "hero.helpDevour": HEROES.devourLevelDivisor,
+  };
+  return keys.map((key) => fillText(t(lang, key), { n: counts[key] ?? 0 }));
 }
 
 /** Ce que montre la fiche d'un héros à chaque étape, pour sa légende : rien qui n'y soit pas. */
@@ -410,9 +412,8 @@ export function sheetLegend(
   const extra: FactIcon[] = [line("star")];
   if (HERO_SLOTS.some((slot) => state.heroes[slot] === hero)) extra.push(line("done"));
   if (isVisible("heroGrowth", state.tier)) {
-    facts.push(amberMissingFact(lang, 0, owned.level + 1));
-    if (preyFor(state.heroes, hero).length > 0) facts.push(devourFact(lang, hero));
-    extra.push(line("devour"));
+    facts.push(...growthFacts(lang, state.heroes, hero, owned));
+    if (preyFor(state, hero).length > 0) extra.push(line("devour"));
   }
   return heroLegend(lang, facts, extra);
 }

@@ -14,8 +14,7 @@ const HERO_OF: Readonly<Record<HeroRarity, HeroId>> = {
 
 const BY_KIND: Readonly<Record<RevealKind, Partial<Reveal>>> = {
   new: {},
-  star: { stars: 2, known: true },
-  amber: { stars: HEROES.maxStars, amber: 30, known: true },
+  double: { cells: 70, gathered: 72, known: true },
   cells: { cells: 5, gathered: 7 },
   formed: { cells: 5, gathered: 2 },
 };
@@ -32,8 +31,7 @@ export function revealFor(
     gathered: 0,
     need: HEROES.rarities[rarity].cells,
     known: false,
-    stars: 0,
-    amber: 0,
+    amber: 2,
     guaranteed: false,
     arrival: false,
     rank: "standard",

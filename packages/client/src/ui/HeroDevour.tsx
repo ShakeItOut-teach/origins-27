@@ -1,10 +1,10 @@
-import { afterDevour } from "@o27/core";
-import type { Heroes, OrderResult } from "@o27/core";
+import { devourPreview } from "@o27/core";
+import type { DevourState, OrderResult } from "@o27/core";
 import { HERO_SLOTS } from "@o27/data";
 import type { HeroId, Order, TextKey } from "@o27/data";
 import { levelFact, slotBonusFact } from "../game/heroFacts";
 import { devourFact } from "../game/heroGrowthFacts";
-import { heroName, preyFor, slotOf } from "../game/heroView";
+import { heroName, preyFor } from "../game/heroView";
 import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
@@ -14,14 +14,13 @@ import { LineIcon } from "./LineIcon";
 import "../theme/buttons.css";
 
 interface Props {
-  readonly heroes: Heroes;
+  readonly state: DevourState;
   readonly lang: Lang;
   readonly eater: HeroId;
 }
 
-/** Le choix du héros dévoré : tous les autres héros trouvés. */
 export function DevourPick(props: Props & { readonly onPick: (eaten: HeroId) => void }) {
-  const { heroes, lang, eater } = props;
+  const { state, lang, eater } = props;
   return (
     <>
       <p className="hero-note">
@@ -29,7 +28,7 @@ export function DevourPick(props: Props & { readonly onPick: (eaten: HeroId) => 
         <FactView fact={devourFact(lang, eater)} />
       </p>
       <ul className="hero-prey">
-        {preyFor(heroes, eater).map((hero) => (
+        {preyFor(state, eater).map((hero) => (
           <li key={hero}>
             <button
               type="button"
@@ -41,7 +40,7 @@ export function DevourPick(props: Props & { readonly onPick: (eaten: HeroId) => 
             >
               <HeroMedal hero={hero} />
               <strong>{heroName(lang, hero)}</strong>
-              <FactView fact={levelFact(lang, heroes.owned[hero]?.level ?? 1)} />
+              <FactView fact={levelFact(lang, state.heroes.owned[hero]?.level ?? 1)} />
               <GoMark />
             </button>
           </li>
@@ -51,10 +50,6 @@ export function DevourPick(props: Props & { readonly onPick: (eaten: HeroId) => 
   );
 }
 
-/**
- * L'aperçu avant et après (règle F-13, confirmation en deux temps) : le dévoré disparaît, le
- * dévoreur se renforce ; ses bonus barrés puis nouveaux ; « Rien ne le rend » ; puis confirmer.
- */
 export function DevourPreview(
   props: Props & {
     readonly eaten: HeroId;
@@ -63,12 +58,12 @@ export function DevourPreview(
     readonly onOther: () => void;
   },
 ) {
-  const { heroes, lang, eater, eaten } = props;
+  const { state, lang, eater, eaten } = props;
   const t = (key: TextKey): string => translate(lang, key);
-  const big = heroes.owned[eater];
-  const small = heroes.owned[eaten];
-  if (big === undefined || small === undefined) return null;
-  const after = afterDevour(big, eaten, small);
+  const meal = devourPreview(state, eater, eaten);
+  if (meal === null) return null;
+  const { before: big, after } = meal.eater;
+  const { before: small, after: left } = meal.eaten;
   return (
     <>
       <div className="hero-devour">
@@ -85,6 +80,17 @@ export function DevourPreview(
         </div>
       </div>
       <dl className="hero-lines hero-before-after">
+        <div>
+          <dt>
+            <s>
+              <FactView fact={levelFact(lang, big.level)} />
+            </s>
+          </dt>
+          <dd>
+            <LineIcon name="then" size={20} />
+            <FactView fact={levelFact(lang, after.level)} />
+          </dd>
+        </div>
         {HERO_SLOTS.map((slot) => {
           const before = slotBonusFact(lang, eater, big, slot);
           const later = slotBonusFact(lang, eater, after, slot);
@@ -107,9 +113,13 @@ export function DevourPreview(
       <p className="hero-refusal" role="alert">
         <LineIcon name="warning" size={20} />
         <span>
-          <span>{fillText(t("hero.devourWarn"), { name: heroName(lang, eaten) })}</span>
-          <span>{t("hero.devourCellsKept")}</span>
-          {slotOf(heroes, eaten) !== null && <span>{t("hero.devourFreesSlot")}</span>}
+          <span>
+            {fillText(t(small.stars > left.stars ? "hero.devourWarnStar" : "hero.devourWarn"), {
+              name: heroName(lang, eaten),
+              level: left.level,
+            })}
+          </span>
+          <span>{t("hero.devourKept")}</span>
         </span>
       </p>
       <div className="hero-actions">

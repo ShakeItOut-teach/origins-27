@@ -17,7 +17,7 @@ vi.mock("./tokens", () => ({ tokenMs: (name: string) => readTokens().seconds(nam
 
 const MYTHIC = revealFor("mythic", "new");
 const ESSENCES = revealFor("rare", "cells");
-const THREE = [MYTHIC, ESSENCES, revealFor("rare", "star")];
+const THREE = [MYTHIC, ESSENCES, revealFor("rare", "double")];
 const run = () => renderHeld(useCapsuleRun, THREE) as ReturnType<typeof useCapsuleRun>;
 const at = (moment: CapsuleSteps["moment"], chain = false): CapsuleSteps => ({
   ...FIRST_STEP,

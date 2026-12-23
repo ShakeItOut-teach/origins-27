@@ -161,7 +161,7 @@ function StepBody(props: Props & { readonly step: Step; readonly setStep: (step:
   if (step.kind === "pick")
     return (
       <DevourPick
-        heroes={state.heroes}
+        state={state}
         lang={lang}
         eater={hero}
         onPick={(eaten) => {
@@ -173,7 +173,7 @@ function StepBody(props: Props & { readonly step: Step; readonly setStep: (step:
   if (step.kind === "preview")
     return (
       <DevourPreview
-        heroes={state.heroes}
+        state={state}
         lang={lang}
         eater={hero}
         eaten={step.eaten}

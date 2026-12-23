@@ -10,7 +10,7 @@ import { revealsOf, summaryOf } from "./heroReveal";
 function open(state: PlayerState, count: number) {
   const step = openHeroChests(state, count);
   if ("error" in step) throw new Error(step.error);
-  return { state: step.state, reveals: revealsOf(step.events, state.heroes) };
+  return { state: step.state, reveals: revealsOf(step.events, state) };
 }
 
 describe("les capsules montrent ce que le moteur a tiré (ADR 0139)", () => {
@@ -35,7 +35,6 @@ describe("les capsules montrent ce que le moteur a tiré (ADR 0139)", () => {
       const last = new Map(reveals.map((reveal) => [reveal.hero, reveal]));
       for (const [hero, reveal] of last) {
         expect(reveal.gathered, `${hero}, graine ${String(seed)}`).toBe(state.heroes.cells[hero]);
-        expect(reveal.stars).toBe(state.heroes.owned[hero]?.stars ?? 0);
       }
     }
   });
@@ -52,7 +51,7 @@ describe("les capsules montrent ce que le moteur a tiré (ADR 0139)", () => {
     const player = createPlayer(11, 0, 1000);
     const step = openHeroChests(player, HEROES.openAtOnce);
     if ("error" in step) throw new Error(step.error);
-    const reveals = revealsOf(step.events, player.heroes);
+    const reveals = revealsOf(step.events, player);
     const opened = step.events.flatMap((event) =>
       event.type === "heroChestOpened" ? [event] : [],
     );
@@ -69,43 +68,48 @@ function afterArrival(seed: number, owned: PlayerState["heroes"]["owned"] = {}):
   const player = createPlayer(seed, 0, 1000);
   return {
     ...player,
+    tier: 8,
     heroes: { ...player.heroes, arrival: 0, chests: 10, opened: HEROES.arrivalChests, owned },
   };
 }
 
 describe("hors de l'arrivée, les cartes suivent toujours le moteur", () => {
-  it("des coffres ordinaires : cellules, étoiles et ambre comme dans l'état du moteur", () => {
+  it("des coffres ordinaires : cellules et ambre comme dans l'état du moteur", () => {
     for (let seed = 0; seed < 40; seed++) {
       const player = afterArrival(seed);
       const { state, reveals } = open(player, 10);
       const last = new Map(reveals.map((reveal) => [reveal.hero, reveal]));
       for (const [hero, reveal] of last) {
         expect(reveal.gathered, `${hero}, graine ${String(seed)}`).toBe(state.heroes.cells[hero]);
-        expect(reveal.stars).toBe(state.heroes.owned[hero]?.stars ?? 0);
       }
       expect(summaryOf(reveals).amber).toBe(state.heroes.amber - player.heroes.amber);
     }
   });
 
-  it("un héros déjà à cinq étoiles donne de l'ambre, jamais une étoile de plus", () => {
-    const full = { level: 1, stars: HEROES.maxStars, absorbed: 0 };
-    const owned = Object.fromEntries(HERO_IDS.map((hero) => [hero, full]));
-    let formed = 0;
+  it("un héros déjà à vous donne ses essences, jamais une étoile de lui-même", () => {
+    const own = { level: 1, stars: 2, experience: 0 };
+    const owned = Object.fromEntries(HERO_IDS.map((hero) => [hero, own]));
+    let doubles = 0;
     for (let seed = 0; seed < 40; seed++) {
       const player = afterArrival(seed, owned);
       const { state, reveals } = open(player, 10);
-      const summary = summaryOf(reveals);
-      expect(summary.stars).toBe(0);
-      expect(summary.amber).toBe(state.heroes.amber - player.heroes.amber);
+      expect(summaryOf(reveals).newHeroes).toEqual([]);
+      expect(state.heroes.owned).toEqual(owned);
       for (const reveal of reveals.filter((one) => one.kind !== "cells")) {
-        expect(reveal.amber).toBeGreaterThan(0);
-        const icons = factIcons(revealFacts("fr", reveal));
-        expect(icons).toContainEqual(line("amber"));
-        expect(icons).not.toContainEqual(line("star"));
-        if (reveal.kind === "formed") formed++;
+        expect(reveal.kind).toBe("double");
+        expect(reveal.cells).toBe(reveal.need);
+        expect(factIcons(revealFacts("fr", reveal))).not.toContainEqual(line("star"));
+        doubles++;
       }
     }
-    expect(formed).toBeGreaterThan(0);
+    expect(doubles).toBeGreaterThan(0);
+  });
+
+  it("l'ambre d'un coffre ne se montre pas tant que les héros ne grandissent pas (F-03)", () => {
+    const player = { ...afterArrival(3), tier: 0 };
+    const { state, reveals } = open(player, 5);
+    expect(state.heroes.amber).toBeGreaterThan(0);
+    expect(summaryOf(reveals).amber).toBe(0);
   });
 });
 

@@ -1,6 +1,5 @@
-import { createPlayer, newHeroes } from "@o27/core";
+import { createPlayer, newHeroes, starUpCost } from "@o27/core";
 import type { Heroes, PlayerState } from "@o27/core";
-import { HEROES } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -11,10 +10,10 @@ import { HeroTeam } from "./HeroTeam";
 
 /**
  * Les chemins de l'équipe (C-10) : une place vide mène à la collection si un héros trouvé y va,
- * sinon aux coffres ; la fiche ne propose que les places qui prennent le héros, et la montée de
- * niveau quand l'ambre suffit, sinon ce qui manque et où le trouver.
+ * sinon aux coffres ; la fiche ne propose que les places qui prennent le héros, et
+ * l'étoile quand les essences et l'ambre suffisent, sinon ce qui manque et où le trouver.
  */
-const OWN = { level: 1, stars: 0, absorbed: 0 };
+const OWN = { level: 1, stars: 0, experience: 0 };
 const ATTACKER = "heros-limule"; // rôle « attack » : la place offensive seulement
 
 function withHeroes(patch: Partial<Heroes>, tier = 8): PlayerState {
@@ -80,13 +79,30 @@ describe("la fiche d'un héros trouvé", () => {
     expect(html).not.toContain('data-testid="hero-assign-defense"');
   });
 
-  it("monte de niveau quand l'ambre suffit ; sinon dit ce qui manque et où le gagner", () => {
-    const cost = HEROES.rarities.common.amberPerLevel;
-    const rich = sheet(withHeroes({ owned: { [ATTACKER]: OWN }, amber: cost }));
-    expect(rich).toContain('data-testid="hero-level-up"');
-    expect(rich).not.toContain(translate("fr", "hero.amberWhere"));
-    const poor = sheet(withHeroes({ owned: { [ATTACKER]: OWN }, amber: cost - 1 }));
-    expect(poor).not.toContain('data-testid="hero-level-up"');
-    expect(poor).toContain(translate("fr", "hero.amberWhere"));
+  it("prend une étoile quand essences et ambre suffisent ; sinon dit ce qui manque et où l'avoir", () => {
+    const cost = starUpCost(ATTACKER, OWN);
+    if (cost === null) throw new Error("une étoile attendue");
+    const cells = { ...newHeroes().cells, [ATTACKER]: cost.cells };
+    const owned = { [ATTACKER]: OWN };
+    const rich = sheet(withHeroes({ owned, cells, amber: cost.amber }));
+    expect(rich).toContain('data-testid="hero-star-up"');
+    expect(rich).not.toContain(translate("fr", "hero.starWhere"));
+    for (const poorer of [
+      { cells, amber: cost.amber - 1 },
+      { cells: { ...cells, [ATTACKER]: cost.cells - 1 }, amber: cost.amber },
+    ]) {
+      const poor = sheet(withHeroes({ owned, ...poorer }));
+      expect(poor).not.toContain('data-testid="hero-star-up"');
+      expect(poor).toContain(translate("fr", "hero.starWhere"));
+      expect(poor).toContain("−1");
+    }
+  });
+
+  it("montre son expérience, et aucun bouton pour monter de niveau", () => {
+    const owned = { [ATTACKER]: { ...OWN, experience: 1234 } };
+    const html = sheet(withHeroes({ owned, amber: 9999 }));
+    expect(html).toMatch(/aria-label="Expérience.: 1.234 sur/);
+    expect(html).not.toContain("hero-level-up");
+    expect(sheet(withHeroes({ owned }, 0))).not.toContain("Expérience");
   });
 });

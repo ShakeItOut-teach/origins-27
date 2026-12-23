@@ -33,7 +33,7 @@ function player(drills: Partial<PlayerState["drills"]> = {}): PlayerState {
 
 function hardened(survival: number, led = false): PlayerState {
   const base = player({ survival });
-  const hero = { level: 1, stars: 0, absorbed: 0 };
+  const hero = { level: 1, stars: 0, experience: 0 };
   const team = {
     ...base.heroes,
     owned: { "heros-mosasaure": hero, "heros-coelacanthe": hero },

@@ -1,4 +1,3 @@
-import { HEROES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { sceneOf } from "../ui/capsuleScene.fixture";
 import { revealFor } from "../ui/reveals.fixture";
@@ -7,17 +6,11 @@ import { capsuleFact, revealLegend } from "./revealFacts";
 
 const SCENES: Readonly<Record<string, Reveal>> = {
   "un héros nouveau": revealFor("epic", "new"),
-  "une étoile": revealFor("epic", "star"),
-  "de l'ambre": revealFor("epic", "amber"),
+  "un héros déjà à vous": revealFor("epic", "double"),
   "des essences, héros inconnu": revealFor("epic", "cells"),
   "des essences, héros à vous": revealFor("epic", "cells", { known: true }),
   "des essences qui réunissent un héros": revealFor("epic", "formed"),
-  "des essences qui font une étoile": revealFor("epic", "formed", { stars: 1, known: true }),
-  "des essences changées en ambre": revealFor("epic", "formed", {
-    stars: HEROES.maxStars,
-    amber: 30,
-    known: true,
-  }),
+  "sans ambre, avant que les héros grandissent": revealFor("epic", "cells", { amber: 0 }),
   "un coffre garanti": revealFor("epic", "new", { guaranteed: true, boosts: 0 }),
 };
 

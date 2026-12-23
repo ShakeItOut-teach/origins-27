@@ -38,16 +38,10 @@ describe("qui a droit à la fête (ADR 0166)", () => {
     }
   });
 
-  it("une étoile de plus ou de l'ambre : la petite fête, même pour un Mythique", () => {
-    for (const reveal of [
-      revealFor("mythic", "star"),
-      revealFor("mythic", "amber"),
-      revealFor("mythic", "formed", { stars: 1, known: true }),
-      revealFor("mythic", "formed", { amber: 30, known: true }),
-    ]) {
-      expect(isUnlocked(reveal)).toBe(false);
-      expect(partyLevel(reveal, "mythic")).toBe("again");
-    }
+  it("un héros déjà à vous : la petite fête, même pour un Mythique", () => {
+    const reveal = revealFor("mythic", "double");
+    expect(isUnlocked(reveal)).toBe(false);
+    expect(partyLevel(reveal, "mythic")).toBe("again");
   });
 
   it("des essences seules : aucune fête", () => {

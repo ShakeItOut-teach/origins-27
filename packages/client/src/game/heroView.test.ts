@@ -39,7 +39,7 @@ describe("l'onglet Héros range et écrit, sans calculer (ADR 0139)", () => {
   });
 
   it("une place qui ne prend pas le héros ne promet rien", () => {
-    const owned = { level: 1, stars: 0, absorbed: 0 };
+    const owned = { level: 1, stars: 0, experience: 0 };
     expect(slotBonusFact("fr", "heros-limule", owned, "defense")).toBeNull();
     expect(slotBonusFact("fr", "heros-limule", owned, "offense")).not.toBeNull();
   });
@@ -52,18 +52,19 @@ describe("l'onglet Héros range et écrit, sans calculer (ADR 0139)", () => {
     }
   });
 
-  it("chaque héros a sa gravure, et on ne se dévore pas soi-même", () => {
+  it("chaque héros a sa gravure, et on ne dévore ni soi-même, ni un héros aussi rare", () => {
     expect(heroImage("heros-limule")).toBe("/heros/heros-limule.webp");
-    const heroes = {
-      ...createPlayer(1, 0, 1000).heroes,
-      owned: { "heros-limule": { level: 1, stars: 0, absorbed: 0 } },
-    };
-    expect(preyFor(heroes, "heros-limule")).toEqual([]);
+    const state = createPlayer(1, 0, 1000);
+    const grown = { level: 9, stars: 0, experience: 0 };
+    const owned = { "heros-limule": grown, "heros-ammonite": grown, "heros-mosasaure": grown };
+    const seated = { ...state, heroes: { ...state.heroes, owned } };
+    expect(preyFor(seated, "heros-limule")).toEqual([]);
+    expect(preyFor(seated, "heros-mosasaure")).toEqual(["heros-ammonite", "heros-limule"]);
   });
 });
 
 describe("une place de l'équipe dit la force réelle de son héros", () => {
-  const owned = { level: 1, stars: 0, absorbed: 0 };
+  const owned = { level: 30, stars: 0, experience: 0 };
   /** Le Limule en attaque, la Férocité à ce niveau. */
   function seated(ferocity: number): PlayerState {
     const state = createPlayer(7, 0, 1000);
@@ -109,7 +110,7 @@ describe("une place de l'équipe dit la force réelle de son héros", () => {
     const travel = placeBonusFact("fr", at(5), "offense")?.label ?? "";
     expect(travel).toBe(placeBonusFact("fr", at(1), "offense")?.label);
     expect(shown(at(5))).toContain(travel);
-    expect(shown(at(5))).toContain("Attaque +8\u00a0%");
+    expect(shown(at(5))).toContain("Attaque +4\u00a0%");
     expect(shown(at(1))).toContain(travel);
     expect(shown(at(1))).not.toContain("Attaque +");
     expect(

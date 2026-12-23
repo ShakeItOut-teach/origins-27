@@ -1,4 +1,3 @@
-import { HEROES } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import type { Reveal } from "./heroReveal";
 import { heroName, rarityName, rarityOf } from "./heroView";
@@ -10,14 +9,14 @@ export function revealWord(lang: Lang, reveal: Reveal): string {
   const key = ((): TextKey => {
     if (reveal.kind === "cells") return "hero.essences";
     if (isUnlocked(reveal)) return "hero.unlocked";
-    return reveal.amber > 0 ? "hero.amberWon" : "hero.starWon";
+    return "hero.alreadyYours";
   })();
   return translate(lang, key);
 }
 
 export function revealSaid(lang: Lang, reveal: Reveal): string {
   const name = heroName(lang, reveal.hero);
-  if (reveal.kind === "cells")
+  if (!isUnlocked(reveal))
     return fillText(
       translate(lang, reveal.known ? "hero.saidEssencesKnown" : "hero.saidEssences"),
       {
@@ -27,16 +26,8 @@ export function revealSaid(lang: Lang, reveal: Reveal): string {
         max: reveal.need,
       },
     );
-  if (isUnlocked(reveal))
-    return fillText(translate(lang, "hero.saidUnlocked"), {
-      name,
-      rarity: rarityName(lang, rarityOf(reveal.hero)),
-    });
-  if (reveal.amber > 0)
-    return fillText(translate(lang, "hero.saidAmber"), { name, n: reveal.amber });
-  return fillText(translate(lang, "hero.saidStar"), {
+  return fillText(translate(lang, "hero.saidUnlocked"), {
     name,
-    n: reveal.stars,
-    max: HEROES.maxStars,
+    rarity: rarityName(lang, rarityOf(reveal.hero)),
   });
 }

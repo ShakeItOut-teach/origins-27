@@ -49,21 +49,19 @@ describe("un héros débloqué ne se confond pas avec des essences (ADR 0166)", 
     const html = sceneOf(revealFor("epic", "formed"));
     expect(html).toContain("+5");
     expect(html).toContain('aria-label="5 essences de Dunkleosteus"');
-    expect(count(html, "--loot-lag")).toBe(3);
+    expect(count(html, "--loot-lag")).toBe(4);
   });
 
-  it("une étoile ou de l'ambre : une carte qui dit ce qu'elle apporte, et la petite fête", () => {
-    const star = sceneOf(revealFor("epic", "star"));
-    expect(star).toContain("Une étoile de plus");
-    expect(star).toContain("party-again");
-    expect(star).not.toContain("débloqué");
-    const amber = sceneOf(revealFor("epic", "amber"));
-    expect(amber).toContain("Changé en ambre");
-    expect(amber).toContain("+30");
+  it("un héros déjà à vous : une carte qui dit ses essences, et la petite fête", () => {
+    const double = sceneOf(revealFor("epic", "double"));
+    expect(double).toContain("Déjà à vous");
+    expect(double).toContain("+70");
+    expect(double).toContain("party-again");
+    expect(double).not.toContain("débloqué");
   });
 
-  it("les accélérateurs et le rang sortent aussi, seulement une fois ouvert", () => {
-    expect(count(sceneOf(revealFor("rare", "cells")), "--loot-lag")).toBe(2);
+  it("les accélérateurs, l'ambre et le rang sortent aussi, seulement une fois ouvert", () => {
+    expect(count(sceneOf(revealFor("rare", "cells")), "--loot-lag")).toBe(3);
     expect(sceneOf(revealFor("rare", "cells"), { moment: "shaking" })).not.toContain("--loot-lag");
   });
 });

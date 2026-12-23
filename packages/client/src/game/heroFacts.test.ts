@@ -25,7 +25,7 @@ import {
   summaryFacts,
   uniqueFact,
 } from "./heroFacts";
-import { amberMissingFact, devourFact } from "./heroGrowthFacts";
+import { devourFact, growthFacts } from "./heroGrowthFacts";
 import { revealsOf, summaryOf } from "./heroReveal";
 import { capsuleFact, revealFacts } from "./revealFacts";
 import type { Reveal } from "./heroReveal";
@@ -46,7 +46,7 @@ function opened(tier: number): { state: PlayerState; reveals: Reveal[] } {
   const before = { ...base, tier, quests: tier >= 8 ? drawQuests(base, 0) : null };
   const step = openHeroChests(before, HEROES.openAtOnce);
   if ("error" in step) throw new Error(step.error);
-  return { state: step.state, reveals: revealsOf(step.events, before.heroes) };
+  return { state: step.state, reveals: revealsOf(step.events, before) };
 }
 
 function expectOnlyNumbers(facts: readonly Fact[]): void {
@@ -72,7 +72,7 @@ describe("l'onglet Héros en icônes et en chiffres (G-60)", () => {
         levelFact(lang, owned.level),
         levelFact(lang, owned.level, HEROES.maxLevel),
         uniqueFact(lang, hero),
-        amberMissingFact(lang, 12, 3),
+        ...growthFacts(lang, state.heroes, hero, owned),
         devourFact(lang, hero),
         ...chanceFacts(lang, hero),
         collectionFact(lang, 3, HERO_IDS.length),
@@ -153,8 +153,11 @@ describe("la légende des héros : chaque icône vue, une fois, rien d'avance (F
   });
 
   it("la fiche d'un héros : sa légende suit l'étape, sans doublon", () => {
-    const { state } = opened(8);
-    const hero = Object.keys(state.heroes.owned)[0] as HeroId;
+    const { state: found } = opened(8);
+    const hero: HeroId = "heros-mosasaure";
+    const grown = { level: 9, stars: 0, experience: 0 };
+    const owned: PlayerState["heroes"]["owned"] = { [hero]: grown, "heros-limule": grown };
+    const state = { ...found, heroes: { ...found.heroes, owned } };
     const missing = HERO_IDS.find((id) => state.heroes.owned[id] === undefined);
     for (const step of ["hero", "pick", "preview"] as const) {
       const ids = sheetLegend("fr", state, hero, step, hero).map((entry) => entry.id);
@@ -166,8 +169,9 @@ describe("la légende des héros : chaque icône vue, une fois, rien d'avance (F
     const unknown = sheetLegend("fr", state, missing, "hero", null).map((entry) => entry.id);
     expect(unknown).toContain("heroCells");
     expect(unknown).not.toContain("devour");
-    // Avant la croissance, ni ambre ni dévorer.
-    const early = sheetLegend("fr", opened(0).state, hero, "hero", null).map((entry) => entry.id);
+    const early = sheetLegend("fr", { ...state, tier: 0 }, hero, "hero", null).map(
+      (entry) => entry.id,
+    );
     expect(early).not.toContain("amber");
     expect(early).not.toContain("devour");
   });
@@ -175,7 +179,7 @@ describe("la légende des héros : chaque icône vue, une fois, rien d'avance (F
   it("la légende nomme le cadenas tant qu'un héros manque, et plus ensuite", () => {
     const { state } = opened(8);
     const entire = Object.fromEntries(
-      HERO_IDS.map((id) => [id, { level: 1, stars: 0, absorbed: 0 }]),
+      HERO_IDS.map((id) => [id, { level: 1, stars: 0, experience: 0 }]),
     );
     const all = { ...state, heroes: { ...state.heroes, owned: entire } };
     const missing = HERO_IDS.find((id) => state.heroes.owned[id] === undefined);
@@ -191,7 +195,7 @@ describe("la légende des héros : chaque icône vue, une fois, rien d'avance (F
   it("un héros de récolte : la légende dit la récolte dans l'océan", () => {
     const { state } = opened(8);
     const hero = "heros-ichtyosaure" as const;
-    const owned = { ...state.heroes.owned, [hero]: { level: 1, stars: 0, absorbed: 0 } };
+    const owned = { ...state.heroes.owned, [hero]: { level: 1, stars: 0, experience: 0 } };
     const swimming = { ...state, heroes: { ...state.heroes, owned } };
     const words = sheetLegend("fr", swimming, hero, "hero", null).map((entry) => entry.text);
     expect(words).toContain("Récolte dans l’océan");

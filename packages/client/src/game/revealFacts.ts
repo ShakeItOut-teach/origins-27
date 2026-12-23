@@ -41,15 +41,8 @@ export function toFindFact(lang: Lang): Fact {
 }
 
 export function heroGainFact(lang: Lang, reveal: Reveal): Fact[] {
-  if (reveal.kind === "cells")
-    return [gainedCells(lang, reveal), cellsFact(lang, reveal.gathered, reveal.need)];
-  if (reveal.amber === 0) return [];
-  return [
-    {
-      label: fillText(t(lang, "hero.dupAmber"), { n: reveal.amber }),
-      parts: [{ icon: line("amber"), text: signed(lang, reveal.amber) }],
-    },
-  ];
+  if (isUnlocked(reveal)) return [];
+  return [gainedCells(lang, reveal), cellsFact(lang, reveal.gathered, reveal.need)];
 }
 
 function lootFact(lang: Lang, reveal: Reveal, loot: RevealLoot): Fact {
@@ -58,6 +51,11 @@ function lootFact(lang: Lang, reveal: Reveal, loot: RevealLoot): Fact {
       return gainedCells(lang, reveal);
     case "boosts":
       return boostsFact(lang, reveal.boosts);
+    case "amber":
+      return {
+        label: fillText(t(lang, "hero.summaryAmber"), { n: reveal.amber }),
+        parts: [{ icon: line("amber"), text: signed(lang, reveal.amber) }],
+      };
     case "rank":
       return rankFact(lang, reveal);
     case "guaranteed":
@@ -78,11 +76,6 @@ export function revealFacts(lang: Lang, reveal: Reveal): Fact[] {
   ];
 }
 
-export function showsStars(reveal: Reveal): boolean {
-  return reveal.kind !== "cells" && !isUnlocked(reveal) && reveal.amber === 0;
-}
-
 export function revealLegend(lang: Lang, head: Fact, reveal: Reveal): LegendEntry[] {
-  const facts = [head, ...revealFacts(lang, reveal)];
-  return heroLegend(lang, facts, showsStars(reveal) ? [line("star")] : []);
+  return heroLegend(lang, [head, ...revealFacts(lang, reveal)]);
 }

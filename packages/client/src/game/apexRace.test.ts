@@ -75,7 +75,7 @@ describe("le tournoi des APEX annoncé sur la fiche (ADR 0111)", () => {
     expect(tournamentNote(landed)).toBe("apex.tournamentLandedAlone");
     const heroes = {
       ...landed.heroes,
-      owned: { "heros-limule": { level: 1, stars: 0, absorbed: 0 } },
+      owned: { "heros-limule": { level: 1, stars: 0, experience: 0 } },
     };
     expect(tournamentNote({ ...landed, heroes })).toBe("apex.tournamentLandedAlone");
     const led = { ...landed, heroes: { ...heroes, offense: "heros-limule" as const } };

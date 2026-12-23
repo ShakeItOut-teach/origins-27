@@ -194,7 +194,7 @@ describe("le gain réel sur les trajets, la part du héros après le plancher (T
       },
     };
   }
-  const grown: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, absorbed: 0 };
+  const grown: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, experience: 0 };
 
   it("Courant porteur raccourcit encore les trajets aux Cils 20 : la fiche montre le niveau suivant", () => {
     const state = swimmer(grown, { current: 12 });
@@ -208,7 +208,7 @@ describe("le gain réel sur les trajets, la part du héros après le plancher (T
   });
 
   it("un héros au plancher de sa part : Courant porteur n'apporte plus rien, la fiche le dit", () => {
-    const fed: OwnedHero = { ...grown, absorbed: 5000 };
+    const fed: OwnedHero = { ...grown, level: 5000 };
     const state = swimmer(fed, { current: 12 });
     expect(heroPercent(state, "travelTime")).toBeLessThan(HEROES.movementFloorPercent);
     const steps = evolutionSteps(state, "current");

@@ -1,30 +1,26 @@
-import { createPlayer, levelUpCost } from "@o27/core";
+import { createPlayer } from "@o27/core";
 import type { Heroes, PlayerState } from "@o27/core";
 import type { HeroId } from "@o27/data";
 import { createElement, isValidElement } from "react";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { translate } from "../game/text";
 import { HeroStars } from "./HeroPlate";
 import { HeroSheetBody } from "./HeroSheetBody";
 import { HeroTeam } from "./HeroTeam";
 
 /**
  * Les chemins de l'équipe (C-10) : une place vide mène à la collection si un héros trouvé y va,
- * sinon aux coffres ; la fiche ne propose que les places qui prennent le héros ; monter d'un
- * niveau quand l'ambre suffit, sinon ce qui manque et où le trouver (G-38).
+ * sinon aux coffres ; la fiche ne propose que les places qui prennent le héros (G-38).
  */
 const ATTACKER: HeroId = "heros-limule";
-const DEFENDER: HeroId = "heros-ammonite";
 const nothing = (): void => undefined;
 
-function player(owned: readonly HeroId[], amber = 0): PlayerState {
+function player(owned: readonly HeroId[]): PlayerState {
   const base = createPlayer(7, 0, 1000);
-  const one = { level: 1, stars: 0, absorbed: 0 };
+  const one = { level: 1, stars: 0, experience: 0 };
   const heroes: Heroes = {
     ...base.heroes,
-    amber,
     owned: Object.fromEntries(owned.map((hero) => [hero, one])),
   };
   return { ...base, tier: 8, heroes };
@@ -84,20 +80,11 @@ describe("une place libre de l'équipe dit le chemin (G-38)", () => {
   });
 });
 
-describe("la fiche d'un héros : placer et monter", () => {
+describe("la fiche d'un héros : placer", () => {
   it("ne propose que les places qui prennent le héros", () => {
     const html = body(player([ATTACKER]), ATTACKER);
     expect(html).toContain('data-testid="hero-assign-offense"');
     expect(html).not.toContain('data-testid="hero-assign-defense"');
-  });
-
-  it("monte d'un niveau quand l'ambre suffit, sinon dit ce qui manque et où le trouver", () => {
-    const cost = levelUpCost(DEFENDER, { level: 1, stars: 0, absorbed: 0 }) ?? 0;
-    const rich = body(player([DEFENDER], cost), DEFENDER);
-    expect(rich).toContain('data-testid="hero-level-up"');
-    const poor = body(player([DEFENDER], cost - 1), DEFENDER);
-    expect(poor).not.toContain('data-testid="hero-level-up"');
-    expect(poor).toContain(translate("fr", "hero.amberWhere"));
   });
 
   it("les étoiles d'un héros : la phrase suit le nombre (G-35)", () => {
