@@ -164,7 +164,7 @@
   position: absolute;
   top: var(--cut-strip);
   right: var(--space-1);
-  bottom: calc(var(--touch) + 2 * var(--space-3) + var(--dock-room, 0px));
+  bottom: calc(var(--touch) + 2 * var(--space-3));
   z-index: var(--layer-cut-tools);
   display: flex;
   flex-direction: column;
@@ -295,7 +295,7 @@
   position: absolute;
   left: var(--space-3);
   right: var(--space-3);
-  bottom: calc(var(--space-3) + var(--dock-room, 0px));
+  bottom: var(--space-3);
   z-index: var(--layer-cut-tools);
   display: flex;
   align-items: flex-end;
