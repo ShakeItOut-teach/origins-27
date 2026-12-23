@@ -59,7 +59,7 @@ export interface PendingAttack {
  */
 export interface VersusContext {
   /** La vraie partie de l'humain espionné ou attaqué. */
-  readonly opponent?: PlayerState;
+  readonly opponent?: PlayerState | null;
   /** Pour des renforts : l'attaque visée ; `null` si la file ne la connaît pas (ou plus). */
   readonly attack?: PendingAttack | null;
 }
@@ -90,10 +90,10 @@ function at(state: PlayerState, when: number): Step {
 export function humanTarget(
   state: PlayerState,
   rival: Rival,
-  opponent?: PlayerState,
+  opponent?: PlayerState | null,
 ): HumanTarget | null {
   const slot = slotOf(rival.id);
-  if (slot === null) return null;
+  if (slot === null || opponent === null) return null;
   if (opponent !== undefined) {
     const now = Math.max(state.now, opponent.now);
     return {
@@ -189,10 +189,10 @@ export function intelOf(target: PlayerState, level: number, when: number): Human
  * rapport est une photo de sa partie. Sur l'appareil, sans sa partie, on ne peut que prévoir
  * que la sonde part : le serveur rend le vrai rapport.
  */
-export function spyHuman(state: PlayerState, rival: Rival, opponent?: PlayerState): Outcome {
+export function spyHuman(state: PlayerState, rival: Rival, opponent?: PlayerState | null): Outcome {
   if (receptorLevel(state) <= 0) return { error: "notBuilt" };
   const target = humanTarget(state, rival, opponent);
-  if (target === null) return { error: "unknownRival" };
+  if (target === null) return { error: opponent === null ? "human" : "unknownRival" };
   if (target.tier < RULES.tier) return { error: "newcomer" };
   const level = spyPower(state);
   if (spiedLevel(state, rival.id) >= level) return { error: "alreadySpied" };
@@ -200,10 +200,10 @@ export function spyHuman(state: PlayerState, rival: Rival, opponent?: PlayerStat
   if (probes.spies <= 0) return { error: "noSpies" };
   const spent: PlayerState = { ...state, spies: probes.spies - 1, spiesAt: probes.spiesAt };
   // Ses Récepteurs, et son Œil s'il en a un, plus hauts que les siens : la sonde est perdue.
-  if (opponent !== undefined && spyPower(opponent) > level) {
+  if (opponent && spyPower(opponent) > level) {
     return { state: spent, events: [{ type: "rivalSpyFailed", at: state.now, rival: rival.id }] };
   }
-  const view = opponent === undefined ? null : at(opponent, state.now).state;
+  const view = opponent ? at(opponent, state.now).state : null;
   const intel = view === null ? null : intelOf(view, level, state.now);
   return {
     state: {

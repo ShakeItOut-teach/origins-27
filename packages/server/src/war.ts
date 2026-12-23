@@ -247,10 +247,24 @@ export interface OrderContext {
   readonly targetId: string | null;
 }
 
+interface ContextDeps {
+  readonly repo: PlayerStore;
+  readonly war?: WarRepository;
+  readonly log?: (error: unknown) => void;
+}
+
+function readTarget(text: string, log: ContextDeps["log"]): PlayerState | null {
+  try {
+    return deserializeState(text);
+  } catch (error) {
+    log?.(error);
+    return null;
+  }
+}
+
 /** Ce que le moteur doit savoir en plus pour juger cet ordre. */
 export async function contextFor(
-  repo: PlayerStore,
-  war: WarRepository | undefined,
+  { repo, war, log }: ContextDeps,
   state: PlayerState,
   order: Order,
   playerId: string,
@@ -271,9 +285,12 @@ export async function contextFor(
   if (slot === null) return { context: undefined, targetId: null };
   const owner = await war.ownerOf(slot);
   if (owner === null) return { context: undefined, targetId: null };
-  const opponent = await loadPlayer(repo, owner, state.crowd);
-  if (opponent === null) return { context: undefined, targetId: null };
-  return { context: { opponent: opponent.state }, targetId: owner };
+  const stored = await repo.load(owner);
+  if (stored === null) return { context: undefined, targetId: null };
+  const target = readTarget(stored.state, log);
+  if (target === null) return { context: { opponent: null }, targetId: null };
+  const opponent = state.crowd === undefined ? target : withCrowd(target, state.crowd);
+  return { context: { opponent }, targetId: owner };
 }
 
 /** Après une écriture : la file suit l'attaque et les renforts du joueur, et note l'espionnage. */
