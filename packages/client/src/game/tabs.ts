@@ -133,13 +133,6 @@ function firstOf(tab: Tab, context: TabsContext): Rubric | null {
   return rubricsOf(tab, context)[0] ?? null;
 }
 
-/** La rubrique gardée par onglet : revenir dans un onglet rouvre celle qu'on y lisait. */
-export type Memory = Partial<Record<Tab, Rubric>>;
-
-export function placeIn(tab: Tab, memory: Memory, context: TabsContext): Place {
-  return settlePlace({ tab, rubric: memory[tab] ?? null }, context);
-}
-
 const TAB_GESTURES: Readonly<Record<Tab, Gesture>> = {
   cell: "tabCell",
   evolve: "tabEvolve",
@@ -211,35 +204,21 @@ export function gestureName(gesture: string): TextKey | null {
   return rubric === undefined ? null : `rub.${rubric}`;
 }
 
-/** Un pas d'un onglet à l'autre : où l'on arrive, ce que les onglets retiennent, les gestes. */
 export interface Move {
   readonly place: Place;
-  readonly memory: Memory;
   readonly gestures: readonly Gesture[];
 }
 
-/**
- * Ouvre un onglet, à la rubrique voulue ou à celle qu'on y lisait. Un geste n'est compté que
- * s'il change ce qu'on voit (règle C-17) : rouvrir l'onglet ouvert ne compte pas.
- */
-export function moveTo(
-  from: Place,
-  memory: Memory,
-  wanted: { readonly tab: Tab; readonly rubric?: Rubric | undefined },
-  context: TabsContext,
-): Move {
-  const place =
-    wanted.rubric === undefined
-      ? placeIn(wanted.tab, memory, context)
-      : settlePlace({ tab: wanted.tab, rubric: wanted.rubric }, context);
+export function moveTo(from: Place, wanted: Place, context: TabsContext): Move {
+  const place = settlePlace(wanted, context);
   const gestures: Gesture[] = [];
   if (place.tab !== from.tab) gestures.push(tabGesture(place.tab));
   if (place.rubric === null || (place.tab === from.tab && place.rubric === from.rubric)) {
-    return { place, memory, gestures };
+    return { place, gestures };
   }
   const rubricGest = rubricGesture(place.rubric);
   if (rubricGest !== null) gestures.push(rubricGest);
-  return { place, memory: { ...memory, [place.tab]: place.rubric }, gestures };
+  return { place, gestures };
 }
 
 export function readsFeeds(place: Place, ocean: boolean): boolean {

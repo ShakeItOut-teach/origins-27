@@ -46,7 +46,7 @@ import {
   tabOfRubric,
   tabsWaiting,
 } from "./game/tabs";
-import type { Memory, Place, Rubric, Tab } from "./game/tabs";
+import type { Place, Rubric, Tab } from "./game/tabs";
 import { TabBar } from "./ui/TabBar";
 import { TabPages } from "./ui/TabPages";
 import type { ResearchPart } from "./game/research";
@@ -118,9 +118,7 @@ export function App({
   clock,
 }: Props) {
   const [accountOpen, setAccountOpen] = useState(false);
-  /** L'onglet ouvert et sa rubrique (ADR 0062) ; la rubrique lue en dernier dans chaque onglet. */
   const [place, setPlace] = useState<Place>({ tab: "cell", rubric: null });
-  const [memory, setMemory] = useState<Memory>({});
   const [stockFresh, setStockFresh] = useState(0);
   const cellTab = useRef<HTMLButtonElement>(null);
   const [losses, setLosses] = useState<readonly Loss[]>([]);
@@ -231,11 +229,9 @@ export function App({
   const tabsContext = { tier: state.tier, inAlliance: state.alliance !== null };
   const here = settlePlace(place, tabsContext);
   const announcing = useFirstRowOpen(state, here, show("mutationChoice")) && !news.shown;
-  /** Ouvre un onglet, à la rubrique voulue ou à celle qu'on y lisait ; compte le geste (C-17). */
-  function go(tab: Tab, rubric?: Rubric): void {
-    const move = moveTo(here, memory, { tab, rubric }, tabsContext);
+  function go(tab: Tab, rubric: Rubric | null): void {
+    const move = moveTo(here, { tab, rubric }, tabsContext);
     noteMove(move);
-    setMemory(move.memory);
     setPlace(move.place);
   }
   const tabs = tabsOf(tabsContext);
@@ -656,7 +652,7 @@ export function App({
             onResearch={openResearch}
             onGo={(to) => {
               setSelected(null);
-              go(to.tab, to.rubric ?? undefined);
+              go(to.tab, to.rubric);
             }}
             onAct={(order) => {
               if (store.send(order).ok) setSelected(null);

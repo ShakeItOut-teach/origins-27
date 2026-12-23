@@ -295,7 +295,7 @@ describe("les touchers", () => {
     };
     return { went, opened, text, touch };
   };
-  const MAP = { tab: "map", rubric: null };
+  const MAP = { tab: "map", rubric: "chart" };
   const queued = {
     buildQueue: [{ organelle: "ribosome", toLevel: 1, paid: player({}).resources }],
   } as const;

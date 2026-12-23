@@ -15,7 +15,6 @@ import {
   gestureName,
   moveTo,
   onSlide,
-  placeIn,
   readsFeeds,
   readsReports,
   rubricsWaiting,
@@ -138,14 +137,6 @@ describe("la place montrée suit ce qui existe", () => {
     });
   });
 
-  it("revenir dans un onglet rouvre la rubrique qu'on y lisait", () => {
-    expect(placeIn("stories", { stories: "defense" }, at(9))).toEqual({
-      tab: "stories",
-      rubric: "defense",
-    });
-    expect(placeIn("stories", {}, at(9))).toEqual({ tab: "stories", rubric: "reports" });
-  });
-
   it("la lame est sous les yeux sur la cellule, et seulement là", () => {
     expect(onSlide({ tab: "cell", rubric: null })).toBe(true);
     expect(onSlide({ tab: "cell", rubric: "slide" })).toBe(true);
@@ -233,48 +224,44 @@ describe("passer d'un onglet à l'autre", () => {
   const top = at(MAX_RELEASED_TIER);
   const home = { tab: "cell", rubric: "slide" } as const;
 
-  it("compte l'onglet puis la rubrique, et retient la rubrique ouverte", () => {
-    const move = moveTo(home, {}, { tab: "stories", rubric: "defense" }, top);
+  it("compte l'onglet puis la rubrique", () => {
+    const move = moveTo(home, { tab: "stories", rubric: "defense" }, top);
     expect(move.place).toEqual({ tab: "stories", rubric: "defense" });
     expect(move.gestures).toEqual(["tabRivals", "rubDefense"]);
-    expect(move.memory).toEqual({ stories: "defense" });
   });
 
-  it("rouvre, sans rubrique dite, celle qu'on y lisait", () => {
-    const move = moveTo(home, { stories: "defense" }, { tab: "stories" }, top);
-    expect(move.place).toEqual({ tab: "stories", rubric: "defense" });
+  it("sans rubrique dite, un onglet ouvre sa page d'arrivée (ADR 0138)", () => {
+    expect(moveTo(home, { tab: "map", rubric: null }, top).place).toEqual({
+      tab: "map",
+      rubric: "chart",
+    });
   });
 
   it("ne compte rien quand on touche ce qui est déjà ouvert", () => {
     const here = { tab: "stories", rubric: "defense" } as const;
-    const move = moveTo(here, { stories: "defense" }, { tab: "stories" }, top);
+    const move = moveTo(here, here, top);
     expect(move.gestures).toEqual([]);
   });
 
   it("change de rubrique sans recompter l'onglet", () => {
     const here = { tab: "stories", rubric: "reports" } as const;
-    expect(moveTo(here, {}, { tab: "stories", rubric: "defense" }, top).gestures).toEqual([
+    expect(moveTo(here, { tab: "stories", rubric: "defense" }, top).gestures).toEqual([
       "rubDefense",
     ]);
   });
 
   it("revenir à la lame compte l'onglet, pas de rubrique", () => {
     const here = { tab: "map", rubric: "chart" } as const;
-    const move = moveTo(here, { map: "chart" }, { tab: "cell" }, top);
+    const move = moveTo(here, { tab: "cell", rubric: null }, top);
     expect(move.place).toEqual(home);
     expect(move.gestures).toEqual(["tabCell"]);
-    const back = moveTo(
-      { tab: "cell", rubric: "chests" },
-      {},
-      { tab: "cell", rubric: "slide" },
-      top,
-    );
+    const back = moveTo({ tab: "cell", rubric: "chests" }, { tab: "cell", rubric: "slide" }, top);
     expect(back.gestures).toEqual([]);
   });
 
-  it("« Voir sur la carte » mène des rapports à la carte, même si l'on y lisait autre chose", () => {
+  it("« Voir sur la carte » mène des rapports à la carte", () => {
     const reports = { tab: "stories", rubric: "reports" } as const;
-    const move = moveTo(reports, { map: "events" }, { tab: "map", rubric: "chart" }, top);
+    const move = moveTo(reports, { tab: "map", rubric: "chart" }, top);
     expect(move.place).toEqual({ tab: "map", rubric: "chart" });
     expect(move.gestures).toEqual(["tabMap", "rubChart"]);
     expect(readsReports(move.place)).toBe(false);
@@ -433,15 +420,7 @@ const bare = sources
   .filter((path) => /\bgo\(\s*"cell"\s*\)/.test(sources.readFileSync(new URL(path, root), "utf8")));
 
 describe("revenir à la cellule (ADR 0134)", () => {
-  it("chaque chemin vers la Cellule dit la lame : l'onglet retient les coffres ou le stock", () => {
+  it("chaque chemin vers la Cellule dit la lame", () => {
     expect(bare).toEqual([]);
-    expect(
-      moveTo(
-        { tab: "map", rubric: "chart" },
-        { cell: "stock" },
-        { tab: "cell", rubric: "slide" },
-        at(MAX_RELEASED_TIER),
-      ).place,
-    ).toEqual({ tab: "cell", rubric: "slide" });
   });
 });
