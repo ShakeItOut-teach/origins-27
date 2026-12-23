@@ -1,11 +1,9 @@
-/* La barre du bas du Centrosome : la cellule fille choisie et ses lots (ADR 0131 ; ui/TroopBar.tsx). */
-
-/* La cellule fille choisie : collée en bas, sous un filet, au-dessus de la liste. */
 .troop-bar {
   position: sticky;
   bottom: calc(-1 * max(var(--space-5), env(safe-area-inset-bottom)));
   z-index: var(--layer-sheet-head);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   margin: 0 calc(-1 * var(--space-5));
   padding: var(--space-3) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom));
@@ -13,63 +11,74 @@
   background: var(--panel);
 }
 
+.troop-bar.is-lifted {
+  bottom: calc(var(--keyboard) - max(var(--space-5), env(safe-area-inset-bottom)));
+  padding-bottom: var(--space-3);
+}
+
+.troop-bar:focus {
+  outline: none;
+}
+
+.troop-bar-name .troop-figure {
+  font-size: var(--font-size-2);
+}
+
 .troop-bar-name {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-2);
+  gap: var(--space-2);
   margin: 0;
   font-size: var(--font-size-4);
 }
 
-.troop-bar-name small {
-  display: inline-flex;
+.troop-bar-who {
+  display: grid;
+  flex: 1 1 0;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.troop-bar-who small {
+  display: flex;
   align-items: center;
   gap: var(--space-1);
   color: var(--ink-soft);
   font-size: var(--font-size-2);
 }
 
-/* Les lots : quatre cases accolées ; celle qu'on a choisie est pleine d'encre. */
-.troop-lots {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.troop-count {
+  display: flex;
+  gap: var(--space-2);
 }
 
-.troop-lot {
+.troop-count-field {
+  flex: 1 1 0;
+  min-width: 0;
   min-height: var(--touch);
+  padding: 0 var(--space-3);
   border: var(--line);
-  background: var(--panel);
+  border-radius: var(--radius);
+  background: var(--paper-deep);
   color: var(--ink);
   font-family: var(--font-number);
-  font-size: var(--font-size-4);
-  font-weight: 500;
-  cursor: pointer;
+  font-size: var(--font-size-5);
+  font-weight: 600;
 }
 
-.troop-lot + .troop-lot {
-  border-left: 0;
+.troop-count .button {
+  flex: none;
+  width: auto;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  font-family: var(--font-number);
 }
 
-.troop-lot:first-child {
-  border-radius: var(--radius) 0 0 var(--radius);
+.troop-bar-none {
+  margin: 0;
+  font-size: var(--font-size-2);
 }
 
-.troop-lot:last-child {
-  border-radius: 0 var(--radius) var(--radius) 0;
-}
-
-.troop-lot:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -3px;
-}
-
-.troop-lot[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--panel);
-}
-
-/* Le prix du lot à gauche, ce qu'il ajoute à l'entretien à droite (ADR 0103). */
 .troop-bar-price {
   display: flex;
   flex-wrap: wrap;
@@ -99,4 +108,8 @@
 
 .troop-bar-go {
   width: 100%;
+}
+
+.troop-bar.is-lifted .troop-bar-who small {
+  display: none;
 }

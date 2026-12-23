@@ -188,17 +188,20 @@ est vivante (au Centrosome, au plus 12 choses à la fois). Un morceau qui bouge 
 son lavis, mais pas son flou, et la cellule fille qui nage aussi : jamais une forme floutée qui
 bouge (G-54). À 24 px, ce flou fait un demi-point.
 
-**Le Centrosome sans texte** (ADR 0131) : chaque cellule fille tient sur deux lignes, séparées
-d'un filet fin. La première : sa silhouette de 24 px, son nom, et combien on en a, à droite. La
-seconde, en signes de 20 px et en chiffres Plex Mono : l'attaque (une pointe qui perce une
-membrane), la défense (l'écu de la rubrique Défense), le temps de naître (une montre de poche), et
-le prix à droite, aux signes des ressources ; le nombre qu'on en a est une couvée de trois
-cellules. Toucher une ligne la choisit, sa fiche ne s'ouvre plus : la barre du bas, collée, la
-fait naître par lot (+1, +10, +100, Max). Les niveaux pas encore recherchés suivent, du plus bas
-au plus haut : leurs silhouettes grises sur un fond levé cerclé de pointillés (G-07, G-12),
-avec leur étiquette de niveau (G-06), chacune sous un petit cadenas gravé, sans ce qu'elle vaut ;
-dessous, ce qui manque pour les ouvrir. Un « ? » en tête dit ce qui est requis pour les ouvrir, et
-ce que veut dire chaque signe.
+**Le Centrosome, l'armée d'abord** (ADR 0163, sans texte depuis l'ADR 0131) : en tête, d'une ligne,
+toutes les cellules filles ensemble ; un total nul ne s'écrit pas. Dessous, une case par cellule
+fille, deux par ligne sur téléphone, sans cadre ni filet : sa silhouette de 32 px, combien on en a
+en grand, l'attaque (une pointe qui perce une membrane) et la défense (l'écu de la rubrique
+Défense) en signes de 20 px et en chiffres Plex Mono ; celles qui vont naître s'ajoutent après une
+montre au trait (« +21 »). La case choisie est sur le fond levé, un trait d'encre à gauche. Son nom,
+la proie qu'elle frappe plus fort (son signe et la phrase), son temps de naître (une montre de poche), son prix et son
+entretien se lisent dans la barre du bas, collée, avec le nombre à taper, « +1 », « Max » et
+« Naître × n » ; la barre monte au-dessus du clavier du téléphone. Les anciennes et les niveaux
+fermés se rangent sous deux boutons sans cadre : leurs étiquettes de niveau (G-06), et la couvée de
+trois cellules pour les unes, un petit cadenas gravé pour les autres. Ouvert, un niveau fermé
+montre ses silhouettes grises sur un fond levé cerclé de pointillés (G-07, G-12), chacune sous son
+cadenas, sans ce qu'elle vaut ; dessous, ce qui manque pour l'ouvrir. Un « ? » en tête dit ce que
+veut dire chaque signe montré, et le rôle de la cellule fille choisie.
 
 Sur la coupe de l'océan (ADR 0143), un groupe en route montre au plus trois silhouettes, tête
 toujours à droite, sans cerne, sans rond dessous ni ombre : seules les sorties du joueur y sont

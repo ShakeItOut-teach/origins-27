@@ -159,7 +159,14 @@ describe("le « ? » de la fiche", () => {
       boosts: 2,
     };
     const help = renderToStaticMarkup(
-      createElement(CentrosomeHelp, { state: busy, lang: "fr", id: "centro-help", open: true }),
+      createElement(CentrosomeHelp, {
+        state: busy,
+        lang: "fr",
+        id: "centro-help",
+        open: true,
+        picked: null,
+        hasOld: false,
+      }),
     );
     for (const id of ["level", "build", "time", "clock", "boost"]) {
       expect(help).toContain(`data-testid="centro-help-sheet-${id}"`);

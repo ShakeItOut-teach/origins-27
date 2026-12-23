@@ -30,7 +30,11 @@ function inCrisis(level: number, troops: number): PlayerState {
 
 const html = (state: PlayerState) =>
   renderToStaticMarkup(
-    createElement(TroopSummary, { state, lang: "fr", helpOpen: false, onHelp: () => undefined }),
+    createElement(TroopSummary, {
+      ...{ state, picked: null, hasOld: false, helpOpen: false },
+      lang: "fr",
+      onHelp: () => undefined,
+    }),
   );
 
 describe("l'en-tête du Centrosome : les cellules filles mangent-elles trop ?", () => {

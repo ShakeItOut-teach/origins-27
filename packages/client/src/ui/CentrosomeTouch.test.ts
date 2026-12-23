@@ -64,8 +64,11 @@ afterEach(() => {
 });
 
 describe("le « ? » du Centrosome, touché", () => {
-  const summary = (open: boolean, onHelp: () => void = nothing) =>
-    TroopSummary({ state: player(), lang: "fr", helpOpen: open, onHelp });
+  const props = (helpOpen: boolean, onHelp: () => void = nothing) => ({
+    ...{ state: player(), picked: null, hasOld: true, helpOpen, onHelp },
+    lang: "fr" as const,
+  });
+  const summary = (open: boolean, onHelp?: () => void) => TroopSummary(props(open, onHelp));
 
   it("ouvre l'aide : le geste `foldHelpCentrosome` est compté, la page l'ouvre", () => {
     const shelf = memory();
@@ -84,12 +87,11 @@ describe("le « ? » du Centrosome, touché", () => {
   it("ouverte, l'aide se lit ; la refermer ne compte rien", () => {
     const shelf = memory();
     countGesturesOn(shelf);
-    const html = renderToStaticMarkup(
-      createElement(TroopSummary, { state: player(), lang: "fr", helpOpen: true, onHelp: nothing }),
-    );
+    const html = renderToStaticMarkup(createElement(TroopSummary, props(true)));
     expect(html).toMatch(/<dl[^>]*id="centro-help"/);
     expect(html).not.toMatch(/<dl[^>]*hidden/);
     expect(html).toContain('data-testid="centro-help-closed"');
+    expect(html).toContain('data-testid="centro-help-old"');
     button(summary(true), "help-fold")?.onClick();
     expect(pendingGestures(shelf)).toEqual({});
   });

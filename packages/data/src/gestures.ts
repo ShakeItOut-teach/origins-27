@@ -149,6 +149,8 @@ export const GESTURES = [
   "returnSummary",
   "troopSheet",
   "lockedTroops",
+  "oldTroops",
+  "birthTyped",
   "birthLotTen",
   "birthLotHundred",
   "birthLotMax",

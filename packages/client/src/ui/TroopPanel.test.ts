@@ -20,11 +20,21 @@ function rule(selector: string): string {
   return css.slice(start, css.indexOf("}", start));
 }
 
-describe("le Centrosome sur le papier foncé (charte, § 3 : texte à l'encre seulement)", () => {
-  it("la ligne choisie garde ses mots à l'encre, pas à l'encre pâle", () => {
-    const picked = rule(".troop-line.is-picked .troop-pick");
+describe("la case choisie (charte, § 3 : texte à l'encre seulement)", () => {
+  it("garde ses chiffres à l'encre", () => {
+    const picked = rule('.troop-tile[aria-pressed="true"]');
     expect(picked).toContain("background: var(--paper-deep);");
-    expect(picked).toContain("color: var(--ink);");
+    expect(css).not.toMatch(/\.troop-tile[^{]*\{[^}]*color: var\(--ink-soft\)/);
+  });
+});
+
+describe("le nombre qu'on tape", () => {
+  it("un champ d'au moins 16 px de texte : l'iPhone ne grossit pas la page en l'ouvrant", () => {
+    expect(rule(".troop-count-field")).toContain("font-size: var(--font-size-5);");
+  });
+
+  it("la barre monte de la hauteur du clavier", () => {
+    expect(rule(".troop-bar.is-lifted")).toContain("bottom: calc(var(--keyboard) - ");
   });
 });
 
@@ -40,10 +50,10 @@ describe("le Centrosome sans texte : la gravure et la planche (ADR 0131, G-05, G
     expect(css).not.toMatch(/(?:gap|padding|margin)[a-z-]*: [^;]*\b(?:[2-9]|\d{2,})px/);
   });
 
-  it("les lignes sont séparées d'un filet fin, pas encadrées", () => {
-    expect(rule(".troop-line")).toContain("border-top: 1px solid var(--rule);");
+  it("ni cases ni replis encadrés, un filet fin entre les niveaux fermés (G-49)", () => {
+    expect(rule(".troop-tile")).toContain("border: 0;");
+    expect(rule(".troop-fold")).toContain("border: 0;");
     expect(rule(".troop-closed")).toContain("border-top: 1px solid var(--rule);");
-    expect(rule(".troop-pick")).toContain("border: 0;");
   });
 
   it("une silhouette fermée est grise par les couleurs de la gravure, sans filtre ni transparence", () => {

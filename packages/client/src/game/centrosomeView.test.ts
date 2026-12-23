@@ -1,21 +1,20 @@
 import { MICRO, closedRanks, createPlayer, maxTrainable, partyOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { TROOP_IDS } from "@o27/data";
+import { TRAIN_COUNT_MAX } from "@o27/data";
 import type { Order } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  byLevel,
+  ONE_BIRTH,
+  birthMax,
   centrosomeSheetLegend,
   helpItems,
-  lotCount,
-  sendLot,
+  sendAsked,
   touchClosed,
+  turnOld,
 } from "./centrosomeView";
 import { sheetShownFor } from "./sheetLegend";
-import { troopLook } from "./glyphsTroops";
 import { countGesturesOn, pendingGestures } from "./gestures";
 
-/** Un rangement en mémoire, pour lire les gestes comptés. */
 function memory() {
   const items = new Map<string, string>();
   return {
@@ -44,47 +43,32 @@ function player(tier: number, sugar = 50_000): PlayerState {
   };
 }
 
-describe("l'ordre des cellules filles au Centrosome (byLevel, ADR 0131)", () => {
-  it("du niveau 1 au niveau 5 ; à niveau égal, l'ordre du jeu", () => {
-    const sorted = byLevel([...TROOP_IDS].reverse());
-    const levels = sorted.map((id) => troopLook(id).rank);
-    expect(levels).toEqual([...levels].sort((one, other) => one - other));
-    const ones = byLevel(TROOP_IDS).filter((id) => troopLook(id).rank === 1);
-    expect(ones).toEqual(TROOP_IDS.filter((id) => troopLook(id).rank === 1));
-  });
-});
-
-describe("les lots de la barre du bas (ADR 0131)", () => {
-  it("+1, +10, +100 font naître autant ; « Max », ce que le moteur permet, au moins une", () => {
+describe("le nombre demandé, envoyé en un ordre", () => {
+  it("« Max » vaut ce que le moteur permet, zéro quand rien n'est payable", () => {
     const state = player(4);
-    expect(lotCount(state, "hunter", 1)).toBe(1);
-    expect(lotCount(state, "hunter", 100)).toBe(100);
-    expect(lotCount(state, "hunter", "max")).toBe(maxTrainable(state, "hunter"));
-    const poor = player(4, 0);
-    expect(maxTrainable(poor, "hunter")).toBe(0);
-    expect(lotCount(poor, "hunter", "max")).toBe(1);
+    expect(birthMax(state, "hunter")).toBe(maxTrainable(state, "hunter"));
+    expect(birthMax(player(4, 0), "hunter")).toBe(0);
   });
 
-  it("un lot lancé envoie l'ordre et compte son geste ; +1 n'a pas de geste à lui", () => {
+  it("« Max » ne dépasse jamais la borne d'un ordre", () => {
+    expect(birthMax(player(4, 1e9), "hunter")).toBeLessThanOrEqual(TRAIN_COUNT_MAX);
+  });
+
+  it("un seul ordre, et le geste dit d'où vient le nombre ; une seule n'a pas de geste à elle", () => {
     const shelf = memory();
     countGesturesOn(shelf);
     const sent: Order[] = [];
     const state = player(4);
-    sendLot(state, "hunter", 1, (order) => sent.push(order));
-    sendLot(state, "hunter", 10, (order) => sent.push(order));
-    sendLot(state, "hunter", 100, (order) => sent.push(order));
-    sendLot(state, "hunter", "max", (order) => sent.push(order));
-    expect(sent.map((order) => (order.type === "trainTroop" ? order.count : 0))).toEqual([
-      1,
-      10,
-      100,
-      maxTrainable(state, "hunter"),
-    ]);
-    // Ce joueur ne produit pas assez pour nourrir cent cellules de plus : ses gros lots comptent
-    // aussi `birthsOutrun` (ADR 0103), que `sendBirths` compte déjà et que l'on met à part ici.
-    const { birthsOutrun, ...lots } = pendingGestures(shelf);
-    expect(birthsOutrun).toBeGreaterThan(0);
-    expect(lots).toEqual({ birthLotTen: 1, birthLotHundred: 1, birthLotMax: 1 });
+    sendAsked(state, "hunter", ONE_BIRTH, (order) => sent.push(order));
+    sendAsked(state, "hunter", { text: "37", by: "typed" }, (order) => sent.push(order));
+    sendAsked(state, "hunter", { text: "52", by: "max" }, (order) => sent.push(order));
+    expect(sent).toEqual(
+      [1, 37, 52].map((count) => ({ type: "trainTroop", troop: "hunter", count })),
+    );
+    expect(pendingGestures(shelf)).toMatchObject({ birthTyped: 1, birthLotMax: 1 });
+    expect(Object.keys(pendingGestures(shelf)).filter((name) => name.startsWith("birthT"))).toEqual(
+      ["birthTyped"],
+    );
   });
 });
 
@@ -97,18 +81,30 @@ describe("une cellule fille fermée touchée (ADR 0131, C-17)", () => {
   });
 });
 
+describe("les anciennes, montrées d'un toucher (C-17)", () => {
+  it("les montrer compte `oldTroops` ; les ranger ne compte rien", () => {
+    const shelf = memory();
+    countGesturesOn(shelf);
+    const said: boolean[] = [];
+    turnOld(false, (open) => said.push(open));
+    turnOld(true, (open) => said.push(open));
+    expect(said).toEqual([true, false]);
+    expect(pendingGestures(shelf)).toEqual({ oldTroops: 1 });
+  });
+});
+
 describe("l'aide « ? » ne parle que de ce qui est ouvert (F-03)", () => {
   it("au palier des cellules filles : ni défense, ni cadenas", () => {
-    const items = helpItems(player(4));
+    const items = helpItems(player(4), null, false);
     expect(items).toEqual(["head", "upkeep", "owned", "attack", "birth", "cost", "pick"]);
   });
 
   it("les rivaux ouverts : la défense ; la recherche des niveaux ouverte : le cadenas", () => {
-    expect(helpItems(player(5))).toContain("defense");
-    expect(helpItems(player(5))).not.toContain("closed");
+    expect(helpItems(player(5), null, false)).toContain("defense");
+    expect(helpItems(player(5), null, false)).not.toContain("closed");
     const eight = player(8);
     expect(closedRanks(eight).length).toBeGreaterThan(0);
-    expect(helpItems(eight)).toEqual([
+    expect(helpItems(eight, null, false)).toEqual([
       "head",
       "upkeep",
       "owned",
@@ -119,8 +115,21 @@ describe("l'aide « ? » ne parle que de ce qui est ouvert (F-03)", () => {
       "pick",
       "closed",
     ]);
-    // Tous les niveaux acquis : plus rien sous cadenas, l'aide n'en parle plus.
-    expect(helpItems({ ...eight, troopRank: 5 })).not.toContain("closed");
+    expect(helpItems({ ...eight, troopRank: 5 }, null, false)).not.toContain("closed");
+  });
+});
+
+describe("l'aide suit ce que l'écran montre", () => {
+  it("la cellule choisie dit son rôle, si elle en a un ; les anciennes et la file, si elles sont là", () => {
+    expect(helpItems(player(8), "hunter", false)).not.toContain("role");
+    expect(helpItems(player(8), "carrier", false)).toContain("role");
+    expect(helpItems(player(8), null, true)).toContain("old");
+    expect(helpItems(player(8), null, false)).not.toContain("queue");
+  });
+
+  it("sans aucune cellule fille : rien sur un total qui n'est pas montré", () => {
+    const none = { ...player(4), troops: partyOf({}) };
+    expect(helpItems(none, null, false)).toEqual(["upkeep", "attack", "birth", "cost", "pick"]);
   });
 });
 

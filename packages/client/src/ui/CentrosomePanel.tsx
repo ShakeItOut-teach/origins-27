@@ -1,91 +1,74 @@
-import { aliveParty, closedRanks, troopShown } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { useState } from "react";
-import { TROOP_IDS } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
+import { useLayoutEffect, useRef, useState } from "react";
+import { armyView, pickedTroop } from "../game/army";
+import { deviceShelf } from "../game/autoHarvestNotice";
+import { readLastBirth, saveLastBirth } from "../game/birthMemory";
 import { pickTroop } from "../game/centrosome";
-import { byLevel } from "../game/centrosomeView";
-import type { Lot } from "../game/centrosomeView";
+import { ONE_BIRTH, sendAsked } from "../game/centrosomeView";
+import type { Asked } from "../game/centrosomeView";
 import { livingTroops } from "../game/livingTroops";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { pickedTroop } from "../game/troopPick";
 import { isVisible } from "../game/unlock";
+import { ArmyFolds } from "./ArmyFolds";
 import { BirthQueue } from "./BirthQueue";
-import { ClosedLevel } from "./ClosedLevel";
 import { TroopBar } from "./TroopBar";
-import { TroopLine } from "./TroopLine";
 import { TroopSummary } from "./TroopSummary";
+import { TroopTiles } from "./TroopTiles";
 import "./TroopPanel.css";
 
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly onOrder: (order: Order) => void;
-  /** Ouvre la rubrique Troupes, sous la lame de l’onglet Cellule. */
   readonly onResearch: () => void;
 }
 
-/**
- * Le Centrosome (ADR 0087, repensé par l'ADR 0096, sans texte depuis l'ADR 0131), de haut en
- * bas : toutes les cellules filles ensemble et ce qu'elles mangent, avec le « ? » des signes ;
- * ce qui naît, la file ; puis toutes les cellules filles, du niveau 1 au niveau 5, chacune sur
- * deux lignes au plus. Les niveaux encore fermés suivent, sous cadenas, dès que leur recherche
- * existe (F-03). Toucher une ligne la choisit, sa fiche ne s'ouvre plus : la barre du bas,
- * collée, la fait naître par lot.
- */
 export function CentrosomePanel({ state, lang, onOrder, onResearch }: Props) {
-  // À son palier ; une troupe des 27 chemins, seulement avec sa branche (RJ-04).
-  const shown = byLevel(TROOP_IDS.filter((id) => troopShown(state, id)));
-  const closed = closedRanks(state);
-  const owned = aliveParty(state);
-  // La cellule fille que le joueur a touchée ; la barre du bas montre ses boutons.
+  const [last, setLast] = useState(() => readLastBirth(deviceShelf()));
   const [chosen, setChosen] = useState<TroopId | null>(null);
-  const [lot, setLot] = useState<Lot>(1);
+  const [asked, setAsked] = useState<Asked>(ONE_BIRTH);
   const [helpOpen, setHelpOpen] = useState(false);
-  // Le niveau fermé dont une silhouette a été touchée : ce qui lui manque se marque.
-  const [asked, setAsked] = useState<number | null>(null);
-  const picked = pickedTroop(shown, chosen);
-  // Celle qu'on a choisie nage ; les autres qu'on peut faire naître battent (ADR 0107, choix 12A).
-  const living = livingTroops(shown, picked);
+  const [oldOpen, setOldOpen] = useState(false);
+  const fieldRef = useRef<HTMLInputElement>(null);
+  const army = armyView(state, last);
+  const picked = pickedTroop(army, chosen, last);
+  const living = livingTroops(oldOpen ? [...army.front, ...army.old] : army.front, picked);
+
+  useLayoutEffect(() => {
+    const field = fieldRef.current;
+    if (field !== null && document.activeElement === field) field.select();
+  }, [picked]);
+
+  const pick = (troop: TroopId): void => {
+    fieldRef.current?.focus({ preventScroll: true });
+    fieldRef.current?.select();
+    pickTroop(troop, setChosen);
+    if (troop !== picked) setAsked(ONE_BIRTH);
+  };
+  const launch = (troop: TroopId): void => {
+    sendAsked(state, troop, asked, onOrder);
+    saveLastBirth(deviceShelf(), troop);
+    setLast(troop);
+    setAsked(ONE_BIRTH);
+  };
+  const tiles = { state, lang, picked, living, onPick: pick };
 
   return (
     <div className="troops" data-testid="troops">
       <TroopSummary
-        state={state}
-        lang={lang}
-        helpOpen={helpOpen}
+        {...{ state, lang, helpOpen, picked }}
+        hasOld={army.old.length > 0}
         onHelp={() => {
           setHelpOpen(!helpOpen);
         }}
       />
+      <TroopTiles {...tiles} troops={army.front} />
       <BirthQueue state={state} lang={lang} onOrder={onOrder} />
-      <ul className="troop-list">
-        {shown.map((id) => (
-          <TroopLine
-            key={id}
-            {...{ state, lang }}
-            troop={id}
-            owned={owned[id]}
-            picked={id === picked}
-            alive={living.get(id) ?? "still"}
-            onPick={() => {
-              pickTroop(id, setChosen);
-            }}
-          />
-        ))}
-        {closed.map((level) => (
-          <ClosedLevel
-            key={level.rank}
-            level={level}
-            now={state.now}
-            lang={lang}
-            onResearch={onResearch}
-            asked={asked === level.rank}
-            onAsk={setAsked}
-          />
-        ))}
-      </ul>
+      <ArmyFolds {...{ state, lang, oldOpen, onResearch }} old={army.old} onOld={setOldOpen}>
+        <TroopTiles {...tiles} troops={army.old} id="troops-old" />
+      </ArmyFolds>
       {isVisible("militaryResearch", state.tier) && (
         <button
           type="button"
@@ -97,7 +80,14 @@ export function CentrosomePanel({ state, lang, onOrder, onResearch }: Props) {
         </button>
       )}
       {picked !== null && (
-        <TroopBar key={picked} {...{ state, lang, onOrder, lot }} troop={picked} onLot={setLot} />
+        <TroopBar
+          {...{ state, lang, asked, fieldRef }}
+          troop={picked}
+          onAsked={setAsked}
+          onLaunch={() => {
+            launch(picked);
+          }}
+        />
       )}
     </div>
   );

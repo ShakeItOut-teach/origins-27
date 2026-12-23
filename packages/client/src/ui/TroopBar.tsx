@@ -1,80 +1,78 @@
 import { trainingCost, trainingRefusal } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { STRONG_AGAINST, TROOP_ROLE_KEYS } from "@o27/data";
-import type { Order, TextKey, TroopId } from "@o27/data";
-import { birthUpkeepLine, strongLabel } from "../game/centrosome";
-import { LOTS, lotCount, sendLot } from "../game/centrosomeView";
-import type { Lot } from "../game/centrosomeView";
-import { fillText, formatCount, translate } from "../game/text";
+import type { TextKey, TroopId } from "@o27/data";
+import { useRef } from "react";
+import type { CSSProperties, RefObject } from "react";
+import { countOf } from "../game/birthCount";
+import { birthUpkeepLine, strongLabel, troopSheet } from "../game/centrosome";
+import { birthMax } from "../game/centrosomeView";
+import type { Asked } from "../game/centrosomeView";
+import { fillText, formatCount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useKeyboardRoom } from "../game/useKeyboardRoom";
 import { LineIcon } from "./LineIcon";
 import { MissingHint } from "./MissingHint";
 import { PreyIcon, ResourceIcon, TroopIcon } from "./icons";
-import { TroopCost } from "./TroopFigure";
+import { TroopCount, keepKeyboard } from "./TroopCount";
+import { TroopCost, TroopFigure } from "./TroopFigure";
 import "./TroopBar.css";
 
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly troop: TroopId;
-  /** Le lot choisi : il reste le même d'une cellule fille à l'autre. */
-  readonly lot: Lot;
-  readonly onLot: (lot: Lot) => void;
-  readonly onOrder: (order: Order) => void;
+  readonly asked: Asked;
+  readonly fieldRef: RefObject<HTMLInputElement | null>;
+  readonly onAsked: (asked: Asked) => void;
+  readonly onLaunch: () => void;
 }
 
-/**
- * En bas du Centrosome, collée : la cellule fille choisie (ADR 0131). Son nom, contre quelle
- * proie elle frappe plus fort et son rôle ; combien en faire naître (+1, +10, +100, Max) ; le
- * prix du lot et ce qu'il ajoute à l'entretien (la famine si la production ne suit plus,
- * ADR 0103) ; « Naître × n ». Éteint, le bouton dit dessous ce qui manque pour ce lot. Une
- * naissance en cours ne l'éteint pas : le lot s'ajoute à la file (ADR 0096).
- */
-export function TroopBar({ state, lang, troop, lot, onLot, onOrder }: Props) {
+export function TroopBar({ state, lang, troop, asked, fieldRef, onAsked, onLaunch }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
-  const count = lotCount(state, troop, lot);
-  const cost = trainingCost(troop, count);
-  const upkeep = birthUpkeepLine(state, troop, count, lang);
-  const refusal = trainingRefusal(state, troop, count);
-  const strong = STRONG_AGAINST[troop];
-  const role = TROOP_ROLE_KEYS[troop];
-  const shown = formatCount(count, lang);
+  const formRef = useRef<HTMLFormElement>(null);
+  const keyboard = useKeyboardRoom();
+  const max = birthMax(state, troop);
+  const count = countOf(asked.text);
+  const priced = Math.max(1, count);
+  const cost = trainingCost(troop, priced);
+  const upkeep = birthUpkeepLine(state, troop, priced, lang);
+  const refusal = count > 0 ? trainingRefusal(state, troop, count) : null;
+  const ready = count > 0 && refusal === null;
+  const { strong, birthMs } = troopSheet(state, troop);
+  const birth = formatDuration(birthMs, lang);
   return (
-    <div className="troop-bar" data-testid="troop-bar">
+    <form
+      ref={formRef}
+      className={`troop-bar${keyboard > 0 ? " is-lifted" : ""}`}
+      style={{ "--keyboard": `${String(keyboard)}px` } as CSSProperties}
+      tabIndex={-1}
+      data-testid="troop-bar"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!ready) return;
+        onLaunch();
+        if (document.activeElement === fieldRef.current)
+          formRef.current?.focus({ preventScroll: true });
+      }}
+    >
       <p className="troop-bar-name">
         <TroopIcon id={troop} size={32} />
-        <strong>{t(`troop.${troop}.name`)}</strong>
-        {strong !== null && (
-          <small data-testid={`troop-strong-${troop}`}>
-            <PreyIcon kind={strong} />
-            {strongLabel(strong, lang)}
-          </small>
-        )}
-        {role !== null && <small>{t(role)}</small>}
+        <span className="troop-bar-who">
+          <strong>{t(`troop.${troop}.name`)}</strong>
+          {strong !== null && (
+            <small data-testid={`troop-strong-${troop}`}>
+              <PreyIcon kind={strong} />
+              {strongLabel(strong, lang)}
+            </small>
+          )}
+        </span>
+        <TroopFigure
+          glyph="birth"
+          value={birth}
+          voice={fillText(t("centro.voice.birth"), { d: birth })}
+        />
       </p>
-      <span className="troop-lots" role="group" aria-label={t("centro.lots")}>
-        {LOTS.map((each) => (
-          <button
-            key={each}
-            type="button"
-            className="troop-lot"
-            aria-pressed={each === lot}
-            aria-label={
-              each === "max"
-                ? fillText(t("centro.lot.maxVoice"), {
-                    n: formatCount(lotCount(state, troop, each), lang),
-                  })
-                : fillText(t("centro.lot.voice"), { n: each })
-            }
-            data-testid={`lot-${String(each)}`}
-            onClick={() => {
-              onLot(each);
-            }}
-          >
-            {each === "max" ? t("centro.lot.max") : fillText(t("centro.lot.add"), { n: each })}
-          </button>
-        ))}
-      </span>
+      <TroopCount {...{ lang, asked, fieldRef, onAsked }} max={max} />
       <p className="troop-bar-price">
         <TroopCost state={state} cost={cost} lang={lang} testId="troop-cost" />
         <span
@@ -91,27 +89,37 @@ export function TroopBar({ state, lang, troop, lot, onLot, onOrder }: Props) {
         </span>
       </p>
       <button
-        type="button"
+        type="submit"
         className="button troop-bar-go"
-        disabled={refusal !== null}
+        disabled={!ready}
         data-testid={`train-${troop}`}
-        onClick={() => {
-          sendLot(state, troop, lot, onOrder);
-        }}
+        onMouseDown={keepKeyboard}
       >
-        {fillText(t("centro.lot.go"), { n: shown })}
+        {count > 0
+          ? fillText(t("centro.lot.go"), { n: formatCount(count, lang) })
+          : t("centro.lot.verb")}
       </button>
-      <MissingHint state={state} cost={cost} lang={lang} brief />
+      {count === 0 && (
+        <p className="troop-bar-none" data-testid="count-none">
+          {t("centro.lot.none")}
+        </p>
+      )}
+      {refusal !== null && <MissingHint state={state} cost={cost} lang={lang} />}
+      {refusal === "insufficient" && max > 0 && (
+        <p className="troop-bar-none" data-testid="count-most">
+          {fillText(t("centro.lot.most"), { n: formatCount(max, lang) })}
+        </p>
+      )}
       {refusal === "busy" && (
         <p className="troop-bar-full" data-testid="troop-bar-full">
           {fillText(t("centro.born.full"), { n: state.trainingQueue.length })}
         </p>
       )}
-      {upkeep.outruns && (
+      {ready && upkeep.outruns && (
         <p className="troop-bar-outruns" data-testid="troop-outruns">
           {t("centro.upkeepOutruns")}
         </p>
       )}
-    </div>
+    </form>
   );
 }

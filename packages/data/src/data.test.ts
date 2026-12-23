@@ -304,6 +304,9 @@ describe("gestes comptés", () => {
   it("chaque geste a un nom court, sans doublon", () => {
     expect(new Set(GESTURES).size).toBe(GESTURES.length);
     for (const gesture of GESTURES) expect(gesture).toMatch(/^[a-zA-Z]{1,24}$/);
+    expect(GESTURES).toEqual(
+      expect.arrayContaining(["birthTyped", "oldTroops", "birthLotTen", "birthLotHundred"]),
+    );
   });
 
   it("un compte est un entier d'au moins 1 et d'au plus le plafond", () => {

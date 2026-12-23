@@ -1,12 +1,7 @@
-/*
- * Le Centrosome, plein écran (ADR 0087, ADR 0096), sans texte depuis l'ADR 0131 : la tête, d'une
- * ligne, toutes les cellules filles ensemble avec le « ? » des signes ; la file des naissances ;
- * les cellules filles, deux lignes chacune, séparées d'un filet fin (G-49), puis les niveaux
- * fermés sous cadenas. Toucher une ligne la choisit, sa fiche ne s'ouvre plus : la barre du bas,
- * collée, la fait naître par lot.
- */
+.troops {
+  grid-template-columns: minmax(0, 1fr);
+}
 
-/* Un signe gravé posé devant son chiffre : 20 px, la taille d'un signe dans un texte (G-05). */
 .stat-glyph {
   display: inline-block;
   flex: none;
@@ -14,7 +9,6 @@
   height: 20px;
 }
 
-/* Un chiffre et son signe : chiffres de tableau, pour que les colonnes se lisent d'un coup d'œil. */
 .troop-figure {
   display: inline-flex;
   align-items: center;
@@ -25,12 +19,10 @@
   white-space: nowrap;
 }
 
-/* Ce qui manque, ou une famine qui vient : en garance, et l'aide le dit en mots (G-20). */
 .troop-figure.is-missing {
   color: var(--madder);
 }
 
-/* En tête : le nombre, l'attaque, la défense, l'entretien ; le « ? » à droite. */
 .troops-summary {
   display: flex;
   flex-wrap: wrap;
@@ -43,7 +35,6 @@
   margin-left: auto;
 }
 
-/* L'aide « ? » : chaque signe à gauche, sa phrase à droite, comme une légende de planche. */
 .centro-help {
   display: grid;
   gap: var(--space-2);
@@ -76,7 +67,6 @@
 }
 
 .troops-starving,
-.births-full,
 .troop-bar-full,
 .troop-bar-outruns {
   margin: 0;
@@ -84,103 +74,21 @@
   font-size: var(--font-size-2);
 }
 
-/* Un intertitre : petites capitales entre deux filets fins (charte, page). */
-.troops-title {
-  margin: var(--space-2) 0 0;
-  padding: var(--space-1) 0;
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-  color: var(--ink-soft);
-  font-family: var(--font-text);
-  font-size: var(--font-size-2);
-  font-weight: 600;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.12em;
-}
-
-/* La file des naissances : un lot par ligne, le temps qui reste et l'heure de fin à droite. */
-.births {
+.troop-tiles {
   display: grid;
-  gap: var(--space-2);
-}
-
-.birth-list {
-  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
   gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.birth-line {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-2);
-  border-left: 3px solid transparent;
-}
-
-.birth-line svg {
-  width: 24px;
-  height: 24px;
-}
-
-/* Le lot qui naît : un filet à gauche et le mot « en cours », pas seulement une teinte. */
-.birth-line.is-running {
-  border-left-color: var(--prussian);
-  font-weight: 600;
-}
-
-.birth-text {
-  display: grid;
-  min-width: 0;
-}
-
-.birth-name {
+.troop-tile {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0 var(--space-2);
-  min-width: 0;
-}
-
-.birth-name small {
-  padding: 0 var(--space-1);
-  border: 1px solid var(--ink);
-  border-radius: var(--radius);
-  font-size: var(--font-size-1);
-  font-weight: 500;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.12em;
-}
-
-.birth-left {
-  color: var(--ink-soft);
-  font-family: var(--font-number);
-  font-size: var(--font-size-2);
-  font-weight: 500;
-}
-
-.births .button {
-  justify-self: start;
-}
-.troop-list {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Une ligne par cellule fille, séparées d'un filet fin : pas de cartes encadrées (G-49). */
-.troop-line {
-  border-top: 1px solid var(--rule);
-}
-
-.troop-pick {
-  display: grid;
-  gap: var(--space-1);
+  gap: var(--space-2);
   width: 100%;
+  height: 100%;
   min-height: var(--touch);
   padding: var(--space-2);
   border: 0;
@@ -192,46 +100,130 @@
   cursor: pointer;
 }
 
-/* La ligne choisie : un filet d'encre à gauche et le papier foncé ; le texte reste à l'encre. */
-.troop-line.is-picked .troop-pick {
-  border-left-color: var(--ink);
+.troop-tile[aria-pressed="true"] {
   background: var(--paper-deep);
-  color: var(--ink);
+  border-left-color: var(--ink);
 }
 
-.troop-pick:focus-visible {
+.troop-tile:focus-visible,
+.troop-fold:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: -3px;
+  outline-offset: 2px;
 }
 
-/* Première ligne : la silhouette, le nom, et combien on en a, tout à droite. */
-.troop-line-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--font-size-4);
-}
-
-.troop-line-name {
-  flex: 1 1 auto;
+.troop-tile-figures {
+  display: grid;
   min-width: 0;
 }
 
-/* Seconde ligne : les signes et leurs chiffres, d'un bord à l'autre. */
-.troop-line-figures {
+.troop-tile-counts {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-3);
+  gap: 0 var(--space-2);
+}
+
+.troop-tile-growing {
   font-size: var(--font-size-2);
+}
+
+.troop-tile-count {
+  font-family: var(--font-number);
+  font-size: var(--font-size-5);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.troop-tile-worth {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  font-size: var(--font-size-2);
+}
+
+.troop-folds {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.troop-fold {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--font-size-3);
+  cursor: pointer;
+}
+
+.troop-fold-ranks {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.troop-fold .troop-rank {
+  position: static;
+}
+
+.troop-fold-mark {
+  margin-left: auto;
+  transform: rotate(90deg);
+}
+
+.troop-fold[aria-expanded="true"] .troop-fold-mark {
+  transform: rotate(-90deg);
+}
+
+.troop-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.births {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.birth-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.birth-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  color: var(--ink-soft);
+  font-family: var(--font-number);
+  font-size: var(--font-size-2);
+}
+
+.birth-line strong {
+  flex: 1 1 auto;
+  color: var(--ink);
+}
+
+.birth-list [aria-current] .birth-line {
+  color: var(--ink);
+}
+
+.births .button {
+  justify-self: start;
 }
 
 .troop-cost {
   display: inline-flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-2);
-}
-
-.troop-line-figures .troop-cost {
-  margin-left: auto;
 }

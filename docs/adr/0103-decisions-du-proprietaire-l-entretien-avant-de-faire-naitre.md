@@ -1,7 +1,9 @@
 # ADR 0103 — Les décisions du propriétaire : l'entretien vu avant de faire naître
 
 Date : 2026-12-14 · État : choix du propriétaire du 14/12/2026 · changée en partie par
-l'ADR 0131 (point 1 : l'entretien ajouté est celui du lot choisi, +1, +10, +100 ou Max)
+l'ADR 0131 (point 1 : l'entretien ajouté est celui du lot choisi, +1, +10, +100 ou Max) et par
+l'ADR 0163 (point 1 : celui du nombre écrit ; la famine n'est annoncée que pour une naissance
+possible)
 
 ## Contexte
 
