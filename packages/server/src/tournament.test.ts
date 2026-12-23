@@ -303,15 +303,19 @@ describe("le chemin tournoi", () => {
 
   it("ne rend jamais l'entrée d'un autre, ni un identifiant de compte (B-18, C-09)", async () => {
     const t = setup();
-    t.db.answer("lire_tournoi", () => counted(5));
+    const led = { hero: { attack: 9, defense: 9 }, heroId: "heros-megalodon" } as const;
+    const entries = ENTRIES.map((entry) => (entry.slot === 5 ? entry : { ...entry, ...led }));
+    t.db.answer("lire_tournoi", () => counted(5, entries));
     const reply = await readTournament(t.deps, "compte-secret");
     const text = reply.body ?? "";
+    expect(text).toContain('"counted":true');
     for (const word of [
       "troops",
       "paths",
       "attackPercent",
       "lossesPercent",
       "heroId",
+      "heros-megalodon",
       "landedAt",
     ]) {
       expect(text).not.toContain(word);

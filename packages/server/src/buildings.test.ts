@@ -41,8 +41,8 @@ async function ready(built: Partial<Record<"golgi" | "lysosome", number>> = {}) 
   return { deps, repo };
 }
 
-describe("les quatre bâtiments de l'ADR 0104 passent par le serveur", () => {
-  it("chacun se construit par un ordre du serveur, que son schéma accepte", async () => {
+describe("les bâtiments de l'ADR 0104 passent par le serveur", () => {
+  it("le Plasmide, le Réticulum et les Jonctions se construisent par un ordre du serveur, que son schéma accepte", async () => {
     for (const organelle of ["plasmid", "reticulum", "junctions"] as const) {
       const { deps } = await ready();
       const reply = await handleOrder(deps, ALICE, {
@@ -59,6 +59,17 @@ describe("les quatre bâtiments de l'ADR 0104 passent par le serveur", () => {
       order: { type: "build", organelle: "embassy" },
     });
     expect(unknown.status).toBe("invalid");
+  });
+
+  it("le Symbiosome, là dès la naissance, s'améliore par un ordre du serveur sans avoir été bâti (ADR 0170)", async () => {
+    const { deps } = await ready();
+    const reply = await handleOrder(deps, ALICE, {
+      orderId: id(6),
+      order: { type: "upgrade", organelle: "symbiosome" },
+    });
+    expect(reply).toMatchObject({ status: "done", outcome: { ok: true } });
+    if (reply.status !== "done") throw new Error("réponse attendue");
+    expect(reply.state.construction).toMatchObject({ organelle: "symbiosome", toLevel: 2 });
   });
 
   it("sans son bâtiment, l'ordre est refusé avec ce qui manque, et le refus se rejoue tel quel", async () => {

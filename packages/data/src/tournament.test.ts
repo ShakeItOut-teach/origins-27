@@ -59,9 +59,9 @@ describe("le tournoi des APEX", () => {
 });
 
 describe("le héros du tournoi", () => {
-  it("chaque forme a le même total ; une forme plus forte est refusée", () => {
+  it("chaque rôle a le même total ; un rôle plus fort est refusé", () => {
     const totals = Object.values(TOURNAMENT.hero.roles).map(
-      (form) => form.attackPercent + form.defensePercent,
+      (split) => split.attackPercent + split.defensePercent,
     );
     expect(new Set(totals).size).toBe(1);
     const stronger = {
