@@ -55,6 +55,11 @@ describe("la scène d'essences ne se fige qu'une fois tout posé (ADR 0166)", ()
     const pseudo = [...css.matchAll(/(::[\w-]+) \{[^{}]*animation:/g)].map(([, one]) => one);
     expect(pseudo.length).toBeGreaterThan(0);
     for (const one of pseudo) expect(stopped).toContain(`.capsule-scene.is-calm *${one ?? ""}`);
+    const strong = [...css.matchAll(/([^{}]+)\{[^{}]*animation(?:-name)?:(?! none)/g)]
+      .flatMap(([, selectors]) => (selectors ?? "").split(/,\s*\n/))
+      .filter((one) => (one.match(/\.[a-z]/g) ?? []).length > 2);
+    expect(strong.length).toBeGreaterThan(0);
+    for (const one of strong) expect(one).toMatch(/:not\(\.is-calm\)|\.is-closed|\.is-shaking/);
   });
 
   it.each(["star", "amber"] as const)("%s : les gains sont posés avant la fin", (kind) => {

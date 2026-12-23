@@ -76,7 +76,11 @@ export function CapsuleScene(props: {
               ))}
           </div>
         </div>
-        {open && <img className="capsule-lip" src={capsuleImage(true)} alt="" />}
+        {open && (
+          <span className="capsule-lip">
+            <img src={capsuleImage(true)} alt="" />
+          </span>
+        )}
       </div>
       <ul className="hatch-loot" data-testid="hatch-loot">
         {open &&

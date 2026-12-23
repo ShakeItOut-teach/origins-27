@@ -111,7 +111,17 @@ describe("le mouvement de l'ouverture (G-50, G-52, G-54)", () => {
     const shaken = [...css.matchAll(/([^{}]+)\{[^{}]*animation:[^;]*chest-shake/g)];
     expect(shaken).toHaveLength(3);
     for (const [, selector] of shaken)
-      expect(selector?.trim()).toMatch(/\.(capsule-shell|chest-box)$/);
+      expect(selector?.trim()).toMatch(
+        /(\.(capsule-shell|chest-box)|:is\(\.capsule-shell, \.capsule-lip\) img)$/,
+      );
+  });
+
+  it("la capsule d'un Mythique tremble d'un seul morceau", () => {
+    const shaken = /\.party-mythic:not\(\.is-calm\) ([^{]+?)\s*\{[^}]*chest-shake/.exec(css)?.[1];
+    expect(shaken).toBe(":is(.capsule-shell, .capsule-lip) img");
+    const html = sceneOf(revealFor("mythic", "new"));
+    expect(html).toMatch(/<span class="capsule-shell"><img /);
+    expect(html).toMatch(/<span class="capsule-lip"><img /);
   });
 
   it("aucune durée n'est écrite en dur", () => {
