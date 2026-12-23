@@ -17,7 +17,7 @@
 }
 
 .troop-bar:focus {
-  outline: none;
+  outline-offset: -2px;
 }
 
 .troop-bar-name .troop-figure {

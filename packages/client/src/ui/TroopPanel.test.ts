@@ -38,6 +38,13 @@ describe("le nombre qu'on tape", () => {
   });
 });
 
+describe("la barre de naissance au clavier (F-11)", () => {
+  it("la barre de naissance ne supprime pas le contour du focus", () => {
+    expect(read("./TroopBar.css")).not.toMatch(/outline: (?:none|0)\b/);
+    expect(rule(".troop-bar:focus")).toContain("outline-offset: -2px;");
+  });
+});
+
 describe("le Centrosome sans texte : la gravure et la planche (ADR 0131, G-05, G-40, G-44, G-49)", () => {
   it("une icône ne prend que les tailles de la charte : 20, 24, 32 ou 40 px", () => {
     for (const m of css.matchAll(/(?:^|\s)(?:width|height): (\d+)px;/g)) {

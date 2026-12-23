@@ -46,7 +46,7 @@ export function SheetAction(props: {
         className="button"
         disabled={props.disabled || missing.length > 0}
         data-testid="sheet-action"
-        data-enter=""
+        data-enter={props.pinned === false ? undefined : ""}
         onClick={props.onAct}
       >
         {props.label}

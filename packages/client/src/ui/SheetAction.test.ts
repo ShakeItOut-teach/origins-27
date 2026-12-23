@@ -70,6 +70,11 @@ describe("le bouton d'une fiche et son prix, ensemble", () => {
     expect(render({ pinned: false })).toMatch(/^<div class="sheet-action"/);
   });
 
+  it("au Centrosome (non collé), Entrée ne vise pas Améliorer", () => {
+    expect(render()).toContain("data-enter");
+    expect(render({ pinned: false })).not.toContain("data-enter");
+  });
+
   it("rien ne manque : pas de rappel", () => {
     const rich = { ...state, resources: { sugar: 100 * MICRO, bricks: 100 * MICRO, proteins: 0 } };
     expect(render({ state: rich })).not.toContain("missing-brief");
