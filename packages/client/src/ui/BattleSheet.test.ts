@@ -71,11 +71,14 @@ describe("le rapport d'un combat (ADR 0168)", () => {
   });
 
   it("une proie de sorte inconnue n'emprunte pas l'épée de l'attaque", () => {
-    const face = /data-testid="foe-face".*?data-camp="pve"/s.exec(
-      render(old({ kind: "hunt", who: "h:1:2" })),
+    const face = /data-testid="foe-face"(.*?)data-testid="side-mark" data-camp="pve"/s;
+    const unseen = face.exec(render(old({ kind: "hunt", who: "h:1:2" })));
+    const seen = face.exec(
+      render(report({ kind: "hunt", who: "h:1:2", battle: { ...simulated, kind: "soft" } })),
     );
-    expect(face?.[0]).toContain("side-mark");
-    expect(face?.[0]).not.toContain('data-icon="attack"');
+    expect(unseen).not.toBeNull();
+    expect(unseen?.[1]).not.toContain("<svg");
+    expect(seen?.[1]).toContain("<svg");
   });
 
   it("l'explication pliée et la légende fermée ne calculent rien (F-16)", () => {
