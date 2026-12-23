@@ -4,7 +4,8 @@ Date : 2026-12-23 · État : proposée (branche `onglets-clairs`, partie de `pro
 Remplace en partie : l'ADR 0062 (les rubriques de chaque onglet) ; l'ADR 0134 (point 1, « cinq
 onglets ») ; l'ADR 0138 (les portes de Plus) ; l'ADR 0139 (l'onglet Héros) ; l'ADR 0147 (l'arrivée
 dans Héros, l'ordre où les onglets paraissent) ; l'ADR 0125 (les Cils, les Récepteurs, l'appareil de
-Golgi et le Lysosome n'ouvrent plus la carte). Complète l'ADR 0170 (le Symbiosome, maison des héros)
+Golgi et le Lysosome n'ouvrent plus la carte) ; l'ADR 0128 (point 3, le titre des pages dont les
+icônes sont sur le bord droit). Complète l'ADR 0170 (le Symbiosome, maison des héros)
 et suit l'ADR 0130 (la rangée des pages est fixe).
 
 ## Contexte
