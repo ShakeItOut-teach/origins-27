@@ -34,6 +34,20 @@ const player = (slot: number, more: Partial<PlayerState> = {}): PlayerState => (
   ...more,
 });
 
+const raidOn = (rival: string) => ({
+  type: "raid",
+  rival,
+  versus: 1,
+  attack: 1,
+  party: { hunter: 1, armored: 0, swift: 0 },
+  startedAt: SEASON + 5 * DAY_MS,
+  arrivesAt: SEASON + 5 * DAY_MS + 60_000,
+  resolveAt: SEASON + 5 * DAY_MS + 90_000,
+  returnsAt: SEASON + 5 * DAY_MS + 180_000,
+  outcome: null,
+  cancelled: false,
+});
+
 function groundOf(state: PlayerState, frame: WorldFrame, aimed: readonly string[] = []) {
   const beings = oceanBeings(state, SHOW, SHOW_ALL);
   const line = placeWords("fr", playerCell(state), state.zone);
@@ -195,6 +209,40 @@ describe("les lieux et les proies de la goutte, autour de la cellule dans l'océ
     }
   });
 
+  it("un peu dézoomés, aucun nom ne passe sur l'anneau d'une cible visée", () => {
+    const frame = { width: 375, height: 510 };
+    const over: string[] = [];
+    let aimed = 0;
+    for (const slot of SLOTS) {
+      const calm = player(slot);
+      const home = playerCell(calm);
+      const close = oceanBeings(calm, SHOW, SHOW_ALL).filter(
+        ({ x, y }) => Math.hypot(x - home.x, y - home.y) < 9,
+      );
+      for (const { id, x, y } of close) {
+        const sorties = [raidOn(id)] as unknown as PlayerState["sorties"];
+        const state = player(slot, { sorties });
+        const { beings, ground } = groundOf(state, frame, [id]);
+        for (const part of [0.97, 0.93, 0.87]) {
+          const cell = cellSize(ground.start, frame) * part;
+          const { standing } = crowdAt(state, beings, ground, cell);
+          const ring = { x: x * cell, y: y * cell, width: RING_PX, height: RING_PX };
+          aimed += standing.filter(({ item }) => item?.id === id).length;
+          const labels = standing.flatMap(({ item, guest, label, isNear }): Box[] => {
+            const box = ground.placed.find((one) => one.id === (item ?? guest).id)?.box;
+            if (isNear !== true || label === null || box === undefined) return [];
+            const height = box.height - NEAR_RING_PX;
+            const at = (item ?? guest).y * cell + (NEAR_RING_PX + height) / 2;
+            return [{ x: (item ?? guest).x * cell, y: at, width: box.width, height }];
+          });
+          if (crossed(labels, [ring])) over.push(`${String(slot)} ${id} ${String(part)}`);
+        }
+      }
+    }
+    expect(aimed).toBeGreaterThan(20);
+    expect(over).toEqual([]);
+  });
+
   it("les plus proches du moteur restent presque toujours les plus proches à l'écran", () => {
     const frame = { width: 412, height: 743 };
     let pairs = 0;
@@ -255,24 +303,8 @@ describe("les lieux et les proies de la goutte, autour de la cellule dans l'océ
   });
 
   it("une attaque d'avant l'océan contre un rival qu'on n'y voit pas garde sa place et son nom", () => {
-    const now = SEASON + 5 * DAY_MS;
-    const state = player(4, {
-      sorties: [
-        {
-          type: "raid",
-          rival: "bot:9999",
-          versus: 1,
-          attack: 1,
-          party: { hunter: 1, armored: 0, swift: 0 },
-          startedAt: now,
-          arrivesAt: now + 60_000,
-          resolveAt: now + 90_000,
-          returnsAt: now + 180_000,
-          outcome: null,
-          cancelled: false,
-        },
-      ] as unknown as PlayerState["sorties"],
-    });
+    const sorties = [raidOn("bot:9999")] as unknown as PlayerState["sorties"];
+    const state = player(4, { sorties });
     const frame = { width: 375, height: 510 };
     const { ground } = groundOf(state, frame, ["bot:9999"]);
     const visit = ground.placed.find(({ id }) => id === "bot:9999");

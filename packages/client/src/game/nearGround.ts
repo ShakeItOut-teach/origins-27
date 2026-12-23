@@ -195,6 +195,7 @@ export function fittedNear(
   home: OceanCell,
   cell: number,
   aimed: ReadonlySet<string>,
+  targets: readonly OceanCell[],
 ): readonly NearPlaced[] {
   const ringOf = ({ x, y }: OceanCell, size: number): Box => ({
     x: x * cell,
@@ -211,7 +212,11 @@ export function fittedNear(
       height: height - TOUCHING,
     };
   };
-  const rings = [ringOf(home, HOME_PX), ...placed.map((one) => ringOf(one, NEAR_RING_PX))];
+  const rings = [
+    ringOf(home, HOME_PX),
+    ...placed.map((one) => ringOf(one, NEAR_RING_PX)),
+    ...targets.map((one) => ringOf(one, RING_PX)),
+  ];
   const labels = placed.filter(({ id, isBare }) => aimed.has(id) && !isBare).map(labelOf);
   return placed.map((one): NearPlaced => {
     if (one.isBare || aimed.has(one.id)) return one;

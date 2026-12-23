@@ -135,9 +135,11 @@ export function oceanCrowd(state: PlayerState, look: OceanLook): OceanCrowd {
   const { show, lang, beings, cell, touchable } = look;
   const home = playerCell(state);
   const aimed = new Set(state.sorties.map(sortieTarget));
-  const near = fittedNear(look.near ?? [], home, cell, aimed);
-  const shown = new Set([...beings, ...near].map(({ id }) => id));
+  const spots = look.near ?? [];
+  const shown = new Set([...beings, ...spots].map(({ id }) => id));
   const guests = oceanGuests(state, show, lang, shown, cell);
+  const targets = [...beings.filter(({ id }) => aimed.has(id)), ...guests];
+  const near = fittedNear(spots, home, cell, aimed, targets);
   if (!touchable) {
     const solid = farSolid(home, look, guests, aimed);
     return { standing: [], small: beings, guests, isFree: null, solid };
