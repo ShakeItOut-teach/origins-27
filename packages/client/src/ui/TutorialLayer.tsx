@@ -48,9 +48,7 @@ export function TutorialBand({
               : fillText(t("tuto.taps"), { n: band.taps.done, m: band.taps.of })}
           </span>
         </p>
-        <p className="tuto-goal" aria-live="polite">
-          {tutorialText(t(goal), t)}
-        </p>
+        <p className="tuto-goal">{tutorialText(t(goal), t)}</p>
       </div>
       <div className="tuto-band-actions">
         {onSkipAll !== null && (
