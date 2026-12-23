@@ -65,7 +65,8 @@ les combats entre joueurs du palier 5.
   loin, plus la proie est grosse et plus elle rapporte.
 - Comme les lieux, une proie chassée met un moment à revenir _pour vous_.
 - Une chasse coûte de l'énergie, comme une expédition.
-- On peut avoir **une chasse et une expédition en même temps**, pas deux chasses.
+- **Trois sorties en même temps**, récoltes, chasses et attaques mélangées librement, jamais deux
+  vers la même proie (ADR 0161).
 
 ### L'issue
 

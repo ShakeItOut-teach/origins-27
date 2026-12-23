@@ -53,8 +53,10 @@ qui suivent sont des choix de Claude**, faits pour que ses trois sorties tiennen
 1. **Trois places au total** (`BALANCE.sorties.places`), ouvertes dès que la première sortie l'est.
    Une récolte, une chasse ou une attaque en prend une, de son départ à son retour, rappel compris.
    Le joueur les mélange librement.
-2. **Un refus dit le chemin** (G-38). Toutes les places prises : `sortiesFull`, avec l'heure du
-   prochain retour. Une sortie déjà en route vers cette cible : `sameTarget`, avec l'heure du sien.
+2. **Un refus dit le chemin** (G-38). Toutes les places prises : `sortiesFull`, avec l'heure où une
+   place se libère. Récolte automatique allumée, la récolte qu'elle relancera à son retour n'est pas
+   comptée : sa place ne se libère pas, sauf s'il ne restera pas assez d'énergie pour repartir. Une
+   sortie déjà en route vers cette cible : `sameTarget`, avec l'heure du sien.
 3. **Jamais deux sorties vers la même cible.** La cible est donc l'identifiant d'une sortie : aucun
    numéro de plus à garder, à montrer ni à protéger.
 4. **Les cellules parties ne servent plus ailleurs** : ni dans une autre sortie, ni en défense.
@@ -69,11 +71,17 @@ qui suivent sont des choix de Claude**, faits pour que ses trois sorties tiennen
 8. **Défendre un allié ne prend pas de place**, comme avant.
 9. **Rappeler et frapper disent de quelle sortie ils parlent** : `cancelExpedition`, `cancelHunt`,
    `cancelRaid`, `strikeHunt` et `strikeRaid` acceptent `target`, facultatif. Sans `target`, l'ordre
-   vaut si une seule sortie peut le recevoir ; sinon il est refusé (`whichSortie`). Un site resté
-   ouvert avec l'ancien client continue donc de jouer (C-16).
+   vaut si une seule sortie peut le recevoir ; sinon il est refusé (`whichSortie`). Un ordre parti
+   d'un site resté ouvert avec l'ancien client est donc encore accepté ; à la réponse, en version 34,
+   ce site propose de recharger (C-16). L'écran nomme la cible dès qu'il y a un doute : deux sorties
+   de la même sorte, ou une récolte quand la récolte automatique est allumée. Sans cela, un rappel
+   parti juste après le retour rappellerait la récolte que l'automatique vient de relancer.
 10. **Le butin d'un duel gagné tient sa part de la réserve** tant qu'il est en route. Sans cela,
     deux duels gagnés ensemble prendraient chacun de quoi remplir la même réserve, et le second
-    butin serait pris à un joueur pour être perdu (ADR 0124).
+    butin serait pris à un joueur pour être perdu (ADR 0124). Le pillage d'un organisme simulé qui
+    rentre avant lui laisse cette part, et la récolte automatique ne vise pas une réserve que les
+    récoltes en route vont déjà remplir (ADR 0099). Ces trois règles lisent `core/src/loot.ts`
+    (`duelRoom`, `onTheWay`, `harvestRoom`), et les robots aussi.
 
 Il n'existe pas d'ordre pour accélérer une sortie : les accélérations ne servent qu'aux chantiers
 et aux recherches. Rien n'est ajouté de ce côté.
@@ -86,7 +94,8 @@ ses sorties en cours : celles d'une chasse ou d'une attaque reçoivent pour mene
 en place, celui qui comptait déjà. Une liste abîmée, ou deux sorties vers une même cible, est
 refusée à la lecture.
 
-Une partie avec une seule sortie de chaque sorte se joue exactement comme avant.
+Une partie avec une récolte au plus, et une chasse ou une attaque au plus, se joue exactement comme
+avant.
 
 ### La base
 
@@ -94,7 +103,8 @@ Une attaque contre un humain était reconnue par son attaquant et son heure de d
 parties à la même milliseconde se seraient confondues : la place du défenseur entre dans la clé. Le
 serveur écrit toutes les attaques en route d'un joueur en un seul appel, `noter_attaques`, dix au
 plus (B-12) ; `noter_attaque` reste pour le serveur en ligne pendant la mise à jour (B-11). Chaque
-combat reste joué une seule fois, par le serveur, à son heure.
+combat reste joué une seule fois, par le serveur, à son heure, dans les limites que dit la cinquième
+partie.
 
 Ce que les autres voient d'un joueur ne change pas : ni ses sorties, ni leurs cibles (B-18).
 
@@ -120,7 +130,7 @@ récolte ». Il n'a rien dit de l'allure des écrans. **Tout ce qui suit est un 
    ligne ouvre la cible. La marche de la récolte automatique porte l'icône du cycle. Le bas de la
    fiche dit combien de marches peuvent encore partir. La fiche se ferme quand tout est rentré.
 4. **Chaque départ demande à `sortieRefusal`**, et à rien d'autre : l'écran ne compte pas les places
-   (F-01). Places pleines : « la prochaine rentre dans… ». Cible déjà visée : la fiche montre la
+   (F-01). Places pleines : « une place se libère dans… ». Cible déjà visée : la fiche montre la
    marche en route et son rappel. Plus une cellule fille au nid parce que toutes sont en route : le
    texte dit quand rentre le premier groupe, au lieu d'envoyer en produire.
 5. **Un héros parti se dit à trois endroits** : sa place dans l'onglet Héros, sa fiche, et la fiche
@@ -129,9 +139,10 @@ récolte ». Il n'a rien dit de l'allure des écrans. **Tout ce qui suit est un 
 6. **Les trajets se dessinent ensemble**, un par marche. Au départ, un groupe est posé au bord de la
    cellule, du côté de sa cible : posés au centre, trois groupes se cachaient l'un l'autre.
 7. **Frapper vise le combat qui se joue** : l'ordre nomme sa cible. Si deux chasses, ou deux
-   attaques, se battent au même moment, l'écran montre celle que rend `fightingSortie`. Si une
-   chasse et une attaque se battent ensemble, le bouton de la chasse et la bulle de l'attaque
-   restent tous les deux ; seul le bandeau de texte de l'attaque s'efface, pour ne rien recouvrir.
+   attaques, se battent au même moment, l'écran montre celle que rend `fightingSortie` : celle dont
+   le combat finit en premier. Si une chasse et une attaque se battent ensemble, le bouton de la
+   chasse et la bulle de l'attaque restent tous les deux ; seul le bandeau de texte de l'attaque
+   s'efface, pour ne rien recouvrir.
 8. **Le bandeau des frappes se charge à la demande**, dès qu'un groupe part au combat (F-15) : il
    n'est pas du premier écran, et le premier chargement garde sa place sous le plafond.
 
@@ -201,6 +212,45 @@ de la saison ; avant les trois sorties, il y arrivait partout, au jour 27 au plu
 Trois groupes ne font pas finir plus tôt qu'un seul. Un robot qui n'envoie qu'un groupe de chaque
 sorte finit aussi au jour 23 en médiane. Trois groupes donnent plus de choix, plus de récoltes et
 moins de pertes, mais ils partagent la même énergie et la même armée.
+
+## Décision, cinquième partie : ce que la revue a fait corriger
+
+Le 23/12/2026, avant la mise en ligne. **Tout est un choix de Claude**, sans règle de jeu nouvelle.
+
+### Le moteur
+
+- **Un trajet part et arrive à la milliseconde entière** (B-20). La moitié d'une durée impaire
+  écrivait une demi-milliseconde, et la partie ne se relisait plus. Le départ arrondit vers le bas ;
+  la relecture répare `arrivesAt` et `resolveAt` dans les parties déjà écrites, en version 33 comme
+  en 34, et dans ces deux champs seulement.
+- **Un événement n'a qu'un identifiant** (B-01). « Une seule sortie par cible » se contournait en
+  écrivant autrement le numéro d'un même Léviathan. L'identifiant reçu doit être celui du moteur.
+- **Un héros parti n'enlève que ce qu'il emmène.** Une récolte et un renfort gardent son bonus de
+  trajet ; ses bonus de récolte et de pertes comptent toujours à la maison. Seuls le départ d'un
+  autre combat et la défense le perdent. Au tournoi, tout le monde est rentré : un héros en route,
+  passé en défense, y compte.
+- **Rappeler une récolte rend au gisement ce qu'elle avait pris**, comme la spécification du palier 3
+  le dit : « le lieu reste intact ». Sans cela, un script qui part et rappelle vidait les gisements
+  de tous sans dépenser d'énergie. Le moteur dit la quantité dans `expeditionCancelled` ; le serveur
+  la rend dans la base par `rendre_gisement`, jamais pour un ordre rejoué, ni pour une récolte
+  automatique, que la base n'avait pas comptée. Prise et retour s'écrivent après la réponse, dans la
+  même limite que la tâche R-13.
+
+### Les combats entre humains
+
+- **Une visite joue tous les combats échus du joueur.** Elle lit dix lignes au lieu de trois : ses
+  trois attaques et une attaque reçue ne tenaient pas dans trois, et le quatrième combat se jouait
+  à une autre heure, contre une autre armée. Trois combats des autres au plus s'y ajoutent.
+  Reste possible au-delà de dix combats du joueur échus d'un coup.
+- **Contre une même cible, la première attaque arrivée se bat d'abord**, qui que ce soit qui ouvre le
+  jeu. Une victoire donne un bouclier à la cible : l'ordre change donc le vainqueur. Seul le même
+  défenseur compte ; étendre la priorité à toutes les parties touchées déplacerait le défaut.
+- **Un combat qui échoue n'arrête pas les suivants** (B-28) : l'erreur va au journal. Une ligne
+  empoisonnée garde pourtant sa place dans la file. La mettre de côté demande de compter ses essais
+  dans la base : cela reste la tâche R-14 du plan de mise aux règles, pas faite ici.
+- **Les parties s'écrivent par identifiant croissant** (B-29) : deux combats croisés ne se bloquent
+  plus. **Un combat déjà réglé par une autre visite ne se retente pas**, et les parties d'un combat
+  se lisent en un seul appel, quel que soit le nombre d'alliés (B-12).
 
 ## Conséquences
 

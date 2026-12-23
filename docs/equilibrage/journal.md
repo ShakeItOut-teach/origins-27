@@ -4746,8 +4746,9 @@ d'équilibre de `pnpm check` tournent et passent, sans borne changée.
 **Intention :** demande du propriétaire (ADR 0161). Le joueur envoie ses troupes récolter, chasser
 et attaquer en même temps, comme il veut.
 
-**Changement :** `sorties.places` = 3, une valeur nouvelle. Avant, une récolte, une chasse et une
-attaque pouvaient déjà partir ensemble, mais jamais deux de la même sorte. Aucun autre chiffre du
+**Changement :** `sorties.places` = 3, une valeur nouvelle. Avant, une récolte pouvait
+partir en même temps qu'une chasse ou qu'une attaque, mais jamais une chasse avec une attaque, ni deux
+sorties de la même sorte. Aucun autre chiffre du
 jeu ne bouge. Les robots se servent des places : deux récoltes au plus, la troisième place reste
 pour une chasse ou une attaque.
 
