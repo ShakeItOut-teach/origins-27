@@ -188,8 +188,9 @@ async function open(port = 9333) {
   return {
     page,
     async close() {
-      const closing = send("Browser.close").catch(() => undefined);
-      await Promise.race([closing, sleep(2000)]);
+      const gone = new Promise((resolve) => child.once("exit", resolve));
+      send("Browser.close").catch(() => undefined);
+      await Promise.race([gone, sleep(2000)]);
       socket.close();
       await clean();
     },
