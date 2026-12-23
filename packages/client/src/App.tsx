@@ -81,7 +81,6 @@ import type { feedReport } from "./ui/FeedsPanel";
 import { CrisisSheet } from "./ui/SeasonSheets";
 import { SeasonDay } from "./ui/SeasonDay";
 import { TroopPanel } from "./ui/TroopPanel";
-import { HeroHouseLink } from "./ui/HeroHouseLink";
 import { HelpButton } from "./ui/HelpButton";
 import { HelpSheet } from "./ui/HelpSheet";
 import { GlyphButton } from "./ui/GlyphButton";
@@ -777,7 +776,6 @@ function OrganelleSheet({
             />
           )}
           {!shape.roleFirst && <p className="sheet-role">{t(`organelle.${id}.role`)}</p>}
-          <HeroHouseLink {...{ state, id, lang, onGo }} />
           <SheetLegend {...{ state, id, lang, shown }} />
         </>
       )}

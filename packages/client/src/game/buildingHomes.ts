@@ -6,7 +6,6 @@
  */
 import { maxLevelOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE } from "@o27/data";
 import type { OrganelleId, TextKey } from "@o27/data";
 import { noteGesture } from "./gestures";
 import { settlePlace } from "./tabs";
@@ -94,14 +93,6 @@ export function touchBuilding(
   noteGesture("buildingToHome");
   ways.go(place.tab, place.rubric);
   return { id, place };
-}
-
-export function heroesPage(state: PlayerState, id: OrganelleId): HomePlace | null {
-  if (BALANCE.organelles[id].effect.kind !== "heroHouse") return null;
-  return buildingPage(id, state.organelles[id], {
-    tier: state.tier,
-    inAlliance: state.alliance !== null,
-  });
 }
 
 /** L'arrivée encore montrée : seulement sur la page où le bâtiment a mené. */
