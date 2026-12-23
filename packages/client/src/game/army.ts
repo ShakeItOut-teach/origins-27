@@ -16,6 +16,9 @@ const topRank = (ids: readonly TroopId[]): number => Math.max(0, ...ids.map(rank
 const strongestFirst = (one: TroopId, other: TroopId): number =>
   rankOf(other) - rankOf(one) || BALANCE.troops[other].power - BALANCE.troops[one].power;
 
+export const rowsOf = (troops: Readonly<Record<TroopId, number>>): TroopId[] =>
+  TROOP_IDS.filter((id) => troops[id] > 0).sort(strongestFirst);
+
 export function ranksOf(ids: readonly TroopId[]): number[] {
   return [...new Set(ids.map(rankOf))].sort((one, other) => one - other);
 }

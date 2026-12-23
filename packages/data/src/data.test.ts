@@ -320,6 +320,12 @@ describe("gestes comptés", () => {
         "birthLast",
         "birthLotTen",
         "birthLotHundred",
+        "partyAll",
+        "partyThird",
+        "partyJust",
+        "partySlid",
+        "partyTyped",
+        "forecastJust",
       ]),
     );
   });

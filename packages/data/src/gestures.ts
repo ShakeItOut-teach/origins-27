@@ -211,6 +211,11 @@ export const GESTURES = [
   "forecastJust",
   "forecastAdd",
   "forecastSpy",
+  "partyAll",
+  "partyThird",
+  "partyJust",
+  "partySlid",
+  "partyTyped",
   "cutPickCell",
   "cutMarches",
   // G-60 partout : la légende du « ? » ouverte, écran par écran.
