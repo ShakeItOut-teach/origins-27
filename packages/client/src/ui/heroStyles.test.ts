@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-/**
- * Les styles de l'onglet Héros n'allument aucune lumière (G-30) : ni halo, ni lueur, ni ombre
- * portée. La carte retournée garde le cadre de sa rareté, rien derrière elle. Le seul flou permis
- * est celui du héros pas encore découvert, par son jeton (--hero-unknown-blur, theme/tokens.css).
- */
 const disk = (
   globalThis as unknown as {
     process: {
@@ -14,7 +9,14 @@ const disk = (
     };
   }
 ).process.getBuiltinModule("node:fs");
-const FILES = ["Heroes.css", "HeroLists.css", "HeroSheet.css", "CapsuleOpening.css"];
+const FILES = [
+  "Heroes.css",
+  "HeroLists.css",
+  "HeroSheet.css",
+  "CapsuleOpening.css",
+  "Hatch.css",
+  "Essence.css",
+];
 const GLOW =
   /radial-gradient|mask-image|drop-shadow|blur\((?!var\(--hero-unknown-blur\))|text-shadow|box-shadow/;
 const UNKNOWN_BLUR = "blur(var(--hero-unknown-blur))";
@@ -35,9 +37,17 @@ describe("le héros pas encore découvert (propriétaire, 20/12/2026)", () => {
     expect(rule).toContain(UNKNOWN_BLUR);
   });
 
-  it("ce flou est le seul de l'onglet Héros", () => {
+  it("ce flou ne sert que deux fois : le héros inconnu, et la forme derrière des essences", () => {
+    const used = FILES.filter((name) => read(`./${name}`).includes(UNKNOWN_BLUR));
+    expect(used).toEqual(["Heroes.css", "Essence.css"]);
     const all = FILES.map((name) => read(`./${name}`)).join("\n");
-    expect(all.split(UNKNOWN_BLUR)).toHaveLength(2);
+    expect(all.split(UNKNOWN_BLUR)).toHaveLength(3);
+  });
+
+  it("derrière des essences, un héros déjà à vous garde ses couleurs, sans netteté", () => {
+    const known = /\.is-known \.hero-paper img \{([^}]*)\}/.exec(read("./Essence.css"))?.[1] ?? "";
+    expect(known).toContain(UNKNOWN_BLUR);
+    expect(known).not.toContain("brightness");
   });
 
   it("son jeton est un flou fort, qui laisse à peine deviner la forme", () => {

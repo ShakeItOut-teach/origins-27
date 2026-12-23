@@ -4,7 +4,8 @@ Date : 2026-12-19 · État : proposé (lot « Héros et coffres » de la refonte
 `refonte-v3-heros`). Il complète l'ADR 0134 (cinq onglets), l'ADR 0135 (les héros, leurs coffres et
 l'ambre) et l'ADR 0138 (la charte v3), et ouvre les quatre ordres des héros que l'ADR 0135 gardait
 fermés (ADR 0077). Les recherches à vingt niveaux, le plafond de la part du héros et la
-ressource des coffres à deux heures sont l'ADR 0145.
+ressource des coffres à deux heures sont l'ADR 0145. L'ouverture des coffres, la carte, les essences et la
+fête sont l'ADR 0166.
 
 ## Contexte : les mots du propriétaire
 

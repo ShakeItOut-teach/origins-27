@@ -35,21 +35,26 @@
   margin: 0;
   font-family: var(--font-title);
   font-weight: 600;
-  font-size: 26px;
+  font-size: var(--font-size-6);
 }
 
 .chest-box {
+  transform-origin: 50% 90%;
   width: 220px;
   padding: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
-  animation: spore-breathe 2.4s ease-in-out infinite;
+  animation: spore-breathe var(--dur-chest-breath) var(--ease-steady) infinite;
 }
 
 .chest-box:disabled {
   cursor: default;
   animation: none;
+}
+
+.chest-stage.is-shaking .chest-box {
+  animation: chest-shake var(--dur-chest-shake) var(--ease-steady);
 }
 
 .chest-box svg {
@@ -133,8 +138,8 @@
   stroke: var(--ink);
   stroke-width: 1.6;
   transition:
-    opacity 0.35s ease-out,
-    transform 0.5s ease-in;
+    opacity var(--dur-appear) var(--ease-natural),
+    transform var(--dur-appear) var(--ease-natural);
 }
 
 .spore-cap {
@@ -166,12 +171,12 @@
 }
 
 .chest-stage.is-open .spore {
-  animation: spore-fly 2.2s ease-out var(--spore-delay) both;
+  animation: spore-fly var(--dur-spores) var(--ease-natural) var(--spore-delay) both;
 }
 
 .chest-hint {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--font-size-3);
   opacity: 0.85;
 }
 
@@ -188,15 +193,15 @@
 .chest-items li {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius);
   background: var(--panel);
   color: var(--ink);
   font-family: var(--font-number);
-  font-size: 17px;
-  animation: chest-pop var(--dur-appear) var(--ease-enter) both;
-  animation-delay: calc(var(--dur-chest) * 0.6 + var(--chest-order) * 0.14s);
+  font-size: var(--font-size-4);
+  animation: chest-out var(--dur-chest) var(--ease-natural)
+    calc(var(--dur-press) * var(--chest-order)) both;
 }
 
 .chest-acts {
@@ -232,15 +237,47 @@
   }
 }
 
-@keyframes chest-pop {
+@keyframes chest-shake {
+  12% {
+    transform: translateX(-3px) rotate(-3deg);
+  }
+
+  28% {
+    transform: translateX(3px) rotate(3deg);
+  }
+
+  44% {
+    transform: translateX(-4px) rotate(-4deg);
+  }
+
+  60% {
+    transform: translateX(4px) rotate(4deg);
+  }
+
+  76% {
+    transform: translateX(-3px) rotate(-3deg);
+  }
+
+  90% {
+    transform: translateX(2px) rotate(2deg);
+  }
+}
+
+@keyframes chest-out {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translate(calc(var(--chest-from) * 70px), -90px);
+  }
+
+  45% {
+    opacity: 1;
+    transform: translate(calc(var(--chest-from) * 24px), -190px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .chest-box,
+  .chest-stage.is-shaking .chest-box,
   .chest-items li,
   .chest-stage.is-open .spore {
     animation: none;

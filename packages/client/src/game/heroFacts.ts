@@ -297,7 +297,7 @@ function rankFact(lang: Lang, reveal: Reveal): Fact {
 }
 
 /** Ce qu'un coffre a fait pour son héros : nouveau, une étoile, de l'ambre, des cellules. */
-function heroGainFact(lang: Lang, reveal: Reveal): Fact[] {
+export function heroGainFact(lang: Lang, reveal: Reveal): Fact[] {
   const name = heroName(lang, reveal.hero);
   const star: Fact = {
     label: fillText(t(lang, "hero.newStar"), { n: reveal.stars, max: HEROES.maxStars }),
@@ -333,8 +333,7 @@ function heroGainFact(lang: Lang, reveal: Reveal): Fact[] {
   }
 }
 
-/** La carte retournée : le gain du héros, le rang du coffre, ses accélérateurs, le garanti. */
-export function revealFacts(lang: Lang, reveal: Reveal): Fact[] {
+export function lootFacts(lang: Lang, reveal: Reveal): Fact[] {
   const boosts: Fact[] =
     reveal.boosts > 0
       ? [
@@ -347,7 +346,11 @@ export function revealFacts(lang: Lang, reveal: Reveal): Fact[] {
   const guaranteed: Fact[] = reveal.guaranteed
     ? [{ label: t(lang, "hero.guaranteedHit"), parts: [{ icon: line("guaranteed") }] }]
     : [];
-  return [...heroGainFact(lang, reveal), rankFact(lang, reveal), ...boosts, ...guaranteed];
+  return [...boosts, rankFact(lang, reveal), ...guaranteed];
+}
+
+export function revealFacts(lang: Lang, reveal: Reveal): Fact[] {
+  return [...heroGainFact(lang, reveal), ...lootFacts(lang, reveal)];
 }
 
 /** Le bilan d'une ouverture : les étoiles, les cellules, l'ambre et les accélérateurs gagnés. */

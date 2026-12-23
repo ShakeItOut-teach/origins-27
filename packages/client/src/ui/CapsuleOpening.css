@@ -1,126 +1,107 @@
-/*
- * L'ouverture des coffres, une capsule d'œufs à la fois (ADR 0139). La capsule s'ouvre, la carte
- * de ce qui en sort se retourne, dans le cadre de sa rareté, sans halo (G-30). Rien ne grossit,
- * rien ne clignote (G-52) ; « réduire les animations » coupe tout par le bloc universel de app.css.
- */
 .veil.capsule-veil {
+  padding: 0;
   background: var(--night);
 }
 
 .capsule-stage {
+  position: relative;
   display: grid;
-  gap: var(--space-4);
-  justify-items: center;
-  width: min(100%, 420px);
+  grid-template-rows: auto 1fr;
+  gap: var(--space-2);
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  padding: max(var(--space-3), env(safe-area-inset-top)) var(--space-4)
+    max(var(--space-4), env(safe-area-inset-bottom));
+  overflow: hidden auto;
   color: var(--text);
 }
 
+.capsule-stage.is-over {
+  align-content: center;
+  grid-template-rows: auto auto;
+}
+
 .capsule-top {
+  position: relative;
+  z-index: var(--layer-hatch-top);
   display: grid;
   grid-template-columns: 1fr auto auto;
   gap: var(--space-2);
   align-items: center;
-  width: 100%;
+  justify-self: center;
+  width: min(100%, 420px);
+}
+
+.capsule-top .hero-caps {
+  justify-self: start;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--night);
+}
+
+.capsule-top .legend-button {
+  border-radius: var(--radius-round);
+  background: var(--night);
+}
+
+.capsule-top .legend {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  padding: var(--space-3);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.capsule-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .capsule-scene {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
+  align-content: center;
   justify-items: center;
-  width: 100%;
+  min-height: 0;
 }
 
-.capsule-egg {
-  display: grid;
-  place-items: center;
-  width: min(70vw, 260px);
+.capsule-anywhere {
+  position: absolute;
+  inset: 0;
   padding: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
-  animation: capsule-arrive var(--dur-appear) var(--ease-enter);
-}
-
-.capsule-egg:disabled {
-  cursor: default;
-}
-
-.capsule-egg img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-/* Ouverte, la capsule se fait petite et s'efface derrière la carte. */
-.capsule-scene.is-open .capsule-egg {
-  width: min(32vw, 120px);
-  opacity: 0.7;
-  animation: capsule-open var(--dur-chest) var(--ease-natural);
-}
-
-@keyframes capsule-arrive {
-  from {
-    opacity: 0;
-    transform: translateY(var(--space-4));
-  }
-}
-
-@keyframes capsule-open {
-  from {
-    opacity: 1;
-    transform: translateY(var(--space-6));
-  }
-}
-
-/* La carte retournée : elle tourne d'un quart de tour vers le joueur. */
-.reveal-card {
-  display: grid;
-  gap: var(--space-2);
-  justify-items: center;
-  width: min(64vw, 240px);
-  text-align: center;
-  animation: reveal-flip var(--dur-chest) var(--ease-enter);
-  transform-origin: center;
-}
-
-.reveal-card .hero-frame {
-  width: 100%;
-}
-
-.reveal-card strong {
-  font-size: var(--font-size-5);
-  font-weight: 600;
-}
-
-/* Ce que le coffre a donné : une icône et son chiffre par fait, le premier à l'accent (G-60). */
-.reveal-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  justify-content: center;
-  color: var(--text-soft);
-}
-
-.reveal-facts > .fact:first-child {
-  color: var(--text);
-}
-
-@keyframes reveal-flip {
-  from {
-    opacity: 0;
-    transform: perspective(600px) rotateY(90deg);
-  }
 }
 
 .capsule-stage .hero-actions {
-  width: 100%;
+  position: relative;
+  z-index: var(--layer-hatch-front);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  width: min(100%, 420px);
+  min-height: var(--touch);
+}
+
+.capsule-stage .button-quiet {
+  background: var(--night);
 }
 
 .capsule-summary {
   display: grid;
   gap: var(--space-3);
   justify-items: center;
-  width: 100%;
+  justify-self: center;
+  width: min(100%, 420px);
   text-align: center;
 }
 
@@ -144,6 +125,15 @@
   text-align: center;
 }
 
-.capsule-summary .reveal-facts {
+.reveal-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  justify-content: center;
+  color: var(--text-soft);
   font-size: var(--font-size-4);
+}
+
+.reveal-facts > .fact:first-child {
+  color: var(--text);
 }

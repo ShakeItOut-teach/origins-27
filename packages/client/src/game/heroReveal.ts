@@ -5,6 +5,7 @@
  */
 import { heroCellsNeeded } from "@o27/core";
 import type { GameEvent, Heroes } from "@o27/core";
+import { HERO_IDS } from "@o27/data";
 import type { ChestRank, HeroId } from "@o27/data";
 
 /**
@@ -25,6 +26,7 @@ export interface Reveal {
   /** Les cellules réunies vers ce héros après ce coffre. */
   readonly gathered: number;
   readonly need: number;
+  readonly known: boolean;
   /** Les étoiles du héros après ce coffre. */
   readonly stars: number;
   readonly amber: number;
@@ -49,6 +51,7 @@ function kindOf(opened: Opened, gained: Gained | undefined): RevealKind {
 export function revealsOf(events: readonly GameEvent[], before: Heroes): Reveal[] {
   const reveals: Reveal[] = [];
   const stars = new Map<HeroId, number>();
+  const owned = new Set(HERO_IDS.filter((hero) => before.owned[hero] !== undefined));
   let opened: Opened | null = null;
   let gained: Gained | undefined;
   const flush = (): void => {
@@ -59,12 +62,15 @@ export function revealsOf(events: readonly GameEvent[], before: Heroes): Reveal[
     const gathered = opened.gathered;
     const star = gained?.stars ?? stars.get(hero) ?? before.owned[hero]?.stars ?? 0;
     stars.set(hero, star);
+    const known = owned.has(hero);
+    if (gained !== undefined) owned.add(hero);
     reveals.push({
       hero,
       kind: kindOf(opened, gained),
       cells: opened.cells,
       gathered,
       need,
+      known,
       stars: star,
       amber: gained?.amber ?? 0,
       guaranteed: opened.guaranteed,

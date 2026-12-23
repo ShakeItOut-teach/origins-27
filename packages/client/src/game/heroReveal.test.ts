@@ -2,8 +2,6 @@ import { createPlayer, openHeroChests } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { HEROES, HERO_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { FIRST_STEP, capsuleStep, capsulesLeft } from "./capsuleSteps";
-import type { CapsuleSteps } from "./capsuleSteps";
 import { factIcons, line } from "./facts";
 import { revealFacts } from "./heroFacts";
 import { revealsOf, summaryOf } from "./heroReveal";
@@ -116,32 +114,19 @@ describe("hors de l'arrivée, les cartes suivent toujours le moteur", () => {
   });
 });
 
-describe("une capsule à la fois, même à la suite (« on ouvre un coffre par un coffre »)", () => {
-  const run = (actions: readonly ("open" | "next" | "chain" | "tick")[], total: number) =>
-    actions.reduce<CapsuleSteps>((steps, action) => capsuleStep(steps, action, total), FIRST_STEP);
-
-  it("ouvrir, puis passer à la suivante, puis le bilan", () => {
-    expect(run(["open"], 2)).toMatchObject({ index: 0, open: true, done: false });
-    expect(run(["open", "next"], 2)).toMatchObject({ index: 1, open: false });
-    expect(run(["open", "next", "open", "next"], 2)).toMatchObject({ done: true });
-  });
-
-  it("« suivant » ne saute jamais une capsule encore fermée", () => {
-    expect(run(["next", "next"], 3)).toEqual(FIRST_STEP);
-  });
-
-  it("à la suite, chaque capsule passe fermée puis ouverte, une à une", () => {
-    const seen: string[] = [];
-    let steps = run(["open", "chain"], 3);
-    while (!steps.done) {
-      seen.push(`${String(steps.index)}${steps.open ? "o" : "f"}`);
-      steps = capsuleStep(steps, "tick", 3);
+describe("un héros déjà à vous se reconnaît, même en essences (ADR 0166)", () => {
+  it("il est inconnu jusqu'au coffre qui le donne, puis connu", () => {
+    let seen = 0;
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const player = createPlayer(seed, 0, 1000);
+      const { reveals } = open(player, HEROES.openAtOnce);
+      const owned = new Set<string>(Object.keys(player.heroes.owned));
+      for (const reveal of reveals) {
+        expect(reveal.known).toBe(owned.has(reveal.hero));
+        if (reveal.kind !== "cells") owned.add(reveal.hero);
+        if (reveal.known) seen++;
+      }
     }
-    expect(seen).toEqual(["1f", "1o", "2f", "2o"]);
-  });
-
-  it("le reste à ouvrir se compte après la capsule montrée", () => {
-    expect(capsulesLeft(FIRST_STEP, 10)).toBe(9);
-    expect(capsulesLeft({ ...FIRST_STEP, index: 9 }, 10)).toBe(0);
+    expect(seen).toBeGreaterThan(0);
   });
 });

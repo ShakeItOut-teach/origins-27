@@ -193,6 +193,19 @@
   --dur-float: 6.5s; /* un organite qui flotte dans l’eau de la lame (ADR 0151) */
   --dur-aim: 1.8s; /* l’anneau du prochain pas qui respire (ADR 0151) */
   --dur-descent: 0.9s; /* un palier de la descente, à l’arrivée (ADR 0147) */
+  --dur-chest-shake: 0.45s;
+  --dur-chest-breath: 2.4s;
+  --dur-spores: 2.2s;
+  --dur-hatch-grand: 1.5s;
+  --dur-gather: 1.1s;
+  --dur-read: 1.1s;
+  --dur-party-again: 0.9s;
+  --dur-party-common: 1.2s;
+  --dur-party-uncommon: 1.8s;
+  --dur-party-rare: 2.4s;
+  --dur-party-epic: 3.2s;
+  --dur-party-legendary: 4.2s;
+  --dur-party-mythic: 6s;
   --ease-enter: cubic-bezier(0, 0, 0.2, 1);
   --ease-natural: cubic-bezier(0.2, 0.6, 0.3, 1);
   --ease-precise: cubic-bezier(0.4, 0, 0.2, 1);
@@ -301,12 +314,12 @@
   /* La barre des compteurs, épinglée en haut (ui/Counters.css, ADR 0085) : sous les boutons et
      les repères du haut (--layer-top-bar, ui/InfoRail.css), derrière les fiches. */
   --layer-counters: 4;
+  --layer-hatch-card: 1;
+  --layer-hatch-front: 2;
+  --layer-hatch-top: 3;
   --layer-flights: 51;
   /* La hauteur de l'en-tête, avant qu'elle soit mesurée (game/useRoom.ts) : la ligne de la zone
      et des boutons, puis une ligne de pastilles. */
   --counters-room: calc(max(var(--space-2), env(safe-area-inset-top)) + 44px + 41px);
-  /* Le seul flou permis hors du lavis (G-30) : le héros pas encore découvert, en noir, dont on
-     devine à peine la forme (ui/Heroes.css). « Un flou très fort et le héros en noir, on décrit
-     a peine la futur forme pour le héros non decouvert » (propriétaire, 20/12/2026). */
   --hero-unknown-blur: 5px;
 }

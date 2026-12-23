@@ -125,6 +125,7 @@ const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
   heroSheet: "gesture.heroSheet",
   heroCapsule: "gesture.heroCapsule",
   heroChain: "gesture.heroChain",
+  heroPartySkip: "gesture.heroPartySkip",
   heroChances: "gesture.heroChances",
   heroDevourPreview: "gesture.heroDevourPreview",
   legendHeroes: "gesture.legendHeroes",
