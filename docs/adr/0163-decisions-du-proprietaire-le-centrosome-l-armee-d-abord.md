@@ -36,7 +36,8 @@ rien à l'écran ne l'annonce.
 
 1. **L'armée en cases** (`ui/TroopTiles.tsx`, `ui/TroopTile.tsx`, à la place de `ui/TroopLine.tsx`) :
    la silhouette, combien on en a en grand, l'attaque et la défense. Celles qu'on a passent devant,
-   les plus puissantes en tête (`armyView`, `game/army.ts`). Aucun zéro n'est écrit.
+   du plus haut niveau au plus bas, la plus forte attaque d'abord à niveau égal (`armyView`,
+   `game/army.ts`). Aucun zéro n'est écrit.
 2. **Un nombre à taper** (`ui/TroopCount.tsx`) : un champ à chiffres, « +1 », et « Max » qui dit
    combien et remplit le champ. Toucher une case choisit la cellule fille, place le curseur dans le
    champ et sélectionne le nombre : le clavier s'ouvre et le premier chiffre tapé remplace le « 1 ».
@@ -54,19 +55,32 @@ rien à l'écran ne l'annonce.
 - **Ce qui est « ancien »** : une cellule fille d'un niveau plus bas que le plus haut niveau qu'on
   possède, ou pas possédée et d'un niveau plus bas que le dernier ouvert. Jamais celle qu'on vient de
   faire naître, ni celles qui naissent : tant qu'on en produit, elle reste devant.
-- **Le temps de naître et le prix quittent la case** pour la barre, où ils sont ceux du nombre écrit.
+- **Le rangement se fait à l'ouverture**, et la cellule choisie aussi. Écran ouvert, une naissance ou
+  une mort change les chiffres, jamais la place des cases ni la cellule de la barre. Une ancienne
+  qu'on refait naître passe devant à l'ouverture suivante.
+- **Le temps de naître et le prix quittent la case** pour la barre, où ils sont ceux du nombre écrit
+  (un, s'il n'y en a pas).
   Il avait demandé de les garder sur chaque ligne (ADR 0131). Nous les avons déplacés pour que l'armée
   tienne en un coup d'œil ; s'il les veut sur chaque case, elle prend une ligne de plus.
 - **« +1 » ajoute une cellule au nombre écrit** ; il ne lance rien seul.
-- **« Max » reste** : il n'en a pas demandé le retrait, et il donne le plus grand nombre d'un toucher.
+- **« Max » reste** : il n'en a pas demandé le retrait. Il donne d'un toucher le plus grand nombre qui
+  laisse une réserve, et au moins une dès qu'une est payable. On peut écrire davantage, jusqu'à ce que
+  les réserves permettent. Il n'est montré que s'il donne au moins une cellule ; sinon, c'est le nombre
+  écrit qui dit ce qui manque. Cela change « et au moins une » de l'ADR 0131.
 - **Le clavier s'ouvre au toucher d'une case, pas à l'ouverture de l'écran.** Un téléphone n'ouvre
   son clavier que dans un geste du joueur, et ouvert d'office il cacherait l'armée, qu'il veut voir
   d'abord. Après une naissance, il se ferme.
 - **La barre monte au-dessus du clavier** (`game/useKeyboardRoom.ts`, `game/keyboardRoom.ts`), qui
-  sinon la couvrirait : le nombre, le prix et le bouton restent visibles.
+  sinon la couvrirait : le nombre, le prix et le bouton restent visibles. Si la naissance est
+  impossible, ce qui manque prend la place du prix et de l'entretien ; le chemin pour le trouver attend
+  la fermeture du clavier. Si elle affamerait, l'avertissement se lit avant le bouton et prend la place
+  de l'entretien, que l'ADR 0103 (point 1) montrait toujours. Clavier fermé, tout se lit.
+- **Entrée lance la naissance, et rien d'autre.** Elle n'améliore plus le Centrosome déjà bâti, sauf
+  si le focus est sur ce bouton.
 - **Un nombre collé se lit** (`game/birthCount.ts`) : « 1 200 » vaut 1200, « 12,5 » vaut 12. Vide ou
   zéro, « Naître » s'éteint et la barre dit d'écrire un nombre. Au-delà de ce qu'on peut payer, elle
-  dit ce qui manque et combien au plus (G-38).
+  dit ce qui manque et où le trouver ; au-delà de ce que la réserve peut contenir, elle mène à la
+  Vacuole (G-13, G-38).
 - **La famine n'est annoncée que si la naissance est possible** : un ordre refusé n'affame personne.
 - **La file se lit sous les cases**, une ligne par lot, et la case dit aussitôt « +21 ».
 - **Le rôle d'une cellule fille** (la porteuse, par exemple) se lit dans le « ? », plus dans la barre.
@@ -75,7 +89,8 @@ rien à l'écran ne l'annonce.
 ## Mesure (C-17)
 
 - `birthTyped` : une naissance lancée avec un nombre écrit ; `birthLotMax` compte toujours « Max ».
-- `oldTroops` : les anciennes montrées.
+- `oldTroops` : les anciennes montrées ; `closedTroops` : les niveaux fermés montrés.
+- `birthLast` : une naissance lancée sur la cellule fille retenue, sans avoir touché de case.
 - `birthLotTen` et `birthLotHundred` ne sont plus envoyés. Ils restent dans la liste : un site resté
   ouvert peut encore les envoyer, et leurs totaux passés se lisent toujours (C-16).
 

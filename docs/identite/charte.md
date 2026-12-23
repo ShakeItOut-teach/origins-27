@@ -192,10 +192,10 @@ bouge (G-54). À 24 px, ce flou fait un demi-point.
 toutes les cellules filles ensemble ; un total nul ne s'écrit pas. Dessous, une case par cellule
 fille, deux par ligne sur téléphone, sans cadre ni filet : sa silhouette de 32 px, combien on en a
 en grand, l'attaque (une pointe qui perce une membrane) et la défense (l'écu de la rubrique
-Défense) en signes de 20 px et en chiffres Plex Mono ; celles qui vont naître s'ajoutent après une
-montre au trait (« +21 »). La case choisie est sur le fond levé, un trait d'encre à gauche. Son nom,
-la proie qu'elle frappe plus fort (son signe et la phrase), son temps de naître (une montre de poche), son prix et son
-entretien se lisent dans la barre du bas, collée, avec le nombre à taper, « +1 », « Max » et
+Défense) en signes de 20 px et en chiffres Plex Mono ; celles qui vont naître s'ajoutent (« +21 »).
+La case choisie est sur le fond levé, sa silhouette à l'accent. Son nom, la proie qu'elle frappe
+plus fort (son signe et la phrase), et pour le nombre écrit le temps de naître (une montre de poche),
+le prix et l'entretien se lisent dans la barre du bas, collée, avec le nombre à taper, « +1 », « Max » et
 « Naître × n » ; la barre monte au-dessus du clavier du téléphone. Les anciennes et les niveaux
 fermés se rangent sous deux boutons sans cadre : leurs étiquettes de niveau (G-06), et la couvée de
 trois cellules pour les unes, un petit cadenas gravé pour les autres. Ouvert, un niveau fermé
