@@ -1,7 +1,8 @@
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
-import { marches, marchesLeft, marchLegend } from "../game/marches";
+import { marchCount, marches, marchesLeft, marchLegend } from "../game/marches";
 import type { March } from "../game/marches";
+import { marchesFocus } from "../game/cutMenu";
 import type { CutTarget } from "../game/cutTargets";
 import { fillText, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -25,6 +26,7 @@ export function CutMarches(props: {
       testId="marches-sheet"
       closeLabel={translate(lang, "action.close")}
       onClose={props.onClose}
+      returnFocus={() => marchesFocus(document)}
       side
     >
       <ul className="marches">
@@ -38,8 +40,14 @@ export function CutMarches(props: {
           />
         ))}
       </ul>
-      <p className="account-note" data-testid="marches-left">
-        {marchesLeft(state, lang)}
+      <p
+        className="marches-left"
+        role="img"
+        aria-label={marchesLeft(state, lang)}
+        data-testid="marches-left"
+      >
+        <LineIcon name="march" size={20} />
+        {marchCount(state, lang)}
       </p>
       <ScreenLegend
         lang={lang}
@@ -106,7 +114,7 @@ function MarchLine({ march, lang }: { readonly march: March; readonly lang: Lang
           {march.phase === "out" && <LineIcon name="approach" size={20} />}
           {march.phase === "fight" && <LineIcon name="clash" size={20} />}
           {march.backMs === null ? (
-            <span className="march-wait">{translate(lang, "versus.waiting")}</span>
+            <span>{translate(lang, "versus.waiting")}</span>
           ) : (
             <span className="march-back">
               <LineIcon name="homeward" size={20} />

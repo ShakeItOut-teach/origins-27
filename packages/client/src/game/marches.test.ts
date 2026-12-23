@@ -16,6 +16,7 @@ import { marchCount, marchesLeft, marchLegend } from "./marches";
 import { cutTargets, targetById, TABLE_LIMITS } from "./cutTargets";
 import type { CutShow } from "./cutTargets";
 import { cutTrips } from "./cutTrips";
+import { legendOf, line } from "./facts";
 import {
   LEADER,
   PARTY,
@@ -235,8 +236,16 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
 
   it("la légende ne nomme que ce que le palier montre (F-03)", () => {
     const icons = (tier: number): string[] => marchLegend("fr", tier).map((entry) => entry.id);
-    expect(icons(3)).toEqual(["approach", "homeward"]);
-    expect(icons(12)).toEqual(["approach", "clash", "homeward", "cycle"]);
+    expect(icons(3)).toEqual(["approach", "homeward", "march"]);
+    expect(icons(12)).toEqual(["approach", "clash", "homeward", "cycle", "march"]);
+  });
+
+  it("le retour a le même nom sur la carte et dans les Récits (G-04)", () => {
+    for (const lang of ["fr", "en"] as const) {
+      const [story] = legendOf(lang, [line("homeward")]);
+      const map = marchLegend(lang, 12).find((entry) => entry.id === "homeward");
+      expect(map?.text).toBe(story?.text);
+    }
   });
 
   it("rappelOrder du moteur : le même ordre que la ligne", () => {

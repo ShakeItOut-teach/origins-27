@@ -58,6 +58,7 @@ export function CutControls(props: {
             {translate(lang, tip)}
           </p>
         )}
+        <CutMarchesButton state={state} lang={lang} onOpen={props.onMarches} />
         {autoHarvest !== null && (
           <AutoHarvestButton
             lang={lang}
@@ -67,7 +68,6 @@ export function CutControls(props: {
           />
         )}
         {world && <CutGoTo lang={lang} onGo={props.onGoTo} />}
-        <CutMarchesButton state={state} lang={lang} onOpen={props.onMarches} />
         <button
           type="button"
           className="glyph-button cut-round cut-you"

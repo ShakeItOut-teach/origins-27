@@ -42,6 +42,7 @@ export type FactLine =
   | "clash"
   | "homeward"
   | "cycle"
+  | "march"
   | "after"
   | "table"
   // Les héros, les coffres et les recherches (G-60, lot de l'interface) : mêmes dessins partout.
@@ -151,6 +152,7 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   clash: "story.step.clash",
   homeward: "story.step.return",
   cycle: "autoHarvest.name",
+  march: "map.layer.marches",
   after: "story.step.after",
   table: "story.detail",
   chest: "legend.chest",

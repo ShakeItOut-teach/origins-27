@@ -28,9 +28,13 @@ export interface March {
   readonly recall: Order | null;
 }
 
-const LEGEND_ICONS = ["approach", "clash", "homeward", "cycle"] as const satisfies readonly (
-  TripIcon | "cycle"
-)[];
+const LEGEND_ICONS = [
+  "approach",
+  "clash",
+  "homeward",
+  "cycle",
+  "march",
+] as const satisfies readonly (TripIcon | "cycle" | "march")[];
 
 function farName(state: PlayerState, sortie: Sortie, lang: Lang): string {
   if (sortie.type === "raid") {

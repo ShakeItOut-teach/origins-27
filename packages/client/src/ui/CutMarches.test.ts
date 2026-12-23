@@ -46,6 +46,16 @@ describe("les marches sur la carte", () => {
     expect(html).toContain(`2/${String(BALANCE.sorties.places)}</span>`);
   });
 
+  it("« Mes marches » arrive à gauche des autres boutons du coin, qui ne bougent pas (G-51)", () => {
+    const corner = (state: PlayerState): string[] =>
+      [
+        ...map(state).matchAll(/data-testid="(cut-marches|auto-harvest|coords-go-open|cut-you)"/g),
+      ].map(([, id = ""]) => id);
+    const rest = ["auto-harvest", "coords-go-open", "cut-you"];
+    expect(corner(troopPlayer())).toEqual(rest);
+    expect(corner(sent(troopPlayer(), trip(0)))).toEqual(["cut-marches", ...rest]);
+  });
+
   it("le tableau porte le même bouton", () => {
     const table = (state: PlayerState): string =>
       renderToStaticMarkup(
@@ -110,7 +120,10 @@ describe("les marches sur la carte", () => {
     expect(html).toContain('data-testid="marches-sheet"');
     expect(count(html, /data-testid="march-row"/g)).toBe(3);
     expect(count(html, /data-testid="march-recall"/g)).toBe(3);
-    expect(html).toMatch(/data-testid="marches-left">Vos 3 marches sont déjà en cours/);
+    expect(html).toMatch(
+      /role="img" aria-label="Vos 3 marches sont déjà en cours[^"]*" data-testid="marches-left"><svg.*?<\/svg>3\/3<\/p>/,
+    );
+    expect(html).not.toContain(">Vos 3 marches");
   });
 
   it("chaque rappel dit de quelle marche il parle à voix haute", () => {
