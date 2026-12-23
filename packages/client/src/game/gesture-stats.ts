@@ -122,6 +122,8 @@ const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
   tournamentSeen: "gesture.tournamentSeen",
   tournamentMeeting: "gesture.tournamentMeeting",
   geneGrid: "gesture.geneGrid",
+  genesOpen: "gesture.genesOpen",
+  genesOpenGo: "gesture.genesOpenGo",
   geneRowConfirm: "gesture.geneRowConfirm",
   geneTraitsSwap: "gesture.geneTraitsSwap",
   heroSheet: "gesture.heroSheet",

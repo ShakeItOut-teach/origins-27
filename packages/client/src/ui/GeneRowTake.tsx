@@ -1,6 +1,6 @@
 import type { GeneRowOffer, PlayerState } from "@o27/core";
 import type { MutationId, TextKey } from "@o27/data";
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   discardedCount,
   pickMoreText,
@@ -8,6 +8,7 @@ import {
   swapPicks,
   takeLabel,
 } from "../game/geneGrid";
+import { useTakeFocus } from "../game/geneTakeFocus";
 import { noteGesture } from "../game/gestures";
 import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -26,8 +27,6 @@ interface Props {
   readonly onPicks: (picks: readonly MutationId[]) => void;
   /** Prendre les gènes touchés, pour toujours. */
   readonly onTake: (picks: readonly MutationId[]) => void;
-  /** Collé en bas de l'écran, au-dessus des onglets : le bouton se voit sans défiler (ADR 0085). */
-  readonly docked?: boolean;
 }
 
 /**
@@ -37,21 +36,34 @@ interface Props {
  * Plasmide (ADR 0104), le prix.
  */
 export function GeneRowTake(props: Props) {
-  const { state, lang, offer, picks, onPicks, onTake, docked = false } = props;
-  const frame = docked ? "gene-take is-docked" : "gene-take";
+  const { state, lang, offer, picks, onPicks, onTake } = props;
   const t = (key: TextKey): string => translate(lang, key);
-  const [sure, setSure] = useState(false);
+  const [sureFor, setSureFor] = useState<string | null>(null);
+  const titleId = useId();
   const left = offer.take - picks.length;
   const ready = left <= 0 && offer.blocked === null && rowAffordable(state, offer);
+  const sure = ready && sureFor === picks.join();
+  if (sureFor !== null && !sure) setSureFor(null);
+  const buttons = useTakeFocus(sure ? "sure" : "take");
   const price = (
     <CostLine state={state} cost={offer.price} lang={lang} paidOnly testId="genes-price" />
   );
 
-  if (sure && ready) {
+  if (sure) {
     return (
-      <div className={`${frame} is-sure`} data-testid="genes-sure">
-        <p className="gene-take-title">{t("genes.confirm.title")}</p>
-        <p>{fillText(t("genes.confirm.text"), { n: formatCount(discardedCount(offer), lang) })}</p>
+      <div
+        className="gene-take is-sure"
+        role="group"
+        aria-labelledby={titleId}
+        aria-describedby={`${titleId}-text`}
+        data-testid="genes-sure"
+      >
+        <p className="gene-take-title" id={titleId}>
+          {t("genes.confirm.title")}
+        </p>
+        <p id={`${titleId}-text`}>
+          {fillText(t("genes.confirm.text"), { n: formatCount(discardedCount(offer), lang) })}
+        </p>
         {price}
         <div className="gene-take-buttons">
           <button
@@ -59,7 +71,7 @@ export function GeneRowTake(props: Props) {
             className="button button-danger"
             data-testid="mutation-confirm"
             onClick={() => {
-              setSure(false);
+              setSureFor(null);
               onTake(picks);
             }}
           >
@@ -67,10 +79,11 @@ export function GeneRowTake(props: Props) {
           </button>
           <button
             type="button"
+            ref={buttons.sure}
             className="button button-quiet"
             data-testid="genes-back"
             onClick={() => {
-              setSure(false);
+              setSureFor(null);
             }}
           >
             {t("genes.confirm.back")}
@@ -82,39 +95,41 @@ export function GeneRowTake(props: Props) {
 
   const more = pickMoreText(left, lang);
   return (
-    <div className={frame} data-testid="genes-take">
-      {picks.length > 1 && (
-        <button
-          type="button"
-          className="button button-small button-quiet"
-          data-testid="genes-swap"
-          onClick={() => {
-            noteGesture("geneTraitsSwap");
-            onPicks(swapPicks(picks));
-          }}
-        >
-          {t("genes.swap")}
-        </button>
-      )}
+    <div className="gene-take" data-testid="genes-take">
       {offer.blocked === "needsOrganelle" && (
         <MissingBuildings lang={lang} missing={offer.missing} />
       )}
-      {more !== null && (
-        <p className="gene-take-more" data-testid="genes-pick-more">
-          {more}
-        </p>
-      )}
       <MissingHint state={state} cost={offer.price} lang={lang} brief />
-      {price}
+      <div className="gene-take-line">
+        {picks.length > 1 && (
+          <button
+            type="button"
+            className="button button-small button-quiet"
+            data-testid="genes-swap"
+            onClick={() => {
+              noteGesture("geneTraitsSwap");
+              onPicks(swapPicks(picks));
+            }}
+          >
+            {t("genes.swap")}
+          </button>
+        )}
+        {more !== null && (
+          <p className="gene-take-more" data-testid="genes-pick-more">
+            {more}
+          </p>
+        )}
+        {price}
+      </div>
       <button
+        ref={buttons.take}
         type="button"
         className="button"
         disabled={!ready}
         data-testid="mutation-take"
-        data-enter=""
         onClick={() => {
           noteGesture("geneRowConfirm");
-          setSure(true);
+          setSureFor(picks.join());
         }}
       >
         {takeLabel(offer.take, lang)}

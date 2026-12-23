@@ -49,4 +49,10 @@ describe("la légende des évolutions", () => {
     expect(shown).not.toContain("boost");
     expect(new Set(shown).size).toBe(shown.length);
   });
+
+  it("Fourrage : la légende dit la récolte dans l'océan", () => {
+    const words = evolutionLegend(player(), "fr", "foraging").map((entry) => entry.text);
+    expect(words).toContain("Récolte dans l’océan");
+    expect(words).not.toContain("Récolte rentrée");
+  });
 });

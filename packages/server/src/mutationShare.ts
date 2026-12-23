@@ -4,7 +4,7 @@
  * (les rivaux simulés n'ont pas de mutation, règle B-26). Personne n'est nommé, et rien ne se
  * montre sous `MUTATION_SHARE.minPlayers` joueurs ayant choisi.
  */
-import { MUTATION_IDS, MUTATION_SHARE } from "@o27/data";
+import { BALANCE, MUTATION_IDS, MUTATION_SHARE } from "@o27/data";
 import type { MutationId } from "@o27/data";
 import { isRecord } from "./db";
 import type { DbClient } from "./db";
@@ -47,11 +47,20 @@ export function sharesOf(counts: unknown): MutationShares | null {
   const total = counts[""] ?? 0;
   if (!isCount(total)) return null;
   if (total < MUTATION_SHARE.minPlayers) return { shares: {} };
-  const shares: Partial<Record<MutationId, number>> = {};
+  const chosen: (readonly [MutationId, number])[] = [];
+  const picks = new Map<number, number>();
   for (const id of MUTATION_IDS) {
-    const chosen = counts[id] ?? 0;
-    if (!isCount(chosen)) return null;
-    shares[id] = Math.min(100, Math.round((chosen * 100) / total));
+    const count = counts[id] ?? 0;
+    if (!isCount(count)) return null;
+    const { row } = BALANCE.mutations[id];
+    chosen.push([id, count]);
+    picks.set(row, (picks.get(row) ?? 0) + count);
+  }
+  const shares: Partial<Record<MutationId, number>> = {};
+  for (const [id, count] of chosen) {
+    const players = (picks.get(BALANCE.mutations[id].row) ?? 0) / BALANCE.geneGrid.perRow;
+    if (players < MUTATION_SHARE.minPlayers) continue;
+    shares[id] = Math.min(100, Math.round((count * 100) / players));
   }
   return { shares };
 }

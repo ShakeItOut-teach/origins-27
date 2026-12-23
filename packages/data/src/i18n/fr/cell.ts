@@ -15,7 +15,8 @@ export const frCell = {
   "mutation.swiftCilia.name": "Cils vifs",
   "mutation.swiftCilia.effect": "Vos récoltes dans l’océan rapportent davantage.",
   "mutation.thickWall.name": "Paroi épaisse",
-  "mutation.thickWall.effect": "Un quart de place en plus dans la réserve.",
+  "mutation.thickWall.effect":
+    "Plus de place dans la réserve, sans compter les heures de production gardées au début de la saison.",
   "mutation.fastMetabolism.name": "Métabolisme rapide",
   "mutation.fastMetabolism.effect": "Le sucre se fabrique plus vite.",
   "mutation.digestivePouch.name": "Poche digestive",
@@ -85,7 +86,6 @@ export const frCell = {
 
   "action.build": "Construire",
   "action.upgrade": "Améliorer",
-  "mutation.heading": "Choisissez ce qu’elle devient.",
   "action.continue": "Continuer",
 
   "action.close": "Fermer",

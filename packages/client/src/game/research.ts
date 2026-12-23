@@ -16,8 +16,6 @@ export function researchParts(tier: number): ResearchPart[] {
   const parts: ResearchPart[] = [];
   if (isVisible("evolutions", tier)) parts.push("cell");
   if (isVisible("militaryResearch", tier)) parts.push("troops");
-  // La grille des gènes s'ouvre avec le premier choix de gènes (ADR 0112) : la fenêtre de la
-  // première ligne fermée, c'est là qu'on la retrouve.
   if (isVisible("mutationChoice", tier)) parts.push("genes");
   if (isVisible("companion", tier)) parts.push("companion");
   return parts;

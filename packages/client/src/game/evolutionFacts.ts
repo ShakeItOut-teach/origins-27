@@ -9,7 +9,7 @@ import { leftHoles } from "./doneAt";
 import { factIcons, legendOf, line } from "./facts";
 import type { Fact, LegendEntry } from "./facts";
 import { evolutionPriceIcons } from "./priceIcons";
-import { evolutionEffectFact } from "./statFacts";
+import { STAT_WORDS, evolutionEffectFact } from "./statFacts";
 import { fillText, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -44,10 +44,15 @@ export function evolutionLegend(
     ...(chosen === null ? [] : [evolutionEffectFact(state, lang, chosen)]),
   ];
   const boost = state.research !== null && state.boosts > 0;
-  return legendOf(lang, [
-    ...factIcons(facts),
-    ...(boost ? [line("boost")] : []),
-    ...(chosen === null ? [] : evolutionPriceIcons(state, lang, chosen)),
-    ...(chosen === null ? [] : (["level"] as const)),
-  ]);
+  return legendOf(
+    lang,
+    [
+      ...factIcons(facts),
+      ...(boost ? [line("boost")] : []),
+      ...(chosen === null ? [] : evolutionPriceIcons(state, lang, chosen)),
+      ...(chosen === null ? [] : (["level"] as const)),
+    ],
+    undefined,
+    STAT_WORDS,
+  );
 }

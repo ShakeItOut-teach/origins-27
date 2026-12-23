@@ -4,11 +4,12 @@
  * durée est l'icône de ce qui dure, suivie du chronomètre ; un coût, celle du coût.
  */
 import type { PlayerState } from "@o27/core";
-import { BALANCE } from "@o27/data";
+import { BALANCE, STAT_NAME_KEYS } from "@o27/data";
 import type { EvolutionId, StatId } from "@o27/data";
 import { line } from "./facts";
-import type { Fact, FactLine, FactPart } from "./facts";
+import type { Fact, FactLine, FactPart, LegendWords } from "./facts";
 import { evolutionEffect, evolutionSteps, shownSteps, signedPercent } from "./researchTree";
+import { fillText, formatCount, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Les icônes de chaque effet : deux effets n'ont jamais les mêmes (G-04). */
@@ -33,6 +34,8 @@ export const STAT_ICONS: Readonly<Record<StatId, readonly FactLine[]>> = {
   heroSpeed: ["heroes", "route"],
 };
 
+export const STAT_WORDS: LegendWords = { harvest: "stat.gather" };
+
 /** Les icônes d'un effet, sans chiffre. */
 export function statParts(stat: StatId): FactPart[] {
   return STAT_ICONS[stat].map((name) => ({ icon: line(name) }));
@@ -48,6 +51,18 @@ export function statFact(label: string, stat: StatId, value: string, next?: stri
     label,
     parts: next === undefined ? parts : [...parts, { icon: line("then"), text: next }],
   };
+}
+
+export function bonusText(lang: Lang, stat: StatId, percent: number): string {
+  const key = percent < 0 ? "hero.bonusDown" : "hero.bonusUp";
+  return fillText(translate(lang, key), {
+    stat: translate(lang, STAT_NAME_KEYS[stat]),
+    n: formatCount(Math.abs(percent), lang),
+  });
+}
+
+export function bonusFact(lang: Lang, stat: StatId, percent: number): Fact {
+  return statFact(bonusText(lang, stat, percent), stat, signedPercent(lang, percent));
 }
 
 /** L'effet d'une évolution en icônes : ce qu'elle donne, puis ce que donnera le niveau suivant. */

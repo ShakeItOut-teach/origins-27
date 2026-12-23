@@ -235,14 +235,6 @@ p {
   font-size: 12px;
 }
 
-.mutation-family {
-  font-family: var(--font-number);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--slide);
-}
-
 .family-line {
   display: flex;
   align-items: center;
@@ -401,11 +393,6 @@ p {
   color: var(--ink-soft);
 }
 
-.note-wide {
-  transform: none;
-  width: min(100%, 460px);
-}
-
 /* Une apparition : la feuille se pose, de 8 px, sans zoom, sans rebond ni rotation. */
 @keyframes drop {
   from {
@@ -545,47 +532,6 @@ p {
   .glyph-button:active:not(:disabled) {
     transform: none;
   }
-}
-
-.mutations {
-  display: grid;
-  gap: var(--space-3);
-  width: 100%;
-}
-
-.mutation {
-  display: grid;
-  gap: 2px;
-  min-height: 64px;
-  padding: var(--space-3) var(--space-4);
-  border: var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.mutation strong {
-  font-family: var(--font-title);
-  font-weight: 600;
-  font-size: 22px;
-}
-
-.mutation span {
-  font-size: 15px;
-  color: var(--ink-soft);
-}
-
-.mutation.is-picked {
-  background: var(--slide);
-  color: var(--on-light);
-  box-shadow: var(--shadow);
-}
-
-.mutation.is-picked span {
-  color: var(--on-light);
 }
 
 @media (prefers-reduced-motion: reduce) {

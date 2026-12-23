@@ -47,8 +47,7 @@ export interface TutorialInput {
   readonly tabs: TabsContext;
   /** Rien d'autre ne demande l'attention (page de titre, résumé du retour, page ouverte). */
   readonly free: boolean;
-  /** Le choix d'une mutation est ouvert. */
-  readonly choosing: boolean;
+  readonly announcing: boolean;
 }
 
 export interface TutorialView {
@@ -87,9 +86,8 @@ function sceneOf(input: TutorialInput): Scene {
     tier: input.state.tier,
     now: input.state.now,
     isAt: (place) => isAtPlace(input.here, place),
-    free: screenFree({ free: input.free, choosing: input.choosing, veilOpen: veilOpen() }),
-    canStart: (tutorial) =>
-      startable(tutorial, { tabs: input.tabs, choosing: input.choosing, shown: markShown }),
+    free: screenFree({ free: input.free, announcing: input.announcing, veilOpen: veilOpen() }),
+    canStart: (tutorial) => startable(tutorial, { tabs: input.tabs, shown: markShown }),
     achieved: (id) => tutorialGoal(id, input.state),
   };
 }

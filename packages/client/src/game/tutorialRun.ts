@@ -272,30 +272,24 @@ export function bandStep(band: Band): { readonly step: number; readonly total: n
   return { step: Math.min(band.done + 1, band.total), total: band.total };
 }
 
-/** L'écran est-il libre pour qu'un tuto commence ? Une fiche ouverte (un voile) le fait attendre, sauf le choix d'une mutation. */
 export function screenFree(look: {
   readonly free: boolean;
-  readonly choosing: boolean;
+  readonly announcing: boolean;
   readonly veilOpen: boolean;
 }): boolean {
-  return look.free && (look.choosing || !look.veilOpen);
+  return look.free && !look.announcing && !look.veilOpen;
 }
 
-/**
- * Ce tuto peut-il commencer ? Ses endroits existent ; pendant un choix, seul un tuto qui commence
- * par un toucher commence ; et ce premier toucher (ou le chemin qui y mène) est à l'écran.
- */
 export function startable(
   tutorial: Tutorial,
   look: {
     readonly tabs: TabsContext;
-    readonly choosing: boolean;
     readonly shown: (mark: TutorialMark) => boolean;
   },
 ): boolean {
   const first = tutorial.steps[0];
   if (first === undefined || !canTeach(tutorial.steps, look.tabs)) return false;
-  if ("at" in first) return !look.choosing;
+  if ("at" in first) return true;
   return ringTarget(first, look.shown) !== null;
 }
 

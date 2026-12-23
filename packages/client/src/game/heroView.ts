@@ -11,10 +11,9 @@ import {
   HERO_RARITIES,
   HERO_RARITY_KEYS,
   HERO_SLOTS,
-  STAT_NAME_KEYS,
 } from "@o27/data";
-import type { HeroId, HeroRarity, HeroSlot, StatId } from "@o27/data";
-import { fillText, formatCount, localeOf, translate } from "./text";
+import type { HeroId, HeroRarity, HeroSlot } from "@o27/data";
+import { fillText, localeOf, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Les deux pages de l'onglet Héros (ADR 0139) : l'arrivée (équipe, coffres, quêtes), la collection. */
@@ -49,15 +48,6 @@ export function rarityOf(hero: HeroId): HeroRarity {
 
 export function rarityName(lang: Lang, rarity: HeroRarity): string {
   return translate(lang, HERO_RARITY_KEYS[rarity]);
-}
-
-/** Un bonus en mots : « Attaque +12 % », « Pertes au combat −5 % ». */
-export function bonusText(lang: Lang, stat: StatId, percent: number): string {
-  const key = percent < 0 ? "hero.bonusDown" : "hero.bonusUp";
-  return fillText(translate(lang, key), {
-    stat: translate(lang, STAT_NAME_KEYS[stat]),
-    n: formatCount(Math.abs(percent), lang),
-  });
 }
 
 /** La place accepte-t-elle ce héros ? La règle du moteur (`slotAccepts`). */

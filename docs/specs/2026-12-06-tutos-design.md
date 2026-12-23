@@ -144,9 +144,8 @@ passe. L’aide (la bouée en haut de l’écran, « ? » avant l’ADR 0089) ra
    premier tuto d'un chapitre qui s'ouvre démarre aussitôt que l'écran est libre (pas de page
    de titre, de résumé du retour ni de fenêtre). Les autres attendent `TUTORIAL_GAP_MS`,
    environ une minute de jeu, après la fin du précédent. Il n'y a
-   plus de suite de fenêtres. Une seule fenêtre laisse démarrer un tuto : le choix d'une
-   mutation, et seulement un tuto qui commence par toucher ce qu'elle montre (« Choisir une
-   mutation »). Le cadre ne se pose jamais sur un élément qu'une fenêtre ouverte recouvre.
+   plus de suite de fenêtres. Aucune fenêtre ne laisse démarrer un tuto : celui des
+   gènes attend que l'annonce du palier 2 soit fermée (ADR 0162). Le cadre ne se pose jamais sur un élément qu'une fenêtre ouverte recouvre.
 4. **« Passer »** arrête le tuto ; il reste « à faire » dans l’aide (la bouée). Rejouer un tuto fait ne
    change pas son état.
 5. **Ce que l'appareil retient** : les tutos faits et passés, sous la clé `o27.tutos.v1` (règle
@@ -203,7 +202,7 @@ Une étape vers un bouton de fiche passe d'abord par l'organite qui la porte (`v
 | ---- | ------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | I    | Récolter                        | Touchez la cellule : récoltez {harvests} fois. | {r:sugar} : le carburant de votre cellule. Chaque toucher en récolte.                                                                                      | Cellule → la cellule ×{harvests}                                                                   |
 | II   | Construire un organite          | Construisez votre premier organite.            | Chaque organite a un rôle. Le chiffre vert dit ce que vous gagnez par minute, même absent.                                                                 | Cellule → un emplacement libre → le bouton de la fiche                                             |
-| III  | Choisir une mutation            | Choisissez votre première mutation.            | Elle vaut pour toute la saison et change l’allure de votre créature.                                                                                       | une mutation → Choisir                                                                             |
+| III  | Choisir vos gènes               | Prenez vos premiers gènes.                     | Ils valent pour toute la saison et changent l’allure de votre créature.                                                                                    | Plus → Gènes → deux gènes → Prendre ces 2 gènes → Prendre pour toujours                            |
 | III  | Une deuxième ressource          | Construisez l’organite {o:ribosome}.           | Il fabrique les {r:bricks}, que demandent les grands organites.                                                                                            | Cellule → Ribosome → le bouton de la fiche                                                         |
 | III  | Monter le Noyau                 | Montez le {o:nucleus} d’un niveau.             | Aucun organite ne dépasse le niveau du {o:nucleus}. Montez-le d’abord.                                                                                     | Cellule → Noyau → le bouton de la fiche                                                            |
 | IV   | Envoyer une expédition          | Envoyez une expédition dans la goutte.         | Une expédition coûte de l’énergie. Elle revient seule : 1 toutes les {energyMinutes} min, jusqu’à {energyMax}.                                             | Carte → un lieu → Envoyer                                                                          |

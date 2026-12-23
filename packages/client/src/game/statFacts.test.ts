@@ -1,6 +1,7 @@
-import { STAT_IDS } from "@o27/data";
+import { BALANCE, STAT_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { STAT_ICONS, statFact, statParts } from "./statFacts";
+import { geneEffectFact } from "./geneFacts";
+import { STAT_ICONS, bonusFact, statFact, statParts } from "./statFacts";
 
 /** Les effets en icônes (G-60, G-04) : une combinaison d'icônes par effet, jamais deux pareilles. */
 describe("les effets en icônes", () => {
@@ -18,6 +19,13 @@ describe("les effets en icônes", () => {
     const fact = statFact("Durée des chantiers −5 %", "buildTime", "−5 %");
     expect(fact.label).toBe("Durée des chantiers −5 %");
     expect(fact.parts.at(-1)).toEqual({ text: "−5 %" });
+  });
+
+  it("un bonus se dit pareil pour un gène et pour un héros", () => {
+    const { stat, percent } = BALANCE.mutations.armorPlates;
+    expect(geneEffectFact("fr", "armorPlates")).toEqual(bonusFact("fr", stat, percent));
+    expect(bonusFact("fr", "attack", 12).label).toBe("Attaque +12\u00A0%");
+    expect(geneEffectFact("en", "thrift").label).toBe("Build cost −10%");
   });
 
   it("au niveau suivant, le chiffre d'après suit la flèche", () => {
