@@ -114,6 +114,9 @@ Il a vu la maquette, et sa réponse l'a changée. Il n'a pas validé mot pour mo
 
 - **Le stock s'ouvre par la Vacuole, toujours bâtie avant lui** : le palier 2 demande trois organites,
   et le palier 1 n'en ouvre que trois, dont elle.
+- **Une partie neuve charge la lame dès son premier écran**, pour le Symbiosome : environ 15,8 Ko, à la
+  demande, hors du premier chargement compté (F-15). Cela remplace sur ce point « Le poids » de
+  l'ADR 0134.
 - Le filtre du Muséum a deux lignes de tri quand le joueur a au moins deux planches : ce sont des tris
   dans la page, pas des pages, et il ne change pas ici.
 - Les classements se changent sans remonter, leurs icônes restant à l'écran : en choisir un remonte
