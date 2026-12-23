@@ -40,7 +40,11 @@ export function TutorialBand({
         <span
           className="tuto-marks"
           role="img"
-          aria-label={fillText(t("tuto.steps"), { n: step, m: band.total })}
+          aria-label={fillText(t(band.taps === null ? "tuto.steps" : "tuto.stepsTaps"), {
+            n: step,
+            m: total,
+            ...band.taps,
+          })}
         >
           {band.taps === null
             ? fillText(t("tuto.taps"), { n: step, m: total })

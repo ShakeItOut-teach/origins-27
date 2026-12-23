@@ -9,6 +9,7 @@ export const frTutorials = {
   "tuto.done": "Fait · À savoir",
   "tuto.gotIt": "Compris",
   "tuto.steps": "Geste {n} sur {m}",
+  "tuto.stepsTaps": "Geste {n} sur {m}, fait {done} fois sur {of}",
   "tuto.taps": "{n}\u00A0/\u00A0{m}",
 
   "stats.tutorials.title": "Tutos (30 jours)",

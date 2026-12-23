@@ -7,6 +7,7 @@ export const enTutorials = {
   "tuto.done": "Done · Good to know",
   "tuto.gotIt": "Got it",
   "tuto.steps": "Step {n} of {m}",
+  "tuto.stepsTaps": "Step {n} of {m}, done {done} of {of} times",
   "tuto.taps": "{n}\u00A0/\u00A0{m}",
 
   "stats.tutorials.title": "Tutorials (30 days)",
