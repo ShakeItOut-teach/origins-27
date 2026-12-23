@@ -173,11 +173,11 @@ describe("chaque onglet et chaque rubrique ouverts sont comptés (règle C-17)",
 });
 
 describe("les pastilles d'attente", () => {
-  it("additionnent ce qui attend, et l'alerte passe avant la récompense", () => {
-    expect(addWaiting({ count: 2, tone: "reward" }, { count: 1, tone: "alert" })).toEqual({
-      count: 3,
-      tone: "alert",
-    });
+  it("une récompense ne grossit jamais le nombre d'une alerte", () => {
+    const alert = { count: 1, tone: "alert", idle: 1 } as const;
+    const reward = { count: 10, tone: "reward" } as const;
+    expect(addWaiting(alert, reward)).toEqual(alert);
+    expect(addWaiting(reward, alert)).toEqual(alert);
     expect(addWaiting(undefined, { count: 0, tone: "alert" })).toBeUndefined();
     expect(addWaiting({ count: 1, tone: "reward" }, undefined)).toEqual({
       count: 1,
@@ -198,7 +198,7 @@ describe("la pastille d'un onglet", () => {
         },
         at(4),
       ),
-    ).toEqual({ cell: { count: 3, tone: "alert" }, evolve: { count: 1, tone: "reward" } });
+    ).toEqual({ cell: { count: 1, tone: "alert" }, evolve: { count: 1, tone: "reward" } });
   });
 
   it("ce qui attend dans une alliance quittée ne compte plus", () => {
@@ -207,13 +207,16 @@ describe("la pastille d'un onglet", () => {
     expect(tabsWaiting(help, at(12, false))).toEqual({});
   });
 
-  it("sur la Cellule, le chantier à l'arrêt s'ajoute à ce qui attend sous la lame", () => {
+  it("sur la Cellule, le chantier à l'arrêt passe devant les coffres qui attendent", () => {
     const base = createPlayer(1, 0, 1000);
     const rich = { sugar: 1e6 * MICRO, bricks: 1e6 * MICRO, proteins: 1e6 * MICRO };
     const idle = { ...base, tier: 8, now: 1e9, resources: { ...base.resources, ...rich } };
     const waiting = tabsWaiting({ genes: { count: 1, tone: "reward" } }, at(8), idle);
     expect(waiting.cell?.count).toBe(1);
     expect(waiting.evolve?.count).toBe(1);
+    const chests = { count: 10, tone: "reward" } as const;
+    expect(tabsWaiting({ chests }, at(8), idle).cell).toEqual({ count: 1, tone: "alert", idle: 1 });
+    expect(tabsWaiting({ chests }, at(8)).cell).toEqual(chests);
   });
 });
 

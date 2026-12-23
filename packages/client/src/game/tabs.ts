@@ -322,16 +322,12 @@ export function waitingLabel(lang: Lang, name: string, waiting: Waiting | undefi
   return fillText(translate(lang, key), { name, n: waiting.count });
 }
 
-/** Ajoute deux attentes : l'alerte l'emporte sur la récompense. */
 export function addWaiting(a: Waiting | undefined, b: Waiting | undefined): Waiting | undefined {
   if (a === undefined || a.count <= 0) return b !== undefined && b.count > 0 ? b : undefined;
   if (b === undefined || b.count <= 0) return a;
+  if (a.tone !== b.tone) return a.tone === "alert" ? a : b;
   const idle = (a.idle ?? 0) + (b.idle ?? 0);
-  return {
-    count: a.count + b.count,
-    tone: a.tone === "alert" || b.tone === "alert" ? "alert" : "reward",
-    ...(idle > 0 ? { idle } : {}),
-  };
+  return { count: a.count + b.count, tone: a.tone, ...(idle > 0 ? { idle } : {}) };
 }
 
 export function tabsWaiting(
