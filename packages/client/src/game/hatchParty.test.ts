@@ -2,7 +2,7 @@ import { HERO_RARITIES } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
 import { revealFor } from "../ui/reveals.fixture";
 import { contourOf, giantPose, partyActors } from "./hatchMotion";
-import type { Pose } from "./hatchMotion";
+import type { PartyBox, Pose } from "./hatchMotion";
 import { PARTIES, partyLevel } from "./hatchParty";
 import { BOX, figureCount } from "./hatchParty.fixture";
 import type { PartyLevel } from "./hatchParty";
@@ -17,8 +17,8 @@ function rising(values: readonly number[], factor = 1): void {
   });
 }
 
-function posesAt(level: PartyLevel, at: number): Pose[] {
-  return partyActors(PARTIES[level], BOX).map((actor) => {
+function posesAt(level: PartyLevel, at: number, box: PartyBox = BOX): Pose[] {
+  return partyActors(PARTIES[level], box).map((actor) => {
     actor.place(at, actor.pose);
     return { ...actor.pose };
   });
@@ -111,6 +111,28 @@ describe("la fête se rejoue à l'identique, sans rien tirer au sort (F-18)", ()
       expect(posesAt(level, 0).every((pose) => pose.alpha === 0)).toBe(true);
       expect(posesAt(level, 1).filter((pose) => pose.alpha > 0.01)).toHaveLength(kept(level));
     }
+  });
+
+  it("à la fin, chaque figure de la couronne est à sa place, d'où que vienne la capsule", () => {
+    for (const level of LEVELS) {
+      const kept = [BOX, { ...BOX, mouthY: BOX.mouthY + 140 }].map((box) =>
+        posesAt(level, 1, box).filter((pose) => pose.alpha > 0.01),
+      );
+      const [one = [], other = []] = kept;
+      expect(other).toHaveLength(one.length);
+      one.forEach((pose, index) => {
+        expect(other[index]?.x, level).toBeCloseTo(pose.x, 3);
+        expect(other[index]?.y, level).toBeCloseTo(pose.y, 3);
+      });
+    }
+  });
+
+  it("le plancton du Mythique est réuni quand la carte part", () => {
+    const { seconds } = readTokens();
+    const { duration, gathering } = PARTIES.mythic;
+    const poses = posesAt("mythic", seconds("--dur-gather") / seconds(duration));
+    expect(gathering).toBeGreaterThan(0);
+    for (const pose of poses.slice(0, gathering)) expect(pose.alpha).toBe(0);
   });
 
   it("la couronne finale entoure la carte et n'en couvre pas le milieu", () => {

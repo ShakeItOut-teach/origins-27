@@ -32,6 +32,7 @@ const STRIDES = [0.618034, 0.754878, 0.56984, 0.414214, 0.732051, 0.236068] as c
 const SAMPLES = 360;
 const SQUARENESS = 2.7;
 const FLIGHT = 0.3;
+const SETTLED = 0.98;
 const CLIMB = 0.18;
 const FOOT = 0.09;
 const LEAN = 0.75;
@@ -111,9 +112,9 @@ function garlandActors(party: Party, box: PartyBox): Actor[] {
         tone: garland.tone,
         pose: { x: 0, y: 0, angle: 0, alpha: 0 },
         place: (at, pose) => {
-          const flown = clamp((at - born) / FLIGHT);
+          const flown = clamp((at - born) / Math.min(FLIGHT, SETTLED - born));
           const go = easeOut(flown);
-          const slide = garland.turn * (1 - easeInOut(clamp((at - born) / (0.98 - born))));
+          const slide = garland.turn * (1 - easeInOut(clamp((at - born) / (SETTLED - born))));
           contour.at(share + slide, spot);
           const bend = Math.sin(flown * Math.PI) * side * 46;
           pose.x = mix(box.mouthX, box.x + spot.x, go) + bend;
@@ -167,7 +168,7 @@ function guestActors(party: Party, box: PartyBox): Actor[] {
       tone: guest.tone,
       pose: { x: 0, y: 0, angle: 0, alpha: 0 },
       place: (at, pose) => {
-        const swum = clamp((at - guest.wave) / (0.98 - guest.wave));
+        const swum = clamp((at - guest.wave) / (SETTLED - guest.wave));
         const go = easeInOut(swum);
         const pulse = Math.sin(swum * Math.PI * 6) * (1 - swum);
         pose.x = x + side * (1 - go) * 60 + pulse * 6;
@@ -183,7 +184,7 @@ function gatheringActors(party: Party, box: PartyBox): Actor[] {
   return Array.from({ length: party.gathering }, (_, index): Actor => {
     const heading = seed(index, 8) * TURN;
     const far = Math.max(box.width, box.height) * (0.45 + seed(index, 9) * 0.35);
-    const born = seed(index, 10) * 0.08;
+    const born = seed(index, 10) * 0.06;
     const kinds = ["egg", "larva", "bubble"] as const;
     return {
       figure: kinds[index % kinds.length] ?? "egg",
@@ -191,7 +192,7 @@ function gatheringActors(party: Party, box: PartyBox): Actor[] {
       tone: index % 5,
       pose: { x: 0, y: 0, angle: 0, alpha: 0 },
       place: (at, pose) => {
-        const drawn = clamp((at - born) / 0.16);
+        const drawn = clamp((at - born) / 0.12);
         const left = 1 - drawn ** 2;
         const angle = heading + drawn * 1.6;
         pose.x = box.mouthX + Math.cos(angle) * far * left;
