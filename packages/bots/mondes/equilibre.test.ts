@@ -56,6 +56,15 @@ describe("l'équilibre en médiane sur les huit mondes (ADR 0145)", () => {
     }
   });
 
+  it("la part du héros en médiane sur les huit mondes : de 10 à 25 % en tout, et son unité à 5 % ou plus chez le présent", () => {
+    expect(median(seasons.map(({ present }) => present.hero.unit))).toBeGreaterThanOrEqual(5);
+    for (const pick of ["raider", "present"] as const) {
+      const total = median(seasons.map((season) => season[pick].hero.total));
+      expect(total, pick).toBeGreaterThanOrEqual(10);
+      expect(total, pick).toBeLessThanOrEqual(25);
+    }
+  });
+
   it("à armée égale, aucune lignée ne gagne toutes ses rencontres (ADR 0111)", () => {
     for (const pick of ["raider", "present", "farmer"] as const) {
       const best = seasons.map((season) => season[pick].bestLineage);

@@ -2,10 +2,10 @@
 // à la fermeture du monde. Les chiffres sont dans `TOURNAMENT` (packages/data) ; chaque réglage
 // est noté au journal d'équilibrage avec ses mesures sur onze saisons.
 import { APEX_ORGANELLES, simulatedEntries, tournamentEntry, tournamentMeeting } from "@o27/core";
-import type { PlayerState, TournamentEntry } from "@o27/core";
-import { APEX_LINEAGES, BALANCE, TROOP_IDS } from "@o27/data";
+import type { PlayerState } from "@o27/core";
+import { APEX_LINEAGES, BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { bestLineageWins, closedSeason, entryOf } from "./equilibre";
+import { bestLineageWins, closedSeason, entryOf, heroShares } from "./equilibre";
 import { HUMAN_TEN_A_DAY } from "./profiles";
 import type { HumanProfile } from "./profiles";
 
@@ -50,18 +50,6 @@ function season(profile: HumanProfile): { frozen: PlayerState; visitsAfter: Visi
   return { frozen, visitsAfter: visits };
 }
 
-/** Sa force et sa garde face à un adversaire sans branche, comme dans une rencontre. */
-function strength(entry: TournamentEntry): number {
-  const cells = (pick: "power" | "defense") =>
-    TROOP_IDS.reduce((sum, id) => sum + entry.troops[id] * BALANCE.troops[id][pick], 0);
-  const hero = entry.hero ?? { attack: 0, defense: 0 };
-  const force = (cells("power") + entry.apex.attack + hero.attack) * (100 + entry.attackPercent);
-  const guard =
-    (cells("defense") + entry.wall + entry.apex.defense + hero.defense) *
-    (100 + entry.defensePercent);
-  return (force + guard) / 100;
-}
-
 const raider = season({ ...HUMAN_TEN_A_DAY, raidsPerDay: 6 });
 const present = season(HUMAN_TEN_A_DAY);
 const farmer = season({ ...HUMAN_TEN_A_DAY, raidsPerDay: 0 });
@@ -88,18 +76,13 @@ describe("le tournoi des APEX joué par les robots (BP-05)", () => {
     // « un peu comme le chien de compagnie de l'homme, il ajoute des dégats des stats et des
     // bonus » : son unité et ses bonus, comptés en retirant le compagnon.
     for (const { frozen } of [raider, present]) {
-      const withHero = strength(entryOf(frozen, 1));
-      const without = strength(entryOf({ ...frozen, companion: null }, 1));
-      const share = ((withHero - without) * 100) / withHero;
-      expect(share).toBeGreaterThanOrEqual(10);
-      expect(share).toBeLessThanOrEqual(25);
+      const shares = heroShares(frozen);
+      expect(shares.total).toBeGreaterThanOrEqual(10);
+      expect(shares.total).toBeLessThanOrEqual(25);
       // Ses dégâts et ses statistiques comptent, pas seulement ses bonus ; et il reste derrière
       // l'APEX lui-même : le chien suit son maître.
       const entry = entryOf(frozen, 1);
-      const unit = strength({ ...entry, attackPercent: 0, defensePercent: 0 });
-      const noUnit = strength({ ...entry, attackPercent: 0, defensePercent: 0, hero: null });
-      const unitShare = ((unit - noUnit) * 100) / unit;
-      expect(unitShare).toBeGreaterThanOrEqual(5);
+      expect(shares.unit).toBeGreaterThanOrEqual(5);
       const apex = entry.apex.attack + entry.apex.defense;
       expect((entry.hero?.attack ?? 0) + (entry.hero?.defense ?? 0)).toBeLessThan(apex);
     }

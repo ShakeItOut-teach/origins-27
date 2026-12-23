@@ -181,6 +181,13 @@ touche ni les chances des héros ni leurs bonus.
 Chaque valeur est nécessaire. Sans les protéines, six bornes cassent ; sans les briques, deux ; sans
 les rivaux, une ; sans la force du héros, une.
 
+La force du héros n'était vérifiée que dans un monde. Elle l'est maintenant aussi dans les huit autres
+(`mondes/equilibre.test.ts`, ADR 0145). La part de son unité seule, en médiane, avec 600 puis 700 par
+gène : 5,45 % puis 5,95 % chez le présent, 4,18 % puis 4,57 % chez le grand pilleur. Sa part totale
+reste entre 10 et 25 % dans les deux cas. À 600, la médiane du grand pilleur passe sous 5 % : 700 est
+donc gardé. **Reste ouvert :** à 700 elle y est encore. Seul le monde des tests (5,15 %) tient la borne
+de 5 % pour lui ; la monter encore, ou accepter moins chez lui, est un choix d'équilibrage à faire.
+
 ### Ce que ça donne
 
 Le jour où tout est au rang 20, médiane de neuf mondes, et entre parenthèses le monde des tests :
@@ -193,7 +200,8 @@ Le jour où tout est au rang 20, médiane de neuf mondes, et entre parenthèses 
 | Ne pille jamais |                 26 (26) |                     25 (24) |                26 (26) |
 
 Le joueur présent finit au jour 23 dans le monde des tests et en médiane, du jour 22 au jour 25 selon
-le monde. Dans trois mondes sur neuf, celui qui ne pille jamais n'a pas tout au rang 20 avant la fin
+le monde. Deux mondes sur neuf finissent au jour 25, un de plus que la borne de l'ADR 0145 (un
+sur huit) ne le permet : voir la cinquième partie. Dans trois mondes sur neuf, celui qui ne pille jamais n'a pas tout au rang 20 avant la fin
 de la saison ; avant les trois sorties, il y arrivait partout, au jour 27 au plus tard.
 
 ### Pistes écartées
@@ -235,6 +243,16 @@ Le 23/12/2026, avant la mise en ligne. **Tout est un choix de Claude**, sans rè
   la rend dans la base par `rendre_gisement`, jamais pour un ordre rejoué, ni pour une récolte
   automatique, que la base n'avait pas comptée. Prise et retour s'écrivent après la réponse, dans la
   même limite que la tâche R-13.
+
+### Les robots
+
+- Un groupe parti apprivoiser, le robot chasse le prédateur suivant au lieu de redemander un
+  apprivoisement refusé. Il saute aussi le gisement déjà en récolte, et compte ses groupes dehors.
+- **Reste ouvert :** les dates ne bougent pas en médiane (présent au jour 23, grand pilleur au jour
+  22), mais ce premier changement fait passer un monde (graine 6) du jour 24 au jour 25 pour le
+  présent. Deux mondes sur huit y sont alors, et `mondes/equilibre.test.ts` en permet un. Mesuré
+  changement par changement : lui seul le fait. Ni la borne ni les chiffres du jeu ne sont touchés :
+  la suite est à décider.
 
 ### Les combats entre humains
 

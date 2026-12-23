@@ -4821,3 +4821,41 @@ de les prendre finissent au même jour en médiane, avec l'ancien effet ou le no
 
 **Limite :** pour ces robots, trois groupes ne font pas finir plus tôt qu'un seul (jour 23 en médiane
 dans les deux cas). Il faudrait toucher à l'énergie pour changer cela.
+
+## 2026-12-23 — Trois sorties : mesures refaites après la revue
+
+**Intention :** la revue a corrigé le moteur et la conduite des robots (ADR 0161, cinquième partie).
+Vérifier que les chiffres de l'entrée précédente tiennent, et mesurer la part du héros au tournoi
+ailleurs que dans le monde des tests. Aucun chiffre du jeu ne change.
+
+**Les dates** (tout au rang 20, monde des tests puis les huit autres mondes) :
+
+| Joueur          | Tests | Les huit mondes, graines 1 à 8             | Médiane des neuf |
+| --------------- | ----: | ------------------------------------------ | ---------------: |
+| Présent         |    23 | 22, 23, 23, 23, 24, 25, 23, 25             |               23 |
+| Grand pilleur   |    23 | 23, 22, 22, 22, 23, 22, 22, 22             |               22 |
+| Quatre visites  |    21 | 21, 22, 21, 22, 21, 23, 23, 22             |               22 |
+| Ne pille jamais |    26 | 25, 26, jamais, 26, 25, jamais, jamais, 26 |               26 |
+
+**Une borne casse :** le présent finit au jour 25 dans deux mondes sur huit (graines 6 et 8), un au
+plus est permis (ADR 0145). Le robot qui chasse pendant un apprivoisement, au lieu de redemander un
+apprivoisement refusé, fait passer la graine 6 du jour 24 au jour 25 ; sans ce changement, il n'y a
+qu'un monde au jour 25. Les autres corrections, retirées une à une, ne changent aucune date. La borne
+n'est pas touchée : la suite est à décider.
+
+**La part du héros au tournoi**, en médiane sur les huit mondes :
+
+| Mesure                        | Borne       | 600 par gène | 700 par gène |
+| ----------------------------- | ----------- | -----------: | -----------: |
+| Unité seule, présent          | 5 % ou plus |       5,45 % |       5,95 % |
+| Unité seule, grand pilleur    | 5 % ou plus |       4,18 % |       4,57 % |
+| Unité et bonus, présent       | 10 à 25 %   |      13,40 % |      13,83 % |
+| Unité et bonus, grand pilleur | 10 à 25 %   |      11,85 % |      12,19 % |
+
+À 600, la médiane du grand pilleur est sous 5 % : 700 est gardé. À 700 elle y est encore, entre 4,43
+et 4,99 % selon le monde ; seul le monde des tests passe (5,15 %). `mondes/equilibre.test.ts` vérifie
+les trois autres lignes. Celle du grand pilleur reste à décider.
+
+**La première session :** le robot note le rang du Noyau quand son chantier part, et non plus quand il
+entre dans la file ; il reçoit aussi les récompenses des tutos de l'équipe et de la file. Sans récolte,
+le rang 2 du Noyau part à 553 s dans les huit mondes, sous la borne de 600 s.

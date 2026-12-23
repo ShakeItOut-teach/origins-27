@@ -15,7 +15,7 @@ import {
   tournamentMeeting,
 } from "@o27/core";
 import type { OrderResult, PlayerState, TournamentEntry } from "@o27/core";
-import { APEX_LINEAGES, TOURNAMENT } from "@o27/data";
+import { APEX_LINEAGES, BALANCE, TOURNAMENT, TROOP_IDS } from "@o27/data";
 import type { ApexLineage, Order } from "@o27/data";
 import { simulateHuman } from "./human";
 import type { HumanOptions, HumanReport } from "./human";
@@ -81,6 +81,32 @@ export function entryOf(state: PlayerState, slot: number): TournamentEntry {
   const found = tournamentEntry(landed);
   if (found === null) throw new Error("entrée attendue");
   return { ...found, slot, landedAt: slot };
+}
+
+function strength(entry: TournamentEntry): number {
+  const cells = (pick: "power" | "defense") =>
+    TROOP_IDS.reduce((sum, id) => sum + entry.troops[id] * BALANCE.troops[id][pick], 0);
+  const hero = entry.hero ?? { attack: 0, defense: 0 };
+  const force = (cells("power") + entry.apex.attack + hero.attack) * (100 + entry.attackPercent);
+  const guard =
+    (cells("defense") + entry.wall + entry.apex.defense + hero.defense) *
+    (100 + entry.defensePercent);
+  return (force + guard) / 100;
+}
+
+export interface HeroShares {
+  readonly total: number;
+  readonly unit: number;
+}
+
+export function heroShares(frozen: PlayerState): HeroShares {
+  const share = (whole: number, without: number): number => ((whole - without) * 100) / whole;
+  const entry = entryOf(frozen, 1);
+  const bare = { ...entry, attackPercent: 0, defensePercent: 0 };
+  return {
+    total: share(strength(entry), strength(entryOf({ ...frozen, companion: null }, 1))),
+    unit: share(strength(bare), strength({ ...bare, hero: null })),
+  };
 }
 
 /** La même armée dans une autre lignée : seule l'unité APEX change. */
