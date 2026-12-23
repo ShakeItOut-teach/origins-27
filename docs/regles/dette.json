@@ -730,9 +730,9 @@
       "packages/client/src/ui/LegalPanel.tsx": 1,
       "packages/client/src/ui/LexiconSheet.tsx": 2,
       "packages/client/src/ui/LineFact.tsx": 6,
-      "packages/client/src/ui/LineIcon.css": 2,
+      "packages/client/src/ui/LineIcon.css": 1,
       "packages/client/src/ui/LineIcon.test.ts": 2,
-      "packages/client/src/ui/LineIcon.tsx": 51,
+      "packages/client/src/ui/LineIcon.tsx": 47,
       "packages/client/src/ui/LinkArrivalSheet.css": 1,
       "packages/client/src/ui/LinkArrivalSheet.tsx": 8,
       "packages/client/src/ui/LossNote.test.ts": 1,
@@ -1425,7 +1425,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 1532
+      "packages/client/src/theme/app.css": 1514
     }
   },
   "controles_a_construire": [

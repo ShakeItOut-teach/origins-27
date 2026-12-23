@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import type { Community, FeedbackResult } from "../game/community";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { LineIcon } from "./LineIcon";
+import "./FeedbackPanel.css";
 
 interface Props {
   readonly community: Community;
@@ -58,12 +60,12 @@ export function FeedbackPanel({ community, lang }: Props) {
       }}
     >
       <p className="sheet-role">{t("feedback.text")}</p>
-      <div className="stars" role="group" aria-label={t("feedback.rating")}>
+      <div className="feedback-stars" role="group" aria-label={t("feedback.rating")}>
         {RATINGS.map((value) => (
           <button
             key={value}
             type="button"
-            className={`star${rating !== null && value <= rating ? " is-on" : ""}`}
+            className={`glyph-button feedback-star${value <= (rating ?? 0) ? " is-on" : ""}`}
             aria-label={t("feedback.star").replace("{n}", String(value))}
             aria-pressed={rating === value}
             data-testid={`feedback-star-${String(value)}`}
@@ -71,7 +73,7 @@ export function FeedbackPanel({ community, lang }: Props) {
               setRating(rating === value ? null : value);
             }}
           >
-            ★
+            <LineIcon name="rating" filled={value <= (rating ?? 0)} />
           </button>
         ))}
       </div>

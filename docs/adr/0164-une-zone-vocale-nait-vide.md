@@ -1,7 +1,8 @@
 # ADR 0164 — Une zone vocale naît vide
 
 Date : 2026-12-23 · État : proposée (branche `petits-defauts`). Choix de Claude, pris pour
-corriger un défaut relevé en revue ; le propriétaire n'a rien demandé sur ce point.
+corriger un défaut relevé en revue ; le propriétaire n'a rien demandé sur ce point. Seules les
+étoiles de « Votre avis », plus bas, sont une décision du propriétaire.
 Précise la règle F-11 et l'ADR 0149 (point 6, les notes du moment).
 
 ## Contexte
@@ -52,10 +53,35 @@ L'attente du déménagement reçoit `Voice` de `main.tsx` au lieu de l'importer,
 de la Cellule reçoit ses pictogrammes : importé des deux côtés, il deviendrait un morceau à part
 du premier chargement et pèserait 250 octets de plus (F-15).
 
+## Les étoiles de « Votre avis »
+
+La note s'écrivait avec le caractère « ★ », interdit par G-03. Question posée au propriétaire le
+23/12/2026, mot pour mot :
+
+> « « Votre avis » : A, des étoiles dessinées, ou B, des chiffres de 1 à 5 ? Je conseille A. »
+
+Sa réponse, mot pour mot, dans une phrase qui répondait aussi à une autre question :
+
+> « Flagelle dessin A, et étoiles dessinées pour l'avis »
+
+Le reste est le choix de Claude :
+
+- **L'étoile d'une note a six branches** (`rating`, `ui/LineIcon.tsx`). Deux étoiles existent déjà et
+  disent autre chose : quatre branches pour une étoile de héros, cinq pour la puissance. Reprendre
+  l'une des deux donnerait deux sens au même dessin (G-04) ; deux autres
+  dessins, essayés à 24 px, trompaient aussi : cinq branches arrondies se confondaient avec la
+  puissance, huit branches avec le soleil du jour, dans l'en-tête.
+- **Une note choisie se voit sans la couleur** (G-57) : les étoiles sont pleines jusqu'à elle et au
+  trait après ; le rond de la note choisie se lève (G-07). Pleines, elles prennent l'accent, la couleur
+  de ce qui est choisi, et non plus l'or, celle de ce qui se gagne (G-59).
+- L'étoile mesure 24 px (G-05) dans un bouton rond de 48 px. Le nom dit à voix haute (« 4 sur 5 »),
+  le clavier et le second toucher qui retire la note ne changent pas.
+
 ## Conséquences
 
-- Rien ne change à l'œil.
+- Les zones vocales ne changent rien à l'œil.
 - Au cas 2, et pour l'objectif du tuto quand son repère est ouvert, un lecteur d'écran qui parcourt
   la page rencontre le texte deux fois, comme pour les alertes et la bande de l'attaque.
 - Essais : `ui/Voice.test.ts`, `ui/ScreenNotes.test.ts` et `ui/FeedbackPanel.test.ts` dessinent
-  chaque endroit corrigé ici et refusent une zone qui naît pleine.
+  chaque endroit corrigé ici et refusent une zone qui naît pleine. `ui/FeedbackPanel.test.ts` tient
+  aussi les étoiles, et `ui/LineIcon.test.ts` leurs trois dessins.

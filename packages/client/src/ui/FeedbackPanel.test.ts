@@ -1,5 +1,5 @@
 import type * as React from "react";
-import type { ReactElement, ReactNode } from "react";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { Community, FeedbackResult } from "../game/community";
@@ -7,6 +7,7 @@ import { mountLive } from "../game/liveHooks.fixture";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FeedbackPanel } from "./FeedbackPanel";
+import { LineIcon } from "./LineIcon";
 import { walk } from "./heldHooks.fixture";
 
 vi.mock("react", async (original) => {
@@ -17,6 +18,8 @@ vi.mock("react", async (original) => {
 interface Named {
   readonly "data-testid"?: string;
   readonly "aria-label"?: string;
+  readonly "aria-pressed"?: boolean;
+  readonly children?: ReactNode;
   readonly ref?: { current: unknown };
   readonly onClick?: () => void;
   readonly onChange?: (event: { readonly target: { readonly value: string } }) => void;
@@ -41,6 +44,18 @@ function panel(answer: FeedbackResult, lang: Lang = "fr") {
       const name = translate(lang, "feedback.star").replace("{n}", String(stars));
       named((props) => props["aria-label"] === name).onClick?.();
     },
+    notes: () =>
+      (walk(live.tree()) as ReactElement<Named>[])
+        .filter(({ props }) => props["data-testid"]?.startsWith("feedback-star-"))
+        .map(({ props }) => {
+          const icon = props.children as ReactElement<ComponentProps<typeof LineIcon>>;
+          return {
+            name: props["aria-label"],
+            pressed: props["aria-pressed"],
+            drawn: icon.type === LineIcon ? icon.props.name : null,
+            full: icon.props.filled,
+          };
+        }),
     write: (value: string) => {
       named((props) => props["data-testid"] === "feedback-text").onChange?.({ target: { value } });
     },
@@ -75,6 +90,29 @@ describe("donner son avis", () => {
       expect(written.html()).not.toMatch(off);
       expect(written.html()).not.toContain("feedback-missing");
     }
+  });
+
+  it("la note se dessine avec l'icône commune, jamais avec un caractère (G-03)", () => {
+    for (const lang of ["fr", "en"] as const) {
+      const notes = panel("done", lang).notes();
+      expect(notes).toHaveLength(5);
+      expect(panel("done", lang).html()).not.toMatch(/[★☆]/u);
+      for (const [index, note] of notes.entries()) {
+        expect(note).toMatchObject({ drawn: "rating", pressed: false, full: false });
+        expect(note.name).toBe(translate(lang, "feedback.star").replace("{n}", String(index + 1)));
+      }
+    }
+  });
+
+  it("une note choisie se voit sans la couleur : pleines jusqu'à elle, au trait après (G-57)", () => {
+    const press = panel("done");
+    press.rate(4);
+    expect(press.notes().map(({ full }) => full)).toEqual([true, true, true, true, false]);
+    expect(press.notes().map(({ pressed }) => pressed)).toEqual([false, false, false, true, false]);
+    press.rate(2);
+    expect(press.notes().map(({ full }) => full)).toEqual([true, true, false, false, false]);
+    press.rate(2);
+    expect(press.notes().some(({ full, pressed }) => full || pressed)).toBe(false);
   });
 
   it("l'avis envoyé : le focus va au merci (F-11), écrit une seule fois", async () => {

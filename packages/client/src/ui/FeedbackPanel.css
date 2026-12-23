@@ -1,0 +1,23 @@
+.feedback-stars {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.feedback-star {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--icon);
+}
+
+.feedback-star.is-on {
+  color: var(--accent);
+}
+
+.feedback-star[aria-pressed="true"] {
+  background: var(--raised);
+}
