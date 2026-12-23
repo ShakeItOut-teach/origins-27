@@ -45,11 +45,11 @@ version : celle-ci n'y touche pas.
 4. **Au tournoi, le héros du joueur remplace le compagnon.** C'est le héros d'attaque, sinon celui qui
    garde la cellule. Son unité vient de sa force et du niveau du Symbiosome
    (`TOURNAMENT.hero.perPowerTenth` et `perSymbiosomeLevel`), partagée selon son rôle.
-5. **Au tournoi, le plafond de 25 % compte aussi son unité.** Unité et bonus ensemble, le héros ne pèse
-   jamais plus de 25 % de la force de l'armée, APEX compris (`tournament-units.ts`). L'unité entre
-   d'abord ; s'il reste trop, c'est le bonus qui baisse, au tournoi seulement. Sans cela, le héros
-   dépassait la borne des tests chez tous les robots mesurés (25,5 % à 30,7 % en médiane) : le
-   compagnon n'avait qu'un petit bonus, le héros en a déjà un proche du plafond.
+5. **Au tournoi, le plafond de 25 % compte aussi son unité.** Les deux héros en place, bonus et unité
+   ensemble, ne pèsent jamais plus de 25 % de la force de l'armée, sans l'APEX, comme le propriétaire l'a
+   dit (ADR 0145 ; `tournament-units.ts`). L'unité entre d'abord ; s'il reste trop, c'est le bonus du
+   héros qui mène qui baisse, au tournoi seulement. Sans cela, les bonus étant déjà proches du plafond,
+   l'unité faisait dépasser les héros chez tous les robots mesurés.
 6. **La sauvegarde passe en version 35.** Un compagnon est retiré. Un apprivoisement en cours devient une
    chasse ordinaire : le groupe rentre, la bête vaincue rapporte ses protéines. Un Symbiosome déjà bâti
    garde son niveau ; une partie qui n'en avait pas reçoit le niveau 1 ; un chantier du premier niveau,

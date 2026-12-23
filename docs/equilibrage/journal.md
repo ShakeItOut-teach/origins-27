@@ -4992,7 +4992,8 @@ sa place au tournoi au héros du joueur, dans les mêmes bornes.
   briques). Son bonus reste à 2 % d'attaque par niveau au-delà du premier, dans la part des héros ;
 - `TOURNAMENT.hero` : `perGene` 900 et les formes disparaissent ; `perPowerTenth` 9 et les rôles (attaque
   60/40, défense 40/60, autres 50/50) les remplacent ; `perSymbiosomeLevel` reste à 100 ;
-- au tournoi, unité et bonus ensemble, le héros est tenu à 25 % de la force de l'armée.
+- au tournoi, bonus et unité ensemble, les deux héros en place sont tenus à 25 % de la force de l'armée,
+  sans l'APEX (ADR 0145).
 
 **Tout au rang 20** (monde des tests puis graines 1 à 8) :
 
@@ -5006,21 +5007,26 @@ sa place au tournoi au héros du joueur, dans les mêmes bornes.
 « Avant » est la dernière mesure de ce journal (trois sorties, 23/12/2026). La médiane du présent reste
 au jour 23. Un monde sur huit finit au jour 25, le plus que la borne permet.
 
-**Le héros au tournoi** (médiane des huit mondes, puis le plus bas et le plus haut) :
+**Les héros au tournoi** (médiane des huit mondes, puis le plus bas et le plus haut). « Bonus et unité »
+compte les deux héros en place, sans l'APEX : c'est la règle du propriétaire. Le premier plafond ne
+comptait que le héros d'attaque, APEX compris ; la relecture l'a fait corriger :
 
-| Mesure                          | Borne        | Sans le plafond      | Retenu               |
+| Mesure                          | Borne        | Premier plafond      | Retenu               |
 | ------------------------------- | ------------ | -------------------- | -------------------- |
 | Unité seule, grand pilleur      | 5 % ou plus  | 5,4 % (4,6 à 6,6)    | 5,4 % (4,6 à 6,6)    |
 | Unité seule, présent            | 5 % ou plus  | 7,2 % (6,0 à 8,0)    | 7,2 % (6,0 à 8,0)    |
-| Unité et bonus, grand pilleur   | 10 à 25 %    | 25,5 % (24,9 à 26,4) | 24,9 % (24,8 à 25,0) |
-| Unité et bonus, présent         | 10 à 25 %    | 26,1 % (24,9 à 26,6) | 24,9 % (24,8 à 25,0) |
-| Unité et bonus, joueur calme    | 25 % au plus | 30,7 % (29,7 à 33,6) | 24,8 % (24,8 à 24,9) |
-| Lignée qui gagne le plus, sur 8 | moins de 8   | 8 (présent)          | 7,3 et 7             |
-| Simulés battus par le présent   | 60 à 90 %    | 75 %                 | 79 %                 |
+| Bonus et unité, grand pilleur   | 10 à 25 %    | 28,2 % (28,0 à 28,5) | 24,9 % (24,8 à 25,0) |
+| Bonus et unité, présent         | 10 à 25 %    | 29,0 % (28,8 à 29,2) | 24,9 % (24,8 à 25,0) |
+| Bonus et unité, joueur calme    | 25 % au plus | 31,7 % (31,2 à 35,8) | 24,9 % (24,8 à 25,0) |
+| Lignée qui gagne le plus, sur 8 | moins de 8   | 7,3 et 7             | 7 et 7               |
+| Simulés battus par le présent   | 60 à 90 %    | 79 %                 | 79 %                 |
+
+La lignée est celle du grand pilleur puis du présent ; les simulés sont ceux du monde des tests. Le bonus
+d'attaque du héros baisse au tournoi de 246 à 224 % chez le grand pilleur, de 205 à 179 % chez le présent.
 
 **Écarté :** baisser la force de l'unité. À `perPowerTenth` 5, le grand pilleur passe sous 25 %, mais son
-unité tombe à 3,9 % et le joueur calme reste à 27,8 %. Aucune valeur ne tenait les deux bornes : les seuls
-bonus du héros pèsent déjà 19 à 21 %. Le partage 75/25 du compagnon laissait une lignée gagner toutes ses
+unité tombe à 3,9 % et le joueur calme reste à 27,8 % (mesuré avec le héros d'attaque seul, APEX compris).
+Aucune valeur ne tenait les deux bornes : les seuls bonus du héros pèsent déjà 19 à 21 %. Le partage 75/25 du compagnon laissait une lignée gagner toutes ses
 rencontres chez le grand pilleur.
 
 **À surveiller :** en fin de saison, les bonus des héros dépassent déjà leur plafond chez tous les robots

@@ -87,7 +87,7 @@
       "packages/bots/src/tally.test.ts": 1,
       "packages/bots/src/tally.ts": 6,
       "packages/bots/src/tournoi-mondes.test.ts": 8,
-      "packages/bots/src/tournoi.test.ts": 16,
+      "packages/bots/src/tournoi.test.ts": 14,
       "packages/client/public/sw.js": 17,
       "packages/client/src/addressBoot.test.ts": 5,
       "packages/client/src/addressBoot.ts": 40,

@@ -13,6 +13,19 @@ import type { OwnedHero, PlayerState } from "./types";
 const HERO = TOURNAMENT.hero;
 const SYMBIOSOME = BALANCE.apex.allBuildingsLevel;
 const NEW: OwnedHero = { level: 1, stars: 0, absorbed: 0 };
+const ARMY: Partial<PlayerState> = { troops: partyOf({ hunter: 10_000, guardian: 3000 }) };
+const ANY_OWNED = fc.record({
+  level: fc.integer({ min: 1, max: HEROES.maxLevel }),
+  stars: fc.integer({ min: 0, max: HEROES.maxStars }),
+  absorbed: fc.integer({ min: 0, max: 20_000 }),
+});
+const ANY_TROOPS = fc
+  .record({
+    hunter: fc.integer({ min: 0, max: 50_000 }),
+    guardian: fc.integer({ min: 0, max: 50_000 }),
+  })
+  .map((party) => partyOf(party));
+const IS_GUARD = (hero: HeroId): boolean => HEROES.heroes[hero].role === "defense";
 
 interface Team {
   readonly offense?: readonly [HeroId, OwnedHero];
@@ -33,17 +46,24 @@ function led({ offense, defense }: Team, more: Partial<PlayerState> = {}): Playe
   });
 }
 
-function strength(state: PlayerState, withUnit: boolean): number {
+function strength(state: PlayerState, withApex: boolean): number {
   const found = tournamentEntry(state);
   if (found === null) throw new Error("entrée attendue");
-  const hero = withUnit ? found.hero : null;
+  const { hero } = found;
+  const apex = withApex ? found.apex : { attack: 0, defense: 0 };
   const cells = (pick: "power" | "defense") =>
     TROOP_IDS.reduce((sum, id) => sum + found.troops[id] * BALANCE.troops[id][pick], 0);
   return (
-    (cells("power") + found.apex.attack + (hero?.attack ?? 0)) * (100 + found.attackPercent) +
-    (cells("defense") + found.wall + found.apex.defense + (hero?.defense ?? 0)) *
+    (cells("power") + apex.attack + (hero?.attack ?? 0)) * (100 + found.attackPercent) +
+    (cells("defense") + found.wall + apex.defense + (hero?.defense ?? 0)) *
       (100 + found.defensePercent)
   );
+}
+
+function heroesShare(state: PlayerState): number {
+  const none = { ...state, heroes: { ...state.heroes, offense: null, defense: null } };
+  const whole = strength(state, false);
+  return ((whole - strength(none, false)) * 100) / whole;
 }
 
 const total = (unit: TournamentUnit | null): number => (unit?.attack ?? 0) + (unit?.defense ?? 0);
@@ -57,7 +77,7 @@ describe("le héros du joueur comme unité du tournoi (ADR 0170)", () => {
   });
 
   it("sa force vient de la sienne et du Symbiosome, partagée selon son rôle", () => {
-    const state = led({ offense: ["heros-limule", NEW] });
+    const state = led({ offense: ["heros-limule", NEW] }, ARMY);
     const base =
       heroPower("heros-limule", NEW) * HERO.perPowerTenth + SYMBIOSOME * HERO.perSymbiosomeLevel;
     expect(heroUnit(state)).toEqual({
@@ -69,7 +89,7 @@ describe("le héros du joueur comme unité du tournoi (ADR 0170)", () => {
 
   it("grandit avec ses niveaux, ses étoiles et la maison des héros", () => {
     const at = (owned: OwnedHero, more: Partial<PlayerState> = {}) =>
-      total(heroUnit(led({ offense: ["heros-limule", owned] }, more)));
+      total(heroUnit(led({ offense: ["heros-limule", owned] }, { ...ARMY, ...more })));
     expect(at({ ...NEW, level: 5 })).toBeGreaterThan(at(NEW));
     expect(at({ ...NEW, stars: 2 })).toBeGreaterThan(at(NEW));
     const { organelles } = apexPlayer();
@@ -86,39 +106,53 @@ describe("le héros du joueur comme unité du tournoi (ADR 0170)", () => {
   });
 
   it("il reste plus petit que l'APEX, quel que soit le héros et sa force", () => {
-    const owned = fc.record({
-      level: fc.integer({ min: 1, max: HEROES.maxLevel }),
-      stars: fc.integer({ min: 0, max: HEROES.maxStars }),
-      absorbed: fc.integer({ min: 0, max: 20_000 }),
-    });
     fc.assert(
-      fc.property(fc.constantFrom(...HERO_IDS), owned, (hero, mine) => {
-        const slot = HEROES.heroes[hero].role === "defense" ? "defense" : "offense";
-        const state = led({ [slot]: [hero, mine] });
+      fc.property(fc.constantFrom(...HERO_IDS), ANY_OWNED, (hero, mine) => {
+        const slot = IS_GUARD(hero) ? "defense" : "offense";
+        const state = led({ [slot]: [hero, mine] }, ARMY);
         expect(total(heroUnit(state))).toBeGreaterThan(0);
         expect(total(heroUnit(state))).toBeLessThan(total(apexUnit(state)));
       }),
     );
   });
 
-  it("unité et bonus ensemble, il ne dépasse jamais 25 % de l'armée (ADR 0145)", () => {
-    const owned = fc.record({
-      level: fc.integer({ min: 1, max: HEROES.maxLevel }),
-      stars: fc.integer({ min: 0, max: HEROES.maxStars }),
-      absorbed: fc.integer({ min: 0, max: 20_000 }),
-    });
-    const hunters = fc.integer({ min: 0, max: 50_000 });
+  it("unité et bonus ensemble, un héros seul ne dépasse jamais 25 % de l'armée, sans l'APEX (ADR 0145)", () => {
     fc.assert(
-      fc.property(fc.constantFrom(...HERO_IDS), owned, hunters, (hero, mine, hunter) => {
-        const slot = HEROES.heroes[hero].role === "defense" ? "defense" : "offense";
-        const state = led({ [slot]: [hero, mine] }, { troops: partyOf({ hunter, guardian: 30 }) });
-        const alone = { ...state, heroes: { ...state.heroes, [slot]: null } };
-        const whole = strength(state, true);
-        const share = ((whole - strength(alone, false)) * 100) / whole;
+      fc.property(fc.constantFrom(...HERO_IDS), ANY_OWNED, ANY_TROOPS, (hero, mine, troops) => {
+        const slot = IS_GUARD(hero) ? "defense" : "offense";
+        const share = heroesShare(led({ [slot]: [hero, mine] }, { troops }));
         expect(share).toBeLessThanOrEqual(HEROES.maxArmySharePercent);
         expect(share).toBeGreaterThan(0);
       }),
     );
+  });
+
+  it("les deux héros placés ensemble ne dépassent jamais 25 % de l'armée, sans l'APEX", () => {
+    const leader = fc.constantFrom(...HERO_IDS.filter((hero) => !IS_GUARD(hero)));
+    const guard = fc.constantFrom(...HERO_IDS.filter(IS_GUARD));
+    fc.assert(
+      fc.property(
+        fc.tuple(leader, ANY_OWNED),
+        fc.tuple(guard, ANY_OWNED),
+        ANY_TROOPS,
+        (offense, defense, troops) => {
+          const share = heroesShare(led({ offense, defense }, { troops }));
+          expect(share).toBeLessThanOrEqual(HEROES.maxArmySharePercent);
+          expect(share).toBeGreaterThan(0);
+        },
+      ),
+    );
+  });
+
+  it("un APEX sans aucune cellule fille garde une entrée aux nombres finis", () => {
+    const { organelles } = apexPlayer();
+    const bare = { troops: partyOf(), organelles: { ...organelles, wall: 0 } };
+    for (const hero of ["heros-limule", "heros-ammonite"] as const) {
+      const slot = IS_GUARD(hero) ? "defense" : "offense";
+      const found = tournamentEntry(led({ [slot]: [hero, NEW] }, bare));
+      const numbers = [found?.attackPercent, found?.defensePercent, found?.hero?.attack];
+      expect(numbers.every(Number.isFinite)).toBe(true);
+    }
   });
 
   it("un héros plus fort n'affaiblit pas l'armée, à l'arrondi du pour cent près", () => {
@@ -138,8 +172,8 @@ describe("le héros du joueur comme unité du tournoi (ADR 0170)", () => {
   });
 
   it("garde ses bonus : l'entrée a plus d'attaque avec un héros d'attaque", () => {
-    const without = tournamentEntry(led({}));
-    const withHero = tournamentEntry(led({ offense: ["heros-limule", NEW] }));
+    const without = tournamentEntry(led({}, ARMY));
+    const withHero = tournamentEntry(led({ offense: ["heros-limule", NEW] }, ARMY));
     expect(withHero?.attackPercent ?? 0).toBeGreaterThan(without?.attackPercent ?? 0);
   });
 });

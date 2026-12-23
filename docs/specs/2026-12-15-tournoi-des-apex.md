@@ -225,7 +225,7 @@ apex.defense = floor(base × lignée.defensePercent / 100)
 
 ```
 base         = force du héros × hero.perPowerTenth + niveau du Symbiosome × hero.perSymbiosomeLevel
-base         = au plus hero.maxApexPercent % de l'unité APEX, et 25 % de l'armée
+base         = au plus hero.maxApexPercent % de l'unité APEX, et ce que laissent les 25 % des héros
 hero.attack  = floor(base × rôle.attackPercent / 100)
 hero.defense = floor(base × rôle.defensePercent / 100)
 ```
@@ -234,8 +234,9 @@ hero.defense = floor(base × rôle.defensePercent / 100)
   dévorées) et le Symbiosome qui l'accueille.
 - **Choix de Claude :** son rôle règle le partage, 60/40 pour un héros d'attaque, 40/60 en défense,
   moitié-moitié pour les autres.
-- **Jamais plus de 25 % de l'armée, unité et bonus ensemble** (ADR 0170) : l'unité entre d'abord, puis le
-  bonus qui tient encore sous ce plafond (`tournamentLead`, `packages/core/src/tournament-units.ts`).
+- **Les deux héros en place, jamais plus de 25 % de l'armée, sans l'APEX** (ADR 0145, ADR 0170) : bonus
+  et unité comptés ensemble. L'unité entre d'abord, puis le bonus du héros qui mène, tant qu'il tient
+  encore sous ce plafond (`tournamentLead`, `packages/core/src/tournament-units.ts`).
 - Pas de héros placé : pas d'unité ni de bonus. Comme l'APEX, le héros ne meurt pas et ne compte pas
   dans les troupes restantes.
 

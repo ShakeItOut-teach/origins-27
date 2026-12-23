@@ -99,13 +99,17 @@ export interface HeroShares {
   readonly unit: number;
 }
 
+function withoutApex(entry: TournamentEntry): TournamentEntry {
+  return { ...entry, apex: { attack: 0, defense: 0 } };
+}
+
 export function heroShares(frozen: PlayerState): HeroShares {
   const share = (whole: number, without: number): number => ((whole - without) * 100) / whole;
   const entry = entryOf(frozen, 1);
-  const alone = { ...frozen, heroes: { ...frozen.heroes, offense: null } };
+  const alone = { ...frozen, heroes: { ...frozen.heroes, offense: null, defense: null } };
   const bare = { ...entry, attackPercent: 0, defensePercent: 0 };
   return {
-    total: share(strength(entry), strength({ ...entryOf(alone, 1), hero: null })),
+    total: share(strength(withoutApex(entry)), strength(withoutApex(entryOf(alone, 1)))),
     unit: share(strength(bare), strength({ ...bare, hero: null })),
   };
 }

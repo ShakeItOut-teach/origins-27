@@ -70,8 +70,6 @@ describe("le tournoi des APEX joué par les robots (BP-05)", () => {
   });
 
   it("le héros pèse sans tout écraser : entre 10 et 25 % de la force d'un APEX actif", () => {
-    // « un peu comme le chien de compagnie de l'homme, il ajoute des dégats des stats et des
-    // bonus » : son unité et ses bonus, comptés en retirant le héros d'attaque.
     for (const { frozen } of [raider, present]) {
       const shares = heroShares(frozen);
       expect(shares.total).toBeGreaterThanOrEqual(10);
