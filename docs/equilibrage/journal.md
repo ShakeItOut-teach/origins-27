@@ -4854,7 +4854,7 @@ qu'un monde au jour 25. Le trajet du héros, la récolte automatique et la part 
 
 À 600, la médiane du grand pilleur est sous 5 % : 700 est gardé. À 700 elle y est encore, entre 4,43
 et 4,99 % selon le monde ; seul le monde des tests passe (5,15 %). `mondes/equilibre.test.ts` vérifie
-les trois autres lignes. Celle du grand pilleur reste à décider.
+les quatre lignes aux mêmes seuils : il échoue donc sur celle-ci, et la suite est à décider.
 
 **La première session :** le robot note le rang du Noyau quand son chantier part, et non plus quand il
 entre dans la file ; il reçoit aussi les récompenses des tutos de l'équipe et de la file. Sans récolte,

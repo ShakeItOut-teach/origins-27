@@ -56,12 +56,14 @@ describe("l'équilibre en médiane sur les huit mondes (ADR 0145)", () => {
     }
   });
 
-  it("la part du héros en médiane sur les huit mondes : de 10 à 25 % en tout, et son unité à 5 % ou plus chez le présent", () => {
-    expect(median(seasons.map(({ present }) => present.hero.unit))).toBeGreaterThanOrEqual(5);
+  it("la part du héros en médiane sur les huit mondes : unité à 5 % ou plus, total de 10 à 25 %", () => {
     for (const pick of ["raider", "present"] as const) {
       const total = median(seasons.map((season) => season[pick].hero.total));
-      expect(total, pick).toBeGreaterThanOrEqual(10);
-      expect(total, pick).toBeLessThanOrEqual(25);
+      expect
+        .soft(median(seasons.map((season) => season[pick].hero.unit)), pick)
+        .toBeGreaterThanOrEqual(5);
+      expect.soft(total, pick).toBeGreaterThanOrEqual(10);
+      expect.soft(total, pick).toBeLessThanOrEqual(25);
     }
   });
 

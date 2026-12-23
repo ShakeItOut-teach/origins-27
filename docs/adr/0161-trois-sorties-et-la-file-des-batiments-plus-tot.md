@@ -186,8 +186,8 @@ La force du héros n'était vérifiée que dans un monde. Elle l'est maintenant 
 gène : 5,45 % puis 5,95 % chez le présent, 4,18 % puis 4,57 % chez le grand pilleur. Sa part totale
 reste entre 10 et 25 % dans les deux cas. À 600, la médiane du grand pilleur passe sous 5 % : 700 est
 donc gardé. **Reste ouvert :** à 700 elle y est encore. Seul le monde des tests (5,15 %) tient la borne
-de 5 % pour lui. Monter encore la force du héros, ou accepter moins chez lui, est un choix
-d'équilibrage à faire.
+de 5 % pour lui. Le test des huit mondes garde le même seuil et échoue sur ce point : monter
+encore la force du héros, ou accepter moins chez lui, est un choix d'équilibrage à faire.
 
 ### Ce que ça donne
 
