@@ -2,6 +2,8 @@
 export const frUpdates = {
   "menu.updates": "Nouveautés",
   "gesture.updatesOpen": "Nouveautés ouvertes",
+  "update.clearTabs":
+    "Chaque onglet du bas porte le nom de ce qu’il contient\u00A0: les classements sont dans Saison, les évolutions dans Évoluer. Vos coffres et vos héros s’ouvrent depuis l’organite {organelle}, dans votre cellule.",
   "update.apexLand":
     "Prendre pied sur la terre ferme ne donne plus de coffre. Sur la terre ferme, les événements qui vous touchent rapportent bien plus, sous un nom de terre : éruption volcanique, prairie en fleur, grand prédateur, nuée de cendres. Chaque organite y gagne aussi un niveau de plus.",
   "update.genesGrid":
