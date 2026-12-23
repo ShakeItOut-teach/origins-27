@@ -20,6 +20,10 @@ export function choose(tree: TreeName, id: string): void {
   chosen.set(tree, id);
 }
 
+export function forget(tree: TreeName): void {
+  chosen.delete(tree);
+}
+
 /** Le médaillon touché dans cet arbre, retenu d'une visite de la rubrique à l'autre. */
 export function useTreeChoice(tree: TreeName): [string | null, (id: string) => void] {
   const [touched, setTouched] = useState(() => chosenIn(tree));

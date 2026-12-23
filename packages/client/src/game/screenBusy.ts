@@ -54,3 +54,14 @@ export type AnnouncePhase = "idle" | "due" | "shown";
 export function nextPhase(phase: AnnouncePhase, busy: boolean): AnnouncePhase {
   return phase === "due" && !busy ? "shown" : phase;
 }
+
+export function useAnnounce(
+  first: AnnouncePhase,
+): readonly [AnnouncePhase, (phase: AnnouncePhase) => void] {
+  const [phase, setPhase] = useState<AnnouncePhase>(first);
+  const busy = useScreenBusy(phase === "due");
+  useEffect(() => {
+    setPhase((now) => nextPhase(now, busy));
+  }, [busy, phase]);
+  return [phase, setPhase];
+}

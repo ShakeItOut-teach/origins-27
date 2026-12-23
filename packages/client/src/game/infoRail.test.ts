@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { closesRail, hidesTarget, overlaps, staysOpen, toggleRail, wakeRail } from "./infoRail";
+import {
+  closesRail,
+  hidesReading,
+  hidesTarget,
+  overlaps,
+  staysOpen,
+  toggleRail,
+  wakeRail,
+} from "./infoRail";
 
 describe("le contenu d'un repère ne cache pas ce que montre un tuto", () => {
   const pop = { top: 100, left: 60, width: 280, height: 120 };
@@ -113,5 +121,18 @@ describe("ce qui referme la bulle d'un repère", () => {
   it("Échap, pas une autre touche", () => {
     expect(closesRail({ kind: "key", key: "Escape" })).toBe(true);
     expect(closesRail({ kind: "key", key: "Enter" })).toBe(false);
+  });
+});
+
+describe("un repère ouvert de lui-même ne cache pas une consigne à lire (ADR 0162)", () => {
+  const pop = { top: 100, left: 620, width: 340, height: 100 };
+
+  it("il se referme s'il recouvre la consigne, même loin de l'élément montré", () => {
+    expect(hidesReading(pop, { top: 109, left: 410, width: 420, height: 63 })).toBe(true);
+    expect(hidesReading(pop, { top: 300, left: 410, width: 420, height: 63 })).toBe(false);
+  });
+
+  it("aucune consigne dans la page : rien ne change", () => {
+    expect(hidesReading(pop, null)).toBe(false);
   });
 });

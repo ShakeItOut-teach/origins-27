@@ -17,14 +17,11 @@
   background: var(--panel);
 }
 
-/*
- * Posée dans la page : la grille des gènes reste entière à l'écran, et seul le bouton qui prend
- * la ligne reste collé en bas (ADR 0112).
- */
 .tree-detail.is-still {
   position: static;
   max-height: none;
   overflow: visible;
+  background: none;
 }
 
 .tree-detail p {

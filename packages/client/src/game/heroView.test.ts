@@ -3,7 +3,6 @@ import type { PlayerState } from "@o27/core";
 import { BALANCE, HERO_IDS, HERO_RARITIES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
-  bonusText,
   chancePercent,
   collectionCount,
   collectionShelves,
@@ -11,6 +10,7 @@ import {
   heroMedalImage,
   preyFor,
 } from "./heroView";
+import { bonusText } from "./statFacts";
 import { placeBonusFact, slotBonusFact } from "./heroFacts";
 
 describe("l'onglet Héros range et écrit, sans calculer (ADR 0139)", () => {

@@ -166,6 +166,8 @@ export const GESTURES = [
   "tournamentSeen",
   "tournamentMeeting",
   "geneGrid",
+  "genesOpen",
+  "genesOpenGo",
   "geneRowConfirm",
   "geneTraitsSwap",
   "rubTeam",

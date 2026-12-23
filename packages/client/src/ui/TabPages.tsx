@@ -182,6 +182,7 @@ function Research(props: Props & { readonly part: ResearchPart }) {
       lang={props.lang}
       part={props.part}
       families={isVisible("genome", props.state.tier)}
+      community={props.community}
       onOrder={(order) => {
         props.onOrder(order);
       }}

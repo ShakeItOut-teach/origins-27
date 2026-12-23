@@ -101,6 +101,7 @@ describe("une page d'onglet commence par son contenu", () => {
         lang: "fr",
         part: "cell",
         families: false,
+        community: null,
         onOrder: () => undefined,
         onOpenStore: () => undefined,
       }),

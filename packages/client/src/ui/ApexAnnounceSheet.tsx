@@ -3,7 +3,7 @@ import { apexFigureSrc } from "../game/apexFigure";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { Dialog } from "./Dialog";
-import { GlyphClose } from "./GlyphClose";
+import { NoteHead } from "./NoteHead";
 import "./ApexAnnounce.css";
 
 interface Props {
@@ -30,10 +30,9 @@ export function ApexAnnounceSheet({ lang, lineage, onClose }: Props) {
     >
       {(titleId, textId) => (
         <>
-          <div className="apex-announce-head">
+          <NoteHead closeLabel={t("action.close")} onClose={onClose}>
             <h2 id={titleId}>{t("genes.apex.title")}</h2>
-            <GlyphClose label={t("action.close")} onClose={onClose} />
-          </div>
+          </NoteHead>
           <p id={textId}>{t("genes.apex.text")}</p>
           {/* La gravure de la lignée (ADR 0065) : son nom la décrit juste dessous. */}
           <img className="fossil-figure" src={apexFigureSrc(lineage)} alt="" />

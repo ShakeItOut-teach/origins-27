@@ -57,7 +57,6 @@ const LIMITS = {
   // L'écran de fermeture redemande le podium tant qu'il se compte (spécification fin de
   // saison, partie 4.3, point 8) : une fois toutes les quelques secondes suffit.
   podium: { max: 30, windowSeconds: MINUTE },
-  // La part des espèces par mutation (QV-18) : lue quand le choix d'une mutation s'ouvre.
   mutations: { max: 30, windowSeconds: MINUTE },
   // Les notifications (QV-20) : lire la clé, s'abonner, changer ses sortes, se désabonner.
   notifications: { max: 30, windowSeconds: MINUTE },
