@@ -89,12 +89,6 @@ export const enTroops = {
   "organelle.receptor.name": "Receptors",
   "organelle.receptor.role":
     "They sense your neighbours and house your probes. The higher they are, the more spying reveals, and the better they foil spies.",
-  "action.release": "Release",
-  "label.strength": "Strength",
-  "label.weak": "Weakness",
-  "label.genesShared": "{n} / {total} genes shared",
-  "state.grown": "It has reached its adult form.",
-  "state.shareNeedsGene": "you need a gene of this family",
 
   "troop.rotifer.name": "Devourer",
   "troop.rotifer.role": "Level 3. Hits nine times harder than a level 1 cell.",

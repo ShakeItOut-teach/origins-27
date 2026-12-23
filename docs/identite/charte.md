@@ -490,7 +490,7 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
 | En-tête et pastilles                  | `packages/client/src/ui/Counters.tsx`, `ui/SeasonDay.tsx`                                                                                                |
 | Barre des onglets et portes de Plus   | `packages/client/src/ui/TabBar.tsx`, `ui/MoreDoors.tsx`, `game/tabs.ts`                                                                                  |
 | Figures gravées des pages             | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)                                                                |
-| Dessin de la cellule dans le jeu      | `packages/client/src/cell/draw.ts`, sur la lame par `ui/CellLive.tsx` (ADR 0151) ; `cell/oceanLife.ts`                                                   |
+| Dessin de la cellule dans le jeu      | `packages/client/src/cell/draw.ts`, sur la lame par `ui/CellLive.tsx` (ADR 0151)                                                                         |
 | Dessin des cartes dans le jeu         | `packages/client/src/ui/OceanCut.tsx`, `ui/CutLame.tsx`, réglés par les `game/cut*.ts` (ADR 0143)                                                        |
 | Teintes de la planche noire (PixiJS)  | `packages/client/src/cell/plate.ts`                                                                                                                      |
 | Pictogrammes des organites            | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                                                                            |

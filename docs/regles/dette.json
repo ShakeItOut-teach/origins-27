@@ -8,7 +8,6 @@
       "packages/bots/src/simulate.ts › simulate": 65,
       "packages/client/src/App.tsx › App": 41,
       "packages/client/src/cell/draw.ts › drawScene": 56,
-      "packages/client/src/cell/oceanLife.ts › drawPredator": 4,
       "packages/client/src/ui/AccountSheet.tsx › AccountSheet": 1,
       "packages/client/src/ui/RivalsView.tsx › RivalSheet": 32,
       "packages/core/src/apply.ts › execute": 23,
@@ -30,7 +29,6 @@
       "packages/bots/src/simulate.ts › simulate": 132,
       "packages/client/src/App.tsx › App": 364,
       "packages/client/src/cell/draw.ts › drawScene": 382,
-      "packages/client/src/cell/oceanLife.ts › drawPredator": 29,
       "packages/client/src/game/store.ts › createStore": 49,
       "packages/client/src/ui/RivalsView.tsx › RivalSheet": 61,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 42,
@@ -42,8 +40,7 @@
     "C-03/parametres": {
       "packages/client/src/cell/draw.ts › drawScene": 4,
       "packages/client/src/cell/draw.ts › ellipse": 1,
-      "packages/client/src/cell/draw.ts › mitochondrion": 1,
-      "packages/client/src/cell/oceanLife.ts › drawPredator": 3
+      "packages/client/src/cell/draw.ts › mitochondrion": 1
     },
     "C-03/profondeur": {
       "packages/bots/src/simulate.ts › simulate": 2
@@ -101,7 +98,6 @@
       "packages/client/src/cell/core.ts": 36,
       "packages/client/src/cell/draw.ts": 49,
       "packages/client/src/cell/engrave.ts": 9,
-      "packages/client/src/cell/oceanLife.ts": 21,
       "packages/client/src/cell/pixiHost.ts": 20,
       "packages/client/src/cell/plate.ts": 15,
       "packages/client/src/cell/scene.ts": 1,
@@ -303,7 +299,7 @@
       "packages/client/src/game/nucleusMenu.ts": 38,
       "packages/client/src/game/orderQueue.ts": 11,
       "packages/client/src/game/organelle-needs.test.ts": 3,
-      "packages/client/src/game/organelle-needs.ts": 19,
+      "packages/client/src/game/organelle-needs.ts": 15,
       "packages/client/src/game/organelleOpener.ts": 6,
       "packages/client/src/game/pageFrame.ts": 9,
       "packages/client/src/game/pageVisibility.test.ts": 4,
@@ -672,7 +668,7 @@
       "packages/client/src/ui/HelpButton.css": 2,
       "packages/client/src/ui/HelpButton.tsx": 5,
       "packages/client/src/ui/HelpFold.css": 6,
-      "packages/client/src/ui/HelpFold.tsx": 8,
+      "packages/client/src/ui/HelpFold.tsx": 7,
       "packages/client/src/ui/HelpSheet.css": 5,
       "packages/client/src/ui/HelpSheet.test.ts": 3,
       "packages/client/src/ui/HelpSheet.tsx": 9,
@@ -720,7 +716,7 @@
       "packages/client/src/ui/MigrateSheet.tsx": 5,
       "packages/client/src/ui/MissingBuildings.css": 14,
       "packages/client/src/ui/MissingBuildings.test.ts": 5,
-      "packages/client/src/ui/MissingBuildings.tsx": 19,
+      "packages/client/src/ui/MissingBuildings.tsx": 18,
       "packages/client/src/ui/MissingHint.test.ts": 1,
       "packages/client/src/ui/MissingHint.tsx": 11,
       "packages/client/src/ui/MomentNote.css": 1,

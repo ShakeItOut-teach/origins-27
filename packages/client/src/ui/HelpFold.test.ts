@@ -5,15 +5,15 @@ import { afterEach, describe, expect, it } from "vitest";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { HelpFoldButton } from "./HelpFold";
 
-const props = (open: boolean, lang: "fr" | "en" = "fr") => ({
-  lang,
+const props = (open: boolean) => ({
+  lang: "fr" as const,
   open,
   onToggle: () => undefined,
   id: "aide",
   gesture: "foldHelpCell" as const,
+  label: "Ce que fait le Centrosome",
 });
-const html = (open: boolean, lang: "fr" | "en" = "fr") =>
-  renderToStaticMarkup(createElement(HelpFoldButton, props(open, lang)));
+const html = (open: boolean) => renderToStaticMarkup(createElement(HelpFoldButton, props(open)));
 
 function firstButton(node: ReactNode): { onClick: () => void } | null {
   if (Array.isArray(node)) {
@@ -46,16 +46,12 @@ describe("une aide repliée derrière un « ? »", () => {
   it("fermée : un bouton « ? » qui dit ce qu'il ouvre", () => {
     const markup = html(false);
     expect(markup).toMatch(/<button[^>]*aria-expanded="false"/);
-    expect(markup).toContain('aria-label="Comment ça marche ?"');
+    expect(markup).toContain('aria-label="Ce que fait le Centrosome"');
     expect(markup).toContain('aria-controls="aide"');
   });
 
   it("ouverte, le bouton le dit", () => {
     expect(html(true)).toMatch(/aria-expanded="true"/);
-  });
-
-  it("se dit en anglais", () => {
-    expect(html(false, "en")).toContain('aria-label="How does it work?"');
   });
 
   it("un toucher sur le « ? » prévient la page, qui ouvre ou referme l'aide", () => {

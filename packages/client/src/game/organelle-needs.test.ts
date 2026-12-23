@@ -94,14 +94,14 @@ describe("le refus en morceaux, chaque bâtiment un lien (ADR 0104)", () => {
 });
 
 describe("un bâtiment du refus touché est compté (règle C-17)", () => {
-  it("ferme ce qui est ouvert, puis ouvre la fiche, et compte `missingBuildingLink`", () => {
+  it("ouvre la fiche, et compte `missingBuildingLink`", () => {
     const shelf = memory();
     countGesturesOn(shelf);
     const steps: string[] = [];
     const open = (id: OrganelleId) => steps.push(`open:${id}`);
-    followNeed("plasmid", open, () => steps.push("leave"));
+    followNeed("plasmid", open);
     followNeed("wall", open);
-    expect(steps).toEqual(["leave", "open:plasmid", "open:wall"]);
+    expect(steps).toEqual(["open:plasmid", "open:wall"]);
     expect(pendingGestures(shelf)).toEqual({ missingBuildingLink: 2 });
   });
 });

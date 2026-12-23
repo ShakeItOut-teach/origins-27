@@ -155,7 +155,6 @@ export const frCell = {
   "research.title.cell": "Évolutions de la cellule",
   "research.title.troops": "Recherche militaire",
   "research.title.genes": "Vos gènes",
-  "research.helpFold": "Comment ça marche ?",
   "research.helpFoldMark": "?",
   "research.cell.text":
     "Le niveau du {o:plasmid} fixe jusqu’où chaque évolution peut aller. Une seule évolution s’exprime à la fois.",
