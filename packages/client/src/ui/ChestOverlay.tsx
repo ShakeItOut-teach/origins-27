@@ -49,9 +49,10 @@ export function ChestOverlay(props: Props) {
   const main = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const done = loot !== null || refused;
+  const more = loot !== null && waiting > 0;
   useEffect(() => {
     if (done) main.current?.focus();
-  }, [done]);
+  }, [done, more]);
   const leave = (then: () => void) => (): void => {
     if (loot !== null) sendHome(loot, list.current);
     then();
@@ -109,7 +110,7 @@ export function ChestOverlay(props: Props) {
       {done && (
         <ChestActs
           lang={lang}
-          waiting={refused ? 0 : waiting}
+          waiting={more ? waiting : 0}
           main={main}
           onNext={leave(props.onNext)}
           onClose={close.onClose}

@@ -132,6 +132,13 @@ describe("le champignon est une fenêtre du jeu (F-12, G-17, ADR 0166)", () => {
     expect(focused).toEqual(["chest-close"]);
   });
 
+  it("le bouton principal s'en va : le focus passe à celui qui reste", () => {
+    const { open } = start();
+    open(2);
+    open(0);
+    expect(focused).toEqual(["chest-next", "chest-close"]);
+  });
+
   it("fermé après l'ouverture, d'où que ce soit, le butin s'envole", () => {
     const flown: string[] = [];
     const stop = onLootHome((launches) => flown.push(...launches.map(({ kind }) => kind)));
