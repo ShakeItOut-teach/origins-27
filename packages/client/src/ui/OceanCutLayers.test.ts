@@ -1,15 +1,11 @@
-import { createPlayer, DAY_MS } from "@o27/core";
-import type { PlayerState } from "@o27/core";
-import { createElement } from "react";
 import type { ReactElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { cutScene } from "../game/cutScene";
 import { SHOW_ALL } from "../game/mapFilter";
 import type * as MapFocus from "../game/mapFocus";
 import { declared } from "../game/sheetRules";
 import { AutoHarvestButton } from "./AutoHarvestButton";
-import { OceanCut } from "./OceanCut";
+import { cut, state } from "./oceanCut.fixture";
 
 const asked = vi.hoisted((): { spot: { x: number; y: number } | null } => ({ spot: null }));
 
@@ -22,13 +18,7 @@ vi.mock("../game/mapFocus", async (original) => ({
   },
 }));
 
-const SEASON = 1_800_000_000_000;
-const noop = (): void => undefined;
 const SHOW = { prey: true, world: true, predators: true };
-const state: PlayerState = {
-  ...createPlayer(7, SEASON, SEASON + 5 * DAY_MS, { worldSeed: 27, slot: 4 }),
-  tier: 9,
-};
 
 const disk = (
   globalThis as unknown as {
@@ -80,35 +70,20 @@ function pageLayer(html: string, testId: string): number | null {
   throw new Error(`${testId} n'est pas à l'écran`);
 }
 
-const cut = (hidden = false): string =>
-  renderToStaticMarkup(
-    createElement(OceanCut, {
-      hidden,
-      state,
-      lang: "fr",
-      showPrey: true,
-      showWorld: true,
-      showPredators: true,
-      onOrder: () => true,
-      onOpenStore: noop,
-      onHome: noop,
-    }),
-  );
-
 function cutOnRival(): string {
   const target = cutScene(state, SHOW, SHOW_ALL).placed.find(
     (placed) => placed.target.kind === "rival",
   )?.target;
   if (target?.kind !== "rival") throw new Error("aucun rival sur la coupe");
   asked.spot = { x: target.rival.x, y: target.rival.y };
-  return cut();
+  return cut(true);
 }
 
 const tabsLayer = layerOf(["tabbar"]) ?? Number.NaN;
 
 describe("une fiche ouverte depuis la Carte passe devant les onglets", () => {
   it("la carte reste sous les onglets : on change d'onglet de partout", () => {
-    expect(pageLayer(cut(), "map-home")).toBeLessThan(tabsLayer);
+    expect(pageLayer(cut(true), "map-home")).toBeLessThan(tabsLayer);
   });
 
   it("la fiche d'un rival, son bouton d'envoi et le voile qui la ferme sont devant", () => {
