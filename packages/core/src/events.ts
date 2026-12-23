@@ -154,7 +154,7 @@ export function findEvent(worldSeed: number, id: string, at: number): ZoneEvent 
   const match = EVENT_ID.exec(id);
   if (match === null) return null;
   const event = epochEvent(worldSeed, Number(match[1]), Number(match[2]), Number(match[3]));
-  return event !== null && event.startsAt <= at && at < event.endsAt ? event : null;
+  return event?.id === id && event.startsAt <= at && at < event.endsAt ? event : null;
 }
 
 /** Vrai si la case est dans le rayon de l'événement. */

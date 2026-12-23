@@ -97,9 +97,8 @@ describe("le héros et la Paroi dans le rapport d'une défense (ADR 0146)", () =
     expect(withHero.total).toBe(cells + lines);
   });
 
-  it("un héros qui n'apporte rien à l'attaque n'est pas nommé à l'offensive", () => {
+  it("un héros qui n'apporte rien à l'attaque est nommé, à 0 %", () => {
     const base = defender(4, false);
-    // Un héros de mouvement à l'offensive raccourcit les trajets, sans rien ajouter à l'attaque.
     const moving: PlayerState = {
       ...base,
       heroes: {
@@ -108,7 +107,10 @@ describe("le héros et la Paroi dans le rapport d'une défense (ADR 0146)", () =
         offense: "heros-ichtyosaure",
       },
     };
-    expect(heroSide(moving, "offense")).toEqual({});
+    expect(heroSide(moving, "offense")).toEqual({
+      hero: { hero: "heros-ichtyosaure", level: 3, stars: 1, percent: 0 },
+    });
+    expect(heroSide(moving, "defense")).toEqual({});
   });
 
   it("l'issue ne dépend que des forces : le rapport le dit sans hasard", () => {

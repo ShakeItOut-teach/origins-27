@@ -6,6 +6,10 @@ lot sur `main`).
 S'appuie sur la charte v3 (ADR 0138). Change la façon dont l'onglet Récits montre un rapport de
 combat (le contenu du rapport ne change pas). Ajoute à la charte une
 durée (`--dur-story`), trois tailles permises à G-05 et une ligne au tableau « où vit quoi ».
+**Remplacée en partie par l'ADR 0168** (demande du propriétaire du 23/12/2026) : les décisions 2, 4
+et 6, les tailles de la décision 7 et le geste `storyEnd` de la décision 8. Un combat ne se raconte
+plus en images : il se lit en un rapport. La liste (décision 1) et la suite (décision 5) restent ;
+la règle « rien n'est inventé » (décision 3) aussi, portée par d'autres fichiers.
 
 ## Contexte
 

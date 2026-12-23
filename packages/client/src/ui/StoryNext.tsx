@@ -19,15 +19,9 @@ interface Props extends StoryActions {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly report: Report;
-  /** Ferme le récit : chaque geste qui mène ailleurs le ferme d'abord. */
   readonly onClose: () => void;
 }
 
-/**
- * Ce qu'on peut faire après un récit (lot 2 du confort de jeu, ADR 0082) : refaire le même
- * envoi, se renforcer quand il manquait de la force, ne voir que ce rival. Un refus dit pourquoi.
- * Ce qui manquait, la clé du récit le dit déjà, en une seule tournure (ADR 0144).
- */
 export function StoryNext({ state, lang, report, onClose, ...actions }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const missing = missingForce(report);
@@ -35,7 +29,7 @@ export function StoryNext({ state, lang, report, onClose, ...actions }: Props) {
   const foe = foeOf(report);
   const { onOrder, onOpenOrganelle, onFoe } = actions;
   return (
-    <div className="story-next">
+    <div className="story-next" data-testid="story-next">
       {again !== null && again.refusal !== null && (
         <p className="story-refusal" data-testid="journal-again-refusal">
           {t(again.refusal)}

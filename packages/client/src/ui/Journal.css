@@ -1,8 +1,3 @@
-/*
- * La liste des Récits (ADR 0144) : une ligne par rapport, séparée de la suivante par un filet
- * fin (G-46, G-49). Un combat se touche sur toute sa ligne : le portrait d'en face, son titre, son
- * heure et ce qu'il a rapporté, le point de ce qui est nouveau, la flèche qui ouvre le récit.
- */
 /* Les onglets, et au bout le « ? » qui ouvre la légende des icônes (ADR 0146). */
 .story-tabs {
   display: flex;
@@ -53,35 +48,6 @@
 .story-row-open:active {
   transform: translateY(1px);
   transition: transform var(--dur-press) var(--ease-precise);
-}
-
-/* Le portrait d'en face, au code de la carte : le monde, ou un autre joueur (charte, § 3). */
-.story-row-face {
-  position: relative;
-  flex: none;
-  border: 2px solid var(--pve);
-  border-radius: 50%;
-  color: var(--pve-text);
-}
-
-.story-row-face.is-pvp {
-  border-color: var(--pvp);
-  color: var(--pvp-text);
-}
-
-.story-row-face .rival-vignette,
-.story-row-face .icon-prey {
-  display: block;
-  width: 40px;
-  height: 40px;
-}
-
-.story-row-face .icon-prey {
-  padding: var(--space-2);
-}
-
-.story-row-face .rival-vignette-plate {
-  fill: var(--night);
 }
 
 .story-row-text {

@@ -1,4 +1,4 @@
-import { BALANCE, ZONE_EVENT_KINDS } from "@o27/data";
+import { BALANCE, OrderSchema, ZONE_EVENT_KINDS } from "@o27/data";
 import type { Order, ZoneEventKind } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -95,6 +95,15 @@ function ok(state: PlayerState, order: Order, now: number): PlayerState {
 function refusal(state: PlayerState, order: Order, now: number): OrderErrorCode | null {
   const result = applyOrder(state, order, now);
   return result.ok ? null : result.error;
+}
+
+function aliases(id: string): string[] {
+  const parts = id.split(":");
+  return [1, 2, 3].map((index) =>
+    parts
+      .map((part, at) => (at === index ? part.replace(/^-?/, (sign) => `${sign}0`) : part))
+      .join(":"),
+  );
 }
 
 /** Tous les événements d'une sorte vus pendant la saison, en regardant l'océan toutes les six heures. */
@@ -404,6 +413,47 @@ describe("le Léviathan", () => {
     // La fiche lit le même refus que l'ordre (F-01).
     expect(leviathanRefusal(home.state, event)).toBe("placeResting");
     expect(leviathanRefusal(state, event)).toBeNull();
+  });
+
+  it("un Léviathan n'a qu'un identifiant : une autre écriture est refusée", () => {
+    const { slot, event } = troubled("leviathan");
+    const at = event.startsAt + 60_000;
+    const state = player({ slot, now: at, patch: { troops: partyOf({ toxic: 400 }) } });
+    const others = aliases(event.id);
+    expect(others).toHaveLength(3);
+    for (const alias of others) {
+      const order: Order = { type: "huntLeviathan", event: alias, party: state.troops };
+      expect(OrderSchema.safeParse(order).success, alias).toBe(true);
+      expect(findEvent(27, alias, at), alias).toBeNull();
+      expect(refusal(state, order, at), alias).toBe("unknownEvent");
+    }
+    expect(findEvent(27, event.id, at)).toEqual(event);
+  });
+
+  it("une partie qui garde une autre écriture se relit, et son groupe rentre avec son coffre", () => {
+    const { slot, event } = troubled("leviathan");
+    const at = event.startsAt + 60_000;
+    const state = player({ slot, now: at, patch: { troops: partyOf({ toxic: 400 }) } });
+    const sent = ok(
+      state,
+      { type: "huntLeviathan", event: event.id, party: state.troops },
+      state.now,
+    );
+    const alias = aliases(event.id)[0] ?? "";
+    if (sent.hunt === null) throw new Error("chasse attendue");
+    const kept: PlayerState = {
+      ...sent,
+      hunt: { ...sent.hunt, prey: alias },
+      placeReadyAt: { ...sent.placeReadyAt, [alias]: event.endsAt },
+    };
+    const text = serializeState(kept);
+    const again = deserializeState(text);
+    expect(serializeState(again)).toBe(text);
+    const home = advance(again, sent.hunt.returnsAt).state;
+    expect(home.hunt).toBeNull();
+    expect(home.troops.toxic).toBeGreaterThan(0);
+    expect(home.chests).toHaveLength(1);
+    expect(serializeState(deserializeState(serializeState(home)))).toBe(serializeState(home));
   });
 
   it("on ne l'affronte pas plus haut que sa propre zone", () => {
