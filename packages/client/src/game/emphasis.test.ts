@@ -23,10 +23,10 @@ describe("le mot appuyé d'un texte, entre deux astérisques", () => {
 
   it("le premier paragraphe de l'objectif appuie un seul mot, en français et en anglais", () => {
     expect(emphasisParts(fr["arrival.pitchStrongest"]).filter((part) => part.strong)).toEqual([
-      { text: "le", strong: true },
+      { text: "LE", strong: true },
     ]);
     expect(emphasisParts(en["arrival.pitchStrongest"]).filter((part) => part.strong)).toEqual([
-      { text: "the", strong: true },
+      { text: "THE", strong: true },
     ]);
   });
 });

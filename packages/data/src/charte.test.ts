@@ -226,8 +226,9 @@ describe("la voix de la charte", () => {
     expect(offenders(tutoie, (set) => set.startsWith("fr"))).toEqual([]);
   });
 
-  it("G-33 : jamais de capitales écrites pour crier (seuls les sigles)", () => {
-    expect(offenders(shouts)).toEqual([]);
+  it("G-33 : jamais de capitales écrites pour crier (seuls les sigles, et « THE » dans l'accroche de l'objectif)", () => {
+    expect(offenders(shouts)).toEqual(["en:arrival.pitchStrongest"]);
+    expect(shouts(en["arrival.pitchStrongest"].replace("*THE*", ""))).toBe(false);
   });
 
   it("G-35 : jamais de texte abîmé par un double encodage (« Ã© », « â€“ »)", () => {

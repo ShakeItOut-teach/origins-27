@@ -807,7 +807,10 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   _Machine (`packages/data/src/charte.test.ts` : le point d'exclamation, et une liste de mots des
   coulisses qui grandit avec chaque phrase retirée) ; Gardien (le reste)._
 - **G-33 — Jamais de capitales écrites dans un texte pour crier.** Les capitales des
-  étiquettes viennent du style, jamais du texte ; les titres n'en ont pas (ADR 0117). Seuls les sigles s'écrivent en capitales : ATP, ADN, APEX. —
+  étiquettes viennent du style, jamais du texte ; les titres n'en ont pas (ADR 0117). Seuls les sigles s'écrivent en capitales : ATP, ADN, APEX.
+  Seule exception : le mot « LE » (« THE » en anglais) de l'accroche de la fiche de l'objectif
+  (`arrival.pitchStrongest`), en gras et en capitales (propriétaire, 23/12/2026 : « Le en gras et
+  en majuscule c'est bien », ADR 0159). —
   _Machine (`packages/data/src/charte.test.ts`)._
 - **G-34 — Toujours les mots du jeu, jamais leurs doublons** (choix 7A). Un objet du jeu a un seul
   nom par mode (mots simples / science). Les mots de la dernière colonne ne paraissent jamais dans
