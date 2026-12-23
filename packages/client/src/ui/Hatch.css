@@ -3,6 +3,7 @@
   --card-height: calc(var(--card) * 1.42);
   --shell: min(72vw, 270px, 38vh);
   --shell-height: calc(var(--shell) * 0.935);
+  --sunk: 0.62;
 
   display: grid;
   gap: var(--space-3);
@@ -68,8 +69,14 @@
 
 .capsule-scene.is-open .capsule-egg,
 .capsule-scene.is-open .capsule-lip {
-  transform: scale(0.62);
+  transform: scale(var(--sunk));
   animation: capsule-sink var(--dur-appear) var(--ease-natural);
+}
+
+.capsule-mouth {
+  position: absolute;
+  bottom: calc(var(--shell-height) * var(--sunk) * 0.48);
+  left: 50%;
 }
 
 .capsule-lip {

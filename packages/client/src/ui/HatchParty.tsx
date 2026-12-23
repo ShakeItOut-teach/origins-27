@@ -10,12 +10,10 @@ import { heroImage, rarityOf } from "../game/heroView";
 import { partyInks } from "../game/partyInks";
 import { tokenMs } from "../game/tokens";
 
-const MOUTH = 0.52;
-
-function boxOf(stage: HTMLElement, card: HTMLElement, shell: HTMLElement): PartyBox {
+function boxOf(stage: HTMLElement, card: HTMLElement, mouth: HTMLElement): PartyBox {
   const around = stage.getBoundingClientRect();
   const place = card.getBoundingClientRect();
-  const mouth = shell.getBoundingClientRect();
+  const source = mouth.getBoundingClientRect();
   return {
     width: around.width,
     height: around.height,
@@ -23,8 +21,8 @@ function boxOf(stage: HTMLElement, card: HTMLElement, shell: HTMLElement): Party
     y: place.y - around.y + place.height / 2,
     halfWidth: place.width / 2,
     halfHeight: place.height / 2,
-    mouthX: mouth.x - around.x + mouth.width / 2,
-    mouthY: mouth.y - around.y + mouth.height * MOUTH,
+    mouthX: source.x - around.x,
+    mouthY: source.y - around.y,
   };
 }
 
@@ -33,15 +31,15 @@ export function HatchParty(props: {
   readonly hero: HeroId;
   readonly calm: boolean;
   readonly card: RefObject<HTMLElement | null>;
-  readonly shell: RefObject<HTMLElement | null>;
+  readonly mouth: RefObject<HTMLElement | null>;
 }) {
-  const { level, hero, calm, card, shell } = props;
+  const { level, hero, calm, card, mouth } = props;
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<PartyStage | null>(null);
   const still = useRef(calm);
   useEffect(() => {
     const board = canvas.current;
-    if (board === null || card.current === null || shell.current === null) return undefined;
+    if (board === null || card.current === null || mouth.current === null) return undefined;
     const party = PARTIES[level];
     const giant = party.giant ? new Image() : null;
     if (giant !== null) giant.src = heroImage(hero);
@@ -54,9 +52,9 @@ export function HatchParty(props: {
       giant,
     });
     stage.current = opened;
-    const [slot, base] = [card.current, shell.current];
+    const [slot, source] = [card.current, mouth.current];
     const watch = new ResizeObserver(() => {
-      opened.resize(boxOf(board, slot, base));
+      opened.resize(boxOf(board, slot, source));
     });
     watch.observe(board);
     return () => {
@@ -64,7 +62,7 @@ export function HatchParty(props: {
       opened.stop();
       stage.current = null;
     };
-  }, [level, hero, card, shell]);
+  }, [level, hero, card, mouth]);
   useEffect(() => {
     if (calm) stage.current?.settle();
   }, [calm]);

@@ -66,4 +66,19 @@ describe("la scène d'essences ne se fige qu'une fois tout posé (ADR 0166)", ()
       expect(showMs(reveal)).toBeLessThan(1000);
     }
   });
+
+  it("la bouche de la capsule se mesure sur un repère qui ne bouge pas", () => {
+    const html = sceneOf(revealFor("mythic", "new"));
+    const shell = html.slice(
+      html.indexOf('class="capsule-egg"'),
+      html.indexOf("</button>", html.indexOf('class="capsule-egg"')),
+    );
+    expect(html).toContain('class="capsule-mouth"');
+    expect(shell).not.toContain("capsule-mouth");
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, one]) =>
+      one?.includes(".capsule-mouth"),
+    );
+    expect(rules.length).toBeGreaterThan(0);
+    for (const [, , body] of rules) expect(body).not.toMatch(/animation|transform|transition/);
+  });
 });

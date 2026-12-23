@@ -26,7 +26,7 @@ export function CapsuleScene(props: {
   const { steps, calm } = run;
   const t = (key: TextKey): string => translate(lang, key);
   const slot = useRef<HTMLDivElement>(null);
-  const shell = useRef<HTMLSpanElement>(null);
+  const mouth = useRef<HTMLSpanElement>(null);
   const open = steps.moment === "open";
   const left = capsulesLeft(steps, total);
   const level = partyLevel(reveal, rarityOf(reveal.hero));
@@ -40,7 +40,7 @@ export function CapsuleScene(props: {
       data-calm={calm}
     >
       {open && level !== null && (
-        <HatchParty level={level} hero={reveal.hero} calm={calm} card={slot} shell={shell} />
+        <HatchParty level={level} hero={reveal.hero} calm={calm} card={slot} mouth={mouth} />
       )}
       <button
         type="button"
@@ -51,6 +51,7 @@ export function CapsuleScene(props: {
         onClick={run.touch}
       />
       <div className="hatch">
+        <span ref={mouth} className="capsule-mouth" aria-hidden="true" />
         <button
           ref={egg}
           type="button"
@@ -61,7 +62,7 @@ export function CapsuleScene(props: {
           disabled={open}
           onClick={run.touch}
         >
-          <span ref={shell} className="capsule-shell">
+          <span className="capsule-shell">
             <img src={capsuleImage(open)} alt="" />
           </span>
         </button>
