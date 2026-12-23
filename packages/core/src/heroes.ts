@@ -6,6 +6,7 @@
  */
 import { BALANCE, EVOLUTION_IDS, HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { EvolutionId, HeroId, HeroRole, HeroSlot, StatId } from "@o27/data";
+import { heroHousePercent } from "./buildings";
 import { isHeroAway } from "./sortie-hero";
 import { evolutionPercent } from "./evolutions";
 import type { GameEvent, Heroes, OrderErrorCode, OwnedHero, PlayerState, Step } from "./types";
@@ -127,13 +128,8 @@ export function heroTravelHundredths(state: PlayerState): number {
   return total;
 }
 
-/**
- * Ce que les héros en place ajoutent à une statistique, en pour cent (entier) : leur force
- * renforcée par les recherches, et leur bonus propre. Avant le plafond de l'armée, que
- * `modifierPercent` applique (`heroArmyPercent`).
- */
 export function heroPercent(state: PlayerState, stat: StatId): number {
-  let total = 0;
+  let total = heroHousePercent(state, stat);
   for (const slot of HERO_SLOTS) {
     const hero = state.heroes[slot];
     const owned = hero === null ? undefined : state.heroes.owned[hero];

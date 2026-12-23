@@ -4,7 +4,7 @@ import type { HeroSlot, OrganelleId, ResourceId, StatId } from "@o27/data";
 import { departing } from "./sortie-hero";
 import { onLand } from "./apex";
 import { alliancePercent } from "./banners";
-import { symbiosomePercent } from "./buildings";
+import { heroHousePercent } from "./buildings";
 import { companionPercent } from "./companion";
 import { playerAnoxia } from "./events";
 import { drillPercent } from "./drills";
@@ -56,7 +56,7 @@ export function nucleusCap(state: PlayerState, organelle: OrganelleId): number {
 
 /**
  * Les pourcentages apportés à une statistique par toutes les sources sauf les héros : le Noyau,
- * les lignées, les évolutions exprimées, le compagnon (et le Symbiosome qui l'accueille),
+ * les lignées, les évolutions exprimées, le compagnon,
  * l'alliance, les pouvoirs militaires, les branches des 27 chemins, chaque organite qui donne un
  * bonus par niveau, chaque mutation.
  */
@@ -66,7 +66,6 @@ function otherParts(state: PlayerState, stat: StatId): number[] {
     lineagePercent(state, stat),
     evolutionPercent(state, stat),
     companionPercent(state, stat),
-    symbiosomePercent(state, stat),
     alliancePercent(state, stat),
     drillPercent(state, stat),
     pathPercent(state, stat),
@@ -138,7 +137,8 @@ export function heroSlotBonusIn(
   const hero = state.heroes[slot];
   const owned = hero === null ? undefined : state.heroes.owned[hero];
   if (hero === null || owned === undefined) return null;
-  const { stat, percent } = heroSlotBonus(hero, owned, slot, state);
+  const { stat, percent: strength } = heroSlotBonus(hero, owned, slot, state);
+  const percent = strength + (slot === "offense" ? heroHousePercent(state, stat) : 0);
   if (percent < 0) return { stat, percent, counted: aboveFloor(state, stat, percent) };
   // Ce que le plafond retire est retiré de la force de la place, jamais de son bonus propre.
   const cut = Math.max(0, heroPercent(state, stat) - heroArmyPercent(state, stat));

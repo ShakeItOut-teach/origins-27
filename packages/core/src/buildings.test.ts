@@ -9,11 +9,9 @@ import {
   applyOrder,
   createPlayer,
   donationsPerDay,
-  modifierPercent,
   orderNeeds,
   partyOf,
   researchOffer,
-  symbiosomePercent,
 } from "./index";
 import type { Companion, OrganelleNeed, PlayerState } from "./index";
 
@@ -89,7 +87,7 @@ const GATED: readonly (readonly [Order, OrganelleId])[] = [
 
 describe("ce que chaque bâtiment abrite (ADR 0104, décision 3A)", () => {
   it("sans son bâtiment, l'ordre est refusé, et le refus nomme le bâtiment et le niveau qui manquent", () => {
-    const bare = player({}, { companion: YOUNG });
+    const bare = player({ symbiosome: 0 });
     for (const [order, organelle] of GATED) {
       expect(refusal(bare, order), order.type).toEqual(missing(organelle));
       expect(orderNeeds(bare, order.type)).toEqual([{ organelle, level: 1 }]);
@@ -163,22 +161,6 @@ describe("le Réticulum : le laboratoire", () => {
     expect(researchOffer(player({ plasmid: 1, reticulum: 1 }), "venom").durationMs).toBe(slow);
     const three = researchOffer(player({ plasmid: 1, reticulum: 3 }), "venom").durationMs;
     expect(three).toBe(Math.floor((slow * 100) / (100 + 2 * effect.percentPerLevel)));
-  });
-});
-
-describe("le Symbiosome : l'hôtel du héros", () => {
-  it("chaque niveau au-delà du premier donne de l'attaque, tant qu'un compagnon mène les cellules", () => {
-    const effect = BALANCE.organelles.symbiosome.effect;
-    if (effect.kind !== "companion") throw new Error("Symbiosome : effet attendu « companion »");
-    const led = player({ symbiosome: 4 }, { companion: YOUNG });
-    expect(symbiosomePercent(led, "attack")).toBe(3 * effect.attackPercentPerLevel);
-    expect(symbiosomePercent(led, "defense")).toBe(0);
-    const first = player({ symbiosome: 1 }, { companion: YOUNG });
-    expect(modifierPercent(led, "attack") - modifierPercent(first, "attack")).toBe(
-      3 * effect.attackPercentPerLevel,
-    );
-    // Sans compagnon, personne ne mène les cellules : rien.
-    expect(symbiosomePercent(player({ symbiosome: 4 }), "attack")).toBe(0);
   });
 });
 

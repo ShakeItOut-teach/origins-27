@@ -279,7 +279,7 @@ export interface PlayerState {
    * `evolutions`), les espionnages dans les rapports, le héros et le niveau de la Paroi dans un
    * combat (ADR 0146). 33 : les coffres de plus déjà ouverts (champ `bonusOpened` des héros).
    */
-  readonly version: 34;
+  readonly version: 35;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes

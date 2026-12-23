@@ -194,5 +194,7 @@ export const ORDER_HOMES: Readonly<Partial<Record<OrderType, OrganelleId>>> = {
  */
 export const RETIRED_ORGANELLES: readonly OrganelleId[] = ["golgi", "lysosome"];
 
+export const BIRTH_ORGANELLES: readonly OrganelleId[] = ["nucleus", "symbiosome"];
+
 /** Premier palier où un joueur peut être attaqué. */
 export const FIRST_ATTACKABLE_TIER = 5;

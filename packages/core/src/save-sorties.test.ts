@@ -29,7 +29,7 @@ describe("les sorties en cours d'une partie de la version 33 (B-20, ADR 0161)", 
   it("la récolte et l'apprivoisement en route deviennent deux sorties, rien n'est perdu", () => {
     const before = former(SAVE_V33_TAMING);
     const state = deserializeState(SAVE_V33_TAMING);
-    expect(state.version).toBe(34);
+    expect(state.version).toBe(35);
     expect(state.sorties.map((sortie) => sortie.type)).toEqual(["hunt", "expedition"]);
     expect(firstSortie(state, "expedition")).toEqual({ type: "expedition", ...before.expedition });
     expect(before.taming).toBe(0);
@@ -40,7 +40,7 @@ describe("les sorties en cours d'une partie de la version 33 (B-20, ADR 0161)", 
       leader: "heros-coelacanthe",
     });
     expect(withSingleSorties(JSON.parse(serializeState(state)) as Record<string, unknown>)).toEqual(
-      { ...JSON.parse(SAVE_V33_TAMING), version: 34 },
+      { ...JSON.parse(SAVE_V33_TAMING), version: 35 },
     );
   });
 
@@ -87,7 +87,7 @@ describe("la liste des sorties dans la sauvegarde (version 34)", () => {
     const state: PlayerState = deserializeState(SAVE_V34);
     expect(state.sorties.map((sortie) => sortie.type)).toEqual(["hunt", "expedition", "hunt"]);
     const written = serializeState(state);
-    expect(JSON.parse(written)).toEqual(JSON.parse(SAVE_V34));
+    expect(JSON.parse(written)).toEqual({ ...JSON.parse(SAVE_V34), version: 35 });
     expect(deserializeState(written)).toEqual(state);
   });
 

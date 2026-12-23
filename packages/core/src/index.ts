@@ -84,10 +84,10 @@ export {
   allianceHelpPercent,
   donationsPerDay,
   genomeLevel,
+  heroHousePercent,
   mutationCostPercent,
   orderNeeds,
   researchSpeedPercent,
-  symbiosomePercent,
 } from "./buildings";
 export { nucleusNeeds, orderMissing, rotationRow } from "./rotation";
 export { rankAcquired, rankNeeds, rankResearchOffer } from "./troop-ranks";

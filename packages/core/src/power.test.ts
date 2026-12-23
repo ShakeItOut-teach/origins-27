@@ -1,4 +1,4 @@
-import { BALANCE, RANKING_IDS } from "@o27/data";
+import { BALANCE, BIRTH_ORGANELLES, RANKING_IDS } from "@o27/data";
 import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -89,8 +89,9 @@ describe("la puissance", () => {
   it("additionne la cellule et les troupes, sorties comprises", () => {
     const state = player(7, 5);
     const data = BALANCE.power;
-    // Dix niveaux d'organites, plus le Noyau (niveau 1 dès le départ).
-    expect(cellPower(state)).toBe(11 * data.perOrganelleLevel + data.perMutation);
+    expect(cellPower(state)).toBe(
+      (10 + BIRTH_ORGANELLES.length) * data.perOrganelleLevel + data.perMutation,
+    );
     expect(troopPower(state)).toBe(20 * data.perTroop);
     expect(totalPower(state)).toBe(cellPower(state) + troopPower(state));
     expect(cellPower({ ...state, zone: 2 })).toBe(cellPower(state) + 2 * data.perZone);
@@ -340,7 +341,7 @@ describe("la sauvegarde", () => {
       ),
     );
     const back = deserializeState(JSON.stringify(withSingleSorties(old)));
-    expect(back.version).toBe(34);
+    expect(back.version).toBe(35);
     expect(back.counters.lootTaken).toBe(0);
     expect(back.counters.attacksRepelled).toBe(0);
   });

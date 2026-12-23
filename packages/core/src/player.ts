@@ -1,6 +1,7 @@
 /** Naissance d'un joueur, apparence de sa créature, sauvegarde. */
 import {
   ALLIANCE_TECH_IDS,
+  BIRTH_ORGANELLES,
   BANNER_IDS,
   BALANCE,
   COUNTER_IDS,
@@ -19,7 +20,7 @@ import { isCount, isRecord, readCounts } from "./save-guards";
 import { readSorties, writeSorties } from "./save-sorties";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
-import { readOrganelles, withoutRetired } from "./save-organelles";
+import { migratedOrganelles, readOrganelles } from "./save-organelles";
 import { PLACE_ID, readReports, writeReports } from "./save-reports";
 import { noChoices } from "./paths";
 import {
@@ -66,7 +67,7 @@ export function createPlayer(
 ): PlayerState {
   if (now < seasonStart) throw new RangeError("createPlayer : la saison n'a pas commencé");
   return {
-    version: 34,
+    version: 35,
     paths: noChoices(),
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
@@ -113,8 +114,7 @@ export function createPlayer(
     seasonStart,
     now,
     resources: fill(RESOURCE_IDS, 0),
-    // Le Noyau est là dès le départ : c'est lui qui commande la cellule.
-    organelles: { ...fill(ORGANELLE_IDS, 0), nucleus: 1 },
+    organelles: { ...fill(ORGANELLE_IDS, 0), ...fill(BIRTH_ORGANELLES, 1) },
     construction: null,
     mutations: [],
     mutationOffer: null,
@@ -503,8 +503,8 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     throw new TypeError("sauvegarde invalide : carte");
   }
   const extras = readExtras(raw);
-  return withoutRetired(version, {
-    version: 34,
+  return migratedOrganelles(version, {
+    version: 35,
     ...readPaths(raw),
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance),

@@ -1,0 +1,174 @@
+import { BALANCE, BIRTH_ORGANELLES, HEROES, SEASON_DAYS, UNLOCKS } from "@o27/data";
+import { describe, expect, it } from "vitest";
+import {
+  DAY_MS,
+  createPlayer,
+  deserializeState,
+  heroArmyPercent,
+  heroHousePercent,
+  heroSlotBonusIn,
+  modifierPercent,
+  partyOf,
+  serializeState,
+} from "./index";
+import type { PlayerState } from "./index";
+import { departing, ledBy } from "./sortie-hero";
+import { SAVE_V34_COMPANION, SAVE_V34_SITE, SAVE_V34_TAMING } from "./saves-compagnon.fixture";
+
+const HOUR = 3_600_000;
+const SEASON = 1_800_000_000_000;
+const NOW = SEASON + 9 * DAY_MS + HOUR;
+
+const OWNED = {
+  "heros-limule": { level: 1, stars: 0, absorbed: 0 },
+  "heros-archelon": { level: 1, stars: 0, absorbed: 0 },
+} as const;
+
+function player(symbiosome: number, heroes: Partial<PlayerState["heroes"]> = {}): PlayerState {
+  const base = createPlayer(7, SEASON, NOW, { worldSeed: 27, slot: 4 });
+  return {
+    ...base,
+    tier: 9,
+    organelles: { ...base.organelles, nucleus: 20, symbiosome },
+    heroes: { ...base.heroes, owned: OWNED, ...heroes },
+  };
+}
+
+function perLevel(): number {
+  const { effect } = BALANCE.organelles.symbiosome;
+  if (effect.kind !== "heroHouse") throw new Error("Symbiosome : effet attendu « heroHouse »");
+  return effect.attackPercentPerLevel;
+}
+
+const LEADING = { offense: "heros-limule" } as const;
+
+describe("le Symbiosome, maison des héros dès le début (ADR 0170)", () => {
+  it("une partie neuve l'a déjà, au niveau 1, comme son Noyau, et rien ne le compte comme bâti", () => {
+    const born = createPlayer(1, SEASON, SEASON);
+    expect(BIRTH_ORGANELLES).toEqual(["nucleus", "symbiosome"]);
+    expect(born.organelles.symbiosome).toBe(1);
+    expect(born.counters.organellesBuilt).toBe(0);
+  });
+
+  it("il s'ouvre au même palier que les héros, dans la table unique", () => {
+    const heroes = UNLOCKS.find((unlock) => unlock.ui.includes("heroes"))?.tier;
+    expect(BALANCE.organelles.symbiosome.tier).toBe(heroes);
+  });
+
+  it("chaque niveau au-delà du premier donne de l'attaque à travers le héros d'attaque placé", () => {
+    expect(perLevel()).toBe(2);
+    expect(heroHousePercent(player(4, LEADING), "attack")).toBe(3 * perLevel());
+    expect(heroHousePercent(player(1, LEADING), "attack")).toBe(0);
+    expect(heroHousePercent(player(4, LEADING), "defense")).toBe(0);
+    const gained =
+      modifierPercent(player(4, LEADING), "attack") - modifierPercent(player(1, LEADING), "attack");
+    expect(gained).toBe(3 * perLevel());
+    const shown = (level: number) => heroSlotBonusIn(player(level, LEADING), "offense");
+    expect((shown(4)?.counted ?? 0) - (shown(1)?.counted ?? 0)).toBe(3 * perLevel());
+    expect(shown(4)?.percent).toBe(shown(4)?.counted);
+  });
+
+  it("sans héros d'attaque, il ne donne rien : ni place vide, ni héros gardé en défense", () => {
+    expect(heroHousePercent(player(9), "attack")).toBe(0);
+    expect(heroHousePercent(player(9, { defense: "heros-archelon" }), "attack")).toBe(0);
+  });
+
+  it("son bonus part avec le héros : un second groupe parti sans lui n'en a rien", () => {
+    const state = player(9, LEADING);
+    const hunt = {
+      type: "hunt",
+      prey: "p:0:0:0",
+      kind: "fleeing",
+      power: 1,
+      proteins: 0,
+      energy: 0,
+      restMs: 0,
+      party: partyOf({ hunter: 1 }),
+      startedAt: NOW,
+      arrivesAt: NOW + 1,
+      resolveAt: NOW + 2,
+      returnsAt: NOW + 3,
+      outcome: null,
+      cancelled: false,
+      leader: "heros-limule",
+    } as const;
+    const out: PlayerState = { ...state, sorties: [hunt] };
+    expect(heroHousePercent(departing(out), "attack")).toBe(0);
+    expect(heroHousePercent(ledBy(out, hunt), "attack")).toBe(8 * perLevel());
+  });
+
+  it("il compte dans la part des héros : le plafond de 25 % de l'armée reste vrai", () => {
+    const strong = player(29, {
+      ...LEADING,
+      owned: { ...OWNED, "heros-limule": { level: 30, stars: 5, absorbed: 400 } },
+    });
+    const all = 100 + modifierPercent(strong, "attack");
+    const part = heroArmyPercent(strong, "attack");
+    expect(part).toBeGreaterThan(0);
+    expect(part * 100).toBeLessThanOrEqual(HEROES.maxArmySharePercent * all);
+    const higher = {
+      ...strong,
+      organelles: { ...strong.organelles, symbiosome: 30 },
+    };
+    expect(heroArmyPercent(higher, "attack")).toBe(part);
+  });
+});
+
+describe("une partie de la version 34 reçoit son Symbiosome (B-20)", () => {
+  it("déjà bâti, il garde son niveau, et rien n'est rendu ni repris", () => {
+    const before = JSON.parse(SAVE_V34_COMPANION) as PlayerState;
+    const state = deserializeState(SAVE_V34_COMPANION);
+    expect(state.organelles).toEqual(before.organelles);
+    expect(state.organelles.symbiosome).toBe(3);
+    expect(state.resources).toEqual(before.resources);
+    expect(state.contest).toEqual(before.contest);
+  });
+
+  it("en chantier vers le niveau 2, le chantier continue", () => {
+    const before = JSON.parse(SAVE_V34_TAMING) as PlayerState;
+    const state = deserializeState(SAVE_V34_TAMING);
+    expect(state.organelles.symbiosome).toBe(1);
+    expect(state.construction).toEqual(before.construction);
+    expect(state.undo).toEqual(before.undo);
+  });
+
+  it("en chantier vers le niveau 1, il est là, son prix est rendu et la file avance", () => {
+    const before = JSON.parse(SAVE_V34_SITE) as PlayerState;
+    const state = deserializeState(SAVE_V34_SITE);
+    const { buildCost } = BALANCE.organelles.symbiosome;
+    expect(before.organelles.symbiosome).toBe(0);
+    expect(state.organelles.symbiosome).toBe(1);
+    expect(state.presence?.organelles.symbiosome).toBe(1);
+    const back = state.resources.bricks - before.resources.bricks;
+    expect(back).toBeGreaterThan(0);
+    expect(back).toBeLessThanOrEqual(buildCost.bricks * 1_000_000);
+    expect(state.resources.sugar).toBeGreaterThan(before.resources.sugar);
+    expect(state.construction).toMatchObject({ organelle: "symbiosome", toLevel: 2 });
+    expect(state.buildQueue).toEqual(before.buildQueue.slice(1));
+  });
+
+  it("le concours de la semaine ne compte pas le niveau reçu comme une progression", () => {
+    const week = BALANCE.contest.themes.indexOf("power");
+    const save = JSON.stringify({ ...JSON.parse(SAVE_V34_SITE), contest: { week, base: 650 } });
+    expect(deserializeState(save).contest).toEqual({
+      week,
+      base: 650 + BALANCE.power.perOrganelleLevel,
+    });
+  });
+
+  it("une partie figée à la fermeture garde sa fin de saison telle quelle", () => {
+    const before = JSON.parse(SAVE_V34_SITE) as PlayerState;
+    const now = before.seasonStart + SEASON_DAYS * DAY_MS;
+    const state = deserializeState(JSON.stringify({ ...before, now }));
+    expect(state.organelles).toEqual(before.organelles);
+    expect(state.resources).toEqual(before.resources);
+  });
+
+  it("une fois reçue, la partie se relit telle quelle", () => {
+    for (const save of [SAVE_V34_COMPANION, SAVE_V34_TAMING, SAVE_V34_SITE]) {
+      const state = deserializeState(save);
+      expect(state.version).toBe(35);
+      expect(deserializeState(serializeState(state))).toEqual(state);
+    }
+  });
+});

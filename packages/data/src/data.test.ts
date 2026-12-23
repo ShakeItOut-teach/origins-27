@@ -4,6 +4,7 @@ import {
   ALLIANCE_TECH_IDS,
   BANNER_IDS,
   BALANCE,
+  BIRTH_ORGANELLES,
   BalanceSchema,
   FOSSIL_AGES,
   FOSSIL_IDS,
@@ -191,8 +192,7 @@ describe("équilibrage", () => {
   it("les organites du palier 1 ne coûtent pas de briques (elles arrivent au palier 2)", () => {
     for (const id of ORGANELLE_IDS) {
       const o = BALANCE.organelles[id];
-      // Le Noyau est là dès le départ : on ne le construit jamais.
-      if (o.tier < 2 && id !== "nucleus") expect(o.buildCost.bricks).toBe(0);
+      if (o.tier < 2 && !BIRTH_ORGANELLES.includes(id)) expect(o.buildCost.bricks).toBe(0);
     }
   });
 

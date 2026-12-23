@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { BALANCE, BalanceSchema, LEXICON, ORDER_HOMES, ORGANELLE_IDS, UNLOCKS, en, fr } from ".";
+import {
+  BALANCE,
+  BalanceSchema,
+  elementTier,
+  LEXICON,
+  ORDER_HOMES,
+  ORGANELLE_IDS,
+  UNLOCKS,
+  en,
+  fr,
+} from ".";
 import type { OrderType } from ".";
 
 /** Le palier où un ordre s'ouvre, d'après la table de déblocage. */
@@ -12,7 +22,7 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     expect(ORGANELLE_IDS).toHaveLength(14);
     expect(BALANCE.organelles.plasmid.tier).toBe(4);
     expect(BALANCE.organelles.reticulum.tier).toBe(8);
-    expect(BALANCE.organelles.symbiosome.tier).toBe(8);
+    expect(BALANCE.organelles.symbiosome.tier).toBe(elementTier("heroes"));
     expect(BALANCE.organelles.junctions.tier).toBe(9);
   });
 
@@ -31,7 +41,7 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     const kinds = ORGANELLE_IDS.map((id) => BALANCE.organelles[id].effect.kind);
     expect(kinds.filter((kind) => kind === "research")).toHaveLength(1);
     expect(kinds.filter((kind) => kind === "genome")).toHaveLength(1);
-    expect(kinds.filter((kind) => kind === "companion")).toHaveLength(1);
+    expect(kinds.filter((kind) => kind === "heroHouse")).toHaveLength(1);
     expect(kinds.filter((kind) => kind === "embassy")).toHaveLength(1);
   });
 

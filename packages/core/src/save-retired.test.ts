@@ -28,7 +28,7 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
   it("une partie de la version 27 perd leurs niveaux, et retrouve ce qu'elle avait payé", () => {
     const before = raw();
     const state = deserializeState(SAVE_V27_RETIRED);
-    expect(state.version).toBe(34);
+    expect(state.version).toBe(35);
     expect(state.organelles.golgi).toBe(0);
     expect(state.organelles.lysosome).toBe(0);
     expect(state.presence?.organelles.golgi).toBe(0);
@@ -79,16 +79,16 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
       rampart: 0,
       current: 0,
     });
-    // Dans les organites, seuls les deux retirés ont bougé ; dans la présence aussi.
     const without = (levels: unknown): Record<string, unknown> =>
       Object.fromEntries(
         Object.entries(levels as Record<string, number>).filter(
           ([id]) => !RETIRED_ORGANELLES.some((retired) => retired === id),
         ),
       );
-    expect(without(after.organelles)).toEqual(without(before.organelles));
+    const housed = (levels: unknown) => ({ ...without(levels), symbiosome: 1 });
+    expect(without(after.organelles)).toEqual(housed(before.organelles));
     const presence = (save: Raw) => save.presence as Record<string, unknown>;
-    expect(without(presence(after).organelles)).toEqual(without(presence(before).organelles));
+    expect(without(presence(after).organelles)).toEqual(housed(presence(before).organelles));
     // Le cliché de présence ne change que par ses organites et le remboursement (testé à part).
     expect({ ...presence(after), organelles: null, resources: null }).toEqual({
       ...presence(before),
@@ -186,14 +186,15 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
 
   it("le concours de la semaine garde la progression du joueur", () => {
     const lost = (4 + 3) * BALANCE.power.perOrganelleLevel;
+    const house = BALANCE.power.perOrganelleLevel;
     // Semaine 0 : le concours de la puissance, où comptent les organites.
     const power = (base: number): string =>
       variant((save) => {
         save.contest = { week: 0, base };
       });
-    expect(deserializeState(power(lost + 500)).contest).toEqual({ week: 0, base: 500 });
+    expect(deserializeState(power(lost + 500)).contest).toEqual({ week: 0, base: 500 + house });
     // Une base plus basse que ce qui est retiré s'arrête à zéro.
-    expect(deserializeState(power(lost - 1)).contest).toEqual({ week: 0, base: 0 });
+    expect(deserializeState(power(lost - 1)).contest).toEqual({ week: 0, base: house });
     // Semaine 1 : le concours des cellules filles, que les organites ne touchent pas.
     const troops = variant((save) => {
       save.contest = { week: 1, base: 900 };
