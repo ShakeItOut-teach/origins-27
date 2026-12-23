@@ -1,144 +1,507 @@
-// Fabrique les icônes du jeu (écran d'accueil, onglet) dans le style « Atlas »
-// (docs/identite/charte.md) : la cellule gravée en clair sur une planche noire, cerclée d'un
-// double filet, entourée de rayons à l'encre sur le papier.
-// Aucune bibliothèque : le dessin est calculé point par point, puis écrit en PNG ; la version
-// vectorielle (icon.svg) est écrite à partir des mêmes mesures.
-// À relancer si l'identité du jeu change : `node scripts/make-icons.cjs`.
 const fs = require("node:fs");
 const path = require("node:path");
 const zlib = require("node:zlib");
+const { rng } = require("./identite/gravure.cjs");
 
 const OUT = path.resolve(__dirname, "..", "packages", "client", "public", "icons");
+const TOKENS_CSS = fs.readFileSync(
+  path.resolve(__dirname, "..", "packages", "client", "src", "theme", "tokens.css"),
+  "utf8",
+);
 
-// Les couleurs du jeu (packages/client/src/theme/tokens.css).
-const PAPER = [0xed, 0xe6, 0xd6];
-const INK = [0x1e, 0x1b, 0x18];
-const PLATE = [0x14, 0x11, 0x0e];
-const PLATE_GLOW = [0x26, 0x20, 0x1a];
-const BONE = [0xf1, 0xeb, 0xdd];
-const GAMBOGE = [0xe6, 0xb9, 0x4a];
-const PRUSSIAN = [0x8f, 0xb4, 0xcf];
-const MADDER = [0xd9, 0x8b, 0xa6];
-const VERDIGRIS = [0x8d, 0xbf, 0xaf];
+function token(name) {
+  const found = [...TOKENS_CSS.matchAll(new RegExp(`(?<![\\w-])${name}:\\s*([^;]+);`, "g"))];
+  if (found.length !== 1) throw new Error(`${name} : ${found.length} valeurs dans tokens.css`);
+  return found[0][1].trim();
+}
 
-const hex = (c) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
-const mix = (a, b, t) => a.map((value, index) => value + (b[index] - value) * t);
+const TOKENS = Object.fromEntries(
+  Object.entries({
+    plate: "--plate",
+    bone: "--bone",
+    plateMadder: "--plate-madder",
+    shadow: "--plate-shadow",
+  }).map(([key, name]) => [key, { token: name, hex: token(name) }]),
+);
 
-// Les mesures du dessin, pour un objectif de rayon 1. Tout est multiplié par le rayon voulu.
-const RAYS = 72;
+const WATER = (() => {
+  const css = token("--slide-water");
+  const parts =
+    /^radial-gradient\(circle at ([\d.]+)% ([\d.]+)%, (#[0-9a-f]+), (#[0-9a-f]+) ([\d.]+)%\)$/i.exec(
+      css,
+    );
+  if (parts === null) throw new Error(`--slide-water : dégradé inattendu, ${css}`);
+  const [x, y, stop] = [parts[1], parts[2], parts[5]].map((value) => Number(value) / 100);
+  const [inner, outer] = [parts[3], parts[4]];
+  return {
+    token: "--slide-water",
+    inner,
+    outer,
+    x,
+    y,
+    stop,
+    far: Math.hypot(Math.max(x, 1 - x), Math.max(y, 1 - y)),
+    css: `radial-gradient(circle at ${x * 100}% ${y * 100}%, ${inner}, ${outer} ${stop * 100}%)`,
+  };
+})();
+const PIGMENT = { id: "violet", hue: 280 };
+
 const CELL = {
-  membrane: (angle) => 0.64 + 0.03 * Math.sin(3 * angle + 0.6) + 0.02 * Math.sin(5 * angle),
-  nucleus: { x: 0, y: 0, r: 0.2 },
-  nucleolus: { x: 0.05, y: -0.05, r: 0.075 },
-  vacuole: { x: 0.3, y: -0.2, r: 0.13 },
-  mitos: [
-    { x: -0.3, y: -0.18, long: 0.15, wide: 0.07, angle: -0.5 },
-    { x: -0.2, y: 0.3, long: 0.13, wide: 0.06, angle: 0.7 },
+  core: {
+    nucleus: 0.23,
+    innerRing: 1.16,
+    outerRing: 1.34,
+    ticks: 48,
+    shortTick: 1.22,
+    vesicle: 2.24,
+    grain: { min: 0.004, spread: 0.007 },
+    clearing: 0.4,
+    drift: 0.03,
+    stroke: { vesicle: 0.8, ring: 1.2 },
+  },
+  light: (-135 * Math.PI) / 180,
+  shadow: { x: 0.07, y: 0.09 },
+  membrane: [
+    { amplitude: 0.04, lobes: 3, speed: 0.9 },
+    { amplitude: 0.025, lobes: 5, speed: -1.3 },
+    { amplitude: 0.012, lobes: 9, speed: 2.1 },
   ],
+  tints: {
+    glow: { shift: 0, saturation: 0.22, lightness: 0.88 },
+    wash: { shift: 0, saturation: 0.4, lightness: 0.42 },
+    spot: { shift: 40, saturation: 0.45, lightness: 0.62 },
+  },
 };
+const LIGHT = CELL.light;
+const SHADOW = CELL.shadow;
+const CORE = CELL.core;
+const LIVE_RADIUS = 56;
+const MOMENT = 2;
 
-/** Un hasard fixe par case : le pointillé est le même à chaque fabrication. */
-function chance(ix, iy) {
-  let h = (ix * 374761393 + iy * 668265263) >>> 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
-  return [(h & 0xffff) / 0xffff, ((h >>> 16) & 0xffff) / 0xffff];
+const RAYS = { count: 72, from: 1.15, width: 0.022, alpha: 0.55, lensPerCell: 0.37 / 0.355 };
+const TAB_RAYS = { every: 3, width: 0.016 };
+
+const rgb = (hex) => {
+  const full = hex.length === 4 ? hex.replace(/[0-9a-f]/gi, (c) => c + c) : hex;
+  const n = parseInt(full.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+const toHex = (c) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+
+function hsl(h, s, l) {
+  const hue = (((h % 360) + 360) % 360) / 60;
+  const chroma = (1 - Math.abs(2 * l - 1)) * s;
+  const x = chroma * (1 - Math.abs((hue % 2) - 1));
+  const m = l - chroma / 2;
+  const [r, g, b] =
+    hue < 1
+      ? [chroma, x, 0]
+      : hue < 2
+        ? [x, chroma, 0]
+        : hue < 3
+          ? [0, chroma, x]
+          : hue < 4
+            ? [0, x, chroma]
+            : hue < 5
+              ? [x, 0, chroma]
+              : [chroma, 0, x];
+  return toHex([r, g, b].map((v) => (v + m) * 255));
 }
 
-/** La couleur d'un point de l'icône ; x et y vont de 0 à 1. `lens` est le rayon de la planche. */
-function colorAt(x, y, lens) {
-  const dx = (x - 0.5) / lens;
-  const dy = (y - 0.5) / lens;
-  const r = Math.hypot(dx, dy);
-  const angle = Math.atan2(dy, dx);
+const tint = (hue, { shift, saturation, lightness }) => hsl(hue + shift, saturation, lightness);
 
-  if (r > 1) {
-    // Le double filet, puis les rayons gravés : un long, un court.
-    if (r > 1.045 && r <= 1.085) return INK;
-    if (r <= 1.15) return PAPER;
-    const turn = ((angle / (Math.PI * 2)) * RAYS + RAYS) % RAYS;
-    const index = Math.round(turn) % RAYS;
-    const offset = Math.abs(turn - Math.round(turn)) * ((Math.PI * 2) / RAYS) * r;
-    const reach = index % 2 === 0 ? 9 : 1.34 + (index % 6) * 0.03;
-    return offset < 0.011 && r <= reach ? INK : PAPER;
-  }
+const circle = (x, y, r) => ({ circle: true, x, y, r });
+const line = (points, closed = false) => ({ points, closed });
 
-  const ground = mix(PLATE_GLOW, PLATE, Math.min(1, r) ** 2);
-  const membrane = CELL.membrane(angle);
-  // La membrane : deux traits, de petits barreaux entre les deux.
-  if (Math.abs(r - membrane) <= 0.028) return BONE;
-  if (Math.abs(r - (membrane - 0.075)) <= 0.011) return BONE;
-  if (r < membrane && r > membrane - 0.075) {
-    const rung = Math.abs(((angle * 40) / Math.PI) % 1);
-    return rung < 0.16 || rung > 0.84 ? mix(ground, BONE, 0.7) : ground;
+function arcPoints(x, y, r, from, to) {
+  const steps = Math.max(8, Math.ceil(Math.abs(to - from) * 12));
+  const points = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = from + ((to - from) * i) / steps;
+    points.push([x + Math.cos(a) * r, y + Math.sin(a) * r]);
   }
-  // Les cils, autour.
-  if (r > membrane && r < membrane + 0.13) {
-    const hair = Math.abs(((angle * 28) / Math.PI) % 1);
-    return hair < 0.09 || hair > 0.91 ? mix(ground, BONE, 0.75) : ground;
-  }
-  if (r > membrane) return ground;
-
-  // L'intérieur : un lavis léger, puis les organites, puis le pointillé.
-  const inside = mix(ground, VERDIGRIS, 0.1);
-  const { nucleus, nucleolus, vacuole, mitos } = CELL;
-  const toNucleus = Math.hypot(dx - nucleus.x, dy - nucleus.y);
-  if (Math.hypot(dx - nucleolus.x, dy - nucleolus.y) <= nucleolus.r) return BONE;
-  if (Math.abs(toNucleus - nucleus.r) <= 0.02) return BONE;
-  if (toNucleus < nucleus.r) return mix(PLATE, MADDER, 0.42);
-  const toVacuole = Math.hypot(dx - vacuole.x, dy - vacuole.y);
-  if (Math.abs(toVacuole - vacuole.r) <= 0.017) return BONE;
-  if (toVacuole < vacuole.r) return mix(PLATE, PRUSSIAN, 0.45);
-  for (const m of mitos) {
-    const cos = Math.cos(m.angle);
-    const sin = Math.sin(m.angle);
-    const u = ((dx - m.x) * cos + (dy - m.y) * sin) / m.long;
-    const v = (-(dx - m.x) * sin + (dy - m.y) * cos) / m.wide;
-    const d = Math.hypot(u, v);
-    if (Math.abs(d - 1) <= 0.16) return BONE;
-    if (d < 1) return Math.abs((u * 2.5) % 1) < 0.22 ? BONE : mix(PLATE, GAMBOGE, 0.5);
-  }
-  const cell = 0.05;
-  const ix = Math.floor(dx / cell);
-  const iy = Math.floor(dy / cell);
-  const [a, b] = chance(ix, iy);
-  const px = (ix + 0.2 + a * 0.6) * cell;
-  const py = (iy + 0.2 + b * 0.6) * cell;
-  // Plus serré près du bord : c'est l'ombre des gravures.
-  if (a + b < 0.5 + (r / membrane) * 1.3 && Math.hypot(dx - px, dy - py) < 0.011) return BONE;
-  return inside;
+  return points;
 }
 
-/** La même icône en vectoriel, pour l'onglet du navigateur. */
-function svg() {
-  const lens = 40;
-  const at = (v) => Math.round(v * 100) / 100;
-  let rays = "";
-  for (let index = 0; index < RAYS; index++) {
-    const angle = (index / RAYS) * Math.PI * 2;
-    const reach = index % 2 === 0 ? 2 : 1.34 + (index % 6) * 0.03;
-    rays += `M${at(50 + Math.cos(angle) * lens * 1.15)} ${at(50 + Math.sin(angle) * lens * 1.15)}L${at(50 + Math.cos(angle) * lens * reach)} ${at(50 + Math.sin(angle) * lens * reach)}`;
+function ellipsePoints(x, y, rx, ry, angle) {
+  const points = [];
+  for (let i = 0; i < 32; i++) {
+    const a = (i / 32) * Math.PI * 2;
+    const px = Math.cos(a) * rx;
+    const py = Math.sin(a) * ry;
+    points.push([
+      x + px * Math.cos(angle) - py * Math.sin(angle),
+      y + px * Math.sin(angle) + py * Math.cos(angle),
+    ]);
   }
-  let membrane = "";
-  for (let i = 0; i <= 72; i++) {
-    const angle = (i / 72) * Math.PI * 2;
-    const r = CELL.membrane(angle) * lens;
-    membrane += `${i === 0 ? "M" : "L"}${at(50 + Math.cos(angle) * r)} ${at(50 + Math.sin(angle) * r)}`;
+  return points;
+}
+
+function bezierPoints(p0, p1, p2, p3) {
+  const points = [];
+  for (let i = 0; i <= 16; i++) {
+    const t = i / 16;
+    const u = 1 - t;
+    points.push(
+      [0, 1].map(
+        (k) =>
+          u * u * u * p0[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * p3[k],
+      ),
+    );
   }
-  const { nucleus, nucleolus, vacuole, mitos } = CELL;
-  const circle = (c, fill, stroke) =>
-    `<circle cx="${at(50 + c.x * lens)}" cy="${at(50 + c.y * lens)}" r="${at(c.r * lens)}" fill="${fill}"${stroke ? ` stroke="${hex(BONE)}" stroke-width="1.3"` : ""} />`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" fill="${hex(PAPER)}" />
-  <path d="${rays}" stroke="${hex(INK)}" stroke-width="0.9" />
-  <circle cx="50" cy="50" r="${at(lens * 1.065)}" fill="none" stroke="${hex(INK)}" stroke-width="1.6" />
-  <circle cx="50" cy="50" r="${lens}" fill="${hex(PLATE)}" />
-  <path d="${membrane}Z" fill="${hex(mix(PLATE, VERDIGRIS, 0.1))}" stroke="${hex(BONE)}" stroke-width="2.2" />
-  ${mitos.map((m) => `<ellipse cx="${at(50 + m.x * lens)}" cy="${at(50 + m.y * lens)}" rx="${at(m.long * lens)}" ry="${at(m.wide * lens)}" transform="rotate(${at((m.angle * 180) / Math.PI)} ${at(50 + m.x * lens)} ${at(50 + m.y * lens)})" fill="${hex(mix(PLATE, GAMBOGE, 0.5))}" stroke="${hex(BONE)}" stroke-width="1.1" />`).join("\n  ")}
-  ${circle(vacuole, hex(mix(PLATE, PRUSSIAN, 0.45)), true)}
-  ${circle(nucleus, hex(mix(PLATE, MADDER, 0.42)), true)}
-  ${circle(nucleolus, hex(BONE), false)}
-</svg>
-`;
+  return points;
+}
+
+function membraneRadius(base, a) {
+  let shape = 1;
+  for (const wave of CELL.membrane)
+    shape += wave.amplitude * Math.sin(wave.lobes * a + MOMENT * wave.speed);
+  return base * shape;
+}
+
+function ring(cx, cy, base, scale, dx = 0, dy = 0) {
+  const points = [];
+  for (let i = 0; i < 96; i++) {
+    const a = (i / 96) * Math.PI * 2;
+    const r = membraneRadius(base, a) * scale;
+    points.push([cx + Math.cos(a) * r + dx, cy + Math.sin(a) * r + dy]);
+  }
+  return line(points, true);
+}
+
+function medallion(ops, nx, ny, nr, k) {
+  const bone = TOKENS.bone.hex;
+  ops.push({
+    fill: [circle(nx + nr * SHADOW.x * 2.2, ny + nr * SHADOW.y * 2.2, nr * 1.03)],
+    color: TOKENS.shadow.hex,
+    alpha: 0.7,
+  });
+  ops.push({ fill: [circle(nx, ny, nr)], color: TOKENS.plate.hex, alpha: 0.85 });
+  ops.push({ stroke: [circle(nx, ny, nr)], width: 2 * k, color: bone, alpha: 1 });
+  ops.push({ fill: [circle(nx, ny, nr)], color: TOKENS.plateMadder.hex, alpha: 0.42 });
+  const hatches = [];
+  for (let l = 0; l < 7; l++) {
+    const a = LIGHT + Math.PI - 0.75 + l * 0.25;
+    const deep = 0.3 * Math.cos((l - 3) * 0.3);
+    hatches.push(
+      line([
+        [nx + Math.cos(a) * nr * 0.94, ny + Math.sin(a) * nr * 0.94],
+        [nx + Math.cos(a) * nr * (0.94 - deep), ny + Math.sin(a) * nr * (0.94 - deep)],
+      ]),
+    );
+  }
+  ops.push({ stroke: hatches, width: 0.9 * k, color: bone, alpha: 0.45 });
+  ops.push({
+    stroke: [line(arcPoints(nx, ny, nr * 0.8, LIGHT - 0.55, LIGHT + 0.55))],
+    width: Math.max(1.4 * k, nr * 0.09),
+    color: bone,
+    alpha: 0.7,
+    cap: "round",
+  });
+  ops.push({ stroke: [circle(nx, ny, nr * 0.9)], width: k, color: bone, alpha: 0.55 });
+  const pores = [];
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 + MOMENT * 0.05;
+    pores.push(
+      circle(nx + Math.cos(a) * nr * 0.94, ny + Math.sin(a) * nr * 0.94, Math.max(k, nr * 0.045)),
+    );
+  }
+  ops.push({ fill: pores, color: bone, alpha: 0.85 });
+  const chromatin = [];
+  for (let i = 0; i < 5; i++) {
+    const a = i * 1.4 + 0.2 * Math.sin(MOMENT * 0.3 + i);
+    chromatin.push(
+      line(
+        bezierPoints(
+          [nx + Math.cos(a) * nr * 0.65, ny + Math.sin(a) * nr * 0.65],
+          [nx + Math.cos(a + 0.9) * nr * 0.2, ny + Math.sin(a + 0.9) * nr * 0.75],
+          [nx + Math.cos(a + 1.4) * nr * 0.7, ny + Math.sin(a + 1.4) * nr * 0.1],
+          [nx + Math.cos(a + 2.2) * nr * 0.6, ny + Math.sin(a + 2.2) * nr * 0.6],
+        ),
+      ),
+    );
+  }
+  ops.push({ stroke: chromatin, width: 1.1 * k, color: bone, alpha: 0.75 });
+  ops.push({ fill: [circle(nx + nr * 0.22, ny - nr * 0.18, nr * 0.3)], color: bone, alpha: 0.9 });
+  const rings = [circle(nx, ny, nr * CORE.innerRing), circle(nx, ny, nr * CORE.outerRing)];
+  ops.push({ stroke: rings, width: CORE.stroke.ring * k, color: bone, alpha: 0.85 });
+  const ticks = [];
+  for (let i = 0; i < CORE.ticks; i++) {
+    const a = (i / CORE.ticks) * Math.PI * 2;
+    const from = i % 4 === 0 ? CORE.innerRing : CORE.shortTick;
+    ticks.push(
+      line([
+        [nx + Math.cos(a) * nr * from, ny + Math.sin(a) * nr * from],
+        [nx + Math.cos(a) * nr * CORE.outerRing, ny + Math.sin(a) * nr * CORE.outerRing],
+      ]),
+    );
+  }
+  ops.push({ stroke: ticks, width: 0.9 * k, color: bone, alpha: 0.6 });
+}
+
+function cell(ops, cx, cy, base) {
+  const k = base / LIVE_RADIUS;
+  const hue = PIGMENT.hue;
+  const glow = tint(hue, CELL.tints.glow);
+  const bone = TOKENS.bone.hex;
+  const lift = [base * SHADOW.x * 1.6, base * SHADOW.y * 1.6];
+  ops.push({ fill: [ring(cx, cy, base, 1.02, ...lift)], color: TOKENS.shadow.hex, alpha: 0.55 });
+  ops.push({ fill: [ring(cx, cy, base, 1)], color: TOKENS.plate.hex, alpha: 0.5 });
+  ops.push({ fill: [ring(cx, cy, base, 1)], color: tint(hue, CELL.tints.wash), alpha: 0.26 });
+  ops.push({ stroke: [ring(cx, cy, base, 1)], width: 2 * k, color: glow, alpha: 0.95 });
+  const hatches = [];
+  const lit = [];
+  for (let i = 0; i < 96; i++) {
+    const a = (i / 96) * Math.PI * 2;
+    const r = membraneRadius(base, a);
+    const facing = Math.cos(a - (LIGHT + Math.PI));
+    if (facing >= 0.25) {
+      const inner = 0.94 - 0.2 * facing * facing;
+      hatches.push(
+        line([
+          [cx + Math.cos(a) * r * 0.94, cy + Math.sin(a) * r * 0.94],
+          [cx + Math.cos(a) * r * inner, cy + Math.sin(a) * r * inner],
+        ]),
+      );
+    }
+    if (Math.cos(a - LIGHT) >= 0.72)
+      lit.push([cx + Math.cos(a) * r * 0.9, cy + Math.sin(a) * r * 0.9]);
+  }
+  ops.push({ stroke: hatches, width: 0.9 * k, color: glow, alpha: 0.4 });
+  ops.push({ stroke: [line(lit)], width: 3.2 * k, color: bone, alpha: 0.5, cap: "round" });
+  ops.push({ stroke: [ring(cx, cy, base, 0.955)], width: k, color: glow, alpha: 0.7 });
+  const rungs = [];
+  for (let i = 0; i < 96; i += 2) {
+    const a = (i / 96) * Math.PI * 2;
+    const r = membraneRadius(base, a);
+    rungs.push(
+      line([
+        [cx + Math.cos(a) * r, cy + Math.sin(a) * r],
+        [cx + Math.cos(a) * r * 0.955, cy + Math.sin(a) * r * 0.955],
+      ]),
+    );
+  }
+  ops.push({ stroke: rungs, width: 0.8 * k, color: glow, alpha: 0.5 });
+  const random = rng(7);
+  const byAlpha = new Map();
+  for (let i = 0; i < 240; i++) {
+    const angle = random() * Math.PI * 2;
+    const distance = Math.pow(random(), 0.38) * 0.9;
+    const grain = CORE.grain.min + random() * CORE.grain.spread;
+    if (distance < CORE.clearing) continue;
+    const alpha = Math.round((0.3 + grain * 40) * 20) / 20;
+    if (!byAlpha.has(alpha)) byAlpha.set(alpha, []);
+    byAlpha
+      .get(alpha)
+      .push(
+        circle(
+          cx + Math.cos(angle) * base * distance,
+          cy + Math.sin(angle) * base * distance,
+          Math.max(0.7, LIVE_RADIUS * grain) * CORE.vesicle * k,
+        ),
+      );
+  }
+  for (const [alpha, bubbles] of byAlpha) {
+    ops.push({ stroke: bubbles, width: CORE.stroke.vesicle * k, color: bone, alpha });
+  }
+  const spots = rng(21);
+  const spot = tint(hue, CELL.tints.spot);
+  for (let i = 0; i < 4; i++) {
+    const angle = spots() * Math.PI * 2;
+    const distance = 0.45 + spots() * 0.3;
+    const size = 0.035 + spots() * 0.03;
+    const shape = line(
+      ellipsePoints(
+        cx + Math.cos(angle) * base * distance,
+        cy + Math.sin(angle) * base * distance,
+        base * size,
+        base * size * 0.62,
+        angle * 3,
+      ),
+      true,
+    );
+    ops.push({ fill: [shape], color: spot, alpha: 0.4 });
+    ops.push({ stroke: [shape], width: k, color: spot, alpha: 0.8 });
+  }
+  medallion(ops, cx, cy + base * CORE.drift, base * CORE.nucleus, k);
+}
+
+function drawing({ safe = false, tab = false } = {}) {
+  const base = safe ? 0.3 : 0.355;
+  const cx = 0.49;
+  const cy = 0.485;
+  const lens = base * RAYS.lensPerCell;
+  const ops = [{ water: true }];
+  const rays = [];
+  for (let i = 0; i < RAYS.count; i += tab ? TAB_RAYS.every : 1) {
+    const a = (i / RAYS.count) * Math.PI * 2;
+    const reach = i % 2 === 0 ? 0.75 / lens : 1.34 + (i % 6) * 0.03;
+    rays.push(
+      line([
+        [cx + Math.cos(a) * lens * RAYS.from, cy + Math.sin(a) * lens * RAYS.from],
+        [cx + Math.cos(a) * lens * reach, cy + Math.sin(a) * lens * reach],
+      ]),
+    );
+  }
+  ops.push({
+    stroke: rays,
+    width: tab ? TAB_RAYS.width : lens * RAYS.width,
+    color: TOKENS.bone.hex,
+    alpha: RAYS.alpha,
+  });
+  cell(ops, cx, cy, base);
+  return ops;
+}
+
+const SAMPLES = 4;
+
+function raster(ops, size) {
+  const n = size * SAMPLES;
+  const color = new Float64Array(size * size * 3);
+  const mask = new Uint16Array(size * size);
+  const inner = rgb(WATER.inner);
+  const outer = rgb(WATER.outer);
+  for (let py = 0; py < size; py++) {
+    for (let px = 0; px < size; px++) {
+      const t = Math.min(
+        1,
+        Math.hypot((px + 0.5) / size - WATER.x, (py + 0.5) / size - WATER.y) /
+          WATER.far /
+          WATER.stop,
+      );
+      for (let c = 0; c < 3; c++)
+        color[(py * size + px) * 3 + c] = inner[c] + (outer[c] - inner[c]) * t;
+    }
+  }
+  const mark = (sx, sy) => {
+    mask[(sy >> 2) * size + (sx >> 2)] |= 1 << ((sy & 3) * 4 + (sx & 3));
+  };
+  for (const op of ops) {
+    if (op.water) continue;
+    let box = [Infinity, Infinity, -Infinity, -Infinity];
+    const grow = (x0, y0, x1, y1) => {
+      box = [
+        Math.min(box[0], x0),
+        Math.min(box[1], y0),
+        Math.max(box[2], x1),
+        Math.max(box[3], y1),
+      ];
+    };
+    const span = (lo, hi) => [
+      Math.max(0, Math.floor(lo * n - 0.5)),
+      Math.min(n - 1, Math.ceil(hi * n - 0.5)),
+    ];
+    const at = (s) => (s + 0.5) / n;
+    if (op.fill) {
+      for (const shape of op.fill) {
+        if (shape.circle) {
+          const [y0, y1] = span(shape.y - shape.r, shape.y + shape.r);
+          const [x0, x1] = span(shape.x - shape.r, shape.x + shape.r);
+          for (let sy = y0; sy <= y1; sy++) {
+            for (let sx = x0; sx <= x1; sx++) {
+              if ((at(sx) - shape.x) ** 2 + (at(sy) - shape.y) ** 2 <= shape.r ** 2) mark(sx, sy);
+            }
+          }
+          grow(x0, y0, x1, y1);
+        } else {
+          const ys = shape.points.map((p) => p[1]);
+          const [y0, y1] = span(Math.min(...ys), Math.max(...ys));
+          const pts = shape.points;
+          for (let sy = y0; sy <= y1; sy++) {
+            const y = at(sy);
+            const cuts = [];
+            for (let i = 0; i < pts.length; i++) {
+              const [ax, ay] = pts[i];
+              const [bx, by] = pts[(i + 1) % pts.length];
+              if (ay <= y !== by <= y) cuts.push(ax + ((y - ay) / (by - ay)) * (bx - ax));
+            }
+            cuts.sort((a, b) => a - b);
+            for (let i = 0; i + 1 < cuts.length; i += 2) {
+              const [x0, x1] = [Math.ceil(cuts[i] * n - 0.5), Math.floor(cuts[i + 1] * n - 0.5)];
+              for (let sx = Math.max(0, x0); sx <= Math.min(n - 1, x1); sx++) mark(sx, sy);
+              grow(x0, sy, x1, sy);
+            }
+          }
+        }
+      }
+    } else {
+      const half = op.width / 2;
+      const round = op.cap === "round";
+      for (const shape of op.stroke) {
+        if (shape.circle) {
+          const reach = shape.r + half;
+          const [y0, y1] = span(shape.y - reach, shape.y + reach);
+          const [x0, x1] = span(shape.x - reach, shape.x + reach);
+          for (let sy = y0; sy <= y1; sy++) {
+            for (let sx = x0; sx <= x1; sx++) {
+              if (Math.abs(Math.hypot(at(sx) - shape.x, at(sy) - shape.y) - shape.r) <= half)
+                mark(sx, sy);
+            }
+          }
+          grow(x0, y0, x1, y1);
+          continue;
+        }
+        const pts = shape.points;
+        const last = shape.closed ? pts.length : pts.length - 1;
+        for (let i = 0; i < last; i++) {
+          const [ax, ay] = pts[i];
+          const [bx, by] = pts[(i + 1) % pts.length];
+          const roundStart = shape.closed || i > 0 || round;
+          const roundEnd = shape.closed || i < last - 1 || round;
+          const [y0, y1] = span(Math.min(ay, by) - half, Math.max(ay, by) + half);
+          const [x0, x1] = span(Math.min(ax, bx) - half, Math.max(ax, bx) + half);
+          const dx = bx - ax;
+          const dy = by - ay;
+          const length = Math.hypot(dx, dy) || 1e-9;
+          for (let sy = y0; sy <= y1; sy++) {
+            for (let sx = x0; sx <= x1; sx++) {
+              const px = at(sx) - ax;
+              const py = at(sy) - ay;
+              const along = (px * dx + py * dy) / length;
+              let inside;
+              if (along < 0) inside = roundStart && Math.hypot(px, py) <= half;
+              else if (along > length) inside = roundEnd && Math.hypot(px - dx, py - dy) <= half;
+              else inside = Math.abs(px * dy - py * dx) / length <= half;
+              if (inside) mark(sx, sy);
+            }
+          }
+          grow(x0, y0, x1, y1);
+        }
+      }
+    }
+    if (box[0] > box[2]) continue;
+    const paint = rgb(op.color);
+    const [bx0, by0, bx1, by1] = [
+      box[0] >> 2,
+      box[1] >> 2,
+      Math.min(size - 1, box[2] >> 2),
+      Math.min(size - 1, box[3] >> 2),
+    ];
+    for (let py = Math.max(0, by0); py <= by1; py++) {
+      for (let px = Math.max(0, bx0); px <= bx1; px++) {
+        const index = py * size + px;
+        let bits = mask[index];
+        if (bits === 0) continue;
+        mask[index] = 0;
+        let count = 0;
+        while (bits) {
+          bits &= bits - 1;
+          count++;
+        }
+        const cover = (op.alpha * count) / (SAMPLES * SAMPLES);
+        for (let c = 0; c < 3; c++) {
+          color[index * 3 + c] += (paint[c] - color[index * 3 + c]) * cover;
+        }
+      }
+    }
+  }
+  const raw = Buffer.alloc(size * (size * 3 + 1));
+  for (let py = 0; py < size; py++) {
+    raw[py * (size * 3 + 1)] = 0;
+    for (let i = 0; i < size * 3; i++)
+      raw[py * (size * 3 + 1) + 1 + i] = Math.round(color[py * size * 3 + i]);
+  }
+  return raw;
 }
 
 const CRC = new Uint32Array(256).map((_, n) => {
@@ -162,38 +525,12 @@ function chunk(type, data) {
   return Buffer.concat([head, data, tail]);
 }
 
-/** Dessine l'icône : chaque point est la moyenne de 4 × 4 mesures, pour des bords doux. */
-function png(size, lens) {
-  const SAMPLES = 4;
-  const raw = Buffer.alloc(size * (size * 3 + 1));
-  for (let py = 0; py < size; py++) {
-    const row = py * (size * 3 + 1);
-    raw[row] = 0;
-    for (let px = 0; px < size; px++) {
-      const sum = [0, 0, 0];
-      for (let sy = 0; sy < SAMPLES; sy++) {
-        for (let sx = 0; sx < SAMPLES; sx++) {
-          const color = colorAt(
-            (px + (sx + 0.5) / SAMPLES) / size,
-            (py + (sy + 0.5) / SAMPLES) / size,
-            lens,
-          );
-          sum[0] += color[0];
-          sum[1] += color[1];
-          sum[2] += color[2];
-        }
-      }
-      const at = row + 1 + px * 3;
-      raw[at] = Math.round(sum[0] / (SAMPLES * SAMPLES));
-      raw[at + 1] = Math.round(sum[1] / (SAMPLES * SAMPLES));
-      raw[at + 2] = Math.round(sum[2] / (SAMPLES * SAMPLES));
-    }
-  }
+function png(size, raw) {
   const header = Buffer.alloc(13);
   header.writeUInt32BE(size, 0);
   header.writeUInt32BE(size, 4);
-  header[8] = 8; // 8 bits par couleur
-  header[9] = 2; // rouge, vert, bleu
+  header[8] = 8;
+  header[9] = 2;
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk("IHDR", header),
@@ -202,17 +539,60 @@ function png(size, lens) {
   ]);
 }
 
-fs.mkdirSync(OUT, { recursive: true });
-const FILES = [
-  ["icon-192.png", 192, 0.37],
-  ["icon-512.png", 512, 0.37],
-  // Android découpe cette icône en rond ou en carré arrondi : le dessin reste au centre.
-  ["icon-maskable-512.png", 512, 0.29],
-  ["apple-touch-icon.png", 180, 0.37],
-];
-for (const [name, size, lens] of FILES) {
-  fs.writeFileSync(path.join(OUT, name), png(size, lens));
-  process.stdout.write(`${name} (${String(size)} px)\n`);
+function svg(ops) {
+  const at = (v) => String(Math.round(v * 1000) / 10);
+  const d = (shape) => {
+    if (shape.circle) {
+      const r = at(shape.r);
+      return `M${at(shape.x - shape.r)} ${at(shape.y)}a${r} ${r} 0 1 0 ${at(2 * shape.r)} 0a${r} ${r} 0 1 0 -${at(2 * shape.r)} 0`;
+    }
+    return (
+      shape.points.map((p, i) => `${i === 0 ? "M" : "L"}${at(p[0])} ${at(p[1])}`).join("") +
+      (shape.closed ? "Z" : "")
+    );
+  };
+  const body = ops.map((op) => {
+    if (op.water) return `<rect width="100" height="100" fill="url(#water)"/>`;
+    const shapes = op.fill ?? op.stroke;
+    const paths = shapes.map(d).join("");
+    const opacity =
+      op.alpha === 1
+        ? ""
+        : op.fill
+          ? ` fill-opacity="${op.alpha}"`
+          : ` stroke-opacity="${op.alpha}"`;
+    if (op.fill) return `<path d="${paths}" fill="${op.color}"${opacity}/>`;
+    const cap = op.cap === "round" ? ` stroke-linecap="round"` : "";
+    return `<path d="${paths}" fill="none" stroke="${op.color}" stroke-width="${at(op.width)}"${opacity}${cap} stroke-linejoin="round"/>`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs><radialGradient id="water" cx="${at(WATER.x)}" cy="${at(WATER.y)}" r="${at(WATER.far * WATER.stop)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${WATER.inner}"/><stop offset="1" stop-color="${WATER.outer}"/></radialGradient></defs>
+${body.join("\n")}
+</svg>
+`;
 }
-fs.writeFileSync(path.join(OUT, "icon.svg"), svg());
-process.stdout.write("icon.svg\n");
+
+const FILES = [
+  ["icon-192.png", 192, false],
+  ["icon-512.png", 512, false],
+  ["icon-maskable-512.png", 512, true],
+  ["apple-touch-icon.png", 180, false],
+];
+
+function icons() {
+  const result = {};
+  for (const [name, size, safe] of FILES)
+    result[name] = { size, raw: raster(drawing({ safe }), size) };
+  result["icon.svg"] = { text: svg(drawing({ tab: true })) };
+  return result;
+}
+
+module.exports = { TOKENS, WATER, PIGMENT, CELL, tint, FILES, icons };
+
+if (require.main === module) {
+  fs.mkdirSync(OUT, { recursive: true });
+  for (const [name, icon] of Object.entries(icons())) {
+    fs.writeFileSync(path.join(OUT, name), icon.text ?? png(icon.size, icon.raw));
+    process.stdout.write(`${name}\n`);
+  }
+}

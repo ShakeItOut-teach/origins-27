@@ -4,6 +4,8 @@ Date : 2026-12-22 · État : Accepté par le propriétaire le 22/12/2026 (branch
 `barre-navigateur-sombre`).
 Change les règles G-59 (charte, partie 13) et F-08 (`docs/regles/interface.md`). S'appuie sur
 l'ADR 0138 (la charte v3).
+Complété par l'ADR 0157 (22/12/2026) : l'icône du jeu est une troisième exception. Les « deux
+exceptions » et le « nulle part ailleurs » ci-dessous datent d'avant (renvoi ajouté par Claude).
 
 ## Contexte
 
@@ -50,8 +52,8 @@ Il a répondu, mot pour mot :
 3. **Pendant que le jeu tourne**, la barre change par le code, toujours depuis un jeton lu dans la
    page (`game/browserBar.ts`) : l'eau de chaque écran de l'arrivée, le panneau de l'écran d'erreur
    en page entière. Aucune couleur n'y est écrite.
-4. G-59, F-08, l'en-tête de `theme/tokens.css` et `packages/client/CLAUDE.md` nomment la même
-   exception ; la charte § 3 renvoie à G-59.
+4. G-59, F-08 et `packages/client/CLAUDE.md` nomment la même exception ;
+   la charte § 3 renvoie à G-59.
 
 ## Ce qu'on risque
 
@@ -63,7 +65,7 @@ change pas, et ne voit ni `index.html`, ni le manifeste, ni le script de la pré
 ## Fichiers touchés
 
 - `docs/identite/charte.md` (§ 3, G-59), `docs/regles/interface.md` (F-08) ;
-- `packages/client/src/theme/tokens.css` (en-tête), `packages/client/CLAUDE.md` ;
+- `packages/client/CLAUDE.md` ;
 - `packages/client/index.html`, `packages/client/public/manifest.webmanifest`,
   `scripts/make-presentation.cjs`, tenus par `theme/browserBar.test.ts` et
   `theme/presentation.test.ts`.

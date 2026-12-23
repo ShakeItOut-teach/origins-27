@@ -32,9 +32,9 @@ Relevés dans les refus réels du gardien. Pour chacun : la règle, puis la ques
    bornée.
 7. **Le stockage local mal tenu** (`F-19`). Une clé versionnée (`….v1`), une valeur absente,
    abîmée ou refusée par le navigateur : chaque cas est géré et testé.
-8. **Un document qui dit autre chose que le code** (`C-15`). Relis ton ADR, tes commentaires,
-   tes textes à l'écran, les tâches du plan (`docs/plans/`), `CLAUDE.md` et le modèle de PR
-   contre ce que fait vraiment le code, chiffres et délais compris.
+8. **Un document qui dit autre chose que le code** (`C-15`). Relis ton ADR, tes textes à l'écran,
+   les tâches du plan (`docs/plans/`), `CLAUDE.md` et le modèle de PR contre ce que fait vraiment
+   le code, chiffres et délais compris.
 9. **Une nouveauté sans mesure** (`C-17`). Que compteras-tu pour savoir si ça marche ? La mesure
    est lue quelque part (`/stats`).
 10. **Un changement visible sans captures** (`F-10`, `F-05`). Téléphone (375 px) et ordinateur
@@ -55,6 +55,12 @@ Relevés dans les refus réels du gardien. Pour chacun : la règle, puis la ques
     choisit (quand il gagne ou ouvre un coffre, l'ordre de ses ordres), il peut placer le bon
     tirage là où il veut. Chaque flux de hasard est indexé par un compteur à lui, que le joueur
     ne peut pas décaler ; un test le prouve en jouant les deux ordres possibles.
+16. **Un pourquoi écrit en commentaire** (`C-04`, ADR 0158). Le code n'a aucun commentaire, tests
+    compris, ni renvoi « voir ADR … ». Ce que le code ne dit pas par ses noms va dans l'ADR ou la
+    spécification du changement. En déplaçant du code vers un fichier neuf, retire ses
+    commentaires : un fichier neuf n'y a pas droit. Un commentaire retiré se note par `pnpm dette`.
+    Un commentaire en dette que ton changement rend faux se retire (`pnpm dette`), il ne se
+    corrige pas.
 
 ## Attaquer son propre travail
 

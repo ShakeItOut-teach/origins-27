@@ -1,0 +1,209 @@
+import { describe, expect, it } from "vitest";
+
+const node = (
+  globalThis as unknown as {
+    readonly process: { readonly getBuiltinModule: (name: string) => unknown };
+  }
+).process;
+const { readFileSync } = node.getBuiltinModule("node:fs") as {
+  readonly readFileSync: (url: URL, encoding: "utf8") => string;
+};
+const { runInNewContext } = node.getBuiltinModule("node:vm") as {
+  readonly runInNewContext: (code: string, context: object) => unknown;
+};
+
+const SOURCE = readFileSync(new URL("../public/sw.js", import.meta.url), "utf8");
+const ORIGIN = "https://origins27.com";
+const CACHE = /const CACHE = "([^"]+)";/.exec(SOURCE)?.[1] ?? "";
+
+class Kept {
+  readonly body: string;
+  readonly type: string;
+  readonly headers = {
+    get: (name: string): string | null =>
+      name.toLowerCase() === "content-type" ? this.type : null,
+  };
+  constructor(body: string, type: string) {
+    this.body = body;
+    this.type = type;
+  }
+  clone(): Kept {
+    return new Kept(this.body, this.type);
+  }
+  text(): Promise<string> {
+    return Promise.resolve(this.body);
+  }
+}
+const html = (body: string) => new Kept(body, "text/html; charset=utf-8");
+const js = (body: string) => new Kept(body, "application/javascript");
+const css = (body: string) => new Kept(body, "text/css");
+const binary = (body: string) => new Kept(body, "application/octet-stream");
+
+type Key = string | { readonly url: string };
+const href = (key: Key): string => new URL(typeof key === "string" ? key : key.url, ORIGIN).href;
+
+class Shelf {
+  readonly entries = new Map<string, Kept>();
+  private reads = 0;
+  keys(): Promise<{ url: string }[]> {
+    return Promise.resolve([...this.entries.keys()].map((url) => ({ url })));
+  }
+  match(key: Key): Promise<Kept | undefined> {
+    this.reads += 1;
+    if (this.reads > 100) return Promise.reject(new Error("la réserve est lue sans fin"));
+    return Promise.resolve(this.entries.get(href(key)));
+  }
+  put(key: Key, response: Kept): Promise<void> {
+    this.entries.set(href(key), response);
+    return Promise.resolve();
+  }
+}
+
+class FullShelf extends Shelf {
+  override put(): Promise<void> {
+    return Promise.reject(new Error("réserve pleine"));
+  }
+}
+
+interface Event {
+  readonly request?: { readonly url: string; readonly method: string; readonly mode: string };
+  waitUntil(work: Promise<unknown>): void;
+  respondWith(answer: Promise<unknown>): void;
+}
+
+function device(old: string, kept: Readonly<Record<string, Kept>>) {
+  const shelves = new Map<string, Shelf>();
+  const shelf = new Shelf();
+  for (const [path, response] of Object.entries(kept)) shelf.entries.set(href(path), response);
+  shelves.set(old, shelf);
+  const listeners = new Map<string, (event: Event) => void>();
+  const claims: number[] = [];
+  const context = {
+    URL,
+    self: {
+      location: { origin: ORIGIN },
+      addEventListener: (type: string, listener: (event: Event) => void) => {
+        listeners.set(type, listener);
+      },
+      skipWaiting: () => undefined,
+      clients: {
+        claim: () => {
+          claims.push(claims.length);
+          return Promise.resolve();
+        },
+      },
+    },
+    caches: {
+      keys: () => Promise.resolve([...shelves.keys()]),
+      open: (name: string) => {
+        const found = shelves.get(name) ?? new Shelf();
+        shelves.set(name, found);
+        return Promise.resolve(found);
+      },
+      delete: (name: string) => Promise.resolve(shelves.delete(name)),
+    },
+    fetch: () => Promise.reject(new Error("hors connexion")),
+  };
+  runInNewContext(SOURCE, context);
+  async function dispatch(type: string, request?: Event["request"]): Promise<unknown> {
+    const work: Promise<unknown>[] = [];
+    let answer: Promise<unknown> | undefined;
+    listeners.get(type)?.({
+      ...(request === undefined ? {} : { request }),
+      waitUntil: (promise) => work.push(promise),
+      respondWith: (promise) => {
+        answer = promise;
+      },
+    });
+    await Promise.all(work);
+    return answer;
+  }
+  return { shelves, claims, dispatch };
+}
+
+const page = (path: string) => ({ url: `${ORIGIN}${path}`, method: "GET", mode: "navigate" });
+const file = (path: string) => ({ url: `${ORIGIN}${path}`, method: "GET", mode: "no-cors" });
+const bodyOf = async (answer: unknown) => ((await answer) as Kept | undefined)?.body;
+
+describe("la réserve de l'appareil change de nom (sw.js, ADR 0155)", () => {
+  const before = {
+    "/": html('<script type="module" src="/assets/index-abc.js"></script>'),
+    "/assets/index-abc.js": js(
+      'const m=["assets/lazy-def.js","assets/page-ghi.css"];import(`./lazy-def.js`);import("./absent-jkl.js");import("./part-stu.js")',
+    ),
+    "/assets/lazy-def.js": js("le code chargé à la demande"),
+    "/assets/part-stu.js": js('import{a}from"./index-abc.js"'),
+    "/assets/page-ghi.css": css("@font-face{src:url(/assets/font-mno.woff2)}"),
+    "/assets/font-mno.woff2": binary("la police"),
+    "/assets/absent-jkl.js": html("la page que le site renvoie pour un fichier absent"),
+    "/assets/vieux-xyz.js": js("le code d'une version passée"),
+    "/icons/icon-192.png": binary("l'ancienne icône"),
+  };
+
+  it("le nom de la réserve est lu dans sw.js", () => {
+    expect(CACHE).toMatch(/^o27-v\d+$/);
+  });
+
+  it("la page et les fichiers qu'elle cite, de proche en proche, passent ; rien d'autre", async () => {
+    const { shelves, dispatch } = device("o27-v2", before);
+    await dispatch("activate");
+    expect([...shelves.keys()]).toEqual([CACHE]);
+    const kept = [...(shelves.get(CACHE)?.entries.keys() ?? [])].sort();
+    expect(kept).toEqual(
+      [
+        "/",
+        "/assets/font-mno.woff2",
+        "/assets/index-abc.js",
+        "/assets/lazy-def.js",
+        "/assets/page-ghi.css",
+        "/assets/part-stu.js",
+      ].map((path) => `${ORIGIN}${path}`),
+    );
+  });
+
+  it("le code d'une version passée, que la page ne cite plus, ne passe pas", async () => {
+    const { shelves, dispatch } = device("o27-v2", before);
+    await dispatch("activate");
+    expect(shelves.get(CACHE)?.entries.has(`${ORIGIN}/assets/vieux-xyz.js`)).toBe(false);
+  });
+
+  it("une page gardée sous /assets/ (un fichier absent) ne passe pas, même citée", async () => {
+    const { shelves, dispatch } = device("o27-v2", before);
+    await dispatch("activate");
+    expect(shelves.get(CACHE)?.entries.has(`${ORIGIN}/assets/absent-jkl.js`)).toBe(false);
+  });
+
+  it("hors connexion, après le changement de nom, le jeu s'ouvre encore", async () => {
+    const { dispatch } = device("o27-v2", before);
+    await dispatch("activate");
+    expect(await bodyOf(dispatch("fetch", page("/")))).toBe(before["/"].body);
+    expect(await bodyOf(dispatch("fetch", file("/assets/index-abc.js")))).toBe(
+      before["/assets/index-abc.js"].body,
+    );
+    expect(await bodyOf(dispatch("fetch", file("/assets/lazy-def.js")))).toBe(
+      "le code chargé à la demande",
+    );
+  });
+
+  it("l'ancienne icône n'est jamais resservie : elle vient du réseau, la nouvelle", async () => {
+    const { dispatch } = device("o27-v2", before);
+    await dispatch("activate");
+    await expect(dispatch("fetch", file("/icons/icon-192.png"))).rejects.toThrow("hors connexion");
+  });
+
+  it("ce que la nouvelle réserve a déjà n'est pas remplacé par l'ancien", async () => {
+    const { shelves, dispatch } = device("o27-v2", before);
+    shelves.set(CACHE, new Shelf());
+    await shelves.get(CACHE)?.put("/", html("la page neuve"));
+    await dispatch("activate");
+    expect(await bodyOf(dispatch("fetch", page("/")))).toBe("la page neuve");
+  });
+
+  it("une recopie qui échoue (réserve pleine) efface quand même l'ancienne réserve", async () => {
+    const { shelves, claims, dispatch } = device("o27-v2", before);
+    shelves.set(CACHE, new FullShelf());
+    await expect(dispatch("activate")).rejects.toThrow("réserve pleine");
+    expect(shelves.has("o27-v2")).toBe(false);
+    expect(claims.length).toBe(1);
+  });
+});

@@ -1,5 +1,6 @@
 // Le registre de dette : les écarts d'avant les règles, comptés un par un (C-02).
 // Forme : { règle: { « fichier » ou « fichier › détail »: poids } }.
+const { nommeEnEntier } = require("./depot.cjs");
 
 const SEPARATEUR = " › ";
 
@@ -49,15 +50,20 @@ function comparerAuRegistre(ecarts, registre) {
   return { mesure, nouveaux, aRetirer };
 }
 
-/**
- * La dette ne peut que baisser. Compare deux versions d'un registre : rien de nouveau, rien
- * qui monte.
- */
-function detteQuiBaisse(avant, apres, fichier) {
+const reglesOuvrables = ({ avant, apres, adrs, controlesAvant }) =>
+  Object.keys(apres).filter(
+    (regle) =>
+      avant[regle] === undefined &&
+      nommeEnEntier(adrs, regle) &&
+      !controlesAvant.some((texte) => texte.includes(`"${regle}"`)),
+  );
+
+function detteQuiBaisse(avant, apres, fichier, ouvertes = {}) {
   const ecarts = [];
   for (const [regle, lignes] of Object.entries(apres)) {
+    const base = avant[regle] ?? ouvertes[regle];
     for (const [cle, nombre] of Object.entries(lignes)) {
-      const permis = avant[regle]?.[cle];
+      const permis = base?.[cle];
       if (permis === undefined) {
         ecarts.push({ regle: "C-02", fichier, message: `dette ajoutée : ${regle} pour ${cle}` });
       } else if (nombre > permis) {
@@ -81,4 +87,12 @@ function registreEslint(texte) {
   return total;
 }
 
-module.exports = { comparerAuRegistre, compter, detteQuiBaisse, fichierDe, ranger, registreEslint };
+module.exports = {
+  comparerAuRegistre,
+  compter,
+  detteQuiBaisse,
+  fichierDe,
+  ranger,
+  registreEslint,
+  reglesOuvrables,
+};

@@ -38,3 +38,37 @@ export function blend(from: number, to: number, part: number): number {
   };
   return channel(16) | channel(8) | channel(0);
 }
+
+export function hsl(h: number, s: number, l: number): number {
+  const hue = (((h % 360) + 360) % 360) / 60;
+  const chroma = (1 - Math.abs(2 * l - 1)) * s;
+  const x = chroma * (1 - Math.abs((hue % 2) - 1));
+  const m = l - chroma / 2;
+  const [r, g, b] =
+    hue < 1
+      ? [chroma, x, 0]
+      : hue < 2
+        ? [x, chroma, 0]
+        : hue < 3
+          ? [0, chroma, x]
+          : hue < 4
+            ? [0, x, chroma]
+            : hue < 5
+              ? [x, 0, chroma]
+              : [chroma, 0, x];
+  const channel = (value: number): number => Math.round((value + m) * 255);
+  return (channel(r) << 16) | (channel(g) << 8) | channel(b);
+}
+
+export const CELL_TINTS = {
+  glow: { shift: 0, saturation: 0.22, lightness: 0.88 },
+  wash: { shift: 0, saturation: 0.4, lightness: 0.42 },
+  spot: { shift: 40, saturation: 0.45, lightness: 0.62 },
+} as const;
+
+export function cellTint(
+  hue: number,
+  tint: { readonly shift: number; readonly saturation: number; readonly lightness: number },
+): number {
+  return hsl(hue + tint.shift, tint.saturation, tint.lightness);
+}

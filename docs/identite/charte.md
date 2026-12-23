@@ -41,8 +41,8 @@ laid ». Ne reviennent pas :
 
 Les valeurs vivent dans `packages/client/src/theme/tokens.css` (et dans `jetons.json`, à côté de
 ce fichier, pour les outils). Aucune couleur n'est écrite ailleurs, sauf là où le navigateur
-l'exige (G-59, ADR 0156). Pendant l'arrivée, la barre du navigateur prend l'eau du haut de
-l'écran, puis rend celle de l'en-tête (`game/browserBar.ts`).
+l'exige (G-59, ADR 0156) et dans l'icône du jeu (G-59, ADR 0157). Pendant l'arrivée, la barre du
+navigateur prend l'eau du haut de l'écran, puis rend celle de l'en-tête (`game/browserBar.ts`).
 
 **L'interface**
 
@@ -484,7 +484,7 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
 | Figures des lignées d'APEX (jeu)       | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)              |
 | Gravures des organites (la lame)       | `packages/client/public/organites/` (ADR 0134 ; originaux dans `refonte-ux\gravures\`, hors du dépôt)  |
 | Gravures des lignées (film)            | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                              |
-| Icônes de l'application                | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`)                                  |
+| Icônes de l'application                | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`, ADR 0155)                        |
 | Page de présentation                   | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`)       |
 | Vidéo de présentation                  | `packages/client/public/decouvrir/origins27.webm` (faite par `scripts/make-video.cjs`)                 |
 | Pourquoi cette charte                  | `docs/adr/0138-charte-v3-l-interface-sombre-remplace-l-atlas.md` (l'Atlas d'avant : ADR 0014)          |
@@ -497,7 +497,7 @@ Tout ce qui sert à montrer le jeu est fabriqué par des scripts, jamais retouch
 | Quoi                     | Commande                                        | Ce qu'on change pour le modifier                         |
 | ------------------------ | ----------------------------------------------- | -------------------------------------------------------- |
 | Les neuf planches d'APEX | `node scripts/make-plates.cjs`                  | Les points de l'animal, dans `scripts/identite/lignees/` |
-| L'icône                  | `node scripts/make-icons.cjs`                   | Les mesures en tête du script                            |
+| L'icône                  | `node scripts/make-icons.cjs`                   | Les mesures en tête du script, recopiées de `cell/`      |
 | La vidéo et les captures | `pnpm build` puis `node scripts/make-video.cjs` | Le scénario, dans `scripts/video/scenario.cjs`           |
 | La page de présentation  | `node scripts/make-presentation.cjs`            | Les textes en tête du script                             |
 
@@ -505,6 +505,23 @@ L'ordre compte : les planches, puis la vidéo (elle montre les planches et captu
 la page (elle montre la vidéo, les captures et les figures d'APEX du jeu, `public/apex/`).
 Un test relance le script de la page et refuse une page qui n'est pas exactement celle qu'il
 fabrique (ADR 0118) : un texte changé dans le jeu demande de relancer le script.
+
+**L'icône** (ADR 0155 ; l'icône A2 et les 24 rayons de l'onglet sont des choix du propriétaire du
+22/12/2026) : la cellule du jeu, dessinée comme sur la lame, sur l'eau sombre (`--slide-water`), et
+autour d'elle les 72 rayons de la première icône, tracés en os (`--bone`). L'onglet (`icon.svg`)
+n'en garde que 24, plus épais pour rester nets à 32 points ; l'icône que découpe Android a sa
+cellule plus petite, pour tenir dans le cercle sûr (cette épaisseur et cette cellule sont des
+choix de Claude, pas du propriétaire). Le script lit ses couleurs dans les jetons. De la cellule du
+jeu (`cell/`), il recopie cinq constantes : les valeurs de `CORE` qu'il emploie, `LIGHT`, `SHADOW`,
+`MEMBRANE_WAVES` et `CELL_TINTS` ; le reste de son dessin est recopié à la main, sans contrôle.
+Une icône changée demande aussi un nouveau nom de réserve dans `public/sw.js` (`CACHE`), sinon les
+téléphones gardent l'ancienne en réserve. La machine en contrôle une partie (ADR 0118) : un test
+(`theme/icons.test.ts`) refuse une icône qui n'est pas exactement celle que fabrique le script, un
+code `#…` écrit dans le script, une des cinq constantes différente de celle du jeu, et une icône
+changée qui garde le nom de réserve de la dernière ligne de `RELEASES` ; une ligne de `RELEASES`
+réécrite au lieu d'ajoutée ne se voit qu'à la relecture du changement. Une icône déjà posée sur
+l'écran d'accueil ne change pas pour autant : sur iPhone, elle reste l'ancienne jusqu'à ce que le
+joueur réinstalle le jeu ; sur Android, le navigateur la remet à jour à son rythme.
 
 - **La vidéo est tournée dans le vrai jeu** : un navigateur sans fenêtre ouvre le jeu construit, à
   la taille d'un téléphone, et joue le scénario. Aucune image n'est truquée. Elle dure moins de
@@ -766,12 +783,15 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   `0x…` ou un nom de couleur ailleurs ; jamais de `color-mix()` ni de dégradé hors de `tokens.css` ;
   jamais les anciens noms de jetons dans le code neuf. Une teinte garde son rôle (§ 3) : le corail
   pour la menace, le vert pour la vie, l'or pour ce qui se gagne, le dégradé signature pour ce qui
-  est précieux ; sur la carte, PVE, PVP et alliés. Seule exception, là où le navigateur exige une
-  couleur écrite, sans lire les jetons (ADR 0156) : la balise `theme-color` de
+  est précieux ; sur la carte, PVE, PVP et alliés. Deux exceptions. D'abord, là où le navigateur
+  exige une couleur écrite, sans lire les jetons (ADR 0156) : la balise `theme-color` de
   `packages/client/index.html` (`--bar`), le manifeste `manifest.webmanifest` (`theme_color` :
   `--bar` ; `background_color` : `--night`), et les pages de présentation `/decouvrir/` et
   `/discover/`, dont les couleurs de l'Atlas sont écrites une fois, en tête de
-  `scripts/make-presentation.cjs`. — _Machine (couleur écrite dans une feuille de style : `pnpm regles`, règle F-08 ; la balise et le manifeste égalent leurs jetons : `theme/browserBar.test.ts` ; la page de présentation est celle de son script : `theme/presentation.test.ts`) ; à construire pour le code TypeScript, les `color-mix()`, les dégradés et les anciens noms de jetons._
+  `scripts/make-presentation.cjs`. Ensuite, l'icône du jeu (ADR 0157) : les trois teintes de la
+  cellule et le dégradé de l'eau dans `scripts/make-icons.cjs` ; dans
+  `packages/client/public/icons/icon.svg`, ces couleurs et celles des jetons que le script y
+  recopie ; rien d'autre. — _Machine (couleur écrite dans une feuille de style : `pnpm regles`, règle F-08 ; la balise et le manifeste égalent leurs jetons : `theme/browserBar.test.ts` ; la page de présentation est celle de son script : `theme/presentation.test.ts` ; l'icône lit ses jetons et les teintes de la cellule du jeu : `theme/icons.test.ts`) ; à construire pour le code TypeScript, les `color-mix()`, les dégradés et les anciens noms de jetons._
 
 ### Écriture
 
