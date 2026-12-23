@@ -2,9 +2,10 @@ import type { TextKey } from "@o27/data";
 import type { Ref } from "react";
 import { waitingLabel } from "../game/tabs";
 import type { Tab, Waiting } from "../game/tabs";
-import { fillText, translate } from "../game/text";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
+import { TabNew } from "./TabNew";
 import { useIdleMeasure, useKeyShortcuts } from "./tabBarHooks";
 import { WaitBadge } from "./WaitBadge";
 import "./TabBar.css";
@@ -34,12 +35,6 @@ export function TabBar({ lang, tabs, current, waiting, onPick, questsRef, fresh 
   useIdleMeasure(waiting);
   return (
     <nav className="tabbar" aria-label={t("tabs.label")} data-testid="tabbar">
-      {fresh !== null && (
-        <p className="tabbar-new" role="status" data-testid="tab-new">
-          <LineIcon name={fresh} size={20} />
-          {fillText(t("tabs.new"), { tab: t(`tab.${fresh}`) })}
-        </p>
-      )}
       <div className="tabbar-list" role="tablist">
         {tabs.map((tab) => {
           const name = t(`tab.${tab}`);
@@ -68,6 +63,7 @@ export function TabBar({ lang, tabs, current, waiting, onPick, questsRef, fresh 
           );
         })}
       </div>
+      {fresh !== null && <TabNew key={fresh} lang={lang} tab={fresh} />}
     </nav>
   );
 }

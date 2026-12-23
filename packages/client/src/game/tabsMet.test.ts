@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { TABS_MET_KEY, meet, newTab, readTabsMet, saveTabsMet, shownTabs } from "./tabsMet";
+import {
+  TABS_MET_KEY,
+  TABS_TOLD_KEY,
+  meet,
+  newTab,
+  readTabsMet,
+  saveTabsMet,
+  shownTabs,
+  tabTold,
+  tellTab,
+} from "./tabsMet";
 import type { Tab } from "./tabs";
 
 function shelf(value: string | null = null): Pick<Storage, "getItem" | "setItem"> & {
@@ -95,5 +105,24 @@ describe("les onglets qui apparaissent un à un (ADR 0147)", () => {
     expect(() => {
       saveTabsMet(refusing, ["cell"]);
     }).not.toThrow();
+  });
+});
+
+describe("les onglets déjà annoncés sur cet appareil (F-19)", () => {
+  it("rien de gardé, ou une valeur abîmée : pas encore annoncé", () => {
+    for (const value of [null, "{abîmé", "3", '{"cell":1}', '["nope"]']) {
+      expect(tabTold(shelf(value), "cell")).toBe(false);
+    }
+    expect(tabTold(null, "cell")).toBe(false);
+    expect(TABS_TOLD_KEY).toBe("o27.onglets-annonces.v1");
+  });
+
+  it("un onglet annoncé se garde une fois, avec les autres", () => {
+    const store = shelf('["nope","cell"]');
+    tellTab(store, "map");
+    tellTab(store, "map");
+    expect(store.saved).toBe('["cell","map"]');
+    expect(tabTold(store, "map")).toBe(true);
+    expect(tabTold(store, "more")).toBe(false);
   });
 });

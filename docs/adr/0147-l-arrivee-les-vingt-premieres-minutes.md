@@ -41,7 +41,7 @@ que rien n'y mène, et tous les onglets ouverts par la table paraissaient d'un c
    onglets sont ouverts. L'appareil retient ceux que le joueur a vus (`o27.onglets.v1`) ; un seul
    onglet nouveau se montre à la fois, dans l'ordre Héros, Cellule, Carte, Récits, Plus (Plus en
    dernier : c'est le « Plus » du plan), annoncé par « Nouveau : … » au-dessus de la barre, sans
-   filet sur l'onglet (G-46). Tant que les dix coffres sont fermés, les Héros restent toujours
+   filet sur l'onglet (G-46) ; l'annonce ne reste pas (voir « L'annonce s'en va »). Tant que les dix coffres sont fermés, les Héros restent toujours
    là et les autres onglets attendent ; si l'arrivée n'a pas pu se montrer et que la cellule a
    été vue d'abord, les Héros ne disparaissent pas. Un tuto en cours montre toujours l'onglet où
    il mène, même jamais visité. Un joueur
@@ -66,12 +66,45 @@ que rien n'y mène, et tous les onglets ouverts par la table paraissaient d'un c
    (le premier combat) ouverte avant la fin des 20 minutes. Mesuré : coffres à 0 s, premier
    chantier à 4 s, carte à 2 min 29, chasse ouverte entre 7 et 10 minutes.
 
+## L'annonce s'en va (23/12/2026)
+
+L'annonce restait jusqu'à ce que le joueur ouvre l'onglet. Le propriétaire, devant « Nouveau :
+Plus » sur la Carte, a écrit, mot pour mot :
+
+> « Qu'est ce que ce : nouveau plus ? »
+
+puis :
+
+> « Si j'avais déjà ouvert l'océan et il reste »
+
+Le reste est la lecture de Claude, la durée comprise :
+
+- **Chaque onglet s'annonce une seule fois**, 6 secondes (`TAB_NEW_SECONDS`, la durée d'une image
+  d'un récit, `--dur-story`), puis l'annonce s'en va d'elle-même ; tout de suite si l'on ouvre
+  l'onglet. L'onglet reste dans la barre, et l'ordre où les onglets paraissent ne change pas.
+- **Elle ne revient pas** en changeant d'onglet ni en rechargeant. Montrée une seconde, elle est
+  retenue par l'appareil sous une clé à part (`o27.onglets-annonces.v1`) : `o27.onglets.v1` garde
+  son sens et sa forme, et se relit comme avant. Un joueur dont l'annonce restait la voit donc une
+  dernière fois.
+- **Son temps ne s'écoule que si on la voit** : une fiche ou une fenêtre (`.veil`), la carte « À
+  savoir » d'un tuto ou l'arrivée la couvre, il attend.
+- **Rien ne bouge quand elle part** : sur un écran large, elle passe sous les onglets du rail.
+  Avant eux, son départ les aurait fait remonter sous la souris.
+- **Un minuteur plutôt que la fin d'une animation** : avec « réduire les animations », aucune
+  animation ne joue, donc aucune ne finirait ; l'annonce resterait.
+- Nouvelle partie, compte effacé ou retour par e-mail : la clé s'oublie avec les deux autres
+  (`forgetArrival`).
+
+Vérifié par `src/ui/TabNew.test.ts` à chaque `pnpm check`, et à la main dans un vrai navigateur,
+« réduire les animations » compris : `node scripts/essais/annonce-onglet.cjs [adresse] [dossier des
+captures] [port]`, un serveur du jeu ouvert.
+
 ## Conséquences
 
 - La page de titre, ses styles et ses textes morts (`opening.text`, `opening.note`) disparaissent ;
   « Naître » garde son repère (`opening-start`) pour les scripts. Le film de présentation passe
   l'arrivée en trois touchers.
-- Deux clés de stockage de plus, versionnées, tolérantes (F-19) : absentes ou abîmées, le jeu
+- Trois clés de stockage de plus, versionnées, tolérantes (F-19) : absentes ou abîmées, le jeu
   montre tout.
 - Ni la table de déblocage ni l'équilibrage ne changent.
 - Le premier chargement : seul l'écran de l'arrivée (`ui/Arrival.tsx`, `ui/Arrival.css`) est

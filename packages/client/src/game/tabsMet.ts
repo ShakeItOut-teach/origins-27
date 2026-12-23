@@ -62,3 +62,37 @@ export function meet(met: readonly Tab[], tab: Tab): readonly Tab[] {
     ? met
     : REVEAL_ORDER.filter((entry) => met.includes(entry) || entry === tab);
 }
+
+export const TABS_TOLD_KEY = "o27.onglets-annonces.v1";
+
+export const TAB_NEW_SECONDS = 6;
+
+const TAB_NEW_COVERS = ".veil, [data-tuto-know], .arrival-veil, .arrival-wait";
+
+function readTold(shelf: Shelf | null): Tab[] {
+  const saved = readJson(shelf, TABS_TOLD_KEY);
+  return Array.isArray(saved) ? REVEAL_ORDER.filter((tab) => saved.includes(tab)) : [];
+}
+
+export function tabTold(shelf: Shelf | null, tab: Tab): boolean {
+  return readTold(shelf).includes(tab);
+}
+
+export function tellTab(shelf: Shelf | null, tab: Tab): void {
+  writeJson(shelf, TABS_TOLD_KEY, meet(readTold(shelf), tab));
+}
+
+export function runTabNew(shelf: Shelf | null, tab: Tab, onEnd: () => void): () => void {
+  let left = TAB_NEW_SECONDS;
+  const timer = setInterval(() => {
+    if (document.querySelector(TAB_NEW_COVERS) !== null) return;
+    tellTab(shelf, tab);
+    left -= 1;
+    if (left > 0) return;
+    clearInterval(timer);
+    onEnd();
+  }, 1000);
+  return () => {
+    clearInterval(timer);
+  };
+}

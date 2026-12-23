@@ -238,7 +238,8 @@ le donne de toute façon. Les fichiers SQL du brouillon n'ont ni déclencheur ni
   serveur, `HALL_OF_FAME_MS`), puis il se vide.
 - **Les pas de l'arrivée** repartent de zéro : « Naître » les remet à zéro (`onBorn`,
   `packages/client/src/game/useArrival.ts`), et ils sont recomptés pour la partie neuve.
-- **Seuls les onglets déjà vus** (`o27.onglets.v1`) restent sur l'appareil : le client ne les
+- **Seuls les onglets déjà vus** (`o27.onglets.v1`) et déjà annoncés (`o27.onglets-annonces.v1`,
+  depuis le 23/12/2026) restent sur l'appareil : le client ne les
   oublie qu'en cas de nouvelle partie, de compte effacé ou de retour par e-mail
   (`forgetArrival`), pas quand la saison change. Sur un appareil qui a déjà joué, les onglets de
   la partie neuve se montrent sans l'annonce une à une (ADR 0147). Rien ne casse ; la mise en
