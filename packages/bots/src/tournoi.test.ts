@@ -88,6 +88,10 @@ describe("le tournoi des APEX joué par les robots (BP-05)", () => {
     }
   });
 
+  it("le héros du joueur calme, qui a la plus petite armée, reste à 25 % de sa force au plus", () => {
+    expect(heroShares(peaceful.frozen).total).toBeLessThanOrEqual(25);
+  });
+
   it("à armée égale, aucune lignée ne gagne toutes ses rencontres", () => {
     // Dans ce monde-ci, à chaque `pnpm check` ; la médiane des huit mondes est vérifiée en CI
     // (`packages/bots/mondes/equilibre.test.ts`, ADR 0145), avec le même seuil.

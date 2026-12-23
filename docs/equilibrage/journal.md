@@ -4971,4 +4971,5 @@ le plus haut) :
 
 **À surveiller :** la marge est mince des deux côtés, 0,38 point au-dessus de 5 % et 0,2 point sous 25 % dans
 le pire monde du joueur calme. Une armée plus grosse ou plus petite en fin de saison demandera de remesurer.
-Aucun test ne vérifie le plafond pour ce joueur dans les huit mondes.
+Le plafond de ce joueur est vérifié dans le monde des tests (`packages/bots/src/tournoi.test.ts`, rouge à
+1000 : 25,18 %), pas dans les huit autres.
