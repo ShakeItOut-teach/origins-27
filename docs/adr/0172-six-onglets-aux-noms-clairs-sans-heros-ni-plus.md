@@ -4,7 +4,8 @@ Date : 2026-12-23 · État : proposée (branche `onglets-clairs`, partie de `pro
 Remplace en partie : l'ADR 0062 (les rubriques de chaque onglet) ; l'ADR 0134 (point 1, « cinq
 onglets ») ; l'ADR 0138 (les portes de Plus) ; l'ADR 0139 (l'onglet Héros) ; l'ADR 0147 (l'arrivée
 dans Héros, l'ordre où les onglets paraissent) ; l'ADR 0125 (les Cils, les Récepteurs, l'appareil de
-Golgi et le Lysosome n'ouvrent plus la carte). Complète l'ADR 0170 (le Symbiosome, maison des héros).
+Golgi et le Lysosome n'ouvrent plus la carte). Complète l'ADR 0170 (le Symbiosome, maison des héros)
+et suit l'ADR 0130 (la rangée des pages est fixe).
 
 ## Contexte
 
@@ -41,6 +42,8 @@ Il lui a été dit que les héros et les coffres s'ouvrent là, avec une pastill
 2. **Plus d'onglet Héros, plus de « Plus », plus de trois points, plus de page de portes.**
 3. **Chaque page a un seul onglet et un seul chemin** (l'inventaire est plus bas). Les pages d'un
    onglet sont dans **une seule rangée**, en haut. Un onglet qui n'a qu'une page n'a pas de rangée.
+   Cette rangée est **fixe** : la page défile dessous, comme le propriétaire l'a demandé le
+   16/12/2026 (ADR 0130 : « Ca doit rester fixe et aligné »).
 4. **Ce qui ne tient pas dans la rangée va sur le bord droit**, en icônes de 48 px, avec le nom de la
    page ouverte en titre : les six classements et les six pages de l'alliance. Un appui long dit le
    nom d'une icône, une voix le lit. Les trois tris des rapports tiennent sur une ligne : ils restent

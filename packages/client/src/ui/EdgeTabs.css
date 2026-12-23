@@ -16,6 +16,10 @@
   gap: var(--space-1);
 }
 
+.page-tabs ~ * .edge-tabs {
+  top: calc(var(--counters-room) + var(--space-4) + var(--touch) + var(--space-2));
+}
+
 .edge-tab {
   position: relative;
   display: grid;

@@ -14,6 +14,23 @@ import { EdgeTabs } from "./EdgeTabs";
 import { PageTabs } from "./PageTabs";
 import { TabPages } from "./TabPages";
 
+const { readFileSync } = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => {
+        readFileSync: (path: URL, encoding: "utf8") => string;
+      };
+    };
+  }
+).process.getBuiltinModule("node:fs");
+
+function valueOf(file: string, selector: string, property: string): string | undefined {
+  const css = readFileSync(new URL(file, import.meta.url), "utf8");
+  const start = css.indexOf(`${selector} {`);
+  const rule = css.slice(start, css.indexOf("}", start));
+  return new RegExp(`\\n  ${property}: ([^;]+);`).exec(rule)?.[1];
+}
+
 const NOW = Date.UTC(2026, 11, 23, 12, 0);
 const base = createPlayer(7, NOW - 86_400_000, NOW);
 const alliance: Alliance = {
@@ -81,6 +98,13 @@ describe("les pages d'un onglet, en une seule rangée (ADR 0172)", () => {
     expect(html).toMatch(/aria-selected="true"[^>]*data-testid="rubric-power"/);
     expect(html).toContain('aria-label="APEX, 1 à prendre"');
     expect(html.match(/data-testid="page-tabs"/g)).toHaveLength(1);
+  });
+
+  it("la rangée des pages reste fixe sous l'en-tête (ADR 0130)", () => {
+    expect(valueOf("./PageTabs.css", ".page-tabs", "position")).toBe("sticky");
+    const place = valueOf("./Counters.css", ".page:has(.counters)", "padding-top");
+    expect(place).toBeDefined();
+    expect(valueOf("./PageTabs.css", ".page-tabs", "top")).toBe(place);
   });
 
   it("rien d'un palier à venir dans la rangée", () => {
