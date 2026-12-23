@@ -88,7 +88,10 @@ lieu écrit deux fois. Son message, mot pour mot :
 - Dans un rapport d'avant ce changement, une place vide et un héros sans effet ne se distinguent pas :
   les deux disent « Sans héros ».
 - Le conseil d'un combat perdu compte la bulle, le bonus de défense et le bonus d'attaque : le nombre
-  de cellules annoncé suffit tout juste.
+  de cellules annoncé suffit tout juste. Un bonus d'attaque ou de défense arrondi à 0 garde donc sa
+  ligne, avec son pour-cent ; les empreintes de `births.test.ts`, comparées sans elle, ne bougent pas.
+  Une exception demeure : une bulle touchée par un groupe de force 1 à 3 contre un organisme ou un
+  humain (+25 % arrondi à 0) perd sa ligne, et le conseil demande alors trop de cellules.
 - Les chasses et les frappes du Léviathan d'avant ce changement n'ont pas leur combat ; elles
   disparaissent du journal avec le temps.
 - Un rapport pèse un peu plus lourd dans la sauvegarde pour ces deux sortes, comme il le faisait déjà

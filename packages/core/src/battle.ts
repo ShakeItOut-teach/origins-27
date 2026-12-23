@@ -124,9 +124,13 @@ export function side(
   lossPercent: number | null,
   hero: Pick<BattleSide, "hero"> = {},
 ): BattleSide {
-  const kept = lines.filter((entry) => entry.value !== 0);
+  const kept = lines.filter((entry) => entry.value !== 0 || isRoundedBonus(entry));
   const total = troopsTotal(troops) + kept.reduce((sum, entry) => sum + entry.value, 0);
   return { troops, lines: kept, total, lossPercent, ...hero };
+}
+
+function isRoundedBonus({ key, percent }: BattleLine): boolean {
+  return (key === "attackBonus" || key === "defenseBonus") && percent !== 0;
 }
 
 /** Ce qu'il fallait de plus, et avec quoi, pour que le combat tourne autrement. */

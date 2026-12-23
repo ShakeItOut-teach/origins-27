@@ -95,6 +95,34 @@ describe("le conseil d'un combat perdu suffit tout juste", () => {
     }
   });
 
+  it("un bonus arrondi à 0 compte quand même dans le conseil", () => {
+    const base = player(4);
+    const state: PlayerState = {
+      ...base,
+      organelles: { ...base.organelles, wall: 0 },
+      troops: partyOf({ hunter: 10 }),
+    };
+    expect(modifierPercent(state, "defense")).toBe(6);
+    const battle = strikeBattle(state, 200, NOW, partyOf());
+    const { troop, troopCount } = battleAdvice(battle, "leviathan");
+    const holds = (count: number): boolean =>
+      defenseParts(more(state, "hunter", count)).total >= 200;
+    expect([troop, troopCount]).toEqual(["hunter", 178]);
+    expect([holds(178), holds(177)]).toEqual([true, false]);
+
+    const attack = attackTroops(partyOf({ hunter: 16 }), "aggressive", partyOf());
+    const small: Battle = {
+      mine: "attacker",
+      attacker: side(attack, [line("attackBonus", 0, 6)], 60),
+      defender: side([], [line("wall", 20)], 10),
+      attackerWon: false,
+      kind: null,
+    };
+    expect(small.attacker.total).toBe(16);
+    expect(battleAdvice(small, "raid").strikeWouldWin).toBe(true);
+    expect(side([], [line("strike", 0, RAID), line("weakened", 0, -30)], null).lines).toEqual([]);
+  });
+
   it("des renforts comptent à part, sans le bonus de la défense", () => {
     const state = player(14);
     const parts = defenseParts(state);

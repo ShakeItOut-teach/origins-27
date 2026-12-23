@@ -201,7 +201,10 @@ function decisive(ctx: Ctx, side: BattleSide, forces: readonly Fact[]): Fact[] {
     ...side.lines.map((entry) => entry.value),
   ];
   const top = values.indexOf(Math.max(...values));
-  const alone = values.length < 2 || top === -1 || !losesWithout(ctx.battle, values[top] ?? 0);
+  const alone =
+    values.filter((value) => value !== 0).length < 2 ||
+    top === -1 ||
+    !losesWithout(ctx.battle, values[top] ?? 0);
   if (alone || !ctx.advice.won) return [...forces];
   return forces.map((fact, index) =>
     index === top

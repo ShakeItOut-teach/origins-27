@@ -144,6 +144,21 @@ describe("comprendre le résultat", () => {
     expect(keyed(why("raid", lost))).toEqual([]);
   });
 
+  it("un bonus de valeur 0 ne donne pas la clé à la seule force du camp", () => {
+    const rounded: Battle = {
+      ...held,
+      attacker: { ...held.attacker, total: 10 },
+      defender: {
+        ...held.defender,
+        lines: [{ key: "defenseBonus", value: 0, percent: 4 }],
+        total: 12,
+      },
+    };
+    const told = why("defense", rounded);
+    expect(labels(told)).not.toContain("Sans cela, c’était perdu.");
+    expect(even(labels(told))).toContain("Bonus de défense (+4 %) : 0.");
+  });
+
   it("les renforts portent le nom de l'allié", () => {
     const told = why("defense", held).camps[1]?.facts ?? [];
     const helped = told.find((fact) => fact.parts.some((part) => part.name === "Limulus"));
