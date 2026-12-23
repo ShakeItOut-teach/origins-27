@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Community, FeedbackResult } from "../game/community";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { Voice } from "./Voice";
 
 interface Props {
   readonly community: Community;
@@ -38,9 +39,12 @@ export function FeedbackPanel({ community, lang }: Props) {
 
   if (result === "done") {
     return (
-      <p className="sheet-role" role="status" data-testid="feedback-done">
-        {t("feedback.done")}
-      </p>
+      <>
+        <p className="sheet-role" data-testid="feedback-done">
+          {t("feedback.done")}
+        </p>
+        <Voice>{t("feedback.done")}</Voice>
+      </>
     );
   }
 

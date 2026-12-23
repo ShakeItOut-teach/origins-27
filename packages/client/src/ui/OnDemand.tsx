@@ -8,6 +8,7 @@ import type { Lang } from "../game/text";
 import { CrashScreen } from "./CrashScreen";
 import { Dialog } from "./Dialog";
 import { ErrorBoundary } from "./ErrorBoundary";
+import { Voice } from "./Voice";
 import "./OnDemand.css";
 
 interface Props<P> {
@@ -85,9 +86,12 @@ export function OnDemand<P extends { readonly lang: Lang }>({
   if (state.status === "waiting") {
     if (sheet) return null;
     return (
-      <p className="on-demand-wait" role="status" data-testid="on-demand-wait">
-        {t("part.wait")}
-      </p>
+      <>
+        <p className="on-demand-wait" data-testid="on-demand-wait">
+          {t("part.wait")}
+        </p>
+        <Voice>{t("part.wait")}</Voice>
+      </>
     );
   }
 

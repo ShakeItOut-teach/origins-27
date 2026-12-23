@@ -72,7 +72,8 @@ function Task(props: Props & { readonly quest: Quest; readonly index: number }) 
 /** Ce que le dernier coffre pris a donné en ressources : la coche, puis chaque ressource. */
 function Taken({ loot, lang }: { readonly loot: ChestLoot; readonly lang: Lang }) {
   return (
-    <p className="hero-taken" role="status" aria-label={translate(lang, "hero.tookChest")}>
+    <>
+      <span className="voice-only">{translate(lang, "hero.tookChest")}</span>
       <LineIcon name="done" size={20} />
       {RESOURCE_IDS.filter((id) => loot[id] > 0).map((id) => {
         const amount = formatSigned(loot[id], lang);
@@ -91,7 +92,7 @@ function Taken({ loot, lang }: { readonly loot: ChestLoot; readonly lang: Lang }
           </span>
         );
       })}
-    </p>
+    </>
   );
 }
 
@@ -119,7 +120,9 @@ export function HeroTasks(props: Props) {
         ))}
       </ul>
       <FactView fact={bonusChestFact(lang, finished, tasks.length)} className="hero-bonus-chest" />
-      {props.taken !== null && <Taken loot={props.taken} lang={lang} />}
+      <div className="hero-taken" role="status">
+        {props.taken !== null && <Taken loot={props.taken} lang={lang} />}
+      </div>
       <h3 className="hero-caps hero-section">{t("label.challenge")}</h3>
       <ul>
         {rows
