@@ -4,15 +4,16 @@ import {
   birthUpkeep,
   closedRanks,
   maxTrainable,
+  trainingCost,
   trainingRefusal,
   troopForce,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { TRAIN_COUNT_MAX, TROOP_ROLE_KEYS } from "@o27/data";
+import { RESOURCE_IDS, TRAIN_COUNT_MAX, TROOP_ROLE_KEYS } from "@o27/data";
 import type { Gesture, Order, TroopId } from "@o27/data";
 import { growingOf } from "./army";
 import { birthHoles, sendBirths } from "./centrosome";
-import { legendOf, line } from "./facts";
+import { legendOf, line, organelleIcon } from "./facts";
 import type { FactIcon, LegendEntry } from "./facts";
 import { noteGesture } from "./gestures";
 import { sheetLegend, sheetShownFor } from "./sheetLegend";
@@ -158,10 +159,21 @@ export function helpItems(state: PlayerState, seen: HelpSeen): HelpItem[] {
   return shown.flatMap(([item, visible]) => (visible ? [item] : []));
 }
 
-export function centrosomeSheetLegend(state: PlayerState, lang: Lang): LegendEntry[] {
-  const waiting: FactIcon[] = state.trainingQueue.length > 0 ? [line("queue")] : [];
-  const births = legendOf(lang, waiting, undefined, { queue: "centro.help.queue" });
+export function centrosomeSheetLegend(
+  state: PlayerState,
+  picked: TroopId | null,
+  lang: Lang,
+): LegendEntry[] {
+  const shown = sheetShownFor(state, "nursery");
+  const cost = picked === null ? null : trainingCost(picked, 1);
+  const icons: FactIcon[] = [];
+  if (cost !== null)
+    icons.push(...RESOURCE_IDS.filter((id) => id !== "sugar" && cost[id] > 0).map(line));
+  if (state.trainingQueue.length > 0) icons.push(line("queue"));
+  if (isVisible("militaryResearch", state.tier)) icons.push(organelleIcon("reticulum"));
+  if (shown.offer) icons.push(line("levelUp"));
+  const births = legendOf(lang, icons, undefined, { queue: "centro.help.queue" });
   const named = ["sugar", "time", ...births.map((entry) => entry.id)];
-  const sheet = sheetLegend(state, "nursery", lang, sheetShownFor(state, "nursery"));
+  const sheet = sheetLegend(state, "nursery", lang, shown);
   return [...births, ...sheet.filter((entry) => !named.includes(entry.id))];
 }

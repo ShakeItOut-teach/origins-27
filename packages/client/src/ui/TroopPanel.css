@@ -224,6 +224,11 @@
   cursor: pointer;
 }
 
+.troop-line .organelle-glyph {
+  width: 20px;
+  height: 20px;
+}
+
 .troop-line-label {
   flex: 1 1 0;
   min-width: 0;

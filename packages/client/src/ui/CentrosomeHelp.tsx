@@ -62,7 +62,13 @@ function sign(item: HelpItem, examples: Examples): ReactNode {
       </span>
     );
   const example = item === "role" || item === "old" ? examples[item] : undefined;
-  return example === undefined ? null : <TroopIcon id={example} size={24} />;
+  if (example === undefined) return null;
+  return (
+    <>
+      {item === "old" && <LineIcon name="cells" size={20} />}
+      <TroopIcon id={example} size={24} />
+    </>
+  );
 }
 
 function SheetSign({ entry }: { readonly entry: LegendEntry }) {
@@ -103,7 +109,7 @@ export function CentrosomeHelp(props: {
             <dd>{phrase(item, picked, lang)}</dd>
           </div>
         ))}
-        {centrosomeSheetLegend(state, lang).map((entry) => (
+        {centrosomeSheetLegend(state, picked, lang).map((entry) => (
           <div key={entry.id} data-testid={`centro-help-sheet-${entry.id}`}>
             <dt>
               <SheetSign entry={entry} />

@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
+import type { FactIcon } from "../game/facts";
+import { FactGlyph } from "./FactView";
 import { LineIcon } from "./LineIcon";
-import type { LineIconName } from "./LineIcon";
 
 interface Props {
-  readonly icon: LineIconName;
+  readonly icon: FactIcon;
   readonly label: string;
   readonly testId: string;
   readonly fold?: { readonly open: boolean; readonly controls: string };
@@ -21,7 +22,7 @@ export function TroopLine({ icon, label, testId, fold, children, onClick }: Prop
       data-testid={testId}
       onClick={onClick}
     >
-      <LineIcon name={icon} size={20} />
+      <FactGlyph icon={icon} />
       <span className="troop-line-label">{label}</span>
       {children}
       <LineIcon

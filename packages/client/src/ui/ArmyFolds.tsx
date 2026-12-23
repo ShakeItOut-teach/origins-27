@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { ranksOf } from "../game/army";
 import { turnFold } from "../game/centrosomeView";
+import { line } from "../game/facts";
 import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useReveal } from "../game/useReveal";
@@ -42,7 +43,7 @@ export function ArmyFolds({ state, lang, old, oldOpen, onOld, onResearch, childr
       {old.length > 0 && (
         <div ref={oldRef}>
           <TroopLine
-            icon="cells"
+            icon={line("cells")}
             label={translate(lang, "centro.old")}
             fold={{ open: oldOpen, controls: "troops-old" }}
             testId="old-fold"
@@ -67,7 +68,7 @@ export function ArmyFolds({ state, lang, old, oldOpen, onOld, onResearch, childr
       {closed.length > 0 && (
         <div ref={closedRef}>
           <TroopLine
-            icon="lock"
+            icon={line("lock")}
             label={translate(lang, "centro.closed")}
             fold={{ open: closedOpen, controls: "troops-closed" }}
             testId="closed-fold"

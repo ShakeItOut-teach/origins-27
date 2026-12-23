@@ -3,6 +3,7 @@ import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { line } from "../game/facts";
 import { sheetShownFor } from "../game/sheetLegend";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -26,7 +27,7 @@ export function UpgradeLine({ state, lang, onOpen, children }: Props) {
   if (capped)
     return (
       <TroopLine
-        icon="rise"
+        icon={line("levelUp")}
         label={label}
         testId="upgrade-nucleus"
         onClick={() => {
@@ -47,7 +48,7 @@ export function UpgradeLine({ state, lang, onOpen, children }: Props) {
   return (
     <div ref={shown}>
       <TroopLine
-        icon="rise"
+        icon={line("levelUp")}
         label={label}
         fold={{ open, controls: "centro-upgrade" }}
         testId="upgrade-fold"

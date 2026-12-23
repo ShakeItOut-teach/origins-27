@@ -7,6 +7,7 @@ import { readLastBirth, saveLastBirth } from "../game/birthMemory";
 import { pickTroop } from "../game/centrosome";
 import { ONE_BIRTH, hungerWith, sendAsked } from "../game/centrosomeView";
 import type { Asked } from "../game/centrosomeView";
+import { organelleIcon } from "../game/facts";
 import { noteGesture } from "../game/gestures";
 import { livingTroops } from "../game/livingTroops";
 import { deviceShelf } from "../game/shelf";
@@ -92,7 +93,7 @@ export function CentrosomePanel(props: Props) {
           </ArmyFolds>
           {isVisible("militaryResearch", state.tier) && (
             <TroopLine
-              icon="attack"
+              icon={organelleIcon("reticulum")}
               label={translate(lang, "research.seeDrills")}
               testId="troops-research"
               onClick={onResearch}

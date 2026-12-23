@@ -228,13 +228,34 @@ describe("l'aide suit ce que l'écran montre", () => {
       if (!step.ok) throw new Error(step.error);
       return step.state;
     };
-    const ids = (state: PlayerState) => centrosomeSheetLegend(state, "fr").map(({ id }) => id);
+    const ids = (state: PlayerState) =>
+      centrosomeSheetLegend(state, null, "fr").map(({ id }) => id);
     const one = births(player(8), "hunter");
     expect(ids(player(8))).not.toContain("queue");
     expect(ids(one)).not.toContain("queue");
     const two = births(one, "swift");
     expect(ids(two)).toContain("queue");
     expect(new Set(ids(two)).size).toBe(ids(two).length);
+  });
+
+  it("le prix de la cellule choisie est nommé, même quand le Noyau commande", () => {
+    const at = (tier: number, nucleus: number, picked: TroopId) => {
+      const base = player(tier);
+      const state = { ...base, organelles: { ...base.organelles, nursery: 9, nucleus } };
+      return {
+        capped: sheetShownFor(state, "nursery").capped,
+        ids: centrosomeSheetLegend(state, picked, "fr").map(({ id }) => id),
+      };
+    };
+    const held = at(8, 9, "toxic");
+    expect(held.capped).toBe(true);
+    for (const id of ["bricks", "proteins", "levelUp", "organelle-reticulum"])
+      expect(held.ids.filter((one) => one === id)).toEqual([id]);
+    const free = at(4, 20, "hunter");
+    expect(free.ids).toContain("levelUp");
+    expect(free.ids).not.toContain("organelle-reticulum");
+    expect(free.ids).not.toContain("proteins");
+    for (const { ids } of [held, free]) expect(new Set(ids).size).toBe(ids.length);
   });
 
   it("sans aucune cellule fille : rien sur un total qui n'est pas montré", () => {
@@ -254,7 +275,7 @@ describe("l'unique « ? » du Centrosome bâti nomme aussi sa partie organite (G
   it("le niveau et le prix de montée ; ni l'ATP ni la durée, déjà nommés par l'armée", () => {
     const state = player(8);
     const shown = sheetShownFor(state, "nursery");
-    const ids = centrosomeSheetLegend(state, "fr").map((entry) => entry.id);
+    const ids = centrosomeSheetLegend(state, null, "fr").map((entry) => entry.id);
     expect(shown).toEqual({ level: true, offer: true, capped: false });
     expect(ids).toEqual(expect.arrayContaining(["level"]));
     expect(ids).not.toContain("sugar");

@@ -42,6 +42,12 @@ describe("la case choisie (charte, § 3)", () => {
   });
 });
 
+describe("les lignes calmes", () => {
+  it("un organite gravé y a la taille d'une icône au trait : les libellés restent alignés", () => {
+    expect(rule(".troop-line .organelle-glyph")).toMatch(/width: 20px;\s*height: 20px;/);
+  });
+});
+
 describe("rien ne bouge (ADR 0163)", () => {
   it("la liste défile, le panneau ne grandit ni ne rétrécit", () => {
     expect(rule(".troops-scroll")).toContain("overflow: hidden auto;");

@@ -261,6 +261,7 @@ describe("l'aide « ? » ne parle que de ce qui est ouvert (F-03)", () => {
     const sign = old.exec(help(player(true), { old: ["hunter"] }))?.[0] ?? "";
     expect(sign).toContain('data-troop-glyph="hunter"');
     expect(sign).toContain('data-testid="troop-rank">1<');
+    expect(sign).toContain('data-icon="cells"');
     expect(help(player(true))).not.toMatch(old);
   });
 
@@ -469,13 +470,15 @@ describe("les lignes calmes, sous les cases", () => {
     expect(at).not.toContain(-1);
     expect(at).toEqual([...at].sort((one, other) => one - other));
     expect(html).toMatch(
-      /data-testid="troops-research"[^]*?>Recherche militaire<[^]*?data-icon="next"/,
+      /data-testid="troops-research"[^>]*><span[^>]*><svg[^>]*data-glyph="organelle-reticulum"[^]*?>Recherche militaire<[^]*?data-icon="next"/,
     );
   });
 
   it("améliorer se déplie sur place ; son prix n'est pas montré avant", () => {
     const html = line(20);
-    expect(html).toMatch(/aria-expanded="false"[^>]*data-testid="upgrade-fold"/);
+    expect(html).toMatch(
+      /aria-expanded="false"[^>]*data-testid="upgrade-fold"[^>]*><svg[^>]*data-icon="levelUp"/,
+    );
     expect(html).toMatch(/>Améliorer (la Pouponnière|le Centrosome)</);
     expect(html).not.toContain("fermé");
   });
@@ -483,7 +486,7 @@ describe("les lignes calmes, sous les cases", () => {
   it("le Noyau trop bas : un cadenas, le niveau voulu, et le chemin (F-03, G-38)", () => {
     const html = line(9);
     expect(html).toMatch(
-      /data-testid="upgrade-nucleus"[^]*?data-icon="lock"[^]*?>10<[^]*?data-icon="next"/,
+      /data-testid="upgrade-nucleus"[^>]*><svg[^>]*data-icon="levelUp"[^]*?data-icon="lock"[^]*?>10<[^]*?data-icon="next"/,
     );
     expect(html).toContain("montez-le d’abord au niveau 10");
     expect(html).not.toContain("aria-expanded");
