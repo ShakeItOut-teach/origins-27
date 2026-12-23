@@ -27,6 +27,7 @@ import type { Fact, FactIcon, FactLine, LegendEntry, LegendWords } from "./facts
 import type { ChestLoot } from "./chestLoot";
 import type { Reveal } from "./heroReveal";
 import type { RevealSummary } from "./heroReveal";
+import { awayFact } from "./heroAway";
 import { bonusText, chancePercent, heroName, preyFor, rarityName, slotFits } from "./heroView";
 import { signedPercent } from "./researchTree";
 import { statFact } from "./statFacts";
@@ -402,6 +403,8 @@ export function homeLegend(lang: Lang, state: PlayerState, taken: ChestLoot | nu
     extra.push(line("star"));
     const bonus = placeBonusFact(lang, state, slot);
     if (bonus !== null) facts.push(bonus);
+    const away = hero === null ? null : awayFact(lang, state, hero);
+    if (away !== null) facts.push(away);
   }
   facts.push(collectionFact(lang, 0, 0));
   if (isVisible("heroGrowth", state.tier)) facts.push(amberFact(lang, state.heroes.amber));

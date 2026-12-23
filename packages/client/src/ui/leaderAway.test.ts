@@ -1,0 +1,82 @@
+import { isHeroAway, sortieAt } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { homeLegend } from "../game/heroFacts";
+import { heroName } from "../game/heroView";
+import { huntFight } from "../game/targetForecast";
+import { LEADER, PARTY, PREYS, at, hunt, sent, trip, troopPlayer } from "../game/sorties.fixture";
+import { fillText, formatDuration, translate } from "../game/text";
+import { HeroSheetBody } from "./HeroSheetBody";
+import { HeroTeam } from "./HeroTeam";
+import { TargetForecast } from "./TargetForecast";
+
+const nothing = (): void => undefined;
+const back = (state: PlayerState): string =>
+  formatDuration((sortieAt(state, "hunt", at(PREYS, 0))?.returnsAt ?? 0) - state.now, "fr");
+
+function forecast(state: PlayerState): string {
+  return renderToStaticMarkup(
+    createElement(TargetForecast, {
+      state,
+      lang: "fr",
+      fight: huntFight(state, "soft", 50),
+      pick: { party: PARTY } as Parameters<typeof TargetForecast>[0]["pick"],
+      testId: "prey-chance",
+    }),
+  );
+}
+
+function team(state: PlayerState): string {
+  return renderToStaticMarkup(
+    createElement(HeroTeam, {
+      state,
+      lang: "fr",
+      onOpenHero: nothing,
+      onCollection: nothing,
+      onChests: nothing,
+      help: null,
+    }),
+  );
+}
+
+function heroSheet(state: PlayerState): string {
+  return renderToStaticMarkup(
+    createElement(HeroSheetBody, {
+      state,
+      lang: "fr",
+      hero: LEADER,
+      send: () => ({ ok: true as const, state, events: [] }),
+      onDevour: nothing,
+      onChests: nothing,
+    }),
+  );
+}
+
+describe("un héros n'est que dans une sortie à la fois (ADR 0161)", () => {
+  it("déjà dehors, l'écran de départ dit que ce groupe part sans lui", () => {
+    const out = sent(troopPlayer(), hunt(0));
+    expect(isHeroAway(out, LEADER)).toBe(true);
+    const text = fillText(translate("fr", "hero.leads"), { h: heroName("fr", LEADER) });
+    expect(forecast(out)).toContain(text);
+    expect(forecast(troopPlayer())).not.toContain('data-testid="leader-away"');
+    expect(forecast(sent(troopPlayer(), trip(0)))).not.toContain('data-testid="leader-away"');
+  });
+
+  it("l'équipe et sa fiche disent qu'il est en route, et quand il rentre", () => {
+    const out = sent(troopPlayer(), hunt(0));
+    expect(team(out)).toContain('data-testid="hero-away-offense"');
+    expect(team(out)).toContain(back(out));
+    expect(heroSheet(out)).toContain(fillText(translate("fr", "hero.away"), { t: back(out) }));
+    expect(team(troopPlayer())).not.toContain("hero-away-offense");
+    expect(heroSheet(troopPlayer())).not.toContain('data-testid="hero-away"');
+  });
+
+  it("la légende de l'équipe nomme l'icône du retour quand elle se montre (G-60)", () => {
+    const icons = (state: PlayerState): string[] =>
+      homeLegend("fr", state, null).map((entry) => entry.id);
+    expect(icons(sent(troopPlayer(), hunt(0)))).toContain("homeward");
+    expect(icons(troopPlayer())).not.toContain("homeward");
+  });
+});
