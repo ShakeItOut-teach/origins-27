@@ -41,7 +41,6 @@ export const frCell = {
   "organelle.lysosome.name": "Estomac",
   "organelle.lysosome.role":
     "Digère les proies : un dixième de protéines en plus par niveau, à chaque chasse.",
-  "label.evolutions": "Évolutions",
   "action.express": "Exprimer",
   "state.researching": "Le {o:plasmid} exprime déjà une évolution",
   "evolution.done": "Évolution exprimée",
@@ -92,11 +91,8 @@ export const frCell = {
 
   "hint.tap": "Touchez la cellule",
   "opening.start": "Naître",
-  "state.full": "Réserve pleine",
   "counter.full": "Plein",
   "label.level": "Niveau",
-  "label.perSecond": "par seconde",
-  "label.perMinute": "par minute",
   "counter.gain": "+{n}",
   "counter.rate.gain": "+{n} par minute",
   "counter.rate.loss": "−{n} par minute",

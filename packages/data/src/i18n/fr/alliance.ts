@@ -18,7 +18,6 @@ export const frAlliance = {
   "label.credits": "Crédits d’alliance",
   "label.yourRank": "Votre rang",
   "label.officer": "Officier",
-  "label.officerAt": "{n} points pour devenir Officier",
   "label.techs": "Technologies d’alliance",
   "alliance.techText":
     "Chaque don rapporte {n} points, et {m} sur la technologie recommandée. Dons aujourd’hui : {done} / {max}.",
@@ -45,10 +44,6 @@ export const frAlliance = {
   "state.giftClaimed": "Cadeau reçu : il revient demain",
   "action.helpAll": "Aider tout le monde ({n})",
   "state.noHelp": "Personne à aider pour l’instant",
-  "action.askHelp": "Demander de l’aide",
-  "alliance.helped": "Vos alliés ont raccourci le chantier",
-  "alliance.helping": "Vous aidez vos alliés",
-  "alliance.gift": "Cadeau d’alliance",
   "label.shop": "Boutique d’alliance",
   "alliance.shopText": "Les crédits se gagnent en donnant et en aidant les autres membres.",
   "alliance.shop.energy": "+{n} énergie",
@@ -70,7 +65,6 @@ export const frAlliance = {
   "ranking.humans": "{n} espèces humaines dans l’océan cette saison, la vôtre comprise.",
   "ranking.humansAlone": "Pour l’instant, votre espèce est la seule humaine de l’océan.",
   "state.ally": "C’est un allié : on ne l’attaque pas.",
-  "label.allianceOf": "Alliance",
 
   "relation.ally": "allié",
   "relation.enemy": "ennemi",

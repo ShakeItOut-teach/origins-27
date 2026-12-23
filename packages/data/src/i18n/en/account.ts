@@ -84,7 +84,6 @@ export const enAccount = {
   "delete.confirm": "Yes, erase everything",
   "delete.cancel": "No, I keep my game",
   "delete.failed": "Could not delete right now. Try again later.",
-  "stats.loading": "Loading…",
   "stats.players": "Players arrived",
   "stats.linked": "Accounts linked to an e-mail",
   "stats.today": "Active today",
