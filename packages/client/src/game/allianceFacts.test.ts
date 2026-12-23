@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AllianceSheet } from "../ui/AllianceSheet";
 import { allianceFacts, allianceLegend } from "./allianceFacts";
+import { ALLIANCE_ICONS, TAB_ICONS } from "./pageIcons";
 import { translate } from "./text";
 
 /**
@@ -66,6 +67,16 @@ describe("l'entraide de l'alliance en icônes (G-60)", () => {
       false,
     );
     expect(allianceLegend(member(officer), "fr").map((entry) => entry.id)).toContain("officer");
+  });
+
+  it("aucune icône de l'onglet Alliance ni de ses pages ne reprend celle d'un fait de l'entraide (G-04)", () => {
+    const facts = allianceFacts(member(BALANCE.alliance.officerPoints), "fr");
+    const shown: readonly string[] = facts.flatMap((fact) =>
+      fact.parts.flatMap((part) => (part.icon?.kind === "line" ? [part.icon.name] : [])),
+    );
+    expect(shown.length).toBeGreaterThan(4);
+    for (const icon of [...Object.values(ALLIANCE_ICONS), TAB_ICONS.alliance])
+      expect(shown).not.toContain(icon);
   });
 
   it("sans alliance, rien à montrer", () => {

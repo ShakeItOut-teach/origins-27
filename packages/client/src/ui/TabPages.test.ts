@@ -160,6 +160,11 @@ describe("les icônes du bord droit (ADR 0172)", () => {
     }
   });
 
+  it("Duels ne porte pas l'icône de l'attaque (G-04)", () => {
+    const html = page({ tab: "season", rubric: "power" }, 12);
+    expect(html).toMatch(/data-testid="ranking-duel"[^>]*><svg[^>]*data-icon="clash"/);
+  });
+
   it("la page des classements porte le même nom dans la rangée et en titre", () => {
     for (const lang of ["fr", "en"] as const) {
       const html = page({ tab: "season", rubric: "power" }, 12, { lang });

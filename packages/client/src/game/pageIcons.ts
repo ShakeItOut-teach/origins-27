@@ -8,12 +8,12 @@ export const TAB_ICONS: Readonly<Record<Tab, LineIconName>> = {
   map: "map",
   stories: "stories",
   season: "season",
-  alliance: "members",
+  alliance: "alliance",
 };
 
 export const ALLIANCE_ICONS: Readonly<Record<AlliancePart, LineIconName>> = {
   news: "news",
-  help: "ally",
+  help: "aid",
   techs: "techs",
   shop: "shop",
   politics: "politics",
@@ -26,5 +26,5 @@ export const RANKING_ICONS: Readonly<Record<RankingId, LineIconName>> = {
   troops: "cells",
   loot: "loot",
   defense: "defense",
-  duel: "attack",
+  duel: "clash",
 };
