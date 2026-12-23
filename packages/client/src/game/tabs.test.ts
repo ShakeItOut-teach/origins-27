@@ -23,7 +23,6 @@ import {
   rubricsOf,
   settlePlace,
   tabGesture,
-  tabOfRubric,
   tabsOf,
   tabsWaiting,
 } from "./tabs";
@@ -91,9 +90,6 @@ describe("le jeu par six onglets (ADR 0172) : chaque onglet arrive avec sa premi
     ];
     const now: readonly Rubric[] = TABS.flatMap((tab) => rubricsOf(tab, at(MAX_RELEASED_TIER)));
     expect([...now].sort()).toEqual([...before].sort());
-    for (const rubric of now) {
-      expect(rubricsOf(tabOfRubric(rubric), at(MAX_RELEASED_TIER))).toContain(rubric);
-    }
   });
 
   it("la rangée d'un onglet montre ses pages, sauf celles qu'un organite ou un repère ouvre", () => {

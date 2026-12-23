@@ -112,11 +112,6 @@ export function onSlide(place: Place): boolean {
   return place.tab === "cell" && (place.rubric === null || place.rubric === "slide");
 }
 
-export function tabOfRubric(rubric: Rubric): Tab {
-  const everything = { tier: Number.MAX_SAFE_INTEGER, inAlliance: true };
-  return TABS.find((tab) => (rubricsOf(tab, everything) as Rubric[]).includes(rubric)) ?? "cell";
-}
-
 /**
  * La place réellement montrée. Un onglet qui n'existe pas (plus) ramène à la cellule ; une
  * rubrique absente de l'onglet laisse place à la première.

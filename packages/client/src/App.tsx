@@ -43,7 +43,6 @@ import {
   rubricsWaiting,
   settlePlace,
   tabsOf,
-  tabOfRubric,
   tabsWaiting,
 } from "./game/tabs";
 import type { Place, Rubric, Tab } from "./game/tabs";
@@ -480,7 +479,7 @@ export function App({
           seen={seenReports}
           waiting={rubricWaiting}
           onRubric={(rubric) => {
-            go(tabOfRubric(rubric), rubric);
+            go(here.tab, rubric);
           }}
           community={community}
           feeds={{
