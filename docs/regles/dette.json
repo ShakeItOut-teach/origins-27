@@ -317,7 +317,7 @@
       "packages/client/src/game/notify-stats.ts": 8,
       "packages/client/src/game/notify.test.ts": 4,
       "packages/client/src/game/notify.ts": 48,
-      "packages/client/src/game/nucleusMenu.ts": 43,
+      "packages/client/src/game/nucleusMenu.ts": 38,
       "packages/client/src/game/orderQueue.ts": 11,
       "packages/client/src/game/organelle-needs.test.ts": 3,
       "packages/client/src/game/organelle-needs.ts": 19,

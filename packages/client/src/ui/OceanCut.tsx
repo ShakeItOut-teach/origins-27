@@ -1,6 +1,6 @@
 import type { OceanCell, PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 
 import { tipOf } from "../game/cutMemory";
 import { beingsKey, keyMemo, oceanBeings } from "../game/cutCrowd";
@@ -9,6 +9,7 @@ import { CUT_MENU_GESTURES } from "../game/cutMenu";
 import { cutScene, targetAt } from "../game/cutScene";
 import type { CutTarget } from "../game/cutTargets";
 import { noteGesture } from "../game/gestures";
+import { useKeptOpen } from "../game/keptOpen";
 import { SHOW_ALL } from "../game/mapFilter";
 import { focusMove, useFocusSpot } from "../game/mapFocus";
 import { translate } from "../game/text";
@@ -63,12 +64,9 @@ function OceanCutView(props: Props) {
     [showPrey, showWorld, showPredators],
   );
   const thread = useCutThread(state.zone, show.world, hidden);
-  const [open, setOpen] = useState<CutOpen | null>(null);
-  const [menu, setMenu] = useState<HTMLElement | null>(null);
+  const [open, setOpen] = useKeptOpen<CutOpen>(!hidden);
+  const [menu, setMenu] = useKeptOpen<HTMLElement>(!hidden);
   const [notice, setNotice] = useState(false);
-  useEffect(() => {
-    if (hidden) setMenu(null);
-  }, [hidden]);
   const [filter, setFilter] = useState(SHOW_ALL);
   const [mark, setMark] = useState<OceanCell | null>(null);
   const [map, setMap] = useState<HTMLElement | null>(null);
@@ -215,7 +213,7 @@ function shownTarget(
   return placed.find((entry) => entry.target.id === id)?.target ?? null;
 }
 
-function CutOverlays(
+export function CutOverlays(
   props: Props & {
     readonly thread: CutThread;
     readonly menu: HTMLElement | null;
@@ -231,7 +229,7 @@ function CutOverlays(
   const moment = thread.moment;
   return (
     <>
-      {!hidden && props.menu !== null && (
+      {props.menu !== null && (
         <CutMenu
           lang={lang}
           state={state}
@@ -248,7 +246,7 @@ function CutOverlays(
           }}
         />
       )}
-      {!hidden && open !== null && <CutSheets {...props} open={open} found={props.found} />}
+      {open !== null && <CutSheets {...props} open={open} found={props.found} />}
       {!hidden && props.notice && <AutoHarvestWindow lang={lang} onClose={props.onNoticeClose} />}
       {!hidden && open === null && moment !== null && (
         <CutMomentCard
