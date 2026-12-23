@@ -113,6 +113,11 @@ Repris du bilan (partie 4.1) :
   combat : l'écart, ce qui manquait, et combien de cellules du meilleur type l'auraient comblé.
   Le moteur garde ce détail dans le rapport (`Report.battle`, `battleAdvice`) ; un combat entre
   deux humains utilisera la même forme, avec les cellules des deux camps.
+- **Refait le 23/12/2026** (ADR 0168) : en haut, l'issue et le bilan du pillage ; puis l'attaque face
+  à la défense, chacune avec sa force, son héros, ses cellules filles engagées et perdues, et le
+  total de ses pertes. Ce qui s'ajoute, l'écart et ce qui aurait suffi se lisent dans « Comprendre le
+  résultat », replié. La part de chaque camp en pour cent a disparu. Une chasse et une frappe du
+  Léviathan gardent maintenant leur combat, et ont le même rapport.
 
 ## 4. Les notifications
 
@@ -124,7 +129,8 @@ utile ici.
 ## 5. Mesures
 
 Attaques et espionnages entre humains par jour, taux de réussite, pertes moyennes des deux
-côtés, part des attaques arrêtées par un garde-fou (`human`, `tooWeak`, `tooOften`…).
+côtés, part des attaques arrêtées par un garde-fou (`tooWeak`, `tooOften`…).
+`human` : le serveur n'a pas pu relire la partie de la cible ; rien n'est dépensé.
 
 ## Découpage proposé
 

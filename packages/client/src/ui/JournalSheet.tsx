@@ -1,5 +1,5 @@
 import { rivalName } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { useMemo, useState } from "react";
 import { noteGesture } from "../game/gestures";
@@ -9,14 +9,13 @@ import { foeReports, groupHarvests, inTab } from "../game/journal";
 import { groupTotal, journalCamps, journalIcons } from "../game/journalLegend";
 import { harvestGroupHead, reportAgo } from "../game/reportFacts";
 import type { JournalEntry, JournalTab } from "../game/journal";
-import type { BattleReport } from "../game/reportText";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { useLegend } from "../game/useLegend";
 import { IconLegend, LegendButton } from "./IconLegend";
 import { JournalRow, ReportGains } from "./JournalRow";
-import { StoryReader } from "./LazyStoryReader";
+import { BattleSheet } from "./LazyBattleSheet";
 import { SheetFrame } from "./SheetFrame";
 import type { StoryActions } from "./StoryNext";
 import "./Journal.css";
@@ -40,16 +39,12 @@ interface Props extends Omit<StoryActions, "onFoe"> {
   readonly onClose: () => void;
 }
 
-/**
- * Les Récits (ADR 0144) : attaques envoyées et subies, chasses, récoltes, du plus récent au plus
- * ancien. Un combat se touche, et son récit s'ouvre en quatre images.
- */
 export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [tab, setTab] = useState<JournalTab>("all");
   // QV-05 : les rapports d'un seul rival, quand le joueur a touché son nom.
   const [foe, setFoe] = useState<string | null>(null);
-  const [open, setOpen] = useState<BattleReport | null>(null);
+  const [open, setOpen] = useState<Report | null>(null);
   // Les lignes ne changent qu'avec les rapports, l'onglet ou le rival choisi (F-16).
   const entries = useMemo(() => {
     const reports = foe === null ? state.reports : foeReports(state.reports, foe);
@@ -136,10 +131,11 @@ export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) 
         })}
       </ol>
       {open !== null && (
-        <StoryReader
+        <BattleSheet
           state={state}
           lang={lang}
           report={open}
+          known
           onClose={() => {
             setOpen(null);
           }}
@@ -157,7 +153,7 @@ interface GroupProps {
   readonly group: HarvestEntry;
   /** Le dernier rapport vu : ce qui est plus récent porte la marque « nouveau » (ADR 0144). */
   readonly seen: number;
-  readonly onRead: (report: BattleReport) => void;
+  readonly onRead: (report: Report) => void;
 }
 
 /** Les récoltes rentrées à la suite, sur une ligne qui fait les comptes (QV-04) ; elle se déplie. */

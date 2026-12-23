@@ -9,9 +9,9 @@ import { factIcons, sideShape } from "./facts";
 import type { FactIcon } from "./facts";
 import type { JournalEntry } from "./journal";
 import { harvestGroupHead, reportGains, reportHeadIcons, turnbackFact } from "./reportFacts";
-import { hasBattle } from "./reportText";
+import { isFight } from "./reportText";
 import { spyFacts } from "./spyText";
-import { storyFoe } from "./story";
+import { battleFoe } from "./battleFoe";
 import type { Lang } from "./text";
 
 type HarvestEntry = Extract<JournalEntry, { kind: "harvests" }>;
@@ -63,8 +63,8 @@ export function journalIcons(lang: Lang, entries: readonly JournalEntry[]): (Fac
  * légende la nomme. Plus d'icône au trait (le propriétaire, 21/12/2026, ADR 0152).
  */
 function campIcon(state: PlayerState, entry: JournalEntry): FactIcon[] {
-  if (entry.kind === "harvests" || !hasBattle(entry.report)) return [];
-  return [sideShape(storyFoe(state, entry.report, entry.report.battle).camp)];
+  if (entry.kind === "harvests" || !isFight(entry.report)) return [];
+  return [sideShape(battleFoe(state, entry.report).camp)];
 }
 
 /** Les camps gardés pour chaque liste, avec la foule et le monde qu'ils ont lus. */

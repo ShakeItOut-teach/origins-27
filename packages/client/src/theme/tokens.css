@@ -217,11 +217,7 @@
   --dur-drift: 3.2s;
   --dur-spin: 16s;
   --ease-steady: linear;
-  /* Sur la carte (ADR 0107, choix 11A) : le groupe qui pousse deux fois vers sa cible au choc,
-     et la cellule fille perdue qui s'efface. */
-  --dur-clash: 1.6s;
-  --dur-loss: 0.9s;
-  --dur-story: 6s; /* une image d’un récit, le temps de la lire (ADR 0144) */
+  --dur-story: 6s;
 
   /* La lame (ADR 0134, 0151) : une eau sombre, la nuit de la charte un peu teintée de mer, plus
      claire au milieu, où vit la cellule. Ni verre, ni grille, ni lumière claire : le propriétaire a

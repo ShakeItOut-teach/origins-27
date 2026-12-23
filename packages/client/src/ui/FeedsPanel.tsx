@@ -8,6 +8,7 @@ import type { Battle, PlayerState } from "@o27/core";
 import type { Order, TextKey, TroopId } from "@o27/data";
 import { useEffect, useState } from "react";
 import { escortBlocked } from "../game/blocked";
+import type { BattleNames } from "../game/battleReport";
 import type { Community, FeedAttack, Feeds } from "../game/community";
 import { formatAway, formatCount, formatDuration, translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
@@ -127,7 +128,7 @@ export function feedReport(
   battle: Battle,
 ): {
   readonly report: BattleReport;
-  readonly names?: { readonly attacker: string; readonly defender: string; readonly title: string };
+  readonly names?: BattleNames;
 } {
   const side = sideOf(state, attack);
   const won = side === "attacker" ? battle.attackerWon : !battle.attackerWon;

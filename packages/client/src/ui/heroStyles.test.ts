@@ -11,6 +11,7 @@ const disk = (
 ).process.getBuiltinModule("node:fs");
 const FILES = [
   "Heroes.css",
+  "HeroMedal.css",
   "HeroLists.css",
   "HeroSheet.css",
   "CapsuleOpening.css",

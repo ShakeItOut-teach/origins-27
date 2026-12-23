@@ -5,10 +5,10 @@
  */
 import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
-import { isTaken, line, lootValues, overflowFact, signed } from "./facts";
+import { isTaken, line, lootValues, overflowFact } from "./facts";
 import type { Fact, FactIcon, FactLine, FactPart } from "./facts";
 import { nameOf, reportTitle, turnbackWhy } from "./reportText";
-import { lostCells } from "./storyText";
+import { lostFact } from "./battleWords";
 import { fillText, formatAway, formatCount, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -56,20 +56,18 @@ export function reportAgo(lang: Lang, state: PlayerState, at: number): Fact {
   return { label: fillText(translate(lang, "reports.ago"), { t: ago }), parts: [{ text: ago }] };
 }
 
-/** Ce qui a été gagné ou pris, les cellules filles perdues, ce que la réserve pleine a laissé. */
-export function reportGains(lang: Lang, report: Report): Fact[] {
+export function lootFacts(lang: Lang, report: Report): Fact[] {
   const t = (key: TextKey): string => translate(lang, key);
-  const taken = isTaken(report);
-  const facts: Fact[] = lootValues(lang, report, taken).map(([id, value]) => ({
+  return lootValues(lang, report, isTaken(report)).map(([id, value]) => ({
     label: fillText(t("story.spy.lootItem"), { what: t(`resource.${id}`), n: value }),
     parts: [{ icon: line(id), text: value }],
   }));
-  if (report.troops > 0) {
-    facts.push({
-      label: lostCells(lang, report.troops),
-      parts: [{ icon: line("fallen"), text: signed(lang, -report.troops) }],
-    });
-  }
+}
+
+/** Ce qui a été gagné ou pris, les cellules filles perdues, ce que la réserve pleine a laissé. */
+export function reportGains(lang: Lang, report: Report): Fact[] {
+  const facts = lootFacts(lang, report);
+  if (report.troops > 0) facts.push(lostFact(lang, report.troops));
   const overflow = overflowFact(lang, report.lost);
   if (overflow !== null) facts.push(overflow);
   return facts;
