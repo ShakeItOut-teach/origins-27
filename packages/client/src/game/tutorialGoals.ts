@@ -5,6 +5,7 @@
  * demande jamais de bâtir ce qui est déjà bâti ou en chantier. Et un geste qui ne mène pas au
  * but (le bouton d'une autre fiche) ne le valide pas. Aucune règle ici : on lit l'état.
  */
+import { firstSortie } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { HEROES } from "@o27/data";
 import type { OrganelleId, TutorialId } from "@o27/data";
@@ -39,14 +40,15 @@ const GOALS: Partial<Readonly<Record<TutorialId, (state: PlayerState) => boolean
   Mutate: (state) => state.counters.mutationsChosen > 0,
   Bricks: (state) => reaches(state, "ribosome", 1),
   Nucleus: (state) => reaches(state, "nucleus", 2),
-  Expedition: (state) => state.expedition !== null || state.counters.mapHarvests > 0,
+  Expedition: (state) =>
+    firstSortie(state, "expedition") !== null || state.counters.mapHarvests > 0,
   Divide: (state) => state.training !== null || state.trainingQueue.length > 0 || anyTroop(state),
-  Hunt: (state) => state.hunt !== null || state.counters.huntsWon > 0,
+  Hunt: (state) => firstSortie(state, "hunt") !== null || state.counters.huntsWon > 0,
   AutoHarvest: (state) => state.autoHarvest,
   BuildQueue: (state) => state.buildQueue.length > 0,
   // Son propre pillage en route ; pas `rivalFights`, qui compte aussi les attaques subies. Le
   // départ lui-même finit le tuto par son événement (`DONE_BY`, `tutorialRun.ts`).
-  Attack: (state) => state.raid !== null,
+  Attack: (state) => firstSortie(state, "raid") !== null,
   Night: (state) => state.nightStart !== null,
 };
 

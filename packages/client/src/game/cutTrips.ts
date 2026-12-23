@@ -3,7 +3,8 @@
  * chacune vers sa cible, avec où elle en est et son minuteur. Les heures viennent de l'état ; la
  * façon d'avancer est celle des filaments de la goutte (`filamentReach`).
  */
-import type { PlayerState } from "@o27/core";
+import { sortieArrival, sortieView } from "@o27/core";
+import type { PlayerState, Sortie, SortiePhase } from "@o27/core";
 import { BALANCE, PLACE_RESOURCE, TROOP_IDS } from "@o27/data";
 import type { ResourceId, TroopId } from "@o27/data";
 import { filamentReach } from "./mapLayout";
@@ -35,56 +36,32 @@ export interface CutTrip {
   readonly resource: ResourceId | null;
 }
 
-interface Timed {
-  readonly startedAt: number;
-  readonly arrivesAt: number;
-  readonly resolveAt: number;
-  readonly returnsAt: number;
-  readonly cancelled: boolean;
+export const MARCH_PHASES: Readonly<Record<SortiePhase, MarchPhase>> = {
+  going: "out",
+  fighting: "fight",
+  waiting: "fight",
+  returning: "back",
+};
+
+function tripOf(sortie: Sortie, now: number): CutTrip {
+  const view = sortieView(sortie, now);
+  const phase = MARCH_PHASES[view.phase];
+  const arrivesAt = sortieArrival(sortie);
+  const leavesAt = view.phase === "waiting" ? now : (view.resolveAt ?? arrivesAt);
+  const until = phase === "out" ? arrivesAt : phase === "back" ? view.returnsAt : now;
+  return {
+    kind: view.type,
+    target: view.target,
+    phase,
+    reach: filamentReach({ ...sortie, arrivesAt, leavesAt }, BALANCE.expedition.cancelSpeedup, now),
+    leftMs: Math.max(0, until - now),
+    troops: view.party === null ? [] : marchTroops(view.party).slice(0, MARCH_MAX),
+    resource: sortie.type === "expedition" ? PLACE_RESOURCE[sortie.kind] : null,
+  };
 }
 
-/** Annulée ou passé le combat : au retour ; passé l'arrivée : au choc ; sinon, à l'aller. */
-function phaseOf(trip: Timed, now: number): MarchPhase {
-  if (trip.cancelled || now >= trip.resolveAt) return "back";
-  return now >= trip.arrivesAt ? "fight" : "out";
-}
-
-function tripOf(
-  kind: CutTrip["kind"],
-  target: string,
-  trip: Timed,
-  troops: readonly TroopId[],
-  now: number,
-): CutTrip {
-  const phase = phaseOf(trip, now);
-  const reach = filamentReach(
-    { ...trip, leavesAt: trip.resolveAt },
-    BALANCE.expedition.cancelSpeedup,
-    now,
-  );
-  const until = phase === "out" ? trip.arrivesAt : phase === "back" ? trip.returnsAt : now;
-  return { kind, target, phase, reach, leftMs: Math.max(0, until - now), troops, resource: null };
-}
-
-/** Les sorties en cours, chacune vers sa cible. */
 export function cutTrips(state: PlayerState): CutTrip[] {
-  const now = state.now;
-  const trips: CutTrip[] = [];
-  const { expedition, hunt, raid } = state;
-  if (expedition !== null && now < expedition.returnsAt) {
-    // Une récolte n'a pas de combat : elle arrive à mi-chemin de son aller-retour.
-    const half = expedition.startedAt + (expedition.returnsAt - expedition.startedAt) / 2;
-    const timed = { ...expedition, arrivesAt: half, resolveAt: half };
-    trips.push({
-      ...tripOf("expedition", expedition.place, timed, [], now),
-      resource: PLACE_RESOURCE[expedition.kind],
-    });
-  }
-  if (hunt !== null && now < hunt.returnsAt) {
-    trips.push(tripOf("hunt", hunt.prey, hunt, marchTroops(hunt.party).slice(0, MARCH_MAX), now));
-  }
-  if (raid !== null && now < raid.returnsAt) {
-    trips.push(tripOf("raid", raid.rival, raid, marchTroops(raid.party).slice(0, MARCH_MAX), now));
-  }
-  return trips;
+  return state.sorties
+    .map((sortie) => tripOf(sortie, state.now))
+    .filter((trip) => trip.phase !== "back" || trip.leftMs > 0);
 }

@@ -1,6 +1,6 @@
 /** Point d'entrée du moteur : appliquer un ordre du joueur à un instant donné. */
-import { BALANCE, TROOP_IDS } from "@o27/data";
-import type { Order, PreyKind, TroopId } from "@o27/data";
+import { BALANCE } from "@o27/data";
+import type { Order } from "@o27/data";
 import { advance } from "./advance";
 import { allianceOrder, autoHelp } from "./alliance";
 import { declareWar, makePeace, voteLeader } from "./politics";
@@ -8,9 +8,7 @@ import { leaveWater } from "./apex";
 import { rewardOrder } from "./chests";
 import { drill } from "./drills";
 import { trackFights } from "./amber";
-import { findEvent } from "./events";
-import { cancelExpedition, gather, restingMs, sendExpedition } from "./expeditions";
-import { leviathanKind, leviathanOffer, leviathanRefusal } from "./leviathan";
+import { cancelExpedition, gather, sendExpedition } from "./expeditions";
 import { releaseCompanion, shareGene } from "./companion";
 import { research } from "./evolutions";
 import { undoStart } from "./undo";
@@ -18,23 +16,22 @@ import { useBoost } from "./boost";
 import { choosePath, previewed } from "./paths";
 import { trainTroop } from "./births";
 import type { PreviewContext } from "./paths";
-import { capacity, foePower, tapYield } from "./stats";
+import { capacity, tapYield } from "./stats";
 import type { GameEvent, OrderErrorCode, OrderResult, OrganelleNeed, PlayerState } from "./types";
-import { partyOf, partySize, resolveHunt } from "./hunt";
 import { claimQuest, trackQuests } from "./quests";
 import { trackReports } from "./reports";
-import { dropShield } from "./protection";
 import { isSettingOrder, settingOrder } from "./settings";
-import { atDeparture, isAlly, raidOffer, reachableRivals, resolveRaid } from "./rivals";
-import { MICRO } from "./types";
+import { isAlly, reachableRivals } from "./rivals";
 import { spyOn } from "./spy";
-import { countAttack, humanTarget, reinforceAlly, spyHuman, versusBlock } from "./versus";
+import { reinforceAlly, spyHuman } from "./versus";
 import type { VersusContext } from "./versus";
 import { orderTier, seasonDay } from "./unlock";
 import { orderMissing } from "./rotation";
 import { unqueue } from "./build-queue";
 import { build, upgrade } from "./construction";
 import { cancelHunt, cancelRaid } from "./recall";
+import { huntLeviathan, huntPredator, sendHunt, strikeHunt, tamePredator } from "./hunt-orders";
+import { sendRaid, strikeRaid } from "./raid-orders";
 import { researchRank } from "./troop-ranks";
 import { geneOrder, isGeneOrder } from "./gene-grid";
 import { heroOrder, isHeroOrder } from "./hero-orders";
@@ -42,9 +39,6 @@ import type { HeroOrder } from "./hero-orders";
 import type { GeneOrder } from "./gene-grid";
 import { migrate, startMove, waitsForMove } from "./moves";
 import type { MoveContext } from "./moves";
-import type { PreyOffer } from "./world";
-import { findPredator, predatorInReach, predatorOffer } from "./predators";
-import { preyOffer, visiblePrey } from "./world";
 
 type Outcome =
   | { readonly state: PlayerState; readonly events: readonly GameEvent[] }
@@ -71,172 +65,6 @@ function harvest(state: PlayerState, taps: number): Outcome {
   };
 }
 
-function sendHunt(
-  state: PlayerState,
-  preyId: string,
-  party: Readonly<Record<TroopId, number>>,
-): Outcome {
-  // Chasse et attaque partent avec les mêmes cellules : une seule sortie à la fois.
-  if (state.hunt !== null || state.raid !== null) return { error: "busy" };
-  const prey = visiblePrey(state.worldSeed, state.slot).find((entry) => entry.id === preyId);
-  if (prey === undefined) return { error: "unknownPrey" };
-  if (restingMs(state, preyId) > 0) return { error: "placeResting" };
-  if (partySize(party) === 0 || TROOP_IDS.some((id) => party[id] > state.troops[id])) {
-    return { error: "noTroops" };
-  }
-  const offer = preyOffer(prey, state);
-  if (state.energy < offer.energy) return { error: "noEnergy" };
-  const windowMs = BALANCE.hunt.strikeWindowSeconds * 1000;
-  const arrivesAt = state.now + Math.floor((offer.durationMs - windowMs) / 2);
-  const returnsAt = state.now + offer.durationMs;
-  const troops = { ...state.troops };
-  for (const id of TROOP_IDS) troops[id] -= party[id];
-  return {
-    state: {
-      ...state,
-      energy: state.energy - offer.energy,
-      troops,
-      hunt: {
-        prey: preyId,
-        kind: prey.kind,
-        power: foePower(state, offer.power),
-        proteins: offer.proteins,
-        energy: offer.energy,
-        restMs: offer.restMs,
-        party: partyOf(party),
-        startedAt: state.now,
-        arrivesAt,
-        resolveAt: arrivesAt + windowMs,
-        returnsAt,
-        outcome: null,
-        cancelled: false,
-      },
-    },
-    events: [{ type: "huntSent", at: state.now, prey: preyId, arrivesAt, returnsAt }],
-  };
-}
-
-/**
- * Apprivoiser un prédateur : le même combat qu'une chasse, mais on le ramène vivant. On n'a
- * qu'un compagnon à la fois, et il ne rapporte pas de protéines.
- */
-function tamePredator(
-  state: PlayerState,
-  predatorId: string,
-  party: Readonly<Record<TroopId, number>>,
-): Outcome {
-  if (state.companion !== null) return { error: "hasCompanion" };
-  const predator = findPredator(state.worldSeed, predatorId, state.now);
-  const sent = huntPredator(state, predatorId, party);
-  if ("error" in sent || predator === null || sent.state.hunt === null) return sent;
-  return {
-    state: {
-      ...sent.state,
-      taming: predator.level,
-      hunt: { ...sent.state.hunt, proteins: 0 },
-    },
-    events: sent.events,
-  };
-}
-
-/** Un groupe part affronter un animal de l'océan : prédateur ou Léviathan. */
-function launch(
-  state: PlayerState,
-  preyId: string,
-  kind: PreyKind,
-  offer: PreyOffer,
-  party: Readonly<Record<TroopId, number>>,
-): Outcome {
-  if (state.energy < offer.energy) return { error: "noEnergy" };
-  const windowMs = BALANCE.hunt.strikeWindowSeconds * 1000;
-  const arrivesAt = state.now + Math.floor((offer.durationMs - windowMs) / 2);
-  const returnsAt = state.now + offer.durationMs;
-  const troops = { ...state.troops };
-  for (const id of TROOP_IDS) troops[id] -= party[id];
-  // On oublie au passage les prédateurs disparus : la liste ne grossit pas sans fin.
-  const placeReadyAt: Record<string, number> = {};
-  for (const [id, readyAt] of Object.entries(state.placeReadyAt)) {
-    if (!id.startsWith("p:") || readyAt > state.now) placeReadyAt[id] = readyAt;
-  }
-  return {
-    state: {
-      ...state,
-      energy: state.energy - offer.energy,
-      troops,
-      placeReadyAt,
-      hunt: {
-        prey: preyId,
-        kind: kind,
-        power: foePower(state, offer.power),
-        proteins: offer.proteins,
-        energy: offer.energy,
-        restMs: offer.restMs,
-        party: partyOf(party),
-        startedAt: state.now,
-        arrivesAt,
-        resolveAt: arrivesAt + windowMs,
-        returnsAt,
-        outcome: null,
-        cancelled: false,
-      },
-    },
-    events: [{ type: "huntSent", at: state.now, prey: preyId, arrivesAt, returnsAt }],
-  };
-}
-
-/**
- * Affronter le Léviathan d'un événement. Vaincu, il ne menace plus le joueur ; perdu, on peut
- * revenir tant qu'il est là.
- */
-function huntLeviathan(
-  state: PlayerState,
-  eventId: string,
-  party: Readonly<Record<TroopId, number>>,
-): Outcome {
-  if (state.hunt !== null || state.raid !== null) return { error: "busy" };
-  const event = findEvent(state.worldSeed, eventId, state.now);
-  if (event === null || event.kind !== "leviathan") return { error: "unknownEvent" };
-  // Plus haut que soi, on ne l'atteint pas, sauf s'il tient déjà la cellule à sa portée.
-  const refused = leviathanRefusal(state, event);
-  if (refused !== null) return { error: refused };
-  if (partySize(party) === 0 || TROOP_IDS.some((id) => party[id] > state.troops[id])) {
-    return { error: "noTroops" };
-  }
-  return launch(
-    state,
-    eventId,
-    leviathanKind(event),
-    leviathanOffer(state, event, state.now),
-    party,
-  );
-}
-
-/** Chasser un prédateur de l'océan : le même combat qu'une chasse, mais loin de chez soi. */
-function huntPredator(
-  state: PlayerState,
-  predatorId: string,
-  party: Readonly<Record<TroopId, number>>,
-): Outcome {
-  if (state.hunt !== null || state.raid !== null) return { error: "busy" };
-  const predator = findPredator(state.worldSeed, predatorId, state.now);
-  if (predator === null) return { error: "unknownPredator" };
-  if (!predatorInReach(state, predator)) return { error: "zoneClosed" };
-  if (restingMs(state, predatorId) > 0) return { error: "placeResting" };
-  if (partySize(party) === 0 || TROOP_IDS.some((id) => party[id] > state.troops[id])) {
-    return { error: "noTroops" };
-  }
-  return launch(state, predatorId, predator.kind, predatorOffer(state, predator, state.now), party);
-}
-
-/** Le joueur touche la proie pendant que son groupe se bat. */
-function strikeHunt(state: PlayerState): Outcome {
-  const hunt = state.hunt;
-  if (hunt === null || hunt.cancelled) return { error: "noHunt" };
-  if (hunt.outcome !== null) return { error: "tooLate" };
-  if (state.now < hunt.arrivesAt) return { error: "notFighting" };
-  return resolveHunt(state, hunt, state.now, true);
-}
-
 function spyRival(state: PlayerState, rivalId: string, context?: VersusContext): Outcome {
   const rival = reachableRivals(state).find((entry) => entry.id === rivalId);
   if (rival === undefined) return { error: "unknownRival" };
@@ -244,81 +72,6 @@ function spyRival(state: PlayerState, rivalId: string, context?: VersusContext):
   // Une espèce humaine : le serveur donne sa vraie partie, l'appareil prévoit.
   if (rival.human) return spyHuman(state, rival, context?.opponent);
   return spyOn(state, rival, seasonDay(state, state.now));
-}
-
-function sendRaid(
-  state: PlayerState,
-  rivalId: string,
-  party: Readonly<Record<TroopId, number>>,
-  context?: VersusContext,
-): Outcome {
-  if (state.hunt !== null || state.raid !== null) return { error: "busy" };
-  const rival = reachableRivals(state).find((entry) => entry.id === rivalId);
-  if (rival === undefined) return { error: "unknownRival" };
-  if (isAlly(state, rival)) return { error: "ally" };
-  // Contre une espèce humaine : les garde-fous, jugés sur sa vraie partie quand le serveur l'a.
-  const target = rival.human ? humanTarget(state, rival, context?.opponent) : null;
-  if (rival.human) {
-    if (target === null) return { error: "human" };
-    const block = versusBlock(state, target);
-    if (block !== null) return { error: block };
-  }
-  if (restingMs(state, rivalId) > 0) return { error: "rivalClosed" };
-  if (partySize(party) === 0 || TROOP_IDS.some((id) => party[id] > state.troops[id])) {
-    return { error: "noTroops" };
-  }
-  const offer = raidOffer(state, rival, state.now);
-  if (state.energy < offer.energy) return { error: "noEnergy" };
-  const windowMs = BALANCE.hunt.strikeWindowSeconds * 1000;
-  const arrivesAt = state.now + Math.floor((offer.durationMs - windowMs) / 2);
-  const returnsAt = state.now + offer.durationMs;
-  const troops = { ...state.troops };
-  for (const id of TROOP_IDS) troops[id] -= party[id];
-  const sent = target === null ? state : countAttack(state, target.slot);
-  return {
-    state: {
-      // Qui attaque n'est plus protégé.
-      ...dropShield(sent, sent.now),
-      energy: state.energy - offer.energy,
-      troops,
-      raid: {
-        rival: rivalId,
-        kind: rival.kind,
-        power: foePower(state, offer.guard),
-        sugar: offer.sugar * MICRO,
-        bricks: offer.bricks * MICRO,
-        proteins: offer.proteins * MICRO,
-        energy: offer.energy,
-        restMs: offer.restMs,
-        party: partyOf(party),
-        startedAt: state.now,
-        arrivesAt,
-        resolveAt: arrivesAt + windowMs,
-        returnsAt,
-        outcome: null,
-        cancelled: false,
-        // Contre un humain, ni garde ni butin connus d'avance : le serveur jouera le combat.
-        ...(target === null
-          ? atDeparture(state)
-          : { versus: target.slot, power: 0, sugar: 0, bricks: 0, proteins: 0 }),
-      },
-    },
-    events: [{ type: "raidSent", at: state.now, rival: rivalId, arrivesAt, returnsAt }],
-  };
-}
-
-/** Le joueur touche pendant que son groupe se bat chez le rival : il aide, sans garantie. */
-function strikeRaid(state: PlayerState): Outcome {
-  const raid = state.raid;
-  if (raid === null || raid.cancelled) return { error: "noRaid" };
-  if (raid.outcome !== null) return { error: "tooLate" };
-  if (state.now < raid.arrivesAt) return { error: "notFighting" };
-  // Contre un humain : la bulle attrapée renforcera l'attaque quand le serveur jouera le combat.
-  if (raid.versus !== undefined) {
-    if (raid.struck === true || state.now >= raid.resolveAt) return { error: "tooLate" };
-    return { state: { ...state, raid: { ...raid, struck: true } }, events: [] };
-  }
-  return resolveRaid(state, raid, state.now, true);
 }
 
 /**
@@ -361,15 +114,15 @@ function execute(state: PlayerState, order: CellOrder, context?: VersusContext):
     case "sendExpedition":
       return sendExpedition(state, order.place);
     case "cancelExpedition":
-      return cancelExpedition(state);
+      return cancelExpedition(state, order.target);
     case "trainTroop":
       return trainTroop(state, order.troop, order.count);
     case "sendHunt":
       return sendHunt(state, order.prey, order.party);
     case "strikeHunt":
-      return strikeHunt(state);
+      return strikeHunt(state, order.target);
     case "cancelHunt":
-      return cancelHunt(state);
+      return cancelHunt(state, order.target);
     case "claimQuest":
       return claimQuest(state, order.index);
     case "spyRival":
@@ -385,9 +138,9 @@ function execute(state: PlayerState, order: CellOrder, context?: VersusContext):
     case "makePeace":
       return makePeace(state, order.banner);
     case "strikeRaid":
-      return strikeRaid(state);
+      return strikeRaid(state, order.target);
     case "cancelRaid":
-      return cancelRaid(state);
+      return cancelRaid(state, order.target);
     case "research":
       return research(state, order.evolution);
     case "gather":

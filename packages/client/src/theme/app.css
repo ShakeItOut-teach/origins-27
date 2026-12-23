@@ -1640,27 +1640,6 @@ body.trial {
   gap: var(--space-3);
 }
 
-.stars {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.star {
-  width: var(--touch);
-  height: var(--touch);
-  border: 0;
-  background: transparent;
-  color: var(--paper-deep);
-  -webkit-text-stroke: 1.5px var(--ink);
-  font-size: 34px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.star.is-on {
-  color: var(--iodine);
-}
-
 .field-area {
   padding: var(--space-3);
   resize: vertical;

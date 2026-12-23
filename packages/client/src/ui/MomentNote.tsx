@@ -19,7 +19,11 @@ export function MomentNote(props: {
   readonly onClose: () => void;
 }) {
   return (
-    <div className={props.good ? "loss is-good" : "loss"} role="status" data-testid={props.testId}>
+    <div
+      className={props.good ? "loss is-good" : "loss"}
+      aria-atomic="true"
+      data-testid={props.testId}
+    >
       <strong>{props.title}</strong>
       {props.children}
       <GlyphClose label={translate(props.lang, "action.close")} onClose={props.onClose} />

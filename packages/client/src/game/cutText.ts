@@ -7,7 +7,7 @@ import { TROOP_IDS } from "@o27/data";
 import type { TextKey, TroopId } from "@o27/data";
 import type { CutIcon } from "./cutIcons";
 import type { CutTarget } from "./cutTargets";
-import type { CutTrip } from "./cutTrips";
+import type { CutTrip, MarchPhase } from "./cutTrips";
 import type { Guard, Shortfall, Verdict } from "./targetForecast";
 import { signed } from "./facts";
 import { fillText, formatCount, formatDuration, pluralForm, translate } from "./text";
@@ -79,13 +79,14 @@ export function statusTime(lang: Lang, status: TextKey, leftMs: number): string 
   });
 }
 
-/** Une sortie au combat, partie (sans réponse encore) ou sur le retour, et son temps. */
-export function fightStatus(lang: Lang, face: boolean, away: boolean, leftMs: number): string {
-  return statusTime(
-    lang,
-    face ? "state.fighting" : away ? "state.away" : "state.returning",
-    leftMs,
-  );
+const MARCH_STATUS: Readonly<Record<MarchPhase, TextKey>> = {
+  out: "state.away",
+  fight: "state.fighting",
+  back: "state.returning",
+};
+
+export function marchStatus(lang: Lang, phase: MarchPhase, leftMs: number): string {
+  return statusTime(lang, MARCH_STATUS[phase], leftMs);
 }
 
 /** Les cellules vues en espionnant : « 12 Phagocyte · 3 Macrophage », les sortes absentes tues. */

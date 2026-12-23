@@ -66,6 +66,49 @@ describe("l'entrée d'un APEX dans le tournoi", () => {
     );
   });
 
+  it("un héros en route, passé en défense, garde ses bonus au tournoi (ADR 0161)", () => {
+    const born = apexPlayer();
+    const hero = "heros-coelacanthe";
+    const home: PlayerState = {
+      ...born,
+      heroes: {
+        ...born.heroes,
+        owned: { [hero]: { level: 10, stars: 2, absorbed: 0 } },
+        defense: hero,
+      },
+    };
+    const out: PlayerState = {
+      ...home,
+      sorties: [
+        {
+          type: "raid",
+          rival: "o:9",
+          kind: "soft",
+          power: 1,
+          sugar: 0,
+          bricks: 0,
+          proteins: 0,
+          energy: 1,
+          restMs: 0,
+          party: partyOf({ toxic: 12 }),
+          startedAt: 0,
+          arrivesAt: 10,
+          resolveAt: 20,
+          returnsAt: 30,
+          outcome: { won: true, struck: false, losses: partyOf({ toxic: 2 }) },
+          cancelled: false,
+          leader: hero,
+        },
+      ],
+    };
+    const kept = tournamentEntry(home);
+    expect(kept?.lossesPercent).toBeLessThan(tournamentEntry(born)?.lossesPercent ?? 0);
+    expect(tournamentEntry(out)).toEqual({
+      ...kept,
+      troops: partyOf({ hunter: 200, guardian: 30, toxic: 10 }),
+    });
+  });
+
   it("ne touche pas à la partie, et deux appels donnent la même entrée", () => {
     const state = Object.freeze(apexPlayer());
     expect(tournamentEntry(state)).toEqual(tournamentEntry(state));

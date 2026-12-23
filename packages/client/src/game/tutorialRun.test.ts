@@ -104,7 +104,7 @@ describe("passer, et « À savoir »", () => {
 
   it("le suivant attend une minute de jeu après « À savoir »", () => {
     const memory: TutorialMemory = {
-      done: new Set(["Harvest", "Heroes", "Build", "Mutate"]),
+      done: new Set(["Harvest", "Heroes", "Build", "BuildQueue", "Mutate"]),
       skipped: new Set(),
     };
     const knowing = { ...openSession(memory, 0), know: { id: "Mutate" as const, shownAt: 0 } };
@@ -359,7 +359,7 @@ describe("un coffre ouvert ailleurs finit « Ouvrir un coffre »", () => {
 
 describe("un but déjà atteint dans la partie (le Réticulum lancé depuis la carte)", () => {
   const memory: TutorialMemory = {
-    done: new Set(["Harvest", "Heroes", "Build", "Mutate"]),
+    done: new Set(["Harvest", "Heroes", "Build", "BuildQueue", "Mutate"]),
     skipped: new Set(),
   };
   const built = (id: string): boolean | null => (id === "Bricks" ? true : null);

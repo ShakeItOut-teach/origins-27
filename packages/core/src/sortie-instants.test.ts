@@ -2,7 +2,9 @@ import { BALANCE, BANNER_IDS, HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { BannerId, HeroId, HeroSlot, Order } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { formerSave } from "./save-former.fixture";
 import { SAVE_V33_HALF_INSTANT } from "./saves.fixture";
+import { firstSortie } from "./sorties";
 import { slotAccepts } from "./heroes";
 import {
   DAY_MS,
@@ -180,10 +182,10 @@ const setups = fc.record({
 });
 
 function halved(state: PlayerState, trip: "hunt" | "raid", keys: readonly string[]): string {
-  const raw = JSON.parse(serializeState(state)) as Record<string, Record<string, number>>;
-  const sortie = raw[trip];
+  const raw = JSON.parse(serializeState(state)) as { sorties: Record<string, unknown>[] };
+  const sortie = raw.sorties.find((entry) => entry.type === trip);
   if (sortie === undefined) throw new Error("sortie attendue");
-  for (const key of keys) sortie[key] = (sortie[key] ?? 0) + 0.5;
+  for (const key of keys) sortie[key] = Number(sortie[key]) + 0.5;
   return JSON.stringify(raw);
 }
 
@@ -210,7 +212,7 @@ describe("les départs gardent des instants entiers (B-20)", () => {
     "%s : un trajet d'une durée impaire part à la milliseconde entière et se relit (B-20)",
     (kind) => {
       const state = depart(BASILOSAURUS, kind);
-      const sortie = state[tripOf(kind)];
+      const sortie = firstSortie(state, tripOf(kind));
       if (sortie === null) throw new Error("sortie attendue");
       const { startedAt, arrivesAt, resolveAt, returnsAt } = sortie;
       const windowMs = BALANCE.hunt.strikeWindowSeconds * 1000;
@@ -228,13 +230,14 @@ describe("une partie écrite avec une demi-milliseconde se relit et son groupe r
       '"arrivesAt":1800820993036.5,"resolveAt":1800821001036.5',
     );
     const state = deserializeState(SAVE_V33_HALF_INSTANT);
-    expect(serializeState(state)).toBe(
+    expect(formerSave(serializeState(state), 33)).toBe(
       SAVE_V33_HALF_INSTANT.replace("993036.5", "993036").replace("1001036.5", "1001036"),
     );
-    const { raid } = advance(state, 1_800_821_001_036).state;
-    expect(raid?.outcome).not.toBeNull();
+    const raid = firstSortie(advance(state, 1_800_821_001_036).state, "raid");
+    if (raid === null) throw new Error("attaque attendue");
+    expect(raid.outcome).not.toBeNull();
     const home = advance(state, 1_800_821_194_073).state;
-    expect(home.raid).toBeNull();
+    expect(home.sorties).toEqual([]);
     expect(home.reports[0]).toMatchObject({ kind: "raid", at: 1_800_821_194_073 });
     expect(fractions(JSON.parse(serializeState(home)))).toEqual([]);
   });
@@ -244,11 +247,13 @@ describe("une partie écrite avec une demi-milliseconde se relit et son groupe r
     const state = depart(BASILOSAURUS, kind);
     const again = deserializeState(halved(state, trip, BOTH));
     expect(serializeState(again)).toBe(serializeState(state));
-    const due = state[trip]?.resolveAt ?? 0;
+    const due = firstSortie(state, trip)?.resolveAt ?? 0;
     const fought = advance(again, due).state;
-    expect(fought[trip]?.outcome).not.toBeNull();
-    const home = advance(fought, fought[trip]?.returnsAt ?? 0).state;
-    expect(home[trip]).toBeNull();
+    const sortie = firstSortie(fought, trip);
+    if (sortie === null) throw new Error("sortie attendue");
+    expect(sortie.outcome).not.toBeNull();
+    const home = advance(fought, sortie.returnsAt).state;
+    expect(home.sorties).toEqual([]);
     expect(fractions(JSON.parse(serializeState(home)))).toEqual([]);
   });
 
@@ -267,7 +272,7 @@ describe("une partie écrite avec une demi-milliseconde se relit et son groupe r
     const again = deserializeState(halved(state, "raid", BOTH));
     const home = advance(again, NOW + DAY_MS);
     expect(home.events.some((event) => event.type === "raidBounced")).toBe(true);
-    expect(home.state.raid).toBeNull();
+    expect(home.state.sorties).toEqual([]);
     expect(home.state.troops.hunter).toBe(PARTY.hunter);
     expect(fractions(JSON.parse(serializeState(home.state)))).toEqual([]);
   });
@@ -275,8 +280,8 @@ describe("une partie écrite avec une demi-milliseconde se relit et son groupe r
   it("n'ouvre la porte à rien d'autre", () => {
     const state = depart(BASILOSAURUS, "sendRaid");
     const refused = (key: string, value: unknown): void => {
-      const raw = JSON.parse(serializeState(state)) as { raid: Record<string, unknown> };
-      raw.raid[key] = value;
+      const raw = JSON.parse(serializeState(state)) as { sorties: Record<string, unknown>[] };
+      raw.sorties = raw.sorties.map((sortie) => ({ ...sortie, [key]: value }));
       expect(() => deserializeState(JSON.stringify(raw)), `${key} ${String(value)}`).toThrow(
         "sauvegarde invalide : attaque",
       );

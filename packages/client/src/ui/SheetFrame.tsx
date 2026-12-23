@@ -22,6 +22,7 @@ export function SheetFrame(props: {
   readonly veilClass?: string;
   /** Posée à droite sur un écran large (G-16) ; une fiche ouverte depuis la carte l'est toujours. */
   readonly side?: boolean;
+  readonly returnFocus?: () => HTMLElement | null;
 }) {
   const inTab = useContext(PageFrame);
   const lead = useContext(SheetLead);
@@ -46,6 +47,7 @@ export function SheetFrame(props: {
       className="sheet"
       testId={props.testId}
       close={{ label: props.closeLabel, onClose: props.onClose }}
+      returnFocus={props.returnFocus}
     >
       {(titleId) => (
         <>

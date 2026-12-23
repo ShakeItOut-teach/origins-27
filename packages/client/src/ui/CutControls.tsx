@@ -12,15 +12,10 @@ import { AutoHarvestButton } from "./AutoHarvestButton";
 import { CutDepth } from "./CutDepth";
 import { CutGoTo } from "./CutGoTo";
 import { CutLegend } from "./CutLegend";
+import { CutMarchesButton } from "./CutMarchesButton";
 import { CutRuler } from "./CutRuler";
 import { LineIcon } from "./LineIcon";
 
-/**
- * Ce qui reste posé sur la coupe quand elle défile : la légende et ses calques en haut, la règle
- * aux bords, la jauge des zones et le zoom à droite ; en bas, « Aller à… », le bouton qui ramène à
- * votre cellule, la récolte automatique quand elle est débloquée, et l'astuce d'un appui long
- * tant qu'il n'a pas servi (G-19). Les outils de l'océan n'existent qu'une fois l'océan ouvert.
- */
 export function CutControls(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
@@ -34,6 +29,7 @@ export function CutControls(props: {
   readonly onGoTo: (spot: OceanCell) => void;
   readonly onOrder: (order: Order) => boolean;
   readonly onAutoNotice: () => void;
+  readonly onMarches: () => void;
 }) {
   const { state, lang, world, camera } = props;
   const autoHarvest = isVisible("autoHarvest", state.tier) ? state.autoHarvest : null;
@@ -62,6 +58,7 @@ export function CutControls(props: {
             {translate(lang, tip)}
           </p>
         )}
+        <CutMarchesButton state={state} lang={lang} onOpen={props.onMarches} />
         {autoHarvest !== null && (
           <AutoHarvestButton
             lang={lang}

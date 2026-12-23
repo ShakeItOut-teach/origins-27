@@ -15,10 +15,10 @@ import {
 import type { Heroes, OwnedHero, PlayerState } from "@o27/core";
 import {
   CHEST_RANKS,
+  CHEST_REWARDS,
   HEROES,
   HERO_SLOTS,
   HERO_SLOT_KEYS,
-  RESOURCE_IDS,
   SEASON_DAYS,
 } from "@o27/data";
 import type { HeroId, HeroRole, HeroSlot, TextKey } from "@o27/data";
@@ -26,6 +26,7 @@ import { factIcons, legendOf, levelOf, line, percent, signed } from "./facts";
 import type { Fact, FactIcon, FactLine, LegendEntry, LegendWords } from "./facts";
 import type { ChestLoot } from "./chestLoot";
 import type { RevealSummary } from "./heroReveal";
+import { awayFact } from "./heroAway";
 import {
   cellsProgress,
   chancePercent,
@@ -355,6 +356,8 @@ export function homeLegend(lang: Lang, state: PlayerState, taken: ChestLoot | nu
     extra.push(line("star"));
     const bonus = placeBonusFact(lang, state, slot);
     if (bonus !== null) facts.push(bonus);
+    const away = hero === null ? null : awayFact(lang, state, hero);
+    if (away !== null) facts.push(away);
   }
   facts.push(collectionFact(lang, 0, 0));
   if (isVisible("heroGrowth", state.tier)) facts.push(amberFact(lang, state.heroes.amber));
@@ -366,7 +369,7 @@ export function homeLegend(lang: Lang, state: PlayerState, taken: ChestLoot | nu
   if (quests !== null) {
     facts.push(taskChestFact(lang), bonusChestFact(lang, 0, 0), renewFact(lang, 0));
     if (taken !== null) {
-      extra.push(...RESOURCE_IDS.filter((id) => taken[id] > 0).map(line));
+      extra.push(...CHEST_REWARDS.filter((id) => taken[id] > 0).map(line));
     }
   }
   return heroLegend(lang, facts, extra);

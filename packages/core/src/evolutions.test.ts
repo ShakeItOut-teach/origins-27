@@ -19,6 +19,7 @@ import {
 } from "./index";
 import type { OrderErrorCode, PlayerState } from "./index";
 import { curvedBonus } from "./evolutions";
+import { withSingleSorties } from "./save-former.fixture";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -175,13 +176,13 @@ describe("exprimer une évolution", () => {
         capacity(last, resource),
       );
     }
-    // Le plafond des prix n'arrête que les briques des deux derniers niveaux.
-    const bricksAt = (level: number) =>
-      researchOffer({ ...last, evolutions: { ...last.evolutions, [id]: level - 1 } }, id).cost
-        .bricks;
-    expect(bricksAt(RULES.maxLevel - 2)).toBeLessThan(RULES.maxPrice * MICRO);
-    expect(bricksAt(RULES.maxLevel - 1)).toBe(RULES.maxPrice * MICRO);
-    expect(bricksAt(RULES.maxLevel)).toBe(RULES.maxPrice * MICRO);
+    const priceAt = (level: number) =>
+      researchOffer({ ...last, evolutions: { ...last.evolutions, [id]: level - 1 } }, id).cost;
+    expect(priceAt(RULES.maxLevel - 2).bricks).toBeLessThan(RULES.maxPrice * MICRO);
+    expect(priceAt(RULES.maxLevel - 1).bricks).toBe(RULES.maxPrice * MICRO);
+    expect(priceAt(RULES.maxLevel).bricks).toBe(RULES.maxPrice * MICRO);
+    expect(priceAt(RULES.maxLevel - 1).sugar).toBeLessThan(RULES.maxPrice * MICRO);
+    expect(priceAt(RULES.maxLevel).sugar).toBe(RULES.maxPrice * MICRO);
   });
 
   it("une évolution exprimée agit, selon son niveau", () => {
@@ -214,8 +215,8 @@ describe("exprimer une évolution", () => {
         ),
       ),
     };
-    const back = deserializeState(JSON.stringify(old));
-    expect(back.version).toBe(33);
+    const back = deserializeState(JSON.stringify(withSingleSorties(old)));
+    expect(back.version).toBe(34);
     expect(back.research).toBeNull();
     expect(EVOLUTION_IDS.every((id) => back.evolutions[id] === 0)).toBe(true);
     // Le Noyau, lui, est là dès le départ : une vieille partie le reçoit au niveau 1.

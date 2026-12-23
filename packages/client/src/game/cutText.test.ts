@@ -2,7 +2,7 @@ import { createPlayer, DAY_MS } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { cutCellLook } from "./cutCell";
 import { partyOf } from "@o27/core";
-import { bubbleVoice, fightStatus, guardText, troopList, tripLine } from "./cutText";
+import { bubbleVoice, guardText, marchStatus, troopList, tripLine } from "./cutText";
 import { signed } from "./facts";
 import type { CutTrip } from "./cutTrips";
 import { washColor } from "./pigment";
@@ -57,8 +57,8 @@ describe("les chiffres signés et la garde", () => {
 
 describe("les lignes d'une fiche, assemblées par les textes", () => {
   it("une sortie : où elle en est, et son temps", () => {
-    expect(fightStatus("fr", true, false, 60_000)).toMatch(/^.+ · .+$/);
-    expect(fightStatus("en", false, true, 60_000)).not.toMatch(/[{}]/);
+    expect(marchStatus("fr", "fight", 60_000)).toMatch(/^.+ · .+$/);
+    expect(marchStatus("en", "out", 60_000)).not.toMatch(/[{}]/);
   });
 
   it("les cellules vues : les sortes présentes seulement, chacune avec son nombre", () => {

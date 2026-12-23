@@ -61,7 +61,10 @@ describe("le focus, une entrée du menu de la carte choisie", () => {
     const frames: (() => void)[] = [];
     vi.stubGlobal("HTMLElement", Focusable);
     vi.stubGlobal("requestAnimationFrame", (run: () => void) => frames.push(run));
-    vi.stubGlobal("document", { querySelector: (selector: string) => new Focusable(selector) });
+    vi.stubGlobal("document", {
+      querySelector: (selector: string) =>
+        selector === '[aria-modal="true"]' ? null : new Focusable(selector),
+    });
     const rendered = CutMenu({
       lang: "fr",
       state,

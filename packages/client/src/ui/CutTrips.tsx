@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { tripPath } from "../game/cutLayout";
+import { TRIP_CLEAR, tripPath } from "../game/cutLayout";
 import type { ScreenPoint } from "../game/cutLayout";
 import type { CutTrip } from "../game/cutTrips";
 import { tripLine } from "../game/cutText";
@@ -28,7 +28,7 @@ export function CutTrips(props: {
       {props.trips.map((trip) => {
         const to = props.placed.get(trip.target);
         if (to === undefined) return null;
-        const path = tripPath(props.you, to, trip.reach);
+        const path = tripPath(props.you, to, trip.reach, TRIP_CLEAR);
         const line = {
           left: `${String(props.you.x)}px`,
           top: `${String(props.you.y)}px`,
@@ -37,7 +37,7 @@ export function CutTrips(props: {
         };
         const at = { left: `${String(path.x)}px`, top: `${String(path.y)}px` };
         return (
-          <div key={trip.kind} className={`cut-trip is-${trip.phase}`} data-testid="cut-trip">
+          <div key={trip.target} className={`cut-trip is-${trip.phase}`} data-testid="cut-trip">
             <span className="cut-trip-line" style={line} aria-hidden="true" />
             <span className="cut-trip-group" style={at} aria-hidden="true">
               {trip.resource !== null ? (

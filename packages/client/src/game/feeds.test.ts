@@ -1,5 +1,5 @@
 import { createPlayer, partyOf } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { PlayerState, SortieOf } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { readFeeds, readStats } from "./community";
 import { awaitsServer } from "./store";
@@ -63,7 +63,8 @@ describe("les fils d'alliance venus du serveur", () => {
 
 describe("attendre le serveur", () => {
   const base = createPlayer(1, 0, 1000);
-  const raid: NonNullable<PlayerState["raid"]> = {
+  const raid: SortieOf<"raid"> = {
+    type: "raid",
     rival: "o:5",
     kind: "soft",
     power: 0,
@@ -83,13 +84,12 @@ describe("attendre le serveur", () => {
   };
 
   it("après l'heure d'un combat entre humains, l'appareil redemande l'état", () => {
-    const state: PlayerState = { ...base, raid };
+    const state: PlayerState = { ...base, sorties: [raid] };
     expect(awaitsServer(state, 2999)).toBe(false);
     expect(awaitsServer(state, 3000)).toBe(true);
     // Contre un organisme simulé, l'appareil joue le combat lui-même.
-    const plain: Record<string, unknown> = { ...raid };
-    delete plain.versus;
-    expect(awaitsServer({ ...base, raid: plain as unknown as typeof raid }, 4000)).toBe(false);
+    const plain = Object.fromEntries(Object.entries(raid).filter(([key]) => key !== "versus"));
+    expect(awaitsServer({ ...base, sorties: [plain as unknown as typeof raid] }, 4000)).toBe(false);
   });
 
   it("des renforts arrivés attendent aussi le combat", () => {

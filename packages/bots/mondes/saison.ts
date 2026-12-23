@@ -13,7 +13,14 @@
  * une fois les huit mondes joués, en parallèle.
  */
 import { beforeAll, describe, expect, inject, it } from "vitest";
-import { allMaxed, bestLineageWins, closedSeason, reserveWatch } from "../src/equilibre";
+import {
+  allMaxed,
+  bestLineageWins,
+  closedSeason,
+  heroShares,
+  reserveWatch,
+} from "../src/equilibre";
+import type { HeroShares } from "../src/equilibre";
 import { HUMAN_TEN_A_DAY } from "../src/profiles";
 import { readMeasuresText, writeMeasuresText } from "./mesures.cjs";
 
@@ -75,6 +82,7 @@ export interface Measure {
   readonly maxed: number | null;
   /** À armée égale, le plus de rencontres qu'une lignée gagne (ADR 0111). */
   readonly bestLineage: number;
+  readonly hero: HeroShares;
 }
 
 /** Les mesures d'équilibre d'un monde, pour les médianes des huit (ADR 0145). */
@@ -94,6 +102,7 @@ function measure(played: ReturnType<typeof season>): Measure {
     power: closing.power,
     maxed: allMaxed(played.report) ?? null,
     bestLineage: bestLineageWins(played.frozen),
+    hero: heroShares(played.frozen),
   };
 }
 

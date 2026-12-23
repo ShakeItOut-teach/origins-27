@@ -8,7 +8,8 @@ import {
 } from "@o27/core";
 import type { Battle, PlayerState, Report } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { againChoice, againOrder } from "./journal";
+import { againChoice, againOrder, againRefusal } from "./journal";
+import { translate } from "./text";
 
 const SEASON = 1_800_000_000_000;
 const HOUR = 3_600_000;
@@ -49,6 +50,11 @@ const resting = (state: PlayerState, id: string): PlayerState => ({
   placeReadyAt: { [id]: state.now + HOUR },
 });
 
+function refused(state: PlayerState, report: Report): string | null {
+  const refusal = againChoice(state, report, true)?.refusal ?? null;
+  return refusal === null ? null : againRefusal(state, report, refusal, "fr");
+}
+
 describe("« Refaire » une chasse de bête", () => {
   const sea = player();
   const predator = oceanPredators(sea.worldSeed, sea.now).find((one) => one.zone === 0)?.id ?? "";
@@ -60,18 +66,18 @@ describe("« Refaire » une chasse de bête", () => {
       order: { type: "huntPredator" },
       refusal: null,
     });
-    expect(againChoice(sea, hunted("p:0:0:9999"), true)?.refusal).toBe("again.gone");
+    expect(refused(sea, hunted("p:0:0:9999"))).toBe(translate("fr", "again.gone"));
   });
 
   it("un Léviathan ou un prédateur vaincu ne se remet pas : le refus ne dit pas de revenir", () => {
     const { state, id } = besideLeviathan();
     expect(againChoice(state, hunted(id), true)?.refusal).toBeNull();
     for (const won of [true, false])
-      expect(againChoice(resting(state, id), hunted(id, won), true)?.refusal).toBe(
-        "event.leviathan.beaten",
+      expect(refused(resting(state, id), hunted(id, won))).toBe(
+        translate("fr", "event.leviathan.beaten"),
       );
-    expect(againChoice(resting(sea, predator), hunted(predator), true)?.refusal).toBe("again.gone");
+    expect(refused(resting(sea, predator), hunted(predator))).toBe(translate("fr", "again.gone"));
     const prey = visiblePrey(sea.worldSeed, sea.slot)[0]?.id ?? "";
-    expect(againChoice(resting(sea, prey), hunted(prey), true)?.refusal).toBe("again.resting");
+    expect(refused(resting(sea, prey), hunted(prey))).toBe(translate("fr", "again.resting"));
   });
 });

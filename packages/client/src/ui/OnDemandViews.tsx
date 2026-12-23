@@ -8,6 +8,7 @@ import type { CellCanvas as CellCanvasNow } from "../cell/CellCanvas";
 import type { CheatPanel as CheatPanelNow } from "./CheatPanel";
 import type { EventsSheet as EventsSheetNow } from "./EventsSheet";
 import { createPart } from "../game/lazyPart";
+import type { FeedbackPanel as FeedbackPanelNow } from "./FeedbackPanel";
 import type { GazetteSheet as GazetteSheetNow } from "./GazetteSheet";
 import type { GenesOpenSheet as GenesOpenNow } from "./GenesOpenSheet";
 import type { HeroesView as HeroesViewNow } from "./HeroesView";
@@ -45,6 +46,9 @@ const cellCanvas = createPart(() =>
 );
 const cheatPanel = createPart(() => import("./CheatPanel").then((module) => module.CheatPanel));
 const eventsSheet = createPart(() => import("./EventsSheet").then((module) => module.EventsSheet));
+const feedbackPanel = createPart(() =>
+  import("./FeedbackPanel").then((module) => module.FeedbackPanel),
+);
 const gazetteSheet = createPart(() =>
   import("./GazetteSheet").then((module) => module.GazetteSheet),
 );
@@ -171,6 +175,10 @@ export function RivalsView(props: ComponentProps<typeof RivalsViewNow>) {
 /** Les statistiques du jeu, ouvertes depuis « Ma partie ». */
 export function StatsPanel(props: ComponentProps<typeof StatsPanelNow>) {
   return <OnDemand part={statsPanel} props={props} />;
+}
+
+export function FeedbackPanel(props: ComponentProps<typeof FeedbackPanelNow>) {
+  return <OnDemand part={feedbackPanel} props={props} />;
 }
 
 /** La fenêtre d'une sanction : elle ne sert qu'au joueur sanctionné (R-142d2). */

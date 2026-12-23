@@ -6,7 +6,7 @@
 import { humanCard } from "@o27/core";
 import { CHEAT, GESTURE_KEEP_DAYS, GESTURE_MAX } from "@o27/data";
 import type { PlayerState } from "@o27/core";
-import { dayOf, describeOrder, describeTake, describeVisit } from "./community";
+import { dayOf, describeOrder, describeReturn, describeTake, describeVisit } from "./community";
 import type { FeedbackDeps } from "./community";
 import type { DbClient, DbResult } from "./db";
 import { freezeFirst } from "./freeze";
@@ -21,6 +21,7 @@ import { countFirst, readPodium } from "./podium";
 import { readTournament } from "./tournament";
 import { reserveMeasures } from "./reserveMeasure";
 import { pendingSanction } from "./sanction";
+import { sortieMeasure } from "./sortieMeasure";
 import { handleOrder, handleState } from "./service";
 import type { ServerDeps } from "./service";
 
@@ -192,13 +193,16 @@ export async function playOrder(
     showCard(deps, playerId, reply.state);
     planNotifications(deps, playerId, reply.state, false);
   }
-  const take = describeTake(playerId, body, reply);
-  if (take !== null) {
-    later(deps, "prendre_gisement", {
+  for (const [name, moved] of [
+    ["prendre_gisement", describeTake(playerId, body, reply)],
+    ["rendre_gisement", describeReturn(playerId, reply)],
+  ] as const) {
+    if (moved === null) continue;
+    later(deps, name, {
       p_saison: deps.seasonId,
-      p_gisement: take.deposit,
-      p_quantite: take.amount,
-      p_joueur: take.player,
+      p_gisement: moved.deposit,
+      p_quantite: moved.amount,
+      p_joueur: moved.player,
     });
   }
   // La mesure de la terre ferme (règle C-17, ADR 0115) : deux appels au plus, sans le joueur.
@@ -218,6 +222,8 @@ export async function playOrder(
       p_mesures: Object.fromEntries(heroes.map((added) => [added.measure, added.amount])),
     });
   }
+  const departed = sortieMeasure(body, reply);
+  if (departed !== null) later(deps, "noter_gestes", departed);
   // Les gènes pris comptent dans la part des espèces de la saison (QV-18) : deux au plus, une
   // ligne de la grille (ADR 0112), donc deux appels au plus.
   for (const picked of chosenGenes(reply)) {

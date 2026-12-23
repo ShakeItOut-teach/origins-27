@@ -1,6 +1,7 @@
 /** Valeurs dérivées de l'état : production, stockage, coûts, durées. Entiers uniquement. */
 import { BALANCE, HEROES, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
 import type { HeroSlot, OrganelleId, ResourceId, StatId } from "@o27/data";
+import { departing } from "./sortie-hero";
 import { onLand } from "./apex";
 import { alliancePercent } from "./banners";
 import { symbiosomePercent } from "./buildings";
@@ -229,12 +230,15 @@ function applyPercent(value: number, percent: number): number {
  * à affaiblir ce qu'il affronte. Jamais moins de 1.
  */
 export function foePower(state: PlayerState, power: number): number {
-  return Math.max(1, Math.floor((power * 100) / (100 + modifierPercent(state, "attack"))));
+  return Math.max(
+    1,
+    Math.floor((power * 100) / (100 + modifierPercent(departing(state), "attack"))),
+  );
 }
 
 /** Une force d'attaque, les bonus d'attaque de l'attaquant ajoutés (gènes, recherches). */
 export function withAttackBonus(attacker: PlayerState, force: number): number {
-  return applyPercent(force, modifierPercent(attacker, "attack"));
+  return applyPercent(force, modifierPercent(departing(attacker), "attack"));
 }
 
 /**

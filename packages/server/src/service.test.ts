@@ -10,6 +10,7 @@ import {
   productionRate,
   tutorialLoot,
   visiblePlaces,
+  firstSortie,
 } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -236,7 +237,7 @@ describe("place dans la goutte", () => {
 
     const back = await handleState(deps, ALICE);
     if (back.status !== "done") throw new Error("état attendu");
-    expect(back.state.version).toBe(33);
+    expect(back.state.version).toBe(34);
     expect(back.state.counters.harvests).toBe(3);
     expect(back.state.worldSeed).toBe(27);
     expect(back.state.slot).toBeGreaterThan(first.state.slot);
@@ -281,7 +282,7 @@ describe("place dans la goutte", () => {
     time.now += placeOffer(nearest).durationMs;
     const back = await handleState(deps, ALICE);
     if (back.status !== "done") throw new Error("état attendu");
-    expect(back.state.expedition).toBeNull();
+    expect(firstSortie(back.state, "expedition")).toBeNull();
     expect(back.state.counters.mapHarvests).toBe(1);
     expect(back.state.resources[placeOffer(nearest).resource]).toBe(placeOffer(nearest).loot);
   });

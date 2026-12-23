@@ -17,11 +17,8 @@ export const frRanking = {
   "quest.challengeExpeditions": "Ramenez {n} récoltes",
   "quest.challengeStrikes": "Gagnez {n} chasses en touchant la proie",
   "quest.challengeCleanHunts": "Gagnez {n} chasses sans perdre de cellule",
-  "label.quests": "Quêtes du jour",
   "label.challenge": "Défi du jour",
-  "label.challengeNote": "Facultatif. Le coffre est plus gros.",
   "action.openChest": "Ouvrir le coffre",
-  "state.chestOpened": "Coffre ouvert",
   "chest.title": "Dans le coffre",
 
   "label.ranking": "Classement",
@@ -52,7 +49,6 @@ export const frRanking = {
   "quest.challengeRaids": "Gagnez {n} attaques contre des rivaux",
 
   "action.boost": "Accélérer de {t}",
-  "boost.gained": "Accélérateur gagné",
   "boost.text": "{t} de moins sur un chantier ou sur une évolution.",
   "label.chests": "Coffres à ouvrir",
   "stock.title": "Stock",

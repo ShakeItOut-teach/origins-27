@@ -5,6 +5,8 @@
  */
 import { BALANCE, ORGANELLE_IDS, TROOP_IDS } from "@o27/data";
 import type { BannerId, PreyKind, RivalCharacter, TroopId } from "@o27/data";
+import { updateSortie } from "./sorties";
+import { departing, ledBy } from "./sortie-hero";
 import { allianceTechLevel, bannerOf } from "./banners";
 import { characterAt } from "./character";
 import { along } from "./curve";
@@ -328,7 +330,7 @@ export function raidOffer(state: PlayerState, rival: Rival, at: number): RaidOff
     proteins: Math.floor((stats.proteins * raid.proteinSharePercent) / 100),
     energy: raid.energy,
     durationMs:
-      travelMs(state, raid.stepSeconds * rival.steps * 1000) +
+      travelMs(departing(state), raid.stepSeconds * rival.steps * 1000) +
       BALANCE.hunt.strikeWindowSeconds * 1000,
     restMs: raid.restHours * HOUR_MS,
   };
@@ -432,7 +434,8 @@ function guardSide(state: PlayerState, raid: Raid): Battle["defender"] {
  * bonus-là, pas ceux du retour.
  */
 export function atDeparture(state: PlayerState): Pick<Raid, "hero" | "attackPercent"> {
-  return { ...heroSide(state, "offense"), attackPercent: modifierPercent(state, "attack") };
+  const group = departing(state);
+  return { ...heroSide(group, "offense"), attackPercent: modifierPercent(group, "attack") };
 }
 
 /** Le détail d'une attaque du joueur contre un organisme, pour le rapport. */
@@ -473,10 +476,10 @@ export function resolveRaid(state: PlayerState, raid: Raid, at: number, struck: 
   const force = raidForce(raid.party, raid.kind, struck, foe);
   const won = raidWins(force, raid.power);
   const percent = combatLossPercent(BALANCE.rivals.combat.attackerLossPercent, force, raid.power);
-  const losses = spared(state, takeLosses(raid.party, percent, true));
+  const losses = spared(ledBy(state, raid), takeLosses(raid.party, percent, true));
   const battle = raidBattle(state, raid, struck, losses, percent);
   return {
-    state: { ...state, raid: { ...raid, outcome: { won, struck, losses, battle } } },
-    events: [{ type: "raidResolved", at, won, struck, losses, battle }],
+    state: updateSortie(state, { ...raid, outcome: { won, struck, losses, battle } }),
+    events: [{ type: "raidResolved", at, rival: raid.rival, won, struck, losses, battle }],
   };
 }

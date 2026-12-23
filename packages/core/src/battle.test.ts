@@ -18,6 +18,7 @@ import {
   visibleRivals,
 } from "./index";
 import type { Battle, PlayerState, Rival } from "./index";
+import { firstSortie } from "./sorties";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -64,7 +65,7 @@ function raidTo(group: Partial<Record<TroopId, number>>, struck: boolean) {
   const result = applyOrder(start, { type: "sendRaid", rival: target.id, party: party(group) }, T0);
   if (!result.ok) throw new Error(result.error);
   const sent = result.state;
-  const raid = sent.raid;
+  const raid = firstSortie(sent, "raid");
   if (raid === null) throw new Error("attaque attendue");
   let fought = sent;
   if (struck) {
@@ -170,9 +171,9 @@ describe("le rapport détaillé d'une attaque", () => {
       { type: "sendRaid", rival: target.id, party: party({ [strong]: 10 }) },
       T0,
     );
-    if (!sent.ok || sent.state.raid === null) throw new Error("attaque attendue");
-    const fought = advance(sent.state, sent.state.raid.resolveAt).state;
-    expect(fought.raid?.outcome?.battle).toBeDefined();
+    if (!sent.ok) throw new Error("attaque attendue");
+    const fought = advance(sent.state, firstSortie(sent.state, "raid")?.resolveAt ?? T0).state;
+    expect(firstSortie(fought, "raid")?.outcome?.battle).toBeDefined();
     const reread = deserializeState(serializeState(fought));
     expect(reread).toEqual(fought);
   });

@@ -1,9 +1,11 @@
 import { FEEDBACK_MAX_LENGTH } from "@o27/data";
 import type { TextKey } from "@o27/data";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Community, FeedbackResult } from "../game/community";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { LineIcon } from "./LineIcon";
+import "./FeedbackPanel.css";
 
 interface Props {
   readonly community: Community;
@@ -25,6 +27,10 @@ export function FeedbackPanel({ community, lang }: Props) {
   const [words, setWords] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<FeedbackResult | null>(null);
+  const doneRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (result === "done") doneRef.current?.focus();
+  }, [result]);
   const empty = rating === null && words.trim() === "";
 
   const send = (): void => {
@@ -38,7 +44,7 @@ export function FeedbackPanel({ community, lang }: Props) {
 
   if (result === "done") {
     return (
-      <p className="sheet-role" role="status" data-testid="feedback-done">
+      <p className="sheet-role" ref={doneRef} tabIndex={-1} data-testid="feedback-done">
         {t("feedback.done")}
       </p>
     );
@@ -54,12 +60,12 @@ export function FeedbackPanel({ community, lang }: Props) {
       }}
     >
       <p className="sheet-role">{t("feedback.text")}</p>
-      <div className="stars" role="group" aria-label={t("feedback.rating")}>
+      <div className="feedback-stars" role="group" aria-label={t("feedback.rating")}>
         {RATINGS.map((value) => (
           <button
             key={value}
             type="button"
-            className={`star${rating !== null && value <= rating ? " is-on" : ""}`}
+            className={`glyph-button feedback-star${value <= (rating ?? 0) ? " is-on" : ""}`}
             aria-label={t("feedback.star").replace("{n}", String(value))}
             aria-pressed={rating === value}
             data-testid={`feedback-star-${String(value)}`}
@@ -67,7 +73,7 @@ export function FeedbackPanel({ community, lang }: Props) {
               setRating(rating === value ? null : value);
             }}
           >
-            ★
+            <LineIcon name="rating" filled={value <= (rating ?? 0)} />
           </button>
         ))}
       </div>
@@ -91,6 +97,11 @@ export function FeedbackPanel({ community, lang }: Props) {
       <button type="submit" className="button" disabled={busy || empty} data-testid="feedback-send">
         {t("feedback.send")}
       </button>
+      {empty && (
+        <p className="account-note" data-testid="feedback-missing">
+          {t("feedback.missing")}
+        </p>
+      )}
     </form>
   );
 }

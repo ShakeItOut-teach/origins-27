@@ -19,11 +19,8 @@ export const enRanking = {
   "quest.challengeExpeditions": "Bring back {n} harvests",
   "quest.challengeStrikes": "Win {n} hunts by tapping the prey",
   "quest.challengeCleanHunts": "Win {n} hunts without losing a cell",
-  "label.quests": "Daily quests",
   "label.challenge": "Daily challenge",
-  "label.challengeNote": "Optional. The chest is bigger.",
   "action.openChest": "Open the chest",
-  "state.chestOpened": "Chest opened",
   "chest.title": "In the chest",
 
   "label.ranking": "Ranking",
@@ -53,7 +50,6 @@ export const enRanking = {
   "quest.challengeRaids": "Win {n} attacks against rivals",
 
   "action.boost": "Speed up by {t}",
-  "boost.gained": "Booster won",
   "boost.text": "{t} less on a worksite or an evolution.",
   "label.chests": "Chests to open",
   "stock.title": "Stock",

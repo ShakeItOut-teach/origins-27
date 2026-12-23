@@ -1,12 +1,13 @@
-import { capacity, depositLeft, gatherOffer, onLand, othersTaken } from "@o27/core";
+import { depositLeft, gatherOffer, harvestRoom, onLand, othersTaken, sortieAt } from "@o27/core";
 import type { Deposit, PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { depositBlocked } from "../game/blocked";
 import { placeLine } from "../game/coords";
 import { landWordKey } from "../game/eventNames";
-import { formatAmount, formatDuration, translate } from "../game/text";
+import { fillText, formatAmount, formatDuration, formatSigned, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon } from "./icons";
+import { MarchNow } from "./MarchNow";
 import { SheetFrame } from "./SheetFrame";
 
 /** Fiche d'un gisement commun : ce qu'il reste, ce que l'on peut en rapporter, un bouton. */
@@ -21,13 +22,17 @@ export function DepositSheet(props: {
   const t = (key: TextKey): string => translate(lang, key);
   const offer = gatherOffer(state, deposit, state.now);
   const left = depositLeft(deposit, state.taken, state.now, othersTaken(state, deposit.id));
-  const trip = state.expedition;
-  const mine = trip !== null && trip.place === deposit.id ? trip : null;
-  const room = capacity(state, offer.resource) - state.resources[offer.resource];
+  const mine = sortieAt(state, "expedition", deposit.id);
+  const room = harvestRoom(state, offer.resource);
+
+  const [before = "", after = ""] = fillText(t("deposit.left"), {
+    m: formatAmount(deposit.total, lang),
+    s: t(deposit.steady ? "label.steady" : "label.shared"),
+  }).split("{n}");
 
   const blocked = depositBlocked(
     state,
-    { zone: deposit.zone, mine: mine !== null, left, energy: offer.energy },
+    { deposit: deposit.id, zone: deposit.zone, left, energy: offer.energy },
     lang,
   );
 
@@ -43,7 +48,8 @@ export function DepositSheet(props: {
       </p>
       <div className="costs">
         <span className="cost cost-gain">
-          <ResourceIcon id={offer.resource} />+{formatAmount(offer.loot, lang)}
+          <ResourceIcon id={offer.resource} />
+          {formatSigned(mine?.loot ?? offer.loot, lang)}
         </span>
         <span className="cost cost-time">{formatDuration(offer.durationMs, lang)}</span>
         <span className={`cost${state.energy < offer.energy ? " is-missing" : ""}`}>
@@ -52,9 +58,9 @@ export function DepositSheet(props: {
         </span>
       </div>
       <p className="sheet-role" data-testid="deposit-left">
-        {t("label.left")} : <strong>{formatAmount(left, lang)}</strong> /{" "}
-        {formatAmount(deposit.total, lang)} ·{" "}
-        {deposit.steady ? t("label.steady") : t("label.shared")}
+        {before}
+        <strong>{formatAmount(left, lang)}</strong>
+        {after}
       </p>
       {(deposit.id.startsWith("v:") || offer.bloomPercent > 0) && (
         <p className="sheet-level" data-testid="deposit-event">
@@ -65,24 +71,7 @@ export function DepositSheet(props: {
       )}
 
       {mine !== null ? (
-        <>
-          <p className="sheet-building" data-testid="deposit-status">
-            {mine.cancelled ? t("state.returning") : t("state.away")} ·{" "}
-            {formatDuration(mine.returnsAt - state.now, lang)}
-          </p>
-          {!mine.cancelled && (
-            <button
-              type="button"
-              className="button button-quiet"
-              data-testid="deposit-cancel"
-              onClick={() => {
-                if (onOrder({ type: "cancelExpedition" })) onClose();
-              }}
-            >
-              {t("action.cancelExpedition")}
-            </button>
-          )}
-        </>
+        <MarchNow {...{ state, lang, onOrder }} sortie={mine} name="deposit" />
       ) : (
         <>
           {blocked !== null && (

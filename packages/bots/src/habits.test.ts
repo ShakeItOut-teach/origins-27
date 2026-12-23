@@ -1,4 +1,4 @@
-import { MICRO, applyOrder, createPlayer } from "@o27/core";
+import { MICRO, applyOrder, createPlayer, oceanPredators, partyOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -60,6 +60,25 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     expect(canTame({ ...home, tier: BALANCE.companion.tier - 1 })).toBe(false);
     const pet = { species: 0, genes: { metabolism: 0, predation: 0, mobility: 0, resilience: 0 } };
     expect(canTame({ ...home, companion: pet })).toBe(false);
+  });
+
+  it("un groupe déjà parti apprivoiser : il chasse le prédateur suivant au lieu de l'apprivoiser", () => {
+    const ready = at(BALANCE.companion.tier, 0);
+    const home: PlayerState = {
+      ...ready,
+      organelles: { ...ready.organelles, symbiosome: 1 },
+      troops: partyOf({ hunter: 10 }),
+      energy: BALANCE.energy.max,
+    };
+    const predator = oceanPredators(home.worldSeed, START).find((entry) => entry.zone === 0);
+    if (predator === undefined) throw new Error("prédateur attendu");
+    const party = partyOf({ hunter: 5 });
+    const sent = applyOrder(home, { type: "tamePredator", predator: predator.id, party }, START);
+    if (!sent.ok) throw new Error(sent.error);
+    expect(canTame(sent.state)).toBe(false);
+    const recalled = applyOrder(sent.state, { type: "cancelHunt" }, START + 1000);
+    if (!recalled.ok) throw new Error(recalled.error);
+    expect(canTame(recalled.state)).toBe(true);
   });
 });
 

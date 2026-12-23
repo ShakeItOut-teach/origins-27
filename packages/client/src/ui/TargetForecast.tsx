@@ -1,4 +1,4 @@
-import { partySize } from "@o27/core";
+import { leaderAway, partySize } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { CSSProperties } from "react";
 import { noteGesture } from "../game/gestures";
@@ -19,6 +19,7 @@ import {
   missingText,
 } from "../game/cutText";
 import { signed } from "../game/facts";
+import { heroName } from "../game/heroView";
 import { formatCount, translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { forecastLegend } from "../game/forecastLegend";
@@ -56,8 +57,14 @@ export function TargetForecast(props: {
   const scale = Math.max(1, force, guard ?? 0);
   const bar = (value: number): CSSProperties => ({ transform: `scaleX(${String(value / scale)})` });
   const margin = guard === null || fight.guard.known === "range" ? null : force - guard;
+  const leader = leaderAway(state) ? state.heroes.offense : null;
   return (
     <>
+      {leader !== null && (
+        <p className="account-note" data-testid="leader-away">
+          {fillText(translate(lang, "hero.leads"), { h: heroName(lang, leader) })}
+        </p>
+      )}
       <div className={`forecast is-${verdict}`} data-testid={props.testId} aria-live="polite">
         <p className="voice-only">{forecastVoice(verdict, margin, lang)}</p>
         <ForecastVerdict verdict={verdict} margin={margin} lang={lang} />

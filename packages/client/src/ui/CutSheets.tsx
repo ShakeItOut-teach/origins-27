@@ -6,19 +6,17 @@ import { targetById } from "../game/cutTargets";
 import type { CutShow, CutTarget } from "../game/cutTargets";
 import { SheetLead } from "../game/sheetLead";
 import type { Lang } from "../game/text";
+import { CutMarches } from "./CutMarches";
 import { CutTargetSheet } from "./CutTargetSheet";
 import { MigrateSheet } from "./MigrateSheet";
 import { MoveSheet } from "./MoveSheet";
 import { TargetHead } from "./TargetHead";
 
-/**
- * Ce que la coupe a ouvert : la fiche d'une cible, la remontée, le déménagement vers les eaux
- * riches, ou vers une case choisie (gardée du doigt, ou marquée par « Aller à »).
- */
 export type CutOpen =
   | { readonly type: "target"; readonly id: string }
   | { readonly type: "rise" }
   | { readonly type: "move" }
+  | { readonly type: "marches" }
   | { readonly type: "cell"; readonly cell: OceanCell };
 
 interface Props {
@@ -28,8 +26,7 @@ interface Props {
   readonly showWorld: boolean;
   readonly showPredators: boolean;
   readonly open: CutOpen;
-  /** La cible ouverte, quand la coupe la montre déjà ; `null` sinon (tableau, calque éteint). */
-  readonly found: CutTarget | null;
+  readonly shown: (id: string) => CutTarget | null;
   readonly onOpen: (open: CutOpen | null) => void;
   readonly onOrder: (order: Order) => boolean;
   readonly onOpenStore: () => void;
@@ -41,14 +38,14 @@ interface Props {
  * la garde, ADR 0143 point 2), sans calculer l'offre des autres (F-16).
  */
 function sheetTarget(props: Props, id: string): CutTarget | undefined {
-  if (props.found?.id === id) return props.found;
-  const show: CutShow = {
-    prey: props.showPrey,
-    world: props.showWorld,
-    predators: props.showPredators,
-  };
-  return targetById(props.state, show, id);
+  return props.shown(id) ?? targetById(props.state, showOf(props), id);
 }
+
+const showOf = (props: Props): CutShow => ({
+  prey: props.showPrey,
+  world: props.showWorld,
+  predators: props.showPredators,
+});
 
 /**
  * Les fiches qui s'ouvrent depuis la coupe ou son tableau. La fiche d'une cible garde son
@@ -67,6 +64,7 @@ export function CutSheets(props: Props) {
   const target = open.type === "target" ? sheetTarget(props, open.id) : undefined;
   const gone =
     (open.type === "move" && water === undefined) ||
+    (open.type === "marches" && state.sorties.length === 0) ||
     (open.type === "target" && target === undefined);
   useEffect(() => {
     if (gone) onOpen(null);
@@ -80,6 +78,21 @@ export function CutSheets(props: Props) {
         onOrder={props.onOrder}
         onOpenStore={props.onOpenStore}
         onMoved={close}
+      />
+    );
+  }
+  if (open.type === "marches") {
+    if (gone) return null;
+    return (
+      <CutMarches
+        state={state}
+        lang={lang}
+        targetOf={(id) => sheetTarget(props, id)}
+        onTarget={(id) => {
+          onOpen({ type: "target", id });
+        }}
+        onClose={close}
+        onOrder={props.onOrder}
       />
     );
   }

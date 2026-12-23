@@ -10,8 +10,11 @@ import {
   visiblePrey,
   reachableRivals,
   withCrowd,
+  sortieSlots,
+  sortieTo,
 } from "@o27/core";
 import type { Escort, PlayerState } from "@o27/core";
+import { BALANCE } from "@o27/data";
 import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -22,7 +25,7 @@ import {
   preyBlocked,
   raidBlocked,
 } from "./blocked";
-import { formatDuration, translate } from "./text";
+import { fillText, formatDuration, translate } from "./text";
 
 /**
  * Pourquoi une fiche ne peut pas envoyer ses cellules : une raison à la fois, la première qui
@@ -59,8 +62,11 @@ function first<T>(list: readonly T[]): T {
   return found;
 }
 
-const PLACE = first(visiblePlaces(WORLD.worldSeed, WORLD.slot)).id;
-const PREY = first(visiblePrey(WORLD.worldSeed, WORLD.slot)).id;
+const [PLACE = "", PLACE_2 = "", PLACE_3 = "", PLACE_4 = ""] = visiblePlaces(
+  WORLD.worldSeed,
+  WORLD.slot,
+).map((place) => place.id);
+const [PREY = "", PREY_2 = ""] = visiblePrey(WORLD.worldSeed, WORLD.slot).map((prey) => prey.id);
 // Au palier 6, les rivaux sont ceux de l'océan ; un rival simulé, que le moteur juge seul.
 const RIVAL = first(reachableRivals(player()).filter((rival) => !rival.human)).id;
 const ONE = partyOf({ hunter: 1 });
@@ -71,6 +77,25 @@ const out = {
   hunt: (state: PlayerState) => after(state, { type: "sendHunt", prey: PREY, party: ONE }),
   raid: (state: PlayerState) => after(state, { type: "sendRaid", rival: RIVAL, party: ONE }),
 };
+
+const back = (at: number, now: number): string => formatDuration(at - now, "fr");
+
+function allOut(state: PlayerState): PlayerState {
+  return after(out.raid(out.hunt(state)), { type: "sendExpedition", place: PLACE_2 });
+}
+
+function fullText(state: PlayerState): string {
+  return fillText(fr("state.sortiesFull"), {
+    n: BALANCE.sorties.places,
+    t: back(sortieSlots(state).nextBackAt ?? 0, state.now),
+  });
+}
+
+function sameText(state: PlayerState, target: string): string {
+  return fillText(fr("state.sameTarget"), {
+    t: back(sortieTo(state, target)?.returnsAt ?? 0, state.now),
+  });
+}
 
 /** Des renforts partis défendre un allié (le serveur seul les accepte : la partie les porte). */
 function escorting(state: PlayerState): PlayerState {
@@ -88,7 +113,7 @@ function escorting(state: PlayerState): PlayerState {
 }
 
 describe("attaquer un rival", () => {
-  const raid = { ally: false, humanBlock: null, mine: false, closedFor: 0, energy: 5 };
+  const raid = { rival: RIVAL, ally: false, humanBlock: null, closedFor: 0, energy: 5 };
 
   it("rien ne l'empêche", () => {
     expect(raidBlocked(player(), raid, "fr")).toBeNull();
@@ -100,9 +125,12 @@ describe("attaquer un rival", () => {
       fr("state.ally"),
     );
     expect(raidBlocked(state, { ...raid, humanBlock: "Humain" }, "fr")).toBe("Humain");
-    expect(raidBlocked(out.raid(state), raid, "fr")).toBe(fr("state.oneSortie"));
-    expect(raidBlocked(out.raid(state), { ...raid, mine: true }, "fr")).toBeNull();
-    expect(raidBlocked(out.hunt(state), raid, "fr")).toBe(fr("state.oneSortie"));
+    expect(raidBlocked(out.hunt(state), raid, "fr")).toBeNull();
+    expect(raidBlocked(out.expedition(state), raid, "fr")).toBeNull();
+    const sent = out.raid(state);
+    expect(raidBlocked(sent, raid, "fr")).toBe(sameText(sent, RIVAL));
+    const full = allOut(state);
+    expect(raidBlocked(full, { ...raid, rival: "o:1" }, "fr")).toBe(fullText(full));
     expect(raidBlocked(state, { ...raid, closedFor: 3_600_000 }, "fr")).toMatch(
       /^Sur ses gardes encore /,
     );
@@ -154,34 +182,93 @@ describe("un rival hors d'atteinte, qu'aucun tuto ne montre", () => {
 });
 
 describe("envoyer une expédition vers un lieu", () => {
-  const trip = { mine: false, energy: 5, restingFor: 0 };
+  const trip = { place: PLACE, energy: 5, restingFor: 0 };
 
   it("rien ne l'empêche, ou la raison qui tient", () => {
     const state = player();
     expect(placeBlocked(state, trip, "fr")).toBeNull();
-    // Une autre expédition en route : le refus dit quand elle rentre.
     const away = out.expedition(state);
-    const back = away.expedition?.returnsAt ?? 0;
-    expect(placeBlocked(away, trip, "fr")).toBe(
-      fr("state.oneAtATimeBack").replace("{t}", formatDuration(back - away.now, "fr")),
-    );
-    expect(placeBlocked(out.expedition(state), { ...trip, mine: true }, "fr")).toBe(null);
+    expect(placeBlocked(away, trip, "fr")).toBe(sameText(away, PLACE));
+    expect(placeBlocked(away, { ...trip, place: PLACE_2 }, "fr")).toBeNull();
     expect(placeBlocked(state, { ...trip, restingFor: 90_000 }, "fr")).toMatch(/^Se regarnit · /);
     expect(placeBlocked({ ...state, energy: 1 }, trip, "fr")).toBe(fr("state.noEnergy"));
+  });
+});
+
+describe("trois places, récoltes, chasses et attaques mélangées", () => {
+  const send = (place: string): Order => ({ type: "sendExpedition", place });
+
+  it("trois récoltes partent ensemble ; la quatrième attend le prochain retour, et le dit", () => {
+    const two = after(after(player(), send(PLACE)), send(PLACE_2));
+    const next = { place: PLACE_3, energy: 5, restingFor: 0 };
+    expect(placeBlocked(two, next, "fr")).toBeNull();
+    const three = after(two, send(PLACE_3));
+    const refusal = placeBlocked(three, { ...next, place: PLACE_4 }, "fr");
+    expect(refusal).toBe(fullText(three));
+    expect(refusal).toContain(String(BALANCE.sorties.places));
+    expect(applyOrder(three, send(PLACE_4), three.now)).toMatchObject({ error: "sortiesFull" });
+  });
+
+  it("toutes les cellules filles en route : la fiche dit quand un groupe rentre", () => {
+    const state = player();
+    const sent = after(state, { type: "sendHunt", prey: PREY, party: state.troops });
+    const text = fillText(fr("state.allOut"), {
+      t: back(sortieTo(sent, PREY)?.returnsAt ?? 0, sent.now),
+    });
+    const raid = { rival: RIVAL, ally: false, humanBlock: null, closedFor: 0, energy: 5 };
+    expect(raidBlocked(sent, raid, "fr")).toBe(text);
+    const hunt = {
+      target: { id: PREY_2 },
+      offer: { energy: 5 },
+      order: () => ({ type: "sendHunt" as const }),
+    };
+    expect(preyBlocked(sent, hunt, "fr")).toBe(text);
+  });
+});
+
+describe("plus une cellule au nid", () => {
+  const raid = { rival: RIVAL, ally: false, humanBlock: null, closedFor: 0, energy: 5 };
+  const hunt = {
+    target: { id: PREY_2 },
+    offer: { energy: 5 },
+    order: () => ({ type: "sendHunt" as const }),
+  };
+  const both = (state: PlayerState): (string | null)[] => [
+    raidBlocked(state, raid, "fr"),
+    preyBlocked(state, hunt, "fr"),
+  ];
+
+  it("toutes les cellules chez un allié : la fiche dit d'attendre leur retour", () => {
+    const { escort, ...rest } = escorting({ ...player(), troops: partyOf() });
+    if (escort === null) throw new Error("renfort attendu");
+    const guarding = fr("state.allGuarding");
+    expect(both({ ...rest, escort })).toEqual([guarding, guarding]);
+    const returning = { ...escort, returnsAt: NOW + 120_000 };
+    const text = fillText(fr("state.allOut"), { t: back(NOW + 120_000, NOW) });
+    expect(both({ ...rest, escort: returning })).toEqual([text, text]);
+    const lost = { ...returning, losses: escort.party };
+    expect(both({ ...rest, escort: lost })).toEqual([fr("state.noTroops"), fr("state.noTroops")]);
+  });
+
+  it("toutes dans une attaque dont le résultat tarde : la fiche ne promet pas un retour passé", () => {
+    const state = player();
+    const sent = after(state, { type: "sendRaid", rival: RIVAL, party: state.troops });
+    const late = (sortieTo(sent, RIVAL)?.returnsAt ?? 0) + 1000;
+    expect(preyBlocked({ ...sent, now: late }, hunt, "fr")).toBe(fr("versus.waiting"));
   });
 });
 
 describe("récolter un gisement de l'océan", () => {
   it("rien ne l'empêche, ou la raison qui tient", () => {
     const state = player();
-    const trip = { mine: false, energy: 5, zone: state.zone, left: 10 };
+    const trip = { deposit: "d:1", energy: 5, zone: state.zone, left: 10 };
     expect(depositBlocked(state, trip, "fr")).toBeNull();
     expect(depositBlocked(state, { ...trip, zone: state.zone + 1 }, "fr")).toBe(
       fr("state.zoneClosed"),
     );
-    expect(depositBlocked(out.expedition(state), trip, "fr")).toMatch(
-      /^Une expédition à la fois\u00A0: la vôtre rentre dans /,
-    );
+    expect(depositBlocked(out.expedition(state), trip, "fr")).toBeNull();
+    const full = allOut(state);
+    expect(depositBlocked(full, trip, "fr")).toBe(fullText(full));
     expect(depositBlocked(state, { ...trip, left: 0 }, "fr")).toBe(fr("state.depleted"));
     expect(depositBlocked({ ...state, energy: 1 }, trip, "fr")).toBe(fr("state.noEnergy"));
   });
@@ -198,10 +285,12 @@ describe("chasser une proie", () => {
     const state = player();
     expect(preyBlocked(state, hunt, "fr")).toBeNull();
     expect(preyBlocked(state, { ...hunt, closed: "Trop haut" }, "fr")).toBe("Trop haut");
-    expect(preyBlocked(out.hunt(state), hunt, "fr")).toBe(fr("state.oneHunt"));
-    // La chasse en route vise cette proie-ci : la fiche la montre, sans refus.
-    expect(preyBlocked(out.hunt(state), { ...hunt, target: { id: PREY } }, "fr")).toBeNull();
-    expect(preyBlocked(out.raid(state), hunt, "fr")).toBe(fr("state.oneHunt"));
+    expect(preyBlocked(out.hunt(state), hunt, "fr")).toBeNull();
+    expect(preyBlocked(out.raid(state), hunt, "fr")).toBeNull();
+    const sent = out.hunt(state);
+    expect(preyBlocked(sent, { ...hunt, target: { id: PREY } }, "fr")).toBe(sameText(sent, PREY));
+    const full = allOut(state);
+    expect(preyBlocked(full, hunt, "fr")).toBe(fullText(full));
     const resting = { ...state, placeReadyAt: { "h:3,4": NOW + 90_000 } };
     expect(preyBlocked(resting, hunt, "fr")).toMatch(/^Se regarnit · /);
     expect(preyBlocked({ ...state, troops: partyOf() }, hunt, "fr")).toBe(fr("state.noTroops"));
@@ -214,10 +303,10 @@ describe("pendant un trajet", () => {
     const state = player();
     const moving = { ...state, move: { x: 3, y: 4, startsAt: NOW - 1, arrivesAt: NOW + 60_000 } };
     const wait = fr("state.moving");
-    const raid = { ally: false, humanBlock: null, mine: false, closedFor: 0, energy: 5 };
+    const raid = { rival: RIVAL, ally: false, humanBlock: null, closedFor: 0, energy: 5 };
     expect(raidBlocked(moving, raid, "fr")).toBe(wait);
-    expect(placeBlocked(moving, { mine: false, energy: 5, restingFor: 0 }, "fr")).toBe(wait);
-    const deposit = { mine: false, energy: 5, zone: state.zone, left: 10 };
+    expect(placeBlocked(moving, { place: PLACE, energy: 5, restingFor: 0 }, "fr")).toBe(wait);
+    const deposit = { deposit: "d:1", energy: 5, zone: state.zone, left: 10 };
     expect(depositBlocked(moving, deposit, "fr")).toBe(wait);
     for (const order of ["sendHunt", "huntPredator", "tamePredator", "huntLeviathan"] as const) {
       const hunt = {

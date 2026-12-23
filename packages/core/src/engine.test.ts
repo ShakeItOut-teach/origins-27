@@ -177,11 +177,13 @@ describe("palier 1 : construire", () => {
     expect(later.resources.sugar).toBe(5 * MICRO);
   });
 
-  it("refuse : pas assez, déjà en chantier, déjà construit", () => {
+  it("refuse : pas assez, déjà construit ; un deuxième bâtiment attend derrière le premier", () => {
     const poor = atTier1();
     expect(refusal(poor, { type: "build", organelle: "vacuole" }, T0)).toBe("insufficient");
     const building = ok(give(poor, 1000), { type: "build", organelle: "mitochondrion" }, T0);
-    expect(refusal(building, { type: "build", organelle: "vacuole" }, T0)).toBe("busy");
+    const queued = ok(building, { type: "build", organelle: "vacuole" }, T0);
+    expect(queued.construction).toEqual(building.construction);
+    expect(queued.buildQueue).toMatchObject([{ organelle: "vacuole", toLevel: 1 }]);
     const built = advance(building, T0 + 5000).state;
     expect(refusal(built, { type: "build", organelle: "mitochondrion" }, T0 + 5000)).toBe(
       "alreadyBuilt",
@@ -422,7 +424,7 @@ describe("garanties du moteur", () => {
 
   it("refuse une sauvegarde abîmée", () => {
     const good = serializeState(atTier2());
-    expect(() => deserializeState(good.replace('"version":33', '"version":99'))).toThrow(TypeError);
+    expect(() => deserializeState(good.replace('"version":34', '"version":99'))).toThrow(TypeError);
     expect(() => deserializeState(good.replace('"sugar":', '"sucre":'))).toThrow(TypeError);
     expect(() => deserializeState("[]")).toThrow(TypeError);
   });

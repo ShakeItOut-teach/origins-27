@@ -103,7 +103,14 @@ describe("le cliché de présence, posé par le joueur lui-même", () => {
     if (found === null) throw new Error("partie attendue");
     // La même partie, écrite par un serveur d'avant : sans cliché.
     const raw = JSON.parse(found.state) as Record<string, unknown>;
-    const old = JSON.stringify({ ...raw, presence: undefined, version: 20 });
+    const old = JSON.stringify({
+      ...raw,
+      presence: undefined,
+      expedition: null,
+      hunt: null,
+      raid: null,
+      version: 20,
+    });
     await repo.commit({
       playerId: ALICE,
       expectedVersion: found.version,

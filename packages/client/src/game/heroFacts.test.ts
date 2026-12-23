@@ -145,6 +145,14 @@ describe("la légende des héros : chaque icône vue, une fois, rien d'avance (F
     expect(homeNotes("fr", state).length).toBeGreaterThan(homeNotes("fr", opened(0).state).length);
   });
 
+  it("la légende nomme l'énergie du coffre pris", () => {
+    const { state } = opened(8);
+    const taken = { sugar: 0, bricks: 0, proteins: 0, energy: 2, boosts: 0 };
+    const words = homeLegend("fr", state, taken).map((entry) => entry.text);
+    expect(words).toContain("Énergie");
+    expect(homeLegend("fr", state, null).map((entry) => entry.text)).not.toContain("Énergie");
+  });
+
   it("la fiche d'un héros : sa légende suit l'étape, sans doublon", () => {
     const { state } = opened(8);
     const hero = Object.keys(state.heroes.owned)[0] as HeroId;

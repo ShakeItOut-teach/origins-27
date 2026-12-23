@@ -99,7 +99,7 @@ describe("les réglages de la lame", () => {
     expect(layer).toBe("var(--layer-veil)");
   });
 
-  it("chargée à la demande, c'est une fiche : son attente n'ajoute rien sous la lame (ADR 0152, décision 16)", () => {
+  it("chargée à la demande, c'est une fiche : son attente n'a rien de visible, une marque seulement (ADR 0152, décision 16)", () => {
     const waiting = renderToStaticMarkup(
       createElement(SlideToolsOnDemand, {
         lang: "fr",
@@ -111,6 +111,8 @@ describe("les réglages de la lame", () => {
         Picker: PigmentPicker,
       }),
     );
-    expect(waiting).toBe("");
+    expect(waiting).toMatch(/^<span[^>]*><\/span>$/);
+    expect(waiting).toContain('hidden=""');
+    expect(waiting).toContain("data-sheet-wait");
   });
 });

@@ -112,10 +112,10 @@ describe("la mesure de ce que rapportent les événements de terre", () => {
     const body = { orderId: ORDER_ID, order: { type: "gather", deposit } };
     const reply = await t.post("ordre", body);
     expect(reply.body).toMatchObject({ status: "done", outcome: { ok: true } });
-    const { state } = reply.body as { state: { expedition: { loot: number } } };
+    const { state } = reply.body as { state: { sorties: [{ loot: number }] } };
     await t.settle();
     expect(t.db.argsOf("noter_terre")).toEqual([
-      { p_saison: 1, p_mesure: "gather:eruption", p_quantite: state.expedition.loot },
+      { p_saison: 1, p_mesure: "gather:eruption", p_quantite: state.sorties[0].loot },
     ]);
     // Rejouée, la récolte n'est pas comptée deux fois.
     await t.post("ordre", body);

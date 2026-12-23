@@ -2605,6 +2605,9 @@ number` sur des valeurs de la base (`player.ts:908-909`).
 - **Rôle :** backend-senior
 - **Fichiers :** `data/i18n/fr.ts`, `en.ts`, test
 - **Constat :** environ 24 clés jamais citées (`state.nurseryFull`, `label.blind`…).
+- **Fait :** vingt-six textes retirés le 23/12/2026, `state.nurseryFull` et `label.blind` compris.
+- **Reste :** le test qui signale une clé jamais citée, et cinq clés : `counter.gain`,
+  `counter.rateShort.gain`, `counter.rateShort.loss`, `counter.cap` et `league.note`.
 - **Terminé quand :** retirées ou rebranchées ; test qui signale une clé jamais citée.
 - **Attend :** rien
 - **Écarts couverts :** données n° 17

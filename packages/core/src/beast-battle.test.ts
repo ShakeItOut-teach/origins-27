@@ -7,6 +7,7 @@ import { createPlayer } from "./player";
 import { defensePower } from "./rivals";
 import { readReports, writeReports } from "./save-reports";
 import { trackReports } from "./reports";
+import { firstSortie } from "./sorties";
 import type { GameEvent, Hunt, PlayerState } from "./types";
 
 const NOW = 1_800_000_000_000;
@@ -18,6 +19,7 @@ function player(): PlayerState {
 
 function hunt(power: number, prey = "h:1:2"): Hunt {
   return {
+    type: "hunt",
     prey,
     kind: "soft",
     power,
@@ -35,7 +37,10 @@ function hunt(power: number, prey = "h:1:2"): Hunt {
 }
 
 function fought(target: Hunt, struck: boolean): Hunt {
-  const after = resolveHunt(player(), target, NOW, struck).state.hunt;
+  const after = firstSortie(
+    resolveHunt({ ...player(), sorties: [target] }, target, NOW, struck).state,
+    "hunt",
+  );
   if (after === null) throw new Error("chasse attendue");
   return after;
 }

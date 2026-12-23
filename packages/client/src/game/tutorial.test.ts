@@ -108,7 +108,7 @@ describe("quel tuto commence", () => {
 
   it("les autres attendent une minute de jeu après le tuto d'avant", () => {
     const memory: TutorialMemory = {
-      done: new Set(["Harvest", "Heroes", "Build", "Mutate"]),
+      done: new Set(["Harvest", "Heroes", "Build", "BuildQueue", "Mutate"]),
       skipped: new Set(),
     };
     expect(nextTutorial({ tier: 2, memory, since: 1000, now: 1000 })).toBeNull();
@@ -120,7 +120,7 @@ describe("quel tuto commence", () => {
   it("jamais un chapitre à rebours : le palier suivant ouvert, le chapitre d'avant finit d'abord", () => {
     // La mutation choisie ouvre la carte (chapitre IV) avant « Réticulum » et « Noyau » (III).
     const memory: TutorialMemory = {
-      done: new Set(["Harvest", "Heroes", "Build", "Mutate"]),
+      done: new Set(["Harvest", "Heroes", "Build", "BuildQueue", "Mutate"]),
       skipped: new Set(),
     };
     expect(nextTutorial({ tier: 3, memory, since: 1000, now: 1000 })).toBeNull();
@@ -128,7 +128,7 @@ describe("quel tuto commence", () => {
       "Bricks",
     );
     const later: TutorialMemory = {
-      done: new Set(["Harvest", "Heroes", "Build", "Mutate", "Bricks", "Nucleus"]),
+      done: new Set(["Harvest", "Heroes", "Build", "BuildQueue", "Mutate", "Bricks", "Nucleus"]),
       skipped: new Set(),
     };
     expect(nextTutorial({ tier: 3, memory: later, since: 1000, now: 1000 })?.id).toBe("Expedition");
@@ -147,7 +147,7 @@ describe("quel tuto commence", () => {
   it("un tuto passé ne revient pas ; rien d'un chapitre pas encore ouvert", () => {
     const memory: TutorialMemory = {
       done: new Set(["Harvest", "Heroes"]),
-      skipped: new Set(["Build"]),
+      skipped: new Set(["Build", "BuildQueue"]),
     };
     expect(pendingTutorials(1, memory)).toEqual([]);
     expect(nextTutorial({ tier: 1, memory, since: 0, now: TUTORIAL_GAP_MS })).toBeNull();
@@ -156,7 +156,7 @@ describe("quel tuto commence", () => {
 
   it("un tuto qui ne peut pas commencer laisse passer le suivant", () => {
     const memory: TutorialMemory = {
-      done: new Set(["Harvest", "Heroes", "Build", "Mutate"]),
+      done: new Set(["Harvest", "Heroes", "Build", "BuildQueue", "Mutate"]),
       skipped: new Set(),
     };
     const later = { tier: 2, memory, since: 0, now: TUTORIAL_GAP_MS };

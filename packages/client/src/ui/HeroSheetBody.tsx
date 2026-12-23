@@ -13,6 +13,7 @@ import {
   slotLine,
   uniqueBonusFact,
 } from "../game/heroFacts";
+import { awayText } from "../game/heroAway";
 import { cellsProgress, preyFor, slotFits, slotOf } from "../game/heroView";
 import { formatCount, translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
@@ -189,10 +190,16 @@ export function HeroSheetBody(props: Props) {
   const owned = state.heroes.owned[hero];
   if (owned === undefined) return <NotFound {...props} />;
   const cells = cellsProgress(state.heroes, hero);
+  const away = awayText(lang, state, hero);
   return (
     <>
       <Bonuses lang={lang} hero={hero} owned={owned} />
       <FactView fact={cellsFact(lang, cells.n, cells.of)} className="hero-cells-line" />
+      {away !== null && (
+        <p className="account-note" data-testid="hero-away">
+          {away}
+        </p>
+      )}
       <Placing {...props} />
       <Growing {...props} />
     </>

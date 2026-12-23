@@ -45,6 +45,8 @@ import {
 } from "./index";
 import type { Deposit, OrderErrorCode, PlayerState } from "./index";
 import { worthFirst } from "./expeditions";
+import { firstSortie } from "./sorties";
+import { withSingleSorties } from "./save-former.fixture";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -251,10 +253,10 @@ describe("les gisements communs", () => {
     expect(depositLeft(deposit, sent.taken, state.now)).toBe(
       depositLeft(deposit, {}, state.now) - offer.loot,
     );
-    expect(refusal(sent, { type: "gather", deposit: deposit.id }, state.now)).toBe("busy");
+    expect(refusal(sent, { type: "gather", deposit: deposit.id }, state.now)).toBe("sameTarget");
 
     const back = advance(sent, state.now + offer.durationMs);
-    expect(back.state.expedition).toBeNull();
+    expect(firstSortie(back.state, "expedition")).toBeNull();
     expect(back.state.resources[resource]).toBeGreaterThanOrEqual(
       state.resources[resource] + offer.loot,
     );
@@ -262,6 +264,21 @@ describe("les gisements communs", () => {
     // Le gisement ne « se repose » pas : on peut y retourner tant qu'il en reste.
     expect(back.state.placeReadyAt[deposit.id]).toBeUndefined();
     ok(back.state, { type: "gather", deposit: deposit.id }, back.state.now);
+  });
+
+  it("rappeler une récolte rend au gisement ce qu'elle avait pris", () => {
+    const state = atTier6(3);
+    const deposit = nearestDeposit(state, 0);
+    const order = { type: "gather", deposit: deposit.id } as const;
+    const recall = (sent: PlayerState) => ok(sent, { type: "cancelExpedition" }, sent.now + 1000);
+    const left = (from: PlayerState) => depositLeft(deposit, from.taken, state.now);
+    const sent = ok(state, order, state.now);
+    expect(left(sent)).toBeLessThan(left(state));
+    const recalled = recall(sent);
+    expect(left(recalled)).toBe(left(state));
+    expect(recalled.taken).toEqual({});
+    const before = { ...state, taken: { [deposit.id]: 5 * MICRO } };
+    expect(recall(ok(before, order, state.now)).taken).toEqual(before.taken);
   });
 
   it("un gisement vidé, disparu ou trop haut est refusé", () => {
@@ -399,9 +416,9 @@ describe("les rivaux de l'océan", () => {
     expect(refusal(before, { type: "spyRival", rival: target.id }, state.now)).toBe("unknownRival");
     ok(state, { type: "spyRival", rival: target.id }, state.now);
     const sent = ok(state, { type: "sendRaid", rival: target.id, party }, state.now);
-    expect(sent.raid?.rival).toBe(target.id);
-    const back = advance(sent, sent.raid?.returnsAt ?? 0).state;
-    expect(back.raid).toBeNull();
+    expect(firstSortie(sent, "raid")?.rival).toBe(target.id);
+    const back = advance(sent, firstSortie(sent, "raid")?.returnsAt ?? 0).state;
+    expect(firstSortie(back, "raid")).toBeNull();
     expect(back.counters.rivalFights).toBe(state.counters.rivalFights + 1);
   });
 });
@@ -422,8 +439,8 @@ describe("la sauvegarde", () => {
     old.version = 5;
     delete old.zone;
     delete old.taken;
-    const back = deserializeState(JSON.stringify(old));
-    expect(back.version).toBe(33);
+    const back = deserializeState(JSON.stringify(withSingleSorties(old)));
+    expect(back.version).toBe(34);
     expect(back.zone).toBe(0);
     expect(back.taken).toEqual({});
   });
@@ -452,7 +469,7 @@ describe("la récolte auto plus futée (QV-13)", () => {
       { type: "gather", deposit: deposit.id },
       state.now,
     );
-    const trip = sent.expedition;
+    const trip = firstSortie(sent, "expedition");
     if (trip === null) throw new Error("expédition attendue");
     const left = depositLeft(deposit, sent.taken, state.now);
     const almost = {
@@ -460,10 +477,10 @@ describe("la récolte auto plus futée (QV-13)", () => {
       [deposit.id]: (sent.taken[deposit.id] ?? 0) + left - Math.floor(deposit.load / 10),
     };
     const back = advance({ ...sent, taken: almost }, trip.returnsAt).state;
-    expect(back.expedition?.place).not.toBe(deposit.id);
+    expect(firstSortie(back, "expedition")?.place).not.toBe(deposit.id);
     // Garni, il aurait été repris.
     const again = advance(sent, trip.returnsAt).state;
-    expect(again.expedition?.place).toBe(deposit.id);
+    expect(firstSortie(again, "expedition")?.place).toBe(deposit.id);
   });
 
   it("dans l'océan aussi, elle repart vers la ressource qui manque le plus (ADR 0099)", () => {
@@ -474,7 +491,7 @@ describe("la récolte auto plus futée (QV-13)", () => {
       { type: "gather", deposit: deposit.id },
       state.now,
     );
-    const trip = sent.expedition;
+    const trip = firstSortie(sent, "expedition");
     if (trip === null) throw new Error("expédition attendue");
     const here = gatherOffer(state, deposit, state.now).resource;
     // La ressource du gisement repris est presque pleine, les autres sont vides.
@@ -485,7 +502,7 @@ describe("la récolte auto plus futée (QV-13)", () => {
       [here]: Math.floor(capacity(state, here) * 0.9),
     };
     const back = advance({ ...sent, resources }, trip.returnsAt).state;
-    const next = back.expedition;
+    const next = firstSortie(back, "expedition");
     if (next === null) throw new Error("nouvelle expédition attendue");
     expect(next.place).not.toBe(deposit.id);
     const target = playerDeposit(back, next.place, trip.returnsAt);
@@ -501,7 +518,7 @@ describe("la récolte auto plus futée (QV-13)", () => {
       { type: "gather", deposit: deposit.id },
       state.now,
     );
-    const trip = sent.expedition;
+    const trip = firstSortie(sent, "expedition");
     if (trip === null) throw new Error("expédition attendue");
     const at = trip.returnsAt;
     const home = playerCell(sent);
@@ -520,7 +537,7 @@ describe("la récolte auto plus futée (QV-13)", () => {
     const resources = { sugar: half("sugar"), bricks: half("bricks"), proteins: half("proteins") };
     resources[want] = 0;
     // Sans autre changement, le besoin l'emporte : elle part vers la ressource voulue.
-    const needed = advance({ ...sent, resources }, at).state.expedition;
+    const needed = firstSortie(advance({ ...sent, resources }, at).state, "expedition");
     if (needed === null) throw new Error("nouvelle expédition attendue");
     const neededTarget = playerDeposit(sent, needed.place, at);
     if (neededTarget === null) throw new Error("gisement attendu");
@@ -531,7 +548,7 @@ describe("la récolte auto plus futée (QV-13)", () => {
       taken[one.id] =
         (taken[one.id] ?? 0) + depositLeft(one, sent.taken, at) - Math.floor(one.load / 10);
     }
-    const next = advance({ ...sent, resources, taken }, at).state.expedition;
+    const next = firstSortie(advance({ ...sent, resources, taken }, at).state, "expedition");
     if (next === null) throw new Error("nouvelle expédition attendue");
     const target = playerDeposit(sent, next.place, at);
     if (target === null) throw new Error("gisement attendu");

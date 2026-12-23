@@ -1,12 +1,13 @@
 import type { HeroSlot } from "@o27/data";
 import { line } from "./battle";
+import { leftDefense } from "./heroes";
 import { modifierPercent } from "./stats";
 import type { BattleHero, BattleLine, PlayerState } from "./types";
 
 export function heroSide(state: PlayerState, slot: HeroSlot): { readonly hero?: BattleHero } {
   const hero = state.heroes[slot];
   const owned = hero === null ? undefined : state.heroes.owned[hero];
-  if (hero === null || owned === undefined) return {};
+  if (hero === null || owned === undefined || leftDefense(state, slot)) return {};
   const stat = slot === "offense" ? "attack" : "defense";
   const without: PlayerState = { ...state, heroes: { ...state.heroes, [slot]: null } };
   const percent = modifierPercent(state, stat) - modifierPercent(without, stat);
