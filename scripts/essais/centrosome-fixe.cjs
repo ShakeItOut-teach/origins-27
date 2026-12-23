@@ -357,17 +357,24 @@ async function enterOnSlider(page) {
   await choose(page, "copepod");
   await drag(page, 0.3);
   const asked = Number(await page.evaluate(count));
+  await page.evaluate(`(() => {
+    window.essaiSent = 0;
+    window.addEventListener("submit", () => { window.essaiSent += 1; }, true);
+  })()`);
   await page.press({ ...key("Enter", 13), text: "\r" });
   await sleep(300);
+  const sent = await page.evaluate("window.essaiSent");
   const growing = Number(
     await page.evaluate(
       `document.querySelector('[data-testid="troop-pick-copepod"] .troop-tile-growing')
         ?.textContent.replace(/\\D/g, "")`,
     ),
   );
-  return growing === asked || growing === asked - 1
-    ? []
-    : [`Entrée sur le curseur, réglé à ${String(asked)} : ${String(growing)} vont naître`];
+  const found = [];
+  if (sent !== 1) found.push(`Entrée sur le curseur envoie ${String(sent)} fois`);
+  if (growing !== asked && growing !== asked - 1)
+    found.push(`Entrée sur le curseur, réglé à ${String(asked)} : ${String(growing)} vont naître`);
+  return found;
 }
 
 async function lastLine(page) {
