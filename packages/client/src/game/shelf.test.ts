@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { readJson, writeJson, writeText } from "./shelf";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { deviceShelf, readJson, writeJson, writeText } from "./shelf";
 import type { Shelf } from "./shelf";
 
 function memoryShelf(
@@ -25,6 +25,24 @@ const broken: Shelf = {
 };
 
 describe("le stockage de l'appareil ne casse jamais le jeu (F-19)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("celui du navigateur ; accès refusé, ou pas de navigateur : `null`", () => {
+    const shelf = memoryShelf();
+    vi.stubGlobal("window", { localStorage: shelf });
+    expect(deviceShelf()).toBe(shelf);
+    vi.stubGlobal("window", {
+      get localStorage() {
+        return broken.getItem("");
+      },
+    });
+    expect(deviceShelf()).toBeNull();
+    vi.stubGlobal("window", undefined);
+    expect(deviceShelf()).toBeNull();
+  });
+
   it("relit ce qui a été écrit", () => {
     const shelf = memoryShelf();
     expect(writeJson(shelf, "o27.essai.v1", { a: 1 })).toBe(true);

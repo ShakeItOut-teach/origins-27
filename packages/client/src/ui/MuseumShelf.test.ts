@@ -12,7 +12,8 @@ vi.mock("react", async (original) => {
   return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
 });
 
-const KEY = "o27.museum";
+const KEY = "o27.museum.v1";
+const OLD_KEY = "o27.museum";
 
 const fresh = createPlayer(3, 0, 1000);
 const finished = { ...fresh, now: seasonEndsAt(fresh) };
@@ -35,8 +36,8 @@ function shownSeasons(storage: () => Pick<Storage, "getItem" | "setItem">): numb
   return (shown?.props.plates ?? []).map((plate) => plate.season);
 }
 
-function device(kept: string | null, setItem?: () => void) {
-  const items = new Map(kept === null ? [] : [[KEY, kept]]);
+function device(kept: string | null, setItem?: () => void, key = KEY) {
+  const items = new Map(kept === null ? [] : [[key, kept]]);
   return {
     items,
     shelf: () => ({
@@ -66,7 +67,7 @@ describe("la planche de la saison finie, gardée sur l'appareil (F-19)", () => {
   });
 
   it("rien, ou une valeur abîmée : la planche entre, seule", () => {
-    for (const kept of [null, "{abîmé", '{"season":1}']) {
+    for (const kept of [null, "{abîmé", '{"season":1}', "[null]", '[{"season":1}]']) {
       const phone = device(kept);
       expect(shownSeasons(phone.shelf)).toHaveLength(1);
       expect(JSON.parse(phone.items.get(KEY) ?? "null")).toHaveLength(1);
@@ -81,5 +82,17 @@ describe("la planche de la saison finie, gardée sur l'appareil (F-19)", () => {
     expect(shownSeasons(older.shelf)).toEqual([mine, mine - 1]);
     const written = JSON.parse(older.items.get(KEY) ?? "[]") as MuseumPlate[];
     expect(written.map((one) => one.season)).toEqual([mine, mine - 1]);
+  });
+
+  it("les planches gardées sous l'ancien nom sont relues, puis écrites sous `o27.museum.v1`, l'ancienne clé intacte", () => {
+    const phone = device(null);
+    const [mine = 0] = shownSeasons(phone.shelf);
+    const [plate] = JSON.parse(phone.items.get(KEY) ?? "[]") as MuseumPlate[];
+    const kept = JSON.stringify([{ ...plate, season: mine - 1 }]);
+    const older = device(kept, undefined, OLD_KEY);
+    expect(shownSeasons(older.shelf)).toEqual([mine, mine - 1]);
+    const written = JSON.parse(older.items.get(KEY) ?? "[]") as MuseumPlate[];
+    expect(written.map((one) => one.season)).toEqual([mine, mine - 1]);
+    expect(older.items.get(OLD_KEY)).toBe(kept);
   });
 });

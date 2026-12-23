@@ -5,11 +5,11 @@ import type { Order, TextKey } from "@o27/data";
 import { useEffect, useId, useState } from "react";
 import { apexFigureSrc } from "../game/apexFigure";
 import { apexPath, tournamentNote } from "../game/apexRace";
+import { readPlates } from "../game/community";
 import { noteGesture } from "../game/gestures";
 import { reducedMotion } from "../game/motion";
 import { NO_FILTER, filterPlates } from "../game/museumFilter";
-import { readJson, writeJson } from "../game/shelf";
-import type { Shelf } from "../game/shelf";
+import { deviceShelf, readJson, writeJson } from "../game/shelf";
 import { formatCountdown, formatOrdinal, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ApexDeparture } from "./ApexRace";
@@ -118,19 +118,13 @@ function showList(id: string): void {
   list.querySelector("button")?.focus({ preventScroll: true });
 }
 
-const MUSEUM_KEY = "o27.museum";
-
-const DEVICE: Shelf = {
-  getItem: (key) => window.localStorage.getItem(key),
-  setItem: (key, text) => {
-    window.localStorage.setItem(key, text);
-  },
-};
+const MUSEUM_KEY = "o27.museum.v1";
+const OLD_MUSEUM_KEY = "o27.museum";
 
 /** Les planches gardées sur l'appareil : celles d'avant le serveur, et celles de l'essai. */
 function localPlates(): MuseumPlate[] {
-  const raw = readJson(DEVICE, MUSEUM_KEY);
-  return Array.isArray(raw) ? (raw as MuseumPlate[]) : [];
+  const shelf = deviceShelf();
+  return readPlates({ plates: readJson(shelf, MUSEUM_KEY) ?? readJson(shelf, OLD_MUSEUM_KEY) });
 }
 
 interface MuseumProps extends Props {
@@ -155,7 +149,7 @@ export function MuseumSheet({ state, lang, onClose, loadPlates }: MuseumProps) {
     const local = localPlates();
     if (local.some((plate) => plate.season === mine.season)) return;
     const next = [mine, ...local].slice(0, 20);
-    writeJson(DEVICE, MUSEUM_KEY, next);
+    writeJson(deviceShelf(), MUSEUM_KEY, next);
     setKept(next);
     // La planche n'entre qu'une fois, à la fin : seul le passage de la fin de saison compte.
   }, [over]);
