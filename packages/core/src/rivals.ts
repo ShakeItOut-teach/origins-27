@@ -147,26 +147,31 @@ export function oceanRivals(state: PlayerState): readonly Rival[] {
   const day = seasonDay(state, state.now);
   const key = [state.worldSeed, state.slot, whereKey(state), day].join("/");
   if (key === lastOceanKey) return lastOcean;
+  lastOcean = rivalsIn(state, (zone) => zone <= state.zone);
+  lastOceanKey = key;
+  return lastOcean;
+}
+
+export function higherRivals(state: PlayerState): readonly Rival[] {
+  return rivalsIn(state, (zone) => zone > state.zone);
+}
+
+function rivalsIn(state: PlayerState, within: (zone: number) => boolean): readonly Rival[] {
   const home = playerCell(state);
   const humans = humansBySlot(state);
   const found: (Rival & { readonly distance: number })[] = [];
-  for (const organism of seenOrganisms(state, day)) {
-    if (organism.slot === state.slot || organism.zone > state.zone) continue;
-    // Un organisme simulé cède sa case au joueur qui s'y installe.
+  for (const organism of seenOrganisms(state, seasonDay(state, state.now))) {
+    if (organism.slot === state.slot || !within(organism.zone)) continue;
     if (organism.x === home.x && organism.y === home.y) continue;
     const simulated = organismAt(state.worldSeed, organism, home);
     const human = humans.get(organism.slot);
-    found.push(
-      human === undefined
-        ? simulated
-        : // Un humain porte sa vraie bannière : c'est elle qui dit s'il est un allié.
-          { ...simulated, name: human.name, hue: human.hue, banner: human.banner, human: true },
-    );
+    if (human === undefined) found.push(simulated);
+    else {
+      const { name, hue, banner } = human;
+      found.push({ ...simulated, name, hue, banner, human: true });
+    }
   }
-  found.sort((one, other) => one.distance - other.distance || (one.id < other.id ? -1 : 1));
-  lastOceanKey = key;
-  lastOcean = found;
-  return found;
+  return found.sort((one, other) => one.distance - other.distance || (one.id < other.id ? -1 : 1));
 }
 
 /** Ce qui ne change jamais chez un organisme de l'océan : son nom, sa teinte, son tempérament. */

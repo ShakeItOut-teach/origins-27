@@ -1,4 +1,4 @@
-import { playerCell, sortieTarget } from "@o27/core";
+import { playerCell, sortieTarget, ZONE_COUNT } from "@o27/core";
 import type { OceanCell, PlayerState } from "@o27/core";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import type { MouseEvent, RefObject } from "react";
@@ -35,7 +35,6 @@ import { LineIcon } from "./LineIcon";
 
 const MINUTE_MS = 60_000;
 const INSIDE = -0.04;
-const ZONES = 5;
 const NO_NEAR: readonly NearPlaced[] = [];
 const NO_QUIET: readonly Box[] = [];
 
@@ -106,7 +105,7 @@ function usePainting(
       const cell = cellSize(camera, size);
       board.style.setProperty("--cell", `${String(cell)}px`);
       board.style.transform = `translate(${String(size.width / 2 - camera.x * cell)}px, ${String(size.height / 2 - camera.y * cell)}px)`;
-      ink.current ??= readInk(ZONES);
+      ink.current ??= readInk(ZONE_COUNT + 1);
       const seen = shown.current;
       const names = paintOcean({ water: ctx, edges: over }, camera, size, seen, ink.current);
       line.current?.toggleAttribute("data-covered", isLineCovered(seen, camera, size, names));

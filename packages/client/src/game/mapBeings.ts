@@ -1,12 +1,12 @@
 import {
+  higherDeposits,
+  higherRivals,
   playerCell,
   oceanPredators,
   oceanRivals,
-  playerDeposits,
+  predatorInReach,
   reachableDeposits,
   reachablePredators,
-  seasonDay,
-  seenOrganisms,
   zoneAt,
 } from "@o27/core";
 import type { Deposit, OceanCell, Place, PlayerState, Predator, Prey, Rival } from "@o27/core";
@@ -75,26 +75,20 @@ export function oceanBeings(state: PlayerState, show: CutShow, filter: MapFilter
 }
 
 export function higherBeings(state: PlayerState, show: CutShow, filter: MapFilter): FarBeing[] {
-  const above = (zone: number): boolean => zone > state.zone;
   const pve = ({ x, y }: { readonly x: number; readonly y: number }): FarBeing => ({
     side: "pve",
     x,
     y,
   });
   const found: FarBeing[] = [];
-  if (filter.rivals) {
-    for (const organism of seenOrganisms(state, seasonDay(state, state.now))) {
-      if (above(organism.zone)) found.push(pve(organism));
-    }
+  for (const rival of higherRivals(state)) {
+    const side = sideOf(state, rival);
+    if (filter[side === "ally" ? "allies" : "rivals"]) found.push({ side, x: rival.x, y: rival.y });
   }
-  if (filter.deposits) {
-    for (const deposit of playerDeposits(state, state.now)) {
-      if (above(deposit.zone)) found.push(pve(deposit));
-    }
-  }
+  if (filter.deposits) found.push(...higherDeposits(state).map(pve));
   if (show.predators) {
     for (const predator of oceanPredators(state.worldSeed, state.now)) {
-      if (above(predator.zone)) found.push(pve(predator));
+      if (!predatorInReach(state, predator)) found.push(pve(predator));
     }
   }
   return found;

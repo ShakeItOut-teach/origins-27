@@ -1,7 +1,16 @@
-import { ZONE_COUNT, playerCell, seasonDay, sortieTarget, zoneOpenDay } from "@o27/core";
+import {
+  depthAt,
+  oceanRadius,
+  playerCell,
+  seasonDay,
+  sortieTarget,
+  ZONE_COUNT,
+  zoneInner,
+  zoneOpenDay,
+} from "@o27/core";
 import type { OceanCell, PlayerState } from "@o27/core";
-import { BALANCE, zoneNameKey } from "@o27/data";
-import type { OceanScene } from "./oceanPaint";
+import { zoneNameKey } from "@o27/data";
+import type { OceanScene, PaintedZone } from "./oceanPaint";
 import type { CutShow } from "./cutTargets";
 import { axisLabel } from "./coords";
 import { beingName } from "./mapBeings";
@@ -196,19 +205,17 @@ export function oceanCrowd(state: PlayerState, look: OceanLook): OceanCrowd {
   };
 }
 
-function zoneLabel(state: PlayerState, zone: number, lang: Lang): string {
-  const name = translate(lang, zoneNameKey(zone));
-  if (zone < ZONE_COUNT && seasonDay(state, state.now) < zoneOpenDay(zone)) {
-    return fillText(translate(lang, "map.zoneOpens"), {
-      z: name,
-      d: fillText(translate(lang, "label.day"), { n: String(zoneOpenDay(zone)) }),
-    });
-  }
-  const depth = zone < ZONE_COUNT ? BALANCE.ocean.zones[zone]?.depth : BALANCE.ocean.shoreDepth;
-  return fillText(translate(lang, "map.zoneOpens"), {
-    z: name,
-    d: fillText(translate(lang, "label.depth"), { n: formatDepth(depth ?? 0, lang) }),
+function zoneBand(zone: number, day: number, lang: Lang): PaintedZone {
+  const outer = zone === 0 ? oceanRadius() : zoneInner(zone - 1);
+  const open = zone === ZONE_COUNT || day >= zoneOpenDay(zone);
+  const d = open
+    ? fillText(translate(lang, "label.depth"), { n: formatDepth(depthAt(outer, 0), lang) })
+    : fillText(translate(lang, "label.day"), { n: String(zoneOpenDay(zone)) });
+  const named = fillText(translate(lang, "map.zoneOpens"), {
+    z: translate(lang, zoneNameKey(zone)),
+    d,
   });
+  return { outer, open, label: zone === 0 ? "" : named };
 }
 
 export interface SceneLook {
@@ -222,18 +229,7 @@ export interface SceneLook {
 export function oceanScene(state: PlayerState, crowd: OceanCrowd, look: SceneLook): OceanScene {
   const { lang, faint, cell, tools, line } = look;
   const day = seasonDay(state, state.now);
-  const zones = [
-    ...BALANCE.ocean.zones.map((zone, index) => ({
-      outer: zone.outer,
-      open: day >= zone.openDay,
-      label: index === 0 ? "" : zoneLabel(state, index, lang),
-    })),
-    {
-      outer: BALANCE.ocean.landRadius,
-      open: true,
-      label: zoneLabel(state, ZONE_COUNT, lang),
-    },
-  ];
+  const zones = Array.from({ length: ZONE_COUNT + 1 }, (_, zone) => zoneBand(zone, day, lang));
   const waters = weekRichWaters(state);
   const { isFree, solid } = crowd;
   const names = isFree === null ? null : circleNames(zones, cell, isFree);

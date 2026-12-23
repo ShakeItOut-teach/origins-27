@@ -1,6 +1,9 @@
-import { oceanRadius, oceanRivals, playerCell } from "@o27/core";
+import { higherDeposits, higherRivals, oceanRadius, oceanRivals, playerCell } from "@o27/core";
+import type { HumanCard, PlayerState } from "@o27/core";
+import { RANKING_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { SHOW_ALL } from "./mapFilter";
+import type { MapFilter } from "./mapFilter";
 import {
   beingAt,
   beingTarget,
@@ -15,6 +18,21 @@ import { hunt, sent, troopPlayer } from "./sorties.fixture";
 const WORLD = { prey: true, world: true, predators: true };
 const state = troopPlayer();
 const all = oceanBeings(state, WORLD, SHOW_ALL);
+const human = (slot: number, banner: HumanCard["banner"]): HumanCard => ({
+  slot,
+  name: "Ragophe",
+  hue: 0,
+  tier: 6,
+  zone: 1,
+  scores: Object.fromEntries(RANKING_IDS.map((id) => [id, 0])) as HumanCard["scores"],
+  week: 0,
+  contest: 0,
+  seenAt: 1,
+  family: null,
+  banner,
+  given: 0,
+  shield: 0,
+});
 const kinds = (beings: readonly { readonly kind: string }[]): Set<string> =>
   new Set(beings.map((being) => being.kind));
 
@@ -43,10 +61,34 @@ describe("les êtres de l'océan", () => {
     }
   });
 
-  it("les eaux plus hautes ne montrent que des points, d'un seul camp : rien à toucher", () => {
-    const faint = higherBeings(state, WORLD, SHOW_ALL);
-    expect(faint.length).toBeGreaterThan(0);
-    expect(new Set(faint.map((being) => being.side))).toEqual(new Set(["pve"]));
+  it("plus haut, chaque point garde son camp et son calque", () => {
+    const [ally, other] = higherRivals(state).map(({ id }) => Number(id.slice(2)));
+    const { alliance } = state;
+    if (ally === undefined || other === undefined || alliance === null) throw new Error("personne");
+    const cards = [human(ally, alliance.banner), human(other, null)];
+    const crowded = { ...state, crowd: { cards } };
+    const sides = (filter: MapFilter): string[] =>
+      higherBeings(crowded, WORLD, filter).map(({ side }) => side);
+    const count = (found: readonly string[], side: string): number =>
+      found.filter((one) => one === side).length;
+    expect(count(sides(SHOW_ALL), "pvp")).toBe(1);
+    expect(count(sides(SHOW_ALL), "ally")).toBeGreaterThan(0);
+    expect(count(sides({ ...SHOW_ALL, allies: false }), "ally")).toBe(0);
+    expect(count(sides({ ...SHOW_ALL, allies: false }), "pvp")).toBe(1);
+    expect(count(sides({ ...SHOW_ALL, rivals: false }), "ally")).toBe(
+      count(sides(SHOW_ALL), "ally"),
+    );
+    expect(count(sides({ ...SHOW_ALL, rivals: false }), "pvp")).toBe(0);
+  });
+
+  it("plus haut aussi, un gisement vidé disparaît", () => {
+    const [vein] = higherDeposits(state);
+    if (vein === undefined) throw new Error("aucun gisement plus haut");
+    const seen = (from: PlayerState): boolean =>
+      higherBeings(from, WORLD, SHOW_ALL).some(({ x, y }) => x === vein.x && y === vein.y);
+    expect(seen(state)).toBe(true);
+    const crowd = { cards: [], taken: { [vein.id]: vein.total } };
+    expect(seen({ ...state, crowd })).toBe(false);
   });
 });
 
