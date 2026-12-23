@@ -22,7 +22,7 @@ export const enCentrosome = {
   "centro.voice.cost": "{r}: {n}",
   "centro.closed.voice": "Locked daughter cell, level {n}",
   "centro.closed.fold": "Locked daughter cells",
-  "centro.old.voice": "Your older daughter cells: {n}",
+  "centro.old.voice": "Your older daughter cells",
   "centro.help.open": "What do these signs mean?",
   "centro.help.head": "At the top: all your daughter cells together.",
   "centro.help.owned": "How many you have.",

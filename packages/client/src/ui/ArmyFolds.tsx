@@ -8,7 +8,7 @@ import { turnOld } from "../game/centrosomeView";
 import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ClosedLevel } from "./ClosedLevel";
-import { StatGlyph } from "./TroopFigure";
+import { StatGlyph, TroopFigure } from "./TroopFigure";
 import { TroopFold } from "./TroopFold";
 
 interface Props {
@@ -34,23 +34,28 @@ export function ArmyFolds({ state, lang, old, oldOpen, onOld, onResearch, childr
       <div className="troop-folds">
         {old.length > 0 && (
           <TroopFold
+            lang={lang}
             open={oldOpen}
             onToggle={() => {
               turnOld(oldOpen, onOld);
             }}
             controls="troops-old"
-            voice={fillText(translate(lang, "centro.old.voice"), { n: count })}
+            voice={translate(lang, "centro.old.voice")}
             ranks={ranksOf(old)}
             testId="old-fold"
           >
-            <span className="troop-figure">
-              <StatGlyph name="owned" />
-              {total > 0 && count}
-            </span>
+            {total > 0 && (
+              <TroopFigure
+                glyph="owned"
+                value={count}
+                voice={fillText(translate(lang, "centro.voice.owned"), { n: count })}
+              />
+            )}
           </TroopFold>
         )}
         {closed.length > 0 && (
           <TroopFold
+            lang={lang}
             open={closedOpen}
             onToggle={() => {
               setClosedOpen(!closedOpen);
@@ -64,8 +69,8 @@ export function ArmyFolds({ state, lang, old, oldOpen, onOld, onResearch, childr
           </TroopFold>
         )}
       </div>
-      {oldOpen && children}
-      {closedOpen && (
+      {old.length > 0 && oldOpen && children}
+      {closed.length > 0 && closedOpen && (
         <ul className="troop-list" id="troops-closed">
           {closed.map((level) => (
             <ClosedLevel

@@ -49,6 +49,7 @@ const PATHS = {
     "M12 11v6M9 14h6",
   ],
   next: ["M9 5l7 7-7 7"],
+  fold: ["M5 9l7 7 7-7"],
   // « Puis », « devient » dans un fait : la hampe et sa pointe (le chevron seul dit « aller », G-04).
   then: ["M4 12h15M14 7l5 5-5 5"],
   previous: ["M15 5l-7 7 7 7"],

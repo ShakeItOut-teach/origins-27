@@ -22,7 +22,7 @@ export const frCentrosome = {
   "centro.voice.cost": "{r} : {n}",
   "centro.closed.voice": "Cellule fille fermée, niveau {n}",
   "centro.closed.fold": "Cellules filles fermées",
-  "centro.old.voice": "Vos anciennes cellules filles : {n}",
+  "centro.old.voice": "Vos anciennes cellules filles",
   "centro.help.open": "Que disent ces signes ?",
   "centro.help.head": "En tête : toutes vos cellules filles ensemble.",
   "centro.help.owned": "Combien vous en avez.",

@@ -6,7 +6,6 @@ import type { Alive } from "../game/livingTroops";
 import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { TroopIcon } from "./icons";
-import { LineIcon } from "./LineIcon";
 import { TroopFigure } from "./TroopFigure";
 
 interface Props {
@@ -57,7 +56,6 @@ export function TroopTile({ state, lang, troop, owned, growing, picked, alive, o
                 role="img"
                 aria-label={say("centro.voice.growing", formatCount(growing, lang))}
               >
-                <LineIcon name="time" size={20} />
                 {fillText(translate(lang, "centro.lot.add"), { n: formatCount(growing, lang) })}
               </span>
             )}

@@ -16,6 +16,7 @@ import { describe, expect, it } from "vitest";
 import type { Asked } from "../game/centrosomeView";
 import { birthLines } from "../game/centrosome";
 import { formatCount } from "../game/text";
+import { ArmyFolds } from "./ArmyFolds";
 import { CentrosomeHelp } from "./CentrosomeHelp";
 import { CentrosomePanel } from "./CentrosomePanel";
 import { ClosedLevel } from "./ClosedLevel";
@@ -81,6 +82,19 @@ const withTroops = (state: PlayerState, troops: Partial<PlayerState["troops"]>):
   troops: { ...state.troops, ...troops },
 });
 
+const fold = (html: string, id: string): string =>
+  new RegExp(`<button[^>]*data-testid="${id}"[^]*?</button>`).exec(html)?.[0] ?? "";
+const folds = (old: readonly TroopId[]): string =>
+  renderToStaticMarkup(
+    createElement(ArmyFolds, {
+      ...{ state: player(true), old, oldOpen: true },
+      lang: "fr",
+      onOld: nothing,
+      onResearch: nothing,
+      children: createElement("ul", { id: "troops-old" }),
+    }),
+  );
+
 describe("à l'ouverture : son armée d'abord", () => {
   const state = withTroops(player(true), { toxic: 12, guardian: 1200, hunter: 300 });
 
@@ -112,13 +126,47 @@ describe("à l'ouverture : son armée d'abord", () => {
     expect(count(html, /data-testid="train-[a-z]+"/g)).toBe(1);
   });
 
-  it("les anciennes sont rangées sous un bouton, avec leurs niveaux et leur nombre", () => {
+  it("les anciennes rangées sous un bouton, dites au lecteur d'écran avec leurs niveaux et leur nombre", () => {
     const html = panel(state);
-    const fold = /<button[^>]*data-testid="old-fold"[^]*?<\/button>/.exec(html)?.[0] ?? "";
-    expect(fold).toContain('aria-expanded="false"');
-    expect(fold).toContain('aria-label="Vos anciennes cellules filles\u00A0: 300"');
-    expect(fold).toContain('data-testid="troop-rank">1<');
+    const old = fold(html, "old-fold");
+    expect(old).toContain('aria-expanded="false"');
+    expect(old).toContain(">Vos anciennes cellules filles<");
+    expect(old).toContain('aria-label="Vous en avez\u00A0: 300"');
+    expect(old).toContain('data-testid="troop-rank">1<');
+    expect(old).toContain('aria-label="Niveau 1"');
+    const closed = fold(html, "closed-fold");
+    for (const rank of [3, 4, 5]) expect(closed).toContain(`aria-label="Niveau ${String(rank)}"`);
+    for (const one of [old, closed])
+      expect(/<button[^>]*>/.exec(one)?.[0]).not.toContain("aria-label");
     expect(html).not.toContain('data-testid="troop-pick-hunter"');
+  });
+
+  it("aucune ancienne vivante : ni signe « combien » ni zéro", () => {
+    const old = fold(panel(player(true)), "old-fold");
+    expect(old).toContain('data-testid="troop-rank">1<');
+    expect(old).not.toContain('data-glyph="stat-owned"');
+    expect(old).not.toMatch(/[>\s]0["<]/);
+  });
+
+  it("un repli porte son propre dessin, pas celui d'« aller » (G-04)", () => {
+    const html = panel(state);
+    for (const id of ["old-fold", "closed-fold"]) {
+      expect(fold(html, id)).toContain('data-icon="fold"');
+      expect(fold(html, id)).not.toContain('data-icon="next"');
+    }
+  });
+
+  it("un repli fermé ne désigne pas une liste absente", () => {
+    const html = panel(state);
+    for (const id of ["old-fold", "closed-fold"])
+      expect(fold(html, id)).not.toContain("aria-controls");
+    expect(fold(folds(["hunter"]), "old-fold")).toContain('aria-controls="troops-old"');
+  });
+
+  it("plus aucune ancienne : ni bouton ni liste vide", () => {
+    expect(folds(["hunter"])).toContain('id="troops-old"');
+    expect(folds([])).toContain("closed-fold");
+    expect(folds([])).not.toContain("troops-old");
   });
 
   it("sans anciennes, pas de bouton", () => {
@@ -241,10 +289,10 @@ describe("les niveaux fermés, rangés sous un cadenas (F-03, G-13, G-22)", () =
 
   it("un seul bouton, son cadenas et les niveaux fermés ; rien d'autre avant qu'on le touche", () => {
     const html = panel(player(true));
-    const fold = /<button[^>]*data-testid="closed-fold"[^]*?<\/button>/.exec(html)?.[0] ?? "";
-    expect(fold).toContain('aria-expanded="false"');
-    expect(fold).toContain('data-glyph="screen-lock"');
-    expect([...fold.matchAll(/data-testid="troop-rank">(\d)</g)].map((m) => m[1])).toEqual([
+    const locked = fold(html, "closed-fold");
+    expect(locked).toContain('aria-expanded="false"');
+    expect(locked).toContain('data-glyph="screen-lock"');
+    expect([...locked.matchAll(/data-testid="troop-rank">(\d)</g)].map((m) => m[1])).toEqual([
       "3",
       "4",
       "5",
@@ -377,6 +425,15 @@ describe("la file des naissances (ADR 0096)", () => {
       /Vous en avez\u00A0: 9"[^]*?aria-label="Vont naître\u00A0: 21"[^]*?\+21</,
     );
     expect(tile(panel(state), "scout")).not.toContain("Vont naître");
+  });
+
+  it("la case d'un lot qui attend ne porte pas la montre", () => {
+    const state = ordered(player(true), [
+      hunters(3),
+      { type: "trainTroop", troop: "toxic", count: 21 },
+    ]);
+    expect(tile(panel(state), "toxic")).toContain("+21<");
+    expect(tile(panel(state), "toxic")).not.toContain('data-icon="time"');
   });
 
   it("la file se lit juste sous les cases, avant les anciennes et les niveaux fermés", () => {

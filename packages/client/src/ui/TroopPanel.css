@@ -167,11 +167,10 @@
 
 .troop-fold-mark {
   margin-left: auto;
-  transform: rotate(90deg);
 }
 
 .troop-fold[aria-expanded="true"] .troop-fold-mark {
-  transform: rotate(-90deg);
+  transform: rotate(180deg);
 }
 
 .troop-list {
