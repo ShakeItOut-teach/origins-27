@@ -1,5 +1,6 @@
 .map-trip-line,
-.map-trip-group {
+.map-trip-group,
+.map-trip-time {
   position: absolute;
   top: calc(var(--cell) * var(--y));
   left: calc(var(--cell) * var(--x));
@@ -20,22 +21,20 @@
 }
 
 .map-trip-group {
-  --along: calc(36px + var(--reach) * max(0px, var(--cell) * var(--long) - 72px));
+  --way: calc(var(--cell) * var(--long));
+  --clear: min(64px, var(--way) / 2);
+  --along: calc(var(--clear) + var(--reach) * max(0px, var(--way) - var(--clear) - 36px));
 
-  z-index: var(--layer-cut-trip-tag);
-  display: grid;
-  justify-items: center;
+  z-index: var(--layer-cut-trip);
+  display: flex;
   transform: translate(
     calc(-50% + var(--dx) * var(--along)),
     calc(-50% + var(--dy) * var(--along))
   );
 }
 
-.map-trip-troops {
-  display: flex;
-}
-
 .map-trip-time {
+  z-index: var(--layer-cut-trip-tag);
   display: flex;
   align-items: center;
   gap: var(--space-1);
@@ -45,4 +44,5 @@
   color: var(--text);
   font: 500 var(--font-size-1) / 1 var(--font-number);
   white-space: nowrap;
+  transform: translate(-50%, calc(-50% + 28px));
 }

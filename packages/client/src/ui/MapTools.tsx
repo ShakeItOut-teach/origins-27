@@ -3,9 +3,11 @@ import type { OceanCell, PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import type { CutIcon } from "../game/cutIcons";
 import type { MapFilter } from "../game/mapFilter";
+import { dockTools, topTools } from "../game/mapTools";
+import type { DockTool, TopTool } from "../game/mapTools";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { isOrderOpen, isVisible } from "../game/unlock";
+import { isVisible } from "../game/unlock";
 import { AutoHarvestButton } from "./AutoHarvestButton";
 import { CutLegend } from "./CutLegend";
 import { CutMarchesButton } from "./CutMarchesButton";
@@ -47,29 +49,40 @@ function RoundTool(props: {
 }
 
 export function MapTools(props: Props) {
+  const { state, world } = props;
   return (
     <>
       <div className="map-tools">
-        {props.world && <Rise {...props} />}
-        <CutLegend
-          lang={props.lang}
-          tier={props.state.tier}
-          view="cut"
-          world={props.world}
-          inAlliance={props.state.alliance !== null}
-          filter={props.filter}
-          onFilter={props.onFilter}
-          onTable={isVisible("hunt", props.state.tier) ? props.onTable : null}
-          onGoTo={props.world ? props.onGoTo : null}
-        />
+        {topTools(state, world).map((tool) => (
+          <TopButton key={tool} {...props} tool={tool} />
+        ))}
       </div>
-      <Dock {...props} />
+      <div className="map-dock">
+        {dockTools(state, world).map((tool) => (
+          <DockButton key={tool} {...props} tool={tool} />
+        ))}
+      </div>
     </>
   );
 }
 
-function Rise({ state, lang, onOpen }: Props) {
-  if (!isOrderOpen("migrate", state.tier)) return null;
+function TopButton(props: Props & { readonly tool: TopTool }) {
+  const { state, lang, world, onOpen } = props;
+  if (props.tool === "legend") {
+    return (
+      <CutLegend
+        lang={lang}
+        tier={state.tier}
+        view="cut"
+        world={world}
+        inAlliance={state.alliance !== null}
+        filter={props.filter}
+        onFilter={props.onFilter}
+        onTable={isVisible("hunt", state.tier) ? props.onTable : null}
+        onGoTo={world ? props.onGoTo : null}
+      />
+    );
+  }
   return (
     <RoundTool
       testId="cut-rise"
@@ -83,33 +96,36 @@ function Rise({ state, lang, onOpen }: Props) {
   );
 }
 
-function Dock(props: Props) {
-  const { state, lang, world } = props;
-  return (
-    <div className="map-dock">
-      <CutMarchesButton
-        state={state}
-        lang={lang}
-        onOpen={() => {
-          props.onOpen({ type: "marches" });
-        }}
-      />
-      {world && (
+function DockButton(props: Props & { readonly tool: DockTool }) {
+  const { state, lang } = props;
+  switch (props.tool) {
+    case "marches":
+      return (
+        <CutMarchesButton
+          state={state}
+          lang={lang}
+          onOpen={() => {
+            props.onOpen({ type: "marches" });
+          }}
+        />
+      );
+    case "you":
+      return (
         <RoundTool
           testId="cut-you"
           label={translate(lang, "cut.toYou")}
           icon="cell"
           onPress={props.onYou}
         />
-      )}
-      {isVisible("autoHarvest", state.tier) && (
+      );
+    case "auto":
+      return (
         <AutoHarvestButton
           lang={lang}
           on={state.autoHarvest}
           onOrder={props.onOrder}
           onNotice={props.onAutoNotice}
         />
-      )}
-    </div>
-  );
+      );
+  }
 }

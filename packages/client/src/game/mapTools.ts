@@ -1,11 +1,16 @@
 import type { PlayerState } from "@o27/core";
 import { isOrderOpen, isVisible } from "./unlock";
 
-export function toolCount(state: PlayerState, world: boolean): number {
-  return world && isOrderOpen("migrate", state.tier) ? 2 : 1;
+export type TopTool = "rise" | "legend";
+export type DockTool = "marches" | "you" | "auto";
+
+export function topTools(state: PlayerState, world: boolean): readonly TopTool[] {
+  return world && isOrderOpen("migrate", state.tier) ? ["rise", "legend"] : ["legend"];
 }
 
-export function dockCount(state: PlayerState, world: boolean): number {
-  const auto = isVisible("autoHarvest", state.tier) ? 1 : 0;
-  return auto + (world ? 2 : state.sorties.length > 0 ? 1 : 0);
+export function dockTools(state: PlayerState, world: boolean): readonly DockTool[] {
+  const tools: DockTool[] = world || state.sorties.length > 0 ? ["marches"] : [];
+  if (world) tools.push("you");
+  if (isVisible("autoHarvest", state.tier)) tools.push("auto");
+  return tools;
 }

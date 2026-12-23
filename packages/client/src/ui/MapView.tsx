@@ -8,7 +8,7 @@ import { useKeptOpen } from "../game/keptOpen";
 import { SHOW_ALL } from "../game/mapFilter";
 import { focusMove, useFocusSpot } from "../game/mapFocus";
 import { rivalAtCell } from "../game/mapBeings";
-import { dockCount, toolCount } from "../game/mapTools";
+import { dockTools, topTools } from "../game/mapTools";
 import { refocus } from "../game/refocus";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -131,8 +131,8 @@ function MapViewNow(props: Props) {
                 moving={isOrderOpen("moveCell", state.tier)}
                 onOpen={setOpen}
                 onPick={pick}
-                tools={toolCount(state, true)}
-                dock={dockCount(state, true)}
+                tools={topTools(state, true).length}
+                dock={dockTools(state, true).length}
                 onHome={props.onHome}
               />
             ) : (
@@ -141,8 +141,8 @@ function MapViewNow(props: Props) {
                 lang={lang}
                 show={show}
                 trips={trips}
-                tools={toolCount(state, false)}
-                dock={dockCount(state, false)}
+                tools={topTools(state, false).length}
+                dock={dockTools(state, false).length}
                 onOpen={setOpen}
                 onHome={props.onHome}
               />

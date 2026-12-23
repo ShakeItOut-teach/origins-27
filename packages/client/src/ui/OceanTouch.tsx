@@ -1,12 +1,11 @@
 import type { PlayerState } from "@o27/core";
 import type { MouseEvent } from "react";
-import { targetName } from "../game/cutTargets";
-import { targetLine, targetVoice } from "../game/cutText";
 import { onKeyFocus } from "../game/keyFocus";
 import { beingTarget } from "../game/mapBeings";
 import type { Being } from "../game/mapBeings";
+import { targetFacts } from "../game/spotFacts";
 import { spotAt } from "../game/spotStyle";
-import { fillText, translate } from "../game/text";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { inWindow } from "../game/worldView";
 import type { Window } from "../game/worldView";
@@ -42,16 +41,13 @@ export function OceanDots(props: {
   return props.dots
     .filter((dot) => inWindow(props.seen, dot))
     .map((dot) => {
-      const target = beingTarget(state, dot);
-      const line = targetLine(target, undefined, lang);
-      const name = targetVoice(targetName(target, lang), target, lang);
       return (
         <button
           key={dot.id}
           type="button"
           className="map-dot"
           style={spotAt(dot.x, dot.y)}
-          aria-label={fillText(translate(lang, "cut.target"), { n: name, s: line.voice })}
+          aria-label={targetFacts(beingTarget(state, dot), undefined, lang).voice}
           data-testid="map-dot"
           data-id={dot.id}
           onClick={() => {

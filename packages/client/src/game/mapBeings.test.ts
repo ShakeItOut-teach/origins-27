@@ -1,7 +1,7 @@
 import { higherDeposits, higherRivals, oceanRadius, oceanRivals, playerCell } from "@o27/core";
 import type { HumanCard, PlayerState } from "@o27/core";
-import { RANKING_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
+import { humanCard } from "./human.fixture";
 import { SHOW_ALL } from "./mapFilter";
 import type { MapFilter } from "./mapFilter";
 import {
@@ -21,21 +21,6 @@ import { sameMarks } from "./useSteady";
 const WORLD = { prey: true, world: true, predators: true };
 const state = troopPlayer();
 const all = oceanBeings(state, WORLD, SHOW_ALL);
-const human = (slot: number, banner: HumanCard["banner"]): HumanCard => ({
-  slot,
-  name: "Ragophe",
-  hue: 0,
-  tier: 6,
-  zone: 1,
-  scores: Object.fromEntries(RANKING_IDS.map((id) => [id, 0])) as HumanCard["scores"],
-  week: 0,
-  contest: 0,
-  seenAt: 1,
-  family: null,
-  banner,
-  given: 0,
-  shield: 0,
-});
 const kinds = (beings: readonly { readonly kind: string }[]): Set<string> =>
   new Set(beings.map((being) => being.kind));
 
@@ -70,7 +55,7 @@ describe("les êtres de l'océan", () => {
   it("une foule relue à l'identique ne refait pas la liste des êtres", () => {
     const seen = (card: Partial<HumanCard> = {}): PlayerState => ({
       ...state,
-      crowd: { cards: [{ ...human(12, null), ...card }], taken: {} },
+      crowd: { cards: [{ ...humanCard(12, null), ...card }], taken: {} },
     });
     expect(sameMarks(oceanMarks(seen()), oceanMarks(seen()))).toBe(true);
     expect(sameMarks(oceanMarks(seen()), oceanMarks(seen({ x: 3, y: 90 })))).toBe(false);
@@ -100,7 +85,7 @@ describe("les êtres de l'océan", () => {
     const [ally, other] = higherRivals(state).map(({ id }) => Number(id.slice(2)));
     const { alliance } = state;
     if (ally === undefined || other === undefined || alliance === null) throw new Error("personne");
-    const cards = [human(ally, alliance.banner), human(other, null)];
+    const cards = [humanCard(ally, alliance.banner), humanCard(other, null)];
     const crowded = { ...state, crowd: { cards } };
     const sides = (filter: MapFilter): string[] =>
       higherBeings(crowded, WORLD, filter).map(({ side }) => side);

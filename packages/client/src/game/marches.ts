@@ -52,6 +52,11 @@ function farArt(state: PlayerState, sortie: Sortie): string {
   return sortie.prey.startsWith("e:") ? predatorArt(2) : preyArt(sortie.kind);
 }
 
+function farSide(state: PlayerState, sortie: Sortie): CutSide {
+  const isHuman = sortie.type === "raid" && rivalFace(state, sortie.rival)?.human === true;
+  return isHuman ? "pvp" : "pve";
+}
+
 function marchOf(
   state: PlayerState,
   targetOf: TargetOf,
@@ -74,7 +79,7 @@ function marchOf(
     id: view.target,
     name,
     art: target === undefined ? farArt(state, sortie) : target.art,
-    side: target?.side ?? "pve",
+    side: target?.side ?? farSide(state, sortie),
     opens: target !== undefined,
     phase,
     auto: view.auto,

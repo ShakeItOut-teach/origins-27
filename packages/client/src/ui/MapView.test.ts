@@ -2,6 +2,8 @@ import { oceanRivals, playerCell } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { placeLine } from "../game/coords";
+import { dockTools, topTools } from "../game/mapTools";
+import { raid, sent, trip, troopPlayer } from "../game/sorties.fixture";
 import type * as UseFrame from "../game/useFrame";
 import { FRAME, map, state, stubShelf } from "./mapView.fixture";
 
@@ -82,6 +84,15 @@ describe("l'océan, vu d'en haut", () => {
     expect(line).toMatch(/^Abysses · <span>[^<]*m<\/span> · <span>\d+ [EO]<\/span> · <span>/);
   });
 
+  it("l'invité de la goutte dit à voix haute le temps écrit sous son nom", () => {
+    const html = map(false, { state: { ...sent(troopPlayer(), raid(0)), tier: 5 } });
+    const from = html.lastIndexOf("<button", html.indexOf('data-testid="map-guest"'));
+    const guest = html.slice(from, html.indexOf("</button>", from));
+    const time = /data-testid="map-trip-time">.*?<\/svg>([^<]+)</.exec(guest)?.[1] ?? "";
+    expect(time).toMatch(/\d/);
+    expect(/aria-label="([^"]+)"/.exec(guest)?.[1]).toContain(time);
+  });
+
   it("les lieux et les proies de la goutte vivent autour de votre cellule, tous là au départ", () => {
     const kinds = (html: string): number => count(html, /data-testid="cut-target-(place|prey)"/g);
     expect(kinds(map(true))).toBe(kinds(map(false)));
@@ -108,6 +119,27 @@ describe("l'océan, vu d'en haut", () => {
     const rival = button(html, "cut-target-rival");
     expect(rival).toMatch(/data-testid="cut-side-shape" data-side="(pve|pvp|ally)"/);
     expect(rival).not.toMatch(/data-icon="(wild|rival|ally)"/);
+  });
+
+  it("la place réservée compte chaque bouton affiché", () => {
+    const out = sent(troopPlayer(), trip(0));
+    const home = { ...out, sorties: [] };
+    for (const world of [true, false]) {
+      for (const [one, isOut] of [
+        [out, true],
+        [home, false],
+      ] as const) {
+        const html = map(world, { state: one });
+        const between = (from: string, to: string): string =>
+          html.slice(html.indexOf(`class="${from}"`), html.indexOf(to));
+        const buttons = (part: string): number => count(part, /<button/g);
+        const kept = world && !isOut ? 1 : 0;
+        expect(buttons(between("map-tools", 'class="map-dock"'))).toBe(topTools(one, world).length);
+        expect(buttons(html.slice(html.indexOf('class="map-dock"'))) + kept).toBe(
+          dockTools(one, world).length,
+        );
+      }
+    }
   });
 
   it("un être resté en point est un bouton nommé (F-11)", () => {

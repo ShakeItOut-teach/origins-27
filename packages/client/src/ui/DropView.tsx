@@ -2,13 +2,11 @@ import { ZONE_COUNT } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { useMemo, useRef } from "react";
 import type { CSSProperties } from "react";
-import { targetName } from "../game/cutTargets";
 import type { CutShow } from "../game/cutTargets";
-import { targetLine, targetVoice, tripLine } from "../game/cutText";
-import type { IconLine } from "../game/cutText";
 import type { CutTrip } from "../game/cutTrips";
 import { dropMarks, dropScene, dropSpots } from "../game/dropScene";
-import { fillText, translate } from "../game/text";
+import { targetFacts, guestFacts } from "../game/spotFacts";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { waterToken } from "../game/tokens";
 import { useFrame } from "../game/useFrame";
@@ -42,10 +40,7 @@ export function DropView(props: {
     [steady, show, lang, frame, tools, dock],
   );
   const home = { x: frame.width / 2, y: frame.height / 2 };
-  const guestLine = (id: string): IconLine | null => {
-    const trip = trips.find((entry) => entry.target === id);
-    return trip === undefined ? null : tripLine(trip, lang);
-  };
+  const tripTo = (id: string): CutTrip | undefined => trips.find((entry) => entry.target === id);
   const look = {
     "--cell": "1px",
     "--cut-field": `var(${waterToken(state.zone)})`,
@@ -59,9 +54,7 @@ export function DropView(props: {
           {scene.targets.map((target) => {
             const spot = spots.get(target.id);
             if (spot === undefined) return null;
-            const trip = trips.find((entry) => entry.target === target.id);
-            const name = targetName(target, lang);
-            const line = targetLine(target, trip, lang);
+            const facts = targetFacts(target, tripTo(target.id), lang);
             return (
               <MapSpot
                 key={target.id}
@@ -71,16 +64,13 @@ export function DropView(props: {
                 testId={`cut-target-${target.kind}`}
                 side={target.side}
                 art={target.art}
-                name={name}
-                voice={fillText(translate(lang, "cut.target"), {
-                  n: targetVoice(name, target, lang),
-                  s: line.voice,
-                })}
+                name={facts.name}
+                voice={facts.voice}
                 label={spot.isBare ? null : "below"}
                 level={null}
-                resting={target.restingMs > 0 && trip === undefined ? line.text : null}
+                resting={facts.resting}
                 timed
-                trip={trip === undefined ? null : line}
+                trip={facts.trip}
                 onOpen={() => {
                   onOpen({ type: "target", id: target.id });
                 }}
@@ -90,6 +80,7 @@ export function DropView(props: {
           {scene.guests.map((march) => {
             const spot = spots.get(march.id);
             if (spot === undefined) return null;
+            const facts = guestFacts(march, tripTo(march.id), lang);
             return (
               <MapSpot
                 key={march.id}
@@ -100,14 +91,14 @@ export function DropView(props: {
                 side={march.side}
                 art={march.art}
                 name={march.name}
-                voice={march.voice}
+                voice={facts.voice}
                 label={spot.isBare ? null : "below"}
                 level={null}
                 resting={null}
                 timed
-                trip={guestLine(march.id)}
+                trip={facts.trip}
                 onOpen={() => {
-                  onOpen(march.opens ? { type: "target", id: march.id } : { type: "marches" });
+                  onOpen(facts.open);
                 }}
               />
             );
@@ -119,7 +110,14 @@ export function DropView(props: {
             testId="map-home"
             onOpen={props.onHome}
           />
-          <MapTrips isTimed={() => false} trips={trips} lang={lang} home={home} placed={spots} />
+          <MapTrips
+            isTimed={() => false}
+
+            trips={trips}
+            lang={lang}
+            home={home}
+            placed={spots}
+          />
         </>
       )}
     </div>

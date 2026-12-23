@@ -286,7 +286,8 @@ function Ocean(props: OceanProps) {
           }}
         />
         <MapTrips
-          isTimed={(spot) => !touchable || (near.length === 0 && !inWindow(seen, spot))}
+          isTimed={(spot) => !touchable || !inWindow(seen, spot)}
+          room={{ camera: settled, frame, scene: touchable ? scene : { ...scene, solid: [] } }}
           trips={trips}
           lang={lang}
           home={home}

@@ -1,10 +1,8 @@
 import type { PlayerState } from "@o27/core";
-import { targetName } from "../game/cutTargets";
-import { targetLine, targetVoice, tripLine } from "../game/cutText";
 import type { CutTrip } from "../game/cutTrips";
 import { beingTarget } from "../game/mapBeings";
 import type { Stander } from "../game/oceanScene";
-import { fillText, translate } from "../game/text";
+import { guestFacts, targetFacts } from "../game/spotFacts";
 import type { Lang } from "../game/text";
 import { inWindow, seenWindow } from "../game/worldView";
 import type { Window, WorldCamera, WorldFrame } from "../game/worldView";
@@ -46,7 +44,7 @@ function OceanSpot(props: Props & { readonly stander: Stander }) {
   };
   if (item === null) {
     const { march } = guest;
-    const way = trip === undefined ? null : tripLine(trip, lang);
+    const facts = guestFacts(march, trip, lang);
     return (
       <MapSpot
         x={guest.x}
@@ -56,28 +54,23 @@ function OceanSpot(props: Props & { readonly stander: Stander }) {
         side={march.side}
         art={march.art}
         name={march.name}
-        voice={
-          way === null
-            ? march.voice
-            : fillText(translate(lang, "cut.target"), { n: march.name, s: way.voice })
-        }
+        voice={facts.voice}
         label={stander.label}
         away={away}
         fit={isNear ? "visit" : "free"}
         level={null}
         resting={null}
         timed={false}
-        trip={way}
+        trip={facts.trip}
         onOpen={() => {
-          onOpen(march.opens ? { type: "target", id: march.id } : { type: "marches" });
+          onOpen(facts.open);
         }}
         onSeen={seen}
       />
     );
   }
   const target = beingTarget(state, item);
-  const name = targetName(target, lang);
-  const line = targetLine(target, trip, lang);
+  const facts = targetFacts(target, trip, lang);
   return (
     <MapSpot
       x={item.x}
@@ -86,18 +79,15 @@ function OceanSpot(props: Props & { readonly stander: Stander }) {
       testId={`cut-target-${item.kind}`}
       side={item.side}
       art={target.art}
-      name={name}
-      voice={fillText(translate(lang, "cut.target"), {
-        n: targetVoice(name, target, lang),
-        s: line.voice,
-      })}
+      name={facts.name}
+      voice={facts.voice}
       label={stander.label}
       away={away}
       fit={isNear ? "near" : "free"}
       level={item.kind === "predator" ? item.predator.level + 1 : null}
-      resting={target.restingMs > 0 && trip === undefined ? line.text : null}
+      resting={facts.resting}
       timed={false}
-      trip={trip === undefined ? null : line}
+      trip={facts.trip}
       onOpen={() => {
         onOpen({ type: "target", id: item.id });
       }}

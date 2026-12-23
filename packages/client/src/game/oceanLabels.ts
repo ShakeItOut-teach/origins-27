@@ -131,7 +131,7 @@ function* turns(reach: number): Generator<number> {
   }
 }
 
-const isInside = (box: Box, frame: WorldFrame): boolean =>
+export const isInside = (box: Box, frame: WorldFrame): boolean =>
   box.x - box.width / 2 >= EDGE &&
   box.x + box.width / 2 <= frame.width - EDGE &&
   box.y - box.height / 2 >= EDGE &&

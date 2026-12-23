@@ -256,8 +256,8 @@
      son propre empilement : les couches `--layer-cut-*` ne comptent qu'à l'intérieur. */
   --layer-ocean: 6;
   --layer-menu: 8;
-  /* Dans l'océan, du fond vers le joueur : le chemin d'une sortie (ui/MapTrips.css), les cibles,
-     votre cellule, les marques avec le groupe et le minuteur d'une sortie, la ligne du bas, les
+  /* Dans l'océan, du fond vers le joueur : le chemin d'une sortie et son groupe (ui/MapTrips.css),
+     les cibles, votre cellule, les marques avec le minuteur d'une sortie, la ligne du bas, les
      outils, puis la légende ouverte. */
   --layer-cut-trip: 3;
   --layer-cut-target: 4;
