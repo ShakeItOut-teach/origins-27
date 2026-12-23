@@ -188,20 +188,26 @@ est vivante (au Centrosome, au plus 12 choses à la fois). Un morceau qui bouge 
 son lavis, mais pas son flou, et la cellule fille qui nage aussi : jamais une forme floutée qui
 bouge (G-54). À 24 px, ce flou fait un demi-point.
 
-**Le Centrosome, l'armée d'abord** (ADR 0163, sans texte depuis l'ADR 0131) : en tête, d'une ligne,
-toutes les cellules filles ensemble ; un total nul ne s'écrit pas. Dessous, une case par cellule
-fille, deux par ligne sur téléphone, sans cadre ni filet : sa silhouette de 32 px, combien on en a
-en grand, l'attaque (une pointe qui perce une membrane) et la défense (l'écu de la rubrique
-Défense) en signes de 20 px et en chiffres Plex Mono ; celles qui vont naître s'ajoutent (« +21 »).
-La case choisie est sur le fond levé, sa silhouette à l'accent. Son nom, la proie qu'elle frappe
-plus fort (son signe et la phrase), et pour le nombre écrit le temps de naître (une montre de poche),
-le prix et l'entretien se lisent dans la barre du bas, collée, avec le nombre à taper, « +1 », « Max » et
-« Naître × n » ; la barre monte au-dessus du clavier du téléphone. Les anciennes et les niveaux
-fermés se rangent sous deux boutons sans cadre : leurs étiquettes de niveau (G-06), et la couvée de
-trois cellules pour les unes, un petit cadenas gravé pour les autres. Ouvert, un niveau fermé
-montre ses silhouettes grises sur un fond levé cerclé de pointillés (G-07, G-12), chacune sous son
-cadenas, sans ce qu'elle vaut ; dessous, ce qui manque pour l'ouvrir. Un « ? » en tête dit ce que
-veut dire chaque signe montré, et le rôle de la cellule fille choisie.
+**Le Centrosome, la planche et le bassin** (ADR 0163) : en tête, d'une ligne, toutes les cellules
+filles ensemble (un total nul ne s'écrit pas) et, à droite, ce qu'elles mangent, qui suit le nombre
+réglé et passe au corail quand la production ne suit plus. Dessous, la planche : trois cases par
+ligne, sans cadre ni filet, chacune avec sa silhouette, combien on en a en grand et son nom ; celles
+qui vont naître s'ajoutent en vert au coin (« +21 »). La case choisie est sur le fond levé, son nom à
+l'accent. Puis des lignes calmes : les anciennes et les niveaux fermés, qui se déplient, la recherche
+militaire et l'amélioration. La planche défile et se fond dans le fond de la fiche sur 8 px, juste avant le
+bassin ; le bassin, lui, ne bouge pas. C'est un panneau fixe en bas, sur le
+fond levé : la silhouette choisie dans son rond d'eau, son attaque (une pointe qui perce une
+membrane) et sa défense (l'écu de la rubrique Défense), la proie qu'elle frappe plus fort, le nombre
+à taper, un curseur blanc, « Max n », le prix, le temps et « Naître × n ». Sa hauteur ne change pas
+d'une cellule à l'autre ni d'un état à l'autre ; clavier du téléphone ouvert, il se pose dessus, plus
+petit. Ouvert, un niveau fermé montre ses silhouettes grises sur un fond levé cerclé de pointillés
+(G-07, G-12), chacune sous son cadenas, sans ce qu'elle vaut ; dessous, ce qui manque pour l'ouvrir.
+Le « ? », à côté de la croix, dit ce que veut dire chaque signe montré, et le rôle du Centrosome et de
+la cellule fille choisie.
+
+**Le curseur d'un nombre** (`ui/TroopSlider.tsx`) : une piste de 4 px, pleine en blanc jusqu'au pouce,
+un pouce rond et blanc de 28 px (24 sur une ligne) dans une bande de 44 px au moins ; à côté, le même
+nombre se tape. Glisser vers le haut ou le bas fait défiler la page.
 
 Sur la coupe de l'océan (ADR 0143), un groupe en route montre au plus trois silhouettes, tête
 toujours à droite, sans cerne, sans rond dessous ni ombre : seules les sorties du joueur y sont
@@ -598,7 +604,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   l'en-tête, repère, bouton icône) ou 20 px (dans un texte, une pastille de ressource, une croix
   de fiche). Une gravure mesure 40 px (médaillon), 32, 24 ou
   20 px (fiche, liste, texte). Jamais entre deux. Une cellule fille : 32 px dans une fiche, 24 px
-  dans une liste, 20 px dans un texte (ADR 0107) ; dans une armée où combat un APEX, deux fois
+  dans une liste, 20 px dans un texte (ADR 0107) ; au Centrosome, 40 px sur une case, 56 px si
+  l'écran a au moins 800 px de haut, et dans le rond du panneau (88 px, 112 px sur ces écrans, 56 px
+  au-dessus du clavier) un peu moins des trois quarts du rond (ADR 0163) ; dans une armée où combat un APEX, deux fois
   moins : 16, 12 et 10 px (ADR 0116). L'APEX en unité prend les tailles d'une cellule fille. La
   gravure d'un organite sur la lame prend la taille de sa case de la grille (ADR 0134). Dans l'image
   d'un récit, sur son panneau sombre, une cellule fille prend 64 px (80 sur un écran large), le
@@ -687,7 +695,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   En attente : le libellé reste, un minuteur ou « … » le suit ; jamais une roue qui tourne. — _Gardien._
 
 - **G-13 — Jamais un bouton éteint muet.** Un bouton éteint dit, juste dessous, ce qui manque et où
-  le trouver (règle F-03). — _Gardien._
+  le trouver (règle F-03). Au Centrosome, c'est juste au-dessus, à la place du curseur : le bouton ne
+  change pas de place (propriétaire, 23/12/2026 : « Okay pardon, B pour qu'il ne bouge », ADR 0163). —
+  _Gardien._
 - **G-14 — Toujours un verbe sur un bouton de texte**, qui dit ce qui va se passer (« Naître »,
   « Ouvrir le coffre »). Jamais « OK », « Valider », « Cliquez ici ».
   Seule exception : le bouton de la fiche de l'objectif, à l'arrivée (`arrival.descend`), qui dit
