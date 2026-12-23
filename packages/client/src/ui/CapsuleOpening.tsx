@@ -4,7 +4,7 @@ import { heroLegend, summaryFacts } from "../game/heroFacts";
 import { summaryOf } from "../game/heroReveal";
 import type { Reveal } from "../game/heroReveal";
 import { capsuleImage, heroImage } from "../game/heroView";
-import { capsuleFact, revealFacts } from "../game/revealFacts";
+import { capsuleFact, revealLegend } from "../game/revealFacts";
 import { revealSaid } from "../game/revealWords";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -62,7 +62,7 @@ export function CapsuleOpening(props: {
     if (!shown) return [];
     if (steps.done || reveal === undefined)
       return heroLegend(lang, summaryFacts(lang, summaryOf(reveals)));
-    return heroLegend(lang, [head, ...(open ? revealFacts(lang, reveal) : [])]);
+    return open ? revealLegend(lang, head, reveal) : heroLegend(lang, [head]);
   }, [shown, lang, steps.done, open, reveal, reveals, head]);
   const over = steps.done || reveal === undefined;
   return (

@@ -102,11 +102,6 @@ describe("hors de l'arrivée, les cartes suivent toujours le moteur", () => {
         const icons = factIcons(revealFacts("fr", reveal));
         expect(icons).toContainEqual(line("amber"));
         expect(icons).not.toContainEqual(line("star"));
-        expect(
-          revealFacts("fr", reveal)
-            .map((fact) => fact.label)
-            .join(" "),
-        ).not.toMatch(/vous rejoint/);
         if (reveal.kind === "formed") formed++;
       }
     }

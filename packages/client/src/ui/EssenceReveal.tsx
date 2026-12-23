@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { essencePlaces } from "../game/essencePlaces";
 import { cellsFact } from "../game/heroFacts";
-import { heroGainFact } from "../game/revealFacts";
+import { heroGainFact, toFindFact } from "../game/revealFacts";
 import type { Reveal } from "../game/heroReveal";
 import { heroImage, heroName, rarityName, rarityOf } from "../game/heroView";
 import { lagOf } from "../game/revealTiming";
@@ -45,6 +45,7 @@ export function EssenceReveal({ reveal, lang }: { readonly reveal: Reveal; reado
         {gain !== undefined && <FactView fact={gain} />}
       </span>
       <span className="essence-hero">
+        {!reveal.known && <FactView fact={toFindFact(lang)} />}
         <strong>{heroName(lang, reveal.hero)}</strong>
         <span className="essence-rarity">{rarityName(lang, rarity)}</span>
       </span>

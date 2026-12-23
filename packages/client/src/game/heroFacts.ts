@@ -26,7 +26,17 @@ import { factIcons, legendOf, levelOf, line, percent, signed } from "./facts";
 import type { Fact, FactIcon, FactLine, LegendEntry, LegendWords } from "./facts";
 import type { ChestLoot } from "./chestLoot";
 import type { RevealSummary } from "./heroReveal";
-import { chancePercent, heroName, preyFor, rarityName, slotFits } from "./heroView";
+import {
+  cellsProgress,
+  chancePercent,
+  collectionCount,
+  collectionShelves,
+  heroName,
+  preyFor,
+  rarityName,
+  slotFits,
+  slotOf,
+} from "./heroView";
 import { STAT_WORDS, bonusFact } from "./statFacts";
 import { fillText, formatAway, formatCount, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
@@ -312,6 +322,26 @@ export function heroLegend(
   return legendOf(lang, [...factIcons(facts), ...extra], (key) => t(lang, key), HERO_WORDS);
 }
 
+export function cardFacts(lang: Lang, state: PlayerState, hero: HeroId): Fact[] {
+  const owned = state.heroes.owned[hero];
+  const slot = slotOf(state.heroes, hero);
+  const cells = cellsProgress(state.heroes, hero);
+  return [
+    ...(slot === null ? [] : [slotFact(lang, slot)]),
+    ...(owned === undefined ? [] : [levelFact(lang, owned.level)]),
+    ...(owned === undefined || cells.n > 0 ? [cellsFact(lang, cells.n, cells.of)] : []),
+  ];
+}
+
+export function collectionLegend(lang: Lang, state: PlayerState): LegendEntry[] {
+  const { found, all } = collectionCount(state.heroes);
+  const cards = collectionShelves(state.heroes).flatMap((shelf) =>
+    shelf.heroes.flatMap((hero) => cardFacts(lang, state, hero)),
+  );
+  const facts = [collectionFact(lang, found, all), ...cards];
+  return heroLegend(lang, facts, found < all ? [line("lock")] : []);
+}
+
 /** Ce que montre la page d'arrivée des héros (équipe, coffres, quêtes), pour sa légende. */
 export function homeLegend(lang: Lang, state: PlayerState, taken: ChestLoot | null): LegendEntry[] {
   const facts: Fact[] = [];
@@ -385,7 +415,7 @@ export function sheetLegend(
   if (owned === undefined) {
     const cells = state.heroes.cells[hero];
     facts.push(...chanceFacts(lang, hero), cellsFact(lang, cells, cells));
-    return heroLegend(lang, facts);
+    return heroLegend(lang, facts, [line("lock")]);
   }
   facts.push(levelFact(lang, owned.level, HEROES.maxLevel));
   for (const slot of HERO_SLOTS) {

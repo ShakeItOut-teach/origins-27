@@ -29,6 +29,16 @@ describe("le mot de la révélation (ADR 0166)", () => {
     expect(revealSaid("en", revealFor("mythic", "cells"))).toContain("5 essences for");
   });
 
+  it("des essences d'un héros déjà à vous le disent à voix haute", () => {
+    expect(revealSaid("fr", revealFor("mythic", "cells", { known: true }))).toBe(
+      "5 essences pour Mégalodon, déjà à vous\u00a0: 7 réunies sur 500.",
+    );
+    expect(revealSaid("en", revealFor("mythic", "cells", { known: true }))).toContain(
+      "already yours",
+    );
+    expect(revealSaid("fr", revealFor("mythic", "cells"))).not.toContain("déjà à vous");
+  });
+
   it("aucune phrase ne garde une accolade à remplir", () => {
     for (const lang of ["fr", "en"] as const)
       for (const rarity of HERO_RARITIES)

@@ -36,6 +36,22 @@ describe("un héros débloqué ne se confond pas avec des essences (ADR 0166)", 
     expect(sceneOf(revealFor("rare", "cells", { known: true }))).toContain("essence-drop is-known");
   });
 
+  it("un héros inconnu porte le cadenas près de son nom, un héros à vous non", () => {
+    const unknown = sceneOf(revealFor("rare", "cells"));
+    expect(unknown).toMatch(
+      /class="essence-hero"><span class="fact"[^>]*aria-label="Héros à découvrir".*?data-icon="lock".*?<strong>Ichtyosaure/,
+    );
+    expect(count(unknown, 'data-icon="lock"')).toBe(1);
+    expect(sceneOf(revealFor("rare", "cells", { known: true }))).not.toContain('data-icon="lock"');
+  });
+
+  it("des essences qui réunissent un héros disent combien le coffre en a donné", () => {
+    const html = sceneOf(revealFor("epic", "formed"));
+    expect(html).toContain("+5");
+    expect(html).toContain('aria-label="5 essences de Dunkleosteus"');
+    expect(count(html, "--loot-lag")).toBe(3);
+  });
+
   it("une étoile ou de l'ambre : une carte qui dit ce qu'elle apporte, et la petite fête", () => {
     const star = sceneOf(revealFor("epic", "star"));
     expect(star).toContain("Une étoile de plus");

@@ -14,6 +14,7 @@ import {
   chestsFact,
   chestsLabel,
   collectionFact,
+  collectionLegend,
   devourFact,
   guaranteedFacts,
   homeLegend,
@@ -162,6 +163,22 @@ describe("la légende des héros : chaque icône vue, une fois, rien d'avance (F
     const early = sheetLegend("fr", opened(0).state, hero, "hero", null).map((entry) => entry.id);
     expect(early).not.toContain("amber");
     expect(early).not.toContain("devour");
+  });
+
+  it("la légende nomme le cadenas tant qu'un héros manque, et plus ensuite", () => {
+    const { state } = opened(8);
+    const entire = Object.fromEntries(
+      HERO_IDS.map((id) => [id, { level: 1, stars: 0, absorbed: 0 }]),
+    );
+    const all = { ...state, heroes: { ...state.heroes, owned: entire } };
+    const missing = HERO_IDS.find((id) => state.heroes.owned[id] === undefined);
+    if (missing === undefined) throw new Error("un héros manquant attendu");
+    const locked = (entries: readonly { readonly id: string }[]): boolean =>
+      entries.some(({ id }) => id === "lock");
+    expect(locked(collectionLegend("fr", state))).toBe(true);
+    expect(locked(collectionLegend("fr", all))).toBe(false);
+    expect(locked(sheetLegend("fr", state, missing, "hero", null))).toBe(true);
+    expect(locked(sheetLegend("fr", all, missing, "hero", null))).toBe(false);
   });
 
   it("un héros de récolte : la légende dit la récolte dans l'océan", () => {

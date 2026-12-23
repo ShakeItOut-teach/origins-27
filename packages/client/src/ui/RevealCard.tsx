@@ -1,4 +1,4 @@
-import { heroGainFact } from "../game/revealFacts";
+import { heroGainFact, showsStars } from "../game/revealFacts";
 import type { Reveal } from "../game/heroReveal";
 import { heroName, rarityOf } from "../game/heroView";
 import { isUnlocked } from "../game/revealKind";
@@ -9,7 +9,7 @@ import { HeroPlate, HeroStars } from "./HeroPlate";
 
 export function RevealCard({ reveal, lang }: { readonly reveal: Reveal; readonly lang: Lang }) {
   const unlocked = isUnlocked(reveal);
-  const gain = heroGainFact(lang, reveal).at(-1);
+  const [gain] = heroGainFact(lang, reveal);
   return (
     <div
       className={`reveal-card rarity-${rarityOf(reveal.hero)}${unlocked ? " is-unlocked" : ""}`}
@@ -24,11 +24,8 @@ export function RevealCard({ reveal, lang }: { readonly reveal: Reveal; readonly
         </span>
         {!unlocked && (
           <span className="reveal-gain">
-            {reveal.amber > 0 && gain !== undefined ? (
-              <FactView fact={gain} />
-            ) : (
-              <HeroStars stars={reveal.stars} lang={lang} />
-            )}
+            {showsStars(reveal) && <HeroStars stars={reveal.stars} lang={lang} />}
+            {gain !== undefined && <FactView fact={gain} />}
           </span>
         )}
       </div>
