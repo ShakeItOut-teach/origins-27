@@ -57,6 +57,7 @@ export interface Commit {
 
 export interface Repository {
   readonly load: (playerId: string) => Promise<StoredPlayer | null>;
+  readonly loadMany: (playerIds: readonly string[]) => Promise<ReadonlyMap<string, StoredPlayer>>;
   readonly findOutcome: (playerId: string, orderId: string) => Promise<Outcome | null>;
   /**
    * Écrit l'état et l'ordre d'un seul coup. Renvoie `false`, sans rien écrire, si la

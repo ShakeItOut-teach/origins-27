@@ -108,7 +108,15 @@ export function setup() {
   const worlds = new Map<string, number>();
 
   db.table("saisons", () => ({ data: season, error: null }));
-  db.table("etats_joueur", (f) => ({ data: states.get(String(f.joueur)) ?? null, error: null }));
+  db.table("etats_joueur", ({ joueur }) => {
+    const wanted: readonly unknown[] = Array.isArray(joueur) ? joueur : [];
+    const many = [...states].filter(([id]) => wanted.includes(id));
+    const one = states.get(String(joueur)) ?? null;
+    return {
+      data: Array.isArray(joueur) ? many.map(([id, row]) => ({ joueur: id, ...row })) : one,
+      error: null,
+    };
+  });
   db.table("ordres", (f) => {
     const found = outcomes.get(`${String(f.joueur)}/${String(f.id)}`);
     return { data: found === undefined ? null : { resultat: found }, error: null };

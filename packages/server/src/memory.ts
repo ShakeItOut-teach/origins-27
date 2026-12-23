@@ -40,6 +40,8 @@ export function createMemoryRepository(): MemoryRepository {
     },
     nextSlot: () => Promise.resolve(slots++),
     load: (playerId) => Promise.resolve(players.get(playerId) ?? null),
+    loadMany: (ids) =>
+      Promise.resolve(new Map([...players].filter(([playerId]) => ids.includes(playerId)))),
     findOutcome: (playerId, orderId) =>
       Promise.resolve(outcomes.get(key(playerId, orderId)) ?? null),
     commit(change: Commit) {

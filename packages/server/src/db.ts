@@ -11,9 +11,10 @@ export interface DbResult {
   readonly error: unknown;
 }
 
-/** Une lecture de table, filtre après filtre, jusqu'à une seule ligne (ou aucune). */
-export interface DbQuery {
+/** Une lecture de table, filtre après filtre : attendue, ses lignes ; ou une seule (ou aucune). */
+export interface DbQuery extends PromiseLike<DbResult> {
   readonly eq: (column: string, value: unknown) => DbQuery;
+  readonly in: (column: string, values: readonly string[]) => DbQuery;
   readonly lte: (column: string, value: string) => DbQuery;
   readonly order: (column: string, options: { readonly ascending: boolean }) => DbQuery;
   readonly limit: (count: number) => DbQuery;

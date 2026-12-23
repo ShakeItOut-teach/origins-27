@@ -33,11 +33,15 @@ import type {
 } from "@o27/core";
 import type { BannerId, Order, TroopId } from "@o27/data";
 
+interface Stored {
+  readonly state: string;
+  readonly version: number;
+}
+
 /** Ce que la file lit des parties : la base des joueurs (`Repository` de service.ts). */
 interface PlayerStore {
-  readonly load: (
-    playerId: string,
-  ) => Promise<{ readonly state: string; readonly version: number } | null>;
+  readonly load: (playerId: string) => Promise<Stored | null>;
+  readonly loadMany: (playerIds: readonly string[]) => Promise<ReadonlyMap<string, Stored>>;
 }
 
 /** Une attaque de la file, arrivée (ou non) à l'heure du combat. */
@@ -158,13 +162,7 @@ interface Loaded {
   readonly version: number;
 }
 
-async function loadPlayer(
-  repo: PlayerStore,
-  playerId: string,
-  crowd?: Crowd,
-): Promise<Loaded | null> {
-  const stored = await repo.load(playerId);
-  if (stored === null) return null;
+function readPlayer(stored: Stored, crowd?: Crowd): Loaded {
   const state = deserializeState(stored.state);
   // Comme pour tout calcul du serveur : avec les autres humains de la saison.
   return { state: crowd === undefined ? state : withCrowd(state, crowd), version: stored.version };
@@ -179,17 +177,18 @@ async function settleOne(
 ): Promise<void> {
   for (let attempt = 0; attempt < SETTLE_ATTEMPTS; attempt += 1) {
     if (attempt > 0 && (await war.findAttack(row.id)) === null) return;
-    const attacker = await loadPlayer(repo, row.attacker, crowd);
-    const defender = await loadPlayer(repo, row.defender, crowd);
     const helperIds = (await war.escortsOf(row.id)).filter(
       (id) => id !== row.attacker && id !== row.defender,
     );
-    const helpers: { readonly id: string; readonly loaded: Loaded }[] = [];
-    for (const id of helperIds) {
-      const loaded = await loadPlayer(repo, id, crowd);
-      if (loaded !== null) helpers.push({ id, loaded });
-    }
-    if (attacker === null || defender === null) {
+    const stored = await repo.loadMany([row.attacker, row.defender, ...helperIds]);
+    const read = (id: string): readonly { readonly id: string; readonly loaded: Loaded }[] => {
+      const found = stored.get(id);
+      return found === undefined ? [] : [{ id, loaded: readPlayer(found, crowd) }];
+    };
+    const attacker = read(row.attacker)[0]?.loaded;
+    const defender = read(row.defender)[0]?.loaded;
+    const helpers = helperIds.flatMap(read);
+    if (attacker === undefined || defender === undefined) {
       // Un compte supprimé entre-temps : l'attaque est close, sans combat.
       await war.settle({ attack: row.id, writes: [], summary: null, battle: null });
       return;
@@ -282,9 +281,9 @@ export async function contextFor(
   if (slot === null) return { context: undefined, targetId: null };
   const owner = await war.ownerOf(slot);
   if (owner === null) return { context: undefined, targetId: null };
-  const opponent = await loadPlayer(repo, owner, state.crowd);
-  if (opponent === null) return { context: undefined, targetId: null };
-  return { context: { opponent: opponent.state }, targetId: owner };
+  const stored = await repo.load(owner);
+  if (stored === null) return { context: undefined, targetId: null };
+  return { context: { opponent: readPlayer(stored, state.crowd).state }, targetId: owner };
 }
 
 function raidRecords(state: PlayerState, playerId: string): readonly RaidRecord[] {

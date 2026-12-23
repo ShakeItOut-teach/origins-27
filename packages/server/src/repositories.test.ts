@@ -231,6 +231,33 @@ describe("les parties", () => {
     await expect(t.repo.load("a")).rejects.toThrow("etats_joueur");
   });
 
+  it("plusieurs parties lues d'un coup : une borne, chaque ligne vérifiée", async () => {
+    const t = setup();
+    const row = (joueur: unknown, n: number) => ({ joueur, etat: { n }, version: n });
+    t.db.table("etats_joueur", () => ({ data: [row("b", 2), row("a", 1)], error: null }));
+    expect([...(await t.repo.loadMany(["a", "b", "c"]))]).toEqual([
+      ["b", { state: '{"n":2}', version: 2 }],
+      ["a", { state: '{"n":1}', version: 1 }],
+    ]);
+    expect(t.db.calls).toEqual([
+      {
+        kind: "from",
+        name: "etats_joueur",
+        args: [
+          ["select", "joueur, etat, version"],
+          ["in", "joueur", ["a", "b", "c"]],
+          ["limit", 3],
+        ],
+      },
+    ]);
+    for (const data of [null, {}, [row(3, 1)], [{ joueur: "a", etat: {} }]]) {
+      t.db.table("etats_joueur", () => ({ data, error: null }));
+      await expect(t.repo.loadMany(["a"])).rejects.toThrow("etats_joueur");
+    }
+    t.db.table("etats_joueur", () => ({ data: null, error: { message: "panne" } }));
+    await expect(t.repo.loadMany(["a"])).rejects.toThrow("base");
+  });
+
   it("une place prise dans la goutte : un nombre, pour ce joueur, dans un monde de taille data", async () => {
     const t = setup();
     t.db.answer("prendre_place", () => "12");

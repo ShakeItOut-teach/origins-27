@@ -22,6 +22,7 @@ import { createMemoryRepository, createMemoryWar } from "./memory";
 import type { MemoryWar } from "./memory";
 import { handleOrder, handleState } from "./service";
 import type { ServerDeps } from "./service";
+import { settleDue } from "./war";
 
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 9 * DAY_MS + 12 * 3_600_000;
@@ -626,6 +627,41 @@ describe("une visite règle la file sans se bloquer (B-12, B-28, B-29, ADR 0161)
     await handleState({ ...deps, war: { ...war, settle } }, ALICE);
     expect(written).toEqual([[ALICE, BOB, CAROL]]);
     expect(war.attacks()[0]?.summary?.helpers).toBe(1);
+  });
+
+  it("un combat avec trois alliés en renfort lit toutes les parties en un seul appel", async () => {
+    const reads = async (allies: readonly string[]) => {
+      const { repo, war, time, deps, bob0 } = await world();
+      await accepted(deps, ALICE, 1, raidOn(bob0, 60));
+      await accepted(deps, CAROL, 2, help(war, bob0));
+      const state = (await repo.load(CAROL))?.state ?? "";
+      for (const playerId of allies) {
+        await repo.commit({ playerId, expectedVersion: 0, state, order: null });
+      }
+      time.now = lastFight(war) + 1000;
+      const rows = await war.dueAttacks(time.now, ALICE, 1);
+      const calls: (readonly string[])[] = [];
+      const watched: ServerDeps["repo"] = {
+        ...repo,
+        load: (one) => {
+          calls.push([one]);
+          return repo.load(one);
+        },
+        loadMany: (ids) => {
+          calls.push(ids);
+          return repo.loadMany(ids);
+        },
+      };
+      const escortsOf = () => Promise.resolve([CAROL, ...allies, "sans-partie"]);
+      await settleDue({ repo: watched, war: { ...war, escortsOf } }, ALICE, time.now);
+      expect(rows).toHaveLength(1);
+      expect(war.attacks()[0]?.summary?.helpers).toBe(1 + allies.length);
+      return calls;
+    };
+    expect(await reads([])).toEqual([[ALICE, BOB, CAROL, "sans-partie"]]);
+    expect(await reads(["joueur-dan", "joueur-eve"])).toEqual([
+      [ALICE, BOB, CAROL, "joueur-dan", "joueur-eve", "sans-partie"],
+    ]);
   });
 
   it("un combat déjà réglé par une autre visite ne se retente pas ; une version périmée, si", async () => {
