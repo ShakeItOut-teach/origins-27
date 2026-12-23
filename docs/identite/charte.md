@@ -145,7 +145,7 @@ fait (§ 7), jamais à l'interface.
 | Bande de l'attaque    | Une attaque annoncée (ADR 0102) : une rangée sous les pastilles, sur chaque écran. Panneau bordé d'un filet corail, l'icône d'alerte au trait en corail, « Une attaque approche », le temps qui reste en Plex Mono. Un toucher ouvre l'océan centré sur la cellule et sa fiche.                                                                                                                                                                                                                                                                       |
 | Focus                 | Au clavier, un contour de 2 px en accent (`--accent`), décalé de 2 px.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | Lame                  | Là où vit la cellule (ADR 0151) : une eau sombre (`--slide-water`), bordée d'un seul filet, sans verre ni grille. Dessus, le nom latin de l'espèce en italique, la zone en capitales serrées. Au milieu, la cellule dessinée par le jeu ; autour, les organites détourés. Dessous, sa légende : « Fig. 1. — Votre cellule, vue au microscope. · 10 µm ».                                                                                                                                                                                              |
-| Carte                 | La carte (ADR 0169) : la goutte de près, l'océan vu d'en haut, chaque zone une eau sombre de son palier (`--cut-water-*`). Les êtres sont des gravures dans l'anneau de leur couleur (§ 3) ; ce qui s'y lit est une étiquette (`--cut-pill`). Ni disque, ni couronne graduée, ni double filet.                                                                                                                                                                                                                                                        |
+| Carte                 | La carte (ADR 0169) : la goutte, puis l'océan vu d'en haut, chaque zone une eau sombre de son palier (`--cut-water-*`). Les êtres sont des gravures dans l'anneau de leur couleur (§ 3) ; ce qui s'y lit est une étiquette (`--cut-pill`). Ni disque, ni couronne graduée, ni double filet.                                                                                                                                                                                                                                                           |
 
 ## 7. Illustration : le monde gravé
 
@@ -164,7 +164,7 @@ suit les règles de dessin qui suivent. Elles ne touchent jamais l'interface (pa
 la planche noire autour des dessins est un reste de l'Atlas, écart compté jusqu'au lot qui refait
 chaque vue. Le coffre champignon reste la scène des coffres de récompense et du cadeau d'alliance
 (ADR 0139) : sa planche noire est un écart voulu, que la charte garde. La cellule vit sur la lame (§ 6, ADR 0151), la carte
-est la goutte ou l'océan vu d'en haut (§ 6, ADR 0169). Dans l'ordre où le code dessine :
+est la goutte, puis l'océan vu d'en haut (§ 6, ADR 0169). Dans l'ordre où le code dessine :
 
 1. **Le trait d'ombre** : la forme en encre, décalée de 2 px vers le bas à droite.
 2. **Le papier** : la forme remplie couleur papier, qui cache ce qui est derrière.
@@ -324,8 +324,10 @@ laboratoire posée sur l'eau (`--slide-gram`, `--slide-methylene`, `--slide-eosi
 lit (niveau, minuteur, « en file », le nom de l'organite visé) est une étiquette : une pilule sur
 `--panel`, au filet.
 
-**La carte** a deux vues (ADR 0169) : la goutte, de près, la cellule au centre ; l'océan vu d'en
-haut, chaque être à sa vraie case.
+**La carte** n'a qu'une vue à la fois (ADR 0169) : la goutte, la cellule au centre ; puis, l'océan
+ouvert, l'océan seul, vu d'en haut, chaque être à sa vraie case. Les lieux et les proies de la goutte
+y vivent autour de la cellule, à la place libre la plus proche de leur côté ; dézoomés, ils se
+fondent en elle.
 
 - Rien ne brille : pas de halo autour d'un lieu ou d'un être vivant. Un être est sa gravure, dans
   l'anneau de sa couleur (le monde, les autres joueurs, vos alliés, § 3), son nom et son niveau
@@ -600,7 +602,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   moins : 16, 12 et 10 px (ADR 0116). L'APEX en unité prend les tailles d'une cellule fille. La
   gravure d'un organite sur la lame prend la taille de sa case de la grille (ADR 0134). Sur la carte et
   dans ses fiches (ADR 0143, propriétaire, 21/12/2026, « 8. Ok », ADR 0152), une gravure prend
-  42 px dans l'anneau de 52 px d'une cible de l'océan, 38 px dans celui de 48 px de la goutte (ADR 0169), 52 px dans une ligne du
+  42 px dans l'anneau de 52 px d'une cible de l'océan, 38 px dans celui de 48 px de la goutte, 36 px dans celui de 44 px d'un lieu ou d'une proie de l'océan (ADR 0169), 52 px dans une ligne du
   tableau et 132 px en tête de fiche ; les boutons de zoom gardent l'icône au trait de 24 px d'un
   bouton icône. —
   _Machine, à construire._
@@ -775,7 +777,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-27 — Toujours la nuit, pour l'interface comme pour ce qui vit.** Pages, fiches, fenêtres,
   barres : la nuit et ses panneaux (`--night`, `--panel`, `--raised`), jamais de papier clair. La
   cellule : sur la lame, une eau sombre (`--slide-water`), sans grille ni verre clair (ADR 0151,
-  réponse du propriétaire). La carte : la goutte et l'océan, chaque zone une eau sombre de son
+  réponse du propriétaire). La carte : la goutte puis l'océan, chaque zone une eau sombre de son
   palier (`--cut-water-*`), ce qui s'y lit sur une étiquette (`--cut-pill`) (ADR 0169). — _Gardien._
 - **G-28 — Toujours la lumière d'en haut à gauche** : reflet couleur d'os à gauche, ombre portée en
   bas à droite, hachures du côté de l'ombre. — _Gardien._

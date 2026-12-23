@@ -84,13 +84,9 @@ export const enCut = {
   "cut.coordsExample": "12 E 40 N",
   "map.drop": "The drop around your cell",
   "map.ocean": "The ocean from above",
-  "map.toOcean": "See the ocean",
-  "map.toDrop": "See the drop, up close",
   "map.toMap": "Back to the map",
   "map.zoneOpens": "{z} · {d}",
   "map.ruler": "On the edge, coordinates, in cells from dry land",
-  "gesture.mapOcean": "Map: over to the ocean",
-  "gesture.mapDrop": "Map: back to the drop",
   "gesture.mapTable": "Map: table opened",
   "gesture.mapPickCell": "Map: a cell of water tapped",
 } as const;

@@ -102,7 +102,7 @@ function nearest<T extends { readonly x: number; readonly y: number }>(
     .map((entry) => entry.item);
 }
 
-const placeTarget = (state: PlayerState, place: Place): CutTarget => ({
+export const placeTarget = (state: PlayerState, place: Place): CutTarget => ({
   kind: "place",
   place,
   id: place.id,
@@ -112,7 +112,7 @@ const placeTarget = (state: PlayerState, place: Place): CutTarget => ({
   restingMs: restingMs(state, place.id),
 });
 
-const preyTarget = (state: PlayerState, prey: Prey): CutTarget => ({
+export const preyTarget = (state: PlayerState, prey: Prey): CutTarget => ({
   kind: "prey",
   prey,
   id: prey.id,

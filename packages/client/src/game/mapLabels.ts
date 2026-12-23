@@ -5,7 +5,7 @@ export const RING_PX = 52;
 export const HOME_PX = 64;
 const RING_GAP = 6;
 const LABEL_HIGH = 20;
-const AIMED_HIGH = 36;
+export const AIMED_HIGH = 36;
 const LABEL_GAP = 4;
 const LETTER_PX = 7.2;
 const LABEL_PAD = 14;
@@ -26,6 +26,15 @@ export interface StandingCrowd<T> {
   readonly isFree: (box: Box) => boolean;
 }
 
+export interface CrowdLook<T> {
+  readonly cell: number;
+  readonly home: { readonly x: number; readonly y: number };
+  readonly aimed: ReadonlySet<string>;
+  readonly nameOf: (item: T) => string;
+  readonly kept?: readonly Box[];
+  readonly high?: number;
+}
+
 interface Named {
   readonly id: string;
   readonly x: number;
@@ -39,7 +48,13 @@ const ringBox = (spot: Named, cell: number, size: number): Box => ({
   height: size,
 });
 
-function labelBox(spot: Named, cell: number, name: string, height: number, side: LabelSide): Box {
+export function labelBox(
+  spot: Named,
+  cell: number,
+  name: string,
+  height: number,
+  side: LabelSide,
+): Box {
   const far = RING_PX / 2 + height / 2 + LABEL_GAP;
   return {
     x: spot.x * cell,
@@ -51,26 +66,24 @@ function labelBox(spot: Named, cell: number, name: string, height: number, side:
 
 export function standOut<T extends Named>(
   items: readonly T[],
-  cell: number,
-  home: { readonly x: number; readonly y: number },
-  aimed: ReadonlySet<string>,
-  nameOf: (item: T) => string,
+  look: CrowdLook<T>,
 ): StandingCrowd<T> {
+  const { cell, home, aimed, nameOf, kept = [], high: restHigh = LABEL_HIGH } = look;
   const rings = new BoxSet();
   const labels = new BoxSet();
   rings.add(ringBox({ id: "", ...home }, cell, HOME_PX));
+  for (const box of kept) rings.add(box);
   const isFree = (box: Box): boolean => !rings.hits(box) && !labels.hits(box);
-  const freeSide = (item: T, high: number, sides = BELOW_FIRST): LabelSide | null => {
-    return sides.find((one) => isFree(labelBox(item, cell, nameOf(item), high, one))) ?? null;
-  };
+  const freeSide = (item: T, high: number): LabelSide | null =>
+    awayFrom(item).find((one) => isFree(labelBox(item, cell, nameOf(item), high, one))) ?? null;
+  const awayFrom = (item: T): readonly LabelSide[] => (item.y < home.y ? ABOVE_FIRST : BELOW_FIRST);
   const write = (item: T, high: number, side: LabelSide): void => {
     labels.add(labelBox(item, cell, nameOf(item), high, side));
   };
   const first = items.filter((item) => aimed.has(item.id));
   for (const item of first) rings.add(ringBox(item, cell, RING_PX));
   const led = first.map((item): Standing<T> => {
-    const away = item.y < home.y ? ABOVE_FIRST : BELOW_FIRST;
-    const label = freeSide(item, AIMED_HIGH, away) ?? away[0] ?? "below";
+    const label = freeSide(item, AIMED_HIGH) ?? awayFrom(item)[0] ?? "below";
     write(item, AIMED_HIGH, label);
     return { item, label };
   });
@@ -83,8 +96,8 @@ export function standOut<T extends Named>(
   const standing = [
     ...led,
     ...rest.map((item): Standing<T> => {
-      const label = freeSide(item, LABEL_HIGH);
-      if (label !== null) write(item, LABEL_HIGH, label);
+      const label = freeSide(item, restHigh);
+      if (label !== null) write(item, restHigh, label);
       return { item, label };
     }),
   ];

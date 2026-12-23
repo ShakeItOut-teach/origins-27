@@ -55,7 +55,7 @@ describe("les marches sur la carte", () => {
       [...map(state).matchAll(/data-testid="(cut-marches|auto-harvest|cut-you)"/g)].map(
         ([, id = ""]) => id,
       );
-    const rest = ["auto-harvest"];
+    const rest = ["cut-you", "auto-harvest"];
     expect(corner(troopPlayer())).toEqual(rest);
     expect(corner(sent(troopPlayer(), trip(0)))).toEqual(["cut-marches", ...rest]);
   });

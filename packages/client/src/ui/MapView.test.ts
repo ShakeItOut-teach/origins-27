@@ -17,7 +17,7 @@ const button = (html: string, testId: string): string => {
 };
 
 beforeEach(() => {
-  stubShelf(true);
+  stubShelf();
 });
 
 afterEach(() => {
@@ -33,8 +33,6 @@ describe("la goutte, de près", () => {
     expect(has(html, "cut-target-prey")).toBe(true);
     for (const later of [
       "map-ocean-view",
-      "map-to-ocean",
-      "map-to-drop",
       "zoom-in",
       "zoom-out",
       "coords-go-open",
@@ -46,15 +44,11 @@ describe("la goutte, de près", () => {
     }
   });
 
-  it("l'océan ouvert, un bouton y mène, et la goutte reste la même", () => {
-    stubShelf(false);
+  it("l'océan ouvert, elle disparaît, et rien n'y ramène", () => {
     const html = map(true);
-    expect(has(html, "map-drop-view")).toBe(true);
-    expect(html).toMatch(/aria-label="[^"]+"[^>]*data-testid="map-to-ocean"/);
-    expect(has(html, "zoom-in")).toBe(false);
-    expect(count(html, /data-testid="cut-target-/g)).toBe(
-      count(map(false), /data-testid="cut-target-/g),
-    );
+    for (const gone of ["map-drop-view", "map-home", "map-to-drop", "map-to-ocean"]) {
+      expect(has(html, gone), gone).toBe(false);
+    }
   });
 });
 
@@ -64,13 +58,13 @@ describe("l'océan, vu d'en haut", () => {
     for (const tool of [
       "map-ocean-view",
       "map-home-ocean",
-      "map-to-drop",
       "zoom-in",
       "zoom-out",
       "coords-go-open",
       "map-to-table",
       "cut-legend-open",
       "cut-you",
+      "auto-harvest",
       "map-line",
     ]) {
       expect(has(html, tool), tool).toBe(true);
@@ -78,6 +72,12 @@ describe("l'océan, vu d'en haut", () => {
     const { x, y } = playerCell(state);
     const home = html.slice(html.lastIndexOf("<button", html.indexOf('"map-home-ocean"')));
     expect(home.slice(0, 600)).toContain(`--x:${String(x)};--y:${String(y)}`);
+  });
+
+  it("les lieux et les proies de la goutte vivent autour de votre cellule, tous là au départ", () => {
+    const kinds = (html: string): number => count(html, /data-testid="cut-target-(place|prey)"/g);
+    expect(kinds(map(true))).toBe(kinds(map(false)));
+    expect(map(true)).not.toMatch(/data-testid="cut-target-(place|prey)"[^>]*data-away/);
   });
 
   it("chaque rival dressé est à sa vraie case, jamais poussé à côté", () => {

@@ -8,7 +8,7 @@ export const frTabs = {
   "tab.map": "Carte",
   "tab.evolve": "Évoluer",
   "tab.alliance": "Alliance",
-  "rub.chart": "La goutte",
+  "rub.chart": "La carte",
   "rub.events": "Événements",
   "rub.calendar": "Calendrier",
   "rub.cell": "Évolutions",

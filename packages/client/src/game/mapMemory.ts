@@ -7,10 +7,9 @@ export const MAP_MEMORY_KEY = "o27.carte.v1";
 export interface MapMemory {
   readonly zone: number | null;
   readonly world: boolean;
-  readonly far: boolean;
 }
 
-export const MAP_MEMORY_DEFAULT: MapMemory = { zone: null, world: false, far: false };
+export const MAP_MEMORY_DEFAULT: MapMemory = { zone: null, world: false };
 
 export function readMapMemory(shelf: Shelf | null): MapMemory {
   const raw = readJson(shelf, MAP_MEMORY_KEY);
@@ -19,7 +18,6 @@ export function readMapMemory(shelf: Shelf | null): MapMemory {
   return {
     zone: typeof zone === "number" && Number.isInteger(zone) && zone >= 0 ? zone : null,
     world: raw.world === true,
-    far: raw.far === true,
   };
 }
 

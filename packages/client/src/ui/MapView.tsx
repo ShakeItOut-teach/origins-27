@@ -1,4 +1,3 @@
-import { playerCell } from "@o27/core";
 import type { OceanCell, PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { memo, useCallback, useMemo, useRef, useState } from "react";
@@ -8,14 +7,13 @@ import { useKeptOpen } from "../game/keptOpen";
 import { SHOW_ALL } from "../game/mapFilter";
 import { focusMove, useFocusSpot } from "../game/mapFocus";
 import { rivalAtCell } from "../game/mapBeings";
-import { dropDockCount, dropToolCount } from "../game/mapTools";
+import { dockCount, toolCount } from "../game/mapTools";
 import { refocus } from "../game/refocus";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isOrderOpen } from "../game/unlock";
 import { useMapThread } from "../game/useMapThread";
 import type { MapThread } from "../game/useMapThread";
-import { SPAN } from "../game/worldView";
 import type { WorldCamera } from "../game/worldView";
 import { AutoHarvestWindow } from "./AutoHarvestWindow";
 import { CutMomentCard } from "./CutMomentCard";
@@ -51,7 +49,7 @@ function MapViewNow(props: Props) {
     [showPrey, showWorld, showPredators],
   );
   const thread = useMapThread(state.zone, showWorld, hidden);
-  const { far } = thread;
+  const { ocean } = thread;
   const [open, setOpen] = useKeptOpen<CutOpen>(!hidden);
   const [table, setTable] = useState(false);
   const [notice, setNotice] = useState(false);
@@ -61,9 +59,12 @@ function MapViewNow(props: Props) {
   const [sort, setSort] = useState<CutSort>("trip");
   const kept = useRef<WorldCamera | null>(null);
   const trips = cutTrips(state);
-  const shown = filter.marches || !far ? trips : [];
-  const goTo = (spot: OceanCell, span: number | null = null): void => {
-    setAim({ spot: { x: spot.x, y: spot.y }, span });
+  const shown = filter.marches || !ocean ? trips : [];
+  const goTo = (spot: OceanCell, close = false): void => {
+    setAim({ spot: { x: spot.x, y: spot.y }, close });
+  };
+  const toStart = (): void => {
+    setAim({ spot: null, close: true });
   };
   const focus = useRef<(spot: OceanCell, marked: boolean) => void>(() => undefined);
   focus.current = (spot, marked) => {
@@ -71,8 +72,8 @@ function MapViewNow(props: Props) {
     const move = focusMove(marked, found, showWorld);
     if (move === null || !showWorld) return;
     setTable(false);
-    thread.setFar(true);
-    goTo(spot, SPAN.start);
+    if (move.kind === "center") toStart();
+    else goTo(spot, true);
     if (move.kind === "open") setOpen({ type: "target", id: move.id });
     if (move.kind === "mark") setMark(spot);
   };
@@ -91,7 +92,7 @@ function MapViewNow(props: Props) {
       <section
         className="map-view"
         data-testid="map"
-        aria-label={translate(lang, far ? "map.ocean" : "map.drop")}
+        aria-label={translate(lang, ocean ? "map.ocean" : "map.drop")}
         hidden={hidden}
       >
         {table ? (
@@ -111,7 +112,7 @@ function MapViewNow(props: Props) {
           )
         ) : (
           <>
-            {far ? (
+            {ocean ? (
               <OceanView
                 state={state}
                 lang={lang}
@@ -124,9 +125,9 @@ function MapViewNow(props: Props) {
                 moving={isOrderOpen("moveCell", state.tier)}
                 onOpen={setOpen}
                 onPick={pick}
-                onDrop={() => {
-                  thread.setFar(false);
-                }}
+                tools={toolCount(state, true)}
+                dock={dockCount(state, true)}
+                onHome={props.onHome}
               />
             ) : (
               <DropView
@@ -134,8 +135,8 @@ function MapViewNow(props: Props) {
                 lang={lang}
                 show={show}
                 trips={trips}
-                tools={dropToolCount(state, showWorld)}
-                dock={dropDockCount(state)}
+                tools={toolCount(state, false)}
+                dock={dockCount(state, false)}
                 onOpen={setOpen}
                 onHome={props.onHome}
               />
@@ -143,14 +144,8 @@ function MapViewNow(props: Props) {
             <MapTools
               state={state}
               lang={lang}
-              world={showWorld}
-              far={far}
+              world={ocean}
               filter={filter}
-              onFar={(next) => {
-                noteGesture(next ? "mapOcean" : "mapDrop");
-                setAim(null);
-                thread.setFar(next);
-              }}
               onTable={() => {
                 noteGesture("mapTable");
                 setAim(null);
@@ -162,7 +157,7 @@ function MapViewNow(props: Props) {
                 goTo(spot);
               }}
               onYou={() => {
-                goTo(playerCell(state));
+                toStart();
               }}
               onOpen={setOpen}
               onOrder={props.onOrder}
@@ -182,7 +177,7 @@ function MapViewNow(props: Props) {
         onMoved={(cell) => {
           setOpen(null);
           setMark(null);
-          goTo(cell, SPAN.start);
+          goTo(cell, true);
         }}
         onNoticeClose={() => {
           setNotice(false);
@@ -215,7 +210,6 @@ export function MapOverlays(
           moment={moment}
           onClose={() => {
             thread.endMoment();
-            thread.setFar(true);
           }}
           onHome={() => {
             thread.endMoment();

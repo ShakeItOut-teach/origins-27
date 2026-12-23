@@ -101,10 +101,9 @@ const overlays = (more: Partial<ComponentProps<typeof MapOverlays>> = {}): strin
     createElement(MapOverlays, {
       ...mapProps(true),
       thread: {
-        far: true,
+        ocean: true,
         moment: { type: "ocean" },
         endMoment: () => undefined,
-        setFar: () => undefined,
       },
       open: null,
       notice: false,
@@ -119,7 +118,7 @@ const tabsLayer = layerOf(["tabbar"]) ?? Number.NaN;
 
 describe("une fiche ouverte depuis la Carte passe devant les onglets", () => {
   it("la carte reste sous les onglets : on change d'onglet de partout", () => {
-    expect(pageLayer(map(true), "map-home")).toBeLessThan(tabsLayer);
+    expect(pageLayer(map(true), "map-home-ocean")).toBeLessThan(tabsLayer);
   });
 
   it("la fiche d'un rival, son bouton d'envoi et le voile qui la ferme sont devant", () => {

@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { open, sleep } = require("../video/navigateur.cjs");
 const { openTrial, tierProblems } = require("./partie.cjs");
+const { openTool } = require("./gestes.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] ?? null;
@@ -32,19 +33,25 @@ const SCENES = [
     ],
   },
   {
-    name: "goutte-ocean-ouvert",
+    name: "autour-de-la-cellule",
     tier: 12,
     zone: 2,
     cases: [
       { name: "lieu", trigger: target("place"), sheet: "place-sheet" },
       { name: "proie", trigger: target("prey"), sheet: "prey-sheet" },
+      {
+        name: "recolte-auto-ocean",
+        trigger: '[data-testid="auto-harvest"]',
+        sheet: "auto-harvest-notice",
+        toggles: true,
+      },
     ],
   },
   {
     name: "ocean",
     tier: 12,
     zone: 0,
-    far: true,
+    mark: true,
     cases: [
       { name: "gisement", trigger: target("deposit"), sheet: "deposit-sheet" },
       { name: "predateur", trigger: target("predator"), sheet: "prey-sheet" },
@@ -139,16 +146,15 @@ async function start(page, scene) {
       "o27.carte.v1": JSON.stringify({
         zone: scene.zone,
         world: scene.tier >= 6 && scene.moment !== true,
-        far: scene.far === true,
       }),
     },
   });
   await toMap(page);
   if (scene.table === true) {
-    await page.tap('[data-testid="map-to-table"]');
+    await openTool(page, "map-to-table");
     await sleep(600);
   }
-  if (scene.far === true) await markCell(page);
+  if (scene.mark === true) await markCell(page);
   return tierProblems(page, scene.tier);
 }
 
@@ -173,7 +179,7 @@ async function markCell(page) {
     throw new Error("la ligne du bas ne dit pas sa case");
   await page.tap('[data-testid="zoom-out"]');
   await sleep(400);
-  await page.tap('[data-testid="coords-go-open"]');
+  await openTool(page, "coords-go-open");
   await sleep(300);
   await page.evaluate(`(() => {
     const input = document.querySelector('[data-testid="coords-go-input"]');

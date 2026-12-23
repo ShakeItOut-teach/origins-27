@@ -88,13 +88,9 @@ export const frCut = {
   "cut.coordsExample": "12 E 40 N",
   "map.drop": "La goutte autour de votre cellule",
   "map.ocean": "L’océan vu d’en haut",
-  "map.toOcean": "Voir l’océan",
-  "map.toDrop": "Voir la goutte, de près",
   "map.toMap": "Revenir à la carte",
   "map.zoneOpens": "{z} · {d}",
   "map.ruler": "Au bord, les coordonnées, en cases depuis la terre ferme",
-  "gesture.mapOcean": "Carte\u00A0: passer à l’océan",
-  "gesture.mapDrop": "Carte\u00A0: revenir à la goutte",
   "gesture.mapTable": "Carte\u00A0: le tableau ouvert",
   "gesture.mapPickCell": "Carte\u00A0: une case touchée sur l’eau",
 } as const;

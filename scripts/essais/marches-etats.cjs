@@ -7,6 +7,7 @@ const {
   layout,
   openArmy,
   openMap,
+  openTool,
   reveal,
 } = require("./gestes.cjs");
 const { shooter, textOf, touch } = require("./gestes.cjs");
@@ -131,10 +132,7 @@ async function taming(page, width, say, { base, out }) {
   await touch(page, byId("cut-target-predator"));
   await touch(page, byId("prey-tame"));
   await touch(page, byId("cut-you"));
-  await page.evaluate(`document.querySelector('${byId("map-home")}')
-    ?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))`);
-  await sleep(500);
-  await touch(page, byId("cut-menu-table"));
+  await openTool(page, "map-to-table");
   await touch(page, byId("cut-row-predator"), 1);
   if ((await page.evaluate(textOf("tame-status"))) === null)
     say("l'apprivoisement n'est pas refusé");

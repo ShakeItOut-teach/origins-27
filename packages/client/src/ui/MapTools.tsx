@@ -17,9 +17,7 @@ interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly world: boolean;
-  readonly far: boolean;
   readonly filter: MapFilter;
-  readonly onFar: (far: boolean) => void;
   readonly onTable: () => void;
   readonly onFilter: (filter: MapFilter) => void;
   readonly onGoTo: (spot: OceanCell) => void;
@@ -50,7 +48,6 @@ function RoundTool(props: {
 }
 
 export function MapTools(props: Props) {
-  const { far } = props;
   return (
     <>
       <div className="map-tools">
@@ -59,7 +56,7 @@ export function MapTools(props: Props) {
           lang={props.lang}
           tier={props.state.tier}
           view="cut"
-          world={far}
+          world={props.world}
           inAlliance={props.state.alliance !== null}
           filter={props.filter}
           onFilter={props.onFilter}
@@ -71,33 +68,11 @@ export function MapTools(props: Props) {
 }
 
 function ViewTools(props: Props) {
-  const { state, lang, world, far } = props;
+  const { state, lang, world } = props;
   const t = translate.bind(null, lang);
   return (
     <>
-      {world &&
-        (far ? (
-          <RoundTool
-            testId="map-to-drop"
-            label={t("map.toDrop")}
-            icon="drop"
-            go
-            onPress={() => {
-              props.onFar(false);
-            }}
-          />
-        ) : (
-          <RoundTool
-            testId="map-to-ocean"
-            label={t("map.toOcean")}
-            icon="ocean"
-            go
-            onPress={() => {
-              props.onFar(true);
-            }}
-          />
-        ))}
-      {far && isOrderOpen("migrate", state.tier) && (
+      {world && isOrderOpen("migrate", state.tier) && (
         <RoundTool
           testId="cut-rise"
           label={t("action.migrate")}
@@ -108,7 +83,7 @@ function ViewTools(props: Props) {
           }}
         />
       )}
-      {far && <CutGoTo lang={lang} onGo={props.onGoTo} />}
+      {world && <CutGoTo lang={lang} onGo={props.onGoTo} />}
       {isVisible("hunt", state.tier) && (
         <RoundTool
           testId="map-to-table"
@@ -122,7 +97,7 @@ function ViewTools(props: Props) {
 }
 
 function Dock(props: Props) {
-  const { state, lang, far } = props;
+  const { state, lang, world } = props;
   return (
     <div className="map-dock">
       <CutMarchesButton
@@ -132,7 +107,7 @@ function Dock(props: Props) {
           props.onOpen({ type: "marches" });
         }}
       />
-      {far && (
+      {world && (
         <RoundTool
           testId="cut-you"
           label={translate(lang, "cut.toYou")}
@@ -140,7 +115,7 @@ function Dock(props: Props) {
           onPress={props.onYou}
         />
       )}
-      {!far && isVisible("autoHarvest", state.tier) && (
+      {isVisible("autoHarvest", state.tier) && (
         <AutoHarvestButton
           lang={lang}
           on={state.autoHarvest}

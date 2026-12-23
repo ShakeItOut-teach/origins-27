@@ -8,10 +8,20 @@ import {
   seasonDay,
   seenOrganisms,
 } from "@o27/core";
-import type { Deposit, PlayerState, Predator, Rival } from "@o27/core";
-import { depositTarget, predatorTarget, rivalTarget, sideOf } from "./cutTargets";
+import type { Deposit, Place, PlayerState, Predator, Prey, Rival } from "@o27/core";
+import {
+  depositTarget,
+  placeTarget,
+  predatorKeys,
+  predatorTarget,
+  preyTarget,
+  rivalTarget,
+  sideOf,
+} from "./cutTargets";
 import type { CutShow, CutSide, CutTarget } from "./cutTargets";
 import type { MapFilter } from "./mapFilter";
+import { translate } from "./text";
+import type { Lang } from "./text";
 
 interface At {
   readonly id: string;
@@ -25,6 +35,12 @@ export type Being = At &
     | { readonly kind: "rival"; readonly rival: Rival }
     | { readonly kind: "deposit"; readonly deposit: Deposit }
     | { readonly kind: "predator"; readonly predator: Predator }
+  );
+
+export type NearBeing = At &
+  (
+    | { readonly kind: "place"; readonly place: Place }
+    | { readonly kind: "prey"; readonly prey: Prey }
   );
 
 export interface FarBeing {
@@ -83,7 +99,7 @@ export function higherBeings(state: PlayerState, show: CutShow, filter: MapFilte
   return found;
 }
 
-export function beingTarget(state: PlayerState, being: Being): CutTarget {
+export function beingTarget(state: PlayerState, being: Being | NearBeing): CutTarget {
   switch (being.kind) {
     case "rival":
       return rivalTarget(state, being.rival);
@@ -91,6 +107,25 @@ export function beingTarget(state: PlayerState, being: Being): CutTarget {
       return depositTarget(state, being.deposit);
     case "predator":
       return predatorTarget(state, being.predator);
+    case "place":
+      return placeTarget(state, being.place);
+    case "prey":
+      return preyTarget(state, being.prey);
+  }
+}
+
+export function beingName(being: Being | NearBeing, lang: Lang): string {
+  switch (being.kind) {
+    case "rival":
+      return being.rival.name;
+    case "deposit":
+      return translate(lang, `deposit.${being.deposit.kind}.name`);
+    case "predator":
+      return translate(lang, predatorKeys(being.predator.level).name);
+    case "place":
+      return translate(lang, `place.${being.place.kind}.name`);
+    case "prey":
+      return translate(lang, `prey.${being.prey.kind}.name`);
   }
 }
 

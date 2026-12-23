@@ -236,13 +236,21 @@ describe("la carte ouverte en tableau : les tutos de la carte y gardent leur ann
     expect(MARK_SELECTORS.cutBack).toContain('data-testid="cut-table-back"');
   });
 
-  it("ce qui n'est que dans une des deux vues passe par le bouton qui y mène", () => {
+  it("une cible hors de l'écran ne porte jamais l'anneau : il mène à « ma cellule », ou au tableau", () => {
     const via = (id: string): readonly string[] => {
       const steps = TUTORIALS.find((one) => one.id === id)?.steps ?? [];
       return steps.flatMap((step) => ("touch" in step ? (step.via ?? []) : []));
     };
-    expect(via("Migrate")).toContain("worldOpen");
-    expect(MARK_SELECTORS.worldOpen).toContain('data-testid="map-to-ocean"');
-    expect(MARK_SELECTORS.dropOpen).toContain('data-testid="map-to-drop"');
+    for (const kind of ["place", "prey", "deposit", "predator"] as const) {
+      expect(MARK_SELECTORS[kind], kind).toContain(":not([data-away])");
+    }
+    for (const id of ["Expedition", "Hunt"]) expect(via(id), id).toContain("mapHome");
+    for (const id of ["Deposit", "Predator"]) {
+      expect(via(id), id).toEqual(expect.arrayContaining(["mapTable", "worldOpen"]));
+    }
+    expect(via("AutoHarvest")).toContain("cutBack");
+    expect(MARK_SELECTORS.mapHome).toContain('data-testid="cut-you"');
+    expect(MARK_SELECTORS.mapTable).toContain('data-testid="map-to-table"');
+    expect(MARK_SELECTORS.worldOpen).toContain('data-testid="cut-legend-open"');
   });
 });

@@ -38,12 +38,12 @@ export function OceanSpots(props: Props) {
 
 function OceanSpot(props: Props & { readonly stander: Stander }) {
   const { state, lang, stander, onOpen, act } = props;
-  const { item, guest } = stander;
+  const { item, guest, isNear = false } = stander;
   const at = item ?? guest;
   const trip = props.trips.find((entry) => entry.target === at.id);
-  const inner = seenWindow(props.camera, props.frame, INSIDE);
+  const away = !inWindow(seenWindow(props.camera, props.frame, INSIDE), at);
   const seen = (): void => {
-    if (!inWindow(inner, at)) props.onSeen({ x: at.x, y: at.y });
+    if (away) props.onSeen({ x: at.x, y: at.y });
   };
   if (item === null) {
     const { march } = guest;
@@ -63,6 +63,8 @@ function OceanSpot(props: Props & { readonly stander: Stander }) {
             : fillText(translate(lang, "cut.target"), { n: march.name, s: way.voice })
         }
         label={stander.label}
+        away={away}
+        fit={isNear ? "visit" : "free"}
         level={null}
         resting={null}
         timed={false}
@@ -91,6 +93,8 @@ function OceanSpot(props: Props & { readonly stander: Stander }) {
         s: line.voice,
       })}
       label={stander.label}
+      away={away}
+      fit={isNear ? "near" : "free"}
       level={item.kind === "predator" ? item.predator.level + 1 : null}
       resting={target.restingMs > 0 && trip === undefined ? line.text : null}
       timed={false}

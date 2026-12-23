@@ -1,4 +1,4 @@
-# ADR 0169 — La carte retrouvée : la goutte de près, l'océan vu d'en haut
+# ADR 0169 — La carte retrouvée : la goutte, puis l'océan vu d'en haut
 
 Date : 2026-12-23 · État : proposé (branche `carte-retrouvee`), attend que le propriétaire voie les
 images. Remplace, dans l'ADR 0143, les points 1, 2, 7 (la carte du seuil), 8 (le menu), 10, 11, 16
@@ -12,6 +12,13 @@ Le 23/12/2026, mot pour mot :
 > « La carte du monde est non praticable. Garde l'ancienne façon de fonctionner, là je ne m'y
 > retrouve pas »
 
+Le même jour, devant les images d'une première version qui gardait la goutte et l'océan avec un bouton
+pour passer de l'une à l'autre :
+
+> « On est d'accord que la goutte disparaît une fois l'océan s'ouvre ? »
+
+Il l'avait déjà dit (ADR 0143) : « la goutte devient l'océan quand celui ci s'ouvre au joueur ».
+
 Ce qui n'est pas entre guillemets n'est pas de lui.
 
 ## La cause
@@ -23,15 +30,14 @@ Le tableau et le déménagement se cachaient derrière un appui long.
 
 ## Décision
 
-1. **Deux vues, un bouton pour passer de l'une à l'autre.** La goutte, de près : la cellule au
-   centre, les lieux et les proies autour, du côté et à la distance que donne le moteur. L'océan,
-   vu d'en haut, une fois ouvert : chaque rival, gisement et prédateur à **sa vraie case**. Avant le
-   palier de l'océan, ni l'océan ni son bouton n'existent (F-03). La dernière vue est retenue sur
-   l'appareil (`o27.carte.v1`, F-19).
+1. **Une seule vue à la fois.** Avant l'océan, la goutte : la cellule au centre, les lieux et les
+   proies autour, du côté et à la distance que donne le moteur. L'océan ouvert, l'océan seul, vu d'en
+   haut : chaque rival, gisement et prédateur à **sa vraie case**. La goutte ne revient plus : ni
+   bouton, ni vue retenue. Avant le palier de l'océan, rien de lui n'existe à l'écran (F-03). La carte
+   « La goutte devient l'océan » s'ouvre par-dessus la goutte ; la fermer montre l'océan.
 2. **Les gestes d'avant.** Un doigt glisse dans tous les sens, deux doigts ou la molette grossissent
-   autour du point tenu, + et − font pareil, un bouton ramène à sa cellule, en se rapprochant s'il
-   le faut pour qu'elle soit au milieu. Toucher un être ouvre
-   sa fiche. Toucher sa cellule dans l'océan ramène à la goutte ; dans la goutte, à la lame.
+   autour du point tenu, + et − font pareil, « ma cellule » ramène à la vue de départ. Toucher un
+   être ouvre sa fiche. Toucher sa cellule mène à la lame.
 3. **On se repère.** Une grille discrète, les coordonnées au bord haut et au bord gauche, les
    cercles des zones avec leur nom et leur profondeur, ou le jour où elles s'ouvrent. Une ligne en
    bas dit la zone, la profondeur et la case de sa cellule. Un nom de zone ou d'eaux riches ne
@@ -43,9 +49,8 @@ Le tableau et le déménagement se cachaient derrière un appui long.
    est point, et la ligne du bas le dit. La forme du point dit le camp (G-57).
 5. **Une sortie se voit toujours.** Un pointillé part de la cellule, le groupe avance dessus, le
    temps restant est écrit sous le nom de la cible (sur le trajet, vu de loin). Une cible absente
-   de la vue y entre le temps de la sortie : un rival attaqué avant l'ouverture de l'océan dans la
-   goutte, le Léviathan à sa case dans l'océan, un lieu ou une proie de la goutte près de la
-   cellule dans l'océan (`game/mapTrips.ts`).
+   de la vue y entre le temps de la sortie : un rival attaqué avant l'ouverture de l'océan, dans la
+   goutte puis près de la cellule ; le Léviathan, à sa case (`game/mapTrips.ts`).
 6. **Aucun geste caché.** Le menu par appui long disparaît, sur la cellule comme sur l'eau. Le
    tableau a son bouton. Pour déménager, on touche une case libre ou on l'écrit dans « Aller à »,
    puis « Se déplacer ici ». La remontée a son bouton dans l'océan ; la carte du seuil disparaît.
@@ -55,12 +60,42 @@ Le tableau et le déménagement se cachaient derrière un appui long.
 8. **Le reste de l'ADR 0143 ne change pas** : les fiches, la prévision, les trois couleurs, les
    icônes et leur « ? », les calques, les événements de zone hors de la carte.
 
+## Les lieux et les proies, une fois l'océan ouvert
+
+Le moteur garde les six lieux et les trois proies après l'ouverture, et entre le palier 6 et le
+palier 7 les proies sont la seule chasse. Ils vivent donc autour de la cellule, dans l'océan. Mais
+le moteur ne leur donne qu'un côté et une distance (proche, moyenne, lointaine), pas une case.
+
+- **Un être qui a une vraie case la garde.** Lieux et proies prennent la place libre la plus proche
+  de leur côté et de leur distance (`game/nearSpots.ts`), sans toucher un anneau, un nom, un point,
+  une coordonnée ni un bouton. Deux d'entre eux échangent leur place si cela remet le côté et l'ordre.
+- **Serrés, c'est l'autre qui cède.** Quand la place manque, un rival perd son nom, puis son anneau,
+  et reste un point à sa case, qui se touche. Si rien ne suffit (un écran de 320 px), le lieu ou la
+  proie perd son nom, jamais sa place.
+- **La vue de départ est réglée pour eux** (`game/nearCamera.ts`) : une case y fait environ 26
+  points d'écran, soit 14 cases de large sur un petit téléphone au lieu de 20. Elle se décale d'au
+  plus 56 points et change un peu de grossissement pour qu'aucun nom ne passe sous un bouton.
+- **Dézoomés, ils se fondent dans la cellule.** Un point dirait une case qu'ils n'ont pas. « Ma
+  cellule » les ramène. Une sortie en cours vers l'un d'eux reste dessinée.
+- **Visés, leur étiquette dit le temps à la place du nom**, qui reste dit à voix haute : elle garde
+  ainsi sa taille et ne touche rien.
+
+Ce qui reste imparfait, mesuré sur 42 places de joueur à trois moments de la saison : sur un écran de
+412 px, un lieu est en moyenne à 20 ou 45 degrés de son côté ; sur 375 px, à 35 ou 60. Une paire sur
+dix n'est pas dans l'ordre des distances. La fiche et le tableau disent le vrai temps de trajet.
+
+Les tutos, la récolte automatique et les objectifs mènent toujours à une cible visible : une cible
+hors de l'écran ne reçoit plus l'anneau du tuto (`data-away`), qui passe alors à « ma cellule » pour
+un lieu ou une proie, au tableau pour un gisement ou un prédateur. La récolte automatique a son
+bouton dans l'océan aussi. Les textes qui disaient « dans la goutte » disent « sur la carte ».
+
 ## Dessiner sans fatiguer le téléphone (F-16)
 
 L'eau, la grille, les cercles et les points sont peints sur une toile ; les coordonnées sur une
 seconde, devant les êtres. Les êtres qu'on touche sont des boutons posés sur une couche que la caméra
 déplace d'un bloc. Rien n'est peint quand rien ne bouge. La liste des êtres n'est refaite qu'à la
-minute, ou quand la case, la zone ou les calques changent (`game/useSteady.ts`). Seuls les êtres de
+minute, ou quand la case, la zone ou les calques changent (`game/useSteady.ts`), et la place des
+lieux et des proies avec elle. Seuls les êtres de
 l'écran et de ses abords ont un bouton et une cible calculée. PixiJS ne revient pas : la carte
 reste chargée à la demande.
 
@@ -69,6 +104,8 @@ reste chargée à la demande.
 - **Remettre l'ancien code tel quel** : il dessinait en PixiJS et portait l'Atlas crème et doré, que
   le propriétaire refuse de mélanger au style d'aujourd'hui.
 - **Garder la coupe à côté** : trois vues pour un seul océan, et celle où il ne se retrouve pas.
+- **Un bouton entre la goutte et l'océan** : c'était la première version, le propriétaire l'a refusée.
+- **Donner une case aux lieux et aux proies** : ce serait une règle de jeu, elle appartient au moteur.
 - **Regrouper les êtres serrés en une pastille chiffrée**, comme la coupe dézoomée : on ne sait plus
   où est chacun.
 
@@ -80,8 +117,8 @@ reste chargée à la demande.
 `game/cutMemory.ts`, `game/cutMenu.ts`, `game/cutScene.ts`, `game/cutSeeThrough.ts`,
 `game/cutZoom.ts`, `game/useCut.ts`, `game/useCutCamera.ts`, `game/useCutView.ts`,
 `game/useWaterHold.ts`, leurs styles, leurs textes et leurs tests. La clé `o27.coupe.v1` n'est plus
-lue. Les gestes mesurés `cutMenu…` et `cutPickCell` deviennent `mapOcean`, `mapDrop`, `mapTable` et
-`mapPickCell`.
+lue. Les gestes mesurés `cutMenu…` et `cutPickCell` deviennent `mapTable` et `mapPickCell`. La clé
+`o27.carte.v1` ne retient que la zone et l'ouverture de l'océan, pour leurs moments.
 
 ## Aucune règle de jeu ne change
 
@@ -91,12 +128,15 @@ Ni le moteur, ni le serveur, ni la table de déblocage, ni un chiffre d'équilib
 
 - `game/worldView.test.ts` : le point tenu reste sous le doigt, on ne sort pas de l'océan.
 - `game/mapLabels.test.ts`, `game/dropLayout.test.ts` : aucun chevauchement.
+- `game/nearGround.test.ts` : à quatre tailles d'écran, les neuf lieux et proies sont là, ne se
+  touchent pas, ne passent sous aucun bouton, et aucun autre être ne quitte sa case.
 - `game/mapBeings.test.ts` : personne ne disparaît, dressé ou point.
 - `game/oceanNames.test.ts` : les noms des eaux laissent la place aux êtres.
 - `game/mapTrips.test.ts` : le Léviathan et l'attaque d'avant l'océan.
-- `ui/MapView.test.ts`, `ui/MapHeld.test.ts`, `ui/MapLayers.test.ts` : les deux vues, chaque être à
-  sa case, les fiches devant les onglets.
+- `ui/MapView.test.ts`, `ui/MapHeld.test.ts`, `ui/MapLayers.test.ts` : une seule vue à la fois,
+  chaque être à sa case, les fiches devant les onglets.
 - `ui/TargetForecast.test.ts`, `ui/CutMomentCard.test.ts` : la prévision et la remontée, reprises
   des essais de la coupe.
 - `scripts/essais/carte.cjs` : les captures aux trois tailles, et l'échec si deux anneaux ou deux
-  noms se chevauchent, si un bouton est trop petit ou si un trajet manque.
+  noms se chevauchent, si un bouton est trop petit, si un trajet manque, si un nom
+  passe sous un bouton au départ, ou si un lieu ou une proie ne se touche pas.

@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent, RefObject } from "react";
 import { reducedMotion } from "./motion";
-import { EMPTY_FRAME, useFrame } from "./useFrame";
+import { EMPTY_FRAME } from "./useFrame";
 import { between, cameraOn, hasDrifted, panCamera, unproject, zoomCamera } from "./worldView";
 import type { ScreenPoint, WorldCamera, WorldFrame } from "./worldView";
 
@@ -25,8 +25,6 @@ export interface CameraHandlers {
 
 export interface WorldCameraControl {
   readonly settled: WorldCamera;
-  readonly frame: WorldFrame;
-  readonly clip: RefObject<HTMLDivElement | null>;
   readonly handlers: CameraHandlers;
   readonly watch: (draw: (camera: WorldCamera, frame: WorldFrame) => void) => () => void;
   readonly look: () => WorldCamera;
@@ -80,6 +78,11 @@ class CameraMover {
     this.rest = setTimeout(() => {
       this.commit();
     }, SETTLE_MS);
+  }
+
+  put(next: WorldCamera): void {
+    this.camera = next;
+    this.commit();
   }
 
   halt(): void {
@@ -171,13 +174,24 @@ function useFingers(
   }, [mover, clip]);
 }
 
-export function useWorldCamera(start: WorldCamera): WorldCameraControl {
-  const clip = useRef<HTMLDivElement>(null);
-  const frame = useFrame(clip);
+export interface CameraStart {
+  readonly start: WorldCamera;
+  readonly clip: RefObject<HTMLDivElement | null>;
+  readonly frame: WorldFrame;
+}
+
+export function useWorldCamera({ start, clip, frame }: CameraStart): WorldCameraControl {
   const [settled, setSettled] = useState(start);
   const [mover] = useState(() => new CameraMover(settled, setSettled));
   mover.frame = frame;
   const { handlers, wasDragged } = useFingers(mover, clip);
+  const [first] = useState(frame);
+  const isSet = useRef(first.width > 0);
+  useLayoutEffect(() => {
+    if (isSet.current || frame.width === 0) return;
+    isSet.current = true;
+    mover.put(start);
+  }, [mover, frame, start]);
   useEffect(
     () => () => {
       mover.stop();
@@ -199,7 +213,7 @@ export function useWorldCamera(start: WorldCamera): WorldCameraControl {
     return () => {
       element.removeEventListener("wheel", wheel);
     };
-  }, [mover]);
+  }, [mover, clip]);
   const go = useCallback(
     (spot: Spot, span?: number) => {
       mover.glideTo(cameraOn(mover.camera, spot, span));
@@ -208,8 +222,6 @@ export function useWorldCamera(start: WorldCamera): WorldCameraControl {
   );
   return {
     settled,
-    frame,
-    clip,
     handlers,
     wasDragged,
     go,

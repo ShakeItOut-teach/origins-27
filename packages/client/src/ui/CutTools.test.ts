@@ -77,7 +77,7 @@ describe("le « ? » de la carte (règle du propriétaire du 20/12/2026)", () =>
   });
 
   it("il ne nomme que ce qui est débloqué (F-03) : l'objectif, la terre ferme, avec l'océan", () => {
-    const later = ["spy", "goto", "deposit", "layers", "zoomIn", "ocean", "drop"] as const;
+    const later = ["spy", "goto", "deposit", "layers", "zoomIn"] as const;
     const drop = namesAt(ICON_NAMES, 4).map((entry) => entry.icon);
     for (const icon of later) {
       expect(drop).not.toContain(icon);
@@ -104,7 +104,7 @@ describe("le « ? » de la carte (règle du propriétaire du 20/12/2026)", () =>
     }
     // Le bouton du « ? » lui-même : il s'ouvre et se ferme, il ne se nomme pas.
     for (const own of ["help", "close"]) drawn.delete(own);
-    expect(drawn.has("ocean") && drawn.has("drop") && drawn.has("alert")).toBe(true);
+    expect(drawn.has("alert")).toBe(true);
     expect([...drawn].filter((icon) => !named.has(icon))).toEqual([]);
   });
 
@@ -117,7 +117,7 @@ describe("le « ? » de la carte (règle du propriétaire du 20/12/2026)", () =>
       "map",
     ];
     expect(shown.filter((icon) => !table.has(icon))).toEqual([]);
-    for (const icon of ["zoomIn", "zoomOut", "goto", "layers", "rise", "ocean", "cell", "drop"]) {
+    for (const icon of ["zoomIn", "zoomOut", "goto", "layers", "rise", "cell"]) {
       expect(table.has(icon)).toBe(false);
     }
   });

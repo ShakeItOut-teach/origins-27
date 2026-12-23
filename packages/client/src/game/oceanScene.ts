@@ -3,9 +3,9 @@ import type { OceanCell, PlayerState } from "@o27/core";
 import { BALANCE, zoneNameKey } from "@o27/data";
 import type { OceanScene } from "./oceanPaint";
 import type { CutShow } from "./cutTargets";
-import { predatorKeys } from "./cutTargets";
 import { axisLabel } from "./coords";
-import type { Being, FarBeing } from "./mapBeings";
+import { beingName } from "./mapBeings";
+import type { Being, FarBeing, NearBeing } from "./mapBeings";
 import { overlaps } from "./mapBoxes";
 import type { Box } from "./mapBoxes";
 import { standOut } from "./mapLabels";
@@ -13,24 +13,16 @@ import type { LabelSide } from "./mapLabels";
 import { circleNames, waterNames } from "./oceanNames";
 import { oceanGuests } from "./mapTrips";
 import type { Guest } from "./mapTrips";
+import { slid } from "./nearCamera";
+import type { NearPlaced } from "./nearGround";
 import { weekRichWaters } from "./move";
 import { fillText, formatDepth, translate } from "./text";
 import type { Lang } from "./text";
 
-export function beingName(being: Being, lang: Lang): string {
-  switch (being.kind) {
-    case "rival":
-      return being.rival.name;
-    case "deposit":
-      return translate(lang, `deposit.${being.deposit.kind}.name`);
-    case "predator":
-      return translate(lang, predatorKeys(being.predator.level).name);
-  }
-}
-
-export type Stander =
-  | { readonly item: Being; readonly guest: null; readonly label: LabelSide | null }
-  | { readonly item: null; readonly guest: Guest; readonly label: LabelSide | null };
+export type Stander = { readonly isNear?: boolean } & (
+  | { readonly item: Being | NearBeing; readonly guest: null; readonly label: LabelSide | null }
+  | { readonly item: null; readonly guest: Guest; readonly label: LabelSide | null }
+);
 
 export interface OceanCrowd {
   readonly standing: readonly Stander[];
@@ -54,6 +46,7 @@ export interface OceanLook {
   readonly cell: number;
   readonly touchable: boolean;
   readonly marks: readonly OceanCell[];
+  readonly near?: readonly NearPlaced[];
 }
 
 const MARK_BOX = { width: 110, height: 78 } as const;
@@ -66,20 +59,28 @@ function clearOf(marks: readonly OceanCell[], cell: number): (box: Box) => boole
 
 export function oceanCrowd(state: PlayerState, look: OceanLook): OceanCrowd {
   const { show, lang, beings, cell, touchable } = look;
-  const guests = oceanGuests(state, show, lang, new Set(beings.map((being) => being.id)), cell);
+  const near = look.near ?? [];
+  const shown = new Set([...beings, ...near].map(({ id }) => id));
+  const guests = oceanGuests(state, show, lang, shown, cell);
   if (!touchable) return { standing: [], small: beings, guests, isFree: null };
   const aimed = new Set(state.sorties.map(sortieTarget));
   const candidates: Candidate[] = [
     ...guests.map((guest) => ({ id: guest.id, x: guest.x, y: guest.y, being: null, guest })),
     ...beings.map((being) => ({ id: being.id, x: being.x, y: being.y, being, guest: null })),
   ];
-  const { standing: found, isFree } = standOut(
-    candidates,
+  const { standing: found, isFree } = standOut(candidates, {
     cell,
-    playerCell(state),
+    home: playerCell(state),
     aimed,
-    ({ being, guest }) => (being === null ? (guest?.march.name ?? "") : beingName(being, lang)),
-  );
+    nameOf: ({ being, guest }) =>
+      being === null ? (guest?.march.name ?? "") : beingName(being, lang),
+    kept: near.map(({ x, y, box }) => slid(box, x * cell, y * cell)),
+  });
+  const close = near.flatMap(({ id, x, y, being, march, isBare }): Stander[] => {
+    const at = { label: isBare ? null : "below", isNear: true } as const;
+    if (being !== null) return [{ item: being, guest: null, ...at }];
+    return march === null ? [] : [{ item: null, guest: { id, march, x, y }, ...at }];
+  });
   const standing = found.flatMap(({ item, label }): Stander[] => {
     if (item.being !== null) return [{ item: item.being, guest: null, label }];
     return item.guest === null ? [] : [{ item: null, guest: item.guest, label }];
@@ -87,7 +88,7 @@ export function oceanCrowd(state: PlayerState, look: OceanLook): OceanCrowd {
   const isClear = clearOf(look.marks, cell);
   const tall = new Set(found.map(({ item }) => item.id));
   return {
-    standing,
+    standing: [...close, ...standing],
     small: beings.filter((being) => !tall.has(being.id)),
     guests,
     isFree: (box) => isFree(box) && isClear(box),

@@ -29,8 +29,8 @@ export const mapProps = (world: boolean, hidden = false): ComponentProps<typeof 
   onHome: noop,
 });
 
-export function stubShelf(far: boolean): Map<string, string> {
-  const kept = new Map([[MAP_MEMORY_KEY, JSON.stringify({ zone: 0, world: true, far })]]);
+export function stubShelf(world = true): Map<string, string> {
+  const kept = new Map([[MAP_MEMORY_KEY, JSON.stringify({ zone: 0, world })]]);
   vi.stubGlobal("window", {
     localStorage: {
       getItem: (key: string) => kept.get(key) ?? null,

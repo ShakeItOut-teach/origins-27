@@ -2,7 +2,6 @@ import type * as React from "react";
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AUTO_HARVEST_UNDERSTOOD_KEY } from "../game/autoHarvestNotice";
-import { MAP_MEMORY_KEY } from "../game/mapMemory";
 import type * as UseFrame from "../game/useFrame";
 import { AutoHarvestNotice } from "./AutoHarvestNotice";
 import { AutoHarvestWindow } from "./AutoHarvestWindow";
@@ -39,26 +38,44 @@ let shelf = new Map<string, string>();
 
 beforeEach(() => {
   forgetHooks();
-  shelf = stubShelf(false);
+  shelf = stubShelf();
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("passer d'une vue à l'autre", () => {
-  it("un bouton mène à l'océan, un autre ramène à la goutte, et la vue est retenue", () => {
-    expect(propsOf(map(false), DropView)).not.toBeNull();
-    found(map(false), MapTools).onFar(true);
+describe("une seule vue à la fois", () => {
+  it("avant l'océan, la goutte ; l'océan ouvert, l'océan seul", () => {
+    expect(propsOf(map(false, { showWorld: false }), DropView)).not.toBeNull();
+    expect(propsOf(map(false, { showWorld: false }), OceanView)).toBeNull();
     expect(propsOf(map(false), OceanView)).not.toBeNull();
     expect(propsOf(map(false), DropView)).toBeNull();
-    expect(JSON.parse(shelf.get(MAP_MEMORY_KEY) ?? "{}")).toMatchObject({ far: true });
-    found(map(false), OceanView).onDrop();
+  });
+
+  it("la goutte reste derrière l'annonce de l'océan ; ensuite, elle ne revient plus", () => {
+    stubShelf(false);
     expect(propsOf(map(false), DropView)).not.toBeNull();
+    forgetHooks();
+    stubShelf(true);
+    expect(propsOf(map(false), DropView)).toBeNull();
+    forgetHooks();
+    vi.stubGlobal("window", { localStorage: { getItem: () => null, setItem: () => undefined } });
+    expect(propsOf(map(false), OceanView)).not.toBeNull();
+  });
+
+  it("toucher sa cellule dans l'océan mène à la cellule", () => {
+    const onHome = vi.fn();
+    found(map(false, { onHome }), OceanView).onHome();
+    expect(onHome).toHaveBeenCalledOnce();
+  });
+
+  it("« ma cellule » ramène à la vue de départ, d'où que l'on soit", () => {
+    found(map(false), MapTools).onYou();
+    expect(found(map(false), OceanView).aim).toEqual({ spot: null, close: true });
   });
 
   it("le tableau s'ouvre par son bouton, et rend la vue d'où l'on vient", () => {
-    found(map(false), MapTools).onFar(true);
     found(map(false), MapTools).onTable();
     expect(propsOf(map(false), OceanView)).toBeNull();
     vi.stubGlobal("requestAnimationFrame", () => 0);
@@ -72,7 +89,6 @@ describe("passer d'une vue à l'autre", () => {
   });
 
   it("« Aller à » marque la case et y mène", () => {
-    found(map(false), MapTools).onFar(true);
     found(map(false), MapTools).onGoTo({ x: 60, y: -90 });
     const ocean = found(map(false), OceanView);
     expect(ocean.mark).toEqual({ x: 60, y: -90 });

@@ -8,6 +8,7 @@ const {
   layout,
   openArmy,
   openMap,
+  openTool,
   reveal,
   shooter,
   textOf,
@@ -78,7 +79,7 @@ async function run(page, width, say) {
   if (rows !== 3) say(`${String(rows)} lignes au lieu de 3`);
   await closeSheet(page);
 
-  await touch(page, byId("map-to-table"));
+  await openTool(page, "map-to-table");
   await shoot("3c-trois-sorties-tableau");
   const table = await page.evaluate(`(() => {
     const seen = [...document.querySelectorAll(".cut-table-head button")]

@@ -229,6 +229,34 @@
   transform: translate(-50%, calc(-50% - 14px));
 }
 
+.map-ocean .is-near .map-ring {
+  width: 44px;
+  height: 44px;
+}
+
+.map-ocean .is-near .map-ring img {
+  width: 36px;
+  height: 36px;
+}
+
+.map-ocean .is-near .map-label {
+  top: calc(100% + 2px);
+  max-width: 90px;
+  padding: 0 var(--space-1) 2px;
+  line-height: 14px;
+  text-align: center;
+  white-space: normal;
+}
+
+.map-ocean .is-near small {
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.map-ocean .is-brief small svg {
+  display: none;
+}
+
 .map-home {
   z-index: var(--layer-cut-you);
 }

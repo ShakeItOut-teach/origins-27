@@ -6,8 +6,8 @@ propriétaire. Remplace, pour l'onglet Carte, la goutte (ADR 0090) et la grande 
 (ADR 0091, 0130) ; change, dans la charte v3 (`docs/identite/charte.md`, ADR 0138), les règles
 G-01 (l'écart des boutons gravés de la goutte et de l'océan est soldé), G-27 et G-29.
 
-> **Remplacé en partie par l'ADR 0169** (23/12/2026) : la coupe laisse la place à la goutte et à
-> l'océan vu d'en haut. Restent les fiches, la prévision, les trois couleurs, les icônes et leur « ? ».
+> **Remplacé en partie par l'ADR 0169** (23/12/2026) : la coupe laisse la place à la goutte, puis
+> à l'océan vu d'en haut. Restent les fiches, la prévision, les trois couleurs, les icônes et leur « ? ».
 
 ## Contexte
 

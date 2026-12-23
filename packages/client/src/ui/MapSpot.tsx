@@ -18,12 +18,16 @@ export function MapSpot(props: {
   readonly level: number | null;
   readonly resting: string | null;
   readonly timed: boolean;
+  readonly away?: boolean;
+  readonly fit?: "free" | "near" | "visit";
   readonly trip: IconLine | null;
   readonly onOpen: () => void;
   readonly onSeen?: () => void;
 }) {
   const { side, resting, trip } = props;
-  const look = `${resting === null ? "" : " is-resting"}${trip === null ? "" : " is-aimed"}`;
+  const { fit = "free" } = props;
+  const isBrief = fit === "near" && trip !== null;
+  const look = `${fit === "free" ? "" : " is-near"}${isBrief ? " is-brief" : ""}${resting === null ? "" : " is-resting"}${trip === null ? "" : " is-aimed"}`;
   return (
     <button
       type="button"
@@ -33,6 +37,7 @@ export function MapSpot(props: {
       data-testid={props.testId}
       data-id={props.id}
       data-side={side}
+      data-away={props.away === true ? "" : undefined}
       onClick={props.onOpen}
       onFocus={props.onSeen}
     >
@@ -49,22 +54,39 @@ export function MapSpot(props: {
         )}
       </span>
       {props.label !== null && (
-        <span className={`map-label is-${props.label}`} aria-hidden="true">
-          {props.name}
-          {trip !== null && (
-            <small data-testid="map-trip-time">
-              {trip.icon !== null && <LineIcon name={trip.icon} size={20} />}
-              {trip.text}
-            </small>
-          )}
-          {resting !== null && props.timed && (
-            <small>
-              <LineIcon name="rest" size={20} />
-              {resting}
-            </small>
-          )}
-        </span>
+        <SpotLabel
+          side={props.label}
+          name={isBrief ? null : props.name}
+          trip={trip}
+          resting={props.timed ? resting : null}
+        />
       )}
     </button>
+  );
+}
+
+function SpotLabel(props: {
+  readonly side: LabelSide;
+  readonly name: string | null;
+  readonly trip: IconLine | null;
+  readonly resting: string | null;
+}) {
+  const { trip, resting } = props;
+  return (
+    <span className={`map-label is-${props.side}`} aria-hidden="true">
+      {props.name}
+      {trip !== null && (
+        <small data-testid="map-trip-time">
+          {trip.icon !== null && <LineIcon name={trip.icon} size={20} />}
+          {trip.text}
+        </small>
+      )}
+      {resting !== null && (
+        <small>
+          <LineIcon name="rest" size={20} />
+          {resting}
+        </small>
+      )}
+    </span>
   );
 }

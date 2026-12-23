@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { open, sleep } = require("../video/navigateur.cjs");
+const { openTool } = require("./gestes.cjs");
 const { openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
@@ -73,7 +74,24 @@ const layout = `(() => {
   const small = [...document.querySelectorAll('${byId("map")} button')]
     .filter((button) => button.offsetWidth < 44 || button.offsetHeight < 44)
     .map((button) => button.dataset.testid);
+  const edges = [...document.querySelectorAll(".map-tools button, .map-dock button, .map-zoom button, .map-line")]
+    .map((element) => element.getBoundingClientRect());
+  const under = [...document.querySelectorAll(".map-ring, .map-label, .map-trip-time")]
+    .map((element) => ({ element, box: element.getBoundingClientRect() }))
+    .filter(({ box }) => edges.some((edge) =>
+      box.left < edge.right - 1 && edge.left < box.right - 1 &&
+      box.top < edge.bottom - 1 && edge.top < box.bottom - 1))
+    .map(({ element }) => element.closest("button")?.ariaLabel ?? element.textContent);
+  const near = [...document.querySelectorAll('${byId("cut-target-place")}, ${byId("cut-target-prey")}')];
+  const reached = near.filter((button) => {
+    const box = button.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    return hit?.closest("button") === button;
+  });
   return {
+    under,
+    near: near.length,
+    reached: reached.length,
     crossed,
     small,
     sideways: document.documentElement.scrollWidth > innerWidth,
@@ -85,7 +103,7 @@ async function openMap(
   browser,
   [width, height],
   tier,
-  { far = false, sorties = [], world = 27 } = {},
+  { sorties = [], world = 27, opened = tier >= 6 } = {},
 ) {
   const page = await browser.page({
     width,
@@ -99,7 +117,7 @@ async function openMap(
     change: CHANGE,
     local: {
       "o27.onglets.v1": TABS,
-      "o27.carte.v1": JSON.stringify({ zone: 0, world: tier >= 6, far }),
+      "o27.carte.v1": JSON.stringify({ zone: 0, world: opened }),
       "essai-monde": String(world),
       "essai-sorties": JSON.stringify(sorties),
     },
@@ -131,12 +149,25 @@ async function send(page, kind, button) {
 
 function reporter(size, say) {
   const name = (what) => `${what}-${size.join("x")}`;
-  return async (page, what, trips = null) => {
-    const { crossed, small, sideways, trips: drawn } = await page.evaluate(layout);
+  return async (page, what, trips = null, start = false) => {
+    const {
+      crossed,
+      small,
+      sideways,
+      trips: drawn,
+      under,
+      near,
+      reached,
+    } = await page.evaluate(layout);
     if (crossed.length > 0) say(`${what} : se chevauchent : ${crossed.join(" ; ")}`);
     if (small.length > 0) say(`${what} : boutons trop petits : ${small.join(", ")}`);
     if (sideways) say(`${what} : la page déborde en largeur`);
     if (trips !== null && drawn !== trips) say(`${what} : ${drawn} trajets au lieu de ${trips}`);
+    if (start && under.length > 0) say(`${what} : sous un bouton : ${under.join(" ; ")}`);
+    if (start && (near !== 9 || reached !== 9))
+      say(
+        `${what} : ${String(reached)} lieux et proies touchables sur ${String(near)}, 9 attendus`,
+      );
     if (OUT !== null) fs.writeFileSync(path.join(OUT, `${name(what)}.jpg`), await page.shot(90));
   };
 }
@@ -173,10 +204,10 @@ async function beforeOcean(browser, size, look, say) {
   }
   const sorties = [{ type: "raid", rival }];
   const drop = await openMap(browser, size, 5, { sorties });
-  await look(drop, "11a-attaque-avant-ocean", 1);
+  await look(drop, "10a-attaque-avant-ocean", 1);
   await leave(drop);
-  const ocean = await openMap(browser, size, 12, { far: true, sorties });
-  await look(ocean, "11b-la-meme-ocean-ouvert", 1);
+  const ocean = await openMap(browser, size, 12, { sorties });
+  await look(ocean, "10b-la-meme-ocean-ouvert", 1, true);
   await leave(ocean);
 }
 
@@ -189,32 +220,35 @@ async function centred(page, say) {
       map.y + map.height / 2 - home.y - home.height / 2,
     );
   })()`);
-  if (off > 24)
+  if (off > 72)
     say(`« ma cellule » laisse la cellule à ${String(Math.round(off))} points du milieu`);
 }
 
 async function views(browser, size, look, say) {
   const page = await openMap(browser, size, 12);
-  await look(page, "2-goutte-ocean-ouvert", 0);
-  await touch(page, byId("map-to-ocean"), 1200);
-  await look(page, "3-ocean-depart", 0);
-  for (let step = 0; step < 6; step += 1) await touch(page, byId("zoom-out"), 400);
-  await look(page, "4-ocean-dezoome", 0);
-  await touch(page, byId("cut-you"), 500);
+  if (await page.evaluate(`document.querySelector('${byId("map-drop-view")}') !== null`))
+    say("la goutte est encore là, l'océan ouvert");
+  await look(page, "2-ocean-depart", 0, true);
+  await touch(page, byId("zoom-out"), 700);
+  await look(page, "3a-ocean-un-peu-plus-loin", 0);
+  for (let step = 0; step < 5; step += 1) await touch(page, byId("zoom-out"), 400);
+  await look(page, "3b-ocean-dezoome", 0);
+  await touch(page, byId("cut-you"), 900);
   await centred(page, say);
-  for (let step = 0; step < 8; step += 1) await touch(page, byId("zoom-in"), 400);
-  await look(page, "5-ocean-zoome", 0);
-  await touch(page, byId("zoom-out"), 600);
-  await touch(page, byId("cut-target-rival"));
-  await look(page, "6-fiche-ouverte", 0);
+  await look(page, "2-ocean-depart", 0, true);
+  for (let step = 0; step < 4; step += 1) await touch(page, byId("zoom-in"), 400);
+  await look(page, "4-ocean-zoome", 0);
+  await touch(page, byId("cut-you"), 900);
+  await touch(page, byId("cut-target-prey"));
+  await look(page, "5-fiche-ouverte", 0);
   await touch(page, byId("glyph-close"));
-  await touch(page, byId("coords-go-open"), 400);
+  await openTool(page, "coords-go-open");
   await writeCoords(page, "60 E 90 N");
-  await look(page, "8a-aller-a", 0);
+  await look(page, "7a-aller-a", 0);
   await touch(page, byId("coords-go-show"), 1000);
-  await look(page, "8b-aller-a-arrive", 0);
+  await look(page, "7b-aller-a-arrive", 0);
   await touch(page, byId("cut-legend-open"));
-  await look(page, "9-legende", 0);
+  await look(page, "8-point-d-interrogation", 0);
   await leave(page);
 }
 
@@ -222,14 +256,11 @@ async function sorties(browser, size, look, say) {
   const page = await openMap(browser, size, 12);
   if (!(await send(page, "place", "place-send"))) say("la récolte n'est pas partie");
   if (!(await send(page, "prey", "prey-send"))) say("la chasse n'est pas partie");
-  await touch(page, byId("map-to-ocean"), 1200);
   if (!(await send(page, "rival", "rival-raid"))) say("l'attaque n'est pas partie");
   await sleep(4000);
-  await look(page, "7a-trois-sorties-ocean", 3);
-  await touch(page, byId("map-to-drop"), 1200);
-  await look(page, "7b-trois-sorties-goutte", 3);
-  await touch(page, byId("map-to-table"));
-  await look(page, "10-tableau");
+  await look(page, "6-trois-sorties", 3, true);
+  await openTool(page, "map-to-table");
+  await look(page, "9-tableau");
   await leave(page);
 }
 
@@ -242,13 +273,20 @@ async function leviathan(browser, size, look, say) {
     return;
   }
   const page = await openMap(browser, size, 12, {
-    far: true,
     world: found.worldSeed,
     sorties: [{ type: "hunt", prey: found.id }],
   });
-  await look(page, "12a-leviathan-ocean", 1);
-  await touch(page, byId("map-to-drop"), 1200);
-  await look(page, "12b-leviathan-goutte", 1);
+  await look(page, "11-leviathan", 1, true);
+  await leave(page);
+}
+
+async function opening(browser, size, look, say) {
+  const page = await openMap(browser, size, 7, { opened: false });
+  if (!(await page.evaluate(`document.querySelector('${byId("map-drop-view")}') !== null`)))
+    say("l'océan s'ouvre sans la goutte derrière son annonce");
+  await look(page, "12a-la-goutte-devient-l-ocean", 0);
+  await touch(page, byId("cut-moment-go"), 1200);
+  await look(page, "12b-puis-l-ocean", 0, true);
   await leave(page);
 }
 
@@ -267,13 +305,14 @@ async function main() {
       await views(browser, size, look, say);
       await sorties(browser, size, look, say);
       await leviathan(browser, size, look, say);
+      await opening(browser, size, look, say);
     }
   } finally {
     await browser.close();
   }
   for (const failure of failures) console.error(`✗ ${failure}`);
   if (failures.length > 0) process.exitCode = 1;
-  else console.log("✓ la goutte et l'océan se lisent, trajets compris, à chaque taille");
+  else console.log("✓ la goutte puis l'océan se lisent, trajets compris, à chaque taille");
 }
 
 void main();

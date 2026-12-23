@@ -29,7 +29,7 @@ describe("ce que la carte retient sur l'appareil (F-19)", () => {
   });
 
   it("abîmée ou d'une autre forme : la valeur de départ, champ par champ", () => {
-    for (const text of ["{pas du json", "[1,2]", '{"zone":-1,"world":"oui","far":1}']) {
+    for (const text of ["{pas du json", "[1,2]", '{"zone":-1,"world":"oui"}']) {
       expect(readMapMemory(shelf({ [MAP_MEMORY_KEY]: text }))).toEqual(MAP_MEMORY_DEFAULT);
     }
     expect(readMapMemory(shelf({ [MAP_MEMORY_KEY]: '{"zone":2}' }))).toEqual({
@@ -38,9 +38,14 @@ describe("ce que la carte retient sur l'appareil (F-19)", () => {
     });
   });
 
+  it("une vue retenue par une version d'essai ne gêne pas", () => {
+    const text = '{"zone":0,"world":true,"far":false}';
+    expect(readMapMemory(shelf({ [MAP_MEMORY_KEY]: text }))).toEqual({ zone: 0, world: true });
+  });
+
   it("écrite puis relue, elle est la même", () => {
     const store = shelf();
-    const memory = { zone: 1, world: true, far: true };
+    const memory = { zone: 1, world: true };
     expect(saveMapMemory(store, memory)).toBe(true);
     expect(readMapMemory(store)).toEqual(memory);
   });

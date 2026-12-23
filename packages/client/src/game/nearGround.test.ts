@@ -1,0 +1,184 @@
+import { createPlayer, DAY_MS, playerCell, visiblePlaces, visiblePrey } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { describe, expect, it } from "vitest";
+import { SHOW_ALL } from "./mapFilter";
+import { oceanBeings } from "./mapBeings";
+import { overlaps } from "./mapBoxes";
+import type { Box } from "./mapBoxes";
+import { HOME_PX, RING_PX } from "./mapLabels";
+import { screenBlocks, slid } from "./nearCamera";
+import { NEAR_RING_PX, nearGround, nearSize } from "./nearGround";
+import type { NearGround } from "./nearGround";
+import { oceanCrowd } from "./oceanScene";
+import { cellSize, SPAN, startSpan } from "./worldView";
+import type { WorldFrame } from "./worldView";
+
+const SEASON = 1_800_000_000_000;
+const SHOW = { prey: true, world: true, predators: true };
+const FRAMES: readonly WorldFrame[] = [
+  { width: 320, height: 411 },
+  { width: 375, height: 510 },
+  { width: 412, height: 743 },
+  { width: 1200, height: 700 },
+];
+const SLOTS = [4, 61, 250, 433] as const;
+const ROOM = { tools: 2, dock: 3 };
+
+const player = (slot: number, more: Partial<PlayerState> = {}): PlayerState => ({
+  ...createPlayer(7, SEASON, SEASON + 5 * DAY_MS, { worldSeed: 27, slot }),
+  tier: 9,
+  ...more,
+});
+
+function groundOf(state: PlayerState, frame: WorldFrame, aimed: readonly string[] = []) {
+  const beings = oceanBeings(state, SHOW, SHOW_ALL);
+  const look = { show: SHOW, lang: "fr", beings, aimed: new Set(aimed), frame, ...ROOM } as const;
+  return { beings, ground: nearGround(state, look) };
+}
+
+function boxesOf(state: PlayerState, ground: NearGround, cell: number): Box[] {
+  const home = playerCell(state);
+  return ground.placed.map(({ x, y, box }) => slid(box, (x - home.x) * cell, (y - home.y) * cell));
+}
+
+const snug = (box: Box): Box => ({ ...box, width: box.width - 1, height: box.height - 1 });
+
+const crossed = (boxes: readonly Box[], others: readonly Box[]): boolean =>
+  boxes.some((box) => others.some((other) => other !== box && overlaps(snug(box), snug(other))));
+
+const CASES = FRAMES.flatMap((frame) => SLOTS.map((slot) => [frame.width, frame, slot] as const));
+
+describe("les lieux et les proies de la goutte, autour de la cellule dans l'océan", () => {
+  it.each(CASES)("%i px : tous là, sans se toucher, hors des boutons", (_, frame, slot) => {
+    const state = player(slot);
+    const { ground } = groundOf(state, frame);
+    const cell = cellSize(ground.start, frame);
+    const boxes = boxesOf(state, ground, cell);
+    const home = playerCell(state);
+    const middle = { x: (ground.start.x - home.x) * cell, y: (ground.start.y - home.y) * cell };
+    const { buttons } = screenBlocks(frame, ROOM);
+    const known = visiblePlaces(27, slot).length + visiblePrey(27, slot).length;
+    expect(boxes).toHaveLength(known);
+    if (frame.width >= 375) expect(ground.placed.filter(({ isBare }) => isBare)).toEqual([]);
+    expect(crossed(boxes, boxes)).toBe(false);
+    expect(crossed(boxes, [{ x: 0, y: 0, width: HOME_PX, height: HOME_PX }])).toBe(false);
+    expect(
+      crossed(
+        boxes,
+        buttons.map((box) => slid(box, middle.x, middle.y)),
+      ),
+    ).toBe(false);
+    for (const { x, y, width, height } of boxes) {
+      expect(Math.abs(x - middle.x) * 2 + width).toBeLessThanOrEqual(frame.width + 1);
+      expect(Math.abs(y - middle.y) * 2 + height).toBeLessThanOrEqual(frame.height + 1);
+    }
+  });
+
+  it.each(CASES)(
+    "%i px : un être garde sa case, aucun anneau n'en couvre un autre",
+    (_, frame, slot) => {
+      const state = player(slot);
+      const { beings, ground } = groundOf(state, frame);
+      const cell = cellSize(ground.start, frame);
+      const crowd = oceanCrowd(state, {
+        show: SHOW,
+        lang: "fr",
+        beings,
+        cell,
+        touchable: true,
+        marks: [],
+        near: ground.placed,
+      });
+      const rings = crowd.standing.map(({ item, guest, isNear }): Box => {
+        const { x, y } = item ?? guest;
+        const size = isNear === true ? NEAR_RING_PX : RING_PX;
+        return { x: x * cell, y: y * cell, width: size, height: size };
+      });
+      expect(crossed(rings, rings)).toBe(false);
+      const drawn = [...crowd.standing.map(({ item, guest }) => item ?? guest), ...crowd.small];
+      for (const { id, x, y } of beings) {
+        expect(drawn.find((one) => one.id === id)).toMatchObject({ x, y });
+      }
+    },
+  );
+
+  it("les plus proches du moteur restent presque toujours les plus proches à l'écran", () => {
+    const frame = { width: 412, height: 743 };
+    let pairs = 0;
+    let crossedPairs = 0;
+    for (const slot of [...SLOTS, 13, 97, 181, 349]) {
+      const state = player(slot);
+      const home = playerCell(state);
+      const seen = groundOf(state, frame).ground.placed.map(({ being, x, y }) => ({
+        band:
+          being?.kind === "place" ? being.place.band : being?.kind === "prey" ? being.prey.band : 0,
+        far: Math.hypot((x - home.x) / frame.width, (y - home.y) / frame.height),
+      }));
+      for (const near of seen) {
+        for (const far of seen.filter(({ band }) => band > near.band)) {
+          pairs += 1;
+          if (near.far > far.far) crossedPairs += 1;
+        }
+      }
+    }
+    expect(pairs).toBeGreaterThan(0);
+    expect(crossedPairs / pairs).toBeLessThan(0.15);
+  });
+
+  it("sans les proies débloquées, aucune n'a de place (F-03)", () => {
+    const state = player(4);
+    const look = {
+      show: { ...SHOW, prey: false },
+      lang: "fr",
+      beings: [],
+      aimed: new Set<string>(),
+      frame: { width: 375, height: 510 },
+      ...ROOM,
+    } as const;
+    const kinds = nearGround(state, look).placed.map(({ being }) => being?.kind);
+    expect(new Set(kinds)).toEqual(new Set(["place"]));
+  });
+
+  it("une attaque d'avant l'océan contre un rival qu'on n'y voit pas garde sa place et son nom", () => {
+    const now = SEASON + 5 * DAY_MS;
+    const state = player(4, {
+      sorties: [
+        {
+          type: "raid",
+          rival: "bot:9999",
+          versus: 1,
+          attack: 1,
+          party: { hunter: 1, armored: 0, swift: 0 },
+          startedAt: now,
+          arrivesAt: now + 60_000,
+          resolveAt: now + 90_000,
+          returnsAt: now + 180_000,
+          outcome: null,
+          cancelled: false,
+        },
+      ] as unknown as PlayerState["sorties"],
+    });
+    const frame = { width: 375, height: 510 };
+    const { ground } = groundOf(state, frame, ["bot:9999"]);
+    const visit = ground.placed.find(({ id }) => id === "bot:9999");
+    expect(visit?.march?.id).toBe("bot:9999");
+    expect(visit?.being).toBeNull();
+    const boxes = boxesOf(state, ground, cellSize(ground.start, frame));
+    expect(crossed(boxes, boxes)).toBe(false);
+    const calm = groundOf(player(4), frame).ground.placed;
+    expect(ground.placed.slice(0, calm.length)).toEqual(calm);
+  });
+});
+
+describe("le départ de la vue", () => {
+  it("de plus près sur un petit écran, jamais plus loin que le départ des grands", () => {
+    expect(startSpan({ width: 375, height: 510 })).toBeLessThan(SPAN.start);
+    expect(startSpan({ width: 1200, height: 700 })).toBe(SPAN.start);
+    expect(startSpan({ width: 200, height: 200 })).toBe(SPAN.min);
+  });
+
+  it("un nom long tient sur deux lignes, un nom court sur une", () => {
+    expect(nearSize("Débris").height).toBeLessThan(nearSize("Amas de nutriments").height);
+    expect(nearSize("Amas de nutriments").width).toBeLessThanOrEqual(90);
+  });
+});

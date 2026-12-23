@@ -27,6 +27,8 @@ export const SPAN = { min: 12, start: 20, max: 2 * EDGE + 12 } as const;
 
 export const TOUCH_CELL = 8;
 
+const START_CELL = 26;
+
 const OVERSHOOT = 0.5;
 
 const clamp = (value: number, low: number, high: number): number =>
@@ -40,6 +42,10 @@ export function keepInside(camera: WorldCamera): WorldCamera {
 
 export function cellSize(camera: WorldCamera, frame: WorldFrame): number {
   return Math.min(frame.width, frame.height) / camera.span;
+}
+
+export function startSpan(frame: WorldFrame): number {
+  return clamp(Math.min(frame.width, frame.height) / START_CELL, SPAN.min, SPAN.start);
 }
 
 export function isTouchable(camera: WorldCamera, frame: WorldFrame): boolean {

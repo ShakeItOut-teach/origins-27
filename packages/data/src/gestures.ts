@@ -198,8 +198,6 @@ export const GESTURES = [
   "menuStain",
   "menuReset",
   "slideFromTable",
-  "mapOcean",
-  "mapDrop",
   "mapTable",
   "cutTableSort",
   "cutTableTarget",

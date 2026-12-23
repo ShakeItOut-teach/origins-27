@@ -37,8 +37,6 @@ export type CutIcon =
   | "cycle"
   | "map"
   | "table"
-  | "ocean"
-  | "drop"
   | "goto"
   | "layers"
   | "rise"
@@ -101,8 +99,6 @@ export const ICON_NAMES: readonly CutIconName[] = [
   { icon: "cycle", name: "autoHarvest.name", needs: "autoHarvest" },
   { icon: "table", name: "cut.toTable", needs: "hunt" },
   { icon: "map", name: "map.toMap", needs: "hunt" },
-  { icon: "ocean", name: "map.toOcean", needs: "worldMap" },
-  { icon: "drop", name: "map.toDrop", needs: "worldMap" },
   { icon: "goto", name: "action.goTo", needs: "worldMap" },
   { icon: "alert", name: "cut.icon.alert", needs: "worldMap" },
   { icon: "layers", name: "map.filter", needs: "worldMap" },
