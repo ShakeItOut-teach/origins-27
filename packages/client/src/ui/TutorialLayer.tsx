@@ -35,21 +35,19 @@ export function TutorialBand({
   const { step, total } = bandStep(band);
   return (
     <section className="tuto-band" data-testid="tuto-band">
-      <div className="tuto-band-text">
-        <p className="tuto-kicker">
-          <span>{fillText(t("tuto.kicker"), { n: chapterNumeral(band.chapter) })}</span>
-          <span
-            className="tuto-marks"
-            role="img"
-            aria-label={fillText(t("tuto.steps"), { n: step, m: band.total })}
-          >
-            {band.taps === null
-              ? fillText(t("tuto.taps"), { n: step, m: total })
-              : fillText(t("tuto.taps"), { n: band.taps.done, m: band.taps.of })}
-          </span>
-        </p>
-        <p className="tuto-goal">{tutorialText(t(goal), t)}</p>
-      </div>
+      <p className="tuto-kicker">
+        <span>{fillText(t("tuto.kicker"), { n: chapterNumeral(band.chapter) })}</span>
+        <span
+          className="tuto-marks"
+          role="img"
+          aria-label={fillText(t("tuto.steps"), { n: step, m: band.total })}
+        >
+          {band.taps === null
+            ? fillText(t("tuto.taps"), { n: step, m: total })
+            : fillText(t("tuto.taps"), { n: band.taps.done, m: band.taps.of })}
+        </span>
+      </p>
+      <p className="tuto-goal">{tutorialText(t(goal), t)}</p>
       <div className="tuto-band-actions">
         {onSkipAll !== null && (
           <button

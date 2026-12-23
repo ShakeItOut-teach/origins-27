@@ -30,7 +30,10 @@ export function allianceFacts(state: PlayerState, lang: Lang): Fact[] {
   const officer = isOfficer(state);
   const points = officer
     ? String(alliance.points)
-    : `${String(alliance.points)} ${fillText(t("alliance.ofPoints"), { n: String(BALANCE.alliance.officerPoints) })}`;
+    : fillText(t("alliance.ofPoints"), {
+        n: alliance.points,
+        max: BALANCE.alliance.officerPoints,
+      });
   const credits = String(alliance.credits);
   const help = fillText(t("alliance.plus"), { n: String(reinforcements(state, state.now)) });
   return [

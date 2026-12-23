@@ -881,12 +881,16 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 
 - **G-35 — Toujours la ponctuation française** : guillemets « » avec espaces insécables, tiret —,
   points de suspension en un seul signe (…), espace insécable avant « : ; ? ». Jamais « (s) » pour un
-  pluriel : on écrit la phrase pour le nombre. Jamais un texte abîmé par un double encodage
+  pluriel : on écrit la phrase pour le nombre. En français comme en anglais, un compte reste sur une
+  seule ligne : « 2 / 2 », « 3 / h » ont une espace insécable de chaque côté de la barre (le
+  propriétaire, le 23/12/2026 : « que ce soit 2/2 sur la même ligne »). Jamais un texte abîmé par un double encodage
   (« Ã© » à la place de « é »). — _Machine (`charte.test.ts` de `data` et du client : le pluriel entre parenthèses, le texte abîmé ;
   ADR 0118 : espaces insécables avant « : ; ? ! » et dans les guillemets, ni espace ordinaire ni
   signe collé, et points de suspension, dans les textes français du jeu (`charte.test.ts` de
   `data`) et sur la page de présentation, texte, images et balises `meta` compris
-  (`theme/presentation.test.ts` du client) ; le tiret reste au gardien)._
+  (`theme/presentation.test.ts` du client) ; aucune espace ordinaire à côté d’une barre dans les
+  textes du jeu des deux langues (`charte.test.ts` de `data`) ; le tiret et un compte écrit hors
+  des textes restent au gardien)._
 - **G-36 — Toujours une majuscule au début de la phrase et aux noms propres, et nulle part
   ailleurs.** — _Gardien._
 - **G-37 — Toujours le français et l'anglais.** Chaque texte a ses deux langues dans `@o27/data`

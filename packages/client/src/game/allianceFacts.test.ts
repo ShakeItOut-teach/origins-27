@@ -48,8 +48,8 @@ describe("l'entraide de l'alliance en icônes (G-60)", () => {
     const give = allianceFacts(member(), "fr").find((fact) =>
       fact.parts.some((part) => part.icon?.kind === "line" && part.icon.name === "give"),
     );
-    expect(give?.parts[0]?.text).toBe(`12 / ${String(officer)}`);
-    expect(give?.label).toBe(`Votre contribution\u00A0: 12 / ${String(officer)}`);
+    expect(give?.parts[0]?.text).toBe(`12\u00A0/\u00A0${String(officer)}`);
+    expect(give?.label).toBe(`Votre contribution\u00A0: 12\u00A0/\u00A0${String(officer)}`);
   });
 
   it("officier, le fanion le dit, nommé par la légende ; membre, aucun rang écrit", () => {

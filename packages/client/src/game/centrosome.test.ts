@@ -158,10 +158,10 @@ describe("ce qu'ajoute une naissance à l'entretien, vu avant de la lancer (ADR 
     const state = player();
     const one = formatPerHour(troopUpkeepPerHour(state, "hunter"), "fr");
     expect(birthUpkeepLine(state, "hunter", 1, "fr")).toEqual({
-      text: `+${one} / h`,
+      text: `+${one}\u00A0/\u00A0h`,
       outruns: false,
     });
-    expect(birthUpkeepLine(state, "hunter", 2, "en").text).toMatch(/^\+\d+ \/ h$/);
+    expect(birthUpkeepLine(state, "hunter", 2, "en").text).toMatch(/^\+\d+\u00A0\/\u00A0h$/);
   });
 
   it("trop de naissances pour la production : il le dit", () => {
@@ -196,13 +196,13 @@ describe("contre quelle proie une cellule fille frappe plus fort", () => {
 describe("l'entretien en tête du Centrosome (upkeepLabel)", () => {
   it("sans cellule fille, rien ne se mange : « 0 / h », sans signe moins", () => {
     const state = { ...player(), troops: partyOf() };
-    expect(upkeepLabel(state, "fr")).toBe("0 / h");
-    expect(upkeepLabel(state, "en")).toBe("0 / h");
+    expect(upkeepLabel(state, "fr")).toBe("0\u00A0/\u00A0h");
+    expect(upkeepLabel(state, "en")).toBe("0\u00A0/\u00A0h");
   });
 
   it("avec des cellules filles, ce qu'elles mangent par heure, précédé du signe moins", () => {
     const state = player();
     const perHour = formatPerHour(upkeepPerHour(state), "fr");
-    expect(upkeepLabel(state, "fr")).toBe(`−${perHour} / h`);
+    expect(upkeepLabel(state, "fr")).toBe(`−${perHour}\u00A0/\u00A0h`);
   });
 });

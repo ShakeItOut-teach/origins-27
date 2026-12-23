@@ -24,7 +24,7 @@ export const enMap = {
   "label.worldHint": "Zoom in to tap an organism or a deposit.",
   "label.day": "Day {n}",
   "label.depth": "{n} m",
-  "deposit.left": "Left: {n} / {m} · {s}",
+  "deposit.left": "Left: {n}\u00A0/\u00A0{m} · {s}",
   "label.shared": "Shared deposit: every organism feeds on it. It runs out.",
   "label.migrateToZone": "Rise to {zone}",
   "label.migrateAbout": "{science} · {text}",

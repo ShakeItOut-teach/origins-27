@@ -13,7 +13,7 @@ import type { ChatLine, ChatRequest, ChatResult, HiddenLine } from "../game/chat
 import { noteGesture } from "../game/gestures";
 import { ChatLineItem, HiddenList } from "./ChatLineItem";
 import type { Community } from "../game/community";
-import { translate } from "../game/text";
+import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 
 const REFRESH_MS = 15_000;
@@ -151,9 +151,7 @@ export function ChatPanel({ lang, community, now }: Props) {
               {t("chat.send")}
             </button>
           </form>
-          <p className="chat-count">
-            {draft.length} / {MAX}
-          </p>
+          <p className="chat-count">{fillText(t("chat.count"), { n: draft.length, max: MAX })}</p>
           {notice !== null && (
             <p className="sheet-building is-warning" data-testid="chat-notice">
               {notice}

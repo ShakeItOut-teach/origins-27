@@ -4,8 +4,8 @@
  * help and the batches of the bottom bar.
  */
 export const enCentrosome = {
-  "centro.perHour": "−{n} / h",
-  "centro.upkeepAdds": "+{n} / h",
+  "centro.perHour": "−{n}\u00A0/\u00A0h",
+  "centro.upkeepAdds": "+{n}\u00A0/\u00A0h",
   "centro.upkeepOutruns": "Production will fall short: without harvests, famine will kill some.",
   "centro.born.title": "Births",
   "centro.born.lot": "{troop} × {n}",
@@ -15,7 +15,7 @@ export const enCentrosome = {
   "centro.strong.soft": "×{n} against soft prey",
   "centro.strong.aggressive": "×{n} against aggressive prey",
   "centro.strong.fleeing": "×{n} against fleeing prey",
-  "centro.stat.eatsValue": "{n} / h",
+  "centro.stat.eatsValue": "{n}\u00A0/\u00A0h",
   "centro.voice.count": "Daughter cells: {n}",
   "centro.voice.attackAll": "Attack of all: {n}",
   "centro.voice.defenseAll": "Defence of all: {n}",

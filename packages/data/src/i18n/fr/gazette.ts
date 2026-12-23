@@ -1,7 +1,7 @@
 /** Textes français : la Gazette : nouvelles, fossiles, crises, espèce, APEX, lignées terrestres, Muséum. */
 export const frGazette = {
   "label.gazette": "Gazette",
-  "gazette.kicker": "Gazette de l’océan · jour {day} / {total}",
+  "gazette.kicker": "Gazette de l’océan · jour {day}\u00A0/\u00A0{total}",
   "gazette.calm": "Calme plat dans l’océan",
   "gazette.daysLeft": "Fin de la saison dans {n} j",
   "gazette.over": "La saison est terminée.",

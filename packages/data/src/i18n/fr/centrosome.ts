@@ -4,8 +4,8 @@
  * sous cadenas, l'aide « ? » et les lots de la barre du bas.
  */
 export const frCentrosome = {
-  "centro.perHour": "−{n} / h",
-  "centro.upkeepAdds": "+{n} / h",
+  "centro.perHour": "−{n}\u00A0/\u00A0h",
+  "centro.upkeepAdds": "+{n}\u00A0/\u00A0h",
   "centro.upkeepOutruns": "La production ne suivra plus : sans récolte, la famine en tuera.",
   "centro.born.title": "Naissances",
   "centro.born.lot": "{troop} × {n}",
@@ -15,7 +15,7 @@ export const frCentrosome = {
   "centro.strong.soft": "×{n} contre les proies molles",
   "centro.strong.aggressive": "×{n} contre les proies agressives",
   "centro.strong.fleeing": "×{n} contre les proies fuyantes",
-  "centro.stat.eatsValue": "{n} / h",
+  "centro.stat.eatsValue": "{n}\u00A0/\u00A0h",
   "centro.voice.count": "Cellules filles : {n}",
   "centro.voice.attackAll": "Attaque de toutes : {n}",
   "centro.voice.defenseAll": "Défense de toutes : {n}",

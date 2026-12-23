@@ -155,7 +155,7 @@ describe("la tête : toutes les cellules filles ensemble, comptées par le moteu
     expect(html).toContain(
       `aria-label="Défense de toutes\u00A0: ${formatCount(force.defense, "fr")}"`,
     );
-    expect(html).toMatch(/aria-label="Entretien\u00A0: [^"]*\/ h"/);
+    expect(html).toMatch(/aria-label="Entretien\u00A0: [^"]*\u00A0\/\u00A0h"/);
   });
 
   it("un « ? » en tête, qui ouvre l'aide des signes", () => {
@@ -318,10 +318,12 @@ describe("ce qu'un lot ajoute à l'entretien, dans la barre (ADR 0103)", () => {
     const state = { ...fed, organelles: { ...fed.organelles, mitochondrion: 5 } };
     const html = bar(state, "hunter");
     expect(html).toMatch(
-      /data-testid="troop-upkeep"><svg[^>]*data-icon="upkeep"[\s\S]*?<strong><svg[\s\S]*?<\/svg>\+\d+ \/ h<\/strong><\/span>/,
+      /data-testid="troop-upkeep"><svg[^>]*data-icon="upkeep"[\s\S]*?<strong><svg[\s\S]*?<\/svg>\+\d+\u00A0\/\u00A0h<\/strong><\/span>/,
     );
     // Le mot est dit aux lecteurs d'écran, plus montré.
-    expect(html).toMatch(/aria-label="Entretien\u00A0: \+\d+ \/ h" data-testid="troop-upkeep"/);
+    expect(html).toMatch(
+      /aria-label="Entretien\u00A0: \+\d+\u00A0\/\u00A0h" data-testid="troop-upkeep"/,
+    );
     expect(html).not.toContain("troop-outruns");
   });
 

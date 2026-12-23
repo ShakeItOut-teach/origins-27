@@ -112,7 +112,7 @@ export const frTroops = {
   "companion.form.resilience.pure": "forteresse",
   "label.strength": "Force",
   "label.weak": "Faiblesse",
-  "label.genesShared": "{n} / {total} gènes partagés",
+  "label.genesShared": "{n}\u00A0/\u00A0{total} gènes partagés",
   "state.grown": "Il a atteint sa forme adulte.",
   "state.shareNeedsGene": "il vous faut un gène de cette famille",
 

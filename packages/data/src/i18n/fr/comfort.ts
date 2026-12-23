@@ -87,7 +87,7 @@ export const frComfort = {
   "stats.notify.text":
     "Par sorte : les appareils abonnés aujourd’hui, puis ce qui s’est passé sur 7 jours.",
   "stats.notify.row":
-    "Envoyées : {sent} · jeux ouverts dans l’heure : {visits} · abonnés : +{subscribed} / −{unsubscribed} · appareils perdus : {lost} · jetées en retard : {late}",
+    "Envoyées : {sent} · jeux ouverts dans l’heure : {visits} · abonnés : +{subscribed}\u00A0/\u00A0−{unsubscribed} · appareils perdus : {lost} · jetées en retard : {late}",
   "stats.move.title": "Déménagement vers origins27.com",
   "stats.move.text":
     "Sur 30 jours : les parties qui ont suivi, et celles restées à l’ancienne adresse.",

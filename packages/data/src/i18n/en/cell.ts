@@ -136,13 +136,13 @@ export const enCell = {
   "advanced.levels.title": "Higher levels",
   "advanced.levels.text":
     "Each organelle can rise up to level {n}. These are long, ever more expensive worksites: enlarge your {o} first.",
-  "advanced.count": "Beyond level 5: {n} / {m}",
+  "advanced.count": "Beyond level 5: {n}\u00A0/\u00A0{m}",
   "advanced.evolutions.title": "Advanced evolutions",
   "advanced.evolutions.text":
     "The {o} expresses its evolutions up to level {n}, if it has reached that level itself. Each level costs and lasts more.",
   "advanced.drills.title": "Military research",
   "advanced.drills.text": "{n} levels per power, each twice as expensive as the one before.",
-  "advanced.drills.count": "Powers at their highest: {n} / {m}",
+  "advanced.drills.count": "Powers at their highest: {n}\u00A0/\u00A0{m}",
   "advanced.open": "Open: {o}",
   "sheet.maxed": "Highest level reached.",
   "speed.title": "Trial ×{n}",

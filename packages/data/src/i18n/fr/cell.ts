@@ -136,13 +136,13 @@ export const frCell = {
   "advanced.levels.title": "Niveaux supérieurs",
   "advanced.levels.text":
     "Chaque organite peut monter jusqu’au niveau {n}. Ce sont de longs chantiers, de plus en plus chers : agrandissez d’abord votre {o}.",
-  "advanced.count": "Au-delà du niveau 5 : {n} / {m}",
+  "advanced.count": "Au-delà du niveau 5 : {n}\u00A0/\u00A0{m}",
   "advanced.evolutions.title": "Évolutions poussées",
   "advanced.evolutions.text":
     "Le {o} exprime ses évolutions jusqu’au niveau {n}, s’il a lui-même atteint ce niveau. Chaque niveau coûte et dure davantage.",
   "advanced.drills.title": "Recherche militaire",
   "advanced.drills.text": "{n} niveaux par pouvoir, chacun deux fois plus cher que le précédent.",
-  "advanced.drills.count": "Pouvoirs au plus haut : {n} / {m}",
+  "advanced.drills.count": "Pouvoirs au plus haut : {n}\u00A0/\u00A0{m}",
   "advanced.open": "Ouvrir : {o}",
   "sheet.maxed": "Niveau le plus haut atteint.",
   "speed.title": "Essai ×{n}",
