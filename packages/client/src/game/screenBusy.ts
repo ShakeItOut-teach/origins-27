@@ -15,7 +15,7 @@ const KNOW = "[data-tuto-know]";
 export const WINDOW_SELECTOR = `${SHEET}, .loss, ${KNOW}`;
 
 export function pageCovered(page: Pick<Document, "querySelector" | "hidden">): boolean {
-  return page.hidden || page.querySelector(`${SHEET}, ${KNOW}`) !== null;
+  return page.hidden || page.querySelector(`${SHEET}, ${KNOW}, .strike`) !== null;
 }
 
 /** Vrai si une fenêtre, une fiche ou un bandeau est ouvert sous `root`. */

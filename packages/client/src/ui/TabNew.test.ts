@@ -93,16 +93,19 @@ describe("l'annonce d'un onglet nouveau ne reste pas (ADR 0147)", () => {
     expect(mount()).toBe("");
   });
 
-  it.each([".veil", "[data-tuto-know]"])("couverte par %s, son temps ne s'écoule pas", (over) => {
-    page.cover = over;
-    mount();
-    wait(60_000);
-    expect(shown()).toBe(true);
-    expect(saved.size).toBe(0);
-    page.cover = "";
-    wait(6000);
-    expect(html()).toBe("");
-  });
+  it.each([".veil", "[data-tuto-know]", ".strike"])(
+    "couverte par %s, son temps ne s'écoule pas",
+    (over) => {
+      page.cover = over;
+      mount();
+      wait(60_000);
+      expect(shown()).toBe(true);
+      expect(saved.size).toBe(0);
+      page.cover = "";
+      wait(6000);
+      expect(html()).toBe("");
+    },
+  );
 
   it("page cachée, son temps ne s'écoule pas", () => {
     page.hidden = true;
