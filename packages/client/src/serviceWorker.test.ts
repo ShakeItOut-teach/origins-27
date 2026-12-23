@@ -52,10 +52,13 @@ const href = (key: Key): string => new URL(typeof key === "string" ? key : key.u
 /** Une réserve du faux navigateur : une adresse, une réponse. */
 class Shelf {
   readonly entries = new Map<string, Kept>();
+  private reads = 0;
   keys(): Promise<{ url: string }[]> {
     return Promise.resolve([...this.entries.keys()].map((url) => ({ url })));
   }
   match(key: Key): Promise<Kept | undefined> {
+    this.reads += 1;
+    if (this.reads > 100) return Promise.reject(new Error("la réserve est lue sans fin"));
     return Promise.resolve(this.entries.get(href(key)));
   }
   put(key: Key, response: Kept): Promise<void> {
@@ -135,15 +138,13 @@ const file = (path: string) => ({ url: `${ORIGIN}${path}`, method: "GET", mode: 
 const bodyOf = async (answer: unknown) => ((await answer) as Kept | undefined)?.body;
 
 describe("la réserve de l'appareil change de nom (sw.js, ADR 0155)", () => {
-  // Écrits comme Vite les écrit : la page cite le code d'entrée par `/assets/…` ; le code cite les
-  // morceaux chargés à la demande par `"assets/…"` et `./…` ; les styles citent les polices par
-  // `url(/assets/…)`.
   const before = {
     "/": html('<script type="module" src="/assets/index-abc.js"></script>'),
     "/assets/index-abc.js": js(
-      'const m=["assets/lazy-def.js","assets/page-ghi.css"];import(`./lazy-def.js`);import("./absent-jkl.js")',
+      'const m=["assets/lazy-def.js","assets/page-ghi.css"];import(`./lazy-def.js`);import("./absent-jkl.js");import("./part-stu.js")',
     ),
     "/assets/lazy-def.js": js("le code chargé à la demande"),
+    "/assets/part-stu.js": js('import{a}from"./index-abc.js"'),
     "/assets/page-ghi.css": css("@font-face{src:url(/assets/font-mno.woff2)}"),
     "/assets/font-mno.woff2": binary("la police"),
     "/assets/absent-jkl.js": html("la page que le site renvoie pour un fichier absent"),
@@ -167,6 +168,7 @@ describe("la réserve de l'appareil change de nom (sw.js, ADR 0155)", () => {
         "/assets/index-abc.js",
         "/assets/lazy-def.js",
         "/assets/page-ghi.css",
+        "/assets/part-stu.js",
       ].map((path) => `${ORIGIN}${path}`),
     );
   });
