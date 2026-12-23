@@ -27,8 +27,6 @@ export function BattleFoeAt(props: {
   /** Le moment du combat : un autre rapport ouvert se compte une fois de plus. */
   readonly at: number;
   readonly onClose: () => void;
-  /** Dans le récit, « Refaire » est le bouton principal : celui-ci se fait discret (G-10). */
-  readonly quiet?: boolean;
 }) {
   const { lang, battle, onClose } = props;
   const foeAt = battle.foeAt;
@@ -43,7 +41,7 @@ export function BattleFoeAt(props: {
       <FactView fact={foeAtFact(lang, battle.mine, foeAt)} className="battle-foe-place" />
       <button
         type="button"
-        className={`button${props.quiet === true ? " button-quiet" : ""} battle-foe-show`}
+        className="button button-quiet battle-foe-show"
         data-testid="battle-foe-show"
         onClick={() => {
           noteGesture("foeAtMap");

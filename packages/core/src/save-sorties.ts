@@ -4,15 +4,18 @@ import { readBattle, writeBattle } from "./save-battle";
 import { isCount, isRecord, readCounts } from "./save-guards";
 import { LATER_TROOPS } from "./save-parts";
 import { writeTroops } from "./save-paths";
-import { readRaidExtras, withWholeInstants, writeRaidExtras } from "./save-raid";
+import { withWholeInstants } from "./save-instants";
+import { readRaidExtras, writeRaidExtras } from "./save-raid";
 import { PLACE_ID } from "./save-reports";
 import { sortieTarget } from "./sorties";
 import type { Expedition, Hunt, Raid, Sortie } from "./types";
 
 type Raw = Readonly<Record<string, unknown>>;
 
-const COMMON = ["energy", "restMs", "startedAt", "returnsAt"] as const;
-const GROUP = [...COMMON, "power", "proteins", "arrivesAt", "resolveAt"] as const;
+const TRIP = ["loot", "energy", "restMs", "startedAt", "returnsAt"] as const;
+const HUNT = ["power", "proteins", "energy", "restMs"] as const;
+const RAID = ["power", "sugar", "bricks", "proteins", "energy", "restMs"] as const;
+const TIMES = ["startedAt", "arrivesAt", "resolveAt", "returnsAt"] as const;
 
 function invalid(what: string): never {
   throw new TypeError(`sauvegarde invalide : ${what}`);
@@ -39,21 +42,22 @@ function readExpedition(value: Raw): Expedition {
     type: "expedition",
     place: targetOf(value.place, what),
     kind: PLACE_KINDS.find((id) => id === value.kind) ?? invalid(what),
-    ...readCounts(["loot", ...COMMON], value, [], what),
+    ...readCounts(TRIP, value, [], what),
     cancelled: flag(value.cancelled, what),
     ...(value.auto === true ? { auto: true } : {}),
   };
 }
 
-function readGroup(group: Raw, what: string) {
+function readGroup<K extends string>(group: Raw, what: string, counts: readonly K[]) {
   const value = withWholeInstants(group);
   if (!isRecord(value)) return invalid(what);
   const { outcome } = value;
   if (outcome !== null && !isRecord(outcome)) return invalid(what);
   return {
     kind: PREY_KINDS.find((id) => id === value.kind) ?? invalid(what),
-    ...readCounts(GROUP, value, [], what),
+    ...readCounts(counts, value, [], what),
     party: readCounts(TROOP_IDS, value.party, LATER_TROOPS, what),
+    ...readCounts(TIMES, value, [], what),
     outcome:
       outcome === null
         ? null
@@ -73,20 +77,19 @@ function readHunt(value: Raw): Hunt {
   return {
     type: "hunt",
     prey: targetOf(prey, what),
-    ...readGroup(value, what),
+    ...readGroup(value, what, HUNT),
     ...(taming === undefined ? {} : { taming: isCount(taming) ? taming : invalid(what) }),
   };
 }
 
 function readRaid(value: Raw): Raid {
   const what = "attaque";
-  const group = readGroup(value, what);
+  const group = readGroup(value, what, RAID);
   const battle = isRecord(value.outcome) ? value.outcome.battle : undefined;
   return {
     type: "raid",
     rival: targetOf(value.rival, what),
     ...group,
-    ...readCounts(["sugar", "bricks"], value, [], what),
     ...(group.outcome === null || battle === undefined
       ? {}
       : { outcome: { ...group.outcome, battle: readBattle(battle) } }),
@@ -115,7 +118,7 @@ function readSingles(raw: Raw, version: number, offense: HeroId | null): readonl
     if (version < since || value === null) return null;
     return isRecord(value) ? { ...value, ...more } : invalid("sorties");
   };
-  const trip = single(expedition, 2, {});
+  const trip = single(expedition, 2, raw.autoHarvest === true ? { auto: true } : {});
   const tamed = version >= 10 && isCount(taming) ? { taming } : {};
   const chase = single(hunt, 3, { ...tamed, ...leader });
   const attack = single(raid, 5, leader);

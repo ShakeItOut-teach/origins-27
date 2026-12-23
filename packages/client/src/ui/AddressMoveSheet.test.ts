@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AddressWait } from "./AddressWait";
+import { Voice } from "./Voice";
 import { AddressMoveSheet } from "./AddressMoveSheet";
 import type { AddressView } from "./AddressMoveSheet";
 
@@ -59,7 +60,7 @@ describe("la fenêtre du déménagement", () => {
 describe("l'attente pendant le transfert", () => {
   it("dit que la partie est en route, sans bouton, et se lit à voix haute", () => {
     for (const lang of ["fr", "en"] as const) {
-      const html = renderToStaticMarkup(createElement(AddressWait, { lang }));
+      const html = renderToStaticMarkup(createElement(AddressWait, { lang, Voice }));
       const texts = lang === "fr" ? frAddress : enAddress;
       expect(html).toContain('data-testid="address-wait"');
       expect(html).toContain('role="status"');

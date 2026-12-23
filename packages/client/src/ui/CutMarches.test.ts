@@ -1,3 +1,4 @@
+import { reachableDeposits } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { createElement, isValidElement } from "react";
@@ -47,6 +48,16 @@ describe("les marches sur la carte", () => {
     const html = map(sent(troopPlayer(), trip(0), hunt(0)));
     expect(html).toMatch(/aria-label="Mes marches · 2\/3"[^>]*data-testid="cut-marches"/);
     expect(html).toContain(`2/${String(BALANCE.sorties.places)}</span>`);
+  });
+
+  it("« Mes marches » arrive au-dessus des autres boutons du coin, qui ne bougent pas (G-51)", () => {
+    const corner = (state: PlayerState): string[] =>
+      [...map(state).matchAll(/data-testid="(cut-marches|auto-harvest|cut-you)"/g)].map(
+        ([, id = ""]) => id,
+      );
+    const rest = ["auto-harvest"];
+    expect(corner(troopPlayer())).toEqual(rest);
+    expect(corner(sent(troopPlayer(), trip(0)))).toEqual(["cut-marches", ...rest]);
   });
 
   it("le tableau porte le même bouton", () => {
@@ -103,12 +114,26 @@ describe("les marches sur la carte", () => {
     expect(far).toContain('role="timer"');
   });
 
+  it("une récolte qui vide son gisement garde son trajet", () => {
+    const home = troopPlayer();
+    const [vein] = reachableDeposits(home);
+    if (vein === undefined) throw new Error("gisement attendu");
+    const away = sent(home, { type: "gather", deposit: vein.id });
+    const html = map({ ...away, taken: { [vein.id]: vein.total } });
+    expect(count(html, /data-testid="cut-trip"/g)).toBe(1);
+    const card = sheet({ ...away, taken: { [vein.id]: vein.total } });
+    expect(card).toMatch(/<button[^>]*class="cut-row"/);
+  });
+
   it("la fiche : une ligne par marche, son rappel, et ce qui reste", () => {
     const html = sheet(sent(troopPlayer(), trip(0), hunt(0), raid(0)));
     expect(html).toContain('data-testid="marches-sheet"');
     expect(count(html, /data-testid="march-row"/g)).toBe(3);
     expect(count(html, /data-testid="march-recall"/g)).toBe(3);
-    expect(html).toMatch(/data-testid="marches-left">Vos 3 marches sont déjà en cours/);
+    expect(html).toMatch(
+      /role="img" aria-label="Vos 3 marches sont déjà en cours[^"]*" data-testid="marches-left"><svg.*?<\/svg>3\/3<\/p>/,
+    );
+    expect(html).not.toContain(">Vos 3 marches");
   });
 
   it("chaque rappel dit de quelle marche il parle à voix haute", () => {

@@ -1,17 +1,20 @@
-import { recallOrder, rivalName, sortieSlots, sortieTo, sortieViews } from "@o27/core";
+import { recallOrder, rivalFace, rivalName, sortieSlots, sortieTo, sortieViews } from "@o27/core";
 import type { PlayerState, Sortie, SortieView } from "@o27/core";
 import type { Order } from "@o27/data";
 import { ICON_NAMES, namesAt } from "./cutIcons";
 import type { TripIcon } from "./cutText";
-import { fightStatus } from "./cutText";
-import { targetById, targetName, worldArt } from "./cutTargets";
-import type { CutShow, CutSide } from "./cutTargets";
+import { marchStatus } from "./cutText";
+import { depositArt, predatorArt, preyArt, rivalArt, targetName } from "./cutTargets";
+import type { CutSide, CutTarget } from "./cutTargets";
+import { MARCH_PHASES } from "./cutTrips";
 import type { MarchPhase } from "./cutTrips";
 import { line } from "./facts";
 import type { LegendEntry } from "./facts";
 import { sortiesFull } from "./sortieText";
 import { fillText, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
+
+type TargetOf = (id: string) => CutTarget | undefined;
 
 export interface March {
   readonly id: string;
@@ -21,22 +24,18 @@ export interface March {
   readonly opens: boolean;
   readonly phase: MarchPhase;
   readonly auto: boolean;
-  readonly backMs: number;
+  readonly backMs: number | null;
   readonly voice: string;
   readonly recall: Order | null;
 }
 
-const PHASES: Readonly<Record<SortieView["phase"], MarchPhase>> = {
-  gathering: "out",
-  going: "out",
-  fighting: "fight",
-  waiting: "fight",
-  returning: "back",
-};
-
-const LEGEND_ICONS = ["approach", "clash", "homeward", "cycle"] as const satisfies readonly (
-  TripIcon | "cycle"
-)[];
+const LEGEND_ICONS = [
+  "approach",
+  "clash",
+  "homeward",
+  "cycle",
+  "march",
+] as const satisfies readonly (TripIcon | "cycle" | "march")[];
 
 function farName(state: PlayerState, sortie: Sortie, lang: Lang): string {
   if (sortie.type === "raid") {
@@ -44,28 +43,37 @@ function farName(state: PlayerState, sortie: Sortie, lang: Lang): string {
   }
   if (sortie.type === "expedition") return translate(lang, `deposit.${sortie.kind}.name`);
   const leviathan = sortie.prey.startsWith("e:");
-  return translate(lang, leviathan ? "story.kind.leviathan" : `prey.${sortie.kind}.name`);
+  return translate(lang, leviathan ? "event.leviathan.name" : `prey.${sortie.kind}.name`);
 }
 
-function farArt(sortie: Sortie): string {
-  if (sortie.type === "raid") return worldArt("rival-a");
-  if (sortie.type === "expedition") return worldArt(`place-${sortie.kind}`);
-  return worldArt(sortie.prey.startsWith("e:") ? "predator-2" : `prey-${sortie.kind}`);
+function farArt(state: PlayerState, sortie: Sortie): string {
+  if (sortie.type === "raid") return rivalArt(rivalFace(state, sortie.rival)?.hue ?? 0);
+  if (sortie.type === "expedition") return depositArt(sortie.kind);
+  return sortie.prey.startsWith("e:") ? predatorArt(2) : preyArt(sortie.kind);
 }
 
-function marchOf(state: PlayerState, show: CutShow, view: SortieView, lang: Lang): March | null {
+function marchOf(
+  state: PlayerState,
+  targetOf: TargetOf,
+  view: SortieView,
+  lang: Lang,
+): March | null {
   const sortie = sortieTo(state, view.target);
   if (sortie === null) return null;
-  const target = targetById(state, show, view.target);
+  const target = targetOf(view.target);
   const name = target === undefined ? farName(state, sortie, lang) : targetName(target, lang);
-  const phase = PHASES[view.phase];
-  const backMs = Math.max(0, view.returnsAt - state.now);
-  const said = [name, fightStatus(lang, phase === "fight", phase === "out", backMs)];
+  const phase = MARCH_PHASES[view.phase];
+  const left = view.returnsAt - state.now;
+  const backMs = view.phase === "waiting" && left <= 0 ? null : Math.max(0, left);
+  const said = [
+    name,
+    backMs === null ? translate(lang, "versus.waiting") : marchStatus(lang, phase, backMs),
+  ];
   if (view.auto) said.push(translate(lang, "autoHarvest.name"));
   return {
     id: view.target,
     name,
-    art: target === undefined ? farArt(sortie) : target.art,
+    art: target === undefined ? farArt(state, sortie) : target.art,
     side: target?.side ?? "pve",
     opens: target !== undefined,
     phase,
@@ -76,11 +84,11 @@ function marchOf(state: PlayerState, show: CutShow, view: SortieView, lang: Lang
   };
 }
 
-export function marches(state: PlayerState, show: CutShow, lang: Lang): March[] {
+export function marches(state: PlayerState, targetOf: TargetOf, lang: Lang): March[] {
   return sortieViews(state)
-    .map((view) => marchOf(state, show, view, lang))
+    .map((view) => marchOf(state, targetOf, view, lang))
     .filter((march) => march !== null)
-    .sort((a, b) => a.backMs - b.backMs);
+    .sort((a, b) => (a.backMs ?? 0) - (b.backMs ?? 0));
 }
 
 export function marchCount(state: PlayerState, lang: Lang): string | null {

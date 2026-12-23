@@ -4,10 +4,12 @@ import {
   oceanRivals,
   playerCell,
   playerDeposit,
+  sortieTo,
   visiblePlaces,
   visiblePrey,
 } from "@o27/core";
 import type { OceanCell, PlayerState } from "@o27/core";
+import { targetById } from "./cutTargets";
 import type { CutShow } from "./cutTargets";
 import { marches } from "./marches";
 import type { March } from "./marches";
@@ -23,13 +25,14 @@ export interface Guest {
 const GUEST_PX = 104;
 
 export function aimedCell(state: PlayerState, id: string): OceanCell | null {
+  const since = sortieTo(state, id)?.startedAt ?? state.now;
   const at = (spot: OceanCell | null | undefined): OceanCell | null =>
     spot === null || spot === undefined ? null : { x: spot.x, y: spot.y };
   return (
     at(oceanRivals(state).find((rival) => rival.id === id)) ??
-    at(playerDeposit(state, id, state.now)) ??
-    at(findPredator(state.worldSeed, id, state.now)) ??
-    at(findEvent(state.worldSeed, id, state.now))
+    at(playerDeposit(state, id, since)) ??
+    at(findPredator(state.worldSeed, id, since)) ??
+    at(findEvent(state.worldSeed, id, since))
   );
 }
 
@@ -58,7 +61,7 @@ export function oceanGuests(
   cell: number,
 ): Guest[] {
   const home = playerCell(state);
-  return marches(state, show, lang)
+  return marches(state, (id) => targetById(state, show, id), lang)
     .filter((march) => !shown.has(march.id))
     .map((march) => {
       const real = aimedCell(state, march.id);

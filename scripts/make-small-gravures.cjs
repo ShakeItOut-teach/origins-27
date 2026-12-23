@@ -1,10 +1,3 @@
-// Fabrique les petites copies des gravures, pour qu'un écran ne charge pas plus grand qu'il ne
-// montre : le médaillon d'un héros (40 points, `.hero-medal` de Heroes.css ; 120 px de large
-// suffisent jusqu'à un écran de densité 3) dans
-// `public/heros/medaillon/`, et l'APEX de l'arrivée en 640 px de large (320 points au téléphone)
-// dans `public/apex/640/`. Les grandes gravures restent pour les planches.
-// Aucune bibliothèque : le navigateur sans fenêtre de la vidéo fait le dessin, comme
-// `make-apex-icons.cjs`. À relancer si une gravure change : `node scripts/make-small-gravures.cjs`.
 const fs = require("node:fs");
 const path = require("node:path");
 const { open } = require("./video/navigateur.cjs");

@@ -72,7 +72,7 @@ export function CutSheets(props: Props) {
       <CutMarches
         state={state}
         lang={lang}
-        show={showOf(props)}
+        targetOf={(id) => targetById(state, showOf(props), id)}
         onTarget={(id) => {
           onOpen({ type: "target", id });
         }}

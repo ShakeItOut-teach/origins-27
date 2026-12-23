@@ -124,6 +124,25 @@ describe("sur la terre ferme, les événements rapportent deux fois plus", () =>
     expect(returned.gained + returned.lost).toBe(above.loot);
   });
 
+  it("une récolte partie sous la mer et rappelée une fois APEX rend tout ce qu'elle avait pris", () => {
+    const eruption = seen("eruption").find((event) => event.zone === 0);
+    if (eruption === undefined) throw new Error("éruption attendue dans les abysses");
+    const at = eruption.startsAt + HOUR;
+    const rich = eventDeposits(eruption).find((deposit) => deposit.zone === 0);
+    if (rich === undefined) throw new Error("gisement attendu");
+    const leaving = { ...player(at, false), apex: { endsAt: at + 1000, place: 0 } };
+    const { drawn } = gatherOffer(leaving, rich, at);
+    const sent = ok(leaving, { type: "gather", deposit: rich.id }, at);
+    expect(sent.taken[rich.id]).toBe(drawn);
+    const recalled = applyOrder(sent, { type: "cancelExpedition" }, at + 2000);
+    if (!recalled.ok) throw new Error(recalled.error);
+    expect(onLand(recalled.state)).toBe(true);
+    expect(recalled.state.taken).toEqual(leaving.taken);
+    expect(recalled.events).toContainEqual(
+      expect.objectContaining({ type: "expeditionCancelled", drawn }),
+    );
+  });
+
   it("efflorescence : son supplément double sur un gisement ordinaire, ses gisements rapportent le double", () => {
     let checked = 0;
     for (const bloom of seen("bloom")) {

@@ -10,7 +10,7 @@ import {
   visiblePlaces,
   visiblePrey,
 } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { PlayerState, Raid } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { HeroId, Order } from "@o27/data";
 
@@ -61,6 +61,16 @@ export const PREYS = visiblePrey(27, 4).map((prey) => prey.id);
 export const RIVALS = nearRivals(troopPlayer())
   .filter((rival) => !isAlly(troopPlayer(), rival))
   .map((rival) => rival.id);
+
+export function duel(more: Partial<Raid> = {}): PlayerState {
+  const state = sent(troopPlayer(), raid(0));
+  return {
+    ...state,
+    sorties: state.sorties.map((out) =>
+      out.type === "raid" ? { ...out, versus: 5, ...more } : out,
+    ),
+  };
+}
 
 export const trip = (index: number): Order => ({
   type: "sendExpedition",

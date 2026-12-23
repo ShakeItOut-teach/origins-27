@@ -45,3 +45,21 @@ describe("la page Entraide de l'alliance", () => {
     expect(html.match(/data-kind="main"/g)).toHaveLength(1);
   });
 });
+
+describe("la page Politique de l'alliance", () => {
+  it("le chef et les bannières arrivent ensemble (G-51)", () => {
+    const html = renderToStaticMarkup(
+      createElement(AllianceSheet, {
+        state: member(),
+        lang: "fr",
+        part: "politics",
+        onClose: () => undefined,
+        onOrder: () => true,
+      }),
+    );
+    const chief = html.indexOf('data-testid="politics"');
+    expect(chief).toBeGreaterThan(-1);
+    expect(html.indexOf('data-testid="banner-list"')).toBeGreaterThan(chief);
+    expect(html).not.toContain("on-demand-wait");
+  });
+});

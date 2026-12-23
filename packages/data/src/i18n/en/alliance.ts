@@ -19,7 +19,6 @@ export const enAlliance = {
   "label.credits": "Alliance credits",
   "label.yourRank": "Your rank",
   "label.officer": "Officer",
-  "label.officerAt": "{n} points to become Officer",
   "label.techs": "Alliance technologies",
   "alliance.techText":
     "Each donation gives {n} points, and {m} on the recommended technology. Donations today: {done} / {max}.",
@@ -46,10 +45,6 @@ export const enAlliance = {
   "state.giftClaimed": "Gift claimed: back tomorrow",
   "action.helpAll": "Help everyone ({n})",
   "state.noHelp": "Nobody to help right now",
-  "action.askHelp": "Ask for help",
-  "alliance.helped": "Your allies shortened the worksite",
-  "alliance.helping": "You help your allies",
-  "alliance.gift": "Alliance gift",
   "label.shop": "Alliance shop",
   "alliance.shopText": "Credits are earned by donating and by helping other members.",
   "alliance.shop.energy": "+{n} energy",
@@ -71,7 +66,6 @@ export const enAlliance = {
   "ranking.humans": "{n} human species in the ocean this season, including you.",
   "ranking.humansAlone": "For now, yours is the only human species in the ocean.",
   "state.ally": "This is an ally: you do not attack it.",
-  "label.allianceOf": "Alliance",
 
   "relation.ally": "ally",
   "relation.enemy": "enemy",

@@ -1,5 +1,4 @@
 import {
-  MICRO,
   crisisOf,
   plannedLevel,
   allianceToday,
@@ -22,6 +21,10 @@ import { Dialog } from "./ui/Dialog";
 import { MomentNotes } from "./ui/MomentNotes";
 import type { Moments } from "./ui/MomentNotes";
 import { doneNoteOf } from "./game/doneNote";
+import { withHunt } from "./game/huntNotes";
+import type { HuntNote } from "./game/huntNotes";
+import { firstNote, withLoss } from "./game/lossNotes";
+import type { Loss } from "./game/lossNotes";
 import type { Account } from "./game/api";
 import type { Community } from "./game/community";
 import type { Installer } from "./game/visit";
@@ -74,7 +77,6 @@ import { LexiconSheet } from "./ui/LexiconSheet";
 import { LazyStrikes } from "./ui/LazyStrikes";
 import { FeedsPanel, IncomingAttacks, useFeeds } from "./ui/FeedsPanel";
 import { ChatPanel } from "./ui/ChatPanel";
-import { PoliticsPanel } from "./ui/PoliticsPanel";
 import type { feedReport } from "./ui/FeedsPanel";
 import { CrisisSheet } from "./ui/SeasonSheets";
 import { SeasonDay } from "./ui/SeasonDay";
@@ -125,8 +127,7 @@ export function App({
   /** Les objets nouveaux du stock, et l'onglet Héros jusqu'où ils volent. */
   const [stockFresh, setStockFresh] = useState(0);
   const questsTab = useRef<HTMLButtonElement>(null);
-  /** Butin perdu au dernier retour, faute de place : on le dit, une fois. */
-  const [loss, setLoss] = useState<Moments["loss"]>(null);
+  const [losses, setLosses] = useState<readonly Loss[]>([]);
   const [tamed, setTamed] = useState(false);
   /** Le rapport de combat ouvert en page entière. */
   const [battle, setBattle] = useState<BattleReport | null>(null);
@@ -155,8 +156,7 @@ export function App({
   const [lexiconOpen, setLexiconOpen] = useState(false);
   setScience(science);
   /** Contenu du dernier coffre ouvert. */
-  /** Résultat de la dernière chasse rentrée. */
-  const [huntNote, setHuntNote] = useState<Moments["huntNote"]>(null);
+  const [hunts, setHunts] = useState<readonly HuntNote[]>([]);
   const state = useSyncExternalStore(store.subscribe, store.getState);
   /** Le coffre que le joueur est en train d'ouvrir, et sa scène. */
   const { opening, present, overlay: chestOverlay } = useChestOpening(store, state, lang);
@@ -174,9 +174,8 @@ export function App({
     () =>
       store.onEvents((events) => {
         for (const event of events) {
-          if (event.type === "expeditionReturned" && event.lost >= MICRO) {
-            setLoss({ resource: event.resource, amount: event.lost });
-          }
+          setLosses((notes) => withLoss(notes, event));
+          setHunts((notes) => withHunt(notes, event));
           if (event.type === "companionTamed") setTamed(true);
           if (event.type === "apexReached") setLanded(event.place);
           if (event.type === "contestEnded") setContestRank(event.rank);
@@ -203,9 +202,6 @@ export function App({
           if (event.type === "troopsStarved") {
             const dead = event.count;
             setStarved((count) => count + dead);
-          }
-          if (event.type === "huntReturned" && !event.cancelled) {
-            setHuntNote({ won: event.won, gained: event.gained, losses: event.losses });
           }
         }
       }),
@@ -514,9 +510,6 @@ export function App({
                 }}
               />
             ),
-            politics: (
-              <PoliticsPanel state={state} lang={lang} onOrder={(order) => store.send(order).ok} />
-            ),
             chat: <ChatPanel lang={lang} community={community} now={state.now} />,
           }}
           incoming={<IncomingAttacks state={state} lang={lang} feeds={feeds} />}
@@ -593,8 +586,8 @@ export function App({
               enlisted,
               beastNote,
               tamed,
-              huntNote,
-              loss,
+              huntNote: firstNote(hunts),
+              loss: firstNote(losses),
             }}
             close={{
               doneNote: () => {
@@ -619,10 +612,10 @@ export function App({
                 setTamed(false);
               },
               huntNote: () => {
-                setHuntNote(null);
+                setHunts((notes) => notes.slice(1));
               },
               loss: () => {
-                setLoss(null);
+                setLosses((notes) => notes.slice(1));
               },
             }}
           />

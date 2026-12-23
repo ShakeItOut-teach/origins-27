@@ -1,8 +1,9 @@
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
-import { marches, marchesLeft, marchLegend } from "../game/marches";
+import { marchCount, marches, marchesLeft, marchLegend } from "../game/marches";
 import type { March } from "../game/marches";
-import type { CutShow } from "../game/cutTargets";
+import { marchesFocus } from "../game/marchesFocus";
+import type { CutTarget } from "../game/cutTargets";
 import { fillText, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
@@ -13,7 +14,7 @@ import "./CutMarches.css";
 export function CutMarches(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
-  readonly show: CutShow;
+  readonly targetOf: (id: string) => CutTarget | undefined;
   readonly onTarget: (id: string) => void;
   readonly onClose: () => void;
   readonly onOrder: (order: Order) => boolean;
@@ -25,10 +26,11 @@ export function CutMarches(props: {
       testId="marches-sheet"
       closeLabel={translate(lang, "action.close")}
       onClose={props.onClose}
+      returnFocus={() => marchesFocus(document)}
       side
     >
       <ul className="marches">
-        {marches(state, props.show, lang).map((march) => (
+        {marches(state, props.targetOf, lang).map((march) => (
           <MarchRow
             key={march.id}
             march={march}
@@ -38,8 +40,14 @@ export function CutMarches(props: {
           />
         ))}
       </ul>
-      <p className="account-note" data-testid="marches-left">
-        {marchesLeft(state, lang)}
+      <p
+        className="marches-left"
+        role="img"
+        aria-label={marchesLeft(state, lang)}
+        data-testid="marches-left"
+      >
+        <LineIcon name="march" size={20} />
+        {marchCount(state, lang)}
       </p>
       <ScreenLegend
         lang={lang}
@@ -105,8 +113,14 @@ function MarchLine({ march, lang }: { readonly march: March; readonly lang: Lang
           {march.auto && <LineIcon name="cycle" size={20} />}
           {march.phase === "out" && <LineIcon name="approach" size={20} />}
           {march.phase === "fight" && <LineIcon name="clash" size={20} />}
-          <LineIcon name="homeward" size={20} />
-          {formatDuration(march.backMs, lang)}
+          {march.backMs === null ? (
+            <span>{translate(lang, "versus.waiting")}</span>
+          ) : (
+            <span className="march-back">
+              <LineIcon name="homeward" size={20} />
+              {formatDuration(march.backMs, lang)}
+            </span>
+          )}
         </small>
       </span>
     </>

@@ -337,6 +337,37 @@ describe("les ordres de sortie passent la porte du serveur", () => {
     expect(describeReturn(ALICE, reply(true))).toBeNull();
   });
 
+  it("une récolte en route d'une partie de la version 33, récolte automatique allumée, ne rend rien à la base", () => {
+    const born = createPlayer(7, START, at, { worldSeed: 27, slot });
+    const base: PlayerState = { ...born, tier: 6, energy: BALANCE.energy.max };
+    const [near] = playerDeposits(base, at).filter((entry) => entry.zone === base.zone);
+    if (!near) throw new Error("gisement attendu");
+    const sent = applyOrder(base, { type: "gather", deposit: near.id }, at);
+    if (!sent.ok) throw new Error(sent.error);
+    const { sorties, ...rest } = JSON.parse(serializeState(sent.state)) as {
+      readonly sorties: readonly Record<string, unknown>[];
+    };
+    const [trip] = sorties;
+    if (!trip) throw new Error("récolte attendue");
+    const { type, ...expedition } = trip;
+    expect(type).toBe("expedition");
+    const recall = (autoHarvest: boolean) => {
+      const single = { expedition, hunt: null, raid: null, taming: null };
+      const saved = JSON.stringify({ ...rest, ...single, version: 33, autoHarvest });
+      const recalled = applyOrder(deserializeState(saved), { type: "cancelExpedition" }, at + 1);
+      if (!recalled.ok) throw new Error(recalled.error);
+      const { state, events } = recalled;
+      expect(state.taken).toEqual(base.taken);
+      return describeReturn(ALICE, { status: "done", state, outcome: { ok: true, events } });
+    };
+    expect(recall(false)).toEqual({
+      player: ALICE,
+      deposit: near.id,
+      amount: sent.state.taken[near.id],
+    });
+    expect(recall(true)).toBeNull();
+  });
+
   it("un départ refusé ou rejoué ne compte pas dans la mesure", async () => {
     if (!first) throw new Error("lieu attendu");
     const t = setup();

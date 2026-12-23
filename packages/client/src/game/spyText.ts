@@ -9,16 +9,12 @@ import type { Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { line, signed, troopIcon } from "./facts";
 import type { Fact } from "./facts";
-import { listText } from "./storyText";
+import { listText } from "./battleWords";
 import { fillText, formatAmount, formatAway, formatCount, translate } from "./text";
 import type { Lang } from "./text";
 
 type Seen = NonNullable<Report["spy"]>;
 
-/**
- * Toutes les cellules filles vues, de la plus nombreuse à la moins nombreuse : un espionnage
- * complet n'en cache aucune sorte (le récit d'un combat, lui, s'en tient aux trois premières).
- */
 function troopsFact(lang: Lang, troops: NonNullable<Seen["troops"]>): Fact {
   const t = (key: TextKey): string => translate(lang, key);
   const seen = TROOP_IDS.filter((id) => troops[id] > 0).sort((a, b) => troops[b] - troops[a]);

@@ -101,7 +101,7 @@ function movementHundredths(power: number, grown: number): number {
   return Math.trunc((power * HEROES.movementPercent * grown) / 1000);
 }
 
-function leftDefense(state: PlayerState, slot: HeroSlot): boolean {
+export function leftDefense(state: PlayerState, slot: HeroSlot): boolean {
   return slot === "defense" && isHeroAway(state, state.heroes.defense);
 }
 

@@ -16,6 +16,7 @@ import {
 } from "./combatQueue";
 import type { CombatReport, ReturnShowing } from "./combatQueue";
 import { noteGesture } from "./gestures";
+import { panelOpen } from "./screenBusy";
 import type { GameStore } from "./store";
 
 export interface ReturnNews {
@@ -140,11 +141,6 @@ export function useReturnNews(store: GameStore, state: PlayerState): ReturnNews 
   };
 }
 
-/** Une fiche, une fenêtre ou un voile est ouvert, d'où qu'il vienne. */
-function screenBusy(): boolean {
-  return document.querySelector('.veil, [role="dialog"], [role="alertdialog"]') !== null;
-}
-
 /**
  * Ouvre la carte ou le bilan qui attend, dès que l'écran est libre. `blocked` : un tuto en cours,
  * la page de titre. `now` fait revenir la question à chaque pas de jeu.
@@ -152,7 +148,7 @@ function screenBusy(): boolean {
 export function useReturnGate(news: ReturnNews, blocked: boolean, now: number): void {
   const { shown, pending, settled, open } = news;
   useEffect(() => {
-    if (shown || !pending || !settled || blocked || screenBusy()) return;
+    if (shown || !pending || !settled || blocked || panelOpen(document)) return;
     open();
   }, [shown, pending, settled, blocked, open, now]);
 }

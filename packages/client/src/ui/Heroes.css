@@ -38,31 +38,6 @@
   cursor: pointer;
 }
 
-/* Une rareté se dit par sa couleur et toujours aussi par son nom (G-57). */
-.rarity-common {
-  --rarity: var(--rarity-common);
-}
-
-.rarity-uncommon {
-  --rarity: var(--rarity-uncommon);
-}
-
-.rarity-rare {
-  --rarity: var(--rarity-rare);
-}
-
-.rarity-epic {
-  --rarity: var(--rarity-epic);
-}
-
-.rarity-legendary {
-  --rarity: var(--rarity-legendary);
-}
-
-.rarity-mythic {
-  --rarity: var(--rarity-mythic);
-}
-
 /* Les petites capitales d'une étiquette : une place, une partie de la page. */
 .hero-caps {
   margin: 0;
@@ -100,21 +75,6 @@
   padding: var(--space-1);
   border-radius: var(--radius);
   background: var(--rarity);
-}
-
-.hero-paper {
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border-radius: calc(var(--radius) - var(--space-1));
-  background: var(--bone);
-}
-
-.hero-paper img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
 }
 
 .hero-plate-card .hero-paper {
@@ -161,29 +121,6 @@
 .is-unknown .hero-rarity-tag,
 .hero-medal.is-unknown {
   opacity: 0.6;
-}
-
-.hero-medal {
-  position: relative;
-  display: block;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  padding: var(--space-1);
-  border-radius: 50%;
-  background: var(--rarity);
-}
-
-.hero-medal .hero-paper {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-}
-
-.hero-stars {
-  display: inline-flex;
-  gap: var(--space-1);
-  color: var(--gold);
 }
 
 /* L'équipe : deux places côte à côte, chacune un bouton qui ouvre la fiche. */

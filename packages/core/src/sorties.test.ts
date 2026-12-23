@@ -505,12 +505,23 @@ describe("ce que l'interface lit", () => {
     expect(sortieViews(done)[0]).toMatchObject({ phase: "returning", canCancel: false });
     expect(sortieViews(sent)[1]).toMatchObject({
       type: "expedition",
-      phase: "gathering",
+      phase: "going",
       party: null,
       arrivesAt: null,
       auto: false,
       canCancel: true,
     });
+  });
+
+  it("une récolte va jusqu'à mi-chemin, puis rentre, et se rappelle jusqu'au bout", () => {
+    const sent = send(player(), trip(0));
+    const { returnsAt } = sent.sorties[0] ?? { returnsAt: NOW };
+    const half = NOW + (returnsAt - NOW) / 2;
+    const view = (now: number) => sortieViews({ ...sent, now })[0];
+    expect(view(half - 1)).toMatchObject({ phase: "going", canCancel: true });
+    expect(view(half)).toMatchObject({ phase: "returning", canCancel: true });
+    const back = ok(sent, { type: "cancelExpedition" }, half + 1000);
+    expect(sortieViews(back)[0]).toMatchObject({ phase: "returning", canCancel: false });
   });
 
   it("le motif d'un refus dit la cible déjà visée, ou l'heure où une place se libère", () => {

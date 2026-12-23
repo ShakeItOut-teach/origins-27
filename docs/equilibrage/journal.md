@@ -4859,3 +4859,124 @@ les quatre lignes aux mêmes seuils : il échoue donc sur celle-ci, et la suite 
 **La première session :** le robot note le rang du Noyau quand son chantier part, et non plus quand il
 entre dans la file ; il reçoit aussi les récompenses des tutos de l'équipe et de la file. Sans récolte,
 le rang 2 du Noyau part à 553 s dans les huit mondes, sous la borne de 600 s.
+
+## 2026-12-23 — Les recherches un peu plus en sucre, un peu moins en briques (T1-23)
+
+**Intention :** le joueur présent a tout au rang 20 au jour 23, à un jour près, dans chacun des huit
+mondes. Mandat du propriétaire (« Garde le jour 23 », « aller fais donc », ADR 0161). Aucune borne, aucune
+graine, aucun robot ne change.
+
+**Cause :** les briques décident de la fin de saison, et une recherche en coûte deux fois plus que de
+sucre. Un joueur riche en protéines n'est jamais arrêté dans ses recherches : elles prennent les briques
+de ses derniers bâtiments pendant que son sucre dort. C'est le cas des graines 6 et 8 (209 et 207 niveaux
+de recherche au jour 21 ; 195 dans la graine 1). Sur 48 mondes, la date de fin suit le nombre de
+recherches (corrélation 0,54). Le correctif du robot (T1-23) ne fait que déplacer la graine 6, déjà au
+bord : avec ou sans lui, elle gagne 385 ou 387 chasses, et la graine 8 finit au jour 25. D'un réglage à
+l'autre, un monde lent reste lent (0,8) : ce n'est pas seulement du bruit.
+
+**Ce que ça remplace :** la réponse « D » du propriétaire, le 21/12 (« Ne rien changer »), pour le prix de
+départ des recherches seulement (ADR 0161, « Le prix des recherches »). L'essai voisin de ce jour-là, 400 et
+575, est plus haut dans ce journal.
+
+**Changement :** chaque recherche coûte au niveau 1 400 de sucre (300 avant) et 580 de briques (600
+avant), toujours ×1,5 par niveau ; `rivals.sugar.perDay` de 2420 à 2300, `rivals.bricks.perDay` de 1210
+à 1150 (2200 et 1100 avant les trois sorties).
+
+**Mesure avant et après** (tout au rang 20, monde des tests puis graines 1 à 8) :
+
+| Joueur          | Avant                                           | Après                                   |
+| --------------- | ----------------------------------------------- | --------------------------------------- |
+| Présent         | 23 ; 22, 23, 23, 23, 24, 25, 23, 25             | 23 ; 23, 24, 24, 23, 23, 23, 23, 24     |
+| Grand pilleur   | 23 ; 23, 22, 22, 22, 23, 22, 22, 22             | 23 ; 23, 23, 22, 23, 23, 24, 23, 22     |
+| Quatre visites  | 21 ; 21, 22, 21, 22, 21, 23, 23, 22             | 22 ; 21, 22, 22, 22, 21, 22, 23, 22     |
+| Ne pille jamais | 26 ; 25, 26, jamais, 26, 25, jamais, jamais, 26 | 27 ; 25, 26, 25, 27, 25, jamais, 27, 27 |
+
+| Médiane des huit mondes                    | Borne         |  Avant |  Après |
+| ------------------------------------------ | ------------- | -----: | -----: |
+| Présent : mondes au jour 25                | 1 au plus     |      2 |      0 |
+| Présent : réserve pleine à la connexion    | 10 % ou moins |  8,3 % |  0,8 % |
+| Présent : connexions à court, sur 270      | 60 au plus    |     38 |     33 |
+| Présent : niveaux de recherche à la fin    | —             |    222 |    220 |
+| Pilleur : puissance sur celle du récolteur | plus de 125 % |  152 % |  154 % |
+| Traverser la zone 3, en heures de sucre    | plus de 4 h   | 5,92 h | 4,65 h |
+
+**Cent mondes** (ces huit et 92 autres, pris sans choisir), jour où tout est au rang 20 :
+
+| Joueur                       | Avant         | Après       |
+| ---------------------------- | ------------- | ----------- |
+| Présent, moyenne             | 23,8          | 23,6        |
+| Présent, jour 21 ; 25        | 2 mondes ; 11 | 1 monde ; 5 |
+| Grand pilleur, jour 25       | 1 monde       | 2 mondes    |
+| Grand pilleur, sorti jour 22 | 1 monde       | aucun       |
+| Ne pille jamais, avant le 25 | 15 mondes     | 19 mondes   |
+
+**Écarté** (les mêmes huit mondes ; « casse » : une borne en dehors de celle du héros) :
+
+| Piste                                        | Présent, graines 1 à 8         | Ce qui casse                       |
+| -------------------------------------------- | ------------------------------ | ---------------------------------- |
+| Briques des rivaux +5 %                      | 22, 23, 23, 24, 24, 24, 23, 25 | le pilleur sort au jour 22         |
+| Briques des rivaux +10 %                     | 22, 23, 23, 23, 24, 24, 23, 25 | le pilleur sort au jour 22         |
+| Sucre et briques des rivaux +5 %             | 23, 23, 22, 23, 25, 23, 23, 25 | deux mondes au jour 25             |
+| Protéines des rivaux 100 à 80                | 22, 23, 23, 23, 25, 24, 23, 24 | le pilleur sort au jour 22         |
+| Protéines des rivaux 100 à 60                | 22, 22, 24, 23, 25, 23, 23, 25 | quatre pilleurs trop tôt           |
+| Prédateurs 175 et 440 à 170 et 420           | 22, 23, 22, 23, 24, 25, 23, 25 | deux mondes au jour 25             |
+| Charge d'une cellule 65 à 68                 | 22, 23, 24, 23, 24, 24, 23, 25 | le pilleur sort au jour 22         |
+| Deux accélérations par nouvel ennemi         | 22, 23, 23, 23, 25, 24, 23, 25 | deux mondes au jour 25             |
+| Jonctions, 400 briques au lieu de 480        | 22, 23, 24, 23, 24, 23, 21, 24 | le présent au jour 21              |
+| Prix des rangs 13 à 20 à 126 %               | 22, 22, 22, 22, 24, 23, 22, 24 | le récolteur au jour 24, deux fois |
+| Durée des rangs 13 à 20 à 125 %              | 23, 23, 22, 24, 24, 24, 23, 24 | rien, mais voir dessous            |
+| Recherches 400 et 580, rivaux inchangés      | 23, 23, 22, 23, 23, 23, 23, 24 | le pilleur sort au jour 22         |
+| Recherches 400 et 580, rivaux d'avant (2200) | 23, 24, 23, 24, 23, 23, 23, 24 | rien, mais voir dessous            |
+| Recherches 400 et 600, rivaux inchangés      | 23, 23, 24, 22, 24, 23, 23, 24 | rien, mais voir dessous            |
+
+- **La durée à 125 %** : ×1,26 a l'accord du propriétaire (ADR 0145), et sur 48 mondes le jour 25 ne passe
+  que de 5 mondes à 4.
+- **Les rivaux d'avant** : sur cent mondes, le grand pilleur finit au jour 25 dans 5 mondes au lieu de 2.
+- **400 et 600** : tout le monde paie plus, et 3 mondes sur 48 finissent au jour 25 ou après, contre 2.
+- **400 et 550** : la médiane du présent tombe au jour 22 sur cent mondes.
+
+**À surveiller :** les dates restent au jour près. Un autre changement du moteur ou d'un prix peut encore
+faire passer un monde d'un jour à l'autre : 5 mondes sur cent finissent au jour 25.
+
+## 2026-12-23 — La force du héros au tournoi (T1-41)
+
+**Intention :** l'unité du héros pèse nettement plus de 5 % de la force du grand pilleur, sans jamais
+passer 25 % avec ses bonus, chez aucun robot mesuré. Ces deux bornes sont des cibles de Claude du
+15/12/2026 pour le compagnon, l'APEX compté dans le total. Le plafond de 25 % du propriétaire (ADR 0145),
+« sans l'APEX », porte sur les héros en place, et le moteur le tient. Le joueur calme ne sort pas des
+eaux : on le fait entrer au tournoi comme s'il était APEX, par prudence.
+
+**Cause :** l'unité vaut la même chose pour tous en fin de saison, gènes et Symbiosome au maximum ;
+l'armée du grand pilleur, elle, a grossi avec les trois sorties.
+
+**Changement :** `TOURNAMENT.hero.perGene` de 700 à 900. L'unité ne compte plus l'affinité de l'espèce
+(×1,5), qui reste sur les bonus (T2-6) : à 900, un héros de Résilience dans sa famille valait 9 749,
+plus que l'APEX d'un Ankylosaure à 190 niveaux de recherche (9 592) ; il vaut 6 500. Les mesures
+dessous valent pour les deux : aucun robot n'a de héros dans sa famille de prédilection.
+
+**Mesure avant et après** (les huit mondes, recherches et rivaux déjà réglés ; médiane, puis le plus bas et
+le plus haut) :
+
+| Mesure                        | Borne       | 700 par gène         | 900 par gène         |
+| ----------------------------- | ----------- | -------------------- | -------------------- |
+| Unité seule, grand pilleur    | 5 % ou plus | 4,61 % (4,42 à 5,40) | 5,38 % (5,16 à 6,31) |
+| Unité seule, présent          | 5 % ou plus | 5,89 % (5,52 à 6,32) | 6,87 % (6,46 à 7,37) |
+| Unité et bonus, grand pilleur | 10 à 25 %   | 12,3 % (11,0 à 13,1) | 12,9 % (11,7 à 13,9) |
+| Unité et bonus, présent       | 10 à 25 %   | 14,2 % (12,4 à 15,2) | 15,1 % (13,2 à 16,1) |
+
+**Écarté :**
+
+- **850** : 5,21 % en médiane chez le grand pilleur, mais 4,98 % dans un monde.
+- **1000** : 5,77 % chez lui, mais le joueur calme (deux visites, aucun pillage), qui a la plus petite armée,
+  passe le plafond dans deux mondes sur neuf :
+
+| Joueur calme, unité et bonus |    700 |    900 |   1000 |
+| ---------------------------- | -----: | -----: | -----: |
+| Graine 4                     | 22,7 % | 24,8 % | 25,9 % |
+| Monde des tests              | 22,0 % | 24,2 % | 25,2 % |
+| Les sept autres, au plus     | 19,6 % | 21,3 % | 22,2 % |
+
+**À surveiller :** la marge est mince des deux côtés, 0,38 point au-dessus de 5 % et 0,2 point sous 25 % dans
+le pire monde du joueur calme. Une armée plus grosse ou plus petite en fin de saison demandera de remesurer.
+Le plafond de ce joueur est vérifié dans le monde des tests (`packages/bots/src/tournoi.test.ts`, rouge à
+1000 : 25,18 %), pas dans les huit autres.

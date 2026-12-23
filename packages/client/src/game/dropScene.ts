@@ -1,7 +1,7 @@
 import type { PlayerState } from "@o27/core";
 import { dropLayout } from "./dropLayout";
 import type { DropItem, DropSpot } from "./dropLayout";
-import { dropTargets } from "./cutTargets";
+import { dropTargets, targetById } from "./cutTargets";
 import type { CutShow, CutTarget } from "./cutTargets";
 import { aimedAngle } from "./mapTrips";
 import type { Box } from "./mapBoxes";
@@ -33,7 +33,9 @@ export function dropScene(
 ): DropScene {
   const targets = dropTargets(state, show);
   const known = new Set(targets.map((target) => target.id));
-  const guests = marches(state, show, lang).filter((march) => !known.has(march.id));
+  const guests = marches(state, (id) => targetById(state, show, id), lang).filter(
+    (march) => !known.has(march.id),
+  );
   const items = targets.map(itemOf).filter((item) => item !== null);
   const visitors = [...guests]
     .sort((a, b) => a.id.localeCompare(b.id))

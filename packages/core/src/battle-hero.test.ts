@@ -5,7 +5,7 @@
 import { BALANCE, HEROES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { heroSide } from "./battle-hero";
-import { heroPercent } from "./heroes";
+import { assignHero, heroPercent } from "./heroes";
 import { attackBy } from "./incoming";
 import {
   advance,
@@ -98,9 +98,8 @@ describe("le héros et la Paroi dans le rapport d'une défense (ADR 0146)", () =
     expect(withHero.total).toBe(cells + lines);
   });
 
-  it("un héros qui n'apporte rien à l'attaque n'est pas nommé à l'offensive", () => {
+  it("un héros qui n'apporte rien à l'attaque est nommé, à 0 %", () => {
     const base = defender(4, false);
-    // Un héros de mouvement à l'offensive raccourcit les trajets, sans rien ajouter à l'attaque.
     const moving: PlayerState = {
       ...base,
       heroes: {
@@ -109,7 +108,10 @@ describe("le héros et la Paroi dans le rapport d'une défense (ADR 0146)", () =
         offense: "heros-ichtyosaure",
       },
     };
-    expect(heroSide(moving, "offense")).toEqual({});
+    expect(heroSide(moving, "offense")).toEqual({
+      hero: { hero: "heros-ichtyosaure", level: 3, stars: 1, percent: 0 },
+    });
+    expect(heroSide(moving, "defense")).toEqual({});
   });
 
   it("l'issue ne dépend que des forces : le rapport le dit sans hasard", () => {
@@ -139,7 +141,11 @@ function sentWith(offense: PlayerState["heroes"]["offense"], tier?: number): Pla
     },
     heroes: {
       ...base.heroes,
-      owned: { "heros-helicoprion": OWNED, "heros-archelon": { ...OWNED, level: 5 } },
+      owned: {
+        "heros-helicoprion": OWNED,
+        "heros-ichtyosaure": OWNED,
+        "heros-archelon": { ...OWNED, level: 5 },
+      },
       offense,
     },
   };
@@ -244,6 +250,22 @@ describe("le héros d'une attaque contre un organisme : celui du départ (ADR 01
       raid.attackPercent = broken;
       expect(() => deserializeState(JSON.stringify(raw))).toThrow(TypeError);
     }
+  });
+});
+
+describe("un héros parti puis mis en défense (ADR 0161)", () => {
+  it("un héros parti, mis en défense pendant le trajet, n'est pas nommé dans la défense ; rentré, il l'est, même à 0 %", () => {
+    const placed = assignHero(sentWith("heros-ichtyosaure"), "defense", "heros-ichtyosaure");
+    if (!("state" in placed)) throw new Error(placed.error);
+    const away = placed.state;
+    expect(away.heroes.defense).toBe("heros-ichtyosaure");
+    expect(fought(away).defender.hero).toBeUndefined();
+    expect(fought({ ...away, sorties: [] }).defender.hero).toEqual({
+      hero: "heros-ichtyosaure",
+      level: 3,
+      stars: 1,
+      percent: 0,
+    });
   });
 });
 

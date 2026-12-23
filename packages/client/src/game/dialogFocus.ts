@@ -8,6 +8,7 @@ export const FOCUSABLE = [
   "input:not([disabled])",
   "select:not([disabled])",
   "textarea:not([disabled])",
+  "summary",
   "[tabindex]",
 ]
   .map((selector) => `${selector}:not([tabindex="-1"])`)
@@ -39,6 +40,14 @@ export function dialogKey(key: string, closable: boolean): "close" | "tab" | nul
 /** Les éléments focalisables des anneaux d'un dialogue, dans l'ordre : la région libre, puis lui. */
 export function focusablesIn(rings: readonly HTMLElement[]): HTMLElement[] {
   return rings.flatMap((ring) => Array.from(ring.querySelectorAll<HTMLElement>(FOCUSABLE)));
+}
+
+export function keepFocus(
+  panel: HTMLElement,
+  page: Pick<Document, "activeElement" | "body">,
+): void {
+  const { activeElement, body } = page;
+  if (activeElement === null || activeElement === body) panel.focus({ preventScroll: true });
 }
 
 /** Ce qu'un dialogue ouvert tient : ses éléments, ce qui le ferme, la page où il écoute. */

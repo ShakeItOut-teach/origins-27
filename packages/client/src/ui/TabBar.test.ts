@@ -27,6 +27,13 @@ describe("l'onglet nouveau", () => {
     expect(render(["cell", "heroes"], "cell", "en")).toContain("New: Cell");
   });
 
+  it("vient après les onglets : sur un écran large, ils ne bougent pas quand elle s'en va", () => {
+    const html = render(["cell", "heroes"], "cell");
+    expect(html.indexOf('data-testid="tab-new"')).toBeGreaterThan(
+      html.indexOf('data-testid="tab-heroes"'),
+    );
+  });
+
   it("aucun onglet nouveau : pas d'annonce", () => {
     expect(render(["cell", "heroes"], null)).not.toContain("tab-new");
   });

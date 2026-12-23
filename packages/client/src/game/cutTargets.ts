@@ -5,17 +5,20 @@
  */
 import {
   cellDistance,
+  findPredator,
   gatherOffer,
   isAlly,
   oceanRivals,
   placeOffer,
   playerCell,
+  playerDeposit,
   predatorOffer,
   preyOffer,
   raidOffer,
   reachableDeposits,
   reachablePredators,
   restingMs,
+  sortieTo,
   visiblePlaces,
   visiblePrey,
 } from "@o27/core";
@@ -73,6 +76,14 @@ export const TABLE_LIMITS: CutLimits = { rival: 30, deposit: 6, predator: 3 };
 /** Le chemin d'une gravure du monde : une cible, ou le décor d'une zone. */
 export const worldArt = (name: string): string => `/monde/${name}.webp`;
 
+export const placeArt = (kind: Place["kind"]): string => worldArt(`place-${kind}`);
+export const preyArt = (kind: Prey["kind"]): string => worldArt(`prey-${kind}`);
+export const rivalArt = (hue: number): string => worldArt(hue % 2 === 0 ? "rival-a" : "rival-b");
+export const depositArt = (kind: Deposit["kind"]): string =>
+  kind === "carcass" ? placeArt(kind) : worldArt(`deposit-${kind}`);
+export const predatorArt = (level: number): string =>
+  worldArt(`predator-${String(Math.min(2, level))}`);
+
 export function sideOf(state: PlayerState, rival: Rival): CutSide {
   if (isAlly(state, rival)) return "ally";
   return rival.human ? "pvp" : "pve";
@@ -96,7 +107,7 @@ const placeTarget = (state: PlayerState, place: Place): CutTarget => ({
   place,
   id: place.id,
   side: "pve",
-  art: worldArt(`place-${place.kind}`),
+  art: placeArt(place.kind),
   durationMs: placeOffer(place).durationMs,
   restingMs: restingMs(state, place.id),
 });
@@ -106,7 +117,7 @@ const preyTarget = (state: PlayerState, prey: Prey): CutTarget => ({
   prey,
   id: prey.id,
   side: "pve",
-  art: worldArt(`prey-${prey.kind}`),
+  art: preyArt(prey.kind),
   durationMs: preyOffer(prey, state).durationMs,
   restingMs: restingMs(state, prey.id),
 });
@@ -116,7 +127,7 @@ export const rivalTarget = (state: PlayerState, rival: Rival): CutTarget => ({
   rival,
   id: rival.id,
   side: sideOf(state, rival),
-  art: worldArt(rival.hue % 2 === 0 ? "rival-a" : "rival-b"),
+  art: rivalArt(rival.hue),
   durationMs: raidOffer(state, rival, state.now).durationMs,
   restingMs: restingMs(state, rival.id),
 });
@@ -126,8 +137,7 @@ export const depositTarget = (state: PlayerState, deposit: Deposit): CutTarget =
   deposit,
   id: deposit.id,
   side: "pve",
-  // La carcasse d'un gisement est la même gravure que celle d'un lieu (G-04).
-  art: worldArt(deposit.kind === "carcass" ? "place-carcass" : `deposit-${deposit.kind}`),
+  art: depositArt(deposit.kind),
   durationMs: gatherOffer(state, deposit, state.now).durationMs,
   restingMs: 0,
 });
@@ -137,7 +147,7 @@ export const predatorTarget = (state: PlayerState, predator: Predator): CutTarge
   predator,
   id: predator.id,
   side: "pve",
-  art: worldArt(`predator-${String(Math.min(2, predator.level))}`),
+  art: predatorArt(predator.level),
   durationMs: predatorOffer(state, predator, state.now).durationMs,
   restingMs: restingMs(state, predator.id),
 });
@@ -203,10 +213,6 @@ export function targetName(target: CutTarget, lang: Lang): string {
   }
 }
 
-/**
- * Une cible par son identifiant, où qu'elle soit (sans plafond) : cherchée d'abord, seule son offre
- * est calculée (F-16) ; `undefined` : elle n'existe plus, ou n'est pas débloquée (F-03).
- */
 export function targetById(state: PlayerState, show: CutShow, id: string): CutTarget | undefined {
   const byId = <T extends { readonly id: string }>(items: readonly T[]): T | undefined =>
     items.find((item) => item.id === id);
@@ -220,5 +226,16 @@ export function targetById(state: PlayerState, show: CutShow, id: string): CutTa
   const deposit = byId(reachableDeposits(state));
   if (deposit !== undefined) return depositTarget(state, deposit);
   const predator = show.predators ? byId(reachablePredators(state)) : undefined;
-  return predator === undefined ? undefined : predatorTarget(state, predator);
+  return predator === undefined ? leftTarget(state, show, id) : predatorTarget(state, predator);
+}
+
+function leftTarget(state: PlayerState, show: CutShow, id: string): CutTarget | undefined {
+  const sortie = sortieTo(state, id);
+  if (sortie?.type === "expedition") {
+    const deposit = playerDeposit(state, id, sortie.startedAt);
+    return deposit === null ? undefined : depositTarget(state, deposit);
+  }
+  if (sortie?.type !== "hunt" || !show.predators) return undefined;
+  const predator = findPredator(state.worldSeed, id, sortie.startedAt);
+  return predator === null ? undefined : predatorTarget(state, predator);
 }

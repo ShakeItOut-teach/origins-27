@@ -40,8 +40,8 @@ function raidFrom(
     ...sortieTimes(state.now, offer.durationMs),
     outcome: null,
     cancelled: false,
-    ...(aim.slot === null ? atDeparture(state) : { versus: aim.slot }),
     ...leaderOf(state),
+    ...(aim.slot === null ? atDeparture(state) : { versus: aim.slot }),
   };
 }
 

@@ -4,7 +4,7 @@ import { TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { partyOf, partySize, plannedLosses, spareLosses, takeLosses } from "./hunt";
+import { partyOf, partySize, plannedLosses, spareLosses, spreadLosses, takeLosses } from "./hunt";
 
 type Party = Record<TroopId, number>;
 
@@ -12,7 +12,11 @@ type Party = Record<TroopId, number>;
 function oneByOne(party: Party, percent: number, keepOne: boolean): Party {
   const size = TROOP_IDS.reduce((sum, id) => sum + party[id], 0);
   const most = keepOne ? Math.max(0, size - 1) : size;
-  let toLose = Math.min(most, Math.floor((size * percent) / 100));
+  return removed(party, Math.min(most, Math.floor((size * percent) / 100)));
+}
+
+function removed(party: Party, count: number): Party {
+  let toLose = count;
   const left: Party = { ...party };
   const lost = partyOf();
   while (toLose > 0) {
@@ -53,6 +57,18 @@ describe("les pertes d'un combat", () => {
           expect(partySize(lost)).toBe(plannedLosses(partySize(troops), percent, keep));
         },
       ),
+      { numRuns: 400 },
+    );
+  });
+
+  it("un nombre exact de pertes se répartit comme cellule par cellule, jusqu'au groupe entier", () => {
+    fc.assert(
+      fc.property(party, fc.nat(), (troops, wanted) => {
+        const count = wanted % (partySize(troops) + 1);
+        const lost = spreadLosses(troops, count);
+        expect(lost).toEqual(removed(troops, count));
+        expect(partySize(lost)).toBe(count);
+      }),
       { numRuns: 400 },
     );
   });

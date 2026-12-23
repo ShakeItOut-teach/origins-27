@@ -124,7 +124,7 @@ describe("le rapport détaillé d'une attaque", () => {
     let won = 0;
     for (const count of [1, 2, 4, 8, 16, 32, 64]) {
       const { battle } = raidTo({ [strong]: count }, false);
-      const advice = battleAdvice(battle);
+      const advice = battleAdvice(battle, "raid");
       if (advice.won) {
         won += 1;
         expect(advice.missing).toBe(0);
@@ -205,7 +205,7 @@ describe("le rapport détaillé d'une défense", () => {
       );
       expect(partySize(before.troops) - partySize(step.state.troops)).toBe(event.troopsLost);
       expect(step.state.reports[0]?.battle).toEqual(battle);
-      const advice = battleAdvice(battle);
+      const advice = battleAdvice(battle, "defense");
       if (!advice.won) {
         expect(advice.missing).toBe(battle.attacker.total - battle.defender.total);
       }

@@ -21,6 +21,7 @@ interface Props {
   readonly onOpen: (count: number) => void;
   readonly onClaim: (index: number) => ChestLoot | null;
   readonly taken: ChestLoot | null;
+  readonly takes: number;
 }
 
 /**
@@ -148,7 +149,13 @@ export function HeroChests(props: Props) {
       <Guaranteed state={state} lang={lang} />
       <Chances lang={lang} />
       {quests && (
-        <HeroTasks state={state} lang={lang} onClaim={props.onClaim} taken={props.taken} />
+        <HeroTasks
+          state={state}
+          lang={lang}
+          onClaim={props.onClaim}
+          taken={props.taken}
+          takes={props.takes}
+        />
       )}
     </section>
   );

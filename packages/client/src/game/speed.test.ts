@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./speed";
 import { ARRIVAL_STEPS_KEY } from "./arrival";
-import { TABS_MET_KEY } from "./tabsMet";
+import { TABS_MET_KEY, TABS_TOLD_KEY } from "./tabsMet";
 import { TUTORIALS_KEY } from "./tutorial";
 
 function memory(): Pick<Storage, "getItem" | "setItem" | "removeItem"> & { keys: () => string[] } {
@@ -51,6 +51,7 @@ describe("essai accéléré", () => {
     storage.setItem(TUTORIALS_KEY, "{}");
     trialClock(storage, () => 5, 600);
     storage.setItem(TABS_MET_KEY, "[]");
+    storage.setItem(TABS_TOLD_KEY, "[]");
     storage.setItem(ARRIVAL_STEPS_KEY, "{}");
     resetTrial(storage);
     expect(storage.keys()).toEqual(["o27.partie-locale.v1"]);

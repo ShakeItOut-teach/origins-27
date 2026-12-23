@@ -84,7 +84,7 @@ export const ICON_NAMES: readonly CutIconName[] = [
   { icon: "add", name: "cut.fore.add", needs: "hunt" },
   { icon: "strike", name: "cut.icon.bubble", needs: "hunt" },
   { icon: "approach", name: "cut.icon.out" },
-  { icon: "clash", name: "story.step.clash", needs: "hunt" },
+  { icon: "clash", name: "cut.icon.clash", needs: "hunt" },
   { icon: "homeward", name: "cut.icon.back" },
   { icon: "rest", name: "cut.icon.rest" },
   { icon: "route", name: "cut.sort.trip" },

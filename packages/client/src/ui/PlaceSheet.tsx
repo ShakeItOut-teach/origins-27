@@ -1,11 +1,11 @@
-import { capacity, placeOffer, recallOrder, sortieAt } from "@o27/core";
-import { statusTime } from "../game/cutText";
+import { harvestRoom, placeOffer, sortieAt } from "@o27/core";
 import type { Place, PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { placeBlocked } from "../game/blocked";
 import { formatDuration, formatSigned, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon } from "./icons";
+import { MarchNow } from "./MarchNow";
 import { SheetFrame } from "./SheetFrame";
 
 interface SheetProps {
@@ -27,7 +27,7 @@ export function PlaceSheet({
   const offer = placeOffer(place);
   const mine = sortieAt(state, "expedition", place.id);
   const restingFor = (state.placeReadyAt[place.id] ?? 0) - state.now;
-  const room = capacity(state, offer.resource) - state.resources[offer.resource];
+  const room = harvestRoom(state, offer.resource);
 
   const blocked = placeBlocked(state, { place: place.id, restingFor, energy: offer.energy }, lang);
 
@@ -51,27 +51,7 @@ export function PlaceSheet({
       </div>
 
       {mine !== null ? (
-        <>
-          <p className="sheet-building" data-testid="place-status">
-            {statusTime(
-              lang,
-              mine.cancelled ? "state.returning" : "state.away",
-              mine.returnsAt - state.now,
-            )}
-          </p>
-          {!mine.cancelled && (
-            <button
-              type="button"
-              className="button button-quiet"
-              data-testid="place-cancel"
-              onClick={() => {
-                onOrder(recallOrder(state, mine));
-              }}
-            >
-              {t("action.cancelExpedition")}
-            </button>
-          )}
-        </>
+        <MarchNow {...{ state, lang, onOrder }} sortie={mine} name="place" />
       ) : (
         <>
           {blocked === null && room < offer.loot && (

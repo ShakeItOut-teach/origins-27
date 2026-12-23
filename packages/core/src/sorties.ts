@@ -18,7 +18,7 @@ export type SortieOf<T extends SortieType> = Extract<Sortie, { readonly type: T 
 export type GroupSortie = SortieOf<"hunt" | "raid">;
 type Counts = Readonly<Record<TroopId, number>>;
 
-export type SortiePhase = "gathering" | "going" | "fighting" | "waiting" | "returning";
+export type SortiePhase = "going" | "fighting" | "waiting" | "returning";
 
 export interface SortieView {
   readonly type: SortieType;
@@ -67,6 +67,11 @@ export function firstSortie<T extends SortieType>(
   return sortiesOf(state, type)[0] ?? null;
 }
 
+export function raidsBackAt(state: Pick<PlayerState, "sorties">): number | null {
+  const backs = sortiesOf(state, "raid").map((raid) => raid.returnsAt);
+  return backs.length === 0 ? null : Math.max(...backs);
+}
+
 export function groupsOut(state: Pick<PlayerState, "sorties">): readonly GroupSortie[] {
   return state.sorties.filter((sortie): sortie is GroupSortie => sortie.type !== "expedition");
 }
@@ -110,17 +115,21 @@ export function fallen(sortie: GroupSortie, troop: TroopId): number {
   return sortie.outcome?.losses[troop] ?? 0;
 }
 
+export function sortieArrival(sortie: Sortie): number {
+  if (sortie.type !== "expedition") return sortie.arrivesAt;
+  return sortie.startedAt + (sortie.returnsAt - sortie.startedAt) / 2;
+}
+
 function phaseOf(sortie: Sortie, now: number): SortiePhase {
   if (sortie.cancelled) return "returning";
-  if (sortie.type === "expedition") return "gathering";
-  if (sortie.outcome !== null) return "returning";
-  if (now < sortie.arrivesAt) return "going";
+  if (sortie.type !== "expedition" && sortie.outcome !== null) return "returning";
+  if (now < sortieArrival(sortie)) return "going";
+  if (sortie.type === "expedition") return "returning";
   return now < sortie.resolveAt ? "fighting" : "waiting";
 }
 
 export function canCancelSortie(sortie: Sortie, now: number): boolean {
-  const phase = phaseOf(sortie, now);
-  return phase === "gathering" || phase === "going";
+  return sortie.type === "expedition" ? !sortie.cancelled : phaseOf(sortie, now) === "going";
 }
 
 export function canStrikeSortie(sortie: Sortie, now: number): boolean {
@@ -138,7 +147,7 @@ export function fightingSortie<T extends "hunt" | "raid">(
   return sortiesOf(state, type).find((sortie) => sortie === first) ?? null;
 }
 
-function viewOf(sortie: Sortie, now: number): SortieView {
+export function sortieView(sortie: Sortie, now: number): SortieView {
   const group = sortie.type === "expedition" ? null : sortie;
   return {
     type: sortie.type,
@@ -159,7 +168,7 @@ function viewOf(sortie: Sortie, now: number): SortieView {
 }
 
 export function sortieViews(state: PlayerState): readonly SortieView[] {
-  return state.sorties.map((sortie) => viewOf(sortie, state.now));
+  return state.sorties.map((sortie) => sortieView(sortie, state.now));
 }
 
 function relaunchCost(trip: SortieOf<"expedition">): number {

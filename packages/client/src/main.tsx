@@ -35,6 +35,7 @@ import { SessionLostSheet } from "./ui/SessionLostSheet";
 import { SoundDirector } from "./ui/SoundDirector";
 import { SeasonGate } from "./ui/SeasonGate";
 import { SpeedBadge } from "./ui/SpeedBadge";
+import { Voice } from "./ui/Voice";
 
 const rootElement = document.getElementById("root");
 if (rootElement === null) throw new Error("Élément #root introuvable");
@@ -51,7 +52,8 @@ const browser = browserSide(
     void import("./ui/AddressWait")
       .then(({ AddressWait }) => {
         if (!moving) return;
-        root.render(<AddressWait lang={initialLang(window.localStorage, navigator.languages)} />);
+        const lang = initialLang(window.localStorage, navigator.languages);
+        root.render(<AddressWait lang={lang} Voice={Voice} />);
       })
       .catch(() => undefined);
   },

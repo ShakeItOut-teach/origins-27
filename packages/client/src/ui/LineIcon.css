@@ -8,7 +8,6 @@
   stroke-linejoin: round;
 }
 
-/* Une étoile gagnée d'un héros (ADR 0139) : pleine, de la couleur de son trait. */
 .line-icon-filled {
   fill: currentColor;
 }

@@ -1,11 +1,44 @@
-import { advance, recallOrder, sortieAt, sortieSlots } from "@o27/core";
+import {
+  DAY_MS,
+  advance,
+  oceanRivals,
+  partyOf,
+  recallOrder,
+  rivalFace,
+  sortieAt,
+  sortieSlots,
+} from "@o27/core";
+import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { marchCount, marches, marchesLeft, marchLegend } from "./marches";
-import { PLACES, PREYS, RIVALS, at, hunt, raid, sent, trip, troopPlayer } from "./sorties.fixture";
+import * as list from "./marches";
+import { marchCount, marchesLeft, marchLegend } from "./marches";
+import { cutTargets, targetById, TABLE_LIMITS } from "./cutTargets";
+import type { CutShow } from "./cutTargets";
+import { cutTrips } from "./cutTrips";
+import { legendOf, line } from "./facts";
+import {
+  LEADER,
+  PARTY,
+  PLACES,
+  PREYS,
+  RIVALS,
+  at,
+  duel,
+  hunt,
+  raid,
+  sent,
+  trip,
+  troopPlayer,
+} from "./sorties.fixture";
+import { sortieBlocked } from "./sortieText";
+import { awayFact, awayText } from "./heroAway";
 import { fillText, formatDuration, translate } from "./text";
+import type { Lang } from "./text";
 
 const SHOW = { prey: true, world: true, predators: true };
+const marches = (state: PlayerState, show: CutShow, lang: Lang) =>
+  list.marches(state, (id) => targetById(state, show, id), lang);
 const MIXED = [trip(0), hunt(0), raid(0)];
 
 describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)", () => {
@@ -26,13 +59,13 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
     expect(new Set(rows.map((row) => row.id))).toEqual(
       new Set([at(PLACES, 0), at(PREYS, 0), at(RIVALS, 0)]),
     );
-    const times = rows.map((row) => row.backMs);
+    const times = rows.map((row) => row.backMs ?? 0);
     expect(times).toEqual([...times].sort((a, b) => a - b));
     for (const row of rows) {
       expect(row.name).not.toBe("");
       expect(row.opens).toBe(true);
       expect(row.voice).toContain(row.name);
-      expect(row.voice).toContain(formatDuration(row.backMs, "fr"));
+      expect(row.voice).toContain(formatDuration(row.backMs ?? 0, "fr"));
     }
   });
 
@@ -59,6 +92,39 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
     expect(row?.recall).toBeNull();
   });
 
+  it("la fiche et la carte disent la même phase : duel en attente, proie frappée, récolte au retour", () => {
+    const phases = (state: PlayerState) => ({
+      list: marches(state, SHOW, "fr").map((row) => row.phase),
+      cut: cutTrips(state).map((entry) => entry.phase),
+    });
+    const waiting = duel();
+    const [attack] = waiting.sorties;
+    if (attack?.type !== "raid") throw new Error("attaque attendue");
+    const both = (phase: string) => ({ list: [phase], cut: [phase] });
+    const late = attack.returnsAt + 1000;
+    expect(phases({ ...waiting, now: attack.resolveAt + 1000 })).toEqual(both("fight"));
+    expect(phases({ ...waiting, now: late })).toEqual(both("fight"));
+    expect(cutTrips({ ...waiting, now: late })[0]?.reach).toBe(1);
+    const chased = sent(troopPlayer(), hunt(0));
+    const struck = {
+      ...chased,
+      sorties: chased.sorties.map((out) =>
+        out.type === "hunt"
+          ? { ...out, outcome: { won: true, struck: true, losses: partyOf() } }
+          : out,
+      ),
+    };
+    const landed = sortieAt(chased, "hunt", at(PREYS, 0))?.arrivesAt ?? 0;
+    expect(phases({ ...struck, now: landed + 1000 })).toEqual(both("back"));
+    const gone = sent(troopPlayer(), trip(0));
+    const { startedAt = 0, returnsAt = 0 } = gone.sorties[0] ?? {};
+    const half = (startedAt + returnsAt) / 2;
+    expect(phases({ ...gone, now: half - 1000 })).toEqual(both("out"));
+    expect(phases({ ...gone, now: half + 1000 })).toEqual(both("back"));
+    const [home] = marches({ ...gone, now: half + 1000 }, SHOW, "fr");
+    expect(home?.recall).not.toBeNull();
+  });
+
   it("la récolte automatique se dit à voix haute, et tient une ligne", () => {
     const base = sent(troopPlayer(), trip(0));
     const auto = { ...base, sorties: base.sorties.map((out) => ({ ...out, auto: true as const })) };
@@ -81,8 +147,45 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
     expect(rows.map((row) => row.opens)).toEqual([false, false, false]);
     const names = rows.map((row) => row.name);
     expect(names).toContain(translate("fr", "deposit.debris.name"));
-    expect(names).toContain(translate("fr", "story.kind.leviathan"));
+    expect(names).toContain(translate("fr", "event.leviathan.name"));
     expect(names).toContain(translate("fr", "reports.someone"));
+  });
+
+  it("un prédateur parti, un gisement vidé, un rival sorti de la liste gardent leur nom et leur gravure", () => {
+    const home = troopPlayer();
+    const targets = cutTargets(home, SHOW, TABLE_LIMITS);
+    const prowler = targets.find((target) => target.kind === "predator");
+    const vein = targets.find(
+      (target) => target.kind === "deposit" && target.deposit.kind !== "carcass",
+    );
+    if (prowler?.kind !== "predator" || vein?.kind !== "deposit") throw new Error("cibles");
+    const away = sent(
+      home,
+      { type: "gather", deposit: vein.id },
+      { type: "huntPredator", predator: prowler.id, party: PARTY },
+    );
+    const known = (state: PlayerState) =>
+      marches(state, SHOW, "fr").map(({ id, name, art, opens }) => ({ id, name, art, opens }));
+    const before = known(away);
+    expect(before.map((row) => row.art).sort()).toEqual([vein.art, prowler.art].sort());
+    const emptied = { ...away, taken: { [vein.id]: vein.deposit.total } };
+    expect(known(emptied)).toEqual(before);
+    const later = { ...emptied, now: emptied.now + DAY_MS };
+    expect(known(later)).toEqual(expect.arrayContaining(before));
+    const near = new Set(oceanRivals(home).map((rival) => rival.id));
+    const high = Array.from({ length: 200 }, (_, slot) => `o:${String(slot)}`).filter(
+      (id) => !near.has(id) && id !== `o:${String(home.slot)}`,
+    );
+    const arts = high.slice(0, 20).map((rival) => {
+      const chasing = sent(home, raid(0));
+      const sorties = chasing.sorties.map((out) => ({ ...out, rival }));
+      const [row] = marches({ ...chasing, sorties }, SHOW, "fr");
+      expect(row?.art).toMatch(
+        (rivalFace(home, rival)?.hue ?? 0) % 2 === 0 ? /rival-a/ : /rival-b/,
+      );
+      return row?.art;
+    });
+    expect(new Set(arts).size).toBe(2);
   });
 
   it("ce qui reste : le nombre au singulier, au pluriel, puis quand revient la prochaine", () => {
@@ -100,10 +203,49 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
     );
   });
 
+  it("un duel sans réponse après l'heure du retour : ni minuteur à zéro, ni retour promis", () => {
+    const sent = duel({ leader: LEADER });
+    const [attack] = sent.sorties;
+    if (attack?.type !== "raid") throw new Error("attaque attendue");
+    const others = [1, 2].map((index) => ({
+      ...attack,
+      rival: at(RIVALS, index),
+      returnsAt: 9e15,
+    }));
+    const waits = translate("fr", "versus.waiting");
+    const full = { ...sent, now: attack.returnsAt + 1000, sorties: [attack, ...others] };
+    const [row] = marches(full, SHOW, "fr");
+    expect(row?.backMs).toBeNull();
+    expect(row?.phase).toBe("fight");
+    expect(row?.voice).toContain(waits);
+    const texts = [
+      row?.voice,
+      marchesLeft(full, "fr"),
+      sortieBlocked(full, at(PLACES, 0), "fr"),
+      sortieBlocked(full, attack.rival, "fr"),
+      awayText("fr", full, LEADER),
+      awayFact("fr", full, LEADER)?.label,
+    ];
+    for (const text of texts) {
+      expect(text).toMatch(/résultat/);
+      expect(text).not.toMatch(/\d s\b|[{}]/);
+    }
+    const soon = { ...full, now: attack.returnsAt - 60_000 };
+    expect(marches(soon, SHOW, "fr")[0]?.backMs).toBe(60_000);
+  });
+
   it("la légende ne nomme que ce que le palier montre (F-03)", () => {
     const icons = (tier: number): string[] => marchLegend("fr", tier).map((entry) => entry.id);
-    expect(icons(3)).toEqual(["approach", "homeward"]);
-    expect(icons(12)).toEqual(["approach", "clash", "homeward", "cycle"]);
+    expect(icons(3)).toEqual(["approach", "homeward", "march"]);
+    expect(icons(12)).toEqual(["approach", "clash", "homeward", "cycle", "march"]);
+  });
+
+  it("le retour a le même nom sur la carte et dans les autres légendes (G-04)", () => {
+    for (const lang of ["fr", "en"] as const) {
+      const [story] = legendOf(lang, [line("homeward")]);
+      const map = marchLegend(lang, 12).find((entry) => entry.id === "homeward");
+      expect(map?.text).toBe(story?.text);
+    }
   });
 
   it("rappelOrder du moteur : le même ordre que la ligne", () => {

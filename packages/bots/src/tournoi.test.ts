@@ -1,6 +1,3 @@
-// Les cibles du tournoi des APEX (ADR 0111 ; plan BP-05), jouées sur les parties des robots figées
-// à la fermeture du monde. Les chiffres sont dans `TOURNAMENT` (packages/data) ; chaque réglage
-// est noté au journal d'équilibrage avec ses mesures sur onze saisons.
 import { APEX_ORGANELLES, simulatedEntries, tournamentEntry, tournamentMeeting } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { APEX_LINEAGES, BALANCE } from "@o27/data";
@@ -86,6 +83,10 @@ describe("le tournoi des APEX joué par les robots (BP-05)", () => {
       const apex = entry.apex.attack + entry.apex.defense;
       expect((entry.hero?.attack ?? 0) + (entry.hero?.defense ?? 0)).toBeLessThan(apex);
     }
+  });
+
+  it("le héros du joueur calme, qui a la plus petite armée, reste à 25 % de sa force au plus", () => {
+    expect(heroShares(peaceful.frozen).total).toBeLessThanOrEqual(25);
   });
 
   it("à armée égale, aucune lignée ne gagne toutes ses rencontres", () => {

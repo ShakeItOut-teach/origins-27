@@ -162,10 +162,9 @@ interface Loaded {
   readonly version: number;
 }
 
-function readPlayer(stored: Stored, crowd?: Crowd): Loaded {
-  const state = deserializeState(stored.state);
-  // Comme pour tout calcul du serveur : avec les autres humains de la saison.
-  return { state: crowd === undefined ? state : withCrowd(state, crowd), version: stored.version };
+function readPlayer(text: string, crowd?: Crowd): PlayerState {
+  const state = deserializeState(text);
+  return crowd === undefined ? state : withCrowd(state, crowd);
 }
 
 /** Joue une attaque arrivée à l'heure du combat. */
@@ -183,7 +182,8 @@ async function settleOne(
     const stored = await repo.loadMany([row.attacker, row.defender, ...helperIds]);
     const read = (id: string): readonly { readonly id: string; readonly loaded: Loaded }[] => {
       const found = stored.get(id);
-      return found === undefined ? [] : [{ id, loaded: readPlayer(found, crowd) }];
+      if (found === undefined) return [];
+      return [{ id, loaded: { state: readPlayer(found.state, crowd), version: found.version } }];
     };
     const attacker = read(row.attacker)[0]?.loaded;
     const defender = read(row.defender)[0]?.loaded;
@@ -257,10 +257,28 @@ export interface OrderContext {
   readonly targetId: string | null;
 }
 
+interface ContextDeps {
+  readonly repo: PlayerStore;
+  readonly war?: WarRepository;
+  readonly log?: (error: unknown) => void;
+}
+
+function readTarget(
+  text: string,
+  crowd: Crowd | undefined,
+  log: ContextDeps["log"],
+): PlayerState | null {
+  try {
+    return readPlayer(text, crowd);
+  } catch (error) {
+    log?.(error);
+    return null;
+  }
+}
+
 /** Ce que le moteur doit savoir en plus pour juger cet ordre. */
 export async function contextFor(
-  repo: PlayerStore,
-  war: WarRepository | undefined,
+  { repo, war, log }: ContextDeps,
   state: PlayerState,
   order: Order,
   playerId: string,
@@ -283,7 +301,8 @@ export async function contextFor(
   if (owner === null) return { context: undefined, targetId: null };
   const stored = await repo.load(owner);
   if (stored === null) return { context: undefined, targetId: null };
-  return { context: { opponent: readPlayer(stored, state.crowd).state }, targetId: owner };
+  const opponent = readTarget(stored.state, state.crowd, log);
+  return { context: { opponent }, targetId: opponent === null ? null : owner };
 }
 
 function raidRecords(state: PlayerState, playerId: string): readonly RaidRecord[] {

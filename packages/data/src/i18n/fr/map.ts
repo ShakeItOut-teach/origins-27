@@ -23,7 +23,7 @@ export const frMap = {
   "label.day": "Jour {n}",
   // Une espace insécable devant : dans une boîte flexible, une espace ordinaire serait mangée.
   "label.depth": "{n} m",
-  "label.left": "Reste",
+  "deposit.left": "Reste\u00A0: {n} / {m} · {s}",
   "label.shared": "Gisement commun : tous les organismes s’y servent. Il se vide.",
   "label.migrateToZone": "Remonter vers {zone}",
   "label.migrateAbout": "{science} · {text}",
@@ -63,7 +63,6 @@ export const frMap = {
 
   "label.calendar": "Calendrier de la saison",
   "label.nextOpening": "Prochaine ouverture",
-  "label.in": "dans",
   "state.open": "Ouvert",
   "calendar.end": "Fin de la saison",
 
@@ -99,13 +98,10 @@ export const frMap = {
     "Des cendres couvrent la zone. Les cellules qui s’y trouvent produisent moins, et leurs gardes faiblissent : c’est le moment de les attaquer.",
   "event.leviathan.struck": "Le Léviathan a frappé votre cellule",
   "event.leviathan.repelled": "Vos défenses ont tenu face au Léviathan",
-  "event.leviathan.won": "Léviathan vaincu",
   "event.leviathan.note": "{text} {zone} · {depth} · Fin dans {t}.",
   "event.leviathan.noteStrike":
     "{text} {zone} · {depth} · Fin dans {t}. Votre cellule est à sa portée. Prochaine frappe dans {s}.",
   "event.leviathan.beaten": "Vous l’avez vaincu : il ne vous menace plus.",
-  "action.faceLeviathan": "Affronter",
-  "action.showOnMap": "Voir dans l’océan",
   "state.anoxic": "Zone sans oxygène : votre production baisse de 30 %",
   "state.weakened": "Affaibli par le manque d’oxygène",
   "label.eventDeposit": "Né d’un événement",

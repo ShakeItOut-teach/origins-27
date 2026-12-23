@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FOCUSABLE, dialogKey, firstFocus, holdDialog, tabTarget } from "./dialogFocus";
+import { FOCUSABLE, dialogKey, firstFocus, holdDialog, keepFocus, tabTarget } from "./dialogFocus";
 import type { DialogHold } from "./dialogFocus";
 
 describe("le premier élément qui reçoit le focus d'un dialogue", () => {
@@ -73,11 +73,16 @@ describe("ce qui peut recevoir le focus", () => {
     expect(FOCUSABLE).toContain("button:not([disabled])");
     expect(FOCUSABLE).toContain(':not([tabindex="-1"])');
   });
+
+  it("compte le titre d'un pli : sans lui, Tab repartait du premier et sautait la suite", () => {
+    expect(FOCUSABLE.split(", ")).toContain('summary:not([tabindex="-1"])');
+  });
 });
 
 /** Une page factice : l'élément qui a le focus, et les écouteurs posés sur elle. */
 class FakePage {
   activeElement: FakeElement | null = null;
+  body: FakeElement | null = null;
   readonly listeners = new Map<string, Set<(event: Event) => void>>();
   addEventListener(type: string, listener: (event: Event) => void): void {
     const set = this.listeners.get(type) ?? new Set();
@@ -219,6 +224,25 @@ describe("un dialogue qui laisse la lame libre (F-12)", () => {
     opened.page.fire("pointerdown", { target: opened.pigment });
     expect(opened.closed()).toBe(0);
     opened.page.fire("pointerdown", { target: opened.ailleurs });
+    expect(opened.closed()).toBe(1);
+  });
+
+  it("l'élément qui avait le focus disparaît : la fiche le reprend, et Échap la ferme (F-12)", () => {
+    const opened = open({ modal: true, around: null });
+    const { page, panel, pigment } = opened;
+    const keep = (): void => {
+      keepFocus(panel as unknown as HTMLElement, page as unknown as Document);
+    };
+    pigment.focus();
+    keep();
+    expect(page.activeElement === pigment).toBe(true);
+    page.body = new FakeElement(page, false);
+    for (const lost of [page.body, null]) {
+      page.activeElement = lost;
+      keep();
+      expect(page.activeElement === panel).toBe(true);
+    }
+    page.activeElement?.fire("keydown", key("Escape").event);
     expect(opened.closed()).toBe(1);
   });
 

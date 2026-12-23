@@ -9,6 +9,7 @@ import type { Left } from "../game/alertLeft";
 import { eventsNote } from "../game/startReserve";
 import type { ScreenAlert } from "../game/screenAlerts";
 import { fillText } from "../game/text";
+import { tutorialText } from "../game/tutorial";
 import type { Lang } from "../game/text";
 import type { TutorialView } from "../game/useTutorial";
 import { openingName } from "./CalendarSheet";
@@ -227,6 +228,7 @@ export function EventsBody({
  * lecteur d'écran, repère ouvert ou non.
  */
 export function ScreenNotes(props: Props) {
+  const { t, tutorial } = props;
   const alerts = screenAlerts(props);
   const items = [
     alerts.length > 0 ? alertsItem(alerts, props) : null,
@@ -240,7 +242,10 @@ export function ScreenNotes(props: Props) {
           <p key={alert}>{alertName(alert, props)}</p>
         ))}
       </div>
-      <InfoRail name={props.t("rail.label")} items={items} avoid={props.tutorial.ring} />
+      <div className="screen-notes-voice" role="status" data-testid="tuto-voice">
+        {tutorial.band !== null && tutorialText(t(`tuto.${tutorial.band.id}.goal`), t)}
+      </div>
+      <InfoRail name={t("rail.label")} items={items} avoid={tutorial.ring} />
     </>
   );
 }

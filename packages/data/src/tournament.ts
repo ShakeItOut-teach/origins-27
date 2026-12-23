@@ -1,9 +1,3 @@
-/**
- * Le tournoi des APEX (ADR 0111) : ce que valent l'APEX et son héros comme unités, et l'entrée
- * des organismes simulés. Le seuil des 50 humains est du propriétaire (décision 9) ; les autres
- * chiffres sont réglés avec les robots (plan, lot BP-05 ; journal d'équilibrage du 15/12/2026) :
- * cibles dans packages/bots/src/tournoi.test.ts.
- */
 import { z } from "zod";
 import { TROOP_IDS } from "./ids";
 import type { ApexLineage, GeneFamily } from "./ids";
@@ -120,7 +114,7 @@ export const TOURNAMENT: Tournament = TournamentSchema.parse({
     earlyBird: { attackPercent: 140, defensePercent: 30 },
   },
   hero: {
-    perGene: 700,
+    perGene: 900,
     perSymbiosomeLevel: 100,
     forms: {
       young: { attackPercent: 50, defensePercent: 50 },
