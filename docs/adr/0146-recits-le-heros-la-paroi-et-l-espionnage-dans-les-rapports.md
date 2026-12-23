@@ -3,6 +3,7 @@
 Date : 2026-12-20 · État : proposée (branche `refonte-v3-recits-donnees`, partie de la refonte
 v3, qui sort d'un seul tenant ; jamais seule sur `main`).
 Complète l'ADR 0144 : comble les trois manques de sa partie « Ce que le serveur ne garde pas ».
+Ses données et G-60 restent ; où elles se montrent change avec l'ADR 0168 (le rapport d'un combat).
 S'appuie sur l'ADR 0135 (les héros), l'ADR 0018 (combats sans hasard) et la règle B-20.
 Change la règle F-14 de `docs/regles/interface.md` : les règles numérotées de la charte vont
 jusqu'à G-60, ajoutée ici (les rapports en icônes et en chiffres). Ce qu'on risque : un rapport

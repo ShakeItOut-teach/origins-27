@@ -6,7 +6,9 @@ import { createPlayer } from "@o27/core";
 import type { GazetteNews, PlayerState, Report, RewardChest } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { describe, expect, it } from "vitest";
+import { foeName } from "./battleReport";
 import { newsText } from "./gazetteText";
+import { reportHead } from "./reportFacts";
 import { reportTitle } from "./reportText";
 import { weakenedKey } from "./rivalGuard";
 import { chestName } from "./stock";
@@ -34,6 +36,16 @@ describe("les mots de la terre ferme, hors de la carte (ADR 0115)", () => {
     expect(reportTitle("fr", land, report("hunt", true, "e:1"))).toBe("Grand prédateur vaincu");
     // Une chasse ordinaire n'a pas de mot de terre.
     expect(reportTitle("fr", land, report("hunt", true, "h:1"))).toBe(fr("reports.hunt.won"));
+  });
+
+  it("le nom d'en face d'une frappe et d'une chasse au grand prédateur", () => {
+    for (const shown of [report("leviathan", true, "e:1"), report("hunt", true, "e:1")]) {
+      expect(foeName("fr", land, shown)).toBe("Grand prédateur");
+      expect(reportHead("fr", land, shown).parts.at(-1)).toEqual({ name: "Grand prédateur" });
+      expect(foeName("fr", sea, shown)).toBe("Léviathan");
+      expect(foeName("en", sea, shown)).toBe("Leviathan");
+      expect(reportHead("fr", sea, shown).parts.at(-1)).toEqual({ name: "Léviathan" });
+    }
   });
 
   it("le coffre gagné contre lui", () => {

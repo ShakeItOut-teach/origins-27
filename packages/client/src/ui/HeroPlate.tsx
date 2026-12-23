@@ -4,6 +4,7 @@ import { heroImage, heroMedalImage, rarityName, rarityOf } from "../game/heroVie
 import { pluralForm, translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
+import "./HeroMedal.css";
 
 /**
  * La planche d'un héros (ADR 0139) : sa gravure sur le papier, dans le cadre de sa rareté, avec

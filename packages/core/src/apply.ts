@@ -87,7 +87,7 @@ function sendHunt(
   const offer = preyOffer(prey, state);
   if (state.energy < offer.energy) return { error: "noEnergy" };
   const windowMs = BALANCE.hunt.strikeWindowSeconds * 1000;
-  const arrivesAt = state.now + (offer.durationMs - windowMs) / 2;
+  const arrivesAt = state.now + Math.floor((offer.durationMs - windowMs) / 2);
   const returnsAt = state.now + offer.durationMs;
   const troops = { ...state.troops };
   for (const id of TROOP_IDS) troops[id] -= party[id];
@@ -149,7 +149,7 @@ function launch(
 ): Outcome {
   if (state.energy < offer.energy) return { error: "noEnergy" };
   const windowMs = BALANCE.hunt.strikeWindowSeconds * 1000;
-  const arrivesAt = state.now + (offer.durationMs - windowMs) / 2;
+  const arrivesAt = state.now + Math.floor((offer.durationMs - windowMs) / 2);
   const returnsAt = state.now + offer.durationMs;
   const troops = { ...state.troops };
   for (const id of TROOP_IDS) troops[id] -= party[id];
@@ -270,7 +270,7 @@ function sendRaid(
   const offer = raidOffer(state, rival, state.now);
   if (state.energy < offer.energy) return { error: "noEnergy" };
   const windowMs = BALANCE.hunt.strikeWindowSeconds * 1000;
-  const arrivesAt = state.now + (offer.durationMs - windowMs) / 2;
+  const arrivesAt = state.now + Math.floor((offer.durationMs - windowMs) / 2);
   const returnsAt = state.now + offer.durationMs;
   const troops = { ...state.troops };
   for (const id of TROOP_IDS) troops[id] -= party[id];

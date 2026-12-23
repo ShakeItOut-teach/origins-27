@@ -152,6 +152,11 @@ interface Loaded {
   readonly version: number;
 }
 
+function readPlayer(text: string, crowd?: Crowd): PlayerState {
+  const state = deserializeState(text);
+  return crowd === undefined ? state : withCrowd(state, crowd);
+}
+
 async function loadPlayer(
   repo: PlayerStore,
   playerId: string,
@@ -159,9 +164,7 @@ async function loadPlayer(
 ): Promise<Loaded | null> {
   const stored = await repo.load(playerId);
   if (stored === null) return null;
-  const state = deserializeState(stored.state);
-  // Comme pour tout calcul du serveur : avec les autres humains de la saison.
-  return { state: crowd === undefined ? state : withCrowd(state, crowd), version: stored.version };
+  return { state: readPlayer(stored.state, crowd), version: stored.version };
 }
 
 /** Joue une attaque arrivée à l'heure du combat. */
@@ -247,10 +250,28 @@ export interface OrderContext {
   readonly targetId: string | null;
 }
 
+interface ContextDeps {
+  readonly repo: PlayerStore;
+  readonly war?: WarRepository;
+  readonly log?: (error: unknown) => void;
+}
+
+function readTarget(
+  text: string,
+  crowd: Crowd | undefined,
+  log: ContextDeps["log"],
+): PlayerState | null {
+  try {
+    return readPlayer(text, crowd);
+  } catch (error) {
+    log?.(error);
+    return null;
+  }
+}
+
 /** Ce que le moteur doit savoir en plus pour juger cet ordre. */
 export async function contextFor(
-  repo: PlayerStore,
-  war: WarRepository | undefined,
+  { repo, war, log }: ContextDeps,
   state: PlayerState,
   order: Order,
   playerId: string,
@@ -271,9 +292,10 @@ export async function contextFor(
   if (slot === null) return { context: undefined, targetId: null };
   const owner = await war.ownerOf(slot);
   if (owner === null) return { context: undefined, targetId: null };
-  const opponent = await loadPlayer(repo, owner, state.crowd);
-  if (opponent === null) return { context: undefined, targetId: null };
-  return { context: { opponent: opponent.state }, targetId: owner };
+  const stored = await repo.load(owner);
+  if (stored === null) return { context: undefined, targetId: null };
+  const opponent = readTarget(stored.state, state.crowd, log);
+  return { context: { opponent }, targetId: opponent === null ? null : owner };
 }
 
 /** Après une écriture : la file suit l'attaque et les renforts du joueur, et note l'espionnage. */

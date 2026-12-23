@@ -1,0 +1,61 @@
+.rarity-common {
+  --rarity: var(--rarity-common);
+}
+
+.rarity-uncommon {
+  --rarity: var(--rarity-uncommon);
+}
+
+.rarity-rare {
+  --rarity: var(--rarity-rare);
+}
+
+.rarity-epic {
+  --rarity: var(--rarity-epic);
+}
+
+.rarity-legendary {
+  --rarity: var(--rarity-legendary);
+}
+
+.rarity-mythic {
+  --rarity: var(--rarity-mythic);
+}
+
+.hero-paper {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: calc(var(--radius) - var(--space-1));
+  background: var(--bone);
+}
+
+.hero-paper img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.hero-medal {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: var(--space-1);
+  border-radius: 50%;
+  background: var(--rarity);
+}
+
+.hero-medal .hero-paper {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.hero-stars {
+  display: inline-flex;
+  gap: var(--space-1);
+  color: var(--gold);
+}

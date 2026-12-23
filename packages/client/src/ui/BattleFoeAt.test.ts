@@ -5,14 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { BattleFoeAt } from "./BattleFoeAt";
 import { BattleSheet } from "./BattleSheet";
-import { JournalSheet } from "./JournalSheet";
 import { takeFreshFocus } from "../game/mapFocus";
-import { storyOf } from "../game/story";
-import { storyFacts } from "../game/storyText";
-
-/** Les phrases d'une image du récit : ce qu'entend un lecteur d'écran. */
-const storyLines = (...args: Parameters<typeof storyFacts>): string[] =>
-  storyFacts(...args).map((fact) => fact.label);
 
 /**
  * Le rapport d'un combat dit où était l'autre camp à l'instant du combat (ADR 0063), et offre
@@ -89,30 +82,20 @@ describe("la case de l'autre camp dans le rapport", () => {
     const shown = report({ ...fought, foeAt: { x: 12, y: -40 } });
     const state = player([shown]);
     const own = renderToStaticMarkup(
-      createElement(BattleSheet, { state, lang: "fr", report: shown, onClose: noop }),
+      createElement(BattleSheet, { state, lang: "fr", report: shown, known: true, onClose: noop }),
     );
-    expect(own).toContain('data-testid="battle-foe-at"');
+    expect(own.match(/data-testid="battle-foe-at"/g)).toHaveLength(1);
+    expect(own.replaceAll(/aria-label="[^"]*"/g, "").match(/12 E · 40 N/g)).toHaveLength(1);
     const others = renderToStaticMarkup(
       createElement(BattleSheet, {
         state,
         lang: "fr",
         report: shown,
+        known: false,
         onClose: noop,
         names: { attacker: "A", defender: "B", title: "A contre B" },
       }),
     );
     expect(others).not.toContain('data-testid="battle-foe-at"');
-  });
-
-  it("le récit la dit dès l'approche, et le journal ouvre ce récit (ADR 0144)", () => {
-    const shown = report({ ...fought, foeAt: { x: 12, y: -40 } });
-    const state = player([shown, report(fought)]);
-    const html = renderToStaticMarkup(
-      createElement(JournalSheet, { state, lang: "fr", seen: 0, onClose: noop }),
-    );
-    expect(html.match(/data-testid="journal-battle"/g)).toHaveLength(2);
-    const story = storyOf(state, shown, shown.battle);
-    const lines = storyLines("fr", state, shown, story, "approach");
-    expect(lines).toContain("Attaquant en 12 E · 40 N");
   });
 });

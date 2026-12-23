@@ -7,6 +7,7 @@
 import { applyOrder, battleAdvice, crowdStamp, partyOf, totalPower } from "@o27/core";
 import type { OrderErrorCode, PlayerState, Report } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
+import { preyTarget } from "./partyMemory";
 import { keptPer } from "./recheck";
 import type { Reading } from "./recheck";
 
@@ -82,7 +83,7 @@ export function missingForce(report: Report): number | null {
   const battle = report.battle;
   if (report.won || battle === undefined || battle.mine !== "attacker") return null;
   if (report.kind !== "raid" && report.kind !== "hunt") return null;
-  return battleAdvice(battle).missing;
+  return battleAdvice(battle, report.kind).missing;
 }
 
 /** Le même envoi que dans le rapport : même cible, même troupe. `null` si on ne sait pas le refaire. */
@@ -93,9 +94,11 @@ export function againOrder(report: Report): Order | null {
   for (const line of battle.attacker.troops) party[line.troop] += line.count;
   if (report.kind === "raid") return { type: "sendRaid", rival: report.who, party };
   if (report.kind !== "hunt") return null;
-  // Une chasse contre l'animal d'un événement : c'était le Léviathan.
-  return report.who.startsWith("e:")
-    ? { type: "huntLeviathan", event: report.who, party }
+  if (preyTarget(report.who) === "leviathan") {
+    return { type: "huntLeviathan", event: report.who, party };
+  }
+  return report.who.startsWith("p:")
+    ? { type: "huntPredator", predator: report.who, party }
     : { type: "sendHunt", prey: report.who, party };
 }
 
@@ -118,7 +121,7 @@ export function againChoice(
   const result = applyOrder(state, order, state.now);
   // L'énergie dépensée, lue dans l'état que rend le moteur : l'écran ne refait pas le prix.
   if (result.ok) return { order, refusal: null, energy: state.energy - result.state.energy };
-  return { order: null, refusal: refusalOf(result.error) };
+  return { order: null, refusal: refusalOf(order, result.error) };
 }
 
 const keptAgain = keptPer<AgainChoice | null>();
@@ -162,7 +165,15 @@ export function againChoiceKept(
   return keptAgain(report, state.now, reading, () => againChoice(state, report, canOrder));
 }
 
-const refusalOf = (error: OrderErrorCode): TextKey => REFUSALS[error] ?? "again.other";
+function refusalOf(order: Order, error: OrderErrorCode): TextKey {
+  const beaten = error === "placeResting" ? BEATEN[order.type] : undefined;
+  return beaten ?? REFUSALS[error] ?? "again.other";
+}
+
+const BEATEN: Partial<Record<Order["type"], TextKey>> = {
+  huntLeviathan: "event.leviathan.beaten",
+  huntPredator: "again.gone",
+};
 
 const REFUSALS: Partial<Record<OrderErrorCode, TextKey>> = {
   busy: "state.oneSortie",
@@ -170,6 +181,7 @@ const REFUSALS: Partial<Record<OrderErrorCode, TextKey>> = {
   noEnergy: "state.noEnergy",
   noTroops: "again.noTroops",
   unknownPrey: "again.gone",
+  unknownPredator: "again.gone",
   unknownEvent: "again.gone",
   unknownRival: "again.gone",
   placeResting: "again.resting",

@@ -75,6 +75,7 @@ export const enCut = {
   "cut.icon.guard": "Its guard",
   "cut.icon.out": "On the way",
   "cut.icon.back": "On the way back",
+  "cut.icon.clash": "The clash",
   "cut.icon.rest": "Resting",
   "cut.icon.harvest": "To harvest",
   "cut.fore.voice": "{v} · {m}",
