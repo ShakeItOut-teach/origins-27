@@ -24,6 +24,11 @@
   gap: var(--space-3);
 }
 
+.slide-gap .button {
+  flex: none;
+  min-width: 0;
+}
+
 .on-demand-failed {
   display: flex;
   flex-direction: column;
