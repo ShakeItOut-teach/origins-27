@@ -192,6 +192,12 @@
   padding: 0 var(--space-1) 0 0;
 }
 
+.slide-organelle:not(.is-beside):has(> .slide-queued) .on-slot {
+  top: 14px;
+  right: auto;
+  left: 0;
+}
+
 /* En chantier, sur une colonne de côté, la file se pose au-dessus du minuteur, contre la case,
    du même côté : le dessin de l'organite reste libre (propriétaire, 21/12/2026, ADR 0152). */
 .slide-organelle.is-building .slide-queued {

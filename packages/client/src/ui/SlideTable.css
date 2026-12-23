@@ -144,6 +144,11 @@
   left: calc(-1 * var(--space-1));
 }
 
+.slide-tile.is-building .on-slot {
+  top: calc(50% - 9px);
+  bottom: auto;
+}
+
 .slide-tile-name {
   max-width: 100%;
   overflow: hidden;
