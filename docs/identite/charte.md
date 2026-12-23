@@ -188,17 +188,26 @@ est vivante (au Centrosome, au plus 12 choses à la fois). Un morceau qui bouge 
 son lavis, mais pas son flou, et la cellule fille qui nage aussi : jamais une forme floutée qui
 bouge (G-54). À 24 px, ce flou fait un demi-point.
 
-**Le Centrosome sans texte** (ADR 0131) : chaque cellule fille tient sur deux lignes, séparées
-d'un filet fin. La première : sa silhouette de 24 px, son nom, et combien on en a, à droite. La
-seconde, en signes de 20 px et en chiffres Plex Mono : l'attaque (une pointe qui perce une
-membrane), la défense (l'écu de la rubrique Défense), le temps de naître (une montre de poche), et
-le prix à droite, aux signes des ressources ; le nombre qu'on en a est une couvée de trois
-cellules. Toucher une ligne la choisit, sa fiche ne s'ouvre plus : la barre du bas, collée, la
-fait naître par lot (+1, +10, +100, Max). Les niveaux pas encore recherchés suivent, du plus bas
-au plus haut : leurs silhouettes grises sur un fond levé cerclé de pointillés (G-07, G-12),
-avec leur étiquette de niveau (G-06), chacune sous un petit cadenas gravé, sans ce qu'elle vaut ;
-dessous, ce qui manque pour les ouvrir. Un « ? » en tête dit ce qui est requis pour les ouvrir, et
-ce que veut dire chaque signe.
+**Le Centrosome, la planche et le bassin** (ADR 0163) : en tête, d'une ligne, toutes les cellules
+filles ensemble (un total nul ne s'écrit pas) et, à droite, ce qu'elles mangent, qui suit le nombre
+réglé et passe au corail quand la production ne suit plus. Dessous, la planche : trois cases par
+ligne, sans cadre ni filet, chacune avec sa silhouette, combien on en a en grand et son nom ; celles
+qui vont naître s'ajoutent en vert au coin (« +21 »). La case choisie est sur le fond levé, son nom à
+l'accent. Puis des lignes calmes : les anciennes et les niveaux fermés, qui se déplient, la recherche
+militaire et l'amélioration. La planche défile et se fond dans le fond de la fiche sur 8 px, juste avant le
+bassin ; le bassin, lui, ne bouge pas. C'est un panneau fixe en bas, sur le
+fond levé : la silhouette choisie dans son rond d'eau, son attaque (une pointe qui perce une
+membrane) et sa défense (l'écu de la rubrique Défense), la proie qu'elle frappe plus fort, le nombre
+à taper, un curseur blanc, « Max n », le prix, le temps et « Naître × n ». Sa hauteur ne change pas
+d'une cellule à l'autre ni d'un état à l'autre ; clavier du téléphone ouvert, il se pose dessus, plus
+petit. Ouvert, un niveau fermé montre ses silhouettes grises sur un fond levé cerclé de pointillés
+(G-07, G-12), chacune sous son cadenas, sans ce qu'elle vaut ; dessous, ce qui manque pour l'ouvrir.
+Le « ? », à côté de la croix, dit ce que veut dire chaque signe montré, et le rôle du Centrosome et de
+la cellule fille choisie.
+
+**Le curseur d'un nombre** (`ui/TroopSlider.tsx`) : une piste de 4 px, pleine en blanc jusqu'au pouce,
+un pouce rond et blanc de 28 px (24 sur une ligne) dans une bande de 44 px au moins ; à côté, le même
+nombre se tape. Glisser vers le haut ou le bas fait défiler la page.
 
 Sur la carte (ADR 0143, 0169), un groupe en route montre au plus trois silhouettes, tête
 toujours à droite, sans cerne, sans rond dessous ni ombre : seules les sorties du joueur y sont
@@ -614,10 +623,12 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   chose, pas ce qu'elle est (§ 7). Dans l'arbre des évolutions, chaque évolution a son propre dessin
   (choix 3A) ; chaque branche a aussi son icône, près de son nom (ADR 0120). Un APEX a sa planche et son icône d'unité : la même gravure, recadrée (ADR 0116). Un organite a sa gravure sur la lame, son pictogramme partout ailleurs (ADR 0134). — _Machine, à construire (deux noms ne partagent pas le même dessin) ; Gardien (le dessin dit le rôle)._
 - **G-05 — Toujours une taille permise.** Une icône au trait mesure 24 px (onglet, bouton de
-  l'en-tête, repère, bouton icône) ou 20 px (dans un texte, une pastille de ressource, une croix
-  de fiche). Une gravure mesure 40 px (médaillon), 32, 24 ou
+  l'en-tête, repère, bouton icône) ou 20 px (dans un texte, une pastille de ressource, une croix de
+  fiche). Une gravure mesure 40 px (médaillon), 32, 24 ou
   20 px (fiche, liste, texte). Jamais entre deux. Une cellule fille : 32 px dans une fiche, 24 px
-  dans une liste, 20 px dans un texte (ADR 0107) ; dans une armée où combat un APEX, deux fois
+  dans une liste, 20 px dans un texte (ADR 0107) ; au Centrosome, 40 px sur une case, 56 px si
+  l'écran a au moins 800 px de haut, et dans le rond du panneau (88 px ; 112 px sur ces écrans dès
+  400 px de large ; 56 px sous 360 px de large et au-dessus du clavier) un peu moins des trois quarts du rond (ADR 0163) ; dans une armée où combat un APEX, deux fois
   moins : 16, 12 et 10 px (ADR 0116). L'APEX en unité prend les tailles d'une cellule fille. La
   gravure d'un organite sur la lame prend la taille de sa case de la grille (ADR 0134). Sur la carte et
   dans ses fiches (ADR 0143, propriétaire, 21/12/2026, « 8. Ok », ADR 0152), une gravure prend
@@ -630,7 +641,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   étiquette serrée au coin de sa silhouette, le chiffre à 10 px en sombre sur la couleur de son
   rang : vert tendre, bleu clair, violet clair, ocre clair, le texte clair au rang 5 (`--rank-1` à
   `--rank-5` ; choix 9A, 17A, 18A, ADR 0107). La même étiquette partout ; dans un texte, à 20 px,
-  elle se tait. Trois exceptions. À côté d'une cellule fille réduite (une armée où marche un APEX,
+  elle se tait. Quatre exceptions. Dans le rond du panneau du Centrosome, le chiffre est à 12 px
+  (ADR 0163). À côté d'une cellule fille réduite (une armée où marche un APEX,
   ADR 0116), l'étiquette se pose à côté d'elle, pas au coin, pour ne pas la couvrir (accord du
   propriétaire : « Oui, à côté »). Sur la lame, pendant le chantier d'un organite, le minuteur prend
   la place de son niveau, qui revient dès la fin du chantier et reste dans sa fiche (propriétaire,
@@ -642,7 +654,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   (`ui/TroopGlyph.test.ts`, `ui/Slide.test.ts`) ; Gardien._
 - **G-07 — Toujours les mêmes états, dits de la même façon.** Actif ou choisi : le fond se lève
   (`--raised`) et l'icône passe à l'accent ; sur la planche, le filet passe à l'os ; sur la lame,
-  un seul anneau à l'accent (ADR 0151). Verrouillé : le cadenas au trait et un filet en pointillé.
+  un seul anneau à l'accent (ADR 0151) ; au Centrosome, la silhouette choisie garde ses couleurs,
+  c'est son nom qui passe à l'accent (ADR 0163). Verrouillé : le cadenas au trait et un filet en pointillé.
   En cours : le minuteur en Plex Mono ; sur la lame, d'une seule unité (« 12 min »), à la place du
   niveau de l'organite (G-06), là où ses voisins lui laissent de l'eau. Si d'autres chantiers de
   cet organite attendent, le minuteur et la file ne font qu'une pastille : « 12 min », « · »,
@@ -711,7 +724,10 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   En attente : le libellé reste, un minuteur ou « … » le suit ; jamais une roue qui tourne. — _Gardien._
 
 - **G-13 — Jamais un bouton éteint muet.** Un bouton éteint dit, juste dessous, ce qui manque et où
-  le trouver (règle F-03). — _Gardien._
+  le trouver (règle F-03). Au Centrosome, rien ne bouge (propriétaire,
+  23/12/2026 : « Okay pardon, B pour qu'il ne bouge », ADR 0163) ; pour cela, ce qui manque se dit
+  juste au-dessus du bouton, à la place du curseur (lecture de Claude, ADR 0163). —
+  _Gardien._
 - **G-14 — Toujours un verbe sur un bouton de texte**, qui dit ce qui va se passer (« Naître »,
   « Ouvrir le coffre »). Jamais « OK », « Valider », « Cliquez ici ».
   Seule exception : le bouton de la fiche de l'objectif, à l'arrivée (`arrival.descend`), qui dit
@@ -882,12 +898,18 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 
 - **G-35 — Toujours la ponctuation française** : guillemets « » avec espaces insécables, tiret —,
   points de suspension en un seul signe (…), espace insécable avant « : ; ? ». Jamais « (s) » pour un
-  pluriel : on écrit la phrase pour le nombre. Jamais un texte abîmé par un double encodage
+  pluriel : on écrit la phrase pour le nombre. En français comme en anglais, un compte reste sur une
+  seule ligne : « 2 / 2 », « 3 / h » ont une espace insécable de chaque côté de la barre (le
+  propriétaire, le 23/12/2026 : « que ce soit 2/2 sur la même ligne », ADR 0171). Dans une
+  pastille, une étiquette ou un compteur serré, il s'écrit collé, sans aucune espace (« 7/10 »,
+  « 3/4 ») ; jamais d'espace ordinaire à côté de la barre. Jamais un texte abîmé par un double encodage
   (« Ã© » à la place de « é »). — _Machine (`charte.test.ts` de `data` et du client : le pluriel entre parenthèses, le texte abîmé ;
   ADR 0118 : espaces insécables avant « : ; ? ! » et dans les guillemets, ni espace ordinaire ni
   signe collé, et points de suspension, dans les textes français du jeu (`charte.test.ts` de
   `data`) et sur la page de présentation, texte, images et balises `meta` compris
-  (`theme/presentation.test.ts` du client) ; le tiret reste au gardien)._
+  (`theme/presentation.test.ts` du client) ; aucune espace ordinaire à côté d’une barre dans les
+  textes du jeu des deux langues (`charte.test.ts` de `data`) ; le tiret et un compte écrit hors
+  des textes restent au gardien)._
 - **G-36 — Toujours une majuscule au début de la phrase et aux noms propres, et nulle part
   ailleurs.** — _Gardien._
 - **G-37 — Toujours le français et l'anglais.** Chaque texte a ses deux langues dans `@o27/data`

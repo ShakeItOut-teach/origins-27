@@ -36,7 +36,6 @@ export const frScience = {
   "quest.sugarFromMap": "Récoltez {n} ATP sur la carte",
   "label.upkeepText":
     "Chaque cellule fille consomme de l’ATP. Si la vacuole tombe à zéro, les cellules en trop meurent de faim.",
-  "state.starving": "Vous dépensez plus d’ATP que vous n’en produisez.",
   "troop.hunter.name": "Phagocyte",
   "troop.armored.name": "Dinoflagellé cuirassé",
   "troop.swift.name": "Flagellé",
@@ -46,6 +45,7 @@ export const frScience = {
   "troop.carrier.name": "Noctiluque",
   "lineage.metabolism.text": "{n}\u00a0% d’ATP produit en plus.",
   "prey.soft.name": "Amibe",
+  "centro.upgrade": "Améliorer le Centrosome",
   "centro.strong.soft": "×{n} contre les amibes",
   "centro.strong.aggressive": "×{n} contre les didiniums",
   "centro.strong.fleeing": "×{n} contre les euglènes",
@@ -113,7 +113,6 @@ export const enScience = {
   "quest.sugarFromMap": "Harvest {n} ATP on the map",
   "label.upkeepText":
     "Each daughter cell uses up ATP. If the vacuole drops to zero, the cells you cannot feed starve.",
-  "state.starving": "You are spending more ATP than you make.",
   "troop.hunter.name": "Phagocyte",
   "troop.armored.name": "Armoured dinoflagellate",
   "troop.swift.name": "Flagellate",
@@ -123,6 +122,7 @@ export const enScience = {
   "troop.carrier.name": "Noctiluca",
   "lineage.metabolism.text": "{n}% more ATP produced.",
   "prey.soft.name": "Amoeba",
+  "centro.upgrade": "Upgrade the Centrosome",
   "centro.strong.soft": "×{n} against amoebas",
   "centro.strong.aggressive": "×{n} against didinia",
   "centro.strong.fleeing": "×{n} against euglenas",

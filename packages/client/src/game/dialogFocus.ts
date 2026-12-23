@@ -42,6 +42,17 @@ export function focusablesIn(rings: readonly HTMLElement[]): HTMLElement[] {
   return rings.flatMap((ring) => Array.from(ring.querySelectorAll<HTMLElement>(FOCUSABLE)));
 }
 
+const PRECEDING = 2;
+const FOLLOWING = 4;
+
+function browserMovesOn(panel: HTMLElement, from: Element | null, backwards: boolean): boolean {
+  if (from === null || from === panel || !panel.contains(from)) return false;
+  const side = backwards ? PRECEDING : FOLLOWING;
+  return focusablesIn([panel]).some(
+    (element) => (from.compareDocumentPosition(element) & side) !== 0,
+  );
+}
+
 export function keepFocus(
   panel: HTMLElement,
   page: Pick<Document, "activeElement" | "body">,
@@ -89,6 +100,7 @@ export function holdDialog(hold: DialogHold): () => void {
     }
     const focusables = focusablesIn(rings);
     const index = focusables.findIndex((element) => element === page.activeElement);
+    if (index === -1 && browserMovesOn(panel, page.activeElement, event.shiftKey)) return;
     const target = tabTarget(index, focusables.length, event.shiftKey);
     if (target === null) return;
     event.preventDefault();

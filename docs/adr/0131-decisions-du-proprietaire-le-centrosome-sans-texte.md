@@ -1,7 +1,11 @@
 # ADR 0131 — Les décisions du propriétaire : le Centrosome sans texte
 
 Date : 2026-12-16 · État : acceptée (demande du propriétaire du 15/12/2026) ; ce qui est marqué
-« Lecture de Claude » est une proposition de notre part, pas de lui.
+« Lecture de Claude » est une proposition de notre part, pas de lui. Changée en partie par
+l'ADR 0163 (points 1 et 2 : des cases à la place des lignes, leur nom écrit, un curseur et un
+nombre à taper à la place des lots ; point 3 : l'armée d'abord, du plus haut
+niveau au plus bas, la plus forte attaque d'abord à niveau égal ; points 4 et 5 : les niveaux fermés
+se montrent d'un toucher).
 Change en partie l'ADR 0087 (points 2, 3 et 4), l'ADR 0096 (points 4, 6 et 7), l'ADR 0103
 (point 1 : le nombre est celui du lot choisi) et l'ADR 0107 (point 4 : celles qui attendent ;
 le geste `troopSheet`).
@@ -93,7 +97,8 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
   pillage. La proie qu'elle frappe plus fort et la phrase de son rôle passent dans la barre, pour
   la cellule choisie.
 - **Les signes.** Trois dessins gravés neufs (`game/glyphsTroopStats.ts`) : l'attaque, une pointe
-  qui perce une membrane ; le temps de naître, une montre de poche ; le nombre qu'on en a, une
+  qui perce une membrane ; le temps de naître, une montre de poche (retirée par l'ADR 0163, qui
+  montre le temps par l'icône au trait) ; le nombre qu'on en a, une
   couvée de trois cellules. La défense reprend l'écu de la rubrique Défense (celui de la garde
   des rivaux) ; le cadenas, celui des gènes fermés. Le prix garde les signes des ressources.
 

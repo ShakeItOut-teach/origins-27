@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { mapMoment, readMapMemory, saveMapMemory } from "./mapMemory";
 import type { MapMoment } from "./mapMemory";
-import { deviceShelf } from "./partyMemory";
+import { deviceShelf } from "./shelf";
 
 export interface MapThread {
   readonly ocean: boolean;

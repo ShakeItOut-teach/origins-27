@@ -5,6 +5,7 @@
  */
 import type { ArrivalPace, ArrivalStep, Gesture } from "@o27/data";
 import type { PlayerState } from "@o27/core";
+import { LAST_BIRTH_KEY } from "./birthMemory";
 import { isRecord } from "./read";
 import { readJson, writeJson } from "./shelf";
 import type { Shelf } from "./shelf";
@@ -83,15 +84,11 @@ export function saveArrivalSteps(shelf: Shelf | null, memory: ArrivalMemory): vo
   writeJson(shelf, ARRIVAL_STEPS_KEY, memory);
 }
 
-/**
- * La partie change sur cet appareil (retour par le lien de l'e-mail, nouvelle partie, compte
- * effacé, essai recommencé) : il oublie l'arrivée et les onglets vus. Une partie neuve voit ses
- * onglets paraître un à un ; une partie reprise retrouve tous les siens (`readTabsMet`).
- */
 export function forgetArrival(storage: Pick<Storage, "removeItem">): void {
   try {
     storage.removeItem(ARRIVAL_STEPS_KEY);
     storage.removeItem(TABS_MET_KEY);
+    storage.removeItem(LAST_BIRTH_KEY);
     storage.removeItem(TABS_TOLD_KEY);
   } catch {
     // Un stockage bloqué : rien à oublier.

@@ -60,7 +60,6 @@ export const frHeroes = {
   "hero.tasks": "Quêtes du jour",
   "hero.tasksBonus.one": "Toutes faites\u00a0: un coffre de plus",
   "hero.tasksBonus.other": "Toutes faites\u00a0: {n} coffres de plus",
-  "hero.progress": "{n} / {max}",
   "hero.take": "Prendre",
   "hero.taskChest.one": "Un coffre de héros",
   "hero.taskChest.other": "{n} coffres de héros",
@@ -69,7 +68,7 @@ export const frHeroes = {
 
   "hero.collectionCount.one": "{n} héros sur {max}",
   "hero.collectionCount.other": "{n} héros sur {max}",
-  "hero.cellsOf": "{n} / {max} essences",
+  "hero.cellsOf": "{n}\u00A0/\u00A0{max} essences",
 
   "hero.notThere": "pas à cette place",
   "hero.placeOffense": "Mener l’attaque",

@@ -1,7 +1,7 @@
-import { DAY_MS, MICRO, capacity, createPlayer } from "@o27/core";
+import { DAY_MS, MICRO, capacity, createPlayer, maxLevelOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { netRate, shortfalls } from "./missing";
+import { lackPath, netRate, shortfalls, storePath } from "./missing";
 
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 6 * DAY_MS;
@@ -94,5 +94,38 @@ describe("des troupes qui mangent plus que la production", () => {
     expect(netRate(hungry, "sugar")).toBeLessThanOrEqual(0);
     const [sugar] = shortfalls(hungry, { sugar: 70 * MICRO, bricks: 0, proteins: 0 });
     expect(sugar?.waitMs).toBeNull();
+  });
+});
+
+describe("par où avoir ce qui manque (G-38)", () => {
+  const price = (sugar: number) => ({ sugar, bricks: 0, proteins: 0 });
+
+  it("la réserve suffit, ou la Vacuole est à bâtir, à améliorer, au plus haut", () => {
+    const state = player();
+    const holding = (vacuole: number): PlayerState => ({
+      ...state,
+      organelles: { ...state.organelles, vacuole },
+    });
+    const beyond = price(Number.MAX_SAFE_INTEGER);
+    expect(storePath(state, price(capacity(state, "sugar")))).toBeNull();
+    expect(storePath(holding(0), beyond)).toEqual({ kind: "store", build: true });
+    expect(storePath(state, beyond)).toEqual({ kind: "store", build: false });
+    const top = holding(maxLevelOf(state, "vacuole"));
+    expect(storePath(top, beyond)).toMatchObject({ kind: "storeTop" });
+  });
+
+  it("une ressource qui ne viendra pas : la chasse, l'armée qui mange, l'organite à bâtir, ou rien", () => {
+    const state = player();
+    const eating = { ...state, troops: { ...state.troops, hunter: 5000 } };
+    expect(lackPath(state, { resource: "proteins" })).toEqual({ kind: "hunt" });
+    expect(lackPath(eating, { resource: "sugar" })).toEqual({ kind: "eaten" });
+    expect(lackPath(state, { resource: "bricks" })).toEqual({
+      kind: "build",
+      organelle: "ribosome",
+    });
+    const queued = [{ organelle: "ribosome", toLevel: 1, paid: price(0) }] as const;
+    expect(lackPath({ ...state, buildQueue: queued }, { resource: "bricks" })).toEqual({
+      kind: "idle",
+    });
   });
 });

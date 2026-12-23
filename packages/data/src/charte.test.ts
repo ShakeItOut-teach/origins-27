@@ -86,6 +86,9 @@ const BAD_SPACING = new RegExp(
 );
 const badSpacing = (text: string) => BAD_SPACING.test(text.replace(/\{[^}]*\}/g, "x"));
 
+const LOOSE_COUNT = / \/|\/ /u;
+const looseCount = (text: string) => LOOSE_COUNT.test(text);
+
 /** Ramène un mot à ses lettres de base : « Ptérosaure » devient « pterosaure ». */
 const plain = (word: string) => word.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
@@ -192,6 +195,15 @@ describe("les détecteurs de la voix voient ce qu'ils doivent voir", () => {
     }
   });
 
+  it("un compte que la fin de la ligne peut couper", () => {
+    for (const bad of ["{n} / {m}", "/ {n}", "−{n} / h", "{n}\u00a0/ {m}", "{n} /\u00a0{m}"]) {
+      expect(looseCount(bad), bad).toBe(true);
+    }
+    for (const good of ["{n}\u00a0/\u00a0{m}", "{n}/{m}", "−{n}\u00a0/\u00a0h", "https://o.com"]) {
+      expect(looseCount(good), good).toBe(false);
+    }
+  });
+
   it("le nom d'une lignée qui n'est pas le sien", () => {
     const names = { "lineage.t.name": "Tyrannosaurus", "lineage.p.name": "Ptérosaure" };
     const misnamed = lineageMisnamed(names);
@@ -237,6 +249,10 @@ describe("la voix de la charte", () => {
 
   it("G-35 : la ponctuation française en français (espaces insécables, « », …)", () => {
     expect(offenders(badSpacing, (set) => set.startsWith("fr"))).toEqual([]);
+  });
+
+  it("G-35 : un compte reste sur une ligne (« 2 / 2 », « 3 / h »), en français et en anglais", () => {
+    expect(offenders(looseCount)).toEqual([]);
   });
 
   it("G-34 : une lignée porte toujours son nom du jeu, en français et en anglais", () => {

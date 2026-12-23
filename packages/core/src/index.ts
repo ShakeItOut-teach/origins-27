@@ -108,15 +108,14 @@ export {
   huntWins,
   canTrain,
   partyOf,
+  birthsMs,
   trainMs,
   troopsOwned,
-  troopUpkeepPerHour,
   upkeepRate,
   winChance,
 } from "./hunt";
-export { birthQueueHasRoom, birthSchedule } from "./birth-queue";
+export { birthSchedule, type BirthBatch } from "./birth-queue";
 export { trainingRefusal } from "./births";
-export type { BirthBatch } from "./birth-queue";
 export type { Party } from "./hunt";
 export { drawQuests, questIsAmount, questsRenewAt } from "./quests";
 export { tutorialLoot } from "./tutorials";

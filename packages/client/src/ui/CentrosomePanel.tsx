@@ -1,103 +1,121 @@
-import { aliveParty, closedRanks, troopShown } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { useState } from "react";
-import { TROOP_IDS } from "@o27/data";
-import type { Order, TroopId } from "@o27/data";
+import type { Order, OrganelleId, TroopId } from "@o27/data";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { armyView, keptArmy, openingPick, pickedTroop } from "../game/army";
+import { readLastBirth, saveLastBirth } from "../game/birthMemory";
 import { pickTroop } from "../game/centrosome";
-import { byLevel } from "../game/centrosomeView";
-import type { Lot } from "../game/centrosomeView";
+import { ONE_BIRTH, hungerWith, sendAsked } from "../game/centrosomeView";
+import type { Asked } from "../game/centrosomeView";
+import { organelleIcon } from "../game/facts";
+import { noteGesture } from "../game/gestures";
 import { livingTroops } from "../game/livingTroops";
+import { deviceShelf } from "../game/shelf";
+import type { Place } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { pickedTroop } from "../game/troopPick";
 import { isVisible } from "../game/unlock";
+import { useLegend } from "../game/useLegend";
+import { ArmyFolds } from "./ArmyFolds";
 import { BirthQueue } from "./BirthQueue";
-import { ClosedLevel } from "./ClosedLevel";
-import { TroopBar } from "./TroopBar";
+import { CentrosomeHelp } from "./CentrosomeHelp";
 import { TroopLine } from "./TroopLine";
 import { TroopSummary } from "./TroopSummary";
+import { TroopTiles } from "./TroopTiles";
+import { TroopTray } from "./TroopTray";
+import { UpgradeLine } from "./UpgradeLine";
 import "./TroopPanel.css";
 
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly onOrder: (order: Order) => void;
-  /** Ouvre la rubrique Troupes, sous la lame de l’onglet Cellule. */
   readonly onResearch: () => void;
+  readonly onOpen: (id: OrganelleId) => void;
+  readonly onGo: (place: Place) => void;
+  readonly offer: ReactNode;
+  readonly children: ReactNode;
 }
 
-/**
- * Le Centrosome (ADR 0087, repensé par l'ADR 0096, sans texte depuis l'ADR 0131), de haut en
- * bas : toutes les cellules filles ensemble et ce qu'elles mangent, avec le « ? » des signes ;
- * ce qui naît, la file ; puis toutes les cellules filles, du niveau 1 au niveau 5, chacune sur
- * deux lignes au plus. Les niveaux encore fermés suivent, sous cadenas, dès que leur recherche
- * existe (F-03). Toucher une ligne la choisit, sa fiche ne s'ouvre plus : la barre du bas,
- * collée, la fait naître par lot.
- */
-export function CentrosomePanel({ state, lang, onOrder, onResearch }: Props) {
-  // À son palier ; une troupe des 27 chemins, seulement avec sa branche (RJ-04).
-  const shown = byLevel(TROOP_IDS.filter((id) => troopShown(state, id)));
-  const closed = closedRanks(state);
-  const owned = aliveParty(state);
-  // La cellule fille que le joueur a touchée ; la barre du bas montre ses boutons.
-  const [chosen, setChosen] = useState<TroopId | null>(null);
-  const [lot, setLot] = useState<Lot>(1);
-  const [helpOpen, setHelpOpen] = useState(false);
-  // Le niveau fermé dont une silhouette a été touchée : ce qui lui manque se marque.
-  const [asked, setAsked] = useState<number | null>(null);
-  const picked = pickedTroop(shown, chosen);
-  // Celle qu'on a choisie nage ; les autres qu'on peut faire naître battent (ADR 0107, choix 12A).
-  const living = livingTroops(shown, picked);
+export function CentrosomePanel(props: Props) {
+  const { state, lang, onOrder, onResearch, onOpen, onGo } = props;
+  const [last] = useState(() => readLastBirth(deviceShelf()));
+  const [opened] = useState(() => armyView(state, last));
+  const [chosen, setChosen] = useState(() => openingPick(state, last));
+  const [touched, setTouched] = useState(false);
+  const [asked, setAsked] = useState<Asked>(ONE_BIRTH);
+  const legend = useLegend("foldHelpCentrosome");
+  const [oldOpen, setOldOpen] = useState(false);
+  const fieldRef = useRef<HTMLInputElement>(null);
+  const army = useMemo(() => keptArmy(opened, state), [opened, state]);
+  const picked = pickedTroop(army, chosen, last);
+  const living = useMemo(
+    () =>
+      livingTroops([...army.front, ...army.old.filter((id) => oldOpen || id === picked)], picked),
+    [army, oldOpen, picked],
+  );
+  const hunger = hungerWith(state, picked, asked, lang);
+
+  useLayoutEffect(() => {
+    const field = fieldRef.current;
+    if (field !== null && document.activeElement === field) field.select();
+  }, [picked]);
+
+  const launch = (troop: TroopId, sent: Asked): void => {
+    if (!touched && troop === last) noteGesture("birthLast");
+    sendAsked(state, troop, sent, onOrder);
+    saveLastBirth(deviceShelf(), troop);
+    setAsked(ONE_BIRTH);
+  };
+  const tiles = useMemo(() => {
+    const onPick = (troop: TroopId): void => {
+      pickTroop(troop, setChosen);
+      setTouched(true);
+      if (troop !== picked) setAsked(ONE_BIRTH);
+    };
+    const shared = { state, lang, picked, living, onPick };
+    return {
+      front: <TroopTiles {...shared} troops={army.front} />,
+      old: <TroopTiles {...shared} troops={army.old} id="troops-old" />,
+    };
+  }, [state, lang, army, picked, living]);
+  const queue = useMemo(() => <BirthQueue {...{ state, lang, onOrder }} />, [state, lang, onOrder]);
 
   return (
     <div className="troops" data-testid="troops">
-      <TroopSummary
-        state={state}
-        lang={lang}
-        helpOpen={helpOpen}
-        onHelp={() => {
-          setHelpOpen(!helpOpen);
-        }}
-      />
-      <BirthQueue state={state} lang={lang} onOrder={onOrder} />
-      <ul className="troop-list">
-        {shown.map((id) => (
-          <TroopLine
-            key={id}
-            {...{ state, lang }}
-            troop={id}
-            owned={owned[id]}
-            picked={id === picked}
-            alive={living.get(id) ?? "still"}
-            onPick={() => {
-              pickTroop(id, setChosen);
-            }}
-          />
-        ))}
-        {closed.map((level) => (
-          <ClosedLevel
-            key={level.rank}
-            level={level}
-            now={state.now}
-            lang={lang}
-            onResearch={onResearch}
-            asked={asked === level.rank}
-            onAsk={setAsked}
-          />
-        ))}
-      </ul>
-      {isVisible("militaryResearch", state.tier) && (
-        <button
-          type="button"
-          className="link-button"
-          data-testid="troops-research"
-          onClick={onResearch}
-        >
-          {translate(lang, "research.seeDrills")}
-        </button>
-      )}
+      <TroopSummary {...{ state, lang, legend, hunger }} />
+      <div className="troops-scroll" data-testid="troops-scroll">
+        <CentrosomeHelp {...{ state, lang, legend, picked, hunger }} old={army.old} />
+        {tiles.front}
+        {queue}
+        <div className="troop-lines">
+          <ArmyFolds {...{ state, lang, oldOpen, onResearch }} old={army.old} onOld={setOldOpen}>
+            {tiles.old}
+          </ArmyFolds>
+          {isVisible("militaryResearch", state.tier) && (
+            <TroopLine
+              icon={organelleIcon("reticulum")}
+              label={translate(lang, "research.seeDrills")}
+              testId="troops-research"
+              onClick={onResearch}
+            />
+          )}
+          {props.offer !== null && (
+            <UpgradeLine {...{ state, lang, onOpen }}>{props.offer}</UpgradeLine>
+          )}
+        </div>
+        {props.children}
+      </div>
       {picked !== null && (
-        <TroopBar key={picked} {...{ state, lang, onOrder, lot }} troop={picked} onLot={setLot} />
+        <TroopTray
+          {...{ state, lang, asked, fieldRef, onOpen, onGo }}
+          troop={picked}
+          alive={living.get(picked) ?? "still"}
+          onAsked={setAsked}
+          onLaunch={(sent) => {
+            launch(picked, sent);
+          }}
+        />
       )}
     </div>
   );

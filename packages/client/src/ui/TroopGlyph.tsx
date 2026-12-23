@@ -4,6 +4,7 @@ import { troopLook } from "../game/glyphsTroops";
 import { troopDelay } from "../game/livingTroops";
 import type { Alive } from "../game/livingTroops";
 import { Glyph } from "./Glyph";
+import { RankTag } from "./RankTag";
 import "./TroopGlyph.css";
 
 /**
@@ -36,11 +37,7 @@ export function TroopIcon({
       data-troop-glyph={id}
     >
       <Glyph name={look.name} layers={look.layers} parts={look.parts} />
-      {size !== 20 && (
-        <span className={`troop-rank is-rank-${String(look.rank)}`} data-testid="troop-rank">
-          {look.rank}
-        </span>
-      )}
+      {size !== 20 && <RankTag rank={look.rank} />}
     </span>
   );
 }

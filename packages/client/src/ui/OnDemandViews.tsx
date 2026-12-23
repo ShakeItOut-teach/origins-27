@@ -14,6 +14,7 @@ import type { GenesOpenSheet as GenesOpenNow } from "./GenesOpenSheet";
 import type { HeroesView as HeroesViewNow } from "./HeroesView";
 import type { JournalSheet as JournalSheetNow } from "./JournalSheet";
 import type { KnowFacts as KnowFactsNow } from "./KnowFacts";
+import type { LexiconSheet as LexiconNow } from "./LexiconSheet";
 import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
 import type { MapView as MapViewNow } from "./MapView";
 import { OnDemand } from "./OnDemand";
@@ -58,6 +59,9 @@ const genesOpen = createPart(() =>
 );
 const journalSheet = createPart(() =>
   import("./JournalSheet").then((module) => module.JournalSheet),
+);
+const lexiconSheet = createPart(() =>
+  import("./LexiconSheet").then((module) => module.LexiconSheet),
 );
 const knowFacts = createPart(() => import("./KnowFacts").then((module) => module.KnowFacts));
 const linkArrival = createPart(() =>
@@ -219,4 +223,8 @@ export function Arrival(props: ComponentProps<typeof ArrivalNow>) {
  */
 export function KnowFacts(props: ComponentProps<typeof KnowFactsNow>) {
   return <OnDemand part={knowFacts} props={props} still={() => null} />;
+}
+
+export function LexiconSheet(props: ComponentProps<typeof LexiconNow>) {
+  return <OnDemand part={lexiconSheet} props={props} sheet onDismiss={props.onClose} />;
 }

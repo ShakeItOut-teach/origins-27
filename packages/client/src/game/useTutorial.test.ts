@@ -6,7 +6,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountLive } from "./liveHooks.fixture";
 import { TUTORIALS_KEY } from "./tutorial";
 import { fillText, translate } from "./text";
+import type { Lang } from "./text";
 import { openSession } from "./tutorialRun";
+import type { Band } from "./tutorialRun";
 import { useTutorial } from "./useTutorial";
 import type { TutorialInput, TutorialView } from "./useTutorial";
 import { TutorialBand, TutorialLayer } from "../ui/TutorialLayer";
@@ -194,6 +196,25 @@ describe("la couche des tutos", () => {
     expect(html).toContain(t("tuto.Build.goal"));
     expect(html).toContain('data-testid="tuto-skip"');
     expect(html).not.toContain('data-testid="tuto-skip-all"');
+  });
+
+  it("un geste répété : les touchers faits se disent aussi à voix haute (ADR 0085)", () => {
+    const voice = (lang: Lang, taps: Band["taps"]): string | undefined => {
+      const html = renderToStaticMarkup(
+        createElement(TutorialBand, {
+          t: (key) => translate(lang, key),
+          band: { id: "BuildQueue", chapter: 1, done: 1, total: 2, taps },
+          onSkip: () => undefined,
+          onSkipAll: null,
+        }),
+      );
+      return /role="img" aria-label="([^"]*)"/.exec(html)?.[1];
+    };
+    const taps = { done: 1, of: 2 };
+    expect(voice("fr", taps)).toBe("Geste 2 sur 2, fait 1 fois sur 2");
+    expect(voice("en", taps)).toBe("Step 2 of 2, done 1 of 2 times");
+    expect(voice("fr", null)).toBe("Geste 2 sur 2");
+    expect(voice("en", null)).toBe("Step 2 of 2");
   });
 
   it("« J'ai déjà joué » à côté de « Passer », pendant un tuto vu une saison d'avant (QV-19)", () => {

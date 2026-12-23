@@ -1,9 +1,10 @@
-import { MICRO, createPlayer } from "@o27/core";
+import { MICRO, applyOrder, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import type { TroopId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { queuedHereFact } from "../game/cellFacts";
+import { queuedHereFact, queuedLevels } from "../game/cellFacts";
 import { sheetHasLegend, sheetLegend } from "../game/sheetLegend";
 import { BuildingNote } from "./BuildingNote";
 import { CentrosomeHelp } from "./CentrosomeHelp";
@@ -109,7 +110,47 @@ describe("la fiche d'un organite en icônes (G-60)", () => {
   });
 });
 
+const helpOf = (state: PlayerState): string =>
+  renderToStaticMarkup(
+    createElement(CentrosomeHelp, {
+      ...{ state, picked: null, old: [], hunger: null },
+      lang: "fr",
+      legend: {
+        ...{ open: true, id: "aide", button: { current: null }, panel: { current: null } },
+        toggle: () => undefined,
+      },
+    }),
+  );
+
 describe("le « ? » de la fiche", () => {
+  it("pendant une naissance, l'aide du Centrosome nomme la montre et la file une seule fois", () => {
+    const amount = 100_000 * MICRO;
+    const base = player();
+    const rich: PlayerState = {
+      ...base,
+      ...{ tier: 8, troopRank: 2 },
+      organelles: { ...base.organelles, nursery: 2 },
+      resources: { sugar: amount, bricks: amount, proteins: amount },
+      construction: { organelle: "nursery", toLevel: 3, endsAt: NOW + 24 * MINUTE, helped: false },
+    };
+    const born = (from: PlayerState, troop: TroopId): PlayerState => {
+      const step = applyOrder(from, { type: "trainTroop", troop, count: 2 }, from.now);
+      if (!step.ok) throw new Error(step.error);
+      return step.state;
+    };
+    const times = (state: PlayerState, icon: string): number =>
+      helpOf(state).split(`data-icon="${icon}"`).length - 1;
+    const alone = born(rich, "hunter");
+    expect([times(alone, "time"), times(alone, "queue")]).toEqual([1, 0]);
+    const full: PlayerState = {
+      ...born(born(alone, "swift"), "hunter"),
+      buildQueue: [{ organelle: "nursery", toLevel: 4, paid: { sugar: 0, bricks: 0 } }],
+    };
+    expect(queuedLevels(full, "nursery")).not.toEqual([]);
+    expect([times(full, "time"), times(full, "queue")]).toEqual([1, 1]);
+    expect(helpOf(full)).toContain("En file\u00A0: ce qui attend son tour.");
+  });
+
   it("nomme le niveau, le chantier, l'accélérateur et le prix, une fois chacun", () => {
     const state = player({ construction: building, boosts: 2 });
     const ids = sheetLegend(state, "mitochondrion", "fr", {
@@ -158,12 +199,12 @@ describe("le « ? » de la fiche", () => {
       construction: { organelle: "nursery", toLevel: 3, endsAt: NOW + 24 * MINUTE, helped: false },
       boosts: 2,
     };
-    const help = renderToStaticMarkup(
-      createElement(CentrosomeHelp, { state: busy, lang: "fr", id: "centro-help", open: true }),
-    );
-    for (const id of ["level", "build", "time", "clock", "boost"]) {
+    const help = helpOf(busy);
+    for (const id of ["level", "build", "clock", "boost"]) {
       expect(help).toContain(`data-testid="centro-help-sheet-${id}"`);
     }
+    expect(help).toMatch(/data-testid="centro-help-birth"[^]*?data-icon="time"/);
+    expect(help).not.toContain('data-testid="centro-help-sheet-time"');
     // Le signe de l'ATP est déjà nommé par l'aide de l'armée (le prix d'une cellule fille).
     expect(help).not.toContain('data-testid="centro-help-sheet-sugar"');
   });

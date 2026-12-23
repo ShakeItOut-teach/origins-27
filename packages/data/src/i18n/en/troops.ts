@@ -48,7 +48,6 @@ export const enTroops = {
   "lexicon.fleeing": "A swimming cell, hard to catch.",
   "label.upkeepText":
     "Each daughter cell uses up sugar. If the store drops to zero, the cells you cannot feed starve.",
-  "state.starving": "You are spending more sugar than you make.",
   "starve.title": "Famine",
   "starve.text": "Daughter cells starved",
 
@@ -114,7 +113,7 @@ export const enTroops = {
   "companion.form.resilience.pure": "fortress",
   "label.strength": "Strength",
   "label.weak": "Weakness",
-  "label.genesShared": "{n} / {total} genes shared",
+  "label.genesShared": "{n}\u00A0/\u00A0{total} genes shared",
   "state.grown": "It has reached its adult form.",
   "state.shareNeedsGene": "you need a gene of this family",
 

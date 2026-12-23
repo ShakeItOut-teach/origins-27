@@ -1,9 +1,19 @@
-import { createPlayer, crisisKind, netRate, productionRate, upkeepRate, DAY_MS } from "@o27/core";
+import {
+  birthUpkeep,
+  createPlayer,
+  crisisKind,
+  netRate,
+  productionRate,
+  upkeepRate,
+  DAY_MS,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { hungerWith, ONE_BIRTH } from "../game/centrosomeView";
+import { formatPerHour } from "../game/text";
 import { TroopSummary } from "./TroopSummary";
 
 const SEASON = 1_790_000_000_000;
@@ -30,7 +40,13 @@ function inCrisis(level: number, troops: number): PlayerState {
 
 const html = (state: PlayerState) =>
   renderToStaticMarkup(
-    createElement(TroopSummary, { state, lang: "fr", helpOpen: false, onHelp: () => undefined }),
+    createElement(TroopSummary, {
+      ...{ state, lang: "fr", hunger: hungerWith(state, null, ONE_BIRTH, "fr") },
+      legend: {
+        ...{ open: false, id: "aide", button: { current: null }, panel: { current: null } },
+        toggle: () => undefined,
+      },
+    }),
   );
 
 describe("l'en-tête du Centrosome : les cellules filles mangent-elles trop ?", () => {
@@ -42,12 +58,26 @@ describe("l'en-tête du Centrosome : les cellules filles mangent-elles trop ?", 
     // L'entretien reste sous la production : seule la crise fait passer le gain sous zéro.
     expect(upkeepRate(state)).toBeLessThan(productionRate(state, "sugar"));
     expect(netRate(state, "sugar")).toBeLessThan(0);
-    expect(html(state)).toContain('data-testid="starving"');
+    expect(html(state)).toMatch(/is-missing[^>]*aria-label="[^"]*plus que la production"/);
+    expect(html(state)).toContain('data-icon="famine"');
+  });
+
+  it("très grande, la faim s'abrège à l'écran et se dit en entier", () => {
+    const vast = inCrisis(20, 90_000);
+    const said = formatPerHour(birthUpkeep(vast, null, 0).perHour, "fr");
+    expect(html(vast)).toContain(`−${said}\u00A0/\u00A0h, plus que la production"`);
+    expect(html(vast)).toMatch(/<\/svg>−[\d,]+[kM]\u00A0\/\u00A0h</);
+  });
+
+  it("sans cellule fille, aucun entretien en tête", () => {
+    expect(html(inCrisis(20, 0))).not.toContain('data-testid="upkeep"');
+    expect(html(inCrisis(20, 50))).toContain('data-testid="upkeep"');
   });
 
   it("tant que le gain net reste positif, rien n'est dit", () => {
     const state = inCrisis(20, 50);
     expect(netRate(state, "sugar")).toBeGreaterThan(0);
-    expect(html(state)).not.toContain('data-testid="starving"');
+    expect(html(state)).not.toContain("is-missing");
+    expect(html(state)).toContain('data-icon="upkeep"');
   });
 });

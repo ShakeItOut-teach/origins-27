@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { deviceShelf } from "../game/autoHarvestNotice";
+import { deviceShelf } from "../game/shelf";
 import { runTabNew, tabTold } from "../game/tabsMet";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
