@@ -186,6 +186,9 @@ function OceanCutView(props: Props) {
               onAutoNotice={() => {
                 setNotice(true);
               }}
+              onMarches={() => {
+                setOpen({ type: "marches" });
+              }}
             />
           </>
         )}

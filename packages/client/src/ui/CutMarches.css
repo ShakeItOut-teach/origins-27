@@ -1,0 +1,40 @@
+.marches {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.marches li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.marches li + li {
+  border-top: var(--line);
+}
+
+.marches .cut-row {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+}
+
+.marches div.cut-row {
+  cursor: default;
+}
+
+.marches .button {
+  flex: none;
+  min-width: 0;
+}
+
+.marches small {
+  flex-wrap: wrap;
+  white-space: nowrap;
+}
+
+.cut-table-marches {
+  margin-left: calc(var(--touch) + var(--space-3));
+}

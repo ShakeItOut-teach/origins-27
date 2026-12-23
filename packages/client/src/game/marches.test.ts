@@ -1,0 +1,116 @@
+import { advance, recallOrder, sortieAt, sortieSlots } from "@o27/core";
+import { BALANCE } from "@o27/data";
+import { describe, expect, it } from "vitest";
+import { marchCount, marches, marchesLeft, marchLegend } from "./marches";
+import { PLACES, PREYS, RIVALS, at, hunt, raid, sent, trip, troopPlayer } from "./sorties.fixture";
+import { fillText, formatDuration, translate } from "./text";
+
+const SHOW = { prey: true, world: true, predators: true };
+const MIXED = [trip(0), hunt(0), raid(0)];
+
+describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)", () => {
+  it("personne dehors : ni compte, ni ligne (F-03)", () => {
+    expect(marchCount(troopPlayer(), "fr")).toBeNull();
+    expect(marches(troopPlayer(), SHOW, "fr")).toEqual([]);
+  });
+
+  it("le compte dit les places prises et le total, lu dans BALANCE", () => {
+    const places = String(BALANCE.sorties.places);
+    expect(marchCount(sent(troopPlayer(), trip(0)), "fr")).toBe(`1/${places}`);
+    expect(marchCount(sent(troopPlayer(), ...MIXED), "fr")).toBe(`3/${places}`);
+  });
+
+  it("une ligne par sortie, la première à rentrer en tête, chacune vers sa cible", () => {
+    const state = sent(troopPlayer(), ...MIXED);
+    const rows = marches(state, SHOW, "fr");
+    expect(new Set(rows.map((row) => row.id))).toEqual(
+      new Set([at(PLACES, 0), at(PREYS, 0), at(RIVALS, 0)]),
+    );
+    const times = rows.map((row) => row.backMs);
+    expect(times).toEqual([...times].sort((a, b) => a - b));
+    for (const row of rows) {
+      expect(row.name).not.toBe("");
+      expect(row.opens).toBe(true);
+      expect(row.voice).toContain(row.name);
+      expect(row.voice).toContain(formatDuration(row.backMs, "fr"));
+    }
+  });
+
+  it("rappeler vise la bonne sortie, même quand trois récoltes sont dehors", () => {
+    const out = sent(troopPlayer(), trip(0), trip(1), trip(2));
+    const state = advance(out, out.now + 5000).state;
+    const rows = marches(state, SHOW, "fr");
+    const second = rows.find((row) => row.id === at(PLACES, 1));
+    if (second === undefined || second.recall === null) throw new Error("rappel attendu");
+    const after = sent(state, second.recall);
+    expect(sortieAt(after, "expedition", at(PLACES, 1))?.cancelled).toBe(true);
+    expect(sortieAt(after, "expedition", at(PLACES, 0))?.cancelled).toBe(false);
+    expect(sortieAt(after, "expedition", at(PLACES, 2))?.cancelled).toBe(false);
+    const back = marches(after, SHOW, "fr").find((row) => row.id === at(PLACES, 1));
+    expect(back?.recall).toBeNull();
+    expect(back?.voice).toContain(translate("fr", "state.returning"));
+  });
+
+  it("au combat, la ligne le dit et ne se rappelle plus", () => {
+    const state = sent(troopPlayer(), hunt(0));
+    const arrives = sortieAt(state, "hunt", at(PREYS, 0))?.arrivesAt ?? 0;
+    const [row] = marches(advance(state, arrives).state, SHOW, "fr");
+    expect(row?.phase).toBe("fight");
+    expect(row?.recall).toBeNull();
+  });
+
+  it("la récolte automatique se dit à voix haute, et tient une ligne", () => {
+    const base = sent(troopPlayer(), trip(0));
+    const auto = { ...base, sorties: base.sorties.map((out) => ({ ...out, auto: true as const })) };
+    const [row] = marches(auto, SHOW, "fr");
+    expect(row?.auto).toBe(true);
+    expect(row?.voice).toContain(translate("fr", "autoHarvest.name"));
+  });
+
+  it("une cible que la carte ne montre pas garde son nom et sa ligne, sans fiche à ouvrir", () => {
+    const base = sent(troopPlayer(), trip(0), hunt(0), raid(0));
+    const lost = {
+      ...base,
+      sorties: base.sorties.map((out) => {
+        if (out.type === "expedition")
+          return { ...out, place: "d:99:99:1", kind: "debris" as const };
+        return out.type === "hunt" ? { ...out, prey: "e:9:9:1" } : { ...out, rival: "o:99999" };
+      }),
+    };
+    const rows = marches(lost, SHOW, "fr");
+    expect(rows.map((row) => row.opens)).toEqual([false, false, false]);
+    const names = rows.map((row) => row.name);
+    expect(names).toContain(translate("fr", "deposit.debris.name"));
+    expect(names).toContain(translate("fr", "story.kind.leviathan"));
+    expect(names).toContain(translate("fr", "reports.someone"));
+  });
+
+  it("ce qui reste : le nombre au singulier, au pluriel, puis quand revient la prochaine", () => {
+    const left = (n: number): string =>
+      fillText(translate("fr", n === 1 ? "march.left.one" : "march.left.other"), { n });
+    expect(marchesLeft(sent(troopPlayer(), trip(0)), "fr")).toBe(left(BALANCE.sorties.places - 1));
+    expect(marchesLeft(sent(troopPlayer(), trip(0), trip(1)), "fr")).toBe(left(1));
+    const full = sent(troopPlayer(), ...MIXED);
+    const back = (sortieSlots(full).nextBackAt ?? 0) - full.now;
+    expect(marchesLeft(full, "fr")).toBe(
+      fillText(translate("fr", "state.sortiesFull"), {
+        n: BALANCE.sorties.places,
+        t: formatDuration(back, "fr"),
+      }),
+    );
+  });
+
+  it("la légende ne nomme que ce que le palier montre (F-03)", () => {
+    const icons = (tier: number): string[] => marchLegend("fr", tier).map((entry) => entry.id);
+    expect(icons(3)).toEqual(["approach", "homeward"]);
+    expect(icons(12)).toEqual(["approach", "clash", "homeward", "cycle"]);
+  });
+
+  it("rappelOrder du moteur : le même ordre que la ligne", () => {
+    const state = sent(troopPlayer(), raid(0), raid(1));
+    const out = sortieAt(state, "raid", at(RIVALS, 1));
+    if (out === null) throw new Error("sortie attendue");
+    const row = marches(state, SHOW, "fr").find((entry) => entry.id === at(RIVALS, 1));
+    expect(row?.recall).toEqual(recallOrder(state, out));
+  });
+});

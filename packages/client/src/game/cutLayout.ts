@@ -213,15 +213,18 @@ export interface TripPath {
   readonly angle: number;
 }
 
-/** Le chemin droit d'une sortie, et le point où en est le groupe (`reach` de 0 à 1). */
-export function tripPath(from: ScreenPoint, to: ScreenPoint, reach: number): TripPath {
+export const TRIP_CLEAR = 64;
+
+export function tripPath(from: ScreenPoint, to: ScreenPoint, reach: number, clear = 0): TripPath {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
-  const part = Math.max(0, Math.min(1, reach));
+  const length = Math.hypot(dx, dy);
+  const start = length === 0 ? 0 : Math.min(clear / length, 0.5);
+  const part = start + (1 - start) * Math.max(0, Math.min(1, reach));
   return {
     x: from.x + dx * part,
     y: from.y + dy * part,
-    length: Math.hypot(dx, dy),
+    length,
     angle: (Math.atan2(dy, dx) * 180) / Math.PI,
   };
 }

@@ -12,6 +12,7 @@ import {
   spreadOut,
   toCell,
   toPlane,
+  TRIP_CLEAR,
   tripPath,
 } from "./cutLayout";
 
@@ -126,5 +127,22 @@ describe("le chemin d'une sortie", () => {
     expect(tripPath(from, to, 1)).toMatchObject({ x: 400, y: 500, length: 500 });
     expect(tripPath(from, to, 0.5)).toMatchObject({ x: 250, y: 300 });
     expect(tripPath(from, to, 2).x).toBe(400);
+  });
+
+  it("au départ, les groupes sont au bord de la cellule, chacun de son côté, pas l'un sur l'autre", () => {
+    const you = { x: 0, y: 0 };
+    const starts = [
+      { x: 300, y: 0 },
+      { x: 0, y: 300 },
+      { x: -300, y: -300 },
+    ].map((target) => tripPath(you, target, 0, TRIP_CLEAR));
+    for (const [index, one] of starts.entries()) {
+      expect(Math.hypot(one.x, one.y)).toBeCloseTo(TRIP_CLEAR);
+      for (const other of starts.slice(index + 1)) {
+        expect(Math.hypot(one.x - other.x, one.y - other.y)).toBeGreaterThan(TRIP_CLEAR);
+      }
+    }
+    expect(tripPath(you, { x: 300, y: 0 }, 1, TRIP_CLEAR).x).toBe(300);
+    expect(tripPath(you, { x: 40, y: 0 }, 0, TRIP_CLEAR).x).toBe(20);
   });
 });
