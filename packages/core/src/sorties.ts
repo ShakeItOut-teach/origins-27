@@ -1,6 +1,16 @@
 import { BALANCE } from "@o27/data";
-import type { HeroId, Order, TroopId } from "@o27/data";
+import type { HeroId, Order, OrderType, TroopId } from "@o27/data";
 import type { OrderErrorCode, PlayerState, Sortie } from "./types";
+
+export const SORTIE_ORDERS: readonly OrderType[] = [
+  "sendExpedition",
+  "gather",
+  "sendHunt",
+  "huntPredator",
+  "tamePredator",
+  "huntLeviathan",
+  "sendRaid",
+];
 
 export type SortieType = Sortie["type"];
 export type SortieOf<T extends SortieType> = Extract<Sortie, { readonly type: T }>;

@@ -16,7 +16,15 @@ import { humansBySlot } from "./crowd";
 import { trackFights } from "./amber";
 import { duelDefenderEvent } from "./duel-events";
 import { bounceRaid } from "./escort";
-import { combatLossPercent, partyOf, partySize, spared, takeLosses } from "./hunt";
+import {
+  combatLossPercent,
+  missingTroops,
+  partyOf,
+  partySize,
+  spared,
+  takeLosses,
+  troopsLeft,
+} from "./hunt";
 import { duelRoom, partyCarry } from "./loot";
 import { chosenPaths } from "./paths";
 import { totalPower } from "./power";
@@ -259,21 +267,17 @@ export function reinforceAlly(
   if (card.banner !== state.alliance.banner) return { error: "notAlly" };
   const trip = escortTrip(state, slot);
   if (trip === null) return { error: "unknownRival" };
-  if (partySize(party) === 0 || TROOP_IDS.some((id) => party[id] > state.troops[id])) {
-    return { error: "noTroops" };
-  }
+  if (missingTroops(state, party)) return { error: "noTroops" };
   const arrivesAt = state.now + trip;
   if (context?.attack !== undefined) {
     const known = context.attack;
     if (known?.id !== attack || known.slot !== slot) return { error: "noAttack" };
     if (arrivesAt > known.resolveAt) return { error: "tooLate" };
   }
-  const troops = { ...state.troops };
-  for (const id of TROOP_IDS) troops[id] -= party[id];
   return {
     state: {
       ...state,
-      troops,
+      troops: troopsLeft(state, party),
       escort: {
         attack,
         slot,

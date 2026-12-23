@@ -1,7 +1,7 @@
 import { HERO_IDS, PLACE_KINDS, PREY_KINDS, TROOP_IDS } from "@o27/data";
-import type { HeroId, TroopId } from "@o27/data";
+import type { HeroId } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
-import { isCount, isRecord } from "./save-guards";
+import { isCount, isRecord, readCounts } from "./save-guards";
 import { LATER_TROOPS } from "./save-parts";
 import { writeTroops } from "./save-paths";
 import { readRaidExtras, withWholeInstants, writeRaidExtras } from "./save-raid";
@@ -18,32 +18,12 @@ function invalid(what: string): never {
   throw new TypeError(`sauvegarde invalide : ${what}`);
 }
 
-function counts<K extends string>(value: Raw, keys: readonly K[], what: string): Record<K, number> {
-  return Object.fromEntries(
-    keys.map((key) => {
-      const entry = value[key];
-      return [key, isCount(entry) ? entry : invalid(what)];
-    }),
-  ) as Record<K, number>;
-}
-
 function targetOf(value: unknown, what: string): string {
   return typeof value === "string" && PLACE_ID.test(value) ? value : invalid(what);
 }
 
 function flag(value: unknown, what: string): boolean {
   return typeof value === "boolean" ? value : invalid(what);
-}
-
-function readTroops(value: unknown, what: string): Record<TroopId, number> {
-  if (!isRecord(value)) return invalid(what);
-  const known = Object.fromEntries(
-    TROOP_IDS.map((id) => [
-      id,
-      value[id] === undefined && LATER_TROOPS.includes(id) ? 0 : value[id],
-    ]),
-  );
-  return counts(known, TROOP_IDS, what);
 }
 
 function readLeader(value: Raw, what: string): { readonly leader?: HeroId } {
@@ -59,7 +39,7 @@ function readExpedition(value: Raw): Expedition {
     type: "expedition",
     place: targetOf(value.place, what),
     kind: PLACE_KINDS.find((id) => id === value.kind) ?? invalid(what),
-    ...counts(value, ["loot", ...COMMON], what),
+    ...readCounts(["loot", ...COMMON], value, [], what),
     cancelled: flag(value.cancelled, what),
     ...(value.auto === true ? { auto: true } : {}),
   };
@@ -72,15 +52,15 @@ function readGroup(group: Raw, what: string) {
   if (outcome !== null && !isRecord(outcome)) return invalid(what);
   return {
     kind: PREY_KINDS.find((id) => id === value.kind) ?? invalid(what),
-    ...counts(value, GROUP, what),
-    party: readTroops(value.party, what),
+    ...readCounts(GROUP, value, [], what),
+    party: readCounts(TROOP_IDS, value.party, LATER_TROOPS, what),
     outcome:
       outcome === null
         ? null
         : {
             won: flag(outcome.won, what),
             struck: flag(outcome.struck, what),
-            losses: readTroops(outcome.losses, what),
+            losses: readCounts(TROOP_IDS, outcome.losses, LATER_TROOPS, what),
           },
     cancelled: flag(value.cancelled, what),
     ...readLeader(value, what),
@@ -106,7 +86,7 @@ function readRaid(value: Raw): Raid {
     type: "raid",
     rival: targetOf(value.rival, what),
     ...group,
-    ...counts(value, ["sugar", "bricks"], what),
+    ...readCounts(["sugar", "bricks"], value, [], what),
     ...(group.outcome === null || battle === undefined
       ? {}
       : { outcome: { ...group.outcome, battle: readBattle(battle) } }),

@@ -1,4 +1,5 @@
 export {
+  SORTIE_ORDERS,
   canStrikeSortie,
   fightingSortie,
   firstSortie,

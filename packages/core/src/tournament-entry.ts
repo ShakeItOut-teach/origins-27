@@ -3,21 +3,17 @@
  * (décision 6) devient une armée qui ne bouge plus. L'APEX lui-même (décision 2) et son héros
  * (décision 11) y combattent comme des unités, à côté de ses cellules filles.
  */
-import { BALANCE, TOURNAMENT, TROOP_IDS } from "@o27/data";
-import type { TroopId } from "@o27/data";
-import { groupsOut } from "./sorties";
+import { BALANCE, TOURNAMENT } from "@o27/data";
 import { apexLineage } from "./apex";
 import { companionForm, companionPoints } from "./companion";
-import { partyOf } from "./hunt";
 import { chosenPaths } from "./paths";
 import { cellPower } from "./power";
 import { defenseParts } from "./rivals";
 import { speciesOf } from "./species";
 import { modifierPercent } from "./stats";
 import type { TournamentEntry, TournamentUnit } from "./tournament";
+import { aliveParty } from "./troop-force";
 import type { PlayerState } from "./types";
-
-type Party = Readonly<Record<TroopId, number>>;
 
 /**
  * L'unité APEX : une part de la puissance de la cellule (organites, mutations, évolutions, zone),
@@ -57,26 +53,6 @@ export function heroUnit(state: PlayerState): TournamentUnit | null {
   };
 }
 
-/** Ce qui reste d'un groupe parti, une fois ses morts retirées. */
-function survivors(party: Party, losses: Party | null): Party {
-  const left = partyOf();
-  for (const id of TROOP_IDS) left[id] = Math.max(0, party[id] - (losses?.[id] ?? 0));
-  return left;
-}
-
-/** Toutes les cellules filles vivantes : à la maison, à la chasse, au pillage, en renfort. */
-function wholeArmy(state: PlayerState): Party {
-  const away: Party[] = groupsOut(state).map((sortie) =>
-    survivors(sortie.party, sortie.outcome?.losses ?? null),
-  );
-  if (state.escort !== null) away.push(survivors(state.escort.party, state.escort.losses));
-  const army = partyOf();
-  for (const id of TROOP_IDS) {
-    army[id] = away.reduce((sum, group) => sum + group[id], state.troops[id]);
-  }
-  return army;
-}
-
 /**
  * L'entrée d'un APEX, depuis sa partie figée ; `null` s'il n'a pas pris pied sur la terre
  * ferme. Les cellules en formation ne sont pas nées ; les voisins et les renforts ne comptent
@@ -91,7 +67,7 @@ export function tournamentEntry(state: PlayerState): TournamentEntry | null {
     banner: state.alliance?.banner ?? null,
     human: true,
     landedAt: state.apex.endsAt,
-    troops: wholeArmy(state),
+    troops: aliveParty(state),
     paths: chosenPaths(state),
     attackPercent: modifierPercent(state, "attack"),
     defensePercent: modifierPercent(state, "defense"),

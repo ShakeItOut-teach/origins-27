@@ -23,10 +23,15 @@ import { PIGMENT_IDS } from "./pigments";
 import { PartySchema } from "./party";
 
 const RIVAL_ID = /^(r:-?\d{1,6}:-?\d{1,6}|o:\d{1,4})$/;
-const TRIP_ID =
-  /^(-?\d{1,6}:-?\d{1,6}|d:-?\d{1,4}:-?\d{1,4}:\d{1,9}|v:-?\d{1,4}:-?\d{1,4}:\d{1,9}:\d)$/;
-const QUARRY_ID = /^(h:-?\d{1,6}:-?\d{1,6}|[pe]:-?\d{1,4}:-?\d{1,4}:\d{1,9})$/;
-const DEPOSIT_ID = /^(d:-?\d{1,4}:-?\d{1,4}:\d{1,9}|v:-?\d{1,4}:-?\d{1,4}:\d{1,9}:\d)$/;
+const placeId = z.string().regex(/^-?\d{1,6}:-?\d{1,6}$/);
+const depositId = z
+  .string()
+  .regex(/^(d:-?\d{1,4}:-?\d{1,4}:\d{1,9}|v:-?\d{1,4}:-?\d{1,4}:\d{1,9}:\d)$/);
+const preyId = z.string().regex(/^h:-?\d{1,6}:-?\d{1,6}$/);
+const predatorId = z.string().regex(/^p:-?\d{1,4}:-?\d{1,4}:\d{1,9}$/);
+const eventId = z.string().regex(/^e:-?\d{1,4}:-?\d{1,4}:\d{1,9}$/);
+const tripTarget = z.union([placeId, depositId]).optional();
+const quarryTarget = z.union([preyId, predatorId, eventId]).optional();
 
 /** Le plus grand nombre de cellules filles qu'un ordre accepte : la borne refuse l'absurde. */
 export const TRAIN_COUNT_MAX = 1_000_000;
@@ -41,11 +46,11 @@ export const OrderSchema = z.discriminatedUnion("type", [
   /** Un lieu est désigné par sa case : « colonne:ligne ». */
   z.strictObject({
     type: z.literal("sendExpedition"),
-    place: z.string().regex(/^-?\d{1,6}:-?\d{1,6}$/),
+    place: placeId,
   }),
   z.strictObject({
     type: z.literal("cancelExpedition"),
-    target: z.string().regex(TRIP_ID).optional(),
+    target: tripTarget,
   }),
   z.strictObject({
     type: z.literal("trainTroop"),
@@ -56,11 +61,11 @@ export const OrderSchema = z.discriminatedUnion("type", [
   /** Une proie est désignée par sa case, précédée de « h: ». */
   z.strictObject({
     type: z.literal("sendHunt"),
-    prey: z.string().regex(/^h:-?\d{1,6}:-?\d{1,6}$/),
+    prey: preyId,
     party: PartySchema,
   }),
-  z.strictObject({ type: z.literal("strikeHunt"), target: z.string().regex(QUARRY_ID).optional() }),
-  z.strictObject({ type: z.literal("cancelHunt"), target: z.string().regex(QUARRY_ID).optional() }),
+  z.strictObject({ type: z.literal("strikeHunt"), target: quarryTarget }),
+  z.strictObject({ type: z.literal("cancelHunt"), target: quarryTarget }),
   /** Ancien achat d'un tirage : refusé depuis la grille (ADR 0112), lu pour un vieux site. */
   z.strictObject({ type: z.literal("buyMutation") }),
   /**
@@ -105,11 +110,11 @@ export const OrderSchema = z.discriminatedUnion("type", [
    * Récolter un gisement commun, désigné par son secteur et son cycle : « d:colonne:ligne:cycle »,
    * ou un gisement né d'un événement : « v:colonne:ligne:cycle:numéro ».
    */
-  z.strictObject({ type: z.literal("gather"), deposit: z.string().regex(DEPOSIT_ID) }),
+  z.strictObject({ type: z.literal("gather"), deposit: depositId }),
   /** Affronter le Léviathan d'un événement : « e:colonne:ligne:cycle ». */
   z.strictObject({
     type: z.literal("huntLeviathan"),
-    event: z.string().regex(/^e:-?\d{1,4}:-?\d{1,4}:\d{1,9}$/),
+    event: eventId,
     party: PartySchema,
   }),
   /** Se ranger sous une bannière (ou en changer). */
@@ -159,13 +164,13 @@ export const OrderSchema = z.discriminatedUnion("type", [
   /** Chasser un prédateur de l'océan, désigné par son secteur et son cycle : « p:colonne:ligne:cycle ». */
   z.strictObject({
     type: z.literal("huntPredator"),
-    predator: z.string().regex(/^p:-?\d{1,4}:-?\d{1,4}:\d{1,9}$/),
+    predator: predatorId,
     party: PartySchema,
   }),
   /** Apprivoiser un prédateur : on le bat sans le tuer, il devient le compagnon du joueur. */
   z.strictObject({
     type: z.literal("tamePredator"),
-    predator: z.string().regex(/^p:-?\d{1,4}:-?\d{1,4}:\d{1,9}$/),
+    predator: predatorId,
     party: PartySchema,
   }),
   /** Partager un gène d'une famille avec son compagnon. */

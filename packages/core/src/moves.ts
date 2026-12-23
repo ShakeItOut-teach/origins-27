@@ -18,6 +18,7 @@ import {
 } from "./ocean";
 import type { RichWater } from "./ocean";
 import { attackImminent } from "./protection";
+import { SORTIE_ORDERS } from "./sorties";
 import { MICRO } from "./types";
 import type { GameEvent, OceanCell, OrderErrorCode, PlayerState, Step } from "./types";
 import { seasonDay } from "./unlock";
@@ -39,16 +40,7 @@ function cellsOut(state: PlayerState): boolean {
 }
 
 /** Les ordres qui envoient des cellules dehors : refusés pendant un trajet. */
-const OUTBOUND: ReadonlySet<OrderType> = new Set<OrderType>([
-  "sendExpedition",
-  "sendHunt",
-  "sendRaid",
-  "gather",
-  "huntPredator",
-  "tamePredator",
-  "huntLeviathan",
-  "reinforceAlly",
-]);
+const OUTBOUND: ReadonlySet<OrderType> = new Set([...SORTIE_ORDERS, "reinforceAlly"]);
 
 /** Les refus d'un petit déplacement. */
 export type MoveRefusal = Extract<

@@ -16,6 +16,7 @@ import {
 import type { CounterId, MutationId, ResourceId } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
 import { readSorties, writeSorties } from "./save-sorties";
+import { readCounts } from "./save-guards";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
 import { readOrganelles, withoutRetired } from "./save-organelles";
@@ -274,23 +275,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isCount(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
-
-/** `added` : clés apparues depuis, absentes des anciennes sauvegardes, qui valent alors 0. */
-function readCounts<K extends string>(
-  keys: readonly K[],
-  value: unknown,
-  added: readonly K[] = [],
-): Record<K, number> {
-  if (!isRecord(value)) throw new TypeError("sauvegarde invalide");
-  const result = fill(keys, 0);
-  for (const key of keys) {
-    const entry = value[key];
-    if (entry === undefined && added.includes(key)) continue;
-    if (!isCount(entry)) throw new TypeError(`sauvegarde invalide : ${key}`);
-    result[key] = entry;
-  }
-  return result;
 }
 
 function readCompanion(value: unknown): Companion | null {

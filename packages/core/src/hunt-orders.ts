@@ -1,8 +1,8 @@
-import { BALANCE, TROOP_IDS } from "@o27/data";
-import type { PreyKind, TroopId } from "@o27/data";
+import { BALANCE } from "@o27/data";
+import type { PreyKind } from "@o27/data";
 import { findEvent } from "./events";
 import { restingMs } from "./expeditions";
-import { partyOf, partySize, resolveHunt } from "./hunt";
+import { missingTroops, partyOf, resolveHunt, troopsLeft } from "./hunt";
 import type { Party } from "./hunt";
 import { leviathanKind, leviathanOffer, leviathanRefusal } from "./leviathan";
 import { findPredator, predatorInReach, predatorOffer } from "./predators";
@@ -16,16 +16,6 @@ import type { PreyOffer } from "./world";
 type Outcome =
   | { readonly state: PlayerState; readonly events: readonly GameEvent[] }
   | { readonly error: OrderErrorCode };
-
-export function missingTroops(state: PlayerState, party: Party): boolean {
-  return partySize(party) === 0 || TROOP_IDS.some((id) => party[id] > state.troops[id]);
-}
-
-export function troopsLeft(state: PlayerState, party: Party): Record<TroopId, number> {
-  const troops = { ...state.troops };
-  for (const id of TROOP_IDS) troops[id] -= party[id];
-  return troops;
-}
 
 export function sortieTimes(now: number, durationMs: number) {
   const windowMs = BALANCE.hunt.strikeWindowSeconds * 1000;

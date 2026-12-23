@@ -1,4 +1,5 @@
 import {
+  canStrikeSortie,
   capacity,
   firstSortie,
   gatherOffer,
@@ -7,6 +8,7 @@ import {
   sortieSlots,
   sortieTo,
   sortiesOf,
+  strikeOrder,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, PLACE_RESOURCE } from "@o27/data";
@@ -14,20 +16,10 @@ import type { Order, ResourceId } from "@o27/data";
 
 const LONGEST_TRIP_MS = 20 * 60_000;
 
-export function strikes(state: PlayerState, now: number): readonly Order[] {
-  const fighting = (sortie: {
-    readonly arrivesAt: number;
-    readonly outcome: unknown;
-    readonly cancelled: boolean;
-  }): boolean => sortie.outcome === null && !sortie.cancelled && now >= sortie.arrivesAt;
-  return [
-    ...sortiesOf(state, "hunt")
-      .filter(fighting)
-      .map((hunt) => ({ type: "strikeHunt" as const, target: hunt.prey })),
-    ...sortiesOf(state, "raid")
-      .filter(fighting)
-      .map((raid) => ({ type: "strikeRaid" as const, target: raid.rival })),
-  ];
+export function strikes(state: PlayerState): readonly Order[] {
+  return [...sortiesOf(state, "hunt"), ...sortiesOf(state, "raid")]
+    .filter((sortie) => canStrikeSortie(sortie, state.now))
+    .map((sortie) => strikeOrder(state, sortie));
 }
 
 export function canSendGroup(state: PlayerState): boolean {

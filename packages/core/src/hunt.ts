@@ -52,6 +52,16 @@ export function partySize(party: Party): number {
   return TROOP_IDS.reduce((sum, id) => sum + party[id], 0);
 }
 
+export function missingTroops(state: PlayerState, party: Party): boolean {
+  return partySize(party) === 0 || TROOP_IDS.some((id) => party[id] > state.troops[id]);
+}
+
+export function troopsLeft(state: PlayerState, party: Party): Record<TroopId, number> {
+  const troops = { ...state.troops };
+  for (const id of TROOP_IDS) troops[id] -= party[id];
+  return troops;
+}
+
 /** Force d'un groupe face à une sorte de proie : la cellule du bon type compte davantage. */
 export function partyPower(party: Party, kind: PreyKind): number {
   return TROOP_IDS.reduce(

@@ -5,7 +5,8 @@
  * ensemble. Le moteur fait les sommes : l'écran ne fait que les écrire (règle F-01).
  */
 import { BALANCE, TROOP_IDS } from "@o27/data";
-import { groupsOut } from "./sorties";
+import type { TroopId } from "@o27/data";
+import { fallen, groupsOut } from "./sorties";
 import { partyDefense } from "./battle";
 import { partyOf, partySize } from "./hunt";
 import type { Party } from "./hunt";
@@ -20,17 +21,19 @@ export interface TroopForce {
   readonly defense: number;
 }
 
-/** Les cellules filles vivantes, sorte par sorte : à la maison, et en sortie moins les pertes. */
-export function aliveParty(state: PlayerState): Party {
-  const alive = partyOf(state.troops);
-  const away = [
-    ...groupsOut(state).map(({ party, outcome }) => ({ party, losses: outcome?.losses })),
-    state.escort === null ? null : { party: state.escort.party, losses: state.escort.losses },
-  ];
-  for (const sortie of away) {
-    if (sortie === null) continue;
-    for (const id of TROOP_IDS) alive[id] += sortie.party[id] - (sortie.losses?.[id] ?? 0);
+export function awayParty(state: PlayerState): Record<TroopId, number> {
+  const away = partyOf();
+  const { escort } = state;
+  for (const id of TROOP_IDS) {
+    for (const group of groupsOut(state)) away[id] += group.party[id] - fallen(group, id);
+    if (escort !== null) away[id] += escort.party[id] - escort.losses[id];
   }
+  return away;
+}
+
+export function aliveParty(state: PlayerState): Party {
+  const alive = awayParty(state);
+  for (const id of TROOP_IDS) alive[id] += state.troops[id];
   return alive;
 }
 

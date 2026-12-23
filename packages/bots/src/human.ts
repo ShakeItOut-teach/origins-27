@@ -339,7 +339,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
 
   /** Tout ce que le joueur fait à un instant de sa connexion. */
   const act = (now: number): { build: string; research: string } => {
-    for (const order of strikes(state, now)) send(order, now);
+    for (const order of strikes(state)) send(order, now);
     collectRewards(
       () => state,
       (order) => send(order, now),
