@@ -8,7 +8,7 @@ import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 
 /**
- * « Aller à… » sur la coupe (repris de l'ancienne carte, ADR 0143) : on écrit des coordonnées, la
+ * « Aller à… » sur la carte (repris de l'ancienne carte, ADR 0143) : on écrit des coordonnées, la
  * coupe se pose dessus et la marque. La cellule ne bouge pas ; la marque se touche pour s'y
  * déplacer. C'est aussi le chemin du clavier vers une case libre (G-19).
  */

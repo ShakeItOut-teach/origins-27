@@ -276,7 +276,7 @@ describe("la voix de la charte", () => {
 /**
  * G-34 : les mots que la charte bannit (dernière colonne du tableau, § 13), et leurs pendants
  * anglais. Contrôlés dans les textes des tâches (quêtes du jour, tutos et leurs « À savoir »,
- * ADR 0147) et dans ceux de la coupe de l'océan (ADR 0143). Le reste des textes en compte encore
+ * ADR 0147) et dans ceux de la carte (ADR 0143). Le reste des textes en compte encore
  * (machine à construire pour eux, charte G-34).
  */
 const BANNED_FR =
@@ -285,8 +285,8 @@ const BANNED_EN =
   /(?<!\p{L})(expeditions?|outings?|troops?|soldiers?|army|armies|units?|buildings|raids?|materials|loot|crates?|players?|neighbou?rs?|e-mail)(?!\p{L})/iu;
 const isChecked = (key: string): boolean => /^(quest|tuto|know|cut)\./.test(key);
 
-describe("G-34 : les mots du jeu dans les tâches et la coupe de l'océan", () => {
-  it("les tâches, leurs « À savoir » et la coupe de l'océan n'emploient aucun mot banni, en français et en anglais", () => {
+describe("G-34 : les mots du jeu dans les tâches et la carte", () => {
+  it("les tâches, leurs « À savoir » et la carte n'emploient aucun mot banni, en français et en anglais", () => {
     const found: string[] = [];
     for (const [set, texts] of ALL) {
       const banned = set.startsWith("fr") ? BANNED_FR : BANNED_EN;

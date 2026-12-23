@@ -11,7 +11,7 @@ import { LineIcon } from "./LineIcon";
 import { SideShape } from "./SideShape";
 import "./Filters.css";
 
-/** Les calques de l'océan : ce qu'on montre ou cache sur la coupe. */
+/** Les calques de l'océan : ce qu'on montre ou cache sur la carte. */
 interface Layers {
   readonly world: boolean;
   readonly inAlliance: boolean;
@@ -20,7 +20,7 @@ interface Layers {
 }
 
 /**
- * Le « ? » de la coupe (avec ses calques une fois l'océan ouvert), ou celui du tableau, qui ne
+ * Le « ? » de la carte (avec ses calques une fois l'océan ouvert), ou celui du tableau, qui ne
  * nomme que les icônes du tableau, sans calque, sans « vous » ni règle (G-60).
  */
 type Props = { readonly lang: Lang; readonly tier: number } & (
@@ -28,10 +28,10 @@ type Props = { readonly lang: Lang; readonly tier: number } & (
 );
 
 /**
- * Le « ? » de la coupe et du tableau (ADR 0143, règle du propriétaire du 20/12/2026) : la carte
+ * Le « ? » de la carte et du tableau (ADR 0143, règle du propriétaire du 20/12/2026) : la carte
  * se lit en icônes et en chiffres ; un petit point d'interrogation ouvre ce que chacune veut dire.
  * Ouvert, il dit qui est qui (la couleur doublée de la forme de son camp, G-57), nomme les icônes,
- * et, sur la coupe, l'océan ouvert, porte les calques (QV-16, repris de l'ancienne carte) : ce
+ * et, sur la carte, l'océan ouvert, porte les calques (QV-16, repris de l'ancienne carte) : ce
  * qu'on montre ou cache, au même endroit que ce qui le dit. Un calque éteint se lit fermé, en
  * chiffres (« 3/4 »). Il ne nomme que ce qui existe déjà à l'écran, palier par palier (F-03), et
  * dans le tableau, que les icônes du tableau (G-60). Comme celle des rapports (G-60), Échap la
@@ -46,7 +46,7 @@ export function CutLegend(props: Props) {
   const sides = namesAt(SIDE_NAMES, props.tier);
   const named = namesAt(ICON_NAMES, props.tier);
   const icons = cut === null ? tableNames(named) : named;
-  // L'océan ouvert, sur la coupe : ses calques et sa règle.
+  // L'océan ouvert, sur la carte : ses calques et sa règle.
   const ocean = cut !== null && cut.world;
   const layers = ocean ? mapLayers(cut.inAlliance) : [];
   return (
@@ -90,7 +90,7 @@ export function CutLegend(props: Props) {
             {ocean && (
               <li className="cut-legend-ruler">
                 <b aria-hidden="true">10</b>
-                {t("cut.icon.ruler")}
+                {t("map.ruler")}
               </li>
             )}
           </ul>
@@ -118,7 +118,7 @@ function LayersMark(props: {
   );
 }
 
-/** Les calques de l'océan, dans le « ? » ouvert de la coupe. */
+/** Les calques de l'océan, dans le « ? » ouvert de la carte. */
 function LegendLayers(
   props: Layers & { readonly lang: Lang; readonly layers: readonly MapLayer[] },
 ) {

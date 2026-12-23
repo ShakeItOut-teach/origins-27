@@ -5,7 +5,7 @@ import { ICON_NAMES, namesAt } from "./cutIcons";
 import type { TripIcon } from "./cutText";
 import { fightStatus } from "./cutText";
 import { targetById, targetName, worldArt } from "./cutTargets";
-import type { CutShow } from "./cutTargets";
+import type { CutShow, CutSide } from "./cutTargets";
 import type { MarchPhase } from "./cutTrips";
 import { line } from "./facts";
 import type { LegendEntry } from "./facts";
@@ -17,6 +17,7 @@ export interface March {
   readonly id: string;
   readonly name: string;
   readonly art: string;
+  readonly side: CutSide;
   readonly opens: boolean;
   readonly phase: MarchPhase;
   readonly auto: boolean;
@@ -65,6 +66,7 @@ function marchOf(state: PlayerState, show: CutShow, view: SortieView, lang: Lang
     id: view.target,
     name,
     art: target === undefined ? farArt(sortie) : target.art,
+    side: target?.side ?? "pve",
     opens: target !== undefined,
     phase,
     auto: view.auto,

@@ -201,18 +201,15 @@ export const GESTURES = [
   "menuStain",
   "menuReset",
   "slideFromTable",
-  // La carte en v3 (ADR 0143) : le menu ouvert, chacune de ses entrées, le tableau trié ou une
-  // cible ouverte depuis lui, les trois boutons de la prévision, une case choisie sur l'eau.
-  "cutMenu",
-  "cutMenuTable",
-  "cutMenuCut",
-  "cutMenuMove",
+  "mapOcean",
+  "mapDrop",
+  "mapTable",
   "cutTableSort",
   "cutTableTarget",
   "forecastJust",
   "forecastAdd",
   "forecastSpy",
-  "cutPickCell",
+  "mapPickCell",
   "cutMarches",
   // G-60 partout : la légende du « ? » ouverte, écran par écran.
   "legendCell",

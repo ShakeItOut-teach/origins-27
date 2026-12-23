@@ -4,12 +4,10 @@ import { cutTargets, targetName, TABLE_LIMITS } from "../game/cutTargets";
 import type { CutShow } from "../game/cutTargets";
 import { TABLE_ICONS, targetLine } from "../game/cutText";
 import { cutTrips } from "../game/cutTrips";
-import { menuTrigger } from "../game/nucleusMenu";
 import { byGuard, tableVerdict } from "../game/targetForecast";
 import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
-import { useHold } from "../game/useHold";
 import { CutLegend } from "./CutLegend";
 import { CutMarchesButton } from "./CutMarchesButton";
 import type { CutOpen } from "./CutSheets";
@@ -25,24 +23,19 @@ export type CutSort = "trip" | "guard";
  * une fois la chasse ouverte, par garde (avant, aucune garde n'existe à l'écran, F-03), chacune
  * avec sa couleur doublée de l'icône de son camp et ce que donnerait toute votre armée, en icônes
  * (ADR 0143) ; les mots sont dits à voix haute, et le « ? » nomme les icônes. Toucher une ligne
- * ouvre sa fiche. Le bouton de la carte rend la coupe d'un toucher ; tenu (ou le clic droit), il
- * ouvre le menu de la carte.
+ * ouvre sa fiche. Le bouton de la carte y ramène.
  */
 export function CutTable(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly show: CutShow;
   readonly sort: CutSort;
-  /** Le menu de la carte est-il ouvert ? Le bouton le dit à voix haute (F-11). */
-  readonly menuShown: boolean;
   readonly onSort: (sort: CutSort) => void;
   readonly onOpen: (open: CutOpen) => void;
-  readonly onMenu: (trigger: HTMLElement) => void;
-  readonly onCut: () => void;
+  readonly onBack: () => void;
 }) {
   const { state, lang } = props;
   const t = translate.bind(null, lang);
-  const hold = useHold(props.onMenu);
   const trips = cutTrips(state);
   const guards = isVisible("hunt", state.tier);
   const found = cutTargets(state, props.show, TABLE_LIMITS);
@@ -53,11 +46,9 @@ export function CutTable(props: {
         <button
           type="button"
           className="glyph-button cut-round"
-          aria-label={t("cut.toCut")}
-          {...menuTrigger(props.onMenu, props.menuShown)}
+          aria-label={t("map.toMap")}
           data-testid="cut-table-back"
-          {...hold}
-          onClick={props.onCut}
+          onClick={props.onBack}
         >
           <LineIcon name="map" />
         </button>

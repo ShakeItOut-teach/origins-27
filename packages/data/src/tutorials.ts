@@ -67,7 +67,8 @@ export const TUTORIAL_MARKS = [
   "spySend",
   "nightSet",
   "worldOpen",
-  // Le retour du tableau à la coupe : le chemin d'un repère qui n'existe que sur la coupe.
+  "dropOpen",
+  // Le retour du tableau à la carte : le chemin d'un repère qui n'existe que sur la carte.
   "cutBack",
   "deposit",
   "depositSend",
@@ -171,14 +172,18 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   {
     id: "Expedition",
     ui: ["map", "energy"],
-    steps: [at("map"), touch("place"), touch("placeSend", "place")],
+    steps: [at("map"), touch("place", "dropOpen"), touch("placeSend", "place")],
   },
   { id: "Divide", ui: ["troops"], steps: [at("cell"), touch("train", "slotNursery")] },
-  { id: "Hunt", ui: ["hunt"], steps: [at("map"), touch("prey"), touch("preySend", "prey")] },
+  {
+    id: "Hunt",
+    ui: ["hunt"],
+    steps: [at("map"), touch("prey", "dropOpen"), touch("preySend", "prey")],
+  },
   { id: "Chest", ui: ["dailyQuests", "stock"], steps: [at("quests"), touch("questClaim")] },
   // Monter un héros et dévorer s'ouvrent avec les troupes (ADR 0135, 0139) : la fiche d'un héros.
   { id: "HeroGrowth", ui: ["heroGrowth"], steps: [at("heroTeam")] },
-  { id: "AutoHarvest", ui: ["autoHarvest"], steps: [at("map"), touch("autoHarvest")] },
+  { id: "AutoHarvest", ui: ["autoHarvest"], steps: [at("map"), touch("autoHarvest", "dropOpen")] },
   {
     id: "Attack",
     ui: ["rivals", "raid"],

@@ -48,18 +48,22 @@ async function touch(page, selector, index = 0) {
 
 const closeSheet = (page) => touch(page, byId("glyph-close"));
 
+async function toViewOf(page, kind) {
+  await touch(page, byId(kind === "place" || kind === "prey" ? "map-to-drop" : "map-to-ocean"));
+}
+
 async function leave(page, kind, send) {
+  await toViewOf(page, kind);
   await touch(page, targetOf(kind));
   await touch(page, byId("forecast-just"));
   const sent = await touch(page, `${byId(send)}:not([disabled])`);
-  await touch(page, byId("cut-you"));
   await sleep(900);
   return sent;
 }
 
 const layout = `(() => {
   const box = (element) => element.getBoundingClientRect();
-  const small = [...document.querySelectorAll(".sheet button, .cut-corner button")]
+  const small = [...document.querySelectorAll('.sheet button, [data-testid="map"] button')]
     .filter((button) => box(button).height < 43.5 || box(button).width < 43.5)
     .map((button) => button.dataset.testid ?? button.className);
   return {
@@ -77,20 +81,12 @@ async function run(page, width, say) {
     change: CHANGE,
     local: {
       "o27.onglets.v1": JSON.stringify(["heroes", "cell", "map", "stories", "more"]),
-      "o27.coupe.v1": JSON.stringify({
-        zone: 0,
-        world: true,
-        view: "cut",
-        held: true,
-        picked: true,
-      }),
+      "o27.carte.v1": JSON.stringify({ zone: 0, world: true, far: false }),
     },
   });
   for (const problem of await tierProblems(page, TIER)) say(problem);
   await touch(page, byId("tab-map"));
   await sleep(1800);
-  await touch(page, byId("cut-you"));
-  await sleep(900);
   if (await page.evaluate(`document.querySelector('${byId("cut-marches")}') !== null`)) {
     say("le bouton des marches est là sans aucune sortie");
   }
@@ -124,10 +120,7 @@ async function run(page, width, say) {
   if (rows !== 3) say(`${String(rows)} lignes au lieu de 3`);
   await closeSheet(page);
 
-  await page.evaluate(`document.querySelector('${byId("map-home")}')
-    ?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))`);
-  await sleep(500);
-  await touch(page, byId("cut-menu-table"));
+  await touch(page, byId("map-to-table"));
   await shoot(page, name("3c-trois-sorties-tableau"));
   const table = await page.evaluate(`(() => {
     const seen = [...document.querySelectorAll(".cut-table-head button")]
@@ -144,6 +137,7 @@ async function run(page, width, say) {
     ["prey", "prey-status", 1, "4b-refus-places-pleines-proie"],
     ["predator", "prey-status", 0, "4c-refus-places-pleines-predateur"],
   ]) {
+    await toViewOf(page, kind);
     await touch(page, targetOf(kind), index);
     const text = await page.evaluate(textOf(status));
     if (text === null || !text.includes("marches sont déjà en cours")) {

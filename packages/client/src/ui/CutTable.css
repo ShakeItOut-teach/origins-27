@@ -6,7 +6,7 @@
   padding: var(--space-3) var(--space-3) var(--space-6);
 }
 
-/* L'en-tête : le bouton de la coupe, le « ? » posé à côté, les tris à droite. */
+/* L'en-tête : le bouton de la carte, le « ? » posé à côté, les tris à droite. */
 .cut-table-head {
   position: relative;
   display: flex;
@@ -42,6 +42,7 @@
 }
 
 .cut-row {
+  font-family: inherit;
   display: grid;
   grid-template-columns: 52px 1fr auto;
   align-items: center;

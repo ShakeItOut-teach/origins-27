@@ -145,7 +145,7 @@ fait (§ 7), jamais à l'interface.
 | Bande de l'attaque    | Une attaque annoncée (ADR 0102) : une rangée sous les pastilles, sur chaque écran. Panneau bordé d'un filet corail, l'icône d'alerte au trait en corail, « Une attaque approche », le temps qui reste en Plex Mono. Un toucher ouvre l'océan centré sur la cellule et sa fiche.                                                                                                                                                                                                                                                                       |
 | Focus                 | Au clavier, un contour de 2 px en accent (`--accent`), décalé de 2 px.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | Lame                  | Là où vit la cellule (ADR 0151) : une eau sombre (`--slide-water`), bordée d'un seul filet, sans verre ni grille. Dessus, le nom latin de l'espèce en italique, la zone en capitales serrées. Au milieu, la cellule dessinée par le jeu ; autour, les organites détourés. Dessous, sa légende : « Fig. 1. — Votre cellule, vue au microscope. · 10 µm ».                                                                                                                                                                                              |
-| Coupe de l'océan      | La carte (ADR 0143) : l'océan vu en coupe, une zone sous l'autre, chacune une eau sombre de son palier (`--cut-water-*`). Les êtres sont des gravures dans l'anneau de leur couleur (§ 3) ; ce qui s'y lit est une étiquette (`--cut-pill`). Ni disque, ni couronne graduée, ni double filet.                                                                                                                                                                                                                                                         |
+| Carte                 | La carte (ADR 0169) : la goutte de près, l'océan vu d'en haut, chaque zone une eau sombre de son palier (`--cut-water-*`). Les êtres sont des gravures dans l'anneau de leur couleur (§ 3) ; ce qui s'y lit est une étiquette (`--cut-pill`). Ni disque, ni couronne graduée, ni double filet.                                                                                                                                                                                                                                                        |
 
 ## 7. Illustration : le monde gravé
 
@@ -164,7 +164,7 @@ suit les règles de dessin qui suivent. Elles ne touchent jamais l'interface (pa
 la planche noire autour des dessins est un reste de l'Atlas, écart compté jusqu'au lot qui refait
 chaque vue. Le coffre champignon reste la scène des coffres de récompense et du cadeau d'alliance
 (ADR 0139) : sa planche noire est un écart voulu, que la charte garde. La cellule vit sur la lame (§ 6, ADR 0151), la carte
-est la coupe de l'océan (§ 6, ADR 0143). Dans l'ordre où le code dessine :
+est la goutte ou l'océan vu d'en haut (§ 6, ADR 0169). Dans l'ordre où le code dessine :
 
 1. **Le trait d'ombre** : la forme en encre, décalée de 2 px vers le bas à droite.
 2. **Le papier** : la forme remplie couleur papier, qui cache ce qui est derrière.
@@ -200,10 +200,10 @@ avec leur étiquette de niveau (G-06), chacune sous un petit cadenas gravé, san
 dessous, ce qui manque pour les ouvrir. Un « ? » en tête dit ce qui est requis pour les ouvrir, et
 ce que veut dire chaque signe.
 
-Sur la coupe de l'océan (ADR 0143), un groupe en route montre au plus trois silhouettes, tête
+Sur la carte (ADR 0143, 0169), un groupe en route montre au plus trois silhouettes, tête
 toujours à droite, sans cerne, sans rond dessous ni ombre : seules les sorties du joueur y sont
 dessinées, et le pointillé qui part de sa cellule dit le camp (corail à l'aller, or au retour). Une
-attaque qui vient se dit par la bande de l'attaque (§ 6), pas sur la coupe. Une récolte avance sous
+attaque qui vient se dit par la bande de l'attaque (§ 6), pas sur la carte. Une récolte avance sous
 le signe de ce qu'elle rapporte. Le groupe ne cache jamais la cellule du joueur, ni la proie qu'il
 faut toucher pendant le combat (ADR 0107).
 
@@ -322,7 +322,8 @@ laboratoire posée sur l'eau (`--slide-gram`, `--slide-methylene`, `--slide-eosi
 lit (niveau, minuteur, « en file », le nom de l'organite visé) est une étiquette : une pilule sur
 `--panel`, au filet.
 
-**La carte** est la coupe de l'océan (ADR 0143) :
+**La carte** a deux vues (ADR 0169) : la goutte, de près, la cellule au centre ; l'océan vu d'en
+haut, chaque être à sa vraie case.
 
 - Rien ne brille : pas de halo autour d'un lieu ou d'un être vivant. Un être est sa gravure, dans
   l'anneau de sa couleur (le monde, les autres joueurs, vos alliés, § 3), son nom et son niveau
@@ -334,14 +335,14 @@ lit (niveau, minuteur, « en file », le nom de l'organite visé) est une étiqu
   c'est l'atteindre.
 - Le danger est en garance (prédateurs, Léviathan), la chaleur en gomme-gutte (sources,
   éruptions), la vie qui pousse en vert-de-gris (plancton).
-- **La règle** mesure comme une carte marine : des crans et des nombres au bord haut et au bord
-  droit (la distance à votre cellule, en cases), jamais une ligne tirée sur l'eau. Une case marquée
-  est un cercle pointillé, une arrivée un cercle plein, au trait, avec ses coordonnées sur une
-  étiquette.
-- **De loin**, la carte montre tout l'océan (ADR 0143) : un être n'est plus qu'un point de sa
-  couleur, dont la forme dit le camp (un rond pour le monde, un losange pour un autre joueur, un
-  anneau pour un allié) ; trop serrés, les points se regroupent en une pastille qui dit combien ils
-  sont, sans qu'aucun ne disparaisse. Les cartes et les décors se taisent.
+- **Se repérer** : une grille fine, les coordonnées au bord haut et au bord gauche sur une étiquette,
+  un cercle par zone avec son nom et sa profondeur, en tirets tant qu'elle est fermée, avec le jour où elle
+  s'ouvre. La grille est le seul trait de décor permis, parce qu'elle sert à se repérer. Une case
+  marquée est un cercle pointillé, une arrivée un cercle plein, avec ses coordonnées sur une étiquette.
+- **Deux êtres ne se chevauchent jamais, et aucun n'est déplacé ni retiré** : le plus proche de la
+  cellule garde son anneau et son nom, l'autre reste un point à sa case, qui se touche aussi. Un
+  point a la couleur et la forme de son camp (un rond pour le monde, un losange pour un autre
+  joueur, un anneau pour un allié). De loin, tous sont des points.
 
 **Une planche d'APEX** porte toujours : un numéro (« Pl. I »), le nom en titre, le
 nom latin en italique, la figure principale, et les faits réels (époque, âge, longueur). La
@@ -459,36 +460,36 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
 
 ## 11. Où sont les choses
 
-| Quoi                                   | Où                                                                                                     |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Jetons (couleurs, polices, filets)     | `packages/client/src/theme/tokens.css`                                                                 |
-| Les mêmes, pour les outils             | `docs/identite/jetons.json`                                                                            |
-| Styles des écrans                      | `packages/client/src/theme/app.css`, `theme/buttons.css`                                               |
-| Légende de la planche                  | `packages/client/src/theme/plate.css`                                                                  |
-| Effets et leurs durées                 | `packages/client/src/theme/motion.css`                                                                 |
-| Icônes au trait de l'interface         | `packages/client/src/ui/LineIcon.tsx`                                                                  |
-| En-tête et pastilles                   | `packages/client/src/ui/Counters.tsx`, `ui/SeasonDay.tsx`                                              |
-| Barre des onglets et portes de Plus    | `packages/client/src/ui/TabBar.tsx`, `ui/MoreDoors.tsx`, `game/tabs.ts`                                |
-| Figures gravées des pages              | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)              |
-| Dessin de la cellule dans le jeu       | `packages/client/src/cell/draw.ts`, sur la lame par `ui/CellLive.tsx` (ADR 0151) ; `cell/oceanLife.ts` |
-| Dessin des cartes dans le jeu          | `packages/client/src/ui/OceanCut.tsx`, `ui/CutLame.tsx`, réglés par les `game/cut*.ts` (ADR 0143)      |
-| Teintes de la planche noire (PixiJS)   | `packages/client/src/cell/plate.ts`                                                                    |
-| Pictogrammes des organites             | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                          |
-| Signes des ressources et des proies    | `packages/client/src/ui/icons.tsx`                                                                     |
-| Silhouettes des cellules filles        | `packages/client/src/game/glyphsTroops*.ts`, montrées par `ui/TroopGlyph.tsx` (ADR 0107)               |
-| Signes du Centrosome                   | `packages/client/src/game/glyphsTroopStats.ts`, montrés par `ui/TroopFigure.tsx` (ADR 0131)            |
-| Les récits (rapports en quatre images) | `packages/client/src/ui/StoryReader.tsx`, `ui/StoryScene.tsx`, réglés par `game/story.ts` (ADR 0144)   |
-| Rapports en icônes, légende du « ? »   | `packages/client/src/game/facts.ts`, `ui/FactView.tsx`, `ui/IconLegend.tsx` (ADR 0146, G-60)           |
-| Cellules filles en route sur la carte  | `packages/client/src/ui/CutTrips.tsx`, réglées par `game/cutTrips.ts` (ADR 0143)                       |
-| Outils de gravure                      | `scripts/identite/`                                                                                    |
-| Figures des lignées d'APEX (jeu)       | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)              |
-| Gravures des organites (la lame)       | `packages/client/public/organites/` (ADR 0134 ; originaux dans `refonte-ux\gravures\`, hors du dépôt)  |
-| Gravures des lignées (film)            | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                              |
-| Icônes de l'application                | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`, ADR 0155)                        |
-| Page de présentation                   | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`)       |
-| Vidéo de présentation                  | `packages/client/public/decouvrir/origins27.webm` (faite par `scripts/make-video.cjs`)                 |
-| Pourquoi cette charte                  | `docs/adr/0138-charte-v3-l-interface-sombre-remplace-l-atlas.md` (l'Atlas d'avant : ADR 0014)          |
-| Le prototype validé                    | `refonte-ux\v3\` (hors du dépôt), son socle `refonte-ux\commun\gravure\`                               |
+| Quoi                                   | Où                                                                                                           |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Jetons (couleurs, polices, filets)     | `packages/client/src/theme/tokens.css`                                                                       |
+| Les mêmes, pour les outils             | `docs/identite/jetons.json`                                                                                  |
+| Styles des écrans                      | `packages/client/src/theme/app.css`, `theme/buttons.css`                                                     |
+| Légende de la planche                  | `packages/client/src/theme/plate.css`                                                                        |
+| Effets et leurs durées                 | `packages/client/src/theme/motion.css`                                                                       |
+| Icônes au trait de l'interface         | `packages/client/src/ui/LineIcon.tsx`                                                                        |
+| En-tête et pastilles                   | `packages/client/src/ui/Counters.tsx`, `ui/SeasonDay.tsx`                                                    |
+| Barre des onglets et portes de Plus    | `packages/client/src/ui/TabBar.tsx`, `ui/MoreDoors.tsx`, `game/tabs.ts`                                      |
+| Figures gravées des pages              | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)                    |
+| Dessin de la cellule dans le jeu       | `packages/client/src/cell/draw.ts`, sur la lame par `ui/CellLive.tsx` (ADR 0151) ; `cell/oceanLife.ts`       |
+| Dessin des cartes dans le jeu          | `packages/client/src/ui/MapView.tsx`, `ui/DropView.tsx`, `ui/OceanView.tsx`, `game/oceanPaint.ts` (ADR 0169) |
+| Teintes de la planche noire (PixiJS)   | `packages/client/src/cell/plate.ts`                                                                          |
+| Pictogrammes des organites             | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                                |
+| Signes des ressources et des proies    | `packages/client/src/ui/icons.tsx`                                                                           |
+| Silhouettes des cellules filles        | `packages/client/src/game/glyphsTroops*.ts`, montrées par `ui/TroopGlyph.tsx` (ADR 0107)                     |
+| Signes du Centrosome                   | `packages/client/src/game/glyphsTroopStats.ts`, montrés par `ui/TroopFigure.tsx` (ADR 0131)                  |
+| Les récits (rapports en quatre images) | `packages/client/src/ui/StoryReader.tsx`, `ui/StoryScene.tsx`, réglés par `game/story.ts` (ADR 0144)         |
+| Rapports en icônes, légende du « ? »   | `packages/client/src/game/facts.ts`, `ui/FactView.tsx`, `ui/IconLegend.tsx` (ADR 0146, G-60)                 |
+| Cellules filles en route sur la carte  | `packages/client/src/ui/MapTrips.tsx`, réglées par `game/cutTrips.ts` (ADR 0143, 0169)                       |
+| Outils de gravure                      | `scripts/identite/`                                                                                          |
+| Figures des lignées d'APEX (jeu)       | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)                    |
+| Gravures des organites (la lame)       | `packages/client/public/organites/` (ADR 0134 ; originaux dans `refonte-ux\gravures\`, hors du dépôt)        |
+| Gravures des lignées (film)            | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                                    |
+| Icônes de l'application                | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`, ADR 0155)                              |
+| Page de présentation                   | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`)             |
+| Vidéo de présentation                  | `packages/client/public/decouvrir/origins27.webm` (faite par `scripts/make-video.cjs`)                       |
+| Pourquoi cette charte                  | `docs/adr/0138-charte-v3-l-interface-sombre-remplace-l-atlas.md` (l'Atlas d'avant : ADR 0014)                |
+| Le prototype validé                    | `refonte-ux\v3\` (hors du dépôt), son socle `refonte-ux\commun\gravure\`                                     |
 
 ## 12. Présenter le jeu
 
@@ -598,7 +599,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   d'un récit, sur son panneau sombre, une cellule fille prend 64 px (80 sur un écran large), le
   portrait d'en face et la Paroi 96 px, la figure de la clé 128 px (ADR 0144). Sur la carte et
   dans ses fiches (ADR 0143, propriétaire, 21/12/2026, « 8. Ok », ADR 0152), une gravure prend
-  64 px dans l'anneau d'une cible vue de près, 96 px en décor de zone, 52 px dans une ligne du
+  42 px dans l'anneau de 52 px d'une cible de l'océan, 38 px dans celui de 48 px de la goutte (ADR 0169), 52 px dans une ligne du
   tableau et 132 px en tête de fiche ; les boutons de zoom gardent l'icône au trait de 24 px d'un
   bouton icône. —
   _Machine, à construire._
@@ -712,15 +713,11 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   ouverte attend son tour (la file des combats, des coffres, des tutos). Une fiche ouverte se ferme
   avant qu'une autre s'ouvre. — _Gardien._
 - **G-19 — Jamais une action qu'on ne trouve que par un geste caché** (appui long, glisser, double
-  toucher). L'appui long montre le nom d'une icône ; il ne fait rien d'autre, sauf à deux endroits.
-  Sur la lame, il soulève un organite et, sur le noyau, ouvre le menu de la lame (ADR 0150) :
+  toucher). L'appui long montre le nom d'une icône ; il ne fait rien d'autre, sauf sur la
+  lame : il soulève un organite et, sur le noyau, ouvre le menu de la lame (ADR 0150) :
   « Voir en tableau », « Changer les couleurs des organites », « Changer le fond de la lame »,
-  « Remettre en place ». Sur la carte (ADR 0143, le propriétaire le 20/12/2026 : « j'aime l'idée
-  de l'appuie long ! »), sur votre cellule, il ouvre le menu de la carte (le tableau, la coupe,
-  déménager) ; sur l'eau, il propose de déménager sur cette case. À ces deux endroits, une ligne
-  l'explique tant qu'il n'a pas servi, et un autre chemin y mène aussi : le clavier sur la lame
-  (les flèches, la touche Menu) ; sur la carte, le clic droit et la touche Menu pour le menu,
-  « Aller à » et la case marquée pour déménager. — _Gardien._
+  « Remettre en place ». Une ligne l'explique tant qu'il n'a pas servi, et le clavier y mène aussi (les
+  flèches, la touche Menu). Sur la carte, plus aucun appui long : chaque action a son bouton (ADR 0169). — _Gardien._
 - **G-20 — Toujours le coût avant l'action** : le signe de la ressource et son chiffre sont sur le
   bouton ou juste au-dessus, en corail s'il manque. — _Gardien._
 
@@ -770,13 +767,13 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-27 — Toujours la nuit, pour l'interface comme pour ce qui vit.** Pages, fiches, fenêtres,
   barres : la nuit et ses panneaux (`--night`, `--panel`, `--raised`), jamais de papier clair. La
   cellule : sur la lame, une eau sombre (`--slide-water`), sans grille ni verre clair (ADR 0151,
-  réponse du propriétaire). La carte : la coupe de l'océan, chaque zone une eau sombre de son
-  palier (`--cut-water-*`), ce qui s'y lit sur une étiquette (`--cut-pill`) (ADR 0143). — _Gardien._
+  réponse du propriétaire). La carte : la goutte et l'océan, chaque zone une eau sombre de son
+  palier (`--cut-water-*`), ce qui s'y lit sur une étiquette (`--cut-pill`) (ADR 0169). — _Gardien._
 - **G-28 — Toujours la lumière d'en haut à gauche** : reflet couleur d'os à gauche, ombre portée en
   bas à droite, hachures du côté de l'ombre. — _Gardien._
 - **G-29 — La profondeur se dit par paliers.** Des Abysses à la Zone éclairée, l'eau sombre passe
-  d'un palier à l'autre (`--cut-water-*`) par marches nettes, une zone après l'autre, jamais par
-  un dégradé lisse (ADR 0143) ; chaque zone change sa vie (plancton, prédateurs, sources chaudes),
+  d'un palier à l'autre (`--cut-water-*`) par marches nettes, un cercle après l'autre, jamais par
+  un dégradé lisse (ADR 0169) ; chaque zone change sa vie (plancton, prédateurs, sources chaudes),
   jamais ses boutons ni ses polices. La terre ferme est le dernier palier. — _Gardien._
 - **G-30 — Jamais de lumière qui brille** : ni halo, ni néon, ni reflet animé. Seule exception :
   le léger halo clair du chapeau du coffre champignon (coffres de récompense et cadeau d'alliance,

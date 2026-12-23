@@ -37,7 +37,7 @@ export type KeyPress = Pick<KeyFacts, "ctrlKey" | "metaKey" | "altKey" | "tag" |
 
 /**
  * La touche est-elle au jeu ? Non avec Ctrl, Alt ou Cmd (les raccourcis du navigateur), ni dans
- * un champ où l'on écrit. Lu par les raccourcis et par le zoom de la coupe au clavier.
+ * un champ où l'on écrit. Lu par les raccourcis.
  */
 export function keyForGame(press: KeyPress): boolean {
   if (press.ctrlKey || press.metaKey || press.altKey) return false;

@@ -1,0 +1,88 @@
+import { oceanRivals, playerCell } from "@o27/core";
+import { describe, expect, it } from "vitest";
+import { SHOW_ALL } from "./mapFilter";
+import { beingAt, beingTarget, higherBeings, oceanBeings, rivalAtCell } from "./mapBeings";
+import { oceanCrowd } from "./oceanScene";
+import { hunt, sent, troopPlayer } from "./sorties.fixture";
+
+const WORLD = { prey: true, world: true, predators: true };
+const state = troopPlayer();
+const all = oceanBeings(state, WORLD, SHOW_ALL);
+const kinds = (beings: readonly { readonly kind: string }[]): Set<string> =>
+  new Set(beings.map((being) => being.kind));
+
+describe("les êtres de l'océan", () => {
+  it("chaque rival, gisement et prédateur qu'on peut viser, du plus proche au plus loin", () => {
+    expect(kinds(all)).toEqual(new Set(["rival", "deposit", "predator"]));
+    expect(all.filter((being) => being.kind === "rival")).toHaveLength(oceanRivals(state).length);
+    const home = playerCell(state);
+    const far = all.map((being) => Math.hypot(being.x - home.x, being.y - home.y));
+    expect(far).toEqual([...far].sort((a, b) => a - b));
+  });
+
+  it("un calque éteint cache les siens, et eux seuls", () => {
+    const quiet = oceanBeings(state, WORLD, { ...SHOW_ALL, rivals: false, allies: false });
+    expect(kinds(quiet)).toEqual(new Set(["deposit", "predator"]));
+    const bare = oceanBeings(state, WORLD, { ...SHOW_ALL, deposits: false });
+    expect(kinds(bare)).toEqual(new Set(["rival", "predator"]));
+    expect(kinds(oceanBeings(state, { ...WORLD, predators: false }, SHOW_ALL))).not.toContain(
+      "predator",
+    );
+  });
+
+  it("un être garde le même identifiant sur la carte et dans sa fiche", () => {
+    for (const being of all.slice(0, 40)) {
+      expect(beingTarget(state, being)).toMatchObject({ id: being.id, side: being.side });
+    }
+  });
+
+  it("les eaux plus hautes ne montrent que des points, d'un seul camp : rien à toucher", () => {
+    const faint = higherBeings(state, WORLD, SHOW_ALL);
+    expect(faint.length).toBeGreaterThan(0);
+    expect(new Set(faint.map((being) => being.side))).toEqual(new Set(["pve"]));
+  });
+});
+
+describe("le doigt sur l'océan", () => {
+  it("un point se touche de près, jamais de loin", () => {
+    const [first] = all;
+    if (first === undefined) throw new Error("océan vide");
+    expect(beingAt(all, { x: first.x + 0.2, y: first.y }, 1)?.id).toBe(first.id);
+    expect(beingAt([first], { x: first.x + 5, y: first.y }, 1)).toBeNull();
+  });
+
+  it("une case donnée par un rapport retrouve son rival, et rien ailleurs", () => {
+    const [rival] = oceanRivals(state);
+    if (rival === undefined) throw new Error("aucun rival");
+    expect(rivalAtCell(state, rival)?.id).toBe(rival.id);
+    expect(rivalAtCell(state, { x: 9999, y: 9999 })).toBeNull();
+  });
+});
+
+describe("ce qui se dresse et ce qui reste un point", () => {
+  const look = { show: WORLD, lang: "fr", beings: all, touchable: true, marks: [] } as const;
+
+  it("personne ne disparaît : dressé ou point, jamais les deux", () => {
+    const { standing, small } = oceanCrowd(state, { ...look, cell: 18 });
+    const tall = standing.map((stander) => (stander.item ?? stander.guest).id);
+    expect(tall.length).toBeGreaterThan(0);
+    expect(new Set([...tall, ...small.map((being) => being.id)]).size).toBe(all.length);
+    expect(tall.length + small.length).toBe(all.length);
+  });
+
+  it("aucun nom d'eau ne s'écrit sur une case marquée", () => {
+    const spot = { x: 60, y: -90 };
+    const { isFree } = oceanCrowd(state, { ...look, beings: [], cell: 18, marks: [spot] });
+    const near = { x: spot.x * 18, y: spot.y * 18, width: 80, height: 20 };
+    expect(isFree?.(near)).toBe(false);
+    expect(isFree?.({ ...near, y: near.y + 90 })).toBe(true);
+  });
+
+  it("trop loin pour le doigt, tout est point ; l'invité d'une sortie reste sur la carte", () => {
+    const away = sent(state, hunt(0));
+    const { standing, small, guests } = oceanCrowd(away, { ...look, cell: 1.4, touchable: false });
+    expect(standing).toEqual([]);
+    expect(small).toHaveLength(all.length);
+    expect(guests).toHaveLength(1);
+  });
+});

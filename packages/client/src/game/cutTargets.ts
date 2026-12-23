@@ -1,9 +1,7 @@
 /**
- * Ce que montre la coupe de l'océan (ADR 0143) : une seule liste de cibles, pour la coupe, son
+ * Ce que montre la carte (ADR 0143, ADR 0169) : une seule liste de cibles, pour la carte, son
  * tableau et la fiche. Chaque cible dit qui elle est (le monde, un autre joueur, un allié), sa
- * gravure et son trajet ; tout chiffre vient d'une offre de `core`. La coupe en montre moitié moins
- * que le tableau : les plus proches de chaque sorte (« deux fois plus d'espace, moitié moins
- * d'êtres », prototype v3 validé par le propriétaire).
+ * gravure et son trajet ; tout chiffre vient d'une offre de `core`.
  */
 import {
   cellDistance,
@@ -69,8 +67,6 @@ export interface CutLimits {
   readonly predator: number;
 }
 
-/** Sur la coupe : moitié moins d'êtres qu'avant, pour deux fois plus d'espace. */
-export const CUT_LIMITS: CutLimits = { rival: 4, deposit: 2, predator: 1 };
 /** Dans le tableau : toutes les cibles qu'on peut viser, dans une liste qui reste lisible. */
 export const TABLE_LIMITS: CutLimits = { rival: 30, deposit: 6, predator: 3 };
 
@@ -115,7 +111,7 @@ const preyTarget = (state: PlayerState, prey: Prey): CutTarget => ({
   restingMs: restingMs(state, prey.id),
 });
 
-const rivalTarget = (state: PlayerState, rival: Rival): CutTarget => ({
+export const rivalTarget = (state: PlayerState, rival: Rival): CutTarget => ({
   kind: "rival",
   rival,
   id: rival.id,
@@ -125,7 +121,7 @@ const rivalTarget = (state: PlayerState, rival: Rival): CutTarget => ({
   restingMs: restingMs(state, rival.id),
 });
 
-const depositTarget = (state: PlayerState, deposit: Deposit): CutTarget => ({
+export const depositTarget = (state: PlayerState, deposit: Deposit): CutTarget => ({
   kind: "deposit",
   deposit,
   id: deposit.id,
@@ -136,7 +132,7 @@ const depositTarget = (state: PlayerState, deposit: Deposit): CutTarget => ({
   restingMs: 0,
 });
 
-const predatorTarget = (state: PlayerState, predator: Predator): CutTarget => ({
+export const predatorTarget = (state: PlayerState, predator: Predator): CutTarget => ({
   kind: "predator",
   predator,
   id: predator.id,
@@ -146,7 +142,7 @@ const predatorTarget = (state: PlayerState, predator: Predator): CutTarget => ({
   restingMs: restingMs(state, predator.id),
 });
 
-function dropTargets(state: PlayerState, show: CutShow): CutTarget[] {
+export function dropTargets(state: PlayerState, show: CutShow): CutTarget[] {
   const found = visiblePlaces(state.worldSeed, state.slot).map((place) =>
     placeTarget(state, place),
   );
@@ -225,19 +221,4 @@ export function targetById(state: PlayerState, show: CutShow, id: string): CutTa
   if (deposit !== undefined) return depositTarget(state, deposit);
   const predator = show.predators ? byId(reachablePredators(state)) : undefined;
   return predator === undefined ? undefined : predatorTarget(state, predator);
-}
-
-/**
- * Les cibles de la coupe : les plus proches de chaque sorte, plus celles où une sortie est en
- * route, cherchées une à une sans plafond, pour qu'un groupe en marche ait toujours sa cible sous
- * les yeux (ADR 0143 point 2), même si d'autres sont venues plus près pendant sa marche.
- */
-export function cutShown(state: PlayerState, show: CutShow, aimed: readonly string[]): CutTarget[] {
-  const near = cutTargets(state, show, CUT_LIMITS);
-  const far = aimed
-    .filter((id) => !near.some((target) => target.id === id))
-    .map((id) => targetById(state, show, id))
-    .filter((target) => target !== undefined);
-  if (far.length === 0) return near;
-  return [...near, ...far].sort((a, b) => a.durationMs - b.durationMs || a.id.localeCompare(b.id));
 }

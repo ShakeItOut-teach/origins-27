@@ -1,9 +1,8 @@
-import { richWaterSpots } from "@o27/core";
 import type { OceanCell, PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { useEffect } from "react";
 import { targetById } from "../game/cutTargets";
-import type { CutShow, CutTarget } from "../game/cutTargets";
+import type { CutShow } from "../game/cutTargets";
 import { SheetLead } from "../game/sheetLead";
 import type { Lang } from "../game/text";
 import { CutMarches } from "./CutMarches";
@@ -15,7 +14,6 @@ import { TargetHead } from "./TargetHead";
 export type CutOpen =
   | { readonly type: "target"; readonly id: string }
   | { readonly type: "rise" }
-  | { readonly type: "move" }
   | { readonly type: "marches" }
   | { readonly type: "cell"; readonly cell: OceanCell };
 
@@ -26,21 +24,10 @@ interface Props {
   readonly showWorld: boolean;
   readonly showPredators: boolean;
   readonly open: CutOpen;
-  /** La cible ouverte, quand la coupe la montre déjà ; `null` sinon (tableau, calque éteint). */
-  readonly found: CutTarget | null;
   readonly onOpen: (open: CutOpen | null) => void;
   readonly onOrder: (order: Order) => boolean;
   readonly onOpenStore: () => void;
-}
-
-/**
- * La cible d'une fiche : celle que la coupe montre, sinon celle-là seule, cherchée par son
- * identifiant où qu'elle soit (le tableau, ou plus loin, là où une sortie est en route : la coupe
- * la garde, ADR 0143 point 2), sans calculer l'offre des autres (F-16).
- */
-function sheetTarget(props: Props, id: string): CutTarget | undefined {
-  if (props.found?.id === id) return props.found;
-  return targetById(props.state, showOf(props), id);
+  readonly onMoved: (cell: OceanCell) => void;
 }
 
 const showOf = (props: Props): CutShow => ({
@@ -50,7 +37,7 @@ const showOf = (props: Props): CutShow => ({
 });
 
 /**
- * Les fiches qui s'ouvrent depuis la coupe ou son tableau. La fiche d'une cible garde son
+ * Les fiches qui s'ouvrent depuis la carte ou son tableau. La fiche d'une cible garde son
  * contenu (lieu, proie, prédateur, rival, gisement), coiffé de sa gravure et de sa couleur. La
  * cible a disparu (récoltée, partie) : la fiche se ferme vraiment, et ne revient pas seule si la
  * cible revient.
@@ -60,12 +47,8 @@ export function CutSheets(props: Props) {
   const close = (): void => {
     onOpen(null);
   };
-  // La case libre la plus proche dans l'eau riche la plus proche : la fiche ne bute pas sur une
-  // case prise (le moteur, richWaterSpots).
-  const water = open.type === "move" ? richWaterSpots(state)[0] : undefined;
-  const target = open.type === "target" ? sheetTarget(props, open.id) : undefined;
+  const target = open.type === "target" ? targetById(state, showOf(props), open.id) : undefined;
   const gone =
-    (open.type === "move" && water === undefined) ||
     (open.type === "marches" && state.sorties.length === 0) ||
     (open.type === "target" && target === undefined);
   useEffect(() => {
@@ -79,7 +62,7 @@ export function CutSheets(props: Props) {
         onClose={close}
         onOrder={props.onOrder}
         onOpenStore={props.onOpenStore}
-        onMoved={close}
+        onMoved={props.onMoved}
       />
     );
   }
@@ -98,8 +81,8 @@ export function CutSheets(props: Props) {
       />
     );
   }
-  const cell = open.type === "cell" ? open.cell : water;
-  if (cell !== undefined) {
+  if (open.type === "cell") {
+    const { cell } = open;
     return (
       <MoveSheet
         state={state}

@@ -65,7 +65,7 @@ describe("le menu du noyau se ferme quand on fait autre chose (ADR 0150)", () =>
     expect(closed).toBe(2);
   });
 
-  it("la coupe qui défile à la molette le ferme : le défilement s'écoute sur la page", () => {
+  it("la carte qui défile à la molette le ferme : le défilement s'écoute sur la page", () => {
     const { around, fireOn } = surroundings();
     let closed = 0;
     closeAway(

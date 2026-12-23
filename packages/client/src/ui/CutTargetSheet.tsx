@@ -22,8 +22,8 @@ interface Props {
 }
 
 /**
- * La fiche d'une cible de la coupe, selon sa sorte. Une sortie acceptée vers un lieu ou une proie
- * ferme la fiche : on voit alors le groupe partir sur la coupe.
+ * La fiche d'une cible de la carte, selon sa sorte. Une sortie acceptée vers un lieu ou une proie
+ * ferme la fiche : on voit alors le groupe partir sur la carte.
  */
 export function CutTargetSheet({ state, lang, target, onClose, onOrder }: Props) {
   const leave = (order: Order): boolean => {
@@ -92,7 +92,7 @@ function PredatorSheet(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly predator: Predator;
-  /** Le temps de repos qui reste : la cible de la coupe le sait déjà, la fiche ne le recalcule pas. */
+  /** Le temps de repos qui reste : la cible de la carte le sait déjà, la fiche ne le recalcule pas. */
   readonly restingMs: number;
   readonly onClose: () => void;
   readonly onOrder: (order: Order) => boolean;

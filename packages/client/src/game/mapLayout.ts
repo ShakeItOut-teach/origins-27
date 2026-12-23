@@ -1,6 +1,6 @@
 /**
  * Où en est une sortie sur son trajet, de la cellule à sa cible : la façon d'avancer des filaments
- * de la goutte, reprise par les sorties de la coupe (`cutTrips.ts`). Ceci n'est que de
+ * de la goutte, reprise par les sorties de la carte (`cutTrips.ts`). Ceci n'est que de
  * l'affichage : aucune règle du jeu ne dépend de ces positions.
  */
 

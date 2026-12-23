@@ -34,7 +34,7 @@ function isWritten(name: string): boolean {
   ];
   const built = [...name.matchAll(/-/g)].flatMap(({ index }) => {
     const prefix = name.slice(0, index + 1);
-    return [`data-testid={\`${prefix}\${`, `testId: \`${prefix}\${`];
+    return [`data-testid={\`${prefix}\${`, `testId: \`${prefix}\${`, `testId={\`${prefix}\${`];
   });
   return [...fixed, ...built].some((written) => code.includes(written));
 }
@@ -48,7 +48,10 @@ function tagsWith(name: string, isPrefix: boolean): string[] {
     `data-testid={\`${name}`,
     `testId="${name}${close}`,
   ].concat(
-    [...name.matchAll(/-/g)].map(({ index }) => `data-testid={\`${name.slice(0, index + 1)}\${`),
+    [...name.matchAll(/-/g)].flatMap(({ index }) => {
+      const built = `{\`${name.slice(0, index + 1)}\${`;
+      return [`data-testid=${built}`, `testId=${built}`];
+    }),
   );
   return written.flatMap((text) => {
     const tags: string[] = [];
@@ -125,6 +128,8 @@ describe("les repères des tutos à l'écran", () => {
             // Un bouton gravé de la goutte ou de l'océan (ADR 0090) est un <button>, le « ? »
             // d'une légende aussi (LegendButton).
             tag.startsWith("<LensGlyphButton") ||
+            tag.startsWith("<MapSpot") ||
+            tag.startsWith("<RoundTool") ||
             tag.startsWith("<LegendButton"),
         );
         // Un sélecteur qui commence par `button` écarte lui-même les autres éléments du même
@@ -215,19 +220,29 @@ describe("les onglets où mène un tuto (ADR 0147)", () => {
   });
 });
 
-describe("la carte ouverte en tableau : les tutos de la coupe y gardent leur anneau", () => {
-  it("une cible de la coupe est aussi visée par sa ligne du tableau", () => {
+describe("la carte ouverte en tableau : les tutos de la carte y gardent leur anneau", () => {
+  it("une cible de la carte est aussi visée par sa ligne du tableau", () => {
     for (const kind of ["place", "prey", "deposit", "predator"] as const) {
       expect(MARK_SELECTORS[kind], kind).toContain(`data-testid="cut-row-${kind}"`);
     }
   });
 
-  it("la légende et la remontée, absentes du tableau, passent par le retour à la coupe", () => {
+  it("la légende et la remontée, absentes du tableau, passent par le retour à la carte", () => {
     for (const id of ["Ocean", "Migrate"]) {
       const steps = TUTORIALS.find((one) => one.id === id)?.steps ?? [];
       const last = steps.at(-1);
       expect(last !== undefined && "touch" in last ? last.via : [], id).toContain("cutBack");
     }
     expect(MARK_SELECTORS.cutBack).toContain('data-testid="cut-table-back"');
+  });
+
+  it("ce qui n'est que dans une des deux vues passe par le bouton qui y mène", () => {
+    const via = (id: string): readonly string[] => {
+      const steps = TUTORIALS.find((one) => one.id === id)?.steps ?? [];
+      return steps.flatMap((step) => ("touch" in step ? (step.via ?? []) : []));
+    };
+    expect(via("Migrate")).toContain("worldOpen");
+    expect(MARK_SELECTORS.worldOpen).toContain('data-testid="map-to-ocean"');
+    expect(MARK_SELECTORS.dropOpen).toContain('data-testid="map-to-drop"');
   });
 });

@@ -1,0 +1,122 @@
+import type * as React from "react";
+import type { ComponentProps } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AUTO_HARVEST_UNDERSTOOD_KEY } from "../game/autoHarvestNotice";
+import { MAP_MEMORY_KEY } from "../game/mapMemory";
+import type * as UseFrame from "../game/useFrame";
+import { AutoHarvestNotice } from "./AutoHarvestNotice";
+import { AutoHarvestWindow } from "./AutoHarvestWindow";
+import { CutSheets } from "./CutSheets";
+import type { CutOpen } from "./CutSheets";
+import { CutTable } from "./CutTable";
+import { DropView } from "./DropView";
+import { forgetHooks, propsOf, renderHeld } from "./heldHooks.fixture";
+import { MapTools } from "./MapTools";
+import { MapOverlays, MapView } from "./MapView";
+import { FRAME, mapProps, stubShelf } from "./mapView.fixture";
+import { OceanView } from "./OceanView";
+
+vi.mock("react", async (original) => ({
+  ...(await original<typeof React>()),
+  ...(await import("./heldHooks.fixture")).heldHooks,
+}));
+
+vi.mock("../game/useFrame", async (original) => ({
+  ...(await original<typeof UseFrame>()),
+  useFrame: () => FRAME,
+}));
+
+const map = (hidden: boolean, more: Partial<ComponentProps<typeof MapView>> = {}): unknown =>
+  renderHeld(MapView.type, { ...mapProps(true, hidden), ...more });
+
+function found<P>(tree: unknown, component: (props: P) => unknown): P {
+  const props = propsOf(tree, component);
+  if (props === null) throw new Error("absent de la carte");
+  return props;
+}
+
+let shelf = new Map<string, string>();
+
+beforeEach(() => {
+  forgetHooks();
+  shelf = stubShelf(false);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("passer d'une vue à l'autre", () => {
+  it("un bouton mène à l'océan, un autre ramène à la goutte, et la vue est retenue", () => {
+    expect(propsOf(map(false), DropView)).not.toBeNull();
+    found(map(false), MapTools).onFar(true);
+    expect(propsOf(map(false), OceanView)).not.toBeNull();
+    expect(propsOf(map(false), DropView)).toBeNull();
+    expect(JSON.parse(shelf.get(MAP_MEMORY_KEY) ?? "{}")).toMatchObject({ far: true });
+    found(map(false), OceanView).onDrop();
+    expect(propsOf(map(false), DropView)).not.toBeNull();
+  });
+
+  it("le tableau s'ouvre par son bouton, et rend la vue d'où l'on vient", () => {
+    found(map(false), MapTools).onFar(true);
+    found(map(false), MapTools).onTable();
+    expect(propsOf(map(false), OceanView)).toBeNull();
+    vi.stubGlobal("requestAnimationFrame", () => 0);
+    found(map(false), CutTable).onBack();
+    expect(propsOf(map(false), OceanView)).not.toBeNull();
+  });
+
+  it("cachée, elle ne calcule plus un tableau que personne ne voit (F-16)", () => {
+    found(map(false), MapTools).onTable();
+    expect(propsOf(map(true), CutTable)).toBeNull();
+  });
+
+  it("« Aller à » marque la case et y mène", () => {
+    found(map(false), MapTools).onFar(true);
+    found(map(false), MapTools).onGoTo({ x: 60, y: -90 });
+    const ocean = found(map(false), OceanView);
+    expect(ocean.mark).toEqual({ x: 60, y: -90 });
+    expect(ocean.aim?.spot).toEqual({ x: 60, y: -90 });
+  });
+});
+
+describe("ce que la carte a ouvert, quand elle se cache (G-18)", () => {
+  it("la Vacuole ouverte depuis une fiche ferme cette fiche : elle ne revient pas seule", () => {
+    const sheets: CutOpen[] = [{ type: "rise" }, { type: "cell", cell: { x: 3, y: 4 } }];
+    for (const sheet of sheets) {
+      let hidden = false;
+      const onOpenStore = (): void => {
+        hidden = true;
+      };
+      found(map(hidden), MapOverlays).onOpen(sheet);
+      const shown = found(map(hidden, { onOpenStore }), MapOverlays);
+      propsOf(MapOverlays(shown), CutSheets)?.onOpenStore();
+      expect(shown.open).toBe(sheet);
+      expect(found(map(hidden), MapOverlays).open).toBeNull();
+      expect(found(map(false), MapOverlays).open).toBeNull();
+    }
+  });
+});
+
+describe("la fenêtre de la récolte automatique sur la carte", () => {
+  it("elle s'ouvre à côté de la carte, pas dans un outil", () => {
+    const beside = (): unknown => MapOverlays(found(map(false), MapOverlays));
+    expect(propsOf(beside(), AutoHarvestWindow)).toBeNull();
+    found(map(false), MapTools).onAutoNotice();
+    expect(propsOf(map(false), AutoHarvestWindow)).toBeNull();
+    found(beside(), AutoHarvestWindow).onClose();
+    expect(propsOf(beside(), AutoHarvestWindow)).toBeNull();
+  });
+
+  it("la fermer retient J'ai compris", () => {
+    const onClose = vi.fn();
+    const notice = (): ComponentProps<typeof AutoHarvestNotice> =>
+      found(renderHeld(AutoHarvestWindow, { lang: "fr", onClose }), AutoHarvestNotice);
+    notice().onClose();
+    expect(shelf.has(AUTO_HARVEST_UNDERSTOOD_KEY)).toBe(false);
+    notice().onUnderstood(true);
+    notice().onClose();
+    expect(shelf.get(AUTO_HARVEST_UNDERSTOOD_KEY)).toBe("1");
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+});

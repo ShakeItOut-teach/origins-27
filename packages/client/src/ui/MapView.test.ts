@@ -1,0 +1,126 @@
+import { oceanRivals, playerCell } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type * as UseFrame from "../game/useFrame";
+import { FRAME, map, state, stubShelf } from "./mapView.fixture";
+
+vi.mock("../game/useFrame", async (original) => ({
+  ...(await original<typeof UseFrame>()),
+  useFrame: () => FRAME,
+}));
+
+const count = (html: string, pattern: RegExp): number => html.match(pattern)?.length ?? 0;
+const has = (html: string, testId: string): boolean => html.includes(`data-testid="${testId}"`);
+const button = (html: string, testId: string): string => {
+  const from = html.slice(html.indexOf(`data-testid="${testId}"`));
+  return from.slice(0, from.indexOf("</button>"));
+};
+
+beforeEach(() => {
+  stubShelf(true);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("la goutte, de près", () => {
+  it("avant l'océan, elle est seule : sa cellule, des lieux, des proies, rien de l'océan (F-03)", () => {
+    const html = map(false);
+    expect(has(html, "map-drop-view")).toBe(true);
+    expect(has(html, "map-home")).toBe(true);
+    expect(has(html, "cut-target-place")).toBe(true);
+    expect(has(html, "cut-target-prey")).toBe(true);
+    for (const later of [
+      "map-ocean-view",
+      "map-to-ocean",
+      "map-to-drop",
+      "zoom-in",
+      "zoom-out",
+      "coords-go-open",
+      "cut-rise",
+      "cut-you",
+      "cut-target-rival",
+    ]) {
+      expect(has(html, later), later).toBe(false);
+    }
+  });
+
+  it("l'océan ouvert, un bouton y mène, et la goutte reste la même", () => {
+    stubShelf(false);
+    const html = map(true);
+    expect(has(html, "map-drop-view")).toBe(true);
+    expect(html).toMatch(/aria-label="[^"]+"[^>]*data-testid="map-to-ocean"/);
+    expect(has(html, "zoom-in")).toBe(false);
+    expect(count(html, /data-testid="cut-target-/g)).toBe(
+      count(map(false), /data-testid="cut-target-/g),
+    );
+  });
+});
+
+describe("l'océan, vu d'en haut", () => {
+  it("il s'ouvre sur votre cellule, avec ses outils à la vue", () => {
+    const html = map(true);
+    for (const tool of [
+      "map-ocean-view",
+      "map-home-ocean",
+      "map-to-drop",
+      "zoom-in",
+      "zoom-out",
+      "coords-go-open",
+      "map-to-table",
+      "cut-legend-open",
+      "cut-you",
+      "map-line",
+    ]) {
+      expect(has(html, tool), tool).toBe(true);
+    }
+    const { x, y } = playerCell(state);
+    const home = html.slice(html.lastIndexOf("<button", html.indexOf('"map-home-ocean"')));
+    expect(home.slice(0, 600)).toContain(`--x:${String(x)};--y:${String(y)}`);
+  });
+
+  it("chaque rival dressé est à sa vraie case, jamais poussé à côté", () => {
+    const html = map(true);
+    const shown = [
+      ...html.matchAll(
+        /style="--x:(-?\d+);--y:(-?\d+)"[^>]*data-testid="cut-target-rival" data-id="([^"]+)"/g,
+      ),
+    ];
+    expect(shown.length).toBeGreaterThan(0);
+    for (const [, x, y, id] of shown) {
+      const rival = oceanRivals(state).find((one) => one.id === id);
+      expect([rival?.x, rival?.y]).toEqual([Number(x), Number(y)]);
+    }
+  });
+
+  it("chaque être dit son camp à voix haute et par sa forme, jamais par une icône (G-01, G-57)", () => {
+    const html = map(true);
+    expect(html).toMatch(/aria-label="[^"]+, Le monde, [^"]+"/);
+    const rival = button(html, "cut-target-rival");
+    expect(rival).toMatch(/data-testid="cut-side-shape" data-side="(pve|pvp|ally)"/);
+    expect(rival).not.toMatch(/data-icon="(wild|rival|ally)"/);
+  });
+
+  it("les gravures ne se chargent qu'une fois la carte montrée (F-15)", () => {
+    const images = map(true).match(/<img [^>]*>/g) ?? [];
+    expect(images.length).toBeGreaterThan(0);
+    for (const image of images) expect(image).toContain('loading="lazy"');
+  });
+
+  it("rien ne s'y ouvre par un appui long caché (G-19)", () => {
+    expect(map(true)).not.toContain('aria-haspopup="menu"');
+    expect(map(false)).not.toContain('aria-haspopup="menu"');
+  });
+
+  it("le déménagement en cours se voit à sa case, avec l'heure d'arrivée", () => {
+    const moving: PlayerState = {
+      ...state,
+      move: { x: 12, y: -40, startsAt: state.now, arrivesAt: state.now + 7_200_000 },
+    };
+    const html = map(true, { state: moving });
+    expect(html).toMatch(/style="--x:12;--y:-40" data-testid="move-target"/);
+    expect(html).toContain("Arrivée à ");
+    expect(has(map(true), "move-target")).toBe(false);
+  });
+});

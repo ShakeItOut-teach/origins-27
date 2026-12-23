@@ -1,0 +1,250 @@
+import { oceanRadius, playerCell, sortieTarget } from "@o27/core";
+import type { OceanCell, PlayerState } from "@o27/core";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import type { MouseEvent, RefObject } from "react";
+import { paintEdges, paintOcean, readInk } from "../game/oceanPaint";
+import type { Ink, OceanScene } from "../game/oceanPaint";
+import { placeLine } from "../game/coords";
+import type { CutShow } from "../game/cutTargets";
+import type { CutTrip } from "../game/cutTrips";
+import { noteGesture } from "../game/gestures";
+import { beingAt, higherBeings, oceanBeings } from "../game/mapBeings";
+import type { Being } from "../game/mapBeings";
+import type { MapFilter } from "../game/mapFilter";
+import { RING_PX } from "../game/mapLabels";
+import { oceanCrowd, oceanScene } from "../game/oceanScene";
+import { translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { useSteady } from "../game/useSteady";
+import { useWorldCamera } from "../game/useWorldCamera";
+import type { WorldCameraControl } from "../game/useWorldCamera";
+import { cellSize, centerCamera, inWindow, isTouchable, seenWindow, SPAN } from "../game/worldView";
+import type { WorldCamera, WorldFrame } from "../game/worldView";
+import type { CutOpen } from "./CutSheets";
+import { MapHome } from "./MapHome";
+import { MapMarks } from "./MapMarks";
+import { MapTrips } from "./MapTrips";
+import { OceanSpots } from "./OceanSpots";
+import { LineIcon } from "./LineIcon";
+
+const MINUTE_MS = 60_000;
+const ZONES = 5;
+
+export interface MapAim {
+  readonly spot: OceanCell;
+  readonly span: number | null;
+}
+
+interface Props {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly show: CutShow;
+  readonly filter: MapFilter;
+  readonly trips: readonly CutTrip[];
+  readonly mark: OceanCell | null;
+  readonly aim: MapAim | null;
+  readonly kept: RefObject<WorldCamera | null>;
+  readonly moving: boolean;
+  readonly onOpen: (open: CutOpen) => void;
+  readonly onPick: (cell: OceanCell) => void;
+  readonly onDrop: () => void;
+}
+
+interface Boards {
+  readonly canvas: RefObject<HTMLCanvasElement | null>;
+  readonly ruler: RefObject<HTMLCanvasElement | null>;
+  readonly layer: RefObject<HTMLDivElement | null>;
+}
+
+function readyContext(
+  board: RefObject<HTMLCanvasElement | null>,
+  size: WorldFrame,
+): CanvasRenderingContext2D | null {
+  const ctx = board.current?.getContext("2d") ?? null;
+  if (ctx === null || size.width === 0) return null;
+  const sharp = Math.min(2, globalThis.devicePixelRatio);
+  const [wide, high] = [Math.round(size.width * sharp), Math.round(size.height * sharp)];
+  if (ctx.canvas.width !== wide) ctx.canvas.width = wide;
+  if (ctx.canvas.height !== high) ctx.canvas.height = high;
+  ctx.setTransform(sharp, 0, 0, sharp, 0, 0);
+  return ctx;
+}
+
+function usePainting(
+  { canvas, ruler, layer }: Boards,
+  view: WorldCameraControl,
+  scene: OceanScene,
+): void {
+  const ink = useRef<Ink | null>(null);
+  const shown = useRef(scene);
+  shown.current = scene;
+  const { frame, settled, watch, look } = view;
+  const draw = useCallback(
+    (camera: WorldCamera, size: WorldFrame) => {
+      const ctx = readyContext(canvas, size);
+      const over = readyContext(ruler, size);
+      const board = layer.current;
+      if (ctx === null || over === null || board === null) return;
+      const cell = cellSize(camera, size);
+      board.style.setProperty("--cell", `${String(cell)}px`);
+      board.style.transform = `translate(${String(size.width / 2 - camera.x * cell)}px, ${String(size.height / 2 - camera.y * cell)}px)`;
+      ink.current ??= readInk(ZONES);
+      paintOcean(ctx, camera, size, shown.current, ink.current);
+      paintEdges(over, camera, size, shown.current, ink.current);
+    },
+    [canvas, ruler, layer],
+  );
+  useEffect(() => watch(draw), [watch, draw]);
+  useLayoutEffect(() => {
+    draw(look(), frame);
+  }, [draw, look, frame, settled, scene]);
+}
+
+function useBeings(props: Props): {
+  readonly beings: readonly Being[];
+  readonly faint: ReturnType<typeof higherBeings>;
+} {
+  const { state, show, filter } = props;
+  const minute = Math.floor(state.now / MINUTE_MS);
+  const { zone, tier, crowd } = state;
+  const { x, y } = playerCell(state);
+  const banner = state.alliance?.banner;
+  const emptied = Object.keys(state.taken).length;
+  const steady = useSteady(state, [minute, zone, x, y, tier, banner, emptied, crowd]);
+  return useMemo(
+    () => ({
+      beings: oceanBeings(steady, show, filter),
+      faint: higherBeings(steady, show, filter),
+    }),
+    [steady, show, filter],
+  );
+}
+
+export function OceanView(props: Props) {
+  const { state, lang, show, trips, onOpen, aim, kept } = props;
+  const { x, y } = playerCell(state);
+  const home = useMemo(() => ({ x, y }), [x, y]);
+  const { beings, faint } = useBeings(props);
+  const steady = useSteady(state, [beings, state.sorties.map(sortieTarget).join(" ")]);
+  const view = useWorldCamera(kept.current ?? centerCamera({ x: 0, y: 0, span: SPAN.start }, home));
+  const { settled, frame, go } = view;
+  kept.current = settled;
+  useEffect(() => {
+    if (aim !== null) go(aim.spot, aim.span ?? undefined);
+  }, [aim, go]);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const ruler = useRef<HTMLCanvasElement>(null);
+  const layer = useRef<HTMLDivElement>(null);
+  const cell = cellSize(settled, frame);
+  const touchable = isTouchable(settled, frame);
+  const { mark } = props;
+  const { move } = state;
+  const marks = useMemo(() => [mark, move].filter((spot) => spot !== null), [mark, move]);
+  const crowd = useMemo(
+    () => oceanCrowd(steady, { show, lang, beings, cell, touchable, marks }),
+    [steady, show, lang, beings, cell, touchable, marks],
+  );
+  const scene = useMemo(
+    () => oceanScene(steady, lang, crowd, faint, cell),
+    [steady, lang, crowd, faint, cell],
+  );
+  usePainting({ canvas, ruler, layer }, view, scene);
+  const placed = useMemo(
+    () => new Map([...beings, ...crowd.guests].map((spot) => [spot.id, spot])),
+    [beings, crowd],
+  );
+  const touch = (event: MouseEvent): void => {
+    if (view.wasDragged() || !touchable) return;
+    const point = view.cellUnder(event.clientX, event.clientY);
+    const near = beingAt(beings, point, RING_PX / 2 / cell);
+    if (near !== null) {
+      onOpen({ type: "target", id: near.id });
+      return;
+    }
+    const spot = { x: Math.round(point.x), y: Math.round(point.y) };
+    if (!props.moving || Math.hypot(spot.x, spot.y) > oceanRadius()) return;
+    noteGesture("mapPickCell");
+    props.onPick(spot);
+  };
+  const seen = seenWindow(settled, frame, 0);
+  const act = (run: () => void) => (): void => {
+    if (!view.wasDragged()) run();
+  };
+  return (
+    <div
+      className={`map-ocean${touchable ? "" : " is-far"}`}
+      ref={view.clip}
+      {...view.handlers}
+      data-testid="map-ocean-view"
+    >
+      <canvas ref={canvas} aria-hidden="true" onClick={touch} />
+      <canvas ref={ruler} className="map-ruler" aria-hidden="true" />
+      <div className="map-layer" ref={layer}>
+        <OceanSpots
+          state={state}
+          lang={lang}
+          standing={crowd.standing}
+          trips={trips}
+          camera={settled}
+          frame={frame}
+          onOpen={onOpen}
+          act={act}
+          onSeen={go}
+        />
+        <MapMarks
+          state={state}
+          lang={lang}
+          mark={mark}
+          onMove={props.moving ? props.onPick : null}
+        />
+        <MapHome
+          x={home.x}
+          y={home.y}
+          state={state}
+          label={translate(lang, "label.you")}
+          testId="map-home-ocean"
+          onOpen={act(props.onDrop)}
+        />
+        <MapTrips
+          isTimed={(spot) => !touchable || !inWindow(seen, spot)}
+          trips={trips}
+          lang={lang}
+          home={home}
+          placed={placed}
+        />
+      </div>
+      <p className="map-line" data-testid="map-line">
+        {touchable ? placeLine(lang, home, state.zone) : translate(lang, "label.worldHint")}
+      </p>
+      <OceanZoom lang={lang} view={view} />
+    </div>
+  );
+}
+
+function OceanZoom({ lang, view }: { readonly lang: Lang; readonly view: WorldCameraControl }) {
+  const { span } = view.settled;
+  return (
+    <div className="map-zoom">
+      <button
+        type="button"
+        className="glyph-button cut-round"
+        aria-label={translate(lang, "action.zoomIn")}
+        data-testid="zoom-in"
+        disabled={span <= SPAN.min}
+        onClick={view.zoomIn}
+      >
+        <LineIcon name="zoomIn" />
+      </button>
+      <button
+        type="button"
+        className="glyph-button cut-round"
+        aria-label={translate(lang, "action.zoomOut")}
+        data-testid="zoom-out"
+        disabled={span >= SPAN.max}
+        onClick={view.zoomOut}
+      >
+        <LineIcon name="zoomOut" />
+      </button>
+    </div>
+  );
+}

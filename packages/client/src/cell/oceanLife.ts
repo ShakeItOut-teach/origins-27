@@ -1,7 +1,7 @@
 /**
  * Les grands chasseurs du Cambrien, dessinés d'après le réel et tracés à la plume : des traits
  * fins, presque pas d'aplats. Seul le prédateur reste dessiné ici (la cellule l'affiche) ; le
- * reste de la vie de l'océan est fait de gravures sur la coupe (ADR 0143).
+ * reste de la vie de l'océan est fait de gravures sur la carte (ADR 0143).
  *
  * Le trait est couleur d'os, la couleur n'est qu'un lavis, et rien ne brille : pas de halo
  * autour des êtres vivants.

@@ -223,16 +223,15 @@
   /* Le bord seul d’une forme : le masque qui évide son milieu (anneau signature). */
   --mask-fill: linear-gradient(#000 0 0);
 
-  /* La coupe de l'océan (ADR 0143) : la même eau sombre que la lame, une marche par zone, des
+  /* La carte de l'océan (ADR 0143, ADR 0169) : la même eau sombre que la lame, une marche par zone, des
      Abysses (presque la nuit) à la Zone éclairée, puis la terre ferme, sombre et chaude (G-29).
-     Ce qui s'y lit est posé sur une étiquette, et le bord d'une zone s'assombrit un peu. */
+     Ce qui s'y lit est posé sur une étiquette. */
   --cut-water-0: #070a10;
   --cut-water-1: #0a121b;
   --cut-water-2: #0e1a24;
   --cut-water-3: #13252f;
   --cut-water-4: #1d1a14;
   --cut-pill: rgba(20, 26, 40, 0.9);
-  --cut-shade: inset 0 0 60px rgba(0, 0, 0, 0.4);
 
   /* Les couches. La plus haute : ce que le joueur doit voir quoi qu'il arrive, devant tout
      le reste. */
@@ -241,17 +240,15 @@
      page qui défile dessous. */
   --layer-top-bar: 5;
   /* La barre des onglets : devant l'océan, qui prend tout l'écran
-     (6, ui/OceanCut.css), pour qu'on change d'onglet de partout (ADR 0062). */
+     (6, ui/MapView.css), pour qu'on change d'onglet de partout (ADR 0062). */
   --layer-tabs: 7;
-  /* L'océan de la Carte, qui prend tout l'écran (ui/OceanCut.css) : sous les onglets. Il fait
+  /* L'océan de la Carte, qui prend tout l'écran (ui/MapView.css) : sous les onglets. Il fait
      son propre empilement : les couches `--layer-cut-*` ne comptent qu'à l'intérieur. */
   --layer-ocean: 6;
   --layer-menu: 8;
-  /* Dans l'océan, du fond vers le joueur : l'eau d'un événement, le chemin d'une sortie
-     (ui/CutTrips.css), les cibles, votre cellule et les cartes posées, les marques (lieu montré)
-     avec le groupe et le minuteur d'une sortie, la règle et le nom des bandes, les outils
-     (légende, profondeur, coin), puis la légende ouverte, devant le coin du bas. */
-  --layer-cut-water: 2;
+  /* Dans l'océan, du fond vers le joueur : le chemin d'une sortie (ui/MapTrips.css), les cibles,
+     votre cellule, les marques avec le groupe et le minuteur d'une sortie, la ligne du bas, les
+     outils, puis la légende ouverte. */
   --layer-cut-trip: 3;
   --layer-cut-target: 4;
   --layer-cut-you: 5;

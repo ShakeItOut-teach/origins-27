@@ -1,0 +1,26 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { MapMarks } from "./MapMarks";
+import { state } from "./mapView.fixture";
+
+const marks = (onMove: (() => void) | null): string =>
+  renderToStaticMarkup(
+    createElement(MapMarks, { state, lang: "fr", mark: { x: 12, y: -40 }, onMove }),
+  );
+
+describe("la case marquée", () => {
+  it("quand on peut déménager, elle se touche : « Se déplacer ici » et ses coordonnées", () => {
+    const html = marks(() => undefined);
+    expect(html).toContain("<button");
+    expect(html).toContain("Se déplacer ici");
+    expect(html).toContain("12 E");
+  });
+
+  it("sinon, elle n'est qu'une marque, avec ses coordonnées", () => {
+    const html = marks(null);
+    expect(html).not.toContain("<button");
+    expect(html).toContain('data-testid="cut-mark"');
+    expect(html).toContain("12 E");
+  });
+});

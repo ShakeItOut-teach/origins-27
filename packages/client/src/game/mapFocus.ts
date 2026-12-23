@@ -1,6 +1,6 @@
 /**
  * « Voir sur la carte » depuis un rapport de combat (ADR 0063) : le rapport demande une case et
- * se ferme, l'onglet Carte s'ouvre (ADR 0062), et la coupe ouvre la fiche de ce qui s'y trouve
+ * se ferme, l'onglet Carte s'ouvre (ADR 0062), et la carte ouvre la fiche de ce qui s'y trouve
  * (ADR 0143).
  * Un petit relais entre écrans qui ne se connaissent pas, pour ne pas faire grossir `App`.
  * La logique est en fonctions simples, testées ; les hooks ne font que les brancher.
@@ -16,16 +16,16 @@ type Listener = () => void;
 
 /**
  * Une case demandée : `marked` si elle porte la marque de l'autre camp (un rapport de combat),
- * pas pour un simple cadrage. La coupe la prend une seule fois, avec ce drapeau.
+ * pas pour un simple cadrage. La carte la prend une seule fois, avec ce drapeau.
  */
 export interface FocusRequest {
   readonly spot: Spot;
   readonly marked: boolean;
 }
 
-/** La demande pas encore prise par la coupe. */
+/** La demande pas encore prise par la carte. */
 let focus: FocusRequest | null = null;
-/** Ceux qui réagissent à une demande (l'onglet Carte, la coupe déjà montée). */
+/** Ceux qui réagissent à une demande (l'onglet Carte, la carte déjà montée). */
 const requests = new Set<Listener>();
 
 function ask(next: FocusRequest): void {
@@ -54,14 +54,14 @@ export function requestMapCenter(spot: Spot): void {
   ask({ spot, marked: false });
 }
 
-/** La coupe prend la case demandée : une seule fois, puis plus rien jusqu'à la demande suivante. */
+/** La carte prend la case demandée : une seule fois, puis plus rien jusqu'à la demande suivante. */
 export function takeFreshFocus(): FocusRequest | null {
   const taken = focus;
   focus = null;
   return taken;
 }
 
-/** Ce que fait la coupe d'une case demandée : ouvrir une fiche, centrer, ou marquer la case. */
+/** Ce que fait la carte d'une case demandée : ouvrir une fiche, centrer, ou marquer la case. */
 export type FocusMove =
   | { readonly kind: "open"; readonly id: string }
   | { readonly kind: "center" }
@@ -70,7 +70,7 @@ export type FocusMove =
 
 /**
  * La case d'un rapport (marquée) ouvre la fiche de l'organisme qui s'y trouve, sinon se marque
- * sur l'océan ; un simple cadrage (la bande d'attaque, ADR 0102) centre la coupe sans marque.
+ * sur l'océan ; un simple cadrage (la bande d'attaque, ADR 0102) centre la carte sans marque.
  */
 export function focusMove(marked: boolean, found: string | null, world: boolean): FocusMove {
   if (!marked) return { kind: "center" };
@@ -91,10 +91,10 @@ export function useMapTabOnFocus(go: (tab: "map", rubric: "chart") => void): voi
 }
 
 /**
- * La coupe reçoit la case demandée (ADR 0143) : une seule fois, même si elle se monte après la
+ * La carte reçoit la case demandée (ADR 0143) : une seule fois, même si elle se monte après la
  * demande (elle se charge à la demande), avec `marked` pour ne marquer que l'autre camp. Elle y
  * ouvre la fiche de l'organisme qui s'y trouve, ou se pose sur la case. Cachée, elle ne prend
- * rien : la demande attend le rendu où la coupe s'affiche, après son atterrissage (T1-45).
+ * rien : la demande attend le rendu où la carte s'affiche, après son atterrissage (T1-45).
  */
 export function useFocusSpot(shown: (spot: Spot, marked: boolean) => void, hidden = false): void {
   useLayoutEffect(() => {

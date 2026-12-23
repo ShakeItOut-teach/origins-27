@@ -1,5 +1,5 @@
 /**
- * Les mots de la coupe (ADR 0143) : un facteur (« ×1,4 »), la ligne d'une cible sous sa gravure,
+ * Les mots de la carte (ADR 0143) : un facteur (« ×1,4 »), la ligne d'une cible sous sa gravure,
  * le minuteur d'une sortie, le verdict d'une prévision. À l'écran, une icône et un chiffre ; la
  * phrase n'est dite qu'à voix haute. Les textes viennent de `@o27/data`.
  */

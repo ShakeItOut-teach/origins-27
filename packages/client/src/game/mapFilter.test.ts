@@ -13,7 +13,7 @@ import {
   toggleLayer,
 } from "./mapFilter";
 
-/** Les calques de la carte (QV-16), repris sur la coupe (ADR 0143). */
+/** Les calques de la carte (QV-16, ADR 0143). */
 const SEASON = 1_800_000_000_000;
 /** Une partie au jour 5, palier 9, comme cutTargets.test.ts : de vraies cibles du moteur. */
 const ocean: PlayerState = {
