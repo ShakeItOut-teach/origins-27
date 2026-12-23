@@ -4,11 +4,11 @@
  * il ne menace plus le joueur et rapporte beaucoup.
  */
 import { BALANCE, PREY_KINDS, TROOP_IDS } from "@o27/data";
-import type { PreyKind, TroopId } from "@o27/data";
+import type { PreyKind } from "@o27/data";
 import { eventInReach, landGainPercent, playerTroubles } from "./events";
 import type { ZoneEvent } from "./events";
 import { strikeBattle } from "./beast-battle";
-import { partyOf, partySize } from "./hunt";
+import { partyOf, partySize, spreadLosses } from "./hunt";
 import { cellDistance, playerCell } from "./ocean";
 import { protectedUntil } from "./protection";
 import { defensePower, reinforcements } from "./rivals";
@@ -129,15 +129,10 @@ export function leviathanStrike(state: PlayerState, at: number): Step {
       ],
     };
   }
-  const troops: Record<TroopId, number> = { ...state.troops };
-  const troopsLost = Math.ceil((partySize(troops) * DATA.lossPercent) / 100);
-  for (let left = troopsLost; left > 0; left--) {
-    let biggest: TroopId = "hunter";
-    for (const id of TROOP_IDS) if (troops[id] > troops[biggest]) biggest = id;
-    troops[biggest] -= 1;
-  }
-  const fallen = partyOf();
-  for (const id of TROOP_IDS) fallen[id] = state.troops[id] - troops[id];
+  const troopsLost = Math.ceil((partySize(state.troops) * DATA.lossPercent) / 100);
+  const fallen = spreadLosses(state.troops, troopsLost);
+  const troops = partyOf();
+  for (const id of TROOP_IDS) troops[id] = state.troops[id] - fallen[id];
   const part = (amount: number): number => Math.floor((amount * DATA.lossPercent) / 100);
   const sugar = part(state.resources.sugar);
   const bricks = part(state.resources.bricks);

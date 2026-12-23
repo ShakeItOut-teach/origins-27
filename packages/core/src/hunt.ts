@@ -133,12 +133,14 @@ export function takeLosses(
   percent: number,
   keepOne: boolean,
 ): Record<TroopId, number> {
-  const toLose = plannedLosses(partySize(party), percent, keepOne);
+  return spreadLosses(party, plannedLosses(partySize(party), percent, keepOne));
+}
+
+export function spreadLosses(party: Party, toLose: number): Record<TroopId, number> {
   const lost = partyOf();
   if (toLose === 0) return lost;
   const above = (level: number): number =>
     TROOP_IDS.reduce((sum, id) => sum + Math.max(0, party[id] - level), 0);
-  // Le plus bas niveau où descendre toutes les sortes ne coûte pas plus que les pertes.
   let low = 0;
   let high = TROOP_IDS.reduce((top, id) => Math.max(top, party[id]), 0);
   while (low < high) {

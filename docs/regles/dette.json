@@ -1023,7 +1023,7 @@
       "packages/core/src/heroes.ts": 63,
       "packages/core/src/higher-ranks.test.ts": 15,
       "packages/core/src/hunt.test.ts": 12,
-      "packages/core/src/hunt.ts": 79,
+      "packages/core/src/hunt.ts": 78,
       "packages/core/src/incoming-raid.test.ts": 12,
       "packages/core/src/incoming-raid.ts": 24,
       "packages/core/src/incoming.test.ts": 6,
