@@ -1105,7 +1105,7 @@
       "packages/core/src/start-reserve.test.ts": 8,
       "packages/core/src/start-reserve.ts": 10,
       "packages/core/src/stats-upkeep.test.ts": 15,
-      "packages/core/src/stats.ts": 139,
+      "packages/core/src/stats.ts": 127,
       "packages/core/src/storage.test.ts": 9,
       "packages/core/src/tier10.test.ts": 18,
       "packages/core/src/tier11.test.ts": 10,

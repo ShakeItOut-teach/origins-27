@@ -31,14 +31,20 @@ function player(drills: Partial<PlayerState["drills"]> = {}): PlayerState {
   };
 }
 
-function hardened(survival: number, hero = false): PlayerState {
+function hardened(survival: number, led = false): PlayerState {
   const base = player({ survival });
-  const owned = { "heros-mosasaure": { level: 1, stars: 0, absorbed: 0 } };
+  const hero = { level: 1, stars: 0, absorbed: 0 };
+  const team = {
+    ...base.heroes,
+    owned: { "heros-mosasaure": hero, "heros-coelacanthe": hero },
+    offense: "heros-mosasaure",
+    defense: "heros-coelacanthe",
+  } as const;
   return {
     ...base,
     organelles: { ...base.organelles, nucleus: 20 },
     mutations: ["swiftCilia", "quickDivision", "flagellum"],
-    heroes: hero ? { ...base.heroes, owned, offense: "heros-mosasaure" } : base.heroes,
+    heroes: led ? team : base.heroes,
   };
 }
 
@@ -87,8 +93,10 @@ describe("un pouvoir militaire en icônes (G-60)", () => {
     const FLOOR_NOTE = `data-testid="drill-floor">${translate("fr", "tree.state.floor")}`;
     const cases = [
       [hardened(2), /^Pertes au combat\s:\s−10\s%\s→\s−15\s%$/u, false],
-      [hardened(3), /^Pertes au combat\s:\s−15\s%$/u, true],
-      [hardened(2, true), /^Pertes au combat\s:\s−10\s%$/u, true],
+      [hardened(3), /^Pertes au combat\s:\s−15\s%\s→\s−20\s%$/u, false],
+      [hardened(7), /^Pertes au combat\s:\s−35\s%\s→\s−40\s%$/u, false],
+      [hardened(6, true), /^Pertes au combat\s:\s−30\s%\s→\s−35\s%$/u, false],
+      [hardened(7, true), /^Pertes au combat\s:\s−35\s%$/u, true],
       [hardened(BALANCE.drills.maxLevel), /^Pertes au combat\s:\s−40\s%$/u, false],
     ] as const;
     for (const [state, label, floor] of cases) {
@@ -98,24 +106,31 @@ describe("un pouvoir militaire en icônes (G-60)", () => {
       expect(html).toContain(`aria-label="${fact.label}"`);
       expect(html.includes(FLOOR_NOTE)).toBe(floor);
     }
-    expect(drillSheet(hardened(3), "survival")).toMatch(
+    const still = hardened(7, true);
+    const rich = { ...still, resources: { ...still.resources, proteins: 9_000 * MICRO } };
+    expect(drillSheet(rich, "survival")).toMatch(
       /<button type="button" class="button button-small" data-testid="drill-buy-survival">/,
     );
   });
 
-  it("au plancher sans aucun niveau de Survie, la fiche dit ce que vaut le premier et le plancher", () => {
-    const base = hardened(0, true);
-    const owned = {
-      ...base.heroes.owned,
-      "heros-coelacanthe": { level: 1, stars: 0, absorbed: 0 },
-    };
-    const state = {
-      ...base,
-      heroes: { ...base.heroes, owned, defense: "heros-coelacanthe" as const },
-    };
-    expect(modifierPercent(state, "losses")).toBe(BALANCE.modifierFloorPercent);
-    expect(drillFact(state, "fr", "survival").label).toMatch(/^Pertes au combat\s:\s−5\s%$/u);
-    expect(drillSheet(state, "survival")).toContain('data-testid="drill-floor"');
+  it("la Survie fait encore gagner tant que le total n'est pas au plancher, héros compris", () => {
+    for (const led of [false, true]) {
+      for (let survival = 0; survival < BALANCE.drills.maxLevel; survival++) {
+        const now = modifierPercent(hardened(survival, led), "losses");
+        const next = modifierPercent(hardened(survival + 1, led), "losses");
+        const still = drillSheet(hardened(survival, led), "survival").includes("drill-floor");
+        expect(next < now, `Survie ${String(survival)}, héros ${String(led)}`).toBe(!still);
+      }
+    }
+  });
+
+  it("au plancher sans aucun niveau d'un pouvoir, la fiche dit ce que vaut le premier et le plancher", () => {
+    const base = hardened(0);
+    const frenzy = BALANCE.research.maxLevel;
+    const state = { ...base, evolutions: { ...base.evolutions, frenzy } };
+    expect(modifierPercent(state, "trainTime")).toBe(BALANCE.modifierFloorPercent);
+    expect(drillFact(state, "fr", "haste").label).toMatch(/\s:\s−4\s%$/u);
+    expect(drillSheet(state, "haste")).toContain('data-testid="drill-floor"');
   });
 
   it("la légende : l'icône du pouvoir, le chevron s'il y a un niveau suivant, le prix", () => {

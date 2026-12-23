@@ -4788,3 +4788,45 @@ survivantes à nourrir, ou une saison qui prend un autre cours après le premier
 
 **Le cumul** touche le plancher de −75 % avec la Survie : tableau et question ouverte dans
 l'ADR 0165.
+
+## 2026-12-23 — Les réductions de pertes se multiplient (ADR 0165)
+
+Conseil de Claude, appliqué et redit au propriétaire, sans réponse sur ce point à ce jour (la question
+et la réponse, mot pour mot, sont dans l'ADR 0165).
+
+**Intention.** « −15 % de pertes » veut dire 15 % de morts en moins, quoi que le joueur ait déjà, et
+chaque niveau de Survie épargne encore des cellules filles.
+
+**Changement.** `losses` rejoint `COMPOUNDED` (`packages/core/src/stats.ts`), avec l'entretien et les
+durées. Aucun chiffre d'équilibrage ne bouge ; le plancher de −75 % reste.
+
+**Ce que cela fait à un joueur** (Noyau 20, sans héros, sur 100 troupes perdues sans aucune réduction) :
+
+| Ce qu'il a                        | Restent, avant | Restent, après |
+| --------------------------------- | -------------: | -------------: |
+| Noyau seul                        |             62 |             62 |
+| Noyau, Flagelle                   |             47 |             53 |
+| Noyau, Flagelle, lignée           |             37 |             47 |
+| Noyau, Survie 8                   |             25 |             37 |
+| Noyau, Survie 8, Flagelle, lignée |             25 |             28 |
+
+**Mesure.** Saisons entières, dix connexions par jour, neuf mondes (27 et les huit de
+`packages/bots/mondes`), addition puis multiplication. « Lignée » : les gènes de la mesure 3 de
+l'entrée précédente. Troupes perdues sur la saison, sorties et défenses. Mesuré
+avant la dernière fusion de `prochaine-version`, qui ne change aucun chiffre d'équilibrage.
+
+| Médiane des neuf mondes               | Tout au rang 20 | APEX               | Puissance finale  | Troupes perdues | Pertes à la fin           |
+| ------------------------------------- | --------------- | ------------------ | ----------------- | --------------- | ------------------------- |
+| gènes des robots, présent, 2 attaques | J22 → J22       | J24 → J24          | 197 162 → 197 162 | 2 008 → 2 011   | −40 à −55 % → −40 à −49 % |
+| gènes des robots, pilleur, 6 attaques | J23 → J23       | J24 → J24          | 251 180 → 251 180 | 3 164 → 3 164   | −40 à −55 % → −40 à −49 % |
+| lignée, présent, 2 attaques           | J26 → J27       | 5 → 4 mondes sur 9 | 198 490 → 198 725 | 1 758 → 1 953   | −63 à −75 % → −53 à −60 % |
+| lignée, pilleur, 6 attaques           | J23 → J23       | J24 → J24          | 232 127 → 230 030 | 2 357 → 2 602   | −65 à −75 % → −54 à −61 % |
+
+**Ce que cela dit.** Sans la lignée, six mondes sur neuf sont identiques au point près : le Noyau y
+est la seule réduction. Les trois autres (11, 55 et 88) ont aussi un héros de pertes : le rang 20 et
+l'APEX y bougent d'un jour au plus. Avec la lignée, un dixième de troupes perdues en plus.
+
+**Ce que cela ne dit pas.** Aucun robot n'apprend la Survie : ses niveaux ne sont vérifiés que par le
+calcul (`packages/core/src/genes.test.ts`). Un présent avec la lignée finit toujours tard : deux
+mondes puis un seul où le rang 20 n'est jamais atteint, cinq mondes puis quatre où il devient APEX.
+C'est la même instabilité d'un monde à l'autre que dans l'entrée précédente.

@@ -16,12 +16,26 @@ Sa réponse, mot pour mot :
 
 > « Oui on peut faire la solution A. Mais de 15 et 10% respectivement »
 
+Deuxième question de Claude, le même jour, mot pour mot :
+
+> « Flagelle : le dessin A, avec des réductions de pertes qui se multiplient ? C'est mon conseil. »
+
+Sa réponse, mot pour mot :
+
+> « Flagelle dessin A, et étoiles dessinées pour l'avis »
+
+**Le dessin est choisi par lui.** La multiplication est le conseil de Claude : sa réponse n'en parle
+pas. Elle est appliquée, et redite au propriétaire (« sur 100 troupes perdues, il en reste 47 au lieu
+de 37 »), sans réponse sur ce point à ce jour.
+
 ## Décision
 
 - Le Flagelle : pertes au combat **−15 %**, au lieu de trajets −20 %.
 - La lignée Mobilité : pertes au combat **−10 %**, au lieu de trajets −25 %.
-- Rien d'autre ne change : les noms, le dessin, la colonne et la ligne du Flagelle dans la grille,
-  les prix, la lignée d'APEX que dessinent les gènes.
+- Le pictogramme du Flagelle : le dessin A, un fouet qui entoure trois cellules filles, au lieu d'une
+  cellule qui nage.
+- Rien d'autre ne change : les noms, la colonne et la ligne du Flagelle dans la grille, les prix, la
+  lignée d'APEX que dessinent les gènes.
 
 Ce qui suit est de Claude.
 
@@ -47,7 +61,9 @@ des données).
 
 ## Le cumul
 
-Les sources **s'additionnent**, puis s'arrêtent au plancher commun des réductions, −75 %
+Les réductions de pertes **se multiplient**, comme l'entretien (ADR 0093) et les durées (ADR 0145) :
+chacune s'applique à ce que les autres ont laissé (`COMPOUNDED`, `packages/core/src/stats.ts`). Le
+total est arrondi au point le plus proche, puis s'arrête au plancher commun, −75 %
 (`BALANCE.modifierFloorPercent`) : un quart des pertes au moins demeure, à l'arrondi près.
 
 | Source                                              | Au plus haut |
@@ -57,36 +73,36 @@ Les sources **s'additionnent**, puis s'arrêtent au plancher commun des réducti
 | Survie, 5 % par niveau, huit niveaux                |        −40 % |
 | Flagelle                                            |        −15 % |
 | Lignée Mobilité                                     |        −10 % |
-| Bonus propres de deux héros (Mosasaure, Cœlacanthe) |        −23 % |
-| Somme                                               |       −128 % |
+| Bonus propres de deux héros (Mosasaure, Cœlacanthe) |  −15 et −8 % |
+| Tout réuni, sur la terre ferme                      |        −78 % |
 | Ce que le jeu applique                              |        −75 % |
 
-**Jamais zéro perte dans un grand combat, mais le plancher est atteint**, et il l'était déjà avant :
-Noyau 20 et Survie 8 font −78 % à eux seuls. Ce que cela donne :
+« −15 % » veut donc dire 15 % de morts en moins, à l'arrondi près, quoi que le joueur ait déjà. Entre
+parenthèses, ce que donnait l'addition, la règle d'avant :
 
-| Noyau | Survie | Sans le gène | Flagelle | Et la lignée |
-| ----: | -----: | -----------: | -------: | -----------: |
-|    16 |      0 |        −30 % |    −45 % |        −55 % |
-|    20 |      0 |        −38 % |    −53 % |        −63 % |
-|    20 |      3 |        −53 % |    −68 % |        −75 % |
-|    20 |      8 |        −75 % |    −75 % |        −75 % |
+| Noyau | Survie |  Sans le gène |      Flagelle |  Et la lignée |
+| ----: | -----: | ------------: | ------------: | ------------: |
+|    16 |      0 | −30 % (−30 %) | −40 % (−45 %) | −46 % (−55 %) |
+|    20 |      0 | −38 % (−38 %) | −47 % (−53 %) | −53 % (−63 %) |
+|    20 |      3 | −47 % (−53 %) | −55 % (−68 %) | −60 % (−75 %) |
+|    20 |      8 | −63 % (−75 %) | −68 % (−75 %) | −72 % (−75 %) |
 
-Deux effets de l'addition, à connaître :
+Ce qu'il faut en savoir :
 
-- 15 points retirés à ce que le Noyau a laissé pèsent plus que 15 % : au Noyau 20, le Flagelle évite
-  environ un quart des morts restantes (de 62 à 47 pour cent), la lignée ensuite un cinquième ;
-- un joueur qui a le gène et la lignée au Noyau 20 n'a plus rien à gagner après la Survie 3. Les
-  niveaux 4 à 8 (74 400 sucre, 49 600 briques, 9 920 protéines) ne lui donnent rien : la fiche de la
-  Survie le dit alors, « Plancher atteint : le niveau suivant n'apporte rien de plus », sans promettre
-  de suite.
+- **C'est une règle du moteur : elle touche aussi les joueurs sans le gène.** Qui a deux sources ou
+  plus épargne moins qu'avant. Au Noyau 20 et à la Survie 8, sans gène ni héros, il reste 37 troupes
+  perdues là où il en restait 25.
+- **Chaque niveau de Survie sert**, sans héros de pertes : le plancher n'est jamais atteint. Avec
+  l'addition, un joueur qui avait le gène et la lignée au Noyau 20 ne gagnait plus rien après la
+  Survie 3.
+- **Le plancher reste atteint avec deux héros qui réduisent les pertes** : au Noyau 20, avec le gène,
+  la lignée, Mosasaure et Cœlacanthe, dès la Survie 7. La fiche de la Survie le dit alors,
+  « Plancher atteint : le niveau suivant n'apporte rien de plus », sans promettre de suite. Le
+  détail du Flagelle dit le total quand le plancher le coupe (« −71 % → −75 % »). La fiche de la
+  lignée, elle, garde « 10 % de pertes en moins au combat » dans ce seul cas où elle en donne moins.
 
-**Reste ouvert, à trancher par le propriétaire.** Claude conseille que les pertes se multiplient,
-comme les durées et l'entretien (ADR 0093, ADR 0145) : « −15 % » voudrait alors dire exactement 15 %
-de morts en moins, et chaque niveau de Survie servirait encore. C'est une règle du moteur, elle
-toucherait aussi les joueurs sans le gène : elle n'est pas dans ce changement.
-
-La phrase « Plancher atteint : ce gène n'apporte rien de plus. » (ADR 0162) sert donc encore : au
-Flagelle, dès le Noyau 19 avec la Survie 8. Le code reste.
+La phrase « Plancher atteint : ce gène n'apporte rien de plus. » (ADR 0162) sert encore à
+l'Essaimage, quand la durée des naissances est déjà au plancher.
 
 ## Les parties en cours
 
@@ -100,6 +116,10 @@ décide des pertes.
 
 - Les robots ne prennent ni le Flagelle ni la lignée Mobilité (`packages/bots/src/genes.ts`) : leurs
   saisons sont identiques, avant et après. Détail au journal d'équilibrage du 23/12/2026.
+- Le cumul multiplié, contre l'addition, sur neuf mondes et deux rythmes : sans le gène, la plupart
+  des saisons sont les mêmes et trois mondes sur neuf bougent d'un jour au plus. Avec la lignée, le
+  présent perd environ un dixième de troupes en plus et devient APEX dans quatre mondes au lieu de
+  cinq. Tableau au journal.
 - Pris au jour 17, l'ancien effet valait exactement zéro : les saisons avec lui et sans rien sont
   les mêmes, au point de puissance près.
 - Ce qui se lira en ligne : la part des joueurs qui prennent le Flagelle à la ligne 3

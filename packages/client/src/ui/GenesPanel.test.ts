@@ -1,4 +1,4 @@
-import { MICRO, createPlayer, geneRowOffer } from "@o27/core";
+import { MICRO, createPlayer, geneRowOffer, modifierPercent } from "@o27/core";
 import type { GeneRowOffer, PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { GeneFamily, MutationId } from "@o27/data";
@@ -44,6 +44,14 @@ const thirdRow = (): PlayerState =>
   player({ tier: 11, mutations: ["swiftCilia", "thickWall", "thrift", "harpoon"] });
 
 const SURVIVING = { fury: 0, guard: 0, survival: 8, haste: 0 };
+const MOBILITY: readonly MutationId[] = ["swiftCilia", "quickDivision", "flagellum"];
+
+function led(base: PlayerState): PlayerState {
+  const hero = { level: 1, stars: 0, absorbed: 0 };
+  const owned = { "heros-mosasaure": hero, "heros-coelacanthe": hero };
+  const slots = { offense: "heros-mosasaure", defense: "heros-coelacanthe" } as const;
+  return { ...base, heroes: { ...base.heroes, owned, ...slots } };
+}
 
 interface Marked {
   readonly "data-testid"?: string;
@@ -333,16 +341,44 @@ describe("le détail d'un gène", () => {
     expect(detail("digestivePouch", { state: taken })).toContain("+25 %");
   });
 
-  it("au plancher des pertes, le détail du Flagelle dit qu'il n'apporte rien de plus", () => {
-    const at = (nucleus: number): string => {
+  it("au plancher d'une statistique, le détail d'un gène dit qu'il n'apporte rien de plus", () => {
+    const at = (frenzy: number): string => {
       const base = thirdRow();
-      const organelles = { ...base.organelles, nucleus };
-      return detail("flagellum", { state: { ...base, organelles, drills: SURVIVING } });
+      const organelles = { ...base.organelles, nucleus: 20 };
+      const evolutions = { ...base.evolutions, frenzy };
+      return detail("swarming", { state: { ...base, organelles, evolutions } });
     };
-    expect(at(19)).toContain("Plancher atteint\u00A0: ce gène n’apporte rien de plus");
-    expect(at(18)).toContain("−74 % → −75 %");
-    expect(at(18)).not.toContain("Plancher atteint");
-    expect(at(5)).not.toContain("gene-floor");
+    expect(at(20)).toContain("Plancher atteint\u00A0: ce gène n’apporte rien de plus");
+    expect(at(15)).toContain("−73 % → −75 %");
+    expect(at(15)).not.toContain("Plancher atteint");
+    expect(at(11)).not.toContain("gene-floor");
+  });
+
+  it("le Flagelle épargne toujours des cellules ; coupé par le plancher, son détail dit le total", () => {
+    const base = thirdRow();
+    const organelles = { ...base.organelles, nucleus: 20 };
+    const alone = { ...base, organelles, drills: SURVIVING };
+    expect(detail("flagellum", { state: alone })).not.toContain("gene-floor");
+    const full = detail("flagellum", { state: led(alone) });
+    expect(full).toContain("−71 % → −75 %");
+    expect(full).not.toContain("Plancher atteint");
+  });
+
+  it("au plancher des pertes, la lignée Mobilité ne promet rien de plus", () => {
+    const base = player({ tier: 11, mutations: [...MOBILITY] });
+    const organelles = { ...base.organelles, nucleus: 20 };
+    const promised = /10[ \u00A0]% de pertes en moins au combat/u;
+    expect(detail("flagellum", { state: base, families: true })).toMatch(promised);
+    for (const survival of [0, 5, BALANCE.drills.maxLevel]) {
+      const opened = { ...base, organelles, drills: { ...SURVIVING, survival } };
+      const without = { ...opened, mutations: ["flagellum" as const] };
+      const kept = (state: PlayerState): number => 100 + modifierPercent(state, "losses");
+      expect(
+        Math.abs(kept(opened) - kept(without) * 0.9),
+        `Survie ${String(survival)}`,
+      ).toBeLessThan(1);
+      expect(kept(opened)).toBeGreaterThan(100 + BALANCE.modifierFloorPercent);
+    }
   });
 
   it("un gène pris ou écarté ne parle pas du plancher", () => {

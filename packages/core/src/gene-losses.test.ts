@@ -20,7 +20,7 @@ import {
   visibleRivals,
 } from "./index";
 import type { PlayerState, Rival } from "./index";
-import { topLevel } from "./stats";
+import { compoundPercent, topLevel } from "./stats";
 import { tournamentEntry } from "./tournament-entry";
 import { apexPlayer } from "./tournament.fixture";
 import type { Escort, Hunt, Raid } from "./types";
@@ -52,7 +52,7 @@ function eachWay(lost: (mutations: readonly MutationId[]) => number): void {
   const plain = lost([]);
   expect(plain).toBeGreaterThan(20);
   expect(lost(GENE)).toBe(less(plain, 15));
-  expect(lost(LINEAGE)).toBe(less(plain, 25));
+  expect(lost(LINEAGE)).toBe(less(plain, 23));
 }
 
 function huntLosses(state: PlayerState, prey: string, power: number): number {
@@ -189,8 +189,9 @@ describe("le Flagelle et la lignée Mobilité épargnent des cellules filles", (
   it("au tournoi, par le pourcentage figé dans l'entrée", () => {
     const entered = (mutations: readonly MutationId[]) =>
       tournamentEntry(apexPlayer({ mutations }))?.lossesPercent ?? 0;
-    expect(entered(GENE) - entered([])).toBe(-15);
-    expect(entered(LINEAGE) - entered([])).toBe(-25);
+    expect(entered([])).toBeLessThan(0);
+    expect(entered(GENE)).toBe(compoundPercent([entered([]), -15]));
+    expect(entered(LINEAGE)).toBe(compoundPercent([entered([]), -15, -10]));
   });
 });
 

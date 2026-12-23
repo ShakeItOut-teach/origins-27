@@ -1,6 +1,7 @@
 import { BALANCE, GENE_FAMILIES, MUTATION_IDS } from "@o27/data";
 import type { MutationId, Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
+import { drillMaxLevel } from "./drills";
 import {
   DAY_MS,
   MICRO,
@@ -118,8 +119,28 @@ describe("les lignées", () => {
     const three = player(8, ["flagellum", "swiftCilia", "quickDivision"]);
     expect(modifierPercent(player(8), "losses")).toBe(0);
     expect(modifierPercent(player(8, ["flagellum"]), "losses")).toBe(-15);
-    expect(modifierPercent(three, "losses")).toBe(-25);
+    expect(modifierPercent(three, "losses")).toBe(-23);
     expect(modifierPercent({ ...three, tier: 7 }, "losses")).toBe(-15);
+  });
+
+  it("au Noyau 20, le Flagelle retire 15 % des pertes restantes, la lignée 10 % de la suite", () => {
+    const at = (mutations: readonly MutationId[]): number => {
+      const state = player(8, mutations);
+      const organelles = { ...state.organelles, nucleus: 20 };
+      return modifierPercent({ ...state, organelles }, "losses");
+    };
+    expect(at([])).toBe(-38);
+    expect(at(["flagellum"])).toBe(-47);
+    expect(at(["flagellum", "swiftCilia", "quickDivision"])).toBe(-53);
+  });
+
+  it("chaque niveau de Survie épargne encore des cellules, avec le Flagelle et la lignée", () => {
+    const base = player(8, ["flagellum", "swiftCilia", "quickDivision"]);
+    const organelles = { ...base.organelles, nucleus: 20 };
+    const totals = Array.from({ length: drillMaxLevel() + 1 }, (_, survival) =>
+      modifierPercent({ ...base, organelles, drills: { ...base.drills, survival } }, "losses"),
+    );
+    expect(totals).toEqual([-53, -55, -57, -60, -62, -64, -67, -69, -72]);
   });
 
   it("Résilience : la cellule se défend mieux, le gène puis la lignée", () => {

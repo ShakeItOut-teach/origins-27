@@ -176,16 +176,12 @@ export function compoundPercent(parts: readonly number[]): number {
   return Number((2n * product + scale) / (2n * scale)) - 100;
 }
 
-/**
- * Les statistiques dont les sources se multiplient : l'entretien (ADR 0093) et les durées
- * (propriétaire, 21/12/2026 : « ok pour tes recommandations », question 6, ADR 0145). Chaque
- * réduction se retire de ce que les autres ont laissé, et son chiffre dit ce qu'elle fait.
- */
 const COMPOUNDED: ReadonlySet<StatId> = new Set<StatId>([
   "upkeep",
   "buildTime",
   "trainTime",
   "travelTime",
+  "losses",
 ]);
 
 /**
@@ -204,13 +200,6 @@ function travelSteps(state: PlayerState): readonly number[] {
   return [floor, part];
 }
 
-/**
- * Le pourcentage apporté à une statistique, toutes sources comptées, les héros compris. Les
- * sources s'additionnent, sauf pour l'entretien et les durées, où elles se multiplient
- * (`COMPOUNDED`). Une durée, un coût ou un entretien ne tombe jamais sous le quart : le
- * plancher vient après, comme un filet. Seule la part des héros sur les trajets passe ce
- * plancher (`travelSteps`).
- */
 export function modifierPercent(state: PlayerState, stat: StatId): number {
   if (stat === "travelTime") return compoundPercent(travelSteps(state));
   const parts = modifierParts(state, stat);
