@@ -43,6 +43,18 @@ describe("la case choisie (charte, § 3 : texte à l'encre seulement)", () => {
   });
 });
 
+describe("la barre au-dessus du clavier du téléphone (F-03, G-13)", () => {
+  it("la proie a sa ligne entière sous le nom et le temps : un temps long ne la coupe pas en deux", () => {
+    const lifted = ".troop-bar.is-lifted";
+    expect(rule(`${lifted} .troop-bar-name`)).toContain(
+      "grid-template-columns: auto minmax(0, 1fr) auto;",
+    );
+    expect(rule(`${lifted} .troop-bar-who`)).toContain("display: contents;");
+    expect(rule(`${lifted} .troop-bar-who small`)).toContain("grid-area: 2 / 2 / auto / -1;");
+    expect(rule(lifted)).toContain("padding-block: 0 var(--space-1);");
+  });
+});
+
 describe("les chiffres du Centrosome (G-39, G-41, G-42)", () => {
   it("Plex Mono en 500 seulement, et la police des boutons pour « Max »", () => {
     for (const selector of [".troop-count-field", ".troop-tile-count", ".birth-line strong"])

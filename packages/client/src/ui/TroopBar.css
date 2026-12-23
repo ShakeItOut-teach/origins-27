@@ -14,7 +14,7 @@
 .troop-bar.is-lifted {
   bottom: calc(var(--keyboard) - max(var(--space-5), env(safe-area-inset-bottom)));
   gap: var(--space-1);
-  padding-block: var(--space-1);
+  padding-block: 0 var(--space-1);
 }
 
 .troop-bar:focus {
@@ -101,6 +101,24 @@
 
 .troop-bar-go {
   width: 100%;
+}
+
+.troop-bar.is-lifted .troop-bar-name {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0 var(--space-2);
+}
+
+.troop-bar.is-lifted .troop-bar-name > .troop-glyph {
+  grid-row: 1 / 3;
+}
+
+.troop-bar.is-lifted .troop-bar-who {
+  display: contents;
+}
+
+.troop-bar.is-lifted .troop-bar-who small {
+  grid-area: 2 / 2 / auto / -1;
 }
 
 .troop-bar.is-lifted .troop-bar-who strong {
