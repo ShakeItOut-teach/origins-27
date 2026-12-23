@@ -28,7 +28,7 @@ export const frTabs = {
   "rub.museum": "Muséum",
   "rub.news": "Nouvelles",
   "rub.help": "Entraide",
-  "rub.techs": "Techniques",
+  "rub.techs": "Technologies",
   "rub.shop": "Boutique",
   "rub.politics": "Politique",
   "rub.chat": "Discussion",

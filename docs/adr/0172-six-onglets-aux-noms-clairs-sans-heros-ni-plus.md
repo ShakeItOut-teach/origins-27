@@ -88,7 +88,7 @@ Il lui a été dit que les héros et les coffres s'ouvrent là, avec une pastill
 | Muséum               | Plus                       | Saison                                                |
 | Nouvelles            | Plus, ou les Jonctions     | Alliance (les Jonctions y mènent)                     |
 | Entraide             | Plus                       | Alliance                                              |
-| Techniques           | Plus                       | Alliance                                              |
+| Technologies         | Plus                       | Alliance                                              |
 | Boutique             | Plus                       | Alliance                                              |
 | Politique, bannières | Plus                       | Alliance                                              |
 | Discussion           | Plus                       | Alliance                                              |

@@ -30,7 +30,7 @@ export const enTabs = {
   "rub.museum": "Museum",
   "rub.news": "News",
   "rub.help": "Mutual aid",
-  "rub.techs": "Techs",
+  "rub.techs": "Technologies",
   "rub.shop": "Shop",
   "rub.politics": "Politics",
   "rub.chat": "Chat",
