@@ -7,7 +7,8 @@ import { BALANCE, PREY_KINDS, TROOP_IDS } from "@o27/data";
 import type { PreyKind, TroopId } from "@o27/data";
 import { eventInReach, landGainPercent, playerTroubles } from "./events";
 import type { ZoneEvent } from "./events";
-import { partySize } from "./hunt";
+import { strikeBattle } from "./beast-battle";
+import { partyOf, partySize } from "./hunt";
 import { cellDistance, playerCell } from "./ocean";
 import { protectedUntil } from "./protection";
 import { defensePower, reinforcements } from "./rivals";
@@ -121,7 +122,12 @@ export function leviathanStrike(state: PlayerState, at: number): Step {
   const attack = Math.round((leviathanPower(state, event, at) * DATA.strikePercent) / 100);
   const defense = defensePower(state) + reinforcements(state, at);
   if (attack <= defense) {
-    return { state, events: [{ type: "leviathanRepelled", at, event: event.id }] };
+    return {
+      state,
+      events: [
+        { type: "leviathanRepelled", at, event: event.id, battle: strikeBattle(state, attack, at) },
+      ],
+    };
   }
   const troops: Record<TroopId, number> = { ...state.troops };
   const troopsLost = Math.ceil((partySize(troops) * DATA.lossPercent) / 100);
@@ -130,6 +136,8 @@ export function leviathanStrike(state: PlayerState, at: number): Step {
     for (const id of TROOP_IDS) if (troops[id] > troops[biggest]) biggest = id;
     troops[biggest] -= 1;
   }
+  const fallen = partyOf();
+  for (const id of TROOP_IDS) fallen[id] = state.troops[id] - troops[id];
   const part = (amount: number): number => Math.floor((amount * DATA.lossPercent) / 100);
   const sugar = part(state.resources.sugar);
   const bricks = part(state.resources.bricks);
@@ -144,6 +152,17 @@ export function leviathanStrike(state: PlayerState, at: number): Step {
         proteins: state.resources.proteins - proteins,
       },
     },
-    events: [{ type: "leviathanStruck", at, event: event.id, sugar, bricks, proteins, troopsLost }],
+    events: [
+      {
+        type: "leviathanStruck",
+        at,
+        event: event.id,
+        sugar,
+        bricks,
+        proteins,
+        troopsLost,
+        battle: strikeBattle(state, attack, at, fallen),
+      },
+    ],
   };
 }

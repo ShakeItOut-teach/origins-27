@@ -160,7 +160,10 @@ export function losesWithout(battle: Battle, value: number): boolean {
  * La clé du combat. En attaque, il faut être plus fort que la garde ; en défense, une défense
  * au moins égale à l'attaque la repousse. Aucun hasard : l'écart dit tout.
  */
-export function battleAdvice(battle: Battle): BattleAdvice {
+export function battleAdvice(
+  battle: Battle,
+  strikePercent: number = BALANCE.rivals.raid.strikeAttackPercent,
+): BattleAdvice {
   const mine = battle.mine === "attacker" ? battle.attacker : battle.defender;
   const foe = battle.mine === "attacker" ? battle.defender : battle.attacker;
   const won = battle.mine === "attacker" ? battle.attackerWon : !battle.attackerWon;
@@ -174,7 +177,6 @@ export function battleAdvice(battle: Battle): BattleAdvice {
       : foe.total - mine.total;
   let best: BattleTroop | null = null;
   for (const entry of mine.troops) if (best === null || entry.each > best.each) best = entry;
-  const strikePercent = BALANCE.rivals.raid.strikeAttackPercent;
   const struck = mine.lines.some((entry) => entry.key === "strike");
   const cells = troopsTotal(mine.troops);
   const strikeWouldWin =

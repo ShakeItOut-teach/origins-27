@@ -66,9 +66,37 @@ function spyReport(event: GameEvent): Report | null {
   return { ...EMPTY, at: event.at, kind: "spy", won: false, who: event.rival };
 }
 
+function leviathanReport(event: GameEvent): Report | null {
+  if (event.type === "leviathanRepelled") {
+    return {
+      ...EMPTY,
+      at: event.at,
+      kind: "leviathan",
+      won: true,
+      who: event.event,
+      battle: event.battle,
+    };
+  }
+  if (event.type === "leviathanStruck") {
+    return {
+      ...EMPTY,
+      at: event.at,
+      kind: "leviathan",
+      won: false,
+      who: event.event,
+      sugar: event.sugar,
+      bricks: event.bricks,
+      proteins: event.proteins,
+      troops: event.troopsLost,
+      battle: event.battle,
+    };
+  }
+  return null;
+}
+
 /** Ce que d'autres ont fait à la cellule, ou ce qu'elle a appris d'eux : défense, demi-tour, espionnage. */
 function metReport(event: GameEvent): Report | null {
-  return defenseReport(event) ?? spyReport(event);
+  return defenseReport(event) ?? spyReport(event) ?? leviathanReport(event);
 }
 
 /** Le rapport que mérite un événement ; `null` pour tout ce qui ne se raconte pas. */
@@ -96,6 +124,7 @@ function reportOf(event: GameEvent): Report | null {
       proteins: event.gained,
       lost: event.lost,
       troops: event.losses,
+      ...(event.battle === undefined ? {} : { battle: event.battle }),
     };
   }
   if (event.type === "raidReturned") {
@@ -126,22 +155,6 @@ function reportOf(event: GameEvent): Report | null {
       who: `o:${String(event.slot)}`,
       troops: event.losses,
       ...(event.battle === undefined ? {} : { battle: event.battle }),
-    };
-  }
-  if (event.type === "leviathanRepelled") {
-    return { ...EMPTY, at: event.at, kind: "leviathan", won: true, who: event.event };
-  }
-  if (event.type === "leviathanStruck") {
-    return {
-      ...EMPTY,
-      at: event.at,
-      kind: "leviathan",
-      won: false,
-      who: event.event,
-      sugar: event.sugar,
-      bricks: event.bricks,
-      proteins: event.proteins,
-      troops: event.troopsLost,
     };
   }
   if (event.type === "troopsStarved") {
