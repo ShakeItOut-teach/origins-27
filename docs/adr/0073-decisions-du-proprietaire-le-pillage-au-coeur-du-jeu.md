@@ -3,6 +3,9 @@
 Date : 2026-12-07 · État : acceptée (réponses du propriétaire du 07/12/2026 à l'audit des
 200 saisons). Précise l'ADR 0018 pour les organismes simulés ; ne change rien aux combats.
 
+Remplacé en partie par l'ADR 0170 (23/12/2026) : la décision 8 (« Le compagnon devient le héros »)
+ne sera pas construite, le compagnon n'existe plus.
+
 ## Contexte
 
 L'audit du 07/12/2026 (`docs/audits/2026-12-07-audit-200-saisons.md`) a fait jouer 200 saisons

@@ -25,7 +25,7 @@ désigné), **à placer** (pas encore au planning), **écarté** (décision not�
 | Énergie (jauge, coûts par action)                                            | 08-recompenses      | repris   | palier 3                                                                                            |
 | Récompenses quotidiennes de connexion                                        | 08-recompenses      | à placer |                                                                                                     |
 | Coffres à ouverture animée, quêtes du jour                                   | 08-recompenses      | repris   | paliers 4 et 9                                                                                      |
-| Héros (expérience, niveaux, combat)                                          | 08-recompenses, 10  | partiel  | remplacé par le compagnon (palier 8) ; il ne se bat pas : **à placer**                              |
+| Héros (expérience, niveaux, combat)                                          | 08-recompenses, 10  | partiel  | héros tirés de coffres, à l'attaque et en défense (ADR 0135, 0170) ; pas d'expérience au combat     |
 | 499 rivaux simulés, nuit et bouclier, pillages, attaques entrantes           | 09-rivaux           | repris   | paliers 5 et 6 ; alerte d'attaque palier 9                                                          |
 | Rivaux qui s'adaptent aux choix du joueur                                    | 12-evenements       | à placer |                                                                                                     |
 | Classement en cinq catégories, tendances jour après jour, ligues             | 10-classement       | partiel  | palier 7 ; les tendances (flèches) sont **à placer**                                                |
@@ -51,6 +51,5 @@ désigné), **à placer** (pas encore au planning), **écarté** (décision not�
 
 ## Ajouté par le nouveau jeu (absent de l'ancien)
 
-Océan en zones de profondeur, gisements communs, prédateurs du Cambrien, compagnon à faire
-évoluer, tirage d'évolutions par saison, calendrier à comptes à rebours, concours de la semaine,
+Océan en zones de profondeur, gisements communs, prédateurs du Cambrien, tirage d'évolutions par saison, calendrier à comptes à rebours, concours de la semaine,
 accélérateurs, coffres de ligue et de concours.

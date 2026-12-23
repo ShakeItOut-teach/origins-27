@@ -8,6 +8,9 @@ Modifie l'ADR 0150 (le double filet de l'organite soulevé, l'encre du chantier)
 charte v3 (`docs/identite/charte.md`, ADR 0138), les règles G-07, G-27 et G-51 pour la lame, la
 § 6 (la lame), la § 7 (la cellule et la lame) et le tableau des durées de la § 8.
 
+Remplacé en partie par l'ADR 0170 (23/12/2026) : plus aucun compagnon ne tourne autour de la
+cellule.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

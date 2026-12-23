@@ -23,8 +23,7 @@ Comment la lire :
 À la fermeture du monde, à la fin du jour 27, tous les APEX du monde entrent ensemble dans le
 tournoi, avec l'armée de leur partie figée. Chaque APEX rencontre chaque autre APEX une fois. Une
 rencontre se joue en deux combats, l'un attaque puis l'autre, et rapporte trois points. L'APEX
-combat avec lui-même (une unité), ses cellules filles et son héros (le compagnon, une unité lui
-aussi). Rien n'est tiré au sort, et rien n'est perdu dans la partie.
+combat avec lui-même (une unité), ses cellules filles et son héros (une unité lui aussi). Rien n'est tiré au sort, et rien n'est perdu dans la partie.
 
 Le score d'une alliance est la somme des points de ses APEX. L'alliance au plus grand score gagne
 le monde. Elle entre au Hall of Fame avec ses APEX, à côté du meilleur APEX du tournoi. Le Hall of
@@ -96,10 +95,10 @@ l'attaquant (ses cellules, puis `modifierPercent(state, "attack")`) contre la ga
 (`combatLossPercent`, `takeLosses`, `spared`). Le contre des 27 chemins change la valeur d'une
 cellule de branche selon les branches d'en face (`counterPercent`).
 
-**Le héros, c'est le compagnon** (`packages/core/src/companion.ts`) : ses gènes reçus (au plus
-cinq), sa forme (jeune, première forme, adulte pure ou mêlée), son espèce et son affinité, ses
-bonus en pourcentage (`companionPercent`) ; le Symbiosome donne de l'attaque à l'armée qu'il mène
-(`symbiosomePercent`). Le héros qui grandit par les combats (BP-07) n'est pas construit.
+**Le héros est celui du joueur** (`packages/core/src/heroes.ts`), venu de ses coffres : celui placé à
+l'attaque, sinon celui qui garde la cellule. Sa force (`heroPower`), ses bonus (`heroPercent`), et ce
+que le Symbiosome, sa maison, ajoute à l'attaque (`heroHousePercent`). Depuis l'ADR 0170 (23/12/2026) ;
+avant, c'était le compagnon.
 
 **La puissance de la cellule** (`cellPower`, `packages/core/src/power.ts`) : organites, mutations,
 évolutions, zone. Chez deux APEX, seuls les mutations et les évolutions diffèrent.
@@ -154,7 +153,7 @@ fermeture. Une partie qui n'a pas pris pied sur la terre ferme n'a pas d'entrée
 | `lossesPercent`  | `modifierPercent(state, "losses")` : ce qui épargne des cellules, comme `spared`   |
 | `wall`           | la membrane et la Paroi (`defenseParts(state).wall`)                               |
 | `apex`           | l'attaque et la défense de l'unité APEX (partie 5)                                 |
-| `hero`           | l'attaque et la défense du héros, ou `null` sans compagnon (partie 6)              |
+| `hero`           | l'attaque et la défense du héros, ou `null` sans héros placé (partie 6)            |
 
 Les cellules en formation ne sont pas nées et ne comptent pas. Les voisins de la bannière et les
 renforts non plus : chaque APEX combat avec sa propre armée.
@@ -225,19 +224,20 @@ apex.defense = floor(base × lignée.defensePercent / 100)
 (défense) (`heroUnit`) :
 
 ```
-base         = gènes reçus × heroPerGene + niveau du Symbiosome × heroPerSymbiosomeLevel
-hero.attack  = floor(base × forme.attackPercent / 100)
-hero.defense = floor(base × forme.defensePercent / 100)
+base         = force du héros × hero.perPowerTenth + niveau du Symbiosome × hero.perSymbiosomeLevel
+base         = au plus hero.maxApexPercent % de l'unité APEX, et 25 % de l'armée
+hero.attack  = floor(base × rôle.attackPercent / 100)
+hero.defense = floor(base × rôle.defensePercent / 100)
 ```
 
-- **Choix de Claude :** la force vient de ce qui existe : les gènes que le joueur lui a donnés et
-  le Symbiosome qui l'accueille. L'affinité de son espèce ne grossit que ses bonus : depuis le
-  23/12/2026, son unité ne la compte plus, pour rester plus petite que l'APEX (ADR 0161).
-- **Choix de Claude :** sa forme règle le partage. Prédation : surtout l'attaque ; Résilience :
-  surtout la défense ; Métabolisme et Mobilité : entre les deux ; jeune : moitié-moitié.
-- Pas de compagnon : pas d'unité ni de bonus. Comme l'APEX, le héros ne meurt pas et ne compte pas
-  dans les troupes restantes. Le lot BP-07 le fera grandir par les combats ; le tournoi en
-  profitera sans changer.
+- **Choix de Claude :** la force vient de ce qui existe : celle du héros (niveau, étoiles, cellules
+  dévorées) et le Symbiosome qui l'accueille.
+- **Choix de Claude :** son rôle règle le partage, 60/40 pour un héros d'attaque, 40/60 en défense,
+  moitié-moitié pour les autres.
+- **Jamais plus de 25 % de l'armée, unité et bonus ensemble** (ADR 0170) : l'unité entre d'abord, puis le
+  bonus qui tient encore sous ce plafond (`tournamentLead`, `packages/core/src/tournament-units.ts`).
+- Pas de héros placé : pas d'unité ni de bonus. Comme l'APEX, le héros ne meurt pas et ne compte pas
+  dans les troupes restantes.
 
 ## 7. Une rencontre : deux combats, trois points
 
@@ -375,10 +375,9 @@ counted: true, simulated, standings, banners, hallOfFame, me, army, meetings }`.
   relu par `readTournamentFame` au serveur comme sur l'appareil ; nul s'il est illisible.
   `army` est l'armée figée **du joueur seul**, à dessiner (ADR 0116 : « quand un APEX est dans
   l'armée, les cellules filles deviennent 2x plus petites ») : `{ lineage, cells: [{ troop, rank,
-count }], companion: { form } | null }`, faite par le moteur (`apexArmy`) depuis sa propre entrée.
+count }], hero: { id } | null }`, faite par le moteur (`apexArmy`) depuis sa propre entrée.
   Les sortes présentes seulement, dans l'ordre des sortes ; `rank` est celui de la sorte dans
-  `data`. `form` est la forme du héros à la fermeture (`{ stage, family, second, pure }`, gardée
-  dans l'entrée, champ `heroForm`, sans effet sur les combats), nulle dans une entrée écrite avant
+  `data`. `id` nomme le héros (`heroId` de l'entrée), sans nom dans une entrée écrite avant l'ADR 0170
   (règle `B-20`). `army` est nulle si le joueur n'est pas APEX ou si son entrée est illisible.
   Jamais l'armée d'un autre (règle `B-18`) ; rien d'autre que ce qui se dessine.
 - **Fait à l'écran (PR 4)** : la page du tournoi sur l'écran de fermeture, avec le Hall of Fame
@@ -386,7 +385,7 @@ count }], companion: { form } | null }`, faite par le moteur (`apexArmy`) depuis
   tête ; l'annonce du tournoi sur la fiche de l'APEX et au journal des APEX. Chaque APEX se
   montre par sa planche en grand et par son icône d'unité dans une liste (ADR 0116). Sous « Votre
   APEX », le bloc « Ce qui est entré au tournoi » dessine `army`, figée à la fermeture : l'APEX
-  en unité, le compagnon (pictogramme de la rubrique et sa forme, s'il l'a gardée), puis les
+  en unité, le héros (son médaillon, sauf dans une entrée d'avant l'ADR 0170), puis les
   cellules filles par sorte, deux fois plus petites (`TroopIcon`, `small`), chacune avec son
   nombre.
 - **Pas encore fait** :
@@ -412,10 +411,8 @@ Sans donnée personnelle, écrites avec le Hall of Fame (champ `mesure` de `palm
 
 **Reste à faire** (une PR à part, avec son test) :
 
-- la part de l'unité APEX et du héros dans la force, et le héros adulte ou non. L'entrée gardée
-  ne dit pas si le héros est adulte : il faut l'y ajouter, avec un exemple figé nouveau (règle
-  `B-20`). Une ligne par APEX humain ne tient pas dans la borne de `mesure` (16 Ko pour 500
-  APEX) : la mesure sera faite par monde (part moyenne, nombre de héros adultes) ;
+- la part de l'unité APEX et du héros dans la force. Une ligne par APEX humain ne tient pas dans la borne de `mesure` (16 Ko pour 500
+  APEX) : la mesure sera faite par monde (part moyenne) ;
 - ces chiffres dans ceux de la saison du chemin `stats`, qui ne lit pas encore `palmares`.
 
 Avec les robots (`packages/bots`, PR 3), notés au journal d'équilibrage : les points de chaque
@@ -431,9 +428,9 @@ Le test d'abord (règle `C-10`).
 - une rencontre : même résultat sur dix appels et pour toute graine du monde (règle `B-25`) ;
   `meeting(b, a)` est le miroir de `meeting(a, b)` (test de propriété) ; toujours 3–0 ou 2–1 ; à
   égalité de force et de garde, la garde tient ; les troupes restantes départagées sans hasard ;
-- les unités : la même valeur pour toutes les lignées et la même somme pour toutes les formes
+- les unités : la même valeur pour toutes les lignées et la même somme pour tous les rôles
   du héros (tests de `data`) ; l'unité APEX grandit avec les mutations et les évolutions ; le
-  héros avec ses gènes et le Symbiosome, sans dépasser l'APEX ; pas de compagnon, pas d'unité ;
+  héros avec sa force et le Symbiosome, sans dépasser l'APEX ; pas de héros placé, pas d'unité ;
 - l'entrée : nulle sans APEX ; elle compte les cellules en route ; elle ne modifie pas la partie ;
 - le classement : ne dépend pas de l'ordre des entrées (test de propriété) ; la somme des points
   vaut trois fois le nombre de rencontres ; deux APEX n'ont jamais le même rang ; le départage à
@@ -489,7 +486,7 @@ début janvier 2027. Le podium ne change pas (27B) : aucune PR ne le touche.
 
 1. L'unité APEX vient de la puissance de la cellule ; chaque lignée a sa part d'attaque et de
    défense, même valeur pour toutes, la défense comptant plus que l'attaque (partie 5).
-2. L'unité du héros vient de ses gènes et du Symbiosome ; sa forme règle le partage (partie 6).
+2. L'unité du héros vient de sa force et du Symbiosome ; son rôle règle le partage (partie 6).
 3. Les troupes restantes se comptent en valeur, pas une à une (partie 7).
 4. Troupes restantes égales : le premier sorti des eaux, puis la plus petite place (partie 7).
 5. Pas de bonus de « sorte de proie » dans le tournoi (partie 7).

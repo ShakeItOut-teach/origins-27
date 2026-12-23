@@ -9,6 +9,9 @@ cellule devient un autre chemin vers ce qu'il abrite »), réalisée jusqu'ici p
 trouve » de la fiche, et le bandeau permanent du Plasmide en tête des évolutions (ADR 0104,
 décision 5A). Le reste de l'ADR 0104 ne change pas.
 
+Remplacé en partie par l'ADR 0170 (23/12/2026) : le Symbiosome mène aux héros et à leurs coffres,
+plus au compagnon.
+
 ## Contexte
 
 Le propriétaire a écrit, le 15/12/2026, mot pour mot :

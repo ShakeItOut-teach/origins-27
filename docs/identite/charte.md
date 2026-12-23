@@ -271,7 +271,7 @@ Réticulum lisse, Réticulum rugueux, Jonctions communicantes…), jamais le des
 | Récepteurs  | donnent des espions                                   | une antenne plantée dans la membrane, qui capte             |
 | Plasmide    | vend les mutations, exprime les évolutions            | un anneau d'ADN, ses barreaux, et le gène qui mute          |
 | Réticulum   | ouvre la recherche militaire, accélère les évolutions | la loupe sur ses replis                                     |
-| Symbiosome  | loge le compagnon                                     | la poche où il loge, et l'hôte qui y nage                   |
+| Symbiosome  | loge les héros                                        | la poche où ils logent, et l'hôte qui y nage                |
 | Jonctions   | changent de bannière, renforcent les dons             | deux cellules voisines, les canaux où passent leurs dons    |
 
 Règles : ces pictogrammes sont gravés comme les icônes des boutons (ci-dessous), sur la même
@@ -761,7 +761,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 
   **Chaque événement du jeu a sa ligne** : un son, ou un silence écrit (`null`) et relu. Jamais un
   événement oublié, qui se tait sans que personne l'ait choisi (aujourd'hui : 20, dont déclarer la
-  guerre, faire la paix, apprivoiser, migrer, envoyer une récolte). Un événement nouveau entre dans
+  guerre, faire la paix, migrer, envoyer une récolte). Un événement nouveau entre dans
   cette table et dans `CUES`, jamais ailleurs. — _Machine, à construire (la table couvre tous les événements du moteur ; chaque son de la liste est dans la table, et inversement)._
 
 - **G-23 — Toujours les mêmes volumes** : au départ, musique à 15 %, effets à 60 % (ADR 0072). Au

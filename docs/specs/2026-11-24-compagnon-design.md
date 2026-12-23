@@ -1,5 +1,8 @@
 # Le compagnon : conception
 
+**Retiré le 23/12/2026 (ADR 0170) : le jeu n'a plus de compagnon ni d'apprivoisement. Ce texte reste
+pour l'histoire.**
+
 Date : 2026-11-24 · État : **demandé par le propriétaire** (« un compagnon que l'on a réussi à
 avoir, en apprivoiser un et le faire évoluer en fonction des gènes qu'on lui partage, en autre
 chose de plus puissant et avec aussi des faiblesses ; un arbre d'évolution à lui »). Chiffres

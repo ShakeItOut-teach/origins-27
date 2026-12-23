@@ -1,0 +1,77 @@
+# ADR 0170 — Le Symbiosome, maison des héros dès le début, et plus de compagnon
+
+Date : 2026-12-23 · État : proposée (branche `sans-compagnon`, partie de `prochaine-version`).
+Retire le compagnon et l'apprivoisement : la conception du 24/11/2026
+(`docs/specs/2026-11-24-compagnon-design.md`) ne vaut plus. Termine la partie 7 de l'ADR 0135, qui
+reportait ce retrait. Remplace en partie : l'ADR 0104 (la ligne du Symbiosome) ; l'ADR 0108 (décision 3) et l'ADR 0073 (décision 8), « le compagnon devient le héros » ; l'ADR 0111, dont le héros au
+tournoi est maintenant celui des coffres ; l'ADR 0125 (la page du Symbiosome) ; l'ADR 0161 (sa règle
+« un seul apprivoisement », et la force du héros au tournoi). Garde l'ADR 0145 : les héros en place ne
+dépassent jamais 25 % de l'armée.
+
+Change deux règles du livre, sans en changer la portée : B-25 dans `docs/regles/backend.md` et F-13
+dans `docs/regles/interface.md` ne citent plus l'apprivoisement ni le compagnon, qui n'existent plus.
+
+## Contexte
+
+Ce qui n'est pas entre guillemets n'est pas de lui.
+
+Le 23/12/2026, le propriétaire a décidé, mot pour mot :
+
+> « Supprime le héros des onglets. Sors la map de notre cellule, on la laisse dans les onglets du
+> bas. On supprime le fait d'apprivoiser la bête et tout ce qui tourne autour, ça n'a plus de sens
+> avec nos héros. Ce ne seront que des bêtes à chasser. »
+
+Au conseil de Claude (le Symbiosome accueille les héros dès le début de la partie, et l'améliorer
+renforce l'armée à travers le héros), il a répondu :
+
+> « Oui symbiose des le début la maison des heros »
+
+L'onglet Héros et la carte ouverte depuis la cellule viendront dans une autre branche de la même
+version : celle-ci n'y touche pas.
+
+## Décision
+
+1. **Une bête ne peut plus qu'être chassée.** Le compagnon, ses formes, ses gènes, ses bonus, sa page,
+   son tuto, ses textes et ses icônes disparaissent, avec les ordres `tamePredator`, `shareGene` et
+   `releaseCompanion`. Un site resté ouvert qui les envoie encore reçoit un refus ordinaire (400,
+   `invalid`) et rien n'est écrit ; il relit la partie et propose de se mettre à jour (C-16).
+2. **Le Symbiosome est la maison des héros.** Il naît avec la cellule, au niveau 1, comme le Noyau : il
+   n'est ni bâti ni payé, et n'attend aucun palier, comme les héros. Sa fiche mène aux héros et à leurs
+   coffres.
+3. **L'améliorer renforce l'armée à travers le héros d'attaque.** Le bonus garde sa valeur : 2 %
+   d'attaque par niveau au-delà du premier. Il ne vaut que si un héros est placé à l'attaque, et il
+   entre dans la part des héros (`heroPercent`), donc **sous leur plafond de 25 %** (ADR 0145).
+4. **Au tournoi, le héros du joueur remplace le compagnon.** C'est le héros d'attaque, sinon celui qui
+   garde la cellule. Son unité vient de sa force et du niveau du Symbiosome
+   (`TOURNAMENT.hero.perPowerTenth` et `perSymbiosomeLevel`), partagée selon son rôle.
+5. **Au tournoi, le plafond de 25 % compte aussi son unité.** Unité et bonus ensemble, le héros ne pèse
+   jamais plus de 25 % de la force de l'armée, APEX compris (`tournament-units.ts`). L'unité entre
+   d'abord ; s'il reste trop, c'est le bonus qui baisse, au tournoi seulement. Sans cela, le héros
+   dépassait la borne des tests chez tous les robots mesurés (25,5 % à 30,7 % en médiane) : le
+   compagnon n'avait qu'un petit bonus, le héros en a déjà un proche du plafond.
+6. **La sauvegarde passe en version 35.** Un compagnon est retiré. Un apprivoisement en cours devient une
+   chasse ordinaire : le groupe rentre, la bête vaincue rapporte ses protéines. Un Symbiosome déjà bâti
+   garde son niveau ; une partie qui n'en avait pas reçoit le niveau 1 ; un chantier du premier niveau,
+   devenu inutile, est rendu. Une saison déjà close n'est pas touchée.
+7. **Les anciennes mesures restent lisibles** (C-17) : la rubrique du compagnon, son « ? » et son tuto
+   gardent leur nom dans les relevés, mais ne sont plus envoyés.
+
+## Choix de Claude, à confirmer par le propriétaire
+
+- **Le Symbiosome est offert, au lieu d'être bâti au premier jour.** Son prix de construction (160 sucre
+  et 480 briques) était pensé pour le palier 8 ; au départ, il aurait demandé plus que la réserve. Le
+  prix de ses niveaux suivants ne change pas. Tout le monde y gagne la même puissance.
+- **Deux pertes en dehors du compagnon** : les protéines dépensées à lui partager des gènes ne sont pas
+  rendues, et la récompense du tuto « Le compagnon », si elle n'était pas encore prise, disparaît.
+- **Au tournoi**, la part de l'unité dans son attaque et sa défense : 60/40 pour un héros d'attaque,
+  40/60 en défense, 50/50 pour les autres.
+
+## Conséquences
+
+- **En fin de saison, le Symbiosome peut ne plus rien ajouter en attaque.** Chez les robots, les bonus
+  des héros valent déjà 95 à 152 % au jour 27, pour un plafond de 64 à 86 % : monter la maison y sert
+  surtout au début et au milieu de la saison, puis au rang 20 que demande l'APEX, et au tournoi.
+- Les ADR et les spécifications qui décrivaient le compagnon le disent en tête, et gardent leur texte :
+  c'est l'histoire du jeu. Le journal d'équilibrage a les mesures.
+- Une entrée du tournoi gardée avant ce changement se lit toujours ; son héros y est sans nom.
+- Aucune borne des robots ne bouge.

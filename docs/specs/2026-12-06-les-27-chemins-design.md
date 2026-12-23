@@ -320,7 +320,7 @@ par RJ-04 : `packages/core/src/paths-combat.test.ts`, pillage, attaque subie et 
 | Renforts d'un allié                                                                 | oui, en défense, selon la branche de l'allié contre celle de l'attaquant |
 | Attaque d'un organisme simulé (pillage)                                             | oui, du côté du joueur, contre la branche de l'organisme (partie 9)      |
 | Attaque reçue d'un organisme simulé                                                 | oui, sur la défense du joueur                                            |
-| Chasse d'une proie, d'un prédateur, du Léviathan, apprivoisement                    | non : les proies n'ont pas de branche ; la sorte de proie seule compte   |
+| Chasse d'une proie, d'un prédateur, du Léviathan                                    | non : les proies n'ont pas de branche ; la sorte de proie seule compte   |
 
 ### Avec `STRONG_AGAINST`
 
