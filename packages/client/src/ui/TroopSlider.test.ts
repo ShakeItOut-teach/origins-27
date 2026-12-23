@@ -113,6 +113,18 @@ describe("un nombre, réglé au doigt ou au clavier", () => {
     expect(part("slider-field", { value: 36 }).value).toBe("36");
   });
 
+  it("le champ va jusqu'à sa borne, plus loin que « Max » ; le curseur reste au bout, sans « 10 sur 9 »", () => {
+    type("999", { max: 9, limit: 10 });
+    type("10", { max: 9, limit: 10 });
+    expect(heard).toEqual([
+      [10, "typed"],
+      [10, "typed"],
+    ]);
+    const range = part("slider-range", { value: 10, max: 9, limit: 10 });
+    expect(range.value).toBe(9);
+    expect(html({ value: 10, max: 9, limit: 10 })).toContain('aria-valuetext="10"');
+  });
+
   it("le champ vidé reste vide tant qu'on tape, puis reprend le nombre en le quittant", () => {
     type("");
     expect(heard).toEqual([[1, "typed"]]);

@@ -227,7 +227,10 @@ async function using(page, size) {
   await page.press(key("Home", 36));
   await expect("Début", count, "1");
   await type(page, "99999");
-  await expect("trop grand", count, String(max));
+  const payable = Number(await page.evaluate(count));
+  if (payable < max || payable > Math.ceil((max + 1) / 0.9))
+    found.push(`trop grand : ${String(payable)}, pour un « Max » de ${String(max)}`);
+  await expect("trop grand, encore payable", go, `Naître × ${String(payable)}`);
   await type(page, "3");
   await expect("taper 3", go, "Naître × 3");
   if (size.keyboard > 0) {

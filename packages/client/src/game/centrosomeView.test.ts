@@ -14,6 +14,8 @@ import type { Order } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   ONE_BIRTH,
+  birthCount,
+  birthLimit,
   birthMax,
   centrosomeSheetLegend,
   helpItems,
@@ -68,7 +70,8 @@ describe("le nombre demandé, envoyé en un ordre", () => {
     expect(birthMax(player(4, price - 1), "hunter")).toBe(0);
   });
 
-  it("« Max » ne dépasse jamais la borne d'un ordre", () => {
+  it("« Max » ni le champ ne dépassent jamais la borne d'un ordre", () => {
+    expect(birthLimit(player(4, 1e9), "hunter")).toBeLessThanOrEqual(TRAIN_COUNT_MAX);
     expect(birthMax(player(4, 1e9), "hunter")).toBeLessThanOrEqual(TRAIN_COUNT_MAX);
   });
 
@@ -129,6 +132,19 @@ describe("la faim en tête suit le nombre qu'on règle (ADR 0103)", () => {
       expect(perHour(hunger?.text)).toBeGreaterThan(made(state));
       expect(hunger?.short).toBe(true);
     }
+  });
+
+  it("le maximum baisse après le réglage : la faim suit le nombre du bouton", () => {
+    const price = BALANCE.troops.hunter.cost.sugar;
+    const lowered = player(4, 26 * price);
+    const asked = { count: 30, by: "typed" } as const;
+    expect(birthCount(lowered, "hunter", asked)).toBe(26);
+    expect(hungerWith(lowered, "hunter", asked, "fr")).toEqual(
+      hungerWith(lowered, "hunter", { ...asked, count: 26 }, "fr"),
+    );
+    expect(hungerWith(lowered, "hunter", asked, "fr")).not.toEqual(
+      hungerWith(lowered, "hunter", ONE_BIRTH, "fr"),
+    );
   });
 
   it("aucune cellule fille : rien, puis ce que mangeront les premières", () => {

@@ -375,8 +375,20 @@ describe("le panneau du bas : la cellule choisie, son nombre, son prix, « Naît
     expect(birthLines(ordered(state, [hunters(37)]), "fr")[0]?.holes.d).toBe(said(37));
   });
 
-  it("jamais plus que le maximum : un nombre devenu trop grand y est ramené", () => {
-    const most = maxTrainable(player(true), "hunter");
+  it("un nombre payable au-delà de Max n'est pas réécrit", () => {
+    const price = BALANCE.troops.hunter.cost.sugar;
+    const sugar = 10 * price * MICRO;
+    const state = { ...player(true), resources: { ...player(true).resources, sugar } };
+    const html = bar(state, "hunter", typed(10));
+    expect(html).toContain(">Naître × 10<");
+    expect(html).toContain(">Max 9<");
+    expect(html).toContain('aria-valuetext="10"');
+    expect(html).not.toContain('data-missing=""');
+    expect(bar(state, "hunter", typed(999))).toContain(">Naître × 10<");
+  });
+
+  it("jamais plus que ce qui est payable : un nombre devenu trop grand y est ramené", () => {
+    const most = maxTrainable(player(true), "hunter", 100);
     const html = bar(player(true), "hunter", typed(1_000_000));
     expect(html).toContain(`>Naître × ${formatCount(most, "fr")}<`);
     expect(html).not.toContain('data-missing=""');

@@ -14,6 +14,7 @@ import { legendOf, line } from "./facts";
 import type { FactIcon, LegendEntry } from "./facts";
 import { noteGesture } from "./gestures";
 import { sheetLegend, sheetShownFor } from "./sheetLegend";
+import { withinRange } from "./sliderCount";
 import { fillText, formatPerHour, formatShort, translate } from "./text";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
@@ -35,6 +36,14 @@ const ASKED_GESTURES: Readonly<Record<Asked["by"], Gesture | null>> = {
 export function birthMax(state: PlayerState, troop: TroopId): number {
   const one = trainingRefusal(state, troop, 1) === null ? 1 : 0;
   return Math.min(TRAIN_COUNT_MAX, Math.max(one, maxTrainable(state, troop)));
+}
+
+export function birthLimit(state: PlayerState, troop: TroopId): number {
+  return Math.min(TRAIN_COUNT_MAX, maxTrainable(state, troop, 100));
+}
+
+export function birthCount(state: PlayerState, troop: TroopId, asked: Asked): number {
+  return withinRange(asked.count, { min: 1, max: birthLimit(state, troop) });
 }
 
 export function sendAsked(
@@ -62,9 +71,9 @@ export function hungerWith(
   asked: Asked,
   lang: Lang,
 ): Hunger | null {
-  const counted =
-    troop !== null && asked.by !== "one" && trainingRefusal(state, troop, asked.count) === null;
-  const { perHour, outruns } = birthUpkeep(state, troop, counted ? asked.count : 0);
+  const count = troop === null || asked.by === "one" ? 0 : birthCount(state, troop, asked);
+  const counted = troop !== null && trainingRefusal(state, troop, count) === null;
+  const { perHour, outruns } = birthUpkeep(state, troop, counted ? count : 0);
   if (perHour <= 0) return null;
   const say = (write: typeof formatPerHour): string =>
     fillText(translate(lang, "centro.perHour"), { n: write(perHour, lang) });

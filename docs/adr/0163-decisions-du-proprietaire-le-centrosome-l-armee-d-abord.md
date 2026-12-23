@@ -91,9 +91,10 @@ cases nommées et un panneau fixe en bas. Ses réponses, dans l'ordre :
   proie » mène à la carte ; rien ne produit la ressource, le lien ouvre l'organite à bâtir ; le prix
   dépasse la réserve, il ouvre la Vacuole ; la production l'apporte, il dit dans combien de temps. Une
   file pleine dit quoi faire.
-- **Le nombre ne dépasse jamais « Max »** : tapé trop grand, il y est ramené. « Max » garde une petite
-  réserve, et vaut au moins une dès qu'une est payable ; on ne peut donc plus écrire un nombre qui
-  viderait les réserves entières, ce que la version d'avant permettait. Vide, le champ vaut une.
+- **Le champ accepte tout ce qui est payable** ; tapé trop grand, il est ramené à ce qui l'est.
+  « Max » et le curseur gardent un dixième de chaque réserve, et valent au moins une dès qu'une est
+  payable : avec de quoi en payer dix, « Max » dit 9 et taper 10 en fait naître 10. Vide, le champ
+  vaut une. La tête, le prix et le bouton lisent ce même nombre borné (`birthCount`).
 - **Toucher une case n'ouvre plus le clavier.** Le curseur suffit le plus souvent, et le clavier
   cacherait l'armée. Toucher le nombre l'ouvre et sélectionne tout : le premier chiffre tapé remplace
   l'ancien. Clavier ouvert, changer de case le laisse ouvert.

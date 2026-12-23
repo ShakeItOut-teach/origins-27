@@ -4,11 +4,10 @@ import type { OrganelleId, TextKey, TroopId } from "@o27/data";
 import { useId, useRef } from "react";
 import type { CSSProperties, RefObject } from "react";
 import { birthTime, growthOf, strongLabel, troopSheet } from "../game/centrosome";
-import { birthMax, showsDefense } from "../game/centrosomeView";
+import { birthCount, birthLimit, birthMax, showsDefense } from "../game/centrosomeView";
 import type { Asked } from "../game/centrosomeView";
 import { keepKeyboard } from "../game/keyboardRoom";
 import type { Alive } from "../game/livingTroops";
-import { withinRange } from "../game/sliderCount";
 import type { Place } from "../game/tabs";
 import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -88,7 +87,7 @@ export function TroopTray(props: Props) {
   const why = useId();
   const keyboard = useKeyboardRoom();
   const max = birthMax(state, troop);
-  const count = withinRange(props.asked.count, { min: 1, max });
+  const count = birthCount(state, troop, props.asked);
   const cost = trainingCost(troop, count);
   const refusal = trainingRefusal(state, troop, count);
   const birth = birthTime(state, troop, count, lang);
@@ -112,6 +111,7 @@ export function TroopTray(props: Props) {
         size="large"
         value={count}
         min={1}
+        limit={birthLimit(state, troop)}
         label={t("centro.lots")}
         maxVoice={fillText(t("centro.lot.maxVoice"), { n: formatCount(max, lang) })}
         alive={props.alive}

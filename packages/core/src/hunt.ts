@@ -202,9 +202,12 @@ export function trainingCost(troop: TroopId, count: number): Readonly<Record<Res
  * Combien de cellules d'une sorte le bouton « Max » fait naître : autant que le permettent
  * 90 % de chaque ressource. Aucun autre plafond : c'est l'entretien qui limite une armée.
  */
-export function maxTrainable(state: PlayerState, troop: TroopId): number {
+export function maxTrainable(
+  state: PlayerState,
+  troop: TroopId,
+  percent: number = BALANCE.training.maxSpendPercent,
+): number {
   const data = BALANCE.troops[troop];
-  const percent = BALANCE.training.maxSpendPercent;
   const prices: readonly (readonly [number, number])[] = [
     [state.resources.sugar, data.cost.sugar],
     [state.resources.bricks, data.cost.bricks],

@@ -211,6 +211,7 @@ describe("la Pouponnière", () => {
     const byBricks = cost.bricks > 0 ? Math.floor((1_000_000 * 90) / (100 * cost.bricks)) : bySugar;
     expect(most).toBe(Math.min(bySugar, byBricks));
     expect(most).toBeGreaterThan(20);
+    expect(maxTrainable(rich, "swift", 100)).toBe(Math.floor(1_000_000 / cost.sugar));
     const ordered = ok(rich, { type: "trainTroop", troop: "swift", count: most }, T0);
     expect(ordered.training?.remaining).toBe(most);
     expect(ordered.resources.sugar).toBeGreaterThanOrEqual(rich.resources.sugar / 10);

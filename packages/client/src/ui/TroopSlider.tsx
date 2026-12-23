@@ -18,6 +18,7 @@ interface Props {
   readonly value: number;
   readonly min: number;
   readonly max: number;
+  readonly limit?: number;
   readonly label: string;
   readonly maxVoice?: string;
   readonly alive?: Alive;
@@ -39,6 +40,7 @@ export function TroopSlider(props: Props) {
   const name = translate(lang, `troop.${troop}.name`);
   const most = formatCount(max, lang);
   const typing = draft?.troop === troop && draft.value === value;
+  const said = formatCount(value, lang);
   const text = typing ? draft.text : String(value);
   const locked = instead !== undefined;
   return (
@@ -64,7 +66,7 @@ export function TroopSlider(props: Props) {
           placeholder={String(min)}
           value={text}
           onChange={(event) => {
-            const read = readCount(event.target.value, { min, max });
+            const read = readCount(event.target.value, { min, max: props.limit ?? max });
             setDraft({ troop, ...read });
             onValue(read.value, "typed");
           }}
@@ -94,12 +96,11 @@ export function TroopSlider(props: Props) {
               min={0}
               max={max}
               step={1}
-              value={value}
+              value={Math.min(value, max)}
               aria-label={label}
-              aria-valuetext={fillText(translate(lang, "slider.voice"), {
-                n: formatCount(value, lang),
-                m: most,
-              })}
+              aria-valuetext={
+                value > max ? said : fillText(translate(lang, "slider.voice"), { n: said, m: most })
+              }
               data-testid="slider-range"
               onKeyDown={(event) => {
                 if (event.key !== "Enter") return;
