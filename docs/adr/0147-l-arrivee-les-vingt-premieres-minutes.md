@@ -83,15 +83,18 @@ puis :
 
 Le reste est la lecture de Claude, la durée comprise :
 
-- **Chaque onglet s'annonce une seule fois**, 6 secondes (`TAB_NEW_SECONDS`, la durée d'une image
-  d'un récit, `--dur-story`), puis l'annonce s'en va d'elle-même ; tout de suite si l'on ouvre
+- **Chaque onglet s'annonce une seule fois**, 6 secondes (la durée d'une image d'un récit, lue dans
+  le jeton `--dur-story`), puis l'annonce s'en va d'elle-même ; tout de suite si l'on ouvre
   l'onglet. L'onglet reste dans la barre, et l'ordre où les onglets paraissent ne change pas.
 - **Elle ne revient pas** en changeant d'onglet ni en rechargeant. Montrée une seconde, elle est
   retenue par l'appareil sous une clé à part (`o27.onglets-annonces.v1`) : `o27.onglets.v1` garde
   son sens et sa forme, et se relit comme avant. Un joueur dont l'annonce restait la voit donc une
   dernière fois.
-- **Son temps ne s'écoule que si on la voit** : une fiche ou une fenêtre (`.veil`), ou la carte « À
-  savoir » d'un tuto, la couvre, il attend ; un bandeau (`.loss`) ne la couvre pas. Sous l'arrivée, aucun onglet n'est annoncé.
+- **Son temps ne s'écoule que si on la voit.** Il attend quand la page est cachée (un autre onglet
+  du navigateur, le téléphone en veille), et quand une fiche ou une fenêtre (`.veil`) ou la carte
+  « À savoir » d'un tuto la couvre. Un bandeau (`.loss`) ne la couvre pas. L'écran est regardé
+  quatre fois par seconde : seuls les moments où on la voit comptent. Sous l'arrivée, aucun onglet
+  n'est annoncé.
 - **Rien ne bouge quand elle part** : sur un écran large, elle passe sous les onglets du rail.
   Avant eux, son départ les aurait fait remonter sous la souris.
 - **Un minuteur plutôt que la fin d'une animation** : avec « réduire les animations », aucune

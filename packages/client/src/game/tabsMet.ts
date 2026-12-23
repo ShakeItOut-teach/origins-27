@@ -8,6 +8,7 @@ import { pageCovered } from "./screenBusy";
 import { readJson, writeJson } from "./shelf";
 import type { Shelf } from "./shelf";
 import type { Tab } from "./tabs";
+import { tokenMs } from "./tokens";
 
 /** L'ordre où les onglets se présentent : les héros d'abord (les coffres d'arrivée), Plus en dernier. */
 export const REVEAL_ORDER: readonly Tab[] = ["heroes", "cell", "map", "stories", "more"];
@@ -69,7 +70,8 @@ export function meet(met: readonly Tab[], tab: Tab): readonly Tab[] {
 
 export const TABS_TOLD_KEY = "o27.onglets-annonces.v1";
 
-export const TAB_NEW_SECONDS = 6;
+const LOOK_MS = 250;
+const TOLD_MS = 1000;
 
 function readTold(shelf: Shelf | null): Tab[] {
   return readTabs(shelf, TABS_TOLD_KEY) ?? [];
@@ -84,15 +86,16 @@ export function tellTab(shelf: Shelf | null, tab: Tab): void {
 }
 
 export function runTabNew(shelf: Shelf | null, tab: Tab, onEnd: () => void): () => void {
-  let left = TAB_NEW_SECONDS;
+  const length = tokenMs("--dur-story");
+  let seen = 0;
   const timer = setInterval(() => {
     if (pageCovered(document)) return;
-    tellTab(shelf, tab);
-    left -= 1;
-    if (left > 0) return;
+    seen += LOOK_MS;
+    if (seen === TOLD_MS) tellTab(shelf, tab);
+    if (seen < length) return;
     clearInterval(timer);
     onEnd();
-  }, 1000);
+  }, LOOK_MS);
   return () => {
     clearInterval(timer);
   };
