@@ -10,6 +10,9 @@ Remplacé en partie par l'ADR 0159 (23/12/2026) : sur l'écran de l'objectif (d�
 d'astuce laisse la place à l'accroche du propriétaire, et le bouton dit « C'est parti » au lieu de
 « Descendre jusqu'à vous ».
 
+Remplacé en partie par l'ADR 0172 (23/12/2026) : à la naissance la Cellule seule, ouverte sur les
+coffres ; les onglets paraissent ensuite dans l'ordre de la barre.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

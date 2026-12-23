@@ -11,6 +11,8 @@ dépassent jamais 25 % de l'armée.
 Change deux règles du livre, sans en changer la portée : B-25 dans `docs/regles/backend.md` et F-13
 dans `docs/regles/interface.md` ne citent plus l'apprivoisement ni le compagnon, qui n'existent plus.
 
+Complété par l'ADR 0172 (23/12/2026) : le Symbiosome est le seul chemin vers les héros et les coffres.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

@@ -7,6 +7,8 @@ par l'ADR 0134 : cinq onglets (Cellule, Carte, Héros, Récits, Plus)
 
 Remplacé en partie par l'ADR 0170 (23/12/2026) : il n'y a plus de page du compagnon, il n'existe plus.
 
+Remplacé en partie par l'ADR 0172 (23/12/2026) : six onglets, et chaque page a le sien.
+
 ## Contexte
 
 Le 04/12/2026, le propriétaire a écrit, mot pour mot :

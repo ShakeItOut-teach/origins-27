@@ -10,6 +10,9 @@ fête sont l'ADR 0166.
 Remplacé en partie par l'ADR 0170 (23/12/2026) : le compagnon a quitté l'onglet Héros et Plus, il
 n'existe plus.
 
+Remplacé en partie par l'ADR 0172 (23/12/2026) : plus d'onglet Héros, son écran s'ouvre depuis le
+Symbiosome.
+
 ## Contexte : les mots du propriétaire
 
 Recopiés mot pour mot, fautes comprises, tels que la session qui coordonne la refonte les a
