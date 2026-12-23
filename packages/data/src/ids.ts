@@ -272,7 +272,7 @@ export const ORDER_TYPES = [
   // Les héros (ADR 0135).
   "openHeroChest",
   "assignHero",
-  "levelUpHero",
+  "starUpHero",
   "devourHero",
 ] as const;
 export type OrderType = (typeof ORDER_TYPES)[number];

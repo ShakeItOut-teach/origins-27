@@ -3,7 +3,6 @@ import type { HeroId, Order } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 import {
-  afterDevour,
   applyOrder,
   createPlayer,
   deserializeState,
@@ -16,8 +15,6 @@ import {
   serializeState,
 } from "./index";
 import type { GameEvent, Heroes, OrderResult, PlayerState } from "./index";
-import { devourRefusal } from "./hero-devour";
-import { levelUpRefusal } from "./hero-growth";
 import { addCells, gainHero } from "./heroes";
 
 const T0 = 1_800_000_000_000;
@@ -41,7 +38,7 @@ function rarity(hero: HeroId): string {
   return HEROES.heroes[hero].rarity;
 }
 
-const OWN = { level: 1, stars: 0, absorbed: 0 };
+const OWN = { level: 1, stars: 0, experience: 0 };
 
 /** Un ordre des héros, joué comme en ligne : ils sont ouverts avec leur écran (ADR 0139). */
 function play(state: PlayerState, order: Order, at: number): OrderResult {
@@ -49,15 +46,16 @@ function play(state: PlayerState, order: Order, at: number): OrderResult {
 }
 
 describe("les coffres d'arrivée (ADR 0135)", () => {
-  it("ouverts avec leur écran (ADR 0139) : ouvrir et placer dès le palier 0, monter et dévorer au palier 4", () => {
-    const owned = { "heros-limule": OWN, "heros-ammonite": OWN };
-    const young = { ...withHeroes({ owned, amber: 10 ** 6, chests: 1 }), tier: 0 };
+  it("ouverts avec leur écran (ADR 0139) : ouvrir et placer dès le palier 0, étoiler et dévorer au palier 4", () => {
+    const owned = { "heros-limule": { ...OWN, level: 9 }, "heros-megalodon": OWN };
+    const cells = { ...newHeroes().cells, "heros-limule": 10 };
+    const young = { ...withHeroes({ owned, cells, amber: 10 ** 6, chests: 1 }), tier: 0 };
     expect(applyOrder(young, { type: "openHeroChest", count: 1 }, T0 + 1).ok).toBe(true);
     const place = { type: "assignHero", slot: "offense", hero: "heros-limule" } as const;
     expect(applyOrder(young, place, T0 + 1).ok).toBe(true);
     const grow: Order[] = [
-      { type: "levelUpHero", hero: "heros-limule" },
-      { type: "devourHero", eater: "heros-limule", eaten: "heros-ammonite" },
+      { type: "starUpHero", hero: "heros-limule" },
+      { type: "devourHero", eater: "heros-megalodon", eaten: "heros-limule" },
     ];
     for (const order of grow) {
       expect(applyOrder(young, order, T0 + 1)).toMatchObject({ ok: false, error: "locked" });
@@ -256,7 +254,7 @@ describe("le Légendaire garanti (réponse du propriétaire du 19/12/2026)", () 
     }
   });
 
-  it("un héros déjà possédé prend une étoile ; un Légendaire tiré par chance remet le compteur", () => {
+  it("un héros déjà possédé donne ses essences ; un Légendaire tiré par chance remet le compteur", () => {
     const top = HERO_IDS.filter((id) => TOP.has(rarity(id)));
     const owned = Object.fromEntries(top.map((id) => [id, OWN]));
     const due = { arrival: 0, chests: 1, opened: before(LEGENDARY.every) };
@@ -264,7 +262,10 @@ describe("le Légendaire garanti (réponse du propriétaire du 19/12/2026)", () 
     const { state: after, events } = opened(state, 1);
     const chest = chestOf(events);
     expect(chest.guaranteed).toBe(true);
-    expect(after.heroes.owned[chest.hero]?.stars).toBe(1);
+    expect(after.heroes.owned[chest.hero]).toEqual(OWN);
+    expect(after.heroes.cells[chest.hero]).toBe(
+      HEROES.rarities[HEROES.heroes[chest.hero].rarity].cells,
+    );
     expect(after.heroes.sinceGuaranteed).toBe(4);
   });
 
@@ -379,7 +380,7 @@ describe("le rang d'un coffre (ADR 0139, décisions du 19/12/2026)", () => {
 });
 
 describe("cellules, étoiles, doublons", () => {
-  it("dix cellules d'un Commun forment le héros ; les suivantes lui donnent une étoile", () => {
+  it("dix cellules d'un Commun forment le héros ; les suivantes s'accumulent, sans étoile (ADR 0173)", () => {
     const events: GameEvent[] = [];
     const context = { at: T0, events };
     let heroes = addCells(newHeroes(), "heros-limule", 9, context);
@@ -388,16 +389,35 @@ describe("cellules, étoiles, doublons", () => {
     expect(heroes.owned["heros-limule"]).toEqual(OWN);
     expect(heroes.cells["heros-limule"]).toBe(2);
     heroes = addCells(heroes, "heros-limule", 18, context);
-    expect(heroes.owned["heros-limule"]?.stars).toBe(2);
-    expect(heroes.cells["heros-limule"]).toBe(0);
+    expect(heroes.owned["heros-limule"]).toEqual(OWN);
+    expect(heroes.cells["heros-limule"]).toBe(20);
+    expect(events).toEqual([{ type: "heroGained", at: T0, hero: "heros-limule" }]);
   });
 
-  it("à cinq étoiles, un doublon devient de l'ambre", () => {
-    const events: GameEvent[] = [];
-    const full = { ...newHeroes(), owned: { "heros-megalodon": { ...OWN, stars: 5 } } };
-    const after = gainHero(full, "heros-megalodon", T0, events);
-    expect(after.owned["heros-megalodon"]?.stars).toBe(5);
-    expect(after.amber).toBe(HEROES.rarities.mythic.duplicateAmber);
+  it("un doublon entier vaut les essences d'un héros entier, même à cinq étoiles", () => {
+    for (const stars of [0, HEROES.maxStars]) {
+      const events: GameEvent[] = [];
+      const own = { ...OWN, level: 4, stars };
+      const before = { ...newHeroes(), owned: { "heros-megalodon": own } };
+      const after = gainHero(before, "heros-megalodon", T0, events);
+      const { cells } = HEROES.rarities.mythic;
+      expect(after.owned["heros-megalodon"]).toEqual(own);
+      expect(after.cells["heros-megalodon"]).toBe(cells);
+      expect(after.amber).toBe(0);
+      expect(events).toEqual([{ type: "heroDoubled", at: T0, hero: "heros-megalodon", cells }]);
+    }
+  });
+
+  it("chaque coffre rapporte l'ambre de son rang", () => {
+    const { state, events } = opened(withHeroes({ arrival: 0, chests: 200 }), 200);
+    let amber = 0;
+    for (const event of events) {
+      if (event.type !== "heroChestOpened") continue;
+      expect(event.amber).toBe(HEROES.chestRanks[event.rank].amber);
+      amber += event.amber;
+    }
+    expect(amber).toBeGreaterThan(0);
+    expect(state.heroes.amber).toBe(amber);
   });
 });
 
@@ -462,78 +482,11 @@ describe("les places, le bonus connu (ADR 0018)", () => {
   });
 });
 
-describe("monter un héros, en dévorer un", () => {
-  function tier4(patch: Partial<Heroes>): PlayerState {
-    return { ...withHeroes(patch), tier: 4 };
-  }
-
-  it("monter coûte de l'ambre, de plus en plus ; refusé avant les troupes, sans ambre, au plus haut", () => {
-    const owned = { "heros-limule": OWN };
-    const order = { type: "levelUpHero", hero: "heros-limule" } as const;
-    expect(play(withHeroes({ owned, amber: 99 }), order, T0 + 1)).toMatchObject({
-      ok: false,
-      error: "locked",
-    });
-    const cost = HEROES.rarities.common.amberPerLevel;
-    const leveled = play(tier4({ owned, amber: cost }), order, T0 + 1);
-    expect(leveled.ok && leveled.state.heroes).toMatchObject({
-      amber: 0,
-      owned: { "heros-limule": { level: 2 } },
-    });
-    expect(play(tier4({ owned, amber: cost - 1 }), order, T0 + 1)).toMatchObject({
-      error: "insufficient",
-    });
-    const top = { "heros-limule": { ...OWN, level: HEROES.maxLevel } };
-    expect(play(tier4({ owned: top, amber: 10 ** 6 }), order, T0 + 1)).toMatchObject({
-      error: "maxLevel",
-    });
-    expect(play(tier4({ amber: 99 }), order, T0 + 1)).toMatchObject({ error: "noHero" });
-    // La fiche lit le même refus que l'ordre (F-01).
-    const refused = (heroes: Partial<Heroes>) =>
-      levelUpRefusal(tier4(heroes).heroes, "heros-limule");
-    expect(refused({ owned, amber: cost })).toBeNull();
-    expect(refused({ owned, amber: cost - 1 })).toBe("insufficient");
-    expect(refused({ owned: top, amber: 10 ** 6 })).toBe("maxLevel");
-    expect(refused({ amber: 99 })).toBe("noHero");
-  });
-
-  it("le dévoreur garde le quart de la force du dévoré ; le dévoré disparaît, et sa place se vide", () => {
-    const owned = { "heros-limule": OWN, "heros-megalodon": { level: 5, stars: 2, absorbed: 0 } };
-    const cells = { ...newHeroes().cells, "heros-megalodon": 120 };
-    const state = tier4({ owned, cells, offense: "heros-megalodon", defense: "heros-limule" });
-    const eaten = heroPower("heros-megalodon", { level: 5, stars: 2, absorbed: 0 });
-    const result = play(
-      state,
-      { type: "devourHero", eater: "heros-limule", eaten: "heros-megalodon" },
-      T0 + 1,
-    );
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.state.heroes.owned["heros-megalodon"]).toBeUndefined();
-    expect(result.state.heroes.owned["heros-limule"]?.absorbed).toBe(Math.trunc(eaten / 4));
-    // L'aperçu de l'écran lit la même formule que l'ordre (F-01).
-    expect(result.state.heroes.owned["heros-limule"]).toEqual(
-      afterDevour(OWN, "heros-megalodon", { level: 5, stars: 2, absorbed: 0 }),
-    );
-    expect(result.state.heroes.offense).toBeNull();
-    expect(result.state.heroes.defense).toBe("heros-limule");
-    // Ses cellules réunies vers une prochaine copie restent : elles pourront le reformer (à valider).
-    expect(result.state.heroes.cells["heros-megalodon"]).toBe(120);
-    const self = { type: "devourHero", eater: "heros-limule", eaten: "heros-limule" } as const;
-    expect(play(state, self, T0 + 1)).toMatchObject({ error: "sameHero" });
-    const ghost = { type: "devourHero", eater: "heros-limule", eaten: "heros-mosasaure" } as const;
-    expect(play(state, ghost, T0 + 1)).toMatchObject({ error: "noHero" });
-    expect(devourRefusal(state.heroes, "heros-limule", "heros-limule")).toBe("sameHero");
-    expect(devourRefusal(state.heroes, "heros-limule", "heros-mosasaure")).toBe("noHero");
-    expect(devourRefusal(state.heroes, "heros-limule", "heros-megalodon")).toBeNull();
-  });
-});
-
 describe("les héros dans la sauvegarde (version 27)", () => {
   it("sérialiser puis relire redonne exactement les héros", () => {
     const owned = {
       "heros-limule": OWN,
-      "heros-coelacanthe": { level: 3, stars: 1, absorbed: 12 },
+      "heros-coelacanthe": { level: 3, stars: 1, experience: 12 },
     };
     const state = withHeroes({
       owned,
@@ -554,6 +507,7 @@ describe("les héros dans la sauvegarde (version 27)", () => {
     expect(broken({ owned: { "heros-dragon": OWN } })).toThrow(TypeError);
     expect(broken({ offense: "heros-megalodon" })).toThrow(TypeError);
     expect(broken({ owned: { "heros-limule": { ...OWN, level: 0 } } })).toThrow(TypeError);
+    expect(broken({ owned: { "heros-limule": { ...OWN, experience: -1 } } })).toThrow(TypeError);
     expect(broken({ amber: -1 })).toThrow(TypeError);
     expect(broken({ offense: "heros-limule", defense: "heros-limule" })).toThrow(TypeError);
   });

@@ -188,12 +188,9 @@ export interface DailyQuests {
 
 /** Un héros que le joueur possède (ADR 0135). */
 export interface OwnedHero {
-  /** De 1 au niveau le plus haut ; il monte avec l'ambre. */
   readonly level: number;
-  /** De 0 à 5 : un doublon lui donne une étoile. */
   readonly stars: number;
-  /** La force prise aux héros qu'il a dévorés, en dixièmes de pour cent. */
-  readonly absorbed: number;
+  readonly experience: number;
 }
 
 /** Les héros du joueur, leurs coffres et l'ambre (ADR 0135). Tout repart à zéro chaque saison. */
@@ -271,7 +268,7 @@ export interface PlayerState {
    * `evolutions`), les espionnages dans les rapports, le héros et le niveau de la Paroi dans un
    * combat (ADR 0146). 33 : les coffres de plus déjà ouverts (champ `bonusOpened` des héros).
    */
-  readonly version: 35;
+  readonly version: 36;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes

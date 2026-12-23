@@ -195,7 +195,9 @@ export function trackReports(state: PlayerState, events: readonly GameEvent[]): 
   let reports = state.reports;
   for (const event of events) {
     const report = reportOf(event);
-    if (report !== null) reports = add(reports, report);
+    if (report === null) continue;
+    const trained = "trained" in event ? event.trained : undefined;
+    reports = add(reports, trained === undefined ? report : { ...report, trained });
   }
   return reports === state.reports ? state : { ...state, reports };
 }

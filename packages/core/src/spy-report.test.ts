@@ -71,7 +71,7 @@ describe("le rapport d'espionnage d'un organisme simulé (ADR 0146)", () => {
       ...base,
       heroes: {
         ...base.heroes,
-        owned: { "heros-helicoprion": { level: 10, stars: 2, absorbed: 0 } },
+        owned: { "heros-helicoprion": { level: 10, stars: 2, experience: 0 } },
         offense: "heros-helicoprion",
       },
     };

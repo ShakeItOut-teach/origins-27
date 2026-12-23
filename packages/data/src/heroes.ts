@@ -63,14 +63,9 @@ const RaritySchema = z.strictObject({
   base: positiveInt,
   /** Ce qu'ajoute chaque niveau au-delà du premier, en dixièmes de pour cent. */
   perLevel: positiveInt,
-  /** Ce qu'ajoute chaque étoile, en dixièmes de pour cent. */
-  perStar: positiveInt,
   /** Les cellules d'un héros qu'il faut réunir pour l'obtenir (ou lui donner une étoile). */
   cells: positiveInt,
-  /** Ambre pour passer du niveau n au niveau n + 1 : ce nombre fois n. */
-  amberPerLevel: positiveInt,
-  /** Ambre rendue par un doublon d'un héros qui a déjà toutes ses étoiles. */
-  duplicateAmber: positiveInt,
+  amberPerStar: positiveInt,
   /** Chance qu'un coffre donne un héros entier de cette rareté, en millionièmes. */
   heroPpm: positiveInt,
   /** Part des coffres à cellules qui donnent des cellules de cette rareté, en %. */
@@ -87,14 +82,18 @@ const ChestRankSchema = z.strictObject({
   essences: positiveInt,
   /** Les accélérateurs (une heure chacun, `BALANCE.boost`) que donne un coffre de ce rang. */
   boosts: positiveInt,
+  amber: positiveInt,
 });
 
-/** L'ambre d'un genre d'adversaire : une attaque gagnée, une attaque repoussée, les cellules tuées. */
-const AmberFoeSchema = z.strictObject({
-  raidWon: nonNegativeInt,
-  defenseWon: nonNegativeInt,
-  /** Une ambre par tant de cellules ennemies tuées, en attaque comme en défense. */
-  killsPerAmber: positiveInt,
+const ExperienceSchema = z.strictObject({
+  firstLevel: positiveInt,
+  perLevel: positiveInt,
+  timesPve: positiveInt,
+  timesLeviathan: positiveInt,
+  timesHuman: positiveInt,
+  evenForcePercent: percent,
+  maxOwnForcePercent: percent,
+  perAmber: positiveInt,
 });
 
 const HeroRulesShape = z.strictObject({
@@ -109,6 +108,8 @@ const HeroRulesShape = z.strictObject({
   ),
   maxLevel: positiveInt,
   maxStars: positiveInt,
+  starPercent: positiveInt,
+  experience: ExperienceSchema,
   /**
    * Les rangs d'un coffre, tirés à son ouverture (ADR 0139, décisions du propriétaire du
    * 19/12/2026) : de 3 cellules et 1 accélérateur pour un coffre courant à 10 et 10 pour un
@@ -143,17 +144,12 @@ const HeroRulesShape = z.strictObject({
   legendaryGuaranteed: z.strictObject({ every: positiveInt, mythicPercent: percent }),
   /** Les coffres d'arrivée : un héros Commun garanti, jamais mieux. */
   arrivalChests: positiveInt,
-  /**
-   * Le palier du contenu (ADR 0077, point 5) : monter et dévorer un héros viennent avec les
-   * troupes, puisque l'ambre se gagne au combat. Ouvrir et placer n'attendent rien.
-   */
   growTier: nonNegativeInt,
   /** Le plus de coffres ouverts par un seul ordre. */
   openAtOnce: positiveInt,
-  /** Part de la force du héros dévoré que garde celui qui le dévore, en %. */
-  devourPercent: percent,
+  devourLevelDivisor: positiveInt,
   /** Un héros de mouvement : part de sa force qui raccourcit les trajets, en %. */
-  movementPercent: percent,
+  movementPercent: positiveInt,
   /**
    * Le plancher de la part des héros sur les trajets, en % : elle s'applique après le plancher des
    * durées (propriétaire, 21/12/2026 : « Ok pour 550 sucres et Courant porteur au-delà de la
@@ -169,27 +165,13 @@ const HeroRulesShape = z.strictObject({
   maxArmySharePercent: z.number().int().min(1).max(99),
   /** Les tâches du jour : un coffre chacune, et un de plus quand toutes sont faites. */
   daily: z.strictObject({ perQuest: nonNegativeInt, allDone: nonNegativeInt }),
-  /**
-   * L'ambre gagnée au combat : un peu sur une proie, plus sur un organisme simulé, plus encore sur
-   * une autre espèce humaine (« grossièrement plus sur les enemies PVP »).
-   */
-  amber: z.strictObject({
-    huntWon: nonNegativeInt,
-    simulated: AmberFoeSchema,
-    human: AmberFoeSchema,
-  }),
 });
 
 type HeroRules = z.input<typeof HeroRulesShape>;
 
-/** L'adversaire le plus payant : plus d'ambre par victoire, une ambre pour moins de cellules tuées. */
-function humanPaysMore(rules: HeroRules): boolean {
-  const { simulated, human } = rules.amber;
-  return (
-    human.raidWon > simulated.raidWon &&
-    human.defenseWon > simulated.defenseWon &&
-    human.killsPerAmber < simulated.killsPerAmber
-  );
+function humanTeachesMore(rules: HeroRules): boolean {
+  const { timesPve, timesLeviathan, timesHuman } = rules.experience;
+  return timesPve < timesLeviathan && timesLeviathan < timesHuman;
 }
 
 export const HeroRulesSchema = HeroRulesShape.refine(
@@ -206,8 +188,11 @@ export const HeroRulesSchema = HeroRulesShape.refine(
   )
   .refine((rules) => everyRarityHasHero(rules), "chaque rareté a ses héros")
   .refine((rules) => climbs(rules), "chaque rareté est plus forte et plus rare que la précédente")
-  .refine((rules) => rules.amber.simulated.raidWon > rules.amber.huntWon, "plus sur un ennemi")
-  .refine((rules) => humanPaysMore(rules), "plus d'ambre contre une espèce humaine");
+  .refine((rules) => humanTeachesMore(rules), "plus d'expérience contre une espèce humaine")
+  .refine(
+    (rules) => rules.devourLevelDivisor < rules.maxLevel,
+    "un héros au plus haut niveau nourrit toujours",
+  );
 
 function sums(rules: HeroRules, key: "cellsPercent" | "guaranteedPercent"): number {
   return HERO_RARITIES.reduce((sum, rarity) => sum + rules.rarities[rarity][key], 0);
@@ -225,7 +210,8 @@ function ranksClimb(rules: HeroRules): boolean {
       return (
         rank.percent < previous.percent &&
         rank.essences > previous.essences &&
-        rank.boosts > previous.boosts
+        rank.boosts > previous.boosts &&
+        rank.amber > previous.amber
       );
     })
   );
@@ -257,7 +243,13 @@ function climbs(rules: HeroRules): boolean {
     if (previous === undefined) return true;
     const one = rules.rarities[previous];
     const other = rules.rarities[rarity];
-    return other.base > one.base && other.cells > one.cells && other.heroPpm <= one.heroPpm;
+    return (
+      other.base > one.base &&
+      other.perLevel >= one.perLevel &&
+      other.cells > one.cells &&
+      other.amberPerStar > one.amberPerStar &&
+      other.heroPpm <= one.heroPpm
+    );
   });
 }
 
@@ -324,67 +316,55 @@ export const HEROES = HeroRulesSchema.parse({
   },
   rarities: {
     common: {
-      base: 50,
-      perLevel: 6,
-      perStar: 20,
+      base: 10,
+      perLevel: 1,
       cells: 10,
-      amberPerLevel: 10,
-      duplicateAmber: 20,
+      amberPerStar: 20,
       heroPpm: 10000,
       cellsPercent: 34,
       guaranteedPercent: 0,
     },
     uncommon: {
-      base: 80,
-      perLevel: 8,
-      perStar: 30,
+      base: 11,
+      perLevel: 1,
       cells: 20,
-      amberPerLevel: 15,
-      duplicateAmber: 40,
+      amberPerStar: 30,
       heroPpm: 1000,
       cellsPercent: 25,
       guaranteedPercent: 70,
     },
     rare: {
-      base: 120,
-      perLevel: 10,
-      perStar: 40,
+      base: 12,
+      perLevel: 2,
       cells: 40,
-      amberPerLevel: 20,
-      duplicateAmber: 80,
+      amberPerStar: 40,
       heroPpm: 1000,
       cellsPercent: 18,
       guaranteedPercent: 25,
     },
     epic: {
-      base: 160,
-      perLevel: 12,
-      perStar: 50,
+      base: 13,
+      perLevel: 2,
       cells: 70,
-      amberPerLevel: 30,
-      duplicateAmber: 150,
+      amberPerStar: 60,
       heroPpm: 1000,
       cellsPercent: 11,
       guaranteedPercent: 5,
     },
     legendary: {
-      base: 220,
-      perLevel: 14,
-      perStar: 60,
+      base: 16,
+      perLevel: 5,
       cells: 100,
-      amberPerLevel: 40,
-      duplicateAmber: 300,
+      amberPerStar: 100,
       heroPpm: 100,
       cellsPercent: 7,
       guaranteedPercent: 0,
     },
     mythic: {
-      base: 300,
-      perLevel: 18,
-      perStar: 80,
+      base: 22,
+      perLevel: 7,
       cells: 500,
-      amberPerLevel: 60,
-      duplicateAmber: 600,
+      amberPerStar: 150,
       heroPpm: 20,
       cellsPercent: 5,
       guaranteedPercent: 0,
@@ -392,12 +372,23 @@ export const HEROES = HeroRulesSchema.parse({
   },
   maxLevel: 30,
   maxStars: 5,
+  starPercent: 30,
+  experience: {
+    firstLevel: 4000,
+    perLevel: 440,
+    timesPve: 1,
+    timesLeviathan: 2,
+    timesHuman: 10,
+    evenForcePercent: 50,
+    maxOwnForcePercent: 30,
+    perAmber: 200,
+  },
   // 3 à 10 cellules et 1 à 10 accélérateurs : les bornes du propriétaire ; les chances, Claude.
   chestRanks: {
-    standard: { percent: 70, essences: 3, boosts: 1 },
-    rare: { percent: 20, essences: 5, boosts: 3 },
-    precious: { percent: 8, essences: 7, boosts: 6 },
-    exceptional: { percent: 2, essences: 10, boosts: 10 },
+    standard: { percent: 70, essences: 3, boosts: 1, amber: 2 },
+    rare: { percent: 20, essences: 5, boosts: 3, amber: 4 },
+    precious: { percent: 8, essences: 7, boosts: 6, amber: 8 },
+    exceptional: { percent: 2, essences: 10, boosts: 10, amber: 15 },
   },
   // Jamais courant, un exceptionnel sur huit environ : proposé par Claude, validé par le
   // propriétaire le 19/12/2026 (« Les chances du coffre bonus me vont », ADR 0139).
@@ -408,16 +399,11 @@ export const HEROES = HeroRulesSchema.parse({
   arrivalChests: 10,
   growTier: 4,
   openAtOnce: 10,
-  devourPercent: 25,
-  movementPercent: 50,
+  devourLevelDivisor: 3,
+  movementPercent: 175,
   // Proposé par l'agent equilibrage, validé par le propriétaire le 21/12/2026 (ADR 0145) : sous le
   // −85 % d'un Ichtyosaure monté au plus haut avec Courant porteur 20 : chaque niveau compte.
   movementFloorPercent: -90,
   maxArmySharePercent: 25,
   daily: { perQuest: 1, allDone: 1 },
-  amber: {
-    huntWon: 5,
-    simulated: { raidWon: 15, defenseWon: 10, killsPerAmber: 5 },
-    human: { raidWon: 30, defenseWon: 20, killsPerAmber: 2 },
-  },
 } satisfies HeroRules);

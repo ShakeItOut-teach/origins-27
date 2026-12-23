@@ -198,16 +198,11 @@ export function applyOrder(
   const helped = autoHelp(executed.state, now);
   const outcome = { state: helped.state, events: [...executed.events, ...helped.events] };
   // Une expédition rappelée tout près de la cellule peut rentrer dans la même milliseconde.
-  const after = advance(
-    trackReports(
-      trackFights(trackQuests(outcome.state, outcome.events), outcome.events),
-      outcome.events,
-    ),
-    now,
-  );
+  const fights = trackFights(trackQuests(outcome.state, outcome.events), outcome.events);
+  const after = advance(trackReports(fights.state, fights.events), now);
   return {
     ok: true,
     state: after.state,
-    events: [...before.events, ...outcome.events, ...after.events],
+    events: [...before.events, ...fights.events, ...after.events],
   };
 }

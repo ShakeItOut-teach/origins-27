@@ -1,27 +1,128 @@
-import { HEROES } from "@o27/data";
-import type { BattleSide, GameEvent } from "./types";
+import { BALANCE, HEROES } from "@o27/data";
+import type { HeroId } from "@o27/data";
+import { combatLossPercent } from "./hunt";
+import type { Battle, BattleLineKey, BattleSide, GameEvent } from "./types";
 
-function kills(side: BattleSide | undefined, perAmber: number): number {
-  const lost = (side?.troops ?? []).reduce((sum, troop) => sum + troop.lost, 0);
-  return Math.floor(lost / perAmber);
+const PRECISION = 100;
+
+export type FightEvent = Extract<
+  GameEvent,
+  {
+    readonly type:
+      | "huntReturned"
+      | "raidReturned"
+      | "attackRepelled"
+      | "attackSuffered"
+      | "leviathanRepelled"
+      | "leviathanStruck";
+  }
+>;
+
+export type FightFoe = "pve" | "leviathan" | "human";
+
+interface Fight {
+  readonly battle: Battle;
+  readonly hero: HeroId | null;
+  readonly foe: FightFoe;
 }
 
-function foeRules(versus: boolean | undefined) {
-  return versus === true ? HEROES.amber.human : HEROES.amber.simulated;
+function tripFight(
+  event: Extract<FightEvent, { readonly type: "huntReturned" | "raidReturned" }>,
+): Fight | null {
+  if (event.cancelled || event.battle === undefined) return null;
+  const { battle, leader } = event;
+  const hero = leader ?? battle.attacker.hero?.hero ?? null;
+  if (event.type === "raidReturned") {
+    return { battle, hero, foe: event.versus === true ? "human" : "pve" };
+  }
+  return { battle, hero, foe: event.prey.startsWith("e:") ? "leviathan" : "pve" };
+}
+
+function fightOf(event: GameEvent): Fight | null {
+  if (event.type === "huntReturned" || event.type === "raidReturned") return tripFight(event);
+  const suffered = event.type === "attackRepelled" || event.type === "attackSuffered";
+  if (suffered || event.type === "leviathanRepelled" || event.type === "leviathanStruck") {
+    const foe = !suffered ? "leviathan" : event.versus === true ? "human" : "pve";
+    return { battle: event.battle, hero: event.battle.defender.hero?.hero ?? null, foe };
+  }
+  return null;
+}
+
+export function isFight(event: GameEvent): event is FightEvent {
+  return fightOf(event) !== null;
+}
+
+function percentOf(side: BattleSide, key: BattleLineKey): number {
+  return side.lines.find((line) => line.key === key)?.percent ?? 0;
+}
+
+interface Camps {
+  readonly own: BattleSide;
+  readonly foe: BattleSide;
+  readonly attacking: boolean;
+}
+
+function campsOf(battle: Battle): Camps {
+  return battle.mine === "attacker"
+    ? { own: battle.attacker, foe: battle.defender, attacking: true }
+    : { own: battle.defender, foe: battle.attacker, attacking: false };
+}
+
+function slainForce({ own, foe, attacking }: Camps): number {
+  const slain = foe.troops.reduce((sum, troop) => sum + troop.lost * troop.each, 0);
+  const grown = 100 + percentOf(foe, attacking ? "defenseBonus" : "attackBonus");
+  const weakened = 100 + (attacking ? percentOf(own, "attackBonus") : 0);
+  return Math.floor((slain * grown) / weakened);
+}
+
+function routedForce({ own, foe, attacking }: Camps): number {
+  const rules = BALANCE.rivals.combat;
+  const base = attacking ? rules.defenderLossPercent : rules.attackerLossPercent;
+  return Math.floor((foe.total * combatLossPercent(base, foe.total, own.total)) / 100);
+}
+
+export function defeatedForce(battle: Battle, human: boolean): number {
+  const camps = campsOf(battle);
+  const { own, attacking } = camps;
+  const bonus = human && attacking ? percentOf(own, "attackBonus") : 0;
+  const most = (own.total * HEROES.experience.maxOwnForcePercent) / (100 + bonus);
+  return Math.floor(Math.min(most, human ? slainForce(camps) : routedForce(camps)));
+}
+
+function lesson(fight: Fight): number {
+  return Math.floor(Math.sqrt(defeatedForce(fight.battle, fight.foe === "human") * PRECISION));
+}
+
+function evenness(battle: Battle): number {
+  const { own, foe } = campsOf(battle);
+  const low = Math.min(own.total, foe.total);
+  const high = Math.max(own.total, foe.total, 1);
+  return Math.min(
+    100,
+    Math.floor((low * 10_000) / (high * Math.max(1, HEROES.experience.evenForcePercent))),
+  );
+}
+
+export interface FightExperience {
+  readonly hero: HeroId;
+  readonly experience: number;
+  readonly foe: FightFoe;
+}
+
+export function experienceOf(event: GameEvent): FightExperience | null {
+  const fight = fightOf(event);
+  if (fight === null || fight.hero === null) return null;
+  const { hero, foe } = fight;
+  const { timesPve, timesLeviathan, timesHuman } = HEROES.experience;
+  const learned = lesson(fight);
+  if (foe !== "human") {
+    return { hero, foe, experience: learned * (foe === "leviathan" ? timesLeviathan : timesPve) };
+  }
+  const percent = 100 * timesPve + (timesHuman - timesPve) * evenness(fight.battle);
+  return { hero, foe, experience: Math.floor((learned * percent) / 100) };
 }
 
 export function amberOf(event: GameEvent): number {
-  if (event.type === "huntReturned") {
-    return event.won && !event.cancelled ? HEROES.amber.huntWon : 0;
-  }
-  if (event.type === "raidReturned") {
-    if (!event.won || event.cancelled) return 0;
-    const foe = foeRules(event.versus);
-    return foe.raidWon + kills(event.battle?.defender, foe.killsPerAmber);
-  }
-  if (event.type === "attackRepelled") {
-    const foe = foeRules(event.versus);
-    return foe.defenseWon + kills(event.battle.attacker, foe.killsPerAmber);
-  }
-  return 0;
+  const fight = fightOf(event);
+  return fight === null ? 0 : Math.floor(lesson(fight) / HEROES.experience.perAmber);
 }

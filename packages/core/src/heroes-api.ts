@@ -1,7 +1,3 @@
-/**
- * Ce que le moteur montre des héros (ADR 0135) : leur force et leur bonus, les coffres, l'ambre.
- * Rangé à part pour que `index.ts` reste sous sa taille (règle C-03).
- */
 export {
   HERO_RESEARCH,
   heroCellsNeeded,
@@ -23,8 +19,13 @@ export {
   taskHeroChests,
 } from "./hero-chests";
 export type { ChestChance } from "./hero-chests";
-export { amberOf } from "./experience";
-export { levelUpCost } from "./hero-growth";
-export { afterDevour, devourGain } from "./hero-devour";
+export { amberOf, experienceOf } from "./experience";
+export type { FightExperience, FightFoe } from "./experience";
+export { experienceNeeded, heroProgress } from "./hero-growth";
+export type { HeroProgress } from "./hero-growth";
+export { starUpCost, starUpRefusal } from "./hero-stars";
+export type { StarCost, StarRefusal } from "./hero-stars";
+export { devourPreview, devourRefusal } from "./hero-devour";
+export type { DevourRefusal, DevourState, HeroState, MealPreview } from "./hero-devour";
 export { heroArmyPercent, heroSlotBonusIn } from "./stats";
 export type { Heroes, OwnedHero } from "./types";

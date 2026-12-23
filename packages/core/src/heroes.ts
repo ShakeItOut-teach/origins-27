@@ -1,9 +1,3 @@
-/**
- * Les héros (ADR 0135) : deux places, l'offensif et le défensif. Un héros donne un bonus connu,
- * sans hasard, qui entre dans la prévision comme dans le combat (ADR 0018) : sa force, qui grandit
- * avec ses niveaux (l'ambre), ses étoiles (les doublons) et les héros qu'il a dévorés, plus un
- * bonus propre à chacun. Le hasard n'est que dans les coffres (`hero-chests.ts`).
- */
 import { BALANCE, EVOLUTION_IDS, HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { EvolutionId, HeroId, HeroRole, HeroSlot, StatId } from "@o27/data";
 import { heroHousePercent } from "./buildings";
@@ -30,15 +24,10 @@ export function newHeroes(): Heroes {
   };
 }
 
-/** La force d'un héros, en dixièmes de pour cent : rareté, niveaux, étoiles, héros dévorés. */
 export function heroPower(hero: HeroId, owned: OwnedHero): number {
-  const rarity = HEROES.rarities[HEROES.heroes[hero].rarity];
-  return (
-    rarity.base +
-    rarity.perLevel * (owned.level - 1) +
-    rarity.perStar * owned.stars +
-    owned.absorbed
-  );
+  const { base, perLevel } = HEROES.rarities[HEROES.heroes[hero].rarity];
+  const grown = base + perLevel * (owned.level - 1);
+  return Math.floor((grown * (100 + HEROES.starPercent * owned.stars)) / 100);
 }
 
 /** Une place accepte-t-elle ce rôle : l'attaque devant, la défense derrière, les autres partout. */
@@ -148,37 +137,25 @@ function freeSlot(heroes: Heroes, hero: HeroId): HeroSlot | null {
   return HERO_SLOTS.find((slot) => heroes[slot] === null && slotAccepts(role, slot)) ?? null;
 }
 
-/**
- * Un héros gagné (coffre ou cellules réunies) : nouveau, il prend une place libre qui lui va ;
- * déjà là, il gagne une étoile ; à cinq étoiles, le doublon devient de l'ambre.
- */
 export function gainHero(heroes: Heroes, hero: HeroId, at: number, events: GameEvent[]): Heroes {
-  const owned = heroes.owned[hero];
-  if (owned === undefined) {
-    events.push({ type: "heroGained", at, hero, stars: 0, amber: 0 });
-    const gained = {
-      ...heroes,
-      owned: { ...heroes.owned, [hero]: { level: 1, stars: 0, absorbed: 0 } },
-    };
-    const slot = freeSlot(gained, hero);
-    return slot === null ? gained : { ...gained, [slot]: hero };
+  if (heroes.owned[hero] !== undefined) {
+    const cells = heroCellsNeeded(hero);
+    events.push({ type: "heroDoubled", at, hero, cells });
+    return { ...heroes, cells: { ...heroes.cells, [hero]: heroes.cells[hero] + cells } };
   }
-  if (owned.stars < HEROES.maxStars) {
-    const stars = owned.stars + 1;
-    events.push({ type: "heroGained", at, hero, stars, amber: 0 });
-    return { ...heroes, owned: { ...heroes.owned, [hero]: { ...owned, stars } } };
-  }
-  const amber = HEROES.rarities[HEROES.heroes[hero].rarity].duplicateAmber;
-  events.push({ type: "heroGained", at, hero, stars: owned.stars, amber });
-  return { ...heroes, amber: heroes.amber + amber };
+  events.push({ type: "heroGained", at, hero });
+  const gained = {
+    ...heroes,
+    owned: { ...heroes.owned, [hero]: { level: 1, stars: 0, experience: 0 } },
+  };
+  const slot = freeSlot(gained, hero);
+  return slot === null ? gained : { ...gained, [slot]: hero };
 }
 
-/** Les cellules qu'il faut réunir pour former ce héros (ou lui donner une étoile). */
 export function heroCellsNeeded(hero: HeroId): number {
   return HEROES.rarities[HEROES.heroes[hero].rarity].cells;
 }
 
-/** Des cellules d'un héros : chaque fois qu'il y en a assez, elles forment le héros. */
 export function addCells(
   heroes: Heroes,
   hero: HeroId,
@@ -186,13 +163,10 @@ export function addCells(
   context: { readonly at: number; readonly events: GameEvent[] },
 ): Heroes {
   const need = heroCellsNeeded(hero);
-  let cells = heroes.cells[hero] + count;
-  let current = heroes;
-  while (cells >= need) {
-    cells -= need;
-    current = gainHero(current, hero, context.at, context.events);
-  }
-  return { ...current, cells: { ...current.cells, [hero]: cells } };
+  const cells = heroes.cells[hero] + count;
+  const forms = heroes.owned[hero] === undefined && cells >= need;
+  const kept = { ...heroes, cells: { ...heroes.cells, [hero]: forms ? cells - need : cells } };
+  return forms ? gainHero(kept, hero, context.at, context.events) : kept;
 }
 
 /** Mettre un héros à une place (il quitte l'autre s'il y était), ou la vider. */

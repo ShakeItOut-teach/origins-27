@@ -132,6 +132,7 @@ function huntBack(state: PlayerState, hunt: Hunt): Step {
     losses: partySize(losses),
     cancelled: hunt.cancelled,
     ...huntBattle(hunt),
+    ...(hunt.leader === undefined ? {} : { leader: hunt.leader }),
   };
   if (!beast) return { state: home, events: [returned] };
   const data = BALANCE.events.leviathan;
@@ -378,7 +379,8 @@ function settleTurn(step: Step, at: number): Step {
     ...allied.events,
   ];
   const tracked = trackQuests(ensureIncoming(ensureQuests(allied.state, at), at), events);
-  return { state: trackReports(trackFights(tracked, events), events), events };
+  const fights = trackFights(tracked, events);
+  return { state: trackReports(fights.state, fights.events), events: fights.events };
 }
 
 /**

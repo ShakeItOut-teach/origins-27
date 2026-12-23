@@ -1,51 +1,72 @@
 import { HEROES } from "@o27/data";
-import type { HeroId } from "@o27/data";
-import type { Heroes, OrderErrorCode, OwnedHero, PlayerState, Step } from "./types";
+import { experienceOf, isFight } from "./experience";
+import type { FightEvent } from "./experience";
+import type { GameEvent, OwnedHero, PlayerState, Step } from "./types";
 
-export function levelUpCost(hero: HeroId, owned: OwnedHero): number | null {
-  if (owned.level >= HEROES.maxLevel) return null;
-  return HEROES.rarities[HEROES.heroes[hero].rarity].amberPerLevel * owned.level;
+export function experienceNeeded(level: number): number | null {
+  if (level >= HEROES.maxLevel) return null;
+  const { firstLevel, perLevel } = HEROES.experience;
+  return firstLevel + perLevel * (level - 1);
 }
 
-function levelUpPlan(
-  heroes: Heroes,
-  hero: HeroId,
-):
-  | { readonly error: "noHero" | "maxLevel" | "insufficient" }
-  | { readonly owned: OwnedHero; readonly amber: number } {
-  const owned = heroes.owned[hero];
-  if (owned === undefined) return { error: "noHero" };
-  const amber = levelUpCost(hero, owned);
-  if (amber === null) return { error: "maxLevel" };
-  return heroes.amber < amber ? { error: "insufficient" } : { owned, amber };
+export interface HeroProgress {
+  readonly level: number;
+  readonly maxLevel: number;
+  readonly experience: number;
+  readonly needed: number | null;
 }
 
-export function levelUpRefusal(
-  heroes: Heroes,
-  hero: HeroId,
-): "noHero" | "maxLevel" | "insufficient" | null {
-  const plan = levelUpPlan(heroes, hero);
-  return "error" in plan ? plan.error : null;
+export function heroProgress(owned: OwnedHero): HeroProgress {
+  const { level, experience } = owned;
+  return { level, maxLevel: HEROES.maxLevel, experience, needed: experienceNeeded(level) };
 }
 
-export function levelUpHero(
+export function withExperience(owned: OwnedHero, gained: number): OwnedHero {
+  let level = owned.level;
+  let experience = owned.experience + gained;
+  for (;;) {
+    const needed = experienceNeeded(level);
+    if (needed === null) return { ...owned, level, experience: 0 };
+    if (experience < needed) return { ...owned, level, experience };
+    experience -= needed;
+    level += 1;
+  }
+}
+
+function taught(
   state: PlayerState,
-  hero: HeroId,
-): Step | { readonly error: OrderErrorCode } {
-  const heroes = state.heroes;
-  const plan = levelUpPlan(heroes, hero);
-  if ("error" in plan) return { error: plan.error };
-  const { owned, amber } = plan;
-  const level = owned.level + 1;
+  event: FightEvent,
+): { readonly state: PlayerState; readonly events: readonly GameEvent[] } {
+  const untouched = { state, events: [event] };
+  const earned = experienceOf(event);
+  if (earned === null || earned.experience === 0) return untouched;
+  const { hero, experience } = earned;
+  const owned = state.heroes.owned[hero];
+  if (owned === undefined || owned.level >= HEROES.maxLevel) return untouched;
+  const grown = withExperience(owned, experience);
+  const told: GameEvent = { ...event, trained: { hero, experience, level: grown.level } };
+  const heroes = { ...state.heroes, owned: { ...state.heroes.owned, [hero]: grown } };
   return {
-    state: {
-      ...state,
-      heroes: {
-        ...heroes,
-        amber: heroes.amber - amber,
-        owned: { ...heroes.owned, [hero]: { ...owned, level } },
-      },
-    },
-    events: [{ type: "heroLeveled", at: state.now, hero, level, amber }],
+    state: { ...state, heroes },
+    events:
+      grown.level === owned.level
+        ? [told]
+        : [told, { type: "heroLeveled", at: event.at, hero, level: grown.level }],
   };
+}
+
+export function teachHeroes(state: PlayerState, events: readonly GameEvent[]): Step {
+  if (state.tier < HEROES.growTier || !events.some(isFight)) return { state, events };
+  let current = state;
+  const told: GameEvent[] = [];
+  for (const event of events) {
+    if (!isFight(event)) {
+      told.push(event);
+      continue;
+    }
+    const step = taught(current, event);
+    current = step.state;
+    told.push(...step.events);
+  }
+  return { state: current, events: told };
 }

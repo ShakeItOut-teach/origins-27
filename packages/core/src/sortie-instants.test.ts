@@ -51,7 +51,6 @@ interface Setup {
   readonly place: HeroSlot;
   readonly level: number;
   readonly stars: number;
-  readonly absorbed: number;
   readonly current: number;
   readonly nucleus: number;
   readonly pick: number;
@@ -62,7 +61,6 @@ const BASILOSAURUS: Setup = {
   place: "offense",
   level: 2,
   stars: 0,
-  absorbed: 0,
   current: 0,
   nucleus: 4,
   pick: 0,
@@ -105,7 +103,7 @@ const ALLY = human(9, Number(NEIGHBOURS[1]?.id.slice(2)), banner(0));
 const HOME = withCrowd(ALONE, { cards: [humanCard(FOE), humanCard(ALLY)] });
 
 function led(setup: Setup): PlayerState {
-  const { hero, place, level, stars, absorbed, current, nucleus } = setup;
+  const { hero, place, level, stars, current, nucleus } = setup;
   const slot = slotAccepts(HEROES.heroes[hero].role, place)
     ? place
     : place === "offense"
@@ -115,7 +113,7 @@ function led(setup: Setup): PlayerState {
     ...HOME,
     organelles: { ...HOME.organelles, nucleus },
     evolutions: { ...HOME.evolutions, current },
-    heroes: { ...HOME.heroes, owned: { [hero]: { level, stars, absorbed } }, [slot]: hero },
+    heroes: { ...HOME.heroes, owned: { [hero]: { level, stars, experience: 0 } }, [slot]: hero },
   };
 }
 
@@ -173,7 +171,6 @@ const setups = fc.record({
   place: fc.constantFrom(...HERO_SLOTS),
   level: fc.integer({ min: 1, max: HEROES.maxLevel }),
   stars: fc.integer({ min: 0, max: HEROES.maxStars }),
-  absorbed: fc.integer({ min: 0, max: 600 }),
   current: fc.integer({ min: 0, max: 20 }),
   nucleus: fc.integer({ min: 3, max: 20 }),
   pick: fc.integer({ min: 0, max: 200 }),

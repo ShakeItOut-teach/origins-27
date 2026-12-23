@@ -71,7 +71,9 @@ describe("les héros (ADR 0135)", () => {
     expect(rarity.common.heroPpm).toBe(10000);
     expect(rarity.mythic.cellsPercent).toBe(5);
     expect(rarity.legendary.cellsPercent).toBe(7);
-    expect(HEROES.devourPercent).toBe(25);
+    expect(HEROES.devourLevelDivisor).toBe(3);
+    expect(HEROES.experience).toMatchObject({ timesPve: 1, timesLeviathan: 2, timesHuman: 10 });
+    expect(HEROES.maxArmySharePercent).toBe(25);
     expect(HEROES.maxStars).toBe(5);
     expect(HEROES.guaranteedEvery).toBe(100);
     expect(HEROES.arrivalChests).toBe(10);
@@ -142,23 +144,25 @@ describe("les héros (ADR 0135)", () => {
       "heros-megalodon": { ...HEROES.heroes["heros-megalodon"], rarity: "legendary" },
     };
     expect(broken({ heroes: noMythic })).toBe(false);
-    const simulated = { ...HEROES.amber.simulated, raidWon: HEROES.amber.huntWon };
-    expect(broken({ amber: { ...HEROES.amber, simulated } })).toBe(false);
-    // Une espèce humaine rapporte plus qu'un organisme simulé (« plus sur les enemies PVP »).
-    const human = { ...HEROES.amber.human, killsPerAmber: HEROES.amber.simulated.killsPerAmber };
-    expect(broken({ amber: { ...HEROES.amber, human } })).toBe(false);
+    const { experience, chestRanks } = HEROES;
+    expect(broken({ experience: { ...experience, timesHuman: 2 } })).toBe(false);
+    expect(broken({ experience: { ...experience, timesLeviathan: 1 } })).toBe(false);
+    expect(broken({ devourLevelDivisor: HEROES.maxLevel })).toBe(false);
+    const poor = { ...chestRanks.exceptional, amber: chestRanks.precious.amber };
+    expect(broken({ chestRanks: { ...chestRanks, exceptional: poor } })).toBe(false);
+    const cheap = { ...rarities.mythic, amberPerStar: rarities.legendary.amberPerStar };
+    expect(broken({ rarities: { ...rarities, mythic: cheap } })).toBe(false);
     expect(HERO_RARITIES.map((one) => rarities[one].cells)).toEqual([10, 20, 40, 70, 100, 500]);
   });
 
-  it("ouverts avec leur écran (ADR 0139) : ouvrir et placer au palier 0, monter et dévorer avec les troupes", () => {
-    for (const type of ["openHeroChest", "assignHero", "levelUpHero", "devourHero"] as const) {
+  it("ouverts avec leur écran (ADR 0139) : ouvrir et placer au palier 0, étoiler et dévorer avec les troupes", () => {
+    for (const type of ["openHeroChest", "assignHero", "starUpHero", "devourHero"] as const) {
       expect(UNOPENED_ORDERS).not.toContain(type);
     }
     expect(tierOf("openHeroChest")).toBe(0);
     expect(tierOf("assignHero")).toBe(0);
-    // Le palier du contenu (ADR 0077, point 5) : monter et dévorer viennent avec les troupes.
     expect(HEROES.growTier).toBe(4);
-    expect(tierOf("levelUpHero")).toBe(HEROES.growTier);
+    expect(tierOf("starUpHero")).toBe(HEROES.growTier);
     expect(tierOf("devourHero")).toBe(HEROES.growTier);
   });
 
@@ -169,7 +173,9 @@ describe("les héros (ADR 0135)", () => {
     expect(ok({ type: "openHeroChest", count: 0 })).toBe(false);
     expect(ok({ type: "assignHero", slot: "offense", hero: null })).toBe(true);
     expect(ok({ type: "assignHero", slot: "both", hero: "heros-limule" })).toBe(false);
-    expect(ok({ type: "levelUpHero", hero: "heros-dragon" })).toBe(false);
+    expect(ok({ type: "starUpHero", hero: "heros-dragon" })).toBe(false);
+    expect(ok({ type: "starUpHero", hero: "heros-limule" })).toBe(true);
+    expect(ok({ type: "levelUpHero", hero: "heros-limule" })).toBe(false);
     expect(ok({ type: "devourHero", eater: "heros-limule", eaten: "heros-ammonite" })).toBe(true);
     expect(ok({ type: "devourHero", eater: "heros-limule" })).toBe(false);
   });

@@ -26,6 +26,13 @@ export interface Report {
    * déjoué, où la sonde est perdue sans rien voir.
    */
   readonly spy?: SpySeen;
+  readonly trained?: HeroTraining;
+}
+
+export interface HeroTraining {
+  readonly hero: HeroId;
+  readonly experience: number;
+  readonly level: number;
 }
 
 /**

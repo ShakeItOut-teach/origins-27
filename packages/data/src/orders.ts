@@ -186,9 +186,7 @@ export const OrderSchema = z.discriminatedUnion("type", [
     slot: z.enum(HERO_SLOTS),
     hero: z.enum(HERO_IDS).nullable(),
   }),
-  /** Faire monter un héros d'un niveau, en payant de l'ambre. */
-  z.strictObject({ type: z.literal("levelUpHero"), hero: z.enum(HERO_IDS) }),
-  /** Un héros en dévore un autre : il garde une part de sa force, l'autre disparaît. */
+  z.strictObject({ type: z.literal("starUpHero"), hero: z.enum(HERO_IDS) }),
   z.strictObject({
     type: z.literal("devourHero"),
     eater: z.enum(HERO_IDS),

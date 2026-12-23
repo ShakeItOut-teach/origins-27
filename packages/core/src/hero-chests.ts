@@ -152,10 +152,11 @@ function openOne(state: PlayerState, heroes: Heroes, events: GameEvent[]): Heroe
   const arrival = heroes.arrival > 0;
   const rank = rankFor(state.seed, heroes);
   const bonus = !arrival && heroes.bonus > 0;
-  const { essences, boosts } = HEROES.chestRanks[rank];
+  const { essences, boosts, amber } = HEROES.chestRanks[rank];
   const better = draw.whole && !draw.legendary && HEROES.heroes[draw.hero].rarity !== "common";
   const counted: Heroes = {
     ...heroes,
+    amber: heroes.amber + amber,
     chests: heroes.chests - 1,
     arrival: arrival ? heroes.arrival - 1 : 0,
     bonus: bonus ? heroes.bonus - 1 : heroes.bonus,
@@ -179,6 +180,7 @@ function openOne(state: PlayerState, heroes: Heroes, events: GameEvent[]): Heroe
     guaranteed: draw.guaranteed,
     rank,
     boosts,
+    amber,
     gathered: next.cells[draw.hero],
   });
   events.push(...after);

@@ -1,5 +1,5 @@
 // Ce que l'écran des héros lit du moteur (ADR 0139) : les chances d'un coffre, le garanti, les
-// cellules à réunir, le bonus à chaque place, le prix d'un niveau, la part gardée en dévorant.
+// cellules à réunir, le bonus à chaque place.
 // L'écran n'écrit aucune de ces formules (règle F-01) : il les demande ici.
 import { HEROES, HERO_IDS, HERO_RARITIES } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -8,18 +8,16 @@ import {
   chestsToGuaranteed,
   chestsToLegendary,
   createPlayer,
-  devourGain,
   heroCellsNeeded,
   heroPercent,
   heroPower,
   heroSlotBonus,
-  levelUpCost,
   newHeroes,
   openHeroChests,
 } from "./index";
 
 const T0 = 1_800_000_000_000;
-const OWN = { level: 1, stars: 0, absorbed: 0 };
+const OWN = { level: 1, stars: 0, experience: 0 };
 const MILLION = 1_000_000;
 
 describe("les chances d'un coffre ordinaire", () => {
@@ -79,10 +77,10 @@ describe("le garanti et les cellules", () => {
   });
 });
 
-describe("le bonus à une place, un niveau, dévorer", () => {
+describe("le bonus à une place", () => {
   it("le bonus d'une place est celui que le combat lit", () => {
     const state = createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 });
-    const owned = { "heros-limule": OWN, "heros-archelon": { level: 6, stars: 2, absorbed: 9 } };
+    const owned = { "heros-limule": OWN, "heros-archelon": { level: 6, stars: 2, experience: 9 } };
     const placed = {
       ...state,
       heroes: { ...newHeroes(), owned, offense: "heros-limule", defense: "heros-archelon" },
@@ -100,19 +98,5 @@ describe("le bonus à une place, un niveau, dévorer", () => {
     const swift = heroSlotBonus("heros-ichtyosaure", OWN, "defense");
     expect(swift.stat).toBe("travelTime");
     expect(swift.percent).toBeLessThan(0);
-  });
-
-  it("le prix d'un niveau grandit avec le niveau ; rien au plus haut", () => {
-    const cost = HEROES.rarities.common.amberPerLevel;
-    expect(levelUpCost("heros-limule", OWN)).toBe(cost);
-    expect(levelUpCost("heros-limule", { ...OWN, level: 3 })).toBe(cost * 3);
-    expect(levelUpCost("heros-limule", { ...OWN, level: HEROES.maxLevel })).toBeNull();
-  });
-
-  it("dévorer garde 25 % de la force du dévoré", () => {
-    const eaten = { level: 4, stars: 1, absorbed: 0 };
-    expect(devourGain("heros-limule", eaten)).toBe(
-      Math.trunc((heroPower("heros-limule", eaten) * 25) / 100),
-    );
   });
 });

@@ -78,9 +78,10 @@ export const frStories = {
   "legend.famine": "Famine\u00A0: des cellules filles mortes de faim",
   "legend.turnback": "Demi-tour\u00A0: aucun combat",
   "legend.chest": "Coffres de héros",
-  "legend.amber": "Ambre\u00A0: fait monter vos héros",
+  "legend.amber": "Ambre\u00A0: avec ses essences, donne une étoile à un héros",
   "legend.star": "Étoiles du héros",
-  "legend.heroCells": "Essences d’un héros\u00A0: réunies, sur ce qu’il faut pour le former",
+  "legend.heroCells":
+    "Essences d’un héros\u00A0: réunies, sur ce qu’il faut pour le former ou pour une étoile",
   "legend.levelUp": "Monter d’un niveau",
   "legend.devour": "Dévorer\u00A0: un héros garde une part de la force d’un autre",
   "legend.done": "Fait, ou pris",

@@ -1,17 +1,12 @@
-/**
- * Les ordres des héros (ADR 0135) : ouvrir des coffres, placer, faire monter, dévorer. Ouvrir et
- * placer s'ouvrent au palier 0, monter et dévorer au palier `HEROES.growTier`, celui de leur
- * contenu (table de déblocage, ADR 0077, 0139).
- */
 import { HEROES } from "@o27/data";
 import type { Order } from "@o27/data";
 import { openHeroChests } from "./hero-chests";
 import { devourHero } from "./hero-devour";
-import { levelUpHero } from "./hero-growth";
+import { starUpHero } from "./hero-stars";
 import { assignHero } from "./heroes";
 import type { OrderErrorCode, PlayerState, Step } from "./types";
 
-const HERO_ORDERS = ["openHeroChest", "assignHero", "levelUpHero", "devourHero"] as const;
+const HERO_ORDERS = ["openHeroChest", "assignHero", "starUpHero", "devourHero"] as const;
 
 export type HeroOrder = Extract<Order, { readonly type: (typeof HERO_ORDERS)[number] }>;
 
@@ -28,8 +23,8 @@ export function heroOrder(
       return openHeroChests(state, order.count);
     case "assignHero":
       return assignHero(state, order.slot, order.hero);
-    case "levelUpHero":
-      return state.tier < HEROES.growTier ? { error: "locked" } : levelUpHero(state, order.hero);
+    case "starUpHero":
+      return state.tier < HEROES.growTier ? { error: "locked" } : starUpHero(state, order.hero);
     case "devourHero":
       return state.tier < HEROES.growTier
         ? { error: "locked" }

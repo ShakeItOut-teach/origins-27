@@ -184,6 +184,7 @@ export function raidBack(
         cancelled: raid.cancelled,
         ...(raid.outcome?.battle === undefined ? {} : { battle: raid.outcome.battle }),
         ...(raid.versus === undefined ? {} : { versus: true as const }),
+        ...(raid.leader === undefined ? {} : { leader: raid.leader }),
       },
       ...(boosts > 0 ? [{ type: "boostGained" as const, at: raid.returnsAt, count: boosts }] : []),
     ],

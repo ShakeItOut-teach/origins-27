@@ -8,7 +8,7 @@ import { BALANCE, RETIRED_ORGANELLES } from "@o27/data";
 import { deserializeState, serializeState, summarizeAbsence } from "./index";
 import { SAVE_V27, SAVE_V27_RETIRED } from "./saves.fixture";
 import { levelCost, levelDuration, topLevel } from "./stats";
-import { withSingleSorties } from "./save-former.fixture";
+import { withExperience, withSingleSorties } from "./save-former.fixture";
 
 type Raw = Record<string, unknown> & {
   now: number;
@@ -28,7 +28,7 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
   it("une partie de la version 27 perd leurs niveaux, et retrouve ce qu'elle avait payé", () => {
     const before = raw();
     const state = deserializeState(SAVE_V27_RETIRED);
-    expect(state.version).toBe(35);
+    expect(state.version).toBe(36);
     expect(state.organelles.golgi).toBe(0);
     expect(state.organelles.lysosome).toBe(0);
     expect(state.presence?.organelles.golgi).toBe(0);
@@ -71,7 +71,8 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
     expect(rest(after)).toEqual(rest(before));
     // Les héros gagnent seulement les comptes des coffres de plus, en attente (version 32) et
     // ouverts (version 33), à zéro.
-    expect(after.heroes).toEqual({ ...(before.heroes as object), bonus: 0, bonusOpened: 0 });
+    const heroes = JSON.parse(withExperience(JSON.stringify(before.heroes))) as object;
+    expect(after.heroes).toEqual({ ...heroes, bonus: 0, bonusOpened: 0 });
     // Les évolutions gagnent seulement les trois recherches des héros, à zéro (version 32).
     expect(after.evolutions).toEqual({
       ...(before.evolutions as object),

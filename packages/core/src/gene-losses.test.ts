@@ -258,7 +258,7 @@ describe("tout réuni", () => {
     heroes: {
       ...player([]).heroes,
       owned: Object.fromEntries(
-        [offense, defense].map((id) => [id, { level: 1, stars: 0, absorbed: 0 }]),
+        [offense, defense].map((id) => [id, { level: 1, stars: 0, experience: 0 }]),
       ),
       offense,
       defense,

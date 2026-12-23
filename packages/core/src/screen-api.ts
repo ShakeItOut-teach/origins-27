@@ -7,8 +7,6 @@ export { losesWithout } from "./battle";
 export { eventInReach } from "./events";
 export { restingMs } from "./expeditions";
 export { reachableDeposits } from "./gather";
-export { devourRefusal } from "./hero-devour";
-export { levelUpRefusal } from "./hero-growth";
 export { plannedLosses } from "./hunt";
 export { richWaterSpots } from "./moves";
 export { leviathanRefusal } from "./leviathan";

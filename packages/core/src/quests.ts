@@ -111,6 +111,8 @@ type Idle =
   | "troopRankDone"
   | "heroChestOpened"
   | "heroGained"
+  | "heroDoubled"
+  | "heroStarred"
   | "heroLeveled"
   | "heroDevoured"
   | "heroChestsEarned";
@@ -126,6 +128,8 @@ function forQuests(event: GameEvent): event is QuestEvent {
     "troopRankDone",
     "heroChestOpened",
     "heroGained",
+    "heroDoubled",
+    "heroStarred",
     "heroLeveled",
     "heroDevoured",
     "heroChestsEarned",

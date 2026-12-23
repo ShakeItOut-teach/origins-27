@@ -327,13 +327,9 @@ export interface DuelResult {
   readonly battle: Battle | null;
 }
 
-/** Ce que les rapports, les quêtes et la Gazette retiennent d'événements arrivés hors d'un ordre. */
-function told(state: PlayerState, events: readonly GameEvent[]): PlayerState {
-  return trackReports(trackFights(trackQuests(state, events), events), events);
-}
-
 function joined(first: Step, state: PlayerState, events: readonly GameEvent[]): Step {
-  return { state: told(state, events), events: [...first.events, ...events] };
+  const { state: taught, events: told } = trackFights(trackQuests(state, events), events);
+  return { state: trackReports(taught, told), events: [...first.events, ...told] };
 }
 
 /**

@@ -440,7 +440,7 @@ describe("la sauvegarde", () => {
     delete old.zone;
     delete old.taken;
     const back = deserializeState(JSON.stringify(withSingleSorties(old)));
-    expect(back.version).toBe(35);
+    expect(back.version).toBe(36);
     expect(back.zone).toBe(0);
     expect(back.taken).toEqual({});
   });

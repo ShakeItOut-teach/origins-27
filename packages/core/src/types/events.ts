@@ -21,7 +21,7 @@ import type {
   TutorialId,
   TurnbackReason,
 } from "@o27/data";
-import type { Battle, SpySeen } from "./combat";
+import type { Battle, HeroTraining, SpySeen } from "./combat";
 
 export type GameEvent =
   /** Un coffre de héros ouvert (ADR 0135) : un héros entier (`cells` à 0) ou de ses cellules. */
@@ -38,15 +38,23 @@ export type GameEvent =
       readonly rank: ChestRank;
       /** Les accélérateurs que donne ce coffre. */
       readonly boosts: number;
+      readonly amber: number;
       /** Les cellules du héros qui restent réunies après ce coffre, comptées par le moteur. */
       readonly gathered: number;
     }
-  /** Un héros obtenu, ou une étoile de plus ; à cinq étoiles, le doublon devient de l'ambre. */
+  | { readonly type: "heroGained"; readonly at: number; readonly hero: HeroId }
   | {
-      readonly type: "heroGained";
+      readonly type: "heroDoubled";
+      readonly at: number;
+      readonly hero: HeroId;
+      readonly cells: number;
+    }
+  | {
+      readonly type: "heroStarred";
       readonly at: number;
       readonly hero: HeroId;
       readonly stars: number;
+      readonly cells: number;
       readonly amber: number;
     }
   | {
@@ -54,15 +62,14 @@ export type GameEvent =
       readonly at: number;
       readonly hero: HeroId;
       readonly level: number;
-      readonly amber: number;
     }
   | {
       readonly type: "heroDevoured";
       readonly at: number;
       readonly eater: HeroId;
       readonly eaten: HeroId;
-      /** Ce que le héros a gardé de la force du dévoré, en dixièmes de pour cent. */
-      readonly absorbed: number;
+      readonly levels: number;
+      readonly level: number;
     }
   /** Des coffres de héros gagnés : les tâches du jour (ADR 0135). */
   | { readonly type: "heroChestsEarned"; readonly at: number; readonly count: number }
@@ -169,6 +176,8 @@ export type GameEvent =
       readonly losses: number;
       readonly cancelled: boolean;
       readonly battle?: Battle;
+      readonly leader?: HeroId;
+      readonly trained?: HeroTraining;
     }
   | {
       readonly type: "chestOpened";
@@ -243,8 +252,9 @@ export type GameEvent =
       readonly boosts: number;
       readonly cancelled: boolean;
       readonly battle?: Battle;
-      /** Un duel contre une autre espèce humaine (ADR 0135 : il rapporte plus d'ambre). */
       readonly versus?: true;
+      readonly leader?: HeroId;
+      readonly trained?: HeroTraining;
     }
   /** Un rival a attaqué le joueur et a été repoussé. */
   | { readonly type: "migrated"; readonly at: number; readonly zone: number }
@@ -312,12 +322,14 @@ export type GameEvent =
       readonly proteins: number;
       readonly troopsLost: number;
       readonly battle: Battle;
+      readonly trained?: HeroTraining;
     }
   | {
       readonly type: "leviathanRepelled";
       readonly at: number;
       readonly event: string;
       readonly battle: Battle;
+      readonly trained?: HeroTraining;
     }
   | { readonly type: "boostGained"; readonly at: number; readonly count: number }
   /** La lignée du joueur a pris pied sur la terre ferme. */
@@ -385,8 +397,8 @@ export type GameEvent =
       /** Cellules filles perdues en défendant. */
       readonly troopsLost: number;
       readonly battle: Battle;
-      /** Repoussée face à une autre espèce humaine (ADR 0135 : elle rapporte plus d'ambre). */
       readonly versus?: true;
+      readonly trained?: HeroTraining;
     }
   /** Le rival annoncé n’est pas venu : son groupe a fait demi-tour, sans combat (ADR 0105). */
   | {
@@ -405,4 +417,6 @@ export type GameEvent =
       readonly proteins: number;
       readonly troopsLost: number;
       readonly battle: Battle;
+      readonly versus?: true;
+      readonly trained?: HeroTraining;
     };

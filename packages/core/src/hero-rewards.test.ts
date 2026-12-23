@@ -3,7 +3,6 @@ import type { OrganelleId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   advance,
-  amberOf,
   applyOrder,
   apexNeeds,
   createPlayer,
@@ -14,8 +13,7 @@ import {
   productionRate,
   serializeState,
 } from "./index";
-import type { Battle, BattleSide, GameEvent, PlayerState, Quest } from "./index";
-import { trackFights } from "./amber";
+import type { PlayerState, Quest } from "./index";
 import { SAVE_V26 } from "./saves.fixture";
 
 const T0 = 1_800_000_000_000;
@@ -189,95 +187,6 @@ describe("la ressource d'un coffre de tâche suit la production (ADR 0139)", () 
   });
 });
 
-function side(lost: number): BattleSide {
-  return {
-    troops: [{ troop: "hunter", count: lost * 2, each: 1, strong: false, lost }],
-    lines: [],
-    total: lost,
-    lossPercent: 50,
-  };
-}
-
-function battle(attackerLost: number, defenderLost: number): Battle {
-  return {
-    mine: "attacker",
-    attacker: side(attackerLost),
-    defender: side(defenderLost),
-    attackerWon: true,
-    kind: null,
-  };
-}
-
-describe("l'ambre se gagne au combat, plus contre un ennemi que contre une proie", () => {
-  const rules = HEROES.amber;
-  const hunt: GameEvent = {
-    type: "huntReturned",
-    at: T0,
-    prey: "h:1:1",
-    won: true,
-    gained: 0,
-    lost: 0,
-    losses: 0,
-    cancelled: false,
-  };
-  const raid: GameEvent = {
-    type: "raidReturned",
-    at: T0,
-    rival: "o:3",
-    won: true,
-    gained: { sugar: 0, bricks: 0, proteins: 0 },
-    lost: 0,
-    losses: 0,
-    boosts: 0,
-    cancelled: false,
-    battle: battle(1, 12),
-  };
-
-  it("une proie, une attaque gagnée, une attaque repoussée, les cellules tuées", () => {
-    expect(amberOf(hunt)).toBe(rules.huntWon);
-    expect(amberOf({ ...hunt, won: false })).toBe(0);
-    expect(amberOf({ ...hunt, cancelled: true })).toBe(0);
-    const simulated = rules.simulated;
-    expect(amberOf(raid)).toBe(simulated.raidWon + Math.floor(12 / simulated.killsPerAmber));
-    expect(amberOf({ ...raid, won: false })).toBe(0);
-    expect(amberOf(raid)).toBeGreaterThan(amberOf(hunt));
-    const repelled: GameEvent = {
-      type: "attackRepelled",
-      at: T0,
-      rival: "o:3",
-      troopsLost: 0,
-      battle: battle(10, 0),
-    };
-    expect(amberOf(repelled)).toBe(simulated.defenseWon + Math.floor(10 / simulated.killsPerAmber));
-  });
-
-  it("un adversaire humain rapporte plus qu'un organisme simulé, en attaque comme en défense", () => {
-    const human = rules.human;
-    const duel: GameEvent = { ...raid, versus: true };
-    expect(amberOf(duel)).toBe(human.raidWon + Math.floor(12 / human.killsPerAmber));
-    expect(amberOf(duel)).toBeGreaterThan(amberOf(raid));
-    expect(amberOf({ ...duel, won: false })).toBe(0);
-    const repelled: GameEvent = {
-      type: "attackRepelled",
-      at: T0,
-      rival: "o:3",
-      troopsLost: 0,
-      battle: battle(10, 0),
-    };
-    const byHuman = { ...repelled, versus: true } as GameEvent;
-    expect(amberOf(byHuman)).toBe(human.defenseWon + Math.floor(10 / human.killsPerAmber));
-    expect(amberOf(byHuman)).toBeGreaterThan(amberOf(repelled));
-  });
-
-  it("le bilan des combats ajoute l'ambre à la réserve des héros", () => {
-    const state = createPlayer(7, T0, T0, WORLD);
-    const after = trackFights(state, [hunt, raid]);
-    expect(after.heroes.amber).toBe(amberOf(hunt) + amberOf(raid));
-    expect(after.daily).toEqual(state.daily);
-    expect(trackFights(state, [])).toBe(state);
-  });
-});
-
 describe("l'Emballeur et l'Estomac retirés (ADR 0135)", () => {
   const rich = (): PlayerState => {
     const base = createPlayer(7, T0, T0, WORLD);
@@ -325,7 +234,7 @@ describe("l'Emballeur et l'Estomac retirés (ADR 0135)", () => {
 describe("une partie d'avant les héros (version 26)", () => {
   it("reçoit les dix coffres d'arrivée, sans rien perdre d'autre", () => {
     const state = deserializeState(SAVE_V26);
-    expect(state.version).toBe(35);
+    expect(state.version).toBe(36);
     expect(state.heroes.chests).toBe(HEROES.arrivalChests);
     expect(state.heroes.arrival).toBe(HEROES.arrivalChests);
     expect(state.heroes.owned).toEqual({});

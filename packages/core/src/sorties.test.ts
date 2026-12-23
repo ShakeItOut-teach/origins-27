@@ -46,7 +46,7 @@ const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 8 * DAY_MS + HOUR;
 const ATTACKER: HeroId = "heros-helicoprion";
 const OTHER: HeroId = "heros-coelacanthe";
-const OWNED = { level: 10, stars: 2, absorbed: 0 };
+const OWNED = { level: 10, stars: 2, experience: 0 };
 
 function player(more: Partial<PlayerState> = {}): PlayerState {
   const base = createPlayer(7, SEASON, NOW, { worldSeed: 27, slot: 4 });
@@ -227,7 +227,7 @@ describe("les instants d'une sortie", () => {
       evolutions: { ...evolutions, current: 1, pursuit: 1 },
       heroes: {
         ...heroes,
-        owned: { "heros-ichtyosaure": { level: 1, stars: 0, absorbed: 0 } },
+        owned: { "heros-ichtyosaure": { level: 1, stars: 0, experience: 0 } },
         offense: "heros-ichtyosaure",
       },
     });

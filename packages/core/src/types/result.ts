@@ -108,6 +108,11 @@ export type OrderErrorCode =
   | "wrongSlot"
   /** Un héros ne se dévore pas lui-même. */
   | "sameHero"
+  | "notWeaker"
+  | "heroAway"
+  | "tooSmallMeal"
+  | "maxStars"
+  | "noCells"
   | "noBoost"
   /** Ni chantier ni évolution en cours : rien à hâter. */
   | "nothingToBoost"

@@ -36,6 +36,7 @@ import {
   SAVE_V32,
   SAVE_V33,
 } from "./saves.fixture";
+import { withExperience } from "./save-former.fixture";
 import { compoundPercent } from "./stats";
 import { LATER_BUILDINGS } from "./save-organelles";
 
@@ -47,7 +48,7 @@ function rewritten(former: string, version: number): string {
   ).join(",");
   const rank = BALANCE.troopRanks.filter((entry) => entry.formerTier <= tier).length + 1;
   const ranked = save
-    .replace(`"version":${String(version)}`, '"version":35')
+    .replace(`"version":${String(version)}`, '"version":36')
     .replace(',"reports":', `,"troopRank":${String(rank)},"reports":`);
   const placed =
     version < 24 ? ranked.replace(/("receptor":\d+)\}/g, `$1,${added}}`) : housed(ranked);
@@ -57,7 +58,7 @@ function rewritten(former: string, version: number): string {
 }
 
 function housed(save: string): string {
-  return save.replaceAll('"symbiosome":0', '"symbiosome":1');
+  return withExperience(save.replaceAll('"symbiosome":0', '"symbiosome":1'));
 }
 
 function withSorties(save: string): string {
@@ -75,7 +76,7 @@ function withHeroResearch(save: string): string {
 function withoutBonus(save: string, version: number): string {
   return withHeroResearch(
     housed(withSorties(save))
-      .replace(`"version":${String(version)}`, '"version":35')
+      .replace(`"version":${String(version)}`, '"version":36')
       .replace(
         /"arrival":(\d+),"opened":(\d+),/,
         '"arrival":$1,"bonus":0,"opened":$2,"bonusOpened":0,',
@@ -85,14 +86,14 @@ function withoutBonus(save: string, version: number): string {
 
 function withBonusOpened(save: string): string {
   return housed(withSorties(save))
-    .replace('"version":32', '"version":35')
+    .replace('"version":32', '"version":36')
     .replace(/("opened":\d+,)("sinceGuaranteed")/, '$1"bonusOpened":0,$2');
 }
 
 describe("les sauvegardes figées se relisent toujours (B-20)", () => {
   it("une partie de la version 11 se relit sans case propre ni trajet, et rien d'autre ne change", () => {
     const state = deserializeState(SAVE_V11);
-    expect(state.version).toBe(35);
+    expect(state.version).toBe(36);
     expect(state.place).toBeNull();
     expect(state.move).toBeNull();
     const again = JSON.parse(serializeState(state)) as Record<string, unknown>;
@@ -142,7 +143,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
 
   it("une partie de la version 13 garde la case de l'attaquant dans son rapport (ADR 0063)", () => {
     const state = deserializeState(SAVE_V13);
-    expect(state.version).toBe(35);
+    expect(state.version).toBe(36);
     expect(state.reports[0]?.kind).toBe("defense");
     expect(state.reports[0]?.battle?.foeAt).toEqual({ x: -86, y: 89 });
     // Elle n'a reçu aucune récompense de tuto (la version 14 n'existait pas encore).
@@ -152,7 +153,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
 
   it("une partie de la version 14 garde ses tutos récompensés (ADR 0070)", () => {
     const state = deserializeState(SAVE_V14);
-    expect(state.version).toBe(35);
+    expect(state.version).toBe(36);
     expect(state.tutorialRewards).toEqual(["Harvest", "Build", "Chest"]);
     // Elle n'a choisi aucun pigment (la version 15 n'existait pas encore).
     expect(state.pigment).toBeNull();
@@ -181,7 +182,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
 
   it("une partie de la version 16 garde sa branche et ses troupes de branche (RJ-04)", () => {
     const state = deserializeState(SAVE_V16);
-    expect(state.version).toBe(35);
+    expect(state.version).toBe(36);
     // La perception n'existait pas encore : elle se relit sans choix.
     expect(state.paths).toEqual({
       breath: { path: "fermentation", at: 1800820800000 },
@@ -201,7 +202,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
 
   it("une partie de la version 17 garde ses deux branches et ses troupes de la perception (RJ-07)", () => {
     const state = deserializeState(SAVE_V17);
-    expect(state.version).toBe(35);
+    expect(state.version).toBe(36);
     expect(state.paths).toEqual({
       breath: { path: "fermentation", at: 1800820800000 },
       sense: { path: "ocellus", at: 1800822600000 },
@@ -217,7 +218,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
 
   it("une partie de la version 18 garde ses trois branches et ses troupes du corps (RJ-08)", () => {
     const state = deserializeState(SAVE_V18);
-    expect(state.version).toBe(35);
+    expect(state.version).toBe(36);
     expect(state.paths).toEqual({
       breath: { path: "fermentation", at: 1800820800000 },
       sense: { path: "ocellus", at: 1800822600000 },
@@ -234,7 +235,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
 
   it("une partie de la version 19 garde les ennemis déjà pillés (ADR 0080)", () => {
     const state = deserializeState(SAVE_V19);
-    expect(state.version).toBe(35);
+    expect(state.version).toBe(36);
     expect(state.beatenRivals).toEqual(["o:3", "o:7"]);
     expect(state.boosts).toBe(2);
     expect(serializeState(state)).toBe(rewritten(SAVE_V19, 19));
@@ -304,7 +305,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
 
   it("une partie de la version 24 garde ses quatre bâtiments (ADR 0104), et son attaque annoncée", () => {
     const state = deserializeState(SAVE_V24);
-    expect(state.version).toBe(35);
+    expect(state.version).toBe(36);
     expect(state.incoming).toEqual(deserializeState(SAVE_V23).incoming);
     expect(state.organelles).toMatchObject({
       plasmid: 3,
@@ -326,7 +327,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
 
   it("une partie de la version 25 garde la raison de son demi-tour (ADR 0105)", () => {
     const state = deserializeState(SAVE_V25);
-    expect(state.version).toBe(35);
+    expect(state.version).toBe(36);
     expect(state.reports[0]).toEqual({
       at: 1800826200000,
       kind: "turnback",
@@ -361,13 +362,13 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
 
   it("une partie de la version 26 garde son rang de cellules filles et sa recherche (lot 3)", () => {
     const state = deserializeState(SAVE_V26);
-    expect(state.version).toBe(35);
+    expect(state.version).toBe(36);
     expect(state.troopRank).toBe(3);
     expect(state.rankResearch).toEqual({ rank: 4, endsAt: 1800860400000 });
     expect(serializeState(state)).toBe(
       withHeroResearch(
         housed(withSorties(SAVE_V26))
-          .replace('"version":26', '"version":35')
+          .replace('"version":26', '"version":36')
           .replace(',"reports":', `,"heroes":${JSON.stringify(newHeroes())},"reports":`),
       ),
     );
@@ -382,7 +383,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
 
   it("une partie de la version 27 garde ses héros, et se réécrit à l'identique (règle B-20)", () => {
     const state = deserializeState(SAVE_V27);
-    expect(state.version).toBe(35);
+    expect(state.version).toBe(36);
     expect(state.heroes).toMatchObject({
       amber: 140,
       chests: 7,
@@ -391,14 +392,14 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
       offense: "heros-coelacanthe",
       defense: "heros-limule",
     });
-    expect(state.heroes.owned["heros-limule"]).toEqual({ level: 3, stars: 1, absorbed: 0 });
+    expect(state.heroes.owned["heros-limule"]).toEqual({ level: 3, stars: 1, experience: 0 });
     expect(state.heroes.cells["heros-tiktaalik"]).toBe(9);
     expect(serializeState(state)).toBe(withoutBonus(SAVE_V27, 27));
   });
 
   it("une partie de la version 28 se relit sans rien perdre, sans coffre de plus en attente", () => {
     const state = deserializeState(SAVE_V28);
-    expect(state.version).toBe(35);
+    expect(state.version).toBe(36);
     expect(state.organelles).toMatchObject({ golgi: 0, lysosome: 0, plasmid: 3 });
     expect(state.construction).toMatchObject({ organelle: "plasmid", toLevel: 4 });
     expect(state.heroes.bonus).toBe(0);
@@ -407,7 +408,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
 
   it("une partie de la version 32 garde ses récits et ses héros, sans coffre de plus encore ouvert", () => {
     const state = deserializeState(SAVE_V32);
-    expect(state.version).toBe(35);
+    expect(state.version).toBe(36);
     expect(state.reports[0]?.spy).toMatchObject({ level: 9, defense: 31 });
     expect(state.reports[1]).toMatchObject({ kind: "spy", won: false });
     expect(state.reports[1]?.spy).toBeUndefined();
@@ -440,10 +441,10 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
 
   it("une partie de la version 33 garde ses coffres de plus ouverts, et ne gagne que la liste de ses sorties", () => {
     const state = deserializeState(SAVE_V33);
-    expect(state.version).toBe(35);
+    expect(state.version).toBe(36);
     expect(state.heroes).toMatchObject({ opened: 6, bonus: 1, bonusOpened: 1 });
     expect(serializeState(state)).toBe(
-      housed(withSorties(SAVE_V33)).replace('"version":33', '"version":35'),
+      housed(withSorties(SAVE_V33)).replace('"version":33', '"version":36'),
     );
     // Dès la version 33, un compte absent, abîmé ou plus grand que les coffres ouverts est refusé.
     for (const broken of [
@@ -583,7 +584,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
       '"mutations":["dormancy"]',
     );
     const state = deserializeState(old);
-    expect(state.version).toBe(35);
+    expect(state.version).toBe(36);
     expect(serializeState(state)).toBe(rewritten(old, 20));
     const parts = [
       evolutionPercent(state, "upkeep"),

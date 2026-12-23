@@ -12,8 +12,8 @@ const NOW = 1_800_000_000_000;
 const RAID = BALANCE.rivals.raid.strikeAttackPercent;
 
 const HEROES: PlayerState["heroes"]["owned"] = {
-  "heros-limule": { level: 4, stars: 1, absorbed: 0 },
-  "heros-archelon": { level: 4, stars: 1, absorbed: 0 },
+  "heros-limule": { level: 4, stars: 1, experience: 0 },
+  "heros-archelon": { level: 4, stars: 1, experience: 0 },
 };
 
 function player(nucleus: number, placed: Partial<PlayerState["heroes"]> = {}): PlayerState {

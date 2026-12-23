@@ -30,7 +30,7 @@ import { firstSortie } from "./sorties";
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
 const T0 = SEASON + DAY_MS + HOUR;
-const OWNED = { level: 3, stars: 1, absorbed: 0 };
+const OWNED = { level: 3, stars: 1, experience: 0 };
 
 /** Un joueur du palier 5, avec sa Paroi au niveau 2, des Chasseuses et un héros défensif. */
 function defender(hunters: number, hero: boolean): PlayerState {
@@ -333,7 +333,7 @@ function guardedBy(level: number, stars: number, rampart: number): PlayerState {
     evolutions: { ...base.evolutions, rampart },
     heroes: {
       ...base.heroes,
-      owned: { "heros-archelon": { level, stars, absorbed: 0 } },
+      owned: { "heros-archelon": { level, stars, experience: 0 } },
       defense: "heros-archelon",
     },
   };
@@ -341,8 +341,8 @@ function guardedBy(level: number, stars: number, rampart: number): PlayerState {
 
 describe("l'apport du héros dans le rapport suit les héros de la refonte (ADR 0145, ADR 0146)", () => {
   it("il compte la recherche qui renforce sa place, la Ténacité", () => {
-    const plain = fought(guardedBy(5, 0, 0)).defender.hero;
-    const searched = guardedBy(5, 0, 3);
+    const plain = fought(guardedBy(20, 5, 0)).defender.hero;
+    const searched = guardedBy(20, 5, 3);
     const strong = fought(searched).defender.hero;
     expect(plain?.hero).toBe("heros-archelon");
     expect(strong?.percent).toBeGreaterThan(plain?.percent ?? Infinity);
@@ -350,7 +350,7 @@ describe("l'apport du héros dans le rapport suit les héros de la refonte (ADR 
   });
 
   it("il ne dépasse jamais le plafond de 25 % de l'armée, recherche comprise", () => {
-    const state = guardedBy(HEROES.maxLevel, HEROES.maxStars, 5);
+    const state = guardedBy(20 * HEROES.maxLevel, HEROES.maxStars, 5);
     const percent = fought(state).defender.hero?.percent ?? 0;
     // Sans plafond, le héros donnerait plus : c'est bien le plafond qui borne le rapport.
     expect(heroPercent(state, "defense")).toBeGreaterThan(percent);

@@ -78,7 +78,8 @@ export const enTutorials = {
   "tuto.Chest.know": "New quests every day. Chests wait in the Stock.",
   "tuto.HeroGrowth.title": "Growing a hero",
   "tuto.HeroGrowth.goal": "Open your heroes’ team.",
-  "tuto.HeroGrowth.know": "Amber from battles levels a hero up. A hero can also devour another.",
+  "tuto.HeroGrowth.know":
+    "A hero levels up on its own by fighting. Its stars are paid with essences and amber.",
   "tuto.AutoHarvest.title": "Harvesting without thinking",
   "tuto.AutoHarvest.goal": "Turn on auto-harvest.",
   "tuto.AutoHarvest.know": "Your harvests leave again on their own while energy and room last.",

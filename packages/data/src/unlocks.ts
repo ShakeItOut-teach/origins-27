@@ -67,8 +67,7 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
       "claimQuest",
       "openReward",
       "setAutoHarvest",
-      // Monter et dévorer, avec l'ambre des combats (`HEROES.growTier`, ADR 0135, 0139).
-      "levelUpHero",
+      "starUpHero",
       "devourHero",
     ],
   },

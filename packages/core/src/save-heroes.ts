@@ -7,9 +7,19 @@
  * le même texte.
  */
 import { HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
-import type { HeroId } from "@o27/data";
+import type { HeroId, HeroRarity } from "@o27/data";
 import { newHeroes } from "./heroes";
 import type { Heroes, OwnedHero, PlayerState } from "./types";
+
+const FORMER_LEVEL_STRENGTH: Readonly<Record<HeroRarity, number>> = {
+  common: 6,
+  uncommon: 8,
+  rare: 10,
+  epic: 12,
+  legendary: 14,
+  mythic: 18,
+};
+const FORMER_AMBER_PER_STRENGTH = 2;
 
 function isCount(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
@@ -29,7 +39,7 @@ export function writeHeroes(state: PlayerState): { heroes: Heroes } {
   for (const hero of HERO_IDS) {
     const entry = heroes.owned[hero];
     if (entry !== undefined)
-      owned[hero] = { level: entry.level, stars: entry.stars, absorbed: entry.absorbed };
+      owned[hero] = { level: entry.level, stars: entry.stars, experience: entry.experience };
   }
   return {
     heroes: {
@@ -57,17 +67,46 @@ function readHero(value: unknown): HeroId {
 
 function readOwnedHero(value: unknown): OwnedHero {
   if (!isRecord(value)) return invalid();
-  const { level, stars, absorbed } = value;
+  const { level, stars, experience } = value;
   if (!isCount(level) || level < 1 || level > HEROES.maxLevel) return invalid();
-  if (!isCount(stars) || stars > HEROES.maxStars || !isCount(absorbed)) return invalid();
-  return { level, stars, absorbed };
+  if (!isCount(stars) || stars > HEROES.maxStars || !isCount(experience)) return invalid();
+  return { level, stars, experience };
 }
 
-function readOwned(value: unknown): Partial<Record<HeroId, OwnedHero>> {
+type OwnedHeroes = Partial<Record<HeroId, OwnedHero>>;
+
+function readFormerHero(
+  hero: HeroId,
+  value: unknown,
+): { readonly entry: OwnedHero; readonly amber: number } {
+  if (!isRecord(value) || !isCount(value.absorbed)) return invalid();
+  const { level, stars } = readOwnedHero({ ...value, experience: 0 });
+  const perLevel = FORMER_LEVEL_STRENGTH[HEROES.heroes[hero].rarity];
+  const levels = Math.min(HEROES.maxLevel - level, Math.ceil(value.absorbed / perLevel));
+  const left = Math.max(0, value.absorbed - levels * perLevel);
+  return {
+    entry: { level: level + levels, stars, experience: 0 },
+    amber: left * FORMER_AMBER_PER_STRENGTH,
+  };
+}
+
+function readOwned(
+  value: unknown,
+  version: number,
+): { readonly owned: OwnedHeroes; readonly amber: number } {
   if (!isRecord(value)) return invalid();
-  const owned: Partial<Record<HeroId, OwnedHero>> = {};
-  for (const [key, entry] of Object.entries(value)) owned[readHero(key)] = readOwnedHero(entry);
-  return owned;
+  const owned: OwnedHeroes = {};
+  let amber = 0;
+  for (const [key, raw] of Object.entries(value)) {
+    const hero = readHero(key);
+    if (version >= 36) owned[hero] = readOwnedHero(raw);
+    else {
+      const former = readFormerHero(hero, raw);
+      owned[hero] = former.entry;
+      amber += former.amber;
+    }
+  }
+  return { owned, amber };
 }
 
 function readSlot(value: unknown, owned: Partial<Record<HeroId, OwnedHero>>): HeroId | null {
@@ -102,12 +141,14 @@ export function readHeroes(raw: Readonly<Record<string, unknown>>): { heroes: He
   if (typeof version !== "number" || version < 27) return { heroes: newHeroes() };
   const value = raw.heroes;
   if (!isRecord(value)) return invalid();
-  const owned = readOwned(value.owned);
+  const { owned, amber } = readOwned(value.owned, version);
+  const counts = readCounts(value, version);
   const [offense = null, defense = null] = HERO_SLOTS.map((slot) => readSlot(value[slot], owned));
   if (offense !== null && offense === defense) invalid();
   return {
     heroes: {
-      ...readCounts(value, version),
+      ...counts,
+      amber: counts.amber + amber,
       cells: readCells(value.cells),
       owned,
       offense,

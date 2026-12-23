@@ -4,10 +4,10 @@
  * Depuis la version 31, un espionnage est un rapport, et un espionnage réussi dit ce que la sonde
  * a vu (ADR 0146). Une forme inattendue est refusée (règle B-20).
  */
-import { REPORT_KINDS, TURNBACK_REASONS } from "@o27/data";
+import { HERO_IDS, REPORT_KINDS, TURNBACK_REASONS } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
 import { readSpySeen, writeSpySeen } from "./save-spy";
-import type { Report } from "./types";
+import type { HeroTraining, Report } from "./types";
 
 /** Un lieu, une proie, un rival ou un événement : ce que peut nommer un rapport ou une sortie. */
 export const PLACE_ID =
@@ -35,6 +35,7 @@ export function writeReports(reports: readonly Report[]): readonly Record<string
     ...(report.reason === undefined ? {} : { reason: report.reason }),
     ...(report.battle === undefined ? {} : { battle: writeBattle(report.battle) }),
     ...(report.spy === undefined ? {} : { spy: writeSpySeen(report.spy) }),
+    ...writeTraining(report.trained),
   }));
 }
 
@@ -56,6 +57,23 @@ function withSpy(report: Report, raw: unknown): Report {
   return raw === undefined ? report : { ...report, spy: readSpySeen(raw) };
 }
 
+function writeTraining(trained: HeroTraining | undefined): { trained?: HeroTraining } {
+  if (trained === undefined) return {};
+  const { hero, experience, level } = trained;
+  return { trained: { hero, experience, level } };
+}
+
+function withTraining(report: Report, raw: unknown): Report {
+  if (raw === undefined) return report;
+  if (!isRecord(raw)) throw new TypeError("sauvegarde invalide : rapport");
+  const hero = HERO_IDS.find((id) => id === raw.hero);
+  const { experience, level } = raw;
+  if (hero === undefined || !isCount(experience) || !isCount(level) || level < 1) {
+    throw new TypeError("sauvegarde invalide : rapport");
+  }
+  return { ...report, trained: { hero, experience, level } };
+}
+
 function readReport(entry: unknown): Report {
   if (!isRecord(entry)) throw new TypeError("sauvegarde invalide : rapport");
   const kind = REPORT_KINDS.find((id) => id === entry.kind);
@@ -74,10 +92,11 @@ function readReport(entry: unknown): Report {
   ) {
     throw new TypeError("sauvegarde invalide : rapport");
   }
-  const report = withSpy(
+  const told = withSpy(
     withReason({ at, kind, won, who, sugar, bricks, proteins, lost, troops }, entry.reason),
     entry.spy,
   );
+  const report = withTraining(told, entry.trained);
   return entry.battle === undefined ? report : { ...report, battle: readBattle(entry.battle) };
 }
 

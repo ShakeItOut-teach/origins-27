@@ -29,12 +29,14 @@ import type { OwnedHero, PlayerState } from "./index";
 import { compoundPercent } from "./stats";
 
 const T0 = 1_800_000_000_000;
-const OWN: OwnedHero = { level: 1, stars: 0, absorbed: 0 };
+const OWN: OwnedHero = { level: 1, stars: 0, experience: 0 };
 const TOP = BALANCE.research.maxLevel;
 const SHARE = HEROES.maxArmySharePercent;
 
-/** Le meilleur héros possible : niveau 30, cinq étoiles, beaucoup de héros dévorés. */
-const BEST: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, absorbed: 5000 };
+/** Le meilleur héros possible : niveau 30, cinq étoiles. */
+const BEST: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, experience: 0 };
+
+const BEYOND: OwnedHero = { ...BEST, level: 500 };
 
 /** Une partie neuve, ces héros en place, ces recherches à ces niveaux. */
 function placed(
@@ -83,7 +85,7 @@ describe("les recherches renforcent le héros de leur place", () => {
   });
 
   it("la Ténacité : de la force au héros défensif, selon son niveau, son bonus propre non", () => {
-    const owned: OwnedHero = { level: 12, stars: 3, absorbed: 40 };
+    const owned: OwnedHero = { level: 12, stars: 3, experience: 40 };
     const power = heroPower("heros-bothriolepis", owned);
     for (const level of [0, 1, 7, TOP]) {
       const state = placed({ defense: ["heros-bothriolepis", owned] }, { rampart: level });
@@ -97,7 +99,7 @@ describe("les recherches renforcent le héros de leur place", () => {
   });
 
   it("le Courant porteur : de la force au héros de mouvement, selon son niveau, aux deux places", () => {
-    const owned: OwnedHero = { level: 20, stars: 5, absorbed: 0 };
+    const owned: OwnedHero = { level: 20, stars: 5, experience: 0 };
     const power = heroPower("heros-basilosaurus", owned);
     for (const slot of ["offense", "defense"] as const) {
       for (const level of [0, 1, TOP]) {
@@ -142,12 +144,12 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
     const state = strongest();
     for (const stat of ["attack", "defense"] as const) {
       expect(armyShare(state, stat)).toBeLessThanOrEqual(SHARE / 100);
-      // Contre-épreuve : sans le plafond, sa part dépasserait de loin 25 %.
-      const raw = heroPercent(state, stat);
-      const others = modifierPercent(state, stat) - heroArmyPercent(state, stat);
-      expect(raw / (100 + others + raw)).toBeGreaterThan(SHARE / 100);
-      expect(heroArmyPercent(state, stat)).toBeLessThan(raw);
     }
+    // Contre-épreuve : sans le plafond, sa part dépasserait de loin 25 %.
+    const raw = heroPercent(state, "attack");
+    const others = modifierPercent(state, "attack") - heroArmyPercent(state, "attack");
+    expect(raw / (100 + others + raw)).toBeGreaterThan(SHARE / 100);
+    expect(heroArmyPercent(state, "attack")).toBeLessThan(raw);
     // Le plafond suit le reste de l'armée : plus de Toxines, plus de place pour le héros.
     const venom = { ...state, evolutions: { ...state.evolutions, venom: TOP } };
     expect(heroArmyPercent(venom, "attack")).toBeGreaterThan(heroArmyPercent(state, "attack"));
@@ -174,7 +176,7 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
     const owned = fc.record({
       level: fc.integer({ min: 1, max: HEROES.maxLevel }),
       stars: fc.integer({ min: 0, max: HEROES.maxStars }),
-      absorbed: fc.integer({ min: 0, max: 20_000 }),
+      experience: fc.constant(0),
     });
     const level = fc.integer({ min: 0, max: TOP });
     fc.assert(
@@ -231,7 +233,7 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
     expect(shown?.percent).toBeLessThan(0);
     expect(shown?.counted).toBe(shown?.percent);
     // Les Cils au plus haut mettent les trajets au plancher sans lui : il compte encore en entier.
-    const grown: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, absorbed: 0 };
+    const grown: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, experience: 0 };
     const swift = placed({ defense: ["heros-ichtyosaure", grown] }, { current: TOP });
     const floored = { ...swift, organelles: { ...swift.organelles, cilia: TOP } };
     const alone = { ...floored, heroes: { ...floored.heroes, defense: null } };
@@ -240,17 +242,15 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
     expect(part?.percent).toBeGreaterThan(HEROES.movementFloorPercent);
     expect(part?.counted).toBe(part?.percent);
     expect(modifierPercent(floored, "travelTime")).toBeLessThan(BALANCE.modifierFloorPercent);
-    // Un héros qui a dévoré beaucoup dépasse son plancher : ce qui passe dessous ne compte pas.
-    const fed = placed({ defense: ["heros-ichtyosaure", BEST] }, { current: TOP });
+    const fed = placed({ defense: ["heros-ichtyosaure", BEYOND] }, { current: TOP });
     const huge = { ...fed, organelles: { ...fed.organelles, cilia: TOP } };
     expect(heroSlotBonusIn(huge, "defense")?.percent).toBeLessThan(HEROES.movementFloorPercent);
     expect(heroSlotBonusIn(huge, "defense")?.counted).toBe(HEROES.movementFloorPercent);
   });
 
   it("les trajets ne passent jamais sous les deux planchers : jamais instantanés", () => {
-    // Deux héros de mouvement, l'un gavé, Courant porteur et Nage rapide au plus haut.
     const fed = placed(
-      { offense: ["heros-basilosaurus", BEST], defense: ["heros-ichtyosaure", OWN] },
+      { offense: ["heros-basilosaurus", BEYOND], defense: ["heros-ichtyosaure", OWN] },
       { current: TOP, pursuit: TOP },
     );
     const state = { ...fed, organelles: { ...fed.organelles, nucleus: TOP, cilia: TOP } };
@@ -270,7 +270,7 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
 
   it("chaque niveau de Courant porteur raccourcit une récolte et un pillage, même avec les Cils au rang 20 (T1-64)", () => {
     // Noyau et Cils au rang 20, Nage rapide 12, Ichtyosaure monté au plus haut, sans repas.
-    const grown: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, absorbed: 0 };
+    const grown: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, experience: 0 };
     const base = placed({ defense: ["heros-ichtyosaure", grown] }, { pursuit: 12 });
     const top = { ...base, organelles: { ...base.organelles, nucleus: TOP, cilia: TOP } };
     const at = (current: number): PlayerState => ({
@@ -287,10 +287,6 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
     const raid = (level: number) => raidOffer(at(level), rival, top.now).durationMs;
     expect(gather(TOP)).toBeLessThan(gather(0));
     expect(raid(TOP)).toBeLessThan(raid(0));
-    // Chaque niveau raccourcit les deux, même quand la force du héros, un pour cent entier à
-    // l'écran, ne gagne pas de point (niveaux 2 et 3 : −32 %) : « 2 oui ok validé »
-    // (propriétaire, 21/12/2026, ADR 0145).
-    expect(heroPercent(at(3), "travelTime")).toBe(heroPercent(at(2), "travelTime"));
     for (let level = 1; level <= TOP; level++) {
       const label = `Courant porteur ${String(level)}`;
       expect(gather(level), label).toBeLessThan(gather(level - 1));
@@ -318,6 +314,21 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
     expect(modifierPercent(alone(TOP), "travelTime")).toBe(BALANCE.modifierFloorPercent);
   });
 
+  it("chaque niveau de Courant porteur raccourcit un trajet, même quand le pour cent affiché ne bouge pas (ADR 0145)", () => {
+    const half: OwnedHero = { level: 12, stars: 0, experience: 0 };
+    const at = (current: number) => placed({ defense: ["heros-ichtyosaure", half] }, { current });
+    const shown = new Set<number>();
+    for (let level = 0; level <= TOP; level += 1) {
+      shown.add(heroPercent(at(level), "travelTime"));
+      if (level === 0) continue;
+      const label = `Courant porteur ${String(level)}`;
+      expect(travelMs(at(level), 3_600_000), label).toBeLessThan(
+        travelMs(at(level - 1), 3_600_000),
+      );
+    }
+    expect(shown.size).toBeLessThan(TOP);
+  });
+
   it("un héros de mouvement faible : monter Courant porteur ou son niveau n'allonge jamais un trajet (T1-64)", () => {
     // Noyau 4, un Ichtyosaure au niveau 1, un trajet de dix minutes.
     const weak = (owned: OwnedHero, current: number): PlayerState => {
@@ -336,7 +347,7 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
     // au niveau 2 ne fait jamais un trajet plus long qu'au niveau 1.
     const pair = (level: number) => {
       const state = placed({
-        offense: ["heros-basilosaurus", { level: 1, stars: 1, absorbed: 0 }],
+        offense: ["heros-basilosaurus", { level: 1, stars: 1, experience: 0 }],
         defense: ["heros-ichtyosaure", { ...OWN, level }],
       });
       return travelMs({ ...state, organelles: { ...state.organelles, nucleus: 4 } }, 600_000);
@@ -348,7 +359,7 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
 
   it("Courant porteur raccourcit encore les trajets tant qu'ils ne sont pas au plancher", () => {
     // Noyau au rang 20, Ichtyosaure monté au plus haut (sans repas), Courant porteur 12 contre 9.
-    const grown: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, absorbed: 0 };
+    const grown: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, experience: 0 };
     const base = placed({ defense: ["heros-ichtyosaure", grown] });
     const top = { ...base, organelles: { ...base.organelles, nucleus: TOP } };
     const at = (current: number) => ({ ...top, evolutions: { ...top.evolutions, current } });

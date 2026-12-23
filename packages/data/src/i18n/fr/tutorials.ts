@@ -81,7 +81,7 @@ export const frTutorials = {
   "tuto.HeroGrowth.title": "Faire grandir un héros",
   "tuto.HeroGrowth.goal": "Ouvrez l’équipe de vos héros.",
   "tuto.HeroGrowth.know":
-    "L’ambre des combats fait monter un héros. Un héros peut aussi en dévorer un autre.",
+    "Un héros monte seul de niveau en combattant. Ses étoiles se paient en essences et en ambre.",
   "tuto.AutoHarvest.title": "Récolter sans y penser",
   "tuto.AutoHarvest.goal": "Activez la récolte automatique.",
   "tuto.AutoHarvest.know": "Vos récoltes repartent seules tant qu’il reste énergie et place.",

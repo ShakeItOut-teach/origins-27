@@ -31,5 +31,20 @@ export function withSingleSorties(save: Raw): Raw {
 }
 
 export function formerSave(text: string, version: number): string {
-  return JSON.stringify({ ...withSingleSorties(JSON.parse(text) as Raw), version });
+  return JSON.stringify({ ...withSingleSorties(JSON.parse(text) as Raw), version }).replaceAll(
+    '"experience":0',
+    '"absorbed":0',
+  );
+}
+
+const COMMON_LEVEL_STRENGTH = 6;
+
+export function withExperience(former: string): string {
+  return former.replace(
+    /"level":(\d+),"stars":(\d+),"absorbed":(\d+)/g,
+    (_match, level: string, stars: string, absorbed: string) => {
+      const grown = Number(level) + Math.ceil(Number(absorbed) / COMMON_LEVEL_STRENGTH);
+      return `"level":${String(grown)},"stars":${stars},"experience":0`;
+    },
+  );
 }
