@@ -5,7 +5,6 @@ import type { HeroId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import type { Fact } from "./facts";
 import {
-  amberMissingFact,
   bonusChestFact,
   cellsRange,
   chancesHeadFacts,
@@ -15,7 +14,6 @@ import {
   chestsLabel,
   collectionFact,
   collectionLegend,
-  devourFact,
   guaranteedFacts,
   homeLegend,
   homeNotes,
@@ -27,6 +25,7 @@ import {
   summaryFacts,
   uniqueFact,
 } from "./heroFacts";
+import { amberMissingFact, devourFact } from "./heroGrowthFacts";
 import { revealsOf, summaryOf } from "./heroReveal";
 import { capsuleFact, revealFacts } from "./revealFacts";
 import type { Reveal } from "./heroReveal";

@@ -23,9 +23,10 @@ import {
   SEASON_DAYS,
 } from "@o27/data";
 import type { HeroId, HeroRole, HeroSlot, TextKey } from "@o27/data";
-import { factIcons, legendOf, levelOf, line, percent, signed } from "./facts";
+import { factIcons, legendOf, levelOf, line, signed } from "./facts";
 import type { Fact, FactIcon, FactLine, LegendEntry, LegendWords } from "./facts";
 import type { ChestLoot } from "./chestLoot";
+import { amberMissingFact, devourFact } from "./heroGrowthFacts";
 import type { RevealSummary } from "./heroReveal";
 import { awayFact } from "./heroAway";
 import {
@@ -33,7 +34,6 @@ import {
   chancePercent,
   collectionCount,
   collectionShelves,
-  heroName,
   preyFor,
   rarityName,
   slotFits,
@@ -124,28 +124,6 @@ export function uniqueBonusFact(lang: Lang, hero: HeroId): Fact {
 export function uniqueFact(lang: Lang, hero: HeroId): Fact {
   const bonus = uniqueBonusFact(lang, hero);
   return { ...bonus, parts: [{ icon: line("unique") }, ...bonus.parts] };
-}
-
-/** Ce qui manque d'ambre pour le niveau suivant (en corail), et ce niveau. */
-export function amberMissingFact(lang: Lang, missing: number, level: number): Fact {
-  return {
-    label: fillText(t(lang, "hero.amberMissing"), { n: formatCount(missing, lang), level }),
-    parts: [
-      { icon: line("amber"), text: signed(lang, -missing) },
-      { icon: line("levelUp"), level },
-    ],
-  };
-}
-
-/** Dévorer : la part de la force du dévoré que ce héros garde. */
-export function devourFact(lang: Lang, hero: HeroId): Fact {
-  return {
-    label: fillText(t(lang, "hero.devourNote"), {
-      name: heroName(lang, hero),
-      n: HEROES.devourPercent,
-    }),
-    parts: [{ text: percent(lang, HEROES.devourPercent) }],
-  };
 }
 
 /** D'où sort un héros pas encore trouvé : entier, ou par lot de cellules, ses chances par coffre. */
