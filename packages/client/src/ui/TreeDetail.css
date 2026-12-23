@@ -25,6 +25,7 @@
   position: static;
   max-height: none;
   overflow: visible;
+  background: none;
 }
 
 .tree-detail p {

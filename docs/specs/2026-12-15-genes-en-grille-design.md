@@ -8,12 +8,14 @@ plus de gènes.
 
 ## 1. Ce que le joueur vit
 
-1. **Au palier 2**, une fenêtre montre la première ligne de la grille : quatre gènes, un par
-   famille. Le joueur en touche deux. Le premier touché commence son premier trait, le second son
-   second trait. Il peut les croiser avant de valider.
-   La fenêtre se ferme comme toutes les autres (croix, Échap, voile ; G-17) : fermée, elle ne
-   revient pas pendant la visite, et le joueur retrouve le même choix dans Évoluer › Gènes, où le
-   tutoriel et la pastille de l'onglet le mènent.
+1. **Au palier 2**, une fenêtre annonce que les gènes sont ouverts, avec un bouton qui mène à la
+   rubrique Gènes (ADR 0162, qui remplace la première version de ce point : le choix s'y faisait).
+   Elle se ferme comme toutes les autres (croix, Échap, voile ; G-17) ; fermée, elle ne revient pas
+   pendant la visite, et le tutoriel et la pastille de Plus mènent le joueur à la rubrique.
+   Dans la rubrique, la page dit de choisir deux gènes, que ce choix décide de l'APEX, sans dire
+   lequel, et qu'il est définitif. Chaque gène de la ligne montre son effet, en icône et en chiffre.
+   Le joueur en touche deux : le premier touché commence son premier trait, le second son second
+   trait. Il peut les croiser avant de valider.
 2. Il touche « Prendre ces deux gènes ». Une confirmation dit : « Choix définitif : les deux
    autres gènes de cette ligne ne pourront plus être pris. » et le prix. Il confirme ou revient.
 3. Les deux gènes sont à lui. Les deux autres de la ligne passent au gris, en pointillé, avec le
@@ -112,6 +114,7 @@ l'ADR 0112 ; les mesures avant et après dans le journal d'équilibrage du 15/12
 - L'événement `genesChosen` porte la ligne et les deux gènes ; le compteur `mutationsChosen`
   compte toujours les gènes pris.
 - Les gestes `geneGrid` (la grille ouverte), `geneRowConfirm` (la confirmation montrée) et
-  `geneTraitsSwap` (les traits croisés) se comptent.
+  `geneTraitsSwap` (les traits croisés) se comptent ; `genesOpen` (l'annonce montrée) et
+  `genesOpenGo` (la page ouverte depuis elle) aussi (ADR 0162).
 - La part des espèces par gène (QV-18, `mutationShares`) se lit toujours au serveur : elle dit
   quels gènes sont pris à chaque ligne.

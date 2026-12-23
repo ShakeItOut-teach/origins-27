@@ -55,7 +55,6 @@ export const COMFORT_GESTURES = [
   "tutoSkipAll",
   // QV-16 : un calque de la carte allumé ou éteint.
   "mapFilter",
-  // QV-18 : la part des espèces qui ont choisi une mutation, lue sous le choix.
   "mutationShare",
   // QV-20 : le jeu ouvert en touchant une notification sur le téléphone.
   "notifyOpen",

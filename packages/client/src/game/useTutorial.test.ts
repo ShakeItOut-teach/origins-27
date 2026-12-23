@@ -33,7 +33,7 @@ const input: TutorialInput = {
   here: { tab: "cell", rubric: null },
   tabs: { tier: 0, inAlliance: false },
   free: true,
-  choosing: false,
+  announcing: false,
 };
 
 function seen(saved: string | null): TutorialView | null {

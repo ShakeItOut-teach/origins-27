@@ -7,6 +7,12 @@
   justify-items: center;
   gap: var(--space-2);
   width: 100%;
+  position: sticky;
+  bottom: calc(var(--tabs-room, 0px) + var(--dock-room, 0px));
+  z-index: var(--layer-tree-detail);
+  padding: var(--space-2) 0;
+  border-top: var(--line);
+  background: var(--panel);
   text-align: center;
 }
 
@@ -28,22 +34,11 @@
   font-size: var(--font-size-3);
 }
 
+.gene-take-line,
 .gene-take-buttons {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  gap: var(--space-3);
-}
-
-/*
- * Dans la rubrique Gènes : collé en bas de l'écran, au-dessus des onglets, comme la fiche d'une
- * évolution (ADR 0085) ; la grille reste entière au-dessus.
- */
-.gene-take.is-docked {
-  position: sticky;
-  bottom: calc(var(--tabs-room, 0px) + var(--dock-room, 0px));
-  z-index: var(--layer-tree-detail);
-  padding: var(--space-2) 0;
-  border-top: var(--line);
-  background: var(--panel);
+  gap: var(--space-1) var(--space-4);
 }

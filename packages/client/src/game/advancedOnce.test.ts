@@ -7,7 +7,7 @@ const FREE: AdvancedScreen = {
   pathDone: true,
   news: false,
   sheet: false,
-  choosing: false,
+  announcing: false,
   tutorial: false,
 };
 
@@ -33,8 +33,8 @@ describe("« Aller plus loin » ne se pose jamais sur une autre fenêtre (G-18)"
     expect(advancedMayOpen({ ...FREE, pathDone: false })).toBe(false);
   });
 
-  it("attend que se ferme « Choisissez ce qu'elle devient » (la capture du gardien)", () => {
-    expect(advancedMayOpen({ ...FREE, choosing: true })).toBe(false);
+  it("attend que se ferme l'annonce des gènes", () => {
+    expect(advancedMayOpen({ ...FREE, announcing: true })).toBe(false);
   });
 
   it("attend aussi une fiche, une fenêtre, une carte du retour ou un tuto en cours", () => {

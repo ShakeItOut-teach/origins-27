@@ -250,10 +250,10 @@ describe("les mots de la grille", () => {
     expect(label("thrift")).toBe("Économe, ligne fermée.");
   });
 
-  it("le gène montré : celui qu'on a touché, sinon un gène à prendre, sinon un gène pris", () => {
+  it("le gène montré : celui qu'on a touché ; rien tant qu'une ligne attend ; sinon un gène pris", () => {
     const open = geneGrid(player(), []);
     expect(shownGene(open, "thrift")?.id).toBe("thrift");
-    expect(shownGene(open, null)?.look).toBe("open");
+    expect(shownGene(open, null)).toBeNull();
     const done = geneGrid(player({ tier: 4, mutations: ["swiftCilia", "thickWall"] }), []);
     expect(shownGene(done, null)?.id).toBe("swiftCilia");
   });

@@ -31,6 +31,10 @@ export function hidesTarget(pop: Box, target: Box & { readonly inRail: boolean }
   return overlaps(pop, target) && !target.inRail;
 }
 
+export function hidesReading(pop: Box, reading: Box | null): boolean {
+  return reading !== null && overlaps(pop, reading);
+}
+
 /** Ce que les repères savent de l'un d'eux pour décider : son nom, et sa marque de réveil. */
 export interface RailWake {
   readonly id: string;

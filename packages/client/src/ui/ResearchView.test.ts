@@ -41,6 +41,7 @@ function page(part: ResearchPart, state: PlayerState, families = false): string 
       lang: "fr",
       part,
       families,
+      community: null,
       onOrder: () => undefined,
       onOpenStore: () => undefined,
     }),
@@ -123,15 +124,13 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
     expectFolded(html, "companion.text");
   });
 
-  it("gènes avec les familles : la règle des familles derrière le « ? »", () => {
-    const html = page("genes", player(2), true);
-    expectFolded(html, "research.genes.families");
-    expect(copies(html, "research.genes.text")).toBe(0);
-  });
-
-  it("gènes avant les familles : la mutation derrière le « ? »", () => {
-    const html = page("genes", player(2), false);
-    expectFolded(html, "research.genes.text");
-    expect(copies(html, "research.genes.families")).toBe(0);
+  it("gènes : un seul « ? », celui de la légende, qui porte aussi la règle (G-60)", () => {
+    for (const families of [true, false]) {
+      const html = page("genes", player(2), families);
+      expect(html.match(/data-testid="legend-open"/g)).toHaveLength(1);
+      expect(html).not.toContain('data-testid="help-fold"');
+      expect(copies(html, "research.genes.families")).toBe(0);
+      expect(copies(html, "research.genes.text")).toBe(0);
+    }
   });
 });

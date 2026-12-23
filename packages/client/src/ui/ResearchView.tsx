@@ -1,6 +1,7 @@
 import type { PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { useId, useState } from "react";
+import type { ShareSource } from "../game/geneShares";
 import { helpOnVisit, researchHelp, toggleHelp } from "../game/research";
 import type { OpenHelp, ResearchPart } from "../game/research";
 import { translate } from "../game/text";
@@ -22,6 +23,7 @@ interface Props {
   readonly part: ResearchPart;
   /** Les familles de gènes ne se montrent qu'à leur palier. */
   readonly families: boolean;
+  readonly community: ShareSource | null;
   readonly onOrder: (order: Order) => void;
   readonly onOpenStore: () => void;
 }
@@ -32,7 +34,8 @@ interface Props {
  * pouvoirs), les gènes et le compagnon : une rubrique à la fois, choisie dans la rangée des
  * rubriques de l'onglet (ADR 0062).
  */
-export function ResearchView({ state, lang, part, families, onOrder, onOpenStore }: Props) {
+export function ResearchView(props: Props) {
+  const { state, lang, part, families, community, onOrder, onOpenStore } = props;
   const t = (key: TextKey): string => translate(lang, key);
   // L'aide repliée de la rubrique se referme quand on change de rubrique : l'état est remis à
   // jour pendant le rendu, sans attendre un effet (`helpOnVisit`).
@@ -41,23 +44,25 @@ export function ResearchView({ state, lang, part, families, onOrder, onOpenStore
   if (shownHelp !== helpOpen) setHelpOpen(shownHelp);
   const helpId = useId();
   const help = researchHelp(part, state, families);
+  const said =
+    help === null ? null : { text: tutorialText(t(help.text), t), gesture: help.gesture };
 
   return (
     <section className="research" data-testid="research-view">
       <div className="research-body" data-testid={`research-${part}`}>
-        {part !== "cell" && (
+        {part !== "cell" && part !== "genes" && (
           <div className="research-head">
             <PageHead title={t(`research.title.${part}`)} />
-            {help !== null && (
+            {said !== null && (
               <HelpFold
                 lang={lang}
-                text={tutorialText(t(help.text), t)}
+                text={said.text}
                 open={shownHelp === part}
                 onToggle={() => {
                   setHelpOpen(toggleHelp(shownHelp, part));
                 }}
                 id={helpId}
-                gesture={help.gesture}
+                gesture={said.gesture}
               />
             )}
           </div>
@@ -69,9 +74,7 @@ export function ResearchView({ state, lang, part, families, onOrder, onOpenStore
             onOrder={onOrder}
             onOpenStore={onOpenStore}
             title={t("research.title.cell")}
-            help={
-              help === null ? null : { text: tutorialText(t(help.text), t), gesture: help.gesture }
-            }
+            help={said}
           />
         )}
         {part === "troops" && (
@@ -86,8 +89,16 @@ export function ResearchView({ state, lang, part, families, onOrder, onOpenStore
             <RankResearch state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
           </>
         )}
-        {part === "genes" && (
-          <GenesPanel state={state} lang={lang} families={families} onOrder={onOrder} />
+        {part === "genes" && said !== null && (
+          <GenesPanel
+            state={state}
+            lang={lang}
+            families={families}
+            community={community}
+            title={t("research.title.genes")}
+            help={said}
+            onOrder={onOrder}
+          />
         )}
         {part === "companion" && <CompanionPanel state={state} lang={lang} onOrder={onOrder} />}
       </div>

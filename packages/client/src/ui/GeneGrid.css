@@ -125,7 +125,21 @@
 
 .gene-grid-name span {
   position: relative;
-  background: var(--panel);
+}
+
+.gene-grid-effect {
+  position: relative;
+  justify-content: center;
+  gap: 2px;
+  margin-top: var(--space-1);
+  color: var(--ink);
+  font-size: var(--font-size-2);
+  white-space: nowrap;
+}
+
+li[data-trait] .gene-grid-name span,
+li[data-trait] .gene-grid-effect {
+  background: var(--night);
 }
 
 /* Le mot sous le nom : le trait d'un gène pris ou touché, ou « Écarté ». */
@@ -136,7 +150,7 @@
   border: var(--line);
   border-color: currentColor;
   border-radius: var(--radius);
-  background: var(--panel);
+  background: var(--night);
   font-size: var(--font-size-1);
   line-height: 1.35;
 }
@@ -210,7 +224,7 @@
 }
 
 .gene-grid-trait.is-gap {
-  stroke: var(--panel);
+  stroke: var(--night);
   stroke-width: 1;
 }
 

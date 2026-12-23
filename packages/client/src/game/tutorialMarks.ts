@@ -27,12 +27,9 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   cellTab: id("tab-cell"),
   // Le lien du refus « Il vous manque : Plasmide 1 », qui ouvre la fiche de l'organite (ADR 0104).
   missingOrganelle: `button${startsWith("need-")}`,
-  // Un gène de la première ligne pas encore touché, dans la fenêtre ou dans la grille : un second
-  // toucher le reprendrait (ADR 0112).
-  mutation: `button.mutation:not(.is-picked)${startsWith("mutation-")}, button.gene-grid-cell.look-open`,
+  mutation: `button.gene-grid-cell.look-open${startsWith("gene-")}`,
   mutationTake: id("mutation-take"),
   mutationConfirm: id("mutation-confirm"),
-  // La fenêtre fermée, le chemin de la grille des gènes : sa porte, dans Plus (ADR 0138).
   genesRubric: id("rubric-genes"),
   // Les évolutions et les gènes ont leur porte dans Plus (ADR 0138).
   evolveTab: id("tab-more"),

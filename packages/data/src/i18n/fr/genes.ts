@@ -5,6 +5,12 @@
  * un paramètre (règle B-24).
  */
 export const frGenes = {
+  "genes.open.title": "Gènes débloqués",
+  "genes.open.text": "Leur page vous attend dans Plus.",
+  "genes.open.go": "Voir les gènes",
+  "genes.intro.pick": "Choisissez {n} gènes.",
+  "genes.intro.pickOne": "Choisissez un gène.",
+  "genes.intro.why": "Ce choix décide de votre mutation future, votre APEX. Il est définitif.",
   "genes.take": "Prendre ces {n} gènes",
   "genes.takeOne": "Prendre ce gène",
   "genes.pickMore": "Touchez encore {n} gènes.",
@@ -36,6 +42,8 @@ export const frGenes = {
   "genes.apex.title": "Votre APEX",
   "genes.apex.text": "Vos gènes sont tous choisis. Voici la lignée qui sortira des eaux.",
   "gesture.geneGrid": "Grille des gènes ouverte",
+  "gesture.genesOpen": "Gènes : annonce montrée",
+  "gesture.genesOpenGo": "Gènes : page ouverte depuis l’annonce",
   "gesture.geneRowConfirm": "Gènes : choix définitif montré",
   "gesture.geneTraitsSwap": "Gènes : traits croisés",
 } as const;

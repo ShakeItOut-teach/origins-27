@@ -19,15 +19,14 @@ export interface AdvancedScreen {
   readonly news: boolean;
   /** Une fenêtre ou une fiche de l'App : un organite, le compte, l'aide, un coffre, un combat… */
   readonly sheet: boolean;
-  /** La fenêtre des premiers gènes, « Choisissez ce qu'elle devient ». */
-  readonly choosing: boolean;
+  readonly announcing: boolean;
   /** Un tuto en cours. */
   readonly tutorial: boolean;
 }
 
 /** Vrai quand rien de ce que l'App connaît n'occupe l'écran et que le chemin est au bout. */
 export function advancedMayOpen(screen: AdvancedScreen): boolean {
-  return screen.pathDone && !screen.news && !screen.sheet && !screen.choosing && !screen.tutorial;
+  return screen.pathDone && !screen.news && !screen.sheet && !screen.announcing && !screen.tutorial;
 }
 
 /** Le stockage tel que la fenêtre s'en sert. */

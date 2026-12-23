@@ -2,6 +2,12 @@ import type { frGenes } from "../fr/genes";
 
 /** English texts: the gene grid (ADR 0112). */
 export const enGenes = {
+  "genes.open.title": "Genes unlocked",
+  "genes.open.text": "Their page is waiting for you in More.",
+  "genes.open.go": "See the genes",
+  "genes.intro.pick": "Choose {n} genes.",
+  "genes.intro.pickOne": "Choose one gene.",
+  "genes.intro.why": "This choice decides your future mutation, your APEX. It is final.",
   "genes.take": "Take these {n} genes",
   "genes.takeOne": "Take this gene",
   "genes.pickMore": "Tap {n} more genes.",
@@ -33,6 +39,8 @@ export const enGenes = {
   "genes.apex.title": "Your APEX",
   "genes.apex.text": "Your genes are all chosen. This is the lineage that will leave the water.",
   "gesture.geneGrid": "Gene grid opened",
+  "gesture.genesOpen": "Genes: announcement shown",
+  "gesture.genesOpenGo": "Genes: page opened from the announcement",
   "gesture.geneRowConfirm": "Genes: final choice shown",
   "gesture.geneTraitsSwap": "Genes: strands crossed",
 } as const satisfies Record<keyof typeof frGenes, string>;

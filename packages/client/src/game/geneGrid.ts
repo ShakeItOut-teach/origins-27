@@ -177,10 +177,6 @@ export function geneRowReady(state: PlayerState): boolean {
   return offer !== null && offer.blocked === null && rowAffordable(state, offer);
 }
 
-/**
- * La fenêtre de la première ligne (au palier du choix) : elle remplace la mutation offerte du
- * tutoriel. Elle ne s'ouvre que quand le prix se paie : le joueur n'y reste jamais coincé.
- */
 export function firstRowChoice(state: PlayerState, visible: boolean): boolean {
   const offer = geneRowOffer(state);
   return visible && offer?.row === 1 && offer.blocked === null && rowAffordable(state, offer);
@@ -245,16 +241,12 @@ export function cellLabel(cell: GeneCell, lang: Lang): string {
   });
 }
 
-/** Le gène montré en détail : celui qu'on a touché, sinon le premier de la ligne ouverte. */
 export function shownGene(grid: readonly GeneRow[], touched: string | null): GeneCell | null {
   const cells = grid.flatMap((row) => row.cells);
-  return (
-    cells.find((cell) => cell.id === touched) ??
-    cells.find((cell) => cell.look === "open" || cell.look === "picked") ??
-    cells.find((cell) => cell.look === "owned") ??
-    cells[0] ??
-    null
-  );
+  const found = cells.find((cell) => cell.id === touched);
+  if (found !== undefined) return found;
+  if (cells.some((cell) => cell.look === "open" || cell.look === "picked")) return null;
+  return cells.find((cell) => cell.look === "owned") ?? cells[0] ?? null;
 }
 
 /** Ce qu'attend chaque ligne fermée de la grille, par numéro de ligne. */

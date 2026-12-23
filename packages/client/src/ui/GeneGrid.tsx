@@ -1,12 +1,15 @@
 import { GENE_FAMILIES } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { Fragment } from "react";
+import type { ReactNode } from "react";
+import { geneEffectFact, showsEffect } from "../game/geneFacts";
 import { BAND_HEIGHT, cellLabel, segmentLine, traitWord } from "../game/geneGrid";
 import type { GeneCell, GeneRow, TraitSegment } from "../game/geneGrid";
 import { SCREEN_GLYPHS } from "../game/glyphs";
 import { GENE_GLYPHS } from "../game/glyphsGenes";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { FactView } from "./FactView";
 import { Glyph } from "./Glyph";
 import "./GeneGrid.css";
 
@@ -18,8 +21,8 @@ interface Props {
   readonly families: boolean;
   /** Ce qu'attend une ligne fermée, écrit une fois sous la première qui le porte (`rowNotes`). */
   readonly opens: Readonly<Record<number, string>>;
-  /** Le gène montré en détail sous la grille. */
   readonly shown: string | null;
+  readonly under: { readonly row: number; readonly detail: ReactNode } | null;
   readonly lang: Lang;
   readonly onTouch: (cell: GeneCell) => void;
 }
@@ -32,7 +35,8 @@ interface Props {
  * (le cadenas gravé, pointillé, et la phrase qui dit quand la ligne s'ouvre). Entre les lignes, les deux traits : le premier en filet plein, le second en double
  * filet ; vers un gène touché, en pointillé.
  */
-export function GeneGrid({ grid, bands, families, opens, shown, lang, onTouch }: Props) {
+export function GeneGrid(props: Props) {
+  const { grid, bands, families, opens, shown, under, lang, onTouch } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const traced = grid.some((row) => row.cells.some((cell) => cell.trait !== null));
   return (
@@ -75,6 +79,7 @@ export function GeneGrid({ grid, bands, families, opens, shown, lang, onTouch }:
               </p>
             )}
           </section>
+          {under?.row === row.row && under.detail}
           {bands[index] !== undefined && <TraitBand segments={bands[index]} />}
         </Fragment>
       ))}
@@ -107,13 +112,15 @@ function GeneMedallion(props: {
   if (cell.trait !== null) word = traitWord(cell.trait, lang);
   else if (cell.look === "discarded") word = translate(lang, "genes.discarded");
   const on = cell.look === "owned" || cell.look === "picked";
+  const effect = showsEffect(cell) ? geneEffectFact(lang, cell.id) : null;
+  const label = cellLabel(cell, lang);
   return (
     <button
       type="button"
       className={`gene-grid-cell look-${cell.look}${shown ? " is-shown" : ""}`}
       aria-pressed={cell.look === "picked"}
       aria-current={shown ? "true" : undefined}
-      aria-label={cellLabel(cell, lang)}
+      aria-label={effect === null ? label : `${label} ${effect.label}`}
       data-testid={`gene-${cell.id}`}
       data-look={cell.look}
       onClick={() => {
@@ -131,6 +138,9 @@ function GeneMedallion(props: {
       <span className="gene-grid-name">
         <span>{translate(lang, `mutation.${cell.id}.name`)}</span>
       </span>
+      {effect !== null && (
+        <FactView fact={effect} className="gene-grid-effect" testId={`gene-effect-${cell.id}`} />
+      )}
       {word !== null && <span className="gene-grid-word">{word}</span>}
     </button>
   );

@@ -59,7 +59,7 @@ export const frComfort = {
   "map.layer.rivals": "Rivaux",
   "map.layer.deposits": "Gisements",
   "gesture.mutationShare": "Part des espèces par mutation lue",
-  "mutation.share": "{n} % des espèces l’ont choisie cette saison",
+  "mutation.share": "{n} % des espèces l’ont choisi cette saison",
   "gesture.notifyOpen": "Jeu ouvert depuis une notification",
   "menu.notify": "Notifications",
   "notify.text": "Le téléphone vous prévient, même quand le jeu est fermé. Choisissez quoi :",

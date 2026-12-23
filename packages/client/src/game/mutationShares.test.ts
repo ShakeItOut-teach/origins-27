@@ -32,8 +32,8 @@ describe("les parts lues", () => {
     expect(await fetchShares(() => Promise.reject(new Error("réseau")))).toEqual({});
   });
 
-  it("la phrase sous la mutation, en français et en anglais", () => {
-    expect(shareText(38, "fr")).toBe("38 % des espèces l’ont choisie cette saison");
+  it("la phrase sous le gène, en français et en anglais", () => {
+    expect(shareText(38, "fr")).toBe("38 % des espèces l’ont choisi cette saison");
     expect(shareText(38, "en")).toBe("38% of species chose it this season");
   });
 });

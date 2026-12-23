@@ -26,8 +26,6 @@ interface Props {
   readonly onPicks: (picks: readonly MutationId[]) => void;
   /** Prendre les gènes touchés, pour toujours. */
   readonly onTake: (picks: readonly MutationId[]) => void;
-  /** Collé en bas de l'écran, au-dessus des onglets : le bouton se voit sans défiler (ADR 0085). */
-  readonly docked?: boolean;
 }
 
 /**
@@ -37,8 +35,7 @@ interface Props {
  * Plasmide (ADR 0104), le prix.
  */
 export function GeneRowTake(props: Props) {
-  const { state, lang, offer, picks, onPicks, onTake, docked = false } = props;
-  const frame = docked ? "gene-take is-docked" : "gene-take";
+  const { state, lang, offer, picks, onPicks, onTake } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const [sure, setSure] = useState(false);
   const left = offer.take - picks.length;
@@ -49,7 +46,7 @@ export function GeneRowTake(props: Props) {
 
   if (sure && ready) {
     return (
-      <div className={`${frame} is-sure`} data-testid="genes-sure">
+      <div className="gene-take is-sure" data-testid="genes-sure">
         <p className="gene-take-title">{t("genes.confirm.title")}</p>
         <p>{fillText(t("genes.confirm.text"), { n: formatCount(discardedCount(offer), lang) })}</p>
         {price}
@@ -82,30 +79,32 @@ export function GeneRowTake(props: Props) {
 
   const more = pickMoreText(left, lang);
   return (
-    <div className={frame} data-testid="genes-take">
-      {picks.length > 1 && (
-        <button
-          type="button"
-          className="button button-small button-quiet"
-          data-testid="genes-swap"
-          onClick={() => {
-            noteGesture("geneTraitsSwap");
-            onPicks(swapPicks(picks));
-          }}
-        >
-          {t("genes.swap")}
-        </button>
-      )}
+    <div className="gene-take" data-testid="genes-take">
       {offer.blocked === "needsOrganelle" && (
         <MissingBuildings lang={lang} missing={offer.missing} />
       )}
-      {more !== null && (
-        <p className="gene-take-more" data-testid="genes-pick-more">
-          {more}
-        </p>
-      )}
       <MissingHint state={state} cost={offer.price} lang={lang} brief />
-      {price}
+      <div className="gene-take-line">
+        {picks.length > 1 && (
+          <button
+            type="button"
+            className="button button-small button-quiet"
+            data-testid="genes-swap"
+            onClick={() => {
+              noteGesture("geneTraitsSwap");
+              onPicks(swapPicks(picks));
+            }}
+          >
+            {t("genes.swap")}
+          </button>
+        )}
+        {more !== null && (
+          <p className="gene-take-more" data-testid="genes-pick-more">
+            {more}
+          </p>
+        )}
+        {price}
+      </div>
       <button
         type="button"
         className="button"

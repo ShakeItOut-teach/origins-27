@@ -244,7 +244,11 @@ export function shownSteps(
   return next !== null && now !== 0 ? { now, next } : { now: next ?? now, next: null };
 }
 
-function effectLine(lang: Lang, stat: StatId, steps: { now: number; next: number | null }): string {
+export function effectLine(
+  lang: Lang,
+  stat: StatId,
+  steps: { now: number; next: number | null },
+): string {
   const name = translate(lang, STAT_NAME_KEYS[stat]);
   const { now, next } = shownSteps(steps.now, steps.next);
   if (next === null) {
