@@ -324,6 +324,8 @@ Le 23/12/2026, avant la mise en ligne. **Tout est un choix de Claude**, sans rè
   écrivait une demi-milliseconde, et la partie ne se relisait plus. Le départ arrondit vers le bas ;
   la relecture répare `arrivesAt` et `resolveAt` dans les parties déjà écrites, en version 33 comme
   en 34, et dans ces deux champs seulement.
+- **Une sortie se relit dans l'ordre où elle s'écrit** (B-20) : une partie relue puis réécrite donne le
+  même texte, pour tous les départs, avec chaque héros (`sortie-instants.test.ts`).
 - **Un événement n'a qu'un identifiant** (B-01). « Une seule sortie par cible » se contournait en
   écrivant autrement le numéro d'un même Léviathan. L'identifiant reçu doit être celui du moteur.
 - **Un héros parti n'enlève que ce qu'il emmène.** Une récolte et un renfort gardent son bonus de

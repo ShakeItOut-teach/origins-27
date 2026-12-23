@@ -79,6 +79,7 @@ export const frCut = {
   "cut.icon.guard": "Sa garde",
   "cut.icon.out": "À l’aller",
   "cut.icon.back": "Le retour",
+  "cut.icon.clash": "Le choc",
   "cut.icon.rest": "Au repos",
   "cut.icon.harvest": "À récolter",
   "cut.fore.voice": "{v} · {m}",

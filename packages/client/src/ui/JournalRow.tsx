@@ -3,21 +3,18 @@ import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { foeOf } from "../game/journal";
 import { reportAgo, reportGains, reportHead, turnbackFact } from "../game/reportFacts";
-import { hasBattle } from "../game/reportText";
-import type { BattleReport } from "../game/reportText";
+import { isFight } from "../game/reportText";
 import { spyFacts } from "../game/spyText";
-import { storyFoe } from "../game/story";
+import { battleFoe } from "../game/battleFoe";
 import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
+import { FoeFace } from "./FoeFace";
 import { GoMark } from "./GoMark";
-import { SideMark } from "./SideMark";
-import { StoryFoeFace } from "./StoryFoeFace";
 import "./WaitBadge.css";
 
 export interface RowActions {
-  /** Ouvre le récit d'un combat (ADR 0144). */
-  readonly onRead: (report: BattleReport) => void;
+  readonly onRead: (report: Report) => void;
   /** Ne garder que les rapports avec ce rival (QV-05). */
   readonly onFoe?: (foe: string) => void;
 }
@@ -43,12 +40,6 @@ export function ReportGains({ report, lang }: { readonly report: Report; readonl
   );
 }
 
-/**
- * Un rapport, sur une ligne (ADR 0144), en icônes et en chiffres (ADR 0146, G-60) : le portrait
- * d'en face marqué de la forme de son camp (G-57), la sorte du rapport et son issue, le nom, quand,
- * ce qu'on y a gagné ou perdu. Un combat se touche : son récit s'ouvre, avec ce qu'on peut faire
- * ensuite. Un rapport sans combat dit tout sur sa ligne ; un espionnage, ce que la sonde a vu.
- */
 export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const text = (
@@ -64,8 +55,7 @@ export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }
     </span>
   );
   const rowClass = `story-row is-${report.kind} ${report.won ? "is-won" : "is-lost"}`;
-  if (hasBattle(report)) {
-    const foe = storyFoe(state, report, report.battle);
+  if (isFight(report)) {
     return (
       <li className={rowClass} data-testid="journal-row" data-kind={report.kind}>
         <button
@@ -76,14 +66,11 @@ export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }
             onRead(report);
           }}
         >
-          <span className={`story-row-face is-${foe.camp}`} aria-hidden="true">
-            <StoryFoeFace foe={foe} />
-            <SideMark camp={foe.camp} />
-          </span>
+          <FoeFace foe={battleFoe(state, report)} />
           {text}
           {mark}
           <GoMark />
-          <span className="voice-only">{t("story.read")}</span>
+          <span className="voice-only">{t("battle.open")}</span>
         </button>
       </li>
     );

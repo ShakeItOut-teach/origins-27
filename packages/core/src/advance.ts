@@ -5,6 +5,7 @@ import { born, bornBatch, hungerAt, produce, starve } from "./births";
 import { trackFights } from "./amber";
 import { awaitsDuel, bounceRaid, escortBack, escortDue, holdMs } from "./escort";
 import { apexDue, apexLand } from "./apex";
+import { huntBattle } from "./beast-battle";
 import { earnChest } from "./chests";
 import { contestStep } from "./contest";
 import { earnHeroChests, nucleusHeroChests } from "./hero-chests";
@@ -140,6 +141,7 @@ function huntBack(state: PlayerState, hunt: Hunt): Step {
     lost: beast ? 0 : promised - gained,
     losses: partySize(losses),
     cancelled: hunt.cancelled,
+    ...huntBattle(hunt),
   };
   if (!beast) return { state: home, events: [returned] };
   const data = BALANCE.events.leviathan;

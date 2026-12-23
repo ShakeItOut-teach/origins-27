@@ -73,6 +73,10 @@ describe("ce qui peut recevoir le focus", () => {
     expect(FOCUSABLE).toContain("button:not([disabled])");
     expect(FOCUSABLE).toContain(':not([tabindex="-1"])');
   });
+
+  it("compte le titre d'un pli : sans lui, Tab repartait du premier et sautait la suite", () => {
+    expect(FOCUSABLE.split(", ")).toContain('summary:not([tabindex="-1"])');
+  });
 });
 
 /** Une page factice : l'élément qui a le focus, et les écouteurs posés sur elle. */

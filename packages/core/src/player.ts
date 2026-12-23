@@ -15,8 +15,8 @@ import {
 } from "@o27/data";
 import type { CounterId, MutationId, ResourceId } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
+import { isCount, isRecord, readCounts } from "./save-guards";
 import { readSorties, writeSorties } from "./save-sorties";
-import { readCounts } from "./save-guards";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
 import { readOrganelles, withoutRetired } from "./save-organelles";
@@ -267,14 +267,6 @@ export function serializeState(state: PlayerState): string {
     ...writePaths(state),
     training: writeTraining(state.training),
   });
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
 function readCompanion(value: unknown): Companion | null {

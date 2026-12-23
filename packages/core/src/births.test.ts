@@ -164,10 +164,20 @@ function withoutFoeAt(value: unknown): string {
   return JSON.stringify(value, (key, entry: unknown) => {
     if (key === "foeAt") return undefined;
     if (typeof entry !== "object" || entry === null) return entry;
+    if ("type" in entry && String(entry.type).startsWith("leviathan"))
+      return without(entry, "battle");
+    if ("kind" in entry && entry.kind === "leviathan") return without(entry, "battle");
     if ("key" in entry && entry.key === "wall") return without(entry, "level");
-    if ("lines" in entry && "total" in entry) return without(entry, "hero");
+    if ("lines" in entry && "total" in entry)
+      return { ...without(entry, "hero"), lines: withoutRoundedBonus(entry.lines) };
     return entry;
   });
+}
+
+function withoutRoundedBonus(lines: unknown): unknown {
+  const rounded = (entry: { key: string; value: number }): boolean =>
+    entry.value === 0 && ["attackBonus", "defenseBonus"].includes(entry.key);
+  return (lines as { key: string; value: number }[]).filter((entry) => !rounded(entry));
 }
 
 /**

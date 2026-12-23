@@ -14,7 +14,13 @@ const disk = (
     };
   }
 ).process.getBuiltinModule("node:fs");
-const FILES = ["Heroes.css", "HeroLists.css", "HeroSheet.css", "CapsuleOpening.css"];
+const FILES = [
+  "Heroes.css",
+  "HeroMedal.css",
+  "HeroLists.css",
+  "HeroSheet.css",
+  "CapsuleOpening.css",
+];
 const GLOW =
   /radial-gradient|mask-image|drop-shadow|blur\((?!var\(--hero-unknown-blur\))|text-shadow|box-shadow/;
 const UNKNOWN_BLUR = "blur(var(--hero-unknown-blur))";

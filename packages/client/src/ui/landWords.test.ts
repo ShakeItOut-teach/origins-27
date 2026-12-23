@@ -10,9 +10,10 @@ import type { TextKey } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { battleFacing } from "../game/battleReport";
+import { battleWhy } from "../game/battleWhy";
 import { fillText, translate } from "../game/text";
 import { openSession } from "../game/tutorialRun";
-import { BattleSheet } from "./BattleSheet";
 import { DepositSheet } from "./DepositSheet";
 import { GazetteHeadline } from "./GazetteApexes";
 import { ScreenNotes } from "./ScreenNotes";
@@ -111,7 +112,7 @@ describe("le détail d'un combat contre une garde affaiblie", () => {
   const battle: Battle = {
     mine: "attacker",
     attacker: { ...side, lines: [] },
-    defender: { ...side, lines: [{ key: "weakened", value: -3, percent: 30 }] },
+    defender: { ...side, lines: [{ key: "weakened", value: -3, percent: -30 }] },
     attackerWon: true,
     kind: null,
   };
@@ -127,12 +128,12 @@ describe("le détail d'un combat contre une garde affaiblie", () => {
     troops: 0,
     battle,
   };
-  const page = (state: PlayerState): string =>
-    renderToStaticMarkup(createElement(BattleSheet, { state, lang: "fr", report, onClose: noop }));
+  const told = (state: PlayerState): string =>
+    JSON.stringify(battleWhy("fr", state, report, battleFacing("fr", state, report).camps));
 
   it("un APEX lit que les cendres l'ont affaiblie", () => {
-    expect(page(land)).toContain("Affaiblie par les cendres (−30\u00A0%)");
-    expect(page(sea)).toContain(fr("battle.line.weakened").replace("{p}", "30"));
+    expect(told(land)).toContain("Affaiblie par les cendres (−30\u00A0%)");
+    expect(told(sea)).toContain(fillText(fr("battle.line.weakened"), { p: 30 }));
   });
 });
 

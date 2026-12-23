@@ -139,7 +139,9 @@ Demandés par le propriétaire le 2026-11-24, après la première mise en ligne 
   autre appareil et après une longue absence. Il garde les 40 derniers rapports (15 récoltes
   au plus) : attaques envoyées, attaques subies, chasses, récoltes dans la goutte et dans
   l'océan, frappes du Léviathan, famines. Trois onglets : Tous, Combats, Récoltes. Le bouton
-  « Rapports » porte le nombre de rapports pas encore lus.
+  « Rapports » porte le nombre de rapports pas encore lus. Un combat (attaque, chasse, défense,
+  Léviathan, renfort d'un allié) s'ouvre en un rapport (ADR 0168) ; un rapport d'avant, sans son
+  détail, s'ouvre aussi et dit qu'il ne l'a pas gardé.
 
 ## Dans le code
 

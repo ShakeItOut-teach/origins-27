@@ -27,7 +27,21 @@ describe("la barre de l'arrivée (ADR 0147)", () => {
   });
 
   it("le tuto en cours montre l'onglet où il mène", () => {
-    expect(arrivalTabs(OPEN, ["heroes"], born, ["map"]).bar).toEqual(["heroes", "map"]);
+    expect(arrivalTabs(OPEN, ["heroes"], born, { need: ["map"] }).bar).toEqual(["heroes", "map"]);
+  });
+
+  it("un onglet annoncé et jamais ouvert reste seul nouveau quand un autre s'ouvre", () => {
+    const met: readonly Tab[] = ["heroes", "cell", "map"];
+    const all: readonly Tab[] = ["cell", "map", "heroes", "stories", "more"];
+    const view = arrivalTabs(all, met, opened, { told: ["more"] });
+    expect(view).toEqual({ bar: ["cell", "map", "heroes", "more"], fresh: "more" });
+    expect(arrivalTabs(OPEN, met, opened, { told: ["more"] }).bar).toEqual(OPEN);
+  });
+
+  it("sous l'arrivée, aucun onglet n'est annoncé, et la barre reste la même", () => {
+    const bare = arrivalTabs(OPEN, ["cell"], born);
+    expect(bare).toEqual({ bar: ["heroes", "cell"], fresh: "heroes" });
+    expect(arrivalTabs(OPEN, ["cell"], born, { covered: true })).toEqual({ ...bare, fresh: null });
   });
 });
 

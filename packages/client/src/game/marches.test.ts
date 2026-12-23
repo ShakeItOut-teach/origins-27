@@ -147,7 +147,7 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
     expect(rows.map((row) => row.opens)).toEqual([false, false, false]);
     const names = rows.map((row) => row.name);
     expect(names).toContain(translate("fr", "deposit.debris.name"));
-    expect(names).toContain(translate("fr", "story.kind.leviathan"));
+    expect(names).toContain(translate("fr", "event.leviathan.name"));
     expect(names).toContain(translate("fr", "reports.someone"));
   });
 
@@ -240,7 +240,7 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
     expect(icons(12)).toEqual(["approach", "clash", "homeward", "cycle", "march"]);
   });
 
-  it("le retour a le même nom sur la carte et dans les Récits (G-04)", () => {
+  it("le retour a le même nom sur la carte et dans les autres légendes (G-04)", () => {
     for (const lang of ["fr", "en"] as const) {
       const [story] = legendOf(lang, [line("homeward")]);
       const map = marchLegend(lang, 12).find((entry) => entry.id === "homeward");

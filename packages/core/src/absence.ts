@@ -48,7 +48,6 @@ export interface AbsenceSummary {
   readonly troopsStarved: number;
   /** Chaque sorte de cellule fille : à la maison, en route, tombées au combat. */
   readonly troops: Readonly<Record<TroopId, TroopTally>>;
-  /** Cellules tombées sans détail par sorte (chasses, Léviathan, renforts, rapports anciens). */
   readonly lostOther: number;
 }
 

@@ -16,6 +16,7 @@ import {
 import type { OrderErrorCode, PlayerState, Report } from "@o27/core";
 import { TROOP_IDS } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
+import { preyTarget } from "./partyMemory";
 import { keptPer } from "./recheck";
 import type { Reading } from "./recheck";
 import { sortieBlocked } from "./sortieText";
@@ -94,7 +95,7 @@ export function missingForce(report: Report): number | null {
   const battle = report.battle;
   if (report.won || battle === undefined || battle.mine !== "attacker") return null;
   if (report.kind !== "raid" && report.kind !== "hunt") return null;
-  return battleAdvice(battle).missing;
+  return battleAdvice(battle, report.kind).missing;
 }
 
 /** Le même envoi que dans le rapport : même cible, même troupe. `null` si on ne sait pas le refaire. */
@@ -105,9 +106,11 @@ export function againOrder(report: Report): Order | null {
   for (const line of battle.attacker.troops) party[line.troop] += line.count;
   if (report.kind === "raid") return { type: "sendRaid", rival: report.who, party };
   if (report.kind !== "hunt") return null;
-  // Une chasse contre l'animal d'un événement : c'était le Léviathan.
-  return report.who.startsWith("e:")
-    ? { type: "huntLeviathan", event: report.who, party }
+  if (preyTarget(report.who) === "leviathan") {
+    return { type: "huntLeviathan", event: report.who, party };
+  }
+  return report.who.startsWith("p:")
+    ? { type: "huntPredator", predator: report.who, party }
     : { type: "sendHunt", prey: report.who, party };
 }
 
@@ -181,22 +184,29 @@ export function againRefusal(
   const out = refusal === "sortiesFull" || refusal === "sameTarget";
   const text = out ? sortieBlocked(state, report.who, lang) : null;
   if (text !== null) return text;
-  if (refusal === "noTroops" && cellsOut(state, report)) return translate(lang, "again.cellsOut");
-  return translate(lang, REFUSALS[refusal] ?? "again.other");
+  const order = againOrder(report);
+  if (refusal === "noTroops" && cellsOut(state, order)) return translate(lang, "again.cellsOut");
+  const beaten = refusal === "placeResting" && order !== null ? BEATEN[order.type] : undefined;
+  return translate(lang, beaten ?? REFUSALS[refusal] ?? "again.other");
 }
 
-function cellsOut(state: PlayerState, report: Report): boolean {
-  const order = againOrder(report);
+function cellsOut(state: PlayerState, order: Order | null): boolean {
   if (order === null || !("party" in order)) return false;
   const alive = aliveParty(state);
   return TROOP_IDS.every((id) => alive[id] >= order.party[id]);
 }
+
+const BEATEN: Partial<Record<Order["type"], TextKey>> = {
+  huntLeviathan: "event.leviathan.beaten",
+  huntPredator: "again.gone",
+};
 
 const REFUSALS: Partial<Record<OrderErrorCode, TextKey>> = {
   moving: "state.moving",
   noEnergy: "state.noEnergy",
   noTroops: "again.noTroops",
   unknownPrey: "again.gone",
+  unknownPredator: "again.gone",
   unknownEvent: "again.gone",
   unknownRival: "again.gone",
   placeResting: "again.resting",

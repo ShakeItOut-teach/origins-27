@@ -62,8 +62,8 @@ function launch(state: PlayerState, quarry: Quarry, party: Party): Outcome {
         ...times,
         outcome: null,
         cancelled: false,
-        ...(taming === undefined ? {} : { taming }),
         ...leaderOf(state),
+        ...(taming === undefined ? {} : { taming }),
       },
     ),
     events: [

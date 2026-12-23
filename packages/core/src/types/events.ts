@@ -169,6 +169,7 @@ export type GameEvent =
       readonly lost: number;
       readonly losses: number;
       readonly cancelled: boolean;
+      readonly battle?: Battle;
     }
   | {
       readonly type: "chestOpened";
@@ -313,8 +314,14 @@ export type GameEvent =
       readonly bricks: number;
       readonly proteins: number;
       readonly troopsLost: number;
+      readonly battle: Battle;
     }
-  | { readonly type: "leviathanRepelled"; readonly at: number; readonly event: string }
+  | {
+      readonly type: "leviathanRepelled";
+      readonly at: number;
+      readonly event: string;
+      readonly battle: Battle;
+    }
   | { readonly type: "boostGained"; readonly at: number; readonly count: number }
   /** La lignée du joueur a pris pied sur la terre ferme. */
   | {

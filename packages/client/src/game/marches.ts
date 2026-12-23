@@ -42,7 +42,7 @@ function farName(state: PlayerState, sortie: Sortie, lang: Lang): string {
   }
   if (sortie.type === "expedition") return translate(lang, `deposit.${sortie.kind}.name`);
   const leviathan = sortie.prey.startsWith("e:");
-  return translate(lang, leviathan ? "story.kind.leviathan" : `prey.${sortie.kind}.name`);
+  return translate(lang, leviathan ? "event.leviathan.name" : `prey.${sortie.kind}.name`);
 }
 
 function farArt(state: PlayerState, sortie: Sortie): string {

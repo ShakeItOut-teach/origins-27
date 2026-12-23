@@ -18,7 +18,6 @@ export interface Report {
   readonly lost: number;
   /** Cellules filles perdues. */
   readonly troops: number;
-  /** Le détail du combat (attaques et défenses) ; absent des rapports plus anciens. */
   readonly battle?: Battle;
   /** Un demi-tour seulement : pourquoi le rival annoncé n’est pas venu (ADR 0105). */
   readonly reason?: TurnbackReason;
@@ -109,9 +108,7 @@ export interface BattleSide {
   readonly lines: readonly BattleLine[];
   /** La force du camp : somme de ses cellules et de ses lignes. */
   readonly total: number;
-  /** Part de ses cellules perdues, en % ; `null` pour un organisme simulé (rien n'est compté). */
   readonly lossPercent: number | null;
-  /** Le héros de ce camp, s'il en avait un qui comptait ; absent des rapports d'avant l'ADR 0146. */
   readonly hero?: BattleHero;
 }
 

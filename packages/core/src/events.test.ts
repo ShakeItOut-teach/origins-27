@@ -442,6 +442,33 @@ describe("le Léviathan", () => {
     }
   });
 
+  it("une partie qui garde une autre écriture se relit, et son groupe rentre avec son coffre", () => {
+    const { slot, event } = troubled("leviathan");
+    const at = event.startsAt + 60_000;
+    const state = player({ slot, now: at, patch: { troops: partyOf({ toxic: 400 }) } });
+    const sent = ok(
+      state,
+      { type: "huntLeviathan", event: event.id, party: state.troops },
+      state.now,
+    );
+    const alias = aliases(event.id)[0] ?? "";
+    const chase = firstSortie(sent, "hunt");
+    if (chase === null) throw new Error("chasse attendue");
+    const kept: PlayerState = {
+      ...sent,
+      sorties: [{ ...chase, prey: alias }],
+      placeReadyAt: { ...sent.placeReadyAt, [alias]: event.endsAt },
+    };
+    const text = serializeState(kept);
+    const again = deserializeState(text);
+    expect(serializeState(again)).toBe(text);
+    const home = advance(again, chase.returnsAt).state;
+    expect(home.sorties).toEqual([]);
+    expect(home.troops.toxic).toBeGreaterThan(0);
+    expect(home.chests).toHaveLength(1);
+    expect(serializeState(deserializeState(serializeState(home)))).toBe(serializeState(home));
+  });
+
   it("on ne l'affronte pas plus haut que sa propre zone", () => {
     const high = seen(27, "leviathan").find(
       (event) => event.zone > 0 && !eventCovers(event, cellIn(27, 4, 0)),
