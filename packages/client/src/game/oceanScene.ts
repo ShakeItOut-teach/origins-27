@@ -47,6 +47,7 @@ export interface OceanLook {
   readonly touchable: boolean;
   readonly marks: readonly OceanCell[];
   readonly near?: readonly NearPlaced[];
+  readonly quiet?: readonly Box[];
 }
 
 const MARK_BOX = { width: 110, height: 78 } as const;
@@ -75,6 +76,7 @@ export function oceanCrowd(state: PlayerState, look: OceanLook): OceanCrowd {
     nameOf: ({ being, guest }) =>
       being === null ? (guest?.march.name ?? "") : beingName(being, lang),
     kept: near.map(({ x, y, box }) => slid(box, x * cell, y * cell)),
+    quiet: (look.quiet ?? []).map((box) => ({ ...box, x: box.x * cell, y: box.y * cell })),
   });
   const close = near.flatMap(({ id, x, y, being, march, isBare }): Stander[] => {
     const at = { label: isBare ? null : "below", isNear: true } as const;

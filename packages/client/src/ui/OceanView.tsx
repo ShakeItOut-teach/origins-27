@@ -12,6 +12,7 @@ import { beingAt, higherBeings, oceanBeings } from "../game/mapBeings";
 import type { Being } from "../game/mapBeings";
 import { SHOW_ALL } from "../game/mapFilter";
 import type { MapFilter } from "../game/mapFilter";
+import type { Box } from "../game/mapBoxes";
 import { RING_PX } from "../game/mapLabels";
 import { nearGround } from "../game/nearGround";
 import type { NearGround, NearPlaced } from "../game/nearGround";
@@ -34,6 +35,7 @@ import { LineIcon } from "./LineIcon";
 const MINUTE_MS = 60_000;
 const ZONES = 5;
 const NO_NEAR: readonly NearPlaced[] = [];
+const NO_QUIET: readonly Box[] = [];
 
 export interface MapAim {
   readonly spot: OceanCell | null;
@@ -173,9 +175,10 @@ export function OceanView(props: Props) {
   const { move } = state;
   const marks = useMemo(() => [mark, move].filter((spot) => spot !== null), [mark, move]);
   const near = cell >= ground.foldBelow ? ground.placed : NO_NEAR;
+  const quiet = Math.abs(settled.span - ground.start.span) < 0.5 ? ground.quiet : NO_QUIET;
   const crowd = useMemo(
-    () => oceanCrowd(steady, { show, lang, beings, cell, touchable, marks, near }),
-    [steady, show, lang, beings, cell, touchable, marks, near],
+    () => oceanCrowd(steady, { show, lang, beings, cell, touchable, marks, near, quiet }),
+    [steady, show, lang, beings, cell, touchable, marks, near, quiet],
   );
   const scene = useMemo(
     () => oceanScene(steady, lang, crowd, faint, cell),

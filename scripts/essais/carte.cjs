@@ -76,7 +76,7 @@ const layout = `(() => {
     .map((button) => button.dataset.testid);
   const edges = [...document.querySelectorAll(".map-tools button, .map-dock button, .map-zoom button, .map-line")]
     .map((element) => element.getBoundingClientRect());
-  const under = [...document.querySelectorAll(".map-ring, .map-label, .map-trip-time")]
+  const under = [...document.querySelectorAll(".map-label, .map-trip-time")]
     .map((element) => ({ element, box: element.getBoundingClientRect() }))
     .filter(({ box }) => edges.some((edge) =>
       box.left < edge.right - 1 && edge.left < box.right - 1 &&

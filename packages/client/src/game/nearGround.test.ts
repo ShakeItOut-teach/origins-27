@@ -2,10 +2,10 @@ import { createPlayer, DAY_MS, playerCell, visiblePlaces, visiblePrey } from "@o
 import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { SHOW_ALL } from "./mapFilter";
-import { oceanBeings } from "./mapBeings";
+import { beingName, oceanBeings } from "./mapBeings";
 import { overlaps } from "./mapBoxes";
 import type { Box } from "./mapBoxes";
-import { HOME_PX, RING_PX } from "./mapLabels";
+import { HOME_PX, labelBox, RING_PX } from "./mapLabels";
 import { screenBlocks, slid } from "./nearCamera";
 import { NEAR_RING_PX, nearGround, nearSize } from "./nearGround";
 import type { NearGround } from "./nearGround";
@@ -88,6 +88,7 @@ describe("les lieux et les proies de la goutte, autour de la cellule dans l'océ
         touchable: true,
         marks: [],
         near: ground.placed,
+        quiet: ground.quiet,
       });
       const rings = crowd.standing.map(({ item, guest, isNear }): Box => {
         const { x, y } = item ?? guest;
@@ -95,6 +96,13 @@ describe("les lieux et les proies de la goutte, autour de la cellule dans l'océ
         return { x: x * cell, y: y * cell, width: size, height: size };
       });
       expect(crossed(rings, rings)).toBe(false);
+      const names = crowd.standing.flatMap(({ item, label, isNear }) =>
+        item === null || label === null || isNear === true
+          ? []
+          : [labelBox(item, cell, beingName(item, "fr"), 20, label)],
+      );
+      const covers = ground.quiet.map((box) => ({ ...box, x: box.x * cell, y: box.y * cell }));
+      expect(crossed(names, covers)).toBe(false);
       const drawn = [...crowd.standing.map(({ item, guest }) => item ?? guest), ...crowd.small];
       for (const { id, x, y } of beings) {
         expect(drawn.find((one) => one.id === id)).toMatchObject({ x, y });

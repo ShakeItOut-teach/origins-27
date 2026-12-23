@@ -12,7 +12,7 @@ import type { CutOpen } from "./CutSheets";
 import { MapSpot } from "./MapSpot";
 
 const AROUND = 0.3;
-const INSIDE = -0.08;
+const INSIDE = -0.04;
 
 interface Props {
   readonly state: PlayerState;

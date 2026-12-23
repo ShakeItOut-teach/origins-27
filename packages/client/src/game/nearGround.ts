@@ -6,7 +6,7 @@ import { beingName } from "./mapBeings";
 import type { Being, NearBeing } from "./mapBeings";
 import { BoxSet } from "./mapBoxes";
 import type { Box } from "./mapBoxes";
-import { AIMED_HIGH, HOME_PX, labelBox, RING_PX, standOut } from "./mapLabels";
+import { AIMED_HIGH, HOME_PX, labelBox, RING_PX, standOut, timedName } from "./mapLabels";
 import { aimedAngle, aimedCell } from "./mapTrips";
 import { marches } from "./marches";
 import type { March } from "./marches";
@@ -48,6 +48,7 @@ export interface NearGround {
   readonly start: WorldCamera;
   readonly placed: readonly NearPlaced[];
   readonly foldBelow: number;
+  readonly quiet: readonly Box[];
 }
 
 export interface NearLook {
@@ -81,9 +82,15 @@ interface Crowd {
   readonly rings: readonly Box[];
   readonly labels: readonly Box[];
   readonly dots: readonly Box[];
+  readonly aimed: readonly Box[];
 }
 
-function crowdOf(state: PlayerState, look: NearLook, cell: number): Crowd {
+function crowdOf(
+  state: PlayerState,
+  look: NearLook,
+  cell: number,
+  quiet: readonly Box[] = [],
+): Crowd {
   const { frame, lang, aimed } = look;
   const home = playerCell(state);
   const near = look.beings
@@ -95,6 +102,7 @@ function crowdOf(state: PlayerState, look: NearLook, cell: number): Crowd {
     home: { x: 0, y: 0 },
     aimed,
     nameOf,
+    quiet,
     high: AIMED_HIGH,
   });
   const at = ({ x, y }: Being, size: number): Box => ({
@@ -104,11 +112,17 @@ function crowdOf(state: PlayerState, look: NearLook, cell: number): Crowd {
     height: size,
   });
   const tall = new Set(standing.map(({ item }) => item.id));
+  const wordOf = (being: Being): string =>
+    aimed.has(being.id) ? timedName(nameOf(being)) : nameOf(being);
+  const labelsOf = (found: typeof standing): Box[] =>
+    found.flatMap(({ item, label }) =>
+      label === null ? [] : [labelBox(item, cell, wordOf(item), AIMED_HIGH, label)],
+    );
+  const led = standing.filter(({ item }) => aimed.has(item.id));
   return {
     rings: standing.map(({ item }) => at(item, RING_PX + NEAR_GAP)),
-    labels: standing.flatMap(({ item, label }) =>
-      label === null ? [] : [labelBox(item, cell, nameOf(item), AIMED_HIGH, label)],
-    ),
+    labels: labelsOf(standing),
+    aimed: [...led.map(({ item }) => at(item, RING_PX + NEAR_GAP)), ...labelsOf(led)],
     dots: near.filter(({ id }) => !tall.has(id)).map((being) => at(being, DOT_PX)),
   };
 }
@@ -157,42 +171,45 @@ function visitors(state: PlayerState, look: NearLook, known: ReadonlySet<string>
     });
 }
 
-function bestStart(
-  state: PlayerState,
-  look: NearLook,
-): { readonly start: WorldCamera; readonly crowd: Crowd } {
+function bestStart(state: PlayerState, look: NearLook): WorldCamera {
   const home = playerCell(state);
   const blocks = screenBlocks(look.frame, look);
   const tried = SPAN_TRIES.map((part) => {
     const span = startSpan(look.frame) * part;
     const cell = cellSize({ ...home, span }, look.frame);
     const crowd = crowdOf(state, look, cell);
-    const shift = clearShift([...crowd.rings, ...crowd.labels], blocks, look.frame);
+    const shift = clearShift(crowd, blocks, look.frame);
     const start = keepInside({ x: home.x + shift.x / cell, y: home.y + shift.y / cell, span });
-    return { start, crowd, cost: shift.cost + ZOOM_COST * Math.abs(1 - part) };
+    return { start, cost: shift.cost + ZOOM_COST * Math.abs(1 - part) };
   });
-  return tried.reduce((best, one) => (one.cost < best.cost ? one : best));
+  return tried.reduce((best, one) => (one.cost < best.cost ? one : best)).start;
 }
 
 export function nearGround(state: PlayerState, look: NearLook): NearGround {
   const { frame, beings } = look;
   const home = playerCell(state);
-  const { start, crowd } = bestStart(state, look);
+  const start = bestStart(state, look);
   const cell = cellSize(start, frame);
   const middle = { x: (start.x - home.x) * cell, y: (start.y - home.y) * cell };
-  const { buttons, line } = screenBlocks(frame, look);
+  const blocks = screenBlocks(frame, look);
+  const line = slid(blocks.line, middle.x, middle.y);
+  const buttons = blocks.buttons.map((box) => slid(box, middle.x, middle.y));
+  const crowd = crowdOf(state, look, cell, [line, ...buttons]);
+  const quiet = [line, ...buttons].map((box) => ({
+    ...box,
+    x: home.x + box.x / cell,
+    y: home.y + box.y / cell,
+  }));
   const room = {
     ...middle,
     width: Math.min(frame.width, WIDEST.width),
     height: Math.min(frame.height, WIDEST.height),
   };
-  const solid = [
-    { x: 0, y: 0, width: HOME_ROOM, height: HOME_ROOM },
-    ...buttons.map((box) => slid(box, middle.x, middle.y)),
-  ];
+  const solid = [{ x: 0, y: 0, width: HOME_ROOM, height: HOME_ROOM }, ...buttons, ...crowd.aimed];
   const fixed = [
     ...solid,
-    ...[line, ...tickBoxes(start, frame)].map((box) => slid(box, middle.x, middle.y)),
+    line,
+    ...tickBoxes(start, frame).map((box) => slid(box, middle.x, middle.y)),
     ...crowd.dots,
   ];
   const own = neighbours(state, look);
@@ -227,5 +244,5 @@ export function nearGround(state: PlayerState, look: NearLook): NearGround {
       },
     ];
   });
-  return { start, placed, foldBelow: cell * FOLD };
+  return { start, placed, foldBelow: cell * FOLD, quiet };
 }

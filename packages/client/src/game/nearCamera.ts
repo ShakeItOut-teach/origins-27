@@ -7,7 +7,9 @@ const TOOL_PX = 56;
 const LINE_ROOM = { width: 236, height: 40 } as const;
 const TICK = { width: 46, height: 22 } as const;
 const SHIFT_STEP = 8;
-const SHIFT_MAX = 56;
+const SHIFT_MAX = 72;
+const BUTTON_COST = 3;
+const NAME_WEIGHT = 0.2;
 const LINE_COST = 0.3;
 const EDGE_COST = 0.1;
 const PIXEL_COST = 0.005;
@@ -68,7 +70,7 @@ function gridShifts(): { readonly x: number; readonly y: number }[] {
 const SHIFTS = gridShifts();
 
 function costOf(box: Box, blocks: ScreenBlocks, frame: WorldFrame): number {
-  if (blocks.buttons.some((block) => overlaps(box, block))) return 1;
+  if (blocks.buttons.some((block) => overlaps(box, block))) return BUTTON_COST;
   if (overlaps(box, blocks.line)) return LINE_COST;
   const across = Math.abs(box.x) * 2 + box.width > frame.width && Math.abs(box.x) * 2 < frame.width;
   const down =
@@ -76,13 +78,21 @@ function costOf(box: Box, blocks: ScreenBlocks, frame: WorldFrame): number {
   return across || down ? EDGE_COST : 0;
 }
 
-export function clearShift(crowd: readonly Box[], blocks: ScreenBlocks, frame: WorldFrame): Shift {
+export function clearShift(
+  crowd: { readonly rings: readonly Box[]; readonly labels: readonly Box[] },
+  blocks: ScreenBlocks,
+  frame: WorldFrame,
+): Shift {
+  const weighed = [
+    ...crowd.rings.map((box) => ({ box, weight: 1 })),
+    ...crowd.labels.map((box) => ({ box, weight: NAME_WEIGHT })),
+  ];
   let best: Shift = { x: 0, y: 0, cost: Infinity };
   for (const { x, y } of SHIFTS) {
     let cost = PIXEL_COST * Math.hypot(x, y);
-    for (const box of crowd) {
+    for (const { box, weight } of weighed) {
       if (cost >= best.cost) break;
-      cost += costOf(slid(box, -x, -y), blocks, frame);
+      cost += weight * costOf(slid(box, -x, -y), blocks, frame);
     }
     if (cost < best.cost) best = { x, y, cost };
   }

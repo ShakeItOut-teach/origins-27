@@ -9,7 +9,10 @@ export const AIMED_HIGH = 36;
 const LABEL_GAP = 4;
 const LETTER_PX = 7.2;
 const LABEL_PAD = 14;
+const TIME_LETTERS = 13;
 export const LABEL_MAX = 150;
+
+export const timedName = (name: string): string => name.padEnd(TIME_LETTERS);
 
 export type LabelSide = "below" | "above";
 
@@ -32,6 +35,7 @@ export interface CrowdLook<T> {
   readonly aimed: ReadonlySet<string>;
   readonly nameOf: (item: T) => string;
   readonly kept?: readonly Box[];
+  readonly quiet?: readonly Box[];
   readonly high?: number;
 }
 
@@ -68,14 +72,21 @@ export function standOut<T extends Named>(
   items: readonly T[],
   look: CrowdLook<T>,
 ): StandingCrowd<T> {
-  const { cell, home, aimed, nameOf, kept = [], high: restHigh = LABEL_HIGH } = look;
+  const { cell, home, aimed, kept = [], quiet = [], high: restHigh = LABEL_HIGH } = look;
+  const nameOf = (item: T): string =>
+    aimed.has(item.id) ? timedName(look.nameOf(item)) : look.nameOf(item);
   const rings = new BoxSet();
   const labels = new BoxSet();
   rings.add(ringBox({ id: "", ...home }, cell, HOME_PX));
   for (const box of kept) rings.add(box);
+  const buttons = new BoxSet();
+  for (const box of quiet) buttons.add(box);
   const isFree = (box: Box): boolean => !rings.hits(box) && !labels.hits(box);
   const freeSide = (item: T, high: number): LabelSide | null =>
-    awayFrom(item).find((one) => isFree(labelBox(item, cell, nameOf(item), high, one))) ?? null;
+    awayFrom(item).find((one) => {
+      const box = labelBox(item, cell, nameOf(item), high, one);
+      return isFree(box) && !buttons.hits(box);
+    }) ?? null;
   const awayFrom = (item: T): readonly LabelSide[] => (item.y < home.y ? ABOVE_FIRST : BELOW_FIRST);
   const write = (item: T, high: number, side: LabelSide): void => {
     labels.add(labelBox(item, cell, nameOf(item), high, side));
