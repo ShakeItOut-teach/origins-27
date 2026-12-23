@@ -136,3 +136,11 @@ La liste des gestes vit dans `packages/data/src/gestures.ts`, lue par le serveur
 - Le moteur, les ordres, les prix et la sauvegarde ne changent pas.
 - L'ouverture du clavier est essayée dans un navigateur d'ordinateur qui imite un téléphone, avec un
   clavier simulé. Elle reste à vérifier sur un iPhone et un Android réels.
+- Le commit `40027491` de cette branche mêle un remaniement et un changement que le joueur lit, contre
+  la règle C-13 : l'accès au stockage de l'appareil regroupé dans `game/shelf.ts`, avec deux phrases
+  d'aide raccourcies (`centro.help.queue` et `centro.help.old`). Question posée au propriétaire le
+  23/12/2026, mot pour mot : « Acceptez-vous de garder tel quel l'historique des étapes enregistrées du
+  rapport de combat, du Centrosome, des petits défauts et des trois sorties ? » Sa réponse, mot pour
+  mot : « 2. Oui » (la deuxième question du message). Le commit reste tel quel : le découper réécrirait
+  un historique déjà relu. **C'est une exception à C-13 pour ce seul commit** ; elle ne vaut pour aucun
+  commit nouveau (point T1-43 de la revue).
