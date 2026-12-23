@@ -51,7 +51,6 @@ export interface ArrivalView {
   };
   /** Les onglets à montrer dans la barre, et ceux où mène le tuto en cours (`running`). */
   readonly bar: (running: Running | null) => readonly Tab[];
-  /** L'onglet nouveau, à annoncer ; `null` : aucun. */
   readonly fresh: Tab | null;
 }
 

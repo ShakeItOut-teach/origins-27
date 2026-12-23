@@ -1,9 +1,3 @@
-/**
- * Les onglets qui apparaissent un à un (lot 5 de la refonte v3, ADR 0147) : un onglet ouvert par
- * la table de déblocage, mais jamais visité sur cet appareil, est « nouveau ». Il se montre seul,
- * annoncé et mis en lumière ; le suivant attend qu'on l'ait visité. Jamais un onglet avant son
- * palier (la table décide), jamais un piège : l'onglet nouveau est toujours là, à toucher.
- */
 import { pageCovered } from "./screenBusy";
 import { readJson, writeJson } from "./shelf";
 import type { Shelf } from "./shelf";
