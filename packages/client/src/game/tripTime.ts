@@ -1,5 +1,6 @@
 import { LETTER_PX } from "./mapBoxes";
 import type { Box } from "./mapBoxes";
+import { HOME_PX } from "./mapLabels";
 import { lineBox } from "./nearCamera";
 import { buttonBoxes, hitsAny, isInside, solidBoxes } from "./oceanLabels";
 import type { LabelScene } from "./oceanLabels";
@@ -52,8 +53,9 @@ export function timeSpot(
     return { x, y: y + TIME_DOWN, width: text.length * LETTER_PX + TIME_PAD, height: TIME_HIGH };
   };
   const shut = [...buttonBoxes(scene, frame), lineBox(scene.line, frame)];
-  const taken = [...shut, ...solidBoxes(scene.solid, camera, frame)];
-  for (const others of [taken, shut]) {
+  const clear = [...shut, { ...project(camera, frame, home), width: HOME_PX, height: HOME_PX }];
+  const taken = [...clear, ...solidBoxes(scene.solid, camera, frame)];
+  for (const others of [taken, clear, shut]) {
     let best: Spot | null = null;
     let least = Infinity;
     for (let along = 0; along <= long; along += STEP) {

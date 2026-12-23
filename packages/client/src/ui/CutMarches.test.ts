@@ -183,6 +183,8 @@ describe("les marches sur la carte", () => {
         expect(x).toBeLessThan(FRAME.width - 50);
         expect(y).toBeGreaterThan(14);
         expect(y).toBeLessThan(FRAME.height - 14);
+        const isClear = Math.abs(x - FRAME.width / 2) >= 80 || Math.abs(y - FRAME.height / 2) >= 45;
+        expect(isClear, `la cellule du joueur, sens ${String(turn)}`).toBe(true);
       }
     }
   });
