@@ -22,7 +22,6 @@ export const enRanking = {
   "label.challenge": "Daily challenge",
   "action.openChest": "Open the chest",
   "chest.title": "In the chest",
-  "chest.energy": "Energy",
 
   "label.ranking": "Ranking",
   "label.league": "League",
@@ -50,7 +49,6 @@ export const enRanking = {
   "quest.challengeRaid": "Win an attack against a rival",
   "quest.challengeRaids": "Win {n} attacks against rivals",
 
-  "label.boost": "Booster",
   "action.boost": "Speed up by {t}",
   "boost.text": "{t} less on a worksite or an evolution.",
   "label.chests": "Chests to open",
@@ -64,12 +62,13 @@ export const enRanking = {
   "action.boostConstruction": "Speed up the worksite",
   "action.boostResearch": "Speed up the evolution",
   "chest.tap": "Tap the chest to open it",
+  "chest.refused": "This chest is gone: it was already opened.",
   "chest.kind.quest": "Quest chest",
   "chest.kind.challenge": "Challenge chest",
   "chest.kind.league": "League chest",
   "chest.kind.leviathan": "Leviathan chest",
   "chest.kind.gift": "Alliance gift",
-  "action.nextChest": "Next chest ({n})",
+  "action.nextChest": "See the next chest ({n})",
   "contest.title": "Contest of the week",
   "contest.text":
     "Every organism in the ocean is ranked on its progress this week. The top fifty win a chest.",

@@ -9,6 +9,7 @@ import { noteGesture } from "../game/gestures";
 import { createPart } from "../game/lazyPart";
 import type { Part } from "../game/lazyPart";
 import { onTabChange, openTab } from "../game/noteMove";
+import { onCueAsked } from "../game/soundAsk";
 import { cuesOf, eventCue, musicMoment, watchCues, watchOf } from "../game/soundCues";
 import { HICCUP_GESTURE, changeGestures, openingGestures } from "../game/soundMeasure";
 import type { SoundSettingsStore } from "../game/soundSettings";
@@ -162,6 +163,7 @@ export function conduct({ store, settings, device, page, code }: Stage): () => v
       for (const cue of cuesOf(events.map(eventCue))) engine?.play(cue);
     }),
     settings.subscribe(onSettings),
+    onCueAsked((cue) => engine?.play(cue)),
     onTabChange(() => engine?.setScene(scene())),
   ];
   return () => {
