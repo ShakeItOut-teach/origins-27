@@ -56,13 +56,13 @@ export function useKeyShortcuts(tabs: readonly Tab[], onPick: (tab: Tab) => void
   }, []);
 }
 
-/** Compte la pastille « rien ne tourne » quand elle s'allume, et quand elle s'éteint. */
-export function useIdleMeasure(waiting: Partial<Record<Tab, Waiting>>): void {
+export function useIdleMeasure(waiting: Partial<Record<Tab, Waiting>>, shown: boolean): void {
   const idle = idleCount(waiting);
   const before = useRef(0);
   useEffect(() => {
+    if (!shown && idle > before.current) return;
     const change = idleGesture(before.current, idle);
     before.current = idle;
     if (change !== null) noteGesture(change.gesture, change.count);
-  }, [idle]);
+  }, [idle, shown]);
 }

@@ -544,20 +544,19 @@ export function App({
           </section>
         </CellStage>
 
-        {barShown(here, arrival.bar(running)) && (
-          <TabBar
-            lang={lang}
-            tabs={arrival.bar(running)}
-            fresh={arrival.fresh}
-            current={here.tab}
-            waiting={tabsWaiting(rubricWaiting, tabsContext, state)}
-            onPick={(tab) => {
-              // Un onglet mène toujours à sa page d'arrivée (ADR 0138).
-              go(tab, HOMES[tab]);
-            }}
-            stockRef={cellTab}
-          />
-        )}
+        <TabBar
+          lang={lang}
+          shown={barShown(here, arrival.bar(running))}
+          tabs={arrival.bar(running)}
+          fresh={arrival.fresh}
+          current={here.tab}
+          waiting={tabsWaiting(rubricWaiting, tabsContext, state)}
+          onPick={(tab) => {
+            // Un onglet mène toujours à sa page d'arrivée (ADR 0138).
+            go(tab, HOMES[tab]);
+          }}
+          stockRef={cellTab}
+        />
 
         {/* Les nouvelles du moment : en bandeau à droite sur ordinateur ; au téléphone, chacune à sa place. */}
         <div className="hub">

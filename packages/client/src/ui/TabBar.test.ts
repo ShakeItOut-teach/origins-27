@@ -1,20 +1,24 @@
+import type * as React from "react";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TabBar } from "./TabBar";
-import type { Tab } from "../game/tabs";
+import { countGesturesOn, pendingGestures } from "../game/gestures";
+import { mountLive } from "../game/liveHooks.fixture";
+import type { Tab, Waiting } from "../game/tabs";
+
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
+});
+
+const bar = (tabs: readonly Tab[], shown = true, waiting: Partial<Record<Tab, Waiting>> = {}) => ({
+  ...{ lang: "fr" as const, shown, tabs, current: "cell" as const, waiting },
+  onPick: (): void => undefined,
+});
 
 const render = (tabs: readonly Tab[], fresh: Tab | null, lang: "fr" | "en" = "fr"): string =>
-  renderToStaticMarkup(
-    createElement(TabBar, {
-      lang,
-      tabs,
-      current: "cell",
-      waiting: {},
-      onPick: () => undefined,
-      fresh,
-    }),
-  );
+  renderToStaticMarkup(createElement(TabBar, { ...bar(tabs), lang, fresh }));
 
 /** Les onglets qui apparaissent un à un (ADR 0147). */
 describe("l'onglet nouveau", () => {
@@ -36,5 +40,58 @@ describe("l'onglet nouveau", () => {
 
   it("aucun onglet nouveau : pas d'annonce", () => {
     expect(render(["cell", "evolve"], null)).not.toContain("tab-new");
+  });
+});
+
+describe("la barre cachée, au tout début, sur la cellule (ADR 0172)", () => {
+  const kept = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => kept.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      kept.set(key, value);
+    },
+  };
+  const keys: ((event: unknown) => void)[] = [];
+  const clicked: string[] = [];
+
+  beforeEach(() => {
+    kept.clear();
+    keys.length = 0;
+    clicked.length = 0;
+    countGesturesOn(storage);
+    const button = { disabled: false, click: () => clicked.push("build") };
+    vi.stubGlobal("HTMLElement", Object);
+    vi.stubGlobal("window", {
+      addEventListener: (_: string, listener: (event: unknown) => void) => keys.push(listener),
+      removeEventListener: () => undefined,
+    });
+    vi.stubGlobal("document", {
+      querySelectorAll: () => [{ contains: () => true, querySelectorAll: () => [button] }],
+    });
+  });
+
+  afterEach(() => {
+    countGesturesOn(null);
+    vi.unstubAllGlobals();
+  });
+
+  it("sans barre à l'écran, Entrée touche encore le bouton principal de la fiche", () => {
+    const view = mountLive(TabBar, bar(["cell"], false));
+    expect(view.tree()).toBeNull();
+    const target = { tagName: "DIV", isContentEditable: false };
+    for (const key of keys) key({ key: "Enter", target, preventDefault: () => undefined });
+    expect(clicked).toEqual(["build"]);
+  });
+
+  it("la même file à l'arrêt compte une seule vue, et une éteinte même lancée depuis la lame", () => {
+    const idle = { cell: { count: 1, tone: "alert", idle: 1 } } as const;
+    const never = mountLive(TabBar, bar(["cell"], false, idle));
+    never.set(bar(["cell"], false));
+    expect(pendingGestures(storage)).toEqual({});
+    const view = mountLive(TabBar, bar(["cell"], true, idle));
+    for (const shown of [false, true, false]) view.set(bar(["cell"], shown, idle));
+    expect(pendingGestures(storage)).toEqual({ queueIdleSeen: 1 });
+    view.set(bar(["cell"], false));
+    expect(pendingGestures(storage)).toEqual({ queueIdleSeen: 1, queueIdleFix: 1 });
   });
 });

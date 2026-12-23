@@ -13,6 +13,7 @@ import "./TabBar.css";
 
 interface Props {
   readonly lang: Lang;
+  readonly shown: boolean;
   readonly tabs: readonly Tab[];
   readonly current: Tab;
   /** Ce qui attend dans chaque onglet : une pastille avec son nombre. */
@@ -22,16 +23,14 @@ interface Props {
   readonly fresh?: Tab | null;
 }
 
-/**
- * La barre des onglets (ADR 0062, ADR 0138) : en bas de l'écran au téléphone, où elle ne défile
- * jamais ; en rail à gauche sur un écran large. Chaque onglet a son icône au trait et son nom écrit
- * dessous. Ce qui attend : une pastille avec son nombre, ou le point or d'une récompense ; les
- * lecteurs d'écran disent le nombre. Sur ordinateur, les touches 1 à 6 ouvrent les onglets (QV-03).
- */
-export function TabBar({ lang, tabs, current, waiting, onPick, stockRef, fresh = null }: Props) {
+const NO_TABS: readonly Tab[] = [];
+
+export function TabBar(props: Props) {
+  const { lang, shown, tabs, current, waiting, onPick, stockRef, fresh = null } = props;
   const t = (key: TextKey): string => translate(lang, key);
-  useKeyShortcuts(tabs, onPick);
-  useIdleMeasure(waiting);
+  useKeyShortcuts(shown ? tabs : NO_TABS, onPick);
+  useIdleMeasure(waiting, shown);
+  if (!shown) return null;
   return (
     <nav className="tabbar" aria-label={t("tabs.label")} data-testid="tabbar">
       <div className="tabbar-list" role="tablist">
