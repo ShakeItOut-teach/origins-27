@@ -1,6 +1,8 @@
 import type { CutSide } from "./cutTargets";
 import type { NameSpot } from "./oceanNames";
-import { cellSize, labelSpot, project, rulerTicks } from "./worldView";
+import { farNames, shownTicks } from "./oceanLabels";
+import type { LabelScene, Written } from "./oceanLabels";
+import { cellSize, project, rulerTicks } from "./worldView";
 import type { ScreenPoint, WorldCamera, WorldFrame } from "./worldView";
 import { tokenValue, waterToken } from "./tokens";
 
@@ -16,15 +18,13 @@ export interface PaintedDot {
   readonly y: number;
 }
 
-export interface OceanScene {
+export interface OceanScene extends LabelScene {
   readonly zones: readonly PaintedZone[];
   readonly dots: readonly PaintedDot[];
   readonly faint: readonly PaintedDot[];
   readonly waters: readonly { readonly x: number; readonly y: number; readonly radius: number }[];
   readonly names: readonly NameSpot[] | null;
   readonly waterNames: readonly NameSpot[];
-  readonly column: (value: number) => string;
-  readonly row: (value: number) => string;
 }
 
 export interface Ink {
@@ -64,8 +64,6 @@ interface Brush {
 }
 
 const FULL = 2 * Math.PI;
-const RULER_TOP = 12;
-const RULER_LEFT = 6;
 const LABEL_HALF = 10;
 
 function disc(brush: Brush, spot: ScreenPoint, radius: number): void {
@@ -176,81 +174,58 @@ function paintLabel(brush: Brush, text: string, at: ScreenPoint, tint: Tint): vo
   ctx.fillText(text, at.x, at.y + 1);
 }
 
-function paintSpots(brush: Brush, spots: readonly NameSpot[], tint: Tint): void {
+function onScreen(brush: Brush, spots: readonly NameSpot[]): Written[] {
   const { camera, frame } = brush;
-  for (const spot of spots) {
-    const at = project(camera, frame, spot);
-    const reach = spot.text.length * LABEL_HALF;
-    if (at.x < -reach || at.x > frame.width + reach || at.y < 0 || at.y > frame.height) continue;
-    paintLabel(brush, spot.text, at, tint);
-  }
+  return spots
+    .map((spot) => ({ text: spot.text, ...project(camera, frame, spot) }))
+    .filter(({ text, x, y }) => {
+      const reach = text.length * LABEL_HALF;
+      return x > -reach && x < frame.width + reach && y > 0 && y < frame.height;
+    });
 }
 
-function paintFarNames(brush: Brush, scene: OceanScene, tint: Tint): void {
-  const { ctx, camera, frame } = brush;
-  for (const zone of scene.zones) {
-    if (zone.label === "") continue;
-    const spot = labelSpot(camera, frame, zone.outer);
-    if (spot.x < 0 || spot.x > frame.width) continue;
-    if (spot.y < 3 * LABEL_HALF || spot.y > frame.height) continue;
-    const half = ctx.measureText(zone.label).width / 2 + 60;
-    const x = Math.max(half, Math.min(frame.width - half, spot.x));
-    paintLabel(brush, zone.label, { x, y: spot.y }, tint);
-  }
-}
-
-function paintNames(brush: Brush, scene: OceanScene): void {
-  const { ctx, ink } = brush;
+function paintNames(brush: Brush, scene: OceanScene): readonly Written[] {
+  const { ctx, camera, frame, ink } = brush;
   ctx.font = ink.caps;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  const tint = { text: ink.text, pill: ink.pill };
-  if (scene.names === null) paintFarNames(brush, scene, tint);
-  else paintSpots(brush, scene.names, tint);
-  paintSpots(brush, scene.waterNames, { text: ink.sides.pve, pill: ink.pill });
+  const zones =
+    scene.names === null ? farNames(scene, camera, frame) : onScreen(brush, scene.names);
+  const waters = onScreen(brush, scene.waterNames);
+  for (const name of zones) paintLabel(brush, name.text, name, { text: ink.text, pill: ink.pill });
+  for (const name of waters)
+    paintLabel(brush, name.text, name, { text: ink.sides.pve, pill: ink.pill });
+  return [...zones, ...waters];
 }
 
-function paintRuler(brush: Brush, scene: OceanScene): void {
+function paintRuler(brush: Brush, scene: OceanScene, names: readonly Written[]): void {
   const { ctx, camera, frame, ink } = brush;
-  const { columns, rows } = rulerTicks(camera, frame);
-  const tint = { text: ink.soft, pill: ink.panel };
   ctx.font = ink.number;
   ctx.textBaseline = "middle";
   ctx.textAlign = "center";
-  for (const { value, at } of columns) {
-    if (at < 48 || at > frame.width - 78) continue;
-    paintLabel(brush, scene.column(value), { x: at, y: RULER_TOP }, tint);
-  }
-  for (const { value, at } of rows) {
-    if (at < 32 || at > frame.height - 124) continue;
-    const text = scene.row(value);
-    const wide = ctx.measureText(text).width + 12;
-    paintLabel(brush, text, { x: RULER_LEFT + wide / 2, y: at }, tint);
-  }
+  for (const tick of shownTicks(scene, camera, frame, names))
+    paintLabel(brush, tick.text, tick, { text: ink.soft, pill: ink.panel });
+}
+
+export interface OceanSheets {
+  readonly water: CanvasRenderingContext2D;
+  readonly edges: CanvasRenderingContext2D;
 }
 
 export function paintOcean(
-  ctx: CanvasRenderingContext2D,
+  { water, edges }: OceanSheets,
   camera: WorldCamera,
   frame: WorldFrame,
   scene: OceanScene,
   ink: Ink,
-): void {
-  const brush = { ctx, camera, frame, ink };
+): readonly Written[] {
+  const brush = { ctx: water, camera, frame, ink };
   paintWater(brush, scene);
   paintGrid(brush);
   paintZones(brush, scene);
   paintDots(brush, scene);
-  paintNames(brush, scene);
-}
-
-export function paintEdges(
-  ctx: CanvasRenderingContext2D,
-  camera: WorldCamera,
-  frame: WorldFrame,
-  scene: OceanScene,
-  ink: Ink,
-): void {
-  ctx.clearRect(0, 0, frame.width, frame.height);
-  paintRuler({ ctx, camera, frame, ink }, scene);
+  const names = paintNames(brush, scene);
+  edges.clearRect(0, 0, frame.width, frame.height);
+  paintRuler({ ...brush, ctx: edges }, scene, names);
+  return names;
 }

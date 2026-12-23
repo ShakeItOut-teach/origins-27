@@ -8,7 +8,6 @@ import {
   inWindow,
   isTouchable,
   keepInside,
-  labelSpot,
   panCamera,
   project,
   rulerStep,
@@ -121,12 +120,5 @@ describe("les repères au bord", () => {
     expect(inWindow(seen, { x: 14, y: 19 })).toBe(true);
     expect(inWindow(seen, { x: 16, y: 0 })).toBe(false);
     expect(inWindow(seen, { x: 0, y: -21 })).toBe(false);
-  });
-
-  it("le nom d'une zone se pose sur son cercle, du côté où l'on regarde", () => {
-    const camera = { x: 100, y: 0, span: 60 };
-    const at = unproject(camera, FRAME, labelSpot(camera, FRAME, 90));
-    expect(at.x).toBeCloseTo(90);
-    expect(at.y).toBeCloseTo(0);
   });
 });

@@ -347,6 +347,11 @@
   font-size: var(--font-size-1);
   text-align: center;
   pointer-events: none;
+  transition: opacity var(--dur-appear) var(--ease-enter);
+}
+
+.map-line[data-covered] {
+  opacity: 0;
 }
 
 .map-tools .cut-legend,

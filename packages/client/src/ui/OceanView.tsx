@@ -2,7 +2,7 @@ import { oceanRadius, playerCell, sortieTarget } from "@o27/core";
 import type { OceanCell, PlayerState } from "@o27/core";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import type { MouseEvent, RefObject } from "react";
-import { paintEdges, paintOcean, readInk } from "../game/oceanPaint";
+import { paintOcean, readInk } from "../game/oceanPaint";
 import type { Ink, OceanScene } from "../game/oceanPaint";
 import { placeLine } from "../game/coords";
 import type { CutShow } from "../game/cutTargets";
@@ -14,6 +14,7 @@ import { SHOW_ALL } from "../game/mapFilter";
 import type { MapFilter } from "../game/mapFilter";
 import type { Box } from "../game/mapBoxes";
 import { RING_PX } from "../game/mapLabels";
+import { isLineCovered } from "../game/oceanLabels";
 import { nearGround } from "../game/nearGround";
 import type { NearGround, NearPlaced } from "../game/nearGround";
 import { oceanCrowd, oceanScene } from "../game/oceanScene";
@@ -63,6 +64,7 @@ interface Boards {
   readonly canvas: RefObject<HTMLCanvasElement | null>;
   readonly ruler: RefObject<HTMLCanvasElement | null>;
   readonly layer: RefObject<HTMLDivElement | null>;
+  readonly line: RefObject<HTMLParagraphElement | null>;
 }
 
 function readyContext(
@@ -80,7 +82,7 @@ function readyContext(
 }
 
 function usePainting(
-  { canvas, ruler, layer }: Boards,
+  { canvas, ruler, layer, line }: Boards,
   view: WorldCameraControl,
   scene: OceanScene,
   frame: WorldFrame,
@@ -99,10 +101,11 @@ function usePainting(
       board.style.setProperty("--cell", `${String(cell)}px`);
       board.style.transform = `translate(${String(size.width / 2 - camera.x * cell)}px, ${String(size.height / 2 - camera.y * cell)}px)`;
       ink.current ??= readInk(ZONES);
-      paintOcean(ctx, camera, size, shown.current, ink.current);
-      paintEdges(over, camera, size, shown.current, ink.current);
+      const seen = shown.current;
+      const names = paintOcean({ water: ctx, edges: over }, camera, size, seen, ink.current);
+      line.current?.toggleAttribute("data-covered", isLineCovered(seen, camera, size, names));
     },
-    [canvas, ruler, layer],
+    [canvas, ruler, layer, line],
   );
   useEffect(() => watch(draw), [watch, draw]);
   useLayoutEffect(() => {
@@ -169,6 +172,7 @@ export function OceanView(props: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const ruler = useRef<HTMLCanvasElement>(null);
   const layer = useRef<HTMLDivElement>(null);
+  const line = useRef<HTMLParagraphElement>(null);
   const cell = cellSize(settled, frame);
   const touchable = isTouchable(settled, frame);
   const { mark } = props;
@@ -180,11 +184,13 @@ export function OceanView(props: Props) {
     () => oceanCrowd(steady, { show, lang, beings, cell, touchable, marks, near, quiet }),
     [steady, show, lang, beings, cell, touchable, marks, near, quiet],
   );
+  const { tools, dock } = props;
+  const words = touchable ? placeLine(lang, home, state.zone) : translate(lang, "label.worldHint");
   const scene = useMemo(
-    () => oceanScene(steady, lang, crowd, faint, cell),
-    [steady, lang, crowd, faint, cell],
+    () => oceanScene(steady, crowd, { lang, faint, cell, tools: { tools, dock }, line: words }),
+    [steady, lang, crowd, faint, cell, tools, dock, words],
   );
-  usePainting({ canvas, ruler, layer }, view, scene, frame);
+  usePainting({ canvas, ruler, layer, line }, view, scene, frame);
   const placed = useMemo(
     () => new Map([...beings, ...near, ...crowd.guests].map((spot) => [spot.id, spot])),
     [beings, near, crowd],
@@ -249,8 +255,8 @@ export function OceanView(props: Props) {
           placed={placed}
         />
       </div>
-      <p className="map-line" data-testid="map-line">
-        {touchable ? placeLine(lang, home, state.zone) : translate(lang, "label.worldHint")}
+      <p className="map-line" ref={line} data-testid="map-line">
+        {words}
       </p>
       <OceanZoom lang={lang} view={view} />
     </div>

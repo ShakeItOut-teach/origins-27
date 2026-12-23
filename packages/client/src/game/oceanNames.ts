@@ -1,3 +1,4 @@
+import { overlaps } from "./mapBoxes";
 import type { Box } from "./mapBoxes";
 
 export interface NameSpot {
@@ -25,7 +26,7 @@ const LETTER_PX = 7.2;
 const PAD = 16;
 const TOP = -Math.PI / 2;
 
-const nameBox = (text: string, x: number, y: number): Box => ({
+export const nameBox = (text: string, x: number, y: number): Box => ({
   x,
   y,
   width: text.length * LETTER_PX + PAD,
@@ -37,6 +38,7 @@ export function circleNames(
   cell: number,
   isFree: (box: Box) => boolean,
 ): NameSpot[] {
+  const written: Box[] = [];
   return circles
     .filter((circle) => circle.label !== "")
     .flatMap((circle) => {
@@ -47,7 +49,9 @@ export function circleNames(
         for (const shift of TRIES) {
           const angle = TOP + (index + shift) * step;
           const at = { x: Math.cos(angle) * reach, y: Math.sin(angle) * reach };
-          if (isFree(nameBox(circle.label, at.x, at.y))) {
+          const box = nameBox(circle.label, at.x, at.y);
+          if (isFree(box) && !written.some((other) => overlaps(box, other))) {
+            written.push(box);
             return { text: circle.label, x: at.x / cell, y: at.y / cell };
           }
         }

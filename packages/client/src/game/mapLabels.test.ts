@@ -46,6 +46,14 @@ describe("ce qui se dresse sur l'océan sans se chevaucher", () => {
     expect(closed.find(({ item }) => item.id === "milieu")?.label).toBeNull();
   });
 
+  it("un nom ne se pose pas sur un être resté en point : il change de côté", () => {
+    const [alone] = standOut([spot("grand", 10, 0)], LOOK).standing;
+    expect(alone?.label).toBe("below");
+    const items = [spot("grand", 10, 0), spot("point", 10, 2)];
+    const { standing } = standOut(items, LOOK);
+    expect(standing.map(({ item, label }) => [item.id, label])).toEqual([["grand", "above"]]);
+  });
+
   it("une place gardée ne reçoit ni anneau ni nom", () => {
     const kept = [{ x: 200, y: 0, width: 60, height: 60 }];
     const { standing, isFree } = standOut([spot("a", 10, 0)], { ...LOOK, kept });

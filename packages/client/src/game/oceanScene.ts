@@ -6,15 +6,25 @@ import type { CutShow } from "./cutTargets";
 import { axisLabel } from "./coords";
 import { beingName } from "./mapBeings";
 import type { Being, FarBeing, NearBeing } from "./mapBeings";
-import { overlaps } from "./mapBoxes";
+import { BoxSet } from "./mapBoxes";
 import type { Box } from "./mapBoxes";
-import { standOut } from "./mapLabels";
+import {
+  AIMED_HIGH,
+  HOME_PX,
+  LABEL_HIGH,
+  labelBox,
+  RING_PX,
+  standOut,
+  timedName,
+} from "./mapLabels";
 import type { LabelSide } from "./mapLabels";
-import { circleNames, waterNames } from "./oceanNames";
+import { circleNames, nameBox, waterNames } from "./oceanNames";
 import { oceanGuests } from "./mapTrips";
 import type { Guest } from "./mapTrips";
 import { slid } from "./nearCamera";
+import type { ScreenTools } from "./nearCamera";
 import type { NearPlaced } from "./nearGround";
+import type { Anchored } from "./oceanLabels";
 import { weekRichWaters } from "./move";
 import { fillText, formatDepth, translate } from "./text";
 import type { Lang } from "./text";
@@ -29,6 +39,7 @@ export interface OceanCrowd {
   readonly small: readonly Being[];
   readonly guests: readonly Guest[];
   readonly isFree: ((box: Box) => boolean) | null;
+  readonly solid: readonly Anchored[];
 }
 
 type Candidate = {
@@ -53,9 +64,77 @@ export interface OceanLook {
 const MARK_BOX = { width: 110, height: 78 } as const;
 const MARK_DOWN = 13;
 
-function clearOf(marks: readonly OceanCell[], cell: number): (box: Box) => boolean {
-  const boxes = marks.map(({ x, y }) => ({ x: x * cell, y: y * cell + MARK_DOWN, ...MARK_BOX }));
-  return (box) => !boxes.some((mark) => overlaps(box, mark));
+const HOME_FAR = 52;
+const BADGE = 8;
+const DOT_PX = 12;
+const GROUP = { width: 104, height: 46 } as const;
+const GROUP_STEP = 40;
+
+const markAt = ({ x, y }: OceanCell): Anchored => ({
+  x,
+  y,
+  box: { x: 0, y: MARK_DOWN, ...MARK_BOX },
+});
+
+const inPixels = ({ x, y, box }: Anchored, cell: number): Box => slid(box, x * cell, y * cell);
+
+function setOf(boxes: readonly Box[]): BoxSet {
+  const set = new BoxSet();
+  for (const box of boxes) set.add(box);
+  return set;
+}
+
+const square = (spot: OceanCell, size: number): Anchored => ({
+  x: spot.x,
+  y: spot.y,
+  box: { x: 0, y: 0, width: size, height: size },
+});
+
+function wayBoxes(home: OceanCell, to: OceanCell, cell: number): Anchored[] {
+  const count = Math.max(
+    1,
+    Math.ceil((Math.hypot(to.x - home.x, to.y - home.y) * cell) / GROUP_STEP),
+  );
+  return Array.from({ length: count + 1 }, (_, index) => ({
+    x: home.x + ((to.x - home.x) * index) / count,
+    y: home.y + ((to.y - home.y) * index) / count,
+    box: { x: 0, y: 0, ...GROUP },
+  }));
+}
+
+function farSolid(state: PlayerState, look: OceanLook, guests: readonly Guest[]): Anchored[] {
+  const home = playerCell(state);
+  const aimed = new Set(state.sorties.map(sortieTarget));
+  return [
+    square(home, HOME_FAR),
+    ...look.marks.map(markAt),
+    ...[...look.beings, ...guests]
+      .filter(({ id }) => aimed.has(id))
+      .flatMap((spot) => wayBoxes(home, spot, look.cell)),
+  ];
+}
+
+function nearSolid(
+  state: PlayerState,
+  look: OceanLook,
+  standing: readonly { readonly item: Candidate; readonly label: LabelSide | null }[],
+  nameOf: (item: Candidate) => string,
+): Anchored[] {
+  const aimed = new Set(state.sorties.map(sortieTarget));
+  const labelled = standing.flatMap(({ item, label }): Anchored[] => {
+    if (label === null) return [];
+    const isAimed = aimed.has(item.id);
+    const name = isAimed ? timedName(nameOf(item)) : nameOf(item);
+    const box = labelBox({ id: "", x: 0, y: 0 }, 1, name, isAimed ? AIMED_HIGH : LABEL_HIGH, label);
+    return [{ x: item.x, y: item.y, box }];
+  });
+  return [
+    square(playerCell(state), HOME_PX),
+    ...look.marks.map(markAt),
+    ...(look.near ?? []).map(({ x, y, box }) => ({ x, y, box })),
+    ...standing.map(({ item }) => square(item, RING_PX + BADGE)),
+    ...labelled,
+  ];
 }
 
 export function oceanCrowd(state: PlayerState, look: OceanLook): OceanCrowd {
@@ -63,20 +142,30 @@ export function oceanCrowd(state: PlayerState, look: OceanLook): OceanCrowd {
   const near = look.near ?? [];
   const shown = new Set([...beings, ...near].map(({ id }) => id));
   const guests = oceanGuests(state, show, lang, shown, cell);
-  if (!touchable) return { standing: [], small: beings, guests, isFree: null };
+  if (!touchable) {
+    const solid = farSolid(state, look, guests);
+    return { standing: [], small: beings, guests, isFree: null, solid };
+  }
   const aimed = new Set(state.sorties.map(sortieTarget));
   const candidates: Candidate[] = [
     ...guests.map((guest) => ({ id: guest.id, x: guest.x, y: guest.y, being: null, guest })),
     ...beings.map((being) => ({ id: being.id, x: being.x, y: being.y, being, guest: null })),
   ];
+  const buttons = (look.quiet ?? []).map((box) => ({
+    ...box,
+    x: box.x * cell,
+    y: box.y * cell,
+  }));
+  const marked = look.marks.map((mark) => inPixels(markAt(mark), cell));
+  const nameOf = ({ being, guest }: Candidate): string =>
+    being === null ? (guest?.march.name ?? "") : beingName(being, lang);
   const { standing: found, isFree } = standOut(candidates, {
     cell,
     home: playerCell(state),
     aimed,
-    nameOf: ({ being, guest }) =>
-      being === null ? (guest?.march.name ?? "") : beingName(being, lang),
+    nameOf,
     kept: near.map(({ x, y, box }) => slid(box, x * cell, y * cell)),
-    quiet: (look.quiet ?? []).map((box) => ({ ...box, x: box.x * cell, y: box.y * cell })),
+    quiet: [...buttons, ...marked],
   });
   const close = near.flatMap(({ id, x, y, being, march, isBare }): Stander[] => {
     const at = { label: isBare ? null : "below", isNear: true } as const;
@@ -87,13 +176,23 @@ export function oceanCrowd(state: PlayerState, look: OceanLook): OceanCrowd {
     if (item.being !== null) return [{ item: item.being, guest: null, label }];
     return item.guest === null ? [] : [{ item: null, guest: item.guest, label }];
   });
-  const isClear = clearOf(look.marks, cell);
   const tall = new Set(found.map(({ item }) => item.id));
+  const small = beings.filter((being) => !tall.has(being.id));
+  const kept = setOf([
+    ...buttons,
+    ...marked,
+    ...small.map((being) => inPixels(square(being, DOT_PX), cell)),
+    ...found.map(({ item }) => inPixels(square(item, RING_PX + BADGE), cell)),
+  ]);
   return {
     standing: [...close, ...standing],
-    small: beings.filter((being) => !tall.has(being.id)),
+    small,
     guests,
-    isFree: (box) => isFree(box) && isClear(box),
+    isFree: (box) => isFree(box) && !kept.hits(box),
+    solid: [
+      ...nearSolid(state, look, found, nameOf),
+      ...small.map((being) => square(being, DOT_PX)),
+    ],
   };
 }
 
@@ -112,13 +211,16 @@ function zoneLabel(state: PlayerState, zone: number, lang: Lang): string {
   });
 }
 
-export function oceanScene(
-  state: PlayerState,
-  lang: Lang,
-  crowd: OceanCrowd,
-  faint: readonly FarBeing[],
-  cell: number,
-): OceanScene {
+export interface SceneLook {
+  readonly lang: Lang;
+  readonly faint: readonly FarBeing[];
+  readonly cell: number;
+  readonly tools: ScreenTools;
+  readonly line: string;
+}
+
+export function oceanScene(state: PlayerState, crowd: OceanCrowd, look: SceneLook): OceanScene {
+  const { lang, faint, cell, tools, line } = look;
   const day = seasonDay(state, state.now);
   const zones = [
     ...BALANCE.ocean.zones.map((zone, index) => ({
@@ -133,12 +235,20 @@ export function oceanScene(
     },
   ];
   const waters = weekRichWaters(state);
-  const { isFree } = crowd;
+  const { isFree, solid } = crowd;
+  const names = isFree === null ? null : circleNames(zones, cell, isFree);
+  const written = setOf((names ?? []).map(({ text, x, y }) => nameBox(text, x * cell, y * cell)));
+  const rich = translate(lang, "label.richWaters");
   return {
     zones,
-    names: isFree === null ? null : circleNames(zones, cell, isFree),
+    solid,
+    tools,
+    line,
+    names,
     waterNames:
-      isFree === null ? [] : waterNames(waters, translate(lang, "label.richWaters"), cell, isFree),
+      isFree === null
+        ? []
+        : waterNames(waters, rich, cell, (box) => isFree(box) && !written.hits(box)),
     dots: crowd.small,
     faint,
     waters,

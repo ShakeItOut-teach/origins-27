@@ -31,6 +31,14 @@ describe("les noms écrits sur l'eau", () => {
     expect(circleNames([circle], CELL, () => false)).toEqual([]);
   });
 
+  it("deux noms de zones voisins ne se recouvrent pas", () => {
+    const inner = { outer: 79.2, label: "Zone du crépuscule · Jour 3" };
+    const names = circleNames([circle, inner], CELL, () => true);
+    expect(new Set(names.map(({ text }) => text)).size).toBe(2);
+    const boxes = names.map(boxOf);
+    expect(boxes.filter((box, i) => boxes.some((o, j) => j > i && overlaps(box, o)))).toEqual([]);
+  });
+
   it("les eaux riches sont nommées dans leur rond, à côté de ce qui les couvre", () => {
     const water = { x: 10, y: 20, radius: 12 };
     const [free] = waterNames([water], "Eaux riches", CELL, () => true);

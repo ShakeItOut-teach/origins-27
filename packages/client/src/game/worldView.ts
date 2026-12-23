@@ -116,13 +116,6 @@ export function between(from: WorldCamera, to: WorldCamera, part: number): World
   };
 }
 
-export function labelSpot(camera: WorldCamera, frame: WorldFrame, radius: number): ScreenPoint {
-  const length = Math.hypot(camera.x, camera.y);
-  const ux = length < 1 ? 0 : camera.x / length;
-  const uy = length < 1 ? -1 : camera.y / length;
-  return project(camera, frame, { x: ux * radius, y: uy * radius });
-}
-
 export interface RulerTick {
   readonly value: number;
   readonly at: number;

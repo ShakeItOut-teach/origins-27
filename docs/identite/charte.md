@@ -351,7 +351,8 @@ fondent en elle.
   éruptions), la vie qui pousse en vert-de-gris (plancton).
 - **Se repérer** : une grille fine, les coordonnées au bord haut et au bord gauche sur une étiquette,
   un cercle par zone avec son nom et sa profondeur, en tirets tant qu'elle est fermée, avec le jour où elle
-  s'ouvre. La grille est le seul trait de décor permis, parce qu'elle sert à se repérer. Une case
+  s'ouvre. La grille est le seul trait de décor permis, parce qu'elle sert à se repérer. Un repère ne
+  cache personne : devant un être, un nom ou un bouton, c'est lui qui s'efface, comme la ligne du bas. Une case
   marquée est un cercle pointillé, une arrivée un cercle plein, avec ses coordonnées sur une étiquette.
 - **Deux êtres ne se chevauchent jamais, et aucun n'est déplacé ni retiré** : le plus proche de la
   cellule garde son anneau et son nom, l'autre reste un point à sa case, qui se touche aussi. Un

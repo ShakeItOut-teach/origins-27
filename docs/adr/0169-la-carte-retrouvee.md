@@ -1,7 +1,6 @@
 # ADR 0169 — La carte retrouvée : la goutte, puis l'océan vu d'en haut
 
-Date : 2026-12-23 · État : proposé (branche `carte-retrouvee`), attend que le propriétaire voie les
-images. Remplace, dans l'ADR 0143, les points 1, 2, 7 (la carte du seuil), 8 (le menu), 10, 11, 16
+Date : 2026-12-23 · État : accepté. Remplace, dans l'ADR 0143, les points 1, 2, 7 (la carte du seuil), 8 (le menu), 10, 11, 16
 et 17. Reprend le fonctionnement des ADR 0063, 0090, 0091 et 0130. Change la charte v3 :
 G-05, G-19, G-27, G-29 et la partie « La carte ».
 
@@ -25,6 +24,13 @@ Et sur les boutons posés au bord de la carte, à la question : garder visibles 
 > « Ok 3 boutons »
 
 Le changement de vue est parti avec la goutte : il en reste deux en haut à droite.
+
+Puis, devant six images de la version suivante, à la question : « Est-ce que cette carte vous
+convient, pour que je corrige ces deux défauts et que je la fasse relire ? » (un repère de la grille
+qui cache en partie un voisin au bord gauche ; de loin, sa cellule qui cache le début du nom d'une
+zone) :
+
+> « Oui la carte me convient, corrige les deux défauts »
 
 Ce qui n'est pas entre guillemets n'est pas de lui.
 
@@ -85,7 +91,7 @@ le moteur ne leur donne qu'un côté et une distance (proche, moyenne, lointaine
   proie perd son nom, jamais sa place.
 - **La vue de départ est réglée pour eux** (`game/nearCamera.ts`) : une case y fait environ 26
   points d'écran, soit 14 cases de large sur un petit téléphone au lieu de 20. Elle se décale d'au
-  plus 72 points et change un peu de grossissement ; un nom qui passerait encore sous un bouton ou sous la ligne du bas
+  plus 72 points dans chaque sens et change un peu de grossissement ; un nom qui passerait encore sous un bouton ou sous la ligne du bas
   s'écrit de l'autre côté de son anneau, ou se tait (la fiche et la voix le disent).
 - **Dézoomés, ils se fondent dans la cellule.** Un point dirait une case qu'ils n'ont pas. « Ma
   cellule » les ramène. Une sortie en cours vers l'un d'eux reste dessinée.
@@ -100,6 +106,23 @@ Les tutos, la récolte automatique et les objectifs mènent toujours à une cibl
 hors de l'écran ne reçoit plus l'anneau du tuto (`data-away`), qui passe alors à « ma cellule » pour
 un lieu ou une proie, au tableau pour un gisement ou un prédateur. La récolte automatique a son
 bouton dans l'océan aussi. Les textes qui disaient « dans la goutte » disent « sur la carte ».
+
+## Rien ne se cache : le repère cède
+
+Les repères de la grille et les noms de zones vus de loin étaient posés sans regarder ce qu'il y
+avait dessous. Mesuré sur 48 vues de départ à 375 px : 72 repères sur un être ou son nom, 13 sur
+un bouton ; vus de loin, 183 noms de zones passaient sur la cellule. Il n'y en a plus aucun, aux
+quatre largeurs essayées. L'ordre, du plus fort au plus faible (`game/oceanLabels.ts`) :
+
+1. un être, son nom, votre cellule, une case marquée, un bouton ;
+2. le nom d'une zone ou d'eaux riches. De loin, il glisse le long de son cercle jusqu'à la première
+   place libre, entière à l'écran ; s'il n'y en a pas, il se tait ;
+3. le repère de la grille et la ligne du bas, qui s'effacent. La ligne revient dès que l'eau est
+   libre dessous, et reste lue par un lecteur d'écran.
+
+Deux noms de zones ne se recouvrent pas non plus, et le nom d'un être ne se pose plus sur un être
+resté en point : il change de côté ou se tait. Une exception, vue de loin : les êtres y sont des
+centaines de points, un repère ou un nom de zone peut passer dessus, sinon plus rien ne serait écrit.
 
 ## Dessiner sans fatiguer le téléphone (F-16)
 
@@ -143,7 +166,10 @@ Ni le moteur, ni le serveur, ni la table de déblocage, ni un chiffre d'équilib
 - `game/nearGround.test.ts` : à quatre tailles d'écran, les neuf lieux et proies sont là, ne se
   touchent pas, ne passent sous aucun bouton, et aucun autre être ne quitte sa case.
 - `game/mapBeings.test.ts` : personne ne disparaît, dressé ou point.
-- `game/oceanNames.test.ts` : les noms des eaux laissent la place aux êtres.
+- `game/oceanNames.test.ts` : les noms des eaux laissent la place aux êtres et entre eux.
+- `game/oceanLabels.test.ts` : à quatre largeurs et cinq places de joueur, ce qui est peint sur la
+  toile ; aucun repère sur un être, un nom ou un bouton, aucun nom de zone sous la cellule de loin,
+  la ligne du bas qui s'efface.
 - `game/mapTrips.test.ts` : le Léviathan et l'attaque d'avant l'océan.
 - `ui/MapView.test.ts`, `ui/MapHeld.test.ts`, `ui/MapLayers.test.ts` : une seule vue à la fois,
   chaque être à sa case, les fiches devant les onglets.

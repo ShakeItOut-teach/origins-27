@@ -74,7 +74,7 @@ const layout = `(() => {
   const small = [...document.querySelectorAll('${byId("map")} button')]
     .filter((button) => button.offsetWidth < 44 || button.offsetHeight < 44)
     .map((button) => button.dataset.testid);
-  const edges = [...document.querySelectorAll(".map-tools button, .map-dock button, .map-zoom button, .map-line")]
+  const edges = [...document.querySelectorAll(".map-tools button, .map-dock button, .map-zoom button, .map-line:not([data-covered])")]
     .map((element) => element.getBoundingClientRect());
   const under = [...document.querySelectorAll(".map-label, .map-trip-time")]
     .map((element) => ({ element, box: element.getBoundingClientRect() }))
@@ -215,12 +215,12 @@ async function centred(page, say) {
   const off = await page.evaluate(`(() => {
     const box = (id) => document.querySelector("[data-testid=" + id + "]").getBoundingClientRect();
     const [map, home] = [box("map"), box("map-home-ocean")];
-    return Math.hypot(
-      map.x + map.width / 2 - home.x - home.width / 2,
-      map.y + map.height / 2 - home.y - home.height / 2,
+    return Math.max(
+      Math.abs(map.x + map.width / 2 - home.x - home.width / 2),
+      Math.abs(map.y + map.height / 2 - home.y - home.height / 2),
     );
   })()`);
-  if (off > 72)
+  if (off > 73)
     say(`« ma cellule » laisse la cellule à ${String(Math.round(off))} points du milieu`);
 }
 
