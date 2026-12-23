@@ -26,11 +26,11 @@
       "packages/client/src/cell/draw.ts": 195,
       "packages/client/src/ui/RivalsView.tsx": 51,
       "packages/core/src/player.ts": 138,
-      "packages/core/src/versus.ts": 54
+      "packages/core/src/versus.ts": 47
     },
     "C-03/fonction": {
-      "packages/bots/src/human.ts › simulateHuman": 258,
-      "packages/bots/src/simulate.ts › simulate": 142,
+      "packages/bots/src/human.ts › simulateHuman": 257,
+      "packages/bots/src/simulate.ts › simulate": 132,
       "packages/client/src/App.tsx › App": 378,
       "packages/client/src/cell/draw.ts › drawScene": 382,
       "packages/client/src/cell/oceanLife.ts › drawPredator": 29,
@@ -90,7 +90,7 @@
       "packages/bots/src/tally.test.ts": 1,
       "packages/bots/src/tally.ts": 6,
       "packages/bots/src/tournoi-mondes.test.ts": 8,
-      "packages/bots/src/tournoi.test.ts": 20,
+      "packages/bots/src/tournoi.test.ts": 19,
       "packages/client/public/sw.js": 17,
       "packages/client/src/addressBoot.test.ts": 5,
       "packages/client/src/addressBoot.ts": 40,
@@ -1355,7 +1355,7 @@
       "packages/server/src/tournament.test.ts": 12,
       "packages/server/src/tournament.ts": 41,
       "packages/server/src/war.test.ts": 28,
-      "packages/server/src/war.ts": 39,
+      "packages/server/src/war.ts": 38,
       "scripts/bundle-server.cjs": 3,
       "scripts/essais/cellule-fixe.cjs": 27,
       "scripts/identite/anatomie.cjs": 27,

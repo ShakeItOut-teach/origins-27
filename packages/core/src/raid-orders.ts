@@ -1,7 +1,8 @@
 import type { PreyKind } from "@o27/data";
 import { restingMs } from "./expeditions";
 import { sortieTimes } from "./hunt-orders";
-import { missingTroops, partyOf, troopsLeft } from "./hunt";
+import { partyOf } from "./hunt";
+import { missingTroops, troopsLeft } from "./party";
 import type { Party } from "./hunt";
 import { dropShield } from "./protection";
 import { atDeparture, isAlly, raidOffer, reachableRivals, resolveRaid } from "./rivals";

@@ -16,16 +16,9 @@ import { humansBySlot } from "./crowd";
 import { trackFights } from "./amber";
 import { duelDefenderEvent } from "./duel-events";
 import { bounceRaid } from "./escort";
-import {
-  combatLossPercent,
-  missingTroops,
-  partyOf,
-  partySize,
-  spared,
-  takeLosses,
-  troopsLeft,
-} from "./hunt";
+import { combatLossPercent, partyOf, partySize, spared, takeLosses } from "./hunt";
 import { duelRoom, partyCarry } from "./loot";
+import { missingTroops, troopsLeft } from "./party";
 import { chosenPaths } from "./paths";
 import { totalPower } from "./power";
 import { trackQuests } from "./quests";
