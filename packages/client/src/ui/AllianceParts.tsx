@@ -6,6 +6,7 @@ import {
   bannerRelation,
   donationCost,
   donationPoints,
+  donationsPerDay,
   isOfficer,
   techLevel,
   techThreshold,
@@ -77,7 +78,8 @@ export function PartTechs({ state, lang, onOrder }: PartProps) {
   const officer = isOfficer(state);
   const cost = donationCost();
   const poor = state.resources.sugar < cost.sugar || state.resources.bricks < cost.bricks;
-  const spent = today.donations >= RULES.donation.perDay;
+  const most = donationsPerDay(state);
+  const spent = today.donations >= most;
   return (
     <>
       <p className="sheet-role" data-testid="alliance-donations">
@@ -88,7 +90,7 @@ export function PartTechs({ state, lang, onOrder }: PartProps) {
             String(Math.floor((RULES.donation.points * RULES.donation.recommendedPercent) / 100)),
           )
           .replace("{done}", String(today.donations))
-          .replace("{max}", String(RULES.donation.perDay))}
+          .replace("{max}", String(most))}
       </p>
       {officer && <p className="sheet-role">{t("alliance.officerText")}</p>}
       <div className="costs">

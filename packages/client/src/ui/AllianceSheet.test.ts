@@ -1,9 +1,11 @@
-import { DAY_MS, MICRO, advance, createPlayer } from "@o27/core";
+import { DAY_MS, MICRO, advance, createPlayer, seasonDay } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { BALANCE } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AllianceSheet } from "./AllianceSheet";
+import type { AlliancePart } from "./AllianceSheet";
 
 const SEASON = 1_800_000_000_000;
 /** Les alliances s'ouvrent au jour 9 : la saison a alors huit jours pleins. */
@@ -23,6 +25,45 @@ function member(): PlayerState {
     NOW,
   ).state;
 }
+
+function render(part: AlliancePart, patch: Partial<PlayerState>, credits = 0): string {
+  const base = member();
+  if (base.alliance === null) throw new Error("alliance attendue");
+  const alliance = { ...base.alliance, credits };
+  return renderToStaticMarkup(
+    createElement(AllianceSheet, {
+      state: { ...base, alliance, ...patch },
+      lang: "fr",
+      part,
+      onClose: () => undefined,
+      onOrder: () => true,
+    }),
+  );
+}
+
+function given(donations: number, junctions: number): Partial<PlayerState> {
+  const base = member();
+  if (base.alliance === null) throw new Error("alliance attendue");
+  return {
+    organelles: { ...base.organelles, junctions },
+    alliance: { ...base.alliance, donations, day: seasonDay(base, base.now) },
+  };
+}
+
+const off = (html: string, id: string): boolean =>
+  new RegExp(`<button[^>]*disabled=""[^>]*data-testid="${id}"`).test(html);
+
+describe("les technologies de l'alliance", () => {
+  it("les technologies : les Jonctions ajoutent leurs dons du jour", () => {
+    const most = BALANCE.alliance.donation.perDay;
+    const open = render("techs", given(most, 4));
+    expect(open).toContain(`${String(most)}\u00A0/\u00A0${String(most + 3)}`);
+    expect(open).toContain('data-testid="donate-network"');
+    expect(off(open, "donate-network")).toBe(false);
+    expect(off(render("techs", given(most + 3, 4)), "donate-network")).toBe(true);
+    expect(off(render("techs", given(most, 1)), "donate-network")).toBe(true);
+  });
+});
 
 describe("la page Entraide de l'alliance", () => {
   it("un seul bouton principal : l'aide à tous est un bouton discret (G-10)", () => {
