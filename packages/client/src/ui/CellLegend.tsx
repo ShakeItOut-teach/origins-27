@@ -1,5 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import { cellLegend } from "../game/cellLegend";
+import type { Rubric, Waiting } from "../game/tabs";
 import type { Lang } from "../game/text";
 import { ScreenLegend } from "./ScreenLegend";
 
@@ -9,13 +10,14 @@ export function CellLegend(props: {
   readonly lang: Lang;
   /** Le tableau est montré à la place de la lame : sa marque « + » entre dans la légende. */
   readonly table: boolean;
+  readonly waiting?: Partial<Record<Rubric, Waiting>> | undefined;
 }) {
-  const { state, lang, table } = props;
+  const { state, lang, table, waiting } = props;
   return (
     <ScreenLegend
       lang={lang}
       gesture="legendCell"
-      entries={() => cellLegend(state, lang, table)}
+      entries={() => cellLegend(state, lang, table, waiting)}
       testId="cell-legend"
     />
   );

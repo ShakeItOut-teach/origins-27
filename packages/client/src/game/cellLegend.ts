@@ -4,16 +4,24 @@
  * bouton qui la retire ; sur le tableau, le « + » de ce qui est possible maintenant. Calculée seulement quand on l'ouvre (F-16).
  */
 import type { PlayerState } from "@o27/core";
+import { organelleWaiting } from "./buildingHomes";
 import { queueLines } from "./buildQueue";
 import { nextStepFact } from "./cellFacts";
 import { cellSlots } from "./cellSlots";
 import { factIcons, legendOf, line } from "./facts";
 import type { FactIcon, LegendEntry } from "./facts";
 import { canStep, nextStep } from "./slideSteps";
+import { waitingLabel } from "./tabs";
+import type { Rubric, Waiting } from "./tabs";
 import { translate } from "./text";
 import type { Lang } from "./text";
 
-export function cellLegend(state: PlayerState, lang: Lang, table = false): LegendEntry[] {
+export function cellLegend(
+  state: PlayerState,
+  lang: Lang,
+  table = false,
+  waiting: Partial<Record<Rubric, Waiting>> = {},
+): LegendEntry[] {
   const icons: (FactIcon | "level")[] = [];
   if (cellSlots(state).some((slot) => slot.level > 0)) icons.push("level");
   if (state.buildQueue.length > 0) icons.push(line("queue"));
@@ -23,14 +31,19 @@ export function cellLegend(state: PlayerState, lang: Lang, table = false): Legen
   icons.push(...factIcons(lines.flatMap((one) => [one.what, ...one.costs, ...one.when])));
   if (lines.length > 0) icons.push(line("remove"));
   const entries = legendOf(lang, icons);
-  // Le tableau marque d'un « + » ce qui est possible maintenant : la marque, avant le niveau.
-  if (!table || !cellSlots(state).some((slot) => canStep(state, slot.id))) return entries;
+  const marks = cellSlots(state).flatMap(({ id }): LegendEntry[] => {
+    const wait = organelleWaiting(id, waiting);
+    if (wait === undefined || wait.count <= 0) return [];
+    const text = waitingLabel(lang, translate(lang, `organelle.${id}.name`), wait);
+    return [{ id: `waiting-${id}`, icon: null, waiting: wait, text }];
+  });
   const ready: LegendEntry = {
     id: "ready",
     icon: null,
     mark: translate(lang, "slide.readyMark"),
     text: translate(lang, "legend.ready"),
   };
+  if (table && cellSlots(state).some((slot) => canStep(state, slot.id))) marks.push(ready);
   const level = entries.at(-1)?.id === "level" ? entries.length - 1 : entries.length;
-  return [...entries.slice(0, level), ready, ...entries.slice(level)];
+  return [...entries.slice(0, level), ...marks, ...entries.slice(level)];
 }

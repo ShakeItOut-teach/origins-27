@@ -69,6 +69,10 @@
   z-index: var(--layer-slide-mark);
 }
 
+.wait-dot.on-legend {
+  position: static;
+}
+
 /* Sur un écran large, la barre est une colonne : la pastille se range au bout de la ligne. */
 @media (min-width: 1100px) {
   .wait-badge.on-tab,

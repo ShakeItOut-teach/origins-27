@@ -167,7 +167,7 @@ export function CellStage(props: Props) {
                 <div className="cell-foot" data-testid="cell-foot">
                   {!parts.table && <Caption text={t("slide.caption")} scale={t("slide.scale")} />}
                   {isVisible("buildSlots", state.tier) && (
-                    <CellLegend state={state} lang={lang} table={parts.table} />
+                    <CellLegend {...{ state, lang, waiting }} table={parts.table} />
                   )}
                 </div>
                 <div className="cell-more" data-testid="cell-more">

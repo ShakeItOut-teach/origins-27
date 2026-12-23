@@ -3,6 +3,7 @@ import type { LegendEntry } from "../game/facts";
 import type { useLegend } from "../game/useLegend";
 import { FactGlyph, FactLevel } from "./FactView";
 import { LineIcon } from "./LineIcon";
+import { WaitBadge } from "./WaitBadge";
 import "./Facts.css";
 
 /**
@@ -59,7 +60,9 @@ export function IconLegend(props: {
         {props.entries.map((entry) => (
           <li key={entry.id} data-legend={entry.id}>
             <span className="legend-icon" aria-hidden="true">
-              {entry.mark !== undefined ? (
+              {entry.waiting !== undefined ? (
+                <WaitBadge waiting={entry.waiting} on="legend" />
+              ) : entry.mark !== undefined ? (
                 <span className="legend-mark">{entry.mark}</span>
               ) : entry.icon === null ? (
                 <FactLevel level={1} />

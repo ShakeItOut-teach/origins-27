@@ -5,7 +5,7 @@ import "./WaitBadge.css";
 interface Props {
   /** Ce qui attend ; rien, ou zéro : pas de pastille. */
   readonly waiting: Waiting | undefined;
-  readonly on: "tab" | "page" | "slot" | "rubric";
+  readonly on: "tab" | "page" | "slot" | "legend" | "rubric";
   readonly testId?: string;
 }
 
