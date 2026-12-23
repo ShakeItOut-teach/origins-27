@@ -114,7 +114,7 @@ p {
   max-width: min(100%, 420px);
   min-height: var(--touch);
   padding: var(--space-1) var(--space-3);
-  border: 1px dashed var(--ink-soft);
+  border: var(--line);
   border-radius: var(--radius);
   background: transparent;
   color: var(--ink);
@@ -925,7 +925,6 @@ p {
 
 /* Palier 9 : événements de zone, alliances, Gazette */
 .season-next.is-danger {
-  border-style: solid;
   border-color: var(--eosin);
 }
 
@@ -1197,10 +1196,6 @@ a.button {
   color: var(--ink-soft);
   font-family: var(--font-number);
   font-size: 12px;
-}
-
-p.season-next {
-  margin: 0;
 }
 
 /* Le journal des rapports */
