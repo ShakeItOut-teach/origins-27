@@ -1,5 +1,6 @@
 import { MUTATION_IDS, ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
+import { circle } from "./engrave";
 import { ENGRAVED_RUBRICS, rubricGlyph, SCREEN_GLYPHS } from "./glyphs";
 import { GENE_GLYPHS } from "./glyphsGenes";
 import { ORGANELLE_GLYPHS } from "./glyphsOrganelles";
@@ -26,6 +27,18 @@ describe("les icônes gravées des douze gènes (G-01, G-04, G-08, ADR 0112)", (
         }
       }
     }
+  });
+
+  it("le Flagelle montre trois cellules filles à l'abri de son fouet (ADR 0165)", () => {
+    const layers = GENE_GLYPHS.flagellum;
+    const [cells, ...marks] = layers;
+    const nuclei = marks.filter((mark) => mark.kind === "stroke" && mark.fill === "ink");
+    const whip = marks.filter((mark) => mark.kind === "stroke" && mark.fill === undefined);
+    const daughters = [circle(24, 17, 5.6), circle(17.5, 28, 5.6), circle(30.5, 28, 5.6)];
+    expect(cells?.kind).toBe("body");
+    expect(cells?.d).toBe(daughters.join(""));
+    expect(nuclei).toHaveLength(daughters.length);
+    expect(whip).toHaveLength(1);
   });
 
   it("deux gènes n'ont jamais le même dessin, ni celui d'un bâtiment, d'un onglet ou d'un bouton", () => {

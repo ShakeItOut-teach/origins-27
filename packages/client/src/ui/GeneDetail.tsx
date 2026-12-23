@@ -82,7 +82,7 @@ function FamilyLines({ state, lang, cell }: Pick<Props, "state" | "lang" | "cell
         <span>
           {fillText(t(lineage ? "tree.family.lineageOpen" : "tree.family.lineage"), {
             text: fillText(t(`lineage.${family}.text`), {
-              n: formatCount(BALANCE.lineages[family].percent, lang),
+              n: formatCount(Math.abs(BALANCE.lineages[family].percent), lang),
             }),
           })}
         </span>

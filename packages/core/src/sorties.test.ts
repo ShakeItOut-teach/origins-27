@@ -224,7 +224,7 @@ describe("les instants d'une sortie", () => {
   it("un trajet d'une durée impaire part à la milliseconde entière et se relit (B-20)", () => {
     const { heroes, evolutions } = player();
     const swift = player({
-      evolutions: { ...evolutions, current: 1 },
+      evolutions: { ...evolutions, current: 1, pursuit: 1 },
       heroes: {
         ...heroes,
         owned: { "heros-ichtyosaure": { level: 1, stars: 0, absorbed: 0 } },
