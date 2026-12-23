@@ -160,7 +160,7 @@ async function settleFirst(deps: ServerDeps, playerId: string): Promise<void> {
   // Après la fermeture, aucun combat n'est plus joué : celui dû plus tard ne l'est jamais.
   const until = Math.min(deps.clock(), seasonEndOf(deps.seasonStart));
   try {
-    await settleDue(deps.repo, deps.war, playerId, until, deps.crowd);
+    await settleDue(deps, playerId, until);
   } catch (error) {
     deps.log?.(error);
   }

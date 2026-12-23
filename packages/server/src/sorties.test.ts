@@ -132,6 +132,23 @@ describe("trois attaques contre des humains en même temps (ADR 0161)", () => {
     expect(home.state.reports.filter((report) => report.kind === "raid")).toHaveLength(3);
   });
 
+  it("trois attaques parties et une reçue, toutes échues : une seule visite joue les quatre, chacune à son heure", async () => {
+    const { repo, war, time, deps, stateOf, order, raid } = await world();
+    const higher = serializeState({ ...(await stateOf("cible-3")), zone: 2 });
+    await repo.commit({ playerId: "cible-3", expectedVersion: 1, state: higher, order: null });
+    for (const index of [0, 1, 2]) await order(raid(index));
+    const body: Order = { type: "sendRaid", rival: "o:4", party: partyOf({ hunter: 6 }) };
+    const back = await handleOrder(deps, "cible-3", { orderId: id(90), order: body });
+    expect(done(back)).toMatchObject({ ok: true });
+    time.now = Math.max(...war.attacks().map((attack) => attack.record.resolveAt)) + 60_000;
+    await handleState(deps, ALICE);
+    const fought = war.attacks().map((attack) => attack.summary?.fought);
+    expect(fought).toEqual([true, true, true, true]);
+    const alice = await stateOf(ALICE);
+    const defense = alice.reports.find((report) => report.kind === "defense");
+    expect(defense?.at).toBe(war.attacks()[3]?.record.resolveAt);
+  });
+
   it("chaque ordre écrit toutes ses attaques en un seul appel à la base (B-12)", async () => {
     const { war, order, raid } = await world();
     const calls: number[] = [];

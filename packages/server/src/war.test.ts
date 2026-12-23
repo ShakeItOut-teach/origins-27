@@ -16,9 +16,10 @@ import {
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, BANNER_IDS, SEASON_DAYS } from "@o27/data";
-import type { BannerId, PathId } from "@o27/data";
+import type { BannerId, Order, PathId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { createMemoryRepository, createMemoryWar } from "./memory";
+import type { MemoryWar } from "./memory";
 import { handleOrder, handleState } from "./service";
 import type { ServerDeps } from "./service";
 
@@ -564,5 +565,88 @@ describe("la file des attaques entre humains", () => {
     const gone = await handleOrder(deps, BOB, { orderId: id(3), order: move });
     expect(gone.status === "done" && gone.outcome.ok).toBe(true);
     expect((await stateOf(repo, BOB)).move).toMatchObject({ x: spot.x, y: spot.y });
+  });
+});
+
+describe("une visite règle la file sans se bloquer (B-12, B-28, B-29, ADR 0161)", () => {
+  const raidOn = (state: PlayerState, hunters: number): Order => ({
+    type: "sendRaid",
+    rival: `o:${String(state.slot)}`,
+    party: partyOf({ hunter: hunters }),
+  });
+
+  async function accepted(deps: ServerDeps, player: string, n: number, order: Order) {
+    const reply = await handleOrder(deps, player, { orderId: id(n), order });
+    expect(reply.status === "done" && reply.outcome).toMatchObject({ ok: true });
+  }
+
+  function help(war: MemoryWar, target: PlayerState): Order {
+    const queued = war.attacks().at(-1);
+    if (queued === undefined) throw new Error("attaque attendue");
+    const party = partyOf({ hunter: 5 });
+    return { type: "reinforceAlly", attack: queued.id, slot: target.slot, party };
+  }
+
+  const lastFight = (war: MemoryWar): number =>
+    Math.max(...war.attacks().map((attack) => attack.record.resolveAt));
+
+  it("un combat illisible n'empêche pas le suivant de se jouer, et l'erreur est au journal", async () => {
+    const { repo, war, time, deps, bob0, carol0 } = await world();
+    await accepted(deps, ALICE, 1, raidOn(bob0, 30));
+    await accepted(deps, ALICE, 2, raidOn(carol0, 30));
+    time.now = lastFight(war) + 1000;
+    const [first] = await war.dueAttacks(time.now, ALICE, 1);
+    if (first === undefined) throw new Error("attaque attendue");
+    const crowd = await deps.crowd?.();
+    if (crowd === undefined) throw new Error("foule attendue");
+    const stored = await repo.load(first.defender);
+    const expectedVersion = stored?.version ?? 0;
+    await repo.commit({ playerId: first.defender, expectedVersion, state: "{}", order: null });
+    const logs: unknown[] = [];
+    const log = (error: unknown) => logs.push(error);
+    const seen = await handleState({ ...deps, crowd: () => Promise.resolve(crowd), log }, ALICE);
+    expect(seen.status).toBe("done");
+    const status = (mine: boolean) =>
+      war.attacks().find((attack) => (attack.id === first.id) === mine)?.status;
+    expect([status(true), status(false)]).toEqual(["pending", "resolved"]);
+    expect(logs).toHaveLength(1);
+    expect(String(logs[0])).toContain("sauvegarde invalide");
+  });
+
+  it("les parties d'un combat s'écrivent par identifiant croissant, renforts compris", async () => {
+    const { war, time, deps, carol0 } = await world();
+    await accepted(deps, ALICE, 1, raidOn(carol0, 60));
+    await accepted(deps, BOB, 2, help(war, carol0));
+    time.now = lastFight(war) + 1000;
+    const written: string[][] = [];
+    const settle: MemoryWar["settle"] = (settlement) => {
+      written.push(settlement.writes.map((entry) => entry.playerId));
+      return war.settle(settlement);
+    };
+    await handleState({ ...deps, war: { ...war, settle } }, ALICE);
+    expect(written).toEqual([[ALICE, BOB, CAROL]]);
+    expect(war.attacks()[0]?.summary?.helpers).toBe(1);
+  });
+
+  it("un combat déjà réglé par une autre visite ne se retente pas ; une version périmée, si", async () => {
+    const visit = async (late: (real: MemoryWar["settle"], n: number) => MemoryWar["settle"]) => {
+      const { war, time, deps, bob0 } = await world();
+      await accepted(deps, ALICE, 1, raidOn(bob0, 60));
+      time.now = lastFight(war) + 1000;
+      let settles = 0;
+      const settle: MemoryWar["settle"] = (settlement) => {
+        settles += 1;
+        return late(war.settle, settles)(settlement);
+      };
+      await handleState({ ...deps, war: { ...war, settle } }, ALICE);
+      return { settles, status: war.attacks()[0]?.status };
+    };
+    const other = await visit((real) => async (settlement) => {
+      await real(settlement);
+      return false;
+    });
+    expect(other).toEqual({ settles: 1, status: "resolved" });
+    const stale = await visit((real, n) => (n === 1 ? () => Promise.resolve(false) : real));
+    expect(stale).toEqual({ settles: 2, status: "resolved" });
   });
 });

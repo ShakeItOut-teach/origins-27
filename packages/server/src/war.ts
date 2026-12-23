@@ -122,6 +122,13 @@ export interface Settlement {
   readonly battle: Battle | null;
 }
 
+export interface SettleDeps {
+  readonly repo: PlayerStore;
+  readonly war?: WarRepository;
+  readonly crowd?: () => Promise<Crowd>;
+  readonly log?: (error: unknown) => void;
+}
+
 export interface WarRepository {
   /** Le joueur qui tient cette place dans l'océan de la saison ; `null` si personne. */
   readonly ownerOf: (slot: number) => Promise<string | null>;
@@ -142,8 +149,8 @@ export interface WarRepository {
   readonly recordSpy: (record: SpyRecord) => Promise<void>;
 }
 
-/** Combien d'attaques une visite peut jouer, pour ne pas la ralentir. */
-const SETTLE_PER_VISIT = 3;
+const SETTLE_READ = 10;
+const SETTLE_FOR_OTHERS = 3;
 const SETTLE_ATTEMPTS = 3;
 
 interface Loaded {
@@ -171,6 +178,7 @@ async function settleOne(
   crowd?: Crowd,
 ): Promise<void> {
   for (let attempt = 0; attempt < SETTLE_ATTEMPTS; attempt += 1) {
+    if (attempt > 0 && (await war.findAttack(row.id)) === null) return;
     const attacker = await loadPlayer(repo, row.attacker, crowd);
     const defender = await loadPlayer(repo, row.defender, crowd);
     const helperIds = (await war.escortsOf(row.id)).filter(
@@ -209,7 +217,7 @@ async function settleOne(
         expectedVersion: entry.loaded.version,
         state: serializeState(result.helpers[index]?.state ?? entry.loaded.state),
       })),
-    ];
+    ].sort((one, other) => (one.playerId < other.playerId ? -1 : 1));
     // Le fil d'alliance raconte le combat sans la case de la cible (ADR 0063).
     const battle = result.battle === null ? null : withoutFoeAt(result.battle);
     const summary = settledDuel(result.summary, attacker.state, defender.state);
@@ -218,18 +226,22 @@ async function settleOne(
 }
 
 /** Joue les attaques arrivées à l'heure du combat. Une panne ici ne bloque jamais le joueur. */
-export async function settleDue(
-  repo: PlayerStore,
-  war: WarRepository | undefined,
-  playerId: string,
-  now: number,
-  crowd?: () => Promise<Crowd>,
-): Promise<void> {
+export async function settleDue(deps: SettleDeps, playerId: string, now: number): Promise<void> {
+  const { repo, war } = deps;
   if (war === undefined) return;
-  const rows = await war.dueAttacks(now, playerId, SETTLE_PER_VISIT);
-  if (rows.length === 0) return;
-  const known = crowd === undefined ? undefined : await crowd();
-  for (const row of rows) await settleOne(repo, war, row, known);
+  const due = await war.dueAttacks(now, playerId, SETTLE_READ);
+  if (due.length === 0) return;
+  const known = await deps.crowd?.();
+  const lastMine = due
+    .map((row) => row.attacker === playerId || row.defender === playerId)
+    .lastIndexOf(true);
+  for (const row of due.slice(0, lastMine + 1 + SETTLE_FOR_OTHERS)) {
+    try {
+      await settleOne(repo, war, row, known);
+    } catch (error) {
+      deps.log?.(error);
+    }
+  }
 }
 
 /** L'humain visé par un ordre d'espionnage ou d'attaque, s'il y en a un. */
