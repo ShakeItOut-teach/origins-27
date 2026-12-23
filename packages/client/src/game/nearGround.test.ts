@@ -152,6 +152,17 @@ describe("les lieux et les proies de la goutte, autour de la cellule dans l'océ
     }
   });
 
+  it("à la vue de départ, un nom qui a trouvé sa place ne se tait pas", () => {
+    const frame = { width: 375, height: 510 };
+    for (const slot of [...SLOTS, 13, 97, 181, 190, 349]) {
+      const state = player(slot);
+      const { beings, ground } = groundOf(state, frame);
+      const { standing } = crowdAt(state, beings, ground, cellSize(ground.start, frame));
+      const silent = standing.filter(({ isNear, label }) => isNear === true && label === null);
+      expect(silent).toHaveLength(ground.placed.filter(({ isBare }) => isBare).length);
+    }
+  });
+
   it("un peu dézoomés, les lieux et les proies ne se couvrent pas", () => {
     const frame = { width: 375, height: 510 };
     for (const slot of [...SLOTS, 13, 97, 181, 349]) {

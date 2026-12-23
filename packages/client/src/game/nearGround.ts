@@ -32,6 +32,7 @@ const VISITOR_BAND = 3;
 const SPAN_TRIES = [1, 0.93, 1.07, 0.87, 1.14] as const;
 const ZOOM_COST = 0.5;
 const FOLD = 0.86;
+const TOUCHING = 1;
 
 type NearSubject =
   | { readonly being: NearBeing; readonly march: null }
@@ -201,7 +202,12 @@ export function fittedNear(
   });
   const labelOf = ({ x, y, box }: NearPlaced): Box => {
     const height = box.height - NEAR_RING_PX;
-    return { ...box, x: x * cell, y: y * cell + (NEAR_RING_PX + height) / 2, height };
+    return {
+      x: x * cell,
+      y: y * cell + (NEAR_RING_PX + height) / 2,
+      width: box.width - TOUCHING,
+      height: height - TOUCHING,
+    };
   };
   const rings = [ringOf(home, HOME_PX), ...placed.map((one) => ringOf(one, NEAR_RING_PX))];
   const labels = placed.filter(({ id, isBare }) => aimed.has(id) && !isBare).map(labelOf);
