@@ -21,6 +21,7 @@ import { ArmyFolds } from "./ArmyFolds";
 import { CentrosomeHelp } from "./CentrosomeHelp";
 import { CentrosomePanel } from "./CentrosomePanel";
 import { ClosedLevel } from "./ClosedLevel";
+import { TroopTile } from "./TroopTile";
 import { TroopTray } from "./TroopTray";
 import { UpgradeLine } from "./UpgradeLine";
 
@@ -512,6 +513,16 @@ describe("la file des naissances (ADR 0096)", () => {
       /Vous en avez\u00A0: 9"[^]*?aria-label="Vont naître\u00A0: 21"[^]*?\+21</,
     );
     expect(tile(panel(state), "scout")).not.toContain("Vont naître");
+  });
+
+  it("un grand nombre à naître s'abrège sur la case, et se dit en entier", () => {
+    const html = renderToStaticMarkup(
+      createElement(TroopTile, {
+        ...{ lang: "fr", troop: "hunter", owned: 0, growing: 12_345 },
+        ...{ picked: false, alive: "still", onPick: nothing },
+      }),
+    );
+    expect(html).toMatch(/aria-label="Vont naître\u00A0: 12\s345">\+12,3k</u);
   });
 
   it("la case d'un lot qui attend ne porte pas la montre", () => {

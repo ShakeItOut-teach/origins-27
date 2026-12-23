@@ -51,7 +51,7 @@ export function TroopTile({ lang, troop, owned, growing, picked, alive, onPick }
             role="img"
             aria-label={say("centro.voice.growing", more)}
           >
-            {say("centro.lot.add", more)}
+            {say("centro.lot.add", formatShort(growing * MICRO, lang))}
           </span>
         )}
       </button>
