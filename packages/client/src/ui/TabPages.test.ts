@@ -115,6 +115,16 @@ describe("les icônes du bord droit (ADR 0172)", () => {
     expect(html).toMatch(/data-testid="edge-title">Discussion</);
   });
 
+  it("les icônes du bord droit sont des boutons icônes (G-10)", () => {
+    const html = page({ tab: "alliance", rubric: "chat" }, 12, { member: true });
+    for (const id of ALLIANCE_PARTS) {
+      expect(html).toMatch(
+        new RegExp(`class="glyph-button edge-tab[^>]*data-testid="rubric-${id}"`),
+      );
+    }
+    expect(html).not.toContain("aria-orientation");
+  });
+
   it("les six classements au bord, en français et en anglais, chacun nommé à voix haute", () => {
     for (const lang of ["fr", "en"] as const) {
       const html = page({ tab: "season", rubric: "power" }, 12, { lang });

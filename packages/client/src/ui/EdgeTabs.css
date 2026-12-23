@@ -4,7 +4,7 @@
   align-items: start;
   gap: var(--space-2);
   width: calc(100% + var(--space-3));
-  max-width: 696px;
+  max-width: calc(640px + var(--space-3));
   margin-right: calc(-1 * var(--space-3));
 }
 
@@ -24,10 +24,9 @@
   height: var(--touch);
   padding: 0;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: 50%;
   background: transparent;
   color: var(--icon);
-  cursor: pointer;
 }
 
 .edge-tab.is-on {

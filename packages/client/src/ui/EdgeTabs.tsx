@@ -31,12 +31,7 @@ export function EdgeTabs<T extends string>(props: Props<T>) {
   const { bind, bubble } = useNameBubble();
   return (
     <div className="edge-page">
-      <div
-        className="edge-tabs"
-        role="tablist"
-        aria-orientation="vertical"
-        aria-label={props.label}
-      >
+      <div className="edge-tabs" role="tablist" aria-label={props.label}>
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -45,7 +40,7 @@ export function EdgeTabs<T extends string>(props: Props<T>) {
             aria-selected={tab.id === current}
             aria-label={waitingLabel(lang, tab.name, tab.waiting)}
             title={tab.name}
-            className={`edge-tab${tab.id === current ? " is-on" : ""}`}
+            className={`glyph-button edge-tab${tab.id === current ? " is-on" : ""}`}
             data-testid={tab.testId}
             data-page-tab={props.pages === true ? "" : undefined}
             onClick={() => {
