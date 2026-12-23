@@ -128,10 +128,6 @@ function lineFact(ctx: Ctx, side: BattleSide, id: "attacker" | "defender", index
   return { label: fillText(ctx.t("battle.lineValue"), { line: label, n: value }), parts };
 }
 
-/**
- * Les pertes : la part que le combat prend, puis ce qu'il en reste une fois comptés les
- * pouvoirs qui épargnent des cellules (recherche militaire).
- */
 function lossFacts(ctx: Ctx, side: BattleSide, attacker: boolean): Fact[] {
   if (side.lossPercent === null) return [];
   const { t, n } = ctx;

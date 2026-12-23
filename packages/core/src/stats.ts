@@ -237,14 +237,6 @@ export function withAttackBonus(attacker: PlayerState, force: number): number {
   return applyPercent(force, modifierPercent(attacker, "attack"));
 }
 
-/**
- * Durée d'un trajet dans l'océan, une fois comptés les gènes de mobilité et les héros. Toujours
- * deux pas : les autres sources, arrêtées au plancher des durées, puis la part des héros en
- * centièmes de pour cent (`heroTravelHundredths`), arrêtée à son plancher à elle, sur la durée
- * déjà réduite. Le pourcentage du héros n'est jamais arrondi : chaque niveau de Courant porteur
- * et chaque niveau d'un héros de mouvement raccourcissent un trajet ou le laissent tel quel, sans
- * jamais l'allonger (T1-64). `travelSteps` ne sert qu'à l'affichage (`modifierPercent`).
- */
 export function travelMs(state: PlayerState, ms: number): number {
   const hero = Math.max(HEROES.movementFloorPercent * 100, heroTravelHundredths(state));
   const others = compoundPercent(otherParts(state, "travelTime"));

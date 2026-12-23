@@ -144,11 +144,6 @@ export function pathPercent(state: PlayerState, stat: StatId): number {
   return total;
 }
 
-/**
- * La durée d'un trajet que seules les branches raccourcissent : celui des chasses de proies. La
- * Boussole (Magnétosomes) y vaut comme pour les autres trajets ; les gènes (le Flagelle), le
- * Noyau et les autres bonus de `travelTime` n'y touchent pas, comme avant les 27 chemins.
- */
 export function pathTravelMs(state: PlayerState, ms: number): number {
   return Math.max(1000, Math.floor((ms * (100 + pathPercent(state, "travelTime"))) / 100));
 }

@@ -12,13 +12,13 @@ import {
   familyGenes,
   foePower,
   hasLineage,
+  modifierPercent,
   partyOf,
   partyPower,
   productionRate,
   serializeState,
   totalPower,
   trainMs,
-  travelMs,
   troopShown,
   upkeepRate,
 } from "./index";
@@ -114,13 +114,12 @@ describe("les lignées", () => {
     expect(foePower(lineage, 1)).toBe(1);
   });
 
-  it("Mobilité : les trajets dans l'océan raccourcissent, le gène puis la lignée", () => {
-    const plain = travelMs(player(8), 600_000);
-    const gene = travelMs(player(8, ["flagellum"]), 600_000);
-    const lineage = travelMs(player(8, ["flagellum", "swiftCilia", "quickDivision"]), 600_000);
-    expect(plain).toBe(600_000);
-    expect(gene).toBe(480_000);
-    expect(lineage).toBeLessThan(gene);
+  it("Mobilité : moins de cellules filles perdues, le gène puis la lignée", () => {
+    const three = player(8, ["flagellum", "swiftCilia", "quickDivision"]);
+    expect(modifierPercent(player(8), "losses")).toBe(0);
+    expect(modifierPercent(player(8, ["flagellum"]), "losses")).toBe(-15);
+    expect(modifierPercent(three, "losses")).toBe(-25);
+    expect(modifierPercent({ ...three, tier: 7 }, "losses")).toBe(-15);
   });
 
   it("Résilience : la cellule se défend mieux, le gène puis la lignée", () => {

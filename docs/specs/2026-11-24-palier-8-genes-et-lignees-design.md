@@ -35,7 +35,7 @@ et la règle « trois gènes d'une même famille ouvrent une lignée ».
 
 - **Les six nouveaux gènes** (proposés à partir du palier 8) : Voracité (+25 % de protéines à
   la chasse), Harpons (+30 % de butin porté), Essaimage (naissances 25 % plus rapides),
-  Flagelle (trajets dans l'océan 20 % plus courts), Plaques de cuirasse (+25 % de défense),
+  Flagelle (trajets dans l'océan 20 % plus courts ; depuis l'ADR 0165, pertes au combat −15 %), Plaques de cuirasse (+25 % de défense),
   Dormance (entretien des troupes −15 %). Chacun se voit sur la cellule.
 - **Deux gènes d'une famille ouvrent sa cellule fille de rang 2.**
 
@@ -53,7 +53,7 @@ et la règle « trois gènes d'une même famille ouvrent une lignée ».
 
 - **Trois gènes d'une famille ouvrent sa lignée** : Métabolisme, +20 % de sucre produit
   (donc un cinquième de troupes nourries en plus) ; Prédation, +20 % à l'attaque ; Mobilité,
-  trajets dans l'océan encore 25 % plus courts ; Résilience, +30 % de défense.
+  trajets dans l'océan encore 25 % plus courts (depuis l'ADR 0165, pertes au combat −10 %) ; Résilience, +30 % de défense.
 - **Mêler ou se spécialiser.** Avec douze gènes pour quatre familles, deux gènes partout
   donnent les quatre cellules de rang 2 ; trois gènes dans une famille donnent sa lignée plus
   tôt. Le joueur choisit parmi trois mutations tirées au sort : il oriente, il ne décide pas

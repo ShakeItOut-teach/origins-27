@@ -57,7 +57,8 @@ export const frTroops = {
   "mutation.dormancy.name": "Dormance",
   "mutation.dormancy.effect": "Vos cellules filles mangent moins.",
   "mutation.flagellum.name": "Flagelle",
-  "mutation.flagellum.effect": "Les trajets dans l’océan sont plus courts.",
+  "mutation.flagellum.effect":
+    "Vous perdez moins de cellules filles au combat, à la chasse comme en attaque et en défense.",
   "mutation.voracity.name": "Voracité",
   "mutation.voracity.effect": "Chaque chasse rapporte plus de protéines.",
   "mutation.harpoon.name": "Harpons",
@@ -70,7 +71,7 @@ export const frTroops = {
   "family.resilience.name": "Résilience",
   "lineage.metabolism.text": "{n}\u00a0% de sucre produit en plus.",
   "lineage.predation.text": "Vos attaques frappent {n}\u00a0% plus fort.",
-  "lineage.mobility.text": "Les trajets dans l’océan sont encore plus courts.",
+  "lineage.mobility.text": "{n}\u00a0% de pertes en moins au combat.",
   "lineage.resilience.text": "Votre cellule se défend bien mieux.",
   "troop.toxic.name": "Venimeuse",
   "troop.toxic.role": "Frappe quatre fois plus fort qu’une cellule de niveau 1.",

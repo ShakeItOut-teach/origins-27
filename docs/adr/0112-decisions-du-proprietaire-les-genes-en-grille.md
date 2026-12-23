@@ -125,7 +125,8 @@ au journal d'équilibrage du 15/12/2026.
 
 - **Le Flagelle et la lignée de la Mobilité ne valent rien** : au jour 17, les trajets sont
   déjà au plancher de −75 %. L'agent propose de les faire porter sur les pertes au combat
-  (Flagelle −25 %, lignée −20 %). Ce n'est pas dans ce changement.
+  (Flagelle −25 %, lignée −20 %). Ce n'est pas dans ce changement. **Tranché le 23/12/2026** :
+  pertes au combat, −15 % et −10 % (ADR 0165).
 - **Les gènes d'économie décident de l'APEX** : c'est une stratégie dominante.
 - **Les joueurs moins assidus reculent au classement** face aux organismes simulés (le joueur
   de passage finit au rang 143,5 au lieu de 50) ; le pilleur ne sort des eaux que sept saisons

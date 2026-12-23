@@ -328,6 +328,8 @@ describe("le Léviathan", () => {
     if (struck?.type !== "leviathanStruck") throw new Error("frappe attendue");
     expect(struck.bricks).toBe(Math.floor((step.state.resources.bricks + struck.bricks) / 10));
     expect(step.state.daily).toEqual({ day: seasonDay(state, first), wins: 0, losses: 1 });
+    const spared = player({ slot, now: first - 1000, patch: { mutations: ["flagellum"] } });
+    expect(advance(spared, first).state.troops.hunter).toBe(18);
     // La frappe suivante vient six heures plus tard, pas avant.
     expect(leviathanThreat(step.state)?.strikesAt).toBe(first + strikeMs);
     expect(

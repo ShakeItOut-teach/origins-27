@@ -49,7 +49,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     armorPlates: { stat: "defense", percent: 25, trait: "plates", family: "resilience", row: 2 },
     voracity: { stat: "huntProteins", percent: 35, trait: "mouth", family: "metabolism", row: 3 },
     swarming: { stat: "trainTime", percent: -40, trait: "swarm", family: "predation", row: 3 },
-    flagellum: { stat: "travelTime", percent: -20, trait: "whip", family: "mobility", row: 3 },
+    flagellum: { stat: "losses", percent: -15, trait: "whip", family: "mobility", row: 3 },
     dormancy: { stat: "upkeep", percent: -25, trait: "cyst", family: "resilience", row: 3 },
   },
   /**
@@ -118,7 +118,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
   lineages: {
     metabolism: { stat: "sugarProduction", percent: 20 },
     predation: { stat: "attack", percent: 20 },
-    mobility: { stat: "travelTime", percent: -25 },
+    mobility: { stat: "losses", percent: -10 },
     resilience: { stat: "defense", percent: 30 },
   },
   energy: { max: 10, regenSeconds: 1200 },

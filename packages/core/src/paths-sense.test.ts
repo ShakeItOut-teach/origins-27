@@ -351,16 +351,15 @@ describe("la Boussole raccourcit aussi les chasses de proies", () => {
     expect(hunting.hunt?.returnsAt).toBe(NOW + preyOffer(target, compass).durationMs);
   });
 
-  it("sans branche, avec ou sans Flagelle : la même durée qu'avant les 27 chemins", () => {
+  it("sans branche, avec ou sans Cils : la même durée qu'avant les 27 chemins", () => {
     const plain = seeing(null);
-    const flagellum = { ...plain, mutations: [...plain.mutations, "flagellum" as const] };
-    // Le Flagelle raccourcit bien les trajets… mais pas les chasses de proies.
-    expect(travelMs(flagellum, 600_000)).toBeLessThan(travelMs(plain, 600_000));
+    const swimming = { ...plain, organelles: { ...plain.organelles, cilia: 5 } };
+    expect(travelMs(swimming, 600_000)).toBeLessThan(travelMs(plain, 600_000));
     for (const target of prey) {
       const before = base(target.band) + WINDOW;
       expect(preyOffer(target).durationMs).toBe(before);
       expect(preyOffer(target, plain).durationMs).toBe(before);
-      expect(preyOffer(target, flagellum).durationMs).toBe(before);
+      expect(preyOffer(target, swimming).durationMs).toBe(before);
       expect(preyOffer(target, seeing("ocellus")).durationMs).toBe(before);
       expect(preyOffer(target, seeing("pseudopods")).durationMs).toBe(before);
     }

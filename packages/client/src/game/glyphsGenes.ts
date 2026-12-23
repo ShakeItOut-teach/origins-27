@@ -142,7 +142,6 @@ export const GENE_GLYPHS: Readonly<Record<MutationId, readonly Layer[]>> = {
     dot(21, 33, 1.7),
   ],
 
-  // Flagelle : les trajets dans l'océan raccourcissent, une cellule et son long fouet ondulant.
   flagellum: [
     stroke("M24 24c-3-5-6 5-9 0s-6 5-9 0-4 4-5 2", 1.8),
     body(ellipse(33, 24, 10, 7.5), {

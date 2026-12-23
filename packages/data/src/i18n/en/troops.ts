@@ -59,7 +59,8 @@ export const enTroops = {
   "mutation.dormancy.name": "Dormancy",
   "mutation.dormancy.effect": "Your daughter cells eat less.",
   "mutation.flagellum.name": "Flagellum",
-  "mutation.flagellum.effect": "Trips across the ocean are shorter.",
+  "mutation.flagellum.effect":
+    "You lose fewer daughter cells in combat, whether hunting, attacking or defending.",
   "mutation.voracity.name": "Voracity",
   "mutation.voracity.effect": "Each hunt brings back more proteins.",
   "mutation.harpoon.name": "Harpoons",
@@ -72,7 +73,7 @@ export const enTroops = {
   "family.resilience.name": "Resilience",
   "lineage.metabolism.text": "{n}% more sugar produced.",
   "lineage.predation.text": "Your attacks hit {n}% harder.",
-  "lineage.mobility.text": "Trips across the ocean are shorter still.",
+  "lineage.mobility.text": "{n}% fewer losses in combat.",
   "lineage.resilience.text": "Your cell defends itself much better.",
   "troop.toxic.name": "Venomous",
   "troop.toxic.role": "Hits four times harder than a level 1 cell.",

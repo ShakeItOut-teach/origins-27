@@ -43,6 +43,8 @@ const secondRow = (): PlayerState => player({ tier: 8, mutations: ["swiftCilia",
 const thirdRow = (): PlayerState =>
   player({ tier: 11, mutations: ["swiftCilia", "thickWall", "thrift", "harpoon"] });
 
+const SURVIVING = { fury: 0, guard: 0, survival: 8, haste: 0 };
+
 interface Marked {
   readonly "data-testid"?: string;
   readonly onClick?: () => void;
@@ -302,6 +304,20 @@ describe("le détail d'un gène", () => {
     );
   });
 
+  it("le Flagelle dit qu'il épargne des cellules filles au combat, plus rien des trajets", () => {
+    const fr = detail("flagellum", { state: thirdRow() });
+    expect(fr).toContain('aria-label="Pertes au combat −15\u00A0%"');
+    expect(fr).toContain(
+      "Vous perdez moins de cellules filles au combat, à la chasse comme en attaque et en défense.",
+    );
+    expect(fr).not.toMatch(/trajet/i);
+    const en = detail("flagellum", { state: thirdRow(), lang: "en" });
+    expect(en).toContain(
+      "You lose fewer daughter cells in combat, whether hunting, attacking or defending.",
+    );
+    expect(en).not.toMatch(/trip|travel/i);
+  });
+
   it("une baisse garde son signe", () => {
     expect(detail("thrift", { state: secondRow() })).toContain("−10 %");
   });
@@ -317,24 +333,25 @@ describe("le détail d'un gène", () => {
     expect(detail("digestivePouch", { state: taken })).toContain("+25 %");
   });
 
-  it("au plancher des trajets, le détail du Flagelle dit qu'il n'apporte rien de plus", () => {
-    const at = (level: number): string => {
+  it("au plancher des pertes, le détail du Flagelle dit qu'il n'apporte rien de plus", () => {
+    const at = (nucleus: number): string => {
       const base = thirdRow();
-      const organelles = { ...base.organelles, nucleus: level, cilia: level };
-      return detail("flagellum", { state: { ...base, organelles } });
+      const organelles = { ...base.organelles, nucleus };
+      return detail("flagellum", { state: { ...base, organelles, drills: SURVIVING } });
     };
-    expect(at(16)).toContain("Plancher atteint\u00A0: ce gène n’apporte rien de plus");
-    expect(at(15)).toContain("−71 % → −75 %");
-    expect(at(15)).not.toContain("Plancher atteint");
+    expect(at(19)).toContain("Plancher atteint\u00A0: ce gène n’apporte rien de plus");
+    expect(at(18)).toContain("−74 % → −75 %");
+    expect(at(18)).not.toContain("Plancher atteint");
     expect(at(5)).not.toContain("gene-floor");
   });
 
   it("un gène pris ou écarté ne parle pas du plancher", () => {
     const base = thirdRow();
-    const organelles = { ...base.organelles, nucleus: 20, cilia: 20 };
-    const taken = { ...base, organelles, mutations: [...base.mutations, "voracity", "swarming"] };
+    const organelles = { ...base.organelles, nucleus: 20 };
+    const mutations: MutationId[] = [...base.mutations, "voracity", "swarming"];
+    const taken = { ...base, organelles, mutations, drills: SURVIVING };
     for (const id of ["swarming", "flagellum"] as const) {
-      expect(detail(id, { state: taken as PlayerState })).not.toContain("gene-floor");
+      expect(detail(id, { state: taken })).not.toContain("gene-floor");
     }
   });
 
@@ -342,16 +359,17 @@ describe("le détail d'un gène", () => {
     const genes: readonly (readonly [MutationId, GeneFamily])[] = [
       ["fastMetabolism", "metabolism"],
       ["digestivePouch", "predation"],
+      ["swiftCilia", "mobility"],
     ];
     try {
       for (const science of [false, true]) {
         setScience(science);
         for (const lang of ["fr", "en"] as const) {
           for (const [id, family] of genes) {
-            const n = formatCount(BALANCE.lineages[family].percent, lang);
+            const n = formatCount(Math.abs(BALANCE.lineages[family].percent), lang);
             const html = detail(id, { lang, families: true });
             const line = html.slice(html.indexOf("family-line"));
-            expect(line, `${lang} ${id}`).toMatch(new RegExp(`${n}[ \u00A0]?%`));
+            expect(line, `${lang} ${id}`).toMatch(new RegExp(`[^−-]${n}[ \u00A0]?%`));
             expect(line).not.toMatch(/cinquième|fifth/);
           }
         }

@@ -55,7 +55,7 @@ Cette spécification garde tout cela, et **corrige trois points**, chacun dit à
 1. les jours 10 et 16 deviennent **9 et 17**, pour tenir la table de déblocage unique (partie 3) ;
 2. la branche « Flagelle » devient **« Magnétosomes » (mot simple : Boussole)**, parce qu'un gène
    s'appelle déjà Flagelle (`flagellum`, `packages/data/src/ids.ts:32` ; trajets −20 %,
-   `packages/data/src/balance.ts`) : deux « Flagelle » dans le même jeu tromperaient ;
+   `packages/data/src/balance.ts` ; pertes au combat depuis l'ADR 0165) : deux « Flagelle » dans le même jeu tromperaient ;
 3. le contre existe **à chaque fourche**, pas seulement au corps (partie 6) : c'est la même
    règle trois fois, apprise une fourche après l'autre. Tranché : le propriétaire a choisi
    « Aux trois » (ADR 0069, décision 4).
