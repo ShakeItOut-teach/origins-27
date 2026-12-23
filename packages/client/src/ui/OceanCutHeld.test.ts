@@ -1,9 +1,15 @@
 import type * as React from "react";
 import type { ComponentProps } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AUTO_HARVEST_UNDERSTOOD_KEY } from "../game/autoHarvestNotice";
+import { CUT_MEMORY_KEY } from "../game/cutMemory";
+import { AutoHarvestNotice } from "./AutoHarvestNotice";
+import { AutoHarvestWindow } from "./AutoHarvestWindow";
+import { CutControls } from "./CutControls";
 import { CutLame } from "./CutLame";
 import { CutSheets } from "./CutSheets";
 import type { CutOpen } from "./CutSheets";
+import { CutTable } from "./CutTable";
 import { forgetHooks, propsOf, renderHeld } from "./heldHooks.fixture";
 import { CutOverlays, OceanCut } from "./OceanCut";
 import { cutProps } from "./oceanCut.fixture";
@@ -22,8 +28,21 @@ function overlays(tree: unknown): ComponentProps<typeof CutOverlays> {
   return props;
 }
 
+const shelf = new Map<string, string>();
+
 beforeEach(() => {
   forgetHooks();
+  shelf.clear();
+  vi.stubGlobal("window", {
+    localStorage: {
+      getItem: (key: string) => shelf.get(key) ?? null,
+      setItem: (key: string, value: string) => shelf.set(key, value),
+    },
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 describe("ce que la carte a ouvert, quand elle se cache (G-18)", () => {
@@ -50,5 +69,55 @@ describe("ce que la carte a ouvert, quand elle se cache (G-18)", () => {
       expect(overlays(map(hidden)).open).toBeNull();
       expect(overlays(map(false)).open).toBeNull();
     }
+  });
+});
+
+describe("la fenêtre de la récolte automatique sur la carte", () => {
+  it("la récolte automatique ouvre sa fenêtre à côté de la coupe", () => {
+    const beside = (): unknown => CutOverlays(overlays(map(false)));
+    expect(propsOf(beside(), AutoHarvestWindow)).toBeNull();
+    propsOf(map(false), CutControls)?.onAutoNotice();
+    expect(propsOf(map(false), AutoHarvestWindow)).toBeNull();
+    const opened = propsOf(beside(), AutoHarvestWindow);
+    expect(opened).not.toBeNull();
+    opened?.onClose();
+    expect(propsOf(beside(), AutoHarvestWindow)).toBeNull();
+  });
+
+  it("fermer la fenêtre de la récolte retient J'ai compris", () => {
+    const onClose = vi.fn();
+    const notice = (): ComponentProps<typeof AutoHarvestNotice> | null =>
+      propsOf(renderHeld(AutoHarvestWindow, { lang: "fr", onClose }), AutoHarvestNotice);
+    notice()?.onClose();
+    expect(shelf.has(AUTO_HARVEST_UNDERSTOOD_KEY)).toBe(false);
+    notice()?.onUnderstood(true);
+    notice()?.onClose();
+    expect(shelf.get(AUTO_HARVEST_UNDERSTOOD_KEY)).toBe("1");
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("du tableau à la coupe, au clavier", () => {
+  it("le bouton de la carte rend la coupe et pose le focus sur votre cellule (F-11)", () => {
+    const focused: unknown[] = [];
+    class Home {
+      focus(options?: FocusOptions): void {
+        focused.push(options);
+      }
+    }
+    vi.stubGlobal("HTMLElement", Home);
+    vi.stubGlobal("requestAnimationFrame", (run: () => void) => {
+      run();
+      return 0;
+    });
+    vi.stubGlobal("document", {
+      querySelector: (selector: string) =>
+        selector === '[data-testid="map-home"]' && propsOf(map(false), CutLame) !== null
+          ? new Home()
+          : null,
+    });
+    shelf.set(CUT_MEMORY_KEY, JSON.stringify({ view: "table" }));
+    propsOf(map(false), CutTable)?.onCut();
+    expect(focused).toEqual([{ preventScroll: true }]);
   });
 });

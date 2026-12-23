@@ -782,7 +782,7 @@
       "packages/client/src/ui/NotifyStats.tsx": 6,
       "packages/client/src/ui/NucleusMenu.css": 8,
       "packages/client/src/ui/NucleusMenu.test.ts": 4,
-      "packages/client/src/ui/NucleusMenu.tsx": 21,
+      "packages/client/src/ui/NucleusMenu.tsx": 16,
       "packages/client/src/ui/NucleusPart.css": 1,
       "packages/client/src/ui/NucleusPart.tsx": 5,
       "packages/client/src/ui/OceanCut.css": 28,

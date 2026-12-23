@@ -5,13 +5,14 @@ import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { tipOf } from "../game/cutMemory";
 import { beingsKey, keyMemo, oceanBeings } from "../game/cutCrowd";
 import type { Being } from "../game/cutCrowd";
-import { CUT_MENU_GESTURES } from "../game/cutMenu";
+import { CUT_MENU_FOCUS, CUT_MENU_GESTURES } from "../game/cutMenu";
 import { cutScene, targetAt } from "../game/cutScene";
 import type { CutTarget } from "../game/cutTargets";
 import { noteGesture } from "../game/gestures";
 import { useKeptOpen } from "../game/keptOpen";
 import { SHOW_ALL } from "../game/mapFilter";
 import { focusMove, useFocusSpot } from "../game/mapFocus";
+import { refocus } from "../game/refocus";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isOrderOpen } from "../game/unlock";
@@ -144,6 +145,7 @@ function OceanCutView(props: Props) {
               onCut={() => {
                 noteGesture("cutMenuCut");
                 thread.setView("cut");
+                refocus(CUT_MENU_FOCUS.cut, { preventScroll: true });
               }}
             />
           )
