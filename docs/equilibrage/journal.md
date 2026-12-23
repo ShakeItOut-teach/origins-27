@@ -4871,8 +4871,8 @@ sucre. Un joueur riche en protéines n'est jamais arrêté dans ses recherches :
 de ses derniers bâtiments pendant que son sucre dort. C'est le cas des graines 6 et 8 (209 et 207 niveaux
 de recherche au jour 21 ; 195 dans la graine 1). Sur 48 mondes, la date de fin suit le nombre de
 recherches (corrélation 0,54). Le correctif du robot (T1-23) ne fait que déplacer la graine 6, déjà au
-bord : avec ou sans lui, elle gagne 385 ou 387 chasses, et la graine 8 finit au jour 25. D'un réglage à l'autre, un monde lent reste lent (0,8) : ce n'est pas
-seulement du bruit.
+bord : avec ou sans lui, elle gagne 385 ou 387 chasses, et la graine 8 finit au jour 25. D'un réglage à
+l'autre, un monde lent reste lent (0,8) : ce n'est pas seulement du bruit.
 
 **Changement :** chaque recherche coûte au niveau 1 400 de sucre (300 avant) et 580 de briques (600
 avant), toujours ×1,5 par niveau ; `rivals.sugar.perDay` de 2420 à 2300, `rivals.bricks.perDay` de 1210
@@ -4933,3 +4933,39 @@ avant), toujours ×1,5 par niveau ; `rivals.sugar.perDay` de 2420 à 2300, `riva
 
 **À surveiller :** les dates restent au jour près. Un autre changement du moteur ou d'un prix peut encore
 faire passer un monde d'un jour à l'autre : 5 mondes sur cent finissent au jour 25.
+
+## 2026-12-23 — La force du héros au tournoi (T1-41)
+
+**Intention :** l'unité du héros pèse nettement plus de 5 % de la force du grand pilleur, sans jamais
+passer 25 % avec ses bonus, chez personne (décision du propriétaire).
+
+**Cause :** l'unité vaut la même chose pour tous en fin de saison, gènes et Symbiosome au maximum ;
+l'armée du grand pilleur, elle, a grossi avec les trois sorties.
+
+**Changement :** `TOURNAMENT.hero.perGene` de 700 à 900. Rien d'autre.
+
+**Mesure avant et après** (les huit mondes, recherches et rivaux déjà réglés ; médiane, puis le plus bas et
+le plus haut) :
+
+| Mesure                        | Borne       | 700 par gène         | 900 par gène         |
+| ----------------------------- | ----------- | -------------------- | -------------------- |
+| Unité seule, grand pilleur    | 5 % ou plus | 4,61 % (4,42 à 5,40) | 5,38 % (5,16 à 6,31) |
+| Unité seule, présent          | 5 % ou plus | 5,89 % (5,52 à 6,32) | 6,87 % (6,46 à 7,37) |
+| Unité et bonus, grand pilleur | 10 à 25 %   | 12,3 % (11,0 à 13,1) | 12,9 % (11,7 à 13,9) |
+| Unité et bonus, présent       | 10 à 25 %   | 14,2 % (12,4 à 15,2) | 15,1 % (13,2 à 16,1) |
+
+**Écarté :**
+
+- **850** : 5,21 % en médiane chez le grand pilleur, mais 4,98 % dans un monde.
+- **1000** : 5,77 % chez lui, mais le joueur calme (deux visites, aucun pillage), qui a la plus petite armée,
+  passe le plafond dans deux mondes sur neuf :
+
+| Joueur calme, unité et bonus |    700 |    900 |   1000 |
+| ---------------------------- | -----: | -----: | -----: |
+| Graine 4                     | 22,7 % | 24,8 % | 25,9 % |
+| Monde des tests              | 22,0 % | 24,2 % | 25,2 % |
+| Les sept autres, au plus     | 19,6 % | 21,3 % | 22,2 % |
+
+**À surveiller :** la marge est mince des deux côtés, 0,38 point au-dessus de 5 % et 0,2 point sous 25 % dans
+le pire monde du joueur calme. Une armée plus grosse ou plus petite en fin de saison demandera de remesurer.
+Aucun test ne vérifie le plafond pour ce joueur dans les huit mondes.

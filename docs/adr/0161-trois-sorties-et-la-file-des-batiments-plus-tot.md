@@ -174,7 +174,7 @@ celle d'une chasse, et une armée coupée en groupes pille avec un groupe plus p
 | Briques d'un rival, par jour passé (`rivals.bricks`)   | 1100         | 1150         |
 | Sucre d'une recherche, au niveau 1 (`evolutions`)      | 300          | 400          |
 | Briques d'une recherche, au niveau 1 (`evolutions`)    | 600          | 580          |
-| Force d'un héros au tournoi, par gène (`hero.perGene`) | 600          | 700          |
+| Force d'un héros au tournoi, par gène (`hero.perGene`) | 600          | 900          |
 
 Un seul prix bouge, celui des recherches ; il monte toujours de ×1,5 par niveau. Le premier jour ne
 change pas : les prédateurs et les recherches arrivent au palier 7, et un rival porte autant qu'avant
@@ -186,12 +186,8 @@ Après les corrections de la revue, deux mondes sur huit finissaient au jour 25 
 prix des recherches ».
 
 La force du héros n'était vérifiée que dans un monde. Elle l'est maintenant aussi dans les huit autres
-(`mondes/equilibre.test.ts`, ADR 0145). La part de son unité seule, en médiane, avec 600 puis 700 par
-gène : 5,45 % puis 5,95 % chez le présent, 4,18 % puis 4,57 % chez le grand pilleur. Sa part totale
-reste entre 10 et 25 % dans les deux cas. À 600, la médiane du grand pilleur passe sous 5 % : 700 est
-donc gardé. **Reste ouvert :** à 700 elle y est encore. Seul le monde des tests (5,15 %) tient la borne
-de 5 % pour lui. Le test des huit mondes garde le même seuil et échoue sur ce point : monter
-encore la force du héros, ou accepter moins chez lui, est un choix d'équilibrage à faire.
+(`mondes/equilibre.test.ts`, ADR 0145) : son unité seule doit peser 5 % ou plus, et 10 à 25 % avec ses
+bonus. Voir « La force du héros ».
 
 ### Ce que ça donne
 
@@ -240,6 +236,29 @@ niveaux 19 et 20 : aucun niveau ne dépasse la réserve. Le butin des rivaux mon
 5 mondes au lieu de 11, au jour 21 dans 1 au lieu de 2, et au jour 22, 23 ou 24 dans tous les autres.
 Le réglage divise donc le retard par deux ; il ne le supprime pas. Celui qui ne pille jamais ne gagne
 rien : il finit avant le jour 25 dans 19 mondes sur cent, contre 15 avant.
+
+### La force du héros (T1-41)
+
+**La cause.** L'unité d'un héros au tournoi vaut la même chose pour tous : ses gènes et le rang du
+Symbiosome, tous deux au maximum chez les deux joueurs en fin de saison. L'armée, elle, a grossi avec les
+trois sorties : la part du héros a donc baissé, surtout chez le grand pilleur, qui a la plus grande armée.
+Il n'y peut rien.
+
+**Le réglage.** 900 par gène. Cette force ne sert qu'au tournoi de fin de saison. Les chances des héros,
+leurs bonus et les combats de la saison ne changent pas.
+
+| Médiane des huit mondes       | Borne       |    700 |    900 |
+| ----------------------------- | ----------- | -----: | -----: |
+| Unité seule, grand pilleur    | 5 % ou plus | 4,61 % | 5,38 % |
+| Unité seule, présent          | 5 % ou plus | 5,89 % | 6,87 % |
+| Unité et bonus, grand pilleur | 10 à 25 %   | 12,3 % | 12,9 % |
+| Unité et bonus, présent       | 10 à 25 %   | 14,2 % | 15,1 % |
+
+Avec 900, le grand pilleur est au-dessus de 5 % dans chacun des huit mondes (5,16 % au plus bas).
+
+**Pourquoi pas 1000.** Celui qui ne pille jamais et vient deux fois par jour a la plus petite armée : son
+héros y pèse le plus. À 900, sa part totale monte à 24,8 % dans le pire des neuf mondes ; à 1000, elle
+passe 25 % dans deux mondes (25,2 et 25,9 %), au-dessus du plafond décidé par le propriétaire.
 
 ### Pistes écartées
 
