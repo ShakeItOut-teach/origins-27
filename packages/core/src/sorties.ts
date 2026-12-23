@@ -67,6 +67,11 @@ export function firstSortie<T extends SortieType>(
   return sortiesOf(state, type)[0] ?? null;
 }
 
+export function raidsBackAt(state: Pick<PlayerState, "sorties">): number | null {
+  const backs = sortiesOf(state, "raid").map((raid) => raid.returnsAt);
+  return backs.length === 0 ? null : Math.max(...backs);
+}
+
 export function groupsOut(state: Pick<PlayerState, "sorties">): readonly GroupSortie[] {
   return state.sorties.filter((sortie): sortie is GroupSortie => sortie.type !== "expedition");
 }

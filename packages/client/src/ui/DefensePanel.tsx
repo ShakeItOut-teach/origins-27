@@ -1,10 +1,10 @@
-import { defensePower, isNewcomer, protectedUntil, firstSortie } from "@o27/core";
+import { defensePower, isNewcomer, protectedUntil, raidsBackAt } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { formatAway, formatHours, translate } from "../game/text";
+import { fillText, formatAway, formatDuration, formatHours, translate } from "../game/text";
 import type { Lang } from "../game/text";
 
 interface Props {
@@ -22,7 +22,7 @@ interface Props {
  */
 export function DefensePanel({ state, lang, onOrder, incoming }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
-  const raid = firstSortie(state, "raid");
+  const raidBack = raidsBackAt(state);
   const shieldLeft = protectedUntil(state, state.now) - state.now;
   // L'heure de la nuit est gardée en temps universel ; le joueur la choisit à son heure locale.
   const zone = new Date(state.now).getTimezoneOffset();
@@ -63,7 +63,7 @@ export function DefensePanel({ state, lang, onOrder, incoming }: Props) {
           <button
             type="button"
             className="button button-quiet"
-            disabled={raid !== null}
+            disabled={raidBack !== null}
             data-testid="away"
             onClick={() => {
               onOrder({ type: "goAway" });
@@ -71,7 +71,13 @@ export function DefensePanel({ state, lang, onOrder, incoming }: Props) {
           >
             {t("action.away")}
           </button>
-          <p className="away-hint">{t("label.awayHint")}</p>
+          <p className="away-hint" data-testid="away-hint">
+            {raidBack === null
+              ? t("label.awayHint")
+              : raidBack > state.now
+                ? fillText(t("label.awayBusy"), { t: formatDuration(raidBack - state.now, lang) })
+                : t("versus.waiting")}
+          </p>
         </>
       )}
       <div className="night" data-testid="night">

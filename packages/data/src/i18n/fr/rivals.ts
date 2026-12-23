@@ -28,6 +28,7 @@ export const frRivals = {
   "raid.strikeHint": "Votre groupe attaque {n}",
   "action.away": "Mode absent",
   "label.awayHint": "Protégé 3 jours. Attaquer y met fin.",
+  "label.awayBusy": "Votre groupe attaque\u00A0: mode absent possible à son retour, dans {t}.",
   "label.awayResting": "Mode absent de nouveau possible dans {t}",
   "label.shieldDrop": "Attaquer met fin à votre protection.",
   "label.bubble": "Bulle de protéines",

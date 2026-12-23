@@ -29,6 +29,7 @@ export const enRivals = {
   "raid.strikeHint": "Your group is attacking {n}",
   "action.away": "Away mode",
   "label.awayHint": "Protected for 3 days. Attacking ends it.",
+  "label.awayBusy": "Your group is attacking: away mode is possible once it returns, in {t}.",
   "label.awayResting": "Away mode available again in {t}",
   "label.shieldDrop": "Attacking ends your protection.",
   "label.bubble": "Protein bubble",

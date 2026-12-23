@@ -5,6 +5,7 @@ export {
   firstSortie,
   groupsOut,
   isTaming,
+  raidsBackAt,
   recallOrder,
   sortieArrival,
   sortieAt,
