@@ -1,7 +1,6 @@
-import { capacity, plannedLevel, upgradeBlock } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { RESOURCE_IDS } from "@o27/data";
 import type { ResourceId } from "@o27/data";
+import { storePath } from "../game/missing";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { GoMark } from "./GoMark";
@@ -14,29 +13,21 @@ interface Props {
   readonly onOpenStore: () => void;
 }
 
-/** Vrai si un prix dépasse ce que la réserve peut contenir : on ne pourra jamais le payer ainsi. */
-export function tooBigForStore(
-  state: PlayerState,
-  cost: Readonly<Record<ResourceId, number>>,
-): boolean {
-  return RESOURCE_IDS.some((id) => cost[id] > capacity(state, id));
-}
-
 /**
  * Quand un prix dépasse la réserve, le joueur est bloqué : on le lui dit, et un bouton
  * l'emmène tout droit à ce qu'il faut améliorer. La Vacuole déjà au plus haut, le bouton mènerait
  * à une fiche qui refuse : on dit le chemin qui reste, la recherche ou la sortie des eaux (G-38).
  */
 export function StorageHint({ state, cost, lang, onOpenStore }: Props) {
-  if (!tooBigForStore(state, cost)) return null;
+  const path = storePath(state, cost);
+  if (path === null) return null;
   const store = translate(lang, "organelle.vacuole.name");
-  const block = upgradeBlock(state, "vacuole", plannedLevel(state, "vacuole"));
-  if (block === "needsLand" || block === "maxLevel") {
-    const path = block === "needsLand" ? "sheet.storeNeedsLand" : "sheet.storeTop";
+  if (path.kind === "storeTop") {
+    const top = path.land ? "sheet.storeNeedsLand" : "sheet.storeTop";
     return (
       <p className="storage-hint" data-testid="storage-hint">
         <span>
-          {fillText(translate(lang, path), {
+          {fillText(translate(lang, top), {
             o: store,
             r: translate(lang, "evolution.reserve.name"),
           })}
@@ -44,10 +35,10 @@ export function StorageHint({ state, cost, lang, onOpenStore }: Props) {
       </p>
     );
   }
-  const action = state.organelles.vacuole === 0 ? "sheet.buildStore" : "sheet.openStore";
+  const action = path.build ? "sheet.buildStore" : "sheet.openStore";
   return (
     <p className="storage-hint" data-testid="storage-hint">
-      <span>{fillText(translate(lang, "sheet.tooBig"), { o: store.toLowerCase() })}</span>
+      <span>{fillText(translate(lang, "sheet.tooBig"), { o: store })}</span>
       <button
         type="button"
         className="link-button"

@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
 import { noteGesture } from "../game/gestures";
 import { reducedMotion } from "../game/motion";
+import { deviceShelf } from "../game/shelf";
 import {
   NOTHING_SEEN,
   chestName,
@@ -33,15 +34,6 @@ interface Props {
   /** Ouvre le premier coffre, comme avant : le joueur le touche lui-même. */
   readonly onOpenChest: () => void;
   readonly onOrder: (order: Order) => void;
-}
-
-/** Le stockage de l'appareil ; `null` s'il est refusé : le stock marche alors sans mémoire. */
-function shelf(): Storage | null {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
 }
 
 /** Le vol d'un objet vers le bouton : moins d'une seconde, comme les grains de ressources. */
@@ -106,12 +98,12 @@ function useArrivals(count: number, button: RefObject<HTMLButtonElement | null>)
 /** Ce qui a été vu, gardé sur l'appareil et remis au pas du stock (coffres ouverts, dépenses). */
 function useSeen(items: StockItems): readonly [StockSeen, (seen: StockSeen) => void] {
   const [seen, setSeen] = useState<StockSeen>(() => {
-    const storage = shelf();
+    const storage = deviceShelf();
     return storage === null ? NOTHING_SEEN : readSeen(storage);
   });
   const remember = (next: StockSeen): void => {
     setSeen(next);
-    const storage = shelf();
+    const storage = deviceShelf();
     if (storage !== null) saveSeen(storage, next);
   };
   const settled = settleSeen(seen, items);

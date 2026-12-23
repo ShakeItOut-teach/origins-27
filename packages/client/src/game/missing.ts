@@ -1,4 +1,12 @@
-import { advance, capacity, crisisRate, productionRate, upkeepRate } from "@o27/core";
+import {
+  advance,
+  capacity,
+  crisisRate,
+  plannedLevel,
+  productionRate,
+  upgradeBlock,
+  upkeepRate,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId } from "@o27/data";
@@ -72,4 +80,30 @@ export function producerToBuild(state: PlayerState, resource: ResourceId): Organ
       );
     }) ?? null
   );
+}
+
+export type StorePath =
+  | { readonly kind: "store"; readonly build: boolean }
+  | { readonly kind: "storeTop"; readonly land: boolean };
+
+export function storePath(
+  state: PlayerState,
+  cost: Readonly<Record<ResourceId, number>>,
+): StorePath | null {
+  if (RESOURCE_IDS.every((id) => cost[id] <= capacity(state, id))) return null;
+  const block = upgradeBlock(state, "vacuole", plannedLevel(state, "vacuole"));
+  return block === "needsLand" || block === "maxLevel"
+    ? { kind: "storeTop", land: block === "needsLand" }
+    : { kind: "store", build: state.organelles.vacuole === 0 };
+}
+
+export type LackPath =
+  | { readonly kind: "hunt" | "eaten" | "idle" }
+  | { readonly kind: "build"; readonly organelle: OrganelleId };
+
+export function lackPath(state: PlayerState, { resource }: Pick<Shortfall, "resource">): LackPath {
+  if (resource === "proteins") return { kind: "hunt" };
+  if (resource === "sugar" && upkeepRate(state) > 0) return { kind: "eaten" };
+  const organelle = producerToBuild(state, resource);
+  return organelle === null ? { kind: "idle" } : { kind: "build", organelle };
 }

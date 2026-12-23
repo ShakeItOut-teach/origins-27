@@ -2,7 +2,9 @@
 
 Date : 2026-12-09 · État : acceptée (demande du propriétaire du 09/12/2026) · changée en partie
 par l'ADR 0131 (points 2, 3 et 4 : une ligne sans « +1 » ni mots, la barre aux quatre lots et
-« Naître × n », l'explication de l'entretien dans le « ? »)
+« Naître × n », l'explication de l'entretien dans le « ? ») et par l'ADR 0163 (point 2 : des cases,
+l'armée d'abord ; point 3 : un panneau fixe, un curseur, un nombre à taper et « Max » ; le texte de
+l'organite est dans le « ? »)
 
 ## Contexte
 
@@ -28,7 +30,7 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
    ouverte dit sur sa ligne combien de gènes il manque, et de quelle famille. Au téléphone
    (375 px), on voit sept lignes d'un coup ; il en tenait deux.
 3. **Toucher une ligne choisit la cellule fille.** Ses autres boutons attendent dans une barre
-   collée en bas (`ui/TroopBar.tsx`) : le nombre qu'on écrit avec « Naître », « Max », le prix
+   collée en bas (aujourd'hui `ui/TroopTray.tsx`) : le nombre qu'on écrit avec « Naître », « Max », le prix
    du lot et ce qui manque. Une cellule fermée y dit comment l'ouvrir, avec « Voir les gènes ».
    Sans choix, c'est la première cellule qu'on peut faire naître. Une naissance en cours s'y lit
    aussi, avec « Annuler ».

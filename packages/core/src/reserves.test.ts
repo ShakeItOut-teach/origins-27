@@ -60,9 +60,10 @@ describe("ce que des naissances coûtent à nourrir, vu avant de les lancer (ADR
   const state = { ...born, organelles: { ...born.organelles, mitochondrion: 3 } };
   const made = crisisRate(state, productionRate(state, "sugar"));
 
-  it("l'entretien ajouté, par heure : 32,4 sucre pour un chasseur, 64,8 pour deux", () => {
-    expect(birthUpkeep(state, "hunter", 1).addedPerHour).toBe(32_400_000);
-    expect(birthUpkeep(state, "hunter", 2).addedPerHour).toBe(64_800_000);
+  it("l'entretien par heure : 32,4 sucre pour un chasseur, 64,8 pour deux, rien sans naissance", () => {
+    expect(birthUpkeep(state, "hunter", 1).perHour).toBe(32_400_000);
+    expect(birthUpkeep(state, "hunter", 2).perHour).toBe(64_800_000);
+    expect(birthUpkeep(state, null, 0)).toEqual({ perHour: 0, outruns: false });
   });
 
   it("une naissance que la production nourrit encore ne déborde pas ; trop, si", () => {
@@ -80,8 +81,8 @@ describe("ce que des naissances coûtent à nourrir, vu avant de les lancer (ADR
       trainingQueue: [{ troop: "hunter" as const, count: 1, paid: state.resources }],
     };
     expect(birthUpkeep(waiting, "hunter", 1).outruns).toBe(true);
-    // L'ajout, lui, ne dépend que des naissances qu'on lance.
-    expect(birthUpkeep(waiting, "hunter", 1).addedPerHour).toBe(32_400_000);
+    expect(birthUpkeep(waiting, "hunter", 1).perHour).toBe((fit + 1) * 32_400_000);
+    expect(birthUpkeep(waiting, null, 0).perHour).toBe(fit * 32_400_000);
   });
 
   it("pendant une crise de saison, la production qui compte est celle de la crise", () => {

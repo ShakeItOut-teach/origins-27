@@ -21,13 +21,6 @@ interface Props {
   readonly onAsk: (rank: number) => void;
 }
 
-/**
- * Un niveau de cellules filles encore fermé (ADR 0131) : ses silhouettes grises, chacune sous
- * un petit cadenas gravé, avec son étiquette de niveau (G-06), sans nom ni ce qu’elle vaut ; le mystère
- * reste. Une silhouette touchée est un bouton éteint : elle sonne `refuse` (G-22), le geste est
- * compté, et ce qui manque, écrit dessous, se marque. Ce qui manque se lit toujours, sans le « ? » (F-03, G-13) : les organites à
- * monter (ADR 0104), puis la recherche du niveau, au Réticulum.
- */
 export function ClosedLevel({ level, now, lang, onResearch, asked, onAsk }: Props) {
   const why = `closed-why-${String(level.rank)}`;
   return (

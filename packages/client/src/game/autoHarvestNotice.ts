@@ -6,8 +6,8 @@
  */
 import type { Gesture, Order } from "@o27/data";
 import { noteGesture } from "./gestures";
-
-type Shelf = Pick<Storage, "getItem" | "setItem">;
+import { deviceShelf } from "./shelf";
+import type { Shelf } from "./shelf";
 
 export const AUTO_HARVEST_UNDERSTOOD_KEY = "o27.recolte-auto.comprise.v1";
 
@@ -72,15 +72,6 @@ export function toggleAutoHarvest(
  */
 export function closeNotice(understood: boolean, device: NoticeDevice): void {
   if (understood && saveUnderstood(device.storage)) device.note("autoHarvestUnderstood");
-}
-
-/** Le stockage de l'appareil, ou `null` s'il n'y en a pas (rendu hors navigateur, accès refusé). */
-export function deviceShelf(): Shelf | null {
-  try {
-    return typeof window === "undefined" ? null : window.localStorage;
-  } catch {
-    return null;
-  }
 }
 
 export function noticeDevice(): NoticeDevice {

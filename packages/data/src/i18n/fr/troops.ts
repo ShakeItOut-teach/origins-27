@@ -45,7 +45,6 @@ export const frTroops = {
   "lexicon.fleeing": "Une cellule nageuse, difficile à rattraper.",
   "label.upkeepText":
     "Chaque cellule fille consomme du sucre. Si la réserve tombe à zéro, les cellules en trop meurent de faim.",
-  "state.starving": "Vous dépensez plus de sucre que vous n’en produisez.",
   "starve.title": "Famine",
   "starve.text": "Cellules filles mortes de faim",
 

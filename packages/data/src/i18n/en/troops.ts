@@ -47,7 +47,6 @@ export const enTroops = {
   "lexicon.fleeing": "A swimming cell, hard to catch.",
   "label.upkeepText":
     "Each daughter cell uses up sugar. If the store drops to zero, the cells you cannot feed starve.",
-  "state.starving": "You are spending more sugar than you make.",
   "starve.title": "Famine",
   "starve.text": "Daughter cells starved",
 

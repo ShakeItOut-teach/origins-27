@@ -1,102 +1,115 @@
 import { closedRanks } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { ReactNode } from "react";
+import { TROOP_ROLE_KEYS } from "@o27/data";
 import type { TextKey, TroopId } from "@o27/data";
 import { centrosomeSheetLegend, helpItems } from "../game/centrosomeView";
 import type { LegendEntry } from "../game/facts";
-import type { HelpItem } from "../game/centrosomeView";
+import type { HelpItem, Hunger } from "../game/centrosomeView";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import type { useLegend } from "../game/useLegend";
+import { useReveal } from "../game/useReveal";
 import { FactGlyph, FactLevel } from "./FactView";
 import { ResourceIcon, TroopIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
+import type { LineIconName } from "./LineIcon";
 import { StatGlyph } from "./TroopFigure";
 
-const KEYS: Readonly<Record<HelpItem, TextKey>> = {
+const KEYS: Readonly<Record<Exclude<HelpItem, "role">, TextKey>> = {
+  nursery: "organelle.nursery.role",
   head: "centro.help.head",
   upkeep: "label.upkeepText",
-  owned: "centro.help.owned",
+  short: "centro.upkeepOutruns",
   attack: "centro.help.attack",
   defense: "centro.help.defense",
   birth: "centro.help.birth",
   cost: "centro.help.cost",
   pick: "centro.help.pick",
+  old: "centro.help.old",
   closed: "centro.help.closed",
 };
 
-/**
- * Le signe que chaque ligne de l'aide explique ; la tête et le choix n'en ont pas. Le cadenas
- * montre une cellule fille vraiment fermée pour ce joueur (la première du premier niveau fermé).
- */
-function sign(item: HelpItem, closed: TroopId | undefined): ReactNode {
-  switch (item) {
-    case "owned":
-    case "attack":
-    case "defense":
-    case "birth":
-      return <StatGlyph name={item} />;
-    case "cost":
-      return <ResourceIcon id="sugar" />;
-    case "upkeep":
-      // L'entretien : la fourchette du bas de l'écran, et l'ATP qu'il coûte.
-      return (
-        <>
-          <LineIcon name="upkeep" size={20} />
-          <ResourceIcon id="sugar" />
-        </>
-      );
-    case "closed":
-      return (
-        <span className="troop-closed-sign">
-          {closed !== undefined && <TroopIcon id={closed} size={24} />}
-          <StatGlyph name="lock" />
-        </span>
-      );
-    case "head":
-    case "pick":
-      return null;
+function phrase(item: HelpItem, picked: TroopId | null, lang: Lang): string {
+  if (item === "role") {
+    const role = picked === null ? null : TROOP_ROLE_KEYS[picked];
+    return role === null ? "" : translate(lang, role);
   }
+  return fillText(translate(lang, KEYS[item]), {
+    o: translate(lang, "organelle.reticulum.name"),
+  });
 }
 
-/**
- * Le signe d'une entrée de la partie organite, dessiné comme dans toutes les légendes (IconLegend) :
- * sa marque, sa pilule de niveau, ou son icône, au trait ou gravée.
- */
+const LINES: Partial<Record<HelpItem, LineIconName>> = {
+  birth: "time",
+  upkeep: "upkeep",
+  short: "famine",
+};
+
+type Examples = Readonly<Record<"role" | "old" | "closed", TroopId | undefined>>;
+
+function sign(item: HelpItem, examples: Examples): ReactNode {
+  const name = LINES[item];
+  if (name !== undefined) return <LineIcon name={name} size={20} />;
+  if (item === "head") return <StatGlyph name="owned" />;
+  if (item === "attack" || item === "defense") return <StatGlyph name={item} />;
+  if (item === "cost") return <ResourceIcon id="sugar" />;
+  if (item === "closed")
+    return (
+      <span className="troop-closed-sign">
+        {examples.closed !== undefined && <TroopIcon id={examples.closed} size={24} />}
+        <StatGlyph name="lock" />
+      </span>
+    );
+  const example = item === "role" || item === "old" ? examples[item] : undefined;
+  if (example === undefined) return null;
+  return (
+    <>
+      {item === "old" && <LineIcon name="cells" size={20} />}
+      <TroopIcon id={example} size={24} />
+    </>
+  );
+}
+
 function SheetSign({ entry }: { readonly entry: LegendEntry }) {
   if (entry.mark !== undefined) return <span className="legend-mark">{entry.mark}</span>;
   if (entry.icon === null) return <FactLevel level={1} />;
   return <FactGlyph icon={entry.icon} />;
 }
 
-/**
- * L'aide du Centrosome, ouverte par son « ? » (ADR 0131) : l'écran ne montre que des signes et
- * des chiffres ; chaque signe est expliqué ici, à côté de sa phrase. Elle ne parle que de ce que
- * l'écran montre (F-03) : la défense avec les rivaux, le cadenas tant qu'un niveau reste fermé ;
- * puis les icônes de la partie organite de la fiche (son seul « ? », G-60).
- */
 export function CentrosomeHelp(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
-  readonly id: string;
-  /** Fermée, l'aide reste dans la page, cachée : le « ? » la commande. */
-  readonly open: boolean;
+  readonly legend: ReturnType<typeof useLegend>;
+  readonly picked: TroopId | null;
+  readonly old: readonly TroopId[];
+  readonly hunger: Hunger | null;
 }) {
-  const t = (key: TextKey): string => translate(props.lang, key);
-  const closed = closedRanks(props.state)[0]?.troops[0];
+  const { state, lang, legend, picked, old, hunger } = props;
+  const shown = useReveal(legend.open, "start");
+  if (!legend.open) return null;
+  const examples: Examples = {
+    role: picked ?? undefined,
+    old: old[0],
+    closed: closedRanks(state)[0]?.troops[0],
+  };
   return (
-    <dl className="centro-help" id={props.id} hidden={!props.open} data-testid="centro-help">
-      {helpItems(props.state).map((item) => (
-        <div key={item} data-testid={`centro-help-${item}`}>
-          <dt>{sign(item, closed)}</dt>
-          <dd>
-            {item === "closed"
-              ? fillText(t(KEYS.closed), { o: t("organelle.reticulum.name") })
-              : t(KEYS[item])}
-          </dd>
-        </div>
-      ))}
-      {props.open &&
-        centrosomeSheetLegend(props.state, props.lang).map((entry) => (
+    <div
+      ref={legend.panel}
+      id={legend.id}
+      role="region"
+      aria-label={translate(lang, "legend.title")}
+      tabIndex={-1}
+    >
+      <div ref={shown} />
+      <dl className="centro-help" data-testid="centro-help">
+        {helpItems(state, { picked, hunger, old: old.length > 0 }).map((item) => (
+          <div key={item} data-testid={`centro-help-${item}`}>
+            <dt>{sign(item, examples)}</dt>
+            <dd>{phrase(item, picked, lang)}</dd>
+          </div>
+        ))}
+        {centrosomeSheetLegend(state, picked, lang).map((entry) => (
           <div key={entry.id} data-testid={`centro-help-sheet-${entry.id}`}>
             <dt>
               <SheetSign entry={entry} />
@@ -104,6 +117,7 @@ export function CentrosomeHelp(props: {
             <dd>{entry.text}</dd>
           </div>
         ))}
-    </dl>
+      </dl>
+    </div>
   );
 }
