@@ -360,11 +360,20 @@ function claimGift(state: PlayerState): Outcome {
   };
 }
 
+export function shopRefusal(
+  state: PlayerState,
+  item: AllianceShopId,
+): "noCredits" | "noConstruction" | null {
+  if ((state.alliance?.credits ?? 0) < RULES.shop[item].price) return "noCredits";
+  return item === "instant" && state.construction === null ? "noConstruction" : null;
+}
+
 function buy(state: PlayerState, item: AllianceShopId): Outcome {
   const alliance = current(state);
   if (alliance === null) return { error: "noAlliance" };
+  const refusal = shopRefusal({ ...state, alliance }, item);
+  if (refusal !== null) return { error: refusal };
   const price = RULES.shop[item].price;
-  if (alliance.credits < price) return { error: "noCredits" };
   const paid: PlayerState = {
     ...state,
     alliance: { ...alliance, credits: alliance.credits - price },
@@ -387,10 +396,9 @@ function buy(state: PlayerState, item: AllianceShopId): Outcome {
     case "shield":
       return { state: raiseShield(paid, RULES.shop.shield.hours, state.now), events };
     case "instant": {
-      const construction = paid.construction;
-      if (construction === null) return { error: "noConstruction" };
       // Le chantier se termine à l'instant : le moteur le clôt en avançant.
-      return { state: { ...paid, construction: { ...construction, endsAt: state.now } }, events };
+      const construction = paid.construction && { ...paid.construction, endsAt: state.now };
+      return { state: { ...paid, construction }, events };
     }
   }
 }

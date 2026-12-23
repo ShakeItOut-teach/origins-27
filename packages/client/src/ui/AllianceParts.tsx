@@ -8,6 +8,7 @@ import {
   donationPoints,
   donationsPerDay,
   isOfficer,
+  shopRefusal,
   techLevel,
   techThreshold,
 } from "@o27/core";
@@ -190,26 +191,34 @@ export function PartShop({ state, lang, onOrder }: PartProps) {
   const t = (key: TextKey): string => translate(lang, key);
   const alliance = state.alliance;
   if (alliance === null) return null;
-  const construction = state.construction;
   return (
     <>
       <p className="sheet-role">{t("alliance.shopText")}</p>
       <div className="shop" data-testid="alliance-shop">
         {ALLIANCE_SHOP_IDS.map((item) => {
           const price = RULES.shop[item].price;
+          const refusal = shopRefusal(state, item);
           return (
             <button
               key={item}
               type="button"
               className="shop-item"
-              disabled={alliance.credits < price || (item === "instant" && construction === null)}
+              disabled={refusal !== null}
               data-testid={`shop-${item}`}
               onClick={() => {
                 onOrder({ type: "buyAlliance", item });
               }}
             >
               <span>{shopLabel(lang, item)}</span>
-              <strong>{price}</strong>
+              <strong className={refusal === "noCredits" ? "is-missing" : undefined}>
+                {price}
+              </strong>
+              {refusal === "noCredits" && (
+                <small className="is-missing">
+                  {t("missing.title")} {price - alliance.credits}
+                </small>
+              )}
+              {refusal === "noConstruction" && <small>{t("stock.constructionIdle")}</small>}
             </button>
           );
         })}

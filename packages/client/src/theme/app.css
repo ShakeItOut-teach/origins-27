@@ -1063,8 +1063,14 @@ a.button {
   font-family: var(--font-number);
 }
 
+.shop-item .is-missing {
+  color: var(--eosin);
+}
+
 .shop-item:disabled {
-  opacity: 0.5;
+  border-style: dashed;
+  background: var(--raised);
+  color: var(--text-soft);
   cursor: default;
 }
 

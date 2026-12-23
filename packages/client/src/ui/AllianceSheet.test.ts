@@ -4,6 +4,7 @@ import { BALANCE } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { translate } from "../game/text";
 import { AllianceSheet } from "./AllianceSheet";
 import type { AlliancePart } from "./AllianceSheet";
 
@@ -85,6 +86,32 @@ describe("« Donner » éteint", () => {
     }
     for (const row of rows(render("techs", given(0, 1))))
       expect(row).not.toMatch(/missing-brief|Dons aujourd’hui/);
+  });
+});
+
+describe("la boutique de l'alliance", () => {
+  const item = (html: string, id: string): string =>
+    new RegExp(`<button[^>]*data-testid="shop-${id}".*?</button>`).exec(html)?.[0] ?? "";
+  const idle = translate("fr", "stock.constructionIdle");
+  const { energy } = BALANCE.alliance.shop;
+
+  it("la boutique : un article éteint dit ce qui manque", () => {
+    const short = item(render("shop", {}, energy.price - 110), "energy");
+    expect(short).toContain('disabled=""');
+    expect(short).toContain(translate("fr", "missing.title"));
+    expect(short).toMatch(/\D110</);
+    const still = render("shop", { construction: null }, 5000);
+    expect(item(still, "instant")).toContain('disabled=""');
+    expect(item(still, "instant")).toContain(idle);
+    const working = render(
+      "shop",
+      { construction: { organelle: "nursery", toLevel: 2, endsAt: NOW + 60_000, helped: false } },
+      5000,
+    );
+    expect(working).toContain('data-testid="shop-instant"');
+    expect(working).not.toContain('disabled=""');
+    expect(working).not.toContain(idle);
+    expect(working).not.toContain(translate("fr", "missing.title"));
   });
 });
 
