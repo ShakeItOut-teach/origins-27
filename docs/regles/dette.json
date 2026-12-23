@@ -1014,7 +1014,7 @@
       "packages/core/src/evolutions.ts": 44,
       "packages/core/src/expeditions.ts": 28,
       "packages/core/src/foe-at.test.ts": 5,
-      "packages/core/src/gather.ts": 41,
+      "packages/core/src/gather.ts": 35,
       "packages/core/src/gazette.ts": 20,
       "packages/core/src/gene-grid.test.ts": 5,
       "packages/core/src/gene-grid.ts": 34,

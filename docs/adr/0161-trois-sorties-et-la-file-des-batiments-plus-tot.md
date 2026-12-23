@@ -320,6 +320,9 @@ Le 23/12/2026, avant la mise en ligne. **Tout est un choix de Claude**, sans rè
   la rend dans la base par `rendre_gisement`, jamais pour un ordre rejoué, ni pour une récolte
   automatique, que la base n'avait pas comptée. Prise et retour s'écrivent après la réponse, dans la
   même limite que la tâche R-13.
+- **Une récolte partie sous la mer rend tout, même si le joueur est devenu APEX en route.** Le
+  double de la terre ferme ne se retire du butin que si les cellules sont parties après l'arrivée
+  (`apex.endsAt`).
 
 ### Les robots
 
