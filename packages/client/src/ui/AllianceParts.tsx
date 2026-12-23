@@ -20,6 +20,7 @@ import type { Lang } from "../game/text";
 import { bannerLabel } from "../game/banner";
 import { ResourceIcon } from "./icons";
 import { MissingBuildings } from "./MissingBuildings";
+import { MissingHint } from "./MissingHint";
 import { RelationMark } from "./RelationMark";
 
 const RULES = BALANCE.alliance;
@@ -80,6 +81,9 @@ export function PartTechs({ state, lang, onOrder }: PartProps) {
   const poor = state.resources.sugar < cost.sugar || state.resources.bricks < cost.bricks;
   const most = donationsPerDay(state);
   const spent = today.donations >= most;
+  const count = t("alliance.techToday")
+    .replace("{done}", String(today.donations))
+    .replace("{max}", String(most));
   return (
     <>
       <p className="sheet-role" data-testid="alliance-donations">
@@ -88,9 +92,8 @@ export function PartTechs({ state, lang, onOrder }: PartProps) {
           .replace(
             "{m}",
             String(Math.floor((RULES.donation.points * RULES.donation.recommendedPercent) / 100)),
-          )
-          .replace("{done}", String(today.donations))
-          .replace("{max}", String(most))}
+          )}{" "}
+        {count}
       </p>
       {officer && <p className="sheet-role">{t("alliance.officerText")}</p>}
       <div className="costs">
@@ -167,6 +170,12 @@ export function PartTechs({ state, lang, onOrder }: PartProps) {
                     </button>
                   </div>
                 )}
+                {!maxed &&
+                  (spent ? (
+                    <p className="missing-hint">{count}</p>
+                  ) : (
+                    <MissingHint state={state} cost={cost} lang={lang} brief />
+                  ))}
               </div>
             );
           })}

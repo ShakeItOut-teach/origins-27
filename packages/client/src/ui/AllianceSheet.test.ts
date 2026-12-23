@@ -65,6 +65,29 @@ describe("les technologies de l'alliance", () => {
   });
 });
 
+describe("« Donner » éteint", () => {
+  const rows = (html: string): readonly string[] =>
+    html
+      .split('data-testid="tech-')
+      .slice(1)
+      .filter((row) => row.includes('data-testid="donate-'));
+
+  it("Donner éteint dit ce qui manque sous le bouton", () => {
+    const poor = rows(
+      render("techs", { ...given(0, 1), resources: { sugar: 0, bricks: 1e12, proteins: 0 } }),
+    );
+    expect(poor.length).toBeGreaterThan(5);
+    for (const row of poor) expect(row).toContain('data-testid="missing-brief"');
+    const most = BALANCE.alliance.donation.perDay;
+    for (const row of rows(render("techs", given(most, 1)))) {
+      expect(row).toContain(`Dons aujourd’hui\u00A0: ${String(most)}\u00A0/\u00A0${String(most)}.`);
+      expect(row).not.toContain('data-testid="missing-brief"');
+    }
+    for (const row of rows(render("techs", given(0, 1))))
+      expect(row).not.toMatch(/missing-brief|Dons aujourd’hui/);
+  });
+});
+
 describe("la page Entraide de l'alliance", () => {
   it("un seul bouton principal : l'aide à tous est un bouton discret (G-10)", () => {
     const html = renderToStaticMarkup(

@@ -19,8 +19,8 @@ export const enAlliance = {
   "label.credits": "Alliance credits",
   "label.yourRank": "Your rank",
   "label.officer": "Officer",
-  "alliance.techText":
-    "Each donation gives {n} points, and {m} on the recommended technology. Donations today: {done}\u00A0/\u00A0{max}.",
+  "alliance.techText": "Each donation gives {n} points, and {m} on the recommended technology.",
+  "alliance.techToday": "Donations today: {done}\u00A0/\u00A0{max}.",
   "alliance.officerText": "Officer: you choose the recommended technology.",
   "alliance.branch.growth": "Growth",
   "alliance.branch.conquest": "Conquest",

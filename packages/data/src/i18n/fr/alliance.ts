@@ -18,8 +18,8 @@ export const frAlliance = {
   "label.credits": "Crédits d’alliance",
   "label.yourRank": "Votre rang",
   "label.officer": "Officier",
-  "alliance.techText":
-    "Chaque don rapporte {n} points, et {m} sur la technologie recommandée. Dons aujourd’hui : {done}\u00A0/\u00A0{max}.",
+  "alliance.techText": "Chaque don rapporte {n} points, et {m} sur la technologie recommandée.",
+  "alliance.techToday": "Dons aujourd’hui : {done}\u00A0/\u00A0{max}.",
   "alliance.officerText": "Officier : c’est vous qui choisissez la technologie recommandée.",
   "alliance.branch.growth": "Croissance",
   "alliance.branch.conquest": "Conquête",
