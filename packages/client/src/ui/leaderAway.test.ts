@@ -69,6 +69,8 @@ describe("un héros n'est que dans une sortie à la fois (ADR 0161)", () => {
     expect(team(out)).toContain('data-testid="hero-away-offense"');
     expect(team(out)).toContain(back(out));
     expect(heroSheet(out)).toContain(fillText(translate("fr", "hero.away"), { t: back(out) }));
+    expect(translate("fr", "hero.away")).not.toContain("ailleurs");
+    expect(translate("en", "hero.away")).not.toContain("anywhere else");
     expect(team(troopPlayer())).not.toContain("hero-away-offense");
     expect(heroSheet(troopPlayer())).not.toContain('data-testid="hero-away"');
   });

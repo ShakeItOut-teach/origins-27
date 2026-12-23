@@ -330,7 +330,7 @@ export function raidOffer(state: PlayerState, rival: Rival, at: number): RaidOff
     proteins: Math.floor((stats.proteins * raid.proteinSharePercent) / 100),
     energy: raid.energy,
     durationMs:
-      travelMs(state, raid.stepSeconds * rival.steps * 1000) +
+      travelMs(departing(state), raid.stepSeconds * rival.steps * 1000) +
       BALANCE.hunt.strikeWindowSeconds * 1000,
     restMs: raid.restHours * HOUR_MS,
   };

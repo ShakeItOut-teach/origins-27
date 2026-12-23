@@ -60,6 +60,7 @@ export function heroUnit(state: PlayerState): TournamentUnit | null {
  */
 export function tournamentEntry(state: PlayerState): TournamentEntry | null {
   if (state.apex === null || state.apex.place === 0) return null;
+  const home = { ...state, sorties: [] };
   return {
     slot: state.slot,
     name: speciesOf(state).name,
@@ -69,9 +70,9 @@ export function tournamentEntry(state: PlayerState): TournamentEntry | null {
     landedAt: state.apex.endsAt,
     troops: aliveParty(state),
     paths: chosenPaths(state),
-    attackPercent: modifierPercent(state, "attack"),
-    defensePercent: modifierPercent(state, "defense"),
-    lossesPercent: modifierPercent(state, "losses"),
+    attackPercent: modifierPercent(home, "attack"),
+    defensePercent: modifierPercent(home, "defense"),
+    lossesPercent: modifierPercent(home, "losses"),
     wall: defenseParts(state).wall,
     apex: apexUnit(state),
     hero: heroUnit(state),

@@ -11,6 +11,7 @@ import { partySize } from "./hunt";
 import { cellDistance, playerCell } from "./ocean";
 import { protectedUntil } from "./protection";
 import { defensePower, reinforcements } from "./rivals";
+import { departing } from "./sortie-hero";
 import { travelMs } from "./stats";
 import { MICRO } from "./types";
 import type { PlayerState, Step } from "./types";
@@ -51,7 +52,7 @@ export function leviathanOffer(state: PlayerState, event: ZoneEvent, at: number)
     ),
     energy: DATA.energy,
     durationMs:
-      travelMs(state, BALANCE.rivals.raid.stepSeconds * steps * 1000) +
+      travelMs(departing(state), BALANCE.rivals.raid.stepSeconds * steps * 1000) +
       BALANCE.hunt.strikeWindowSeconds * 1000,
     // Vaincu, il ne revient pas : le joueur est tranquille jusqu'à la fin de l'événement.
     restMs: Math.max(0, event.endsAt - at),

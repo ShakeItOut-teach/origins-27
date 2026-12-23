@@ -27,8 +27,18 @@ import {
   troopsOwned,
   visiblePlaces,
   visiblePrey,
+  cellDistance,
+  escortTrip,
+  gatherOffer,
+  leviathanOffer,
+  oceanEvents,
+  oceanRivals,
+  playerCell,
+  playerDeposits,
+  predatorOffer,
+  raidOffer,
 } from "./index";
-import type { OrderErrorCode, PlayerState } from "./index";
+import type { OceanCell, OrderErrorCode, PlayerState } from "./index";
 import { heroPercent } from "./heroes";
 
 const HOUR = 3_600_000;
@@ -95,6 +105,15 @@ const raid = (index: number): Order => ({
   party: PARTY,
 });
 const trip = (index: number): Order => ({ type: "sendExpedition", place: at(PLACES, index) });
+
+function farthest<T extends OceanCell>(items: readonly T[]): T {
+  const [found] = [...items].sort(
+    (one, other) =>
+      cellDistance(playerCell(player()), other) - cellDistance(playerCell(player()), one),
+  );
+  if (found === undefined) throw new Error("cible attendue");
+  return found;
+}
 
 function send(state: PlayerState, ...orders: readonly Order[]): PlayerState {
   return orders.reduce((current, order) => ok(current, order), state);
@@ -312,6 +331,49 @@ describe("un héros n'est que dans une sortie à la fois", () => {
     const empty = { ...both, heroes: { ...both.heroes, defense: null } };
     expect(heroPercent(both, "defense")).toBe(heroPercent(empty, "defense"));
     expect(heroPercent({ ...both, sorties: [] }, "defense")).toBeGreaterThan(0);
+  });
+});
+
+describe("ce que garde la cellule quand son héros offensif est parti (ADR 0161)", () => {
+  const carrying = (hero: HeroId): PlayerState => {
+    const { heroes } = player();
+    return player({ heroes: { ...heroes, owned: { [hero]: OWNED }, offense: hero } });
+  };
+
+  it("une récolte et un renfort gardent le trajet du héros parti ; l'attaque suivante, non", () => {
+    const home = carrying("heros-ichtyosaure");
+    const away = ok(home, raid(0));
+    const none = { ...home, heroes: { ...home.heroes, offense: null } };
+    const rival = nearRivals(home).find((entry) => entry.id === at(RIVALS, 1));
+    const deposit = farthest(playerDeposits(home, NOW).filter((entry) => entry.zone === home.zone));
+    const predator = farthest(oceanPredators(home.worldSeed, NOW));
+    const leviathan = oceanEvents(home.worldSeed, NOW).find((event) => event.kind === "leviathan");
+    if (rival === undefined || leviathan === undefined) throw new Error("cibles attendues");
+    const slot = Number(oceanRivals(home)[0]?.id.slice(2));
+    const gathering = (state: PlayerState) => gatherOffer(state, deposit, NOW).durationMs;
+    expect(gathering(home)).toBeLessThan(gathering(none));
+    expect(gathering(away)).toBe(gathering(home));
+    expect(escortTrip(home, slot)).toBeLessThan(escortTrip(none, slot) ?? 0);
+    expect(escortTrip(away, slot)).toBe(escortTrip(home, slot));
+    for (const duration of [
+      (state: PlayerState) => raidOffer(state, rival, NOW).durationMs,
+      (state: PlayerState) => predatorOffer(state, predator, NOW).durationMs,
+      (state: PlayerState) => leviathanOffer(state, leviathan, NOW).durationMs,
+    ]) {
+      expect(duration(home)).toBeLessThan(duration(none));
+      expect(duration(away)).toBe(duration(none));
+    }
+  });
+
+  it("son bonus propre de récolte et de pertes compte toujours à la maison", () => {
+    for (const [hero, stat] of [
+      ["heros-ichtyosaure", "gather"],
+      ["heros-coelacanthe", "losses"],
+    ] as const) {
+      const home = carrying(hero);
+      expect(heroPercent(home, stat)).not.toBe(0);
+      expect(heroPercent(ok(home, raid(0)), stat)).toBe(heroPercent(home, stat));
+    }
   });
 });
 

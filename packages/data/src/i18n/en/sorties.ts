@@ -7,7 +7,8 @@ export const enSorties = {
   "march.left.one": "{n} more march can leave.",
   "march.left.other": "{n} more marches can leave.",
   "hero.leads": "{h} is already leading another group: this one leaves without the bonus.",
-  "hero.away": "Out with a group: anywhere else, the bonus waits for the return, in {t}.",
+  "hero.away":
+    "Out with a group, back in {t}: until then, it leads no other group and does not guard the cell.",
   "gesture.legendMarches": "My marches: “?” legend opened",
   "gesture.cutMarches": "Map: my marches opened",
   "gesture.sortieOne": "One march out",

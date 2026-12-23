@@ -250,7 +250,7 @@ export function withAttackBonus(attacker: PlayerState, force: number): number {
  * jamais l'allonger (T1-64). `travelSteps` ne sert qu'à l'affichage (`modifierPercent`).
  */
 export function travelMs(state: PlayerState, ms: number): number {
-  const hero = Math.max(HEROES.movementFloorPercent * 100, heroTravelHundredths(departing(state)));
+  const hero = Math.max(HEROES.movementFloorPercent * 100, heroTravelHundredths(state));
   const others = compoundPercent(otherParts(state, "travelTime"));
   const ground = applyPercent(ms, Math.max(BALANCE.modifierFloorPercent, others));
   return Math.max(1000, Math.floor((ground * (10_000 + hero)) / 10_000));
