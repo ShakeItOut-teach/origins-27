@@ -63,7 +63,8 @@ function housed(save: string): string {
 function withSorties(save: string): string {
   return save
     .replace('"expedition":null', '"sorties":[]')
-    .replace(/,"(?:hunt|taming|raid)":null/g, "");
+    .replace(/,"(?:hunt|taming|raid|companion)":null/g, "")
+    .replace(/,"companion":\{[^}]*\{[^}]*\}\}/g, "");
 }
 
 /** Les trois recherches des héros (version 32), à 0, ajoutées à la fin des évolutions. */
@@ -96,8 +97,8 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
     expect(state.move).toBeNull();
     const again = JSON.parse(serializeState(state)) as Record<string, unknown>;
     const before = JSON.parse(SAVE_V11) as Record<string, unknown>;
-    const { expedition, hunt, taming, raid, ...kept } = before;
-    expect([expedition, hunt, taming, raid]).toEqual([null, null, null, null]);
+    const { expedition, hunt, taming, raid, companion, ...kept } = before;
+    expect([expedition, hunt, taming, raid, companion]).toEqual([null, null, null, null, null]);
     expect({ ...again, version: 11, place: undefined, move: undefined }).toEqual({
       ...kept,
       sorties: [],
@@ -488,7 +489,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
   });
 
   it("une partie d’avant la version 24 reçoit les bâtiments de ses paliers déjà atteints, au niveau 1", () => {
-    // Palier 11 : tout est ouvert, rien n’est retiré (compagnon, bannière, évolutions).
+    // Palier 11 : tout est ouvert, rien n’est retiré (bannière, évolutions).
     const late = deserializeState(SAVE_V22);
     expect(late.organelles).toMatchObject({
       plasmid: 1,

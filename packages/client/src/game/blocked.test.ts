@@ -308,7 +308,7 @@ describe("pendant un trajet", () => {
     expect(placeBlocked(moving, { place: PLACE, energy: 5, restingFor: 0 }, "fr")).toBe(wait);
     const deposit = { deposit: "d:1", energy: 5, zone: state.zone, left: 10 };
     expect(depositBlocked(moving, deposit, "fr")).toBe(wait);
-    for (const order of ["sendHunt", "huntPredator", "tamePredator", "huntLeviathan"] as const) {
+    for (const order of ["sendHunt", "huntPredator", "huntLeviathan"] as const) {
       const hunt = {
         target: { id: "h:3,4" },
         offer: { energy: 5 },

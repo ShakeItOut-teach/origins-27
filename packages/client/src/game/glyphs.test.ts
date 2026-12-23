@@ -2,16 +2,16 @@ import { describe, expect, it } from "vitest";
 import { ALLIANCE_GLYPH, ENGRAVED_RUBRICS, rubricGlyph, SCREEN_GLYPHS } from "./glyphs";
 
 describe("les gravures d'interface qui restent (ADR 0089)", () => {
-  it("dessine les trois rubriques encore gravées, le cadenas et l'alliance", () => {
+  it("dessine les deux rubriques encore gravées, le cadenas et l'alliance", () => {
     const all = [
       ...ENGRAVED_RUBRICS.map((rubric) => rubricGlyph(rubric).layers),
       SCREEN_GLYPHS.lock,
       ALLIANCE_GLYPH,
     ];
-    // Les onglets et les boutons du haut sont au trait (ADR 0138) : restent le compagnon, les
+    // Les onglets et les boutons du haut sont au trait (ADR 0138) : restent les
     // rivaux et la défense (marques des rivaux, concours, Centrosome), le cadenas (G-07) et
     // l'alliance.
-    expect(all).toHaveLength(3 + 1 + 1);
+    expect(all).toHaveLength(2 + 1 + 1);
     for (const layers of all) {
       // Au moins une forme gravée (ombre, papier, contour), pas seulement des traits.
       expect(layers.some((layer) => layer.kind === "body")).toBe(true);
@@ -29,7 +29,6 @@ describe("les gravures d'interface qui restent (ADR 0089)", () => {
 
   it("chaque rubrique gravée porte son nom de gravure", () => {
     expect(ENGRAVED_RUBRICS.map((rubric) => rubricGlyph(rubric).name)).toEqual([
-      "rubric-companion",
       "rubric-rivals",
       "rubric-defense",
     ]);

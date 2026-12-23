@@ -65,7 +65,7 @@ describe("la page « Nouveautés »", () => {
       .map((id) => updateText("fr", id, false))
       .join(" ");
     expect(shown).toContain("Plasmide");
-    expect(shown).not.toMatch(/Réticulum|Symbiosome|Jonctions/);
+    expect(shown).not.toMatch(/Réticulum|Jonctions/);
   });
 
   it("lot 3 : la rotation du Noyau à qui peut le monter, les rangs à qui a leur palier, pas avant", () => {

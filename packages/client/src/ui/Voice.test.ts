@@ -80,7 +80,6 @@ const QUIET: Moments = {
   landed: null,
   enlisted: null,
   beastNote: null,
-  tamed: false,
   huntNote: null,
   loss: null,
 };

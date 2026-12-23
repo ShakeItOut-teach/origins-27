@@ -28,7 +28,7 @@ export type NucleusRotation = z.infer<typeof NucleusRotationSchema>;
 type Demand = Exclude<OrganelleId, "nucleus">;
 
 /**
- * Rangs pairs à partir du 14 : produire, voyager, défendre, le compagnon. L'Emballeur et
+ * Rangs pairs à partir du 14 : produire, voyager, défendre, la maison des héros. L'Emballeur et
  * l'Estomac, retirés, n'y sont plus (ADR 0135).
  */
 const EVEN: Demand[] = ["mitochondrion", "cilia", "wall", "symbiosome"];

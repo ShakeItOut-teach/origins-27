@@ -1,6 +1,6 @@
 /**
  * Les rubriques d'évolution (ADR 0062, ADR 0134) : Évolutions, Troupes et Gènes sous la lame de
- * l'onglet Cellule, le Compagnon dans l'onglet Héros.
+ * l'onglet Cellule.
  * Chaque rubrique suit la table de déblocage : elle n'existe qu'à partir de son palier.
  */
 import { genomeLevel } from "@o27/core";
@@ -8,8 +8,8 @@ import type { PlayerState } from "@o27/core";
 import type { Gesture, TextKey } from "@o27/data";
 import { isVisible } from "./unlock";
 
-/** Les évolutions du Plasmide, la recherche militaire, les gènes, le compagnon. */
-export type ResearchPart = "cell" | "troops" | "genes" | "companion";
+/** Les évolutions du Plasmide, la recherche militaire, les gènes. */
+export type ResearchPart = "cell" | "troops" | "genes";
 
 /** Les rubriques ouvertes à ce palier, dans l'ordre où on les montre. Aucune : pas d'onglet. */
 export function researchParts(tier: number): ResearchPart[] {
@@ -17,7 +17,6 @@ export function researchParts(tier: number): ResearchPart[] {
   if (isVisible("evolutions", tier)) parts.push("cell");
   if (isVisible("militaryResearch", tier)) parts.push("troops");
   if (isVisible("mutationChoice", tier)) parts.push("genes");
-  if (isVisible("companion", tier)) parts.push("companion");
   return parts;
 }
 
@@ -52,25 +51,7 @@ export function researchHelp(
       return families
         ? { text: "research.genes.families", gesture: "foldHelpFamilies" }
         : { text: "research.genes.text", gesture: "foldHelpGenes" };
-    case "companion":
-      return { text: "companion.text", gesture: "foldHelpCompanion" };
     case "troops":
       return null;
   }
-}
-
-/** La rubrique dont l'aide est ouverte ; `null` : aucune. */
-export type OpenHelp = ResearchPart | null;
-
-/** Un toucher sur le « ? » de la rubrique : il ouvre son aide, ou la referme si elle l'était. */
-export function toggleHelp(open: OpenHelp, part: ResearchPart): OpenHelp {
-  return open === part ? null : part;
-}
-
-/**
- * L'aide quand la rubrique montrée est `part` : elle reste ouverte sur la rubrique où on l'a
- * ouverte, et se referme dès qu'on change de rubrique. Revenir ensuite ne la rouvre pas.
- */
-export function helpOnVisit(open: OpenHelp, part: ResearchPart): OpenHelp {
-  return open === part ? open : null;
 }

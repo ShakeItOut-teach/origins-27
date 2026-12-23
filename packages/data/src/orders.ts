@@ -167,16 +167,6 @@ export const OrderSchema = z.discriminatedUnion("type", [
     predator: predatorId,
     party: PartySchema,
   }),
-  /** Apprivoiser un prédateur : on le bat sans le tuer, il devient le compagnon du joueur. */
-  z.strictObject({
-    type: z.literal("tamePredator"),
-    predator: predatorId,
-    party: PartySchema,
-  }),
-  /** Partager un gène d'une famille avec son compagnon. */
-  z.strictObject({ type: z.literal("shareGene"), family: z.enum(GENE_FAMILIES) }),
-  /** Relâcher son compagnon, pour en apprivoiser un autre. */
-  z.strictObject({ type: z.literal("releaseCompanion") }),
   /** Remonter d'une zone vers la surface. */
   z.strictObject({ type: z.literal("migrate") }),
   /** Se déplacer, lentement, vers une case libre de sa zone (R-141). */

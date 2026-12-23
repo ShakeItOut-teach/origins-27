@@ -1,4 +1,4 @@
-/** Textes français : les troupes : cellules filles, proies, chasse, gènes, lignées, compagnon, entraînement. */
+/** Textes français : les troupes : cellules filles, proies, chasse, gènes, lignées, entraînement. */
 export const frTroops = {
   "organelle.nursery.name": "Pouponnière",
   "organelle.nursery.role":
@@ -87,29 +87,7 @@ export const frTroops = {
   "organelle.receptor.name": "Récepteurs",
   "organelle.receptor.role":
     "Ils sentent les voisines et logent vos sondes. Plus ils sont hauts, plus un espionnage en apprend, et mieux ils déjouent les espions.",
-  "action.tame": "Apprivoiser",
-  "action.shareGene": "Partager",
   "action.release": "Relâcher",
-  "state.noCompanion":
-    "Vous n’avez pas de compagnon. Dans l’océan, touchez un prédateur et choisissez « Apprivoiser » : vos cellules le battent sans le tuer.",
-  "companion.text":
-    "Partagez-lui vos gènes : il grandit, et sa forme dépend de ce que vous lui donnez. Chaque forme a sa force et sa faiblesse.",
-  "companion.tameText": "Ramené vivant : pas de protéines, mais un compagnon.",
-  "companion.tamed": "Compagnon apprivoisé",
-  "companion.young": "jeune",
-  "companion.affinity": "sa famille de prédilection",
-  "companion.form.metabolism.1": "glouton",
-  "companion.form.metabolism.2": "nourricier",
-  "companion.form.metabolism.pure": "prodigue",
-  "companion.form.predation.1": "chasseur",
-  "companion.form.predation.2": "traqueur",
-  "companion.form.predation.pure": "fléau",
-  "companion.form.mobility.1": "nageur",
-  "companion.form.mobility.2": "éclair",
-  "companion.form.mobility.pure": "fantôme",
-  "companion.form.resilience.1": "cuirassé",
-  "companion.form.resilience.2": "rempart",
-  "companion.form.resilience.pure": "forteresse",
   "label.strength": "Force",
   "label.weak": "Faiblesse",
   "label.genesShared": "{n} / {total} gènes partagés",

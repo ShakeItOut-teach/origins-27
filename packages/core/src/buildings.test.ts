@@ -13,17 +13,12 @@ import {
   partyOf,
   researchOffer,
 } from "./index";
-import type { Companion, OrganelleNeed, PlayerState } from "./index";
+import type { OrganelleNeed, PlayerState } from "./index";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
 /** Le dixième jour : tous les paliers datés jusqu'aux alliances sont ouverts. */
 const NOW = SEASON + 9 * DAY_MS + HOUR;
-const YOUNG: Companion = {
-  species: 0,
-  genes: { metabolism: 0, predation: 0, mobility: 0, resilience: 0 },
-};
-
 /** Un joueur riche du palier demandé, avec les bâtiments demandés, que personne n'attaque. */
 function player(
   organelles: Partial<Record<OrganelleId, number>> = {},
@@ -79,15 +74,13 @@ const missing = (
 const GATED: readonly (readonly [Order, OrganelleId])[] = [
   [{ type: "buyMutation" }, "plasmid"],
   [{ type: "research", evolution: "venom" }, "plasmid"],
-  [{ type: "tamePredator", predator: "p:0:0:0", party: partyOf({ hunter: 1 }) }, "symbiosome"],
-  [{ type: "shareGene", family: "predation" }, "symbiosome"],
   [{ type: "joinAlliance", banner: "krk" }, "junctions"],
   [{ type: "drill", power: "fury" }, "reticulum"],
 ];
 
 describe("ce que chaque bâtiment abrite (ADR 0104, décision 3A)", () => {
   it("sans son bâtiment, l'ordre est refusé, et le refus nomme le bâtiment et le niveau qui manquent", () => {
-    const bare = player({ symbiosome: 0 });
+    const bare = player();
     for (const [order, organelle] of GATED) {
       expect(refusal(bare, order), order.type).toEqual(missing(organelle));
       expect(orderNeeds(bare, order.type)).toEqual([{ organelle, level: 1 }]);
@@ -95,10 +88,7 @@ describe("ce que chaque bâtiment abrite (ADR 0104, décision 3A)", () => {
   });
 
   it("le bâtiment au niveau 1 lève le refus : l'ordre va jusqu'à ses propres règles", () => {
-    const built = player(
-      { plasmid: 1, symbiosome: 1, junctions: 1, reticulum: 1 },
-      { companion: YOUNG },
-    );
+    const built = player({ plasmid: 1, junctions: 1, reticulum: 1 });
     for (const [order] of GATED) {
       expect(orderNeeds(built, order.type)).toEqual([]);
       expect(refusal(built, order)?.error, order.type).not.toBe("needsOrganelle");
@@ -120,13 +110,11 @@ describe("ce que chaque bâtiment abrite (ADR 0104, décision 3A)", () => {
     expect(refusal(building, { type: "buyMutation" })).toEqual(missing("plasmid"));
   });
 
-  it("la première ligne des gènes ne demande rien ; relâcher son compagnon non plus", () => {
+  it("la première ligne des gènes ne demande rien", () => {
     const first = player({}, { mutations: [] });
     const genes: Order = { type: "chooseGenes", genes: ["swiftCilia", "thickWall"] };
     expect(applyOrder(first, genes, NOW).ok).toBe(true);
-    const withPet = player({}, { companion: YOUNG });
-    expect(applyOrder(withPet, { type: "releaseCompanion" }, NOW).ok).toBe(true);
-    const types: readonly OrderType[] = ["chooseGenes", "releaseCompanion", "donate"];
+    const types: readonly OrderType[] = ["chooseGenes", "donate"];
     for (const type of types) expect(ORDER_HOMES[type]).toBeUndefined();
   });
 });

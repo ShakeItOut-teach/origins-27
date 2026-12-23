@@ -16,7 +16,6 @@ export type OrderErrorCode =
   | "busy"
   | "sortiesFull"
   | "sameTarget"
-  | "alreadyTaming"
   | "whichSortie"
   | "insufficient"
   | "noOffer"
@@ -49,7 +48,6 @@ export type OrderErrorCode =
   | "depleted"
   | "surface"
   | "unknownPredator"
-  | "geneMissing"
   /**
    * Plus produit par le moteur depuis la fin du tirage de saison (RJ-03, ADR 0069) : les douze
    * évolutions s'expriment toutes. Gardé parce qu'il s'échange (règle C-16) : un serveur
@@ -70,9 +68,6 @@ export type OrderErrorCode =
    */
   | "needsOrganelle"
   | "researching"
-  | "hasCompanion"
-  | "noCompanion"
-  | "grown"
   | "unknownEvent"
   /** On n'espionne ni n'attaque un membre de sa propre alliance. */
   | "ally"

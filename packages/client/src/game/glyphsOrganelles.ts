@@ -155,7 +155,7 @@ export const ORGANELLE_GLYPHS: Readonly<Record<OrganelleId, readonly Layer[]>> =
     stroke("M13 13.6h.01M22 13.6h.01M16.4 24.4h.01M25.4 24.4h.01", 2),
   ],
 
-  // Le Symbiosome, la maison du compagnon : la poche où il loge, et l'hôte qui y nage.
+  // Le Symbiosome, la maison des héros : la poche où ils logent, et l'hôte qui y nage.
   symbiosome: [
     body(ellipse(24, 25, 19, 15), {
       box: [5, 10, 43, 40],

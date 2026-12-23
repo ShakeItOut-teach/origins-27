@@ -112,7 +112,6 @@ const PAGES: Readonly<Record<Rubric, (props: Props, rubric: Rubric) => ReactNode
   cell: (props) => <Research {...props} part="cell" />,
   troops: (props) => <Research {...props} part="troops" />,
   genes: (props) => <Research {...props} part="genes" />,
-  companion: (props) => <Research {...props} part="companion" />,
   chests: (props) => <Heroes {...props} view="chests" />,
   collection: (props) => <Heroes {...props} view="collection" />,
   stock: (props) => props.stock,

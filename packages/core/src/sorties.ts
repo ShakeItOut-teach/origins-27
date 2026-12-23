@@ -8,7 +8,6 @@ export const SORTIE_ORDERS: readonly OrderType[] = [
   "gather",
   "sendHunt",
   "huntPredator",
-  "tamePredator",
   "huntLeviathan",
   "sendRaid",
 ];
@@ -86,12 +85,6 @@ export function sortieAt<T extends SortieType>(
   target: string,
 ): SortieOf<T> | null {
   return sortiesOf(state, type).find((sortie) => sortieTarget(sortie) === target) ?? null;
-}
-
-export function isTaming(state: Pick<PlayerState, "sorties">): boolean {
-  return sortiesOf(state, "hunt").some(
-    (hunt) => hunt.taming !== undefined && !hunt.cancelled && hunt.outcome?.won !== false,
-  );
 }
 
 export function addSortie(state: PlayerState, sortie: Sortie): PlayerState {

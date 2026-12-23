@@ -1,4 +1,4 @@
-/** Textes anglais : les troupes : cellules filles, proies, chasse, gènes, lignées, compagnon, entraînement. Mêmes clés que `fr/troops.ts`, vérifiées par le compilateur. */
+/** Textes anglais : les troupes : cellules filles, proies, chasse, gènes, lignées, entraînement. Mêmes clés que `fr/troops.ts`, vérifiées par le compilateur. */
 import type { frTroops } from "../fr/troops";
 
 export const enTroops = {
@@ -89,29 +89,7 @@ export const enTroops = {
   "organelle.receptor.name": "Receptors",
   "organelle.receptor.role":
     "They sense your neighbours and house your probes. The higher they are, the more spying reveals, and the better they foil spies.",
-  "action.tame": "Tame",
-  "action.shareGene": "Share",
   "action.release": "Release",
-  "state.noCompanion":
-    "You have no companion. In the ocean, tap a predator and choose “Tame”: your cells beat it without killing it.",
-  "companion.text":
-    "Share your genes with it: it grows, and its form depends on what you give it. Each form has its strength and its weakness.",
-  "companion.tameText": "Brought back alive: no proteins, but a companion.",
-  "companion.tamed": "Companion tamed",
-  "companion.young": "young",
-  "companion.affinity": "its favourite family",
-  "companion.form.metabolism.1": "glutton",
-  "companion.form.metabolism.2": "provider",
-  "companion.form.metabolism.pure": "bountiful",
-  "companion.form.predation.1": "hunter",
-  "companion.form.predation.2": "stalker",
-  "companion.form.predation.pure": "scourge",
-  "companion.form.mobility.1": "swimmer",
-  "companion.form.mobility.2": "lightning",
-  "companion.form.mobility.pure": "phantom",
-  "companion.form.resilience.1": "armoured",
-  "companion.form.resilience.2": "rampart",
-  "companion.form.resilience.pure": "fortress",
   "label.strength": "Strength",
   "label.weak": "Weakness",
   "label.genesShared": "{n} / {total} genes shared",

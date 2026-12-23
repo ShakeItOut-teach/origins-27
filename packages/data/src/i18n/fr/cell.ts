@@ -155,7 +155,6 @@ export const frCell = {
   "research.title.cell": "Évolutions de la cellule",
   "research.title.troops": "Recherche militaire",
   "research.title.genes": "Vos gènes",
-  "research.title.companion": "Votre compagnon",
   "research.helpFold": "Comment ça marche ?",
   "research.helpFoldMark": "?",
   "research.cell.text":

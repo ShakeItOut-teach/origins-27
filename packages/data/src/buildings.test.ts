@@ -75,12 +75,10 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     expect(en["organelle.reticulum.role"]).toMatch(/daughter cell level research/);
   });
 
-  it("ce que chaque bâtiment abrite : sept ordres, et jamais avant le palier du bâtiment", () => {
+  it("ce que chaque bâtiment abrite : cinq ordres, et jamais avant le palier du bâtiment", () => {
     expect(ORDER_HOMES).toEqual({
       buyMutation: "plasmid",
       research: "plasmid",
-      tamePredator: "symbiosome",
-      shareGene: "symbiosome",
       joinAlliance: "junctions",
       drill: "reticulum",
       // La recherche des rangs de cellules filles (lot 3).
@@ -94,7 +92,6 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     // La première ligne des gènes mène le tutoriel au palier 3 : l'ordre ne demande rien ; le
     // moteur demande le Plasmide aux lignes suivantes (ADR 0112).
     expect(ORDER_HOMES.chooseGenes).toBeUndefined();
-    expect(ORDER_HOMES.releaseCompanion).toBeUndefined();
   });
 
   it("l'aide des Jonctions reste sous le temps entier d'un chantier, même au plus haut rang", () => {

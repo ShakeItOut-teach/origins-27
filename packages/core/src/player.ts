@@ -10,7 +10,6 @@ import {
   ORGANELLE_IDS,
   QUEST_IDS,
   EVOLUTION_IDS,
-  GENE_FAMILIES,
   RESOURCE_IDS,
   TROOP_IDS,
 } from "@o27/data";
@@ -41,7 +40,6 @@ import type {
   Duels,
   Escort,
   HumanIntel,
-  Companion,
   Construction,
   QueuedBuild,
   DailyQuests,
@@ -80,7 +78,6 @@ export function createPlayer(
     // Aucun coffre, aucun tuto récompensé : ce que relit une sauvegarde qui n'en a pas.
     ...readExtras({}),
     contest: null,
-    companion: null,
     evolutions: fill(EVOLUTION_IDS, 0),
     research: null,
     zone: 0,
@@ -190,13 +187,6 @@ export function serializeState(state: PlayerState): string {
         .sort()
         .map((id) => [id, state.placeReadyAt[id]]),
     ),
-    companion:
-      state.companion === null
-        ? null
-        : {
-            species: state.companion.species,
-            genes: pick(GENE_FAMILIES, state.companion.genes),
-          },
     evolutions: pick(EVOLUTION_IDS, state.evolutions),
     research:
       state.research === null
@@ -267,14 +257,6 @@ export function serializeState(state: PlayerState): string {
     ...writePaths(state),
     training: writeTraining(state.training),
   });
-}
-
-function readCompanion(value: unknown): Companion | null {
-  if (value === null) return null;
-  if (!isRecord(value) || !isCount(value.species)) {
-    throw new TypeError("sauvegarde invalide : compagnon");
-  }
-  return { species: value.species, genes: readCounts(GENE_FAMILIES, value.genes) };
 }
 
 function readMutations(value: unknown): MutationId[] {
@@ -524,7 +506,6 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
       isRecord(raw.contest) && isCount(raw.contest.week) && isCount(raw.contest.base)
         ? { week: raw.contest.week, base: raw.contest.base }
         : null,
-    companion: version < 10 ? null : readCompanion(raw.companion),
     // Avant les évolutions : rien d'exprimé, et trois organites de moins.
     ...readEvolutions(raw, version),
     // Avant l'océan : le joueur est dans les abysses et n'a touché à aucun gisement.

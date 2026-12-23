@@ -13,6 +13,7 @@ import {
   RESOURCE_IDS,
   REWARD_CHEST_KINDS,
   TROOP_IDS,
+  RETIRED_TUTORIALS,
   TUTORIAL_IDS,
   UNDO_TARGETS,
 } from "@o27/data";
@@ -125,11 +126,13 @@ export function writeExtras(state: PlayerState): Partial<Extras> {
 
 function readTutorials(value: unknown): TutorialId[] {
   if (!Array.isArray(value)) throw new TypeError("sauvegarde invalide : tutos");
-  return value.map((entry: unknown) => {
-    const id = TUTORIAL_IDS.find((known) => known === entry);
-    if (id === undefined) throw new TypeError("sauvegarde invalide : tuto");
-    return id;
-  });
+  return value
+    .filter((entry) => !RETIRED_TUTORIALS.some((id) => id === entry))
+    .map((entry: unknown) => {
+      const id = TUTORIAL_IDS.find((known) => known === entry);
+      if (id === undefined) throw new TypeError("sauvegarde invalide : tuto");
+      return id;
+    });
 }
 
 /**

@@ -5,7 +5,6 @@ import type {
   CounterId,
   DrillId,
   EvolutionId,
-  GeneFamily,
   HeroId,
   MutationId,
   OrganelleId,
@@ -149,13 +148,6 @@ export interface RankResearch {
   /** Le rang qu'elle ouvrira : celui qui suit le dernier acquis. */
   readonly rank: number;
   readonly endsAt: number;
-}
-
-/** Le prédateur apprivoisé par le joueur, et les gènes qu'il a reçus. */
-export interface Companion {
-  /** Son espèce : le niveau du prédateur d'origine (0 = le plus faible). */
-  readonly species: number;
-  readonly genes: Readonly<Record<GeneFamily, number>>;
 }
 
 /** Des cellules filles en train de naître, l'une après l'autre. */
@@ -392,7 +384,6 @@ export interface PlayerState {
   readonly nightOffUntil: number;
   /** Instant à partir duquel l'heure de la nuit peut être changée. */
   readonly nightReadyAt: number;
-  readonly companion: Companion | null;
   /** Niveau exprimé de chaque évolution (0 : jamais exprimée). */
   readonly evolutions: Readonly<Record<EvolutionId, number>>;
   readonly research: Research | null;

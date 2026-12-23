@@ -1,9 +1,7 @@
 /*
  * L'en-tête d'une rubrique d'évolution (ADR 0128, ADR 0134) : le titre n'y est que lu à voix haute ;
- * à l'écran, le « ? » qui déplie l'aide (HelpFold.tsx), à droite, et le bandeau d'arrivée du
- * Plasmide, du Réticulum ou du Symbiosome à sa gauche, sur la même ligne (ADR 0125). Ouverte, la
- * phrase de l'aide passe à la ligne, sous eux, sur toute la largeur : elle ne serre jamais le
- * bandeau.
+ * à l'écran, le « ? » de la légende (IconLegend.tsx), à droite, et le bandeau d'arrivée du
+ * Plasmide ou du Réticulum à sa gauche, sur la même ligne (ADR 0125).
  */
 .research-head {
   display: flex;
@@ -14,12 +12,8 @@
 }
 
 /* Rien à montrer (la recherche militaire, sans aide) : l'en-tête ne prend aucune place. */
-.research-head:not(:has(.help-fold, .arrival-band, .legend-button)) {
+.research-head:not(:has(.arrival-band, .legend-button)) {
   display: contents;
-}
-
-.research-head > .help-fold-text {
-  flex-basis: 100%;
 }
 
 .research-head > .arrival-band {

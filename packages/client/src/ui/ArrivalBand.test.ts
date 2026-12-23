@@ -125,41 +125,7 @@ function ruleOf(css: string, selector: string): string {
   return new RegExp(`(?:^|\\}|\\*\\/)\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? "";
 }
 
-describe("le « ? » de l'aide ouvert sous le bandeau d'arrivée (F-10)", () => {
-  it.each(["companion"] as const)(
-    "%s : la phrase de l'aide suit le bandeau, dans la même tête de page",
-    (part) => {
-      const base = player();
-      const state = { ...base, organelles: { ...base.organelles, plasmid: 1 } };
-      const band = createElement(ArrivalBand, {
-        state,
-        lang: "fr",
-        id: "plasmid",
-        onOpen: () => undefined,
-        overMap: false,
-      });
-      const html = renderToStaticMarkup(
-        createElement(
-          PageArrival.Provider,
-          { value: band },
-          createElement(ResearchView, {
-            state,
-            lang: "fr",
-            part,
-            families: false,
-            community: null,
-            onOrder: () => undefined,
-            onOpenStore: () => undefined,
-          }),
-        ),
-      );
-      const head = /<div class="research-head[^"]*">([\s\S]*?)<\/p>/.exec(html)?.[1] ?? "";
-      const at = head.indexOf('data-testid="building-arrival"');
-      expect(at).toBeGreaterThanOrEqual(0);
-      expect(head.indexOf('data-testid="help-fold-text"')).toBeGreaterThan(at);
-    },
-  );
-
+describe("le « ? » de la légende sous le bandeau d'arrivée (F-10)", () => {
   it.each(["cell", "genes"] as const)(
     "%s : le « ? » de la légende suit le bandeau, dans la même tête de page (G-60)",
     (part) => {
@@ -193,8 +159,7 @@ describe("le « ? » de l'aide ouvert sous le bandeau d'arrivée (F-10)", () => 
     },
   );
 
-  it("la tête passe à la ligne : la phrase prend toute la largeur, sous le bandeau, sans l'écraser", () => {
+  it("la tête passe à la ligne : ce qui suit le bandeau ne l'écrase jamais", () => {
     expect(ruleOf(researchCss, ".research-head")).toContain("flex-wrap: wrap");
-    expect(ruleOf(researchCss, ".research-head > .help-fold-text")).toContain("flex-basis: 100%");
   });
 });

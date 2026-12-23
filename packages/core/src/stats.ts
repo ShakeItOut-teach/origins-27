@@ -5,7 +5,6 @@ import { departing } from "./sortie-hero";
 import { onLand } from "./apex";
 import { alliancePercent } from "./banners";
 import { heroHousePercent } from "./buildings";
-import { companionPercent } from "./companion";
 import { playerAnoxia } from "./events";
 import { drillPercent } from "./drills";
 import { evolutionPercent } from "./evolutions";
@@ -56,7 +55,7 @@ export function nucleusCap(state: PlayerState, organelle: OrganelleId): number {
 
 /**
  * Les pourcentages apportés à une statistique par toutes les sources sauf les héros : le Noyau,
- * les lignées, les évolutions exprimées, le compagnon,
+ * les lignées, les évolutions exprimées,
  * l'alliance, les pouvoirs militaires, les branches des 27 chemins, chaque organite qui donne un
  * bonus par niveau, chaque mutation.
  */
@@ -65,7 +64,6 @@ function otherParts(state: PlayerState, stat: StatId): number[] {
     nucleusPercent(state, stat),
     lineagePercent(state, stat),
     evolutionPercent(state, stat),
-    companionPercent(state, stat),
     alliancePercent(state, stat),
     drillPercent(state, stat),
     pathPercent(state, stat),

@@ -8,7 +8,7 @@ import type { Party } from "./hunt";
 import { leviathanKind, leviathanOffer, leviathanRefusal } from "./leviathan";
 import { findPredator, predatorInReach, predatorOffer } from "./predators";
 import { leaderOf } from "./sortie-hero";
-import { addSortie, canStrikeSortie, isTaming, pickSortie, sortieRefusal } from "./sorties";
+import { addSortie, canStrikeSortie, pickSortie, sortieRefusal } from "./sorties";
 import { foePower } from "./stats";
 import type { GameEvent, OrderErrorCode, PlayerState } from "./types";
 import { preyOffer, visiblePrey } from "./world";
@@ -40,11 +40,10 @@ interface Quarry {
   readonly prey: string;
   readonly kind: PreyKind;
   readonly offer: PreyOffer;
-  readonly taming?: number;
 }
 
 function launch(state: PlayerState, quarry: Quarry, party: Party): Outcome {
-  const { prey, kind, offer, taming } = quarry;
+  const { prey, kind, offer } = quarry;
   if (state.energy < offer.energy) return { error: "noEnergy" };
   const times = sortieTimes(state.now, offer.durationMs);
   return {
@@ -55,7 +54,7 @@ function launch(state: PlayerState, quarry: Quarry, party: Party): Outcome {
         prey,
         kind,
         power: foePower(state, offer.power),
-        proteins: taming === undefined ? offer.proteins : 0,
+        proteins: offer.proteins,
         energy: offer.energy,
         restMs: offer.restMs,
         party: partyOf(party),
@@ -63,7 +62,6 @@ function launch(state: PlayerState, quarry: Quarry, party: Party): Outcome {
         outcome: null,
         cancelled: false,
         ...leaderOf(state),
-        ...(taming === undefined ? {} : { taming }),
       },
     ),
     events: [
@@ -88,12 +86,7 @@ export function sendHunt(state: PlayerState, preyId: string, party: Party): Outc
   return launch(state, { prey: preyId, kind: prey.kind, offer: preyOffer(prey, state) }, party);
 }
 
-export function huntPredator(
-  state: PlayerState,
-  predatorId: string,
-  party: Party,
-  tame = false,
-): Outcome {
+export function huntPredator(state: PlayerState, predatorId: string, party: Party): Outcome {
   const refused = sortieRefusal(state, predatorId);
   if (refused !== null) return { error: refused.reason };
   const predator = findPredator(state.worldSeed, predatorId, state.now);
@@ -105,15 +98,8 @@ export function huntPredator(
     prey: predatorId,
     kind: predator.kind,
     offer: predatorOffer(state, predator, state.now),
-    ...(tame ? { taming: predator.level } : {}),
   };
   return launch(withoutGonePredators(state), quarry, party);
-}
-
-export function tamePredator(state: PlayerState, predatorId: string, party: Party): Outcome {
-  if (state.companion !== null) return { error: "hasCompanion" };
-  if (isTaming(state)) return { error: "alreadyTaming" };
-  return huntPredator(state, predatorId, party, true);
 }
 
 export function huntLeviathan(state: PlayerState, eventId: string, party: Party): Outcome {

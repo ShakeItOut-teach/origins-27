@@ -31,11 +31,10 @@ export function CellLive({ state, creature, label, onTap, lang }: Props) {
           organelles: state.organelles,
           construction: state.construction,
           research: state.research,
-          companion: state.companion,
         },
         creature,
       ),
-    [state.seed, creature, state.organelles, state.construction, state.research, state.companion],
+    [state.seed, creature, state.organelles, state.construction, state.research],
   );
   return (
     <div

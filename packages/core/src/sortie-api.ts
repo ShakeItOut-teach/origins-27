@@ -4,7 +4,6 @@ export {
   fightingSortie,
   firstSortie,
   groupsOut,
-  isTaming,
   raidsBackAt,
   recallOrder,
   sortieArrival,

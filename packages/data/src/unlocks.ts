@@ -99,8 +99,8 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     tier: 8,
     condition: null,
     minDay: 5,
-    ui: ["genome", "rank2Troops", "companion", "militaryResearch"],
-    orders: ["tamePredator", "shareGene", "releaseCompanion", "drill", "researchRank"],
+    ui: ["genome", "rank2Troops", "militaryResearch"],
+    orders: ["drill", "researchRank"],
   },
   {
     tier: 9,
@@ -174,14 +174,12 @@ export const UNOPENED_ORDERS: readonly OrderType[] = ["choosePath"];
  * Ce que chaque bâtiment abrite (ADR 0104, décision 3A) : passé le palier, l’ordre demande
  * encore ce bâtiment au niveau 1. Le moteur, le serveur et l’interface lisent cette table ;
  * un refus nomme ce qui manque. La première ligne de la grille des gènes (`chooseGenes`) ne
- * demande rien : elle mène le tutoriel au palier 3 ; les suivantes demandent le Plasmide (ADR 0112) ; relâcher son compagnon reste toujours possible ; les autres
+ * demande rien : elle mène le tutoriel au palier 3 ; les suivantes demandent le Plasmide (ADR 0112) ; les autres
  * ordres d’alliance suivent l’appartenance à une bannière.
  */
 export const ORDER_HOMES: Readonly<Partial<Record<OrderType, OrganelleId>>> = {
   buyMutation: "plasmid",
   research: "plasmid",
-  tamePredator: "symbiosome",
-  shareGene: "symbiosome",
   joinAlliance: "junctions",
   drill: "reticulum",
   researchRank: "reticulum",

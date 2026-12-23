@@ -6,12 +6,10 @@ import { predatorKeys, targetName } from "../game/cutTargets";
 import type { CutTarget } from "../game/cutTargets";
 import { fillText, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { isOrderOpen } from "../game/unlock";
 import { DepositSheet } from "./DepositSheet";
 import { PlaceSheet } from "./PlaceSheet";
 import { PreySheet } from "./PreySheet";
 import { RivalSheet } from "./RivalsView";
-import type { Tame } from "./TameAction";
 
 interface Props {
   readonly state: PlayerState;
@@ -87,7 +85,7 @@ export function CutTargetSheet({ state, lang, target, onClose, onOrder }: Props)
   }
 }
 
-/** La fiche d'un prédateur : une chasse, ou l'apprivoiser quand le compagnon est ouvert. */
+/** La fiche d'un prédateur : une chasse. */
 function PredatorSheet(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
@@ -100,14 +98,6 @@ function PredatorSheet(props: {
   const { state, lang, predator, restingMs } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const keys = predatorKeys(predator.level);
-  const tame: Tame | null =
-    isOrderOpen("tamePredator", state.tier) && state.companion === null
-      ? {
-          label: t("action.tame"),
-          note: t("companion.tameText"),
-          order: (party) => ({ type: "tamePredator", predator: predator.id, party }),
-        }
-      : null;
   return (
     <PreySheet
       state={state}
@@ -125,7 +115,6 @@ function PredatorSheet(props: {
           : null
       }
       order={(party) => ({ type: "huntPredator", predator: predator.id, party })}
-      {...(tame === null ? {} : { tame })}
       onClose={props.onClose}
       onOrder={props.onOrder}
     />

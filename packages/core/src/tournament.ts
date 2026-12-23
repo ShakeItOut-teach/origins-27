@@ -47,7 +47,7 @@ export interface TournamentEntry {
   /** La membrane et la Paroi. */
   readonly wall: number;
   readonly apex: TournamentUnit;
-  /** Son héros (le compagnon) ; `null` sans compagnon. */
+  /** Son héros ; `null` si aucun n'est placé. */
   readonly hero: TournamentUnit | null;
   readonly heroId?: HeroId;
 }

@@ -124,24 +124,6 @@ async function allOut(page, width, say, { base, out }) {
   await shoot("15-mode-absent-pendant-une-attaque");
 }
 
-async function taming(page, width, say, { base, out }) {
-  const shoot = shooter(page, out, width);
-  await openArmy(page, base, OUT);
-  await openMap(page);
-  await touch(page, byId("cut-target-predator"));
-  await touch(page, byId("prey-tame"));
-  await touch(page, byId("cut-you"));
-  await page.evaluate(`document.querySelector('${byId("map-home")}')
-    ?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))`);
-  await sleep(500);
-  await touch(page, byId("cut-menu-table"));
-  await touch(page, byId("cut-row-predator"), 1);
-  if ((await page.evaluate(textOf("tame-status"))) === null)
-    say("l'apprivoisement n'est pas refusé");
-  await reveal(page, "tame-status");
-  await shoot("16-apprivoisement-refuse");
-}
-
 async function noStrikes(page, width, say, { base, out }) {
   await page.call("Network.enable");
   await page.call("Network.setBlockedURLs", { urls: ["*/Strikes.tsx*"] });
@@ -170,4 +152,4 @@ async function firstQueue(page, width, say, { base, out }) {
   await shooter(page, out, width)("18-file-des-batiments-au-palier-1");
 }
 
-module.exports = { STATES: [fighting, allOut, taming, noStrikes, firstQueue] };
+module.exports = { STATES: [fighting, allOut, noStrikes, firstQueue] };

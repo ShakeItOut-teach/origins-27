@@ -33,7 +33,6 @@ import {
   predatorOffer,
   preyOffer,
   researchOffer,
-  shareOffer,
   techLevel,
   troopShown,
   upkeepRate,
@@ -43,12 +42,11 @@ import {
   winChance,
 } from "@o27/core";
 import type { GameEvent, OrderResult, OrganelleNeed, PlayerState } from "@o27/core";
-import { ALLIANCE_TECH_IDS, BALANCE, EVOLUTION_IDS, GENE_FAMILIES, TROOP_IDS } from "@o27/data";
+import { ALLIANCE_TECH_IDS, BALANCE, EVOLUTION_IDS, TROOP_IDS } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
 import {
   affordable,
   buildPriority,
-  canTame,
   noMilestones,
   nucleusLack,
   payable,
@@ -134,7 +132,6 @@ export function simulateHuman(options: HumanOptions): HumanReport {
       }
       if (event.type === "troopsStarved") counts.starved += event.count;
       if (event.type === "rewardOpened" || event.type === "chestOpened") counts.chestsOpened += 1;
-      if (event.type === "companionTamed") reach("compagnon apprivoisé", true);
     }
   };
   const pass = (now: number): void => {
@@ -288,11 +285,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
       for (const predator of predators) {
         const power = foePower(state, predatorOffer(state, predator, now).power);
         if (winChance(party, predator.kind, power) <= 50) continue;
-        const tame = canTame(state);
-        const order: Order = tame
-          ? { type: "tamePredator", predator: predator.id, party }
-          : { type: "huntPredator", predator: predator.id, party };
-        if (send(order, now)) return;
+        if (send({ type: "huntPredator", predator: predator.id, party }, now)) return;
       }
     }
     if (state.tier >= 4) {
@@ -406,19 +399,6 @@ export function simulateHuman(options: HumanOptions): HumanReport {
         send({ type: "donate", tech }, now);
       }
     }
-    if (state.companion !== null) {
-      const family = [...GENE_FAMILIES].sort(
-        (one, other) =>
-          Number(shareOffer(state, one).blocked !== null) -
-          Number(shareOffer(state, other).blocked !== null),
-      )[0];
-      if (family !== undefined) {
-        const offer = shareOffer(state, family);
-        if (offer.blocked === null && state.resources.proteins >= offer.price) {
-          send({ type: "shareGene", family }, now);
-        }
-      }
-    }
     // Au début, on touche la cellule ; ensuite seulement quand le sucre manque.
     if (state.tier < 3 || state.resources.sugar < 20 * MICRO)
       send({ type: "harvest", taps: 30 }, now);
@@ -472,13 +452,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     reach("zone de minuit atteinte", state.zone >= 1);
     reach("zone crépusculaire atteinte", state.zone >= 2);
     reach("zone éclairée atteinte", state.zone >= 3);
-    reach("compagnon apprivoisé", state.companion !== null);
     reach("sortie des eaux", state.apex !== null && state.apex.place > 0);
-    const genes =
-      state.companion === null
-        ? 0
-        : GENE_FAMILIES.reduce((sum, id) => sum + (state.companion?.genes[id] ?? 0), 0);
-    reach("compagnon adulte", genes >= BALANCE.companion.adultAt);
     reach("Officier d'alliance", (state.alliance?.points ?? 0) >= BALANCE.alliance.officerPoints);
 
     days.push(dayReport(state, { counts, before, nothing, poor, maxed: maxed.length }));

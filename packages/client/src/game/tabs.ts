@@ -27,13 +27,13 @@ export type AlliancePart = (typeof ALLIANCE_PARTS)[number];
 /** Les rubriques de chaque onglet, dans l'ordre où on les montre. */
 export interface Rubrics {
   /** La lame (la cellule et ses organites), puis ce qui la fait évoluer (ADR 0134). */
-  readonly cell: "slide" | Exclude<ResearchPart, "companion">;
+  readonly cell: "slide" | ResearchPart;
   readonly map: "chart" | "rivals" | "events" | "calendar";
   /**
    * Les héros (ADR 0139) : la page d'arrivée (l'équipe en tête, les coffres et les quêtes du jour
-   * dessous), la collection qui s'ouvre depuis elle, le compagnon et le stock.
+   * dessous), la collection qui s'ouvre depuis elle, et le stock.
    */
-  readonly heroes: "chests" | "collection" | "companion" | "stock";
+  readonly heroes: "chests" | "collection" | "stock";
   readonly stories: "reports" | "defense";
   readonly more:
     "hub" | "power" | "gazette" | "species" | "apex" | "museum" | "contest" | AlliancePart;
@@ -55,7 +55,7 @@ const open = (pairs: Pairs): Rubric[] =>
  * d'abord, puis les évolutions, les cellules filles et les gènes (ADR 0134).
  */
 function cellRubrics(tier: number): Rubric[] {
-  const research = researchParts(tier).filter((part) => part !== "companion");
+  const research = researchParts(tier);
   return research.length === 0 ? [] : ["slide", ...research];
 }
 
@@ -129,7 +129,6 @@ function shownRubrics(tab: Tab, { tier, inAlliance }: TabsContext): Rubric[] {
       return open([
         ["chests", isVisible("heroes", tier)],
         ["collection", isVisible("heroes", tier)],
-        ["companion", isVisible("companion", tier)],
         ["stock", isVisible("stock", tier)],
       ]);
     case "stories":
@@ -252,6 +251,7 @@ const FORMER_TABS: ReadonlyMap<string, TextKey> = new Map([
   ["tabAlliance", "tab.alliance"],
   ["rubQuests", "rub.quests"],
   ["rubTeam", "rub.team"],
+  ["rubCompanion", "rub.companion"],
 ]);
 
 /**
@@ -267,7 +267,6 @@ const RUBRIC_GESTURES: Readonly<Record<Rubric, Gesture | null>> = {
   cell: "rubCell",
   troops: "rubTroops",
   genes: "rubGenes",
-  companion: "rubCompanion",
   chests: "rubChests",
   collection: "rubCollection",
   stock: "rubStock",

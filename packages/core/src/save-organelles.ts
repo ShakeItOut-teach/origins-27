@@ -2,7 +2,7 @@
  * Les bâtiments dans la sauvegarde (sortis de player.ts, au-dessus du plafond de lignes). La
  * version 24 de l'état ajoute le Plasmide, le Réticulum, le Symbiosome et les Jonctions
  * (ADR 0104) : une partie plus ancienne les reçoit au niveau 1 si elle a déjà atteint leur
- * palier, pour ne rien retirer à une partie en cours (compagnon, alliance, évolutions), et au
+ * palier, pour ne rien retirer à une partie en cours (alliance, évolutions), et au
  * niveau 0 sinon. Une forme inattendue est refusée (règle B-20). La version 28 efface l'Emballeur et
  * l'Estomac, retirés du jeu (ADR 0136, `withoutRetired`).
  */

@@ -155,7 +155,6 @@ export const enCell = {
   "research.title.cell": "Cell evolutions",
   "research.title.troops": "Military research",
   "research.title.genes": "Your genes",
-  "research.title.companion": "Your companion",
   "research.helpFold": "How does it work?",
   "research.helpFoldMark": "?",
   "research.cell.text":

@@ -41,18 +41,3 @@ export function HelpFoldButton(props: ButtonProps) {
     </button>
   );
 }
-
-/**
- * Une aide repliée derrière un « ? » (demande du propriétaire, 13/12/2026) : fermée, seul le
- * petit bouton se voit, en haut à droite de la page ; ouverte, sa phrase se lit sous le titre.
- */
-export function HelpFold(props: ButtonProps & { readonly text: string }) {
-  return (
-    <>
-      <HelpFoldButton {...props} />
-      <p className="help-fold-text" id={props.id} hidden={!props.open} data-testid="help-fold-text">
-        {props.text}
-      </p>
-    </>
-  );
-}

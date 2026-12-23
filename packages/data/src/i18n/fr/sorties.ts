@@ -3,8 +3,6 @@ export const frSorties = {
   "state.sortiesHeld":
     "Vos {n} marches sont déjà en cours\u00A0: l’une attend le résultat de son combat.",
   "state.sameTarget": "Une de vos marches vise déjà cette cible\u00A0: elle rentre dans {t}.",
-  "state.alreadyTaming":
-    "Un groupe est déjà parti apprivoiser un prédateur\u00A0: attendez son retour, ou rappelez-le.",
   "state.allOut":
     "Toutes vos cellules filles sont en route\u00A0: un premier groupe rentre dans {t}.",
   "state.allGuarding":
