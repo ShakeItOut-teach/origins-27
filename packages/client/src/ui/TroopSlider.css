@@ -159,9 +159,8 @@
 }
 
 .troop-slider.is-large .troop-rank {
-  right: -8px;
-  bottom: -8px;
-  padding: 1px var(--space-1);
+  right: calc(-1 * var(--space-2));
+  bottom: calc(-1 * var(--space-2));
   font-size: var(--font-size-1);
 }
 

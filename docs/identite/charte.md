@@ -636,7 +636,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   étiquette serrée au coin de sa silhouette, le chiffre à 10 px en sombre sur la couleur de son
   rang : vert tendre, bleu clair, violet clair, ocre clair, le texte clair au rang 5 (`--rank-1` à
   `--rank-5` ; choix 9A, 17A, 18A, ADR 0107). La même étiquette partout ; dans un texte, à 20 px,
-  elle se tait. Trois exceptions. À côté d'une cellule fille réduite (une armée où marche un APEX,
+  elle se tait. Quatre exceptions. Dans le rond du panneau du Centrosome, le chiffre est à 12 px
+  (ADR 0163). À côté d'une cellule fille réduite (une armée où marche un APEX,
   ADR 0116), l'étiquette se pose à côté d'elle, pas au coin, pour ne pas la couvrir (accord du
   propriétaire : « Oui, à côté »). Sur la lame, pendant le chantier d'un organite, le minuteur prend
   la place de son niveau, qui revient dès la fin du chantier et reste dans sa fiche (propriétaire,
@@ -648,7 +649,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   (`ui/TroopGlyph.test.ts`, `ui/Slide.test.ts`) ; Gardien._
 - **G-07 — Toujours les mêmes états, dits de la même façon.** Actif ou choisi : le fond se lève
   (`--raised`) et l'icône passe à l'accent ; sur la planche, le filet passe à l'os ; sur la lame,
-  un seul anneau à l'accent (ADR 0151). Verrouillé : le cadenas au trait et un filet en pointillé.
+  un seul anneau à l'accent (ADR 0151) ; au Centrosome, la silhouette choisie garde ses couleurs,
+  c'est son nom qui passe à l'accent (ADR 0163). Verrouillé : le cadenas au trait et un filet en pointillé.
   En cours : le minuteur en Plex Mono ; sur la lame, d'une seule unité (« 12 min »), à la place du
   niveau de l'organite (G-06), là où ses voisins lui laissent de l'eau. Si d'autres chantiers de
   cet organite attendent, le minuteur et la file ne font qu'une pastille : « 12 min », « · »,

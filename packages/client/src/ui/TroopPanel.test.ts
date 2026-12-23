@@ -54,6 +54,11 @@ describe("chaque feuille ne porte que son composant (F-08, F-09)", () => {
     expect(small?.match(/\.troops-summary/g)).toHaveLength(1);
   });
 
+  it("l'étiquette du rang dans le panneau ne mesure rien en chiffres", () => {
+    expect(rule(".troop-slider.is-large .troop-rank")).not.toMatch(/\dpx/);
+    expect(rule(".troop-slider.is-large .troop-rank")).toContain("font-size: var(--font-size-1);");
+  });
+
   it("la couche du curseur est un jeton", () => {
     expect(read("./TroopSlider.css")).toContain("z-index: var(--layer-slider-range);");
   });
