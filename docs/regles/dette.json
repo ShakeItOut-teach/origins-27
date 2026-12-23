@@ -787,7 +787,7 @@
       "packages/client/src/ui/NucleusPart.tsx": 5,
       "packages/client/src/ui/OceanCut.css": 28,
       "packages/client/src/ui/OceanCut.test.ts": 17,
-      "packages/client/src/ui/OceanCut.tsx": 30,
+      "packages/client/src/ui/OceanCut.tsx": 25,
       "packages/client/src/ui/OnDemand.css": 3,
       "packages/client/src/ui/OnDemand.tsx": 22,
       "packages/client/src/ui/OnDemandDismiss.test.ts": 14,

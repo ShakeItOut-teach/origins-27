@@ -1,6 +1,6 @@
 import type { OceanCell, PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
-import { memo, useCallback, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { tipOf } from "../game/cutMemory";
 import { beingsKey, keyMemo, oceanBeings } from "../game/cutCrowd";
@@ -19,6 +19,7 @@ import type { CutThread } from "../game/useCut";
 import { useCutCamera } from "../game/useCutCamera";
 import { useSeeThrough } from "../game/cutSeeThrough";
 import { zoomLevel } from "../game/cutZoom";
+import { AutoHarvestWindow } from "./AutoHarvestWindow";
 import { CutControls } from "./CutControls";
 import { CutLame } from "./CutLame";
 import { CutMenu } from "./CutMenu";
@@ -64,6 +65,10 @@ function OceanCutView(props: Props) {
   const thread = useCutThread(state.zone, show.world, hidden);
   const [open, setOpen] = useState<CutOpen | null>(null);
   const [menu, setMenu] = useState<HTMLElement | null>(null);
+  const [notice, setNotice] = useState(false);
+  useEffect(() => {
+    if (hidden) setMenu(null);
+  }, [hidden]);
   const [filter, setFilter] = useState(SHOW_ALL);
   const [mark, setMark] = useState<OceanCell | null>(null);
   const [map, setMap] = useState<HTMLElement | null>(null);
@@ -118,78 +123,87 @@ function OceanCutView(props: Props) {
     setMenu(trigger);
   };
   return (
-    <section
-      className={`cut${show.world ? " is-ocean" : ""}`}
-      ref={setMap}
-      data-testid="map"
-      aria-label={translate(lang, "cut.label")}
-      hidden={hidden}
-    >
-      {table ? (
-        // Cachée, la carte ne calcule pas un tableau que personne ne voit (F-16).
-        !hidden && (
-          <CutTable
-            state={state}
-            lang={lang}
-            show={show}
-            sort={sort}
-            menuShown={menu !== null}
-            onSort={setSort}
-            onOpen={setOpen}
-            onMenu={openMenu}
-            onCut={() => {
-              noteGesture("cutMenuCut");
-              thread.setView("cut");
-            }}
-          />
-        )
-      ) : (
-        <>
-          <div className="cut-scroll" ref={camera.frame} data-testid="cut">
-            <CutLame
-              {...props}
-              scene={scene}
-              k={camera.k}
-              beings={beings}
-              world={show.world}
-              mark={mark}
+    <>
+      <section
+        className={`cut${show.world ? " is-ocean" : ""}`}
+        ref={setMap}
+        data-testid="map"
+        aria-label={translate(lang, "cut.label")}
+        hidden={hidden}
+      >
+        {table ? (
+          // Cachée, la carte ne calcule pas un tableau que personne ne voit (F-16).
+          !hidden && (
+            <CutTable
+              state={state}
+              lang={lang}
+              show={show}
+              sort={sort}
               menuShown={menu !== null}
+              onSort={setSort}
               onOpen={setOpen}
               onMenu={openMenu}
-              onPick={
-                moving
-                  ? (cell) => {
-                      thread.notePicked();
-                      noteGesture("cutPickCell");
-                      setMark(cell);
-                      setOpen({ type: "cell", cell });
-                    }
-                  : null
-              }
+              onCut={() => {
+                noteGesture("cutMenuCut");
+                thread.setView("cut");
+              }}
             />
-          </div>
-          <CutControls
-            {...props}
-            world={show.world}
-            bands={scene.bands}
-            camera={camera}
-            filter={filter}
-            tip={tipOf(thread.memory, moving)}
-            onFilter={setFilter}
-            onGoTo={goTo}
-          />
-        </>
-      )}
+          )
+        ) : (
+          <>
+            <div className="cut-scroll" ref={camera.frame} data-testid="cut">
+              <CutLame
+                {...props}
+                scene={scene}
+                k={camera.k}
+                beings={beings}
+                world={show.world}
+                mark={mark}
+                menuShown={menu !== null}
+                onOpen={setOpen}
+                onMenu={openMenu}
+                onPick={
+                  moving
+                    ? (cell) => {
+                        thread.notePicked();
+                        noteGesture("cutPickCell");
+                        setMark(cell);
+                        setOpen({ type: "cell", cell });
+                      }
+                    : null
+                }
+              />
+            </div>
+            <CutControls
+              {...props}
+              world={show.world}
+              bands={scene.bands}
+              camera={camera}
+              filter={filter}
+              tip={tipOf(thread.memory, moving)}
+              onFilter={setFilter}
+              onGoTo={goTo}
+              onAutoNotice={() => {
+                setNotice(true);
+              }}
+            />
+          </>
+        )}
+      </section>
       <CutOverlays
         {...props}
         thread={thread}
         menu={menu}
         open={open}
         found={open?.type === "target" ? shownTarget(scene.placed, open.id) : null}
+        notice={notice}
         onMenu={setMenu}
         onOpen={setOpen}
+        onNoticeClose={() => {
+          setNotice(false);
+        }}
       />
-    </section>
+    </>
   );
 }
 
@@ -201,26 +215,23 @@ function shownTarget(
   return placed.find((entry) => entry.target.id === id)?.target ?? null;
 }
 
-/**
- * Ce qui s'ouvre sur la carte : son menu, la fiche d'une cible, et le moment mis en scène (une
- * remontée, l'océan qui s'ouvre). Le moment attend qu'aucune fiche ne soit ouverte (G-18) : il
- * reste dans le fil de la coupe et paraît à la fermeture de la fiche.
- */
 function CutOverlays(
   props: Props & {
     readonly thread: CutThread;
     readonly menu: HTMLElement | null;
     readonly open: CutOpen | null;
     readonly found: CutTarget | null;
+    readonly notice: boolean;
     readonly onMenu: (menu: HTMLElement | null) => void;
     readonly onOpen: (open: CutOpen | null) => void;
+    readonly onNoticeClose: () => void;
   },
 ) {
   const { state, lang, hidden, thread, open } = props;
   const moment = thread.moment;
   return (
     <>
-      {props.menu !== null && (
+      {!hidden && props.menu !== null && (
         <CutMenu
           lang={lang}
           state={state}
@@ -238,6 +249,7 @@ function CutOverlays(
         />
       )}
       {!hidden && open !== null && <CutSheets {...props} open={open} found={props.found} />}
+      {!hidden && props.notice && <AutoHarvestWindow lang={lang} onClose={props.onNoticeClose} />}
       {!hidden && open === null && moment !== null && (
         <CutMomentCard
           state={state}
