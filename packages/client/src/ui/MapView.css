@@ -349,7 +349,8 @@
   pointer-events: none;
 }
 
-.map-tools .cut-legend {
+.map-tools .cut-legend,
+.map-tools .cut-legend.is-open {
   position: static;
   max-width: none;
   background: none;
