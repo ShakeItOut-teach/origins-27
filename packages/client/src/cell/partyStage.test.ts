@@ -98,6 +98,47 @@ describe("la planche de la fête s'arrête toujours (F-16)", () => {
     expect(asked).toHaveLength(0);
   });
 
+  it("redimensionnée en pleine fête, elle se redessine aussitôt", () => {
+    const { resize } = stage("rare", 1000);
+    resize(BOX);
+    play(0);
+    play(500);
+    drawn = [];
+    resize({ ...BOX, width: 800 });
+    expect(drawn.filter((one) => one.startsWith("drawImage")).length).toBeGreaterThan(0);
+    expect(asked).toHaveLength(1);
+  });
+
+  it("ses figures ne sont gravées qu'une fois", () => {
+    const createElement = vi.fn(board);
+    vi.stubGlobal("document", { createElement });
+    const { resize } = stage("mythic", 6000);
+    resize(BOX);
+    const engraved = createElement.mock.calls.length;
+    expect(engraved).toBeGreaterThan(0);
+    resize({ ...BOX, width: 800 });
+    expect(createElement).toHaveBeenCalledTimes(engraved);
+  });
+
+  it("elle ne pose aucune figure hors de l'écran", () => {
+    stage("mythic", 0).resize(BOX);
+    let place: number[] = [];
+    let seen = 0;
+    for (const one of drawn) {
+      const [name, ...rest] = one.split(" ");
+      const numbers = rest.map(Number);
+      if (name === "setTransform") place = numbers;
+      else {
+        const [x = NaN, y = NaN] = place.slice(4);
+        const reach = (numbers[2] ?? NaN) * Math.SQRT1_2;
+        expect(x + reach > 0 && x - reach < BOX.width, one).toBe(true);
+        expect(y + reach > 0 && y - reach < BOX.height, one).toBe(true);
+        seen += 1;
+      }
+    }
+    expect(seen).toBeGreaterThan(40);
+  });
+
   it("jamais plus de deux points par pixel, quel que soit l'écran", () => {
     const { resize, canvas } = stage("common", 0, 4);
     resize(BOX);

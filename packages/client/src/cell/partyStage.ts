@@ -54,13 +54,23 @@ function spritesOf(actors: readonly Actor[], inks: PartyInks, density: number): 
   return sprites;
 }
 
+interface Role {
+  readonly actor: Actor;
+  readonly sprite: HTMLCanvasElement | undefined;
+}
+
+function touches({ x, y }: Pose, size: number, box: PartyBox): boolean {
+  const reach = size * Math.SQRT1_2;
+  return x + reach > 0 && x - reach < box.width && y + reach > 0 && y - reach < box.height;
+}
+
 export function openPartyStage(scene: PartyScene): PartyStage {
   const { canvas, party, inks, durationMs, giant } = scene;
   const ctx = canvas.getContext("2d");
   const density = Math.min(MAX_DENSITY, Math.max(1, scene.density));
   const giantAt: Pose = { x: 0, y: 0, angle: 0, alpha: 0 };
   let box: PartyBox | null = null;
-  let actors: Actor[] = [];
+  let cast: Role[] = [];
   let sprites: Sprites = new Map();
   let frame = 0;
   let start: number | null = null;
@@ -79,11 +89,11 @@ export function openPartyStage(scene: PartyScene): PartyStage {
     if (ctx === null || box === null) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (const actor of actors) {
-      actor.place(at, actor.pose);
-      const sprite = sprites.get(spriteKey(actor.figure, actor.tone));
-      if (actor.pose.alpha > 0 && sprite !== undefined)
-        put(sprite, actor.pose, actor.size, actor.size);
+    for (const { actor, sprite } of cast) {
+      const { pose, size } = actor;
+      actor.place(at, pose);
+      if (sprite !== undefined && pose.alpha > 0 && touches(pose, size, box))
+        put(sprite, pose, size, size);
     }
     if (giant === null || !giant.complete || giant.naturalWidth === 0) return;
     const width = Math.min(620, box.width * 1.15);
@@ -108,12 +118,15 @@ export function openPartyStage(scene: PartyScene): PartyStage {
       box = next;
       canvas.width = Math.round(next.width * density);
       canvas.height = Math.round(next.height * density);
-      actors = partyActors(party, next);
-      sprites = spritesOf(actors, inks, density);
-      if (done) {
-        at = 1;
-        paint();
-      } else if (frame === 0) frame = requestAnimationFrame(step);
+      const actors = partyActors(party, next);
+      if (sprites.size === 0) sprites = spritesOf(actors, inks, density);
+      cast = actors.map((actor) => ({
+        actor,
+        sprite: sprites.get(spriteKey(actor.figure, actor.tone)),
+      }));
+      if (done) at = 1;
+      else if (frame === 0) frame = requestAnimationFrame(step);
+      paint();
     },
     settle: () => {
       rest();
