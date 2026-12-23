@@ -64,6 +64,7 @@ import { Arrival, LexiconSheet, MapView } from "./ui/OnDemandViews";
 import { GenesOpen } from "./ui/GenesOpen";
 import { useArrival } from "./game/useArrival";
 import { CellLive } from "./ui/CellLive";
+import { LensBack } from "./ui/LensBack";
 import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
 import { sheetShape } from "./game/sheetShape";
@@ -528,12 +529,9 @@ export function App({
             className={`lens lens-cell${arrival.newborn ? " is-newborn" : ""}${onSlide(here) ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
           >
             {!onSlide(here) && (
-              <button
-                type="button"
-                className="lens-back"
-                aria-label={t("tabs.backToCell")}
-                data-testid="lens-back"
-                onClick={() => {
+              <LensBack
+                label={t("tabs.backToCell")}
+                onBack={() => {
                   go("cell", "slide");
                 }}
               />

@@ -103,7 +103,7 @@ const RAIL_PATHS: Readonly<Partial<Record<TutorialPlace, string>>> = {
   events: fromRail("events-open"),
 };
 
-const SYMBIOSOME = `.slide:not(.is-away) ${id("slot-symbiosome")}, ${id("table-symbiosome")}`;
+export const SYMBIOSOME = `.slide:not(.is-away) ${id("slot-symbiosome")}, ${id("table-symbiosome")}`;
 
 /** Est-on à cet endroit ? */
 export function isAtPlace(here: Place, place: TutorialPlace): boolean {

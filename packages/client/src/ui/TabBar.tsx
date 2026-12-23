@@ -6,6 +6,8 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 import { TAB_ICONS } from "../game/pageIcons";
+import { refocus } from "../game/refocus";
+import { SYMBIOSOME } from "../game/tutorialMarks";
 import { TabNew } from "./TabNew";
 import { useIdleMeasure, useKeyShortcuts } from "./tabBarHooks";
 import { WaitBadge } from "./WaitBadge";
@@ -28,7 +30,11 @@ const NO_TABS: readonly Tab[] = [];
 export function TabBar(props: Props) {
   const { lang, shown, tabs, current, waiting, onPick, stockRef, fresh = null } = props;
   const t = (key: TextKey): string => translate(lang, key);
-  useKeyShortcuts(shown ? tabs : NO_TABS, onPick);
+  const pick = (tab: Tab): void => {
+    onPick(tab);
+    if (tabs.length === 1) refocus(SYMBIOSOME, { preventScroll: true });
+  };
+  useKeyShortcuts(shown ? tabs : NO_TABS, pick);
   useIdleMeasure(waiting, shown);
   if (!shown) return null;
   return (
@@ -49,7 +55,7 @@ export function TabBar(props: Props) {
               data-testid={`tab-${tab}`}
               data-page-tab=""
               onClick={() => {
-                onPick(tab);
+                pick(tab);
               }}
             >
               <LineIcon name={TAB_ICONS[tab]} />

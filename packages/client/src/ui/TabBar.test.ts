@@ -5,12 +5,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TabBar } from "./TabBar";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { mountLive } from "../game/liveHooks.fixture";
+import { refocus } from "../game/refocus";
+import { SYMBIOSOME } from "../game/tutorialMarks";
+import { walk } from "./heldHooks.fixture";
 import type { Tab, Waiting } from "../game/tabs";
 
 vi.mock("react", async (original) => {
   const real = await original<typeof React>();
   return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
 });
+
+vi.mock("../game/refocus", () => ({ refocus: vi.fn() }));
 
 const bar = (tabs: readonly Tab[], shown = true, waiting: Partial<Record<Tab, Waiting>> = {}) => ({
   ...{ lang: "fr" as const, shown, tabs, current: "cell" as const, waiting },
@@ -81,6 +86,20 @@ describe("la barre cachée, au tout début, sur la cellule (ADR 0172)", () => {
     const target = { tagName: "DIV", isContentEditable: false };
     for (const key of keys) key({ key: "Enter", target, preventDefault: () => undefined });
     expect(clicked).toEqual(["build"]);
+  });
+
+  it("le seul onglet touché rend le focus au Symbiosome", () => {
+    const touchCell = (tabs: readonly Tab[]): void => {
+      const tree = mountLive(TabBar, bar(tabs)).tree();
+      const found = walk(tree).find(
+        (one) => (one.props as Record<string, unknown>)["data-testid"] === "tab-cell",
+      );
+      (found?.props as { readonly onClick: () => void }).onClick();
+    };
+    touchCell(["cell", "evolve"]);
+    expect(refocus).not.toHaveBeenCalled();
+    touchCell(["cell"]);
+    expect(refocus).toHaveBeenCalledWith(SYMBIOSOME, { preventScroll: true });
   });
 
   it("la même file à l'arrêt compte une seule vue, et une éteinte même lancée depuis la lame", () => {
