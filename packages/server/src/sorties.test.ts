@@ -2,11 +2,13 @@ import {
   DAY_MS,
   MICRO,
   advance,
+  applyOrder,
   createPlayer,
   deserializeState,
   humanCard,
   oceanRivals,
   partyOf,
+  playerDeposits,
   readCrowd,
   serializeState,
   slotOf,
@@ -18,6 +20,7 @@ import type { PlayerState } from "@o27/core";
 import { BALANCE, BANNER_IDS, GESTURE_KEEP_DAYS, GESTURE_MAX } from "@o27/data";
 import type { BannerId, Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
+import { describeReturn } from "./community";
 import { createMemoryRepository, createMemoryWar } from "./memory";
 import { NOW as ROUTER_NOW, START, setup } from "./router-setup";
 import { handleOrder, handleState } from "./service";
@@ -268,6 +271,53 @@ describe("les ordres de sortie passent la porte du serveur", () => {
       count("sortieTwo"),
       count("sortieThree"),
     ]);
+  });
+
+  it("un rappel rend sa prise aux autres humains, une seule fois", async () => {
+    if (!first) throw new Error("lieu attendu");
+    const born = createPlayer(7, START, at, { worldSeed: 27, slot });
+    const base: PlayerState = { ...born, tier: 6, energy: BALANCE.energy.max };
+    const [near, next] = playerDeposits(base, at).filter((entry) => entry.zone === base.zone);
+    if (!near || !next) throw new Error("gisements attendus");
+    const t = setup();
+    const etat = JSON.parse(serializeState(base)) as unknown;
+    t.states.set("joueur-1", { etat, version: 1 });
+    let n = 0;
+    const post = (order: unknown, orderId = id((n += 1))) => t.post("ordre", { orderId, order });
+    const amounts = (name: string) => t.db.argsOf(name);
+    await post({ type: "gather", deposit: near.id });
+    await post({ type: "gather", deposit: next.id });
+    await post({ type: "cancelExpedition", target: next.id }, id(20));
+    await post({ type: "cancelExpedition", target: next.id }, id(20));
+    await post({ type: "cancelExpedition" });
+    await post({ type: "cancelExpedition" });
+    await post({ type: "sendExpedition", place: first.id });
+    await post({ type: "cancelExpedition", target: first.id });
+    await t.settle();
+    const [one, other] = amounts("prendre_gisement");
+    expect(one).toMatchObject({ p_gisement: near.id, p_joueur: "joueur-1" });
+    expect(amounts("rendre_gisement")).toEqual([other, one]);
+  });
+
+  it("une récolte automatique n'a rien pris dans la base : son rappel n'y rend rien", () => {
+    const born = createPlayer(7, START, at, { worldSeed: 27, slot });
+    const base: PlayerState = { ...born, tier: 6, energy: BALANCE.energy.max };
+    const [near] = playerDeposits(base, at).filter((entry) => entry.zone === base.zone);
+    if (!near) throw new Error("gisement attendu");
+    const sent = applyOrder(base, { type: "gather", deposit: near.id }, at);
+    if (!sent.ok) throw new Error(sent.error);
+    const reply = (auto: boolean): OrderReply => {
+      const sorties = sortiesOf(sent.state, "expedition").map((trip) => ({
+        ...trip,
+        ...(auto && { auto }),
+      }));
+      const recalled = applyOrder({ ...sent.state, sorties }, { type: "cancelExpedition" }, at + 1);
+      if (!recalled.ok) throw new Error(recalled.error);
+      const { state, events } = recalled;
+      return { status: "done", state, outcome: { ok: true, events } };
+    };
+    expect(describeReturn(ALICE, reply(false))).toMatchObject({ player: ALICE, deposit: near.id });
+    expect(describeReturn(ALICE, reply(true))).toBeNull();
   });
 
   it("un départ refusé ou rejoué ne compte pas dans la mesure", async () => {

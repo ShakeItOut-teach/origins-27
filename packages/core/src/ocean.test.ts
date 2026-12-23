@@ -266,6 +266,21 @@ describe("les gisements communs", () => {
     ok(back.state, { type: "gather", deposit: deposit.id }, back.state.now);
   });
 
+  it("rappeler une récolte rend au gisement ce qu'elle avait pris", () => {
+    const state = atTier6(3);
+    const deposit = nearestDeposit(state, 0);
+    const order = { type: "gather", deposit: deposit.id } as const;
+    const recall = (sent: PlayerState) => ok(sent, { type: "cancelExpedition" }, sent.now + 1000);
+    const left = (from: PlayerState) => depositLeft(deposit, from.taken, state.now);
+    const sent = ok(state, order, state.now);
+    expect(left(sent)).toBeLessThan(left(state));
+    const recalled = recall(sent);
+    expect(left(recalled)).toBe(left(state));
+    expect(recalled.taken).toEqual({});
+    const before = { ...state, taken: { [deposit.id]: 5 * MICRO } };
+    expect(recall(ok(before, order, state.now)).taken).toEqual(before.taken);
+  });
+
   it("un gisement vidé, disparu ou trop haut est refusé", () => {
     const state = atTier6(3);
     const deposit = nearestDeposit(state, 0);

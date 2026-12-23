@@ -212,6 +212,13 @@ export function describeTake(
   };
 }
 
+export function describeReturn(playerId: string, reply: OrderReply): TakeRecord | null {
+  if (reply.status !== "done" || !reply.outcome.ok || reply.replayed === true) return null;
+  const recall = reply.outcome.events.find((event) => event.type === "expeditionCancelled");
+  if (recall?.place === undefined || recall.drawn === undefined) return null;
+  return { player: playerId, deposit: recall.place, amount: recall.drawn };
+}
+
 /** Un avis de joueur, tel qu'il est gardé. */
 export interface FeedbackRecord {
   readonly playerId: string;

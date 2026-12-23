@@ -556,6 +556,11 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
+    perform public.rendre_gisement(1, 'd:0:0:1', 1, '00000000-0000-4000-8000-00000000000a');
+    raise exception 'ECHEC : un joueur remplit lui-même un gisement';
+  exception when insufficient_privilege then null;
+  end;
+  begin
     perform public.noter_refus('2027-01-11', 'x');
     raise exception 'ECHEC : un joueur note lui-même un refus';
   exception when insufficient_privilege then null;
@@ -1318,6 +1323,24 @@ begin
     or (public.lire_foule_du_monde(la_saison, 2, 500, 5000) -> 'taken' ->> 'd:1:1:1')::bigint <> 7 then
     raise exception 'ECHEC : un gisement est partagé entre deux mondes';
   end if;
+  perform public.prendre_gisement(la_saison, 'd:1:1:1', 9, joueurs[1]);
+  perform public.rendre_gisement(la_saison, 'd:1:1:1', 9, joueurs[1]);
+  if (public.lire_foule_du_monde(la_saison, 1, 500, 5000) -> 'taken' ->> 'd:1:1:1')::bigint <> 5
+    or (public.lire_foule_du_monde(la_saison, 2, 500, 5000) -> 'taken' ->> 'd:1:1:1')::bigint <> 7 then
+    raise exception 'ECHEC : prendre puis rendre ne redonne pas le total d''avant';
+  end if;
+  perform public.rendre_gisement(la_saison, 'd:1:1:1', -4, joueurs[501]);
+  perform public.rendre_gisement(la_saison, 'd:1:1:3', 50, joueurs[1]);
+  perform public.rendre_gisement(la_saison, 'd:1:1:9', 50, joueurs[1]);
+  if (select p.quantite from public.prises p
+        where p.saison = la_saison and p.monde = 2 and p.gisement = 'd:1:1:1') <> 7
+    or (select p.quantite from public.prises p
+        where p.saison = la_saison and p.monde = 1 and p.gisement = 'd:1:1:3') <> 0
+    or exists (select 1 from public.prises p
+        where p.saison = la_saison and p.gisement = 'd:1:1:9') then
+    raise exception 'ECHEC : rendre une prise passe sous zéro, prend, ou invente un gisement';
+  end if;
+  perform public.prendre_gisement(la_saison, 'd:1:1:3', 5, joueurs[1]);
   if (select count(*) from jsonb_object_keys(public.lire_foule_du_monde(la_saison, 1, 500, 2) -> 'taken')) <> 2 then
     raise exception 'ECHEC : la liste des prises n''est pas bornée';
   end if;

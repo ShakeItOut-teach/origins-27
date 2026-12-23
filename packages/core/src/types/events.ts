@@ -115,6 +115,7 @@ export type GameEvent =
       readonly type: "expeditionCancelled";
       readonly at: number;
       readonly place?: string;
+      readonly drawn?: number;
       readonly returnsAt: number;
     }
   | {

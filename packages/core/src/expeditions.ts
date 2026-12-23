@@ -3,7 +3,7 @@
  * à la récolte automatique, qui relance les cellules dès leur retour.
  */
 import { BALANCE } from "@o27/data";
-import { depositInReach, gatherOffer, playerDeposit, playerDeposits } from "./gather";
+import { depositInReach, gatherDrawn, gatherOffer, playerDeposit, playerDeposits } from "./gather";
 import { cellDistance, playerCell } from "./ocean";
 import type { Deposit } from "./ocean";
 import { harvestRoom } from "./loot";
@@ -61,19 +61,36 @@ export function sendExpedition(state: PlayerState, placeId: string): Outcome {
   };
 }
 
+function givenBack(taken: PlayerState["taken"], id: string, drawn: number): PlayerState["taken"] {
+  const left = (taken[id] ?? 0) - drawn;
+  if (left > 0) return { ...taken, [id]: left };
+  return Object.fromEntries(Object.entries(taken).filter(([other]) => other !== id));
+}
+
 /** Rappeler la récolte en cours : l'énergie est rendue, le filament rentre à vide. */
 export function cancelExpedition(state: PlayerState, target?: string): Outcome {
   const expedition = pickSortie(state, "expedition", target, canCancelSortie);
   if ("error" in expedition) return expedition;
   const returnsAt =
     state.now + cancelReturnMs(expedition.startedAt, expedition.returnsAt, state.now);
+  const common = /^[dv]:/.test(expedition.place);
+  const drawn = gatherDrawn(state, expedition);
+  const taken = common ? givenBack(state.taken, expedition.place, drawn) : state.taken;
   return {
     // L'énergie est rendue tout de suite ; le filament, lui, met un instant à rentrer.
     state: updateSortie(
-      { ...state, energy: refundedEnergy(state.energy, expedition.energy) },
+      { ...state, taken, energy: refundedEnergy(state.energy, expedition.energy) },
       { ...expedition, returnsAt, cancelled: true },
     ),
-    events: [{ type: "expeditionCancelled", at: state.now, place: expedition.place, returnsAt }],
+    events: [
+      {
+        type: "expeditionCancelled",
+        at: state.now,
+        place: expedition.place,
+        returnsAt,
+        ...(common && expedition.auto !== true && { drawn }),
+      },
+    ],
   };
 }
 
