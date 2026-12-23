@@ -116,6 +116,7 @@ export const frMap = {
   "state.badCoords": "Écrivez deux nombres, par exemple 12 E 40 N.",
   "state.coordsOutside": "C’est hors de l’océan : chaque nombre va jusqu’à {n}.",
   "action.moveHere": "Se déplacer ici",
+  "label.movePick": "Choisir une case de l’océan",
   "label.moveText":
     "Un trajet lent, payé au départ : on ne peut pas l’annuler. Votre cellule reste à sa case jusqu’à l’arrivée. Impossible tant qu’une attaque vous vise.",
   "label.moveTrip": "{n} cases · {d} · arrivée à {t}",

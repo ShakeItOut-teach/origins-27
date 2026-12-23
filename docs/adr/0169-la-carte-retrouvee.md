@@ -57,7 +57,10 @@ Le tableau et le déménagement se cachaient derrière un appui long.
    s'écrit jamais sur un être ni sur une case marquée (`game/oceanNames.ts`).
 4. **Personne n'est déplacé ni retiré.** De près, un être a sa gravure dans l'anneau de son camp et
    son nom. Deux anneaux ne se chevauchent jamais : le plus proche de la cellule garde le sien,
-   l'autre reste un point, à sa case, et se touche aussi. Grossir le dresse. La cible d'une sortie
+   l'autre reste un point, à sa case, et se touche aussi. Grossir en dresse la plupart ; sur un
+   téléphone, deux êtres à une case l'un de l'autre restent serrés, et le point se touche. Il est peint
+   devant les anneaux et s'ouvre si le doigt est plus près de lui que du centre de l'anneau ; au clavier
+   et à la voix, c'est un bouton qui dit son nom et son camp (`ui/OceanTouch.tsx`). La cible d'une sortie
    passe avant toutes les autres. Trop loin pour un doigt (une case sous 8 points d'écran), tout
    est point, et la ligne du bas le dit. La forme du point dit le camp (G-57).
 5. **Une sortie se voit toujours.** Un pointillé part de la cellule, le groupe avance dessus, le
@@ -85,7 +88,7 @@ le moteur ne leur donne qu'un côté et une distance (proche, moyenne, lointaine
 
 - **Un être qui a une vraie case la garde.** Lieux et proies prennent la place libre la plus proche
   de leur côté et de leur distance (`game/nearSpots.ts`, qui place aussi la goutte), sans toucher un anneau, un nom, un point,
-  une coordonnée ni un bouton. Deux d'entre eux échangent leur place si cela remet le côté et l'ordre.
+  une coordonnée ni un bouton ; faute de place, une coordonnée s'efface avant un nom. Deux d'entre eux échangent leur place si cela remet le côté et l'ordre.
 - **Serrés, c'est l'autre qui cède.** Quand la place manque, un rival perd son nom, puis son anneau,
   et reste un point à sa case, qui se touche. Si rien ne suffit (souvent à 320 px, très rarement
   à 375), le lieu ou la proie perd son nom, jamais sa place. Le point n'est jamais dessous.

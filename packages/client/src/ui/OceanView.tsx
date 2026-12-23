@@ -1,19 +1,17 @@
 import { playerCell, sortieTarget, ZONE_COUNT } from "@o27/core";
 import type { OceanCell, PlayerState } from "@o27/core";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import type { MouseEvent, RefObject } from "react";
+import type { RefObject } from "react";
 import { paintOcean, readInk } from "../game/oceanPaint";
 import type { Ink, OceanScene } from "../game/oceanPaint";
 import { placeWords } from "../game/coords";
 import type { CutShow } from "../game/cutTargets";
 import type { CutTrip } from "../game/cutTrips";
-import { noteGesture } from "../game/gestures";
-import { higherBeings, oceanBeings, oceanMarks, shownBeings, touchedAt } from "../game/mapBeings";
+import { higherBeings, oceanBeings, oceanMarks, shownBeings } from "../game/mapBeings";
 import type { Being } from "../game/mapBeings";
 import { SHOW_ALL } from "../game/mapFilter";
 import type { MapFilter } from "../game/mapFilter";
 import type { Box } from "../game/mapBoxes";
-import { RING_PX } from "../game/mapLabels";
 import { isLineCovered, oceanShot } from "../game/oceanLabels";
 import { nearGround } from "../game/nearGround";
 import type { NearGround, NearPlaced } from "../game/nearGround";
@@ -21,6 +19,7 @@ import { oceanCrowd, oceanScene } from "../game/oceanScene";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useFrame } from "../game/useFrame";
+import { oceanTouch } from "../game/oceanTouch";
 import { useSteady } from "../game/useSteady";
 import { useWorldCamera } from "../game/useWorldCamera";
 import type { WorldCameraControl } from "../game/useWorldCamera";
@@ -31,11 +30,13 @@ import { MapHome } from "./MapHome";
 import { MapMarks } from "./MapMarks";
 import { MapTrips } from "./MapTrips";
 import { OceanSpots } from "./OceanSpots";
+import { OceanDots, OceanWater } from "./OceanTouch";
 import { LineIcon } from "./LineIcon";
 
 const INSIDE = -0.04;
 const ZOOM_TOOLS = 2;
 const NO_NEAR: readonly NearPlaced[] = [];
+const NO_DOTS: readonly Being[] = [];
 const NO_QUIET: readonly Box[] = [];
 
 export interface MapAim {
@@ -226,15 +227,16 @@ function Ocean(props: OceanProps) {
     () => new Map([...beings, ...near, ...crowd.guests].map((spot) => [spot.id, spot])),
     [beings, near, crowd],
   );
-  const touch = (event: MouseEvent): void => {
-    if (!touchable) return;
-    const point = view.cellUnder(event.clientX, event.clientY);
-    const found = touchedAt(beings, point, { reach: RING_PX / 2 / cell, moving: props.moving });
-    if (found?.kind === "being") onOpen({ type: "target", id: found.id });
-    if (found?.kind !== "cell") return;
-    noteGesture("mapPickCell");
-    props.onPick(found.cell);
-  };
+  const dots = touchable ? crowd.small : NO_DOTS;
+  const touch = oceanTouch(view, frame, {
+    beings,
+    dots,
+    moving: props.moving,
+    onTarget: (id) => {
+      onOpen({ type: "target", id });
+    },
+    onPick: props.onPick,
+  });
   const seen = seenWindow(settled, frame, 0);
   const inside = seenWindow(settled, frame, INSIDE);
   const bring = (spot: OceanCell): void => {
@@ -242,9 +244,18 @@ function Ocean(props: OceanProps) {
   };
   return (
     <div className={`map-sea${touchable ? "" : " is-far"}`} {...view.handlers}>
-      <canvas ref={canvas} aria-hidden="true" onClick={touch} />
+      <canvas ref={canvas} aria-hidden="true" />
+      <OceanWater lang={lang} moving={props.moving} onTouch={touch.water} />
       <canvas ref={ruler} className="map-ruler" aria-hidden="true" />
-      <div className="map-layer" ref={layer}>
+      <div className="map-layer" ref={layer} onClickCapture={touch.dot}>
+        <OceanDots
+          state={state}
+          lang={lang}
+          dots={dots}
+          seen={seen}
+          onOpen={onOpen}
+          onSeen={bring}
+        />
         <OceanSpots
           state={state}
           lang={lang}

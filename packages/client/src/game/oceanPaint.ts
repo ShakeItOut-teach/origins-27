@@ -241,9 +241,10 @@ export function paintOcean(
   water.globalAlpha = 0.3;
   paintDots(brush, scene.faint);
   water.globalAlpha = 1;
-  paintDots(brush, scene.dots);
-  const names = paintNames(brush, scene);
+  const front = { ...brush, ctx: edges };
   edges.clearRect(0, 0, shot.frame.width, shot.frame.height);
-  paintRuler({ ...brush, ctx: edges }, scene, names);
+  paintDots(scene.names === null ? brush : front, scene.dots);
+  const names = paintNames(brush, scene);
+  paintRuler(front, scene, names);
   return names;
 }

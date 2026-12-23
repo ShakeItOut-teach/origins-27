@@ -51,13 +51,15 @@ interface Pen {
   readonly texts: Drawn[];
   readonly pills: Box[];
   readonly strokes: () => number;
+  readonly dots: () => number;
 }
 
 function pen(): Pen {
   const texts: Drawn[] = [];
   const pills: Box[] = [];
-  let [count, font] = [0, ""];
+  let [count, dots, font] = [0, 0, ""];
   const known: Readonly<Record<string, unknown>> = {
+    arc: () => (dots += 1),
     fill: () => (count += 1),
     stroke: () => (count += 1),
     measureText: (text: string) => ({ width: text.length * (font === "caps" ? 8 : 7.2) }),
@@ -75,7 +77,8 @@ function pen(): Pen {
       },
     },
   );
-  return { ctx: ctx as unknown as CanvasRenderingContext2D, texts, pills, strokes: () => count };
+  const front = ctx as unknown as CanvasRenderingContext2D;
+  return { ctx: front, texts, pills, strokes: () => count, dots: () => dots };
 }
 
 interface View {
@@ -88,6 +91,7 @@ interface View {
   readonly solid: readonly Box[];
   readonly near: readonly Box[];
   readonly strokes: number;
+  readonly frontDots: number;
   readonly isFar: boolean;
 }
 
@@ -119,6 +123,7 @@ function viewOf(state: PlayerState, frame: WorldFrame, pick: (start: WorldCamera
     solid: shot.solid,
     near: solidBoxes(near, camera, frame),
     strokes: water.strokes(),
+    frontDots: edges.dots(),
     isFar,
   };
   return view;
@@ -190,6 +195,12 @@ describe("les repères et les noms de l'océan ne cachent personne", () => {
       }
     },
   );
+
+  it("de près, les points sont peints devant les anneaux", () => {
+    const frame = { width: 375, height: 509 };
+    expect(viewOf(player(190), frame, (start) => start).frontDots).toBeGreaterThan(0);
+    expect(viewOf(player(190), frame, (one) => away(one, 6)).frontDots).toBe(0);
+  });
 
   it("le jour et la profondeur d'une zone sont peints en Plex Mono, son nom en capitales", () => {
     const { texts } = viewOf(player(4), { width: 375, height: 509 }, (one) => away(one, 6));

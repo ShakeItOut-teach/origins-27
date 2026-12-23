@@ -30,6 +30,11 @@ describe("les feuilles de la carte", () => {
     }
   });
 
+  it("le doigt passe à travers le bouton d'un point, qui vient devant au clavier", () => {
+    expect(ruleOf(mapCss, ".map-dot")).toContain("pointer-events: none");
+    expect(ruleOf(mapCss, ".map-dot:focus-visible")).toContain("z-index: var(--layer-cut-mark)");
+  });
+
   it("les chiffres de la ligne du bas sont en Plex Mono (G-39)", () => {
     expect(ruleOf(mapCss, ".map-line span")).toContain("font-family: var(--font-number)");
   });

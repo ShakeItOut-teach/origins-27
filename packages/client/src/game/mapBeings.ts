@@ -151,6 +151,23 @@ export function beingAt(
   return best;
 }
 
+const DOT_REACH_PX = 10;
+
+export function dotUnder(
+  dots: readonly Being[],
+  point: { readonly x: number; readonly y: number },
+  {
+    ring,
+    cell,
+  }: { readonly ring: { readonly x: number; readonly y: number } | null; readonly cell: number },
+): Being | null {
+  const dot = beingAt(dots, point, DOT_REACH_PX / cell);
+  if (dot === null || ring === null) return dot;
+  const far = (spot: { readonly x: number; readonly y: number }): number =>
+    Math.hypot(spot.x - point.x, spot.y - point.y);
+  return far(dot) < far(ring) ? dot : null;
+}
+
 export type Touched =
   | { readonly kind: "being"; readonly id: string }
   | { readonly kind: "cell"; readonly cell: OceanCell }

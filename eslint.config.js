@@ -25,7 +25,7 @@ const DATE_DE_L_APPAREIL = {
 };
 
 const NON_CLIQUABLE =
-  "div|span|p|li|ul|ol|section|article|header|footer|main|aside|figure|img|svg|g|path|circle|rect|label|h1|h2|h3|h4|strong|em|i|b";
+  "div|span|p|li|ul|ol|section|article|header|footer|main|aside|figure|img|canvas|svg|g|path|circle|rect|label|h1|h2|h3|h4|strong|em|i|b";
 // Tout ce qui, dans un style en ligne, relève d'un jeton : couleur, police, espacement, ombre.
 const STYLE_A_JETON =
   "/color|background|font|margin|padding|gap|shadow|fill|stroke|lineHeight|border/i";

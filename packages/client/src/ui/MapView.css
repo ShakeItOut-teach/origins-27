@@ -50,6 +50,18 @@
   height: 100%;
 }
 
+.map-water {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: none;
+  cursor: inherit;
+}
+
+.map-water:focus-visible {
+  outline-offset: calc(-1 * var(--space-1));
+}
+
 .map-ocean .map-ruler {
   z-index: var(--layer-cut-ruler);
   pointer-events: none;
@@ -67,6 +79,7 @@
 }
 
 .map-spot,
+.map-dot,
 .map-home,
 .map-mark {
   position: absolute;
@@ -85,6 +98,17 @@
 
 .map-spot {
   z-index: var(--layer-cut-target);
+}
+
+.map-dot {
+  width: var(--touch);
+  height: var(--touch);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.map-dot:focus-visible {
+  z-index: var(--layer-cut-mark);
 }
 
 .map-spot.is-pve {

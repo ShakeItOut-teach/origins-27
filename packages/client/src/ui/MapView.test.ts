@@ -110,6 +110,14 @@ describe("l'océan, vu d'en haut", () => {
     expect(rival).not.toMatch(/data-icon="(wild|rival|ally)"/);
   });
 
+  it("un être resté en point est un bouton nommé (F-11)", () => {
+    const html = map(true, { state: { ...state, slot: 190 } });
+    const dots = html.match(/<button[^>]*data-testid="map-dot"[^>]*>/g) ?? [];
+    expect(dots.length).toBeGreaterThan(0);
+    for (const dot of dots) expect(dot).toMatch(/aria-label="[^"]+, (Le monde|Joueurs), [^"]+"/);
+    expect(map(false)).not.toContain("map-dot");
+  });
+
   it("les gravures ne se chargent qu'une fois la carte montrée (F-15)", () => {
     const images = map(true).match(/<img [^>]*>/g) ?? [];
     expect(images.length).toBeGreaterThan(0);
