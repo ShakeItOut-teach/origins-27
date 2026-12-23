@@ -6,13 +6,18 @@ import { keptQuests, lootOf, openAllChests } from "../game/chestLoot";
 import { noteGesture } from "../game/gestures";
 import type { ChestLoot } from "../game/chestLoot";
 import { chestTitle } from "../game/chestTitle";
+import { createPart } from "../game/lazyPart";
 import type { Opening } from "../game/chestTitle";
 import type { GameStore } from "../game/store";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { ChestOverlay } from "./ChestOverlay";
+import { OnDemand } from "./OnDemand";
 
 export type { Opening };
+
+const chestOverlay = createPart(() =>
+  import("./ChestOverlay").then((module) => module.ChestOverlay),
+);
 
 export interface ChestOpening {
   /** Le coffre que le joueur est en train d'ouvrir, s'il y en a un. */
@@ -46,6 +51,10 @@ export function useChestOpening(store: GameStore, state: PlayerState, lang: Lang
       }),
     [store],
   );
+  const chestWaits = state.chests.length > 0;
+  useEffect(() => {
+    if (chestWaits) void chestOverlay.start();
+  }, [chestWaits]);
   const present = (next: Opening): void => {
     setOpening(next);
     setCount((before) => before + 1);
@@ -61,20 +70,26 @@ export function useChestOpening(store: GameStore, state: PlayerState, lang: Lang
     if (total !== null) noteGesture("chestAll");
     return total;
   };
+  const close = (): void => {
+    setOpening(null);
+  };
   const overlay =
     opening === null ? null : (
-      <ChestOverlay
+      <OnDemand
         key={count}
-        lang={lang}
-        {...chestTitle(state, opening, t)}
-        waiting={state.chests.length}
-        onOpen={open}
-        {...(opening.kind === "reward" ? { onOpenAll: openAll } : {})}
-        onNext={() => {
-          present({ kind: "reward" });
-        }}
-        onClose={() => {
-          setOpening(null);
+        part={chestOverlay}
+        sheet
+        onDismiss={close}
+        props={{
+          lang,
+          ...chestTitle(state, opening, t),
+          waiting: state.chests.length,
+          onOpen: open,
+          ...(opening.kind === "reward" ? { onOpenAll: openAll } : {}),
+          onNext: () => {
+            present({ kind: "reward" });
+          },
+          onClose: close,
         }}
       />
     );

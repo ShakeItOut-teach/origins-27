@@ -301,9 +301,6 @@
   /* La barre des compteurs, épinglée en haut (ui/Counters.css, ADR 0085) : sous les boutons et
      les repères du haut (--layer-top-bar, ui/InfoRail.css), derrière les fiches. */
   --layer-counters: 4;
-  /* Les grains qui volent vers un compteur (ui/GainFlights.tsx) : devant le voile du coffre (40,
-     theme/app.css) et, sur un écran large, devant le bandeau qui le porte (50), pour que le butin
-     se voie aussi quand on passe au coffre suivant ; derrière les tutos. */
   --layer-flights: 51;
   /* La hauteur de l'en-tête, avant qu'elle soit mesurée (game/useRoom.ts) : la ligne de la zone
      et des boutons, puis une ligne de pastilles. */

@@ -8,6 +8,7 @@ import { formatAmount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon } from "./icons";
 import { SporeChest } from "./SporeChest";
+import "./ChestOverlay.css";
 
 /** D'où vient le coffre : sa couleur en dépend. */
 export type { ChestTone };

@@ -41,12 +41,11 @@ const disk = (
     };
   }
 ).process.getBuiltinModule("node:fs");
-const sheet = (name: string): string =>
-  disk.readFileSync(new URL(`../theme/${name}`, import.meta.url), "utf8");
+const sheet = (name: string): string => disk.readFileSync(new URL(name, import.meta.url), "utf8");
 
 describe("le chapeau du coffre champignon (G-54, ADR 0152)", () => {
-  const app = sheet("app.css");
-  const tokens = sheet("tokens.css");
+  const app = sheet("./ChestOverlay.css");
+  const tokens = sheet("../theme/tokens.css");
   /** Une couleur `#rrggbb` des jetons, en trois nombres. */
   const color = (name: string): number[] => {
     const hex = new RegExp(`--${name}: #([0-9a-f]{6});`).exec(tokens)?.[1] ?? "";

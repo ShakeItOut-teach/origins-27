@@ -503,7 +503,7 @@
       "packages/client/src/sound/useSound.test.ts": 3,
       "packages/client/src/sound/useSound.ts": 26,
       "packages/client/src/sound/voices.ts": 20,
-      "packages/client/src/theme/app.css": 123,
+      "packages/client/src/theme/app.css": 112,
       "packages/client/src/theme/browserBar.test.ts": 8,
       "packages/client/src/theme/buttons.css": 5,
       "packages/client/src/theme/charte.test.ts": 7,
@@ -513,7 +513,7 @@
       "packages/client/src/theme/plate.css": 15,
       "packages/client/src/theme/plate.test.ts": 10,
       "packages/client/src/theme/presentation.test.ts": 23,
-      "packages/client/src/theme/tokens.css": 129,
+      "packages/client/src/theme/tokens.css": 126,
       "packages/client/src/theme/typography.test.ts": 5,
       "packages/client/src/ui/AccountLink.tsx": 10,
       "packages/client/src/ui/AccountSheet.tsx": 24,
@@ -1443,14 +1443,11 @@
       "supabase/tests/acces.sql": 456,
       "supabase/tests/remise-a-zero.sql": 48
     },
-    "F-08/couleur": {
-      "packages/client/src/theme/app.css › fill: #000;": 1
-    },
     "F-09/important": {
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 1532
+      "packages/client/src/theme/app.css": 1320
     }
   },
   "controles_a_construire": [

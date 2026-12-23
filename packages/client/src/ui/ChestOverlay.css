@@ -1,0 +1,253 @@
+.chest-veil {
+  z-index: 40;
+  background: var(--veil-deep);
+}
+
+.chest-stage {
+  --chest-tone: var(--plate-verdigris);
+
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  width: min(100%, 340px);
+  color: var(--text);
+  text-align: center;
+}
+
+.chest-stage.is-challenge,
+.chest-stage.is-league {
+  --chest-tone: var(--plate-gamboge);
+}
+
+.chest-stage.is-leviathan {
+  --chest-tone: var(--plate-madder);
+}
+
+.chest-stage.is-contest {
+  --chest-tone: var(--iodine);
+}
+
+.chest-stage.is-apex {
+  --chest-tone: var(--eosin);
+}
+
+.chest-title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 26px;
+}
+
+.chest-box {
+  width: 220px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  animation: spore-breathe 2.4s ease-in-out infinite;
+}
+
+.chest-box:disabled {
+  cursor: default;
+  animation: none;
+}
+
+.chest-box svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.spore-chest .spore-shadow {
+  fill: var(--plate-shadow);
+  opacity: 0.55;
+}
+
+.spore-ground {
+  fill: none;
+  stroke: var(--bone);
+  stroke-width: 1.4;
+  opacity: 0.6;
+}
+
+.spore-ground-hatch line,
+.spore-hatch line {
+  stroke: var(--ink);
+  stroke-width: 0.9;
+}
+
+.spore-ground-hatch line {
+  stroke: var(--bone);
+  opacity: 0.45;
+}
+
+.spore-stem {
+  fill: var(--paper-deep);
+  stroke: var(--ink);
+  stroke-width: 2.2;
+}
+
+.spore-ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+
+.spore-glint {
+  fill: none;
+  stroke: var(--bone);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+
+.spore-wash {
+  fill: var(--chest-tone);
+  opacity: 0.6;
+}
+
+.spore-cap-paper {
+  fill: var(--panel);
+}
+
+.spore-cap-body {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.spore-wart {
+  fill: var(--bone);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+
+.spore-gills line {
+  stroke: var(--bone);
+  stroke-width: 1;
+  opacity: 0.8;
+}
+
+.spore-veil {
+  fill: var(--paper-deep);
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  transition:
+    opacity 0.35s ease-out,
+    transform 0.5s ease-in;
+}
+
+.spore-cap {
+  transform-box: view-box;
+  transform-origin: 80px 100px;
+  transition: transform var(--dur-chest) var(--ease-natural);
+}
+
+.chest-stage.is-open .spore-cap {
+  transform: translateY(-12px) scale(1.1, 0.94);
+}
+
+.chest-stage.is-open .spore-veil {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.spore {
+  fill: var(--bone);
+  stroke: var(--ink);
+  stroke-width: 0.8;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.spore:nth-child(3n) {
+  fill: var(--chest-tone);
+}
+
+.chest-stage.is-open .spore {
+  animation: spore-fly 2.2s ease-out var(--spore-delay) both;
+}
+
+.chest-hint {
+  margin: 0;
+  font-size: 15px;
+  opacity: 0.85;
+}
+
+.chest-items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chest-items li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--font-number);
+  font-size: 17px;
+  animation: chest-pop var(--dur-appear) var(--ease-enter) both;
+  animation-delay: calc(var(--dur-chest) * 0.6 + var(--chest-order) * 0.14s);
+}
+
+.chest-acts {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+@keyframes spore-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.035, 0.98);
+  }
+}
+
+@keyframes spore-fly {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--spore-dx), var(--spore-dy)) scale(1);
+  }
+}
+
+@keyframes chest-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chest-box,
+  .chest-items li,
+  .chest-stage.is-open .spore {
+    animation: none;
+  }
+
+  .spore-cap,
+  .spore-veil {
+    transition: none;
+  }
+}
