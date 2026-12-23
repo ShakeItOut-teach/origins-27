@@ -29,6 +29,7 @@ interface Props<T extends string> {
 export function EdgeTabs<T extends string>(props: Props<T>) {
   const { lang, tabs, current, onPick } = props;
   const { bind, bubble } = useNameBubble();
+  const Title = props.pages === true ? "h2" : "h3";
   return (
     <div className="edge-page">
       <div className="edge-tabs" role="tablist" aria-label={props.label}>
@@ -55,9 +56,9 @@ export function EdgeTabs<T extends string>(props: Props<T>) {
         ))}
       </div>
       <div className="edge-body">
-        <h3 className="edge-title" data-testid="edge-title">
+        <Title className="edge-title" data-testid="edge-title">
           {tabs.find((tab) => tab.id === current)?.name}
-        </h3>
+        </Title>
         {props.children}
       </div>
       {bubble}

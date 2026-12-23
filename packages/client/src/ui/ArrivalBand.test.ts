@@ -1,5 +1,6 @@
 import { createPlayer } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { Alliance, PlayerState } from "@o27/core";
+import { ALLIANCE_TECH_IDS } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
 import { createElement, isValidElement } from "react";
 import type { ReactNode } from "react";
@@ -54,11 +55,11 @@ describe("le bandeau d'arrivée : on vient de toucher le bâtiment (ADR 0125)", 
 });
 
 /** La page d'un onglet, avec ou sans bâtiment touché pour y arriver. */
-function tabPage(place: Place, arrival: OrganelleId | null): string {
+function tabPage(place: Place, arrival: OrganelleId | null, state = player()): string {
   const nothing: ReactNode = null;
   return renderToStaticMarkup(
     createElement(TabPages, {
-      state: player(),
+      state,
       lang: "fr",
       place,
       seen: 0,
@@ -92,6 +93,25 @@ describe("le bandeau d'arrivée se pose en haut de la page", () => {
     // Le titre reste lu par un lecteur d'écran : la page garde son nom (ADR 0128).
     const title = arrived.search(/<h2[^>]*data-testid="page-title"[^>]*>Défense<\/h2>/);
     expect(title).toBeGreaterThan(arrived.indexOf('data-testid="building-arrival"'));
+  });
+
+  it("en arrivant des Jonctions : le bandeau, une fois, avant le titre et les icônes", () => {
+    const tech = Object.fromEntries(ALLIANCE_TECH_IDS.map((id) => [id, 0]));
+    const base = player();
+    const member: PlayerState = {
+      ...base,
+      organelles: { ...base.organelles, junctions: 2 },
+      alliance: {
+        ...{ banner: "aby", freeUntil: 0, points: 0, credits: 0, day: 0, donations: 0, helped: 0 },
+        ...{ gift: false, tech: tech as Alliance["tech"], recommended: null, syncedAt: 0 },
+      },
+    };
+    const html = tabPage({ tab: "alliance", rubric: "news" }, "junctions", member);
+    const band = html.indexOf('data-testid="building-arrival"');
+    expect(count(html, 'data-testid="building-arrival"')).toBe(1);
+    expect(band).toBeLessThan(html.indexOf('data-testid="edge-title"'));
+    expect(band).toBeLessThan(html.indexOf('role="tablist"'));
+    expect(html).toMatch(/<h2[^>]*data-testid="edge-title"/);
   });
 
   it("sans bâtiment touché, pas de bandeau : la page garde son seul titre lu", () => {

@@ -74,15 +74,18 @@ export function TabPages(props: Props) {
     props.arrival === null ? null : (
       <ArrivalBand state={state} lang={lang} id={props.arrival} onOpen={props.onOpenOrganelle} />
     );
-  const page = (
-    <PageFrame.Provider value={true}>
-      <PageArrival.Provider value={arrival}>{PAGES[rubric](props, rubric)}</PageArrival.Provider>
-    </PageFrame.Provider>
-  );
+  const above = place.tab === "alliance";
   return (
-    <PageRow {...props} rubric={rubric}>
-      {page}
-    </PageRow>
+    <>
+      {above && arrival}
+      <PageRow {...props} rubric={rubric}>
+        <PageFrame.Provider value={true}>
+          <PageArrival.Provider value={above ? null : arrival}>
+            {PAGES[rubric](props, rubric)}
+          </PageArrival.Provider>
+        </PageFrame.Provider>
+      </PageRow>
+    </>
   );
 }
 
