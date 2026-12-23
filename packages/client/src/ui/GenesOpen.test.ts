@@ -5,6 +5,7 @@ import { createElement, isValidElement } from "react";
 import type { ComponentProps, ComponentType, FunctionComponent, ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { reopenFirstRow, useFirstRowOpen } from "../game/geneWindow";
 import type { Part } from "../game/lazyPart";
 import { mountLive } from "../game/liveHooks.fixture";
@@ -12,6 +13,7 @@ import type { Lang } from "../game/text";
 import { GenesOpen } from "./GenesOpen";
 import { GenesOpenSheet } from "./GenesOpenSheet";
 import type { OnDemand } from "./OnDemand";
+import { walk } from "./heldHooks.fixture";
 
 vi.mock("react", async (original) => {
   const real = await original<typeof React>();
@@ -54,13 +56,30 @@ describe("la fenêtre qui annonce les gènes (ADR 0162)", () => {
 });
 
 type SheetProps = ComponentProps<typeof GenesOpenSheet>;
+type SheetDialog = ReactElement<{
+  readonly children: (titleId: string, textId: string) => unknown;
+}>;
+interface Touched {
+  readonly onClick?: () => void;
+  readonly "data-testid"?: string;
+}
 type Asked = ComponentProps<typeof OnDemand<SheetProps>>;
+
+function memory() {
+  const items = new Map<string, string>();
+  return {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      items.set(key, value);
+    },
+  };
+}
 
 const T0 = 1_800_000_000_000;
 const base = createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 });
 const state = { ...base, tier: 2, resources: { sugar: 1_000 * MICRO, bricks: 0, proteins: 0 } };
 
-describe("l'annonce des gènes, son morceau en panne (F-05)", () => {
+describe("l'annonce des gènes, touchée ou en panne (ADR 0162, F-05)", () => {
   let veiled = true;
   let tellScreen: () => void = nothing;
   beforeEach(() => {
@@ -79,6 +98,7 @@ describe("l'annonce des gènes, son morceau en panne (F-05)", () => {
     );
   });
   afterEach(() => {
+    countGesturesOn(null);
     vi.unstubAllGlobals();
   });
 
@@ -94,9 +114,18 @@ describe("l'annonce des gènes, son morceau en panne (F-05)", () => {
       () => useFirstRowOpen(state, { tab: "cell", rubric: null }, true),
       null,
     );
-    (view.tree() as ReactElement<SheetProps>).props.onGo();
+    const shelf = memory();
+    countGesturesOn(shelf);
+    const shown = mountLive(GenesOpenSheet, (view.tree() as ReactElement<SheetProps>).props);
+    const inside = (shown.tree() as SheetDialog).props.children("titre", "texte");
+    const button = (walk(inside) as ReactElement<Touched>[]).find(
+      (one) => one.props["data-testid"] === "genes-open-go",
+    );
+    if (button?.props.onClick === undefined) throw new Error("bouton absent");
+    button.props.onClick();
     expect(went).toEqual(["cell,genes"]);
     expect(announced.tree()).toBe(false);
+    expect(pendingGestures(shelf)).toEqual({ genesOpen: 1, genesOpenGo: 1 });
   });
 
   it("la panne de l'annonce attend l'écran libre, et sa fermeture ferme l'annonce (G-18)", () => {
