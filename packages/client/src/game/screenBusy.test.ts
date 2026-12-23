@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WINDOW_SELECTOR, nextPhase, screenBusy } from "./screenBusy";
+import { WINDOW_SELECTOR, nextPhase, pageCovered, screenBusy } from "./screenBusy";
 
 /** Un écran de test : il ne connaît que les sélecteurs qu'on lui donne. */
 function screen(present: readonly string[]) {
@@ -20,6 +20,13 @@ describe("une fenêtre à la fois (G-18) : l'annonce de l'APEX attend son tour",
     expect(screenBusy(screen([".loss"]))).toBe(true);
     expect(screenBusy(screen(["[data-tuto-know]"]))).toBe(true);
     expect(screenBusy(screen([]))).toBe(false);
+  });
+
+  it("une fenêtre, une fiche ou la carte « À savoir » couvrent la page ; un bandeau, non", () => {
+    expect(pageCovered(screen([".veil"]))).toBe(true);
+    expect(pageCovered(screen(["[data-tuto-know]"]))).toBe(true);
+    expect(pageCovered(screen([".loss"]))).toBe(false);
+    expect(pageCovered(screen([]))).toBe(false);
   });
 
   it("une annonce due attend que l'écran soit libre, puis se montre et y reste", () => {

@@ -4,6 +4,7 @@
  * annoncé et mis en lumière ; le suivant attend qu'on l'ait visité. Jamais un onglet avant son
  * palier (la table décide), jamais un piège : l'onglet nouveau est toujours là, à toucher.
  */
+import { pageCovered } from "./screenBusy";
 import { readJson, writeJson } from "./shelf";
 import type { Shelf } from "./shelf";
 import type { Tab } from "./tabs";
@@ -70,8 +71,6 @@ export const TABS_TOLD_KEY = "o27.onglets-annonces.v1";
 
 export const TAB_NEW_SECONDS = 6;
 
-const TAB_NEW_COVERS = ".veil, [data-tuto-know]";
-
 function readTold(shelf: Shelf | null): Tab[] {
   return readTabs(shelf, TABS_TOLD_KEY) ?? [];
 }
@@ -87,7 +86,7 @@ export function tellTab(shelf: Shelf | null, tab: Tab): void {
 export function runTabNew(shelf: Shelf | null, tab: Tab, onEnd: () => void): () => void {
   let left = TAB_NEW_SECONDS;
   const timer = setInterval(() => {
-    if (document.querySelector(TAB_NEW_COVERS) !== null) return;
+    if (pageCovered(document)) return;
     tellTab(shelf, tab);
     left -= 1;
     if (left > 0) return;

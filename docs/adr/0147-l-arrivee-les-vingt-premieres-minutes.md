@@ -91,7 +91,7 @@ Le reste est la lecture de Claude, la durée comprise :
   son sens et sa forme, et se relit comme avant. Un joueur dont l'annonce restait la voit donc une
   dernière fois.
 - **Son temps ne s'écoule que si on la voit** : une fiche ou une fenêtre (`.veil`), ou la carte « À
-  savoir » d'un tuto, la couvre, il attend. Sous l'arrivée, aucun onglet n'est annoncé.
+  savoir » d'un tuto, la couvre, il attend ; un bandeau (`.loss`) ne la couvre pas. Sous l'arrivée, aucun onglet n'est annoncé.
 - **Rien ne bouge quand elle part** : sur un écran large, elle passe sous les onglets du rail.
   Avant eux, son départ les aurait fait remonter sous la souris.
 - **Un minuteur plutôt que la fin d'une animation** : avec « réduire les animations », aucune
