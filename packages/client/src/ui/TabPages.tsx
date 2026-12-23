@@ -74,7 +74,7 @@ export function TabPages(props: Props) {
   useRememberedScroll(place);
   const rubric = place.rubric;
   if (rubric === null) return null;
-  // Le bandeau d'arrivée se pose en haut de la page (PageHead) ; sur la carte, sans page, à part.
+  // Le bandeau d'arrivée se pose en haut de la page (PageHead) ; sur la carte et chez les héros, sans titre, à part.
   const arrival =
     props.arrival === null ? null : (
       <ArrivalBand
@@ -87,7 +87,7 @@ export function TabPages(props: Props) {
     );
   return (
     <PageFrame.Provider value={true}>
-      {rubric === "chart" && arrival}
+      {(rubric === "chart" || rubric === "chests") && arrival}
       <PageArrival.Provider value={arrival}>{PAGES[rubric](props, rubric)}</PageArrival.Provider>
     </PageFrame.Provider>
   );

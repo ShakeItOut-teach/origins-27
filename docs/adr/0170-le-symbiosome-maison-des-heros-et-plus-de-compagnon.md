@@ -36,8 +36,9 @@ version : celle-ci n'y touche pas.
    `releaseCompanion`. Un site resté ouvert qui les envoie encore reçoit un refus ordinaire (400,
    `invalid`) et rien n'est écrit ; il relit la partie et propose de se mettre à jour (C-16).
 2. **Le Symbiosome est la maison des héros.** Il naît avec la cellule, au niveau 1, comme le Noyau : il
-   n'est ni bâti ni payé, et n'attend aucun palier, comme les héros. Sa fiche mène aux héros et à leurs
-   coffres.
+   n'est ni bâti ni payé, et n'attend aucun palier, comme les héros. On le voit dès que la lame montre les
+   organites (palier 1, dix récoltes) : avant, seule la cellule y est dessinée. Le toucher mène aux coffres,
+   où son bandeau ouvre sa fiche ; sa fiche mène aux héros et à leurs coffres.
 3. **L'améliorer renforce l'armée à travers le héros d'attaque.** Le bonus garde sa valeur : 2 %
    d'attaque par niveau au-delà du premier. Il ne vaut que si un héros est placé à l'attaque, et il
    entre dans la part des héros (`heroPercent`), donc **sous leur plafond de 25 %** (ADR 0145).

@@ -106,6 +106,13 @@ describe("le bandeau d'arrivée se pose en haut de la page", () => {
     expect(count(map, 'data-testid="building-arrival"')).toBe(1);
     expect(map).toContain("is-over-map");
   });
+
+  it("en arrivant du Symbiosome, la page des coffres montre son bandeau, une fois (ADR 0170)", () => {
+    const chests = tabPage({ tab: "heroes", rubric: "chests" }, "symbiosome");
+    expect(count(chests, 'data-testid="building-arrival"')).toBe(1);
+    expect(chests).toContain("Symbiosome");
+    expect(chests).not.toContain("is-over-map");
+  });
 });
 
 const disk = (
