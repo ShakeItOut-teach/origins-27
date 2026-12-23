@@ -84,7 +84,7 @@ describe("rien n'est dévoilé avant l'ouverture, et rien ne retient le joueur",
         onSeeHeroes: nothing,
       }),
     );
-    expect(html).toMatch(/<p class="capsule-said" role="status"[^>]*><\/p>/);
+    expect(html).toMatch(/<p class="voice-only" role="status"[^>]*><\/p>/);
     expect(html).not.toContain("Mégalodon");
   });
 });
@@ -95,7 +95,12 @@ describe("le mouvement de l'ouverture (G-50, G-52, G-54)", () => {
     .join("\n");
 
   it("seuls la place et l'opacité s'animent", () => {
-    const frames = [...css.matchAll(/@keyframes [\w-]+ \{([\s\S]*?)\n\}/g)].map((one) => one[1]);
+    const shake = /@keyframes chest-shake \{[\s\S]*?\n\}/.exec(
+      readSheet("../theme/motion.css"),
+    )?.[0];
+    expect(shake).toBeDefined();
+    const all = `${css}\n${shake ?? ""}`;
+    const frames = [...all.matchAll(/@keyframes [\w-]+ \{([\s\S]*?)\n\}/g)].map((one) => one[1]);
     expect(frames.length).toBeGreaterThanOrEqual(10);
     for (const frame of frames)
       for (const [, name] of (frame ?? "").matchAll(/^ {4}([\w-]+):/gm))
@@ -103,7 +108,7 @@ describe("le mouvement de l'ouverture (G-50, G-52, G-54)", () => {
   });
 
   it("le coffre vibre, jamais l'écran", () => {
-    const shaken = [...css.matchAll(/([^{}]+)\{[^{}]*animation:[^;]*(?:capsule|chest)-shake/g)];
+    const shaken = [...css.matchAll(/([^{}]+)\{[^{}]*animation:[^;]*chest-shake/g)];
     expect(shaken).toHaveLength(3);
     for (const [, selector] of shaken)
       expect(selector?.trim()).toMatch(/\.(capsule-shell|chest-box)$/);

@@ -84,7 +84,7 @@ export function CapsuleOpening(props: {
               {!open && !over && <p>{t("hero.capsuleTap")}</p>}
             </IconLegend>
           </div>
-          <p className="capsule-said" role="status" data-testid="capsule-said">
+          <p className="voice-only" role="status" data-testid="capsule-said">
             {open && !over && revealSaid(lang, reveal)}
           </p>
           {over ? (

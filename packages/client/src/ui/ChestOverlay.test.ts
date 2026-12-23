@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { declared, layerNumber } from "../game/sheetRules";
 import { readSheet } from "../game/tokenSheet.fixture";
 import { ChestOverlay } from "./ChestOverlay";
 
@@ -29,6 +30,17 @@ describe("ouvrir tous les coffres d'un geste (QV-09)", () => {
   it("un seul coffre, ou un coffre de quête : pas de bouton", () => {
     expect(closed(1, true)).not.toContain('data-testid="chest-open-all"');
     expect(closed(3, false)).not.toContain('data-testid="chest-open-all"');
+  });
+});
+
+describe("la couche du coffre (F-08)", () => {
+  it("le voile du coffre prend sa couche aux jetons, derrière les grains qui volent", () => {
+    const tokens = readSheet("../theme/tokens.css");
+    const layer = declared(readSheet("../ui/ChestOverlay.css"), ".chest-veil", "z-index");
+    expect(layer).toBe("var(--layer-chest)");
+    expect(layerNumber(tokens, "var(--layer-flights)")).toBeGreaterThan(
+      layerNumber(tokens, layer ?? ""),
+    );
   });
 });
 

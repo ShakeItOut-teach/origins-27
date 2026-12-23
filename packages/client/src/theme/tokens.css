@@ -313,6 +313,7 @@
   --layer-hatch-card: 1;
   --layer-hatch-front: 2;
   --layer-hatch-top: 3;
+  --layer-chest: 40;
   --layer-flights: 51;
   /* La hauteur de l'en-tête, avant qu'elle soit mesurée (game/useRoom.ts) : la ligne de la zone
      et des boutons, puis une ligne de pastilles. */
