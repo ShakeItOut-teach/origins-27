@@ -54,7 +54,19 @@ const live = {
       owner.slots[key] = value;
       owner.dirty = true;
     };
-    return [owner.slots[key], set];
+    return [owner.slots[key], set] as const;
+  },
+  useReducer: (reduce: (was: unknown, action: unknown) => unknown, first: unknown) => {
+    const [state, set] = live.useState(first);
+    const act = (action: unknown): void => {
+      set((was: unknown) => reduce(was, action));
+    };
+    return [state, act];
+  },
+  useEffectEvent: (run: (...args: unknown[]) => unknown) => {
+    const { owner, key } = slot(() => null);
+    owner.slots[key] = run;
+    return (...args: unknown[]) => (owner.slots[key] as typeof run)(...args);
   },
   useRef: (first: unknown) => {
     const { owner, key } = slot(() => ({ current: first }));

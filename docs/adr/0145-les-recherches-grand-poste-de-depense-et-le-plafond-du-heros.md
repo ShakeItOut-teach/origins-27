@@ -6,6 +6,10 @@ valider » sont des choix de Claude. Lot « Héros et coffres » de la refonte v
 jour 23 »). Chiffres et robots : agent `equilibrage` ; moteur : agent `backend-senior` ; dessins des
 trois recherches nouvelles : agent `interface-senior`.
 
+Remplacé en partie par l'ADR 0170 (23/12/2026) : le compagnon n'existe plus, ni ses bonus ni sa
+part au tournoi ; le plafond de 25 % des héros compte aussi le Symbiosome, et leur unité au
+tournoi.
+
 ## Contexte : les mots du propriétaire
 
 La session qui coordonne la refonte a posé trois questions le 19/12/2026 et a transmis ses

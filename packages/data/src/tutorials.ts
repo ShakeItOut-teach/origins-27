@@ -32,7 +32,6 @@ export const TUTORIAL_PLACES = [
   "researchCell",
   "researchTroops",
   "researchGenes",
-  "researchCompanion",
 ] as const;
 export type TutorialPlace = (typeof TUTORIAL_PLACES)[number];
 
@@ -227,7 +226,6 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
     // Pas le refus de la fiche d'un pouvoir, juste au-dessus : son propre repère.
     steps: [at("researchTroops"), touch("rankResearch", "sheetAction", "rankMissing")],
   },
-  { id: "Companion", ui: ["companion"], steps: [at("researchCompanion")] },
   {
     id: "Drill",
     ui: ["militaryResearch"],

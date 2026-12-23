@@ -1,4 +1,3 @@
-/** Textes français : les troupes : cellules filles, proies, chasse, gènes, lignées, compagnon, entraînement. */
 export const frTroops = {
   "organelle.nursery.name": "Pouponnière",
   "organelle.nursery.role":
@@ -46,7 +45,6 @@ export const frTroops = {
   "lexicon.fleeing": "Une cellule nageuse, difficile à rattraper.",
   "label.upkeepText":
     "Chaque cellule fille consomme du sucre. Si la réserve tombe à zéro, les cellules en trop meurent de faim.",
-  "state.starving": "Vous dépensez plus de sucre que vous n’en produisez.",
   "starve.title": "Famine",
   "starve.text": "Cellules filles mortes de faim",
 
@@ -88,34 +86,6 @@ export const frTroops = {
   "organelle.receptor.name": "Récepteurs",
   "organelle.receptor.role":
     "Ils sentent les voisines et logent vos sondes. Plus ils sont hauts, plus un espionnage en apprend, et mieux ils déjouent les espions.",
-  "action.tame": "Apprivoiser",
-  "action.shareGene": "Partager",
-  "action.release": "Relâcher",
-  "state.noCompanion":
-    "Vous n’avez pas de compagnon. Dans l’océan, touchez un prédateur et choisissez « Apprivoiser » : vos cellules le battent sans le tuer.",
-  "companion.text":
-    "Partagez-lui vos gènes : il grandit, et sa forme dépend de ce que vous lui donnez. Chaque forme a sa force et sa faiblesse.",
-  "companion.tameText": "Ramené vivant : pas de protéines, mais un compagnon.",
-  "companion.tamed": "Compagnon apprivoisé",
-  "companion.young": "jeune",
-  "companion.affinity": "sa famille de prédilection",
-  "companion.form.metabolism.1": "glouton",
-  "companion.form.metabolism.2": "nourricier",
-  "companion.form.metabolism.pure": "prodigue",
-  "companion.form.predation.1": "chasseur",
-  "companion.form.predation.2": "traqueur",
-  "companion.form.predation.pure": "fléau",
-  "companion.form.mobility.1": "nageur",
-  "companion.form.mobility.2": "éclair",
-  "companion.form.mobility.pure": "fantôme",
-  "companion.form.resilience.1": "cuirassé",
-  "companion.form.resilience.2": "rempart",
-  "companion.form.resilience.pure": "forteresse",
-  "label.strength": "Force",
-  "label.weak": "Faiblesse",
-  "label.genesShared": "{n} / {total} gènes partagés",
-  "state.grown": "Il a atteint sa forme adulte.",
-  "state.shareNeedsGene": "il vous faut un gène de cette famille",
 
   "troop.rotifer.name": "Dévoreuse",
   "troop.rotifer.role": "Niveau 3. Frappe neuf fois plus fort qu’une cellule de niveau 1.",

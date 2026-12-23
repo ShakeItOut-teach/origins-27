@@ -12,6 +12,9 @@ Elle complète l'ADR 0018 (combats sans hasard), l'ADR 0069 (rejouabilité), l'A
 construit avant d'être ouvert) et l'ADR 0108 (décision 3, le compagnon devient le héros ; plan
 BP-07). Les cinq onglets de la refonte, dont « Héros », sont l'ADR 0134.
 
+Remplacé en partie par l'ADR 0170 (23/12/2026) : la partie 7 est faite, le compagnon et
+l'apprivoisement sont retirés.
+
 ## Contexte : les mots du propriétaire
 
 Recopiés de la conversation, mot pour mot, fautes comprises. Quand il a choisi une réponse

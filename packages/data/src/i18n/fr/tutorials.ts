@@ -9,7 +9,8 @@ export const frTutorials = {
   "tuto.done": "Fait · À savoir",
   "tuto.gotIt": "Compris",
   "tuto.steps": "Geste {n} sur {m}",
-  "tuto.taps": "{n} / {m}",
+  "tuto.stepsTaps": "Geste {n} sur {m}, fait {done} fois sur {of}",
+  "tuto.taps": "{n}\u00A0/\u00A0{m}",
 
   "stats.tutorials.title": "Tutos (30 jours)",
   "stats.tutorials.text": "Chaque tuto : commencé, fini, passé.",
@@ -138,9 +139,6 @@ export const frTutorials = {
   "tuto.RankTwo.know":
     "Chaque niveau de cellules filles demande des organites assez hauts, puis sa recherche. Ses cellules filles, plus fortes, s’ouvrent alors.",
   "tuto.Companion.title": "Le compagnon",
-  "tuto.Companion.goal": "Ouvrez la page du compagnon.",
-  "tuto.Companion.know":
-    "Apprivoisez un prédateur, partagez-lui vos gènes : il grandit, et sa forme en dépend.",
   "tuto.Drill.title": "La recherche militaire",
   "tuto.Drill.goal": "Lancez une recherche militaire.",
   "tuto.Drill.know":

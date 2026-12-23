@@ -29,11 +29,6 @@ import { UPDATE_GESTURES } from "./updates";
  * d'une icône sans texte lu en gardant le doigt dessus (ADR 0089). `barThrough` : un toucher qui
  * traverse la barre des compteurs pour atteindre la cellule, la goutte ou l'océan (ADR 0091).
  * `resourceSheet` : la fiche d'une ressource ouverte en touchant son compteur (ADR 0098).
- * `foldHelp…` : une aide repliée derrière un « ? » ouverte, sur l'onglet Évoluer (ADR 0097),
- * une par aide, pour savoir quelles règles restent obscures : `foldHelpCell` (la règle du
- * Noyau, évolutions de la cellule), `foldHelpGenes` (la mutation, gènes avant les familles),
- * `foldHelpFamilies` (les familles de gènes), `foldHelpCompanion` (comment grandit le compagnon) ;
- * `foldHelpCentrosome`, au Centrosome : ce que disent ses signes (ADR 0131).
  * `combatCard` : la carte d'un combat montrée d'elle-même ; `combatDetail` : « Voir le détail »
  * touché sur cette carte ; `returnSummary` : le bilan du retour montré (demande du propriétaire
  * du 11/12/2026). `troopSheet` : une cellule fille choisie d'un toucher au Centrosome (sa fiche
@@ -146,6 +141,12 @@ export const GESTURES = [
   "returnSummary",
   "troopSheet",
   "lockedTroops",
+  "oldTroops",
+  "closedTroops",
+  "upgradeShown",
+  "birthLast",
+  "birthTyped",
+  "birthSlid",
   "birthLotTen",
   "birthLotHundred",
   "birthLotMax",
@@ -173,6 +174,7 @@ export const GESTURES = [
   "heroSheet",
   "heroCapsule",
   "heroChain",
+  "heroPartySkip",
   "heroChances",
   "heroDevourPreview",
   "legendHeroes",

@@ -21,7 +21,6 @@ import {
   canTrain,
   trainMs,
   troopsOwned,
-  troopUpkeepPerHour,
   upkeepRate,
   visiblePrey,
   winChance,
@@ -212,6 +211,7 @@ describe("la Pouponnière", () => {
     const byBricks = cost.bricks > 0 ? Math.floor((1_000_000 * 90) / (100 * cost.bricks)) : bySugar;
     expect(most).toBe(Math.min(bySugar, byBricks));
     expect(most).toBeGreaterThan(20);
+    expect(maxTrainable(rich, "swift", 100)).toBe(Math.floor(1_000_000 / cost.sugar));
     const ordered = ok(rich, { type: "trainTroop", troop: "swift", count: most }, T0);
     expect(ordered.training?.remaining).toBe(most);
     expect(ordered.resources.sugar).toBeGreaterThanOrEqual(rich.resources.sugar / 10);
@@ -657,7 +657,7 @@ describe("garanties du moteur avec la chasse", () => {
       ),
     });
     const back = deserializeState(text);
-    expect(back.version).toBe(34);
+    expect(back.version).toBe(35);
     expect(back.resources).toEqual({ sugar: 500 * MICRO, bricks: 300 * MICRO, proteins: 0 });
     expect(back.organelles.nursery).toBe(0);
     expect(back.troops).toEqual(NONE);
@@ -676,33 +676,14 @@ describe("garanties du moteur avec la chasse", () => {
   });
 });
 
-describe("ce que mange une seule cellule fille (troopUpkeepPerHour)", () => {
-  const HOUR_MS = 3_600_000;
-
-  it("sans réduction : sa part d'entretien, à l'heure, en millionièmes de sucre", () => {
-    const state = atTier4();
-    for (const id of TROOP_IDS) {
-      expect(troopUpkeepPerHour(state, id)).toBe(
-        BALANCE.troops[id].upkeep * BALANCE.troopUpkeep.milliPerSecond * HOUR_MS,
-      );
-    }
-  });
-
-  it("la même règle que l'entretien de toute l'armée : n cellules mangent n fois une seule", () => {
-    for (const count of [1, 3, 40]) {
-      const state = atTier4({ hunter: count, guardian: count });
-      const one = troopUpkeepPerHour(state, "hunter") + troopUpkeepPerHour(state, "guardian");
-      expect(upkeepRate(state) * HOUR_MS).toBe(count * one);
-    }
-  });
-
-  it("une réduction d'entretien (la Dormance) la baisse, jamais sous zéro", () => {
-    const plain = atTier4();
-    const dormant: PlayerState = { ...plain, mutations: [...plain.mutations, "dormancy"] };
-    const raw = BALANCE.troops.hunter.upkeep * BALANCE.troopUpkeep.milliPerSecond * HOUR_MS;
+describe("ce que mange l'armée", () => {
+  it("n cellules mangent n fois une seule ; la Dormance baisse le tout, jamais sous zéro", () => {
+    const state = atTier4({ hunter: 40 });
+    const raw = 40 * BALANCE.troops.hunter.upkeep * BALANCE.troopUpkeep.milliPerSecond;
+    expect(upkeepRate(state)).toBe(raw);
+    const dormant: PlayerState = { ...state, mutations: [...state.mutations, "dormancy"] };
     const percent = BALANCE.mutations.dormancy.percent;
-    expect(troopUpkeepPerHour(dormant, "hunter")).toBe(Math.floor((raw * (100 + percent)) / 100));
-    expect(troopUpkeepPerHour(dormant, "hunter")).toBeLessThan(troopUpkeepPerHour(plain, "hunter"));
-    expect(troopUpkeepPerHour(dormant, "hunter")).toBeGreaterThan(0);
+    expect(upkeepRate(dormant)).toBe(Math.floor((raw * (100 + percent)) / 100));
+    expect(upkeepRate(dormant)).toBeGreaterThan(0);
   });
 });

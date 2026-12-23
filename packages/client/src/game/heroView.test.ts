@@ -1,7 +1,10 @@
 import { chestChances, createPlayer, heroSlotBonusIn } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, HERO_IDS, HERO_RARITIES } from "@o27/data";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { HeroTeam } from "../ui/HeroTeam";
 import {
   chancePercent,
   collectionCount,
@@ -11,7 +14,9 @@ import {
   preyFor,
 } from "./heroView";
 import { bonusText } from "./statFacts";
-import { placeBonusFact, slotBonusFact } from "./heroFacts";
+import { houseBonusFact, placeBonusFact, slotBonusFact } from "./heroFacts";
+
+const idle = (): void => undefined;
 
 describe("l'onglet Héros range et écrit, sans calculer (ADR 0139)", () => {
   it("la collection va du Mythique au Commun et compte les quatorze héros", () => {
@@ -81,5 +86,35 @@ describe("une place de l'équipe dit la force réelle de son héros", () => {
 
   it("une place vide ne dit rien", () => {
     expect(placeBonusFact("fr", seated(0), "defense")).toBeNull();
+  });
+
+  it("un héros de mouvement à l'attaque montre aussi le bonus de la maison", () => {
+    const at = (symbiosome: number): PlayerState => {
+      const state = createPlayer(7, 0, 1000);
+      return {
+        ...state,
+        organelles: { ...state.organelles, symbiosome },
+        heroes: {
+          ...state.heroes,
+          owned: { "heros-ichtyosaure": owned },
+          offense: "heros-ichtyosaure",
+        },
+      };
+    };
+    const shown = (state: PlayerState) => {
+      const props = { state, lang: "fr", help: null } as const;
+      const act = { onOpenHero: idle, onCollection: idle, onChests: idle };
+      return renderToStaticMarkup(createElement(HeroTeam, { ...props, ...act }));
+    };
+    const travel = placeBonusFact("fr", at(5), "offense")?.label ?? "";
+    expect(travel).toBe(placeBonusFact("fr", at(1), "offense")?.label);
+    expect(shown(at(5))).toContain(travel);
+    expect(shown(at(5))).toContain("Attaque +8\u00a0%");
+    expect(shown(at(1))).toContain(travel);
+    expect(shown(at(1))).not.toContain("Attaque +");
+    expect(
+      houseBonusFact("fr", { ...seated(0), organelles: at(5).organelles }, "offense"),
+    ).toBeNull();
+    expect(houseBonusFact("fr", at(5), "defense")).toBeNull();
   });
 });

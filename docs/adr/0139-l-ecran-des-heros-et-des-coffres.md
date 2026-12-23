@@ -4,7 +4,11 @@ Date : 2026-12-19 · État : proposé (lot « Héros et coffres » de la refonte
 `refonte-v3-heros`). Il complète l'ADR 0134 (cinq onglets), l'ADR 0135 (les héros, leurs coffres et
 l'ambre) et l'ADR 0138 (la charte v3), et ouvre les quatre ordres des héros que l'ADR 0135 gardait
 fermés (ADR 0077). Les recherches à vingt niveaux, le plafond de la part du héros et la
-ressource des coffres à deux heures sont l'ADR 0145.
+ressource des coffres à deux heures sont l'ADR 0145. L'ouverture des coffres, la carte, les essences et la
+fête sont l'ADR 0166.
+
+Remplacé en partie par l'ADR 0170 (23/12/2026) : le compagnon a quitté l'onglet Héros et Plus, il
+n'existe plus.
 
 ## Contexte : les mots du propriétaire
 
@@ -305,25 +309,24 @@ L'onglet Héros a trois vues, qui sont ses rubriques : **Équipe**, **Coffres**,
   coffre de plus quand toutes sont faites, et le défi.
 - **Collection** : les quatorze héros du Mythique au Commun ; un héros pas encore trouvé montre
   sa silhouette noire et floue, dont on devine à peine la forme, le cadenas au trait par-dessus,
-  son nom, « à découvrir » et ses cellules réunies sur le nombre qu'il faut. Le propriétaire, le
+  son nom, « à découvrir » et ses essences réunies sur le nombre qu'il faut. Le propriétaire, le
   20/12/2026 : « Un flou très fort et le héros en noir, on décrit a peine la futur forme pour le
-  héros non decouvert », et « Cadenas en plus c'est bien ». Ce flou est le seul de l'onglet, tenu
-  par son jeton `--hero-unknown-blur` (G-30).
+  héros non decouvert », et « Cadenas en plus c'est bien ». Ce flou, tenu par son jeton
+  `--hero-unknown-blur` (G-30), ne sert qu'à deux endroits : ici, et derrière des essences à
+  l'ouverture d'un coffre (ADR 0166).
 - **La fiche d'un héros** monte du bas : planche, niveau sur le maximum, étoiles, ce qu'il donne à
-  chaque place, son bonus propre, ses cellules ; le placer ou le retirer ; monter d'un niveau (le
+  chaque place, son bonus propre, ses essences ; le placer ou le retirer ; monter d'un niveau (le
   prix en ambre sur le bouton, ou ce qui manque) ; dévorer en deux temps (règle F-13) : choisir le
   dévoré, puis l'aperçu avant et après, les bonus barrés puis nouveaux, « Rien ne le rend », et
-  confirmer. Un héros pas trouvé dit ses chances et ses cellules, et mène aux coffres.
+  confirmer. Un héros pas trouvé dit ses chances et ses essences, et mène aux coffres.
 - **L'ouverture** : un seul ordre ouvre les coffres choisis (le contenu est fixé par le moteur
-  dès cet ordre) ; l'écran montre ensuite les capsules **une à une** : la capsule fermée, le
-  toucher qui l'ouvre, la carte qui se retourne dans le cadre de sa rareté (sans halo, G-30), puis
-  « Suivante ». « Les N autres à la suite » enchaîne les capsules, chacune passant quand
-  même fermée puis ouverte. Un bilan à la fin. « Réduire les animations » coupe tout mouvement
-  (bloc universel de `theme/app.css`) ; le contenu ne change pas.
+  dès cet ordre) ; l'écran montre ensuite les capsules **une à une**, puis un bilan. Ce qui sort de
+  chaque capsule, la carte, les essences et la fête, l'enchaînement et « Réduire les animations »
+  sont dans l'ADR 0166.
 
 L'interface ne calcule rien : le bonus d'une place (`heroSlotBonus`), le prix d'un niveau
 (`levelUpCost`), le gain d'un dévoré (`devourGain`), les chances (`chestChances`), le garanti
-(`chestsToGuaranteed`) et les cellules d'un héros (`heroCellsNeeded`) viennent du moteur, qui les
+(`chestsToGuaranteed`) et les essences d'un héros (`heroCellsNeeded`) viennent du moteur, qui les
 utilise lui-même pour jouer l'ordre : une seule formule par règle.
 
 ### Les ordres ouverts

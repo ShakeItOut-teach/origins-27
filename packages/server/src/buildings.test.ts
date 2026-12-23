@@ -41,9 +41,9 @@ async function ready(built: Partial<Record<"golgi" | "lysosome", number>> = {}) 
   return { deps, repo };
 }
 
-describe("les quatre bâtiments de l'ADR 0104 passent par le serveur", () => {
-  it("chacun se construit par un ordre du serveur, que son schéma accepte", async () => {
-    for (const organelle of ["plasmid", "reticulum", "symbiosome", "junctions"] as const) {
+describe("les bâtiments de l'ADR 0104 passent par le serveur", () => {
+  it("le Plasmide, le Réticulum et les Jonctions se construisent par un ordre du serveur, que son schéma accepte", async () => {
+    for (const organelle of ["plasmid", "reticulum", "junctions"] as const) {
       const { deps } = await ready();
       const reply = await handleOrder(deps, ALICE, {
         orderId: id(1),
@@ -59,6 +59,17 @@ describe("les quatre bâtiments de l'ADR 0104 passent par le serveur", () => {
       order: { type: "build", organelle: "embassy" },
     });
     expect(unknown.status).toBe("invalid");
+  });
+
+  it("le Symbiosome, là dès la naissance, s'améliore par un ordre du serveur sans avoir été bâti (ADR 0170)", async () => {
+    const { deps } = await ready();
+    const reply = await handleOrder(deps, ALICE, {
+      orderId: id(6),
+      order: { type: "upgrade", organelle: "symbiosome" },
+    });
+    expect(reply).toMatchObject({ status: "done", outcome: { ok: true } });
+    if (reply.status !== "done") throw new Error("réponse attendue");
+    expect(reply.state.construction).toMatchObject({ organelle: "symbiosome", toLevel: 2 });
   });
 
   it("sans son bâtiment, l'ordre est refusé avec ce qui manque, et le refus se rejoue tel quel", async () => {
@@ -79,7 +90,7 @@ describe("les quatre bâtiments de l'ADR 0104 passent par le serveur", () => {
     expect(other.outcome).toEqual({ ok: false, error: "noHunt" });
   });
 
-  it("une partie écrite par le serveur se relit en version 32, bâtiments compris", async () => {
+  it("une partie écrite par le serveur se relit à la version courante, bâtiments compris", async () => {
     const { deps, repo } = await ready();
     await handleOrder(deps, ALICE, {
       orderId: id(5),
@@ -88,8 +99,8 @@ describe("les quatre bâtiments de l'ADR 0104 passent par le serveur", () => {
     const saved = await repo.load(ALICE);
     if (saved === null) throw new Error("partie attendue");
     expect(JSON.parse(saved.state)).toMatchObject({
-      version: 34,
-      organelles: { plasmid: 0, reticulum: 0, symbiosome: 0, junctions: 0 },
+      version: 35,
+      organelles: { plasmid: 0, reticulum: 0, symbiosome: 1, junctions: 0 },
       construction: { organelle: "plasmid", toLevel: 1 },
     });
   });

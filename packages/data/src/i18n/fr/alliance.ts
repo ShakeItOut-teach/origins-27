@@ -20,7 +20,7 @@ export const frAlliance = {
   "label.officer": "Officier",
   "label.techs": "Technologies d’alliance",
   "alliance.techText":
-    "Chaque don rapporte {n} points, et {m} sur la technologie recommandée. Dons aujourd’hui : {done} / {max}.",
+    "Chaque don rapporte {n} points, et {m} sur la technologie recommandée. Dons aujourd’hui : {done}\u00A0/\u00A0{max}.",
   "alliance.officerText": "Officier : c’est vous qui choisissez la technologie recommandée.",
   "alliance.branch.growth": "Croissance",
   "alliance.branch.conquest": "Conquête",
@@ -109,13 +109,11 @@ export const frAlliance = {
 
   "banner.tag": "[{tag}]",
   "banner.label": "{tag} {name}",
-  "alliance.ofPoints": "/ {n}",
   "alliance.plus": "+{n}",
   "alliance.techUp": "{stat} +{n} %",
   "alliance.techDown": "{stat} −{n} %",
   "alliance.techNext": "{now} → {next}",
-  "alliance.techLevel": "Niveau {n} / {max}",
-  "alliance.techPoints": "{n} / {max}",
+  "alliance.techLevel": "Niveau {n}\u00A0/\u00A0{max}",
   "alliance.bannerLine": "Niveau {level} · {members} membres · {near} près de vous",
   "alliance.bannerLineHumans":
     "Niveau {level} · {members} membres · {near} près de vous · humains : {humans}",

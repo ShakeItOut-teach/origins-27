@@ -9,7 +9,6 @@ import { rewardOrder } from "./chests";
 import { drill } from "./drills";
 import { trackFights } from "./amber";
 import { cancelExpedition, gather, sendExpedition } from "./expeditions";
-import { releaseCompanion, shareGene } from "./companion";
 import { research } from "./evolutions";
 import { undoStart } from "./undo";
 import { useBoost } from "./boost";
@@ -30,7 +29,7 @@ import { orderMissing } from "./rotation";
 import { unqueue } from "./build-queue";
 import { build, upgrade } from "./construction";
 import { cancelHunt, cancelRaid } from "./recall";
-import { huntLeviathan, huntPredator, sendHunt, strikeHunt, tamePredator } from "./hunt-orders";
+import { huntLeviathan, huntPredator, sendHunt, strikeHunt } from "./hunt-orders";
 import { sendRaid, strikeRaid } from "./raid-orders";
 import { researchRank } from "./troop-ranks";
 import { geneOrder, isGeneOrder } from "./gene-grid";
@@ -149,12 +148,6 @@ function execute(state: PlayerState, order: CellOrder, context?: VersusContext):
       return migrate(state);
     case "huntPredator":
       return huntPredator(state, order.predator, order.party);
-    case "tamePredator":
-      return tamePredator(state, order.predator, order.party);
-    case "shareGene":
-      return shareGene(state, order.family);
-    case "releaseCompanion":
-      return releaseCompanion(state);
     case "huntLeviathan":
       return huntLeviathan(state, order.event, order.party);
     case "useBoost":

@@ -26,7 +26,6 @@ function drawn(): string {
       organelles: state.organelles,
       construction: state.construction,
       research: state.research,
-      companion: state.companion,
     },
     describeCreature(state),
   );
@@ -62,5 +61,19 @@ describe("la carte « À savoir » (charte v3)", () => {
     expect(know).toContain("box-shadow: var(--float);");
     expect(know).toContain("border-radius: var(--radius);");
     expect(css).not.toMatch(/\.tuto-(got-it|skip) \{/);
+  });
+});
+
+describe("la bulle du tuto (charte v3)", () => {
+  const block = (name: string): string =>
+    new RegExp(`(?:^|\\n)\\.${name} \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
+
+  it("la bulle : l'objectif a l'interligne du texte (G-42)", () => {
+    expect(block("tuto-goal")).toContain("line-height: 1.35;");
+  });
+
+  it("l'étiquette du tuto en capitales serrées, son compte en chiffres (G-39)", () => {
+    expect(block("tuto-kicker")).toContain("font-family: var(--font-caps);");
+    expect(block("tuto-marks")).toContain("font-family: var(--font-number);");
   });
 });

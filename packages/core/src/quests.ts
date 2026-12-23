@@ -158,8 +158,6 @@ function gain(state: PlayerState, id: QuestId, event: QuestEvent): number {
     case "rivalSpyFailed":
     case "constructionQueued":
     case "constructionUnqueued":
-    case "companionTamed":
-    case "geneShared":
     case "evolutionDone":
     case "leagueReward":
     case "troopsStarved":

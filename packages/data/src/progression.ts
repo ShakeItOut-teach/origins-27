@@ -27,10 +27,6 @@ export type NucleusRotation = z.infer<typeof NucleusRotationSchema>;
 /** Un organite qu’un rang peut demander. */
 type Demand = Exclude<OrganelleId, "nucleus">;
 
-/**
- * Rangs pairs à partir du 14 : produire, voyager, défendre, le compagnon. L'Emballeur et
- * l'Estomac, retirés, n'y sont plus (ADR 0135).
- */
 const EVEN: Demand[] = ["mitochondrion", "cilia", "wall", "symbiosome"];
 /** Rangs impairs à partir du 15 : garder, bâtir, l'armée, espionner, les gènes, la recherche, l'alliance. */
 const ODD: Demand[] = [

@@ -1,6 +1,6 @@
 type Raw = Record<string, unknown>;
 
-const ADDED = ["type", "leader", "taming", "auto"];
+const ADDED = ["type", "leader", "auto"];
 
 function single(sorties: readonly Raw[], type: string): Raw | null {
   const found = sorties.filter((sortie) => sortie.type === type);
@@ -12,13 +12,13 @@ function single(sorties: readonly Raw[], type: string): Raw | null {
 
 export function withSingleSorties(save: Raw): Raw {
   const sorties = save.sorties as readonly Raw[];
-  const taming = sorties.find((sortie) => sortie.taming !== undefined)?.taming ?? null;
   const former = Object.entries(save).flatMap(([key, value]): [string, unknown][] => {
     if (key === "sorties") return [["expedition", single(sorties, "expedition")]];
-    if (key === "companion")
+    if (key === "evolutions")
       return [
+        ["companion", null],
+        ["taming", null],
         [key, value],
-        ["taming", taming],
       ];
     if (key === "escort")
       return [

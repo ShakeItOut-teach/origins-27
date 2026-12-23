@@ -1,30 +1,18 @@
-import {
-  MICRO,
-  applyOrder,
-  createPlayer,
-  partyOf,
-  troopDefense,
-  trainMs,
-  troopUpkeepPerHour,
-  upkeepRate,
-} from "@o27/core";
+import { MICRO, applyOrder, createPlayer, partyOf, troopDefense, trainMs } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, PREY_KINDS } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   birthLines,
-  birthUpkeepLine,
   birthsWaiting,
   pickTroop,
   sendBirths,
   strongLabel,
   troopSheet,
-  upkeepLabel,
-  upkeepPerHour,
 } from "./centrosome";
 import { countGesturesOn, pendingGestures } from "./gestures";
-import { formatDuration, formatPerHour } from "./text";
+import { formatDuration } from "./text";
 
 /** Un rangement en mémoire, pour lire les gestes comptés. */
 function memory() {
@@ -67,13 +55,6 @@ function ordered(state: PlayerState, orders: readonly Order[]): PlayerState {
 }
 
 describe("le Centrosome : ce qu'on a, ce qui naît", () => {
-  it("l'entretien se lit par heure : le même que celui du moteur", () => {
-    const state = player();
-    expect(upkeepPerHour(state)).toBe(upkeepRate(state) * 3_600_000);
-    expect(upkeepPerHour(state)).toBeGreaterThan(0);
-    expect(formatPerHour(upkeepPerHour(state), "fr")).toMatch(/^\d/);
-  });
-
   it("les cellules qui vont naître se comptent : le lot en cours et la file", () => {
     const state = ordered(player(), [
       { type: "trainTroop", troop: "hunter", count: 3 },
@@ -107,16 +88,14 @@ describe("le Centrosome : ce qu'on a, ce qui naît", () => {
 });
 
 describe("ce que vaut une cellule fille, sur sa ligne (ADR 0131)", () => {
-  it("attaque, défense, le temps de naître, et la proie qu'elle frappe plus fort", () => {
-    const state = player();
+  it("attaque, défense, et la proie qu'elle frappe plus fort", () => {
     const data = BALANCE.troops.carrier;
-    expect(troopSheet(state, "carrier")).toEqual({
+    expect(troopSheet("carrier")).toEqual({
       attack: data.power,
       defense: troopDefense("carrier"),
-      birthMs: trainMs(state, "carrier"),
       strong: null,
     });
-    expect(troopSheet(state, "hunter").strong).toBe("soft");
+    expect(troopSheet("hunter").strong).toBe("soft");
   });
 });
 
@@ -153,22 +132,6 @@ describe("faire naître depuis le Centrosome (sendBirths)", () => {
   });
 });
 
-describe("ce qu'ajoute une naissance à l'entretien, vu avant de la lancer (ADR 0103)", () => {
-  it("« +… / h » : ce qu'un chasseur mange, réductions comprises, dans les deux langues", () => {
-    const state = player();
-    const one = formatPerHour(troopUpkeepPerHour(state, "hunter"), "fr");
-    expect(birthUpkeepLine(state, "hunter", 1, "fr")).toEqual({
-      text: `+${one} / h`,
-      outruns: false,
-    });
-    expect(birthUpkeepLine(state, "hunter", 2, "en").text).toMatch(/^\+\d+ \/ h$/);
-  });
-
-  it("trop de naissances pour la production : il le dit", () => {
-    expect(birthUpkeepLine(player(), "hunter", 5000, "fr").outruns).toBe(true);
-  });
-});
-
 describe("les gestes du Centrosome sont comptés (règle C-17)", () => {
   it("toucher une ligne choisit sa cellule fille, sans déplier de fiche, et compte `troopSheet`", () => {
     const shelf = memory();
@@ -190,19 +153,5 @@ describe("contre quelle proie une cellule fille frappe plus fort", () => {
         expect(label).not.toContain("{n}");
       }
     }
-  });
-});
-
-describe("l'entretien en tête du Centrosome (upkeepLabel)", () => {
-  it("sans cellule fille, rien ne se mange : « 0 / h », sans signe moins", () => {
-    const state = { ...player(), troops: partyOf() };
-    expect(upkeepLabel(state, "fr")).toBe("0 / h");
-    expect(upkeepLabel(state, "en")).toBe("0 / h");
-  });
-
-  it("avec des cellules filles, ce qu'elles mangent par heure, précédé du signe moins", () => {
-    const state = player();
-    const perHour = formatPerHour(upkeepPerHour(state), "fr");
-    expect(upkeepLabel(state, "fr")).toBe(`−${perHour} / h`);
   });
 });

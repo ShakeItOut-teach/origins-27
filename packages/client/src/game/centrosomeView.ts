@@ -1,89 +1,179 @@
-/**
- * Le Centrosome sans texte (ADR 0131) : l'ordre des lignes, les lots de la barre du bas, le
- * toucher d'une cellule fermée, et ce dont parle l'aide « ? ». Aucune règle ici : ce qui est
- * ouvert vient de la table de déblocage (`unlock.ts`) et du moteur (`closedRanks`,
- * `maxTrainable`) ; le niveau d'une cellule fille, de sa silhouette (ADR 0107).
- */
-import { closedRanks, maxTrainable } from "@o27/core";
+import {
+  MICRO,
+  birthSchedule,
+  birthUpkeep,
+  closedRanks,
+  maxTrainable,
+  trainingCost,
+  trainingRefusal,
+  troopForce,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { TRAIN_COUNT_MAX } from "@o27/data";
+import { RESOURCE_IDS, TRAIN_COUNT_MAX, TROOP_ROLE_KEYS } from "@o27/data";
 import type { Gesture, Order, TroopId } from "@o27/data";
-import { sendBirths } from "./centrosome";
-import { troopLook } from "./glyphsTroops";
+import { growingOf } from "./army";
+import { birthHoles, sendBirths } from "./centrosome";
+import { legendOf, line, organelleIcon } from "./facts";
+import type { FactIcon, LegendEntry } from "./facts";
 import { noteGesture } from "./gestures";
-import type { LegendEntry } from "./facts";
 import { sheetLegend, sheetShownFor } from "./sheetLegend";
+import { withinRange } from "./sliderCount";
+import { fillText, formatPerHour, formatShort, translate } from "./text";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 
-/** Les cellules filles du niveau 1 au niveau 5 ; à niveau égal, dans l'ordre reçu. */
-export function byLevel(ids: readonly TroopId[]): TroopId[] {
-  return [...ids].sort((one, other) => troopLook(one).rank - troopLook(other).rank);
+export interface Asked {
+  readonly count: number;
+  readonly by: "one" | "typed" | "slid" | "max";
 }
 
-/** Les lots qu'on choisit en bas : une, dix, cent, ou le plus possible. */
-export const LOTS = [1, 10, 100, "max"] as const;
-export type Lot = (typeof LOTS)[number];
+export const ONE_BIRTH: Asked = { count: 1, by: "one" };
 
-/** Le geste compté pour chaque lot lancé ; « +1 » a déjà les siens (`birthQueued`). */
-const LOT_GESTURES: Readonly<Record<Lot, Gesture | null>> = {
-  1: null,
-  10: "birthLotTen",
-  100: "birthLotHundred",
+const ASKED_GESTURES: Readonly<Record<Asked["by"], Gesture | null>> = {
+  one: null,
+  typed: "birthTyped",
+  slid: "birthSlid",
   max: "birthLotMax",
 };
 
-/**
- * Combien un lot fait naître. « Max » : ce que permet le moteur (`maxTrainable`), et au moins
- * une, pour que le bouton dise toujours ce qui manque plutôt que de rester muet ; jamais plus
- * qu'un ordre n'en accepte.
- */
-export function lotCount(state: PlayerState, troop: TroopId, lot: Lot): number {
-  return lot === "max" ? Math.min(TRAIN_COUNT_MAX, Math.max(1, maxTrainable(state, troop))) : lot;
+export function birthMax(state: PlayerState, troop: TroopId): number {
+  const one = trainingRefusal(state, troop, 1) === null ? 1 : 0;
+  return Math.min(TRAIN_COUNT_MAX, Math.max(one, maxTrainable(state, troop)));
 }
 
-/** Lance un lot : l'ordre part, et le lot choisi est compté (règle C-17). */
-export function sendLot(
+export function birthLimit(state: PlayerState, troop: TroopId): number {
+  return Math.min(TRAIN_COUNT_MAX, maxTrainable(state, troop, 100));
+}
+
+export function birthCount(state: PlayerState, troop: TroopId, asked: Asked): number {
+  return withinRange(asked.count, { min: 1, max: birthLimit(state, troop) });
+}
+
+export function sendAsked(
   state: PlayerState,
   troop: TroopId,
-  lot: Lot,
+  asked: Asked,
   onOrder: (order: Order) => void,
 ): void {
-  const gesture = LOT_GESTURES[lot];
+  const gesture = ASKED_GESTURES[asked.by];
   if (gesture !== null) noteGesture(gesture);
-  sendBirths(state, troop, lotCount(state, troop, lot), onOrder);
+  sendBirths(state, troop, asked.count, onOrder);
 }
 
-/** Une cellule fermée touchée : compté (le son `refuse` vient du bouton éteint, G-22). */
+const LONG_HUNGER = 100_000 * MICRO;
+
+export interface Hunger {
+  readonly text: string;
+  readonly said: string;
+  readonly short: boolean;
+}
+
+export function hungerWith(
+  state: PlayerState,
+  troop: TroopId | null,
+  asked: Asked,
+  lang: Lang,
+): Hunger | null {
+  const count = troop === null || asked.by === "one" ? 0 : birthCount(state, troop, asked);
+  const counted = troop !== null && trainingRefusal(state, troop, count) === null;
+  const { perHour, outruns } = birthUpkeep(state, troop, counted ? count : 0);
+  if (perHour <= 0) return null;
+  const say = (write: typeof formatPerHour): string =>
+    fillText(translate(lang, "centro.perHour"), { n: write(perHour, lang) });
+  return {
+    text: say(perHour < LONG_HUNGER ? formatPerHour : formatShort),
+    said: say(formatPerHour),
+    short: outruns,
+  };
+}
+
+export interface Growth {
+  readonly count: number;
+  readonly d: string;
+  readonly at: string;
+}
+
+export function growthOf(state: PlayerState, troop: TroopId, lang: Lang): Growth | null {
+  const count = growingOf(state).get(troop);
+  const last = birthSchedule(state)
+    .filter((batch) => batch.troop === troop)
+    .at(-1);
+  if (count === undefined || last === undefined) return null;
+  return { count, ...birthHoles(last.endsAt, state.now, lang) };
+}
+
 export function touchClosed(): void {
   noteGesture("lockedTroops");
 }
 
-/** Une ligne de l'aide « ? », dans l'ordre où elle se lit. */
-export type HelpItem =
-  "head" | "upkeep" | "owned" | "attack" | "defense" | "birth" | "cost" | "pick" | "closed";
+export function turnFold(
+  open: boolean,
+  gesture: "oldTroops" | "closedTroops" | "upgradeShown",
+  onOpen: (open: boolean) => void,
+): void {
+  if (!open) noteGesture(gesture);
+  onOpen(!open);
+}
 
-/** La défense des cellules filles ne se montre qu'avec les rivaux qui attaquent (F-03). */
+export type HelpItem =
+  | "nursery"
+  | "head"
+  | "upkeep"
+  | "short"
+  | "attack"
+  | "defense"
+  | "role"
+  | "birth"
+  | "cost"
+  | "pick"
+  | "old"
+  | "closed";
+
 export function showsDefense(state: PlayerState): boolean {
   return isVisible("defense", state.tier);
 }
 
-/** Ce dont parle l'aide : seulement ce que l'écran montre (F-03). */
-export function helpItems(state: PlayerState): HelpItem[] {
-  const items: HelpItem[] = ["head", "upkeep", "owned", "attack"];
-  if (showsDefense(state)) items.push("defense");
-  items.push("birth", "cost", "pick");
-  if (closedRanks(state).length > 0) items.push("closed");
-  return items;
+export interface HelpSeen {
+  readonly picked: TroopId | null;
+  readonly old: boolean;
+  readonly hunger: Hunger | null;
 }
 
-/**
- * Le reste de l'aide, l'unique « ? » du Centrosome bâti (G-60) : les icônes de sa partie organite
- * (son niveau, son chantier, sa file, son prix de montée). L'ATP en est retiré : l'aide de l'armée
- * le nomme déjà, au prix d'une cellule fille.
- */
-export function centrosomeSheetLegend(state: PlayerState, lang: Lang): LegendEntry[] {
-  return sheetLegend(state, "nursery", lang, sheetShownFor(state, "nursery")).filter(
-    (entry) => entry.id !== "sugar",
-  );
+export function helpItems(state: PlayerState, seen: HelpSeen): HelpItem[] {
+  const { picked, hunger } = seen;
+  const here = troopForce(state).count > 0;
+  const shown: readonly (readonly [HelpItem, boolean])[] = [
+    ["nursery", true],
+    ["head", here],
+    ["upkeep", hunger?.short !== true],
+    ["short", hunger?.short === true],
+    ["attack", true],
+    ["defense", showsDefense(state)],
+    ["role", picked !== null && TROOP_ROLE_KEYS[picked] !== null],
+    ["birth", true],
+    ["cost", true],
+    ["pick", true],
+    ["old", seen.old],
+    ["closed", closedRanks(state).length > 0],
+  ];
+  return shown.flatMap(([item, visible]) => (visible ? [item] : []));
+}
+
+export function centrosomeSheetLegend(
+  state: PlayerState,
+  picked: TroopId | null,
+  lang: Lang,
+): LegendEntry[] {
+  const shown = sheetShownFor(state, "nursery");
+  const cost = picked === null ? null : trainingCost(picked, 1);
+  const icons: FactIcon[] = [];
+  if (cost !== null)
+    icons.push(...RESOURCE_IDS.filter((id) => id !== "sugar" && cost[id] > 0).map(line));
+  if (state.trainingQueue.length > 0) icons.push(line("queue"));
+  if (isVisible("militaryResearch", state.tier)) icons.push(organelleIcon("reticulum"));
+  if (shown.offer) icons.push(line("levelUp"));
+  const births = legendOf(lang, icons, undefined, { queue: "centro.help.queue" });
+  const named = ["sugar", "time", ...births.map((entry) => entry.id)];
+  const sheet = sheetLegend(state, "nursery", lang, shown);
+  return [...births, ...sheet.filter((entry) => !named.includes(entry.id))];
 }

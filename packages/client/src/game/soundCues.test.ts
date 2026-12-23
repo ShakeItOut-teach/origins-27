@@ -10,10 +10,12 @@ import {
   eventCue,
   mayPlay,
   musicMoment,
+  revealCue,
   watchCues,
   watchOf,
 } from "./soundCues";
 import type { Watch } from "./soundCues";
+import { revealFor } from "../ui/reveals.fixture";
 
 const SEASON = 1_800_000_000_000;
 const WARNING_MS = BALANCE.rivals.incoming.warningMinutes * 60_000;
@@ -26,6 +28,16 @@ function player(day = 1): PlayerState {
 }
 
 const quiet: Watch = { births: 0, danger: false, day: 3, asleep: false };
+
+describe("le son d'une capsule ouverte (G-22)", () => {
+  it("des essences, un héros débloqué, une étoile ou de l'ambre ne sonnent pas pareil", () => {
+    expect(revealCue(revealFor("rare", "cells"))).toBe("harvest");
+    expect(revealCue(revealFor("mythic", "new"))).toBe("win");
+    expect(revealCue(revealFor("rare", "formed"))).toBe("win");
+    expect(revealCue(revealFor("rare", "star"))).toBe("reward");
+    expect(revealCue(revealFor("rare", "amber"))).toBe("reward");
+  });
+});
 
 describe("le son d'un événement (ADR 0071)", () => {
   const troops = player().troops;

@@ -151,8 +151,8 @@ l'autre, et un toucher ailleurs la ferme d'abord.
 
 ### F-13 — Aucune perte sans confirmation
 
-Un ordre qui détruit un acquis du joueur (quitter une bannière, relâcher un compagnon, supprimer
-son compte…) passe par une confirmation en deux temps qui dit ce qui sera perdu. La liste de ces
+Un ordre qui détruit un acquis du joueur (quitter une bannière, supprimer son
+compte…) passe par une confirmation en deux temps qui dit ce qui sera perdu. La liste de ces
 ordres est dans `data`.
 
 - **Pourquoi :** un doigt qui glisse sur un téléphone ne doit pas coûter trois jours de jeu.
@@ -171,8 +171,8 @@ la charte avant d'écrire.
   retient, et elle doit tenir d'une session à l'autre.
 - **Contrôle :** Machine, pour ce que la charte nomme après chaque règle : la voix des textes
   (`charte.test.ts` de `data` et du client : G-31 pour les pronoms de la deuxième personne, G-32,
-  G-33, G-34 pour le nom des lignées, G-35 pour le pluriel entre parenthèses, le texte abîmé et la
-  ponctuation française), la page de présentation telle que la fabrique son script, et des contrôles qui existaient
+  G-33, G-34 pour le nom des lignées, G-35 pour le pluriel entre parenthèses, le texte abîmé, la
+  ponctuation française, et un compte sur une seule ligne, en français et en anglais, ADR 0171), la page de présentation telle que la fabrique son script, et des contrôles qui existaient
   déjà, chacun pour la part que la charte nomme (G-23, G-24, G-26, G-37, G-39, G-40, G-59). Une règle marquée « Machine, à
   construire » reçoit son contrôle avec le lot qui corrige ses écarts, sans dette nouvelle ;
   d'ici là, le gardien la tient. Gardien pour les règles marquées « Gardien » : il refuse en citant

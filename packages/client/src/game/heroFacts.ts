@@ -9,6 +9,7 @@ import {
   chestChances,
   chestsToGuaranteed,
   chestsToLegendary,
+  heroArmyPercent,
   heroSlotBonus,
   heroSlotBonusIn,
 } from "@o27/core";
@@ -25,21 +26,25 @@ import type { HeroId, HeroRole, HeroSlot, TextKey } from "@o27/data";
 import { factIcons, legendOf, levelOf, line, percent, signed } from "./facts";
 import type { Fact, FactIcon, FactLine, LegendEntry, LegendWords } from "./facts";
 import type { ChestLoot } from "./chestLoot";
-import type { Reveal } from "./heroReveal";
 import type { RevealSummary } from "./heroReveal";
 import { awayFact } from "./heroAway";
-import { chancePercent, heroName, preyFor, rarityName, slotFits } from "./heroView";
+import {
+  cellsProgress,
+  chancePercent,
+  collectionCount,
+  collectionShelves,
+  heroName,
+  preyFor,
+  rarityName,
+  slotFits,
+  slotOf,
+} from "./heroView";
 import { STAT_WORDS, bonusFact } from "./statFacts";
-import { fillText, formatAway, formatCount, pluralForm, translate } from "./text";
+import { countOf, fillText, formatAway, formatCount, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 
 const t = (lang: Lang, key: TextKey): string => translate(lang, key);
-
-/** « 12 / 100 » : un compte sur un total, le signe pris aux textes. */
-export function countOf(lang: Lang, n: number, max: number): string {
-  return fillText(t(lang, "hero.progress"), { n, max });
-}
 
 /** L'icône d'une place : l'attaque pour l'offensive, la tour pour la défensive. */
 const SLOT_LINES = {
@@ -88,6 +93,12 @@ export function levelFact(lang: Lang, level: number, max?: number): Fact {
 export function placeBonusFact(lang: Lang, state: PlayerState, slot: HeroSlot): Fact | null {
   const bonus = heroSlotBonusIn(state, slot);
   return bonus === null ? null : bonusFact(lang, bonus.stat, bonus.counted);
+}
+
+export function houseBonusFact(lang: Lang, state: PlayerState, slot: HeroSlot): Fact | null {
+  if (slot !== "offense" || heroSlotBonusIn(state, slot)?.stat === "attack") return null;
+  const house = heroArmyPercent(state, "attack");
+  return house > 0 ? bonusFact(lang, "attack", house) : null;
 }
 
 /** Ce que ce héros donnerait à cette place ; rien si elle ne le prend pas. */
@@ -280,77 +291,6 @@ export function chancesHeadFacts(lang: Lang): { readonly whole: Fact; readonly c
   };
 }
 
-/** Le numéro d'un coffre ouvert, sur le nombre ouvert d'un coup. */
-export function capsuleFact(lang: Lang, n: number, max: number, arrival: boolean): Fact {
-  return {
-    label: fillText(t(lang, arrival ? "hero.capsuleArrival" : "hero.capsuleOf"), { n, max }),
-    parts: [{ icon: line("chest"), text: countOf(lang, n, max) }],
-  };
-}
-
-/** Le rang d'un coffre, de 1 (courant) à 4 (exceptionnel). */
-function rankFact(lang: Lang, reveal: Reveal): Fact {
-  const n = CHEST_RANKS.indexOf(reveal.rank) + 1;
-  return {
-    label: fillText(t(lang, "hero.rankLine"), { n, max: CHEST_RANKS.length }),
-    parts: [{ icon: line("rank"), text: String(n) }],
-  };
-}
-
-/** Ce qu'un coffre a fait pour son héros : nouveau, une étoile, de l'ambre, des cellules. */
-function heroGainFact(lang: Lang, reveal: Reveal): Fact[] {
-  const name = heroName(lang, reveal.hero);
-  const star: Fact = {
-    label: fillText(t(lang, "hero.newStar"), { n: reveal.stars, max: HEROES.maxStars }),
-    parts: [{ icon: line("star"), text: countOf(lang, reveal.stars, HEROES.maxStars) }],
-  };
-  const fresh: Fact = {
-    label: t(lang, "hero.newHero"),
-    parts: [{ icon: line("heroes"), text: signed(lang, 1) }],
-  };
-  const cells: Fact = {
-    label: fillText(t(lang, "hero.gotCells"), { n: reveal.cells, name }),
-    parts: [{ icon: line("heroCells"), text: signed(lang, reveal.cells) }],
-  };
-  const amber: Fact = {
-    label: fillText(t(lang, "hero.dupAmber"), { n: reveal.amber }),
-    parts: [{ icon: line("amber"), text: signed(lang, reveal.amber) }],
-  };
-  switch (reveal.kind) {
-    case "new":
-      return [fresh];
-    case "star":
-      return [star];
-    case "amber":
-      return [amber];
-    case "formed":
-      // Des cellules qui reforment un héros déjà là : une étoile, ou de l'ambre s'il les a
-      // toutes, comme le bilan ; « vous rejoint » ne se dit que d'un héros nouveau.
-      if (reveal.amber > 0) return [cells, amber];
-      if (reveal.stars > 0) return [cells, star];
-      return [{ ...cells, label: fillText(t(lang, "hero.formed"), { name }) }, fresh];
-    case "cells":
-      return [cells, cellsFact(lang, reveal.gathered, reveal.need)];
-  }
-}
-
-/** La carte retournée : le gain du héros, le rang du coffre, ses accélérateurs, le garanti. */
-export function revealFacts(lang: Lang, reveal: Reveal): Fact[] {
-  const boosts: Fact[] =
-    reveal.boosts > 0
-      ? [
-          {
-            label: fillText(t(lang, "hero.boostsLine"), { n: reveal.boosts }),
-            parts: [{ icon: line("boost"), text: signed(lang, reveal.boosts) }],
-          },
-        ]
-      : [];
-  const guaranteed: Fact[] = reveal.guaranteed
-    ? [{ label: t(lang, "hero.guaranteedHit"), parts: [{ icon: line("guaranteed") }] }]
-    : [];
-  return [...heroGainFact(lang, reveal), rankFact(lang, reveal), ...boosts, ...guaranteed];
-}
-
 /** Le bilan d'une ouverture : les étoiles, les cellules, l'ambre et les accélérateurs gagnés. */
 export function summaryFacts(lang: Lang, summary: RevealSummary): Fact[] {
   const rows: readonly (readonly [number, FactLine, TextKey])[] = [
@@ -383,6 +323,26 @@ export function heroLegend(
   extra: readonly FactIcon[] = [],
 ): LegendEntry[] {
   return legendOf(lang, [...factIcons(facts), ...extra], (key) => t(lang, key), HERO_WORDS);
+}
+
+export function cardFacts(lang: Lang, state: PlayerState, hero: HeroId): Fact[] {
+  const owned = state.heroes.owned[hero];
+  const slot = slotOf(state.heroes, hero);
+  const cells = cellsProgress(state.heroes, hero);
+  return [
+    ...(slot === null ? [] : [slotFact(lang, slot)]),
+    ...(owned === undefined ? [] : [levelFact(lang, owned.level)]),
+    ...(owned === undefined || cells.n > 0 ? [cellsFact(lang, cells.n, cells.of)] : []),
+  ];
+}
+
+export function collectionLegend(lang: Lang, state: PlayerState): LegendEntry[] {
+  const { found, all } = collectionCount(state.heroes);
+  const cards = collectionShelves(state.heroes).flatMap((shelf) =>
+    shelf.heroes.flatMap((hero) => cardFacts(lang, state, hero)),
+  );
+  const facts = [collectionFact(lang, found, all), ...cards];
+  return heroLegend(lang, facts, found < all ? [line("lock")] : []);
 }
 
 /** Ce que montre la page d'arrivée des héros (équipe, coffres, quêtes), pour sa légende. */
@@ -460,7 +420,7 @@ export function sheetLegend(
   if (owned === undefined) {
     const cells = state.heroes.cells[hero];
     facts.push(...chanceFacts(lang, hero), cellsFact(lang, cells, cells));
-    return heroLegend(lang, facts);
+    return heroLegend(lang, facts, [line("lock")]);
   }
   facts.push(levelFact(lang, owned.level, HEROES.maxLevel));
   for (const slot of HERO_SLOTS) {

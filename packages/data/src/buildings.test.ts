@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { BALANCE, BalanceSchema, LEXICON, ORDER_HOMES, ORGANELLE_IDS, UNLOCKS, en, fr } from ".";
+import {
+  BALANCE,
+  BalanceSchema,
+  elementTier,
+  LEXICON,
+  ORDER_HOMES,
+  ORGANELLE_IDS,
+  UNLOCKS,
+  en,
+  fr,
+} from ".";
 import type { OrderType } from ".";
 
 /** Le palier où un ordre s'ouvre, d'après la table de déblocage. */
@@ -12,7 +22,7 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     expect(ORGANELLE_IDS).toHaveLength(14);
     expect(BALANCE.organelles.plasmid.tier).toBe(4);
     expect(BALANCE.organelles.reticulum.tier).toBe(8);
-    expect(BALANCE.organelles.symbiosome.tier).toBe(8);
+    expect(BALANCE.organelles.symbiosome.tier).toBe(elementTier("heroes"));
     expect(BALANCE.organelles.junctions.tier).toBe(9);
   });
 
@@ -31,7 +41,7 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     const kinds = ORGANELLE_IDS.map((id) => BALANCE.organelles[id].effect.kind);
     expect(kinds.filter((kind) => kind === "research")).toHaveLength(1);
     expect(kinds.filter((kind) => kind === "genome")).toHaveLength(1);
-    expect(kinds.filter((kind) => kind === "companion")).toHaveLength(1);
+    expect(kinds.filter((kind) => kind === "heroHouse")).toHaveLength(1);
     expect(kinds.filter((kind) => kind === "embassy")).toHaveLength(1);
   });
 
@@ -65,12 +75,10 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     expect(en["organelle.reticulum.role"]).toMatch(/daughter cell level research/);
   });
 
-  it("ce que chaque bâtiment abrite : sept ordres, et jamais avant le palier du bâtiment", () => {
+  it("ce que chaque bâtiment abrite : cinq ordres, et jamais avant le palier du bâtiment", () => {
     expect(ORDER_HOMES).toEqual({
       buyMutation: "plasmid",
       research: "plasmid",
-      tamePredator: "symbiosome",
-      shareGene: "symbiosome",
       joinAlliance: "junctions",
       drill: "reticulum",
       // La recherche des rangs de cellules filles (lot 3).
@@ -84,7 +92,6 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     // La première ligne des gènes mène le tutoriel au palier 3 : l'ordre ne demande rien ; le
     // moteur demande le Plasmide aux lignes suivantes (ADR 0112).
     expect(ORDER_HOMES.chooseGenes).toBeUndefined();
-    expect(ORDER_HOMES.releaseCompanion).toBeUndefined();
   });
 
   it("l'aide des Jonctions reste sous le temps entier d'un chantier, même au plus haut rang", () => {
@@ -118,6 +125,12 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     expect(accepted({ regularFromRank: 2 })).toBe(false);
     expect(accepted({ regularFromRank: 11 })).toBe(false);
     expect(accepted({})).toBe(true);
+  });
+
+  it("le Symbiosome dit la limite de la part des héros", () => {
+    expect(fr["organelle.symbiosome.role"]).toContain("leur part la plus haute dans l’armée");
+    expect(en["organelle.symbiosome.role"]).toContain("their highest share of the army");
+    for (const texts of [fr, en]) expect(texts["organelle.symbiosome.role"]).not.toMatch(/\d/);
   });
 
   it("chaque bâtiment a son nom et son rôle ; ceux dont le nom savant change, leur mot du lexique", () => {

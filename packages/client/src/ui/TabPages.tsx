@@ -74,7 +74,6 @@ export function TabPages(props: Props) {
   useRememberedScroll(place);
   const rubric = place.rubric;
   if (rubric === null) return null;
-  // Le bandeau d'arrivée se pose en haut de la page (PageHead) ; sur la carte, sans page, à part.
   const arrival =
     props.arrival === null ? null : (
       <ArrivalBand
@@ -112,7 +111,6 @@ const PAGES: Readonly<Record<Rubric, (props: Props, rubric: Rubric) => ReactNode
   cell: (props) => <Research {...props} part="cell" />,
   troops: (props) => <Research {...props} part="troops" />,
   genes: (props) => <Research {...props} part="genes" />,
-  companion: (props) => <Research {...props} part="companion" />,
   chests: (props) => <Heroes {...props} view="chests" />,
   collection: (props) => <Heroes {...props} view="collection" />,
   stock: (props) => props.stock,

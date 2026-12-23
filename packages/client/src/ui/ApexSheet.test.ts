@@ -78,6 +78,6 @@ describe("le tournoi des APEX sur la fiche, avant la fermeture (ADR 0111)", () =
   it("sortie des eaux : ses cellules filles et son APEX y entreront tels qu'ils seront", () => {
     const html = sheet(racer({ apex: { endsAt: 0, place: 3 } }));
     expect(html).toContain("Vos cellules filles et votre APEX y entreront");
-    expect(html).not.toContain("compagnon");
+    expect(html).not.toContain("votre héros");
   });
 });

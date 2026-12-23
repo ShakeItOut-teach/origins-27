@@ -7,7 +7,8 @@ export const enTutorials = {
   "tuto.done": "Done · Good to know",
   "tuto.gotIt": "Got it",
   "tuto.steps": "Step {n} of {m}",
-  "tuto.taps": "{n} / {m}",
+  "tuto.stepsTaps": "Step {n} of {m}, done {done} of {of} times",
+  "tuto.taps": "{n}\u00A0/\u00A0{m}",
 
   "stats.tutorials.title": "Tutorials (30 days)",
   "stats.tutorials.text": "Each tutorial: started, finished, skipped.",
@@ -134,9 +135,6 @@ export const enTutorials = {
   "tuto.RankTwo.know":
     "Each daughter cell level asks for organelles high enough, then its research. Its stronger daughter cells then open.",
   "tuto.Companion.title": "The companion",
-  "tuto.Companion.goal": "Open the companion page.",
-  "tuto.Companion.know":
-    "Tame a predator, share your genes with it: it grows, and its shape depends on them.",
   "tuto.Drill.title": "Military research",
   "tuto.Drill.goal": "Start a military research.",
   "tuto.Drill.know": "More strength, fewer losses. Each level costs more than the last.",

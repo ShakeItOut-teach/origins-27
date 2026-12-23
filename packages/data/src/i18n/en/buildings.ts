@@ -14,7 +14,7 @@ export const enBuildings = {
     "A folded network of membranes near the nucleus, where the cell puts its proteins together.",
   "organelle.symbiosome.name": "Symbiosome",
   "organelle.symbiosome.role":
-    "The companion’s home: it lets you tame one and share your genes with it. Every level makes the daughter cells it leads stronger.",
+    "The heroes’ home: they live here from the start. Every level makes your attacks stronger, through the hero placed on attack, until your heroes reach their highest share of the army.",
   "organelle.junctions.name": "Junctions",
   "organelle.junctions.role":
     "The embassy: it lets you change banners. Every level adds donations per day and makes your allies’ help stronger.",

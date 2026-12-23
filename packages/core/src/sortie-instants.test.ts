@@ -37,7 +37,6 @@ const PARTY = partyOf({ hunter: 40 });
 const DEPARTURES = [
   "sendHunt",
   "huntPredator",
-  "tamePredator",
   "huntLeviathan",
   "sendRaid",
   "raidHuman",
@@ -138,7 +137,6 @@ function orderOf(kind: Departure, pick: number): Order {
     case "sendHunt":
       return { type: kind, prey: nth(visiblePrey(WORLD, HOME.slot), pick).id, party: PARTY };
     case "huntPredator":
-    case "tamePredator":
       return { type: kind, predator: nth(PREDATORS, pick).id, party: PARTY };
     case "huntLeviathan":
       return { type: kind, event: nth(LEVIATHANS, pick).id, party: PARTY };

@@ -1,103 +1,182 @@
-// Le héros du tournoi (ADR 0111, décision 11) : « un peu comme le chien de compagnie de l'homme,
-// il ajoute des dégats des stats et des bonus ». Ses bonus restent ; il combat aussi comme une unité.
-import { BALANCE, EVOLUTION_IDS, TOURNAMENT } from "@o27/data";
-import type { GeneFamily } from "@o27/data";
+import { BALANCE, HEROES, HERO_IDS, TOURNAMENT, TROOP_IDS } from "@o27/data";
+import type { HeroId } from "@o27/data";
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { apexLineage } from "./apex";
-import { companionPercent } from "./companion";
-import { evolutionLevels } from "./evolutions";
-import { apexUnit, heroUnit, tournamentEntry } from "./tournament-entry";
+import { heroPower } from "./heroes";
+import { partyOf } from "./hunt";
+import { tournamentEntry } from "./tournament-entry";
+import { apexUnit, tournamentLead } from "./tournament-units";
 import { apexPlayer } from "./tournament.fixture";
-import type { Companion } from "./types";
+import type { TournamentUnit } from "./tournament";
+import type { OwnedHero, PlayerState } from "./types";
 
 const HERO = TOURNAMENT.hero;
 const SYMBIOSOME = BALANCE.apex.allBuildingsLevel;
+const NEW: OwnedHero = { level: 1, stars: 0, absorbed: 0 };
+const ARMY: Partial<PlayerState> = { troops: partyOf({ hunter: 10_000, guardian: 3000 }) };
+const ANY_OWNED = fc.record({
+  level: fc.integer({ min: 1, max: HEROES.maxLevel }),
+  stars: fc.integer({ min: 0, max: HEROES.maxStars }),
+  absorbed: fc.integer({ min: 0, max: 20_000 }),
+});
+const ANY_TROOPS = fc
+  .record({
+    hunter: fc.integer({ min: 0, max: 50_000 }),
+    guardian: fc.integer({ min: 0, max: 50_000 }),
+  })
+  .map((party) => partyOf(party));
+const IS_GUARD = (hero: HeroId): boolean => HEROES.heroes[hero].role === "defense";
 
-function companion(species: number, genes: Partial<Record<GeneFamily, number>>): Companion {
-  return {
-    species,
-    genes: { metabolism: 0, predation: 0, mobility: 0, resilience: 0, ...genes },
-  };
+interface Team {
+  readonly offense?: readonly [HeroId, OwnedHero];
+  readonly defense?: readonly [HeroId, OwnedHero];
 }
 
-/** L'espèce dont la famille de prédilection est celle-ci. */
-function speciesFor(family: GeneFamily): number {
-  return BALANCE.companion.species.findIndex((entry) => entry.affinity === family);
+function led({ offense, defense }: Team, more: Partial<PlayerState> = {}): PlayerState {
+  const { heroes } = apexPlayer();
+  const placed = [offense, defense].filter((entry) => entry !== undefined);
+  return apexPlayer({
+    heroes: {
+      ...heroes,
+      owned: Object.fromEntries(placed),
+      offense: offense?.[0] ?? null,
+      defense: defense?.[0] ?? null,
+    },
+    ...more,
+  });
 }
 
-describe("le héros comme unité du tournoi", () => {
-  it("n'existe pas sans compagnon", () => {
-    const state = apexPlayer({ companion: null });
-    expect(heroUnit(state)).toBeNull();
+function strength(state: PlayerState, withApex: boolean): number {
+  const found = tournamentEntry(state);
+  if (found === null) throw new Error("entrée attendue");
+  const { hero } = found;
+  const apex = withApex ? found.apex : { attack: 0, defense: 0 };
+  const cells = (pick: "power" | "defense") =>
+    TROOP_IDS.reduce((sum, id) => sum + found.troops[id] * BALANCE.troops[id][pick], 0);
+  return (
+    (cells("power") + apex.attack + (hero?.attack ?? 0)) * (100 + found.attackPercent) +
+    (cells("defense") + found.wall + apex.defense + (hero?.defense ?? 0)) *
+      (100 + found.defensePercent)
+  );
+}
+
+function heroesShare(state: PlayerState): number {
+  const none = { ...state, heroes: { ...state.heroes, offense: null, defense: null } };
+  const whole = strength(state, false);
+  return ((whole - strength(none, false)) * 100) / whole;
+}
+
+const total = (unit: TournamentUnit | null): number => (unit?.attack ?? 0) + (unit?.defense ?? 0);
+
+describe("le héros du joueur comme unité du tournoi (ADR 0170)", () => {
+  it("n'existe pas sans héros placé, même avec un Symbiosome au plus haut", () => {
+    const state = led({});
+    expect(tournamentLead(state).unit).toBeNull();
     expect(tournamentEntry(state)?.hero).toBeNull();
+    expect(tournamentEntry(state)).not.toHaveProperty("heroId");
   });
 
-  it("jeune, il ne compte que le Symbiosome, moitié en attaque, moitié en défense", () => {
-    const state = apexPlayer({ companion: companion(0, {}) });
-    const base = SYMBIOSOME * HERO.perSymbiosomeLevel;
-    expect(heroUnit(state)).toEqual({
-      attack: Math.floor((base * HERO.forms.young.attackPercent) / 100),
-      defense: Math.floor((base * HERO.forms.young.defensePercent) / 100),
+  it("sa force vient de la sienne et du Symbiosome, partagée selon son rôle", () => {
+    const state = led({ offense: ["heros-limule", NEW] }, ARMY);
+    const base =
+      heroPower("heros-limule", NEW) * HERO.perPowerTenth + SYMBIOSOME * HERO.perSymbiosomeLevel;
+    expect(tournamentLead(state).unit).toEqual({
+      attack: Math.floor((base * HERO.roles.attack.attackPercent) / 100),
+      defense: Math.floor((base * HERO.roles.attack.defensePercent) / 100),
+    });
+    expect(tournamentEntry(state)).toMatchObject({
+      hero: tournamentLead(state).unit,
+      heroId: "heros-limule",
     });
   });
 
-  it("grandit avec chaque gène partagé", () => {
-    const total = (genes: number) => {
-      const unit = heroUnit(apexPlayer({ companion: companion(0, { metabolism: genes }) }));
-      return (unit?.attack ?? 0) + (unit?.defense ?? 0);
-    };
-    expect(total(1)).toBeGreaterThan(total(0));
-    expect(total(3)).toBeGreaterThan(total(1));
-    expect(total(5)).toBeGreaterThan(total(3));
+  it("grandit avec ses niveaux, ses étoiles et la maison des héros", () => {
+    const at = (owned: OwnedHero, more: Partial<PlayerState> = {}) =>
+      total(tournamentLead(led({ offense: ["heros-limule", owned] }, { ...ARMY, ...more })).unit);
+    expect(at({ ...NEW, level: 5 })).toBeGreaterThan(at(NEW));
+    expect(at({ ...NEW, stars: 2 })).toBeGreaterThan(at(NEW));
+    const { organelles } = apexPlayer();
+    expect(at(NEW, { organelles: { ...organelles, symbiosome: 1 } })).toBeLessThan(at(NEW));
   });
 
-  it("sa forme règle le partage : la prédation frappe, la résilience tient", () => {
-    const fierce = heroUnit(apexPlayer({ companion: companion(0, { predation: 5 }) }));
-    const sturdy = heroUnit(apexPlayer({ companion: companion(1, { resilience: 5 }) }));
-    expect(fierce?.attack ?? 0).toBeGreaterThan(fierce?.defense ?? 0);
-    expect(sturdy?.defense ?? 0).toBeGreaterThan(sturdy?.attack ?? 0);
+  it("c'est le héros d'attaque ; sans lui, celui qui garde la cellule", () => {
+    const both = led({ offense: ["heros-limule", NEW], defense: ["heros-ammonite", NEW] });
+    expect(tournamentEntry(both)?.heroId).toBe("heros-limule");
+    const guard = led({ defense: ["heros-ammonite", NEW] });
+    expect(tournamentEntry(guard)?.heroId).toBe("heros-ammonite");
+    const unit = tournamentLead(guard).unit;
+    expect(unit?.defense ?? 0).toBeGreaterThan(unit?.attack ?? 0);
   });
 
-  it("l'espèce dans sa famille de prédilection a de plus forts bonus, pas une plus forte unité", () => {
-    const genes = { predation: 5 };
-    const fond = apexPlayer({ companion: companion(speciesFor("predation"), genes) });
-    const other = apexPlayer({ companion: companion(speciesFor("mobility"), genes) });
-    expect(heroUnit(fond)).toEqual(heroUnit(other));
-    expect(companionPercent(fond, "attack")).toBe(
-      Math.trunc((companionPercent(other, "attack") * BALANCE.companion.affinityPercent) / 100),
+  it("il reste plus petit que l'APEX, quel que soit le héros et sa force", () => {
+    fc.assert(
+      fc.property(fc.constantFrom(...HERO_IDS), ANY_OWNED, (hero, mine) => {
+        const slot = IS_GUARD(hero) ? "defense" : "offense";
+        const state = led({ [slot]: [hero, mine] }, ARMY);
+        expect(total(tournamentLead(state).unit)).toBeGreaterThan(0);
+        expect(total(tournamentLead(state).unit)).toBeLessThan(total(apexUnit(state)));
+      }),
     );
-    expect(tournamentEntry(fond)?.attackPercent ?? 0).toBeGreaterThan(
-      tournamentEntry(other)?.attackPercent ?? 0,
+  });
+
+  it("unité et bonus ensemble, un héros seul ne dépasse jamais 25 % de l'armée, sans l'APEX (ADR 0145)", () => {
+    fc.assert(
+      fc.property(fc.constantFrom(...HERO_IDS), ANY_OWNED, ANY_TROOPS, (hero, mine, troops) => {
+        const slot = IS_GUARD(hero) ? "defense" : "offense";
+        const share = heroesShare(led({ [slot]: [hero, mine] }, { troops }));
+        expect(share).toBeLessThanOrEqual(HEROES.maxArmySharePercent);
+        expect(share).toBeGreaterThan(0);
+      }),
     );
   });
 
-  it("le héros reste plus petit que l'APEX, dans sa famille de prédilection aussi", () => {
-    const base = apexPlayer();
-    const max = BALANCE.research.maxLevel;
-    const evolutions = { ...base.evolutions };
-    EVOLUTION_IDS.forEach((id, index) => {
-      evolutions[id] = Math.min(max, Math.max(0, 190 - index * max));
-    });
-    const state = apexPlayer({
-      organelles: { ...base.organelles, golgi: 0, lysosome: 0 },
-      mutations: ["thickWall", "armorPlates", "dormancy", "thrift", "voracity", "harpoon"],
-      evolutions,
-      companion: companion(speciesFor("resilience"), { resilience: 5 }),
-    });
-    expect(apexLineage(state)).toBe("ankylosaur");
-    expect(evolutionLevels(state)).toBe(190);
-    const total = (unit: { attack: number; defense: number } | null) =>
-      (unit?.attack ?? 0) + (unit?.defense ?? 0);
-    expect(total(heroUnit(state))).toBeGreaterThan(0);
-    expect(total(heroUnit(state))).toBeLessThan(total(apexUnit(state)));
+  it("les deux héros placés ensemble ne dépassent jamais 25 % de l'armée, sans l'APEX", () => {
+    const leader = fc.constantFrom(...HERO_IDS.filter((hero) => !IS_GUARD(hero)));
+    const guard = fc.constantFrom(...HERO_IDS.filter(IS_GUARD));
+    fc.assert(
+      fc.property(
+        fc.tuple(leader, ANY_OWNED),
+        fc.tuple(guard, ANY_OWNED),
+        ANY_TROOPS,
+        (offense, defense, troops) => {
+          const share = heroesShare(led({ offense, defense }, { troops }));
+          expect(share).toBeLessThanOrEqual(HEROES.maxArmySharePercent);
+          expect(share).toBeGreaterThan(0);
+        },
+      ),
+    );
   });
 
-  it("garde ses bonus : l'entrée a plus d'attaque avec un héros de prédation", () => {
-    const without = tournamentEntry(apexPlayer({ companion: null }));
-    const withHero = tournamentEntry(apexPlayer({ companion: companion(2, { predation: 5 }) }));
+  it("un APEX sans aucune cellule fille garde une entrée aux nombres finis", () => {
+    const { organelles } = apexPlayer();
+    const bare = { troops: partyOf(), organelles: { ...organelles, wall: 0 } };
+    for (const hero of ["heros-limule", "heros-ammonite"] as const) {
+      const slot = IS_GUARD(hero) ? "defense" : "offense";
+      const found = tournamentEntry(led({ [slot]: [hero, NEW] }, bare));
+      const numbers = [found?.attackPercent, found?.defensePercent, found?.hero?.attack];
+      expect(numbers.every(Number.isFinite)).toBe(true);
+    }
+  });
+
+  it("un héros plus fort n'affaiblit pas l'armée, à l'arrondi du pour cent près", () => {
+    for (const hunter of [100, 1000, 3000, 10_000, 40_000]) {
+      const at = (level: number) =>
+        strength(
+          led(
+            { offense: ["heros-limule", { ...NEW, level }] },
+            { troops: partyOf({ hunter, guardian: 3000 }) },
+          ),
+          true,
+        );
+      for (let level = 2; level <= HEROES.maxLevel; level += 1) {
+        expect(at(level)).toBeGreaterThan(at(level - 1) * 0.99);
+      }
+    }
+  });
+
+  it("garde ses bonus : l'entrée a plus d'attaque avec un héros d'attaque", () => {
+    const without = tournamentEntry(led({}, ARMY));
+    const withHero = tournamentEntry(led({ offense: ["heros-limule", NEW] }, ARMY));
     expect(withHero?.attackPercent ?? 0).toBeGreaterThan(without?.attackPercent ?? 0);
-    expect(withHero?.hero).toEqual(
-      heroUnit(apexPlayer({ companion: companion(2, { predation: 5 }) })),
-    );
   });
 });

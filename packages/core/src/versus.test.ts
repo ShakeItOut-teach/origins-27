@@ -728,6 +728,25 @@ describe("le héros et la Paroi dans le rapport d'un duel (ADR 0146)", () => {
     // Le bonus nommé est bien dans la force du combat.
     expect(after.summary?.attackerForce).toBeGreaterThan(before.summary?.attackerForce ?? 0);
   });
+
+  it("héros dévoré en route : le duel ne compte plus le bonus de sa maison (ADR 0170)", () => {
+    const { a, d } = pair(40, 10);
+    const forceAt = (symbiosome: number): number | undefined => {
+      const owned = { "heros-helicoprion": { level: 2, stars: 0, absorbed: 0 } };
+      const organelles = { ...a.organelles, symbiosome };
+      const heroes = { ...a.heroes, owned, offense: "heros-helicoprion" as const };
+      const sent = send({ ...a, organelles, heroes }, d, 40);
+      if (!sent.ok) throw new Error("envoi attendu");
+      const attacker = {
+        ...sent.state,
+        heroes: { ...sent.state.heroes, owned: {}, offense: null },
+      };
+      const { summary } = resolveDuel({ attack: "x", attacker, defender: d, helpers: [] });
+      return summary?.attackerForce;
+    };
+    expect(forceAt(1)).toBeGreaterThan(0);
+    expect(forceAt(11)).toBe(forceAt(1));
+  });
 });
 
 describe("le plafond de pillage de la semaine", () => {

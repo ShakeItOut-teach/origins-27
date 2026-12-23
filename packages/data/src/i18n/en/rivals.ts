@@ -13,7 +13,7 @@ export const enRivals = {
   "label.nextRaid": "No protection: a rival may attack.",
   "label.guardSpan": "{a}–{b}",
   "label.guardUnknown": "?",
-  "action.spyProbe": "Spy · 1 probe ({n} / {max})",
+  "action.spyProbe": "Spy · 1 probe ({n}\u00A0/\u00A0{max})",
   "spy.needReceptors": "Build the Receptors to spy: they house your probes.",
   "spy.failed": "Spying foiled: its Receptors are higher than yours. The probe is lost.",
   "spy.level": "Spy report · level {n}",

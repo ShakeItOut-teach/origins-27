@@ -188,17 +188,26 @@ est vivante (au Centrosome, au plus 12 choses à la fois). Un morceau qui bouge 
 son lavis, mais pas son flou, et la cellule fille qui nage aussi : jamais une forme floutée qui
 bouge (G-54). À 24 px, ce flou fait un demi-point.
 
-**Le Centrosome sans texte** (ADR 0131) : chaque cellule fille tient sur deux lignes, séparées
-d'un filet fin. La première : sa silhouette de 24 px, son nom, et combien on en a, à droite. La
-seconde, en signes de 20 px et en chiffres Plex Mono : l'attaque (une pointe qui perce une
-membrane), la défense (l'écu de la rubrique Défense), le temps de naître (une montre de poche), et
-le prix à droite, aux signes des ressources ; le nombre qu'on en a est une couvée de trois
-cellules. Toucher une ligne la choisit, sa fiche ne s'ouvre plus : la barre du bas, collée, la
-fait naître par lot (+1, +10, +100, Max). Les niveaux pas encore recherchés suivent, du plus bas
-au plus haut : leurs silhouettes grises sur un fond levé cerclé de pointillés (G-07, G-12),
-avec leur étiquette de niveau (G-06), chacune sous un petit cadenas gravé, sans ce qu'elle vaut ;
-dessous, ce qui manque pour les ouvrir. Un « ? » en tête dit ce qui est requis pour les ouvrir, et
-ce que veut dire chaque signe.
+**Le Centrosome, la planche et le bassin** (ADR 0163) : en tête, d'une ligne, toutes les cellules
+filles ensemble (un total nul ne s'écrit pas) et, à droite, ce qu'elles mangent, qui suit le nombre
+réglé et passe au corail quand la production ne suit plus. Dessous, la planche : trois cases par
+ligne, sans cadre ni filet, chacune avec sa silhouette, combien on en a en grand et son nom ; celles
+qui vont naître s'ajoutent en vert au coin (« +21 »). La case choisie est sur le fond levé, son nom à
+l'accent. Puis des lignes calmes : les anciennes et les niveaux fermés, qui se déplient, la recherche
+militaire et l'amélioration. La planche défile et se fond dans le fond de la fiche sur 8 px, juste avant le
+bassin ; le bassin, lui, ne bouge pas. C'est un panneau fixe en bas, sur le
+fond levé : la silhouette choisie dans son rond d'eau, son attaque (une pointe qui perce une
+membrane) et sa défense (l'écu de la rubrique Défense), la proie qu'elle frappe plus fort, le nombre
+à taper, un curseur blanc, « Max n », le prix, le temps et « Naître × n ». Sa hauteur ne change pas
+d'une cellule à l'autre ni d'un état à l'autre ; clavier du téléphone ouvert, il se pose dessus, plus
+petit. Ouvert, un niveau fermé montre ses silhouettes grises sur un fond levé cerclé de pointillés
+(G-07, G-12), chacune sous son cadenas, sans ce qu'elle vaut ; dessous, ce qui manque pour l'ouvrir.
+Le « ? », à côté de la croix, dit ce que veut dire chaque signe montré, et le rôle du Centrosome et de
+la cellule fille choisie.
+
+**Le curseur d'un nombre** (`ui/TroopSlider.tsx`) : une piste de 4 px, pleine en blanc jusqu'au pouce,
+un pouce rond et blanc de 28 px (24 sur une ligne) dans une bande de 44 px au moins ; à côté, le même
+nombre se tape. Glisser vers le haut ou le bas fait défiler la page.
 
 Sur la coupe de l'océan (ADR 0143), un groupe en route montre au plus trois silhouettes, tête
 toujours à droite, sans cerne, sans rond dessous ni ombre : seules les sorties du joueur y sont
@@ -248,9 +257,19 @@ récompense et le cadeau d'alliance par l'ADR 0139, les coffres de héros ayant 
 la planche noire : chapeau d'amanite tacheté, lavis de la teinte du coffre (vert-de-gris,
 gomme-gutte, garance), hachures et bord ombré à droite, reflet couleur d'os à gauche, pied
 annelé sur une motte hachurée, ombre portée. Fermé, un voile cache les lamelles et le champignon
-respire. Touché, le chapeau se soulève, le voile tombe et une gerbe de spores (grains couleur
-d'os cernés d'encre) s'échappe des lamelles. Sans animation si le joueur l'a demandé
+respire. Touché, il vibre, puis le chapeau se soulève, le voile tombe, une gerbe de spores (grains
+couleur d'os cernés d'encre) s'échappe des lamelles et les gains en sortent (ADR 0166). Sans animation si le joueur l'a demandé
 (`packages/client/src/ui/SporeChest.tsx`).
+
+**Le coffre d'un héros est une capsule d'œufs** (ADR 0166). Touchée, elle vibre puis s'ouvre. Un héros
+entier en sort en **carte** : gravure nette, cadre et bande pleine à la teinte de sa rareté, « Héros
+débloqué ». Des essences n'en font jamais une : elles sortent dans une **goutte d'eau** ronde, la
+forme du héros floue au fond (noire s'il est inconnu, en couleurs s'il est déjà au joueur). Un héros
+débloqué a sa **fête, une éclosion** : le plancton gravé (diatomées, radiolaires, larves, œufs,
+méduses, `cell/plankton.ts`) jaillit de la capsule et se range en couronne autour de la carte. Plus le
+héros est rare, plus la couronne a de rangs et la fête de temps ; le Mythique rassemble d'abord le
+plancton de tout l'écran, et la bête passe derrière sa carte. Jamais de confettis de papier, de
+rayons ni d'éclat.
 
 **Un pictogramme dit ce que fait la chose**, pour qu'on le retienne (demande du propriétaire,
 26/11/2026). Il ne montre pas l'organite tel qu'il est, mais son rôle. Les quatorze organites
@@ -271,7 +290,7 @@ Réticulum lisse, Réticulum rugueux, Jonctions communicantes…), jamais le des
 | Récepteurs  | donnent des espions                                   | une antenne plantée dans la membrane, qui capte             |
 | Plasmide    | vend les mutations, exprime les évolutions            | un anneau d'ADN, ses barreaux, et le gène qui mute          |
 | Réticulum   | ouvre la recherche militaire, accélère les évolutions | la loupe sur ses replis                                     |
-| Symbiosome  | loge le compagnon                                     | la poche où il loge, et l'hôte qui y nage                   |
+| Symbiosome  | loge les héros                                        | la poche où ils logent, et l'hôte qui y nage                |
 | Jonctions   | changent de bannière, renforcent les dons             | deux cellules voisines, les canaux où passent leurs dons    |
 
 Règles : ces pictogrammes sont gravés comme les icônes des boutons (ci-dessous), sur la même
@@ -385,26 +404,33 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
 - Une apparition dure 0,2 à 0,35 s. Rien ne rebondit, rien ne clignote, rien ne grossit.
 - **Chaque effet a sa durée et sa courbe** (ADR 0064), en jetons dans `tokens.css` :
 
-  | Effet                            | Durée  | Jeton               | Ce qu'on voit                                                                                                                                   |
-  | -------------------------------- | ------ | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-  | Toucher un bouton                | 0,1 s  | `--dur-press`       | il descend d'un point                                                                                                                           |
-  | Une fiche, une note qui apparaît | 0,3 s  | `--dur-appear`      | elle monte de 8 points en paraissant                                                                                                            |
-  | Un niveau qui monte              | 0,9 s  | `--dur-level`       | l'étiquette part d'un cran plus haut et se repose, sans anneau ni couleur qui passe                                                             |
-  | Une attaque reçue                | 0,42 s | `--dur-hit`         | la planche bouge de 3 points, une fois, cerclée de corail                                                                                       |
-  | Un coffre qui s'ouvre            | 0,85 s | `--dur-chest`       | le chapeau se soulève, puis les gains montent un par un (coffres de récompense, ADR 0139)                                                       |
-  | Une victoire                     | 1,2 s  | `--dur-victory`     | la note paraît, bordée de son seul filet vert, puis le texte paraît                                                                             |
-  | Le cadre d'un tuto qui respire   | 1,6 s  | `--dur-tuto-breath` | le cadre du tuto pâlit puis revient, sans fin, sans grossir (ADR 0092)                                                                          |
-  | Le guide d’un tuto touché        | 0,7 s  | `--dur-tuto-swim`   | la petite bactérie gravée bat du flagelle de 12° d’un côté puis de l’autre et file en pâlissant ; trois bulles montent derrière elle (ADR 0137) |
-  | La cellule touchée qui frissonne | 0,7 s  | `--dur-shiver`      | elle penche de 2° d'un côté, puis de l'autre, et se repose, une fois (ADR 0151)                                                                 |
-  | Un organite qui flotte           | 6,5 s  | `--dur-float`       | sa gravure glisse de 2 points et tourne d'un degré, chacun à son rythme, sans fin (ADR 0151)                                                    |
-  | L'anneau du prochain pas         | 1,8 s  | `--dur-aim`         | l'anneau signature de l'organite visé pâlit puis revient, sans fin (ADR 0151)                                                                   |
-  | Un palier de la descente         | 0,9 s  | `--dur-descent`     | à l'arrivée, l'eau glisse d'une zone à la suivante, puis la profondeur paraît (ADR 0147)                                                        |
-  | Des cils qui battent             | 0,42 s | `--dur-beat`        | une couronne de cils d'une cellule fille bascule de 9°, et revient (ADR 0107)                                                                   |
-  | Un coup de fouet ou de patte     | 0,9 s  | `--dur-stroke`      | un flagelle, une queue, une patte bat de 12° d'un côté puis de l'autre                                                                          |
-  | Un balancement lent              | 1,6 s  | `--dur-sway`        | un bras, une proie tenue, une rame se balance de 7°                                                                                             |
-  | Une dérive                       | 3,2 s  | `--dur-drift`       | la cellule fille qui flotte monte d'un point et demi, puis redescend                                                                            |
-  | Un tour complet                  | 16 s   | `--dur-spin`        | les cellules de la Sphère tournent sur elles-mêmes, sans à-coup                                                                                 |
-  | Un onglet nouveau s'annonce      | 6 s    | `--dur-story`       | l'annonce reste le temps d'être lue, puis s'en va d'elle-même (ADR 0147) ; le nom du jeton date des récits en images, retirés par l'ADR 0168    |
+  | Effet                            | Durée     | Jeton                | Ce qu'on voit                                                                                                                                   |
+  | -------------------------------- | --------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Toucher un bouton                | 0,1 s     | `--dur-press`        | il descend d'un point                                                                                                                           |
+  | Une fiche, une note qui apparaît | 0,3 s     | `--dur-appear`       | elle monte de 8 points en paraissant                                                                                                            |
+  | Un niveau qui monte              | 0,9 s     | `--dur-level`        | l'étiquette part d'un cran plus haut et se repose, sans anneau ni couleur qui passe                                                             |
+  | Une attaque reçue                | 0,42 s    | `--dur-hit`          | la planche bouge de 3 points, une fois, cerclée de corail                                                                                       |
+  | Un coffre qui s'ouvre            | 0,85 s    | `--dur-chest`        | la capsule ou le chapeau s'ouvre, puis la carte, les essences ou les gains en sortent (ADR 0166)                                                |
+  | Un coffre touché qui vibre       | 0,45 s    | `--dur-chest-shake`  | il penche de 3 à 4° d'un côté puis de l'autre, sur place ; l'écran ne bouge pas (ADR 0166)                                                      |
+  | Un coffre fermé qui respire      | 2,4 s     | `--dur-chest-breath` | le champignon attend le doigt                                                                                                                   |
+  | Les spores du champignon         | 2,2 s     | `--dur-spores`       | elles s'échappent des lamelles et pâlissent                                                                                                     |
+  | La carte d'un héros très rare    | 1,5 s     | `--dur-hatch-grand`  | à partir de l'Épique, elle montre son dos avant sa face (ADR 0166)                                                                              |
+  | Le plancton qui se rassemble     | 1,1 s     | `--dur-gather`       | avant la carte d'un Mythique (ADR 0166)                                                                                                         |
+  | Lire ce qui est sorti            | 1,1 s     | `--dur-read`         | la pause avant le coffre d'après, quand on les ouvre à la suite                                                                                 |
+  | La fête d'un héros               | 0,9 à 6 s | `--dur-party-…`      | étoile 0,9 ; Commun 1,2 ; Peu commun 1,8 ; Rare 2,4 ; Épique 3,2 ; Légendaire 4,2 ; Mythique 6 (ADR 0166)                                       |
+  | Une victoire                     | 1,2 s     | `--dur-victory`      | la note paraît, bordée de son seul filet vert, puis le texte paraît                                                                             |
+  | Le cadre d'un tuto qui respire   | 1,6 s     | `--dur-tuto-breath`  | le cadre du tuto pâlit puis revient, sans fin, sans grossir (ADR 0092)                                                                          |
+  | Le guide d’un tuto touché        | 0,7 s     | `--dur-tuto-swim`    | la petite bactérie gravée bat du flagelle de 12° d’un côté puis de l’autre et file en pâlissant ; trois bulles montent derrière elle (ADR 0137) |
+  | La cellule touchée qui frissonne | 0,7 s     | `--dur-shiver`       | elle penche de 2° d'un côté, puis de l'autre, et se repose, une fois (ADR 0151)                                                                 |
+  | Un organite qui flotte           | 6,5 s     | `--dur-float`        | sa gravure glisse de 2 points et tourne d'un degré, chacun à son rythme, sans fin (ADR 0151)                                                    |
+  | L'anneau du prochain pas         | 1,8 s     | `--dur-aim`          | l'anneau signature de l'organite visé pâlit puis revient, sans fin (ADR 0151)                                                                   |
+  | Un palier de la descente         | 0,9 s     | `--dur-descent`      | à l'arrivée, l'eau glisse d'une zone à la suivante, puis la profondeur paraît (ADR 0147)                                                        |
+  | Des cils qui battent             | 0,42 s    | `--dur-beat`         | une couronne de cils d'une cellule fille bascule de 9°, et revient (ADR 0107)                                                                   |
+  | Un coup de fouet ou de patte     | 0,9 s     | `--dur-stroke`       | un flagelle, une queue, une patte bat de 12° d'un côté puis de l'autre                                                                          |
+  | Un balancement lent              | 1,6 s     | `--dur-sway`         | un bras, une proie tenue, une rame se balance de 7°                                                                                             |
+  | Une dérive                       | 3,2 s     | `--dur-drift`        | la cellule fille qui flotte monte d'un point et demi, puis redescend                                                                            |
+  | Un tour complet                  | 16 s      | `--dur-spin`         | les cellules de la Sphère tournent sur elles-mêmes, sans à-coup                                                                                 |
+  | Un onglet nouveau s'annonce      | 6 s       | `--dur-story`        | l'annonce reste le temps d'être lue, puis s'en va d'elle-même (ADR 0147) ; le nom du jeton date des récits en images, retirés par l'ADR 0168    |
 
   Quatre courbes : `--ease-enter` (ce qui arrive), `--ease-natural` (ce qui vit),
   `--ease-precise` (ce qui frappe), `--ease-steady` (ce qui tourne sans fin, à vitesse égale). Les effets sont rangés dans
@@ -473,7 +499,7 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
 | En-tête et pastilles                  | `packages/client/src/ui/Counters.tsx`, `ui/SeasonDay.tsx`                                                                                                |
 | Barre des onglets et portes de Plus   | `packages/client/src/ui/TabBar.tsx`, `ui/MoreDoors.tsx`, `game/tabs.ts`                                                                                  |
 | Figures gravées des pages             | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)                                                                |
-| Dessin de la cellule dans le jeu      | `packages/client/src/cell/draw.ts`, sur la lame par `ui/CellLive.tsx` (ADR 0151) ; `cell/oceanLife.ts`                                                   |
+| Dessin de la cellule dans le jeu      | `packages/client/src/cell/draw.ts`, sur la lame par `ui/CellLive.tsx` (ADR 0151)                                                                         |
 | Dessin des cartes dans le jeu         | `packages/client/src/ui/OceanCut.tsx`, `ui/CutLame.tsx`, réglés par les `game/cut*.ts` (ADR 0143)                                                        |
 | Teintes de la planche noire (PixiJS)  | `packages/client/src/cell/plate.ts`                                                                                                                      |
 | Pictogrammes des organites            | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                                                                            |
@@ -592,10 +618,12 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   chose, pas ce qu'elle est (§ 7). Dans l'arbre des évolutions, chaque évolution a son propre dessin
   (choix 3A) ; chaque branche a aussi son icône, près de son nom (ADR 0120). Un APEX a sa planche et son icône d'unité : la même gravure, recadrée (ADR 0116). Un organite a sa gravure sur la lame, son pictogramme partout ailleurs (ADR 0134). — _Machine, à construire (deux noms ne partagent pas le même dessin) ; Gardien (le dessin dit le rôle)._
 - **G-05 — Toujours une taille permise.** Une icône au trait mesure 24 px (onglet, bouton de
-  l'en-tête, repère, bouton icône) ou 20 px (dans un texte, une pastille de ressource, une croix
-  de fiche). Une gravure mesure 40 px (médaillon), 32, 24 ou
+  l'en-tête, repère, bouton icône) ou 20 px (dans un texte, une pastille de ressource, une croix de
+  fiche). Une gravure mesure 40 px (médaillon), 32, 24 ou
   20 px (fiche, liste, texte). Jamais entre deux. Une cellule fille : 32 px dans une fiche, 24 px
-  dans une liste, 20 px dans un texte (ADR 0107) ; dans une armée où combat un APEX, deux fois
+  dans une liste, 20 px dans un texte (ADR 0107) ; au Centrosome, 40 px sur une case, 56 px si
+  l'écran a au moins 800 px de haut, et dans le rond du panneau (88 px ; 112 px sur ces écrans dès
+  400 px de large ; 56 px sous 360 px de large et au-dessus du clavier) un peu moins des trois quarts du rond (ADR 0163) ; dans une armée où combat un APEX, deux fois
   moins : 16, 12 et 10 px (ADR 0116). L'APEX en unité prend les tailles d'une cellule fille. La
   gravure d'un organite sur la lame prend la taille de sa case de la grille (ADR 0134). Sur la carte et
   dans ses fiches (ADR 0143, propriétaire, 21/12/2026, « 8. Ok », ADR 0152), une gravure prend
@@ -608,7 +636,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   étiquette serrée au coin de sa silhouette, le chiffre à 10 px en sombre sur la couleur de son
   rang : vert tendre, bleu clair, violet clair, ocre clair, le texte clair au rang 5 (`--rank-1` à
   `--rank-5` ; choix 9A, 17A, 18A, ADR 0107). La même étiquette partout ; dans un texte, à 20 px,
-  elle se tait. Trois exceptions. À côté d'une cellule fille réduite (une armée où marche un APEX,
+  elle se tait. Quatre exceptions. Dans le rond du panneau du Centrosome, le chiffre est à 12 px
+  (ADR 0163). À côté d'une cellule fille réduite (une armée où marche un APEX,
   ADR 0116), l'étiquette se pose à côté d'elle, pas au coin, pour ne pas la couvrir (accord du
   propriétaire : « Oui, à côté »). Sur la lame, pendant le chantier d'un organite, le minuteur prend
   la place de son niveau, qui revient dès la fin du chantier et reste dans sa fiche (propriétaire,
@@ -620,7 +649,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   (`ui/TroopGlyph.test.ts`, `ui/Slide.test.ts`) ; Gardien._
 - **G-07 — Toujours les mêmes états, dits de la même façon.** Actif ou choisi : le fond se lève
   (`--raised`) et l'icône passe à l'accent ; sur la planche, le filet passe à l'os ; sur la lame,
-  un seul anneau à l'accent (ADR 0151). Verrouillé : le cadenas au trait et un filet en pointillé.
+  un seul anneau à l'accent (ADR 0151) ; au Centrosome, la silhouette choisie garde ses couleurs,
+  c'est son nom qui passe à l'accent (ADR 0163). Verrouillé : le cadenas au trait et un filet en pointillé.
   En cours : le minuteur en Plex Mono ; sur la lame, d'une seule unité (« 12 min »), à la place du
   niveau de l'organite (G-06), là où ses voisins lui laissent de l'eau. Si d'autres chantiers de
   cet organite attendent, le minuteur et la file ne font qu'une pastille : « 12 min », « · »,
@@ -689,7 +719,10 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   En attente : le libellé reste, un minuteur ou « … » le suit ; jamais une roue qui tourne. — _Gardien._
 
 - **G-13 — Jamais un bouton éteint muet.** Un bouton éteint dit, juste dessous, ce qui manque et où
-  le trouver (règle F-03). — _Gardien._
+  le trouver (règle F-03). Au Centrosome, rien ne bouge (propriétaire,
+  23/12/2026 : « Okay pardon, B pour qu'il ne bouge », ADR 0163) ; pour cela, ce qui manque se dit
+  juste au-dessus du bouton, à la place du curseur (lecture de Claude, ADR 0163). —
+  _Gardien._
 - **G-14 — Toujours un verbe sur un bouton de texte**, qui dit ce qui va se passer (« Naître »,
   « Ouvrir le coffre »). Jamais « OK », « Valider », « Cliquez ici ».
   Seule exception : le bouton de la fiche de l'objectif, à l'arrivée (`arrival.descend`), qui dit
@@ -713,7 +746,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   un toucher sur le voile (sauf une confirmation). Jamais un bouton « Fermer » en texte seul. Seule
   exception : la fiche de panne d'un morceau chargé à la demande se ferme par Échap et par un
   toucher sur le voile, sans croix, le voile libre au-dessus d'elle étant mesuré (propriétaire,
-  22/12/2026, « Si oui on laisse ainsi », ADR 0152, décision 18). —
+  22/12/2026, « Si oui on laisse ainsi », ADR 0152, décision 18). L'ouverture des capsules prend tout
+  l'écran : la toucher fait avancer, la croix et Échap la ferment (propriétaire,
+  23/12/2026, « Ça me convient », ADR 0166). —
   Toute fenêtre passe par le composant unique `ui/Dialog.tsx` (focus posé et gardé, titre relié) ;
   jamais une fenêtre faite à la main. — _Machine, à construire (test du composant de dialogue, règle F-12) ; Gardien._
 - **G-18 — Jamais deux fenêtres l'une sur l'autre.** Ce qui arrive pendant qu'une fenêtre est
@@ -752,6 +787,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   | Une défense tenue, l'APEX atteint                                         | `win`                                                        |
   | Une attaque subie, des troupes affamées                                   | `lose`                                                       |
   | Un coffre, une récompense de ligue, un palier                             | `reward`                                                     |
+  | Une capsule ouverte : un héros débloqué (ADR 0166)                        | `win`                                                        |
+  | Une capsule ouverte : une étoile de plus, de l'ambre (ADR 0166)           | `reward`                                                     |
+  | Une capsule ouverte : des essences (ADR 0166)                             | `harvest`                                                    |
   | Un tuto récompensé                                                        | `tuto`                                                       |
   | L'alliance (aide, cadeau, entrée)                                         | `alliance`                                                   |
   | Une attaque en route vers vous                                            | `incoming`                                                   |
@@ -761,7 +799,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 
   **Chaque événement du jeu a sa ligne** : un son, ou un silence écrit (`null`) et relu. Jamais un
   événement oublié, qui se tait sans que personne l'ait choisi (aujourd'hui : 20, dont déclarer la
-  guerre, faire la paix, apprivoiser, migrer, envoyer une récolte). Un événement nouveau entre dans
+  guerre, faire la paix, migrer, envoyer une récolte). Un événement nouveau entre dans
   cette table et dans `CUES`, jamais ailleurs. — _Machine, à construire (la table couvre tous les événements du moteur ; chaque son de la liste est dans la table, et inversement)._
 
 - **G-23 — Toujours les mêmes volumes** : au départ, musique à 15 %, effets à 60 % (ADR 0072). Au
@@ -789,7 +827,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-30 — Jamais de lumière qui brille** : ni halo, ni néon, ni reflet animé. Seule exception :
   le léger halo clair du chapeau du coffre champignon (coffres de récompense et cadeau d'alliance,
   ADR 0139), dans sa scène d'ouverture (propriétaire, 21/12/2026, « Non les deux me vont sur les
-  coffres », ADR 0152, décision 10). Un coffre de héros, qui s'ouvre en capsules, n'a pas de halo. — _Machine, à construire (aucun `filter: blur`, `drop-shadow` ou `text-shadow` hors des jetons) ; Gardien._
+  coffres », ADR 0152, décision 10). Un coffre de héros, qui s'ouvre en capsules, n'a pas de halo. Un seul
+  autre flou, `--hero-unknown-blur` : le héros pas encore découvert, et la forme derrière des essences
+  (vue dans les films acceptés par le propriétaire le 23/12/2026, ADR 0166). — _Machine, à construire (aucun `filter: blur`, `drop-shadow` ou `text-shadow` hors des jetons) ; Gardien._
 - **G-59 — Toujours une couleur des jetons.** Une couleur s'écrit `var(--…)` d'un jeton de
   `theme/tokens.css` (CSS) ou vient de `cell/plate.ts` (PixiJS). Jamais un code `#…`, `rgb()`, `hsl()`,
   `0x…` ou un nom de couleur ailleurs ; jamais de `color-mix()` ni de dégradé hors de `tokens.css` ;
@@ -828,22 +868,23 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   nom par mode (mots simples / science). Les mots de la dernière colonne ne paraissent jamais dans
   le jeu ; le propriétaire peut les employer en écrivant à l'équipe, qui les comprend :
 
-  | Objet            | Mots simples                                                          | Science         | Ne jamais dire                      |
-  | ---------------- | --------------------------------------------------------------------- | --------------- | ----------------------------------- |
-  | ressource 1      | sucre                                                                 | ATP             | énergie (c'est une autre ressource) |
-  | ressource 2      | briques                                                               | lipides         | matériaux                           |
-  | ressource 3      | protéines                                                             | protéines       | —                                   |
-  | ressource 4      | énergie                                                               | énergie         | ATP (c'est la ressource 1)          |
-  | vos unités       | cellules filles                                                       | cellules filles | soldats, unités, troupes, armée     |
-  | ce qu'on bâtit   | organite (son nom : `{o:…}`) ; chantier pour sa construction en cours | organite        | bâtiment, construction              |
-  | sa hauteur       | niveau                                                                | niveau          | rang, palier                        |
-  | une autre espèce | rival ; ennemi seulement en guerre                                    | rival           | joueur, voisin                      |
-  | vers une proie   | chasse                                                                | chasse          | farm, farmer                        |
-  | vers un rival    | attaque                                                               | attaque         | raid                                |
-  | vers un lieu     | récolte                                                               | récolte         | expédition, sortie                  |
-  | la récompense    | coffre ; butin pour ce qu'il contient                                 | coffre          | loot, caisse                        |
-  | progresser       | évolution, gène, mutation                                             | idem            | amélioration, upgrade, level        |
-  | une adresse      | courriel                                                              | courriel        | e-mail, mail                        |
+  | Objet                 | Mots simples                                                          | Science         | Ne jamais dire                      |
+  | --------------------- | --------------------------------------------------------------------- | --------------- | ----------------------------------- |
+  | ressource 1           | sucre                                                                 | ATP             | énergie (c'est une autre ressource) |
+  | ressource 2           | briques                                                               | lipides         | matériaux                           |
+  | ressource 3           | protéines                                                             | protéines       | —                                   |
+  | ressource 4           | énergie                                                               | énergie         | ATP (c'est la ressource 1)          |
+  | vos unités            | cellules filles                                                       | cellules filles | soldats, unités, troupes, armée     |
+  | ce qu'on bâtit        | organite (son nom : `{o:…}`) ; chantier pour sa construction en cours | organite        | bâtiment, construction              |
+  | sa hauteur            | niveau                                                                | niveau          | rang, palier                        |
+  | une autre espèce      | rival ; ennemi seulement en guerre                                    | rival           | joueur, voisin                      |
+  | vers une proie        | chasse                                                                | chasse          | farm, farmer                        |
+  | vers un rival         | attaque                                                               | attaque         | raid                                |
+  | vers un lieu          | récolte                                                               | récolte         | expédition, sortie                  |
+  | la récompense         | coffre ; butin pour ce qu'il contient                                 | coffre          | loot, caisse                        |
+  | ce qui forme un héros | essences                                                              | essences        | cellules (ce sont les vôtres)       |
+  | progresser            | évolution, gène, mutation                                             | idem            | amélioration, upgrade, level        |
+  | une adresse           | courriel                                                              | courriel        | e-mail, mail                        |
 
   Les noms des organites passent toujours par `{o:…}` (Centrale / Mitochondrie, Réserve / Vacuole…).
   Seule exception : l'accroche de la fiche de l'objectif, à l'arrivée (`arrival.pitch*`), garde les
@@ -856,12 +897,18 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 
 - **G-35 — Toujours la ponctuation française** : guillemets « » avec espaces insécables, tiret —,
   points de suspension en un seul signe (…), espace insécable avant « : ; ? ». Jamais « (s) » pour un
-  pluriel : on écrit la phrase pour le nombre. Jamais un texte abîmé par un double encodage
+  pluriel : on écrit la phrase pour le nombre. En français comme en anglais, un compte reste sur une
+  seule ligne : « 2 / 2 », « 3 / h » ont une espace insécable de chaque côté de la barre (le
+  propriétaire, le 23/12/2026 : « que ce soit 2/2 sur la même ligne », ADR 0171). Dans une
+  pastille, une étiquette ou un compteur serré, il s'écrit collé, sans aucune espace (« 7/10 »,
+  « 3/4 ») ; jamais d'espace ordinaire à côté de la barre. Jamais un texte abîmé par un double encodage
   (« Ã© » à la place de « é »). — _Machine (`charte.test.ts` de `data` et du client : le pluriel entre parenthèses, le texte abîmé ;
   ADR 0118 : espaces insécables avant « : ; ? ! » et dans les guillemets, ni espace ordinaire ni
   signe collé, et points de suspension, dans les textes français du jeu (`charte.test.ts` de
   `data`) et sur la page de présentation, texte, images et balises `meta` compris
-  (`theme/presentation.test.ts` du client) ; le tiret reste au gardien)._
+  (`theme/presentation.test.ts` du client) ; aucune espace ordinaire à côté d’une barre dans les
+  textes du jeu des deux langues (`charte.test.ts` de `data`) ; le tiret et un compte écrit hors
+  des textes restent au gardien)._
 - **G-36 — Toujours une majuscule au début de la phrase et aux noms propres, et nulle part
   ailleurs.** — _Gardien._
 - **G-37 — Toujours le français et l'anglais.** Chaque texte a ses deux langues dans `@o27/data`
@@ -929,9 +976,13 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   à la fois hors de la planche ; une vue cachée arrête sa boucle (règle F-16). Seule exception : le halo du chapeau du coffre
   champignon (G-30), un lavis flou qui respire avec le coffre dans sa scène d'ouverture
   (propriétaire, 21/12/2026 : « Oui validés », à la recommandation « A : le garder et écrire
-  l'exception », ADR 0152, décision 11). — _Machine, à construire (propriétés animées) ; Gardien._
+  l'exception », ADR 0152, décision 11). À l'ouverture d'un coffre, les essences, leurs
+  gains, le voile de la goutte et la jauge bougent ensemble, jusqu'à quinze pour dix
+  essences (ADR 0166 ; le propriétaire a vu les dix au repos le 23/12/2026, pas leur mouvement). — _Machine, à construire (propriétés animées) ; Gardien._
 - **G-55 — Toujours moins d'une seconde** pour un retour (la victoire seule va à 1,2 s), et il ne
-  bloque jamais le geste suivant. — _Machine, à construire (les jetons de durée)._
+  bloque jamais le geste suivant. Seule exception : la fête d'un héros débloqué, de 1,2 à 6 s selon sa
+  rareté, qu'un toucher passe à tout moment, et des essences, posées en 2 s au plus, vibration comprise
+  (propriétaire, 23/12/2026, « Ça me convient », ADR 0166). — _Machine, à construire (les jetons de durée)._
 
 ### Accessibilité
 

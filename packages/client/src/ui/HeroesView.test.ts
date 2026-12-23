@@ -5,6 +5,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { HeroView } from "../game/heroView";
+import { translate } from "../game/text";
 import { HeroesView } from "./HeroesView";
 import { HeroMedal, HeroPlate } from "./HeroPlate";
 
@@ -51,6 +52,17 @@ describe("l'onglet Héros : l'équipe d'abord, la collection derrière ses icôn
     expect(count(html, 'data-testid="legend-open"')).toBe(1);
     expect(html).toContain('aria-label="Retour');
     expect(html).not.toContain('data-testid="hero-chests"');
+  });
+});
+
+describe("le titre des pages des héros (ADR 0128)", () => {
+  it("les coffres et la collection ont chacun leur titre lu à voix haute", () => {
+    const titleOf = (view: HeroView): readonly string[] =>
+      [...page(player(8), view).matchAll(/<h2[^>]*data-testid="page-title"[^>]*>([^<]*)</g)].map(
+        ([, title]) => title ?? "",
+      );
+    expect(titleOf("chests")).toEqual([translate("fr", "rub.chests")]);
+    expect(titleOf("collection")).toEqual([translate("fr", "rub.collection")]);
   });
 });
 

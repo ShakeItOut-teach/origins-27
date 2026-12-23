@@ -5,7 +5,6 @@ import type {
   CounterId,
   DrillId,
   EvolutionId,
-  GeneFamily,
   HeroId,
   MutationId,
   OrganelleId,
@@ -151,13 +150,6 @@ export interface RankResearch {
   readonly endsAt: number;
 }
 
-/** Le prédateur apprivoisé par le joueur, et les gènes qu'il a reçus. */
-export interface Companion {
-  /** Son espèce : le niveau du prédateur d'origine (0 = le plus faible). */
-  readonly species: number;
-  readonly genes: Readonly<Record<GeneFamily, number>>;
-}
-
 /** Des cellules filles en train de naître, l'une après l'autre. */
 export interface Training {
   readonly troop: TroopId;
@@ -279,7 +271,7 @@ export interface PlayerState {
    * `evolutions`), les espionnages dans les rapports, le héros et le niveau de la Paroi dans un
    * combat (ADR 0146). 33 : les coffres de plus déjà ouverts (champ `bonusOpened` des héros).
    */
-  readonly version: 34;
+  readonly version: 35;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
@@ -392,7 +384,6 @@ export interface PlayerState {
   readonly nightOffUntil: number;
   /** Instant à partir duquel l'heure de la nuit peut être changée. */
   readonly nightReadyAt: number;
-  readonly companion: Companion | null;
   /** Niveau exprimé de chaque évolution (0 : jamais exprimée). */
   readonly evolutions: Readonly<Record<EvolutionId, number>>;
   readonly research: Research | null;

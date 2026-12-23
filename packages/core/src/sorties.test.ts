@@ -13,7 +13,6 @@ import {
   groupsOut,
   isAlly,
   isHeroAway,
-  isTaming,
   nearRivals,
   oceanPredators,
   partyOf,
@@ -177,41 +176,6 @@ describe("trois sorties à la fois, chacune librement choisie (ADR 0161)", () =>
     };
     const full = send(player({ escort }), trip(0), hunt(0), raid(0));
     expect(sortieSlots(full)).toMatchObject({ total: 3, used: 3, free: 0 });
-  });
-
-  it("deux apprivoisements à la fois sont refusés : on n'a qu'un compagnon", () => {
-    const state = player();
-    const [first, second] = oceanPredators(state.worldSeed, NOW)
-      .filter((predator) => predator.zone <= state.zone)
-      .map((predator) => predator.id);
-    if (first === undefined || second === undefined) throw new Error("deux prédateurs attendus");
-    const taming = ok(state, { type: "tamePredator", predator: first, party: PARTY });
-    const again: Order = { type: "tamePredator", predator: second, party: PARTY };
-    expect(refusal(taming, again)).toBe("alreadyTaming");
-    expect(refusal(taming, { type: "huntPredator", predator: second, party: PARTY })).toBeNull();
-    const recalled = ok(taming, { type: "cancelHunt" }, NOW + 1000);
-    expect(refusal(recalled, again)).toBeNull();
-  });
-
-  it("un apprivoisement en cours se demande au moteur : vrai en route, faux une fois rappelé, perdu, ou pour une simple chasse", () => {
-    const state = player();
-    const predator = oceanPredators(state.worldSeed, NOW).find((entry) => entry.zone <= state.zone);
-    if (predator === undefined) throw new Error("prédateur attendu");
-    const aim = { predator: predator.id, party: PARTY };
-    const taming = ok(state, { type: "tamePredator", ...aim });
-    const ended = (won: boolean): PlayerState => ({
-      ...taming,
-      sorties: sortiesOf(taming, "hunt").map((entry) => ({
-        ...entry,
-        outcome: { won, struck: false, losses: partyOf() },
-      })),
-    });
-    expect(isTaming(state)).toBe(false);
-    expect(isTaming(taming)).toBe(true);
-    expect(isTaming(ended(true))).toBe(true);
-    expect(isTaming(ended(false))).toBe(false);
-    expect(isTaming(ok(taming, { type: "cancelHunt" }, NOW + 1000))).toBe(false);
-    expect(isTaming(ok(state, { type: "huntPredator", ...aim }))).toBe(false);
   });
 
   it("les trois retours donnent le même état en une fois ou étape par étape", () => {

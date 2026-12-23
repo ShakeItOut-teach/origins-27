@@ -92,9 +92,7 @@ export function AdvancedSheet({
       <section className="advanced-part" data-testid="advanced-levels">
         <h3>{t("advanced.levels.title")}</h3>
         <p>
-          {t("advanced.levels.text")
-            .replace("{n}", String(top))
-            .replace("{o}", name("vacuole").toLowerCase())}
+          {t("advanced.levels.text").replace("{n}", String(top)).replace("{o}", name("vacuole"))}
         </p>
         <p className="sheet-level">
           {t("advanced.count")

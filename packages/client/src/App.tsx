@@ -29,7 +29,7 @@ import type { Account } from "./game/api";
 import type { Community } from "./game/community";
 import type { Installer } from "./game/visit";
 import type { GameStore } from "./game/store";
-import { fillText, saveScience, savedScience, setScience, translate } from "./game/text";
+import { saveScience, savedScience, setScience, translate } from "./game/text";
 import type { Lang } from "./game/text";
 import { noteMove } from "./game/noteMove";
 import { ALARM_FLASH_MS, screenAlarm } from "./game/attack";
@@ -57,11 +57,11 @@ import { BattleWindow } from "./ui/BattleWindow";
 import type { BattleReport } from "./game/reportText";
 import { CellStage } from "./ui/CellStage";
 import { SheetHead } from "./ui/SheetHead";
-import { BuildingNote, SheetLegend, SheetQueued } from "./ui/SlideParts";
+import { SheetLegend, SheetWorks } from "./ui/SlideParts";
 import { CellSlots } from "./ui/CellSlots";
 import { canAfford } from "./game/afford";
 import { OrganelleOpener } from "./game/organelleOpener";
-import { Arrival, MapView } from "./ui/OnDemandViews";
+import { Arrival, LexiconSheet, MapView } from "./ui/OnDemandViews";
 import { GenesOpen } from "./ui/GenesOpen";
 import { useArrival } from "./game/useArrival";
 import { CellLive } from "./ui/CellLive";
@@ -69,11 +69,9 @@ import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
 import { sheetShape } from "./game/sheetShape";
 import { sheetShownFor } from "./game/sheetLegend";
-import { queuedLevels } from "./game/cellFacts";
 import { sheetOffer } from "./game/sheetOffer";
 import { SheetOffer } from "./ui/SheetOffer";
 import { AdvancedSheet, ordinaryPathDone } from "./ui/AdvancedSheet";
-import { LexiconSheet } from "./ui/LexiconSheet";
 import { LazyStrikes } from "./ui/LazyStrikes";
 import { FeedsPanel, IncomingAttacks, useFeeds } from "./ui/FeedsPanel";
 import { ChatPanel } from "./ui/ChatPanel";
@@ -87,7 +85,6 @@ import { GlyphButton } from "./ui/GlyphButton";
 import { TutorialLayer } from "./ui/TutorialLayer";
 import { Counters } from "./ui/Counters";
 import { ScreenNotes } from "./ui/ScreenNotes";
-import { TopRankNote } from "./ui/TopRankNote";
 import { useTutorial } from "./game/useTutorial";
 import { useNewReports } from "./game/reports-seen";
 import { useReturnGate, useReturnNews } from "./game/useReturnNews";
@@ -128,7 +125,6 @@ export function App({
   const [stockFresh, setStockFresh] = useState(0);
   const questsTab = useRef<HTMLButtonElement>(null);
   const [losses, setLosses] = useState<readonly Loss[]>([]);
-  const [tamed, setTamed] = useState(false);
   /** Le rapport de combat ouvert en page entière. */
   const [battle, setBattle] = useState<BattleReport | null>(null);
   /** Un combat entre deux autres humains, ouvert depuis le fil : les noms des deux camps. */
@@ -176,7 +172,6 @@ export function App({
         for (const event of events) {
           setLosses((notes) => withLoss(notes, event));
           setHunts((notes) => withHunt(notes, event));
-          if (event.type === "companionTamed") setTamed(true);
           if (event.type === "apexReached") setLanded(event.place);
           if (event.type === "contestEnded") setContestRank(event.rank);
           if (event.type === "allianceJoined") {
@@ -261,8 +256,7 @@ export function App({
   const openResearch = (next: ResearchPart): void => {
     setSelected(null);
     setAdvancedOpen(false);
-    // Le compagnon est dans Héros ; les autres recherches, sous la lame (ADR 0134).
-    go(next === "companion" ? "heroes" : "cell", next);
+    go("cell", next);
   };
   // Les tutos (ADR 0068) : un tuto commence quand rien d'autre n'est ouvert.
   const sheetOpen =
@@ -273,7 +267,6 @@ export function App({
     lexiconOpen ||
     helpOpen ||
     opening !== null ||
-    tamed ||
     landed !== null ||
     enlisted !== null ||
     doneNote !== null;
@@ -585,7 +578,6 @@ export function App({
               landed,
               enlisted,
               beastNote,
-              tamed,
               huntNote: firstNote(hunts),
               loss: firstNote(losses),
             }}
@@ -607,9 +599,6 @@ export function App({
               },
               beastNote: () => {
                 setBeastNote(null);
-              },
-              tamed: () => {
-                setTamed(false);
               },
               huntNote: () => {
                 setHunts((notes) => notes.slice(1));
@@ -702,7 +691,6 @@ interface SheetProps {
   readonly onOpen: (id: OrganelleId) => void;
   /** Ouvre la fenêtre « Aller plus loin ». */
   readonly onGoFurther: () => void;
-  /** Ouvre la bonne rubrique d'évolution : sous la lame, ou le Compagnon dans Héros. */
   readonly onResearch: (part: ResearchPart) => void;
   /** Ferme la fiche et ouvre l'onglet visé (la course à l'APEX, au plus haut niveau). */
   readonly onGo: (place: Place) => void;
@@ -731,15 +719,23 @@ function OrganelleSheet({
   const showLevel = shown.level;
   // Le Centrosome bâti prend tout l'écran : on y choisit ses cellules filles (ADR 0087).
   const shape = sheetShape(id, level);
-  const building = state.construction?.organelle === id ? state.construction : null;
   // Le niveau une fois achevés le chantier en cours et la file : on prévoit à partir de lui.
   const planned = plannedLevel(state, id);
   const busy = state.construction !== null;
   // Un chantier en cours sans place dans la file : le prix et le bouton restent, éteints, et la
   // fiche dit quand le suivant pourra partir (jamais une fiche muette).
-  const { offers, held, maxed, queueOpen, nextIn } = sheetOffer(state, id, canUpgrade);
+  const { offers, held, nextIn } = sheetOffer(state, id, canUpgrade);
   // Le Noyau commande : un organite ne monte pas plus haut que lui.
   const capped = shown.capped;
+
+  const offer = offers ? (
+    <SheetOffer
+      {...{ state, lang, id, level, planned, busy, held, nextIn, capped, onGoFurther }}
+      {...{ onOpen, onAct }}
+      affordable={canAfford(state, id, planned + 1)}
+      pinned={shape.pinned}
+    />
+  ) : null;
 
   return (
     <Dialog
@@ -751,39 +747,23 @@ function OrganelleSheet({
       {(titleId) => (
         <>
           <SheetHead {...{ lang, id, onClose, titleId }} level={showLevel ? level : null} />
-          {shape.roleFirst && <p className="sheet-role">{t(`organelle.${id}.role`)}</p>}
-          {shape.full && (
+          {shape.full ? (
             <TroopPanel
-              state={state}
-              lang={lang}
-              onOrder={onOrder}
+              {...{ state, lang, offer, onOrder, onOpen, onGo }}
               onResearch={() => {
                 onResearch("troops");
               }}
-            />
+            >
+              <SheetWorks {...{ state, id, lang, canUpgrade, onOrder, onGo }} />
+            </TroopPanel>
+          ) : (
+            <>
+              <p className="sheet-role">{t(`organelle.${id}.role`)}</p>
+              {id === "nucleus" && <NucleusPart {...{ state, lang, canUpgrade, onOrder }} />}
+              <SheetWorks {...{ state, id, lang, canUpgrade, onOrder, onGo }} />
+              {offer}
+            </>
           )}
-          {id === "nucleus" && <NucleusPart {...{ state, lang, canUpgrade, onOrder }} />}
-
-          {building && <BuildingNote {...{ state, lang, building, onOrder }} />}
-
-          <SheetQueued {...{ state, id, lang }} />
-          {queueOpen && held && !maxed && (
-            <p className="sheet-note" data-testid="sheet-queue-full">
-              {fillText(t("queue.full"), { n: String(BALANCE.buildQueue.size) })}
-            </p>
-          )}
-          {showLevel && maxed && !building && queuedLevels(state, id).length === 0 && (
-            <TopRankNote state={state} id={id} lang={lang} onGo={onGo} />
-          )}
-          {offers && (
-            <SheetOffer
-              {...{ state, lang, id, level, planned, busy, held, nextIn, capped, onGoFurther }}
-              {...{ onOpen, onAct }}
-              affordable={canAfford(state, id, planned + 1)}
-              pinned={shape.pinned}
-            />
-          )}
-          {!shape.roleFirst && <p className="sheet-role">{t(`organelle.${id}.role`)}</p>}
           <SheetLegend {...{ state, id, lang, shown }} />
         </>
       )}

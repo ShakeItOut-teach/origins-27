@@ -19,6 +19,17 @@ export const heldHooks = {
     };
     return [slots[key], set];
   },
+  useReducer: (reduce: (was: unknown, action: unknown) => unknown, first: unknown) => {
+    const key = slot(() => first);
+    return [
+      slots[key],
+      (action: unknown): void => {
+        slots[key] = reduce(slots[key], action);
+      },
+    ];
+  },
+  useSyncExternalStore: (_: unknown, read: () => unknown) => read(),
+  useEffectEvent: (run: unknown) => run,
   useRef: (first: unknown) => slots[slot(() => ({ current: first }))],
   useEffect: () => undefined,
   useLayoutEffect: () => undefined,

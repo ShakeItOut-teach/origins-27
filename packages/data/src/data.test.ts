@@ -4,6 +4,7 @@ import {
   ALLIANCE_TECH_IDS,
   BANNER_IDS,
   BALANCE,
+  BIRTH_ORGANELLES,
   BalanceSchema,
   FOSSIL_AGES,
   FOSSIL_IDS,
@@ -191,8 +192,7 @@ describe("équilibrage", () => {
   it("les organites du palier 1 ne coûtent pas de briques (elles arrivent au palier 2)", () => {
     for (const id of ORGANELLE_IDS) {
       const o = BALANCE.organelles[id];
-      // Le Noyau est là dès le départ : on ne le construit jamais.
-      if (o.tier < 2 && id !== "nucleus") expect(o.buildCost.bricks).toBe(0);
+      if (o.tier < 2 && !BIRTH_ORGANELLES.includes(id)) expect(o.buildCost.bricks).toBe(0);
     }
   });
 
@@ -311,6 +311,17 @@ describe("gestes comptés", () => {
   it("chaque geste a un nom court, sans doublon", () => {
     expect(new Set(GESTURES).size).toBe(GESTURES.length);
     for (const gesture of GESTURES) expect(gesture).toMatch(/^[a-zA-Z]{1,24}$/);
+    expect(GESTURES).toEqual(
+      expect.arrayContaining([
+        "birthTyped",
+        "birthSlid",
+        "oldTroops",
+        "closedTroops",
+        "birthLast",
+        "birthLotTen",
+        "birthLotHundred",
+      ]),
+    );
   });
 
   it("un compte est un entier d'au moins 1 et d'au plus le plafond", () => {

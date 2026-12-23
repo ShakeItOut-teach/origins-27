@@ -8,6 +8,8 @@ rien n'est inventé. Garde de l'ADR 0146 les données du rapport et G-60, avec l
 décision 6, et change sa décision 1 pour un héros sans effet au combat (décision 3). Change la charte
 (G-05, G-60, les durées, « où vit quoi »).
 
+L'apprivoisement dont parlent ses conséquences est retiré par l'ADR 0170 (23/12/2026).
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

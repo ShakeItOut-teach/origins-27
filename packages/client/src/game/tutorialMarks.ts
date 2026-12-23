@@ -96,7 +96,6 @@ export const TUTORIAL_PLACE_OF: Readonly<Record<TutorialPlace, Place>> = {
   researchCell: { tab: "cell", rubric: "cell" },
   researchTroops: { tab: "cell", rubric: "troops" },
   researchGenes: { tab: "cell", rubric: "genes" },
-  researchCompanion: { tab: "heroes", rubric: "companion" },
 };
 
 /** Est-on à cet endroit ? La cellule, c'est sa lame : une rubrique d'évolution n'en est pas. */

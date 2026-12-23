@@ -202,9 +202,12 @@ export function trainingCost(troop: TroopId, count: number): Readonly<Record<Res
  * Combien de cellules d'une sorte le bouton « Max » fait naître : autant que le permettent
  * 90 % de chaque ressource. Aucun autre plafond : c'est l'entretien qui limite une armée.
  */
-export function maxTrainable(state: PlayerState, troop: TroopId): number {
+export function maxTrainable(
+  state: PlayerState,
+  troop: TroopId,
+  percent: number = BALANCE.training.maxSpendPercent,
+): number {
   const data = BALANCE.troops[troop];
-  const percent = BALANCE.training.maxSpendPercent;
   const prices: readonly (readonly [number, number])[] = [
     [state.resources.sugar, data.cost.sugar],
     [state.resources.bricks, data.cost.bricks],
@@ -225,6 +228,10 @@ export function trainMs(state: PlayerState, troop: TroopId): number {
   return Math.max(1000, Math.floor((base * (100 + modifierPercent(state, "trainTime"))) / 100));
 }
 
+export function birthsMs(state: PlayerState, troop: TroopId, count: number): number {
+  return count * trainMs(state, troop);
+}
+
 /** Parts d'entretien des cellules filles vivantes, à la maison comme en sortie. */
 function upkeepParts(state: PlayerState): number {
   let parts = 0;
@@ -243,15 +250,6 @@ function upkeepParts(state: PlayerState): number {
  */
 export function upkeepRate(state: PlayerState): number {
   const raw = upkeepParts(state) * BALANCE.troopUpkeep.milliPerSecond;
-  return Math.max(0, Math.floor((raw * (100 + modifierPercent(state, "upkeep"))) / 100));
-}
-
-/**
- * Ce que mange une seule cellule fille de cette sorte, en millionièmes de sucre par heure :
- * sa part de l'entretien, réductions comprises (la même règle que `upkeepRate`).
- */
-export function troopUpkeepPerHour(state: PlayerState, troop: TroopId): number {
-  const raw = BALANCE.troops[troop].upkeep * BALANCE.troopUpkeep.milliPerSecond * 3_600_000;
   return Math.max(0, Math.floor((raw * (100 + modifierPercent(state, "upkeep"))) / 100));
 }
 

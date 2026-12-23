@@ -110,12 +110,6 @@
   justify-content: center;
 }
 
-.tournament-unit-glyph {
-  display: inline-block;
-  width: 24px;
-  height: 24px;
-}
-
 /* Une ligne d'APEX : la place, l'APEX en unité (ADR 0116), le nom, les points. */
 .tournament-row.is-apex {
   grid-template-columns: 2.25rem 24px minmax(0, 1fr) auto;

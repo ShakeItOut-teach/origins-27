@@ -64,9 +64,9 @@ describe("le jeu par cinq onglets (ADR 0134) : chaque onglet arrive avec sa méc
     expect(rubricsOf("stories", at(4))).toEqual([]);
   });
 
-  it("les évolutions et les cellules filles restent de la Cellule ; le compagnon de Héros", () => {
+  it("les évolutions et les cellules filles restent de la Cellule ; Héros n'a que les siens et le stock", () => {
     expect(rubricsOf("cell", at(8))).toEqual(["slide", "cell", "troops", "genes"]);
-    expect(rubricsOf("heroes", at(8))).toEqual(["chests", "collection", "companion", "stock"]);
+    expect(rubricsOf("heroes", at(8))).toEqual(["chests", "collection", "stock"]);
   });
 
   it("Plus s'ouvre sur ses portes, puis s'allonge, l'alliance au bout", () => {
@@ -104,7 +104,7 @@ describe("le jeu par cinq onglets (ADR 0134) : chaque onglet arrive avec sa méc
 
   it("rien n'est perdu : chaque rubrique des sept onglets d'avant a sa place", () => {
     const before: readonly Rubric[] = [
-      ...["chart", "events", "calendar", "cell", "troops", "genes", "companion"],
+      ...["chart", "events", "calendar", "cell", "troops", "genes"],
       ...["chests", "stock", "contest", "rivals", "defense", "reports"],
       ...["power", "gazette", "species", "apex", "museum", ...ALLIANCE_PARTS],
     ] as Rubric[];
@@ -171,7 +171,7 @@ describe("la place montrée suit ce qui existe", () => {
   });
 
   it("une rubrique absente laisse place à la première de l'onglet", () => {
-    expect(settlePlace({ tab: "heroes", rubric: "companion" }, at(4))).toEqual({
+    expect(settlePlace({ tab: "heroes", rubric: "stock" }, at(1))).toEqual({
       tab: "heroes",
       rubric: "chests",
     });

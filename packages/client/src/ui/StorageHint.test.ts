@@ -28,6 +28,7 @@ const hint = (state: PlayerState): string =>
 describe("l'aide de la réserve", () => {
   it("la Vacuole peut monter : le bouton mène à sa fiche", () => {
     const state = { ...base, organelles: { ...base.organelles, vacuole: 3 } };
+    expect(hint(state)).toContain("votre Vacuole.");
     expect(hint(state)).toContain("Améliorer la Vacuole");
     expect(hint(state)).toContain('data-testid="storage-hint-open"');
   });

@@ -1,6 +1,7 @@
 /** Naissance d'un joueur, apparence de sa créature, sauvegarde. */
 import {
   ALLIANCE_TECH_IDS,
+  BIRTH_ORGANELLES,
   BANNER_IDS,
   BALANCE,
   COUNTER_IDS,
@@ -9,7 +10,6 @@ import {
   ORGANELLE_IDS,
   QUEST_IDS,
   EVOLUTION_IDS,
-  GENE_FAMILIES,
   RESOURCE_IDS,
   TROOP_IDS,
 } from "@o27/data";
@@ -19,7 +19,7 @@ import { isCount, isRecord, readCounts } from "./save-guards";
 import { readSorties, writeSorties } from "./save-sorties";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
-import { readOrganelles, withoutRetired } from "./save-organelles";
+import { migratedOrganelles, readOrganelles } from "./save-organelles";
 import { PLACE_ID, readReports, writeReports } from "./save-reports";
 import { noChoices } from "./paths";
 import {
@@ -40,7 +40,6 @@ import type {
   Duels,
   Escort,
   HumanIntel,
-  Companion,
   Construction,
   QueuedBuild,
   DailyQuests,
@@ -66,7 +65,7 @@ export function createPlayer(
 ): PlayerState {
   if (now < seasonStart) throw new RangeError("createPlayer : la saison n'a pas commencé");
   return {
-    version: 34,
+    version: 35,
     paths: noChoices(),
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
@@ -79,7 +78,6 @@ export function createPlayer(
     // Aucun coffre, aucun tuto récompensé : ce que relit une sauvegarde qui n'en a pas.
     ...readExtras({}),
     contest: null,
-    companion: null,
     evolutions: fill(EVOLUTION_IDS, 0),
     research: null,
     zone: 0,
@@ -113,8 +111,7 @@ export function createPlayer(
     seasonStart,
     now,
     resources: fill(RESOURCE_IDS, 0),
-    // Le Noyau est là dès le départ : c'est lui qui commande la cellule.
-    organelles: { ...fill(ORGANELLE_IDS, 0), nucleus: 1 },
+    organelles: { ...fill(ORGANELLE_IDS, 0), ...fill(BIRTH_ORGANELLES, 1) },
     construction: null,
     mutations: [],
     mutationOffer: null,
@@ -190,13 +187,6 @@ export function serializeState(state: PlayerState): string {
         .sort()
         .map((id) => [id, state.placeReadyAt[id]]),
     ),
-    companion:
-      state.companion === null
-        ? null
-        : {
-            species: state.companion.species,
-            genes: pick(GENE_FAMILIES, state.companion.genes),
-          },
     evolutions: pick(EVOLUTION_IDS, state.evolutions),
     research:
       state.research === null
@@ -267,14 +257,6 @@ export function serializeState(state: PlayerState): string {
     ...writePaths(state),
     training: writeTraining(state.training),
   });
-}
-
-function readCompanion(value: unknown): Companion | null {
-  if (value === null) return null;
-  if (!isRecord(value) || !isCount(value.species)) {
-    throw new TypeError("sauvegarde invalide : compagnon");
-  }
-  return { species: value.species, genes: readCounts(GENE_FAMILIES, value.genes) };
 }
 
 function readMutations(value: unknown): MutationId[] {
@@ -503,8 +485,8 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     throw new TypeError("sauvegarde invalide : carte");
   }
   const extras = readExtras(raw);
-  return withoutRetired(version, {
-    version: 34,
+  return migratedOrganelles(version, {
+    version: 35,
     ...readPaths(raw),
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance),
@@ -524,7 +506,6 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
       isRecord(raw.contest) && isCount(raw.contest.week) && isCount(raw.contest.base)
         ? { week: raw.contest.week, base: raw.contest.base }
         : null,
-    companion: version < 10 ? null : readCompanion(raw.companion),
     // Avant les évolutions : rien d'exprimé, et trois organites de moins.
     ...readEvolutions(raw, version),
     // Avant l'océan : le joueur est dans les abysses et n'a touché à aucun gisement.

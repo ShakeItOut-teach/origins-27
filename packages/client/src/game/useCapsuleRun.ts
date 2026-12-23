@@ -1,0 +1,117 @@
+import {
+  useEffect,
+  useEffectEvent,
+  useReducer,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { FIRST_STEP, capsuleStep } from "./capsuleSteps";
+import type { CapsuleAction, CapsuleSteps } from "./capsuleSteps";
+import { noteGesture } from "./gestures";
+import { PARTIES, partyLevel } from "./hatchParty";
+import type { Reveal } from "./heroReveal";
+import { rarityOf } from "./heroView";
+import { onReducedMotionChange, reducedMotion } from "./motion";
+import { restMs } from "./revealTiming";
+import { askCue } from "./soundAsk";
+import { revealCue } from "./soundCues";
+import { tokenMs } from "./tokens";
+
+const partyOf = (reveal: Reveal) => partyLevel(reveal, rarityOf(reveal.hero));
+
+export function showMs(reveal: Reveal): number {
+  const level = partyOf(reveal);
+  const party = level === null ? 0 : tokenMs(PARTIES[level].duration);
+  return Math.max(party, restMs(reveal));
+}
+
+export function cueMs(reveal: Reveal): number {
+  return partyOf(reveal) === "mythic" ? tokenMs("--dur-gather") : 0;
+}
+
+export function waitMs(steps: CapsuleSteps, reveal: Reveal, still: boolean): number | null {
+  if (steps.done || steps.moment === "closed") return null;
+  if (steps.moment === "shaking") return still ? 0 : tokenMs("--dur-chest-shake");
+  if (!steps.chain) return null;
+  return (still ? 0 : showMs(reveal)) + tokenMs("--dur-read");
+}
+
+export interface CapsuleRun {
+  readonly steps: CapsuleSteps;
+  readonly calm: boolean;
+  readonly next: () => void;
+  readonly chain: () => void;
+  readonly touch: () => void;
+}
+
+export function useCapsuleRun(reveals: readonly Reveal[]): CapsuleRun {
+  const total = reveals.length;
+  const [steps, act] = useReducer(
+    (current: CapsuleSteps, action: CapsuleAction) => capsuleStep(current, action, total),
+    FIRST_STEP,
+  );
+  const still = useSyncExternalStore(onReducedMotionChange, reducedMotion, () => false);
+  const [calmAt, setCalmAt] = useState(-1);
+  const reveal = reveals[steps.index];
+  const open = steps.moment === "open" && !steps.done;
+  const calm = open && (still || calmAt === steps.index);
+  const rung = useRef(-1);
+  const ring = (): void => {
+    if (!open || reveal === undefined || rung.current === steps.index) return;
+    rung.current = steps.index;
+    askCue(revealCue(reveal));
+  };
+  const onCue = useEffectEvent(ring);
+
+  useEffect(() => {
+    const wait = reveal === undefined ? null : waitMs(steps, reveal, still);
+    if (wait === null) return undefined;
+    const timer = window.setTimeout(act, wait, "tick");
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [steps, reveal, still]);
+
+  useEffect(() => {
+    if (!open || reveal === undefined) return undefined;
+    const cue = window.setTimeout(
+      () => {
+        onCue();
+      },
+      still ? 0 : cueMs(reveal),
+    );
+    const timer = window.setTimeout(setCalmAt, showMs(reveal), steps.index);
+    return () => {
+      window.clearTimeout(cue);
+      window.clearTimeout(timer);
+    };
+  }, [open, reveal, steps.index, still]);
+
+  const cutShort = (): void => {
+    ring();
+    if (open && !calm && reveal !== undefined && partyOf(reveal) !== null)
+      noteGesture("heroPartySkip");
+  };
+  const next = (): void => {
+    cutShort();
+    if (steps.index + 1 < total) noteGesture("heroCapsule");
+    act("next");
+  };
+  const chain = (): void => {
+    cutShort();
+    noteGesture("heroChain");
+    act("chain");
+  };
+  const touch = (): void => {
+    if (!open) {
+      if (steps.moment === "closed") noteGesture("heroCapsule");
+      act("touch");
+    } else if (calm) next();
+    else {
+      cutShort();
+      setCalmAt(steps.index);
+    }
+  };
+  return { steps, calm, next, chain, touch };
+}

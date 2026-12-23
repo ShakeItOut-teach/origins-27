@@ -5,6 +5,9 @@ l'ADR 0104 (les meilleurs ont tout au rang 20, puis l'APEX, vers le jour 22 à 2
 Ses dates du présent et du grand pilleur sont remplacées par l'ADR 0141 (choix du
 propriétaire du 19/12/2026 : « Garde le jour 23 »).
 
+Remplacé en partie par l'ADR 0170 (23/12/2026) : le héros de la décision 3 vient des coffres (ADR
+0135), et le compagnon n'existe plus.
+
 ## Contexte
 
 Le lot 3 (ADR 0104, 0106) est codé. Mesuré par les robots, il laissait les joueurs qui viennent

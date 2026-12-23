@@ -43,7 +43,7 @@ describe("toucher un bâtiment mène à sa page (ADR 0125)", () => {
     // Les pages ont changé d'onglet avec les cinq onglets (ADR 0134), pas de bâtiment.
     expect(page("plasmid")).toEqual({ tab: "cell", rubric: "cell" });
     expect(page("reticulum")).toEqual({ tab: "cell", rubric: "troops" });
-    expect(page("symbiosome")).toEqual({ tab: "heroes", rubric: "companion" });
+    expect(page("symbiosome")).toEqual({ tab: "heroes", rubric: "chests" });
     expect(page("junctions")).toEqual({ tab: "more", rubric: "news" });
     expect(page("wall")).toEqual({ tab: "stories", rubric: "defense" });
     expect(page("receptor")).toEqual({ tab: "map", rubric: "rivals" });
@@ -70,7 +70,14 @@ describe("toucher un bâtiment mène à sa page (ADR 0125)", () => {
     });
     // Sans alliance, les rubriques de l'alliance n'existent pas.
     expect(page("junctions", { tier: 12, inAlliance: false })).toBeNull();
-    for (const id of ORGANELLE_IDS) expect(page(id, { tier: 0, inAlliance: false }), id).toBeNull();
+    for (const id of ORGANELLE_IDS.filter((one) => one !== "symbiosome")) {
+      expect(page(id, { tier: 0, inAlliance: false }), id).toBeNull();
+    }
+  });
+
+  it("le Symbiosome, maison des héros, mène à eux dès le premier palier, à son niveau de naissance", () => {
+    const first = { tier: 0, inAlliance: false };
+    expect(page("symbiosome", first, 1)).toEqual({ tab: "heroes", rubric: "chests" });
   });
 
   it("un bâtiment pas encore bâti ouvre sa fiche, pour qu'on le bâtisse", () => {
@@ -133,5 +140,11 @@ describe("le bandeau d'arrivée (ADR 0125)", () => {
     expect(arrivalVerb(golgi, "golgi")).toBe("action.upgrade");
     const top = player("golgi", maxLevelOf(golgi, "golgi"));
     expect(arrivalVerb(top, "golgi")).toBe("building.arrivalOpen");
+  });
+
+  it("avant le palier du bouton Améliorer, le bandeau du Symbiosome dit seulement « Ouvrir »", () => {
+    const at = (tier: number) => ({ ...createPlayer(7, 0, 1000), tier });
+    expect(arrivalVerb(at(1), "symbiosome")).toBe("building.arrivalOpen");
+    expect(arrivalVerb(at(2), "symbiosome")).toBe("action.upgrade");
   });
 });

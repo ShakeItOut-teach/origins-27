@@ -12,8 +12,6 @@ import { MarchNow } from "./MarchNow";
 import { SheetFrame } from "./SheetFrame";
 import { PartyRows, useParty } from "./PartyPicker";
 import { TargetForecast } from "./TargetForecast";
-import { TameAction } from "./TameAction";
-import type { Tame } from "./TameAction";
 
 interface Props {
   readonly state: PlayerState;
@@ -26,8 +24,6 @@ interface Props {
   readonly note?: string;
   /** Une raison de refuser propre à cette cible (trop haute, par exemple). */
   readonly closed?: string | null;
-  /** Apprivoiser plutôt que chasser, quand c'est possible : le texte du bouton et son ordre. */
-  readonly tame?: Tame;
   /** L'ordre à envoyer pour partir avec ce groupe. */
   readonly order: (party: Readonly<Record<TroopId, number>>) => Order;
   readonly onClose: () => void;
@@ -103,13 +99,6 @@ export function PreySheet(props: Props) {
           >
             {t("action.hunt")}
           </button>
-          {props.tame !== undefined && (
-            <TameAction
-              {...{ state, lang, party, blocked, onOrder }}
-              tame={props.tame}
-              onLeave={onClose}
-            />
-          )}
         </>
       )}
     </SheetFrame>

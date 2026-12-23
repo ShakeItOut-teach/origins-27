@@ -1,0 +1,183 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { revealFor } from "../ui/reveals.fixture";
+import { noteGesture } from "./gestures";
+import type { Reveal } from "./heroReveal";
+import { mountLive } from "./liveHooks.fixture";
+import type { Live } from "./liveHooks.fixture";
+import { onCueAsked } from "./soundAsk";
+import type { Cue } from "./soundCues";
+import { readTokens } from "./tokenSheet.fixture";
+import { cueMs, showMs, useCapsuleRun } from "./useCapsuleRun";
+import type { CapsuleRun } from "./useCapsuleRun";
+
+vi.mock("react", async (original) => {
+  const real = await original<Record<string, unknown>>();
+  return { ...real, ...(await import("./liveHooks.fixture")).liveHooks(real) };
+});
+vi.mock("./gestures", () => ({ noteGesture: vi.fn() }));
+vi.mock("./tokens", () => ({ tokenMs: (name: string) => readTokens().seconds(name) * 1000 }));
+
+const MYTHIC = revealFor("mythic", "new");
+const ESSENCES = revealFor("rare", "cells");
+const STAR = revealFor("rare", "star");
+const SHAKE = readTokens().seconds("--dur-chest-shake") * 1000;
+
+let heard: Cue[] = [];
+let deaf: () => void = () => undefined;
+let held: Live<readonly Reveal[]> | null = null;
+let still = false;
+let tellStill: () => void = () => undefined;
+
+function open(reveals: readonly Reveal[]): {
+  readonly run: () => CapsuleRun;
+  readonly pass: (ms: number) => void;
+  readonly close: () => void;
+} {
+  const live = mountLive(useCapsuleRun as (props: readonly Reveal[]) => unknown, reveals);
+  held = live;
+  const run = () => live.tree() as CapsuleRun;
+  return {
+    run,
+    pass: (ms) => {
+      vi.advanceTimersByTime(ms);
+      run();
+    },
+    close: live.unmount,
+  };
+}
+
+function opened(reveals: readonly Reveal[]) {
+  const scene = open(reveals);
+  scene.run().touch();
+  scene.run();
+  scene.pass(SHAKE);
+  expect(scene.run().steps.moment).toBe("open");
+  return scene;
+}
+
+const gestures = () => vi.mocked(noteGesture).mock.calls.map(([gesture]) => gesture);
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.stubGlobal("window", { setTimeout, clearTimeout });
+  still = false;
+  vi.stubGlobal("matchMedia", () => ({
+    get matches() {
+      return still;
+    },
+    addEventListener: (_: string, tell: (event: { matches: boolean }) => void) => {
+      tellStill = () => {
+        tell({ matches: still });
+      };
+    },
+    removeEventListener: () => undefined,
+  }));
+  vi.mocked(noteGesture).mockClear();
+  heard = [];
+  deaf = onCueAsked((cue) => heard.push(cue));
+});
+afterEach(() => {
+  held?.unmount();
+  held = null;
+  deaf();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe("les minuteries d'une ouverture (ADR 0166)", () => {
+  it("à la suite, les capsules s'ouvrent seules jusqu'au bilan", () => {
+    const { run, pass } = opened([ESSENCES, ESSENCES, STAR]);
+    run().chain();
+    run();
+    const seen = new Set<number>();
+    for (let turn = 0; turn < 200 && !run().steps.done; turn++) {
+      if (run().steps.moment === "open") seen.add(run().steps.index);
+      pass(100);
+    }
+    expect([...seen]).toEqual([1, 2]);
+    expect(run().steps.done).toBe(true);
+  });
+
+  it("la fête finie, la scène se pose seule", () => {
+    const { run, pass } = opened([MYTHIC]);
+    pass(showMs(MYTHIC) - 1);
+    expect(run().calm).toBe(false);
+    pass(1);
+    expect(run().calm).toBe(true);
+  });
+});
+
+describe("le son d'une capsule (G-22, ADR 0166)", () => {
+  it("il part à l'ouverture, à 1,1 s pour un Mythique, et jamais si la scène est fermée avant", () => {
+    opened([ESSENCES]).pass(0);
+    expect(heard).toEqual(["harvest"]);
+    const mythic = opened([MYTHIC]);
+    mythic.pass(cueMs(MYTHIC) - 1);
+    expect(heard).toEqual(["harvest"]);
+    mythic.pass(1);
+    expect(heard).toEqual(["harvest", "win"]);
+    const closed = opened([MYTHIC]);
+    closed.pass(cueMs(MYTHIC) - 1);
+    closed.close();
+    vi.advanceTimersByTime(20_000);
+    expect(heard).toEqual(["harvest", "win"]);
+  });
+
+  it("un Mythique touché en pleine fête sonne aussitôt, une seule fois", () => {
+    const { run, pass } = opened([MYTHIC]);
+    pass(200);
+    run().touch();
+    run();
+    expect(heard).toEqual(["win"]);
+    pass(20_000);
+    expect(heard).toEqual(["win"]);
+  });
+
+  it("enchaîné avant 1,1 s, il a sonné une fois", () => {
+    for (const how of ["next", "chain"] as const) {
+      heard = [];
+      const { run, pass, close } = opened([MYTHIC, ESSENCES]);
+      pass(200);
+      run()[how]();
+      run();
+      expect(heard).toEqual(["win"]);
+      pass(SHAKE);
+      pass(0);
+      expect(heard).toEqual(["win", "harvest"]);
+      close();
+    }
+  });
+
+  it("laissé à lui-même, il ne sonne qu'une fois jusqu'à la fin de la fête", () => {
+    const { pass } = opened([MYTHIC]);
+    for (let turn = 0; turn < 100; turn++) pass(100);
+    expect(heard).toEqual(["win"]);
+  });
+
+  it("changer « réduire les animations » sur une capsule ouverte ne rejoue pas son son", () => {
+    const { run, pass } = opened([ESSENCES]);
+    pass(0);
+    still = true;
+    tellStill();
+    expect(run().calm).toBe(true);
+    pass(20_000);
+    expect(heard).toEqual(["harvest"]);
+  });
+});
+
+describe("une fête passée se compte, où que le joueur touche (C-17)", () => {
+  it.each(["next", "chain"] as const)(
+    "enchaîner en pleine fête compte la fête passée ; une fois calme, non : %s",
+    (how) => {
+      const cut = opened([MYTHIC, MYTHIC, ESSENCES]);
+      cut.run()[how]();
+      expect(gestures().filter((one) => one === "heroPartySkip")).toHaveLength(1);
+      cut.close();
+      vi.mocked(noteGesture).mockClear();
+      const seen = opened([MYTHIC, MYTHIC, ESSENCES]);
+      seen.pass(showMs(MYTHIC));
+      seen.run()[how]();
+      expect(gestures()).not.toContain("heroPartySkip");
+    },
+  );
+});

@@ -6,6 +6,8 @@ Le jeu apprend en faisant jouer, pas en faisant lire. Un tuto par mécanique : u
 d'objectif, le jeu montre le geste, deux phrases « À savoir » à la fin. Rien ne bloque, tout se
 passe. L’aide (la bouée en haut de l’écran, « ? » avant l’ADR 0089) rassemble les questions fréquentes et tous les tutos, à rejouer.
 
+Le tuto « Le compagnon » n'existe plus depuis l'ADR 0170 (23/12/2026).
+
 ## 1. Ce qu'on remplace (mesuré le 06/12/2026 sur `main` 553c0d5)
 
 | Ce qui s'ouvre                                    | Quand                              | Texte                    |

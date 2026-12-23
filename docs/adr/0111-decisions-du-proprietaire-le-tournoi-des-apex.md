@@ -4,6 +4,9 @@ Date : 2026-12-15 · État : décisions du propriétaire du 15/12/2026. Elles co
 (les APEX de fin de saison) et l'ADR 0108 (12A : le grand pilleur APEX vers le jour 25, le joueur
 présent au jour 27). Le lot du plan est BP-05.
 
+Remplacé en partie par l'ADR 0170 (23/12/2026) : le héros du tournoi est celui du joueur, venu des
+coffres ; le compagnon n'existe plus.
+
 ## Contexte
 
 Le cahier du 14/12/2026 cite le propriétaire, mot pour mot :

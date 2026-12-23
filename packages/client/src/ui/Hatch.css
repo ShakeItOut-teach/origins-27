@@ -1,0 +1,283 @@
+.capsule-scene {
+  --card: min(62vw, 236px, 40vh - 46px);
+  --card-height: calc(var(--card) * 1.42);
+  --shell: min(72vw, 270px, 38vh);
+  --shell-height: calc(var(--shell) * 0.935);
+  --sunk: 0.62;
+
+  display: grid;
+  gap: var(--space-3);
+  align-content: center;
+  justify-items: center;
+  min-height: 0;
+}
+
+.hatch-party {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hatch {
+  position: relative;
+  width: 100%;
+  height: calc(var(--card-height) + var(--shell) * 0.38);
+  pointer-events: none;
+}
+
+.capsule-egg,
+.capsule-lip {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - var(--shell) / 2);
+  width: var(--shell);
+  height: var(--shell-height);
+  transform: translateY(calc((var(--shell-height) - var(--card-height) - var(--shell) * 0.38) / 2));
+  transform-origin: 50% 100%;
+}
+
+.capsule-egg {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.capsule-egg:disabled {
+  cursor: default;
+  pointer-events: none;
+}
+
+.capsule-scene.is-closed .capsule-egg {
+  animation: capsule-arrive var(--dur-appear) var(--ease-enter);
+}
+
+.capsule-shell,
+.capsule-shell img,
+.capsule-lip img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.capsule-scene.is-shaking .capsule-shell {
+  animation: chest-shake var(--dur-chest-shake) var(--ease-steady);
+}
+
+.capsule-scene.is-open .capsule-egg,
+.capsule-scene.is-open .capsule-lip {
+  transform: scale(var(--sunk));
+}
+
+.capsule-scene.is-open:not(.is-calm) .capsule-egg,
+.capsule-scene.is-open:not(.is-calm) .capsule-lip {
+  animation: capsule-sink var(--dur-appear) var(--ease-natural);
+}
+
+.capsule-mouth {
+  position: absolute;
+  bottom: calc(var(--shell-height) * var(--sunk) * 0.48);
+  left: 50%;
+}
+
+.capsule-lip {
+  z-index: var(--layer-hatch-front);
+  clip-path: polygon(
+    0 100%,
+    0 66%,
+    31% 63%,
+    37% 61%,
+    43% 60%,
+    50% 59%,
+    55% 55%,
+    61% 50%,
+    65% 44%,
+    69% 36%,
+    76% 38%,
+    100% 40%,
+    100% 100%
+  );
+}
+
+.hatch-rise {
+  position: absolute;
+  inset: 0 0 calc(var(--shell-height) * 0.3);
+  z-index: var(--layer-hatch-card);
+  clip-path: inset(-100vh -100vw 0);
+}
+
+.hatch-slot {
+  width: var(--card);
+  height: var(--card-height);
+  margin: 0 auto;
+}
+
+.hatch-loot {
+  position: relative;
+  z-index: var(--layer-hatch-front);
+  display: flex;
+  gap: var(--space-2);
+  justify-content: center;
+  min-height: calc(var(--space-6) + var(--space-1));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.hatch-loot li {
+  animation: loot-out var(--dur-chest) var(--ease-natural) calc(var(--dur-press) * var(--loot-lag))
+    both;
+}
+
+.reveal-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: card-out var(--dur-chest) var(--ease-enter) both;
+}
+
+.party-legendary .reveal-card,
+.party-epic .reveal-card {
+  animation-name: card-out-grand;
+  animation-duration: var(--dur-hatch-grand);
+}
+
+.party-mythic .reveal-card {
+  animation: card-out-grand var(--dur-hatch-grand) var(--ease-enter) var(--dur-gather) both;
+}
+
+.party-mythic:not(.is-calm) :is(.capsule-shell, .capsule-lip) img {
+  animation: chest-shake var(--dur-chest-shake) var(--ease-steady) 2;
+}
+
+.reveal-card-front,
+.reveal-card-back {
+  position: absolute;
+  inset: 0;
+  padding: var(--space-1);
+  border-radius: var(--radius);
+  background: var(--rarity);
+  backface-visibility: hidden;
+}
+
+.reveal-card-front {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  align-items: center;
+  text-align: center;
+}
+
+.reveal-card-front::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-1);
+  border-radius: calc(var(--radius) - var(--space-1));
+  background: var(--panel);
+}
+
+.reveal-card-front > * {
+  position: relative;
+}
+
+.reveal-card .hero-frame {
+  width: 100%;
+  padding: 0;
+  background: none;
+}
+
+.reveal-card strong {
+  font-size: var(--font-size-5);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.reveal-word {
+  align-self: end;
+  width: 100%;
+  padding: var(--space-2);
+  border-radius: 0 0 calc(var(--radius) - var(--space-1)) calc(var(--radius) - var(--space-1));
+  color: var(--text-soft);
+  font-size: var(--font-size-3);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.is-unlocked .reveal-word {
+  background: var(--rarity);
+  color: var(--on-light);
+}
+
+.reveal-card-back {
+  transform: rotateY(180deg);
+}
+
+.reveal-card-back::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-1);
+  border-radius: calc(var(--radius) - var(--space-1));
+  background: var(--panel) url("/heros/capsule-oeufs.webp") center / 62% no-repeat;
+}
+
+.capsule-scene.is-calm,
+.capsule-scene.is-calm *,
+.capsule-scene.is-calm *::before {
+  animation: none;
+}
+
+@keyframes capsule-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes capsule-sink {
+  from {
+    transform: translateY(
+      calc((var(--shell-height) - var(--card-height) - var(--shell) * 0.38) / 2)
+    );
+  }
+}
+
+@keyframes card-out {
+  from {
+    transform: perspective(900px) translateY(104%) rotateY(-90deg);
+  }
+
+  45% {
+    transform: perspective(900px) translateY(0) rotateY(-90deg);
+  }
+}
+
+@keyframes card-out-grand {
+  from {
+    transform: perspective(900px) translateY(104%) rotateY(-270deg);
+  }
+
+  40% {
+    transform: perspective(900px) translateY(0) rotateY(-262deg);
+  }
+
+  62% {
+    transform: perspective(900px) translateY(0) rotateY(-180deg);
+  }
+}
+
+@keyframes loot-out {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--loot-from) * 60px), calc(var(--shell-height) * -0.45));
+  }
+
+  35% {
+    opacity: 1;
+    transform: translate(calc(var(--loot-from) * 20px), calc(var(--shell-height) * -0.7));
+  }
+}

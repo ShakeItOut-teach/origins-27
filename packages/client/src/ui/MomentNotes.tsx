@@ -12,7 +12,6 @@ import { strikeNoteKey } from "../game/eventNames";
 import { fillText, formatSigned, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ApexNote } from "./ApexNote";
-import { companionName } from "./CompanionPanel";
 import { DoneNote } from "./DoneNote";
 import { ResourceIcon } from "./icons";
 import { LossNote } from "./LossNote";
@@ -37,7 +36,6 @@ export interface Moments {
     readonly proteins: number;
     readonly troopsLost: number;
   } | null;
-  readonly tamed: boolean;
   /** Résultat de la dernière chasse rentrée. */
   readonly huntNote: {
     readonly won: boolean;
@@ -60,8 +58,7 @@ export function MomentNotes({
   readonly close: { readonly [K in keyof Moments]: () => void };
 }) {
   const t = (key: TextKey): string => translate(lang, key);
-  const { doneNote, starved, contestRank, landed, enlisted, beastNote, tamed, huntNote, loss } =
-    moments;
+  const { doneNote, starved, contestRank, landed, enlisted, beastNote, huntNote, loss } = moments;
   return (
     <div className="notes" role="status" aria-atomic="false" data-testid="moment-notes">
       {doneNote !== null && <DoneNote note={doneNote} lang={lang} onClose={close.doneNote} />}
@@ -113,14 +110,6 @@ export function MomentNotes({
               </span>
             </span>
           )}
-        </MomentNote>
-      )}
-      {tamed && state.companion !== null && (
-        <MomentNote
-          {...{ lang, testId: "companion-note", good: true, title: t("companion.tamed") }}
-          onClose={close.tamed}
-        >
-          <span>{companionName(lang, state.companion)}</span>
         </MomentNote>
       )}
       {huntNote !== null && (

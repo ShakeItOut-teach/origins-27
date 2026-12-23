@@ -5,7 +5,7 @@ import { readApexArmy } from "./tournament-army";
 import { ARMY } from "./tournament.fixture";
 
 describe("ce qui est entré au tournoi", () => {
-  it("la lignée, les cellules filles par sorte, et le compagnon avec sa forme", () => {
+  it("la lignée, les cellules filles par sorte, et le héros", () => {
     const army = readApexArmy(ARMY);
     expect(army?.lineage).toBe("ankylosaur");
     expect(army?.cells.map((cell) => cell.troop)).toEqual([
@@ -15,17 +15,20 @@ describe("ce qui est entré au tournoi", () => {
       "rotifer",
     ]);
     expect(army?.cells[0]).toEqual({ troop: "hunter", rank: 1, count: 1_200 });
-    expect(army?.companion).toEqual({
-      form: { stage: 2, family: "predation", second: null, pure: false },
-    });
+    expect(army?.hero).toEqual({ id: "heros-megalodon" });
   });
 
-  it("sans compagnon, ou un compagnon d'une entrée ancienne, sans forme", () => {
-    expect(readApexArmy({ ...ARMY, companion: null })?.companion).toBeNull();
-    expect(readApexArmy({ ...ARMY, companion: { form: null } })?.companion).toEqual({
-      form: null,
-    });
+  it("sans héros, ou un héros d'une entrée ancienne, sans nom", () => {
+    expect(readApexArmy({ ...ARMY, hero: null })?.hero).toBeNull();
+    expect(readApexArmy({ ...ARMY, hero: { id: null } })?.hero).toEqual({ id: null });
     expect(readApexArmy({ ...ARMY, cells: [] })?.cells).toEqual([]);
+  });
+
+  it("la réponse d'un serveur d'avant, qui parle encore d'un compagnon, se lit (C-16)", () => {
+    const { lineage, cells } = ARMY;
+    const former = { lineage, cells, companion: { form: null } };
+    expect(readApexArmy(former)?.hero).toEqual({ id: null });
+    expect(readApexArmy({ ...former, companion: null })?.hero).toBeNull();
   });
 
   it("une valeur abîmée rend tout illisible : rien n'est dessiné à moitié", () => {
@@ -39,10 +42,9 @@ describe("ce qui est entré au tournoi", () => {
       { ...ARMY, cells: [{ ...first, count: 0 }] },
       { ...ARMY, cells: [{ ...first, count: -3 }] },
       { ...ARMY, cells: [{ ...first, rank: 0 }] },
-      { ...ARMY, companion: "oui" },
-      { ...ARMY, companion: { form: { stage: 3, family: null, second: null, pure: false } } },
-      { ...ARMY, companion: { form: { stage: 1, family: "magie", second: null, pure: false } } },
-      { ...ARMY, companion: { form: { stage: 2, family: "predation", second: null } } },
+      { ...ARMY, hero: "oui" },
+      { ...ARMY, hero: { id: "licorne" } },
+      { ...ARMY, hero: {} },
     ];
     for (const value of broken) expect(readApexArmy(value)).toBeNull();
   });

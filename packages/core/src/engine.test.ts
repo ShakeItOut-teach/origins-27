@@ -1,4 +1,11 @@
-import { BALANCE, MAX_RELEASED_TIER, MUTATION_IDS, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
+import {
+  BALANCE,
+  BIRTH_ORGANELLES,
+  MAX_RELEASED_TIER,
+  MUTATION_IDS,
+  ORGANELLE_IDS,
+  RESOURCE_IDS,
+} from "@o27/data";
 import type { Order } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -96,12 +103,12 @@ function atTier2(seed = 7): PlayerState {
 }
 
 describe("palier 0 : une cellule, un geste", () => {
-  it("un nouveau joueur n'a rien d'autre qu'une cellule vide, et son Noyau", () => {
+  it("un nouveau joueur n'a rien d'autre qu'une cellule vide, son Noyau et la maison des héros", () => {
     const state = fresh();
     expect(state.tier).toBe(0);
     expect(state.resources).toEqual({ sugar: 0, bricks: 0, proteins: 0 });
-    expect(state.organelles.nucleus).toBe(1);
-    expect(ORGANELLE_IDS.every((id) => id === "nucleus" || state.organelles[id] === 0)).toBe(true);
+    expect(ORGANELLE_IDS.filter((id) => state.organelles[id] > 0)).toEqual(BIRTH_ORGANELLES);
+    expect(BIRTH_ORGANELLES.every((id) => state.organelles[id] === 1)).toBe(true);
   });
 
   it("seul l'ordre de récolte est accepté", () => {
@@ -424,7 +431,7 @@ describe("garanties du moteur", () => {
 
   it("refuse une sauvegarde abîmée", () => {
     const good = serializeState(atTier2());
-    expect(() => deserializeState(good.replace('"version":34', '"version":99'))).toThrow(TypeError);
+    expect(() => deserializeState(good.replace('"version":35', '"version":99'))).toThrow(TypeError);
     expect(() => deserializeState(good.replace('"sugar":', '"sucre":'))).toThrow(TypeError);
     expect(() => deserializeState("[]")).toThrow(TypeError);
   });

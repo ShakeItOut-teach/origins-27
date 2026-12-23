@@ -7,10 +7,11 @@ import {
   FAQ_IDS,
   GESTURES,
   SORTIE_GESTURES,
+  RETIRED_TUTORIALS,
   TUTORIAL_IDS,
   TUTORIAL_TIMING_GESTURES,
 } from "@o27/data";
-import type { Gesture, SortieGesture, TextKey, TutorialId } from "@o27/data";
+import type { Gesture, SortieGesture, TextKey, RetiredTutorial, TutorialId } from "@o27/data";
 import { num, rows, text } from "./read";
 import { gestureName } from "./tabs";
 
@@ -51,7 +52,7 @@ export function gestureLabel(gesture: string): TextKey | null {
 
 /** Un tuto sur 30 jours : combien de fois commencé, fini, passé. */
 export interface TutorialTotal {
-  readonly id: TutorialId;
+  readonly id: TutorialId | RetiredTutorial;
   readonly label: TextKey;
   readonly started: number;
   readonly done: number;
@@ -71,7 +72,7 @@ export interface GestureStats {
 
 /** Les tutos comptés, dans l'ordre de la table ; un tuto jamais commencé n'est pas montré. */
 export function tutorialTotals(counts: ReadonlyMap<string, number>): TutorialTotal[] {
-  return TUTORIAL_IDS.flatMap((id) => {
+  return [...TUTORIAL_IDS, ...RETIRED_TUTORIALS].flatMap((id) => {
     const started = counts.get(`tutoGo${id}`) ?? 0;
     const done = counts.get(`tutoOk${id}`) ?? 0;
     const skipped = counts.get(`tutoNo${id}`) ?? 0;

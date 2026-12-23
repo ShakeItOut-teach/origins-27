@@ -45,8 +45,7 @@ export const OrganelleEffectSchema = z.discriminatedUnion("kind", [
     kind: z.literal("genome"),
     mutationCostPercentPerLevel: z.number().int().min(-20).max(-1),
   }),
-  /** Loge le compagnon ; chaque niveau au-delà du premier ajoute ce pourcentage d’attaque. */
-  z.strictObject({ kind: z.literal("companion"), attackPercentPerLevel: positiveInt }),
+  z.strictObject({ kind: z.literal("heroHouse"), attackPercentPerLevel: positiveInt }),
   /**
    * Ouvre l’alliance ; chaque niveau au-delà du premier ajoute des dons par jour, et ce
    * pourcentage à l’aide reçue sur un chantier.

@@ -1,24 +1,9 @@
 import type { PlayerState } from "@o27/core";
 import type { HeroId, TextKey } from "@o27/data";
 import { useMemo } from "react";
-import {
-  cellsFact,
-  collectionFact,
-  countOf,
-  heroLegend,
-  levelFact,
-  slotFact,
-} from "../game/heroFacts";
-import type { Fact } from "../game/facts";
-import {
-  cellsProgress,
-  collectionCount,
-  collectionShelves,
-  heroName,
-  rarityName,
-  slotOf,
-} from "../game/heroView";
-import { fillText, translate } from "../game/text";
+import { cardFacts, collectionFact, collectionLegend } from "../game/heroFacts";
+import { collectionCount, collectionShelves, heroName, rarityName } from "../game/heroView";
+import { countOf, fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { HeroMedal } from "./HeroPlate";
@@ -34,21 +19,6 @@ interface Props {
   readonly onBack: () => void;
 }
 
-/**
- * Ce que montre une carte : la place qu'il tient, son niveau, ses cellules réunies (un héros pas
- * trouvé : ses cellules seulement, sa silhouette dit le reste).
- */
-function cardFacts(state: PlayerState, lang: Lang, hero: HeroId): Fact[] {
-  const owned = state.heroes.owned[hero];
-  const slot = slotOf(state.heroes, hero);
-  const cells = cellsProgress(state.heroes, hero);
-  return [
-    ...(slot === null ? [] : [slotFact(lang, slot)]),
-    ...(owned === undefined ? [] : [levelFact(lang, owned.level)]),
-    ...(owned === undefined || cells.n > 0 ? [cellsFact(lang, cells.n, cells.of)] : []),
-  ];
-}
-
 /** Une carte de la collection : le héros trouvé, ou sa silhouette et ses cellules réunies. */
 function Card({
   state,
@@ -57,7 +27,7 @@ function Card({
   hero,
 }: Omit<Props, "onBack"> & { readonly hero: HeroId }) {
   const unknown = state.heroes.owned[hero] === undefined;
-  const facts = cardFacts(state, lang, hero);
+  const facts = cardFacts(lang, state, hero);
   return (
     <li>
       <button
@@ -94,18 +64,7 @@ export function HeroCollection(props: Props) {
   const count = collectionCount(state.heroes);
   const legend = useLegend("legendCollection");
   const shown = legend.open;
-  const entries = useMemo(
-    () =>
-      shown
-        ? heroLegend(lang, [
-            collectionFact(lang, count.found, count.all),
-            ...collectionShelves(state.heroes).flatMap((shelf) =>
-              shelf.heroes.flatMap((hero) => cardFacts(state, lang, hero)),
-            ),
-          ])
-        : [],
-    [shown, lang, state, count.found, count.all],
-  );
+  const entries = useMemo(() => (shown ? collectionLegend(lang, state) : []), [shown, lang, state]);
   return (
     <section className="hero-collection" data-testid="hero-collection">
       <div className="heroes-top">

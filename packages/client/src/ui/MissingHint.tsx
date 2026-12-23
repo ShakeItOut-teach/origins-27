@@ -1,7 +1,7 @@
-import { MICRO, capacity, upkeepRate } from "@o27/core";
+import { MICRO, capacity } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { ResourceId, TextKey } from "@o27/data";
-import { producerToBuild, shortfalls } from "../game/missing";
+import { lackPath, shortfalls } from "../game/missing";
 import type { Shortfall } from "../game/missing";
 import { formatAmount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -23,13 +23,9 @@ function reason(state: PlayerState, lack: Shortfall, t: (key: TextKey) => string
   if (lack.waitMs !== null) return null;
   // Un prix plus grand que la réserve : la ligne de la Vacuole le dit déjà, avec son bouton.
   if (lack.missing + state.resources[lack.resource] > capacity(state, lack.resource)) return null;
-  if (lack.resource === "proteins") return t("missing.hunt");
-  if (lack.resource === "sugar" && upkeepRate(state) > 0) return t("missing.eaten");
-  const producer = producerToBuild(state, lack.resource);
-  if (producer !== null) {
-    return t("missing.build").replace("{o}", t(`organelle.${producer}.name`));
-  }
-  return t("missing.idle");
+  const path = lackPath(state, lack);
+  if (path.kind !== "build") return t(`missing.${path.kind}`);
+  return t("missing.build").replace("{o}", t(`organelle.${path.organelle}.name`));
 }
 
 /**

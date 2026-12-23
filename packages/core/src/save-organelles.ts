@@ -1,17 +1,10 @@
-/**
- * Les bâtiments dans la sauvegarde (sortis de player.ts, au-dessus du plafond de lignes). La
- * version 24 de l'état ajoute le Plasmide, le Réticulum, le Symbiosome et les Jonctions
- * (ADR 0104) : une partie plus ancienne les reçoit au niveau 1 si elle a déjà atteint leur
- * palier, pour ne rien retirer à une partie en cours (compagnon, alliance, évolutions), et au
- * niveau 0 sinon. Une forme inattendue est refusée (règle B-20). La version 28 efface l'Emballeur et
- * l'Estomac, retirés du jeu (ADR 0136, `withoutRetired`).
- */
 import { BALANCE, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
 import type { OrganelleId, ResourceId } from "@o27/data";
 import { contestTheme } from "./contest";
 import { playerScore } from "./power";
 import { levelCost, levelDuration, topLevel } from "./stats";
 import type { Construction, PlayerState } from "./types";
+import { seasonEndsAt } from "./unlock";
 
 /** Un prix payé, en millionièmes : le sucre et les briques d'un chantier. */
 interface Price {
@@ -28,6 +21,8 @@ export const LATER_BUILDINGS: readonly OrganelleId[] = [
 ];
 
 const FIRST_VERSION_WITH_BUILDINGS = 24;
+
+const FORMER_HOUSE_TIER = 8;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -49,7 +44,9 @@ function absentBefore(version: number): readonly OrganelleId[] {
 
 /** Ce qu'une partie d'avant la version 24 reçoit d'un bâtiment nouveau, d'après son palier. */
 export function migratedLevel(organelle: OrganelleId, tier: number): number {
-  return tier >= BALANCE.organelles[organelle].tier ? 1 : 0;
+  const opensAt =
+    organelle === "symbiosome" ? FORMER_HOUSE_TIER : BALANCE.organelles[organelle].tier;
+  return tier >= opensAt ? 1 : 0;
 }
 
 function readLevels(
@@ -103,6 +100,8 @@ export function readPresenceOrganelles(
 /** La première version de l'état sans l'Emballeur ni l'Estomac (ADR 0136). */
 const FIRST_VERSION_WITHOUT_RETIRED = 28;
 
+const FIRST_VERSION_WITH_HOUSE = 35;
+
 function isRetired(id: string): boolean {
   return RETIRED_ORGANELLES.some((retired) => retired === id);
 }
@@ -133,11 +132,22 @@ function constructionPaid(state: PlayerState, construction: Construction): Price
   return levelCost(state, construction.organelle, level);
 }
 
-/** Ce qui est rendu : la file et le chantier visant un organite retiré. */
-function refund(state: PlayerState): Price {
-  const paid = state.buildQueue.filter((entry) => isRetired(entry.organelle)).map((e) => e.paid);
+interface Works {
+  readonly organelle: string;
+  readonly toLevel: number;
+}
+
+interface Change {
+  readonly dropped: (works: Works) => boolean;
+  readonly levels: (
+    levels: Readonly<Record<OrganelleId, number>>,
+  ) => Readonly<Record<OrganelleId, number>>;
+}
+
+function refund(state: PlayerState, dropped: Change["dropped"]): Price {
+  const paid = state.buildQueue.filter(dropped).map((entry) => entry.paid);
   const current = state.construction;
-  if (current !== null && isRetired(current.organelle)) paid.push(constructionPaid(state, current));
+  if (current !== null && dropped(current)) paid.push(constructionPaid(state, current));
   return {
     sugar: paid.reduce((sum, entry) => sum + entry.sugar, 0),
     bricks: paid.reduce((sum, entry) => sum + entry.bricks, 0),
@@ -194,25 +204,49 @@ function keptContest(before: PlayerState, after: PlayerState): PlayerState["cont
  */
 export function withoutRetired(version: number, state: PlayerState): PlayerState {
   if (version >= FIRST_VERSION_WITHOUT_RETIRED) return state;
-  const back = refund(state);
+  return changed(state, {
+    dropped: (works) => isRetired(works.organelle),
+    levels: withoutRetiredLevels,
+  });
+}
+
+function withHeroHouse(version: number, state: PlayerState): PlayerState {
+  const closed = state.now >= seasonEndsAt(state);
+  if (version >= FIRST_VERSION_WITH_HOUSE || closed || state.organelles.symbiosome >= 1) {
+    return state;
+  }
+  return changed(state, {
+    dropped: (works) => works.organelle === "symbiosome" && works.toLevel <= 1,
+    levels: (levels) => ({ ...levels, symbiosome: Math.max(1, levels.symbiosome) }),
+  });
+}
+
+export function migratedOrganelles(version: number, state: PlayerState): PlayerState {
+  return withHeroHouse(version, withoutRetired(version, state));
+}
+
+function changed(state: PlayerState, { dropped, levels }: Change): PlayerState {
+  const back = refund(state, dropped);
   const current = state.construction;
   const undo = state.undo;
   const cleared: PlayerState = {
     ...state,
-    organelles: withoutRetiredLevels(state.organelles),
+    organelles: levels(state.organelles),
     presence:
       state.presence === null
         ? null
         : {
             ...state.presence,
             resources: withRefund(state.presence.resources, back),
-            organelles: withoutRetiredLevels(state.presence.organelles),
+            organelles: levels(state.presence.organelles),
           },
     resources: withRefund(state.resources, back),
-    construction: current !== null && isRetired(current.organelle) ? null : current,
-    buildQueue: state.buildQueue.filter((entry) => !isRetired(entry.organelle)),
-    // Le prix noté pour un chantier retiré vient d'être rendu : plus rien à annuler.
-    undo: undo?.target === "construction" && isRetired(undo.what) ? null : undo,
+    construction: current !== null && dropped(current) ? null : current,
+    buildQueue: state.buildQueue.filter((entry) => !dropped(entry)),
+    undo:
+      undo?.target === "construction" && dropped({ organelle: undo.what, toLevel: undo.level })
+        ? null
+        : undo,
   };
   return startQueued({ ...cleared, contest: keptContest(state, cleared) });
 }

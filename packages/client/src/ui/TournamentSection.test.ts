@@ -60,36 +60,37 @@ describe("le tournoi du monde, compté", () => {
     expect(html).not.toMatch(/<img(?![^>]*alt="")/);
   });
 
-  it("ce qui est entré au tournoi, figé : l'APEX en unité, le compagnon, les cellules filles réduites", () => {
+  it("ce qui est entré au tournoi, figé : l'APEX en unité, le héros, les cellules filles réduites", () => {
     const html = world(COUNTED_PAYLOAD);
     const block = html.slice(html.indexOf('data-testid="tournament-army"'));
     const text = words(block.slice(0, block.indexOf("</section>")));
     expect(text).toContain("Ce qui est entré au tournoi");
     expect(text).toContain("Tel que c’était à la fermeture.");
     expect(text).toContain("Ankylosaure APEX");
-    expect(text).toContain("Votre compagnon Forme : traqueur");
+    expect(text).toContain("Mégalodon Votre héros");
     expect(text).toContain(`${translate("fr", "troop.hunter.name")} ${formatCount(1_200, "fr")}`);
     expect(text).toContain(`${translate("fr", "troop.rotifer.name")} 120`);
     // ADR 0116 : à côté d'un APEX, les cellules filles deux fois plus petites ; lui, en unité.
     expect(block).toContain('data-apex-unit="ankylosaur"');
     expect(block.match(/troop-glyph is-24 is-still [^"]*is-small/g)).toHaveLength(4);
-    expect(block).toContain('data-glyph="rubric-companion"');
+    expect(block).toContain('data-testid="tournament-army-hero"');
+    expect(block).toMatch(/hero-medal[\s\S]*heros-megalodon/);
   });
 
-  it("sans compagnon, sa ligne n'existe pas ; sans forme gardée, il n'a pas de légende", () => {
+  it("sans héros, sa ligne n'existe pas ; une entrée ancienne ne dit pas son nom", () => {
     const tournament = COUNTED_PAYLOAD.tournament;
     const alone = world({
       status: "done",
-      tournament: { ...tournament, army: { ...tournament.army, companion: null } },
+      tournament: { ...tournament, army: { ...tournament.army, hero: null } },
     });
     expect(alone).toContain('data-testid="tournament-army"');
-    expect(alone).not.toContain("Votre compagnon");
+    expect(alone).not.toContain("Votre héros");
     const old = world({
       status: "done",
-      tournament: { ...tournament, army: { ...tournament.army, companion: { form: null } } },
+      tournament: { ...tournament, army: { ...tournament.army, hero: { id: null } } },
     });
-    expect(words(old)).toContain("Votre compagnon");
-    expect(words(old)).not.toContain("Forme");
+    expect(words(old)).toContain("Votre héros");
+    expect(words(old)).not.toContain("Mégalodon");
   });
 
   it("un joueur qui n'est pas APEX voit le tournoi, sans rencontre à lui", () => {

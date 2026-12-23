@@ -3,7 +3,8 @@ import { MUTATION_IDS, TOURNAMENT } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { partyOf } from "./hunt";
 import { cellPower } from "./power";
-import { apexUnit, tournamentEntry } from "./tournament-entry";
+import { tournamentEntry } from "./tournament-entry";
+import { apexUnit } from "./tournament-units";
 import { apexLineage } from "./apex";
 import { apexPlayer } from "./tournament.fixture";
 import type { PlayerState } from "./types";
@@ -103,10 +104,8 @@ describe("l'entrée d'un APEX dans le tournoi", () => {
     };
     const kept = tournamentEntry(home);
     expect(kept?.lossesPercent).toBeLessThan(tournamentEntry(born)?.lossesPercent ?? 0);
-    expect(tournamentEntry(out)).toEqual({
-      ...kept,
-      troops: partyOf({ hunter: 200, guardian: 30, toxic: 10 }),
-    });
+    const back = { ...home, troops: partyOf({ hunter: 200, guardian: 30, toxic: 10 }) };
+    expect(tournamentEntry(out)).toEqual(tournamentEntry(back));
   });
 
   it("ne touche pas à la partie, et deux appels donnent la même entrée", () => {

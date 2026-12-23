@@ -47,6 +47,22 @@ describe("les gestes sur l'écran du gardien", () => {
     ]);
   });
 
+  it("les relevés du compagnon retiré se lisent encore (ADR 0170, C-17)", () => {
+    const stats = readGestures([
+      { geste: "rubCompanion", nombre: 3 },
+      { geste: "tutoGoCompanion", nombre: 2 },
+      { geste: "tutoOkCompanion", nombre: 1 },
+      { geste: "foldHelpCompanion", nombre: 4 },
+    ]);
+    expect(stats?.rubrics).toEqual([{ gesture: "rubCompanion", count: 3, label: "rub.companion" }]);
+    expect(stats?.tutorials).toEqual([
+      { id: "Companion", label: "tuto.Companion.title", started: 2, done: 1, skipped: 0 },
+    ]);
+    expect(stats?.others).toEqual([
+      { gesture: "foldHelpCompanion", count: 4, label: "gesture.foldHelpCompanion" },
+    ]);
+  });
+
   it("ne montre rien quand le serveur n'a rien donné", () => {
     expect(readGestures(null)).toBeNull();
     expect(readGestures([])).toEqual({
