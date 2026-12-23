@@ -48,15 +48,27 @@ Le propriétaire n'a pas donné ces détails ; ils sont la lecture de Claude.
 - **Les chiffres viennent de `BALANCE.mutations`** (B-24), avec les icônes déjà posées sur les
   effets des évolutions (`STAT_ICONS`, G-04). Les phrases qui écrivaient « un quart » le perdent :
   celle de la Voracité disait un quart quand le jeu donne 35 %.
-- **Une ligne fermée ne montre pas ses chiffres dans la grille** : certains parlent de choses pas
-  encore ouvertes. Toucher un de ses gènes ouvre son détail, comme avant, chiffre compris.
+- **Une ligne fermée ne montre aucun chiffre, ni dans la grille ni dans le détail** (F-03) : certains
+  parlent de choses pas encore ouvertes. Toucher un de ses gènes dit sa phrase et quand sa ligne
+  s'ouvre. Un gène écarté garde son chiffre dans son détail.
+- **Le détail dit quand un gène n'apporte plus rien.** Les réductions du moteur s'arrêtent à un
+  plancher (`BALANCE.modifierFloorPercent`). Un gène à prendre qui y mène montre le total avant et
+  après ; un gène qui n'y change rien le dit. Le chiffre propre du gène reste dans la grille. L'effet
+  des gènes ne change pas.
 - **Le détail du gène touché est sous sa ligne**, et non plus sous toute la grille, où le bouton
   collé en bas le cachait au téléphone. Sur une ligne déjà prise, il reste sous la grille, pour ne
   pas couper les deux traits.
 - **Le prix se range à côté de ce qui reste à toucher**, sur une ligne : au téléphone, les chiffres de
   la deuxième ligne de gènes passaient sinon sous le bouton.
 - **La part des espèces par gène (QV-18)** vivait dans la fenêtre : elle est dans le détail du gène
-  touché, demandée au serveur une fois, seulement quand une ligne est à prendre.
+  touché. Le serveur la donne à chaque ouverture de la rubrique, si une ligne est à choisir : son
+  palier est atteint et ses gènes ne sont pas pris, même si le prix ou un organite manque
+  (`choosableRow`). La ligne prise, elle ne se montre plus.
+- **Cette part se compte par ligne.** Elle se montrait pour la première ligne seulement ; elle se
+  montre maintenant aux trois. Le serveur la divise donc par les joueurs qui ont pris cette ligne
+  (les gènes pris de la ligne, divisés par le nombre de gènes par ligne), et ne rend rien pour une
+  ligne prise par moins de `MUTATION_SHARE.minPlayers` joueurs (ADR 0082). La forme de la réponse et
+  la base ne changent pas.
 - **Le « ? » de la rubrique ouvre la légende des icônes**, avec la règle qu'il disait déjà (G-60).
 - **La bulle d'un tuto ouverte d'elle-même se referme si elle recouvre la consigne**, comme elle
   se refermait déjà sur l'élément montré. Sinon, à l'ordinateur, elle cachait la phrase que le
@@ -64,13 +76,15 @@ Le propriétaire n'a pas donné ces détails ; ils sont la lecture de Claude.
 
 ## La mesure (C-17)
 
-`genesOpen` : l'annonce montrée. `genesOpenGo` : la page ouverte depuis l'annonce. Leur écart dit
-combien de joueurs la ferment. `geneGrid`, `geneRowConfirm` et `mutationShare` restent ;
-`mutationShare` compte maintenant une part montrée à l'écran.
+`genesOpen` : l'annonce montrée (une annonce en panne ne compte pas). `genesOpenGo` : la page
+ouverte depuis l'annonce. Leur écart dit combien de joueurs la ferment. `geneGrid`,
+`geneRowConfirm` et `mutationShare` restent ; `mutationShare` se compte à l'ouverture de la
+rubrique où une part se montre, pas gène par gène.
 
 ## Conséquences
 
-- Rien ne change dans le moteur, le serveur, les prix ni la table de déblocage. Un site resté
+- Rien ne change dans le moteur, la base, les prix ni la table de déblocage ; au serveur, seul le
+  calcul de la part des espèces change. Un site resté
   ouvert garde l'ancienne fenêtre et envoie le même ordre `chooseGenes` (C-16). Une partie en cours
   au palier 2 voit l'annonce à sa prochaine visite, ou trouve la porte Gènes dans Plus.
 - La fenêtre de choix, ses cartes, leurs styles et le texte « Choisissez ce qu'elle devient. »
