@@ -186,7 +186,8 @@ La force du héros n'était vérifiée que dans un monde. Elle l'est maintenant 
 gène : 5,45 % puis 5,95 % chez le présent, 4,18 % puis 4,57 % chez le grand pilleur. Sa part totale
 reste entre 10 et 25 % dans les deux cas. À 600, la médiane du grand pilleur passe sous 5 % : 700 est
 donc gardé. **Reste ouvert :** à 700 elle y est encore. Seul le monde des tests (5,15 %) tient la borne
-de 5 % pour lui ; la monter encore, ou accepter moins chez lui, est un choix d'équilibrage à faire.
+de 5 % pour lui. Monter encore la force du héros, ou accepter moins chez lui, est un choix
+d'équilibrage à faire.
 
 ### Ce que ça donne
 
@@ -199,10 +200,11 @@ Le jour où tout est au rang 20, médiane de neuf mondes, et entre parenthèses 
 | Quatre visites  |                 22 (21) |                     22 (21) |                22 (21) |
 | Ne pille jamais |                 26 (26) |                     25 (24) |                26 (26) |
 
-Le joueur présent finit au jour 23 dans le monde des tests et en médiane, du jour 22 au jour 25 selon
-le monde. Deux mondes sur neuf finissent au jour 25, un de plus que la borne de l'ADR 0145 (un
-sur huit) ne le permet : voir la cinquième partie. Dans trois mondes sur neuf, celui qui ne pille jamais n'a pas tout au rang 20 avant la fin
-de la saison ; avant les trois sorties, il y arrivait partout, au jour 27 au plus tard.
+Le joueur présent finit au jour 23 dans le monde des tests et en médiane, du jour 22 au jour 25
+selon le monde. Deux mondes sur neuf finissent au jour 25, un de plus que la borne de l'ADR 0145 (un
+sur huit) ne le permet : voir la cinquième partie. Dans trois mondes sur neuf, celui qui ne pille
+jamais n'a pas tout au rang 20 avant la fin de la saison ; avant les trois sorties, il y arrivait
+partout, au jour 27 au plus tard.
 
 ### Pistes écartées
 
@@ -250,8 +252,9 @@ Le 23/12/2026, avant la mise en ligne. **Tout est un choix de Claude**, sans rè
   apprivoisement refusé. Il saute aussi le gisement déjà en récolte, et compte ses groupes dehors.
 - **Reste ouvert :** les dates ne bougent pas en médiane (présent au jour 23, grand pilleur au jour
   22), mais ce premier changement fait passer un monde (graine 6) du jour 24 au jour 25 pour le
-  présent. Deux mondes sur huit y sont alors, et `mondes/equilibre.test.ts` en permet un. Mesuré
-  changement par changement : lui seul le fait. Ni la borne ni les chiffres du jeu ne sont touchés :
+  présent. Deux mondes sur huit y sont alors, et `mondes/equilibre.test.ts` en permet un. Retiré,
+  la graine 6 revient au jour 24 ; retirer à sa place une des corrections du trajet, de la récolte
+  automatique ou de la réserve ne change aucune date. Ni la borne ni les chiffres du jeu ne sont touchés :
   la suite est à décider.
 
 ### Les combats entre humains

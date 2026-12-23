@@ -4840,8 +4840,8 @@ ailleurs que dans le monde des tests. Aucun chiffre du jeu ne change.
 **Une borne casse :** le présent finit au jour 25 dans deux mondes sur huit (graines 6 et 8), un au
 plus est permis (ADR 0145). Le robot qui chasse pendant un apprivoisement, au lieu de redemander un
 apprivoisement refusé, fait passer la graine 6 du jour 24 au jour 25 ; sans ce changement, il n'y a
-qu'un monde au jour 25. Les autres corrections, retirées une à une, ne changent aucune date. La borne
-n'est pas touchée : la suite est à décider.
+qu'un monde au jour 25. Le trajet du héros, la récolte automatique et la part de la réserve, retirés un
+à un, ne changent aucune date. La borne n'est pas touchée : la suite est à décider.
 
 **La part du héros au tournoi**, en médiane sur les huit mondes :
 
