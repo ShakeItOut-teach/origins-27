@@ -41,8 +41,12 @@ a pas convenu. Ses mots, le même jour :
 > devrait pouvoir toucher une touche pour envoyer tout, 1/3 de notre armée ou bien a chaque troupe
 > sélectionné un curseur pour donner le nombre que l'on veut que l'on fait glisser horizontalement. »
 
-Deux maquettes lui ont été montrées : A, une liste dont la ligne touchée s'ouvre ; B, une planche de
-cases nommées et un panneau fixe en bas. Ses réponses, dans l'ordre :
+Deux maquettes lui ont été montrées, présentées ainsi : « **A** : une liste. La troupe touchée s'ouvre
+sur place, avec son curseur, son prix et son bouton. » et « **B** : toute l'armée en haut, et la
+troupe choisie en grand en bas, sous le pouce. » B dessinait une planche de cases nommées et un
+panneau fixe en bas, avec l'attaque, la défense, le prix et le temps de la troupe choisie. La question
+posée devant les deux dessins, mot pour mot : « **Centrosome : A ou B ?** Je conseille B. Dites-moi
+aussi si l'envoi au combat vous convient tel que dessiné. » Ses réponses, dans l'ordre :
 
 > « Proposition a pour le centrosome »
 
@@ -66,14 +70,17 @@ cases nommées et un panneau fixe en bas. Ses réponses, dans l'ordre :
    reprendra dans son propre chantier.
 5. **La dernière cellule fille qu'on a fait naître est retenue** sur l'appareil
    (`game/birthMemory.ts`, clé `o27.derniere-naissance.v1`) et choisie à l'ouverture. À la première
-   visite, c'est la première qu'on peut faire naître. Une valeur absente, abîmée ou inconnue ne
-   retient rien. Elle s'oublie avec l'arrivée et les onglets vus quand la partie change
-   (`forgetArrival`).
+   visite, c'est la première qu'on peut faire naître parmi les cases montrées ; si aucune n'est
+   payable, la première, avec ce qui manque ; jamais une ancienne, elles sont repliées. Une valeur
+   absente, abîmée ou inconnue ne retient rien. Elle s'oublie avec l'arrivée et les onglets vus
+   quand la partie change (`forgetArrival`).
 6. **Les anciennes sont repliées** sous la ligne « Anciennes » (`ui/ArmyFolds.tsx`), qui dit combien
    on en a et de quels niveaux ; elles se choisissent comme les autres. Les niveaux fermés aussi, sous
    « Fermées » : dépliés, ils montrent ce que l'ADR 0131 montrait.
-7. **Le prix et le temps sont dans le panneau du bas**, plus sur chaque case. La question restait
-   ouverte (point T1-38 de la revue) ; son choix de B la tranche.
+7. **Le prix et le temps sont dans le panneau du bas**, plus sur chaque case, comme B les dessinait.
+   Il avait demandé de les garder sur chaque ligne (ADR 0131 : « garde attaque défense et temps, cout
+   et quantité déjà possédée. Tout ceci doit tenir dans 2 lignes max »). La question restait ouverte
+   (point T1-38 de la revue) ; son choix de B la tranche et remplace cette demande.
 
 ## Lecture de Claude (proposition, pas de lui)
 
@@ -91,24 +98,30 @@ cases nommées et un panneau fixe en bas. Ses réponses, dans l'ordre :
   bouton. C'est un écart à G-13 (« juste dessous »), écrit dans la charte.
 - **Chaque refus a son chemin** (`game/birthPath.ts`, G-38) : des protéines manquent, « Chasser une
   proie » mène à la carte ; rien ne produit la ressource, le lien ouvre l'organite à bâtir ; le prix
-  dépasse la réserve, il ouvre la Vacuole ; les cellules filles mangent toute la
-  production, ou rien n'en produit encore, « Récolter sur la carte » y mène ; la production l'apporte, il dit dans combien de temps. Une
-  file pleine dit quoi faire.
+  dépasse la réserve, il ouvre la Vacuole ; les cellules filles mangent toute la production, ou rien
+  n'en produit encore, « Récolter sur la carte » y mène ; la production l'apporte, il dit dans
+  combien de temps. Une file pleine dit quoi faire.
 - **Le champ accepte tout ce qui est payable** ; tapé trop grand, il est ramené à ce qui l'est.
   « Max » et le curseur gardent un dixième de chaque réserve, et valent au moins une dès qu'une est
   payable : avec de quoi en payer dix, « Max » dit 9 et taper 10 en fait naître 10. Vide, le champ
   vaut une. La tête, le prix et le bouton lisent ce même nombre borné (`birthCount`).
 - **Toucher une case n'ouvre plus le clavier.** Le curseur suffit le plus souvent, et le clavier
   cacherait l'armée. Toucher le nombre l'ouvre et sélectionne tout : le premier chiffre tapé remplace
-  l'ancien. Clavier ouvert, changer de case le laisse ouvert.
+  l'ancien. Clavier ouvert, changer de case le laisse ouvert ; sous 360 px de large, à partir de
+  480 px de haut, la planche se cache le temps du clavier ; il faut le fermer pour changer de case.
+- **La taille des silhouettes.** 40 px sur une case, 56 px si l'écran a au moins 800 px de haut. Dans
+  le panneau, le rond fait 88 px ; 112 px sur ces écrans dès 400 px de large ; 56 px sous 360 px de
+  large et au-dessus du clavier, et la silhouette en prend un peu moins des trois quarts. Le rond
+  rapetisse là où le nom le plus long ne tiendrait plus en entier à côté de lui.
 - **Au clavier de l'ordinateur** : les flèches changent d'un, Page haut et Page bas d'un pas plus
   grand, Début et Fin vont aux bouts, Entrée fait naître.
 - **La faim : un seul chiffre, en tête.** Au repos, ce que l'armée mange, celles qui vont naître
-  comprises ; dès qu'on règle un nombre, ce qu'elle mangerait avec elles aussi. Le chiffre et l'alerte
-  comptent les mêmes cellules filles (`birthUpkeep`, dans le moteur) : quand ce chiffre dépasse la
-  production, il passe au corail et son signe change. « Naître × 1 », sans rien régler, n'alerte donc
-  qu'une fois lancé, si c'est cette cellule-là qui fait déborder ; la phrase est dans le « ? », et le lecteur d'écran la dit. L'avertissement écrit dans la
-  barre (ADR 0103, point 1) disparaît.
+  comprises ; dès qu'on règle un nombre, ce qu'elle mangerait avec elles aussi. Le chiffre et
+  l'alerte comptent les mêmes cellules filles (`birthUpkeep`, dans le moteur) : quand ce chiffre
+  dépasse la production, il passe au corail et son signe change. « Naître × 1 », sans rien régler,
+  n'alerte donc qu'une fois lancé, si c'est cette cellule-là qui fait déborder ; la phrase est dans
+  le « ? », et le lecteur d'écran la dit. L'avertissement écrit dans la barre (ADR 0103, point 1)
+  disparaît.
 - **Les explications sont dans le « ? »**, posé à côté de la croix : le rôle du Centrosome et celui
   de la cellule choisie y sont. La proie qu'elle frappe plus fort reste écrite en mots, comme il l'a
   demandé (ADR 0096, point 5).
@@ -140,7 +153,10 @@ La liste des gestes vit dans `packages/data/src/gestures.ts`, lue par le serveur
 - L'essentiel tient sans défiler à 375 × 667 : l'armée, le nombre, le prix et le bouton.
 - Les noms les plus longs (« Dinoflagellé cuirassé ») sont coupés sur leur case, sur un petit
   téléphone ; le panneau les écrit en entier, plus petits, et le lecteur d'écran les dit.
-- Le moteur, les ordres, les prix et la sauvegarde ne changent pas.
+- « Les mots du jeu » (`ui/LexiconSheet.tsx`) se charge à son ouverture, et onze textes qu'aucun écran
+  ne montrait plus sont retirés, pour rester sous le plafond du premier chargement (F-15).
+- Du moteur, seules deux lectures changent (`birthUpkeep`, `maxTrainable`) ; les ordres, les prix et la
+  sauvegarde ne changent pas.
 - L'ouverture du clavier est essayée dans un navigateur d'ordinateur qui imite un téléphone, avec un
   clavier simulé. Elle reste à vérifier sur un iPhone et un Android réels.
 - Le commit `40027491` de cette branche mêle un remaniement et un changement que le joueur lit, contre

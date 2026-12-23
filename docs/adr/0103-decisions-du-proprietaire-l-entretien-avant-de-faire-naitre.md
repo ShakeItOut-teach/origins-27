@@ -59,9 +59,9 @@ naître plus qu'ils ne peuvent nourrir ; il ne dit pas s'ils ont lu l'avertissem
 
 - **Moteur :** `birthUpkeep` dans `core/src/reserves.ts`, une lecture sans effet sur l'état.
 - **Client :**
-  - `birthUpkeepLine` dans `client/src/game/centrosome.ts`, et le geste compté dans
-    `sendBirths` ;
+  - `birthUpkeepLine` dans `client/src/game/centrosome.ts` (depuis l'ADR 0163, `hungerWith` dans
+    `game/centrosomeView.ts`), et le geste compté dans `sendBirths` ;
   - les deux lignes dans `ui/TroopBar.tsx` (depuis l'ADR 0163, en tête : `ui/TroopSummary.tsx`) et `ui/TroopPanel.css`.
 - **Note de mise à jour** (ADR 0100, point 8) : `birthUpkeep`, montrée avec le Centrosome.
-- **Textes :** `centro.upkeepAdds`, `centro.upkeepOutruns` et `gesture.birthsOutrun`, en français
-  et en anglais.
+- **Textes :** `centro.upkeepAdds` (retiré par l'ADR 0163), `centro.upkeepOutruns` et
+  `gesture.birthsOutrun`, en français et en anglais.

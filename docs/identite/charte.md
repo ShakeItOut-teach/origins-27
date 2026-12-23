@@ -618,12 +618,12 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   chose, pas ce qu'elle est (§ 7). Dans l'arbre des évolutions, chaque évolution a son propre dessin
   (choix 3A) ; chaque branche a aussi son icône, près de son nom (ADR 0120). Un APEX a sa planche et son icône d'unité : la même gravure, recadrée (ADR 0116). Un organite a sa gravure sur la lame, son pictogramme partout ailleurs (ADR 0134). — _Machine, à construire (deux noms ne partagent pas le même dessin) ; Gardien (le dessin dit le rôle)._
 - **G-05 — Toujours une taille permise.** Une icône au trait mesure 24 px (onglet, bouton de
-  l'en-tête, repère, bouton icône) ou 20 px (dans un texte, une pastille de ressource, une croix
-  de fiche). Une gravure mesure 40 px (médaillon), 32, 24 ou
+  l'en-tête, repère, bouton icône) ou 20 px (dans un texte, une pastille de ressource, une croix de
+  fiche). Une gravure mesure 40 px (médaillon), 32, 24 ou
   20 px (fiche, liste, texte). Jamais entre deux. Une cellule fille : 32 px dans une fiche, 24 px
   dans une liste, 20 px dans un texte (ADR 0107) ; au Centrosome, 40 px sur une case, 56 px si
-  l'écran a au moins 800 px de haut, et dans le rond du panneau (88 px, 112 px sur ces écrans, 56 px
-  au-dessus du clavier) un peu moins des trois quarts du rond (ADR 0163) ; dans une armée où combat un APEX, deux fois
+  l'écran a au moins 800 px de haut, et dans le rond du panneau (88 px ; 112 px sur ces écrans dès
+  400 px de large ; 56 px sous 360 px de large et au-dessus du clavier) un peu moins des trois quarts du rond (ADR 0163) ; dans une armée où combat un APEX, deux fois
   moins : 16, 12 et 10 px (ADR 0116). L'APEX en unité prend les tailles d'une cellule fille. La
   gravure d'un organite sur la lame prend la taille de sa case de la grille (ADR 0134). Sur la carte et
   dans ses fiches (ADR 0143, propriétaire, 21/12/2026, « 8. Ok », ADR 0152), une gravure prend
@@ -719,8 +719,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   En attente : le libellé reste, un minuteur ou « … » le suit ; jamais une roue qui tourne. — _Gardien._
 
 - **G-13 — Jamais un bouton éteint muet.** Un bouton éteint dit, juste dessous, ce qui manque et où
-  le trouver (règle F-03). Au Centrosome, c'est juste au-dessus, à la place du curseur : le bouton ne
-  change pas de place (propriétaire, 23/12/2026 : « Okay pardon, B pour qu'il ne bouge », ADR 0163). —
+  le trouver (règle F-03). Au Centrosome, rien ne bouge (propriétaire,
+  23/12/2026 : « Okay pardon, B pour qu'il ne bouge », ADR 0163) ; pour cela, ce qui manque se dit
+  juste au-dessus du bouton, à la place du curseur (lecture de Claude, ADR 0163). —
   _Gardien._
 - **G-14 — Toujours un verbe sur un bouton de texte**, qui dit ce qui va se passer (« Naître »,
   « Ouvrir le coffre »). Jamais « OK », « Valider », « Cliquez ici ».
