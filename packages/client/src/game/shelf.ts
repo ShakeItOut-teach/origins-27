@@ -5,8 +5,6 @@
  */
 export type Shelf = Pick<Storage, "getItem" | "setItem">;
 
-export const LAST_BIRTH_KEY = "o27.derniere-naissance.v1";
-
 export function deviceShelf(): Shelf | null {
   try {
     return typeof window === "undefined" ? null : window.localStorage;

@@ -7,8 +7,7 @@
 import type { Gesture, Order } from "@o27/data";
 import { noteGesture } from "./gestures";
 import { deviceShelf } from "./shelf";
-
-type Shelf = Pick<Storage, "getItem" | "setItem">;
+import type { Shelf } from "./shelf";
 
 export const AUTO_HARVEST_UNDERSTOOD_KEY = "o27.recolte-auto.comprise.v1";
 

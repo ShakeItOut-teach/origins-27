@@ -6,6 +6,7 @@
 import { partyOf } from "@o27/core";
 import { TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
+import type { Shelf } from "./shelf";
 
 export const PARTY_MEMORY_KEY = "o27.troupe-retenue.v1";
 
@@ -19,7 +20,6 @@ export function preyTarget(preyId: string): PartyTarget {
 }
 
 type Party = Record<TroopId, number>;
-type Shelf = Pick<Storage, "getItem" | "setItem">;
 type Memory = Partial<Record<PartyTarget, Party>>;
 
 /** Un groupe lisible : un nombre entier positif ou nul pour chaque sorte de cellule. */

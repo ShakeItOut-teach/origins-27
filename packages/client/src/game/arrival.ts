@@ -5,8 +5,9 @@
  */
 import type { ArrivalPace, ArrivalStep, Gesture } from "@o27/data";
 import type { PlayerState } from "@o27/core";
+import { LAST_BIRTH_KEY } from "./birthMemory";
 import { isRecord } from "./read";
-import { LAST_BIRTH_KEY, readJson, writeJson } from "./shelf";
+import { readJson, writeJson } from "./shelf";
 import type { Shelf } from "./shelf";
 import { TABS_MET_KEY } from "./tabsMet";
 import { tutorialGoal } from "./tutorialGoals";
