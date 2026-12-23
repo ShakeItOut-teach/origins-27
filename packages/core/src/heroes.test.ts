@@ -16,7 +16,9 @@ import {
   serializeState,
 } from "./index";
 import type { GameEvent, Heroes, OrderResult, PlayerState } from "./index";
-import { addCells, devourRefusal, gainHero, levelUpRefusal } from "./heroes";
+import { devourRefusal } from "./hero-devour";
+import { levelUpRefusal } from "./hero-growth";
+import { addCells, gainHero } from "./heroes";
 
 const T0 = 1_800_000_000_000;
 

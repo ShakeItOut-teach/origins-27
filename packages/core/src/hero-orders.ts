@@ -6,7 +6,9 @@
 import { HEROES } from "@o27/data";
 import type { Order } from "@o27/data";
 import { openHeroChests } from "./hero-chests";
-import { assignHero, devourHero, levelUpHero } from "./heroes";
+import { devourHero } from "./hero-devour";
+import { levelUpHero } from "./hero-growth";
+import { assignHero } from "./heroes";
 import type { OrderErrorCode, PlayerState, Step } from "./types";
 
 const HERO_ORDERS = ["openHeroChest", "assignHero", "levelUpHero", "devourHero"] as const;

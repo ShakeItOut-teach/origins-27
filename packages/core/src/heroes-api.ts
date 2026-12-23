@@ -4,15 +4,12 @@
  */
 export {
   HERO_RESEARCH,
-  afterDevour,
-  devourGain,
   heroCellsNeeded,
   heroPercent,
   heroPower,
   heroSlotBonus,
   heroStrengthPercent,
   heroTravelHundredths,
-  levelUpCost,
   newHeroes,
   slotAccepts,
 } from "./heroes";
@@ -26,6 +23,8 @@ export {
   taskHeroChests,
 } from "./hero-chests";
 export type { ChestChance } from "./hero-chests";
-export { amberOf } from "./amber";
+export { amberOf } from "./experience";
+export { levelUpCost } from "./hero-growth";
+export { afterDevour, devourGain } from "./hero-devour";
 export { heroArmyPercent, heroSlotBonusIn } from "./stats";
 export type { Heroes, OwnedHero } from "./types";
