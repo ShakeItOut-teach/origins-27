@@ -58,7 +58,6 @@ export interface PendingAttack {
  * Sans lui (sur l'appareil), le moteur prévoit avec la vitrine de la cible.
  */
 export interface VersusContext {
-  /** La vraie partie de l'humain espionné ou attaqué. */
   readonly opponent?: PlayerState | null;
   /** Pour des renforts : l'attaque visée ; `null` si la file ne la connaît pas (ou plus). */
   readonly attack?: PendingAttack | null;
@@ -86,7 +85,6 @@ function at(state: PlayerState, when: number): Step {
   return when > state.now ? advance(state, when) : { state, events: [] };
 }
 
-/** La cible : sa vraie partie si le serveur l'a donnée, sinon sa vitrine. */
 export function humanTarget(
   state: PlayerState,
   rival: Rival,

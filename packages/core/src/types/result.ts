@@ -74,7 +74,6 @@ export type OrderErrorCode =
   | "ally"
   /** Plus aucune sonde dans les Récepteurs : il faut attendre qu'une se forme. */
   | "noSpies"
-  /** Un vrai joueur tient cette place, et il manque de quoi juger l'attaque (ancien client). */
   | "human"
   /** Une espèce humaine encore protégée : avant le palier 6, on ne l'attaque pas. */
   | "newcomer"

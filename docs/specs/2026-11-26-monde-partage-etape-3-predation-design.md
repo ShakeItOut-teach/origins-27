@@ -125,6 +125,7 @@ utile ici.
 
 Attaques et espionnages entre humains par jour, taux de réussite, pertes moyennes des deux
 côtés, part des attaques arrêtées par un garde-fou (`human`, `tooWeak`, `tooOften`…).
+`human` : le serveur n'a pas pu relire la partie de la cible ; rien n'est dépensé.
 
 ## Découpage proposé
 
