@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { advance, applyOrder, deserializeState, partySize, serializeState } from "./index";
-import { SAVE_V34_COMPANION, SAVE_V34_TAMING } from "./saves-compagnon.fixture";
+import { SAVE_V34_COMPANION, SAVE_V34_TAMING, SAVE_V35 } from "./saves-compagnon.fixture";
 import { findPredator } from "./predators";
 import { firstSortie } from "./sorties";
 
@@ -30,6 +30,13 @@ describe("une partie d'avant, avec un compagnon (ADR 0170, B-20)", () => {
   it("un compagnon abîmé n'empêche plus de relire la partie", () => {
     const odd = JSON.stringify({ ...parsed(SAVE_V34_COMPANION), companion: 7 });
     expect(deserializeState(odd)).toEqual(deserializeState(SAVE_V34_COMPANION));
+  });
+});
+
+describe("l'exemple figé de la version 35", () => {
+  it("une partie de la version 35 se relit et se réécrit à l'identique (B-20)", () => {
+    expect(parsed(SAVE_V35).version).toBe(35);
+    expect(serializeState(deserializeState(SAVE_V35))).toBe(SAVE_V35);
   });
 });
 
