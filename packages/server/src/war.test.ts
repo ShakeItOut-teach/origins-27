@@ -14,12 +14,13 @@ import {
   serializeState,
   firstSortie,
 } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { GameEvent, PlayerState } from "@o27/core";
 import { BALANCE, BANNER_IDS, SEASON_DAYS } from "@o27/data";
 import type { BannerId, Order, PathId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { createMemoryRepository, createMemoryWar } from "./memory";
 import type { MemoryWar } from "./memory";
+import { catchUpMeasures } from "./heroMeasure";
 import { handleOrder, handleState } from "./service";
 import type { ServerDeps } from "./service";
 import { settleDue } from "./war";
@@ -397,7 +398,7 @@ describe("la file des attaques entre humains", () => {
   });
 
   it("le combat entre humains nomme le héros de chaque camp et la Paroi du défenseur (ADR 0146)", async () => {
-    const owned = { level: 4, stars: 2, absorbed: 0 };
+    const owned = { level: 4, stars: 2, experience: 0 };
     const { repo, war, time, deps, bob0 } = await world(SEASON, null, {
       alice: (state) => ({
         ...state,
@@ -441,7 +442,7 @@ describe("la file des attaques entre humains", () => {
         ...state,
         heroes: {
           ...state.heroes,
-          owned: { "heros-helicoprion": { level: 4, stars: 2, absorbed: 0 } },
+          owned: { "heros-helicoprion": { level: 4, stars: 2, experience: 0 } },
           offense: "heros-helicoprion",
         },
       }),
@@ -459,7 +460,7 @@ describe("la file des attaques entre humains", () => {
       ...before,
       heroes: {
         ...before.heroes,
-        owned: { "heros-helicoprion": { level: 9, stars: 2, absorbed: 0 } },
+        owned: { "heros-helicoprion": { level: 9, stars: 2, experience: 0 } },
       },
     };
     await repo.commit({
@@ -708,7 +709,7 @@ describe("une attaque menée par un héros de mouvement garde des instants entie
     ...state,
     heroes: {
       ...state.heroes,
-      owned: { "heros-basilosaurus": { level: 3, stars: 0, absorbed: 0 } },
+      owned: { "heros-basilosaurus": { level: 3, stars: 0, experience: 0 } },
       offense: "heros-basilosaurus",
     },
   });
@@ -754,6 +755,30 @@ describe("une attaque menée par un héros de mouvement garde des instants entie
     played.time.now += 1000;
     expect((await handleState(played.deps, ALICE)).status).toBe("done");
     await bobIsFought(played);
+  });
+
+  it("le combat réglé remet ses événements une seule fois : l'expérience contre un vrai joueur se mesure (C-17, ADR 0173)", async () => {
+    const played = await aliceAttacks(false);
+    const told: (readonly GameEvent[])[] = [];
+    const deps: ServerDeps = { ...played.deps, onCatchUp: (events) => told.push(events) };
+    played.time.now =
+      Math.max(...played.war.attacks().map(({ record }) => record.resolveAt)) + 1000;
+    expect((await handleState(deps, BOB)).status).toBe("done");
+    expect((await handleState(deps, BOB)).status).toBe("done");
+    expect(told).toHaveLength(1);
+    const back = firstSortie(await stateOf(played.repo, ALICE), "raid")?.returnsAt ?? 0;
+    played.time.now = back + 1000;
+    const home = await handleState(deps, ALICE);
+    if (home.status !== "done") throw new Error("état attendu");
+    const trained = home.state.reports.find((report) => report.trained !== undefined)?.trained;
+    expect(trained?.experience).toBeGreaterThan(0);
+    expect(catchUpMeasures(told.at(-1) ?? [])).toContainEqual({
+      measure: "experience:human",
+      amount: trained?.experience,
+    });
+    const visits = told.length;
+    expect((await handleState(deps, ALICE)).status).toBe("done");
+    expect(told).toHaveLength(visits);
   });
 
   it("déjà enregistrée avec une demi-milliseconde, que la file avait refusée : la visite la répare", async () => {

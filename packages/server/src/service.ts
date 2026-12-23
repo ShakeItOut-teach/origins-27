@@ -88,6 +88,7 @@ export interface ServerDeps {
   readonly politics?: PoliticsRepository;
   /** Où écrire une panne qui ne doit pas arrêter le jeu (le journal du serveur). */
   readonly log?: (error: unknown) => void;
+  readonly onCatchUp?: (events: readonly GameEvent[]) => void;
 }
 
 export type OrderReply =
@@ -258,6 +259,7 @@ export async function handleState(deps: ServerDeps, playerId: string): Promise<S
     });
     if (written) {
       await follow(deps, playerId, state, [], null);
+      if (step.events.length > 0) deps.onCatchUp?.(step.events);
       return { status: "done", state, absence, created: loaded.version === 0 };
     }
   }

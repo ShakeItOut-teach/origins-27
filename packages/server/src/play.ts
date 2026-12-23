@@ -5,7 +5,7 @@
  */
 import { humanCard } from "@o27/core";
 import { CHEAT, GESTURE_KEEP_DAYS, GESTURE_MAX } from "@o27/data";
-import type { PlayerState } from "@o27/core";
+import type { GameEvent, PlayerState } from "@o27/core";
 import { dayOf, describeOrder, describeReturn, describeTake, describeVisit } from "./community";
 import type { FeedbackDeps } from "./community";
 import type { DbClient, DbResult } from "./db";
@@ -13,7 +13,7 @@ import { freezeFirst } from "./freeze";
 import type { FreezeDeps } from "./freeze";
 import { json, STATUS } from "./http";
 import type { GameResponse } from "./http";
-import { heroMeasures } from "./heroMeasure";
+import { catchUpMeasures, heroMeasures } from "./heroMeasure";
 import type { HeroMeasure } from "./heroMeasure";
 import { landMeasures } from "./landMeasure";
 import { chosenGenes } from "./mutationShare";
@@ -35,11 +35,13 @@ export type PlayDeps = ServerDeps &
     readonly seasonId: number;
   };
 
+type NoteDeps = Pick<PlayDeps, "db" | "log" | "waitUntil" | "seasonId">;
+
 /**
  * Un travail qui ne doit ni retarder la réponse ni la faire échouer. S'il échoue, on l'écrit
  * dans le journal du serveur et le jeu continue.
  */
-function later(deps: PlayDeps, name: string, args: Readonly<Record<string, unknown>>): void {
+function later(deps: NoteDeps, name: string, args: Readonly<Record<string, unknown>>): void {
   const work: PromiseLike<DbResult> = deps.db.rpc(name, args);
   const safe = Promise.resolve(work).then(
     (result) => {
@@ -52,12 +54,18 @@ function later(deps: PlayDeps, name: string, args: Readonly<Record<string, unkno
   deps.waitUntil(safe);
 }
 
-function noteHeroes(deps: PlayDeps, heroes: readonly HeroMeasure[]): void {
+function noteHeroes(deps: NoteDeps, heroes: readonly HeroMeasure[]): void {
   if (heroes.length === 0) return;
   later(deps, "noter_heros_lot", {
     p_saison: deps.seasonId,
     p_mesures: Object.fromEntries(heroes.map((added) => [added.measure, added.amount])),
   });
+}
+
+export function catchUpNotes(deps: NoteDeps): (events: readonly GameEvent[]) => void {
+  return (events) => {
+    noteHeroes(deps, catchUpMeasures(events));
+  };
 }
 
 /**
@@ -140,7 +148,7 @@ export async function playState(
   mark: string | null = null,
 ): Promise<GameResponse> {
   await closeFirst(deps, playerId);
-  const reply = await handleState(deps, playerId);
+  const reply = await handleState({ ...deps, onCatchUp: catchUpNotes(deps) }, playerId);
   if (reply.status === "done") {
     // La marque et la sanction à voir, en même temps : une marque ne fait jamais partir de
     // sanction (seulement un signalement, que le gardien regarde).
@@ -195,7 +203,7 @@ export async function playOrder(
   body: unknown,
 ): Promise<GameResponse> {
   await closeFirst(deps, playerId);
-  const reply = await handleOrder(deps, playerId, body);
+  const reply = await handleOrder({ ...deps, onCatchUp: catchUpNotes(deps) }, playerId, body);
   const record =
     reply.status === "done" ? describeOrder(playerId, reply.state.now, body, reply) : null;
   if (reply.status === "done") {

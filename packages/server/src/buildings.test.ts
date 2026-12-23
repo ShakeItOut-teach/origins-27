@@ -99,7 +99,7 @@ describe("les bâtiments de l'ADR 0104 passent par le serveur", () => {
     const saved = await repo.load(ALICE);
     if (saved === null) throw new Error("partie attendue");
     expect(JSON.parse(saved.state)).toMatchObject({
-      version: 35,
+      version: 36,
       organelles: { plasmid: 0, reticulum: 0, symbiosome: 1, junctions: 0 },
       construction: { organelle: "plasmid", toLevel: 1 },
     });

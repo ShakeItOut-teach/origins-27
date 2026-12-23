@@ -3,25 +3,9 @@
  * Des totaux par saison, sans le joueur : ni compte, ni place, ni nom (règle B-18). La base les
  * garde, toutes celles d'un ordre en un seul appel (`noter_heros_lot`, règle B-12) ; un gardien
  * les lit dans les statistiques (`statistiques_heros`).
- *
- * Les mesures notées, après un ordre accepté (jamais un ordre rejoué), d'après ses événements :
- * - `chests:earned` : des coffres de héros gagnés (tâches du jour et niveaux du Noyau), leur
- *   nombre en quantité ;
- * - `chests:opened` : des coffres ouverts, leur nombre en quantité ;
- * - `rank:<rang>` : des coffres ouverts de ce rang (courant, rare, précieux, exceptionnel) ;
- * - `boosts:chests` : les accélérateurs sortis des coffres, leur nombre en quantité ;
- * - `research:<recherche>` : une des trois recherches des héros lancée (Férocité, Ténacité,
- *   Courant porteur, ADR 0145) ;
- * - `hero:<rareté>` : des héros obtenus de cette rareté (entiers ou réunis par leurs cellules,
- *   doublons compris), leur nombre en quantité ;
- * - `hero:placed` : un héros mis à une place ;
- * - `amber:earned` et `amber:spent` : l'ambre gagnée au combat, et payée pour monter un héros.
- * Non comptés : le rattrapage d'une visite sans ordre (`/etat`, `handleState`), que la visite
- * écrit sans en rendre les événements, et les duels réglés par le serveur (`war.ts`,
- * `resolveDuel`). La mesure sous-estime donc les coffres gagnés et, surtout, l'ambre gagnée.
  */
-import { HERO_RESEARCH, amberOf } from "@o27/core";
-import type { GameEvent } from "@o27/core";
+import { HERO_RESEARCH, amberOf, experienceOf } from "@o27/core";
+import type { FightFoe, GameEvent } from "@o27/core";
 import { CHEST_RANKS, HEROES, HERO_RARITIES, OrderRequestSchema } from "@o27/data";
 import type { ChestRank, EvolutionId, HeroRarity } from "@o27/data";
 import type { OrderReply } from "./service";
@@ -41,6 +25,10 @@ export const rankMeasure = (rank: ChestRank): string => `rank:${rank}`;
 /** Les recherches des héros, telles que le moteur les applique (`HERO_RESEARCH`). */
 export { HERO_RESEARCH };
 
+export const FIGHT_FOES: readonly FightFoe[] = ["pve", "leviathan", "human"];
+
+export const experienceMeasure = (foe: FightFoe): string => `experience:${foe}`;
+
 /** Le nom d'une recherche des héros lancée. */
 export const researchMeasure = (id: EvolutionId): string => `research:${id}`;
 
@@ -51,6 +39,9 @@ const MEASURES: readonly string[] = [
   "boosts:chests",
   ...HERO_RARITIES.map(rarityMeasure),
   "hero:placed",
+  "hero:starred",
+  "hero:devoured",
+  ...FIGHT_FOES.map(experienceMeasure),
   "amber:earned",
   "amber:spent",
   ...HERO_RESEARCH.map(researchMeasure),
@@ -69,9 +60,19 @@ function totals(events: readonly GameEvent[]): Map<string, number> {
       add("chests:opened", 1);
       add(rankMeasure(event.rank), 1);
       add("boosts:chests", event.boosts);
+      add("amber:earned", event.amber);
     }
-    if (event.type === "heroGained") add(rarityMeasure(HEROES.heroes[event.hero].rarity), 1);
-    if (event.type === "heroLeveled") add("amber:spent", event.amber);
+    if (event.type === "heroGained" || event.type === "heroDoubled") {
+      add(rarityMeasure(HEROES.heroes[event.hero].rarity), 1);
+    }
+    if (event.type === "heroStarred") {
+      add("hero:starred", 1);
+      add("amber:spent", event.amber);
+    }
+    if (event.type === "heroDevoured") add("hero:devoured", 1);
+    if (!("trained" in event)) continue;
+    const foe = experienceOf(event)?.foe;
+    if (foe !== undefined) add(experienceMeasure(foe), event.trained.experience);
   }
   return sums;
 }
@@ -83,7 +84,10 @@ function counted(sums: ReadonlyMap<string, number>): HeroMeasure[] {
   });
 }
 
-/** Ce qu'un ordre accepté ajoute à la mesure des héros ; rien pour un ordre rejoué. */
+export function catchUpMeasures(events: readonly GameEvent[]): HeroMeasure[] {
+  return counted(totals(events));
+}
+
 export function heroMeasures(body: unknown, reply: OrderReply): HeroMeasure[] {
   if (reply.status !== "done" || !reply.outcome.ok || reply.replayed === true) return [];
   const sums = totals(reply.outcome.events);

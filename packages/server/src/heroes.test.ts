@@ -1,6 +1,6 @@
-// Les héros (ADR 0135) passent par le serveur : ouvrir des coffres, placer, faire monter,
+// Les héros (ADR 0135) passent par le serveur : ouvrir des coffres, placer, étoiler,
 // dévorer. Le schéma du serveur borne chaque ordre ; le moteur partagé décide. Ouverts avec leur
-// écran (ADR 0139) : ouvrir et placer dès le palier 0, monter et dévorer au palier 4.
+// écran (ADR 0139) : ouvrir et placer dès le palier 0, étoiler et dévorer au palier 4.
 import { HEROES } from "@o27/data";
 import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
@@ -50,12 +50,12 @@ async function heroes(deps: ServerDeps): Promise<PlayerState["heroes"]> {
 }
 
 describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
-  const own = { level: 1, stars: 0, absorbed: 0 };
+  const own = { level: 1, stars: 0, experience: 0 };
   const orders = [
     { type: "openHeroChest", count: 10 },
     { type: "assignHero", slot: "defense", hero: "heros-limule" },
-    { type: "levelUpHero", hero: "heros-limule" },
-    { type: "devourHero", eater: "heros-limule", eaten: "heros-ammonite" },
+    { type: "starUpHero", hero: "heros-limule" },
+    { type: "devourHero", eater: "heros-megalodon", eaten: "heros-limule" },
   ];
 
   it("ouvrir et placer sont acceptés dès le palier 0, et une ouverture rejouée n'ouvre rien de plus", async () => {
@@ -80,14 +80,15 @@ describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
     expect((await heroes(deps))[slot]).toBe(hero);
   });
 
-  it("monter et dévorer sont refusés avant le palier 4, acceptés ensuite ; le refus se rejoue", async () => {
+  it("étoiler et dévorer sont refusés avant le palier 4, acceptés ensuite ; le refus se rejoue", async () => {
     const shape = (tier: number) => (state: PlayerState) => ({
       ...state,
       tier,
       heroes: {
         ...state.heroes,
         amber: 10 ** 6,
-        owned: { "heros-limule": own, "heros-ammonite": own },
+        cells: { ...state.heroes.cells, "heros-limule": HEROES.rarities.common.cells },
+        owned: { "heros-limule": { ...own, level: 9 }, "heros-megalodon": own },
       },
     });
     const young = await stored(shape(HEROES.growTier - 1));
@@ -110,8 +111,49 @@ describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
       });
     }
     const after = await heroes(grown);
-    expect(after.owned["heros-ammonite"]).toBeUndefined();
-    expect(after.owned["heros-limule"]?.level).toBe(2);
+    expect(after.owned["heros-limule"]).toEqual(own);
+    expect(after.owned["heros-megalodon"]?.level).toBe(4);
+    expect(after.cells["heros-limule"]).toBe(0);
+    expect(after.amber).toBe(10 ** 6 - HEROES.rarities.common.amberPerStar);
+  });
+
+  it("un site resté ouvert qui fait encore monter un héros à l'ambre est refusé, et rien n'est écrit (C-16)", async () => {
+    const deps = await stored((state) => ({
+      ...state,
+      tier: HEROES.growTier,
+      heroes: { ...state.heroes, amber: 10 ** 6, owned: { "heros-limule": own } },
+    }));
+    const before = await heroes(deps);
+    const order = { type: "levelUpHero", hero: "heros-limule" };
+    expect(await handleOrder(deps, ALICE, { orderId: id(1), order })).toEqual({
+      status: "invalid",
+    });
+    expect(await heroes(deps)).toEqual(before);
+  });
+
+  it("deux envois simultanés de la même étoile ne la paient qu'une fois", async () => {
+    const { cells, amberPerStar: amber } = HEROES.rarities.common;
+    const deps = await stored((state) => ({
+      ...state,
+      tier: HEROES.growTier,
+      heroes: {
+        ...state.heroes,
+        amber,
+        cells: { ...state.heroes.cells, "heros-limule": cells },
+        owned: { "heros-limule": own },
+      },
+    }));
+    const star = (n: number) =>
+      handleOrder(deps, ALICE, {
+        orderId: id(n),
+        order: { type: "starUpHero", hero: "heros-limule" },
+      });
+    await Promise.all([star(1), star(2)]);
+    expect(await heroes(deps)).toMatchObject({
+      amber: 0,
+      cells: { "heros-limule": 0 },
+      owned: { "heros-limule": { stars: 1 } },
+    });
   });
 
   it("le coffre de plus des tâches se garde en base (version 32) et s'ouvre plus généreux", async () => {
@@ -130,7 +172,7 @@ describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
     expect(HEROES.bonusRankPercent[chest.rank]).toBeGreaterThan(0);
     const seen = await handleState(deps, ALICE);
     if (seen.status !== "done") throw new Error("état attendu");
-    expect(seen.state.version).toBe(35);
+    expect(seen.state.version).toBe(36);
     expect(seen.state.heroes).toMatchObject({ chests: 0, bonus: 0 });
     expect(seen.state.boosts).toBe(HEROES.chestRanks[chest.rank].boosts);
   });
@@ -155,7 +197,7 @@ describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
       { type: "openHeroChest" },
       { type: "assignHero", slot: "offense", hero: "heros-dragon" },
       { type: "assignHero", slot: "milieu", hero: null },
-      { type: "levelUpHero", hero: "heros-limule", level: 30 },
+      { type: "starUpHero", hero: "heros-limule", stars: 5 },
       { type: "devourHero", eater: "heros-limule" },
     ];
     for (const [index, order] of invalid.entries()) {

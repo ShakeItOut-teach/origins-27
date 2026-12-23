@@ -481,11 +481,11 @@ async function main() {
   );
   const grow = await post("ordre", {
     orderId: "00000000-0000-4000-8000-00000000000a",
-    order: { type: "levelUpHero", hero: "heros-limule" },
+    order: { type: "starUpHero", hero: "heros-limule" },
   });
   await Promise.all(waiting);
   check(
-    "monter un héros attend le palier 4 : refusé au palier 0",
+    "une étoile attend le palier 4 : refusé au palier 0",
     grow.status === 200 && grow.body.outcome?.ok === false && grow.body.outcome.error === "locked",
     grow.body,
   );

@@ -6,12 +6,15 @@ import type { GameEvent, PlayerState } from "@o27/core";
 import { CHEST_RANKS, HEROES, HERO_RARITIES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
+  FIGHT_FOES,
   HERO_RESEARCH,
+  experienceMeasure,
   heroMeasures,
   rankMeasure,
   rarityMeasure,
   researchMeasure,
 } from "./heroMeasure";
+import { catchUpNotes } from "./play";
 import { ORDER_ID, START, setup } from "./router-setup";
 import type { OrderReply } from "./service";
 
@@ -42,9 +45,10 @@ describe("la mesure des héros", () => {
         guaranteed: false,
         rank: "standard",
         boosts: 1,
+        amber: 2,
         gathered: 0,
       },
-      { type: "heroGained", at: AT, hero: "heros-limule", stars: 0, amber: 0 },
+      { type: "heroGained", at: AT, hero: "heros-limule" },
       {
         type: "heroChestOpened",
         at: AT,
@@ -54,19 +58,19 @@ describe("la mesure des héros", () => {
         guaranteed: false,
         rank: "precious",
         boosts: 3,
+        amber: 8,
         gathered: 0,
       },
-      { type: "heroGained", at: AT, hero: "heros-tiktaalik", stars: 0, amber: 0 },
-      { type: "heroLeveled", at: AT, hero: "heros-limule", level: 2, amber: 10 },
+      { type: "heroDoubled", at: AT, hero: "heros-tiktaalik", cells: 20 },
+      { type: "heroStarred", at: AT, hero: "heros-limule", stars: 1, cells: 10, amber: 9 },
+      { type: "heroLeveled", at: AT, hero: "heros-limule", level: 2 },
       {
-        type: "huntReturned",
+        type: "heroDevoured",
         at: AT,
-        prey: "h:1:1",
-        won: true,
-        gained: 0,
-        lost: 0,
-        losses: 0,
-        cancelled: false,
+        eater: "heros-tiktaalik",
+        eaten: "heros-limule",
+        levels: 1,
+        level: 2,
       },
     ];
     expect(heroMeasures(body({ type: "harvest", taps: 1 }), done(events))).toEqual([
@@ -77,8 +81,65 @@ describe("la mesure des héros", () => {
       { measure: "boosts:chests", amount: 4 },
       { measure: "hero:common", amount: 1 },
       { measure: "hero:uncommon", amount: 1 },
-      { measure: "amber:earned", amount: 5 },
-      { measure: "amber:spent", amount: 10 },
+      { measure: "hero:starred", amount: 1 },
+      { measure: "hero:devoured", amount: 1 },
+      { measure: "amber:earned", amount: 10 },
+      { measure: "amber:spent", amount: 9 },
+    ]);
+  });
+
+  it("l'expérience gagnée compte à part contre le jeu, le Léviathan et un vrai joueur (ADR 0173)", () => {
+    const side = {
+      troops: [{ troop: "hunter", count: 9, each: 1, strong: false, lost: 1 }],
+      lines: [],
+      total: 9,
+      lossPercent: 10,
+    } as const;
+    const battle = {
+      mine: "attacker",
+      attacker: side,
+      defender: side,
+      attackerWon: true,
+      kind: null,
+    } as const;
+    const raid = {
+      type: "raidReturned",
+      at: AT,
+      rival: "o:3",
+      won: true,
+      gained: { sugar: 0, bricks: 0, proteins: 0 },
+      lost: 0,
+      losses: 0,
+      boosts: 0,
+      cancelled: false,
+      battle,
+      leader: "heros-limule",
+    } as const;
+    const hunt = {
+      type: "huntReturned",
+      at: AT,
+      prey: "e:1",
+      won: true,
+      gained: 0,
+      lost: 0,
+      losses: 0,
+      cancelled: false,
+      battle,
+      leader: "heros-limule",
+    } as const;
+    const trained = (experience: number) =>
+      ({ hero: "heros-limule", experience, level: 1 }) as const;
+    const events: GameEvent[] = [
+      { ...raid, trained: trained(3) },
+      { ...raid, trained: trained(4) },
+      { ...hunt, trained: trained(20) },
+      { ...raid, versus: true, trained: trained(300) },
+      { ...raid, versus: true },
+    ];
+    expect(heroMeasures(body({ type: "harvest", taps: 1 }), done(events))).toEqual([
+      { measure: "experience:pve", amount: 7 },
+      { measure: "experience:leviathan", amount: 20 },
+      { measure: "experience:human", amount: 300 },
     ]);
   });
 
@@ -117,6 +178,9 @@ describe("la mesure des héros", () => {
       "chests:earned",
       "chests:opened",
       "hero:placed",
+      "hero:starred",
+      "hero:devoured",
+      ...FIGHT_FOES.map(experienceMeasure),
       "amber:earned",
       "amber:spent",
       "boosts:chests",
@@ -163,6 +227,23 @@ describe("la mesure des héros passe par le serveur", () => {
     await t.post("ordre", claim);
     await t.settle();
     expect(t.db.argsOf("noter_heros_lot")).toHaveLength(1);
+  });
+
+  it("ce qui arrive hors d'un ordre se note en un seul appel, sans le joueur", async () => {
+    const t = setup();
+    const waited: Promise<unknown>[] = [];
+    const note = catchUpNotes({
+      seasonId: 1,
+      db: t.db,
+      log: () => undefined,
+      waitUntil: (work) => waited.push(work),
+    });
+    note([]);
+    note([{ type: "heroGained", at: AT, hero: "heros-limule" }]);
+    await Promise.all(waited);
+    expect(t.db.argsOf("noter_heros_lot")).toEqual([
+      { p_saison: 1, p_mesures: { "hero:common": 1 } },
+    ]);
   });
 
   it("dix coffres ouverts notent leurs rangs et leurs accélérateurs en un seul appel, une seule fois", async () => {

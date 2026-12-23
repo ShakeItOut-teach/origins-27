@@ -17,9 +17,8 @@ function id(n: number): string {
 }
 
 /**
- * Une partie du dixième jour, au palier 7, riche, un Plasmide, la Limule en attaque. Elle a
- * dévoré d'autres héros : sa force dépasse 500, assez pour que les 2 % du premier niveau de
- * Férocité (ADR 0145) se voient dans un pourcentage arrondi à l'entier.
+ * Une partie du dixième jour, au palier 7, riche, un Plasmide, le Mégalodon au plus haut en attaque :
+ * assez fort pour que le premier niveau de Férocité (ADR 0145) se voie, arrondi à l'entier.
  */
 async function ready(at: { now: number }) {
   const repo = createMemoryRepository();
@@ -42,8 +41,8 @@ async function ready(at: { now: number }) {
     resources: { sugar: 500_000 * MICRO, bricks: 500_000 * MICRO, proteins: 50_000 * MICRO },
     heroes: {
       ...start.state.heroes,
-      owned: { "heros-limule": { level: 10, stars: 2, absorbed: 400 } },
-      offense: "heros-limule",
+      owned: { "heros-megalodon": { level: 30, stars: 5, experience: 0 } },
+      offense: "heros-megalodon",
     },
   };
   await repo.commit({

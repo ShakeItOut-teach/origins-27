@@ -131,6 +131,7 @@ export interface SettleDeps {
   readonly war?: WarRepository;
   readonly crowd?: () => Promise<Crowd>;
   readonly log?: (error: unknown) => void;
+  readonly onCatchUp?: (events: readonly GameEvent[]) => void;
 }
 
 export interface WarRepository {
@@ -173,9 +174,9 @@ async function settleOne(
   war: WarRepository,
   row: AttackRow,
   crowd?: Crowd,
-): Promise<void> {
+): Promise<readonly GameEvent[]> {
   for (let attempt = 0; attempt < SETTLE_ATTEMPTS; attempt += 1) {
-    if (attempt > 0 && (await war.findAttack(row.id)) === null) return;
+    if (attempt > 0 && (await war.findAttack(row.id)) === null) return [];
     const helperIds = (await war.escortsOf(row.id)).filter(
       (id) => id !== row.attacker && id !== row.defender,
     );
@@ -191,7 +192,7 @@ async function settleOne(
     if (attacker === undefined || defender === undefined) {
       // Un compte supprimé entre-temps : l'attaque est close, sans combat.
       await war.settle({ attack: row.id, writes: [], summary: null, battle: null });
-      return;
+      return [];
     }
     const result = resolveDuel({
       attack: row.id,
@@ -220,8 +221,10 @@ async function settleOne(
     // Le fil d'alliance raconte le combat sans la case de la cible (ADR 0063).
     const battle = result.battle === null ? null : withoutFoeAt(result.battle);
     const summary = settledDuel(result.summary, attacker.state, defender.state);
-    if (await war.settle({ attack: row.id, writes, summary, battle })) return;
+    if (await war.settle({ attack: row.id, writes, summary, battle }))
+      return [...result.attacker.events, ...result.defender.events];
   }
+  return [];
 }
 
 /** Joue les attaques arrivées à l'heure du combat. Une panne ici ne bloque jamais le joueur. */
@@ -234,13 +237,15 @@ export async function settleDue(deps: SettleDeps, playerId: string, now: number)
   const lastMine = due
     .map((row) => row.attacker === playerId || row.defender === playerId)
     .lastIndexOf(true);
+  const duels: GameEvent[] = [];
   for (const row of due.slice(0, lastMine + 1 + SETTLE_FOR_OTHERS)) {
     try {
-      await settleOne(repo, war, row, known);
+      duels.push(...(await settleOne(repo, war, row, known)));
     } catch (error) {
       deps.log?.(error);
     }
   }
+  if (duels.length > 0) deps.onCatchUp?.(duels);
 }
 
 /** L'humain visé par un ordre d'espionnage ou d'attaque, s'il y en a un. */

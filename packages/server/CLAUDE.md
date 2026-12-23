@@ -75,11 +75,13 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `landMeasure.ts` : la mesure de la terre ferme (règle C-17, ADR 0115) — après un ordre accepté
   d'un APEX, les rangs 21 lancés et les récoltes que les événements grossissent, en totaux par
   saison sans le joueur (`noter_terre`) ; un gardien les lit dans `/stats` (`statistiques_terre`).
-- `heroMeasure.ts` : la mesure des héros (règle C-17, ADR 0135, 0145) — après un ordre accepté,
-  les coffres gagnés et ouverts, leurs rangs, les accélérateurs qui en sortent, les raretés
-  obtenues, les héros mis en place, les recherches des héros lancées, l'ambre gagnée et payée, en
-  totaux par saison sans le joueur, toutes les mesures d'un ordre en un seul appel
-  (`noter_heros_lot`) ; un gardien les lit dans `/stats` (`statistiques_heros`).
+- `heroMeasure.ts` : la mesure des héros (règle C-17, ADR 0135, 0145, 0173) — après un ordre accepté,
+  une visite ou un duel réglé (`onCatchUp`) : les coffres gagnés et ouverts, leurs rangs, les
+  accélérateurs, les raretés obtenues, les héros mis en place, les étoiles payées, les héros
+  dévorés, l'expérience gagnée (`experience:pve`, `leviathan`, `human`), les recherches des
+  héros, l'ambre gagnée et payée, en totaux par saison sans le joueur, toutes les mesures d'un
+  ordre en un seul appel (`noter_heros_lot`) ; un gardien les lit dans `/stats`
+  (`statistiques_heros`).
 - `reserveMeasure.ts` : la mesure de la réserve de départ (règle C-17, ADR 0141) — après une
   visite (`/etat`) d'une partie qui existait déjà, les retours des jours 1 à 10 et ceux où un
   stock dépasse la réserve ordinaire, les retours du jour 11 et ceux où un stock dépasse le

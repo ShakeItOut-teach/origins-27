@@ -18,7 +18,7 @@ const ARMY = `${SLOW}
   state.troops = { ...state.troops, hunter: 60, armored: 60, swift: 60 };
   state.organelles = { ...state.organelles, nursery: 6, symbiosome: 1 };
   state.heroes.arrival = Math.max(0, state.heroes.arrival - 1);
-  state.heroes.owned = { "heros-limule": { level: 3, stars: 1, absorbed: 0 } };
+  state.heroes.owned = { "heros-limule": { level: 3, stars: 1, experience: 0 } };
   state.heroes.offense = "heros-limule";`;
 
 const LOCAL = {
