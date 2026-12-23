@@ -357,7 +357,7 @@
       "packages/client/src/game/research.test.ts": 9,
       "packages/client/src/game/research.ts": 23,
       "packages/client/src/game/researchTree.test.ts": 11,
-      "packages/client/src/game/researchTree.ts": 61,
+      "packages/client/src/game/researchTree.ts": 60,
       "packages/client/src/game/resourceFacts.test.ts": 1,
       "packages/client/src/game/resourceFacts.ts": 22,
       "packages/client/src/game/returnNews.test.ts": 4,

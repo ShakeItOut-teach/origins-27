@@ -317,12 +317,17 @@ export function evolutionEffect(state: PlayerState, lang: Lang, id: EvolutionId)
   return effectLine(lang, BALANCE.evolutions[id].stat, evolutionSteps(state, id));
 }
 
-/** L'effet d'un pouvoir militaire : ce qu'il donne, et ce que donnera le niveau suivant. */
-export function drillEffect(state: PlayerState, lang: Lang, id: DrillId): string {
+export function drillSteps(state: PlayerState, id: DrillId): EvolutionSteps {
   const level = state.drills[id];
-  const last = drillOffer(state, id).blocked === "maxLevel";
-  const next = last ? null : drillBonus(id, level + 1);
-  return effectLine(lang, BALANCE.drills.powers[id].stat, { now: drillBonus(id, level), next });
+  const now = drillBonus(id, level);
+  if (drillOffer(state, id).blocked === "maxLevel") return { now, next: null, floor: false };
+  const after = { ...state, drills: { ...state.drills, [id]: level + 1 } };
+  const floor = statSteps(state, after, BALANCE.drills.powers[id].stat).still;
+  return { now, next: floor && level > 0 ? null : drillBonus(id, level + 1), floor };
+}
+
+export function drillEffect(state: PlayerState, lang: Lang, id: DrillId): string {
+  return effectLine(lang, BALANCE.drills.powers[id].stat, drillSteps(state, id));
 }
 
 /** Ce qui empêche d'exprimer une évolution, dit au joueur ; rien si on peut la lancer. */

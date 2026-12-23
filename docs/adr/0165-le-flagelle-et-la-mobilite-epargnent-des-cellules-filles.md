@@ -76,8 +76,9 @@ Deux effets de l'addition, à connaître :
 - 15 points retirés à ce que le Noyau a laissé pèsent plus que 15 % : au Noyau 20, le Flagelle évite
   environ un quart des morts restantes (de 62 à 47 pour cent), la lignée ensuite un cinquième ;
 - un joueur qui a le gène et la lignée au Noyau 20 n'a plus rien à gagner après la Survie 3. Les
-  niveaux 4 à 8 (74 400 sucre, 49 600 briques, 9 920 protéines) ne lui donnent rien, et la fiche de
-  la Survie ne le dit pas.
+  niveaux 4 à 8 (74 400 sucre, 49 600 briques, 9 920 protéines) ne lui donnent rien : la fiche de la
+  Survie le dit alors, « Plancher atteint : le niveau suivant n'apporte rien de plus », sans promettre
+  de suite.
 
 **Reste ouvert, à trancher par le propriétaire.** Claude conseille que les pertes se multiplient,
 comme les durées et l'entretien (ADR 0093, ADR 0145) : « −15 % » voudrait alors dire exactement 15 %

@@ -1,14 +1,17 @@
-import { MICRO, createPlayer } from "@o27/core";
+import { MICRO, createPlayer, modifierPercent } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, DRILL_IDS } from "@o27/data";
+import type { DrillId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { DrillDetail } from "../ui/DrillDetail";
 import { DrillPanel } from "../ui/DrillPanel";
 import { drillFact, drillLegend, drillPriceShown } from "./drillFacts";
 import { factIcons, legendOf, line } from "./facts";
 import { rankPriceIcons } from "./priceIcons";
 import { STAT_ICONS } from "./statFacts";
+import { translate } from "./text";
 
 /**
  * Les pouvoirs militaires en icônes et en chiffres (G-60) : les icônes de ce que le pouvoir change,
@@ -26,6 +29,29 @@ function player(drills: Partial<PlayerState["drills"]> = {}): PlayerState {
     resources: { sugar: 90_000 * MICRO, bricks: 90_000 * MICRO, proteins: 900 * MICRO },
     drills: { fury: 0, guard: 0, survival: 0, haste: 0, ...drills },
   };
+}
+
+function hardened(survival: number, hero = false): PlayerState {
+  const base = player({ survival });
+  const owned = { "heros-mosasaure": { level: 1, stars: 0, absorbed: 0 } };
+  return {
+    ...base,
+    organelles: { ...base.organelles, nucleus: 20 },
+    mutations: ["swiftCilia", "quickDivision", "flagellum"],
+    heroes: hero ? { ...base.heroes, owned, offense: "heros-mosasaure" } : base.heroes,
+  };
+}
+
+function drillSheet(state: PlayerState, id: DrillId): string {
+  return renderToStaticMarkup(
+    createElement(DrillDetail, {
+      state,
+      lang: "fr",
+      id,
+      onOrder: () => undefined,
+      onOpenStore: () => undefined,
+    }),
+  );
 }
 
 describe("un pouvoir militaire en icônes (G-60)", () => {
@@ -55,6 +81,41 @@ describe("un pouvoir militaire en icônes (G-60)", () => {
     const parts = drillFact(top, "fr", "fury").parts;
     expect(parts.filter((part) => part.text !== undefined)).toHaveLength(1);
     expect(parts.map((part) => part.icon)).not.toContainEqual(line("then"));
+  });
+
+  it("au plancher des pertes, la fiche de la Survie le dit et ne promet plus de niveau suivant", () => {
+    const FLOOR_NOTE = `data-testid="drill-floor">${translate("fr", "tree.state.floor")}`;
+    const cases = [
+      [hardened(2), /^Pertes au combat\s:\s−10\s%\s→\s−15\s%$/u, false],
+      [hardened(3), /^Pertes au combat\s:\s−15\s%$/u, true],
+      [hardened(2, true), /^Pertes au combat\s:\s−10\s%$/u, true],
+      [hardened(BALANCE.drills.maxLevel), /^Pertes au combat\s:\s−40\s%$/u, false],
+    ] as const;
+    for (const [state, label, floor] of cases) {
+      const fact = drillFact(state, "fr", "survival");
+      expect(fact.label).toMatch(label);
+      const html = drillSheet(state, "survival");
+      expect(html).toContain(`aria-label="${fact.label}"`);
+      expect(html.includes(FLOOR_NOTE)).toBe(floor);
+    }
+    expect(drillSheet(hardened(3), "survival")).toMatch(
+      /<button type="button" class="button button-small" data-testid="drill-buy-survival">/,
+    );
+  });
+
+  it("au plancher sans aucun niveau de Survie, la fiche dit ce que vaut le premier et le plancher", () => {
+    const base = hardened(0, true);
+    const owned = {
+      ...base.heroes.owned,
+      "heros-coelacanthe": { level: 1, stars: 0, absorbed: 0 },
+    };
+    const state = {
+      ...base,
+      heroes: { ...base.heroes, owned, defense: "heros-coelacanthe" as const },
+    };
+    expect(modifierPercent(state, "losses")).toBe(BALANCE.modifierFloorPercent);
+    expect(drillFact(state, "fr", "survival").label).toMatch(/^Pertes au combat\s:\s−5\s%$/u);
+    expect(drillSheet(state, "survival")).toContain('data-testid="drill-floor"');
   });
 
   it("la légende : l'icône du pouvoir, le chevron s'il y a un niveau suivant, le prix", () => {

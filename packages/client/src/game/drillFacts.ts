@@ -4,22 +4,21 @@
  * « ensuite » et ce que donnera le niveau suivant. La phrase d'avant (« Attaque : +4 % → +6 % »)
  * reste à voix haute.
  */
-import { drillBonus, drillOffer, orderNeeds } from "@o27/core";
+import { drillOffer, orderNeeds } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { DrillId } from "@o27/data";
 import { factIcons, legendOf } from "./facts";
 import type { Fact, LegendEntry } from "./facts";
 import { costLineIcons, rankPriceIcons } from "./priceIcons";
-import { drillEffect, shownSteps, signedPercent } from "./researchTree";
+import { drillEffect, drillSteps, shownSteps, signedPercent } from "./researchTree";
 import { statFact } from "./statFacts";
 import type { Lang } from "./text";
 
 export function drillFact(state: PlayerState, lang: Lang, id: DrillId): Fact {
-  const level = state.drills[id];
   const stat = BALANCE.drills.powers[id].stat;
-  const upper = drillOffer(state, id).blocked === "maxLevel" ? null : drillBonus(id, level + 1);
-  const { now, next } = shownSteps(drillBonus(id, level), upper);
+  const steps = drillSteps(state, id);
+  const { now, next } = shownSteps(steps.now, steps.next);
   return statFact(
     drillEffect(state, lang, id),
     stat,
