@@ -44,8 +44,9 @@ que rien n'y mène, et tous les onglets ouverts par la table paraissaient d'un c
 3. **Les onglets paraissent un à un.** La table de déblocage ne change pas : elle dit quels
    onglets sont ouverts. L'appareil retient ceux que le joueur a vus (`o27.onglets.v1`) ; un seul
    onglet nouveau se montre à la fois, dans l'ordre Héros, Cellule, Carte, Récits, Plus (Plus en
-   dernier : c'est le « Plus » du plan), annoncé par « Nouveau : … » au-dessus de la barre, sans
-   filet sur l'onglet (G-46). Tant que les dix coffres sont fermés, les Héros restent toujours
+   dernier : c'est le « Plus » du plan), sauf si un onglet déjà annoncé n'a pas encore été ouvert : il
+   retient les autres (voir « L'annonce s'en va »). Il est annoncé par « Nouveau : … » au-dessus de la barre, sans
+   filet sur l'onglet (G-46) ; l'annonce ne reste pas (voir « L'annonce s'en va »). Tant que les dix coffres sont fermés, les Héros restent toujours
    là et les autres onglets attendent ; si l'arrivée n'a pas pu se montrer et que la cellule a
    été vue d'abord, les Héros ne disparaissent pas. Un tuto en cours montre toujours l'onglet où
    il mène, même jamais visité. Un joueur
@@ -70,12 +71,88 @@ que rien n'y mène, et tous les onglets ouverts par la table paraissaient d'un c
    (le premier combat) ouverte avant la fin des 20 minutes. Mesuré : coffres à 0 s, premier
    chantier à 4 s, carte à 2 min 29, chasse ouverte entre 7 et 10 minutes.
 
+## L'annonce s'en va (23/12/2026)
+
+L'annonce restait jusqu'à ce que le joueur ouvre l'onglet. Le propriétaire, devant « Nouveau :
+Plus » sur la Carte, a écrit, mot pour mot :
+
+> « Qu'est ce que ce : nouveau plus ? »
+
+puis :
+
+> « Si j'avais déjà ouvert l'océan et il reste »
+
+Le reste est la lecture de Claude, la durée comprise :
+
+- **Chaque onglet s'annonce une seule fois**, 6 secondes (la durée d'une image d'un récit, lue dans
+  le jeton `--dur-story`), puis l'annonce s'en va d'elle-même ; tout de suite si l'on ouvre
+  l'onglet. L'onglet reste dans la barre, même jamais ouvert, et retient les autres tant qu'il ne
+  l'est pas (voir plus bas).
+- **Elle ne revient pas** en changeant d'onglet ni en rechargeant. Montrée une seconde, elle est
+  retenue par l'appareil sous une clé à part (`o27.onglets-annonces.v1`) : `o27.onglets.v1` garde
+  son sens et sa forme, et se relit comme avant. Un joueur dont l'annonce restait la voit donc une
+  dernière fois.
+- **Son temps ne s'écoule que si on la voit.** Il attend quand la page est cachée (un autre onglet
+  du navigateur, le téléphone en veille), et quand une fiche ou une fenêtre (`.veil`), la carte
+  « À savoir » d'un tuto ou le bouton du combat (`.strike`) la couvre. Un bandeau (`.loss`) ne la
+  couvre pas. L'écran est regardé quatre fois par seconde : seuls les moments où on la voit
+  comptent. Sous l'arrivée, aucun onglet n'est annoncé.
+- **À voix haute, une fois, au même moment.** Un lecteur d'écran dit un texte qui arrive dans sa
+  zone (`role="status"`), pas un texte né avec elle, ni sous une fenêtre. La zone naît vide, à côté
+  de l'annonce écrite, et se remplit dès qu'on voit l'annonce.
+- **Rien ne bouge quand elle part** : sur un écran large, elle passe sous les onglets du rail.
+  Avant eux, son départ les aurait fait remonter sous la souris.
+- **Un minuteur plutôt que la fin d'une animation** : avec « réduire les animations », aucune
+  animation ne joue, donc aucune ne finirait ; l'annonce resterait.
+- Nouvelle partie, compte effacé ou retour par e-mail : la clé s'oublie avec les deux autres
+  (`forgetArrival`).
+
+**Un onglet nouveau attend qu'on ait ouvert le précédent**, même une fois l'annonce de celui-ci
+partie. C'est la décision du propriétaire, le 23/12/2026. La question posée :
+
+> « L'annonce « Nouveau : Plus » s'est affichée, mais vous n'avez pas ouvert « Plus », et un autre
+> onglet est prêt : A, il s'affiche tout de suite ; B, il attend que vous ayez ouvert « Plus »,
+> comme aujourd'hui. »
+
+Sa réponse, mot pour mot :
+
+> « B : il attend que vous ayez ouvert « Plus », comme aujourd'hui. »
+
+> « Donc je valide B mais je ne valide pas la solution du "plus" avec les petits points. On peut
+> envisager des onglets plus petits ? »
+
+Il ne valide donc pas l'onglet « Plus » lui-même : son remplacement se décide à part, dans une autre
+branche.
+
+La règle, telle que le code la fait (`newTab`, `packages/client/src/game/tabsMet.ts`) :
+
+- **Un onglet annoncé et pas encore ouvert retient tout autre onglet nouveau**, quel que soit son
+  rang dans l'ordre du point 3, qui ne sert qu'à choisir le suivant. Aucun onglet n'est nommé.
+- Il reste montré sans être annoncé une deuxième fois. L'ouvrir présente aussitôt le suivant.
+- Trois exceptions : l'onglet où mène un tuto en cours se montre toujours ; tant que les coffres
+  d'arrivée sont fermés, seuls les Héros se présentent ; un onglet déjà visité ne disparaît jamais.
+- Personne ne reste coincé : l'onglet qui retient est toujours dans la barre, et le toucher suffit.
+- « Ouvert » se retient par appareil. « Plus » annoncé sur un téléphone et ouvert seulement sur un
+  ordinateur retient donc encore la Carte sur le téléphone, jusqu'à ce qu'on l'y touche ou qu'un
+  tuto mène à la Carte.
+
+Vérifié par `src/ui/TabNew.test.ts` (l'annonce) et `src/game/tabsMet.test.ts` (qui retient qui) à chaque
+`pnpm check`, et à la main dans un vrai navigateur,
+« réduire les animations » compris : `node scripts/essais/annonce-onglet.cjs [adresse] [dossier des
+captures] [port]`, un serveur du jeu ouvert.
+
+Le navigateur de cet essai, comme celui des autres scripts, se ferme par `close()`
+(`scripts/video/navigateur.cjs`), même si l'essai échoue en route : `close()` lui demande de se
+fermer (`Browser.close`), puis arrête son processus. Edge, lancé par un script, se relançait dans un
+second processus que personne n'arrêtait ; `--edge-skip-compat-layer-relaunch` l'en empêche. Et
+`open()` refuse un port où un navigateur répond déjà : sinon il fermerait celui d'un autre.
+
 ## Conséquences
 
 - La page de titre, ses styles et ses textes morts (`opening.text`, `opening.note`) disparaissent ;
   « Naître » garde son repère (`opening-start`) pour les scripts. Le film de présentation passe
   l'arrivée en trois touchers.
-- Deux clés de stockage de plus, versionnées, tolérantes (F-19) : absentes ou abîmées, le jeu
+- Trois clés de stockage de plus, versionnées, tolérantes (F-19) : absentes ou abîmées, le jeu
   montre tout.
 - Ni la table de déblocage ni l'équilibrage ne changent.
 - Le premier chargement : seul l'écran de l'arrivée (`ui/Arrival.tsx`, `ui/Arrival.css`) est

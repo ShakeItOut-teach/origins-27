@@ -8,8 +8,15 @@
  */
 import { useEffect, useState } from "react";
 
+const SHEET = ".veil";
+const KNOW = "[data-tuto-know]";
+
 /** Ce qui, à l'écran, est une fenêtre, une fiche ou un bandeau à lire. */
-export const WINDOW_SELECTOR = ".veil, .loss, [data-tuto-know]";
+export const WINDOW_SELECTOR = `${SHEET}, .loss, ${KNOW}`;
+
+export function pageCovered(page: Pick<Document, "querySelector" | "hidden">): boolean {
+  return page.hidden || page.querySelector(`${SHEET}, ${KNOW}, .strike`) !== null;
+}
 
 /** Vrai si une fenêtre, une fiche ou un bandeau est ouvert sous `root`. */
 export function screenBusy(root: Pick<ParentNode, "querySelector">): boolean {
