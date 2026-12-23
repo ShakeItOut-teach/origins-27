@@ -85,3 +85,11 @@ Le reste est le choix de Claude :
 - Essais : `ui/Voice.test.ts`, `ui/ScreenNotes.test.ts` et `ui/FeedbackPanel.test.ts` dessinent
   chaque endroit corrigé ici et refusent une zone qui naît pleine. `ui/FeedbackPanel.test.ts` tient
   aussi les étoiles, et `ui/LineIcon.test.ts` leurs trois dessins.
+- La branche `petits-defauts` réunit quatre corrections indépendantes, contre la règle C-13 : le
+  petit menu ouvert, qu'aucune annonce ne couvre plus ; le focus rendu au noyau quand on quitte le
+  tableau ; le stockage du Muséum ; et cette décision-ci. Leurs points de revue y sont corrigés aussi.
+  Question posée au propriétaire le 23/12/2026, mot pour mot : « Acceptez-vous de garder tel quel
+  l'historique des étapes enregistrées du rapport de combat, du Centrosome, des petits défauts et des
+  trois sorties ? » Sa réponse, mot pour mot : « 2. Oui » (la deuxième question du message).
+  L'historique reste tel quel. **C'est un écart à C-13, accepté pour cette branche seulement** ; la
+  règle ne change pas pour les suivantes.
