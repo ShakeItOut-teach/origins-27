@@ -144,7 +144,6 @@
       "packages/client/src/game/buildQueue.test.ts": 8,
       "packages/client/src/game/buildQueue.ts": 12,
       "packages/client/src/game/buttonKind.ts": 11,
-      "packages/client/src/game/capsuleSteps.ts": 11,
       "packages/client/src/game/cellFacts.test.ts": 6,
       "packages/client/src/game/cellFacts.ts": 40,
       "packages/client/src/game/cellLegend.ts": 6,
@@ -236,9 +235,9 @@
       "packages/client/src/game/helpSeen.test.ts": 1,
       "packages/client/src/game/helpSeen.ts": 16,
       "packages/client/src/game/heroFacts.test.ts": 8,
-      "packages/client/src/game/heroFacts.ts": 48,
+      "packages/client/src/game/heroFacts.ts": 42,
       "packages/client/src/game/heroReveal.test.ts": 2,
-      "packages/client/src/game/heroReveal.ts": 22,
+      "packages/client/src/game/heroReveal.ts": 13,
       "packages/client/src/game/heroView.test.ts": 1,
       "packages/client/src/game/heroView.ts": 16,
       "packages/client/src/game/idle.test.ts": 2,
@@ -466,7 +465,7 @@
       "packages/client/src/sound/useSound.test.ts": 3,
       "packages/client/src/sound/useSound.ts": 26,
       "packages/client/src/sound/voices.ts": 20,
-      "packages/client/src/theme/app.css": 123,
+      "packages/client/src/theme/app.css": 112,
       "packages/client/src/theme/browserBar.test.ts": 8,
       "packages/client/src/theme/buttons.css": 5,
       "packages/client/src/theme/charte.test.ts": 7,
@@ -476,7 +475,7 @@
       "packages/client/src/theme/plate.css": 15,
       "packages/client/src/theme/plate.test.ts": 10,
       "packages/client/src/theme/presentation.test.ts": 23,
-      "packages/client/src/theme/tokens.css": 125,
+      "packages/client/src/theme/tokens.css": 119,
       "packages/client/src/theme/typography.test.ts": 5,
       "packages/client/src/ui/AccountLink.tsx": 10,
       "packages/client/src/ui/AccountSheet.tsx": 24,
@@ -530,8 +529,6 @@
       "packages/client/src/ui/buttonsCss.test.ts": 4,
       "packages/client/src/ui/CalendarSheet.test.ts": 1,
       "packages/client/src/ui/CalendarSheet.tsx": 2,
-      "packages/client/src/ui/CapsuleOpening.css": 8,
-      "packages/client/src/ui/CapsuleOpening.tsx": 19,
       "packages/client/src/ui/CellLegend.tsx": 2,
       "packages/client/src/ui/CellLive.css": 5,
       "packages/client/src/ui/CellLive.test.ts": 1,
@@ -560,8 +557,7 @@
       "packages/client/src/ui/CheatPanel.tsx": 10,
       "packages/client/src/ui/CheatSanctions.tsx": 5,
       "packages/client/src/ui/CheatVerdicts.tsx": 5,
-      "packages/client/src/ui/ChestOverlay.test.ts": 3,
-      "packages/client/src/ui/ChestOverlay.tsx": 15,
+      "packages/client/src/ui/ChestOverlay.test.ts": 2,
       "packages/client/src/ui/ClosedLevel.css": 8,
       "packages/client/src/ui/ClosedLevel.tsx": 10,
       "packages/client/src/ui/ClosedSeason.css": 6,
@@ -649,7 +645,7 @@
       "packages/client/src/ui/HelpSheet.test.ts": 3,
       "packages/client/src/ui/HelpSheet.tsx": 9,
       "packages/client/src/ui/HeroChests.tsx": 13,
-      "packages/client/src/ui/HeroCollection.tsx": 11,
+      "packages/client/src/ui/HeroCollection.tsx": 7,
       "packages/client/src/ui/HeroDevour.test.ts": 6,
       "packages/client/src/ui/HeroDevour.tsx": 5,
       "packages/client/src/ui/Heroes.css": 18,
@@ -661,7 +657,6 @@
       "packages/client/src/ui/HeroSheet.css": 11,
       "packages/client/src/ui/HeroSheet.tsx": 15,
       "packages/client/src/ui/HeroSheetBody.tsx": 5,
-      "packages/client/src/ui/heroStyles.test.ts": 5,
       "packages/client/src/ui/HeroTasks.tsx": 11,
       "packages/client/src/ui/HeroTeam.test.ts": 6,
       "packages/client/src/ui/HeroTeam.tsx": 12,
@@ -766,7 +761,6 @@
       "packages/client/src/ui/ReturnTable.css": 4,
       "packages/client/src/ui/ReturnTable.tsx": 6,
       "packages/client/src/ui/ReturnWindows.tsx": 3,
-      "packages/client/src/ui/RevealCard.tsx": 5,
       "packages/client/src/ui/RivalGuard.tsx": 5,
       "packages/client/src/ui/RivalsList.test.ts": 7,
       "packages/client/src/ui/RivalsView.css": 8,
@@ -1368,14 +1362,11 @@
       "supabase/tests/acces.sql": 456,
       "supabase/tests/remise-a-zero.sql": 48
     },
-    "F-08/couleur": {
-      "packages/client/src/theme/app.css › fill: #000;": 1
-    },
     "F-09/important": {
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 1514
+      "packages/client/src/theme/app.css": 1302
     }
   },
   "controles_a_construire": [

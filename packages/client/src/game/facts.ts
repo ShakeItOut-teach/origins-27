@@ -84,7 +84,8 @@ export type FactLine =
   // La prévision d'un combat : le plus petit groupe qui gagne, ajouter ce qui manque, l'incertain.
   | "fit"
   | "add"
-  | "maybe";
+  | "maybe"
+  | "lock";
 
 /**
  * Une icône d'un fait : au trait, ou la gravure d'une cellule fille, de la Paroi, d'un organite ;
@@ -189,6 +190,7 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   fit: "cut.fore.justEnough",
   add: "cut.fore.add",
   maybe: "cut.fore.maybe",
+  lock: "hero.toFind",
 };
 
 /** Les mots d'un écran pour une icône, quand le sens reste mais que la phrase change (G-04). */

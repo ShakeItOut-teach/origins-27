@@ -1,7 +1,24 @@
+import { MICRO } from "@o27/core";
 import { createElement } from "react";
+import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { mountLive } from "../game/liveHooks.fixture";
+import type { Live } from "../game/liveHooks.fixture";
+import { onLootHome } from "../game/lootFlight";
+import { declared, layerNumber } from "../game/sheetRules";
+import { readSheet } from "../game/tokenSheet.fixture";
+import { ChestActs } from "./ChestActs";
+import { ChestItems } from "./ChestItems";
 import { ChestOverlay } from "./ChestOverlay";
+import { Dialog } from "./Dialog";
+import { GlyphClose } from "./GlyphClose";
+import { propsOf, walk } from "./heldHooks.fixture";
+
+vi.mock("react", async (original) => {
+  const real = await original<Record<string, unknown>>();
+  return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks(real) };
+});
 
 /** Le coffre à ouvrir, avant qu'on le touche. */
 function closed(waiting: number, all: boolean): string {
@@ -31,22 +48,154 @@ describe("ouvrir tous les coffres d'un geste (QV-09)", () => {
   });
 });
 
-/** Les feuilles telles qu'elles sont écrites (le client n'a pas les types de Node). */
-const disk = (
-  globalThis as unknown as {
-    process: {
-      getBuiltinModule: (name: "node:fs") => {
-        readFileSync: (path: URL, encoding: "utf8") => string;
-      };
-    };
-  }
-).process.getBuiltinModule("node:fs");
-const sheet = (name: string): string =>
-  disk.readFileSync(new URL(`../theme/${name}`, import.meta.url), "utf8");
+type Parts = Readonly<Record<string, unknown>> & {
+  readonly children?: unknown;
+  readonly onClick?: () => void;
+  readonly ref?: { current: unknown };
+};
+type OverlayProps = Parameters<typeof ChestOverlay>[0];
+
+const LOOT = { sugar: 0, bricks: 0, proteins: 40 * MICRO, energy: 5, boosts: 2 };
+
+const WRITTEN = { getBoundingClientRect: () => ({ x: 10, y: 20, width: 40, height: 20 }) };
+
+let scene: Live<OverlayProps> | null = null;
+const focused: string[] = [];
+const partsOf = (tree: unknown) =>
+  walk(tree).flatMap((one) =>
+    one.type === ChestActs ? walk(ChestActs(one.props as Parameters<typeof ChestActs>[0])) : [one],
+  ) as ReactElement<Parts>[];
+const part = (tree: unknown, id: string) =>
+  partsOf(tree).find((one) => one.props["data-testid"] === id);
+
+function live(props: Partial<OverlayProps>) {
+  const onClose = vi.fn();
+  const attach = (tree: unknown): void => {
+    for (const { props: found } of partsOf(tree))
+      if (found.ref !== undefined)
+        found.ref.current = { focus: () => focused.push(String(found["data-testid"])) };
+    const list = propsOf(tree, ChestItems)?.list as { current: unknown } | undefined;
+    if (list !== undefined) list.current = { querySelector: () => WRITTEN };
+  };
+  const all: OverlayProps = {
+    lang: "fr",
+    title: "Coffre du Léviathan",
+    tone: "leviathan",
+    waiting: 1,
+    onOpen: () => ({ loot: LOOT, count: 1 }),
+    onNext: () => undefined,
+    onClose,
+    ...props,
+  };
+  const mounted = mountLive(ChestOverlay, all, attach);
+  scene = mounted;
+  const tree = () => mounted.tree();
+  const click = (id: string): void => part(tree(), id)?.props.onClick?.();
+  return {
+    tree,
+    click,
+    onClose,
+    said: () => part(tree(), "chest-said")?.props.children,
+    open: (waiting: number) => {
+      click("chest-box");
+      mounted.set({ ...all, waiting });
+    },
+  };
+}
+
+describe("le champignon est une fenêtre du jeu (F-12, G-17, ADR 0166)", () => {
+  afterEach(() => {
+    scene?.unmount();
+    scene = null;
+    focused.length = 0;
+    vi.unstubAllGlobals();
+  });
+  const start = (props: Partial<OverlayProps> = {}) => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    return live(props);
+  };
+
+  it("le champignon passe par le dialogue du jeu, avec sa croix", () => {
+    const { tree } = start();
+    const dialog = propsOf(tree(), Dialog);
+    expect(dialog?.close?.label).toBe("Fermer");
+    expect(dialog?.initialFocus?.current).not.toBeNull();
+    expect(part(tree(), "chest-title")?.props.id).toBe(dialog?.titleId);
+    expect(propsOf(tree(), GlyphClose)).not.toBeNull();
+  });
+
+  it("ouvert, le focus va au bouton principal", () => {
+    start().open(2);
+    expect(focused).toEqual(["chest-next"]);
+    focused.length = 0;
+    start().open(0);
+    expect(focused).toEqual(["chest-close"]);
+  });
+
+  it("le bouton principal s'en va : le focus passe à celui qui reste", () => {
+    const { open } = start();
+    open(2);
+    open(0);
+    expect(focused).toEqual(["chest-next", "chest-close"]);
+  });
+
+  it("fermé après l'ouverture, d'où que ce soit, le butin s'envole", () => {
+    const flown: string[] = [];
+    const stop = onLootHome((launches) => flown.push(...launches.map(({ kind }) => kind)));
+    for (const how of ["croix", "fond"]) {
+      const { tree, open, onClose } = start();
+      open(0);
+      if (how === "croix") propsOf(tree(), GlyphClose)?.onClose();
+      else propsOf(tree(), Dialog)?.close?.onClose();
+      expect(onClose, how).toHaveBeenCalledTimes(1);
+    }
+    stop();
+    expect(flown).toEqual(["proteins", "energy", "proteins", "energy"]);
+  });
+
+  it("la zone de la voix est là, vide, avant l'ouverture ; ouvert, elle dit chaque gain", () => {
+    const { said, open, tree } = start();
+    expect(part(tree(), "chest-said")?.props.role).toBe("status");
+    expect(said()).toBe("");
+    open(0);
+    const words = String(said());
+    for (const one of [
+      "Protéines\u00a0: +40",
+      "Énergie\u00a0: +5",
+      "Accélérateurs gagnés\u00a0: 2",
+    ])
+      expect(words).toContain(one);
+  });
+
+  it("un coffre déjà ouvert ailleurs le dit, à l'écran et à la voix, et reste fermé", () => {
+    const { tree, open, said, onClose } = start({
+      onOpen: () => null,
+      onOpenAll: () => null,
+    });
+    open(3);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(said()).toBe("Ce coffre n’est plus là\u00a0: il a déjà été ouvert.");
+    expect(part(tree(), "chest-hint")?.props.children).toBe(said());
+    expect(part(tree(), "chest-box")?.props.disabled).toBe(true);
+    expect(part(tree(), "chest-open-all")).toBeUndefined();
+    expect(focused).toEqual(["chest-close"]);
+  });
+});
+
+describe("la couche du coffre (F-08)", () => {
+  it("le voile du coffre prend sa couche aux jetons, derrière les grains qui volent", () => {
+    const tokens = readSheet("../theme/tokens.css");
+    const layer = declared(readSheet("../ui/ChestOverlay.css"), ".chest-veil", "z-index");
+    expect(layer).toBe("var(--layer-chest)");
+    expect(layerNumber(tokens, "var(--layer-flights)")).toBeGreaterThan(
+      layerNumber(tokens, layer ?? ""),
+    );
+  });
+});
 
 describe("le chapeau du coffre champignon (G-54, ADR 0152)", () => {
-  const app = sheet("app.css");
-  const tokens = sheet("tokens.css");
+  const app = readSheet("../ui/ChestOverlay.css");
+  const tokens = readSheet("../theme/tokens.css");
   /** Une couleur `#rrggbb` des jetons, en trois nombres. */
   const color = (name: string): number[] => {
     const hex = new RegExp(`--${name}: #([0-9a-f]{6});`).exec(tokens)?.[1] ?? "";
