@@ -868,7 +868,7 @@
       "packages/client/src/ui/Stock.css": 7,
       "packages/client/src/ui/Stock.tsx": 23,
       "packages/client/src/ui/StorageHint.test.ts": 1,
-      "packages/client/src/ui/StorageHint.tsx": 7,
+      "packages/client/src/ui/StorageHint.tsx": 6,
       "packages/client/src/ui/StoryNext.tsx": 1,
       "packages/client/src/ui/TabBar.css": 6,
       "packages/client/src/ui/TabBar.test.ts": 1,

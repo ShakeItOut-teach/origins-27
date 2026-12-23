@@ -4,10 +4,13 @@ import type { Order } from "@o27/data";
 import type * as React from "react";
 import { isValidElement } from "react";
 import type { ReactElement, ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LAST_BIRTH_KEY } from "../game/birthMemory";
 import { ONE_BIRTH } from "../game/centrosomeView";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
+import { shortfalls } from "../game/missing";
+import type * as Missing from "../game/missing";
 import { ArmyFolds } from "./ArmyFolds";
 import { CentrosomePanel } from "./CentrosomePanel";
 import { TroopLine } from "./TroopLine";
@@ -21,6 +24,11 @@ import { UpgradeLine } from "./UpgradeLine";
 
 const phone = vi.hoisted(() => ({ keyboard: 0 }));
 vi.mock("../game/useKeyboardRoom", () => ({ useKeyboardRoom: () => phone.keyboard }));
+
+vi.mock("../game/missing", async (original) => {
+  const real = await original<typeof Missing>();
+  return { ...real, shortfalls: vi.fn(real.shortfalls) };
+});
 
 const slots: unknown[] = [];
 let at = 0;
@@ -231,15 +239,34 @@ describe("les touchers", () => {
     expect(opened).toHaveBeenCalledWith("nucleus");
   });
 
-  it("il manque des protéines : « Chasser une proie » mène à la carte (G-38)", () => {
+  const refused = (state: PlayerState, cost: Partial<PlayerState["resources"]>) => {
     const went = vi.fn();
-    const refusal = TroopRefusal({
-      ...{ state: player({}, 0), lang: "fr" as const, id: "pourquoi", full: false },
-      cost: { sugar: 0, bricks: 0, proteins: 5 * MICRO },
-      ...{ onOpen: nothing, onGo: went },
-    });
-    byId(walk(refusal), "birth-path-hunt").onClick?.();
-    expect(went).toHaveBeenCalledWith({ tab: "map", rubric: null });
+    const opened = vi.fn();
+    const drawn = (lang: "fr" | "en"): ReactElement =>
+      TroopRefusal({
+        ...{ state, lang, id: "pourquoi", full: false, onOpen: opened, onGo: went },
+        cost: { sugar: 0, bricks: 0, proteins: 0, ...cost },
+      });
+    const text = (lang: "fr" | "en"): string =>
+      renderToStaticMarkup(drawn(lang)).replace(/<[^>]*>/g, "|");
+    const touch = (path: string): void => {
+      byId(walk(drawn("fr")), `birth-path-${path}`).onClick?.();
+    };
+    return { went, opened, text, touch };
+  };
+  const MAP = { tab: "map", rubric: null };
+  it("il manque des protéines : « Chasser une proie » mène à la carte (G-38)", () => {
+    const { went, text, touch } = refused(player({}, 0), { proteins: 5 * MICRO });
+    touch("hunt");
+    expect(went).toHaveBeenCalledWith(MAP);
+    expect(text("fr")).toContain("|Chasser une proie|");
+  });
+
+  it("un refus ne calcule ce qui manque qu'une fois (F-16)", () => {
+    const { text } = refused(player({}, 0), { sugar: 50 * MICRO });
+    vi.mocked(shortfalls).mockClear();
+    text("fr");
+    expect(shortfalls).toHaveBeenCalledOnce();
   });
 
   it("montrer les niveaux fermés compte `closedTroops` ; les ranger ne compte rien", () => {
