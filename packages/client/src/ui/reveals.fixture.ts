@@ -2,15 +2,6 @@ import { HEROES } from "@o27/data";
 import type { HeroId, HeroRarity } from "@o27/data";
 import type { Reveal, RevealKind } from "../game/heroReveal";
 
-export const RARITIES = [
-  "common",
-  "uncommon",
-  "rare",
-  "epic",
-  "legendary",
-  "mythic",
-] as const satisfies readonly HeroRarity[];
-
 const HERO_OF: Readonly<Record<HeroRarity, HeroId>> = {
   common: "heros-ammonite",
   uncommon: "heros-coelacanthe",

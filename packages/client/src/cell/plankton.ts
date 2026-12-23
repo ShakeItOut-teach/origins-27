@@ -1,18 +1,3 @@
-export const PLANKTON = [
-  "drop",
-  "essence",
-  "bubble",
-  "egg",
-  "larva",
-  "disc",
-  "leaf",
-  "star",
-  "radiolarian",
-  "fan",
-  "medusa",
-] as const;
-export type Plankton = (typeof PLANKTON)[number];
-
 export interface PlanktonInk {
   readonly bone: string;
   readonly ink: string;
@@ -320,7 +305,7 @@ const medusa: Draw = (ctx, ink) => {
   }
 };
 
-const DRAWS: Readonly<Record<Plankton, Draw>> = {
+const DRAWS = {
   drop,
   essence,
   bubble,
@@ -332,7 +317,9 @@ const DRAWS: Readonly<Record<Plankton, Draw>> = {
   radiolarian,
   fan,
   medusa,
-};
+} satisfies Readonly<Record<string, Draw>>;
+
+export type Plankton = keyof typeof DRAWS;
 
 export function drawPlankton(
   ctx: CanvasRenderingContext2D,

@@ -1,9 +1,10 @@
 import type { CSSProperties } from "react";
+import { essencePlaces } from "../game/essencePlaces";
 import { cellsFact, heroGainFact } from "../game/heroFacts";
 import type { Reveal } from "../game/heroReveal";
 import { heroImage, heroName, rarityName, rarityOf } from "../game/heroView";
 import { lagOf } from "../game/revealTiming";
-import { essencePlaces, revealWord } from "../game/revealWords";
+import { revealWord } from "../game/revealWords";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { PlanktonMark } from "./PlanktonMark";

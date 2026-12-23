@@ -1,23 +1,15 @@
+import { HERO_RARITIES } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
-import { RARITIES, revealFor } from "../ui/reveals.fixture";
+import { revealFor } from "../ui/reveals.fixture";
 import { contourOf, giantPose, partyActors } from "./hatchMotion";
-import type { PartyBox, Pose } from "./hatchMotion";
-import { PARTIES, partyLevel, partySize } from "./hatchParty";
+import type { Pose } from "./hatchMotion";
+import { PARTIES, partyLevel } from "./hatchParty";
+import { BOX, figureCount } from "./hatchParty.fixture";
 import type { PartyLevel } from "./hatchParty";
 import { isUnlocked } from "./revealKind";
 import { readTokens } from "./tokenSheet.fixture";
 
-const LEVELS: readonly PartyLevel[] = ["again", ...RARITIES];
-const BOX: PartyBox = {
-  width: 375,
-  height: 667,
-  x: 187,
-  y: 270,
-  halfWidth: 110,
-  halfHeight: 156,
-  mouthX: 187,
-  mouthY: 440,
-};
+const LEVELS: readonly PartyLevel[] = ["again", ...HERO_RARITIES];
 
 function rising(values: readonly number[], factor = 1): void {
   values.slice(1).forEach((value, index) => {
@@ -40,7 +32,7 @@ const kept = (level: PartyLevel): number =>
 
 describe("qui a droit à la fête (ADR 0166)", () => {
   it("un héros entier, ou réuni par ses essences : la fête de sa rareté", () => {
-    for (const rarity of RARITIES) {
+    for (const rarity of HERO_RARITIES) {
       expect(partyLevel(revealFor(rarity, "new"), rarity)).toBe(rarity);
       expect(partyLevel(revealFor(rarity, "formed"), rarity)).toBe(rarity);
     }
@@ -59,7 +51,7 @@ describe("qui a droit à la fête (ADR 0166)", () => {
   });
 
   it("des essences seules : aucune fête", () => {
-    for (const rarity of RARITIES) {
+    for (const rarity of HERO_RARITIES) {
       expect(isUnlocked(revealFor(rarity, "cells"))).toBe(false);
       expect(partyLevel(revealFor(rarity, "cells"), rarity)).toBeNull();
     }
@@ -69,7 +61,7 @@ describe("qui a droit à la fête (ADR 0166)", () => {
 describe("plus c'est rare, plus c'est beau et festif (ADR 0166)", () => {
   it("chaque palier a nettement plus de monde que le précédent", () => {
     rising(
-      LEVELS.map((level) => partySize(PARTIES[level])),
+      LEVELS.map((level) => figureCount(PARTIES[level])),
       1.3,
     );
   });

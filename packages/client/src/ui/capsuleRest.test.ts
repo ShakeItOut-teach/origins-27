@@ -1,26 +1,13 @@
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import type { Reveal } from "../game/heroReveal";
 import { readSheet, readTokens } from "../game/tokenSheet.fixture";
 import { showMs } from "../game/useCapsuleRun";
-import { CapsuleScene } from "./CapsuleScene";
+import { sceneOf } from "./capsuleScene.fixture";
 import { revealFor } from "./reveals.fixture";
 
 vi.mock("../game/tokens", () => ({ tokenMs: (name: string) => readTokens().seconds(name) * 1000 }));
 
 const css = ["Hatch.css", "Essence.css"].map((name) => readSheet(`../ui/${name}`)).join("\n");
 const ms = (token: string): number => readTokens().seconds(token) * 1000;
-const nothing = (): void => undefined;
-
-function sceneOf(reveal: Reveal): string {
-  const steps = { index: 0, moment: "open" as const, chain: false, done: false };
-  const run = { steps, calm: false, next: nothing, chain: nothing, touch: nothing };
-  const egg = { current: null };
-  return renderToStaticMarkup(
-    createElement(CapsuleScene, { run, reveal, total: 3, lang: "fr", egg }),
-  );
-}
 
 function endsOf(animation: string, html: string): number[] {
   const played = new RegExp(`animation:\\s*${animation} ([^;]+);`).exec(css)?.[1] ?? "";

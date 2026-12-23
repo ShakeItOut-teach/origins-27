@@ -1,5 +1,6 @@
+import { HERO_RARITIES } from "@o27/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { RARITIES, revealFor } from "../ui/reveals.fixture";
+import { revealFor } from "../ui/reveals.fixture";
 import { FIRST_STEP } from "./capsuleSteps";
 import type { CapsuleSteps } from "./capsuleSteps";
 import { noteGesture } from "./gestures";
@@ -101,7 +102,7 @@ describe("combien de temps chaque moment tient", () => {
   });
 
   it("la fête dure plus à chaque rareté, les essences moins que toutes", () => {
-    const lasts = [showMs(ESSENCES), ...RARITIES.map((one) => showMs(revealFor(one, "new")))];
+    const lasts = [showMs(ESSENCES), ...HERO_RARITIES.map((one) => showMs(revealFor(one, "new")))];
     expect(lasts).toEqual([...lasts].sort((a, b) => a - b));
     expect(new Set(lasts).size).toBe(lasts.length);
   });

@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { readSheet } from "../game/tokenSheet.fixture";
 import { ChestOverlay } from "./ChestOverlay";
 
 /** Le coffre à ouvrir, avant qu'on le touche. */
@@ -31,21 +32,9 @@ describe("ouvrir tous les coffres d'un geste (QV-09)", () => {
   });
 });
 
-/** Les feuilles telles qu'elles sont écrites (le client n'a pas les types de Node). */
-const disk = (
-  globalThis as unknown as {
-    process: {
-      getBuiltinModule: (name: "node:fs") => {
-        readFileSync: (path: URL, encoding: "utf8") => string;
-      };
-    };
-  }
-).process.getBuiltinModule("node:fs");
-const sheet = (name: string): string => disk.readFileSync(new URL(name, import.meta.url), "utf8");
-
 describe("le chapeau du coffre champignon (G-54, ADR 0152)", () => {
-  const app = sheet("./ChestOverlay.css");
-  const tokens = sheet("../theme/tokens.css");
+  const app = readSheet("../ui/ChestOverlay.css");
+  const tokens = readSheet("../theme/tokens.css");
   /** Une couleur `#rrggbb` des jetons, en trois nombres. */
   const color = (name: string): number[] => {
     const hex = new RegExp(`--${name}: #([0-9a-f]{6});`).exec(tokens)?.[1] ?? "";

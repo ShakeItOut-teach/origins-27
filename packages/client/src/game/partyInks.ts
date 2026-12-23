@@ -7,7 +7,7 @@ const HEX = /#[\da-f]{3,8}\b/gi;
 export function tonesOf(rarity: HeroRarity, read: (name: string) => string): string[] {
   const main = read(`--rarity-${rarity}`).trim();
   if (rarity === "mythic") {
-    const stops = (main.includes("#") ? main : read("--signature")).match(HEX);
+    const stops = main.match(HEX);
     return stops === null ? [read("--bone").trim()] : [...stops];
   }
   return rarity === "legendary" ? [main, read("--text").trim()] : [main];

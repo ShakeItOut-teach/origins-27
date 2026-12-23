@@ -180,8 +180,3 @@ export function partyLevel(reveal: Reveal, rarity: HeroRarity): PartyLevel | nul
   if (reveal.kind === "cells") return null;
   return isUnlocked(reveal) ? rarity : "again";
 }
-
-export function partySize(party: Party): number {
-  const all = [...party.garlands, ...party.swarms];
-  return all.reduce((sum, one) => sum + one.count, party.guests.length + party.gathering);
-}

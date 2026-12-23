@@ -1,19 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PartyBox } from "../game/hatchMotion";
-import { PARTIES, partySize } from "../game/hatchParty";
+import { PARTIES } from "../game/hatchParty";
+import { BOX, figureCount } from "../game/hatchParty.fixture";
 import type { PartyLevel } from "../game/hatchParty";
 import { openPartyStage } from "./partyStage";
 
-const BOX: PartyBox = {
-  width: 375,
-  height: 667,
-  x: 187,
-  y: 270,
-  halfWidth: 110,
-  halfHeight: 156,
-  mouthX: 187,
-  mouthY: 440,
-};
 const INKS = { bone: "bone", ink: "ink", tones: ["tone"] };
 
 let asked: ((now: number) => void)[] = [];
@@ -121,6 +111,6 @@ describe("la planche de la fête s'arrête toujours (F-16)", () => {
     play(3000);
     const images = drawn.filter((one) => one.startsWith("drawImage"));
     expect(images.length).toBeGreaterThan(0);
-    expect(images.length).toBeLessThanOrEqual(partySize(PARTIES.mythic));
+    expect(images.length).toBeLessThanOrEqual(figureCount(PARTIES.mythic));
   });
 });

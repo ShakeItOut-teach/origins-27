@@ -17,7 +17,10 @@ export function readTokens(): {
   readonly seconds: (name: string) => number;
 } {
   const css = readSheet("../theme/tokens.css");
-  const value = (name: string): string =>
-    new RegExp(`\\s${name}:\\s*([^;]+);`).exec(css)?.[1]?.trim() ?? "";
+  const value = (name: string): string => {
+    const text = new RegExp(`\\s${name}:\\s*([^;]+);`).exec(css)?.[1]?.trim() ?? "";
+    const other = /^var\((--[\w-]+)\)$/.exec(text)?.[1];
+    return other === undefined ? text : value(other);
+  };
   return { value, seconds: (name) => Number.parseFloat(value(name)) };
 }

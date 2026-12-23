@@ -1,5 +1,5 @@
+import { HERO_RARITIES } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { RARITIES } from "../ui/reveals.fixture";
 import { partyInks, tonesOf } from "./partyInks";
 import { readTokens } from "./tokenSheet.fixture";
 
@@ -7,8 +7,8 @@ const { value } = readTokens();
 
 describe("les encres de la fête viennent des jetons (G-59)", () => {
   it("chaque rareté peint à sa propre teinte", () => {
-    const firsts = RARITIES.map((rarity) => tonesOf(rarity, value)[0]);
-    expect(new Set(firsts).size).toBe(RARITIES.length);
+    const firsts = HERO_RARITIES.map((rarity) => tonesOf(rarity, value)[0]);
+    expect(new Set(firsts).size).toBe(HERO_RARITIES.length);
     for (const tone of firsts) expect(tone).toMatch(/^#[\da-f]{6}$/i);
   });
 

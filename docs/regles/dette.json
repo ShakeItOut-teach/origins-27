@@ -588,7 +588,7 @@
       "packages/client/src/ui/CheatPanel.tsx": 10,
       "packages/client/src/ui/CheatSanctions.tsx": 5,
       "packages/client/src/ui/CheatVerdicts.tsx": 5,
-      "packages/client/src/ui/ChestOverlay.test.ts": 3,
+      "packages/client/src/ui/ChestOverlay.test.ts": 2,
       "packages/client/src/ui/ClosedLevel.css": 8,
       "packages/client/src/ui/ClosedLevel.tsx": 10,
       "packages/client/src/ui/ClosedSeason.css": 6,
