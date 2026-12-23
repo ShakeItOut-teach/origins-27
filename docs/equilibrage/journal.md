@@ -4813,7 +4813,9 @@ durées. Aucun chiffre d'équilibrage ne bouge ; le plancher de −75 % reste.
 **Mesure.** Saisons entières, dix connexions par jour, neuf mondes (27 et les huit de
 `packages/bots/mondes`), addition puis multiplication. « Lignée » : les gènes de la mesure 3 de
 l'entrée précédente. Troupes perdues sur la saison, sorties et défenses. Mesuré
-avant la dernière fusion de `prochaine-version`, qui ne change aucun chiffre d'équilibrage.
+avant la fusion 9a8aafe5 de `prochaine-version` (le rapport de combat), qui ne change aucun chiffre
+d'équilibrage. La fusion suivante apporte les trois sorties et leurs réglages : voir plus bas « Les
+pertes multipliées et les trois sorties, ensemble ».
 
 | Médiane des neuf mondes               | Tout au rang 20 | APEX               | Puissance finale  | Troupes perdues | Pertes à la fin           |
 | ------------------------------------- | --------------- | ------------------ | ----------------- | --------------- | ------------------------- |
