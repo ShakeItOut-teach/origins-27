@@ -44,3 +44,70 @@ Choix de Claude, pas du propriétaire.
 4. Ceci remplace l'ADR 0147, point 4, sur un détail : la file n'attend plus le palier 4. Le fait
    affiché par « À savoir » reste « un chantier à la fois », toujours vrai ; la file a son propre
    tuto juste après.
+
+## Décision, deuxième partie : trois sorties en même temps
+
+Le propriétaire a demandé trois sorties, attaques ou récoltes, qui partent ensemble. **Les règles
+qui suivent sont des choix de Claude**, faits pour que ses trois sorties tiennent sans abus.
+
+1. **Trois places au total** (`BALANCE.sorties.places`), ouvertes dès que la première sortie l'est.
+   Une récolte, une chasse ou une attaque en prend une, de son départ à son retour, rappel compris.
+   Le joueur les mélange librement.
+2. **Un refus dit le chemin** (G-38). Toutes les places prises : `sortiesFull`, avec l'heure du
+   prochain retour. Une sortie déjà en route vers cette cible : `sameTarget`, avec l'heure du sien.
+3. **Jamais deux sorties vers la même cible.** La cible est donc l'identifiant d'une sortie : aucun
+   numéro de plus à garder, à montrer ni à protéger.
+4. **Les cellules parties ne servent plus ailleurs** : ni dans une autre sortie, ni en défense.
+5. **Un héros n'est que dans une sortie à la fois.** Le héros offensif part avec la première chasse
+   ou attaque ; la suivante part sans lui et sans son bonus de combat, jusqu'à son retour. La sortie
+   retient qui la mène (`leader`) : changer de héros pendant le trajet ne change plus ce combat-là.
+   Un autre héros, mis en place entre-temps, mène la sortie suivante. Un héros parti, mis en
+   défense, n'y compte pas. Une récolte n'emmène pas de héros, comme avant.
+6. **Un seul apprivoisement à la fois** (`alreadyTaming`) : une cellule n'a qu'un compagnon.
+7. **La récolte automatique tient une place au plus** (`auto`). Elle ne relance qu'au retour d'une
+   récolte, dans une place libre : elle n'en prend jamais une que le joueur utilise.
+8. **Défendre un allié ne prend pas de place**, comme avant.
+9. **Rappeler et frapper disent de quelle sortie ils parlent** : `cancelExpedition`, `cancelHunt`,
+   `cancelRaid`, `strikeHunt` et `strikeRaid` acceptent `target`, facultatif. Sans `target`, l'ordre
+   vaut si une seule sortie peut le recevoir ; sinon il est refusé (`whichSortie`). Un site resté
+   ouvert avec l'ancien client continue donc de jouer (C-16).
+10. **Le butin d'un duel gagné tient sa part de la réserve** tant qu'il est en route. Sans cela,
+    deux duels gagnés ensemble prendraient chacun de quoi remplir la même réserve, et le second
+    butin serait pris à un joueur pour être perdu (ADR 0124).
+
+Il n'existe pas d'ordre pour accélérer une sortie : les accélérations ne servent qu'aux chantiers
+et aux recherches. Rien n'est ajouté de ce côté.
+
+### La partie enregistrée
+
+`expedition`, `hunt`, `raid` et `taming` laissent la place à une seule liste, `sorties`, où chaque
+sortie porte son `type`. La sauvegarde passe en version 34. Une partie en version 33 garde toutes
+ses sorties en cours : celles d'une chasse ou d'une attaque reçoivent pour meneur le héros offensif
+en place, celui qui comptait déjà. Une liste abîmée, ou deux sorties vers une même cible, est
+refusée à la lecture.
+
+Une partie avec une seule sortie de chaque sorte se joue exactement comme avant.
+
+### La base
+
+Une attaque contre un humain était reconnue par son attaquant et son heure de départ. Deux attaques
+parties à la même milliseconde se seraient confondues : la place du défenseur entre dans la clé. Le
+serveur écrit toutes les attaques en route d'un joueur en un seul appel, `noter_attaques`, dix au
+plus (B-12) ; `noter_attaque` reste pour le serveur en ligne pendant la mise à jour (B-11). Chaque
+combat reste joué une seule fois, par le serveur, à son heure.
+
+Ce que les autres voient d'un joueur ne change pas : ni ses sorties, ni leurs cibles (B-18).
+
+### La mesure en ligne (C-17)
+
+À chaque départ accepté, le serveur compte s'il est le seul dehors, le deuxième ou le troisième
+(`sortieOne`, `sortieTwo`, `sortieThree`), par jour et par palier, sans nom de joueur. Le client ne
+peut pas envoyer ces noms. Les refus sont déjà comptés par leur code.
+
+## Conséquences
+
+- Trois récoltes rapportent plus qu'une : la saison va plus vite. Le propriétaire a demandé de ne
+  pas mesurer avant. Les tests d'équilibre qui sortent de leur borne sont au journal d'équilibrage,
+  sans qu'aucune borne ni aucun autre chiffre ait bougé.
+- L'écran n'est pas redessiné ici. Il lit `sortieViews`, `sortieSlots`, `sortieTo`, `sortieRefusal`,
+  `recallOrder` et `strikeOrder` du moteur ; un changement d'interface suit.

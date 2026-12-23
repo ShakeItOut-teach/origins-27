@@ -4740,3 +4740,25 @@ la file passe au chapitre du palier 1 : sa récompense est celle de ce chapitre.
 **Mesure avant et après :** aucune campagne de robots, par décision du propriétaire du 23/12/2026
 (« Non ne mesure pas. On priorise tout sur les changements que je t'annonce »). Les tests
 d'équilibre de `pnpm check` tournent et passent, sans borne changée.
+
+## 2026-12-23 — Trois sorties de troupes en même temps
+
+**Intention :** demande du propriétaire (ADR 0161). Le joueur envoie ses troupes récolter, chasser
+et attaquer en même temps, comme il veut.
+
+**Changement :** `sorties.places` = 3, une valeur nouvelle. Avant, une récolte, une chasse et une
+attaque pouvaient déjà partir ensemble, mais jamais deux de la même sorte. Aucun autre chiffre du
+jeu ne bouge. Les robots se servent des places : deux récoltes au plus, la troisième place reste
+pour une chasse ou une attaque.
+
+**Mesure avant et après :** aucune campagne, par décision du propriétaire du 23/12/2026 (« Non ne
+mesure pas. On priorise tout sur les changements que je t'annonce »). Les tests d'équilibre de
+`pnpm check` disent pourtant que la saison va plus vite. Quatre sortent de leur borne ; aucune
+borne n'est changée, et la suite est à décider :
+
+| Test                                                              | Borne        | Valeur |
+| ----------------------------------------------------------------- | ------------ | -----: |
+| Joueur humain : tous ses organites au rang 20 (`human.test.ts`)   | jour 22 à 24 |     21 |
+| Joueur qui ne pille jamais : tout au rang 20 (`human.test.ts`)    | jour 25 ou + |     24 |
+| Traverser la zone 3, en heures de sucre (`deplacements.test.ts`)  | plus de 4 h  | 3,98 h |
+| Part d'un héros unité dans la force d'un APEX (`tournoi.test.ts`) | 5 % ou plus  | 4,66 % |
