@@ -15,7 +15,7 @@ import { CutTable } from "./CutTable";
 import { MapTrips } from "./MapTrips";
 import { FRAME, mapProps } from "./mapView.fixture";
 import { MapView } from "./MapView";
-import { ruleOf, sheet as styles } from "./sheet.fixture";
+import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 
 vi.mock("../game/useFrame", async (original) => ({
   ...(await original<typeof UseFrame>()),
@@ -23,9 +23,9 @@ vi.mock("../game/useFrame", async (original) => ({
 }));
 
 const START_SPAN = 16;
-const mapCss = styles("./MapView.css");
-const tripsCss = styles("./MapTrips.css");
-const tokensCss = styles("../theme/tokens.css");
+const mapCss = readSheet("../ui/MapView.css");
+const tripsCss = readSheet("../ui/MapTrips.css");
+const tokensCss = readSheet("../theme/tokens.css");
 const ROOM: TripRoom = {
   camera: { x: 0, y: 0, span: 100 },
   frame: FRAME,

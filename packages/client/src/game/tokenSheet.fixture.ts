@@ -24,3 +24,8 @@ export function readTokens(): {
   };
   return { value, seconds: (name) => Number.parseFloat(value(name)) };
 }
+
+export function ruleOf(css: string, selector: string): string {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?:^|\\}|\\*\\/)\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? "";
+}

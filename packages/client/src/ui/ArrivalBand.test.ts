@@ -9,7 +9,7 @@ import { PageArrival } from "../game/pageFrame";
 import { ArrivalBand } from "./ArrivalBand";
 import { HeroesView } from "./HeroesView";
 import { ResearchView } from "./ResearchView";
-import { ruleOf, sheet } from "./sheet.fixture";
+import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 import type { Place } from "../game/tabs";
 import { TabPages } from "./TabPages";
 
@@ -128,8 +128,8 @@ describe("le bandeau d'arrivée se pose en haut de la page", () => {
   });
 });
 
-const researchCss = sheet("./ResearchView.css");
-const mapCss = sheet("./MapView.css");
+const researchCss = readSheet("../ui/ResearchView.css");
+const mapCss = readSheet("../ui/MapView.css");
 describe("le bandeau d'arrivée au-dessus de la carte", () => {
   it("sur la carte, l'océan s'arrête au-dessus du bandeau", () => {
     expect(ruleOf(mapCss, ".map-ocean")).toContain("bottom: var(--dock-room)");

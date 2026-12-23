@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { SHOW_ALL } from "../game/mapFilter";
 import { CutLegend } from "./CutLegend";
-import { ruleOf, sheet } from "./sheet.fixture";
+import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 
 // Le « ? » rendu ouvert : on lit ce qu'il nomme.
 vi.mock("../game/useLegend", () => ({
@@ -83,7 +83,7 @@ describe("le « ? » de la carte", () => {
   });
 
   it("leur feuille ne pose que la disposition, l'habit vient de la sorte de bouton (G-10)", () => {
-    const rule = ruleOf(sheet("./CutChrome.css"), ".cut-action");
+    const rule = ruleOf(readSheet("../ui/CutChrome.css"), ".cut-action");
     expect(rule).toContain("display: flex");
     expect(rule).not.toMatch(/background|border|font|color|min-height|padding/);
   });

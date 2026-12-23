@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { ruleOf, sheet } from "./sheet.fixture";
+import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 
-const mapCss = sheet("./MapView.css");
-const tripsCss = sheet("./MapTrips.css");
+const mapCss = readSheet("../ui/MapView.css");
+const tripsCss = readSheet("../ui/MapTrips.css");
 
 const sideOf = (rule: string, side: "width" | "height"): number =>
   Number(new RegExp(`(?:^|[\\s;])${side}: (\\d+)px`).exec(rule)?.[1] ?? 0);
