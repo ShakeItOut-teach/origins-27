@@ -24,6 +24,10 @@
   border-radius: var(--radius);
 }
 
+.cut-table-head .cut-legend-button {
+  background: var(--cut-pill);
+}
+
 .cut-table-head .cut-legend.is-open {
   z-index: var(--layer-cut-open);
   background: var(--panel);
