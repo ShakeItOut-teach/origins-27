@@ -729,7 +729,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   exception : la fiche de panne d'un morceau chargé à la demande se ferme par Échap et par un
   toucher sur le voile, sans croix, le voile libre au-dessus d'elle étant mesuré (propriétaire,
   22/12/2026, « Si oui on laisse ainsi », ADR 0152, décision 18). L'ouverture des capsules prend tout
-  l'écran : la toucher fait avancer, la croix et Échap la ferment (ADR 0166, à valider). —
+  l'écran : la toucher fait avancer, la croix et Échap la ferment (propriétaire,
+  23/12/2026, « Ça me convient », ADR 0166). —
   Toute fenêtre passe par le composant unique `ui/Dialog.tsx` (focus posé et gardé, titre relié) ;
   jamais une fenêtre faite à la main. — _Machine, à construire (test du composant de dialogue, règle F-12) ; Gardien._
 - **G-18 — Jamais deux fenêtres l'une sur l'autre.** Ce qui arrive pendant qu'une fenêtre est
@@ -810,7 +811,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   ADR 0139), dans sa scène d'ouverture (propriétaire, 21/12/2026, « Non les deux me vont sur les
   coffres », ADR 0152, décision 10). Un coffre de héros, qui s'ouvre en capsules, n'a pas de halo. Un seul
   autre flou, `--hero-unknown-blur` : le héros pas encore découvert, et la forme derrière des essences
-  (ADR 0166, à valider). — _Machine, à construire (aucun `filter: blur`, `drop-shadow` ou `text-shadow` hors des jetons) ; Gardien._
+  (vue dans les films acceptés par le propriétaire le 23/12/2026, ADR 0166). — _Machine, à construire (aucun `filter: blur`, `drop-shadow` ou `text-shadow` hors des jetons) ; Gardien._
 - **G-59 — Toujours une couleur des jetons.** Une couleur s'écrit `var(--…)` d'un jeton de
   `theme/tokens.css` (CSS) ou vient de `cell/plate.ts` (PixiJS). Jamais un code `#…`, `rgb()`, `hsl()`,
   `0x…` ou un nom de couleur ailleurs ; jamais de `color-mix()` ni de dégradé hors de `tokens.css` ;
@@ -951,11 +952,12 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   à la fois hors de la planche ; une vue cachée arrête sa boucle (règle F-16). Seule exception : le halo du chapeau du coffre
   champignon (G-30), un lavis flou qui respire avec le coffre dans sa scène d'ouverture
   (propriétaire, 21/12/2026 : « Oui validés », à la recommandation « A : le garder et écrire
-  l'exception », ADR 0152, décision 11). À l'ouverture d'un coffre, les essences, leurs gains et la
-  capsule sortent ensemble, jusqu'à quinze (ADR 0166, à valider). — _Machine, à construire (propriétés animées) ; Gardien._
+  l'exception », ADR 0152, décision 11). À l'ouverture d'un coffre, les essences, leurs
+  gains, le voile de la goutte et la jauge bougent ensemble, jusqu'à quinze pour dix
+  essences (ADR 0166 ; le film accepté par le propriétaire le 23/12/2026 en montrait cinq). — _Machine, à construire (propriétés animées) ; Gardien._
 - **G-55 — Toujours moins d'une seconde** pour un retour (la victoire seule va à 1,2 s), et il ne
   bloque jamais le geste suivant. Seule exception : la fête d'un héros débloqué, de 1,2 à 6 s selon sa
-  rareté, qu'un toucher passe à tout moment (ADR 0166, à valider). — _Machine, à construire (les jetons de durée)._
+  rareté, qu'un toucher passe à tout moment (propriétaire, 23/12/2026, « Ça me convient », ADR 0166). — _Machine, à construire (les jetons de durée)._
 
 ### Accessibilité
 

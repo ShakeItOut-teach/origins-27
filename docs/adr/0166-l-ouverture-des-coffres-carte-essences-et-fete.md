@@ -1,8 +1,9 @@
 # ADR 0166 — L'ouverture des coffres : la carte, les essences et la fête
 
-Date : 2026-12-23 · État : acceptée pour la demande du propriétaire ; les exceptions du § « À
-valider par le propriétaire » attendent sa réponse. Complète l'ADR 0139 (l'écran des héros et des
-coffres), qui garde le contenu, les chances et l'ordre « un coffre après l'autre ».
+Date : 2026-12-23 · État : acceptée par le propriétaire le 23/12/2026 (« Ça me convient »), sauf les
+trois sons, sur lesquels il n'a pas répondu (§ « Ce que le propriétaire a accepté »). Complète
+l'ADR 0139 (l'écran des héros et des coffres), qui garde le contenu, les chances et
+l'ordre « un coffre après l'autre ».
 
 ## Ce que le propriétaire a dit
 
@@ -84,18 +85,49 @@ une ligne de chiffres les séparait.
 `heroCapsule` et `heroChain` restent. `heroPartySkip` compte les fêtes passées d'un toucher : si
 presque toutes le sont, elles sont trop longues.
 
-## À valider par le propriétaire
+## Ce que le propriétaire a accepté, et ce qu'il reste à lui demander
+
+Le 23/12/2026, on lui a renvoyé les films du héros mythique, du héros rare et des essences, et l'image
+qui compare un héros et des essences. La question, mot pour mot :
+
+> « Trois choix à valider avec l'animation :
+>
+> - Elle prend tout l'écran et dure plus longtemps que les autres animations du jeu : environ
+>   6 secondes pour un mythique, 2 pour des essences.
+> - Le mot « essences » remplace « cellules » pour les héros, pour ne plus les confondre avec vos
+>   troupes.
+> - « Ouvrir le suivant » ouvre directement le coffre d'après, sans revenir à la liste.
+>
+> Est-ce que cela vous convient, ou voulez-vous changer quelque chose ? »
+
+Sa réponse, mot pour mot : « Ça me convient ».
+
+**Écrit dans la question, donc accepté :**
+
+- **La durée (G-55)** : la fête va de 1,8 à 6 s à partir du Peu commun, au lieu de 1,2 s au plus.
+  Des essences sont posées 1,3 s après le toucher, vibration comprise : moins que les 2 s annoncées.
+- **Le plein écran (G-17)** : la scène couvre le voile. Toucher à côté n'y ferme donc plus, mais fait
+  avancer ; cette conséquence n'était pas écrite dans la question. La croix et Échap ferment toujours.
+- **Le mot « essences »** (décision 10).
+- **L'enchaînement** : « Ouvrir le suivant » fait vibrer le coffre d'après sans second toucher
+  (décision 7).
+
+**Pas écrit dans la question :**
+
+- **Le flou (G-30)** : il sert une seconde fois, derrière des essences. Il se voit dans le film
+  des essences et dans l'image, qu'il a acceptés.
+- **Le nombre de choses qui bougent (G-54)** : jusqu'à quinze, au lieu de douze : dix essences, trois
+  gains, le voile de la goutte et la jauge. Le film des essences en montre cinq et deux gains, soit
+  neuf choses, sous le plafond : il a vu le principe, une essence par essence gagnée, pas le cas de
+  dix, celui du rang de coffre le plus rare. Montrer moins d'essences que le chiffre dit
+  aurait menti. La fête, elle, est dans une planche.
+
+**Les sons** (décision 11) n'étaient pas décrits dans cette question : dit au propriétaire ensuite, sans
+réponse à ce jour. « Ça me convient » ne vaut pas accord sur eux. G-22 ne demande pas d'exception :
+un événement nouveau y entre par sa ligne, avec un son de la liste, et c'est ce qui est fait. Ce qui
+change pour lui, c'est qu'une scène muette ne l'est plus.
 
 Chaque exception ne vaut que pour cette scène.
-
-- **La durée (G-55)** : de 1,8 à 6 s à partir du Peu commun, au lieu de 1,2 s au plus.
-- **Le nombre de choses qui bougent (G-54)** : jusqu'à dix essences, deux ou trois gains et la
-  capsule bougent ensemble, au lieu de douze choses au plus. Montrer moins d'essences que le chiffre
-  dit aurait menti. La fête, elle, est dans une planche.
-- **La fermeture (G-17)** : la scène prend tout l'écran, donc toucher à côté n'y ferme plus, mais
-  fait avancer. La croix et Échap ferment toujours.
-- **Le flou (G-30)** : il sert une seconde fois, derrière des essences.
-- **Les sons (G-22)** : trois sons présents, sur une scène qui était muette.
 
 Proposé, pas fait : faire vibrer le téléphone lui-même (`navigator.vibrate`), que l'iPhone
 n'accepte pas.
