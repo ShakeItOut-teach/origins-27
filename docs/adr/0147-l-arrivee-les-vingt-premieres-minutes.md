@@ -95,6 +95,9 @@ Le reste est la lecture de Claude, la durée comprise :
   « À savoir » d'un tuto ou le bouton du combat (`.strike`) la couvre. Un bandeau (`.loss`) ne la
   couvre pas. L'écran est regardé quatre fois par seconde : seuls les moments où on la voit
   comptent. Sous l'arrivée, aucun onglet n'est annoncé.
+- **À voix haute, une fois, au même moment.** Un lecteur d'écran dit un texte qui arrive dans sa
+  zone (`role="status"`), pas un texte né avec elle, ni sous une fenêtre. La zone naît vide, à côté
+  de l'annonce écrite, et se remplit dès qu'on voit l'annonce.
 - **Rien ne bouge quand elle part** : sur un écran large, elle passe sous les onglets du rail.
   Avant eux, son départ les aurait fait remonter sous la souris.
 - **Un minuteur plutôt que la fin d'une animation** : avec « réduire les animations », aucune

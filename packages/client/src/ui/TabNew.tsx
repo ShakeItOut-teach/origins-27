@@ -8,17 +8,31 @@ import { LineIcon } from "./LineIcon";
 
 export function TabNew({ lang, tab }: { readonly lang: Lang; readonly tab: Tab }) {
   const [shown, setShown] = useState(() => !tabTold(deviceShelf(), tab));
+  const [said, setSaid] = useState(false);
   useEffect(() => {
     if (!shown) return;
-    return runTabNew(deviceShelf(), tab, () => {
-      setShown(false);
-    });
+    return runTabNew(
+      deviceShelf(),
+      tab,
+      () => {
+        setSaid(true);
+      },
+      () => {
+        setShown(false);
+      },
+    );
   }, [shown, tab]);
   if (!shown) return null;
+  const text = fillText(translate(lang, "tabs.new"), { tab: translate(lang, `tab.${tab}`) });
   return (
-    <p className="tabbar-new" role="status" data-testid="tab-new">
-      <LineIcon name={tab} size={20} />
-      {fillText(translate(lang, "tabs.new"), { tab: translate(lang, `tab.${tab}`) })}
-    </p>
+    <>
+      <p className="tabbar-new" aria-hidden="true" data-testid="tab-new">
+        <LineIcon name={tab} size={20} />
+        {text}
+      </p>
+      <span className="voice-only" role="status">
+        {said && text}
+      </span>
+    </>
   );
 }

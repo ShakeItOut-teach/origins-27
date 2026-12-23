@@ -85,11 +85,17 @@ export function tellTab(shelf: Shelf | null, tab: Tab): void {
   writeJson(shelf, TABS_TOLD_KEY, meet(readTold(shelf), tab));
 }
 
-export function runTabNew(shelf: Shelf | null, tab: Tab, onEnd: () => void): () => void {
+export function runTabNew(
+  shelf: Shelf | null,
+  tab: Tab,
+  onSeen: () => void,
+  onEnd: () => void,
+): () => void {
   const length = tokenMs("--dur-story");
   let seen = 0;
   const timer = setInterval(() => {
     if (pageCovered(document)) return;
+    if (seen === 0) onSeen();
     seen += LOOK_MS;
     if (seen === TOLD_MS) tellTab(shelf, tab);
     if (seen < length) return;

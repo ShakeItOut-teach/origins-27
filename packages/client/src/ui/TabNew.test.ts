@@ -34,6 +34,7 @@ const mount = (): string => {
   return first;
 };
 const shown = (): boolean => html().includes("Nouveau\u00a0: Plus");
+const voice = (): string | undefined => /role="status">([^<]*)</u.exec(html())?.[1];
 const wait = (ms: number): void => {
   vi.advanceTimersByTime(ms);
 };
@@ -129,6 +130,23 @@ describe("l'annonce d'un onglet nouveau ne reste pas (ADR 0147)", () => {
     expect(saved.size).toBe(0);
     wait(500);
     expect(saved.get(TABS_TOLD_KEY)).toBe('["more"]');
+  });
+
+  it("couverte, la voix se tait ; découverte, elle dit l'onglet une fois", () => {
+    page.cover = ".veil";
+    expect(mount()).toMatch(/<p [^>]*aria-hidden="true"[^>]*data-testid="tab-new"/u);
+    expect(voice()).toBe("");
+    wait(60_000);
+    expect(voice()).toBe("");
+    page.cover = "";
+    wait(250);
+    expect(voice()).toBe("Nouveau\u00a0: Plus");
+    page.cover = ".veil";
+    wait(1000);
+    page.cover = "";
+    wait(1000);
+    expect(voice()).toBe("Nouveau\u00a0: Plus");
+    expect(html().match(/role="status"/gu)).toHaveLength(1);
   });
 
   it("son onglet ouvert, plus rien ne court", () => {
