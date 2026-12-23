@@ -1,12 +1,11 @@
 import { playerCell, visiblePlaces, visiblePrey } from "@o27/core";
 import type { Place, PlayerState, Prey } from "@o27/core";
-import { targetById } from "./cutTargets";
+import { targetById, targetName } from "./cutTargets";
 import type { CutShow } from "./cutTargets";
-import { beingName } from "./mapBeings";
 import type { Being, NearBeing } from "./mapBeings";
-import { BoxSet } from "./mapBoxes";
+import { BoxSet, LETTER_PX } from "./mapBoxes";
 import type { Box } from "./mapBoxes";
-import { AIMED_HIGH, HOME_PX, labelBox, RING_PX, standOut, timedName } from "./mapLabels";
+import { AIMED_HIGH, HOME_PX, RING_PX, standOut } from "./mapLabels";
 import { aimedAngle, aimedCell } from "./mapTrips";
 import { marches } from "./marches";
 import type { March } from "./marches";
@@ -24,7 +23,6 @@ const NEAR_TEXT = 80;
 const NEAR_MIN = 72;
 const NEAR_PAD = 10;
 const NEAR_GAP = 6;
-const LETTER_PX = 7.2;
 const DOT_PX = 14;
 const HOME_ROOM = HOME_PX + 12;
 const WIDEST = { width: 560, height: 600 } as const;
@@ -35,15 +33,17 @@ const SPAN_TRIES = [1, 0.93, 1.07, 0.87, 1.14] as const;
 const ZOOM_COST = 0.5;
 const FOLD = 0.8;
 
-export interface NearPlaced {
+type NearSubject =
+  | { readonly being: NearBeing; readonly march: null }
+  | { readonly being: null; readonly march: March };
+
+export type NearPlaced = NearSubject & {
   readonly id: string;
   readonly x: number;
   readonly y: number;
   readonly box: Box;
   readonly isBare: boolean;
-  readonly being: NearBeing | null;
-  readonly march: March | null;
-}
+};
 
 export interface NearGround {
   readonly start: WorldCamera;
@@ -115,12 +115,11 @@ function crowdOf(
   const near = look.beings
     .map((being): Being => ({ ...being, x: being.x - home.x, y: being.y - home.y }))
     .filter(({ x, y }) => Math.abs(x) * cell < frame.width && Math.abs(y) * cell < frame.height);
-  const nameOf = (being: Being): string => beingName(being, lang);
   const { standing } = standOut(near, {
     cell,
     home: { x: 0, y: 0 },
     aimed,
-    nameOf,
+    nameOf: (being) => targetName(being, lang),
     quiet,
     high: AIMED_HIGH,
   });
@@ -131,12 +130,8 @@ function crowdOf(
     height: size,
   });
   const tall = new Set(standing.map(({ item }) => item.id));
-  const wordOf = (being: Being): string =>
-    aimed.has(being.id) ? timedName(nameOf(being)) : nameOf(being);
   const labelsOf = (found: typeof standing): Box[] =>
-    found.flatMap(({ item, label }) =>
-      label === null ? [] : [labelBox(item, cell, wordOf(item), AIMED_HIGH, label)],
-    );
+    found.flatMap(({ box }) => (box === null ? [] : [box]));
   const led = standing.filter(({ item }) => aimed.has(item.id));
   return {
     rings: standing.map(({ item }) => at(item, RING_PX + NEAR_GAP)),
@@ -147,16 +142,11 @@ function crowdOf(
 }
 
 const freeOf = (boxes: readonly Box[]): IsFree => {
-  const set = new BoxSet();
-  for (const box of boxes) set.add(box);
+  const set = new BoxSet(boxes);
   return (box) => !set.hits(box);
 };
 
-interface Neighbour {
-  readonly being: NearBeing | null;
-  readonly march: March | null;
-  readonly item: NearItem;
-}
+type Neighbour = NearSubject & { readonly item: NearItem };
 
 function neighbours(state: PlayerState, look: NearLook): Neighbour[] {
   const { show, lang } = look;
@@ -164,7 +154,7 @@ function neighbours(state: PlayerState, look: NearLook): Neighbour[] {
   const nearby = (being: NearBeing, from: Place | Prey): Neighbour => ({
     being,
     march: null,
-    item: nearItem(from, beingName(being, lang)),
+    item: nearItem(from, targetName(being, lang)),
   });
   const places = visiblePlaces(state.worldSeed, state.slot).map((place) =>
     nearby({ ...at(place), kind: "place", place }, place),
@@ -177,7 +167,7 @@ function visitors(state: PlayerState, look: NearLook, known: ReadonlySet<string>
   if ([...look.aimed].every((id) => known.has(id))) return [];
   return marches(state, (id) => targetById(state, look.show, id), look.lang)
     .filter(({ id }) => !known.has(id) && aimedCell(state, id) === null)
-    .map((march) => {
+    .map((march): Neighbour => {
       const item = visitorItem(state, march);
       return { being: null, march, item: { ...item, height: item.height + TIME_LINE } };
     });
@@ -238,24 +228,17 @@ export function nearGround(state: PlayerState, look: NearLook): NearGround {
       freeOf(solid),
     ],
   );
-  const placed = found.flatMap(({ being, march, item }): NearPlaced[] => {
-    const { id } = item;
+  const placed = found.flatMap((one): NearPlaced[] => {
+    const { id } = one.item;
     const spot = spots.get(id);
     if (spot === undefined) return [];
     const { width, height } = spot;
     const isBare = height === BARE_PX;
     const down = isBare ? 0 : (height - NEAR_RING_PX) / 2;
     const at = { x: home.x + spot.x / cell, y: home.y + (spot.y - down) / cell };
-    return [
-      {
-        id,
-        ...at,
-        box: { x: 0, y: down, width, height },
-        isBare,
-        being: being === null ? null : { ...being, ...at },
-        march,
-      },
-    ];
+    const spotted = { id, ...at, box: { x: 0, y: down, width, height }, isBare };
+    if (one.being === null) return [{ ...spotted, being: null, march: one.march }];
+    return [{ ...spotted, being: { ...one.being, ...at }, march: null }];
   });
   return { start, placed, foldBelow: cell * FOLD, quiet };
 }

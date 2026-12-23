@@ -14,7 +14,6 @@ import type { Deposit, OceanCell, Place, PlayerState, Predator, Prey, Rival } fr
 import {
   depositTarget,
   placeTarget,
-  predatorKeys,
   predatorTarget,
   preyTarget,
   rivalTarget,
@@ -23,8 +22,6 @@ import {
 import type { CutShow, CutSide, CutTarget } from "./cutTargets";
 import { SHOW_ALL } from "./mapFilter";
 import type { MapFilter } from "./mapFilter";
-import { translate } from "./text";
-import type { Lang } from "./text";
 
 const MINUTE_MS = 60_000;
 
@@ -135,21 +132,6 @@ export function beingTarget(state: PlayerState, being: Being | NearBeing): CutTa
       return placeTarget(state, being.place);
     case "prey":
       return preyTarget(state, being.prey);
-  }
-}
-
-export function beingName(being: Being | NearBeing, lang: Lang): string {
-  switch (being.kind) {
-    case "rival":
-      return being.rival.name;
-    case "deposit":
-      return translate(lang, `deposit.${being.deposit.kind}.name`);
-    case "predator":
-      return translate(lang, predatorKeys(being.predator.level).name);
-    case "place":
-      return translate(lang, `place.${being.place.kind}.name`);
-    case "prey":
-      return translate(lang, `prey.${being.prey.kind}.name`);
   }
 }
 

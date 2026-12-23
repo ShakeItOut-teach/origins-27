@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ICON_NAMES, LAYER_ICONS, namesAt, SIDE_NAMES, tableNames } from "../game/cutIcons";
 import { TABLE_ICONS } from "../game/cutText";
-import { cutTargets, TABLE_LIMITS } from "../game/cutTargets";
+import { cutTargets } from "../game/cutTargets";
 import { SHOW_ALL, toggleLayer } from "../game/mapFilter";
 import { formatDuration, translate } from "../game/text";
 import { CutLegend } from "./CutLegend";
@@ -25,7 +25,7 @@ const disk = (
 ).process.getBuiltinModule("node:fs");
 
 const show = { prey: true, world: true, predators: true };
-const targets = cutTargets(state, show, TABLE_LIMITS);
+const targets = cutTargets(state, show);
 
 describe("les calques, dans la légende", () => {
   const legend = (world: boolean, filter = SHOW_ALL): string =>
@@ -148,7 +148,7 @@ describe("la fiche d'une cible", () => {
       ...state,
       placeReadyAt: { ...state.placeReadyAt, [id]: state.now + 90 * 60_000 },
     };
-    const again = cutTargets(away, show, TABLE_LIMITS).find((target) => target.id === id);
+    const again = cutTargets(away, show).find((target) => target.id === id);
     if (again === undefined) throw new Error("le prédateur a disparu");
     const sheet = renderToStaticMarkup(
       createElement(CutTargetSheet, {

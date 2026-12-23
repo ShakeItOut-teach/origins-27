@@ -5,6 +5,7 @@ export interface Box {
   readonly height: number;
 }
 
+export const LETTER_PX = 7.2;
 const BUCKET = 128;
 
 export function overlaps(a: Box, b: Box): boolean {
@@ -15,6 +16,10 @@ export function overlaps(a: Box, b: Box): boolean {
 
 export class BoxSet {
   private readonly buckets = new Map<string, Box[]>();
+
+  constructor(boxes: readonly Box[] = []) {
+    for (const box of boxes) this.add(box);
+  }
 
   private keys(box: Box): string[] {
     const keys: string[] = [];

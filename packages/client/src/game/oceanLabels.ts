@@ -1,6 +1,6 @@
 import type { ScreenTools } from "./nearCamera";
 import { screenBlocks } from "./nearCamera";
-import { overlaps } from "./mapBoxes";
+import { LETTER_PX, overlaps } from "./mapBoxes";
 import type { Box } from "./mapBoxes";
 import { nameBox } from "./oceanNames";
 import { cellSize, project, rulerTicks } from "./worldView";
@@ -29,7 +29,6 @@ const RULER_TOP = 12;
 const RULER_LEFT = 6;
 const RULER_CORNER = 32;
 const TICK_HIGH = 20;
-const LETTER_PX = 7.2;
 const TICK_PAD = 12;
 const LINE_LETTER = 6.8;
 const LINE_PAD = 20;

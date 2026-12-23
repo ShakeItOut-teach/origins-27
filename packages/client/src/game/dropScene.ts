@@ -72,9 +72,8 @@ export function dropSpots(
 ): ReadonlyMap<string, DropSpot> {
   const { frame } = look;
   if (frame.width === 0) return new Map();
-  const solid = new BoxSet();
-  for (const box of screenBlocks(frame, look).buttons) solid.add(box);
-  solid.add({ x: 0, y: 0, width: HOME_ROOM, height: HOME_ROOM });
+  const home = { x: 0, y: 0, width: HOME_ROOM, height: HOME_ROOM };
+  const solid = new BoxSet([home, ...screenBlocks(frame, look).buttons]);
   const room = {
     x: 0,
     y: 0,

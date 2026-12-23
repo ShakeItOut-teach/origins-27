@@ -10,7 +10,7 @@ import {
   toggleRail,
   wakeRail,
 } from "../game/infoRail";
-import type { Box, RailOpening } from "../game/infoRail";
+import type { RailOpening, ScreenRect } from "../game/infoRail";
 import { useNameBubble } from "./NameBubble";
 import "./InfoRail.css";
 
@@ -89,7 +89,7 @@ function useClose(
 export function InfoRail(props: {
   readonly name: string;
   readonly items: readonly RailItem[];
-  readonly avoid: (Box & { readonly inRail: boolean }) | null;
+  readonly avoid: (ScreenRect & { readonly inRail: boolean }) | null;
 }) {
   const { items, avoid } = props;
   const [opened, setOpened] = useState<Opened>(null);

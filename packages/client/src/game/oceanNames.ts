@@ -1,4 +1,4 @@
-import { overlaps } from "./mapBoxes";
+import { LETTER_PX, overlaps } from "./mapBoxes";
 import type { Box } from "./mapBoxes";
 
 export interface NameSpot {
@@ -22,7 +22,6 @@ const APART_PX = 320;
 const TRIES = [0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3] as const;
 const WATER_TRIES = [0, 0.3, -0.3, 0.6, -0.6] as const;
 const HIGH = 24;
-const LETTER_PX = 7.2;
 const PAD = 16;
 const TOP = -Math.PI / 2;
 

@@ -12,10 +12,11 @@ import {
   targetName,
   worldArt,
 } from "./cutTargets";
+import type { CutTarget } from "./cutTargets";
 import { CutSheets } from "../ui/CutSheets";
 import { cutTrips } from "./cutTrips";
 import { SHOW_ALL } from "./mapFilter";
-import { oceanBeings } from "./mapBeings";
+import { beingTarget, oceanBeings } from "./mapBeings";
 import { oceanCrowd } from "./oceanScene";
 import { sent } from "./sorties.fixture";
 
@@ -33,22 +34,20 @@ const ocean: PlayerState = {
 };
 const DROP = { prey: true, world: false, predators: false };
 const WORLD = { prey: true, world: true, predators: true };
-/** Sans plafond : chaque cible qu'on peut viser. */
-const ALL_LIMITS = { rival: Infinity, deposit: Infinity, predator: Infinity };
+const everyTarget = (state: PlayerState): CutTarget[] =>
+  oceanBeings(state, WORLD, SHOW_ALL).map((being) => beingTarget(state, being));
 
 describe("les cibles de la carte", () => {
   it("avant l'océan, il n'y a que la goutte : des lieux et des proies, tous du monde", () => {
-    const targets = cutTargets(ocean, DROP, TABLE_LIMITS);
+    const targets = cutTargets(ocean, DROP);
     expect(targets.length).toBeGreaterThan(0);
     expect(new Set(targets.map((target) => target.kind))).toEqual(new Set(["place", "prey"]));
     expect(targets.every((target) => target.side === "pve")).toBe(true);
-    expect(
-      cutTargets(ocean, { ...DROP, prey: false }, TABLE_LIMITS).some((t) => t.kind === "prey"),
-    ).toBe(false);
+    expect(cutTargets(ocean, { ...DROP, prey: false }).some((t) => t.kind === "prey")).toBe(false);
   });
 
   it("l'océan ouvert ajoute rivaux, gisements et prédateurs, dans leurs plafonds, du plus proche au plus loin", () => {
-    const targets = cutTargets(ocean, WORLD, TABLE_LIMITS);
+    const targets = cutTargets(ocean, WORLD);
     const count = (kind: string) => targets.filter((target) => target.kind === kind).length;
     expect(count("rival")).toBeGreaterThan(0);
     expect(count("rival")).toBeLessThanOrEqual(TABLE_LIMITS.rival);
@@ -65,7 +64,7 @@ describe("les cibles de la carte", () => {
   });
 
   it("chaque cible a sa gravure et un nom", () => {
-    for (const target of cutTargets(ocean, WORLD, TABLE_LIMITS)) {
+    for (const target of cutTargets(ocean, WORLD)) {
       expect(target.art).toMatch(/^\/monde\/[a-zA-Z0-9-]+\.webp$/);
       expect(targetName(target, "fr").length).toBeGreaterThan(0);
     }
@@ -76,18 +75,18 @@ describe("les cibles de la carte", () => {
   });
 
   it("une cible cherchée par son identifiant est celle de la liste sans plafond, débloquée ou non", () => {
-    for (const target of cutTargets(ocean, WORLD, ALL_LIMITS)) {
+    for (const target of [...dropTargets(ocean, WORLD), ...everyTarget(ocean)]) {
       expect(targetById(ocean, WORLD, target.id)).toEqual(target);
     }
-    const rival = cutTargets(ocean, WORLD, TABLE_LIMITS).find((target) => target.kind === "rival");
+    const rival = cutTargets(ocean, WORLD).find((target) => target.kind === "rival");
     if (rival === undefined) throw new Error("aucun rival");
     // Avant l'océan, un rival n'existe pas à l'écran (F-03).
     expect(targetById(ocean, DROP, rival.id)).toBeUndefined();
   });
 
   it("la fiche d'une cible lointaine ne calcule que l'offre de cette cible, à chaque tic (F-16)", () => {
-    const all = cutTargets(ocean, WORLD, ALL_LIMITS);
-    const table = cutTargets(ocean, WORLD, TABLE_LIMITS);
+    const all = everyTarget(ocean);
+    const table = cutTargets(ocean, WORLD);
     const rival = all.find((t) => t.kind === "rival" && !table.some((s) => s.id === t.id));
     const deposit = all.find((target) => target.kind === "deposit");
     if (rival === undefined || deposit === undefined) throw new Error("aucune cible lointaine");
@@ -102,7 +101,7 @@ describe("les cibles de la carte", () => {
   });
 
   it("la cible d'une marche reste sur la carte jusqu'au retour : gisement vidé, gisement expiré, prédateur parti", () => {
-    const targets = cutTargets(ocean, WORLD, ALL_LIMITS);
+    const targets = everyTarget(ocean);
     const vein = targets.find((target) => target.kind === "deposit");
     const prowler = targets.find((target) => target.kind === "predator");
     if (vein?.kind !== "deposit" || prowler === undefined) throw new Error("cibles attendues");
@@ -144,7 +143,7 @@ describe("les cibles de la carte", () => {
   it("la fiche des marches ne calcule que l'offre des cibles de ses marches (F-16)", () => {
     const party = partyOf({ hunter: 9 });
     const ready = advance({ ...ocean, energy: 20, troops: party }, ocean.now).state;
-    const near = cutTargets(ready, WORLD, TABLE_LIMITS);
+    const near = cutTargets(ready, WORLD);
     const deposit = near.find((target) => target.kind === "deposit");
     const rival = near.find((target) => target.kind === "rival" && target.side !== "ally");
     if (deposit === undefined || rival === undefined) throw new Error("cibles attendues");
@@ -181,7 +180,7 @@ describe("les sorties sur la carte", () => {
   });
 
   it("une chasse avance vers sa proie, combat, puis revient, au plus trois silhouettes", () => {
-    const prey = cutTargets(ocean, DROP, TABLE_LIMITS).find((target) => target.kind === "prey");
+    const prey = cutTargets(ocean, DROP).find((target) => target.kind === "prey");
     if (prey?.kind !== "prey") throw new Error("aucune proie");
     const party = partyOf();
     for (const id of TROOP_IDS) party[id] = 2;

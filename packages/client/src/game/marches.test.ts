@@ -13,7 +13,7 @@ import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import * as list from "./marches";
 import { marchCount, marchesLeft, marchLegend } from "./marches";
-import { cutTargets, targetById, TABLE_LIMITS } from "./cutTargets";
+import { cutTargets, targetById } from "./cutTargets";
 import type { CutShow } from "./cutTargets";
 import { cutTrips } from "./cutTrips";
 import { legendOf, line } from "./facts";
@@ -153,7 +153,7 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
 
   it("un prédateur parti, un gisement vidé, un rival sorti de la liste gardent leur nom et leur gravure", () => {
     const home = troopPlayer();
-    const targets = cutTargets(home, SHOW, TABLE_LIMITS);
+    const targets = cutTargets(home, SHOW);
     const prowler = targets.find((target) => target.kind === "predator");
     const vein = targets.find(
       (target) => target.kind === "deposit" && target.deposit.kind !== "carcass",

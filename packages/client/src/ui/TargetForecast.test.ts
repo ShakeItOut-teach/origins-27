@@ -5,7 +5,7 @@ import { createElement } from "react";
 import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { cutTargets, TABLE_LIMITS } from "../game/cutTargets";
+import { cutTargets } from "../game/cutTargets";
 import { state } from "./mapView.fixture";
 import { PreySheet } from "./PreySheet";
 import { TargetForecast } from "./TargetForecast";
@@ -42,7 +42,7 @@ function rivalForecast(guard: Forecast["fight"]["guard"], onSpy?: () => void): s
 describe("la prévision dans la fiche d'une proie", () => {
   it("la garde du monde est exacte : la victoire prévue et le bouton « Juste assez »", () => {
     const show = { prey: true, world: false, predators: false };
-    const prey = cutTargets(state, show, TABLE_LIMITS).find((target) => target.kind === "prey");
+    const prey = cutTargets(state, show).find((target) => target.kind === "prey");
     if (prey?.kind !== "prey") throw new Error("aucune proie");
     const armed = { ...state, troops: army(20) };
     const html = renderToStaticMarkup(

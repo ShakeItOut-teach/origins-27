@@ -2,7 +2,8 @@ import { createPlayer, DAY_MS, playerCell, visiblePlaces, visiblePrey } from "@o
 import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { SHOW_ALL } from "./mapFilter";
-import { beingName, oceanBeings } from "./mapBeings";
+import { targetName } from "./cutTargets";
+import { oceanBeings } from "./mapBeings";
 import { overlaps } from "./mapBoxes";
 import type { Box } from "./mapBoxes";
 import { HOME_PX, labelBox, RING_PX } from "./mapLabels";
@@ -99,7 +100,7 @@ describe("les lieux et les proies de la goutte, autour de la cellule dans l'océ
       const names = crowd.standing.flatMap(({ item, label, isNear }) =>
         item === null || label === null || isNear === true
           ? []
-          : [labelBox(item, cell, beingName(item, "fr"), 20, label)],
+          : [labelBox(item, cell, targetName(item, "fr"), 20, label)],
       );
       const covers = ground.quiet.map((box) => ({ ...box, x: box.x * cell, y: box.y * cell }));
       expect(crossed(names, covers)).toBe(false);

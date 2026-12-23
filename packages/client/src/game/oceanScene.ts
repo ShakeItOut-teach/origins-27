@@ -11,22 +11,14 @@ import {
 import type { OceanCell, PlayerState } from "@o27/core";
 import { zoneNameKey } from "@o27/data";
 import type { OceanScene, PaintedZone } from "./oceanPaint";
+import { targetName } from "./cutTargets";
 import type { CutShow } from "./cutTargets";
 import { axisLabel } from "./coords";
-import { beingName } from "./mapBeings";
 import type { Being, FarBeing, NearBeing } from "./mapBeings";
 import { BoxSet } from "./mapBoxes";
 import type { Box } from "./mapBoxes";
-import {
-  AIMED_HIGH,
-  HOME_PX,
-  LABEL_HIGH,
-  labelBox,
-  RING_PX,
-  standOut,
-  timedName,
-} from "./mapLabels";
-import type { LabelSide } from "./mapLabels";
+import { HOME_PX, RING_PX, standOut } from "./mapLabels";
+import type { LabelSide, Standing } from "./mapLabels";
 import { circleNames, nameBox, waterNames } from "./oceanNames";
 import { oceanGuests } from "./mapTrips";
 import type { Guest } from "./mapTrips";
@@ -55,9 +47,9 @@ type Candidate = {
   readonly id: string;
   readonly x: number;
   readonly y: number;
-  readonly being: Being | null;
-  readonly guest: Guest | null;
-};
+} & (
+  { readonly being: Being; readonly guest: null } | { readonly being: null; readonly guest: Guest }
+);
 
 export interface OceanLook {
   readonly show: CutShow;
@@ -87,12 +79,6 @@ const markAt = ({ x, y }: OceanCell): Anchored => ({
 
 const inPixels = ({ x, y, box }: Anchored, cell: number): Box => slid(box, x * cell, y * cell);
 
-function setOf(boxes: readonly Box[]): BoxSet {
-  const set = new BoxSet();
-  for (const box of boxes) set.add(box);
-  return set;
-}
-
 const square = (spot: OceanCell, size: number): Anchored => ({
   x: spot.x,
   y: spot.y,
@@ -111,9 +97,12 @@ function wayBoxes(home: OceanCell, to: OceanCell, cell: number): Anchored[] {
   }));
 }
 
-function farSolid(state: PlayerState, look: OceanLook, guests: readonly Guest[]): Anchored[] {
-  const home = playerCell(state);
-  const aimed = new Set(state.sorties.map(sortieTarget));
+function farSolid(
+  home: OceanCell,
+  look: OceanLook,
+  guests: readonly Guest[],
+  aimed: ReadonlySet<string>,
+): Anchored[] {
   return [
     square(home, HOME_FAR),
     ...look.marks.map(markAt),
@@ -124,21 +113,15 @@ function farSolid(state: PlayerState, look: OceanLook, guests: readonly Guest[])
 }
 
 function nearSolid(
-  state: PlayerState,
+  home: OceanCell,
   look: OceanLook,
-  standing: readonly { readonly item: Candidate; readonly label: LabelSide | null }[],
-  nameOf: (item: Candidate) => string,
+  standing: readonly Standing<Candidate>[],
 ): Anchored[] {
-  const aimed = new Set(state.sorties.map(sortieTarget));
-  const labelled = standing.flatMap(({ item, label }): Anchored[] => {
-    if (label === null) return [];
-    const isAimed = aimed.has(item.id);
-    const name = isAimed ? timedName(nameOf(item)) : nameOf(item);
-    const box = labelBox({ id: "", x: 0, y: 0 }, 1, name, isAimed ? AIMED_HIGH : LABEL_HIGH, label);
-    return [{ x: item.x, y: item.y, box }];
-  });
+  const labelled = standing.flatMap(({ item: { x, y }, box }): Anchored[] =>
+    box === null ? [] : [{ x, y, box: slid(box, -x * look.cell, -y * look.cell) }],
+  );
   return [
-    square(playerCell(state), HOME_PX),
+    square(home, HOME_PX),
     ...look.marks.map(markAt),
     ...(look.near ?? []).map(({ x, y, box }) => ({ x, y, box })),
     ...standing.map(({ item }) => square(item, RING_PX + BADGE)),
@@ -149,13 +132,14 @@ function nearSolid(
 export function oceanCrowd(state: PlayerState, look: OceanLook): OceanCrowd {
   const { show, lang, beings, cell, touchable } = look;
   const near = look.near ?? [];
+  const home = playerCell(state);
+  const aimed = new Set(state.sorties.map(sortieTarget));
   const shown = new Set([...beings, ...near].map(({ id }) => id));
   const guests = oceanGuests(state, show, lang, shown, cell);
   if (!touchable) {
-    const solid = farSolid(state, look, guests);
+    const solid = farSolid(home, look, guests, aimed);
     return { standing: [], small: beings, guests, isFree: null, solid };
   }
-  const aimed = new Set(state.sorties.map(sortieTarget));
   const candidates: Candidate[] = [
     ...guests.map((guest) => ({ id: guest.id, x: guest.x, y: guest.y, being: null, guest })),
     ...beings.map((being) => ({ id: being.id, x: being.x, y: being.y, being, guest: null })),
@@ -167,27 +151,28 @@ export function oceanCrowd(state: PlayerState, look: OceanLook): OceanCrowd {
   }));
   const marked = look.marks.map((mark) => inPixels(markAt(mark), cell));
   const nameOf = ({ being, guest }: Candidate): string =>
-    being === null ? (guest?.march.name ?? "") : beingName(being, lang);
+    being === null ? guest.march.name : targetName(being, lang);
   const { standing: found, isFree } = standOut(candidates, {
     cell,
-    home: playerCell(state),
+    home,
     aimed,
     nameOf,
     kept: near.map(({ x, y, box }) => slid(box, x * cell, y * cell)),
     quiet: [...buttons, ...marked],
   });
-  const close = near.flatMap(({ id, x, y, being, march, isBare }): Stander[] => {
+  const close = near.map(({ id, x, y, being, march, isBare }): Stander => {
     const at = { label: isBare ? null : "below", isNear: true } as const;
-    if (being !== null) return [{ item: being, guest: null, ...at }];
-    return march === null ? [] : [{ item: null, guest: { id, march, x, y }, ...at }];
+    if (being !== null) return { item: being, guest: null, ...at };
+    return { item: null, guest: { id, march, x, y }, ...at };
   });
-  const standing = found.flatMap(({ item, label }): Stander[] => {
-    if (item.being !== null) return [{ item: item.being, guest: null, label }];
-    return item.guest === null ? [] : [{ item: null, guest: item.guest, label }];
-  });
+  const standing = found.map(({ item, label }): Stander =>
+    item.being === null
+      ? { item: null, guest: item.guest, label }
+      : { item: item.being, guest: null, label },
+  );
   const tall = new Set(found.map(({ item }) => item.id));
   const small = beings.filter((being) => !tall.has(being.id));
-  const kept = setOf([
+  const kept = new BoxSet([
     ...buttons,
     ...marked,
     ...small.map((being) => inPixels(square(being, DOT_PX), cell)),
@@ -198,10 +183,7 @@ export function oceanCrowd(state: PlayerState, look: OceanLook): OceanCrowd {
     small,
     guests,
     isFree: (box) => isFree(box) && !kept.hits(box),
-    solid: [
-      ...nearSolid(state, look, found, nameOf),
-      ...small.map((being) => square(being, DOT_PX)),
-    ],
+    solid: [...nearSolid(home, look, found), ...small.map((being) => square(being, DOT_PX))],
   };
 }
 
@@ -233,7 +215,9 @@ export function oceanScene(state: PlayerState, crowd: OceanCrowd, look: SceneLoo
   const waters = weekRichWaters(state);
   const { isFree, solid } = crowd;
   const names = isFree === null ? null : circleNames(zones, cell, isFree);
-  const written = setOf((names ?? []).map(({ text, x, y }) => nameBox(text, x * cell, y * cell)));
+  const written = new BoxSet(
+    (names ?? []).map(({ text, x, y }) => nameBox(text, x * cell, y * cell)),
+  );
   const rich = translate(lang, "label.richWaters");
   return {
     zones,

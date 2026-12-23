@@ -13,7 +13,7 @@ import {
 import { TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { cutTargets, TABLE_LIMITS } from "./cutTargets";
+import { cutTargets } from "./cutTargets";
 import { FORECAST_ICONS, forecastVoice, guardText, missingText } from "./cutText";
 import { setScience, translate } from "./text";
 import {
@@ -229,11 +229,9 @@ describe("contre le monde, la garde est exacte", () => {
   };
 
   it("une proie : la force et la garde de core, sans la bulle attrapée", () => {
-    const prey = cutTargets(
-      state,
-      { prey: true, world: false, predators: false },
-      TABLE_LIMITS,
-    ).find((target) => target.kind === "prey");
+    const prey = cutTargets(state, { prey: true, world: false, predators: false }).find(
+      (target) => target.kind === "prey",
+    );
     if (prey?.kind !== "prey") throw new Error("aucune proie");
     const found = fightOf(state, prey);
     expect(found?.guard).toEqual({
@@ -245,7 +243,7 @@ describe("contre le monde, la garde est exacte", () => {
   });
 
   it("le tableau trié par garde : la plus faible d'abord, aucune ligne perdue", () => {
-    const rows = cutTargets(state, { prey: true, world: true, predators: true }, TABLE_LIMITS);
+    const rows = cutTargets(state, { prey: true, world: true, predators: true });
     const sorted = byGuard(state, rows);
     expect(sorted).toHaveLength(rows.length);
     expect(new Set(sorted)).toEqual(new Set(rows));
@@ -255,11 +253,7 @@ describe("contre le monde, la garde est exacte", () => {
   });
 
   it("un lieu se récolte : pas de combat", () => {
-    const place = cutTargets(
-      state,
-      { prey: false, world: false, predators: false },
-      TABLE_LIMITS,
-    )[0];
+    const place = cutTargets(state, { prey: false, world: false, predators: false })[0];
     if (place === undefined) throw new Error("aucun lieu");
     expect(fightOf(state, place)).toBeNull();
     expect(tableVerdict(state, place)).toBe("harvest");

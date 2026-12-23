@@ -1,6 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import { noteGesture } from "../game/gestures";
-import { cutTargets, targetName, TABLE_LIMITS } from "../game/cutTargets";
+import { cutTargets, targetName } from "../game/cutTargets";
 import type { CutShow } from "../game/cutTargets";
 import { TABLE_ICONS, targetLine } from "../game/cutText";
 import { cutTrips } from "../game/cutTrips";
@@ -38,7 +38,7 @@ export function CutTable(props: {
   const t = translate.bind(null, lang);
   const trips = cutTrips(state);
   const guards = isVisible("hunt", state.tier);
-  const found = cutTargets(state, props.show, TABLE_LIMITS);
+  const found = cutTargets(state, props.show);
   const rows = guards && props.sort === "guard" ? byGuard(state, found) : found;
   return (
     <section className="cut-table" aria-label={t("cut.toTable")} data-testid="cut-table">
