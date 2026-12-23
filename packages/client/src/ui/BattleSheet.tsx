@@ -8,6 +8,7 @@ import { battleRules, battleWhy, whyIcons } from "../game/battleWhy";
 import { factIcons, legendOf, line, sideShape } from "../game/facts";
 import type { FactIcon } from "../game/facts";
 import { noteGesture } from "../game/gestures";
+import { againChoiceKept } from "../game/journal";
 import { reportAgo } from "../game/reportFacts";
 import { hasBattle, reportTitle } from "../game/reportText";
 import { translate } from "../game/text";
@@ -36,30 +37,32 @@ interface Props extends StoryActions {
 
 export function BattleSheet({ state, lang, report, known, names, onClose, ...actions }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
-  const [fight] = useState(() => {
-    if (!hasBattle(report)) return null;
-    const facing = battleFacing(lang, state, report, names);
-    return {
-      facing,
-      why: battleWhy(lang, state, report, facing.camps),
-      battle: report.battle,
-      rules: battleRules(lang, report),
-    };
-  });
+  const fought = hasBattle(report) ? report : null;
+  const [facing] = useState(() =>
+    fought === null ? null : battleFacing(lang, state, fought, names),
+  );
+  const fight = fought === null || facing === null ? null : { report: fought, facing };
+  const won = names !== undefined || report.won;
   const legend = useLegend("legendBattle");
   const spoils = known ? battleSpoils(lang, report) : null;
   const losses = known ? ownLosses(lang, report) : null;
   const foe = names === undefined ? battleFoe(state, report) : null;
-  const placed = names === undefined && fight?.battle.foeAt !== undefined;
+  const placed = names === undefined && fought?.battle.foeAt !== undefined;
   useEffect(() => {
     noteGesture("storyRead");
   }, []);
   const icons = (): (FactIcon | "level")[] => [
-    line(report.won ? "won" : "beaten"),
+    line(won ? "won" : "beaten"),
     ...(foe === null ? [] : [sideShape(foe.camp)]),
     ...factIcons([...(spoils?.facts ?? []), ...(losses === null ? [] : [losses])]),
-    ...(fight === null ? [] : [...facingIcons(fight.facing), ...whyIcons(fight.why)]),
+    ...(fight === null
+      ? []
+      : [
+          ...facingIcons(fight.facing),
+          ...whyIcons(battleWhy(lang, state, fight.report, fight.facing.camps)),
+        ]),
     ...(placed ? [line("place")] : []),
+    ...(known && canRedo(state, report, actions) ? [line("again"), line("energy")] : []),
   ];
   return (
     <Dialog
@@ -70,7 +73,7 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
     >
       {(titleId) => (
         <>
-          <header className={`battle-head ${report.won ? "is-won" : "is-lost"}`}>
+          <header className={`battle-head ${won ? "is-won" : "is-lost"}`} data-won={won}>
             {foe !== null && <FoeFace foe={foe} />}
             <div>
               <Verdict id={titleId} {...{ state, lang, report, names }} />
@@ -89,9 +92,9 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
             label={t("legend.title")}
             entries={legend.open ? legendOf(lang, icons(), t) : []}
           >
-            {fight?.rules.map((rule) => (
-              <p key={rule}>{rule}</p>
-            ))}
+            {legend.open &&
+              fought !== null &&
+              battleRules(lang, fought).map((rule) => <p key={rule}>{rule}</p>)}
           </IconLegend>
           {spoils !== null && <SpoilsView spoils={spoils} />}
           {losses !== null && (
@@ -104,11 +107,16 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
           ) : (
             <>
               <BattleFacing lang={lang} facing={fight.facing} />
-              <BattleWhy lang={lang} why={fight.why} />
+              <BattleWhy
+                lang={lang}
+                state={state}
+                report={fight.report}
+                camps={fight.facing.camps}
+              />
             </>
           )}
           {placed && (
-            <BattleFoeAt lang={lang} battle={fight.battle} at={report.at} onClose={onClose} />
+            <BattleFoeAt lang={lang} battle={fought.battle} at={report.at} onClose={onClose} />
           )}
           {known && (
             <StoryNext state={state} lang={lang} report={report} onClose={onClose} {...actions} />
@@ -117,6 +125,11 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
       )}
     </Dialog>
   );
+}
+
+function canRedo(state: PlayerState, report: Report, actions: StoryActions): boolean {
+  const again = againChoiceKept(state, report, actions.onOrder !== undefined);
+  return again !== null && again.order !== null;
 }
 
 function Verdict(props: {

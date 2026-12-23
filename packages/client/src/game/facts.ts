@@ -37,6 +37,7 @@ export type FactLine =
   | "harvest"
   | "famine"
   | "turnback"
+  | "again"
   | "approach"
   | "strong"
   // Les héros, les coffres et les recherches (G-60, lot de l'interface) : mêmes dessins partout.
@@ -141,6 +142,7 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   harvest: "legend.harvest",
   famine: "legend.famine",
   turnback: "legend.turnback",
+  again: "reports.again",
   approach: "cut.icon.out",
   strong: "legend.strong",
   chest: "legend.chest",
@@ -288,15 +290,6 @@ export function lootValues(
   ]);
 }
 
-/** Le butin en icônes : chaque ressource et sa valeur signée. */
-export function lootParts(
-  lang: Lang,
-  report: Pick<Report, ResourceId>,
-  taken: boolean,
-): FactPart[] {
-  return lootValues(lang, report, taken).map(([id, text]) => ({ icon: line(id), text }));
-}
-
 /** Ce que la réserve pleine a laissé (`lost`, en millionièmes) ; `null` : rien de laissé. */
 export function overflowFact(lang: Lang, lost: number): Fact | null {
   if (lost <= 0) return null;
@@ -307,10 +300,6 @@ export function overflowFact(lang: Lang, lost: number): Fact | null {
   };
 }
 
-/**
- * Où était l'autre camp : l'icône du lieu et ses coordonnées ; `said` est la phrase à trou `{at}`
- * déjà traduite (la courte du récit, la longue du détail).
- */
 export function placeFact(lang: Lang, said: string, at: OceanCell): Fact {
   const where = formatCoords(lang, at);
   return { label: fillText(said, { at: where }), parts: [{ icon: line("place"), text: where }] };

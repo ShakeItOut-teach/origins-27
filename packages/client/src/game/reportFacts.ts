@@ -5,10 +5,10 @@
  */
 import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
-import { isTaken, line, lootValues, overflowFact, signed } from "./facts";
+import { isTaken, line, lootValues, overflowFact } from "./facts";
 import type { Fact, FactIcon, FactLine, FactPart } from "./facts";
 import { nameOf, reportTitle, turnbackWhy } from "./reportText";
-import { lostCells } from "./battleWords";
+import { lostFact } from "./battleWords";
 import { fillText, formatAway, formatCount, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -67,12 +67,7 @@ export function lootFacts(lang: Lang, report: Report): Fact[] {
 /** Ce qui a été gagné ou pris, les cellules filles perdues, ce que la réserve pleine a laissé. */
 export function reportGains(lang: Lang, report: Report): Fact[] {
   const facts = lootFacts(lang, report);
-  if (report.troops > 0) {
-    facts.push({
-      label: lostCells(lang, report.troops),
-      parts: [{ icon: line("fallen"), text: signed(lang, -report.troops) }],
-    });
-  }
+  if (report.troops > 0) facts.push(lostFact(lang, report.troops));
   const overflow = overflowFact(lang, report.lost);
   if (overflow !== null) facts.push(overflow);
   return facts;

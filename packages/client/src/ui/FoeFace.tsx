@@ -1,6 +1,5 @@
 import type { BattleFoe } from "../game/battleFoe";
 import { PreyIcon } from "./icons";
-import { LineIcon } from "./LineIcon";
 import { RivalVignette } from "./RivalVignette";
 import { SideMark } from "./SideMark";
 import "./FoeFace.css";
@@ -16,6 +15,6 @@ export function FoeFace({ foe }: { readonly foe: BattleFoe }) {
 
 function Portrait({ foe }: { readonly foe: BattleFoe }) {
   if (foe.prey === null) return <RivalVignette hue={foe.hue} seed={foe.seed} />;
-  if (foe.prey === "unseen") return <LineIcon name="attack" size={24} />;
+  if (foe.prey === "unseen") return null;
   return <PreyIcon kind={foe.prey} />;
 }

@@ -1,11 +1,12 @@
-import { DAY_MS, createPlayer } from "@o27/core";
-import type { Battle, HumanCard, PlayerState, Report } from "@o27/core";
-import { RANKING_IDS } from "@o27/data";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
-import type { BattleNames } from "../game/battleReport";
-import { BattleSheet } from "./BattleSheet";
+import { describe, expect, it, vi } from "vitest";
+import { battleRules, battleWhy } from "../game/battleWhy";
+import type * as Why from "../game/battleWhy";
+import { fought, old, render, report, simulated } from "./battleSheet.fixture";
+
+vi.mock("../game/battleWhy", async (original) => {
+  const real = await original<typeof Why>();
+  return { ...real, battleWhy: vi.fn(real.battleWhy), battleRules: vi.fn(real.battleRules) };
+});
 
 const disk = (
   globalThis as unknown as {
@@ -18,102 +19,6 @@ const disk = (
 ).process.getBuiltinModule("node:fs");
 const sheet = (name: string): string =>
   disk.readFileSync(new URL(`./${name}.css`, import.meta.url), "utf8");
-
-const SEASON = 1_800_000_000_000;
-const NOW = SEASON + 9 * DAY_MS;
-const M = 1_000_000;
-
-const fought: Battle = {
-  mine: "attacker",
-  attacker: {
-    troops: [
-      { troop: "hunter", count: 160, each: 20, strong: false, lost: 12 },
-      { troop: "toxic", count: 120, each: 4, strong: false, lost: 0 },
-    ],
-    lines: [],
-    total: 3680,
-    lossPercent: 8,
-    hero: { hero: "heros-helicoprion", level: 12, stars: 3, percent: 12 },
-  },
-  defender: {
-    troops: [{ troop: "guardian", count: 84, each: 5, strong: false, lost: 21 }],
-    lines: [{ key: "wall", value: 100, percent: 0, level: 7 }],
-    total: 520,
-    lossPercent: 25,
-    hero: { hero: "heros-limule", level: 9, stars: 2, percent: 8 },
-  },
-  attackerWon: true,
-  kind: null,
-};
-
-const simulated: Battle = {
-  ...fought,
-  defender: {
-    troops: [],
-    lines: [{ key: "guard", value: 912, percent: 0 }],
-    total: 912,
-    lossPercent: null,
-  },
-};
-
-function report(extra: Partial<Report> = {}): Report {
-  return {
-    at: NOW - 60_000,
-    kind: "raid",
-    won: true,
-    who: "o:12",
-    sugar: 640 * M,
-    bricks: 0,
-    proteins: 0,
-    lost: 0,
-    troops: 12,
-    battle: fought,
-    ...extra,
-  };
-}
-
-function old(extra: Partial<Report> = {}): Report {
-  const { battle, ...rest } = report(extra);
-  expect(battle).toBeDefined();
-  return rest;
-}
-
-function human(): HumanCard {
-  return {
-    slot: 12,
-    name: "Ragophe",
-    hue: 0,
-    tier: 6,
-    zone: 0,
-    scores: Object.fromEntries(RANKING_IDS.map((id) => [id, 0])) as HumanCard["scores"],
-    week: 0,
-    contest: 0,
-    seenAt: 1,
-    family: null,
-    banner: null,
-    given: 0,
-    shield: 0,
-  };
-}
-
-function render(shown: Report, known = true, names?: BattleNames, crowd = false): string {
-  const base = createPlayer(7, SEASON, NOW, { worldSeed: 27, slot: 4 });
-  const state: PlayerState = {
-    ...base,
-    reports: [shown],
-    ...(crowd ? { crowd: { cards: [human()], taken: {} } } : {}),
-  };
-  return renderToStaticMarkup(
-    createElement(BattleSheet, {
-      state,
-      lang: "fr",
-      report: shown,
-      known,
-      names,
-      onClose: () => undefined,
-    }),
-  );
-}
 
 const visible = (html: string): string =>
   html.replaceAll(/<span class="voice-only">[^<]*<\/span>/g, "").replaceAll(/<[^>]*>/g, " ");
@@ -134,12 +39,6 @@ describe("le rapport d'un combat (ADR 0168)", () => {
     expect(visible(render(report({ won: false, sugar: 0 })))).toMatch(/Défaite.*Aucun butin/s);
   });
 
-  it("rien ne bouge ni ne se minute : ni image, ni barre de lecture", () => {
-    const html = render(report());
-    expect(html).not.toMatch(/story-(plate|bars|scene|reader)/);
-    expect(visible(html)).not.toMatch(/Pl\./);
-  });
-
   it("chaque camp montre son héros, son niveau, ses étoiles, et ses cellules filles", () => {
     const html = render(report());
     const attack = camp(html, "attacker");
@@ -152,12 +51,52 @@ describe("le rapport d'un combat (ADR 0168)", () => {
     expect(visible(defense)).toMatch(/84.*−21/s);
   });
 
+  it("un héros en place sans effet au combat est nommé, jamais « Sans héros »", () => {
+    const hero = { hero: "heros-ichtyosaure", level: 12, stars: 3, percent: 0 } as const;
+    const html = render(report({ battle: { ...fought, attacker: { ...fought.attacker, hero } } }));
+    const attack = camp(html, "attacker");
+    expect(visible(attack)).toContain("Ichtyosaure");
+    expect(attack).toContain('aria-label="Niveau 12"');
+    expect(visible(attack)).not.toMatch(/Sans héros|%/);
+    const { hero: gone, ...empty } = fought.attacker;
+    expect(gone).toBeDefined();
+    const none = camp(render(report({ battle: { ...fought, attacker: empty } })), "attacker");
+    expect(visible(none)).toContain("Sans héros");
+  });
+
+  it("la rareté du héros est écrite, pas seulement colorée (G-57)", () => {
+    const html = render(report());
+    expect(visible(camp(html, "attacker"))).toContain("Rare");
+    expect(visible(camp(html, "defender"))).toContain("Commun");
+  });
+
+  it("une proie de sorte inconnue n'emprunte pas l'épée de l'attaque", () => {
+    const face = /data-testid="foe-face".*?data-camp="pve"/s.exec(
+      render(old({ kind: "hunt", who: "h:1:2" })),
+    );
+    expect(face?.[0]).toContain("side-mark");
+    expect(face?.[0]).not.toContain('data-icon="attack"');
+  });
+
+  it("l'explication pliée et la légende fermée ne calculent rien (F-16)", () => {
+    const html = render(report());
+    expect(html).not.toMatch(/battle-gap|battle-why-attacker/);
+    expect(battleWhy).not.toHaveBeenCalled();
+    expect(battleRules).not.toHaveBeenCalled();
+  });
+
+  it("le pli de l'explication n'emploie pas le chevron qui mène ailleurs (G-04)", () => {
+    const fold = /<details.*?<\/summary>/s.exec(render(report()))?.[0] ?? "";
+    expect(fold).toContain('data-icon="unfold"');
+    expect(fold).not.toContain('data-icon="next"');
+  });
+
   it("votre camp se dit par un mot et une icône, jamais par la seule couleur (G-57)", () => {
     const html = render(report());
-    expect(camp(html, "attacker")).toMatch(/is-mine.*data-icon="cell".*Vous/s);
-    expect(camp(html, "defender")).not.toMatch(/is-mine|Vous/);
+    expect(camp(html, "attacker")).toMatch(/data-mine="true".*data-icon="cell".*Vous/s);
+    expect(camp(html, "defender")).not.toMatch(/data-mine="true"|Vous/);
     const attacked = render(report({ kind: "defense", battle: { ...fought, mine: "defender" } }));
-    expect(camp(attacked, "defender")).toMatch(/is-mine.*Vous/s);
+    expect(camp(attacked, "defender")).toMatch(/data-mine="true".*Vous/s);
   });
 
   it("le camp d'en face porte la forme de la carte : un rond, ou un losange pour un humain", () => {
@@ -177,7 +116,7 @@ describe("le rapport d'un combat (ADR 0168)", () => {
 
   it("une chasse ne dit rien des héros", () => {
     const html = render(report({ kind: "hunt", battle: { ...simulated, kind: "soft" } }));
-    expect(html).not.toMatch(/battle-no-hero|has-heroes/);
+    expect(html).not.toMatch(/battle-no-hero|data-testid="battle-hero"/);
   });
 
   it("un vieux rapport sans détail reste lisible : l'issue, le butin, vos pertes, et l'aveu", () => {
@@ -188,10 +127,10 @@ describe("le rapport d'un combat (ADR 0168)", () => {
 
   it("un combat du fil, dont le butin est inconnu, ne parle ni de butin ni de suite", () => {
     const html = render(report({ sugar: 0 }), false);
-    expect(html).not.toMatch(/battle-spoils|story-next/);
+    expect(html).not.toMatch(/battle-spoils|data-testid="story-next"/);
     const names = { attacker: "Ragophe", defender: "Limule", title: "Ragophe contre Limule" };
     const others = render(report(), false, names);
-    expect(others).not.toMatch(/is-mine|foe-face|battle-spoils/);
+    expect(others).not.toMatch(/data-mine="true"|foe-face|battle-spoils/);
     expect(visible(others)).not.toMatch(/Victoire|Défaite|Vous/);
   });
 });
@@ -218,8 +157,10 @@ describe("le style du rapport", () => {
     expect(bad).toEqual([]);
   });
 
-  it("aucun cadre dans les camps ni dans l'explication (G-49)", () => {
+  it("aucun cadre ni aucun fond dans les camps ni dans l'explication (G-49)", () => {
     for (const css of FILES.slice(1, 4))
-      expect(css).not.toMatch(/\bborder(-(top|bottom|left|right))?: (?!0)/);
+      expect(css).not.toMatch(
+        /\bborder(-(top|bottom|left|right))?: (?!0)|border-radius|background/,
+      );
   });
 });

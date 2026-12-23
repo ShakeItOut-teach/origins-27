@@ -49,10 +49,10 @@ const PATHS = {
     "M12 11v6M9 14h6",
   ],
   next: ["M9 5l7 7-7 7"],
+  unfold: ["M5 9l7 7 7-7"],
   // « Puis », « devient » dans un fait : la hampe et sa pointe (le chevron seul dit « aller », G-04).
   then: ["M4 12h15M14 7l5 5-5 5"],
   previous: ["M15 5l-7 7 7 7"],
-  // Le détail chiffré d'un récit : un tableau (ADR 0144).
   table: ["M4 5h16v14H4zM4 10h16M4 14.5h16M10 10v9"],
   // Refaire le même envoi : la flèche qui revient sur elle-même.
   again: ["M19 12a7 7 0 1 1-2.05-4.95", "M19 4.5V8h-3.5"],

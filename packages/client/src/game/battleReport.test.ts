@@ -96,10 +96,31 @@ describe("les deux camps face à face", () => {
     expect(camps[0].lost?.label).toBe("5 cellules perdues");
   });
 
+  it("un héros en place qui n'ajoute rien est nommé, sans bonus à l'écran ni dans la légende", () => {
+    const idle = { hero: "heros-ichtyosaure", level: 4, stars: 2, percent: 0 } as const;
+    const { hero: held0, ...bare } = held.attacker;
+    expect(held0).toBeDefined();
+    const facing = battleFacing(
+      "fr",
+      state(),
+      report("defense", { ...held, attacker: { ...bare, hero: idle } }),
+    );
+    expect(facing.camps[0].hero).toMatchObject({ name: "Ichtyosaure", level: 4, bonus: null });
+    expect(
+      battleFacing("fr", state(), report("defense", { ...held, attacker: bare })).camps[0].hero,
+    ).toBeNull();
+    expect(
+      facingIcons({ ...facing, camps: [{ ...facing.camps[0] }, { ...facing.camps[0] }] }).filter(
+        (icon) => icon !== "level" && icon.kind === "line" && icon.name === "attack",
+      ),
+    ).toHaveLength(2);
+  });
+
   it("aucune perte se dit, sans signe moins ni couleur de perte", () => {
     const { camps } = battleFacing("fr", state(), report("defense", held));
     expect(camps[1].troops[0]).toMatchObject({ lost: "0", hasLost: false });
     expect(camps[1].lost?.label).toBe("Aucune perte.");
+    expect(camps.map((camp) => camp.hasLost)).toEqual([true, false]);
   });
 
   it("un organisme simulé : sa garde en chiffre, ni cellules, ni pertes, ni héros inventés", () => {
@@ -180,9 +201,19 @@ describe("le bilan du pillage", () => {
     expect(battleSpoils("fr", { ...beast, won: false }).said).toBe("Aucun butin");
   });
 
-  it("une escorte dit le sort de l'allié", () => {
-    expect(battleSpoils("fr", plain("escort")).said).toMatch(/allié a tenu/);
-    expect(battleSpoils("fr", plain("escort", { won: false })).said).toMatch(/allié/);
+  it("une escorte dit le sort de l'allié en icônes, la phrase seulement à la voix (G-60)", () => {
+    expect(battleSpoils("fr", plain("escort"))).toEqual({
+      said: null,
+      facts: [
+        { label: "Votre allié a tenu.", parts: [{ icon: line("ally") }, { icon: line("won") }] },
+      ],
+    });
+    expect(battleSpoils("fr", plain("escort", { won: false })).facts).toEqual([
+      {
+        label: "Votre allié a été pillé.",
+        parts: [{ icon: line("ally") }, { icon: line("beaten") }],
+      },
+    ]);
   });
 });
 
@@ -202,6 +233,17 @@ describe("qui est en face, et quel rapport s'ouvre", () => {
     expect(battleFoe(state(), plain("hunt", { who: "h:1:2" })).prey).toBe("unseen");
     expect(battleFoe(state(), plain("raid")).prey).toBeNull();
     expect(battleFoe(state(), report("escort", held)).camp).toBe("ally");
+  });
+
+  it("le Léviathan a le même portrait, qu'il frappe ou qu'on le chasse", () => {
+    const who = "e:1:2:3";
+    const seen = [
+      report("leviathan", held, { who }),
+      report("hunt", simulated, { who }),
+      plain("leviathan", { who }),
+      plain("hunt", { who }),
+    ].map((shown) => battleFoe(state(), shown).prey);
+    expect(seen).toEqual(["unseen", "unseen", "unseen", "unseen"]);
   });
 
   it("le rapport que le joueur garde passe avant celui du fil, qui ignore le butin", () => {

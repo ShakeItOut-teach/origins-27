@@ -1,7 +1,3 @@
-.battle-why {
-  margin: 0 var(--space-2);
-}
-
 .battle-why summary {
   display: flex;
   align-items: center;
@@ -20,12 +16,12 @@
   color: var(--icon);
 }
 
-.battle-why summary .go-mark {
+.battle-why summary [data-icon="unfold"] {
   margin-left: auto;
 }
 
-.battle-why[open] summary .go-mark {
-  transform: rotate(90deg);
+.battle-why[open] summary [data-icon="unfold"] {
+  transform: rotate(180deg);
 }
 
 .battle-why-body {

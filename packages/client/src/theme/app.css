@@ -1330,6 +1330,13 @@ p.season-next {
   gap: 4px;
 }
 
+.link-button.journal-battle {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  font-size: 14px;
+}
+
 /* Le coffre à ouvrir */
 .chest-veil {
   z-index: 40;

@@ -1,10 +1,11 @@
 import { rivalName } from "@o27/core";
 import type { BattleSide, BattleTroop, PlayerState, Report } from "@o27/core";
 import type { HeroId, TextKey, TroopId } from "@o27/data";
-import { lostCells } from "./battleWords";
+import { lostFact } from "./battleWords";
 import { factIcons, line, overflowFact, percent, signed, sideShape, troopIcon } from "./facts";
 import type { Fact, FactIcon } from "./facts";
-import { heroName } from "./heroView";
+import { heroName, rarityName, rarityOf } from "./heroView";
+import { preyTarget } from "./partyMemory";
 import { lootFacts } from "./reportFacts";
 import { nameOf } from "./reportText";
 import type { BattleReport } from "./reportText";
@@ -30,9 +31,10 @@ export interface CampTroop {
 export interface CampHero {
   readonly hero: HeroId;
   readonly name: string;
+  readonly rarity: string;
   readonly level: number;
   readonly stars: number;
-  readonly bonus: Fact;
+  readonly bonus: Fact | null;
 }
 
 export interface Camp {
@@ -45,6 +47,7 @@ export interface Camp {
   readonly hero: CampHero | null;
   readonly troops: readonly CampTroop[];
   readonly lost: Fact | null;
+  readonly hasLost: boolean;
 }
 
 export interface Facing {
@@ -57,21 +60,18 @@ export interface Spoils {
   readonly facts: readonly Fact[];
 }
 
-const BEAST = "e:";
-
 function nothing(report: Report): TextKey {
   if (report.kind === "defense" || report.kind === "leviathan") return "battle.spoils.untouched";
-  if (report.won && report.who.startsWith(BEAST)) return "battle.spoils.chest";
+  if (report.won && preyTarget(report.who) === "leviathan") return "battle.spoils.chest";
   return report.lost > 0 ? "battle.spoils.full" : "battle.spoils.none";
 }
 
 export function battleSpoils(lang: Lang, report: Report): Spoils {
   const t = (key: TextKey): string => translate(lang, key);
   if (report.kind === "escort") {
-    return {
-      said: t(report.won ? "story.after.escortHeld" : "story.after.escortTaken"),
-      facts: [],
-    };
+    const label = t(report.won ? "story.after.escortHeld" : "story.after.escortTaken");
+    const parts = [{ icon: line("ally") }, { icon: line(report.won ? "won" : "beaten") }];
+    return { said: null, facts: [{ label, parts }] };
   }
   const loot = lootFacts(lang, report);
   const overflow = overflowFact(lang, report.lost);
@@ -83,44 +83,37 @@ export function battleSpoils(lang: Lang, report: Report): Spoils {
 
 export function ownLosses(lang: Lang, report: Report): Fact | null {
   if (report.kind !== "escort" && report.battle !== undefined) return null;
-  return {
-    label:
-      report.troops > 0 ? lostCells(lang, report.troops) : translate(lang, "story.return.none"),
-    parts: [{ icon: line("cell") }, { icon: line("fallen"), text: signed(lang, -report.troops) }],
-  };
+  const lost = lostFact(lang, report.troops);
+  return { ...lost, parts: [{ icon: line("cell") }, ...lost.parts] };
 }
 
 function byCount(troops: readonly BattleTroop[]): BattleTroop[] {
   return [...troops].sort((a, b) => b.count - a.count || b.each - a.each);
 }
 
-function heroOf(lang: Lang, id: CampId, side: BattleSide): CampHero | null {
-  const hero = side.hero;
-  if (hero === undefined) return null;
-  const p = formatCount(hero.percent, lang);
+function bonusOf(lang: Lang, id: CampId, value: number): Fact | null {
+  if (value === 0) return null;
   return {
-    hero: hero.hero,
-    name: heroName(lang, hero.hero),
-    level: hero.level,
-    stars: hero.stars,
-    bonus: {
-      label: fillText(translate(lang, `battle.hero.${id}`), { p }),
-      parts: [
-        {
-          icon: line(id === "attacker" ? "attack" : "defense"),
-          text: signed(lang, hero.percent, percent(lang, hero.percent)),
-        },
-      ],
-    },
+    label: fillText(translate(lang, `battle.hero.${id}`), { p: formatCount(value, lang) }),
+    parts: [
+      {
+        icon: line(id === "attacker" ? "attack" : "defense"),
+        text: signed(lang, value, percent(lang, value)),
+      },
+    ],
   };
 }
 
-function lostOf(lang: Lang, troops: readonly BattleTroop[]): Fact | null {
-  if (troops.length === 0) return null;
-  const lost = troops.reduce((sum, entry) => sum + entry.lost, 0);
+function heroOf(lang: Lang, id: CampId, side: BattleSide): CampHero | null {
+  const hero = side.hero;
+  if (hero === undefined) return null;
   return {
-    label: lost > 0 ? lostCells(lang, lost) : translate(lang, "story.return.none"),
-    parts: [{ icon: line("fallen"), text: signed(lang, -lost) }],
+    hero: hero.hero,
+    name: heroName(lang, hero.hero),
+    rarity: rarityName(lang, rarityOf(hero.hero)),
+    level: hero.level,
+    stars: hero.stars,
+    bonus: bonusOf(lang, id, hero.percent),
   };
 }
 
@@ -164,6 +157,7 @@ export function battleFacing(
     const who = whoIs(lang, state, report, id, names);
     const role = translate(lang, id === "attacker" ? "battle.attack" : "battle.defense");
     const n = formatCount(side.total, lang);
+    const lost = side.troops.reduce((sum, entry) => sum + entry.lost, 0);
     return {
       id,
       role,
@@ -180,7 +174,8 @@ export function battleFacing(
         lost: signed(lang, -entry.lost),
         hasLost: entry.lost > 0,
       })),
-      lost: lostOf(lang, side.troops),
+      lost: side.troops.length === 0 ? null : lostFact(lang, lost),
+      hasLost: lost > 0,
     };
   };
   return { camps: [camp("attacker"), camp("defender")], heroes: report.kind !== "hunt" };
@@ -190,7 +185,10 @@ function campIcons(camp: Camp): (FactIcon | "level")[] {
   const icons: (FactIcon | "level")[] = factIcons([camp.force]);
   if (camp.mine) icons.unshift(line("cell"));
   if (camp.ally) icons.unshift(sideShape("ally"));
-  if (camp.hero !== null) icons.push("level", line("star"), ...factIcons([camp.hero.bonus]));
+  if (camp.hero !== null) {
+    const { bonus } = camp.hero;
+    icons.push("level", line("star"), ...(bonus === null ? [] : factIcons([bonus])));
+  }
   if (camp.troops.length > 0) icons.push(line("cells"), line("fallen"));
   return [...icons, ...camp.troops.map((entry) => troopIcon(entry.troop))];
 }
