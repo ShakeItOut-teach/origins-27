@@ -7,6 +7,25 @@ import { spotAt } from "../game/spotStyle";
 import { LineIcon } from "./LineIcon";
 import { SideShape } from "./SideShape";
 
+interface Under {
+  readonly resting: string | null;
+  readonly trip: IconLine | null;
+  readonly timed: boolean;
+  readonly fit: "free" | "near" | "visit";
+}
+
+function saidUnder({ resting, trip, timed, fit }: Under): {
+  readonly line: Omit<IconLine, "voice"> | null;
+  readonly mark: TripIcon | null;
+  readonly isBrief: boolean;
+} {
+  const line = trip ?? (timed && resting !== null ? { icon: "rest", text: resting } : null);
+  const isBrief = timed || fit === "near";
+  const hasMark = isBrief && (fit === "near" || line?.text === "");
+  const mark = resting !== null && !timed ? "rest" : hasMark ? (trip?.icon ?? null) : null;
+  return { line, mark, isBrief };
+}
+
 export function MapSpot(props: {
   readonly x: number;
   readonly y: number;
@@ -26,13 +45,9 @@ export function MapSpot(props: {
   readonly onOpen: () => void;
   readonly onSeen?: () => void;
 }) {
-  const { side, resting, trip, timed } = props;
+  const { side, resting, trip } = props;
   const { fit = "free" } = props;
-  const line =
-    trip ?? (timed && resting !== null ? { icon: "rest" as const, text: resting } : null);
-  const isBrief = timed || fit === "near";
-  const hasMark = isBrief && (fit === "near" || line?.text === "");
-  const mark = resting !== null && !timed ? "rest" : hasMark ? (trip?.icon ?? null) : null;
+  const { line, mark, isBrief } = saidUnder({ ...props, fit });
   const look = `${fit === "free" ? "" : " is-near"}${resting === null ? "" : " is-resting"}${trip === null ? "" : " is-aimed"}`;
   return (
     <button

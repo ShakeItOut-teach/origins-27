@@ -61,7 +61,8 @@ Le tableau et le déménagement se cachaient derrière un appui long.
    l'autre reste un point, à sa case, et se touche aussi. Grossir en dresse la plupart ; sur un
    téléphone, deux êtres à une case l'un de l'autre restent serrés, et le point se touche. Il est peint
    devant les anneaux et s'ouvre si le doigt est plus près de lui que du centre de l'anneau ; au clavier
-   et à la voix, c'est un bouton qui dit son nom et son camp (`ui/OceanTouch.tsx`). La cible d'une sortie
+   et à la voix, c'est un bouton qui dit son nom et son camp (`ui/OceanTouch.tsx`). Le contrôle de F-11 dans
+   `eslint.config.js` refuse désormais aussi un `<canvas>` qu'on clique. La cible d'une sortie
    passe avant toutes les autres. Trop loin pour un doigt (une case sous 8 points d'écran), tout
    est point, et la ligne du bas le dit. La forme du point dit le camp (G-57).
 5. **Une sortie se voit toujours.** Un pointillé part de la cellule, le groupe avance dessus, le
