@@ -60,7 +60,7 @@
   left: calc(var(--essence-x) * 100% - var(--essence-size) / 2);
   width: var(--essence-size);
   height: var(--essence-size);
-  --essence-size: 46px;
+  --essence-size: 40px;
   animation: essence-out var(--dur-chest) var(--ease-natural)
     calc(var(--dur-press) * var(--essence-lag)) both;
 }
