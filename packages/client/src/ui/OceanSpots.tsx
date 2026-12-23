@@ -7,12 +7,11 @@ import type { Stander } from "../game/oceanScene";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { inWindow, seenWindow } from "../game/worldView";
-import type { WorldCamera, WorldFrame } from "../game/worldView";
+import type { Window, WorldCamera, WorldFrame } from "../game/worldView";
 import type { CutOpen } from "./CutSheets";
 import { MapSpot } from "./MapSpot";
 
 const AROUND = 0.3;
-const INSIDE = -0.04;
 
 interface Props {
   readonly state: PlayerState;
@@ -21,6 +20,7 @@ interface Props {
   readonly trips: readonly CutTrip[];
   readonly camera: WorldCamera;
   readonly frame: WorldFrame;
+  readonly inside: Window;
   readonly onOpen: (open: CutOpen) => void;
   readonly onSeen: (spot: { readonly x: number; readonly y: number }) => void;
 }
@@ -40,9 +40,9 @@ function OceanSpot(props: Props & { readonly stander: Stander }) {
   const { item, guest, isNear = false } = stander;
   const at = item ?? guest;
   const trip = props.trips.find((entry) => entry.target === at.id);
-  const away = !inWindow(seenWindow(props.camera, props.frame, INSIDE), at);
+  const away = !inWindow(props.inside, at);
   const seen = (): void => {
-    if (away) props.onSeen({ x: at.x, y: at.y });
+    props.onSeen({ x: at.x, y: at.y });
   };
   if (item === null) {
     const { march } = guest;

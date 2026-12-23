@@ -1,5 +1,6 @@
 import type { OceanCell, PlayerState } from "@o27/core";
 import { formatCoords } from "../game/coords";
+import { onKeyFocus } from "../game/keyFocus";
 import { formatArrival } from "../game/move";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -10,8 +11,9 @@ export function MapMarks(props: {
   readonly lang: Lang;
   readonly mark: OceanCell | null;
   readonly onMove: ((cell: OceanCell) => void) | null;
+  readonly onSeen: (cell: OceanCell) => void;
 }) {
-  const { lang, mark, onMove } = props;
+  const { lang, mark, onMove, onSeen } = props;
   const { move, now } = props.state;
   return (
     <>
@@ -28,7 +30,7 @@ export function MapMarks(props: {
           </span>
         </span>
       )}
-      {mark !== null && <Marked lang={lang} mark={mark} onMove={onMove} />}
+      {mark !== null && <Marked lang={lang} mark={mark} onMove={onMove} onSeen={onSeen} />}
     </>
   );
 }
@@ -37,6 +39,7 @@ function Marked(props: {
   readonly lang: Lang;
   readonly mark: OceanCell;
   readonly onMove: ((cell: OceanCell) => void) | null;
+  readonly onSeen: (cell: OceanCell) => void;
 }) {
   const { lang, mark, onMove } = props;
   const where = formatCoords(lang, mark);
@@ -58,6 +61,9 @@ function Marked(props: {
       onClick={() => {
         onMove(mark);
       }}
+      onFocus={onKeyFocus(() => {
+        props.onSeen(mark);
+      })}
     >
       {text}
     </button>

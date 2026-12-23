@@ -156,6 +156,7 @@ function MapViewNow(props: Props) {
                 noteGesture("mapTable");
                 setAim(null);
                 setTable(true);
+                refocus('[data-testid="cut-table-back"]', { preventScroll: true });
               }}
               onFilter={setFilter}
               onGoTo={(spot) => {

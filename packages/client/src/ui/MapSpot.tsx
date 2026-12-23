@@ -1,5 +1,6 @@
 import type { CutSide } from "../game/cutTargets";
 import type { IconLine } from "../game/cutText";
+import { onKeyFocus } from "../game/keyFocus";
 import type { LabelSide } from "../game/mapLabels";
 import { spotAt } from "../game/spotStyle";
 import { LineIcon } from "./LineIcon";
@@ -39,7 +40,7 @@ export function MapSpot(props: {
       data-side={side}
       data-away={props.away === true ? "" : undefined}
       onClick={props.onOpen}
-      onFocus={props.onSeen}
+      onFocus={onKeyFocus(props.onSeen)}
     >
       <span className="map-ring" aria-hidden="true">
         <img src={props.art} alt="" draggable={false} loading="lazy" decoding="async" />

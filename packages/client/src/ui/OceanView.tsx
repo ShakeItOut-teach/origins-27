@@ -34,6 +34,7 @@ import { OceanSpots } from "./OceanSpots";
 import { LineIcon } from "./LineIcon";
 
 const MINUTE_MS = 60_000;
+const INSIDE = -0.04;
 const ZONES = 5;
 const NO_NEAR: readonly NearPlaced[] = [];
 const NO_QUIET: readonly Box[] = [];
@@ -194,7 +195,7 @@ function Ocean(props: OceanProps) {
   const steady = useSteady(state, [beings, state.sorties.map(sortieTarget).join(" ")]);
   const ground = useGround(props, all, steady, frame);
   const view = useWorldCamera({ start: kept.current ?? ground.start, clip, frame });
-  const { settled, go } = view;
+  const { settled } = view;
   const atStart = useStart(view, props, ground.start);
   const canvas = useRef<HTMLCanvasElement>(null);
   const ruler = useRef<HTMLCanvasElement>(null);
@@ -232,6 +233,10 @@ function Ocean(props: OceanProps) {
     props.onPick(found.cell);
   };
   const seen = seenWindow(settled, frame, 0);
+  const inside = seenWindow(settled, frame, INSIDE);
+  const bring = (spot: OceanCell): void => {
+    if (!inWindow(inside, spot)) view.go(spot);
+  };
   return (
     <div className={`map-sea${touchable ? "" : " is-far"}`} {...view.handlers}>
       <canvas ref={canvas} aria-hidden="true" onClick={touch} />
@@ -245,13 +250,15 @@ function Ocean(props: OceanProps) {
           camera={settled}
           frame={frame}
           onOpen={onOpen}
-          onSeen={go}
+          inside={inside}
+          onSeen={bring}
         />
         <MapMarks
           state={state}
           lang={lang}
           mark={mark}
           onMove={props.moving ? props.onPick : null}
+          onSeen={bring}
         />
         <MapHome
           x={home.x}
@@ -260,6 +267,9 @@ function Ocean(props: OceanProps) {
           label={translate(lang, "label.backToCell")}
           testId="map-home-ocean"
           onOpen={props.onHome}
+          onSeen={() => {
+            bring(home);
+          }}
         />
         <MapTrips
           isTimed={(spot) => !touchable || (near.length === 0 && !inWindow(seen, spot))}

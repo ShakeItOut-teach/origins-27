@@ -6,7 +6,13 @@ import { state } from "./mapView.fixture";
 
 const marks = (onMove: (() => void) | null): string =>
   renderToStaticMarkup(
-    createElement(MapMarks, { state, lang: "fr", mark: { x: 12, y: -40 }, onMove }),
+    createElement(MapMarks, {
+      state,
+      lang: "fr",
+      mark: { x: 12, y: -40 },
+      onMove,
+      onSeen: () => undefined,
+    }),
   );
 
 describe("la case marquée", () => {

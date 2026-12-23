@@ -41,6 +41,7 @@ let shelf = new Map<string, string>();
 beforeEach(() => {
   forgetHooks();
   shelf = stubShelf();
+  vi.stubGlobal("requestAnimationFrame", () => 0);
 });
 
 afterEach(() => {
@@ -80,9 +81,40 @@ describe("une seule vue à la fois", () => {
   it("le tableau s'ouvre par son bouton, et rend la vue d'où l'on vient", () => {
     found(map(false), MapTools).onTable();
     expect(propsOf(map(false), OceanView)).toBeNull();
-    vi.stubGlobal("requestAnimationFrame", () => 0);
     found(map(false), CutTable).onBack();
     expect(propsOf(map(false), OceanView)).not.toBeNull();
+  });
+
+  it("du tableau à la carte et retour, au clavier (F-11)", () => {
+    const focused: unknown[] = [];
+    class Button {
+      constructor(readonly name: string) {}
+      focus(options?: FocusOptions): void {
+        focused.push([this.name, options]);
+      }
+    }
+    const seen: Readonly<Record<string, (tree: unknown) => boolean>> = {
+      "cut-table-back": (tree) => propsOf(tree, CutTable) !== null,
+      "cut-legend-open": (tree) => propsOf(tree, MapTools) !== null,
+    };
+    vi.stubGlobal("HTMLElement", Button);
+    vi.stubGlobal("requestAnimationFrame", (run: () => void) => {
+      run();
+      return 0;
+    });
+    vi.stubGlobal("document", {
+      querySelector: (selector: string) => {
+        const name = /^\[data-testid="(.+)"\]$/.exec(selector)?.[1] ?? "";
+        return seen[name]?.(map(false)) === true ? new Button(name) : null;
+      },
+    });
+    found(map(false), MapTools).onTable();
+    found(map(false), CutTable).onBack();
+    const calm = { preventScroll: true };
+    expect(focused).toEqual([
+      ["cut-table-back", calm],
+      ["cut-legend-open", calm],
+    ]);
   });
 
   it("cachée, elle ne calcule plus un tableau que personne ne voit (F-16)", () => {
@@ -100,11 +132,6 @@ describe("une seule vue à la fois", () => {
 
 describe("la case du joueur change", () => {
   const away = (state: PlayerState): PlayerState => ({ ...state, place: { x: 40, y: -60 } });
-
-  beforeEach(() => {
-    vi.stubGlobal("requestAnimationFrame", () => 0);
-  });
-
   it("la case du joueur change : la carte revient à la vue de départ", () => {
     const ocean = (more: Partial<ComponentProps<typeof MapView>> = {}) =>
       found(map(false, more), OceanView);
