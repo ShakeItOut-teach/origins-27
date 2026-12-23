@@ -12,6 +12,13 @@ export function keyboardRoom({ page, height, top, scale }: VisibleArea): number 
   return Math.max(0, Math.round(page - height - top));
 }
 
-export function keepKeyboard(event: Pick<Event, "preventDefault">): void {
-  event.preventDefault();
+interface Press {
+  readonly currentTarget: {
+    readonly ownerDocument: { readonly activeElement: Pick<Element, "tagName"> | null };
+  };
+  readonly preventDefault: () => void;
+}
+
+export function keepKeyboard(event: Press): void {
+  if (event.currentTarget.ownerDocument.activeElement?.tagName === "INPUT") event.preventDefault();
 }

@@ -19,9 +19,19 @@ describe("la place que prend le clavier du téléphone", () => {
 });
 
 describe("un appui sur un bouton de la barre", () => {
-  it("un bouton de la barre garde le clavier ouvert", () => {
+  const press = (active: string | null): number => {
     const preventDefault = vi.fn();
-    keepKeyboard({ preventDefault });
-    expect(preventDefault).toHaveBeenCalledTimes(1);
+    const activeElement = active === null ? null : { tagName: active };
+    keepKeyboard({ preventDefault, currentTarget: { ownerDocument: { activeElement } } });
+    return preventDefault.mock.calls.length;
+  };
+
+  it("champ actif, le clavier reste ouvert", () => {
+    expect(press("INPUT")).toBe(1);
+  });
+
+  it("sans champ actif, l'appui laisse le bouton prendre le focus", () => {
+    expect(press("BUTTON")).toBe(0);
+    expect(press(null)).toBe(0);
   });
 });
