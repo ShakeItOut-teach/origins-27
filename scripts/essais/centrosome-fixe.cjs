@@ -367,6 +367,54 @@ async function more(page, size) {
   await shoot(page, size, "aide");
 }
 
+async function inQueue(browser, size) {
+  const page = await start(browser, size, { last: "rotifer", level: 5 });
+  const found = [];
+  const seen = (id) => `(() => {
+    const element = document.querySelector('[data-testid="${id}"]');
+    if (element === null) return "absent";
+    const tray = document.querySelector('[data-testid="troop-tray"]').getBoundingClientRect();
+    const { top, bottom } = element.getBoundingClientRect();
+    const zone = document.querySelector(".troops-scroll").getBoundingClientRect();
+    return bottom <= tray.top && top >= zone.top ? "vu" : "caché";
+  })()`;
+  try {
+    const rest = await page.evaluate(measure);
+    for (const [id, wanted] of [
+      ["sheet-building", "Améliorer"],
+      ["sheet-queued", "Mettre en file"],
+    ]) {
+      await page.evaluate(
+        `document.querySelector('[data-testid="upgrade-fold"]').scrollIntoView()`,
+      );
+      await page.tap('[data-testid="upgrade-fold"]');
+      await sleep(300);
+      const label = await page.evaluate(
+        `document.querySelector('[data-testid="sheet-action"]')?.textContent`,
+      );
+      if (label !== wanted) found.push(`le bouton dit « ${String(label)} », pas « ${wanted} »`);
+      await shoot(page, size, id === "sheet-queued" ? "mettre-en-file" : "ameliorer-long");
+      await page.evaluate(
+        `document.querySelector('[data-testid="sheet-action"]')?.scrollIntoView({ block: "nearest" })`,
+      );
+      await page.tap('[data-testid="sheet-action"]');
+      await sleep(900);
+      await openSheet(page);
+      found.push(...(await lastLine(page)));
+      await shoot(page, size, id === "sheet-queued" ? "en-file" : "chantier");
+      const where = await page.evaluate(seen(id));
+      if (where !== "vu") found.push(`${id} : ${where}`);
+    }
+    const { tray, go } = await page.evaluate(measure);
+    if (tray !== rest.tray || go !== rest.go) found.push("le panneau a bougé");
+  } finally {
+    await page.close();
+  }
+  const label = `${String(size.width)}x${String(size.height)}-en file`;
+  console.log(found.length === 0 ? `ok    ${label}` : `ÉCHEC ${label}\n  ${found.join("\n  ")}`);
+  return found.length === 0 ? 0 : 1;
+}
+
 async function pictures(browser, size) {
   let failed = 0;
   const scenes = [
@@ -411,6 +459,7 @@ async function main() {
   try {
     for (const size of SIZES.filter((one) => ONLY === null || one.width === ONLY)) {
       failed += await oneSize(browser, size);
+      failed += await inQueue(browser, size);
       failed += await pictures(browser, size);
     }
   } finally {
