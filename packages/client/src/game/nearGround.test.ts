@@ -218,6 +218,27 @@ describe("les lieux et les proies de la goutte, autour de la cellule dans l'océ
     expect(crossedPairs / pairs).toBeLessThan(0.15);
   });
 
+  it("aucun lieu ni proie ne passe sous la case d'un déménagement, ni sous son heure", () => {
+    const frame = { width: 375, height: 510 };
+    for (const slot of SLOTS) {
+      const home = playerCell(player(slot));
+      for (const [dx, dy] of [
+        [2, 5],
+        [-3, -4],
+        [4, 2],
+        [-4, 3],
+      ] as const) {
+        const hours = { startsAt: SEASON, arrivesAt: SEASON + 9 * DAY_MS };
+        const state = player(slot, { move: { x: home.x + dx, y: home.y + dy, ...hours } });
+        const { ground } = groundOf(state, frame);
+        const cell = cellSize(ground.start, frame);
+        const ring = { x: dx * cell, y: dy * cell, width: 46, height: 46 };
+        const said = { x: dx * cell, y: dy * cell + 38, width: 124, height: 20 };
+        expect(crossed(boxesOf(state, ground, cell), [ring, said])).toBe(false);
+      }
+    }
+  });
+
   it("sans les proies débloquées, aucune n'a de place (F-03)", () => {
     const state = player(4);
     const look = {

@@ -33,6 +33,8 @@ const SPAN_TRIES = [1, 0.93, 1.07, 0.87, 1.14] as const;
 const ZOOM_COST = 0.5;
 const FOLD = 0.86;
 const TOUCHING = 1;
+const MOVE_RING = 48;
+const MOVE_SAID = { y: 38, width: 160, height: 24 } as const;
 
 type NearSubject =
   | { readonly being: NearBeing; readonly march: null }
@@ -222,6 +224,12 @@ export function fittedNear(
   });
 }
 
+function moveBoxes({ move }: PlayerState, home: OceanCell, cell: number): Box[] {
+  if (move === null) return [];
+  const [x, y] = [(move.x - home.x) * cell, (move.y - home.y) * cell];
+  return [{ x, y, width: MOVE_RING, height: MOVE_RING }, slid({ x: 0, ...MOVE_SAID }, x, y)];
+}
+
 export function nearGround(state: PlayerState, look: NearLook): NearGround {
   const { frame, beings } = look;
   const home = playerCell(state);
@@ -242,7 +250,12 @@ export function nearGround(state: PlayerState, look: NearLook): NearGround {
     width: Math.min(frame.width, WIDEST.width),
     height: Math.min(frame.height, WIDEST.height),
   };
-  const solid = [{ x: 0, y: 0, width: HOME_ROOM, height: HOME_ROOM }, ...buttons, ...crowd.aimed];
+  const solid = [
+    { x: 0, y: 0, width: HOME_ROOM, height: HOME_ROOM },
+    ...moveBoxes(state, home, cell),
+    ...buttons,
+    ...crowd.aimed,
+  ];
   const fixed = [
     ...solid,
     line,

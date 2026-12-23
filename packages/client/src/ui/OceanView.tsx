@@ -194,7 +194,14 @@ function Ocean(props: OceanProps) {
   const { x, y } = playerCell(state);
   const home = useMemo(() => ({ x, y }), [x, y]);
   const { all, beings, faint } = useBeings(props);
-  const steady = useSteady(state, [all, state.sorties.map(sortieTarget).join(" ")]);
+  const { mark } = props;
+  const { move } = state;
+  const steady = useSteady(state, [
+    all,
+    state.sorties.map(sortieTarget).join(" "),
+    move?.x,
+    move?.y,
+  ]);
   const here = useMemo(() => placeWords(lang, home, state.zone), [lang, home, state.zone]);
   const hint = useMemo(() => [translate(lang, "label.worldHint")], [lang]);
   const ground = useGround(props, all, steady, { frame, line: here });
@@ -207,8 +214,6 @@ function Ocean(props: OceanProps) {
   const line = useRef<HTMLParagraphElement>(null);
   const cell = cellSize(settled, frame);
   const touchable = isTouchable(settled, frame);
-  const { mark } = props;
-  const { move } = state;
   const marks = useMemo(() => [mark, move].filter((spot) => spot !== null), [mark, move]);
   const near = cell >= ground.foldBelow ? ground.placed : NO_NEAR;
   const quiet = atStart ? ground.quiet : NO_QUIET;

@@ -125,7 +125,8 @@ avait dessous. Mesuré sur 48 vues de départ à 375 px : 72 repères sur un êt
 un bouton ; vus de loin, 183 noms de zones passaient sur la cellule. Il n'y en a plus aucun, aux
 quatre largeurs essayées. L'ordre, du plus fort au plus faible (`game/oceanLabels.ts`) :
 
-1. un être, son nom, votre cellule, une case marquée, un bouton ;
+1. un être, son nom, votre cellule, une case marquée, un bouton ; les lieux et les proies, eux, font
+   place à la case d'un déménagement en route et à son heure ;
 2. le nom d'une zone ou d'eaux riches. De loin, il glisse le long de son cercle jusqu'à la première
    place libre, entière à l'écran ; s'il n'y en a pas, il se tait ;
 3. le repère de la grille et la ligne du bas, qui s'effacent. La ligne revient dès que l'eau est
