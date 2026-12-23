@@ -76,7 +76,7 @@ const withTroops = (state: PlayerState, troops: Partial<PlayerState["troops"]>):
 describe("à l'ouverture : son armée d'abord", () => {
   const state = withTroops(player(true), { toxic: 12, guardian: 1200, hunter: 300 });
 
-  it("les cellules filles qu'on a, les plus puissantes en tête ; ni cadenas ni zéro", () => {
+  it("les cellules filles qu'on a, du plus haut niveau au plus bas, la plus forte d'abord ; ni cadenas ni zéro", () => {
     const html = panel(state);
     expect(shownTiles(html)).toEqual(["toxic", "guardian", "scout", "carrier"]);
     expect(html).not.toContain("troop-locked");

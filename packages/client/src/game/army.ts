@@ -47,6 +47,20 @@ export function armyView(state: PlayerState, last: TroopId | null): ArmyView {
   };
 }
 
+export function keptArmy(opened: ArmyView, state: PlayerState): ArmyView {
+  const open = TROOP_IDS.filter((id) => troopShown(state, id));
+  const known = [...opened.front, ...opened.old];
+  const added = open.filter((id) => !known.includes(id)).sort(strongestFirst);
+  return {
+    front: [...opened.front.filter((id) => open.includes(id)), ...added],
+    old: opened.old.filter((id) => open.includes(id)),
+  };
+}
+
+export function openingPick(state: PlayerState, last: TroopId | null): TroopId | null {
+  return pickedTroop(armyView(state, last), null, last);
+}
+
 export function pickedTroop(
   view: ArmyView,
   chosen: TroopId | null,

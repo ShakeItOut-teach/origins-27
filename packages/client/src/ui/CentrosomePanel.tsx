@@ -1,7 +1,7 @@
 import type { PlayerState } from "@o27/core";
 import type { Order, TroopId } from "@o27/data";
 import { useLayoutEffect, useRef, useState } from "react";
-import { armyView, pickedTroop } from "../game/army";
+import { armyView, keptArmy, openingPick, pickedTroop } from "../game/army";
 import { readLastBirth, saveLastBirth } from "../game/birthMemory";
 import { pickTroop } from "../game/centrosome";
 import { ONE_BIRTH, sendAsked } from "../game/centrosomeView";
@@ -26,13 +26,14 @@ interface Props {
 }
 
 export function CentrosomePanel({ state, lang, onOrder, onResearch }: Props) {
-  const [last, setLast] = useState(() => readLastBirth(deviceShelf()));
-  const [chosen, setChosen] = useState<TroopId | null>(null);
+  const [last] = useState(() => readLastBirth(deviceShelf()));
+  const [opened] = useState(() => armyView(state, last));
+  const [chosen, setChosen] = useState(() => openingPick(state, last));
   const [asked, setAsked] = useState<Asked>(ONE_BIRTH);
   const [helpOpen, setHelpOpen] = useState(false);
   const [oldOpen, setOldOpen] = useState(false);
   const fieldRef = useRef<HTMLInputElement>(null);
-  const army = armyView(state, last);
+  const army = keptArmy(opened, state);
   const picked = pickedTroop(army, chosen, last);
   const living = livingTroops(oldOpen ? [...army.front, ...army.old] : army.front, picked);
 
@@ -50,7 +51,6 @@ export function CentrosomePanel({ state, lang, onOrder, onResearch }: Props) {
   const launch = (troop: TroopId): void => {
     sendAsked(state, troop, asked, onOrder);
     saveLastBirth(deviceShelf(), troop);
-    setLast(troop);
     setAsked(ONE_BIRTH);
   };
   const tiles = { state, lang, picked, living, onPick: pick };

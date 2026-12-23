@@ -2,7 +2,7 @@ import { MICRO, applyOrder, createPlayer, partyOf } from "@o27/core";
 import type { Party, PlayerState } from "@o27/core";
 import type { TroopId } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { armyView, growingOf, pickedTroop, ranksOf } from "./army";
+import { armyView, growingOf, keptArmy, openingPick, pickedTroop, ranksOf } from "./army";
 
 const T0 = 1_800_000_000_000;
 
@@ -26,7 +26,7 @@ function birth(state: PlayerState, troop: TroopId): PlayerState {
 }
 
 describe("l'armée d'abord : ce que le Centrosome montre à l'ouverture", () => {
-  it("les cellules filles qu'on a passent devant celles qu'on n'a pas, les plus puissantes en tête", () => {
+  it("celles qu'on a devant celles qu'on n'a pas ; du plus haut niveau au plus bas, puis la plus forte", () => {
     const view = armyView(player(1, { armored: 3, swift: 8 }), null);
     expect(view.front).toEqual(["armored", "swift", "hunter"]);
     expect(view.old).toEqual([]);
@@ -35,6 +35,11 @@ describe("l'armée d'abord : ce que le Centrosome montre à l'ouverture", () => 
   it("à puissance différente, la plus forte d'abord", () => {
     const view = armyView(player(2, { guardian: 5, toxic: 1, scout: 9 }), null);
     expect(view.front.slice(0, 3)).toEqual(["toxic", "scout", "guardian"]);
+  });
+
+  it("le niveau passe avant la puissance", () => {
+    const view = armyView(player(3, { salp: 1, toxic: 1 }), "toxic");
+    expect(view.front.slice(0, 2)).toEqual(["salp", "toxic"]);
   });
 
   it("un niveau qu'on a dépassé se range avec les anciennes", () => {
@@ -71,6 +76,26 @@ describe("l'armée d'abord : ce que le Centrosome montre à l'ouverture", () => 
     const all = [...view.front, ...view.old];
     expect(new Set(all).size).toBe(all.length);
     expect(ranksOf(all)).toEqual([1, 2, 3, 4]);
+  });
+});
+
+describe("écran ouvert, le rangement ne bouge plus", () => {
+  it("écran ouvert, ni une naissance ni une mort ne déplacent une case ; un niveau qui s'ouvre s'ajoute à la fin", () => {
+    const opened = armyView(player(2, { hunter: 300, armored: 20 }), null);
+    expect(keptArmy(opened, player(2, { hunter: 300, armored: 20, toxic: 1 }))).toEqual(opened);
+    expect(keptArmy(opened, player(2, { armored: 20 }))).toEqual(opened);
+    const more = keptArmy(opened, player(3, { hunter: 300, armored: 20 }));
+    expect(more.old).toEqual(opened.old);
+    expect(more.front.slice(0, opened.front.length)).toEqual(opened.front);
+    expect(ranksOf(more.front.slice(opened.front.length))).toEqual([3]);
+  });
+
+  it("la cellule choisie à l'ouverture ne change pas quand une plus forte naît", () => {
+    const before = player(2, { scout: 9 });
+    const after = player(2, { scout: 9, toxic: 1 });
+    expect(pickedTroop(armyView(after, null), openingPick(before, null), null)).toBe("scout");
+    expect(openingPick(before, "guardian")).toBe("guardian");
+    expect(openingPick({ ...before, tier: 1 }, null)).toBeNull();
   });
 });
 
