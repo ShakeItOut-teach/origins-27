@@ -80,6 +80,13 @@ describe("un toucher fait toujours avancer, même en pleine fête (ADR 0166)", (
       "heroChain",
     ]);
   });
+
+  it("des essences posées d'un toucher ne comptent pas comme une fête passée (C-17)", () => {
+    const alone = () => renderHeld(useCapsuleRun, [ESSENCES]) as ReturnType<typeof useCapsuleRun>;
+    for (let touch = 0; touch < 3; touch++) alone().touch();
+    expect(alone().calm).toBe(true);
+    expect(vi.mocked(noteGesture).mock.calls.map(([gesture]) => gesture)).toEqual(["heroCapsule"]);
+  });
 });
 
 describe("combien de temps chaque moment tient", () => {

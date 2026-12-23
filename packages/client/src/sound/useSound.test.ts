@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { createPart } from "../game/lazyPart";
 import { noteMove } from "../game/noteMove";
+import { askCue } from "../game/soundAsk";
 import type { Cue } from "../game/soundCues";
 import { createSoundSettings } from "../game/soundSettings";
 import type { SoundEngine } from "./engine";
@@ -179,6 +180,18 @@ describe("le chef d'orchestre (ADR 0071)", () => {
     noteMove({ place: { tab: "map", rubric: null }, gestures: [] });
     expect(log.played).toEqual(["harvest", "recruit"]);
     expect(log.scenes.at(-1)).toEqual({ day: 2, moment: "map" });
+  });
+
+  it("un écran demande un son : le moteur le joue, et plus rien une fois débranché", async () => {
+    const { engine, log } = fakeEngine();
+    const { code, page, stop } = stage(engine);
+    await code.start();
+    page.touch();
+    askCue("win");
+    expect(log.played).toEqual(["win"]);
+    stop();
+    askCue("win");
+    expect(log.played).toEqual(["win"]);
   });
 
   it("couper le son tôt se mesure, et le réglage passe au moteur", async () => {

@@ -1,4 +1,11 @@
-import { useEffect, useReducer, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useReducer,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { FIRST_STEP, capsuleStep } from "./capsuleSteps";
 import type { CapsuleAction, CapsuleSteps } from "./capsuleSteps";
 import { noteGesture } from "./gestures";
@@ -11,15 +18,16 @@ import { askCue } from "./soundAsk";
 import { revealCue } from "./soundCues";
 import { tokenMs } from "./tokens";
 
+const partyOf = (reveal: Reveal) => partyLevel(reveal, rarityOf(reveal.hero));
+
 export function showMs(reveal: Reveal): number {
-  const level = partyLevel(reveal, rarityOf(reveal.hero));
+  const level = partyOf(reveal);
   const party = level === null ? 0 : tokenMs(PARTIES[level].duration);
   return Math.max(party, restMs(reveal));
 }
 
 export function cueMs(reveal: Reveal): number {
-  const gathers = partyLevel(reveal, rarityOf(reveal.hero)) === "mythic";
-  return gathers ? tokenMs("--dur-gather") : 0;
+  return partyOf(reveal) === "mythic" ? tokenMs("--dur-gather") : 0;
 }
 
 export function waitMs(steps: CapsuleSteps, reveal: Reveal, still: boolean): number | null {
@@ -48,6 +56,13 @@ export function useCapsuleRun(reveals: readonly Reveal[]): CapsuleRun {
   const reveal = reveals[steps.index];
   const open = steps.moment === "open" && !steps.done;
   const calm = open && (still || calmAt === steps.index);
+  const rung = useRef(-1);
+  const ring = (): void => {
+    if (!open || reveal === undefined || rung.current === steps.index) return;
+    rung.current = steps.index;
+    askCue(revealCue(reveal));
+  };
+  const onCue = useEffectEvent(ring);
 
   useEffect(() => {
     const wait = reveal === undefined ? null : waitMs(steps, reveal, still);
@@ -60,7 +75,12 @@ export function useCapsuleRun(reveals: readonly Reveal[]): CapsuleRun {
 
   useEffect(() => {
     if (!open || reveal === undefined) return undefined;
-    const cue = window.setTimeout(askCue, still ? 0 : cueMs(reveal), revealCue(reveal));
+    const cue = window.setTimeout(
+      () => {
+        onCue();
+      },
+      still ? 0 : cueMs(reveal),
+    );
     const timer = window.setTimeout(setCalmAt, showMs(reveal), steps.index);
     return () => {
       window.clearTimeout(cue);
@@ -68,11 +88,18 @@ export function useCapsuleRun(reveals: readonly Reveal[]): CapsuleRun {
     };
   }, [open, reveal, steps.index, still]);
 
+  const cutShort = (): void => {
+    ring();
+    if (open && !calm && reveal !== undefined && partyOf(reveal) !== null)
+      noteGesture("heroPartySkip");
+  };
   const next = (): void => {
+    cutShort();
     if (steps.index + 1 < total) noteGesture("heroCapsule");
     act("next");
   };
   const chain = (): void => {
+    cutShort();
     noteGesture("heroChain");
     act("chain");
   };
@@ -82,7 +109,7 @@ export function useCapsuleRun(reveals: readonly Reveal[]): CapsuleRun {
       act("touch");
     } else if (calm) next();
     else {
-      noteGesture("heroPartySkip");
+      cutShort();
       setCalmAt(steps.index);
     }
   };
