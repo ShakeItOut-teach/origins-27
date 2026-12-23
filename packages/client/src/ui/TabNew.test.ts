@@ -2,7 +2,7 @@ import type * as React from "react";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { TABS_MET_KEY, TABS_TOLD_KEY } from "../game/tabsMet";
+import { TABS_MET_KEY, TABS_TOLD_KEY, runTabNew } from "../game/tabsMet";
 import { TabNew } from "./TabNew";
 import { forgetHooks, renderHeld } from "./heldHooks.fixture";
 
@@ -147,6 +147,10 @@ describe("l'annonce d'un onglet nouveau ne reste pas (ADR 0147)", () => {
     wait(1000);
     expect(voice()).toBe("Nouveau\u00a0: Plus");
     expect(html().match(/role="status"/gu)).toHaveLength(1);
+    const seen = vi.fn();
+    leave.push(runTabNew(null, "more", seen, vi.fn()));
+    wait(3000);
+    expect(seen).toHaveBeenCalledOnce();
   });
 
   it("son onglet ouvert, plus rien ne court", () => {

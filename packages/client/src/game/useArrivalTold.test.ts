@@ -1,4 +1,5 @@
 import { createPlayer } from "@o27/core";
+import type { PlayerState } from "@o27/core";
 import type * as React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { TABS_MET_KEY, TABS_TOLD_KEY } from "./tabsMet";
@@ -27,8 +28,8 @@ const AFTER: readonly Tab[] = ["cell", "map", "heroes", "stories", "more"];
 const saved = new Map<string, string>();
 const getItem = vi.fn((key: string) => saved.get(key) ?? null);
 
-const input = (open: readonly Tab[]): ArrivalInput => ({
-  state: opened,
+const input = (open: readonly Tab[], state: PlayerState): ArrivalInput => ({
+  state,
   store: { send: () => ({ ok: true, state: opened, events: [] }), isReady: () => true },
   open,
   here: { tab: "cell", rubric: "slide" },
@@ -36,9 +37,9 @@ const input = (open: readonly Tab[]): ArrivalInput => ({
   go: () => undefined,
   clock: () => 0,
 });
-const render = (open: readonly Tab[]): ArrivalView => {
-  for (let turn = 0; turn < 3; turn++) renderHeld(useArrival, input(open));
-  return renderHeld(useArrival, input(open)) as ArrivalView;
+const render = (open: readonly Tab[], state: PlayerState = opened): ArrivalView => {
+  for (let turn = 0; turn < 3; turn++) renderHeld(useArrival, input(open, state));
+  return renderHeld(useArrival, input(open, state)) as ArrivalView;
 };
 const toldReads = (): number => getItem.mock.calls.filter(([key]) => key === TABS_TOLD_KEY).length;
 
@@ -63,6 +64,14 @@ it("Plus, annoncé pendant la partie et jamais ouvert, reste quand Récits s'ouv
   const next = render(AFTER);
   expect(next.fresh).toBe("stories");
   expect(next.bar(null)).toEqual(AFTER);
+});
+
+it("une partie neuve, sous l'arrivée : les Héros sont là, sans être annoncés", () => {
+  saved.clear();
+  const view = render(["cell", "heroes"], born);
+  expect(view.covered).toBe(true);
+  expect(view.bar(null)).toContain("heroes");
+  expect(view.fresh).toBeNull();
 });
 
 it("la liste des onglets annoncés ne se relit pas à chaque rendu", () => {
