@@ -152,6 +152,11 @@ interface Loaded {
   readonly version: number;
 }
 
+function readPlayer(text: string, crowd?: Crowd): PlayerState {
+  const state = deserializeState(text);
+  return crowd === undefined ? state : withCrowd(state, crowd);
+}
+
 async function loadPlayer(
   repo: PlayerStore,
   playerId: string,
@@ -159,9 +164,7 @@ async function loadPlayer(
 ): Promise<Loaded | null> {
   const stored = await repo.load(playerId);
   if (stored === null) return null;
-  const state = deserializeState(stored.state);
-  // Comme pour tout calcul du serveur : avec les autres humains de la saison.
-  return { state: crowd === undefined ? state : withCrowd(state, crowd), version: stored.version };
+  return { state: readPlayer(stored.state, crowd), version: stored.version };
 }
 
 /** Joue une attaque arrivée à l'heure du combat. */
@@ -253,9 +256,13 @@ interface ContextDeps {
   readonly log?: (error: unknown) => void;
 }
 
-function readTarget(text: string, log: ContextDeps["log"]): PlayerState | null {
+function readTarget(
+  text: string,
+  crowd: Crowd | undefined,
+  log: ContextDeps["log"],
+): PlayerState | null {
   try {
-    return deserializeState(text);
+    return readPlayer(text, crowd);
   } catch (error) {
     log?.(error);
     return null;
@@ -287,10 +294,8 @@ export async function contextFor(
   if (owner === null) return { context: undefined, targetId: null };
   const stored = await repo.load(owner);
   if (stored === null) return { context: undefined, targetId: null };
-  const target = readTarget(stored.state, log);
-  if (target === null) return { context: { opponent: null }, targetId: null };
-  const opponent = state.crowd === undefined ? target : withCrowd(target, state.crowd);
-  return { context: { opponent }, targetId: owner };
+  const opponent = readTarget(stored.state, state.crowd, log);
+  return { context: { opponent }, targetId: opponent === null ? null : owner };
 }
 
 /** Après une écriture : la file suit l'attaque et les renforts du joueur, et note l'espionnage. */

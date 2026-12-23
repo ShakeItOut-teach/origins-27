@@ -1369,7 +1369,7 @@
       "packages/server/src/tournament.test.ts": 12,
       "packages/server/src/tournament.ts": 41,
       "packages/server/src/war.test.ts": 28,
-      "packages/server/src/war.ts": 41,
+      "packages/server/src/war.ts": 40,
       "scripts/bundle-server.cjs": 3,
       "scripts/essais/cellule-fixe.cjs": 27,
       "scripts/identite/anatomie.cjs": 27,
