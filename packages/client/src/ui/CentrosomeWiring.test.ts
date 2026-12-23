@@ -6,15 +6,18 @@ import { isValidElement } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LAST_BIRTH_KEY } from "../game/birthMemory";
-import type { Asked } from "../game/centrosomeView";
+import { ONE_BIRTH } from "../game/centrosomeView";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { ArmyFolds } from "./ArmyFolds";
 import { CentrosomePanel } from "./CentrosomePanel";
-import { TroopBar } from "./TroopBar";
-import { TroopCount } from "./TroopCount";
-import { TroopFold } from "./TroopFold";
+import { TroopLine } from "./TroopLine";
+import { TroopRefusal } from "./TroopRefusal";
+import { TroopSlider } from "./TroopSlider";
+import { TroopSummary } from "./TroopSummary";
 import { TroopTile } from "./TroopTile";
 import { TroopTiles } from "./TroopTiles";
+import { TroopTray } from "./TroopTray";
+import { UpgradeLine } from "./UpgradeLine";
 
 const slots: unknown[] = [];
 let at = 0;
@@ -56,7 +59,7 @@ interface Anything {
   readonly "aria-pressed"?: boolean;
   readonly onClick?: () => void;
 }
-const stateless = [TroopTiles, TroopTile, TroopCount, TroopFold] as readonly unknown[];
+const stateless = [TroopTiles, TroopTile, TroopLine] as readonly unknown[];
 
 function walk(node: unknown, found: ReactElement<Anything>[] = []): ReactElement<Anything>[] {
   if (Array.isArray(node)) node.forEach((child) => walk(child, found));
@@ -95,11 +98,11 @@ function screen(opened: PlayerState) {
         ...{ state, lang: "fr" as const },
         onOrder: (order) => sent.push(order),
         onResearch: nothing,
-        onOpenStore: nothing,
+        ...{ onOpen: nothing, onGo: nothing, offer: null, children: null },
       }),
     );
-    const bar = tree.find((node) => node.type === TroopBar)?.props as unknown as Parameters<
-      typeof TroopBar
+    const bar = tree.find((node) => node.type === TroopTray)?.props as unknown as Parameters<
+      typeof TroopTray
     >[0];
     bar.fieldRef.current = field as unknown as HTMLInputElement;
     return { tree, bar };
@@ -131,20 +134,21 @@ describe("la dernière cellule fille qu'on a fait naître", () => {
     const device = memory();
     vi.stubGlobal("window", { localStorage: device });
     const { sent, render } = screen(player({ toxic: 3 }));
-    render().bar.onAsked({ text: "20", by: "typed" });
-    render().bar.onLaunch();
+    render().bar.onAsked({ count: 20, by: "typed" });
+    expect(render().bar.asked.count).toBe(20);
+    render().bar.onLaunch({ count: 20, by: "typed" });
     expect(device.items.get(LAST_BIRTH_KEY)).toBe('"toxic"');
     expect(sent).toEqual([{ type: "trainTroop", troop: "toxic", count: 20 }]);
-    expect(render().bar.asked).toEqual({ text: "1", by: "one" });
+    expect(render().bar.asked).toEqual({ count: 1, by: "one" });
   });
 
   it("une naissance sur la cellule retenue compte `birthLast` ; après un toucher de case, non", () => {
     vi.stubGlobal("window", { localStorage: memory("guardian") });
     const one = screen(player({ toxic: 3 }));
-    one.render().bar.onLaunch();
+    one.render().bar.onLaunch(ONE_BIRTH);
     expect(pendingGestures(shelf)).toMatchObject({ birthLast: 1 });
     byId(one.render().tree, "troop-pick-guardian").onClick?.();
-    one.render().bar.onLaunch();
+    one.render().bar.onLaunch(ONE_BIRTH);
     expect(pendingGestures(shelf)).toMatchObject({ birthLast: 1 });
   });
 
@@ -152,7 +156,7 @@ describe("la dernière cellule fille qu'on a fait naître", () => {
     vi.stubGlobal("window", { localStorage: memory() });
     screen(player({ toxic: 3 }))
       .render()
-      .bar.onLaunch();
+      .bar.onLaunch(ONE_BIRTH);
     expect(pendingGestures(shelf)).not.toHaveProperty("birthLast");
   });
 });
@@ -163,50 +167,76 @@ describe("écran ouvert", () => {
     const tiles = (tree: ReactElement<Anything>[]) =>
       tree.flatMap(({ props }) => props["data-testid"]?.match(/^troop-pick-\w+$/) ?? []);
     const before = render();
-    before.bar.onAsked({ text: "37", by: "typed" });
+    before.bar.onAsked({ count: 37, by: "typed" });
     const after = render(player({ scout: 9, toxic: 1 }));
     expect(tiles(after.tree)).toEqual(tiles(before.tree));
-    expect([after.bar.troop, after.bar.asked.text]).toEqual(["scout", "37"]);
+    expect([after.bar.troop, after.bar.asked.count]).toEqual(["scout", 37]);
   });
 });
 
 describe("les touchers", () => {
-  it("toucher une autre case la choisit et remet le nombre à 1", () => {
+  it("toucher une autre case la choisit et remet le nombre à 1, sans ouvrir le clavier", () => {
     const { field, render } = screen(player({ toxic: 3 }));
-    render().bar.onAsked({ text: "37", by: "typed" });
+    render().bar.onAsked({ count: 37, by: "typed" });
     byId(render().tree, "troop-pick-toxic").onClick?.();
-    expect(render().bar.asked.text).toBe("37");
+    expect(render().bar.asked.count).toBe(37);
     byId(render().tree, "troop-pick-scout").onClick?.();
     const { tree, bar } = render();
     expect(byId(tree, "troop-pick-scout")["aria-pressed"]).toBe(true);
-    expect([bar.troop, bar.asked]).toEqual(["scout", { text: "1", by: "one" }]);
-    expect(field.focus).toHaveBeenCalledWith({ preventScroll: true });
-    expect(field.select).toHaveBeenCalled();
+    expect([bar.troop, bar.asked]).toEqual(["scout", { count: 1, by: "one" }]);
+    expect(field.focus).not.toHaveBeenCalled();
   });
 
-  const counted = (asked: Asked, id: string): Asked[] => {
-    const heard: Asked[] = [];
-    const drawn = TroopCount({
-      ...{ asked, lang: "fr", max: 52, fieldRef: { current: null } },
+  it("glisser ou taper change le nombre demandé, et dit d'où il vient", () => {
+    const heard: unknown[] = [];
+    const form = TroopTray({
+      ...{ state: player({}), lang: "fr" as const, troop: "hunter" as const, asked: ONE_BIRTH },
+      ...{ onOpen: nothing, onGo: nothing, onLaunch: nothing, alive: "still" as const },
+      fieldRef: { current: null },
       onAsked: (next) => heard.push(next),
     });
-    byId(walk(drawn), id).onClick?.();
-    return heard;
-  };
-
-  it("+1 ajoute une cellule", () => {
-    expect(counted({ text: "1", by: "one" }, "count-one")).toEqual([{ text: "2", by: "one" }]);
-    expect(counted({ text: "37", by: "typed" }, "count-one")).toEqual([
-      { text: "38", by: "typed" },
+    const slider = walk(form).find((node) => node.type === TroopSlider)
+      ?.props as unknown as Parameters<typeof TroopSlider>[0];
+    slider.onValue(12, "slid");
+    slider.onValue(20, "typed");
+    expect(heard).toEqual([
+      { count: 12, by: "slid" },
+      { count: 20, by: "typed" },
     ]);
   });
 
-  it("Max remplit le champ", () => {
-    expect(counted({ text: "1", by: "one" }, "count-max")).toEqual([{ text: "52", by: "max" }]);
+  it("la faim en tête suit le nombre demandé (ADR 0163)", () => {
+    const { render } = screen(player({ toxic: 3 }));
+    const hunger = (): string => {
+      const head = render().tree.find((node) => node.type === TroopSummary)?.props;
+      return (head as unknown as Parameters<typeof TroopSummary>[0]).hunger?.text ?? "";
+    };
+    const one = hunger();
+    expect(one).toContain("/ h");
+    render().bar.onAsked({ count: 40, by: "slid" });
+    expect(hunger()).not.toBe(one);
   });
 
-  it("+1 après Max garde l'origine : `birthLotMax` reste compté", () => {
-    expect(counted({ text: "52", by: "max" }, "count-one")).toEqual([{ text: "53", by: "max" }]);
+  it("améliorer, le Noyau trop bas : mène à la fiche du Noyau", () => {
+    const base = player({});
+    const opened = vi.fn();
+    const line = UpgradeLine({
+      state: { ...base, organelles: { ...base.organelles, nursery: 9, nucleus: 9 } },
+      ...{ lang: "fr" as const, onOpen: opened, children: null },
+    });
+    byId(walk(line), "upgrade-nucleus").onClick?.();
+    expect(opened).toHaveBeenCalledWith("nucleus");
+  });
+
+  it("il manque des protéines : « Chasser une proie » mène à la carte (G-38)", () => {
+    const went = vi.fn();
+    const refusal = TroopRefusal({
+      ...{ state: player({}, 0), lang: "fr" as const, id: "pourquoi", full: false },
+      cost: { sugar: 0, bricks: 0, proteins: 5 * MICRO },
+      ...{ onOpen: nothing, onGo: went },
+    });
+    byId(walk(refusal), "birth-path-hunt").onClick?.();
+    expect(went).toHaveBeenCalledWith({ tab: "map", rubric: null });
   });
 
   it("montrer les niveaux fermés compte `closedTroops` ; les ranger ne compte rien", () => {
@@ -228,28 +258,27 @@ describe("les touchers", () => {
 });
 
 describe("l'envoi du formulaire", () => {
-  const submit = (state: PlayerState, text: string) => {
+  const submit = (state: PlayerState, count: number) => {
     const launched = vi.fn();
     const preventDefault = vi.fn();
     const field = {} as HTMLInputElement;
     vi.stubGlobal("document", { activeElement: null });
-    const form = TroopBar({
+    const form = TroopTray({
       ...{ state, lang: "fr" as const, troop: "hunter" as const },
-      asked: { text, by: "typed" },
+      asked: { count, by: "typed" },
       fieldRef: { current: field },
       onAsked: nothing,
       onLaunch: launched,
-      onOpenStore: nothing,
+      ...{ onOpen: nothing, onGo: nothing, alive: "still" as const },
     }) as ReactElement<{ onSubmit: (event: unknown) => void }>;
     form.props.onSubmit({ preventDefault });
     expect(preventDefault).toHaveBeenCalledTimes(1);
-    return launched.mock.calls.length;
+    return launched.mock.calls;
   };
 
   it("lance si c'est possible, rien sinon", () => {
     expect(maxTrainable(player({}), "hunter")).toBeGreaterThan(3);
-    expect(submit(player({}), "3")).toBe(1);
-    expect(submit(player({}), "")).toBe(0);
-    expect(submit(player({}, 0), "3")).toBe(0);
+    expect(submit(player({}), 3)).toEqual([[{ count: 3, by: "typed" }]]);
+    expect(submit(player({}, 0), 3)).toEqual([]);
   });
 });

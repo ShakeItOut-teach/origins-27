@@ -1,0 +1,30 @@
+import type { ReactNode } from "react";
+import { LineIcon } from "./LineIcon";
+import type { LineIconName } from "./LineIcon";
+
+interface Props {
+  readonly icon: LineIconName;
+  readonly label: string;
+  readonly testId: string;
+  readonly fold?: { readonly open: boolean; readonly controls: string };
+  readonly children?: ReactNode;
+  readonly onClick: () => void;
+}
+
+export function TroopLine({ icon, label, testId, fold, children, onClick }: Props) {
+  return (
+    <button
+      type="button"
+      className="troop-line"
+      aria-expanded={fold?.open}
+      aria-controls={fold?.open === true ? fold.controls : undefined}
+      data-testid={testId}
+      onClick={onClick}
+    >
+      <LineIcon name={icon} size={20} />
+      <span className="troop-line-label">{label}</span>
+      {children}
+      <LineIcon name={fold === undefined ? "next" : "fold"} size={20} className="troop-line-mark" />
+    </button>
+  );
+}

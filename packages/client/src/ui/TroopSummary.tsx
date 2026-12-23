@@ -1,79 +1,73 @@
-import { netRate, troopForce } from "@o27/core";
+import { MICRO, troopForce } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import type { TroopId } from "@o27/data";
-import { upkeepLabel, upkeepPerHour } from "../game/centrosome";
 import { showsDefense } from "../game/centrosomeView";
-import { fillText, formatCount, translate } from "../game/text";
+import type { Hunger } from "../game/centrosomeView";
+import { fillText, formatCount, formatShort, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { useLegend } from "../game/useLegend";
-import { CentrosomeHelp } from "./CentrosomeHelp";
 import { LegendButton } from "./IconLegend";
-import { ResourceIcon } from "./icons";
+import { LineIcon } from "./LineIcon";
 import { TroopFigure } from "./TroopFigure";
 
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly legend: ReturnType<typeof useLegend>;
-  readonly picked: TroopId | null;
-  readonly old: readonly TroopId[];
+  readonly hunger: Hunger | null;
 }
 
-export function TroopSummary({ state, lang, legend, picked, old }: Props) {
+export function TroopSummary({ state, lang, legend, hunger }: Props) {
   const force = troopForce(state);
-  const starving = netRate(state, "sugar") < 0;
-  const perHour = upkeepLabel(state, lang);
   const say = (key: Parameters<typeof translate>[1], n: string): string =>
     fillText(translate(lang, key), { n });
-  const count = formatCount(force.count, lang);
-  const attack = formatCount(force.attack, lang);
-  const defense = formatCount(force.defense, lang);
+  const brief = (n: number): string => formatShort(n * MICRO, lang);
   return (
     <>
+      <LegendButton
+        legend={legend}
+        label={translate(lang, "centro.help.open")}
+        className="legend-button troops-help"
+      />
       <div className="troops-summary" data-testid="troops-summary">
         {force.count > 0 && (
           <>
             <TroopFigure
               glyph="owned"
-              value={count}
-              voice={say("centro.voice.count", count)}
+              value={brief(force.count)}
+              voice={say("centro.voice.count", formatCount(force.count, lang))}
               testId="troops-count"
             />
             <TroopFigure
               glyph="attack"
-              value={attack}
-              voice={say("centro.voice.attackAll", attack)}
+              value={brief(force.attack)}
+              voice={say("centro.voice.attackAll", formatCount(force.attack, lang))}
               testId="troops-attack"
             />
             {showsDefense(state) && (
               <TroopFigure
                 glyph="defense"
-                value={defense}
-                voice={say("centro.voice.defenseAll", defense)}
+                value={brief(force.defense)}
+                voice={say("centro.voice.defenseAll", formatCount(force.defense, lang))}
                 testId="troops-defense"
               />
             )}
           </>
         )}
-        {upkeepPerHour(state) > 0 && (
+        {hunger !== null && (
           <span
-            className={`troop-figure troops-upkeep${starving ? " is-missing" : ""}`}
+            className={`troop-figure troops-upkeep${hunger.short ? " is-missing" : ""}`}
             role="img"
-            aria-label={say("centro.voice.upkeep", perHour)}
+            aria-label={say(
+              hunger.short ? "centro.voice.famine" : "centro.voice.upkeep",
+              hunger.text,
+            )}
             data-testid="upkeep"
           >
-            <ResourceIcon id="sugar" />
-            {perHour}
+            <LineIcon name={hunger.short ? "famine" : "upkeep"} size={20} />
+            {hunger.text}
           </span>
         )}
-        <LegendButton legend={legend} label={translate(lang, "centro.help.open")} />
       </div>
-      <CentrosomeHelp {...{ state, lang, legend, picked, old }} />
-      {starving && (
-        <p className="troops-starving" data-testid="starving">
-          {translate(lang, "state.starving")}
-        </p>
-      )}
     </>
   );
 }

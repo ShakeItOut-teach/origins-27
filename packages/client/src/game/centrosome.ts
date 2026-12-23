@@ -10,14 +10,7 @@ import type { Order, PreyKind, TroopId } from "@o27/data";
 import { leftHoles } from "./doneAt";
 import { noteGesture } from "./gestures";
 import type { Lang } from "./text";
-import {
-  fillText,
-  formatCount,
-  formatCountdown,
-  formatDuration,
-  formatPerHour,
-  translate,
-} from "./text";
+import { fillText, formatCount, formatCountdown, formatDuration, translate } from "./text";
 
 const HOUR_MS = 3_600_000;
 
@@ -42,12 +35,6 @@ export function upkeepPerHour(state: PlayerState): number {
   return upkeepRate(state) * HOUR_MS;
 }
 
-export function upkeepLabel(state: PlayerState, lang: Lang): string {
-  return fillText(translate(lang, "centro.perHour"), {
-    n: formatPerHour(upkeepPerHour(state), lang),
-  });
-}
-
 /** Les cellules filles qui vont naître : le lot en cours et la file. */
 export function birthsWaiting(state: PlayerState): number {
   return birthSchedule(state).reduce((sum, batch) => sum + batch.count, 0);
@@ -60,6 +47,19 @@ function leftText(ms: number, lang: Lang): string {
 
 export function birthTime(state: PlayerState, troop: TroopId, count: number, lang: Lang): string {
   return leftText(birthsMs(state, troop, count), lang);
+}
+
+export interface Growth {
+  readonly count: number;
+  readonly d: string;
+  readonly at: string;
+}
+
+export function growthOf(state: PlayerState, troop: TroopId, lang: Lang): Growth | null {
+  const lots = birthLines(state, lang).filter((line) => line.troop === troop);
+  const last = lots.at(-1);
+  if (last === undefined) return null;
+  return { count: lots.reduce((sum, lot) => sum + lot.count, 0), ...last.holes };
 }
 
 /** Une ligne de la file : le lot, le temps qui reste avant sa dernière naissance, et l'heure. */
@@ -104,29 +104,6 @@ export function sendBirths(
   if (state.training !== null) noteGesture("birthQueued");
   if (birthUpkeep(state, troop, count).outruns) noteGesture("birthsOutrun");
   onOrder({ type: "trainTroop", troop, count });
-}
-
-/** Ce qu'ajoutent des naissances à l'entretien, écrit, et si la production ne suivrait plus. */
-export interface BirthUpkeepLine {
-  readonly text: string;
-  readonly outruns: boolean;
-}
-
-/**
- * Sous le prix d'une naissance, après « Entretien » : « +32 / h », pris au moteur (`birthUpkeep`, ADR 0103),
- * et la famine qui viendrait si la production ne suivait plus.
- */
-export function birthUpkeepLine(
-  state: PlayerState,
-  troop: TroopId,
-  count: number,
-  lang: Lang,
-): BirthUpkeepLine {
-  const upkeep = birthUpkeep(state, troop, count);
-  const text = fillText(translate(lang, "centro.upkeepAdds"), {
-    n: formatPerHour(upkeep.addedPerHour, lang),
-  });
-  return { text, outruns: upkeep.outruns };
 }
 
 /**

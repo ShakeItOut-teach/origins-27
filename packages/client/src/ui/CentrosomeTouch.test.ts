@@ -86,7 +86,7 @@ describe("le « ? » du Centrosome, touché", () => {
   });
   type Legend = ReturnType<typeof legendOf>;
   const props = (legend: Legend) => ({
-    ...{ state: player(), picked: null, old: ["hunter"] as const, legend },
+    ...{ state: player(), picked: null, old: ["hunter"] as const, legend, hunger: null },
     lang: "fr" as const,
   });
 
@@ -105,7 +105,7 @@ describe("le « ? » du Centrosome, touché", () => {
     countGesturesOn(shelf);
     const said: boolean[] = [];
     const opened = legendOf(true, (open) => said.push(open));
-    const html = renderToStaticMarkup(createElement(TroopSummary, props(opened)));
+    const html = renderToStaticMarkup(createElement(CentrosomeHelp, props(opened)));
     expect(html).toContain('data-testid="centro-help"');
     expect(html).toContain('data-testid="centro-help-closed"');
     expect(html).toContain('data-testid="centro-help-old"');
@@ -117,8 +117,8 @@ describe("le « ? » du Centrosome, touché", () => {
   it("le « ? » et son aide sont tenus par useLegend : Échap referme l'aide seule", () => {
     const legend = legendOf(true);
     expect(button(TroopSummary(props(legend)), "legend-open")?.ref).toBe(legend.button);
-    const region = CentrosomeHelp(props(legend));
-    expect(region?.props).toMatchObject({ id: "aide", role: "region", ref: legend.panel });
+    const region = renderToStaticMarkup(createElement(CentrosomeHelp, props(legend)));
+    expect(region).toMatch(/^<div id="aide" role="region"/);
   });
 });
 

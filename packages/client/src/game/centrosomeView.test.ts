@@ -8,6 +8,7 @@ import {
   birthMax,
   centrosomeSheetLegend,
   helpItems,
+  hungerWith,
   sendAsked,
   touchClosed,
   turnFold,
@@ -69,12 +70,49 @@ describe("le nombre demandé, envoyé en un ordre", () => {
     const state = player(4);
     sendAsked(state, "hunter", ONE_BIRTH, (order) => sent.push(order));
     expect(pendingGestures(shelf)).toEqual({});
-    sendAsked(state, "hunter", { text: "37", by: "typed" }, (order) => sent.push(order));
-    sendAsked(state, "hunter", { text: "52", by: "max" }, (order) => sent.push(order));
+    sendAsked(state, "hunter", { count: 37, by: "typed" }, (order) => sent.push(order));
+    sendAsked(state, "hunter", { count: 12, by: "slid" }, (order) => sent.push(order));
+    sendAsked(state, "hunter", { count: 52, by: "max" }, (order) => sent.push(order));
     expect(sent).toEqual(
-      [1, 37, 52].map((count) => ({ type: "trainTroop", troop: "hunter", count })),
+      [1, 37, 12, 52].map((count) => ({ type: "trainTroop", troop: "hunter", count })),
     );
-    expect(pendingGestures(shelf)).toMatchObject({ birthTyped: 1, birthLotMax: 1 });
+    expect(pendingGestures(shelf)).toMatchObject({ birthTyped: 1, birthSlid: 1, birthLotMax: 1 });
+  });
+});
+
+const NOTHING = { picked: null, old: false, hunger: null };
+
+describe("la faim en tête suit le nombre qu'on règle (ADR 0103)", () => {
+  const perHour = (text: string | undefined): number => Number(text?.replace(/\D/g, "") ?? 0);
+
+  it("au repos, ce que l'armée mange ; en réglant, avec celles qu'on demande", () => {
+    const state = player(4);
+    const rest = perHour(hungerWith(state, "hunter", ONE_BIRTH, "fr")?.text);
+    const twenty = perHour(hungerWith(state, "hunter", { count: 20, by: "slid" }, "fr")?.text);
+    expect(rest).toBeGreaterThan(0);
+    expect(Math.abs(twenty - 3 * rest)).toBeLessThanOrEqual(3);
+  });
+
+  it("la production ne suivrait plus : il le dit, avant de lancer", () => {
+    const state = { ...player(4), troops: partyOf({ hunter: 1 }) };
+    expect(hungerWith(state, "hunter", ONE_BIRTH, "fr")?.short).toBe(false);
+    expect(hungerWith(state, "hunter", { count: 1000, by: "max" }, "fr")?.short).toBe(true);
+  });
+
+  it("aucune cellule fille : rien, puis ce que mangeront les premières", () => {
+    const none = { ...player(4), troops: partyOf({}) };
+    expect(hungerWith(none, "hunter", ONE_BIRTH, "fr")).toBeNull();
+    expect(
+      perHour(hungerWith(none, "hunter", { count: 5, by: "slid" }, "fr")?.text),
+    ).toBeGreaterThan(0);
+  });
+
+  it("très grand, il s'abrège ; l'aide nomme alors la famine", () => {
+    const vast = { ...player(4), troops: partyOf({ hunter: 90_000 }) };
+    const hunger = hungerWith(vast, null, ONE_BIRTH, "fr");
+    expect(hunger?.text).toMatch(/^−[\d,]+[kM] \/ h$/);
+    expect(helpItems(vast, { ...NOTHING, hunger })).toContain("short");
+    expect(helpItems(vast, { ...NOTHING, hunger })).not.toContain("upkeep");
   });
 });
 
@@ -101,19 +139,20 @@ describe("les anciennes, montrées d'un toucher (C-17)", () => {
 
 describe("l'aide « ? » ne parle que de ce qui est ouvert (F-03)", () => {
   it("au palier des cellules filles : ni défense, ni cadenas", () => {
-    const items = helpItems(player(4), null, false);
-    expect(items).toEqual(["head", "upkeep", "owned", "attack", "birth", "cost", "pick"]);
+    const items = helpItems(player(4), NOTHING);
+    expect(items).toEqual(["nursery", "head", "upkeep", "attack", "birth", "cost", "pick"]);
   });
 
   it("les rivaux ouverts : la défense ; la recherche des niveaux ouverte : le cadenas", () => {
-    expect(helpItems(player(5), null, false)).toContain("defense");
-    expect(helpItems(player(5), null, false)).not.toContain("closed");
+    expect(helpItems(player(5), NOTHING)).toContain("defense");
+    expect(helpItems(player(5), NOTHING)).not.toContain("closed");
     const eight = player(8);
     expect(closedRanks(eight).length).toBeGreaterThan(0);
-    expect(helpItems(eight, null, false)).toEqual([
+    expect(helpItems(eight, NOTHING)).toEqual([
+      "nursery",
       "head",
       "upkeep",
-      "owned",
+
       "attack",
       "defense",
       "birth",
@@ -121,16 +160,16 @@ describe("l'aide « ? » ne parle que de ce qui est ouvert (F-03)", () => {
       "pick",
       "closed",
     ]);
-    expect(helpItems({ ...eight, troopRank: 5 }, null, false)).not.toContain("closed");
+    expect(helpItems({ ...eight, troopRank: 5 }, NOTHING)).not.toContain("closed");
   });
 });
 
 describe("l'aide suit ce que l'écran montre", () => {
   it("la cellule choisie dit son rôle, si elle en a un ; les anciennes, si elles sont là", () => {
-    expect(helpItems(player(8), "hunter", false)).not.toContain("role");
-    expect(helpItems(player(8), "carrier", false)).toContain("role");
-    expect(helpItems(player(8), null, true)).toContain("old");
-    expect(helpItems(player(8), null, false)).not.toContain("old");
+    expect(helpItems(player(8), { ...NOTHING, picked: "hunter" })).not.toContain("role");
+    expect(helpItems(player(8), { ...NOTHING, picked: "carrier" })).toContain("role");
+    expect(helpItems(player(8), { ...NOTHING, old: true })).toContain("old");
+    expect(helpItems(player(8), NOTHING)).not.toContain("old");
   });
 
   it("la file se nomme quand un lot attend, jamais avant", () => {
@@ -150,18 +189,26 @@ describe("l'aide suit ce que l'écran montre", () => {
 
   it("sans aucune cellule fille : rien sur un total qui n'est pas montré", () => {
     const none = { ...player(4), troops: partyOf({}) };
-    expect(helpItems(none, null, false)).toEqual(["upkeep", "attack", "birth", "cost", "pick"]);
+    expect(helpItems(none, NOTHING)).toEqual([
+      "nursery",
+      "upkeep",
+      "attack",
+      "birth",
+      "cost",
+      "pick",
+    ]);
   });
 });
 
 describe("l'unique « ? » du Centrosome bâti nomme aussi sa partie organite (G-60)", () => {
-  it("le niveau, le prix de montée et sa durée ; pas l'ATP, déjà nommé par l'armée", () => {
+  it("le niveau et le prix de montée ; ni l'ATP ni la durée, déjà nommés par l'armée", () => {
     const state = player(8);
     const shown = sheetShownFor(state, "nursery");
     const ids = centrosomeSheetLegend(state, "fr").map((entry) => entry.id);
     expect(shown).toEqual({ level: true, offer: true, capped: false });
-    expect(ids).toEqual(expect.arrayContaining(["level", "time"]));
+    expect(ids).toEqual(expect.arrayContaining(["level"]));
     expect(ids).not.toContain("sugar");
+    expect(ids).not.toContain("time");
   });
 
   it("ce que la fiche montre, décidé comme elle : sans organite bâti, pas de niveau", () => {

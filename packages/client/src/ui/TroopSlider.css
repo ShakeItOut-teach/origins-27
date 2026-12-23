@@ -165,8 +165,13 @@
 }
 
 .troop-slider.is-large .troop-slider-name {
+  height: 26px;
   font-size: var(--font-size-5);
-  line-height: 1.1;
+}
+
+.troop-slider.is-large .troop-slider-name[data-long] {
+  padding-top: var(--space-1);
+  font-size: var(--font-size-2);
 }
 
 .troop-slider.is-large .troop-slider-value {

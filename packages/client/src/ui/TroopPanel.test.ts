@@ -11,7 +11,9 @@ const disk = (
   }
 ).process.getBuiltinModule("node:fs");
 const read = (name: string): string => disk.readFileSync(new URL(name, import.meta.url), "utf8");
-const css = ["./TroopPanel.css", "./ClosedLevel.css", "./TroopBar.css"].map(read).join("\n");
+const css = ["./TroopTray.css", "./TroopSlider.css", "./TroopPanel.css", "./ClosedLevel.css"]
+  .map(read)
+  .join("\n");
 
 /** Le corps de la règle de ce sélecteur, tel qu'il est écrit. */
 function rule(selector: string): string {
@@ -20,46 +22,50 @@ function rule(selector: string): string {
   return css.slice(start, css.indexOf("}", start));
 }
 
-describe("la case choisie (charte, § 3 : texte à l'encre seulement)", () => {
-  it("garde ses chiffres à l'encre", () => {
-    const picked = rule('.troop-tile[aria-pressed="true"]');
-    expect(picked).toContain("background: var(--raised);");
-    expect(css).not.toMatch(/\.troop-tile[^{]*\{[^}]*color: var\(--(?:ink|text)-soft\)/);
-  });
-
-  it("se marque par son icône à l'accent, sans trait qui ne sépare rien (G-07, G-46)", () => {
-    expect(rule('.troop-tile[aria-pressed="true"] .troop-glyph')).toContain(
+describe("la case choisie (charte, § 3)", () => {
+  it("se marque par son fond et son nom à l'accent, sans trait (G-07, G-46)", () => {
+    expect(rule('.troop-tile[aria-pressed="true"]')).toContain("background: var(--raised);");
+    expect(rule('.troop-tile[aria-pressed="true"] .troop-tile-name')).toContain(
       "color: var(--accent);",
     );
     expect(read("./TroopPanel.css")).not.toContain("border-left");
   });
 
-  it("une case et un repli répondent au survol et à l'appui (G-12, G-15)", () => {
-    expect(rule(".troop-tile:hover,\n.troop-fold:hover")).toContain("background: var(--raised);");
-    expect(rule(".troop-tile:active,\n.troop-fold:active")).toContain("translateY(1px)");
+  it("une case et une ligne répondent à l'appui ; au survol, seulement à la souris (G-12, G-15)", () => {
     expect(css).toMatch(
-      /prefers-reduced-motion: reduce\) \{\s*\.troop-tile:active,\s*\.troop-fold:active \{\s*transform: none;/,
+      /@media \(hover: hover\) \{\s*\.troop-tile:hover,\s*\.troop-line:hover \{\s*background: var\(--raised\);/,
+    );
+    expect(rule(".troop-tile:active,\n.troop-line:active")).toContain("translateY(1px)");
+    expect(css).toMatch(
+      /prefers-reduced-motion: reduce\) \{\s*\.troop-tile:active,\s*\.troop-line:active \{\s*transform: none;/,
     );
   });
 });
 
-describe("la barre au-dessus du clavier du téléphone (F-03, G-13)", () => {
-  it("la proie a sa ligne entière sous le nom et le temps : un temps long ne la coupe pas en deux", () => {
-    const lifted = ".troop-bar.is-lifted";
-    expect(rule(`${lifted} .troop-bar-name`)).toContain(
-      "grid-template-columns: auto minmax(0, 1fr) auto;",
+describe("rien ne bouge (ADR 0163)", () => {
+  it("la liste défile, le panneau ne grandit ni ne rétrécit", () => {
+    expect(rule(".troops-scroll")).toContain("overflow: hidden auto;");
+    expect(rule(".troops-scroll")).toContain("flex: 1 1 0;");
+    expect(rule(".troop-tray")).toContain("flex: none;");
+    expect(rule(".troops-summary")).toContain("height: var(--space-6);");
+  });
+
+  it("chaque rangée du panneau a sa hauteur écrite ; le refus a celle du curseur", () => {
+    for (const row of [".troop-tray-worth", ".troop-tray-fact", ".troop-tray-price"])
+      expect(rule(row), row).toMatch(/\n {2}height: \d+px;/);
+    for (const row of [".troop-refusal", ".troop-slider.is-large .troop-slider-track"])
+      expect(rule(row), row).toContain("height: var(--touch);");
+    expect(rule(".troop-refusal")).toContain("margin: var(--space-2) 0 0;");
+    expect(rule(".troop-slider.is-large .troop-slider-track")).toContain(
+      "margin-top: var(--space-2);",
     );
-    expect(rule(`${lifted} .troop-bar-who`)).toContain("display: contents;");
-    expect(rule(`${lifted} .troop-bar-who small`)).toContain("grid-area: 2 / 2 / auto / -1;");
-    expect(rule(lifted)).toContain("padding-block: 0 var(--space-1);");
   });
 });
 
 describe("les chiffres du Centrosome (G-39, G-41, G-42)", () => {
-  it("Plex Mono en 500 seulement, et la police des boutons pour « Max »", () => {
-    for (const selector of [".troop-count-field", ".troop-tile-count", ".birth-line strong"])
+  it("Plex Mono en 500 seulement", () => {
+    for (const selector of [".troop-slider-field", ".troop-tile-count", ".birth-line strong"])
       expect(rule(selector), selector).toContain("font-weight: 500;");
-    expect(rule(".troop-count .button")).not.toContain("font-family");
   });
 
   it("aucun interligne hors de l'échelle", () => {
@@ -70,37 +76,32 @@ describe("les chiffres du Centrosome (G-39, G-41, G-42)", () => {
 
 describe("le nombre qu'on tape", () => {
   it("un champ d'au moins 16 px de texte : l'iPhone ne grossit pas la page en l'ouvrant", () => {
-    expect(rule(".troop-count-field")).toContain("font-size: var(--font-size-5);");
-  });
-
-  it("la barre monte de la hauteur du clavier", () => {
-    expect(rule(".troop-bar.is-lifted")).toContain("bottom: calc(var(--keyboard) - ");
-  });
-});
-
-describe("la barre levée au-dessus du clavier", () => {
-  it("clavier ouvert, la proie reste écrite", () => {
-    expect(css).not.toMatch(/\.is-lifted[^{}]*small[^{}]*\{[^}]*display: none/);
-  });
-
-  it("clavier ouvert, la famine prend la place du chiffre de l'entretien", () => {
-    expect(rule(".troop-bar.is-lifted:has(.troop-bar-outruns) .troop-bar-upkeep")).toContain(
-      "display: none;",
+    expect(rule(".troop-slider-field")).toContain("font-size: var(--font-size-5);");
+    expect(rule(".troop-slider.is-large [data-long] .troop-slider-field")).toContain(
+      "font-size: var(--font-size-4);",
     );
   });
+
+  it("le panneau monte de la hauteur du clavier", () => {
+    expect(rule(".troop-tray")).toContain("margin-bottom: var(--keyboard);");
+  });
+
+  it("glisser vers le haut sur le curseur fait défiler, sans changer le nombre", () => {
+    expect(rule(".troop-slider-range")).toContain("touch-action: pan-y;");
+  });
 });
 
-describe("la barre de naissance au clavier (F-11)", () => {
-  it("la barre de naissance ne supprime pas le contour du focus", () => {
-    expect(read("./TroopBar.css")).not.toMatch(/outline: (?:none|0)\b/);
-    expect(rule(".troop-bar:focus")).toContain("outline-offset: -2px;");
+describe("le panneau au clavier (F-11)", () => {
+  it("le panneau ne supprime pas le contour du focus", () => {
+    expect(read("./TroopTray.css")).not.toMatch(/outline: (?:none|0)\b/);
+    expect(rule(".troop-tray:focus")).toContain("outline-offset: -2px;");
   });
 });
 
 describe("le Centrosome sans texte : la gravure et la planche (ADR 0131, G-05, G-40, G-44, G-49)", () => {
-  it("une icône ne prend que les tailles de la charte : 20, 24, 32 ou 40 px", () => {
-    for (const m of css.matchAll(/(?:^|\s)(?:width|height): (\d+)px;/g)) {
-      expect(["20", "24", "32", "40"]).toContain(m[1]);
+  it("une silhouette ne prend que les tailles de la charte : 20, 24, 32, 40 ou 56 px", () => {
+    for (const m of css.matchAll(/glyph \{[^}]*?\swidth: (\d+)px;/g)) {
+      expect(["20", "24", "32", "40", "56"]).toContain(m[1]);
     }
   });
 
@@ -109,15 +110,15 @@ describe("le Centrosome sans texte : la gravure et la planche (ADR 0131, G-05, G
     expect(css).not.toMatch(/(?:gap|padding|margin)[a-z-]*: [^;]*\b(?:[2-9]|\d{2,})px/);
   });
 
-  it("ni cases ni replis encadrés, un filet fin entre les niveaux fermés (G-49)", () => {
+  it("ni cases ni lignes encadrées, un filet fin entre les niveaux fermés (G-49)", () => {
     expect(rule(".troop-tile")).toContain("border: 0;");
-    expect(rule(".troop-fold")).toContain("border: 0;");
+    expect(rule(".troop-line")).toContain("border: 0;");
     expect(rule(".troop-closed")).toContain("border-top: 1px solid var(--rule);");
   });
 
   it("une silhouette fermée est grise par les couleurs de la gravure, sans filtre ni transparence", () => {
     const grey = rule(".troop-closed-sign .glyph");
     expect(grey).toContain("--glyph-ink: var(--ink-soft);");
-    expect(css).not.toMatch(/filter:|opacity:/);
+    expect(read("./ClosedLevel.css")).not.toMatch(/filter:|opacity:/);
   });
 });

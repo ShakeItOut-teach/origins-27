@@ -1,4 +1,4 @@
-import { MICRO, applyOrder, createPlayer, partyOf } from "@o27/core";
+import { MICRO, applyOrder, createPlayer, partyOf, trainingRefusal } from "@o27/core";
 import type { Party, PlayerState } from "@o27/core";
 import type { TroopId } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -96,6 +96,26 @@ describe("écran ouvert, le rangement ne bouge plus", () => {
     expect(pickedTroop(armyView(after, null), openingPick(before, null), null)).toBe("scout");
     expect(openingPick(before, "guardian")).toBe("guardian");
     expect(openingPick({ ...before, tier: 1 }, null)).toBeNull();
+  });
+});
+
+describe("la première visite", () => {
+  it("rien de retenu : la première qu'on peut faire naître tout de suite", () => {
+    const poor = {
+      ...player(2),
+      resources: { sugar: 75 * MICRO, bricks: 100 * MICRO, proteins: 100 * MICRO },
+    };
+    const payable = armyView(poor, null).front.filter(
+      (id) => trainingRefusal(poor, id, 1) === null,
+    );
+    expect(payable.length).toBeGreaterThan(0);
+    expect(payable).not.toContain(armyView(poor, null).front[0]);
+    expect(openingPick(poor, null)).toBe(payable[0]);
+  });
+
+  it("aucune n'est payable : la première de la liste, pour qu'on voie ce qui manque", () => {
+    const broke = { ...player(1), resources: { sugar: 0, bricks: 0, proteins: 0 } };
+    expect(openingPick(broke, null)).toBe(armyView(broke, null).front[0]);
   });
 });
 

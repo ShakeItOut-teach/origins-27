@@ -1,15 +1,12 @@
-import type { PlayerState } from "@o27/core";
-import type { TroopId } from "@o27/data";
-import { troopSheet } from "../game/centrosome";
-import { showsDefense } from "../game/centrosomeView";
+import { MICRO } from "@o27/core";
+import type { TextKey, TroopId } from "@o27/data";
+import { keepKeyboard } from "../game/keyboardRoom";
 import type { Alive } from "../game/livingTroops";
-import { fillText, formatCount, translate } from "../game/text";
+import { fillText, formatCount, formatShort, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { TroopIcon } from "./icons";
-import { TroopFigure } from "./TroopFigure";
 
 interface Props {
-  readonly state: PlayerState;
   readonly lang: Lang;
   readonly troop: TroopId;
   readonly owned: number;
@@ -19,58 +16,44 @@ interface Props {
   readonly onPick: () => void;
 }
 
-export function TroopTile({ state, lang, troop, owned, growing, picked, alive, onPick }: Props) {
-  const sheet = troopSheet(troop);
-  const attack = formatCount(sheet.attack, lang);
-  const defense = formatCount(sheet.defense, lang);
-  const count = formatCount(owned, lang);
-  const say = (key: Parameters<typeof translate>[1], n: string): string =>
-    fillText(translate(lang, key), { n });
+export function TroopTile({ lang, troop, owned, growing, picked, alive, onPick }: Props) {
+  const count = formatShort(owned * MICRO, lang);
+  const more = formatCount(growing, lang);
+  const say = (key: TextKey, n: string): string => fillText(translate(lang, key), { n });
   return (
     <li>
       <button
         type="button"
-        className="troop-tile"
+        className={`troop-tile${owned > 0 ? "" : " is-none"}`}
         aria-pressed={picked}
         data-testid={`troop-pick-${troop}`}
+        onMouseDown={keepKeyboard}
         onClick={onPick}
       >
-        <span role="img" aria-label={translate(lang, `troop.${troop}.name`)}>
+        <span className="troop-tile-head">
           <TroopIcon id={troop} size={32} alive={alive} />
+          {owned > 0 && (
+            <strong
+              className="troop-tile-count"
+              role="img"
+              aria-label={say("centro.voice.owned", formatCount(owned, lang))}
+              data-long={count.length > 3 ? "" : undefined}
+              data-testid={`troop-${troop}`}
+            >
+              {count}
+            </strong>
+          )}
         </span>
-        <span className="troop-tile-figures">
-          <span className="troop-tile-counts">
-            {owned > 0 && (
-              <strong
-                className="troop-tile-count"
-                role="img"
-                aria-label={say("centro.voice.owned", count)}
-                data-testid={`troop-${troop}`}
-              >
-                {count}
-              </strong>
-            )}
-            {growing > 0 && (
-              <span
-                className="troop-figure troop-tile-growing"
-                role="img"
-                aria-label={say("centro.voice.growing", formatCount(growing, lang))}
-              >
-                {fillText(translate(lang, "centro.lot.add"), { n: formatCount(growing, lang) })}
-              </span>
-            )}
+        <span className="troop-tile-name">{translate(lang, `troop.${troop}.name`)}</span>
+        {growing > 0 && (
+          <span
+            className="troop-tile-growing"
+            role="img"
+            aria-label={say("centro.voice.growing", more)}
+          >
+            {say("centro.lot.add", more)}
           </span>
-          <span className="troop-tile-worth">
-            <TroopFigure glyph="attack" value={attack} voice={say("centro.voice.attack", attack)} />
-            {showsDefense(state) && (
-              <TroopFigure
-                glyph="defense"
-                value={defense}
-                voice={say("centro.voice.defense", defense)}
-              />
-            )}
-          </span>
-        </span>
+        )}
       </button>
     </li>
   );

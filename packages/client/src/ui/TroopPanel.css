@@ -1,7 +1,9 @@
 .troops {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 0;
 }
 
 .stat-glyph {
@@ -21,20 +23,40 @@
   white-space: nowrap;
 }
 
-.troop-figure.is-missing {
-  color: var(--madder);
+.troops .is-missing {
+  color: var(--coral);
+}
+
+.troops-help {
+  position: absolute;
+  z-index: var(--layer-sheet-head);
+  top: calc(max(var(--space-4), env(safe-area-inset-top)) + 2px);
+  right: calc(var(--space-5) + 44px);
 }
 
 .troops-summary {
   display: flex;
-  flex-wrap: wrap;
+  flex: none;
   align-items: center;
-  gap: var(--space-2);
-  font-size: var(--font-size-4);
+  gap: var(--space-3);
+  height: var(--space-6);
+  padding: 0 var(--space-5);
+  font-size: var(--font-size-2);
 }
 
-.troops-summary .legend-button {
+.troops-upkeep {
   margin-left: auto;
+}
+
+.troops-scroll {
+  display: grid;
+  flex: 1 1 0;
+  align-content: start;
+  gap: var(--space-3);
+  min-height: 0;
+  padding: 0 var(--space-5) var(--space-5);
+  overflow: hidden auto;
+  scroll-padding-bottom: var(--space-5);
 }
 
 .centro-help {
@@ -42,9 +64,7 @@
   gap: var(--space-2);
   margin: 0;
   padding: var(--space-2) 0;
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-  color: var(--ink);
+  color: var(--text);
   font-size: var(--font-size-2);
 }
 
@@ -64,134 +84,175 @@
   margin: 0;
 }
 
-.troops-starving,
-.troop-bar-full,
-.troop-bar-outruns {
-  margin: 0;
-  color: var(--madder);
-  font-size: var(--font-size-2);
-}
-
 .troop-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-1);
-  margin: 0;
+  margin: 0 calc(-1 * var(--space-3));
   padding: 0;
   list-style: none;
 }
 
 .troop-tile {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
   width: 100%;
-  height: 100%;
-  min-height: var(--touch);
-  padding: var(--space-2);
+  min-height: 88px;
+  padding: var(--space-1);
   border: 0;
+  border-radius: var(--radius);
   background: none;
   color: var(--text);
   font: inherit;
-  text-align: left;
   cursor: pointer;
+}
+
+.troop-tile .troop-glyph {
+  width: 40px;
+  height: 40px;
 }
 
 .troop-tile[aria-pressed="true"] {
   background: var(--raised);
 }
 
-.troop-tile[aria-pressed="true"] .troop-glyph {
-  color: var(--accent);
-}
-
-.troop-tile:hover,
-.troop-fold:hover {
-  background: var(--raised);
+@media (hover: hover) {
+  .troop-tile:hover,
+  .troop-line:hover {
+    background: var(--raised);
+  }
 }
 
 .troop-tile:active,
-.troop-fold:active {
+.troop-line:active {
   transform: translateY(1px);
   transition: transform var(--dur-press) var(--ease-precise);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .troop-tile:active,
-  .troop-fold:active {
+  .troop-line:active {
     transform: none;
   }
 }
 
 .troop-tile:focus-visible,
-.troop-fold:focus-visible {
+.troop-line:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
-.troop-tile-figures {
-  display: grid;
-  min-width: 0;
-}
-
-.troop-tile-counts {
+.troop-tile-head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0 var(--space-2);
-}
-
-.troop-tile-growing {
-  font-size: var(--font-size-2);
+  gap: var(--space-2);
+  height: 48px;
 }
 
 .troop-tile-count {
   font-family: var(--font-number);
-  font-size: var(--font-size-5);
+  font-size: var(--font-size-6);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
-.troop-tile-worth {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-2);
+.troop-tile-count[data-long] {
+  font-size: var(--font-size-4);
+}
+
+.troop-tile-name {
+  max-width: 100%;
+  overflow: hidden;
   font-size: var(--font-size-2);
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.troop-folds {
-  display: flex;
-  gap: var(--space-1);
+.troop-tile.is-none .troop-tile-name {
+  color: var(--text-soft);
 }
 
-.troop-fold {
+.troop-tile[aria-pressed="true"] .troop-tile-name {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.troop-tile-growing {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-2);
+  color: var(--green);
+  font-family: var(--font-number);
+  font-size: var(--font-size-1);
+  font-weight: 500;
+  line-height: 1;
+}
+
+@media (min-height: 800px) {
+  .troop-tile {
+    min-height: 120px;
+  }
+
+  .troop-tile .troop-glyph {
+    width: 56px;
+    height: 56px;
+  }
+
+  .troop-tile-head {
+    height: 72px;
+  }
+}
+
+.troop-line {
   display: flex;
-  flex: 1 1 0;
   align-items: center;
   gap: var(--space-2);
+  width: 100%;
   min-height: var(--touch);
-  padding: 0 var(--space-2);
+  padding: 0;
   border: 0;
   border-radius: var(--radius);
   background: none;
-  color: var(--text);
+  color: var(--text-soft);
   font: inherit;
   font-size: var(--font-size-3);
+  text-align: left;
   cursor: pointer;
 }
 
-.troop-fold-ranks {
-  display: flex;
+.troop-line-label {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.troop-line-count,
+.troop-line-lock strong {
+  font-family: var(--font-number);
+  font-weight: 500;
+}
+
+.troop-line-lock {
+  display: inline-flex;
+  align-items: center;
   gap: var(--space-1);
 }
 
-.troop-fold-mark {
-  margin-left: auto;
+.troop-line[aria-expanded="true"] .troop-line-mark {
+  transform: rotate(180deg);
 }
 
-.troop-fold[aria-expanded="true"] .troop-fold-mark {
-  transform: rotate(180deg);
+.troop-line-open {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.troop-line-open .sheet-action {
+  padding-top: 0;
+  border-top: 0;
 }
 
 .troop-list {
@@ -241,4 +302,25 @@
   display: inline-flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-2);
+}
+
+@media (max-width: 359px) {
+  .troops-help {
+    right: calc(var(--space-4) + 44px);
+  }
+
+  .troops-summary {
+    gap: var(--space-2);
+    font-size: var(--font-size-1);
+  }
+
+  .troop-tile-count[data-long] {
+    font-size: var(--font-size-2);
+  }
+
+  .troops-summary,
+  .troops-scroll,
+  .troop-tray {
+    padding-inline: var(--space-4);
+  }
 }

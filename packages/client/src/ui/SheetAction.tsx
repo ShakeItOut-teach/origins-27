@@ -43,7 +43,7 @@ export function SheetAction(props: {
       <MissingBuildings lang={lang} missing={missing} />
       <button
         type="button"
-        className="button"
+        className={`button${props.pinned === false ? " button-quiet" : ""}`}
         disabled={props.disabled || missing.length > 0}
         data-testid="sheet-action"
         data-enter={props.pinned === false ? undefined : ""}

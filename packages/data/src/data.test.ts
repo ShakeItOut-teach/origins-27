@@ -307,6 +307,7 @@ describe("gestes comptés", () => {
     expect(GESTURES).toEqual(
       expect.arrayContaining([
         "birthTyped",
+        "birthSlid",
         "oldTroops",
         "closedTroops",
         "birthLast",

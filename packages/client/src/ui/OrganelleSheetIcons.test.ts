@@ -113,7 +113,7 @@ describe("la fiche d'un organite en icônes (G-60)", () => {
 const helpOf = (state: PlayerState): string =>
   renderToStaticMarkup(
     createElement(CentrosomeHelp, {
-      ...{ state, picked: null, old: [] },
+      ...{ state, picked: null, old: [], hunger: null },
       lang: "fr",
       legend: {
         ...{ open: true, id: "aide", button: { current: null }, panel: { current: null } },
@@ -200,9 +200,11 @@ describe("le « ? » de la fiche", () => {
       boosts: 2,
     };
     const help = helpOf(busy);
-    for (const id of ["level", "build", "time", "clock", "boost"]) {
+    for (const id of ["level", "build", "clock", "boost"]) {
       expect(help).toContain(`data-testid="centro-help-sheet-${id}"`);
     }
+    expect(help).toMatch(/data-testid="centro-help-birth"[^]*?data-icon="time"/);
+    expect(help).not.toContain('data-testid="centro-help-sheet-time"');
     // Le signe de l'ATP est déjà nommé par l'aide de l'armée (le prix d'une cellule fille).
     expect(help).not.toContain('data-testid="centro-help-sheet-sugar"');
   });

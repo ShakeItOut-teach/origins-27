@@ -4,6 +4,7 @@ import { BALANCE } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { hungerWith, ONE_BIRTH } from "../game/centrosomeView";
 import { TroopSummary } from "./TroopSummary";
 
 const SEASON = 1_790_000_000_000;
@@ -31,8 +32,7 @@ function inCrisis(level: number, troops: number): PlayerState {
 const html = (state: PlayerState) =>
   renderToStaticMarkup(
     createElement(TroopSummary, {
-      ...{ state, picked: null, old: [] },
-      lang: "fr",
+      ...{ state, lang: "fr", hunger: hungerWith(state, null, ONE_BIRTH, "fr") },
       legend: {
         ...{ open: false, id: "aide", button: { current: null }, panel: { current: null } },
         toggle: () => undefined,
@@ -49,7 +49,8 @@ describe("l'en-tête du Centrosome : les cellules filles mangent-elles trop ?", 
     // L'entretien reste sous la production : seule la crise fait passer le gain sous zéro.
     expect(upkeepRate(state)).toBeLessThan(productionRate(state, "sugar"));
     expect(netRate(state, "sugar")).toBeLessThan(0);
-    expect(html(state)).toContain('data-testid="starving"');
+    expect(html(state)).toMatch(/is-missing[^>]*aria-label="[^"]*plus que la production"/);
+    expect(html(state)).toContain('data-icon="famine"');
   });
 
   it("sans cellule fille, aucun entretien en tête", () => {
@@ -60,6 +61,7 @@ describe("l'en-tête du Centrosome : les cellules filles mangent-elles trop ?", 
   it("tant que le gain net reste positif, rien n'est dit", () => {
     const state = inCrisis(20, 50);
     expect(netRate(state, "sugar")).toBeGreaterThan(0);
-    expect(html(state)).not.toContain('data-testid="starving"');
+    expect(html(state)).not.toContain("is-missing");
+    expect(html(state)).toContain('data-icon="upkeep"');
   });
 });

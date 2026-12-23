@@ -1,23 +1,28 @@
 import type { PlayerState } from "@o27/core";
-import type { Order, TroopId } from "@o27/data";
+import type { Order, OrganelleId, TroopId } from "@o27/data";
 import { useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { armyView, keptArmy, openingPick, pickedTroop } from "../game/army";
 import { readLastBirth, saveLastBirth } from "../game/birthMemory";
 import { pickTroop } from "../game/centrosome";
-import { ONE_BIRTH, sendAsked } from "../game/centrosomeView";
+import { ONE_BIRTH, hungerWith, sendAsked } from "../game/centrosomeView";
 import type { Asked } from "../game/centrosomeView";
 import { noteGesture } from "../game/gestures";
 import { livingTroops } from "../game/livingTroops";
 import { deviceShelf } from "../game/shelf";
+import type { Place } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { useLegend } from "../game/useLegend";
 import { ArmyFolds } from "./ArmyFolds";
 import { BirthQueue } from "./BirthQueue";
-import { TroopBar } from "./TroopBar";
+import { CentrosomeHelp } from "./CentrosomeHelp";
+import { TroopLine } from "./TroopLine";
 import { TroopSummary } from "./TroopSummary";
 import { TroopTiles } from "./TroopTiles";
+import { TroopTray } from "./TroopTray";
+import { UpgradeLine } from "./UpgradeLine";
 import "./TroopPanel.css";
 
 interface Props {
@@ -25,10 +30,14 @@ interface Props {
   readonly lang: Lang;
   readonly onOrder: (order: Order) => void;
   readonly onResearch: () => void;
-  readonly onOpenStore: () => void;
+  readonly onOpen: (id: OrganelleId) => void;
+  readonly onGo: (place: Place) => void;
+  readonly offer: ReactNode;
+  readonly children: ReactNode;
 }
 
-export function CentrosomePanel({ state, lang, onOrder, onResearch, onOpenStore }: Props) {
+export function CentrosomePanel(props: Props) {
+  const { state, lang, onOrder, onResearch, onOpen, onGo } = props;
   const [last] = useState(() => readLastBirth(deviceShelf()));
   const [opened] = useState(() => armyView(state, last));
   const [chosen, setChosen] = useState(() => openingPick(state, last));
@@ -40,6 +49,7 @@ export function CentrosomePanel({ state, lang, onOrder, onResearch, onOpenStore 
   const army = keptArmy(opened, state);
   const picked = pickedTroop(army, chosen, last);
   const living = livingTroops(oldOpen ? [...army.front, ...army.old] : army.front, picked);
+  const hunger = hungerWith(state, picked, asked, lang);
 
   useLayoutEffect(() => {
     const field = fieldRef.current;
@@ -47,15 +57,13 @@ export function CentrosomePanel({ state, lang, onOrder, onResearch, onOpenStore 
   }, [picked]);
 
   const pick = (troop: TroopId): void => {
-    fieldRef.current?.focus({ preventScroll: true });
-    fieldRef.current?.select();
     pickTroop(troop, setChosen);
     setTouched(true);
     if (troop !== picked) setAsked(ONE_BIRTH);
   };
-  const launch = (troop: TroopId): void => {
+  const launch = (troop: TroopId, sent: Asked): void => {
     if (!touched && troop === last) noteGesture("birthLast");
-    sendAsked(state, troop, asked, onOrder);
+    sendAsked(state, troop, sent, onOrder);
     saveLastBirth(deviceShelf(), troop);
     setAsked(ONE_BIRTH);
   };
@@ -63,29 +71,37 @@ export function CentrosomePanel({ state, lang, onOrder, onResearch, onOpenStore 
 
   return (
     <div className="troops" data-testid="troops">
-      <TroopSummary {...{ state, lang, legend, picked }} old={army.old} />
-      <TroopTiles {...tiles} troops={army.front} />
-      <BirthQueue state={state} lang={lang} onOrder={onOrder} />
-      <ArmyFolds {...{ state, lang, oldOpen, onResearch }} old={army.old} onOld={setOldOpen}>
-        <TroopTiles {...tiles} troops={army.old} id="troops-old" />
-      </ArmyFolds>
-      {isVisible("militaryResearch", state.tier) && (
-        <button
-          type="button"
-          className="link-button"
-          data-testid="troops-research"
-          onClick={onResearch}
-        >
-          {translate(lang, "research.seeDrills")}
-        </button>
-      )}
+      <TroopSummary {...{ state, lang, legend, hunger }} />
+      <div className="troops-scroll" data-testid="troops-scroll">
+        <CentrosomeHelp {...{ state, lang, legend, picked, hunger }} old={army.old} />
+        <TroopTiles {...tiles} troops={army.front} />
+        <BirthQueue state={state} lang={lang} onOrder={onOrder} />
+        <div className="troop-lines">
+          <ArmyFolds {...{ state, lang, oldOpen, onResearch }} old={army.old} onOld={setOldOpen}>
+            <TroopTiles {...tiles} troops={army.old} id="troops-old" />
+          </ArmyFolds>
+          {isVisible("militaryResearch", state.tier) && (
+            <TroopLine
+              icon="attack"
+              label={translate(lang, "research.seeDrills")}
+              testId="troops-research"
+              onClick={onResearch}
+            />
+          )}
+          {props.offer !== null && (
+            <UpgradeLine {...{ state, lang, onOpen }}>{props.offer}</UpgradeLine>
+          )}
+        </div>
+        {props.children}
+      </div>
       {picked !== null && (
-        <TroopBar
-          {...{ state, lang, asked, fieldRef, onOpenStore }}
+        <TroopTray
+          {...{ state, lang, asked, fieldRef, onOpen, onGo }}
           troop={picked}
+          alive={living.get(picked) ?? "still"}
           onAsked={setAsked}
-          onLaunch={() => {
-            launch(picked);
+          onLaunch={(sent) => {
+            launch(picked, sent);
           }}
         />
       )}

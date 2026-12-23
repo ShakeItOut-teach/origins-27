@@ -24,11 +24,11 @@ export function TroopTiles({ state, lang, troops, picked, living, onPick, id }: 
       {troops.map((troop) => (
         <TroopTile
           key={troop}
-          {...{ state, lang, troop }}
+          {...{ lang, troop }}
           owned={owned[troop]}
           growing={growing.get(troop) ?? 0}
           picked={troop === picked}
-          alive={living.get(troop) ?? "still"}
+          alive={troop === picked ? "still" : (living.get(troop) ?? "still")}
           onPick={() => {
             onPick(troop);
           }}

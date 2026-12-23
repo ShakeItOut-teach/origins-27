@@ -23,6 +23,7 @@ interface Part {
   readonly value?: string | number;
   readonly onChange?: (event: { target: { value: string } }) => void;
   readonly onBlur?: () => void;
+  readonly onKeyDown?: (event: unknown) => void;
   readonly onClick?: () => void;
 }
 
@@ -71,6 +72,11 @@ describe("un nombre, réglé au doigt ou au clavier", () => {
     expect(html({ lang: "en" })).toContain('aria-valuetext="24 of 36"');
   });
 
+  it("un long nom s'écrit plus petit pour rester entier ; un court, non", () => {
+    expect(html({ troop: "armored" })).toContain('class="troop-slider-name" data-long=""');
+    expect(html()).toContain('class="troop-slider-name">');
+  });
+
   it("le champ ouvre le clavier à chiffres et porte le même nombre", () => {
     const field = /<input[^>]*type="text"[^>]*>/.exec(html())?.[0] ?? "";
     expect(field).toContain('inputMode="numeric"');
@@ -87,6 +93,18 @@ describe("un nombre, réglé au doigt ou au clavier", () => {
       [1, "slid"],
       [0, "slid"],
     ]);
+  });
+
+  it("Entrée sur le curseur valide le formulaire ; une flèche, non", () => {
+    const requestSubmit = vi.fn();
+    const press = (key: string): void => {
+      const currentTarget = { form: { requestSubmit } };
+      part("slider-range").onKeyDown?.({ key, preventDefault: () => undefined, currentTarget });
+    };
+    press("ArrowRight");
+    expect(requestSubmit).not.toHaveBeenCalled();
+    press("Enter");
+    expect(requestSubmit).toHaveBeenCalledOnce();
   });
 
   it("taper trop grand donne le plus grand nombre, dans le champ aussi", () => {

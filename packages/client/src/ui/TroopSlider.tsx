@@ -46,7 +46,9 @@ export function TroopSlider(props: Props) {
       <span className="troop-slider-figure">
         <TroopIcon id={troop} size={32} alive={props.alive ?? "still"} />
       </span>
-      <strong className="troop-slider-name">{name}</strong>
+      <strong className="troop-slider-name" data-long={name.length > 15 ? "" : undefined}>
+        {name}
+      </strong>
       {props.children}
       <span className="troop-slider-value" data-long={text.length > 4 ? "" : undefined}>
         <input
@@ -65,6 +67,9 @@ export function TroopSlider(props: Props) {
             const read = readCount(event.target.value, { min, max });
             setDraft({ troop, ...read });
             onValue(read.value, "typed");
+          }}
+          onMouseDown={(event) => {
+            if (document.activeElement === event.currentTarget) event.preventDefault();
           }}
           onClick={(event) => {
             event.currentTarget.select();
@@ -96,6 +101,11 @@ export function TroopSlider(props: Props) {
                 m: most,
               })}
               data-testid="slider-range"
+              onKeyDown={(event) => {
+                if (event.key !== "Enter") return;
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }}
               onChange={(event) => {
                 onValue(withinRange(Number(event.target.value), { min, max }), "slid");
               }}

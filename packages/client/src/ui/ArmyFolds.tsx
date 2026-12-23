@@ -7,9 +7,10 @@ import { ranksOf } from "../game/army";
 import { turnFold } from "../game/centrosomeView";
 import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useReveal } from "../game/useReveal";
 import { ClosedLevel } from "./ClosedLevel";
-import { StatGlyph, TroopFigure } from "./TroopFigure";
-import { TroopFold } from "./TroopFold";
+import { RankTag } from "./RankTag";
+import { TroopLine } from "./TroopLine";
 
 interface Props {
   readonly state: PlayerState;
@@ -21,69 +22,75 @@ interface Props {
   readonly children: ReactNode;
 }
 
+function Ranks({ ranks, lang }: { readonly ranks: readonly number[]; readonly lang: Lang }) {
+  return ranks.map((rank) => (
+    <RankTag key={rank} rank={rank} voice={fillText(translate(lang, "fact.level"), { n: rank })} />
+  ));
+}
+
 export function ArmyFolds({ state, lang, old, oldOpen, onOld, onResearch, children }: Props) {
   const [closedOpen, setClosedOpen] = useState(false);
   const [asked, setAsked] = useState<number | null>(null);
+  const oldRef = useReveal(oldOpen);
+  const closedRef = useReveal(closedOpen);
   const alive = aliveParty(state);
   const closed = closedRanks(state);
-  if (old.length === 0 && closed.length === 0) return null;
   const total = old.reduce((sum, id) => sum + alive[id], 0);
   const count = formatCount(total, lang);
   return (
     <>
-      <div className="troop-folds">
-        {old.length > 0 && (
-          <TroopFold
-            lang={lang}
-            open={oldOpen}
-            onToggle={() => {
+      {old.length > 0 && (
+        <div ref={oldRef}>
+          <TroopLine
+            icon="cells"
+            label={translate(lang, "centro.old")}
+            fold={{ open: oldOpen, controls: "troops-old" }}
+            testId="old-fold"
+            onClick={() => {
               turnFold(oldOpen, "oldTroops", onOld);
             }}
-            controls="troops-old"
-            voice={translate(lang, "centro.old.voice")}
-            ranks={ranksOf(old)}
-            testId="old-fold"
           >
             {total > 0 && (
-              <TroopFigure
-                glyph="owned"
-                value={count}
-                voice={fillText(translate(lang, "centro.voice.owned"), { n: count })}
-              />
+              <span
+                className="troop-line-count"
+                role="img"
+                aria-label={fillText(translate(lang, "centro.voice.owned"), { n: count })}
+              >
+                {count}
+              </span>
             )}
-          </TroopFold>
-        )}
-        {closed.length > 0 && (
-          <TroopFold
-            lang={lang}
-            open={closedOpen}
-            onToggle={() => {
+            <Ranks ranks={ranksOf(old)} lang={lang} />
+          </TroopLine>
+          {oldOpen && children}
+        </div>
+      )}
+      {closed.length > 0 && (
+        <div ref={closedRef}>
+          <TroopLine
+            icon="lock"
+            label={translate(lang, "centro.closed")}
+            fold={{ open: closedOpen, controls: "troops-closed" }}
+            testId="closed-fold"
+            onClick={() => {
               turnFold(closedOpen, "closedTroops", setClosedOpen);
             }}
-            controls="troops-closed"
-            voice={translate(lang, "centro.closed.fold")}
-            ranks={closed.map((level) => level.rank)}
-            testId="closed-fold"
           >
-            <StatGlyph name="lock" />
-          </TroopFold>
-        )}
-      </div>
-      {old.length > 0 && oldOpen && children}
-      {closed.length > 0 && closedOpen && (
-        <ul className="troop-list" id="troops-closed">
-          {closed.map((level) => (
-            <ClosedLevel
-              key={level.rank}
-              level={level}
-              now={state.now}
-              lang={lang}
-              onResearch={onResearch}
-              asked={asked === level.rank}
-              onAsk={setAsked}
-            />
-          ))}
-        </ul>
+            <Ranks ranks={closed.map((level) => level.rank)} lang={lang} />
+          </TroopLine>
+          {closedOpen && (
+            <ul className="troop-list" id="troops-closed">
+              {closed.map((level) => (
+                <ClosedLevel
+                  key={level.rank}
+                  {...{ level, lang, onResearch }}
+                  now={state.now}
+                  asked={asked === level.rank}
+                  onAsk={setAsked}
+                />
+              ))}
+            </ul>
+          )}
+        </div>
       )}
     </>
   );

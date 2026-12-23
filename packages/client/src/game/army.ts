@@ -1,4 +1,4 @@
-import { aliveParty, birthSchedule, troopShown } from "@o27/core";
+import { aliveParty, birthSchedule, trainingRefusal, troopShown } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
@@ -58,7 +58,9 @@ export function keptArmy(opened: ArmyView, state: PlayerState): ArmyView {
 }
 
 export function openingPick(state: PlayerState, last: TroopId | null): TroopId | null {
-  return pickedTroop(armyView(state, last), null, last);
+  const view = armyView(state, last);
+  const ready = view.front.find((id) => trainingRefusal(state, id, 1) === null);
+  return pickedTroop(view, last, ready ?? null);
 }
 
 export function pickedTroop(

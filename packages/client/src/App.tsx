@@ -796,6 +796,15 @@ function OrganelleSheet({
   // Le Noyau commande : un organite ne monte pas plus haut que lui.
   const capped = shown.capped;
 
+  const offer = offers ? (
+    <SheetOffer
+      {...{ state, lang, id, level, planned, busy, held, nextIn, capped, onGoFurther }}
+      {...{ onOpen, onAct }}
+      affordable={canAfford(state, id, planned + 1)}
+      pinned={shape.pinned}
+    />
+  ) : null;
+
   return (
     <Dialog
       veilClassName="veil veil-bottom"
@@ -806,28 +815,23 @@ function OrganelleSheet({
       {(titleId) => (
         <>
           <SheetHead {...{ lang, id, onClose, titleId }} level={showLevel ? level : null} />
-          {shape.roleFirst && <p className="sheet-role">{t(`organelle.${id}.role`)}</p>}
-          {shape.full && (
+          {shape.full ? (
             <TroopPanel
-              {...{ state, lang, onOrder }}
-              onOpenStore={onOpen.bind(null, "vacuole")}
+              {...{ state, lang, offer, onOrder, onOpen, onGo }}
               onResearch={() => {
                 onResearch("troops");
               }}
-            />
+            >
+              <SheetWorks {...{ state, id, lang, canUpgrade, onOrder, onGo }} />
+            </TroopPanel>
+          ) : (
+            <>
+              <p className="sheet-role">{t(`organelle.${id}.role`)}</p>
+              {id === "nucleus" && <NucleusPart {...{ state, lang, canUpgrade, onOrder }} />}
+              <SheetWorks {...{ state, id, lang, canUpgrade, onOrder, onGo }} />
+              {offer}
+            </>
           )}
-          {id === "nucleus" && <NucleusPart {...{ state, lang, canUpgrade, onOrder }} />}
-
-          <SheetWorks {...{ state, id, lang, canUpgrade, onOrder, onGo }} />
-          {offers && (
-            <SheetOffer
-              {...{ state, lang, id, level, planned, busy, held, nextIn, capped, onGoFurther }}
-              {...{ onOpen, onAct }}
-              affordable={canAfford(state, id, planned + 1)}
-              pinned={shape.pinned}
-            />
-          )}
-          {!shape.roleFirst && <p className="sheet-role">{t(`organelle.${id}.role`)}</p>}
           <SheetLegend {...{ state, id, lang, shown }} />
         </>
       )}

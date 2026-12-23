@@ -5,19 +5,22 @@ import { TROOP_ROLE_KEYS } from "@o27/data";
 import type { TextKey, TroopId } from "@o27/data";
 import { centrosomeSheetLegend, helpItems } from "../game/centrosomeView";
 import type { LegendEntry } from "../game/facts";
-import type { HelpItem } from "../game/centrosomeView";
+import type { HelpItem, Hunger } from "../game/centrosomeView";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { useLegend } from "../game/useLegend";
+import { useReveal } from "../game/useReveal";
 import { FactGlyph, FactLevel } from "./FactView";
 import { ResourceIcon, TroopIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
+import type { LineIconName } from "./LineIcon";
 import { StatGlyph } from "./TroopFigure";
 
 const KEYS: Readonly<Record<Exclude<HelpItem, "role">, TextKey>> = {
+  nursery: "organelle.nursery.role",
   head: "centro.help.head",
   upkeep: "label.upkeepText",
-  owned: "centro.help.owned",
+  short: "centro.upkeepOutruns",
   attack: "centro.help.attack",
   defense: "centro.help.defense",
   birth: "centro.help.birth",
@@ -37,40 +40,29 @@ function phrase(item: HelpItem, picked: TroopId | null, lang: Lang): string {
   });
 }
 
+const LINES: Partial<Record<HelpItem, LineIconName>> = {
+  birth: "time",
+  upkeep: "upkeep",
+  short: "famine",
+};
+
 type Examples = Readonly<Record<"role" | "old" | "closed", TroopId | undefined>>;
 
 function sign(item: HelpItem, examples: Examples): ReactNode {
-  switch (item) {
-    case "role":
-    case "old": {
-      const example = examples[item];
-      return example === undefined ? null : <TroopIcon id={example} size={24} />;
-    }
-    case "owned":
-    case "attack":
-    case "defense":
-    case "birth":
-      return <StatGlyph name={item} />;
-    case "cost":
-      return <ResourceIcon id="sugar" />;
-    case "upkeep":
-      return (
-        <>
-          <LineIcon name="upkeep" size={20} />
-          <ResourceIcon id="sugar" />
-        </>
-      );
-    case "closed":
-      return (
-        <span className="troop-closed-sign">
-          {examples.closed !== undefined && <TroopIcon id={examples.closed} size={24} />}
-          <StatGlyph name="lock" />
-        </span>
-      );
-    case "head":
-    case "pick":
-      return null;
-  }
+  const name = LINES[item];
+  if (name !== undefined) return <LineIcon name={name} size={20} />;
+  if (item === "head") return <StatGlyph name="owned" />;
+  if (item === "attack" || item === "defense") return <StatGlyph name={item} />;
+  if (item === "cost") return <ResourceIcon id="sugar" />;
+  if (item === "closed")
+    return (
+      <span className="troop-closed-sign">
+        {examples.closed !== undefined && <TroopIcon id={examples.closed} size={24} />}
+        <StatGlyph name="lock" />
+      </span>
+    );
+  const example = item === "role" || item === "old" ? examples[item] : undefined;
+  return example === undefined ? null : <TroopIcon id={example} size={24} />;
 }
 
 function SheetSign({ entry }: { readonly entry: LegendEntry }) {
@@ -85,8 +77,10 @@ export function CentrosomeHelp(props: {
   readonly legend: ReturnType<typeof useLegend>;
   readonly picked: TroopId | null;
   readonly old: readonly TroopId[];
+  readonly hunger: Hunger | null;
 }) {
-  const { state, lang, legend, picked, old } = props;
+  const { state, lang, legend, picked, old, hunger } = props;
+  const shown = useReveal(legend.open, "start");
   if (!legend.open) return null;
   const examples: Examples = {
     role: picked ?? undefined,
@@ -101,8 +95,9 @@ export function CentrosomeHelp(props: {
       aria-label={translate(lang, "legend.title")}
       tabIndex={-1}
     >
+      <div ref={shown} />
       <dl className="centro-help" data-testid="centro-help">
-        {helpItems(state, picked, old.length > 0).map((item) => (
+        {helpItems(state, { picked, hunger, old: old.length > 0 }).map((item) => (
           <div key={item} data-testid={`centro-help-${item}`}>
             <dt>{sign(item, examples)}</dt>
             <dd>{phrase(item, picked, lang)}</dd>

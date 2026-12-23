@@ -5,7 +5,6 @@ import {
   partyOf,
   troopDefense,
   trainMs,
-  troopUpkeepPerHour,
   upkeepRate,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
@@ -14,13 +13,12 @@ import type { Order, TroopId } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   birthLines,
-  birthUpkeepLine,
   birthsWaiting,
+  growthOf,
   pickTroop,
   sendBirths,
   strongLabel,
   troopSheet,
-  upkeepLabel,
   upkeepPerHour,
 } from "./centrosome";
 import { countGesturesOn, pendingGestures } from "./gestures";
@@ -151,19 +149,18 @@ describe("faire naître depuis le Centrosome (sendBirths)", () => {
   });
 });
 
-describe("ce qu'ajoute une naissance à l'entretien, vu avant de la lancer (ADR 0103)", () => {
-  it("« +… / h » : ce qu'un chasseur mange, réductions comprises, dans les deux langues", () => {
-    const state = player();
-    const one = formatPerHour(troopUpkeepPerHour(state, "hunter"), "fr");
-    expect(birthUpkeepLine(state, "hunter", 1, "fr")).toEqual({
-      text: `+${one} / h`,
-      outruns: false,
-    });
-    expect(birthUpkeepLine(state, "hunter", 2, "en").text).toMatch(/^\+\d+ \/ h$/);
-  });
-
-  it("trop de naissances pour la production : il le dit", () => {
-    expect(birthUpkeepLine(player(), "hunter", 5000, "fr").outruns).toBe(true);
+describe("ce qui va naître d'une sorte, dit dans le panneau", () => {
+  it("ses lots ensemble, jusqu'à la fin du dernier ; rien pour une autre", () => {
+    const order = (state: PlayerState, troop: TroopId, count: number): PlayerState => {
+      const step = applyOrder(state, { type: "trainTroop", troop, count }, state.now);
+      if (!step.ok) throw new Error(step.error);
+      return step.state;
+    };
+    const state = order(order(order(player(), "hunter", 3), "swift", 2), "hunter", 4);
+    const last = birthLines(state, "fr").at(-1)?.holes;
+    expect(growthOf(state, "hunter", "fr")).toEqual({ count: 7, ...last });
+    expect(growthOf(state, "swift", "fr")?.count).toBe(2);
+    expect(growthOf(state, "armored", "fr")).toBeNull();
   });
 });
 
@@ -188,13 +185,5 @@ describe("contre quelle proie une cellule fille frappe plus fort", () => {
         expect(label).not.toContain("{n}");
       }
     }
-  });
-});
-
-describe("l'entretien en tête du Centrosome (upkeepLabel)", () => {
-  it("avec des cellules filles, ce qu'elles mangent par heure, précédé du signe moins", () => {
-    const state = player();
-    const perHour = formatPerHour(upkeepPerHour(state), "fr");
-    expect(upkeepLabel(state, "fr")).toBe(`−${perHour} / h`);
   });
 });
