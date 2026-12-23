@@ -4728,3 +4728,56 @@ près ; une part qui ne tombait pas juste ne change pas.
 
 La fiche de Courant porteur dit le plancher quand cette part en centièmes est déjà à −90 % ou en
 dessous, et non plus quand le pour cent entier ne bouge pas.
+
+## 2026-12-23 — Le Flagelle et la lignée Mobilité : des pertes en moins (ADR 0165)
+
+Décision du propriétaire, 23/12/2026 : « Oui on peut faire la solution A. Mais de 15 et 10%
+respectivement » (question citée mot pour mot dans l'ADR 0165).
+
+**Intention.** Un joueur qui prend le Flagelle au jour 17 y gagne quelque chose : il perd moins de
+cellules filles. Les robots, qui prennent d'autres gènes, finissent aux mêmes dates.
+
+**Changement.** `mutations.flagellum` : `travelTime` −20 → `losses` −15. `lineages.mobility` :
+`travelTime` −25 → `losses` −10. Rien d'autre.
+
+**Mesure 1 : les robots tels qu'ils sont.** Saisons entières, mondes 27, 11 et 22 (graines 7, 1
+et 2), dix connexions par jour. Avant et après sont identiques : aucun robot ne prend ces gènes.
+
+| Rythme              | Tout au rang 20 | APEX            | Puissance finale            |
+| ------------------- | --------------- | --------------- | --------------------------- |
+| présent, 2 attaques | J22 · J22 · J22 | J23 · J23 · J23 | 114 807 · 188 715 · 180 142 |
+| pilleur, 6 attaques | J23 · J23 · J22 | J24 · J24 · J24 | 203 827 · 256 035 · 251 180 |
+
+**Mesure 2 : un présent qui prend la lignée Mobilité** (Métabolisme rapide et Cils vifs, Économe et
+Division rapide, Voracité et Flagelle), dans les huit mondes de `packages/bots/mondes`. « Sans
+effet » : le Flagelle et la lignée à zéro.
+
+| Mesure                               | Avant       | Sans effet  | Après       |
+| ------------------------------------ | ----------- | ----------- | ----------- |
+| puissance finale, médiane            | 193 875     | 193 875     | 198 513     |
+| cellules filles à la maison, médiane | 2 701       | 2 701       | 2 764       |
+| mondes où tout est au rang 20        | 7 sur 8     | 7 sur 8     | 6 sur 8     |
+| mondes où il devient APEX            | 5 sur 8     | 5 sur 8     | 5 sur 8     |
+| pertes au combat à la fin            | −38 à −53 % | −38 à −53 % | −63 à −75 % |
+
+L'ancien effet valait exactement zéro : les huit saisons sont les mêmes, au point près, avec lui et
+sans rien.
+
+**Mesure 3 : les cellules filles perdues du jour 17 à la fin**, sorties et défenses, avec la lignée
+Mobilité (le pilleur : Poche digestive et Cils vifs, Division rapide et Harpons, Essaimage et
+Flagelle).
+
+| Rythme              | Monde 27      | Monde 11  | Monde 22    |
+| ------------------- | ------------- | --------- | ----------- |
+| présent, 2 attaques | 1 653 → 1 046 | 863 → 455 | 1 091 → 739 |
+| pilleur, 6 attaques | 1 671 → 1 046 | 997 → 503 | 1 346 → 907 |
+
+**Ce que cela dit.** Le gène épargne un tiers à la moitié des morts, mais un robot perd peu de
+cellules (une à quatre sur mille envoyées, il choisit des combats sûrs) : il en garde quelques
+centaines sur deux à trois mille. Il vaut surtout pour qui se bat à forces proches, contre d'autres
+joueurs. Choisir la Mobilité au lieu des gènes d'économie fait toujours finir le présent aux jours
+24 à 27, ou jamais, au lieu du jour 22, et manquer l'APEX dans trois mondes sur huit : c'était déjà
+le cas avant (stratégie dominante de l'économie, point ouvert de l'ADR 0112).
+
+**Le cumul** touche le plancher de −75 % avec la Survie : tableau et question ouverte dans
+l'ADR 0165.
