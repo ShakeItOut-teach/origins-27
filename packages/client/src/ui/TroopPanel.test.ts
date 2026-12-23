@@ -31,6 +31,10 @@ describe("la case choisie (charte, § 3)", () => {
     expect(read("./TroopPanel.css")).not.toContain("border-left");
   });
 
+  it("choisir une case ne change pas la largeur de son nom", () => {
+    expect(rule('.troop-tile[aria-pressed="true"] .troop-tile-name')).not.toContain("font");
+  });
+
   it("une case et une ligne répondent à l'appui ; au survol, seulement à la souris (G-12, G-15)", () => {
     expect(css).toMatch(
       /@media \(hover: hover\) \{\s*\.troop-tile:hover,\s*\.troop-line:hover \{\s*background: var\(--raised\);/,
@@ -97,6 +101,23 @@ describe("rien ne bouge (ADR 0163)", () => {
     expect(rule(".troop-slider.is-large .troop-slider-track")).toContain(
       "margin-top: var(--space-2);",
     );
+  });
+});
+
+describe("un nom long se lit en entier dans le panneau", () => {
+  it("« Max » a une largeur fixe : ni la piste ni le nom ne suivent son nombre", () => {
+    expect(rule(".troop-slider.is-large .troop-slider-max")).toContain("width: var(--max);");
+    expect(rule(".troop-slider.is-large .troop-slider-track")).toContain(
+      "margin-right: calc(var(--max) + var(--space-3));",
+    );
+  });
+
+  it("la grande silhouette attend la largeur, et rapetisse sur un petit téléphone", () => {
+    expect(css).toMatch(
+      /@media \(min-height: 800px\) and \(min-width: 400px\) \{[^}]*--figure: 112px;/,
+    );
+    const small = read("./TroopTray.css").split("@media (max-width: 359px)")[1];
+    expect(small).toContain("--figure: 56px;");
   });
 });
 

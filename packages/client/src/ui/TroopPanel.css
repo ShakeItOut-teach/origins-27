@@ -178,7 +178,6 @@
 
 .troop-tile[aria-pressed="true"] .troop-tile-name {
   color: var(--accent);
-  font-weight: 600;
 }
 
 .troop-tile-growing {

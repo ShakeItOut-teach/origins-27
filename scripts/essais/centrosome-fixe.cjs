@@ -17,6 +17,7 @@ const SIZES = [
   { width: 412, height: 900, keyboard: 330 },
   { width: 1280, height: 800, keyboard: 0 },
 ];
+const TALL = { width: 375, height: 812, keyboard: 0 };
 const SHORT = { width: 667, height: 330, keyboard: 0 };
 
 const ARMY = { hunter: 300, armored: 180, swift: 125, rotifer: 36, copepod: 9 };
@@ -58,7 +59,14 @@ const measure = `(() => {
     const room = refusal.getBoundingClientRect();
     return seen.top < room.top - 6 || seen.bottom > room.bottom + 6;
   });
+  const track = tray.querySelector(".troop-slider-track");
+  const most = tray.querySelector(".troop-slider-max");
+  const apart = track === null
+    || track.getBoundingClientRect().right <= most.getBoundingClientRect().left;
   return {
+    track: track && box(track),
+    most: most && box(most),
+    apart,
     tiles: [...document.querySelectorAll('[data-testid="troop-tiles"] .troop-tile')].map(box).join(" | "),
     tray: box(tray),
     go: box(tray.querySelector('[data-testid^="train-"]')),
@@ -87,6 +95,7 @@ async function start(browser, size, scene) {
     change: stateOf(scene),
     local: {
       "o27.onglets.v1": JSON.stringify(["heroes", "cell", "map", "stories"]),
+      ...(scene.lang === undefined ? {} : { "o27.langue": scene.lang }),
       ...(scene.last === undefined ? {} : { [LAST]: JSON.stringify(scene.last) }),
     },
   });
@@ -135,10 +144,11 @@ async function everyTroop(page) {
 function moved(first, all) {
   const found = [];
   for (const one of all) {
-    for (const part of ["tiles", "tray", "go"])
-      if (one[part] !== first[part])
+    for (const part of ["tiles", "tray", "go", "track", "most"])
+      if (one[part] !== null && one[part] !== first[part])
         found.push(`${one.troop} : ${part} passe de ${first[part]} à ${one[part]}`);
     if (one.out.length > 0) found.push(`${one.troop} : dépasse du panneau (${one.out.join(", ")})`);
+    if (!one.apart) found.push(`${one.troop} : « Max » couvre la piste`);
     if (one.cut) found.push(`${one.troop} : le refus est coupé`);
     if (one.head) found.push(`${one.troop} : la ligne du haut dépasse`);
     if (one.covered) found.push(`${one.troop} : la ligne du haut est cachée`);
@@ -356,17 +366,34 @@ async function oneSize(browser, size) {
   return failed;
 }
 
-async function longName(page, size) {
-  await choose(page, "armored");
-  await sleep(300);
-  await shoot(page, size, "nom-long");
-  const whole = await page.evaluate(`(() => {
-    const name = document.querySelector(".troop-slider-name");
-    return name.scrollWidth <= name.clientWidth;
-  })()`);
-  if (whole || size.width < 375) return 0;
-  console.log(`ÉCHEC ${String(size.width)} : le nom le plus long est coupé dans le panneau`);
-  return 1;
+async function longNames(browser, size) {
+  let failed = 0;
+  for (const lang of ["fr", "en"]) {
+    const page = await start(browser, size, {
+      lang,
+      rank: 2,
+      last: "armored",
+      troops: { toxic: 2 },
+    });
+    try {
+      for (const troop of ["armored", "toxic"]) {
+        await choose(page, troop);
+        await sleep(200);
+        const name = await page.evaluate(`(() => {
+          const name = document.querySelector(".troop-slider-name");
+          const chosen = ${picked} === "troop-pick-${troop}";
+          return { text: name.textContent, whole: chosen && name.scrollWidth <= name.clientWidth };
+        })()`);
+        await shoot(page, size, `nom-long-${troop}-${lang}`);
+        const label = `${String(size.width)}x${String(size.height)}-nom long ${name.text}`;
+        console.log(name.whole ? `ok    ${label}` : `ÉCHEC ${label} : coupé dans le panneau`);
+        if (!name.whole) failed += 1;
+      }
+    } finally {
+      await page.close();
+    }
+  }
+  return failed;
 }
 
 async function more(page, size) {
@@ -442,7 +469,6 @@ async function pictures(browser, size) {
       }
       await shoot(page, size, scene.name);
       if (scene.name === "premiere-visite") {
-        failed += await longName(page, size);
         await more(page, size);
       }
     } finally {
@@ -505,7 +531,9 @@ async function main() {
       failed += await oneSize(browser, size);
       failed += await inQueue(browser, size);
       failed += await pictures(browser, size);
+      failed += await longNames(browser, size);
     }
+    if (ONLY === null || ONLY === TALL.width) failed += await longNames(browser, TALL);
     if (ONLY === null || ONLY === SHORT.width) failed += await onShortScreen(browser);
   } finally {
     await browser.close();

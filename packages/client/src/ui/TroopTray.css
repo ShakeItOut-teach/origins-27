@@ -101,7 +101,7 @@
   width: 100%;
 }
 
-@media (min-height: 800px) {
+@media (min-height: 800px) and (min-width: 400px) {
   .troop-tray .troop-slider {
     --figure: 112px;
   }
@@ -122,6 +122,12 @@
 @media (max-width: 359px) {
   .troop-tray {
     padding-inline: var(--space-4);
+  }
+
+  .troop-tray .troop-slider {
+    --figure: 56px;
+
+    column-gap: var(--space-2);
   }
 
   .troop-tray .troop-slider.is-large .troop-slider-name:not([data-long]) {
