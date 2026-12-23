@@ -49,8 +49,8 @@ Il a répondu, mot pour mot :
    code `#…` ; ses jetons sont ceux de `tokens.css` ; ses trois teintes sont `CELL_TINTS` de
    `cell/plate.ts`, et la couleur qu'il en tire est celle que donne `cellTint` ; `icon.svg` et les
    PNG sont exactement ce que fabrique le script.
-3. G-59, F-08, la charte § 3, l'en-tête de `theme/tokens.css` et `packages/client/CLAUDE.md`
-   nomment l'exception. L'ADR 0156 renvoie ici.
+3. G-59, F-08, la charte § 3 et `packages/client/CLAUDE.md` nomment l'exception.
+   L'ADR 0156 renvoie ici.
 
 La façon d'écrire l'exception (les deux fichiers nommés, ce que tient le test) est un choix de
 Claude, pas du propriétaire.
@@ -66,6 +66,6 @@ point 2 l'empêche. Le contrôle machine de F-08 ne lit que les feuilles de styl
 - `docs/identite/charte.md` (§ 3, G-59), `docs/regles/interface.md` (F-08) ;
 - `docs/adr/0155-l-icone-du-jeu-en-charte-v3.md`,
   `docs/adr/0156-la-barre-du-navigateur-une-couleur-ecrite-hors-des-jetons.md` (renvoi) ;
-- `packages/client/src/theme/tokens.css` (en-tête), `packages/client/CLAUDE.md` ;
+- `packages/client/CLAUDE.md` ;
 - `scripts/make-icons.cjs` et `packages/client/public/icons/icon.svg`, tenus par
   `packages/client/src/theme/icons.test.ts`.

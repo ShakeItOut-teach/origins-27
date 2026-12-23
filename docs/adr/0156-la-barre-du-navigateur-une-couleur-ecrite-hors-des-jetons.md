@@ -52,8 +52,8 @@ Il a répondu, mot pour mot :
 3. **Pendant que le jeu tourne**, la barre change par le code, toujours depuis un jeton lu dans la
    page (`game/browserBar.ts`) : l'eau de chaque écran de l'arrivée, le panneau de l'écran d'erreur
    en page entière. Aucune couleur n'y est écrite.
-4. G-59, F-08, l'en-tête de `theme/tokens.css` et `packages/client/CLAUDE.md` nomment la même
-   exception ; la charte § 3 renvoie à G-59.
+4. G-59, F-08 et `packages/client/CLAUDE.md` nomment la même exception ;
+   la charte § 3 renvoie à G-59.
 
 ## Ce qu'on risque
 
@@ -65,7 +65,7 @@ change pas, et ne voit ni `index.html`, ni le manifeste, ni le script de la pré
 ## Fichiers touchés
 
 - `docs/identite/charte.md` (§ 3, G-59), `docs/regles/interface.md` (F-08) ;
-- `packages/client/src/theme/tokens.css` (en-tête), `packages/client/CLAUDE.md` ;
+- `packages/client/CLAUDE.md` ;
 - `packages/client/index.html`, `packages/client/public/manifest.webmanifest`,
   `scripts/make-presentation.cjs`, tenus par `theme/browserBar.test.ts` et
   `theme/presentation.test.ts`.

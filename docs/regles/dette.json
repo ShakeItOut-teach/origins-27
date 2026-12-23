@@ -513,7 +513,7 @@
       "packages/client/src/theme/plate.css": 15,
       "packages/client/src/theme/plate.test.ts": 10,
       "packages/client/src/theme/presentation.test.ts": 23,
-      "packages/client/src/theme/tokens.css": 131,
+      "packages/client/src/theme/tokens.css": 129,
       "packages/client/src/theme/typography.test.ts": 5,
       "packages/client/src/ui/AccountLink.tsx": 10,
       "packages/client/src/ui/AccountSheet.tsx": 24,
