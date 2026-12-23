@@ -50,12 +50,15 @@ function useWake(items: readonly RailItem[], opened: Opened, setOpened: SetOpene
   }, [items, opened, setOpened]);
 }
 
+type RootRef = { readonly current: HTMLElement | null };
+
+function closeToIcon(setOpened: SetOpened, rootRef: RootRef): void {
+  setOpened(null);
+  rootRef.current?.querySelector<HTMLElement>('[aria-expanded="true"]')?.focus();
+}
+
 /** Un toucher hors des repères referme la bulle ; Échap aussi, et rend le focus à l'icône. */
-function useClose(
-  opened: Opened,
-  setOpened: SetOpened,
-  rootRef: { readonly current: HTMLElement | null },
-) {
+function useClose(opened: Opened, setOpened: SetOpened, rootRef: RootRef) {
   useEffect(() => {
     if (opened === null) return;
     const holds = (node: unknown) =>
@@ -65,9 +68,8 @@ function useClose(
     };
     const onKey = (event: KeyboardEvent) => {
       if (!closesRail({ kind: "key", key: event.key })) return;
-      const focused = holds(document.activeElement);
-      setOpened(null);
-      if (focused) rootRef.current?.querySelector<HTMLElement>('[aria-expanded="true"]')?.focus();
+      if (holds(document.activeElement)) closeToIcon(setOpened, rootRef);
+      else setOpened(null);
     };
     document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey);
@@ -109,8 +111,7 @@ export function InfoRail(props: {
   }, [opened, avoid]);
 
   const leave = (): void => {
-    setOpened(null);
-    rootRef.current?.querySelector<HTMLElement>('[aria-expanded="true"]')?.focus();
+    closeToIcon(setOpened, rootRef);
   };
 
   if (items.length === 0) return null;
