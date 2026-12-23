@@ -66,8 +66,9 @@ Le tableau et le déménagement se cachaient derrière un appui long.
    passe avant toutes les autres. Trop loin pour un doigt (une case sous 8 points d'écran), tout
    est point, et la ligne du bas le dit. La forme du point dit le camp (G-57).
 5. **Une sortie se voit toujours.** Un pointillé part de la cellule, le groupe avance dessus, le
-   temps restant est écrit sous le nom de la cible. Vu de loin, ou si la cible est hors de l'écran,
-   il est sur le trajet, à l'écran, hors des boutons (`game/tripTime.ts`). Le groupe part à 64 points
+   temps restant est écrit sous le nom de la cible. Vu de loin, ou si la cible est hors de l'écran
+   ou n'a pas la place d'un nom, il est sur le trajet, à l'écran, hors des boutons (`game/tripTime.ts`).
+   Sur un écran serré, il peut alors passer devant un nom : il se lit, et glisser la vue découvre le nom. Le groupe part à 64 points
    du centre de la cellule, s'arrête à 36 de la cible, et passe sous l'une et l'autre. Une cible absente
    de la vue y entre le temps de la sortie : un rival attaqué avant l'ouverture de l'océan, dans la
    goutte puis près de la cellule ; le Léviathan, à sa case (`game/mapTrips.ts`).

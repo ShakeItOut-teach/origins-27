@@ -153,6 +153,23 @@ describe("les marches sur la carte", () => {
     expect(x * (far.y - home.y)).toBeCloseTo(y * (far.x - home.x), 3);
   });
 
+  it("une cible restée sans nom garde son temps, sur le trajet", () => {
+    const said = [4, 61, 97, 190, 250, 433].map((slot) => {
+      const gone = sent(troopPlayer(), raid(0));
+      const sorties = gone.sorties.map((out) =>
+        out.type === "raid" ? { ...out, rival: "bot:9999" } : out,
+      );
+      const html = map({ ...gone, slot, sorties });
+      const start = html.indexOf('data-testid="map-guest"');
+      const guest = html.slice(start, html.indexOf("</button>", start));
+      const onTrip = count(html, /role="timer"/g);
+      expect(start).toBeGreaterThan(0);
+      expect(onTrip + count(guest, /data-testid="map-trip-time"/g)).toBe(1);
+      return onTrip;
+    });
+    expect(said).toContain(1);
+  });
+
   it("le temps reste à l'écran, hors des boutons, où que soit le groupe", () => {
     const cell = FRAME.width / ROOM.camera.span;
     for (let turn = 0; turn < 24; turn += 1) {

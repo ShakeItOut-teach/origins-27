@@ -34,7 +34,7 @@ function timeStyle(way: TripWay, room: TripRoom): CSSProperties {
 }
 
 export function MapTrips(props: {
-  readonly isTimed: (spot: Spot) => boolean;
+  readonly isTimed: (spot: Spot, id: string) => boolean;
   readonly room?: TripRoom;
   readonly trips: readonly CutTrip[];
   readonly lang: Lang;
@@ -61,7 +61,7 @@ export function MapTrips(props: {
             trip.troops.map((id) => <TroopIcon key={id} id={id} size={24} />)
           )}
         </span>
-        {room !== undefined && props.isTimed(to) && (
+        {room !== undefined && props.isTimed(to, trip.target) && (
           <span
             className="map-trip-time"
             role="timer"
