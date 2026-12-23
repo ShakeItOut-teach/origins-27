@@ -29,7 +29,7 @@
     },
     "C-03/fichier": {
       "packages/bots/src/human.ts": 31,
-      "packages/client/src/App.tsx": 372,
+      "packages/client/src/App.tsx": 353,
       "packages/client/src/cell/draw.ts": 195,
       "packages/client/src/ui/RivalsView.tsx": 52,
       "packages/core/src/apply.ts": 14,
@@ -874,7 +874,7 @@
       "packages/client/src/ui/SlideLayer.css": 100,
       "packages/client/src/ui/SlideLayer.tsx": 13,
       "packages/client/src/ui/SlideOrganelle.tsx": 29,
-      "packages/client/src/ui/SlideParts.tsx": 21,
+      "packages/client/src/ui/SlideParts.tsx": 19,
       "packages/client/src/ui/SlideSheet.test.ts": 95,
       "packages/client/src/ui/SlideTable.css": 15,
       "packages/client/src/ui/SlideTable.test.ts": 6,

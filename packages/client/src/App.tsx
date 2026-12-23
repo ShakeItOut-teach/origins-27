@@ -27,14 +27,7 @@ import type { Account } from "./game/api";
 import type { Community } from "./game/community";
 import type { Installer } from "./game/visit";
 import type { GameStore } from "./game/store";
-import {
-  fillText,
-  formatDuration,
-  saveScience,
-  savedScience,
-  setScience,
-  translate,
-} from "./game/text";
+import { formatDuration, saveScience, savedScience, setScience, translate } from "./game/text";
 import type { Lang } from "./game/text";
 import { noteMove } from "./game/noteMove";
 import { ALARM_FLASH_MS, screenAlarm } from "./game/attack";
@@ -62,7 +55,7 @@ import { BattleWindow } from "./ui/BattleWindow";
 import type { BattleReport } from "./game/reportText";
 import { CellStage } from "./ui/CellStage";
 import { SheetHead } from "./ui/SheetHead";
-import { BuildingNote, SheetLegend, SheetQueued } from "./ui/SlideParts";
+import { SheetLegend, SheetWorks } from "./ui/SlideParts";
 import { CellSlots } from "./ui/CellSlots";
 import { canAfford } from "./game/afford";
 import { OrganelleOpener } from "./game/organelleOpener";
@@ -74,7 +67,6 @@ import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
 import { sheetShape } from "./game/sheetShape";
 import { sheetShownFor } from "./game/sheetLegend";
-import { queuedLevels } from "./game/cellFacts";
 import { sheetOffer } from "./game/sheetOffer";
 import { SheetOffer } from "./ui/SheetOffer";
 import { AdvancedSheet, ordinaryPathDone } from "./ui/AdvancedSheet";
@@ -93,7 +85,6 @@ import { GlyphButton } from "./ui/GlyphButton";
 import { TutorialLayer } from "./ui/TutorialLayer";
 import { Counters } from "./ui/Counters";
 import { ScreenNotes } from "./ui/ScreenNotes";
-import { TopRankNote } from "./ui/TopRankNote";
 import { useTutorial } from "./game/useTutorial";
 import { useNewReports } from "./game/reports-seen";
 import { useReturnGate, useReturnNews } from "./game/useReturnNews";
@@ -796,13 +787,12 @@ function OrganelleSheet({
   const showLevel = shown.level;
   // Le Centrosome bâti prend tout l'écran : on y choisit ses cellules filles (ADR 0087).
   const shape = sheetShape(id, level);
-  const building = state.construction?.organelle === id ? state.construction : null;
   // Le niveau une fois achevés le chantier en cours et la file : on prévoit à partir de lui.
   const planned = plannedLevel(state, id);
   const busy = state.construction !== null;
   // Un chantier en cours sans place dans la file : le prix et le bouton restent, éteints, et la
   // fiche dit quand le suivant pourra partir (jamais une fiche muette).
-  const { offers, held, maxed, queueOpen, nextIn } = sheetOffer(state, id, canUpgrade);
+  const { offers, held, nextIn } = sheetOffer(state, id, canUpgrade);
   // Le Noyau commande : un organite ne monte pas plus haut que lui.
   const capped = shown.capped;
 
@@ -828,17 +818,7 @@ function OrganelleSheet({
           )}
           {id === "nucleus" && <NucleusPart {...{ state, lang, canUpgrade, onOrder }} />}
 
-          {building && <BuildingNote {...{ state, lang, building, onOrder }} />}
-
-          <SheetQueued {...{ state, id, lang }} />
-          {queueOpen && held && !maxed && (
-            <p className="sheet-note" data-testid="sheet-queue-full">
-              {fillText(t("queue.full"), { n: String(BALANCE.buildQueue.size) })}
-            </p>
-          )}
-          {showLevel && maxed && !building && queuedLevels(state, id).length === 0 && (
-            <TopRankNote state={state} id={id} lang={lang} onGo={onGo} />
-          )}
+          <SheetWorks {...{ state, id, lang, canUpgrade, onOrder, onGo }} />
           {offers && (
             <SheetOffer
               {...{ state, lang, id, level, planned, busy, held, nextIn, capped, onGoFurther }}
