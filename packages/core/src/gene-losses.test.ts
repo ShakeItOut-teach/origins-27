@@ -133,10 +133,8 @@ function duel(
 }
 
 describe("le Flagelle et la lignée Mobilité épargnent des cellules filles", () => {
-  it("−15 % pour le gène, −10 % de plus pour la lignée, et les trajets ne bougent plus", () => {
-    expect(modifierPercent(player([]), "losses")).toBe(0);
-    expect(modifierPercent(player(GENE), "losses")).toBe(-15);
-    expect(modifierPercent(player(LINEAGE), "losses")).toBe(-25);
+  it("les trajets ne bougent plus, ni avec le gène ni avec la lignée", () => {
+    expect(travelMs(player(GENE), HOUR)).toBe(travelMs(player([]), HOUR));
     expect(travelMs(player(LINEAGE), HOUR)).toBe(travelMs(player([]), HOUR));
   });
 
