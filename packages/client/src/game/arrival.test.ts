@@ -14,7 +14,7 @@ import {
   stepGesture,
 } from "./arrival";
 import { LAST_BIRTH_KEY } from "./birthMemory";
-import { TABS_MET_KEY } from "./tabsMet";
+import { TABS_MET_KEY, TABS_TOLD_KEY } from "./tabsMet";
 import { depthText, descentStops, goalFacts } from "./arrivalScreen";
 
 const fresh = createPlayer(1, 1_800_000_000_000, 1_800_000_000_000, { worldSeed: 10, slot: 4 });
@@ -126,6 +126,7 @@ describe("chaque pas de l'arrivée se mesure (C-17)", () => {
       [ARRIVAL_STEPS_KEY, "{}"],
       [TABS_MET_KEY, "[]"],
       [LAST_BIRTH_KEY, '"toxic"'],
+      [TABS_TOLD_KEY, "[]"],
       ["o27.partie-locale.v1", "x"],
     ]);
     forgetArrival({ removeItem: (key) => data.delete(key) });

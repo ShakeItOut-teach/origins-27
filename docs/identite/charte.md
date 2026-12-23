@@ -407,7 +407,7 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
   | Un tour complet                  | 16 s   | `--dur-spin`        | les cellules de la Sphère tournent sur elles-mêmes, sans à-coup                                                                                 |
   | Le choc, sur la carte            | 1,6 s  | `--dur-clash`       | le groupe pousse deux fois de 8 points vers sa cible, puis reprend son souffle, tant que dure le combat                                         |
   | Une perte qui s'efface           | 0,9 s  | `--dur-loss`        | la silhouette d'une sorte perdue au combat pâlit jusqu'à disparaître                                                                            |
-  | Une image d'un récit             | 6 s    | `--dur-story`       | sa barre se remplit le temps de la lire, puis l'image suivante vient (ADR 0144)                                                                 |
+  | Une image d'un récit             | 6 s    | `--dur-story`       | sa barre se remplit le temps de la lire, puis l'image suivante vient (ADR 0144) ; l'annonce d'un onglet nouveau reste ce temps-là (ADR 0147)    |
 
   Quatre courbes : `--ease-enter` (ce qui arrive), `--ease-natural` (ce qui vit),
   `--ease-precise` (ce qui frappe), `--ease-steady` (ce qui tourne sans fin, à vitesse égale). Les effets sont rangés dans
@@ -432,8 +432,11 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
   le nuancier « Votre teinte » (six pastilles, un pigment proposé d'office, ADR 0075) et
   « Naître ». La cellule naît d'un point, en une seconde et demie, et le joueur arrive dans Héros,
   devant ses dix coffres d'arrivée. Puis **les onglets paraissent un à un**, chacun annoncé
-  au-dessus de la barre (« Nouveau : Cellule »), sans filet sur l'onglet ; Plus vient en dernier,
-  et l'onglet où mène un tuto en cours se montre toujours. Un joueur qui a déjà joué ne revoit rien de tout cela (`packages/client/src/ui/Arrival.tsx`).
+  une seule fois (« Nouveau : Cellule »), le temps d'une image d'un récit (`--dur-story`), au-dessus
+  de la barre au téléphone, sous les onglets du rail sur un écran large ; l'annonce s'en va
+  d'elle-même, ou dès qu'on ouvre l'onglet. Aucun filet sur l'onglet ; Plus vient en dernier.
+  Un onglet annoncé et pas encore ouvert retient les autres, et l'onglet où mène un tuto en cours se
+  montre toujours. Un joueur qui a déjà joué ne revoit rien de tout cela (`packages/client/src/ui/Arrival.tsx`).
 - Un retour dure moins d'une seconde (la victoire seule va jusqu'à 1,2 s) et ne bloque
   jamais le geste suivant.
 - « Réduire les animations » coupe tout mouvement de l'interface ; la cellule reste dessinée, immobile.

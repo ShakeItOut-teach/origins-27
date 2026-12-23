@@ -17,20 +17,50 @@ const prepare = ({ tier, change }) => `(() => {
   sessionStorage.setItem("essai", "1");
 })();`;
 
-const closeWindows = `(() => {
-  const open = document.querySelector("dialog[open], .veil, [role=dialog]");
-  if (!open) return false;
+const closeOne = `(() => {
+  const open = document.querySelector("dialog[open], .veil, [role=dialog], [data-tuto-know]");
+  if (!open) return null;
   const button =
     [...open.querySelectorAll("button")].find((one) => /Continuer|Continue/.test(one.textContent)) ??
-    open.querySelector('[data-testid="glyph-close"], .glyph-close, .close') ??
+    open.querySelector('[data-testid="glyph-close"], .glyph-close, .close, [data-testid="tuto-got-it"]') ??
     open.querySelector(".dialog-backdrop");
   button?.click();
-  return true;
+  return open.outerHTML.slice(0, 300);
 })()`;
+
+async function closeWindows(page) {
+  let last = null;
+  for (let round = 0; round < 20; round++) {
+    last = await page.evaluate(closeOne);
+    if (last === null) return;
+    await sleep(400);
+  }
+  throw new Error(`une fenêtre reste ouverte : ${last}`);
+}
+
+const gameShown = `new Promise((done) => {
+  const look = () =>
+    document.querySelector('main.page:not([data-tier="loading"])') === null
+      ? setTimeout(look, 50)
+      : done(true);
+  look();
+})`;
+
+async function load(page, url) {
+  let timer;
+  const late = new Promise((_, stop) => {
+    timer = setTimeout(() => stop(new Error(`le jeu ne s'affiche pas : ${url}`)), 20_000);
+  });
+  try {
+    await Promise.race([page.goto(url).then(() => page.evaluate(gameShown)), late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 async function openTrial(page, { base, tier, change = "", local = {} }) {
   await page.before(prepare({ tier, change }));
-  await page.goto(`${base}/?vitesse=60`);
+  await load(page, `${base}/?vitesse=60`);
   await sleep(2500);
   for (const id of ["arrival-descend", "arrival-skip", "opening-start"]) {
     await page.tap(`[data-testid="${id}"]`);
@@ -43,12 +73,9 @@ async function openTrial(page, { base, tier, change = "", local = {} }) {
       localStorage.setItem(key, value);
     }
   })()`);
-  await page.goto(`${base}/`);
+  await load(page, `${base}/`);
   await sleep(3000);
-  for (let round = 0; round < 5; round++) {
-    if (!(await page.evaluate(closeWindows))) break;
-    await sleep(400);
-  }
+  await closeWindows(page);
 }
 
 async function tierProblems(page, tier) {
@@ -56,4 +83,4 @@ async function tierProblems(page, tier) {
   return seen === String(tier) ? [] : [`palier ${String(seen)} au lieu de ${String(tier)}`];
 }
 
-module.exports = { openTrial, tierProblems };
+module.exports = { closeWindows, load, openTrial, tierProblems };
