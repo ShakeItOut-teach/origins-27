@@ -40,10 +40,6 @@ export interface SlideLayerProps {
   readonly onMove: (id: Movable, spot: number) => void;
 }
 
-/**
- * Les organites posés sur la lame (ADR 0134, 0150, 0151). Chargés à la demande avec leur feuille de
- * style (règle F-15) : ils ne viennent qu'à leur palier, jamais au premier écran d'une partie neuve.
- */
 export function SlideLayer(props: SlideLayerProps) {
   const { state, lang, layout, look, choosing, picked } = props;
   const timers = isVisible("constructionTimer", state.tier);
