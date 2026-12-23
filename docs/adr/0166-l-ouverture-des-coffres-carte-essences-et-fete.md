@@ -82,7 +82,7 @@ changement.
 
 | Premier chargement | Avant    | Après    | Plafond |
 | ------------------ | -------- | -------- | ------- |
-| Code               | 374,7 Ko | 373,5 Ko | 375 Ko  |
+| Code               | 374,7 Ko | 373,6 Ko | 375 Ko  |
 | Styles             | 19,4 Ko  | 18,9 Ko  | 20 Ko   |
 
 ## Mesures (C-17)
@@ -123,9 +123,9 @@ Sa réponse, mot pour mot : « Ça me convient ».
 - **Le flou (G-30)** : il sert une seconde fois, derrière des essences. Il se voit dans le film
   des essences et dans l'image, qu'il a acceptés.
 - **Le nombre de choses qui bougent (G-54)** : jusqu'à quinze, au lieu de douze : dix essences, trois
-  gains, le voile de la goutte et la jauge. L'image, renvoyée avec les films avant sa réponse, montre à
-  droite un coffre à +10 : il a vu dix essences posées, au repos, pas leur mouvement. Montrer moins d'essences que le chiffre dit
-  aurait menti. La fête, elle, est dans une planche.
+  gains, le voile de la goutte et la jauge. L'image, renvoyée avec les films avant sa réponse, montre
+  à droite un coffre à +10 : il a vu dix essences posées, au repos, pas leur mouvement. Montrer moins
+  d'essences que le chiffre dit aurait menti. La fête, elle, est dans une planche.
 
 **Les sons** (décision 11) n'étaient pas décrits dans cette question : dit au propriétaire ensuite, sans
 réponse à ce jour. « Ça me convient » ne vaut pas accord sur eux. G-22 ne demande pas d'exception :
