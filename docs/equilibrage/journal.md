@@ -5198,3 +5198,68 @@ pilleur au jour 24. Aucun monde n'a plus le présent au jour 25.
   comme avec l'autre ;
 - d'un monde à l'autre, les dates bougent d'un ou deux jours dans les deux sens : ces écarts ne se
   séparent pas du bruit.
+
+## 2026-12-23 — Les héros montent en combattant (branche `heros-progression`, ADR 0173)
+
+**Intention :** que seul un grand combattant contre de vrais joueurs, avec un Légendaire ou un Mythique
+très haut, atteigne les 25 % de l'armée permis aux héros ; qu'un joueur assidu sans PvP en reste nettement
+loin ; que la différence se voie au tournoi ; et que la fin de la saison ne bouge pas.
+
+**Changement :** l'expérience à la place de l'ambre pour les niveaux, les étoiles qui multiplient, la force
+des héros recalée (tableaux de l'ADR 0173) ; Symbiosome 2 → 1 % par niveau ; unité du héros au tournoi en
+part de l'armée, au plus 40 % de l'unité APEX (75 % avant) ; briques d'une recherche 580 → 590 ;
+`movementPercent` 50 → 175.
+
+**La part des héros au tournoi**, bonus et unité, sans l'APEX. « Avant » : le monde de graine 1. « Après » :
+la médiane des huit mondes, puis le plus bas et le plus haut.
+
+| Joueur                           | Avant                        | Après                | Héros d'attaque, fin de saison |
+| -------------------------------- | ---------------------------- | -------------------- | ------------------------------ |
+| Calme (2 visites)                | 25,0 % (niveau 5, 3 étoiles) | 13,8 % (12,6 à 15,4) | niveau 2 à 3, 0 à 3 étoiles    |
+| Présent                          | 25,0 % (niveau 6, 3 étoiles) | 16,2 % (14,8 à 16,8) | niveau 5 à 6, 0 à 3 étoiles    |
+| Ne pille jamais                  | 25,0 % (niveau 6, 3 étoiles) | 15,3 % (13,6 à 16,9) | niveau 4 à 5, 0 à 3 étoiles    |
+| Grand pilleur                    | 25,0 % (niveau 8, 4 étoiles) | 17,2 % (15,6 à 18,7) | niveau 7 à 8, 0 à 3 étoiles    |
+| Grand combattant, 4 duels / jour | pas mesuré                   | 23,3 % (20,1 à 24,9) | niveau 27 à 28, 0 à 3 étoiles  |
+| Grand combattant, 8 duels / jour | pas mesuré                   | 24,1 % (20,9 à 25,0) | niveau 30, 0 à 4 étoiles       |
+
+Le grand combattant est un essai, pas un robot : au grand pilleur s'ajoutent des duels fabriqués contre un
+joueur aussi fort que lui, et une défense subie pour quatre attaques. Avec un Légendaire au niveau 30, il
+faut trois étoiles pour les 25 %, une seule avec un Mythique. Un Rare ou un Épique au plus haut
+(niveau 30, cinq étoiles) s'arrête à 21 à 23 %, un Peu commun à 18 %.
+
+**Tout au rang 20** (graines 1 à 8, `pnpm test:mondes`, trente tests sur trente) :
+
+| Joueur          | Borne            | Avant                                 | Après                                     |
+| --------------- | ---------------- | ------------------------------------- | ----------------------------------------- |
+| Présent         | 22 à 24, un à 25 | 23, 23, 24, 22, 22, 23, 23, 24        | 22, 22, 23, 22, 23, 24, 23, 24            |
+| Grand pilleur   | 21 à 24          | 22, 24, 24, 22, 24, 24, 23, 22        | 22, 24, 23, 23, 22, 24, 23, 22            |
+| Quatre visites  | 19 à 23          | 21, 22, 22, 22, 21, 23, 23, 22        | 22, 22, 23, 23, 21, 22, 22, 22            |
+| Ne pille jamais | 25 ou après      | jamais, 25, jamais, 26, 26, jamais ×3 | jamais, 25, jamais, 27, 25, jamais ×2, 27 |
+
+**L'ambre d'une saison** : 951 à 1 049 pour le joueur calme, 1 003 à 1 175 pour le présent, 1 080 à 1 246
+pour le grand pilleur, 1 317 à 1 504 à huit duels par jour. Il en faut 11 100 pour mettre les quatorze
+héros à cinq étoiles.
+
+**Écarté :**
+
+- le Symbiosome à 2 % par niveau : les bornes tenaient, mais les joueurs sans PvP finissaient à 19 à 22 %,
+  trop près des 25 % ;
+- l'unité du héros à 850 millionièmes par dixième et 300 par niveau du Symbiosome : dans le monde du test
+  `tournoi.test.ts`, elle ne valait que 4,8 % chez le présent, sous sa borne de 5 %. Sur 77 couples essayés,
+  18 tiennent toutes les bornes ; 1 050 et 450 est au milieu du plus grand groupe ;
+- l'unité du héros en nombre fixe : le joueur calme, dont l'armée est petite, arrivait à 25 % sans combattre ;
+- 580 briques : 28 tests sur 30, la fin de saison trop tôt dans deux mondes. Moins de bonus d'attaque donne
+  moins de protéines, donc moins de recherches, et les briques gardées vont aux bâtiments, plus vite.
+
+**À surveiller :**
+
+- les marges sont minces : celui qui ne pille jamais finit au jour 25, juste sur la borne, dans les mondes de
+  graines 2 et 5, et le présent au jour 22 dans trois mondes ;
+- un Légendaire à trois étoiles dépend des coffres : dans trois mondes sur huit, le combattant finit sans
+  aucune étoile et n'a que 21 à 24 % ;
+- « aucune lignée ne gagne toutes ses rencontres » bascule d'une valeur à l'autre dans un seul monde : c'est la
+  médiane des huit mondes qui fait foi. Chez le joueur aux quatre visites, que `pnpm test:mondes` ne contrôle
+  pas sur ce point, une lignée gagne ses huit rencontres en médiane ;
+- les premiers jours, le bonus d'un héros est bien plus petit qu'avant (6 % d'attaque au jour 1 pour le
+  présent, bonus propre compris) ;
+- la part réelle du PvP : aucun robot ne joue contre un vrai joueur. À relire avec `experience:human`.

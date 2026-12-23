@@ -7,6 +7,8 @@ fermés (ADR 0077). Les recherches à vingt niveaux, le plafond de la part du h�
 ressource des coffres à deux heures sont l'ADR 0145. L'ouverture des coffres, la carte, les essences et la
 fête sont l'ADR 0166.
 
+Remplacé en partie par l'ADR 0173 (23/12/2026) : l'ordre `levelUpHero` est retiré, `starUpHero` arrive.
+
 Remplacé en partie par l'ADR 0170 (23/12/2026) : le compagnon a quitté l'onglet Héros et Plus, il
 n'existe plus.
 

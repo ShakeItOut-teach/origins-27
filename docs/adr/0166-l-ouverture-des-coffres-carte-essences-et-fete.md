@@ -5,6 +5,9 @@ trois sons, sur lesquels il n'a pas répondu (§ « Ce que le propriétaire a ac
 l'ADR 0139 (l'écran des héros et des coffres), qui garde le contenu, les chances et
 l'ordre « un coffre après l'autre ».
 
+Remplacé en partie par l'ADR 0173 (23/12/2026) : un héros déjà possédé donne ses essences, au lieu
+d'une étoile ou de l'ambre ; chaque coffre donne un peu d'ambre.
+
 ## Ce que le propriétaire a dit
 
 Le 23/12/2026, mot pour mot :

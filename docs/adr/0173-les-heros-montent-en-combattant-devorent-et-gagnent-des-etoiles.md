@@ -1,0 +1,154 @@
+# ADR 0173 — Les héros montent en combattant, dévorent sans disparaître, et leurs étoiles se paient
+
+Date : 2026-12-23 · État : proposée (branche `heros-progression`, partie de `prochaine-version`).
+Remplace dans l'ADR 0135 : dévorer (25 % de la force, le dévoré disparaît), les niveaux payés en
+ambre et les étoiles qui s'ajoutent. Remplace en partie : l'ADR 0139 (l'ordre `levelUpHero`) ;
+l'ADR 0145 (l'ambre des victoires, la force des héros) ; l'ADR 0161 (le prix des recherches) ;
+l'ADR 0166 (l'étoile et l'ambre d'un doublon) ; l'ADR 0170 (le bonus du Symbiosome, l'unité du héros
+au tournoi). Garde le plafond de 25 % de l'armée (ADR 0145) et les combats sans hasard (ADR 0018).
+
+## Contexte
+
+Ce qui n'est pas entre guillemets n'est pas du propriétaire. Le 23/12/2026, mot pour mot :
+
+> « On parler de pouvoir dévorer le héros d'un niveau de rareté plus faible afin de faire augmenter le
+> héros de rareté plus elevé et de ne pas le faire recommencer à 0. Le héros mangé retombe à 0 dans
+> les niveaux et perd une étoile après avoir été mangé, le héros qui a dévoré lui reprends 1/3 du
+> niveau de l'autre et c'est tout. L'expérience s'obtient principalement en pvp à une hauteur de 10
+> fois plus qu'en PVE. Excepté contre le Léviathan ou là il prendra l'xp x2 du pve. Le but étant
+> d'arriver à faire monter les stats du héros pour qu'un joueur qui fait beaucoup de pvp arrive à avoir
+> un héros plus puissant en niveau et donc en statistiques. Les étoiles multiplient ce facteur. Elles
+> s'acquièrent en ayant des doublons via les coffres ou en ayant les essences. On paye avec les RSS des
+> coffres pour monter en étoiles le héros. Ça se farm en tuant des unités mais a très faible dose. Le
+> choix de qui monter comme héros aura son importance car on ne pourra pas tous les monter en étoiles
+> au maximum »
+
+Claude lui a fait trois propositions : 1. une étoile se paie en essences et en ambre, l'ambre vient des
+coffres et, à très faible dose, des unités tuées, elle ne sert plus aux niveaux ; 2. les rivaux simulés
+ne sont pas du PvP ; 3. garder la limite de 25 % de l'armée, mais que seul un héros rare, très haut en
+niveau et en étoiles, l'atteigne. Il a répondu :
+
+> « 1 oui ambre + essences de héros (l'équivalent d'un héros complet) 2. Oui que pvp, le reste on les
+> compte comme du pve. 3. Oui. Grands combatants seulement avec un hero légendaire ou mythique. »
+
+## Décision
+
+1. **Dévorer** (`hero-devour.ts`). Le dévoré est d'une rareté strictement plus faible. Il reste au
+   joueur, garde ses essences et sa place, repart du niveau 1 et perd une étoile (jamais sous zéro). Le
+   dévoreur gagne un tiers du niveau du dévoré, sans dépasser le plus haut, et garde son expérience.
+2. **L'expérience** (`experience.ts`, `hero-growth.ts`). Un héros monte seul en combattant : celui qui
+   mène la sortie, ou celui qui garde la cellule. L'ordre `levelUpHero` n'existe plus : un site resté
+   ouvert qui l'envoie reçoit 400 `invalid`, rien n'est écrit (C-16).
+3. **Les étoiles multiplient** (`heroPower`) : force = (base + gain × (niveau − 1)) × (100 % + 30 % par
+   étoile). Une étoile est un geste du joueur, `starUpHero`, payé en essences d'un héros entier et en
+   ambre. Un doublon entier vaut ce même nombre d'essences.
+4. **L'ambre** vient des coffres, selon leur rang, et des unités tuées, à très faible dose. Une victoire
+   n'en donne plus.
+5. **Le plafond de 25 % ne bouge pas.** La force des héros est recalée pour que seuls de grands
+   combattants, avec un Légendaire ou un Mythique, l'atteignent.
+
+### L'expérience d'un combat
+
+`expérience = floor(√(force vaincue × 100)) × multiplicateur`. Aucun tirage : la même bataille donne la
+même expérience.
+
+| Force vaincue | Chasse, pillage ou défense simulés (×1) | Léviathan (×2) | Vrai joueur de même force (×10) |
+| ------------- | --------------------------------------- | -------------- | ------------------------------- |
+| 100           | 100                                     | 200            | 1 000                           |
+| 1 000         | 316                                     | 632            | 3 160                           |
+| 5 000         | 707                                     | 1 414          | 7 070                           |
+
+- **La force vaincue** : contre le jeu, la part que l'adversaire perd (les mêmes pour cent de pertes que
+  dans un combat) ; contre un joueur, les unités réellement tuées. Elle est plafonnée à 30 % de la force
+  du groupe du héros. La racine empêche une grosse armée de monter un héros en un combat.
+- **Une défaite** donne l'expérience des seules unités tuées.
+- **Le ×10 demande un combat équitable** : plein dès que le plus faible des deux camps vaut la moitié de
+  l'autre, il descend vers ×1 en dessous.
+- L'expérience commence au palier 4, quand les héros grandissent à l'écran.
+
+### Les niveaux, les étoiles, l'ambre
+
+Du niveau n au suivant : `4 000 + 440 × (n − 1)`. En tout : 24 400 pour le niveau 6, 51 840 pour le
+niveau 10, 151 240 pour le niveau 20, 294 640 pour le niveau 30.
+
+| Rareté     | Base | Par niveau | Niveau 30 | Niveau 30, 3 étoiles | Niveau 30, 5 étoiles | Une étoile : essences | Ambre des étoiles 1 à 5 |
+| ---------- | ---- | ---------- | --------- | -------------------- | -------------------- | --------------------- | ----------------------- |
+| Commun     | 1,0  | 0,1        | 3,9 %     | 7,4 %                | 9,7 %                | 10                    | 20, 40, 60, 80, 100     |
+| Peu commun | 1,1  | 0,1        | 4,0 %     | 7,6 %                | 10,0 %               | 20                    | 30, 60, 90, 120, 150    |
+| Rare       | 1,2  | 0,2        | 7,0 %     | 13,3 %               | 17,5 %               | 40                    | 40, 80, 120, 160, 200   |
+| Épique     | 1,3  | 0,2        | 7,1 %     | 13,4 %               | 17,7 %               | 70                    | 60, 120, 180, 240, 300  |
+| Légendaire | 1,6  | 0,5        | 16,1 %    | 30,5 %               | 40,2 %               | 100                   | 100, 200, 300, 400, 500 |
+| Mythique   | 2,2  | 0,7        | 22,5 %    | 42,7 %               | 56,2 %               | 500                   | 150, 300, 450, 600, 750 |
+
+Le bonus propre du héros, les recherches des héros et le Symbiosome s'y ajoutent, comme avant.
+
+Ambre d'un coffre : 2 (courant), 4 (rare), 8 (précieux), 15 (exceptionnel). Ambre des unités tuées :
+l'expérience de base du combat, divisée par 200 : 1 à 3 par combat au milieu de la saison.
+
+### On ne peut pas tout mettre à cinq étoiles
+
+Mesuré sur huit mondes : une saison donne 950 à 1 700 d'ambre, et il en faudrait 11 100 pour les quatorze
+héros. Les essences paient 27 à 34 étoiles sur 70. Au mieux, trois ou quatre petits héros finissent à cinq
+étoiles, ou un seul Légendaire presque. `human.test.ts` le vérifie.
+
+### Le tournoi
+
+- L'unité du héros est une part de l'armée du joueur : 1 050 millionièmes par dixième de pour cent de sa
+  force et 450 par niveau du Symbiosome (`armyPpmPerPowerTenth`, `armyPpmPerSymbiosomeLevel`). Avant,
+  c'était un nombre fixe : une petite armée arrivait à 25 % sans avoir combattu.
+- Elle vaut au plus 40 % de l'unité APEX, au lieu de 75 %.
+- Le Symbiosome ajoute 1 % d'attaque par niveau, au lieu de 2 %.
+
+### Les parties en cours (version 36, B-20)
+
+- Niveaux, étoiles, essences, ambre et places : inchangés. L'expérience part de zéro.
+- **La force prise à des héros dévorés devient des niveaux**, à l'ancien prix d'un niveau de cette rareté
+  (6, 8, 10, 12, 14 ou 18 dixièmes de pour cent), arrondie au-dessus. Ce qui dépasse le niveau 30
+  devient de l'ambre : 2 par dixième de pour cent.
+- Un héros déjà disparu ne revient pas.
+- **Le recalage baisse le bonus de tous les héros, ceux des parties en cours compris** : un Légendaire au
+  niveau 1 passe de 22 % à 1,6 %, un Légendaire au niveau 6 à trois étoiles de 47 % à 7,7 %. C'est la
+  suite de la décision 5 : avec l'ancienne force, tous les joueurs finissaient à 24,9 %.
+
+### Ce qui se mesure (C-17)
+
+`hero:starred`, `hero:devoured`, `experience:pve`, `experience:leviathan`, `experience:human`,
+`amber:earned`, `amber:spent`, en totaux par saison, sans le joueur. Les événements arrivés hors d'un
+ordre (une visite, un duel réglé) sont maintenant comptés aussi : sans cela, l'expérience du PvP ne se
+voyait pas.
+
+## La triche au ×10
+
+Deux joueurs complices pourraient se battre pour leurs héros. Ce qui les freine : les règles des duels
+(palier 6, cible d'au moins la moitié de sa puissance, trois attaques par jour et par cible, bouclier
+après une défaite, énergie), l'expérience comptée sur des unités vraiment tuées, le plafond de 30 % de sa
+propre force, l'équité, et la détection des comptes d'une même adresse (`cheat.ts`). Il reste possible de
+gagner ainsi environ un cinquième du chemin vers le niveau 30 en une saison, en y perdant des unités.
+Manger sans cesse un petit héros remonté au niveau 3 reste aussi possible : un niveau à chaque fois.
+
+## Choix de Claude, à confirmer par le propriétaire
+
+- « Retombe à 0 » : le dévoré repart du **niveau 1**, le plus bas du jeu.
+- Le tiers est arrondi vers le bas ; un repas qui ne donnerait aucun niveau est refusé, avec sa raison.
+- Un héros parti en sortie ne mange pas et n'est pas mangé.
+- Une défaite donne l'expérience des seules unités tuées.
+- Les essences d'un héros déjà à cinq étoiles s'accumulent sans servir. Avant, elles finissaient en
+  ambre. Les y ramener est possible, mais donnerait plus d'ambre à tous : à décider.
+- Le ×10 baisse contre un joueur bien plus faible ou bien plus fort.
+- Tous les chiffres des tableaux, et les +30 % par étoile.
+- Les briques d'une recherche passent de 580 à **590** : sans cela, la fin de saison avançait d'un jour
+  dans deux mondes sur huit (« Garde le jour 23 », ADR 0141).
+- Le Symbiosome à 1 % par niveau, et les deux réglages du tournoi.
+- Le mouvement d'un héros compte 175 % de sa force au lieu de 50 % (`movementPercent`), pour garder les
+  −85 % de trajet d'un Ichtyosaure au plus haut (ADR 0145).
+- **La mise en ligne en pleine saison** fait baisser l'attaque de chacun. La partie le montre dans ses
+  chiffres ; rien n'est repris de ce qui a été gagné.
+
+## Conséquences
+
+- Les bornes d'équilibre ne changent pas (ADR 0142). Les mesures sont au journal d'équilibrage,
+  « Les héros montent en combattant ».
+- Au début de la saison, un héros pèse peu (1 à 6 % avec son bonus propre) : son effet vient avec le jeu.
+- Aucun robot ne se bat contre de vrais joueurs : le grand combattant est un essai, avec des duels
+  fabriqués. La part du PvP sera à relire avec les vraies mesures.
+- L'écran des héros n'a ici que le nécessaire ; son dessin est un travail à part.

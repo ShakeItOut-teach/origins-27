@@ -224,14 +224,15 @@ apex.defense = floor(base × lignée.defensePercent / 100)
 (défense) (`tournamentLead`) :
 
 ```
-base         = force du héros × hero.perPowerTenth + niveau du Symbiosome × hero.perSymbiosomeLevel
+part         = force du héros × hero.armyPpmPerPowerTenth + niveau du Symbiosome × hero.armyPpmPerSymbiosomeLevel
+base         = floor(force de l'armée × part / 1 000 000)
 base         = au plus hero.maxApexPercent % de l'unité APEX, et ce que laissent les 25 % des héros
 hero.attack  = floor(base × rôle.attackPercent / 100)
 hero.defense = floor(base × rôle.defensePercent / 100)
 ```
 
-- **Choix de Claude :** la force vient de ce qui existe : celle du héros (niveau, étoiles, cellules
-  dévorées) et le Symbiosome qui l'accueille.
+- **Choix de Claude :** la force vient de ce qui existe : celle du héros (niveau, étoiles) et le Symbiosome qui
+  l'accueille, en part de l'armée du joueur (ADR 0173).
 - **Choix de Claude :** son rôle règle le partage, 60/40 pour un héros d'attaque, 40/60 en défense,
   moitié-moitié pour les autres.
 - **Les deux héros en place, jamais plus de 25 % de l'armée, sans l'APEX** (ADR 0145, ADR 0170) : bonus

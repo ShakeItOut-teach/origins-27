@@ -11,6 +11,9 @@ dépassent jamais 25 % de l'armée.
 Change deux règles du livre, sans en changer la portée : B-25 dans `docs/regles/backend.md` et F-13
 dans `docs/regles/interface.md` ne citent plus l'apprivoisement ni le compagnon, qui n'existent plus.
 
+Remplacé en partie par l'ADR 0173 (23/12/2026) : le Symbiosome ajoute 1 % d'attaque par niveau, et
+l'unité du héros au tournoi est une part de l'armée, au plus 40 % de l'unité APEX.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.
