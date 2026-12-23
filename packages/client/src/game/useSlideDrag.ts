@@ -46,7 +46,7 @@ interface Stoppable {
   readonly stopPropagation: () => void;
 }
 
-export interface Box {
+interface Box {
   readonly left: number;
   readonly top: number;
   readonly width: number;
