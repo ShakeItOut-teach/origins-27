@@ -3,18 +3,15 @@
  * Tenus par le jeu, sans texte libre. Une attaque contre un allié y paraît avant d'arriver, et
  * on peut lui envoyer des renforts. Le client ne fait que lire et afficher : le serveur fait foi.
  */
-import { escortTrip, partySize } from "@o27/core";
 import type { Battle, PlayerState } from "@o27/core";
-import type { Order, TextKey, TroopId } from "@o27/data";
+import type { Order, TextKey } from "@o27/data";
 import { useEffect, useState } from "react";
-import { escortBlocked } from "../game/blocked";
 import type { BattleNames } from "../game/battleReport";
 import type { Community, FeedAttack, Feeds } from "../game/community";
 import { formatAway, formatCount, formatDuration, translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import type { BattleReport } from "../game/reportText";
-import { GlyphClose } from "./GlyphClose";
-import { PartyRows, useParty } from "./PartyPicker";
+import { DefendSheet } from "./DefendSheet";
 
 /** Les fils sont relus toutes les trente secondes tant qu'ils sont à l'écran. */
 const REFRESH_MS = 30_000;
@@ -334,75 +331,6 @@ export function FeedsPanel({ state, lang, feeds, onRefresh, onOrder, onOpenBattl
           }}
         />
       )}
-    </div>
-  );
-}
-
-/** Choisir les cellules filles à envoyer défendre un allié. */
-function DefendSheet({
-  state,
-  lang,
-  attack,
-  onClose,
-  onSend,
-}: {
-  readonly state: PlayerState;
-  readonly lang: Lang;
-  readonly attack: FeedAttack;
-  readonly onClose: () => void;
-  readonly onSend: (party: Record<TroopId, number>) => void;
-}) {
-  const t = (key: TextKey): string => translate(lang, key);
-  const pick = useParty(state);
-  const { party } = pick;
-  const trip = escortTrip(state, attack.defenderSlot);
-  const blocked = escortBlocked(state, { trip, resolveAt: attack.resolveAt }, lang);
-
-  return (
-    <div className="veil veil-bottom" onClick={onClose}>
-      <div
-        className="sheet"
-        role="dialog"
-        aria-modal="true"
-        data-testid="defend-sheet"
-        onClick={(event) => {
-          event.stopPropagation();
-        }}
-      >
-        <div className="sheet-head sheet-head-plain">
-          <div>
-            <h2>{fill(t("feed.defendTitle"), { name: attack.defenderName })}</h2>
-          </div>
-          <GlyphClose label={t("action.close")} onClose={onClose} />
-        </div>
-        <p className="sheet-role">{t("feed.defendHint")}</p>
-        {trip !== null && (
-          <p className="sheet-building" data-testid="defend-trip">
-            {fill(t("feed.trip"), {
-              t: formatDuration(trip, lang),
-              c: formatDuration(Math.max(0, attack.resolveAt - state.now), lang),
-            })}
-          </p>
-        )}
-        {blocked === null ? (
-          <PartyRows {...pick} state={state} lang={lang} />
-        ) : (
-          <p className="sheet-building is-warning" data-testid="defend-blocked">
-            {blocked}
-          </p>
-        )}
-        <button
-          type="button"
-          className="button"
-          disabled={blocked !== null || partySize(party) === 0}
-          data-testid="defend-send"
-          onClick={() => {
-            onSend(party);
-          }}
-        >
-          {t("feed.send")}
-        </button>
-      </div>
     </div>
   );
 }

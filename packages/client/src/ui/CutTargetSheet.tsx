@@ -9,7 +9,7 @@ import type { Lang } from "../game/text";
 import { DepositSheet } from "./DepositSheet";
 import { PlaceSheet } from "./PlaceSheet";
 import { PreySheet } from "./PreySheet";
-import { RivalSheet } from "./RivalsView";
+import { RivalSheet } from "./RivalSheet";
 
 interface Props {
   readonly state: PlayerState;

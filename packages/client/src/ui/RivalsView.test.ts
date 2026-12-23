@@ -20,7 +20,8 @@ import { SheetLead } from "../game/sheetLead";
 import { guardText } from "../game/cutText";
 import { rivalFight } from "../game/targetForecast";
 import { MARK_SELECTORS } from "../game/tutorialMarks";
-import { RivalSheet, RivalsView } from "./RivalsView";
+import { RivalSheet } from "./RivalSheet";
+import { RivalsView } from "./RivalsView";
 import { SheetFrame } from "./SheetFrame";
 
 /**

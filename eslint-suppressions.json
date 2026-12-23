@@ -19,7 +19,7 @@
       "count": 1
     }
   },
-  "packages/client/src/ui/FeedsPanel.tsx": {
+  "packages/client/src/ui/DefendSheet.tsx": {
     "no-restricted-syntax": {
       "count": 2
     }
