@@ -134,7 +134,7 @@ export function TroopTray(props: Props) {
           )
         }
         onValue={(value, by) => {
-          onAsked({ count: value, by });
+          onAsked({ count: value, by: by === "undone" ? "slid" : by });
         }}
       >
         <TroopWorth {...{ state, lang, troop }} />

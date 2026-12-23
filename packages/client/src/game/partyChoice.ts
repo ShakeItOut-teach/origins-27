@@ -61,6 +61,9 @@ export function markOf(choice: Choice, troops: Party, best: Party | null): Short
   return same(partyFor(choice, troops), best) ? "just" : null;
 }
 
+export const undone = (kept: Choice, party: Party, troops: Party): Choice =>
+  same(partyFor(kept, troops), party) ? kept : { by: "slid", party };
+
 export interface Opening extends Choice {
   readonly recalled: boolean;
 }

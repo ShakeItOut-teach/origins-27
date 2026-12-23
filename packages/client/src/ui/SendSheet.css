@@ -45,12 +45,15 @@
   min-width: 0;
 }
 
+.send-who:first-child {
+  padding-bottom: var(--space-2);
+}
+
 .send-who h2 {
   margin-right: 88px;
-  overflow: hidden;
+  align-content: center;
   font: 600 var(--font-size-6)/1.35 var(--font-title);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .send-facts,
@@ -223,7 +226,9 @@
   }
 
   .send-who h2 {
-    line-height: 44px;
+    min-height: 44px;
+    font-size: var(--font-size-5);
+    line-height: 1.25;
   }
 
   .send-facts {

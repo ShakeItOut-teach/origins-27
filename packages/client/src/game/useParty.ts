@@ -3,7 +3,14 @@ import type { PlayerState } from "@o27/core";
 import type { TroopId } from "@o27/data";
 import { useState } from "react";
 import { noteGesture } from "./gestures";
-import { choiceGesture, markOf, openingChoice, partyFor, shortcutParty } from "./partyChoice";
+import {
+  choiceGesture,
+  markOf,
+  openingChoice,
+  partyFor,
+  shortcutParty,
+  undone,
+} from "./partyChoice";
 import type { Choice, ChosenBy, Shortcut } from "./partyChoice";
 import { afterSend, readPartyMemory, savePartyMemory } from "./partyMemory";
 import type { PartyTarget } from "./partyMemory";
@@ -19,7 +26,7 @@ export interface PartyPick {
   readonly best: Party | null;
   readonly mark: Shortcut | null;
   readonly choose: (by: Shortcut) => void;
-  readonly set: (troop: TroopId, count: number, by: ChosenBy) => void;
+  readonly set: (troop: TroopId, count: number, by: ChosenBy | "undone") => void;
   readonly sent: (accepted: boolean) => boolean;
 }
 
@@ -36,6 +43,7 @@ export function useParty(state: PlayerState, { memory, fight }: Against = {}): P
     return openingChoice(troops, last, best);
   });
   const [choice, setChoice] = useState<Choice>(opened);
+  const [kept, setKept] = useState<Choice>(opened);
   const party = partyFor(choice, troops);
   return {
     party,
@@ -43,10 +51,18 @@ export function useParty(state: PlayerState, { memory, fight }: Against = {}): P
     best,
     mark: markOf(choice, troops, best),
     choose: (by) => {
-      setChoice(shortcutParty(by, troops, best));
+      const next = shortcutParty(by, troops, best);
+      setChoice(next);
+      setKept(next);
     },
     set: (troop, count, by) => {
-      setChoice({ by, party: { ...party, [troop]: count } });
+      const next = { ...party, [troop]: count };
+      if (by === "undone") {
+        setChoice(undone(kept, next, troops));
+        return;
+      }
+      setChoice({ by, party: next });
+      if (by !== "slid") setKept({ by, party: next });
     },
     sent: (accepted) => {
       const untouched = choice === opened;

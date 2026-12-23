@@ -155,3 +155,25 @@ describe("ce que l'on compte au départ (C-17)", () => {
     expect(counted(act)).toEqual(gestures);
   });
 });
+
+describe("faire défiler la liste en posant le doigt sur un curseur", () => {
+  it("rend le groupe d'avant, son bouton marqué et son geste", () => {
+    const { now } = open();
+    now().choose("third");
+    now().set("hunter", 30, "slid");
+    now().set("hunter", 12, "undone");
+    expect(now().party).toEqual(thirdOf(ARMY));
+    expect(now().mark).toBe("third");
+    now().sent(true);
+    expect(pendingGestures(store)).toEqual({ partyThird: 1 });
+  });
+
+  it("après un vrai réglage au curseur, garde ce réglage", () => {
+    const { now } = open();
+    now().set("swift", 5, "slid");
+    now().set("hunter", 30, "slid");
+    now().set("hunter", 36, "undone");
+    expect(now().party).toEqual({ ...ARMY, swift: 5 });
+    expect(now().mark).toBeNull();
+  });
+});

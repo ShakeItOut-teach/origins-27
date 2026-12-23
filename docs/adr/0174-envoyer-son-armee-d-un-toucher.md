@@ -69,6 +69,9 @@ jamais un avantage que le moteur n'accorde pas.
 - **Entrée, dans un nombre, le garde et ferme le clavier** ; elle n'envoie pas. On règle souvent
   plusieurs lignes, et un envoi coûte de l'énergie. Au Centrosome, un seul nombre se tape, et Entrée
   fait naître (ADR 0163).
+- **Faire défiler la liste en posant le doigt sur un curseur ne change pas le nombre.** Le navigateur le
+  change dès que le doigt se pose ; quand il prend le geste pour défiler, le nombre d'avant revient, et
+  le bouton marqué avec lui (`undone`).
 - **« Comme la dernière fois. » disparaît**, le dessin ne l'écrit pas : les curseurs le montrent.
 - **Les mots « Juste assez » reviennent à l'écran**, contre l'ADR 0143, point 13, parce que le dessin
   validé les écrit : un bouton d'action porte un mot (G-14).

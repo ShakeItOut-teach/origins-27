@@ -25,6 +25,8 @@ interface Part {
   readonly onBlur?: () => void;
   readonly onKeyDown?: (event: unknown) => void;
   readonly onClick?: () => void;
+  readonly onPointerDown?: () => void;
+  readonly onPointerCancel?: () => void;
 }
 
 const heard: (readonly [number, string])[] = [];
@@ -201,5 +203,17 @@ describe("ses deux tailles, et ce qui prend sa place", () => {
     expect(refused).toMatch(
       /disabled=""[^>]*data-testid="slider-field"|data-testid="slider-field"[^>]*disabled=""/,
     );
+  });
+});
+
+describe("poser le doigt sur la piste pour faire défiler la page", () => {
+  it("le nombre d'avant revient quand le navigateur prend le geste pour lui", () => {
+    part("slider-range", { value: 24 }).onPointerDown?.();
+    part("slider-range", { value: 24 }).onChange?.({ target: { value: "9" } });
+    part("slider-range", { value: 9 }).onPointerCancel?.();
+    expect(heard).toEqual([
+      [9, "slid"],
+      [24, "undone"],
+    ]);
   });
 });

@@ -9,7 +9,7 @@ import type { Lang } from "../game/text";
 import { TroopIcon } from "./icons";
 import "./TroopSlider.css";
 
-export type SliderSource = "typed" | "slid" | "max";
+export type SliderSource = "typed" | "slid" | "max" | "undone";
 
 interface Props {
   readonly lang: Lang;
@@ -37,6 +37,7 @@ interface Draft {
 export function TroopSlider(props: Props) {
   const { lang, troop, size, value, min, max, label, instead, onValue } = props;
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [held, setHeld] = useState<number | null>(null);
   const name = translate(lang, `troop.${troop}.name`);
   const most = formatCount(max, lang);
   const typing = draft?.troop === troop && draft.value === value;
@@ -121,6 +122,12 @@ export function TroopSlider(props: Props) {
                 value > max ? said : fillText(translate(lang, "slider.voice"), { n: said, m: most })
               }
               data-testid="slider-range"
+              onPointerDown={() => {
+                setHeld(value);
+              }}
+              onPointerCancel={() => {
+                if (held !== null) onValue(held, "undone");
+              }}
               onKeyDown={(event) => {
                 if (event.key !== "Enter") return;
                 event.preventDefault();
