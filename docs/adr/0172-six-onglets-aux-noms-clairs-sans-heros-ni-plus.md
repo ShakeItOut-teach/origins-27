@@ -113,5 +113,7 @@ Il a vu la maquette, et sa réponse l'a changée. Il n'a pas validé mot pour mo
   de construction. Le stock s'ouvre au palier 4, la Vacuole se bâtit dès le palier 1.
 - Le filtre du Muséum a deux lignes de tri quand le joueur a au moins deux planches : ce sont des tris
   dans la page, pas des pages, et il ne change pas ici.
+- Les classements se changent sans remonter, leurs icônes restant à l'écran : en choisir un remonte
+  en haut de sa liste. Les pages de l'alliance, elles, rouvrent où on les avait laissées (ADR 0067).
 - Les ADR cités en tête gardent leur texte et le disent en une ligne : c'est l'histoire du jeu.
 - Aucun chiffre de jeu ne change, ni la table de déblocage, ni le serveur.

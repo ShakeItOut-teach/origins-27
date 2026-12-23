@@ -45,6 +45,7 @@ export function EdgeTabs<T extends string>(props: Props<T>) {
             data-page-tab={props.pages === true ? "" : undefined}
             onClick={() => {
               onPick(tab.id);
+              if (props.pages !== true) window.scrollTo(0, 0);
             }}
             {...bind(tab.name)}
           >
