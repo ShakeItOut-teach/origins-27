@@ -141,4 +141,10 @@ describe("le bandeau d'arrivée (ADR 0125)", () => {
     const top = player("golgi", maxLevelOf(golgi, "golgi"));
     expect(arrivalVerb(top, "golgi")).toBe("building.arrivalOpen");
   });
+
+  it("avant le palier du bouton Améliorer, le bandeau du Symbiosome dit seulement « Ouvrir »", () => {
+    const at = (tier: number) => ({ ...createPlayer(7, 0, 1000), tier });
+    expect(arrivalVerb(at(1), "symbiosome")).toBe("building.arrivalOpen");
+    expect(arrivalVerb(at(2), "symbiosome")).toBe("action.upgrade");
+  });
 });
