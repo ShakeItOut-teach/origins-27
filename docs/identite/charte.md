@@ -954,7 +954,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   (propriétaire, 21/12/2026 : « Oui validés », à la recommandation « A : le garder et écrire
   l'exception », ADR 0152, décision 11). À l'ouverture d'un coffre, les essences, leurs
   gains, le voile de la goutte et la jauge bougent ensemble, jusqu'à quinze pour dix
-  essences (ADR 0166 ; le film accepté par le propriétaire le 23/12/2026 en montrait cinq). — _Machine, à construire (propriétés animées) ; Gardien._
+  essences (ADR 0166 ; le propriétaire a vu les dix au repos le 23/12/2026, pas leur mouvement). — _Machine, à construire (propriétés animées) ; Gardien._
 - **G-55 — Toujours moins d'une seconde** pour un retour (la victoire seule va à 1,2 s), et il ne
   bloque jamais le geste suivant. Seule exception : la fête d'un héros débloqué, de 1,2 à 6 s selon sa
   rareté, qu'un toucher passe à tout moment, et des essences, posées en 2 s au plus, vibration comprise
