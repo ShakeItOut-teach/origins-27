@@ -237,6 +237,12 @@ niveaux 19 et 20 : aucun niveau ne dépasse la réserve. Le butin des rivaux mon
 1150, au lieu de 2420 et 1210. Avec les anciens 2420 et 1210, le grand pilleur sortait des eaux au jour
 22 dans un monde (graine 7), un jour trop tôt.
 
+**Ce que ce prix remplace.** Le 21/12/2026, le propriétaire avait répondu « D » (« Ne rien changer, et
+accepter qu'un monde sur huit finisse au jour 25 ») à une question qui proposait aussi des recherches à
+400 sucres et 550 briques (ADR 0145, « le monde 88 »). La question du 23/12, telle qu'elle est citée plus
+haut, ne rappelait pas cette réponse. Claude lit « aller fais donc » comme la remplaçant pour le prix de
+départ des recherches seulement. La borne d'un monde au plus au jour 25 reste.
+
 | Les huit mondes, graines 1 à 8         | Avant                          | Après                          |
 | -------------------------------------- | ------------------------------ | ------------------------------ |
 | Présent                                | 22, 23, 23, 23, 24, 25, 23, 25 | 23, 24, 24, 23, 23, 23, 23, 24 |

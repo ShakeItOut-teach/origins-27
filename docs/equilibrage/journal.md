@@ -4874,6 +4874,10 @@ recherches (corrélation 0,54). Le correctif du robot (T1-23) ne fait que dépla
 bord : avec ou sans lui, elle gagne 385 ou 387 chasses, et la graine 8 finit au jour 25. D'un réglage à
 l'autre, un monde lent reste lent (0,8) : ce n'est pas seulement du bruit.
 
+**Ce que ça remplace :** la réponse « D » du propriétaire, le 21/12 (« Ne rien changer »), pour le prix de
+départ des recherches seulement (ADR 0161, « Le prix des recherches »). L'essai voisin de ce jour-là, 400 et
+575, est plus haut dans ce journal.
+
 **Changement :** chaque recherche coûte au niveau 1 400 de sucre (300 avant) et 580 de briques (600
 avant), toujours ×1,5 par niveau ; `rivals.sugar.perDay` de 2420 à 2300, `rivals.bricks.perDay` de 1210
 à 1150 (2200 et 1100 avant les trois sorties).

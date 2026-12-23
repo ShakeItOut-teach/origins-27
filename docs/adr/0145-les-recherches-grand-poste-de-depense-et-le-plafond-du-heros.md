@@ -642,6 +642,8 @@ mesurer pour le pilleur.
 
 Sa réponse, mot pour mot : « D ».
 
+**Remplacé le 23/12/2026 pour le prix de départ des recherches : ADR 0161, « Le prix des recherches ».**
+
 **Ce qui est appliqué.** Aucun chiffre de jeu ne change. La borne du joueur présent dans les huit
 mondes (ADR 0141, « Garde le jour 23 », à un jour près) devient : **le jour 24 au plus tard dans
 sept mondes sur huit au moins ; un monde au plus peut finir au jour 25 ; jamais après le jour 25.** Le plancher (jour 22) ne change pas. Deux contrôles :
