@@ -22,8 +22,7 @@ export function screenBusy(root: Pick<ParentNode, "querySelector">): boolean {
   return panelOpen(root) || root.querySelector(WINDOW_SELECTOR) !== null;
 }
 
-const PANEL_SELECTOR =
-  '.veil, [role="dialog"], [role="alertdialog"], [role="menu"], [data-sheet-wait]';
+const PANEL_SELECTOR = `${SHEET}, [role="dialog"], [role="alertdialog"], [role="menu"], [data-sheet-wait]`;
 
 export function panelOpen(root: Pick<ParentNode, "querySelector">): boolean {
   return root.querySelector(PANEL_SELECTOR) !== null;
