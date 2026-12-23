@@ -1,7 +1,8 @@
 import type { PlayerState } from "@o27/core";
-import { cutMenuEntries, CUT_MENU_ICONS, CUT_MENU_LABELS } from "../game/cutMenu";
+import { cutMenuEntries, CUT_MENU_FOCUS, CUT_MENU_ICONS, CUT_MENU_LABELS } from "../game/cutMenu";
 import type { CutMenuEntry } from "../game/cutMenu";
 import type { CutView } from "../game/cutMemory";
+import { refocus } from "../game/refocus";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
@@ -39,7 +40,9 @@ export function CutMenu({ lang, state, view, anchor, onChoose, onClose }: Props)
         label: translate(lang, CUT_MENU_LABELS[entry]),
         content: <LineIcon name={CUT_MENU_ICONS[entry]} />,
         onClick: () => {
+          if (entry === "move") anchor.focus();
           onChoose(entry);
+          if (entry !== "move") refocus(CUT_MENU_FOCUS[entry], { preventScroll: true });
         },
       }))}
     />

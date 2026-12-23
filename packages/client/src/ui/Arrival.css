@@ -71,6 +71,18 @@
   }
 }
 
+@media (max-height: 719px) {
+  .arrival-scene.is-apex {
+    gap: var(--space-3);
+    padding-block: max(var(--space-4), env(safe-area-inset-top))
+      max(var(--space-4), env(safe-area-inset-bottom));
+  }
+
+  .arrival-apex {
+    max-width: max(8rem, calc((100dvh - 29rem) * 1.6));
+  }
+}
+
 .arrival-title {
   margin: 0;
   font-family: var(--font-title);
@@ -94,11 +106,23 @@
   text-align: left;
 }
 
-.arrival-tip {
+.arrival-pitch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.arrival-pitch-line {
   margin: 0;
   color: var(--text-soft);
   font-size: var(--font-size-3);
   line-height: 1.35;
+  text-wrap: balance;
+}
+
+.arrival-pitch-line:first-child {
+  color: var(--text);
+  font-size: var(--font-size-4);
 }
 
 /* La descente : un toucher la passe. Les eaux glissent d'un palier à l'autre. */

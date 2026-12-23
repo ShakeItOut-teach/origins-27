@@ -423,7 +423,7 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
 - **Le premier écran** d'une partie neuve est l'arrivée (ADR 0147), trois écrans d'un seul
   geste chacun. **L'objectif d'abord** : sur la terre ferme, un APEX gravé, « Sortir de l'eau,
   devenir l'APEX », le but en icônes et en chiffres (tous les organites au niveau 20, 27 jours)
-  avec son « ? », une ligne d'astuce et « Descendre jusqu'à vous ». **La descente** : l'eau passe
+  avec son « ? », l'accroche en trois paragraphes et « C'est parti » (ADR 0159). **La descente** : l'eau passe
   d'une zone à l'autre par paliers (G-29), la profondeur à chacun, jusqu'aux abysses ; un toucher
   la passe, et « réduire les animations » n'y entre jamais. **La naissance** : la bactérie gravée,
   le nuancier « Votre teinte » (six pastilles, un pigment proposé d'office, ADR 0075) et
@@ -683,7 +683,11 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-13 — Jamais un bouton éteint muet.** Un bouton éteint dit, juste dessous, ce qui manque et où
   le trouver (règle F-03). — _Gardien._
 - **G-14 — Toujours un verbe sur un bouton de texte**, qui dit ce qui va se passer (« Naître »,
-  « Ouvrir le coffre »). Jamais « OK », « Valider », « Cliquez ici ». — _Gardien._
+  « Ouvrir le coffre »). Jamais « OK », « Valider », « Cliquez ici ».
+  Seule exception : le bouton de la fiche de l'objectif, à l'arrivée (`arrival.descend`), qui dit
+  « C'est parti » (« Let's go » en anglais) sans dire qu'il lance la descente (propriétaire,
+  23/12/2026 : « Le bouton pour aller dans le jeu serait "c'est parti" », ADR 0159). —
+  _Gardien ; Machine pour le texte de cette exception (`packages/client/src/ui/Arrival.test.ts`)._
 
 ### Fonctionnement et clics
 
@@ -801,11 +805,16 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   règle de conception (« aucun hasard »), ni une promesse ou une décision de l'équipe (« pour les
   plus assidus », « nous lisons tout »), ni l'annonce de ce qui viendra (« plus tard, on les
   apprivoise ») : ce qui arrive dans le jeu s'écrit dans les notes de mise à jour (ADR 0100,
-  point 8). Une règle dont le joueur a besoin pour décider reste (« à égalité, la garde tient »). —
+  point 8). Une règle dont le joueur a besoin pour décider reste (« à égalité, la garde tient »).
+  Seule exception : l'accroche de la fiche de l'objectif, à l'arrivée (`arrival.pitch*`), écrite
+  par le propriétaire le 23/12/2026, qui dit que le jeu se joue à armes égales (ADR 0159). —
   _Machine (`packages/data/src/charte.test.ts` : le point d'exclamation, et une liste de mots des
   coulisses qui grandit avec chaque phrase retirée) ; Gardien (le reste)._
 - **G-33 — Jamais de capitales écrites dans un texte pour crier.** Les capitales des
-  étiquettes viennent du style, jamais du texte ; les titres n'en ont pas (ADR 0117). Seuls les sigles s'écrivent en capitales : ATP, ADN, APEX. —
+  étiquettes viennent du style, jamais du texte ; les titres n'en ont pas (ADR 0117). Seuls les sigles s'écrivent en capitales : ATP, ADN, APEX.
+  Seule exception : le mot « LE » (« THE » en anglais) de l'accroche de la fiche de l'objectif
+  (`arrival.pitchStrongest`), en gras et en capitales (propriétaire, 23/12/2026 : « Le en gras et
+  en majuscule c'est bien », ADR 0159). —
   _Machine (`packages/data/src/charte.test.ts`)._
 - **G-34 — Toujours les mots du jeu, jamais leurs doublons** (choix 7A). Un objet du jeu a un seul
   nom par mode (mots simples / science). Les mots de la dernière colonne ne paraissent jamais dans
@@ -829,6 +838,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   | une adresse      | courriel                                                              | courriel        | e-mail, mail                        |
 
   Les noms des organites passent toujours par `{o:…}` (Centrale / Mitochondrie, Réserve / Vacuole…).
+  Seule exception : l'accroche de la fiche de l'objectif, à l'arrivée (`arrival.pitch*`), garde les
+  mots du propriétaire, « joueurs » et « armée » (ADR 0159).
   — _Machine (ADR 0118) pour le nom des lignées : chaque mot qui commence comme le nom d'une
   lignée est ce nom, dans les textes du jeu (`charte.test.ts` de `data`) et sur la page de
   présentation (`theme/presentation.test.ts` du client) ; pour les mots interdits dans les

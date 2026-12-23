@@ -16,7 +16,6 @@ vi.mock("react", async (original) => ({
 }));
 vi.mock("../game/gestures", () => ({ noteGesture: vi.fn() }));
 
-/** « Descendre », touché sur l'écran de l'objectif quand l'horloge dit `leftAt`. */
 function descendAt(shownAt: number, leftAt: number): void {
   let now = shownAt;
   const dialog = Arrival({

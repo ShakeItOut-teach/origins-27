@@ -27,6 +27,14 @@ export function declared(css: string, selector: string, name: string): string | 
   return null;
 }
 
+export function layerNumber(tokens: string, value: string): number {
+  const token = /^var\((--[\w-]+)\)$/.exec(value)?.[1];
+  if (token === undefined) return Number(value);
+  const layer = declared(tokens, ":root", token);
+  if (layer === null) throw new Error(`${token} n'est pas déclaré dans :root`);
+  return Number(layer);
+}
+
 /**
  * Les valeurs d'une propriété qui en porte plusieurs (une forme abrégée comme `padding`, ou
  * `translate`), séparées par les blancs hors des parenthèses : `calc(1px + 2px) 0` en donne deux.
