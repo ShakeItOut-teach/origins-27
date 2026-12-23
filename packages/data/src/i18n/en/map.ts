@@ -11,8 +11,6 @@ export const enMap = {
   "state.returning": "Coming back",
   "state.restingFor": "Growing back · {t}",
   "state.noEnergy": "Not enough energy",
-  "state.oneAtATime": "One expedition at a time",
-  "state.oneAtATimeBack": "One expedition at a time: yours is back in {t}.",
   "state.overflow": "Store too full: part of the haul will be lost. Upgrade the Store.",
   "loss.title": "Haul lost",
   "loss.text": "The store was full. Upgrade the Store to keep it all.",

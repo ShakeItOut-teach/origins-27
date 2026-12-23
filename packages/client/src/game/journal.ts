@@ -9,6 +9,9 @@ import type { OrderErrorCode, PlayerState, Report } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { keptPer } from "./recheck";
 import type { Reading } from "./recheck";
+import { sortieBlocked } from "./sortieText";
+import { translate } from "./text";
+import type { Lang } from "./text";
 
 /** Les onglets du journal : tout, les combats, les récoltes. */
 export type JournalTab = "all" | "fights" | "harvests";
@@ -160,10 +163,21 @@ export function againChoiceKept(
   return keptAgain(report, state.now, reading, () => againChoice(state, report, canOrder));
 }
 
+export function againRefusal(
+  state: PlayerState,
+  report: Report,
+  refusal: TextKey,
+  lang: Lang,
+): string {
+  const out = refusal === "state.sortiesFull" || refusal === "state.sameTarget";
+  return (out ? sortieBlocked(state, report.who, lang) : null) ?? translate(lang, refusal);
+}
+
 const refusalOf = (error: OrderErrorCode): TextKey => REFUSALS[error] ?? "again.other";
 
 const REFUSALS: Partial<Record<OrderErrorCode, TextKey>> = {
-  busy: "state.oneSortie",
+  sortiesFull: "state.sortiesFull",
+  sameTarget: "state.sameTarget",
   moving: "state.moving",
   noEnergy: "state.noEnergy",
   noTroops: "again.noTroops",

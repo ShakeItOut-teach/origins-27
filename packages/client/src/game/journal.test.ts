@@ -5,6 +5,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { StoryNext } from "../ui/StoryNext";
+import { RIVALS, at, hunt, raid, sent, trip, troopPlayer } from "./sorties.fixture";
 import {
   againChoice,
   againChoiceKept,
@@ -281,5 +282,32 @@ describe("« Refaire », demandé moins souvent (QV-02 bis)", () => {
     expect(againReading(moved, true).key).not.toBe(againReading(crowded, true).key);
     // L’énergie qui remonte, elle, attend la seconde suivante.
     expect(againReading({ ...ready, energy: ready.energy + 1 }, true).key).toBe(key);
+  });
+});
+
+describe("« Refaire » quand des marches sont en cours (ADR 0161)", () => {
+  const story = (state: PlayerState, shown: Report): string =>
+    renderToStaticMarkup(
+      createElement(StoryNext, {
+        state,
+        lang: "fr",
+        report: shown,
+        onClose: () => undefined,
+        onOrder: () => true,
+      }),
+    );
+  const again = (index: number): Report =>
+    report("raid", { who: at(RIVALS, index), battle: battle(1, 2) });
+
+  it("une place libre : le bouton revient, même avec deux marches dehors", () => {
+    const state = sent(troopPlayer(), trip(0), hunt(0));
+    expect(story(state, again(0))).toContain('data-testid="journal-again"');
+  });
+
+  it("places pleines ou cible déjà visée : le refus dit quand, sans trou", () => {
+    const full = sent(troopPlayer(), trip(0), hunt(0), raid(0));
+    expect(story(full, again(1))).toMatch(/Vos 3 marches sont déjà en cours.* dans \d/);
+    expect(story(full, again(0))).toMatch(/vise déjà cette cible.* dans \d/);
+    expect(story(full, again(1))).not.toMatch(/\{[nt]\}/);
   });
 });

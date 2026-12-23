@@ -34,7 +34,7 @@ export function DepositSheet(props: {
 
   const blocked = depositBlocked(
     state,
-    { zone: deposit.zone, mine: mine !== null, left, energy: offer.energy },
+    { deposit: deposit.id, zone: deposit.zone, left, energy: offer.energy },
     lang,
   );
 

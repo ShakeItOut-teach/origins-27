@@ -1,12 +1,19 @@
 export const frSorties = {
-  "state.sortiesFull":
-    "Vos {n} sorties sont en cours : la prochaine rentre dans {t}. Vous pouvez aussi en rappeler une.",
-  "state.sameTarget": "Une de vos sorties vise déjà cette cible : elle rentre dans {t}.",
+  "state.sortiesFull": "Vos {n} marches sont déjà en cours\u00A0: la prochaine rentre dans {t}.",
+  "state.sameTarget": "Une de vos marches vise déjà cette cible\u00A0: elle rentre dans {t}.",
   "state.alreadyTaming":
-    "Un groupe est déjà parti apprivoiser un prédateur : attendez son retour, ou rappelez-le.",
+    "Un groupe est déjà parti apprivoiser un prédateur\u00A0: attendez son retour, ou rappelez-le.",
   "state.whichSortie":
-    "Plusieurs sorties sont possibles : ouvrez la fiche de celle que vous visez.",
-  "gesture.sortieOne": "Une sortie en cours",
-  "gesture.sortieTwo": "Deux sorties en cours",
-  "gesture.sortieThree": "Trois sorties en cours",
+    "Plusieurs marches sont possibles\u00A0: ouvrez la fiche de celle que vous visez.",
+  "state.allOut":
+    "Toutes vos cellules filles sont en route\u00A0: un premier groupe rentre dans {t}.",
+  "march.left.one": "Encore {n} marche possible en même temps.",
+  "march.left.other": "Encore {n} marches possibles en même temps.",
+  "hero.leads": "{h} mène déjà un autre groupe\u00A0: celui-ci part sans son bonus.",
+  "hero.away": "En route avec un groupe\u00A0: ailleurs, son bonus attend son retour, dans {t}.",
+  "gesture.legendMarches": "Mes marches\u00A0: légende du «\u00A0?\u00A0» ouverte",
+  "gesture.cutMarches": "Carte\u00A0: mes marches ouvertes",
+  "gesture.sortieOne": "Une marche en cours",
+  "gesture.sortieTwo": "Deux marches en cours",
+  "gesture.sortieThree": "Trois marches en cours",
 } as const;

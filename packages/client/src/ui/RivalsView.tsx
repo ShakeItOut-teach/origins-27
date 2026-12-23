@@ -170,7 +170,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
     target === null ? null : versusText(t, lang, state, target.shield, versusBlock(state, target));
   const blocked = raidBlocked(
     state,
-    { ally, humanBlock, mine: mine !== null, closedFor, energy: offer.energy },
+    { rival: rival.id, ally, humanBlock, closedFor, energy: offer.energy },
     lang,
   );
 

@@ -1,6 +1,7 @@
-import { orderNeeds, partySize } from "@o27/core";
+import { applyOrder, orderNeeds, partySize } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order, TroopId } from "@o27/data";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { MissingBuildings } from "./MissingBuildings";
 
@@ -30,13 +31,15 @@ interface Props {
 export function TameAction({ state, lang, tame, party, blocked, onOrder, onLeave }: Props) {
   const order = tame.order(party);
   const needs = orderNeeds(state, order.type);
+  const tried = applyOrder(state, order, state.now);
+  const busy = !tried.ok && tried.error === "alreadyTaming";
   return (
     <>
       <MissingBuildings lang={lang} missing={needs} onLeave={onLeave} />
       <button
         type="button"
         className="button button-quiet"
-        disabled={blocked !== null || partySize(party) === 0 || needs.length > 0}
+        disabled={blocked !== null || partySize(party) === 0 || needs.length > 0 || busy}
         data-testid="prey-tame"
         onClick={() => {
           onOrder(order);
@@ -44,6 +47,11 @@ export function TameAction({ state, lang, tame, party, blocked, onOrder, onLeave
       >
         {tame.label}
       </button>
+      {busy && (
+        <p className="sheet-building" data-testid="tame-status">
+          {translate(lang, "state.alreadyTaming")}
+        </p>
+      )}
       <p className="sheet-role">{tame.note}</p>
     </>
   );

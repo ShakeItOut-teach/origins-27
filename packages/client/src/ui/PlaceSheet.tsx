@@ -29,11 +29,7 @@ export function PlaceSheet({
   const restingFor = (state.placeReadyAt[place.id] ?? 0) - state.now;
   const room = capacity(state, offer.resource) - state.resources[offer.resource];
 
-  const blocked = placeBlocked(
-    state,
-    { mine: mine !== null, restingFor, energy: offer.energy },
-    lang,
-  );
+  const blocked = placeBlocked(state, { place: place.id, restingFor, energy: offer.energy }, lang);
 
   return (
     <SheetFrame

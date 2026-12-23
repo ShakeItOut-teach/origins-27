@@ -2,7 +2,7 @@ import { rivalName } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
 import type { Order, OrganelleId, TextKey } from "@o27/data";
 import { noteGesture } from "../game/gestures";
-import { againChoiceKept, foeOf, missingForce } from "../game/journal";
+import { againChoiceKept, againRefusal, foeOf, missingForce } from "../game/journal";
 import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon } from "./icons";
@@ -38,7 +38,7 @@ export function StoryNext({ state, lang, report, onClose, ...actions }: Props) {
     <div className="story-next">
       {again !== null && again.refusal !== null && (
         <p className="story-refusal" data-testid="journal-again-refusal">
-          {t(again.refusal)}
+          {againRefusal(state, report, again.refusal, lang)}
         </p>
       )}
       {again !== null && again.order !== null && onOrder !== undefined && (

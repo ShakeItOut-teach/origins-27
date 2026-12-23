@@ -9,8 +9,6 @@ export const frMap = {
   "state.returning": "Retour",
   "state.restingFor": "Se regarnit · {t}",
   "state.noEnergy": "Pas assez d’énergie",
-  "state.oneAtATime": "Une expédition à la fois",
-  "state.oneAtATimeBack": "Une expédition à la fois : la vôtre rentre dans {t}.",
   "state.overflow": "Réserve trop pleine : une partie du butin sera perdue. Améliorez la Réserve.",
   "loss.title": "Butin perdu",
   "loss.text": "La réserve était pleine. Améliorez la Réserve pour tout garder.",

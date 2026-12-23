@@ -24,7 +24,6 @@ export const frTroops = {
   "state.nurseryFull": "Pouponnière pleine",
   "state.noTroops": "Faites d’abord naître des cellules filles.",
   "state.fighting": "Au combat",
-  "state.oneHunt": "Une chasse à la fois",
   "hunt.won": "Chasse gagnée",
   "hunt.lost": "Chasse perdue",
   "hunt.losses": "Cellules perdues",

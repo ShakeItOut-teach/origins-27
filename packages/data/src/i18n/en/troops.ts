@@ -26,7 +26,6 @@ export const enTroops = {
   "state.nurseryFull": "Nursery full",
   "state.noTroops": "Grow some daughter cells first.",
   "state.fighting": "Fighting",
-  "state.oneHunt": "One hunt at a time",
   "hunt.won": "Hunt won",
   "hunt.lost": "Hunt lost",
   "hunt.losses": "Cells lost",

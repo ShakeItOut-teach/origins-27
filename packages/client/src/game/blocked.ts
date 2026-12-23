@@ -4,30 +4,20 @@
  * première raison qui tient est la seule dite. Pendant un trajet, c'est toujours celle-là, comme
  * pour le moteur (`waitsForMove`).
  */
-import {
-  humanTarget,
-  isAlly,
-  partyOf,
-  partySize,
-  versusBlock,
-  waitsForMove,
-  firstSortie,
-  groupsOut,
-  sortieTarget,
-} from "@o27/core";
+import { humanTarget, isAlly, partyOf, versusBlock, waitsForMove } from "@o27/core";
 import type { PlayerState, Rival } from "@o27/core";
 import type { OrderType, TroopId } from "@o27/data";
+import { cellsBlocked, sortieBlocked } from "./sortieText";
 import { formatAway, formatDuration, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Ce que la fiche d'un rival sait de lui, en plus de la partie du joueur. */
 export interface RaidSituation {
+  readonly rival: string;
   /** Le rival est un allié : on ne l'attaque pas. */
   readonly ally: boolean;
   /** Le garde-fou qui arrête l'attaque contre une espèce humaine, déjà dit en clair. */
   readonly humanBlock: string | null;
-  /** Le groupe en route est parti vers ce rival-ci. */
-  readonly mine: boolean;
   /** Temps pendant lequel le rival reste sur ses gardes. */
   readonly closedFor: number;
   /** Énergie que demande l'attaque. */
@@ -39,13 +29,13 @@ export function raidBlocked(state: PlayerState, raid: RaidSituation, lang: Lang)
   if (waitsForMove(state, "sendRaid")) return translate(lang, "state.moving");
   if (raid.ally) return translate(lang, "state.ally");
   if (raid.humanBlock !== null) return raid.humanBlock;
-  if ((!raid.mine && firstSortie(state, "raid") !== null) || firstSortie(state, "hunt") !== null) {
-    return translate(lang, "state.oneSortie");
-  }
+  const out = sortieBlocked(state, raid.rival, lang);
+  if (out !== null) return out;
   if (raid.closedFor > 0) {
     return translate(lang, "state.rivalClosedFor").replace("{t}", formatAway(raid.closedFor, lang));
   }
-  if (partySize(state.troops) === 0) return translate(lang, "state.noTroops");
+  const cells = cellsBlocked(state, lang);
+  if (cells !== null) return cells;
   if (state.energy < raid.energy) return translate(lang, "state.noEnergy");
   return null;
 }
@@ -65,31 +55,19 @@ export function outOfReach(state: PlayerState, rival: Rival): boolean {
 
 /** Une sortie vers un lieu : le lieu d'une goutte, ou un gisement de l'océan. */
 export interface TripSituation {
-  /** L'expédition en route est partie vers ce lieu-ci. */
-  readonly mine: boolean;
   /** Énergie que demande la sortie. */
   readonly energy: number;
-}
-
-/**
- * Une autre expédition est en route : on dit quand elle rentre, pour que le joueur sache quand
- * revenir (un refus dit le chemin).
- */
-function oneAtATime(trip: { readonly returnsAt: number }, now: number, lang: Lang): string {
-  const left = trip.returnsAt - now;
-  if (left <= 0) return translate(lang, "state.oneAtATime");
-  return translate(lang, "state.oneAtATimeBack").replace("{t}", formatDuration(left, lang));
 }
 
 /** Envoyer une expédition vers un lieu de la goutte. */
 export function placeBlocked(
   state: PlayerState,
-  trip: TripSituation & { readonly restingFor: number },
+  trip: TripSituation & { readonly place: string; readonly restingFor: number },
   lang: Lang,
 ): string | null {
   if (waitsForMove(state, "sendExpedition")) return translate(lang, "state.moving");
-  const out = firstSortie(state, "expedition");
-  if (out !== null && !trip.mine) return oneAtATime(out, state.now, lang);
+  const out = sortieBlocked(state, trip.place, lang);
+  if (out !== null) return out;
   if (trip.restingFor > 0) {
     return translate(lang, "state.restingFor").replace(
       "{t}",
@@ -103,13 +81,13 @@ export function placeBlocked(
 /** Récolter un gisement de l'océan. */
 export function depositBlocked(
   state: PlayerState,
-  trip: TripSituation & { readonly zone: number; readonly left: number },
+  trip: TripSituation & { readonly deposit: string; readonly zone: number; readonly left: number },
   lang: Lang,
 ): string | null {
   if (waitsForMove(state, "gather")) return translate(lang, "state.moving");
   if (trip.zone > state.zone) return translate(lang, "state.zoneClosed");
-  const out = firstSortie(state, "expedition");
-  if (out !== null && !trip.mine) return oneAtATime(out, state.now, lang);
+  const out = sortieBlocked(state, trip.deposit, lang);
+  if (out !== null) return out;
   if (trip.left <= 0) return translate(lang, "state.depleted");
   if (state.energy < trip.energy) return translate(lang, "state.noEnergy");
   return null;
@@ -129,14 +107,14 @@ export interface HuntSituation {
 export function preyBlocked(state: PlayerState, hunt: HuntSituation, lang: Lang): string | null {
   if (waitsForMove(state, hunt.order(partyOf()).type)) return translate(lang, "state.moving");
   if (hunt.closed !== undefined && hunt.closed !== null) return hunt.closed;
-  if (groupsOut(state).some((sortie) => sortieTarget(sortie) !== hunt.target.id)) {
-    return translate(lang, "state.oneHunt");
-  }
+  const out = sortieBlocked(state, hunt.target.id, lang);
+  if (out !== null) return out;
   const restingFor = (state.placeReadyAt[hunt.target.id] ?? 0) - state.now;
   if (restingFor > 0) {
     return translate(lang, "state.restingFor").replace("{t}", formatDuration(restingFor, lang));
   }
-  if (partySize(state.troops) === 0) return translate(lang, "state.noTroops");
+  const cells = cellsBlocked(state, lang);
+  if (cells !== null) return cells;
   if (state.energy < hunt.offer.energy) return translate(lang, "state.noEnergy");
   return null;
 }

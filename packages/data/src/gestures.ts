@@ -211,6 +211,7 @@ export const GESTURES = [
   "forecastAdd",
   "forecastSpy",
   "cutPickCell",
+  "cutMarches",
   // G-60 partout : la légende du « ? » ouverte, écran par écran.
   "legendCell",
   "legendSheet",
@@ -226,6 +227,7 @@ export const GESTURES = [
   "legendStory",
   "legendMap",
   "legendForecast",
+  "legendMarches",
   "eventSheet",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
