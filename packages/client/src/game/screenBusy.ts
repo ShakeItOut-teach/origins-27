@@ -11,9 +11,8 @@ import { useEffect, useState } from "react";
 /** Ce qui, à l'écran, est une fenêtre, une fiche ou un bandeau à lire. */
 export const WINDOW_SELECTOR = ".veil, .loss, [data-tuto-know]";
 
-/** Vrai si une fenêtre, une fiche ou un bandeau est ouvert sous `root`. */
 export function screenBusy(root: Pick<ParentNode, "querySelector">): boolean {
-  return root.querySelector(WINDOW_SELECTOR) !== null;
+  return root.querySelector(`${WINDOW_SELECTOR}, [role="menu"]`) !== null;
 }
 
 /**

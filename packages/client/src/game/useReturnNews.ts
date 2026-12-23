@@ -140,9 +140,10 @@ export function useReturnNews(store: GameStore, state: PlayerState): ReturnNews 
   };
 }
 
-/** Une fiche, une fenêtre ou un voile est ouvert, d'où qu'il vienne. */
 function screenBusy(): boolean {
-  return document.querySelector('.veil, [role="dialog"], [role="alertdialog"]') !== null;
+  return (
+    document.querySelector('.veil, [role="dialog"], [role="alertdialog"], [role="menu"]') !== null
+  );
 }
 
 /**
