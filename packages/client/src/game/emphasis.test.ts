@@ -11,6 +11,16 @@ describe("le mot appuyé d'un texte, entre deux astérisques", () => {
     ]);
   });
 
+  it("coupe le texte autour de deux mots appuyés", () => {
+    expect(emphasisParts("un *a* et *b* fin")).toEqual([
+      { text: "un ", strong: false },
+      { text: "a", strong: true },
+      { text: " et ", strong: false },
+      { text: "b", strong: true },
+      { text: " fin", strong: false },
+    ]);
+  });
+
   it("un texte sans astérisque reste entier", () => {
     expect(emphasisParts("Un jeu où seul le talent compte.")).toEqual([
       { text: "Un jeu où seul le talent compte.", strong: false },
