@@ -244,7 +244,10 @@ describe("ni la chasse, ni la récolte, ni la défense ne changent", () => {
       if (!hunting.ok || hunting.state.hunt === null) throw new Error("chasse attendue");
       const home = advance(hunting.state, hunting.state.hunt.returnsAt);
       const back = home.events.find((event) => event.type === "huntReturned");
-      return { back, proteins: home.state.resources.proteins };
+      if (back?.type !== "huntReturned") throw new Error("retour attendu");
+      const { battle, ...gained } = back;
+      expect(battle?.defender.total).toBe(hunting.state.hunt.power);
+      return { back: gained, proteins: home.state.resources.proteins };
     });
     expect(gains[0]?.back).toMatchObject({ won: true });
     expect(gains[0]?.proteins).toBeGreaterThan(0);

@@ -50,6 +50,7 @@ lieu écrit deux fois. Son message, mot pour mot :
    avec les nombres déjà calculés. Aucune règle, aucun chiffre d'équilibrage ne change, et la forme de
    la sauvegarde non plus : `Report.battle` acceptait déjà ces sortes de rapports. Une chasse n'a pas
    un seul pour-cent de pertes, donc elle n'en affiche pas.
+   Les empreintes figées de `births.test.ts` le prouvent : sans ce combat, elles sont celles d'avant.
 9. **Un rapport d'avant s'ouvre aussi**, même sans détail : l'issue, le bilan, vos pertes, et l'aveu que
    le détail n'a pas été gardé.
 10. **Les gestes** : `storyRead` compte un rapport ouvert, `storyDetail` l'explication dépliée.
