@@ -137,6 +137,13 @@
   color: var(--on-light);
 }
 
+.slide-tile .on-slot {
+  top: auto;
+  right: auto;
+  bottom: calc(-1 * var(--space-1));
+  left: calc(-1 * var(--space-1));
+}
+
 .slide-tile-name {
   max-width: 100%;
   overflow: hidden;

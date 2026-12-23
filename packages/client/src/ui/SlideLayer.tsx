@@ -1,10 +1,12 @@
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
-import type { SlotLook } from "../game/cellSlots";
+import { organelleWaiting } from "../game/buildingHomes";
+import type { RingSlot } from "../game/cellSlots";
 import { SPOTS, arrowSpot, edgeAt, joinsAt, placedSpots, slideTouch } from "../game/slideLayout";
 import type { Movable, Spot } from "../game/slideLayout";
 import type { SlideLook } from "../game/slideLook";
 import { buildProgress } from "../game/slideSteps";
+import type { Rubric, Waiting } from "../game/tabs";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import type { Drag, DragHandlers } from "../game/useSlideDrag";
@@ -15,7 +17,7 @@ export interface SlideLayerProps {
   readonly state: PlayerState;
   readonly lang: Lang;
   /** Les organites du tour de la lame (le Noyau reste au cœur de la cellule). */
-  readonly slots: readonly (SlotLook & { readonly id: Movable })[];
+  readonly slots: readonly RingSlot[];
   readonly layout: Readonly<Record<Movable, number>>;
   /** Les cases dont la file attend (game/slideLayout.ts, `queuedSpots`), calculées par la lame. */
   readonly queued: readonly Spot[];
@@ -30,6 +32,7 @@ export interface SlideLayerProps {
   readonly lifting: () => boolean;
   /** L'organite visé par le prochain pas, calculé une fois par la Cellule (F-16), ou `null`. */
   readonly aimed: OrganelleId | null;
+  readonly waiting?: Partial<Record<Rubric, Waiting>> | undefined;
   /** L'organite touché mène à sa page, ou ouvre sa fiche. */
   readonly onPick: (id: OrganelleId) => void;
   /** Les couleurs se règlent : choisit un organite, ou le lâche. */
@@ -64,6 +67,7 @@ export function SlideLayer(props: SlideLayerProps) {
         wash={look.wash[slot.id]}
         timers={timers}
         aimed={props.aimed === slot.id}
+        waiting={organelleWaiting(slot.id, props.waiting)}
         // Chacun flotte à son rythme : un pas d'un tiers de souffle d'un organite au suivant.
         pace={(rank * 0.37) % 1}
         picked={choosing && picked === slot.id}

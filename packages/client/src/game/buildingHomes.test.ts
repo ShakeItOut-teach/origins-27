@@ -8,6 +8,7 @@ import {
   arrivalVerb,
   buildingPage,
   followArrival,
+  organelleWaiting,
   touchBuilding,
 } from "./buildingHomes";
 import type { Arrival } from "./buildingHomes";
@@ -123,6 +124,28 @@ describe("toucher un bâtiment mène à sa page (ADR 0125)", () => {
     expect(went).toEqual([]);
     expect(opened).toEqual(["mitochondrion", "wall"]);
     expect(pendingGestures(shelf)).toEqual({});
+  });
+});
+
+describe("la pastille d'un organite (ADR 0172)", () => {
+  const chests = { count: 3, tone: "reward" } as const;
+  const stock = { count: 1, tone: "alert" } as const;
+  const defense = { count: 1, tone: "alert" } as const;
+
+  it("le Symbiosome porte celle des coffres, la Vacuole celle du stock", () => {
+    expect(organelleWaiting("symbiosome", { chests, stock })).toBe(chests);
+    expect(organelleWaiting("vacuole", { chests, stock })).toBe(stock);
+  });
+
+  it("plus de coffre, plus de pastille", () => {
+    expect(organelleWaiting("symbiosome", { stock })).toBeUndefined();
+    expect(organelleWaiting("symbiosome")).toBeUndefined();
+  });
+
+  it("un organite dont la page a son bouton dans un onglet n'en porte pas", () => {
+    for (const id of ORGANELLE_IDS.filter((one) => one !== "symbiosome" && one !== "vacuole")) {
+      expect(organelleWaiting(id, { chests, stock, defense, genes: chests }), id).toBeUndefined();
+    }
   });
 });
 

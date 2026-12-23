@@ -75,6 +75,7 @@ function layer(
   state: PlayerState,
   picked: Movable | null = null,
   saved: Readonly<Partial<Record<Movable, number>>> = {},
+  waiting?: Parameters<typeof SlideLayer>[0]["waiting"],
 ): string {
   const slots = cellSlots(state).filter(
     (slot): slot is SlotLook & { readonly id: Movable } => slot.id !== "nucleus",
@@ -101,6 +102,7 @@ function layer(
       onChoose: noop,
       onMove: noop,
       aimed: nextStep(state)?.id ?? null,
+      waiting,
     }),
   );
 }
@@ -115,16 +117,40 @@ afterEach(() => {
 /** Le premier palier où les organites se montrent. */
 const SLOTS_TIER = elementTier("buildSlots");
 
+describe("la pastille d'un organite sur la lame (ADR 0172)", () => {
+  const badge = (id: string) => `data-testid="slot-badge-${id}"`;
+
+  it("un coffre attend : le Symbiosome porte le point d'une récompense, dit à voix haute", () => {
+    const html = layer(player(0), null, {}, { chests: { count: 3, tone: "reward" } });
+    expect(html).toContain(badge("symbiosome"));
+    expect(html).toMatch(/aria-label="Symbiosome, niveau 1, 3 à prendre"/);
+  });
+
+  it("plus de coffre : ni point, ni mot", () => {
+    const html = layer(player(0));
+    expect(html).not.toContain("slot-badge-");
+    expect(html).toMatch(/aria-label="Symbiosome, niveau 1"/);
+  });
+
+  it("la Vacuole dit ce qui est nouveau dans le stock ; la défense se lit dans Récits", () => {
+    const html = layer(
+      player(8),
+      null,
+      {},
+      { stock: { count: 2, tone: "alert" }, defense: { count: 1, tone: "alert" } },
+    );
+    expect(html).toContain(badge("vacuole"));
+    expect(html).not.toContain(badge("wall"));
+  });
+});
+
 describe("la lame de la cellule (ADR 0134)", () => {
-  it("dès le premier toucher, la lame et la cellule au milieu ; les organites attendent leur palier (ADR 0151)", () => {
+  it("dès le premier toucher, la lame et la cellule au milieu (ADR 0151)", () => {
     const tier = SLOTS_TIER - 1;
     const state = player(tier);
     const markup = stage(state);
     expect(markup).toMatch(/data-testid="slide"[\s\S]*data-testid="the-cell"/);
     expect(markup).toContain(speciesOf(state).name);
-    // Les organites, chargés à la demande, ne sont pas même attendus avant leur palier.
-    expect(markup).not.toContain('data-testid="slot-');
-    expect(markup).not.toContain('role="status"');
   });
 
   it("une eau sombre, la même dans chaque zone ; par-dessus, le fond choisi (réponse du propriétaire)", () => {

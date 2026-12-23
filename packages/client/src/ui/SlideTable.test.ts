@@ -77,6 +77,16 @@ const read = (name: string): string =>
 const tile = (markup: string, id: string): string =>
   new RegExp(`<button[^>]*data-testid="table-${id}"[\\s\\S]*?</button>`).exec(markup)?.[0] ?? "";
 
+describe("la pastille d'un organite dans le tableau (ADR 0172)", () => {
+  it("un coffre attend : la case du Symbiosome le montre et le dit ; sinon rien", () => {
+    const waiting = { chests: { count: 2, tone: "reward" } } as const;
+    const html = renderToStaticMarkup(createElement(SlideTable, { ...props(player()), waiting }));
+    expect(html).toContain('data-testid="table-badge-symbiosome"');
+    expect(html).toMatch(/aria-label="Symbiosome[^"]*2 à prendre"/);
+    expect(grid(player())).not.toContain("table-badge-");
+  });
+});
+
 describe("le tableau en grille d'icônes (ADR 0150)", () => {
   it("une case par organite ouvert, ni plus ni moins ; plus de lignes de sommaire", () => {
     const state = player();

@@ -526,6 +526,7 @@ export function App({
           shown={onSlide(here)}
           onPick={arrived.touch}
           onOpen={openOrganelle}
+          waiting={rubricWaiting}
           onUnqueue={() => store.send({ type: "unqueue" })}
         >
           <section

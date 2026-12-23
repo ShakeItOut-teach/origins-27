@@ -2,6 +2,7 @@ import type { PlayerState } from "@o27/core";
 import type { OrganelleId, TextKey } from "@o27/data";
 import { useMemo } from "react";
 import type { ReactNode } from "react";
+import type { Rubric, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
@@ -37,6 +38,7 @@ interface Props {
   /** Ouvre la fiche d'un organite. */
   readonly onOpen: (id: OrganelleId) => void;
   readonly onUnqueue: () => void;
+  readonly waiting?: Partial<Record<Rubric, Waiting>> | undefined;
   /** La cellule vivante. */
   readonly children: ReactNode;
 }
@@ -62,7 +64,8 @@ function Caption({ text, scale }: { readonly text: string; readonly scale: strin
  * vues : la cacher ne l'arrête pas, elle ne se recharge pas. La page tient dans l'écran et ne défile
  * jamais : la lame y prend la place qui reste (ADR 0149).
  */
-export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, children }: Props) {
+export function CellStage(props: Props) {
+  const { state, lang, shown, onPick, onOpen, onUnqueue, waiting, children } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const [view, setView] = useCellView();
   const [look, saveLook] = useSlideLook();
@@ -118,6 +121,7 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
               shown={parts.slide}
               onPick={onPick}
               aimed={step?.id ?? null}
+              waiting={waiting}
               look={look}
               onLook={saveLook}
               panel={panel}
@@ -155,6 +159,7 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
                     trigger={menuTrigger(openMenu, menu !== null)}
                     Glyph={OrganelleGlyph}
                     ready={ready}
+                    waiting={waiting}
                   />
                 )}
                 {/* La légende et son « ? », sur une seule ligne ; l'échelle quitte la cellule pour la

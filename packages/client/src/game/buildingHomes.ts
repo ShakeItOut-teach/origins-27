@@ -2,8 +2,8 @@ import { maxLevelOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId, TextKey } from "@o27/data";
 import { noteGesture } from "./gestures";
-import { settlePlace } from "./tabs";
-import type { Place, Rubric, Tab, TabsContext } from "./tabs";
+import { isInner, settlePlace } from "./tabs";
+import type { Place, Rubric, Tab, TabsContext, Waiting } from "./tabs";
 import { isVisible } from "./unlock";
 
 /** Une page : un onglet, et la rubrique visée. */
@@ -49,6 +49,14 @@ export function buildingPage(
     if (shown.tab === tab && shown.rubric === rubric) return { tab, rubric };
   }
   return null;
+}
+
+export function organelleWaiting(
+  id: OrganelleId,
+  waiting: Partial<Record<Rubric, Waiting>> = {},
+): Waiting | undefined {
+  const inner = HOMES[id].find(([, rubric]) => isInner(rubric));
+  return inner === undefined ? undefined : waiting[inner[1]];
 }
 
 /** Une arrivée : le bâtiment touché, et la page où il a mené. */
