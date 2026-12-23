@@ -70,7 +70,7 @@ async function open(port = 9333) {
     child.kill();
     await sleep(800);
     try {
-      fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+      fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     } catch (error) {
       console.warn(`Dossier du navigateur non effacé : ${profile} (${String(error.code)})`);
     }
