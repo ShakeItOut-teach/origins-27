@@ -417,7 +417,7 @@
       "packages/client/src/game/storyText.ts": 28,
       "packages/client/src/game/tabs.test.ts": 23,
       "packages/client/src/game/tabs.ts": 128,
-      "packages/client/src/game/tabsMet.ts": 24,
+      "packages/client/src/game/tabsMet.ts": 19,
       "packages/client/src/game/targetForecast.test.ts": 15,
       "packages/client/src/game/targetForecast.ts": 51,
       "packages/client/src/game/text.test.ts": 3,

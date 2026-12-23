@@ -12,7 +12,7 @@ import { deviceShelf } from "./autoHarvestNotice";
 import { noteGesture } from "./gestures";
 import { nearestPigment, takePigment } from "./pigment";
 import type { GameStore } from "./store";
-import { meet, newTab, readTabsMet, saveTabsMet, shownTabs } from "./tabsMet";
+import { meet, newTab, readTabsMet, readTabsTold, saveTabsMet, shownTabs } from "./tabsMet";
 import { HOMES, barTab } from "./tabs";
 import type { Place, Rubric, Tab } from "./tabs";
 import { tutorialOf } from "./tutorial";
@@ -57,6 +57,7 @@ export interface ArrivalView {
 
 interface TabsAsk {
   readonly need?: readonly Tab[];
+  readonly told?: readonly Tab[];
   readonly covered?: boolean;
 }
 
@@ -64,12 +65,12 @@ export function arrivalTabs(
   open: readonly Tab[],
   met: readonly Tab[] | null,
   state: Pick<PlayerState, "heroes">,
-  { need = [], covered = false }: TabsAsk = {},
+  { need = [], told = [], covered = false }: TabsAsk = {},
 ): { readonly bar: readonly Tab[]; readonly fresh: Tab | null } {
   if (met === null) return { bar: open, fresh: null };
   const hold = !arrivalChestOpened(state);
   return {
-    bar: shownTabs(open, met, hold, need),
+    bar: shownTabs(open, met, hold, need, told),
     fresh: covered ? null : newTab(open, met, hold),
   };
 }
@@ -111,6 +112,10 @@ export function useArrival(input: ArrivalInput): ArrivalView {
     for (const gesture of step.gestures) noteGesture(gesture);
   }, [state]);
 
+  const { fresh } = arrivalTabs(open, met, state, { covered });
+  const [told, setTold] = useState(() => ({ at: fresh, tabs: readTabsTold(deviceShelf()) }));
+  if (told.at !== fresh) setTold({ at: fresh, tabs: readTabsTold(deviceShelf()) });
+
   // Les coffres d'arrivée d'abord : les autres onglets se montrent une fois le premier ouvert.
   const suggested = nearestPigment(input.hue);
   return {
@@ -119,8 +124,9 @@ export function useArrival(input: ArrivalInput): ArrivalView {
     bar: (running) =>
       arrivalTabs(open, met, state, {
         need: running === null ? [] : tutorialTabs(tutorialOf(running.id).steps),
+        told: told.tabs,
       }).bar,
-    fresh: arrivalTabs(open, met, state, { covered }).fresh,
+    fresh,
     screen: {
       suggested,
       onBorn: (pigment) => {

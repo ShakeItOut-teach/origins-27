@@ -46,19 +46,15 @@ export function newTab(open: readonly Tab[], met: readonly Tab[], hold = false):
   return order.find((tab) => open.includes(tab) && !met.includes(tab)) ?? null;
 }
 
-/**
- * Les onglets montrés, dans l'ordre de la barre : ceux déjà visités, le seul nouveau, et ceux où
- * mène le tuto en cours (`need`). Tant que les coffres d'arrivée sont fermés, les Héros restent
- * toujours là, même si l'arrivée n'a pas pu se montrer et que la cellule a été vue d'abord.
- */
 export function shownTabs(
   open: readonly Tab[],
   met: readonly Tab[],
   hold = false,
   need: readonly Tab[] = [],
+  told: readonly Tab[] = [],
 ): Tab[] {
-  const fresh = newTab(open, met, hold);
-  return open.filter((tab) => met.includes(tab) || tab === fresh || need.includes(tab));
+  const kept = [...met, ...need, ...told, newTab(open, met, hold)];
+  return open.filter((tab) => kept.includes(tab));
 }
 
 /** L'onglet visité rejoint ceux qu'on a vus ; déjà vu, rien ne change. */
@@ -73,16 +69,16 @@ export const TABS_TOLD_KEY = "o27.onglets-annonces.v1";
 const LOOK_MS = 250;
 const TOLD_MS = 1000;
 
-function readTold(shelf: Shelf | null): Tab[] {
+export function readTabsTold(shelf: Shelf | null): Tab[] {
   return readTabs(shelf, TABS_TOLD_KEY) ?? [];
 }
 
 export function tabTold(shelf: Shelf | null, tab: Tab): boolean {
-  return readTold(shelf).includes(tab);
+  return readTabsTold(shelf).includes(tab);
 }
 
 export function tellTab(shelf: Shelf | null, tab: Tab): void {
-  writeJson(shelf, TABS_TOLD_KEY, meet(readTold(shelf), tab));
+  writeJson(shelf, TABS_TOLD_KEY, meet(readTabsTold(shelf), tab));
 }
 
 export function runTabNew(

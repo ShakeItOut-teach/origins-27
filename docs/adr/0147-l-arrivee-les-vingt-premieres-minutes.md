@@ -85,7 +85,8 @@ Le reste est la lecture de Claude, la durée comprise :
 
 - **Chaque onglet s'annonce une seule fois**, 6 secondes (la durée d'une image d'un récit, lue dans
   le jeton `--dur-story`), puis l'annonce s'en va d'elle-même ; tout de suite si l'on ouvre
-  l'onglet. L'onglet reste dans la barre, et l'ordre où les onglets paraissent ne change pas.
+  l'onglet. L'onglet reste dans la barre, même jamais ouvert et même quand un autre paraît ; l'ordre
+  où les onglets paraissent ne change pas.
 - **Elle ne revient pas** en changeant d'onglet ni en rechargeant. Montrée une seconde, elle est
   retenue par l'appareil sous une clé à part (`o27.onglets-annonces.v1`) : `o27.onglets.v1` garde
   son sens et sa forme, et se relit comme avant. Un joueur dont l'annonce restait la voit donc une
