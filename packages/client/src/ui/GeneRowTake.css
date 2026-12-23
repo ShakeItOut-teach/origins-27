@@ -42,3 +42,7 @@
   justify-content: center;
   gap: var(--space-1) var(--space-4);
 }
+
+.gene-take-buttons {
+  row-gap: var(--space-3);
+}

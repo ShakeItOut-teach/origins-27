@@ -14,6 +14,7 @@ import {
   geneGrid,
   geneRowReady,
   livePicks,
+  pickText,
   pickMoreText,
   rowAffordable,
   rowNotes,
@@ -28,6 +29,7 @@ import {
   traitSegments,
   traitWord,
 } from "./geneGrid";
+import { geneEffectFact } from "./geneFacts";
 
 /** La grille des gènes à l'écran (ADR 0112) : états, gènes touchés, traits, lignes fermées. */
 const T0 = 1_800_000_000_000;
@@ -243,9 +245,9 @@ describe("les mots de la grille", () => {
     const label = (id: MutationId): string => {
       const cell = cells.find((entry) => entry.id === id);
       if (cell === undefined) throw new Error(id);
-      return cellLabel(cell, "fr");
+      return cellLabel(cell, "fr", geneEffectFact("fr", id).label);
     };
-    expect(label("swiftCilia")).toBe("Cils vifs, pris, 1er trait.");
+    expect(label("swiftCilia")).toBe("Cils vifs, pris, 1er trait. Récolte dans l’océan +15\u00A0%");
     expect(label("fastMetabolism")).toBe("Métabolisme rapide, écarté.");
     expect(label("thrift")).toBe("Économe, ligne fermée.");
   });
@@ -256,6 +258,12 @@ describe("les mots de la grille", () => {
     expect(shownGene(open, null)).toBeNull();
     const done = geneGrid(player({ tier: 4, mutations: ["swiftCilia", "thickWall"] }), []);
     expect(shownGene(done, null)?.id).toBe("swiftCilia");
+  });
+
+  it("la consigne, écrite pour le nombre", () => {
+    expect(pickText(1, "fr")).toBe("Choisissez un gène.");
+    expect(pickText(2, "fr")).toBe("Choisissez 2 gènes.");
+    expect(pickText(2, "en")).toBe("Choose 2 genes.");
   });
 
   it("la dernière ligne prise annonce l'APEX, pas les autres", () => {

@@ -1,6 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import type { Gesture, MutationId, Order } from "@o27/data";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { genesLegend } from "../game/geneFacts";
 import {
   choosableRow,
@@ -41,6 +41,7 @@ interface Props {
 export function GenesPanel(props: Props) {
   const { state, lang, families, community, title, help, onOrder } = props;
   const [touched, setTouched] = useTreeChoice("genes");
+  const root = useRef<HTMLDivElement>(null);
   const [chosen, setChosen] = useState<readonly MutationId[]>([]);
   // La grille ouverte est un geste compté (C-17).
   useEffect(() => {
@@ -73,7 +74,7 @@ export function GenesPanel(props: Props) {
     shown !== null && grid.some((row) => row.row === shown.row && row.state !== "done");
 
   return (
-    <div className="genes" data-testid="genes">
+    <div className="genes" data-testid="genes" ref={root} tabIndex={-1}>
       <div className="research-head">
         <PageHead title={title} />
         {offer !== null && <GenesIntro offer={offer} lang={lang} />}
@@ -82,7 +83,7 @@ export function GenesPanel(props: Props) {
       <IconLegend
         legend={legend}
         label={translate(lang, "legend.title")}
-        entries={legend.open ? genesLegend(lang, grid, shownId) : []}
+        entries={legend.open ? genesLegend(lang, grid, shownId, offer) : []}
       >
         <p>{help.text}</p>
       </IconLegend>
@@ -112,6 +113,7 @@ export function GenesPanel(props: Props) {
           onTake={(genes) => {
             onOrder(chooseOrder(genes));
             setChosen([]);
+            root.current?.focus({ preventScroll: true });
           }}
         />
       )}

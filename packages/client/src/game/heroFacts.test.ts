@@ -165,6 +165,16 @@ describe("la légende des héros : chaque icône vue, une fois, rien d'avance (F
     expect(early).not.toContain("devour");
   });
 
+  it("un héros de récolte : la légende dit la récolte dans l'océan", () => {
+    const { state } = opened(8);
+    const hero = "heros-ichtyosaure" as const;
+    const owned = { ...state.heroes.owned, [hero]: { level: 1, stars: 0, absorbed: 0 } };
+    const swimming = { ...state, heroes: { ...state.heroes, owned } };
+    const words = sheetLegend("fr", swimming, hero, "hero", null).map((entry) => entry.text);
+    expect(words).toContain("Récolte dans l’océan");
+    expect(words).not.toContain("Récolte rentrée");
+  });
+
   it("le nombre de coffres et de héros : la phrase suit le nombre, lu dans les données (G-35, B-24)", () => {
     expect(chestsLabel("fr", "hero.taskChest", 1)).toBe("Un coffre de héros");
     expect(chestsLabel("fr", "hero.taskChest", 2)).toBe("2 coffres de héros");

@@ -21,7 +21,6 @@ import type { GameStore } from "./store";
 export interface ReturnNews {
   /** Une carte ou le bilan attend : aucun tuto ne commence, « Aller plus loin » patiente. */
   readonly pending: boolean;
-  /** Une carte ou le bilan est à l'écran : le choix d'une mutation patiente. */
   readonly shown: boolean;
   /** La file a rattrapé la partie : on sait ce qui doit s'ouvrir, et dans quel ordre. */
   readonly settled: boolean;

@@ -113,14 +113,13 @@ function GeneMedallion(props: {
   else if (cell.look === "discarded") word = translate(lang, "genes.discarded");
   const on = cell.look === "owned" || cell.look === "picked";
   const effect = showsEffect(cell) ? geneEffectFact(lang, cell.id) : null;
-  const label = cellLabel(cell, lang);
   return (
     <button
       type="button"
       className={`gene-grid-cell look-${cell.look}${shown ? " is-shown" : ""}`}
       aria-pressed={cell.look === "picked"}
       aria-current={shown ? "true" : undefined}
-      aria-label={effect === null ? label : `${label} ${effect.label}`}
+      aria-label={cellLabel(cell, lang, effect?.label ?? "")}
       data-testid={`gene-${cell.id}`}
       data-look={cell.look}
       onClick={() => {

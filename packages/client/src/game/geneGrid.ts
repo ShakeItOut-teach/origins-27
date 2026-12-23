@@ -199,6 +199,11 @@ export function pickMoreText(left: number, lang: Lang): string | null {
   return fillText(translate(lang, "genes.pickMore"), { n: formatCount(left, lang) });
 }
 
+export function pickText(take: number, lang: Lang): string {
+  if (take === 1) return translate(lang, "genes.intro.pickOne");
+  return fillText(translate(lang, "genes.intro.pick"), { n: formatCount(take, lang) });
+}
+
 /** Le libellé du bouton qui prend les gènes : « Prendre ces 2 gènes », « Prendre ce gène ». */
 export function takeLabel(take: number, lang: Lang): string {
   if (take === 1) return translate(lang, "genes.takeOne");
@@ -234,10 +239,11 @@ const CELL_LABELS: Readonly<Record<GeneLook, TextKey>> = {
 };
 
 /** Ce que dit le lecteur d'écran d'un médaillon : le nom, l'état, et le trait qu'il porte. */
-export function cellLabel(cell: GeneCell, lang: Lang): string {
+export function cellLabel(cell: GeneCell, lang: Lang, effect: string): string {
   return fillText(translate(lang, CELL_LABELS[cell.look]), {
     name: translate(lang, `mutation.${cell.id}.name`),
     trait: cell.trait === null ? "" : traitWord(cell.trait, lang),
+    effect,
   });
 }
 

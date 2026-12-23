@@ -1,20 +1,30 @@
 import { MICRO, createPlayer, geneRowOffer } from "@o27/core";
 import type { GeneRowOffer, PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
-import type { MutationId } from "@o27/data";
+import type { GeneFamily, MutationId } from "@o27/data";
+import type * as React from "react";
 import { createElement } from "react";
+import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApexAnnounce } from "./ApexAnnounce";
 import { ApexAnnounceSheet } from "./ApexAnnounceSheet";
 import { GeneRowTake } from "./GeneRowTake";
 import { GenesPanel } from "./GenesPanel";
 import { GeneDetail } from "./GeneDetail";
+import { walk } from "./heldHooks.fixture";
 import { geneGrid, livePicks } from "../game/geneGrid";
+import { mountLive } from "../game/liveHooks.fixture";
 import type { MutationShares } from "../game/mutationShares";
 import type { GameStore } from "../game/store";
+import { formatCount, setScience } from "../game/text";
 import type { Lang } from "../game/text";
 import { choose, forget } from "../game/treeChoice";
+
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
+});
 
 const T0 = 1_800_000_000_000;
 const nothing = (): void => undefined;
@@ -27,6 +37,15 @@ function player(change: Partial<PlayerState> = {}): PlayerState {
     resources: { sugar: 1_000_000 * MICRO, bricks: 0, proteins: 0 },
     ...change,
   };
+}
+
+const secondRow = (): PlayerState => player({ tier: 8, mutations: ["swiftCilia", "thickWall"] });
+const thirdRow = (): PlayerState =>
+  player({ tier: 11, mutations: ["swiftCilia", "thickWall", "thrift", "harpoon"] });
+
+interface Marked {
+  readonly "data-testid"?: string;
+  readonly onClick?: () => void;
 }
 
 const panel = (state: PlayerState, families = false, lang: Lang = "fr"): string =>
@@ -48,6 +67,8 @@ const detail = (
     readonly state?: PlayerState;
     readonly picks?: readonly MutationId[];
     readonly shares?: MutationShares;
+    readonly lang?: Lang;
+    readonly families?: boolean;
   } = {},
 ): string => {
   const state = over.state ?? player({ tier: 2 });
@@ -59,9 +80,9 @@ const detail = (
   return renderToStaticMarkup(
     createElement(GeneDetail, {
       state,
-      lang: "fr",
+      lang: over.lang ?? "fr",
       cell,
-      families: false,
+      families: over.families ?? false,
       opens: null,
       share: over.shares?.[id],
     }),
@@ -138,6 +159,37 @@ describe("la rubrique Gènes : la grille", () => {
 });
 
 describe("prendre une ligne", () => {
+  it("un gène retouché ferme la confirmation : elle ne revient que par le bouton (F-13)", () => {
+    vi.stubGlobal("document", { activeElement: {}, body: {} });
+    const state = player();
+    const props = (picks: readonly MutationId[]) => ({
+      state,
+      lang: "fr" as const,
+      offer: offerOf(state),
+      picks,
+      onPicks: nothing,
+      onTake: nothing,
+    });
+    const view = mountLive(GeneRowTake, props(["swiftCilia", "thickWall"]));
+    const find = (id: string): Marked | undefined =>
+      (walk(view.tree()) as ReactElement<Marked>[]).find((one) => one.props["data-testid"] === id)
+        ?.props;
+    const ask = (): void => find("mutation-take")?.onClick?.();
+    ask();
+    expect(find("genes-sure")).toBeDefined();
+    view.set(props(["swiftCilia"]));
+    expect(find("genes-take")).toBeDefined();
+    view.set(props(["swiftCilia", "digestivePouch"]));
+    expect(find("genes-sure")).toBeUndefined();
+    view.set(props(["swiftCilia", "thickWall"]));
+    expect(find("genes-sure")).toBeUndefined();
+    ask();
+    expect(find("genes-sure")).toBeDefined();
+    view.set(props(["swiftCilia", "fastMetabolism"]));
+    expect(find("genes-sure")).toBeUndefined();
+    vi.unstubAllGlobals();
+  });
+
   it("rien de touché : le bouton éteint dit combien de gènes toucher", () => {
     const html = take(player(), []);
     expect(html).toContain("Touchez encore 2 gènes.");
@@ -205,7 +257,7 @@ describe("choisir dans la rubrique (ADR 0162)", () => {
       expect(fact).toContain("data-icon=");
     }
     expect(html).toMatch(
-      /aria-label="Métabolisme rapide, à prendre\. Production d’ATP\u00A0: \+20 %"/,
+      /aria-label="Métabolisme rapide, à prendre\. Production d’ATP \+20\u00A0%"/,
     );
   });
 
@@ -242,11 +294,71 @@ describe("le détail d'un gène", () => {
   it("l'effet en chiffre, puis en mots", () => {
     const html = detail("thickWall");
     expect(html).toContain(`+${String(BALANCE.mutations.thickWall.percent)} %`);
-    expect(html).toContain("Plus de place dans la réserve.");
+    expect(html).toContain(
+      "Plus de place dans la réserve, sans compter les heures de production gardées au début de la saison.",
+    );
+    expect(detail("thickWall", { lang: "en" })).toContain(
+      "More room in the store, not counting the hours of production kept at the start of the season.",
+    );
   });
 
   it("une baisse garde son signe", () => {
-    expect(detail("thrift")).toContain("−10 %");
+    expect(detail("thrift", { state: secondRow() })).toContain("−10 %");
+  });
+
+  it("rien en avance : le détail d'un gène d'une ligne fermée ne montre ni chiffre ni icône", () => {
+    choose("genes", "harpoon");
+    const html = panel(player({ tier: 2 }));
+    const shown = html.slice(html.indexOf('data-testid="gene-detail"'));
+    expect(shown).toContain("Vos cellules filles rapportent plus de butin.");
+    expect(shown).toContain("S’ouvre au jour");
+    expect(shown.slice(0, shown.indexOf("</p>"))).not.toMatch(/data-icon=|\d %/);
+    const taken = player({ tier: 4, mutations: ["swiftCilia", "thickWall"] });
+    expect(detail("digestivePouch", { state: taken })).toContain("+25 %");
+  });
+
+  it("au plancher des trajets, le détail du Flagelle dit qu'il n'apporte rien de plus", () => {
+    const at = (level: number): string => {
+      const base = thirdRow();
+      const organelles = { ...base.organelles, nucleus: level, cilia: level };
+      return detail("flagellum", { state: { ...base, organelles } });
+    };
+    expect(at(16)).toContain("Plancher atteint\u00A0: ce gène n’apporte rien de plus");
+    expect(at(15)).toContain("−71 % → −75 %");
+    expect(at(15)).not.toContain("Plancher atteint");
+    expect(at(5)).not.toContain("gene-floor");
+  });
+
+  it("un gène pris ou écarté ne parle pas du plancher", () => {
+    const base = thirdRow();
+    const organelles = { ...base.organelles, nucleus: 20, cilia: 20 };
+    const taken = { ...base, organelles, mutations: [...base.mutations, "voracity", "swarming"] };
+    for (const id of ["swarming", "flagellum"] as const) {
+      expect(detail(id, { state: taken as PlayerState })).not.toContain("gene-floor");
+    }
+  });
+
+  it("la lignée dit le chiffre du jeu, jamais écrit en dur (B-24)", () => {
+    const genes: readonly (readonly [MutationId, GeneFamily])[] = [
+      ["fastMetabolism", "metabolism"],
+      ["digestivePouch", "predation"],
+    ];
+    try {
+      for (const science of [false, true]) {
+        setScience(science);
+        for (const lang of ["fr", "en"] as const) {
+          for (const [id, family] of genes) {
+            const n = formatCount(BALANCE.lineages[family].percent, lang);
+            const html = detail(id, { lang, families: true });
+            const line = html.slice(html.indexOf("family-line"));
+            expect(line, `${lang} ${id}`).toMatch(new RegExp(`${n}[ \u00A0]?%`));
+            expect(line).not.toMatch(/cinquième|fifth/);
+          }
+        }
+      }
+    } finally {
+      setScience(true);
+    }
   });
 
   it("la part des espèces, quand le serveur la donne (QV-18), zéro compris", () => {

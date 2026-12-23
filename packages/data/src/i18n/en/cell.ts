@@ -17,7 +17,8 @@ export const enCell = {
   "mutation.swiftCilia.name": "Swift cilia",
   "mutation.swiftCilia.effect": "Your harvests in the ocean bring in more.",
   "mutation.thickWall.name": "Thick wall",
-  "mutation.thickWall.effect": "More room in the store.",
+  "mutation.thickWall.effect":
+    "More room in the store, not counting the hours of production kept at the start of the season.",
   "mutation.fastMetabolism.name": "Fast metabolism",
   "mutation.fastMetabolism.effect": "Sugar is made faster.",
   "mutation.digestivePouch.name": "Digestive pouch",

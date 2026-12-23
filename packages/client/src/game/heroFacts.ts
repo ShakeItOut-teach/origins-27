@@ -21,15 +21,14 @@ import {
   RESOURCE_IDS,
   SEASON_DAYS,
 } from "@o27/data";
-import type { HeroId, HeroRole, HeroSlot, StatId, TextKey } from "@o27/data";
+import type { HeroId, HeroRole, HeroSlot, TextKey } from "@o27/data";
 import { factIcons, legendOf, levelOf, line, percent, signed } from "./facts";
 import type { Fact, FactIcon, FactLine, LegendEntry, LegendWords } from "./facts";
 import type { ChestLoot } from "./chestLoot";
 import type { Reveal } from "./heroReveal";
 import type { RevealSummary } from "./heroReveal";
-import { bonusText, chancePercent, heroName, preyFor, rarityName, slotFits } from "./heroView";
-import { signedPercent } from "./researchTree";
-import { statFact } from "./statFacts";
+import { chancePercent, heroName, preyFor, rarityName, slotFits } from "./heroView";
+import { STAT_WORDS, bonusFact } from "./statFacts";
 import { fillText, formatAway, formatCount, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
@@ -82,11 +81,6 @@ export function levelFact(lang: Lang, level: number, max?: number): Fact {
     label: fillText(t(lang, "hero.levelOfLabel"), { n: level, max }),
     parts: [levelOf(lang, level, max)],
   };
-}
-
-/** Un bonus : l'icône de ce qu'il touche et son pour cent signé. */
-export function bonusFact(lang: Lang, stat: StatId, percent: number): Fact {
-  return statFact(bonusText(lang, stat, percent), stat, signedPercent(lang, percent));
 }
 
 /** Ce que donne vraiment le héros en place (le moteur le plafonne) ; rien si elle est libre. */
@@ -375,6 +369,7 @@ export function summaryFacts(lang: Lang, summary: RevealSummary): Fact[] {
 
 /** Ce que dit la légende des héros pour une place et pour un héros (le sens ne change pas). */
 export const HERO_WORDS: LegendWords = {
+  ...STAT_WORDS,
   attack: "legend.slotOffense",
   defense: "legend.slotDefense",
   heroes: "legend.heroesFound",

@@ -37,7 +37,6 @@ export async function fetchShares(
   }
 }
 
-/** La phrase sous une mutation : « 38 % des espèces l'ont choisie cette saison ». */
 export function shareText(percent: number, lang: Lang): string {
   return translate(lang, "mutation.share").replace("{n}", String(percent));
 }

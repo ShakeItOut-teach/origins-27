@@ -5,6 +5,8 @@ export interface ShareSource {
   readonly mutationShares: () => Promise<MutationShares>;
 }
 
+const NONE: MutationShares = {};
+
 export function useShares(source: ShareSource | null, wanted: boolean): MutationShares {
   const [shares, setShares] = useState<MutationShares>({});
   useEffect(() => {
@@ -17,5 +19,5 @@ export function useShares(source: ShareSource | null, wanted: boolean): Mutation
       open = false;
     };
   }, [source, wanted]);
-  return shares;
+  return wanted ? shares : NONE;
 }

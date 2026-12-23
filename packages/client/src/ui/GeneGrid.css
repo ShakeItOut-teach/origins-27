@@ -129,12 +129,16 @@
 
 .gene-grid-effect {
   position: relative;
+  flex-wrap: nowrap;
   justify-content: center;
-  gap: 2px;
+  gap: 0;
   margin-top: var(--space-1);
-  color: var(--ink);
   font-size: var(--font-size-2);
   white-space: nowrap;
+}
+
+.gene-grid-effect .fact-text {
+  margin-left: var(--space-1);
 }
 
 li[data-trait] .gene-grid-name span,
@@ -191,9 +195,9 @@ li[data-trait] .gene-grid-effect {
   font-style: italic;
 }
 
-/* Le gène montré en détail sous la grille : son nom souligné d'un filet. */
 .gene-grid-cell.is-shown .gene-grid-name span {
-  border-bottom: var(--line);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .gene-grid-opens {
