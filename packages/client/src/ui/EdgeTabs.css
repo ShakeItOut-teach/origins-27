@@ -13,7 +13,6 @@
   top: calc(var(--counters-room) + var(--space-2));
   grid-area: 1 / 2;
   display: grid;
-  gap: var(--space-1);
 }
 
 .page-tabs ~ * .edge-tabs {
@@ -36,6 +35,10 @@
 .edge-tab.is-on {
   background: var(--raised);
   color: var(--accent);
+}
+
+.edge-tab:focus-visible {
+  outline-offset: -2px;
 }
 
 .edge-body {
