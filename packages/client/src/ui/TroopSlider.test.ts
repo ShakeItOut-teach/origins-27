@@ -1,0 +1,137 @@
+import { isValidElement } from "react";
+import type * as React from "react";
+import type { ReactElement, ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { TroopSlider } from "./TroopSlider";
+
+const slots: unknown[] = [];
+let at = 0;
+vi.mock("react", async (original) => ({
+  ...(await original<typeof React>()),
+  useState: (first: unknown) => {
+    const key = at++;
+    if (!(key in slots)) slots[key] = first;
+    return [slots[key], (next: unknown) => (slots[key] = next)];
+  },
+}));
+
+type Props = Parameters<typeof TroopSlider>[0];
+interface Part {
+  readonly children?: ReactNode;
+  readonly "data-testid"?: string;
+  readonly value?: string | number;
+  readonly onChange?: (event: { target: { value: string } }) => void;
+  readonly onBlur?: () => void;
+  readonly onClick?: () => void;
+}
+
+const heard: (readonly [number, string])[] = [];
+const props = (more: Partial<Props> = {}): Props => ({
+  ...{ lang: "fr", troop: "hunter", size: "large", value: 24, min: 1, max: 36 },
+  label: "Combien",
+  onValue: (value, by) => heard.push([value, by]),
+  ...more,
+});
+const html = (more: Partial<Props> = {}): string => {
+  at = 0;
+  return renderToStaticMarkup(TroopSlider(props(more)));
+};
+
+function walk(node: ReactNode, found: ReactElement<Part>[] = []): ReactElement<Part>[] {
+  if (Array.isArray(node)) for (const child of node as ReactNode[]) walk(child, found);
+  else if (isValidElement<Part>(node)) {
+    found.push(node);
+    walk(node.props.children, found);
+  }
+  return found;
+}
+
+const part = (id: string, more: Partial<Props> = {}): Part => {
+  at = 0;
+  const node = walk(TroopSlider(props(more))).find((one) => one.props["data-testid"] === id);
+  if (node === undefined) throw new Error(`absent : ${id}`);
+  return node.props;
+};
+const type = (text: string, more: Partial<Props> = {}): void => {
+  part("slider-field", more).onChange?.({ target: { value: text } });
+};
+
+beforeEach(() => {
+  slots.length = 0;
+  heard.length = 0;
+});
+
+describe("un nombre, réglé au doigt ou au clavier", () => {
+  it("le curseur part de zéro, va d'un en un jusqu'au plus grand nombre, et dit « 24 sur 36 »", () => {
+    const range = /<input[^>]*type="range"[^>]*>/.exec(html())?.[0] ?? "";
+    for (const said of ['min="0"', 'max="36"', 'step="1"', 'value="24"', 'aria-label="Combien"'])
+      expect(range).toContain(said);
+    expect(range).toContain('aria-valuetext="24 sur 36"');
+    expect(html({ lang: "en" })).toContain('aria-valuetext="24 of 36"');
+  });
+
+  it("le champ ouvre le clavier à chiffres et porte le même nombre", () => {
+    const field = /<input[^>]*type="text"[^>]*>/.exec(html())?.[0] ?? "";
+    expect(field).toContain('inputMode="numeric"');
+    expect(field).toContain('value="24"');
+    expect(field).toContain('aria-label="Combien"');
+  });
+
+  it("glisser donne le nombre, sans descendre sous le plus petit permis", () => {
+    part("slider-range").onChange?.({ target: { value: "12" } });
+    part("slider-range").onChange?.({ target: { value: "0" } });
+    part("slider-range", { min: 0 }).onChange?.({ target: { value: "0" } });
+    expect(heard).toEqual([
+      [12, "slid"],
+      [1, "slid"],
+      [0, "slid"],
+    ]);
+  });
+
+  it("taper trop grand donne le plus grand nombre, dans le champ aussi", () => {
+    type("999");
+    expect(heard).toEqual([[36, "typed"]]);
+    expect(part("slider-field", { value: 36 }).value).toBe("36");
+  });
+
+  it("le champ vidé reste vide tant qu'on tape, puis reprend le nombre en le quittant", () => {
+    type("");
+    expect(heard).toEqual([[1, "typed"]]);
+    expect(part("slider-field", { value: 1 }).value).toBe("");
+    part("slider-field", { value: 1 }).onBlur?.();
+    expect(part("slider-field", { value: 1 }).value).toBe("1");
+  });
+
+  it("ce qui était tapé ne suit ni une autre cellule fille ni un nombre changé ailleurs", () => {
+    type("");
+    expect(part("slider-field", { value: 1, troop: "swift" }).value).toBe("1");
+    expect(part("slider-field", { value: 8 }).value).toBe("8");
+  });
+
+  it("« Max » dit combien, et le donne", () => {
+    expect(html()).toContain(">Max 36<");
+    part("slider-max").onClick?.();
+    expect(heard).toEqual([[36, "max"]]);
+  });
+});
+
+describe("ses deux tailles, et ce qui prend sa place", () => {
+  it("en ligne : pas de bouton « Max », le plus grand nombre s'écrit à côté du champ", () => {
+    const line = html({ size: "line" });
+    expect(line).not.toContain("slider-max");
+    expect(line).toContain(">/ 36<");
+    expect(line).toContain('type="range"');
+    expect(html()).not.toContain("/ 36");
+  });
+
+  it("un refus prend la place du curseur et de « Max » ; le nombre ne se change plus", () => {
+    const refused = html({ instead: "Il manque", value: 1, max: 0 });
+    expect(refused).toContain("Il manque");
+    expect(refused).not.toContain('type="range"');
+    expect(refused).not.toContain("slider-max");
+    expect(refused).toMatch(
+      /disabled=""[^>]*data-testid="slider-field"|data-testid="slider-field"[^>]*disabled=""/,
+    );
+  });
+});

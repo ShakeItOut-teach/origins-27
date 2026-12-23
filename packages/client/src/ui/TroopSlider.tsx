@@ -1,0 +1,122 @@
+import type { TroopId } from "@o27/data";
+import { useState } from "react";
+import type { CSSProperties, ReactNode, RefObject } from "react";
+import { keepKeyboard } from "../game/keyboardRoom";
+import type { Alive } from "../game/livingTroops";
+import { readCount, shareOf, withinRange } from "../game/sliderCount";
+import { fillText, formatCount, translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { TroopIcon } from "./icons";
+import "./TroopSlider.css";
+
+export type SliderSource = "typed" | "slid" | "max";
+
+interface Props {
+  readonly lang: Lang;
+  readonly troop: TroopId;
+  readonly size: "line" | "large";
+  readonly value: number;
+  readonly min: number;
+  readonly max: number;
+  readonly label: string;
+  readonly maxVoice?: string;
+  readonly alive?: Alive;
+  readonly children?: ReactNode;
+  readonly instead?: ReactNode;
+  readonly fieldRef?: RefObject<HTMLInputElement | null>;
+  readonly onValue: (value: number, by: SliderSource) => void;
+}
+
+interface Draft {
+  readonly troop: TroopId;
+  readonly value: number;
+  readonly text: string;
+}
+
+export function TroopSlider(props: Props) {
+  const { lang, troop, size, value, min, max, label, instead, onValue } = props;
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const name = translate(lang, `troop.${troop}.name`);
+  const most = formatCount(max, lang);
+  const typing = draft?.troop === troop && draft.value === value;
+  const text = typing ? draft.text : String(value);
+  const locked = instead !== undefined;
+  return (
+    <div className={`troop-slider is-${size}`} role="group" aria-label={name}>
+      <span className="troop-slider-figure">
+        <TroopIcon id={troop} size={32} alive={props.alive ?? "still"} />
+      </span>
+      <strong className="troop-slider-name">{name}</strong>
+      {props.children}
+      <span className="troop-slider-value" data-long={text.length > 4 ? "" : undefined}>
+        <input
+          ref={props.fieldRef}
+          className="troop-slider-field"
+          type="text"
+          inputMode="numeric"
+          enterKeyHint="go"
+          autoComplete="off"
+          aria-label={label}
+          data-testid="slider-field"
+          disabled={locked}
+          placeholder={String(min)}
+          value={text}
+          onChange={(event) => {
+            const read = readCount(event.target.value, { min, max });
+            setDraft({ troop, ...read });
+            onValue(read.value, "typed");
+          }}
+          onClick={(event) => {
+            event.currentTarget.select();
+          }}
+          onBlur={() => {
+            setDraft(null);
+          }}
+        />
+        {size === "line" && (
+          <small aria-hidden="true">{fillText(translate(lang, "slider.most"), { n: most })}</small>
+        )}
+      </span>
+      {instead ?? (
+        <>
+          <span
+            className="troop-slider-track"
+            style={{ "--share": shareOf(value, max) } as CSSProperties}
+          >
+            <input
+              className="troop-slider-range"
+              type="range"
+              min={0}
+              max={max}
+              step={1}
+              value={value}
+              aria-label={label}
+              aria-valuetext={fillText(translate(lang, "slider.voice"), {
+                n: formatCount(value, lang),
+                m: most,
+              })}
+              data-testid="slider-range"
+              onChange={(event) => {
+                onValue(withinRange(Number(event.target.value), { min, max }), "slid");
+              }}
+            />
+          </span>
+          {size === "large" && (
+            <button
+              type="button"
+              className="button button-small button-quiet troop-slider-max"
+              aria-label={props.maxVoice}
+              data-testid="slider-max"
+              onMouseDown={keepKeyboard}
+              onClick={() => {
+                onValue(max, "max");
+              }}
+            >
+              {fillText(translate(lang, "slider.max"), { n: most })}
+            </button>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
