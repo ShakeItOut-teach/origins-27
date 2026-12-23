@@ -93,7 +93,8 @@ le moteur ne leur donne qu'un côté et une distance (proche, moyenne, lointaine
 
 - **Un être qui a une vraie case la garde.** Lieux et proies prennent la place libre la plus proche
   de leur côté et de leur distance (`game/nearSpots.ts`, qui place aussi la goutte), sans toucher un anneau, un nom, un point,
-  une coordonnée ni un bouton ; faute de place, une coordonnée s'efface avant un nom. Deux d'entre eux échangent leur place si cela remet le côté et l'ordre.
+  une coordonnée ni un bouton ; faute de place, une coordonnée s'efface avant leur propre nom,
+  mais après le nom, puis l'anneau, d'un autre être. Deux d'entre eux échangent leur place si cela remet le côté et l'ordre.
 - **Serrés, c'est l'autre qui cède.** Quand la place manque, un rival perd son nom, puis son anneau,
   et reste un point à sa case, qui se touche. Si rien ne suffit (souvent à 320 px, très rarement
   à 375), le lieu ou la proie perd son nom, jamais sa place. Le point n'est jamais dessous.
@@ -142,8 +143,11 @@ centaines de points, un repère ou un nom de zone peut passer dessus, sinon plus
 L'eau, la grille et les cercles sont peints sur une toile ; les coordonnées et, de près, les points
 sur une seconde, devant les êtres. Les êtres qu'on touche sont des boutons posés sur une couche que la caméra
 déplace d'un bloc ; à l'arrêt, rien n'est repeint. Rien n'est peint quand rien ne bouge. La liste des êtres n'est refaite qu'à la
-minute, ou quand la case, la zone, les calques ou la foule changent (`game/useSteady.ts`), et la place des
-lieux et des proies avec elle. Seuls les êtres de l'écran et de ses abords ont un bouton et une
+minute, ou quand changent la case, la zone, le palier, la bannière du joueur, ce qu'il a pris dans un
+gisement ou la foule (`game/mapBeings.ts`, `game/useSteady.ts`). La place des lieux et des proies est
+refaite avec elle, et aussi quand une sortie part ou finit, quand un déménagement change, ou quand
+l'écran change de taille, de boutons ou de langue. Les calques filtrent la liste sans replacer les
+lieux ni les proies. Seuls les êtres de l'écran et de ses abords ont un bouton et une
 cible calculée. Du fond vers le joueur : l'eau, le trajet et son groupe, les cibles, la cellule, les
 marques et le temps d'une sortie, les points et les repères, les outils, la légende ouverte
 (`--layer-cut-*`). PixiJS ne revient pas : la carte reste chargée à la demande.
