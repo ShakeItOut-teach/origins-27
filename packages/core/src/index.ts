@@ -107,6 +107,7 @@ export {
   huntWins,
   canTrain,
   partyOf,
+  birthsMs,
   trainMs,
   troopsOwned,
   troopUpkeepPerHour,

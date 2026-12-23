@@ -221,6 +221,10 @@ export function trainMs(state: PlayerState, troop: TroopId): number {
   return Math.max(1000, Math.floor((base * (100 + modifierPercent(state, "trainTime"))) / 100));
 }
 
+export function birthsMs(state: PlayerState, troop: TroopId, count: number): number {
+  return count * trainMs(state, troop);
+}
+
 /** Parts d'entretien des cellules filles vivantes, à la maison comme en sortie. */
 function upkeepParts(state: PlayerState): number {
   let parts = 0;

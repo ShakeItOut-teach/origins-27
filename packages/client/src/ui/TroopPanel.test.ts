@@ -38,6 +38,18 @@ describe("le nombre qu'on tape", () => {
   });
 });
 
+describe("la barre levée au-dessus du clavier", () => {
+  it("clavier ouvert, la proie reste écrite", () => {
+    expect(css).not.toMatch(/\.is-lifted[^{}]*small[^{}]*\{[^}]*display: none/);
+  });
+
+  it("clavier ouvert, la famine prend la place du chiffre de l'entretien", () => {
+    expect(rule(".troop-bar.is-lifted:has(.troop-bar-outruns) .troop-bar-upkeep")).toContain(
+      "display: none;",
+    );
+  });
+});
+
 describe("la barre de naissance au clavier (F-11)", () => {
   it("la barre de naissance ne supprime pas le contour du focus", () => {
     expect(read("./TroopBar.css")).not.toMatch(/outline: (?:none|0)\b/);

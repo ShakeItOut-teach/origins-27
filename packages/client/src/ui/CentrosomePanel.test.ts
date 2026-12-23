@@ -14,6 +14,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { Asked } from "../game/centrosomeView";
+import { birthLines } from "../game/centrosome";
 import { formatCount } from "../game/text";
 import { CentrosomeHelp } from "./CentrosomeHelp";
 import { CentrosomePanel } from "./CentrosomePanel";
@@ -38,7 +39,13 @@ function player(rich: boolean, tier = 8): PlayerState {
 
 const panel = (state: PlayerState): string =>
   renderToStaticMarkup(
-    createElement(CentrosomePanel, { state, lang: "fr", onOrder: nothing, onResearch: nothing }),
+    createElement(CentrosomePanel, {
+      state,
+      lang: "fr",
+      onOrder: nothing,
+      onResearch: nothing,
+      onOpenStore: nothing,
+    }),
   );
 const typed = (text: string): Asked => ({ text, by: "typed" });
 const bar = (state: PlayerState, troop: TroopId, asked: Asked = typed("1")): string =>
@@ -49,6 +56,7 @@ const bar = (state: PlayerState, troop: TroopId, asked: Asked = typed("1")): str
       fieldRef: { current: null },
       onAsked: nothing,
       onLaunch: nothing,
+      onOpenStore: nothing,
     }),
   );
 const count = (html: string, pattern: RegExp): number => html.match(pattern)?.length ?? 0;
@@ -279,6 +287,17 @@ describe("la barre du bas : le nombre qu'on tape, son prix, « Naître × n »",
     expect(many).toBe(37 * (one ?? 0));
   });
 
+  it("le temps de naître est celui du nombre tapé", () => {
+    const said = (html: string): string =>
+      /aria-label="Naît en\u00A0: ([^"]+)"/.exec(html)?.[1] ?? "";
+    const state = player(true);
+    const [one, many] = ["1", "37"].map((text) => said(bar(state, "hunter", typed(text))));
+    expect(one).not.toBe("");
+    expect(many).not.toBe(one);
+    expect(birthLines(ordered(state, [hunters(37)]), "fr")[0]?.holes.d).toBe(many);
+    expect(said(bar(state, "hunter", typed("")))).toBe(one);
+  });
+
   it("vide ou zéro : « Naître » éteint, et la barre dit quoi faire", () => {
     for (const text of ["", "0"]) {
       const html = bar(player(true), "hunter", typed(text));
@@ -296,14 +315,25 @@ describe("la barre du bas : le nombre qu'on tape, son prix, « Naître × n »",
     expect(html).not.toContain("count-max");
   });
 
-  it("au-delà de ce qu'on peut payer : le refus, et « Max » à côté pour le possible", () => {
+  it("au-delà de ce qu'on peut payer : le refus et « Max », sans promettre un plus grand nombre", () => {
     const html = bar(player(true), "hunter", typed("1000000"));
     expect(html).toMatch(/disabled=""[^>]*data-testid="train-hunter"/);
     expect(html).toContain('data-testid="missing-hint"');
     expect(html).toContain('data-testid="count-max"');
+    expect(html).not.toContain("count-most");
+    expect(html).not.toMatch(/Le plus possible|Au plus/);
     const most = formatCount(maxTrainable(player(true), "hunter"), "fr");
-    expect(html).toContain(`data-testid="count-most">Au plus ${most} avec ce que vous avez.<`);
+    expect(html).toContain(`aria-label="Max ${most}, en gardant une réserve si possible"`);
+    expect(count(html, new RegExp(`>[^<]*${most}[^<]*<`, "g"))).toBe(1);
     expect(html).not.toContain("troop-outruns");
+  });
+
+  it("un prix plus grand que la réserve : la barre le dit et mène à la Vacuole", () => {
+    const html = bar(player(true), "hunter", typed("1000000"));
+    expect(html).toMatch(
+      /data-testid="train-hunter"[^]*?data-testid="storage-hint"[^]*?data-testid="storage-hint-open"[^]*?data-testid="missing-hint"/,
+    );
+    expect(bar(player(false), "hunter", typed("1"))).not.toContain("storage-hint");
   });
 
   it("la proie qu'elle frappe plus fort se lit en mots, à côté de son signe (ADR 0096)", () => {
@@ -400,6 +430,12 @@ describe("ce qu'un lot ajoute à l'entretien, dans la barre (ADR 0103)", () => {
     // Le mot est dit aux lecteurs d'écran, plus montré.
     expect(html).toMatch(/aria-label="Entretien\u00A0: \+\d+ \/ h" data-testid="troop-upkeep"/);
     expect(html).not.toContain("troop-outruns");
+  });
+
+  it("la famine se lit avant le bouton", () => {
+    expect(bar(player(true), "hunter", typed("100"))).toMatch(
+      /data-testid="troop-upkeep"[^]*?data-testid="troop-outruns"[^]*?data-testid="train-hunter"/,
+    );
   });
 
   it("un lot que la production ne nourrirait plus : la barre dit que la famine en tuera", () => {

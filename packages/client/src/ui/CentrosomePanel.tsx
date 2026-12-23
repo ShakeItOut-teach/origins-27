@@ -23,9 +23,10 @@ interface Props {
   readonly lang: Lang;
   readonly onOrder: (order: Order) => void;
   readonly onResearch: () => void;
+  readonly onOpenStore: () => void;
 }
 
-export function CentrosomePanel({ state, lang, onOrder, onResearch }: Props) {
+export function CentrosomePanel({ state, lang, onOrder, onResearch, onOpenStore }: Props) {
   const [last] = useState(() => readLastBirth(deviceShelf()));
   const [opened] = useState(() => armyView(state, last));
   const [chosen, setChosen] = useState(() => openingPick(state, last));
@@ -81,7 +82,7 @@ export function CentrosomePanel({ state, lang, onOrder, onResearch }: Props) {
       )}
       {picked !== null && (
         <TroopBar
-          {...{ state, lang, asked, fieldRef }}
+          {...{ state, lang, asked, fieldRef, onOpenStore }}
           troop={picked}
           onAsked={setAsked}
           onLaunch={() => {

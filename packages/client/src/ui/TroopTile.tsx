@@ -21,7 +21,7 @@ interface Props {
 }
 
 export function TroopTile({ state, lang, troop, owned, growing, picked, alive, onPick }: Props) {
-  const sheet = troopSheet(state, troop);
+  const sheet = troopSheet(troop);
   const attack = formatCount(sheet.attack, lang);
   const defense = formatCount(sheet.defense, lang);
   const count = formatCount(owned, lang);

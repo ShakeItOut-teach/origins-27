@@ -7,7 +7,7 @@
 import { BALANCE, RESOURCE_IDS, TRAIN_COUNT_MAX } from "@o27/data";
 import type { ResourceId, TroopId } from "@o27/data";
 import { lastBatch } from "./birth-tail";
-import { trainMs } from "./hunt";
+import { birthsMs, trainMs } from "./hunt";
 import type { PlayerState, QueuedTraining } from "./types";
 
 type Paid = Readonly<Record<ResourceId, number>>;
@@ -114,7 +114,7 @@ export function birthSchedule(state: PlayerState): readonly BirthBatch[] {
   let endsAt = training.nextAt + (training.remaining - 1) * trainMs(state, training.troop);
   const batches: BirthBatch[] = [{ troop: training.troop, count: training.remaining, endsAt }];
   for (const lot of state.trainingQueue) {
-    endsAt += lot.count * trainMs(state, lot.troop);
+    endsAt += birthsMs(state, lot.troop, lot.count);
     batches.push({ troop: lot.troop, count: lot.count, endsAt });
   }
   return batches;

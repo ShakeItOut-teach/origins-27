@@ -13,7 +13,8 @@
 
 .troop-bar.is-lifted {
   bottom: calc(var(--keyboard) - max(var(--space-5), env(safe-area-inset-bottom)));
-  padding-bottom: var(--space-3);
+  gap: var(--space-1);
+  padding-block: var(--space-1);
 }
 
 .troop-bar:focus {
@@ -104,6 +105,12 @@
   width: 100%;
 }
 
-.troop-bar.is-lifted .troop-bar-who small {
+.troop-bar.is-lifted .troop-bar-who strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.troop-bar.is-lifted:has(.troop-bar-outruns) .troop-bar-upkeep {
   display: none;
 }

@@ -3,7 +3,7 @@
  * cellules filles par heure, les lots qui naissent avec le temps qui reste et l'heure de fin, ce
  * que vaut une cellule fille. Aucune règle ici : les durées, l'entretien et les forces viennent de `core`.
  */
-import { birthSchedule, birthUpkeep, troopDefense, trainMs, upkeepRate } from "@o27/core";
+import { birthSchedule, birthUpkeep, birthsMs, troopDefense, upkeepRate } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, STRONG_AGAINST } from "@o27/data";
 import type { Order, PreyKind, TroopId } from "@o27/data";
@@ -24,17 +24,15 @@ const HOUR_MS = 3_600_000;
 export interface TroopSheet {
   readonly attack: number;
   readonly defense: number;
-  readonly birthMs: number;
   /** La sorte de proie qu'elle frappe deux fois plus fort ; `null` : aucune. */
   readonly strong: PreyKind | null;
 }
 
-export function troopSheet(state: PlayerState, troop: TroopId): TroopSheet {
+export function troopSheet(troop: TroopId): TroopSheet {
   const data = BALANCE.troops[troop];
   return {
     attack: data.power,
     defense: troopDefense(troop),
-    birthMs: trainMs(state, troop),
     strong: STRONG_AGAINST[troop],
   };
 }
@@ -58,6 +56,10 @@ export function birthsWaiting(state: PlayerState): number {
 /** Un temps qui reste : « 45 s », « 12 min 30 » sous l'heure, « 5 h 12 », « 2 j 3 h » au-delà. */
 function leftText(ms: number, lang: Lang): string {
   return ms < HOUR_MS ? formatDuration(ms, lang) : formatCountdown(ms, lang);
+}
+
+export function birthTime(state: PlayerState, troop: TroopId, count: number, lang: Lang): string {
+  return leftText(birthsMs(state, troop, count), lang);
 }
 
 /** Une ligne de la file : le lot, le temps qui reste avant sa dernière naissance, et l'heure. */

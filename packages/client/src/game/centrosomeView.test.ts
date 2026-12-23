@@ -1,6 +1,6 @@
 import { MICRO, closedRanks, createPlayer, maxTrainable, partyOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { TRAIN_COUNT_MAX } from "@o27/data";
+import { BALANCE, TRAIN_COUNT_MAX } from "@o27/data";
 import type { Order } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -50,6 +50,14 @@ describe("le nombre demandé, envoyé en un ordre", () => {
     expect(birthMax(player(4, 0), "hunter")).toBe(0);
   });
 
+  it("de quoi en payer une seule : Max vaut 1", () => {
+    const price = BALANCE.troops.hunter.cost.sugar;
+    const state = player(4, price);
+    expect(maxTrainable(state, "hunter")).toBe(0);
+    expect(birthMax(state, "hunter")).toBe(1);
+    expect(birthMax(player(4, price - 1), "hunter")).toBe(0);
+  });
+
   it("« Max » ne dépasse jamais la borne d'un ordre", () => {
     expect(birthMax(player(4, 1e9), "hunter")).toBeLessThanOrEqual(TRAIN_COUNT_MAX);
   });
@@ -60,15 +68,13 @@ describe("le nombre demandé, envoyé en un ordre", () => {
     const sent: Order[] = [];
     const state = player(4);
     sendAsked(state, "hunter", ONE_BIRTH, (order) => sent.push(order));
+    expect(pendingGestures(shelf)).toEqual({});
     sendAsked(state, "hunter", { text: "37", by: "typed" }, (order) => sent.push(order));
     sendAsked(state, "hunter", { text: "52", by: "max" }, (order) => sent.push(order));
     expect(sent).toEqual(
       [1, 37, 52].map((count) => ({ type: "trainTroop", troop: "hunter", count })),
     );
     expect(pendingGestures(shelf)).toMatchObject({ birthTyped: 1, birthLotMax: 1 });
-    expect(Object.keys(pendingGestures(shelf)).filter((name) => name.startsWith("birthT"))).toEqual(
-      ["birthTyped"],
-    );
   });
 });
 

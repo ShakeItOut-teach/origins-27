@@ -1,4 +1,4 @@
-import { closedRanks, maxTrainable, troopForce } from "@o27/core";
+import { closedRanks, maxTrainable, trainingRefusal, troopForce } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { TRAIN_COUNT_MAX, TROOP_ROLE_KEYS } from "@o27/data";
 import type { Gesture, Order, TroopId } from "@o27/data";
@@ -24,7 +24,8 @@ const ASKED_GESTURES: Readonly<Record<Asked["by"], Gesture | null>> = {
 };
 
 export function birthMax(state: PlayerState, troop: TroopId): number {
-  return Math.min(TRAIN_COUNT_MAX, maxTrainable(state, troop));
+  const one = trainingRefusal(state, troop, 1) === null ? 1 : 0;
+  return Math.min(TRAIN_COUNT_MAX, Math.max(one, maxTrainable(state, troop)));
 }
 
 export function sendAsked(

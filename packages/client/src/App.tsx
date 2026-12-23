@@ -826,9 +826,8 @@ function OrganelleSheet({
           {shape.roleFirst && <p className="sheet-role">{t(`organelle.${id}.role`)}</p>}
           {shape.full && (
             <TroopPanel
-              state={state}
-              lang={lang}
-              onOrder={onOrder}
+              {...{ state, lang, onOrder }}
+              onOpenStore={onOpen.bind(null, "vacuole")}
               onResearch={() => {
                 onResearch("troops");
               }}

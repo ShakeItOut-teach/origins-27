@@ -107,16 +107,14 @@ describe("le Centrosome : ce qu'on a, ce qui naît", () => {
 });
 
 describe("ce que vaut une cellule fille, sur sa ligne (ADR 0131)", () => {
-  it("attaque, défense, le temps de naître, et la proie qu'elle frappe plus fort", () => {
-    const state = player();
+  it("attaque, défense, et la proie qu'elle frappe plus fort", () => {
     const data = BALANCE.troops.carrier;
-    expect(troopSheet(state, "carrier")).toEqual({
+    expect(troopSheet("carrier")).toEqual({
       attack: data.power,
       defense: troopDefense("carrier"),
-      birthMs: trainMs(state, "carrier"),
       strong: null,
     });
-    expect(troopSheet(state, "hunter").strong).toBe("soft");
+    expect(troopSheet("hunter").strong).toBe("soft");
   });
 });
 

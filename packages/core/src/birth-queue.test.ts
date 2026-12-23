@@ -12,6 +12,7 @@ import {
   createPlayer,
   deserializeState,
   serializeState,
+  birthsMs,
   trainMs,
   trainingCost,
   trainingRefusal,
@@ -99,6 +100,14 @@ describe("la file des naissances", () => {
     expect(birthQueueHasRoom(state)).toBe(false);
     expect(birthQueueHasRoom(ok(player(), train("hunter")))).toBe(true);
     expect(ok(state, train(last)).trainingQueue.at(-1)?.count).toBe(2);
+  });
+
+  it("le temps d'un lot entier : autant de naissances l'une après l'autre", () => {
+    const start = player();
+    expect(birthsMs(start, "hunter", 1)).toBe(trainMs(start, "hunter"));
+    expect(birthsMs(start, "hunter", 20)).toBe(20 * trainMs(start, "hunter"));
+    const lot = birthSchedule(orders(start, [train("hunter", 20)])).at(-1);
+    expect(birthsMs(start, "hunter", 20)).toBe((lot?.endsAt ?? 0) - start.now);
   });
 
   it("la file se vide dans l'ordre : chaque lot commence quand le précédent finit", () => {
