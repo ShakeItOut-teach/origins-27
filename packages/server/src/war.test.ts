@@ -563,3 +563,81 @@ describe("la file des attaques entre humains", () => {
     expect((await stateOf(repo, BOB)).move).toMatchObject({ x: spot.x, y: spot.y });
   });
 });
+
+describe("une attaque menée par un héros de mouvement garde des instants entiers (B-20)", () => {
+  const led = (state: PlayerState): PlayerState => ({
+    ...state,
+    heroes: {
+      ...state.heroes,
+      owned: { "heros-basilosaurus": { level: 3, stars: 0, absorbed: 0 } },
+      offense: "heros-basilosaurus",
+    },
+  });
+
+  async function aliceAttacks(refuseRaid: boolean) {
+    const played = await world(SEASON, null, { alice: led, bob: AS_BORN });
+    const closed = { ...played.war, syncRaid: () => Promise.reject(new Error("bigint")) };
+    const sent = await handleOrder(
+      { ...played.deps, war: refuseRaid ? closed : played.war },
+      ALICE,
+      {
+        orderId: id(1),
+        order: {
+          type: "sendRaid",
+          rival: `o:${String(played.bob0.slot)}`,
+          party: partyOf({ hunter: 60 }),
+        },
+      },
+    );
+    expect(sent.status === "done" && sent.outcome.ok).toBe(true);
+    return played;
+  }
+
+  async function bobIsFought(played: Awaited<ReturnType<typeof world>>): Promise<void> {
+    const { repo, war, time, deps } = played;
+    const record = war.attacks()[0]?.record;
+    if (record === undefined) throw new Error("attaque attendue");
+    for (const moment of [record.startedAt, record.arrivesAt, record.resolveAt]) {
+      expect(Number.isSafeInteger(moment)).toBe(true);
+    }
+    time.now = record.resolveAt + 1000;
+    expect((await handleState(deps, BOB)).status).toBe("done");
+    expect(war.attacks()[0]?.status).toBe("resolved");
+    time.now = ((await stateOf(repo, ALICE)).raid?.returnsAt ?? 0) + 1000;
+    const back = await handleState(deps, ALICE);
+    if (back.status !== "done") throw new Error("état attendu");
+    expect(back.state.raid).toBeNull();
+    expect(back.state.reports[0]?.kind).toBe("raid");
+  }
+
+  it("elle part, se relit à la visite suivante, entre dans la file et se règle", async () => {
+    const played = await aliceAttacks(false);
+    played.time.now += 1000;
+    expect((await handleState(played.deps, ALICE)).status).toBe("done");
+    await bobIsFought(played);
+  });
+
+  it("déjà enregistrée avec une demi-milliseconde, que la file avait refusée : la visite la répare", async () => {
+    const played = await aliceAttacks(true);
+    const { repo, war, time, deps } = played;
+    expect(war.attacks()).toEqual([]);
+    const stored = await repo.load(ALICE);
+    if (stored === null) throw new Error("partie attendue");
+    const broken = stored.state.replace(
+      /("startedAt":\d+,"arrivesAt":\d+)(,"resolveAt":\d+)/,
+      "$1.5$2.5",
+    );
+    expect(broken).not.toBe(stored.state);
+    await repo.commit({
+      playerId: ALICE,
+      expectedVersion: stored.version,
+      state: broken,
+      order: null,
+    });
+
+    time.now += 1000;
+    expect((await handleState(deps, ALICE)).status).toBe("done");
+    expect((await repo.load(ALICE))?.state).not.toContain(".5");
+    await bobIsFought(played);
+  });
+});
