@@ -4,9 +4,11 @@ import { createElement, isValidElement } from "react";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
-import { countGesturesOn, pendingGestures } from "../game/gestures";
+import { countGesturesOn, noteGesture, pendingGestures } from "../game/gestures";
+import { legendHandlers } from "../game/useLegend";
 import { ClosedLevel } from "./ClosedLevel";
-import { HelpFoldButton } from "./HelpFold";
+import { CentrosomeHelp } from "./CentrosomeHelp";
+import { LegendButton } from "./IconLegend";
 import { TroopSummary } from "./TroopSummary";
 
 /**
@@ -29,8 +31,12 @@ function player(): PlayerState {
   };
 }
 
-/** Le bouton de ce `data-testid` ; le « ? » est dessiné par `HelpFoldButton`, sans état. */
-function button(node: ReactNode, testId: string): { onClick: () => void } | null {
+interface Touched {
+  readonly onClick: () => void;
+  readonly ref?: unknown;
+}
+
+function button(node: ReactNode, testId: string): Touched | null {
   if (Array.isArray(node)) {
     for (const child of node as ReactNode[]) {
       const found = button(child, testId);
@@ -38,13 +44,20 @@ function button(node: ReactNode, testId: string): { onClick: () => void } | null
     }
     return null;
   }
-  if (!isValidElement<{ children?: ReactNode; onClick?: () => void; "data-testid"?: string }>(node))
+  if (
+    !isValidElement<{
+      children?: ReactNode;
+      onClick?: () => void;
+      ref?: unknown;
+      "data-testid"?: string;
+    }>(node)
+  )
     return null;
-  if (node.type === HelpFoldButton) {
-    return button(HelpFoldButton(node.props as Parameters<typeof HelpFoldButton>[0]), testId);
+  if (node.type === LegendButton) {
+    return button(LegendButton(node.props as Parameters<typeof LegendButton>[0]), testId);
   }
   if (node.type === "button" && node.props["data-testid"] === testId && node.props.onClick) {
-    return { onClick: node.props.onClick };
+    return { onClick: node.props.onClick, ref: node.props.ref };
   }
   return button(node.props.children, testId);
 }
@@ -64,34 +77,48 @@ afterEach(() => {
 });
 
 describe("le « ? » du Centrosome, touché", () => {
-  const summary = (open: boolean, onHelp: () => void = nothing) =>
-    TroopSummary({ state: player(), lang: "fr", helpOpen: open, onHelp });
+  const legendOf = (open: boolean, setOpen: (open: boolean) => void = nothing) => ({
+    ...{ open, id: "aide", button: { current: null }, panel: { current: null } },
+    toggle: legendHandlers({
+      ...{ open, setOpen, focusButton: nothing, note: noteGesture },
+      gesture: "foldHelpCentrosome",
+    }).toggle,
+  });
+  type Legend = ReturnType<typeof legendOf>;
+  const props = (legend: Legend) => ({
+    ...{ state: player(), picked: null, old: ["hunter"] as const, legend, hunger: null },
+    lang: "fr" as const,
+  });
 
-  it("ouvre l'aide : le geste `foldHelpCentrosome` est compté, la page l'ouvre", () => {
+  it("ouvre l'aide : le geste `foldHelpCentrosome` est compté", () => {
     const shelf = memory();
     countGesturesOn(shelf);
-    let toggled = 0;
-    button(
-      summary(false, () => {
-        toggled += 1;
-      }),
-      "help-fold",
-    )?.onClick();
-    expect(toggled).toBe(1);
+    const said: boolean[] = [];
+    const closed = legendOf(false, (open) => said.push(open));
+    button(TroopSummary(props(closed)), "legend-open")?.onClick();
+    expect(said).toEqual([true]);
     expect(pendingGestures(shelf)).toEqual({ foldHelpCentrosome: 1 });
   });
 
   it("ouverte, l'aide se lit ; la refermer ne compte rien", () => {
     const shelf = memory();
     countGesturesOn(shelf);
-    const html = renderToStaticMarkup(
-      createElement(TroopSummary, { state: player(), lang: "fr", helpOpen: true, onHelp: nothing }),
-    );
-    expect(html).toMatch(/<dl[^>]*id="centro-help"/);
-    expect(html).not.toMatch(/<dl[^>]*hidden/);
+    const said: boolean[] = [];
+    const opened = legendOf(true, (open) => said.push(open));
+    const html = renderToStaticMarkup(createElement(CentrosomeHelp, props(opened)));
+    expect(html).toContain('data-testid="centro-help"');
     expect(html).toContain('data-testid="centro-help-closed"');
-    button(summary(true), "help-fold")?.onClick();
+    expect(html).toContain('data-testid="centro-help-old"');
+    button(TroopSummary(props(opened)), "legend-open")?.onClick();
+    expect(said).toEqual([false]);
     expect(pendingGestures(shelf)).toEqual({});
+  });
+
+  it("le « ? » et son aide sont tenus par useLegend : Échap referme l'aide seule", () => {
+    const legend = legendOf(true);
+    expect(button(TroopSummary(props(legend)), "legend-open")?.ref).toBe(legend.button);
+    const region = renderToStaticMarkup(createElement(CentrosomeHelp, props(legend)));
+    expect(region).toMatch(/^<div id="aide" role="region"/);
   });
 });
 

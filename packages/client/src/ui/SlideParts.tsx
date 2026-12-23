@@ -6,8 +6,8 @@ import type { NextStep as NextStepNow } from "./NextStep";
 import type { NucleusMenu as NucleusMenuNow } from "./NucleusMenu";
 import { OnDemand } from "./OnDemand";
 import type { SheetLegend as SheetLegendNow } from "./SheetLegend";
-import type { BuildingNote as BuildingNoteNow } from "./BuildingNote";
-import type { SheetQueued as SheetQueuedNow } from "./SheetQueued";
+import { SheetRefusal } from "./SheetRefusal";
+import type { SheetWorks as SheetWorksNow } from "./SheetWorks";
 import type { SlideLayer as SlideLayerNow } from "./SlideLayer";
 import type { SlideTable as SlideTableNow } from "./SlideTable";
 import type { SlideTools as SlideToolsNow } from "./SlideTools";
@@ -31,10 +31,7 @@ const cellLegend = createPart(() => import("./CellLegend").then((module) => modu
 
 const sheetLegend = createPart(() => import("./SheetLegend").then((module) => module.SheetLegend));
 
-const buildingNote = createPart(() =>
-  import("./BuildingNote").then((module) => module.BuildingNote),
-);
-const sheetQueued = createPart(() => import("./SheetQueued").then((module) => module.SheetQueued));
+const sheetWorks = createPart(() => import("./SheetWorks").then((module) => module.SheetWorks));
 
 const nothing = (): null => null;
 
@@ -90,12 +87,15 @@ export function SheetLegend(props: ComponentProps<typeof SheetLegendNow>) {
   return <OnDemand part={sheetLegend} props={props} still={nothing} />;
 }
 
-/** Dans la fiche d'un organite, son chantier en cours, en icônes (G-60). */
-export function BuildingNote(props: ComponentProps<typeof BuildingNoteNow>) {
-  return <OnDemand part={buildingNote} props={props} still={nothing} />;
-}
-
-/** Dans la fiche d'un organite, ses niveaux qui attendent dans la file (G-60). */
-export function SheetQueued(props: ComponentProps<typeof SheetQueuedNow>) {
-  return <OnDemand part={sheetQueued} props={props} still={nothing} />;
+export function SheetWorks(
+  props: ComponentProps<typeof SheetWorksNow> & ComponentProps<typeof SheetRefusal>,
+) {
+  const { canUpgrade, onGo, ...works } = props;
+  const { state, id, lang } = works;
+  return (
+    <>
+      <OnDemand part={sheetWorks} props={works} still={nothing} />
+      <SheetRefusal {...{ state, id, lang, canUpgrade, onGo }} />
+    </>
+  );
 }

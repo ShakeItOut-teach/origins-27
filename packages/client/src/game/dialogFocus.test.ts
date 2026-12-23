@@ -100,9 +100,12 @@ class FakePage {
   }
 }
 
+let made = 0;
+
 /** Un élément factice : focalisable ou non, ses enfants, ses écouteurs. */
 class FakeElement extends FakePage {
   isConnected = true;
+  readonly order = made++;
   constructor(
     readonly page: FakePage,
     readonly focusable: boolean,
@@ -115,6 +118,11 @@ class FakeElement extends FakePage {
   }
   contains(node: unknown): boolean {
     return node === this || this.children.some((child) => child.contains(node));
+  }
+  compareDocumentPosition(other: FakeElement): number {
+    if (this.contains(other)) return 20;
+    if (other.contains(this)) return 10;
+    return other.order < this.order ? 2 : 4;
   }
   querySelectorAll(): FakeElement[] {
     return this.children.flatMap((child) => [
@@ -206,6 +214,32 @@ describe("un dialogue qui laisse la lame libre (F-12)", () => {
     const back = key("Tab", true);
     around.fire("keydown", back.event);
     expect(page.activeElement === pigment).toBe(true);
+  });
+
+  it("depuis un élément de la fiche retiré du parcours, Tab laisse le navigateur aller au suivant", () => {
+    const { page } = open();
+    const croix = new FakeElement(page, true);
+    const champ = new FakeElement(page, true);
+    const barre = new FakeElement(page, false, [champ]);
+    const fin = new FakeElement(page, false);
+    const panel = new FakeElement(page, false, [croix, barre, fin]);
+    open({
+      panel: panel as unknown as HTMLElement,
+      page: page as unknown as Document,
+      around: null,
+    });
+    for (const backwards of [false, true]) {
+      barre.focus();
+      const pressed = key("Tab", backwards);
+      panel.fire("keydown", pressed.event);
+      expect(pressed.seen.prevented).toBe(false);
+      expect(page.activeElement === barre).toBe(true);
+    }
+    fin.focus();
+    const last = key("Tab");
+    panel.fire("keydown", last.event);
+    expect(last.seen.prevented).toBe(true);
+    expect(page.activeElement === croix).toBe(true);
   });
 
   it("Échap la ferme depuis la lame comme depuis la fiche", () => {

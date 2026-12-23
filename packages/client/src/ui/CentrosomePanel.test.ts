@@ -1,22 +1,31 @@
-import { MICRO, applyOrder, createPlayer, troopForce, troopShown } from "@o27/core";
+import {
+  MICRO,
+  applyOrder,
+  birthUpkeep,
+  closedRanks,
+  createPlayer,
+  maxTrainable,
+  troopForce,
+  troopShown,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, TROOP_IDS } from "@o27/data";
+import { BALANCE } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import type { Lot } from "../game/centrosomeView";
-import { troopLook } from "../game/glyphsTroops";
-import { formatCount } from "../game/text";
+import type { Asked } from "../game/centrosomeView";
+import { birthLines } from "../game/centrosome";
+import { formatCount, formatPerHour } from "../game/text";
+import { ArmyFolds } from "./ArmyFolds";
+import { BirthQueue } from "./BirthQueue";
 import { CentrosomeHelp } from "./CentrosomeHelp";
 import { CentrosomePanel } from "./CentrosomePanel";
-import { TroopBar } from "./TroopBar";
+import { ClosedLevel } from "./ClosedLevel";
+import { TroopTile } from "./TroopTile";
+import { TroopTray } from "./TroopTray";
+import { UpgradeLine } from "./UpgradeLine";
 
-/**
- * Le Centrosome sans texte (ADR 0131) : chaque cellule fille sur deux lignes, en signes et en
- * chiffres ; toucher la choisit sans rien déplier ; la barre du bas la fait naître par lot ; les
- * niveaux fermés sous cadenas, avec ce qui manque, dès que leur recherche existe (F-03).
- */
 const T0 = 1_800_000_000_000;
 const nothing = (): void => undefined;
 
@@ -35,11 +44,29 @@ function player(rich: boolean, tier = 8): PlayerState {
 
 const panel = (state: PlayerState): string =>
   renderToStaticMarkup(
-    createElement(CentrosomePanel, { state, lang: "fr", onOrder: nothing, onResearch: nothing }),
+    createElement(CentrosomePanel, {
+      state,
+      lang: "fr",
+      onOrder: nothing,
+      onResearch: nothing,
+      onOpen: nothing,
+      onGo: nothing,
+      offer: "prix de la montée",
+      children: "chantier en cours",
+    }),
   );
-const bar = (state: PlayerState, troop: TroopId, lot: Lot = 1): string =>
+const typed = (n: number): Asked => ({ count: n, by: "typed" });
+const bar = (state: PlayerState, troop: TroopId, asked: Asked = typed(1)): string =>
   renderToStaticMarkup(
-    createElement(TroopBar, { state, lang: "fr", troop, lot, onLot: nothing, onOrder: nothing }),
+    createElement(TroopTray, {
+      ...{ state, troop, asked, alive: "still" },
+      lang: "fr",
+      fieldRef: { current: null },
+      onAsked: nothing,
+      onLaunch: nothing,
+      onOpen: nothing,
+      onGo: nothing,
+    }),
   );
 const count = (html: string, pattern: RegExp): number => html.match(pattern)?.length ?? 0;
 
@@ -54,88 +81,129 @@ function ordered(state: PlayerState, orders: readonly Order[]): PlayerState {
 
 const hunters = (n: number): Order => ({ type: "trainTroop", troop: "hunter", count: n });
 
-/** La ligne d'une cellule fille, telle que le joueur la voit. */
-const row = (html: string, troop: TroopId): string =>
-  new RegExp(`data-testid="troop-row-${troop}"[^]*?</li>`).exec(html)?.[0] ?? "";
+const tile = (html: string, troop: TroopId): string =>
+  new RegExp(`data-testid="troop-pick-${troop}"[^]*?</button>`).exec(html)?.[0] ?? "";
+const shownTiles = (html: string): (string | undefined)[] =>
+  [...html.matchAll(/data-testid="troop-pick-([a-z]+)"/g)].map((m) => m[1]);
+const withTroops = (state: PlayerState, troops: Partial<PlayerState["troops"]>): PlayerState => ({
+  ...state,
+  troops: { ...state.troops, ...troops },
+});
 
-describe("une cellule fille sur deux lignes, sans mots (ADR 0131)", () => {
-  const state = player(true);
-  const shown = TROOP_IDS.filter((id) => troopShown(state, id));
+const fold = (html: string, id: string): string =>
+  new RegExp(`<button[^>]*data-testid="${id}"[^]*?</button>`).exec(html)?.[0] ?? "";
+const folds = (old: readonly TroopId[]): string =>
+  renderToStaticMarkup(
+    createElement(ArmyFolds, {
+      ...{ state: player(true), old, oldOpen: true },
+      lang: "fr",
+      onOld: nothing,
+      onResearch: nothing,
+      children: createElement("ul", { id: "troops-old" }),
+    }),
+  );
 
-  it("une ligne par cellule fille ouverte ; « Naître » n'est que dans la barre du bas", () => {
-    expect(shown.length).toBeGreaterThan(2);
+describe("à l'ouverture : son armée d'abord", () => {
+  const state = withTroops(player(true), { toxic: 12, guardian: 1200, hunter: 300 });
+
+  it("les cellules filles qu'on a, du plus haut niveau au plus bas, la plus forte d'abord ; ni cadenas ni zéro", () => {
     const html = panel(state);
-    expect(count(html, /data-testid="troop-pick-/g)).toBe(shown.length);
-    expect(count(html, /data-testid="train-[a-z]+"/g)).toBe(1);
+    expect(shownTiles(html)).toEqual(["toxic", "guardian", "scout", "carrier"]);
+    expect(html).not.toContain("troop-locked");
+    expect(html.replace(/<[^>]*>/g, " ")).not.toMatch(/(^|\s)0(\s|$)/);
   });
 
-  it("deux lignes : la tête (silhouette, nom, combien on en a), puis les signes et leurs chiffres", () => {
-    const line = row(panel(state), "hunter");
-    expect(count(line, /data-testid="troop-head-hunter"/g)).toBe(1);
-    expect(count(line, /data-testid="troop-figures-hunter"/g)).toBe(1);
-    expect(line).toContain('aria-label="Vous en avez\u00A0: 0"');
-    expect(line).toContain(`aria-label="Attaque\u00A0: ${String(BALANCE.troops.hunter.power)}"`);
-    expect(line).toMatch(/aria-label="Défense\u00A0: \d+"/);
-    expect(line).toMatch(/aria-label="Naît en\u00A0: [^"]+"/);
-    expect(line).toMatch(
-      /role="img" aria-label="[^"]+\u00A0: [^"]+" data-testid="troop-price-hunter-sugar"/,
-    );
-    for (const glyph of ["stat-owned", "stat-attack", "rubric-defense", "stat-birth"]) {
-      expect(line).toContain(`data-glyph="${glyph}"`);
-    }
-  });
-
-  it("plus de fiche dépliée, plus de vitesse, plus de mots sur la ligne", () => {
+  it("chaque case : la silhouette, combien on en a, son nom ; l'attaque et la défense dans le panneau", () => {
     const html = panel(state);
-    expect(html).not.toContain("troop-stats");
-    expect(html).not.toContain("Vitesse");
-    expect(html).not.toContain("Porte");
-    // Les mots ne sont dits qu'au lecteur d'écran : le texte visible n'en a pas.
-    expect(html.replace(/<[^>]*>/g, " ")).not.toContain("Attaque");
-    expect(row(html, "hunter")).not.toContain("troop-strong");
-  });
-
-  it("chaque chiffre est dit au lecteur d'écran : une image nommée, jamais un nom posé sur un simple texte (F-11)", () => {
-    const html = panel(state);
+    const one = tile(html, "guardian");
+    expect(one).toContain(`Vous en avez\u00A0: ${formatCount(1200, "fr")}`);
+    expect(one).toMatch(/class="troop-tile-name">(Macrophage|Gardienne)</);
+    expect(one).not.toContain("Attaque");
+    const tray = bar(state, "guardian");
+    expect(tray).toContain(`aria-label="Attaque\u00A0: ${String(BALANCE.troops.guardian.power)}"`);
+    expect(tray).toMatch(/aria-label="Défense\u00A0: \d+"/);
+    expect(html).not.toContain("{n}");
+    expect(html).not.toContain("{d}");
     for (const tag of html.match(/<(span|p)[^>]*aria-label=[^>]*>/g) ?? []) {
       expect(tag).toMatch(/role="(img|group)"/);
     }
-    expect(html).not.toContain("{n}");
-    expect(html).not.toContain("{d}");
   });
 
-  it("le nombre qu'on en a s'écrit à la façon de la langue (« 1 200 »)", () => {
-    const html = panel({ ...state, troops: { ...state.troops, hunter: 1200 } });
-    expect(html).toContain(`Vous en avez\u00A0: ${formatCount(1200, "fr")}`);
-  });
-
-  it("du niveau 1 au niveau 5 : les lignes suivent le niveau de chaque silhouette", () => {
-    const html = panel({ ...state, troopRank: 5 });
-    const order = [...html.matchAll(/data-testid="troop-row-([a-z]+)"/g)].map(
-      (m) => troopLook(m[1] as TroopId).rank,
-    );
-    expect(order.length).toBeGreaterThan(8);
-    expect(order).toEqual([...order].sort((one, other) => one - other));
-  });
-
-  it("toucher une ligne la choisit : une seule est pressée, la première d'abord", () => {
+  it("une seule est choisie : la tête de l'armée, tant que rien n'est retenu", () => {
     const html = panel(state);
-    expect(count(html, /aria-pressed="true"[^>]*data-testid="troop-pick-/g)).toBe(1);
-    expect(html).toMatch(/aria-pressed="true"[^>]*data-testid="troop-pick-hunter"/);
+    expect(count(html, /aria-pressed="true"/g)).toBe(1);
+    expect(html).toMatch(/aria-pressed="true"[^>]*data-testid="troop-pick-toxic"/);
+    expect(count(html, /data-testid="train-[a-z]+"/g)).toBe(1);
+  });
+
+  it("les anciennes rangées sous un bouton, dites au lecteur d'écran avec leurs niveaux et leur nombre", () => {
+    const html = panel(state);
+    const old = fold(html, "old-fold");
+    expect(old).toContain('aria-expanded="false"');
+    expect(old).toContain(">Anciennes<");
+    expect(old).toContain('aria-label="Vous en avez\u00A0: 300"');
+    expect(old).toContain('data-testid="troop-rank">1<');
+    expect(old).toContain('aria-label="Niveau 1"');
+    const closed = fold(html, "closed-fold");
+    for (const rank of [3, 4, 5]) expect(closed).toContain(`aria-label="Niveau ${String(rank)}"`);
+    for (const one of [old, closed])
+      expect(/<button[^>]*>/.exec(one)?.[0]).not.toContain("aria-label");
+    expect(html).not.toContain('data-testid="troop-pick-hunter"');
+  });
+
+  it("aucune ancienne vivante : ni signe « combien » ni zéro", () => {
+    const old = fold(panel(player(true)), "old-fold");
+    expect(old).toContain('data-testid="troop-rank">1<');
+    expect(old).not.toContain("Vous en avez");
+    expect(old.replace(/<[^>]*>/g, " ")).not.toMatch(/(^|\s)0(\s|$)/);
+  });
+
+  it("un repli porte son propre dessin, pas celui d'« aller » (G-04)", () => {
+    const html = panel(state);
+    for (const id of ["old-fold", "closed-fold"]) {
+      expect(fold(html, id)).toContain('data-icon="unfold"');
+      expect(fold(html, id)).not.toContain('data-icon="next"');
+    }
+  });
+
+  it("un repli fermé ne désigne pas une liste absente", () => {
+    const html = panel(state);
+    for (const id of ["old-fold", "closed-fold"])
+      expect(fold(html, id)).not.toContain("aria-controls");
+    expect(fold(folds(["hunter"]), "old-fold")).toContain('aria-controls="troops-old"');
+  });
+
+  it("plus aucune ancienne : ni bouton ni liste vide", () => {
+    expect(folds(["hunter"])).toContain('id="troops-old"');
+    expect(folds([])).toContain("closed-fold");
+    expect(folds([])).not.toContain("troops-old");
+  });
+
+  it("sans anciennes, pas de bouton", () => {
+    expect(panel(player(true, 4))).not.toContain("old-fold");
+  });
+
+  it("aucune cellule fille encore : pas de tête remplie de zéros, on en fait naître tout de suite", () => {
+    const html = panel(player(true, 4));
+    expect(html).not.toContain('data-testid="troops-count"');
+    expect(html).toContain('data-testid="legend-open"');
+    expect(shownTiles(html)).toEqual(["hunter", "armored", "swift"]);
+    expect(html).toMatch(/data-testid="train-hunter">Naître × 1</);
+    expect(html.replace(/<[^>]*>/g, " ")).not.toMatch(/(^|\s)0(\s|$)/);
   });
 });
 
 describe("rien en avance (F-03)", () => {
   it("avant les rivaux : ni défense sur les lignes, ni en tête ; ni niveau fermé", () => {
-    const html = panel(player(true, 4));
-    expect(html).not.toContain("Défense");
+    const html = panel(withTroops(player(true, 4), { hunter: 3 }));
+    expect(html).not.toContain('aria-label="Défense');
     expect(html).not.toContain('data-testid="troops-defense"');
     expect(html).not.toContain("troop-closed");
     expect(html).not.toContain("troop-locked");
   });
 
   it("les rivaux ouverts : la défense ; toujours pas de niveau fermé avant sa recherche", () => {
-    const html = panel(player(true, 5));
+    const html = panel(withTroops(player(true, 5), { hunter: 3 }));
     expect(html).toContain('data-testid="troops-defense"');
     expect(html).not.toContain("troop-closed");
   });
@@ -155,28 +223,56 @@ describe("la tête : toutes les cellules filles ensemble, comptées par le moteu
     expect(html).toContain(
       `aria-label="Défense de toutes\u00A0: ${formatCount(force.defense, "fr")}"`,
     );
-    expect(html).toMatch(/aria-label="Entretien\u00A0: [^"]*\u00A0\/\u00A0h"/);
+    expect(html).toMatch(/aria-label="Entretien\u00A0: [^"]*\u00A0\/\u00A0h/);
   });
 
   it("un « ? » en tête, qui ouvre l'aide des signes", () => {
     const html = panel(player(true));
-    expect(html).toMatch(/aria-label="Que disent ces signes\u00A0\?"[^>]*data-testid="help-fold"/);
-    expect(html).toContain('aria-expanded="false"');
-    expect(html).toMatch(/<dl[^>]*id="centro-help"[^>]*hidden=""/);
+    expect(html).toMatch(
+      /aria-label="Que disent ces signes\u00A0\?"[^>]*aria-expanded="false"[^>]*data-testid="legend-open"/,
+    );
+  });
+
+  it("fermée, l'aide n'est pas rendue", () => {
+    expect(panel(player(true))).not.toContain("centro-help");
   });
 });
 
+const help = (
+  state: PlayerState,
+  more: { picked?: TroopId; old?: readonly TroopId[]; short?: boolean } = {},
+) =>
+  renderToStaticMarkup(
+    createElement(CentrosomeHelp, {
+      state,
+      lang: "fr",
+      picked: more.picked ?? null,
+      old: more.old ?? [],
+      hunger:
+        more.short === undefined
+          ? null
+          : { text: "−9\u00A0/\u00A0h", said: "−9\u00A0/\u00A0h", short: more.short },
+      legend: {
+        ...{ open: true, id: "aide", button: { current: null }, panel: { current: null } },
+        toggle: nothing,
+      },
+    }),
+  );
+
 describe("l'aide « ? » ne parle que de ce qui est ouvert (F-03)", () => {
-  const help = (state: PlayerState): string =>
-    renderToStaticMarkup(
-      createElement(CentrosomeHelp, { state, lang: "fr", id: "aide", open: true }),
-    );
+  it("l'aide montre une ancienne, avec son niveau", () => {
+    const old = /data-testid="centro-help-old"[^]*?<\/dt>/;
+    const sign = old.exec(help(player(true), { old: ["hunter"] }))?.[0] ?? "";
+    expect(sign).toContain('data-troop-glyph="hunter"');
+    expect(sign).toContain('data-testid="troop-rank">1<');
+    expect(sign).toContain('data-icon="cells"');
+    expect(help(player(true))).not.toMatch(old);
+  });
 
   it("chaque signe, avec sa phrase ; le cadenas seulement quand un niveau est fermé", () => {
     const early = help(player(true, 4));
     expect(early).toContain('data-glyph="stat-attack"');
-    // L'entretien : la fourchette de la barre du bas, puis le sucre qu'il coûte (G-60).
-    expect(early).toMatch(/data-icon="upkeep"[\s\S]*?data-icon="sugar"/);
+    expect(early).toMatch(/data-testid="centro-help-upkeep"[^]*?data-icon="upkeep"/);
     expect(early).not.toContain("centro-help-defense");
     expect(early).not.toContain("centro-help-closed");
     const html = help(player(true));
@@ -191,94 +287,283 @@ describe("l'aide « ? » ne parle que de ce qui est ouvert (F-03)", () => {
   });
 });
 
-describe("les niveaux fermés, sous cadenas (ADR 0131, F-03, G-13, G-22)", () => {
-  it("au palier des niveaux, le rang 2 acquis : les niveaux 3, 4 et 5, après les ouverts", () => {
+describe("les niveaux fermés, rangés sous un cadenas (F-03, G-13, G-22)", () => {
+  const closed = (state: PlayerState): string =>
+    closedRanks(state)
+      .map((level) =>
+        renderToStaticMarkup(
+          createElement(ClosedLevel, {
+            level,
+            now: state.now,
+            lang: "fr",
+            onResearch: nothing,
+            asked: false,
+            onAsk: nothing,
+          }),
+        ),
+      )
+      .join("");
+
+  it("un seul bouton, son cadenas et les niveaux fermés ; rien d'autre avant qu'on le touche", () => {
     const html = panel(player(true));
-    expect([...html.matchAll(/data-testid="troop-closed-(\d)"/g)].map((m) => m[1])).toEqual([
+    const locked = fold(html, "closed-fold");
+    expect(locked).toContain('aria-expanded="false"');
+    expect(locked).toContain('data-icon="lock"');
+    expect(locked).toContain(">Fermées<");
+    expect([...locked.matchAll(/data-testid="troop-rank">(\d)</g)].map((m) => m[1])).toEqual([
       "3",
       "4",
       "5",
     ]);
-    expect(html.indexOf("troop-closed-3")).toBeGreaterThan(html.lastIndexOf("troop-row-"));
+    expect(html).not.toContain("troop-closed-3");
   });
 
   it("une silhouette fermée : un bouton éteint, sous un cadenas gravé, avec son niveau, sans nom (G-06)", () => {
-    const html = panel(player(true));
-    const closed = /data-testid="troop-closed-3"[^]*?<\/li>/.exec(html)?.[0] ?? "";
-    expect(count(closed, /aria-disabled="true"/g)).toBe(4);
-    expect(count(closed, /data-glyph="screen-lock"/g)).toBe(4);
-    expect(closed).toContain('aria-label="Cellule fille fermée, niveau 3"');
-    expect(count(closed, /data-testid="troop-rank">3</g)).toBe(4);
-    for (const troop of TROOP_IDS.filter((id) => troopLook(id).rank === 3)) {
-      expect(closed).not.toContain(`Attaque`);
-      expect(html).not.toContain(`data-testid="troop-row-${troop}"`);
-    }
+    const html = closed(player(true));
+    const three = /data-testid="troop-closed-3"[^]*?<\/li>/.exec(html)?.[0] ?? "";
+    expect(count(three, /aria-disabled="true"/g)).toBe(4);
+    expect(count(three, /data-glyph="screen-lock"/g)).toBe(4);
+    expect(three).toContain('aria-label="Cellule fille fermée, niveau 3"');
+    expect(count(three, /data-testid="troop-rank">3</g)).toBe(4);
+    expect(three).not.toContain("Attaque");
   });
 
-  it("ce qui manque se lit sans rien toucher : les organites à monter, puis la recherche au Réticulum", () => {
-    const closed = /data-testid="troop-closed-3"[^]*?<\/li>/.exec(panel(player(true)))?.[0] ?? "";
-    expect(closed).toContain('data-testid="missing-buildings"');
-    expect(closed).toMatch(
+  it("ce qui manque : les organites à monter, puis la recherche au Réticulum", () => {
+    const three = /data-testid="troop-closed-3"[^]*?<\/li>/.exec(closed(player(true)))?.[0] ?? "";
+    expect(three).toContain('data-testid="missing-buildings"');
+    expect(three).toMatch(
       /data-testid="rank-path-3"[^]*?Cellules filles de niveau 3\s: recherche au Réticulum/,
     );
-    expect(closed).toMatch(/aria-describedby="closed-why-3"/);
-    expect(closed).toContain('id="closed-why-3"');
+    expect(three).toMatch(/aria-describedby="closed-why-3"/);
+    expect(three).toContain('id="closed-why-3"');
   });
 
   it("tous les niveaux acquis : plus de cadenas", () => {
-    expect(panel({ ...player(true), troopRank: 5 })).not.toContain("troop-closed");
+    expect(panel({ ...player(true), troopRank: 5 })).not.toContain("closed-fold");
   });
 });
 
-describe("la barre du bas : un lot, son prix, « Naître × n » (ADR 0131)", () => {
-  it("quatre lots, +1, +10, +100, Max ; celui choisi est pressé, le bouton dit combien", () => {
-    const html = bar(player(true), "hunter", 10);
-    expect(count(html, /data-testid="lot-(1|10|100|max)"/g)).toBe(4);
-    expect(html).toMatch(/aria-pressed="true"[^>]*data-testid="lot-10"/);
-    expect(html).toMatch(/data-testid="train-hunter">Naître × 10</);
-    expect(html).toMatch(/aria-label="Le plus possible\u00A0: [\d\u202F\u00A0 ]+"/);
+describe("le panneau du bas : la cellule choisie, son nombre, son prix, « Naître × n »", () => {
+  it("un champ à chiffres, un curseur jusqu'au maximum, et « Max » ; plus de +1, +10 ni +100", () => {
+    const state = player(true);
+    const most = String(maxTrainable(state, "hunter"));
+    const html = bar(state, "hunter", typed(37));
+    const field = /<input[^>]*data-testid="slider-field"[^>]*>/.exec(html)?.[0] ?? "";
+    expect(field).toContain('inputMode="numeric"');
+    expect(field).toContain('value="37"');
+    expect(field).toContain('aria-label="Combien en faire naître"');
+    const range = /<input[^>]*data-testid="slider-range"[^>]*>/.exec(html)?.[0] ?? "";
+    expect(range).toContain(`max="${most}"`);
+    expect(range).toContain('value="37"');
+    expect(html).toContain(`>Max ${formatCount(Number(most), "fr")}<`);
+    expect(html).toContain("en gardant une réserve si possible");
+    expect(html).not.toMatch(/\+1|\+10|\+100/);
+    expect(html).toMatch(/data-testid="train-hunter">Naître × 37</);
   });
 
-  it("le prix et l'entretien sont ceux du lot choisi", () => {
-    const one = bar(player(true), "hunter", 1);
-    const hundred = bar(player(true), "hunter", 100);
-    const sugar = (html: string): string =>
-      /data-testid="troop-cost-sugar"[^>]*>[^]*?<\/svg>([^<]+)</.exec(html)?.[1] ?? "";
-    expect(Number(sugar(hundred).replace(/\D/g, ""))).toBe(
-      100 * Number(sugar(one).replace(/\D/g, "")),
-    );
+  it("le prix et le temps sont ceux du nombre choisi", () => {
+    const state = player(true);
+    const price = (n: number): number =>
+      Number(
+        (
+          /aria-label="Sucre\u00A0: ([^"]+)"|aria-label="ATP\u00A0: ([^"]+)"/
+            .exec(bar(state, "hunter", typed(n)))
+            ?.slice(1)
+            .join("") ?? ""
+        ).replace(/\D/g, ""),
+      );
+    expect(price(1)).toBeGreaterThan(0);
+    expect(price(37)).toBe(37 * price(1));
+    const said = (n: number): string =>
+      /aria-label="Naît en\u00A0: ([^"]+)"/.exec(bar(state, "hunter", typed(n)))?.[1] ?? "";
+    expect(said(37)).not.toBe(said(1));
+    expect(birthLines(ordered(state, [hunters(37)]), "fr")[0]?.holes.d).toBe(said(37));
   });
 
-  it("trop pauvre pour le lot : « Naître » éteint, et ce qui manque dit juste dessous", () => {
-    const html = bar(player(false), "hunter", 10);
-    expect(html).toMatch(/disabled=""[^>]*data-testid="train-hunter"/);
-    expect(html).toMatch(/data-testid="train-hunter"[^]*?data-testid="missing-brief"/);
+  it("un nombre payable au-delà de Max n'est pas réécrit", () => {
+    const price = BALANCE.troops.hunter.cost.sugar;
+    const sugar = 10 * price * MICRO;
+    const state = { ...player(true), resources: { ...player(true).resources, sugar } };
+    const html = bar(state, "hunter", typed(10));
+    expect(html).toContain(">Naître × 10<");
+    expect(html).toContain(">Max 9<");
+    expect(html).toContain('aria-valuetext="10"');
+    expect(html).not.toContain('data-missing=""');
+    expect(bar(state, "hunter", typed(999))).toContain(">Naître × 10<");
+  });
+
+  it("jamais plus que ce qui est payable : un nombre devenu trop grand y est ramené", () => {
+    const most = maxTrainable(player(true), "hunter", 100);
+    const html = bar(player(true), "hunter", typed(1_000_000));
+    expect(html).toContain(`>Naître × ${formatCount(most, "fr")}<`);
+    expect(html).not.toContain('data-missing=""');
+  });
+
+  it("trop pauvre : « Naître » éteint, et ce qui manque prend la place du curseur (G-13, G-38)", () => {
+    const html = bar(player(false), "hunter", typed(10));
+    expect(html).toMatch(/disabled=""[^>]*data-testid="train-hunter"[^>]*>Naître × 1</);
+    expect(html).toMatch(/data-testid="birth-missing"[^]*?data-testid="missing-sugar"/);
     expect(html).toContain('data-missing=""');
+    expect(html).not.toContain("slider-range");
+    expect(html).not.toContain("slider-max");
+    const why = /aria-describedby="([^"]+)"/.exec(html)?.[1] ?? "absent";
+    expect(html).toContain(`id="${why}"`);
   });
 
-  it("« Max » sans rien en poche : une seule, et ce qui manque est dit", () => {
-    const html = bar(player(false), "hunter", "max");
-    expect(html).toMatch(/data-testid="train-hunter">Naître × 1</);
-    expect(html).toContain('data-testid="missing-brief"');
+  it("un prix plus grand que la réserve : le panneau le dit et mène à la Vacuole", () => {
+    const poor = player(false);
+    const small = { ...poor, organelles: { ...poor.organelles, vacuole: 0 } };
+    const html = bar({ ...small, troopRank: 5, tier: 12 }, "eurypterid");
+    expect(html).toContain("Ce prix dépasse");
+    expect(html).toMatch(/data-testid="birth-path-store"[^>]*>Construire la Vacuole</i);
   });
 
-  it("la proie qu'elle frappe plus fort se dit dans la barre, tirée de l'équilibrage", () => {
+  it("sa naissance en cours se lit dans le panneau : combien, et le temps qui reste", () => {
+    const state = ordered(player(true), [hunters(12)]);
+    const html = bar(state, "hunter");
+    expect(html).toMatch(/data-testid="tray-growing">\+12<svg[^>]*data-icon="time"[^]*?<\/svg>\d/);
+    expect(bar(state, "toxic")).not.toContain("tray-growing");
+  });
+
+  it("ses trois lignes sont là pour toutes, même vides : le panneau garde sa hauteur", () => {
+    for (const html of [bar(player(true), "carrier"), bar(player(false), "hunter")]) {
+      expect(count(html, /class="troop-tray-worth"/g)).toBe(1);
+      expect(count(html, /class="troop-tray-fact"/g)).toBe(2);
+      expect(count(html, /class="troop-tray-price"/g)).toBe(1);
+    }
+  });
+
+  it("la proie qu'elle frappe plus fort se lit en mots, à côté de son signe (ADR 0096)", () => {
     const times = String(BALANCE.hunt.strongMultiplier);
     expect(bar(player(true), "hunter")).toMatch(
       new RegExp(
-        `data-testid="troop-strong-hunter"[^]*?×${times} contre les (amibes|proies molles)`,
+        `data-testid="troop-strong-hunter"[^]*?</svg>×${times} contre les (amibes|proies molles)<`,
       ),
     );
     expect(bar(player(true), "carrier")).not.toContain("troop-strong");
   });
+
+  it("le rôle et l'organite ne s'expliquent que dans l'aide « ? »", () => {
+    expect(bar(player(true), "carrier")).not.toContain("Porte six fois");
+    expect(help(player(true), { picked: "carrier" })).toMatch(
+      /data-testid="centro-help-role"[^]*?Porte six fois plus de butin/,
+    );
+    expect(help(player(true))).toMatch(/data-testid="centro-help-nursery"[^]*?<dd>[^<]{10,}/);
+  });
+});
+
+describe("les lignes calmes, sous les cases", () => {
+  const line = (nucleus: number, open = false): string => {
+    const base = player(true);
+    return renderToStaticMarkup(
+      createElement(UpgradeLine, {
+        state: { ...base, organelles: { ...base.organelles, nursery: 9, nucleus } },
+        lang: "fr",
+        onOpen: nothing,
+        children: open ? "ouvert" : "fermé",
+      }),
+    );
+  };
+
+  it("anciennes, fermées, recherche, amélioration, dans cet ordre, puis le chantier", () => {
+    const html = panel(withTroops(player(true, 12), { toxic: 1 }));
+    const at = ["old-fold", "closed-fold", "troops-research", "upgrade-"].map((id) =>
+      html.indexOf(`data-testid="${id}`),
+    );
+    at.push(html.indexOf("chantier en cours"), html.indexOf('data-testid="troop-tray"'));
+    expect(at).not.toContain(-1);
+    expect(at).toEqual([...at].sort((one, other) => one - other));
+    expect(html).toMatch(
+      /data-testid="troops-research"[^>]*><span[^>]*><svg[^>]*data-glyph="organelle-reticulum"[^]*?>Recherche militaire<[^]*?data-icon="next"/,
+    );
+  });
+
+  it("améliorer se déplie sur place ; son prix n'est pas montré avant", () => {
+    const html = line(20);
+    expect(html).toMatch(
+      /aria-expanded="false"[^>]*data-testid="upgrade-fold"[^>]*><svg[^>]*data-icon="levelUp"/,
+    );
+    expect(html).toMatch(/>Améliorer (la Pouponnière|le Centrosome)</);
+    expect(html).not.toContain("fermé");
+  });
+
+  it("le Noyau trop bas : un cadenas, le niveau voulu, et le chemin (F-03, G-38)", () => {
+    const html = line(9);
+    expect(html).toMatch(
+      /data-testid="upgrade-nucleus"[^>]*><svg[^>]*data-icon="levelUp"[^]*?data-icon="lock"[^]*?>10<[^]*?data-icon="next"/,
+    );
+    expect(html).toContain("montez-le d’abord au niveau 10");
+    expect(html).not.toContain("aria-expanded");
+  });
+
+  it("rien à améliorer : pas de ligne", () => {
+    const html = renderToStaticMarkup(
+      createElement(CentrosomePanel, {
+        ...{ state: player(true), lang: "fr", offer: null, children: null },
+        ...{ onOrder: nothing, onResearch: nothing, onOpen: nothing, onGo: nothing },
+      }),
+    );
+    expect(html).not.toContain("upgrade-");
+  });
 });
 
 describe("la file des naissances (ADR 0096)", () => {
+  it("la case dit aussitôt combien vont naître, sans les compter parmi celles qu'on a", () => {
+    const state = ordered(withTroops(player(true), { toxic: 9 }), [
+      { type: "trainTroop", troop: "toxic", count: 21 },
+    ]);
+    expect(tile(panel(state), "toxic")).toMatch(
+      /Vous en avez\u00A0: 9"[^]*?aria-label="Vont naître\u00A0: 21"[^]*?\+21</,
+    );
+    expect(tile(panel(state), "scout")).not.toContain("Vont naître");
+  });
+
+  it("un grand nombre à naître s'abrège sur la case, et se dit en entier", () => {
+    const html = renderToStaticMarkup(
+      createElement(TroopTile, {
+        ...{ lang: "fr", troop: "hunter", owned: 0, growing: 12_345 },
+        ...{ picked: false, alive: "still", onPick: nothing },
+      }),
+    );
+    expect(html).toMatch(/aria-label="Vont naître\u00A0: 12\s345">\+12,3k</u);
+  });
+
+  it("la case d'un lot qui attend ne porte pas la montre", () => {
+    const state = ordered(player(true), [
+      hunters(3),
+      { type: "trainTroop", troop: "toxic", count: 21 },
+    ]);
+    expect(tile(panel(state), "toxic")).toContain("+21<");
+    expect(tile(panel(state), "toxic")).not.toContain('data-icon="time"');
+  });
+
+  it("la file se lit juste sous les cases, avant les anciennes et les niveaux fermés", () => {
+    const html = panel(ordered(withTroops(player(true), { toxic: 1 }), [hunters(3)]));
+    const at = ["troop-tiles", "training", "old-fold", "closed-fold"].map((id) =>
+      html.indexOf(`data-testid="${id}"`),
+    );
+    expect(at).not.toContain(-1);
+    expect(at).toEqual([...at].sort((one, other) => one - other));
+  });
+
+  it("le compte d'un lot reste sur une ligne, en français et en anglais", () => {
+    for (const lang of ["fr", "en"] as const) {
+      const html = renderToStaticMarkup(
+        createElement(BirthQueue, {
+          state: ordered(player(true), [hunters(3)]),
+          lang,
+          onOrder: nothing,
+        }),
+      );
+      expect(html).toContain("<strong>×\u00A03</strong>");
+    }
+  });
+
   it("une naissance en cours n'éteint pas « Naître »", () => {
     const html = panel(ordered(player(true), [hunters(3)]));
     expect(html).not.toMatch(/disabled=""[^>]*data-testid="train-hunter"/);
     expect(html).toContain('data-testid="training"');
-    expect(html).toContain("en cours");
+    expect(html).toMatch(/aria-current="true"[^>]*data-testid="birth-0"/);
   });
 
   it("chaque lot a sa ligne, dans l'ordre, avec le temps qui reste et l'heure de fin", () => {
@@ -292,10 +577,10 @@ describe("la file des naissances (ADR 0096)", () => {
     expect(html).toMatch(
       /data-testid="birth-0"[^]*?× 2[^]*?data-testid="birth-1"[^]*?× 1[^]*?data-testid="birth-2"[^]*?× 4/,
     );
-    expect(count(html, /fin \d{2}:\d{2}/g)).toBe(3);
+    expect(count(html, /· fin \d{2}:\d{2}/g)).toBe(3);
   });
 
-  it("une file pleine le dit sous « Naître » ; seul le dernier lot peut encore grossir", () => {
+  it("une file pleine le dit à la place du curseur ; seul le dernier lot peut encore grossir", () => {
     let state = ordered(player(true), [hunters(1)]);
     const sorts = ["swift", "armored"] as const;
     for (let index = 0; index < BALANCE.training.queueSize; index++) {
@@ -304,33 +589,28 @@ describe("la file des naissances (ADR 0096)", () => {
       ]);
     }
     const last = state.trainingQueue.at(-1)?.troop ?? "swift";
-    expect(panel(state)).toContain('data-testid="births-full"');
     const full = bar(state, "hunter");
     expect(full).toMatch(/disabled=""[^>]*data-testid="train-hunter"/);
-    expect(full).toMatch(/data-testid="train-hunter"[^]*?data-testid="troop-bar-full"/);
+    expect(full).toContain('data-testid="birth-full"');
+    expect(full).not.toContain("slider-range");
     expect(bar(state, last)).not.toMatch(/disabled=""[^>]*data-testid="train-/);
   });
 });
 
-describe("ce qu'un lot ajoute à l'entretien, dans la barre (ADR 0103)", () => {
-  it("l'icône de l'entretien, celle du sucre et « +… / h » (G-60) ; sans famine quand la production suit", () => {
-    const fed = player(true);
-    const state = { ...fed, organelles: { ...fed.organelles, mitochondrion: 5 } };
-    const html = bar(state, "hunter");
-    expect(html).toMatch(
-      /data-testid="troop-upkeep"><svg[^>]*data-icon="upkeep"[\s\S]*?<strong><svg[\s\S]*?<\/svg>\+\d+\u00A0\/\u00A0h<\/strong><\/span>/,
+describe("la faim : un seul chiffre, en tête (ADR 0103)", () => {
+  it("l'aide dit la famine quand la production ne suit plus, l'entretien sinon", () => {
+    expect(help(player(true), { short: true })).toMatch(
+      /data-testid="centro-help-short"[^]*?data-icon="famine"[^]*?la famine en tuera/,
     );
-    // Le mot est dit aux lecteurs d'écran, plus montré.
-    expect(html).toMatch(
-      /aria-label="Entretien\u00A0: \+\d+\u00A0\/\u00A0h" data-testid="troop-upkeep"/,
-    );
-    expect(html).not.toContain("troop-outruns");
+    expect(help(player(true), { short: true })).not.toContain("centro-help-upkeep");
+    expect(help(player(true), { short: false })).not.toContain("centro-help-short");
   });
 
-  it("un lot que la production ne nourrirait plus : la barre dit que la famine en tuera", () => {
-    const html = bar(player(true), "hunter", 100);
-    expect(html).toContain(
-      '<p class="troop-bar-outruns" data-testid="troop-outruns">La production ne suivra plus\u00A0: sans récolte, la famine en tuera.</p>',
-    );
+  it("l'entretien n'est écrit qu'une fois", () => {
+    const state = withTroops(player(true), { hunter: 40 });
+    const perHour = formatPerHour(birthUpkeep(state, null, 0).perHour, "fr");
+    const html = panel(state);
+    expect(count(html, new RegExp(`>−${perHour}\u00A0/\u00A0h<`, "g"))).toBe(1);
+    expect(bar(state, "hunter", typed(5))).not.toContain("/\u00A0h");
   });
 });

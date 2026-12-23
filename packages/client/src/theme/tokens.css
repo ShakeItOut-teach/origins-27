@@ -315,6 +315,7 @@
   --layer-hatch-top: 3;
   --layer-chest: 40;
   --layer-flights: 51;
+  --layer-slider-range: 1;
   /* La hauteur de l'en-tête, avant qu'elle soit mesurée (game/useRoom.ts) : la ligne de la zone
      et des boutons, puis une ligne de pastilles. */
   --counters-room: calc(max(var(--space-2), env(safe-area-inset-top)) + 44px + 41px);

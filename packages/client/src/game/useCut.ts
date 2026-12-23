@@ -3,7 +3,7 @@
  * scène (une remontée, l'océan qui s'ouvre).
  */
 import { useEffect, useState } from "react";
-import { deviceShelf } from "./partyMemory";
+import { deviceShelf } from "./shelf";
 import { cutMoment, readCutMemory, saveCutMemory } from "./cutMemory";
 import type { CutMemory, CutMoment, CutView } from "./cutMemory";
 

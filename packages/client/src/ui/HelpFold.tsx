@@ -12,8 +12,6 @@ interface ButtonProps {
   readonly id: string;
   /** Le geste compté quand on ouvre cette aide-là. */
   readonly gesture: Gesture;
-  /** Ce que le bouton dit au lecteur d'écran ; par défaut, « Comment ça marche ? ». */
-  readonly label?: string;
 }
 
 /**
@@ -21,12 +19,12 @@ interface ButtonProps {
  * comptée, avec le geste propre à cette aide (règle C-17) : on saura quelles règles restent
  * obscures. La fermeture ne compte pas.
  */
-export function HelpFoldButton(props: ButtonProps) {
+function HelpFoldButton(props: ButtonProps) {
   return (
     <button
       type="button"
       className={`help-fold${props.open ? " is-open" : ""}`}
-      aria-label={props.label ?? translate(props.lang, "research.helpFold")}
+      aria-label={translate(props.lang, "research.helpFold")}
       aria-expanded={props.open}
       aria-controls={props.id}
       data-testid="help-fold"

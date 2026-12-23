@@ -5,7 +5,8 @@
  * remontre pas pour autant pendant l'ouverture).
  */
 import { useEffect, useState } from "react";
-import { deviceShelf } from "./autoHarvestNotice";
+import { deviceShelf } from "./shelf";
+import type { Shelf } from "./shelf";
 import { useScreenBusy } from "./screenBusy";
 
 /** Où l'appareil retient que la fenêtre a déjà été montrée. */
@@ -28,9 +29,6 @@ export interface AdvancedScreen {
 export function advancedMayOpen(screen: AdvancedScreen): boolean {
   return screen.pathDone && !screen.news && !screen.sheet && !screen.announcing && !screen.tutorial;
 }
-
-/** Le stockage tel que la fenêtre s'en sert. */
-type Shelf = Pick<Storage, "getItem" | "setItem">;
 
 /** Déjà montrée sur cet appareil ? Sans appareil lisible, on la dit montrée : rien ne s'impose. */
 export function advancedSeen(shelf: Shelf | null): boolean {

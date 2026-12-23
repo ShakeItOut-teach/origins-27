@@ -1,0 +1,208 @@
+.troop-slider {
+  --figure: 40px;
+  --thumb: 24px;
+
+  display: grid;
+  grid-template-columns: var(--figure) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-2);
+}
+
+.troop-slider-figure {
+  display: grid;
+  place-items: center;
+}
+
+.troop-slider-name {
+  overflow: hidden;
+  font-size: var(--font-size-3);
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.troop-slider-value {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  font-family: var(--font-number);
+}
+
+.troop-slider-value small {
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+}
+
+.troop-slider-field {
+  width: 7ch;
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font-family: var(--font-number);
+  font-size: var(--font-size-5);
+  font-weight: 500;
+  text-align: right;
+  user-select: text;
+}
+
+.troop-slider-field:disabled {
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
+
+.troop-slider-field::placeholder {
+  color: var(--text-soft);
+  opacity: 1;
+}
+
+.troop-slider-field:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.troop-slider-track {
+  position: relative;
+  display: block;
+  height: 44px;
+}
+
+.troop-slider-track::before,
+.troop-slider-track::after {
+  position: absolute;
+  top: calc(50% - 2px);
+  left: 0;
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--edge);
+  content: "";
+  pointer-events: none;
+}
+
+.troop-slider-track::after {
+  width: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--share));
+  background: var(--text);
+}
+
+.troop-slider-range {
+  position: absolute;
+  z-index: var(--layer-slider-range);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  appearance: none;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.troop-slider-range::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--white);
+  appearance: none;
+}
+
+.troop-slider-range::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--white);
+}
+
+.troop-slider-range:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.troop-slider.is-line .troop-slider-figure,
+.troop-slider.is-line .troop-slider-value {
+  grid-row: 1 / 3;
+}
+
+.troop-slider.is-line .troop-slider-value {
+  grid-column: 3;
+}
+
+.troop-slider.is-line .troop-slider-track {
+  grid-area: 2 / 2;
+}
+
+.troop-slider.is-large {
+  --figure: 88px;
+  --thumb: 28px;
+  --max: 120px;
+
+  gap: 0 var(--space-3);
+}
+
+.troop-slider.is-large .troop-slider-figure {
+  grid-area: 1 / 1 / 5 / 2;
+  height: var(--figure);
+  border-radius: 50%;
+  background: var(--slide-water);
+}
+
+.troop-slider.is-large .troop-glyph {
+  width: calc(var(--figure) * 0.72);
+  height: calc(var(--figure) * 0.72);
+}
+
+.troop-slider.is-large .troop-rank {
+  right: calc(-1 * var(--space-2));
+  bottom: calc(-1 * var(--space-2));
+  font-size: var(--font-size-1);
+}
+
+.troop-slider.is-large .troop-slider-name {
+  height: 26px;
+  font-size: var(--font-size-5);
+}
+
+.troop-slider.is-large .troop-slider-name[data-long] {
+  padding-top: var(--space-1);
+  font-size: var(--font-size-1);
+}
+
+.troop-slider.is-large .troop-slider-value {
+  grid-area: 1 / 3 / 3 / 4;
+}
+
+.troop-slider.is-large .troop-slider-field {
+  width: 76px;
+  min-height: var(--touch);
+  padding: 0 var(--space-2);
+  background: var(--panel);
+  font-size: var(--font-size-6);
+  text-align: center;
+}
+
+.troop-slider.is-large [data-long] .troop-slider-field {
+  font-size: var(--font-size-4);
+}
+
+.troop-slider.is-large .troop-slider-track {
+  grid-area: 5 / 1 / 6 / -1;
+  height: var(--touch);
+  margin-top: var(--space-2);
+  margin-right: calc(var(--max) + var(--space-3));
+}
+
+.troop-slider.is-large .troop-slider-max {
+  grid-area: 5 / 1 / 6 / -1;
+  justify-self: end;
+  width: var(--max);
+  min-width: 0;
+  margin-top: var(--space-2);
+  padding: 0 var(--space-2);
+}
