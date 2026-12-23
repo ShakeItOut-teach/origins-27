@@ -1,12 +1,12 @@
 import { MICRO, createPlayer, deserializeState, serializeState } from "@o27/core";
-import { BALANCE, MUTATION_IDS, MUTATION_SHARE, UNLOCKS } from "@o27/data";
+import { BALANCE, GENE_ROWS, MUTATION_IDS, MUTATION_SHARE, UNLOCKS } from "@o27/data";
 import type { MutationId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { chosenGenes, sharesOf } from "./mutationShare";
 import { JSON_HEADERS, NOW, ORDER_ID, setup, START } from "./router-setup";
 
 /** La part des espèces par gène (QV-18) : compter les choix de la grille, montrer les parts. */
-const [FIRST, SECOND, THIRD] = MUTATION_IDS;
+const [FIRST, SECOND, THIRD, FOURTH] = MUTATION_IDS;
 /** Le palier où la grille s'ouvre, lu dans la table de déblocage. */
 const GENES_TIER = UNLOCKS.find((unlock) => unlock.orders.includes("chooseGenes"))?.tier ?? 0;
 /** La partie gardée en base, la grille ouverte : la base la rend lue, comme `enregistrer` l'a reçue. */
@@ -127,7 +127,10 @@ describe("l'ordre chooseGenes passe par le serveur (ADR 0112)", () => {
 });
 
 describe("les parts", () => {
-  const counts = (total: number) => ({ "": total, [FIRST]: Math.round(total * 0.38), [SECOND]: 1 });
+  const counts = (total: number) => {
+    const first = Math.round(total * 0.38);
+    return { "": total, [FIRST]: first, [SECOND]: 1, [THIRD]: 2 * total - first - 1 };
+  };
 
   it("sous le seuil : aucune part, personne n'est reconnaissable", () => {
     expect(sharesOf({})).toEqual({ shares: {} });
@@ -138,8 +141,34 @@ describe("les parts", () => {
     const read = sharesOf(counts(100));
     expect(read?.shares[FIRST]).toBe(38);
     expect(read?.shares[SECOND]).toBe(1);
-    expect(read?.shares[THIRD]).toBe(0);
-    expect(Object.keys(read?.shares ?? {})).toHaveLength(MUTATION_IDS.length);
+    expect(read?.shares[FOURTH]).toBe(0);
+    expect(Object.keys(read?.shares ?? {})).toHaveLength(MUTATION_IDS.length / GENE_ROWS);
+  });
+
+  it("la part d'un gène se compte sur les joueurs de sa ligne, et une ligne sous le seuil n'en rend aucune", () => {
+    const read = sharesOf({
+      "": 100,
+      fastMetabolism: 90,
+      digestivePouch: 50,
+      swiftCilia: 40,
+      thickWall: 20,
+      thrift: 15,
+      harpoon: 20,
+      quickDivision: 10,
+      armorPlates: 5,
+      voracity: 1,
+      flagellum: 1,
+    });
+    expect(read?.shares).toEqual({
+      fastMetabolism: 90,
+      digestivePouch: 50,
+      swiftCilia: 40,
+      thickWall: 20,
+      thrift: 60,
+      harpoon: 80,
+      quickDivision: 40,
+      armorPlates: 20,
+    });
   });
 
   it("une réponse qui n'a pas la forme attendue : illisible", () => {
@@ -152,7 +181,7 @@ describe("les parts", () => {
 describe("/mutations", () => {
   it("200 et les parts de la saison en cours", async () => {
     const t = setup();
-    t.db.answer("lire_parts_mutations", () => ({ "": 40, [FIRST]: 10 }));
+    t.db.answer("lire_parts_mutations", () => ({ "": 40, [FIRST]: 10, [THIRD]: 40, [FOURTH]: 30 }));
     const reply = await t.post("mutations");
     expect(reply.status).toBe(200);
     expect(reply.headers).toEqual(JSON_HEADERS);
