@@ -4779,5 +4779,12 @@ joueurs. Choisir la Mobilité au lieu des gènes d'économie fait toujours finir
 24 à 27, ou jamais, au lieu du jour 22, et manquer l'APEX dans trois mondes sur huit : c'était déjà
 le cas avant (stratégie dominante de l'économie, point ouvert de l'ADR 0112).
 
+**Ce qui va dans l'autre sens.** Avec la lignée Mobilité et 2 attaques par jour, sur neuf mondes (les
+huit de la mesure 2 et le monde 27), le tout au rang 20 vient plus tard ou plus du tout dans quatre
+(22 : J24 → J26 ; 27 : J25 → J27 ; 66 : J26 → jamais ; 77 : J27 → jamais), plus tôt dans deux
+(33 : jamais → J26 ; 44 : J26 → J25), et ne bouge pas dans trois. Le monde 27 y perd l'APEX (J26 →
+jamais), avec plus de puissance à la fin (107 275 → 178 890). La cause n'est pas établie : plus de
+survivantes à nourrir, ou une saison qui prend un autre cours après le premier combat différent.
+
 **Le cumul** touche le plancher de −75 % avec la Survie : tableau et question ouverte dans
 l'ADR 0165.
