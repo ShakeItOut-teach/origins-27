@@ -34,14 +34,14 @@ function pathText(path: BirthPath, lang: Lang): string {
     case "wait":
       return fillText(translate(lang, "missing.wait"), { t: formatDuration(path.ms, lang) });
     case "build":
-      return fillText(translate(lang, "missing.build"), {
+      return fillText(translate(lang, "slide.next.build"), {
         o: translate(lang, `organelle.${path.organelle}.name`),
       });
     case "hunt":
-      return translate(lang, "tuto.Hunt.title");
+      return translate(lang, "centro.path.hunt");
     case "eaten":
     case "idle":
-      return translate(lang, `missing.${path.kind}`);
+      return translate(lang, "centro.path.harvest");
   }
 }
 
@@ -80,7 +80,6 @@ export function TroopRefusal({ state, lang, id, full, cost, onOpen, onGo }: Prop
   const lacks = shortfalls(state, cost);
   const path = birthPath(state, cost, lacks);
   const text = pathText(path, lang);
-  const leads = path.kind === "hunt" || path.kind === "build" || path.kind === "store";
   if (path.kind === "storeTop")
     return (
       <p className="troop-refusal is-missing" id={id} data-testid="birth-path-storeTop">
@@ -92,14 +91,14 @@ export function TroopRefusal({ state, lang, id, full, cost, onOpen, onGo }: Prop
       {path.kind === "store" ? (
         <p className="is-missing">
           {fillText(translate(lang, "sheet.tooBig"), {
-            o: translate(lang, "organelle.vacuole.name").toLowerCase(),
+            o: translate(lang, "organelle.vacuole.name"),
           })}
         </p>
       ) : (
         <Lacks {...{ lacks, lang }} />
       )}
-      {!leads ? (
-        <small data-testid={`birth-path-${path.kind}`}>{text}</small>
+      {path.kind === "wait" ? (
+        <small data-testid="birth-path-wait">{text}</small>
       ) : (
         <button
           type="button"

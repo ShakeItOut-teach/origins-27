@@ -89,7 +89,8 @@ cases nommées et un panneau fixe en bas. Ses réponses, dans l'ordre :
   bouton. C'est un écart à G-13 (« juste dessous »), écrit dans la charte.
 - **Chaque refus a son chemin** (`game/birthPath.ts`, G-38) : des protéines manquent, « Chasser une
   proie » mène à la carte ; rien ne produit la ressource, le lien ouvre l'organite à bâtir ; le prix
-  dépasse la réserve, il ouvre la Vacuole ; la production l'apporte, il dit dans combien de temps. Une
+  dépasse la réserve, il ouvre la Vacuole ; les cellules filles mangent toute la
+  production, ou rien n'en produit encore, « Récolter sur la carte » y mène ; la production l'apporte, il dit dans combien de temps. Une
   file pleine dit quoi faire.
 - **Le champ accepte tout ce qui est payable** ; tapé trop grand, il est ramené à ce qui l'est.
   « Max » et le curseur gardent un dixième de chaque réserve, et valent au moins une dès qu'une est

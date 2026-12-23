@@ -38,7 +38,7 @@ export function StorageHint({ state, cost, lang, onOpenStore }: Props) {
   const action = path.build ? "sheet.buildStore" : "sheet.openStore";
   return (
     <p className="storage-hint" data-testid="storage-hint">
-      <span>{fillText(translate(lang, "sheet.tooBig"), { o: store.toLowerCase() })}</span>
+      <span>{fillText(translate(lang, "sheet.tooBig"), { o: store })}</span>
       <button
         type="button"
         className="link-button"

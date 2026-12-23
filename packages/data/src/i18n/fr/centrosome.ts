@@ -41,6 +41,8 @@ export const frCentrosome = {
   "slider.max": "Max {n}",
   "slider.most": "/ {n}",
   "slider.voice": "{n} sur {m}",
+  "centro.path.hunt": "Chasser une proie",
+  "centro.path.harvest": "Récolter sur la carte",
   "centro.lot.maxVoice": "Max {n}, en gardant une réserve si possible",
   "centro.lot.go": "Naître × {n}",
   "gesture.troopSheet": "Cellule fille choisie d’un toucher au Centrosome",

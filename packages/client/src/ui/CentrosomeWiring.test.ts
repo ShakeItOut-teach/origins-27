@@ -255,11 +255,48 @@ describe("les touchers", () => {
     return { went, opened, text, touch };
   };
   const MAP = { tab: "map", rubric: null };
+  const queued = {
+    buildQueue: [{ organelle: "ribosome", toLevel: 1, paid: player({}).resources }],
+  } as const;
+
   it("il manque des protéines : « Chasser une proie » mène à la carte (G-38)", () => {
     const { went, text, touch } = refused(player({}, 0), { proteins: 5 * MICRO });
     touch("hunt");
     expect(went).toHaveBeenCalledWith(MAP);
     expect(text("fr")).toContain("|Chasser une proie|");
+  });
+
+  it("en anglais, le lien de la chasse est un verbe (G-14)", () => {
+    expect(refused(player({}, 0), { proteins: 5 * MICRO }).text("en")).toContain("|Hunt prey|");
+  });
+
+  it("les cellules filles mangent toute la production : le lien mène à la carte (G-38)", () => {
+    const { went, text, touch } = refused(player({ hunter: 5000 }, 0), { sugar: 50 * MICRO });
+    touch("eaten");
+    expect(went).toHaveBeenCalledWith(MAP);
+    expect(text("fr")).toContain("|Récolter sur la carte|");
+    expect(text("en")).toContain("|Harvest on the map|");
+  });
+
+  it("rien n'en produit encore, l'organite attend dans la file : le lien mène à la carte (G-38)", () => {
+    const { went, touch } = refused({ ...player({}, 0), ...queued }, { bricks: 20 * MICRO });
+    touch("idle");
+    expect(went).toHaveBeenCalledWith(MAP);
+  });
+
+  it("rien ne produit la ressource : le bouton dit de construire l'organite et ouvre sa fiche", () => {
+    const { opened, text, touch } = refused(player({}, 0), { bricks: 20 * MICRO });
+    touch("build");
+    expect(opened).toHaveBeenCalledWith("ribosome");
+    expect(text("fr")).toMatch(/\|Construire\u00A0: Réticulum lisse\|/);
+    expect(text("en")).toMatch(/\|Build: Smooth/);
+  });
+
+  it("un prix plus grand que la réserve : le bouton ouvre la Vacuole, écrite sans changer sa casse", () => {
+    const { opened, text, touch } = refused(player({}, 0), { sugar: 1e9 * MICRO });
+    touch("store");
+    expect(opened).toHaveBeenCalledWith("vacuole");
+    expect(text("fr")).toContain("votre Vacuole.");
   });
 
   it("un refus ne calcule ce qui manque qu'une fois (F-16)", () => {

@@ -40,6 +40,8 @@ export const enCentrosome = {
   "slider.max": "Max {n}",
   "slider.most": "/ {n}",
   "slider.voice": "{n} of {m}",
+  "centro.path.hunt": "Hunt prey",
+  "centro.path.harvest": "Harvest on the map",
   "centro.lot.maxVoice": "Max {n}, keeping some in reserve if possible",
   "centro.lot.go": "Grow × {n}",
   "gesture.troopSheet": "Daughter cell chosen with a touch in the Centrosome",
