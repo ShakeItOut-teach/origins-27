@@ -6,6 +6,7 @@ import type { NextStep as NextStepNow } from "./NextStep";
 import type { NucleusMenu as NucleusMenuNow } from "./NucleusMenu";
 import { OnDemand } from "./OnDemand";
 import type { SheetLegend as SheetLegendNow } from "./SheetLegend";
+import { SheetRefusal } from "./SheetRefusal";
 import type { SheetWorks as SheetWorksNow } from "./SheetWorks";
 import type { SlideLayer as SlideLayerNow } from "./SlideLayer";
 import type { SlideTable as SlideTableNow } from "./SlideTable";
@@ -86,6 +87,15 @@ export function SheetLegend(props: ComponentProps<typeof SheetLegendNow>) {
   return <OnDemand part={sheetLegend} props={props} still={nothing} />;
 }
 
-export function SheetWorks(props: ComponentProps<typeof SheetWorksNow>) {
-  return <OnDemand part={sheetWorks} props={props} still={nothing} />;
+export function SheetWorks(
+  props: ComponentProps<typeof SheetWorksNow> & ComponentProps<typeof SheetRefusal>,
+) {
+  const { canUpgrade, onGo, ...works } = props;
+  const { state, id, lang } = works;
+  return (
+    <>
+      <OnDemand part={sheetWorks} props={works} still={nothing} />
+      <SheetRefusal {...{ state, id, lang, canUpgrade, onGo }} />
+    </>
+  );
 }
