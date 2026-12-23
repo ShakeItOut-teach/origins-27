@@ -17,6 +17,8 @@ import {
 } from "@o27/data";
 import type { CounterId, MutationId, ResourceId } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
+import { isCount, isRecord } from "./save-guards";
+import { withWholeInstants } from "./save-instants";
 import { readRaidExtras, writeRaidExtras } from "./save-raid";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
@@ -343,14 +345,6 @@ export function serializeState(state: PlayerState): string {
             cancelled: state.hunt.cancelled,
           },
   });
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
 /** `added` : clés apparues depuis, absentes des anciennes sauvegardes, qui valent alors 0. */
@@ -770,7 +764,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     taken: version < 6 ? {} : readPlaceTimes(raw.taken),
     ...readWhere(raw, version),
     // Avant les rivaux : ni attaque en cours, ni espionnage, ni protection.
-    raid: version < 5 ? null : readRaid(raw.raid),
+    raid: version < 5 ? null : readRaid(withWholeInstants(raw.raid)),
     // Avant les combats entre humains : personne en renfort, rien de compté, rien d'espionné.
     escort: readEscort(raw.escort),
     duels: readDuels(raw.duels),
@@ -789,7 +783,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     quests: version < 4 ? null : readQuests(raw.quests),
     troops: beforeHunt ? fill(TROOP_IDS, 0) : readCounts(TROOP_IDS, raw.troops, LATER_TROOPS),
     training: beforeHunt ? null : readTraining(raw.training),
-    hunt: beforeHunt ? null : readHunt(raw.hunt),
+    hunt: beforeHunt ? null : readHunt(withWholeInstants(raw.hunt)),
     worldSeed: old ? (world?.worldSeed ?? seed) >>> 0 : (worldSeed as number),
     slot: old ? (world?.slot ?? 0) : (slot as number),
     // Un cadeau peut faire dépasser la jauge : on relit l'énergie telle qu'elle est.

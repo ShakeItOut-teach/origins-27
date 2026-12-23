@@ -33,7 +33,7 @@
       "packages/client/src/cell/draw.ts": 195,
       "packages/client/src/ui/RivalsView.tsx": 52,
       "packages/core/src/apply.ts": 14,
-      "packages/core/src/player.ts": 364,
+      "packages/core/src/player.ts": 360,
       "packages/core/src/versus.ts": 51
     },
     "C-03/fonction": {
