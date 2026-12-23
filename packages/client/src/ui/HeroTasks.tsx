@@ -1,13 +1,13 @@
 import { MICRO, questIsAmount, questsRenewAt } from "@o27/core";
 import type { PlayerState, Quest } from "@o27/core";
-import { RESOURCE_IDS } from "@o27/data";
+import { CHEST_REWARDS } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import type { ChestLoot } from "../game/chestLoot";
 import { bonusChestFact, countOf, renewFact, takenFact, taskChestFact } from "../game/heroFacts";
 import { fillText, formatSigned, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
-import { ResourceIcon } from "./icons";
+import { EnergyIcon, ResourceIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
 
 interface Props {
@@ -16,6 +16,7 @@ interface Props {
   /** Prend le coffre d'une quête finie ; rend ce qu'elle a donné en ressources. */
   readonly onClaim: (index: number) => ChestLoot | null;
   readonly taken: ChestLoot | null;
+  readonly takes: number;
 }
 
 /** Objectif et avancement d'une quête, en unités lisibles. */
@@ -72,26 +73,28 @@ function Task(props: Props & { readonly quest: Quest; readonly index: number }) 
 /** Ce que le dernier coffre pris a donné en ressources : la coche, puis chaque ressource. */
 function Taken({ loot, lang }: { readonly loot: ChestLoot; readonly lang: Lang }) {
   return (
-    <p className="hero-taken" role="status" aria-label={translate(lang, "hero.tookChest")}>
+    <>
+      <span className="voice-only">{translate(lang, "hero.tookChest")}</span>
       <LineIcon name="done" size={20} />
-      {RESOURCE_IDS.filter((id) => loot[id] > 0).map((id) => {
-        const amount = formatSigned(loot[id], lang);
+      {CHEST_REWARDS.filter((id) => loot[id] > 0).map((id) => {
+        const energy = id === "energy";
+        const amount = formatSigned(energy ? loot.energy * MICRO : loot[id], lang);
         return (
           <span
             key={id}
             className="hero-taken-res"
             role="img"
             aria-label={fillText(translate(lang, "hero.lootLine"), {
-              resource: translate(lang, `resource.${id}`),
+              resource: translate(lang, energy ? "label.energy" : `resource.${id}`),
               n: amount,
             })}
           >
-            <ResourceIcon id={id} />
+            {energy ? <EnergyIcon /> : <ResourceIcon id={id} />}
             {amount}
           </span>
         );
       })}
-    </p>
+    </>
   );
 }
 
@@ -119,7 +122,9 @@ export function HeroTasks(props: Props) {
         ))}
       </ul>
       <FactView fact={bonusChestFact(lang, finished, tasks.length)} className="hero-bonus-chest" />
-      {props.taken !== null && <Taken loot={props.taken} lang={lang} />}
+      <div className="hero-taken" role="status">
+        {props.taken !== null && <Taken key={props.takes} loot={props.taken} lang={lang} />}
+      </div>
       <h3 className="hero-caps hero-section">{t("label.challenge")}</h3>
       <ul>
         {rows

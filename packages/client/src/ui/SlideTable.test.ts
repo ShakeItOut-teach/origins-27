@@ -4,7 +4,7 @@ import { ORGANELLE_IDS } from "@o27/data";
 import { createElement, isValidElement } from "react";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cellSlots } from "../game/cellSlots";
 import { canStep } from "../game/slideSteps";
 import { TABLE_OPENS_WITH } from "../game/slideLook";
@@ -15,6 +15,7 @@ import type { MenuTrigger } from "../game/nucleusMenu";
 import type { HoldHandlers } from "../game/useHold";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { SlideTable } from "./SlideTable";
+import { walk } from "./heldHooks.fixture";
 
 /** La grille du tableau (ADR 0150) : une case par organite ouvert, tout d'un coup d'œil. */
 const NOW = Date.UTC(2026, 11, 19, 9, 0);
@@ -196,5 +197,41 @@ describe("le tableau en grille d'icônes (ADR 0150)", () => {
       expect(isValidElement(one)).toBe(true);
       expect(one.props.hold).toBe(one.key === "nucleus" ? HOLD : null);
     }
+  });
+});
+
+describe("« Voir la lame » : le focus du clavier suit la vue (F-11)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("la lame s'ouvre, puis le focus va à son noyau dès qu'il est là", () => {
+    class Focusable {
+      focus(): void {
+        said.push("focus");
+      }
+    }
+    const said: string[] = [];
+    const frames: (() => void)[] = [];
+    let posed = false;
+    vi.stubGlobal("HTMLElement", Focusable);
+    vi.stubGlobal("requestAnimationFrame", (run: () => void) => frames.push(run));
+    vi.stubGlobal("document", {
+      querySelector: (selector: string) => {
+        if (selector === '[aria-modal="true"]') return null;
+        said.push(selector);
+        return posed ? new Focusable() : null;
+      },
+    });
+    const view = SlideTable({ ...props(player()), onSlide: () => said.push("lame") });
+    const back = walk(view).find(
+      (one) => (one.props as { "data-testid"?: string })["data-testid"] === "table-to-slide",
+    ) as ReactElement<{ readonly onClick: () => void }> | undefined;
+    back?.props.onClick();
+    frames.shift()?.();
+    posed = true;
+    frames.shift()?.();
+    const nucleus = '[data-testid="slot-nucleus"]';
+    expect(said).toEqual(["lame", nucleus, nucleus, "focus"]);
   });
 });

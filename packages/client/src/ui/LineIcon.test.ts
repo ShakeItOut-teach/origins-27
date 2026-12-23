@@ -39,11 +39,13 @@ describe("les icônes au trait (G-04)", () => {
     }
   });
 
-  it("l'alerte et l'irréversible, gagné et fait, la puissance et l'étoile d'un héros se distinguent", () => {
+  it("l'alerte et l'irréversible, gagné et fait, la puissance, l'étoile d'un héros et celle d'une note se distinguent", () => {
     for (const [a, b] of [
       ["alert", "warning"],
       ["won", "done"],
       ["power", "star"],
+      ["star", "rating"],
+      ["power", "rating"],
     ] as const) {
       expect(shape(a)).not.toBe(shape(b));
       expect(shape(a).split("|")[0]).not.toBe(shape(b).split("|")[0]);

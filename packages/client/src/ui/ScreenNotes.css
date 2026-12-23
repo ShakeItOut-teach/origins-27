@@ -1,7 +1,3 @@
-/*
- * Ce que disent les repères de la barre du haut sans qu'on les ouvre (ScreenNotes.tsx) : le
- * nom des alertes en cours, pour le lecteur d'écran seulement. Les repères, eux, se voient.
- */
 .screen-notes-voice {
   position: absolute;
   width: 1px;

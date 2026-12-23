@@ -8,6 +8,7 @@ import { openSession } from "../game/tutorialRun";
 import type { TutorialView } from "../game/useTutorial";
 import { alertLeft } from "../game/alertLeft";
 import { ScreenNotes } from "./ScreenNotes";
+import { TutorialBand } from "./TutorialLayer";
 
 const t = (key: TextKey): string => translate("fr", key);
 const tutorial: TutorialView = {
@@ -84,6 +85,21 @@ describe("les repères, dans la barre du haut", () => {
       new RegExp(`data-testid="badge-tuto"[^>]*>${fillText(t("tuto.taps"), step)}<`),
     );
     expect(html).toContain(`aria-label="${fillText(t("rail.tutoVoice"), step)}"`);
+  });
+
+  it("l'objectif du tuto se dit, repère ouvert ou non", () => {
+    const zone = (html: string): string | undefined =>
+      /<div class="screen-notes-voice" role="status"[^>]*>(.*?)<\/div>/.exec(html)?.[1];
+    expect(zone(render({}))).toBe("");
+    const band = { id: "Build", chapter: 1, done: 1, total: 3, taps: null } as const;
+    const html = render({ tutorial: { ...tutorial, band } });
+    expect(html).not.toContain('data-testid="tuto-band"');
+    expect(zone(html)).toBe(t("tuto.Build.goal"));
+    const open = renderToStaticMarkup(
+      createElement(TutorialBand, { t, band, onSkip: () => undefined, onSkipAll: null }),
+    );
+    expect(open).toContain(t("tuto.Build.goal"));
+    expect(open).not.toContain("aria-live");
   });
 
   it("la prochaine ouverture : le repère des événements, sous les autres", () => {

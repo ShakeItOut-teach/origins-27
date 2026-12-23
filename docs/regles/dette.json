@@ -170,7 +170,7 @@
       "packages/client/src/game/combatQueue.test.ts": 5,
       "packages/client/src/game/combatQueue.ts": 26,
       "packages/client/src/game/community.test.ts": 1,
-      "packages/client/src/game/community.ts": 52,
+      "packages/client/src/game/community.ts": 51,
       "packages/client/src/game/config.ts": 7,
       "packages/client/src/game/coords.ts": 17,
       "packages/client/src/game/coreRoom.ts": 7,
@@ -355,7 +355,7 @@
       "packages/client/src/game/sanction.ts": 13,
       "packages/client/src/game/screenAlerts.ts": 6,
       "packages/client/src/game/screenBusy.test.ts": 1,
-      "packages/client/src/game/screenBusy.ts": 16,
+      "packages/client/src/game/screenBusy.ts": 15,
       "packages/client/src/game/scrollHold.test.ts": 2,
       "packages/client/src/game/scrollHold.ts": 7,
       "packages/client/src/game/season-close.test.ts": 2,
@@ -459,7 +459,7 @@
       "packages/client/src/game/useHold.ts": 16,
       "packages/client/src/game/useLegend.test.ts": 3,
       "packages/client/src/game/useLegend.ts": 15,
-      "packages/client/src/game/useReturnNews.ts": 24,
+      "packages/client/src/game/useReturnNews.ts": 23,
       "packages/client/src/game/useRoom.ts": 8,
       "packages/client/src/game/useSlideDrag.test.ts": 8,
       "packages/client/src/game/useSlideDrag.ts": 29,
@@ -718,9 +718,9 @@
       "packages/client/src/ui/LegalPanel.tsx": 1,
       "packages/client/src/ui/LexiconSheet.tsx": 2,
       "packages/client/src/ui/LineFact.tsx": 6,
-      "packages/client/src/ui/LineIcon.css": 2,
+      "packages/client/src/ui/LineIcon.css": 1,
       "packages/client/src/ui/LineIcon.test.ts": 2,
-      "packages/client/src/ui/LineIcon.tsx": 51,
+      "packages/client/src/ui/LineIcon.tsx": 47,
       "packages/client/src/ui/LinkArrivalSheet.css": 1,
       "packages/client/src/ui/LinkArrivalSheet.tsx": 8,
       "packages/client/src/ui/LossNote.test.ts": 1,
@@ -818,7 +818,6 @@
       "packages/client/src/ui/ScreenGlyph.tsx": 4,
       "packages/client/src/ui/ScreenLegend.css": 1,
       "packages/client/src/ui/ScreenLegend.tsx": 5,
-      "packages/client/src/ui/ScreenNotes.css": 4,
       "packages/client/src/ui/ScreenNotes.test.ts": 2,
       "packages/client/src/ui/ScreenNotes.tsx": 21,
       "packages/client/src/ui/SeasonDay.css": 7,
@@ -1414,7 +1413,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 1532
+      "packages/client/src/theme/app.css": 1514
     }
   },
   "controles_a_construire": [

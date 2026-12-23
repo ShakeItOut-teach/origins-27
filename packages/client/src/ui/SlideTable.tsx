@@ -5,8 +5,10 @@ import { cellSlots } from "../game/cellSlots";
 import type { SlotLook } from "../game/cellSlots";
 import { buildProgress } from "../game/slideSteps";
 import { buildLeft, slotSpoken, spokenLeft } from "../game/cellFacts";
+import { refocus } from "../game/refocus";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { MARK_SELECTORS } from "../game/tutorialMarks";
 import { isVisible } from "../game/unlock";
 import type { MenuTrigger } from "../game/nucleusMenu";
 import type { HoldHandlers } from "../game/useHold";
@@ -122,7 +124,10 @@ export function SlideTable(props: Props) {
         type="button"
         className="button button-quiet button-small slide-table-back"
         data-testid="table-to-slide"
-        onClick={onSlide}
+        onClick={() => {
+          onSlide();
+          refocus(MARK_SELECTORS.slotNucleus);
+        }}
       >
         {translate(lang, "slide.toSlide")}
       </button>
