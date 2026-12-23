@@ -2,8 +2,8 @@
  * Le butin d'une attaque contre un organisme : ce qu'un groupe peut porter, et son retour à la
  * maison avec ce qu'il a pris.
  */
-import { BALANCE, TROOP_IDS } from "@o27/data";
-import type { TroopId } from "@o27/data";
+import { BALANCE, PLACE_RESOURCE, TROOP_IDS } from "@o27/data";
+import type { ResourceId, TroopId } from "@o27/data";
 import { partyOf, partySize } from "./hunt";
 import type { Party } from "./hunt";
 import { pathWonLoot } from "./paths";
@@ -34,6 +34,16 @@ export function duelRoom(state: PlayerState): Loot {
   const left = (id: keyof Loot): number =>
     Math.max(0, room[id] - coming.reduce((sum, raid) => sum + raid[id], 0));
   return { sugar: left("sugar"), bricks: left("bricks"), proteins: left("proteins") };
+}
+
+export function onTheWay(state: PlayerState, resource: ResourceId): number {
+  return sortiesOf(state, "expedition")
+    .filter((trip) => !trip.cancelled && PLACE_RESOURCE[trip.kind] === resource)
+    .reduce((sum, trip) => sum + trip.loot, 0);
+}
+
+export function harvestRoom(state: PlayerState, resource: ResourceId): number {
+  return Math.max(0, duelRoom(state)[resource] - onTheWay(state, resource));
 }
 
 /**

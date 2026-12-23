@@ -1,6 +1,7 @@
 import { BALANCE } from "@o27/data";
 import type { HeroId, Order, OrderType, TroopId } from "@o27/data";
 import type { OrderErrorCode, PlayerState, Sortie } from "./types";
+import { energyAt } from "./world";
 
 export const SORTIE_ORDERS: readonly OrderType[] = [
   "sendExpedition",
@@ -153,21 +154,37 @@ export function sortieViews(state: PlayerState): readonly SortieView[] {
   return state.sorties.map((sortie) => viewOf(sortie, state.now));
 }
 
-export function sortieSlots(state: Pick<PlayerState, "sorties">): SortieSlots {
+function relaunchCost(trip: SortieOf<"expedition">): number {
+  return /^[dv]:/.test(trip.place)
+    ? BALANCE.ocean.deposit.energy
+    : Math.min(...BALANCE.expedition.bands.map((band) => band.energy));
+}
+
+function relaunched(state: PlayerState): Sortie | null {
+  if (!state.autoHarvest) return null;
+  const trips = [...sortiesOf(state, "expedition")].sort(
+    (one, other) => one.returnsAt - other.returnsAt,
+  );
+  const next =
+    trips.find((trip) => trip.auto === true) ?? trips.find((trip) => !trip.cancelled) ?? null;
+  if (next === null || next.cancelled) return null;
+  return energyAt(state, next.returnsAt).energy < relaunchCost(next) ? null : next;
+}
+
+export function sortieSlots(state: PlayerState): SortieSlots {
   const total = BALANCE.sorties.places;
   const used = state.sorties.length;
+  const kept = relaunched(state);
+  const backs = state.sorties.filter((sortie) => sortie !== kept).map((sortie) => sortie.returnsAt);
   return {
     total,
     used,
     free: Math.max(0, total - used),
-    nextBackAt: used === 0 ? null : Math.min(...state.sorties.map((sortie) => sortie.returnsAt)),
+    nextBackAt: backs.length === 0 ? null : Math.min(...backs),
   };
 }
 
-export function sortieRefusal(
-  state: Pick<PlayerState, "sorties">,
-  target: string,
-): SortieRefusal | null {
+export function sortieRefusal(state: PlayerState, target: string): SortieRefusal | null {
   const same = sortieTo(state, target);
   if (same !== null) return { reason: "sameTarget", backAt: same.returnsAt };
   const slots = sortieSlots(state);
@@ -196,14 +213,18 @@ export function pickSortie<T extends SortieType>(
 const RECALL = { expedition: "cancelExpedition", hunt: "cancelHunt", raid: "cancelRaid" } as const;
 const STRIKE = { hunt: "strikeHunt", raid: "strikeRaid" } as const;
 
-function aimAt(state: Pick<PlayerState, "sorties">, sortie: Sortie): { readonly target?: string } {
-  return sortiesOf(state, sortie.type).length > 1 ? { target: sortieTarget(sortie) } : {};
+type Aiming = Pick<PlayerState, "sorties" | "autoHarvest">;
+
+function aimAt(state: Aiming, sortie: Sortie): { readonly target?: string } {
+  const doubt =
+    sortiesOf(state, sortie.type).length > 1 || (sortie.type === "expedition" && state.autoHarvest);
+  return doubt ? { target: sortieTarget(sortie) } : {};
 }
 
-export function recallOrder(state: Pick<PlayerState, "sorties">, sortie: Sortie): Order {
+export function recallOrder(state: Aiming, sortie: Sortie): Order {
   return { type: RECALL[sortie.type], ...aimAt(state, sortie) };
 }
 
-export function strikeOrder(state: Pick<PlayerState, "sorties">, sortie: GroupSortie): Order {
+export function strikeOrder(state: Aiming, sortie: GroupSortie): Order {
   return { type: STRIKE[sortie.type], ...aimAt(state, sortie) };
 }

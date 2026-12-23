@@ -4,7 +4,7 @@
  */
 import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { DAY_MS, capacity, createPlayer, placeOffer, visiblePlaces } from "./index";
+import { DAY_MS, capacity, createPlayer, placeOffer, playerDeposits, visiblePlaces } from "./index";
 import type { PlayerState } from "./index";
 import { autoHarvest, byNeed } from "./expeditions";
 import type { Expedition } from "./types";
@@ -75,4 +75,25 @@ describe("la récolte automatique suit le besoin le plus fort (ADR 0099)", () =>
   it("une réserve pleine n'est jamais visée, même si l'autre est presque pleine", () => {
     expect(sentFor(gatherer({ sugar: 1, bricks: 0.95 }))).toBe("bricks");
   });
+
+  it.each(["la goutte", "l'océan"])(
+    "une réserve que les récoltes en route vont remplir n'est pas visée (%s)",
+    (where) => {
+      const start = { ...gatherer({ sugar: 0.9, bricks: 1 }), tier: 6 };
+      const state = { ...start, resources: { ...start.resources, proteins: 1e15 } };
+      const [deposit] = playerDeposits(state, NOW).filter((entry) => entry.zone === state.zone);
+      if (deposit === undefined) throw new Error("gisement attendu");
+      const back = where === "la goutte" ? {} : { place: deposit.id, kind: deposit.kind };
+      const last: Expedition = { ...lastTrip(state), ...back };
+      const out = (loot: number, cancelled = false): PlayerState => ({
+        ...state,
+        sorties: [{ ...lastTrip(state), place: "99:99", kind: "sugarCluster", loot, cancelled }],
+      });
+      const room = capacity(state, "sugar") - state.resources.sugar;
+      const trips = (from: PlayerState): number => autoHarvest(from, last).state.sorties.length;
+      expect(trips(out(room - 1))).toBe(2);
+      expect(trips(out(room))).toBe(1);
+      expect(trips(out(room, true))).toBe(2);
+    },
+  );
 });

@@ -22,7 +22,7 @@ import { ensureQuests, renewQuests, trackQuests } from "./quests";
 import { announceRaid, resolveIncoming } from "./incoming";
 import { announceDue } from "./incoming-raid";
 import { ensureIncoming } from "./protection";
-import { raidBack, reserveRoom } from "./loot";
+import { duelRoom, raidBack, reserveRoom } from "./loot";
 import { resolveRaid } from "./rivals";
 import { ledBy } from "./sortie-hero";
 import { removeSortie, sortiesOf } from "./sorties";
@@ -342,7 +342,7 @@ function raidStep(ready: PlayerState, at: number): Step {
   const raid = nextSortie(ready, "raid");
   if (raid === null) return idle(ready);
   if (raid.cancelled || raid.outcome !== null) {
-    return raidBack(ready, raid, reserveRoom(ready));
+    return raidBack(ready, raid, raid.versus === undefined ? duelRoom(ready) : reserveRoom(ready));
   }
   return awaitsDuel(raid) ? bounceRaid(ready, raid, at) : resolveRaid(ready, raid, at, false);
 }

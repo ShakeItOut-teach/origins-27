@@ -3,6 +3,7 @@ import type { BannerId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   DAY_MS,
+  MICRO,
   advance,
   applyOrder,
   attacksToday,
@@ -476,6 +477,35 @@ describe("aucun échange entre joueurs : le pillage est le seul passage", () => 
     expect(alone.sugar).toBeGreaterThan(0);
     expect(second.sugar).toBe(0);
     expect(second.bricks).toBeGreaterThanOrEqual(alone.bricks);
+  });
+
+  it("un pillage d'organisme qui rentre avant un duel gagné lui laisse sa part de la réserve (ADR 0161)", () => {
+    const { a, d } = pair(40, 10);
+    const sent = send(a, d, 40);
+    if (!sent.ok) throw new Error("envoi attendu");
+    const result = resolveDuel({ attack: "x", attacker: sent.state, defender: d, helpers: [] });
+    const duel = firstSortie(result.attacker.state, "raid");
+    if (duel === null) throw new Error("attaque attendue");
+    const loot = 40 * MICRO;
+    const won: Raid = { ...duel, sugar: loot, bricks: 0, proteins: 0 };
+    const raid: Raid = { ...won, rival: "r:1:1", returnsAt: duel.returnsAt - 1 };
+    Reflect.deleteProperty(raid, "versus");
+    const back = (room: number, sorties: readonly Raid[]) => {
+      const st = result.attacker.state;
+      const at = duel.returnsAt - 1;
+      const sugar = capacity(st, "sugar") - room;
+      const ready = { ...st, now: at, troops: partyOf(), resources: { ...st.resources, sugar } };
+      const { events } = advance({ ...ready, sorties }, duel.returnsAt);
+      return events.flatMap((event) =>
+        event.type === "raidReturned" ? [{ sugar: event.gained.sugar, lost: event.lost }] : [],
+      );
+    };
+    const made = 5 * MICRO;
+    const [first, second] = back(loot + made, [raid, won]);
+    expect(first?.lost).toBe(0);
+    expect(first?.sugar).toBeLessThanOrEqual(made);
+    expect(second).toEqual({ sugar: loot, lost: 0 });
+    expect(back(loot + made, [won])).toEqual([{ sugar: loot, lost: 0 }]);
   });
 
   it("réserve remplie pendant le trajet : ce que le duel a pris et que la réserve ne garde pas est perdu, et compté", () => {

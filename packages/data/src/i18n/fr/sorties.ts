@@ -1,5 +1,5 @@
 export const frSorties = {
-  "state.sortiesFull": "Vos {n} marches sont déjà en cours\u00A0: la prochaine rentre dans {t}.",
+  "state.sortiesFull": "Vos {n} marches sont déjà en cours\u00A0: une place se libère dans {t}.",
   "state.sameTarget": "Une de vos marches vise déjà cette cible\u00A0: elle rentre dans {t}.",
   "state.alreadyTaming":
     "Un groupe est déjà parti apprivoiser un prédateur\u00A0: attendez son retour, ou rappelez-le.",

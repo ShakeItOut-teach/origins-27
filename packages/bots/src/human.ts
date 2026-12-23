@@ -18,6 +18,7 @@ import {
   createPlayer,
   donationCost,
   foePower,
+  harvestRoom,
   helpRequests,
   levelCost,
   maxLevelOf,
@@ -62,7 +63,7 @@ export type { DayReport } from "./day-report";
 import { pathOrder, previews, withPathTroop, type PathPreview } from "./paths";
 import { raidTarget, trainChoice, upkeepBudget } from "./raider";
 import { collectRewards } from "./heroes";
-import { bestDeposit, canGather, canSendGroup, isOpenTarget, onTheWay, strikes } from "./groups";
+import { bestDeposit, canGather, canSendGroup, isOpenTarget, strikes } from "./groups";
 import type { Closing, HumanProfile } from "./profiles";
 
 const DAY_MS = 86_400_000;
@@ -315,8 +316,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
       for (const place of visiblePlaces(state.worldSeed, state.slot)) {
         if (!isOpenTarget(state, place.id, now)) continue;
         const offer = placeOffer(place);
-        const held = state.resources[offer.resource] + onTheWay(state, offer.resource);
-        if (capacity(state, offer.resource) - held < offer.loot / 2) continue;
+        if (harvestRoom(state, offer.resource) < offer.loot / 2) continue;
         if (send({ type: "sendExpedition", place: place.id }, now)) return;
       }
     }

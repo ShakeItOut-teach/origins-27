@@ -6,7 +6,8 @@ import { BALANCE } from "@o27/data";
 import { depositInReach, gatherOffer, playerDeposit, playerDeposits } from "./gather";
 import { cellDistance, playerCell } from "./ocean";
 import type { Deposit } from "./ocean";
-import { capacity, ordinaryCapacity } from "./stats";
+import { harvestRoom } from "./loot";
+import { ordinaryCapacity } from "./stats";
 import type { ResourceId } from "@o27/data";
 import type { Expedition, GameEvent, OrderErrorCode, PlayerState, Step } from "./types";
 import {
@@ -179,7 +180,7 @@ export function autoHarvest(state: PlayerState, last: Expedition): Step {
     );
     for (const deposit of worthFirst(state, needed)) {
       const offer = gatherOffer(state, deposit, state.now);
-      if (capacity(state, offer.resource) - state.resources[offer.resource] <= 0) continue;
+      if (harvestRoom(state, offer.resource) <= 0) continue;
       const started = tryStart(gather(state, deposit.id));
       if (started !== null) return started;
     }
@@ -188,7 +189,7 @@ export function autoHarvest(state: PlayerState, last: Expedition): Step {
   const places = visiblePlaces(state.worldSeed, state.slot);
   for (const place of byNeed(state, places, (entry) => placeOffer(entry).resource)) {
     const offer = placeOffer(place);
-    if (capacity(state, offer.resource) - state.resources[offer.resource] <= 0) continue;
+    if (harvestRoom(state, offer.resource) <= 0) continue;
     const started = tryStart(sendExpedition(state, place.id));
     if (started !== null) return started;
   }

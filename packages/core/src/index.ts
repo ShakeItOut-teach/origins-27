@@ -125,7 +125,7 @@ export { incomingRaid } from "./incoming-raid";
 export type { IncomingView } from "./incoming-raid";
 export { notifyKindOpen, notifyMoments } from "./notify";
 export type { NotifyMoment } from "./notify";
-export { loadLoot, partyCarry, reserveRoom, troopCarry } from "./loot";
+export { harvestRoom, loadLoot, onTheWay, partyCarry, reserveRoom, troopCarry } from "./loot";
 export {
   defensePower,
   isAlly,

@@ -398,6 +398,44 @@ describe("la récolte automatique et les trois places", () => {
     const manual = send(player(), trip(0), hunt(0), raid(0));
     expect(advance(manual, back).state.sorties).toHaveLength(2);
   });
+
+  it("avec la récolte automatique, l'heure annoncée est celle où une place se libère vraiment", () => {
+    const freed = (full: PlayerState): number => {
+      const { nextBackAt } = sortieSlots(full);
+      if (nextBackAt === null) throw new Error("retour attendu");
+      expect(refusal(full, hunt(1), nextBackAt - 1)).toBe("sortiesFull");
+      expect(refusal(full, hunt(1), nextBackAt)).not.toBe("sortiesFull");
+      return nextBackAt;
+    };
+    const full = send(auto(), trip(0), hunt(0), raid(0));
+    const first = sortieTo(full, at(PLACES, 0))?.returnsAt ?? 0;
+    const chase = sortieTo(full, at(PREYS, 0))?.returnsAt ?? 0;
+    const attack = sortieTo(full, at(RIVALS, 0))?.returnsAt ?? 0;
+    expect(first).toBeLessThan(Math.min(chase, attack));
+    expect(freed(full)).toBe(Math.min(chase, attack));
+    const relaunched = advance(full, first).state;
+    expect(sortiesOf(relaunched, "expedition")[0]?.auto).toBe(true);
+    expect(freed(relaunched)).toBe(Math.min(chase, attack));
+    const recalled = ok(relaunched, { type: "cancelExpedition" }, first + 5_000);
+    expect(freed(recalled)).toBe(sortiesOf(recalled, "expedition")[0]?.returnsAt);
+    const tired = { ...full, energy: 0, energyAt: NOW };
+    expect(freed(tired)).toBe(first);
+    const two = send(auto(), trip(0), trip(1), hunt(0));
+    expect(freed(two)).toBe(sortieTo(two, at(PLACES, 1))?.returnsAt);
+  });
+
+  it("rappeler une récolte rentrée entre-temps ne rappelle pas celle que l'automatique a relancée", () => {
+    const sent = ok(auto(), trip(0));
+    const [out] = sent.sorties;
+    if (out === undefined) throw new Error("récolte attendue");
+    const order = recallOrder(sent, out);
+    expect(order).toEqual({ type: "cancelExpedition", target: at(PLACES, 0) });
+    const later = advance(sent, out.returnsAt).state;
+    expect(sortiesOf(later, "expedition")).toMatchObject([{ auto: true, cancelled: false }]);
+    expect(refusal(later, order)).toBe("noExpedition");
+    const manual = ok(player(), trip(0));
+    expect(recallOrder(manual, out)).toEqual({ type: "cancelExpedition" });
+  });
 });
 
 describe("ce que l'interface lit", () => {

@@ -1,5 +1,5 @@
 export const enSorties = {
-  "state.sortiesFull": "All {n} of your marches are already out: the next one is back in {t}.",
+  "state.sortiesFull": "All {n} of your marches are already out: a place frees up in {t}.",
   "state.sameTarget": "One of your marches is already heading there: it is back in {t}.",
   "state.alreadyTaming":
     "A group is already out taming a predator: wait for it to return, or call it back.",

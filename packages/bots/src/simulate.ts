@@ -2,8 +2,9 @@
 import {
   advance,
   applyOrder,
-  capacity,
   createPlayer,
+  harvestRoom,
+  onTheWay,
   partySize,
   placeOffer,
   preyOffer,
@@ -27,7 +28,7 @@ import { BALANCE, ORGANELLE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, OrganelleId } from "@o27/data";
 import { countEvents, emptyTally } from "./tally";
 import { genesToChoose } from "./genes";
-import { canGather, canSendGroup, isOpenTarget, onTheWay, strikes } from "./groups";
+import { canGather, canSendGroup, isOpenTarget, strikes } from "./groups";
 
 export interface Profile {
   readonly name: string;
@@ -331,11 +332,7 @@ export function simulate(
           const offer = placeOffer(place);
           // Il compte aussi ce que la cellule produira pendant le trajet.
           const made = productionRate(state, offer.resource) * offer.durationMs;
-          const room =
-            capacity(state, offer.resource) -
-            state.resources[offer.resource] -
-            onTheWay(state, offer.resource);
-          return room - made >= offer.loot;
+          return harvestRoom(state, offer.resource) - made >= offer.loot;
         });
         // Le soigneux attend qu'un butin tienne dans sa réserve plutôt que d'en perdre.
         const target = profile.careful ? fits : open[0];
@@ -346,9 +343,7 @@ export function simulate(
       }
     }
     const awaitingSugar =
-      profile.careful &&
-      onTheWay(state, "sugar") > 0 &&
-      capacity(state, "sugar") - state.resources.sugar <= onTheWay(state, "sugar");
+      profile.careful && onTheWay(state, "sugar") > 0 && harvestRoom(state, "sugar") === 0;
     if (!awaitingSugar && send({ type: "harvest", taps: profile.tapsPerSecond }, now)) {
       acted = true;
     }
