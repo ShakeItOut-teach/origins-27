@@ -17,7 +17,9 @@ import {
 } from "@o27/data";
 import type { CounterId, MutationId, ResourceId } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
-import { readRaidExtras, withWholeInstants, writeRaidExtras } from "./save-raid";
+import { isCount, isRecord } from "./save-guards";
+import { withWholeInstants } from "./save-instants";
+import { readRaidExtras, writeRaidExtras } from "./save-raid";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
 import { readOrganelles, withoutRetired } from "./save-organelles";
@@ -343,14 +345,6 @@ export function serializeState(state: PlayerState): string {
             cancelled: state.hunt.cancelled,
           },
   });
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
 /** `added` : clés apparues depuis, absentes des anciennes sauvegardes, qui valent alors 0. */
