@@ -53,6 +53,12 @@ describe("l'arrivée, devant l'APEX", () => {
     expect(english).toContain('to be <strong class="arrival-pitch-strong">THE</strong> strongest.');
   });
 
+  it("annonce cinq cents joueurs, le nombre de places du monde", () => {
+    expect(BALANCE.world.organisms).toBe(500);
+    expect(render()).toContain("Cinq cents joueurs");
+    expect(render("en")).toContain("Five hundred players");
+  });
+
   it("est une fenêtre qui garde le focus (F-12)", () => {
     expect(render()).toMatch(/role="dialog"[^>]*aria-modal="true"/u);
   });
