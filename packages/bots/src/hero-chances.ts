@@ -16,7 +16,7 @@ import {
   taskHeroChests,
 } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
-import { BALANCE, HEROES, HERO_IDS, HERO_RARITIES, SEASON_DAYS } from "@o27/data";
+import { BALANCE, HEROES, HERO_RARITIES, SEASON_DAYS } from "@o27/data";
 import type { HeroId, HeroRarity } from "@o27/data";
 
 /** Ouvre des coffres par l'ordre du joueur ; `null` si l'ordre est refusé. */
@@ -89,7 +89,7 @@ export interface SeasonHeroes {
   readonly chests: number;
   /**
    * Légendaires et Mythiques reçus en moyenne par joueur, garantis compris (un doublon compte :
-   * il donne une étoile), et ceux qui viennent du garanti tous les 50 coffres.
+   * il donne les essences d'une étoile), et ceux qui viennent du garanti tous les 50 coffres.
    */
   readonly legendaries: number;
   readonly mythics: number;
@@ -121,8 +121,8 @@ interface PlayerTop {
   /** Le premier jour de chaque rareté, par tout moyen puis par les cellules seules. */
   readonly first: Record<Top, number>;
   readonly byCells: Record<Top, number>;
-  /** Les cellules du plus avancé de chaque rareté, en fin de saison. */
   readonly cells: Record<Top, number>;
+  readonly essences: Map<HeroId, number>;
 }
 
 function topOf(hero: HeroId): Top | null {
@@ -132,20 +132,29 @@ function topOf(hero: HeroId): Top | null {
 
 const pair = (value: number): Record<Top, number> => ({ legendary: value, mythic: value });
 
-/** Ce qu'un joueur reçoit d'une ouverture : on suit chaque coffre et ce qui en sort. */
+function gather(top: PlayerTop, hero: HeroId, cells: number, day: number): void {
+  const rarity = topOf(hero);
+  if (rarity === null) return;
+  const gathered = (top.essences.get(hero) ?? 0) + cells;
+  top.essences.set(hero, gathered);
+  top.cells[rarity] = Math.max(top.cells[rarity], gathered);
+  if (gathered >= HEROES.rarities[rarity].cells)
+    top.byCells[rarity] = Math.min(top.byCells[rarity], day);
+}
+
 function tally(top: PlayerTop, events: readonly GameEvent[], day: number): void {
   let opened: GameEvent | undefined;
   for (const event of events) {
-    if (event.type === "heroChestOpened") opened = event;
-    if (event.type !== "heroGained" || opened?.type !== "heroChestOpened") continue;
+    if (event.type === "heroChestOpened") {
+      opened = event;
+      gather(top, event.hero, event.cells, day);
+    }
+    if (event.type !== "heroGained" && event.type !== "heroDoubled") continue;
     const rarity = topOf(event.hero);
-    if (rarity === null) continue;
+    if (rarity === null || opened?.type !== "heroChestOpened") continue;
     top.count[rarity] += 1;
     top.first[rarity] = Math.min(top.first[rarity], day);
     if (opened.cells === 0 && opened.guaranteed) top.guaranteed[rarity] += 1;
-    if (opened.cells > 0 && opened.hero === event.hero) {
-      top.byCells[rarity] = Math.min(top.byCells[rarity], day);
-    }
   }
 }
 
@@ -163,6 +172,7 @@ function playerTop(seed: number, rhythm: ChestRhythm, days: number): PlayerTop {
     first: pair(Infinity),
     byCells: pair(Infinity),
     cells: pair(0),
+    essences: new Map(),
   };
   for (let day = 1; day <= days; day++) {
     const earned = rhythm.chestsBy(day) - rhythm.chestsBy(day - 1);
@@ -173,10 +183,6 @@ function playerTop(seed: number, rhythm: ChestRhythm, days: number): PlayerTop {
       state = step.state;
       tally(top, step.events, day);
     }
-  }
-  for (const hero of HERO_IDS) {
-    const rarity = topOf(hero);
-    if (rarity !== null) top.cells[rarity] = Math.max(top.cells[rarity], state.heroes.cells[hero]);
   }
   return top;
 }

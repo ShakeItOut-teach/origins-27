@@ -1,5 +1,13 @@
-import { APEX_ORGANELLES, createPlayer, evolutionBonus, nucleusHeroChests } from "@o27/core";
-import { BALANCE, EVOLUTION_IDS, HEROES, OrderSchema, SEASON_DAYS } from "@o27/data";
+import {
+  APEX_ORGANELLES,
+  createPlayer,
+  evolutionBonus,
+  heroCellsNeeded,
+  nucleusHeroChests,
+} from "@o27/core";
+import type { Heroes } from "@o27/core";
+import { BALANCE, EVOLUTION_IDS, HEROES, HERO_IDS, OrderSchema, SEASON_DAYS } from "@o27/data";
+import type { HeroId } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
 import { allMaxed, reserveWatch } from "./equilibre";
 import { ALL_TASKS_PER_DAY, farmerSchedule, seasonHeroes } from "./hero-chances";
@@ -13,6 +21,26 @@ const SEASON_START = 1_800_000_000_000;
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
 const MINUTE = 60_000;
+
+function amberForStars(hero: HeroId, stars: number): number {
+  const { amberPerStar } = HEROES.rarities[HEROES.heroes[hero].rarity];
+  return (amberPerStar * stars * (stars + 1)) / 2;
+}
+
+function starsOf(heroes: Heroes) {
+  let amberEarned = heroes.amber;
+  let possible = 0;
+  let full = 0;
+  for (const hero of HERO_IDS) {
+    const stars = heroes.owned[hero]?.stars ?? 0;
+    const payable = Math.floor(heroes.cells[hero] / heroCellsNeeded(hero));
+    const top = Math.min(HEROES.maxStars, stars + payable);
+    amberEarned += amberForStars(hero, stars);
+    possible += top;
+    if (top === HEROES.maxStars) full += 1;
+  }
+  return { amberEarned, possible, full };
+}
 
 describe("les évolutions comptées au maximum par les jalons du robot", () => {
   it("une réduction au plancher compte, une évolution sous le maximum non", () => {
@@ -40,9 +68,9 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
   let finalLevels: number[] = [];
   /** Sa place sur la terre ferme ; 0 tant qu'il n'y a pas pris pied. */
   let apexPlace = 0;
-  /** Les deux places des héros, et un héros déjà monté, à la fin du dernier jour (ADR 0135). */
   let heroesAtEnd: readonly (string | null)[] = [null, null];
-  let amberLevels = false;
+  let leaderLevel = 0;
+  let heroStars = { amberEarned: 0, possible: 0, full: 0 };
   /** Les coffres de héros gagnés sur la saison, d'arrivée compris. */
   let heroChestsEarned = 0;
   /** Le niveau du Noyau à la fin de chaque jour (le jour 0 : 1, à la naissance). */
@@ -60,7 +88,10 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
         finalLevels = EVOLUTION_IDS.map((id) => state.evolutions[id]);
         apexPlace = state.apex?.place ?? 0;
         heroesAtEnd = [state.heroes.offense, state.heroes.defense];
-        amberLevels = Object.values(state.heroes.owned).some((hero) => hero.level > 1);
+        leaderLevel = state.heroes.offense
+          ? (state.heroes.owned[state.heroes.offense]?.level ?? 0)
+          : 0;
+        heroStars = starsOf(state.heroes);
         heroChestsEarned = state.heroes.opened + state.heroes.chests;
         nucleusByDay.push(state.organelles.nucleus);
       },
@@ -169,9 +200,20 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     expect(full * 100).toBeLessThanOrEqual(openedFull.length * 10);
   });
 
-  it("il finit la saison avec un héros en place, monté par l'ambre (ADR 0135)", () => {
-    expect(heroesAtEnd.some((hero) => hero !== null)).toBe(true);
-    expect(amberLevels).toBe(true);
+  it("il finit la saison avec un héros monté par ses combats, loin du plus haut niveau (ADR 0173)", () => {
+    expect(heroesAtEnd.every((hero) => hero !== null)).toBe(true);
+    expect(leaderLevel).toBeGreaterThan(3);
+    expect(leaderLevel).toBeLessThan(HEROES.maxLevel / 2);
+  });
+
+  it("une saison ne paie jamais cinq étoiles à tous les héros, ni en essences ni en ambre (ADR 0173)", () => {
+    const wanted = HERO_IDS.length * HEROES.maxStars;
+    expect(heroStars.possible).toBeGreaterThan(HEROES.maxStars);
+    expect(heroStars.possible).toBeLessThan(wanted / 2);
+    expect(heroStars.full).toBeLessThan(HERO_IDS.length / 2);
+    const all = HERO_IDS.reduce((sum, hero) => sum + amberForStars(hero, HEROES.maxStars), 0);
+    expect(heroStars.amberEarned).toBeGreaterThan(amberForStars("heros-limule", HEROES.maxStars));
+    expect(heroStars.amberEarned).toBeLessThan(all / 4);
   });
 
   it("il gagne les coffres du Noyau et plusieurs Légendaires garantis (ADR 0139)", () => {

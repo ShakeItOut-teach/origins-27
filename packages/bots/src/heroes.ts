@@ -1,30 +1,42 @@
-/**
- * Ce que le robot ramasse à chaque connexion (coffres, quêtes) et ce qu'il fait de ses héros
- * (ADR 0135), comme un joueur avisé : il ouvre ses coffres,
- * met à chaque place son héros le plus fort (jamais un héros de mouvement : il se bat), et fait
- * monter avec son ambre celui qui mène les attaques, puis celui qui garde la cellule. Il ne
- * dévore pas : c'est un choix de joueur, que le robot ne mesure pas encore.
- */
-import { heroPower, slotAccepts } from "@o27/core";
+import { devourPreview, heroPower, slotAccepts, starUpRefusal } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { HeroId, HeroSlot, Order } from "@o27/data";
 
-/** Le héros le plus fort que le robot possède pour cette place ; `null` s'il n'en a aucun. */
+const LEVELS_AHEAD = 6;
+
+function promise(state: PlayerState, hero: HeroId): number {
+  const owned = state.heroes.owned[hero];
+  if (owned === undefined) return -1;
+  const level = Math.min(HEROES.maxLevel, owned.level + LEVELS_AHEAD);
+  return heroPower(hero, { ...owned, level });
+}
+
 function strongest(state: PlayerState, slot: HeroSlot): HeroId | null {
   let best: HeroId | null = null;
   let bestPower = -1;
   for (const hero of HERO_IDS) {
-    const owned = state.heroes.owned[hero];
     const role = HEROES.heroes[hero].role;
-    if (owned === undefined || role === "movement" || !slotAccepts(role, slot)) continue;
-    const power = heroPower(hero, owned);
+    if (role === "movement" || !slotAccepts(role, slot)) continue;
+    const power = promise(state, hero);
     if (power > bestPower) {
       best = hero;
       bestPower = power;
     }
   }
   return best;
+}
+
+function mealOrder(state: PlayerState): Order | null {
+  const { offense, defense } = state.heroes;
+  if (offense === null) return null;
+  const spare = HERO_IDS.filter((hero) => hero !== offense && hero !== defense);
+  for (const eaten of spare) {
+    if (state.heroes.owned[eaten]?.stars === 0 && devourPreview(state, offense, eaten) !== null) {
+      return { type: "devourHero", eater: offense, eaten };
+    }
+  }
+  return null;
 }
 
 /** Le prochain ordre des héros, ou `null` quand il n'y a plus rien d'utile à faire. */
@@ -44,12 +56,9 @@ export function nextHeroOrder(state: PlayerState): Order | null {
   if (state.tier < HEROES.growTier) return null;
   for (const slot of HERO_SLOTS) {
     const hero = heroes[slot];
-    const owned = hero === null ? undefined : heroes.owned[hero];
-    if (hero === null || owned === undefined || owned.level >= HEROES.maxLevel) continue;
-    const cost = HEROES.rarities[HEROES.heroes[hero].rarity].amberPerLevel * owned.level;
-    if (heroes.amber >= cost) return { type: "levelUpHero", hero };
+    if (hero !== null && starUpRefusal(heroes, hero) === null) return { type: "starUpHero", hero };
   }
-  return null;
+  return mealOrder(state);
 }
 
 /**
