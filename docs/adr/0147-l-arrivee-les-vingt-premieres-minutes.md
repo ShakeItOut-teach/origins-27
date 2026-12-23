@@ -106,6 +106,27 @@ Le reste est la lecture de Claude, la durée comprise :
 - Nouvelle partie, compte effacé ou retour par e-mail : la clé s'oublie avec les deux autres
   (`forgetArrival`).
 
+**Un onglet nouveau attend qu'on ait ouvert le précédent**, même une fois l'annonce de celui-ci
+partie. C'est la décision du propriétaire, le 23/12/2026. La question posée :
+
+> « L'annonce « Nouveau : Plus » s'est affichée, mais vous n'avez pas ouvert « Plus », et un autre
+> onglet est prêt : A, il s'affiche tout de suite ; B, il attend que vous ayez ouvert « Plus »,
+> comme aujourd'hui. »
+
+Sa réponse, mot pour mot :
+
+> « B : il attend que vous ayez ouvert « Plus », comme aujourd'hui. »
+
+> « Donc je valide B mais je ne valide pas la solution du "plus" avec les petits points. On peut
+> envisager des onglets plus petits ? »
+
+Il ne valide donc pas l'onglet « Plus » lui-même : son remplacement se décide à part, dans une autre
+branche.
+
+Écart constaté le même jour, pas encore tranché : le code fait attendre les onglets rangés après
+celui qu'on n'a pas ouvert, dans l'ordre du point 3. « Plus » y est le dernier : pas ouvert, il ne
+retient ni la Carte ni les Récits, qui paraissent tout de suite.
+
 Vérifié par `src/ui/TabNew.test.ts` à chaque `pnpm check`, et à la main dans un vrai navigateur,
 « réduire les animations » compris : `node scripts/essais/annonce-onglet.cjs [adresse] [dossier des
 captures] [port]`, un serveur du jeu ouvert.
