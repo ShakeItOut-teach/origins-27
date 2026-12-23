@@ -44,7 +44,9 @@ version : celle-ci n'y touche pas.
    entre dans la part des héros (`heroPercent`), donc **sous leur plafond de 25 %** (ADR 0145).
 4. **Au tournoi, le héros du joueur remplace le compagnon.** C'est le héros d'attaque, sinon celui qui
    garde la cellule. Son unité vient de sa force et du niveau du Symbiosome
-   (`TOURNAMENT.hero.perPowerTenth` et `perSymbiosomeLevel`), partagée selon son rôle.
+   (`TOURNAMENT.hero.perPowerTenth` et `perSymbiosomeLevel`), partagée selon son rôle. Elle vaut au plus
+   75 % de l'unité APEX (`maxApexPercent`, nouveau) : le héros reste derrière son maître, comme l'ADR 0161
+   le voulait. Ce plafond joue pour les héros très forts ; aucun robot mesuré ne l'atteint.
 5. **Au tournoi, le plafond de 25 % compte aussi son unité.** Les deux héros en place, bonus et unité
    ensemble, ne pèsent jamais plus de 25 % de la force de l'armée, sans l'APEX, comme le propriétaire l'a
    dit (ADR 0145 ; `tournament-units.ts`). L'unité entre d'abord ; s'il reste trop, c'est le bonus du
@@ -70,12 +72,22 @@ version : celle-ci n'y touche pas.
   rendues, et la récompense du tuto « Le compagnon », si elle n'était pas encore prise, disparaît.
 - **Au tournoi**, la part de l'unité dans son attaque et sa défense : 60/40 pour un héros d'attaque,
   40/60 en défense, 50/50 pour les autres.
+- **Au tournoi**, l'unité du héros vaut au plus 75 % de l'unité APEX.
+- **Au tournoi, une fois les héros à 25 % de l'armée, monter le héros d'attaque ou le Symbiosome n'ajoute
+  plus de force : cela en déplace de l'attaque vers la garde.** Mesuré sans l'APEX, du Symbiosome 1 au 20 :
+  l'attaque baisse de 1,3 % et la garde monte de 5,7 % chez le joueur présent (0,9 et 4,4 % chez le grand
+  pilleur, 3,1 et 11,7 % chez le joueur calme), la somme ne bouge pas. C'est la suite de la décision 5 :
+  l'unité entre d'abord, et elle porte 40 % de défense.
 
 ## Conséquences
 
 - **En fin de saison, le Symbiosome peut ne plus rien ajouter en attaque.** Chez les robots, les bonus
   des héros valent déjà 95 à 152 % au jour 27, pour un plafond de 64 à 86 % : monter la maison y sert
-  surtout au début et au milieu de la saison, puis au rang 20 que demande l'APEX, et au tournoi.
+  surtout au début et au milieu de la saison, puis au rang 20 que demande l'APEX. Sa fiche dit cette limite.
+- **Le joueur assidu qui ne pille jamais n'a pas tout au rang 20 avant la fermeture dans quatre mondes sur
+  huit** (un à la mesure d'avant, trois à celle d'encore avant). Il ne peut alors pas devenir APEX. La part de
+  ce changement et celle du bruit ne sont pas séparées, et aucune borne n'exige qu'il finisse (ADR 0145,
+  décision 2).
 - Les ADR et les spécifications qui décrivaient le compagnon le disent en tête, et gardent leur texte :
   c'est l'histoire du jeu. Le journal d'équilibrage a les mesures.
 - Une entrée du tournoi gardée avant ce changement se lit toujours ; son héros y est sans nom.

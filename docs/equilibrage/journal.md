@@ -4992,6 +4992,9 @@ sa place au tournoi au héros du joueur, dans les mêmes bornes.
   briques). Son bonus reste à 2 % d'attaque par niveau au-delà du premier, dans la part des héros ;
 - `TOURNAMENT.hero` : `perGene` 900 et les formes disparaissent ; `perPowerTenth` 9 et les rôles (attaque
   60/40, défense 40/60, autres 50/50) les remplacent ; `perSymbiosomeLevel` reste à 100 ;
+- `TOURNAMENT.hero.maxApexPercent` 75, nouveau, rien avant : l'unité du héros vaut au plus 75 % de l'unité
+  APEX, pour rester derrière son maître (ADR 0161). Il joue pour les héros très forts. Aucun robot ne
+  l'atteint : au plus près, une unité de 6 744 pour un plafond de 7 999 (joueur calme, monde 66) ;
 - au tournoi, bonus et unité ensemble, les deux héros en place sont tenus à 25 % de la force de l'armée,
   sans l'APEX (ADR 0145).
 
@@ -5030,5 +5033,9 @@ Aucune valeur ne tenait les deux bornes : les seuls bonus du héros pèsent déj
 rencontres chez le grand pilleur.
 
 **À surveiller :** en fin de saison, les bonus des héros dépassent déjà leur plafond chez tous les robots
-(95 à 152 % pour un plafond de 64 à 86 %) : le Symbiosome n'ajoute alors plus rien en attaque. Le monde 88
+(95 à 152 % pour un plafond de 64 à 86 %) : le Symbiosome n'ajoute alors plus rien en attaque. Au tournoi,
+au même plafond, monter le héros d'attaque ou sa maison déplace un peu d'attaque vers la garde, à force
+égale. Le joueur qui ne pille jamais n'a pas tout au rang 20 dans quatre mondes sur huit, contre un puis
+trois aux deux mesures d'avant : il ne peut alors pas devenir APEX. La part de ce changement et celle du
+bruit ne sont pas séparées, et aucune borne ne l'exige (ADR 0145, décision 2). Le monde 88
 (graine 8) est au jour 25 pour le présent : un second monde à cette date ferait échouer la borne.

@@ -5,6 +5,8 @@ des rubriques, qu'il ne disait pas, est fixée par l'ADR 0130 : en haut, fixe, a
 même largeur sur toutes les pages, carte comprise · sa décision 1 (« Sept onglets ») est remplacée
 par l'ADR 0134 : cinq onglets (Cellule, Carte, Héros, Récits, Plus)
 
+Remplacé en partie par l'ADR 0170 (23/12/2026) : il n'y a plus de page du compagnon, il n'existe plus.
+
 ## Contexte
 
 Le 04/12/2026, le propriétaire a écrit, mot pour mot :
