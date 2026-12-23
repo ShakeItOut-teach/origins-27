@@ -149,7 +149,8 @@ La liste des gestes vit dans `packages/data/src/gestures.ts`, lue par le serveur
 ## Conséquences
 
 - `scripts/essais/centrosome-fixe.cjs` mesure dans un navigateur, à 320, 375, 412 et 1280 px, que les
-  cases, le panneau et son bouton gardent leur place pour chaque cellule fille et chaque état.
+  cases, le panneau, la piste, « Max » et le bouton gardent leur place pour chaque cellule fille
+  montrée et chaque état ; à 667 × 330, que toute case se choisit et que « Naître » s'atteint.
 - L'essentiel tient sans défiler à 375 × 667 : l'armée, le nombre, le prix et le bouton.
 - Les noms les plus longs (« Dinoflagellé cuirassé ») sont coupés sur leur case, sur un petit
   téléphone ; le panneau les écrit en entier, plus petits, et le lecteur d'écran les dit.

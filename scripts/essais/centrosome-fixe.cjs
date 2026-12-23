@@ -22,20 +22,42 @@ const SHORT = { width: 667, height: 330, keyboard: 0 };
 
 const ARMY = { hunter: 300, armored: 180, swift: 125, rotifer: 36, copepod: 9 };
 
-const stateOf = ({ amounts = [60_000, 30_000, 2_400], troops = ARMY, level = 9, rank = 5 }) => `
+const FROZEN = `
+  localStorage.setItem("o27.essai.horloge", JSON.stringify({
+    real: Date.now() + 600_000, game: Date.now(), speed: 60,
+  }));`;
+
+const AFTER_NIGHTS = `${FROZEN}
+  state.seasonStart = state.now - 12 * 86_400_000;`;
+
+const FULL_QUEUE = `${FROZEN}
+  const paid = { sugar: 0, bricks: 0, proteins: 0 };
+  state.training = { troop: "copepod", remaining: 40, nextAt: state.now + 60_000 };
+  state.trainingQueue = ["conodont", "copepod", "conodont", "copepod", "conodont"]
+    .map((troop) => ({ troop, count: 20, paid }));`;
+
+const stateOf = ({
+  amounts = [60_000, 30_000, 2_400],
+  troops = ARMY,
+  level = 9,
+  rank = 5,
+  organelles = {},
+  change = "",
+}) => `
   state.now = Date.now();
   state.troopRank = ${String(rank)};
   Object.assign(state.organelles, {
     mitochondrion: 9, vacuole: 27, cilia: 8, ribosome: 9, nursery: ${String(level)}, wall: 6,
     golgi: 6, nucleus: 9, lysosome: 5, receptor: 5, reticulum: 9,
-  });
+  }, ${JSON.stringify(organelles)});
   for (const troop of Object.keys(state.troops)) state.troops[troop] = 0;
   Object.assign(state.troops, ${JSON.stringify(troops)});
   state.resources = {
     sugar: ${String(amounts[0] * MICRO)},
     bricks: ${String(amounts[1] * MICRO)},
     proteins: ${String(amounts[2] * MICRO)},
-  };`;
+  };
+  ${change}`;
 
 const measure = `(() => {
   const box = (element) => {
@@ -122,6 +144,15 @@ const reachable = (selector) => `(() => {
 })()`;
 const free = (troop) => reachable(`[data-testid="troop-pick-${troop}"]`);
 
+const PATHS = {
+  manque: "birth-path-hunt",
+  affame: "birth-path-eaten",
+  attente: "birth-path-wait",
+  "file-pleine": "birth-full",
+  "reserve-petite": "birth-path-store",
+  "a-batir": "birth-path-build",
+};
+
 const choose = (page, troop) => page.tap(`[data-testid="troop-pick-${troop}"]`);
 
 const troopsShown = (page) =>
@@ -136,7 +167,8 @@ async function everyTroop(page) {
   for (const troop of names) {
     await choose(page, troop);
     await sleep(120);
-    seen.push({ troop, ...(await page.evaluate(measure)) });
+    const chosen = (await page.evaluate(picked)) === `troop-pick-${troop}`;
+    seen.push({ troop, chosen, ...(await page.evaluate(measure)) });
   }
   return seen;
 }
@@ -144,6 +176,7 @@ async function everyTroop(page) {
 function moved(first, all) {
   const found = [];
   for (const one of all) {
+    if (one.chosen === false) found.push(`${one.troop} : n'a pas été choisie`);
     for (const part of ["tiles", "tray", "go", "track", "most"])
       if (one[part] !== null && one[part] !== first[part])
         found.push(`${one.troop} : ${part} passe de ${first[part]} à ${one[part]}`);
@@ -163,6 +196,22 @@ const SCENES = [
   { name: "manque", last: "rotifer", amounts: [6_000, 3_000, 6] },
   { name: "rien", last: "rotifer", amounts: [0, 0, 0] },
   { name: "affame", last: "rotifer", amounts: [0, 500, 500], troops: { rotifer: 5_000 } },
+  {
+    name: "attente",
+    last: "rotifer",
+    amounts: [40, 9_000, 900],
+    troops: { rotifer: 1 },
+    change: FROZEN,
+  },
+  { name: "file-pleine", last: "rotifer", change: FULL_QUEUE },
+  {
+    name: "reserve-petite",
+    last: "eurypterid",
+    organelles: { vacuole: 0 },
+    amounts: [60, 60, 90],
+    change: AFTER_NIGHTS,
+  },
+  { name: "a-batir", last: "rotifer", organelles: { ribosome: 0 }, amounts: [60_000, 0, 2_400] },
   {
     name: "immense",
     last: "rotifer",
@@ -304,13 +353,21 @@ async function using(page, size) {
 }
 
 async function enterOnSlider(page) {
+  await page.evaluate(`document.querySelector(".troops-scroll").scrollTop = 0`);
   await choose(page, "copepod");
   await drag(page, 0.3);
+  const asked = Number(await page.evaluate(count));
   await page.press({ ...key("Enter", 13), text: "\r" });
   await sleep(300);
-  return (await page.evaluate(`document.querySelectorAll('[data-testid^="birth-"]').length`)) === 1
+  const growing = Number(
+    await page.evaluate(
+      `document.querySelector('[data-testid="troop-pick-copepod"] .troop-tile-growing')
+        ?.textContent.replace(/\\D/g, "")`,
+    ),
+  );
+  return growing === asked || growing === asked - 1
     ? []
-    : ["Entrée sur le curseur ne fait pas naître un seul lot"];
+    : [`Entrée sur le curseur, réglé à ${String(asked)} : ${String(growing)} vont naître`];
 }
 
 async function lastLine(page) {
@@ -342,19 +399,25 @@ async function oneSize(browser, size) {
     const page = await start(browser, size, scene);
     try {
       const failures = await tierProblems(page, TIER);
-      if ((await page.evaluate(picked)) !== "troop-pick-rotifer")
+      if ((await page.evaluate(picked)) !== `troop-pick-${scene.last}`)
         failures.push("la dernière créée n'est pas choisie");
+      const path = PATHS[scene.name];
+      if (
+        path !== undefined &&
+        !(await page.evaluate(`!!document.querySelector('[data-testid="${path}"]')`))
+      )
+        failures.push(`le refus ${path} n'est pas montré`);
       await shoot(page, size, scene.name);
       const seen = await everyTroop(page);
       first ??= seen[0];
-      if (scene.troops !== undefined) first = { ...first, tiles: seen[0].tiles };
+      const rest = scene.troops === undefined ? first : { ...first, tiles: seen[0].tiles };
       if (scene.name === "immense") {
         await page.tap('[data-testid="slider-max"]');
         await sleep(120);
         seen.push({ troop: "au maximum", ...(await page.evaluate(measure)) });
         await shoot(page, size, "immense-max");
       }
-      failures.push(...moved(first, seen));
+      failures.push(...moved(rest, seen));
       failures.push(...(await lastLine(page)));
       say(scene.name, failures);
       if (scene.name === "repos") say("usage", await using(page, size));
@@ -364,6 +427,16 @@ async function oneSize(browser, size) {
     }
   }
   return failed;
+}
+
+async function unfold(page, id) {
+  await page.evaluate(`document.querySelector('[data-testid="${id}"]')?.scrollIntoView()`);
+  await page.tap(`[data-testid="${id}"]`);
+  await sleep(400);
+  const open = await page.evaluate(
+    `document.querySelector('[data-testid="${id}"]')?.getAttribute("aria-expanded")`,
+  );
+  return open === "true" ? [] : [`${id} ne s'ouvre pas`];
 }
 
 async function longNames(browser, size) {
@@ -397,13 +470,13 @@ async function longNames(browser, size) {
 }
 
 async function more(page, size) {
-  await page.tap('[data-testid="upgrade-fold"]');
-  await sleep(400);
+  const found = await unfold(page, "upgrade-fold");
   await shoot(page, size, "ameliorer");
   await page.evaluate(`document.querySelector(".troops-scroll").scrollTo(0, 0)`);
   await page.tap(".troops-help");
   await sleep(400);
   await shoot(page, size, "aide");
+  return found;
 }
 
 async function inQueue(browser, size) {
@@ -423,11 +496,7 @@ async function inQueue(browser, size) {
       ["sheet-building", "Améliorer"],
       ["sheet-queued", "Mettre en file"],
     ]) {
-      await page.evaluate(
-        `document.querySelector('[data-testid="upgrade-fold"]').scrollIntoView()`,
-      );
-      await page.tap('[data-testid="upgrade-fold"]');
-      await sleep(300);
+      found.push(...(await unfold(page, "upgrade-fold")));
       const label = await page.evaluate(
         `document.querySelector('[data-testid="sheet-action"]')?.textContent`,
       );
@@ -455,39 +524,49 @@ async function inQueue(browser, size) {
 }
 
 async function pictures(browser, size) {
-  let failed = 0;
+  const found = [];
   const scenes = [
     { name: "premiere-visite", troops: { hunter: 0 }, rank: 1, level: 1, amounts: [900, 500, 80] },
-    { name: "anciennes", last: "rotifer" },
+    { name: "anciennes", last: "rotifer", fold: "old-fold" },
+    { name: "fermees", last: "rotifer", rank: 3, fold: "closed-fold" },
   ];
   for (const scene of scenes) {
     const page = await start(browser, size, scene);
     try {
-      if (scene.name === "anciennes") {
-        await page.tap('[data-testid="old-fold"]');
-        await sleep(400);
+      if (scene.fold !== undefined) {
+        const rest = await page.evaluate(measure);
+        found.push(...(await unfold(page, scene.fold)));
+        const open = await page.evaluate(measure);
+        found.push(...moved({ ...rest, tiles: open.tiles }, [{ troop: scene.name, ...open }]));
       }
       await shoot(page, size, scene.name);
-      if (scene.name === "premiere-visite") {
-        await more(page, size);
-      }
+      if (scene.name === "premiere-visite") found.push(...(await more(page, size)));
     } finally {
       await page.close();
     }
   }
-  const page = await start(browser, size, { last: "rotifer" });
-  try {
-    await page.call("Network.enable");
-    await page.call("Network.setCacheDisabled", { cacheDisabled: true });
-    await page.call("Network.setBlockedURLs", { urls: ["*CentrosomePanel*"] });
-    await load(page, `${BASE}/`);
-    await sleep(2500);
-    await openSheet(page);
-    await shoot(page, size, "panne");
-  } finally {
-    await page.close();
+  const block = {
+    panne: (page) => page.call("Network.setBlockedURLs", { urls: ["*CentrosomePanel*"] }),
+    chargement: (page) =>
+      page.call("Fetch.enable", { patterns: [{ urlPattern: "*CentrosomePanel*" }] }),
+  };
+  for (const [name, stop] of Object.entries(block)) {
+    const page = await start(browser, size, { last: "rotifer" });
+    try {
+      await page.call("Network.enable");
+      await page.call("Network.setCacheDisabled", { cacheDisabled: true });
+      await stop(page);
+      await load(page, `${BASE}/`);
+      await sleep(2500);
+      await openSheet(page);
+      await shoot(page, size, name);
+    } finally {
+      await page.close();
+    }
   }
-  return failed;
+  const label = `${String(size.width)}x${String(size.height)}-images`;
+  console.log(found.length === 0 ? `ok    ${label}` : `ÉCHEC ${label}\n  ${found.join("\n  ")}`);
+  return found.length === 0 ? 0 : 1;
 }
 
 async function onShortScreen(browser) {
