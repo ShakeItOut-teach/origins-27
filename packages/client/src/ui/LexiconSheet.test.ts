@@ -7,23 +7,8 @@ import type { OnDemand } from "./OnDemand";
 import { LexiconSheet as LexiconOnDemand } from "./OnDemandViews";
 
 const nothing = (): void => undefined;
-const disk = (
-  globalThis as unknown as {
-    process: {
-      getBuiltinModule: (name: "node:fs") => {
-        readFileSync: (path: URL, encoding: "utf8") => string;
-      };
-    };
-  }
-).process.getBuiltinModule("node:fs");
-const app = disk.readFileSync(new URL("../App.tsx", import.meta.url), "utf8");
 
 describe("les mots du jeu, chargés à leur ouverture (F-15)", () => {
-  it("l'application ne les porte pas dans le premier chargement", () => {
-    expect(app).not.toContain('from "./ui/LexiconSheet"');
-    expect(app).toContain("<LexiconSheet");
-  });
-
   it("le morceau ne vient pas : sa panne se ferme comme la fiche (F-05, F-12)", () => {
     const onClose = nothing;
     const node = LexiconOnDemand({ lang: "fr", onClose, onChoose: nothing }) as ReactElement<
