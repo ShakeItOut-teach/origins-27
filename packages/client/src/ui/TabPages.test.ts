@@ -136,6 +136,13 @@ describe("les icônes du bord droit (ADR 0172)", () => {
     }
   });
 
+  it("la ligue est dans la page, à côté des icônes", () => {
+    const html = page({ tab: "season", rubric: "power" }, 12);
+    expect(html.indexOf('data-testid="league"')).toBeGreaterThan(
+      html.indexOf('data-testid="edge-title"'),
+    );
+  });
+
   it("dans un même groupe, deux pages n'ont jamais la même icône", () => {
     for (const group of [TAB_ICONS, ALLIANCE_ICONS, RANKING_ICONS]) {
       const icons = Object.values(group);

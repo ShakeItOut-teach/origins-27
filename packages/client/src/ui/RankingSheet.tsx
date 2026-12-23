@@ -43,20 +43,6 @@ export function RankingSheet({ state, lang, onClose }: Props) {
       closeLabel={t("action.close")}
       onClose={onClose}
     >
-      <div className="league" data-testid="league" data-league={league}>
-        <span className="league-name">
-          {t("label.league")} <strong>{t(`league.${String(league)}.name` as TextKey)}</strong>
-        </span>
-        <span className="costs">
-          <span className="cost">{t("label.leagueReward")}</span>
-          {RESOURCE_IDS.map((id) => (
-            <span key={id} className="cost cost-gain">
-              <ResourceIcon id={id} />+{formatAmount(reward[id], lang)}
-            </span>
-          ))}
-        </span>
-      </div>
-
       <EdgeTabs
         lang={lang}
         label={t("label.ranking")}
@@ -69,6 +55,19 @@ export function RankingSheet({ state, lang, onClose }: Props) {
         current={category}
         onPick={setCategory}
       >
+        <div className="league" data-testid="league" data-league={league}>
+          <span className="league-name">
+            {t("label.league")} <strong>{t(`league.${String(league)}.name` as TextKey)}</strong>
+          </span>
+          <span className="costs">
+            <span className="cost">{t("label.leagueReward")}</span>
+            {RESOURCE_IDS.map((id) => (
+              <span key={id} className="cost cost-gain">
+                <ResourceIcon id={id} />+{formatAmount(reward[id], lang)}
+              </span>
+            ))}
+          </span>
+        </div>
         <p className="sheet-role">{t(`ranking.${category}.text`)}</p>
         <ol className="rank-list" data-testid="ranking-list">
           {shown.map((row, index) => (
