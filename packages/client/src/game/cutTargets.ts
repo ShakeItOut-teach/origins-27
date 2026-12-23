@@ -77,6 +77,14 @@ export const TABLE_LIMITS: CutLimits = { rival: 30, deposit: 6, predator: 3 };
 /** Le chemin d'une gravure du monde : une cible, ou le décor d'une zone. */
 export const worldArt = (name: string): string => `/monde/${name}.webp`;
 
+export const placeArt = (kind: Place["kind"]): string => worldArt(`place-${kind}`);
+export const preyArt = (kind: Prey["kind"]): string => worldArt(`prey-${kind}`);
+export const rivalArt = (hue: number): string => worldArt(hue % 2 === 0 ? "rival-a" : "rival-b");
+export const depositArt = (kind: Deposit["kind"]): string =>
+  kind === "carcass" ? placeArt(kind) : worldArt(`deposit-${kind}`);
+export const predatorArt = (level: number): string =>
+  worldArt(`predator-${String(Math.min(2, level))}`);
+
 export function sideOf(state: PlayerState, rival: Rival): CutSide {
   if (isAlly(state, rival)) return "ally";
   return rival.human ? "pvp" : "pve";
@@ -100,7 +108,7 @@ const placeTarget = (state: PlayerState, place: Place): CutTarget => ({
   place,
   id: place.id,
   side: "pve",
-  art: worldArt(`place-${place.kind}`),
+  art: placeArt(place.kind),
   durationMs: placeOffer(place).durationMs,
   restingMs: restingMs(state, place.id),
 });
@@ -110,7 +118,7 @@ const preyTarget = (state: PlayerState, prey: Prey): CutTarget => ({
   prey,
   id: prey.id,
   side: "pve",
-  art: worldArt(`prey-${prey.kind}`),
+  art: preyArt(prey.kind),
   durationMs: preyOffer(prey, state).durationMs,
   restingMs: restingMs(state, prey.id),
 });
@@ -120,7 +128,7 @@ const rivalTarget = (state: PlayerState, rival: Rival): CutTarget => ({
   rival,
   id: rival.id,
   side: sideOf(state, rival),
-  art: worldArt(rival.hue % 2 === 0 ? "rival-a" : "rival-b"),
+  art: rivalArt(rival.hue),
   durationMs: raidOffer(state, rival, state.now).durationMs,
   restingMs: restingMs(state, rival.id),
 });
@@ -130,8 +138,7 @@ const depositTarget = (state: PlayerState, deposit: Deposit): CutTarget => ({
   deposit,
   id: deposit.id,
   side: "pve",
-  // La carcasse d'un gisement est la même gravure que celle d'un lieu (G-04).
-  art: worldArt(deposit.kind === "carcass" ? "place-carcass" : `deposit-${deposit.kind}`),
+  art: depositArt(deposit.kind),
   durationMs: gatherOffer(state, deposit, state.now).durationMs,
   restingMs: 0,
 });
@@ -141,7 +148,7 @@ const predatorTarget = (state: PlayerState, predator: Predator): CutTarget => ({
   predator,
   id: predator.id,
   side: "pve",
-  art: worldArt(`predator-${String(Math.min(2, predator.level))}`),
+  art: predatorArt(predator.level),
   durationMs: predatorOffer(state, predator, state.now).durationMs,
   restingMs: restingMs(state, predator.id),
 });
