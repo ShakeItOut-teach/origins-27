@@ -5082,3 +5082,25 @@ le plus haut) :
 le pire monde du joueur calme. Une armée plus grosse ou plus petite en fin de saison demandera de remesurer.
 Le plafond de ce joueur est vérifié dans le monde des tests (`packages/bots/src/tournoi.test.ts`, rouge à
 1000 : 25,18 %), pas dans les huit autres.
+
+## 2026-12-23 — Les pertes multipliées et les trois sorties, ensemble
+
+**Intention :** les deux changements se rencontrent pour la première fois. Vérifier les bornes des huit
+mondes. Aucun chiffre du jeu ne change.
+
+**Mesure** (graines 1 à 8, le même code, l'addition puis la multiplication des pertes) :
+
+| Mesure                                | Addition                           | Multiplication                         |
+| ------------------------------------- | ---------------------------------- | -------------------------------------- |
+| Tout au rang 20, présent              | 23, 24, 24, 23, 23, 23, 23, 24     | 23, 24, 24, 23, 24, 23, 23, 23         |
+| Tout au rang 20, grand pilleur        | 23, 23, 22, 23, 23, 24, 23, 22     | 24, 23, 22, 23, 24, 24, 23, 22         |
+| Tout au rang 20, ne pille jamais      | 25, 26, 25, 27, 25, jamais, 27, 27 | 26, 26, 25, 27, **24**, jamais, 27, 26 |
+| Puissance finale, présent, médiane    | 203 729                            | 203 729                                |
+| Puissance du pilleur sur le récolteur | 154,0 %                            | 156,2 %                                |
+| Unité du héros seule, grand pilleur   | 5,38 %                             | 5,38 %                                 |
+| Unité et bonus du héros, présent      | 15,1 %                             | 15,2 %                                 |
+
+**Une borne casse :** dans le monde de graine 5, celui qui ne pille jamais a tout au rang 20 au jour 24.
+La borne est le jour 25 au plus tôt, et après le grand pilleur, qui y finit aussi au jour 24
+(`packages/bots/mondes/equilibre.test.ts`). Avec l'addition, ce monde donnait 25 et 23, juste sur la
+borne. Les vingt-neuf autres tests passent. La borne n'est pas touchée : la suite est à décider.
