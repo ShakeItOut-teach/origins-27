@@ -247,7 +247,8 @@ async function points(browser, size, say) {
   if (seen === 0) say("aucun être resté en point à toucher, l'essai ne prouve rien");
 }
 
-async function stillness(page, say) {
+async function stillness(page, [width], say) {
+  const from = width / 2 + 20;
   await page.evaluate(`(() => {
     const clear = CanvasRenderingContext2D.prototype.clearRect;
     CanvasRenderingContext2D.prototype.clearRect = function (...box) {
@@ -259,13 +260,13 @@ async function stillness(page, say) {
     page.call("Input.dispatchMouseEvent", { type, x, y: 300, button: "left", buttons: 1 });
   const drag = async () => {
     await page.evaluate("window.paints = 0");
-    await mouse("mousePressed", 200);
-    for (let step = 1; step <= 6; step += 1) await mouse("mouseMoved", 200 - step * 5);
+    await mouse("mousePressed", from);
+    for (let step = 1; step <= 6; step += 1) await mouse("mouseMoved", from - step * 5);
     await sleep(60);
     const moving = await page.evaluate("window.paints");
     await sleep(700);
     const still = await page.evaluate("window.paints");
-    await mouse("mouseReleased", 170);
+    await mouse("mouseReleased", from - 30);
     await sleep(300);
     return { moving, still };
   };
@@ -369,7 +370,7 @@ async function views(browser, size, look, say) {
   if (await page.evaluate(`document.querySelector('${byId("map-drop-view")}') !== null`))
     say("la goutte est encore là, l'océan ouvert");
   await look(page, "2-ocean-depart", 0, true);
-  await stillness(page, say);
+  await stillness(page, size, say);
   await touch(page, byId("cut-you"), 900);
   await touch(page, byId("zoom-out"), 700);
   await look(page, "3a-ocean-un-peu-plus-loin", 0);
