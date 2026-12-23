@@ -1,6 +1,6 @@
 # ADR 0165 — Décision du propriétaire : le Flagelle et la lignée Mobilité réduisent les pertes au combat
 
-Date : 2026-12-23 · État : acceptée (question et réponse du 23/12/2026). Ferme le premier point
+Date : 2026-12-23 · État : acceptée (questions et réponses du 23/12/2026). Ferme le premier point
 resté ouvert de l'ADR 0112 (« Le Flagelle et la lignée de la Mobilité ne valent rien »).
 
 ## La question et la réponse
@@ -24,14 +24,31 @@ Sa réponse, mot pour mot :
 
 > « Flagelle dessin A, et étoiles dessinées pour l'avis »
 
-**Le dessin est choisi par lui.** La multiplication est le conseil de Claude : sa réponse n'en parle
-pas. Elle est appliquée, et redite au propriétaire (« sur 100 troupes perdues, il en reste 47 au lieu
-de 37 »), sans réponse sur ce point à ce jour.
+Cette réponse choisit le dessin, sans parler de la multiplication. Claude lui a donc montré, le même
+jour, ce qu'elle change pour un joueur sans le gène ni héros :
+
+| Noyau | Survie | Morts sur 100, addition | Morts sur 100, multiplication |
+| ----: | -----: | ----------------------: | ----------------------------: |
+|    10 |      5 |                      57 |                            62 |
+|    20 |      5 |                      37 |                            47 |
+|    20 |      8 |                      25 |                            37 |
+
+Troisième question de Claude, qui conseillait A, mot pour mot :
+
+> « Pour les pertes au combat, choisissez-vous A, le nouveau calcul pour tous les joueurs, ou B,
+> l'addition comme avant ? »
+
+Sa réponse, mot pour mot (la fin parle de la carte) :
+
+> « Validé pour le combat et les pertes. Ok 3 boutons »
+
+**Le dessin A et la multiplication sont donc validés par lui.**
 
 ## Décision
 
 - Le Flagelle : pertes au combat **−15 %**, au lieu de trajets −20 %.
 - La lignée Mobilité : pertes au combat **−10 %**, au lieu de trajets −25 %.
+- Les réductions de pertes se multiplient, pour tous les joueurs, au lieu de s'additionner.
 - Le pictogramme du Flagelle : le dessin A, un fouet qui entoure trois cellules filles, au lieu d'une
   cellule qui nage.
 - Rien d'autre ne change : les noms, la colonne et la ligne du Flagelle dans la grille, les prix, la

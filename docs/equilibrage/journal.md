@@ -4791,8 +4791,8 @@ l'ADR 0165.
 
 ## 2026-12-23 — Les réductions de pertes se multiplient (ADR 0165)
 
-Conseil de Claude, appliqué et redit au propriétaire, sans réponse sur ce point à ce jour (la question
-et la réponse, mot pour mot, sont dans l'ADR 0165).
+Décision du propriétaire, 23/12/2026 : « Validé pour le combat et les pertes. Ok 3 boutons » (la
+question citée mot pour mot et les chiffres montrés sont dans l'ADR 0165).
 
 **Intention.** « −15 % de pertes » veut dire 15 % de morts en moins, quoi que le joueur ait déjà, et
 chaque niveau de Survie épargne encore des cellules filles.
