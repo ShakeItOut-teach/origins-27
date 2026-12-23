@@ -5,8 +5,7 @@
  */
 .cut-menu {
   position: fixed;
-  /* Devant la carte et ses fiches, comme un tuto : il ne dure qu'un geste. */
-  z-index: var(--layer-tuto);
+  z-index: var(--layer-menu);
   display: grid;
   grid-auto-flow: column;
   max-width: calc(100vw - var(--space-4));

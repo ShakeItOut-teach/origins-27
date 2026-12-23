@@ -634,7 +634,7 @@
       "packages/client/src/ui/CutLegend.test.ts": 2,
       "packages/client/src/ui/CutLegend.tsx": 19,
       "packages/client/src/ui/CutMarks.tsx": 7,
-      "packages/client/src/ui/CutMenu.css": 7,
+      "packages/client/src/ui/CutMenu.css": 6,
       "packages/client/src/ui/CutMenu.test.ts": 2,
       "packages/client/src/ui/CutMenu.tsx": 6,
       "packages/client/src/ui/CutMine.tsx": 16,

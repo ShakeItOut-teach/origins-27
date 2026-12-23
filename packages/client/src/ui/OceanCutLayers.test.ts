@@ -1,13 +1,30 @@
-import type { ReactElement } from "react";
+import { createElement } from "react";
+import type { ComponentProps, ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { cutScene } from "../game/cutScene";
 import { SHOW_ALL } from "../game/mapFilter";
 import type * as MapFocus from "../game/mapFocus";
+import type { CutMoment } from "../game/cutMemory";
+import type * as UseCut from "../game/useCut";
 import { declared, layerNumber } from "../game/sheetRules";
 import { AutoHarvestButton } from "./AutoHarvestButton";
-import { cut, state } from "./oceanCut.fixture";
+import { CutOverlays } from "./OceanCut";
+import { cut, cutProps, state } from "./oceanCut.fixture";
 
 const asked = vi.hoisted((): { spot: { x: number; y: number } | null } => ({ spot: null }));
+const staged = vi.hoisted((): { moment: CutMoment } => ({ moment: null }));
+
+vi.mock("../game/useCut", async (original) => {
+  const real = await original<typeof UseCut>();
+  return {
+    ...real,
+    useCutThread: (...args: Parameters<typeof real.useCutThread>) => ({
+      ...real.useCutThread(...args),
+      moment: staged.moment,
+    }),
+  };
+});
 
 vi.mock("../game/mapFocus", async (original) => ({
   ...(await original<typeof MapFocus>()),
@@ -78,6 +95,29 @@ function cutOnRival(): string {
   return cut(true);
 }
 
+const overlays = (more: Partial<ComponentProps<typeof CutOverlays>> = {}): string =>
+  renderToStaticMarkup(
+    createElement(CutOverlays, {
+      ...cutProps(true, false),
+      thread: {
+        memory: { zone: 0, world: true, view: "cut", held: true, picked: true },
+        moment: { type: "ocean" },
+        endMoment: () => undefined,
+        setView: () => undefined,
+        noteHeld: () => undefined,
+        notePicked: () => undefined,
+      },
+      menu: null,
+      open: null,
+      found: null,
+      notice: false,
+      onMenu: () => undefined,
+      onOpen: () => undefined,
+      onNoticeClose: () => undefined,
+      ...more,
+    }),
+  );
+
 const tabsLayer = layerOf(["tabbar"]) ?? Number.NaN;
 
 describe("une fiche ouverte depuis la Carte passe devant les onglets", () => {
@@ -90,6 +130,32 @@ describe("une fiche ouverte depuis la Carte passe devant les onglets", () => {
     for (const part of ["rival-sheet", "rival-raid", "dialog-backdrop"]) {
       expect(pageLayer(html, part), part).toBeGreaterThan(tabsLayer);
     }
+  });
+
+  it("le moment mis en scène passe devant les onglets", () => {
+    staged.moment = { type: "ocean" };
+    try {
+      expect(pageLayer(cut(true), "cut-moment")).toBeGreaterThan(tabsLayer);
+    } finally {
+      staged.moment = null;
+    }
+  });
+
+  it("le menu de la carte passe devant les onglets et derrière toute fenêtre", () => {
+    const menu = pageLayer(overlays({ menu: {} as HTMLElement }), "cut-menu");
+    expect(menu).toBeGreaterThan(tabsLayer);
+    expect(menu).toBeLessThan(layerOf(["veil"]) ?? Number.NaN);
+  });
+
+  it("le moment attend que la fenêtre de la récolte automatique et le menu soient fermés (G-18)", () => {
+    const harvest = overlays({ notice: true });
+    expect(harvest).toContain('data-testid="auto-harvest-notice"');
+    expect(harvest).not.toContain('data-testid="cut-moment"');
+    const menu = overlays({ menu: {} as HTMLElement });
+    expect(menu).toContain('data-testid="cut-menu"');
+    expect(menu).not.toContain('data-testid="cut-moment"');
+    expect(overlays({ open: { type: "rise" } })).not.toContain('data-testid="cut-moment"');
+    expect(overlays()).toContain('data-testid="cut-moment"');
   });
 
   it("la récolte automatique demande sa fenêtre à la carte, et ne l'ouvre pas dans un outil", () => {

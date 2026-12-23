@@ -248,7 +248,7 @@ export function CutOverlays(
       )}
       {open !== null && <CutSheets {...props} open={open} found={props.found} />}
       {!hidden && props.notice && <AutoHarvestWindow lang={lang} onClose={props.onNoticeClose} />}
-      {!hidden && open === null && moment !== null && (
+      {!hidden && open === null && props.menu === null && !props.notice && moment !== null && (
         <CutMomentCard
           state={state}
           lang={lang}
