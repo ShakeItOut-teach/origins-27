@@ -192,14 +192,11 @@ export function oceanCrowd(state: PlayerState, look: OceanLook): OceanCrowd {
 function zoneBand(zone: number, day: number, lang: Lang): PaintedZone {
   const outer = zone === 0 ? oceanRadius() : zoneInner(zone - 1);
   const open = zone === ZONE_COUNT || day >= zoneOpenDay(zone);
-  const d = open
+  const fact = open
     ? fillText(translate(lang, "label.depth"), { n: formatDepth(depthAt(outer, 0), lang) })
     : fillText(translate(lang, "label.day"), { n: String(zoneOpenDay(zone)) });
-  const named = fillText(translate(lang, "map.zoneOpens"), {
-    z: translate(lang, zoneNameKey(zone)),
-    d,
-  });
-  return { outer, open, label: zone === 0 ? "" : named };
+  const text = translate(lang, zoneNameKey(zone)) + translate(lang, "cut.listSep");
+  return { outer, open, text, fact };
 }
 
 export interface SceneLook {
@@ -207,7 +204,7 @@ export interface SceneLook {
   readonly faint: readonly FarBeing[];
   readonly cell: number;
   readonly tools: ScreenTools;
-  readonly line: string;
+  readonly line: readonly string[];
 }
 
 export function oceanScene(state: PlayerState, crowd: OceanCrowd, look: SceneLook): OceanScene {
@@ -218,7 +215,7 @@ export function oceanScene(state: PlayerState, crowd: OceanCrowd, look: SceneLoo
   const { isFree, solid } = crowd;
   const names = isFree === null ? null : circleNames(zones, cell, isFree);
   const written = new BoxSet(
-    (names ?? []).map(({ text, x, y }) => nameBox(text, x * cell, y * cell)),
+    (names ?? []).map((name) => nameBox(name, name.x * cell, name.y * cell)),
   );
   const rich = translate(lang, "label.richWaters");
   return {

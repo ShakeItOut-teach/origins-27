@@ -58,6 +58,7 @@ export interface NearLook extends ScreenTools {
   readonly beings: readonly Being[];
   readonly aimed: ReadonlySet<string>;
   readonly frame: WorldFrame;
+  readonly line: readonly string[];
 }
 
 export function nearSize(
@@ -174,7 +175,7 @@ function visitors(state: PlayerState, look: NearLook, known: ReadonlySet<string>
 
 function bestStart(state: PlayerState, look: NearLook): WorldCamera {
   const home = playerCell(state);
-  const blocks = screenBlocks(look.frame, look);
+  const blocks = screenBlocks(look.frame, look, look.line);
   const tried = SPAN_TRIES.map((part) => {
     const span = startSpan(look.frame) * part;
     const cell = cellSize({ ...home, span }, look.frame);
@@ -221,7 +222,7 @@ export function nearGround(state: PlayerState, look: NearLook): NearGround {
   const start = bestStart(state, look);
   const cell = cellSize(start, frame);
   const middle = { x: (start.x - home.x) * cell, y: (start.y - home.y) * cell };
-  const blocks = screenBlocks(frame, look);
+  const blocks = screenBlocks(frame, look, look.line);
   const line = slid(blocks.line, middle.x, middle.y);
   const buttons = blocks.buttons.map((box) => slid(box, middle.x, middle.y));
   const crowd = crowdOf(state, look, cell, [line, ...buttons]);

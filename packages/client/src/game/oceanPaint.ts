@@ -1,16 +1,15 @@
 import type { CutSide } from "./cutTargets";
-import type { NameSpot } from "./oceanNames";
-import { farNames, shownTicks } from "./oceanLabels";
+import type { NameSpot, NameWords } from "./oceanNames";
+import { buttonBoxes, farNames, hitsAny, shownTicks, writtenBox } from "./oceanLabels";
 import type { LabelScene, OceanShot, Written } from "./oceanLabels";
 import type { Box } from "./mapBoxes";
 import { cellSize, project, rulerTicks } from "./worldView";
 import type { ScreenPoint, WorldCamera, WorldFrame } from "./worldView";
 import { tokenValue, waterToken } from "./tokens";
 
-export interface PaintedZone {
+export interface PaintedZone extends NameWords {
   readonly outer: number;
   readonly open: boolean;
-  readonly label: string;
 }
 
 export interface PaintedDot {
@@ -35,7 +34,6 @@ export interface Ink {
   readonly soft: string;
   readonly text: string;
   readonly pill: string;
-  readonly panel: string;
   readonly caps: string;
   readonly number: string;
   readonly sides: Readonly<Record<CutSide, string>>;
@@ -50,7 +48,6 @@ export function readInk(zones: number): Ink {
     soft: read("--text-soft"),
     text: read("--text"),
     pill: read("--cut-pill"),
-    panel: read("--panel"),
     caps: `600 ${read("--font-size-1")} ${read("--font-caps")}`,
     number: `500 ${read("--font-size-1")} ${read("--font-number")}`,
     sides: { pve: read("--pve-text"), pvp: read("--pvp"), ally: read("--ally-text") },
@@ -67,6 +64,8 @@ interface Brush {
 
 const FULL = 2 * Math.PI;
 const LABEL_HALF = 10;
+const LABEL_PAD = 6;
+const CAPS_SPACING = "0.96px";
 
 function disc(brush: Brush, spot: ScreenPoint, radius: number): void {
   brush.ctx.beginPath();
@@ -170,52 +169,58 @@ function paintDots(brush: Brush, dots: readonly PaintedDot[]): void {
   }
 }
 
-interface Tint {
-  readonly text: string;
-  readonly pill: string;
-}
-
-function paintLabel(brush: Brush, text: string, at: ScreenPoint, tint: Tint): void {
-  const { ctx } = brush;
-  const wide = ctx.measureText(text).width + 12;
-  ctx.fillStyle = tint.pill;
+function paintLabel({ ctx, ink }: Brush, { text, fact, x, y }: Written, color: string): void {
+  const caps = text.toUpperCase();
+  const asName = (): void => {
+    ctx.font = ink.caps;
+    ctx.letterSpacing = CAPS_SPACING;
+  };
+  const asFact = (): void => {
+    ctx.font = ink.number;
+    ctx.letterSpacing = "0px";
+  };
+  asName();
+  const first = ctx.measureText(caps).width;
+  asFact();
+  const long = first + ctx.measureText(fact).width;
+  const from = x - long / 2;
+  ctx.fillStyle = ink.pill;
   ctx.beginPath();
-  ctx.roundRect(at.x - wide / 2, at.y - LABEL_HALF, wide, 2 * LABEL_HALF, LABEL_HALF);
+  ctx.roundRect(from - LABEL_PAD, y - LABEL_HALF, long + 2 * LABEL_PAD, 2 * LABEL_HALF, LABEL_HALF);
   ctx.fill();
-  ctx.fillStyle = tint.text;
-  ctx.fillText(text, at.x, at.y + 1);
+  ctx.fillStyle = color;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  if (fact !== "") ctx.fillText(fact, from + first, y + 1);
+  if (caps === "") return;
+  asName();
+  ctx.fillText(caps, from, y + 1);
 }
 
-function onScreen(brush: Brush, spots: readonly NameSpot[]): Written[] {
+function onScreen(brush: Brush, scene: OceanScene, spots: readonly NameSpot[]): Written[] {
   const { camera, frame } = brush;
+  const buttons = buttonBoxes(scene, frame);
   return spots
-    .map((spot) => ({ text: spot.text, ...project(camera, frame, spot) }))
-    .filter(({ text, x, y }) => {
-      const reach = text.length * LABEL_HALF;
-      return x > -reach && x < frame.width + reach && y > 0 && y < frame.height;
+    .map((spot) => ({ ...spot, ...project(camera, frame, spot) }))
+    .filter((name) => {
+      const box = writtenBox(name);
+      const reach = box.width / 2;
+      const isSeen = box.x > -reach && box.x < frame.width + reach;
+      return isSeen && box.y > 0 && box.y < frame.height && !hitsAny(box, buttons);
     });
 }
 
 function paintNames(brush: Brush, scene: OceanScene): readonly Written[] {
-  const { ctx, ink } = brush;
-  ctx.font = ink.caps;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const zones = scene.names === null ? farNames(scene, brush) : onScreen(brush, scene.names);
-  const waters = onScreen(brush, scene.waterNames);
-  for (const name of zones) paintLabel(brush, name.text, name, { text: ink.text, pill: ink.pill });
-  for (const name of waters)
-    paintLabel(brush, name.text, name, { text: ink.sides.pve, pill: ink.pill });
+  const { ink } = brush;
+  const zones = scene.names === null ? farNames(scene, brush) : onScreen(brush, scene, scene.names);
+  const waters = onScreen(brush, scene, scene.waterNames);
+  for (const name of zones) paintLabel(brush, name, ink.text);
+  for (const name of waters) paintLabel(brush, name, ink.sides.pve);
   return [...zones, ...waters];
 }
 
 function paintRuler(brush: Brush, scene: OceanScene, names: readonly Written[]): void {
-  const { ctx, ink } = brush;
-  ctx.font = ink.number;
-  ctx.textBaseline = "middle";
-  ctx.textAlign = "center";
-  for (const tick of shownTicks(scene, brush, names))
-    paintLabel(brush, tick.text, tick, { text: ink.soft, pill: ink.panel });
+  for (const tick of shownTicks(scene, brush, names)) paintLabel(brush, tick, brush.ink.soft);
 }
 
 export interface OceanSheets {

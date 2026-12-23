@@ -89,7 +89,6 @@ export const frCut = {
   "map.drop": "La goutte autour de votre cellule",
   "map.ocean": "L’océan vu d’en haut",
   "map.toMap": "Revenir à la carte",
-  "map.zoneOpens": "{z} · {d}",
   "map.ruler": "Au bord, les coordonnées, en cases depuis la terre ferme",
   "gesture.mapTable": "Carte\u00A0: le tableau ouvert",
   "gesture.mapPickCell": "Carte\u00A0: une case touchée sur l’eau",

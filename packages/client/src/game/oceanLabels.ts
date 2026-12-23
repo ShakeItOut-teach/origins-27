@@ -1,8 +1,9 @@
 import type { ScreenTools } from "./nearCamera";
-import { screenBlocks } from "./nearCamera";
+import { lineBox, screenBlocks } from "./nearCamera";
 import { LETTER_PX, overlaps } from "./mapBoxes";
 import type { Box } from "./mapBoxes";
 import { nameBox } from "./oceanNames";
+import type { NameWords } from "./oceanNames";
 import { cellSize, project, rulerTicks } from "./worldView";
 import type { RulerTick, ScreenPoint, WorldCamera, WorldFrame } from "./worldView";
 
@@ -15,26 +16,19 @@ export interface Anchored {
 export interface LabelScene {
   readonly solid: readonly Anchored[];
   readonly tools: ScreenTools;
-  readonly line: string;
-  readonly zones: readonly { readonly outer: number; readonly label: string }[];
+  readonly line: readonly string[];
+  readonly zones: readonly (NameWords & { readonly outer: number })[];
   readonly column: (value: number) => string;
   readonly row: (value: number) => string;
 }
 
-export interface Written extends ScreenPoint {
-  readonly text: string;
-}
+export type Written = ScreenPoint & NameWords;
 
 const RULER_TOP = 12;
 const RULER_LEFT = 6;
 const RULER_CORNER = 32;
 const TICK_HIGH = 20;
 const TICK_PAD = 12;
-const LINE_LETTER = 6.8;
-const LINE_PAD = 20;
-const LINE_HIGH = 28;
-const LINE_LIFT = 8;
-const LINE_SIDES = 120;
 const EDGE = 4;
 const ARC_PX = 24;
 const ARC_MAX = 0.35;
@@ -72,53 +66,42 @@ export const oceanShot = (
   frame: WorldFrame,
 ): OceanShot => ({ camera, frame, solid: solidBoxes(scene.solid, camera, frame) });
 
-export function lineBox(text: string, frame: WorldFrame): Box {
-  const room = frame.width - LINE_SIDES;
-  const wide = text.length * LINE_LETTER + LINE_PAD;
-  const high = LINE_HIGH + (Math.ceil(wide / room) - 1) * TICK_HIGH;
-  return {
-    x: frame.width / 2,
-    y: frame.height - LINE_LIFT - high / 2,
-    width: Math.min(room, wide),
-    height: high,
-  };
-}
-
-function buttonBoxes(scene: LabelScene, frame: WorldFrame): Box[] {
-  return screenBlocks(frame, scene.tools).buttons.map((box) => ({
+export function buttonBoxes(scene: LabelScene, frame: WorldFrame): Box[] {
+  return screenBlocks(frame, scene.tools, scene.line).buttons.map((box) => ({
     ...box,
     x: box.x + frame.width / 2,
     y: box.y + frame.height / 2,
   }));
 }
 
-export const writtenBox = ({ text, x, y }: Written): Box => nameBox(text, x, y);
+export const writtenBox = (name: Written): Box => nameBox(name, name.x, name.y);
 
-const tickBox = ({ text, x, y }: Written): Box => ({
+const tickBox = ({ fact, x, y }: Written): Box => ({
   x,
   y,
-  width: tickWidth(text),
+  width: tickWidth(fact),
   height: TICK_HIGH,
 });
 
 function allTicks(scene: LabelScene, camera: WorldCamera, frame: WorldFrame): Written[] {
   const { columns, rows } = rulerTicks(camera, frame);
   const top = ({ value, at }: RulerTick): Written => ({
-    text: scene.column(value),
+    text: "",
+    fact: scene.column(value),
     x: at,
     y: RULER_TOP,
   });
   const side = ({ value, at }: RulerTick): Written => {
-    const text = scene.row(value);
-    return { text, x: RULER_LEFT + tickWidth(text) / 2, y: at };
+    const fact = scene.row(value);
+    return { text: "", fact, x: RULER_LEFT + tickWidth(fact) / 2, y: at };
   };
   return [
-    ...columns.map(top).filter(({ text, x }) => x - tickWidth(text) / 2 > 2 * RULER_LEFT),
+    ...columns.map(top).filter(({ fact, x }) => x - tickWidth(fact) / 2 > 2 * RULER_LEFT),
     ...rows.map(side).filter(({ y }) => y > RULER_CORNER),
   ];
 }
 
-const hitsAny = (box: Box, others: readonly Box[]): boolean =>
+export const hitsAny = (box: Box, others: readonly Box[]): boolean =>
   others.some((other) => overlaps(box, other));
 
 export function shownTicks(
@@ -161,14 +144,13 @@ export function farNames(scene: LabelScene, { camera, frame, solid }: OceanShot)
   const taken = [...solid, ...buttonBoxes(scene, frame), lineBox(scene.line, frame)];
   const ticks = allTicks(scene, camera, frame).map(tickBox);
   const names: Written[] = [];
-  for (const { outer, label } of scene.zones) {
-    if (label === "") continue;
+  for (const { outer, text, fact } of scene.zones) {
     const reach = outer * cell;
     let best: Written | null = null;
     for (const turn of turns(reach)) {
       const x = center.x + Math.cos(facing + turn) * reach;
       const y = center.y + Math.sin(facing + turn) * reach;
-      const spot = { text: label, x, y };
+      const spot = { text, fact, x, y };
       const box = writtenBox(spot);
       if (!isInside(box, frame) || hitsAny(box, taken)) continue;
       const isClear = !hitsAny(box, ticks);

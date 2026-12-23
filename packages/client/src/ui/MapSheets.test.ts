@@ -30,6 +30,10 @@ describe("les feuilles de la carte", () => {
     }
   });
 
+  it("les chiffres de la ligne du bas sont en Plex Mono (G-39)", () => {
+    expect(ruleOf(mapCss, ".map-line span")).toContain("font-family: var(--font-number)");
+  });
+
   it("aucune règle ne change la taille d'une icône au trait, ni ne la cache", () => {
     expect(mapCss).not.toMatch(/\bsvg\b[^{]*\{/);
   });

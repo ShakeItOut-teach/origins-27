@@ -2,22 +2,23 @@ import { describe, expect, it } from "vitest";
 import { overlaps } from "./mapBoxes";
 import type { Box } from "./mapBoxes";
 import { circleNames, waterNames } from "./oceanNames";
+import type { NameSpot } from "./oceanNames";
 
 const CELL = 18;
-const circle = { outer: 80, label: "Zone de minuit · Jour 6" };
-const boxOf = (spot: { readonly text: string; readonly x: number; readonly y: number }): Box => ({
+const circle = { outer: 80, text: "Zone de minuit · ", fact: "Jour 6" };
+const boxOf = (spot: NameSpot): Box => ({
   x: spot.x * CELL,
   y: spot.y * CELL,
-  width: spot.text.length * 7,
+  width: (spot.text + spot.fact).length * 7,
   height: 20,
 });
 
 describe("les noms écrits sur l'eau", () => {
   it("chaque cercle redit son nom tout autour, sur son trait, à une place qui ne bouge pas", () => {
-    const names = circleNames([circle, { outer: 100, label: "" }], CELL, () => true);
+    const names = circleNames([circle], CELL, () => true);
     expect(names.length).toBeGreaterThan(10);
-    for (const { x, y, text } of names) {
-      expect(text).toBe(circle.label);
+    for (const { x, y, text, fact } of names) {
+      expect(text + fact).toBe("Zone de minuit · Jour 6");
       expect(Math.hypot(x, y)).toBeCloseTo(circle.outer);
     }
     expect(circleNames([circle], CELL, () => true)).toEqual(names);
@@ -32,7 +33,7 @@ describe("les noms écrits sur l'eau", () => {
   });
 
   it("deux noms de zones voisins ne se recouvrent pas", () => {
-    const inner = { outer: 79.2, label: "Zone du crépuscule · Jour 3" };
+    const inner = { outer: 79.2, text: "Zone du crépuscule · ", fact: "Jour 3" };
     const names = circleNames([circle, inner], CELL, () => true);
     expect(new Set(names.map(({ text }) => text)).size).toBe(2);
     const boxes = names.map(boxOf);

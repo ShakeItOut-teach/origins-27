@@ -2,6 +2,7 @@ import { createPlayer, DAY_MS, playerCell, visiblePlaces, visiblePrey } from "@o
 import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { SHOW_ALL } from "./mapFilter";
+import { placeWords } from "./coords";
 import { targetName } from "./cutTargets";
 import { oceanBeings } from "./mapBeings";
 import type { Being } from "./mapBeings";
@@ -35,7 +36,9 @@ const player = (slot: number, more: Partial<PlayerState> = {}): PlayerState => (
 
 function groundOf(state: PlayerState, frame: WorldFrame, aimed: readonly string[] = []) {
   const beings = oceanBeings(state, SHOW, SHOW_ALL);
-  const look = { show: SHOW, lang: "fr", beings, aimed: new Set(aimed), frame, ...ROOM } as const;
+  const line = placeWords("fr", playerCell(state), state.zone);
+  const base = { show: SHOW, lang: "fr", beings, aimed: new Set(aimed) } as const;
+  const look = { ...base, frame, line, ...ROOM };
   return { beings, ground: nearGround(state, look) };
 }
 
@@ -212,6 +215,7 @@ describe("les lieux et les proies de la goutte, autour de la cellule dans l'océ
       beings: [],
       aimed: new Set<string>(),
       frame: { width: 375, height: 510 },
+      line: [],
       ...ROOM,
     } as const;
     const kinds = nearGround(state, look).placed.map(({ being }) => being?.kind);

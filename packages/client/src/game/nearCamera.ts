@@ -1,10 +1,17 @@
 import type { Box } from "./mapBoxes";
-import { overlaps } from "./mapBoxes";
+import { LETTER_PX, overlaps } from "./mapBoxes";
 import type { WorldCamera, WorldFrame } from "./worldView";
 import { rulerTicks } from "./worldView";
 
 const TOOL_PX = 56;
 const LINE_ROOM = { width: 236, height: 40 } as const;
+const LINE_LETTER = 5.8;
+const LINE_JOIN = 10;
+const LINE_PAD = 16;
+const LINE_HIGH = 28;
+const LINE_MORE = 20;
+const LINE_LIFT = 8;
+const LINE_SIDES = 120;
 const TICK = { width: 46, height: 22 } as const;
 const SHIFT_STEP = 8;
 const SHIFT_MAX = 72;
@@ -31,7 +38,24 @@ export interface Shift {
   readonly cost: number;
 }
 
-export function screenBlocks(frame: WorldFrame, { tools, zoom, dock }: ScreenTools): ScreenBlocks {
+export function lineBox([name = "", ...facts]: readonly string[], frame: WorldFrame): Box {
+  const room = frame.width - LINE_SIDES;
+  const digits = facts.reduce((sum, fact) => sum + fact.length * LETTER_PX + LINE_JOIN, 0);
+  const wide = name.length * LINE_LETTER + digits + LINE_PAD;
+  const high = LINE_HIGH + (Math.ceil(wide / room) - 1) * LINE_MORE;
+  return {
+    x: frame.width / 2,
+    y: frame.height - LINE_LIFT - high / 2,
+    width: Math.min(room, wide),
+    height: high,
+  };
+}
+
+export function screenBlocks(
+  frame: WorldFrame,
+  { tools, zoom, dock }: ScreenTools,
+  words: readonly string[] = [],
+): ScreenBlocks {
   const [wide, high] = [frame.width / 2, frame.height / 2];
   const column = (x: number, y: number, count: number): Box => ({
     x: x * (wide - TOOL_PX / 2),
@@ -39,9 +63,12 @@ export function screenBlocks(frame: WorldFrame, { tools, zoom, dock }: ScreenToo
     width: TOOL_PX,
     height: count * TOOL_PX,
   });
+  const written = lineBox(words, frame);
+  const width = Math.max(LINE_ROOM.width, written.width);
+  const height = Math.max(LINE_ROOM.height, written.height + LINE_LIFT);
   return {
     buttons: [column(1, -1, tools), column(1, 1, zoom), column(-1, 1, dock)],
-    line: { x: 0, y: high - LINE_ROOM.height / 2, ...LINE_ROOM },
+    line: { x: 0, y: high - height / 2, width, height },
   };
 }
 

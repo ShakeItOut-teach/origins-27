@@ -339,6 +339,12 @@
   transition: opacity var(--dur-appear) var(--ease-enter);
 }
 
+.map-line span {
+  font-family: var(--font-number);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
 .map-line[data-covered] {
   opacity: 0;
 }

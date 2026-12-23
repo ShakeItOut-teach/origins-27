@@ -1,10 +1,10 @@
 import { playerCell, sortieTarget, ZONE_COUNT } from "@o27/core";
 import type { OceanCell, PlayerState } from "@o27/core";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import type { MouseEvent, RefObject } from "react";
 import { paintOcean, readInk } from "../game/oceanPaint";
 import type { Ink, OceanScene } from "../game/oceanPaint";
-import { placeLine } from "../game/coords";
+import { placeWords } from "../game/coords";
 import type { CutShow } from "../game/cutTargets";
 import type { CutTrip } from "../game/cutTrips";
 import { noteGesture } from "../game/gestures";
@@ -123,7 +123,7 @@ function useGround(
   props: Props,
   all: readonly Being[],
   steady: PlayerState,
-  frame: WorldFrame,
+  { frame, line }: { readonly frame: WorldFrame; readonly line: readonly string[] },
 ): NearGround {
   const { show, lang, tools, dock } = props;
   return useMemo(() => {
@@ -134,11 +134,12 @@ function useGround(
       beings: all,
       aimed,
       frame,
+      line,
       tools,
       dock,
       zoom: ZOOM_TOOLS,
     });
-  }, [steady, show, lang, all, frame, tools, dock]);
+  }, [steady, show, lang, all, frame, line, tools, dock]);
 }
 
 function useBeings(props: Props): {
@@ -193,7 +194,9 @@ function Ocean(props: OceanProps) {
   const home = useMemo(() => ({ x, y }), [x, y]);
   const { all, beings, faint } = useBeings(props);
   const steady = useSteady(state, [all, state.sorties.map(sortieTarget).join(" ")]);
-  const ground = useGround(props, all, steady, frame);
+  const here = useMemo(() => placeWords(lang, home, state.zone), [lang, home, state.zone]);
+  const hint = useMemo(() => [translate(lang, "label.worldHint")], [lang]);
+  const ground = useGround(props, all, steady, { frame, line: here });
   const view = useWorldCamera({ start: kept.current ?? ground.start, clip, frame });
   const { settled } = view;
   const atStart = useStart(view, props, ground.start);
@@ -213,7 +216,7 @@ function Ocean(props: OceanProps) {
     [steady, show, lang, beings, cell, touchable, marks, near, quiet],
   );
   const { tools, dock } = props;
-  const words = touchable ? placeLine(lang, home, state.zone) : translate(lang, "label.worldHint");
+  const words = touchable ? here : hint;
   const scene = useMemo(() => {
     const corners = { tools, zoom: ZOOM_TOOLS, dock };
     return oceanScene(steady, crowd, { lang, faint, cell, tools: corners, line: words });
@@ -279,11 +282,28 @@ function Ocean(props: OceanProps) {
           placed={placed}
         />
       </div>
-      <p className="map-line" ref={line} data-testid="map-line">
-        {words}
-      </p>
+      <MapLine line={line} lang={lang} words={words} />
       <OceanZoom lang={lang} view={view} />
     </div>
+  );
+}
+
+function MapLine(props: {
+  readonly line: RefObject<HTMLParagraphElement | null>;
+  readonly lang: Lang;
+  readonly words: readonly string[];
+}) {
+  const [name, ...facts] = props.words;
+  return (
+    <p className="map-line" ref={props.line} data-testid="map-line">
+      {name}
+      {facts.map((fact) => (
+        <Fragment key={fact}>
+          {translate(props.lang, "cut.listSep")}
+          <span>{fact}</span>
+        </Fragment>
+      ))}
+    </p>
   );
 }
 

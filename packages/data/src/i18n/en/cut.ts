@@ -85,7 +85,6 @@ export const enCut = {
   "map.drop": "The drop around your cell",
   "map.ocean": "The ocean from above",
   "map.toMap": "Back to the map",
-  "map.zoneOpens": "{z} · {d}",
   "map.ruler": "On the edge, coordinates, in cells from dry land",
   "gesture.mapTable": "Map: table opened",
   "gesture.mapPickCell": "Map: a cell of water tapped",

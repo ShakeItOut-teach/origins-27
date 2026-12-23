@@ -1,14 +1,14 @@
 import { createPlayer, DAY_MS, playerCell } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { describe, expect, it, vi } from "vitest";
-import { placeLine } from "./coords";
+import { placeWords } from "./coords";
 import { higherBeings, oceanBeings } from "./mapBeings";
 import { overlaps } from "./mapBoxes";
 import type { Box } from "./mapBoxes";
 import { SHOW_ALL } from "./mapFilter";
-import { screenBlocks } from "./nearCamera";
+import { lineBox, screenBlocks } from "./nearCamera";
 import { nearGround } from "./nearGround";
-import { farNames, isLineCovered, lineBox, oceanShot } from "./oceanLabels";
+import { farNames, isLineCovered, oceanShot, solidBoxes } from "./oceanLabels";
 import type { Written } from "./oceanLabels";
 import { paintOcean } from "./oceanPaint";
 import type { Ink, OceanScene } from "./oceanPaint";
@@ -36,40 +36,47 @@ const INK: Ink = {
   soft: "",
   text: "",
   pill: "",
-  panel: "",
-  caps: "",
-  number: "",
+  caps: "caps",
+  number: "number",
   sides: { pve: "", pvp: "", ally: "" },
 };
 
+interface Drawn {
+  readonly text: string;
+  readonly font: string;
+}
+
 interface Pen {
   readonly ctx: CanvasRenderingContext2D;
-  readonly texts: Written[];
+  readonly texts: Drawn[];
+  readonly pills: Box[];
   readonly strokes: () => number;
 }
 
 function pen(): Pen {
-  const texts: Written[] = [];
-  let count = 0;
+  const texts: Drawn[] = [];
+  const pills: Box[] = [];
+  let [count, font] = [0, ""];
   const known: Readonly<Record<string, unknown>> = {
     fill: () => (count += 1),
     stroke: () => (count += 1),
-    measureText: (text: string) => ({ width: text.length * 7 }),
-    fillText: (text: string, x: number, y: number) => texts.push({ text, x, y: y - 1 }),
+    measureText: (text: string) => ({ width: text.length * (font === "caps" ? 8 : 7.2) }),
+    fillText: (text: string) => texts.push({ text, font }),
+    roundRect: (x: number, y: number, width: number, height: number) =>
+      pills.push({ x: x + width / 2, y: y + height / 2, width, height }),
   };
   const ctx = new Proxy(
     {},
-    { get: (_, key) => known[String(key)] ?? (() => undefined), set: () => true },
+    {
+      get: (_, key) => known[String(key)] ?? (() => undefined),
+      set: (_, key, value) => {
+        if (key === "font") font = String(value);
+        return true;
+      },
+    },
   );
-  return { ctx: ctx as unknown as CanvasRenderingContext2D, texts, strokes: () => count };
+  return { ctx: ctx as unknown as CanvasRenderingContext2D, texts, pills, strokes: () => count };
 }
-
-const pill = ({ text, x, y }: Written): Box => ({
-  x,
-  y,
-  width: text.length * 7 + 12,
-  height: 20,
-});
 
 interface View {
   readonly scene: OceanScene;
@@ -77,7 +84,9 @@ interface View {
   readonly names: readonly Written[];
   readonly zones: readonly Box[];
   readonly ticks: readonly Box[];
+  readonly texts: readonly Drawn[];
   readonly solid: readonly Box[];
+  readonly near: readonly Box[];
   readonly strokes: number;
   readonly isFar: boolean;
 }
@@ -86,16 +95,15 @@ function viewOf(state: PlayerState, frame: WorldFrame, pick: (start: WorldCamera
   const beings = oceanBeings(state, SHOW, SHOW_ALL);
   const base = { show: SHOW, lang: "fr", beings } as const;
   const aimed = new Set<string>();
-  const ground = nearGround(state, { ...base, aimed, frame, ...TOOLS });
+  const here = placeWords("fr", playerCell(state), state.zone);
+  const ground = nearGround(state, { ...base, aimed, frame, line: here, ...TOOLS });
   const camera = pick(ground.start);
   const cell = cellSize(camera, frame);
   const isFar = !isTouchable(camera, frame);
   const near = cell >= ground.foldBelow ? ground.placed : [];
   const quiet = camera === ground.start ? ground.quiet : [];
   const crowd = oceanCrowd(state, { ...base, cell, touchable: !isFar, marks: [], near, quiet });
-  const line = isFar
-    ? translate("fr", "label.worldHint")
-    : placeLine("fr", playerCell(state), state.zone);
+  const line = isFar ? [translate("fr", "label.worldHint")] : here;
   const faint = higherBeings(state, SHOW, SHOW_ALL);
   const scene = oceanScene(state, crowd, { lang: "fr", faint, cell, tools: TOOLS, line });
   const [water, edges] = [pen(), pen()];
@@ -105,9 +113,11 @@ function viewOf(state: PlayerState, frame: WorldFrame, pick: (start: WorldCamera
     scene,
     camera,
     names,
-    zones: water.texts.map(pill),
-    ticks: edges.texts.map(pill),
+    zones: water.pills,
+    ticks: edges.pills,
+    texts: [...water.texts, ...edges.texts],
     solid: shot.solid,
+    near: solidBoxes(near, camera, frame),
     strokes: water.strokes(),
     isFar,
   };
@@ -169,11 +179,53 @@ describe("les repères et les noms de l'océan ne cachent personne", () => {
     },
   );
 
-  it("tout l'océan à l'écran, les quatre noms y sont, même la cellule posée sur leur chemin", () => {
+  it.each(CASES)(
+    "%i px, place %i : de près aussi, un nom de zone s'efface sous un bouton",
+    (_, slot, frame) => {
+      for (const times of [1, 2]) {
+        const pick = (one: WorldCamera): WorldCamera =>
+          panCamera(away(one, times), frame, 150, -90);
+        const { zones } = viewOf(player(slot), frame, pick);
+        expect(crossed(zones, buttonsOf(frame))).toEqual([]);
+      }
+    },
+  );
+
+  it("le jour et la profondeur d'une zone sont peints en Plex Mono, son nom en capitales", () => {
+    const { texts } = viewOf(player(4), { width: 375, height: 509 }, (one) => away(one, 6));
+    const fonts = (font: string): string[] =>
+      texts.filter((drawn) => drawn.font === font).map(({ text }) => text);
+    expect(fonts("number")).toEqual(
+      expect.arrayContaining(["6\u202f000 m", expect.stringMatching(/^Jour \d+$/)]),
+    );
+    expect(fonts("caps")).toContain("ABYSSES · ");
+    for (const text of fonts("caps")) {
+      expect(text).toBe(text.toUpperCase());
+      expect(text).not.toMatch(/\d/);
+    }
+  });
+
+  it("hors des Abysses, un lieu ou une proie n'efface pas la ligne au départ", () => {
+    const frame = { width: 375, height: 509 };
+    for (const zone of [1, 2, 3]) {
+      for (const slot of [4, 61, 97, 190, 222, 314, 433]) {
+        const state = { ...player(slot, 20), zone };
+        const { scene, near } = viewOf(state, frame, (start) => start);
+        expect(crossed([lineBox(scene.line, frame)], near)).toEqual([]);
+      }
+    }
+    const words = ["Zone crépusculaire", "614 m", "52 O", "49 S"];
+    const { width } = lineBox(words, frame);
+    expect(width).toBeGreaterThanOrEqual(237);
+    expect(width).toBeLessThan(250);
+    expect(screenBlocks(frame, TOOLS, words).line.width).toBeGreaterThanOrEqual(width);
+  });
+
+  it("tout l'océan à l'écran, les cinq noms y sont, même la cellule posée sur leur chemin", () => {
     for (const slot of [4, 190, 433]) {
-      for (const frame of FRAMES.filter(({ width }) => width >= 412)) {
+      for (const frame of FRAMES.filter(({ width }) => width >= 375)) {
         const { names } = viewOf(player(slot), frame, (camera) => away(camera, 6));
-        expect(names, `${String(slot)} ${String(frame.width)}`).toHaveLength(4);
+        expect(names, `${String(slot)} ${String(frame.width)}`).toHaveLength(5);
       }
     }
   });
@@ -222,7 +274,7 @@ describe("les repères et les noms de l'océan ne cachent personne", () => {
     const shot = oceanShot(scene, camera, frame);
     expect(isLineCovered(scene, shot, names)).toBe(false);
     const { x, y } = lineBox(scene.line, frame);
-    expect(isLineCovered(scene, shot, [{ text: "Eaux riches", x, y }])).toBe(true);
+    expect(isLineCovered(scene, shot, [{ text: "Eaux riches", fact: "", x, y }])).toBe(true);
     const home = playerCell(player(4));
     const cell = cellSize(camera, frame);
     const under = { ...camera, x: home.x, y: home.y - (y - frame.height / 2) / cell };

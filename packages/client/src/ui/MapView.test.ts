@@ -1,6 +1,7 @@
 import { oceanRivals, playerCell } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { placeLine } from "../game/coords";
 import type * as UseFrame from "../game/useFrame";
 import { FRAME, map, state, stubShelf } from "./mapView.fixture";
 
@@ -71,6 +72,14 @@ describe("l'océan, vu d'en haut", () => {
     const { x, y } = playerCell(state);
     const home = html.slice(html.lastIndexOf("<button", html.indexOf('"map-home-ocean"')));
     expect(home.slice(0, 600)).toContain(`--x:${String(x)};--y:${String(y)}`);
+  });
+
+  it("la ligne du bas garde son texte, ses chiffres en Plex Mono", () => {
+    const html = map(true);
+    const from = html.slice(html.indexOf('data-testid="map-line"'));
+    const line = from.slice(from.indexOf(">") + 1, from.indexOf("</p>"));
+    expect(line.replace(/<[^>]+>/g, "")).toBe(placeLine("fr", playerCell(state), state.zone));
+    expect(line).toMatch(/^Abysses · <span>[^<]*m<\/span> · <span>\d+ [EO]<\/span> · <span>/);
   });
 
   it("les lieux et les proies de la goutte vivent autour de votre cellule, tous là au départ", () => {
