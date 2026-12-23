@@ -76,18 +76,32 @@ export interface MemoryAttack {
   readonly battle: Battle | null;
 }
 
-/** Les attaques arrivées à l'heure du combat ; celles du joueur d'abord. */
+/** Les attaques arrivées à l'heure du combat ; celles du joueur d'abord, chaque cible à son tour. */
 function dueRows(
   all: Iterable<MemoryAttack>,
   now: number,
   playerId: string,
   limit: number,
 ): AttackRow[] {
-  const mine = (entry: MemoryAttack): number =>
-    entry.record.attacker === playerId || entry.defender === playerId ? 0 : 1;
-  return [...all]
-    .filter((entry) => entry.status === "pending" && entry.record.resolveAt <= now)
-    .sort((one, other) => mine(one) - mine(other) || one.record.resolveAt - other.record.resolveAt)
+  const due = [...all].filter(
+    (entry) => entry.status === "pending" && entry.record.resolveAt <= now,
+  );
+  const mine = due.filter(
+    (entry) => entry.record.attacker === playerId || entry.defender === playerId,
+  );
+  const rank = (entry: MemoryAttack): number =>
+    mine.some(
+      (own) => own.defender === entry.defender && entry.record.resolveAt <= own.record.resolveAt,
+    )
+      ? 0
+      : 1;
+  return due
+    .sort(
+      (one, other) =>
+        rank(one) - rank(other) ||
+        one.record.resolveAt - other.record.resolveAt ||
+        (one.id < other.id ? -1 : 1),
+    )
     .slice(0, limit)
     .map((entry) => ({
       id: entry.id,

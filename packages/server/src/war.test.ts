@@ -614,6 +614,22 @@ describe("une visite règle la file sans se bloquer (B-12, B-28, B-29, ADR 0161)
     expect(String(logs[0])).toContain("sauvegarde invalide");
   });
 
+  it("deux attaques contre la même cible : la première arrivée se bat, même si l'autre attaquant ouvre le jeu d'abord", async () => {
+    const { repo, war, time, deps, alice0, bob0, carol0 } = await world();
+    const carol = serializeState({ ...carol0, alliance: alice0.alliance });
+    await repo.commit({ playerId: CAROL, expectedVersion: 1, state: carol, order: null });
+    await accepted(deps, ALICE, 1, raidOn(bob0, 60));
+    await accepted(deps, CAROL, 2, raidOn(bob0, 30));
+    const [late, early] = war.attacks();
+    expect(early?.record.resolveAt).toBeLessThan(late?.record.resolveAt ?? 0);
+    time.now = lastFight(war) + 1000;
+    await handleState(deps, ALICE);
+    expect(war.attacks().map((attack) => [attack.record.attacker, attack.status])).toEqual([
+      [ALICE, "bounced"],
+      [CAROL, "resolved"],
+    ]);
+  });
+
   it("les parties d'un combat s'écrivent par identifiant croissant, renforts compris", async () => {
     const { war, time, deps, carol0 } = await world();
     await accepted(deps, ALICE, 1, raidOn(carol0, 60));

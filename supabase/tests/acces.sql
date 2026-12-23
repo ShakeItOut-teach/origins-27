@@ -1371,6 +1371,33 @@ begin
     or jsonb_array_length(public.attaques_dues(la_saison, maintenant + 9, joueurs[2], 5)) <> 1 then
     raise exception 'ECHEC : les attaques dues sortent de leur monde';
   end if;
+  declare
+    dues jsonb;
+  begin
+    perform public.noter_attaque(la_saison, joueurs[10], jsonb_build_object(
+      'attackerSlot', 9, 'defenderSlot', 19, 'startedAt', maintenant, 'arrivesAt', maintenant + 3,
+      'resolveAt', maintenant + 4));
+    for cible in 19..21 loop
+      perform public.noter_attaque(la_saison, joueurs[11], jsonb_build_object(
+        'attackerSlot', 10, 'defenderSlot', cible, 'startedAt', maintenant,
+        'arrivesAt', maintenant + 4, 'resolveAt', maintenant + cible - 14));
+    end loop;
+    dues := public.attaques_dues(la_saison, maintenant + 9, joueurs[11], 3);
+    if jsonb_array_length(dues) <> 3
+      or dues -> 0 ->> 'attacker' <> joueurs[10]::text
+      or dues -> 1 ->> 'attacker' <> joueurs[11]::text
+      or dues -> 1 ->> 'defender' <> joueurs[20]::text then
+      raise exception
+        'ECHEC : le combat le plus ancien contre la même cible ne passe pas avant celui du visiteur : %',
+        dues;
+    end if;
+    dues := public.attaques_dues(la_saison, maintenant + 9, joueurs[2], 1);
+    if dues -> 0 ->> 'id' <> attaque::text then
+      raise exception 'ECHEC : sans combat à soi, le plus ancien ne passe pas en premier : %', dues;
+    end if;
+    raise exception using errcode = 'ZZ001';
+  exception when sqlstate 'ZZ001' then null;
+  end;
   if public.trouver_attaque(attaque, joueurs[501]) is not null
     or public.trouver_attaque(attaque, joueurs[2]) is null then
     raise exception 'ECHEC : trouver_attaque sort du monde du joueur';
@@ -1609,9 +1636,11 @@ begin
   -- attaques_dues : les attaques en route d'un monde arrivées à l'heure, par l'index partiel
   -- des attaques en route ou par celui du monde.
   perform pg_temp.plan_par_index(format(
-    'select a.id from public.attaques a where a.saison = %s and a.monde = 2 '
-    'and a.etat = ''en_route'' and a.combat <= 1500 '
-    'order by (a.attaquant = %L or a.defenseur = %L) desc, a.combat limit 3', s, j, j),
+    'with dues as (select a.id, a.attaquant, a.defenseur, a.combat from public.attaques a '
+    'where a.saison = %s and a.monde = 2 and a.etat = ''en_route'' and a.combat <= 1500) '
+    'select r.id from dues r order by exists (select 1 from dues m '
+    'where (m.attaquant = %L or m.defenseur = %L) and m.defenseur = r.defenseur '
+    'and r.combat <= m.combat) desc, r.combat, r.id limit 10', s, j, j),
     'attaques', 'attaques_dues|attaques_par_monde');
   -- attaque_en_attente (R-141) : une attaque en route contre ce joueur, dans sa saison et son
   -- monde ? Par l'index partiel des attaques en route d'un défenseur, ou par celui du défenseur.

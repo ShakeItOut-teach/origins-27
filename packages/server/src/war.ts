@@ -144,7 +144,7 @@ export interface WarRepository {
   readonly findAttack: (
     id: string,
   ) => Promise<{ readonly slot: number; readonly resolveAt: number } | null>;
-  /** Les attaques arrivées à l'heure du combat ; celles du joueur d'abord. */
+  /** Les attaques arrivées à l'heure du combat ; celles du joueur d'abord, chaque cible à son tour. */
   readonly dueAttacks: (now: number, playerId: string, limit: number) => Promise<AttackRow[]>;
   /** Les joueurs qui ont envoyé des renforts pour cette attaque. */
   readonly escortsOf: (attack: string) => Promise<string[]>;
