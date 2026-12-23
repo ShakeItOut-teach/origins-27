@@ -42,6 +42,24 @@ function perLevel(): number {
 
 const LEADING = { offense: "heros-limule" } as const;
 
+const LED_HUNT = {
+  type: "hunt",
+  prey: "p:0:0:0",
+  kind: "fleeing",
+  power: 1,
+  proteins: 0,
+  energy: 0,
+  restMs: 0,
+  party: partyOf({ hunter: 1 }),
+  startedAt: NOW,
+  arrivesAt: NOW + 1,
+  resolveAt: NOW + 2,
+  returnsAt: NOW + 3,
+  outcome: null,
+  cancelled: false,
+  leader: "heros-limule",
+} as const;
+
 describe("le Symbiosome, maison des héros dès le début (ADR 0170)", () => {
   it("une partie neuve l'a déjà, au niveau 1, comme son Noyau, et rien ne le compte comme bâti", () => {
     const born = createPlayer(1, SEASON, SEASON);
@@ -74,27 +92,18 @@ describe("le Symbiosome, maison des héros dès le début (ADR 0170)", () => {
   });
 
   it("son bonus part avec le héros : un second groupe parti sans lui n'en a rien", () => {
-    const state = player(9, LEADING);
-    const hunt = {
-      type: "hunt",
-      prey: "p:0:0:0",
-      kind: "fleeing",
-      power: 1,
-      proteins: 0,
-      energy: 0,
-      restMs: 0,
-      party: partyOf({ hunter: 1 }),
-      startedAt: NOW,
-      arrivesAt: NOW + 1,
-      resolveAt: NOW + 2,
-      returnsAt: NOW + 3,
-      outcome: null,
-      cancelled: false,
-      leader: "heros-limule",
-    } as const;
-    const out: PlayerState = { ...state, sorties: [hunt] };
+    const out: PlayerState = { ...player(9, LEADING), sorties: [LED_HUNT] };
     expect(heroHousePercent(departing(out), "attack")).toBe(0);
-    expect(heroHousePercent(ledBy(out, hunt), "attack")).toBe(8 * perLevel());
+    expect(heroHousePercent(ledBy(out, LED_HUNT), "attack")).toBe(8 * perLevel());
+  });
+
+  it("un meneur dévoré en route n'apporte plus le bonus de sa maison", () => {
+    const eaten = { offense: null, owned: { "heros-archelon": OWNED["heros-archelon"] } };
+    const out: PlayerState = { ...player(9, eaten), sorties: [LED_HUNT] };
+    expect(heroHousePercent(ledBy(out, LED_HUNT), "attack")).toBe(0);
+    expect(modifierPercent(ledBy(out, LED_HUNT), "attack")).toBe(
+      modifierPercent(player(1, eaten), "attack"),
+    );
   });
 
   it("il compte dans la part des héros : le plafond de 25 % de l'armée reste vrai", () => {

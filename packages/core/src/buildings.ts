@@ -75,7 +75,8 @@ export function mutationCostPercent(state: PlayerState): number {
 }
 
 export function heroHousePercent(state: PlayerState, stat: StatId): number {
-  if (stat !== "attack" || state.heroes.offense === null) return 0;
+  const { offense, owned } = state.heroes;
+  if (stat !== "attack" || offense === null || owned[offense] === undefined) return 0;
   const home = holder(state, "heroHouse");
   if (home?.effect.kind !== "heroHouse") return 0;
   return home.effect.attackPercentPerLevel * beyondFirst(home.level);
