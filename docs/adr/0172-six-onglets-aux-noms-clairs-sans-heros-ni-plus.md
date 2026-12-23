@@ -65,33 +65,33 @@ Il lui a été dit que les héros et les coffres s'ouvrent là, avec une pastill
 
 ### L'inventaire des pages
 
-| Page                    | Chemin d'avant             | Chemin d'aujourd'hui                                  |
-| ----------------------- | -------------------------- | ----------------------------------------------------- |
-| La cellule (la lame)    | Cellule                    | Cellule                                               |
-| Coffres et équipe       | Héros                      | Cellule, le Symbiosome                                |
-| Collection des héros    | Héros, sous l'équipe       | Cellule, le Symbiosome, sous l'équipe                 |
-| Stock                   | Plus, ou la Vacuole        | Cellule, la Vacuole                                   |
-| Évolutions              | Plus, ou le Plasmide       | Évoluer (le Plasmide y mène)                          |
-| Cellules filles         | Plus, ou le Réticulum      | Évoluer (le Réticulum y mène)                         |
-| Gènes                   | Plus                       | Évoluer                                               |
-| L'océan                 | Carte                      | Carte                                                 |
-| Événements              | Plus                       | Le repère du calendrier, en haut, puis « Événements » |
-| Calendrier              | Plus, ou le repère du haut | Le repère du calendrier, en haut                      |
-| Rapports                | Récits                     | Récits                                                |
-| Défense                 | Plus, ou la Paroi          | Récits (la Paroi y mène)                              |
-| Rivaux                  | Plus, ou les Récepteurs    | Récits                                                |
-| Puissance (classements) | Plus                       | Saison                                                |
-| APEX                    | Plus                       | Saison                                                |
-| Gazette                 | Plus                       | Saison                                                |
-| Espèce                  | Plus                       | Saison                                                |
-| Concours                | Plus                       | Saison                                                |
-| Muséum                  | Plus                       | Saison                                                |
-| Nouvelles               | Plus, ou les Jonctions     | Alliance (les Jonctions y mènent)                     |
-| Entraide                | Plus                       | Alliance                                              |
-| Techniques              | Plus                       | Alliance                                              |
-| Boutique                | Plus                       | Alliance                                              |
-| Politique, bannières    | Plus                       | Alliance                                              |
-| Discussion              | Plus                       | Alliance                                              |
+| Page                 | Chemin d'avant             | Chemin d'aujourd'hui                                  |
+| -------------------- | -------------------------- | ----------------------------------------------------- |
+| La cellule (la lame) | Cellule                    | Cellule                                               |
+| Coffres et équipe    | Héros                      | Cellule, le Symbiosome                                |
+| Collection des héros | Héros, sous l'équipe       | Cellule, le Symbiosome, sous l'équipe                 |
+| Stock                | Plus, ou la Vacuole        | Cellule, la Vacuole                                   |
+| Évolutions           | Plus, ou le Plasmide       | Évoluer (le Plasmide y mène)                          |
+| Cellules filles      | Plus, ou le Réticulum      | Évoluer (le Réticulum y mène)                         |
+| Gènes                | Plus                       | Évoluer                                               |
+| L'océan              | Carte                      | Carte                                                 |
+| Événements           | Plus                       | Le repère du calendrier, en haut, puis « Événements » |
+| Calendrier           | Plus, ou le repère du haut | Le repère du calendrier, en haut                      |
+| Rapports             | Récits                     | Récits                                                |
+| Défense              | Plus, ou la Paroi          | Récits (la Paroi y mène)                              |
+| Rivaux               | Plus, ou les Récepteurs    | Récits                                                |
+| Classement (les six) | Plus                       | Saison                                                |
+| APEX                 | Plus                       | Saison                                                |
+| Gazette              | Plus                       | Saison                                                |
+| Espèce               | Plus                       | Saison                                                |
+| Concours             | Plus                       | Saison                                                |
+| Muséum               | Plus                       | Saison                                                |
+| Nouvelles            | Plus, ou les Jonctions     | Alliance (les Jonctions y mènent)                     |
+| Entraide             | Plus                       | Alliance                                              |
+| Techniques           | Plus                       | Alliance                                              |
+| Boutique             | Plus                       | Alliance                                              |
+| Politique, bannières | Plus                       | Alliance                                              |
+| Discussion           | Plus                       | Alliance                                              |
 
 Personne ne rejoint une première alliance à la main : le moteur y inscrit chaque joueur quand elles
 s'ouvrent (`ensureAlliance`, `packages/core/src/alliance.ts`). Changer de bannière se fait dans

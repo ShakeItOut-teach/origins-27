@@ -17,7 +17,6 @@
 
 .tabbar-list {
   display: flex;
-  gap: 2px;
   max-width: 640px;
   margin: 0 auto;
 }

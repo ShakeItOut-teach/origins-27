@@ -21,7 +21,7 @@ export const frTabs = {
   "rub.rivals": "Rivaux",
   "rub.defense": "Défense",
   "rub.reports": "Rapports",
-  "rub.power": "Puissance",
+  "rub.power": "Classement",
   "rub.gazette": "Gazette",
   "rub.species": "Espèce",
   "rub.apex": "APEX",

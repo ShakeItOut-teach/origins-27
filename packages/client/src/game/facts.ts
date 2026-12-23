@@ -186,7 +186,7 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   officer: "legend.officer",
   day: "legend.day",
   energy: "label.energy",
-  power: "rub.power",
+  power: "ranking.power",
   fit: "cut.fore.justEnough",
   add: "cut.fore.add",
   maybe: "cut.fore.maybe",

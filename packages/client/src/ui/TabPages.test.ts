@@ -160,6 +160,17 @@ describe("les icônes du bord droit (ADR 0172)", () => {
     }
   });
 
+  it("la page des classements porte le même nom dans la rangée et en titre", () => {
+    for (const lang of ["fr", "en"] as const) {
+      const html = page({ tab: "season", rubric: "power" }, 12, { lang });
+      const title = /data-testid="page-title">([^<]+)</.exec(html)?.[1];
+      expect(title).toBeDefined();
+      expect(html).toMatch(
+        new RegExp(`aria-label="${title ?? ""}"[^>]*data-testid="rubric-power"`),
+      );
+    }
+  });
+
   it("la ligue est dans la page, à côté des icônes", () => {
     const html = page({ tab: "season", rubric: "power" }, 12);
     expect(html.indexOf('data-testid="league"')).toBeGreaterThan(

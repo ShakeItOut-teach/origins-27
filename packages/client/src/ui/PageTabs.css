@@ -4,10 +4,9 @@
   z-index: var(--layer-page-action);
   display: flex;
   justify-content: center;
-  gap: 2px;
-  width: calc(100% + 2 * var(--space-3));
+  width: calc(100% + 2 * var(--space-4));
   max-width: 640px;
-  margin: 0 calc(-1 * var(--space-3));
+  margin: 0 calc(-1 * var(--space-4));
   background: var(--night);
   box-shadow: 0 calc(-1 * var(--space-4)) 0 var(--night);
 }
@@ -17,7 +16,7 @@
   flex: 1 1 auto;
   min-width: 44px;
   min-height: var(--touch);
-  padding: 0 2px;
+  padding: 0;
   border: 0;
   border-radius: var(--radius);
   background: transparent;

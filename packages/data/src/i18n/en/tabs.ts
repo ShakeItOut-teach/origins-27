@@ -23,7 +23,7 @@ export const enTabs = {
   "rub.rivals": "Rivals",
   "rub.defense": "Defence",
   "rub.reports": "Reports",
-  "rub.power": "Power",
+  "rub.power": "Ranking",
   "rub.gazette": "Gazette",
   "rub.species": "Species",
   "rub.apex": "APEX",
