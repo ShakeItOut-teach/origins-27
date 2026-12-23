@@ -28,6 +28,8 @@ import type { ChestLoot } from "./chestLoot";
 import type { Reveal } from "./heroReveal";
 import type { RevealSummary } from "./heroReveal";
 import { chancePercent, heroName, preyFor, rarityName, slotFits } from "./heroView";
+import { revealLoot } from "./revealLoot";
+import type { RevealLoot } from "./revealLoot";
 import { STAT_WORDS, bonusFact } from "./statFacts";
 import { fillText, formatAway, formatCount, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
@@ -333,20 +335,22 @@ export function heroGainFact(lang: Lang, reveal: Reveal): Fact[] {
   }
 }
 
+function lootFact(lang: Lang, reveal: Reveal, loot: RevealLoot): Fact {
+  switch (loot) {
+    case "boosts":
+      return {
+        label: fillText(t(lang, "hero.boostsLine"), { n: reveal.boosts }),
+        parts: [{ icon: line("boost"), text: signed(lang, reveal.boosts) }],
+      };
+    case "rank":
+      return rankFact(lang, reveal);
+    case "guaranteed":
+      return { label: t(lang, "hero.guaranteedHit"), parts: [{ icon: line("guaranteed") }] };
+  }
+}
+
 export function lootFacts(lang: Lang, reveal: Reveal): Fact[] {
-  const boosts: Fact[] =
-    reveal.boosts > 0
-      ? [
-          {
-            label: fillText(t(lang, "hero.boostsLine"), { n: reveal.boosts }),
-            parts: [{ icon: line("boost"), text: signed(lang, reveal.boosts) }],
-          },
-        ]
-      : [];
-  const guaranteed: Fact[] = reveal.guaranteed
-    ? [{ label: t(lang, "hero.guaranteedHit"), parts: [{ icon: line("guaranteed") }] }]
-    : [];
-  return [...boosts, rankFact(lang, reveal), ...guaranteed];
+  return revealLoot(reveal).map((loot) => lootFact(lang, reveal, loot));
 }
 
 export function revealFacts(lang: Lang, reveal: Reveal): Fact[] {

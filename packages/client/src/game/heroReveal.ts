@@ -7,16 +7,8 @@ import { heroCellsNeeded } from "@o27/core";
 import type { GameEvent, Heroes } from "@o27/core";
 import { HERO_IDS } from "@o27/data";
 import type { ChestRank, HeroId } from "@o27/data";
-
-/**
- * Ce que montre une carte retournée :
- * - `new` : un héros entier, nouveau ;
- * - `star` : un héros déjà là, qui gagne une étoile ;
- * - `amber` : un héros déjà à toutes ses étoiles, changé en ambre ;
- * - `cells` : des cellules d'un héros, pas encore assez ;
- * - `formed` : des cellules qui en réunissent assez, le héros arrive (ou gagne une étoile).
- */
-export type RevealKind = "new" | "star" | "amber" | "cells" | "formed";
+import { isUnlocked } from "./revealKind";
+import type { RevealKind } from "./revealKind";
 
 export interface Reveal {
   readonly hero: HeroId;
@@ -47,7 +39,6 @@ function kindOf(opened: Opened, gained: Gained | undefined): RevealKind {
   return gained.stars === 0 ? "new" : "star";
 }
 
-/** Les cartes, une par coffre ouvert, dans l'ordre ; `before` : les héros avant l'ordre. */
 export function revealsOf(events: readonly GameEvent[], before: Heroes): Reveal[] {
   const reveals: Reveal[] = [];
   const stars = new Map<HeroId, number>();
@@ -105,13 +96,11 @@ export interface RevealSummary {
 }
 
 export function summaryOf(reveals: readonly Reveal[]): RevealSummary {
-  const fresh = (reveal: Reveal) =>
-    reveal.kind === "new" || (reveal.kind === "formed" && reveal.stars === 0);
   return {
     heroes: [...new Set(reveals.map((reveal) => reveal.hero))],
-    newHeroes: reveals.filter(fresh).map((reveal) => reveal.hero),
+    newHeroes: reveals.filter(isUnlocked).map((reveal) => reveal.hero),
     stars: reveals.filter(
-      (reveal) => !fresh(reveal) && reveal.kind !== "cells" && reveal.amber === 0,
+      (reveal) => !isUnlocked(reveal) && reveal.kind !== "cells" && reveal.amber === 0,
     ).length,
     cells: reveals.reduce((sum, reveal) => sum + reveal.cells, 0),
     amber: reveals.reduce((sum, reveal) => sum + reveal.amber, 0),

@@ -1,6 +1,7 @@
 import { HEROES } from "@o27/data";
 import type { HeroId, HeroRarity } from "@o27/data";
-import type { Reveal, RevealKind } from "../game/heroReveal";
+import type { Reveal } from "../game/heroReveal";
+import type { RevealKind } from "../game/revealKind";
 
 const HERO_OF: Readonly<Record<HeroRarity, HeroId>> = {
   common: "heros-ammonite",

@@ -1,6 +1,11 @@
-import type { Reveal } from "./heroReveal";
+export type RevealKind = "new" | "star" | "amber" | "cells" | "formed";
 
-export function isUnlocked(reveal: Reveal): boolean {
-  if (reveal.kind === "new") return true;
-  return reveal.kind === "formed" && reveal.stars === 0 && reveal.amber === 0;
+interface Gained {
+  readonly kind: RevealKind;
+  readonly stars: number;
+  readonly amber: number;
+}
+
+export function isUnlocked({ kind, stars, amber }: Gained): boolean {
+  return kind === "new" || (kind === "formed" && stars === 0 && amber === 0);
 }
