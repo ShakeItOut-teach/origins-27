@@ -33,6 +33,7 @@ export function CutControls(props: {
   readonly onFilter: (filter: MapFilter) => void;
   readonly onGoTo: (spot: OceanCell) => void;
   readonly onOrder: (order: Order) => boolean;
+  readonly onAutoNotice: () => void;
 }) {
   const { state, lang, world, camera } = props;
   const autoHarvest = isVisible("autoHarvest", state.tier) ? state.autoHarvest : null;
@@ -62,7 +63,12 @@ export function CutControls(props: {
           </p>
         )}
         {autoHarvest !== null && (
-          <AutoHarvestButton lang={lang} on={autoHarvest} onOrder={props.onOrder} />
+          <AutoHarvestButton
+            lang={lang}
+            on={autoHarvest}
+            onOrder={props.onOrder}
+            onNotice={props.onAutoNotice}
+          />
         )}
         {world && <CutGoTo lang={lang} onGo={props.onGoTo} />}
         <button

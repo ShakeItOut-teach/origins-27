@@ -30,6 +30,11 @@ export const CUT_MENU_GESTURES: Readonly<Record<CutMenuEntry, Gesture>> = {
   move: "cutMenuMove",
 };
 
+export const CUT_MENU_FOCUS: Readonly<Record<Exclude<CutMenuEntry, "move">, string>> = {
+  table: '[data-testid="cut-table-back"]',
+  cut: '[data-testid="map-home"]',
+};
+
 /** Les entrées du menu, dans l'ordre : la vue, puis le déménagement s'il est ouvert. */
 export function cutMenuEntries(state: PlayerState, view: CutView): CutMenuEntry[] {
   const entries: CutMenuEntry[] = [view === "cut" ? "table" : "cut"];

@@ -1,4 +1,4 @@
-import { createPlayer, DAY_MS, partyOf, preyOffer, raidWins } from "@o27/core";
+import { partyOf, preyOffer, raidWins } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import { createElement } from "react";
@@ -10,30 +10,11 @@ import { formatFactor } from "../game/cutText";
 import { fillText, formatDepth, translate } from "../game/text";
 import { CutMomentCard } from "./CutMomentCard";
 import { CutTable } from "./CutTable";
-import { OceanCut } from "./OceanCut";
+import { cut, state } from "./oceanCut.fixture";
 import { PreySheet } from "./PreySheet";
 import { TargetForecast } from "./TargetForecast";
 
-const SEASON = 1_800_000_000_000;
 const noop = (): void => undefined;
-const state: PlayerState = {
-  ...createPlayer(7, SEASON, SEASON + 5 * DAY_MS, { worldSeed: 27, slot: 4 }),
-  tier: 9,
-};
-const cut = (world: boolean, hidden = false): string =>
-  renderToStaticMarkup(
-    createElement(OceanCut, {
-      hidden,
-      state,
-      lang: "fr",
-      showPrey: true,
-      showWorld: world,
-      showPredators: world,
-      onOrder: () => true,
-      onOpenStore: noop,
-      onHome: noop,
-    }),
-  );
 const count = (html: string, pattern: RegExp): number => html.match(pattern)?.length ?? 0;
 
 /**

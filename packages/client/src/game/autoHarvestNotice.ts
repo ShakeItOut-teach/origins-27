@@ -5,6 +5,8 @@
  * rien : la fenêtre s'ouvre de nouveau, ou on oublie simplement d'écrire.
  */
 import type { Gesture, Order } from "@o27/data";
+import { noteGesture } from "./gestures";
+import { deviceShelf } from "./shelf";
 
 type Shelf = Pick<Storage, "getItem" | "setItem">;
 
@@ -71,4 +73,8 @@ export function toggleAutoHarvest(
  */
 export function closeNotice(understood: boolean, device: NoticeDevice): void {
   if (understood && saveUnderstood(device.storage)) device.note("autoHarvestUnderstood");
+}
+
+export function noticeDevice(): NoticeDevice {
+  return { storage: deviceShelf(), note: noteGesture };
 }
