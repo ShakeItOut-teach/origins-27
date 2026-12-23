@@ -119,7 +119,7 @@
 
   .tabbar-new {
     position: static;
-    margin-bottom: var(--space-3);
+    margin-top: var(--space-3);
     transform: none;
     white-space: normal;
   }
