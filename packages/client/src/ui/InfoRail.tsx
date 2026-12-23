@@ -31,7 +31,7 @@ export interface RailItem {
   /** Compté quand le joueur l'ouvre d'un toucher (règle C-17). */
   readonly gesture: Gesture;
   /** Le contenu, calculé seulement quand le repère est ouvert. */
-  readonly body: () => ReactNode;
+  readonly body: (leave: () => void) => ReactNode;
 }
 
 /** Le repère ouvert, et comment il s'est ouvert. */
@@ -108,6 +108,11 @@ export function InfoRail(props: {
       setOpened(null);
   }, [opened, avoid]);
 
+  const leave = (): void => {
+    setOpened(null);
+    rootRef.current?.querySelector<HTMLElement>('[aria-expanded="true"]')?.focus();
+  };
+
   if (items.length === 0) return null;
   return (
     <nav className="info-rail" ref={rootRef} aria-label={props.name}>
@@ -152,7 +157,7 @@ export function InfoRail(props: {
                   aria-label={item.label}
                   data-testid={`pop-${item.id}`}
                 >
-                  {item.body()}
+                  {item.body(leave)}
                 </div>
               )}
             </li>

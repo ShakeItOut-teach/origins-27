@@ -6,6 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { translate } from "../game/text";
+import { isVisible } from "../game/unlock";
 import { openSession } from "../game/tutorialRun";
 import { ResourceSheet } from "./ResourceSheet";
 import { eventsNote } from "../game/startReserve";
@@ -53,7 +54,8 @@ const notes = (state: PlayerState, upcoming: Notes["upcoming"] = null): Notes =>
   onEvents: () => undefined,
 });
 /** Ce que montre le repère des événements une fois ouvert. */
-const noteOf = (props: Notes) => eventsNote(props.state, props.lang, props.upcoming !== null);
+const noteOf = (props: Notes) =>
+  eventsNote(props.state, props.lang, isVisible("calendar", props.state.tier));
 const opened = (props: Notes): string => {
   const note = noteOf(props);
   return note === null
@@ -86,8 +88,8 @@ describe("l'annonce de la veille, dans le repère des événements (ADR 0141, RD
   });
 
   it("avec une ouverture à venir, l'annonce passe devant, et l'ouverture reste", () => {
-    const state = producer(LAST);
-    const html = opened(notes(state, nextOpening({ ...state, tier: 20 })));
+    const state = { ...producer(LAST), tier: 6 };
+    const html = opened(notes(state, nextOpening(state)));
     expect(html).toContain('data-testid="season-next"');
     expect(html.indexOf("reserve-end-notice")).toBeLessThan(
       html.indexOf('data-testid="season-next"'),
@@ -98,8 +100,24 @@ describe("l'annonce de la veille, dans le repère des événements (ADR 0141, RD
     for (const day of [LAST - 1, LAST + 1]) {
       expect(noteOf(notes(producer(day)))).toBeNull();
     }
-    const upcoming = nextOpening(createPlayer(7, 0, 1000));
-    expect(noteOf(notes(producer(LAST - 1), upcoming))?.wake).toBe(false);
-    expect(opened(notes(producer(LAST - 1), upcoming))).not.toContain("reserve-end-notice");
+    const state = { ...producer(LAST - 1), tier: 6 };
+    expect(noteOf(notes(state))?.wake).toBe(false);
+    expect(opened(notes(state))).not.toContain("reserve-end-notice");
+  });
+});
+
+describe("le calendrier et les événements, par le repère du haut (ADR 0172)", () => {
+  const at = (tier: number): PlayerState => ({ ...producer(LAST + 1), tier });
+
+  it("le repère existe dès le calendrier, même sans prochaine ouverture", () => {
+    expect(noteOf(notes(at(5)))).toBeNull();
+    const html = renderToStaticMarkup(createElement(ScreenNotes, notes(at(6))));
+    expect(html).toContain('data-testid="rail-events"');
+    expect(opened(notes(at(6)))).toMatch(/data-testid="season-next"[^>]*><strong>Calendrier</);
+  });
+
+  it("les événements ont leur bouton dès qu'ils sont ouverts, pas avant", () => {
+    expect(opened(notes(at(8)))).not.toContain("events-open");
+    expect(opened(notes(at(9)))).toMatch(/data-testid="events-open"[^>]*><strong>Événements</);
   });
 });

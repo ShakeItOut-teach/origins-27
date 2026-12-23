@@ -9,6 +9,7 @@ import type { Left } from "../game/alertLeft";
 import { eventsNote } from "../game/startReserve";
 import type { ScreenAlert } from "../game/screenAlerts";
 import { fillText } from "../game/text";
+import { isVisible } from "../game/unlock";
 import { tutorialText } from "../game/tutorial";
 import type { Lang } from "../game/text";
 import type { TutorialView } from "../game/useTutorial";
@@ -113,6 +114,19 @@ function leftOf(alert: ScreenAlert, props: Props): Left | null {
   return alertLeft(alert, { ...props, now: props.state.now });
 }
 
+function leaving(props: Props, leave: () => void): Props {
+  const then = (open: () => void) => () => {
+    leave();
+    open();
+  };
+  return {
+    ...props,
+    onCalendar: then(props.onCalendar),
+    onCrisis: then(props.onCrisis),
+    onEvents: then(props.onEvents),
+  };
+}
+
 function alertsItem(alerts: readonly ScreenAlert[], props: Props): RailItem {
   const { t } = props;
   const count = String(alerts.length);
@@ -124,8 +138,10 @@ function alertsItem(alerts: readonly ScreenAlert[], props: Props): RailItem {
     danger: true,
     badge: count,
     icon: <LineIcon name="alert" />,
-    body: () => [
-      ...alerts.map((alert) => <AlertStrip key={alert} alert={alert} props={props} />),
+    body: (leave) => [
+      ...alerts.map((alert) => (
+        <AlertStrip key={alert} alert={alert} props={leaving(props, leave)} />
+      )),
       <RailLegend
         key="legend"
         props={props}
@@ -155,12 +171,11 @@ function tutoItem(props: Props): RailItem | null {
   };
 }
 
-/** La prochaine ouverture du calendrier, un bouton qui l'ouvre. */
 function NextOpening({
   upcoming,
   props,
 }: {
-  readonly upcoming: NonNullable<Props["upcoming"]>;
+  readonly upcoming: Props["upcoming"];
   readonly props: Props;
 }) {
   const { t, lang } = props;
@@ -171,9 +186,17 @@ function NextOpening({
       data-testid="season-next"
       onClick={props.onCalendar}
     >
-      <span className="season-next-label">{t("label.nextOpening")}</span>
-      <strong>{openingName(lang, upcoming)}</strong>
-      <StripLeft left={countdown("time", "rail.left.in", upcoming.at - props.state.now, props)} />
+      {upcoming === null ? (
+        <strong>{t("rub.calendar")}</strong>
+      ) : (
+        <>
+          <span className="season-next-label">{t("label.nextOpening")}</span>
+          <strong>{openingName(lang, upcoming)}</strong>
+          <StripLeft
+            left={countdown("time", "rail.left.in", upcoming.at - props.state.now, props)}
+          />
+        </>
+      )}
     </button>
   );
 }
@@ -185,7 +208,7 @@ function NextOpening({
  */
 function eventsItem(props: Props): RailItem | null {
   const { t } = props;
-  const note = eventsNote(props.state, props.lang, props.upcoming !== null);
+  const note = eventsNote(props.state, props.lang, isVisible("calendar", props.state.tier));
   if (note === null) return null;
   return {
     id: "events",
@@ -194,7 +217,7 @@ function eventsItem(props: Props): RailItem | null {
     voice: t("rail.events"),
     ...(note.wake ? { wake: "reserveEnd" } : {}),
     icon: <LineIcon name="events" />,
-    body: () => <EventsBody reserveEnd={note.reserveEnd} props={props} />,
+    body: (leave) => <EventsBody reserveEnd={note.reserveEnd} props={leaving(props, leave)} />,
   };
 }
 
@@ -207,6 +230,7 @@ export function EventsBody({
   readonly props: Props;
 }) {
   const { upcoming } = props;
+  const tier = props.state.tier;
   return (
     <>
       {reserveEnd !== null && (
@@ -214,7 +238,17 @@ export function EventsBody({
           {reserveEnd}
         </p>
       )}
-      {upcoming !== null && <NextOpening upcoming={upcoming} props={props} />}
+      {isVisible("calendar", tier) && <NextOpening upcoming={upcoming} props={props} />}
+      {isVisible("zoneEvents", tier) && (
+        <button
+          type="button"
+          className="season-next"
+          data-testid="events-open"
+          onClick={props.onEvents}
+        >
+          <strong>{props.t("rub.events")}</strong>
+        </button>
+      )}
       {upcoming !== null && <RailLegend props={props} icons={["time"]} />}
     </>
   );
