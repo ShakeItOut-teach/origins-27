@@ -104,3 +104,11 @@ lieu écrit deux fois. Son message, mot pour mot :
   disparaissent du journal avec le temps.
 - Un rapport pèse un peu plus lourd dans la sauvegarde pour ces deux sortes, comme il le faisait déjà
   pour les attaques et les défenses.
+- Deux commits de cette branche mêlent un déplacement sans effet et un changement de comportement,
+  contre la règle C-13 : `f2129268` déplace les styles du médaillon vers `HeroMedal.css` avec le
+  nouveau rapport ; `aaf3a92d` sort `leviathanReport` de `reportOf` en y gardant le combat. Question
+  posée au propriétaire, mot pour mot : « Acceptez-vous de garder tel quel l'historique des étapes
+  enregistrées du rapport de combat, du Centrosome, des petits défauts et des trois sorties ? » Sa
+  réponse, le 23/12/2026, mot pour mot : « 2. Oui » (la deuxième question du message). L'historique
+  reste tel quel. **C'est un écart à C-13, accepté pour ces deux commits seulement** dans cette
+  branche ; la règle ne change pas pour les suivants.
