@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { open, sleep } = require("../video/navigateur.cjs");
+const { openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] ?? null;
@@ -13,6 +14,7 @@ const SIZES = [
   [1280, 800],
 ];
 
+const HOME = '[data-testid="map-home"]';
 const target = (kind) => `[data-testid="cut-target-${kind}"]`;
 const SCENES = [
   {
@@ -41,6 +43,12 @@ const SCENES = [
       { name: "predateur", trigger: target("predator"), sheet: "prey-sheet" },
       { name: "rival", trigger: target("rival"), sheet: "rival-sheet" },
       { name: "remontee", trigger: '[data-testid="cut-rise"]', sheet: "migrate-sheet" },
+      {
+        name: "demenagement",
+        trigger: HOME,
+        entry: '[data-testid="cut-menu-move"]',
+        sheet: "move-sheet",
+      },
     ],
   },
   {
@@ -64,35 +72,6 @@ const SCENES = [
     cases: [{ name: "ocean-ouvert", trigger: null, sheet: "cut-moment" }],
   },
 ];
-
-const prepare = `(() => {
-  const want = sessionStorage.getItem("essai-palier");
-  if (want !== null) {
-    const raw = localStorage.getItem("o27.partie-essai.v1");
-    if (raw) {
-      const state = JSON.parse(raw);
-      state.tier = Number(want);
-      state.zone = Number(sessionStorage.getItem("essai-zone"));
-      state.heroes.arrival = Math.max(0, state.heroes.arrival - 1);
-      localStorage.setItem("o27.partie-essai.v1", JSON.stringify(state));
-    }
-    return;
-  }
-  if (sessionStorage.getItem("essai")) return;
-  localStorage.clear();
-  localStorage.setItem("o27.langue", "fr");
-  sessionStorage.setItem("essai", "1");
-})();`;
-
-const closeWindows = `(() => {
-  const open = document.querySelector(".veil, [role=dialog]");
-  if (!open) return false;
-  const button =
-    [...open.querySelectorAll("button")].find((one) => /Continuer/.test(one.textContent)) ??
-    open.querySelector('[data-testid="glyph-close"], .dialog-backdrop');
-  button?.click();
-  return true;
-})()`;
 
 const sheetSelector = (one) => `[data-testid="${one.sheet}"]`;
 
@@ -142,50 +121,30 @@ const closers = {
   croix: (page, one) => page.tap(`${sheetSelector(one)} [data-testid="glyph-close"]`),
   voile: async (page) => {
     const [x, y] = await page.evaluate(beside);
-    const at = { x, y, button: "left", clickCount: 1 };
-    await page.call("Input.dispatchMouseEvent", { type: "mousePressed", ...at });
-    await page.call("Input.dispatchMouseEvent", { type: "mouseReleased", ...at });
+    await page.tapAt(x, y);
   },
-  echap: async (page) => {
-    const key = { key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 };
-    await page.call("Input.dispatchKeyEvent", { type: "keyDown", ...key });
-    await page.call("Input.dispatchKeyEvent", { type: "keyUp", ...key });
-  },
+  echap: (page) => page.press({ key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }),
 };
 
 async function start(page, scene) {
-  await page.before(prepare);
-  await page.goto(`${BASE}/?vitesse=60`);
-  await sleep(2000);
-  for (const id of ["arrival-descend", "arrival-skip", "opening-start"]) {
-    await page.tap(`[data-testid="${id}"]`);
-    await sleep(400);
-  }
-  await page.evaluate(`(() => {
-    sessionStorage.setItem("essai-palier", "${String(scene.tier)}");
-    sessionStorage.setItem("essai-zone", "${String(scene.zone)}");
-    localStorage.setItem(
-      "o27.onglets.v1",
-      JSON.stringify(["heroes", "cell", "map", "stories"]),
-    );
-    localStorage.setItem(
-      "o27.coupe.v1",
-      JSON.stringify({
-        zone: ${String(scene.zone)},
-        world: ${String(scene.tier >= 6 && scene.moment !== true)},
-        view: "${scene.view ?? "cut"}",
+  await openTrial(page, {
+    base: BASE,
+    tier: scene.tier,
+    change: `state.zone = ${String(scene.zone)};
+      state.heroes.arrival = Math.max(0, state.heroes.arrival - 1);`,
+    local: {
+      "o27.onglets.v1": JSON.stringify(["heroes", "cell", "map", "stories"]),
+      "o27.coupe.v1": JSON.stringify({
+        zone: scene.zone,
+        world: scene.tier >= 6 && scene.moment !== true,
+        view: scene.view ?? "cut",
         held: true,
         picked: true,
       }),
-    );
-  })()`);
-  await page.goto(`${BASE}/`);
-  await sleep(2500);
-  for (let round = 0; round < 5; round++) {
-    if (!(await page.evaluate(closeWindows))) break;
-    await sleep(400);
-  }
+    },
+  });
   await toMap(page);
+  return tierProblems(page, scene.tier);
 }
 
 async function toMap(page) {
@@ -195,8 +154,28 @@ async function toMap(page) {
   await sleep(1800);
 }
 
+async function shoot(page, name) {
+  if (OUT !== null) fs.writeFileSync(path.join(OUT, `${name}.jpg`), await page.shot(88));
+}
+
+async function openMenu(page) {
+  await page.evaluate(
+    `document.querySelector('${HOME}')?.scrollIntoView({ block: "center", inline: "center" })`,
+  );
+  await sleep(700);
+  await page.evaluate(`document.querySelector('${HOME}')
+    ?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))`);
+  await sleep(400);
+}
+
 async function show(page, one) {
   if (one.trigger === null) return;
+  if (one.entry !== undefined) {
+    await openMenu(page);
+    await page.tap(one.entry);
+    await sleep(700);
+    return;
+  }
   const press = `(() => {
     const trigger = document.querySelector('${one.trigger}');
     trigger?.scrollIntoView({ block: "center", inline: "center" });
@@ -211,7 +190,13 @@ async function show(page, one) {
 }
 
 function problems(one, seen, width) {
-  if (seen === null) return ["la fiche ne s'est pas ouverte"];
+  if (seen === null) {
+    return [
+      one.entry === undefined
+        ? "la fiche ne s'est pas ouverte"
+        : `${one.entry} n'est pas dans le menu, ou n'ouvre pas la fiche`,
+    ];
+  }
   const found = [];
   if (seen.buttons === 0) found.push("aucun bouton dans la fiche");
   if (seen.covered.length > 0) found.push(`boutons couverts : ${seen.covered.join(", ")}`);
@@ -229,6 +214,10 @@ async function closing(page, one) {
     if (one.trigger === null && way !== "voile") continue;
     await toMap(page);
     if ((await page.evaluate(look(one))) === null) await show(page, one);
+    if ((await page.evaluate(look(one))) === null) {
+      found.push(`${way} : la fiche ne s'est pas rouverte`);
+      continue;
+    }
     await act(page, one);
     await sleep(400);
     const after = await page.evaluate(`(() => ({
@@ -244,16 +233,13 @@ async function closing(page, one) {
   return found;
 }
 
-async function menuLeft(page) {
+async function menuLeft(page, name) {
   await toMap(page);
-  await page.evaluate(`document.querySelector('[data-testid="map-home"]')
-    ?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))`);
-  await sleep(400);
+  await openMenu(page);
+  await shoot(page, name);
   const menus = `document.querySelectorAll('[data-testid="cut-menu"]').length`;
   if ((await page.evaluate(menus)) !== 1) return ["le menu de la carte ne s'est pas ouvert"];
-  const key = { key: "1", code: "Digit1", windowsVirtualKeyCode: 49, text: "1" };
-  await page.call("Input.dispatchKeyEvent", { type: "keyDown", ...key });
-  await page.call("Input.dispatchKeyEvent", { type: "keyUp", ...key });
+  await page.press({ key: "1", code: "Digit1", windowsVirtualKeyCode: 49, text: "1" });
   await sleep(600);
   const found = [];
   if (await page.evaluate(`document.querySelector('[data-testid="map"]')?.hidden === false`))
@@ -268,12 +254,15 @@ async function oneScene(browser, [width, height], scene) {
   const page = await browser.page({ width, height, scale: 2, mobile: width < 768 });
   let failed = 0;
   try {
-    await start(page, scene);
+    for (const failure of await start(page, scene)) {
+      failed += 1;
+      console.log(`ÉCHEC ${String(width)}x${String(height)}-${scene.name} : ${failure}`);
+    }
     for (const one of scene.cases) {
       const name = `${String(width)}x${String(height)}-${one.name}`;
       await toMap(page);
       await show(page, one);
-      if (OUT !== null) fs.writeFileSync(path.join(OUT, `${name}.jpg`), await page.shot(88));
+      await shoot(page, name);
       const seen = await page.evaluate(look(one));
       const failures = problems(one, seen, width);
       if (seen !== null) failures.push(...(await closing(page, one)));
@@ -283,9 +272,9 @@ async function oneScene(browser, [width, height], scene) {
       );
     }
     if (scene.name === "ocean") {
-      const failures = await menuLeft(page);
-      if (failures.length > 0) failed += 1;
       const name = `${String(width)}x${String(height)}-menu`;
+      const failures = await menuLeft(page, name);
+      if (failures.length > 0) failed += 1;
       console.log(
         failures.length === 0 ? `ok    ${name}` : `ÉCHEC ${name} : ${failures.join(" ; ")}`,
       );
