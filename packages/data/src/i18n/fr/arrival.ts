@@ -9,7 +9,7 @@ export const frArrival = {
   "arrival.daysFact": "Une saison de {n} jours",
   "arrival.legendLevel": "Le niveau de tous vos organites pour sortir de l’eau",
   "arrival.legendDays": "Les jours de la saison",
-  "arrival.pitchStrongest": "Cinq cents joueurs qui ne veulent qu’une chose : être *LE* plus fort.",
+  "arrival.pitchStrongest": "{n} joueurs qui ne veulent qu’une chose : être *LE* plus fort.",
   "arrival.pitchAbyss":
     "Les abysses vous attendent : plongez-y, formez une armée, dominez les autres et devenez le plus puissant APEX que la Terre ait connu.",
   "arrival.pitchTalent":

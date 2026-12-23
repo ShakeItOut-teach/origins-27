@@ -60,19 +60,19 @@ aucune question posée avant. **Sa demande, mot pour mot :**
 1. **La phrase de la profondeur laisse la place à trois paragraphes**, ses mots, les fautes
    corrigées comme il le demande (accords, traits d'union, ponctuation française, APEX en sigle,
    la Terre avec sa majuscule) :
-   - « Cinq cents joueurs qui ne veulent qu'une chose : être **LE** plus fort. »
+   - « 500 joueurs qui ne veulent qu'une chose : être **LE** plus fort. »
    - « Les abysses vous attendent : plongez-y, formez une armée, dominez les autres et devenez le
      plus puissant APEX que la Terre ait connu. »
    - « Un jeu où seul le talent compte. Vous vous battez à armes égales : votre réussite ne dépend
      pas de votre porte-monnaie. »
 
-   En anglais : « Five hundred players who want only one thing: to be **THE** strongest. », « The
+   En anglais : « 500 players who want only one thing: to be **THE** strongest. », « The
    abyss awaits you: dive in, build an army, rule over the others and become the mightiest APEX
    the Earth has ever known. », « A game where only skill matters. You fight on equal terms: your
    success does not depend on your wallet. »
 
-   Il a écrit « Marque 500 ». Nous gardons le nombre en lettres, comme dans le texte qu'il a dicté :
-   c'est notre lecture, pas une phrase de lui.
+   Le nombre est en chiffres : il a écrit « Marque 500 » après avoir dicté « Cinq cent joueurs ».
+   Le texte porte un trou (`{n}`) que la fiche remplit avec `BALANCE.world.organisms` (règle B-24).
 
    Le reste de la fiche ne change pas : l'APEX, le titre, les icônes. Le bouton change de texte
    (décision 6). La profondeur de naissance se lit toujours à la fin de la descente, sur l'écran
@@ -89,7 +89,11 @@ aucune question posée avant. **Sa demande, mot pour mot :**
    phrase d'accroche, est un cran plus grand (`--font-size-4`) et dans la couleur du texte ; les
    deux autres restent dans la couleur douce (`--text-soft`, `--font-size-3`). Les lignes sont
    équilibrées (`text-wrap: balance`) pour qu'aucun mot ne reste seul en fin de paragraphe. La
-   fiche tient sans défilement sur un téléphone de 375 × 667, dans les deux langues.
+   fiche s'ouvre par le haut, l'APEX entier. Sous 720 px de hauteur visible, les textes
+   gardent leur taille, les espaces se resserrent d'un cran et l'APEX prend la place qui reste,
+   jusqu'à 8rem de large. Mesuré, légende fermée, en français et en anglais, sans défilement :
+   375 × 520, 375 × 553, 360 × 560, 375 × 667, 375 × 812, 1366 × 530, 1366 × 650 et 1440 × 900.
+   Plus bas encore, ou à 320 × 568 en français (17 px de trop), la fiche déborde et défile.
 
 4. **Quatre exceptions écrites dans la charte**, limitées à cette fiche :
    - G-14 (`arrival.descend`) : « C'est parti » ne dit pas ce qui va se passer (la descente
@@ -109,9 +113,9 @@ aucune question posée avant. **Sa demande, mot pour mot :**
    que j'aimerais voir sur la fiche »). La question lui a été posée et il n'y a pas répondu : elles
    sont notre lecture, pas une phrase de lui sur la charte.
 
-5. **Le monde reste à 500 places**, et la fiche dit cinq cents. `BALANCE.world.organisms` vaut
+5. **Le monde reste à 500 places**, et la fiche le dit. `BALANCE.world.organisms` vaut
    déjà 500 : aucune donnée d'équilibre ne change. Le chantier « monde à 400 » est abandonné. Un
-   test (`ui/Arrival.test.ts`) échoue si ce nombre n'est plus 500 alors que la fiche dit cinq cents.
+   test (`ui/Arrival.test.ts`) échoue si la fiche dit un autre nombre que celui des données.
 
 6. **Le bouton dit « C'est parti »** au lieu de « Descendre jusqu'à vous ». La majuscule est celle
    de G-36. En anglais : « Let's go » au lieu de « Dive down to you » ; la traduction est de nous.

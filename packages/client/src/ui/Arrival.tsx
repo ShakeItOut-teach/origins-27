@@ -1,3 +1,4 @@
+import { BALANCE } from "@o27/data";
 import type { PigmentId, TextKey } from "@o27/data";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
@@ -18,7 +19,7 @@ import { factIcons, legendOf } from "../game/facts";
 import { noteGesture } from "../game/gestures";
 import { reducedMotion } from "../game/motion";
 import { washColor } from "../game/pigment";
-import { translate } from "../game/text";
+import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { waterToken } from "../game/tokens";
 import { useLegend } from "../game/useLegend";
@@ -120,6 +121,7 @@ function Goal(props: { lang: Lang; titleId: string; onDescend: () => void }) {
   const t = (key: TextKey): string => translate(lang, key);
   const legend = useLegend("legendArrival");
   const facts = useMemo(() => goalFacts(lang), [lang]);
+  const places = formatCount(BALANCE.world.organisms, lang);
   // La légende ne se calcule qu'ouverte (F-16).
   const entries = legend.open ? legendOf(lang, factIcons(facts), t, GOAL_WORDS) : [];
   return (
@@ -144,17 +146,11 @@ function Goal(props: { lang: Lang; titleId: string; onDescend: () => void }) {
         <LegendButton legend={legend} label={t("legend.open")} />
       </p>
       <IconLegend legend={legend} label={t("legend.title")} entries={entries} />
-      <div className="arrival-pitch">
+      <div className="arrival-pitch" data-testid="arrival-pitch">
         {PITCH.map((key) => (
           <p key={key} className="arrival-pitch-line">
-            {emphasisParts(t(key)).map((part, index) =>
-              part.strong ? (
-                <strong key={index} className="arrival-pitch-strong">
-                  {part.text}
-                </strong>
-              ) : (
-                part.text
-              ),
+            {emphasisParts(fillText(t(key), { n: places })).map((part, index) =>
+              part.strong ? <strong key={index}>{part.text}</strong> : part.text,
             )}
           </p>
         ))}
