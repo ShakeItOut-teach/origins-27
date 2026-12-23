@@ -83,7 +83,9 @@ cases nommées et un panneau fixe en bas. Ses réponses, dans l'ordre :
 - **Le rangement se fait à l'ouverture**, et la cellule choisie aussi. Écran ouvert, une naissance ou
   une mort change les chiffres, jamais la place des cases ni la cellule du panneau.
 - **La liste du haut défile, le panneau non.** Sur un petit téléphone, « Améliorer » commence sous le
-  panneau ; en défilant, la fin de la liste vient entièrement au-dessus.
+  panneau ; en défilant, la fin de la liste vient entièrement au-dessus. Sur un écran de moins de
+  480 px de haut (un téléphone couché, un écran partagé), le panneau prendrait toute la place : la
+  fiche entière défile, le panneau après la liste, et toucher une case ne déplace toujours rien.
 - **Un refus prend la place du curseur**, à hauteur égale, juste au-dessus du prix et du bouton
   éteint : la maquette l'écrivait sous le bouton, ce qui agrandissait le panneau et déplaçait le
   bouton. C'est un écart à G-13 (« juste dessous »), écrit dans la charte.

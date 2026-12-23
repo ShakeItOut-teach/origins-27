@@ -17,6 +17,7 @@ const SIZES = [
   { width: 412, height: 900, keyboard: 330 },
   { width: 1280, height: 800, keyboard: 0 },
 ];
+const SHORT = { width: 667, height: 330, keyboard: 0 };
 
 const ARMY = { hunter: 300, armored: 180, swift: 125, rotifer: 36, copepod: 9 };
 
@@ -49,6 +50,8 @@ const measure = `(() => {
     return seen.right > inside.right - 8 || seen.left < inside.left || seen.bottom > inside.bottom;
   });
   const summary = document.querySelector('[data-testid="troops-summary"]');
+  const above = document.querySelector(".sheet > .sheet-head").getBoundingClientRect();
+  const line = summary.getBoundingClientRect();
   const refusal = tray.querySelector(".troop-refusal");
   const cut = refusal !== null && [...refusal.children].some((one) => {
     const seen = one.getBoundingClientRect();
@@ -63,6 +66,7 @@ const measure = `(() => {
     out: out.map((element) => element.className || element.tagName),
     cut,
     head: summary.scrollWidth > summary.clientWidth + 1,
+    covered: line.top < above.bottom - 1 || line.bottom > inside.top + 1,
     sideways: document.documentElement.scrollWidth > innerWidth,
     lines: document.querySelector(".troops-scroll").scrollWidth > document.querySelector(".troops-scroll").clientWidth,
   };
@@ -102,19 +106,23 @@ const picked = `document.querySelector('.troop-tile[aria-pressed="true"]')?.data
 const count = `document.querySelector('[data-testid="slider-field"]').value`;
 const go = `document.querySelector('[data-testid^="train-"]').textContent`;
 
-const free = (troop) => `(() => {
-  const tile = document.querySelector('[data-testid="troop-pick-${troop}"]');
-  const { x, y, width, height } = tile.getBoundingClientRect();
-  return document.elementFromPoint(x + width / 2, y + height / 2)?.closest(".troop-tile") === tile;
+const reachable = (selector) => `(() => {
+  const element = document.querySelector('${selector}');
+  const { x, y, width, height } = element.getBoundingClientRect();
+  return document.elementFromPoint(x + width / 2, y + height / 2)?.closest("button") === element;
 })()`;
+const free = (troop) => reachable(`[data-testid="troop-pick-${troop}"]`);
 
 const choose = (page, troop) => page.tap(`[data-testid="troop-pick-${troop}"]`);
 
-async function everyTroop(page) {
-  const names = await page.evaluate(
+const troopsShown = (page) =>
+  page.evaluate(
     `[...document.querySelectorAll('[data-testid="troop-tiles"] .troop-tile')]
       .map((tile) => tile.dataset.testid.replace("troop-pick-", ""))`,
   );
+
+async function everyTroop(page) {
+  const names = await troopsShown(page);
   const seen = [];
   for (const troop of names) {
     await choose(page, troop);
@@ -133,6 +141,7 @@ function moved(first, all) {
     if (one.out.length > 0) found.push(`${one.troop} : dépasse du panneau (${one.out.join(", ")})`);
     if (one.cut) found.push(`${one.troop} : le refus est coupé`);
     if (one.head) found.push(`${one.troop} : la ligne du haut dépasse`);
+    if (one.covered) found.push(`${one.troop} : la ligne du haut est cachée`);
     if (one.sideways || one.lines) found.push(`${one.troop} : la fiche défile de côté`);
   }
   return found;
@@ -455,6 +464,38 @@ async function pictures(browser, size) {
   return failed;
 }
 
+async function onShortScreen(browser) {
+  const page = await start(browser, SHORT, { last: "rotifer" });
+  const found = [];
+  const bring = async (selector) => {
+    await page.evaluate(
+      `document.querySelector('${selector}').scrollIntoView({ block: "center" })`,
+    );
+    await sleep(150);
+    if (!(await page.evaluate(reachable(selector)))) found.push(`${selector} : hors d'atteinte`);
+  };
+  try {
+    await shoot(page, SHORT, "repos");
+    for (const troop of await troopsShown(page)) {
+      await bring(`[data-testid="troop-pick-${troop}"]`);
+      await choose(page, troop);
+      await sleep(120);
+      if ((await page.evaluate(picked)) !== `troop-pick-${troop}`)
+        found.push(`${troop} : n'a pas été choisie`);
+    }
+    await bring('[data-testid^="upgrade-"]');
+    await shoot(page, SHORT, "lignes");
+    await bring('[data-testid^="train-"]');
+    await shoot(page, SHORT, "naitre");
+  } finally {
+    await page.close();
+  }
+  console.log(
+    found.length === 0 ? "ok    écran court" : `ÉCHEC écran court\n  ${found.join("\n  ")}`,
+  );
+  return found.length === 0 ? 0 : 1;
+}
+
 async function main() {
   if (OUT !== null) fs.mkdirSync(OUT, { recursive: true });
   const browser = await open(PORT);
@@ -465,6 +506,7 @@ async function main() {
       failed += await inQueue(browser, size);
       failed += await pictures(browser, size);
     }
+    if (ONLY === null || ONLY === SHORT.width) failed += await onShortScreen(browser);
   } finally {
     await browser.close();
   }

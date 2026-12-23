@@ -49,3 +49,13 @@
     padding-inline: var(--space-4);
   }
 }
+
+@media (max-height: 479px) {
+  .sheet.organelle-sheet.is-full {
+    overflow: hidden auto;
+  }
+
+  .sheet.organelle-sheet.is-full > .sheet-head {
+    top: 0;
+  }
+}

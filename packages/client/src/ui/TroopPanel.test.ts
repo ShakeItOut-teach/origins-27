@@ -55,6 +55,25 @@ describe("chaque feuille ne porte que son composant (F-08, F-09)", () => {
   });
 });
 
+const short = (name: string): string => read(name).split("@media (max-height: 479px) {")[1] ?? "";
+
+describe("un écran court, un petit téléphone au clavier", () => {
+  it("écran court : la fiche défile, la planche reste atteignable", () => {
+    expect(short("./OrganelleSheet.css")).toMatch(/\.is-full \{\s*overflow: hidden auto;/);
+    expect(short("./OrganelleSheet.css")).toMatch(/> \.sheet-head \{\s*top: 0;/);
+    expect(short("./TroopPanel.css")).toMatch(/\.troops,\s*\.troops-scroll \{\s*flex: none;/);
+    expect(short("./TroopPanel.css")).toMatch(/\.troops-scroll \{\s*overflow: visible;/);
+  });
+
+  it("petit téléphone, clavier ouvert : la planche cachée ne garde pas sa marge", () => {
+    expect(rule(".troops-scroll:has(+ .is-lifted)")).toContain("padding-block: 0;");
+    expect(rule(".troops-scroll:has(+ .is-lifted)")).toContain("visibility: hidden;");
+    expect(read("./TroopPanel.css")).toMatch(
+      /@media \(max-width: 359px\) and \(min-height: 480px\) \{\s*\.troops-scroll:has/,
+    );
+  });
+});
+
 describe("les lignes calmes", () => {
   it("un organite gravé y a la taille d'une icône au trait : les libellés restent alignés", () => {
     expect(rule(".troop-line .organelle-glyph")).toMatch(/width: 20px;\s*height: 20px;/);

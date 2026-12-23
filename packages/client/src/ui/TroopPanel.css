@@ -327,8 +327,22 @@
   .troops-scroll {
     padding-inline: var(--space-4);
   }
+}
 
+@media (max-width: 359px) and (min-height: 480px) {
   .troops-scroll:has(+ .is-lifted) {
+    padding-block: 0;
     visibility: hidden;
+  }
+}
+
+@media (max-height: 479px) {
+  .troops,
+  .troops-scroll {
+    flex: none;
+  }
+
+  .troops-scroll {
+    overflow: visible;
   }
 }
