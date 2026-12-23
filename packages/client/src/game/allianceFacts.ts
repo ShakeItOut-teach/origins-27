@@ -10,7 +10,7 @@ import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { factIcons, legendOf, line } from "./facts";
 import type { Fact, LegendEntry } from "./facts";
-import { fillText, translate } from "./text";
+import { countOf, fillText, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Un chiffre et sa phrase : « Crédits d'alliance : 40 ». */
@@ -30,10 +30,7 @@ export function allianceFacts(state: PlayerState, lang: Lang): Fact[] {
   const officer = isOfficer(state);
   const points = officer
     ? String(alliance.points)
-    : fillText(t("alliance.ofPoints"), {
-        n: alliance.points,
-        max: BALANCE.alliance.officerPoints,
-      });
+    : countOf(lang, alliance.points, BALANCE.alliance.officerPoints);
   const credits = String(alliance.credits);
   const help = fillText(t("alliance.plus"), { n: String(reinforcements(state, state.now)) });
   return [

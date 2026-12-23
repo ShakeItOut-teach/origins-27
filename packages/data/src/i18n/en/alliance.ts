@@ -98,7 +98,6 @@ export const enAlliance = {
   "chat.closed": "The chat opens once you have a bench.",
   "chat.empty": "Nobody has written yet.",
   "chat.you": "You",
-  "chat.count": "{n}\u00A0/\u00A0{max}",
   "chat.placeholder": "Your message…",
   "chat.send": "Send",
   "chat.report": "Report",
@@ -110,13 +109,11 @@ export const enAlliance = {
 
   "banner.tag": "[{tag}]",
   "banner.label": "{tag} {name}",
-  "alliance.ofPoints": "{n}\u00A0/\u00A0{max}",
   "alliance.plus": "+{n}",
   "alliance.techUp": "{stat} +{n} %",
   "alliance.techDown": "{stat} −{n} %",
   "alliance.techNext": "{now} → {next}",
   "alliance.techLevel": "Level {n}\u00A0/\u00A0{max}",
-  "alliance.techPoints": "{n}\u00A0/\u00A0{max}",
   "alliance.bannerLine": "Level {level} · {members} members · {near} near you",
   "alliance.bannerLineHumans":
     "Level {level} · {members} members · {near} near you · humans: {humans}",

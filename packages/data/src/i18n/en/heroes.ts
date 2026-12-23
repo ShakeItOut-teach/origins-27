@@ -59,7 +59,6 @@ export const enHeroes = {
   "hero.tasks": "Daily quests",
   "hero.tasksBonus.one": "All done: one more chest",
   "hero.tasksBonus.other": "All done: {n} more chests",
-  "hero.progress": "{n}\u00A0/\u00A0{max}",
   "hero.take": "Take",
   "hero.taskChest.one": "One hero chest",
   "hero.taskChest.other": "{n} hero chests",

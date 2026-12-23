@@ -39,16 +39,11 @@ import {
   slotOf,
 } from "./heroView";
 import { STAT_WORDS, bonusFact } from "./statFacts";
-import { fillText, formatAway, formatCount, pluralForm, translate } from "./text";
+import { countOf, fillText, formatAway, formatCount, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 
 const t = (lang: Lang, key: TextKey): string => translate(lang, key);
-
-/** « 12 / 100 » : un compte sur un total, le signe pris aux textes. */
-export function countOf(lang: Lang, n: number, max: number): string {
-  return fillText(t(lang, "hero.progress"), { n, max });
-}
 
 /** L'icône d'une place : l'attaque pour l'offensive, la tour pour la défensive. */
 const SLOT_LINES = {

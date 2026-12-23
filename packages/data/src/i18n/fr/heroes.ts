@@ -60,7 +60,6 @@ export const frHeroes = {
   "hero.tasks": "Quêtes du jour",
   "hero.tasksBonus.one": "Toutes faites\u00a0: un coffre de plus",
   "hero.tasksBonus.other": "Toutes faites\u00a0: {n} coffres de plus",
-  "hero.progress": "{n}\u00A0/\u00A0{max}",
   "hero.take": "Prendre",
   "hero.taskChest.one": "Un coffre de héros",
   "hero.taskChest.other": "{n} coffres de héros",

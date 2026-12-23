@@ -98,7 +98,6 @@ export const frAlliance = {
   "chat.closed": "La discussion s’ouvre quand vous avez un banc.",
   "chat.empty": "Personne n’a encore écrit.",
   "chat.you": "Vous",
-  "chat.count": "{n}\u00A0/\u00A0{max}",
   "chat.placeholder": "Votre message…",
   "chat.send": "Envoyer",
   "chat.report": "Signaler",
@@ -110,13 +109,11 @@ export const frAlliance = {
 
   "banner.tag": "[{tag}]",
   "banner.label": "{tag} {name}",
-  "alliance.ofPoints": "{n}\u00A0/\u00A0{max}",
   "alliance.plus": "+{n}",
   "alliance.techUp": "{stat} +{n} %",
   "alliance.techDown": "{stat} −{n} %",
   "alliance.techNext": "{now} → {next}",
   "alliance.techLevel": "Niveau {n}\u00A0/\u00A0{max}",
-  "alliance.techPoints": "{n}\u00A0/\u00A0{max}",
   "alliance.bannerLine": "Niveau {level} · {members} membres · {near} près de vous",
   "alliance.bannerLineHumans":
     "Niveau {level} · {members} membres · {near} près de vous · humains : {humans}",
