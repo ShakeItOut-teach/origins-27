@@ -641,3 +641,67 @@ describe("une attaque menée par un héros de mouvement garde des instants entie
     await bobIsFought(played);
   });
 });
+
+describe("la partie illisible d'un autre ne bloque pas un joueur sain (B-31)", () => {
+  it("la partie illisible d'une cible : espionner et attaquer sont refusés, rien n'est dépensé", async () => {
+    const { repo, war, deps, bob0 } = await world();
+    const known = await deps.crowd?.();
+    if (known === undefined) throw new Error("foule attendue");
+    const logged: unknown[] = [];
+    const seen: ServerDeps = {
+      ...deps,
+      crowd: () => Promise.resolve(known),
+      log: (error) => logged.push(error),
+    };
+    const bob = await repo.load(BOB);
+    if (bob === null) throw new Error("partie attendue");
+    await repo.commit({ playerId: BOB, expectedVersion: bob.version, state: "{}", order: null });
+    const before = await stateOf(repo, ALICE);
+    const rival = `o:${String(bob0.slot)}`;
+    const party = partyOf({ hunter: 60 });
+    const refused = [
+      { type: "spyRival", rival },
+      { type: "sendRaid", rival, party },
+    ];
+    for (const [index, order] of refused.entries()) {
+      const reply = await handleOrder(seen, ALICE, { orderId: id(index + 1), order });
+      expect(reply.status === "done" && reply.outcome).toEqual({ ok: false, error: "human" });
+      expect(logged).toHaveLength(index + 1);
+    }
+    const after = await stateOf(repo, ALICE);
+    expect(after.spies).toBe(before.spies);
+    expect(after.energy).toBe(before.energy);
+    expect(after.troops).toEqual(before.troops);
+    expect(after.raid).toBeNull();
+    expect(after.duels).toEqual(before.duels);
+    expect(after.spiedUntil).toEqual(before.spiedUntil);
+    expect(war.attacks()).toEqual([]);
+    expect(war.spies()).toEqual([]);
+
+    const next = await handleOrder(seen, ALICE, {
+      orderId: id(3),
+      order: { type: "harvest", taps: 1 },
+    });
+    expect(next.status === "done" && next.outcome.ok).toBe(true);
+  });
+
+  it("une panne de la base en lisant la cible reste une panne : l'ordre n'est pas jugé", async () => {
+    const { repo, deps, bob0 } = await world();
+    const known = await deps.crowd?.();
+    if (known === undefined) throw new Error("foule attendue");
+    const broken: ServerDeps = {
+      ...deps,
+      crowd: () => Promise.resolve(known),
+      repo: {
+        ...repo,
+        load: (player) =>
+          player === BOB ? Promise.reject(new Error("base en panne")) : repo.load(player),
+      },
+    };
+    const order = { type: "spyRival", rival: `o:${String(bob0.slot)}` };
+    await expect(handleOrder(broken, ALICE, { orderId: id(1), order })).rejects.toThrow(
+      "base en panne",
+    );
+    expect(await repo.findOutcome(ALICE, id(1))).toBeNull();
+  });
+});
