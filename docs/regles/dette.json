@@ -877,7 +877,7 @@
       "packages/client/src/ui/TabBar.test.ts": 1,
       "packages/client/src/ui/TabBar.tsx": 8,
       "packages/client/src/ui/tabBarHooks.ts": 7,
-      "packages/client/src/ui/TabPages.tsx": 19,
+      "packages/client/src/ui/TabPages.tsx": 18,
       "packages/client/src/ui/TargetForecast.css": 6,
       "packages/client/src/ui/TargetForecast.tsx": 17,
       "packages/client/src/ui/TargetHead.css": 1,

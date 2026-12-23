@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { PageArrival } from "../game/pageFrame";
 import { ArrivalBand } from "./ArrivalBand";
+import { HeroesView } from "./HeroesView";
 import { ResearchView } from "./ResearchView";
 import type { Place } from "../game/tabs";
 import { TabPages } from "./TabPages";
@@ -107,11 +108,22 @@ describe("le bandeau d'arrivée se pose en haut de la page", () => {
     expect(map).toContain("is-over-map");
   });
 
-  it("en arrivant du Symbiosome, la page des coffres montre son bandeau, une fois (ADR 0170)", () => {
-    const chests = tabPage({ tab: "heroes", rubric: "chests" }, "symbiosome");
+  it("en arrivant du Symbiosome, la page des coffres montre son bandeau, une fois, avant son titre lu", () => {
+    const state = player();
+    const act = { onOpen: () => undefined, overMap: false };
+    const band = createElement(ArrivalBand, { state, lang: "fr", id: "symbiosome", ...act });
+    const send = () => ({ ok: false as const, error: "locked" as const });
+    const props = { state, lang: "fr", view: "chests", send, onView: () => undefined } as const;
+    const chests = renderToStaticMarkup(
+      createElement(PageArrival.Provider, { value: band }, createElement(HeroesView, props)),
+    );
     expect(count(chests, 'data-testid="building-arrival"')).toBe(1);
     expect(chests).toContain("Symbiosome");
-    expect(chests).not.toContain("is-over-map");
+    const title = chests.search(/<h2[^>]*data-testid="page-title"[^>]*>/);
+    expect(title).toBeGreaterThan(chests.indexOf('data-testid="building-arrival"'));
+    expect(chests.indexOf('data-testid="hero-team"')).toBeGreaterThan(title);
+    const around = tabPage({ tab: "heroes", rubric: "chests" }, "symbiosome");
+    expect(around).not.toContain('data-testid="building-arrival"');
   });
 });
 
