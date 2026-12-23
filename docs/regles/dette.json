@@ -574,7 +574,7 @@
       "packages/client/src/ui/CalendarSheet.test.ts": 1,
       "packages/client/src/ui/CalendarSheet.tsx": 2,
       "packages/client/src/ui/CapsuleOpening.css": 8,
-      "packages/client/src/ui/CapsuleOpening.tsx": 20,
+      "packages/client/src/ui/CapsuleOpening.tsx": 19,
       "packages/client/src/ui/CellLegend.tsx": 2,
       "packages/client/src/ui/CellLive.css": 5,
       "packages/client/src/ui/CellLive.test.ts": 1,

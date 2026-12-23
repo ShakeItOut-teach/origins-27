@@ -15,3 +15,8 @@ export function waterToken(zone: number): ColorToken {
 export function tokenValue(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name);
 }
+
+export function tokenMs(name: string): number {
+  const seconds = Number.parseFloat(tokenValue(name));
+  return Number.isFinite(seconds) ? seconds * 1000 : 0;
+}
