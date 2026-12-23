@@ -76,6 +76,14 @@ les combats entre joueurs du palier 5.
 - **Le petit combat.** Quand le groupe arrive sur la proie, une fenêtre de quelques secondes
   s'ouvre. Si le joueur touche la proie pendant cette fenêtre, la force de son groupe double
   (`BALANCE.hunt.strikeAttackPercent`, 100 %). Sinon, le groupe se bat avec sa force seule.
+- **Des instants entiers** (B-20). La fenêtre est au milieu du trajet : une durée impaire en
+  millisecondes (avec un héros de mouvement, par exemple) donnait une arrivée en ,5, que la relecture
+  refusait, et la partie ne s'ouvrait plus. L'arrivée s'arrondit à la milliseconde d'avant, la
+  fin du combat la suit, le retour ne bouge pas ; une attaque suit la même règle. À la
+  relecture, seule une demi-milliseconde exacte est réparée, de la même façon, sur l'arrivée et
+  la fin du combat d'une chasse ou d'une attaque ; toute autre valeur reste refusée. La version
+  de sauvegarde ne monte pas : la forme ne change pas, et un site resté ouvert relit la partie
+  réparée.
 - La **part du combat** que pèse le groupe (sa force sur la somme des deux) ne décide pas de
   l'issue : elle règle seulement les pertes.
 - **Victoire** : protéines selon la taille de la proie, et quelques cellules perdues (d'autant
