@@ -172,10 +172,10 @@ describe("la couche des tutos", () => {
     ...over,
   });
 
-  it("rien quand aucun tuto ne tourne", () => {
+  it("rien quand aucun tuto ne tourne : la zone vocale seule, vide", () => {
     expect(
       renderToStaticMarkup(createElement(TutorialLayer, { t, lang: "fr", view: view({}) })),
-    ).toBe("");
+    ).toBe('<div class="tuto-live" aria-live="polite"></div>');
   });
 
   it("l'objectif : chapitre, gestes, objectif, « Passer »", () => {

@@ -105,25 +105,27 @@ export function TutorialLayer({ t, lang, view }: { t: Translate; lang: Lang; vie
   return (
     <>
       <TutorialGuide />
-      {text !== null && (
-        <aside className="tuto-know" data-tuto-know="" data-testid="tuto-know" aria-live="polite">
-          <p className="tuto-kicker">
-            <LineIcon name="done" size={20} />
-            {t("tuto.done")}
-          </p>
-          {know !== null && <KnowFacts lang={lang} id={know.id} />}
-          <p className="tuto-know-text">{tutorialText(t(text), t)}</p>
-          <button
-            type="button"
-            className="button button-quiet button-small"
-            data-testid="tuto-got-it"
-            onClick={view.gotIt}
-          >
-            {t("tuto.gotIt")}
-          </button>
-          {view.reward !== null && <TutorialGains t={t} reward={view.reward} />}
-        </aside>
-      )}
+      <div className="tuto-live" aria-live="polite">
+        {text !== null && (
+          <aside className="tuto-know" data-tuto-know="" data-testid="tuto-know">
+            <p className="tuto-kicker">
+              <LineIcon name="done" size={20} />
+              {t("tuto.done")}
+            </p>
+            {know !== null && <KnowFacts lang={lang} id={know.id} />}
+            <p className="tuto-know-text">{tutorialText(t(text), t)}</p>
+            <button
+              type="button"
+              className="button button-quiet button-small"
+              data-testid="tuto-got-it"
+              onClick={view.gotIt}
+            >
+              {t("tuto.gotIt")}
+            </button>
+            {view.reward !== null && <TutorialGains t={t} reward={view.reward} />}
+          </aside>
+        )}
+      </div>
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { MICRO, createPlayer, drawQuests } from "@o27/core";
 import { enAddress, frAddress } from "@o27/data";
+import type { TextKey } from "@o27/data";
 import type * as React from "react";
 import { createElement } from "react";
 import type { ComponentType, ReactNode } from "react";
@@ -7,12 +8,17 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Part } from "../game/lazyPart";
 import { mountLive } from "../game/liveHooks.fixture";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { declared } from "../game/sheetRules";
+import { openSession } from "../game/tutorialRun";
+import type { TutorialView } from "../game/useTutorial";
 import { AddressWait } from "./AddressWait";
 import { HeroTasks } from "./HeroTasks";
 import { MomentNotes } from "./MomentNotes";
 import type { Moments } from "./MomentNotes";
 import { OnDemand } from "./OnDemand";
+import { TutorialLayer } from "./TutorialLayer";
 import { Voice } from "./Voice";
 import { propsOf } from "./heldHooks.fixture";
 
@@ -83,8 +89,20 @@ const CLOSE = Object.fromEntries(Object.keys(QUIET).map((key) => [key, nothing])
   () => void
 >;
 const state = createPlayer(7, 0, 1000);
+const player = { ...state, tier: 8, quests: drawQuests(state, 0) };
 
-describe("aucune zone vocale ne naît avec son texte", () => {
+const disk = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => {
+        readFileSync: (path: URL, encoding: "utf8") => string;
+      };
+    };
+  }
+).process.getBuiltinModule("node:fs");
+const sheet = (file: string): string => disk.readFileSync(new URL(file, import.meta.url), "utf8");
+
+describe("les zones vocales de l'ADR 0164 naissent vides", () => {
   it("les notes du moment : leur conteneur est la zone, là avant elles, et lit chacune seule", () => {
     const notes = (moments: Moments): string =>
       draw(createElement(MomentNotes, { lang: "fr", state, moments, close: CLOSE }));
@@ -97,28 +115,27 @@ describe("aucune zone vocale ne naît avec son texte", () => {
   });
 
   it("vide, un conteneur reste lu par le navigateur : hors du fil de la page, jamais caché", () => {
-    const fs = (
-      globalThis as unknown as {
-        process: {
-          getBuiltinModule: (name: "node:fs") => {
-            readFileSync: (path: URL, encoding: "utf8") => string;
-          };
-        };
-      }
-    ).process.getBuiltinModule("node:fs");
-    for (const [sheet, rule] of [
-      ["./Notes.css", /\.notes:empty \{([^}]*)\}/],
-      ["./HeroLists.css", /\.hero-taken:empty \{([^}]*)\}/],
+    const quests = {
+      state: player,
+      lang: "fr",
+      onClaim: () => null,
+      taken: null,
+      takes: 0,
+    } as const;
+    const quiet = { lang: "fr", state, moments: QUIET, close: CLOSE } as const;
+    for (const [file, html] of [
+      ["./Notes.css", draw(createElement(MomentNotes, quiet))],
+      ["./HeroLists.css", draw(createElement(HeroTasks, quests))],
     ] as const) {
-      const css = fs.readFileSync(new URL(sheet, import.meta.url), "utf8");
-      const empty = rule.exec(css)?.[1] ?? "";
-      expect(empty).toContain("position: absolute");
-      expect(empty).not.toMatch(/display|visibility/);
+      const zone = /<[^>]*role="status"[^>]*>/.exec(html)?.[0] ?? "";
+      const name = /class="([\w-]+)"/.exec(zone)?.[1] ?? "sans classe";
+      const empty = (property: string) => declared(sheet(file), `.${name}:empty`, property);
+      expect(empty("position"), name).toBe("absolute");
+      expect([empty("display"), empty("visibility")], name).toEqual([null, null]);
     }
   });
 
   it("le coffre d'une quête pris : la zone est là avant, son contenu y arrive", () => {
-    const player = { ...state, tier: 8, quests: drawQuests(state, 0) };
     const taken = { sugar: 120 * MICRO, bricks: 0, proteins: 40 * MICRO, energy: 0, boosts: 0 };
     const view = (loot: typeof taken | null): string =>
       draw(
@@ -136,6 +153,25 @@ describe("aucune zone vocale ne naît avec son texte", () => {
     const region = after.slice(after.indexOf('role="status"'));
     expect(region).toMatch(/^role="status"><span[^>]*>Coffre de héros pris</);
     expect(region).toMatch(/aria-label="ATP\s: \+120".*aria-label="Protéines\s: \+40"/);
+  });
+
+  it("la carte « À savoir » : la zone est là avant elle, son texte y arrive", () => {
+    const layer = (know: TutorialView["session"]["know"]): string => {
+      const session = { ...openSession({ done: new Set(), skipped: new Set() }, 0), know };
+      const view = { session, band: null, ring: null, skipAll: null, reward: null };
+      const doing = { skip: nothing, gotIt: nothing, start: nothing, helpOpened: nothing };
+      const t = (key: TextKey): string => translate("fr", key);
+      return draw(createElement(TutorialLayer, { t, lang: "fr", view: { ...view, ...doing } }));
+    };
+    const before = layer(null);
+    expect(before.match(/<div class="tuto-live" aria-live="polite"><\/div>/g)).toHaveLength(1);
+    expect(before).not.toContain("data-tuto-know");
+    const after = layer({ id: "Build", shownAt: 0 });
+    expect(after.match(/aria-live/g)).toHaveLength(1);
+    expect(after).toMatch(/<div class="tuto-live" aria-live="polite"><aside[^>]*data-tuto-know=""/);
+    expect(after).toMatch(/<\/aside><\/div>$/);
+    const css = sheet("./TutorialLayer.css");
+    expect(declared(css, ".tuto-live", "position")).toBe("absolute");
   });
 
   it("un écran qu'on attend : l'attente se voit, et se dit après", () => {

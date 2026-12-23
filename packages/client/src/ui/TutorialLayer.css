@@ -92,6 +92,10 @@
   position: relative;
 }
 
+.tuto-live {
+  position: absolute;
+}
+
 .tuto-know {
   position: fixed;
   right: var(--space-3);
