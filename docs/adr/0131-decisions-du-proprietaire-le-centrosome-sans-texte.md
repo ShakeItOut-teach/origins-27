@@ -97,7 +97,8 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
   pillage. La proie qu'elle frappe plus fort et la phrase de son rôle passent dans la barre, pour
   la cellule choisie.
 - **Les signes.** Trois dessins gravés neufs (`game/glyphsTroopStats.ts`) : l'attaque, une pointe
-  qui perce une membrane ; le temps de naître, une montre de poche ; le nombre qu'on en a, une
+  qui perce une membrane ; le temps de naître, une montre de poche (retirée par l'ADR 0163, qui
+  montre le temps par l'icône au trait) ; le nombre qu'on en a, une
   couvée de trois cellules. La défense reprend l'écu de la rubrique Défense (celui de la garde
   des rivaux) ; le cadenas, celui des gènes fermés. Le prix garde les signes des ressources.
 

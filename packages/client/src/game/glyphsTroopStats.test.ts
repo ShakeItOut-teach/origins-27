@@ -10,7 +10,8 @@ const drawn = (layers: readonly { readonly d: string }[]): string =>
   layers.map((layer) => layer.d).join("|");
 
 describe("les signes gravés du Centrosome (G-01, G-02, G-04, G-07, ADR 0131)", () => {
-  it("l'attaque, le temps de naître et le nombre possédé sont gravés, dans la grille de 48 points", () => {
+  it("l'attaque et le nombre possédé sont gravés, rien de plus, dans la grille de 48 points", () => {
+    expect(Object.keys(TROOP_STAT_GLYPHS)).toEqual(["attack", "owned"]);
     for (const [name, layers] of Object.entries(TROOP_STAT_GLYPHS)) {
       expect(
         layers.some((layer) => layer.kind === "body" && layer.wash !== undefined),

@@ -8,10 +8,6 @@ export interface SheetShape {
   readonly pinned: boolean;
 }
 
-/**
- * Une fiche d'organite prend la moitié de l'écran, son bouton collé en bas. Exception : le
- * Centrosome bâti prend tout l'écran, pour ses cellules filles ; le bas est à leur panneau.
- */
 export function sheetShape(id: OrganelleId, level: number): SheetShape {
   const full = id === "nursery" && level > 0;
   return { full, pinned: !full };
