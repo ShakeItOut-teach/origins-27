@@ -194,12 +194,6 @@ describe("contre quelle proie une cellule fille frappe plus fort", () => {
 });
 
 describe("l'entretien en tête du Centrosome (upkeepLabel)", () => {
-  it("sans cellule fille, rien ne se mange : « 0 / h », sans signe moins", () => {
-    const state = { ...player(), troops: partyOf() };
-    expect(upkeepLabel(state, "fr")).toBe("0 / h");
-    expect(upkeepLabel(state, "en")).toBe("0 / h");
-  });
-
   it("avec des cellules filles, ce qu'elles mangent par heure, précédé du signe moins", () => {
     const state = player();
     const perHour = formatPerHour(upkeepPerHour(state), "fr");

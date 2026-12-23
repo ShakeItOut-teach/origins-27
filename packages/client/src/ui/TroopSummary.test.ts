@@ -49,6 +49,11 @@ describe("l'en-tête du Centrosome : les cellules filles mangent-elles trop ?", 
     expect(html(state)).toContain('data-testid="starving"');
   });
 
+  it("sans cellule fille, aucun entretien en tête", () => {
+    expect(html(inCrisis(20, 0))).not.toContain('data-testid="upkeep"');
+    expect(html(inCrisis(20, 50))).toContain('data-testid="upkeep"');
+  });
+
   it("tant que le gain net reste positif, rien n'est dit", () => {
     const state = inCrisis(20, 50);
     expect(netRate(state, "sugar")).toBeGreaterThan(0);

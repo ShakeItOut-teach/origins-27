@@ -10,7 +10,6 @@ export const frCentrosome = {
   "centro.strong.soft": "×{n} contre les proies molles",
   "centro.strong.aggressive": "×{n} contre les proies agressives",
   "centro.strong.fleeing": "×{n} contre les proies fuyantes",
-  "centro.stat.eatsValue": "{n} / h",
   "centro.voice.count": "Cellules filles : {n}",
   "centro.voice.attackAll": "Attaque de toutes : {n}",
   "centro.voice.defenseAll": "Défense de toutes : {n}",

@@ -21,10 +21,6 @@ import {
 
 const HOUR_MS = 3_600_000;
 
-/**
- * Ce qu'une cellule fille vaut, sur sa ligne du Centrosome (ADR 0131) : son attaque, sa défense,
- * le temps de naître ; et, dans la barre du bas, contre quelle proie elle frappe plus fort.
- */
 export interface TroopSheet {
   readonly attack: number;
   readonly defense: number;
@@ -48,15 +44,10 @@ export function upkeepPerHour(state: PlayerState): number {
   return upkeepRate(state) * HOUR_MS;
 }
 
-/**
- * L'entretien écrit en tête du Centrosome : « −1 001 / h » ; « 0 / h », sans signe moins, quand
- * aucune cellule fille ne mange.
- */
 export function upkeepLabel(state: PlayerState, lang: Lang): string {
-  const perHour = upkeepPerHour(state);
-  if (perHour === 0)
-    return fillText(translate(lang, "centro.stat.eatsValue"), { n: formatCount(0, lang) });
-  return fillText(translate(lang, "centro.perHour"), { n: formatPerHour(perHour, lang) });
+  return fillText(translate(lang, "centro.perHour"), {
+    n: formatPerHour(upkeepPerHour(state), lang),
+  });
 }
 
 /** Les cellules filles qui vont naître : le lot en cours et la file. */
