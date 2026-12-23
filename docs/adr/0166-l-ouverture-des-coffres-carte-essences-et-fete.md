@@ -23,9 +23,11 @@ une ligne de chiffres les séparait.
 1. **Le coffre vibre, puis s'ouvre, et ce qu'il contient en sort.** Les deux coffres, la capsule
    d'œufs et le champignon, tremblent 0,45 s sous le doigt. Le coffre seul : l'écran ne bouge pas
    (G-52). Toucher pendant la vibration ouvre aussitôt. L'ordre du champignon part à l'ouverture :
-   une scène fermée pendant la vibration laisse le coffre à ouvrir. Un coffre déjà ouvert sur un
-   autre appareil garde la scène et le dit : « Ce coffre n'est plus là : il a déjà été ouvert. »
-   (F-05). Le champignon passe par le dialogue du jeu, avec sa croix (F-12, G-17). Ses gains ont
+   une scène fermée pendant la vibration laisse le coffre à ouvrir. Si l'appareil sait
+   déjà, par l'état du serveur, qu'il n'a plus de coffre, la scène reste et le dit : « Ce coffre
+   n'est plus là : il a déjà été ouvert. » (F-05). S'il ne le sait pas encore, il montre le contenu
+   prévu, puis prend l'état du serveur sans message ; rien n'est crédité deux fois. C'était déjà le
+   cas avant. Le champignon passe par le dialogue du jeu, avec sa croix (F-12, G-17). Ses gains ont
    l'habit de ceux de la capsule : une pastille, une icône, un chiffre (G-60).
 2. **Un héros entier est une carte.** Elle monte par la fente de la capsule, de profil, puis se
    tourne : gravure nette, rareté, nom, et une bande pleine à la teinte de la rareté, « Héros
@@ -66,8 +68,9 @@ une ligne de chiffres les séparait.
 8. **« Réduire les animations »** donne la même image finale, couronne comprise, sans mouvement.
 9. **À voix haute** : une zone `role="status"` est dans la page avant l'ouverture. Elle dit « Héros
    débloqué : Mégalodon, Mythique. » ou « 5 essences pour Mégalodon : 7 réunies sur 500. »
-   D'un héros déjà là, elle ajoute « déjà à vous ». Le champignon a la même zone : elle dit chaque
-   gain, ou pourquoi le coffre ne s'ouvre pas.
+   D'un héros déjà là, elle ajoute « déjà à vous », ou « déjà à toutes ses étoiles » quand il est
+   changé en ambre. Le champignon a la même zone : elle dit chaque gain, ou pourquoi le coffre ne
+   s'ouvre pas.
 10. **Le mot « essences »** remplace « cellules » pour un héros, partout : c'est celui du
     propriétaire, et « cellules » se confondait avec les cellules filles (G-34).
 11. **Le son** reprend trois sons présents : `win` pour un héros débloqué, `reward` pour une étoile
@@ -145,6 +148,12 @@ Sa réponse, mot pour mot : « Ça me convient ».
   gains, le voile de la goutte et la jauge. L'image, renvoyée avec les films avant sa réponse, montre
   à droite un coffre à +10 : il a vu dix essences posées, au repos, pas leur mouvement. Montrer moins
   d'essences que le chiffre dit aurait menti. La fête, elle, est dans une planche.
+
+**La taille des essences (G-05)** : une essence mesure 40 px, au lieu de 46. Question posée à part au
+propriétaire, devant l'image `comparaison-46-40-dix-essences-375.jpg` (46 px à gauche, 40 px à
+droite), mot pour mot : « Pour les essences, gardez-vous la taille de gauche ou prenez-vous celle de
+droite, un peu plus petite ? » Sa réponse, le 23/12/2026, mot pour mot : « A droite ». Ce n'est pas
+une exception : 40 px est une taille de la charte.
 
 **Les sons** (décision 11) n'étaient pas décrits dans cette question : dit au propriétaire ensuite, sans
 réponse à ce jour. « Ça me convient » ne vaut pas accord sur eux. G-22 ne demande pas d'exception :
