@@ -222,6 +222,7 @@ export function nearGround(state: PlayerState, look: NearLook): NearGround {
       freeOf([...fixed, ...crowd.rings, ...crowd.labels]),
       freeOf([...fixed, ...crowd.rings]),
       freeOf(fixed),
+      freeOf([...solid, line]),
       freeOf(solid),
     ],
   );

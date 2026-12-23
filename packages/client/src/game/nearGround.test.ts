@@ -173,6 +173,10 @@ describe("les lieux et les proies de la goutte, autour de la cellule dans l'océ
     expect(visit?.being).toBeNull();
     const boxes = boxesOf(state, ground, cellSize(ground.start, frame));
     expect(crossed(boxes, boxes)).toBe(false);
+    const cell = cellSize(ground.start, frame);
+    const covers = ground.quiet.map((box) => ({ ...box, x: box.x * cell, y: box.y * cell }));
+    const seen = ground.placed.map(({ x, y, box }) => slid(box, x * cell, y * cell));
+    expect(crossed(seen, covers)).toBe(false);
     const calm = groundOf(player(4), frame).ground.placed;
     expect(ground.placed.slice(0, calm.length)).toEqual(calm);
   });
