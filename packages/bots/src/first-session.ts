@@ -112,9 +112,11 @@ function nucleusLack(state: PlayerState): { readonly sugar: number; readonly bri
 }
 
 /** Les tutos du chemin, et ce qui les termine : le joueur reçoit sa récompense aussitôt. */
-const TUTORIALS_DONE: readonly [TutorialId, (state: PlayerState) => boolean][] = [
+export const TUTORIALS_DONE: readonly [TutorialId, (state: PlayerState) => boolean][] = [
+  ["Heroes", (state) => state.heroes.arrival === 0],
   ["Harvest", (state) => state.tier >= 1],
   ["Build", (state) => state.counters.organellesBuilt >= 1],
+  ["BuildQueue", (state) => state.buildQueue.length > 0],
   ["Mutate", (state) => state.mutations.length > 0],
   ["Bricks", (state) => state.organelles.ribosome >= 1],
   ["Nucleus", (state) => plannedLevel(state, "nucleus") >= 2],
@@ -186,6 +188,11 @@ function noteArrival(seen: Mutable<ArrivalSeconds>, state: PlayerState, second: 
   }
 }
 
+export function noteNucleus(seconds: number[], state: PlayerState, second: number): void {
+  const work = state.construction;
+  if (work?.organelle === "nucleus" && work.toLevel === seconds.length + 2) seconds.push(second);
+}
+
 /** Fait jouer la première session et dit où le joueur a attendu. */
 export function playFirstSession(options: FirstSessionOptions): FirstSessionReport {
   let state = createPlayer(options.seed, SEASON_START, SEASON_START, {
@@ -218,9 +225,8 @@ export function playFirstSession(options: FirstSessionOptions): FirstSessionRepo
     }
     collect(state, send);
     const step = nextStepOrder(state);
-    if (step !== null && send(step) && step.type === "upgrade" && step.organelle === "nucleus") {
-      nucleusSeconds.push(second);
-    }
+    if (step !== null) send(step);
+    noteNucleus(nucleusSeconds, state, second);
     const place = options.harvests ? harvestTarget(state, now) : undefined;
     if (place !== undefined) send({ type: "sendExpedition", place });
     if (fabriqueSeconds === null && state.organelles.ribosome >= 1) {

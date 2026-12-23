@@ -16,9 +16,6 @@ import {
   visiblePrey,
   reachableRivals,
   nearRivals,
-  oceanDeposits,
-  playerCell,
-  cellDistance,
   winChance,
   plannedLevel,
   sortiesOf,
@@ -28,7 +25,14 @@ import { BALANCE, ORGANELLE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, OrganelleId } from "@o27/data";
 import { countEvents, emptyTally } from "./tally";
 import { genesToChoose } from "./genes";
-import { canGather, canSendGroup, isOpenTarget, strikes } from "./groups";
+import {
+  canGather,
+  canSendGroup,
+  cellsLeft,
+  isOpenTarget,
+  nearestDeposit,
+  strikes,
+} from "./groups";
 
 export interface Profile {
   readonly name: string;
@@ -192,7 +196,7 @@ export function simulate(
     state = step.state;
     absorb(step.events);
     if (sortiesOf(state, "hunt").length < hunts) {
-      const left = partySize(state.troops);
+      const left = cellsLeft(state);
       fewestTroops = fewestTroops === null ? left : Math.min(fewestTroops, left);
     }
     let acted = false;
@@ -311,12 +315,8 @@ export function simulate(
       if (state.tier >= BALANCE.ocean.tier && second % 300 === 0) {
         if (send({ type: "migrate" }, now)) acted = true;
         if (canGather(state) && state.energy - raidReserve >= BALANCE.ocean.deposit.energy) {
-          const home = playerCell(state);
-          const zone = state.zone;
-          const [nearest] = oceanDeposits(state.worldSeed, now, state.seasonStart)
-            .filter((deposit) => deposit.zone <= zone)
-            .sort((one, other) => cellDistance(home, one) - cellDistance(home, other));
-          if (nearest !== undefined && send({ type: "gather", deposit: nearest.id }, now)) {
+          const nearest = nearestDeposit(state, now);
+          if (nearest !== null && send({ type: "gather", deposit: nearest.id }, now)) {
             acted = true;
           }
         }

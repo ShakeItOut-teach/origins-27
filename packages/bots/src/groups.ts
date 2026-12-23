@@ -1,16 +1,20 @@
 import {
   canStrikeSortie,
+  cellDistance,
   firstSortie,
   gatherOffer,
   harvestRoom,
+  oceanDeposits,
   partySize,
+  playerCell,
   playerDeposits,
   sortieSlots,
   sortieTo,
   sortiesOf,
   strikeOrder,
+  troopForce,
 } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { Deposit, PlayerState } from "@o27/core";
 import { BALANCE, PLACE_RESOURCE } from "@o27/data";
 import type { Order } from "@o27/data";
 
@@ -53,6 +57,18 @@ export function bestDeposit(state: PlayerState, now: number): string | null {
     if (value > least) best = { id: deposit.id, value };
   }
   return best?.id ?? null;
+}
+
+export function nearestDeposit(state: PlayerState, now: number): Deposit | null {
+  const home = playerCell(state);
+  const [nearest] = oceanDeposits(state.worldSeed, now, state.seasonStart)
+    .filter((deposit) => deposit.zone <= state.zone && isOpenTarget(state, deposit.id, now))
+    .sort((one, other) => cellDistance(home, one) - cellDistance(home, other));
+  return nearest ?? null;
+}
+
+export function cellsLeft(state: PlayerState): number {
+  return troopForce(state).count;
 }
 
 export function isGathering(state: PlayerState): boolean {

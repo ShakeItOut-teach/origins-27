@@ -1,6 +1,14 @@
 import { MICRO, advance, createPlayer } from "@o27/core";
 import { describe, expect, it, vi } from "vitest";
-import { FIRST_MINUTES_SECONDS, nextStepOrder, playFirstSession } from "./first-session";
+import type { PlayerState } from "@o27/core";
+import { TUTORIALS, tutorialChapter } from "@o27/data";
+import {
+  FIRST_MINUTES_SECONDS,
+  TUTORIALS_DONE,
+  nextStepOrder,
+  noteNucleus,
+  playFirstSession,
+} from "./first-session";
 
 // Huit mondes joués vingt minutes, seconde par seconde : comme les autres simulations des
 // robots, le temps d'un test est large, pour tenir quand la machine est chargée.
@@ -47,6 +55,35 @@ describe("le prochain pas que suit le joueur de la première session", () => {
   it("rien que le moteur refuserait : sans ressources, pas de prochain pas", () => {
     const fresh = createPlayer(1, SEASON, SEASON, { worldSeed: 10, slot: 4 });
     expect(nextStepOrder({ ...fresh, tier: 1 })).toBeNull();
+  });
+});
+
+describe("ce que mesure la première session", () => {
+  it("le rang du Noyau se note quand son chantier part, pas quand il entre dans la file", () => {
+    const fresh = createPlayer(1, SEASON, SEASON, { worldSeed: 10, slot: 4 });
+    const work = { endsAt: SEASON + 60_000, helped: false };
+    const queued: PlayerState = {
+      ...fresh,
+      construction: { organelle: "vacuole", toLevel: 2, ...work },
+      buildQueue: [{ organelle: "nucleus", toLevel: 2, paid: { sugar: 0, bricks: 0 } }],
+    };
+    const seconds: number[] = [];
+    noteNucleus(seconds, queued, 100);
+    expect(seconds).toEqual([]);
+    const started: PlayerState = {
+      ...queued,
+      construction: { organelle: "nucleus", toLevel: 2, ...work },
+      buildQueue: [],
+    };
+    noteNucleus(seconds, started, 160);
+    noteNucleus(seconds, started, 161);
+    expect(seconds).toEqual([160]);
+  });
+
+  it("tous les tutos des chapitres 0 à 3 sont dans la liste du robot", () => {
+    const early = TUTORIALS.filter((tutorial) => tutorialChapter(tutorial) <= 3);
+    const known = TUTORIALS_DONE.map(([id]) => id);
+    expect([...known].sort()).toEqual(early.map((tutorial) => tutorial.id).sort());
   });
 });
 
