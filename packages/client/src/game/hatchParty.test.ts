@@ -2,8 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { RARITIES, revealFor } from "../ui/reveals.fixture";
 import { contourOf, giantPose, partyActors } from "./hatchMotion";
 import type { PartyBox, Pose } from "./hatchMotion";
-import { PARTIES, isUnlocked, partyLevel, partySize } from "./hatchParty";
+import { PARTIES, partyLevel, partySize } from "./hatchParty";
 import type { PartyLevel } from "./hatchParty";
+import { isUnlocked } from "./revealKind";
 import { readTokens } from "./tokenSheet.fixture";
 
 const LEVELS: readonly PartyLevel[] = ["again", ...RARITIES];

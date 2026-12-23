@@ -1,8 +1,8 @@
 import { HEROES } from "@o27/data";
 import type { TextKey } from "@o27/data";
-import { isUnlocked } from "./hatchParty";
 import type { Reveal } from "./heroReveal";
 import { heroName, rarityName, rarityOf } from "./heroView";
+import { isUnlocked } from "./revealKind";
 import { fillText, translate } from "./text";
 import type { Lang } from "./text";
 

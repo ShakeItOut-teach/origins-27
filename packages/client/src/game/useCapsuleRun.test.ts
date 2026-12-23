@@ -4,7 +4,7 @@ import { FIRST_STEP } from "./capsuleSteps";
 import type { CapsuleSteps } from "./capsuleSteps";
 import { noteGesture } from "./gestures";
 import { readTokens } from "./tokenSheet.fixture";
-import { cueMs, revealCue, showMs, useCapsuleRun, waitMs } from "./useCapsuleRun";
+import { cueMs, showMs, useCapsuleRun, waitMs } from "./useCapsuleRun";
 import { forgetHooks, renderHeld } from "../ui/heldHooks.fixture";
 
 vi.mock("react", async (original) => ({
@@ -104,14 +104,6 @@ describe("combien de temps chaque moment tient", () => {
     const lasts = [showMs(ESSENCES), ...RARITIES.map((one) => showMs(revealFor(one, "new")))];
     expect(lasts).toEqual([...lasts].sort((a, b) => a - b));
     expect(new Set(lasts).size).toBe(lasts.length);
-  });
-
-  it("le son dit la même chose que l'écran (G-22)", () => {
-    expect(revealCue(ESSENCES)).toBe("harvest");
-    expect(revealCue(MYTHIC)).toBe("win");
-    expect(revealCue(revealFor("rare", "formed"))).toBe("win");
-    expect(revealCue(revealFor("rare", "star"))).toBe("reward");
-    expect(revealCue(revealFor("rare", "amber"))).toBe("reward");
   });
 
   it("le son du Mythique attend que le plancton soit réuni ; les autres, l’ouverture", () => {

@@ -1,6 +1,7 @@
 import type { HeroRarity } from "@o27/data";
 import type { Plankton } from "../cell/plankton";
 import type { Reveal } from "./heroReveal";
+import { isUnlocked } from "./revealKind";
 
 export type PartyLevel = "again" | HeroRarity;
 
@@ -174,11 +175,6 @@ export const PARTIES: Readonly<Record<PartyLevel, Party>> = {
     giant: true,
   },
 };
-
-export function isUnlocked(reveal: Reveal): boolean {
-  if (reveal.kind === "new") return true;
-  return reveal.kind === "formed" && reveal.stars === 0 && reveal.amber === 0;
-}
 
 export function partyLevel(reveal: Reveal, rarity: HeroRarity): PartyLevel | null {
   if (reveal.kind === "cells") return null;

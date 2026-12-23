@@ -2,22 +2,17 @@ import { useEffect, useReducer, useState, useSyncExternalStore } from "react";
 import { FIRST_STEP, capsuleStep } from "./capsuleSteps";
 import type { CapsuleAction, CapsuleSteps } from "./capsuleSteps";
 import { noteGesture } from "./gestures";
-import { PARTIES, isUnlocked, partyLevel } from "./hatchParty";
+import { PARTIES, partyLevel } from "./hatchParty";
 import type { Reveal } from "./heroReveal";
 import { rarityOf } from "./heroView";
 import { onReducedMotionChange, reducedMotion } from "./motion";
 import { askCue } from "./soundAsk";
-import type { Cue } from "./soundCues";
+import { revealCue } from "./soundCues";
 import { tokenMs } from "./tokens";
 
 export function showMs(reveal: Reveal): number {
   const level = partyLevel(reveal, rarityOf(reveal.hero));
   return tokenMs(level === null ? "--dur-chest" : PARTIES[level].duration);
-}
-
-export function revealCue(reveal: Reveal): Cue {
-  if (reveal.kind === "cells") return "harvest";
-  return isUnlocked(reveal) ? "win" : "reward";
 }
 
 export function cueMs(reveal: Reveal): number {

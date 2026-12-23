@@ -1,7 +1,7 @@
 import { heroGainFact } from "../game/heroFacts";
-import { isUnlocked } from "../game/hatchParty";
 import type { Reveal } from "../game/heroReveal";
 import { heroName, rarityOf } from "../game/heroView";
+import { isUnlocked } from "../game/revealKind";
 import { revealWord } from "../game/revealWords";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
