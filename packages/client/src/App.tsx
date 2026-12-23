@@ -8,11 +8,8 @@ import {
   leviathanThreat,
   playerAnoxia,
   nextOpening,
-  rivalName as nameOfRival,
   describeCreature,
   netRate,
-  fightingSortie,
-  strikeOrder,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
@@ -29,14 +26,7 @@ import type { Account } from "./game/api";
 import type { Community } from "./game/community";
 import type { Installer } from "./game/visit";
 import type { GameStore } from "./game/store";
-import {
-  fillText,
-  formatDuration,
-  saveScience,
-  savedScience,
-  setScience,
-  translate,
-} from "./game/text";
+import { fillText, saveScience, savedScience, setScience, translate } from "./game/text";
 import type { Lang } from "./game/text";
 import { noteMove } from "./game/noteMove";
 import { ALARM_FLASH_MS, screenAlarm } from "./game/attack";
@@ -80,7 +70,7 @@ import { sheetOffer } from "./game/sheetOffer";
 import { SheetOffer } from "./ui/SheetOffer";
 import { AdvancedSheet, ordinaryPathDone } from "./ui/AdvancedSheet";
 import { LexiconSheet } from "./ui/LexiconSheet";
-import { RaidBubble } from "./ui/RaidBubble";
+import { LazyStrikes } from "./ui/LazyStrikes";
 import { FeedsPanel, IncomingAttacks, useFeeds } from "./ui/FeedsPanel";
 import { ChatPanel } from "./ui/ChatPanel";
 import { PoliticsPanel } from "./ui/PoliticsPanel";
@@ -240,9 +230,6 @@ export function App({
   const counters: ResourceId[] = ["sugar"];
   if (show("bricksCounter")) counters.push("bricks");
   if (show("hunt")) counters.push("proteins");
-  const hunt = fightingSortie(state, "hunt");
-  /** Le groupe est face à la proie : le joueur peut la toucher. */
-  const strikeLeft = hunt === null ? null : hunt.resolveAt - state.now;
   const quests = show("dailyQuests") ? state.quests : null;
   const chestsReady = (quests?.items ?? []).filter(
     (quest) => !quest.claimed && quest.progress >= quest.target,
@@ -313,10 +300,6 @@ export function App({
     choosing,
     tutorial: running !== null,
   });
-  const raid = fightingSortie(state, "raid");
-  /** Le groupe se bat chez un rival : le joueur peut l'aider. */
-  const raidStrikeLeft = raid === null ? null : raid.resolveAt - state.now;
-  const rivalName = (id: string): string => nameOfRival(state, id);
   // Ce qui pèse sur la cellule en ce moment : une zone anoxique, un Léviathan à portée.
   const anoxia = show("zoneEvents") ? playerAnoxia(state) : null;
   const threat = show("zoneEvents") ? leviathanThreat(state) : null;
@@ -674,44 +657,7 @@ export function App({
             />
           )}
         </div>
-        {hunt !== null && strikeLeft !== null && (
-          <button
-            type="button"
-            className="strike"
-            data-testid="strike"
-            onClick={() => {
-              store.send(strikeOrder(state, hunt));
-            }}
-          >
-            <strong>{t("action.strike")}</strong>
-            <span>
-              {t("hunt.strikeHint")} · {formatDuration(strikeLeft, lang)}
-            </span>
-          </button>
-        )}
-
-        {raidStrikeLeft !== null && (
-          <>
-            <div className="strike is-hint" role="status" data-testid="strike-raid">
-              <strong>{t("action.strikeRaid")}</strong>
-              <span>
-                {t("raid.strikeHint")} {raid === null ? "" : rivalName(raid.rival)} ·{" "}
-                {formatDuration(raidStrikeLeft, lang)}
-              </span>
-            </div>
-            {raid !== null && (
-              <RaidBubble
-                key={raid.arrivesAt}
-                fightStart={raid.arrivesAt}
-                elapsedMs={state.now - raid.arrivesAt}
-                label={t("label.bubble")}
-                onCatch={() => {
-                  store.send(strikeOrder(state, raid));
-                }}
-              />
-            )}
-          </>
-        )}
+        <LazyStrikes state={state} lang={lang} onOrder={store.send} />
 
         {selected !== null && (
           <OrganelleSheet
