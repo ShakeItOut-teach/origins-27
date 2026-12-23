@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { LineIcon } from "./LineIcon";
+import { RankTag } from "./RankTag";
 
 interface Props {
   readonly open: boolean;
@@ -25,9 +26,7 @@ export function TroopFold(props: Props) {
       {props.children}
       <span className="troop-fold-ranks">
         {props.ranks.map((rank) => (
-          <span key={rank} className={`troop-rank is-rank-${String(rank)}`}>
-            {rank}
-          </span>
+          <RankTag key={rank} rank={rank} />
         ))}
       </span>
       <LineIcon name="next" size={20} className="troop-fold-mark" />

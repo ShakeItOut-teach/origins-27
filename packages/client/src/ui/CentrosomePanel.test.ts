@@ -109,7 +109,7 @@ describe("à l'ouverture : son armée d'abord", () => {
     const fold = /<button[^>]*data-testid="old-fold"[^]*?<\/button>/.exec(html)?.[0] ?? "";
     expect(fold).toContain('aria-expanded="false"');
     expect(fold).toContain('aria-label="Vos anciennes cellules filles\u00A0: 300"');
-    expect(fold).toMatch(/is-rank-1">1</);
+    expect(fold).toContain('data-testid="troop-rank">1<');
     expect(html).not.toContain('data-testid="troop-pick-hunter"');
   });
 
@@ -222,7 +222,11 @@ describe("les niveaux fermés, rangés sous un cadenas (F-03, G-13, G-22)", () =
     const fold = /<button[^>]*data-testid="closed-fold"[^]*?<\/button>/.exec(html)?.[0] ?? "";
     expect(fold).toContain('aria-expanded="false"');
     expect(fold).toContain('data-glyph="screen-lock"');
-    expect([...fold.matchAll(/is-rank-(\d)"/g)].map((m) => m[1])).toEqual(["3", "4", "5"]);
+    expect([...fold.matchAll(/data-testid="troop-rank">(\d)</g)].map((m) => m[1])).toEqual([
+      "3",
+      "4",
+      "5",
+    ]);
     expect(html).not.toContain("troop-closed-3");
   });
 
@@ -340,9 +344,12 @@ describe("la file des naissances (ADR 0096)", () => {
   });
 
   it("la file se lit juste sous les cases, avant les anciennes et les niveaux fermés", () => {
-    const html = panel(ordered(player(true), [hunters(3)]));
-    expect(html.indexOf('data-testid="training"')).toBeGreaterThan(html.indexOf("troop-tiles"));
-    expect(html.indexOf('data-testid="training"')).toBeLessThan(html.indexOf("troop-folds"));
+    const html = panel(ordered(withTroops(player(true), { toxic: 1 }), [hunters(3)]));
+    const at = ["troop-tiles", "training", "old-fold", "closed-fold"].map((id) =>
+      html.indexOf(`data-testid="${id}"`),
+    );
+    expect(at).not.toContain(-1);
+    expect(at).toEqual([...at].sort((one, other) => one - other));
   });
 
   it("une naissance en cours n'éteint pas « Naître »", () => {
@@ -398,7 +405,7 @@ describe("ce qu'un lot ajoute à l'entretien, dans la barre (ADR 0103)", () => {
   it("un lot que la production ne nourrirait plus : la barre dit que la famine en tuera", () => {
     const html = bar(player(true), "hunter", typed("100"));
     expect(html).toContain(
-      '<p class="troop-bar-outruns" data-testid="troop-outruns">La production ne suivra plus\u00A0: sans récolte, la famine en tuera.</p>',
+      'data-testid="troop-outruns">La production ne suivra plus\u00A0: sans récolte, la famine en tuera.</p>',
     );
   });
 });

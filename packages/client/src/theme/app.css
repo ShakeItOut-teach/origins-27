@@ -701,7 +701,6 @@ p {
   flex: none;
 }
 
-.troops,
 .party {
   display: grid;
   gap: var(--space-2);

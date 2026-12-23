@@ -1,5 +1,7 @@
 .troops {
+  display: grid;
   grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
 }
 
 .stat-glyph {
@@ -165,10 +167,6 @@
 .troop-fold-ranks {
   display: flex;
   gap: var(--space-1);
-}
-
-.troop-fold .troop-rank {
-  position: static;
 }
 
 .troop-fold-mark {

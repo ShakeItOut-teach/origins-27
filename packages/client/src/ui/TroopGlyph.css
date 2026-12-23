@@ -23,9 +23,6 @@
 }
 
 .troop-rank {
-  position: absolute;
-  right: -6px;
-  bottom: -5px;
   padding: 0 var(--space-1);
   font-family: var(--font-number);
   font-size: var(--font-size-tag);
@@ -34,6 +31,12 @@
   color: var(--on-light);
   border: var(--line);
   border-radius: var(--radius);
+}
+
+.troop-glyph .troop-rank {
+  position: absolute;
+  right: -6px;
+  bottom: -5px;
 }
 
 .troop-glyph.is-32 .troop-rank {
