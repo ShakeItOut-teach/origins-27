@@ -11,7 +11,6 @@ const ring = (x: number, y: number, rx: number, ry = rx): string =>
   `M${String(x - rx)} ${String(y)}a${String(rx)} ${String(ry)} 0 1 0 ${String(2 * rx)} 0a${String(rx)} ${String(ry)} 0 1 0 ${String(-2 * rx)} 0`;
 
 const PATHS = {
-  // Les cinq onglets.
   cell: [
     ring(12, 12, 9, 7.5),
     ring(12.5, 11.5, 3),
@@ -22,6 +21,29 @@ const PATHS = {
   map: [
     "M3 7c3 0 3-2 6-2s3 2 6 2 3-2 6-2M3 12c3 0 3-2 6-2s3 2 6 2 3-2 6-2M3 17c3 0 3-2 6-2s3 2 6 2 3-2 6-2",
   ],
+  evolve: [
+    "M7 3c0 5 10 4.5 10 9s-10 4-10 9M17 3c0 5-10 4.5-10 9s10 4 10 9",
+    "M8.3 6h7.4M8.3 18h7.4M10 9.3h4M10 14.7h4",
+  ],
+  season: [
+    "M8 4h8v5.5a4 4 0 0 1-8 0zM8 5.5H4.5c0 3 1.3 4.8 3.8 5M16 5.5h3.5c0 3-1.3 4.8-3.8 5",
+    "M12 13.5V17M8.5 20h7M10 17h4v3h-4z",
+  ],
+  news: ["M5 4h11v16H7a2 2 0 0 1-2-2zM16 9h3v9a2 2 0 0 1-2 2", "M8 8h5M8 12h5M8 16h5"],
+  techs: [
+    "M9 3.5h6M10 3.5v6L5 18.4a1.4 1.4 0 0 0 1.2 2.1h11.6a1.4 1.4 0 0 0 1.2-2.1L14 9.5v-6",
+    "M7.4 15h9.2",
+  ],
+  shop: [
+    "M4 9.5L5.5 4h13L20 9.5a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0",
+    "M5.5 12v8h13v-8M10 20v-5h4v5",
+  ],
+  politics: [
+    "M12 4v16M8 20h8M5 7h14",
+    "M5 7l-2.5 6a2.5 2.5 0 0 0 5 0zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0z",
+  ],
+  chat: ["M4 5h16v11h-8.5l-4 4v-4H4z"],
+  more: [ring(6, 12, 1.6), ring(12, 12, 1.6), ring(18, 12, 1.6)],
   heroes: [
     "M12 10.5a1.5 1.5 0 0 1 1.5 1.5 3 3 0 0 1-3 3 4.5 4.5 0 0 1-4.5-4.5 6 6 0 0 1 6-6 7.5 7.5 0 0 1 7.5 7.5 9 9 0 0 1-9 9",
     "M16.3 7.3l1.4-1.5M18.2 15.2l1.9.9",
@@ -30,7 +52,6 @@ const PATHS = {
     "M4 5.5C6.5 4 9.5 4 12 5.8 14.5 4 17.5 4 20 5.5V19c-2.5-1.4-5.5-1.4-8 .4-2.5-1.8-5.5-1.8-8-.4z",
     "M12 5.8v13.6",
   ],
-  more: [ring(6, 12, 1.6), ring(12, 12, 1.6), ring(18, 12, 1.6)],
   // Les boutons de l'en-tête et les repères.
   account: [ring(12, 8.5, 3.5), "M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"],
   help: [ring(12, 12, 9), "M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7v.5M12 17h.01"],
@@ -148,9 +169,6 @@ const PATHS = {
     "M7.8 14.4l2.4-1.8M13.8 9.4l2.4-1.8",
   ],
   energy: ["M13 3L6 13h5l-1 8 7-10h-5z"],
-  // L'onglet Héros (ADR 0139). Le coffre, l'ambre et dévorer sont les tracés de la maquette
-  // validée par le propriétaire ; mener l'attaque et garder la cellule prennent `attack` et
-  // `defense`, fermer et revenir `close` et `previous`.
   chest: [
     "M4 10.5h16v8.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 10.5V8.5a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2M4 14h16M10.4 12.3h3.2v3.6h-3.2z",
   ],

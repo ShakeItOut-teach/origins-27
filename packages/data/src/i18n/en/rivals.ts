@@ -47,7 +47,7 @@ export const enRivals = {
   "state.leviathanNear": "A Leviathan has your cell within reach",
 
   "label.reports": "Reports",
-  "reports.all": "All",
+  "reports.all": "All reports",
   "reports.fights": "Fights",
   "reports.harvests": "Harvests",
   "reports.harvestsShow": "Show the harvests",

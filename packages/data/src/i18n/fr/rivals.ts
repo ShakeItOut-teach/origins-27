@@ -47,7 +47,7 @@ export const frRivals = {
   "state.leviathanNear": "Un Léviathan tient votre cellule à sa portée",
 
   "label.reports": "Rapports",
-  "reports.all": "Tous",
+  "reports.all": "Tous les rapports",
   "reports.fights": "Combats",
   "reports.harvests": "Récoltes",
   "reports.harvestsShow": "Voir les récoltes",

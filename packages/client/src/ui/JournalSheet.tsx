@@ -11,11 +11,13 @@ import { harvestGroupHead, reportAgo } from "../game/reportFacts";
 import type { JournalEntry, JournalTab } from "../game/journal";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { EdgeTabs } from "./EdgeTabs";
 import { FactView } from "./FactView";
 import { useLegend } from "../game/useLegend";
 import { IconLegend, LegendButton } from "./IconLegend";
 import { JournalRow, ReportGains } from "./JournalRow";
 import { BattleSheet } from "./LazyBattleSheet";
+import { JOURNAL_ICONS } from "../game/pageIcons";
 import { SheetFrame } from "./SheetFrame";
 import type { StoryActions } from "./StoryNext";
 import "./Journal.css";
@@ -71,65 +73,59 @@ export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) 
       closeLabel={t("action.close")}
       onClose={onClose}
     >
-      <div className="story-tabs">
-        <div className="rank-tabs" role="tablist">
-          {TABS.map((id) => (
+      <EdgeTabs
+        lang={lang}
+        label={t("label.reports")}
+        tabs={TABS.map((id) => ({
+          id,
+          icon: JOURNAL_ICONS[id],
+          name: t(`reports.${id}`),
+          testId: `journal-tab-${id}`,
+        }))}
+        current={tab}
+        onPick={setTab}
+        aside={entries.length > 0 && <LegendButton legend={legend} label={t("legend.open")} />}
+      >
+        <IconLegend legend={legend} label={t("legend.title")} entries={legendEntries} />
+        {foe !== null && (
+          <div className="story-foe-bar" data-testid="journal-foe-bar">
+            <strong>{rivalName(state, foe) || t("reports.someone")}</strong>
             <button
-              key={id}
               type="button"
-              role="tab"
-              aria-selected={tab === id}
-              className={`rank-tab${tab === id ? " is-on" : ""}`}
-              data-testid={`journal-tab-${id}`}
+              className="link-button"
+              data-testid="journal-foe-all"
               onClick={() => {
-                setTab(id);
+                setFoe(null);
               }}
             >
-              {t(`reports.${id}`)}
+              {t("reports.foeAll")}
             </button>
-          ))}
-        </div>
-        {entries.length > 0 && <LegendButton legend={legend} label={t("legend.open")} />}
-      </div>
-      <IconLegend legend={legend} label={t("legend.title")} entries={legendEntries} />
-      {foe !== null && (
-        <div className="story-foe-bar" data-testid="journal-foe-bar">
-          <strong>{rivalName(state, foe) || t("reports.someone")}</strong>
-          <button
-            type="button"
-            className="link-button"
-            data-testid="journal-foe-all"
-            onClick={() => {
-              setFoe(null);
-            }}
-          >
-            {t("reports.foeAll")}
-          </button>
-        </div>
-      )}
-      {entries.length === 0 && (
-        <p className="story-none" data-testid="journal-none">
-          {t("reports.none")}
-        </p>
-      )}
-      <ol className="story-list" data-testid="journal-list">
-        {entries.map((entry, index) => {
-          const first = entry.kind === "one" ? entry.report : entry.reports[0];
-          const key = `${String(first?.at)}-${first?.kind ?? ""}-${String(index)}`;
-          return entry.kind === "one" ? (
-            <JournalRow key={key} report={entry.report} fresh={entry.report.at > seen} {...row} />
-          ) : (
-            <HarvestGroup
-              key={key}
-              state={state}
-              lang={lang}
-              group={entry}
-              seen={seen}
-              onRead={setOpen}
-            />
-          );
-        })}
-      </ol>
+          </div>
+        )}
+        {entries.length === 0 && (
+          <p className="story-none" data-testid="journal-none">
+            {t("reports.none")}
+          </p>
+        )}
+        <ol className="story-list" data-testid="journal-list">
+          {entries.map((entry, index) => {
+            const first = entry.kind === "one" ? entry.report : entry.reports[0];
+            const key = `${String(first?.at)}-${first?.kind ?? ""}-${String(index)}`;
+            return entry.kind === "one" ? (
+              <JournalRow key={key} report={entry.report} fresh={entry.report.at > seen} {...row} />
+            ) : (
+              <HarvestGroup
+                key={key}
+                state={state}
+                lang={lang}
+                group={entry}
+                seen={seen}
+                onRead={setOpen}
+              />
+            );
+          })}
+        </ol>
+      </EdgeTabs>
       {open !== null && (
         <BattleSheet
           state={state}

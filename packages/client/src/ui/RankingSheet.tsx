@@ -5,7 +5,9 @@ import type { RankingId, TextKey } from "@o27/data";
 import { useState } from "react";
 import { formatAmount, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { EdgeTabs } from "./EdgeTabs";
 import { ResourceIcon } from "./icons";
+import { RANKING_ICONS } from "../game/pageIcons";
 import { SheetFrame } from "./SheetFrame";
 import { RelationMark } from "./RelationMark";
 import "./RankingSheet.css";
@@ -55,57 +57,54 @@ export function RankingSheet({ state, lang, onClose }: Props) {
         </span>
       </div>
 
-      <div className="rank-tabs" role="tablist">
-        {RANKING_IDS.map((id) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={id === category}
-            className={`rank-tab${id === category ? " is-on" : ""}`}
-            data-testid={`ranking-${id}`}
-            onClick={() => {
-              setCategory(id);
-            }}
-          >
-            {t(`ranking.${id}`)}
-          </button>
-        ))}
-      </div>
-      <p className="sheet-role">{t(`ranking.${category}.text`)}</p>
-
-      <ol className="rank-list" data-testid="ranking-list">
-        {shown.map((row, index) => (
-          <li
-            key={row.rank}
-            className={`rank-row${row.me ? " is-me" : ""}${index > 0 && row.rank - (shown[index - 1]?.rank ?? 0) > 1 ? " has-gap" : ""}`}
-            data-testid={row.me ? "ranking-me" : undefined}
-            data-rank={row.rank}
-          >
-            <span className="rank-place">{row.rank}</span>
-            <span className="rank-name">
-              <RelationMark relation={bannerRelation(state, row.banner)} lang={lang} />
-              {row.me ? t("label.you") : row.name}
-              {row.human && !row.me && (
-                <span className="human-tag" data-testid="human-tag">
-                  {t("label.human")}
-                </span>
-              )}
-            </span>
-            <span className="rank-score">{number(row.score)}</span>
-          </li>
-        ))}
-      </ol>
-      <p className="sheet-role" data-testid="ranking-mine">
-        {t("label.rank").replace("{n}", String(mine.rank)).replace("{total}", String(rows.length))}
-      </p>
-      {state.crowd !== undefined && (
-        <p className="sheet-role" data-testid="ranking-humans">
-          {humanCount(state) > 1
-            ? t("ranking.humans").replace("{n}", String(humanCount(state)))
-            : t("ranking.humansAlone")}
+      <EdgeTabs
+        lang={lang}
+        label={t("label.ranking")}
+        tabs={RANKING_IDS.map((id) => ({
+          id,
+          icon: RANKING_ICONS[id],
+          name: t(`ranking.${id}`),
+          testId: `ranking-${id}`,
+        }))}
+        current={category}
+        onPick={setCategory}
+      >
+        <p className="sheet-role">{t(`ranking.${category}.text`)}</p>
+        <ol className="rank-list" data-testid="ranking-list">
+          {shown.map((row, index) => (
+            <li
+              key={row.rank}
+              className={`rank-row${row.me ? " is-me" : ""}${index > 0 && row.rank - (shown[index - 1]?.rank ?? 0) > 1 ? " has-gap" : ""}`}
+              data-testid={row.me ? "ranking-me" : undefined}
+              data-rank={row.rank}
+            >
+              <span className="rank-place">{row.rank}</span>
+              <span className="rank-name">
+                <RelationMark relation={bannerRelation(state, row.banner)} lang={lang} />
+                {row.me ? t("label.you") : row.name}
+                {row.human && !row.me && (
+                  <span className="human-tag" data-testid="human-tag">
+                    {t("label.human")}
+                  </span>
+                )}
+              </span>
+              <span className="rank-score">{number(row.score)}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="sheet-role" data-testid="ranking-mine">
+          {t("label.rank")
+            .replace("{n}", String(mine.rank))
+            .replace("{total}", String(rows.length))}
         </p>
-      )}
+        {state.crowd !== undefined && (
+          <p className="sheet-role" data-testid="ranking-humans">
+            {humanCount(state) > 1
+              ? t("ranking.humans").replace("{n}", String(humanCount(state)))
+              : t("ranking.humansAlone")}
+          </p>
+        )}
+      </EdgeTabs>
     </SheetFrame>
   );
 }

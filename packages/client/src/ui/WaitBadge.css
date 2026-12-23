@@ -51,10 +51,28 @@
   background: var(--gold);
 }
 
+.wait-badge.on-page,
+.wait-badge.on-slot {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.wait-dot.on-page,
+.wait-dot.on-slot {
+  top: 4px;
+  right: 4px;
+}
+
+.wait-badge.on-slot,
+.wait-dot.on-slot {
+  z-index: var(--layer-slide-mark);
+}
+
 /* Sur un écran large, la barre est une colonne : la pastille se range au bout de la ligne. */
 @media (min-width: 1100px) {
   .wait-badge.on-tab,
-  .wait-dot {
+  .wait-dot.on-tab {
     position: static;
     margin-left: auto;
   }
