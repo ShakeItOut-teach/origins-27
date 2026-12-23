@@ -4,7 +4,7 @@ import { readBattle, writeBattle } from "./save-battle";
 import { isCount, isRecord } from "./save-guards";
 import { LATER_TROOPS } from "./save-parts";
 import { writeTroops } from "./save-paths";
-import { readRaidExtras, writeRaidExtras } from "./save-raid";
+import { readRaidExtras, withWholeInstants, writeRaidExtras } from "./save-raid";
 import { PLACE_ID } from "./save-reports";
 import { sortieTarget } from "./sorties";
 import type { Expedition, Hunt, Raid, Sortie } from "./types";
@@ -65,7 +65,9 @@ function readExpedition(value: Raw): Expedition {
   };
 }
 
-function readGroup(value: Raw, what: string) {
+function readGroup(group: Raw, what: string) {
+  const value = withWholeInstants(group);
+  if (!isRecord(value)) return invalid(what);
   const { outcome } = value;
   if (outcome !== null && !isRecord(outcome)) return invalid(what);
   return {

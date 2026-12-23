@@ -29,7 +29,7 @@ export function troopsLeft(state: PlayerState, party: Party): Record<TroopId, nu
 
 export function sortieTimes(now: number, durationMs: number) {
   const windowMs = BALANCE.hunt.strikeWindowSeconds * 1000;
-  const arrivesAt = now + (durationMs - windowMs) / 2;
+  const arrivesAt = now + Math.floor((durationMs - windowMs) / 2);
   return {
     startedAt: now,
     arrivesAt,

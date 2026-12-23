@@ -5,7 +5,7 @@
  * d'avant, sans héros ni bonus, se relit telle quelle.
  */
 import { heroOf, writeHero } from "./save-battle";
-import { isCount } from "./save-guards";
+import { isCount, isRecord } from "./save-guards";
 import type { Raid } from "./types";
 
 type RaidExtras = Pick<Raid, "versus" | "struck" | "hero" | "attackPercent">;
@@ -35,4 +35,14 @@ export function readRaidExtras(value: Readonly<Record<string, unknown>>): RaidEx
     ...heroOf(value.hero, bad),
     ...attackPercentOf(value.attackPercent, bad),
   };
+}
+
+function wholeInstant(value: unknown): unknown {
+  return typeof value === "number" && isCount(value * 2) ? Math.floor(value) : value;
+}
+
+export function withWholeInstants(sortie: unknown): unknown {
+  if (!isRecord(sortie)) return sortie;
+  const { arrivesAt, resolveAt } = sortie;
+  return { ...sortie, arrivesAt: wholeInstant(arrivesAt), resolveAt: wholeInstant(resolveAt) };
 }

@@ -10,6 +10,7 @@ import {
   defensePower,
   deserializeState,
   fightingSortie,
+  groupsOut,
   isAlly,
   isHeroAway,
   nearRivals,
@@ -193,6 +194,41 @@ describe("trois sorties à la fois, chacune librement choisie (ADR 0161)", () =>
     );
     expect(back.state.reports.filter((report) => report.kind === "raid")).toHaveLength(2);
     expect(back.state.sorties).toEqual([]);
+  });
+});
+
+describe("les instants d'une sortie", () => {
+  it("un trajet d'une durée impaire part à la milliseconde entière et se relit (B-20)", () => {
+    const { heroes, evolutions } = player();
+    const swift = player({
+      evolutions: { ...evolutions, current: 1 },
+      heroes: {
+        ...heroes,
+        owned: { "heros-ichtyosaure": { level: 1, stars: 0, absorbed: 0 } },
+        offense: "heros-ichtyosaure",
+      },
+    });
+    const odd = (orders: readonly Order[]): PlayerState => {
+      const sent = orders
+        .filter((order) => refusal(swift, order) === null)
+        .map((order) => ok(swift, order))
+        .find(
+          ({ sorties: [out] }) => out !== undefined && (out.returnsAt - out.startedAt) % 2 === 1,
+        );
+      if (sent === undefined) throw new Error("trajet impair attendu");
+      return sent;
+    };
+    const chases = oceanPredators(swift.worldSeed, NOW).map((predator): Order => ({
+      type: "huntPredator",
+      predator: predator.id,
+      party: PARTY,
+    }));
+    for (const sent of [odd(RIVALS.map((_id, index) => raid(index))), odd(chases)]) {
+      const [out] = groupsOut(sent);
+      expect(Number.isSafeInteger(out?.arrivesAt)).toBe(true);
+      expect(Number.isSafeInteger(out?.resolveAt)).toBe(true);
+      expect(deserializeState(serializeState(sent))).toEqual(sent);
+    }
   });
 });
 

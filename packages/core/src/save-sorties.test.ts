@@ -91,6 +91,26 @@ describe("la liste des sorties dans la sauvegarde (version 34)", () => {
     expect(deserializeState(written)).toEqual(state);
   });
 
+  it("une partie écrite avec une demi-milliseconde se relit et son groupe rentre (B-20)", () => {
+    type Raw = Record<string, unknown>;
+    const late = (group: unknown): unknown => {
+      if (group === null || group === undefined) return group;
+      const { arrivesAt, resolveAt } = group as Record<string, number>;
+      if (arrivesAt === undefined || resolveAt === undefined) return group;
+      return { ...group, arrivesAt: arrivesAt + 0.5, resolveAt: resolveAt + 0.5 };
+    };
+    for (const save of [SAVE_V33_TAMING, SAVE_V33_RAID, SAVE_V34]) {
+      const raw = JSON.parse(save) as Raw;
+      const halved = Array.isArray(raw.sorties)
+        ? { ...raw, sorties: raw.sorties.map(late) }
+        : { ...raw, hunt: late(raw.hunt), raid: late(raw.raid) };
+      expect(JSON.stringify(halved)).not.toBe(save);
+      const state = deserializeState(JSON.stringify(halved));
+      expect(state).toEqual(deserializeState(save));
+      expect(advance(state, state.now + 12 * HOUR).state.sorties).toEqual([]);
+    }
+  });
+
   it("une liste abîmée est refusée", () => {
     for (const text of [
       broken(() => null),
@@ -101,6 +121,7 @@ describe("la liste des sorties dans la sauvegarde (version 34)", () => {
       broken(([one, ...rest]) => [{ ...one, leader: "heros-dragon" }, ...rest]),
       broken(([one, ...rest]) => [{ ...one, taming: -1 }, ...rest]),
       broken(([one, ...rest]) => [{ ...one, returnsAt: "demain" }, ...rest]),
+      broken(([one, ...rest]) => [{ ...one, arrivesAt: 0.25 }, ...rest]),
       broken(([one, two, three]) => [one, { ...two, auto: false }, three]),
     ]) {
       expect(() => deserializeState(text)).toThrow(TypeError);
