@@ -16,6 +16,7 @@ interface Props {
   /** Prend le coffre d'une quête finie ; rend ce qu'elle a donné en ressources. */
   readonly onClaim: (index: number) => ChestLoot | null;
   readonly taken: ChestLoot | null;
+  readonly takes: number;
 }
 
 /** Objectif et avancement d'une quête, en unités lisibles. */
@@ -121,7 +122,7 @@ export function HeroTasks(props: Props) {
       </ul>
       <FactView fact={bonusChestFact(lang, finished, tasks.length)} className="hero-bonus-chest" />
       <div className="hero-taken" role="status">
-        {props.taken !== null && <Taken loot={props.taken} lang={lang} />}
+        {props.taken !== null && <Taken key={props.takes} loot={props.taken} lang={lang} />}
       </div>
       <h3 className="hero-caps hero-section">{t("label.challenge")}</h3>
       <ul>

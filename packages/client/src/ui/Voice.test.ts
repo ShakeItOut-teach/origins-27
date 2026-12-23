@@ -122,7 +122,13 @@ describe("aucune zone vocale ne naît avec son texte", () => {
     const taken = { sugar: 120 * MICRO, bricks: 0, proteins: 40 * MICRO, energy: 0, boosts: 0 };
     const view = (loot: typeof taken | null): string =>
       draw(
-        createElement(HeroTasks, { state: player, lang: "fr", onClaim: () => null, taken: loot }),
+        createElement(HeroTasks, {
+          state: player,
+          lang: "fr",
+          onClaim: () => null,
+          taken: loot,
+          takes: 1,
+        }),
       );
     expect(regions(view(null))).toEqual(["</"]);
     const after = view(taken);
