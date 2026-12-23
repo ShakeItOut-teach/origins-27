@@ -209,6 +209,13 @@ la cellule fille choisie.
 un pouce rond et blanc de 28 px (24 sur une ligne) dans une bande de 44 px au moins ; à côté, le même
 nombre se tape. Glisser vers le haut ou le bas fait défiler la page.
 
+**L'envoi d'un groupe** (`ui/SendSheet.tsx`, `ui/SendDock.tsx`, ADR 0174) : la même fiche pour une
+proie, un rival ou un renfort. En tête, l'image, le nom et une ligne de chiffres ; puis « Tout »,
+« 1/3 » et « Juste assez », celui du groupe montré au filet et au texte à l'accent sur le fond levé ;
+puis une ligne par cellule fille, éteinte à zéro, qui défile. En bas, fixe : le verdict, la jauge et
+le bouton principal, qui dit combien partent. Sur la jauge, la garde exacte est un repère blanc, la
+garde estimée une plage hachurée entre deux repères.
+
 Sur la coupe de l'océan (ADR 0143), un groupe en route montre au plus trois silhouettes, tête
 toujours à droite, sans cerne, sans rond dessous ni ombre : seules les sorties du joueur y sont
 dessinées, et le pointillé qui part de sa cellule dit le camp (corail à l'aller, or au retour). Une
@@ -507,6 +514,7 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
 | Silhouettes des cellules filles       | `packages/client/src/game/glyphsTroops*.ts`, montrées par `ui/TroopGlyph.tsx` (ADR 0107)                                                                 |
 | Signes du Centrosome                  | `packages/client/src/game/glyphsTroopStats.ts`, montrés par `ui/TroopFigure.tsx` (ADR 0131)                                                              |
 | Le rapport d'un combat                | `packages/client/src/ui/BattleSheet.tsx`, `ui/BattleFacing.tsx`, `ui/BattleWhy.tsx`, réglés par `game/battleReport.ts` et `game/battleWhy.ts` (ADR 0168) |
+| Fiches d’envoi d’un groupe            | `packages/client/src/ui/SendSheet.tsx`, `ui/SendDock.tsx`, `ui/PartyPicker.tsx`, réglées par `game/partyChoice.ts` (ADR 0174)                            |
 | Rapports en icônes, légende du « ? »  | `packages/client/src/game/facts.ts`, `ui/FactView.tsx`, `ui/IconLegend.tsx` (ADR 0146, G-60)                                                             |
 | Cellules filles en route sur la carte | `packages/client/src/ui/CutTrips.tsx`, réglées par `game/cutTrips.ts` (ADR 0143)                                                                         |
 | Outils de gravure                     | `scripts/identite/`                                                                                                                                      |

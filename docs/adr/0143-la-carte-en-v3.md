@@ -33,7 +33,8 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
    gravure, la pastille de l'étiquette, la légende repliable, le haut de la fiche.
 4. **La fiche d'une cible garde son contenu** (lieu, proie, prédateur, rival, gisement), coiffée de
    sa gravure et de qui elle est (`ui/TargetHead.tsx`, par le contexte `game/sheetLead.ts`).
-5. **La prévision** (`ui/TargetForecast.tsx`, `game/targetForecast.ts`) remplace les lignes
+5. **La prévision** (changée en partie par l'ADR 0174 : ses boutons, sa jauge et sa place)
+   (`ui/TargetForecast.tsx`, `game/targetForecast.ts`) remplace les lignes
    « Chance » des fiches de chasse et d'attaque : le verdict, deux barres (votre attaque, sa garde),
    « Juste assez » (le plus petit groupe qui gagne, choisi d'un toucher), « Il vous manque N
    d'attaque, soit +k … » avec « Ajouter ». Toutes les forces viennent de `core` (`huntForce`,
@@ -111,7 +112,7 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
 12. **Les événements de zone restent hors de la carte** (même réponse, « le 6 ok ») : rubrique
     Événements et alertes.
 
-13. **Des icônes à la place des mots** (règle du propriétaire du 20/12/2026 : « Pour les rapports
+13. **Des icônes à la place des mots** (l'ADR 0174 réécrit « Juste assez » en mots sur son bouton) (règle du propriétaire du 20/12/2026 : « Pour les rapports
     et en règle générale, on doit mettre des icônes à la place des mots. Un petit point
     d'interrogation pour que les gens comprennent ce que sont tous ces icônes (au cas où) et les
     chiffres et basta. Ça laisse de la place et c'est plus simple. Notre design est bien plus
