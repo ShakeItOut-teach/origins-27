@@ -92,6 +92,11 @@ lieu écrit deux fois. Son message, mot pour mot :
   ligne, avec son pour-cent ; les empreintes de `births.test.ts`, comparées sans elle, ne bougent pas.
   Une exception demeure : une bulle touchée par un groupe de force 1 à 3 contre un organisme ou un
   humain (+25 % arrondi à 0) perd sa ligne, et le conseil demande alors trop de cellules.
+- « Refaire » sur un prédateur le chasse toujours, même après un apprivoisement raté, que le rapport ne
+  distingue pas d'une chasse perdue. L'apprivoisement disparaît dans une autre branche de la même
+  version, décidé par le propriétaire le 23/12/2026 : « On supprime le fait d'apprivoiser la bête et
+  tout ce qui tourne autour, ça n'a plus de sens avec nos héros. Ce ne seront que des bêtes à
+  chasser. »
 - Les chasses et les frappes du Léviathan d'avant ce changement n'ont pas leur combat ; elles
   disparaissent du journal avec le temps.
 - Un rapport pèse un peu plus lourd dans la sauvegarde pour ces deux sortes, comme il le faisait déjà
