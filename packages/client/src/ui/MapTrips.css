@@ -40,7 +40,7 @@
   gap: var(--space-1);
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-pill);
-  background: var(--panel);
+  background: var(--cut-pill);
   color: var(--text);
   font: 500 var(--font-size-1) / 1 var(--font-number);
   white-space: nowrap;

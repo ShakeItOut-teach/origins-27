@@ -17,8 +17,26 @@
 }
 
 .cut-table-head .cut-legend {
+  position: absolute;
   top: 0;
   left: calc(var(--touch) + var(--space-3));
+  z-index: var(--layer-cut-tools);
+  max-width: min(300px, calc(100% - 2 * var(--space-2)));
+  border-radius: var(--radius);
+}
+
+.cut-table-head .cut-legend.is-open {
+  z-index: var(--layer-cut-open);
+  background: var(--panel);
+  box-shadow: var(--float);
+}
+
+.cut-table-head .cut-legend-panel {
+  position: static;
+  width: auto;
+  max-height: calc(100vh - 16rem);
+  padding-top: 0;
+  box-shadow: none;
 }
 
 .cut-table-marches {

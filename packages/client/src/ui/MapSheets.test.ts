@@ -39,6 +39,25 @@ describe("les feuilles de la carte", () => {
     expect(ruleOf(mapCss, ".map-line span")).toContain("font-family: var(--font-number)");
   });
 
+  it("le niveau d'un prédateur est une pilule au filet (G-06)", () => {
+    const pill = ruleOf(mapCss, ".map-level");
+    expect(pill).toContain("border: var(--line)");
+    expect(pill).toContain("background: var(--cut-pill)");
+  });
+
+  it("une étiquette de la carte est sur --cut-pill (G-27)", () => {
+    for (const label of [".map-label", ".map-mark-text", ".map-line"]) {
+      expect(ruleOf(mapCss, label), label).toContain("background: var(--cut-pill)");
+    }
+    expect(ruleOf(tripsCss, ".map-trip-time")).toContain("background: var(--cut-pill)");
+  });
+
+  it("un bouton de zoom éteint a le fond levé (G-12)", () => {
+    const off = ruleOf(mapCss, ".map-zoom .cut-round:disabled");
+    expect(off).toContain("background: var(--raised)");
+    expect(off).toContain("border-style: dashed");
+  });
+
   it("aucune règle ne change la taille d'une icône au trait, ni ne la cache", () => {
     expect(mapCss).not.toMatch(/\bsvg\b[^{]*\{/);
   });

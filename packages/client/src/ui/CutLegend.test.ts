@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { SHOW_ALL } from "../game/mapFilter";
 import { CutLegend } from "./CutLegend";
+import { ruleOf, sheet } from "./sheet.fixture";
 
 // Le « ? » rendu ouvert : on lit ce qu'il nomme.
 vi.mock("../game/useLegend", () => ({
@@ -58,8 +59,17 @@ describe("le « ? » de la carte", () => {
         new RegExp(`<button[^>]*data-testid="${id}"[^>]*><svg.*?</svg>${name}</button>`),
       );
       expect(html.split(name)).toHaveLength(2);
+      expect(html).toMatch(
+        new RegExp(`<button[^>]*class="button button-quiet cut-action"[^>]*data-testid="${id}"`),
+      );
     }
     expect(renderToStaticMarkup(views[0])).not.toContain('data-testid="cut-actions"');
+  });
+
+  it("leur feuille ne pose que la disposition, l'habit vient de la sorte de bouton (G-10)", () => {
+    const rule = ruleOf(sheet("./CutChrome.css"), ".cut-action");
+    expect(rule).toContain("display: flex");
+    expect(rule).not.toMatch(/background|border|font|color|min-height|padding/);
   });
 
   it("avant la chasse et l'océan, aucun des deux n'existe (F-03)", () => {

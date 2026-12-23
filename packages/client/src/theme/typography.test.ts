@@ -1,3 +1,4 @@
+import { ZONE_COUNT } from "@o27/core";
 import { describe, expect, it } from "vitest";
 
 /** Les feuilles et l'entrée du jeu telles qu'elles sont écrites (le client n'a pas les types de Node). */
@@ -19,6 +20,22 @@ const sheets = disk
   .map((path) => ({ path, text: read(path) }));
 
 describe("un texte qui se lit sur un téléphone (ADR 0098, charte § 4)", () => {
+  it("aucun dégradé hors de tokens.css (G-59)", () => {
+    const found = sheets.filter(({ text }) => text.includes("gradient(")).map(({ path }) => path);
+    expect(found.map((path) => path.replaceAll("\\", "/"))).toEqual(["theme/tokens.css"]);
+  });
+
+  it("la goutte a son eau à chaque zone, en marches nettes (G-29)", () => {
+    const tokens = read("theme/tokens.css");
+    for (let zone = 0; zone <= ZONE_COUNT; zone += 1) {
+      expect(tokens).toMatch(
+        new RegExp(
+          `--drop-water-${String(zone)}: radial-gradient\\([^;]+46% 74%,[^;]+--cut-water-${String(zone)}\\) 74% 100%`,
+        ),
+      );
+    }
+  });
+
   it("la plus petite taille de l'échelle est 12 px", () => {
     expect(read("theme/tokens.css")).toMatch(/--font-size-1:\s*12px;/);
   });

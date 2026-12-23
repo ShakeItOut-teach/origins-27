@@ -17,19 +17,7 @@
 }
 
 .cut-legend {
-  position: absolute;
-  top: var(--space-1);
-  left: var(--space-2);
-  z-index: var(--layer-cut-tools);
-  max-width: min(300px, calc(100% - 2 * var(--space-2)));
-  border-radius: var(--radius);
   color: var(--text);
-}
-
-.cut-legend.is-open {
-  z-index: var(--layer-cut-open);
-  background: var(--panel);
-  box-shadow: var(--float);
 }
 
 .cut-legend-button,
@@ -46,13 +34,21 @@
 .cut-legend-button {
   position: relative;
   border: 0;
-  background: var(--cut-pill);
+  background: var(--panel);
   color: var(--text);
 }
 
 .cut-legend-panel {
-  max-height: calc(100vh - 16rem);
+  position: absolute;
+  top: 0;
+  right: calc(100% + var(--space-2));
+  width: min(320px, 100vw - var(--touch) - 2 * var(--space-4));
+  max-height: calc(100dvh - var(--counters-room) - var(--tabs-room) - 2 * var(--space-3));
+  padding-top: var(--space-3);
   overflow-y: auto;
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--float);
 }
 
 .cut-legend ul {
@@ -112,17 +108,9 @@
 .cut-action {
   display: flex;
   align-items: center;
+  justify-content: start;
   gap: var(--space-2);
-  min-height: var(--touch);
-  padding: 0 var(--space-3) 0 var(--space-2);
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--raised);
-  color: var(--text);
-  font-family: var(--font-text);
-  font-size: var(--font-size-2);
-  text-align: start;
-  cursor: pointer;
+  min-width: 0;
 }
 
 .cut-action svg {
@@ -161,7 +149,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3) var(--space-3) calc(var(--touch) + var(--space-2));
+  padding: 0 var(--space-3) var(--space-3);
   color: var(--text-soft);
 }
 

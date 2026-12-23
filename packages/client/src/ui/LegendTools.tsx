@@ -14,7 +14,12 @@ export function LegendTools({ lang, onTable, onGoTo }: MapActions & { readonly l
   return (
     <div className="cut-actions" data-testid="cut-actions">
       {onTable !== null && (
-        <button type="button" className="cut-action" data-testid="map-to-table" onClick={onTable}>
+        <button
+          type="button"
+          className="button button-quiet cut-action"
+          data-testid="map-to-table"
+          onClick={onTable}
+        >
           <LineIcon name="table" />
           {translate(lang, "cut.toTable")}
         </button>

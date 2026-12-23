@@ -242,6 +242,41 @@
   --cut-water-3: #13252f;
   --cut-water-4: #1d1a14;
   --cut-pill: rgba(20, 26, 40, 0.9);
+  --drop-water-0: radial-gradient(
+    ellipse 50% 50%,
+    var(--cut-water-2) 46%,
+    var(--cut-water-1) 46% 74%,
+    var(--cut-water-0) 74% 100%,
+    var(--night) 100%
+  );
+  --drop-water-1: radial-gradient(
+    ellipse 50% 50%,
+    var(--cut-water-3) 46%,
+    var(--cut-water-2) 46% 74%,
+    var(--cut-water-1) 74% 100%,
+    var(--night) 100%
+  );
+  --drop-water-2: radial-gradient(
+    ellipse 50% 50%,
+    var(--cut-water-3) 46%,
+    var(--cut-water-3) 46% 74%,
+    var(--cut-water-2) 74% 100%,
+    var(--night) 100%
+  );
+  --drop-water-3: radial-gradient(
+    ellipse 50% 50%,
+    var(--cut-water-3) 46%,
+    var(--cut-water-3) 46% 74%,
+    var(--cut-water-3) 74% 100%,
+    var(--night) 100%
+  );
+  --drop-water-4: radial-gradient(
+    ellipse 50% 50%,
+    var(--cut-water-4) 46%,
+    var(--cut-water-4) 46% 74%,
+    var(--cut-water-4) 74% 100%,
+    var(--night) 100%
+  );
 
   /* Les couches. La plus haute : ce que le joueur doit voir quoi qu'il arrive, devant tout
      le reste. */

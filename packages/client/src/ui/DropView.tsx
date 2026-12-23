@@ -1,4 +1,3 @@
-import { ZONE_COUNT } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { useMemo, useRef } from "react";
 import type { CSSProperties } from "react";
@@ -8,17 +7,12 @@ import { dropMarks, dropScene, dropSpots } from "../game/dropScene";
 import { targetFacts, guestFacts } from "../game/spotFacts";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { waterToken } from "../game/tokens";
 import { useFrame } from "../game/useFrame";
 import { useSteady } from "../game/useSteady";
 import type { CutOpen } from "./CutSheets";
 import { MapHome } from "./MapHome";
 import { MapSpot } from "./MapSpot";
 import { MapTrips } from "./MapTrips";
-
-function lighter(zone: number, by: number): number {
-  return zone >= ZONE_COUNT ? zone : Math.min(ZONE_COUNT - 1, zone + by);
-}
 
 export function DropView(props: {
   readonly state: PlayerState;
@@ -43,9 +37,7 @@ export function DropView(props: {
   const tripTo = (id: string): CutTrip | undefined => trips.find((entry) => entry.target === id);
   const look = {
     "--cell": "1px",
-    "--cut-field": `var(${waterToken(state.zone)})`,
-    "--cut-middle": `var(${waterToken(lighter(state.zone, 1))})`,
-    "--cut-near": `var(${waterToken(lighter(state.zone, 2))})`,
+    "--drop-water": `var(--drop-water-${String(state.zone)})`,
   } as CSSProperties;
   return (
     <div className="map-drop" ref={clip} style={look} data-testid="map-drop-view">

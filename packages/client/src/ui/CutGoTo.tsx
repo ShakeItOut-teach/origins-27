@@ -33,7 +33,7 @@ export function CutGoTo(props: { readonly lang: Lang; readonly onGo: (spot: Ocea
     <>
       <button
         type="button"
-        className="cut-action"
+        className="button button-quiet cut-action"
         aria-expanded={open}
         data-testid="coords-go-open"
         onClick={() => {
