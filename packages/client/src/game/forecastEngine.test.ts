@@ -20,10 +20,10 @@ import type { HeroId, Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { cutTargets } from "./cutTargets";
 import type { CutTarget } from "./cutTargets";
+import { NOW, SEASON } from "./neighbours.fixture";
+import { sent } from "./sorties.fixture";
 import { fightOf, justEnough, rivalFight, shownGuard, verdictOf } from "./targetForecast";
 
-const SEASON = 1_800_000_000_000;
-const NOW = SEASON + 12 * DAY_MS;
 const TOP: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, experience: 0 };
 const GROWN: OwnedHero = { level: 12, stars: 2, experience: 0 };
 const SEEN = BALANCE.rivals.spy.reveal.everything;
@@ -74,11 +74,10 @@ function orderFor(target: CutTarget, party: Party): Order {
 }
 
 function fought(state: PlayerState, target: CutTarget, party: Party) {
-  const sent = applyOrder(state, orderFor(target, party), state.now);
-  if (!sent.ok) throw new Error(`${target.id} : ${sent.error}`);
-  const [out] = [...sortiesOf(sent.state, "hunt"), ...sortiesOf(sent.state, "raid")];
+  const gone = sent(state, orderFor(target, party));
+  const [out] = [...sortiesOf(gone, "hunt"), ...sortiesOf(gone, "raid")];
   if (out === undefined) throw new Error("une sortie attendue");
-  const { events } = advance(sent.state, out.resolveAt);
+  const { events } = advance(gone, out.resolveAt);
   const end = events.find(({ type }) => type === "huntResolved" || type === "raidResolved");
   if (end?.type !== "huntResolved" && end?.type !== "raidResolved")
     throw new Error("un combat attendu");
@@ -124,21 +123,19 @@ describe("« Juste assez » annoncé gagnant gagne au moteur, héros compris (AD
     const home = spying(led(helped, "heros-megalodon", TOP));
     const [first, ...others] = foesOf(home);
     if (first === undefined) throw new Error("une cible attendue");
-    const lead = applyOrder(home, orderFor(first, partyOf({ hunter: 1 })), NOW);
-    if (!lead.ok) throw new Error(lead.error);
+    const away = sent(home, orderFor(first, partyOf({ hunter: 1 })));
     let met = 0;
     for (const target of others.slice(0, 8)) {
-      const [near, away] = [fightOf(home, target), fightOf(lead.state, target)];
-      if (near === null || away === null) continue;
-      expect(shownGuard(away.guard)).toBeGreaterThan(shownGuard(near.guard) ?? 0);
-      const party = justEnough(away, lead.state.troops);
+      const [near, fight] = [fightOf(home, target), fightOf(away, target)];
+      if (near === null || fight === null) continue;
+      expect(shownGuard(fight.guard)).toBeGreaterThan(shownGuard(near.guard) ?? 0);
+      const party = justEnough(fight, away.troops);
       if (party === null) continue;
-      const sent = applyOrder(lead.state, orderFor(target, party), NOW);
-      if (!sent.ok) throw new Error(sent.error);
-      const out = [...sortiesOf(sent.state, "hunt"), ...sortiesOf(sent.state, "raid")].find(
+      const gone = sent(away, orderFor(target, party));
+      const out = [...sortiesOf(gone, "hunt"), ...sortiesOf(gone, "raid")].find(
         ({ leader }) => leader === undefined,
       );
-      expect(out?.power).toBe(shownGuard(away.guard));
+      expect(out?.power).toBe(shownGuard(fight.guard));
       met++;
     }
     expect(met).toBeGreaterThan(0);
@@ -174,13 +171,13 @@ describe("« Juste assez » annoncé gagnant gagne au moteur, héros compris (AD
     const party = justEnough(fight, state.troops);
     if (party === null) throw new Error("un groupe attendu");
     const order: Order = { type: "sendRaid", rival: rival.id, party };
-    const sent = applyOrder(state, order, NOW, { opponent: target });
-    if (!sent.ok) throw new Error(sent.error);
-    const raid = sortiesOf(sent.state, "raid")[0];
+    const launch = applyOrder(state, order, NOW, { opponent: target });
+    if (!launch.ok) throw new Error(launch.error);
+    const raid = sortiesOf(launch.state, "raid")[0];
     if (raid === undefined) throw new Error("une attaque attendue");
     const { battle } = resolveDuel({
       attack: "a",
-      attacker: sent.state,
+      attacker: launch.state,
       defender: target,
       helpers: [],
       resolveAt: raid.resolveAt,
