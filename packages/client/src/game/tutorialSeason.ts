@@ -1,14 +1,9 @@
-/**
- * « J'ai déjà joué » (QV-19, comme The Ants) : à une saison nouvelle, les tutos reviennent, mais
- * un joueur qui les a finis une saison d'avant peut les passer d'un coup. Leurs récompenses sont
- * gardées (ADR 0070) : quand le moteur accepte de donner l'une d'elles (il refuse celle d'un
- * chapitre pas encore ouvert), son « À savoir » s'ouvre et le hook la demande, puis la montre.
- * Rien ne touche à l’écran : `useTutorial.ts` les branche.
- */
 import { applyOrder } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { TutorialId } from "@o27/data";
+import { isCardless } from "./tutorial";
 import type { TutorialMemory } from "./tutorial";
+import { still } from "./tutorialRun";
 import type { Move, TutorialSession } from "./tutorialRun";
 
 const none: ReadonlySet<TutorialId> = new Set();
@@ -46,7 +41,7 @@ export function skipAll(session: TutorialSession, now: number): Move {
   const take = [...(memory.known ?? none)].filter(
     (id) => !memory.done.has(id) && !memory.skipped.has(id),
   );
-  if (take.length === 0) return { session, gestures: [], save: false };
+  if (take.length === 0) return still(session);
   return {
     session: {
       ...session,
@@ -58,6 +53,7 @@ export function skipAll(session: TutorialSession, now: number): Move {
       },
       running: null,
       since: now,
+      quietAt: now,
       know: null,
     },
     gestures: ["tutoSkipAll"],
@@ -90,25 +86,17 @@ export function paid(memory: TutorialMemory, ids: readonly TutorialId[]): Tutori
   return { ...memory, owed: new Set([...(memory.owed ?? none)].filter((id) => !ids.includes(id))) };
 }
 
-/**
- * À chaque rendu : la saison qui se joue, puis une récompense gardée que le moteur donnerait
- * maintenant. Son « À savoir » s'ouvre (ADR 0070, point 5) ; le hook la demande alors comme celle
- * d'un tuto qui vient de finir, et la montre. Une à la fois, quand aucun tuto ne tourne et
- * qu'aucun « À savoir » n'est ouvert. Seulement sur un écran libre : le jeu est prêt, la partie
- * affichée est bien celle du joueur (avant la réponse du serveur, la saison n'est pas la sienne).
- */
 export function seasonMove(
   session: TutorialSession,
   look: { readonly free: boolean; readonly state: PlayerState },
 ): Move {
-  const still: Move = { session, gestures: [], save: false };
-  if (!look.free) return still;
+  if (!look.free) return still(session);
   const turned = turnSeason(session.memory, look.state.seasonStart);
   const { ready, gone } = owedNow(turned, look.state);
   const idle = session.running === null && session.know === null;
-  const next = idle ? ready[0] : undefined;
+  const next = idle ? ready.find((id) => !isCardless(id)) : undefined;
   const memory = paid(turned, next === undefined ? gone : [...gone, next]);
-  if (memory === session.memory) return still;
+  if (memory === session.memory) return still(session);
   const know = next === undefined ? session.know : { id: next, shownAt: look.state.now };
   return { session: { ...session, memory, know }, gestures: [], save: true };
 }

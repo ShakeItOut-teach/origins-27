@@ -11,6 +11,7 @@ import {
   fr,
 } from ".";
 import type { OrderType } from ".";
+import { enScience, frScience } from "./i18n/science";
 
 /** Le palier où un ordre s'ouvre, d'après la table de déblocage. */
 function tierOf(order: OrderType): number {
@@ -73,6 +74,13 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
   it("sa fiche dit qu'il abrite aussi la recherche des niveaux des cellules filles (lot 3, C-15)", () => {
     expect(fr["organelle.reticulum.role"]).toMatch(/niveaux des cellules filles/);
     expect(en["organelle.reticulum.role"]).toMatch(/daughter cell level research/);
+  });
+
+  it("la fiche des Récepteurs tient en une phrase, dans les deux jeux de mots", () => {
+    const role = "organelle.receptor.role";
+    expect(fr[role]).toBe("Améliore la qualité des espionnages.");
+    expect(en[role]).toBe("Improves the quality of your spying.");
+    expect(role in frScience || role in enScience).toBe(false);
   });
 
   it("ce que chaque bâtiment abrite : cinq ordres, et jamais avant le palier du bâtiment", () => {

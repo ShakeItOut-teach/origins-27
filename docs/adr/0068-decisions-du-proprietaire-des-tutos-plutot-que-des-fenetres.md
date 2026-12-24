@@ -60,7 +60,8 @@ Le détail est notre proposition, celle de la page. Il pourra changer en constru
 
 - Les textes des 37 tutos et des questions fréquentes, et le nombre de tutos.
 - Le délai d'environ une minute de jeu entre deux tutos qui s'ouvrent d'eux-mêmes.
-- La carte « À savoir » s'efface au geste suivant ou sur « Compris ».
+- La carte « À savoir » s'efface au geste suivant ou sur « Compris ». Trois tutos n'en ont plus
+  depuis le 24/12/2026 (ADR 0176).
 - Les chapitres à venir ne montrent que leur date dans le « ? ». C'est la règle F-03 : ce qui
   n'est pas ouvert n'existe pas à l'écran.
 - La page de titre « Naître », le résumé au retour, les résultats de chasse et d'attaque, le

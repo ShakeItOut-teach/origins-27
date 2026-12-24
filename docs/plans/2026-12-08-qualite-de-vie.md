@@ -268,7 +268,8 @@ n'est ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un compo
   saison nouvelle, les tutos finis reviennent ; pendant l'un d'eux, « J'ai déjà joué » s'affiche
   à côté de « Passer » et les passe tous d'un coup. Leurs récompenses sont gardées (exception
   écrite dans l'ADR 0082) : dès que le moteur accepte d'en donner une (son chapitre est ouvert),
-  son « À savoir » s'ouvre avec la ligne « Récompense », une à la fois. Un tuto refusé (« Passer »)
+  son « À savoir » s'ouvre avec la ligne « Récompense », une à la fois. Depuis le 24/12/2026, trois tutos n'ont
+  plus cette carte : leur récompense s'envole vers les compteurs (ADR 0176). Un tuto refusé (« Passer »)
   reste passé. Rien ne bouge avant que la partie du serveur soit arrivée.
 
 ## Lot 6 — Les notifications

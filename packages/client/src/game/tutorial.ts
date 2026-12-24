@@ -4,6 +4,7 @@
  * fonctions pures, testées.
  */
 import {
+  CARDLESS_TUTORIALS,
   ORGANELLE_IDS,
   RESOURCE_IDS,
   TUTORIALS,
@@ -27,6 +28,7 @@ import type {
 export const TUTORIALS_KEY = "o27.tutos.v1";
 /** Le temps de jeu entre la fin d'un tuto et le début du suivant, sauf pour un chapitre neuf. */
 export const TUTORIAL_GAP_MS = 60_000;
+export const TUTORIAL_BREATH_MS = 1_000;
 /** Le chapitre de l'arrivée : ses tutos s'enchaînent, sans attente entre eux (ADR 0147). */
 export const ARRIVAL_CHAPTER = 0;
 
@@ -40,7 +42,6 @@ export interface TutorialMemory {
   readonly season?: number;
   /** Finis une saison d'avant et pas encore refaits : « J'ai déjà joué » les passe d'un coup. */
   readonly known?: ReadonlySet<TutorialId>;
-  /** Passés par « J'ai déjà joué » : leur récompense attend que leur chapitre s'ouvre. */
   readonly owed?: ReadonlySet<TutorialId>;
 }
 
@@ -82,9 +83,13 @@ function readSaved(storage: Shelf): unknown {
 export function readTutorialMemory(storage: Shelf, tier: number): TutorialMemory {
   const saved = readSaved(storage);
   if (isRecord(saved)) {
-    const memory = { done: idsOf(saved.done), skipped: idsOf(saved.skipped) };
+    const memory = {
+      done: idsOf(saved.done),
+      skipped: idsOf(saved.skipped),
+      ...("owed" in saved ? { owed: idsOf(saved.owed) } : {}),
+    };
     if (typeof saved.season !== "number") return memory;
-    return { ...memory, season: saved.season, known: idsOf(saved.known), owed: idsOf(saved.owed) };
+    return { ...memory, season: saved.season, known: idsOf(saved.known) };
   }
   const passed = TUTORIALS.filter((tutorial) => tutorialChapter(tutorial) < tier);
   return { done: new Set(passed.map((tutorial) => tutorial.id)), skipped: new Set() };
@@ -103,8 +108,8 @@ export function saveTutorialMemory(storage: Shelf, memory: TutorialMemory): bool
           : {
               season: memory.season,
               known: [...(memory.known ?? [])].sort(),
-              owed: [...(memory.owed ?? [])].sort(),
             }),
+        ...(memory.owed === undefined ? {} : { owed: [...memory.owed].sort() }),
       }),
     );
     return true;
@@ -112,6 +117,11 @@ export function saveTutorialMemory(storage: Shelf, memory: TutorialMemory): bool
     return false;
   }
 }
+
+export const breathed = (quietAt: number | undefined, now: number): boolean =>
+  quietAt === undefined || now < quietAt || now - quietAt >= TUTORIAL_BREATH_MS;
+
+export const isCardless = (id: TutorialId): boolean => CARDLESS_TUTORIALS.includes(id);
 
 /** Un tuto de la table. */
 export function tutorialOf(id: TutorialId): Tutorial {
@@ -262,7 +272,8 @@ export function rememberTutorial(
   } else if (!done.has(running.id)) {
     skipped.add(running.id);
   }
-  return { ...memory, done, skipped };
+  if (outcome === "skipped" || !isCardless(running.id)) return { ...memory, done, skipped };
+  return { ...memory, done, skipped, owed: new Set([...(memory.owed ?? []), running.id]) };
 }
 
 /** Le geste compté pour le temps entre le début du tuto et le premier geste. */
