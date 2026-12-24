@@ -129,7 +129,7 @@ jobs:
   # (projet Cloudflare Pages origins-27 ; l'ancienne adresse origins-27.pages.dev renvoie vers lui, ADR 0132).
   deploy:
     name: Mise en ligne
-    needs: [check, mondes, database, gardien]
+    needs: [check, mondes, database, gardien, deploy-server]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:

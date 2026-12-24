@@ -882,3 +882,15 @@ test("gardien : un document posé après du code sans verdict ne le fait pas pas
     fs.rmSync(dossier, { recursive: true, force: true });
   }
 });
+
+test("B-27 : le site part après le serveur", () => {
+  const path = require("node:path");
+  const fs = require("node:fs");
+  const ci = fs.readFileSync(path.join(__dirname, "../../.github/workflows/ci.yml"), "utf8");
+  const attendus = (travail) => {
+    const debut = ci.split(/^ {2}(?=\S)/m).find((bloc) => bloc.startsWith(`${travail}:`)) ?? "";
+    return /^ {4}needs: \[(.*)\]$/m.exec(debut)?.[1].split(", ") ?? [];
+  };
+  assert.ok(attendus("deploy").includes("deploy-server"));
+  assert.deepEqual(attendus("deploy-server"), ["check", "mondes", "database", "gardien"]);
+});
