@@ -4,11 +4,15 @@ Date : 2026-12-24 · État : décidée pour ce qui est entre guillemets, **propo
 `amis-et-photo`, partie de `prochaine-version` (e3675321) · ADR 0186 (amis) et 0187 (photo)
 
 Aucun code n'est écrit. Les chemins sont sous `packages/` sauf mention ; `mig/` veut dire
-`supabase/migrations/`. Les lignes citées ont été relues sur e3675321.
+`supabase/migrations/`. Les lignes citées ont été relues sur 85505b33.
 
 Mise à jour du 24/12/2026 au soir : il a répondu aux cinq questions (partie 1.4). Trois changements : dix places
 d'invités, 501 à 510 (partie 5.4) ; tout ce qui se gagne pour la photo repart à zéro à chaque saison (partie 6), donc
 plus de table `portraits` ; la liste des branches (partie 12).
+
+Mise à jour du 25/12/2026 : il a répondu à la question 16 et confirmé les dix places (partie 1.5). Deux joueurs du même
+océan deviennent amis par accord (partie 5.6). La première branche, `vraie-case`, est dans `prochaine-version`
+(85505b33, ADR 0189) : ce qu'elle change ici est dans les faits 18 et 19 et la partie 5.4.
 
 Comment la lire :
 
@@ -83,6 +87,21 @@ Les numéros 10 à 14 étaient les questions 1 à 5 de cette conception.
 | « 13 s'ils sont déjà dans le même océan ce n' est pas un lien de parrainage » | deux joueurs du même océan, amis par le même lien, sans coffre                                                                  | entre eux, le lien ne donne ni coffre, ni place parmi les dix, ni bonus. Peuvent-ils quand même devenir amis ? Il ne l'a pas dit (partie 11)                         |
 | « 14 oui »                                                                    | les coffres d'invitation sont des coffres de héros                                                                              | oui                                                                                                                                                                  |
 
+### 1.5 Ses réponses du 25/12/2026
+
+À la question 16, « Deux joueurs du même océan peuvent-ils devenir amis, sans coffre, si l'autre accepte ? » :
+
+> « 16 oui et cela fera qu'ils peuvent se suivre ensemble dans la suite de l'aventure. »
+
+À « ces dix places sont pour tout l'océan, pas dix par joueur. Si elles sont toutes prises, l'ami suivant naît dans un
+autre océan » :
+
+> « C'est bien ça »
+
+- **Lecture** de « se suivre » : en montant de zone, chacun peut s'installer à côté de l'autre, et chacun paie sa montée
+  (7.5). C'est l'avantage de décembre, ouvert aussi à ces amis.
+- « dans la suite de l'aventure » peut aussi vouloir dire la saison suivante : question ouverte, partie 11.
+
 ## 2. Ses décisions qui se contredisaient
 
 |                                 | D'un côté                                               | De l'autre                                                                                                   | Où l'on en est                                            |
@@ -96,24 +115,24 @@ Les numéros 10 à 14 étaient les questions 1 à 5 de cette conception.
 
 1. **Rien n'existe** des amis, d'un message du jeu ni des téléportations : aucun ordre de ce genre dans
    `data/src/orders.ts`, aucune table dans `mig/`.
-2. **Une partie naît à la première visite** : `loadOrCreateAlone` (`server/src/service.ts:138-155`) prend une
+2. **Une partie naît à la première visite** : `loadOrCreateAlone` (`server/src/service.ts:140-156`) prend une
    place par `prendre_place` (`mig/20261130000005_un_monde_de_500_places.sql:121-212`), sous le verrou de la
    ligne de la saison. Une place déjà tenue est sautée (l. 190-194) : une place prise hors de l'ordre
    ne casse pas le compte de 500.
 3. **Une place numérotée 500 ou plus n'existe aujourd'hui pour personne** : sa vitrine est écartée
-   (`core/src/crowd.ts:80-82` et 113-128), l'océan et le classement ne parcourent que 500 places
-   (`core/src/ocean.ts:223`, `core/src/power.ts:200`), et sa case serait celle d'un autre : `rankOf` compte
-   modulo 500 (`ocean.ts:135-152`). La partie 5.4 conçoit ces dix places.
+   (`core/src/crowd.ts:79-81` et 112-127), l'océan et le classement ne parcourent que 500 places
+   (`core/src/ocean.ts:238`, `core/src/power.ts:200`), et sa case serait celle d'un autre : `rankOf` compte
+   modulo 500 (`ocean.ts:136-154`). La partie 5.4 conçoit ces dix places.
 4. **Il y a peu de places entre 25 et 60 cases.** Calcul fait avec `cellIn` et `cellDistance`
    (`core/src/ocean.ts`) sur cinq graines : autour d'une cellule de la première zone, de 29 à 62 places sur
    500, 46 le plus souvent. Trente amis et les autres joueurs peuvent les remplir : il faut un repli.
 5. **On ne renforce pas plus haut que soi.** `escortTrip` (`core/src/versus.ts:135-139`) cherche l'allié dans
-   `oceanRivals`, qui ne contient que sa zone et les plus profondes (`core/src/rivals.ts:152-159`). Un ami qui
+   `oceanRivals`, qui ne contient que sa zone et les plus profondes (`core/src/rivals.ts:152-160`). Un ami qui
    arrive ne peut pas défendre un ami déjà monté ; l'inverse marche.
 6. **Les renforts s'ajoutent sans plafond** (`core/src/versus.ts:304-307`). Un joueur n'a qu'une escorte à la
    fois (l. 152). La base ne limite pas le nombre d'aidants (`noter_renfort`, même migration, l. 431-447).
 7. **`RULES.reinforcements` est autre chose** : l'aide passive des organismes simulés de l'alliance, à 25
-   cases ou moins (`core/src/rivals.ts:295-317`, `data/src/balance.ts:348`). Les amis n'y touchent pas.
+   cases ou moins (`core/src/rivals.ts:293-315`, `data/src/balance.ts:348`). Les amis n'y touchent pas.
 8. **Un combat écrit toutes les parties ensemble**, triées par identifiant (`server/src/war.ts:204-220`), et
    s'essaie trois fois au plus si l'une a bougé (l. 159 et 178). Trente aidants font 32 parties.
 9. **On n'attaque pas un membre de son alliance** (`core/src/raid-orders.ts:71`) : deux amis de la même
@@ -121,14 +140,14 @@ Les numéros 10 à 14 étaient les questions 1 à 5 de cette conception.
 10. **« Attaque repoussée » compte les vrais joueurs et les simulés** (`core/src/versus.ts:387`,
     `core/src/incoming.ts:155`), depuis le début de la saison seulement.
 11. **Un champ inconnu d'une vitrine est laissé de côté** : `readCard` ne recopie que ceux qu'il connaît
-    (`core/src/crowd.ts:103-153`). Un site ancien ignore un portrait sans casser.
+    (`core/src/crowd.ts:102-152`). Un site ancien ignore un portrait sans casser.
 12. **La ligne d'un classement n'a ni place ni portrait** (`core/src/power.ts:161-173`), et ne se touche pas
     (`client/src/ui/RankingSheet.tsx:73-92`).
 13. **`transferer`** (`mig/20261203000003_figer_les_parties.sql:297-336`) déplace l'état, les ordres, la place et
     la partie figée, rien d'autre. Une table par compte doit y être ajoutée, sinon elle est perdue quand
     on retrouve sa partie par courriel.
 14. **Aucun code ne fait entrer un compte dans la saison suivante** : `loadOrCreateAlone` rend toujours la
-    partie gardée (`service.ts:143-149`). Seule une opération comme celle de l'ADR 0153 repart de zéro.
+    partie gardée (`service.ts:145-152`). Seule une opération comme celle de l'ADR 0153 repart de zéro.
 15. **Cette opération refuse une table qu'elle ne connaît pas**
     (`supabase/operations/remise-a-zero-saison-1.sql`, étape 1), et son test aussi
     (`supabase/tests/remise-a-zero.sql`, l. 144-154).
@@ -136,14 +155,14 @@ Les numéros 10 à 14 étaient les questions 1 à 5 de cette conception.
     (`client/src/game/newAddress.ts:151-157`).
 17. **La création de comptes n'est pas limitée par adresse** dans le dépôt : B-08 le dit « à construire »
     (tâche R-22) ; `supabase/config.toml:9` ouvre les comptes anonymes sans autre réglage.
-18. **Défaut d'aujourd'hui : un vrai joueur n'est pas montré dans sa zone.** `seenOrganisms`
-    (`core/src/ocean.ts:240-258`) garde la zone de l'organisme simulé dont il tient la place, et sa case aussi s'il ne
-    s'est pas déplacé ; la zone de sa vitrine n'est lue nulle part. Essai fait avec le vrai moteur : un joueur
-    encore dans la première zone au jour 21, à la place du plus ambitieux, est vu de tous dans la quatrième, à
-    une autre case. Un ami né à 40 cases peut donc apparaître à l'autre bout de l'océan. À corriger d'abord.
-19. **Défaut d'aujourd'hui : deux joueurs peuvent partager une case dans la quatrième zone**, qui n'a que 476 cases
-    pour 500 places (`ringCells`). Ils ne se voient alors plus l'un l'autre (`core/src/rivals.ts:171`). Vérifié
-    de même : rangs 0 et 476.
+18. **Réparé depuis (ADR 0189)** : un vrai joueur était montré dans la zone de l'organisme simulé dont il tient la place.
+    Il est maintenant à la zone et à la case de sa vitrine (`humanAt`, `core/src/ocean.ts:251`). La distance entre deux
+    amis est donc la vraie.
+19. **Réparé depuis (ADR 0189)** : deux joueurs pouvaient partager une case. Chaque place a la sienne dans chaque zone
+    (`homeCells`) ; monter et naître évitent une case prise (`arrivalIn`, `settleNewborn`, `core/src/moves.ts`) ; et s'ils
+    se retrouvent au même endroit dans la même minute, ils se voient.
+20. **L'aide passive et le recrutement d'office lisent la bannière de l'organisme simulé** d'une place, pas celle du joueur
+    qui la tient (ADR 0189, « Ce qui reste »). Défaut d'avant, à part ; il demande une décision, pas ici.
 
 ## 4. Ce que les deux chantiers partagent
 
@@ -164,7 +183,8 @@ Les numéros 10 à 14 étaient les questions 1 à 5 de cette conception.
 1. Chaque joueur a **un lien et un QR code à lui**, réutilisables sans limite de temps. Le lien est
    `https://origins27.com/?ami=` suivi de son code. Le QR code contient ce lien et rien d'autre.
 2. **Un ami invité est un compte neuf** : il n'a jamais eu ni partie, ni place, ni première visite. Ouvrir le
-   lien avec une partie existante ouvre cette partie (F-06). Entre joueurs déjà dans le même océan, « ce n' est pas
+   lien avec une partie existante ouvre cette partie (F-06), puis la fiche de qui l'a donné s'il est dans le même océan
+   (5.6). Entre joueurs déjà dans le même océan, « ce n' est pas
    un lien de parrainage » : ni coffre, ni place parmi les dix, ni bonus.
 3. **Il compte quand il atteint le palier 4.** Un coffre pour qui l'a invité. Au dixième, dix coffres de plus,
    une seule fois dans la vie du compte. Trente payés au plus par saison.
@@ -178,10 +198,10 @@ Les numéros 10 à 14 étaient les questions 1 à 5 de cette conception.
 
 ### 5.2 Être amis
 
-1. Le lien d'ami naît quand l'invité arrive, dans les deux sens. **Trente amis au plus**, venus par votre lien
-   ou non : celui qui vous a invité en est un.
+1. Le lien d'ami naît quand l'invité arrive, ou quand deux joueurs du même océan sont d'accord (5.6), dans les deux
+   sens. **Trente amis au plus**, venus par votre lien ou non : celui qui vous a invité en est un.
 2. **Liste pleine** : le nouveau venu entre dans le jeu et peut donner son coffre, sans devenir un ami. **Choix de
-   Claude**.
+   Claude**. Une place libérée, ils peuvent se le demander (5.6).
 3. **Les avantages demandent d'être dans le même océan.** Ce sont ceux de décembre, rien de plus :
    - naître à distance l'un de l'autre, entre 25 et 60 cases (5.3) ;
    - s'envoyer des renforts, avec les règles d'un membre de l'alliance (palier 9, une escorte à la fois) ;
@@ -207,42 +227,51 @@ Les numéros 10 à 14 étaient les questions 1 à 5 de cette conception.
 3. **Repli (choix de Claude)** : aucune libre, la plus proche au-delà de 60 cases ; jamais à moins de 25.
 4. Une place libérée par un compte supprimé peut resservir, même dans un océan fermé aux nouveaux.
 5. **Océan plein** : une des dix places d'invités, 501 à 510 (5.4).
-6. **Les dix places prises aussi (choix de Claude, il n'a rien dit)** : `prendre_place` ordinaire, dans l'océan ouvert.
-   Le coffre compte, le lien d'ami est gardé, les avantages dorment. L'arrivée le dit : _L'océan de … est
+6. **Les dix places prises aussi** : l'ami naît dans un autre océan (« C'est bien ça »), par `prendre_place`, dans l'océan
+   ouvert. **Choix de Claude** : le coffre compte, le lien d'ami est gardé, les avantages dorment. L'arrivée le dit : _L'océan de … est
    plein. Vous naissez dans un autre._ Rien ne passe d'un océan à l'autre (ADR 0023).
 7. **À la saison suivante**, un joueur qui a des amis est placé, s'il reste de la place, dans l'océan du premier
-   d'entre eux qui a déjà le sien. **Choix de Claude**, tiré de « Obligatoirement dans le même monde ». Il attend
-   le code du passage de saison, qui n'existe pas (fait 14).
+   d'entre eux qui a déjà le sien. **Proposition**, tirée de « Obligatoirement dans le même monde » ; elle attend sa
+   réponse (partie 11) et le code du passage de saison, qui n'existe pas (fait 14).
 
 ### 5.4 Les places 501 à 510
 
 Dans la base et le moteur, ce sont les numéros **500 à 509**. Il y en a **dix par océan**, partagées par tous ses
-joueurs, et non dix par joueur. Tout ce qui suit est un **choix de Claude** au service de « 11 : 510 ».
+joueurs, et non dix par joueur : « C'est bien ça » (partie 1.5). La façon de les poser, qui suit, est un **choix de
+Claude** au service de « 11 : 510 ».
 
 **On n'augmente pas 500, on ajoute dix.** `BALANCE.world.organisms` reste à 500 ; un chiffre voisin, `guests: 10`,
 naît dans `data`. Monter 500 à 510 rebattrait l'ordre de tout l'océan : `rankOf` mélange la liste entière
-(`core/src/ocean.ts:135-152`), donc chaque cellule changerait de case en pleine saison, les ambitions, les jours de
+(`core/src/ocean.ts:136-154`), donc chaque cellule changerait de case en pleine saison, les ambitions, les jours de
 montée et les ligues avec. Avec dix places à côté, **personne ne bouge** et aucun chiffre d'équilibre ne change.
 
 **Une place d'invité n'a pas d'organisme simulé dessous.** Libre, elle est vide et invisible : l'océan garde ses 500
 habitants. Prise, elle ajoute un vrai joueur : 501, puis jusqu'à 510.
 
-**Où elles se posent.** Les cases d'une zone sont une grille mélangée (`ringCells`, `ocean.ts:94-129`) ; les 500
-premières servent, le reste est vide. Mesuré sur huit graines :
+**Où elles se posent.** Les cases d'une zone sont une grille mélangée (`ringCells`, `ocean.ts:95-128`) ; les 500
+premières servent, le reste est vide. Mesuré sur huit graines, et la 4e zone sur 1 500 :
 
-| Zone         | Cases | Prises | Libres | Pour les dix invités                                                     |
-| ------------ | ----- | ------ | ------ | ------------------------------------------------------------------------ |
-| 1re, abysses | 812   | 500    | 312    | une case libre, à 25 à 60 cases de l'ami                                 |
-| 2e           | 832   | 500    | 332    | la case n° 500 + son numéro                                              |
-| 3e           | 616   | 500    | 116    | la case n° 500 + son numéro                                              |
-| 4e           | 476   | toutes | 0      | la case libre la plus proche (`nearestFree`) : 2 cases de détour au pire |
+| Zone         | Cases | Prises | Libres | Pour les dix invités                                       |
+| ------------ | ----- | ------ | ------ | ---------------------------------------------------------- |
+| 1re, abysses | 812   | 500    | 312    | une case libre, à 25 à 60 cases de l'ami                   |
+| 2e           | 832   | 500    | 332    | la case n° 500 + son numéro                                |
+| 3e           | 616   | 500    | 116    | la case n° 500 + son numéro                                |
+| 4e           | 476   | toutes | 0      | une case calculée à côté (`homeCells`) : 2 cases de détour |
 
 - **À la naissance**, l'invité n° _k_ (0 à 9) choisit parmi les cases libres 500 + _k_, 510 + _k_, 520 + _k_… : 31 cases
   chacun, jamais les mêmes d'un invité à l'autre. Deux arrivées en même temps ne peuvent pas viser la même case,
   sans verrou de plus. Il prend la première à plus de 25 et moins de 60 cases de son ami, sinon la plus proche au-delà.
 - Autour d'un joueur, 28 ou 29 de ces cases sont à la bonne distance le plus souvent (14 au moins). Même si un seul
   joueur remplit les dix places, 95 % de ses invités y tombent.
-- Une case où un joueur s'est déplacé est sautée (`cellFree`, `core/src/moves.ts:57-68`).
+- Une case où un joueur s'est déplacé est sautée (`hasRoom`, `core/src/moves.ts:64-71`).
+- **`settleNewborn` est à adapter** (`core/src/moves.ts:202-204`, appelée par `loadOrCreate`, `server/src/service.ts:137`).
+  Depuis l'ADR 0189, toute naissance écrit `place` en partant de la case habituelle : elle effacerait la case choisie près
+  de l'ami. Elle partira de la case choisie quand il y en a une, avec la même règle : libre, sinon la plus proche.
+- De même pour une place ordinaire (5.3) : le moteur écarte d'abord celles dont la case est prise. Sinon l'arrivée se
+  décalerait, de dix cases au plus, et l'ami pourrait tomber à moins de 25.
+- **Dans la quatrième zone**, `homeCells` (`ocean.ts:158-169`) donne déjà une case à chacune des 500 places. On l'allonge à 510. Essai avec le vrai code, 1 500 mondes : les 500 premières ne bougent pas, les dix autres sont à 2 cases de la
+  case qu'elles auraient partagée, jamais à moins de 2 cases d'une autre. C'est un calcul de la graine seule : rien à
+  chercher, rien à écrire.
 - La case est rangée dans `place`, qui existe déjà dans la partie et que la vitrine montre
   (`core/src/vitrine.ts:58`). **Aucun changement de format.**
 - Ami déjà monté : l'invité naît à sa case habituelle des abysses, et le rejoint en montant (7.5).
@@ -251,11 +280,11 @@ premières servent, le reste est vide. Mesuré sur huit graines :
 
 | Endroit                                                                                           | Aujourd'hui                                              | Ce qui change                                                   |
 | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------- |
-| Vitrines, `core/src/crowd.ts:16, 80-82, 219`                                                      | 500 numéros, 500 vitrines                                | 510                                                             |
-| Case d'une place, `core/src/ocean.ts:135-160`                                                     | modulo 500                                               | au-delà de 499 : les cases ci-dessus                            |
-| Océan vu, `ocean.ts:240-258`                                                                      | les 500, corrigés par les vitrines                       | plus les invités présents, à la zone et la case de leur vitrine |
-| Rivaux, `core/src/rivals.ts:164-181`                                                              | un joueur recouvre un organisme simulé                   | un invité vient de sa seule vitrine                             |
-| Renforts passifs et voisins, `rivals.ts:304-309`, `core/src/alliance.ts:62-64`                    | comptent l'organisme de la place                         | sautent les invités : aucun simulé dessous                      |
+| Vitrines, `core/src/crowd.ts:16, 79-81, 218`                                                      | 500 numéros, 500 vitrines                                | 510                                                             |
+| Case d'une place, `core/src/ocean.ts:136-176`                                                     | modulo 500                                               | au-delà de 499 : les cases ci-dessus                            |
+| Océan vu, `ocean.ts:251-273`                                                                      | les 500, corrigés par les vitrines                       | plus les invités présents, à la zone et la case de leur vitrine |
+| Rivaux, `core/src/rivals.ts:165-180`                                                              | un joueur recouvre un organisme simulé                   | un invité vient de sa seule vitrine                             |
+| Renforts passifs et voisins, `rivals.ts:302-307`, `core/src/alliance.ts:62-64`                    | comptent l'organisme de la place                         | sautent les invités : aucun simulé dessous                      |
 | Classement et concours, `core/src/power.ts:200`, `core/src/contest.ts:89`                         | boucle sur 500                                           | plus les invités présents                                       |
 | Bannière d'une place, `core/src/politics.ts:57-61`                                                | modulo 500                                               | la sienne, ou aucune                                            |
 | Mémoire de calcul, `core/src/memo.ts:18`                                                          | 500 cases                                                | 510                                                             |
@@ -287,9 +316,56 @@ Dix places à remplir, le gros coffre au bout ; après dix, les places continuen
 défiler ; le QR code s'ouvre en grand d'un toucher. Le point jaune va de l'icône de personne à l'onglet Amis,
 puis au coffre, et s'éteint au toucher (ADR 0177). Toucher un ami ouvre sa fiche.
 
+Les dix places ne se remplissent que d'invités. Les autres amis, celui qui vous a invité et ceux devenus amis par accord,
+sont à côté, dans _Vos amis_, avec le compte sur trente ; les demandes reçues passent au-dessus. Le dessin exact se
+montre au propriétaire avant la branche 9 : la page B ne le prévoyait pas.
+
 **Quand elle apparaît (choix de Claude)** : au palier 4, par un élément `friends` de la table de déblocage
 (`data/src/unlocks.ts`), avec l'ordre `takeFriendChests`. C'est le palier où un ami
 compte : on invite à ce qu'on a déjà vécu. Avant, ni onglet, ni lien (F-03).
+
+### 5.6 Devenir amis quand on joue déjà
+
+Sa phrase : « 16 oui et cela fera qu'ils peuvent se suivre ensemble dans la suite de l'aventure. » Le reste est un **choix
+de Claude**.
+
+**Un seul endroit pour agir : la fiche d'un joueur.** On y demande, on y répond, on y arrête l'amitié. On y vient du
+classement, du portrait sur la carte, de l'onglet Amis, ou du lien d'ami de l'autre s'il est dans le même océan. L'onglet
+Amis montre la liste et les demandes reçues ; toucher une ligne ouvre la fiche.
+
+1. **Demander** : _Demander en ami_. La fiche dit ensuite _Demande envoyée_, et rien d'autre à faire.
+2. **Répondre** : l'autre a le point jaune sur « Ma partie », puis sur Amis, puis sur la demande. La fiche de qui demande
+   lui montre _Accepter_ et _Refuser_. Aucun texte libre.
+3. **Accepté** : amis tout de suite, dans les deux sens. Qui a demandé lit _… est votre ami._
+4. **Refusé** : la demande disparaît chez qui refuse. L'autre continue de lire _Demande envoyée_ : on ne lui dit pas le
+   refus, personne n'a à se justifier.
+5. **Une demande vit sept jours**, puis s'efface. On ne redemande pas au même joueur avant.
+6. **Dix demandes en cours au plus** par joueur.
+7. **Les deux se demandent l'un l'autre** : ils sont amis, sans attendre.
+8. **Trente amis** : à trente, _Demander en ami_ dit _Vous avez trente amis._ On peut demander à un joueur qui en a
+   trente : rien ne révèle son compte ; lui lit qu'il doit d'abord faire une place.
+9. **Dès le palier 4 pour les deux** (la vitrine dit le palier). Avant, le bouton n'existe pas (F-03).
+10. **Un organisme simulé** n'a pas ce bouton, et le serveur refuse la demande.
+
+**Ce que cela ne donne pas** : ni coffre, ni pour l'un ni pour l'autre ; rien dans les dix places à remplir, ni dans le
+bonus du dixième ; aucune des places 501 à 510 : ils sont déjà nés.
+
+**Tout le reste est commun à tous les amis**, sans règle à part :
+
+| Règle                                                                                                  | Où     |
+| ------------------------------------------------------------------------------------------------------ | ------ |
+| trente amis au plus, tous compris                                                                      | 5.2    |
+| « Ne plus être amis », un seul suffit, l'autre le lit                                                  | 5.2    |
+| **se suivre** : s'installer à côté de l'autre en montant dans sa zone, chacun paie                     | 7.5    |
+| s'envoyer des renforts, dès le palier 9                                                                | 7.5    |
+| on peut s'attaquer ; avertissement avant le troisième pillage de la semaine toujours dans le même sens | 5.2, 8 |
+| visibles d'un espion aux Récepteurs de niveau 3                                                        | 7.7    |
+
+**Pas la distance de naissance** : ils sont déjà nés, parfois loin. Dans une même zone, le petit déplacement d'aujourd'hui
+(`moveCell`) les rapproche déjà.
+
+**D'un océan à l'autre**, deux joueurs déjà nés ne deviennent pas amis (**lecture** : sa réponse parle du même océan). Le
+lien ouvre la partie et dit : _… joue dans un autre océan._
 
 ## 6. La photo de profil : les règles
 
@@ -325,7 +401,7 @@ compte : on invite à ce qu'on a déjà vécu. Avant, ni onglet, ni lien (F-03).
 
 ### 7.1 Les tables
 
-Quatre, pour les amis seulement : la photo n'en a plus besoin (7.6). Toutes : RLS activée à la création,
+Cinq, pour les amis seulement : la photo n'en a plus besoin (7.6). Toutes : RLS activée à la création,
 `revoke all … from public, anon, authenticated`, aucune politique. Seules des fonctions `security definer set search_path = ''` y touchent, avec `grant execute … to service_role`
 (B-09, B-10). Toutes : `on delete cascade` vers `auth.users`.
 
@@ -335,10 +411,13 @@ Quatre, pour les amis seulement : la photo n'en a plus besoin (7.6). Toutes : RL
 | `invitations`   | `invite` (clé), `inviteur`, `saison`, `cree_le`, `compte_le`, `payee`, `prise_le` | un compte n'est invité qu'une fois ; 300 en attente au plus par inviteur ; index `(inviteur, compte_le)` |
 | `amities`       | `numero`, `petit`, `grand` (`petit < grand`), `cree_le`, `finie_le`               | un seul lien en cours par paire ; 30 par joueur ; index sur `grand`                                      |
 | `nouvelles_ami` | `id`, `joueur`, `sorte`, `amitie`, `cree_le`, `vue_le`                            | effacées après 30 jours, par lots (B-13)                                                                 |
+| `demandes_ami`  | `saison`, `de`, `vers` (clé), `cree_le`, `close_le`                               | dix en cours par joueur ; une par paire et par sens ; effacées après 7 jours, par lots (B-13)            |
 
 - **Le code** : six signes parmi 31 (sans 0, O, 1, I, L), tirés par `crypto` côté serveur. Il ne vient ni du
   nom, ni du compte, ni de l'heure : il ne dit rien du joueur (C-09). Le « nom + code » de l'ADR 0028 n'est
   pas construit ici : le lien le remplace pour inviter.
+- **`demandes_ami` vise un joueur, trouvé par sa place** dans l'océan de qui demande ; le site ne reçoit jamais
+  d'identifiant de compte.
 - **Une amitié finie** garde sa ligne jusqu'à l'effacement de la saison : la détection de triche la voit encore
   (partie 8, triche 5).
 - Aucune de ces tables ne porte de courriel, d'adresse ni de nom : le nom se lit dans la vitrine.
@@ -350,6 +429,8 @@ Quatre, pour les amis seulement : la photo n'en a plus besoin (7.6). Toutes : RL
 | `/amis` `{}`                             | aucun champ                                                         | 30/min                       | sa page : code, places, coffres à prendre, amis, nouvelles           |
 | `/amis` `{ regarder }`                   | `^[A-HJKMNP-Z2-9]{6}$`                                              | la même                      | le portrait et le nom de qui invite ; `null` si le code n'existe pas |
 | `/amis` `{ finir }`                      | un `numero` d'amitié, entier positif                                | la même                      | « Ne plus être amis » ; rejouer ne change rien                       |
+| `/amis` `{ demander }`                   | une place, de 0 à 509                                               | la même                      | demande à ce joueur ; rejouer ne change rien                         |
+| `/amis` `{ repondre, accepte }`          | un numéro de place, vrai ou faux                                    | la même                      | accepte ou refuse sa demande                                         |
 | `/amis` `{ vues: true }`                 |                                                                     | la même                      | éteint les nouvelles                                                 |
 | `/etat`, champ `ami` à côté de `info`    | le même code                                                        | 120/min, celle d'aujourd'hui | lu seulement si la partie n'existe pas encore                        |
 | ordre `takeFriendChests`                 | aucun paramètre                                                     | 600/min, celle de `/ordre`   | prend tous les coffres gagnés                                        |
@@ -392,7 +473,8 @@ lien** peut recevoir une place d'invité.
 `compter_amis` verrouille sa ligne de `codes_ami`, puis regarde les invitations en attente dont la partie est au
 palier 4 (`etat ->> 'tier'`, déjà lu ainsi dans `mig/20261125000001_autour_du_jeu.sql:302`). Elle écrit
 `compte_le`, `payee` si moins de 30 l'ont été cette saison, et `bonus_gagne_le` au dixième. Rien ne s'ajoute aux
-ordres de l'invité, et rien ne se perd : la vérité est sa partie. Coût : un appel de plus par visite de qui a un
+ordres de l'invité, et rien ne se perd : la vérité est sa partie. Seule `invitations` compte : une amitié par accord n'y écrit
+rien, donc elle ne peut donner ni coffre ni bonus. Coût : un appel de plus par visite de qui a un
 code, en même temps que celui des sanctions (`server/src/play.ts:155-158`).
 
 **Prendre** passe par le moteur (B-01 à B-06) :
@@ -419,12 +501,23 @@ identifiant croissant ; puis les autres tables d'amis. Aucune fonction ne verrou
   aussi celles contre un ami, sinon personne ne saurait qu'il faut l'aider ; `defendable`
   (`client/src/ui/FeedsPanel.tsx:161-170`) les proposera.
 - **`renforts` s'écrit aujourd'hui après l'ordre**, dans un second appel (`follow`,
-  `server/src/service.ts:171-184`) : un écart à B-06 déjà là. Une limite d'aidants doit se juger sous verrou :
-  la branche 9 réunit d'abord les deux écritures.
-- `migrate` avec `near` : la place est celle d'un ami, dans la zone d'arrivée ; même prix et mêmes refus
-  (`core/src/moves.ts:185-195`) ; arrivée à la case libre la plus proche (`nearestFree`, l. 142). Rien de libre à
-  dix cases : refus qui le dit, rien n'est payé.
+  `server/src/service.ts:173-186`) : un écart à B-06 déjà là. Une limite d'aidants doit se juger sous verrou :
+  la branche 10 réunit d'abord les deux écritures.
+- **Se suivre** : `migrate` avec `near`, la place d'un ami déjà dans la zone d'arrivée ; même prix et mêmes refus
+  (`core/src/moves.ts:180-195`) ; arrivée à la case libre la plus proche de lui. `arrivalIn` (l. 73) cherche déjà ainsi
+  autour de la case habituelle : on lui donne une autre case de départ. Rien de libre à dix cases : refus qui le dit,
+  rien n'est payé. Le premier monte, l'autre le rejoint quand il monte.
 - Le chef d'alliance et les téléportations à garder trois jours restent à R-141.
+
+**Demander et répondre** (5.6) :
+
+- `demander_ami` trouve le joueur par sa place dans l'océan de qui demande. Elle refuse une place sans vrai joueur, la
+  sienne, un ami, un onzième envoi, une demande de moins de sept jours, un palier trop bas. Si l'autre a déjà
+  demandé, elle fait l'amitié. Elle écrit la demande et la nouvelle ensemble.
+- `repondre_ami` : seul le joueur visé répond. Accepter verrouille les deux lignes de `codes_ami`, dans l'ordre des
+  identifiants, puis compte les amis des deux : deux acceptations au même instant ne font jamais trente et un.
+  L'amitié, la demande close et la nouvelle s'écrivent ensemble. Rejouée, même réponse.
+- Deux demandes croisées au même instant prennent les mêmes deux verrous dans le même ordre : une seule amitié.
 
 ### 7.6 Le portrait
 
@@ -447,13 +540,14 @@ ajouter à `transferer` ni à la remise à zéro. Une partie neuve n'a pas de po
 
 ### 7.7 Ce qu'un joueur voit d'un autre (B-18)
 
-| Qui regarde                               | Ce qu'il voit de plus qu'aujourd'hui                            | Jamais                                                              |
-| ----------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Tout joueur du même océan                 | les trois mots du portrait                                      | qu'il a des amis, combien, lesquels                                 |
-| Un ami                                    | portrait, nom, zone, « Voir sur la carte », et s'il compte déjà | courriel, adresse, heures, troupes, réserves, identifiant de compte |
-| Un ami d'un autre océan                   | portrait et nom                                                 | sa place                                                            |
-| Qui ouvre un lien                         | portrait et nom de qui invite                                   | son océan, sa place                                                 |
-| Un espion, Récepteurs de niveau 3 ou plus | les amis de la cible dans cet océan, 30 au plus                 | ses amis d'ailleurs, ses invitations                                |
+| Qui regarde                               | Ce qu'il voit de plus qu'aujourd'hui                                          | Jamais                                                              |
+| ----------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Tout joueur du même océan                 | les trois mots du portrait                                                    | qu'il a des amis, combien, lesquels                                 |
+| Un ami                                    | portrait, nom, zone, « Voir sur la carte », et s'il compte déjà               | courriel, adresse, heures, troupes, réserves, identifiant de compte |
+| Un ami d'un autre océan                   | portrait et nom                                                               | sa place                                                            |
+| Qui ouvre un lien                         | portrait et nom de qui invite ; sa fiche si l'on joue déjà dans le même océan | d'ailleurs : son océan, sa place                                    |
+| Qui reçoit une demande                    | la fiche de qui demande, déjà ouverte à tous                                  | combien d'amis il a                                                 |
+| Un espion, Récepteurs de niveau 3 ou plus | les amis de la cible dans cet océan, 30 au plus                               | ses amis d'ailleurs, ses invitations                                |
 
 - La zone et la case d'un joueur sont déjà sur la carte pour tous : les montrer à un ami n'apprend rien. La note
   des planches disait « ni sa place », la spécification R-141 la proposait : **choix de Claude**, la montrer.
@@ -477,6 +571,8 @@ ajouter à `transferer` ni à la remise à zéro. Une partie neuve n'a pas de po
 | 8. Deviner des codes                                                                   | 30 essais par minute ; 887 millions de codes ; un code ne donne qu'un nom et un portrait                                                                                                                                                                                                              | rien d'utile                                                                                                           |
 | 9. Porter un portrait pas gagné                                                        | le moteur refuse, chez le serveur                                                                                                                                                                                                                                                                     | rien                                                                                                                   |
 | 10. Prendre une place d'invité sans être invité, ou vider les dix avec de faux comptes | seul un compte neuf arrivé par un code, dans un océan plein ; R-22                                                                                                                                                                                                                                    | dix faux comptes prennent les dix places d'un océan : l'ami suivant naît ailleurs, personne d'autre n'y perd           |
+| 11. Couvrir un joueur de demandes                                                      | une par joueur et par sept jours, dix en cours, aucun texte libre ; un refus la retire tout de suite                                                                                                                                                                                                  | dix comptes, dix demandes : dix lignes à refuser                                                                       |
+| 12. Devenir amis par accord pour des coffres                                           | seule `invitations` compte, et elle demande un compte neuf                                                                                                                                                                                                                                            | rien                                                                                                                   |
 
 Même Wi-Fi : jamais un refus. Le nombre d'amis comptés venus de la même adresse que qui les a invités se
 **mesure**, sans nom. La vraie barrière contre les comptes en masse est la limite par adresse à la création
@@ -486,7 +582,7 @@ Même Wi-Fi : jamais un refus. Le nombre d'amis comptés venus de la même adres
 
 ### 9.1 Fin de saison, remise à zéro, compte
 
-- **Restent** : code, amis, invitations, coffres pas pris, bonus. **Repartent** : les 30 payés, les places, et toute la
+- **Restent** : code, amis (**proposition**, partie 11), invitations, coffres pas pris, bonus. **Repartent** : les 30 payés, les places, et toute la
   photo, sauf le titre d'APEX, qui dure la saison suivante.
 - Une amitié finie s'efface avec sa saison (`effacer_saisons_finies`,
   `mig/20261203000012_compter_le_podium.sql:622-692`).
@@ -496,6 +592,7 @@ Même Wi-Fi : jamais un refus. Le nombre d'amis comptés venus de la même adres
   les autres, 30 au plus. Le portrait suit la partie, sans rien de plus.
 - Sans courriel donné, une réinstallation perd tout, comme la partie aujourd'hui : l'onglet Amis le dit, avec le
   chemin vers Réglages.
+- Les demandes s'effacent après sept jours, avec la saison, et ne suivent pas une partie retrouvée par courriel.
 - Supprimer son compte efface tout ; il disparaît de la liste des autres, sans nom gardé (C-09). La page des
   règles et de la confidentialité dit ce que le lien garde.
 
@@ -506,16 +603,16 @@ Même Wi-Fi : jamais un refus. Le nombre d'amis comptés venus de la même adres
 - Le serveur part avant le site (ADR 0180). Un site ancien ignore les champs nouveaux ; il ne voit ni onglet ni
   portrait.
 - Une version nouvelle de la partie fait proposer un rechargement au site ancien (`client/src/game/tooOld.ts`). Deux
-  branches le demandent, la 2 et la 11 : dans la même mise en ligne, un seul rechargement.
+  branches le demandent, la 2 et la 12 : dans la même mise en ligne, un seul rechargement.
 - Un site ancien ne voit pas les invités : ni sur la carte, ni au classement, jusqu'à son rechargement. Une attaque
-  d'un invité y porte un nom tiré au sort (`core/src/rivals.ts:236-249`). Le combat, lui, se joue chez le serveur.
+  d'un invité y porte un nom tiré au sort (`core/src/rivals.ts:217-247`). Le combat, lui, se joue chez le serveur.
 - Une sorte de signalement nouvelle ferait refuser la liste à un site ancien : `sorte` y est lue strictement
   (`data/src/cheat.ts`, `reportFields`). Seul le gardien est touché ; il recharge.
 
 ### 9.3 Le lien, sur l'appareil
 
 - `?ami=` se lit au démarrage, se range sous une clé versionnée, et disparaît de l'adresse. Il s'oublie dès que
-  `/etat` a rendu une partie.
+  `/etat` a rendu une partie, ou, dans une partie déjà commencée, dès que la fiche s'est ouverte (5.6).
 - Il ne crée ni ne remplace jamais une session (F-06).
 - Un jeu installé sur l'écran d'accueil d'un iPhone a son propre stockage : l'invité joue d'abord là où il a
   ouvert le lien. L'aide de l'onglet le dit.
@@ -527,7 +624,8 @@ Des totaux par jour et par palier, sans personne :
 - **Amis** : liens copiés, partagés, QR ouverts ; invités arrivés, nés dans le même océan, au-delà de 60 cases, à
   une place d'invité, ou ailleurs ; océans aux dix places prises ; avertissements montrés avant un troisième
   pillage ; comptés ; revenus après sept jours ; coffres pris ; inviteurs à dix, à trente ; comptés de la même adresse ;
-  renforts envoyés à un ami ; montées près d'un ami ; amitiés finies.
+  renforts envoyés à un ami ; montées près d'un ami ; amitiés finies ; demandes envoyées, acceptées, refusées, sans
+  réponse.
 - **Photo** : portraits changés ; part de chaque figure, eau et contour ; fiches ouvertes depuis le classement ;
   « Voir sur la carte ».
 
@@ -581,33 +679,52 @@ renforts d'alliance d'aujourd'hui : c'est le propriétaire qui décide, avec les
 
 ## 11. Questions pour le propriétaire
 
-Les cinq questions ont leur réponse (partie 1.4). **Une seule reste**, déjà posée (n° 16) :
+Les six questions ont leur réponse (parties 1.4 et 1.5). **Une nouvelle s'ouvre**, de sa phrase « dans la suite de
+l'aventure » :
 
-- **Des amis qui jouent déjà.** Dans le même océan, le lien ne donne ni coffre ni place parmi les dix : c'est décidé.
-  Deux joueurs peuvent-ils quand même devenir amis, si l'autre dit oui ? **Conseil : oui.** Ceux qui jouent ensemble
-  depuis le début auraient sinon une page vide. En attendant, le lien ouvre leur partie, et rien d'autre.
+**À la saison suivante, restez-vous amis, et le jeu vous remet-il dans le même océan ?**
+
+Ce que disent les documents :
+
+- « Obligatoirement dans le même monde mais placés aléatoirement. » (ADR 0031). Il parlait de deux amis, sans dire si cela
+  vaut encore la saison d'après.
+- La conception de décembre effaçait les liens d'amitié **avec la saison**, et proposait de redonner un ami en y entrant
+  (R-141, parties 10.2 et 11). Celle-ci les garde par compte (9.1), sans qu'il l'ait dit.
+- **Personne ne choisit son océan**, et aucun document ne le propose : `prendre_place` donne l'océan ouvert. Deux amis
+  entrés à des moments éloignés peuvent donc être séparés dès qu'il y a plus de 500 joueurs.
+
+**Conseil : oui aux deux.** Les amis restent, sans nouveau coffre. Le premier entre où le jeu le place ; les suivants vont
+dans son océan, entre 25 et 60 cases de lui, tant qu'il y reste une place ordinaire. Océan plein : un autre océan, et
+l'amitié attend ; les dix places d'invités restent aux nouveaux venus. Ainsi « se suivre » continue, sans bouton de plus.
+La limite à connaître : des amis d'amis se retrouvent en grand groupe ; la mesure de la partie 10 dira si c'est trop.
+
+**Rien n'attend cette réponse** dans les branches de la partie 12 : seul le passage de saison, pas encore construit, en a
+besoin. Si c'est non, les liens s'effacent avec la saison.
 
 ## 12. Les branches
 
 Chacune part de `prochaine-version`, se livre seule et passe par `/revue`.
 
-|            | Branche            | Ce qu'elle touche                                                                                                                                         | Ce qui la vérifie                                                                                                                                                                                   |
-| ---------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1          | `vraie-case`       | les deux défauts des faits 18 et 19 : un joueur est vu dans sa zone et à sa case ; en montant, il s'installe à une case libre                             | les deux essais de cette conception, d'abord en échec ; `pnpm test:mondes` inchangé                                                                                                                 |
-| 2          | `portrait-donnees` | listes de `data`, `choosePortrait`, le portrait et le titre d'APEX dans la partie (version 38), vitrine, `RankRow` avec place et portrait                 | seuls les champs prévus sortent (B-18) ; mot inconnu ; figure pas gagnée refusée par le serveur ; partie neuve sans portrait ; exemple figé de la 37                                                |
-| 3          | `profil-onglets`   | `AccountSheet.tsx` en onglets, Profil et Réglages, le dessin du portrait et son choix, l'icône « Ma partie » ; Amis absent tant qu'il n'existe pas (F-03) | tout l'ancien menu répond ; clavier ; 320 px ; captures ; `firstLoad.test.ts` ; poids                                                                                                               |
-| 4          | `fiche-de-joueur`  | la fiche d'un joueur, ouverte depuis le classement ; le portrait dans l'océan                                                                             | captures téléphone et ordinateur ; vitrine ancienne ; ouverture par palier                                                                                                                          |
-| 5          | `places-invitees`  | les places 501 à 510 dans le moteur et les quatre appels du serveur (5.4), la règle B-14 ; aucun écran, aucune migration                                  | dix invités : cases distinctes dans les quatre zones, les 500 autres au même endroit ; classement de 510 ; vitrine 510 écartée ; clôture et tournoi d'un océan de 510 ; `pnpm test:mondes` inchangé |
-| 6          | `amis-donnees`     | `data`, tables d'amis, `/amis`, naissance par un lien, `takeFriendChests`, sans écran                                                                     | 501e joueur invité et pas invité ; 511e ; deux onglets ; deux arrivées ensemble ; ordre rejoué ; deux prises ensemble ; compte ancien ; 31e ami ; droits ; `transferer` ; `remise-a-zero.sql`       |
-| 7          | `amis-triche`      | `amis_pillages`, l'avertissement avant le troisième pillage, « amis » sur un signalement de même adresse                                                  | trois pillages ; un retour ; amitié finie avant de piller ; rejeu                                                                                                                                   |
-| 8          | `amis-page`        | onglet Amis (B), lien, QR code, arrivée de l'ami, point jaune, « Ne plus être amis », confidentialité, mesures                                            | QR relu par un essai ; `?ami=` par l'ancienne adresse ; F-06 ; F-13 ; dix puis trente places                                                                                                        |
-| 9          | `amis-renforts`    | la mesure de la partie 10 **d'abord** ; renfort écrit avec l'ordre (B-06) ; amis dans `reinforceAlly` et `lire_fils` ; la limite si la mesure la demande  | robots ; combat à 30 aidants ; ordre et renfort écrits ensemble ou pas du tout ; ami d'un autre océan refusé                                                                                        |
-| 10         | `amis-montee`      | `near` dans `migrate`, _S'installer près de …_, la nouvelle à l'ami                                                                                       | case prise ; ami d'une autre zone ; ami à une place d'invité ; rien payé si refusé                                                                                                                  |
-| 11         | `amis-espion`      | les amis dans le rapport d'espionnage, version 39                                                                                                         | Récepteurs 2 et 3, avec et sans l'Œil ; exemple figé de la version 38                                                                                                                               |
-| 12         | `portrait-recits`  | le portrait dans les Récits, les rapports et les listes, à la place de `FoeFace`                                                                          | captures ; rapport ancien                                                                                                                                                                           |
-| en attente | `amis-deja-la`     | deux joueurs du même océan deviennent amis, sans coffre                                                                                                   | attend la réponse 16                                                                                                                                                                                |
+|        | Branche            | Ce qu'elle touche                                                                                                                                         | Ce qui la vérifie                                                                                                                                                                                                                                  |
+| ------ | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| livrée | `vraie-case`       | les défauts des faits 18 et 19 ; dans `prochaine-version` (85505b33, ADR 0189), pas encore en ligne                                                       | `true-cell.test.ts`, `shared-cell.test.ts`, `climb.test.ts` ; `pnpm test:mondes` vert, deux mondes sur huit un peu changés                                                                                                                         |
+| 2      | `portrait-donnees` | listes de `data`, `choosePortrait`, le portrait et le titre d'APEX dans la partie (version 38), vitrine, `RankRow` avec place et portrait                 | seuls les champs prévus sortent (B-18) ; mot inconnu ; figure pas gagnée refusée par le serveur ; partie neuve sans portrait ; exemple figé de la 37                                                                                               |
+| 3      | `profil-onglets`   | `AccountSheet.tsx` en onglets, Profil et Réglages, le dessin du portrait et son choix, l'icône « Ma partie » ; Amis absent tant qu'il n'existe pas (F-03) | tout l'ancien menu répond ; clavier ; 320 px ; captures ; `firstLoad.test.ts` ; poids                                                                                                                                                              |
+| 4      | `fiche-de-joueur`  | la fiche d'un joueur, ouverte depuis le classement ; le portrait dans l'océan                                                                             | captures téléphone et ordinateur ; vitrine ancienne ; ouverture par palier                                                                                                                                                                         |
+| 5      | `places-invitees`  | les places 501 à 510 dans le moteur et les quatre appels du serveur (5.4), la règle B-14 ; aucun écran, aucune migration                                  | dix invités : cases distinctes dans les quatre zones, les 500 autres au même endroit ; classement de 510 ; vitrine 510 écartée ; naissance près de l'ami, case prise ou libre ; clôture et tournoi d'un océan de 510 ; `pnpm test:mondes` inchangé |
+| 6      | `amis-donnees`     | `data`, tables d'amis, `/amis`, naissance par un lien, `takeFriendChests`, sans écran                                                                     | 501e joueur invité et pas invité ; 511e ; deux onglets ; deux arrivées ensemble ; ordre rejoué ; deux prises ensemble ; compte ancien ; 31e ami ; droits ; `transferer` ; `remise-a-zero.sql`                                                      |
+| 7      | `amis-triche`      | `amis_pillages`, l'avertissement avant le troisième pillage, « amis » sur un signalement de même adresse                                                  | trois pillages ; un retour ; amitié finie avant de piller ; rejeu                                                                                                                                                                                  |
+| 8      | `amis-page`        | onglet Amis (B), lien, QR code, arrivée de l'ami, point jaune, « Ne plus être amis », confidentialité, mesures                                            | QR relu par un essai ; `?ami=` par l'ancienne adresse ; F-06 ; F-13 ; dix puis trente places                                                                                                                                                       |
+| 9      | `amis-deja-la`     | `demandes_ami`, `demander` et `repondre` ; les boutons sur la fiche d'un joueur, les demandes dans l'onglet, le lien ouvert par qui joue déjà (5.6)       | deux demandes croisées ; deux acceptations au 30e ami ; refus pas dit ; demande rejouée ; sept jours ; autre océan ; ni coffre ni place ; droits                                                                                                   |
+| 10     | `amis-renforts`    | la mesure de la partie 10 **d'abord** ; renfort écrit avec l'ordre (B-06) ; amis dans `reinforceAlly` et `lire_fils` ; la limite si la mesure la demande  | robots ; combat à 30 aidants ; ordre et renfort écrits ensemble ou pas du tout ; ami d'un autre océan refusé                                                                                                                                       |
+| 11     | `amis-montee`      | `near` dans `migrate`, _S'installer près de …_, la nouvelle à l'ami                                                                                       | case prise ; ami d'une autre zone ; ami à une place d'invité ; rien payé si refusé                                                                                                                                                                 |
+| 12     | `amis-espion`      | les amis dans le rapport d'espionnage, version 39                                                                                                         | Récepteurs 2 et 3, avec et sans l'Œil ; exemple figé de la version 38                                                                                                                                                                              |
+| 13     | `portrait-recits`  | le portrait dans les Récits, les rapports et les listes, à la place de `FoeFace`                                                                          | captures ; rapport ancien                                                                                                                                                                                                                          |
 
-- La 1 et la 5 passent avant la 6 : sans elles, un ami naîtrait au mauvais endroit, ou invisible.
+- **La prochaine est la 2.** La 5 ne dépend d'aucun écran, mais touche comme elle `crowd.ts` et `power.ts` : l'une après
+  l'autre.
+- La 5 passe avant la 6 : sans elle, un ami né dans un océan plein serait invisible.
+- La 9 vient après la 4 et la 8 : on demande sur la fiche, on reçoit dans l'onglet. La 11 leur permet de se suivre.
 - La 7 passe avant la 8 : sinon des amis se pilleraient sans que l'ADR 0054 soit tenu.
 - La montée et les renforts ne servent qu'à des amis présents : les livrer après la page ne retire rien.
 
@@ -618,8 +735,10 @@ Chacune part de `prochaine-version`, se livre seule et passe par `/revue`.
 - **Les places entre 25 et 60 cases** s'épuisent dans un océan peuplé : le repli éloigne l'ami.
 - **Dix places d'invités pour tout un océan**, c'est peu face à 30 amis par joueur : dans un océan plein, elles partent
   aux premiers arrivés. On mesure combien d'amis naissent ailleurs à cause de cela.
-- **`vraie-case` change ce que voient les joueurs d'aujourd'hui** : certains vrais joueurs changeront de place sur la
-  carte, et donc de portée d'attaque. C'est leur vraie place ; la note de version doit le dire.
+- **`vraie-case` change ce que voient les joueurs d'aujourd'hui** : dès le jour 6, de vrais joueurs changent de place sur
+  la carte, et donc de portée d'attaque (ADR 0189). C'est leur vraie place ; la note de version doit le dire.
+- **Amis par accord, l'entraide grandit plus vite** : trente amis se trouvent en un jour au classement, sans inviter
+  personne. La mesure de la partie 10 compte d'autant plus.
 - **Un ami neuf n'aide pas tout de suite** : il est dans la première zone (fait 5) et les renforts s'ouvrent au
   palier 9. La page le dit, sinon on croira à un défaut.
 - **Les comptes en masse** : sans R-22, seule la borne de 30 protège.

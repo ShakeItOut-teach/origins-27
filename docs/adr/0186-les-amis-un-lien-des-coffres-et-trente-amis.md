@@ -47,6 +47,16 @@ pillage de la semaine. La 11 : océan plein, un autre océan ou les places 501 �
 peuvent-ils devenir amis par le même lien, sans coffre. La 14 : les coffres d'invitation sont-ils des coffres de héros. La
 12 est dans l'ADR 0187.
 
+Le 25/12/2026, à la question 16, « Deux joueurs du même océan peuvent-ils devenir amis, sans coffre, si l'autre
+accepte ? », il a répondu :
+
+> « 16 oui et cela fera qu'ils peuvent se suivre ensemble dans la suite de l'aventure. »
+
+Et à « ces dix places sont pour tout l'océan, pas dix par joueur. Si elles sont toutes prises, l'ami suivant naît dans un
+autre océan » :
+
+> « C'est bien ça »
+
 ## Décision
 
 1. **Amis est un onglet de « Ma partie »** : Profil · Amis · Réglages. La page est « Les dix places ».
@@ -59,8 +69,9 @@ peuvent-ils devenir amis par le même lien, sans coffre. La 14 : les coffres d'i
    océan entre 25 et 60 cases, s'envoyer des renforts, s'installer à côté en montant, pouvoir rejoindre la même
    alliance.
    **Océan plein : l'ami prend une des places 501 à 510** (« 11 : 510 »), dans le même océan, avec les avantages.
-   **Lecture** : ces dix places, par océan, ne servent qu'à des amis invités. **Choix de Claude**, il n'a rien dit
-   au-delà : les dix prises, l'ami naît dans un autre océan, le coffre compte, les avantages dorment.
+   Elles sont dix pour tout l'océan, pas dix par joueur ; les dix prises, l'ami suivant naît dans un autre océan
+   (« C'est bien ça »). **Lecture** : elles ne servent qu'à des amis invités. **Choix de Claude** : né ailleurs, son
+   coffre compte quand même, et les avantages dorment.
 6. **On peut attaquer un ami.** Un pillage toujours dans le même sens reste de la triche, avec les règles de l'ADR 0061 ;
    **le jeu prévient avant le troisième pillage de la semaine** sans retour (« 10 oui »).
 7. **« Ne plus être amis »** : un seul suffit, en deux temps, et l'autre est prévenu. Aucun message libre.
@@ -72,6 +83,11 @@ peuvent-ils devenir amis par le même lien, sans coffre. La 14 : les coffres d'i
     renforts simultanés, pas les amis. Aucun chiffre ne change sans son accord.
 11. **Entre joueurs déjà dans le même océan, le lien n'est pas un parrainage** : ni coffre, ni place parmi les dix, ni bonus
     (« 13 »).
+12. **Ils peuvent devenir amis par accord des deux**, sans coffre, et **se suivre** (« 16 oui ») : en montant, chacun peut
+    s'installer à côté de l'autre, et chacun paie. Toutes les autres règles d'un ami valent pour eux : trente au plus,
+    un seul suffit pour finir, renforts, espion, pillage toujours dans le même sens. **Choix de Claude** : on demande, on
+    répond et on arrête **sur la fiche d'un joueur** ; l'onglet Amis montre les demandes reçues. Une demande vit sept
+    jours, dix en cours au plus, et un refus n'est pas dit à qui a demandé (conception, partie 5.6).
 
 **Comment se posent les places 501 à 510** (**choix de Claude**, conception, partie 5.4) : la taille d'un océan reste 500, et
 dix numéros s'ajoutent à côté. Les invités vont sur des cases vides de la grille, à 25 à 60 cases de leur ami ; personne
@@ -92,10 +108,14 @@ la fin de la saison ; un signalement de même adresse reste, même entre amis.
 
 ## Ce qui reste à décider
 
-Deux joueurs déjà dans le même océan peuvent-ils quand même devenir amis, si l'autre dit oui, sans coffre ? Sa réponse 13 ne le
-dit pas ; la question lui est posée (n° 16). En attendant, leur lien ouvre leur partie, et rien d'autre.
+À la saison suivante, deux amis le restent-ils, et le jeu les remet-il dans le même océan ? « dans la suite de l'aventure »
+peut le vouloir dire. Conseil : oui aux deux, tant qu'il reste une place ordinaire (conception, partie 11). Aucune des
+branches prévues n'attend cette réponse.
 
 ## Écarté
+
+- **Accepter une demande dans l'onglet et demander sur la fiche** : deux endroits pour une même chose. Tout est sur la fiche.
+- **Dire à qui demande qu'il a été refusé** : une occasion de se fâcher, sans rien à y faire.
 
 - **Compter dès le lien ouvert** : un navigateur vidé en boucle suffirait.
 - **Refuser deux comptes d'un même Wi-Fi** : une famille joue ensemble. On mesure, on ne refuse pas.
@@ -110,10 +130,10 @@ dit pas ; la question lui est posée (n° 16). En attendant, leur lien ouvre leu
 
 ## Conséquences
 
-- Quatre tables, un chemin `/amis`, un ordre `takeFriendChests`, un champ facultatif à `migrate` et à `/etat`. Rien de cela
+- Cinq tables, un chemin `/amis`, un ordre `takeFriendChests`, un champ facultatif à `migrate` et à `/etat`. Rien de cela
   n'est écrit par cette branche : l'ordre des branches est dans la conception, partie 12.
 - La version de la partie montera une fois pour le rapport d'espionnage.
-- Deux défauts d'aujourd'hui sont à corriger d'abord : un vrai joueur est montré dans la zone de l'organisme dont il tient la
-  place, et deux joueurs peuvent partager une case de la quatrième zone (conception, faits 18 et 19).
+- Les deux défauts à corriger d'abord le sont (ADR 0189, dans `prochaine-version`) : un vrai joueur est vu là où il vit, et
+  chacun a sa case. La naissance évite aussi une case prise ; elle devra garder la case choisie près de l'ami.
 - La limite de création de comptes par adresse (R-22) est à faire avant de montrer le lien.
 - La page des règles et de la confidentialité change avec l'onglet.
