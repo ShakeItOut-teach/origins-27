@@ -3,7 +3,7 @@ export const frUpdates = {
   "menu.updates": "Nouveautés",
   "gesture.updatesOpen": "Nouveautés ouvertes",
   "update.oceanAbove":
-    "L’océan se voit d’en haut\u00A0: chaque rival et chaque gisement est à sa vraie place. Touchez une case libre pour y déménager.",
+    "L’océan se voit d’en haut\u00A0: chaque rival et chaque gisement est à sa vraie place. Touchez une case libre pour vous y déplacer.",
   "update.threeMarches":
     "{marches} marches peuvent partir en même temps, chacune vers sa cible. La carte les suit et les rappelle.",
   "update.quickParty":
@@ -32,7 +32,7 @@ export const frUpdates = {
     "Le rapport d’un combat montre d’abord vos gains, puis l’attaque face à la défense.",
   "update.earlyQueue": "Les chantiers se mettent en file dès vos premiers organites.",
   "update.genesPage":
-    "Les gènes se choisissent dans Évoluer, avec l’effet de chacun sous les yeux.",
+    "Les gènes se choisissent dans Évoluer\u00A0: chaque gène à prendre montre son effet.",
   "update.sparedCells":
     "Flagelle et Mobilité épargnent des cellules filles au combat, au lieu de raccourcir les trajets.",
   "update.lossCuts":
@@ -65,7 +65,7 @@ export const frUpdates = {
   "update.missingPath":
     "Quand un organite vous manque, l’écran dit lequel\u00A0; touchez son nom pour y aller.",
   "update.birthUpkeep":
-    "Avant de faire naître, le haut de la page dit ce que les cellules filles mangeront par heure.",
+    "Réglez le nombre de naissances\u00A0: le haut de la page dit ce que vos cellules filles mangeront par heure.",
   "update.birthQueue": "Les naissances se mettent en file.",
   "update.hoursTimer": "Un minuteur de plus d’une heure s’écrit en heures et minutes.",
   "update.foldHelp":

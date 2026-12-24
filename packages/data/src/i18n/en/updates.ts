@@ -30,7 +30,7 @@ export const enUpdates = {
     "The chest shakes, then opens: a card for a hero, a drop for essences. The rarer the hero, the finer the party.",
   "update.battleReport": "A fight’s report first shows your gains, then attack facing defence.",
   "update.earlyQueue": "Worksites line up in a queue from your very first organelles.",
-  "update.genesPage": "Genes are chosen in Evolve, with the effect of each in plain sight.",
+  "update.genesPage": "Genes are chosen in Evolve: each gene you can take shows its effect.",
   "update.sparedCells":
     "Flagellum and Mobility spare daughter cells in fights, instead of shortening trips.",
   "update.lossCuts": "Loss reductions no longer add up: together, they spare less than before.",
@@ -59,7 +59,7 @@ export const enUpdates = {
   "update.missingPath":
     "When you lack an organelle, the screen says which one; tap its name to go there.",
   "update.birthUpkeep":
-    "Before a birth, the top of the page shows what the daughter cells will eat per hour.",
+    "Set the number of births: the top of the page shows what your daughter cells will eat per hour.",
   "update.birthQueue": "Births line up in a queue.",
   "update.hoursTimer": "A timer longer than an hour reads in hours and minutes.",
   "update.foldHelp": "Evolve tab: explanations fold behind a “?”.",
