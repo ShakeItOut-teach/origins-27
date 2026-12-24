@@ -34,6 +34,16 @@ describe("la fiche d'un organite, une fenêtre nommée", () => {
     expect(html).toMatch(/<h2 id="titre-fiche">Vacuole<\/h2>/);
   });
 
+  it("à 320 px, « Jonctions communicantes » n'élargit pas la fiche", () => {
+    const css = disk.readFileSync(new URL("./OrganelleSheet.css", import.meta.url), "utf8");
+    const narrow = css.slice(css.indexOf("@media (max-width: 359px) {"));
+    const rule = /\.sheet\.organelle-sheet:not\(\.is-full\) > \.sheet-head \{([^}]*)\}/.exec(
+      narrow,
+    );
+    expect(rule?.[1]).toContain("grid-template-columns: auto 1fr auto minmax(0, var(--space-3));");
+    expect(rule?.[1]).toContain("padding-right: 0;");
+  });
+
   it("la fiche passe par Dialog, sans voile ni rôle faits à la main", () => {
     const sheet = app.slice(app.indexOf("function OrganelleSheet("));
     const body = sheet.slice(0, sheet.indexOf("\n}\n"));
