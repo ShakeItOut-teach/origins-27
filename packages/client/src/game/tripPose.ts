@@ -276,8 +276,9 @@ export class TripPoser {
     pose.isPushing = locoOf(pose.who) === "rampe";
   }
 
-  private faces(trip: SwimTrip, { turn }: Pose): boolean {
-    const { isBack, isFight, joined } = this.turn;
+  private faces(trip: SwimTrip, { rank, turn }: Pose): boolean {
+    const { isBack, isFight, joined, met } = this.turn;
+    if (isFight && met >= 1) return (trip.seats[rank]?.x ?? 0) > 0;
     if (isFight || (isBack && joined < 1)) return Math.cos(turn) < 0;
     return trip.road.to.x < 0 !== isBack;
   }
@@ -298,9 +299,9 @@ export class TripPoser {
       this.count += 1;
       this.dress(trip, pose, rank, isStill);
       this.lay(trip, moment, pose);
+      pose.isFlipped = this.faces(trip, pose);
       if (!isStill) this.gait.swim(pose, at, isFight ? CALM : 1);
       this.keepIn(scene, pose);
-      pose.isFlipped = this.faces(trip, pose);
       this.join(way, pose, moment.cell);
       this.keepIn(scene, pose);
     }

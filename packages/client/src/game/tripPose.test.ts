@@ -95,6 +95,27 @@ describe("la place des cellules", () => {
     expect(Math.max(...angles) - Math.min(...angles)).toBeGreaterThan(Math.PI / 2);
   });
 
+  it("au combat, une cellule au-dessus ou au-dessous de la proie ne se retourne pas", () => {
+    for (const [x, y] of [
+      [0, -45],
+      [3, 45],
+      [-4, 45],
+      [2.6e-15, 45],
+    ] as const) {
+      const base = tripOf({ party: partyOf({ swift: 1 }) });
+      const trip = {
+        ...base,
+        road: { ...base.road, to: { x: 0, y: -260 } },
+        seats: [{ x, y, side: 0, far: 45 }],
+      };
+      const sides = new Set<boolean>();
+      for (let now = 62_000; now < 66_000; now += 16) {
+        for (const { isFlipped } of posesAt(trip, now)) sides.add(isFlipped);
+      }
+      expect(sides.size, `${String(x)}, ${String(y)}`).toBe(1);
+    }
+  });
+
   it("au retour, les survivantes rentrent chargées, tête vers la cellule, les autres s'effacent", () => {
     const left = partyOf({ hunter: 15, armored: 0, swift: 15 });
     const trip = tripOf({ left, load: "proteins" });
