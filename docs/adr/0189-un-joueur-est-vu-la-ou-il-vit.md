@@ -54,6 +54,8 @@ en préparant l'onglet Amis et reproduits par des essais avant d'être corrigés
 5. **On voit qui partage sa case** (`rivalsIn`, `core/src/rivals.ts`). L'exclusion datait du palier 6, avant que
    des joueurs se déplacent. Il reste des cas rares où deux cellules se retrouvent au même endroit (la même
    minute, un organisme simulé qui monte sur un joueur déplacé) : elles se voient et sont à un pas.
+   Sur la carte, l'autre est un point au centre de sa propre cellule : toucher ce centre (à moins de 10 px) ouvre sa
+   fiche, toucher le reste de l'anneau mène toujours à la lame (`dotUnder`, `client/src/game/mapBeings.ts`).
 6. **Les attaquants sont les six organismes simulés les plus proches** (`attackers`, `core/src/incoming.ts`), alliés
    écartés ensuite. Avant, on coupait la liste à six voisins, puis on en ôtait les vrais joueurs : un joueur entouré
    de vrais joueurs dans sa zone n'avait plus d'attaquant, et l'attaque était remise sans fin. La liste « Les
@@ -117,6 +119,7 @@ en préparant l'onglet Amis et reproduits par des essais avant d'être corrigés
 - `core/src/climb.test.ts` : la remontée sur une case prise, sans case libre, et deux joueurs déjà ensemble.
 - `server/src/true-cell.test.ts` : durée de l'attaque et rapport entre les deux vraies cases ; refus sans rien
   dépenser ; attaque déjà en route ; naissance sur une case prise, et sur une case libre.
+- `client/src/game/oceanTouch.test.ts` : « un point au centre de l'anneau s'ouvre au centre, et l'anneau autour ».
 - Deux essais d'avant reposaient sur le défaut (une vitrine d'une zone, un joueur vu dans une autre) : leur
   vitrine dit maintenant la zone où l'essai la montre.
 - `pnpm test:mondes` : tout est vert avant et après. Six mondes sur huit donnent des mesures identiques à l'octet.
