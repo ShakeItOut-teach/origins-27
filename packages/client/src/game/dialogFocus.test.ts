@@ -135,11 +135,14 @@ class FakeElement extends FakePage {
 }
 
 /** Une touche, et ce qu'elle a fait de l'évènement. */
-function key(name: string, shiftKey = false) {
+function key(name: string, shiftKey = false, more: { repeat?: boolean; target?: unknown } = {}) {
   const seen = { stopped: false, prevented: false };
   const event = {
     key: name,
     shiftKey,
+    repeat: false,
+    target: null,
+    ...more,
     stopPropagation: () => {
       seen.stopped = true;
     },
@@ -200,6 +203,23 @@ describe("un dialogue qui laisse la lame libre (F-12)", () => {
       closed: () => closed,
     };
   }
+
+  it("garder Entrée enfoncée n'actionne aucun bouton d'un dialogue", () => {
+    class FakeButton extends FakeElement {}
+    vi.stubGlobal("HTMLButtonElement", FakeButton);
+    const { panel, closed } = open();
+    const pressed = (name: string, repeat: boolean, target: unknown): boolean => {
+      const { event, seen } = key(name, false, { repeat, target });
+      panel.fire("keydown", event);
+      return seen.prevented;
+    };
+    const button = new FakeButton(new FakePage(), true);
+    expect(pressed("Enter", true, button)).toBe(true);
+    expect(pressed("Enter", false, button)).toBe(false);
+    expect(pressed("Enter", true, new FakeElement(new FakePage(), true))).toBe(false);
+    expect(pressed("ArrowDown", true, button)).toBe(false);
+    expect(closed()).toBe(0);
+  });
 
   it("à l'ouverture, le focus va à la croix, premier élément de la fiche", () => {
     const { page, croix } = open();

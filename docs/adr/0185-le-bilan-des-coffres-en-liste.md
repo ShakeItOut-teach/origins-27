@@ -49,6 +49,8 @@ Dessiné sur la planche :
   déjà posé et le « Continuer » du bilan des héros ne font rien : un double toucher fermait ce qu'il venait de
   montrer. Le délai part de l'arrivée du bilan, même quand les coffres s'ouvrent à la suite. La croix, Échap et
   le « Continuer » d'un coffre seul restent immédiats.
+- **Garder Entrée enfoncée n'actionne un bouton d'un dialogue qu'une fois**, dans tous les dialogues du jeu :
+  la touche traversait toute l'ouverture d'un coffre. Les champs et les listes gardent leur répétition.
 - **Un héros débloqué qui a aussi reçu des essences** montre les deux, « Débloqué » et « +5 ».
 - **Un héros déjà au joueur** est net, sans mot. Sa barre dit le chemin vers sa prochaine étoile, comme à
   l'ouverture. À cinq étoiles, « Toutes ses étoiles » la remplace, et sa ligne va en bas. Avant que les héros
