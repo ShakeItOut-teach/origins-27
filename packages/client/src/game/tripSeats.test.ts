@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import type { Box } from "./mapBoxes";
+import { slid } from "./nearCamera";
+import { labelBeside } from "./tripScene";
 import { seatsAround } from "./tripSeats";
 import {
   army,
@@ -18,11 +21,21 @@ const SLOTS = Array.from({ length: 22 }, (_, index) => index * 23);
 const SEAS = Array.from({ length: 11 }, (_, index) => index * 46);
 const HALF = 14;
 
+function ownLabel({ ground, placed }: Lay, id: string): Box[] {
+  const { home, cell, places, ring } = ground;
+  const to = placed.get(id);
+  return places.flatMap(({ x, y, box }) => {
+    if (x !== to?.x || y !== to.y) return [];
+    const label = labelBeside(box, ring);
+    return label === null ? [] : [slid(label, (x - home.x) * cell, (y - home.y) * cell)];
+  });
+}
+
 function hiddenShare(lays: readonly Lay[]): number {
   let [seats, hidden] = [0, 0];
   for (const lay of lays) {
     for (const id of lay.ids) {
-      const walls = wallsAround(lay, id);
+      const walls = [...wallsAround(lay, id), ...ownLabel(lay, id)];
       for (const total of [45, 2400]) {
         const trip = swimTo(lay, tripTo(id, { party: army(total) }));
         expect(trip.seats).toHaveLength(trip.crew.length);
