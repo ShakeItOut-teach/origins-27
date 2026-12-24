@@ -7,6 +7,7 @@ import { battleRuleNumbers } from "./battleRules";
 import { landWordKey } from "./eventNames";
 import { WALL, factIcons, line, percent, signed, troopIcon } from "./facts";
 import type { Fact, FactIcon, FactPart } from "./facts";
+import { humanNote } from "./heroTimes";
 import type { BattleReport } from "./reportText";
 import { fillText, formatCount, localeOf, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
@@ -273,5 +274,7 @@ export function battleRules(lang: Lang, report: BattleReport): string[] {
     battleRuleNumbers(),
   );
   const foe = battle.mine === "attacker" ? battle.defender : battle.attacker;
-  return foe.lossPercent === null ? [rules, t("battle.simulated")] : [rules];
+  if (foe.lossPercent === null) return [rules, t("battle.simulated")];
+  const taught = report.kind === "defense" && report.trained !== undefined;
+  return taught ? [rules, humanNote(lang)] : [rules];
 }

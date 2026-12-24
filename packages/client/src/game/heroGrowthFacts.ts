@@ -6,6 +6,7 @@ import type { HeroId, StatId, TextKey } from "@o27/data";
 import { line, sideShape, signed } from "./facts";
 import type { Fact, FactPart } from "./facts";
 import { amberFact, cellsFact } from "./heroPurse";
+import { humanNote } from "./heroTimes";
 import { heroName, slotFits, slotOf } from "./heroView";
 import { signedPercent } from "./researchTree";
 import { bonusText, changeFact, statFact } from "./statFacts";
@@ -41,10 +42,10 @@ export function experienceGauge(lang: Lang, owned: OwnedHero): GaugeFact | null 
 }
 
 export function experienceNotes(lang: Lang, tier: number): string[] {
-  const { timesHuman, timesLeviathan } = HEROES.experience;
+  const { timesLeviathan } = HEROES.experience;
   return [
     t(lang, "hero.helpLevel"),
-    ...(duelsOpen(tier) ? [fillText(t(lang, "hero.helpHuman"), { n: timesHuman })] : []),
+    ...(duelsOpen(tier) ? [humanNote(lang)] : []),
     ...(isVisible("zoneEvents", tier)
       ? [fillText(t(lang, "hero.helpLeviathan"), { n: timesLeviathan })]
       : []),

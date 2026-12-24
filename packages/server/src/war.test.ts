@@ -707,6 +707,49 @@ describe("une attaque menée par un héros de mouvement garde des instants entie
   });
 });
 
+describe("deux attaques du même joueur le même jour, jouées par le serveur (B-01, T1-H8)", () => {
+  it("seule la première défense apprend ×10 au héros, et le compte tient d'une visite à l'autre", async () => {
+    const guard = "heros-ammonite";
+    const guarded = (state: PlayerState): PlayerState => ({
+      ...state,
+      troops: partyOf({ hunter: 200 }),
+      heroes: {
+        ...state.heroes,
+        owned: { [guard]: { level: 1, stars: 0, experience: 0 } },
+        defense: guard,
+      },
+    });
+    const many = (state: PlayerState) => ({ ...state, troops: partyOf({ hunter: 400 }) });
+    const { repo, war, time, deps, bob0 } = await world(SEASON, null, {
+      alice: many,
+      bob: guarded,
+    });
+    const learned: number[] = [];
+    for (const order of [1, 2]) {
+      const sent = await handleOrder(deps, ALICE, {
+        orderId: id(order),
+        order: {
+          type: "sendRaid",
+          rival: `o:${String(bob0.slot)}`,
+          party: partyOf({ hunter: 100 }),
+        },
+      });
+      if (sent.status !== "done") throw new Error("envoi attendu");
+      expect(sent.outcome).toMatchObject({ ok: true });
+      time.now = (firstSortie(sent.state, "raid")?.returnsAt ?? 0) + 1000;
+      const bob = await handleState(deps, BOB);
+      if (bob.status !== "done") throw new Error("état attendu");
+      learned.push(bob.state.reports[0]?.trained?.experience ?? 0);
+      expect((await handleState(deps, ALICE)).status).toBe("done");
+    }
+    expect(war.attacks().map(({ status }) => status)).toEqual(["resolved", "resolved"]);
+    const [first = 0, second = 0] = learned;
+    expect(second).toBeGreaterThan(0);
+    expect(first).toBeGreaterThan(5 * second);
+    expect(Object.values((await stateOf(repo, BOB)).duels.guarded)).toEqual([2]);
+  });
+});
+
 describe("la partie illisible d'un autre ne bloque pas un joueur sain (B-31)", () => {
   it("la partie illisible d'une cible : espionner et attaquer sont refusés, rien n'est dépensé", async () => {
     const { repo, war, deps, bob0 } = await world();

@@ -15,7 +15,7 @@ import { defenseLines, heroSide } from "./battle-hero";
 import { humansBySlot } from "./crowd";
 import { trackFights } from "./amber";
 import { duelDefenderEvent } from "./duel-events";
-import { attacksToday, duelsAt } from "./duels";
+import { attacksToday, duelsAt, oneMore } from "./duels";
 import { helperLinesOf, withFallen } from "./duel-helpers";
 import { bounceRaid } from "./escort";
 import { combatLossPercent, partyOf, partySize, spared, takeLosses } from "./hunt";
@@ -440,7 +440,7 @@ export function resolveDuel(input: DuelInput): DuelResult {
       bricks: d.resources.bricks - taken.bricks,
       proteins: d.resources.proteins - taken.proteins,
     },
-    duels: { ...duels, lost },
+    duels: { ...duels, lost, guarded: oneMore(duels.guarded, a.slot) },
     shieldUntil: won
       ? Math.max(d.shieldUntil, when + BALANCE.rivals.incoming.shieldHours * HOUR_MS)
       : d.shieldUntil,

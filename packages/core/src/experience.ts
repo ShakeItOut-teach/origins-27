@@ -109,7 +109,7 @@ export interface FightExperience {
   readonly foe: FightFoe;
 }
 
-export function experienceOf(event: GameEvent): FightExperience | null {
+export function experienceOf(event: GameEvent, firstToday = true): FightExperience | null {
   const fight = fightOf(event);
   if (fight === null || fight.hero === null) return null;
   const { hero, foe } = fight;
@@ -118,7 +118,8 @@ export function experienceOf(event: GameEvent): FightExperience | null {
   if (foe !== "human") {
     return { hero, foe, experience: learned * (foe === "leviathan" ? timesLeviathan : timesPve) };
   }
-  const percent = 100 * timesPve + (timesHuman - timesPve) * evenness(fight.battle);
+  const more = firstToday ? (timesHuman - timesPve) * evenness(fight.battle) : 0;
+  const percent = 100 * timesPve + more;
   return { hero, foe, experience: Math.floor((learned * percent) / 100) };
 }
 

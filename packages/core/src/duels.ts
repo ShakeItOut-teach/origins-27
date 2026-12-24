@@ -2,7 +2,7 @@ import type { Duels, PlayerState } from "./types";
 import { seasonDay } from "./unlock";
 
 export function noDuels(): Duels {
-  return { day: 0, targets: {}, week: 0, lost: { sugar: 0, bricks: 0, proteins: 0 } };
+  return { day: 0, targets: {}, guarded: {}, week: 0, lost: { sugar: 0, bricks: 0, proteins: 0 } };
 }
 
 export function duelsAt(state: PlayerState, when: number): Duels {
@@ -14,9 +14,20 @@ export function duelsAt(state: PlayerState, when: number): Duels {
   return {
     day,
     targets: sameDay ? state.duels.targets : {},
+    guarded: sameDay ? state.duels.guarded : {},
     week,
     lost: sameWeek ? state.duels.lost : { sugar: 0, bricks: 0, proteins: 0 },
   };
+}
+
+type Slots = Readonly<Record<string, number>>;
+
+export function oneMore(slots: Slots, slot: number): Slots {
+  return { ...slots, [String(slot)]: (slots[String(slot)] ?? 0) + 1 };
+}
+
+export function guardsToday(state: PlayerState, rival: string): number {
+  return state.duels.guarded[rival.slice(2)] ?? 0;
 }
 
 export function attacksToday(state: PlayerState, slot: number): number {
@@ -25,9 +36,5 @@ export function attacksToday(state: PlayerState, slot: number): number {
 
 export function countAttack(state: PlayerState, slot: number): PlayerState {
   const duels = duelsAt(state, state.now);
-  const key = String(slot);
-  return {
-    ...state,
-    duels: { ...duels, targets: { ...duels.targets, [key]: (duels.targets[key] ?? 0) + 1 } },
-  };
+  return { ...state, duels: { ...duels, targets: oneMore(duels.targets, slot) } };
 }

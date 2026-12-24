@@ -123,7 +123,8 @@ export const enHeroes = {
   "hero.summaryHeroes": "New heroes: {n}",
   "hero.summaryAmber": "Amber gained: {n}",
   "hero.helpLevel": "By fighting, a hero gains experience and levels up on its own.",
-  "hero.helpHuman": "{n} times more against a human species as strong as you.",
+  "hero.helpHuman":
+    "Against a human species as strong as you, a hero gains {n} times more experience. If it attacks you several times in a day, only the first defence counts this way.",
   "hero.helpLeviathan": "{n} times more against the Leviathan.",
   "hero.helpForce": "Levels and stars make its strength; its place bonus follows.",
   "hero.helpDevour":

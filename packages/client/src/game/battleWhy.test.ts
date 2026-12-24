@@ -356,6 +356,20 @@ describe("les règles que dit la légende", () => {
     );
   });
 
+  it("une défense qui a appris au héros dit la règle de la première défense du jour (T1-H8)", () => {
+    const trained = { hero: "heros-limule", experience: 30, level: 1, from: 1 } as const;
+    const told = (lang: Lang, kind: Report["kind"], battle: Battle): string[] =>
+      battleRules(lang, { ...report(kind, battle), trained });
+    expect(told("fr", "defense", held)).toEqual([
+      ...battleRules("fr", report("defense", held)),
+      expect.stringContaining("seule la première défense compte"),
+    ]);
+    expect(told("en", "defense", held).at(-1)).toContain("only the first defence counts");
+    const simulated = { ...held, attacker: { ...held.attacker, lossPercent: null } };
+    expect(told("fr", "defense", simulated).join()).not.toContain("première défense");
+    expect(told("fr", "raid", lost).join()).not.toContain("première défense");
+  });
+
   it("une chasse et le Léviathan ont leurs règles, pas celles d'une attaque", () => {
     expect(battleRules("fr", report("hunt", lost))).toEqual([expect.stringMatching(/^Une chasse/)]);
     expect(battleRules("fr", report("leviathan", held))[0]).toMatch(/repousse, sans perte/);

@@ -786,12 +786,50 @@ describe("le plafond de pillage de la semaine", () => {
     const cap = Math.floor((capacity(d, "sugar") * BALANCE.rivals.versus.weeklyLootPercent) / 100);
     const hit: PlayerState = {
       ...d,
-      duels: { day: 10, targets: {}, week: 2, lost: { sugar: cap, bricks: 0, proteins: 0 } },
+      duels: {
+        day: 10,
+        targets: {},
+        guarded: {},
+        week: 2,
+        lost: { sugar: cap, bricks: 0, proteins: 0 },
+      },
     };
     expect(free.sugar).toBeGreaterThan(0);
     expect(lootable(hit, d.now).sugar).toBe(0);
     // La semaine suivante, le plafond repart.
     expect(lootable(hit, SEASON + 14 * DAY_MS).sugar).toBe(Math.min(d.resources.sugar, cap));
+  });
+});
+
+describe("un complice ne nourrit pas le héros d'un défenseur (ADR 0173, T1-H8)", () => {
+  const guard = "heros-ammonite";
+  const guarded = (state: PlayerState): PlayerState => {
+    const owned = { [guard]: { level: 1, stars: 0, experience: 0 } };
+    return { ...state, heroes: { ...state.heroes, owned, defense: guard } };
+  };
+  const attacked = (a: PlayerState, d: PlayerState, slot = a.slot): PlayerState => {
+    const troops = partyOf({ hunter: 30 });
+    const defender = { ...d, troops, shieldUntil: 0 };
+    const sent = send({ ...a, troops }, defender, 30);
+    if (!sent.ok) throw new Error(`envoi attendu : ${sent.error}`);
+    const attacker = { ...sent.state, slot };
+    return resolveDuel({ attack: "x", attacker, defender, helpers: [] }).defender.state;
+  };
+  const learned = (d: PlayerState): number => d.reports[0]?.trained?.experience ?? 0;
+
+  it("la même espèce qui attaque deux fois le même jour n'apprend ×10 qu'une fois au défenseur", () => {
+    const { a, d } = pair(30, 30);
+    const first = attacked(a, guarded(d));
+    expect(learned(first)).toBeGreaterThan(0);
+    const second = attacked(a, first);
+    expect(learned(second)).toBe(Math.floor(learned(first) / 10));
+    expect(learned(attacked(a, second))).toBe(learned(second));
+    expect(learned(attacked(a, second, a.slot + 1))).toBe(learned(first));
+    const midnight = SEASON + 10 * DAY_MS;
+    const late = advance(a, midnight - 1000).state;
+    const morrow = attacked(late, second);
+    expect(morrow.reports[0]?.at).toBeGreaterThan(midnight);
+    expect(learned(morrow)).toBe(learned(first));
   });
 });
 

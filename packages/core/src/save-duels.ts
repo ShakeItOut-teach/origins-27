@@ -4,9 +4,16 @@ import { isCount, isRecord, readCounts } from "./save-guards";
 import { sortedByKey } from "./save-parts";
 import type { Duels } from "./types";
 
-export function writeDuels({ day, targets, week, lost }: Duels): Duels {
-  const { sugar, bricks, proteins } = lost;
-  return { day, targets: sortedByKey(targets), week, lost: { sugar, bricks, proteins } };
+export function writeDuels(duels: Duels): Partial<Duels> {
+  const { sugar, bricks, proteins } = duels.lost;
+  const guarded = sortedByKey(duels.guarded);
+  return {
+    day: duels.day,
+    targets: sortedByKey(duels.targets),
+    ...(Object.keys(guarded).length === 0 ? {} : { guarded }),
+    week: duels.week,
+    lost: { sugar, bricks, proteins },
+  };
 }
 
 function readSlots(value: unknown): Readonly<Record<string, number>> {
@@ -23,6 +30,7 @@ export function readDuels(value: unknown): Duels {
   return {
     day: value.day,
     targets: readSlots(value.targets),
+    guarded: readSlots(value.guarded),
     week: value.week,
     lost: readCounts(RESOURCE_IDS, value.lost),
   };

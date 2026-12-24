@@ -241,6 +241,7 @@ export interface Duels {
   readonly day: number;
   /** Attaques envoyées ce jour-là, par place visée. */
   readonly targets: Readonly<Record<string, number>>;
+  readonly guarded: Readonly<Record<string, number>>;
   /** La semaine de saison du compteur `lost` (1 = la première). */
   readonly week: number;
   /** Ce que d'autres humains lui ont pris cette semaine, en millionièmes d'unité. */

@@ -38,6 +38,12 @@ describe("l'expérience d'un héros (ADR 0173)", () => {
     expect(after.label).toContain(`${human} fois plus`);
   });
 
+  it("dit que seule la première défense du jour compte ×10 contre la même espèce (T1-H8)", () => {
+    const [fr, en] = (["fr", "en"] as const).map((lang) => experienceNotes(lang, DUEL).at(-1));
+    expect(fr).toContain("seule la première défense compte");
+    expect(en).toContain("only the first defence counts");
+  });
+
   it("ne parle du Léviathan qu'au palier qui l'amène (F-03)", () => {
     expect(experienceNotes("fr", 8).join()).not.toContain("Léviathan");
     expect(experienceNotes("fr", 9).join()).toContain("Léviathan");

@@ -125,7 +125,8 @@ export const frHeroes = {
   "hero.summaryHeroes": "Nouveaux héros\u00a0: {n}",
   "hero.summaryAmber": "Ambre gagnée\u00a0: {n}",
   "hero.helpLevel": "En combattant, un héros prend de l’expérience et monte seul de niveau.",
-  "hero.helpHuman": "{n} fois plus contre une espèce humaine de votre force.",
+  "hero.helpHuman":
+    "Contre une espèce humaine de votre force, un héros prend {n} fois plus d’expérience. Si elle vous attaque plusieurs fois dans la journée, seule la première défense compte autant.",
   "hero.helpLeviathan": "{n} fois plus contre le Léviathan.",
   "hero.helpForce": "Niveaux et étoiles font sa force\u00a0; le bonus de sa place la suit.",
   "hero.helpDevour":
