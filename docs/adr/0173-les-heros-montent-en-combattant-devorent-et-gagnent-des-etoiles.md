@@ -108,7 +108,7 @@ héros. Les essences paient 27 à 34 étoiles sur 70. Au mieux, trois ou quatre 
 - Un héros déjà disparu ne revient pas.
 - **Un rapport garde le niveau du héros juste avant et juste après son expérience** (`trained.from` et
   `trained.level`), pour tous les combats, les chasses comprises. Le niveau d'avant va de 1 au niveau
-  d'après, sinon la sauvegarde est refusée. Un rapport qui ne le dit pas se relit sans l'inventer.
+  d'après, sinon la sauvegarde est refusée.
 - **Le recalage baisse le bonus de tous les héros, ceux des parties en cours compris** : un Légendaire au
   niveau 1 passe de 22 % à 1,6 %, un Légendaire au niveau 6 à trois étoiles de 47 % à 7,7 %. C'est la
   suite de la décision 5 : avec l'ancienne force, tous les joueurs finissaient à 24,9 %.

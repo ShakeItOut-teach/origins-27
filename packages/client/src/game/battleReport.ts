@@ -86,7 +86,7 @@ export function trainedFact(lang: Lang, report: Report): Fact | null {
   const { trained } = report;
   if (trained === undefined) return null;
   const name = heroName(lang, trained.hero);
-  const { from = trained.level, level } = trained;
+  const { from, level } = trained;
   const n = signed(lang, trained.experience);
   const gained = fillText(translate(lang, "battle.trained"), { name, n });
   const parts = [{ name }, { icon: line("levelUp"), text: n }];

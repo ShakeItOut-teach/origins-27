@@ -128,7 +128,7 @@ describe("la mesure des héros", () => {
       leader: "heros-limule",
     } as const;
     const trained = (experience: number) =>
-      ({ hero: "heros-limule", experience, level: 1 }) as const;
+      ({ hero: "heros-limule", experience, level: 1, from: 1 }) as const;
     const events: GameEvent[] = [
       { ...raid, trained: trained(3) },
       { ...raid, trained: trained(4) },

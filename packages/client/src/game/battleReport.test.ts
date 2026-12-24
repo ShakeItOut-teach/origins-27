@@ -262,7 +262,7 @@ describe("qui est en face, et quel rapport s'ouvre", () => {
 });
 
 describe("l'expérience du héros dans le rapport (ADR 0173)", () => {
-  const gain = { hero: "heros-limule", experience: 316, level: 13 } as const;
+  const gain = { hero: "heros-limule", experience: 316, level: 13, from: 13 } as const;
   const seen = [{ name: "Limule" }, { icon: line("levelUp"), text: "+316" }];
 
   it("dit qui a appris et combien, même quand le combat est perdu", () => {
