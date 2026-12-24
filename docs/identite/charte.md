@@ -221,7 +221,8 @@ une garde estimée est une plage hachurée entre deux repères.
 cellules de 29 px pour 3, 45 ou 2 400 envoyées, jamais plus que le vrai nombre, trois au plus de
 loin. Elles sortent une à une, la tête vers leur route, contournent les lieux, entourent la proie et
 rentrent, un grain contre elles à la couleur de ce qu'elles rapportent (or, corail, vert). Chacune
-nage comme son modèle ; aucune ne porte son niveau (G-06). Une récolte est une seule bulle ciliée, à
+nage comme son modèle, trois petites bulles derrière elle, sauf au combat et avec « réduire les
+animations » ; aucune ne porte son niveau (G-06). Une récolte est une seule bulle ciliée, à
 la couleur de la cellule du joueur, qui revient avec trois grains. Sans cerne ni rond dessous : seules
 les sorties du joueur y sont dessinées, et le pointillé de ce qui reste à faire dit l'étape (corail à
 l'aller, or au retour). Une attaque qui vient se dit par la bande de l'attaque (§ 6), pas sur la carte.
@@ -453,6 +454,10 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
   | Un tour complet                  | 16 s      | `--dur-spin`         | les cellules de la Sphère tournent sur elles-mêmes, sans à-coup                                                                                 |
   | Un onglet nouveau s'annonce      | 6 s       | `--dur-story`        | l'annonce reste le temps d'être lue, puis s'en va d'elle-même (ADR 0147) ; le nom du jeton date des récits en images, retirés par l'ADR 0168    |
 
+  Sur la carte, les mêmes durées mais plus d'ampleur, pour se lire sur une cellule de 29 px qui se tourne
+  (lecture de Claude, ADR 0181, décision 2) : 12,6° de chaque côté pour des cils, 20,6° pour une patte,
+  9,2° de chaque côté pour un balancement, une onde de 3,2 points pour un flagelle ou une queue.
+
   Quatre courbes : `--ease-enter` (ce qui arrive), `--ease-natural` (ce qui vit),
   `--ease-precise` (ce qui frappe), `--ease-steady` (ce qui tourne sans fin, à vitesse égale). Les effets sont rangés dans
   `packages/client/src/theme/motion.css`.
@@ -643,7 +648,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   l'en-tête, repère, bouton icône) ou 20 px (dans un texte, une pastille de ressource, une croix de
   fiche). Une gravure mesure 40 px (médaillon), 32, 24 ou
   20 px (fiche, liste, texte). Jamais entre deux. Une cellule fille : 32 px dans une fiche, 24 px
-  dans une liste, 20 px dans un texte (ADR 0107) ; au Centrosome, 40 px sur une case, 56 px si
+  dans une liste, 20 px dans un texte (ADR 0107) ; en route sur la carte, 29 px (film A, choisi par le
+  propriétaire le 24/12/2026, ADR 0181) ; au Centrosome, 40 px sur une case, 56 px si
   l'écran a au moins 800 px de haut, et dans le rond du panneau (88 px ; 112 px sur ces écrans dès
   400 px de large ; 56 px sous 360 px de large et au-dessus du clavier) un peu moins des trois quarts du rond (ADR 0163) ; dans une armée où combat un APEX, deux fois
   moins : 16, 12 et 10 px (ADR 0116). L'APEX en unité prend les tailles d'une cellule fille. La
@@ -689,7 +695,10 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-08 — Jamais une icône retouchée à la main.** Une icône au trait est dessinée une fois, dans
   `ui/LineIcon.tsx` : grille de 24, trait de 1,5, bouts et angles ronds, sans remplissage, la
   couleur du texte qui la porte. Une gravure garde ses mesures calculées par `engrave.ts`
-  (contour 2,3 ; hachures 0,75 ; ombre décalée de 1,3 et 1,4 ; lavis décalé de 2,2 et 2,5). —
+  (contour 2,3 ; hachures 0,75 ; ombre décalée de 1,3 et 1,4 ; lavis décalé de 2,2 et 2,5). Une exception (lecture de Claude, ADR 0181, décision 7) : sur la carte,
+  une cellule fille qui se tourne n'a ni trait d'ombre ni lavis décalé ; gravés d'avance, ils
+  tourneraient avec elle et passeraient du côté de la lumière (G-28). Ses hachures, posées après,
+  disent l'ombre. —
   _Machine, à construire._
 - **G-09 — Toujours les mêmes signes de ressource.** L'hexagone du sucre, les briques, les grains
   des protéines et l'éclair de l'énergie, au trait, sont les mêmes dans la pastille, le coût, le
@@ -1006,7 +1015,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   à la fois hors de la planche ; une vue cachée arrête sa boucle (règle F-16). Sur la carte, les
   troupes en route sont peintes sur une seule toile : douze cellules au plus par sortie, trente-six
   pour trois sorties, gravées d'avance, sans flou (propriétaire, 24/12/2026 : « Oui, c'est fluide,
-  j'accepte l'exception », ADR 0181, décision 10). Seule autre exception : le halo du chapeau du coffre
+  j'accepte l'exception », ADR 0181, décision 10). Chacune laisse, tant qu'elle avance, un sillage de
+  trois petites bulles au plus sur la même toile (précision de Claude : la question posée ne parlait
+  que des cellules). Seule autre exception : le halo du chapeau du coffre
   champignon (G-30), un lavis flou qui respire avec le coffre dans sa scène d'ouverture
   (propriétaire, 21/12/2026 : « Oui validés », à la recommandation « A : le garder et écrire
   l'exception », ADR 0152, décision 11). À l'ouverture d'un coffre, les essences, leurs

@@ -4,7 +4,7 @@ Date : 2026-12-24 · État : accepté (film choisi par le propriétaire le 24/12
 l'ADR 0107, le point 5 pour ce qui se dessine en route : au plus trois silhouettes avec leur rang, la
 tête toujours à droite, les trois grains d'une récolte. Précise, dans l'ADR 0169, le point 5 : le
 groupe suit une route qui contourne les lieux, et le temps écrit sur le trajet suit cette route.
-Change la charte v3 : § 7, § 11, G-06, G-28, G-51 et G-54.
+Change la charte v3 : § 7, § 8, § 11, G-05, G-06, G-08, G-28, G-51 et G-54.
 
 ## Ce que le propriétaire a dit
 
@@ -48,6 +48,10 @@ refuse. La route était une ligne droite : le groupe passait sous les lieux et s
    reptation, cils, marche ou dérive. Cils, marche et dérive avancent du même pas ; la dérive gonfle
    et ondule aussi son corps. La Cuirassée, elle, avance lourdement, en se dandinant à peine, et ferme
    la marche : son dessin le déclare (`isHeavy`, `game/troopKit.ts`).
+   Chaque morceau bat à la durée de son mouvement (charte, § 8), la même qu'au Centrosome ; la Sphère
+   fait un tour en 16 s, sans à-coup. _Lecture de Claude :_ les mouvements sont plus amples qu'au
+   Centrosome, pour se lire sur une cellule de 29 px qui se tourne. Cils : 12,6° de chaque côté ;
+   pattes : 20,6° ; bras et rames : 9,2° de chaque côté ; flagelle et queue : une onde de 3,2 points.
 3. **La place vient de l'heure, sans hasard.** `game/cutTrips.ts` passe les heures du moteur (départ,
    arrivée, fin du combat, retour) ; elles ne changent pas. Le détour ne dure donc pas plus longtemps :
    les cellules vont un peu plus vite sur une route plus longue. Entre deux battements de l'horloge du
@@ -64,7 +68,10 @@ refuse. La route était une ligne droite : le groupe passait sous les lieux et s
    restent des éléments de page (`ui/MapTrips.tsx`).
 7. **La lumière ne tourne pas (G-28).** Une cellule se tourne vers sa route, son ombre non. Chaque
    sorte est gravée d'avance sans ses hachures ; tournée, elle les reçoit ensuite, toujours du
-   côté bas et droit de l'écran, et seulement sur son corps. Ce n'est pas une exception à la règle.
+   côté bas et droit de l'écran, et seulement sur son corps. Ce n'est pas une exception à G-28, mais
+   c'en est une à G-08. _Lecture de Claude :_ sur la carte, une cellule fille qui se tourne n'a ni
+   trait d'ombre ni lavis décalé. Gravés d'avance, ils tourneraient avec elle et passeraient du côté de
+   la lumière ; ses hachures, posées après, disent l'ombre.
 8. **Plus de niveau sur la carte.** C'est une exception à G-06, voulue par le propriétaire. Le niveau
    reste au Centrosome et dans les fiches.
 9. **La boucle s'arrête** quand la carte est fermée ou cachée, quand l'onglet du navigateur est
@@ -81,6 +88,10 @@ refuse. La route était une ligne droite : le groupe passait sous les lieux et s
     Sa réponse, après un essai sur son téléphone :
 
     > « Oui, c'est fluide, j'accepte l'exception »
+
+    _Précision de Claude :_ chaque cellule en route laisse aussi un sillage de trois petites bulles, peintes
+    sur la même toile. Elles étaient dans le film A et dans la page essayée au téléphone, mais la question
+    ne parlait que des trente-six cellules. Il n'y en a ni au combat, ni avec « réduire les animations ».
 
 **Lecture de Claude, pas du propriétaire :**
 
