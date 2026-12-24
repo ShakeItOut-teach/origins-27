@@ -56,7 +56,11 @@ function Task(props: Props & { readonly quest: Quest; readonly index: number }) 
         >
           <LineIcon name="chest" size={20} />
           {t("hero.take")}
-          <WaitBadge waiting={{ count: 1, tone: "reward" }} on="button" />
+          <WaitBadge
+            waiting={{ count: 1, tone: "reward" }}
+            on="button"
+            testId={`quest-dot-${String(index)}`}
+          />
         </button>
       ) : quest.challenge ? null : (
         <FactView fact={taskChestFact(lang)} className="hero-task-chest" />

@@ -114,6 +114,9 @@ export function HeroChests(props: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const chests = state.heroes.chests;
   const batch = Math.min(chests, HEROES.openAtOnce);
+  const dot = (
+    <WaitBadge waiting={{ count: chests, tone: "reward" }} on="button" testId="hero-open-dot" />
+  );
   const quests = isVisible("dailyQuests", state.tier);
   return (
     <section className="hero-chests" data-testid="hero-chests">
@@ -127,24 +130,26 @@ export function HeroChests(props: Props) {
             type="button"
             className="button"
             data-testid="hero-open-one"
-            data-waits=""
+            data-waits={batch > 1 ? undefined : ""}
             onClick={() => {
               props.onOpen(1);
             }}
           >
             {t("hero.openOne")}
-            <WaitBadge waiting={{ count: chests, tone: "reward" }} on="button" />
+            {batch === 1 && dot}
           </button>
           {batch > 1 && (
             <button
               type="button"
               className="button button-quiet"
               data-testid="hero-open-many"
+              data-waits=""
               onClick={() => {
                 props.onOpen(batch);
               }}
             >
               {fillText(t("hero.openMany"), { n: String(batch) })}
+              {dot}
             </button>
           )}
         </div>

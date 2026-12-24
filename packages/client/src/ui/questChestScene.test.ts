@@ -246,7 +246,7 @@ describe("ce qui attend, quand la page des coffres se retrouve (ADR 0177)", () =
 describe("le point or se pose sur ce qu'il faut toucher (ADR 0177)", () => {
   it("sur « Prendre » de chaque quête finie, et la quête finie en tête", () => {
     const html = tasks(ready);
-    expect(html.match(/wait-dot on-button/g)).toHaveLength(2);
+    expect(html.match(/data-testid="quest-dot-\d+"/g)).toHaveLength(2);
     expect(html.match(/data-waits/g)).toHaveLength(2);
     const text = html.indexOf(`data-testid="claim-${String(last)}"`);
     expect(text).toBeGreaterThan(-1);
@@ -254,7 +254,7 @@ describe("le point or se pose sur ce qu'il faut toucher (ADR 0177)", () => {
   });
 
   it("aucune quête finie : aucun point", () => {
-    expect(tasks({ ...base, quests: daily })).not.toContain("wait-dot");
+    expect(tasks({ ...base, quests: daily })).not.toMatch(/quest-dot-|data-waits/);
   });
 
   it("une quête prise garde sa place : rien ne bouge sous le doigt", () => {
@@ -276,7 +276,7 @@ describe("le point or se pose sur ce qu'il faut toucher (ADR 0177)", () => {
     expect(order()).toEqual(before);
   });
 
-  it("sur « Ouvrir » tant que des coffres attendent, plus rien ensuite", () => {
+  it("plusieurs coffres : le point est sur « Ouvrir les n », comme l'anneau du tuto ; un seul : sur « Ouvrir »", () => {
     const chests = (count: number): string =>
       renderToStaticMarkup(
         createElement(HeroChests, {
@@ -288,7 +288,20 @@ describe("le point or se pose sur ce qu'il faut toucher (ADR 0177)", () => {
           takes: 0,
         }),
       );
-    expect(chests(2).match(/wait-dot on-button/g)).toHaveLength(1);
-    expect(chests(0)).not.toContain("wait-dot");
+    const holders = (count: number): (string | undefined)[] =>
+      chests(count)
+        .split("</button>")
+        .filter((part) => part.includes('data-testid="hero-open-dot"'))
+        .map((part) => /<button[^>]*data-testid="([\w-]+)" data-waits=""/.exec(part)?.[1]);
+    expect(holders(2)).toEqual(["hero-open-many"]);
+    expect(holders(1)).toEqual(["hero-open-one"]);
+    expect(holders(0)).toEqual([]);
+    for (const [count, waits] of [
+      [12, 1],
+      [2, 1],
+      [1, 1],
+      [0, 0],
+    ] as const)
+      expect(chests(count).split("data-waits").length - 1).toBe(waits);
   });
 });
