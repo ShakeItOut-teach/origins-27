@@ -19,7 +19,7 @@ export function LegalPanel({ lang }: { readonly lang: Lang }) {
           <p>{fillText(texts[`legal.${part}.text`], { days: String(CHEAT.markDays) })}</p>
         </section>
       ))}
-      <a className="link-button" href={DISCORD_URL} target="_blank" rel="noreferrer">
+      <a className="link-button" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
         {texts["legal.discord"]}
         <GoMark />
       </a>
