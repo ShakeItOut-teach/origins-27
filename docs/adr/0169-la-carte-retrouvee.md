@@ -61,7 +61,7 @@ Le tableau et le déménagement se cachaient derrière un appui long.
    l'autre reste un point, à sa case, et se touche aussi. Une exception : la cible d'une sortie garde
    toujours son anneau, à sa vraie case ; trop près de la cellule ou d'une autre cible visée, leurs
    anneaux peuvent se recouvrir. Sur un téléphone, même au plus près, une case d'écart ne suffit pas à
-   les séparer. Grossir en dresse la plupart ; sur un
+   les séparer. Une autre exception, sur un petit écran, est acceptée plus bas. Grossir en dresse la plupart ; sur un
    téléphone, deux êtres à une case l'un de l'autre restent serrés, et le point se touche. Il est peint
    devant les anneaux et s'ouvre si le doigt est plus près de lui que du centre de l'anneau ; au clavier
    et à la voix, c'est un bouton qui dit son nom et son camp (`ui/OceanTouch.tsx`). Le contrôle de F-11 dans
@@ -96,21 +96,29 @@ le moteur ne leur donne qu'un côté et une distance (proche, moyenne, lointaine
 
 - **Un être qui a une vraie case la garde.** Lieux et proies prennent la place libre la plus proche
   de leur côté et de leur distance (`game/nearSpots.ts`, qui place aussi la goutte), sans toucher un anneau, un nom, un point,
-  une coordonnée ni un bouton ; faute de place, une coordonnée s'efface avant leur propre nom,
+  une coordonnée ni un bouton (sauf l'écart accepté plus bas) ; faute de place, une coordonnée s'efface avant leur propre nom,
   mais après le nom, puis l'anneau, d'un autre être. Deux d'entre eux échangent leur place si cela remet le côté et l'ordre.
 - **Serrés, c'est l'autre qui cède.** Quand la place manque, un rival perd son nom, puis son anneau,
   et reste un point à sa case, qui se touche. Si rien ne suffit (souvent à 320 px, très rarement
   à 375), le lieu ou la proie perd son nom, jamais sa place. Le point n'est jamais dessous.
+- **Un écart accepté : deux dessins peuvent se toucher.** Sur un petit écran, avec deux ou trois sorties
+  en cours, il arrive que plus aucune place ne soit libre. L'être est alors posé là où il devrait
+  être, sans vérifier que l'eau est libre (`game/nearSpots.ts`), dans la goutte comme dans l'océan, et son
+  dessin peut en toucher ou en couvrir un autre, ou un bouton. Mesuré dans la goutte sur 500 places de
+  joueur, avec trois sorties : 14 sur une carte de 320 × 411 points, 7 à 375 × 396, aucune dès 375 × 450. Avec deux
+  sorties : 2, 1 et aucune. La question du 24/12/2026 : « Un être qui n'a pas la place de s'afficher.
+  A : il devient un petit point que l'on peut toucher. B : on laisse comme aujourd'hui. » Sa réponse :
+  « 6 b ».
 - **La vue de départ est réglée pour eux** (`game/nearCamera.ts`) : une case y fait environ 26
   points d'écran, soit 14 cases de large sur un petit téléphone au lieu de 20. Elle se décale d'au
   plus 72 points dans chaque sens et change un peu de grossissement ; un nom qui passerait encore sous un bouton ou sous la ligne du bas
   s'écrit de l'autre côté de son anneau, ou se tait (la fiche et la voix le disent).
 - **Un peu dézoomés, un nom qui toucherait un voisin se tait** ; aucun anneau ne mord sur celui d'un
-  lieu ou d'une proie jusqu'au repli, à 86 % du départ.
+  lieu ou d'une proie jusqu'au repli, à 86 % du départ, sauf l'écart accepté ci-dessus.
 - **Plus loin, ils se fondent dans la cellule.** Un point dirait une case qu'ils n'ont pas. « Ma
   cellule » les ramène. Une sortie en cours vers l'un d'eux reste dessinée.
 - **Visés, leur étiquette dit le temps à la place du nom**, qui reste dit à voix haute : elle garde
-  ainsi sa taille et ne touche rien. L'icône de l'aller, du combat ou du retour est en pastille sur
+  ainsi sa taille et ne touche rien de plus. L'icône de l'aller, du combat ou du retour est en pastille sur
   l'anneau ; au combat, sans temps à dire, le nom revient. La goutte fait de même pour une sortie ou
   un repos, l'icône à côté du temps.
 
@@ -188,7 +196,8 @@ Ni le moteur, ni le serveur, ni la table de déblocage, ni un chiffre d'équilib
 
 - `game/worldView.test.ts` : le point tenu reste sous le doigt, on ne sort pas de l'océan.
 - `game/mapLabels.test.ts`, `game/dropScene.test.ts` : aucun chevauchement, ni dans l'océan (sauf une
-  cible visée, toujours dressée) ni dans la goutte, dès 320 px.
+  cible visée, toujours dressée) ni dans la goutte, dès 320 px, dans les cas essayés : l'écart accepté
+  avec deux ou trois sorties n'en fait pas partie.
 - `game/nearGround.test.ts` : à quatre tailles d'écran, les neuf lieux et proies sont là, ne se
   touchent pas, ne passent sous aucun bouton, et aucun autre être ne quitte sa case.
 - `game/mapBeings.test.ts` : personne ne disparaît, dressé ou point.

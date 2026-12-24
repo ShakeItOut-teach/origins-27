@@ -366,7 +366,9 @@ fondent en elle.
 - **Aucun être n'est déplacé ni retiré, et deux êtres ne se chevauchent pas** : le plus proche de la
   cellule garde son anneau et son nom, l'autre reste un point à sa case, qui se touche aussi. Une
   exception : la cible d'une sortie garde toujours son anneau, à sa vraie case ; trop près de la
-  cellule ou d'une autre cible visée, leurs anneaux peuvent se recouvrir (ADR 0169). Un
+  cellule ou d'une autre cible visée, leurs anneaux peuvent se recouvrir. Un écart accepté : sur un
+  petit écran, avec deux ou trois sorties, un être sans place libre est posé quand même, et peut en
+  toucher un autre (ADR 0169). Un
   point a la couleur et la forme de son camp (un rond pour le monde, un losange pour un autre
   joueur, un anneau pour un allié). De loin, tous sont des points.
 
