@@ -897,7 +897,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   — _Machine (ADR 0118) pour le nom des lignées : chaque mot qui commence comme le nom d'une
   lignée est ce nom, dans les textes du jeu (`charte.test.ts` de `data`) et sur la page de
   présentation (`theme/presentation.test.ts` du client) ; pour les mots interdits dans les
-  textes des quêtes, des tutos, de la coupe et des classements, en français et en anglais
+  textes des quêtes, des tutos, de la carte et des classements, en français et en anglais
   (`charte.test.ts` de `data`) ; à construire : les mots interdits dans les autres textes (liste dans `@o27/data`)._
 
 - **G-35 — Toujours la ponctuation française** : guillemets « » avec espaces insécables, tiret —,
