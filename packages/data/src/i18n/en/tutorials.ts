@@ -75,7 +75,8 @@ export const enTutorials = {
   "tuto.Hunt.know": "Hunting brings {r:proteins}. Tap the bubble to help.",
   "tuto.Chest.title": "Opening a chest",
   "tuto.Chest.goal": "Complete a quest, open its chest.",
-  "tuto.Chest.know": "New quests every day. Their hero chests wait in the {o:symbiosome}.",
+  "tuto.Chest.know":
+    "New quests every day. Their hero chests wait in the {o:symbiosome}; a chest forgotten at midnight, in the {o:vacuole}.",
   "tuto.HeroGrowth.title": "Growing a hero",
   "tuto.HeroGrowth.goal": "Open your heroes’ team, in the {o:symbiosome}.",
   "tuto.HeroGrowth.know":

@@ -63,10 +63,16 @@ d'abord sur des dessins.
 
 ## Le texte des coffres de quête
 
-« Ouvrir un coffre » disait : « Les coffres attendent dans la Vacuole. » C'était faux. Une quête du jour
-prise donne ses ressources tout de suite et un coffre de héros, qui s'ouvre dans le Symbiosome
-(`openChest`, `packages/core/src/quests.ts`). Le texte dit maintenant : « Leurs coffres de héros
-attendent dans le Symbiosome. »
+« Ouvrir un coffre » disait : « Les coffres attendent dans la Vacuole. » C'était incomplet. Une tâche
+du jour prise donne ses ressources tout de suite, et un coffre de héros, qui s'ouvre dans le
+Symbiosome (`openChest`, `packages/core/src/quests.ts`). Un défi pris ne donne que ses ressources
+(ADR 0135). Un coffre gagné et pas pris à minuit attend au Stock, dans la Vacuole (`renewQuests`).
+Le texte dit maintenant :
+
+> « Chaque jour, de nouvelles quêtes. Leurs coffres de héros attendent dans le Symbiosome ; un coffre oublié à minuit, dans la Vacuole. »
+
+L'explication d'« Espionner », qui se lit maintenant dans l'aide, avait une faute d'accord. Elle dit :
+« Plus vos Récepteurs sont hauts, plus le rapport est précis. »
 
 ## Conséquences
 

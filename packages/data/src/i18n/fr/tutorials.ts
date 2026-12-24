@@ -78,7 +78,7 @@ export const frTutorials = {
   "tuto.Chest.title": "Ouvrir un coffre",
   "tuto.Chest.goal": "Réussissez une quête, ouvrez son coffre.",
   "tuto.Chest.know":
-    "Chaque jour, de nouvelles quêtes. Leurs coffres de héros attendent dans le {o:symbiosome}.",
+    "Chaque jour, de nouvelles quêtes. Leurs coffres de héros attendent dans le {o:symbiosome} ; un coffre oublié à minuit, dans la {o:vacuole}.",
   "tuto.HeroGrowth.title": "Faire grandir un héros",
   "tuto.HeroGrowth.goal": "Ouvrez l’équipe de vos héros, dans le {o:symbiosome}.",
   "tuto.HeroGrowth.know":
@@ -94,7 +94,7 @@ export const frTutorials = {
   "tuto.Attack.know": "Votre attaque doit dépasser sa garde. Le bon type de cellule compte plus.",
   "tuto.Spy.title": "Espionner",
   "tuto.Spy.goal": "Espionnez un rival.",
-  "tuto.Spy.know": "Plus votre {o:receptor} est haut, plus le rapport est précis.",
+  "tuto.Spy.know": "Plus vos {o:receptor} sont hauts, plus le rapport est précis.",
   "tuto.Defend.title": "Se défendre",
   "tuto.Defend.goal": "Construisez l’organite {o:wall}.",
   "tuto.Defend.know":
