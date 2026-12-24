@@ -278,6 +278,10 @@ environ 5 joueurs sur 500 et un Mythique chez 1 ou 2 par serveur, presque toujou
 pure. Le robot « dix connexions par jour » ouvre environ 4 coffres par jour (il ne finit pas
 toutes ses tâches) : 109 coffres sur la saison.
 
+**Depuis l'ADR 0175** (un héros Peu commun ou mieux tous les 25 coffres), les lignes Peu commun, Rare et
+Épique sont aussi celles d'avant : `heroChances(400, 172)` ne redonne plus ce tableau. Les mesures à jour
+sont dans l'ADR 0175.
+
 Mesuré aussi par les robots : un bonus propre qui grossit la récolte ou le butin, sur un héros
 Peu commun, remplit la réserve trop souvent (22 connexions sur 180 au lieu de 18 au plus,
 ADR 0080). Les bonus propres de récolte, de butin et de chasse commencent donc au Rare ; les

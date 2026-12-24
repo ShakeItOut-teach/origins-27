@@ -119,7 +119,7 @@ saison selon le joueur, sans compter les duels contre de vrais joueurs.
 ### On ne peut pas tout mettre à cinq étoiles
 
 Mesuré sur huit mondes : une saison donne 949 à 1 520 d'ambre, et il en faudrait 11 100 pour les quatorze
-héros. Les essences paient 27 à 34 étoiles sur 70. Au mieux, trois ou quatre petits héros finissent à cinq
+héros. Les essences paient 27 à 34 étoiles sur 70 (mesuré avant l'ADR 0175, qui en ajoute 2 en moyenne). Au mieux, trois ou quatre petits héros finissent à cinq
 étoiles, ou un seul Légendaire presque. `human.test.ts` le vérifie.
 
 ### Le tournoi
