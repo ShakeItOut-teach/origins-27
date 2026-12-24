@@ -1,3 +1,9 @@
+.field-area {
+  padding: var(--space-3);
+  resize: vertical;
+  line-height: 1.4;
+}
+
 .feedback-stars {
   display: flex;
   gap: var(--space-1);

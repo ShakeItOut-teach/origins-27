@@ -448,7 +448,7 @@
       "packages/client/src/sound/useSound.test.ts": 3,
       "packages/client/src/sound/useSound.ts": 26,
       "packages/client/src/sound/voices.ts": 20,
-      "packages/client/src/theme/app.css": 103,
+      "packages/client/src/theme/app.css": 102,
       "packages/client/src/theme/browserBar.test.ts": 8,
       "packages/client/src/theme/buttons.css": 5,
       "packages/client/src/theme/charte.test.ts": 7,
@@ -1303,7 +1303,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 1196
+      "packages/client/src/theme/app.css": 1147
     }
   },
   "controles_a_construire": [

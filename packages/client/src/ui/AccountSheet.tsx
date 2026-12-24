@@ -20,6 +20,7 @@ import { ZoomEntry, ZoomPanel } from "./ZoomPanel";
 import { CheatPanel, FeedbackPanel, StatsPanel } from "./OnDemandViews";
 import { GlyphClose } from "./GlyphClose";
 import { GoMark } from "./GoMark";
+import "./AccountSheet.css";
 
 interface Props {
   /** Absent quand le jeu tourne sans serveur : il ne reste alors que l'installation et les règles. */
