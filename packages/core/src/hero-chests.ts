@@ -142,7 +142,6 @@ function openOne(state: PlayerState, heroes: Heroes, events: GameEvent[]): Heroe
   const rank = rankFor(state.seed, heroes);
   const bonus = !arrival && heroes.bonus > 0;
   const { essences, boosts, amber } = HEROES.chestRanks[rank];
-  const better = draw.whole && HEROES.heroes[draw.hero].rarity !== "common";
   const counted: Heroes = {
     ...heroes,
     amber: heroes.amber + amber,
@@ -151,7 +150,6 @@ function openOne(state: PlayerState, heroes: Heroes, events: GameEvent[]): Heroe
     bonus: bonus ? heroes.bonus - 1 : heroes.bonus,
     opened: heroes.opened + 1,
     bonusOpened: bonus ? heroes.bonusOpened + 1 : heroes.bonusOpened,
-    sinceGuaranteed: better ? 0 : heroes.sinceGuaranteed + 1,
   };
   const cells = draw.whole ? 0 : essences;
   // Le héros ou les cellules d'abord, pour dire dans le coffre ce qui reste réuni ; ses

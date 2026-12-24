@@ -213,8 +213,6 @@ export interface Heroes {
    * rang, à part du tirage du coffre, pour que le joueur ne puisse pas le choisir.
    */
   readonly bonusOpened: number;
-  /** Les coffres ouverts depuis le dernier héros Peu commun ou mieux tiré d'un coffre. */
-  readonly sinceGuaranteed: number;
   readonly leviathanDay?: number;
   /** Les cellules réunies de chaque héros. */
   readonly cells: Readonly<Record<HeroId, number>>;
@@ -269,7 +267,7 @@ export interface PlayerState {
    * `evolutions`), les espionnages dans les rapports, le héros et le niveau de la Paroi dans un
    * combat (ADR 0146). 33 : les coffres de plus déjà ouverts (champ `bonusOpened` des héros).
    */
-  readonly version: 36;
+  readonly version: 37;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes

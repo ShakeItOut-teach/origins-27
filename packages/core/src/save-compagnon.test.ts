@@ -38,7 +38,7 @@ describe("l'exemple figé de la version 35", () => {
   it("une partie de la version 35 ne change que de numéro et gagne l'expérience, à zéro (B-20)", () => {
     expect(parsed(SAVE_V35).version).toBe(35);
     expect(serializeState(deserializeState(SAVE_V35))).toBe(
-      withExperience(SAVE_V35).replace('"version":35', '"version":36'),
+      withExperience(SAVE_V35).replace('"version":35', '"version":37'),
     );
   });
 });
