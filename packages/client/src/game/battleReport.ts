@@ -83,23 +83,19 @@ export function battleSpoils(lang: Lang, report: Report): Spoils {
 }
 
 export function trainedFact(lang: Lang, report: Report): Fact | null {
-  const { trained, battle } = report;
+  const { trained } = report;
   if (trained === undefined) return null;
   const name = heroName(lang, trained.hero);
-  const before = battle?.[battle.mine].hero?.level ?? trained.level;
+  const { from = trained.level, level } = trained;
   const n = signed(lang, trained.experience);
-  const rose = before < trained.level;
-  const [from, to] = [before, trained.level].map((level) => formatCount(level, lang));
-  const level = changeFact(lang, from ?? "", to ?? "", { name: translate(lang, "label.level") });
   const gained = fillText(translate(lang, "battle.trained"), { name, n });
+  const parts = [{ name }, { icon: line("levelUp"), text: n }];
+  if (from === level) return { label: gained, parts };
+  const [a, b] = [from, level].map((value) => formatCount(value, lang));
+  const rise = changeFact(lang, a ?? "", b ?? "", { name: translate(lang, "label.level") });
   return {
-    label: `${gained}. ${level.label}`,
-    parts: [
-      { name },
-      { icon: line("levelUp"), text: n },
-      ...(rose ? [{ level: before }, { icon: line("then"), level: trained.level }] : []),
-      ...(rose ? [] : [{ level: trained.level }]),
-    ],
+    label: `${gained}. ${rise.label}`,
+    parts: [...parts, { level: from }, { icon: line("then"), level }],
   };
 }
 

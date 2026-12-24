@@ -78,13 +78,37 @@ describe("l'exemple figé de la version 36", () => {
     expect(serializeState(deserializeState(SAVE_V36))).toBe(SAVE_V36);
   });
 
+  it("un rapport qui ne dit pas le niveau d'avant se relit tel quel, sans l'inventer", () => {
+    const former = SAVE_V36.replace(',"from":28', "");
+    expect(former).not.toBe(SAVE_V36);
+    const state = deserializeState(former);
+    expect(state.reports[0]?.trained).toEqual({
+      hero: "heros-mosasaure",
+      experience: 24,
+      level: 28,
+    });
+    expect(serializeState(state)).toBe(former);
+  });
+
+  it("un rapport de la version 35 n'a ni expérience, ni niveau d'avant", () => {
+    const { reports } = JSON.parse(SAVE_V36) as { reports: Record<string, unknown>[] };
+    const told = reports.map((report) => ({ ...report, trained: undefined }));
+    const former = JSON.stringify({ ...parsed(SAVE_V35_FED), reports: told });
+    const read = deserializeState(former).reports;
+    expect(read).toHaveLength(1);
+    expect(read[0]).not.toHaveProperty("trained");
+  });
+
   it("un gain abîmé dans un rapport est refusé", () => {
-    const good = /"trained":\{"hero":"heros-mosasaure","experience":\d+,"level":\d+\}/;
+    const good = /"trained":\{"hero":"heros-mosasaure","experience":\d+,"level":\d+,"from":\d+\}/;
     for (const bad of [
       '"trained":7',
       '"trained":{"hero":"heros-dragon","experience":1,"level":1}',
       '"trained":{"hero":"heros-mosasaure","experience":-1,"level":1}',
       '"trained":{"hero":"heros-mosasaure","experience":1,"level":0}',
+      '"trained":{"hero":"heros-mosasaure","experience":1,"level":3,"from":0}',
+      '"trained":{"hero":"heros-mosasaure","experience":1,"level":3,"from":4}',
+      '"trained":{"hero":"heros-mosasaure","experience":1,"level":3,"from":"2"}',
     ]) {
       const broken = SAVE_V36.replace(good, bad);
       expect(broken).not.toBe(SAVE_V36);

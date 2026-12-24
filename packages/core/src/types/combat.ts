@@ -33,6 +33,7 @@ export interface HeroTraining {
   readonly hero: HeroId;
   readonly experience: number;
   readonly level: number;
+  readonly from?: number;
 }
 
 /**

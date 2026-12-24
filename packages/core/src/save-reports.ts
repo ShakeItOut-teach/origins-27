@@ -59,8 +59,8 @@ function withSpy(report: Report, raw: unknown): Report {
 
 function writeTraining(trained: HeroTraining | undefined): { trained?: HeroTraining } {
   if (trained === undefined) return {};
-  const { hero, experience, level } = trained;
-  return { trained: { hero, experience, level } };
+  const { hero, experience, level, from } = trained;
+  return { trained: { hero, experience, level, ...(from === undefined ? {} : { from }) } };
 }
 
 function withTraining(report: Report, raw: unknown): Report {
@@ -71,7 +71,12 @@ function withTraining(report: Report, raw: unknown): Report {
   if (hero === undefined || !isCount(experience) || !isCount(level) || level < 1) {
     throw new TypeError("sauvegarde invalide : rapport");
   }
-  return { ...report, trained: { hero, experience, level } };
+  const { from } = raw;
+  if (from === undefined) return { ...report, trained: { hero, experience, level } };
+  if (!isCount(from) || from < 1 || from > level) {
+    throw new TypeError("sauvegarde invalide : rapport");
+  }
+  return { ...report, trained: { hero, experience, level, from } };
 }
 
 function readReport(entry: unknown): Report {

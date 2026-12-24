@@ -106,7 +106,7 @@ describe("un héros monte seul, en combattant (ADR 0173)", () => {
     const experience = experienceOf(event)?.experience ?? 0;
     expect(experience).toBeGreaterThan(0);
     const step = trackFights(player(NEW), [event]);
-    const trained = { hero: "heros-limule", experience, level: 1 } as const;
+    const trained = { hero: "heros-limule", experience, level: 1, from: 1 } as const;
     expect(step.state.heroes.owned["heros-limule"]).toEqual({ ...NEW, experience });
     expect(step.events).toEqual([{ ...event, trained }]);
     const told = trackReports(step.state, step.events);
@@ -119,7 +119,7 @@ describe("un héros monte seul, en combattant (ADR 0173)", () => {
     const step = trackFights(player(close), [duel(1000)]);
     expect(step.state.heroes.owned["heros-limule"]?.level).toBe(2);
     expect(step.events[1]).toEqual({ type: "heroLeveled", at: T0, hero: "heros-limule", level: 2 });
-    expect(step.events[0]).toMatchObject({ trained: { level: 2 } });
+    expect(step.events[0]).toMatchObject({ trained: { from: 1, level: 2 } });
   });
 
   it("deux combats de suite s'additionnent", () => {

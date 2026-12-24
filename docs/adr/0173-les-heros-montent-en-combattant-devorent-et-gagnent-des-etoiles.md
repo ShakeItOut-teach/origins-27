@@ -106,6 +106,9 @@ héros. Les essences paient 27 à 34 étoiles sur 70. Au mieux, trois ou quatre 
   (6, 8, 10, 12, 14 ou 18 dixièmes de pour cent), arrondie au-dessus. Ce qui dépasse le niveau 30
   devient de l'ambre : 2 par dixième de pour cent.
 - Un héros déjà disparu ne revient pas.
+- **Un rapport garde le niveau du héros juste avant et juste après son expérience** (`trained.from` et
+  `trained.level`), pour tous les combats, les chasses comprises. Le niveau d'avant va de 1 au niveau
+  d'après, sinon la sauvegarde est refusée. Un rapport qui ne le dit pas se relit sans l'inventer.
 - **Le recalage baisse le bonus de tous les héros, ceux des parties en cours compris** : un Légendaire au
   niveau 1 passe de 22 % à 1,6 %, un Légendaire au niveau 6 à trois étoiles de 47 % à 7,7 %. C'est la
   suite de la décision 5 : avec l'ancienne force, tous les joueurs finissaient à 24,9 %.
@@ -125,8 +128,8 @@ Tout se passe sur la fiche du héros, de haut en bas : ce qu'il est, comment il 
 - **Le repas**, en deux temps (F-13) : qui, puis un tableau avant et après des deux héros, avec la phrase de
   ce que perd le dévoré. Un héros refusé reste dans la liste et dit pourquoi. La flèche du haut revient au
   choix.
-- **Le rapport de combat** : une ligne sous les gains, le héros, son expérience et son niveau, « 3 puis 5 »
-  s'il a monté. Elle est là aussi après une défaite. La fiche s'ouvre comme avant (ADR 0168).
+- **Le rapport de combat** : une ligne sous les gains, le héros et son expérience, puis « 12 puis 13 »
+  seulement s'il a monté. Elle est là aussi après une défaite. La fiche s'ouvre comme avant (ADR 0168).
 - **Le coffre** : les cinq gains tiennent sur une ligne à 320 px. Un héros à cinq étoiles montre
   « Toutes ses étoiles » à la place de la jauge : ses essences ne promettent plus rien.
 - Au niveau le plus haut, « Niveau le plus haut » remplace la jauge, et « Dévorer » n'est plus proposé. À
@@ -181,8 +184,6 @@ Manger sans cesse un petit héros remonté au niveau 3 reste aussi possible : un
 - Le portrait est plus petit sur la fiche d'un héros qui grandit, pour que l'étoile soit visible sans défiler
   sur un téléphone de 375 × 667.
 - Un niveau gagné en combattant se lit dans le rapport, sans fête ni son : il arrive pendant l'absence.
-- Le rapport d'une chasse n'a pas le niveau du héros avant le combat. Il montre donc le niveau atteint, sans
-  dire s'il a monté. Le moteur devrait l'envoyer.
 
 ## Conséquences
 

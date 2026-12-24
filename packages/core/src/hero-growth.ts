@@ -44,7 +44,8 @@ function taught(
   const owned = state.heroes.owned[hero];
   if (owned === undefined || owned.level >= HEROES.maxLevel) return untouched;
   const grown = withExperience(owned, experience);
-  const told: GameEvent = { ...event, trained: { hero, experience, level: grown.level } };
+  const trained = { hero, experience, level: grown.level, from: owned.level };
+  const told: GameEvent = { ...event, trained };
   const heroes = { ...state.heroes, owned: { ...state.heroes.owned, [hero]: grown } };
   return {
     state: { ...state, heroes },
