@@ -122,9 +122,22 @@ describe("le rapport d'un combat (ADR 0168)", () => {
     expect(defense).not.toMatch(/battle-troop"|battle-losses|battle-hero"/);
   });
 
-  it("une chasse ne dit rien des héros", () => {
-    const html = render(report({ kind: "hunt", battle: { ...simulated, kind: "soft" } }));
-    expect(html).not.toMatch(/battle-no-hero|data-testid="battle-hero"/);
+  it("une chasse montre son héros, dit « Sans héros », ou se tait quand elle ne l'a pas gardé", () => {
+    const { hero, ...bare } = simulated.attacker;
+    const chased = (attacker: typeof simulated.attacker, won = true): string => {
+      const battle = { ...simulated, kind: "soft", attacker, attackerWon: won } as const;
+      return render(report({ kind: "hunt", who: "h:1:2", won, battle }));
+    };
+    if (hero === undefined) throw new Error("héros attendu");
+    for (const won of [true, false]) {
+      const led = camp(chased({ ...bare, hero }, won), "attacker");
+      expect(visible(led)).toMatch(/Hélicoprion.*Rare.*\+12/s);
+      expect(led).toContain('aria-label="Niveau 12"');
+      expect(led).toContain('data-testid="battle-hero"');
+    }
+    const alone = camp(chased({ ...bare, noHero: true }), "attacker");
+    expect(visible(alone)).toContain("Sans héros");
+    expect(chased(bare)).not.toMatch(/Sans héros|battle-no-hero|data-testid="battle-hero"/);
   });
 
   it("un vieux rapport sans détail reste lisible : l'issue, le butin, vos pertes, et l'aveu", () => {
