@@ -26,7 +26,14 @@ vi.mock("../game/useLegend", () => ({
   },
 }));
 
-const state: PlayerState = { ...allied(), troops: partyOf({ hunter: 9, armored: 3 }) };
+const base = allied();
+const LEADER = "heros-limule" as const;
+const owned = { [LEADER]: { level: 1, stars: 0, absorbed: 0 } };
+const state: PlayerState = {
+  ...base,
+  troops: partyOf({ hunter: 9, armored: 3 }),
+  heroes: { ...base.heroes, owned, offense: LEADER },
+};
 
 const attack: FeedAttack = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -101,6 +108,19 @@ describe("la fiche d'un renfort", () => {
     const html = sheet({ state: { ...state, troops: partyOf() } });
     expect(html).toContain(translate("fr", "organelle.nursery.name"));
     expect(tag(html, "party-all")).toBe("");
+  });
+
+  it("un renfort déjà en route éteint l'envoi et ferme le choix", () => {
+    const slot = attack.defenderSlot;
+    const times = { startedAt: NOW, arrivesAt: NOW + DAY_MS, returnsAt: NOW + 2 * DAY_MS };
+    const party = partyOf({ hunter: 1 });
+    const escort = { attack: attack.id, slot, party, ...times, losses: partyOf() };
+    const html = sheet({ state: { ...state, escort } });
+    expect(html).toMatch(
+      new RegExp(`data-testid="defend-blocked">${translate("fr", "feed.busy")}<`),
+    );
+    for (const id of ["party-all", "party-third", "slider-range"]) expect(tag(html, id)).toBe("");
+    expect(tag(html, "defend-send")).toContain("disabled");
   });
 
   it("le « ? » du renfort compte son propre geste", () => {
