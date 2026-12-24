@@ -95,7 +95,8 @@ en préparant l'onglet Amis et reproduits par des essais avant d'être corrigés
 
 - **Trajet en route** (attaque, renforts, espionnage déjà fait) : l'heure d'arrivée et l'heure du combat sont
   écrites au départ, rien ne les recalcule. Une attaque partie vers un joueur désormais hors d'atteinte se joue
-  à son heure, et l'armée rentre.
+  à son heure, et l'armée rentre. S'il remonte pendant le trajet, la carte dessine la cible et l'armée vers sa
+  vraie case, dans la zone du dessus (`aimedCell`, `client/src/game/mapTrips.ts`).
 - **Attaque annoncée d'un organisme simulé** : elle vient. Un vrai joueur qui revient à sa vraie case ne peut plus
   pousser l'attaquant hors des six (décision 6).
 - **Rapports anciens** : leur case est figée (ADR 0063), ils ne changent pas.
