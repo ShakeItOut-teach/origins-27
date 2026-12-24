@@ -32,7 +32,7 @@ en préparant l'onglet Amis et reproduits par des essais avant d'être corrigés
 ## Décision
 
 1. **La vitrine dit la zone** (`humanAt`, `core/src/ocean.ts`). Un vrai joueur est à la zone de sa vitrine, à
-   sa case propre s'il s'est déplacé, sinon à la case de sa place **dans cette zone** : celle que `playerCell`
+   sa case propre s'il en a une, sinon à la case de sa place **dans cette zone** : celle que `playerCell`
    donne au joueur lui-même. Tout ce qui lit l'océan passe par `seenOrganisms`, donc rien d'autre ne change :
    carte, voisins, attaques, espionnage, renforts, combats, cases libres. Une vitrine d'une zone inconnue
    (un site ancien devant un monde plus grand) laisse l'organisme de la place, sans erreur (B-31).

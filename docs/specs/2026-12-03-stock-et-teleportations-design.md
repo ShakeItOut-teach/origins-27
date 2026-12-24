@@ -159,7 +159,8 @@ première alliance, la candidature et l'alliance créée par un joueur. Quitter 
   né dans des eaux riches a une charge plus grande (partie 9, `richWaters`).
 - **« Remonter »** (`migrate`, dans `moves.ts` depuis la tâche 3) : payant, définitif, refusé si
   des cellules sont dehors (`busy`) ou si la zone n'est pas ouverte. La cellule arrive à sa case
-  habituelle de la nouvelle zone : la case propre est oubliée (`place` remis à `null`).
+  habituelle de la nouvelle zone (`place` remis à `null`), ou, si elle est prise, à la case libre
+  la plus proche, gardée dans `place` (ADR 0189).
 - **Les coffres** attendent dans `state.chests`. Depuis la tâche 2 (03/12/2026), ils s'ouvrent
   depuis le stock (`ui/Stock.tsx`), qui a pris la place du bouton « Coffres à ouvrir » ; le coffre
   s'ouvre toujours avec `ChestOverlay.tsx` et `SporeChest.tsx`. **Les accélérateurs** sont un
@@ -172,7 +173,7 @@ première alliance, la candidature et l'alliance créée par un joueur. Quitter 
   file du serveur (`war.ts`, table des attaques) ; la partie du joueur visé ne la connaît pas.
 - **Ce que les autres voient** d'un joueur passe par la vitrine (`HumanCard` dans
   `types/crowd.ts`, `vitrine.ts`) : sa place et sa zone ; depuis la tâche 3, aussi sa case propre
-  (`x`, `y`) s'il s'est déplacé.
+  (`x`, `y`) s'il en a une.
 - **Le chef** de chaque bannière vient du serveur (`politics.leaders`, `types/crowd.ts`).
 - **La goutte** (palier 3, `MapView.tsx`, `packages/core/src/world.ts`) est une autre carte :
   elle montre les lieux autour de la cellule, placés par rapport à elle, sur sa propre grille,
@@ -467,9 +468,10 @@ autre tâche ne les prend, la tâche 6 les construit.
   se relit sans case propre, sans déplacement et sans téléportation ; le client d'avant ignore
   ces champs.
 - **`B-21`** : les listes sont bornées (deux téléportations au plus).
-- **La vitrine** (`B-18`) gagne la case d'un joueur qui s'est déplacé (deux nombres). Une
-  vitrine sans case garde la case habituelle, dans la zone de la vitrine (ADR 0189) : un ancien
-  client dessine un joueur déplacé à sa case habituelle, sans erreur.
+- **La vitrine** (`B-18`) gagne la case propre d'un joueur qui en a une (deux nombres). Une
+  vitrine sans case garde la case habituelle, dans la zone de la vitrine (ADR 0189). Un client
+  d'avant l'ADR 0189 la dessine encore à la case de l'organisme simulé de sa place, jusqu'au
+  rechargement, sans erreur.
 - **La foule** que le serveur donne au moteur gagne la place de l'ami, quand il y en a un, pour
   savoir où mène la téléportation de l'étage.
 - **La base** gagne : la messagerie (7.1), les liens d'amitié (deux joueurs, une saison ; lus
