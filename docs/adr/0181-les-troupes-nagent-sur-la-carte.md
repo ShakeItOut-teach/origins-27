@@ -57,7 +57,9 @@ refuse. La route était une ligne droite : le groupe passait sous les lieux et s
    Centrosome, pour se lire sur une cellule de 29 px qui se tourne. Cils : 12,6° de chaque côté ;
    pattes : 20,6° ; bras et rames : 9,2° de chaque côté ; flagelle et queue : une onde de 3,2 points.
 3. **La place vient de l'heure, sans hasard.** `game/cutTrips.ts` passe les heures du moteur (départ,
-   arrivée, fin du combat, retour) ; elles ne changent pas. Le détour ne dure donc pas plus longtemps :
+   arrivée, fin du combat, retour) ; elles ne changent pas. Seule la fin du combat se dessine à l'instant
+   où son résultat est connu (`game/useTripLeaves.ts`) : plus tôt quand la proie est touchée, plus tard
+   quand le serveur tarde. Le groupe rentre toujours à l'heure du moteur. Le détour ne dure donc pas plus longtemps :
    les cellules vont un peu plus vite sur une route plus longue. Entre deux battements de l'horloge du
    jeu, `GameClock` (`game/tripStage.ts`) compte avec l'heure de l'image.
 4. **La route** (`game/tripRoad.ts`). Elle cherche, entre la cellule et la cible, le couloir qui évite
