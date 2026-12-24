@@ -63,7 +63,6 @@ describe("la mesure des héros", () => {
       },
       { type: "heroDoubled", at: AT, hero: "heros-tiktaalik", cells: 20 },
       { type: "heroStarred", at: AT, hero: "heros-limule", stars: 1, cells: 10, amber: 9 },
-      { type: "heroLeveled", at: AT, hero: "heros-limule", level: 2 },
       {
         type: "heroDevoured",
         at: AT,

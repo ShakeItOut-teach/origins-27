@@ -58,12 +58,6 @@ export type GameEvent =
       readonly amber: number;
     }
   | {
-      readonly type: "heroLeveled";
-      readonly at: number;
-      readonly hero: HeroId;
-      readonly level: number;
-    }
-  | {
       readonly type: "heroDevoured";
       readonly at: number;
       readonly eater: HeroId;

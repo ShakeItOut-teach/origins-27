@@ -113,7 +113,6 @@ type Idle =
   | "heroGained"
   | "heroDoubled"
   | "heroStarred"
-  | "heroLeveled"
   | "heroDevoured"
   | "heroChestsEarned";
 type QuestEvent = Exclude<GameEvent, { readonly type: Idle }>;
@@ -130,7 +129,6 @@ function forQuests(event: GameEvent): event is QuestEvent {
     "heroGained",
     "heroDoubled",
     "heroStarred",
-    "heroLeveled",
     "heroDevoured",
     "heroChestsEarned",
   ] satisfies Idle[];

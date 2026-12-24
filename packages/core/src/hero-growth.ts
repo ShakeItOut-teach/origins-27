@@ -47,13 +47,7 @@ function taught(
   const trained = { hero, experience, level: grown.level, from: owned.level };
   const told: GameEvent = { ...event, trained };
   const heroes = { ...state.heroes, owned: { ...state.heroes.owned, [hero]: grown } };
-  return {
-    state: { ...state, heroes },
-    events:
-      grown.level === owned.level
-        ? [told]
-        : [told, { type: "heroLeveled", at: event.at, hero, level: grown.level }],
-  };
+  return { state: { ...state, heroes }, events: [told] };
 }
 
 export function teachHeroes(state: PlayerState, events: readonly GameEvent[]): Step {

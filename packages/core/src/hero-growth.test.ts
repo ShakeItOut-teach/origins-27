@@ -114,11 +114,11 @@ describe("un héros monte seul, en combattant (ADR 0173)", () => {
     expect(deserializeState(serializeState(told)).reports[0]?.trained).toEqual(trained);
   });
 
-  it("un niveau atteint se dit juste après le combat, au même instant", () => {
+  it("un niveau atteint se dit dans le combat lui-même, avec le niveau d'avant", () => {
     const close = { ...NEW, experience: (experienceNeeded(1) ?? 0) - 1 };
     const step = trackFights(player(close), [duel(1000)]);
     expect(step.state.heroes.owned["heros-limule"]?.level).toBe(2);
-    expect(step.events[1]).toEqual({ type: "heroLeveled", at: T0, hero: "heros-limule", level: 2 });
+    expect(step.events).toHaveLength(1);
     expect(step.events[0]).toMatchObject({ trained: { from: 1, level: 2 } });
   });
 
