@@ -1,15 +1,17 @@
 import { createPlayer, drawQuests } from "@o27/core";
 import type { OrderResult } from "@o27/core";
+import type { HeroId } from "@o27/data";
 import type * as React from "react";
 import { createElement } from "react";
-import type { Key, ReactElement } from "react";
+import type { Key, ReactElement, RefObject } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { ChestLoot } from "../game/chestLoot";
 import { mountLive } from "../game/liveHooks.fixture";
+import { HeroSheet } from "./HeroSheet";
 import { HeroTasks } from "./HeroTasks";
 import { HeroesView } from "./HeroesView";
-import { walk } from "./heldHooks.fixture";
+import { propsOf, walk } from "./heldHooks.fixture";
 
 vi.mock("react", async (original) => {
   const real = await original<typeof React>();
@@ -85,5 +87,46 @@ describe("le coffre d'une quête pris", () => {
     ok = false;
     home().onClaim?.(2);
     expect(voice(home()).said).toBeNull();
+  });
+});
+
+describe("depuis la fiche d'un héros, le chemin des coffres (G-38)", () => {
+  it("depuis la fiche, Ouvrir vos coffres ferme la fiche et descend jusqu'aux coffres, à chaque appui", () => {
+    const views: string[] = [];
+    const scrolls: number[] = [];
+    const view = mountLive(HeroesView, {
+      state,
+      lang: "fr",
+      view: "chests",
+      send: () => ({ ok: false, error: "locked" }),
+      onView: (next) => views.push(next),
+    });
+    type Page = ReactElement<{ readonly onOpenHero?: (hero: HeroId) => void }>;
+    const page = (): Page => {
+      const found = (walk(view.tree()) as Page[]).find((one) => one.props.onOpenHero);
+      if (found === undefined) throw new Error("page d'arrivée absente");
+      return found;
+    };
+    const place = (tree: unknown): void => {
+      const box = (
+        walk(tree) as ReactElement<{ className?: string; ref?: RefObject<unknown> }>[]
+      ).find((one) => one.props.className === "hero-chests-place");
+      if (box?.props.ref) box.props.ref.current = { scrollIntoView: () => scrolls.push(1) };
+    };
+    const home = mountLive(page().type as (props: unknown) => unknown, page().props, place);
+    expect(scrolls).toHaveLength(0);
+    for (const press of [1, 2]) {
+      page().props.onOpenHero?.("heros-limule");
+      const sheet = propsOf(view.tree(), HeroSheet);
+      expect(sheet).not.toBeNull();
+      sheet?.onChests();
+      expect(propsOf(view.tree(), HeroSheet)).toBeNull();
+      home.set(page().props);
+      expect(views).toHaveLength(press);
+      expect(views.at(-1)).toBe("chests");
+      expect(scrolls).toHaveLength(press);
+      home.set(page().props);
+      expect(scrolls).toHaveLength(press);
+    }
   });
 });
