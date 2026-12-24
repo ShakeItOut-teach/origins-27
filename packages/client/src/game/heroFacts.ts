@@ -244,7 +244,6 @@ export function chancesHeadFacts(lang: Lang): { readonly whole: Fact; readonly c
   };
 }
 
-/** Le bilan d'une ouverture : les cellules, l'ambre et les accélérateurs gagnés. */
 export function summaryFacts(lang: Lang, summary: RevealSummary): Fact[] {
   const rows: readonly (readonly [number, FactLine, TextKey])[] = [
     [summary.newHeroes.length, "heroes", "hero.summaryHeroes"],

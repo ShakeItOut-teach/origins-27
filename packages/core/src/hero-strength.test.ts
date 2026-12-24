@@ -35,7 +35,6 @@ const OWN: OwnedHero = { level: 1, stars: 0, experience: 0 };
 const TOP = BALANCE.research.maxLevel;
 const SHARE = HEROES.maxArmySharePercent;
 
-/** Le meilleur héros possible : niveau 30, cinq étoiles. */
 const BEST: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, experience: 0 };
 
 /** Une partie neuve, ces héros en place, ces recherches à ces niveaux. */
@@ -324,7 +323,6 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
   });
 
   it("chaque niveau de Courant porteur raccourcit une récolte et un pillage, même avec les Cils au rang 20 (T1-64)", () => {
-    // Noyau et Cils au rang 20, Nage rapide 12, Ichtyosaure monté au plus haut, sans repas.
     const grown: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, experience: 0 };
     const base = placed({ defense: ["heros-ichtyosaure", grown] }, { pursuit: 12 });
     const top = { ...base, organelles: { ...base.organelles, nucleus: TOP, cilia: TOP } };
@@ -413,7 +411,6 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
   });
 
   it("Courant porteur raccourcit encore les trajets tant qu'ils ne sont pas au plancher", () => {
-    // Noyau au rang 20, Ichtyosaure monté au plus haut (sans repas), Courant porteur 12 contre 9.
     const grown: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, experience: 0 };
     const base = placed({ defense: ["heros-ichtyosaure", grown] });
     const top = { ...base, organelles: { ...base.organelles, nucleus: TOP } };

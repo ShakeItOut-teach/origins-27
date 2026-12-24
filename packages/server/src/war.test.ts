@@ -1,147 +1,23 @@
 import {
   DAY_MS,
-  advance,
-  capacity,
   cellFree,
-  createPlayer,
   deserializeState,
-  humanCard,
-  oceanRivals,
   partyOf,
   pathWonLoot,
   playerCell,
-  readCrowd,
   serializeState,
   firstSortie,
 } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
-import { BALANCE, BANNER_IDS, HEROES, SEASON_DAYS } from "@o27/data";
-import type { BannerId, Order, PathId } from "@o27/data";
+import { HEROES, SEASON_DAYS } from "@o27/data";
+import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { createMemoryRepository, createMemoryWar } from "./memory";
 import type { MemoryWar } from "./memory";
 import { catchUpMeasures } from "./heroMeasure";
 import { handleOrder, handleState } from "./service";
 import type { ServerDeps } from "./service";
 import { settleDue } from "./war";
-
-const SEASON = 1_800_000_000_000;
-const NOW = SEASON + 9 * DAY_MS + 12 * 3_600_000;
-const ALICE = "joueur-alice";
-const BOB = "joueur-bob";
-const CAROL = "joueur-carol";
-
-function id(n: number): string {
-  return `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-}
-
-function flag(index: number): BannerId {
-  const found = BANNER_IDS[index];
-  if (found === undefined) throw new Error("bannière attendue");
-  return found;
-}
-
-/** Un humain du palier 9 dans l'océan, sous une bannière donnée. */
-function human(seed: number, slot: number, hunters: number, banner: BannerId, season = SEASON) {
-  const at = NOW;
-  const born = createPlayer(seed, season, at, { worldSeed: 27, slot });
-  const ready: PlayerState = {
-    ...born,
-    tier: 9,
-    energy: BALANCE.energy.max,
-    organelles: { ...born.organelles, receptor: 5, vacuole: born.organelles.vacuole + 30 },
-    spies: 5,
-    troops: partyOf({ hunter: hunters }),
-    shieldUntil: 0,
-    nextRaidAt: at + 20 * DAY_MS,
-  };
-  const half = (res: "sugar" | "bricks" | "proteins"): number =>
-    Math.floor(capacity(ready, res) / 2);
-  const rich = advance(
-    {
-      ...ready,
-      resources: { sugar: half("sugar"), bricks: half("bricks"), proteins: half("proteins") },
-    },
-    at,
-  ).state;
-  if (rich.alliance === null) throw new Error("alliance attendue");
-  return { ...rich, alliance: { ...rich.alliance, banner } };
-}
-
-/** Un camp qui ne change rien : ni héros, ni Paroi. */
-const AS_BORN = (state: PlayerState): PlayerState => state;
-
-/**
- * Trois humains : Alice attaque Bob ; Carol est du banc de Bob. Alice peut avoir pris un corps ;
- * `dress` donne à Alice et à Bob ce qu'un test leur ajoute (un héros, une Paroi).
- */
-async function world(
-  season = SEASON,
-  aliceBody: PathId | null = null,
-  dress: { alice: typeof AS_BORN; bob: typeof AS_BORN } = { alice: AS_BORN, bob: AS_BORN },
-) {
-  const repo = createMemoryRepository();
-  const war = createMemoryWar(repo);
-  const time = { now: NOW };
-  const born = human(7, 4, 60, flag(0), season);
-  // Les trois fourches se prennent dans l'ordre : le souffle, la perception, puis le corps.
-  const alice0: PlayerState =
-    aliceBody === null
-      ? born
-      : {
-          ...born,
-          paths: {
-            breath: { path: "photosynthesis", at: NOW - 3 * DAY_MS },
-            sense: { path: "ocellus", at: NOW - 2 * DAY_MS },
-            body: { path: aliceBody, at: NOW - DAY_MS },
-          },
-        };
-  // Bob n'est pas tout près d'Alice : Carol, sa voisine, arrive avant l'attaque.
-  const near = oceanRivals(alice0)[5];
-  if (near === undefined) throw new Error("voisin attendu");
-  const bob0 = human(8, Number(near.id.slice(2)), 10, flag(1), season);
-  const spot = oceanRivals(bob0).find((rival) => rival.id !== `o:${String(alice0.slot)}`);
-  if (spot === undefined) throw new Error("voisin attendu");
-  const carol0 = human(9, Number(spot.id.slice(2)), 30, flag(1), season);
-  const seeds: [string, PlayerState][] = [
-    [ALICE, dress.alice(alice0)],
-    [BOB, dress.bob(bob0)],
-    [CAROL, carol0],
-  ];
-  for (const [player, state] of seeds) {
-    await repo.commit({
-      playerId: player,
-      expectedVersion: 0,
-      state: serializeState(state),
-      order: null,
-    });
-    war.place(state.slot, player);
-  }
-  const crowd = async () => {
-    const cards = [];
-    for (const [player] of seeds) {
-      const stored = await repo.load(player);
-      if (stored !== null) cards.push(humanCard(deserializeState(stored.state)));
-    }
-    return readCrowd({ cards });
-  };
-  const deps: ServerDeps = {
-    repo,
-    war,
-    crowd,
-    clock: () => time.now,
-    newSeed: () => 1,
-    seasonStart: season,
-    worldSeed: 27,
-  };
-  return { repo, war, time, deps, alice0, bob0, carol0 };
-}
-
-async function stateOf(repo: ReturnType<typeof createMemoryRepository>, player: string) {
-  const stored = await repo.load(player);
-  if (stored === null) throw new Error("partie attendue");
-  return deserializeState(stored.state);
-}
+import { ALICE, AS_BORN, BOB, CAROL, NOW, SEASON, id, stateOf, world } from "./war.fixture";
 
 describe("la file des attaques entre humains", () => {
   it("une attaque partie entre dans la file, puis se joue à son heure pour les deux joueurs", async () => {

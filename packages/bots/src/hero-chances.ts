@@ -87,10 +87,6 @@ export function farmerSchedule(nucleusOn: (day: number) => number): ChestRhythm 
 export interface SeasonHeroes {
   /** Les coffres ouverts sur la saison, d'arrivée compris. */
   readonly chests: number;
-  /**
-   * Légendaires et Mythiques reçus en moyenne par joueur, garantis compris (un doublon compte :
-   * il donne les essences d'une étoile), et ceux qui viennent du garanti tous les 50 coffres.
-   */
   readonly legendaries: number;
   readonly mythics: number;
   readonly guaranteedLegendaries: number;

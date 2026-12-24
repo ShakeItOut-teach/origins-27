@@ -57,8 +57,7 @@ import { UPDATE_GESTURES } from "./updates";
  * montrée ; `geneTraitsSwap` : les deux traits croisés avant de prendre ses gènes (ADR 0112).
  * `heroSheet`, la fiche d'un héros ouverte ; `heroCapsule`, une capsule d'œufs ouverte d'un toucher ;
  * `heroChain`, les capsules suivantes ouvertes à la suite ; `heroChances`, « Ce qu'un coffre peut
- * donner » déplié ; `heroDevourPreview`, l'aperçu avant et après de dévorer montré. Ouvrir, placer,
- * monter et dévorer sont comptés par le serveur, ordre par ordre (`noter_ordre`, `noter_heros`).
+ * donner » déplié ; `heroDevourPreview`, l'aperçu avant et après de dévorer montré.
  * La légende du « ? » ouverte (G-60) : `legendHeroes` (la page des héros), `legendCollection`,
  * `legendHeroSheet` (la fiche d’un héros), `legendCapsule` (un coffre ouvert), `legendResearch`
  * (une recherche).

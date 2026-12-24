@@ -16,10 +16,6 @@ function id(n: number): string {
   return `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 }
 
-/**
- * Une partie du dixième jour, au palier 7, riche, un Plasmide, le Mégalodon au plus haut en attaque :
- * assez fort pour que le premier niveau de Férocité (ADR 0145) se voie, arrondi à l'entier.
- */
 async function ready(at: { now: number }) {
   const repo = createMemoryRepository();
   const deps: ServerDeps = {

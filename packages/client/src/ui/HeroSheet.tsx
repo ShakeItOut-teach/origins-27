@@ -58,11 +58,6 @@ function Head(props: Props & { readonly step: Step }) {
   );
 }
 
-/**
- * La fiche d'un héros (ADR 0139), qui monte du bas : sa planche, son niveau et ses étoiles, ce
- * qu'il donne à chaque place, puis placer, monter et dévorer. Dévorer passe par deux temps : le
- * choix, puis l'aperçu avant et après qui demande de confirmer (règle F-13).
- */
 export function HeroSheet(props: Props) {
   const { state, lang, hero } = props;
   const t = (key: TextKey): string => translate(lang, key);
@@ -90,8 +85,6 @@ export function HeroSheet(props: Props) {
     setFed(true);
     setSaid(levelFact(lang, level, HEROES.maxLevel).label);
   };
-  // D'une étape à l'autre, le bouton touché disparaît : le focus passe au premier geste de
-  // l'étape nouvelle, jamais hors de la fiche (F-12). À l'ouverture, Dialog le pose déjà.
   const stepRef = useRef<HTMLDivElement>(null);
   const shownKind = useRef(step.kind);
   useEffect(() => {

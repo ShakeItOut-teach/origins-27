@@ -8,10 +8,6 @@ import { translate } from "../game/text";
 import { HeroSheetBody } from "./HeroSheetBody";
 import { HeroTeam } from "./HeroTeam";
 
-/**
- * Les chemins de l'équipe (C-10) : une place vide mène à la collection si un héros trouvé y va,
- * sinon aux coffres ; la fiche ne propose que les places qui prennent le héros.
- */
 const OWN = { level: 1, stars: 0, experience: 0 };
 const ATTACKER = "heros-limule"; // rôle « attack » : la place offensive seulement
 

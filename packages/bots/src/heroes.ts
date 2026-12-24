@@ -62,11 +62,6 @@ export function nextHeroOrder(state: PlayerState): Order | null {
   return mealOrder(state);
 }
 
-/**
- * Tout ce qui se ramasse à une connexion : les coffres de récompense, les quêtes faites, puis les
- * héros (ouvrir, placer, faire monter) tant qu'il y a quelque chose à faire. `state` relit la
- * partie après chaque ordre ; `send` dit si l'ordre a été accepté.
- */
 export function collectRewards(state: () => PlayerState, send: (order: Order) => boolean): void {
   for (let guard = 0; guard < 6 && state().chests.length > 0; guard++) {
     send({ type: "openReward", index: 0 });

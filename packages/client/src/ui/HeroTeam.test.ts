@@ -10,10 +10,6 @@ import { HeroStars } from "./HeroPlate";
 import { HeroSheetBody } from "./HeroSheetBody";
 import { HeroTeam } from "./HeroTeam";
 
-/**
- * Les chemins de l'équipe (C-10) : une place vide mène à la collection si un héros trouvé y va,
- * sinon aux coffres ; la fiche ne propose que les places qui prennent le héros (G-38).
- */
 const ATTACKER: HeroId = "heros-limule";
 const nothing = (): void => undefined;
 

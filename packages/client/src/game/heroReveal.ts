@@ -90,7 +90,6 @@ export function revealsOf(
   return reveals;
 }
 
-/** Le bilan d'une ouverture : les héros nouveaux et les cellules gagnées. */
 export interface RevealSummary {
   /** Les héros sortis des capsules, chacun une fois, dans l'ordre. */
   readonly heroes: readonly HeroId[];

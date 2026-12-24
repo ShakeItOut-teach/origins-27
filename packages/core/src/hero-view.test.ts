@@ -1,6 +1,3 @@
-// Ce que l'écran des héros lit du moteur (ADR 0139) : les chances d'un coffre, le garanti, les
-// cellules à réunir, le bonus à chaque place.
-// L'écran n'écrit aucune de ces formules (règle F-01) : il les demande ici.
 import { HEROES, HERO_IDS, HERO_RARITIES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {

@@ -97,6 +97,30 @@ const BATTLE_LINES: readonly BattleLineKey[] = [
   "reinforcements",
 ];
 
+type LineNumbers = { -readonly [K in "level" | "lost" | "hundredths"]?: number };
+
+const LINE_NUMBERS = [
+  ["level", ["wall"]],
+  ["lost", ["reinforcements"]],
+  ["hundredths", ["attackBonus", "defenseBonus"]],
+] as const satisfies readonly (readonly [keyof LineNumbers, readonly BattleLineKey[]])[];
+
+function lineNumbers(
+  entry: Readonly<Record<string, unknown>>,
+  key: BattleLineKey,
+  bad: () => never,
+): LineNumbers {
+  const numbers: LineNumbers = {};
+  for (const [name, keys] of LINE_NUMBERS) {
+    const value = entry[name];
+    if (value === undefined) continue;
+    const fits = keys.some((one) => one === key);
+    if (!fits || !isInteger(value) || (name !== "hundredths" && value < 0)) return bad();
+    numbers[name] = value;
+  }
+  return numbers;
+}
+
 function isInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value);
 }
@@ -125,22 +149,15 @@ export function readBattle(value: unknown): Battle {
   const readLine = (entry: unknown): BattleLine => {
     if (!isRecord(entry)) return bad();
     const key = BATTLE_LINES.find((id) => id === entry.key);
-    const { value: amount, percent, name, level, lost, hundredths } = entry;
+    const { value: amount, percent, name } = entry;
     if (key === undefined || !isInteger(amount) || !isInteger(percent)) return bad();
     if (name !== undefined && (typeof name !== "string" || name.length > 60)) return bad();
-    // Le niveau de la Paroi (ADR 0146) : seulement sur sa ligne ; absent d'un rapport d'avant.
-    if (level !== undefined && (key !== "wall" || !isCount(level))) return bad();
-    if (lost !== undefined && (key !== "reinforcements" || !isCount(lost))) return bad();
-    const isBonus = key === "attackBonus" || key === "defenseBonus";
-    if (hundredths !== undefined && !(isBonus && isInteger(hundredths))) return bad();
     return {
       key,
       value: amount,
       percent,
       ...(name === undefined ? {} : { name }),
-      ...(level === undefined ? {} : { level }),
-      ...(lost === undefined ? {} : { lost }),
-      ...(hundredths === undefined ? {} : { hundredths }),
+      ...lineNumbers(entry, key, bad),
     };
   };
   const readSide = (entry: unknown): BattleSide => {

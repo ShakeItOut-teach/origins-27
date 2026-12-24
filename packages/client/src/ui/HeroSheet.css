@@ -1,7 +1,3 @@
-/*
- * La fiche d'un héros, qui monte du bas (ADR 0139) : sa planche, ce qu'il donne, placer,
- * monter, dévorer. Sur ordinateur, la fiche reste une colonne au centre.
- */
 .sheet.hero-sheet {
   width: min(100%, 440px);
 }

@@ -1,6 +1,3 @@
-// Les héros (ADR 0135) passent par le serveur : ouvrir des coffres, placer, étoiler,
-// dévorer. Le schéma du serveur borne chaque ordre ; le moteur partagé décide. Ouverts avec leur
-// écran (ADR 0139) : ouvrir et placer dès le palier 0, étoiler et dévorer au palier 4.
 import { HEROES } from "@o27/data";
 import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
