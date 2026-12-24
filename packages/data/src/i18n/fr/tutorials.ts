@@ -77,7 +77,8 @@ export const frTutorials = {
   "tuto.Hunt.know": "La chasse rapporte des {r:proteins}. Touchez la bulle pour aider.",
   "tuto.Chest.title": "Ouvrir un coffre",
   "tuto.Chest.goal": "Réussissez une quête, ouvrez son coffre.",
-  "tuto.Chest.know": "Chaque jour, de nouvelles quêtes. Les coffres attendent dans la {o:vacuole}.",
+  "tuto.Chest.know":
+    "Chaque jour, de nouvelles quêtes. Leurs coffres de héros attendent dans le {o:symbiosome}.",
   "tuto.HeroGrowth.title": "Faire grandir un héros",
   "tuto.HeroGrowth.goal": "Ouvrez l’équipe de vos héros, dans le {o:symbiosome}.",
   "tuto.HeroGrowth.know":
