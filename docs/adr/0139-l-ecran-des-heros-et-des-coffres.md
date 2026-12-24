@@ -313,8 +313,8 @@ L'onglet Héros a trois vues, qui sont ses rubriques : **Équipe**, **Coffres**,
 - **Coffres** : la capsule d'œufs et combien attendent ; « Ouvrir » et « Ouvrir les N » (N au
   plus `HEROES.openAtOnce`) ; le garanti (dans combien de coffres au plus vient un Légendaire ou
   mieux, et dix crans ; ADR 0175) et, pendant l'arrivée, « du Commun seulement » ; la règle en une
-  phrase ; ce qu'un coffre peut donner, rareté par rareté, avec les chances du tirage ordinaire,
-  sans les garantis (`chestChances`, ADR 0175) ; puis les cinq tâches du jour (palier 4), chacune avec son coffre, le
+  phrase ; ce qu'un coffre peut donner, rareté par rareté, avec les vraies moyennes par coffre,
+  garantis compris (`chestChances`, ADR 0175) ; puis les cinq tâches du jour (palier 4), chacune avec son coffre, le
   coffre de plus quand toutes sont faites, et le défi.
 - **Collection** : les quatorze héros du Mythique au Commun ; un héros pas encore trouvé montre
   sa silhouette noire et floue, dont on devine à peine la forme, le cadenas au trait par-dessus,
@@ -336,7 +336,7 @@ L'onglet Héros a trois vues, qui sont ses rubriques : **Équipe**, **Coffres**,
 L'interface ne calcule rien : le bonus d'une place (`heroSlotBonus`), les chances (`chestChances`), le
 garanti (`chestsToLegendary`) et les essences d'un héros (`heroCellsNeeded`) viennent du moteur. Les chances
 et le garanti ne servent qu'à l'écran : ils lisent les mêmes chiffres de `data` (`HEROES`) que le tirage d'un
-coffre (`drawChest`), qui ne les appelle pas.
+coffre (`drawChest`), qui ne les appelle pas ; `hero-view.test.ts` compare les chances à de vrais tirages.
 
 ### Les ordres ouverts
 

@@ -33,6 +33,16 @@ Il a répondu, mot pour mot :
 6. **Rien ne dit le garanti du 25ᵉ** : ni ligne, ni légende, ni nom lu par un lecteur d'écran, ni aide, ni
    tuto, ni note de nouveautés, ni pastille « Le garanti » à l'ouverture. Cette pastille reste au 50ᵉ.
 
+7. **La page des chances donne les vraies moyennes par coffre, garantis compris.** Claude a demandé, mot pour mot :
+
+   > « Page des chances des coffres. Un héros Peu commun est maintenant garanti en secret tous les 25 coffres, donc
+   > les chances affichées ne sont plus tout à fait exactes. A : afficher les vraies moyennes (mon conseil). B : ne
+   > rien changer. C : retirer la page. »
+
+   Il a répondu le 24/12/2026, mot pour mot (la suite de la phrase répond à d'autres questions) :
+
+   > « Vraies moyennes, toute la page devient l'eau, oui au reste »
+
 ## Comment
 
 - `drawChest` (`hero-chests.ts`) lit le numéro du coffre (`ordinaryOpened`), que le joueur ne peut pas décaler :
@@ -53,6 +63,23 @@ Il a répondu, mot pour mot :
   Exemple : à 89 coffres ordinaires, garanti annoncé au prochain, le 90ᵉ le donne, le 100ᵉ reste le
   Légendaire et le 125ᵉ suit la règle neuve. Personne n'attend donc plus que ce que l'écran annonçait.
   Ce champ ne servira plus après la saison en cours : il pourra partir avec une prochaine version.
+- **Les vraies moyennes** se calculent d'un trait dans `chestChances` (`hero-page.ts`), sur un cycle de 50 coffres
+  ordinaires : 48 tirages simples, un garanti du 25ᵉ, un Légendaire garanti. Un bon tirage naturel gardé y compte
+  comme dans `drawChest`. Les chances du tirage (`heroPpm`) ne bougent pas. Les coffres d'arrivée et le garanti
+  déjà promis à une partie d'avant n'y entrent pas. `hero-view.test.ts` compare ces chances à 200 000 vrais coffres.
+
+  |            | Héros entier, avant | après   | Essences, avant | après  |
+  | ---------- | ------------------- | ------- | --------------- | ------ |
+  | Commun     | 1 %                 | 0,96 %  | 33,6 %          | 32,2 % |
+  | Peu commun | 0,1 %               | 1,49 %  | 24,7 %          | 23,7 % |
+  | Rare       | 0,1 %               | 0,596 % | 17,8 %          | 17,1 % |
+  | Épique     | 0,1 %               | 0,198 % | 10,9 %          | 10,4 % |
+  | Légendaire | 0,01 %              | 1,61 %  | 6,91 %          | 6,63 % |
+  | Mythique   | 0,002 %             | 0,402 % | 4,93 %          | 4,74 % |
+
+  La fiche d'un héros pas encore trouvé donne les mêmes chances. Aucun mot ne parle du garanti du 25ᵉ, mais un Peu
+  commun entier s'y lit plus courant qu'un Commun entier : un joueur attentif peut se douter de quelque chose.
+
 - La mesure des héros du serveur (`heroMeasure.ts`) compte déjà chaque rareté obtenue : elle montrera l'effet
   sans rien ajouter (C-17).
 
@@ -93,18 +120,11 @@ La commande et les scripts sont dans `docs/equilibrage/journal.md`, à la date d
 - **Les parts 70, 25 et 5 %**, proposées dans l'ADR 0135 et jamais validées par le propriétaire, servent maintenant
   tous les 25 coffres au lieu de tous les 100.
 
-## Ce qui reste à trancher par le propriétaire
-
-- **La page des chances** (« Ce qu'un coffre peut donner ») donne les chances du tirage ordinaire : un héros
-  entier Peu commun, Rare ou Épique, 0,1 % chacun. Avec le garanti du 25ᵉ, la vraie moyenne par coffre est
-  d'environ 1,5 %, 0,6 % et 0,2 %. Le joueur reçoit donc plus que ce qui est écrit. La page ne peut pas être
-  juste sans laisser deviner le garanti : elle n'a pas été touchée. La fiche d'un héros pas encore trouvé
-  donne les mêmes chances.
-
 ## Conséquences
 
 - Les textes « Peu commun ou mieux garanti… » n'existent plus, ni en français ni en anglais. Un test tient
   la liste fermée des textes qui parlent d'un garanti, et refuse qu'un texte du jeu, hors le nom de la rareté, nomme
   le Peu commun.
-- Changer le pas (`guaranteedEvery`) est un chiffre de `data` : le moteur et la mesure le suivent ; `heroes.test.ts` de
-  `data` et `revealFacts.test.ts` portent le 25 et sont à reprendre avec lui.
+- Changer le pas (`guaranteedEvery`) est un chiffre de `data` : le moteur, la page des
+  chances et la mesure le suivent ; `heroes.test.ts` de `data`, `revealFacts.test.ts` et `hero-view.test.ts` portent
+  le 25 ou ses effets et sont à reprendre avec lui.

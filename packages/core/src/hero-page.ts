@@ -101,13 +101,39 @@ export interface ChestChance {
   readonly cellsPpm: number;
 }
 
+function guaranteedPpm(
+  rarity: HeroRarity,
+  floor: HeroRarity,
+  percentOf: (one: HeroRarity) => number,
+): number {
+  const kept = HERO_RARITIES.slice(HERO_RARITIES.indexOf(floor));
+  const natural = kept.reduce((sum, one) => sum + HEROES.rarities[one].heroPpm, 0);
+  const drawn = kept.includes(rarity) ? HEROES.rarities[rarity].heroPpm : 0;
+  return drawn + ((MILLION - natural) * percentOf(rarity)) / 100;
+}
+
+function legendaryPercent(rarity: HeroRarity): number {
+  const { mythicPercent } = HEROES.legendaryGuaranteed;
+  if (rarity === "mythic") return mythicPercent;
+  return rarity === "legendary" ? 100 - mythicPercent : 0;
+}
+
 export function chestChances(): readonly ChestChance[] {
-  const whole = HERO_RARITIES.reduce((sum, rarity) => sum + HEROES.rarities[rarity].heroPpm, 0);
-  return HERO_RARITIES.map((rarity) => ({
-    rarity,
-    wholePpm: HEROES.rarities[rarity].heroPpm,
-    cellsPpm: ((MILLION - whole) * HEROES.rarities[rarity].cellsPercent) / 100,
-  }));
+  const { rarities, guaranteedEvery, legendaryGuaranteed } = HEROES;
+  const { every } = legendaryGuaranteed;
+  const uncommonChests = every / guaranteedEvery - 1;
+  const plainChests = every - uncommonChests - 1;
+  const whole = HERO_RARITIES.reduce((sum, rarity) => sum + rarities[rarity].heroPpm, 0);
+  return HERO_RARITIES.map((rarity) => {
+    const { heroPpm, cellsPercent } = rarities[rarity];
+    const uncommon = guaranteedPpm(rarity, "uncommon", (one) => rarities[one].guaranteedPercent);
+    const legendary = guaranteedPpm(rarity, "legendary", legendaryPercent);
+    return {
+      rarity,
+      wholePpm: (plainChests * heroPpm + uncommonChests * uncommon + legendary) / every,
+      cellsPpm: (plainChests * (MILLION - whole) * cellsPercent) / 100 / every,
+    };
+  });
 }
 
 export function chestsToLegendary(heroes: Heroes): number {
