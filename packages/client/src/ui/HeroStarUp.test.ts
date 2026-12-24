@@ -84,7 +84,7 @@ describe("ajouter une étoile (ADR 0173)", () => {
   it("un appui envoie un ordre, et la fête ne vient que s'il est accepté", () => {
     for (const ok of [true, false]) {
       const { sent, said, shown } = props(rich(HERO, grown(1), cost.cells, cost.amber), ok);
-      button(HeroStarUp(shown), "hero-star-up")?.onClick();
+      button(HeroStarUp(shown), "hero-star-up").onClick();
       expect(sent).toEqual([{ type: "starUpHero", hero: HERO }]);
       expect(said).toEqual(ok ? ["étoile"] : []);
     }
@@ -92,7 +92,7 @@ describe("ajouter une étoile (ADR 0173)", () => {
 
   it("un double appui n'achète qu'une étoile : pendant la fête, le bouton attend", () => {
     const { sent, said, shown } = props(rich(HERO, grown(1), 999, 9999));
-    button(HeroStarUp({ ...shown, ready: () => false }), "hero-star-up")?.onClick();
+    button(HeroStarUp({ ...shown, ready: () => false }), "hero-star-up").onClick();
     expect([sent, said]).toEqual([[], []]);
   });
 

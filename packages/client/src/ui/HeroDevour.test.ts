@@ -29,7 +29,7 @@ describe("dévorer : le choix du dévoré n'envoie rien (F-13)", () => {
     const html = renderToStaticMarkup(createElement(DevourPick, props));
     expect(html).toContain(`data-testid="hero-prey-${EATEN}"`);
     expect(html).not.toContain('data-testid="hero-devour-confirm"');
-    button(DevourPick(props), `hero-prey-${EATEN}`)?.onClick();
+    button(DevourPick(props), `hero-prey-${EATEN}`).onClick();
     expect(picked).toEqual([EATEN]);
   });
 
@@ -99,7 +99,7 @@ describe("dévorer : l'aperçu dit ce qui sera perdu, puis confirme (F-13)", () 
   it("un double appui sur le choix ne confirme pas : l'aperçu attend d'être posé", () => {
     const { sent, send } = spy(true);
     const props = { ...preview(send, () => undefined), ready: () => false };
-    button(DevourPreview(props), "hero-devour-confirm")?.onClick();
+    button(DevourPreview(props), "hero-devour-confirm").onClick();
     expect(sent).toEqual([]);
   });
 
@@ -108,7 +108,7 @@ describe("dévorer : l'aperçu dit ce qui sera perdu, puis confirme (F-13)", () 
       const { sent, send } = spy(ok);
       const done: number[] = [];
       const tree = DevourPreview(preview(send, (level) => done.push(level)));
-      button(tree, "hero-devour-confirm")?.onClick();
+      button(tree, "hero-devour-confirm").onClick();
       expect(sent).toEqual([{ type: "devourHero", eater: EATER, eaten: EATEN }]);
       expect(done).toEqual(ok ? [6] : []);
     }

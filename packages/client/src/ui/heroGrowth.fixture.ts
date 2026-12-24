@@ -1,8 +1,8 @@
 import { createPlayer, newHeroes } from "@o27/core";
 import type { Heroes, OrderResult, OwnedHero, PlayerState } from "@o27/core";
 import type { HeroId, Order } from "@o27/data";
-import { isValidElement } from "react";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
+import { walk } from "./heldHooks.fixture";
 
 export const grown = (level: number, stars = 0, experience = 0): OwnedHero => ({
   level,
@@ -32,19 +32,15 @@ export function spy(ok: boolean) {
   return { sent, send };
 }
 
-type Clickable = { readonly onClick: () => void };
+interface Tapped {
+  readonly "data-testid"?: string;
+  readonly onClick: () => void;
+}
 
-export function button(node: ReactNode, testId: string): Clickable | null {
-  if (Array.isArray(node)) {
-    for (const child of node as ReactNode[]) {
-      const found = button(child, testId);
-      if (found) return found;
-    }
-    return null;
-  }
-  if (!isValidElement<{ children?: ReactNode; onClick?: () => void; "data-testid"?: string }>(node))
-    return null;
-  const { onClick } = node.props;
-  if (node.type === "button" && node.props["data-testid"] === testId && onClick) return { onClick };
-  return button(node.props.children, testId);
+export function button(node: ReactNode, testId: string): Tapped {
+  const found = (walk(node) as ReactElement<Tapped>[]).find(
+    (one) => one.type === "button" && one.props["data-testid"] === testId,
+  );
+  if (found === undefined) throw new Error(`bouton absent : ${testId}`);
+  return found.props;
 }
