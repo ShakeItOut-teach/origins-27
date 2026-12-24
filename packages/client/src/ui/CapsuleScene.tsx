@@ -1,7 +1,7 @@
 import type { TextKey } from "@o27/data";
 import { useRef } from "react";
 import type { CSSProperties, RefObject } from "react";
-import { capsulesLeft } from "../game/capsuleSteps";
+import { capsulesLeft, nextWord } from "../game/capsuleSteps";
 import { partyLevel } from "../game/hatchParty";
 import type { Reveal } from "../game/heroReveal";
 import { capsuleImage, rarityOf } from "../game/heroView";
@@ -30,7 +30,6 @@ export function CapsuleScene(props: {
   const mouth = useRef<HTMLSpanElement>(null);
   const open = steps.moment === "open";
   const left = capsulesLeft(steps, total);
-  const last: TextKey = total === 1 ? "action.continue" : "hero.summary";
   const level = partyLevel(reveal, rarityOf(reveal.hero));
   const staged = level === null ? "has-essences" : `party-${level}`;
   const loot = lootFacts(lang, reveal);
@@ -110,7 +109,7 @@ export function CapsuleScene(props: {
             data-capsule-go
             onClick={run.next}
           >
-            {t(left > 0 ? "hero.next" : last)}
+            {t(nextWord(left, total))}
           </button>
         )}
         {open && !steps.chain && left > 1 && (

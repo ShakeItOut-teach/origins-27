@@ -1,6 +1,6 @@
 import type { TextKey } from "@o27/data";
 import { useEffect, useId, useRef, useState } from "react";
-import { chestGains } from "../game/chestGains";
+import { chestSaid } from "../game/chestGains";
 import type { ChestTone } from "../game/chestTitle";
 import { sendLootFrom } from "../game/lootFlight";
 import { fillText, translate } from "../game/text";
@@ -33,7 +33,8 @@ export function ChestOverlay(props: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const titleId = useId();
   const [shown] = useState({ title, tone });
-  const { shaking, loot, all, refused, touch } = useChestShake();
+  const shake = useChestShake();
+  const { shaking, loot, all, refused, touch } = shake;
   const box = useRef<HTMLButtonElement>(null);
   const main = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -47,20 +48,19 @@ export function ChestOverlay(props: Props) {
     then();
   };
   const close = { label: t("action.close"), onClose: leave(props.onClose) };
-  const gained = loot === null ? [] : chestGains(lang, loot).map(({ fact }) => fact.label);
-  const counted = all === null ? [] : [fillText(t("chest.allOpened"), { n: all })];
   const haul = all === null ? null : loot;
+  const summary = haul === null ? "" : " is-summary";
   return (
     <Dialog
-      veilClassName={`veil chest-veil${haul === null ? "" : " is-summary"}`}
-      className={`chest-stage is-${shown.tone}${loot !== null ? " is-open" : ""}${shaking ? " is-shaking" : ""}${haul === null ? "" : " is-summary"}`}
+      veilClassName={`veil chest-veil${summary}`}
+      className={`chest-stage is-${shown.tone}${loot !== null ? " is-open" : ""}${shaking ? " is-shaking" : ""}${summary}`}
       testId="chest-overlay"
       titleId={titleId}
       close={close}
       initialFocus={box}
     >
       <p className="voice-only" role="status" data-testid="chest-said">
-        {refused ? t("chest.refused") : [...counted, ...gained].join(", ")}
+        {chestSaid(lang, shake)}
       </p>
       {haul !== null ? (
         <ChestHaul

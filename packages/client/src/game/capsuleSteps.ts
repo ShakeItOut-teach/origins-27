@@ -52,3 +52,11 @@ export function capsuleStep(
 export function capsulesLeft(steps: CapsuleSteps, total: number): number {
   return Math.max(0, total - steps.index - 1);
 }
+
+export function nextWord(
+  left: number,
+  total: number,
+): "hero.next" | "hero.summary" | "action.continue" {
+  if (left > 0) return "hero.next";
+  return total === 1 ? "action.continue" : "hero.summary";
+}

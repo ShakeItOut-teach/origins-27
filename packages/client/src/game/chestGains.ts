@@ -4,6 +4,7 @@ import { line, signed } from "./facts";
 import type { Fact } from "./facts";
 import { fillText, formatSigned, translate } from "./text";
 import type { Lang } from "./text";
+import type { ChestShake } from "./useChestShake";
 
 export interface ChestGain {
   readonly kind: keyof ChestLoot;
@@ -33,4 +34,15 @@ export function chestGains(lang: Lang, loot: ChestLoot): ChestGain[] {
   return loot.boosts > 0
     ? [...gains, { kind: "boosts", fact: boostsFact(lang, loot.boosts) }]
     : gains;
+}
+
+export function chestSaid(
+  lang: Lang,
+  { loot, all, refused }: Pick<ChestShake, "loot" | "all" | "refused">,
+): string {
+  if (refused) return translate(lang, "chest.refused");
+  if (loot === null) return "";
+  const gains = chestGains(lang, loot).map(({ fact }) => fact.label);
+  const opened = all === null ? [] : [fillText(translate(lang, "chest.allOpened"), { n: all })];
+  return [...opened, ...gains].join(", ");
 }

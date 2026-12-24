@@ -223,7 +223,7 @@
       "packages/client/src/game/heroFacts.test.ts": 2,
       "packages/client/src/game/heroFacts.ts": 26,
       "packages/client/src/game/heroReveal.test.ts": 2,
-      "packages/client/src/game/heroReveal.ts": 10,
+      "packages/client/src/game/heroReveal.ts": 8,
       "packages/client/src/game/heroView.test.ts": 1,
       "packages/client/src/game/heroView.ts": 9,
       "packages/client/src/game/idle.test.ts": 2,
