@@ -83,7 +83,8 @@ export const frStories = {
   "legend.heroCells":
     "Essences d’un héros\u00A0: réunies, sur ce qu’il faut pour le former ou pour une étoile",
   "legend.levelUp": "Monter d’un niveau",
-  "legend.devour": "Dévorer\u00A0: un héros garde une part de la force d’un autre",
+  "legend.experience": "Niveau, et l’expérience qui le fait monter",
+  "legend.devour": "Dévorer\u00a0: un héros prend une part du niveau d’un autre",
   "legend.done": "Fait, ou pris",
   "legend.next": "Ensuite\u00A0: au niveau suivant, ou après",
   "legend.time": "Durée, ou temps qui reste",

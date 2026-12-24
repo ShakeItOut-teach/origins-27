@@ -11,7 +11,6 @@ import {
   collectionShelves,
   heroImage,
   heroMedalImage,
-  preyFor,
 } from "./heroView";
 import { bonusText } from "./statFacts";
 import { houseBonusFact, placeBonusFact, slotBonusFact } from "./heroFacts";
@@ -52,14 +51,8 @@ describe("l'onglet Héros range et écrit, sans calculer (ADR 0139)", () => {
     }
   });
 
-  it("chaque héros a sa gravure, et on ne dévore ni soi-même, ni un héros aussi rare", () => {
+  it("chaque héros a sa gravure", () => {
     expect(heroImage("heros-limule")).toBe("/heros/heros-limule.webp");
-    const state = createPlayer(1, 0, 1000);
-    const grown = { level: 9, stars: 0, experience: 0 };
-    const owned = { "heros-limule": grown, "heros-ammonite": grown, "heros-mosasaure": grown };
-    const seated = { ...state, heroes: { ...state.heroes, owned } };
-    expect(preyFor(seated, "heros-limule")).toEqual([]);
-    expect(preyFor(seated, "heros-mosasaure")).toEqual(["heros-ammonite", "heros-limule"]);
   });
 });
 

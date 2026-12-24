@@ -1,77 +1,143 @@
-import { heroProgress, starUpCost, starUpRefusal } from "@o27/core";
+import { heroPower, heroProgress, heroSlotBonus } from "@o27/core";
 import type { Heroes, OwnedHero, StarCost } from "@o27/core";
-import { HEROES } from "@o27/data";
-import type { HeroId, TextKey } from "@o27/data";
-import { line, signed } from "./facts";
-import type { Fact } from "./facts";
-import { heroName } from "./heroView";
-import { countOf, fillText, formatCount, translate } from "./text";
+import { BALANCE, HEROES, HERO_SLOTS } from "@o27/data";
+import type { HeroId, StatId, TextKey } from "@o27/data";
+import { line, sideShape, signed } from "./facts";
+import type { Fact, FactPart } from "./facts";
+import { heroName, slotFits } from "./heroView";
+import { signedPercent } from "./researchTree";
+import { bonusText, changeFact, statFact } from "./statFacts";
+import { fillText, formatCount, translate } from "./text";
 import type { Lang } from "./text";
+import { isVisible } from "./unlock";
 
 const t = (lang: Lang, key: TextKey): string => translate(lang, key);
 
-export function experienceFact(lang: Lang, owned: OwnedHero): Fact {
+function outOf(lang: Lang, n: number, max: number): string {
+  return fillText(t(lang, "count.outOf"), {
+    n: formatCount(n, lang),
+    max: formatCount(max, lang),
+  });
+}
+
+export interface GaugeFact {
+  readonly fact: Fact;
+  readonly now: number;
+  readonly max: number;
+}
+
+export function experienceGauge(lang: Lang, owned: OwnedHero): GaugeFact | null {
   const { level, experience, needed } = heroProgress(owned);
-  if (needed === null)
-    return { label: t(lang, "hero.levelMax"), parts: [{ icon: line("levelUp"), level }] };
+  if (needed === null) return null;
   return {
-    label: fillText(t(lang, "hero.experience"), {
-      n: formatCount(experience, lang),
-      max: formatCount(needed, lang),
-      level: level + 1,
-    }),
-    parts: [{ icon: line("levelUp"), text: countOf(lang, experience, needed) }],
+    fact: {
+      label: fillText(t(lang, "hero.experience"), {
+        n: formatCount(experience, lang),
+        max: formatCount(needed, lang),
+        level: level + 1,
+      }),
+      parts: [{ text: outOf(lang, experience, needed) }],
+    },
+    now: experience,
+    max: needed,
   };
 }
 
-export function starCostFact(lang: Lang, cost: StarCost): Fact {
-  const cells = formatCount(cost.cells, lang);
-  const amber = formatCount(cost.amber, lang);
-  return {
-    label: fillText(t(lang, "hero.starCost"), { cells, amber }),
-    parts: [
-      { icon: line("heroCells"), text: cells },
-      { icon: line("amber"), text: amber },
-    ],
-  };
-}
-
-export function starMissingFact(lang: Lang, heroes: Heroes, hero: HeroId, cost: StarCost): Fact {
-  const cells = Math.max(0, cost.cells - heroes.cells[hero]);
-  const amber = Math.max(0, cost.amber - heroes.amber);
-  const key: TextKey =
-    amber === 0
-      ? "hero.starMissingCells"
-      : cells === 0
-        ? "hero.starMissingAmber"
-        : "hero.starMissing";
-  return {
-    label: fillText(t(lang, key), {
-      cells: formatCount(cells, lang),
-      amber: formatCount(amber, lang),
-    }),
-    parts: [
-      ...(cells > 0 ? [{ icon: line("heroCells"), text: signed(lang, -cells) }] : []),
-      ...(amber > 0 ? [{ icon: line("amber"), text: signed(lang, -amber) }] : []),
-    ],
-  };
-}
-
-export function devourFact(lang: Lang, hero: HeroId): Fact {
-  const share = countOf(lang, 1, HEROES.devourLevelDivisor);
-  return {
-    label: fillText(t(lang, "hero.devourNote"), { name: heroName(lang, hero), share }),
-    parts: [{ text: share }],
-  };
-}
-
-export function growthFacts(lang: Lang, heroes: Heroes, hero: HeroId, owned: OwnedHero): Fact[] {
-  const experience = experienceFact(lang, owned);
-  const cost = starUpCost(hero, owned);
-  if (cost === null) return [experience];
-  const missing = starUpRefusal(heroes, hero) !== null;
+export function experienceNotes(lang: Lang, tier: number): string[] {
+  const { timesHuman, timesLeviathan } = HEROES.experience;
+  const times = fillText(t(lang, "hero.times"), { n: timesLeviathan });
   return [
-    experience,
-    missing ? starMissingFact(lang, heroes, hero, cost) : starCostFact(lang, cost),
+    t(lang, "hero.helpLevel"),
+    ...(tier >= BALANCE.rivals.versus.tier
+      ? [fillText(t(lang, "hero.helpHuman"), { n: timesHuman })]
+      : []),
+    ...(isVisible("zoneEvents", tier) ? [`${t(lang, "event.leviathan.name")} ${times}.`] : []),
   ];
+}
+
+export function sourcesFact(lang: Lang, tier: number): Fact {
+  const times = (n: number): string => fillText(t(lang, "hero.times"), { n });
+  const { timesPve, timesHuman } = HEROES.experience;
+  const camps: FactPart[] =
+    tier < BALANCE.rivals.versus.tier
+      ? []
+      : [
+          { icon: sideShape("pve"), text: times(timesPve) },
+          { icon: sideShape("pvp"), text: times(timesHuman) },
+        ];
+  return {
+    label: experienceNotes(lang, tier).join(" "),
+    parts: [{ name: t(lang, "hero.fights") }, ...camps],
+  };
+}
+
+function forceFact(lang: Lang, from: number, to: number): Fact {
+  const name = t(lang, "hero.force");
+  return changeFact(lang, formatCount(from, lang), formatCount(to, lang), { name });
+}
+
+function slotGains(lang: Lang, hero: HeroId, from: OwnedHero, to: OwnedHero): Fact[] {
+  const seen = new Set<StatId>();
+  return HERO_SLOTS.filter((slot) => slotFits(hero, slot)).flatMap((slot) => {
+    const { stat, percent } = heroSlotBonus(hero, from, slot);
+    const later = heroSlotBonus(hero, to, slot).percent;
+    if (seen.has(stat) || percent === later) return [];
+    seen.add(stat);
+    const [a, b] = [bonusText(lang, stat, percent), signedPercent(lang, later)];
+    const label = fillText(t(lang, "hero.becomes"), { a, b });
+    return [statFact(label, stat, signedPercent(lang, percent), b)];
+  });
+}
+
+export function starGains(lang: Lang, hero: HeroId, owned: OwnedHero): Fact[] {
+  const next = { ...owned, stars: owned.stars + 1 };
+  return [
+    forceFact(lang, heroPower(hero, owned), heroPower(hero, next)),
+    ...slotGains(lang, hero, owned, next),
+  ];
+}
+
+export function starGauges(
+  lang: Lang,
+  heroes: Heroes,
+  hero: HeroId,
+  cost: StarCost,
+): readonly GaugeFact[] {
+  const rows = [
+    [heroes.cells[hero], cost.cells, "heroCells", "hero.cellsOf"],
+    [heroes.amber, cost.amber, "amber", "hero.amber"],
+  ] as const;
+  return rows.map(([now, max, icon, key]) => ({
+    fact: {
+      label: fillText(t(lang, key), {
+        n: key === "hero.amber" ? outOf(lang, now, max) : formatCount(now, lang),
+        max: formatCount(max, lang),
+      }),
+      parts: [{ icon: line(icon), text: outOf(lang, now, max) }],
+    },
+    now,
+    max,
+  }));
+}
+
+export function starMissing(lang: Lang, heroes: Heroes, hero: HeroId, cost: StarCost): Fact[] {
+  const cells = cost.cells - heroes.cells[hero];
+  const amber = cost.amber - heroes.amber;
+  const n = (value: number): string => formatCount(value, lang);
+  const missingCells: Fact = {
+    label: fillText(t(lang, "hero.gotCells"), { n: n(cells), name: heroName(lang, hero) }),
+    parts: [{ icon: line("heroCells"), text: n(cells) }],
+  };
+  const missingAmber: Fact = {
+    label: fillText(t(lang, "hero.amber"), { n: n(amber) }),
+    parts: [{ icon: line("amber"), text: n(amber) }],
+  };
+  return [...(cells > 0 ? [missingCells] : []), ...(amber > 0 ? [missingAmber] : [])];
+}
+
+export function levelsGained(lang: Lang, levels: number): Fact {
+  return {
+    label: `${t(lang, "label.level")} ${signed(lang, levels)}`,
+    parts: [{ icon: line("levelUp"), text: signed(lang, levels) }],
+  };
 }

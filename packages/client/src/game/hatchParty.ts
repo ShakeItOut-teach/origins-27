@@ -3,7 +3,7 @@ import type { Plankton } from "../cell/plankton";
 import type { Reveal } from "./heroReveal";
 import { isUnlocked } from "./revealKind";
 
-export type PartyLevel = "again" | HeroRarity;
+export type PartyLevel = "again" | "star" | HeroRarity;
 
 export interface Garland {
   readonly figure: Plankton;
@@ -34,7 +34,7 @@ export interface Guest {
 }
 
 export interface Party {
-  readonly duration: `--dur-party-${PartyLevel}`;
+  readonly duration: `--dur-party-${Exclude<PartyLevel, "star">}`;
   readonly garlands: readonly Garland[];
   readonly swarms: readonly Swarm[];
   readonly guests: readonly Guest[];
@@ -74,6 +74,14 @@ export const PARTIES: Readonly<Record<PartyLevel, Party>> = {
     duration: "--dur-party-again",
     garlands: [],
     swarms: [swarm("bubble", 12, 12, 0, 0.1)],
+    guests: [],
+    gathering: 0,
+    giant: false,
+  },
+  star: {
+    duration: "--dur-party-again",
+    garlands: [ring("star", 18, [22, 26], 0, [0.05, 0])],
+    swarms: [swarm("bubble", 14, 13, 0, 0.05)],
     guests: [],
     gathering: 0,
     giant: false,

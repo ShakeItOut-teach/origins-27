@@ -2,8 +2,8 @@
  * Ce que montre l'onglet Héros (ADR 0139) : rien n'y est calculé, tout vient du moteur
  * (`heroSlotBonus`, `starUpCost`, `chestChances`…) et des données ; ici, on range et on écrit.
  */
-import { devourRefusal, heroCellsNeeded, slotAccepts } from "@o27/core";
-import type { DevourState, Heroes } from "@o27/core";
+import { heroCellsNeeded, slotAccepts } from "@o27/core";
+import type { Heroes } from "@o27/core";
 import {
   HEROES,
   HERO_IDS,
@@ -100,10 +100,6 @@ export function chancePercent(lang: Lang, ppm: number): string {
     maximumSignificantDigits: 3,
   });
   return fillText(translate(lang, "hero.chance"), { n: format.format(percent) });
-}
-
-export function preyFor(state: DevourState, eater: HeroId): HeroId[] {
-  return HERO_IDS.filter((hero) => devourRefusal(state, eater, hero) === null);
 }
 
 export function starsLabel(lang: Lang, stars: number): string {

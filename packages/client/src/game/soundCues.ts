@@ -69,6 +69,7 @@ const BY_EVENT: Partial<Record<GameEvent["type"], Cue>> = {
   chestOpened: "reward",
   chestEarned: "reward",
   leagueReward: "reward",
+  heroStarred: "reward",
   tierReached: "reward",
   allianceGift: "reward",
   allianceJoined: "alliance",

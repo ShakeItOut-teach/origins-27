@@ -52,6 +52,13 @@ describe("qui a droit à la fête (ADR 0166)", () => {
   });
 });
 
+describe("la fête d'une étoile acquise (ADR 0173)", () => {
+  it("une couronne d'étoiles de mer, en moins d'une seconde (G-55)", () => {
+    expect(PARTIES.star.garlands.map(({ figure }) => figure)).toEqual(["star"]);
+    expect(readTokens().seconds(PARTIES.star.duration)).toBeLessThan(1);
+  });
+});
+
 describe("plus c'est rare, plus c'est beau et festif (ADR 0166)", () => {
   it("chaque palier a nettement plus de monde que le précédent", () => {
     rising(

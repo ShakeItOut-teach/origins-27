@@ -1,5 +1,4 @@
-import { createPlayer } from "@o27/core";
-import type { DevourState, OrderResult } from "@o27/core";
+import type { OrderResult, PlayerState } from "@o27/core";
 import type { HeroId, Order } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -7,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { heroName } from "../game/heroView";
 import { fillText, translate } from "../game/text";
 import { DevourPick, DevourPreview } from "./HeroDevour";
-import { button, spy } from "./heroGrowth.fixture";
+import { button, growing, grown, spy } from "./heroGrowth.fixture";
 
 /**
  * Dévorer, seul ordre irréversible de l'onglet Héros (règle F-13, C-10) : choisir le dévoré
@@ -16,13 +15,10 @@ import { button, spy } from "./heroGrowth.fixture";
 const EATER: HeroId = "heros-mosasaure";
 const EATEN: HeroId = "heros-ammonite";
 
-function devouring(stars = 1): DevourState {
-  const base = createPlayer(7, 0, 1000);
-  const owned = {
-    [EATER]: { level: 4, stars: 0, experience: 9 },
-    [EATEN]: { level: 7, stars, experience: 5 },
-  };
-  return { ...base, heroes: { ...base.heroes, owned } };
+function devouring(stars = 1): PlayerState {
+  return growing({
+    owned: { [EATER]: grown(4, 0, 9), [EATEN]: grown(7, stars, 5), "heros-limule": grown(1) },
+  });
 }
 
 describe("dévorer : le choix du dévoré n'envoie rien (F-13)", () => {
@@ -40,17 +36,34 @@ describe("dévorer : le choix du dévoré n'envoie rien (F-13)", () => {
     button(DevourPick(props), `hero-prey-${EATEN}`)?.onClick();
     expect(picked).toEqual([EATEN]);
   });
+
+  it("un héros refusé reste dans la liste, dit pourquoi, et ne se touche pas", () => {
+    const props = {
+      state: devouring(),
+      lang: "fr" as const,
+      eater: EATER,
+      onPick: () => undefined,
+    };
+    const html = renderToStaticMarkup(createElement(DevourPick, props));
+    const off = html.slice(html.indexOf('data-testid="hero-prey-off-heros-limule"'));
+    expect(off).toContain("À partir du niveau 3");
+    expect(off).not.toContain("<button");
+  });
 });
 
 describe("dévorer : l'aperçu dit ce qui sera perdu, puis confirme (F-13)", () => {
-  const preview = (send: (order: Order) => OrderResult, done: () => void, stars = 1) => ({
+  const preview = (
+    send: (order: Order) => OrderResult,
+    done: (level: number) => void,
+    stars = 1,
+  ) => ({
     state: devouring(stars),
     lang: "fr" as const,
     eater: EATER,
     eaten: EATEN,
     send,
+    ready: () => true,
     onDone: done,
-    onOther: () => undefined,
   });
 
   it("l'avertissement nomme le dévoré, et le bouton de confirmation est là", () => {
@@ -66,8 +79,8 @@ describe("dévorer : l'aperçu dit ce qui sera perdu, puis confirme (F-13)", () 
     });
     expect(html).toContain(warn.replace(/'/g, "&#x27;"));
     expect(html).toContain('data-testid="hero-devour-confirm"');
-    const after = html.slice(html.indexOf("hero-before-after"));
-    expect(after).toMatch(/<s>.*?Niveau 4.*?<\/s>.*?Niveau 6/);
+    const level = html.slice(html.indexOf('data-testid="hero-meal-level"'));
+    expect(level).toMatch(/aria-label="7, puis 1".*?aria-label="4, puis 6"/);
   });
 
   it("un dévoré sans étoile : l'aperçu ne dit pas qu'il en perd une", () => {
@@ -77,14 +90,21 @@ describe("dévorer : l'aperçu dit ce qui sera perdu, puis confirme (F-13)", () 
     expect(html).not.toContain("perd une étoile");
   });
 
+  it("un double appui sur le choix ne confirme pas : l'aperçu attend d'être posé", () => {
+    const { sent, send } = spy(true);
+    const props = { ...preview(send, () => undefined), ready: () => false };
+    button(DevourPreview(props), "hero-devour-confirm")?.onClick();
+    expect(sent).toEqual([]);
+  });
+
   it("confirmer envoie un seul ordre, et ne revient au héros que s'il est accepté", () => {
     for (const ok of [true, false]) {
       const { sent, send } = spy(ok);
-      let done = 0;
-      const tree = DevourPreview(preview(send, () => (done += 1)));
+      const done: number[] = [];
+      const tree = DevourPreview(preview(send, (level) => done.push(level)));
       button(tree, "hero-devour-confirm")?.onClick();
       expect(sent).toEqual([{ type: "devourHero", eater: EATER, eaten: EATEN }]);
-      expect(done).toBe(ok ? 1 : 0);
+      expect(done).toEqual(ok ? [6] : []);
     }
   });
 });

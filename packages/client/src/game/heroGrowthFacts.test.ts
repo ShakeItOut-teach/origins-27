@@ -1,0 +1,85 @@
+import { heroPower, starUpCost } from "@o27/core";
+import { BALANCE, HEROES, HERO_IDS } from "@o27/data";
+import { describe, expect, it } from "vitest";
+import { grown, rich } from "../ui/heroGrowth.fixture";
+import { factIcons, sideShape } from "./facts";
+import {
+  experienceGauge,
+  experienceNotes,
+  sourcesFact,
+  starGains,
+  starGauges,
+  starMissing,
+} from "./heroGrowthFacts";
+
+const DUEL = BALANCE.rivals.versus.tier;
+
+describe("l'expérience d'un héros (ADR 0173)", () => {
+  it("la jauge donne ce qu'il a et ce qu'il faut ; au plus haut niveau, plus de jauge", () => {
+    const gauge = experienceGauge("fr", grown(1, 0, 1234));
+    expect(gauge?.now).toBe(1234);
+    expect(gauge?.max).toBe(HEROES.experience.firstLevel);
+    expect(gauge?.fact.label).toContain("niveau 2");
+    expect(experienceGauge("fr", grown(HEROES.maxLevel))).toBeNull();
+  });
+
+  it("dit que les espèces humaines comptent plus, seulement quand on peut les attaquer (F-03)", () => {
+    const human = String(HEROES.experience.timesHuman);
+    const before = sourcesFact("fr", DUEL - 1);
+    expect(factIcons([before])).toEqual([]);
+    expect(before.label).not.toContain("humaine");
+    const after = sourcesFact("fr", DUEL);
+    expect(factIcons([after])).toEqual([sideShape("pve"), sideShape("pvp")]);
+    expect(after.parts.at(-1)?.text).toBe(`×${human}`);
+    expect(after.label).toContain(`${human} fois plus`);
+  });
+
+  it("ne parle du Léviathan qu'au palier qui l'amène (F-03)", () => {
+    expect(experienceNotes("fr", 8).join()).not.toContain("Léviathan");
+    expect(experienceNotes("fr", 9).join()).toContain("Léviathan");
+  });
+});
+
+describe("ce qu'une étoile change (ADR 0173)", () => {
+  it("la force affichée monte à chaque étoile, pour chaque héros et chaque niveau", () => {
+    for (const hero of HERO_IDS)
+      for (const level of [1, 2, 9, HEROES.maxLevel])
+        for (let stars = 0; stars < HEROES.maxStars; stars++) {
+          const [force] = starGains("fr", hero, grown(level, stars));
+          const after = String(heroPower(hero, grown(level, stars + 1)));
+          expect(force?.parts).toHaveLength(2);
+          expect(force?.parts[1]?.text, `${hero} ${String(level)}`).toBe(after);
+        }
+  });
+
+  it("le bonus de la place ne se montre que s'il change", () => {
+    expect(starGains("fr", "heros-limule", grown(1))).toHaveLength(1);
+    expect(starGains("fr", "heros-mosasaure", grown(14, 1))).toHaveLength(2);
+  });
+});
+
+describe("ce que coûte une étoile (ADR 0173)", () => {
+  const hero = "heros-limule";
+  const cost = starUpCost(hero, grown(1));
+  if (cost === null) throw new Error("une étoile attendue");
+
+  it("ce qu'on a sur ce qu'il faut, en essences puis en ambre", () => {
+    const { heroes } = rich(hero, grown(1), 3, 6);
+    const gauges = starGauges("fr", heroes, hero, cost);
+    expect(gauges.map(({ now, max }) => [now, max])).toEqual([
+      [3, cost.cells],
+      [6, cost.amber],
+    ]);
+  });
+
+  it("ce qui manque ne nomme que ce qui manque", () => {
+    const missing = (cells: number, amber: number): (string | undefined)[] =>
+      starMissing("fr", rich(hero, grown(1), cells, amber).heroes, hero, cost).map(
+        (fact) => fact.parts[0]?.text,
+      );
+    expect(missing(cost.cells - 2, cost.amber)).toEqual(["2"]);
+    expect(missing(cost.cells, cost.amber - 5)).toEqual(["5"]);
+    expect(missing(cost.cells - 2, cost.amber - 5)).toEqual(["2", "5"]);
+    expect(missing(cost.cells, cost.amber)).toEqual([]);
+  });
+});

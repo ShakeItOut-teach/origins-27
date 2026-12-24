@@ -55,11 +55,21 @@ export function HeroMedal(props: { readonly hero: HeroId; readonly unknown?: boo
 }
 
 /** Les étoiles d'un héros : pleines pour celles gagnées, au trait pour les autres. */
-export function HeroStars(props: { readonly stars: number; readonly lang: Lang }) {
+export function HeroStars(props: {
+  readonly stars: number;
+  readonly lang: Lang;
+  readonly fresh?: boolean;
+}) {
   return (
     <span className="hero-stars" role="img" aria-label={starsLabel(props.lang, props.stars)}>
       {Array.from({ length: HEROES.maxStars }, (_, index) => (
-        <LineIcon key={index} name="star" size={20} filled={index < props.stars} />
+        <LineIcon
+          key={index}
+          name="star"
+          size={20}
+          filled={index < props.stars}
+          className={props.fresh === true && index === props.stars - 1 ? "is-fresh" : ""}
+        />
       ))}
     </span>
   );

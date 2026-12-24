@@ -788,8 +788,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   | Une attaque subie, des troupes affamées                                   | `lose`                                                       |
   | Un coffre, une récompense de ligue, un palier                             | `reward`                                                     |
   | Une capsule ouverte : un héros débloqué (ADR 0166)                        | `win`                                                        |
-  | Une capsule ouverte : une étoile de plus, de l'ambre (ADR 0166)           | `reward`                                                     |
+  | Une capsule ouverte : un héros déjà à vous (ADR 0166, 0173)               | `reward`                                                     |
   | Une capsule ouverte : des essences (ADR 0166)                             | `harvest`                                                    |
+  | Une étoile acquise sur la fiche d'un héros (ADR 0173)                     | `reward`                                                     |
   | Un tuto récompensé                                                        | `tuto`                                                       |
   | L'alliance (aide, cadeau, entrée)                                         | `alliance`                                                   |
   | Une attaque en route vers vous                                            | `incoming`                                                   |

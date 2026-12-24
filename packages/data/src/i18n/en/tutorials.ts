@@ -79,7 +79,7 @@ export const enTutorials = {
   "tuto.HeroGrowth.title": "Growing a hero",
   "tuto.HeroGrowth.goal": "Open your heroes’ team.",
   "tuto.HeroGrowth.know":
-    "A hero levels up on its own by fighting. Its stars are paid with essences and amber.",
+    "By fighting, a hero levels up on its own. Its stars cost essences and amber, including those from chests already opened.",
   "tuto.AutoHarvest.title": "Harvesting without thinking",
   "tuto.AutoHarvest.goal": "Turn on auto-harvest.",
   "tuto.AutoHarvest.know": "Your harvests leave again on their own while energy and room last.",

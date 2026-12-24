@@ -26,7 +26,7 @@ import type { HeroId, HeroRole, HeroSlot, TextKey } from "@o27/data";
 import { factIcons, legendOf, levelOf, line, signed } from "./facts";
 import type { Fact, FactIcon, FactLine, LegendEntry, LegendWords } from "./facts";
 import type { ChestLoot } from "./chestLoot";
-import { devourFact, growthFacts } from "./heroGrowthFacts";
+import { growthLegend, tableLegend } from "./heroGrowthLegend";
 import type { RevealSummary } from "./heroReveal";
 import { awayFact } from "./heroAway";
 import {
@@ -34,7 +34,6 @@ import {
   chancePercent,
   collectionCount,
   collectionShelves,
-  preyFor,
   rarityName,
   slotFits,
   slotOf,
@@ -291,6 +290,7 @@ export const HERO_WORDS: LegendWords = {
   attack: "legend.slotOffense",
   defense: "legend.slotDefense",
   heroes: "legend.heroesFound",
+  levelUp: "legend.experience",
 };
 
 /** La légende d'un écran des héros : chaque icône vue, une fois, et rien d'autre. */
@@ -309,7 +309,9 @@ export function cardFacts(lang: Lang, state: PlayerState, hero: HeroId): Fact[] 
   return [
     ...(slot === null ? [] : [slotFact(lang, slot)]),
     ...(owned === undefined ? [] : [levelFact(lang, owned.level)]),
-    ...(owned === undefined || cells.n > 0 ? [cellsFact(lang, cells.n, cells.of)] : []),
+    ...(owned === undefined || (cells.n > 0 && owned.stars < HEROES.maxStars)
+      ? [cellsFact(lang, cells.n, cells.of)]
+      : []),
   ];
 }
 
@@ -362,14 +364,13 @@ export function homeNotes(lang: Lang, state: PlayerState): string[] {
     "hero.chestsNote",
     ...(state.heroes.arrival > 0 ? (["hero.arrival"] as const) : []),
     "hero.chestRule",
-    ...(growth ? (["hero.helpLevel", "hero.helpStar", "hero.helpDevour"] as const) : []),
+    ...(growth ? (["hero.helpLevel", "hero.helpDevour"] as const) : []),
     quests ? "hero.helpRare" : "hero.helpRareEarly",
     ...(quests ? (["hero.challengeNote"] as const) : []),
     "hero.season",
   ];
   const counts: Partial<Record<TextKey, number>> = {
     "hero.season": SEASON_DAYS,
-    "hero.helpLevel": HEROES.experience.timesHuman,
     "hero.helpDevour": HEROES.devourLevelDivisor,
   };
   return keys.map((key) => fillText(t(lang, key), { n: counts[key] ?? 0 }));
@@ -385,16 +386,7 @@ export function sheetLegend(
 ): LegendEntry[] {
   const owned = state.heroes.owned[hero];
   if (step !== "hero") {
-    const facts: Fact[] = [devourFact(lang, hero), levelFact(lang, 1)];
-    if (step === "preview" && eaten !== null && owned !== undefined) {
-      for (const slot of HERO_SLOTS) {
-        const bonus = slotBonusFact(lang, hero, owned, slot);
-        if (bonus !== null) facts.push(bonus);
-      }
-    }
-    const extra: FactIcon[] =
-      step === "preview" ? [line("devour"), line("then")] : [line("devour")];
-    return heroLegend(lang, facts, extra);
+    return heroLegend(lang, tableLegend(lang, state, hero, step === "preview" ? eaten : null));
   }
   const facts: Fact[] = [roleFact(lang, hero)];
   if (owned === undefined) {
@@ -408,12 +400,11 @@ export function sheetLegend(
     const bonus = slotBonusFact(lang, hero, owned, slot);
     if (bonus !== null) facts.push(bonus);
   }
-  facts.push(uniqueFact(lang, hero), cellsFact(lang, 0, 0));
+  facts.push(uniqueFact(lang, hero));
   const extra: FactIcon[] = [line("star")];
   if (HERO_SLOTS.some((slot) => state.heroes[slot] === hero)) extra.push(line("done"));
   if (isVisible("heroGrowth", state.tier)) {
-    facts.push(...growthFacts(lang, state.heroes, hero, owned));
-    if (preyFor(state, hero).length > 0) extra.push(line("devour"));
+    facts.push(...growthLegend(lang, state, hero, owned));
   }
   return heroLegend(lang, facts, extra);
 }

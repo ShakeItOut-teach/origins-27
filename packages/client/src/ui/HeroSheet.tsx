@@ -4,10 +4,12 @@ import type { HeroId, Order, TextKey } from "@o27/data";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FOCUSABLE } from "../game/dialogFocus";
 import { noteGesture } from "../game/gestures";
-import { roleFact, sheetLegend } from "../game/heroFacts";
+import { levelFact, roleFact, sheetLegend } from "../game/heroFacts";
+import { experienceNotes } from "../game/heroGrowthFacts";
 import { heroName, rarityName, rarityOf } from "../game/heroView";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { tokenMs } from "../game/tokens";
 import { Dialog } from "./Dialog";
 import { GlyphClose } from "./GlyphClose";
 import { DevourPick, DevourPreview } from "./HeroDevour";
@@ -15,9 +17,9 @@ import { HeroOverview } from "./HeroOverview";
 import { FactView } from "./FactView";
 import { IconLegend, LegendButton } from "./IconLegend";
 import { useLegend } from "../game/useLegend";
+import { isVisible } from "../game/unlock";
 import { LineIcon } from "./LineIcon";
 import "./HeroSheet.css";
-import "./HeroGrowth.css";
 
 const DIALOG = '[role="dialog"]';
 
@@ -63,6 +65,8 @@ export function HeroSheet(props: Props) {
   const { state, lang, hero } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const [step, setStep] = useState<Step>({ kind: "hero" });
+  const [fed, setFed] = useState(false);
+  const [said, setSaid] = useState("");
   const legend = useLegend("legendHeroSheet");
   const shown = legend.open;
   const eaten = step.kind === "preview" ? step.eaten : null;
@@ -70,8 +74,16 @@ export function HeroSheet(props: Props) {
     () => (shown ? sheetLegend(lang, state, hero, step.kind, eaten) : []),
     [shown, lang, state, hero, step.kind, eaten],
   );
+  const toPick = (): void => {
+    setStep({ kind: "pick" });
+  };
   const toHero = (): void => {
     setStep({ kind: "hero" });
+  };
+  const onFed = (level: number): void => {
+    setFed(true);
+    setSaid(levelFact(lang, level, HEROES.maxLevel).label);
+    toHero();
   };
   // D'une étape à l'autre, le bouton touché disparaît : le focus passe au premier geste de
   // l'étape nouvelle, jamais hors de la fiche (F-12). À l'ouverture, Dialog le pose déjà.
@@ -81,8 +93,11 @@ export function HeroSheet(props: Props) {
     if (shownKind.current === step.kind) return;
     shownKind.current = step.kind;
     const box = stepRef.current;
-    const target = box?.querySelector<HTMLElement>(FOCUSABLE) ?? box?.closest<HTMLElement>(DIALOG);
-    target?.focus();
+    const dialog = box?.closest<HTMLElement>(DIALOG);
+    const first = step.kind === "preview" ? null : box?.querySelector<HTMLElement>(FOCUSABLE);
+    const target = first ?? dialog;
+    target?.focus({ preventScroll: true });
+    dialog?.scrollTo(0, 0);
   }, [step.kind]);
   return (
     <Dialog
@@ -99,7 +114,7 @@ export function HeroSheet(props: Props) {
                 type="button"
                 className="glyph-button hero-back"
                 aria-label={t("hero.back")}
-                onClick={toHero}
+                onClick={step.kind === "preview" ? toPick : toHero}
               >
                 <LineIcon name="previous" />
               </button>
@@ -111,25 +126,55 @@ export function HeroSheet(props: Props) {
             <GlyphClose label={t("action.close")} onClose={props.onClose} />
           </div>
           <IconLegend legend={legend} label={t("legend.title")} entries={entries}>
-            {step.kind === "hero" && (
-              <p>{fillText(t("hero.cellsStars"), { stars: HEROES.maxStars })}</p>
+            {step.kind === "hero" ? (
+              <GrowthNotes state={state} lang={lang} hero={hero} />
+            ) : (
+              <p>{fillText(t("hero.helpDevour"), { n: HEROES.devourLevelDivisor })}</p>
             )}
           </IconLegend>
           <div ref={stepRef} className="hero-sheet-step">
-            <StepBody {...props} step={step} setStep={setStep} />
+            <StepBody
+              {...props}
+              step={step}
+              setStep={setStep}
+              fed={fed}
+              onFed={onFed}
+              onSaid={setSaid}
+            />
           </div>
+          <p className="voice-only" role="status" data-testid="hero-said">
+            {said}
+          </p>
         </>
       )}
     </Dialog>
   );
 }
 
+function GrowthNotes({ state, lang, hero }: Pick<Props, "state" | "lang" | "hero">) {
+  if (state.heroes.owned[hero] === undefined || !isVisible("heroGrowth", state.tier)) return null;
+  return (
+    <>
+      {experienceNotes(lang, state.tier).map((note) => (
+        <p key={note}>{note}</p>
+      ))}
+      <p>{translate(lang, "hero.helpForce")}</p>
+    </>
+  );
+}
+
 /** Le corps de l'étape : le héros, le choix du dévoré, ou l'aperçu avant et après. */
-function StepBody(props: Props & { readonly step: Step; readonly setStep: (step: Step) => void }) {
+function StepBody(
+  props: Props & {
+    readonly step: Step;
+    readonly setStep: (step: Step) => void;
+    readonly fed: boolean;
+    readonly onFed: (level: number) => void;
+    readonly onSaid: (said: string) => void;
+  },
+) {
   const { state, lang, hero, step, setStep } = props;
-  const toPick = (): void => {
-    setStep({ kind: "pick" });
-  };
+  const previewed = useRef(0);
   if (step.kind === "pick")
     return (
       <DevourPick
@@ -138,6 +183,7 @@ function StepBody(props: Props & { readonly step: Step; readonly setStep: (step:
         eater={hero}
         onPick={(eaten) => {
           noteGesture("heroDevourPreview");
+          previewed.current = performance.now();
           setStep({ kind: "preview", eaten });
         }}
       />
@@ -150,11 +196,16 @@ function StepBody(props: Props & { readonly step: Step; readonly setStep: (step:
         eater={hero}
         eaten={step.eaten}
         send={props.send}
-        onDone={() => {
-          setStep({ kind: "hero" });
-        }}
-        onOther={toPick}
+        ready={() => performance.now() - previewed.current >= tokenMs("--dur-appear")}
+        onDone={props.onFed}
       />
     );
-  return <HeroOverview {...props} onDevour={toPick} />;
+  return (
+    <HeroOverview
+      {...props}
+      onDevour={() => {
+        setStep({ kind: "pick" });
+      }}
+    />
+  );
 }

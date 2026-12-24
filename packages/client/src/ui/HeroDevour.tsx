@@ -1,10 +1,11 @@
 import { devourPreview } from "@o27/core";
-import type { DevourState, OrderResult } from "@o27/core";
-import { HERO_SLOTS } from "@o27/data";
+import type { OrderResult, PlayerState } from "@o27/core";
 import type { HeroId, Order, TextKey } from "@o27/data";
-import { levelFact, slotBonusFact } from "../game/heroFacts";
-import { devourFact } from "../game/heroGrowthFacts";
-import { heroName, preyFor } from "../game/heroView";
+import { levelFact } from "../game/heroFacts";
+import { levelsGained } from "../game/heroGrowthFacts";
+import { mealRows, mealWarning, mealsFor } from "../game/heroMeals";
+import type { Meal } from "../game/heroMeals";
+import { heroName } from "../game/heroView";
 import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
@@ -14,39 +15,93 @@ import { LineIcon } from "./LineIcon";
 import "../theme/buttons.css";
 
 interface Props {
-  readonly state: DevourState;
+  readonly state: PlayerState;
   readonly lang: Lang;
   readonly eater: HeroId;
+}
+
+function Prey({ state, lang, meal }: Omit<Props, "eater"> & { readonly meal: Meal }) {
+  const { hero, levels, refusal } = meal;
+  return (
+    <>
+      <HeroMedal hero={hero} />
+      <span className="hero-row-text">
+        <strong>{heroName(lang, hero)}</strong>
+        <span className="hero-row-facts">
+          <FactView fact={levelFact(lang, state.heroes.owned[hero]?.level ?? 1)} />
+          <FactView fact={refusal ?? levelsGained(lang, levels)} />
+        </span>
+      </span>
+    </>
+  );
 }
 
 export function DevourPick(props: Props & { readonly onPick: (eaten: HeroId) => void }) {
   const { state, lang, eater } = props;
   return (
-    <>
-      <p className="hero-note">
-        <LineIcon name="devour" size={20} />
-        <FactView fact={devourFact(lang, eater)} />
-      </p>
-      <ul className="hero-prey">
-        {preyFor(state, eater).map((hero) => (
-          <li key={hero}>
+    <ul className="hero-prey">
+      {mealsFor(lang, state, eater).map((meal) => (
+        <li key={meal.hero}>
+          {meal.refusal === null ? (
             <button
               type="button"
               className="button-quiet hero-row"
-              data-testid={`hero-prey-${hero}`}
+              data-testid={`hero-prey-${meal.hero}`}
               onClick={() => {
-                props.onPick(hero);
+                props.onPick(meal.hero);
               }}
             >
-              <HeroMedal hero={hero} />
-              <strong>{heroName(lang, hero)}</strong>
-              <FactView fact={levelFact(lang, state.heroes.owned[hero]?.level ?? 1)} />
+              <Prey state={state} lang={lang} meal={meal} />
               <GoMark />
             </button>
-          </li>
+          ) : (
+            <div className="hero-row is-off" data-testid={`hero-prey-off-${meal.hero}`}>
+              <Prey state={state} lang={lang} meal={meal} />
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function MealTable(props: Props & { readonly eaten: HeroId }) {
+  const { state, lang, eater, eaten } = props;
+  const rows = mealRows(lang, state, eater, eaten);
+  if (rows === null) return null;
+  return (
+    <table className="hero-meal" data-testid="hero-meal">
+      <thead>
+        <tr>
+          <td>
+            <LineIcon name="devour" size={24} />
+          </td>
+          {[eaten, eater].map((hero) => (
+            <th key={hero} scope="col">
+              <span className="hero-meal-head">
+                <HeroMedal hero={hero} />
+                {heroName(lang, hero)}
+              </span>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.id} data-testid={`hero-meal-${row.id}`}>
+            <th scope="row">
+              <FactView fact={row.head} />
+            </th>
+            <td className="is-eaten">
+              <FactView fact={row.eaten} />
+            </td>
+            <td className="is-eater">
+              <FactView fact={row.eater} />
+            </td>
+          </tr>
         ))}
-      </ul>
-    </>
+      </tbody>
+    </table>
   );
 }
 
@@ -54,84 +109,31 @@ export function DevourPreview(
   props: Props & {
     readonly eaten: HeroId;
     readonly send: (order: Order) => OrderResult;
-    readonly onDone: () => void;
-    readonly onOther: () => void;
+    readonly ready: () => boolean;
+    readonly onDone: (level: number) => void;
   },
 ) {
   const { state, lang, eater, eaten } = props;
   const t = (key: TextKey): string => translate(lang, key);
-  const meal = devourPreview(state, eater, eaten);
-  if (meal === null) return null;
-  const { before: big, after } = meal.eater;
-  const { before: small, after: left } = meal.eaten;
   return (
     <>
-      <div className="hero-devour">
-        <div>
-          <HeroMedal hero={eaten} />
-          <strong>{heroName(lang, eaten)}</strong>
-          <FactView fact={levelFact(lang, small.level)} />
-        </div>
-        <LineIcon name="devour" size={24} />
-        <div>
-          <HeroMedal hero={eater} />
-          <strong>{heroName(lang, eater)}</strong>
-          <FactView fact={levelFact(lang, big.level)} />
-        </div>
-      </div>
-      <dl className="hero-lines hero-before-after">
-        <div>
-          <dt>
-            <s>
-              <FactView fact={levelFact(lang, big.level)} />
-            </s>
-          </dt>
-          <dd>
-            <LineIcon name="then" size={20} />
-            <FactView fact={levelFact(lang, after.level)} />
-          </dd>
-        </div>
-        {HERO_SLOTS.map((slot) => {
-          const before = slotBonusFact(lang, eater, big, slot);
-          const later = slotBonusFact(lang, eater, after, slot);
-          if (before === null || later === null) return null;
-          return (
-            <div key={slot}>
-              <dt>
-                <s>
-                  <FactView fact={before} />
-                </s>
-              </dt>
-              <dd>
-                <LineIcon name="then" size={20} />
-                <FactView fact={later} />
-              </dd>
-            </div>
-          );
-        })}
-      </dl>
+      <MealTable state={state} lang={lang} eater={eater} eaten={eaten} />
       <p className="hero-refusal" role="alert">
         <LineIcon name="warning" size={20} />
         <span>
-          <span>
-            {fillText(t(small.stars > left.stars ? "hero.devourWarnStar" : "hero.devourWarn"), {
-              name: heroName(lang, eaten),
-              level: left.level,
-            })}
-          </span>
+          <span>{mealWarning(lang, state, eater, eaten)}</span>
           <span>{t("hero.devourKept")}</span>
         </span>
       </p>
       <div className="hero-actions">
-        <button type="button" className="button button-quiet" onClick={props.onOther}>
-          {t("hero.devourOther")}
-        </button>
         <button
           type="button"
           className="button button-danger"
           data-testid="hero-devour-confirm"
           onClick={() => {
-            if (props.send({ type: "devourHero", eater, eaten }).ok) props.onDone();
+            if (!props.ready()) return;
+            const level = devourPreview(state, eater, eaten)?.eater.after.level ?? 0;
+            if (props.send({ type: "devourHero", eater, eaten }).ok) props.onDone(level);
           }}
         >
           <LineIcon name="devour" size={20} />

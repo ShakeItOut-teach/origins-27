@@ -48,7 +48,6 @@ function heroSheet(state: PlayerState): string {
       lang: "fr",
       hero: LEADER,
       send: () => ({ ok: true as const, state, events: [] }),
-      onDevour: nothing,
       onChests: nothing,
     }),
   );

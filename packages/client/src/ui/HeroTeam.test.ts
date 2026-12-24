@@ -64,7 +64,6 @@ const body = (state: PlayerState, hero: HeroId): string =>
       lang: "fr",
       hero,
       send: () => ({ ok: true }) as never,
-      onDevour: nothing,
       onChests: nothing,
     }),
   );

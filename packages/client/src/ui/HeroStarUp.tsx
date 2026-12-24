@@ -1,0 +1,80 @@
+import { starUpCost, starUpRefusal } from "@o27/core";
+import type { OrderResult, PlayerState } from "@o27/core";
+import type { HeroId, Order, TextKey } from "@o27/data";
+import { line, signed } from "../game/facts";
+import { starGains, starGauges, starMissing } from "../game/heroGrowthFacts";
+import { translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { FactGlyph, FactView } from "./FactView";
+import { HeroGauge } from "./HeroGauge";
+import { LineIcon } from "./LineIcon";
+
+interface Props {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly hero: HeroId;
+  readonly send: (order: Order) => OrderResult;
+  readonly ready: () => boolean;
+  readonly onStar: () => void;
+  readonly onChests: () => void;
+}
+
+export function HeroStarUp(props: Props) {
+  const { state, lang, hero } = props;
+  const t = (key: TextKey): string => translate(lang, key);
+  const owned = state.heroes.owned[hero];
+  if (owned === undefined) return null;
+  const cost = starUpCost(hero, owned);
+  if (cost === null)
+    return (
+      <p className="hero-stars-all" data-testid="hero-stars-all">
+        <LineIcon name="star" size={20} filled />
+        {t("hero.starsMax")}
+      </p>
+    );
+  const short = starUpRefusal(state.heroes, hero) !== null;
+  return (
+    <section className="hero-star" data-testid="hero-star">
+      <p className="hero-star-gain">
+        <span className="hero-star-one">
+          <FactGlyph icon={line("star")} />
+          {signed(lang, 1)}
+        </span>
+        {starGains(lang, hero, owned).map((fact) => (
+          <FactView key={fact.label} fact={fact} />
+        ))}
+      </p>
+      <div className="hero-star-price">
+        {starGauges(lang, state.heroes, hero, cost).map((gauge) => (
+          <HeroGauge key={gauge.fact.label} gauge={gauge} testId="hero-star-gauge" />
+        ))}
+      </div>
+      <button
+        type="button"
+        className="button"
+        data-testid="hero-star-up"
+        disabled={short}
+        onClick={() => {
+          if (props.ready() && props.send({ type: "starUpHero", hero }).ok) props.onStar();
+        }}
+      >
+        <LineIcon name="star" size={20} />
+        {t("hero.starUp")}
+      </button>
+      {short && (
+        <div className="hero-star-short" data-testid="hero-star-short">
+          <p>
+            <span>{t("missing.title")}</span>
+            {starMissing(lang, state.heroes, hero, cost).map((fact) => (
+              <FactView key={fact.label} fact={fact} />
+            ))}
+          </p>
+          <p>{t("hero.starWhere")}</p>
+          <button type="button" className="link-button" onClick={props.onChests}>
+            {t("hero.toChests")}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}

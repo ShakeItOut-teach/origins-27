@@ -14,7 +14,6 @@ import { cellsProgress, slotFits, slotOf } from "../game/heroView";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
-import { HeroGrowth } from "./HeroGrowth";
 import { LineIcon } from "./LineIcon";
 
 interface Props {
@@ -22,7 +21,6 @@ interface Props {
   readonly lang: Lang;
   readonly hero: HeroId;
   readonly send: (order: Order) => OrderResult;
-  readonly onDevour: () => void;
   readonly onChests: () => void;
 }
 
@@ -127,19 +125,16 @@ export function HeroSheetBody(props: Props) {
   const { state, lang, hero } = props;
   const owned = state.heroes.owned[hero];
   if (owned === undefined) return <NotFound {...props} />;
-  const cells = cellsProgress(state.heroes, hero);
   const away = awayText(lang, state, hero);
   return (
     <>
       <Bonuses lang={lang} hero={hero} owned={owned} />
-      <FactView fact={cellsFact(lang, cells.n, cells.of)} className="hero-cells-line" />
       {away !== null && (
         <p className="account-note" data-testid="hero-away">
           {away}
         </p>
       )}
       <Placing {...props} />
-      <HeroGrowth {...props} />
     </>
   );
 }

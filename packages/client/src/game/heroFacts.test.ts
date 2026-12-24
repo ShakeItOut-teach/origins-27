@@ -25,7 +25,6 @@ import {
   summaryFacts,
   uniqueFact,
 } from "./heroFacts";
-import { devourFact, growthFacts } from "./heroGrowthFacts";
 import { revealsOf, summaryOf } from "./heroReveal";
 import { capsuleFact, revealFacts } from "./revealFacts";
 import type { Reveal } from "./heroReveal";
@@ -72,8 +71,6 @@ describe("l'onglet Héros en icônes et en chiffres (G-60)", () => {
         levelFact(lang, owned.level),
         levelFact(lang, owned.level, HEROES.maxLevel),
         uniqueFact(lang, hero),
-        ...growthFacts(lang, state.heroes, hero, owned),
-        devourFact(lang, hero),
         ...chanceFacts(lang, hero),
         collectionFact(lang, 3, HERO_IDS.length),
         cellsFact(lang, 4, 10),
@@ -162,7 +159,7 @@ describe("la légende des héros : chaque icône vue, une fois, rien d'avance (F
     for (const step of ["hero", "pick", "preview"] as const) {
       const ids = sheetLegend("fr", state, hero, step, hero).map((entry) => entry.id);
       expect(new Set(ids).size, step).toBe(ids.length);
-      expect(ids.includes("devour"), step).toBe(true);
+      expect(ids.includes("devour"), step).toBe(step !== "pick");
     }
     expect(missing).toBeDefined();
     if (missing === undefined) return;

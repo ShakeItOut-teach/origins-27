@@ -72,6 +72,13 @@ describe("le son d'un événement (ADR 0071)", () => {
     expect(eventCue({ type: "troopRankDone", at: 0, rank: 3 })).toBe("buildDone");
   });
 
+  it("une étoile acquise sonne la récompense (G-22, ADR 0173)", () => {
+    const hero = "heros-limule";
+    expect(eventCue({ type: "heroStarred", at: 0, hero, stars: 1, cells: 10, amber: 20 })).toBe(
+      "reward",
+    );
+  });
+
   it("un chantier fini a son son ; un départ annulé n'en a pas", () => {
     const organelle = ORGANELLE_IDS[0];
     expect(eventCue({ type: "constructionDone", at: 0, organelle, level: 2 })).toBe("buildDone");
