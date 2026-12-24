@@ -1,7 +1,10 @@
 import { MAX_RELEASED_TIER, UPDATES } from "@o27/data";
+import type { UpdateId } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
 import { countGesturesOn, pendingGestures } from "./gestures";
-import { isVisible } from "./unlock";
+import { researchParts } from "./research";
+import { rubricsOf } from "./tabs";
+import { isOrderOpen, isVisible } from "./unlock";
 import { openUpdates, updateDayLabel, updateDays, updateText } from "./updates";
 
 function memory() {
@@ -13,6 +16,11 @@ function memory() {
     },
   };
 }
+
+const TIERS = Array.from({ length: MAX_RELEASED_TIER + 1 }, (_, tier) => tier);
+
+const tiersShowing = (id: UpdateId): number[] =>
+  TIERS.filter((tier) => updateDays("fr", tier).some((day) => day.ids.includes(id)));
 
 afterEach(() => {
   countGesturesOn(null);
@@ -64,6 +72,28 @@ describe("la page « Nouveautés »", () => {
       updateDays("fr", tier).find((day) => day.date === "2026-12-24")?.ids ?? [];
     expect(newest(0)).toEqual(["chestParty"]);
     expect(newest(1)).toEqual(["chestParty", "earlyQueue"]);
+  });
+
+  it("les notes des gènes suivent la rubrique Gènes (F-03, ADR 0112)", () => {
+    const open = TIERS.filter((tier) => researchParts(tier).includes("genes"));
+    expect(tiersShowing("genesGrid")).toEqual(open);
+    expect(tiersShowing("genesPage")).toEqual(open);
+  });
+
+  it("le rapport de combat est annoncé quand l'onglet Récits existe (F-03)", () => {
+    const open = TIERS.filter((tier) =>
+      rubricsOf("stories", { tier, inAlliance: false }).includes("reports"),
+    );
+    expect(tiersShowing("battleReport")).toEqual(open);
+  });
+
+  it("les combats du retour ne s'annoncent qu'avec l'attaque (F-03)", () => {
+    const open = TIERS.filter((tier) => isOrderOpen("sendRaid", tier));
+    expect(tiersShowing("returnFights")).toEqual(open);
+  });
+
+  it("la fin de l'apprivoisement ne se dit qu'au palier où il s'ouvrait (F-03, ADR 0170)", () => {
+    expect(tiersShowing("wildPredators")[0]).toBe(8);
   });
 
   it("au palier 0, aucune note ne nomme un organite", () => {

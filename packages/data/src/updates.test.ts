@@ -6,12 +6,13 @@ import { ORGANELLES } from "./organelles";
 import type { OrderType } from "./ids";
 import { BIRTH_ORGANELLES, elementTier, UNLOCKS } from "./unlocks";
 import { UPDATES, UpdatesSchema } from "./updates";
-import type { Update } from "./updates";
+import type { UpdateId } from "./updates";
 
-const NOTE_ORDERS: readonly (readonly [Update["id"], OrderType])[] = [
+const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
   ["oceanAbove", "moveCell"],
   ["threeMarches", "sendExpedition"],
   ["quickParty", "sendHunt"],
+  ["lossCuts", "sendHunt"],
   ["birthTray", "trainTroop"],
   ["heroStars", "starUpHero"],
   ["heroMeal", "devourHero"],
