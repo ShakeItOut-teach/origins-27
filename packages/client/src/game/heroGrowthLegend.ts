@@ -30,7 +30,7 @@ function growthLegend(lang: Lang, state: PlayerState, hero: HeroId, owned: Owned
     ...(cost === null
       ? []
       : [
-          ...starGains(lang, hero, owned),
+          ...starGains(lang, state, hero, owned),
           ...starGauges(lang, state.heroes, hero, cost).map((gauge) => gauge.fact),
         ]),
     ...(table === "none" ? [] : [DEVOUR]),
@@ -69,7 +69,7 @@ export function sheetLegend(
   facts.push(levelFact(lang, owned.level, HEROES.maxLevel));
   for (const slot of HERO_SLOTS) {
     facts.push(slotFact(lang, slot));
-    const bonus = slotBonusFact(lang, hero, owned, slot);
+    const bonus = slotBonusFact(lang, state, hero, slot);
     if (bonus !== null) facts.push(bonus);
   }
   facts.push(uniqueFact(lang, hero));

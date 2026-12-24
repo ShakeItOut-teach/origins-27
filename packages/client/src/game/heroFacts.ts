@@ -1,6 +1,11 @@
-import { heroArmyPercent, heroSlotBonus, heroSlotBonusIn, starUpCost } from "@o27/core";
-import { chestChances, chestsToGuaranteed, chestsToLegendary } from "@o27/core/hero-page";
-import type { Heroes, OwnedHero, PlayerState } from "@o27/core";
+import { heroArmyPercent, heroSlotBonusIn, starUpCost } from "@o27/core";
+import {
+  chestChances,
+  chestsToGuaranteed,
+  chestsToLegendary,
+  slotBonusWith,
+} from "@o27/core/hero-page";
+import type { Heroes, PlayerState } from "@o27/core";
 import {
   CHEST_RANKS,
   CHEST_REWARDS,
@@ -86,16 +91,16 @@ export function houseBonusFact(lang: Lang, state: PlayerState, slot: HeroSlot): 
   return house > 0 ? bonusFact(lang, "attack", house) : null;
 }
 
-/** Ce que ce héros donnerait à cette place ; rien si elle ne le prend pas. */
 export function slotBonusFact(
   lang: Lang,
+  state: PlayerState,
   hero: HeroId,
-  owned: OwnedHero,
   slot: HeroSlot,
 ): Fact | null {
-  if (!slotFits(hero, slot)) return null;
-  const bonus = heroSlotBonus(hero, owned, slot);
-  return bonusFact(lang, bonus.stat, bonus.percent);
+  const owned = state.heroes.owned[hero];
+  if (owned === undefined || !slotFits(hero, slot)) return null;
+  const bonus = slotBonusWith(state, slot, hero, owned);
+  return bonus === null ? null : bonusFact(lang, bonus.stat, bonus.counted);
 }
 
 /** Le bonus propre du héros, tant qu'il tient une place : ce qu'il touche et son chiffre. */

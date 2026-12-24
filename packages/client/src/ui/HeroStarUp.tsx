@@ -41,7 +41,7 @@ export function HeroStarUp(props: Props) {
           <FactGlyph icon={line("star")} />
           {signed(lang, 1)}
         </span>
-        {starGains(lang, hero, owned).map((fact) => (
+        {starGains(lang, state, hero, owned).map((fact) => (
           <FactView key={fact.label} fact={fact} />
         ))}
       </p>

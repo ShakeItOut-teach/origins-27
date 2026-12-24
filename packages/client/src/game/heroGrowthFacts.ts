@@ -1,6 +1,6 @@
-import { heroPower, heroSlotBonus } from "@o27/core";
-import { heroProgress, withStar } from "@o27/core/hero-page";
-import type { Heroes, OwnedHero, StarCost } from "@o27/core";
+import { heroPower } from "@o27/core";
+import { heroProgress, slotBonusWith, withStar } from "@o27/core/hero-page";
+import type { Heroes, OwnedHero, PlayerState, StarCost } from "@o27/core";
 import { BALANCE, HEROES, HERO_SLOTS } from "@o27/data";
 import type { HeroId, StatId, TextKey } from "@o27/data";
 import { line, sideShape, signed } from "./facts";
@@ -77,11 +77,19 @@ function forceFact(lang: Lang, from: number, to: number): Fact {
   return changeFact(lang, formatCount(from, lang), formatCount(to, lang), { name });
 }
 
-function slotGains(lang: Lang, hero: HeroId, from: OwnedHero, to: OwnedHero): Fact[] {
+interface Growth {
+  readonly hero: HeroId;
+  readonly from: OwnedHero;
+  readonly to: OwnedHero;
+}
+
+function slotGains(lang: Lang, state: PlayerState, { hero, from, to }: Growth): Fact[] {
   const seen = new Set<StatId>();
   return HERO_SLOTS.filter((slot) => slotFits(hero, slot)).flatMap((slot) => {
-    const { stat, percent } = heroSlotBonus(hero, from, slot);
-    const later = heroSlotBonus(hero, to, slot).percent;
+    const now = slotBonusWith(state, slot, hero, from);
+    const later = slotBonusWith(state, slot, hero, to)?.counted ?? 0;
+    if (now === null) return [];
+    const { stat, counted: percent } = now;
     if (seen.has(stat) || percent === later) return [];
     seen.add(stat);
     const [a, b] = [bonusText(lang, stat, percent), signedPercent(lang, later)];
@@ -90,11 +98,11 @@ function slotGains(lang: Lang, hero: HeroId, from: OwnedHero, to: OwnedHero): Fa
   });
 }
 
-export function starGains(lang: Lang, hero: HeroId, owned: OwnedHero): Fact[] {
+export function starGains(lang: Lang, state: PlayerState, hero: HeroId, owned: OwnedHero): Fact[] {
   const next = withStar(owned);
   return [
     forceFact(lang, heroPower(hero, owned), heroPower(hero, next)),
-    ...slotGains(lang, hero, owned, next),
+    ...slotGains(lang, state, { hero, from: owned, to: next }),
   ];
 }
 

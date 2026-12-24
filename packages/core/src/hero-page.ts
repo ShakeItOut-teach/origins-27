@@ -1,5 +1,5 @@
 import { HEROES, HERO_RARITIES } from "@o27/data";
-import type { HeroId, HeroRarity } from "@o27/data";
+import type { HeroId, HeroRarity, HeroSlot } from "@o27/data";
 import { MILLION, ordinaryOpened } from "./hero-chests";
 import { devourPlan } from "./hero-devour";
 import type { DevourRefusal, DevourState } from "./hero-devour";
@@ -7,7 +7,8 @@ import { experienceNeeded } from "./hero-growth";
 import { starPlan } from "./hero-stars";
 import type { StarRefusal } from "./hero-stars";
 import { heroPower } from "./heroes";
-import type { Heroes, OwnedHero } from "./types";
+import { heroSlotBonusIn } from "./stats";
+import type { Heroes, OwnedHero, PlayerState } from "./types";
 
 export type { DevourRefusal } from "./hero-devour";
 export { withStar } from "./hero-stars";
@@ -75,6 +76,23 @@ export function devourPreview(
     eater: { before: shown(eater, big), after: shown(eater, plan.eater) },
     eaten: { before: shown(eaten, small), after: shown(eaten, plan.eaten) },
   };
+}
+
+export function slotBonusWith(
+  state: PlayerState,
+  slot: HeroSlot,
+  hero: HeroId,
+  owned: OwnedHero,
+): ReturnType<typeof heroSlotBonusIn> {
+  const { heroes } = state;
+  const other: HeroSlot = slot === "offense" ? "defense" : "offense";
+  const placed: Heroes = {
+    ...heroes,
+    owned: { ...heroes.owned, [hero]: owned },
+    ...(heroes[other] === hero ? { [other]: null } : {}),
+    [slot]: hero,
+  };
+  return heroSlotBonusIn({ ...state, heroes: placed }, slot);
 }
 
 export interface ChestChance {

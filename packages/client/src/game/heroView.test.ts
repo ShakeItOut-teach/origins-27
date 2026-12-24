@@ -5,7 +5,9 @@ import { BALANCE, HERO_IDS, HERO_RARITIES } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { HeroSheetBody } from "../ui/HeroSheetBody";
 import { HeroTeam } from "../ui/HeroTeam";
+import { growing, grown, spy } from "../ui/heroGrowth.fixture";
 import {
   chancePercent,
   collectionCount,
@@ -39,9 +41,9 @@ describe("les pages des héros rangent et écrivent, sans calculer (ADR 0139)", 
   });
 
   it("une place qui ne prend pas le héros ne promet rien", () => {
-    const owned = { level: 1, stars: 0, experience: 0 };
-    expect(slotBonusFact("fr", "heros-limule", owned, "defense")).toBeNull();
-    expect(slotBonusFact("fr", "heros-limule", owned, "offense")).not.toBeNull();
+    const state = growing({ owned: { "heros-limule": grown(1) } });
+    expect(slotBonusFact("fr", state, "heros-limule", "defense")).toBeNull();
+    expect(slotBonusFact("fr", state, "heros-limule", "offense")).not.toBeNull();
   });
 
   it("chaque héros a la vignette de son médaillon, une petite copie qui existe", () => {
@@ -77,6 +79,34 @@ describe("une place de l'équipe dit la force réelle de son héros", () => {
       bonusText("fr", "attack", real?.counted ?? 0),
     );
     expect(real?.counted ?? 0).toBeGreaterThan(heroSlotBonusIn(seated(0), "offense")?.counted ?? 0);
+  });
+
+  it("la fiche dit le même bonus que l'équipe, recherches, Symbiosome et plafond compris", () => {
+    const hero = "heros-mosasaure";
+    const base = growing({ owned: { [hero]: grown(10), "heros-archelon": grown(9) } });
+    const state = {
+      ...base,
+      evolutions: { ...base.evolutions, ferocity: 10 },
+      organelles: { ...base.organelles, symbiosome: 10 },
+    };
+    const high = growing({ owned: { [hero]: grown(30, 5), "heros-archelon": grown(9) } });
+    for (const one of [state, high]) {
+      const seat = { ...one, heroes: { ...one.heroes, offense: hero, defense: null } } as const;
+      const team = placeBonusFact("fr", seat, "offense");
+      expect(slotBonusFact("fr", seat, hero, "offense")).toEqual(team);
+      expect(slotBonusFact("fr", one, hero, "offense")).toEqual(team);
+      const sheet = renderToStaticMarkup(
+        createElement(HeroSheetBody, {
+          state: seat,
+          lang: "fr",
+          hero,
+          send: spy(false).send,
+          onChests: idle,
+        }),
+      );
+      expect(sheet).toContain(team?.label);
+    }
+    expect(slotBonusFact("fr", state, hero, "offense")?.label).toBe("Attaque +17\u00a0%");
   });
 
   it("une place vide ne dit rien", () => {

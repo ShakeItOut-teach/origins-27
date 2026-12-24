@@ -1,8 +1,9 @@
 import { heroPower, starUpCost } from "@o27/core";
 import { BALANCE, HEROES, HERO_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { grown, rich } from "../ui/heroGrowth.fixture";
+import { growing, grown, rich } from "../ui/heroGrowth.fixture";
 import { factIcons, sideShape } from "./facts";
+import { placeBonusFact } from "./heroFacts";
 import {
   experienceGauge,
   experienceNotes,
@@ -45,7 +46,7 @@ describe("ce qu'une étoile change (ADR 0173)", () => {
     for (const hero of HERO_IDS)
       for (const level of [1, 2, 9, HEROES.maxLevel])
         for (let stars = 0; stars < HEROES.maxStars; stars++) {
-          const [force] = starGains("fr", hero, grown(level, stars));
+          const [force] = starGains("fr", growing({}), hero, grown(level, stars));
           const after = String(heroPower(hero, grown(level, stars + 1)));
           expect(force?.parts).toHaveLength(2);
           expect(force?.parts[1]?.text, `${hero} ${String(level)}`).toBe(after);
@@ -53,8 +54,25 @@ describe("ce qu'une étoile change (ADR 0173)", () => {
   });
 
   it("le bonus de la place ne se montre que s'il change", () => {
-    expect(starGains("fr", "heros-limule", grown(1))).toHaveLength(1);
-    expect(starGains("fr", "heros-mosasaure", grown(14, 1))).toHaveLength(2);
+    expect(starGains("fr", growing({}), "heros-limule", grown(1))).toHaveLength(1);
+    expect(starGains("fr", growing({}), "heros-mosasaure", grown(14, 1))).toHaveLength(2);
+  });
+
+  it("le gain d'une étoile est celui que l'équipe montrera, recherches et plafond compris", () => {
+    const hero = "heros-mosasaure";
+    const base = growing({ owned: { [hero]: grown(10) }, offense: hero });
+    const state = { ...base, evolutions: { ...base.evolutions, ferocity: 10 } };
+    const seen = (stars: number): string | undefined => {
+      const heroes = { ...state.heroes, owned: { [hero]: grown(10, stars) } };
+      return placeBonusFact("fr", { ...state, heroes }, "offense")?.parts.at(-1)?.text;
+    };
+    const [, bonus] = starGains("fr", state, hero, grown(10));
+    const shown = bonus?.parts.slice(-2).map((part) => part.text);
+    expect(shown).toEqual([seen(0), seen(1)]);
+    expect(shown?.map((text) => text?.replace(/\D/g, ""))).toEqual(["8", "11"]);
+    const big = "heros-megalodon";
+    const full = growing({ owned: { [big]: grown(30, 4) }, offense: big });
+    expect(starGains("fr", full, big, grown(30, 4))).toHaveLength(1);
   });
 });
 

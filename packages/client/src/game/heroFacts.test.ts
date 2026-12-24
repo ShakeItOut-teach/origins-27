@@ -81,8 +81,8 @@ describe("les pages des héros en icônes et en chiffres (G-60)", () => {
         ...reveals.flatMap((reveal) => revealFacts(lang, reveal)),
         ...summaryFacts(lang, summaryOf(reveals)),
       ];
-      const offense = slotBonusFact(lang, hero, owned, "offense");
-      const defense = slotBonusFact(lang, hero, owned, "defense");
+      const offense = slotBonusFact(lang, state, hero, "offense");
+      const defense = slotBonusFact(lang, state, hero, "defense");
       expect(offense !== null || defense !== null).toBe(true);
       for (const bonus of [offense, defense]) if (bonus !== null) facts.push(bonus);
       expectOnlyNumbers(facts);

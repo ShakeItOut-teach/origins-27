@@ -1,4 +1,4 @@
-import type { OrderResult, OwnedHero, PlayerState } from "@o27/core";
+import type { OrderResult, PlayerState } from "@o27/core";
 import { HERO_SLOTS } from "@o27/data";
 import type { HeroId, Order, TextKey } from "@o27/data";
 import {
@@ -25,11 +25,11 @@ interface Props {
 }
 
 /** Ce que le héros donne à chaque place, et son bonus propre : des icônes et des chiffres. */
-function Bonuses({ lang, hero, owned }: { lang: Lang; hero: HeroId; owned: OwnedHero }) {
+function Bonuses({ state, lang, hero }: Pick<Props, "state" | "lang" | "hero">) {
   return (
     <dl className="hero-lines">
       {HERO_SLOTS.map((slot) => {
-        const bonus = slotBonusFact(lang, hero, owned, slot);
+        const bonus = slotBonusFact(lang, state, hero, slot);
         return (
           <div key={slot}>
             <dt>
@@ -128,7 +128,7 @@ export function HeroSheetBody(props: Props) {
   const away = awayText(lang, state, hero);
   return (
     <>
-      <Bonuses lang={lang} hero={hero} owned={owned} />
+      <Bonuses state={state} lang={lang} hero={hero} />
       {away !== null && (
         <p className="account-note" data-testid="hero-away">
           {away}
