@@ -10,7 +10,7 @@ export {
   slotAccepts,
 } from "./heroes";
 export { earnHeroChests, nucleusHeroChests, openHeroChests, taskHeroChests } from "./hero-chests";
-export { amberOf, experienceOf } from "./experience";
+export { FIGHT_FOES, amberOf, experienceOf } from "./experience";
 export type { FightExperience, FightFoe } from "./experience";
 export { experienceNeeded } from "./hero-growth";
 export { starUpCost } from "./hero-stars";

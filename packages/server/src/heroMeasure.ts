@@ -4,7 +4,7 @@
  * garde, toutes celles d'un ordre en un seul appel (`noter_heros_lot`, règle B-12) ; un gardien
  * les lit dans les statistiques (`statistiques_heros`).
  */
-import { HERO_RESEARCH, amberOf, experienceOf } from "@o27/core";
+import { FIGHT_FOES, HERO_RESEARCH, amberOf, experienceOf } from "@o27/core";
 import type { FightFoe, GameEvent } from "@o27/core";
 import { CHEST_RANKS, HEROES, HERO_RARITIES, OrderRequestSchema } from "@o27/data";
 import type { ChestRank, EvolutionId, HeroRarity } from "@o27/data";
@@ -24,8 +24,6 @@ export const rankMeasure = (rank: ChestRank): string => `rank:${rank}`;
 
 /** Les recherches des héros, telles que le moteur les applique (`HERO_RESEARCH`). */
 export { HERO_RESEARCH };
-
-export const FIGHT_FOES: readonly FightFoe[] = ["pve", "leviathan", "human"];
 
 export const experienceMeasure = (foe: FightFoe): string => `experience:${foe}`;
 

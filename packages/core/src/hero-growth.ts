@@ -21,10 +21,7 @@ export function withExperience(owned: OwnedHero, gained: number): OwnedHero {
   }
 }
 
-function taught(
-  state: PlayerState,
-  event: FightEvent,
-): { readonly state: PlayerState; readonly events: readonly GameEvent[] } {
+function taught(state: PlayerState, event: FightEvent): Step {
   const untouched = { state, events: [event] };
   const earned = experienceOf(event);
   if (earned === null || earned.experience === 0) return untouched;

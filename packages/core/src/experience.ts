@@ -15,7 +15,8 @@ export type FightEvent = Extract<
   }
 >;
 
-export type FightFoe = "pve" | "leviathan" | "human";
+export const FIGHT_FOES = ["pve", "leviathan", "human"] as const;
+export type FightFoe = (typeof FIGHT_FOES)[number];
 
 interface Fight {
   readonly battle: Battle;
