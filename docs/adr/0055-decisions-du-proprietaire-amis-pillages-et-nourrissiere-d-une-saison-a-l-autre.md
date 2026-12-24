@@ -2,6 +2,9 @@
 
 Date : 2026-12-03 · État : acceptée (réponses du propriétaire du 03/12/2026)
 
+Mise à jour du 24/12/2026 : le lien d'ami de la section 1 est conçu par l'ADR 0186. Le propriétaire a
+dit depuis qu'on peut attaquer un ami ; l'ADR 0186 montre les deux réponses côte à côte.
+
 ## Contexte
 
 L'ADR 0054 laissait trois points à préciser pour la lutte contre la triche (tâche R-142,

@@ -2,6 +2,9 @@
 
 Date : 2026-12-03 · État : **proposition**, à faire accepter par le propriétaire · Tâche R-141
 
+Mise à jour du 24/12/2026 : la partie 10 (l'ami) est reprise et changée par
+`2026-12-24-amis-et-photo-de-profil-design.md` et l'ADR 0186 : 30 amis au lieu de 4.
+
 Cette spécification réunit ce que le propriétaire a décidé, du 01 au 03/12/2026, sur huit
 sujets : le « stock » à ouvrir ; son point rouge et l'effet de l'objet qui part vers lui ; les
 rappels ; la téléportation près du chef ; la téléportation offerte en montant d'étage ; les
