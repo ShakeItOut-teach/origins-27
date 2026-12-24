@@ -8,7 +8,9 @@ import { readSwimInk, SwimPainter } from "./tripPaint";
 import type { SwimInk } from "./tripPaint";
 import { bakeStamp, POSES, shadeOf, STAMP_PX } from "./tripStamp";
 import { army, BEATS, dropLay, momentAt, TALL, tripTo } from "./tripSwim.fixture";
+import type { Road } from "./tripRoad";
 import { swimScene } from "./tripScene";
+import type { SwimScene } from "./tripScene";
 
 const INK: SwimInk = {
   line: "line",
@@ -38,7 +40,13 @@ afterEach(() => {
 function paint(trips: readonly CutTrip[], now: number, isStill = false): readonly Draw[] {
   const sea = boards.board("sea");
   const scene = swimScene(trips, LAY.placed, LAY.ground);
-  const ways = scene.trips.map(({ road }) => ({ road, before: null, part: 1 }));
+  const ways = scene.trips.map(({ road }) => ({
+    road,
+    before: null,
+    part: 1,
+    links: [],
+    isFresh: false,
+  }));
   const painter = new SwimPainter(INK, BEATS);
   const shot = { frame: TALL, home: LAY.ground.home, moment: momentAt(now, { isStill }) };
   painter.draw(sea.canvas, scene, ways, shot);
@@ -84,6 +92,46 @@ describe("ce qui se dessine à l'écran", () => {
     expect(dots(80_000)).toBeGreaterThan(dots(110_000));
   });
 
+  it("les pointillés rejoignent la nouvelle route avec le groupe", () => {
+    const [id = ""] = TARGETS;
+    const at = LAY.placed.get(id);
+    const { home } = LAY.ground;
+    const middle = { x: ((at?.x ?? 0) - home.x) / 2, y: ((at?.y ?? 0) - home.y) / 2 };
+    const wall = { ...middle, width: 60, height: 60 };
+    const [open, shut] = [[], [wall]].map((buttons) =>
+      swimScene([tripTo(id)], LAY.placed, { ...LAY.ground, places: [], buttons }),
+    );
+    if (open === undefined || shut === undefined) throw new Error("scènes attendues");
+    const roadOf = (scene: SwimScene): Road => {
+      const [trip] = scene.trips;
+      if (trip === undefined) throw new Error("trajet attendu");
+      return trip.road;
+    };
+    const dots = (scene: SwimScene, before: Road | null, part: number): unknown[] => {
+      boards.draws.length = 0;
+      const shot = { frame: TALL, home, moment: momentAt(10_000) };
+      const way = { road: roadOf(scene), before, part, links: [], isFresh: false };
+      new SwimPainter(INK, BEATS).draw(boards.board("sea").canvas, scene, [way], shot);
+      return on(boards.draws, "sea", "arc")
+        .filter(({ args }) => args[2] === 1.4)
+        .map(({ args }) => args);
+    };
+    const off = (spots: readonly unknown[], road: Road): number =>
+      Math.max(
+        ...spots.map((spot) => {
+          const [x = 0, y = 0] = spot as number[];
+          return Math.min(...road.dots.map((dot) => Math.hypot(dot.x - x, dot.y - y)));
+        }),
+      );
+    const [from, to] = [roadOf(open), roadOf(shut)];
+    expect(off(dots(shut, from, 0), from)).toBeLessThan(10);
+    expect(off(dots(shut, from, 0), to)).toBeGreaterThan(20);
+    expect(off(dots(shut, from, 1), to)).toBeLessThan(10);
+    for (const part of [0, 0.3, 1]) {
+      expect(dots(shut, structuredClone(to), part)).toEqual(dots(shut, null, 1));
+    }
+  });
+
   it("la sortie finie, il ne reste rien", () => {
     expect(stamped(paint([tripTo(TARGETS[0] ?? "")], 130_000))).toBe(0);
   });
@@ -93,7 +141,13 @@ describe("les toiles de travail", () => {
   const ready = () => {
     const sea = boards.board("sea");
     const scene = swimScene([tripTo(TARGETS[0] ?? "")], LAY.placed, LAY.ground);
-    const ways = scene.trips.map(({ road }) => ({ road, before: null, part: 1 }));
+    const ways = scene.trips.map(({ road }) => ({
+      road,
+      before: null,
+      part: 1,
+      links: [],
+      isFresh: false,
+    }));
     const shot = { frame: TALL, home: LAY.ground.home, moment: momentAt(30_000) };
     return (painter: SwimPainter): readonly Draw[] => {
       boards.draws.length = 0;

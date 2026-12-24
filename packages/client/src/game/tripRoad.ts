@@ -23,6 +23,12 @@ export interface RoadPlace {
   fit: number;
 }
 
+export interface RoadChange {
+  readonly road: Road;
+  readonly before: Road | null;
+  readonly part: number;
+}
+
 export interface RoadPlan {
   readonly to: Spot;
   readonly cell: number;
@@ -280,6 +286,22 @@ export function alongRoad(road: Road, part: number, into: RoadPlace): RoadPlace 
   into.turn = from.turn + turnBetween(from.turn, to.turn) * k;
   into.fit = mix(from.fit, to.fit, k);
   return into;
+}
+
+export function alongShift(
+  { road, before, part }: RoadChange,
+  along: number,
+  cell: number,
+  into: RoadPlace,
+): void {
+  alongRoad(road, along, into);
+  into.x *= cell / road.cell;
+  into.y *= cell / road.cell;
+  if (before === null || part >= 1) return;
+  const { x, y } = into;
+  alongRoad(before, along, into);
+  into.x = mix((into.x * cell) / before.cell, x, part);
+  into.y = mix((into.y * cell) / before.cell, y, part);
 }
 
 export function groupAlong(long: number, reach: number): number {

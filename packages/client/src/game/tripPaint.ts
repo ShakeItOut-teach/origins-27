@@ -9,7 +9,7 @@ import { shift } from "./tripGait";
 import type { Beats } from "./tripGait";
 import { TripPoser } from "./tripPose";
 import type { Moment, Pose, RoadShift, Trail } from "./tripPose";
-import { alongRoad } from "./tripRoad";
+import { alongShift } from "./tripRoad";
 import type { RoadPlace } from "./tripRoad";
 import type { SwimScene } from "./tripScene";
 import { bakeStamp, POSES, STAMP_PX } from "./tripStamp";
@@ -104,14 +104,11 @@ export class SwimPainter {
 
   private dots(ctx: Brush, trail: Trail, way: RoadShift, shot: SwimShot): void {
     const { spot } = this;
-    const size = shot.moment.cell / way.road.cell;
-    const long = way.road.long * size;
+    const long = (way.road.long * shot.moment.cell) / way.road.cell;
     ctx.fillStyle = trail.isBack ? this.ink.back : this.ink.out;
     ctx.beginPath();
     for (let run = Math.ceil(trail.from / DOT_STEP) * DOT_STEP; run < trail.to; run += DOT_STEP) {
-      alongRoad(way.road, run / long, spot);
-      spot.x *= size;
-      spot.y *= size;
+      alongShift(way, run / long, shot.moment.cell, spot);
       if (!this.isSeen(shot, spot.x, spot.y)) continue;
       ctx.moveTo(spot.x + DOT_SIZE, spot.y);
       ctx.arc(spot.x, spot.y, DOT_SIZE, 0, FULL);

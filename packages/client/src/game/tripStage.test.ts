@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { Moment, RoadShift } from "./tripPose";
+import { TripPoser } from "./tripPose";
+import type { Moment, Pose, RoadShift } from "./tripPose";
 import type { SwimScene } from "./tripScene";
 import { GameClock, SwimStage } from "./tripStage";
 import type { SwimMoment, SwimPlace } from "./tripStage";
-import { army, dropLay, oceanLay, PHONE, swimTo, tripTo } from "./tripSwim.fixture";
+import { army, BEATS, dropLay, oceanLay, PHONE, swimTo, tripTo } from "./tripSwim.fixture";
 
 const LAY = dropLay(4, PHONE);
 const SCENE: SwimScene = { room: null, trips: [swimTo(LAY, tripTo("h:-5:1"))] };
@@ -15,11 +16,13 @@ interface Shown {
   readonly moment: Moment;
   readonly home: SwimPlace["home"];
   readonly ways: readonly RoadShift[];
+  readonly poses: readonly Pose[];
 }
 
 function stand() {
   const asked = new Map<number, (at: number) => void>();
   const drawn: Shown[] = [];
+  const poser = new TripPoser(BEATS);
   let last = 0;
   const frames = {
     ask: (step: (at: number) => void): number => {
@@ -34,7 +37,15 @@ function stand() {
   const stage = new SwimStage(
     frames,
     (scene, ways, { moment, home }) => {
-      drawn.push({ scene, home, moment: { ...moment }, ways: ways.map((way) => ({ ...way })) });
+      const [[trip], [way]] = [scene.trips, ways];
+      if (trip !== undefined && way !== undefined) poser.pose(scene, trip, way, moment);
+      drawn.push({
+        scene,
+        home,
+        moment: { ...moment },
+        ways: ways.map((one) => ({ ...one })),
+        poses: poser.poses.slice(0, poser.count).map((pose) => ({ ...pose })),
+      });
     },
     900,
   );
@@ -149,6 +160,84 @@ describe("la carte qui glisse", () => {
     expect(drawn.at(-1)?.ways[0]?.part).toBeCloseTo(0.5);
     play(1100);
     expect(drawn.at(-1)?.ways[0]).toMatchObject({ before: null, part: 1 });
+  });
+});
+
+describe("le décor change en route : aucune cellule ne saute", () => {
+  const party = army(2400);
+  const base = swimTo(LAY, tripTo("h:-5:1", { party }));
+  const { to } = base.road;
+  const shut = (x: number, y: number, size: number): SwimScene => {
+    const buttons = [{ x, y, width: size, height: size }];
+    const ground = { ...LAY.ground, buttons };
+    return { room: null, trips: [swimTo({ ...LAY, ground }, tripTo("h:-5:1", { party }))] };
+  };
+  const OPEN: SwimScene = { room: null, trips: [base] };
+  const isSame = (one?: Shown, other?: Shown): void => {
+    expect(one?.moment).toEqual(other?.moment);
+    expect(one?.poses).toHaveLength(12);
+    for (const [index, pose] of (one?.poses ?? []).entries()) {
+      const after = other?.poses[index];
+      expect(after?.rank).toBe(pose.rank);
+      expect(Math.hypot((after?.x ?? NaN) - pose.x, (after?.y ?? NaN) - pose.y)).toBeLessThan(1);
+      expect(Math.cos((after?.turn ?? NaN) - pose.turn)).toBeGreaterThan(0.999);
+    }
+  };
+
+  it("deux routes changées en moins de 0,9 s", () => {
+    const { drawn, play, show } = stand();
+    const [near, wide] = [shut(to.x / 2, to.y / 2, 40), shut(to.x / 2, to.y / 2, 130)];
+    const longs = [OPEN, near, wide].map(({ trips: [trip] }) => trip?.road.long ?? 0);
+    expect(new Set(longs).size).toBe(3);
+    show({ scene: OPEN, now: 30_000 });
+    play(100);
+    show({ scene: near, now: 30_000 });
+    isSame(drawn.at(-2), drawn.at(-1));
+    play(550);
+    show({ scene: wide, now: 30_000 });
+    isSame(drawn.at(-2), drawn.at(-1));
+    play(1500);
+    const [end, own] = [drawn.at(-1), new TripPoser(BEATS)];
+    const [[trip], [way]] = [wide.trips, end?.ways ?? []];
+    if (end === undefined || trip === undefined || way === undefined) throw new Error("dessin");
+    own.pose(wide, trip, { ...way, links: [] }, end.moment);
+    expect(end.poses[0]).toMatchObject({ x: own.poses[0]?.x, y: own.poses[0]?.y });
+  });
+
+  it("au combat, les places changent", () => {
+    const { drawn, play, show } = stand();
+    const [first] = base.seats;
+    const other = shut(to.x + (first?.x ?? 0), to.y + (first?.y ?? 0), 30);
+    expect(other.trips[0]?.seats).not.toEqual(base.seats);
+    show({ scene: OPEN, now: 65_000 });
+    play(100);
+    show({ scene: other, now: 65_000 });
+    isSame(drawn.at(-2), drawn.at(-1));
+    let was = drawn.at(-1);
+    for (let at = 116; at < 1200; at += 16) {
+      play(at);
+      for (const [index, pose] of (drawn.at(-1)?.poses ?? []).entries()) {
+        const old = was?.poses[index];
+        expect(Math.hypot(pose.x - (old?.x ?? NaN), pose.y - (old?.y ?? NaN))).toBeLessThan(6);
+      }
+      was = drawn.at(-1);
+    }
+  });
+
+  it("la carte cachée, puis rouverte : le groupe est tout de suite à sa place", () => {
+    const { drawn, play, show } = stand();
+    show({ scene: OPEN, now: 20_000 });
+    play(100);
+    show({ scene: OPEN, now: 20_250, isShown: false });
+    show({ scene: shut(to.x / 2, to.y / 2, 130), now: 45_000 });
+    play(500);
+    play(516);
+    const [one, two] = drawn.slice(-2);
+    const [a, b] = [one?.poses[0], two?.poses[0]];
+    expect(two?.ways[0]).toMatchObject({ before: null });
+    expect(Math.hypot((a?.x ?? NaN) - (b?.x ?? NaN), (a?.y ?? NaN) - (b?.y ?? NaN))).toBeLessThan(
+      2,
+    );
   });
 });
 

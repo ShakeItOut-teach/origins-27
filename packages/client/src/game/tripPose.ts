@@ -5,7 +5,7 @@ import { frac, FULL, mix } from "./numbers";
 import { Gait, locoOf, smooth } from "./tripGait";
 import type { Beats } from "./tripGait";
 import { alongRoad, CELL_HALF, groupAlong, turnBetween } from "./tripRoad";
-import type { Road, RoadPlace } from "./tripRoad";
+import type { Road, RoadChange, RoadPlace } from "./tripRoad";
 import type { Swimmer, SwimScene, SwimTrip } from "./tripScene";
 import type { Spot } from "./worldView";
 
@@ -32,10 +32,19 @@ export interface Trail {
   isBack: boolean;
 }
 
-export interface RoadShift {
-  readonly road: Road;
-  readonly before: Road | null;
-  readonly part: number;
+interface Link {
+  isSeen: boolean;
+  x: number;
+  y: number;
+  turn: number;
+  offX: number;
+  offY: number;
+  offTurn: number;
+}
+
+export interface RoadShift extends RoadChange {
+  readonly links: Link[];
+  isFresh: boolean;
 }
 
 const SPEEDUP = BALANCE.expedition.cancelSpeedup;
@@ -106,7 +115,6 @@ export class TripPoser {
   readonly trail: Trail = { from: 0, to: 0, isBack: false };
   count = 0;
   private readonly there = newPose();
-  private readonly was: RoadPlace = { x: 0, y: 0, turn: 0, fit: 1 };
   private readonly gait: Gait;
   private readonly turn: Turn = { isBack: false, isFight: false, joined: 0, met: 0 };
   private readonly leg: Leg = { slots: [], rank: 0, isBack: false };
@@ -115,19 +123,35 @@ export class TripPoser {
     this.gait = new Gait(beats);
   }
 
-  private place(shiftOf: RoadShift, run: number, cell: number, into: RoadPlace): void {
-    const { road, before, part } = shiftOf;
-    const long = longAt(road, cell);
-    alongRoad(road, run / long, into);
+  private place(road: Road, run: number, cell: number, into: RoadPlace): void {
+    alongRoad(road, run / longAt(road, cell), into);
     into.x *= cell / road.cell;
     into.y *= cell / road.cell;
-    if (before === null || part >= 1) return;
-    alongRoad(before, run / long, this.was);
-    const size = cell / before.cell;
-    into.x = mix(this.was.x * size, into.x, part);
-    into.y = mix(this.was.y * size, into.y, part);
-    into.fit = mix(this.was.fit, into.fit, part);
-    into.turn = this.was.turn + turnBetween(this.was.turn, into.turn) * part;
+  }
+
+  private link({ links }: RoadShift, rank: number): Link {
+    const known = links[rank];
+    if (known !== undefined) return known;
+    const made = { isSeen: false, x: 0, y: 0, turn: 0, offX: 0, offY: 0, offTurn: 0 };
+    links[rank] = made;
+    return made;
+  }
+
+  private join(way: RoadShift, pose: Pose, cell: number): void {
+    const link = this.link(way, pose.rank);
+    if (way.isFresh) {
+      link.offX = link.isSeen ? link.x - pose.x / cell : 0;
+      link.offY = link.isSeen ? link.y - pose.y / cell : 0;
+      link.offTurn = link.isSeen ? turnBetween(pose.turn, link.turn) : 0;
+    }
+    const late = 1 - way.part;
+    pose.x += link.offX * cell * late;
+    pose.y += link.offY * cell * late;
+    pose.turn += link.offTurn * late;
+    link.isSeen = true;
+    link.x = pose.x / cell;
+    link.y = pose.y / cell;
+    link.turn = pose.turn;
   }
 
   private setLeg(slots: readonly Spot[], rank: number, isBack: boolean): void {
@@ -136,8 +160,8 @@ export class TripPoser {
     this.leg.isBack = isBack;
   }
 
-  private stand(trip: SwimTrip, way: RoadShift, moment: Moment, into: Pose): void {
-    const { times } = trip;
+  private stand(trip: SwimTrip, moment: Moment, into: Pose): void {
+    const { times, road } = trip;
     const { now, at, cell, isStill } = moment;
     const { slots, rank, isBack } = this.leg;
     const slot = slots[rank];
@@ -151,7 +175,7 @@ export class TripPoser {
     const stretch = mix(1 + BREATH * breath, ENDS_LONG, near);
     const reach = filamentReach(times, SPEEDUP, now);
     const middle = middleAt(trip, moment);
-    this.place(way, middle, cell, into);
+    this.place(road, middle, cell, into);
     const long = stretch * (1 + FILE * (1 - into.fit) * (1 - near));
     let run = middle + (isBack ? -1 : 1) * slot.x * long;
     run -= Math.max(0, headOf(slots) * stretch - 2) * smooth((reach - 0.55) / 0.45);
@@ -161,7 +185,7 @@ export class TripPoser {
       if (isBack) run -= HIDDEN_BACK * smooth(((gone - (lasts - rush)) / rush - turn) / 0.5);
       else run -= HIDDEN_OUT * (1 - smooth((gone / rush - turn) / 0.5));
     }
-    this.place(way, Math.max(0, run), cell, into);
+    this.place(road, Math.max(0, run), cell, into);
     const wide = mix(1 - BREATH * breath, ENDS_WIDE, near) * into.fit;
     into.x -= Math.sin(into.turn) * slot.y * wide;
     into.y += Math.cos(into.turn) * slot.y * wide;
@@ -226,10 +250,10 @@ export class TripPoser {
     turn.met = isStill ? 1 : smooth((now - trip.times.arrivesAt) / stroke);
   }
 
-  private lay(trip: SwimTrip, way: RoadShift, moment: Moment, pose: Pose): void {
+  private lay(trip: SwimTrip, moment: Moment, pose: Pose): void {
     const { isBack, isFight, joined, met } = this.turn;
     this.setLeg(trip.slots, pose.rank, false);
-    this.stand(trip, way, moment, pose);
+    this.stand(trip, moment, pose);
     if ((isFight || isBack) && !trip.times.cancelled && trip.seats.length > 0) {
       this.clash(trip, moment, pose.rank, this.there);
       this.blend(pose, this.there, isBack ? 1 : met);
@@ -237,7 +261,7 @@ export class TripPoser {
     const place = isBack ? trip.left.indexOf(pose.rank) : -1;
     if (place < 0) return;
     this.setLeg(trip.leftSlots, place, true);
-    this.stand(trip, way, moment, this.there);
+    this.stand(trip, moment, this.there);
     this.blend(pose, this.there, joined);
   }
 
@@ -252,7 +276,7 @@ export class TripPoser {
     pose.isPushing = locoOf(pose.who) === "rampe";
   }
 
-  private faces(trip: SwimTrip, turn: number): boolean {
+  private faces(trip: SwimTrip, { turn }: Pose): boolean {
     const { isBack, isFight, joined } = this.turn;
     if (isFight || (isBack && joined < 1)) return Math.cos(turn) < 0;
     return trip.road.to.x < 0 !== isBack;
@@ -266,14 +290,20 @@ export class TripPoser {
     this.setTurn(trip, moment);
     const { isBack, isFight, joined } = this.turn;
     for (let rank = trip.crew.length - 1; rank >= 0; rank -= 1) {
-      if (isBack && joined >= 1 && !trip.left.includes(rank)) continue;
+      if (isBack && joined >= 1 && !trip.left.includes(rank)) {
+        this.link(way, rank).isSeen = false;
+        continue;
+      }
       const pose = this.poseAt(this.count);
       this.count += 1;
       this.dress(trip, pose, rank, isStill);
-      this.lay(trip, way, moment, pose);
+      this.lay(trip, moment, pose);
       if (!isStill) this.gait.swim(pose, at, isFight ? CALM : 1);
       this.keepIn(scene, pose);
-      pose.isFlipped = this.faces(trip, pose.turn);
+      pose.isFlipped = this.faces(trip, pose);
+      this.join(way, pose, moment.cell);
+      this.keepIn(scene, pose);
     }
+    way.isFresh = false;
   }
 }

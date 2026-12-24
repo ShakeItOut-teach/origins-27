@@ -57,12 +57,21 @@ const samePlace = (one: SwimPlace | null, other: SwimPlace): boolean =>
   one.cell === other.cell &&
   one.frame === other.frame;
 
-interface Way {
+interface Way extends RoadShift {
   road: Road;
   before: Road | null;
   since: number;
   part: number;
 }
+
+const newWay = (road: Road): Way => ({
+  road,
+  before: null,
+  since: 0,
+  part: 1,
+  links: [],
+  isFresh: false,
+});
 
 export class SwimStage {
   private readonly clock = new GameClock();
@@ -105,6 +114,11 @@ export class SwimStage {
     this.frames.drop(this.image);
     this.image = 0;
     this.at = 0;
+    for (const way of this.ways.values()) {
+      way.links.length = 0;
+      way.before = null;
+      way.part = 1;
+    }
   }
 
   private line(scene: SwimScene): void {
@@ -112,12 +126,13 @@ export class SwimStage {
     for (const id of this.ways.keys()) if (!seen.has(id)) this.ways.delete(id);
     this.lined = scene.trips.map(({ id, road }): Way => {
       const known = this.ways.get(id);
-      const way = known ?? { road, before: null, since: 0, part: 1 };
+      const way = known ?? newWay(road);
+      way.isFresh = true;
       if (way.road !== road) {
-        way.before = way.road;
+        way.before = way.links.length === 0 ? null : way.road;
         way.road = road;
         way.since = -1;
-        way.part = 0;
+        way.part = way.before === null ? 1 : 0;
       }
       this.ways.set(id, way);
       return way;
@@ -164,7 +179,10 @@ export class SwimStage {
   }
 
   show(next: SwimMoment): void {
-    const isOther = next.scene !== this.shown?.scene || next.isStill !== this.shown.isStill;
+    const { shown } = this;
+    const isNew = next.scene !== shown?.scene;
+    const isTurned = next.isStill !== shown?.isStill;
+    const isOther = isNew || isTurned;
     const isMoved = !samePlace(this.place, next.place);
     this.shown = next;
     this.place = next.place;

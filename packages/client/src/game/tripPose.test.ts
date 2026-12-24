@@ -26,7 +26,12 @@ const tripOf = (more: Partial<CutTrip> = {}): SwimTrip => swimTo(LAY, tripTo(TAR
 function posesAt(trip: SwimTrip, now: number, more: Parameters<typeof momentAt>[1] = {}): Pose[] {
   const poser = new TripPoser(BEATS);
   const scene = { room: LAY.ground.room, trips: [trip] };
-  poser.pose(scene, trip, { road: trip.road, before: null, part: 1 }, momentAt(now, more));
+  poser.pose(
+    scene,
+    trip,
+    { road: trip.road, before: null, part: 1, links: [], isFresh: false },
+    momentAt(now, more),
+  );
   return poser.poses.slice(0, poser.count).map((pose) => ({ ...pose }));
 }
 
@@ -43,7 +48,7 @@ describe("la place des cellules", () => {
     const trip = tripOf();
     const poser = new TripPoser(BEATS);
     const scene = { room: LAY.ground.room, trips: [trip] };
-    const way = { road: trip.road, before: null, part: 1 };
+    const way = { road: trip.road, before: null, part: 1, links: [], isFresh: false };
     const seen = (now: number): Pose[] => {
       poser.pose(scene, trip, way, momentAt(now));
       return poser.poses.slice(0, poser.count).map((pose) => ({ ...pose }));
@@ -144,7 +149,7 @@ describe("la place des cellules", () => {
       const trip = swimTo(lay, tripTo(id, { party: army(2400) }));
       const poser = new TripPoser(BEATS);
       const scene = { room: lay.ground.room, trips: [trip] };
-      const way = { road: trip.road, before: null, part: 1 };
+      const way = { road: trip.road, before: null, part: 1, links: [], isFresh: false };
       for (let now = 0; now < TIMES.returnsAt; now += 1700) {
         poser.pose(scene, trip, way, momentAt(now));
         for (const { x, y } of poser.poses.slice(0, poser.count)) {
