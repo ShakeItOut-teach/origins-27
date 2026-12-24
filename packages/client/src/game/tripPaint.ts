@@ -9,11 +9,11 @@ import type { Beats } from "./tripGait";
 import { TripPoser } from "./tripPose";
 import type { Moment, Pose, RoadShift, Trail } from "./tripPose";
 import { alongRoad } from "./tripRoad";
-import type { RoadPlace, Spot } from "./tripRoad";
+import type { RoadPlace } from "./tripRoad";
 import type { SwimScene } from "./tripScene";
 import { bakeStamp, POSES, STAMP_PX } from "./tripStamp";
 import type { Stamp, StampInk } from "./tripStamp";
-import type { WorldFrame } from "./worldView";
+import type { Spot, WorldFrame } from "./worldView";
 
 export interface SwimInk extends StampInk, MoteInk {
   readonly out: string;

@@ -17,7 +17,7 @@ export interface ScreenPoint {
   readonly y: number;
 }
 
-interface Spot {
+export interface Spot {
   readonly x: number;
   readonly y: number;
 }

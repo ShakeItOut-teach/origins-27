@@ -1,10 +1,6 @@
 import type { Box } from "./mapBoxes";
 import { FULL, mix } from "./numbers";
-
-export interface Spot {
-  readonly x: number;
-  readonly y: number;
-}
+import type { Spot } from "./worldView";
 
 export interface RoadDot extends Spot {
   readonly run: number;
@@ -52,7 +48,6 @@ const HARD_COST = 40;
 const CROSS_COST = 500;
 const HARD_DEPTH = 4;
 const SOFT_COST = 14;
-const LABEL_PART = 1;
 const BEND_COST = 3;
 const SIDE_COST = 0.3;
 const TAKEN_REACH = 30;
@@ -116,7 +111,7 @@ function spotCost(ground: Ground, run: number, side: number): number {
     }
   }
   if (plan.label !== null && long - run > AT_LABEL) {
-    cost += LABEL_PART * boxCost(plan.label, x, y, soft);
+    cost += boxCost(plan.label, x, y, soft);
   }
   if (long - run < AT_TARGET) return cost;
   for (const box of near) cost += boxCost(box, x, y, soft);

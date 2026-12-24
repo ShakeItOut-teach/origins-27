@@ -2,12 +2,12 @@ import type { ResourceId } from "@o27/data";
 import { BALANCE } from "@o27/data";
 import { filamentReach } from "./mapLayout";
 import { frac, FULL, mix } from "./numbers";
-import type { Slot } from "./tripCrew";
 import { Gait, locoOf, smooth } from "./tripGait";
 import type { Beats } from "./tripGait";
 import { alongRoad, CELL_HALF, groupAlong, turnBetween } from "./tripRoad";
 import type { Road, RoadPlace } from "./tripRoad";
 import type { Swimmer, SwimScene, SwimTrip } from "./tripScene";
+import type { Spot } from "./worldView";
 
 export interface Pose extends RoadPlace {
   who: Swimmer;
@@ -79,7 +79,7 @@ export const isFighting = ({ times }: SwimTrip, now: number): boolean =>
 
 const longAt = (road: Road, cell: number): number => (road.long * cell) / road.cell;
 
-const headOf = (slots: readonly Slot[]): number => slots[0]?.x ?? 0;
+const headOf = (slots: readonly Spot[]): number => slots[0]?.x ?? 0;
 
 export function middleAt(trip: SwimTrip, moment: Moment): number {
   const { road, times } = trip;
@@ -89,7 +89,7 @@ export function middleAt(trip: SwimTrip, moment: Moment): number {
 }
 
 interface Leg {
-  slots: readonly Slot[];
+  slots: readonly Spot[];
   rank: number;
   isBack: boolean;
 }
@@ -130,7 +130,7 @@ export class TripPoser {
     into.turn = this.was.turn + turnBetween(this.was.turn, into.turn) * part;
   }
 
-  private setLeg(slots: readonly Slot[], rank: number, isBack: boolean): void {
+  private setLeg(slots: readonly Spot[], rank: number, isBack: boolean): void {
     this.leg.slots = slots;
     this.leg.rank = rank;
     this.leg.isBack = isBack;

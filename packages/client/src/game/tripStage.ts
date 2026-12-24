@@ -1,9 +1,9 @@
 import { isFighting, isHeadingBack, middleAt } from "./tripPose";
 import type { Moment, RoadShift } from "./tripPose";
-import type { Road, Spot } from "./tripRoad";
+import type { Road } from "./tripRoad";
 import type { SwimScene } from "./tripScene";
 import type { SwimShot } from "./tripPaint";
-import type { WorldFrame } from "./worldView";
+import type { Spot, WorldFrame } from "./worldView";
 
 export interface Frames {
   readonly ask: (step: (at: number) => void) => number;

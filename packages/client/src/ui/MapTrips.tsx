@@ -6,13 +6,9 @@ import type { Lang } from "../game/text";
 import type { SwimScene, SwimTrip } from "../game/tripScene";
 import { timeDown, timeSpot } from "../game/tripTime";
 import type { TripRoom } from "../game/tripTime";
+import type { Spot } from "../game/worldView";
 import { LineIcon } from "./LineIcon";
 import "./MapTrips.css";
-
-interface Spot {
-  readonly x: number;
-  readonly y: number;
-}
 
 interface TimeAt {
   readonly home: Spot;

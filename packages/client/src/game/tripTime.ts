@@ -5,10 +5,10 @@ import { lineBox } from "./nearCamera";
 import { buttonBoxes, hitsAny, isInside, solidBoxes } from "./oceanLabels";
 import type { LabelScene } from "./oceanLabels";
 import { cellSize, project } from "./worldView";
-import type { WorldCamera, WorldFrame } from "./worldView";
+import type { Spot, WorldCamera, WorldFrame } from "./worldView";
 
 import { alongRoad, CELL_HALF, groupAlong } from "./tripRoad";
-import type { Road, RoadPlace, Spot } from "./tripRoad";
+import type { Road, RoadPlace } from "./tripRoad";
 import type { SwimTrip } from "./tripScene";
 
 export interface TripWay {

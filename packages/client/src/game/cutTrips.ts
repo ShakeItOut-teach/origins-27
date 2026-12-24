@@ -3,16 +3,9 @@ import type { Party, PlayerState, Sortie, SortiePhase, SortieView } from "@o27/c
 import { BALANCE, PLACE_RESOURCE, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
 import type { ResourceId } from "@o27/data";
 import { filamentReach } from "./mapLayout";
+import type { TripTimes } from "./mapLayout";
 
 export type MarchPhase = "out" | "fight" | "back";
-
-export interface TripTimes {
-  readonly startedAt: number;
-  readonly arrivesAt: number;
-  readonly leavesAt: number;
-  readonly returnsAt: number;
-  readonly cancelled: boolean;
-}
 
 export interface CutTrip {
   readonly target: string;

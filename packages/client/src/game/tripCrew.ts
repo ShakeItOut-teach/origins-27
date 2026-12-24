@@ -3,6 +3,7 @@ import { TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import { troopLook } from "./glyphsTroops";
 import type { Loco } from "./glyphsTroops";
+import type { Spot } from "./worldView";
 
 export const SQUAD_MAX = 12;
 export const FAR_MAX = 3;
@@ -59,12 +60,7 @@ export function survivors(squad: readonly TroopId[], left: Party, most = SQUAD_M
   });
 }
 
-export interface Slot {
-  readonly x: number;
-  readonly y: number;
-}
-
-const WEDGE: readonly Slot[] = [
+const WEDGE: readonly Spot[] = [
   { x: 0, y: 0 },
   { x: -19, y: -15 },
   { x: -19, y: 15 },
@@ -79,7 +75,7 @@ const WEDGE: readonly Slot[] = [
   { x: -98, y: 0 },
 ];
 
-export function formation(count: number): readonly Slot[] {
+export function formation(count: number): readonly Spot[] {
   const used = WEDGE.slice(0, count);
   const middle = used.reduce((sum, { x }) => sum + x, 0) / Math.max(1, used.length);
   return used.map(({ x, y }) => ({ x: x - middle, y }));

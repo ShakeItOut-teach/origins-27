@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Box } from "./mapBoxes";
 import { alongRoad, groupAlong, roadTo, TRIP_STOP } from "./tripRoad";
-import type { RoadPlace, RoadPlan, Spot } from "./tripRoad";
+import type { RoadPlace, RoadPlan } from "./tripRoad";
 import {
   depthIn,
   DESK,
@@ -14,6 +14,7 @@ import {
   wallsAround,
 } from "./tripSwim.fixture";
 import type { Lay } from "./tripSwim.fixture";
+import type { Spot } from "./worldView";
 
 const plan = (more: Partial<RoadPlan> = {}): RoadPlan => ({
   to: { x: 300, y: 0 },

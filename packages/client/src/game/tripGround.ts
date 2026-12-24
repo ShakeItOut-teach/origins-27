@@ -9,12 +9,11 @@ import type { ScreenTools } from "./nearCamera";
 import type { NearGround } from "./nearGround";
 import { NEAR_RING_PX } from "./nearGround";
 import type { OceanCrowd } from "./oceanScene";
-import type { Spot } from "./tripRoad";
 import { swimScene, tripMarks } from "./tripScene";
 import type { SwimScene, TripGround } from "./tripScene";
 import { useSteady } from "./useSteady";
 import { cellSize } from "./worldView";
-import type { WorldFrame } from "./worldView";
+import type { Spot, WorldFrame } from "./worldView";
 
 const DROP_HOME_PX = 92;
 

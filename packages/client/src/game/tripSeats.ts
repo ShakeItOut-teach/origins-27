@@ -1,6 +1,6 @@
 import type { Box } from "./mapBoxes";
 import { CELL_HALF } from "./tripRoad";
-import type { Spot } from "./tripRoad";
+import type { Spot } from "./worldView";
 
 export interface SeatPlan {
   readonly to: Spot;

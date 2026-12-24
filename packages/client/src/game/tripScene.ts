@@ -1,14 +1,16 @@
 import { TROOP_IDS } from "@o27/data";
 import type { ResourceId, TroopId } from "@o27/data";
-import type { CutTrip, TripTimes } from "./cutTrips";
+import type { CutTrip } from "./cutTrips";
 import type { Box } from "./mapBoxes";
+import type { TripTimes } from "./mapLayout";
+import { slid } from "./nearCamera";
 import type { Anchored } from "./oceanLabels";
 import { FAR_MAX, formation, SQUAD_MAX, squadOf, survivors } from "./tripCrew";
-import type { Slot } from "./tripCrew";
 import { CELL_HALF, roadTo } from "./tripRoad";
-import type { Road, Spot } from "./tripRoad";
+import type { Road } from "./tripRoad";
 import { seatsAround } from "./tripSeats";
 import type { Seat } from "./tripSeats";
+import type { Spot } from "./worldView";
 
 export type Swimmer = TroopId | "bubble";
 
@@ -17,9 +19,9 @@ export interface SwimTrip {
   readonly times: TripTimes;
   readonly road: Road;
   readonly crew: readonly Swimmer[];
-  readonly slots: readonly Slot[];
+  readonly slots: readonly Spot[];
   readonly left: readonly number[];
-  readonly leftSlots: readonly Slot[];
+  readonly leftSlots: readonly Spot[];
   readonly seats: readonly Seat[];
   readonly load: ResourceId | null;
 }
@@ -51,8 +53,6 @@ const LEAST_LABEL = 10;
 
 const square = ({ x, y }: Spot, size: number): Box => ({ x, y, width: size, height: size });
 
-const shifted = (box: Box, { x, y }: Spot): Box => ({ ...box, x: box.x + x, y: box.y + y });
-
 const isAt = (one: Spot, other: Spot): boolean => one.x === other.x && one.y === other.y;
 
 const holds = (room: Box, { x, y }: Spot): boolean =>
@@ -65,10 +65,10 @@ export function labelBeside({ x, y, width, height }: Box, ring: number): Box | n
   return { x, y: (down * (near + far)) / 2, width, height: far - near };
 }
 
-const halfOf = (slots: readonly Slot[]): number =>
+const halfOf = (slots: readonly Spot[]): number =>
   Math.max(LEAST_HALF, ...slots.map(({ y }) => Math.abs(y) + CELL_HALF));
 
-function seated(slots: readonly Slot[], seats: readonly Seat[]): readonly Seat[] {
+function seated(slots: readonly Spot[], seats: readonly Seat[]): readonly Seat[] {
   const order = [...slots.keys()].sort((a, b) => (slots[a]?.y ?? 0) - (slots[b]?.y ?? 0));
   const turned = [...seats].sort((a, b) => b.side - a.side);
   const placed = [...turned];
@@ -106,13 +106,13 @@ function aroundTarget(target: Spot, ground: TripGround): Around {
       continue;
     }
     const at = px(place);
-    if (beside !== null) blocks.push(shifted(beside, at));
+    if (beside !== null) blocks.push(slid(beside, at.x, at.y));
     if (Math.abs(place.box.y) < ring) blocks.push(square(at, ring));
   }
   return {
     to,
     blocks,
-    label: label === null ? null : shifted(label, to),
+    label: label === null ? null : slid(label, to.x, to.y),
     room: room !== null && holds(room, to) ? room : null,
   };
 }

@@ -10,11 +10,10 @@ import { oceanCrowd } from "./oceanScene";
 import { dropGround, oceanGround } from "./tripGround";
 import type { Beats } from "./tripGait";
 import type { Moment } from "./tripPose";
-import type { Spot } from "./tripRoad";
 import { labelBeside, swimScene } from "./tripScene";
 import type { SwimTrip, TripGround } from "./tripScene";
 import { cellSize } from "./worldView";
-import type { WorldFrame } from "./worldView";
+import type { Spot, WorldFrame } from "./worldView";
 
 const SEASON = 1_800_000_000_000;
 const SHOW = { prey: true, world: true, predators: true };

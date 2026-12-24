@@ -3,13 +3,12 @@ import type { RefObject } from "react";
 import { onReducedMotionChange, reducedMotion } from "./motion";
 import { tokenMs } from "./tokens";
 import { readBeats, readSwimInk, SwimPainter } from "./tripPaint";
-import type { Spot } from "./tripRoad";
 import type { SwimScene } from "./tripScene";
 import { SwimStage } from "./tripStage";
 import type { SwimPlace } from "./tripStage";
 import type { WorldCameraControl } from "./useWorldCamera";
 import { cellSize, project } from "./worldView";
-import type { WorldCamera, WorldFrame } from "./worldView";
+import type { Spot, WorldCamera, WorldFrame } from "./worldView";
 
 export interface TripSwim {
   readonly scene: SwimScene;
