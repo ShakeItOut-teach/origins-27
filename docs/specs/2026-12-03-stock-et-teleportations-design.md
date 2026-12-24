@@ -404,8 +404,8 @@ paramètres, jamais du texte libre.
   (+50 %, chiffre de `data`). La carte les montre d'un lavis plus soutenu, avec leur nom dans
   la légende. Ils changent de place chaque semaine de la saison : on a une raison de se
   déplacer plus d'une fois. Ce sont les mêmes pour tous les joueurs d'un monde.
-- Après « Remonter », on arrive à sa case habituelle de la nouvelle zone, comme aujourd'hui,
-  puis on peut se déplacer ou se téléporter.
+- Après « Remonter », on arrive à sa case habituelle de la nouvelle zone, ou à la case libre la
+  plus proche si quelqu'un s'y est déplacé (ADR 0189), puis on peut se déplacer ou se téléporter.
 
 ## 10. L'ami et le coin « amis »
 
@@ -467,8 +467,8 @@ autre tâche ne les prend, la tâche 6 les construit.
   ces champs.
 - **`B-21`** : les listes sont bornées (deux téléportations au plus).
 - **La vitrine** (`B-18`) gagne la case d'un joueur qui s'est déplacé (deux nombres). Une
-  vitrine sans case garde la case habituelle : un ancien client dessine un joueur déplacé à sa
-  case habituelle, sans erreur.
+  vitrine sans case garde la case habituelle, dans la zone de la vitrine (ADR 0189) : un ancien
+  client dessine un joueur déplacé à sa case habituelle, sans erreur.
 - **La foule** que le serveur donne au moteur gagne la place de l'ami, quand il y en a un, pour
   savoir où mène la téléportation de l'étage.
 - **La base** gagne : la messagerie (7.1), les liens d'amitié (deux joueurs, une saison ; lus
