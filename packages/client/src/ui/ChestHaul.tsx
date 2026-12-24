@@ -20,7 +20,6 @@ export function ChestHaul(props: {
   const { loot, lang, close } = props;
   const legend = useLegend("legendCapsule");
   const gains = chestGains(lang, loot);
-  const icons = factIcons(gains.map(({ fact }) => fact));
   return (
     <>
       <StageHead
@@ -28,7 +27,7 @@ export function ChestHaul(props: {
         titleId={props.titleId}
         title={translate(lang, "hero.summaryTitle")}
         legend={legend}
-        entries={legendOf(lang, icons)}
+        entries={legend.open ? legendOf(lang, factIcons(gains.map(({ fact }) => fact))) : []}
         close={close}
       />
       <ChestSummary

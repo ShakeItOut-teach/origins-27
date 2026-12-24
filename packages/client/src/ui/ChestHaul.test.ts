@@ -7,6 +7,8 @@ import { declared } from "../game/sheetRules";
 import type { Lang } from "../game/text";
 import { readSheet } from "../game/tokenSheet.fixture";
 import { ChestHaul } from "./ChestHaul";
+import { StageHead } from "./StageHead";
+import { propsOf } from "./heldHooks.fixture";
 
 const held = { open: true };
 
@@ -28,18 +30,18 @@ const FULL: ChestLoot = {
   boosts: 3,
 };
 
+const props = (loot: ChestLoot, lang: Lang = "fr") => ({
+  loot,
+  lang,
+  titleId: "titre",
+  close: { label: "Fermer", onClose: () => undefined },
+  list: { current: null },
+  main: { current: null },
+});
+
 function haul(loot: ChestLoot, open = false, lang: Lang = "fr"): string {
   held.open = open;
-  return renderToStaticMarkup(
-    createElement(ChestHaul, {
-      loot,
-      lang,
-      titleId: "titre",
-      close: { label: "Fermer", onClose: () => undefined },
-      list: { current: null },
-      main: { current: null },
-    }),
-  );
+  return renderToStaticMarkup(createElement(ChestHaul, props(loot, lang)));
 }
 
 describe("le bilan de plusieurs coffres de ressources (ADR 0185)", () => {
@@ -68,6 +70,15 @@ describe("le bilan de plusieurs coffres de ressources (ADR 0185)", () => {
     const named = [...haul(loot, true).matchAll(/data-legend="(\w+)"/g)].map(([, icon]) => icon);
     expect(shown.length).toBeGreaterThan(0);
     expect(named).toEqual(shown);
+  });
+
+  it("légende fermée, rien n'est calculé pour elle (F-16)", () => {
+    const entries = (open: boolean) => {
+      held.open = open;
+      return propsOf(ChestHaul(props(FULL)), StageHead)?.entries;
+    };
+    expect(entries(false)).toEqual([]);
+    expect(entries(true)).toHaveLength(5);
   });
 
   it("les textes de la légende sont à gauche, près de leur icône, comme au bilan des héros", () => {
