@@ -4,7 +4,7 @@ import type { ChestLoot } from "../game/chestLoot";
 import { heroLegend } from "../game/heroFacts";
 import { summaryOf } from "../game/heroReveal";
 import type { Reveal } from "../game/heroReveal";
-import { capsuleImage, heroImage } from "../game/heroView";
+import { openingImages } from "../game/heroView";
 import { capsuleFact, revealLegend, summaryLegend } from "../game/revealFacts";
 import { revealSaid } from "../game/revealWords";
 import { sendLootFrom } from "../game/lootFlight";
@@ -43,8 +43,7 @@ export function CapsuleOpening(props: {
   const open = steps.moment === "open";
   const egg = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const images = new Set([capsuleImage(true), ...reveals.map((one) => heroImage(one.hero))]);
-    for (const src of images) new Image().src = src;
+    for (const src of openingImages(reveals.map(({ hero }) => hero))) new Image().src = src;
   }, [reveals]);
   useEffect(() => {
     const panel = topRef.current?.closest<HTMLElement>('[role="dialog"]');
