@@ -16,6 +16,7 @@ import { isLineCovered, oceanShot } from "../game/oceanLabels";
 import { nearGround } from "../game/nearGround";
 import type { NearGround, NearPlaced } from "../game/nearGround";
 import { oceanCrowd, oceanScene } from "../game/oceanScene";
+import { readyBoard } from "../game/readyBoard";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useFrame } from "../game/useFrame";
@@ -73,20 +74,6 @@ interface Boards {
   readonly line: RefObject<HTMLParagraphElement | null>;
 }
 
-function readyContext(
-  board: RefObject<HTMLCanvasElement | null>,
-  size: WorldFrame,
-): CanvasRenderingContext2D | null {
-  const ctx = board.current?.getContext("2d") ?? null;
-  if (ctx === null || size.width === 0) return null;
-  const sharp = Math.min(2, globalThis.devicePixelRatio);
-  const [wide, high] = [Math.round(size.width * sharp), Math.round(size.height * sharp)];
-  if (ctx.canvas.width !== wide) ctx.canvas.width = wide;
-  if (ctx.canvas.height !== high) ctx.canvas.height = high;
-  ctx.setTransform(sharp, 0, 0, sharp, 0, 0);
-  return ctx;
-}
-
 function usePainting(
   { canvas, ruler, layer, line }: Boards,
   view: WorldCameraControl,
@@ -99,8 +86,8 @@ function usePainting(
   const { watch, look } = view;
   const draw = useCallback(
     (camera: WorldCamera, size: WorldFrame) => {
-      const ctx = readyContext(canvas, size);
-      const over = readyContext(ruler, size);
+      const ctx = readyBoard(canvas.current, size);
+      const over = readyBoard(ruler.current, size);
       const board = layer.current;
       if (ctx === null || over === null || board === null) return;
       const cell = cellSize(camera, size);
