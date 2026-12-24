@@ -1,6 +1,6 @@
-import { partyOf, sortieArrival, sortieView } from "@o27/core";
+import { groupLeft, sortieArrival, sortieView } from "@o27/core";
 import type { Party, PlayerState, Sortie, SortiePhase, SortieView } from "@o27/core";
-import { BALANCE, PLACE_RESOURCE, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
+import { BALANCE, PLACE_RESOURCE, RESOURCE_IDS } from "@o27/data";
 import type { ResourceId } from "@o27/data";
 import { filamentReach } from "./mapLayout";
 import type { TripTimes } from "./mapLayout";
@@ -27,10 +27,7 @@ export const MARCH_PHASES: Readonly<Record<SortiePhase, MarchPhase>> = {
 
 function leftOf(sortie: Sortie): Party | null {
   if (sortie.type === "expedition" || sortie.outcome === null) return null;
-  const { party, outcome } = sortie;
-  const left = partyOf();
-  for (const id of TROOP_IDS) left[id] = Math.max(0, party[id] - outcome.losses[id]);
-  return left;
+  return groupLeft(sortie);
 }
 
 function loadOf(sortie: Sortie): ResourceId | null {

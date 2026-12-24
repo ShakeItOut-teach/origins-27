@@ -7,6 +7,7 @@ import {
   MICRO,
   applyOrder,
   createPlayer,
+  groupLeft,
   partyDefense,
   partyOf,
   troopForce,
@@ -70,6 +71,13 @@ const escort: Escort = {
 };
 
 const power = (id: "hunter" | "guardian" | "toxic" | "armored"): number => BALANCE.troops[id].power;
+
+describe("les survivantes d'un groupe (groupLeft)", () => {
+  it("ce qui est parti moins ce qui est tombé ; tout le groupe tant que rien n'est joué", () => {
+    expect(groupLeft(hunt)).toEqual(partyOf({ hunter: 3 }));
+    expect(groupLeft(raid)).toEqual(raid.party);
+  });
+});
 
 describe("la force de toutes les cellules filles (troopForce, ADR 0131)", () => {
   it("à la maison : leur nombre, leur attaque et leur défense mises ensemble", () => {
