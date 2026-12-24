@@ -70,6 +70,7 @@ import { Stock } from "./ui/Stock";
 import { sheetShape } from "./game/sheetShape";
 import { sheetShownFor } from "./game/sheetLegend";
 import { sheetOffer } from "./game/sheetOffer";
+import { questReady } from "./game/questOrder";
 import { SheetOffer } from "./ui/SheetOffer";
 import { AdvancedSheet, ordinaryPathDone } from "./ui/AdvancedSheet";
 import { LazyStrikes } from "./ui/LazyStrikes";
@@ -220,9 +221,7 @@ export function App({
   if (show("bricksCounter")) counters.push("bricks");
   if (show("hunt")) counters.push("proteins");
   const quests = show("dailyQuests") ? state.quests : null;
-  const chestsReady = (quests?.items ?? []).filter(
-    (quest) => !quest.claimed && quest.progress >= quest.target,
-  ).length;
+  const chestsReady = (quests?.items ?? []).filter(questReady).length;
   const mutationReady = show("mutationChoice") && geneRowReady(state);
 
   const tabsContext = { tier: state.tier, inAlliance: state.alliance !== null };

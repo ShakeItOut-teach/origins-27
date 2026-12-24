@@ -1,15 +1,16 @@
 import type { OrderResult, PlayerState } from "@o27/core";
 import type { HeroId, Order, TextKey } from "@o27/data";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { lootOf } from "../game/chestLoot";
 import type { ChestLoot } from "../game/chestLoot";
 import { noteGesture } from "../game/gestures";
 import { homeLegend, homeNotes } from "../game/heroFacts";
 import { revealsOf } from "../game/heroReveal";
 import type { Reveal } from "../game/heroReveal";
 import type { HeroView } from "../game/heroView";
+import { takeQuest } from "../game/questChest";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useWaitingView } from "../game/waitingView";
 import { CapsuleOpening } from "./CapsuleOpening";
 import { HeroChests } from "./HeroChests";
 import { HeroCollection } from "./HeroCollection";
@@ -28,6 +29,11 @@ interface Props {
   /** Envoie un ordre et rend ce que le moteur en a fait (les événements d'une ouverture). */
   readonly send: (order: Order) => OrderResult;
   readonly onView: (view: HeroView) => void;
+}
+
+interface Opening {
+  readonly reveals: readonly Reveal[];
+  readonly taken: ChestLoot | null;
 }
 
 function HeroesHome(
@@ -94,10 +100,12 @@ function HeroesHome(
 export function HeroesView(props: Props) {
   const { state, lang, send } = props;
   const [sheet, setSheet] = useState<HeroId | null>(null);
-  const [opening, setOpening] = useState<readonly Reveal[] | null>(null);
+  const [opening, setOpening] = useState<Opening | null>(null);
   const [taken, setTaken] = useState<ChestLoot | null>(null);
   const [takes, setTakes] = useState(0);
   const [toChests, setToChests] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const waiting = useWaitingView(root);
   const chestsShown = useCallback(() => {
     setToChests(false);
   }, []);
@@ -108,17 +116,18 @@ export function HeroesView(props: Props) {
   const open = (count: number): void => {
     const before = state;
     const result = send({ type: "openHeroChest", count });
-    if (result.ok) setOpening(revealsOf(result.events, before));
+    if (result.ok) setOpening({ reveals: revealsOf(result.events, before), taken: null });
   };
   const claim = (index: number): ChestLoot | null => {
-    const result = send({ type: "claimQuest", index });
-    const loot = result.ok ? lootOf(result.events) : null;
+    const { loot, opened } = takeQuest(send, index);
+    const reveals = revealsOf(opened, state);
+    if (reveals.length > 0) setOpening({ reveals, taken: loot });
     setTaken(loot);
     if (loot !== null) setTakes((count) => count + 1);
     return loot;
   };
   return (
-    <div className="heroes-view">
+    <div className="heroes-view" ref={root} tabIndex={-1}>
       {props.view === "chests" && (
         <HeroesHome
           {...props}
@@ -162,13 +171,17 @@ export function HeroesView(props: Props) {
       )}
       {opening !== null && (
         <CapsuleOpening
-          reveals={opening}
+          reveals={opening.reveals}
+          taken={opening.taken}
           lang={lang}
+          returnFocus={waiting.focusBack}
           onClose={() => {
             setOpening(null);
+            waiting.closed("waiting");
           }}
           onSeeHeroes={() => {
             setOpening(null);
+            waiting.closed("top");
             props.onView("chests");
           }}
         />

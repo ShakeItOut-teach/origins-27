@@ -13,6 +13,7 @@ import { isVisible } from "../game/unlock";
 import { FactView } from "./FactView";
 import { HeroTasks } from "./HeroTasks";
 import { LineIcon } from "./LineIcon";
+import { WaitBadge } from "./WaitBadge";
 
 interface Props {
   readonly state: PlayerState;
@@ -126,11 +127,13 @@ export function HeroChests(props: Props) {
             type="button"
             className="button"
             data-testid="hero-open-one"
+            data-waits=""
             onClick={() => {
               props.onOpen(1);
             }}
           >
             {t("hero.openOne")}
+            <WaitBadge waiting={{ count: chests, tone: "reward" }} on="button" />
           </button>
           {batch > 1 && (
             <button

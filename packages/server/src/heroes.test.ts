@@ -1,4 +1,5 @@
 import { HEROES } from "@o27/data";
+import { drawQuests } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { createMemoryRepository } from "./memory";
@@ -172,6 +173,34 @@ describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
     expect(seen.state.version).toBe(36);
     expect(seen.state.heroes).toMatchObject({ chests: 0, bonus: 0 });
     expect(seen.state.boosts).toBe(HEROES.chestRanks[chest.rank].boosts);
+  });
+
+  it("toucher le coffre d'une quête, deux ordres de suite : ses ressources puis son coffre de héros, un double envoi ne donne rien de plus (ADR 0177)", async () => {
+    const deps = await stored((state) => {
+      const drawn = drawQuests({ ...state, tier: 4 }, 0);
+      const items = drawn.items.map((quest, index) =>
+        index === 0 ? { ...quest, progress: quest.target } : quest,
+      );
+      return {
+        ...state,
+        tier: 4,
+        quests: { ...drawn, items },
+        heroes: { ...state.heroes, chests: 0, arrival: 0 },
+      };
+    });
+    const send = async (n: number, order: unknown): Promise<boolean> => {
+      const reply = await handleOrder(deps, ALICE, { orderId: id(n), order });
+      return reply.status === "done" && "outcome" in reply && reply.outcome.ok;
+    };
+    const claim = { type: "claimQuest", index: 0 };
+    const open = { type: "openHeroChest", count: 1 };
+    expect(await send(1, claim)).toBe(true);
+    expect((await heroes(deps)).chests).toBe(1);
+    expect(await send(2, open)).toBe(true);
+    const after = await heroes(deps);
+    expect(after).toMatchObject({ chests: 0, opened: 1 });
+    expect([await send(3, claim), await send(4, open)]).toEqual([false, false]);
+    expect(await heroes(deps)).toEqual(after);
   });
 
   it("deux ouvertures simultanées n'ouvrent jamais plus de coffres que d'ordres acceptés", async () => {

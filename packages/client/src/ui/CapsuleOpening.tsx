@@ -1,11 +1,13 @@
 import type { TextKey } from "@o27/data";
 import { useEffect, useMemo, useRef } from "react";
+import type { ChestLoot } from "../game/chestLoot";
 import { heroLegend } from "../game/heroFacts";
 import { summaryOf } from "../game/heroReveal";
 import type { Reveal } from "../game/heroReveal";
 import { capsuleImage, heroImage } from "../game/heroView";
 import { capsuleFact, revealLegend, summaryLegend } from "../game/revealFacts";
 import { revealSaid } from "../game/revealWords";
+import { takenLegend } from "../game/takenLoot";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useCapsuleRun } from "../game/useCapsuleRun";
@@ -16,17 +18,20 @@ import { Dialog } from "./Dialog";
 import { FactView } from "./FactView";
 import { GlyphClose } from "./GlyphClose";
 import { IconLegend, LegendButton } from "./IconLegend";
+import { TakenLoot } from "./TakenLoot";
 import "./CapsuleOpening.css";
 import "./Hatch.css";
 import "./Essence.css";
 
 export function CapsuleOpening(props: {
   readonly reveals: readonly Reveal[];
+  readonly taken?: ChestLoot | null;
   readonly lang: Lang;
+  readonly returnFocus?: () => HTMLElement | null;
   readonly onClose: () => void;
   readonly onSeeHeroes: () => void;
 }) {
-  const { reveals, lang } = props;
+  const { reveals, lang, taken = null } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const total = reveals.length;
   const run = useCapsuleRun(reveals);
@@ -60,9 +65,11 @@ export function CapsuleOpening(props: {
   const shown = legend.open;
   const entries = useMemo(() => {
     if (!shown) return [];
-    if (steps.done || reveal === undefined) return summaryLegend(lang, summaryOf(reveals));
-    return open ? revealLegend(lang, head, reveal) : heroLegend(lang, [head]);
-  }, [shown, lang, steps.done, open, reveal, reveals, head]);
+    const loot = takenLegend(lang, taken);
+    if (steps.done || reveal === undefined)
+      return [...loot, ...summaryLegend(lang, summaryOf(reveals))];
+    return [...loot, ...(open ? revealLegend(lang, head, reveal) : heroLegend(lang, [head]))];
+  }, [shown, lang, taken, steps.done, open, reveal, reveals, head]);
   const over = steps.done || reveal === undefined;
   return (
     <Dialog
@@ -71,6 +78,7 @@ export function CapsuleOpening(props: {
       testId="capsule-opening"
       close={{ label: t("action.close"), onClose: props.onClose }}
       initialFocus={egg}
+      returnFocus={props.returnFocus}
     >
       {(titleId) => (
         <>
@@ -83,6 +91,11 @@ export function CapsuleOpening(props: {
             <IconLegend legend={legend} label={t("legend.title")} entries={entries}>
               {!open && !over && <p>{t("hero.capsuleTap")}</p>}
             </IconLegend>
+            {taken !== null && (
+              <div className="hero-taken" data-testid="capsule-taken">
+                <TakenLoot loot={taken} lang={lang} />
+              </div>
+            )}
           </div>
           <p className="voice-only" role="status" data-testid="capsule-said">
             {open && !over && revealSaid(lang, reveal)}
