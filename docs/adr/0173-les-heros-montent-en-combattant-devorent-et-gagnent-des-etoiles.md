@@ -244,8 +244,7 @@ Acceptés le 24/12/2026 (« Les planches me vont »), parce que la planche les m
 
 - **La force est un nombre**, pas un pour cent. Le bonus d'une place est arrondi au pour cent à l'écran : sur un petit
   héros, une étoile aurait affiché « +1 %, puis +1 % ». Le bonus de la place s'ajoute quand il change : celui
-  que l'équipe montrera, recherches, Symbiosome et plafond de 25 % compris (`slotBonusWith`). Un héros placé
-  n'annonce que le gain de sa place. Au plafond, une étoile ne change plus que la force, et seule la force est annoncée.
+  que l'équipe montrera, recherches, Symbiosome et plafond de 25 % compris (`slotBonusWith`).
 - **Une étoile se prend en un appui**, sans confirmer : son prix et son effet sont écrits au-dessus du bouton.
   Seul le repas, qui retire quelque chose, demande une confirmation.
 - Le portrait est plus petit sur la fiche d'un héros qui grandit, pour que l'étoile soit visible sans défiler
@@ -261,6 +260,8 @@ Encore à confirmer, parce que la planche ne les montrait pas :
 - « Dévorer » n'apparaît pas sur un héros commun, qui n'a personne à dévorer. Sinon il reste, éteint, avec sa
   raison : aucun héros moins rare, ou le héros est en route.
 - Un niveau gagné en combattant se lit dans le rapport, sans fête ni son : il arrive pendant l'absence.
+- Un héros placé n'annonce que le gain de sa place. Au plafond de 25 %, une étoile ne change plus que la force,
+  et seule la force est annoncée.
 
 ## Conséquences
 
