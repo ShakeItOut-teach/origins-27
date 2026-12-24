@@ -24,6 +24,13 @@ const HEAP = [
   { x: 3.6, y: 2.2 },
   { x: 0.2, y: -4 },
 ] as const;
+const BEAD = 2.4;
+const BEADS = [
+  { x: -4, y: 3.4 },
+  { x: 0, y: 0 },
+  { x: 4, y: -3.4 },
+] as const;
+const ONE = [{ x: 0, y: 0 }] as const;
 const TRAIL = 3;
 const WAKE = 17;
 const LOAD_FRONT = 11;
@@ -58,10 +65,13 @@ function paintGrain(ctx: Brush, load: ResourceId, ink: MoteInk): void {
 export function paintLoad(ctx: Brush, pose: Pose, ink: MoteInk): void {
   if (pose.load === null) return;
   const off = pose.isPushing ? LOAD_FRONT : LOAD_BACK;
-  grain.x = pose.x + Math.cos(pose.turn) * off;
-  grain.y = pose.y + Math.sin(pose.turn) * off;
-  grain.size = GRAIN;
-  paintGrain(ctx, pose.load, ink);
+  const isBeaded = pose.load === "proteins";
+  grain.size = isBeaded ? BEAD : GRAIN;
+  for (const from of isBeaded ? BEADS : ONE) {
+    grain.x = pose.x + Math.cos(pose.turn) * off + from.x;
+    grain.y = pose.y + Math.sin(pose.turn) * off + from.y;
+    paintGrain(ctx, pose.load, ink);
+  }
 }
 
 export function paintWake(ctx: Brush, pose: Pose, at: number, { stroke }: Beats): void {

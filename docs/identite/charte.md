@@ -220,9 +220,9 @@ une garde estimée est une plage hachurée entre deux repères.
 **Sur la carte** (ADR 0169, 0181), un groupe en route est une petite escouade qui nage : 3, 5 ou 12
 cellules de 29 px pour 3, 45 ou 2 400 envoyées, jamais plus que le vrai nombre, trois au plus de
 loin. Elles sortent une à une, la tête vers leur route, contournent les lieux, entourent la proie et
-rentrent, un grain contre elles à la couleur de ce qu'elles rapportent (or, corail, vert). Chacune
-nage comme son modèle, trois petites bulles derrière elle, sauf au combat et avec « réduire les
-animations » ; aucune ne porte son niveau (G-06). Une récolte est une seule bulle ciliée, à
+rentrent, le signe de ce qu'elles rapportent contre elles : un hexagone or, une brique corail ou trois
+grains verts. Chacune nage comme son modèle, trois petites bulles derrière elle, sauf au combat et avec
+« réduire les animations » ; aucune ne porte son niveau (G-06). Une récolte est une seule bulle ciliée, à
 la couleur de la cellule du joueur, qui revient avec trois grains. Sans cerne ni rond dessous : seules
 les sorties du joueur y sont dessinées, et le pointillé de ce qui reste à faire dit l'étape (corail à
 l'aller, or au retour). Une attaque qui vient se dit par la bande de l'attaque (§ 6), pas sur la carte.

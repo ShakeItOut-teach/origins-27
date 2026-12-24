@@ -43,8 +43,10 @@ refuse. La route était une ligne droite : le groupe passait sous les lieux et s
    C'est une taille de groupe, pas un compte : le nombre exact se lit dans la liste des sorties.
 2. **Le trajet** (`game/tripPose.ts`). Les cellules sortent une à une de la cellule du joueur, se
    tournent vers leur route, entourent la proie, lui font face et la bousculent, puis les
-   survivantes rentrent, un grain de ce qu'elles rapportent contre elles. Celles qui sont perdues
-   s'effacent sur place au moment du retour. Rappelées, elles font demi-tour là où elles étaient.
+   survivantes rentrent, le signe de ce qu'elles rapportent contre elles : un hexagone, une brique, ou
+   trois petits grains en diagonale pour les protéines (_choix de Claude_ : le film A montrait un seul
+   rond, qui se confondait avec les points de l'océan). Celles qui sont perdues s'effacent sur place au
+   moment du retour. Rappelées, elles font demi-tour là où elles étaient.
    Chaque sorte a sa nage, celle de l'ADR 0107 (`game/tripGait.ts`) : fouet, ondulation, bonds,
    reptation, cils, marche ou dérive. Cils, marche et dérive avancent du même pas ; la dérive gonfle
    et ondule aussi son corps. La Cuirassée, elle, avance lourdement, en se dandinant à peine, et ferme

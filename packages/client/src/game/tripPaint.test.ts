@@ -152,6 +152,19 @@ describe("les couleurs de ce qui voyage", () => {
     expect(["gold", "coral", "green"].map((color) => filled(empty, color))).toEqual([0, 0, 0]);
   });
 
+  it("les protéines : trois petits grains en diagonale, comme leur signe", () => {
+    const draws = home({ load: "proteins" });
+    expect(stamped(draws)).toBe(5);
+    expect(filled(draws, "green")).toBe(3 * stamped(draws));
+    const sign = home({ party: army(3), load: "proteins" }).filter(
+      ({ what, args }) => what === "arc" && Math.abs(Number(args[2]) - 2.4 * 0.92) < 1e-9,
+    );
+    const [low = [], middle = [], high = []] = sign.map(({ args }) => args.map(Number));
+    expect((low[0] ?? 0) - (middle[0] ?? 0)).toBeCloseTo(-4);
+    expect((high[0] ?? 0) - (middle[0] ?? 0)).toBeCloseTo(4);
+    expect(Math.sign((low[1] ?? 0) - (high[1] ?? 0))).toBe(1);
+  });
+
   it("la bulle d'une récolte porte la teinte de la cellule, et trois grains au retour", () => {
     const draws = home({ party: null, load: "proteins" });
     expect(filled(draws, "cell")).toBe(1);
