@@ -1,6 +1,6 @@
 import type { WorldFrame } from "./worldView";
 
-const sharpness = (): number => Math.min(2, globalThis.devicePixelRatio);
+export const sharpness = (): number => Math.min(2, globalThis.devicePixelRatio);
 
 export function readyBoard(
   board: HTMLCanvasElement | null,
