@@ -21,6 +21,7 @@ import {
   spyCapacity,
   spyPower,
   trainMs,
+  upgradeBlock,
 } from "./index";
 import type { OrganelleGain, PlayerState } from "./index";
 
@@ -126,6 +127,7 @@ describe("ce que donne un niveau d'un organite", () => {
     ]);
     expect(steps(state, "nucleus")).toEqual({
       nucleusCap: [6, 7],
+      storageCap: [7, 8],
       nucleusBonus: [nucleusPercent(state, "attack"), nucleusPercent(at("nucleus", 7), "attack")],
     });
   });
@@ -170,6 +172,7 @@ describe("ce que donne un niveau d'un organite", () => {
     expect(soldLevel(core, "nucleus")).toBe(8);
     expect(steps(core, "nucleus")).toEqual({
       nucleusCap: [7, 8],
+      storageCap: [8, 9],
       nucleusBonus: [
         nucleusPercent(player(), "attack"),
         nucleusPercent(player({ nucleus: 8 }), "attack"),
@@ -185,6 +188,27 @@ describe("ce que donne un niveau d'un organite", () => {
       capacity(player(), "sugar"),
       capacity(player({ vacuole: 9 }), "sugar"),
     ]);
+  });
+
+  it("le plafond annoncé est celui du moteur, Réserve comprise", () => {
+    for (const nucleus of [1, 6, 19, 20]) {
+      const state = player({ nucleus });
+      const shown = steps(state, "nucleus");
+      for (const id of ACTIVE.filter((one) => one !== "nucleus")) {
+        const [now, next] = shown[id === "vacuole" ? "storageCap" : "nucleusCap"] ?? [];
+        const allowed = (at: PlayerState, level: number): boolean =>
+          upgradeBlock(at, id, level - 1) === null;
+        expect(allowed(state, now ?? 0), `${id} ${String(nucleus)}`).toBe(true);
+        expect(allowed(state, (now ?? 0) + 1), `${id} ${String(nucleus)}`).toBe(false);
+        if (typeof next !== "number") continue;
+        expect(allowed(player({ nucleus: nucleus + 1 }), next), id).toBe(true);
+        expect(allowed(player({ nucleus: nucleus + 1 }), next + 1), id).toBe(false);
+      }
+    }
+    expect(steps(player({ nucleus: 20 }), "nucleus")).toMatchObject({
+      nucleusCap: [20, null],
+      storageCap: [20, null],
+    });
   });
 
   it("le dernier niveau en chantier : son gain, rien au-delà", () => {

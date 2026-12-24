@@ -50,7 +50,8 @@ describe("ce que donne un organite, derrière son « ? »", () => {
       "Niveau maximum des évolutions [4] > [5]",
     ]);
     expect(shown(player(9), "nucleus")).toEqual([
-      "Niveau maximum des autres organites [6] > [7]",
+      "Niveau maximum des organites, sauf la Vacuole [6] > [7]",
+      "Niveau maximum de la Vacuole [7] > [8]",
       "Bonus sur tout ce que fait la cellule +10 % > +12 %",
     ]);
   });

@@ -33,19 +33,19 @@ Lecture de Claude : rien ne s'ajoute sur la fiche ; ces informations se lisent d
    les niveaux n'existent pas, un organite bâti ne dit rien d'un « niveau suivant ».
 4. **Le Centrosome bâti garde son aide à lui**, qui commence par la même ligne.
 
-   | Organite                      | Ce que dit son « ? »                                        |
-   | ----------------------------- | ----------------------------------------------------------- |
-   | Noyau                         | Niveau maximum des autres organites ; bonus sur tout        |
-   | Mitochondrie, Réticulum lisse | Production par minute                                       |
-   | Vacuole                       | Réserve de chaque ressource                                 |
-   | Cils                          | Durée des trajets dans l'océan                              |
-   | Centrosome                    | Vitesse des naissances                                      |
-   | Paroi                         | Votre défense                                               |
-   | Récepteurs                    | Niveau des rapports d'espionnage ; nombre maximum de sondes |
-   | Plasmide                      | Prix des gènes ; niveau maximum des évolutions              |
-   | Réticulum rugueux             | Vitesse des recherches                                      |
-   | Symbiosome                    | Attaque, si un héros la mène                                |
-   | Jonctions                     | Dons par jour ; temps gagné par l'aide d'un allié           |
+   | Organite                      | Ce que dit son « ? »                                                                                           |
+   | ----------------------------- | -------------------------------------------------------------------------------------------------------------- |
+   | Noyau                         | Niveau maximum des organites, puis celui de la Réserve, que le moteur laisse monter plus haut ; bonus sur tout |
+   | Mitochondrie, Réticulum lisse | Production par minute                                                                                          |
+   | Vacuole                       | Réserve de chaque ressource                                                                                    |
+   | Cils                          | Durée des trajets dans l'océan                                                                                 |
+   | Centrosome                    | Vitesse des naissances                                                                                         |
+   | Paroi                         | Votre défense                                                                                                  |
+   | Récepteurs                    | Niveau des rapports d'espionnage ; nombre maximum de sondes                                                    |
+   | Plasmide                      | Prix des gènes ; niveau maximum des évolutions                                                                 |
+   | Réticulum rugueux             | Vitesse des recherches                                                                                         |
+   | Symbiosome                    | Attaque, si un héros la mène                                                                                   |
+   | Jonctions                     | Dons par jour ; temps gagné par l'aide d'un allié                                                              |
 
 ## Choix de Claude
 

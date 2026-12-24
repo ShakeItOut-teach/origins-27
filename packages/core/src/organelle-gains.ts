@@ -1,4 +1,4 @@
-import { BALANCE, RESOURCE_IDS } from "@o27/data";
+import { BALANCE, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId, StatId } from "@o27/data";
 import {
   allianceHelpPercent,
@@ -18,6 +18,7 @@ import {
   heroArmyPercent,
   maxLevelOf,
   modifierPercent,
+  nucleusCap,
   nucleusPercent,
   plannedLevel,
   productionRate,
@@ -40,6 +41,7 @@ type GainWhat =
         | "donations"
         | "help"
         | "nucleusCap"
+        | "storageCap"
         | "nucleusBonus";
     };
 
@@ -52,6 +54,13 @@ interface Source {
 
 function atLevel(state: PlayerState, id: OrganelleId, level: number): PlayerState {
   return { ...state, organelles: { ...state.organelles, [id]: level } };
+}
+
+const STORES = ORGANELLE_IDS.filter((id) => BALANCE.organelles[id].effect.kind === "storage");
+const ORDINARY = ORGANELLE_IDS.filter((id) => id !== "nucleus" && !STORES.includes(id));
+
+function highestLevel(state: PlayerState, ids: readonly OrganelleId[]): number {
+  return Math.max(...ids.map((id) => Math.min(nucleusCap(state, id), maxLevelOf(state, id))));
 }
 
 function houseAttack(state: PlayerState, home: OrganelleId): number {
@@ -107,7 +116,8 @@ function sourcesOf(state: PlayerState, organelle: OrganelleId): readonly Source[
       ];
     case "command":
       return [
-        { what: { id: "nucleusCap" }, read: (at) => plannedLevel(at, organelle) },
+        { what: { id: "nucleusCap" }, read: (at) => highestLevel(at, ORDINARY) },
+        { what: { id: "storageCap" }, read: (at) => highestLevel(at, STORES) },
         { what: { id: "nucleusBonus" }, read: (at) => nucleusPercent(at, "attack") },
       ];
   }

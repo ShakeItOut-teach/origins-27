@@ -46,6 +46,7 @@ const LOOKS: Readonly<Record<Plain | "travelTime", Look>> = {
   donations: { icon: "give", text: "gain.donations", write: "count" },
   help: { icon: "aid", text: "gain.help", write: "percent" },
   nucleusCap: { icon: null, text: "gain.nucleusCap", write: "level" },
+  storageCap: { icon: null, text: "gain.storageCap", write: "level" },
   nucleusBonus: { icon: null, text: "gain.nucleusBonus", write: "signed" },
 };
 
@@ -94,8 +95,11 @@ function lineOf(gain: OrganelleGain, tier: number, lang: Lang): GainLine | null 
   const id = gain.id === "stat" ? "travelTime" : gain.id;
   const look = LOOKS[id];
   if (look.needs !== undefined && !isVisible(look.needs, tier)) return null;
+  const text = fillText(translate(lang, look.text), {
+    o: translate(lang, "organelle.vacuole.name"),
+  });
   const value = written(lang, look.write, now, next);
-  return { id, icon: look.icon, text: translate(lang, look.text), value, grows };
+  return { id, icon: look.icon, text, value, grows };
 }
 
 export function nextWords(state: PlayerState, organelle: OrganelleId, lang: Lang): string {
