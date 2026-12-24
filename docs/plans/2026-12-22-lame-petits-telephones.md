@@ -27,6 +27,13 @@ générale oui ». Tant que LP-01 n'est pas fait, F-10 est
 écarté sur tout écran où la case de la lame descend sous 40 px, à tout palier (ADR 0152,
 décision 17).
 
+**Depuis l'ADR 0182 (24/12/2026)**, les cases, `crowding`, `edgeSpot` et `CORE_CROWDING` n'existent
+plus : chaque pastille se pose selon la place réelle, mesurée en pixels (`game/slideMarks.ts`). LP-01
+n'est pas fermé. À la disposition d'origine, un chantier et trois files : à 31 px (375 × 667), un cas
+sur 182 se touche encore, et parfois un nom visé ; à 20 px (320 × 568), les pastilles se touchent
+toujours. Ce qui reste demande une lame plus grande. Des deux chemins écrits plus bas, le premier est
+fait ; les essais à compléter sont dans `game/slideMarks.test.ts`, plus dans `ui/SlideSheet.test.ts`.
+
 ## LP-01 — Les pastilles de la lame ne se touchent plus sous 40 px de case (après la mise en ligne)
 
 - **Rôle :** `interface-senior`

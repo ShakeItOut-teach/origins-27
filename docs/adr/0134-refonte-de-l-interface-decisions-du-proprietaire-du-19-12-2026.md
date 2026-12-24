@@ -18,6 +18,9 @@ Remplacé en partie par l'ADR 0170 (23/12/2026) : la rubrique Compagnon n'existe
 
 Remplacé en partie par l'ADR 0172 (23/12/2026) : six onglets, sans Héros ni « Plus ».
 
+Remplacé en partie par l'ADR 0182 (24/12/2026) : plus de cases sur la lame, un organite reste où on
+le lâche (le propriétaire revient sur « Libre, aimanté à la grille »).
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

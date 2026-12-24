@@ -10,6 +10,8 @@ Modifiée par l'ADR 0151 (la Cellule en v3) : le double filet couleur d'os de l'
 choisi devient un seul anneau à l'accent (G-46) ; l'encre du chantier monte de bas en haut.
 Modifiée par l'ADR 0178 (24/12/2026) : le doigt posé sur un organite ne fait plus défiler, et un
 organite lâché sur sa case, ou coupé par le navigateur, reste pris et se pose d'un toucher.
+Modifiée par l'ADR 0182 (24/12/2026) : plus de grille ni d'aimant, plus d'échange ; les flèches
+déplacent d'un petit pas.
 
 ## Contexte
 

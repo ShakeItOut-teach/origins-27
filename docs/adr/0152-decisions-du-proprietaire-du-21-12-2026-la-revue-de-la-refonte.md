@@ -8,6 +8,9 @@ l'icône du camp retirée aussi des Récits), l'ADR 0139 (l'ouverture d'un coffr
 phrase de l'appui long, les réglages de la lame), l'ADR 0151 (le chantier sur la lame, les
 réglages, la file sans « + ») et la charte (`docs/identite/charte.md`, règles G-05, G-06, G-07, G-10, G-30 et G-54). Les questions 1 à 6 (équilibrage) sont
 inscrites dans l'ADR 0145 (complément « Les décisions du 21/12/2026 sur l'équilibrage »).
+Modifiée par l'ADR 0182 (24/12/2026) : les cases de la lame disparaissent, et avec elles les places et
+les listes de séparation des décisions 12, 13 et 15 (`crowding`, `edgeSpot`, `CORE_CROWDING`) ; ce que
+le propriétaire y a choisi reste.
 
 ## Contexte
 

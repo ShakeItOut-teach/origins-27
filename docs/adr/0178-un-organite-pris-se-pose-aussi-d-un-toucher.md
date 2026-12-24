@@ -1,9 +1,11 @@
 # ADR 0178 — Un organite pris se pose aussi d'un toucher, et le navigateur ne reprend plus le doigt
 
 Date : 2026-12-24 · État : proposée (branche `deplacer-au-doigt`). La panne est signalée par le
-propriétaire ; la correction et le second chemin sont des choix de Claude, à essayer par lui.
+propriétaire, qui confirme que le glisser marche ; le second chemin est un choix de Claude.
 Modifie l'ADR 0150, point 1 (ce qui retient le navigateur, un organite lâché sur sa case, les gestes
 comptés). Complète les règles G-07 et G-19 de la charte (`docs/identite/charte.md`).
+Modifiée par l'ADR 0182 (24/12/2026) : plus de cases ; un organite pris se pose où l'on touche la
+plaque.
 
 ## Contexte
 
@@ -72,6 +74,10 @@ repos :
   ([bug 1481923](https://bugzilla.mozilla.org/show_bug.cgi?id=1481923)).
 
 **Pas prouvé :** laquelle de ces causes agit sur son téléphone, ni qu'un `pointercancel` y arrive.
+
+**L'essai du propriétaire** (24/12/2026, sur son téléphone, avec cette correction) : le glisser marche.
+Ses mots : « Oui quand je sélectionne un il suit mon doigt. » Les trois changements de la décision 1
+sont partis ensemble : cet essai ne dit pas lequel a suffi, ni quelle cause était la bonne.
 
 ## Décision
 

@@ -338,8 +338,8 @@ sa page, jamais au premier chargement (règle F-15). La cellule du jeu, elle, re
 dessinée en direct : une image ne la remplace jamais (le propriétaire, le 19/12/2026 : « je
 préfère l'ancienne cellule que celle proposée » ; ADR 0151).
 
-**La cellule du joueur sur la lame** (ADR 0151). Au centre de la lame, sur les 4 × 4 cases du
-milieu, la cellule dessinée par le jeu (`cell/draw.ts`), à la teinte du joueur, sans cercle
+**La cellule du joueur sur la lame** (ADR 0151). Au centre de la lame, large des deux
+tiers de son petit côté, la cellule dessinée par le jeu (`cell/draw.ts`), à la teinte du joueur, sans cercle
 gradué autour (§ 2). Elle respire, ses cils ondulent ; touchée, elle récolte et frissonne, une fois
 (`ui/CellLive.tsx`).
 
@@ -643,7 +643,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   l'écran a au moins 800 px de haut, et dans le rond du panneau (88 px ; 112 px sur ces écrans dès
   400 px de large ; 56 px sous 360 px de large et au-dessus du clavier) un peu moins des trois quarts du rond (ADR 0163) ; dans une armée où combat un APEX, deux fois
   moins : 16, 12 et 10 px (ADR 0116). L'APEX en unité prend les tailles d'une cellule fille. La
-  gravure d'un organite sur la lame prend la taille de sa case de la grille (ADR 0134). Sur la carte et
+  gravure d'un organite sur la lame prend un sixième du petit côté de la plaque (ADR 0182). Sur la carte et
   dans ses fiches (ADR 0143, propriétaire, 21/12/2026, « 8. Ok », ADR 0152), une gravure prend
   42 px dans l'anneau de 52 px d'une cible de l'océan, 38 px dans celui de 48 px de la goutte, 36 px dans celui de 44 px d'un lieu ou d'une proie de l'océan (ADR 0169), 52 px dans une ligne du
   tableau et 132 px en tête de fiche ; les boutons de zoom gardent l'icône au trait de 24 px d'un
@@ -664,22 +664,21 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   21/12/2026, « B », ADR 0152, décision 12) ; le Noyau garde les deux. Sur la lame encore, le
   niveau d'un organite et celui du Noyau n'ont pas de pilule : le chiffre seul, en Plex Mono,
   détouré d'un trait net de la nuit (`--detour`, ni flou ni halo, G-30), posé sur le dessin, en
-  bas à droite de la case de l'organite, au milieu du médaillon du Noyau (propriétaire, 21/12/2026,
+  bas à droite de l'organite, au milieu du médaillon du Noyau (propriétaire, 21/12/2026,
   ADR 0152, décision 13). Le tableau de la lame et la fiche gardent l'étiquette. — _Machine
   (`ui/TroopGlyph.test.ts`, `ui/Slide.test.ts`) ; Gardien._
 - **G-07 — Toujours les mêmes états, dits de la même façon.** Actif ou choisi : le fond se lève
   (`--raised`) et l'icône passe à l'accent ; sur la planche, le filet passe à l'os ; sur la lame,
-  un seul anneau à l'accent (ADR 0151), et, tant qu'un organite est pris, un cercle fin et vide, à
-  l'accent aussi, sur chaque case libre (ADR 0178) ; au Centrosome, la silhouette choisie garde ses couleurs,
+  un seul anneau à l'accent (ADR 0151), et, pendant qu'on le glisse, un rond pointillé à l'accent là
+  où il se posera, si ce n'est pas sous le doigt (ADR 0182) ; au Centrosome, la silhouette choisie garde ses couleurs,
   c'est son nom qui passe à l'accent (ADR 0163). Verrouillé : le cadenas au trait et un filet en pointillé.
   En cours : le minuteur en Plex Mono ; sur la lame, d'une seule unité (« 12 min »), à la place du
   niveau de l'organite (G-06), là où ses voisins lui laissent de l'eau. Si d'autres chantiers de
   cet organite attendent, le minuteur et la file ne font qu'une pastille : « 12 min », « · »,
-  l'icône de la file et leur nombre ; en long sur une rangée, centrée sur l'organite, sauf au bout
-  d'une rangée quand la case de côté qui la borde est occupée (alignée sur le bord extérieur), en
-  biais aux coins du haut ; en hauteur, sans le point, à côté d'une colonne et aux coins du bas ;
-  la file d'un voisin à cette place la sépare en deux (propriétaire,
-  21/12/2026, « Oui », ADR 0152, décision 15). Celle du Noyau se pose sous la cellule, son niveau
+  l'icône de la file et leur nombre ; en long, ou en hauteur et sans le point là où l'eau est étroite
+  (propriétaire, 21/12/2026, « Oui », ADR 0152, décision 15). Chaque pastille se pose selon la place
+  réelle : le minuteur dessous, la file dessus, centrés tant que rien ne gêne, sans couvrir un voisin
+  ni sortir de la plaque (ADR 0182). Celle du Noyau se pose sous la cellule, son niveau
   reste au milieu du médaillon. Prêt : le point or sur un
   onglet ; sur une case du tableau de la lame, le « + » sombre sur l'or (ADR 0151). Un état ne se dit jamais par la couleur seule. — _Gardien._
 - **G-08 — Jamais une icône retouchée à la main.** Une icône au trait est dessinée une fois, dans
@@ -782,8 +781,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   lame : il soulève un organite et, sur le noyau, ouvre le menu de la lame (ADR 0150) :
   « Voir en tableau », « Changer les couleurs des organites », « Changer le fond de la lame »,
   « Remettre en place ». Une ligne l'explique tant qu'il n'a pas servi, et le clavier y mène aussi (les
-  flèches, la touche Menu). Un organite soulevé puis lâché sur place reste pris : ses cases se
-  montrent, un toucher l'y pose, sans glisser (ADR 0178). Sur la carte, plus aucun appui long : chaque action a son bouton (ADR 0169). — _Gardien._
+  flèches, la touche Menu). Un organite reste où on le lâche, n'importe où sur la plaque (ADR 0182) ;
+  soulevé puis lâché sur place, il reste pris, et un toucher sur la plaque l'y pose, sans glisser
+  (ADR 0178). Sur la carte, plus aucun appui long : chaque action a son bouton (ADR 0169). — _Gardien._
 - **G-20 — Toujours le coût avant l'action** : le signe de la ressource et son chiffre sont sur le
   bouton ou juste au-dessus, en corail s'il manque. — _Gardien._
 
