@@ -66,7 +66,8 @@ lui.
   passé »), puisque le joueur les a vraiment finis. Le gain reste celui d'un joueur qui refait
   tous les tutos, une fois par saison ; chaque récompense est demandée quand son chapitre
   s'ouvre, le moteur refusant les autres, et se voit sur l'« À savoir » de son tuto, qui s'ouvre
-  alors (ADR 0070, point 5). Un tuto refusé (« Passer ») reste passé.
+  alors (ADR 0070, point 5). Trois tutos n'ont plus cette carte : leur récompense s'envole vers
+  les compteurs (ADR 0176). Un tuto refusé (« Passer ») reste passé.
 
 ## Conséquences
 

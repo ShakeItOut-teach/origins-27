@@ -156,8 +156,9 @@ Le tuto « Le compagnon » n'existe plus depuis l'ADR 0170 (23/12/2026).
    gènes attend que l'annonce du palier 2 soit fermée (ADR 0162). Le cadre ne se pose jamais sur un élément qu'une fenêtre ouverte recouvre.
 4. **« Passer »** arrête le tuto ; il reste « à faire » dans l’aide (la bouée). Rejouer un tuto fait ne
    change pas son état.
-5. **Ce que l'appareil retient** : les tutos faits et passés, sous la clé `o27.tutos.v1` (règle
-   F-19). La première fois, un joueur déjà avancé ne reçoit pas tous les tutos d'un coup : ceux
+5. **Ce que l'appareil retient** : les tutos faits et passés, la saison, ceux finis une saison
+   d'avant (« J'ai déjà joué »), et les récompenses encore dues (`owed`, ADR 0082 et 0176), sous la
+   clé `o27.tutos.v1` (règle F-19). La première fois, un joueur déjà avancé ne reçoit pas tous les tutos d'un coup : ceux
    des chapitres passés comptent comme faits, comme le faisait le guide.
 6. **Les textes** sont dans `data`, en français et en anglais :
    - `tuto.<id>.title` (le nom dans l’aide (la bouée)) ;

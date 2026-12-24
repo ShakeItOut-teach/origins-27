@@ -2,8 +2,8 @@
 
 Date : 2026-12-24 · État : acceptée (demandes du propriétaire du 24/12/2026) ; ce qui est marqué
 « Lecture de Claude » est une proposition de notre part, pas de lui.
-Change en partie, pour ces trois tutos, l'ADR 0068 (la carte « À savoir ») et l'ADR 0070 (point 5 :
-où se voit la récompense). Pour tous les autres, rien ne change.
+Change en partie, pour ces trois tutos, l'ADR 0068 (la carte « À savoir »), l'ADR 0070 (point 5 :
+où se voit la récompense) et l'ADR 0082 (« J'ai déjà joué » : où se voient les récompenses gardées). Pour tous les autres, rien ne change.
 
 ## Contexte
 
@@ -80,8 +80,13 @@ L'explication d'« Espionner », qui se lit maintenant dans l'aide, avait une 
 - Un joueur ne lit plus d'office que ses Récepteurs plus hauts précisent les rapports : la fiche des
   Récepteurs le dit, en une phrase.
 - Pas de note dans « Nouveautés » : le joueur n'a rien à apprendre.
-- `docs/regles/dette.json` baisse : quatre commentaires devenus faux sont retirés. Aucune règle ne
-  change.
+- `docs/regles/dette.json` baisse : douze commentaires devenus faux sont retirés, et quatre autres
+  avec des fonctions qui changent de fichier (C-04). Aucune règle ne change.
+- Écart à C-13, pas accepté à ce jour. Le commit `b1b2db12` mêle un remaniement à un changement de
+  comportement : il sort de `HelpSheet.tsx`, sans les changer, le bouton d'une question (aujourd'hui
+  `HelpFold`) et la ligne d'un tuto (`HelpTutorialRow`), avec la fin sans carte. Il était déjà
+  poussé : l'historique n'est pas réécrit. La question est posée au propriétaire, sa réponse n'est
+  pas encore là.
 
 ## Ce qu'on vérifie
 
@@ -90,5 +95,6 @@ L'explication d'« Espionner », qui se lit maintenant dans l'aide, avait une 
   passe avant le tuto suivant.
 - `game/useTutorial.test.ts` : le même enchaînement par le vrai hook et le vrai moteur, après un
   rechargement.
-- `ui/Voice.test.ts` : la voix. `ui/HelpSheet.test.ts` : l'explication dans l'aide.
+- `ui/Voice.test.ts` : la voix. `ui/HelpSheet.test.ts` : l'explication dans l'aide, ses
+  icônes, et sa panne au chargement.
 - `packages/data/src/buildings.test.ts` : la phrase des Récepteurs.
