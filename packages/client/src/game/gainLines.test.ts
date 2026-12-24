@@ -82,6 +82,17 @@ describe("ce que donne un organite, derrière son « ? »", () => {
     }
   });
 
+  it("les trajets écrivent une décimale quand le pour cent entier ne bouge pas", () => {
+    const base = player(9, { nucleus: 19, cilia: 15 });
+    const owned = { "heros-ichtyosaure": { level: 1, stars: 0, experience: 0 } };
+    const state: PlayerState = {
+      ...base,
+      heroes: { ...base.heroes, owned, defense: "heros-ichtyosaure" },
+    };
+    expect(shown(state, "cilia")).toEqual(["Durée des trajets dans l’océan −74,5 % > −75,5 %"]);
+    expect(shown(state, "cilia", "en")).toEqual(["Travel time in the ocean −74.5% > −75.5%"]);
+  });
+
   it("à voix haute, les deux valeurs, sans flèche muette", () => {
     const say = (id: OrganelleId, lang: Lang): string | undefined =>
       gainLines(player(9, { nursery: 3 }), id, lang)[0]?.value.label.replace(/\u00A0/g, " ");

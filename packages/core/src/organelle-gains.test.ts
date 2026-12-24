@@ -21,6 +21,7 @@ import {
   spyCapacity,
   spyPower,
   trainMs,
+  travelMs,
   upgradeBlock,
 } from "./index";
 import type { OrganelleGain, PlayerState } from "./index";
@@ -162,6 +163,30 @@ describe("ce que donne un niveau d'un organite", () => {
     expect(organelleGains(state, "cilia")).toEqual([
       { id: "stat", stat: "travelTime", now: BALANCE.modifierFloorPercent, next: null },
     ]);
+  });
+
+  it("Cils : un niveau qui raccourcit un trajet est toujours annoncé, héros en place compris", () => {
+    const hour = 3_600_000;
+    const swimmer = (cilia: number, level: number | null): PlayerState => {
+      const base = player({ nucleus: 19, cilia });
+      if (level === null) return base;
+      const owned = { "heros-ichtyosaure": { level, stars: 0, experience: 0 } };
+      return { ...base, heroes: { ...base.heroes, owned, defense: "heros-ichtyosaure" } };
+    };
+    for (const hero of [null, 1, 12, 30]) {
+      for (let cilia = 0; cilia < maxLevelOf(player(), "cilia"); cilia++) {
+        const state = swimmer(cilia, hero);
+        const shorter = travelMs(swimmer(cilia + 1, hero), hour) < travelMs(state, hour);
+        const gain = organelleGains(state, "cilia")[0];
+        const label = `Cils ${String(cilia)}, héros ${String(hero)}`;
+        expect(typeof gain?.next === "number", label).toBe(shorter);
+        if (typeof gain?.next === "number") expect(gain.next, label).toBeLessThan(gain.now);
+      }
+    }
+    const cut = (cilia: number): number => (travelMs(swimmer(cilia, 1), hour) / hour - 1) * 100;
+    const close = organelleGains(swimmer(15, 1), "cilia")[0];
+    expect(close?.now).toBeCloseTo(cut(15), 1);
+    expect(close?.next).toBeCloseTo(cut(16), 1);
   });
 
   it("un chantier ou une file : le gain annoncé est celui du niveau que la fiche vend", () => {

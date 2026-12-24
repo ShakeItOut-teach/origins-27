@@ -54,6 +54,9 @@ Lecture de Claude : rien ne s'ajoute sur la fiche ; ces informations se lisent d
   ailleurs dans le jeu, et l'écart entre les deux est ce que le niveau lui apporte vraiment.
 - **Un effet au plancher ou au plafond montre sa valeur seule** : à −75 % de trajets, un niveau de
   Cils n'annonce rien ; un héros déjà au plafond de l'armée non plus.
+- **Un trajet se juge sur sa durée** : tant que le niveau suivant la raccourcit, le « ? » des Cils et la
+  fiche de Nage rapide le disent. Le pour cent reste entier (ADR 0145) ; quand un héros en place rend
+  les deux entiers égaux, ils prennent une décimale : « −74,5 % → −75,5 % ».
 - **À bâtir**, seulement ce que le premier niveau change. Le Centrosome et les Jonctions n'accélèrent
   rien au niveau 1 : leur « ? » n'ajoute alors aucune ligne.
 - **Aucune icône nouvelle** : chacune existait avec le même sens. Le Noyau n'en a pas qui dise « le

@@ -17,6 +17,7 @@ import {
   capacity,
   heroArmyPercent,
   maxLevelOf,
+  modifierChange,
   modifierPercent,
   nucleusCap,
   nucleusPercent,
@@ -50,6 +51,7 @@ export type OrganelleGain = GainWhat & { readonly now: number; readonly next: nu
 interface Source {
   readonly what: GainWhat;
   readonly read: (at: PlayerState) => number;
+  readonly change?: (at: PlayerState, after: PlayerState) => { now: number; next: number };
 }
 
 function atLevel(state: PlayerState, id: OrganelleId, level: number): PlayerState {
@@ -86,7 +88,13 @@ function sourcesOf(state: PlayerState, organelle: OrganelleId): readonly Source[
       }));
     case "bonus": {
       const { stat } = effect;
-      return [{ what: { id: "stat", stat }, read: (at) => modifierPercent(at, stat) }];
+      return [
+        {
+          what: { id: "stat", stat },
+          read: (at) => modifierPercent(at, stat),
+          change: (at, after) => modifierChange(at, after, stat),
+        },
+      ];
     }
     case "trainingSpeed":
       return [{ what: { id: "birthSpeed" }, read: (at) => trainingBonus(at) ?? 0 }];
@@ -132,10 +140,10 @@ export function organelleGains(state: PlayerState, organelle: OrganelleId): Orga
   const level = state.organelles[organelle];
   const sold = soldLevel(state, organelle);
   const after = sold === null ? null : atLevel(state, organelle, sold);
-  return sourcesOf(state, organelle).flatMap(({ what, read }) => {
-    const now = read(state);
-    const then = after === null ? now : read(after);
-    if (then === now && level === 0) return [];
-    return [{ ...what, now, next: then === now ? null : then }];
+  return sourcesOf(state, organelle).flatMap(({ what, read, change }) => {
+    if (after === null) return [{ ...what, now: read(state), next: null }];
+    const { now, next } = change?.(state, after) ?? { now: read(state), next: read(after) };
+    if (next === now && level === 0) return [];
+    return [{ ...what, now, next: next === now ? null : next }];
   });
 }
