@@ -69,11 +69,12 @@ Sur l'en-tête, où « 1 / 2 » couvrait le drapeau du tuto :
    ils comptent comme vus. Sans cela, ouvrir un coffre éteignait le point or et allumait aussitôt une
    pastille corail sur le même onglet.
 6. **La même règle ailleurs** : le tableau plus bas.
-7. **Dans les Récits, plus de rond de camp sur le portrait.** Un joueur ennemi porte la mire et un allié
-   la bannière (`RelationMark`, ADR 0121), dans la ligne du titre, et devant le nom dans le rapport ;
-   une bête ou un organisme simulé ne porte rien. La couleur n'est donc jamais seule (G-57), et le
-   « ? » nomme la mire ou la bannière quand elle est montrée (G-60). Une bête dont la sorte n'a pas été
-   gardée, et le Léviathan, n'ont que l'anneau. La carte ne change pas : ses formes restent.
+7. **Dans les Récits, plus aucune marque de camp** : ni rond sur le portrait, ni forme, ni mire, ni
+   bannière. Un renfort garde ses deux anneaux, le dessin de l'allié partout dans les Récits : dans le
+   titre, devant le nom de l'allié dans le face à face, et une fois dans le « ? » (G-60). Une bête dont
+   la sorte n'a pas été gardée, et le Léviathan, n'ont que l'anneau. La carte ne change pas : ses
+   formes restent, et la mire et la bannière gardent leur place dans la liste des rivaux, la fiche,
+   le classement, l'alliance et la politique (ADR 0121).
 8. **La marque « nouveau » part à l'ouverture du rapport** (`useUnreadReports`,
    `game/unreadReports.ts`), et n'est pas là au retour ; pour des récoltes regroupées, quand on les
    déplie. Elle ne s'étire plus sur toute la ligne d'un groupe. La pastille de l'onglet s'éteint
@@ -104,9 +105,11 @@ Sur l'en-tête, où « 1 / 2 » couvrait le drapeau du tuto :
 - **Un rapport qui ne s'ouvre pas** (espionnage, demi-tour, famine, récolte seule) n'a plus de marque :
   tout se lit sur sa ligne, il n'y a rien à toucher.
 - **Un rapport nouveau jamais ouvert** perd sa marque à la visite suivante, comme avant.
-- **La mire et la bannière dans les Récits.** Le 21/12/2026, le propriétaire a fait retirer des Récits une
-  icône de camp (ADR 0152, point 2). Celle-ci est différente : la marque de la liste des rivaux, et
-  seulement face à un joueur ou avec un allié. La règle G-57 demande une forme en plus de la couleur.
+- **Comment reconnaître un autre joueur dans les Récits.** Question posée au propriétaire, sans réponse
+  à ce jour. En attendant, sa phrase du 21/12/2026 s'applique : « Oui, enlève l'icône du camp des
+  Récits aussi » (ADR 0152, point 2). L'écart que cela laisse : l'anneau du portrait dit seul, par sa
+  couleur, qu'un adversaire est un joueur, alors que G-57 demande une forme en plus. La réponse
+  proposée est le losange de la carte devant son nom, jamais sur le portrait.
 - **La confirmation des gènes** ne porte pas de point : un choix définitif ne se presse pas.
 
 ## Ce qui reste, sans rien changer ici

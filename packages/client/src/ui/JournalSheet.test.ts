@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { battleFacing } from "../game/battleReport";
 import { battleWhy } from "../game/battleWhy";
+import { human } from "./battleSheet.fixture";
 import { JournalSheet } from "./JournalSheet";
 import { StoryNext } from "./StoryNext";
 
@@ -53,8 +54,13 @@ function report(kind: Report["kind"], extra: Partial<Report> = {}): Report {
   };
 }
 
-function render(reports: readonly Report[], full = true, seen = 0): string {
-  const state: PlayerState = { ...createPlayer(7, SEASON, NOW), reports };
+function render(
+  reports: readonly Report[],
+  full = true,
+  seen = 0,
+  more: Partial<PlayerState> = {},
+): string {
+  const state: PlayerState = { ...createPlayer(7, SEASON, NOW), reports, ...more };
   const actions = full ? { onOrder: () => true, onOpenOrganelle: noop } : {};
   return renderToStaticMarkup(
     createElement(JournalSheet, {
@@ -134,6 +140,15 @@ describe("les rapports, lot 2 du confort de jeu", () => {
     expect(html).not.toMatch(/data-icon="(wild|rival|ally)"/);
     expect(html).toContain('data-testid="journal-battle"');
     expect(html).not.toContain('data-testid="journal-again"');
+  });
+
+  it("un autre joueur et un allié : aucune marque de camp dans la ligne (ADR 0177)", () => {
+    const crowd = { cards: [human()], taken: {} };
+    for (const kind of ["raid", "defense", "escort"] as const) {
+      const html = render([report(kind, { who: "o:12", battle: lost })], true, 0, { crowd });
+      expect(html).toContain('data-testid="journal-battle"');
+      expect(html).not.toMatch(/cut-side-shape|data-relation/);
+    }
   });
 
   it("un combat d'avant, sans son détail, s'ouvre aussi ; une récolte ou un demi-tour, non", () => {

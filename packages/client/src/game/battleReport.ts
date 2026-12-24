@@ -202,6 +202,7 @@ export function battleFacing(
 function campIcons(camp: Camp): (FactIcon | "level")[] {
   const icons: (FactIcon | "level")[] = factIcons([camp.force]);
   if (camp.mine) icons.unshift(line("cell"));
+  if (camp.ally) icons.unshift(line("ally"));
   if (camp.hero !== null) {
     const { bonus } = camp.hero;
     icons.push("level", line("star"), ...(bonus === null ? [] : factIcons([bonus])));

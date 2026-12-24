@@ -6,7 +6,6 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactGlyph, FactView } from "./FactView";
 import { HeroMedal, HeroStars } from "./HeroPlate";
-import { RelationMark } from "./RelationMark";
 import { TroopIcon } from "./TroopGlyph";
 import "./BattleFacing.css";
 
@@ -31,7 +30,7 @@ function CampView(props: { readonly lang: Lang; readonly camp: Camp; readonly he
         <span className="battle-camp-role">{camp.role}</span>
         <span className="battle-camp-name">
           {camp.mine && <FactGlyph icon={line("cell")} />}
-          {camp.ally && <RelationMark relation="ally" lang={lang} />}
+          {camp.ally && <FactGlyph icon={line("ally")} />}
           {camp.name}
         </span>
       </h3>

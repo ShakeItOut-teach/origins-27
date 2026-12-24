@@ -71,7 +71,7 @@ describe("le rapport d'un combat (ADR 0168)", () => {
   });
 
   it("une proie de sorte inconnue n'emprunte pas l'épée de l'attaque", () => {
-    const face = /<span class="foe-face([^>]*>.*?)<\/span>/s;
+    const face = /data-testid="foe-face"([^>]*>.*?)<\/span>/s;
     const unseen = face.exec(render(old({ kind: "hunt", who: "h:1:2" })));
     const seen = face.exec(
       render(report({ kind: "hunt", who: "h:1:2", battle: { ...simulated, kind: "soft" } })),
@@ -102,17 +102,16 @@ describe("le rapport d'un combat (ADR 0168)", () => {
     expect(camp(attacked, "defender")).toMatch(/data-mine="true".*Vous/s);
   });
 
-  it("aucune marque posée sur le portrait ; un joueur porte la mire, un allié la bannière (G-57, ADR 0177)", () => {
+  it("aucune marque de camp, ni sur le portrait ni devant le nom ; un allié, son seul dessin (ADR 0177)", () => {
     const wild = render(report());
     const player = render(report(), true, undefined, true);
     const ally = render(report({ kind: "escort" }));
-    for (const html of [wild, player, ally]) expect(html).not.toContain("cut-side-shape");
-    expect(wild).not.toContain("data-relation");
-    expect(player).toMatch(
-      /class="battle-foe"><span[^>]*aria-label="[^"]+"[^>]*data-relation="enemy"/,
-    );
-    expect(ally).toContain('data-relation="ally"');
-    expect(ally).not.toContain('data-relation="enemy"');
+    for (const html of [wild, player, ally]) {
+      expect(html).not.toMatch(/cut-side-shape|data-relation/);
+      expect(html).toMatch(/data-testid="battle-foe">[^<]+<\/span>/);
+    }
+    const names = [...ally.matchAll(/class="battle-camp-name">(.*?)<\/h3>/gs)].map(([, it]) => it);
+    expect(names.filter((name) => name?.includes('data-icon="ally"'))).toHaveLength(1);
   });
 
   it("un organisme simulé : sa garde, sans héros ni cellules filles, et aucune perte inventée", () => {

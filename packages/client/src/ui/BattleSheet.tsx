@@ -1,7 +1,7 @@
 import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { useEffect, useState } from "react";
-import { battleFoe, foeRelation, relationsIn } from "../game/battleFoe";
+import { battleFoe } from "../game/battleFoe";
 import {
   battleFacing,
   battleSpoils,
@@ -29,7 +29,6 @@ import { FactGlyph, FactView } from "./FactView";
 import { FoeFace } from "./FoeFace";
 import { GlyphClose } from "./GlyphClose";
 import { IconLegend, LegendButton } from "./IconLegend";
-import { RelationLegend, RelationMark } from "./RelationMark";
 import { StoryNext } from "./StoryNext";
 import type { StoryActions } from "./StoryNext";
 import "./BattleSheet.css";
@@ -57,8 +56,6 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
   const losses = known ? ownLosses(lang, report) : null;
   const own = [trained, losses].filter((fact) => fact !== null);
   const foe = names === undefined ? battleFoe(state, report) : null;
-  const relation = foe === null ? null : foeRelation(foe);
-  const allied = facing?.camps.some((camp) => camp.ally) === true ? "ally" : null;
   const placed = names === undefined && fought?.battle.foeAt !== undefined;
   useEffect(() => {
     noteGesture("storyRead");
@@ -92,8 +89,7 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
               <Verdict id={titleId} {...{ state, lang, report, names }} />
               <p className="battle-when">
                 {names === undefined && (
-                  <span className="battle-foe">
-                    <RelationMark relation={relation} lang={lang} />
+                  <span className="battle-foe" data-testid="battle-foe">
                     {foeName(lang, state, report)}
                   </span>
                 )}
@@ -108,9 +104,6 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
             label={t("legend.title")}
             entries={legend.open ? legendOf(lang, icons(), legendText) : []}
           >
-            {legend.open && (
-              <RelationLegend lang={lang} relations={relationsIn([relation, allied])} />
-            )}
             {legend.open &&
               fought !== null &&
               battleRules(lang, fought).map((rule) => <p key={rule}>{rule}</p>)}

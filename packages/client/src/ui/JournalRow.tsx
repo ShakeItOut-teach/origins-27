@@ -5,13 +5,12 @@ import { foeOf } from "../game/journal";
 import { reportAgo, reportGains, reportHead, turnbackFact } from "../game/reportFacts";
 import { isFight } from "../game/reportText";
 import { spyFacts } from "../game/spyText";
-import { battleFoe, foeRelation } from "../game/battleFoe";
+import { battleFoe } from "../game/battleFoe";
 import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { FoeFace } from "./FoeFace";
 import { GoMark } from "./GoMark";
-import { RelationMark } from "./RelationMark";
 
 export interface RowActions {
   readonly onRead: (report: Report) => void;
@@ -52,10 +51,7 @@ export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }
   const foe = isFight(report) ? battleFoe(state, report) : null;
   const text = (
     <span className="story-row-text">
-      <span className="story-row-head">
-        <RelationMark relation={foe === null ? null : foeRelation(foe)} lang={lang} />
-        <FactView className="story-row-title" fact={reportHead(lang, state, report)} />
-      </span>
+      <FactView className="story-row-title" fact={reportHead(lang, state, report)} />
       <FactView className="story-row-time" fact={reportAgo(lang, state, report.at)} />
       <ReportGains report={report} lang={lang} />
     </span>

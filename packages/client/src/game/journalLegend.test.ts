@@ -1,10 +1,8 @@
-import { createPlayer } from "@o27/core";
-import type { Battle, HumanCard, PlayerState, Report } from "@o27/core";
-import { RANKING_IDS } from "@o27/data";
+import type { Battle, Report } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { line } from "./facts";
 import type { JournalEntry } from "./journal";
-import { journalIcons, journalRelations } from "./journalLegend";
+import { journalIcons } from "./journalLegend";
 
 const side = { troops: [], lines: [], total: 1, lossPercent: 0 };
 const BATTLE: Battle = {
@@ -30,45 +28,8 @@ const RAID: Report = {
 };
 const ENTRIES: readonly JournalEntry[] = [{ kind: "one", report: RAID }];
 
-/** Un autre humain de la saison, à la place 12. */
-function human(): HumanCard {
-  return {
-    slot: 12,
-    name: "Autre",
-    hue: 0,
-    tier: 6,
-    zone: 0,
-    scores: Object.fromEntries(RANKING_IDS.map((id) => [id, 0])) as HumanCard["scores"],
-    week: 0,
-    contest: 0,
-    seenAt: 1,
-    family: null,
-    banner: null,
-    given: 0,
-    shield: 0,
-  };
-}
-
-const player = (): PlayerState => createPlayer(1, 0, 1000, { worldSeed: 10, slot: 4 });
-
 describe("la légende des Récits (ADR 0144, F-16)", () => {
   it("les icônes des lignes ne lisent que les rapports : la sorte et l'issue d'un combat", () => {
     expect(journalIcons("fr", ENTRIES).slice(0, 2)).toEqual([line("attack"), line("won")]);
-  });
-
-  it("d'un tic à l'autre, les relations restent le même tableau ; un organisme simulé n'en a pas", () => {
-    const state = player();
-    const first = journalRelations(state, ENTRIES);
-    const later = journalRelations({ ...state, now: state.now + 250 }, ENTRIES);
-    expect(later).toBe(first);
-    expect(first).toEqual([]);
-  });
-
-  it("une foule qui fait du rival un autre joueur fait nommer la mire de l'ennemi (ADR 0177)", () => {
-    const state = player();
-    const before = journalRelations(state, ENTRIES);
-    const after = journalRelations({ ...state, crowd: { cards: [human()] } }, ENTRIES);
-    expect(after).not.toBe(before);
-    expect(after).toEqual(["enemy"]);
   });
 });

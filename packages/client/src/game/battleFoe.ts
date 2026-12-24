@@ -11,18 +11,6 @@ export interface BattleFoe {
   readonly prey: PreyKind | "unseen" | null;
 }
 
-export type FoeRelation = "ally" | "enemy";
-
-const RELATIONS: Record<CutSide, FoeRelation | null> = { ally: "ally", pvp: "enemy", pve: null };
-
-export function foeRelation(foe: Pick<BattleFoe, "camp">): FoeRelation | null {
-  return RELATIONS[foe.camp];
-}
-
-export function relationsIn(relations: readonly (FoeRelation | null)[]): readonly FoeRelation[] {
-  return (["ally", "enemy"] as const).filter((relation) => relations.includes(relation));
-}
-
 export function battleFoe(state: PlayerState, report: Report): BattleFoe {
   const seed = report.who === "" ? report.kind : report.who;
   if (report.kind === "hunt" || report.kind === "leviathan") {

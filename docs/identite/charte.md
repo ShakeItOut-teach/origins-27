@@ -80,7 +80,7 @@ version claire, pour un texte, un anneau ou une étiquette sur le fond sombre.
 | Vos alliés               | `--ally` | `--ally-text` | l'alliance, ses membres, leurs envois         |
 
 Vert-de-gris, corail-rouge et bleu ne servent qu'à dire **qui est qui** ; un mot ou une forme
-le double toujours (G-57). Dans une liste et dans un rapport de combat, l'allié porte la bannière, l'ennemi la mire (ADR 0177).
+le double toujours (G-57). Dans une liste, l'allié porte la bannière, l'ennemi la mire ; les Récits n'en portent aucune (ADR 0177).
 
 **Les raretés** (héros et coffres) : commun `--rarity-common`, peu commun `--rarity-uncommon`,
 rare `--rarity-rare`, épique `--rarity-epic`, légendaire `--rarity-legendary`, mythique

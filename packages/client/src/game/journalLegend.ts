@@ -1,13 +1,9 @@
-import { crowdStamp } from "@o27/core";
-import type { PlayerState, Report } from "@o27/core";
+import type { Report } from "@o27/core";
 import { factIcons } from "./facts";
 import type { FactIcon } from "./facts";
 import type { JournalEntry } from "./journal";
 import { harvestGroupHead, reportGains, reportHeadIcons, turnbackFact } from "./reportFacts";
-import { isFight } from "./reportText";
 import { spyFacts } from "./spyText";
-import { battleFoe, foeRelation, relationsIn } from "./battleFoe";
-import type { FoeRelation } from "./battleFoe";
 import type { Lang } from "./text";
 
 type HarvestEntry = Extract<JournalEntry, { kind: "harvests" }>;
@@ -52,26 +48,4 @@ function rowIcons(lang: Lang, entry: JournalEntry): (FactIcon | "level")[] {
 /** Les icônes (et les niveaux) des lignes de la liste, sans l'état du joueur. */
 export function journalIcons(lang: Lang, entries: readonly JournalEntry[]): (FactIcon | "level")[] {
   return entries.flatMap((entry) => rowIcons(lang, entry));
-}
-
-function campRelation(state: PlayerState, entry: JournalEntry): FoeRelation | null {
-  if (entry.kind === "harvests" || !isFight(entry.report)) return null;
-  return foeRelation(battleFoe(state, entry.report));
-}
-
-const keptRelations = new WeakMap<
-  object,
-  { readonly key: string; readonly relations: readonly FoeRelation[] }
->();
-
-export function journalRelations(
-  state: PlayerState,
-  entries: readonly JournalEntry[],
-): readonly FoeRelation[] {
-  const key = `${crowdStamp(state)}|${String(state.worldSeed)}|${String(state.slot)}`;
-  const kept = keptRelations.get(entries);
-  if (kept?.key === key) return kept.relations;
-  const relations = relationsIn(entries.map((entry) => campRelation(state, entry)));
-  keptRelations.set(entries, { key, relations });
-  return relations;
 }

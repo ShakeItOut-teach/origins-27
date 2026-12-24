@@ -49,11 +49,6 @@
   transition: transform var(--dur-press) var(--ease-precise);
 }
 
-.story-row-head {
-  display: flex;
-  align-items: center;
-}
-
 .story-row-text {
   display: grid;
   flex: 1;

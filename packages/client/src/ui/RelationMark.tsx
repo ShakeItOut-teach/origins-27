@@ -38,16 +38,8 @@ export function RelationMark({
   );
 }
 
-const BOTH = ["ally", "enemy"] as const;
-
-export function RelationLegend({
-  lang,
-  relations = BOTH,
-}: {
-  readonly lang: Lang;
-  readonly relations?: readonly (keyof typeof MARKS)[];
-}) {
-  if (relations.length === 0) return null;
+export function RelationLegend({ lang }: { readonly lang: Lang }) {
+  const relations = ["ally", "enemy"] as const;
   return (
     <p className="relation-legend" data-testid="relation-legend">
       {relations.map((relation) => (
