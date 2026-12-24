@@ -81,6 +81,7 @@ export class SwimStage {
   private place: SwimPlace | null = null;
   private image = 0;
   private at = 0;
+  private isGlided = false;
   private drawn = "";
   private readonly shot: SwimShot = {
     frame: { width: 0, height: 0 },
@@ -101,7 +102,8 @@ export class SwimStage {
   private step = (at: number): void => {
     this.image = this.frames.ask(this.step);
     this.at = at;
-    this.draw();
+    if (!this.isGlided) this.draw();
+    this.isGlided = false;
   };
 
   private wake(isAwake: boolean): void {
@@ -114,6 +116,7 @@ export class SwimStage {
     this.frames.drop(this.image);
     this.image = 0;
     this.at = 0;
+    this.isGlided = false;
     for (const way of this.ways.values()) {
       way.links.length = 0;
       way.before = null;
@@ -203,6 +206,8 @@ export class SwimStage {
   glide(place: SwimPlace): void {
     this.place = place;
     if (this.shown?.isShown !== true) return;
-    if (this.shown.isStill || this.at > 0) this.draw();
+    if (!this.shown.isStill && this.at === 0) return;
+    this.isGlided = this.isRunning;
+    this.draw();
   }
 }

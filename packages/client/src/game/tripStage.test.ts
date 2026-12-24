@@ -241,6 +241,27 @@ describe("le décor change en route : aucune cellule ne saute", () => {
   });
 });
 
+describe("la carte qui glisse, une image à la fois", () => {
+  it("un seul dessin par image, à la place du doigt", () => {
+    const { stage, drawn, play, show } = stand();
+    show();
+    play(16);
+    const before = drawn.length;
+    for (let step = 1; step <= 10; step += 1) {
+      play(16 + 16 * step);
+      stage.glide({ ...PLACE, home: { x: 180 + step, y: 300 } });
+      expect(drawn.at(-1)?.home.x).toBe(180 + step);
+      expect(drawn.at(-1)?.moment.at).toBe(16 + 16 * step);
+    }
+    expect(drawn.length - before).toBeLessThanOrEqual(11);
+    play(200);
+    const quiet = drawn.length;
+    play(216);
+    play(232);
+    expect(drawn.length - quiet).toBe(2);
+  });
+});
+
 describe("l'heure des cellules", () => {
   it("avance à chaque image entre deux battements de l'horloge du jeu", () => {
     const clock = new GameClock();
