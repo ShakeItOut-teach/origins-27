@@ -96,6 +96,7 @@ export interface BattleLine {
    * Absent des rapports d'avant l'ADR 0146 : inconnu.
    */
   readonly level?: number;
+  readonly lost?: number;
 }
 
 /**

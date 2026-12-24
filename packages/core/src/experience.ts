@@ -76,7 +76,8 @@ function slainForce({ own, foe, attacking }: Camps): number {
   const slain = foe.troops.reduce((sum, troop) => sum + troop.lost * troop.each, 0);
   const grown = 100 + percentOf(foe, attacking ? "defenseBonus" : "attackBonus");
   const weakened = 100 + (attacking ? percentOf(own, "attackBonus") : 0);
-  return Math.floor((slain * grown) / weakened);
+  const helpers = helpersSum(foe, (line) => line.lost ?? 0);
+  return Math.floor((slain * grown + helpers * 100) / weakened);
 }
 
 function routedForce({ own, foe, attacking }: Camps): number {

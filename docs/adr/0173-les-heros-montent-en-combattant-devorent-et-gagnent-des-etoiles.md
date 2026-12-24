@@ -60,8 +60,8 @@ même expérience.
 
 - **La force vaincue** : contre le jeu, la part que l'adversaire perd à la courbe des combats (15,5 % à
   force égale en attaque, 30 % en défense), mesurée sur la force du groupe : une cible bien trop forte
-  n'apprend pas plus qu'un combat égal ; contre un joueur, les unités réellement tuées. Elle est plafonnée à 30 % de la force
-  du groupe du héros. La racine empêche une grosse armée de monter un héros en un combat.
+  n'apprend pas plus qu'un combat égal ; contre un joueur, les unités réellement tuées, celles des alliés humains venus en renfort
+  comprises. Elle est plafonnée à 30 % de la force propre du camp du héros, sans les renforts qu'il a reçus. La racine empêche une grosse armée de monter un héros en un combat.
 - **Une défaite** donne l'expérience des seules unités tuées, jamais plus qu'une victoire à force égale
   contre le jeu.
 - **Le ×10 demande une vraie attaque** : plein dès que l'attaque vaut la moitié de la défense, il descend

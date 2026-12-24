@@ -15,7 +15,7 @@ import { defenseLines, heroSide } from "./battle-hero";
 import { humansBySlot } from "./crowd";
 import { trackFights } from "./amber";
 import { duelDefenderEvent } from "./duel-events";
-import { helperLinesOf } from "./duel-helpers";
+import { helperLinesOf, withFallen } from "./duel-helpers";
 import { bounceRaid } from "./escort";
 import { combatLossPercent, partyOf, partySize, spared, takeLosses } from "./hunt";
 import { duelRoom, partyCarry } from "./loot";
@@ -420,6 +420,9 @@ export function resolveDuel(input: DuelInput): DuelResult {
       : partyOf();
   });
 
+  const fell = helperLosses.filter((_, index) => counted[index] === true);
+  const helped = withFallen(helperLines, fell, chosenPaths(a));
+
   const fought: Battle = {
     mine: "attacker",
     attacker: side(
@@ -433,7 +436,7 @@ export function resolveDuel(input: DuelInput): DuelResult {
     ),
     defender: side(
       defenseTroops(d.troops, defenderLosses, chosenPaths(a)),
-      defenseLines(d, parts, [line("reinforcements", nearby), ...helperLines]),
+      defenseLines(d, parts, [line("reinforcements", nearby), ...helped]),
       defenderPercent,
       heroSide(d, "defense"),
     ),

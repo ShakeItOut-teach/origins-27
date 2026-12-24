@@ -346,6 +346,35 @@ describe("défendre un allié", () => {
     expect(home.troops.hunter).toBe(30 - (helped.summary?.helpersLost ?? 0));
     expect(home.reports[0]?.kind).toBe("escort");
   });
+
+  it("les renforts tués d'un allié humain apprennent aussi au héros de l'attaquant (ADR 0173)", () => {
+    const attack = "00000000-0000-4000-8000-000000000003";
+    const learned = (home: number, away: number): number => {
+      const { a, d } = pair(60, home);
+      const owned = { "heros-limule": { level: 1, stars: 0, experience: 0 } };
+      const led = { ...a, heroes: { ...a.heroes, owned, offense: "heros-limule" as const } };
+      const sent = send(led, d, 60);
+      const raid = sent.ok ? firstSortie(sent.state, "raid") : null;
+      if (!sent.ok || raid === null) throw new Error("envoi attendu");
+      const spot = oceanRivals(d).find((rival) => rival.id !== `o:${String(a.slot)}`);
+      const h0 = human(9, Number(spot?.id.slice(2)), 30, banner(1), 0, NOW - 2 * 3_600_000);
+      const went = applyOrder(
+        withCrowd(h0, { cards: [humanCard(d), humanCard(a)] }),
+        { type: "reinforceAlly", attack, slot: d.slot, party: partyOf({ hunter: away }) },
+        h0.now,
+        { attack: { id: attack, slot: d.slot, resolveAt: raid.resolveAt } },
+      );
+      if (away > 0 && !went.ok) throw new Error("renforts attendus");
+      const helpers = went.ok ? [went.state] : [];
+      const fought = resolveDuel({ attack, attacker: sent.state, defender: d, helpers });
+      const kept = deserializeState(serializeState(fought.attacker.state));
+      const back = advance(kept, firstSortie(kept, "raid")?.returnsAt ?? 0);
+      return back.state.heroes.owned["heros-limule"]?.experience ?? 0;
+    };
+    const alone = learned(40, 0);
+    expect(alone).toBeGreaterThan(0);
+    expect(Math.abs(learned(10, 30) - alone) / alone).toBeLessThan(0.1);
+  });
 });
 
 /**

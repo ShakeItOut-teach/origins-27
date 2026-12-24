@@ -312,6 +312,14 @@ describe("le héros et la Paroi dans la sauvegarde (B-20)", () => {
     }
     const negative = lines.map((line) => (line.key === "wall" ? { ...line, level: -1 } : line));
     expect(() => readBattle(withSide({ lines: negative }))).toThrow(TypeError);
+    for (const lost of [-1, 1.5, "3"]) {
+      const lines = [{ key: "reinforcements", value: 9, percent: 0, lost }];
+      expect(() => readBattle(withSide({ lines }))).toThrow(TypeError);
+    }
+    const elsewhere = [{ key: "wall", value: 9, percent: 0, lost: 3 }];
+    expect(() => readBattle(withSide({ lines: elsewhere }))).toThrow(TypeError);
+    const helped = [{ key: "reinforcements", value: 9, percent: 0, lost: 3 }];
+    expect(readBattle(withSide({ lines: helped })).defender.lines).toEqual(helped);
   });
 
   it("la partie entière garde le rapport, héros et Paroi compris", () => {
