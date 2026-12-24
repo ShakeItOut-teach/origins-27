@@ -49,6 +49,17 @@ export function birthCount(state: PlayerState, troop: TroopId, asked: Asked): nu
   return withinRange(asked.count, { min: 1, max: birthLimit(state, troop) });
 }
 
+export function askedBefore(
+  state: PlayerState,
+  troop: TroopId,
+  now: Asked,
+  kept: Asked | null,
+  count: number,
+): Asked {
+  if (now.by !== "slid") return now;
+  return kept !== null && birthCount(state, troop, kept) === count ? kept : { count, by: "slid" };
+}
+
 export function sendAsked(
   state: PlayerState,
   troop: TroopId,

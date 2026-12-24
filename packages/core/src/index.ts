@@ -235,7 +235,7 @@ export { HARVESTS_KEPT, REPORTS_KEPT, SPIES_KEPT } from "./reports";
 export { drillBonus, drillMaxLevel, drillOffer, drillPercent } from "./drills";
 export type { DrillOffer } from "./drills";
 export { crisisFamily, crisisKind, crisisOf, crisisPercent, crisisRate } from "./crisis";
-export { birthUpkeep, isFull, netRate, nextEnergyIn } from "./reserves";
+export { birthUpkeep, energyIn, isFull, netRate, nextEnergyIn } from "./reserves";
 export type { BirthUpkeep } from "./reserves";
 export type { Crisis, CrisisPhase } from "./crisis";
 export { speciesOf, type Species } from "./species";
@@ -332,7 +332,6 @@ export { attacksToday, duelsAt } from "./duels";
 export {
   escortTrip,
   humanTarget,
-  intelOf,
   lootable,
   releaseEscort,
   resolveDuel,
@@ -347,6 +346,7 @@ export type {
   PendingAttack,
   VersusContext,
 } from "./versus";
+export { intelOf } from "./versus-spy";
 export * from "./sortie-api";
 export { parseBattle } from "./save-battle";
 export {

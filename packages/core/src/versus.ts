@@ -28,12 +28,11 @@ import { trackReports } from "./reports";
 import { protectedUntil } from "./protection";
 import { defenseParts, loadLoot, oceanRivals, raidForce, raidWins, reinforcements } from "./rivals";
 import type { Loot, Rival } from "./rivals";
-import { humanSpied, receptorLevel, spiedLevel, spiesAt, spyPower, spyReveal } from "./spy";
 import { applyHundredths, armyHundredths, capacity, travelMs } from "./stats";
 import { awaitedRaid, foughtRaid } from "./duel-raid";
 import { ledBy } from "./sortie-hero";
 import { MICRO } from "./types";
-import type { Battle, GameEvent, HumanIntel, OrderErrorCode, PlayerState, Step } from "./types";
+import type { Battle, GameEvent, OrderErrorCode, PlayerState, Step } from "./types";
 
 const HOUR_MS = 3_600_000;
 const RULES = BALANCE.rivals.versus;
@@ -66,7 +65,7 @@ export interface HumanTarget {
   readonly shield: number;
 }
 
-type Outcome = Step | { readonly error: OrderErrorCode };
+export type Outcome = Step | { readonly error: OrderErrorCode };
 
 /** La place d'un organisme de l'océan d'après son identifiant ; `null` pour un voisin de la goutte. */
 export function slotOf(rivalId: string): number | null {
@@ -75,7 +74,7 @@ export function slotOf(rivalId: string): number | null {
 }
 
 /** Une partie amenée à l'instant `at` (jamais en arrière). */
-function at(state: PlayerState, when: number): Step {
+export function at(state: PlayerState, when: number): Step {
   return when > state.now ? advance(state, when) : { state, events: [] };
 }
 
@@ -126,68 +125,6 @@ export function lootable(state: PlayerState, when: number): Loot {
     sugar: Math.min(state.resources.sugar, room("sugar")),
     bricks: Math.min(state.resources.bricks, room("bricks")),
     proteins: Math.min(Math.floor((state.resources.proteins * share) / 100), room("proteins")),
-  };
-}
-
-/** La défense complète d'un humain : ses cellules, sa Paroi, ses bonus, ses voisins alliés. */
-function fullDefense(state: PlayerState, when: number): number {
-  return defenseParts(state).total + reinforcements(state, when);
-}
-
-/** Le rapport d'espionnage d'un humain, au niveau des Récepteurs de l'espion. */
-export function intelOf(target: PlayerState, level: number, when: number): HumanIntel {
-  const reveal = spyReveal(level);
-  const res = target.resources;
-  const loot = lootable(target, when);
-  const cells = partySize(target.troops);
-  const margin = reveal.troopsMargin;
-  return {
-    at: when,
-    level,
-    total: reveal.total ? res.sugar + res.bricks + res.proteins : 0,
-    sugar: reveal.available ? loot.sugar : 0,
-    bricks: reveal.available ? loot.bricks : 0,
-    proteins: reveal.available ? loot.proteins : 0,
-    defense: reveal.power ? fullDefense(target, when) : 0,
-    troopsLow: margin === null ? 0 : Math.floor((cells * (100 - margin)) / 100),
-    troopsHigh: margin === null ? 0 : Math.ceil((cells * (100 + margin)) / 100),
-    troops: reveal.everything ? partyOf(target.troops) : null,
-    shieldUntil: reveal.everything ? protectedUntil(target, when) : 0,
-  };
-}
-
-/**
- * Espionner un humain. Son niveau d'espion (Récepteurs et Œil) plus haut : la sonde est perdue. Sinon le
- * rapport est une photo de sa partie. Sur l'appareil, sans sa partie, on ne peut que prévoir
- * que la sonde part : le serveur rend le vrai rapport.
- */
-export function spyHuman(state: PlayerState, rival: Rival, opponent?: PlayerState | null): Outcome {
-  if (receptorLevel(state) <= 0) return { error: "notBuilt" };
-  const target = humanTarget(state, rival, opponent);
-  if (target === null) return { error: opponent === null ? "human" : "unknownRival" };
-  if (target.tier < RULES.tier) return { error: "newcomer" };
-  const level = spyPower(state);
-  if (spiedLevel(state, rival.id) >= level) return { error: "alreadySpied" };
-  const probes = spiesAt(state, state.now);
-  if (probes.spies <= 0) return { error: "noSpies" };
-  const spent: PlayerState = { ...state, spies: probes.spies - 1, spiesAt: probes.spiesAt };
-  // Ses Récepteurs, et son Œil s'il en a un, plus hauts que les siens : la sonde est perdue.
-  if (opponent && spyPower(opponent) > level) {
-    return { state: spent, events: [{ type: "rivalSpyFailed", at: state.now, rival: rival.id }] };
-  }
-  const view = opponent ? at(opponent, state.now).state : null;
-  const intel = view === null ? null : intelOf(view, level, state.now);
-  return {
-    state: {
-      ...spent,
-      spiedUntil: {
-        ...state.spiedUntil,
-        [rival.id]: state.now + BALANCE.rivals.spy.hours * HOUR_MS,
-      },
-      spyLevels: { ...state.spyLevels, [rival.id]: level },
-      intel: intel === null ? state.intel : { ...state.intel, [rival.id]: intel },
-    },
-    events: [humanSpied(state.now, rival.id, level, intel)],
   };
 }
 

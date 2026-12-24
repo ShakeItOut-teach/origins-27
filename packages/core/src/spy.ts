@@ -58,6 +58,11 @@ export function spiesAt(state: PlayerState, now: number): Spies {
   return { spies: state.spies + gained, spiesAt: state.spiesAt + gained * regenMs };
 }
 
+export function nextSpyAt(state: PlayerState): number | null {
+  const { spies, spiesAt: since } = spiesAt(state, state.now);
+  return spies >= spyCapacity(state) ? null : since + RULES.regenHours * HOUR_MS;
+}
+
 /**
  * Les Récepteurs d'un organisme simulé : ils montent avec la saison et son tempérament, et
  * s'arrêtent au dernier jour.
@@ -126,7 +131,7 @@ export function rivalSeen(state: PlayerState, rival: Rival, level: number): SpyS
  * Ce que voit la sonde chez un humain (ADR 0146) : la photo de sa partie, réduite à ce que le
  * niveau révèle. Sans sa partie (une prévision sur l'appareil), le niveau seul.
  */
-function humanSeen(level: number, intel: HumanIntel | null): SpySeen {
+export function humanSeen(level: number, intel: HumanIntel | null): SpySeen {
   if (intel === null) return { level };
   const reveal = spyReveal(level);
   const { sugar, bricks, proteins } = intel;

@@ -27,6 +27,12 @@ describe("les gestes sur l'écran du gardien", () => {
     expect(gestureLabel("toString")).toBeNull();
   });
 
+  it("nomme encore les gestes de la carte d'avant, comptés par les sites restés ouverts", () => {
+    for (const gesture of ["cutMenu", "cutMenuTable", "cutMenuCut", "cutMenuMove", "cutPickCell"]) {
+      expect(gestureLabel(gesture)).toBe(`gesture.${gesture}`);
+    }
+  });
+
   it("additionne les jours et les paliers, puis range du plus ouvert au moins ouvert", () => {
     const stats = readGestures([
       { jour: "2026-12-03", palier: 4, geste: "tabMap", nombre: 3 },

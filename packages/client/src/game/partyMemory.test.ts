@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   PARTY_MEMORY_KEY,
   afterSend,
-  keptFor,
   preyTarget,
   readPartyMemory,
   savePartyMemory,
@@ -80,14 +79,5 @@ describe("la dernière troupe retenue (QV-07)", () => {
       },
     };
     expect(savePartyMemory(full, "prey", party({ hunter: 1 }))).toBe(false);
-  });
-
-  it("propose le dernier groupe, dans la limite des cellules présentes", () => {
-    const troops = party({ hunter: 5, armored: 2 });
-    expect(keptFor(troops, party({ hunter: 3 }))).toEqual(party({ hunter: 2, armored: 2 }));
-    expect(keptFor(troops, party({ hunter: 9 }))).toEqual(party({ armored: 2 }));
-    expect(keptFor(troops, null)).toBeNull();
-    // Plus aucune de ses cellules : tout le monde part, comme d'habitude.
-    expect(keptFor(party({ armored: 2 }), party({ hunter: 3 }))).toBeNull();
   });
 });

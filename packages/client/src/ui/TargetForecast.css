@@ -1,77 +1,137 @@
-/*
- * La fiche d'une cible depuis la carte (ADR 0143) : la prévision du combat, ses deux barres et
- * la façon d'y arriver. Le haut de la fiche, sa gravure et qui elle est : ui/TargetHead.css.
- */
-/* À même la fiche, sans panneau (G-49) : des icônes, des barres et des chiffres. */
 .forecast {
   position: relative;
   display: grid;
-  gap: var(--space-2);
-  margin: var(--space-3) 0;
+  gap: var(--space-1);
 }
 
 .forecast p {
   margin: 0;
 }
 
+.forecast-line,
+.forecast-scale,
 .forecast-verdict,
-.forecast-need {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-/* Les chiffres en Plex Mono 500 (G-41) : le verdict en grand, ce qui manque plus petit. */
-.forecast-verdict {
-  font: 500 var(--font-size-5) var(--font-number);
-}
-
-.forecast-need {
-  color: var(--text-soft);
-  font: 500 var(--font-size-3) var(--font-number);
-}
-
-.forecast.is-win .forecast-verdict {
-  color: var(--green);
-}
-
-.forecast.is-lose .forecast-verdict {
-  color: var(--coral);
-}
-
+.forecast-bubble,
 .forecast-duel {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  font-size: var(--font-size-2);
-}
-
-.forecast-duel b {
-  font: 500 var(--font-size-2) var(--font-number);
-  text-align: right;
-}
-
-.forecast-bar {
-  height: 8px;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  transform-origin: 0 50%;
-  transition: transform var(--dur-level) var(--ease-precise);
-}
-
-.forecast-bar.is-guard {
-  background: var(--text-soft);
-}
-
-.forecast-actions {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+}
+
+.forecast-line,
+.forecast-scale {
+  gap: var(--space-3);
+}
+
+.forecast-scale {
+  height: 20px;
+}
+
+.forecast-verdict {
+  flex: 1;
   gap: var(--space-2);
+  height: 32px;
+  color: var(--verdict, var(--text-soft));
+  font: 500 var(--font-size-6) var(--font-number);
+}
+
+.forecast-verdict span {
+  color: var(--text-soft);
+  font: 400 var(--font-size-3) var(--font-text);
+}
+
+.forecast-bubble,
+.forecast-duel {
+  gap: var(--space-1);
+  font: 500 var(--font-size-3) var(--font-number);
+  white-space: nowrap;
+}
+
+.forecast-bubble,
+.forecast-guard {
+  color: var(--text-soft);
+}
+
+.forecast-duel .line-icon + b:not(:last-child) {
+  margin-right: var(--space-2);
+}
+
+.forecast.is-win {
+  --verdict: var(--green);
+}
+
+.forecast.is-lose {
+  --verdict: var(--coral);
+}
+
+.forecast.is-maybe {
+  --verdict: var(--gold);
+}
+
+.forecast-gauge {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--empty);
+}
+
+.forecast-fill {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.forecast-fill::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--verdict, var(--text-soft));
+  content: "";
+  transform: translateX(calc((var(--fill) - 1) * 100%));
+  transition: transform var(--dur-press) var(--ease-precise);
+}
+
+.forecast-mark,
+.forecast-span {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: calc(var(--low) * 100%);
+  border-radius: 2px;
+}
+
+.forecast-mark {
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--white);
+  box-shadow: 0 0 0 2px var(--panel);
+}
+
+.forecast-span {
+  width: calc((var(--high) - var(--low)) * 100%);
+  border-inline: 3px solid var(--white);
+  background: var(--guard-hatch);
+}
+
+@container send (max-width: 360px) {
+  .forecast-verdict {
+    gap: var(--space-1);
+    font-size: var(--font-size-5);
+  }
+
+  .forecast-line {
+    gap: var(--space-2);
+  }
+
+  .forecast-bubble,
+  .forecast-duel {
+    font-size: var(--font-size-2);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .forecast-bar {
+  .forecast-fill::before {
     transition: none;
   }
 }

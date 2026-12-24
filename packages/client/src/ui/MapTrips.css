@@ -1,0 +1,48 @@
+.map-trip-line,
+.map-trip-group,
+.map-trip-time {
+  position: absolute;
+  top: calc(var(--cell) * var(--y));
+  left: calc(var(--cell) * var(--x));
+  pointer-events: none;
+}
+
+.map-trip-line {
+  z-index: var(--layer-cut-trip);
+  width: calc(var(--cell) * var(--long));
+  height: 0;
+  border-top: 3px dotted var(--coral);
+  transform: rotate(var(--turn));
+  transform-origin: 0 50%;
+}
+
+.map-trip.is-back .map-trip-line {
+  border-top-color: var(--gold);
+}
+
+.map-trip-group {
+  --way: calc(var(--cell) * var(--long));
+  --clear: min(64px, var(--way) / 2);
+  --along: calc(var(--clear) + var(--reach) * max(0px, var(--way) - var(--clear) - 36px));
+
+  z-index: var(--layer-cut-trip);
+  display: flex;
+  transform: translate(
+    calc(-50% + var(--dx) * var(--along)),
+    calc(-50% + var(--dy) * var(--along))
+  );
+}
+
+.map-trip-time {
+  z-index: var(--layer-cut-trip-tag);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--cut-pill);
+  color: var(--text);
+  font: 500 var(--font-size-1) / 1 var(--font-number);
+  white-space: nowrap;
+  transform: translate(-50%, calc(-50% + 28px));
+}

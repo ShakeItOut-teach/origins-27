@@ -92,7 +92,8 @@ n'est ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un compo
   « Comme la dernière fois. ».
 - **Mesure :** geste `troopKept` (envoi parti avec la troupe proposée, sans retouche).
 - **Fait :** livré le 08/12/2026. La troupe est gardée sur l'appareil seulement
-  (`o27.troupe-retenue.v1`) : c'est une commodité, pas une règle du jeu.
+  (`o27.troupe-retenue.v1`) : c'est une commodité, pas une règle du jeu. La phrase n'est plus écrite
+  depuis l'ADR 0174 : les curseurs montrent le groupe reproposé.
 
 ### QV-08 — « Refaire » depuis le rapport (The Ants, A2104)
 

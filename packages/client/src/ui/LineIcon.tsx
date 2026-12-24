@@ -107,10 +107,9 @@ const PATHS = {
   clash: ["M2.5 12H10M6.5 8.5L10 12l-3.5 3.5", "M21.5 12H14M17.5 8.5L14 12l3.5 3.5"],
   homeward: [ring(16.5, 12, 4.5), "M2.5 12H10M6.5 8.5L10 12l-3.5 3.5"],
   power: ["M12 3l2.6 5.8 6.4.6-4.8 4.3 1.4 6.3L12 16.8 6.4 20l1.4-6.3L3 9.4l6.4-.6z"],
-  // La carte (ADR 0143) : revenir à soi, remonter, le trajet, la garde, ajouter.
+  // La carte (ADR 0143) : revenir à soi, remonter, le trajet, la garde.
   rise: ["M5 4h14M12 20V8M7 13l5-5 5 5"],
   route: ["M5 19L19 5M13 5h6v6M5 13v6h6"],
-  add: ["M12 5v14M5 12h14"],
   // Le zoom de la carte : la loupe, plus ou moins.
   zoomIn: [ring(10.5, 10.5, 6.5), "M15.5 15.5L20.5 20.5M8 10.5h5M10.5 8v5"],
   zoomOut: [ring(10.5, 10.5, 6.5), "M15.5 15.5L20.5 20.5M8 10.5h5"],
@@ -122,7 +121,6 @@ const PATHS = {
   maybe: ["M4 12h16M7.5 8.5L4 12l3.5 3.5M16.5 8.5L20 12l-3.5 3.5"],
   fit: ["M4 8.5V4h4.5M15.5 4H20v4.5M20 15.5V20h-4.5M8.5 20H4v-4.5", "M9 12h6"],
   rest: ["M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"],
-  relocate: [ring(8, 15, 4), "M11 12l8-8M14 4h5v5"],
   rival: [ring(8, 12, 4.5), ring(16, 12, 4.5), "M12 6v12"],
   deposit: ["M12 3.5l6.5 7L12 20.5 5.5 10.5z", "M5.5 10.5h13"],
   march: ["M4 20l2-2M8.5 15.5l2-2M13 11l2-2M17.5 6.5L20 4M15.5 4H20v4.5"],

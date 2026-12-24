@@ -3,23 +3,22 @@
  * ce qui se ferme, ce qui s'efface. Le composant `ui/InfoRail.tsx` ne fait que suivre ces décisions.
  */
 
-/** Un rectangle à l'écran, en pixels. */
-export interface Box {
+import { overlaps } from "./mapBoxes";
+import type { Box } from "./mapBoxes";
+
+export interface ScreenRect {
   readonly top: number;
   readonly left: number;
   readonly width: number;
   readonly height: number;
 }
 
-/** Deux rectangles se chevauchent-ils ? Se toucher par un bord ne compte pas. */
-export function overlaps(a: Box, b: Box): boolean {
-  return (
-    a.left < b.left + b.width &&
-    b.left < a.left + a.width &&
-    a.top < b.top + b.height &&
-    b.top < a.top + a.height
-  );
-}
+const boxOf = ({ top, left, width, height }: ScreenRect): Box => ({
+  x: left + width / 2,
+  y: top + height / 2,
+  width,
+  height,
+});
 
 /**
  * Le contenu ouvert cache-t-il l'élément que montre un tuto ? Oui s'il le recouvre, sauf quand
@@ -27,12 +26,15 @@ export function overlaps(a: Box, b: Box): boolean {
  * « Alertes »), qui reste alors à l'écran. On le lit dans la page, et non à sa place : une
  * rubrique sous le contenu, son milieu dedans, est bien cachée (ADR 0092).
  */
-export function hidesTarget(pop: Box, target: Box & { readonly inRail: boolean }): boolean {
-  return overlaps(pop, target) && !target.inRail;
+export function hidesTarget(
+  pop: ScreenRect,
+  target: ScreenRect & { readonly inRail: boolean },
+): boolean {
+  return hidesReading(pop, target) && !target.inRail;
 }
 
-export function hidesReading(pop: Box, reading: Box | null): boolean {
-  return reading !== null && overlaps(pop, reading);
+export function hidesReading(pop: ScreenRect, reading: ScreenRect | null): boolean {
+  return reading !== null && overlaps(boxOf(pop), boxOf(reading));
 }
 
 /** Ce que les repères savent de l'un d'eux pour décider : son nom, et sa marque de réveil. */

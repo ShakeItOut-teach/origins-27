@@ -1,17 +1,10 @@
-/**
- * Les mots de la coupe (ADR 0143) : un facteur (« ×1,4 »), la ligne d'une cible sous sa gravure,
- * le minuteur d'une sortie, le verdict d'une prévision. À l'écran, une icône et un chiffre ; la
- * phrase n'est dite qu'à voix haute. Les textes viennent de `@o27/data`.
- */
-import { TROOP_IDS } from "@o27/data";
-import type { TextKey, TroopId } from "@o27/data";
+import type { TextKey } from "@o27/data";
 import type { CutIcon } from "./cutIcons";
 import type { CutTarget } from "./cutTargets";
 import type { CutTrip, MarchPhase } from "./cutTrips";
 import type { Guard, Shortfall, Verdict } from "./targetForecast";
 import { signed } from "./facts";
 import { fillText, formatCount, formatDuration, pluralForm, translate } from "./text";
-import { tutorialText } from "./tutorial";
 import type { Lang } from "./text";
 
 /** Un pourcentage écrit en facteur, dans la langue du joueur : 140 → « 1,4 ». */
@@ -89,18 +82,6 @@ export function marchStatus(lang: Lang, phase: MarchPhase, leftMs: number): stri
   return statusTime(lang, MARCH_STATUS[phase], leftMs);
 }
 
-/** Les cellules vues en espionnant : « 12 Phagocyte · 3 Macrophage », les sortes absentes tues. */
-export function troopList(lang: Lang, troops: Readonly<Record<TroopId, number>>): string {
-  return TROOP_IDS.filter((id) => troops[id] > 0)
-    .map((id) =>
-      fillText(translate(lang, "cut.troopCount"), {
-        n: formatCount(troops[id], lang),
-        t: translate(lang, `troop.${id}.name`),
-      }),
-    )
-    .join(translate(lang, "cut.listSep"));
-}
-
 /** Ce que dit la cible à voix haute : son nom, puis qui elle est. */
 export function targetVoice(name: string, target: CutTarget, lang: Lang): string {
   return fillText(translate(lang, "cut.target"), {
@@ -159,15 +140,10 @@ export function bubbleVoice(gain: string, verdict: Verdict, lang: Lang): string 
   });
 }
 
-/**
- * Ce qui manque : « Il vous manque 6 d'attaque, soit 2 cellules « Chasseuse » de plus. », ou
- * toutes les cellules filles ne suffisent pas. La phrase suit le nombre (G-35).
- */
-export function missingText(missing: Shortfall, lang: Lang): string {
-  if (missing.add === null) {
-    // Le nom de l'organite suit les mots choisis par le joueur (G-34, `{o:…}`).
-    return tutorialText(translate(lang, "cut.fore.short"), (key) => translate(lang, key));
-  }
+export function missingText(
+  missing: { readonly need: number; readonly add: NonNullable<Shortfall["add"]> },
+  lang: Lang,
+): string {
   return fillText(translate(lang, `cut.fore.missing.${pluralForm(missing.add.count, lang)}`), {
     n: formatCount(missing.need, lang),
     k: String(missing.add.count),
@@ -176,12 +152,12 @@ export function missingText(missing: Shortfall, lang: Lang): string {
 }
 
 /** La garde dans la barre : exacte (ou celle d'un rapport d'espion), ou sa fourchette « 120–160 ». */
-export function guardText(guard: Guard, lang: Lang): string {
+export function guardText(guard: Guard, lang: Lang, write = formatCount): string {
   if (guard.known === "range") {
     return fillText(translate(lang, "label.guardSpan"), {
-      a: formatCount(guard.low, lang),
-      b: formatCount(guard.high, lang),
+      a: write(guard.low, lang),
+      b: write(guard.high, lang),
     });
   }
-  return guard.known === "exact" || guard.known === "report" ? formatCount(guard.value, lang) : "";
+  return guard.known === "exact" || guard.known === "report" ? write(guard.value, lang) : "";
 }

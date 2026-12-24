@@ -596,48 +596,6 @@ p {
   flex: none;
 }
 
-.party {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.party-row {
-  display: grid;
-  grid-template-columns: auto 1fr auto auto auto;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.party-count {
-  min-width: 2ch;
-  text-align: center;
-  font-family: var(--font-number);
-  font-size: 18px;
-}
-
-.step {
-  width: var(--touch);
-  height: var(--touch);
-  border: var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  color: var(--ink);
-  font-family: var(--font-number);
-  font-size: 22px;
-  cursor: pointer;
-}
-
-.step:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.weakness {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
 /* Sous un prix qu'on ne peut pas encore payer : ce qui manque, et comment l'avoir. */
 .missing-hint {
   display: flex;

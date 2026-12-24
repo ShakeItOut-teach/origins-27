@@ -12,7 +12,7 @@ import "./Facts.css";
 export function LineFact(props: {
   readonly fact: Fact;
   readonly className?: string;
-  readonly testId?: string;
+  readonly testId?: string | undefined;
 }) {
   const { fact } = props;
   return (

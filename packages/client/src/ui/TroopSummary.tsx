@@ -1,8 +1,8 @@
-import { MICRO, troopForce } from "@o27/core";
+import { troopForce } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { showsDefense } from "../game/centrosomeView";
 import type { Hunger } from "../game/centrosomeView";
-import { fillText, formatCount, formatShort, translate } from "../game/text";
+import { fillText, formatCount, formatShortCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { useLegend } from "../game/useLegend";
 import { LegendButton } from "./IconLegend";
@@ -20,7 +20,7 @@ export function TroopSummary({ state, lang, legend, hunger }: Props) {
   const force = troopForce(state);
   const say = (key: Parameters<typeof translate>[1], n: string): string =>
     fillText(translate(lang, key), { n });
-  const brief = (n: number): string => formatShort(n * MICRO, lang);
+  const brief = (n: number): string => formatShortCount(n, lang);
   return (
     <>
       <LegendButton

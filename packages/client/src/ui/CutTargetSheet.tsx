@@ -9,7 +9,7 @@ import type { Lang } from "../game/text";
 import { DepositSheet } from "./DepositSheet";
 import { PlaceSheet } from "./PlaceSheet";
 import { PreySheet } from "./PreySheet";
-import { RivalSheet } from "./RivalsView";
+import { RivalSheet } from "./RivalSheet";
 
 interface Props {
   readonly state: PlayerState;
@@ -19,10 +19,6 @@ interface Props {
   readonly onOrder: (order: Order) => boolean;
 }
 
-/**
- * La fiche d'une cible de la coupe, selon sa sorte. Une sortie acceptée vers un lieu ou une proie
- * ferme la fiche : on voit alors le groupe partir sur la coupe.
- */
 export function CutTargetSheet({ state, lang, target, onClose, onOrder }: Props) {
   const leave = (order: Order): boolean => {
     const sent = onOrder(order);
@@ -89,7 +85,6 @@ function PredatorSheet(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly predator: Predator;
-  /** Le temps de repos qui reste : la cible de la coupe le sait déjà, la fiche ne le recalcule pas. */
   readonly restingMs: number;
   readonly onClose: () => void;
   readonly onOrder: (order: Order) => boolean;
@@ -104,6 +99,8 @@ function PredatorSheet(props: {
       target={predator}
       offer={predatorOffer(state, predator, state.now)}
       title={fillText(t("cut.predatorTitle"), { n: t(keys.name), l: String(predator.level + 1) })}
+      name={t(keys.name)}
+      level={predator.level + 1}
       note={fillText(t("cut.predatorNote"), {
         t: t(keys.text),
         w: placeLine(lang, predator, predator.zone),

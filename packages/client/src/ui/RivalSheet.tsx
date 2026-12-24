@@ -1,0 +1,305 @@
+import { attackEndsShield, attacksToday, isAlly, raidOffer, sortieAt } from "@o27/core";
+import type { PlayerState, Rival, Sortie } from "@o27/core";
+import { BALANCE } from "@o27/data";
+import type { Order, TextKey, TroopId } from "@o27/data";
+import { useState } from "react";
+import { bannerTag } from "../game/banner";
+import { raidBlocked } from "../game/blocked";
+import { placeLine } from "../game/coords";
+import { guardText } from "../game/cutText";
+import { sendLegend } from "../game/forecastLegend";
+import { noteGesture } from "../game/gestures";
+import { keepKeyboard } from "../game/keyboardRoom";
+import { weakenedKey } from "../game/rivalGuard";
+import {
+  countsDouble,
+  raidSituation,
+  relationOf,
+  rivalSigns,
+  spyFoiled,
+  spyTellsGuard,
+  spyingOn,
+  targetOf,
+  unseenKey,
+} from "../game/rivalView";
+import type { Spying } from "../game/rivalView";
+import { rivalFacts } from "../game/rivalReport";
+import { noProbeText, notEnoughText } from "../game/sendText";
+import { counterOf, rivalFight } from "../game/targetForecast";
+import type { Fight } from "../game/targetForecast";
+import { fillText, translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { isVisible } from "../game/unlock";
+import { useParty } from "../game/useParty";
+import type { PartyPick } from "../game/useParty";
+import { useReveal } from "../game/useReveal";
+import { LineIcon } from "./LineIcon";
+import { MarchNow } from "./MarchNow";
+import { PartyLeader, PartyRows, PartyShortcuts } from "./PartyPicker";
+import { RelationMark } from "./RelationMark";
+import { RivalReport } from "./RivalReport";
+import { SendDock } from "./SendDock";
+import { SendFact, TripFacts } from "./SendFact";
+import { SendSheet } from "./SendSheet";
+import { Weakness } from "./Weakness";
+
+interface Props {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly rival: Rival;
+  readonly onClose: () => void;
+  readonly onOrder: (order: Order) => boolean;
+}
+
+export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
+  const offer = raidOffer(state, rival, state.now);
+  const fight = rivalFight(state, rival);
+  const mine = sortieAt(state, "raid", rival.id);
+  const spying = spyingOn(state, rival);
+  const blocked = raidBlocked(state, raidSituation(state, rival, offer.energy, lang), lang);
+  const choosing = mine === null && blocked === null;
+  const pick = useParty(state, { memory: "rival", ...(choosing && { fight }) });
+  const [tried, setTried] = useState(false);
+  const failed = tried && spyFoiled(state, rival.id);
+  const unseen = unseenKey(rival, spying, fight.guard);
+  const why =
+    unseen === null
+      ? notEnoughText(fight.guard, lang, !failed && spyTellsGuard(state, rival, spying))
+      : translate(lang, unseen);
+  const report = rivalFacts(state, lang, rival, offer);
+  const known = { state, lang, rival };
+  return (
+    <SendSheet
+      lang={lang}
+      testId="rival-sheet"
+      gesture="legendForecast"
+      title={<RivalTitle {...known} />}
+      facts={
+        <>
+          {!choosing && !rival.human && (
+            <SendFact
+              lang={lang}
+              icon="defense"
+              name="label.guard"
+              value={guardText(fight.guard, lang)}
+            />
+          )}
+          {mine === null && (
+            <TripFacts {...{ state, lang }} durationMs={offer.durationMs} energy={offer.energy} />
+          )}
+          {spying.more && <ProbesLeft {...{ lang, spying }} />}
+          <RivalTag {...known} />
+        </>
+      }
+      entries={() =>
+        sendLegend(
+          lang,
+          state.tier,
+          mine === null ? ["time", "energy"] : [],
+          rivalSigns(rival, spying, fight.guard, choosing, pick.count),
+          report,
+        )
+      }
+      quick={choosing && <PartyShortcuts {...{ lang, pick, why }} just />}
+      dock={
+        <RivalDock
+          {...{ ...known, mine, fight, pick, spying, blocked, why, onOrder, onClose }}
+          onSpy={() => {
+            setTried(onOrder({ type: "spyRival", rival: rival.id }));
+          }}
+        />
+      }
+      above={[failed, spying.level, spying.probes > 0, state.intel[rival.id]?.at].join()}
+      onClose={onClose}
+    >
+      <RivalWarnings
+        {...{ state, lang, choosing, failed }}
+        weakened={offer.weakened && !spying.ally}
+      />
+      <RivalReport facts={report} level={spying.level}>
+        {countsDouble(rival, spying.level) && <Weakness kind={rival.kind} lang={lang} />}
+      </RivalReport>
+      {choosing && (
+        <div>
+          <PartyLeader {...{ state, lang }} />
+          <PartyRows {...{ state, lang, pick }} counter={counterFor(fight, rival, spying)} />
+        </div>
+      )}
+      <RivalNotes {...{ ...known, spying, choosing }} />
+    </SendSheet>
+  );
+}
+
+const counterFor = (fight: Fight, rival: Rival, spying: Spying) =>
+  countsDouble(rival, spying.level)
+    ? (id: TroopId): number | null => counterOf(fight, id)
+    : undefined;
+
+function RivalDock(
+  props: Props & {
+    readonly mine: Sortie | null;
+    readonly fight: Fight;
+    readonly pick: PartyPick;
+    readonly spying: Spying;
+    readonly blocked: string | null;
+    readonly why: string;
+    readonly onSpy: () => void;
+  },
+) {
+  const { state, lang, rival, mine, fight, pick, spying, blocked, why, onOrder } = props;
+  const button = spying.more ? <SpyButton {...{ lang, spying }} onSpy={props.onSpy} /> : null;
+  const note = spying.more && spying.probes === 0 ? noProbeText(state, lang) : undefined;
+  if (mine !== null)
+    return (
+      <>
+        <MarchNow {...{ state, lang, onOrder }} sortie={mine} name="rival" />
+        {note !== undefined && <p className="send-note">{note}</p>}
+        {button !== null && <div className="send-actions">{button}</div>}
+      </>
+    );
+  return (
+    <SendDock
+      {...{ state, lang, pick, fight, why, note }}
+      blocked={blocked === null ? null : { text: blocked, testId: "rival-status" }}
+      spy={{ first: spying.probes > 0 && fight.guard.known === "range", button }}
+      label={translate(lang, "action.raid")}
+      testId="rival-raid"
+      onSend={() => {
+        const order = { type: "sendRaid", rival: rival.id, party: pick.party } as const;
+        if (pick.sent(onOrder(order))) props.onClose();
+      }}
+    />
+  );
+}
+
+type Known = Pick<Props, "state" | "lang" | "rival">;
+
+function RivalTitle({ state, lang, rival }: Known) {
+  return (
+    <>
+      {state.alliance !== null && rival.banner !== null && (
+        <small className="banner-tag">{bannerTag(lang, rival.banner)} </small>
+      )}
+      <RelationMark relation={relationOf(state, rival.id)} lang={lang} />
+      {rival.name}
+    </>
+  );
+}
+
+function RivalTag({ state, lang, rival }: Known) {
+  return (
+    <>
+      {isAlly(state, rival) && (
+        <span className="badge" data-testid="rival-ally">
+          {translate(lang, "label.ally")}
+        </span>
+      )}
+      {rival.human && (
+        <span className="human-tag" data-testid="rival-human">
+          {translate(lang, "label.human")}
+        </span>
+      )}
+    </>
+  );
+}
+
+function RivalWarnings(props: {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly choosing: boolean;
+  readonly failed: boolean;
+  readonly weakened: boolean;
+}) {
+  const { state, lang } = props;
+  const said = useReveal<HTMLParagraphElement>(props.failed);
+  const told: readonly (readonly [string, TextKey, boolean])[] = [
+    ["rival-weakened", weakenedKey(state), props.weakened],
+    ["shield-drop", "label.shieldDrop", props.choosing && attackEndsShield(state, state.now)],
+  ];
+  return (
+    <>
+      {props.failed && (
+        <p className="send-note is-warning" ref={said} data-testid="rival-spy-failed">
+          {translate(lang, "spy.failed")}
+        </p>
+      )}
+      {told
+        .filter(([, , shown]) => shown)
+        .map(([id, key]) => (
+          <p key={id} className="send-note is-warning" data-testid={id}>
+            {translate(lang, key)}
+          </p>
+        ))}
+    </>
+  );
+}
+
+const probesText = (lang: Lang, spying: Spying, key: TextKey): string =>
+  fillText(translate(lang, key), { n: String(spying.probes), max: String(spying.most) });
+
+function ProbesLeft({ lang, spying }: { readonly lang: Lang; readonly spying: Spying }) {
+  return (
+    <SendFact
+      lang={lang}
+      icon="spy"
+      name="label.probes"
+      value={probesText(lang, spying, "count.outOf")}
+      tone={spying.probes === 0 ? "missing" : undefined}
+      testId="rival-probes"
+    />
+  );
+}
+
+function RivalNotes(props: Known & { readonly spying: Spying; readonly choosing: boolean }) {
+  const { state, lang, rival, spying, choosing } = props;
+  const target = spying.ally ? null : targetOf(state, rival);
+  const t = (key: TextKey): string => translate(lang, key);
+  return (
+    <>
+      {isVisible("worldMap", state.tier) && (
+        <p className="send-note" data-testid="rival-zone">
+          {placeLine(lang, rival, rival.zone)}
+        </p>
+      )}
+      {target !== null && (
+        <p className="send-note" data-testid="rival-versus">
+          {t("versus.rules")}{" "}
+          {fillText(t("versus.today"), {
+            n: String(attacksToday(state, target.slot)),
+            max: String(BALANCE.rivals.versus.perTargetPerDay),
+          })}
+        </p>
+      )}
+      {!spying.ally && spying.receptors === 0 && !(rival.human && choosing) && (
+        <p className="send-note" data-testid="rival-spy-locked">
+          {t("spy.needReceptors")}
+        </p>
+      )}
+    </>
+  );
+}
+
+function SpyButton(props: {
+  readonly lang: Lang;
+  readonly spying: Spying;
+  readonly onSpy: () => void;
+}) {
+  const { lang, spying } = props;
+  return (
+    <button
+      type="button"
+      className="button button-quiet send-spy"
+      disabled={spying.probes <= 0}
+      aria-label={probesText(lang, spying, "action.spyProbe")}
+      data-testid="rival-spy"
+      onMouseDown={keepKeyboard}
+      onClick={() => {
+        noteGesture("forecastSpy");
+        props.onSpy();
+      }}
+    >
+      <LineIcon name="spy" />
+      {translate(lang, "action.spy")}
+    </button>
+  );
+}

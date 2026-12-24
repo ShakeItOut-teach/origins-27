@@ -2,6 +2,7 @@ import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   DAY_MS,
+  advance,
   birthUpkeep,
   capacity,
   createPlayer,
@@ -9,6 +10,7 @@ import {
   crisisRate,
   isFull,
   netRate,
+  energyIn,
   nextEnergyIn,
   productionRate,
   upkeepRate,
@@ -51,6 +53,16 @@ describe("ce que les compteurs montrent d'une réserve", () => {
     const regen = BALANCE.energy.regenSeconds * 1000;
     expect(nextEnergyIn({ ...state, energyAt: T0, now: T0 })).toBe(regen);
     expect(nextEnergyIn({ ...state, energyAt: T0, now: T0 + 1000 })).toBe(regen - 1000);
+  });
+
+  it("le temps avant d'avoir assez d'énergie : la prochaine, puis les suivantes", () => {
+    const regen = BALANCE.energy.regenSeconds * 1000;
+    const empty = { ...state, energy: 0, energyAt: T0, now: T0 };
+    expect(energyIn(empty, 3)).toBe(3 * regen);
+    expect(energyIn({ ...empty, now: T0 + 1000 }, 1)).toBe(regen - 1000);
+    const later = T0 + energyIn(empty, 3);
+    expect(advance(empty, later).state.energy).toBe(3);
+    expect(advance(empty, later - 1).state.energy).toBe(2);
   });
 });
 

@@ -10,7 +10,7 @@ export const enTabs = {
   "tab.map": "Map",
   "tab.evolve": "Evolve",
   "tab.alliance": "Alliance",
-  "rub.chart": "The drop",
+  "rub.chart": "The map",
   "rub.events": "Events",
   "rub.calendar": "Calendar",
   "rub.cell": "Evolutions",

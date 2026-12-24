@@ -4,12 +4,26 @@
  * première raison qui tient est la seule dite. Pendant un trajet, c'est toujours celle-là, comme
  * pour le moteur (`waitsForMove`).
  */
-import { humanTarget, isAlly, partyOf, versusBlock, waitsForMove } from "@o27/core";
+import {
+  energyIn,
+  humanTarget,
+  isAlly,
+  partyOf,
+  restingMs,
+  versusBlock,
+  waitsForMove,
+} from "@o27/core";
 import type { PlayerState, Rival } from "@o27/core";
 import type { OrderType, TroopId } from "@o27/data";
 import { cellsBlocked, sortieBlocked } from "./sortieText";
-import { formatAway, formatDuration, translate } from "./text";
+import { fillText, formatDuration, translate } from "./text";
 import type { Lang } from "./text";
+
+function energyBlocked(state: PlayerState, need: number, lang: Lang): string | null {
+  if (state.energy >= need) return null;
+  const t = formatDuration(energyIn(state, need), lang);
+  return fillText(translate(lang, "state.noEnergyFor"), { t });
+}
 
 /** Ce que la fiche d'un rival sait de lui, en plus de la partie du joueur. */
 export interface RaidSituation {
@@ -32,12 +46,14 @@ export function raidBlocked(state: PlayerState, raid: RaidSituation, lang: Lang)
   const out = sortieBlocked(state, raid.rival, lang);
   if (out !== null) return out;
   if (raid.closedFor > 0) {
-    return translate(lang, "state.rivalClosedFor").replace("{t}", formatAway(raid.closedFor, lang));
+    return translate(lang, "state.rivalClosedFor").replace(
+      "{t}",
+      formatDuration(raid.closedFor, lang),
+    );
   }
   const cells = cellsBlocked(state, lang);
   if (cells !== null) return cells;
-  if (state.energy < raid.energy) return translate(lang, "state.noEnergy");
-  return null;
+  return energyBlocked(state, raid.energy, lang);
 }
 
 /**
@@ -47,7 +63,7 @@ export function raidBlocked(state: PlayerState, raid: RaidSituation, lang: Lang)
  */
 export function outOfReach(state: PlayerState, rival: Rival): boolean {
   if (isAlly(state, rival)) return true;
-  if ((state.placeReadyAt[rival.id] ?? 0) > state.now) return true;
+  if (restingMs(state, rival.id) > 0) return true;
   if (!rival.human) return false;
   const target = humanTarget(state, rival);
   return target === null || versusBlock(state, target) !== null;
@@ -74,8 +90,7 @@ export function placeBlocked(
       formatDuration(trip.restingFor, lang),
     );
   }
-  if (state.energy < trip.energy) return translate(lang, "state.noEnergy");
-  return null;
+  return energyBlocked(state, trip.energy, lang);
 }
 
 /** Récolter un gisement de l'océan. */
@@ -89,8 +104,7 @@ export function depositBlocked(
   const out = sortieBlocked(state, trip.deposit, lang);
   if (out !== null) return out;
   if (trip.left <= 0) return translate(lang, "state.depleted");
-  if (state.energy < trip.energy) return translate(lang, "state.noEnergy");
-  return null;
+  return energyBlocked(state, trip.energy, lang);
 }
 
 /** Ce que la fiche d'une chasse sait de sa cible : la fiche la passe telle quelle. */
@@ -109,14 +123,13 @@ export function preyBlocked(state: PlayerState, hunt: HuntSituation, lang: Lang)
   if (hunt.closed !== undefined && hunt.closed !== null) return hunt.closed;
   const out = sortieBlocked(state, hunt.target.id, lang);
   if (out !== null) return out;
-  const restingFor = (state.placeReadyAt[hunt.target.id] ?? 0) - state.now;
+  const restingFor = restingMs(state, hunt.target.id);
   if (restingFor > 0) {
     return translate(lang, "state.restingFor").replace("{t}", formatDuration(restingFor, lang));
   }
   const cells = cellsBlocked(state, lang);
   if (cells !== null) return cells;
-  if (state.energy < hunt.offer.energy) return translate(lang, "state.noEnergy");
-  return null;
+  return energyBlocked(state, hunt.offer.energy, lang);
 }
 
 /**
@@ -131,5 +144,5 @@ export function escortBlocked(
   if (waitsForMove(state, "reinforceAlly")) return translate(lang, "state.moving");
   if (state.escort !== null) return translate(lang, "feed.busy");
   const late = escort.trip === null || state.now + escort.trip > escort.resolveAt;
-  return late ? translate(lang, "feed.tooLate") : null;
+  return late ? translate(lang, "feed.tooLate") : cellsBlocked(state, lang);
 }

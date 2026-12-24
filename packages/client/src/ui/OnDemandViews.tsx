@@ -16,7 +16,7 @@ import type { JournalSheet as JournalSheetNow } from "./JournalSheet";
 import type { KnowFacts as KnowFactsNow } from "./KnowFacts";
 import type { LexiconSheet as LexiconNow } from "./LexiconSheet";
 import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
-import type { OceanCut as MapViewNow } from "./OceanCut";
+import type { MapView as MapViewNow } from "./MapView";
 import { OnDemand } from "./OnDemand";
 import type { ResearchView as ResearchViewNow } from "./ResearchView";
 import type { RivalsView as RivalsViewNow } from "./RivalsView";
@@ -67,7 +67,7 @@ const knowFacts = createPart(() => import("./KnowFacts").then((module) => module
 const linkArrival = createPart(() =>
   import("./LinkArrivalSheet").then((module) => module.LinkArrivalSheet),
 );
-const mapView = createPart(() => import("./OceanCut").then((module) => module.OceanCut));
+const mapView = createPart(() => import("./MapView").then((module) => module.MapView));
 const researchView = createPart(() =>
   import("./ResearchView").then((module) => module.ResearchView),
 );

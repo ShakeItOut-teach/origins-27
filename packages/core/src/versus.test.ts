@@ -1,5 +1,4 @@
-import { BALANCE, BANNER_IDS, TROOP_IDS } from "@o27/data";
-import type { BannerId } from "@o27/data";
+import { BALANCE, TROOP_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   DAY_MS,
@@ -8,7 +7,6 @@ import {
   applyOrder,
   attacksToday,
   capacity,
-  createPlayer,
   deserializeState,
   humanCard,
   lootable,
@@ -22,69 +20,7 @@ import {
 } from "./index";
 import type { PlayerState, Raid } from "./index";
 import { firstSortie } from "./sorties";
-
-const SEASON = 1_800_000_000_000;
-/** Jour 10, midi : alliances ouvertes, océan ouvert. */
-const NOW = SEASON + 9 * DAY_MS + 12 * 3_600_000;
-const WORLD = 27;
-
-function banner(index: number): BannerId {
-  const found = BANNER_IDS[index];
-  if (found === undefined) throw new Error("bannière attendue");
-  return found;
-}
-
-/** Un humain du palier 9, avec des cellules filles et des réserves à moitié pleines. */
-/** `levels` : des niveaux de Vacuole en plus, pour régler la puissance sans toucher au combat. */
-function human(
-  seed: number,
-  slot: number,
-  hunters: number,
-  flag: BannerId,
-  levels = 0,
-  when = NOW,
-): PlayerState {
-  const born = createPlayer(seed, SEASON, when, { worldSeed: WORLD, slot });
-  const ready: PlayerState = {
-    ...born,
-    organelles: { ...born.organelles, vacuole: born.organelles.vacuole + levels },
-    tier: 9,
-    energy: BALANCE.energy.max,
-    troops: partyOf({ hunter: hunters }),
-    shieldUntil: 0,
-    nextRaidAt: NOW + 20 * DAY_MS,
-  };
-  const half = (id: "sugar" | "bricks" | "proteins"): number => Math.floor(capacity(ready, id) / 2);
-  const rich: PlayerState = {
-    ...ready,
-    resources: { sugar: half("sugar"), bricks: half("bricks"), proteins: half("proteins") },
-  };
-  const step = advance(rich, when).state;
-  if (step.alliance === null) throw new Error("alliance attendue");
-  return { ...step, alliance: { ...step.alliance, banner: flag } };
-}
-
-/** Deux humains voisins dans l'océan, sous deux bannières, qui se voient l'un l'autre. */
-function pair(attackers = 40, defenders = 20, levels = 30): { a: PlayerState; d: PlayerState } {
-  const alone = human(7, 4, attackers, banner(0));
-  const near = oceanRivals(alone)[0];
-  if (near === undefined) throw new Error("voisin attendu");
-  const slot = Number(near.id.slice(2));
-  const d0 = human(8, slot, defenders, banner(1), levels);
-  return {
-    a: withCrowd(alone, { cards: [humanCard(d0)] }),
-    d: withCrowd(d0, { cards: [humanCard(alone)] }),
-  };
-}
-
-function send(a: PlayerState, d: PlayerState, count: number) {
-  return applyOrder(
-    a,
-    { type: "sendRaid", rival: `o:${String(d.slot)}`, party: partyOf({ hunter: count }) },
-    a.now,
-    { opponent: d },
-  );
-}
+import { banner, human, NOW, pair, SEASON, send } from "./versus.fixture";
 
 describe("les garde-fous entre humains", () => {
   it("une espèce humaine assez forte et sans protection peut être attaquée", () => {
@@ -289,7 +225,10 @@ describe("défendre un allié", () => {
     const spot = others[0];
     if (spot === undefined) throw new Error("voisin attendu");
     // L'allié part deux heures plus tôt : ses renforts ont le temps d'arriver.
-    const h0 = human(9, Number(spot.id.slice(2)), 30, banner(1), 0, NOW - 2 * 3_600_000);
+    const h0 = human(9, Number(spot.id.slice(2)), 30, {
+      flag: banner(1),
+      when: NOW - 2 * 3_600_000,
+    });
     const helper = withCrowd(h0, { cards: [humanCard(d), humanCard(a)] });
     const sent = send(a, d, 60);
     if (!sent.ok) throw new Error(`envoi attendu : ${sent.error}`);
@@ -357,7 +296,10 @@ describe("défendre un allié", () => {
       const raid = sent.ok ? firstSortie(sent.state, "raid") : null;
       if (!sent.ok || raid === null) throw new Error("envoi attendu");
       const spot = oceanRivals(d).find((rival) => rival.id !== `o:${String(a.slot)}`);
-      const h0 = human(9, Number(spot?.id.slice(2)), 30, banner(1), 0, NOW - 2 * 3_600_000);
+      const h0 = human(9, Number(spot?.id.slice(2)), 30, {
+        flag: banner(1),
+        when: NOW - 2 * 3_600_000,
+      });
       const went = applyOrder(
         withCrowd(h0, { cards: [humanCard(d), humanCard(a)] }),
         { type: "reinforceAlly", attack, slot: d.slot, party: partyOf({ hunter: away }) },
@@ -394,7 +336,10 @@ describe("aucun échange entre joueurs : le pillage est le seul passage", () => 
     const others = oceanRivals(d).filter((rival) => rival.id !== `o:${String(a.slot)}`);
     const spot = others[0];
     if (spot === undefined) throw new Error("voisin attendu");
-    const h0 = human(9, Number(spot.id.slice(2)), 5, banner(1), 0, NOW - 2 * 3_600_000);
+    const h0 = human(9, Number(spot.id.slice(2)), 5, {
+      flag: banner(1),
+      when: NOW - 2 * 3_600_000,
+    });
     const helper = withCrowd(h0, { cards: [humanCard(d), humanCard(a)] });
     const sent = send(a, d, attackers);
     if (!sent.ok) throw new Error("envoi attendu");
@@ -690,6 +635,30 @@ describe("le rapport d'espionnage d'un humain (ADR 0146)", () => {
     expect(report?.spy?.troops).toBeUndefined();
     expect(report?.spy?.shieldUntil).toBeUndefined();
   });
+
+  it.each([
+    [5, 0, 0, undefined],
+    [7, 50, 152, { low: 50, high: 152 }],
+    [9, 85, 117, { low: 85, high: 117 }],
+    [11, 101, 101, undefined],
+  ] as const)(
+    "la fourchette de cellules d'un humain suit le niveau de l'espion : %s",
+    (receptor, low, high, cells) => {
+      const { a, d } = pair(40, 101);
+      const spy: PlayerState = {
+        ...a,
+        organelles: { ...a.organelles, receptor },
+        spies: 5,
+        spiesAt: a.now,
+      };
+      const rival = `o:${String(d.slot)}`;
+      const open = { ...d, organelles: { ...d.organelles, receptor: 0 } };
+      const seen = applyOrder(spy, { type: "spyRival", rival }, spy.now, { opponent: open });
+      if (!seen.ok) throw new Error("espionnage attendu");
+      expect(seen.state.intel[rival]).toMatchObject({ troopsLow: low, troopsHigh: high });
+      expect(seen.state.reports[0]?.spy?.cells).toEqual(cells);
+    },
+  );
 });
 
 describe("le héros et la Paroi dans le rapport d'un duel (ADR 0146)", () => {

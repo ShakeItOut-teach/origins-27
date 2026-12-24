@@ -25,6 +25,8 @@ interface Part {
   readonly onBlur?: () => void;
   readonly onKeyDown?: (event: unknown) => void;
   readonly onClick?: () => void;
+  readonly onPointerDown?: () => void;
+  readonly onPointerCancel?: () => void;
 }
 
 const heard: (readonly [number, string])[] = [];
@@ -73,8 +75,10 @@ describe("un nombre, réglé au doigt ou au clavier", () => {
   });
 
   it("un long nom s'écrit plus petit pour rester entier ; un court, non", () => {
-    expect(html({ troop: "armored" })).toContain('class="troop-slider-name" data-long=""');
-    expect(html()).toContain('class="troop-slider-name">');
+    expect(html({ troop: "armored" })).toMatch(
+      /<strong[^>]* data-long=""[^>]*>Dinoflagellé cuirassé</,
+    );
+    expect(html()).toMatch(/<strong(?![^>]*data-long)[^>]*>Phagocyte</);
   });
 
   it("le champ ouvre le clavier à chiffres et porte le même nombre", () => {
@@ -167,6 +171,32 @@ describe("ses deux tailles, et ce qui prend sa place", () => {
     expect(html()).not.toContain("/\u00A036");
   });
 
+  it("en ligne : ce qui suit le nom s'écrit à côté de lui, et le nombre dit sa largeur", () => {
+    const line = html({ size: "line", children: "×2", value: 24 });
+    expect(line.replace(/<[^>]*>/g, "")).toContain("Phagocyte×2");
+    expect(line).toContain("--digits:2");
+    expect(html({ size: "line", value: 1340, max: 2000 })).toContain("--digits:4");
+  });
+
+  it("en ligne : une troupe à zéro se dit au dessin, une troupe qui part non", () => {
+    expect(html({ size: "line", min: 0, value: 0 })).toContain('data-none=""');
+    expect(html({ size: "line", min: 0, value: 1 })).not.toContain("data-none");
+  });
+
+  it("hors d'un formulaire, Entrée garde le nombre écrit et ferme le clavier, sans rien envoyer", () => {
+    const blur = vi.fn();
+    const press = (key: string, form: unknown): void => {
+      part("slider-field", { size: "line" }).onKeyDown?.({ key, currentTarget: { form, blur } });
+    };
+    press("1", null);
+    press("Enter", {});
+    expect(blur).not.toHaveBeenCalled();
+    press("Enter", null);
+    expect(blur).toHaveBeenCalledOnce();
+    expect(html({ size: "line" })).toContain('enterKeyHint="done"');
+    expect(html()).toContain('enterKeyHint="go"');
+  });
+
   it("un refus prend la place du curseur et de « Max » ; le nombre ne se change plus", () => {
     const refused = html({ instead: "Il manque", value: 1, max: 0 });
     expect(refused).toContain("Il manque");
@@ -175,5 +205,17 @@ describe("ses deux tailles, et ce qui prend sa place", () => {
     expect(refused).toMatch(
       /disabled=""[^>]*data-testid="slider-field"|data-testid="slider-field"[^>]*disabled=""/,
     );
+  });
+});
+
+describe("poser le doigt sur la piste pour faire défiler la page", () => {
+  it("le nombre d'avant revient quand le navigateur prend le geste pour lui", () => {
+    part("slider-range", { value: 24 }).onPointerDown?.();
+    part("slider-range", { value: 24 }).onChange?.({ target: { value: "9" } });
+    part("slider-range", { value: 9 }).onPointerCancel?.();
+    expect(heard).toEqual([
+      [9, "slid"],
+      [24, "undone"],
+    ]);
   });
 });

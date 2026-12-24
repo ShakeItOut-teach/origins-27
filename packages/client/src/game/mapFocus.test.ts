@@ -11,10 +11,6 @@ import {
   useFocusSpot,
 } from "./mapFocus";
 
-/**
- * « Voir sur la carte » depuis un rapport de combat (ADR 0063) : l'onglet Carte s'ouvre,
- * la coupe prend la case une seule fois, marquée ou non (ADR 0143).
- */
 const SPOT = { x: 12, y: -40 };
 
 afterEach(() => {
@@ -40,7 +36,7 @@ describe("le relais « Voir sur la carte »", () => {
     expect(takeFreshFocus()).toBeNull();
   });
 
-  it("la case attend la coupe tant qu’elle n’est pas montée", () => {
+  it("la case attend la carte tant qu’elle n’est pas montée", () => {
     const seen: string[] = [];
     const shown = (spot: { readonly x: number; readonly y: number }): void => {
       seen.push(`${String(spot.x)}:${String(spot.y)}`);
@@ -50,13 +46,12 @@ describe("le relais « Voir sur la carte »", () => {
       return createElement("p", null, "coupe");
     };
     requestMapFocus(SPOT);
-    // Le rendu côté serveur ne joue pas les effets : la case attend la coupe montée.
     expect(renderToStaticMarkup(createElement(Probe))).toContain("coupe");
     expect(seen).toEqual([]);
     expect(takeFreshFocus()).toEqual({ spot: SPOT, marked: true });
   });
 
-  it("la coupe ne marque que la case d'un rapport ; un cadrage centre sans marque (T1-43)", () => {
+  it("la carte ne marque que la case d'un rapport ; un cadrage centre sans marque (T1-43)", () => {
     expect(focusMove(false, "o:12", true)).toEqual({ kind: "center" });
     expect(focusMove(false, null, false)).toEqual({ kind: "center" });
     expect(focusMove(true, "o:12", true)).toEqual({ kind: "open", id: "o:12" });

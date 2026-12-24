@@ -34,10 +34,16 @@ export function depositInReach(state: PlayerState, deposit: Deposit): boolean {
 
 /** Les gisements que ce joueur peut récolter maintenant : à portée, et pas encore vidés. */
 export function reachableDeposits(state: PlayerState): Deposit[] {
+  return leftDeposits(state).filter((deposit) => depositInReach(state, deposit));
+}
+
+export function higherDeposits(state: PlayerState): Deposit[] {
+  return leftDeposits(state).filter((deposit) => !depositInReach(state, deposit));
+}
+
+function leftDeposits(state: PlayerState): Deposit[] {
   return playerDeposits(state, state.now).filter(
-    (deposit) =>
-      depositInReach(state, deposit) &&
-      depositLeft(deposit, state.taken, state.now, othersTaken(state, deposit.id)) > 0,
+    (deposit) => depositLeft(deposit, state.taken, state.now, othersTaken(state, deposit.id)) > 0,
   );
 }
 

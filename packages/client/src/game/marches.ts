@@ -5,7 +5,7 @@ import { ICON_NAMES, namesAt } from "./cutIcons";
 import type { TripIcon } from "./cutText";
 import { marchStatus } from "./cutText";
 import { depositArt, predatorArt, preyArt, rivalArt, targetName } from "./cutTargets";
-import type { CutTarget } from "./cutTargets";
+import type { CutSide, CutTarget } from "./cutTargets";
 import { MARCH_PHASES } from "./cutTrips";
 import type { MarchPhase } from "./cutTrips";
 import { line } from "./facts";
@@ -20,6 +20,7 @@ export interface March {
   readonly id: string;
   readonly name: string;
   readonly art: string;
+  readonly side: CutSide;
   readonly opens: boolean;
   readonly phase: MarchPhase;
   readonly auto: boolean;
@@ -51,6 +52,11 @@ function farArt(state: PlayerState, sortie: Sortie): string {
   return sortie.prey.startsWith("e:") ? predatorArt(2) : preyArt(sortie.kind);
 }
 
+function farSide(state: PlayerState, sortie: Sortie): CutSide {
+  const isHuman = sortie.type === "raid" && rivalFace(state, sortie.rival)?.human === true;
+  return isHuman ? "pvp" : "pve";
+}
+
 function marchOf(
   state: PlayerState,
   targetOf: TargetOf,
@@ -73,6 +79,7 @@ function marchOf(
     id: view.target,
     name,
     art: target === undefined ? farArt(state, sortie) : target.art,
+    side: target?.side ?? farSide(state, sortie),
     opens: target !== undefined,
     phase,
     auto: view.auto,

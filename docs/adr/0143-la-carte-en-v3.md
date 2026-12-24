@@ -6,6 +6,9 @@ propriétaire. Remplace, pour l'onglet Carte, la goutte (ADR 0090) et la grande 
 (ADR 0091, 0130) ; change, dans la charte v3 (`docs/identite/charte.md`, ADR 0138), les règles
 G-01 (l'écart des boutons gravés de la goutte et de l'océan est soldé), G-27 et G-29.
 
+> **Remplacé en partie par l'ADR 0169** (23/12/2026) : la coupe laisse la place à la goutte, puis
+> à l'océan vu d'en haut. Restent les fiches, la prévision, les trois couleurs, les icônes et leur « ? ».
+
 ## Contexte
 
 Le prototype v3 (`refonte-ux\v3\carte.js`, `attaque.js`, hors du dépôt), validé par le
@@ -33,7 +36,8 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
    gravure, la pastille de l'étiquette, la légende repliable, le haut de la fiche.
 4. **La fiche d'une cible garde son contenu** (lieu, proie, prédateur, rival, gisement), coiffée de
    sa gravure et de qui elle est (`ui/TargetHead.tsx`, par le contexte `game/sheetLead.ts`).
-5. **La prévision** (`ui/TargetForecast.tsx`, `game/targetForecast.ts`) remplace les lignes
+5. **La prévision** (changée en partie par l'ADR 0174 : ses boutons, sa jauge et sa place)
+   (`ui/TargetForecast.tsx`, `game/targetForecast.ts`) remplace les lignes
    « Chance » des fiches de chasse et d'attaque : le verdict, deux barres (votre attaque, sa garde),
    « Juste assez » (le plus petit groupe qui gagne, choisi d'un toucher), « Il vous manque N
    d'attaque, soit +k … » avec « Ajouter ». Toutes les forces viennent de `core` (`huntForce`,
@@ -42,7 +46,8 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
    autre joueur, ses branches ne sont connues que du serveur. Il faut être strictement plus fort. Contre le monde, la garde est exacte. Contre un rival simulé non espionné, on garde
    la règle d'avant : sa fourchette, et « Assez au pire ». Contre un autre joueur, rien sans
    espionnage : « Espionner d'abord ». Espionné, la barre montre la défense de son rapport et la
-   marge à elle, jamais un verdict sûr ni « Juste assez » : le duel compte aussi ses branches,
+   marge à elle, jamais un verdict sûr (« Juste assez » y marche depuis, sur la défense du rapport :
+   ADR 0174, point 10) : le duel compte aussi ses branches,
    celles de l'attaquant et ses renforts, que le rapport ne voit pas (décision du propriétaire du
    18/12/2026, la garde exacte « pour les troupes ennemies type PNJ, genre PVE » ; T1-18). La prévision est donnée sans la bulle attrapée au combat,
    qui ne fait qu'ajouter.
@@ -111,7 +116,7 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
 12. **Les événements de zone restent hors de la carte** (même réponse, « le 6 ok ») : rubrique
     Événements et alertes.
 
-13. **Des icônes à la place des mots** (règle du propriétaire du 20/12/2026 : « Pour les rapports
+13. **Des icônes à la place des mots** (changé en partie par l'ADR 0174 : dans une fiche d'envoi, « Juste assez » et « Espionner » s'écrivent sur leur bouton, « Aucune cellule » et « Garde inconnue » à côté de leur icône, et la bulle ne se montre que si elle change l'issue) (règle du propriétaire du 20/12/2026 : « Pour les rapports
     et en règle générale, on doit mettre des icônes à la place des mots. Un petit point
     d'interrogation pour que les gens comprennent ce que sont tous ces icônes (au cas où) et les
     chiffres et basta. Ça laisse de la place et c'est plus simple. Notre design est bien plus
@@ -131,7 +136,7 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
       « 12 E 40 N », une erreur est une alerte et ce qu'il faut écrire), les calques en icônes ;
       votre cellule n'a plus d'étiquette « Vous ».
       Un petit « ? » rond, en haut à gauche, remplace la légende repliée : il dit qui est qui, nomme
-      chaque icône (`game/cutIcons.ts`, le seul endroit où ces noms s'écrivent) et porte les
+      chaque icône (`game/cutIcons.ts`) et porte les
       calques ; un calque éteint s'y lit en chiffres (« 3/4 »). Il ne nomme que ce qui existe déjà à
       l'écran à ce palier (F-03, `namesAt`) : ni l'espionnage, ni les gisements, ni « Aller à »
       dans la goutte. Les icônes ajoutées sont au trait, dans `ui/LineIcon.tsx`, une par rôle (G-04,
@@ -168,7 +173,8 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
     camp), et les mêmes `attack`, `spy`, `ally`, `harvest`. Le « ? » de la carte se referme à
     Échap et rend le focus au « ? », comme celui des rapports (`game/useLegend.ts`).
 15. **Mesurer** (C-17) : le menu de la carte ouvert et chacune de ses entrées, le tableau trié ou
-    une cible ouverte depuis lui, les trois boutons de la prévision, une case choisie sur l'eau
+    une cible ouverte depuis lui, les trois boutons de la prévision (depuis l'ADR 0174, « Juste
+    assez » se compte à l'envoi, par `partyJust` ; `forecastJust` n'est plus envoyé), une case choisie sur l'eau
     (`cutMenu`, `cutMenuTable`, `cutMenuCut`, `cutMenuMove`, `cutTableSort`,
     `cutTableTarget`, `forecastJust`, `forecastAdd`, `forecastSpy`, `cutPickCell`), à côté
     de « Aller à » (`goTo`) et des calques (`mapFilter`).

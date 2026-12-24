@@ -1,24 +1,47 @@
-import { reachableDeposits } from "@o27/core";
+import { oceanRivals, playerCell, reachableDeposits, sortieArrival } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { createElement, isValidElement } from "react";
-import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
-import { TRIP_CLEAR } from "../game/cutLayout";
+import { describe, expect, it, vi } from "vitest";
 import { cutTrips } from "../game/cutTrips";
-import { hunt, raid, sent, trip, troopPlayer } from "../game/sorties.fixture";
+import { hunt, PARTY, raid, sent, trip, troopPlayer } from "../game/sorties.fixture";
 import { translate } from "../game/text";
+import { groupAlong, timeSpot, TRIP_CLEAR, TRIP_STOP } from "../game/tripTime";
+import type { TripRoom } from "../game/tripTime";
+import type * as UseFrame from "../game/useFrame";
 import { CutSheets } from "./CutSheets";
 import { CutTable } from "./CutTable";
-import { CutTrips } from "./CutTrips";
-import { cutProps } from "./oceanCut.fixture";
-import { OceanCut } from "./OceanCut";
+import { MapTrips } from "./MapTrips";
+import { FRAME, mapProps } from "./mapView.fixture";
+import { MapView } from "./MapView";
+import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 
+vi.mock("../game/useFrame", async (original) => ({
+  ...(await original<typeof UseFrame>()),
+  useFrame: () => FRAME,
+}));
+
+const START_SPAN = 16;
+const mapCss = readSheet("../ui/MapView.css");
+const tripsCss = readSheet("../ui/MapTrips.css");
+const tokensCss = readSheet("../theme/tokens.css");
+const ROOM: TripRoom = {
+  camera: { x: 0, y: 0, span: 100 },
+  frame: FRAME,
+  scene: {
+    solid: [],
+    tools: { tools: 2, zoom: 2, dock: 3 },
+    line: [],
+    zones: [],
+    column: String,
+    row: String,
+  },
+};
 const noop = (): void => undefined;
 const count = (html: string, pattern: RegExp): number => html.match(pattern)?.length ?? 0;
 const map = (state: PlayerState, world = true): string =>
-  renderToStaticMarkup(createElement(OceanCut, { ...cutProps(world, false), state }));
+  renderToStaticMarkup(createElement(MapView, { ...mapProps(world), state }));
 
 function sheet(state: PlayerState): string {
   return renderToStaticMarkup(
@@ -29,7 +52,7 @@ function sheet(state: PlayerState): string {
       showWorld: true,
       showPredators: true,
       open: { type: "marches" },
-      shown: () => null,
+      onMoved: noop,
       onOpen: noop,
       onOrder: () => true,
       onOpenStore: noop,
@@ -46,12 +69,12 @@ describe("les marches sur la carte", () => {
     expect(html).toContain(`2/${String(BALANCE.sorties.places)}</span>`);
   });
 
-  it("« Mes marches » arrive à gauche des autres boutons du coin, qui ne bougent pas (G-51)", () => {
+  it("« Mes marches » arrive au-dessus des autres boutons du coin, qui ne bougent pas (G-51)", () => {
     const corner = (state: PlayerState): string[] =>
-      [
-        ...map(state).matchAll(/data-testid="(cut-marches|auto-harvest|coords-go-open|cut-you)"/g),
-      ].map(([, id = ""]) => id);
-    const rest = ["auto-harvest", "coords-go-open", "cut-you"];
+      [...map(state).matchAll(/data-testid="(cut-marches|auto-harvest|cut-you)"/g)].map(
+        ([, id = ""]) => id,
+      );
+    const rest = ["cut-you", "auto-harvest"];
     expect(corner(troopPlayer())).toEqual(rest);
     expect(corner(sent(troopPlayer(), trip(0)))).toEqual(["cut-marches", ...rest]);
   });
@@ -64,11 +87,9 @@ describe("les marches sur la carte", () => {
           lang: "fr",
           show: { prey: true, world: true, predators: true },
           sort: "trip",
-          menuShown: false,
           onSort: noop,
           onOpen: noop,
-          onMenu: noop,
-          onCut: noop,
+          onBack: noop,
         }),
       );
     expect(table(troopPlayer())).not.toContain('data-testid="cut-marches"');
@@ -79,15 +100,139 @@ describe("les marches sur la carte", () => {
     const state = sent(troopPlayer(), trip(0), trip(1), raid(0));
     expect(count(map(state), /data-testid="cut-trip"/g)).toBe(3);
     const trips = cutTrips(state);
-    const tree = CutTrips({
+    const tree = MapTrips({
+      isTimed: () => true,
       trips,
       lang: "fr",
-      you: { x: 0, y: 0 },
+      home: { x: 0, y: 0 },
       placed: new Map(trips.map((entry, index) => [entry.target, { x: 90, y: 90 * index }])),
     });
-    if (!isValidElement<{ children: ReactNode[] }>(tree)) throw new Error("trajets attendus");
-    const keys = tree.props.children.map((child) => (isValidElement(child) ? child.key : null));
+    const keys = tree.map((child) => (isValidElement(child) ? child.key : null));
     expect(new Set(keys).size).toBe(3);
+  });
+
+  it("de près, le minuteur est dans l'étiquette de la cible ; de loin, sur le trajet", () => {
+    const state = sent(troopPlayer(), trip(0));
+    expect(count(map(state), /data-testid="map-trip-time"/g)).toBe(1);
+    expect(map(state)).not.toContain('role="timer"');
+    const [first] = cutTrips(state);
+    if (first === undefined) throw new Error("trajet attendu");
+    const far = renderToStaticMarkup(
+      createElement(
+        "div",
+        null,
+        MapTrips({
+          isTimed: () => true,
+          room: ROOM,
+          trips: [first],
+          lang: "fr",
+          home: { x: 0, y: 0 },
+          placed: new Map([[first.target, { x: 40, y: 0 }]]),
+        }),
+      ),
+    );
+    expect(far).toContain('role="timer"');
+  });
+
+  it("à la vue de départ, une cible hors de l'écran garde son temps, à l'écran, sur le trajet", () => {
+    const base = troopPlayer();
+    const from = playerCell(base);
+    const away = ({ x, y }: { readonly x: number; readonly y: number }): number =>
+      Math.hypot(x - from.x, y - from.y);
+    const [far] = [...oceanRivals(base)].sort((a, b) => away(b) - away(a));
+    if (far === undefined) throw new Error("rival attendu");
+    const state = sent(base, { type: "sendRaid", rival: far.id, party: PARTY });
+    const html = map(state);
+    expect(count(html, /role="timer"/g)).toBe(1);
+    const place = /<span class="map-trip-time"[^>]*style="--x:([^;]+);--y:([^"]+)"/.exec(html);
+    const home = playerCell(state);
+    const [x, y] = [Number(place?.[1]) - home.x, Number(place?.[2]) - home.y];
+    expect(Math.abs(x)).toBeLessThan(START_SPAN / 2);
+    expect(Math.abs(y)).toBeLessThan(START_SPAN);
+    expect(Math.hypot(x, y)).toBeLessThan(away(far));
+    expect(x * (far.y - home.y)).toBeCloseTo(y * (far.x - home.x), 3);
+  });
+
+  it("une cible restée sans nom garde son temps, sur le trajet", () => {
+    const said = [4, 61, 97, 190, 250, 433].map((slot) => {
+      const gone = sent(troopPlayer(), raid(0));
+      const sorties = gone.sorties.map((out) =>
+        out.type === "raid" ? { ...out, rival: "bot:9999" } : out,
+      );
+      const html = map({ ...gone, slot, sorties });
+      const start = html.indexOf('data-testid="map-guest"');
+      const guest = html.slice(start, html.indexOf("</button>", start));
+      const onTrip = count(html, /role="timer"/g);
+      expect(start).toBeGreaterThan(0);
+      expect(onTrip + count(guest, /data-testid="map-trip-time"/g)).toBe(1);
+      return onTrip;
+    });
+    expect(said).toContain(1);
+  });
+
+  it("le temps reste à l'écran, hors des boutons, où que soit le groupe", () => {
+    const cell = FRAME.width / ROOM.camera.span;
+    for (let turn = 0; turn < 24; turn += 1) {
+      const angle = (turn * Math.PI) / 12;
+      const to = { x: Math.cos(angle) * 200, y: Math.sin(angle) * 200 };
+      for (const reach of [0, 0.5, 1]) {
+        const way = { home: { x: 0, y: 0 }, to, reach, text: "3 min 53" };
+        const at = timeSpot(way, ROOM);
+        const [x, y] = [at.x * cell + FRAME.width / 2, at.y * cell + FRAME.height / 2 + 28];
+        expect(x).toBeGreaterThan(50);
+        expect(x).toBeLessThan(FRAME.width - 50);
+        expect(y).toBeGreaterThan(14);
+        expect(y).toBeLessThan(FRAME.height - 14);
+        const isClear = Math.abs(x - FRAME.width / 2) >= 80 || Math.abs(y - FRAME.height / 2) >= 45;
+        expect(isClear, `la cellule du joueur, sens ${String(turn)}`).toBe(true);
+      }
+    }
+  });
+
+  it("au départ, le groupe ne cache pas la cellule du joueur", () => {
+    expect(groupAlong(300, 0)).toBe(64);
+    expect(groupAlong(300, 1)).toBe(300 - TRIP_STOP);
+    expect(groupAlong(60, 0)).toBe(30);
+    const rule = ruleOf(tripsCss, ".map-trip-group");
+    expect(rule).toContain(`min(${String(TRIP_CLEAR)}px, var(--way) / 2)`);
+    expect(rule).toContain(`- ${String(TRIP_STOP)}px)`);
+  });
+
+  it("le groupe passe sous la cellule et sous sa cible", () => {
+    const layer = (css: string, selector: string): number => {
+      const name = /z-index: var\((--[a-z-]+)\)/.exec(ruleOf(css, selector))?.[1] ?? "";
+      return Number(new RegExp(`${name}: (\\d+);`).exec(tokensCss)?.[1]);
+    };
+    const group = layer(tripsCss, ".map-trip-group");
+    expect(group).toBeLessThan(layer(mapCss, ".map-spot"));
+    expect(group).toBeLessThan(layer(mapCss, ".map-home"));
+    expect(layer(tripsCss, ".map-trip-time")).toBeGreaterThan(layer(mapCss, ".map-home"));
+  });
+
+  it("un lieu visé dit l'aller et le retour par une icône", () => {
+    const state = sent(troopPlayer(), trip(0));
+    const [out] = state.sorties;
+    if (out?.type !== "expedition") throw new Error("récolte attendue");
+    const spot = (now: number): string => {
+      const html = map({ ...state, now });
+      const from = html.lastIndexOf("<button", html.indexOf('data-testid="map-trip-time"'));
+      return html.slice(from, html.indexOf("</button>", from));
+    };
+    const [going, back] = [spot(state.now), spot(sortieArrival(out) + 1000)];
+    expect(going).toMatch(/data-testid="map-trip-mark"><svg[^>]*data-icon="approach"/);
+    expect(back).toMatch(/data-testid="map-trip-mark"><svg[^>]*data-icon="homeward"/);
+  });
+
+  it("au combat, la proie garde son nom et montre le choc", () => {
+    const state = sent(troopPlayer(), hunt(0));
+    const [out] = state.sorties;
+    if (out?.type !== "hunt") throw new Error("chasse attendue");
+    const html = map({ ...state, now: out.arrivesAt + 1000 });
+    const from = html.lastIndexOf("<button", html.indexOf('data-testid="map-trip-mark"'));
+    const prey = html.slice(from, html.indexOf("</button>", from));
+    expect(prey).toMatch(/data-testid="map-trip-mark"><svg[^>]*data-icon="clash"/);
+    const label = prey.slice(prey.indexOf('class="map-label'));
+    expect(label).toContain(translate("fr", `prey.${out.kind}.name`));
   });
 
   it("une récolte qui vide son gisement garde son trajet", () => {
@@ -99,20 +244,6 @@ describe("les marches sur la carte", () => {
     expect(count(html, /data-testid="cut-trip"/g)).toBe(1);
     const card = sheet({ ...away, taken: { [vein.id]: vein.total } });
     expect(card).toMatch(/<button[^>]*class="cut-row"/);
-  });
-
-  it("au départ, un groupe se voit au bord de la cellule, pas dessous", () => {
-    const [first] = cutTrips(sent(troopPlayer(), trip(0)));
-    if (first === undefined) throw new Error("trajet attendu");
-    const html = renderToStaticMarkup(
-      createElement(CutTrips, {
-        trips: [{ ...first, reach: 0 }],
-        lang: "fr",
-        you: { x: 0, y: 0 },
-        placed: new Map([[first.target, { x: 400, y: 0 }]]),
-      }),
-    );
-    expect(html).toContain(`class="cut-trip-group" style="left:${String(TRIP_CLEAR)}px;top:0px"`);
   });
 
   it("la fiche : une ligne par marche, son rappel, et ce qui reste", () => {

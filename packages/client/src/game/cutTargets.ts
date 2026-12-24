@@ -1,10 +1,3 @@
-/**
- * Ce que montre la coupe de l'océan (ADR 0143) : une seule liste de cibles, pour la coupe, son
- * tableau et la fiche. Chaque cible dit qui elle est (le monde, un autre joueur, un allié), sa
- * gravure et son trajet ; tout chiffre vient d'une offre de `core`. La coupe en montre moitié moins
- * que le tableau : les plus proches de chaque sorte (« deux fois plus d'espace, moitié moins
- * d'êtres », prototype v3 validé par le propriétaire).
- */
 import {
   cellDistance,
   findPredator,
@@ -47,14 +40,14 @@ interface Base {
   readonly restingMs: number;
 }
 
-export type CutTarget = Base &
-  (
-    | { readonly kind: "place"; readonly place: Place }
-    | { readonly kind: "prey"; readonly prey: Prey }
-    | { readonly kind: "rival"; readonly rival: Rival }
-    | { readonly kind: "predator"; readonly predator: Predator }
-    | { readonly kind: "deposit"; readonly deposit: Deposit }
-  );
+export type CutBeing =
+  | { readonly kind: "place"; readonly place: Place }
+  | { readonly kind: "prey"; readonly prey: Prey }
+  | { readonly kind: "rival"; readonly rival: Rival }
+  | { readonly kind: "predator"; readonly predator: Predator }
+  | { readonly kind: "deposit"; readonly deposit: Deposit };
+
+export type CutTarget = Base & CutBeing;
 
 export type CutKind = CutTarget["kind"];
 
@@ -65,17 +58,8 @@ export interface CutShow {
   readonly predators: boolean;
 }
 
-/** Combien de chaque sorte, au plus : les plus proches d'abord. */
-export interface CutLimits {
-  readonly rival: number;
-  readonly deposit: number;
-  readonly predator: number;
-}
-
-/** Sur la coupe : moitié moins d'êtres qu'avant, pour deux fois plus d'espace. */
-export const CUT_LIMITS: CutLimits = { rival: 4, deposit: 2, predator: 1 };
 /** Dans le tableau : toutes les cibles qu'on peut viser, dans une liste qui reste lisible. */
-export const TABLE_LIMITS: CutLimits = { rival: 30, deposit: 6, predator: 3 };
+export const TABLE_LIMITS = { rival: 30, deposit: 6, predator: 3 } as const;
 
 /** Le chemin d'une gravure du monde : une cible, ou le décor d'une zone. */
 export const worldArt = (name: string): string => `/monde/${name}.webp`;
@@ -106,7 +90,7 @@ function nearest<T extends { readonly x: number; readonly y: number }>(
     .map((entry) => entry.item);
 }
 
-const placeTarget = (state: PlayerState, place: Place): CutTarget => ({
+export const placeTarget = (state: PlayerState, place: Place): CutTarget => ({
   kind: "place",
   place,
   id: place.id,
@@ -116,7 +100,7 @@ const placeTarget = (state: PlayerState, place: Place): CutTarget => ({
   restingMs: restingMs(state, place.id),
 });
 
-const preyTarget = (state: PlayerState, prey: Prey): CutTarget => ({
+export const preyTarget = (state: PlayerState, prey: Prey): CutTarget => ({
   kind: "prey",
   prey,
   id: prey.id,
@@ -126,7 +110,7 @@ const preyTarget = (state: PlayerState, prey: Prey): CutTarget => ({
   restingMs: restingMs(state, prey.id),
 });
 
-const rivalTarget = (state: PlayerState, rival: Rival): CutTarget => ({
+export const rivalTarget = (state: PlayerState, rival: Rival): CutTarget => ({
   kind: "rival",
   rival,
   id: rival.id,
@@ -136,7 +120,7 @@ const rivalTarget = (state: PlayerState, rival: Rival): CutTarget => ({
   restingMs: restingMs(state, rival.id),
 });
 
-const depositTarget = (state: PlayerState, deposit: Deposit): CutTarget => ({
+export const depositTarget = (state: PlayerState, deposit: Deposit): CutTarget => ({
   kind: "deposit",
   deposit,
   id: deposit.id,
@@ -146,7 +130,7 @@ const depositTarget = (state: PlayerState, deposit: Deposit): CutTarget => ({
   restingMs: 0,
 });
 
-const predatorTarget = (state: PlayerState, predator: Predator): CutTarget => ({
+export const predatorTarget = (state: PlayerState, predator: Predator): CutTarget => ({
   kind: "predator",
   predator,
   id: predator.id,
@@ -156,7 +140,7 @@ const predatorTarget = (state: PlayerState, predator: Predator): CutTarget => ({
   restingMs: restingMs(state, predator.id),
 });
 
-function dropTargets(state: PlayerState, show: CutShow): CutTarget[] {
+export function dropTargets(state: PlayerState, show: CutShow): CutTarget[] {
   const found = visiblePlaces(state.worldSeed, state.slot).map((place) =>
     placeTarget(state, place),
   );
@@ -165,14 +149,16 @@ function dropTargets(state: PlayerState, show: CutShow): CutTarget[] {
   return found;
 }
 
-function oceanTargets(state: PlayerState, show: CutShow, limits: CutLimits): CutTarget[] {
-  const rivals = [...oceanRivals(state)].sort((a, b) => a.steps - b.steps).slice(0, limits.rival);
+function oceanTargets(state: PlayerState, show: CutShow): CutTarget[] {
+  const rivals = [...oceanRivals(state)]
+    .sort((a, b) => a.steps - b.steps)
+    .slice(0, TABLE_LIMITS.rival);
   const found = rivals.map((rival) => rivalTarget(state, rival));
-  for (const deposit of nearest(state, reachableDeposits(state), limits.deposit)) {
+  for (const deposit of nearest(state, reachableDeposits(state), TABLE_LIMITS.deposit)) {
     found.push(depositTarget(state, deposit));
   }
   if (!show.predators) return found;
-  for (const predator of nearest(state, reachablePredators(state), limits.predator)) {
+  for (const predator of nearest(state, reachablePredators(state), TABLE_LIMITS.predator)) {
     found.push(predatorTarget(state, predator));
   }
   return found;
@@ -183,9 +169,9 @@ function oceanTargets(state: PlayerState, show: CutShow, limits: CutLimits): Cut
  * proies) ; l'océan ouvert, la goutte devient l'océan : ses rivaux, gisements et prédateurs s'y
  * ajoutent (demande du propriétaire, 19/12/2026). Rien de ce qui n'est pas débloqué (règle F-03).
  */
-export function cutTargets(state: PlayerState, show: CutShow, limits: CutLimits): CutTarget[] {
+export function cutTargets(state: PlayerState, show: CutShow): CutTarget[] {
   const found = dropTargets(state, show);
-  if (show.world) found.push(...oceanTargets(state, show, limits));
+  if (show.world) found.push(...oceanTargets(state, show));
   return found.sort((a, b) => a.durationMs - b.durationMs || a.id.localeCompare(b.id));
 }
 
@@ -201,7 +187,7 @@ export function predatorKeys(level: number): (typeof PREDATOR_KEYS)[number] {
   return PREDATOR_KEYS[Math.max(0, Math.min(PREDATOR_KEYS.length - 1, level))] ?? PREDATOR_KEYS[0];
 }
 
-export function targetName(target: CutTarget, lang: Lang): string {
+export function targetName(target: CutBeing, lang: Lang): string {
   const t = (key: TextKey): string => translate(lang, key);
   switch (target.kind) {
     case "place":
@@ -242,19 +228,4 @@ function leftTarget(state: PlayerState, show: CutShow, id: string): CutTarget | 
   if (sortie?.type !== "hunt" || !show.predators) return undefined;
   const predator = findPredator(state.worldSeed, id, sortie.startedAt);
   return predator === null ? undefined : predatorTarget(state, predator);
-}
-
-/**
- * Les cibles de la coupe : les plus proches de chaque sorte, plus celles où une sortie est en
- * route, cherchées une à une sans plafond, pour qu'un groupe en marche ait toujours sa cible sous
- * les yeux (ADR 0143 point 2), même si d'autres sont venues plus près pendant sa marche.
- */
-export function cutShown(state: PlayerState, show: CutShow, aimed: readonly string[]): CutTarget[] {
-  const near = cutTargets(state, show, CUT_LIMITS);
-  const far = aimed
-    .filter((id) => !near.some((target) => target.id === id))
-    .map((id) => targetById(state, show, id))
-    .filter((target) => target !== undefined);
-  if (far.length === 0) return near;
-  return [...near, ...far].sort((a, b) => a.durationMs - b.durationMs || a.id.localeCompare(b.id));
 }

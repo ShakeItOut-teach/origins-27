@@ -239,10 +239,7 @@ export function App({
   // « Voir sur la carte » dans un rapport de combat ouvre l'onglet Carte (ADR 0063).
   useMapTabOnFocus(go);
   // Les fils d'alliance : lus quand on regarde l'alliance, ou les rivaux depuis l'océan.
-  const { feeds, refresh: refreshFeeds } = useFeeds(
-    community,
-    readsFeeds(here, state.tier >= BALANCE.ocean.tier),
-  );
+  const { feeds, refresh: refreshFeeds } = useFeeds(community, readsFeeds(here, show("worldMap")));
   // Les chemins vers un bâtiment (ADR 0125) : le toucher mène à sa page, sous son bandeau
   // d'arrivée, ou à sa fiche ; la fiche s'ouvre sur la cellule, depuis n'importe quelle page.
   const arrived = useBuildingArrival(state, here, { go, select: setSelected });

@@ -1,17 +1,27 @@
-import { ICON_NAMES, LAYER_ICONS, namesAt, SIDE_NAMES, tableNames } from "../game/cutIcons";
+import type { OceanCell } from "@o27/core";
+import {
+  ICON_NAMES,
+  isAction,
+  LAYER_ICONS,
+  namesAt,
+  SIDE_NAMES,
+  tableNames,
+} from "../game/cutIcons";
 import type { CutIconName } from "../game/cutIcons";
 import { noteGesture } from "../game/gestures";
 import { mapLayers, shownCount, toggleLayer } from "../game/mapFilter";
 import type { MapFilter, MapLayer } from "../game/mapFilter";
+import { axisLabel } from "../game/coords";
 import { translate, fillText } from "../game/text";
 import { useLegend } from "../game/useLegend";
 import type { Lang } from "../game/text";
 import { LegendButton } from "./IconLegend";
 import { LineIcon } from "./LineIcon";
 import { SideShape } from "./SideShape";
+import { LegendTools } from "./LegendTools";
+import type { MapActions } from "./LegendTools";
 import "./Filters.css";
 
-/** Les calques de l'océan : ce qu'on montre ou cache sur la coupe. */
 interface Layers {
   readonly world: boolean;
   readonly inAlliance: boolean;
@@ -19,24 +29,10 @@ interface Layers {
   readonly onFilter: (filter: MapFilter) => void;
 }
 
-/**
- * Le « ? » de la coupe (avec ses calques une fois l'océan ouvert), ou celui du tableau, qui ne
- * nomme que les icônes du tableau, sans calque, sans « vous » ni règle (G-60).
- */
 type Props = { readonly lang: Lang; readonly tier: number } & (
-  ({ readonly view: "cut" } & Layers) | { readonly view: "table" }
+  ({ readonly view: "cut" } & Layers & MapActions) | { readonly view: "table" }
 );
 
-/**
- * Le « ? » de la coupe et du tableau (ADR 0143, règle du propriétaire du 20/12/2026) : la carte
- * se lit en icônes et en chiffres ; un petit point d'interrogation ouvre ce que chacune veut dire.
- * Ouvert, il dit qui est qui (la couleur doublée de la forme de son camp, G-57), nomme les icônes,
- * et, sur la coupe, l'océan ouvert, porte les calques (QV-16, repris de l'ancienne carte) : ce
- * qu'on montre ou cache, au même endroit que ce qui le dit. Un calque éteint se lit fermé, en
- * chiffres (« 3/4 »). Il ne nomme que ce qui existe déjà à l'écran, palier par palier (F-03), et
- * dans le tableau, que les icônes du tableau (G-60). Comme celle des rapports (G-60), Échap la
- * referme et rend le focus au « ? » (`useLegend`).
- */
 export function CutLegend(props: Props) {
   const { lang } = props;
   const cut = props.view === "cut" ? props : null;
@@ -45,9 +41,13 @@ export function CutLegend(props: Props) {
   const t = translate.bind(null, lang);
   const sides = namesAt(SIDE_NAMES, props.tier);
   const named = namesAt(ICON_NAMES, props.tier);
-  const icons = cut === null ? tableNames(named) : named;
-  // L'océan ouvert, sur la coupe : ses calques et sa règle.
+  const icons = cut === null ? tableNames(named) : named.filter(({ icon }) => !isAction(icon));
   const ocean = cut !== null && cut.world;
+  const goTo = (go: (spot: OceanCell) => void) => (spot: OceanCell) => {
+    legend.toggle();
+    legend.button.current?.focus({ preventScroll: true });
+    go(spot);
+  };
   const layers = ocean ? mapLayers(cut.inAlliance) : [];
   return (
     <div className={`cut-legend${open ? " is-open" : ""}`} data-testid="cut-legend">
@@ -70,6 +70,13 @@ export function CutLegend(props: Props) {
           tabIndex={-1}
           data-testid="cut-legend-panel"
         >
+          {cut !== null && (
+            <LegendTools
+              lang={lang}
+              onTable={cut.onTable}
+              onGoTo={cut.onGoTo === null ? null : goTo(cut.onGoTo)}
+            />
+          )}
           {cut !== null && <LegendLayers {...cut} lang={lang} layers={layers} />}
           <ul>
             {cut !== null && (
@@ -89,8 +96,8 @@ export function CutLegend(props: Props) {
             ))}
             {ocean && (
               <li className="cut-legend-ruler">
-                <b aria-hidden="true">10</b>
-                {t("cut.icon.ruler")}
+                <b aria-hidden="true">{axisLabel(lang, "x", 10)}</b>
+                {t("map.ruler")}
               </li>
             )}
           </ul>
@@ -118,7 +125,6 @@ function LayersMark(props: {
   );
 }
 
-/** Les calques de l'océan, dans le « ? » ouvert de la coupe. */
 function LegendLayers(
   props: Layers & { readonly lang: Lang; readonly layers: readonly MapLayer[] },
 ) {

@@ -1,72 +1,7 @@
-/* Ce qui se pose sur la coupe (ADR 0143) : ses cartes, la légende, la jauge des zones, les boutons ronds. */
-/* Les cartes posées dans la coupe : le seuil, la zone fermée, l'objectif. */
-.cut-card {
-  position: absolute;
-  left: 50%;
-  z-index: var(--layer-cut-you);
-  width: min(310px, calc(100% - 3 * var(--space-5)));
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius);
-  background: var(--cut-pill);
-  color: var(--text);
-  transform: translateX(-50%);
-}
-
-/* Le seuil, en bas de la zone au-dessus de la vôtre ; sur la terre ferme, sous son nom. */
-.cut-seuil {
-  bottom: var(--space-4);
-}
-
-.cut-band.is-mine .cut-seuil {
-  top: calc(2 * var(--touch) + var(--space-5));
-  bottom: auto;
-}
-
-.cut-closed,
-.cut-goal {
-  top: 40%;
-  transform: translate(-50%, -50%);
-}
-
-.cut-goal {
-  text-align: center;
-}
-
-.cut-card h3 {
-  margin: var(--space-1) 0;
-  font: 600 var(--font-size-5) / 1.1 var(--font-title);
-}
-
-.cut-card p {
-  margin: 0 0 var(--space-2);
-  color: var(--text-soft);
-  font-size: var(--font-size-2);
-}
-
-.cut-card .button {
-  width: 100%;
-}
-
-/* Le seuil en icônes (ADR 0143) : la zone au-dessus et le bouton rond, puis ses chiffres. */
-.cut-seuil-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.cut-seuil-head h3 {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-/* Le rond de l'action à faire : le filet passe à l'accent, comme un rond allumé (G-07, G-10). */
 .cut-round.is-go {
   border-color: var(--accent);
 }
 
-/* Le jour, la richesse et la garde d'une zone : une icône, un chiffre. */
 .cut-facts {
   display: flex;
   flex-wrap: wrap;
@@ -81,36 +16,10 @@
   gap: var(--space-1);
 }
 
-.cut-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--text-soft);
-  font: 600 var(--font-size-1) var(--font-caps);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-/* Le « ? », en haut à gauche : la carte se lit en icônes, lui dit ce qu'elles veulent dire. */
 .cut-legend {
-  position: absolute;
-  top: var(--space-1);
-  left: var(--space-2);
-  z-index: var(--layer-cut-tools);
-  max-width: min(300px, calc(100% - 2 * var(--space-2)));
-  border-radius: var(--radius);
   color: var(--text);
 }
 
-/* Ouverte, elle passe devant le coin du bas : sa dernière ligne se lit en entier. */
-.cut-legend.is-open {
-  z-index: var(--layer-cut-open);
-  background: var(--panel);
-  box-shadow: var(--float);
-}
-
-/* Les boutons ronds de la carte (G-10, sorte « icône ») : le « ? » et les calques ; « Montrer »
-   est un `.glyph-round` (theme/app.css). */
 .cut-legend-button,
 .cut-layers .filter-chip {
   display: grid;
@@ -122,17 +31,24 @@
   cursor: pointer;
 }
 
-/* Le « ? » se pose sur l'eau : une pastille sombre, sans filet. */
 .cut-legend-button {
   position: relative;
   border: 0;
-  background: var(--cut-pill);
+  background: var(--panel);
   color: var(--text);
 }
 
 .cut-legend-panel {
-  max-height: calc(100vh - 16rem);
+  position: absolute;
+  top: 0;
+  right: calc(100% + var(--space-2));
+  width: min(320px, 100vw - var(--touch) - 2 * var(--space-4));
+  max-height: calc(100dvh - var(--counters-room) - var(--tabs-room) - 2 * var(--space-3));
+  padding-top: var(--space-3);
   overflow-y: auto;
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--float);
 }
 
 .cut-legend ul {
@@ -159,155 +75,6 @@
   font: 500 var(--font-size-1) var(--font-number);
 }
 
-/* La jauge des zones, au bord droit : une case par zone, la vôtre marquée ; le zoom à ses bouts. */
-.cut-depth {
-  position: absolute;
-  top: var(--cut-strip);
-  right: var(--space-1);
-  bottom: calc(var(--touch) + 2 * var(--space-3));
-  z-index: var(--layer-cut-tools);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  width: var(--touch);
-}
-
-/* La piste : les cases des zones, et par-dessus les graduations, qui ne défilent pas avec elles. */
-.cut-depth-track {
-  position: relative;
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-  overflow: clip;
-}
-
-/* Trop courte pour cinq cases de 44 px, la jauge défile (G-11). */
-.cut-depth-zones {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  height: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-}
-
-/* Toute la largeur se touche ; l'eau de la zone n'en est que le bord droit. */
-.cut-depth-zone {
-  position: relative;
-  flex-basis: 0;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-.cut-depth-zone::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 14px;
-  background: var(--cut-field);
-}
-
-.cut-depth-zone.is-mine::after {
-  outline: 3px solid var(--accent);
-  outline-offset: -3px;
-}
-
-.cut-zoom {
-  display: grid;
-  place-items: center;
-  width: var(--touch);
-  height: var(--touch);
-  border: 0;
-  border-radius: 50%;
-  background: var(--cut-pill);
-  color: var(--text);
-  cursor: pointer;
-}
-
-/* Au bout du zoom : éteint, levé et en pointillé (G-12). */
-.cut-zoom:disabled {
-  border: 1px dashed var(--edge);
-  background: var(--raised);
-  color: var(--text-soft);
-  cursor: default;
-}
-
-/* La règle : la distance à votre cellule, au bord haut et au bord droit, un cran et un nombre. */
-.cut-ruler {
-  position: absolute;
-  top: 0;
-  right: var(--cut-side);
-  left: 0;
-  height: var(--cut-strip);
-  z-index: var(--layer-cut-ruler);
-  pointer-events: none;
-  color: var(--text-soft);
-  font: 500 var(--font-size-1) var(--font-number);
-}
-
-.cut-ruler-across,
-.cut-ruler-down {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  white-space: nowrap;
-}
-
-.cut-ruler-across {
-  top: 50%;
-  flex-direction: column;
-  transform: translate(-50%, -50%);
-}
-
-.cut-ruler-down {
-  right: calc(var(--space-4) + var(--space-1));
-  flex-direction: row-reverse;
-  color: var(--text-soft);
-  font: 500 var(--font-size-1) var(--font-number);
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-.cut-ruler-across::before,
-.cut-ruler-down::before {
-  content: "";
-  background: currentcolor;
-}
-
-.cut-ruler-across::before {
-  width: 1px;
-  height: 6px;
-}
-
-.cut-ruler-down::before {
-  width: 6px;
-  height: 1px;
-}
-
-/* Le coin du bas : l'astuce, la récolte automatique, « Aller à… », revenir à soi. */
-.cut-corner {
-  position: absolute;
-  left: var(--space-3);
-  right: var(--space-3);
-  bottom: var(--space-3);
-  z-index: var(--layer-cut-tools);
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  gap: var(--space-3);
-  pointer-events: none;
-}
-
-.cut-corner > * {
-  pointer-events: auto;
-}
-
 .cut-round {
   position: relative;
   display: grid;
@@ -332,41 +99,29 @@
   border-color: var(--accent);
 }
 
-/* Un être ou le nom d'une zone passe dessous : l'astuce devient transparente, on le voit (le
-   propriétaire, 21/12/2026, `game/cutSeeThrough.ts`). */
-.cut-tip[data-through] {
-  opacity: 0.25;
+.cut-actions {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0 var(--space-3) var(--space-3);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .cut-tip {
-    transition: opacity var(--dur-appear) var(--ease-natural);
-  }
+.cut-action {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
-.cut-tip {
-  flex: 1;
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--cut-pill);
-  color: var(--text-soft);
-  font-size: var(--font-size-1);
+.cut-action svg {
+  color: var(--accent);
 }
 
-/* « Aller à… » : le champ des coordonnées, posé au-dessus du coin. */
 .cut-goto-form {
-  position: absolute;
-  right: 0;
-  bottom: calc(var(--touch) + var(--space-3));
   display: grid;
   grid-template-columns: 1fr auto;
   gap: var(--space-2);
-  width: min(340px, 100%);
-  padding: var(--space-3);
-  border-radius: var(--radius);
-  background: var(--panel);
-  box-shadow: var(--float);
+  padding: var(--space-1) 0;
 }
 
 .cut-goto-input {
@@ -390,12 +145,11 @@
   font: 500 var(--font-size-2) var(--font-number);
 }
 
-/* Les calques, dans la légende ouverte : ce qu'on montre, au même endroit que ce qui le dit. */
 .cut-layers {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3) var(--space-3) calc(var(--touch) + var(--space-2));
+  padding: 0 var(--space-3) var(--space-3);
   color: var(--text-soft);
 }
 
@@ -406,14 +160,12 @@
   color: var(--text-soft);
 }
 
-/* Un calque allumé : le fond se lève, l'icône et le filet passent à l'accent (G-07). */
 .cut-layers .filter-chip[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--raised);
   color: var(--accent);
 }
 
-/* Un calque éteint se lit sur le « ? » fermé : combien sont montrés, en chiffres. */
 .cut-legend-mark {
   position: absolute;
   top: calc(-1 * var(--space-1));
@@ -425,8 +177,26 @@
   font: 500 var(--font-size-1) var(--font-number);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cut-scroll {
-    scroll-behavior: auto;
-  }
+.cut-cell {
+  position: relative;
+  border-radius: 50%;
+  background: var(--slide-water);
+}
+
+.cut-cell::before,
+.cut-cell::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+
+.cut-cell::before {
+  inset: 20%;
+  border: 3px solid var(--cell-edge);
+  background: var(--cell-wash);
+}
+
+.cut-cell::after {
+  inset: 41%;
+  background: var(--cell-edge);
 }

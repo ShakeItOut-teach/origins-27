@@ -76,7 +76,7 @@ import { UPDATE_GESTURES } from "./updates";
  * `legendRail`, celle des alertes et des événements ; `legendApex`, celle de la sortie des eaux ;
  * `legendArrival`, celle de l'arrivée ; `legendReports`, celle de la liste des Récits ;
  * `legendMap`, celle de la Carte ; `legendForecast`, celle de la prévision d'un combat (fiche d'une
- * proie, d'un rival, du Léviathan).
+ * proie, d'un rival, du Léviathan) ; `legendDefend`, celle d'un renfort.
  * `eventSheet` : la fiche d'un événement ouverte d'un toucher dans la liste des événements, le
  * seul endroit d'où elle s'ouvre et d'où part la chasse au Léviathan.
  */
@@ -199,18 +199,23 @@ export const GESTURES = [
   "menuStain",
   "menuReset",
   "slideFromTable",
-  // La carte en v3 (ADR 0143) : le menu ouvert, chacune de ses entrées, le tableau trié ou une
-  // cible ouverte depuis lui, les trois boutons de la prévision, une case choisie sur l'eau.
   "cutMenu",
   "cutMenuTable",
   "cutMenuCut",
   "cutMenuMove",
+  "cutPickCell",
+  "mapTable",
   "cutTableSort",
   "cutTableTarget",
   "forecastJust",
   "forecastAdd",
   "forecastSpy",
-  "cutPickCell",
+  "partyAll",
+  "partyThird",
+  "partyJust",
+  "partySlid",
+  "partyTyped",
+  "mapPickCell",
   "cutMarches",
   // G-60 partout : la légende du « ? » ouverte, écran par écran.
   "legendCell",
@@ -227,6 +232,7 @@ export const GESTURES = [
   "legendStory",
   "legendMap",
   "legendForecast",
+  "legendDefend",
   "legendMarches",
   "eventSheet",
   ...TUTORIAL_GESTURES,

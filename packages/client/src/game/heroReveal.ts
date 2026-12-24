@@ -7,7 +7,7 @@ import { heroCellsNeeded, starUpCost } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
 import { HERO_IDS } from "@o27/data";
 import type { ChestRank, HeroId } from "@o27/data";
-import { isUnlocked } from "./revealKind";
+import { isToFind, isUnlocked } from "./revealKind";
 import type { RevealKind } from "./revealKind";
 import { isVisible } from "./unlock";
 
@@ -93,6 +93,7 @@ export function revealsOf(
 export interface RevealSummary {
   /** Les héros sortis des capsules, chacun une fois, dans l'ordre. */
   readonly heroes: readonly HeroId[];
+  readonly toFind: readonly HeroId[];
   readonly newHeroes: readonly HeroId[];
   readonly cells: number;
   readonly amber: number;
@@ -101,8 +102,11 @@ export interface RevealSummary {
 }
 
 export function summaryOf(reveals: readonly Reveal[]): RevealSummary {
+  const heroes = [...new Set(reveals.map((reveal) => reveal.hero))];
+  const found = new Set(reveals.filter((reveal) => !isToFind(reveal)).map(({ hero }) => hero));
   return {
-    heroes: [...new Set(reveals.map((reveal) => reveal.hero))],
+    heroes,
+    toFind: heroes.filter((hero) => !found.has(hero)),
     newHeroes: reveals.filter(isUnlocked).map((reveal) => reveal.hero),
     cells: reveals.reduce((sum, reveal) => sum + reveal.cells, 0),
     amber: reveals.reduce((sum, reveal) => sum + reveal.amber, 0),

@@ -3,18 +3,18 @@
  * Tenus par le jeu, sans texte libre. Une attaque contre un allié y paraît avant d'arriver, et
  * on peut lui envoyer des renforts. Le client ne fait que lire et afficher : le serveur fait foi.
  */
-import { escortTrip, partySize } from "@o27/core";
 import type { Battle, PlayerState } from "@o27/core";
-import type { Order, TextKey, TroopId } from "@o27/data";
+import type { Order, TextKey } from "@o27/data";
 import { useEffect, useState } from "react";
-import { escortBlocked } from "../game/blocked";
 import type { BattleNames } from "../game/battleReport";
 import type { Community, FeedAttack, Feeds } from "../game/community";
 import { formatAway, formatCount, formatDuration, translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import type { BattleReport } from "../game/reportText";
-import { GlyphClose } from "./GlyphClose";
-import { PartyRows, useParty } from "./PartyPicker";
+import { createPart } from "../game/lazyPart";
+import { OnDemand } from "./OnDemand";
+
+const defendSheet = createPart(() => import("./DefendSheet").then((module) => module.DefendSheet));
 
 /** Les fils sont relus toutes les trente secondes tant qu'ils sont à l'écran. */
 const REFRESH_MS = 30_000;
@@ -207,19 +207,62 @@ interface Props {
   readonly onOpenBattle: (opened: ReturnType<typeof feedReport>) => void;
 }
 
-/** Les deux fils du banc, et les renforts à envoyer à un allié attaqué. */
 export function FeedsPanel({ state, lang, feeds, onRefresh, onOrder, onOpenBattle }: Props) {
-  const t = (key: TextKey): string => translate(lang, key);
   const [defending, setDefending] = useState<FeedAttack | null>(null);
+  const attack = feeds?.attacks.find((one) => one.id === defending?.id) ?? defending;
+  return (
+    <>
+      {feeds ? (
+        <FeedLists {...{ state, lang, feeds, onOpenBattle }} onDefend={setDefending} />
+      ) : (
+        <p className="account-note">
+          {translate(lang, feeds === null ? "feed.offline" : "feed.loading")}
+        </p>
+      )}
+      {attack !== null && (
+        <OnDemand
+          part={defendSheet}
+          sheet
+          onDismiss={() => {
+            setDefending(null);
+          }}
+          props={{
+            ...{ state, lang },
+            attack,
+            over: attack.status === "pending" ? null : attackLine(lang, attack, state.now),
+            onClose: () => {
+              setDefending(null);
+            },
+            onSend: (party) => {
+              const sent = onOrder({
+                type: "reinforceAlly",
+                attack: attack.id,
+                slot: attack.defenderSlot,
+                party,
+              });
+              if (sent) {
+                setDefending(null);
+                onRefresh();
+              }
+              return sent;
+            },
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function FeedLists(props: {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly feeds: Feeds;
+  readonly onDefend: (attack: FeedAttack) => void;
+  readonly onOpenBattle: Props["onOpenBattle"];
+}) {
+  const { state, lang, feeds, onOpenBattle } = props;
+  const t = (key: TextKey): string => translate(lang, key);
   const n = (value: number): string => formatCount(value, lang);
-
-  if (feeds === undefined) {
-    return <p className="account-note">{t("feed.loading")}</p>;
-  }
-  if (feeds === null) {
-    return <p className="account-note">{t("feed.offline")}</p>;
-  }
-
   return (
     <div className="feeds" data-testid="feeds">
       <h3 className="sheet-title">{t("feed.attacks")}</h3>
@@ -282,7 +325,7 @@ export function FeedsPanel({ state, lang, feeds, onRefresh, onOrder, onOpenBattl
                     className="button button-quiet"
                     data-testid="feed-defend"
                     onClick={() => {
-                      setDefending(attack);
+                      props.onDefend(attack);
                     }}
                   >
                     {t("feed.defend")}
@@ -311,98 +354,6 @@ export function FeedsPanel({ state, lang, feeds, onRefresh, onOrder, onOpenBattl
           </li>
         ))}
       </ol>
-
-      {defending !== null && (
-        <DefendSheet
-          state={state}
-          lang={lang}
-          attack={defending}
-          onClose={() => {
-            setDefending(null);
-          }}
-          onSend={(party) => {
-            const sent = onOrder({
-              type: "reinforceAlly",
-              attack: defending.id,
-              slot: defending.defenderSlot,
-              party,
-            });
-            if (sent) {
-              setDefending(null);
-              onRefresh();
-            }
-          }}
-        />
-      )}
-    </div>
-  );
-}
-
-/** Choisir les cellules filles à envoyer défendre un allié. */
-function DefendSheet({
-  state,
-  lang,
-  attack,
-  onClose,
-  onSend,
-}: {
-  readonly state: PlayerState;
-  readonly lang: Lang;
-  readonly attack: FeedAttack;
-  readonly onClose: () => void;
-  readonly onSend: (party: Record<TroopId, number>) => void;
-}) {
-  const t = (key: TextKey): string => translate(lang, key);
-  const pick = useParty(state);
-  const { party } = pick;
-  const trip = escortTrip(state, attack.defenderSlot);
-  const blocked = escortBlocked(state, { trip, resolveAt: attack.resolveAt }, lang);
-
-  return (
-    <div className="veil veil-bottom" onClick={onClose}>
-      <div
-        className="sheet"
-        role="dialog"
-        aria-modal="true"
-        data-testid="defend-sheet"
-        onClick={(event) => {
-          event.stopPropagation();
-        }}
-      >
-        <div className="sheet-head sheet-head-plain">
-          <div>
-            <h2>{fill(t("feed.defendTitle"), { name: attack.defenderName })}</h2>
-          </div>
-          <GlyphClose label={t("action.close")} onClose={onClose} />
-        </div>
-        <p className="sheet-role">{t("feed.defendHint")}</p>
-        {trip !== null && (
-          <p className="sheet-building" data-testid="defend-trip">
-            {fill(t("feed.trip"), {
-              t: formatDuration(trip, lang),
-              c: formatDuration(Math.max(0, attack.resolveAt - state.now), lang),
-            })}
-          </p>
-        )}
-        {blocked === null ? (
-          <PartyRows {...pick} state={state} lang={lang} />
-        ) : (
-          <p className="sheet-building is-warning" data-testid="defend-blocked">
-            {blocked}
-          </p>
-        )}
-        <button
-          type="button"
-          className="button"
-          disabled={blocked !== null || partySize(party) === 0}
-          data-testid="defend-send"
-          onClick={() => {
-            onSend(party);
-          }}
-        >
-          {t("feed.send")}
-        </button>
-      </div>
     </div>
   );
 }

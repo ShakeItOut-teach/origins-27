@@ -3,10 +3,6 @@
  * groupe qui suffit. Aucun calcul de combat ici : la force d'un groupe, la garde et qui l'emporte
  * viennent des fonctions de `core` (huntForce, forceAgainst, foePower, guardEstimate, huntWins,
  * raidWins), les mêmes que le moteur ; contre un organisme simulé, ses branches comprises.
- * Contre le monde, la garde est exacte (« Juste assez ») ; contre un rival non espionné, une
- * fourchette (« Assez au pire ») ; contre un autre joueur, rien sans espionnage, et avec, la
- * défense de son rapport, un repère et jamais une garde exacte (décision du propriétaire du
- * 18/12/2026 : la garde exacte contre les organismes simulés seulement, T1-18).
  */
 import {
   foePower,
@@ -22,12 +18,10 @@ import {
   spiedLevel,
   spyReveal,
 } from "@o27/core";
-import type { PlayerState, Rival } from "@o27/core";
+import type { Party, PlayerState, Rival } from "@o27/core";
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { PreyKind, TroopId } from "@o27/data";
 import type { CutTarget } from "./cutTargets";
-
-type Party = Readonly<Record<TroopId, number>>;
 
 /** Ce que l'écran sait de la garde à battre. */
 export type Guard =
@@ -123,18 +117,10 @@ export function bubbleVerdict(fight: Fight, party: Party): Verdict {
   return verdictOf({ ...fight, force: fight.bubble.force }, party);
 }
 
-/**
- * La garde à dépasser pour gagner à coup sûr ; `null` si on ne la connaît pas, ou si l'on n'a que
- * le rapport d'un espion (rien n'est sûr contre un autre joueur).
- */
-export function worstGuard(guard: Guard): number | null {
-  if (guard.known === "exact") return guard.value;
-  return guard.known === "range" ? guard.high : null;
-}
-
 /** Le chiffre de la garde dans la barre : la garde au pire, ou la défense du rapport. */
 export function shownGuard(guard: Guard): number | null {
-  return guard.known === "report" ? guard.value : worstGuard(guard);
+  if (guard.known === "none") return null;
+  return guard.known === "range" ? guard.high : guard.value;
 }
 
 /** Il faut être strictement plus fort : à égalité, la garde tient (la règle du moteur). */
@@ -156,12 +142,8 @@ function unitForces(fight: Fight): Map<TroopId, number> {
   return units;
 }
 
-/**
- * Le plus petit groupe qui passe la garde au pire, les cellules les plus fortes d'abord ; `null`
- * si la garde est inconnue ou si toutes les cellules ne suffisent pas.
- */
 export function justEnough(fight: Fight, troops: Party): Party | null {
-  const guard = worstGuard(fight.guard);
+  const guard = shownGuard(fight.guard);
   if (guard === null) return null;
   const units = unitForces(fight);
   const order = TROOP_IDS.filter((id) => (units.get(id) ?? 0) > 0 && troops[id] > 0).sort(
@@ -202,15 +184,12 @@ function smallestCount(
 }
 
 export interface Shortfall {
-  /** L'attaque qui manque pour passer la garde au pire. */
   readonly need: number;
-  /** La façon la plus courte de l'ajouter : une seule sorte ; `null` si l'armée ne suffit pas. */
   readonly add: { readonly troop: TroopId; readonly count: number } | null;
 }
 
-/** Ce qui manque au groupe pour gagner à coup sûr ; `null` s'il gagne, ou si la garde est inconnue. */
 export function shortfall(fight: Fight, party: Party, troops: Party): Shortfall | null {
-  const guard = worstGuard(fight.guard);
+  const guard = shownGuard(fight.guard);
   if (guard === null) return null;
   const force = fight.force(party);
   if (fight.wins(force, guard)) return null;
@@ -226,11 +205,29 @@ export function shortfall(fight: Fight, party: Party, troops: Party): Shortfall 
   return { need: guard - force + 1, add };
 }
 
-/** Ce qu'on garde à la maison pour que parte exactement ce groupe. */
-export function keptToSend(troops: Party, party: Party): Record<TroopId, number> {
-  const kept = partyOf();
-  for (const id of TROOP_IDS) kept[id] = Math.max(0, troops[id] - party[id]);
-  return kept;
+export interface Gauge {
+  readonly fill: number;
+  readonly low: number;
+  readonly high: number;
+}
+
+const GAUGE_ROOM = 1.04;
+
+export function gaugeOf(fight: Fight, party: Party, troops: Party): Gauge | null {
+  const { guard } = fight;
+  if (guard.known === "none") return null;
+  const [low, high] =
+    guard.known === "range" ? [guard.low, guard.high] : [guard.value, guard.value];
+  const full = Math.max(1, fight.force(troops), high) * GAUGE_ROOM;
+  return { fill: fight.force(party) / full, low: low / full, high: high / full };
+}
+
+const SAMPLE = 100;
+
+export function counterOf(fight: Fight, troop: TroopId): number | null {
+  const sample = fight.force(partyOf({ [troop]: SAMPLE }));
+  const percent = Math.round((sample * 100) / (SAMPLE * BALANCE.troops[troop].power));
+  return percent > 100 ? percent : null;
 }
 
 /** Le mot court du tableau : ce que donnerait toute l'armée, ou ce qu'est la cible. */

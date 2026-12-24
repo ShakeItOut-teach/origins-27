@@ -1,7 +1,7 @@
 import { zoneFacts } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { zoneNameKey } from "@o27/data";
-import type { CutMoment } from "../game/cutMemory";
+import type { MapMoment } from "../game/mapMemory";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { cutCellLook } from "../game/cutCell";
@@ -11,16 +11,10 @@ import { GlyphClose } from "./GlyphClose";
 import { LineIcon } from "./LineIcon";
 import "./CutMomentCard.css";
 
-/**
- * Un moment de la carte mis en scène comme une récompense (prototype v3) : la remontée dans une
- * nouvelle zone (son nom, sa richesse et sa garde en icônes et chiffres, ADR 0143), ou l'océan qui
- * s'ouvre au-dessus de la goutte.
- * La coupe a déjà fait le chemin derrière la carte ; elle se ferme sur la zone ou sur la cellule.
- */
 export function CutMomentCard(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
-  readonly moment: Exclude<CutMoment, null>;
+  readonly moment: Exclude<MapMoment, null>;
   readonly onClose: () => void;
   readonly onHome: () => void;
 }) {

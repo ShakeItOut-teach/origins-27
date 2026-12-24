@@ -1,6 +1,6 @@
 const fs = require("node:fs");
-const path = require("node:path");
 const { open, sleep } = require("../video/navigateur.cjs");
+const { FROZEN, SIZES, byId, drag, key, keyboard, shoot } = require("./gestes.cjs");
 const { load, openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
@@ -11,21 +11,10 @@ const TIER = 12;
 const LAST = "o27.derniere-naissance.v1";
 const MICRO = 1_000_000;
 
-const SIZES = [
-  { width: 320, height: 568, keyboard: 253 },
-  { width: 375, height: 667, keyboard: 260 },
-  { width: 412, height: 900, keyboard: 330 },
-  { width: 1280, height: 800, keyboard: 0 },
-];
 const TALL = { width: 375, height: 812, keyboard: 0 };
 const SHORT = { width: 667, height: 330, keyboard: 0 };
 
 const ARMY = { hunter: 300, armored: 180, swift: 125, rotifer: 36, copepod: 9 };
-
-const FROZEN = `
-  localStorage.setItem("o27.essai.horloge", JSON.stringify({
-    real: Date.now() + 600_000, game: Date.now(), speed: 60,
-  }));`;
 
 const AFTER_NIGHTS = `${FROZEN}
   state.seasonStart = state.now - 12 * 86_400_000;`;
@@ -125,13 +114,7 @@ async function start(browser, size, scene) {
   return page;
 }
 
-async function shoot(page, size, name) {
-  if (OUT === null) return;
-  await page.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: 2, y: 2 });
-  await sleep(200);
-  const file = `${name}-${String(size.width)}x${String(size.height)}.jpg`;
-  fs.writeFileSync(path.join(OUT, file), await page.shot(90));
-}
+const SLIDER = { range: `document.querySelector('${byId("slider-range")}')`, thumb: 28 };
 
 const picked = `document.querySelector('.troop-tile[aria-pressed="true"]')?.dataset.testid`;
 const count = `document.querySelector('[data-testid="slider-field"]').value`;
@@ -220,48 +203,10 @@ const SCENES = [
   },
 ];
 
-async function drag(page, share) {
-  const [x, y, width] = await page.evaluate(`(() => {
-    const box = document.querySelector('[data-testid="slider-range"]').getBoundingClientRect();
-    return [box.x, box.y + box.height / 2, box.width];
-  })()`);
-  const at = (part) => ({ x: x + 14 + (width - 28) * part, y, button: "left", clickCount: 1 });
-  const from = await page.evaluate(`(() => {
-    const range = document.querySelector('[data-testid="slider-range"]');
-    return Number(range.value) / Number(range.max);
-  })()`);
-  await page.call("Input.dispatchMouseEvent", { type: "mousePressed", ...at(from) });
-  for (let step = 1; step <= 8; step++)
-    await page.call("Input.dispatchMouseEvent", {
-      type: "mouseMoved",
-      ...at(from + ((share - from) * step) / 8),
-      buttons: 1,
-    });
-  await page.call("Input.dispatchMouseEvent", { type: "mouseReleased", ...at(share) });
-  await sleep(150);
-}
-
 async function type(page, text) {
   await page.tap('[data-testid="slider-field"]');
   await page.call("Input.insertText", { text });
   await sleep(150);
-}
-
-const key = (name, code) => ({ key: name, code: name, windowsVirtualKeyCode: code });
-
-async function keyboard(page, height) {
-  await page.evaluate(`(() => {
-    const view = window.visualViewport;
-    Object.defineProperty(view, "height", { configurable: true, get: () => innerHeight - ${String(height)} });
-    view.dispatchEvent(new Event("resize"));
-    document.querySelector("#essai-clavier")?.remove();
-    if (${String(height)} === 0) return;
-    const keys = document.createElement("div");
-    keys.id = "essai-clavier";
-    keys.style.cssText = "position:fixed;inset:auto 0 0;height:${String(height)}px;background:#2b2d31";
-    document.querySelector("dialog, .dialog, [role=dialog]").append(keys);
-  })()`);
-  await sleep(250);
 }
 
 async function using(page, size) {
@@ -274,14 +219,14 @@ async function using(page, size) {
   await choose(page, "copepod");
   await sleep(120);
   const rest = await page.evaluate(measure);
-  await drag(page, 0.5);
+  await drag(page, SLIDER, 0.5);
   const max = Number(
     await page.evaluate(`document.querySelector('[data-testid="slider-range"]').max`),
   );
   const slid = Number(await page.evaluate(count));
   if (Math.abs(slid - max / 2) > 1)
     found.push(`glisser à moitié donne ${String(slid)} sur ${String(max)}`);
-  await shoot(page, size, "choisie");
+  await shoot(page, OUT, size, "choisie");
   const after = await page.evaluate(measure);
   found.push(...moved(rest, [{ troop: "copepod glissé", ...after }]));
   await page.press(key("ArrowRight", 39));
@@ -307,7 +252,7 @@ async function using(page, size) {
     if (Math.abs(lifted.bottom - size.keyboard) > 1)
       found.push(`le panneau n'est pas posé sur le clavier (${String(lifted.bottom)})`);
     found.push(...moved(lifted, [{ troop: "clavier", ...lifted }]));
-    await shoot(page, size, "clavier");
+    await shoot(page, OUT, size, "clavier");
     if (await page.evaluate(free("rotifer"))) {
       await choose(page, "rotifer");
       await expect(
@@ -336,7 +281,7 @@ async function using(page, size) {
     true,
   );
   if (size.width < 768) await page.call("Emulation.setTouchEmulationEnabled", { enabled: true });
-  await shoot(page, size, "naissances");
+  await shoot(page, OUT, size, "naissances");
   await page.call("Emulation.setTouchEmulationEnabled", { enabled: false });
   const born = await page.evaluate(measure);
   found.push(...moved(rest, [{ troop: "copepod, naissance en cours", ...born }]));
@@ -355,7 +300,7 @@ async function using(page, size) {
 async function enterOnSlider(page) {
   await page.evaluate(`document.querySelector(".troops-scroll").scrollTop = 0`);
   await choose(page, "copepod");
-  await drag(page, 0.3);
+  await drag(page, SLIDER, 0.3);
   const asked = Number(await page.evaluate(count));
   await page.evaluate(`(() => {
     window.essaiSent = 0;
@@ -414,7 +359,7 @@ async function oneSize(browser, size) {
         !(await page.evaluate(`!!document.querySelector('[data-testid="${path}"]')`))
       )
         failures.push(`le refus ${path} n'est pas montré`);
-      await shoot(page, size, scene.name);
+      await shoot(page, OUT, size, scene.name);
       const seen = await everyTroop(page);
       first ??= seen[0];
       const rest = scene.troops === undefined ? first : { ...first, tiles: seen[0].tiles };
@@ -422,7 +367,7 @@ async function oneSize(browser, size) {
         await page.tap('[data-testid="slider-max"]');
         await sleep(120);
         seen.push({ troop: "au maximum", ...(await page.evaluate(measure)) });
-        await shoot(page, size, "immense-max");
+        await shoot(page, OUT, size, "immense-max");
       }
       failures.push(...moved(rest, seen));
       failures.push(...(await lastLine(page)));
@@ -464,7 +409,7 @@ async function longNames(browser, size) {
           const chosen = ${picked} === "troop-pick-${troop}";
           return { text: name.textContent, whole: chosen && name.scrollWidth <= name.clientWidth };
         })()`);
-        await shoot(page, size, `nom-long-${troop}-${lang}`);
+        await shoot(page, OUT, size, `nom-long-${troop}-${lang}`);
         const label = `${String(size.width)}x${String(size.height)}-nom long ${name.text}`;
         console.log(name.whole ? `ok    ${label}` : `ÉCHEC ${label} : coupé dans le panneau`);
         if (!name.whole) failed += 1;
@@ -478,11 +423,11 @@ async function longNames(browser, size) {
 
 async function more(page, size) {
   const found = await unfold(page, "upgrade-fold");
-  await shoot(page, size, "ameliorer");
+  await shoot(page, OUT, size, "ameliorer");
   await page.evaluate(`document.querySelector(".troops-scroll").scrollTo(0, 0)`);
   await page.tap(".troops-help");
   await sleep(400);
-  await shoot(page, size, "aide");
+  await shoot(page, OUT, size, "aide");
   return found;
 }
 
@@ -508,7 +453,7 @@ async function inQueue(browser, size) {
         `document.querySelector('[data-testid="sheet-action"]')?.textContent`,
       );
       if (label !== wanted) found.push(`le bouton dit « ${String(label)} », pas « ${wanted} »`);
-      await shoot(page, size, id === "sheet-queued" ? "mettre-en-file" : "ameliorer-long");
+      await shoot(page, OUT, size, id === "sheet-queued" ? "mettre-en-file" : "ameliorer-long");
       await page.evaluate(
         `document.querySelector('[data-testid="sheet-action"]')?.scrollIntoView({ block: "nearest" })`,
       );
@@ -516,7 +461,7 @@ async function inQueue(browser, size) {
       await sleep(900);
       await openSheet(page);
       found.push(...(await lastLine(page)));
-      await shoot(page, size, id === "sheet-queued" ? "en-file" : "chantier");
+      await shoot(page, OUT, size, id === "sheet-queued" ? "en-file" : "chantier");
       const where = await page.evaluate(seen(id));
       if (where !== "vu") found.push(`${id} : ${where}`);
     }
@@ -546,7 +491,7 @@ async function pictures(browser, size) {
         const open = await page.evaluate(measure);
         found.push(...moved({ ...rest, tiles: open.tiles }, [{ troop: scene.name, ...open }]));
       }
-      await shoot(page, size, scene.name);
+      await shoot(page, OUT, size, scene.name);
       if (scene.name === "premiere-visite") found.push(...(await more(page, size)));
     } finally {
       await page.close();
@@ -566,7 +511,7 @@ async function pictures(browser, size) {
       await load(page, `${BASE}/`);
       await sleep(2500);
       await openSheet(page);
-      await shoot(page, size, name);
+      await shoot(page, OUT, size, name);
     } finally {
       await page.close();
     }
@@ -587,7 +532,7 @@ async function onShortScreen(browser) {
     if (!(await page.evaluate(reachable(selector)))) found.push(`${selector} : hors d'atteinte`);
   };
   try {
-    await shoot(page, SHORT, "repos");
+    await shoot(page, OUT, SHORT, "repos");
     for (const troop of await troopsShown(page)) {
       await bring(`[data-testid="troop-pick-${troop}"]`);
       await choose(page, troop);
@@ -596,9 +541,9 @@ async function onShortScreen(browser) {
         found.push(`${troop} : n'a pas été choisie`);
     }
     await bring('[data-testid^="upgrade-"]');
-    await shoot(page, SHORT, "lignes");
+    await shoot(page, OUT, SHORT, "lignes");
     await bring('[data-testid^="train-"]');
-    await shoot(page, SHORT, "naitre");
+    await shoot(page, OUT, SHORT, "naitre");
   } finally {
     await page.close();
   }

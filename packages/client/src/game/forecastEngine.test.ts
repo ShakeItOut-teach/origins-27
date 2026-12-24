@@ -1,0 +1,191 @@
+import {
+  advance,
+  applyOrder,
+  createPlayer,
+  DAY_MS,
+  heroArmyPercent,
+  humanCard,
+  intelOf,
+  modifierPercent,
+  newHeroes,
+  oceanRivals,
+  partyOf,
+  resolveDuel,
+  sortiesOf,
+  withCrowd,
+} from "@o27/core";
+import type { OwnedHero, Party, PlayerState } from "@o27/core";
+import { BALANCE, HEROES, TROOP_IDS } from "@o27/data";
+import type { HeroId, Order } from "@o27/data";
+import { describe, expect, it } from "vitest";
+import { cutTargets } from "./cutTargets";
+import type { CutTarget } from "./cutTargets";
+import { fightOf, justEnough, rivalFight, shownGuard, verdictOf } from "./targetForecast";
+
+const SEASON = 1_800_000_000_000;
+const NOW = SEASON + 12 * DAY_MS;
+const TOP: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, experience: 0 };
+const GROWN: OwnedHero = { level: 12, stars: 2, experience: 0 };
+const SEEN = BALANCE.rivals.spy.reveal.everything;
+
+const born: PlayerState = {
+  ...createPlayer(7, SEASON, NOW, { worldSeed: 27, slot: 4 }),
+  tier: 9,
+  energy: 1000,
+  troops: partyOf(Object.fromEntries(TROOP_IDS.map((id) => [id, 400]))),
+};
+const plain = advance(born, NOW).state;
+
+const helped: PlayerState = {
+  ...plain,
+  organelles: { ...plain.organelles, symbiosome: 9 },
+  evolutions: { ...plain.evolutions, ferocity: 4, venom: 5 },
+};
+
+const led = (state: PlayerState, hero: HeroId, owned: OwnedHero): PlayerState => ({
+  ...state,
+  heroes: { ...newHeroes(), owned: { [hero]: owned }, offense: hero },
+});
+
+const LEADERS: readonly (readonly [string, PlayerState])[] = [
+  ["un Légendaire au plus haut, Symbiosome et recherches", led(helped, "heros-mosasaure", TOP)],
+  ["un Mythique au plus haut, seul bonus d'attaque", led(plain, "heros-megalodon", TOP)],
+  ["un Commun au niveau 12, deux étoiles, seul bonus", led(plain, "heros-limule", GROWN)],
+];
+
+const foesOf = (state: PlayerState): CutTarget[] =>
+  cutTargets(state, { prey: true, world: true, predators: true }).filter(
+    (target) => fightOf(state, target) !== null && target.restingMs === 0,
+  );
+
+function spying(state: PlayerState): PlayerState {
+  const rivals = foesOf(state).filter(({ kind }) => kind === "rival");
+  return {
+    ...state,
+    spyLevels: Object.fromEntries(rivals.map(({ id }) => [id, SEEN])),
+    spiedUntil: Object.fromEntries(rivals.map(({ id }) => [id, NOW + DAY_MS])),
+  };
+}
+
+function orderFor(target: CutTarget, party: Party): Order {
+  if (target.kind === "prey") return { type: "sendHunt", prey: target.id, party };
+  if (target.kind === "predator") return { type: "huntPredator", predator: target.id, party };
+  return { type: "sendRaid", rival: target.id, party };
+}
+
+function fought(state: PlayerState, target: CutTarget, party: Party) {
+  const sent = applyOrder(state, orderFor(target, party), state.now);
+  if (!sent.ok) throw new Error(`${target.id} : ${sent.error}`);
+  const [out] = [...sortiesOf(sent.state, "hunt"), ...sortiesOf(sent.state, "raid")];
+  if (out === undefined) throw new Error("une sortie attendue");
+  const { events } = advance(sent.state, out.resolveAt);
+  const end = events.find(({ type }) => type === "huntResolved" || type === "raidResolved");
+  if (end?.type !== "huntResolved" && end?.type !== "raidResolved")
+    throw new Error("un combat attendu");
+  return { won: end.won, guard: out.power };
+}
+
+describe("« Juste assez » annoncé gagnant gagne au moteur, héros compris (ADR 0173, ADR 0174)", () => {
+  it.each(LEADERS)("%s : bêtes et rivaux espionnés, au plus juste", (_, hero) => {
+    const state = spying(hero);
+    expect(heroArmyPercent(state, "attack")).toBeGreaterThan(0);
+    const met = { prey: 0, predator: 0, rival: 0 };
+    let owed = 0;
+    for (const target of foesOf(state)) {
+      const fight = fightOf(state, target);
+      const party = fight === null ? null : justEnough(fight, state.troops);
+      if (fight === null || party === null) continue;
+      expect(verdictOf(fight, party)).toBe("win");
+      const { won, guard } = fought(state, target, party);
+      expect([target.id, won, guard]).toEqual([target.id, true, shownGuard(fight.guard)]);
+      for (const id of TROOP_IDS.filter((one) => party[one] > 0)) {
+        const fewer = { ...party, [id]: party[id] - 1 };
+        if (TROOP_IDS.every((one) => fewer[one] === 0)) continue;
+        expect(verdictOf(fight, fewer)).toBe("lose");
+        expect(fought(state, target, fewer).won).toBe(false);
+      }
+      const leaderless = { ...state, heroes: { ...state.heroes, offense: null } };
+      if (!fought(leaderless, target, party).won) owed++;
+      if (target.kind === "prey" || target.kind === "predator" || target.kind === "rival")
+        met[target.kind]++;
+    }
+    expect(Math.min(...Object.values(met)), JSON.stringify(met)).toBeGreaterThan(0);
+    expect(owed).toBeGreaterThan(0);
+  });
+
+  it("le Mythique au plus haut est au plafond de 25 % de l'armée, et la prévision le compte ainsi", () => {
+    const state = led(plain, "heros-megalodon", TOP);
+    const share = heroArmyPercent(state, "attack") / (100 + modifierPercent(state, "attack"));
+    expect(share).toBeLessThanOrEqual(HEROES.maxArmySharePercent / 100);
+    expect(share).toBeGreaterThan(HEROES.maxArmySharePercent / 100 - 0.01);
+  });
+
+  it("un héros déjà parti ne compte plus : ni dans la prévision, ni au combat", () => {
+    const home = spying(led(helped, "heros-megalodon", TOP));
+    const [first, ...others] = foesOf(home);
+    if (first === undefined) throw new Error("une cible attendue");
+    const lead = applyOrder(home, orderFor(first, partyOf({ hunter: 1 })), NOW);
+    if (!lead.ok) throw new Error(lead.error);
+    let met = 0;
+    for (const target of others.slice(0, 8)) {
+      const [near, away] = [fightOf(home, target), fightOf(lead.state, target)];
+      if (near === null || away === null) continue;
+      expect(shownGuard(away.guard)).toBeGreaterThan(shownGuard(near.guard) ?? 0);
+      const party = justEnough(away, lead.state.troops);
+      if (party === null) continue;
+      const sent = applyOrder(lead.state, orderFor(target, party), NOW);
+      if (!sent.ok) throw new Error(sent.error);
+      const out = [...sortiesOf(sent.state, "hunt"), ...sortiesOf(sent.state, "raid")].find(
+        ({ leader }) => leader === undefined,
+      );
+      expect(out?.power).toBe(shownGuard(away.guard));
+      met++;
+    }
+    expect(met).toBeGreaterThan(0);
+  });
+
+  it("contre un joueur espionné, la force annoncée est celle du duel, héros compris", () => {
+    const attacker = {
+      ...led(helped, "heros-megalodon", TOP),
+      troops: partyOf({ hunter: 300 }),
+    };
+    const rival = oceanRivals(attacker)[0];
+    if (rival === undefined) throw new Error("un voisin attendu");
+    const slot = Number(rival.id.slice(2));
+    const own = createPlayer(8, SEASON, NOW, { worldSeed: 27, slot });
+    const target = advance(
+      {
+        ...own,
+        tier: 9,
+        shieldUntil: 0,
+        organelles: { ...own.organelles, vacuole: 400 },
+        troops: partyOf({ hunter: 10 }),
+      },
+      NOW,
+    ).state;
+    const intel = intelOf(target, SEEN, NOW);
+    const state = {
+      ...withCrowd(attacker, { cards: [humanCard(target)] }),
+      intel: { [rival.id]: intel },
+    };
+    const seen = oceanRivals(state).find(({ id }) => id === rival.id);
+    if (seen === undefined) throw new Error("le rival attendu");
+    const fight = rivalFight(state, seen);
+    const party = justEnough(fight, state.troops);
+    if (party === null) throw new Error("un groupe attendu");
+    const order: Order = { type: "sendRaid", rival: rival.id, party };
+    const sent = applyOrder(state, order, NOW, { opponent: target });
+    if (!sent.ok) throw new Error(sent.error);
+    const raid = sortiesOf(sent.state, "raid")[0];
+    if (raid === undefined) throw new Error("une attaque attendue");
+    const { battle } = resolveDuel({
+      attack: "a",
+      attacker: sent.state,
+      defender: target,
+      helpers: [],
+      resolveAt: raid.resolveAt,
+    });
+    expect(battle?.attacker.total).toBe(fight.force(party));
+    expect(battle?.attacker.total).toBeGreaterThan(intel.defense);
+  });
+});

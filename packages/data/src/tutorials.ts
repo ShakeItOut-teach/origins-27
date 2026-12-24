@@ -66,7 +66,8 @@ export const TUTORIAL_MARKS = [
   "spySend",
   "nightSet",
   "worldOpen",
-  // Le retour du tableau à la coupe : le chemin d'un repère qui n'existe que sur la coupe.
+  "mapHome",
+  "mapTable",
   "cutBack",
   "deposit",
   "depositSend",
@@ -166,14 +167,18 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   {
     id: "Expedition",
     ui: ["map", "energy"],
-    steps: [at("map"), touch("place"), touch("placeSend", "place")],
+    steps: [at("map"), touch("place", "mapHome"), touch("placeSend", "place")],
   },
   { id: "Divide", ui: ["troops"], steps: [at("cell"), touch("train", "slotNursery")] },
-  { id: "Hunt", ui: ["hunt"], steps: [at("map"), touch("prey"), touch("preySend", "prey")] },
+  {
+    id: "Hunt",
+    ui: ["hunt"],
+    steps: [at("map"), touch("prey", "mapHome"), touch("preySend", "prey")],
+  },
   { id: "Chest", ui: ["dailyQuests", "stock"], steps: [at("quests"), touch("questClaim")] },
   // Monter un héros et dévorer s'ouvrent avec les troupes (ADR 0135, 0139) : la fiche d'un héros.
   { id: "HeroGrowth", ui: ["heroGrowth"], steps: [at("heroTeam")] },
-  { id: "AutoHarvest", ui: ["autoHarvest"], steps: [at("map"), touch("autoHarvest")] },
+  { id: "AutoHarvest", ui: ["autoHarvest"], steps: [at("map"), touch("autoHarvest", "cutBack")] },
   {
     id: "Attack",
     ui: ["rivals", "raid"],
@@ -196,17 +201,21 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   {
     id: "Deposit",
     ui: ["deposits"],
-    steps: [at("map"), touch("deposit", "worldOpen"), touch("depositSend", "deposit")],
+    steps: [at("map"), touch("deposit", "mapTable", "worldOpen"), touch("depositSend", "deposit")],
   },
   {
     id: "Migrate",
     ui: ["migration"],
-    steps: [at("map"), touch("migrateOpen", "worldOpen", "cutBack")],
+    steps: [at("map"), touch("migrateOpen", "cutBack")],
   },
   { id: "Calendar", ui: ["calendar"], steps: [at("calendar")] },
   { id: "Rank", ui: ["power", "ranking", "leagues"], steps: [at("ranking")] },
   { id: "Contest", ui: ["contest"], steps: [at("contest")] },
-  { id: "Predator", ui: ["predators"], steps: [at("map"), touch("predator", "worldOpen")] },
+  {
+    id: "Predator",
+    ui: ["predators"],
+    steps: [at("map"), touch("predator", "mapTable", "worldOpen")],
+  },
   {
     id: "Evolve",
     ui: ["evolutions"],

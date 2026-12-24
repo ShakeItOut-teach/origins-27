@@ -11,9 +11,10 @@ import {
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
+import { humanCard } from "./human.fixture";
 import * as list from "./marches";
 import { marchCount, marchesLeft, marchLegend } from "./marches";
-import { cutTargets, targetById, TABLE_LIMITS } from "./cutTargets";
+import { cutTargets, targetById } from "./cutTargets";
 import type { CutShow } from "./cutTargets";
 import { cutTrips } from "./cutTrips";
 import { legendOf, line } from "./facts";
@@ -151,9 +152,26 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
     expect(names).toContain(translate("fr", "reports.someone"));
   });
 
+  it("un joueur sorti de portée garde le camp des autres joueurs", () => {
+    const home = troopPlayer();
+    const near = new Set(oceanRivals(home).map((rival) => rival.id));
+    const slot = Array.from({ length: 200 }, (_, index) => index).find(
+      (index) => index !== home.slot && !near.has(`o:${String(index)}`),
+    );
+    if (slot === undefined) throw new Error("aucune place hors de portée");
+    const chasing = sent(home, raid(0));
+    const away = {
+      ...chasing,
+      sorties: chasing.sorties.map((out) => ({ ...out, rival: `o:${String(slot)}` })),
+    };
+    expect(marches(away, SHOW, "fr")[0]?.side).toBe("pve");
+    const cards = [humanCard(slot)];
+    expect(marches({ ...away, crowd: { cards } }, SHOW, "fr")[0]?.side).toBe("pvp");
+  });
+
   it("un prédateur parti, un gisement vidé, un rival sorti de la liste gardent leur nom et leur gravure", () => {
     const home = troopPlayer();
-    const targets = cutTargets(home, SHOW, TABLE_LIMITS);
+    const targets = cutTargets(home, SHOW);
     const prowler = targets.find((target) => target.kind === "predator");
     const vein = targets.find(
       (target) => target.kind === "deposit" && target.deposit.kind !== "carcass",

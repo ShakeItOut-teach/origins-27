@@ -12,25 +12,34 @@ import { formatDepth } from "./text";
 
 describe("les coordonnées d'une case", () => {
   it("s'écrivent est-ouest puis nord-sud, le nord en haut de la carte", () => {
-    expect(formatCoords("fr", { x: 12, y: -40 })).toBe("12 E · 40 N");
-    expect(formatCoords("fr", { x: -7, y: 3 })).toBe("7 O · 3 S");
-    expect(formatCoords("en", { x: -7, y: 3 })).toBe("7 W · 3 S");
+    expect(formatCoords("fr", { x: 12, y: -40 })).toBe("12\u00A0E · 40\u00A0N");
+    expect(formatCoords("fr", { x: -7, y: 3 })).toBe("7\u00A0O · 3\u00A0S");
+    expect(formatCoords("en", { x: -7, y: 3 })).toBe("7\u00A0W · 3\u00A0S");
   });
 
-  it("le centre de la terre ferme est 0 E · 0 N, sans signe moins", () => {
-    expect(formatCoords("fr", { x: 0, y: 0 })).toBe("0 E · 0 N");
-    expect(formatCoords("fr", { x: -0, y: -0 })).toBe("0 E · 0 N");
+  it("une coordonnée copiée se relit, dans les deux langues", () => {
+    for (const lang of ["fr", "en"] as const)
+      for (const spot of [
+        { x: 12, y: -40 },
+        { x: -7, y: 3 },
+      ])
+        expect(readCoords(formatCoords(lang, spot))).toEqual({ spot });
+  });
+
+  it("le centre de la terre ferme est 0\u00A0E · 0 N, sans signe moins", () => {
+    expect(formatCoords("fr", { x: 0, y: 0 })).toBe("0\u00A0E · 0\u00A0N");
+    expect(formatCoords("fr", { x: -0, y: -0 })).toBe("0\u00A0E · 0\u00A0N");
   });
 
   it("une case entre deux est arrondie à la case", () => {
-    expect(formatCoords("fr", { x: 12.4, y: -39.6 })).toBe("12 E · 40 N");
+    expect(formatCoords("fr", { x: 12.4, y: -39.6 })).toBe("12\u00A0E · 40\u00A0N");
   });
 
   it("une graduation porte un seul nombre et sa direction", () => {
-    expect(axisLabel("fr", "x", 20)).toBe("20 E");
-    expect(axisLabel("fr", "x", -20)).toBe("20 O");
-    expect(axisLabel("fr", "y", -40)).toBe("40 N");
-    expect(axisLabel("en", "y", 40)).toBe("40 S");
+    expect(axisLabel("fr", "x", 20)).toBe("20\u00A0E");
+    expect(axisLabel("fr", "x", -20)).toBe("20\u00A0O");
+    expect(axisLabel("fr", "y", -40)).toBe("40\u00A0N");
+    expect(axisLabel("en", "y", 40)).toBe("40\u00A0S");
   });
 });
 
@@ -89,10 +98,10 @@ describe("la ligne d'un lieu", () => {
   it("dit la zone, la profondeur et les coordonnées", () => {
     const spot = { x: 0, y: -120 };
     expect(placeLine("fr", spot, 0)).toBe(
-      `Abysses · ${formatDepth(depthAt(0, -120), "fr")} m · 0 E · 120 N`,
+      `Abysses · ${formatDepth(depthAt(0, -120), "fr")}\u00A0m · 0\u00A0E · 120\u00A0N`,
     );
     expect(placeLine("en", spot, 0)).toBe(
-      `Abyss · ${formatDepth(depthAt(0, -120), "en")} m · 0 E · 120 N`,
+      `Abyss · ${formatDepth(depthAt(0, -120), "en")}\u00A0m · 0\u00A0E · 120\u00A0N`,
     );
   });
 });

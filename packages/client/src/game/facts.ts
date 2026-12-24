@@ -81,9 +81,8 @@ export type FactLine =
   | "energy"
   | "power"
   | "route"
-  // La prévision d'un combat : le plus petit groupe qui gagne, ajouter ce qui manque, l'incertain.
+  // La prévision d'un combat : le plus petit groupe qui gagne, l'incertain.
   | "fit"
-  | "add"
   | "maybe"
   | "lock";
 
@@ -188,7 +187,6 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   energy: "label.energy",
   power: "ranking.power",
   fit: "cut.fore.justEnough",
-  add: "cut.fore.add",
   maybe: "cut.fore.maybe",
   lock: "hero.toFind",
 };

@@ -27,7 +27,8 @@ export const frComfort = {
   "reports.foeAll": "Tous les rapports",
   "reports.missingGo": "Renforcer à la Pouponnière",
   "reports.again": "Refaire",
-  "party.remembered": "Comme la dernière fois.",
+  "party.all": "Tout",
+  "party.third": "1/3",
   "again.gone": "La cible n’est plus là.",
   "again.resting": "La cible se remet : revenez un peu plus tard.",
   "again.noTroops":

@@ -1,0 +1,371 @@
+.map-view {
+  position: fixed;
+  top: var(--counters-room);
+  right: 0;
+  bottom: var(--tabs-room);
+  left: var(--tabs-side);
+  z-index: var(--layer-ocean);
+  overflow: clip;
+  background: var(--night);
+}
+
+.map-view[hidden] {
+  display: none;
+}
+
+.map-drop,
+.map-ocean {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+
+.map-drop {
+  background: var(--drop-water);
+}
+
+.map-sea {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.map-ocean canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.map-water {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: none;
+  cursor: inherit;
+}
+
+.map-water:focus-visible {
+  outline-offset: calc(-1 * var(--space-1));
+}
+
+.map-ocean .map-ruler {
+  z-index: var(--layer-cut-ruler);
+  pointer-events: none;
+}
+
+.map-layer {
+  --cell: 0px;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.map-spot,
+.map-dot,
+.map-home,
+.map-mark {
+  position: absolute;
+  top: calc(var(--cell) * var(--y));
+  left: calc(var(--cell) * var(--x));
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-text);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.map-spot {
+  z-index: var(--layer-cut-target);
+}
+
+.map-dot {
+  width: var(--touch);
+  height: var(--touch);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.map-dot:focus-visible {
+  z-index: var(--layer-cut-mark);
+}
+
+.map-spot.is-pve {
+  --map-side: var(--pve);
+}
+
+.map-spot.is-pvp {
+  --map-side: var(--pvp);
+}
+
+.map-spot.is-ally {
+  --map-side: var(--ally);
+}
+
+.map-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 2.5px solid var(--map-side);
+  border-radius: 50%;
+  background: var(--night);
+}
+
+.map-ring img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.map-spot.is-resting img {
+  opacity: 0.4;
+}
+
+.map-spot.is-aimed .map-ring {
+  border-style: dashed;
+}
+
+.map-spot:focus-visible,
+.map-home:focus-visible {
+  outline: none;
+}
+
+.map-spot:focus-visible .map-ring,
+.map-home:focus-visible .map-home-ring {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.map-ring-side,
+.map-ring-rest {
+  position: absolute;
+  top: calc(-1 * var(--space-1));
+  right: calc(-1 * var(--space-1));
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--night);
+}
+
+.map-ring-rest {
+  right: auto;
+  left: calc(-1 * var(--space-1));
+  width: 24px;
+  height: 24px;
+  color: var(--text-soft);
+}
+
+.map-level {
+  position: absolute;
+  right: calc(-1 * var(--space-1));
+  bottom: calc(-1 * var(--space-1));
+  padding: 0 var(--space-1);
+  border: var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--cut-pill);
+  color: var(--gold);
+  font: 500 var(--font-size-1) / 1.35 var(--font-number);
+}
+
+.map-label {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  display: grid;
+  justify-items: center;
+  max-width: 150px;
+  padding: var(--space-1);
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--cut-pill);
+  font-size: var(--font-size-1);
+  font-weight: 600;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-label.is-above {
+  top: auto;
+  bottom: calc(100% + var(--space-1));
+}
+
+.map-label small {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-soft);
+  font: 500 var(--font-size-1) / 1 var(--font-number);
+}
+
+.map-drop .map-label {
+  max-width: 88px;
+  padding-top: 0;
+  text-align: center;
+  white-space: normal;
+}
+
+.map-drop .is-aimed .map-label {
+  max-width: 92px;
+}
+
+.map-drop .map-label small {
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.map-drop .map-ring {
+  width: 48px;
+  height: 48px;
+}
+
+.map-drop .map-ring img {
+  width: 38px;
+  height: 38px;
+}
+
+.map-ocean .is-near .map-ring {
+  width: 44px;
+  height: 44px;
+}
+
+.map-ocean .is-near .map-ring img {
+  width: 36px;
+  height: 36px;
+}
+
+.map-ocean .is-near .map-label {
+  max-width: 90px;
+  padding-top: 0;
+  text-align: center;
+  white-space: normal;
+}
+
+.map-ocean .is-near small {
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.map-home {
+  z-index: var(--layer-cut-you);
+}
+
+.map-home-ring {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  padding: var(--space-1);
+  border-radius: 50%;
+  background: var(--signature);
+}
+
+.map-drop .map-home-ring {
+  width: 92px;
+  height: 92px;
+}
+
+.map-sea.is-far .map-home-ring {
+  width: var(--touch);
+  height: var(--touch);
+}
+
+.map-mark {
+  z-index: var(--layer-cut-mark);
+  width: var(--touch);
+  height: var(--touch);
+  border: 2px dashed var(--accent);
+  border-radius: 50%;
+}
+
+.map-mark.is-target {
+  border-style: solid;
+}
+
+.map-mark-text {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--cut-pill);
+  color: var(--text);
+  font: 500 var(--font-size-1) / 1 var(--font-number);
+  white-space: nowrap;
+}
+
+.map-tools,
+.map-dock,
+.map-zoom {
+  position: absolute;
+  z-index: var(--layer-cut-tools);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.map-tools {
+  top: var(--space-1);
+  right: var(--space-1);
+}
+
+.map-tools:has(.is-open) {
+  z-index: var(--layer-cut-open);
+}
+
+.map-dock {
+  bottom: var(--space-1);
+  left: var(--space-1);
+}
+
+.map-zoom {
+  right: var(--space-1);
+  bottom: var(--space-1);
+}
+
+.map-line {
+  position: absolute;
+  right: calc(var(--touch) + var(--space-3));
+  bottom: var(--space-2);
+  left: calc(var(--touch) + var(--space-3));
+  z-index: var(--layer-cut-ruler);
+  justify-self: center;
+  width: fit-content;
+  margin: 0 auto;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  background: var(--cut-pill);
+  color: var(--text-soft);
+  font-size: var(--font-size-1);
+  text-align: center;
+  pointer-events: none;
+  transition: opacity var(--dur-appear) var(--ease-enter);
+}
+
+.map-line span {
+  font-family: var(--font-number);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.map-line[data-covered] {
+  opacity: 0;
+}
+
+.map-zoom .cut-round:disabled {
+  background: var(--raised);
+  border-style: dashed;
+  color: var(--text-soft);
+  cursor: default;
+}

@@ -1,31 +1,23 @@
 import { describe, expect, it } from "vitest";
-import {
-  closesRail,
-  hidesReading,
-  hidesTarget,
-  overlaps,
-  staysOpen,
-  toggleRail,
-  wakeRail,
-} from "./infoRail";
+import { closesRail, hidesReading, hidesTarget, staysOpen, toggleRail, wakeRail } from "./infoRail";
 
 describe("le contenu d'un repère ne cache pas ce que montre un tuto", () => {
   const pop = { top: 100, left: 60, width: 280, height: 120 };
 
   it("un élément sous le contenu le fait s'effacer", () => {
-    expect(overlaps(pop, { top: 150, left: 100, width: 80, height: 44 })).toBe(true);
-    expect(overlaps(pop, { top: 0, left: 0, width: 400, height: 800 })).toBe(true);
+    expect(hidesReading(pop, { top: 150, left: 100, width: 80, height: 44 })).toBe(true);
+    expect(hidesReading(pop, { top: 0, left: 0, width: 400, height: 800 })).toBe(true);
   });
 
   it("un élément à côté, au-dessus ou en dessous ne le gêne pas", () => {
-    expect(overlaps(pop, { top: 300, left: 60, width: 280, height: 44 })).toBe(false);
-    expect(overlaps(pop, { top: 100, left: 0, width: 50, height: 44 })).toBe(false);
-    expect(overlaps(pop, { top: 40, left: 60, width: 280, height: 60 })).toBe(false);
+    expect(hidesReading(pop, { top: 300, left: 60, width: 280, height: 44 })).toBe(false);
+    expect(hidesReading(pop, { top: 100, left: 0, width: 50, height: 44 })).toBe(false);
+    expect(hidesReading(pop, { top: 40, left: 60, width: 280, height: 60 })).toBe(false);
   });
 
   it("se toucher par un bord ne compte pas", () => {
-    expect(overlaps(pop, { top: 220, left: 60, width: 10, height: 10 })).toBe(false);
-    expect(overlaps(pop, { top: 100, left: 340, width: 10, height: 10 })).toBe(false);
+    expect(hidesReading(pop, { top: 220, left: 60, width: 10, height: 10 })).toBe(false);
+    expect(hidesReading(pop, { top: 100, left: 340, width: 10, height: 10 })).toBe(false);
   });
 });
 

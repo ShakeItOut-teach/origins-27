@@ -1,8 +1,7 @@
-import { MICRO } from "@o27/core";
 import type { TextKey, TroopId } from "@o27/data";
 import { keepKeyboard } from "../game/keyboardRoom";
 import type { Alive } from "../game/livingTroops";
-import { fillText, formatCount, formatShort, translate } from "../game/text";
+import { fillText, formatCount, formatShortCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { TroopIcon } from "./icons";
 
@@ -17,7 +16,7 @@ interface Props {
 }
 
 export function TroopTile({ lang, troop, owned, growing, picked, alive, onPick }: Props) {
-  const count = formatShort(owned * MICRO, lang);
+  const count = formatShortCount(owned, lang);
   const more = formatCount(growing, lang);
   const say = (key: TextKey, n: string): string => fillText(translate(lang, key), { n });
   return (
@@ -51,7 +50,7 @@ export function TroopTile({ lang, troop, owned, growing, picked, alive, onPick }
             role="img"
             aria-label={say("centro.voice.growing", more)}
           >
-            {say("centro.lot.add", formatShort(growing * MICRO, lang))}
+            {say("centro.lot.add", formatShortCount(growing, lang))}
           </span>
         )}
       </button>

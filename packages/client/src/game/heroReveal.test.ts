@@ -1,4 +1,4 @@
-import { createPlayer, openHeroChests } from "@o27/core";
+import { createPlayer, heroCellsNeeded, openHeroChests } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { HEROES, HERO_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -165,5 +165,31 @@ describe("un héros déjà à vous se reconnaît, même en essences (ADR 0166)",
       }
     }
     expect(seen).toBeGreaterThan(0);
+  });
+});
+
+describe("le bilan sait quels héros restent à découvrir (ADR 0166)", () => {
+  it("ce sont ceux que le moteur n'a pas donnés, quel que soit l'ordre des coffres", () => {
+    const seen = { unknown: 0, owned: 0, gainedFirst: 0, gainedLast: 0 };
+    for (let seed = 0; seed < 60; seed++) {
+      const first = open(createPlayer(seed, 0, 1000), 1).state;
+      const start = afterArrival(seed, first.heroes.owned);
+      const cells = { ...start.heroes.cells };
+      for (const hero of HERO_IDS) cells[hero] = Math.max(0, heroCellsNeeded(hero) - 12);
+      const player = { ...start, heroes: { ...start.heroes, cells } };
+      const { state, reveals } = open(player, 10);
+      const { heroes, toFind } = summaryOf(reveals);
+      expect(toFind).toEqual(heroes.filter((hero) => state.heroes.owned[hero] === undefined));
+      for (const hero of heroes) {
+        const kinds = reveals.filter((one) => one.hero === hero).map(({ kind }) => kind);
+        if (player.heroes.owned[hero] !== undefined) seen.owned++;
+        else if (toFind.includes(hero)) seen.unknown++;
+        else if (kinds.length > 1) seen[kinds[0] === "cells" ? "gainedLast" : "gainedFirst"]++;
+      }
+    }
+    expect(
+      Object.values(seen).every((times) => times > 0),
+      JSON.stringify(seen),
+    ).toBe(true);
   });
 });

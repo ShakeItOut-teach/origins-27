@@ -1,7 +1,7 @@
 import { createPlayer, DAY_MS } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { cutTargets, TABLE_LIMITS } from "./cutTargets";
+import { cutTargets } from "./cutTargets";
 import type { CutTarget } from "./cutTargets";
 import {
   MAP_LAYERS,
@@ -13,14 +13,13 @@ import {
   toggleLayer,
 } from "./mapFilter";
 
-/** Les calques de la carte (QV-16), repris sur la coupe (ADR 0143). */
 const SEASON = 1_800_000_000_000;
 /** Une partie au jour 5, palier 9, comme cutTargets.test.ts : de vraies cibles du moteur. */
 const ocean: PlayerState = {
   ...createPlayer(7, SEASON, SEASON + 5 * DAY_MS, { worldSeed: 27, slot: 4 }),
   tier: 9,
 };
-const TARGETS = cutTargets(ocean, { prey: true, world: true, predators: true }, TABLE_LIMITS);
+const TARGETS = cutTargets(ocean, { prey: true, world: true, predators: true });
 
 /** La première vraie cible de cette sorte (le test échoue si la partie n'en a pas). */
 function first(kind: CutTarget["kind"], side?: CutTarget["side"]): CutTarget {

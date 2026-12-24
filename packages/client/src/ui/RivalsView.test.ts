@@ -1,62 +1,25 @@
-import {
-  DAY_MS,
-  applyOrder,
-  createPlayer,
-  humanCard,
-  isAlly,
-  modifierPercent,
-  nearRivals,
-  partyOf,
-  withCrowd,
-} from "@o27/core";
+import { isAlly, modifierPercent, nearRivals } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { outOfReach } from "../game/blocked";
+import { allied, neighbour, withHuman } from "../game/neighbours.fixture";
 import { duel } from "../game/sorties.fixture";
 import { translate } from "../game/text";
 import { SheetLead } from "../game/sheetLead";
 import { guardText } from "../game/cutText";
 import { rivalFight } from "../game/targetForecast";
 import { MARK_SELECTORS } from "../game/tutorialMarks";
-import { RivalSheet, RivalsView } from "./RivalsView";
+import { RivalSheet } from "./RivalSheet";
+import { RivalsView } from "./RivalsView";
 import { SheetFrame } from "./SheetFrame";
-
-/**
- * Demande du propriétaire du 10/12/2026 : le tuto « Attaquer un rival » le menait vers son plus
- * proche voisin, devenu son allié, qu'on ne peut pas attaquer. « Il faut éviter de proposer cela
- * dans ce cas. »
- */
-const SEASON = 1_800_000_000_000;
-const NOW = SEASON + 12 * DAY_MS;
-
-/** Un joueur entré dans l'alliance de son plus proche voisin, ses Jonctions bâties (ADR 0104). */
-function allied(): PlayerState {
-  const start = createPlayer(7, SEASON, NOW, { worldSeed: 27, slot: 4 });
-  const base: PlayerState = {
-    ...start,
-    tier: 9,
-    organelles: { ...start.organelles, junctions: 1 },
-  };
-  const banner = nearRivals(base).find((rival) => rival.banner !== null)?.banner;
-  if (banner === undefined || banner === null) throw new Error("un voisin à bannière attendu");
-  const joined = applyOrder(base, { type: "joinAlliance", banner }, NOW);
-  if (!joined.ok) throw new Error(`entrée refusée : ${joined.error}`);
-  return joined.state;
-}
 
 /** Le joueur allié, avec en plus une espèce humaine du palier 5 parmi ses voisins non alliés. */
 function besideYoung(): { state: PlayerState; young: string } {
   const state = allied();
-  const near = nearRivals(state).find((rival) => !isAlly(state, rival));
-  if (near === undefined) throw new Error("un voisin non allié attendu");
-  const born = createPlayer(8, SEASON, NOW, { worldSeed: 27, slot: Number(near.id.slice(2)) });
-  const card = humanCard({ ...born, tier: 5, troops: partyOf({ hunter: 20 }), shieldUntil: 0 });
-  return {
-    state: withCrowd(state, { cards: [card] }),
-    young: near.id,
-  };
+  const { state: beside, rival } = withHuman(state, neighbour(state), { tier: 5 });
+  return { state: beside, young: rival.id };
 }
 
 /** Les rivaux de la liste, avec leur classe, dans l'ordre de l'écran. */
@@ -66,6 +29,11 @@ function buttons(html: string): { id: string; classes: string[] }[] {
   ].map((match) => ({ id: match[2] ?? "", classes: (match[1] ?? "").split(" ") }));
 }
 
+/**
+ * Demande du propriétaire du 10/12/2026 : le tuto « Attaquer un rival » le menait vers son plus
+ * proche voisin, devenu son allié, qu'on ne peut pas attaquer. « Il faut éviter de proposer cela
+ * dans ce cas. »
+ */
 describe("les rivaux montrés par les tutos", () => {
   it("un allié est marqué dans la liste, et le tuto ne le vise jamais", () => {
     const state = allied();
@@ -101,6 +69,19 @@ describe("les rivaux montrés par les tutos", () => {
       const classes = list.find((button) => button.id === rival.id)?.classes ?? [];
       expect(classes.includes("is-out")).toBe(outOfReach(state, rival));
     }
+  });
+});
+
+describe("un rival sur ses gardes", () => {
+  it("un rival sur ses gardes dit le même temps que la carte", () => {
+    const state = allied();
+    const rival = neighbour(state);
+    const wary = { ...state, placeReadyAt: { [rival.id]: state.now + 119 * 60_000 } };
+    const html = renderToStaticMarkup(
+      createElement(RivalsView, { state: wary, lang: "fr", onOrder: () => false }),
+    );
+    const row = html.slice(html.indexOf(`data-testid="rival-${rival.id}"`)).split("</button>")[0];
+    expect(row).toContain("1 h 59");
   });
 });
 
@@ -195,7 +176,7 @@ describe("la garde d'un rival : le même chiffre dans la liste, la tête de sa f
         }),
       );
       const guard = guardText(rivalFight(state, rival).guard, "fr");
-      expect(html).toContain(`Garde ${guard}<`);
+      expect(html).toMatch(new RegExp(`Garde[^\\d<"]{1,3}${guard}[<"]`));
     }
   });
 });

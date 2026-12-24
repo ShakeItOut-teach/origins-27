@@ -10,23 +10,25 @@ import {
   raidWins,
   rivalPaths,
 } from "@o27/core";
-import { TROOP_IDS } from "@o27/data";
+import { STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { cutTargets, CUT_LIMITS } from "./cutTargets";
+import { cutTargets } from "./cutTargets";
 import { FORECAST_ICONS, forecastVoice, guardText, missingText } from "./cutText";
+import { notEnoughText } from "./sendText";
 import { setScience, translate } from "./text";
 import {
   byGuard,
+  counterOf,
   fightOf,
+  gaugeOf,
+  huntFight,
   justEnough,
-  keptToSend,
   rivalFight,
   shortfall,
   tableGuard,
   tableVerdict,
   verdictOf,
-  worstGuard,
 } from "./targetForecast";
 import type { Fight, Guard } from "./targetForecast";
 
@@ -45,10 +47,6 @@ const army = (strong: number, weak: number): Party => ({
   [WEAK]: weak,
 });
 
-/**
- * La prévision (ADR 0143) : il faut être strictement plus fort, comme dans le moteur. Contre une
- * garde exacte, « Juste assez » ; contre une fourchette, assez au pire ; sans rien, espionner.
- */
 describe("le verdict", () => {
   it("à égalité, la garde tient ; un point de plus, c'est gagné", () => {
     expect(verdictOf(fight({ known: "exact", value: 10 }), army(2, 0))).toBe("lose");
@@ -90,18 +88,17 @@ describe("« Juste assez » et ce qui manque", () => {
     expect(justEnough(tough, army(2, 2))).toBeNull();
     const missing = shortfall(tough, army(2, 2), army(2, 2));
     expect(missing).toEqual({ need: 87, add: null });
-    if (missing === null) throw new Error("rien ne manque");
     // Le nom de l'organite suit les mots du joueur (G-34) : vrais termes par défaut, ou mots simples.
-    expect(missingText(missing, "fr")).toBe(
+    expect(notEnoughText(tough.guard, "fr")).toBe(
       "Toutes vos cellules filles n’y suffisent pas encore : faites-en naître dans l’organite Centrosome.",
     );
-    expect(missingText(missing, "en")).toBe(
+    expect(notEnoughText(tough.guard, "en")).toBe(
       "All your daughter cells are not enough yet: grow more at the Centrosome.",
     );
     setScience(false);
     try {
-      expect(missingText(missing, "fr")).toContain("dans l’organite Pouponnière.");
-      expect(missingText(missing, "en")).toContain("at the Nursery.");
+      expect(notEnoughText(tough.guard, "fr")).toContain("dans l’organite Pouponnière.");
+      expect(notEnoughText(tough.guard, "en")).toContain("at the Nursery.");
     } finally {
       setScience(true);
     }
@@ -122,9 +119,64 @@ describe("« Juste assez » et ce qui manque", () => {
       `Il vous manque 3 d’attaque, soit une cellule «\u00a0${name}\u00a0» de plus.`,
     );
   });
+});
 
-  it("le groupe choisi devient ce qu'on garde à la maison", () => {
-    expect(keptToSend(army(4, 4), army(1, 3))).toEqual(army(3, 1));
+describe("la jauge d'un envoi (ADR 0174)", () => {
+  it("garde exacte : un repère, et le remplissage le dépasse seulement quand on gagne", () => {
+    const exact = fight({ known: "exact", value: 10 });
+    const lost = gaugeOf(exact, army(2, 0), army(4, 0));
+    const won = gaugeOf(exact, army(3, 0), army(4, 0));
+    expect(lost?.low).toBe(lost?.high);
+    expect(lost?.fill).toBeLessThanOrEqual(lost?.low ?? 0);
+    expect(won?.fill).toBeGreaterThan(won?.high ?? 1);
+  });
+
+  it("garde estimée : une plage ; inconnue : pas de jauge", () => {
+    const span = gaugeOf(fight({ known: "range", low: 10, high: 20 }), army(1, 0), army(4, 0));
+    expect(span?.high).toBeGreaterThan(span?.low ?? 1);
+    expect(gaugeOf(fight({ known: "none" }), army(1, 0), army(4, 0))).toBeNull();
+  });
+
+  it("tout tient dans la piste, même une garde bien plus forte que l'armée, et l'échelle ne bouge pas", () => {
+    for (const value of [1, 10, 9999]) {
+      const exact = fight({ known: "exact", value });
+      const none = gaugeOf(exact, army(0, 0), army(4, 4));
+      const all = gaugeOf(exact, army(4, 4), army(4, 4));
+      expect(none?.fill).toBe(0);
+      expect(all?.fill).toBeLessThanOrEqual(1);
+      expect(all?.high).toBeLessThan(1);
+      expect(all?.high).toBe(none?.high);
+    }
+  });
+});
+
+describe("le « ×2 » d'une ligne (ADR 0174)", () => {
+  const state = createPlayer(7, 0, 1000, { worldSeed: 27, slot: 4 });
+  const prey = huntFight(state, "soft", 50);
+  const good = TROOP_IDS.filter((id) => STRONG_AGAINST[id] === "soft");
+
+  it("seulement pour les cellules fortes contre cette proie, et du double", () => {
+    expect(good.length).toBeGreaterThan(0);
+    for (const id of TROOP_IDS) expect(counterOf(prey, id)).toBe(good.includes(id) ? 200 : null);
+  });
+
+  it("une cellule de branche que le moteur double contre la branche du rival porte le ×2", () => {
+    const SEASON = 1_800_000_000_000;
+    const late = {
+      ...createPlayer(7, SEASON, SEASON + 20 * DAY_MS, { worldSeed: 27, slot: 4 }),
+      tier: 9,
+    };
+    const shell = oceanRivals(late).find(
+      (rival) => !rival.human && rivalPaths(late, rival.id, late.now).body === "shell",
+    );
+    if (shell === undefined) throw new Error("un rival de corps « shell » attendu");
+    expect(STRONG_AGAINST.volvox).toBeNull();
+    expect(counterOf(rivalFight(late, shell), "volvox")).toBe(200);
+  });
+
+  it("un combat qui n'accorde pas cet avantage ne l'annonce pas", () => {
+    const flat = { ...prey, force: (party: Party) => party[good[0] ?? STRONG] };
+    expect(counterOf(flat, good[0] ?? STRONG)).toBeNull();
   });
 });
 
@@ -157,9 +209,7 @@ describe("la force contre un rival, celle du moteur (T1-17)", () => {
 describe("contre un joueur espionné, la défense du rapport n'est pas une garde exacte (T1-18)", () => {
   // Le duel compte l'attaque contre les branches du défenseur, la défense contre celles de
   // l'attaquant, ses renforts arrivés à temps, et sa partie a bougé depuis le rapport : la
-  // défense vue par l'espion n'est qu'un repère. Décision du propriétaire (18/12/2026) : la garde
-  // exacte et « Juste assez » contre les organismes simulés seulement ; contre un humain, ce que
-  // donne l'espionnage.
+  // défense vue par l'espion n'est qu'un repère.
   const SEASON = 1_800_000_000_000;
   const base = {
     ...createPlayer(7, SEASON, SEASON + 20 * DAY_MS, { worldSeed: 27, slot: 4 }),
@@ -188,18 +238,37 @@ describe("contre un joueur espionné, la défense du rapport n'est pas une garde
   };
   const all = partyOf(Object.fromEntries(TROOP_IDS.map((id) => [id, 50])));
 
-  it("la défense du rapport se montre, sans verdict sûr ni « Juste assez »", () => {
+  it("la défense du rapport se montre, sans verdict sûr", () => {
     const found = rivalFight(spied, rival);
     expect(found.guard).toEqual({ known: "report", value: 40 });
     expect(guardText(found.guard, "fr")).toBe("40");
-    expect(worstGuard(found.guard)).toBeNull();
-    expect(justEnough(found, all)).toBeNull();
     // Aucun groupe, si faible ou si fort soit-il, n'est donné gagnant ni perdant d'avance.
     for (const count of [1, 2, 5, 20, 50]) {
       const party = partyOf(Object.fromEntries(TROOP_IDS.map((id) => [id, count])));
       expect(verdictOf(found, party)).toBe("maybe");
-      expect(shortfall(found, party, all)).toBeNull();
     }
+  });
+
+  it("« Juste assez » prend le plus petit groupe qui dépasse la défense du rapport", () => {
+    const found = rivalFight(spied, rival);
+    const best = justEnough(found, all);
+    if (best === null) throw new Error("un groupe attendu");
+    expect(found.force(best)).toBeGreaterThan(40);
+    for (const id of TROOP_IDS.filter((one) => best[one] > 0))
+      expect(found.force({ ...best, [id]: best[id] - 1 })).toBeLessThanOrEqual(40);
+    expect(verdictOf(found, best)).toBe("maybe");
+    expect(shortfall(found, best, all)).toBeNull();
+  });
+
+  it("« Ajouter » vise la même défense que « Juste assez »", () => {
+    const found = rivalFight(spied, rival);
+    const one = partyOf({ hunter: 1 });
+    const missing = shortfall(found, one, all);
+    if (missing === null || missing.add === null) throw new Error("un ajout attendu");
+    const { troop, count } = missing.add;
+    expect(missing.need).toBe(41 - found.force(one));
+    expect(found.force({ ...one, [troop]: one[troop] + count })).toBeGreaterThan(40);
+    expect(found.force({ ...one, [troop]: one[troop] + count - 1 })).toBeLessThanOrEqual(40);
   });
 
   it("sans espionnage, rien ; contre un organisme simulé espionné ou non, jamais un « rapport »", () => {
@@ -229,7 +298,7 @@ describe("contre le monde, la garde est exacte", () => {
   };
 
   it("une proie : la force et la garde de core, sans la bulle attrapée", () => {
-    const prey = cutTargets(state, { prey: true, world: false, predators: false }, CUT_LIMITS).find(
+    const prey = cutTargets(state, { prey: true, world: false, predators: false }).find(
       (target) => target.kind === "prey",
     );
     if (prey?.kind !== "prey") throw new Error("aucune proie");
@@ -243,7 +312,7 @@ describe("contre le monde, la garde est exacte", () => {
   });
 
   it("le tableau trié par garde : la plus faible d'abord, aucune ligne perdue", () => {
-    const rows = cutTargets(state, { prey: true, world: true, predators: true }, CUT_LIMITS);
+    const rows = cutTargets(state, { prey: true, world: true, predators: true });
     const sorted = byGuard(state, rows);
     expect(sorted).toHaveLength(rows.length);
     expect(new Set(sorted)).toEqual(new Set(rows));
@@ -253,7 +322,7 @@ describe("contre le monde, la garde est exacte", () => {
   });
 
   it("un lieu se récolte : pas de combat", () => {
-    const place = cutTargets(state, { prey: false, world: false, predators: false }, CUT_LIMITS)[0];
+    const place = cutTargets(state, { prey: false, world: false, predators: false })[0];
     if (place === undefined) throw new Error("aucun lieu");
     expect(fightOf(state, place)).toBeNull();
     expect(tableVerdict(state, place)).toBe("harvest");

@@ -69,7 +69,7 @@ function report(kind: Report["kind"], battle: Battle, extra: Partial<Report> = {
 const iconsOf = (fact: Fact): (FactIcon | undefined)[] => fact.parts.map((part) => part.icon);
 
 /** Un chiffre, un signe, une unité courte : jamais un mot (G-60). */
-const NUMBER = /^[+−]?[\d\s\u00A0\u202F.,×–]*(\u00A0?%|\s?(min|h|j|d))?$/;
+const NUMBER = /^[+−]?[\d\s\u00A0\u202F.,×–]*(\u00A0?%|\s?(min|h|j|d)(\s\d{1,2}(\sh)?)?)?$/;
 
 /** Le même rapport, sans ce que la sonde a vu : un espionnage déjoué. */
 function failedSpy(seen: Report): Report {
@@ -118,9 +118,27 @@ describe("les rapports en icônes (ADR 0146, G-60)", () => {
     }
   });
 
+  it("la protection vue par la sonde dit le temps qui restait, jamais moins", () => {
+    const seen = (minutes: number): Fact | undefined =>
+      spyFacts("fr", {
+        ...report("spy", held),
+        spy: { level: 11, shieldUntil: NOW - 60_000 + minutes * 60_000 },
+      }).at(-1);
+    expect(seen(119)?.parts).toEqual([
+      { icon: { kind: "line", name: "protection" }, text: "1 h 59" },
+    ]);
+    expect(seen(50 * 60)?.parts[0]?.text).toBe("50 h");
+    expect(seen(1499)?.parts[0]?.text).toBe("24 h 59");
+    expect(seen(4319)?.parts[0]?.text).toBe("71 h 59");
+    for (const minutes of [1, 59, 61, 119, 1439, 1441, 4319])
+      expect(seen(minutes)?.parts[0]?.text).toMatch(NUMBER);
+  });
+
   it("la contre-épreuve : un mot écrit à l'écran est refusé", () => {
     expect("Sa défense : 18").not.toMatch(NUMBER);
-    expect("12 min").toMatch(NUMBER);
+    expect("1 h avant").not.toMatch(NUMBER);
+    expect("2 j encore 3 h").not.toMatch(NUMBER);
+    for (const time of ["12 min", "1 h 59", "2 j 23 h", "2 d 2 h"]) expect(time).toMatch(NUMBER);
     expect("+12\u00A0%").toMatch(NUMBER);
   });
 

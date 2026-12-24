@@ -39,15 +39,18 @@ une ligne de chiffres les séparait.
    (« Une étoile de plus » et ses étoiles, « Changé en ambre » et son compte), et une petite fête de
    bulles, la même à toutes les raretés. Des essences qui réunissent un héros, une étoile ou de
    l'ambre sortent aussi en pastille, avec leur nombre.
-4. **Des essences ne sont jamais une carte.** C'est une goutte d'eau ronde vue au microscope ; la
-   forme du héros y est floue, au fond ; devant, autant d'essences gravées que le coffre en a donné,
-   puis le mot « Essences », le gain, la jauge et « réunies / nécessaires ». Rectangle ou rond, net
-   ou flou, bande pleine ou jauge : la différence tient sans lire et sans la couleur (G-57).
-5. **La forme floue dit si le héros est déjà à vous.** Inconnu : noir et flou, comme dans la
-   collection. Déjà à vous : le même flou, dans ses couleurs. Le noir veut dire « jamais vu » partout
-   ailleurs ; le montrer pour un héros que l'on possède aurait menti. La couleur ne le dit pas seule
-   (G-57) : le nom d'un héros inconnu porte le petit cadenas de la collection, et la voix dit d'un
-   héros à vous qu'il l'est.
+4. **Des essences ne sont jamais une carte.** C'est une goutte d'eau ronde vue au microscope, le
+   héros au fond ; devant, autant d'essences gravées que le coffre en a donné, puis le mot
+   « Essences », le gain, la jauge et « réunies / nécessaires ». Rectangle ou rond, bande pleine ou
+   jauge, essences devant ou non : la différence tient sans lire et sans la couleur (G-57).
+5. **Débloqué : net. Pas débloqué : noir, flou, sous cadenas.** La règle est la même pour tous les
+   héros du joueur : la collection, la fiche, l'ouverture des coffres, goutte comprise, et le bilan. Le
+   héros d'un autre joueur, dans un rapport de combat, reste net (ADR 0168). Le 23/12/2026, le
+   propriétaire demandait « des essences avec la forme floutees comme image en dessous », sans parler
+   d'un héros déjà débloqué ; nous avions choisi de le flouter aussi, dans ses couleurs. Le
+   24/12/2026, mot pour mot : « Les héros debloqué sont quand même floutés ». Un héros déjà au joueur
+   est donc net dans la goutte. L'image ne le dit pas seule : le nom d'un héros inconnu porte le petit
+   cadenas de la collection, et la voix dit d'un héros débloqué qu'il est déjà au joueur.
 6. **La fête est une éclosion.** Au XIXᵉ siècle, on rangeait des diatomées en rosaces sous le
    microscope. Des œufs, des larves et des bulles jaillissent de la capsule, puis le plancton se
    range en couronne autour de la carte. La couronne reste.
@@ -78,6 +81,12 @@ une ligne de chiffres les séparait.
     propriétaire, et « cellules » se confondait avec les cellules filles (G-34).
 11. **Le son** reprend trois sons présents : `win` pour un héros débloqué, `reward` pour une étoile
     ou de l'ambre, `harvest` pour des essences (G-22). Aucun son nouveau.
+12. **Le bilan cache aussi les héros à découvrir.** Le propriétaire, le 24/12/2026, mot pour mot :
+    « Dans le récap, les héros non debloqués ne sont pas floutés après les 10 coffres. On voit les
+    images en clair ». Un héros qu'aucun de ces coffres n'a débloqué, et qui n'était pas déjà au
+    joueur, y est noir, flou et sous cadenas, comme dans la collection. Débloqué par l'un d'eux,
+    entier ou par des essences réunies, il est en clair, quel que soit l'ordre des coffres. La voix
+    dit « à découvrir » après son nom, et le « ? » explique le cadenas quand il y en a un.
 
 ## Comment c'est fait
 
@@ -145,8 +154,9 @@ Sa réponse, mot pour mot : « Ça me convient ».
 
 **Pas écrit dans la question :**
 
-- **Le flou (G-30)** : il sert une seconde fois, derrière des essences. Il se voit dans le film
-  des essences et dans l'image, qu'il a acceptés.
+- **Le flou (G-30)** : derrière des essences, il ne touche que le héros pas encore débloqué, comme
+  dans la collection. Le film et l'image qu'il a acceptés floutaient aussi un héros déjà débloqué ;
+  sa phrase du 24/12/2026 le remplace (décision 5).
 - **Le nombre de choses qui bougent (G-54)** : jusqu'à quinze, au lieu de douze : dix essences, trois
   gains, le voile de la goutte et la jauge. L'image, renvoyée avec les films avant sa réponse, montre
   à droite un coffre à +10 : il a vu dix essences posées, au repos, pas leur mouvement. Montrer moins
