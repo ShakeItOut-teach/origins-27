@@ -80,7 +80,7 @@ version claire, pour un texte, un anneau ou une étiquette sur le fond sombre.
 | Vos alliés               | `--ally` | `--ally-text` | l'alliance, ses membres, leurs envois         |
 
 Vert-de-gris, corail-rouge et bleu ne servent qu'à dire **qui est qui** ; un mot ou une forme
-le double toujours (G-57). Dans une liste, l'allié porte la bannière, l'ennemi la mire ; les Récits n'en portent aucune (ADR 0177).
+le double toujours (G-57). Dans une liste, l'allié porte la bannière, l'ennemi la mire ; les Récits n'en portent aucune, seule exception à G-57 (ADR 0177).
 
 **Les raretés** (héros et coffres) : commun `--rarity-common`, peu commun `--rarity-uncommon`,
 rare `--rarity-rare`, épique `--rarity-epic`, légendaire `--rarity-legendary`, mythique
@@ -1010,6 +1010,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 ### Accessibilité
 
 - **G-56 — Toujours un contraste de 4,5** pour un texte (3 à partir de 24 px). — _Machine, à construire (test des contrastes des jetons, règle F-11)._
-- **G-57 — Jamais une information par la couleur seule** : une forme ou un mot la double. —
+- **G-57 — Jamais une information par la couleur seule** : une forme ou un mot la double.
+  Seule exception : dans les Récits et le rapport de combat, seule la couleur autour du portrait dit
+  qu'un adversaire est un autre joueur (propriétaire, 24/12/2026, « oui au reste », ADR 0177). —
   _Gardien._
 - **G-58 — Toujours un nom dit à voix haute** pour un bouton sans texte. — _Machine, à construire ; Gardien._

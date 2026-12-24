@@ -1,7 +1,7 @@
 # ADR 0177 — Le point jaune se pose sur ce qu'il faut toucher, et s'éteint au toucher
 
-Date : 2026-12-24 · État : acceptée pour ce que le propriétaire a demandé (ses trois messages du
-24/12/2026, cités plus bas) ; ce qui est marqué « Choix à confirmer » est une lecture de Claude, pas
+Date : 2026-12-24 · État : acceptée pour ce que le propriétaire a demandé ou accepté (ses trois
+messages et ses réponses du 24/12/2026, cités plus bas) ; ce qui est marqué « Choix à confirmer » est une lecture de Claude, pas
 sa décision. Branche `point-au-bon-endroit`, partie de `prochaine-version`.
 Remplace en partie : l'ADR 0062 (décision 4 : la pastille d'un onglet ne suffit plus, l'élément à
 toucher porte le point) ; l'ADR 0144 (décision 1 : la marque « nouveau » d'une ligne des Récits) ;
@@ -31,6 +31,13 @@ Sur l'en-tête, où « 1 / 2 » couvrait le drapeau du tuto :
 > « Ici c'est les quêtes 1/2qui cachent le drapeau. Ça devrait être lisible. Alors décaler ou rendre
 > l'affiche 1/2 transparente »
 
+### Ses réponses
+
+Le 24/12/2026, des questions lui ont été posées ensemble. Sa réponse, mot pour mot : « Vraies moyennes,
+toute la page devient l'eau, oui au reste ». Les deux premiers morceaux répondent à d'autres sujets ;
+« oui au reste » répond aux quatre questions de cette branche, citées mot pour mot à leur place :
+décisions 1, 7 et 8, et « Écart à C-13 ».
+
 ### Ce qui se passait vraiment
 
 - **Les coffres.** Prendre le coffre d'une quête donnait ses ressources et rangeait un coffre de
@@ -50,7 +57,9 @@ Sur l'en-tête, où « 1 / 2 » couvrait le drapeau du tuto :
    coffres que la quête vient de donner (un, ou deux avec celui des cinq quêtes). La même scène
    d'ouverture se joue ; les ressources de la quête s'y lisent en haut, son « ? » les nomme, et leurs
    grains partent vers les compteurs quand la scène se ferme (ADR 0098, décision 6). Aucun ordre
-   nouveau, aucune règle changée.
+   nouveau, aucune règle changée. Question posée au propriétaire : « Coffre d'une quête. Il s'ouvre dès
+   qu'on touche « Prendre », on ne peut plus le garder fermé. D'accord ? Je conseille oui. » Sa réponse :
+   « oui au reste ».
    - Les coffres déjà en attente ne s'ouvrent pas avec : ils gardent leur bouton et leur point.
    - Tant qu'il reste des coffres d'arrivée, rien ne s'ouvre : ils passent les premiers, la quête
      ouvrirait donc l'un d'eux. Ses ressources sont prises, son coffre se range avec son point.
@@ -86,6 +95,11 @@ Sur l'en-tête, où « 1 / 2 » couvrait le drapeau du tuto :
    la sorte n'a pas été gardée, et le Léviathan, n'ont que l'anneau. La carte ne change pas : ses
    formes restent, et la mire et la bannière gardent leur place dans la liste des rivaux, la fiche,
    le classement, l'alliance et la politique (ADR 0121).
+   Question posée au propriétaire : « Récits. Retirer aussi l'icône devant le nom des joueurs ? Je
+   conseille oui. Seule la couleur autour du portrait les distinguera. » Sa réponse : « oui au reste ».
+   Un autre joueur n'a donc ni losange ni autre icône, ni sur son portrait ni devant son nom. **C'est
+   un écart à G-57, accepté pour les Récits et le rapport de combat seulement** ; la charte l'écrit
+   comme sa seule exception.
 8. **La marque « nouveau » part à l'ouverture du rapport** (`useUnreadReports`,
    `game/unreadReports.ts`), et n'est pas là au retour ; pour des récoltes regroupées, quand on les
    déplie : elle est dans le bouton qui les déplie. Un combat déjà lu sur sa carte n'est plus nouveau,
@@ -96,6 +110,10 @@ Sur l'en-tête, où « 1 / 2 » couvrait le drapeau du tuto :
    s'éteint toujours à l'ouverture de la page. Aucune clé nouvelle sur l'appareil (F-19, C-16) :
    `o27.rapports.vus` est écrit quand une carte est montrée, dans cette limite, et à l'ouverture de la
    page ; après cette ouverture, un rechargement garde tout lu.
+   Un rapport qui ne s'ouvre pas (espionnage, demi-tour, famine, récolte seule) n'a plus de marque : tout
+   se lit sur sa ligne, il n'y a rien à toucher. Question posée au propriétaire : « Rapports sans détail à
+   ouvrir. Ils ne portent plus la marque « nouveau ». D'accord ? Je conseille oui. » Sa réponse : « oui
+   au reste ».
 9. **Le compte du tuto se lit à côté du drapeau** : « 1/2 », dans la même zone à toucher de 44 px de haut,
    en chiffres comme les compteurs de ressources, sans or ni halo. Le drapeau passe avant les autres
    repères : quand le tuto change ou s'en va, ni l'alerte, ni le calendrier, ni le « ? » ne bougent. Le
@@ -118,8 +136,6 @@ Sur l'en-tête, où « 1 / 2 » couvrait le drapeau du tuto :
 
 ## Choix à confirmer
 
-- **Le coffre d'une quête s'ouvre tout seul** au toucher de « Prendre » : on ne peut plus le garder
-  fermé pour plus tard. Question posée au propriétaire.
 - **Les quêtes finies passent en tête**, et la page descend d'elle-même vers ce qui attend.
 - **Les accélérateurs qu'une ouverture vient de montrer comptent comme vus** : la Vacuole ne s'allume
   pas pour eux.
@@ -127,21 +143,16 @@ Sur l'en-tête, où « 1 / 2 » couvrait le drapeau du tuto :
   sur le cadeau d'alliance. Le propriétaire n'a parlé que des coffres et des rapports.
 - **Le drapeau du tuto passe avant l'alerte**, et à 320 px, avec trois repères, le nom de la zone n'est
   plus écrit.
-- **Un rapport qui ne s'ouvre pas** (espionnage, demi-tour, famine, récolte seule) n'a plus de marque :
-  tout se lit sur sa ligne, il n'y a rien à toucher.
 - **Un rapport nouveau jamais ouvert** perd sa marque à la visite suivante, comme avant.
-- **Comment reconnaître un autre joueur dans les Récits.** Question posée au propriétaire, sans réponse
-  à ce jour. En attendant, sa phrase du 21/12/2026 s'applique : « Oui, enlève l'icône du camp des
-  Récits aussi » (ADR 0152, point 2). L'écart que cela laisse : l'anneau du portrait dit seul, par sa
-  couleur, qu'un adversaire est un joueur, alors que G-57 demande une forme en plus. La réponse
-  proposée est le losange de la carte devant son nom, jamais sur le portrait.
 - **La confirmation des gènes** ne porte pas de point : un choix définitif ne se presse pas.
 
 ## Écart à C-13
 
 Cette branche porte deux idées : le point jaune, et l'en-tête (décision 9, commit `f3083a4d`). Le
-propriétaire a demandé les deux le même jour, mais l'en-tête aurait dû avoir sa branche. L'écart est
-écrit ici ; il n'est pas accepté : la question lui est posée.
+propriétaire a demandé les deux le même jour, mais l'en-tête aurait dû avoir sa branche. Question posée
+au propriétaire : « Drapeau caché par le « 1/2 ». C'est corrigé en même temps que le point jaune.
+D'accord pour garder les deux ensemble ? Je conseille oui. » Sa réponse : « oui au reste ». **C'est un
+écart à C-13, accepté pour cette branche seulement** ; la règle ne change pas pour les suivantes.
 
 ## Ce qui reste, sans rien changer ici
 
