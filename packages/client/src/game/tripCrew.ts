@@ -30,7 +30,10 @@ const PACE: Readonly<Record<Loco, number>> = {
   derive: 2,
 };
 
-const paceOf = (id: TroopId): number => (id === "armored" ? 2 : PACE[troopLook(id).loco]);
+const paceOf = (id: TroopId): number => {
+  const { loco, isHeavy } = troopLook(id);
+  return isHeavy ? PACE.marche : PACE[loco];
+};
 
 function quotas(party: Party, most: number): Map<TroopId, number> {
   const kinds = TROOP_IDS.filter((id) => party[id] > 0).sort((a, b) => party[b] - party[a]);

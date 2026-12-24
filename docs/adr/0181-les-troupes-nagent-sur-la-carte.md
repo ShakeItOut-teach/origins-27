@@ -45,7 +45,9 @@ refuse. La route était une ligne droite : le groupe passait sous les lieux et s
    survivantes rentrent, un grain de ce qu'elles rapportent contre elles. Celles qui sont perdues
    s'effacent sur place au moment du retour. Rappelées, elles font demi-tour là où elles étaient.
    Chaque sorte a sa nage, celle de l'ADR 0107 (`game/tripGait.ts`) : fouet, ondulation, bonds,
-   reptation, cils ou dérive.
+   reptation, cils, marche ou dérive. Cils, marche et dérive avancent du même pas ; la dérive gonfle
+   et ondule aussi son corps. La Cuirassée, elle, avance lourdement, en se dandinant à peine, et ferme
+   la marche : son dessin le déclare (`isHeavy`, `game/troopKit.ts`).
 3. **La place vient de l'heure, sans hasard.** `game/cutTrips.ts` passe les heures du moteur (départ,
    arrivée, fin du combat, retour) ; elles ne changent pas. Le détour ne dure donc pas plus longtemps :
    les cellules vont un peu plus vite sur une route plus longue. Entre deux battements de l'horloge du

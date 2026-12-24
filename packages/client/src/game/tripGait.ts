@@ -22,6 +22,7 @@ export const smooth = (x: number): number => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * 
 export const shift = (rank: number): number => frac(Math.sin(rank * 127.1 + 11.7) * 43758.5453);
 
 export const locoOf = (who: Swimmer): Loco => (who === "bubble" ? "cils" : troopLook(who).loco);
+const isHeavy = (who: Swimmer): boolean => who !== "bubble" && troopLook(who).isHeavy;
 
 export class Gait {
   private readonly push = { along: 0, across: 0, turn: 0 };
@@ -38,7 +39,7 @@ export class Gait {
     const late = shift(rank + 3) * 6;
     const loco = locoOf(who);
     push.along = push.across = push.turn = 0;
-    if (who === "armored") {
+    if (isHeavy(who)) {
       push.along = 1.5 * this.wave(at, drift, late);
       push.across = 1.6 * this.wave(at, sway + beat, late);
       push.turn = 0.13 * this.wave(at, sway + beat, late + 1);
