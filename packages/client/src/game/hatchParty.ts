@@ -12,6 +12,7 @@ export interface Garland {
   readonly size: number;
   readonly tone: number;
   readonly reach: number;
+  readonly foot?: number;
   readonly wave: number;
   readonly turn: number;
 }
@@ -80,7 +81,7 @@ export const PARTIES: Readonly<Record<PartyLevel, Party>> = {
   },
   star: {
     duration: "--dur-party-again",
-    garlands: [ring("star", 18, [22, 26], 0, [0.05, 0])],
+    garlands: [{ ...ring("star", 14, [22, 26], 0, [0.05, 0]), foot: 0.17, reach: 0.94 }],
     swarms: [swarm("bubble", 14, 13, 0, 0.05)],
     guests: [],
     gathering: 0,

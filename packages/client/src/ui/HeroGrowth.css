@@ -10,11 +10,16 @@
 
 .hero-portrait .hatch-party {
   position: absolute;
-  inset: calc(-1 * var(--space-6));
-  width: calc(100% + 2 * var(--space-6));
-  height: calc(100% + 3 * var(--space-6));
+  inset: calc(-2 * var(--space-6)) calc(-2 * var(--space-6)) 0;
+  width: calc(100% + 4 * var(--space-6));
+  height: calc(100% + 2 * var(--space-6));
   pointer-events: none;
   animation: hero-party var(--dur-party-again) var(--ease-steady);
+}
+
+.hero-spring {
+  position: absolute;
+  inset: 75% auto auto 50%;
 }
 
 @keyframes hero-party {

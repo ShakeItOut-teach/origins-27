@@ -123,8 +123,8 @@ Tout se passe sur la fiche du héros, de haut en bas : ce qu'il est, comment il 
   Après un repas, le niveau gagné vient se poser à sa place.
 - **L'étoile** : la force avant et après, ses deux prix en jauges, un seul bouton. Quand il manque quelque
   chose, le bouton est éteint, ce qui manque est écrit dessous, avec où le trouver et le chemin des coffres
-  (G-38). Une étoile prise se fête : une couronne d'étoiles de mer autour du portrait, la fête des coffres
-  en plus court, et le son des récompenses. Sans elle quand le mouvement est réduit (G-53).
+  (G-38). Une étoile prise se fête : une couronne d'étoiles de mer au-dessus et sur les côtés du
+  portrait, jamais sur le nom, la fête des coffres en plus court, et le son des récompenses. Sans elle quand le mouvement est réduit (G-53).
 - **Le repas**, en deux temps (F-13) : qui, puis un tableau avant et après des deux héros, avec la phrase de
   ce que perd le dévoré. Un héros refusé reste dans la liste et dit pourquoi. La flèche du haut revient au
   choix.

@@ -95,7 +95,7 @@ function garlandActors(party: Party, box: PartyBox): Actor[] {
   return party.garlands.flatMap((garland) => {
     const contour = contourOf(box.halfWidth + garland.off, box.halfHeight + garland.off);
     const closed = garland.reach >= 1;
-    const foot = closed ? 0 : FOOT;
+    const foot = closed ? 0 : (garland.foot ?? FOOT);
     const spot = { x: 0, y: 0, angle: 0 };
     return Array.from({ length: garland.count }, (_, index): Actor => {
       const side = index % 2 === 0 ? 1 : -1;

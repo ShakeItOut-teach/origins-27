@@ -57,6 +57,19 @@ describe("la fête d'une étoile acquise (ADR 0173)", () => {
     expect(PARTIES.star.garlands.map(({ figure }) => figure)).toEqual(["star"]);
     expect(readTokens().seconds(PARTIES.star.duration)).toBeLessThan(1);
   });
+
+  it("la couronne ne descend jamais sous le portrait, donc jamais sur le nom", () => {
+    for (const half of [60, 68, 80, 96, 110]) {
+      const box = { ...BOX, x: 150, y: 150, halfWidth: half, halfHeight: half, mouthX: 150 };
+      const portrait = { ...box, mouthY: box.y + half / 2 };
+      for (let at = 0; at <= 1; at += 0.02)
+        for (const actor of partyActors({ ...PARTIES.star, swarms: [] }, portrait)) {
+          actor.place(at, actor.pose);
+          if (actor.pose.alpha > 0)
+            expect(actor.pose.y + actor.size / 2, String(half)).toBeLessThan(box.y + half);
+        }
+    }
+  });
 });
 
 describe("plus c'est rare, plus c'est beau et festif (ADR 0166)", () => {

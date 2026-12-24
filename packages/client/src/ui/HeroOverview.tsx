@@ -32,7 +32,7 @@ export function HeroOverview(props: Props) {
   const owned = state.heroes.owned[hero];
   const grows = owned !== undefined && isVisible("heroGrowth", state.tier);
   const portrait = useRef<HTMLDivElement>(null);
-  const stars = useRef<HTMLDivElement>(null);
+  const spring = useRef<HTMLSpanElement>(null);
   const [won, setWon] = useState<"no" | "party" | "yes">("no");
   const wonAt = useRef(Number.NEGATIVE_INFINITY);
   useEffect(() => {
@@ -54,17 +54,14 @@ export function HeroOverview(props: Props) {
     <>
       <div ref={portrait} className={`hero-portrait${grows ? " is-growing" : ""}`}>
         {won === "party" && (
-          <HatchParty level="star" hero={hero} calm={false} card={portrait} mouth={stars} />
+          <HatchParty level="star" hero={hero} calm={false} card={portrait} mouth={spring} />
         )}
+        <span ref={spring} className="hero-spring" aria-hidden />
         <HeroPlate hero={hero} lang={lang} size="big" unknown={owned === undefined} />
       </div>
       <div className="hero-title">
         <strong>{heroName(lang, hero)}</strong>
-        {owned !== undefined && (
-          <div ref={stars}>
-            <HeroStars stars={owned.stars} lang={lang} fresh={won !== "no"} />
-          </div>
-        )}
+        {owned !== undefined && <HeroStars stars={owned.stars} lang={lang} fresh={won !== "no"} />}
         {owned !== undefined && !grows && (
           <FactView fact={levelFact(lang, owned.level, HEROES.maxLevel)} />
         )}
