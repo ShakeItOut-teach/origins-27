@@ -1529,6 +1529,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   F-12, encore « à construire ». Ce contrôle devra aussi monter la fiche « session perdue »
   (un `alertdialog` sans fermeture) ; un outil de test React demande un ADR. Le 23/12/2026,
   `ChestOverlay.tsx` passe par le dialogue, avec sa croix (ADR 0166).
+  Le 24/12/2026, `AccountSheet.tsx` y passe aussi (ADR 0183).
 - **Attend :** rien
 - **Écarts couverts :** écrans n° 19, 48
 
