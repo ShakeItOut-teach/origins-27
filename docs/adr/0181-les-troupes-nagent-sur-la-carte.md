@@ -59,6 +59,8 @@ refuse. La route était une ligne droite : le groupe passait sous les lieux et s
 4. **La route** (`game/tripRoad.ts`). Elle cherche, entre la cellule et la cible, le couloir qui évite
    les anneaux, les noms et les boutons, et la route des autres sorties, puis se détend en courbe. Là
    où le passage est étroit, le groupe se met en file. Dans la goutte, elle garde une marge avec le bord.
+   Dans l'océan, les boutons et le bord évités sont ceux du cadrage de départ : ils ne comptent qu'au
+   zoom de départ, et glisser la carte ne les déplace pas.
    Le même décor donne toujours la même route ; si le décor change, le groupe rejoint la nouvelle en
    0,9 s, sans saut.
 5. **Les places autour de la proie** (`game/tripSeats.ts`) évitent les étiquettes, les anneaux, les
