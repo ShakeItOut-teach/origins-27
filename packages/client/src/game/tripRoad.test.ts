@@ -65,6 +65,23 @@ describe("la route d'une sortie", () => {
     expect(roadTo(plan({ blocks: [WALL] }))).toEqual(roadTo(plan({ blocks: [WALL] })));
   });
 
+  it("une longue route ne regarde, à chaque pas, que les lieux proches", () => {
+    let reads = 0;
+    const seen = (box: Box): Box =>
+      new Proxy(box, {
+        get: (from, key) => {
+          reads += 1;
+          return Reflect.get(from, key) as unknown;
+        },
+      });
+    const blocks = Array.from({ length: 1000 }, (_, index) =>
+      seen({ x: 4 * index - 1000, y: (index % 2 === 0 ? 1 : -1) * 90, width: 60, height: 60 }),
+    );
+    const road = roadTo(plan({ to: { x: 2000, y: 0 }, blocks }));
+    expect(road.dots.length).toBeGreaterThan(160);
+    expect(reads).toBeLessThan(10_000_000);
+  });
+
   it("on avance sans saut, à la vitesse demandée, tourné vers la suite", () => {
     const road = roadTo(plan({ blocks: [WALL] }));
     const was = { ...alongRoad(road, 0, place()) };

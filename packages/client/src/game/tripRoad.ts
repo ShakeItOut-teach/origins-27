@@ -60,6 +60,7 @@ const SOFTENS = 8;
 const FIT_LEAST = 0.15;
 const FIT_AROUND = 6;
 const EASE = 0.01;
+const NONE: readonly never[] = [];
 
 export const turnBetween = (from: number, to: number): number => {
   const gap = (to - from) / FULL + 0.5;
@@ -70,7 +71,10 @@ interface Ground {
   readonly plan: RoadPlan;
   readonly long: number;
   readonly along: Spot;
-  readonly near: readonly Box[];
+  readonly count: number;
+  readonly soft: number;
+  readonly near: readonly (readonly Box[])[];
+  readonly taken: readonly (readonly Spot[])[];
 }
 
 const outside = (box: Box, x: number, y: number): number => {
@@ -95,16 +99,16 @@ function roomLeft(room: Box | null, x: number, y: number): number {
   return Math.min(room.width / 2 - Math.abs(x - room.x), room.height / 2 - Math.abs(y - room.y));
 }
 
-function spotCost(ground: Ground, run: number, side: number): number {
-  const { plan, along, long, near } = ground;
+function spotCost(ground: Ground, step: number, side: number): number {
+  const { plan, along, long, count, soft } = ground;
+  const run = (step * long) / count;
   if (run < AT_HOME) return 0;
   const x = along.x * run - along.y * side;
   const y = along.y * run + along.x * side;
-  const soft = Math.max(HARD + 1, plan.half);
   let cost = 0;
   const left = roomLeft(plan.room, x, y);
   if (left < soft) cost += left < HARD ? HARD_COST + HARD_DEPTH * (HARD - left) : SOFT_COST;
-  for (const { x: takenX, y: takenY } of plan.taken) {
+  for (const { x: takenX, y: takenY } of ground.taken[step] ?? NONE) {
     if (Math.hypot(x - takenX, y - takenY) < TAKEN_REACH) {
       cost += TAKEN_COST;
       break;
@@ -114,7 +118,7 @@ function spotCost(ground: Ground, run: number, side: number): number {
     cost += boxCost(plan.label, x, y, soft);
   }
   if (long - run < AT_TARGET) return cost;
-  for (const box of near) cost += boxCost(box, x, y, soft);
+  for (const box of ground.near[step] ?? NONE) cost += boxCost(box, x, y, soft);
   return cost;
 }
 
@@ -128,7 +132,42 @@ function nearBlocks({ blocks }: RoadPlan, along: Spot, long: number): Box[] {
   });
 }
 
-function bestLanes(ground: Ground, count: number): number[] {
+function byStep<T extends Spot>(
+  spots: readonly T[],
+  { along, long, count }: Pick<Ground, "along" | "long" | "count">,
+  reachOf: (spot: T) => number,
+): T[][] {
+  const steps = Array.from({ length: count + 1 }, (): T[] => []);
+  for (const spot of spots) {
+    const run = spot.x * along.x + spot.y * along.y;
+    const reach = reachOf(spot);
+    const first = Math.max(0, Math.floor(((run - reach) * count) / long));
+    const last = Math.min(count, Math.ceil(((run + reach) * count) / long));
+    for (let step = first; step <= last; step += 1) steps[step]?.push(spot);
+  }
+  return steps;
+}
+
+function groundOf(plan: RoadPlan): Ground {
+  const { to, half, taken } = plan;
+  const long = Math.max(1, Math.hypot(to.x, to.y));
+  const along = { x: to.x / long, y: to.y / long };
+  const count = Math.max(LEAST_STEPS, Math.min(MOST_STEPS, Math.ceil(long / STEP)));
+  const soft = Math.max(HARD + 1, half);
+  const steps = { along, long, count };
+  return {
+    plan,
+    soft,
+    ...steps,
+    near: byStep(nearBlocks(plan, along, long), steps, ({ width, height }) =>
+      Math.hypot(width / 2 + soft, height / 2 + soft),
+    ),
+    taken: byStep(taken, steps, () => TAKEN_REACH),
+  };
+}
+
+function bestLanes(ground: Ground): number[] {
+  const { count } = ground;
   const wide = 2 * LANES + 1;
   let costs = Array.from({ length: wide }, (_, lane) => (lane === LANES ? 0 : Infinity));
   const from: number[][] = [];
@@ -143,7 +182,7 @@ function bestLanes(ground: Ground, count: number): number[] {
       before.push(best);
       if (least === Infinity) return Infinity;
       const side = (lane - LANES) * LANE;
-      const own = spotCost(ground, (step * ground.long) / count, side);
+      const own = spotCost(ground, step, side);
       return least + own + SIDE_COST * Math.abs(lane - LANES);
     });
     from.push(before);
@@ -161,8 +200,7 @@ function tightened(ground: Ground, start: readonly number[]): number[] {
   for (let pull = 0; pull < PULLS; pull += 1) {
     for (let index = 1; index < count; index += 1) {
       const wish = (at(index - 1) + at(index + 1)) / 2;
-      const run = (index * ground.long) / count;
-      if (spotCost(ground, run, wish) <= spotCost(ground, run, at(index)) + EASE) {
+      if (spotCost(ground, index, wish) <= spotCost(ground, index, at(index)) + EASE) {
         sides[index] = wish;
       }
     }
@@ -172,8 +210,7 @@ function tightened(ground: Ground, start: readonly number[]): number[] {
     for (let index = 1; index < count; index += 1) {
       const own = was[index] ?? 0;
       const wish = ((was[index - 1] ?? 0) + 2 * own + (was[index + 1] ?? 0)) / 4;
-      const run = (index * ground.long) / count;
-      const isWorse = spotCost(ground, run, wish) > spotCost(ground, run, own) + SOFT_COST;
+      const isWorse = spotCost(ground, index, wish) > spotCost(ground, index, own) + SOFT_COST;
       if (!isWorse) sides[index] = wish;
     }
   }
@@ -186,7 +223,7 @@ function fits(ground: Ground, spots: readonly Spot[]): number[] {
   const free = spots.map(({ x, y }, index) => {
     const run = (index * long) / count;
     if (run < AT_HOME || long - run < AT_TARGET) return plan.half;
-    const walls = near.map((box) => outside(box, x, y));
+    const walls = (near[index] ?? NONE).map((box) => outside(box, x, y));
     return Math.max(0, Math.min(plan.half, roomLeft(plan.room, x, y), ...walls));
   });
   const wide = Math.max(1, plan.half - CELL_HALF);
@@ -199,15 +236,16 @@ function fits(ground: Ground, spots: readonly Spot[]): number[] {
 
 export function roadTo(plan: RoadPlan): Road {
   const { to, cell } = plan;
-  const long = Math.max(1, Math.hypot(to.x, to.y));
-  const along = { x: to.x / long, y: to.y / long };
+  const ground = groundOf(plan);
+  const { long, along, count } = ground;
   const turn = Math.atan2(to.y, to.x);
-  const ground: Ground = { plan, long, along, near: nearBlocks(plan, along, long) };
-  const count = Math.max(LEAST_STEPS, Math.min(MOST_STEPS, Math.ceil(long / STEP)));
-  const isOpen = ground.near.length === 0 && plan.label === null && plan.taken.length === 0;
+  const isOpen =
+    plan.label === null &&
+    plan.taken.length === 0 &&
+    ground.near.every((boxes) => boxes.length === 0);
   const sides = isOpen
     ? Array.from({ length: count + 1 }, () => 0)
-    : tightened(ground, bestLanes(ground, count));
+    : tightened(ground, bestLanes(ground));
   const spots = sides.map((side, index) => {
     const run = (index * long) / count;
     return { x: along.x * run - along.y * side, y: along.y * run + along.x * side };

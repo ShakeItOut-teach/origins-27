@@ -128,6 +128,10 @@ par image selon la charge du PC (1,6 à 7,7 ms pour les cinq images sur cent les
 essayé le jeu sur son téléphone (Android, page d'essai, partie locale) le 24/12/2026 : « Oui, c'est
 fluide ».
 
+Le calcul des routes ne regarde, à chaque pas, que les lieux proches. Pour trois sorties vers des cibles
+à quarante cases ou plus de l'océan, entouré d'environ 1 500 lieux, il prend de 6 à 9 ms sur ce même PC
+sans ralentissement (78 à 329 ms avant), pour des routes identiques.
+
 ## Mesure (règle C-17)
 
 Aucune mécanique nouvelle, seulement l'allure. Comme pour l'ADR 0107, chaque rapport de chasse et
