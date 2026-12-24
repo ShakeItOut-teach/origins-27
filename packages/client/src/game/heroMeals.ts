@@ -58,7 +58,7 @@ export function mealIsOff(state: PlayerState, eater: HeroId, eaten: HeroId): boo
   return devourRefusal(state, eater, eaten) !== null;
 }
 
-export type Table = "none" | "open" | { readonly closed: Fact };
+export type Table = "none" | "open" | { readonly closed: Fact; readonly chests?: true };
 
 export function tableOf(lang: Lang, state: PlayerState, eater: HeroId): Table {
   const owned = state.heroes.owned[eater];
@@ -67,7 +67,7 @@ export function tableOf(lang: Lang, state: PlayerState, eater: HeroId): Table {
   if (away !== null) return { closed: away };
   return mealsFor(lang, state, eater).length > 0
     ? "open"
-    : { closed: said(translate(lang, "hero.devourNone")) };
+    : { closed: said(translate(lang, "hero.devourNone")), chests: true };
 }
 
 export interface MealRow {

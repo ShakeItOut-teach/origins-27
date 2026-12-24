@@ -88,7 +88,15 @@ export function HeroOverview(props: Props) {
         send={props.send}
         onChests={props.onChests}
       />
-      {grows && <HeroTable state={state} lang={lang} hero={hero} onDevour={props.onDevour} />}
+      {grows && (
+        <HeroTable
+          state={state}
+          lang={lang}
+          hero={hero}
+          onDevour={props.onDevour}
+          onChests={props.onChests}
+        />
+      )}
     </>
   );
 }

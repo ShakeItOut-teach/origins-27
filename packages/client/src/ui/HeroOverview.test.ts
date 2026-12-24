@@ -1,14 +1,18 @@
 import { newHeroes } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { Heroes, PlayerState } from "@o27/core";
 import { HEROES, HERO_IDS } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { createElement } from "react";
+import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { levelFact } from "../game/heroFacts";
 import { sheetLegend } from "../game/heroGrowthLegend";
+import { hunt, sent, troopPlayer } from "../game/sorties.fixture";
 import { translate } from "../game/text";
 import { HeroOverview } from "./HeroOverview";
+import { HeroTable } from "./HeroTable";
+import { walk } from "./heldHooks.fixture";
 import { growing, grown, rich, spy } from "./heroGrowth.fixture";
 
 const nothing = (): void => undefined;
@@ -28,6 +32,43 @@ const sheet = (state: PlayerState, hero: HeroId = HERO): string =>
       onChests: nothing,
     }),
   );
+
+describe("la ligne « Dévorer » éteinte (G-38)", () => {
+  const off = (state: PlayerState) => {
+    let asked = 0;
+    const row = HeroTable({
+      state,
+      lang: "fr",
+      hero: HERO,
+      onDevour: nothing,
+      onChests: () => (asked += 1),
+    });
+    const links = walk(row).filter(({ type }) => type === "button") as ReactElement<{
+      readonly onClick: () => void;
+      readonly children: string;
+    }>[];
+    for (const { props } of links) props.onClick();
+    return { asked, said: links.map(({ props }) => props.children) };
+  };
+
+  it("sans héros moins rare, la ligne Dévorer mène aux coffres", () => {
+    const alone = rich(HERO, grown(1), 9999, 9999);
+    expect(off(alone)).toEqual({ asked: 1, said: [translate("fr", "hero.toChests")] });
+    const html = sheet({ ...alone, tier: HEROES.growTier });
+    expect(html.slice(html.indexOf("hero-devour-off"))).toContain(translate("fr", "hero.toChests"));
+  });
+
+  it("un héros en route n'envoie pas aux coffres", () => {
+    const heroes: Heroes = {
+      ...newHeroes(),
+      owned: { [HERO]: grown(9), ...COMPANY },
+      offense: HERO,
+    };
+    const away = sent(troopPlayer({ heroes }), hunt(0));
+    expect(sheet(away)).toContain("hero-devour-off");
+    expect(off(away)).toEqual({ asked: 0, said: [] });
+  });
+});
 
 const COMPANY = { "heros-ammonite": grown(7, 1), "heros-limule": grown(2) } as const;
 const GROWTH = ["hero-experience", "hero-star", "hero-devour"];

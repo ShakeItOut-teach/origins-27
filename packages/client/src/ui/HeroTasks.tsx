@@ -35,12 +35,13 @@ function Task(props: Props & { readonly quest: Quest; readonly index: number }) 
   const target = inUnits(quest, quest.target);
   const done = quest.progress >= quest.target;
   const now = inUnits(quest, Math.min(quest.progress, quest.target));
+  const asked = fillText(t(`quest.${quest.id}`), { n: String(target) });
   return (
     <li className={`hero-task${done && !quest.claimed ? " is-ready" : ""}`}>
       <span className="hero-task-text">
-        <strong>{fillText(t(`quest.${quest.id}`), { n: String(target) })}</strong>
+        <strong>{asked}</strong>
         <span className="hero-task-count">{countOf(lang, now, target)}</span>
-        <HeroBar now={now} max={target} share={quest.progress / quest.target} />
+        <HeroBar label={asked} now={now} max={target} />
       </span>
       {quest.claimed ? (
         <FactView fact={takenFact(lang)} className="hero-task-taken" />

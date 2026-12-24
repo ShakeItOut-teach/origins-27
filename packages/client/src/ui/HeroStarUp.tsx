@@ -47,7 +47,7 @@ export function HeroStarUp(props: Props) {
       </p>
       <div className="hero-star-price">
         {starGauges(lang, state.heroes, hero, cost).map((gauge) => (
-          <HeroGauge key={gauge.fact.label} gauge={gauge} testId="hero-star-gauge" />
+          <HeroGauge key={gauge.fact.label} gauge={gauge} testId="hero-star-gauge" price />
         ))}
       </div>
       <button
@@ -70,7 +70,7 @@ export function HeroStarUp(props: Props) {
               <FactView key={fact.label} fact={fact} />
             ))}
           </p>
-          <p>{t("hero.starWhere")}</p>
+          {state.heroes.amber < cost.amber && <p>{t("hero.starWhere")}</p>}
           <button type="button" className="link-button" onClick={props.onChests}>
             {t("hero.toChests")}
           </button>

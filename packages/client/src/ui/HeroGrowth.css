@@ -75,6 +75,11 @@
   color: var(--text);
 }
 
+.hero-meter[data-missing] .fact,
+.hero-meter[data-missing] .fact-text {
+  color: var(--coral);
+}
+
 .hero-gauge {
   display: block;
   height: var(--space-1);

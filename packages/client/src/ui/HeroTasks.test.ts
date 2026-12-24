@@ -90,6 +90,20 @@ describe("le coffre d'une quête pris", () => {
   });
 });
 
+describe("la jauge d'une quête", () => {
+  it("chaque jauge de quête a un nom pour les lecteurs d'écran : ce que la quête demande", () => {
+    const html = renderToStaticMarkup(
+      createElement(HeroTasks, { state, lang: "fr", onClaim: () => null, taken: null, takes: 0 }),
+    );
+    const names = [...html.matchAll(/role="progressbar" aria-label="([^"]+)"/g)].map(
+      ([, name]) => name,
+    );
+    const asked = [...html.matchAll(/hero-task-text"><strong>([^<]+)</g)].map(([, text]) => text);
+    expect(asked).toHaveLength(state.quests.items.length);
+    expect(names).toEqual(asked);
+  });
+});
+
 describe("depuis la fiche d'un héros, le chemin des coffres (G-38)", () => {
   it("depuis la fiche, Ouvrir vos coffres ferme la fiche et descend jusqu'aux coffres, à chaque appui", () => {
     const views: string[] = [];

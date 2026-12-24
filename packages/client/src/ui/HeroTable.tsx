@@ -12,6 +12,7 @@ export function HeroTable(props: {
   readonly lang: Lang;
   readonly hero: HeroId;
   readonly onDevour: () => void;
+  readonly onChests: () => void;
 }) {
   const table = tableOf(props.lang, props.state, props.hero);
   if (table === "none") return null;
@@ -23,6 +24,11 @@ export function HeroTable(props: {
         <span className="hero-row-text">
           {name}
           <FactView fact={table.closed} />
+          {table.chests && (
+            <button type="button" className="link-button" onClick={props.onChests}>
+              {translate(props.lang, "hero.toChests")}
+            </button>
+          )}
         </span>
       </div>
     );

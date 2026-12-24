@@ -32,12 +32,20 @@ const props = (state: PlayerState, ok = true) => {
 const html = (state: PlayerState): string =>
   renderToStaticMarkup(createElement(HeroStarUp, props(state).shown));
 
+const gauges = (shown: string) =>
+  [
+    ...shown.matchAll(
+      /<span class="hero-meter"([^>]*)>.*?aria-valuemax="(\d+)" aria-valuenow="(\d+)"/g,
+    ),
+  ].map(([, head, max, now]) => ({ missing: head?.includes("data-missing"), now, max }));
+
 describe("ajouter une étoile (ADR 0173)", () => {
   it("quand tout y est : le bouton est allumé, rien ne manque", () => {
     const shown = html(rich(HERO, grown(1), cost.cells, cost.amber));
     expect(shown).not.toContain("disabled");
     expect(shown).not.toContain("hero-star-short");
-    expect(shown.split("is-full")).toHaveLength(3);
+    expect(gauges(shown).map(({ now, max }) => now === max)).toEqual([true, true]);
+    expect(shown).not.toContain("data-missing");
   });
 
   it("quand il manque des essences ou de l'ambre : le bouton est éteint, et dit où en trouver", () => {
@@ -48,8 +56,28 @@ describe("ajouter une étoile (ADR 0173)", () => {
       const shown = html(rich(HERO, grown(1), cells, amber));
       expect(shown).toContain("disabled");
       expect(shown).toContain(translate("fr", "missing.title"));
-      expect(shown).toContain(translate("fr", "hero.starWhere"));
       expect(shown).toContain(translate("fr", "hero.toChests"));
+    }
+  });
+
+  it("l'ambre des combats ne se dit que si l'ambre manque", () => {
+    for (const [cells, amber] of [
+      [cost.cells - 1, cost.amber],
+      [cost.cells, cost.amber - 1],
+      [cost.cells - 1, cost.amber - 1],
+    ] as const) {
+      const shown = html(rich(HERO, grown(1), cells, amber));
+      expect(shown.includes(translate("fr", "hero.starWhere"))).toBe(amber < cost.amber);
+    }
+  });
+
+  it("le prix qui manque est marqué, l'autre non (G-20)", () => {
+    for (const [cells, amber] of [
+      [cost.cells - 1, cost.amber],
+      [cost.cells, cost.amber - 1],
+    ] as const) {
+      const shown = gauges(html(rich(HERO, grown(1), cells, amber)));
+      expect(shown.map(({ missing }) => missing)).toEqual([cells < cost.cells, amber < cost.amber]);
     }
   });
 
