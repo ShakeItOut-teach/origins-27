@@ -110,6 +110,30 @@ héros. Les essences paient 27 à 34 étoiles sur 70. Au mieux, trois ou quatre 
   niveau 1 passe de 22 % à 1,6 %, un Légendaire au niveau 6 à trois étoiles de 47 % à 7,7 %. C'est la
   suite de la décision 5 : avec l'ancienne force, tous les joueurs finissaient à 24,9 %.
 
+### L'écran
+
+Tout se passe sur la fiche du héros, de haut en bas : ce qu'il est, comment il grandit, où il sert.
+
+- **L'expérience** : son niveau, une jauge avec ses chiffres, et « Monte en combattant ». Dès le palier 6,
+  où l'on attaque de vrais joueurs, deux formes la suivent : ×1 pour les combats du jeu, ×10 pour les
+  espèces humaines (les formes de camp de la carte). Le reste est dans la légende, le Léviathan au palier 9.
+  Après un repas, le niveau gagné vient se poser à sa place.
+- **L'étoile** : la force avant et après, ses deux prix en jauges, un seul bouton. Quand il manque quelque
+  chose, le bouton est éteint, ce qui manque est écrit dessous, avec où le trouver et le chemin des coffres
+  (G-38). Une étoile prise se fête : une couronne d'étoiles de mer autour du portrait, la fête des coffres
+  en plus court, et le son des récompenses. Sans elle quand le mouvement est réduit (G-53).
+- **Le repas**, en deux temps (F-13) : qui, puis un tableau avant et après des deux héros, avec la phrase de
+  ce que perd le dévoré. Un héros refusé reste dans la liste et dit pourquoi. La flèche du haut revient au
+  choix.
+- **Le rapport de combat** : une ligne sous les gains, le héros, son expérience et son niveau, « 3 puis 5 »
+  s'il a monté. Elle est là aussi après une défaite. La fiche s'ouvre comme avant (ADR 0168).
+- **Le coffre** : les cinq gains tiennent sur une ligne à 320 px. Un héros à cinq étoiles montre
+  « Toutes ses étoiles » à la place de la jauge : ses essences ne promettent plus rien.
+- Au niveau le plus haut, « Niveau le plus haut » remplace la jauge, et « Dévorer » n'est plus proposé. À
+  cinq étoiles, « Toutes ses étoiles » remplace les prix et le bouton.
+- Un double appui n'achète pas deux étoiles et ne confirme pas un repas : le bouton attend la fin de la
+  fête, ou que l'aperçu soit posé.
+
 ### Ce qui se mesure (C-17)
 
 `hero:starred`, `hero:devoured`, `experience:pve`, `experience:leviathan`, `experience:human`,
@@ -144,6 +168,22 @@ Manger sans cesse un petit héros remonté au niveau 3 reste aussi possible : un
 - **La mise en ligne en pleine saison** fait baisser l'attaque de chacun. La partie le montre dans ses
   chiffres ; rien n'est repris de ce qui a été gagné.
 
+### À l'écran
+
+- **La force est un nombre**, pas un pour cent. Le bonus d'une place est arrondi au pour cent : sur un petit
+  héros, une étoile aurait affiché « +1 %, puis +1 % ». Le bonus de la place s'ajoute quand il change.
+- **L'ambre reste cachée jusqu'au palier 4** (F-03), qui ouvre ce qu'elle paie. Elle ne se perd pas : le tuto
+  de ce palier dit que celle des coffres déjà ouverts compte, et la jauge la montre.
+- **Une étoile se prend en un appui**, sans confirmer : son prix et son effet sont écrits au-dessus du bouton.
+  Seul le repas, qui retire quelque chose, demande une confirmation.
+- « Dévorer » n'apparaît pas sur un héros commun, qui n'a personne à dévorer. Sinon il reste, éteint, avec sa
+  raison : aucun héros moins rare, ou le héros est en route.
+- Le portrait est plus petit sur la fiche d'un héros qui grandit, pour que l'étoile soit visible sans défiler
+  sur un téléphone de 375 × 667.
+- Un niveau gagné en combattant se lit dans le rapport, sans fête ni son : il arrive pendant l'absence.
+- Le rapport d'une chasse n'a pas le niveau du héros avant le combat. Il montre donc le niveau atteint, sans
+  dire s'il a monté. Le moteur devrait l'envoyer.
+
 ## Conséquences
 
 - Les bornes d'équilibre ne changent pas (ADR 0142). Les mesures sont au journal d'équilibrage,
@@ -151,4 +191,4 @@ Manger sans cesse un petit héros remonté au niveau 3 reste aussi possible : un
 - Au début de la saison, un héros pèse peu (1 à 6 % avec son bonus propre) : son effet vient avec le jeu.
 - Aucun robot ne se bat contre de vrais joueurs : le grand combattant est un essai, avec des duels
   fabriqués. La part du PvP sera à relire avec les vraies mesures.
-- L'écran des héros n'a ici que le nécessaire ; son dessin est un travail à part.
+- Rien de l'écran ne pèse sur le premier chargement : tout arrive avec l'onglet Héros ou le rapport (F-15).
