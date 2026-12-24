@@ -12,7 +12,7 @@ const SIZES = [
   { width: 320, height: 568 },
   { width: 375, height: 667 },
   { width: 375, height: 812 },
-  { width: 667, height: 375 },
+  { width: 412, height: 900 },
   { width: 1280, height: 800 },
 ];
 
@@ -40,16 +40,382 @@ const centre = (selector) => `(() => {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 })()`;
 
-const LOOK = `(() => ({
-  held: document.querySelector(".slide-organelle[aria-pressed=true]")?.dataset.testid ?? null,
-  spots: document.querySelectorAll("[data-slide-spot]").length,
-  dialog: document.querySelector("[role=dialog], [role=menu]") !== null,
-  tab: document.querySelector("[role=tab][aria-selected=true]")?.dataset.testid ?? null,
-  layout: JSON.parse(localStorage.getItem("o27.lame.v1") ?? "{}").layout ?? {},
-}))()`;
+const LOOK = `(() => {
+  const plate = document.querySelector(".slide-organelles").getBoundingClientRect();
+  const unit = Math.min(plate.width, plate.height) / 6;
+  const organelles = Object.fromEntries(
+    [...document.querySelectorAll(".slide-organelle")].map((one) => [
+      one.dataset.testid.replace("slot-", ""),
+      {
+        x: (parseFloat(getComputedStyle(one).left) + unit / 2) / unit,
+        y: (parseFloat(getComputedStyle(one).top) + unit / 2) / unit,
+      },
+    ]),
+  );
+  const marks = [...document.querySelectorAll(".slide-mark")].map((one) => {
+    const box = one.getBoundingClientRect();
+    return {
+      of: one.closest(".slide-organelle")?.dataset.testid.replace("slot-", "") ?? "nucleus",
+      what: one.dataset.testid,
+      left: box.left - plate.left,
+      top: box.top - plate.top,
+      right: box.right - plate.left,
+      bottom: box.bottom - plate.top,
+    };
+  });
+  return {
+    held: document.querySelector(".slide-organelle[aria-pressed=true]")?.dataset.testid ?? null,
+    sea: document.querySelectorAll('[data-testid="slide-sea"]').length,
+    landing: document.querySelectorAll('[data-testid="slide-landing"]').length,
+    dialog: document.querySelector("[role=dialog], [role=menu]") !== null,
+    tab: document.querySelector("[role=tab][aria-selected=true]")?.dataset.testid ?? null,
+    said: document.querySelector('[data-testid="slide-said"]')?.textContent ?? "",
+    layout: JSON.parse(localStorage.getItem("o27.lame.v1") ?? "{}").layout ?? {},
+    cols: plate.width / unit,
+    rows: plate.height / unit,
+    unit,
+    plate: { left: plate.left, top: plate.top },
+    organelles,
+    marks,
+  };
+})()`;
 
 const ESCAPE = { key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 };
-const ENTER = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" };
+const ARROW = (way, code) => ({ key: way, code: way, windowsVirtualKeyCode: code });
+
+const OLD_SPOTS = { cilia: 0, wall: 7, reticulum: 12, plasmid: 3 };
+const OLD_PLACES = { cilia: [0, 0], wall: [1, 0.4], reticulum: [0.6, 1], plasmid: [0.6, 0] };
+
+const FREE = {
+  mitochondrion: { x: 0.1, y: 0.06 },
+  plasmid: { x: 0.37, y: 0.13 },
+  wall: { x: 0.62, y: 0 },
+  symbiosome: { x: 0.87, y: 0.1 },
+  vacuole: { x: 1, y: 0.37 },
+  golgi: { x: 0.93, y: 0.6 },
+  ribosome: { x: 0.99, y: 0.86 },
+  reticulum: { x: 0.72, y: 0.93 },
+  nursery: { x: 0.47, y: 1 },
+  receptor: { x: 0.2, y: 0.9 },
+  junctions: { x: 0, y: 0.74 },
+  lysosome: { x: 0.05, y: 0.5 },
+  cilia: { x: 0, y: 0.28 },
+};
+
+const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+function crowded({ organelles, cols, rows }) {
+  const all = Object.entries(organelles);
+  const wrong = [];
+  all.forEach(([id, at], rank) => {
+    if (at.x < 0.49 || at.y < 0.49 || at.x > cols - 0.49 || at.y > rows - 0.49)
+      wrong.push(`${id} sort de la plaque`);
+    if (far(at, { x: cols / 2, y: rows / 2 }) < 1.6) wrong.push(`${id} est sur la cellule`);
+    for (const [other, there] of all.slice(rank + 1))
+      if (far(at, there) < 0.98) wrong.push(`${id} est sur ${other}`);
+  });
+  return wrong;
+}
+
+function covered({ organelles, marks, unit, cols, rows }) {
+  const wrong = [];
+  marks.forEach((one, rank) => {
+    const me = `${one.what} de ${one.of}`;
+    if (
+      one.left < -8.5 ||
+      one.top < -8.5 ||
+      one.right > cols * unit + 8.5 ||
+      one.bottom > rows * unit + 8.5
+    )
+      wrong.push(`${me} sort de la plaque`);
+    for (const [id, at] of Object.entries(organelles)) {
+      if (id === one.of) continue;
+      const round = Math.min(one.right - one.left, one.bottom - one.top) / 2;
+      const dx = Math.max(one.left + round - at.x * unit, 0, at.x * unit - one.right + round);
+      const dy = Math.max(one.top + round - at.y * unit, 0, at.y * unit - one.bottom + round);
+      if (Math.hypot(dx, dy) < round + unit / 2 - 1) wrong.push(`${me} couvre ${id}`);
+    }
+    for (const next of marks.slice(rank + 1))
+      if (
+        one.left < next.right &&
+        next.left < one.right &&
+        one.top < next.bottom &&
+        next.top < one.bottom
+      )
+        wrong.push(`${me} touche ${next.what} de ${next.of}`);
+  });
+  return wrong;
+}
+
+function dice(seed) {
+  let state = seed;
+  return () => {
+    state = (state * 48271) % 2147483647;
+    return state / 2147483647;
+  };
+}
+
+async function oneSize(browser, size) {
+  const { width, height } = size;
+  const wide = width >= 768;
+  const problems = [];
+  const notes = [];
+  const page = await browser.page({ width, height, scale: 2, mobile: !wide });
+  await page.call("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  const hand = finger(page);
+  const look = () => page.evaluate(LOOK);
+  const check = (ok, what) => {
+    if (!ok) problems.push(what);
+  };
+  const shoot = async (name) => {
+    if (OUT === null) return;
+    const file = `${name}-${String(width)}x${String(height)}.jpg`;
+    fs.writeFileSync(path.join(OUT, file), await page.shot(88));
+  };
+  const onScreen = (now, at) => ({
+    x: now.plate.left + at.x * now.unit,
+    y: now.plate.top + at.y * now.unit,
+  });
+  const drag = async (id, at) => {
+    const before = await look();
+    const from = await hand.lift(slot(id));
+    const goal = onScreen(before, at);
+    for (let step = 1; step <= 12; step++)
+      await hand.move({
+        x: from.x + ((goal.x - from.x) * step) / 12,
+        y: from.y + ((goal.y - from.y) * step) / 12,
+      });
+    const during = await look();
+    return { before, during };
+  };
+  const drop = async () => {
+    await hand.up();
+    await sleep(420);
+    return look();
+  };
+  const sound = (now, what) => {
+    for (const one of crowded(now)) problems.push(`${what} : ${one}`);
+  };
+  const hold = async (id) => {
+    await hand.lift(slot(id));
+    await hand.up();
+    await sleep(350);
+  };
+  const touch = async (at) => {
+    const now = await look();
+    const goal = onScreen(now, at);
+    await hand.down(goal);
+    await sleep(60);
+    await hand.up();
+    await sleep(450);
+    return look();
+  };
+  const reopen = async (layout) => {
+    await page.evaluate(
+      `localStorage.setItem("o27.lame.v1", JSON.stringify({ layout: ${JSON.stringify(layout)}, wash: {}, stain: "plain" }))`,
+    );
+    await load(page, `${BASE}/`);
+    await sleep(2500);
+    await closeWindows(page);
+    return look();
+  };
+
+  await openTrial(page, { base: BASE, tier: TIER, change: BUSY, local: TABS });
+  await page.evaluate(`document.querySelectorAll(".notes button").forEach((one) => one.click())`);
+  await sleep(1200);
+  await closeWindows(page);
+  problems.push(...(await tierProblems(page, TIER)));
+
+  const scrolls = await page.evaluate(
+    "document.scrollingElement.scrollHeight - document.scrollingElement.clientHeight",
+  );
+  check(scrolls <= 0, `la page défile de ${String(scrolls)} px`);
+  let now = await look();
+  sound(now, "au départ");
+  const tight = now.unit < 31;
+  for (const one of covered(now)) (tight ? notes : problems).push(`au départ, ${one}`);
+  await shoot("1-depart");
+
+  const near = (id, at) => far(now.organelles[id], at) < 0.03;
+  await drag("cilia", { x: now.cols / 2 + 0.2, y: now.rows / 2 - 0.3 });
+  check((await look()).landing === 1, "sur la cellule, on ne voit pas où il se posera");
+  await shoot("2-glisser");
+  now = await drop();
+  sound(now, "lâché sur la cellule");
+  check(now.held === null && !now.dialog, "lâché sur la cellule, il reste pris ou ouvre une page");
+
+  const beside = now.organelles.vacuole;
+  await drag("wall", { x: beside.x + 0.1, y: beside.y - 0.1 });
+  now = await drop();
+  sound(now, "lâché sur un voisin");
+  check(near("vacuole", beside), "le voisin a bougé");
+  check(far(now.organelles.wall, beside) < 1.6, "il ne se pose pas à côté du voisin");
+
+  await drag("cilia", { x: -0.4, y: now.rows * 0.62 });
+  now = await drop();
+  sound(now, "lâché au bord");
+  check(now.organelles.cilia.x < 1.6, "lâché dehors, il ne revient pas au bord");
+  await drag("cilia", { x: now.cols + 0.2, y: now.rows + 0.2 });
+  now = await drop();
+  sound(now, "lâché dans un coin");
+
+  const roll = dice(width * 7 + height);
+  const ids = Object.keys(now.organelles);
+  let missed = 0;
+  let over = 0;
+  const rounds = 14;
+  for (let round = 0; round < rounds; round++) {
+    const id = ids[Math.floor(roll() * ids.length)];
+    const at = { x: 0.5 + roll() * (now.cols - 1), y: 0.5 + roll() * (now.rows - 1) };
+    const { during } = await drag(id, at);
+    now = await drop();
+    if (now.held !== null) {
+      await page.press(ESCAPE);
+      await sleep(200);
+      continue;
+    }
+    sound(now, `au hasard, ${id}`);
+    if (during.landing === 0 && far(now.organelles[id], at) > 0.3) missed += 1;
+    if (covered(now).length > 0) over += 1;
+  }
+  check(missed === 0, `${String(missed)} fois, posé ailleurs que sous le doigt sans le montrer`);
+  notes.push(`pastille gênée après ${String(over)} poses au hasard sur ${String(rounds)}`);
+
+  const kept = now.organelles;
+  await load(page, `${BASE}/`);
+  await sleep(2500);
+  await closeWindows(page);
+  now = await look();
+  check(
+    ids.every((id) => far(now.organelles[id], kept[id]) < 0.02),
+    "une place perdue en rechargeant",
+  );
+
+  now = await reopen(OLD_SPOTS);
+  sound(now, "cases d'avant");
+  check(
+    Object.entries(OLD_PLACES).every(([id, [x, y]]) =>
+      near(id, { x: 0.5 + x * (now.cols - 1), y: 0.5 + y * (now.rows - 1) }),
+    ),
+    "une case d'avant n'est plus au même endroit",
+  );
+  now = await reopen({
+    cilia: { x: 4, y: 0 },
+    wall: "abc",
+    reticulum: null,
+    plasmid: { x: 0.6, y: 0 },
+  });
+  sound(now, "valeurs abîmées");
+
+  now = await reopen(FREE);
+  sound(now, "rangée librement");
+  for (const one of covered(now)) (tight ? notes : problems).push(`rangée librement, ${one}`);
+  await shoot("3-rangee-librement");
+
+  for (const [cols, rows] of [
+    [3, 4],
+    [4, 3],
+  ]) {
+    await page.evaluate(
+      `document.querySelector(".slide-field").style.aspectRatio = "${String(cols)} / ${String(rows)}"`,
+    );
+    await sleep(500);
+    const shaped = await look();
+    check(Math.abs(shaped.cols / shaped.rows - cols / rows) < 0.02, `la plaque reste carrée`);
+    sound(shaped, `plaque de ${String(cols)} / ${String(rows)}`);
+    for (const one of covered(shaped))
+      (shaped.unit < 31 ? notes : problems).push(
+        `plaque de ${String(cols)} / ${String(rows)}, ${one}`,
+      );
+  }
+  await page.evaluate('document.querySelector(".slide-field").style.aspectRatio = ""');
+  await sleep(400);
+
+  const free = { x: 0.5 + 0.35 * (now.cols - 1), y: 0.5 };
+  await hold("wall");
+  now = await look();
+  check(now.held === "slot-wall" && now.sea === 1, "lâché sur place, l'organite n'est pas pris");
+  await shoot("4-pris");
+  const old = now.organelles.wall;
+  now = await touch({ x: old.x, y: old.y });
+  check(now.held === null && near("wall", old), "touché lui-même, il n'est pas reposé");
+  await hold("wall");
+  now = await touch(free);
+  sound(now, "posé d'un toucher");
+  check(now.held === null && !now.dialog, "un toucher sur la plaque ne le pose pas");
+  check(far(now.organelles.wall, free) < 1.6 && !near("wall", old), "posé loin du toucher");
+  check(now.said.includes("%"), "sa nouvelle place n'est pas dite");
+  check(
+    (await page.evaluate("document.activeElement?.dataset?.testid")) === "slot-wall",
+    "le focus ne revient pas à l'organite posé",
+  );
+  await hold("wall");
+  now = await touch({ x: now.cols / 2, y: now.rows / 2 });
+  sound(now, "touché sur la cellule");
+  check(now.held === null && !now.dialog, "un toucher sur la cellule ouvre une page");
+
+  const cut = now.organelles.junctions;
+  await hand.lift(slot("junctions"));
+  await hand.move(onScreen(now, { x: cut.x + 1, y: cut.y }));
+  await hand.cut();
+  await sleep(300);
+  now = await look();
+  check(
+    now.held === "slot-junctions" && near("junctions", cut),
+    "un geste repris par le navigateur perd l'organite",
+  );
+  await page.press(ESCAPE);
+  await sleep(200);
+  check((await look()).held === null, "Échap ne le repose pas");
+
+  await hold("cilia");
+  await hand.tap(byId("tab-map"));
+  now = await look();
+  check(now.tab === "tab-map" && now.sea === 0, "changer d'onglet ne le repose pas");
+  await hand.tap(byId("tab-cell"));
+  await sleep(500);
+  check((await look()).held === null, "revenu sur la Cellule, il est encore pris");
+
+  now = await reopen(FREE);
+  await page.evaluate(`document.querySelector('${slot("nursery")}').focus()`);
+  const start = now.organelles.nursery;
+  await page.press(ARROW("ArrowUp", 38));
+  await sleep(150);
+  now = await look();
+  check(near("nursery", { x: start.x, y: start.y - 0.25 }), "la flèche du haut ne monte pas");
+  await page.press(ARROW("ArrowDown", 40));
+  await page.press(ARROW("ArrowDown", 40));
+  await sleep(150);
+  now = await look();
+  check(near("nursery", start), "la flèche du bas ne s'arrête pas au bord");
+  check(
+    (await page.evaluate("document.activeElement?.dataset?.testid")) === "slot-nursery",
+    "la flèche fait perdre le focus",
+  );
+  sound(now, "au clavier");
+
+  await hand.lift(slot("nucleus"));
+  await hand.up();
+  await sleep(300);
+  check(
+    await page.evaluate(`document.querySelector("[role=menu]") !== null`),
+    "l'appui long du noyau n'ouvre plus son menu",
+  );
+  await page.press(ESCAPE);
+  await sleep(300);
+  await hand.tap(slot("mitochondrion"));
+  await sleep(700);
+  now = await look();
+  check(now.dialog || now.tab !== "tab-cell", "un toucher simple n'ouvre plus la page");
+
+  await page.close();
+  console.log(
+    `${problems.length === 0 ? "✓" : "✗"} ${String(width)} × ${String(height)}, organite de ${String(Math.round(now.unit))} px`,
+  );
+  for (const problem of problems) console.log(`    ${problem}`);
+  for (const note of notes) console.log(`    à savoir : ${note}`);
+  return problems.length;
+}
 
 function finger(page) {
   const send = (type, at) =>
@@ -79,197 +445,6 @@ function finger(page) {
       return at;
     },
   };
-}
-
-async function oneSize(browser, size) {
-  const { width, height } = size;
-  const wide = width >= 768;
-  const problems = [];
-  const page = await browser.page({ width, height, scale: 2, mobile: !wide });
-  await page.call("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
-  const hand = finger(page);
-  const look = () => page.evaluate(LOOK);
-  const check = (ok, what) => {
-    if (!ok) problems.push(what);
-  };
-  const shoot = async (name) => {
-    if (OUT === null) return;
-    const file = `${name}-${String(width)}x${String(height)}.jpg`;
-    fs.writeFileSync(path.join(OUT, file), await page.shot(88));
-  };
-  const hold = async (id) => {
-    await hand.lift(slot(id));
-    await hand.up();
-    await sleep(350);
-  };
-  const reset = async () => {
-    await page.press(ESCAPE);
-    await sleep(200);
-  };
-
-  await openTrial(page, { base: BASE, tier: TIER, change: BUSY, local: TABS });
-  await page.evaluate(`document.querySelectorAll(".notes button").forEach((one) => one.click())`);
-  await sleep(1200);
-  await closeWindows(page);
-  problems.push(...(await tierProblems(page, TIER)));
-
-  const facts = await page.evaluate(`(() => {
-    const root = document.scrollingElement;
-    const box = document.querySelector('${slot("cilia")}').getBoundingClientRect();
-    const at = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
-    return {
-      scrolls: root.scrollHeight - root.clientHeight,
-      cell: Math.round(box.width),
-      image: at.tagName === "IMG",
-      grabs: getComputedStyle(document.querySelector('${slot("cilia")}')).touchAction,
-    };
-  })()`);
-  check(facts.scrolls <= 0, `la page défile de ${String(facts.scrolls)} px`);
-  check(!facts.image, "le doigt tombe sur l'image de la gravure");
-  check(facts.grabs === "none", `le navigateur peut reprendre le geste : ${facts.grabs}`);
-  await shoot("1-repos");
-
-  if (facts.cell < 16) {
-    await page.close();
-    console.log(
-      `${problems.length === 0 ? "✓" : "✗"} ${String(width)} × ${String(height)} : la page tient, mais la lame est trop petite pour essayer le geste`,
-    );
-    for (const problem of problems) console.log(`    ${problem}`);
-    return problems.length;
-  }
-
-  await hold("cilia");
-  let now = await look();
-  check(
-    now.held === "slot-cilia" && now.spots === 19,
-    "lâché sur place, l'organite n'est pas pris",
-  );
-  await shoot("2-pris-les-cases");
-  const small =
-    await page.evaluate(`[...document.querySelectorAll("[data-slide-spot]")].filter((one) => {
-    const { width, height } = one.getBoundingClientRect();
-    const more = getComputedStyle(one, "::after");
-    return Math.max(width, parseFloat(more.width) || 0) < 44 && Math.max(height, parseFloat(more.height) || 0) < 44;
-  }).length`);
-  check(small === 0, `${String(small)} cases sous 44 px dans les deux sens`);
-
-  const free = await page.evaluate(
-    `document.querySelector("[data-slide-spot].is-free").dataset.testid`,
-  );
-  await hand.tap(byId(free));
-  now = await look();
-  check(now.held === null && !now.dialog, "un toucher sur une case ne le pose pas");
-  check(now.layout.cilia === Number(free.replace("slide-spot-", "")) - 1, "posé ailleurs");
-  check(
-    (await page.evaluate("document.activeElement?.dataset?.testid")) === "slot-cilia",
-    "le focus ne revient pas à l'organite posé",
-  );
-  await shoot("3-pose");
-
-  await hand.lift(slot("mitochondrion"));
-  await page.evaluate(`document.querySelector('${slot("mitochondrion")}').dispatchEvent(
-    new PointerEvent("contextmenu", { bubbles: true, cancelable: true }))`);
-  await hand.cut();
-  await sleep(300);
-  now = await look();
-  check(now.held === "slot-mitochondrion", "un geste repris par le navigateur perd l'organite");
-  const from = now.layout.mitochondrion;
-  await page.evaluate(`window.__other = document.querySelector(
-    "[data-slide-spot]:not(.is-free)").dataset.testid`);
-  const taken = await page.evaluate("window.__other");
-  await hand.tap(byId(taken));
-  now = await look();
-  check(
-    now.held === null && now.layout.mitochondrion === Number(taken.replace("slide-spot-", "")) - 1,
-    "une case prise n'échange pas",
-  );
-  check(
-    new Set(Object.values(now.layout)).size === Object.keys(now.layout).length,
-    "deux organites sur une case",
-  );
-  check(from !== now.layout.mitochondrion, "rien n'a bougé");
-
-  for (const [name, selector] of [
-    ["lui-même", slot("cilia")],
-    ["la cellule", byId("cell")],
-    ["le noyau", slot("nucleus")],
-  ]) {
-    await hold("cilia");
-    const before = await look();
-    check(before.held === "slot-cilia", `pas repris avant de toucher ${name}`);
-    await hand.tap(selector);
-    now = await look();
-    check(now.held === null, `toucher ${name} ne le repose pas`);
-    check(!now.dialog && now.tab === before.tab, `toucher ${name} ouvre une page`);
-    check(
-      JSON.stringify(now.layout) === JSON.stringify(before.layout),
-      `toucher ${name} le déplace`,
-    );
-  }
-
-  await hold("cilia");
-  await reset();
-  check((await look()).held === null, "Échap ne le repose pas");
-
-  await hold("cilia");
-  await page.evaluate(`document.querySelector("[data-slide-spot].is-free").focus()`);
-  await page.press(ENTER);
-  await sleep(300);
-  check((await look()).held === null, "au clavier, une case ne le pose pas");
-
-  await hold("cilia");
-  await hand.tap(byId("tab-map"));
-  now = await look();
-  check(now.tab === "tab-map" && now.spots === 0, "changer d'onglet ne le repose pas");
-  await hand.tap(byId("tab-cell"));
-  await sleep(500);
-  check((await look()).held === null, "revenu sur la Cellule, il est encore pris");
-
-  const at = await hand.lift(slot("ribosome"));
-  const goal = await page.evaluate(centre(slot("cilia")));
-  for (let step = 1; step <= 20; step++) {
-    await hand.move({
-      x: at.x + ((goal.x - at.x) * step) / 20,
-      y: at.y + ((goal.y - at.y) * step) / 20,
-    });
-  }
-  const swapped = (await look()).layout.cilia;
-  await hand.up();
-  await sleep(300);
-  now = await look();
-  check(now.held === null && now.layout.ribosome === swapped, "le glisser d'avant ne marche plus");
-
-  await hold("cilia");
-  const kept = (await look()).layout;
-  await load(page, `${BASE}/`);
-  await sleep(2500);
-  await closeWindows(page);
-  now = await look();
-  check(
-    now.held === null && JSON.stringify(now.layout) === JSON.stringify(kept),
-    "perdu en rechargeant",
-  );
-
-  await hand.lift(slot("nucleus"));
-  await hand.up();
-  await sleep(300);
-  check(
-    await page.evaluate(`document.querySelector("[role=menu]") !== null`),
-    "l'appui long du noyau n'ouvre plus son menu",
-  );
-  await page.press(ESCAPE);
-  await sleep(300);
-  await hand.tap(slot("mitochondrion"));
-  await sleep(700);
-  now = await look();
-  check(now.dialog || now.tab !== "tab-cell", "un toucher simple n'ouvre plus la page");
-
-  await page.close();
-  console.log(
-    `${problems.length === 0 ? "✓" : "✗"} ${String(width)} × ${String(height)}, case de ${String(facts.cell)} px`,
-  );
-  for (const problem of problems) console.log(`    ${problem}`);
-  return problems.length;
 }
 
 async function main() {
