@@ -92,7 +92,6 @@ export const enCut = {
   "cut.placeLine": "{z} · {d} · {c}",
   "cut.statusTime": "{s} · {t}",
   "cut.listSep": " · ",
-  "cut.troopCount": "{n} {t}",
   "cut.icon.rise": "Rise",
   "cut.icon.day": "Opens on day…",
   "cut.icon.rich": "Richness",

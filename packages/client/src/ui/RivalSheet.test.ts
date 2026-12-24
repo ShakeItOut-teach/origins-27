@@ -1,4 +1,4 @@
-import { STRONG_AGAINST, TROOP_IDS, BALANCE } from "@o27/data";
+import { BALANCE, RESOURCE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import { forceAgainst, partyOf, spyCapacity } from "@o27/core";
 import type { HumanIntel, PlayerState, Rival } from "@o27/core";
 import { createElement } from "react";
@@ -45,6 +45,25 @@ const seenAt = (state: PlayerState, rival: Rival, level: number): PlayerState =>
 
 const tag = (html: string, id: string): string =>
   new RegExp(`<[a-z]+[^>]*data-testid="${id}"[^>]*>`).exec(html)?.[0] ?? "";
+
+const intelAt = (level: number, now: number, more: Partial<HumanIntel> = {}): HumanIntel => ({
+  at: now,
+  level,
+  total: 0,
+  sugar: 0,
+  bricks: 0,
+  proteins: 0,
+  defense: 40,
+  troopsLow: 20,
+  troopsHigh: 20,
+  troops: partyOf({ hunter: 20 }),
+  shieldUntil: 0,
+  ...more,
+});
+
+const written = (html: string): string => html.replace(/ aria-label="[^"]*"/g, "");
+const spoken = (html: string, id: string): string =>
+  /aria-label="([^"]*)"/.exec(tag(html, id))?.[1] ?? "";
 
 describe("espionner depuis la fiche d'un rival", () => {
   it("les sondes restantes se lisent dans l'en-tête", () => {
@@ -118,22 +137,9 @@ describe("choisir son groupe contre un rival", () => {
     const near = neighbour(state);
     expect(sheet(state, near)).toContain('data-testid="forecast-just"');
     const human = withHuman(state, near, { troops: army });
-    const intel: HumanIntel = {
-      at: state.now,
-      level: REVEAL.everything,
-      total: 0,
-      sugar: 0,
-      bricks: 0,
-      proteins: 0,
-      defense: 40,
-      troopsLow: 20,
-      troopsHigh: 20,
-      troops: partyOf({ hunter: 20 }),
-      shieldUntil: 0,
-    };
     const seen = {
       ...seenAt(human.state, human.rival, REVEAL.everything),
-      intel: { [near.id]: intel },
+      intel: { [near.id]: intelAt(REVEAL.everything, state.now) },
     };
     for (const one of [human.state, seen]) {
       const html = sheet(one, human.rival);
@@ -155,5 +161,50 @@ describe("choisir son groupe contre un rival", () => {
     expect(sheet(seenAt(state, rival, REVEAL.troopsRough - 1), rival)).not.toContain(counter);
     const known = sheet(seenAt(state, rival, REVEAL.troopsRough), rival);
     expect(known).toContain(`${counter}${strong}"`);
+  });
+});
+
+describe("le rapport d'espionnage de la fiche", () => {
+  const state = ready();
+  const near = neighbour(state);
+  const spied = (level: number, more: Partial<HumanIntel>) => {
+    const human = withHuman(state, near);
+    const intel = { [near.id]: intelAt(level, state.now, more) };
+    return sheet({ ...seenAt(human.state, human.rival, level), intel }, human.rival);
+  };
+
+  it("des icônes et des chiffres, la phrase dite à la voix seulement (G-60)", () => {
+    const simulated = sheet(seenAt(state, near, REVEAL.everything), near);
+    const human = spied(REVEAL.everything, { total: 9_000_000, shieldUntil: state.now + 2 * HOUR });
+    for (const html of [simulated, human]) {
+      const report = /data-testid="rival-report"[^]*?<\/div>/.exec(html)?.[0] ?? "";
+      expect(tag(report, "rival-level")).not.toBe("");
+      for (const word of ["Ressources", "ressources", "À prendre", "Rapport", "Cellules", "force"])
+        expect(written(report)).not.toContain(word);
+      expect(spoken(html, "rival-total")).toContain("ressources");
+      for (const id of RESOURCE_IDS)
+        expect(spoken(html, "rival-loot")).toContain(translate("fr", `resource.${id}`));
+      expect(report).toContain('data-icon="loot"');
+    }
+    expect(spoken(simulated, "rival-troops")).toContain("force d’attaque");
+    expect(spoken(human, "rival-troops")).toContain(translate("fr", "troop.hunter.name"));
+    expect(spoken(human, "rival-shield")).toContain("2 h");
+  });
+
+  it("le rapport d'un joueur au niveau 9 compte des cellules, pas une force", () => {
+    const html = spied(9, { troops: null, troopsLow: 85, troopsHigh: 115 });
+    expect(spoken(html, "rival-troops")).toBe("Cellules filles\u00A0: de 85 à 115.");
+    expect(html).toContain("85–115");
+    expect(html).not.toContain("force d’attaque");
+  });
+
+  it("ne montre que ce que le niveau révèle", () => {
+    const low = sheet(seenAt(state, near, 1), near);
+    expect(tag(low, "rival-level")).not.toBe("");
+    expect(tag(low, "rival-loot")).toBe("");
+    expect(tag(low, "rival-troops")).toBe("");
+    const rough = sheet(seenAt(state, near, REVEAL.troopsRough), near);
+    expect(spoken(rough, "rival-troops")).toContain("entre");
+    expect(sheet(state, near)).not.toContain('data-testid="rival-report"');
   });
 });

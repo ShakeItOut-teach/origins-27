@@ -20,6 +20,7 @@ import {
   targetOf,
 } from "../game/rivalView";
 import type { Spying } from "../game/rivalView";
+import { rivalFacts } from "../game/rivalReport";
 import { noProbeText, notEnoughText } from "../game/sendText";
 import { counterOf, rivalFight } from "../game/targetForecast";
 import type { Fight } from "../game/targetForecast";
@@ -32,10 +33,11 @@ import { LineIcon } from "./LineIcon";
 import { MarchNow } from "./MarchNow";
 import { PartyLeader, PartyRows, PartyShortcuts } from "./PartyPicker";
 import { RelationMark } from "./RelationMark";
-import { HumanReport, RivalReport } from "./RivalReport";
+import { RivalReport } from "./RivalReport";
 import { SendDock } from "./SendDock";
 import { SendFact, TripFacts } from "./SendFact";
 import { SendSheet } from "./SendSheet";
+import { Weakness } from "./Weakness";
 
 interface Props {
   readonly state: PlayerState;
@@ -56,6 +58,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
   const [tried, setTried] = useState(false);
   const failed = tried && spyFoiled(state, rival.id);
   const why = notEnoughText(fight.guard, lang, spying.more && !failed);
+  const report = rivalFacts(state, lang, rival, offer);
   const known = { state, lang, rival };
   return (
     <SendSheet
@@ -93,9 +96,9 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
         {...{ state, lang, choosing, failed }}
         weakened={offer.weakened && !spying.ally}
       />
-      {spying.level > 0 && !spying.ally && (
-        <RivalKnown {...{ ...known, offer }} level={spying.level} />
-      )}
+      <RivalReport facts={report} level={spying.level}>
+        {countsDouble(rival, spying.level) && <Weakness kind={rival.kind} lang={lang} />}
+      </RivalReport>
       {choosing && (
         <div>
           <PartyLeader {...{ state, lang }} />
@@ -226,18 +229,6 @@ function ProbesLeft({ lang, spying }: { readonly lang: Lang; readonly spying: Sp
       testId="rival-probes"
     />
   );
-}
-
-function RivalKnown(
-  props: Known & {
-    readonly offer: ReturnType<typeof raidOffer>;
-    readonly level: number;
-  },
-) {
-  const { state, lang, rival } = props;
-  if (!rival.human) return <RivalReport {...props} />;
-  const intel = state.intel[rival.id];
-  return intel === undefined ? null : <HumanReport {...{ state, lang, intel }} />;
 }
 
 function RivalNotes(props: Known & { readonly spying: Spying }) {

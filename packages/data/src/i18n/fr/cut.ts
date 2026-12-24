@@ -96,7 +96,6 @@ export const frCut = {
   "cut.placeLine": "{z} · {d} · {c}",
   "cut.statusTime": "{s} · {t}",
   "cut.listSep": " · ",
-  "cut.troopCount": "{n} {t}",
   "cut.icon.rise": "Remonter",
   "cut.icon.day": "S’ouvre au jour…",
   "cut.icon.rich": "Richesse",

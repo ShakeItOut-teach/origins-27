@@ -1,12 +1,10 @@
 import { createPlayer, DAY_MS } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { cutCellLook } from "./cutCell";
-import { partyOf } from "@o27/core";
-import { bubbleVoice, guardText, marchStatus, troopList, tripLine } from "./cutText";
+import { bubbleVoice, guardText, marchStatus, tripLine } from "./cutText";
 import { signed } from "./facts";
 import type { CutTrip } from "./cutTrips";
 import { washColor } from "./pigment";
-import { formatCount } from "./text";
 
 /** Les mots de la coupe (ADR 0143) : une icône et un chiffre à l'écran, la phrase à voix haute. */
 const trip = (phase: CutTrip["phase"], leftMs: number): CutTrip => ({
@@ -59,18 +57,6 @@ describe("les lignes d'une fiche, assemblées par les textes", () => {
   it("une sortie : où elle en est, et son temps", () => {
     expect(marchStatus("fr", "fight", 60_000)).toMatch(/^.+ · .+$/);
     expect(marchStatus("en", "out", 60_000)).not.toMatch(/[{}]/);
-  });
-
-  it("les cellules vues : les sortes présentes seulement, chacune avec son nombre", () => {
-    const troops = { ...partyOf(), hunter: 12 };
-    expect(troopList("fr", troops)).toMatch(/^12 \S+/);
-    expect(troopList("fr", partyOf())).toBe("");
-  });
-
-  it("un grand effectif s'écrit avec l'espace des milliers de la langue", () => {
-    const troops = { ...partyOf(), hunter: 12_000 };
-    expect(troopList("fr", troops).startsWith(formatCount(12_000, "fr"))).toBe(true);
-    expect(troopList("en", troops)).toMatch(/^12,000 /);
   });
 });
 
