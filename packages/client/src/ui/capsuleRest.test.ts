@@ -68,7 +68,7 @@ describe("la scène d'essences ne se fige qu'une fois tout posé (ADR 0166)", ()
       const last = Math.max(...endsOf("loot-out", sceneOf(reveal)));
       expect(last).toBeGreaterThan(ms("--dur-chest"));
       expect(showMs(reveal)).toBeGreaterThanOrEqual(last - 0.001);
-      expect(showMs(reveal)).toBeLessThanOrEqual(1000);
+      expect(showMs(reveal)).toBeLessThan(1000);
     }
   });
 

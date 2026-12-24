@@ -6,7 +6,7 @@ import { partyLevel } from "../game/hatchParty";
 import type { Reveal } from "../game/heroReveal";
 import { capsuleImage, rarityOf } from "../game/heroView";
 import { lootFacts } from "../game/revealFacts";
-import { lagOf } from "../game/revealTiming";
+import { lootLagOf } from "../game/revealTiming";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { CapsuleRun } from "../game/useCapsuleRun";
@@ -92,7 +92,7 @@ export function CapsuleScene(props: {
               style={
                 {
                   "--loot-from": (loot.length - 1) / 2 - index,
-                  "--loot-lag": lagOf(index),
+                  "--loot-lag": lootLagOf(index),
                 } as CSSProperties
               }
             >
