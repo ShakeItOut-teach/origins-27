@@ -82,11 +82,15 @@ L'explication d'« Espionner », qui se lit maintenant dans l'aide, avait une 
 - Pas de note dans « Nouveautés » : le joueur n'a rien à apprendre.
 - `docs/regles/dette.json` baisse : douze commentaires devenus faux sont retirés, et quatre autres
   avec des fonctions qui changent de fichier (C-04). Aucune règle ne change.
-- Écart à C-13, pas accepté à ce jour. Le commit `b1b2db12` mêle un remaniement à un changement de
+- Écart à C-13. Le commit `b1b2db12` mêle un remaniement à un changement de
   comportement : il sort de `HelpSheet.tsx`, sans les changer, le bouton d'une question (aujourd'hui
   `HelpFold`) et la ligne d'un tuto (`HelpTutorialRow`), avec la fin sans carte. Il était déjà
-  poussé : l'historique n'est pas réécrit. La question est posée au propriétaire, sa réponse n'est
-  pas encore là.
+  poussé : l'historique n'est pas réécrit. Question posée au propriétaire le 24/12/2026, mot pour
+  mot : « Il reste un seul défaut ouvert, qui dépend de vous : acceptez-vous que cette branche
+  contienne aussi un petit rangement de code, malgré notre règle « une seule idée par paquet » ? »,
+  puis « Votre accord pour que ce petit rangement de code reste dans la même branche. Je conseille
+  oui. » Sa réponse, mot pour mot : « Okay ». **L'accord vaut pour cette branche seulement** ; la
+  règle ne change pas.
 
 ## Ce qu'on vérifie
 
