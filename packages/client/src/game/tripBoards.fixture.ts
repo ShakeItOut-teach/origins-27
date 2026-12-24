@@ -4,6 +4,7 @@ export interface Draw {
   readonly args: readonly unknown[];
   readonly transform: readonly number[];
   readonly mode: string;
+  readonly fill: string;
 }
 
 export interface FakeBoard {
@@ -33,7 +34,8 @@ export function fakeBoards() {
         pen[String(key)] ??
         ((...args: unknown[]) => {
           const mode = String(pen["globalCompositeOperation"]);
-          draws.push({ board: name, what: String(key), args, transform, mode });
+          const fill = String(pen["fillStyle"]);
+          draws.push({ board: name, what: String(key), args, transform, mode, fill });
         }),
     });
     return {

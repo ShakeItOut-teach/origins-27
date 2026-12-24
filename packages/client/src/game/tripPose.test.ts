@@ -173,7 +173,10 @@ describe("« réduire les animations »", () => {
     expect(Math.hypot(slow.x - live.x, slow.y - live.y)).toBeLessThan(15);
     expect(still(trip, 30_000)).toEqual(still(trip, 30_050));
     expect(still(trip, 30_000)).not.toEqual(still(trip, 45_000));
-    expect(still(trip, 65_000).every(({ isMoving }) => !isMoving)).toBe(true);
+    for (const now of [30_000, 100_000]) {
+      expect(still(trip, now).some(({ isMoving }) => isMoving)).toBe(false);
+      expect(posesAt(trip, now).every(({ isMoving }) => isMoving)).toBe(true);
+    }
   });
 });
 

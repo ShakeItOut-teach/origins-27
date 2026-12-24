@@ -4,7 +4,7 @@ import type { CutTrip } from "./cutTrips";
 import { troopLook } from "./glyphsTroops";
 import { fakeBoards } from "./tripBoards.fixture";
 import type { Draw } from "./tripBoards.fixture";
-import { SwimPainter } from "./tripPaint";
+import { readSwimInk, SwimPainter } from "./tripPaint";
 import type { SwimInk } from "./tripPaint";
 import { bakeStamp, POSES, shadeOf, STAMP_PX } from "./tripStamp";
 import { army, BEATS, dropLay, momentAt, TALL, tripTo } from "./tripSwim.fixture";
@@ -127,6 +127,74 @@ describe("les toiles de travail", () => {
     createElement.mockClear();
     expect(on(draw(painter), "sea", "arc").length).toBeGreaterThan(10);
     expect(createElement).not.toHaveBeenCalled();
+  });
+});
+
+describe("les couleurs de ce qui voyage", () => {
+  const filled = (draws: readonly Draw[], fill: string): number =>
+    on(draws, "sea", "fill").filter((draw) => draw.fill === fill).length;
+  const home = (more: Partial<CutTrip> = {}): readonly Draw[] =>
+    paint([tripTo(TARGETS[0] ?? "", more)], 100_000);
+
+  it("au retour, chaque survivante porte un grain de sa ressource ; à vide, aucun", () => {
+    const left = partyOf({ hunter: 15, armored: 0, swift: 15 });
+    for (const [load, color] of [
+      ["sugar", "gold"],
+      ["bricks", "coral"],
+    ] as const) {
+      const draws = home({ left, load });
+      expect(filled(draws, color)).toBe(stamped(draws));
+      expect(on(draws, "sea", load === "sugar" ? "lineTo" : "rect")).toHaveLength(
+        stamped(draws) * (load === "sugar" ? 6 : 1),
+      );
+    }
+    const empty = home({ left, load: null });
+    expect(["gold", "coral", "green"].map((color) => filled(empty, color))).toEqual([0, 0, 0]);
+  });
+
+  it("la bulle d'une récolte porte la teinte de la cellule, et trois grains au retour", () => {
+    const draws = home({ party: null, load: "proteins" });
+    expect(filled(draws, "cell")).toBe(1);
+    expect(filled(draws, "green")).toBe(3);
+  });
+
+  it("le pointillé : corail à l'aller, or au retour", () => {
+    const trips = [tripTo(TARGETS[0] ?? "", { party: army(3) })];
+    const [out, back] = [10_000, 80_000].map((now) => paint(trips, now, true));
+    expect([filled(out ?? [], "out"), filled(out ?? [], "back")]).toEqual([1, 0]);
+    expect([filled(back ?? [], "out"), filled(back ?? [], "back")]).toEqual([0, 1]);
+  });
+
+  it("viennent des jetons de la charte, jamais de leurs anciens noms", () => {
+    vi.stubGlobal("document", { ...boards.stubs.document, documentElement: {} });
+    vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: (name: string) => name }));
+    expect(readSwimInk("--pigment-violet-wash")).toMatchObject({
+      cell: "--pigment-violet-wash",
+      out: "--coral",
+      back: "--gold",
+      loads: { sugar: "--gold", bricks: "--coral", proteins: "--green" },
+      washes: {
+        prussian: "--white",
+        madder: "--coral",
+        gamboge: "--gold",
+        verdigris: "--green",
+        soft: "--text-soft",
+      },
+    });
+  });
+});
+
+describe("le sillage", () => {
+  const bubbles = (now: number, isStill = false): number =>
+    on(paint([tripTo(TARGETS[0] ?? "", { party: army(2400) })], now, isStill), "sea", "arc").filter(
+      ({ args }) => Number(args[2]) >= 0.9 && Number(args[2]) <= 1.5 && args[2] !== 1.4,
+    ).length;
+
+  it("trois petites bulles par cellule en route, aucune au combat ni sans animations", () => {
+    expect(bubbles(30_000)).toBe(36);
+    expect(bubbles(100_000)).toBe(36);
+    expect(bubbles(65_000)).toBe(0);
+    expect(bubbles(30_000, true)).toBe(0);
   });
 });
 
