@@ -66,7 +66,7 @@ autre océan » :
 4. **L'invité reçoit aussi un coffre.** Tous ces coffres sont des coffres de héros (« 14 oui »). **Choix de Claude** : le
    sien vient à son arrivée.
 5. **Trente amis au plus, tous avec les avantages** (**lecture** de « On laisse 30 amis maintenant ») : naître dans le même
-   océan entre 25 et 60 cases, s'envoyer des renforts, s'installer à côté en montant, pouvoir rejoindre la même
+   océan de 25 à 60 cases, bornes comprises, s'envoyer des renforts, s'installer à côté en montant, pouvoir rejoindre la même
    alliance.
    **Océan plein : l'ami prend une des places 501 à 510** (« 11 : 510 »), dans le même océan, avec les avantages.
    Elles sont dix pour tout l'océan, pas dix par joueur ; les dix prises, l'ami suivant naît dans un autre océan
@@ -96,9 +96,11 @@ autre océan » :
 **Comment se posent les places 501 à 510** (**choix de Claude**, conception, partie 5.4) : la taille d'un océan reste 500, et
 dix numéros s'ajoutent à côté. Les invités vont sur des cases vides de la grille, à 25 à 60 cases de leur ami ; personne
 n'est déplacé, aucun organisme simulé n'est ajouté ni retiré, aucun chiffre d'équilibre ne bouge. `prendre_place` ne change
-pas ; seule la naissance par un lien donne ces numéros. La règle B-14 le dira, dans la branche qui les construit.
+pas ; seule la naissance par un lien donne ces numéros. La règle B-14 le dira, avec un ADR nouveau, dans la branche
+`places-invitees`, qui nomme `docs/regles/backend.md` (C-02).
 
-**Choix de Claude**, en plus : l'onglet s'ouvre au palier 4 ; sans place entre 25 et 60 cases, la plus proche au-delà ;
+**Choix de Claude**, en plus : l'onglet s'ouvre au palier 4 ; sans place de 25 à 60 cases, la plus proche au-delà,
+puis toute autre place ordinaire, à moins de 25 seulement quand il n'en reste pas d'autre ;
 liste de 30 pleine, l'invité donne son coffre sans devenir ami ; la place d'un compte supprimé peut resservir à un ami
 invité, rendue propre (réponse au point 8 resté ouvert de l'ADR 0022, à confirmer par lui) ; un pillage compte si
 l'attaque est partie pendant l'amitié ou moins de sept jours après sa fin, et le retour se regarde sur toute la saison ; un
