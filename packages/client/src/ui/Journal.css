@@ -91,6 +91,7 @@
 }
 
 .story-group > .button .wait-badge {
+  vertical-align: -2px;
   margin-left: var(--space-2);
 }
 

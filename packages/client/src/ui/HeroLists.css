@@ -206,6 +206,10 @@
   position: absolute;
 }
 
+.hero-taken > [data-flight] {
+  display: flex;
+}
+
 .hero-taken-res {
   color: var(--text);
 }
