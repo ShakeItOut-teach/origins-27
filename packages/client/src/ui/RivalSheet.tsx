@@ -90,7 +90,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
           lang,
           state.tier,
           mine === null ? ["time", "energy"] : [],
-          rivalSigns(rival, spying, fight.guard, choosing),
+          rivalSigns(rival, spying, fight.guard, choosing, pick.count),
           report,
         )
       }

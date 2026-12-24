@@ -91,8 +91,10 @@ export function rivalSigns(
   spying: Spying,
   guard: Guard,
   choosing: boolean,
+  going: number,
 ): SendSign[] {
-  const spy: SendSign[] = spying.more || (choosing && guard.known === "none") ? ["spy"] : [];
+  const unsure = choosing && going > 0 && guard.known === "none";
+  const spy: SendSign[] = spying.more || unsure ? ["spy"] : [];
   if (!choosing) return rival.human ? spy : ["defense", ...spy];
   if (guard.known === "none") return ["cells", ...spy];
   if (guard.known === "report") return ["cells", "attack", "defense", "maybe", ...spy];

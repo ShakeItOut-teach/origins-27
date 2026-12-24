@@ -72,7 +72,7 @@ describe("le « ? » d'une fiche ne nomme que ce que cette fiche peut montrer (G
 
   function named(
     level: number,
-    { choosing = true, crowd = false, receptor = 11 } = {},
+    { choosing = true, crowd = false, receptor = 11, going = 1 } = {},
     intel: Partial<HumanIntel> = {},
   ): string[] {
     const from = crowd ? human.state : state;
@@ -106,7 +106,7 @@ describe("le « ? » d'une fiche ne nomme que ce que cette fiche peut montrer (G
     };
     const report = rivalFacts(seen, "fr", rival, raidOffer(seen, rival, seen.now));
     const guard = rivalFight(seen, rival).guard;
-    const signs = rivalSigns(rival, spyingOn(seen, rival), guard, choosing);
+    const signs = rivalSigns(rival, spyingOn(seen, rival), guard, choosing, going);
     return sendLegend("fr", 9, ["time", "energy"], signs, report).map((one) => one.id);
   }
 
@@ -120,6 +120,13 @@ describe("le « ? » d'une fiche ne nomme que ce que cette fiche peut montrer (G
       expect(unknown).not.toContain(icon);
       expect(known).not.toContain(icon);
     }
+  });
+
+  it("un autre joueur, sans Récepteurs : l'œil n'est nommé que si le verdict le montre", () => {
+    const blind = { crowd: true, receptor: 0 };
+    expect(named(0, { ...blind, going: 0 })).toEqual(["time", "energy", "cells"]);
+    expect(named(0, { ...blind, going: 24 })).toEqual(["time", "energy", "cells", "spy"]);
+    expect(named(0, { crowd: true, going: 0 })).toContain("spy");
   });
 
   it("un rival simulé : les ressources du rapport, et « ×2 » seulement quand il compte", () => {
