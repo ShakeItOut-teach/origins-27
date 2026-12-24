@@ -70,6 +70,20 @@ describe("les places autour de la proie", () => {
     expect(seatsAround(plan)).toHaveLength(12);
   });
 
+  it("une cible marquée : les cellules évitent son nom et son repère", () => {
+    const lay = oceanLay(4, PHONE);
+    const [id = ""] = lay.ids;
+    const { x = 0, y = 0 } = lay.placed.get(id) ?? {};
+    const mark = { x: 0, y: 13, width: 110, height: 78 };
+    const name = { x: 0, y: -42, width: 96, height: 32 };
+    const places = [mark, name].map((box) => ({ x, y, box }));
+    const ground = { ...lay.ground, places, buttons: [], room: null };
+    const trip = swimTo({ ...lay, ground }, tripTo(id, { party: army(300) }));
+    const said = [mark, name].flatMap((box) => labelBeside(box, ground.ring) ?? []);
+    expect([trip.seats.length, said.length]).toEqual([9, 2]);
+    for (const seat of trip.seats) expect(depthIn(said, seat, HALF)).toBe(0);
+  });
+
   it("la goutte : au combat, presque aucune cellule sous une étiquette, un lieu ou un bouton", () => {
     expect(hiddenShare(SLOTS.map((slot) => dropLay(slot, PHONE)))).toBeLessThan(0.005);
     expect(hiddenShare(SLOTS.map((slot) => dropLay(slot, TALL)))).toBeLessThan(0.005);

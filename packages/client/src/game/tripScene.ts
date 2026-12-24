@@ -102,7 +102,9 @@ function aroundTarget(target: Spot, ground: TripGround): Around {
     if (isAt(place, home)) continue;
     const beside = labelBeside(place.box, ring);
     if (isAt(place, target)) {
-      label ??= beside;
+      if (beside === null) continue;
+      if (label !== null) blocks.push(slid(label, to.x, to.y));
+      label = beside;
       continue;
     }
     const at = px(place);
