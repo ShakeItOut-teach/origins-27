@@ -68,9 +68,11 @@ Sur l'en-tête, où « 1 / 2 » couvrait le drapeau du tuto :
 4. **Ce qui attend se voit en arrivant** (`useWaitingView`, `game/waitingView.ts`). Les quêtes finies
    passent en tête, dans un ordre figé pour la visite : une quête prise garde sa place, rien ne bouge
    sous le doigt. À l'arrivée et à la fermeture de la scène, si rien de ce qui porte un point n'est à
-   l'écran, la page y descend une fois. « Voir vos héros » remonte à l'équipe. Le focus revient
-   sur ce qui attend encore, d'abord sur ce qui est à l'écran, sans rien faire défiler ; sinon sur la
-   page. De même quand une quête se prend sans scène.
+   l'écran, la page y descend une fois. Quand la scène se ferme, le
+   focus revient sur ce qui attend encore, d'abord sur ce qui est à l'écran, sans rien faire défiler ;
+   sinon sur la page. « Voir mes héros » remonte à l'équipe, et le focus va à la page, même si un
+   coffre attend. De même quand une quête se prend sans scène : le focus va à la page, sans rien faire
+   défiler.
 5. **Un coffre de héros ouvert n'allume plus la Vacuole.** La scène vient de montrer ses accélérateurs :
    ils comptent comme vus. Sans cela, ouvrir un coffre éteignait le point or et allumait aussitôt une
    pastille corail sur le même onglet. De même pour un coffre ouvert depuis le stock, et pour ce qui
@@ -87,10 +89,13 @@ Sur l'en-tête, où « 1 / 2 » couvrait le drapeau du tuto :
 8. **La marque « nouveau » part à l'ouverture du rapport** (`useUnreadReports`,
    `game/unreadReports.ts`), et n'est pas là au retour ; pour des récoltes regroupées, quand on les
    déplie : elle est dans le bouton qui les déplie. Un combat déjà lu sur sa carte n'est plus nouveau,
-   ni sur sa ligne ni dans le compte de l'onglet (ADR 0094) ; la carte montrée se retient en mémoire,
-   donc un rechargement avant la première visite des Récits rallume la marque. La pastille de l'onglet
+   ni sur sa ligne ni dans le compte de l'onglet (ADR 0094) ; l'appareil le retient dès que la
+   carte est montrée, sauf si un rapport nouveau plus ancien n'a pas encore été vu : la carte n'est
+   alors retenue qu'en mémoire, et un rechargement avant la visite suivante des Récits rallume la
+   marque. La pastille de l'onglet
    s'éteint toujours à l'ouverture de la page. Aucune clé nouvelle sur l'appareil (F-19, C-16) :
-   `o27.rapports.vus` est écrit à l'ouverture de la page, donc un rechargement garde tout lu.
+   `o27.rapports.vus` est écrit quand une carte est montrée, dans cette limite, et à l'ouverture de la
+   page ; après cette ouverture, un rechargement garde tout lu.
 9. **Le compte du tuto se lit à côté du drapeau** : « 1/2 », dans la même zone à toucher de 44 px de haut,
    en chiffres comme les compteurs de ressources, sans or ni halo. Le drapeau passe avant les autres
    repères : quand le tuto change ou s'en va, ni l'alerte, ni le calendrier, ni le « ? » ne bougent. Le
@@ -118,6 +123,8 @@ Sur l'en-tête, où « 1 / 2 » couvrait le drapeau du tuto :
 - **Les quêtes finies passent en tête**, et la page descend d'elle-même vers ce qui attend.
 - **Les accélérateurs qu'une ouverture vient de montrer comptent comme vus** : la Vacuole ne s'allume
   pas pour eux.
+- **La même règle ailleurs** (décision 6) : le point sur les gènes à toucher, sur le départ de l'APEX et
+  sur le cadeau d'alliance. Le propriétaire n'a parlé que des coffres et des rapports.
 - **Le drapeau du tuto passe avant l'alerte**, et à 320 px, avec trois repères, le nom de la zone n'est
   plus écrit.
 - **Un rapport qui ne s'ouvre pas** (espionnage, demi-tour, famine, récolte seule) n'a plus de marque :

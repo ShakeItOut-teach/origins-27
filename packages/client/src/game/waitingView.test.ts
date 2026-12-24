@@ -80,7 +80,7 @@ describe("la page des coffres branchée sur l'écran (ADR 0177)", () => {
     expect(next.scrollIntoView).toHaveBeenCalledTimes(1);
   });
 
-  it("« Voir vos héros » remonte en haut, et le focus va à la page", () => {
+  it("« Voir mes héros » remonte en haut, et le focus va à la page", () => {
     const one = at(300);
     const { root, scrollTo, view } = page(one);
     const held = view();

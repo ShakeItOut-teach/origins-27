@@ -205,7 +205,7 @@ describe("ce qui attend, quand la page des coffres se retrouve (ADR 0177)", () =
     return { ...made, root, waits, scrollTo, lowered: waits.scrollIntoView };
   }
 
-  it("la scène refermée y descend et lui rend le focus ; « Voir vos héros » remonte", () => {
+  it("la scène refermée y descend et lui rend le focus ; « Voir mes héros » remonte", () => {
     const closed = staged();
     closed.claim(last);
     expect(closed.scene()?.returnFocus?.()).toBe(closed.waits);
