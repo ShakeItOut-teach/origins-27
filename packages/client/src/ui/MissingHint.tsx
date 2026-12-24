@@ -18,7 +18,6 @@ interface Props {
   readonly state: PlayerState;
   readonly cost: Readonly<Record<ResourceId, number>>;
   readonly lang: Lang;
-  /** Le court rappel, collé au bouton : les quantités seules, sans l'explication ni l'attente. */
   readonly brief?: boolean;
   readonly needs?: number;
 }
