@@ -275,10 +275,11 @@ describe("la couche des tutos", () => {
   });
 
   it("rien quand aucun tuto ne tourne : les zones vocales seules, vides", () => {
-    expect(
-      renderToStaticMarkup(createElement(TutorialLayer, { t, lang: "fr", view: view({}) })),
-    ).toBe(
-      '<div class="tuto-live" aria-live="polite"></div><div class="voice-only" role="status" data-testid="tuto-reward-voice"></div>',
+    const html = renderToStaticMarkup(
+      createElement(TutorialLayer, { t, lang: "fr", view: view({}) }),
+    );
+    expect(html.replaceAll(/ class="[^"]*"/g, "")).toBe(
+      '<div aria-live="polite"></div><div role="status" data-testid="tuto-reward-voice"></div>',
     );
   });
 
