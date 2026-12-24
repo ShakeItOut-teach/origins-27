@@ -199,6 +199,15 @@ describe("choisir son groupe contre un rival", () => {
     expect(tag(sheet(state, neighbour(state)), "rival-spy-locked")).not.toBe("");
   });
 
+  it("sans Récepteurs, contre un rival simulé, la raison ne suppose pas qu'on en a", () => {
+    const state = ready({ troops: partyOf({ hunter: 1 }) }, 0);
+    const html = sheet(state, neighbour(state));
+    expect(reason(html)).not.toContain("plus hauts");
+    expect(reason(html)).toContain(receptors);
+    expect(reason(html)).toContain(translate("fr", "organelle.nursery.name"));
+    expect(tag(html, "rival-spy-locked")).not.toBe("");
+  });
+
   it("le rapport expiré, « Juste assez » s'éteint de nouveau", () => {
     const { seen, rival } = player(REVEAL.power, {});
     const later = advance(seen, seen.now + HOUR + 1000).state;
