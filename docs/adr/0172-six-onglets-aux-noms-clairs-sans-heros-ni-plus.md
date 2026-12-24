@@ -54,8 +54,8 @@ Il lui a été dit que les héros et les coffres s'ouvrent là, avec une pastill
 6. **La carte ne s'ouvre plus depuis la cellule.** Les Cils et les Récepteurs ouvrent leur propre
    fiche. L'appareil de Golgi et le Lysosome, retirés du jeu (ADR 0135), feraient de même.
 7. **Le Symbiosome est sur la lame dès la naissance**, et porte une pastille tant qu'un coffre
-   attend : le point or des récompenses, dit à voix haute (« 3 à prendre »). Il s'éteint avec le
-   dernier coffre.
+   attend : le point or des récompenses, dit à voix haute (« 3 à prendre »). Il s'éteint au
+   toucher du dernier coffre, qui porte le même point (ADR 0177).
 8. **Un joueur qui revient ne perd rien.** Ses onglets déjà vus (`o27.onglets.v1`) sont relus une fois
    et rangés sous `o27.onglets.v2`. S'il avait ouvert « Plus », Évoluer, Saison et Alliance sont déjà
    vus : rien ne s'annonce. La relecture ne change ni n'efface l'ancienne clé (C-16) ; elle s'efface
@@ -108,7 +108,8 @@ Il a vu la maquette, et sa réponse l'a changée. Il n'a pas validé mot pour mo
 - **Événements et Calendrier derrière le repère du calendrier**, en haut. Ce repère est maintenant
   toujours là une fois le calendrier ouvert, même quand rien n'approche.
 - **Les icônes sur le bord droit** pour les classements et l'alliance.
-- **La Vacuole porte aussi une pastille** quand le stock a du nouveau : c'est son seul chemin.
+- **La Vacuole porte aussi une pastille** quand le stock a du nouveau : c'est son seul chemin. Les
+  accélérateurs qu'une ouverture de coffre vient de montrer n'en sont pas (ADR 0177).
 - **Au tout début, la barre ne paraît pas sur la cellule** : elle n'aurait qu'un onglet. Elle paraît sur
   une page, pour revenir à la cellule, puis pour de bon au deuxième onglet.
 

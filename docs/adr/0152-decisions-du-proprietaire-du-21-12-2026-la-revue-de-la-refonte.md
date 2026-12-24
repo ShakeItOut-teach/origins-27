@@ -152,7 +152,8 @@ geste et de l'écrire dans la charte comme une règle. » :
    par la forme de la pastille de la carte, un rond pour le monde, un losange pour un autre
    joueur, un anneau pour un allié, jamais par la seule couleur (G-57). La question parlait d'un
    « rond plein ou anneau » : c'est la forme de la carte qui a été reprise. Écrit par le lot des
-   Récits.
+   Récits. Remplacé par l'ADR 0177 (24/12/2026) : le propriétaire a pris ce rond pour une
+   notification ; il quitte le portrait, un joueur porte la mire et un allié la bannière.
 
 3. **Question 8 : les tailles des gravures de la carte restent, comme exception écrite** (point
    T1-306). La charte (G-05) nomme la carte parmi ses exceptions : sur la coupe et dans ses fiches

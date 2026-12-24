@@ -1,0 +1,127 @@
+# ADR 0177 — Le point jaune se pose sur ce qu'il faut toucher, et s'éteint au toucher
+
+Date : 2026-12-24 · État : acceptée pour ce que le propriétaire a demandé (ses trois messages du
+24/12/2026, cités plus bas) ; ce qui est marqué « Choix à confirmer » est une lecture de Claude, pas
+sa décision. Branche `point-au-bon-endroit`, partie de `prochaine-version`.
+Remplace en partie : l'ADR 0062 (décision 4 : la pastille d'un onglet ne suffit plus, l'élément à
+toucher porte le point) ; l'ADR 0144 (décision 1 : la marque « nouveau » d'une ligne des Récits) ;
+l'ADR 0152 (point 2 : le camp d'en face dans les Récits) ; l'ADR 0168 (décision 4 : le portrait
+d'une bête inconnue). Change comment on prend le coffre d'une quête (ADR 0135 et 0139) et la place
+des repères (ADR 0128). Garde le composant `WaitBadge` et ses jetons.
+
+## Contexte
+
+Trois messages du propriétaire, avec une capture de son téléphone chacun.
+
+Sur la page des coffres :
+
+> « Je viens d'ouvrir le coffre mais la notif ne disparaît que lorsque je quitte le menu ou l'onglet.
+> Il devrait disparaître au moment même où je clique sur le coffre pour me faire comprendre que
+> c'était ça. D'ailleurs le point jaune de la notif n'apparaît pas à l'endroit où l'on doit cliquer.
+> Certes le coffre est jaune, mais il mérite le point jaune de la notif. »
+
+Sur un rapport de combat :
+
+> « Même remarque ici. J'ai déjà ouvert le rapport mais il n'est pas parti.
+> Il devrait d'ailleurs pour les rapports, partir des que j'ouvre la page sur lui. »
+
+Sur l'en-tête, où « 1 / 2 » couvrait le drapeau du tuto :
+
+> « Ici c'est les quêtes 1/2qui cachent le drapeau. Ça devrait être lisible. Alors décaler ou rendre
+> l'affiche 1/2 transparente »
+
+### Ce qui se passait vraiment
+
+- **Les coffres.** Prendre le coffre d'une quête donnait ses ressources et rangeait un coffre de
+  héros en haut de la page, hors de vue. Le point comptait ce second coffre et restait allumé, sans
+  que rien d'allumé ne se voie à l'écran. Reproduit en local. L'extinction « en quittant l'onglet »
+  n'a pas été reproduite : le point restait aussi en quittant puis en revenant, tant que le second
+  coffre n'était pas ouvert.
+- **Les Récits.** Le point pris pour une notification était la marque du camp d'en face, un rond plein
+  au coin du portrait, qui ne part jamais. La vraie marque « nouveau », elle, restait allumée pendant
+  toute la visite, même sur un rapport ouvert puis refermé.
+- **L'en-tête.** L'étiquette du compte, posée au coin de l'icône, est plus large que le drapeau.
+
+## Décision
+
+1. **Toucher le coffre d'une quête l'ouvre pour de bon** (`takeQuest`, `game/questChest.ts`). Deux
+   ordres existants partent de suite : `claimQuest`, puis `openHeroChest` pour le nombre exact de
+   coffres que la quête vient de donner (un, ou deux avec celui des cinq quêtes). La même scène
+   d'ouverture se joue ; les ressources de la quête s'y lisent en haut, et son « ? » les nomme. Aucun
+   ordre nouveau, aucune règle changée.
+   - Les coffres déjà en attente ne s'ouvrent pas avec : ils gardent leur bouton et leur point.
+   - Le défi ne donne que des ressources : pas de scène.
+   - Un double toucher : le second `claimQuest` est refusé, rien d'autre ne part.
+   - L'ouverture refusée : les ressources sont prises, le coffre reste rangé, avec son point.
+   - La scène fermée avant la fin, ou le réseau coupé : l'ordre est déjà dans la file, rien ne se perd.
+2. **Le point s'éteint à l'instant du toucher**, sur le bouton, la page, l'onglet et le Symbiosome,
+   s'il ne reste rien à prendre : tous lisent le même compte. S'il reste autre chose, il reste, et cette
+   autre chose porte son point.
+3. **Le point or se pose sur le bouton à toucher** (`WaitBadge`, `on="button"`), en haut à droite, à
+   cheval sur le bord, découpé d'un trait `--night` pour se lire sur un bouton blanc. Rien de plus
+   pour le lecteur d'écran : l'onglet et l'organite disent déjà le nombre.
+4. **Ce qui attend se voit en arrivant** (`useWaitingView`, `game/waitingView.ts`). Les quêtes finies
+   passent en tête, dans un ordre figé pour la visite : une quête prise garde sa place, rien ne bouge
+   sous le doigt. À l'arrivée et à la fermeture de la scène, si rien de ce qui porte un point n'est à
+   l'écran, la page y descend une fois. « Voir vos héros » remonte à l'équipe. Le focus revient sur ce
+   qui attend encore, sinon sur la page.
+5. **Un coffre de héros ouvert n'allume plus la Vacuole.** La scène vient de montrer ses accélérateurs :
+   ils comptent comme vus. Sans cela, ouvrir un coffre éteignait le point or et allumait aussitôt une
+   pastille corail sur le même onglet.
+6. **La même règle ailleurs** : le tableau plus bas.
+7. **Dans les Récits, plus de rond de camp sur le portrait.** Un joueur ennemi porte la mire et un allié
+   la bannière (`RelationMark`, ADR 0121), dans la ligne du titre, et devant le nom dans le rapport ;
+   une bête ou un organisme simulé ne porte rien. La couleur n'est donc jamais seule (G-57), et le
+   « ? » nomme la mire ou la bannière quand elle est montrée (G-60). Une bête dont la sorte n'a pas été
+   gardée, et le Léviathan, n'ont que l'anneau. La carte ne change pas : ses formes restent.
+8. **La marque « nouveau » part à l'ouverture du rapport** (`useUnreadReports`,
+   `game/unreadReports.ts`), et n'est pas là au retour ; pour des récoltes regroupées, quand on les
+   déplie. Elle ne s'étire plus sur toute la ligne d'un groupe. La pastille de l'onglet s'éteint
+   toujours à l'ouverture de la page. Aucune clé nouvelle sur l'appareil (F-19, C-16) :
+   `o27.rapports.vus` est écrit à l'ouverture de la page, donc un rechargement garde tout lu.
+9. **Le compte du tuto se lit à côté du drapeau** : « 1/2 », dans la même zone à toucher de 44 px de haut,
+   en chiffres comme les compteurs de ressources, sans or ni halo. Le drapeau passe avant les autres
+   repères : quand le tuto change ou s'en va, ni l'alerte, ni le calendrier, ni le « ? » ne bougent. Le
+   nom de la zone laisse la place du compte. À 320 px, avec trois repères, le nom de la zone n'est plus
+   que dit à voix haute.
+
+### Chaque point, ce qui l'allume, ce qui l'éteint
+
+| Où                          | Ce qui l'allume                             | Ce qui l'éteint, et quand                              | L'élément à toucher porte le point                        |
+| --------------------------- | ------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- |
+| Coffres, Symbiosome (or)    | une quête finie, un coffre de héros         | au toucher, s'il ne reste rien                         | oui, depuis cet ADR : « Prendre », « Ouvrir »             |
+| Gènes (or)                  | une ligne à prendre, prix compris           | à la prise                                             | oui, depuis cet ADR : la consigne, puis « Prendre »       |
+| APEX (or)                   | le départ est possible                      | au départ                                              | oui, depuis cet ADR : le bouton du départ                 |
+| Stock, Vacuole (corail)     | un coffre ou un accélérateur pas encore vu  | à l'ouverture de la page                               | oui : une marque par objet ; « Ouvrir » porte le point or |
+| Alliance (corail, nombre)   | le cadeau du jour, une aide demandée        | au toucher de chacun                                   | le cadeau, oui, depuis cet ADR ; l'aide a son nombre      |
+| Récits (corail, nombre)     | un rapport arrivé depuis la dernière visite | l'onglet : à l'ouverture ; la ligne : une fois ouverte | oui, depuis cet ADR pour l'extinction                     |
+| Défense (corail)            | une attaque annoncée                        | quand elle est passée                                  | la bande de l'attaque ; inchangé                          |
+| Cellule (corail)            | un chantier ou une évolution à l'arrêt      | quand la file repart                                   | non ; inchangé, à trancher                                |
+| « ? » de l'en-tête (corail) | une aide nouvelle (ADR 0137)                | à l'ouverture de l'aide                                | oui, c'est le bouton ; inchangé                           |
+
+## Choix à confirmer
+
+- **Un rapport qui ne s'ouvre pas** (espionnage, demi-tour, famine, récolte seule) n'a plus de marque :
+  tout se lit sur sa ligne, il n'y a rien à toucher.
+- **Un rapport nouveau jamais ouvert** perd sa marque à la visite suivante, comme avant.
+- **La mire et la bannière dans les Récits.** Le 21/12/2026, le propriétaire a fait retirer des Récits une
+  icône de camp (ADR 0152, point 2). Celle-ci est différente : la marque de la liste des rivaux, et
+  seulement face à un joueur ou avec un allié. La règle G-57 demande une forme en plus de la couleur.
+- **La confirmation des gènes** ne porte pas de point : un choix définitif ne se presse pas.
+
+## Ce qui reste, sans rien changer ici
+
+- Une alerte corail cache le point or sur le même onglet (`addWaiting`) : une évolution à l'arrêt masque
+  un coffre à prendre. L'organite, lui, montre bien son point.
+- Le cadeau d'alliance est annoncé en corail sur l'onglet et en or sur son bouton.
+- Sur la lame, la pastille de file mord sur l'organite du bas, et l'étiquette « Paroi » touche la Vacuole.
+  Le propriétaire a validé cet écran (ADR 0152) : rien n'y change sans lui.
+
+## Conséquences
+
+- Mesures (C-17) : rien de nouveau. Les coffres pris et ouverts se comptent déjà au serveur.
+- Un joueur ne peut plus prendre une quête en gardant son coffre fermé pour plus tard. Le tirage
+  suit le numéro du coffre, pas l'heure où on l'ouvre.
+- Essais : `game/questChest.test.ts`, `game/questOrder.test.ts`, `game/waitingView.test.ts`,
+  `ui/questChestScene.test.ts`, `ui/stockWaiting.test.ts`, `ui/journalUnread.test.ts`, les essais de
+  chaque bouton, et les deux ordres de suite au serveur (`packages/server/src/heroes.test.ts`).
