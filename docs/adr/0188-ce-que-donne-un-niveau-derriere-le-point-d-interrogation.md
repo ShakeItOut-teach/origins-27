@@ -60,6 +60,9 @@ Lecture de Claude : rien ne s'ajoute sur la fiche ; ces informations se lisent d
 - **Le « ? » se pose sous le nom, à droite du niveau**, par-dessus la ligne et hors du flux : il ne pousse
   rien. Sa zone à toucher fait 44 px (G-11), sans couvrir le nom ni la croix. Au Centrosome, plein
   écran, il reste à côté de la croix.
+- **Bouton éteint, la barre du prix se décolle** tant que le « ? » est ouvert : au Noyau, ce qui manque
+  prend toute la fiche et cachait les gains. Elle se retrouve en défilant. Bouton allumé, elle reste
+  collée en bas (ADR 0086).
 - **La valeur entière du joueur, pas la part de l'organite** : la production, la réserve, la défense
   et les trajets comptent aussi ses gènes, ses évolutions et son Noyau. L'écart entre les deux valeurs
   est ce que le niveau lui apporte vraiment. La production se lit avant l'entretien des cellules

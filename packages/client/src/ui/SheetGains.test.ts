@@ -122,6 +122,13 @@ describe("le « ? » d'une fiche dit ce que donne le niveau", () => {
     expect(css).toMatch(/\.sheet-legend \{\s*scroll-margin-top: 100vh;/);
   });
 
+  it("bouton éteint, la barre du prix suit la légende ouverte au lieu de la cacher", () => {
+    const css = disk.readFileSync(new URL("./SheetLegend.css", import.meta.url), "utf8");
+    expect(css).toMatch(
+      /\.sheet-legend ~ \.sheet-action\.is-pinned:has\(> \.button:disabled\) \{\s*position: static;/,
+    );
+  });
+
   it("le « ? » se pose sous le nom sans rien déplacer", () => {
     const css = disk.readFileSync(new URL("./SheetLegend.css", import.meta.url), "utf8");
     expect(css).toMatch(/\.sheet-head \.sheet-help \{\s*position: absolute;/);

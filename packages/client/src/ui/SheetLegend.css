@@ -17,3 +17,7 @@
 .sheet-head .sheet-help:hover {
   background: none;
 }
+
+.sheet-legend ~ .sheet-action.is-pinned:has(> .button:disabled) {
+  position: static;
+}
