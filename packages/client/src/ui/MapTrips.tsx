@@ -25,7 +25,7 @@ function timeStyle({ home, swim, reach, text }: TimeAt, room: TripRoom): CSSProp
 
 export function MapTrips(props: {
   readonly isTimed: (spot: Spot, id: string) => boolean;
-  readonly room?: TripRoom;
+  readonly room: TripRoom;
   readonly trips: readonly CutTrip[];
   readonly swims: SwimScene;
   readonly lang: Lang;
@@ -36,22 +36,19 @@ export function MapTrips(props: {
   return props.trips.map((trip) => {
     const to = props.placed.get(trip.target);
     const swim = swims.trips.find(({ id }) => id === trip.target);
-    if (to === undefined || swim === undefined) return null;
+    if (to === undefined || swim === undefined || !props.isTimed(to, trip.target)) return null;
     const line = tripLine(trip, props.lang);
     return (
-      <div key={trip.target} className={`map-trip is-${trip.phase}`} data-testid="cut-trip">
-        {room !== undefined && props.isTimed(to, trip.target) && (
-          <span
-            className="map-trip-time"
-            role="timer"
-            aria-label={line.voice}
-            style={timeStyle({ home, swim, reach: trip.reach, text: line.text }, room)}
-          >
-            {line.icon !== null && <LineIcon name={line.icon} size={20} />}
-            {line.text}
-          </span>
-        )}
-      </div>
+      <span
+        key={trip.target}
+        className="map-trip-time"
+        role="timer"
+        aria-label={line.voice}
+        style={timeStyle({ home, swim, reach: trip.reach, text: line.text }, room)}
+      >
+        {line.icon !== null && <LineIcon name={line.icon} size={20} />}
+        {line.text}
+      </span>
     );
   });
 }

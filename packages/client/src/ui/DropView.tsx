@@ -15,7 +15,6 @@ import type { CutOpen } from "./CutSheets";
 import { MapHome } from "./MapHome";
 import { MapSpot } from "./MapSpot";
 import { MapSwim } from "./MapSwim";
-import { MapTrips } from "./MapTrips";
 
 export function DropView(props: {
   readonly state: PlayerState;
@@ -122,14 +121,6 @@ export function DropView(props: {
               hidden={props.hidden}
             />
           )}
-          <MapTrips
-            isTimed={() => false}
-            trips={trips}
-            swims={swims}
-            lang={lang}
-            home={home}
-            placed={spots}
-          />
         </>
       )}
     </div>

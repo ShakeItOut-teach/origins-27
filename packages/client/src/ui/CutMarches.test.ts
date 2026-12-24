@@ -125,11 +125,13 @@ describe("les marches sur la carte", () => {
 
   it("trois trajets mélangés se dessinent ensemble, chacun sous sa propre clé", () => {
     const state = sent(troopPlayer(), trip(0), trip(1), raid(0));
-    expect(count(map(state), /data-testid="cut-trip"/g)).toBe(3);
+    expect(count(map(state), /data-icon="approach"/g)).toBe(3);
+    expect(count(map(state), /data-testid="map-swim"/g)).toBe(1);
     const trips = cutTrips(state);
     const placed = new Map(trips.map(({ target }, index) => [target, { x: 90, y: 90 * index }]));
     const tree = MapTrips({
       isTimed: () => true,
+      room: ROOM,
       trips,
       swims: swimScene(trips, placed, OPEN),
       lang: "fr",
@@ -278,7 +280,8 @@ describe("les marches sur la carte", () => {
     if (vein === undefined) throw new Error("gisement attendu");
     const away = sent(home, { type: "gather", deposit: vein.id });
     const html = map({ ...away, taken: { [vein.id]: vein.total } });
-    expect(count(html, /data-testid="cut-trip"/g)).toBe(1);
+    expect(count(html, /data-icon="approach"/g)).toBe(1);
+    expect(count(html, /data-testid="map-swim"/g)).toBe(1);
     const card = sheet({ ...away, taken: { [vein.id]: vein.total } });
     expect(card).toMatch(/<button[^>]*class="cut-row"/);
   });

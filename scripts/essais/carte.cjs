@@ -97,7 +97,7 @@ const layout = `(() => {
     crossed,
     small,
     sideways: document.documentElement.scrollWidth > innerWidth,
-    trips: document.querySelectorAll('${byId("cut-trip")}').length,
+    trips: document.querySelector('${byId("map-swim")}') === null ? 0 : document.querySelectorAll(".map-spot.is-aimed").length,
   };
 })()`;
 
@@ -297,6 +297,9 @@ const NEAR = `(async () => {
   };
 })()`;
 
+const onAimed = (icon) =>
+  [".map-spot.is-aimed", ".map-trip-time"].map((at) => `${at} [data-icon="${icon}"]`).join(", ");
+
 async function states(browser, size, look, say) {
   const probe = await openMap(browser, size, 12);
   const { rival, prey, place, cell } = await probe.evaluate(NEAR);
@@ -304,7 +307,7 @@ async function states(browser, size, look, say) {
   const shown = [
     {
       what: "14a-au-combat",
-      selector: ".map-trip.is-fight",
+      selector: onAimed("clash"),
       trips: 1,
       sorties: [
         {
@@ -316,7 +319,7 @@ async function states(browser, size, look, say) {
     },
     {
       what: "14b-sur-le-retour",
-      selector: ".map-trip.is-back",
+      selector: onAimed("homeward"),
       trips: 1,
       sorties: [{ type: "hunt", prey, cancelled: true }],
     },

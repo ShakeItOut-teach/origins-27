@@ -123,7 +123,7 @@ const layout = `(() => {
   return {
     small,
     sideways: document.documentElement.scrollWidth > innerWidth,
-    trips: document.querySelectorAll('[data-testid="cut-trip"]').length,
+    trips: document.querySelector('[data-testid="map-swim"]') === null ? 0 : document.querySelectorAll(".map-spot.is-aimed").length,
   };
 })()`;
 
