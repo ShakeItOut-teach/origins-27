@@ -14,7 +14,6 @@ export function RevealCard({ reveal, lang }: { readonly reveal: Reveal; readonly
     <div
       className={`reveal-card rarity-${rarityOf(reveal.hero)}${unlocked ? " is-unlocked" : ""}`}
       data-testid="reveal-card"
-      data-kind={reveal.kind}
     >
       <div className="reveal-card-front">
         <HeroPlate hero={reveal.hero} lang={lang} size="big" />
