@@ -178,28 +178,32 @@ export function migrateBlocked(state: PlayerState): MigrateRefusal | null {
   return null;
 }
 
-/**
- * La case où l'on arrive en remontant : la case habituelle de sa place dans la zone suivante
- * (la case propre est oubliée) ; `null` sous la surface.
- */
 export function migrateArrival(state: PlayerState): OceanCell | null {
   const offer = migrateOffer(state, state.now);
-  return offer === null ? null : cellIn(state.worldSeed, state.slot, offer.zone);
+  if (offer === null) return null;
+  const usual = cellIn(state.worldSeed, state.slot, offer.zone);
+  const leaving = { ...state, zone: offer.zone, place: playerCell(state) };
+  return nearestFree(leaving, usual, state.now) ?? usual;
+}
+
+function placeOnArrival(state: PlayerState, zone: number, arrival: OceanCell): OceanCell | null {
+  const usual = cellIn(state.worldSeed, state.slot, zone);
+  return arrival.x === usual.x && arrival.y === usual.y ? null : arrival;
 }
 
 /** Remonter d'une zone : la cellule s'installe plus près de la surface, pour de bon. */
 export function migrate(state: PlayerState): Outcome {
   const blocked = migrateBlocked(state);
   const offer = migrateOffer(state, state.now);
-  if (blocked !== null || offer === null) return { error: blocked ?? "surface" };
-  // La case d'arrivée existe : on le vérifie avant de payer.
-  migrateArrival(state);
+  const arrival = migrateArrival(state);
+  if (blocked !== null || offer === null || arrival === null) {
+    return { error: blocked ?? "surface" };
+  }
   return {
     state: {
       ...state,
       zone: offer.zone,
-      // On arrive à la case habituelle de sa place dans la nouvelle zone.
-      place: null,
+      place: placeOnArrival(state, offer.zone, arrival),
       resources: {
         sugar: state.resources.sugar - offer.cost.sugar,
         bricks: state.resources.bricks - offer.cost.bricks,

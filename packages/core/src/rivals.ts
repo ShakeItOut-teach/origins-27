@@ -168,7 +168,6 @@ function rivalsIn(state: PlayerState, within: (zone: number) => boolean): readon
   const found: (Rival & { readonly distance: number })[] = [];
   for (const organism of seenOrganisms(state, seasonDay(state, state.now))) {
     if (organism.slot === state.slot || !within(organism.zone)) continue;
-    if (organism.x === home.x && organism.y === home.y) continue;
     const simulated = organismAt(state.worldSeed, organism, home);
     const human = humans.get(organism.slot);
     if (human === undefined) found.push(simulated);
