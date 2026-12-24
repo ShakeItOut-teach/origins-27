@@ -24,7 +24,6 @@ import { enComfort } from "./en/comfort";
 import { enReturns } from "./en/returns";
 import { enSorties } from "./en/sorties";
 import { enCentrosome } from "./en/centrosome";
-import { enUpdates } from "./en/updates";
 import { enBuildings } from "./en/buildings";
 import { enRanks } from "./en/ranks";
 import { enLand } from "./en/land";
@@ -59,7 +58,6 @@ export const en = {
   ...enReturns,
   ...enSorties,
   ...enCentrosome,
-  ...enUpdates,
   ...enBuildings,
   ...enRanks,
   ...enLand,

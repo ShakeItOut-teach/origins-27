@@ -1,9 +1,12 @@
 import type * as React from "react";
 import { isValidElement } from "react";
 import type { ComponentProps, ComponentType, ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { Part } from "../game/lazyPart";
 import { SLIDE_LOOK_DEFAULT } from "../game/slideLook";
+import { CrashScreen } from "./CrashScreen";
+import { Dialog } from "./Dialog";
 import { OnDemand } from "./OnDemand";
 import { PigmentPicker } from "./PigmentPicker";
 import { SlideTools } from "./SlideParts";
@@ -60,6 +63,15 @@ function render(props: ComponentProps<typeof OnDemand<ToolsProps>>): unknown {
   return OnDemand(props);
 }
 
+const broken: Part<ComponentType<ToolsProps>> = {
+  ...missing,
+  read: () => ({ status: "ready", value: () => null }),
+};
+
+interface BoundaryProps {
+  readonly fallback: ReactElement<PanelProps>;
+}
+
 describe("la panne d'une fiche chargée à la demande", () => {
   /*
    * Les réglages de la lame, hors ligne (revue du 22/12/2026, T4-2) : la fermeture de la panne
@@ -99,5 +111,29 @@ describe("la panne d'une fiche chargée à la demande", () => {
     expect(failed?.props.returnFocus).toBeUndefined();
     failed?.props.close?.onClose();
     expect(render({ part: missing, props, sheet: true })).toBeNull();
+  });
+
+  it("une fiche à la demande qui casse se ferme et propose de recharger (F-05, F-12)", () => {
+    slots.length = 0;
+    const props = { lang: "fr" } as unknown as ToolsProps;
+    const onDismiss = vi.fn();
+    const shown = render({ part: broken, props, sheet: true, onDismiss });
+    const { fallback } = (shown as ReactElement<BoundaryProps>).props;
+    expect(fallback.type).toBe(Dialog);
+    expect(fallback.props.modal).not.toBe(false);
+    fallback.props.close?.onClose();
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    const html = renderToStaticMarkup(fallback);
+    expect(html).toContain("L’affichage s’est interrompu</h2>");
+    expect(html).toContain('data-testid="crash-reload">Recharger</button>');
+  });
+
+  it("une vue qui casse, sans fiche ou sans fermeture, garde son écran dans la page", () => {
+    slots.length = 0;
+    const props = { lang: "fr" } as unknown as ToolsProps;
+    for (const sheet of [false, true]) {
+      const shown = render({ part: broken, props, sheet }) as ReactElement<BoundaryProps>;
+      expect(shown.props.fallback.type).toBe(CrashScreen);
+    }
   });
 });

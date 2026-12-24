@@ -445,9 +445,9 @@
       "packages/client/src/sound/musicPlay.test.ts": 6,
       "packages/client/src/sound/track.ts": 7,
       "packages/client/src/sound/useSound.test.ts": 3,
-      "packages/client/src/sound/useSound.ts": 26,
+      "packages/client/src/sound/useSound.ts": 25,
       "packages/client/src/sound/voices.ts": 20,
-      "packages/client/src/theme/app.css": 103,
+      "packages/client/src/theme/app.css": 102,
       "packages/client/src/theme/browserBar.test.ts": 8,
       "packages/client/src/theme/buttons.css": 5,
       "packages/client/src/theme/charte.test.ts": 7,
@@ -683,7 +683,7 @@
       "packages/client/src/ui/NucleusPart.css": 1,
       "packages/client/src/ui/NucleusPart.tsx": 5,
       "packages/client/src/ui/OnDemand.css": 3,
-      "packages/client/src/ui/OnDemand.tsx": 22,
+      "packages/client/src/ui/OnDemand.tsx": 13,
       "packages/client/src/ui/OnDemandDismiss.test.ts": 14,
       "packages/client/src/ui/OnDemandViews.tsx": 38,
       "packages/client/src/ui/OrganelleGlyph.css": 5,
@@ -1038,7 +1038,7 @@
       "packages/core/src/world.ts": 44,
       "packages/data/src/arrival.ts": 14,
       "packages/data/src/balance.ts": 76,
-      "packages/data/src/buildings.test.ts": 15,
+      "packages/data/src/buildings.test.ts": 11,
       "packages/data/src/charte.test.ts": 36,
       "packages/data/src/cheat.test.ts": 2,
       "packages/data/src/cheat.ts": 78,
@@ -1061,7 +1061,6 @@
       "packages/data/src/i18n-modules.test.ts": 7,
       "packages/data/src/i18n/address.ts": 5,
       "packages/data/src/i18n/en.ts": 4,
-      "packages/data/src/i18n/en/account.ts": 1,
       "packages/data/src/i18n/en/alliance.ts": 1,
       "packages/data/src/i18n/en/arrival.ts": 5,
       "packages/data/src/i18n/en/buildings.ts": 5,
@@ -1090,7 +1089,6 @@
       "packages/data/src/i18n/en/tutorials.ts": 2,
       "packages/data/src/i18n/en/updates.ts": 1,
       "packages/data/src/i18n/fr.ts": 4,
-      "packages/data/src/i18n/fr/account.ts": 1,
       "packages/data/src/i18n/fr/alliance.ts": 1,
       "packages/data/src/i18n/fr/arrival.ts": 5,
       "packages/data/src/i18n/fr/buildings.ts": 5,
@@ -1151,7 +1149,7 @@
       "packages/data/src/tutorials.ts": 52,
       "packages/data/src/unlocks.ts": 36,
       "packages/data/src/updates.test.ts": 1,
-      "packages/data/src/updates.ts": 18,
+      "packages/data/src/updates.ts": 17,
       "packages/server/src/account.ts": 11,
       "packages/server/src/apex-journal.test.ts": 2,
       "packages/server/src/apex-land.test.ts": 11,
@@ -1302,7 +1300,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 1196
+      "packages/client/src/theme/app.css": 1147
     }
   },
   "controles_a_construire": [

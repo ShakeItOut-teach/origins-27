@@ -1,7 +1,7 @@
 /** Textes et mise en forme des nombres, dans la langue du joueur. */
 import { MICRO } from "@o27/core";
 import { en, enScience, fr, frScience } from "@o27/data";
-import type { ScienceTexts, TextKey } from "@o27/data";
+import type { TextKey } from "@o27/data";
 
 export type Lang = "fr" | "en";
 
@@ -44,10 +44,34 @@ export function saveScience(storage: Pick<Storage, "setItem">, value: boolean): 
   storage.setItem(TERMS_KEY, value ? "science" : "simples");
 }
 
+export type WordSets<K extends string> = Readonly<
+  Record<
+    Lang,
+    {
+      readonly simple: Readonly<Record<K, string>>;
+      readonly terms: Readonly<Partial<Record<K, string>>>;
+    }
+  >
+>;
+
+export function pickText<K extends string>(
+  sets: WordSets<K>,
+  lang: Lang,
+  key: K,
+  real: boolean,
+): string {
+  const { simple, terms } = sets[lang];
+  return (real ? terms[key] : undefined) ?? simple[key];
+}
+
+const GAME_TEXTS: WordSets<TextKey> = {
+  fr: { simple: fr, terms: frScience },
+  en: { simple: en, terms: enScience },
+};
+
 /** Un texte dans la langue du joueur, avec le mot simple ou le vrai terme selon son réglage. */
 export function translate(lang: Lang, key: TextKey, real: boolean = science): string {
-  const terms: ScienceTexts = lang === "fr" ? frScience : enScience;
-  return (real ? terms[key] : undefined) ?? (lang === "fr" ? fr[key] : en[key]);
+  return pickText(GAME_TEXTS, lang, key, real);
 }
 
 /** Une quantité de ressource, en unités entières. */

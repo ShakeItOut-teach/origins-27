@@ -10,6 +10,7 @@ import {
   en,
   fr,
 } from ".";
+import { enUpdates, frUpdates } from "./updates";
 import type { OrderType } from ".";
 import { enScience, frScience } from "./i18n/science";
 
@@ -46,42 +47,37 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     expect(kinds.filter((kind) => kind === "embassy")).toHaveLength(1);
   });
 
-  it("les textes du Réticulum disent ce que fait son effet : il accélère les évolutions (C-15)", () => {
-    // L'effet « research » raccourcit les évolutions et la recherche des rangs (lot 3) ; la
-    // recherche militaire est immédiate, il l'ouvre seulement.
+  it("la note du Réticulum dit qu'il accélère les évolutions (C-15)", () => {
     expect(BALANCE.organelles.reticulum.effect.kind).toBe("research");
-    for (const text of [fr["organelle.reticulum.role"], fr["update.reticulumArrives"]]) {
-      expect(text).toMatch(/accélère les évolutions/);
-    }
-    for (const text of [en["organelle.reticulum.role"], en["update.reticulumArrives"]]) {
-      expect(text).toMatch(/evolutions faster|speeds up evolutions/);
-    }
+    expect(frUpdates["update.reticulumArrives"]).toMatch(/accélère les évolutions/);
+    expect(enUpdates["update.reticulumArrives"]).toMatch(/speeds up evolutions/);
   });
 
-  it("la fiche du Noyau dit ce qu'il fait vraiment : sa rotation et un peu à tout (lot 3, C-15)", () => {
-    // Chaque niveau au-delà du premier ajoute à toutes les statistiques (nucleusPercent) ; pour
-    // monter au niveau n, la ligne n de la rotation demande ses organites au niveau n − 1.
-    expect(BALANCE.organelles.nucleus.effect.kind).toBe("command");
-    expect(BALANCE.nucleusRule.statPercentPerLevel).toBeGreaterThan(0);
-    expect(BALANCE.nucleusRotation.ranks.length).toBeGreaterThan(1);
-    expect(new Set(BALANCE.nucleusRotation.ranks.map((row) => row.join())).size).toBeGreaterThan(1);
-    expect(fr["organelle.nucleus.role"]).toMatch(/d’autres organites à son niveau, qui changent/);
-    expect(fr["organelle.nucleus.role"]).toMatch(/ajoute un peu à tout/);
-    expect(en["organelle.nucleus.role"]).toMatch(/other organelles at its level, which change/);
-    expect(en["organelle.nucleus.role"]).toMatch(/adds a little to everything/);
-  });
-
-  it("sa fiche dit qu'il abrite aussi la recherche des niveaux des cellules filles (lot 3, C-15)", () => {
-    expect(fr["organelle.reticulum.role"]).toMatch(/niveaux des cellules filles/);
-    expect(en["organelle.reticulum.role"]).toMatch(/daughter cell level research/);
-  });
-
-  it("la fiche des Récepteurs tient en une phrase, dans les deux jeux de mots", () => {
-    const role = "organelle.receptor.role";
-    expect(fr[role]).toBe("Améliore la qualité des espionnages.");
-    expect(en[role]).toBe("Improves the quality of your spying.");
-    expect(role in frScience || role in enScience).toBe(false);
-  });
+  it.each([
+    [
+      "nucleus",
+      "Fixe le niveau maximum des autres bâtiments.",
+      "Sets the highest level of the other organelles.",
+    ],
+    ["plasmid", "Ouvre vos gènes et vos évolutions.", "Opens your genes and your evolutions."],
+    ["reticulum", "Ouvre la recherche militaire.", "Opens military research."],
+    [
+      "symbiosome",
+      "Abrite vos héros et renforce vos attaques.",
+      "Houses your heroes and makes your attacks stronger.",
+    ],
+    ["junctions", "Renforce l’aide de vos alliés.", "Makes your allies’ help stronger."],
+    ["nursery", "Fait naître vos cellules filles.", "Grows your daughter cells."],
+    ["receptor", "Améliore la qualité des espionnages.", "Improves the quality of your spying."],
+  ] as const)(
+    "la fiche de « %s » tient en une phrase, la même dans les deux jeux de mots",
+    (id, french, english) => {
+      const role = `organelle.${id}.role` as const;
+      expect(fr[role]).toBe(french);
+      expect(en[role]).toBe(english);
+      expect(role in frScience || role in enScience).toBe(false);
+    },
+  );
 
   it("ce que chaque bâtiment abrite : cinq ordres, et jamais avant le palier du bâtiment", () => {
     expect(ORDER_HOMES).toEqual({
@@ -133,12 +129,6 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     expect(accepted({ regularFromRank: 2 })).toBe(false);
     expect(accepted({ regularFromRank: 11 })).toBe(false);
     expect(accepted({})).toBe(true);
-  });
-
-  it("le Symbiosome dit la limite de la part des héros", () => {
-    expect(fr["organelle.symbiosome.role"]).toContain("leur part la plus haute dans l’armée");
-    expect(en["organelle.symbiosome.role"]).toContain("their highest share of the army");
-    for (const texts of [fr, en]) expect(texts["organelle.symbiosome.role"]).not.toMatch(/\d/);
   });
 
   it("chaque bâtiment a son nom et son rôle ; ceux dont le nom savant change, leur mot du lexique", () => {

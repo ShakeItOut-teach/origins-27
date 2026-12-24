@@ -54,8 +54,6 @@ export {
 } from "./gestures";
 export type { Gesture, Gestures, SortieGesture } from "./gestures";
 export { SOUND_DEFAULTS, SOUND_EARLY_CUT_MS, SOUND_GESTURES } from "./sound";
-export { UPDATES } from "./updates";
-export type { UpdateId } from "./updates";
 export type { SoundGesture } from "./sound";
 export { CHAT_COMFORT, MUTATION_SHARE, UNDO } from "./comfort";
 export type { ComfortGesture } from "./comfort";

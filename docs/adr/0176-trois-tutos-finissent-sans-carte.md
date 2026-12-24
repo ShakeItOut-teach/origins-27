@@ -57,6 +57,41 @@ d'abord sur des dessins.
 6. **La description des Récepteurs** (`organelle.receptor.role`) devient sa phrase, avec une
    majuscule : « Améliore la qualité des espionnages. » En anglais : « Improves the quality of your
    spying. »
+   Six autres descriptions, le même jour. Claude a écrit au propriétaire, à la question 8 d'une liste de
+   neuf, mot pour mot : « Textes de six bâtiments à raccourcir. Je conseille oui : », puis les six
+   phrases françaises du tableau. La liste finissait par : « Si mes conseils vous vont, répondez
+   « 1A 2B, oui au reste ». » Sa réponse entière : « Vraies moyennes, toute la page devient l'eau, oui
+   au reste ». « Le reste » contenait ces six phrases. Les textes anglais de ce point, celui des
+   Récepteurs compris, sont des traductions de Claude, pas des phrases de lui.
+
+   | Organite   | Français                                         | Anglais                                                 |
+   | ---------- | ------------------------------------------------ | ------------------------------------------------------- |
+   | Noyau      | « Fixe le niveau maximum des autres bâtiments. » | « Sets the highest level of the other organelles. »     |
+   | Plasmide   | « Ouvre vos gènes et vos évolutions. »           | « Opens your genes and your evolutions. »               |
+   | Réticulum  | « Ouvre la recherche militaire. »                | « Opens military research. »                            |
+   | Symbiosome | « Abrite vos héros et renforce vos attaques. »   | « Houses your heroes and makes your attacks stronger. » |
+   | Jonctions  | « Renforce l’aide de vos alliés. »               | « Makes your allies’ help stronger. »                   |
+   | Centrosome | « Fait naître vos cellules filles. »             | « Grows your daughter cells. »                          |
+
+   Chacune est la même avec les vrais mots et les mots simples.
+
+   **« Bâtiments », sur la fiche du Noyau, s'écarte de G-34**, qui veut « organites ». On ne l'a pas
+   signalé au propriétaire en lui posant la question : garder sa phrase telle quelle est une lecture de
+   Claude. L'exception est écrite dans la charte. L'anglais dit « organelles ».
+
+   Ces phrases disent l'essentiel, pas tout. Voici ce que les fiches ne disent plus :
+   - **Noyau** : la réserve peut monter un niveau plus haut que lui, et les organites qu'il demande pour
+     monter changent à chaque niveau. La fiche montre toujours son bonus et les organites qui manquent.
+   - **Plasmide** : la première ligne de gènes se choisit sans lui. Chaque niveau rend les lignes de
+     gènes moins chères et laisse les évolutions aller plus loin.
+   - **Réticulum** : il ouvre aussi la recherche des niveaux des cellules filles. Chaque niveau
+     accélère cette recherche et les évolutions.
+   - **Symbiosome** : il ne renforce qu'à partir du niveau 2, à travers le héros placé à l'attaque, et
+     tant que les héros restent sous leur plafond de 25 % de l'armée (ADR 0145 et 0170).
+   - **Jonctions** : elles ne renforcent l'aide qu'à partir du niveau 2. Chaque niveau ajoute des dons
+     par jour, et elles permettent de changer de bannière.
+   - **Centrosome** : chaque niveau accélère les naissances.
+
 7. **Les mesures** (C-17). `knowQuick`, `knowCalm` et `knowLong` comptent toujours la lecture des cartes
    qui restent ; ces trois tutos n'y entrent plus. `tutoReward` compte leurs récompenses comme
    avant. Un geste neuf, `tutoReread`, compte une explication dépliée dans l'aide.
@@ -80,8 +115,9 @@ L'explication d'« Espionner », qui se lit maintenant dans l'aide, avait une 
 - Un joueur ne lit plus d'office que ses Récepteurs plus hauts précisent les rapports : la fiche des
   Récepteurs le dit, en une phrase.
 - Pas de note dans « Nouveautés » : le joueur n'a rien à apprendre.
-- `docs/regles/dette.json` baisse : douze commentaires devenus faux sont retirés, et quatre autres
-  avec des fonctions qui changent de fichier (C-04). Aucune règle ne change.
+- `docs/regles/dette.json` baisse : douze commentaires devenus faux sont retirés, quatre autres
+  avec des fonctions qui changent de fichier, et deux autres, dans `packages/data/src/buildings.test.ts`,
+  avec les essais des anciennes descriptions (C-04). Aucune règle ne change.
 - Écart à C-13. Le commit `b1b2db12` mêle un remaniement à un changement de
   comportement : il sort de `HelpSheet.tsx`, sans les changer, le bouton d'une question (aujourd'hui
   `HelpFold`) et la ligne d'un tuto (`HelpTutorialRow`), avec la fin sans carte. Il était déjà
@@ -101,4 +137,5 @@ L'explication d'« Espionner », qui se lit maintenant dans l'aide, avait une 
   rechargement.
 - `ui/Voice.test.ts` : la voix. `ui/HelpSheet.test.ts` : l'explication dans l'aide, ses
   icônes, et sa panne au chargement.
-- `packages/data/src/buildings.test.ts` : la phrase des Récepteurs.
+- `packages/data/src/buildings.test.ts` : les sept phrases du point 6, en français et en anglais, les
+  mêmes avec les vrais mots et les mots simples.

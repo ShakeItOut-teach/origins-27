@@ -1,7 +1,8 @@
 import { CHEAT } from "@o27/data";
-import type { TextKey } from "@o27/data";
+import { enLegal, frLegal } from "@o27/data/legal";
+import type { LegalTextKey } from "@o27/data/legal";
 import { DISCORD_URL } from "../game/config";
-import { translate, fillText } from "../game/text";
+import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { GoMark } from "./GoMark";
 
@@ -9,17 +10,17 @@ const PARTS = ["game", "fair", "age", "data", "mark", "where", "rights"] as cons
 
 /** Les règles du jeu et ce que nous gardons des joueurs, en mots simples. */
 export function LegalPanel({ lang }: { readonly lang: Lang }) {
-  const t = (key: TextKey): string => translate(lang, key);
+  const texts: Readonly<Record<LegalTextKey, string>> = lang === "fr" ? frLegal : enLegal;
   return (
     <div className="legal" data-testid="legal">
       {PARTS.map((part) => (
         <section key={part}>
-          <h3 className="sheet-title">{t(`legal.${part}.title`)}</h3>
-          <p>{fillText(t(`legal.${part}.text`), { days: String(CHEAT.markDays) })}</p>
+          <h3 className="sheet-title">{texts[`legal.${part}.title`]}</h3>
+          <p>{fillText(texts[`legal.${part}.text`], { days: String(CHEAT.markDays) })}</p>
         </section>
       ))}
-      <a className="link-button" href={DISCORD_URL} target="_blank" rel="noreferrer">
-        {t("legal.discord")}
+      <a className="link-button" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
+        {texts["legal.discord"]}
         <GoMark />
       </a>
     </div>
