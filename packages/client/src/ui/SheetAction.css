@@ -14,7 +14,6 @@
 .sheet-action.is-pinned {
   position: sticky;
   bottom: calc(-1 * max(var(--space-5), env(safe-area-inset-bottom)));
-  z-index: var(--layer-sheet-head);
   margin: 0 calc(-1 * var(--space-5)) calc(-1 * max(var(--space-5), env(safe-area-inset-bottom)));
   padding: var(--space-3) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom));
   background: var(--panel);

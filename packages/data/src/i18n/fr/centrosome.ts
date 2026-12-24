@@ -24,7 +24,6 @@ export const frCentrosome = {
   "centro.closed": "Fermées",
   "centro.upgrade": "Améliorer la Pouponnière",
   "centro.old": "Anciennes",
-  "centro.help.open": "Que disent ces signes ?",
   "centro.help.head": "En tête : toutes vos cellules filles ensemble.",
   "centro.help.attack": "Son attaque : la force de ses coups.",
   "centro.help.defense": "Sa défense : ce qu’elle tient quand un rival attaque votre cellule.",

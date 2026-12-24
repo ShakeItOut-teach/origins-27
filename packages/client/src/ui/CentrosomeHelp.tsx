@@ -99,7 +99,7 @@ export function CentrosomeHelp(props: {
       ref={legend.panel}
       id={legend.id}
       role="region"
-      aria-label={translate(lang, "legend.title")}
+      aria-label={translate(lang, "sheet.about")}
       tabIndex={-1}
     >
       <div ref={shown} />

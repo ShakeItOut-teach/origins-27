@@ -25,7 +25,7 @@ export function TroopSummary({ state, lang, legend, hunger }: Props) {
     <>
       <LegendButton
         legend={legend}
-        label={translate(lang, "centro.help.open")}
+        label={translate(lang, "sheet.about")}
         className="legend-button troops-help"
       />
       <div className="troops-summary" data-testid="troops-summary">

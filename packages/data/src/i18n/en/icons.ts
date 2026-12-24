@@ -25,6 +25,7 @@ export const enIcons = {
   "boost.voice": "{what}, {n} in stock",
   "slide.next.label": "Next step: {what}",
   "slide.withQueue": "{o}, {n} queued",
+  "sheet.about": "About this organelle",
   "gain.birthSpeed": "Birth speed",
   "gain.spyLevel": "Level of spying reports",
   "gain.probes": "Most probes you can hold",

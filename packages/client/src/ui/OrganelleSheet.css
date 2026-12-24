@@ -45,6 +45,11 @@
 }
 
 @media (max-width: 359px) {
+  .sheet.organelle-sheet:not(.is-full) > .sheet-head {
+    grid-template-columns: auto 1fr auto minmax(0, var(--space-3));
+    padding-right: 0;
+  }
+
   .sheet.organelle-sheet.is-full > .sheet-head {
     padding-inline: var(--space-4);
   }

@@ -1,3 +1,4 @@
+import { createPlayer } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -22,9 +23,10 @@ describe("la fiche d'un organite, une fenêtre nommée", () => {
   it("le titre porte l'identifiant que la fenêtre relie", () => {
     const html = renderToStaticMarkup(
       createElement(SheetHead, {
+        state: createPlayer(7, 0, 1000),
         lang: "fr",
         id: "vacuole",
-        level: 2,
+        shown: { level: true, offer: true, capped: false },
         onClose: () => undefined,
         titleId: "titre-fiche",
       }),
@@ -39,6 +41,17 @@ describe("la fiche d'un organite, une fenêtre nommée", () => {
     expect(body).toContain("titleId");
     expect(body).not.toContain('role="dialog"');
     expect(body).not.toContain("onClick={onClose}");
+  });
+
+  it("le « ? » de la fiche vient avant la barre du prix", () => {
+    const sheet = app.slice(app.indexOf("function OrganelleSheet("));
+    const body = sheet.slice(0, sheet.indexOf("\n}\n"));
+    const parts = body.slice(body.indexOf("<Dialog"));
+    expect(parts.indexOf("<SheetHead")).toBeLessThan(parts.lastIndexOf("{offer}"));
+    expect(parts).not.toContain("<SheetLegend");
+    const head = disk.readFileSync(new URL("./SheetHead.tsx", import.meta.url), "utf8");
+    expect(head.indexOf("<SheetHelp")).toBeLessThan(head.indexOf("<GlyphClose"));
+    expect(head.indexOf("<GlyphClose")).toBeLessThan(head.indexOf("<SheetLegend"));
   });
 
   it("la fiche d'un organite ne porte aucun lien vers sa page (ADR 0125, décision 4)", () => {

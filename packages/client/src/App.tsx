@@ -57,7 +57,7 @@ import { BattleWindow } from "./ui/BattleWindow";
 import type { BattleReport } from "./game/reportText";
 import { CellStage } from "./ui/CellStage";
 import { SheetHead } from "./ui/SheetHead";
-import { SheetLegend, SheetWorks } from "./ui/SlideParts";
+import { SheetWorks } from "./ui/SlideParts";
 import { CellSlots } from "./ui/CellSlots";
 import { canAfford } from "./game/afford";
 import { OrganelleOpener } from "./game/organelleOpener";
@@ -698,7 +698,6 @@ function OrganelleSheet({
   const level = state.organelles[id];
   // Ce que la fiche montre (niveau, prix, chemin du Noyau) : décidé au même endroit que son « ? ».
   const shown = sheetShownFor(state, id);
-  const showLevel = shown.level;
   // Le Centrosome bâti prend tout l'écran : on y choisit ses cellules filles (ADR 0087).
   const shape = sheetShape(id, level);
   // Le niveau une fois achevés le chantier en cours et la file : on prévoit à partir de lui.
@@ -728,7 +727,7 @@ function OrganelleSheet({
     >
       {(titleId) => (
         <>
-          <SheetHead {...{ lang, id, onClose, titleId }} level={showLevel ? level : null} />
+          <SheetHead {...{ state, lang, id, shown, onClose, titleId }} />
           {shape.full ? (
             <TroopPanel
               {...{ state, lang, offer, onOrder, onOpen, onGo }}
@@ -746,7 +745,6 @@ function OrganelleSheet({
               {offer}
             </>
           )}
-          <SheetLegend {...{ state, id, lang, shown }} />
         </>
       )}
     </Dialog>

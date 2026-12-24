@@ -1,0 +1,19 @@
+.sheet-legend {
+  scroll-margin-top: 100vh;
+}
+
+.sheet-head .sheet-help {
+  position: absolute;
+  display: inline-grid;
+  place-items: start;
+  padding: 0 var(--space-2);
+}
+
+.sheet-head h2 + .sheet-help {
+  margin-left: calc(-1 * var(--space-2));
+}
+
+.sheet-head .sheet-help,
+.sheet-head .sheet-help:hover {
+  background: none;
+}

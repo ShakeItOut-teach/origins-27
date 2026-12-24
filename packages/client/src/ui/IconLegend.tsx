@@ -36,7 +36,6 @@ export function LegendButton(props: {
   );
 }
 
-/** Chaque icône de l'écran, et ce qu'elle veut dire ; dessous, ce qui reste à expliquer. */
 export function IconLegend(props: {
   readonly legend: ReturnType<typeof useLegend>;
   readonly label: string;
@@ -57,7 +56,7 @@ export function IconLegend(props: {
       data-testid="legend"
     >
       {props.lead}
-      <ul className="legend-list">
+      <ul className="legend-list" data-testid="legend-entries">
         {props.entries.map((entry) => (
           <li key={entry.id} data-legend={entry.id}>
             <span className="legend-icon" aria-hidden="true">

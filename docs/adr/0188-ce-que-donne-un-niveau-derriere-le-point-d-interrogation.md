@@ -24,7 +24,7 @@ Lecture de Claude : rien ne s'ajoute sur la fiche ; ces informations se lisent d
    ses mots, sa valeur d'aujourd'hui (celle du niveau bâti), une flèche, celle du niveau que la
    fiche vend. Une dernière ligne nomme la flèche : « Au niveau suivant » ; si un niveau est déjà en
    chantier ou en file, elle nomme celui qui vient après eux, « Au niveau 8 ». Au plus haut niveau,
-   la valeur seule. La fiche fermée ne change pas : ni son prix, ni sa phrase, ni sa mise en page.
+   la valeur seule. Ni le prix de la fiche ni sa phrase ne changent.
 2. **Les valeurs viennent du moteur** : `organelleGains` (`packages/core/src/organelle-gains.ts`)
    lit les règles du jeu une fois sur l'état du joueur, une fois sur le même état au niveau que la
    fiche vend (`soldLevel`). Aucun chiffre n'est écrit dans l'interface.
@@ -33,22 +33,33 @@ Lecture de Claude : rien ne s'ajoute sur la fiche ; ces informations se lisent d
    les niveaux n'existent pas, un organite bâti ne dit rien d'un « niveau suivant ».
 4. **Le Centrosome bâti garde son aide à lui**, qui commence par la même ligne.
 
-   | Organite                      | Ce que dit son « ? »                                                                                           |
-   | ----------------------------- | -------------------------------------------------------------------------------------------------------------- |
-   | Noyau                         | Niveau maximum des organites, puis celui de la Réserve, que le moteur laisse monter plus haut ; bonus sur tout |
-   | Mitochondrie, Réticulum lisse | Production par minute                                                                                          |
-   | Vacuole                       | Réserve de chaque ressource                                                                                    |
-   | Cils                          | Durée des trajets dans l'océan                                                                                 |
-   | Centrosome                    | Vitesse des naissances                                                                                         |
-   | Paroi                         | Votre défense                                                                                                  |
-   | Récepteurs                    | Niveau des rapports d'espionnage ; nombre maximum de sondes                                                    |
-   | Plasmide                      | Prix des gènes ; niveau maximum des évolutions                                                                 |
-   | Réticulum rugueux             | Vitesse des recherches                                                                                         |
-   | Symbiosome                    | Attaque, si un héros la mène                                                                                   |
-   | Jonctions                     | Dons par jour ; temps gagné par l'aide d'un allié                                                              |
+   | Organite                      | Ce que dit son « ? »                                                |
+   | ----------------------------- | ------------------------------------------------------------------- |
+   | Noyau                         | Niveau maximum des organites ; celui de la Réserve ; bonus sur tout |
+   | Mitochondrie, Réticulum lisse | Production par minute                                               |
+   | Vacuole                       | Réserve de chaque ressource                                         |
+   | Cils                          | Durée des trajets dans l'océan                                      |
+   | Centrosome                    | Vitesse des naissances                                              |
+   | Paroi                         | Votre défense                                                       |
+   | Récepteurs                    | Niveau des rapports d'espionnage ; nombre maximum de sondes         |
+   | Plasmide                      | Prix des gènes ; niveau maximum des évolutions                      |
+   | Réticulum rugueux             | Vitesse des recherches                                              |
+   | Symbiosome                    | Attaque, si un héros la mène                                        |
+   | Jonctions                     | Dons par jour ; temps gagné par l'aide d'un allié                   |
+
+5. **Le « ? » est en haut de la fiche**, et son contenu s'ouvre juste dessous :
+   le prix et le bouton restent en bas (ADR 0086). Question posée le 24/12/2026 : « où mettre le
+   « ? » d'un bâtiment ? ». Sa réponse, mot pour mot :
+
+   > « 15/ En haut mais ça ne peut pas décaler le nom du bâtiment de la sorte »
+
+   Le nom garde donc sa place, sa taille et ses retours à la ligne.
 
 ## Choix de Claude
 
+- **Le « ? » se pose sous le nom, à droite du niveau**, par-dessus la ligne et hors du flux : il ne pousse
+  rien. Sa zone à toucher fait 44 px (G-11), sans couvrir le nom ni la croix. Au Centrosome, plein
+  écran, il reste à côté de la croix.
 - **La valeur entière du joueur, pas la part de l'organite** : la production, la réserve, la défense
   et les trajets comptent aussi ses gènes, ses évolutions et son Noyau. L'écart entre les deux valeurs
   est ce que le niveau lui apporte vraiment. La production se lit avant l'entretien des cellules
@@ -59,8 +70,8 @@ Lecture de Claude : rien ne s'ajoute sur la fiche ; ces informations se lisent d
 - **Un trajet se juge sur sa durée** : tant que le niveau suivant la raccourcit, le « ? » des Cils et la
   fiche de Nage rapide le disent. Le pour cent reste entier (ADR 0145) ; quand un héros en place rend
   les deux entiers égaux, ils prennent une décimale : « −74,5 % → −75,5 % ».
-- **À bâtir**, seulement ce que le premier niveau change. Le Centrosome et les Jonctions n'accélèrent
-  rien au niveau 1 : leur « ? » n'ajoute alors aucune ligne.
+- **À bâtir**, seulement ce que le premier niveau change. Le Centrosome, le Réticulum rugueux et
+  les Jonctions n'accélèrent rien au niveau 1 : leur « ? » n'ajoute alors aucune ligne.
 - **Aucune icône nouvelle**, et deux effets n'ont jamais les mêmes (G-04) : un effet porte celles qu'il a
   partout, une vitesse ou une durée l'icône de ce qu'elle change suivie du chronomètre. Aucune ne dit
   « le plus haut niveau », « tout » ni « combien de sondes » : ces lignes n'ont que des mots, et

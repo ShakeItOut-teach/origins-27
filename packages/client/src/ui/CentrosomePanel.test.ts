@@ -229,7 +229,7 @@ describe("la tête : toutes les cellules filles ensemble, comptées par le moteu
   it("un « ? » en tête, qui ouvre l'aide des signes", () => {
     const html = panel(player(true));
     expect(html).toMatch(
-      /aria-label="Que disent ces signes\u00A0\?"[^>]*aria-expanded="false"[^>]*data-testid="legend-open"/,
+      /aria-label="À propos de cet organite"[^>]*aria-expanded="false"[^>]*data-testid="legend-open"/,
     );
   });
 

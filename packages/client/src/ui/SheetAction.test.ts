@@ -9,6 +9,17 @@ import { SheetAction } from "./SheetAction";
  * Le bouton d'une fiche d'organite et son prix, réunis en bas de la fiche (demande du
  * propriétaire du 09/12/2026 : voir « sans défiler » le bouton « améliorer ainsi que son coût »).
  */
+const disk = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => {
+        readFileSync: (path: URL, encoding: "utf8") => string;
+      };
+    };
+  }
+).process.getBuiltinModule("node:fs");
+const read = (path: string): string => disk.readFileSync(new URL(path, import.meta.url), "utf8");
+
 const T0 = 1_800_000_000_000;
 const state = {
   ...createPlayer(7, T0, T0),
@@ -68,6 +79,20 @@ describe("le bouton d'une fiche et son prix, ensemble", () => {
   it("collé en bas par défaut ; à la suite du reste si on le demande", () => {
     expect(render()).toMatch(/^<div class="sheet-action is-pinned"/);
     expect(render({ pinned: false })).toMatch(/^<div class="sheet-action"/);
+  });
+
+  it("la barre collée passe sous l'en-tête de la fiche", () => {
+    const pinned = /\.sheet-action\.is-pinned \{([^}]*)\}/.exec(read("./SheetAction.css"))?.[1];
+    expect(pinned).toContain("position: sticky");
+    expect(pinned).not.toContain("z-index");
+    const head = /\.organelle-sheet > \.sheet-head \{([^}]*)\}/.exec(read("./OrganelleSheet.css"));
+    expect(head?.[1]).toContain("z-index: var(--layer-sheet-head)");
+  });
+
+  it("la barre collée ne couvre pas le « ? » : rien ne la suit dans la fiche", () => {
+    const app = read("../App.tsx");
+    const after = app.slice(app.lastIndexOf("{offer}"));
+    expect(after.slice(0, after.indexOf("</Dialog>"))).not.toMatch(/<[A-Z]/);
   });
 
   it("au Centrosome (non collé), Entrée ne vise pas Améliorer", () => {

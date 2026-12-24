@@ -26,6 +26,7 @@ export const frIcons = {
   "boost.voice": "{what}, {n} en réserve",
   "slide.next.label": "Prochain pas\u00A0: {what}",
   "slide.withQueue": "{o}, {n} en file",
+  "sheet.about": "À propos de cet organite",
   "gain.birthSpeed": "Vitesse des naissances",
   "gain.spyLevel": "Niveau des rapports d’espionnage",
   "gain.probes": "Nombre maximum de sondes",
