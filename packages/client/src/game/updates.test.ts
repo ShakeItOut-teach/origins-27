@@ -85,6 +85,15 @@ describe("la page « Nouveautés »", () => {
     }
   });
 
+  it("le prix des évolutions nomme les ressources dans le mode de mots du joueur (G-34)", () => {
+    expect(updateText("fr", "evolutionPrice", true)).toMatch(/ATP.*lipides/);
+    expect(updateText("en", "evolutionPrice", true)).toMatch(/ATP.*lipids/);
+    for (const lang of ["fr", "en"] as const)
+      expect(updateText(lang, "evolutionPrice", true)).not.toMatch(/sucre|brique|sugar|brick/i);
+    expect(updateText("fr", "evolutionPrice", false)).toMatch(/sucre.*briques/);
+    expect(updateText("en", "evolutionPrice", false)).toMatch(/sugar.*bricks/);
+  });
+
   it("une partie neuve ne lit de la grande mise à jour que les coffres, puis la file des chantiers (F-03)", () => {
     const newest = (tier: number) =>
       updateDays("fr", tier).find((day) => day.date === "2026-12-24")?.ids ?? [];
