@@ -1,10 +1,10 @@
 import { organelleGains, plannedLevel, soldLevel } from "@o27/core";
 import type { OrganelleGain, PlayerState } from "@o27/core";
 import type { OrganelleId, TextKey, UiElementId } from "@o27/data";
-import { line, percent } from "./facts";
+import { percent } from "./facts";
 import type { Fact, FactLine } from "./facts";
 import { signedPercent } from "./researchTree";
-import { changeFact } from "./statFacts";
+import { changeFact, levelChangeFact } from "./statFacts";
 import {
   fillText,
   formatAmount,
@@ -72,17 +72,8 @@ function stored(lang: Lang, now: number, next: number): Fact {
   return changeFact(lang, formatAmount(now, lang), formatAmount(next, lang));
 }
 
-function levels(lang: Lang, now: number, next: number): Fact {
-  const { label } = changeFact(lang, String(now), String(next));
-  if (now === next) return { label, parts: [{ level: now }] };
-  return {
-    label,
-    parts: [{ level: now }, { icon: line("then") }, { level: next }],
-  };
-}
-
 function written(lang: Lang, write: Look["write"], now: number, next: number): Fact {
-  if (write === "level") return levels(lang, now, next);
+  if (write === "level") return levelChangeFact(lang, now, next);
   const say = (value: number): string => {
     if (write === "count") return formatCount(value, lang);
     if (write === "percent") return percent(lang, value);

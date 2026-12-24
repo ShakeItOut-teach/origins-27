@@ -53,7 +53,12 @@ export function statFact(label: string, stat: StatId, value: string, next?: stri
   };
 }
 
-export function changeFact(lang: Lang, from: string, to: string, head: FactPart = {}): Fact {
+function changed(
+  lang: Lang,
+  [from, to]: readonly [string, string],
+  [before, after]: readonly [FactPart, FactPart],
+  head: FactPart,
+): Fact {
   const { name } = head;
   const a =
     name === undefined
@@ -61,8 +66,17 @@ export function changeFact(lang: Lang, from: string, to: string, head: FactPart 
       : fillText(translate(lang, "story.spy.lootItem"), { what: name, n: from });
   return {
     label: from === to ? a : fillText(translate(lang, "hero.becomes"), { a, b: to }),
-    parts: [{ ...head, text: from }, ...(from === to ? [] : [{ icon: line("then"), text: to }])],
+    parts: [{ ...head, ...before }, ...(from === to ? [] : [{ icon: line("then"), ...after }])],
   };
+}
+
+export function changeFact(lang: Lang, from: string, to: string, head: FactPart = {}): Fact {
+  return changed(lang, [from, to], [{ text: from }, { text: to }], head);
+}
+
+export function levelChangeFact(lang: Lang, from: number, to: number, head: FactPart = {}): Fact {
+  const said = [formatCount(from, lang), formatCount(to, lang)] as const;
+  return changed(lang, said, [{ level: from }, { level: to }], head);
 }
 
 export function bonusText(lang: Lang, stat: StatId, percent: number): string {
