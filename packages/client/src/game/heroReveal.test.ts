@@ -137,7 +137,7 @@ describe("hors de l'arrivée, les cartes suivent toujours le moteur", () => {
       expect(Math.min(mine.length, other.length)).toBeGreaterThan(0);
       for (const reveal of mine) {
         expect(heroGainFact("fr", reveal)).toHaveLength(1);
-        expect(revealSaid("fr", reveal)).not.toMatch(/réunies sur|Toutes ses étoiles/);
+        expect(revealSaid("fr", reveal)).not.toMatch(/réunies sur|toutes ses étoiles/i);
       }
       for (const reveal of other) expect(heroGainFact("fr", reveal)).toHaveLength(2);
     }
