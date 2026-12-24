@@ -77,15 +77,20 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
     }
   });
 
-  it("les nombres écrits en lettres dans une note sont ceux du jeu (B-24)", () => {
-    expect(fr["update.threeMarches"]).toMatch(/^Trois marches/);
-    expect(BALANCE.sorties.places).toBe(3);
-    expect(fr["update.heroHumans"]).toContain("dix fois");
-    expect(HEROES.experience.timesHuman).toBe(10);
-    expect(fr["update.heroGiant"]).toContain("deux fois");
-    expect(HEROES.experience.timesLeviathan).toBe(2 * HEROES.experience.timesPve);
-    expect(fr["update.heroMeal"]).toContain("un tiers");
-    expect(HEROES.devourLevelDivisor).toBe(3);
+  it("aucun nombre en lettres dans une note, dans les deux langues (B-24)", () => {
+    for (const { id } of UPDATES) {
+      for (const text of [fr[`update.${id}`], en[`update.${id}`]]) {
+        const bare = text.replace(/tout, un tiers|all, a third|deux doigts|two fingers/g, "");
+        expect(bare, id).not.toMatch(
+          /\b(zéro|zero|un seul|deux|trois|quatre|cinq|dix|double|triple|moitié|tiers|two|three|four|five|ten|twice|half|third)\b/i,
+        );
+      }
+    }
+  });
+
+  it("l'expérience gagnée contre une espèce humaine est dite comme un maximum (ADR 0173)", () => {
+    expect(fr["update.heroHumans"]).toContain("jusqu’à {human} fois plus");
+    expect(en["update.heroHumans"]).toContain("up to {human} times more");
   });
 
   it("l'ambre et les espèces humaines ne se lisent pas avant leur palier (F-03)", () => {

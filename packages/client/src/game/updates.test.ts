@@ -1,4 +1,4 @@
-import { MAX_RELEASED_TIER, UPDATES } from "@o27/data";
+import { BALANCE, HEROES, MAX_RELEASED_TIER, UPDATES } from "@o27/data";
 import type { UpdateId } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
 import { countGesturesOn, pendingGestures } from "./gestures";
@@ -64,6 +64,24 @@ describe("la page « Nouveautés »", () => {
     for (const note of UPDATES) {
       expect(updateText("fr", note.id, true), note.id).not.toContain("{");
       expect(updateText("en", note.id, false), note.id).not.toContain("{");
+    }
+  });
+
+  it("les nombres d'une note sont ceux des réglages, dans les deux langues (B-24)", () => {
+    const { timesHuman, timesLeviathan } = HEROES.experience;
+    const share = `1/${String(HEROES.devourLevelDivisor)}`;
+    for (const [id, french, english] of [
+      [
+        "threeMarches",
+        `${String(BALANCE.sorties.places)} marches`,
+        `${String(BALANCE.sorties.places)} marches`,
+      ],
+      ["heroHumans", `${String(timesHuman)} fois`, `${String(timesHuman)} times`],
+      ["heroGiant", `${String(timesLeviathan)} fois`, `${String(timesLeviathan)} times`],
+      ["heroMeal", `${share} de son niveau`, `${share} of its level`],
+    ] as const) {
+      expect(updateText("fr", id), id).toContain(french);
+      expect(updateText("en", id), id).toContain(english);
     }
   });
 

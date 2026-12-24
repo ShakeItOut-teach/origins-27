@@ -5,7 +5,7 @@ export const enUpdates = {
   "update.oceanAbove":
     "The ocean is seen from above: each rival and each deposit is at its true place. Tap a free spot to move there.",
   "update.threeMarches":
-    "Three marches can be out at once, each to its own target. The map follows them and calls them back.",
+    "{marches} marches can be out at once, each to its own target. The map follows them and calls them back.",
   "update.quickParty":
     "A group is set in one move: all, a third, just enough, by slider or keyboard.",
   "update.humanGuard":
@@ -15,13 +15,13 @@ export const enUpdates = {
   "update.heroFights":
     "A hero earns its levels by fighting, no longer with amber. Every hero’s bonus is lower from this update on.",
   "update.heroHumans":
-    "Against a human species as strong as you, a hero gains ten times more experience.",
+    "Against a human species as strong as you, a hero gains up to {human} times more experience.",
   "update.heroGiant":
-    "The first Leviathan beaten or driven back each day gives a hero twice the experience. The next ones give none.",
+    "The first Leviathan beaten or driven back each day gives a hero {giant} times more experience. The next ones give none.",
   "update.heroStars":
     "A hero’s stars multiply its strength, and are paid for in essences and amber.",
   "update.heroMeal":
-    "A devoured hero stays yours, but goes back to level one and loses a star. The other takes a third of its level.",
+    "A devoured hero stays yours, but goes back to level one and loses a star. The other takes {meal} of its level.",
   "update.heroHome":
     "{organelle}: the home of your heroes and their chests, there from the start. Each level strengthens the hero placed on attack.",
   "update.wildPredators":

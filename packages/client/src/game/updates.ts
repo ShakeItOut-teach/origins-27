@@ -3,10 +3,10 @@
  * le jour le plus récent d'abord, chaque jour avec ses notes dans l'ordre de la liste. Une note
  * dont l'élément n'est pas encore débloqué n'existe pas pour le joueur (règle F-03).
  */
-import { UPDATES } from "@o27/data";
+import { BALANCE, HEROES, UPDATES } from "@o27/data";
 import type { UpdateId } from "@o27/data";
 import { noteGesture } from "./gestures";
-import { isScience, translate } from "./text";
+import { fillText, isScience, translate } from "./text";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 
@@ -44,12 +44,19 @@ export function updateDays(lang: Lang, tier: number): UpdateDay[] {
 
 const NOTES = new Map(UPDATES.map((note) => [note.id, note] as const));
 
+const FIGURES = {
+  marches: BALANCE.sorties.places,
+  human: HEROES.experience.timesHuman,
+  giant: HEROES.experience.timesLeviathan,
+  meal: `1/${String(HEROES.devourLevelDivisor)}`,
+};
+
 /**
  * Le texte d'une note. Celle qui présente un organite le nomme par sa clé `organelle.<id>.name`,
  * dans le mode de mots du joueur : « Réticulum » ou « Réticulum rugueux » (G-34).
  */
 export function updateText(lang: Lang, id: UpdateId, real: boolean = isScience()): string {
-  const text = translate(lang, `update.${id}`, real);
+  const text = fillText(translate(lang, `update.${id}`, real), FIGURES);
   const organelle = NOTES.get(id)?.organelle;
   if (organelle === undefined) return text;
   return text.replace("{organelle}", translate(lang, `organelle.${organelle}.name`, real));

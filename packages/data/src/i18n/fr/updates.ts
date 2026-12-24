@@ -5,7 +5,7 @@ export const frUpdates = {
   "update.oceanAbove":
     "L’océan se voit d’en haut\u00A0: chaque rival et chaque gisement est à sa vraie place. Touchez une case libre pour y déménager.",
   "update.threeMarches":
-    "Trois marches peuvent partir en même temps, chacune vers sa cible. La carte les suit et les rappelle.",
+    "{marches} marches peuvent partir en même temps, chacune vers sa cible. La carte les suit et les rappelle.",
   "update.quickParty":
     "Un groupe se règle d’un geste\u00A0: tout, un tiers, juste assez, au curseur ou au clavier.",
   "update.humanGuard":
@@ -15,13 +15,13 @@ export const frUpdates = {
   "update.heroFights":
     "Un héros gagne ses niveaux en combattant, plus avec de l’ambre. Le bonus de tous les héros baisse dès cette mise à jour.",
   "update.heroHumans":
-    "Contre une espèce humaine de votre force, un héros gagne dix fois plus d’expérience.",
+    "Contre une espèce humaine de votre force, un héros gagne jusqu’à {human} fois plus d’expérience.",
   "update.heroGiant":
-    "Le premier Léviathan vaincu ou repoussé de la journée donne deux fois plus d’expérience à un héros. Les suivants n’en donnent pas.",
+    "Le premier Léviathan vaincu ou repoussé de la journée donne {giant} fois plus d’expérience à un héros. Les suivants n’en donnent pas.",
   "update.heroStars":
     "Les étoiles d’un héros multiplient sa force, et se paient en essences et en ambre.",
   "update.heroMeal":
-    "Un héros dévoré reste à vous, mais repart du premier niveau et perd une étoile. L’autre prend un tiers de son niveau.",
+    "Un héros dévoré reste à vous, mais repart du premier niveau et perd une étoile. L’autre prend {meal} de son niveau.",
   "update.heroHome":
     "{organelle}\u00A0: la maison de vos héros et de leurs coffres, là dès le début. Chaque niveau renforce le héros placé à l’attaque.",
   "update.wildPredators":
