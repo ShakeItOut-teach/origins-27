@@ -19,7 +19,7 @@ import {
   spyReveal,
 } from "@o27/core";
 import type { Party, PlayerState, Rival } from "@o27/core";
-import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
+import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { PreyKind, TroopId } from "@o27/data";
 import type { CutTarget } from "./cutTargets";
 
@@ -238,8 +238,7 @@ export function gaugeOf(fight: Fight, party: Party, troops: Party): Gauge | null
 
 const SAMPLE = 100;
 
-export function counterOf(fight: Fight, kind: PreyKind, troop: TroopId): number | null {
-  if (STRONG_AGAINST[troop] !== kind) return null;
+export function counterOf(fight: Fight, troop: TroopId): number | null {
   const sample = fight.force(partyOf({ [troop]: SAMPLE }));
   const percent = Math.round((sample * 100) / (SAMPLE * BALANCE.troops[troop].power));
   return percent > 100 ? percent : null;

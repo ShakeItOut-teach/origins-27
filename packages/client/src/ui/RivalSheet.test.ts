@@ -129,6 +129,21 @@ describe("espionner depuis la fiche d'un rival", () => {
   });
 });
 
+describe("qui est ce rival", () => {
+  it("un allié qui est un vrai joueur porte les deux étiquettes, un allié simulé une seule", () => {
+    const state = ready();
+    const tags = (from: PlayerState, rival: Rival): boolean[] =>
+      ["rival-ally", "rival-human"].map((id) => tag(sheet(from, rival), id) !== "");
+    const friend = neighbour(state, true);
+    expect(tags(state, friend)).toEqual([true, false]);
+    const both = withHuman(state, friend, { alliance: state.alliance });
+    expect(tags(both.state, both.rival)).toEqual([true, true]);
+    const stranger = withHuman(state, neighbour(state));
+    expect(tags(stranger.state, stranger.rival)).toEqual([false, true]);
+    expect(tags(state, neighbour(state))).toEqual([false, false]);
+  });
+});
+
 describe("choisir son groupe contre un rival", () => {
   const army = partyOf(Object.fromEntries(TROOP_IDS.map((id) => [id, 5])));
 

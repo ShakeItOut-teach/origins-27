@@ -158,13 +158,26 @@ describe("le « ×2 » d'une ligne (ADR 0174)", () => {
 
   it("seulement pour les cellules fortes contre cette proie, et du double", () => {
     expect(good.length).toBeGreaterThan(0);
-    for (const id of TROOP_IDS)
-      expect(counterOf(prey, "soft", id)).toBe(good.includes(id) ? 200 : null);
+    for (const id of TROOP_IDS) expect(counterOf(prey, id)).toBe(good.includes(id) ? 200 : null);
+  });
+
+  it("une cellule de branche que le moteur double contre la branche du rival porte le ×2", () => {
+    const SEASON = 1_800_000_000_000;
+    const late = {
+      ...createPlayer(7, SEASON, SEASON + 20 * DAY_MS, { worldSeed: 27, slot: 4 }),
+      tier: 9,
+    };
+    const shell = oceanRivals(late).find(
+      (rival) => !rival.human && rivalPaths(late, rival.id, late.now).body === "shell",
+    );
+    if (shell === undefined) throw new Error("un rival de corps « shell » attendu");
+    expect(STRONG_AGAINST.volvox).toBeNull();
+    expect(counterOf(rivalFight(late, shell), "volvox")).toBe(200);
   });
 
   it("un combat qui n'accorde pas cet avantage ne l'annonce pas", () => {
     const flat = { ...prey, force: (party: Party) => party[good[0] ?? STRONG] };
-    expect(counterOf(flat, "soft", good[0] ?? STRONG)).toBeNull();
+    expect(counterOf(flat, good[0] ?? STRONG)).toBeNull();
   });
 });
 

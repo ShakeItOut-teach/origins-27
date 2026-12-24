@@ -41,7 +41,7 @@ export function PreySheet(props: Props) {
   const choosing = mine === null && blocked === null;
   const pick = useParty(state, { memory: preyTarget(target.id), ...(choosing && { fight }) });
   const why = notEnoughText(fight.guard, lang);
-  const counter = (id: TroopId): number | null => counterOf(fight, target.kind, id);
+  const counter = (id: TroopId): number | null => counterOf(fight, id);
   const countered = TROOP_IDS.some((id) => state.troops[id] > 0 && counter(id) !== null);
   const shown = [
     "proteins",

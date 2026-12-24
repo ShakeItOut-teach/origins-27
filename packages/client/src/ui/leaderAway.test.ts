@@ -50,6 +50,8 @@ describe("un héros n'est que dans une sortie à la fois (ADR 0161)", () => {
     expect(isHeroAway(out, LEADER)).toBe(true);
     const text = fillText(translate("fr", "hero.leads"), { h: heroName("fr", LEADER) });
     expect(leader(out)).toContain(text);
+    expect(translate("fr", "hero.out")).toBe("déjà en route");
+    expect(leader(out)).toContain(translate("fr", "hero.out"));
     expect(leader(out)).not.toContain(translate("fr", "hero.leading"));
     expect(leader(troopPlayer())).toContain(translate("fr", "hero.leading"));
     expect(leader(troopPlayer())).not.toContain('data-testid="leader-away"');

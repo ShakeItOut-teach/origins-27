@@ -122,7 +122,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
 
 const counterFor = (fight: Fight, rival: Rival, spying: Spying) =>
   countsDouble(rival, spying.level)
-    ? (id: TroopId): number | null => counterOf(fight, rival.kind, id)
+    ? (id: TroopId): number | null => counterOf(fight, id)
     : undefined;
 
 function RivalDock(
@@ -177,17 +177,19 @@ function RivalTitle({ state, lang, rival }: Known) {
 }
 
 function RivalTag({ state, lang, rival }: Known) {
-  if (isAlly(state, rival))
-    return (
-      <span className="badge" data-testid="rival-ally">
-        {translate(lang, "label.ally")}
-      </span>
-    );
-  if (!rival.human) return null;
   return (
-    <span className="human-tag" data-testid="rival-human">
-      {translate(lang, "label.human")}
-    </span>
+    <>
+      {isAlly(state, rival) && (
+        <span className="badge" data-testid="rival-ally">
+          {translate(lang, "label.ally")}
+        </span>
+      )}
+      {rival.human && (
+        <span className="human-tag" data-testid="rival-human">
+          {translate(lang, "label.human")}
+        </span>
+      )}
+    </>
   );
 }
 
