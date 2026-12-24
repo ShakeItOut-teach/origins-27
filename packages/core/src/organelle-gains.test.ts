@@ -154,6 +154,7 @@ describe("ce que donne un niveau d'un organite", () => {
   it("à bâtir : ce que donnera le premier niveau, et rien de ce qu'il ne change pas", () => {
     expect(steps(player({ ribosome: 0 }), "ribosome")["production:bricks"]?.[0]).toBe(0);
     expect(organelleGains(player({ nursery: 0 }), "nursery")).toEqual([]);
+    expect(organelleGains(player({ reticulum: 0 }), "reticulum")).toEqual([]);
     expect(organelleGains(player({ junctions: 0 }), "junctions")).toEqual([]);
     expect(steps(player({ plasmid: 0 }), "plasmid")).toEqual({ evolutionLevel: [0, 1] });
   });
