@@ -8,6 +8,7 @@ export interface Beats {
   readonly stroke: number;
   readonly sway: number;
   readonly drift: number;
+  readonly spin: number;
 }
 
 interface Swum {

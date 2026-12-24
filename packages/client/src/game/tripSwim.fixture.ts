@@ -20,7 +20,7 @@ const SHOW = { prey: true, world: true, predators: true };
 export const PHONE: WorldFrame = { width: 375, height: 640 };
 export const TALL: WorldFrame = { width: 412, height: 740 };
 export const DESK: WorldFrame = { width: 1024, height: 700 };
-export const BEATS: Beats = { beat: 420, stroke: 900, sway: 1600, drift: 3200 };
+export const BEATS: Beats = { beat: 420, stroke: 900, sway: 1600, drift: 3200, spin: 16_000 };
 export const TIMES = {
   startedAt: 0,
   arrivesAt: 60_000,

@@ -60,6 +60,7 @@ export const readBeats = (): Beats => ({
   stroke: tokenMs("--dur-stroke"),
   sway: tokenMs("--dur-sway"),
   drift: tokenMs("--dur-drift"),
+  spin: tokenMs("--dur-spin"),
 });
 
 export class SwimPainter {
@@ -147,7 +148,7 @@ export class SwimPainter {
   private engrave(tray: Brush, pose: Pose, slot: number, { at, isStill }: Moment): void {
     if (pose.who === "bubble") return;
     const { px } = this;
-    const { poses, lasts } = this.stampOf(pose.who);
+    const { poses, spins, lasts } = this.stampOf(pose.who);
     const beat = at / lasts + shift(pose.rank);
     const step = isStill ? 0 : Math.floor((beat - Math.floor(beat)) * POSES);
     const c = Math.cos(pose.turn);
@@ -157,6 +158,15 @@ export class SwimPainter {
     const y = (Math.floor(slot / COLUMNS) + 0.5) * px;
     tray.setTransform(c, s, -s * flip, c * flip, x, y);
     tray.drawImage(poses, step * px, 0, px, px, -px / 2, -px / 2, px, px);
+    const spun = isStill ? 0 : (flip * FULL * at) / this.beats.spin;
+    for (const { piece, x: along, y: across } of spins) {
+      const a = Math.cos(pose.turn + spun);
+      const b = Math.sin(pose.turn + spun);
+      const left = x + c * along - s * flip * across;
+      const top = y + s * along + c * flip * across;
+      tray.setTransform(a, b, -b * flip, a * flip, left, top);
+      tray.drawImage(piece, -px / 2 - along, -px / 2 - across);
+    }
   }
 
   private shade(tray: Brush, pose: Pose, slot: number): void {

@@ -2,8 +2,8 @@ import type { TroopId } from "@o27/data";
 import { engrave, GRAVING, hatchPath } from "./engrave";
 import type { Engraved, EngravedBody, Layer, Wash } from "./engrave";
 import { troopLook } from "./glyphsTroops";
-import type { GlyphPart, Loco, Motion } from "./glyphsTroops";
-import { FULL } from "./numbers";
+import type { GlyphPart, Loco, Motion, TroopLook } from "./glyphsTroops";
+import { frac, FULL } from "./numbers";
 import { spareBoard } from "./readyBoard";
 import type { Beats } from "./tripGait";
 
@@ -13,8 +13,15 @@ export interface StampInk {
   readonly washes: Readonly<Record<Wash, string>>;
 }
 
+interface Spin {
+  readonly piece: CanvasImageSource;
+  readonly x: number;
+  readonly y: number;
+}
+
 export interface Stamp {
   readonly poses: CanvasImageSource;
+  readonly spins: readonly Spin[];
   readonly shade: CanvasImageSource;
   readonly lasts: number;
   readonly core: { readonly x: number; readonly y: number };
@@ -38,6 +45,18 @@ const BEAT: Readonly<Record<Loco, keyof Beats>> = {
   bonds: "sway",
   cils: "beat",
   derive: "drift",
+};
+
+export const MOTION_BEAT: Readonly<Record<Motion, keyof Beats>> = {
+  beat: "beat",
+  whip: "stroke",
+  tail: "stroke",
+  legA: "stroke",
+  legB: "stroke",
+  ripple: "stroke",
+  sway: "sway",
+  kick: "sway",
+  spin: "spin",
 };
 
 type Brush = CanvasRenderingContext2D;
@@ -137,22 +156,23 @@ function turnOf(motion: Motion, beat: number): number {
       return 0.36 * swing;
     case "legB":
       return -0.36 * swing;
-    case "spin":
-      return FULL * beat;
     case "kick":
       return kick(beat);
     case "whip":
     case "tail":
     case "ripple":
+    case "spin":
       return 0;
   }
 }
 
 interface Piece extends GlyphPart {
   readonly own: Brush;
+  readonly often: number;
 }
 
-function posePiece(to: Brush, { own, motion, origin }: Piece, beat: number): void {
+function posePiece(to: Brush, { own, motion, origin, often }: Piece, whole: number): void {
+  const beat = frac(whole * often);
   if (motion === undefined || origin === undefined) {
     to.drawImage(own.canvas, 0, 0);
     return;
@@ -208,28 +228,50 @@ export function shadeOf(layers: readonly Layer[]): {
   };
 }
 
-export function bakeStamp(id: TroopId, px: number, ink: StampInk, beats: Beats): Stamp {
-  const { name, layers, parts, loco } = troopLook(id);
-  const engraved = engrave(name, layers);
+function lastsOf({ loco, parts }: TroopLook, beats: Beats): number {
+  const first = parts.find(({ motion }) => motion !== undefined)?.motion;
+  const isStiff = bodyWave(loco, 0) === null;
+  return beats[isStiff && first !== undefined ? MOTION_BEAT[first] : BEAT[loco]];
+}
+
+function piecesOf(look: TroopLook, px: number, ink: StampInk, beats: Beats): Piece[] {
+  const engraved = engrave(look.name, look.layers);
+  const lasts = lastsOf(look, beats);
   let at = 0;
-  const pieces = parts.map((part): Piece => {
+  return look.parts.map((part): Piece => {
     const own = onGrid(spareBoard(px, px));
     for (const layer of engraved.slice(at, at + part.count)) paintLayer(own, layer, ink);
     at += part.count;
-    return { ...part, own };
+    const turn = part.motion === undefined ? lasts : beats[MOTION_BEAT[part.motion]];
+    return { ...part, own, often: Math.max(1, Math.round(lasts / turn)) };
   });
+}
+
+function spinOf({ own, origin = [MIDDLE, MIDDLE] }: Piece): Spin {
+  const unit = own.canvas.width / BOX;
+  return {
+    piece: own.canvas,
+    x: (origin[0] - MIDDLE) * unit,
+    y: (origin[1] - MIDDLE) * unit,
+  };
+}
+
+export function bakeStamp(id: TroopId, px: number, ink: StampInk, beats: Beats): Stamp {
+  const look = troopLook(id);
+  const pieces = piecesOf(look, px, ink, beats);
+  const posed = pieces.filter(({ motion }) => motion !== "spin");
   const sheet = spareBoard(px * POSES, px);
   const [whole, bent] = [spareBoard(px, px), spareBoard(px, px)];
   for (let pose = 0; pose < POSES; pose += 1) {
     const beat = pose / POSES;
     whole.clearRect(0, 0, px, px);
-    for (const piece of pieces) posePiece(whole, piece, beat);
-    const bend = bodyWave(loco, beat);
+    for (const piece of posed) posePiece(whole, piece, beat);
+    const bend = bodyWave(look.loco, beat);
     bent.clearRect(0, 0, px, px);
     if (bend !== null) ripple(bent, whole, bend);
     sheet.drawImage(bend === null ? whole.canvas : bent.canvas, pose * px, 0);
   }
-  const { core, from, cross } = shadeOf(layers);
+  const { core, from, cross } = shadeOf(look.layers);
   const shade = onGrid(spareBoard(px, px));
   shade.strokeStyle = ink.line;
   shade.globalAlpha = GRAVING.hatchAlpha;
@@ -239,7 +281,8 @@ export function bakeStamp(id: TroopId, px: number, ink: StampInk, beats: Beats):
   return {
     poses: sheet.canvas,
     shade: shade.canvas,
-    lasts: beats[BEAT[loco]],
+    spins: pieces.filter(({ motion }) => motion === "spin").map(spinOf),
+    lasts: lastsOf(look, beats),
     core: { x: core.x * unit, y: core.y * unit },
   };
 }

@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { MOTION_BEAT } from "../game/tripStamp";
 import { TroopIcon } from "./TroopGlyph";
 
 /** Les feuilles telles qu'elles sont écrites (le client n'a pas les types de Node). */
@@ -67,6 +68,16 @@ describe("une cellule fille gravée (ADR 0107)", () => {
     expect(
       durations.every((value) => /^var\(--dur-(beat|stroke|sway|drift|spin)\)$/.test(value ?? "")),
     ).toBe(true);
+  });
+
+  it("la carte et le Centrosome donnent la même durée à chaque mouvement", () => {
+    const timed = [...css.matchAll(/([^{}]+)\{[^}]*animation-duration: var\(--dur-([a-z]+)\)/g)];
+    for (const [motion, beat] of Object.entries(MOTION_BEAT)) {
+      const said = timed.filter(([, selector = ""]) =>
+        new RegExp(`\\.is-${motion}\\b`).test(selector),
+      );
+      expect(said.map(([, , name]) => name)).toEqual([beat]);
+    }
   });
 
   it("une teinte claire par rang, le texte clair au rang 5, le chiffre sombre (choix 17A, ADR 0138)", () => {

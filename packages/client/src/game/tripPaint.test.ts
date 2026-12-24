@@ -1,3 +1,4 @@
+import { partyOf } from "@o27/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CutTrip } from "./cutTrips";
 import { troopLook } from "./glyphsTroops";
@@ -5,7 +6,7 @@ import { fakeBoards } from "./tripBoards.fixture";
 import type { Draw } from "./tripBoards.fixture";
 import { SwimPainter } from "./tripPaint";
 import type { SwimInk } from "./tripPaint";
-import { shadeOf, STAMP_PX } from "./tripStamp";
+import { bakeStamp, POSES, shadeOf, STAMP_PX } from "./tripStamp";
 import { army, BEATS, dropLay, momentAt, TALL, tripTo } from "./tripSwim.fixture";
 import { swimScene } from "./tripScene";
 
@@ -120,5 +121,47 @@ describe("la lumière vient toujours d'en haut à gauche (G-28)", () => {
       expect(from).toBeGreaterThan(42);
       expect(from).toBeLessThan(64);
     }
+  });
+});
+
+describe("chaque morceau bat à son rythme, celui du Centrosome", () => {
+  const turned = (draws: readonly Draw[]): number[] =>
+    draws
+      .filter(({ board, what }) => board !== "sea" && what === "drawImage")
+      .map(({ transform: [c = 0, s = 0] }) => Math.atan2(s, c));
+  const spun = (now: number, isStill = false): number => {
+    const party = partyOf({ volvox: 1 });
+    const [body = 0, girls = 0] = turned(
+      paint([tripTo(TARGETS[0] ?? "", { party })], now, isStill),
+    );
+    return (((girls - body) * 180) / Math.PI + 720) % 360;
+  };
+
+  it("la Sphère fait un tour en 16 s, sans à-coup", () => {
+    const [start, soon, later] = [20_000, 20_100, 21_000].map((now) => spun(now));
+    const gone = (to = 0): number =>
+      Math.min((to - (start ?? 0) + 360) % 360, 360 - ((to - (start ?? 0) + 360) % 360));
+    expect(gone(later)).toBeCloseTo(22.5);
+    expect(gone(soon)).toBeCloseTo(2.25);
+    expect(spun(20_000, true)).toBeCloseTo(spun(26_000, true));
+  });
+
+  it("le bras de la Porteuse bat deux fois quand son corps monte et descend une fois", () => {
+    const sharp = bakeStamp("carrier", PX, INK, BEATS);
+    expect(sharp.lasts).toBe(BEATS.drift);
+    const arm = boards.draws
+      .filter(({ what }) => what === "rotate")
+      .map(({ args }) => Number(args[0]));
+    expect(arm).toHaveLength(POSES);
+    for (let pose = 0; pose < POSES / 2; pose += 1) {
+      expect(arm[pose]).toBeCloseTo(arm[pose + POSES / 2] ?? NaN);
+    }
+    expect(Math.max(...arm)).toBeGreaterThan(0.1);
+  });
+
+  it("un corps qui ne se plie pas va au rythme de son morceau", () => {
+    expect(bakeStamp("ctenophore", PX, INK, BEATS).lasts).toBe(BEATS.stroke);
+    expect(bakeStamp("krill", PX, INK, BEATS).lasts).toBe(BEATS.beat);
+    expect(bakeStamp("tardigrade", PX, INK, BEATS).lasts).toBe(BEATS.stroke);
   });
 });
