@@ -6,15 +6,20 @@
 export { losesWithout } from "./battle";
 export { eventInReach } from "./events";
 export { restingMs } from "./expeditions";
-export { reachableDeposits } from "./gather";
+export { higherDeposits, reachableDeposits } from "./gather";
 export { devourRefusal, levelUpRefusal } from "./heroes";
 export { plannedLosses } from "./hunt";
-export { richWaterSpots } from "./moves";
 export { leviathanRefusal } from "./leviathan";
 export { zoneFacts } from "./ocean";
-export { findPredator, oceanPredators, predatorOffer, reachablePredators } from "./predators";
+export {
+  findPredator,
+  oceanPredators,
+  predatorInReach,
+  predatorOffer,
+  reachablePredators,
+} from "./predators";
 export type { Predator } from "./predators";
 export { attackEndsShield } from "./protection";
-export { forceAgainst, rivalFace } from "./rivals";
+export { forceAgainst, higherRivals, rivalFace } from "./rivals";
 export { marginSpan } from "./span";
 export { humanSeen, nextSpyAt } from "./spy";

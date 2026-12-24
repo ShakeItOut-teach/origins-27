@@ -1,6 +1,6 @@
 const { open, sleep } = require("../video/navigateur.cjs");
 const { FROZEN, SIZES, byId, closeSheet, drag, key, keyboard } = require("./gestes.cjs");
-const { openMap, shoot, textOf, touch } = require("./gestes.cjs");
+const { openMap, openTool, shoot, textOf, touch } = require("./gestes.cjs");
 const { openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
@@ -186,6 +186,11 @@ async function openAlly(page) {
   return touch(page, byId("feed-defend"));
 }
 
+async function openFromTable(page) {
+  await openTool(page, "map-to-table");
+  return touch(page, `${byId("cut-row-rival")}:not([data-side="ally"])`);
+}
+
 async function openRivalPage(page) {
   await touch(page, byId("tab-stories"));
   await touch(page, byId("rubric-rivals"));
@@ -299,6 +304,19 @@ const SCENES = [
     kind: "predator",
     troops: HUGE,
     act: (page) => touch(page, byId("party-third")),
+  },
+  {
+    name: "goutte",
+    seen: all(chosen("forecast-just"), `document.querySelector(".map-spot") !== null`),
+    kind: "prey",
+    tier: 5,
+    troops: SMALL,
+    change: "state.zone = 0;",
+    shots: PHOTOS,
+    act: async (page) => {
+      for (const button of ["party-all", "party-third", "forecast-just"])
+        await touch(page, byId(button));
+    },
   },
   {
     name: "derniere-fois",
@@ -426,7 +444,7 @@ const SCENES = [
   },
   {
     name: "rival-espionne-bas",
-    kind: "rival",
+    open: openFromTable,
     troops: { hunter: 600, swift: 80 },
     change: `${onDay(9)} ${receptors(4)}`,
     shots: PHOTOS,
@@ -453,7 +471,11 @@ const SCENES = [
     change: `${LATER} ${receptors(11)}`,
     shots: PHOTOS,
     act: (page) => touch(page, byId("rival-spy")),
-    seen: all(reported(11), shown("rival-troops"), `(${textOf("send-scroll")}).includes("×2")`),
+    seen: all(
+      reported(11),
+      shown("rival-seen-troops"),
+      `(${textOf("send-scroll")}).includes("×2")`,
+    ),
   },
   {
     name: "humain-inconnu",
@@ -511,7 +533,12 @@ const SCENES = [
     change: `${LATER} ${receptors(11)}`,
     shots: PHOTOS,
     open: openHuman({ spied: true }),
-    seen: all(shown("rival-human"), reported(11), shown("rival-shield"), shown("rival-loot")),
+    seen: all(
+      shown("rival-human"),
+      reported(11),
+      shown("rival-seen-shield"),
+      shown("rival-seen-loot"),
+    ),
   },
   {
     name: "allie-humain",
@@ -644,15 +671,13 @@ async function start(browser, size, scene) {
   const page = await browser.page({ ...size, scale: 2, mobile: size.width < 768 });
   await openTrial(page, {
     base: BASE,
-    tier: TIER,
+    tier: scene.tier ?? TIER,
     change: stateOf(scene),
     local: {
       "o27.onglets.v2": JSON.stringify([
         ...["cell", "evolve", "map", "stories", "season", "alliance"],
       ]),
-      "o27.coupe.v1": JSON.stringify({
-        ...{ zone: 2, world: true, view: "cut", held: true, picked: true },
-      }),
+      "o27.carte.v1": JSON.stringify({ zone: 2, world: scene.tier === undefined }),
       ...(scene.lang === undefined ? {} : { "o27.langue": scene.lang }),
       ...scene.local,
     },
@@ -679,7 +704,7 @@ async function show(page, size, scene) {
 }
 
 const go = `document.querySelector(".send-go").textContent`;
-const pressed = `document.querySelector('[aria-pressed="true"]')?.dataset.testid ?? null`;
+const pressed = `document.querySelector('.send-sheet [aria-pressed="true"]')?.dataset.testid ?? null`;
 async function using(browser, size) {
   const page = await start(browser, size, { troops: SMALL });
   const found = await tierProblems(page, TIER);
@@ -730,7 +755,7 @@ async function using(browser, size) {
   await page.press(key("Escape", 27));
   await sleep(500);
   await expect("Échap ferme", `document.querySelector(".send-sheet") === null`, true);
-  await touch(page, target("rival"));
+  await openFromTable(page);
   await expect("contre un rival, une autre mémoire", pressed, "party-all");
   await closeSheet(page);
   await page.close();
@@ -811,7 +836,7 @@ async function answered(browser, size) {
   await page.tap(byId("rival-spy"));
   await look("la sonde partie", all(stuck, because("sa réponse arrive")));
   await page.evaluate("essaiRapport()");
-  await look("le rapport arrivé", all(shown("rival-total"), hidden("forecast-short")));
+  await look("le rapport arrivé", all(shown("rival-seen-total"), hidden("forecast-short")));
   await shoot(page, OUT, size, "humain-rapport-arrive");
   await page.close();
   return found;

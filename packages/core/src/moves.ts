@@ -11,12 +11,9 @@ import {
   cellIn,
   migrateOffer,
   playerCell,
-  richWaters,
-  richWeek,
   seenOrganisms,
   zoneAt,
 } from "./ocean";
-import type { RichWater } from "./ocean";
 import { attackImminent } from "./protection";
 import { SORTIE_ORDERS } from "./sorties";
 import { MICRO } from "./types";
@@ -67,37 +64,6 @@ export function cellFree(state: PlayerState, cell: OceanCell, at: number): boole
     if ((organism.x - cell.x) ** 2 + (organism.y - cell.y) ** 2 < near) return false;
   }
   return true;
-}
-
-/** La case libre d'une eau riche la plus proche de la cellule ; `null` si le disque est plein. */
-function nearestFreeIn(state: PlayerState, water: RichWater, at: number): OceanCell | null {
-  const home = playerCell(state);
-  const cells: OceanCell[] = [];
-  for (let dx = -water.radius; dx <= water.radius; dx += 1) {
-    for (let dy = -water.radius; dy <= water.radius; dy += 1) {
-      if (dx * dx + dy * dy <= water.radius * water.radius) {
-        cells.push({ x: water.x + dx, y: water.y + dy });
-      }
-    }
-  }
-  cells.sort((a, b) => cellDistance(home, a) - cellDistance(home, b) || a.x - b.x || a.y - b.y);
-  return cells.find((cell) => cellFree(state, cell, at)) ?? null;
-}
-
-/**
- * Où déménager vers les eaux riches de sa zone, cette semaine : pour chaque eau qui ne tient pas
- * déjà la cellule, sa case libre la plus proche ; la plus proche d'abord.
- */
-export function richWaterSpots(state: PlayerState, at = state.now): OceanCell[] {
-  const home = playerCell(state);
-  const spots: OceanCell[] = [];
-  if (state.zone >= ZONE_COUNT) return spots;
-  for (const water of richWaters(state.worldSeed, state.zone, richWeek(state.seasonStart, at))) {
-    if ((water.x - home.x) ** 2 + (water.y - home.y) ** 2 <= water.radius ** 2) continue;
-    const spot = nearestFreeIn(state, water, at);
-    if (spot !== null) spots.push(spot);
-  }
-  return spots.sort((a, b) => cellDistance(home, a) - cellDistance(home, b));
 }
 
 export interface MoveOffer {

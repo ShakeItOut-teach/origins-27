@@ -6,7 +6,6 @@ import { signed } from "./facts";
 import type { CutTrip } from "./cutTrips";
 import { washColor } from "./pigment";
 
-/** Les mots de la coupe (ADR 0143) : une icône et un chiffre à l'écran, la phrase à voix haute. */
 const trip = (phase: CutTrip["phase"], leftMs: number): CutTrip => ({
   kind: "hunt",
   target: "p:1",
@@ -60,7 +59,7 @@ describe("les lignes d'une fiche, assemblées par les textes", () => {
   });
 });
 
-describe("votre cellule sur la coupe", () => {
+describe("votre cellule sur la carte", () => {
   const SEASON = 1_800_000_000_000;
   const base = createPlayer(7, SEASON, SEASON + 5 * DAY_MS, { worldSeed: 27, slot: 4 });
 

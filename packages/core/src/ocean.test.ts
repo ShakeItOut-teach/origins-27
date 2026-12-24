@@ -17,6 +17,7 @@ import {
   deserializeState,
   findDeposit,
   gatherOffer,
+  higherRivals,
   migrateArrival,
   migrateBlocked,
   migrateOffer,
@@ -387,6 +388,20 @@ describe("les rivaux de l'océan", () => {
     const higher = oceanRivals({ ...state, zone: 1 });
     expect(higher.some((rival) => rival.zone === 1)).toBe(true);
     expect(higher.every((rival) => rival.zone <= 1)).toBe(true);
+  });
+
+  it("plus haut, on ne se voit jamais soi-même", () => {
+    const state = atTier6(zoneOpenDay(1) + 6);
+    const own = `o:${String(state.slot)}`;
+    expect(organismZone(rankOf(state.worldSeed, state.slot), zoneOpenDay(1) + 6)).toBeGreaterThan(
+      0,
+    );
+    const higher = higherRivals(state);
+    expect(higher.length).toBeGreaterThan(0);
+    expect(higher.every((rival) => rival.zone > state.zone)).toBe(true);
+    expect(higher.map(({ id }) => id)).not.toContain(own);
+    const reached = new Set(oceanRivals(state).map(({ id }) => id));
+    expect(higher.some(({ id }) => reached.has(id))).toBe(false);
   });
 
   it("plus loin, c'est plus long ; plus haut, c'est plus riche et mieux gardé", () => {

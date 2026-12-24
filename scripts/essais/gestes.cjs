@@ -35,13 +35,7 @@ const ARMY = `${SLOW}
 
 const LOCAL = {
   "o27.onglets.v2": JSON.stringify(["cell", "evolve", "map", "stories", "season", "alliance"]),
-  "o27.coupe.v1": JSON.stringify({
-    zone: 0,
-    world: true,
-    view: "cut",
-    held: true,
-    picked: true,
-  }),
+  "o27.carte.v1": JSON.stringify({ zone: 0, world: true }),
 };
 
 const byId = (id) => `[data-testid="${id}"]`;
@@ -123,7 +117,7 @@ const closeSheet = (page) => touch(page, byId("glyph-close"));
 
 const layout = `(() => {
   const box = (element) => element.getBoundingClientRect();
-  const small = [...document.querySelectorAll(".sheet button, .cut-corner button")]
+  const small = [...document.querySelectorAll(".sheet button, .map-tools button, .map-dock button, .map-zoom button")]
     .filter((button) => box(button).height < 43.5 || box(button).width < 43.5)
     .map((button) => button.dataset.testid ?? button.className);
   return {
@@ -143,6 +137,22 @@ async function openMap(page) {
   await sleep(900);
 }
 
+async function writeCoords(page, text) {
+  await page.evaluate(`(() => {
+    const input = document.querySelector('${byId("coords-go-input")}');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, "${text}");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  })()`);
+  await sleep(200);
+}
+
+async function openTool(page, id) {
+  if (!(await page.evaluate(`document.querySelector('${byId(id)}') !== null`))) {
+    await touch(page, byId("cut-legend-open"));
+  }
+  return touch(page, byId(id));
+}
+
 module.exports = {
   FROZEN,
   SIZES,
@@ -150,6 +160,7 @@ module.exports = {
   TIER,
   openArmy,
   openMap,
+  openTool,
   byId,
   closeSheet,
   count,
@@ -162,4 +173,5 @@ module.exports = {
   shooter,
   textOf,
   touch,
+  writeCoords,
 };

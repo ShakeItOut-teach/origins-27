@@ -13,7 +13,7 @@ import type { Order } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CUT_LIMITS, cutTargets } from "../game/cutTargets";
+import { cutTargets } from "../game/cutTargets";
 import { signed } from "../game/facts";
 import { allied, neighbour } from "../game/neighbours.fixture";
 import { justEnough } from "../game/targetForecast";
@@ -51,7 +51,7 @@ const base: PlayerState = {
 
 function anyPrey(): Prey {
   const layers = { prey: true, world: false, predators: false };
-  const found = cutTargets(base, layers, CUT_LIMITS).find((target) => target.kind === "prey");
+  const found = cutTargets(base, layers).find((target) => target.kind === "prey");
   if (found?.kind !== "prey") throw new Error("une proie attendue");
   return found.prey;
 }

@@ -173,8 +173,8 @@ export const frCell = {
   "resource.sheet.where": "Où en trouver",
   "resource.sheet.level": "{o} · niveau {n}",
   "resource.way.tap": "Touchez votre cellule : chaque toucher en donne un peu.",
-  "resource.way.deposit": "Dans la goutte : envoyez vos cellules récolter les gisements.",
-  "resource.way.hunt": "Dans la goutte : chassez les proies.",
+  "resource.way.deposit": "Sur la carte : envoyez vos cellules récolter les gisements.",
+  "resource.way.hunt": "Sur la carte : chassez les proies.",
   "resource.way.raid": "Chez les rivaux : un pillage réussi en rapporte.",
   "resource.way.chest": "Les coffres que vous gagnez en contiennent.",
 } as const;

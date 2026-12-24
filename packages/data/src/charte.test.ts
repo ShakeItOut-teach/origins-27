@@ -293,10 +293,10 @@ const BANNED_FR =
   /(?<!\p{L})(expéditions?|sorties?|améliorations?|constructions?|bâtiments?|soldats?|troupes?|armées?|unités?|raids?|matériaux|caisses?|loot|farm(?:er)?|upgrades?|level|e-mail|mail|joueurs?|voisins?|paliers?)(?!\p{L})/iu;
 const BANNED_EN =
   /(?<!\p{L})(expeditions?|outings?|troops?|soldiers?|army|armies|units?|buildings|raids?|materials|loot|crates?|players?|neighbou?rs?|e-mail)(?!\p{L})/iu;
-const isChecked = (key: string): boolean => /^(quest|tuto|know|cut|ranking)\./.test(key);
+const isChecked = (key: string): boolean => /^(quest|tuto|know|cut|map|ranking)\./.test(key);
 
-describe("G-34 : les mots du jeu dans les tâches, la coupe de l'océan et les classements", () => {
-  it("les tâches, leurs « À savoir », la coupe de l'océan et les classements n'emploient aucun mot banni, en français et en anglais", () => {
+describe("G-34 : les mots du jeu dans les tâches, la carte et les classements", () => {
+  it("les tâches, leurs « À savoir », la carte et les classements n'emploient aucun mot banni, en français et en anglais", () => {
     const found: string[] = [];
     for (const [set, texts] of ALL) {
       const banned = set.startsWith("fr") ? BANNED_FR : BANNED_EN;
@@ -314,5 +314,15 @@ describe("G-34 : les mots du jeu dans les tâches, la coupe de l'océan et les c
     expect(BANNED_EN.test("Bring back 4 expeditions")).toBe(true);
     expect(BANNED_FR.test("Ramenez 4 récoltes. Chantiers à terminer : 2.")).toBe(false);
     expect(BANNED_EN.test("Bring back 4 harvests. Worksites to finish: 2.")).toBe(false);
+  });
+
+  it("aucune quête, aucun but de tuto ne parle de la goutte", () => {
+    const found = ALL.flatMap(([set, texts]) =>
+      Object.entries(texts)
+        .filter(([key]) => /^(quest|tuto)\./.test(key))
+        .filter(([, text]) => text !== undefined && /\b(goutte|drop)\b/i.test(text))
+        .map(([key]) => `${set}:${key}`),
+    );
+    expect(found).toEqual([]);
   });
 });

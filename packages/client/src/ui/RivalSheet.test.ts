@@ -261,33 +261,33 @@ describe("le rapport d'espionnage de la fiche", () => {
     const human = spied(REVEAL.everything, { total: 9_000_000, shieldUntil: state.now + 2 * HOUR });
     for (const html of [simulated, human]) {
       const report = /data-testid="rival-report"[^]*?<\/div>/.exec(html)?.[0] ?? "";
-      expect(tag(report, "rival-level")).not.toBe("");
+      expect(tag(report, "rival-seen-level")).not.toBe("");
       for (const word of ["Ressources", "ressources", "À prendre", "Rapport", "Cellules", "force"])
         expect(written(report)).not.toContain(word);
-      expect(spoken(html, "rival-total")).toContain("ressources");
+      expect(spoken(html, "rival-seen-total")).toContain("ressources");
       for (const id of RESOURCE_IDS)
-        expect(spoken(html, "rival-loot")).toContain(translate("fr", `resource.${id}`));
+        expect(spoken(html, "rival-seen-loot")).toContain(translate("fr", `resource.${id}`));
       expect(report).toContain('data-icon="loot"');
     }
-    expect(spoken(simulated, "rival-troops")).toContain("force d’attaque");
-    expect(spoken(human, "rival-troops")).toContain(translate("fr", "troop.hunter.name"));
-    expect(spoken(human, "rival-shield")).toContain("2 h");
+    expect(spoken(simulated, "rival-seen-troops")).toContain("force d’attaque");
+    expect(spoken(human, "rival-seen-troops")).toContain(translate("fr", "troop.hunter.name"));
+    expect(spoken(human, "rival-seen-shield")).toContain("2 h");
   });
 
   it("le rapport d'un joueur au niveau 9 compte des cellules, pas une force", () => {
     const html = spied(9, { troops: null, troopsLow: 85, troopsHigh: 115 });
-    expect(spoken(html, "rival-troops")).toBe("Cellules filles\u00A0: de 85 à 115.");
+    expect(spoken(html, "rival-seen-troops")).toBe("Cellules filles\u00A0: de 85 à 115.");
     expect(html).toContain("85–115");
     expect(html).not.toContain("force d’attaque");
   });
 
   it("ne montre que ce que le niveau révèle", () => {
     const low = sheet(seenAt(state, near, 1), near);
-    expect(tag(low, "rival-level")).not.toBe("");
-    expect(tag(low, "rival-loot")).toBe("");
-    expect(tag(low, "rival-troops")).toBe("");
+    expect(tag(low, "rival-seen-level")).not.toBe("");
+    expect(tag(low, "rival-seen-loot")).toBe("");
+    expect(tag(low, "rival-seen-troops")).toBe("");
     const rough = sheet(seenAt(state, near, REVEAL.troopsRough), near);
-    expect(spoken(rough, "rival-troops")).toContain("entre");
+    expect(spoken(rough, "rival-seen-troops")).toContain("entre");
     expect(sheet(state, near)).not.toContain('data-testid="rival-report"');
   });
 });

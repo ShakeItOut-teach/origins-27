@@ -172,8 +172,8 @@ export const enCell = {
   "resource.sheet.where": "Where to find it",
   "resource.sheet.level": "{o} · level {n}",
   "resource.way.tap": "Tap your cell: each tap gives a little.",
-  "resource.way.deposit": "In the drop: send your cells to harvest the deposits.",
-  "resource.way.hunt": "In the drop: hunt the prey.",
+  "resource.way.deposit": "On the map: send your cells to harvest the deposits.",
+  "resource.way.hunt": "On the map: hunt the prey.",
   "resource.way.raid": "At your rivals: a successful raid brings some back.",
   "resource.way.chest": "The chests you earn hold some.",
 } as const satisfies Record<keyof typeof frCell, string>;

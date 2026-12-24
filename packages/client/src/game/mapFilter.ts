@@ -1,8 +1,3 @@
-/**
- * Les calques de la carte (QV-16, comme Rise of Kingdoms ; repris sur la coupe, ADR 0143) : le
- * joueur choisit ce qui se voit. Tout est montré par défaut ; sa propre cellule reste toujours
- * visible. Le filtre ne change que ce qui est dessiné et touchable : il n'enlève rien au jeu.
- */
 import type { CutTarget } from "./cutTargets";
 
 /** Ce qu'on peut cacher : mes marches (les trajets de mes groupes), alliés, rivaux, gisements. */

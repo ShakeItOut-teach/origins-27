@@ -47,6 +47,9 @@ export function placeLine(lang: Lang, spot: Spot, zone: number): string {
   });
 }
 
+export const placeWords = (lang: Lang, spot: Spot, zone: number): readonly string[] =>
+  placeLine(lang, spot, zone).split(translate(lang, "cut.listSep"));
+
 /** Au plus : deux nombres de quatre chiffres, leurs lettres et de quoi les séparer. */
 export const MAX_LENGTH = 40;
 const PART = /(-?\d{1,4})\s*([a-z]?)/g;

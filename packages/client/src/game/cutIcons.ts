@@ -1,8 +1,3 @@
-/**
- * Ce que dit le « ? » de la carte (ADR 0143, règle du propriétaire du 20/12/2026 : « des icônes
- * à la place des mots. Un petit point d'interrogation pour que les gens comprennent ce que sont
- * tous ces icônes ») : chaque icône de la coupe, de la fiche et du tableau, et son nom.
- */
 import type { TextKey, UiElementId } from "@o27/data";
 import type { CutSide } from "./cutTargets";
 import type { MapLayer } from "./mapFilter";
@@ -35,13 +30,10 @@ export type CutIcon =
   | "cycle"
   | "map"
   | "table"
-  | "relocate"
   | "goto"
   | "layers"
   | "rise"
-  | "day"
   | "rich"
-  | "lock"
   | "zoomIn"
   | "zoomOut";
 
@@ -51,16 +43,6 @@ export interface CutIconName {
   /** Ce qui doit être débloqué pour que l'icône existe à l'écran (F-03) ; rien : dès la goutte. */
   readonly needs?: UiElementId;
 }
-
-/** Les entrées du menu de la carte (`cutMenu.ts`). */
-export type CutMenuEntry = "table" | "cut" | "move";
-
-/** L'icône de chaque entrée du menu de la carte : la seule table, reprise par cutMenu. */
-export const MENU_ICONS = {
-  table: "table",
-  cut: "map",
-  move: "relocate",
-} as const satisfies Readonly<Record<CutMenuEntry, CutIcon>>;
 
 /** Un camp nommé par le « ? » : sa seule forme, qui double sa couleur (G-57), et son nom. */
 export interface SideName {
@@ -95,8 +77,8 @@ export const ICON_NAMES: readonly CutIconName[] = [
   { icon: "clash", name: "cut.icon.clash", needs: "hunt" },
   { icon: "homeward", name: "cut.icon.back" },
   { icon: "rest", name: "cut.icon.rest" },
-  { icon: "route", name: "cut.sort.trip" },
-  { icon: "harvest", name: "cut.icon.harvest" },
+  { icon: "route", name: "cut.sort.trip", needs: "hunt" },
+  { icon: "harvest", name: "cut.icon.harvest", needs: "hunt" },
   { icon: "deposit", name: "map.layer.deposits", needs: "deposits" },
   { icon: "march", name: "map.layer.marches" },
   // Le calque des rivaux, et celui des alliés, qui est aussi le verdict d'un allié au tableau.
@@ -104,17 +86,13 @@ export const ICON_NAMES: readonly CutIconName[] = [
   { icon: "ally", name: "map.layer.allies", needs: "alliances" },
   { icon: "rise", name: "cut.icon.rise", needs: "worldMap" },
   { icon: "rich", name: "cut.icon.rich", needs: "worldMap" },
-  { icon: "lock", name: "cut.icon.lock", needs: "worldMap" },
-  { icon: "day", name: "cut.icon.day", needs: "worldMap" },
-  { icon: "cell", name: "cut.toYou" },
-  { icon: "slide", name: "cut.ascentCell" },
+  { icon: "cell", name: "cut.toYou", needs: "worldMap" },
+  { icon: "slide", name: "cut.ascentCell", needs: "worldMap" },
   { icon: "cycle", name: "autoHarvest.name", needs: "autoHarvest" },
-  { icon: MENU_ICONS.table, name: "cut.toTable" },
-  { icon: MENU_ICONS.cut, name: "cut.toCut" },
-  { icon: MENU_ICONS.move, name: "cut.move", needs: "migration" },
+  { icon: "table", name: "cut.toTable", needs: "hunt" },
+  { icon: "map", name: "map.toMap", needs: "hunt" },
   { icon: "goto", name: "action.goTo", needs: "worldMap" },
   { icon: "alert", name: "cut.icon.alert", needs: "worldMap" },
-  { icon: "power", name: "cut.goal", needs: "worldMap" },
   { icon: "layers", name: "map.filter", needs: "worldMap" },
   { icon: "zoomIn", name: "action.zoomIn", needs: "worldMap" },
   { icon: "zoomOut", name: "action.zoomOut", needs: "worldMap" },
@@ -134,8 +112,12 @@ const TABLE_SHOWN: ReadonlySet<CutIcon> = new Set<CutIcon>([
   "march",
   "route",
   "defense",
-  MENU_ICONS.cut,
+  "map",
 ]);
+
+const NAMED_ACTIONS: ReadonlySet<CutIcon> = new Set<CutIcon>(["table", "goto"]);
+
+export const isAction = (icon: CutIcon): boolean => NAMED_ACTIONS.has(icon);
 
 /** Ce que nomme le « ? » du tableau : les seules icônes que le tableau montre. */
 export function tableNames(names: readonly CutIconName[]): CutIconName[] {

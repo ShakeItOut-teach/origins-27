@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { open, sleep } = require("../video/navigateur.cjs");
 const { openTrial, tierProblems } = require("./partie.cjs");
+const { openTool, writeCoords } = require("./gestes.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] ?? null;
@@ -14,7 +15,6 @@ const SIZES = [
   [1280, 800],
 ];
 
-const HOME = '[data-testid="map-home"]';
 const target = (kind) => `[data-testid="cut-target-${kind}"]`;
 const SCENES = [
   {
@@ -33,29 +33,38 @@ const SCENES = [
     ],
   },
   {
-    name: "ocean",
+    name: "autour-de-la-cellule",
     tier: 12,
     zone: 2,
     cases: [
-      { name: "gisement", trigger: target("deposit"), sheet: "deposit-sheet" },
       { name: "lieu", trigger: target("place"), sheet: "place-sheet" },
       { name: "proie", trigger: target("prey"), sheet: "prey-sheet" },
+      {
+        name: "recolte-auto-ocean",
+        trigger: '[data-testid="auto-harvest"]',
+        sheet: "auto-harvest-notice",
+        toggles: true,
+      },
+    ],
+  },
+  {
+    name: "ocean",
+    tier: 12,
+    zone: 0,
+    mark: true,
+    cases: [
+      { name: "gisement", trigger: target("deposit"), sheet: "deposit-sheet" },
       { name: "predateur", trigger: target("predator"), sheet: "prey-sheet" },
       { name: "rival", trigger: target("rival"), sheet: "rival-sheet" },
       { name: "remontee", trigger: '[data-testid="cut-rise"]', sheet: "migrate-sheet" },
-      {
-        name: "demenagement",
-        trigger: HOME,
-        entry: '[data-testid="cut-menu-move"]',
-        sheet: "move-sheet",
-      },
+      { name: "demenagement", trigger: '[data-testid="cut-mark"]', sheet: "move-sheet" },
     ],
   },
   {
     name: "tableau",
     tier: 12,
     zone: 2,
-    view: "table",
+    table: true,
     cases: [
       {
         name: "gisement-tableau",
@@ -134,16 +143,18 @@ async function start(page, scene) {
       state.heroes.arrival = Math.max(0, state.heroes.arrival - 1);`,
     local: {
       "o27.onglets.v2": JSON.stringify(["cell", "evolve", "map", "stories"]),
-      "o27.coupe.v1": JSON.stringify({
+      "o27.carte.v1": JSON.stringify({
         zone: scene.zone,
         world: scene.tier >= 6 && scene.moment !== true,
-        view: scene.view ?? "cut",
-        held: true,
-        picked: true,
       }),
     },
   });
   await toMap(page);
+  if (scene.table === true) {
+    await openTool(page, "map-to-table");
+    await sleep(600);
+  }
+  if (scene.mark === true) await markCell(page);
   return tierProblems(page, scene.tier);
 }
 
@@ -158,24 +169,25 @@ async function shoot(page, name) {
   if (OUT !== null) fs.writeFileSync(path.join(OUT, `${name}.jpg`), await page.shot(88));
 }
 
-async function openMenu(page) {
-  await page.evaluate(
-    `document.querySelector('${HOME}')?.scrollIntoView({ block: "center", inline: "center" })`,
+async function markCell(page) {
+  const home = await page.evaluate(
+    `document.querySelector('[data-testid="map-line"]')?.textContent`,
   );
-  await sleep(700);
-  await page.evaluate(`document.querySelector('${HOME}')
-    ?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))`);
+  const [, x = "0", side = "E", y = "0", up = "N"] =
+    /(\d+)\s*([EO])\D+(\d+)\s*([NS])/.exec(home ?? "") ?? [];
+  if (home === undefined || !home.includes("·"))
+    throw new Error("la ligne du bas ne dit pas sa case");
+  await page.tap('[data-testid="zoom-out"]');
   await sleep(400);
+  await openTool(page, "coords-go-open");
+  await sleep(300);
+  await writeCoords(page, `${String(Number(x) + 2)} ${side} ${String(Number(y) + 1)} ${up}`);
+  await page.tap('[data-testid="coords-go-show"]');
+  await sleep(900);
 }
 
 async function show(page, one) {
   if (one.trigger === null) return;
-  if (one.entry !== undefined) {
-    await openMenu(page);
-    await page.tap(one.entry);
-    await sleep(700);
-    return;
-  }
   const press = `(() => {
     const trigger = document.querySelector('${one.trigger}');
     trigger?.scrollIntoView({ block: "center", inline: "center" });
@@ -191,11 +203,7 @@ async function show(page, one) {
 
 function problems(one, seen, width) {
   if (seen === null) {
-    return [
-      one.entry === undefined
-        ? "la fiche ne s'est pas ouverte"
-        : `${one.entry} n'est pas dans le menu, ou n'ouvre pas la fiche`,
-    ];
+    return ["la fiche ne s'est pas ouverte"];
   }
   const found = [];
   if (seen.buttons === 0) found.push("aucun bouton dans la fiche");
@@ -233,20 +241,18 @@ async function closing(page, one) {
   return found;
 }
 
-async function menuLeft(page, name) {
+async function keysHeld(page) {
   await toMap(page);
-  await openMenu(page);
-  await shoot(page, name);
-  const menus = `document.querySelectorAll('[data-testid="cut-menu"]').length`;
-  if ((await page.evaluate(menus)) !== 1) return ["le menu de la carte ne s'est pas ouvert"];
+  await show(page, { trigger: target("rival") });
   await page.press({ key: "1", code: "Digit1", windowsVirtualKeyCode: 49, text: "1" });
   await sleep(600);
+  const after = await page.evaluate(`({
+    sheets: document.querySelectorAll('[data-testid="rival-sheet"]').length,
+    map: document.querySelector('[data-testid="map"]')?.hidden === false,
+  })`);
   const found = [];
-  if (await page.evaluate(`document.querySelector('[data-testid="map"]')?.hidden === false`))
-    found.push("la touche 1 n'a pas changé d'onglet");
-  if ((await page.evaluate(menus)) !== 0) found.push("le menu reste sur l'autre onglet");
-  await toMap(page);
-  if ((await page.evaluate(menus)) !== 0) found.push("le menu revient avec la carte");
+  if (after.sheets !== 1) found.push("la fiche du rival n'est plus là");
+  if (!after.map) found.push("la touche 1 change d'onglet derrière la fiche");
   return found;
 }
 
@@ -272,8 +278,8 @@ async function oneScene(browser, [width, height], scene) {
       );
     }
     if (scene.name === "ocean") {
-      const name = `${String(width)}x${String(height)}-menu`;
-      const failures = await menuLeft(page, name);
+      const name = `${String(width)}x${String(height)}-touche-sous-la-fiche`;
+      const failures = await keysHeld(page);
       if (failures.length > 0) failed += 1;
       console.log(
         failures.length === 0 ? `ok    ${name}` : `ÉCHEC ${name} : ${failures.join(" ; ")}`,

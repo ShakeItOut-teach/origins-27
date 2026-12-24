@@ -183,6 +183,7 @@
      rien ne clignote. « Réduire les animations » les coupe toutes. */
   --dur-press: 0.1s; /* toucher un bouton */
   --dur-appear: 0.3s; /* une fiche, une note qui apparaît */
+  --dur-glide: 0.26s;
   --dur-level: 0.9s; /* un niveau qui monte */
   --dur-hit: 0.42s; /* une attaque reçue */
   --dur-chest: 0.85s; /* un coffre qui s'ouvre */
@@ -232,9 +233,6 @@
   /* Le bord seul d’une forme : le masque qui évide son milieu (anneau signature). */
   --mask-fill: linear-gradient(#000 0 0);
 
-  /* La coupe de l'océan (ADR 0143) : la même eau sombre que la lame, une marche par zone, des
-     Abysses (presque la nuit) à la Zone éclairée, puis la terre ferme, sombre et chaude (G-29).
-     Ce qui s'y lit est posé sur une étiquette, et le bord d'une zone s'assombrit un peu. */
   --cut-water-0: #070a10;
   --cut-water-1: #0a121b;
   --cut-water-2: #0e1a24;
@@ -248,7 +246,42 @@
     rgba(238, 241, 247, 0.3) 0 2px,
     transparent 2px 6px
   );
-  --cut-shade: inset 0 0 60px rgba(0, 0, 0, 0.4);
+
+  --drop-water-0: radial-gradient(
+    ellipse 50% 50%,
+    var(--cut-water-2) 46%,
+    var(--cut-water-1) 46% 74%,
+    var(--cut-water-0) 74% 100%,
+    var(--night) 100%
+  );
+  --drop-water-1: radial-gradient(
+    ellipse 50% 50%,
+    var(--cut-water-3) 46%,
+    var(--cut-water-2) 46% 74%,
+    var(--cut-water-1) 74% 100%,
+    var(--night) 100%
+  );
+  --drop-water-2: radial-gradient(
+    ellipse 50% 50%,
+    var(--cut-water-3) 46%,
+    var(--cut-water-3) 46% 74%,
+    var(--cut-water-2) 74% 100%,
+    var(--night) 100%
+  );
+  --drop-water-3: radial-gradient(
+    ellipse 50% 50%,
+    var(--cut-water-3) 46%,
+    var(--cut-water-3) 46% 74%,
+    var(--cut-water-3) 74% 100%,
+    var(--night) 100%
+  );
+  --drop-water-4: radial-gradient(
+    ellipse 50% 50%,
+    var(--cut-water-4) 46%,
+    var(--cut-water-4) 46% 74%,
+    var(--cut-water-4) 74% 100%,
+    var(--night) 100%
+  );
 
   /* Les couches. La plus haute : ce que le joueur doit voir quoi qu'il arrive, devant tout
      le reste. */
@@ -256,18 +289,9 @@
   /* Les repères du haut de l'écran (langue, jour de la saison, compte à rebours), devant la
      page qui défile dessous. */
   --layer-top-bar: 5;
-  /* La barre des onglets : devant l'océan, qui prend tout l'écran
-     (6, ui/OceanCut.css), pour qu'on change d'onglet de partout (ADR 0062). */
   --layer-tabs: 7;
-  /* L'océan de la Carte, qui prend tout l'écran (ui/OceanCut.css) : sous les onglets. Il fait
-     son propre empilement : les couches `--layer-cut-*` ne comptent qu'à l'intérieur. */
   --layer-ocean: 6;
   --layer-menu: 8;
-  /* Dans l'océan, du fond vers le joueur : l'eau d'un événement, le chemin d'une sortie
-     (ui/CutTrips.css), les cibles, votre cellule et les cartes posées, les marques (lieu montré)
-     avec le groupe et le minuteur d'une sortie, la règle et le nom des bandes, les outils
-     (légende, profondeur, coin), puis la légende ouverte, devant le coin du bas. */
-  --layer-cut-water: 2;
   --layer-cut-trip: 3;
   --layer-cut-target: 4;
   --layer-cut-you: 5;

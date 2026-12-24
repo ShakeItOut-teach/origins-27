@@ -11,7 +11,7 @@ export function RivalReport(props: {
   return (
     <div className="send-report" data-testid="rival-report" data-level={props.level}>
       {props.facts.map((fact) => (
-        <FactView key={fact.kind} fact={fact} testId={`rival-${fact.kind}`} />
+        <FactView key={fact.kind} fact={fact} testId={`rival-seen-${fact.kind}`} />
       ))}
       {props.children}
     </div>

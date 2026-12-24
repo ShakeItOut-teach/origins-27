@@ -2,7 +2,7 @@ import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { marchCount, marches, marchesLeft, marchLegend } from "../game/marches";
 import type { March } from "../game/marches";
-import { marchesFocus } from "../game/cutMenu";
+import { marchesFocus } from "../game/marchesFocus";
 import type { CutTarget } from "../game/cutTargets";
 import { fillText, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";

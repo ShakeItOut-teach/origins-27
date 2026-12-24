@@ -33,7 +33,7 @@ function isWritten(name: string): boolean {
   ];
   const built = [...name.matchAll(/-/g)].flatMap(({ index }) => {
     const prefix = name.slice(0, index + 1);
-    return [`data-testid={\`${prefix}\${`, `testId: \`${prefix}\${`];
+    return [`data-testid={\`${prefix}\${`, `testId: \`${prefix}\${`, `testId={\`${prefix}\${`];
   });
   return [...fixed, ...built].some((written) => code.includes(written));
 }
@@ -47,7 +47,10 @@ function tagsWith(name: string, isPrefix: boolean): string[] {
     `data-testid={\`${name}`,
     `testId="${name}${close}`,
   ].concat(
-    [...name.matchAll(/-/g)].map(({ index }) => `data-testid={\`${name.slice(0, index + 1)}\${`),
+    [...name.matchAll(/-/g)].flatMap(({ index }) => {
+      const built = `{\`${name.slice(0, index + 1)}\${`;
+      return [`data-testid=${built}`, `testId=${built}`];
+    }),
   );
   return written.flatMap((text) => {
     const tags: string[] = [];
@@ -124,6 +127,8 @@ describe("les repères des tutos à l'écran", () => {
             // Un bouton gravé de la goutte ou de l'océan (ADR 0090) est un <button>, le « ? »
             // d'une légende aussi (LegendButton).
             tag.startsWith("<LensGlyphButton") ||
+            tag.startsWith("<MapSpot") ||
+            tag.startsWith("<RoundTool") ||
             tag.startsWith("<LegendButton") ||
             tag.startsWith("<SendDock"),
         );
@@ -232,19 +237,37 @@ describe("les onglets où mène un tuto (ADR 0147)", () => {
   });
 });
 
-describe("la carte ouverte en tableau : les tutos de la coupe y gardent leur anneau", () => {
-  it("une cible de la coupe est aussi visée par sa ligne du tableau", () => {
+describe("la carte ouverte en tableau : les tutos de la carte y gardent leur anneau", () => {
+  it("une cible de la carte est aussi visée par sa ligne du tableau", () => {
     for (const kind of ["place", "prey", "deposit", "predator"] as const) {
       expect(MARK_SELECTORS[kind], kind).toContain(`data-testid="cut-row-${kind}"`);
     }
   });
 
-  it("la légende et la remontée, absentes du tableau, passent par le retour à la coupe", () => {
+  it("la légende et la remontée, absentes du tableau, passent par le retour à la carte", () => {
     for (const id of ["Ocean", "Migrate"]) {
       const steps = TUTORIALS.find((one) => one.id === id)?.steps ?? [];
       const last = steps.at(-1);
       expect(last !== undefined && "touch" in last ? last.via : [], id).toContain("cutBack");
     }
     expect(MARK_SELECTORS.cutBack).toContain('data-testid="cut-table-back"');
+  });
+
+  it("une cible hors de l'écran ne porte jamais l'anneau : il mène à « ma cellule », ou au tableau", () => {
+    const via = (id: string): readonly string[] => {
+      const steps = TUTORIALS.find((one) => one.id === id)?.steps ?? [];
+      return steps.flatMap((step) => ("touch" in step ? (step.via ?? []) : []));
+    };
+    for (const kind of ["place", "prey", "deposit", "predator"] as const) {
+      expect(MARK_SELECTORS[kind], kind).toContain(":not([data-away])");
+    }
+    for (const id of ["Expedition", "Hunt"]) expect(via(id), id).toContain("mapHome");
+    for (const id of ["Deposit", "Predator"]) {
+      expect(via(id), id).toEqual(expect.arrayContaining(["mapTable", "worldOpen"]));
+    }
+    expect(via("AutoHarvest")).toContain("cutBack");
+    expect(MARK_SELECTORS.mapHome).toContain('data-testid="cut-you"');
+    expect(MARK_SELECTORS.mapTable).toContain('data-testid="map-to-table"');
+    expect(MARK_SELECTORS.worldOpen).toContain('data-testid="cut-legend-open"');
   });
 });

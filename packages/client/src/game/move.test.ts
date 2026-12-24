@@ -67,7 +67,7 @@ describe("la ligne du trajet", () => {
     const at = formatArrival(noon + 3_600_000, noon, "fr");
     expect(moveTripText(offer(12), noon, "fr")).toBe(`12 cases · 1 h 00 · arrivée à ${at}`);
     expect(moveTripText(offer(1), noon, "fr")).toMatch(/^1 case · /);
-    expect(moveTripText(offer(1), noon, "en")).toMatch(/^1 cell · .+ · arrives at /);
+    expect(moveTripText(offer(1), noon, "en")).toMatch(/^1 spot · .+ · arrives at /);
   });
 });
 

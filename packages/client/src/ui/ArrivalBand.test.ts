@@ -11,6 +11,7 @@ import { elementTier } from "../game/unlock";
 import { ArrivalBand } from "./ArrivalBand";
 import { HeroesView } from "./HeroesView";
 import { ResearchView } from "./ResearchView";
+import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 import type { Place } from "../game/tabs";
 import { TabPages } from "./TabPages";
 
@@ -154,22 +155,7 @@ describe("le bandeau d'arrivée se pose en haut de la page", () => {
   });
 });
 
-const disk = (
-  globalThis as unknown as {
-    process: {
-      getBuiltinModule: (name: "node:fs") => {
-        readFileSync: (path: URL, encoding: "utf8") => string;
-      };
-    };
-  }
-).process.getBuiltinModule("node:fs");
-const researchCss = disk.readFileSync(new URL("./ResearchView.css", import.meta.url), "utf8");
-
-/** Le corps de la règle CSS écrite pour ce sélecteur exact, ou "". */
-function ruleOf(css: string, selector: string): string {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?:^|\\}|\\*\\/)\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? "";
-}
+const researchCss = readSheet("../ui/ResearchView.css");
 
 describe("le « ? » de la légende sous le bandeau d'arrivée (F-10)", () => {
   it.each(["cell", "genes"] as const)(
