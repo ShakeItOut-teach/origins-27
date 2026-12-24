@@ -13,7 +13,24 @@ describe("le mot de la révélation (ADR 0166)", () => {
 
   it("des essences, un héros déjà à vous : chacun son mot", () => {
     expect(revealWord("fr", revealFor("epic", "cells"))).toBe("Essences");
-    expect(revealWord("fr", revealFor("epic", "double"))).toBe("Déjà à vous\u00a0: ses essences");
+    expect(revealWord("fr", revealFor("epic", "double"))).toBe("Déjà à vous");
+  });
+
+  it("le mot d'une carte tient sur une ligne à 320 px", () => {
+    for (const lang of ["fr", "en"] as const)
+      for (const reveal of [
+        revealFor("epic", "new"),
+        revealFor("epic", "formed"),
+        revealFor("epic", "double"),
+        revealFor("epic", "double", { full: true }),
+      ])
+        expect(revealWord(lang, reveal).length).toBeLessThanOrEqual(18);
+  });
+
+  it("un héros entier à cinq étoiles dit qu'il a tout, jamais seulement « déjà à vous »", () => {
+    const full = { full: true } as const;
+    expect(revealWord("fr", revealFor("epic", "double", full))).toBe("Toutes ses étoiles");
+    expect(revealWord("fr", revealFor("epic", "cells", full))).toBe("Essences");
   });
 
   it("à voix haute : le héros et sa rareté, ou le compte des essences", () => {

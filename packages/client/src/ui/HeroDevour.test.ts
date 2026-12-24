@@ -86,6 +86,16 @@ describe("dévorer : l'aperçu dit ce qui sera perdu, puis confirme (F-13)", () 
     expect(html).not.toContain("perd une étoile");
   });
 
+  it("un dévoré sans place : l'aperçu ne parle pas de sa place", () => {
+    for (const [lang, word] of [
+      ["fr", "place"],
+      ["en", "its place"],
+    ] as const) {
+      const props = { ...preview(spy(true).send, () => undefined), lang };
+      expect(renderToStaticMarkup(createElement(DevourPreview, props))).not.toContain(word);
+    }
+  });
+
   it("un double appui sur le choix ne confirme pas : l'aperçu attend d'être posé", () => {
     const { sent, send } = spy(true);
     const props = { ...preview(send, () => undefined), ready: () => false };

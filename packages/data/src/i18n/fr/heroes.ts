@@ -74,7 +74,7 @@ export const frHeroes = {
   "hero.leave": "Retirer de sa place",
   "hero.levelMax": "Niveau le plus haut",
   "hero.devour": "Dévorer un autre héros",
-  "hero.alreadyYours": "Déjà à vous\u00a0: ses essences",
+  "hero.alreadyYours": "Déjà à vous",
   "hero.experience": "Expérience\u00a0: {n} sur {max} pour le niveau {level}.",
   "hero.fights": "Monte en combattant",
   "hero.times": "×{n}",
@@ -84,7 +84,7 @@ export const frHeroes = {
   "hero.becomes": "{a}, puis {b}",
   "hero.starWhere": "Dans les coffres\u00a0; les combats laissent aussi un peu d’ambre.",
   "hero.devourWarnStar": "{name} repart du niveau {level} et perd une étoile.",
-  "hero.devourKept": "Il reste à vous, avec ses essences et sa place.",
+  "hero.devourKept": "Il reste à vous, avec ses essences.",
   "hero.toChests": "Ouvrir vos coffres",
 
   "hero.devourPick": "Qui sera dévoré\u00a0?",

@@ -73,7 +73,7 @@ export const enHeroes = {
   "hero.leave": "Remove from its place",
   "hero.levelMax": "Highest level",
   "hero.devour": "Devour another hero",
-  "hero.alreadyYours": "Already yours: its essences",
+  "hero.alreadyYours": "Already yours",
   "hero.experience": "Experience: {n} of {max} for level {level}.",
   "hero.fights": "Rises by fighting",
   "hero.times": "×{n}",
@@ -83,7 +83,7 @@ export const enHeroes = {
   "hero.becomes": "{a}, then {b}",
   "hero.starWhere": "In chests; fights also leave a little amber.",
   "hero.devourWarnStar": "{name} goes back to level {level} and loses a star.",
-  "hero.devourKept": "It stays yours, with its essences and its place.",
+  "hero.devourKept": "It stays yours, with its essences.",
   "hero.toChests": "Open your chests",
 
   "hero.devourPick": "Who will be devoured?",

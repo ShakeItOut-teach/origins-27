@@ -9,7 +9,7 @@ export function revealWord(lang: Lang, reveal: Reveal): string {
   const key = ((): TextKey => {
     if (reveal.kind === "cells") return "hero.essences";
     if (isUnlocked(reveal)) return "hero.unlocked";
-    return "hero.alreadyYours";
+    return reveal.full ? "hero.starsMax" : "hero.alreadyYours";
   })();
   return translate(lang, key);
 }
