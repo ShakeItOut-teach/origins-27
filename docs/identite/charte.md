@@ -217,12 +217,16 @@ le bouton principal, qui dit combien partent. Sur la jauge, un seul chiffre est 
 garde exacte, ou la défense qu'a lue l'espion chez un autre joueur, qui laisse le verdict incertain) ;
 une garde estimée est une plage hachurée entre deux repères.
 
-Sur la carte (ADR 0143, 0169), un groupe en route montre au plus trois silhouettes, tête
-toujours à droite, sans cerne, sans rond dessous ni ombre : seules les sorties du joueur y sont
-dessinées, et le pointillé qui part de sa cellule dit le camp (corail à l'aller, or au retour). Une
-attaque qui vient se dit par la bande de l'attaque (§ 6), pas sur la carte. Une récolte avance sous
-le signe de ce qu'elle rapporte. Le groupe ne cache jamais la cellule du joueur, ni la proie qu'il
-faut toucher pendant le combat (ADR 0107).
+**Sur la carte** (ADR 0169, 0181), un groupe en route est une petite escouade qui nage : 3, 5 ou 12
+cellules de 29 px pour 3, 45 ou 2 400 envoyées, jamais plus que le vrai nombre, trois au plus de
+loin. Elles sortent une à une, la tête vers leur route, contournent les lieux, entourent la proie et
+rentrent, un grain contre elles à la couleur de ce qu'elles rapportent (or, corail, vert). Chacune
+nage comme son modèle ; aucune ne porte son niveau (G-06). Une récolte est une seule bulle ciliée, à
+la couleur de la cellule du joueur, qui revient avec trois grains. Sans cerne ni rond dessous : seules
+les sorties du joueur y sont dessinées, et le pointillé de ce qui reste à faire dit l'étape (corail à
+l'aller, or au retour). Une attaque qui vient se dit par la bande de l'attaque (§ 6), pas sur la carte.
+Les cellules passent sous la cellule du joueur, sous les lieux et leurs noms : elles ne cachent
+jamais la proie qu'il faut toucher pendant le combat.
 
 **L'APEX en unité de combat** (ADR 0116, choix du propriétaire du 15/12/2026 : « Proposition C ») :
 au tournoi, l'APEX qui combat parmi ses cellules filles se montre par **sa gravure**, la même que
@@ -526,7 +530,7 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
 | Le rapport d'un combat                 | `packages/client/src/ui/BattleSheet.tsx`, `ui/BattleFacing.tsx`, `ui/BattleWhy.tsx`, réglés par `game/battleReport.ts` et `game/battleWhy.ts` (ADR 0168) |
 | Fiches d’envoi d’un groupe             | `packages/client/src/ui/SendSheet.tsx`, `ui/SendDock.tsx`, `ui/PartyPicker.tsx`, réglées par `game/partyChoice.ts` (ADR 0174)                            |
 | Rapports en icônes, légende du « ? »   | `packages/client/src/game/facts.ts`, `ui/FactView.tsx`, `ui/IconLegend.tsx` (ADR 0146, G-60)                                                             |
-| Cellules filles en route sur la carte  | `packages/client/src/ui/MapTrips.tsx`, réglées par `game/cutTrips.ts` (ADR 0143, 0169)                                                                   |
+| Cellules filles en route sur la carte  | `packages/client/src/ui/MapSwim.tsx` et `game/trip*.ts`, leur temps par `ui/MapTrips.tsx`, réglées par `game/cutTrips.ts` (ADR 0169, 0181)               |
 | Outils de gravure                      | `scripts/identite/`                                                                                                                                      |
 | Figures des lignées d'APEX (jeu)       | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)                                                                |
 | Gravures des organites (la lame)       | `packages/client/public/organites/` (ADR 0134 ; originaux dans `refonte-ux\gravures\`, hors du dépôt)                                                    |
@@ -656,7 +660,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   étiquette serrée au coin de sa silhouette, le chiffre à 10 px en sombre sur la couleur de son
   rang : vert tendre, bleu clair, violet clair, ocre clair, le texte clair au rang 5 (`--rank-1` à
   `--rank-5` ; choix 9A, 17A, 18A, ADR 0107). La même étiquette partout ; dans un texte, à 20 px,
-  elle se tait. Quatre exceptions. Dans le rond du panneau du Centrosome, le chiffre est à 12 px
+  elle se tait. Cinq exceptions. Sur la carte, une cellule fille en route ne porte pas son niveau
+  (propriétaire, 24/12/2026 : « On retire, ça m'a perturbé aussi », ADR 0181). Dans le rond du panneau du Centrosome, le chiffre est à 12 px
   (ADR 0163). À côté d'une cellule fille réduite (une armée où marche un APEX,
   ADR 0116), l'étiquette se pose à côté d'elle, pas au coin, pour ne pas la couvrir (accord du
   propriétaire : « Oui, à côté »). Sur la lame, pendant le chantier d'un organite, le minuteur prend
@@ -838,7 +843,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   réponse du propriétaire). La carte : la goutte puis l'océan, chaque zone une eau sombre de son
   palier (`--cut-water-*`), ce qui s'y lit sur une étiquette (`--cut-pill`) (ADR 0169). — _Gardien._
 - **G-28 — Toujours la lumière d'en haut à gauche** : reflet couleur d'os à gauche, ombre portée en
-  bas à droite, hachures du côté de l'ombre. — _Gardien._
+  bas à droite, hachures du côté de l'ombre. Une cellule fille qui se tourne vers sa route garde son
+  ombre en bas à droite de l'écran : le corps tourne, les hachures se posent après, droites
+  (ADR 0181). — _Machine (`game/tripPaint.test.ts` : la cellule fille qui tourne) ; Gardien._
 - **G-29 — La profondeur se dit par paliers.** Des Abysses à la Zone éclairée, l'eau sombre passe
   d'un palier à l'autre (`--cut-water-*`) par marches nettes, un cercle après l'autre, jamais par
   un dégradé lisse (ADR 0169) ; chaque zone change sa vie (plancton, prédateurs, sources chaudes),
@@ -983,7 +990,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-50 — Toujours une durée et une courbe des jetons** (`--dur-*`, `--ease-*`, § 8). Jamais une
   durée écrite en chiffres. — _Machine, à construire._
 - **G-51 — Ce qui bouge** : la vie (la cellule respire, les cils ondulent, le cytoplasme tourne, les
-  organites flottent sur la lame, les cellules filles nagent), les retours (un bouton, un gain, un niveau, un coffre), un seul appel à la
+  organites flottent sur la lame, les cellules filles nagent, au Centrosome comme sur la carte), les retours (un bouton, un gain, un niveau, un coffre), un seul appel à la
   fois (le cadre du tuto). **Ce qui ne bouge jamais** : un texte qu'on lit, un chiffre (sauf un
   sursaut quand il change), un bouton au repos, la barre des onglets, l'écran entier. — _Gardien._
 - **G-52 — Jamais de rebond, de clignotement, de zoom (rien ne grossit), de flash, de tremblement
@@ -996,7 +1003,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   endroit du code (`game/motion.ts`). — _Machine (`theme/charte.test.ts` : un seul endroit lit le réglage ; `game/motion.test.ts` : la planche figée n'est ni redessinée ni repeinte tant que le contenu de ce qu'elle montre et sa taille ne changent pas, même avec une scène neuve ; le réglage lu, et son changement annoncé ; le bloc universel de `theme/app.css` coupe animations et transitions)._
 - **G-54 — Toujours le budget du téléphone** : une animation ne fait bouger que `transform` et
   `opacity` ; jamais une animation sur une forme floutée ou mélangée ; au plus 12 choses qui bougent
-  à la fois hors de la planche ; une vue cachée arrête sa boucle (règle F-16). Seule exception : le halo du chapeau du coffre
+  à la fois hors de la planche ; une vue cachée arrête sa boucle (règle F-16). Sur la carte, les
+  troupes en route sont peintes sur une seule toile : douze cellules au plus par sortie, trente-six
+  pour trois sorties, gravées d'avance, sans flou (ADR 0181). Seule autre exception : le halo du chapeau du coffre
   champignon (G-30), un lavis flou qui respire avec le coffre dans sa scène d'ouverture
   (propriétaire, 21/12/2026 : « Oui validés », à la recommandation « A : le garder et écrire
   l'exception », ADR 0152, décision 11). À l'ouverture d'un coffre, les essences, leurs
