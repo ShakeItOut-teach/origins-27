@@ -46,10 +46,6 @@ function NextLegendary({ state, lang }: Pick<Props, "state" | "lang">) {
   );
 }
 
-/**
- * Ce qu'un coffre ordinaire peut donner, rareté par rareté, avec les vraies chances. Fermé, le
- * tableau n'est ni rendu ni calculé (F-16).
- */
 function Chances({ lang }: { readonly lang: Lang }) {
   const t = (key: TextKey): string => translate(lang, key);
   const [open, setOpen] = useState(false);

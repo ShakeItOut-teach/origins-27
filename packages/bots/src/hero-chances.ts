@@ -1,13 +1,3 @@
-/**
- * Les chances des coffres de héros sur une saison (ADR 0135), mesurées avec les vrais tirages du
- * moteur : pour chaque joueur simulé, ses coffres ouverts dix par dix, puis, par rareté, la part
- * des joueurs qui en ont au moins un. Refaire la mesure de l'ADR : `heroChances(400, 172)`
- * (10 coffres d'arrivée et 6 par jour pendant 27 jours). Les Légendaires et les Mythiques d'une
- * saison selon le rythme des coffres (ADR 0139) : `seasonHeroes(400, farmerSchedule(nucleusOn))`.
- * Les coffres s'ouvrent par l'ordre `openHeroChest`, comme un joueur (règle B-26). Aucun ordre ne
- * donne de coffres : ils viennent des tâches du jour et du Noyau (`taskHeroChests`,
- * `nucleusHeroChests` du moteur), d'où `earnHeroChests` pour les ranger.
- */
 import {
   applyOrder,
   createPlayer,

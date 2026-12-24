@@ -5,8 +5,6 @@
  *
  * - Un coffre d'arrivée ne donne que du Commun : un héros entier pour le premier, des cellules
  *   ensuite.
- * - Un coffre ordinaire donne un héros entier avec une petite chance (de 1 % pour le Commun à
- *   0,002 % pour le Mythique), sinon des cellules d'un héros.
  * - Le rang du coffre (ADR 0139) : ses cellules et ses accélérateurs. Un coffre d'arrivée est
  *   toujours courant ; le coffre de plus des tâches du jour tire sur une table plus généreuse
  *   (propriétaire, 19/12/2026). Il s'ouvre juste après ceux d'arrivée. Les rangs ne se tirent pas

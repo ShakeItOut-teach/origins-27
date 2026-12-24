@@ -256,8 +256,6 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
       // « légendaire assuré au 50 ème », « Tous les 50 » (propriétaire, 19/12/2026).
       expect(guaranteed).toBe(7);
       expect(season.guaranteedLegendaries + season.guaranteedMythics).toBe(guaranteed);
-      // Un Mythique sur cinq garantis : ces bornes suivent `legendaryGuaranteed.mythicPercent`,
-      // un choix de Claude encore à valider par le propriétaire (ADR 0139).
       expect(season.guaranteedMythics).toBeGreaterThan(1);
       expect(season.guaranteedMythics).toBeLessThan(2);
       expect(season.legendaries + season.mythics).toBeGreaterThanOrEqual(guaranteed);

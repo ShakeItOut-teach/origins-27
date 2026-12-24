@@ -69,8 +69,6 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
     const rest = (save: Raw): Record<string, unknown> =>
       Object.fromEntries(Object.entries(save).filter(([key]) => !changed.includes(key)));
     expect(rest(after)).toEqual(rest(before));
-    // Les héros gagnent seulement les comptes des coffres de plus, en attente (version 32) et
-    // ouverts (version 33), à zéro.
     const heroes = JSON.parse(withExperience(JSON.stringify(before.heroes))) as object;
     expect(after.heroes).toEqual({ ...heroes, bonus: 0, bonusOpened: 0 });
     // Les évolutions gagnent seulement les trois recherches des héros, à zéro (version 32).
