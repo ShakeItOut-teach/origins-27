@@ -50,8 +50,9 @@ Lecture de Claude : rien ne s'ajoute sur la fiche ; ces informations se lisent d
 ## Choix de Claude
 
 - **La valeur entière du joueur, pas la part de l'organite** : la production, la réserve, la défense
-  et les trajets comptent aussi ses gènes, ses évolutions et son Noyau. Ce sont les chiffres qu'il lit
-  ailleurs dans le jeu, et l'écart entre les deux est ce que le niveau lui apporte vraiment.
+  et les trajets comptent aussi ses gènes, ses évolutions et son Noyau. L'écart entre les deux valeurs
+  est ce que le niveau lui apporte vraiment. La production se lit avant l'entretien des cellules
+  filles ; la fiche de la ressource, elle, montre le débit net.
 - **Un effet au plancher ou au plafond montre sa valeur seule** : à −75 % de trajets, un niveau de
   Cils n'annonce rien ; un héros déjà au plafond de l'armée non plus.
 - **Tous les gènes pris, plus de prix des gènes** au « ? » du Plasmide : il n'y en a plus à acheter.

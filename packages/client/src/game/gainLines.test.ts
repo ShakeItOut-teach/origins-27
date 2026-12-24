@@ -56,7 +56,7 @@ describe("ce que donne un organite, derrière son « ? »", () => {
     ]);
   });
 
-  it("la production se lit par minute, comme dans l'en-tête", () => {
+  it("la production se lit par minute, avant l'entretien des cellules filles", () => {
     const state = player(9, { mitochondrion: 5 });
     const perMinute = Math.round((productionRate(state, "sugar") * 60_000) / MICRO);
     expect(shown(state, "mitochondrion")[0]).toMatch(
@@ -91,6 +91,20 @@ describe("ce que donne un organite, derrière son « ? »", () => {
     };
     expect(shown(state, "cilia")).toEqual(["Durée des trajets dans l’océan −74,5 % > −75,5 %"]);
     expect(shown(state, "cilia", "en")).toEqual(["Travel time in the ocean −74.5% > −75.5%"]);
+  });
+
+  it("une réserve qui grandit de peu montre deux valeurs, même passé 100 000", () => {
+    const early = createPlayer(7, SEASON, SEASON + 9 * DAY_MS, { worldSeed: 27, slot: 4 });
+    const organelles = { ...early.organelles, nucleus: 8, mitochondrion: 8, vacuole: 2 };
+    const line = gainLines({ ...early, tier: 9, organelles }, "vacuole", "fr")[0];
+    expect(line?.id).toBe("storage-sugar");
+    expect(line === undefined ? "" : read(line)).toMatch(/^1\d\d \d{3} > 1\d\d \d{3}$/);
+  });
+
+  it("à bâtir, la production part de zéro, sans signe", () => {
+    const line = gainLines(player(9, { ribosome: 0 }), "ribosome", "fr")[0];
+    expect(line === undefined ? "" : read(line)).toMatch(/^0 > \+\d+\/min$/);
+    expect(line?.value.label).not.toContain("0,0");
   });
 
   it("à voix haute, les deux valeurs, sans flèche muette", () => {

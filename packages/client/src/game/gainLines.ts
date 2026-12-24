@@ -5,7 +5,14 @@ import { line, percent } from "./facts";
 import type { Fact, FactLine } from "./facts";
 import { signedPercent } from "./researchTree";
 import { changeFact } from "./statFacts";
-import { fillText, formatCount, formatPerMinute, formatShort, translate } from "./text";
+import {
+  fillText,
+  formatAmount,
+  formatCount,
+  formatPerMinute,
+  formatShort,
+  translate,
+} from "./text";
 import type { Lang } from "./text";
 import { isResourceShown, isVisible } from "./unlock";
 
@@ -53,9 +60,16 @@ const LOOKS: Readonly<Record<Plain | "travelTime", Look>> = {
 const MINUTE_MS = 60_000;
 
 function perMinute(lang: Lang, rate: number): string {
+  if (rate === 0) return formatCount(0, lang);
   return fillText(translate(lang, "counter.rateShort.gain"), {
     n: formatPerMinute(rate * MINUTE_MS, lang),
   });
+}
+
+function stored(lang: Lang, now: number, next: number): Fact {
+  const [a, b] = [formatShort(now, lang), formatShort(next, lang)];
+  if (now === next || a !== b) return changeFact(lang, a, b);
+  return changeFact(lang, formatAmount(now, lang), formatAmount(next, lang));
 }
 
 function levels(lang: Lang, now: number, next: number): Fact {
@@ -88,8 +102,9 @@ function lineOf(gain: OrganelleGain, tier: number, lang: Lang): GainLine | null 
     const text = made
       ? translate(lang, resource === "bricks" ? "stat.bricksProduction" : "stat.sugarProduction")
       : fillText(translate(lang, "gain.storage"), { r: translate(lang, `resource.${resource}`) });
-    const write = made ? perMinute : (_: Lang, value: number): string => formatShort(value, lang);
-    const value = changeFact(lang, write(lang, now), write(lang, next));
+    const value = made
+      ? changeFact(lang, perMinute(lang, now), perMinute(lang, next))
+      : stored(lang, now, next);
     return { id: `${id}-${resource}`, icon: resource, text, value, grows };
   }
   const id = gain.id === "stat" ? "travelTime" : gain.id;
