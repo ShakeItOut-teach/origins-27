@@ -76,6 +76,9 @@ Dessiné sur la planche :
 - **La liste défile, « Continuer » reste.** Le bouton et les totaux sont collés au bas de ce qui défile : le
   focus y est, donc les flèches du clavier font défiler la liste sans arrêt de plus. Un ordre ouvre dix coffres
   au plus (`HEROES.openAtOnce`) : dix lignes au plus.
+- Les lignes partagent les colonnes de la liste (`subgrid`) : barres et nombres s'alignent. La première
+  valeur de `grid-template-columns` d'une ligne, juste avant, est le repli d'un navigateur sans `subgrid` : à
+  garder.
 - Le médaillon mesure 48 px, sa gravure 40 px (G-05).
 - **Le garanti du 25ᵉ coffre reste muet** (ADR 0175) : le bilan ne dit ni quel coffre a donné un héros, ni
   qu'un coffre était garanti. Un essai compare le bilan avec et sans garanti : ils sont identiques.

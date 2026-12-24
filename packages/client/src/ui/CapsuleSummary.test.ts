@@ -7,7 +7,7 @@ import type { Reveal } from "../game/heroReveal";
 import { heroMedalImage, rarityName } from "../game/heroView";
 import { declared } from "../game/sheetRules";
 import type { Lang } from "../game/text";
-import { readSheet } from "../game/tokenSheet.fixture";
+import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 import { CapsuleOpening } from "./CapsuleOpening";
 import { CapsuleSummary } from "./CapsuleSummary";
 import { revealFor } from "./reveals.fixture";
@@ -127,6 +127,18 @@ describe("une ligne par héros, avec ses propres essences (ADR 0185)", () => {
     expect(html.match(/Débloqué/g)).toHaveLength(1);
   });
 
+  it.each([
+    ["à cinq étoiles", { known: true, full: true, gathered: 9 }],
+    ["au joueur avant le palier 4", { known: true, gauged: false, gathered: 9 }],
+  ])("un héros sans barre va en bas, même s'il a réuni beaucoup d'essences : %s", (_, extra) => {
+    const html = summary([
+      revealFor("common", "cells", extra),
+      revealFor("mythic", "cells", { gathered: 1 }),
+    ]);
+    const order = [...html.matchAll(/medaillon\/([\w-]+)\.webp/g)].map(([, hero]) => hero);
+    expect(order).toEqual(["heros-megalodon", "heros-ammonite"]);
+  });
+
   it("un héros à cinq étoiles le dit, sans barre ; avant que les héros grandissent, ni l'un ni l'autre", () => {
     const full = itemOf(summary([revealFor("rare", "cells", { known: true, full: true })]), RARE);
     expect(full).toContain("Toutes ses étoiles");
@@ -191,7 +203,12 @@ describe("la liste défile, « Continuer » reste (F-10, F-11)", () => {
 
   it("les barres et les nombres de toutes les lignes s'alignent", () => {
     const list = readSheet("../ui/CapsuleSummary.css");
-    expect(list).toContain("grid-template-columns: subgrid;");
+    const columns = "grid-template-columns: auto minmax(0, 1fr) auto;";
+    expect(ruleOf(list, ".capsule-summary-list")).toContain(columns);
+    const line = ruleOf(list, ".capsule-summary-list li").replace(/\s+/g, " ");
+    expect(line).toContain("grid-column: 1 / -1;");
+    expect(line).toContain(`${columns} grid-template-columns: subgrid;`);
+    expect(line).toContain("column-gap: var(--space-3);");
   });
 
   it("le bouton est dans ce qui défile : les flèches du clavier font défiler la liste", () => {

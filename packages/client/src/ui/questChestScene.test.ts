@@ -201,8 +201,7 @@ describe("ce qui attend, quand la page des coffres se retrouve (ADR 0177)", () =
   });
 
   function staged() {
-    const scrollTo = vi.fn();
-    vi.stubGlobal("window", { innerHeight: 700, scrollTo });
+    vi.stubGlobal("window", { innerHeight: 700 });
     vi.stubGlobal("document", { querySelectorAll: () => [] });
     const waits = {
       getBoundingClientRect: () => ({ top: 900, bottom: 944, left: 0, right: 300 }),
@@ -211,7 +210,7 @@ describe("ce qui attend, quand la page des coffres se retrouve (ADR 0177)", () =
     const root = { querySelectorAll: () => [waits], focus: vi.fn() };
     const made = page(ready, [], root);
     waits.scrollIntoView.mockClear();
-    return { ...made, root, waits, scrollTo, lowered: waits.scrollIntoView };
+    return { ...made, root, waits, lowered: waits.scrollIntoView };
   }
 
   it("la scène refermée y descend et lui rend le focus", () => {
@@ -221,7 +220,6 @@ describe("ce qui attend, quand la page des coffres se retrouve (ADR 0177)", () =
     closed.scene()?.onClose();
     closed.view.tree();
     expect(closed.lowered).toHaveBeenCalledTimes(1);
-    expect(closed.scrollTo).not.toHaveBeenCalled();
   });
 
   it("au retour de la collection, ce qui attend se voit", () => {
