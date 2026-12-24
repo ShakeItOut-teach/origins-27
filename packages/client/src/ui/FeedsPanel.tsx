@@ -207,19 +207,62 @@ interface Props {
   readonly onOpenBattle: (opened: ReturnType<typeof feedReport>) => void;
 }
 
-/** Les deux fils du banc, et les renforts à envoyer à un allié attaqué. */
 export function FeedsPanel({ state, lang, feeds, onRefresh, onOrder, onOpenBattle }: Props) {
-  const t = (key: TextKey): string => translate(lang, key);
   const [defending, setDefending] = useState<FeedAttack | null>(null);
-  const n = (value: number): string => formatCount(value, lang);
 
   if (feeds === undefined) {
-    return <p className="account-note">{t("feed.loading")}</p>;
+    return <p className="account-note">{translate(lang, "feed.loading")}</p>;
   }
   if (feeds === null) {
-    return <p className="account-note">{t("feed.offline")}</p>;
+    return <p className="account-note">{translate(lang, "feed.offline")}</p>;
   }
 
+  return (
+    <>
+      <FeedLists {...{ state, lang, feeds, onOpenBattle }} onDefend={setDefending} />
+      {defending !== null && (
+        <OnDemand
+          part={defendSheet}
+          sheet
+          onDismiss={() => {
+            setDefending(null);
+          }}
+          props={{
+            ...{ state, lang },
+            attack: defending,
+            onClose: () => {
+              setDefending(null);
+            },
+            onSend: (party) => {
+              const sent = onOrder({
+                type: "reinforceAlly",
+                attack: defending.id,
+                slot: defending.defenderSlot,
+                party,
+              });
+              if (sent) {
+                setDefending(null);
+                onRefresh();
+              }
+              return sent;
+            },
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function FeedLists(props: {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly feeds: Feeds;
+  readonly onDefend: (attack: FeedAttack) => void;
+  readonly onOpenBattle: Props["onOpenBattle"];
+}) {
+  const { state, lang, feeds, onOpenBattle } = props;
+  const t = (key: TextKey): string => translate(lang, key);
+  const n = (value: number): string => formatCount(value, lang);
   return (
     <div className="feeds" data-testid="feeds">
       <h3 className="sheet-title">{t("feed.attacks")}</h3>
@@ -282,7 +325,7 @@ export function FeedsPanel({ state, lang, feeds, onRefresh, onOrder, onOpenBattl
                     className="button button-quiet"
                     data-testid="feed-defend"
                     onClick={() => {
-                      setDefending(attack);
+                      props.onDefend(attack);
                     }}
                   >
                     {t("feed.defend")}
@@ -311,36 +354,6 @@ export function FeedsPanel({ state, lang, feeds, onRefresh, onOrder, onOpenBattl
           </li>
         ))}
       </ol>
-
-      {defending !== null && (
-        <OnDemand
-          part={defendSheet}
-          sheet
-          onDismiss={() => {
-            setDefending(null);
-          }}
-          props={{
-            ...{ state, lang },
-            attack: defending,
-            onClose: () => {
-              setDefending(null);
-            },
-            onSend: (party) => {
-              const sent = onOrder({
-                type: "reinforceAlly",
-                attack: defending.id,
-                slot: defending.defenderSlot,
-                party,
-              });
-              if (sent) {
-                setDefending(null);
-                onRefresh();
-              }
-              return sent;
-            },
-          }}
-        />
-      )}
     </div>
   );
 }
