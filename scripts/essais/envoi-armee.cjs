@@ -205,6 +205,8 @@ const inSheet = (selector) => `document.querySelector('.send-sheet ${selector}')
 const reported = (level) => inSheet(`[data-testid="rival-report"][data-level="${String(level)}"]`);
 const all = (...looks) => looks.join(" && ");
 const stuck = all(inSheet(`${byId("forecast-just")}:disabled`), shown("forecast-short"));
+const because = (words) =>
+  `(${textOf("forecast-short")})?.includes(${JSON.stringify(words)}) === true`;
 const PHOTOS = ["375x667", "1280x800"];
 
 const ringApart = `(() => {
@@ -455,6 +457,14 @@ const SCENES = [
     shots: PHOTOS,
     open: openHuman({}),
     seen: all(shown("rival-human"), inSheet(".forecast.is-unknown"), stuck),
+  },
+  {
+    name: "humain-recepteurs-bas",
+    troops: SMALL,
+    change: `${LATER} ${receptors(4)}`,
+    shots: PHOTOS,
+    open: openHuman({}),
+    seen: all(shown("rival-human"), stuck, because("plus hauts")),
   },
   {
     name: "humain-juste-assez",
