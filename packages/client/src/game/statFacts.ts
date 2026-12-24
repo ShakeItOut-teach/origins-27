@@ -55,7 +55,10 @@ export function statFact(label: string, stat: StatId, value: string, next?: stri
 
 export function changeFact(lang: Lang, from: string, to: string, head: FactPart = {}): Fact {
   const { name } = head;
-  const a = name === undefined ? from : `${name} ${from}`;
+  const a =
+    name === undefined
+      ? from
+      : fillText(translate(lang, "story.spy.lootItem"), { what: name, n: from });
   return {
     label: from === to ? a : fillText(translate(lang, "hero.becomes"), { a, b: to }),
     parts: [{ ...head, text: from }, ...(from === to ? [] : [{ icon: line("then"), text: to }])],

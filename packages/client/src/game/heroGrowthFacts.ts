@@ -5,24 +5,17 @@ import { BALANCE, HEROES, HERO_SLOTS } from "@o27/data";
 import type { HeroId, StatId, TextKey } from "@o27/data";
 import { line, sideShape, signed } from "./facts";
 import type { Fact, FactPart } from "./facts";
-import { amberFact } from "./heroPurse";
+import { amberFact, cellsFact } from "./heroPurse";
 import { heroName, slotFits } from "./heroView";
 import { signedPercent } from "./researchTree";
 import { bonusText, changeFact, statFact } from "./statFacts";
-import { fillText, formatCount, translate } from "./text";
+import { countOf, fillText, formatCount, translate } from "./text";
 import type { Lang } from "./text";
 import { isTierOpen, isVisible } from "./unlock";
 
 const t = (lang: Lang, key: TextKey): string => translate(lang, key);
 
 const duelsOpen = (tier: number): boolean => isTierOpen(BALANCE.rivals.versus.tier, tier);
-
-function outOf(lang: Lang, n: number, max: number): string {
-  return fillText(t(lang, "count.outOf"), {
-    n: formatCount(n, lang),
-    max: formatCount(max, lang),
-  });
-}
 
 export interface GaugeFact {
   readonly fact: Fact;
@@ -40,7 +33,7 @@ export function experienceGauge(lang: Lang, owned: OwnedHero): GaugeFact | null 
         max: formatCount(needed, lang),
         level: level + 1,
       }),
-      parts: [{ text: outOf(lang, experience, needed) }],
+      parts: [{ text: countOf(lang, experience, needed) }],
     },
     now: experience,
     max: needed,
@@ -68,7 +61,7 @@ export function sourcesFact(lang: Lang, tier: number): Fact {
       ]
     : [];
   return {
-    label: experienceNotes(lang, tier).join(" "),
+    label: experienceNotes(lang, tier).reduce((a, b) => fillText(t(lang, "story.then"), { a, b })),
     parts: [{ name: t(lang, "hero.fights") }, ...camps],
   };
 }
@@ -113,21 +106,11 @@ export function starGauges(
   hero: HeroId,
   cost: StarCost,
 ): readonly GaugeFact[] {
-  const rows = [
-    [heroes.cells[hero], cost.cells, "heroCells", "hero.cellsOf"],
-    [heroes.amber, cost.amber, "amber", "hero.amber"],
-  ] as const;
-  return rows.map(([now, max, icon, key]) => ({
-    fact: {
-      label: fillText(t(lang, key), {
-        n: key === "hero.amber" ? outOf(lang, now, max) : formatCount(now, lang),
-        max: formatCount(max, lang),
-      }),
-      parts: [{ icon: line(icon), text: outOf(lang, now, max) }],
-    },
-    now,
-    max,
-  }));
+  const { cells, amber } = heroes;
+  return [
+    { fact: cellsFact(lang, cells[hero], cost.cells), now: cells[hero], max: cost.cells },
+    { fact: amberFact(lang, amber, cost.amber), now: amber, max: cost.amber },
+  ];
 }
 
 export function starMissing(lang: Lang, heroes: Heroes, hero: HeroId, cost: StarCost): Fact[] {
@@ -143,7 +126,7 @@ export function starMissing(lang: Lang, heroes: Heroes, hero: HeroId, cost: Star
 
 export function levelsGained(lang: Lang, levels: number): Fact {
   return {
-    label: `${t(lang, "label.level")} ${signed(lang, levels)}`,
+    label: fillText(t(lang, "hero.levelLabel"), { n: signed(lang, levels) }),
     parts: [{ icon: line("levelUp"), text: signed(lang, levels) }],
   };
 }

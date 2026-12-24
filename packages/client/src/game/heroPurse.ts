@@ -3,10 +3,11 @@ import type { Fact } from "./facts";
 import { countOf, fillText, formatCount, translate } from "./text";
 import type { Lang } from "./text";
 
-export function amberFact(lang: Lang, amber: number): Fact {
+export function amberFact(lang: Lang, amber: number, max?: number): Fact {
+  const text = max === undefined ? formatCount(amber, lang) : countOf(lang, amber, max);
   return {
-    label: fillText(translate(lang, "hero.amber"), { n: formatCount(amber, lang) }),
-    parts: [{ icon: line("amber"), text: formatCount(amber, lang) }],
+    label: fillText(translate(lang, "hero.amber"), { n: text }),
+    parts: [{ icon: line("amber"), text }],
   };
 }
 
