@@ -62,8 +62,9 @@ même expérience.
   dans un combat) ; contre un joueur, les unités réellement tuées. Elle est plafonnée à 30 % de la force
   du groupe du héros. La racine empêche une grosse armée de monter un héros en un combat.
 - **Une défaite** donne l'expérience des seules unités tuées.
-- **Le ×10 demande un combat équitable** : plein dès que le plus faible des deux camps vaut la moitié de
-  l'autre, il descend vers ×1 en dessous.
+- **Le ×10 demande une vraie attaque** : plein dès que l'attaque vaut la moitié de la défense, il descend
+  vers ×1 en dessous, pour les deux camps. Une attaque bien plus forte que la défense garde le ×10 : c'est
+  le cas normal entre deux armées de même taille, et viser une espèce bien plus faible est déjà refusé.
 - L'expérience commence au palier 4, quand les héros grandissent à l'écran.
 
 ### Les niveaux, les étoiles, l'ambre
@@ -161,7 +162,7 @@ Manger sans cesse un petit héros remonté au niveau 3 reste aussi possible : un
 - Une défaite donne l'expérience des seules unités tuées.
 - Les essences d'un héros déjà à cinq étoiles s'accumulent sans servir. Avant, elles finissaient en
   ambre. Les y ramener est possible, mais donnerait plus d'ambre à tous : à décider.
-- Le ×10 baisse contre un joueur bien plus faible ou bien plus fort.
+- Le ×10 baisse seulement quand l'attaque est moins de la moitié de la défense.
 - Tous les chiffres des tableaux, et les +30 % par étoile.
 - Les briques d'une recherche passent de 580 à **590** : sans cela, la fin de saison avançait d'un jour
   dans deux mondes sur huit (« Garde le jour 23 », ADR 0141).

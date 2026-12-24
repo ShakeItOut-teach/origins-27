@@ -135,14 +135,28 @@ describe("l'expérience d'un combat (ADR 0173)", () => {
     expect(defeatedForce(huge, true)).toBe(most);
   });
 
-  it("face à un joueur bien plus faible ou bien plus fort, le gain retombe vers celui d'une chasse", () => {
+  it("une attaque sous la moitié de la défense retombe vers le gain d'une chasse, pour les deux camps", () => {
     const against = (total: number): number =>
       gained(raid(battle("attacker", side(1000), side(total, 100)), { versus: true }));
-    const even = (1000 * RULES.evenForcePercent) / 100;
+    const even = (1000 * 100) / RULES.evenForcePercent;
     expect(against(even)).toBe(against(1000));
-    expect(against(even / 2)).toBeLessThan(against(even));
-    expect(against(100)).toBeLessThan(against(1000) / 3);
+    expect(against(even * 2)).toBeLessThan(against(even));
     expect(against(10_000)).toBeLessThan(against(1000) / 2);
+    const held = (attack: number): number =>
+      gained(
+        suffered(battle("defender", side(attack, 50), side(1000, 0, { hero: LEADER })), {
+          versus: true,
+        }),
+      );
+    expect(held(500)).toBe(held(1000));
+    expect(held(250)).toBeLessThan(held(500));
+  });
+
+  it("une armée qui frappe bien plus fort qu'elle ne tient vaut ×10 contre son égale, en attaque comme en défense", () => {
+    const won = battle("attacker", side(10_000), side(1000, 900));
+    expect(gained(raid(won, { versus: true }))).toBe(3000);
+    const lost = battle("defender", side(10_000, 9000), side(1000, 0, { hero: LEADER }));
+    expect(gained(suffered(lost, { versus: true }))).toBe(1730);
   });
 
   it("le même combat donne toujours le même gain (ADR 0018)", () => {

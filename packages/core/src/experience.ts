@@ -92,14 +92,9 @@ function lesson(fight: Fight): number {
   return Math.floor(Math.sqrt(force * HEROES.experience.forceTimes));
 }
 
-function evenness(battle: Battle): number {
-  const { own, foe } = campsOf(battle);
-  const low = Math.min(own.total, foe.total);
-  const high = Math.max(own.total, foe.total, 1);
-  return Math.min(
-    100,
-    Math.floor((low * 10_000) / (high * Math.max(1, HEROES.experience.evenForcePercent))),
-  );
+function evenness({ attacker, defender }: Battle): number {
+  const enough = Math.max(defender.total, 1) * HEROES.experience.evenForcePercent;
+  return Math.min(100, Math.floor((attacker.total * 10_000) / enough));
 }
 
 export interface FightExperience {
