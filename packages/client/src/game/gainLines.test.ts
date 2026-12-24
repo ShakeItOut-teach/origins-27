@@ -69,6 +69,18 @@ describe("ce que donne un organite, derrière son « ? »", () => {
     expect(gainLines(state, "nursery", "fr").some((line) => line.grows)).toBe(false);
   });
 
+  it("aucun gain ne se perd dans l'arrondi : ce qui monte montre deux valeurs", () => {
+    const top = { ...player(9), apex: { endsAt: NOW, place: 1 } };
+    for (const id of ORGANELLE_IDS) {
+      for (let level = 0; level <= maxLevelOf(top, id); level++) {
+        const state = { ...top, organelles: { ...top.organelles, nucleus: 20, [id]: level } };
+        for (const line of gainLines(state, id, "fr")) {
+          expect(read(line).includes(">"), `${id} ${String(level)} ${read(line)}`).toBe(line.grows);
+        }
+      }
+    }
+  });
+
   it("à voix haute, les deux valeurs, sans flèche muette", () => {
     const say = (id: OrganelleId, lang: Lang): string | undefined =>
       gainLines(player(9, { nursery: 3 }), id, lang)[0]?.value.label.replace(/\u00A0/g, " ");
