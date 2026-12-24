@@ -213,7 +213,7 @@ function asVersion11(state: PlayerState): string {
   delete parsed.heroes;
   const { version, place, move, undo, ...rest } = parsed;
   const organelles = rest.organelles;
-  if (version !== 36) throw new Error("une autre version");
+  if (version !== 37) throw new Error("une autre version");
   if (typeof organelles !== "object" || organelles === null) throw new Error("sans organites");
   const { plasmid, reticulum, symbiosome, junctions, ...older } = organelles as Record<
     string,

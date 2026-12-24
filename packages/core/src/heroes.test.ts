@@ -112,32 +112,12 @@ describe("le tirage d'un coffre", () => {
     expect(serializeState(opened(state, 10).state)).toBe(serializeState(once));
   });
 
-  it("au centième coffre sans héros Peu commun ou mieux, ce héros est garanti", () => {
-    fc.assert(
-      fc.property(fc.integer({ min: 0, max: 2 ** 32 - 1 }), (seed) => {
-        const state = withHeroes({ arrival: 0, chests: 1, sinceGuaranteed: 99 }, seed);
-        const { state: after, events } = opened(state, 1);
-        const chest = events.find((event) => event.type === "heroChestOpened");
-        expect(chest?.cells).toBe(0);
-        if (chest?.type === "heroChestOpened") expect(rarity(chest.hero)).not.toBe("common");
-        expect(after.heroes.sinceGuaranteed).toBe(0);
-      }),
-      { numRuns: 200, seed: 27 },
-    );
-  });
-
-  it("le compteur garanti avance à chaque coffre sans héros Peu commun ou mieux", () => {
-    const state = withHeroes({ arrival: 0, chests: 5 });
-    const after = opened(state, 5).state;
-    expect(after.heroes.sinceGuaranteed).toBe(5);
-  });
-
   it("sur 20 000 coffres, les chances suivent la table", () => {
     let heroes = 0;
     let mythicCells = 0;
     let cellChests = 0;
     for (let seed = 0; seed < 2000; seed++) {
-      const state = withHeroes({ arrival: 0, chests: 10, sinceGuaranteed: 0 }, seed);
+      const state = withHeroes({ arrival: 0, chests: 10 }, seed);
       for (const event of opened(state, 10).events) {
         if (event.type !== "heroChestOpened") continue;
         if (event.cells === 0) heroes++;
@@ -160,30 +140,29 @@ describe("le tirage d'un coffre", () => {
   });
 });
 
-describe("le Légendaire garanti (réponse du propriétaire du 19/12/2026)", () => {
+describe("les héros garantis, tous les 25 et tous les 50 coffres (ADR 0139, 0175)", () => {
   const LEGENDARY = HEROES.legendaryGuaranteed;
+  const EVERY = HEROES.guaranteedEvery;
   const TOP = new Set(["legendary", "mythic"]);
   type Open = typeof openHeroChests;
 
-  /** `opened` juste avant le coffre ordinaire numéro `chest` : les coffres d'arrivée d'abord. */
   function before(chest: number): number {
     return HEROES.arrivalChests + chest - 1;
   }
 
-  /** Le même moteur sans le Légendaire garanti : la partie identique de référence. */
-  async function withoutLegendary(): Promise<Open> {
+  async function withoutGuarantees(): Promise<Open> {
     vi.resetModules();
     vi.doMock("@o27/data", async (importOriginal) => {
       const data = await importOriginal<{ readonly HEROES: typeof HEROES }>();
-      const never = { ...LEGENDARY, every: Number.MAX_SAFE_INTEGER };
-      return { ...data, HEROES: { ...data.HEROES, legendaryGuaranteed: never } };
+      const never = Number.MAX_SAFE_INTEGER;
+      const legendaryGuaranteed = { ...LEGENDARY, every: never };
+      return { ...data, HEROES: { ...data.HEROES, legendaryGuaranteed, guaranteedEvery: never } };
     });
     const module = await import("./hero-chests");
     vi.doUnmock("@o27/data");
     return module.openHeroChests;
   }
 
-  /** Ouvre `count` coffres, par lots comme l'écran ; le tirage de chacun suit. */
   function openMany(open: Open, state: PlayerState, count: number) {
     let current = state;
     const events: GameEvent[] = [];
@@ -202,76 +181,122 @@ describe("le Légendaire garanti (réponse du propriétaire du 19/12/2026)", () 
     return chest;
   }
 
-  it("sur 200 graines : les coffres 50, 100 et 150 donnent un Légendaire ou un Mythique, seuls eux changent", async () => {
-    const ordinary = await withoutLegendary();
-    let mythic = 0;
-    let guaranteed = 0;
-    const last = LEGENDARY.every * 3;
+  const promised = (chest: number): "legendary" | "uncommon" | null => {
+    if (chest % LEGENDARY.every === 0) return "legendary";
+    return chest % EVERY === 0 ? "uncommon" : null;
+  };
+
+  it("sur 200 graines : les 25e et 75e valent Peu commun ou mieux, les 50e et 100e Légendaire ou mieux, seuls eux changent", async () => {
+    const ordinary = await withoutGuarantees();
+    const found = { legendary: new Map<string, number>(), uncommon: new Map<string, number>() };
+    const last = LEGENDARY.every * 2;
     for (let seed = 0; seed < 200; seed++) {
       let run = openMany(openHeroChests, withHeroes({ chests: before(last) + 1 }, seed), 10).state;
       expect(run.heroes.arrival).toBe(0);
       for (let chest = 1; chest <= last; chest++) {
-        // Le même coffre, ouvert depuis le même état avec et sans le Légendaire garanti.
         const step = opened(run, 1);
         const mine = chestOf(step.events);
         const usual = chestOf(openMany(ordinary, run, 1).events);
-        if (chest % LEGENDARY.every !== 0) {
-          expect(mine).toEqual(usual);
-        } else {
-          // Un héros entier Légendaire ou Mythique, garanti sauf si le tirage le donnait déjà.
-          const alreadyTop = usual.cells === 0 && TOP.has(rarity(usual.hero));
+        const floor = promised(chest);
+        const good =
+          floor === "legendary" ? TOP.has(rarity(usual.hero)) : rarity(usual.hero) !== "common";
+        if (floor === null || (usual.cells === 0 && good)) expect(mine).toEqual(usual);
+        else {
           expect(mine.cells).toBe(0);
-          expect(TOP.has(rarity(mine.hero))).toBe(true);
-          expect(mine.guaranteed).toBe(!alreadyTop);
-          if (alreadyTop) expect(mine).toEqual(usual);
-          else {
-            guaranteed++;
-            if (rarity(mine.hero) === "mythic") mythic++;
-            // Il ne remet pas le compteur du garanti Peu commun à zéro.
-            expect(step.state.heroes.sinceGuaranteed).toBe(run.heroes.sinceGuaranteed + 1);
-          }
+          expect(mine.guaranteed).toBe(floor === "legendary");
+          const counts = found[floor];
+          counts.set(rarity(mine.hero), (counts.get(rarity(mine.hero)) ?? 0) + 1);
         }
         run = step.state;
       }
     }
-    // 20 % de Mythique : une borne large, jamais zéro.
-    expect(mythic).toBeGreaterThan(guaranteed * 0.1);
-    expect(mythic).toBeLessThan(guaranteed * 0.3);
-  });
-
-  it("sur le même coffre que le garanti Peu commun, le Légendaire passe ; le Peu commun vient au suivant", () => {
-    for (let seed = 0; seed < 50; seed++) {
-      const due = { arrival: 0, chests: 2, opened: before(LEGENDARY.every) };
-      const state = withHeroes({ ...due, sinceGuaranteed: HEROES.guaranteedEvery - 1 }, seed);
-      const { state: after, events } = opened(state, 2);
-      const [legendary, next] = events.filter((event) => event.type === "heroChestOpened");
-      if (legendary === undefined || next === undefined) throw new Error("deux coffres attendus");
-      expect(TOP.has(rarity(legendary.hero))).toBe(true);
-      expect(legendary.guaranteed).toBe(true);
-      expect(next.cells).toBe(0);
-      expect(rarity(next.hero)).not.toBe("common");
-      expect(after.heroes.sinceGuaranteed).toBe(0);
+    expect([...found.legendary.keys()].sort()).toEqual(["legendary", "mythic"]);
+    expect([...found.uncommon.keys()].sort()).toEqual(["epic", "rare", "uncommon"]);
+    const share = (counts: Map<string, number>, one: string): number =>
+      ((counts.get(one) ?? 0) * 100) / [...counts.values()].reduce((sum, count) => sum + count, 0);
+    expect(share(found.legendary, "mythic")).toBeGreaterThan(LEGENDARY.mythicPercent / 2);
+    expect(share(found.legendary, "mythic")).toBeLessThan(LEGENDARY.mythicPercent * 1.5);
+    for (const one of ["uncommon", "rare"] as const) {
+      expect(share(found.uncommon, one)).toBeGreaterThan(
+        HEROES.rarities[one].guaranteedPercent * 0.75,
+      );
+      expect(share(found.uncommon, one)).toBeLessThan(
+        HEROES.rarities[one].guaranteedPercent * 1.25,
+      );
     }
   });
 
-  it("un héros déjà possédé donne ses essences ; un Légendaire tiré par chance remet le compteur", () => {
+  it("au 25e, un héros Peu commun ou mieux tiré par chance est gardé, un Commun ne suffit pas", async () => {
+    const ordinary = await withoutGuarantees();
+    let kept = 0;
+    let replaced = 0;
+    for (let seed = 0; seed < 4000; seed++) {
+      const state = withHeroes({ arrival: 0, chests: 1, opened: before(EVERY) }, seed);
+      const usual = chestOf(openMany(ordinary, state, 1).events);
+      if (usual.cells > 0) continue;
+      const mine = chestOf(opened(state, 1).events);
+      if (rarity(usual.hero) === "common") {
+        replaced++;
+        expect(mine.cells).toBe(0);
+        expect(rarity(mine.hero)).not.toBe("common");
+      } else {
+        kept++;
+        expect(mine).toEqual(usual);
+      }
+    }
+    expect(kept).toBeGreaterThan(5);
+    expect(replaced).toBeGreaterThan(20);
+  });
+
+  it("les coffres d'arrivée ne comptent pas : le 25e ouvert depuis la naissance n'est pas garanti", async () => {
+    const ordinary = await withoutGuarantees();
+    let cells = 0;
+    for (let seed = 0; seed < 40; seed++) {
+      const born = withHeroes({ chests: 60 }, seed);
+      const sinceBirth = openMany(openHeroChests, born, EVERY - 1).state;
+      const mine = chestOf(opened(sinceBirth, 1).events);
+      expect(mine).toEqual(chestOf(openMany(ordinary, sinceBirth, 1).events));
+      if (mine.cells > 0) cells++;
+      const due = openMany(openHeroChests, born, before(EVERY)).state;
+      const first = chestOf(opened(due, 1).events);
+      expect(first.cells).toBe(0);
+      expect(rarity(first.hero)).not.toBe("common");
+    }
+    expect(cells).toBeGreaterThan(30);
+  });
+
+  it("le garanti du 25e ne se dit pas : l'événement ne le marque jamais, celui du 50e si", () => {
+    for (let seed = 0; seed < 50; seed++) {
+      const marked = [EVERY, LEGENDARY.every, EVERY * 3, LEGENDARY.every * 2].map((chest) => {
+        const state = withHeroes({ arrival: 0, chests: 1, opened: before(chest) }, seed);
+        return chestOf(opened(state, 1).events).guaranteed;
+      });
+      expect(marked).toEqual([false, true, false, true]);
+    }
+  });
+
+  it("un héros déjà possédé donne ses essences", () => {
     const top = HERO_IDS.filter((id) => TOP.has(rarity(id)));
     const owned = Object.fromEntries(top.map((id) => [id, OWN]));
     const due = { arrival: 0, chests: 1, opened: before(LEGENDARY.every) };
-    const state = withHeroes({ ...due, sinceGuaranteed: 3, owned });
-    const { state: after, events } = opened(state, 1);
+    const { state: after, events } = opened(withHeroes({ ...due, owned }), 1);
     const chest = chestOf(events);
     expect(chest.guaranteed).toBe(true);
     expect(after.heroes.owned[chest.hero]).toEqual(OWN);
     expect(after.heroes.cells[chest.hero]).toBe(
       HEROES.rarities[HEROES.heroes[chest.hero].rarity].cells,
     );
-    expect(after.heroes.sinceGuaranteed).toBe(4);
   });
 
-  it("même graine, même coffre garanti", () => {
-    const state = withHeroes({ arrival: 0, chests: 3, opened: before(LEGENDARY.every) - 1 }, 42);
-    expect(serializeState(opened(state, 3).state)).toBe(serializeState(opened(state, 3).state));
+  it("même graine, même coffre garanti ; ouvrir d'un coup ou un à un, pareil", () => {
+    for (const chest of [EVERY, LEGENDARY.every]) {
+      const state = withHeroes({ arrival: 0, chests: 3, opened: before(chest) - 1 }, 42);
+      const once = serializeState(opened(state, 3).state);
+      let oneByOne = state;
+      for (let i = 0; i < 3; i++) oneByOne = opened(oneByOne, 1).state;
+      expect(serializeState(oneByOne)).toBe(once);
+      expect(serializeState(opened(state, 3).state)).toBe(once);
+    }
   });
 });
 

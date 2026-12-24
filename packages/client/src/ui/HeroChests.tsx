@@ -1,10 +1,16 @@
-import { chestChances, chestsToGuaranteed } from "@o27/core/hero-page";
+import { chestChances } from "@o27/core/hero-page";
 import type { PlayerState } from "@o27/core";
 import { HEROES } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { useState } from "react";
 import type { ChestLoot } from "../game/chestLoot";
-import { chancesHeadFacts, chestsFact, guaranteedFacts } from "../game/heroFacts";
+import {
+  LEGENDARY_TICKS,
+  chancesHeadFacts,
+  chestsFact,
+  legendaryFact,
+  legendaryTicks,
+} from "../game/heroFacts";
 import { capsuleImage, chancePercent, rarityName } from "../game/heroView";
 import { noteGesture } from "../game/gestures";
 import { translate, fillText } from "../game/text";
@@ -24,36 +30,22 @@ interface Props {
   readonly takes: number;
 }
 
-/**
- * Les garantis : le Peu commun ou mieux, avec ses dix crans sur le centième, puis le Légendaire
- * ou mieux. Une rosette, la rareté promise et dans combien de coffres au plus (G-60).
- */
-function Guaranteed({ state, lang }: Pick<Props, "state" | "lang">) {
-  const facts = guaranteedFacts(lang, state.heroes);
-  const left = chestsToGuaranteed(state.heroes);
-  const filled = Math.floor(((HEROES.guaranteedEvery - left) * 10) / HEROES.guaranteedEvery);
+function NextLegendary({ state, lang }: Pick<Props, "state" | "lang">) {
+  const filled = legendaryTicks(state.heroes);
   return (
     <div className="hero-guaranteed">
-      {facts.map((fact, index) => (
-        <div key={fact.label} className="hero-guaranteed-row">
-          <FactView fact={fact} testId="hero-guaranteed" />
-          {index === 0 && state.heroes.arrival === 0 && (
-            <span className="hero-ticks" aria-hidden>
-              {Array.from({ length: 10 }, (_, tick) => (
-                <i key={tick} className={tick < filled ? "is-done" : undefined} />
-              ))}
-            </span>
-          )}
-        </div>
-      ))}
+      <FactView fact={legendaryFact(lang, state.heroes)} testId="hero-guaranteed" />
+      {filled !== null && (
+        <span className="hero-ticks" data-testid="hero-ticks" aria-hidden>
+          {Array.from({ length: LEGENDARY_TICKS }, (_, tick) => (
+            <i key={tick} className={tick < filled ? "is-done" : undefined} />
+          ))}
+        </span>
+      )}
     </div>
   );
 }
 
-/**
- * Ce qu'un coffre ordinaire peut donner, rareté par rareté, avec les vraies chances. Fermé, le
- * tableau n'est ni rendu ni calculé (F-16).
- */
 function Chances({ lang }: { readonly lang: Lang }) {
   const t = (key: TextKey): string => translate(lang, key);
   const [open, setOpen] = useState(false);
@@ -104,10 +96,6 @@ function ChancesTable({ lang }: { readonly lang: Lang }) {
   );
 }
 
-/**
- * Les coffres (ADR 0139), sous l'équipe : combien attendent, les ouvrir, les garantis, les
- * chances, puis les quêtes du jour qui en donnent. Ouvrir montre les capsules d'œufs une à une.
- */
 export function HeroChests(props: Props) {
   const { state, lang } = props;
   const t = (key: TextKey): string => translate(lang, key);
@@ -146,7 +134,7 @@ export function HeroChests(props: Props) {
           )}
         </div>
       )}
-      <Guaranteed state={state} lang={lang} />
+      <NextLegendary state={state} lang={lang} />
       <Chances lang={lang} />
       {quests && (
         <HeroTasks

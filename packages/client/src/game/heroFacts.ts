@@ -1,10 +1,5 @@
 import { heroArmyPercent, heroSlotBonusIn, starUpCost } from "@o27/core";
-import {
-  chestChances,
-  chestsToGuaranteed,
-  chestsToLegendary,
-  slotBonusWith,
-} from "@o27/core/hero-page";
+import { chestChances, chestsToLegendary, slotBonusWith } from "@o27/core/hero-page";
 import type { Heroes, PlayerState } from "@o27/core";
 import {
   CHEST_RANKS,
@@ -157,31 +152,22 @@ export function chestsFact(lang: Lang, chests: number): Fact {
 }
 
 /** Un garanti : la rosette, la rareté promise (son nom), et dans combien de coffres au plus. */
-function guaranteedFact(lang: Lang, rarity: string, left: number, one: TextKey, many: TextKey) {
-  return {
-    label: left === 1 ? t(lang, one) : fillText(t(lang, many), { n: left }),
-    parts: [{ icon: line("guaranteed"), name: rarity, text: formatCount(left, lang) }],
-  } satisfies Fact;
+export function legendaryFact(lang: Lang, heroes: Heroes): Fact {
+  const left = chestsToLegendary(heroes);
+  const label =
+    left === 1
+      ? t(lang, "hero.legendaryOne")
+      : fillText(t(lang, "hero.legendaryMany"), { n: left });
+  const name = rarityName(lang, "legendary");
+  return { label, parts: [{ icon: line("guaranteed"), name, text: formatCount(left, lang) }] };
 }
 
-/** Les deux garantis : le Peu commun ou mieux (hors arrivée), puis le Légendaire ou mieux. */
-export function guaranteedFacts(lang: Lang, heroes: Heroes): Fact[] {
-  const legendary = guaranteedFact(
-    lang,
-    rarityName(lang, "legendary"),
-    chestsToLegendary(heroes),
-    "hero.legendaryOne",
-    "hero.legendaryMany",
-  );
-  if (heroes.arrival > 0) return [legendary];
-  const uncommon = guaranteedFact(
-    lang,
-    rarityName(lang, "uncommon"),
-    chestsToGuaranteed(heroes),
-    "hero.guaranteedOne",
-    "hero.guaranteedMany",
-  );
-  return [uncommon, legendary];
+export const LEGENDARY_TICKS = 10;
+
+export function legendaryTicks(heroes: Heroes): number | null {
+  if (heroes.arrival > 0) return null;
+  const { every } = HEROES.legendaryGuaranteed;
+  return Math.floor(((every - chestsToLegendary(heroes)) * LEGENDARY_TICKS) / every);
 }
 
 /**
@@ -318,7 +304,7 @@ export function homeLegend(lang: Lang, state: PlayerState, taken: ChestLoot | nu
   }
   facts.push(collectionFact(lang, 0, 0));
   if (grows) facts.push(amberFact(lang, state.heroes.amber));
-  facts.push(chestsFact(lang, state.heroes.chests), ...guaranteedFacts(lang, state.heroes));
+  facts.push(chestsFact(lang, state.heroes.chests), legendaryFact(lang, state.heroes));
   const head = chancesHeadFacts(lang);
   extra.push(line("list"));
   facts.push(head.whole, head.cells);

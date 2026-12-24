@@ -7,6 +7,9 @@ fermés (ADR 0077). Les recherches à vingt niveaux, le plafond de la part du h�
 ressource des coffres à deux heures sont l'ADR 0145. L'ouverture des coffres, la carte, les essences et la
 fête sont l'ADR 0166.
 
+Remplacé en partie par l'ADR 0175 (24/12/2026) : l'écran ne montre plus que le Légendaire garanti, le garanti
+Peu commun et `chestsToGuaranteed` disparaissent.
+
 Remplacé en partie par l'ADR 0173 (23/12/2026) : l'ordre `levelUpHero` est retiré, `starUpHero` arrive.
 
 Remplacé en partie par l'ADR 0170 (23/12/2026) : le compagnon a quitté l'onglet Héros et Plus, il
@@ -133,7 +136,8 @@ suivent `legendaryGuaranteed.mythicPercent`, un choix de Claude validé par le p
 
 **Ce qui reste à l'écran** (lot de l'interface) : la vue Coffres ne montre que le garanti du
 Peu commun. Elle pourra dire « un Légendaire ou mieux dans N coffres » avec `chestsToLegendary` :
-c'est l'objectif de la saison pour qui fait toutes ses tâches.
+c'est l'objectif de la saison pour qui fait toutes ses tâches. (Depuis l'ADR 0175, elle ne montre plus que
+celui-là.)
 
 ## Le contenu des coffres (décisions du 19/12, écrit)
 
@@ -210,8 +214,8 @@ mythicPercent: 20 }`) : chaque coffre ordinaire dont le numéro dans la saison e
    donne un Mythique une fois sur cinq, soit environ un joueur assidu sur deux par saison. → Je
    recommande d'accepter. », il a répondu « 1.2.3.4.5.6. ok pour tes recommandations. »
    (ADR 0145, complément du 21/12/2026). Il remplace le garanti unique du 138ᵉ coffre (section précédente). Il
-   passe avant le garanti Peu commun sans remettre son compteur à zéro : le Peu commun vient au
-   coffre suivant. `chestsToLegendary` dit toujours le prochain.
+   passe avant le garanti Peu commun (tous les 25 coffres depuis l'ADR 0175, sans compteur).
+   `chestsToLegendary` dit toujours le prochain.
 6. **Dix coffres de héros à chaque niveau du Noyau** (`HEROES.nucleusChests: 10`), gagnés quand
    le chantier finit, pour tous les joueurs.
 7. **La saison dure 27 jours** ; un joueur qui finit plus tôt grossit son armée, et ce n'est pas
@@ -307,10 +311,10 @@ L'onglet Héros a trois vues, qui sont ses rubriques : **Équipe**, **Coffres**,
   comment la remplir. À partir du palier 4 : l'ambre et ce qu'elle fait. Puis « Devenir plus
   fort » : monter, dévorer (palier 4), trouver des héros plus rares.
 - **Coffres** : la capsule d'œufs et combien attendent ; « Ouvrir » et « Ouvrir les N » (N au
-  plus `HEROES.openAtOnce`) ; le garanti (dans combien de coffres au plus vient un Peu commun ou
-  mieux, et dix crans) ou, pendant l'arrivée, « du Commun seulement » ; la règle en une
-  phrase ; ce qu'un coffre peut donner, rareté par rareté, avec les vraies chances lues dans le
-  moteur (`chestChances`) ; puis les cinq tâches du jour (palier 4), chacune avec son coffre, le
+  plus `HEROES.openAtOnce`) ; le garanti (dans combien de coffres au plus vient un Légendaire ou
+  mieux, et dix crans ; ADR 0175) et, pendant l'arrivée, « du Commun seulement » ; la règle en une
+  phrase ; ce qu'un coffre peut donner, rareté par rareté, avec les vraies moyennes par coffre,
+  garantis compris (`chestChances`, ADR 0175) ; puis les cinq tâches du jour (palier 4), chacune avec son coffre, le
   coffre de plus quand toutes sont faites, et le défi.
 - **Collection** : les quatorze héros du Mythique au Commun ; un héros pas encore trouvé montre
   sa silhouette noire et floue, dont on devine à peine la forme, le cadenas au trait par-dessus,
@@ -329,10 +333,10 @@ L'onglet Héros a trois vues, qui sont ses rubriques : **Équipe**, **Coffres**,
   chaque capsule, la carte, les essences et la fête, l'enchaînement et « Réduire les animations »
   sont dans l'ADR 0166.
 
-L'interface ne calcule rien : le bonus d'une place (`heroSlotBonus`), le prix d'un niveau
-(`levelUpCost`), le gain d'un dévoré (`devourGain`), les chances (`chestChances`), le garanti
-(`chestsToGuaranteed`) et les essences d'un héros (`heroCellsNeeded`) viennent du moteur, qui les
-utilise lui-même pour jouer l'ordre : une seule formule par règle.
+L'interface ne calcule rien : le bonus d'une place (`heroSlotBonus`), les chances (`chestChances`), le
+garanti (`chestsToLegendary`) et les essences d'un héros (`heroCellsNeeded`) viennent du moteur. Les chances
+et le garanti ne servent qu'à l'écran : ils lisent les mêmes chiffres de `data` (`HEROES`) que le tirage d'un
+coffre (`drawChest`), qui ne les appelle pas ; `hero-view.test.ts` compare les chances à de vrais tirages.
 
 ### Les ordres ouverts
 
@@ -471,7 +475,7 @@ chiffres et basta. » Sur les coffres, les quêtes, l'Équipe, la Collection, la
 l'ouverture des capsules et les évolutions de la cellule : une icône et son chiffre à la place de
 la phrase (`game/heroFacts.ts`, `game/statFacts.ts`), la phrase entière gardée pour les lecteurs
 d'écran (`aria-label`). Chaque chiffre d'avant reste : rang du coffre (1 à 4), accélérateurs
-gagnés, garantis (Peu commun, Légendaire), chances, niveau sur le maximum, étoiles, bonus, prix en
+gagnés, garanti (le Légendaire seul depuis l'ADR 0175), chances, niveau sur le maximum, étoiles, bonus, prix en
 ambre, temps restant.
 
 - **Un seul « ? » par écran**, discret, en haut à droite : il ouvre sur place la légende des

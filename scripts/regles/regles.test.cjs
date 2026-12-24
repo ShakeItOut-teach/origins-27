@@ -882,3 +882,20 @@ test("gardien : un document posé après du code sans verdict ne le fait pas pas
     fs.rmSync(dossier, { recursive: true, force: true });
   }
 });
+
+test("B-27 : le site part après le serveur", () => {
+  const path = require("node:path");
+  const fs = require("node:fs");
+  const ci = fs.readFileSync(path.join(__dirname, "../../.github/workflows/ci.yml"), "utf8");
+  const bloc = (travail) =>
+    ci.split(/^ {2}(?=\S)/m).find((texte) => texte.startsWith(`${travail}:`)) ?? "";
+  const attendus = (travail) => /^ {4}needs: \[(.*)\]$/m.exec(bloc(travail))?.[1].split(", ") ?? [];
+  assert.ok(attendus("deploy").includes("deploy-server"));
+  assert.deepEqual(attendus("deploy-server"), ["check", "mondes", "database", "gardien"]);
+  const etapes = [...bloc("deploy-server").matchAll(/^ {6}- (?:name: )?(.*)$/gm)].map(
+    ([, nom]) => nom,
+  );
+  const envoi = etapes.indexOf("Déployer la fonction du jeu");
+  assert.ok(envoi > 0);
+  assert.deepEqual(etapes.slice(envoi + 1), ["La fonction répond et refuse un inconnu"]);
+});
