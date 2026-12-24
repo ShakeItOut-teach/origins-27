@@ -141,7 +141,9 @@ describe("ce que la fiche sait d'une attaque", () => {
 
   it.each([
     [119 * MINUTE, "1 h 59"],
-    [50 * HOUR, "2 j 2 h"],
+    [50 * HOUR, "50 h"],
+    [1499 * MINUTE, "24 h 59"],
+    [4319 * MINUTE, "71 h 59"],
   ])("une protection dit le temps qui reste, jamais moins", (left, said) => {
     const human = withHuman(base, near, { shieldUntil: NOW + left });
     expect(block(human.state, human.rival)).toBe(

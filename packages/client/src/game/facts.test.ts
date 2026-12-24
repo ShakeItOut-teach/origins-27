@@ -127,7 +127,9 @@ describe("les rapports en icônes (ADR 0146, G-60)", () => {
     expect(seen(119)?.parts).toEqual([
       { icon: { kind: "line", name: "protection" }, text: "1 h 59" },
     ]);
-    expect(seen(50 * 60)?.parts[0]?.text).toBe("2 j 2 h");
+    expect(seen(50 * 60)?.parts[0]?.text).toBe("50 h");
+    expect(seen(1499)?.parts[0]?.text).toBe("24 h 59");
+    expect(seen(4319)?.parts[0]?.text).toBe("71 h 59");
     for (const minutes of [1, 59, 61, 119, 1439, 1441, 4319])
       expect(seen(minutes)?.parts[0]?.text).toMatch(NUMBER);
   });
