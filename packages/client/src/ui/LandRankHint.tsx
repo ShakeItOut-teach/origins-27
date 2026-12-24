@@ -1,7 +1,7 @@
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import { landStorage } from "../game/landRank";
-import { fillText, formatAmount, translate } from "../game/text";
+import { fillText, formatShort, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
 
@@ -29,7 +29,7 @@ export function LandRankHint(props: {
             {storage.map((row) => (
               <span key={row.resource} className="cost cost-gain">
                 <ResourceIcon id={row.resource} />
-                {formatAmount(row.next, lang)}
+                {formatShort(row.next, lang)}
               </span>
             ))}
           </div>

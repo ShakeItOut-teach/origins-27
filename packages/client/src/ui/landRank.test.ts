@@ -10,8 +10,9 @@ import type { OrganelleId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { gainLines } from "../game/gainLines";
 import { APEX_RACE_PLACE } from "../game/landRank";
-import { fillText, formatAmount, translate } from "../game/text";
+import { fillText, formatAmount, formatShort, translate } from "../game/text";
 import type { Place } from "../game/tabs";
 import { SheetOffer } from "./SheetOffer";
 import { TopRankNote } from "./TopRankNote";
@@ -77,9 +78,22 @@ describe("un APEX au rang 20 : le niveau 21 est proposé", () => {
       { ...land, organelles: { ...land.organelles, vacuole: TOP + 1 } },
       "sugar",
     );
-    expect(words(html)).toContain(formatAmount(doubled, "fr"));
+    expect(words(html)).toContain(formatShort(doubled, "fr"));
     // Les autres organites n'en disent rien.
     expect(offer(land, "ribosome")).not.toContain('data-testid="land-storage"');
+  });
+});
+
+describe("un seul calcul de la réserve", () => {
+  it("la réserve du niveau 21 s'écrit comme dans le « ? »", () => {
+    const land = player("land");
+    const html = words(offer(land, "vacuole"));
+    const lines = gainLines(land, "vacuole", "fr").filter((line) => line.grows);
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines) {
+      const after = line.value.parts.at(-1)?.text ?? "absent";
+      expect(html, line.id).toContain(after);
+    }
   });
 });
 
