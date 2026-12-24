@@ -93,6 +93,7 @@ function MapViewNow(props: Props) {
     setMark(cell);
     setOpen({ type: "cell", cell });
   };
+  const shared = { state, lang, show, hidden, onOpen: setOpen, onHome: props.onHome };
   return (
     <>
       <section
@@ -120,31 +121,23 @@ function MapViewNow(props: Props) {
           <>
             {ocean ? (
               <OceanView
-                state={state}
-                lang={lang}
-                show={show}
+                {...shared}
                 filter={filter}
                 trips={shown}
                 mark={mark}
                 aim={aim}
                 kept={kept}
                 moving={isOrderOpen("moveCell", state.tier)}
-                onOpen={setOpen}
                 onPick={pick}
                 tools={topTools(state, true).length}
                 dock={dockTools(state, true).length}
-                onHome={props.onHome}
               />
             ) : (
               <DropView
-                state={state}
-                lang={lang}
-                show={show}
+                {...shared}
                 trips={trips}
                 tools={topTools(state, false).length}
                 dock={dockTools(state, false).length}
-                onOpen={setOpen}
-                onHome={props.onHome}
               />
             )}
             <MapTools

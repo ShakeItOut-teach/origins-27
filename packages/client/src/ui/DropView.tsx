@@ -1,17 +1,20 @@
 import type { PlayerState } from "@o27/core";
 import { useMemo, useRef } from "react";
 import type { CSSProperties } from "react";
+import { cellWash } from "../game/cutCell";
 import type { CutShow } from "../game/cutTargets";
 import type { CutTrip } from "../game/cutTrips";
 import { dropMarks, dropScene, dropSpots } from "../game/dropScene";
 import { targetFacts, guestFacts } from "../game/spotFacts";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { dropGround, useSwimScene } from "../game/tripGround";
 import { useFrame } from "../game/useFrame";
 import { useSteady } from "../game/useSteady";
 import type { CutOpen } from "./CutSheets";
 import { MapHome } from "./MapHome";
 import { MapSpot } from "./MapSpot";
+import { MapSwim } from "./MapSwim";
 import { MapTrips } from "./MapTrips";
 
 export function DropView(props: {
@@ -21,6 +24,7 @@ export function DropView(props: {
   readonly trips: readonly CutTrip[];
   readonly tools: number;
   readonly dock: number;
+  readonly hidden: boolean;
   readonly onOpen: (open: CutOpen) => void;
   readonly onHome: () => void;
 }) {
@@ -33,7 +37,12 @@ export function DropView(props: {
     () => dropSpots(steady, show, lang, { frame, tools, zoom: 0, dock }),
     [steady, show, lang, frame, tools, dock],
   );
-  const home = { x: frame.width / 2, y: frame.height / 2 };
+  const ground = useMemo(
+    () => dropGround(spots, frame, { tools, zoom: 0, dock }),
+    [spots, frame, tools, dock],
+  );
+  const { home } = ground;
+  const swims = useSwimScene(trips, spots, ground);
   const tripTo = (id: string): CutTrip | undefined => trips.find((entry) => entry.target === id);
   const look = {
     "--cell": "1px",
@@ -102,10 +111,21 @@ export function DropView(props: {
             testId="map-home"
             onOpen={props.onHome}
           />
+          {swims.trips.length > 0 && (
+            <MapSwim
+              scene={swims}
+              now={state.now}
+              home={home}
+              frame={frame}
+              view={null}
+              wash={cellWash(state)}
+              hidden={props.hidden}
+            />
+          )}
           <MapTrips
             isTimed={() => false}
-
             trips={trips}
+            swims={swims}
             lang={lang}
             home={home}
             placed={spots}

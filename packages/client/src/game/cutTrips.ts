@@ -1,34 +1,28 @@
-import { sortieArrival, sortieView } from "@o27/core";
-import type { PlayerState, Sortie, SortiePhase } from "@o27/core";
-import { BALANCE, PLACE_RESOURCE, TROOP_IDS } from "@o27/data";
-import type { ResourceId, TroopId } from "@o27/data";
+import { partyOf, sortieArrival, sortieView } from "@o27/core";
+import type { Party, PlayerState, Sortie, SortiePhase, SortieView } from "@o27/core";
+import { BALANCE, PLACE_RESOURCE, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
+import type { ResourceId } from "@o27/data";
 import { filamentReach } from "./mapLayout";
 
-/** Au plus trois silhouettes par groupe, une par sorte de cellule fille (charte G-54). */
-export const MARCH_MAX = 3;
-
-/** À l'aller ; au choc, sur place ; au retour. */
 export type MarchPhase = "out" | "fight" | "back";
 
-/** Les sortes d'un groupe, de la plus nombreuse à la moins nombreuse (l'ordre du jeu à égalité). */
-export function marchTroops(party: Readonly<Record<TroopId, number>>): TroopId[] {
-  return TROOP_IDS.filter((id) => party[id] > 0).sort((a, b) => party[b] - party[a]);
+export interface TripTimes {
+  readonly startedAt: number;
+  readonly arrivesAt: number;
+  readonly leavesAt: number;
+  readonly returnsAt: number;
+  readonly cancelled: boolean;
 }
 
 export interface CutTrip {
-  readonly kind: "expedition" | "hunt" | "raid";
-  /** La cible visée. */
   readonly target: string;
-  /** À l'aller, au combat, au retour. */
   readonly phase: MarchPhase;
-  /** 0 dans la cellule, 1 sur la cible. */
   readonly reach: number;
-  /** Le temps avant l'arrivée (aller) ou le retour ; 0 au combat. */
   readonly leftMs: number;
-  /** Les sortes qui marchent, les plus nombreuses d'abord ; aucune pour une récolte. */
-  readonly troops: readonly TroopId[];
-  /** Ce que rapporte une récolte ; `null` pour un combat. */
-  readonly resource: ResourceId | null;
+  readonly times: TripTimes;
+  readonly party: Party | null;
+  readonly left: Party | null;
+  readonly load: ResourceId | null;
 }
 
 export const MARCH_PHASES: Readonly<Record<SortiePhase, MarchPhase>> = {
@@ -38,20 +32,46 @@ export const MARCH_PHASES: Readonly<Record<SortiePhase, MarchPhase>> = {
   returning: "back",
 };
 
+function leftOf(sortie: Sortie): Party | null {
+  if (sortie.type === "expedition" || sortie.outcome === null) return null;
+  const { party, outcome } = sortie;
+  const left = partyOf();
+  for (const id of TROOP_IDS) left[id] = Math.max(0, party[id] - outcome.losses[id]);
+  return left;
+}
+
+function loadOf(sortie: Sortie): ResourceId | null {
+  if (sortie.cancelled) return null;
+  if (sortie.type === "expedition") return PLACE_RESOURCE[sortie.kind];
+  if (sortie.outcome?.won !== true) return null;
+  if (sortie.type === "hunt") return sortie.proteins > 0 ? "proteins" : null;
+  const [most] = RESOURCE_IDS.filter((id) => sortie[id] > 0).sort((a, b) => sortie[b] - sortie[a]);
+  return most ?? null;
+}
+
+function timesOf(sortie: Sortie, view: SortieView): TripTimes {
+  const { startedAt, returnsAt, cancelled } = sortie;
+  const arrivesAt = sortieArrival(sortie);
+  if (view.phase === "waiting") {
+    return { startedAt, arrivesAt, leavesAt: Infinity, returnsAt: Infinity, cancelled };
+  }
+  return { startedAt, arrivesAt, leavesAt: view.resolveAt ?? arrivesAt, returnsAt, cancelled };
+}
+
 function tripOf(sortie: Sortie, now: number): CutTrip {
   const view = sortieView(sortie, now);
   const phase = MARCH_PHASES[view.phase];
-  const arrivesAt = sortieArrival(sortie);
-  const leavesAt = view.phase === "waiting" ? now : (view.resolveAt ?? arrivesAt);
-  const until = phase === "out" ? arrivesAt : phase === "back" ? view.returnsAt : now;
+  const until = phase === "out" ? sortieArrival(sortie) : phase === "back" ? view.returnsAt : now;
+  const times = timesOf(sortie, view);
   return {
-    kind: view.type,
     target: view.target,
     phase,
-    reach: filamentReach({ ...sortie, arrivesAt, leavesAt }, BALANCE.expedition.cancelSpeedup, now),
+    reach: filamentReach(times, BALANCE.expedition.cancelSpeedup, now),
     leftMs: Math.max(0, until - now),
-    troops: view.party === null ? [] : marchTroops(view.party).slice(0, MARCH_MAX),
-    resource: sortie.type === "expedition" ? PLACE_RESOURCE[sortie.kind] : null,
+    times,
+    party: view.party,
+    left: leftOf(sortie),
+    load: loadOf(sortie),
   };
 }
 

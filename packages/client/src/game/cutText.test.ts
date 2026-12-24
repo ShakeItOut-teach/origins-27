@@ -5,16 +5,10 @@ import { bubbleVoice, guardText, marchStatus, tripLine } from "./cutText";
 import { signed } from "./facts";
 import type { CutTrip } from "./cutTrips";
 import { washColor } from "./pigment";
+import { tripTo } from "./tripSwim.fixture";
 
-const trip = (phase: CutTrip["phase"], leftMs: number): CutTrip => ({
-  kind: "hunt",
-  target: "p:1",
-  phase,
-  reach: 0.5,
-  leftMs,
-  troops: [],
-  resource: null,
-});
+const trip = (phase: CutTrip["phase"], leftMs: number): CutTrip =>
+  tripTo("p:1", { phase, reach: 0.5, leftMs });
 
 describe("le minuteur d'une sortie", () => {
   it("à l'aller : l'icône de l'aller, le temps, et la phrase qui le dit", () => {

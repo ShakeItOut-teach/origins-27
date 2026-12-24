@@ -1,0 +1,235 @@
+import type { TroopId } from "@o27/data";
+import { readyBoard, sharpness, spareBoard } from "./readyBoard";
+import { tokenMs, tokenValue } from "./tokens";
+import { paintBubble, paintLoad, paintWake } from "./tripMotes";
+import type { MoteInk } from "./tripMotes";
+import { shift } from "./tripGait";
+import type { Beats } from "./tripGait";
+import { TripPoser } from "./tripPose";
+import type { Moment, Pose, RoadShift, Trail } from "./tripPose";
+import { alongRoad } from "./tripRoad";
+import type { RoadPlace, Spot } from "./tripRoad";
+import type { SwimScene } from "./tripScene";
+import { bakeStamp, POSES, STAMP_PX } from "./tripStamp";
+import type { Stamp, StampInk } from "./tripStamp";
+import type { WorldFrame } from "./worldView";
+
+export interface SwimInk extends StampInk, MoteInk {
+  readonly out: string;
+  readonly back: string;
+}
+
+export interface SwimShot {
+  frame: WorldFrame;
+  home: Spot;
+  readonly moment: Moment;
+}
+
+type Brush = CanvasRenderingContext2D;
+
+const FULL = 2 * Math.PI;
+const COLUMNS = 6;
+const DOT_STEP = 7;
+const DOT_SIZE = 1.4;
+const EDGE = 40;
+
+export function readSwimInk(cell: string): SwimInk {
+  const read = (name: string): string => tokenValue(name).trim();
+  return {
+    line: read("--text"),
+    paper: read("--panel"),
+    night: read("--night"),
+    soft: read("--text-soft"),
+    cell: read(cell),
+    washes: {
+      prussian: read("--prussian"),
+      madder: read("--madder"),
+      gamboge: read("--gamboge"),
+      verdigris: read("--verdigris"),
+      soft: read("--ink-soft"),
+    },
+    loads: { sugar: read("--gold"), bricks: read("--coral"), proteins: read("--green") },
+    out: read("--coral"),
+    back: read("--gold"),
+  };
+}
+
+export const readBeats = (): Beats => ({
+  beat: tokenMs("--dur-beat"),
+  stroke: tokenMs("--dur-stroke"),
+  sway: tokenMs("--dur-sway"),
+  drift: tokenMs("--dur-drift"),
+});
+
+export class SwimPainter {
+  private readonly stamps = new Map<TroopId, Stamp>();
+  private readonly posers: TripPoser[] = [];
+  private readonly cells: Pose[] = [];
+  private readonly spot: RoadPlace = { x: 0, y: 0, turn: 0, fit: 1 };
+  private tray: Brush | null = null;
+  private sharp = 0;
+  private px = 0;
+
+  constructor(
+    private readonly ink: SwimInk,
+    private readonly beats: Beats,
+  ) {}
+
+  private stampOf(id: TroopId): Stamp {
+    const known = this.stamps.get(id);
+    if (known !== undefined) return known;
+    const made = bakeStamp(id, this.px, this.ink, this.beats);
+    this.stamps.set(id, made);
+    return made;
+  }
+
+  private poserAt(index: number): TripPoser {
+    const known = this.posers[index];
+    if (known !== undefined) return known;
+    const made = new TripPoser(this.beats);
+    this.posers.push(made);
+    return made;
+  }
+
+  private isSeen({ home, frame }: SwimShot, x: number, y: number): boolean {
+    const left = home.x + x;
+    const top = home.y + y;
+    return left > -EDGE && top > -EDGE && left < frame.width + EDGE && top < frame.height + EDGE;
+  }
+
+  private dots(ctx: Brush, trail: Trail, way: RoadShift, shot: SwimShot): void {
+    const { spot } = this;
+    const size = shot.moment.cell / way.road.cell;
+    const long = way.road.long * size;
+    ctx.fillStyle = trail.isBack ? this.ink.back : this.ink.out;
+    ctx.beginPath();
+    for (let run = Math.ceil(trail.from / DOT_STEP) * DOT_STEP; run < trail.to; run += DOT_STEP) {
+      alongRoad(way.road, run / long, spot);
+      spot.x *= size;
+      spot.y *= size;
+      if (!this.isSeen(shot, spot.x, spot.y)) continue;
+      ctx.moveTo(spot.x + DOT_SIZE, spot.y);
+      ctx.arc(spot.x, spot.y, DOT_SIZE, 0, FULL);
+    }
+    ctx.fill();
+  }
+
+  private gather(ctx: Brush, scene: SwimScene, ways: readonly RoadShift[], shot: SwimShot): void {
+    this.cells.length = 0;
+    for (let index = 0; index < scene.trips.length; index += 1) {
+      const trip = scene.trips[index];
+      const way = ways[index];
+      if (trip === undefined || way === undefined) continue;
+      const poser = this.poserAt(index);
+      poser.pose(scene, trip, way, shot.moment);
+      if (poser.count > 0) this.dots(ctx, poser.trail, way, shot);
+      for (let one = 0; one < poser.count; one += 1) {
+        const pose = poser.poses[one];
+        if (pose !== undefined && this.isSeen(shot, pose.x, pose.y)) this.cells.push(pose);
+      }
+    }
+  }
+
+  private readyTray(): Brush {
+    const wide = COLUMNS * this.px;
+    const high = Math.ceil(this.cells.length / COLUMNS) * this.px;
+    this.tray ??= spareBoard(wide, high);
+    const { canvas } = this.tray;
+    if (canvas.width < wide) canvas.width = wide;
+    if (canvas.height < high) canvas.height = high;
+    this.tray.setTransform(1, 0, 0, 1, 0, 0);
+    this.tray.globalCompositeOperation = "source-over";
+    this.tray.clearRect(0, 0, canvas.width, canvas.height);
+    return this.tray;
+  }
+
+  private engrave(tray: Brush, pose: Pose, slot: number, { at, isStill }: Moment): void {
+    if (pose.who === "bubble") return;
+    const { px } = this;
+    const { poses, lasts } = this.stampOf(pose.who);
+    const beat = at / lasts + shift(pose.rank);
+    const step = isStill ? 0 : Math.floor((beat - Math.floor(beat)) * POSES);
+    const c = Math.cos(pose.turn);
+    const s = Math.sin(pose.turn);
+    const flip = pose.isFlipped ? -1 : 1;
+    const x = ((slot % COLUMNS) + 0.5) * px;
+    const y = (Math.floor(slot / COLUMNS) + 0.5) * px;
+    tray.setTransform(c, s, -s * flip, c * flip, x, y);
+    tray.drawImage(poses, step * px, 0, px, px, -px / 2, -px / 2, px, px);
+  }
+
+  private shade(tray: Brush, pose: Pose, slot: number): void {
+    if (pose.who === "bubble") return;
+    const { px, sharp } = this;
+    const { shade, core } = this.stampOf(pose.who);
+    const c = Math.cos(pose.turn);
+    const s = Math.sin(pose.turn);
+    const down = pose.isFlipped ? -core.y : core.y;
+    const x = (slot % COLUMNS) * px + (core.x * c - down * s) * sharp;
+    const y = Math.floor(slot / COLUMNS) * px + (core.x * s + down * c) * sharp;
+    tray.drawImage(shade, x, y);
+  }
+
+  private fillTray(moment: Moment): Brush {
+    const { cells } = this;
+    const tray = this.readyTray();
+    for (let slot = 0; slot < cells.length; slot += 1) {
+      const pose = cells[slot];
+      if (pose !== undefined) this.engrave(tray, pose, slot, moment);
+    }
+    tray.setTransform(1, 0, 0, 1, 0, 0);
+    tray.globalCompositeOperation = "source-atop";
+    for (let slot = 0; slot < cells.length; slot += 1) {
+      const pose = cells[slot];
+      if (pose !== undefined) this.shade(tray, pose, slot);
+    }
+    return tray;
+  }
+
+  private put(ctx: Brush, tray: Brush, pose: Pose, slot: number, moment: Moment): void {
+    ctx.globalAlpha = pose.alpha;
+    if (pose.who === "bubble") {
+      paintBubble(ctx, pose, this.ink, moment.isStill ? 0 : moment.at, this.beats);
+    } else {
+      const { px, sharp } = this;
+      const wide = px / sharp;
+      const x = (slot % COLUMNS) * px;
+      const y = Math.floor(slot / COLUMNS) * px;
+      ctx.drawImage(tray.canvas, x, y, px, px, pose.x - wide / 2, pose.y - wide / 2, wide, wide);
+      paintLoad(ctx, pose, this.ink);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  private resharpen(): void {
+    const sharp = sharpness();
+    if (sharp === this.sharp) return;
+    this.sharp = sharp;
+    this.px = Math.ceil(STAMP_PX * sharp);
+    this.stamps.clear();
+  }
+
+  draw(
+    board: HTMLCanvasElement | null,
+    scene: SwimScene,
+    ways: readonly RoadShift[],
+    shot: SwimShot,
+  ): void {
+    const ctx = readyBoard(board, shot.frame);
+    if (ctx === null) return;
+    this.resharpen();
+    const { moment, home, frame } = shot;
+    ctx.clearRect(0, 0, frame.width, frame.height);
+    ctx.translate(home.x, home.y);
+    this.gather(ctx, scene, ways, shot);
+    const { cells } = this;
+    if (cells.length === 0) return;
+    const tray = this.fillTray(moment);
+    ctx.fillStyle = this.ink.soft;
+    for (const pose of cells) if (pose.isMoving) paintWake(ctx, pose, moment.at, this.beats);
+    for (let slot = 0; slot < cells.length; slot += 1) {
+      const pose = cells[slot];
+      if (pose !== undefined) this.put(ctx, tray, pose, slot, moment);
+    }
+  }
+}

@@ -59,6 +59,7 @@ const props = (aim: MapAim | null): ComponentProps<typeof OceanView> => ({
   onPick: noop,
   tools: 2,
   dock: 3,
+  hidden: false,
   onHome: noop,
 });
 
@@ -133,6 +134,7 @@ describe("la goutte", () => {
       trips: [],
       tools: 1,
       dock: 1,
+      hidden: false,
       onOpen: noop,
       onHome: noop,
     });

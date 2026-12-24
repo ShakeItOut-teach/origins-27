@@ -42,6 +42,7 @@ export interface OceanCrowd {
   readonly guests: readonly Guest[];
   readonly isFree: ((box: Box) => boolean) | null;
   readonly solid: readonly Anchored[];
+  readonly places: readonly Anchored[];
 }
 
 type Candidate = {
@@ -142,7 +143,7 @@ export function oceanCrowd(state: PlayerState, look: OceanLook): OceanCrowd {
   const near = fittedNear(spots, home, cell, aimed, targets);
   if (!touchable) {
     const solid = farSolid(home, look, guests, aimed);
-    return { standing: [], small: beings, guests, isFree: null, solid };
+    return { standing: [], small: beings, guests, isFree: null, solid, places: [] };
   }
   const candidates: Candidate[] = [
     ...guests.map((guest) => ({ id: guest.id, x: guest.x, y: guest.y, being: null, guest })),
@@ -182,12 +183,14 @@ export function oceanCrowd(state: PlayerState, look: OceanLook): OceanCrowd {
     ...small.map((being) => inPixels(square(being, DOT_PX), cell)),
     ...found.map(({ item }) => inPixels(square(item, RING_PX + BADGE), cell)),
   ]);
+  const places = nearSolid(home, look, near, found);
   return {
     standing: [...close, ...standing],
     small,
     guests,
     isFree: (box) => isFree(box) && !kept.hits(box),
-    solid: [...nearSolid(home, look, near, found), ...small.map((being) => square(being, DOT_PX))],
+    solid: [...places, ...small.map((being) => square(being, DOT_PX))],
+    places,
   };
 }
 

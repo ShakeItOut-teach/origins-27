@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+import { seatsAround } from "./tripSeats";
+import {
+  army,
+  depthIn,
+  DESK,
+  dropLay,
+  oceanLay,
+  PHONE,
+  swimTo,
+  TALL,
+  tripTo,
+  wallsAround,
+} from "./tripSwim.fixture";
+import type { Lay } from "./tripSwim.fixture";
+
+const SLOTS = Array.from({ length: 22 }, (_, index) => index * 23);
+const SEAS = Array.from({ length: 11 }, (_, index) => index * 46);
+const HALF = 14;
+
+function hiddenShare(lays: readonly Lay[]): number {
+  let [seats, hidden] = [0, 0];
+  for (const lay of lays) {
+    for (const id of lay.ids) {
+      const walls = wallsAround(lay, id);
+      for (const total of [45, 2400]) {
+        const trip = swimTo(lay, tripTo(id, { party: army(total) }));
+        expect(trip.seats).toHaveLength(trip.crew.length);
+        for (const { x, y } of trip.seats) {
+          const spot = { x: trip.road.to.x + x, y: trip.road.to.y + y };
+          seats += 1;
+          if (depthIn(walls, spot, HALF) > 1) hidden += 1;
+        }
+      }
+    }
+  }
+  return hidden / seats;
+}
+
+describe("les places autour de la proie", () => {
+  it("la place libre suffit : chacune la sienne, du côté d'où elles viennent, tournée vers la proie", () => {
+    const plan = { to: { x: 0, y: 0 }, facing: Math.PI, count: 5, blocks: [], room: null };
+    const seats = seatsAround(plan);
+    expect(seats).toHaveLength(5);
+    expect(seats[0]).toMatchObject({ side: 0, far: 45 });
+    expect(seats.every(({ far }) => far === 45)).toBe(true);
+    for (const [index, one] of seats.entries()) {
+      for (const other of seats.slice(index + 1)) {
+        expect(Math.hypot(one.x - other.x, one.y - other.y)).toBeGreaterThanOrEqual(28);
+      }
+    }
+  });
+
+  it("sans aucune place libre, elles se serrent au lieu de disparaître", () => {
+    const wall = { x: 0, y: 0, width: 400, height: 400 };
+    const plan = { to: { x: 0, y: 0 }, facing: 0, count: 12, blocks: [wall], room: null };
+    expect(seatsAround(plan)).toHaveLength(12);
+  });
+
+  it("la goutte : au combat, presque aucune cellule sous une étiquette, un lieu ou un bouton", () => {
+    expect(hiddenShare(SLOTS.map((slot) => dropLay(slot, PHONE)))).toBeLessThan(0.005);
+    expect(hiddenShare(SLOTS.map((slot) => dropLay(slot, TALL)))).toBeLessThan(0.005);
+    expect(hiddenShare(SLOTS.map((slot) => dropLay(slot, DESK)))).toBe(0);
+  });
+
+  it("l'océan, bien plus plein : au plus une sur vingt", () => {
+    expect(hiddenShare(SEAS.map((slot) => oceanLay(slot, PHONE)))).toBeLessThan(0.05);
+    expect(hiddenShare(SEAS.map((slot) => oceanLay(slot, DESK)))).toBeLessThan(0.005);
+  }, 20_000);
+});

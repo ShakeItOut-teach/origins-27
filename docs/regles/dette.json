@@ -168,7 +168,6 @@
       "packages/client/src/game/cutTargets.test.ts": 3,
       "packages/client/src/game/cutTargets.ts": 18,
       "packages/client/src/game/cutText.ts": 18,
-      "packages/client/src/game/cutTrips.ts": 9,
       "packages/client/src/game/dialogFocus.test.ts": 9,
       "packages/client/src/game/dialogFocus.ts": 24,
       "packages/client/src/game/doneAt.test.ts": 1,

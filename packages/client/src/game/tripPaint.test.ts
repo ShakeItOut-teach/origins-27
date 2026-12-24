@@ -1,0 +1,124 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { CutTrip } from "./cutTrips";
+import { troopLook } from "./glyphsTroops";
+import { fakeBoards } from "./tripBoards.fixture";
+import type { Draw } from "./tripBoards.fixture";
+import { SwimPainter } from "./tripPaint";
+import type { SwimInk } from "./tripPaint";
+import { shadeOf, STAMP_PX } from "./tripStamp";
+import { army, BEATS, dropLay, momentAt, TALL, tripTo } from "./tripSwim.fixture";
+import { swimScene } from "./tripScene";
+
+const INK: SwimInk = {
+  line: "line",
+  paper: "paper",
+  night: "night",
+  soft: "soft",
+  cell: "cell",
+  washes: { prussian: "p", madder: "m", gamboge: "g", verdigris: "v", soft: "s" },
+  loads: { sugar: "gold", bricks: "coral", proteins: "green" },
+  out: "out",
+  back: "back",
+};
+const LAY = dropLay(4, TALL);
+const TARGETS = LAY.ids.filter((id) => id.startsWith("h:")).slice(0, 3);
+const PX = Math.ceil(STAMP_PX * 2);
+
+let boards = fakeBoards();
+
+beforeEach(() => {
+  boards = fakeBoards();
+  for (const [name, stub] of Object.entries(boards.stubs)) vi.stubGlobal(name, stub);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+function paint(trips: readonly CutTrip[], now: number, isStill = false): readonly Draw[] {
+  const sea = boards.board("sea");
+  const scene = swimScene(trips, LAY.placed, LAY.ground);
+  const ways = scene.trips.map(({ road }) => ({ road, before: null, part: 1 }));
+  const painter = new SwimPainter(INK, BEATS);
+  const shot = { frame: TALL, home: LAY.ground.home, moment: momentAt(now, { isStill }) };
+  painter.draw(sea.canvas, scene, ways, shot);
+  boards.draws.length = 0;
+  painter.draw(sea.canvas, scene, ways, shot);
+  return [...boards.draws];
+}
+
+const on = (draws: readonly Draw[], board: string, what: string): Draw[] =>
+  draws.filter((draw) => draw.board === board && draw.what === what);
+const stamped = (draws: readonly Draw[]): number => on(draws, "sea", "drawImage").length;
+
+describe("ce qui se dessine à l'écran", () => {
+  it.each([
+    [3, 3],
+    [45, 5],
+    [2400, 12],
+  ])("%i cellules envoyées, %i dessinées", (total, shown) => {
+    const trips = [tripTo(TARGETS[0] ?? "", { party: army(total) })];
+    expect(stamped(paint(trips, 30_000))).toBe(shown);
+    expect(stamped(paint(trips, 65_000))).toBe(shown);
+  });
+
+  it("trois armées de 2 400 : trente-six cellules au plus, gravées une fois par sorte", () => {
+    const trips = TARGETS.map((id) => tripTo(id, { party: army(2400) }));
+    const draws = paint(trips, 30_000);
+    expect(stamped(draws)).toBe(36);
+    expect(new Set(draws.map(({ board }) => board)).size).toBe(2);
+  });
+
+  it("une récolte : une bulle, sans aucune silhouette de troupe", () => {
+    const draws = paint([tripTo("-4:3", { party: null, load: "sugar" })], 30_000);
+    expect(stamped(draws)).toBe(0);
+    expect(on(draws, "sea", "quadraticCurveTo")).toHaveLength(22);
+  });
+
+  it("le pointillé montre ce qui reste à faire, et se tait au combat", () => {
+    const trips = [tripTo(TARGETS[0] ?? "", { party: army(3) })];
+    const dots = (now: number): number =>
+      on(paint(trips, now, true), "sea", "arc").filter(({ args }) => args[2] === 1.4).length;
+    expect(dots(10_000)).toBeGreaterThan(dots(40_000));
+    expect(dots(65_000)).toBe(0);
+    expect(dots(80_000)).toBeGreaterThan(dots(110_000));
+  });
+
+  it("la sortie finie, il ne reste rien", () => {
+    expect(stamped(paint([tripTo(TARGETS[0] ?? "")], 130_000))).toBe(0);
+  });
+});
+
+describe("la lumière vient toujours d'en haut à gauche (G-28)", () => {
+  it("le corps tourne, son ombre jamais : elle se pose après, droite, sur le corps seul", () => {
+    const trips = TARGETS.map((id) => tripTo(id, { party: army(2400) }));
+    const draws = paint(trips, 65_000).filter(
+      ({ board, what }) => board !== "sea" && what === "drawImage",
+    );
+    const bodies = draws.filter(({ mode }) => mode === "source-over");
+    const shades = draws.filter(({ mode }) => mode === "source-atop");
+    expect([bodies.length, shades.length]).toEqual([36, 36]);
+    expect(new Set(bodies.map(({ transform }) => transform[1]?.toFixed(1))).size).toBeGreaterThan(
+      5,
+    );
+    for (const { transform } of shades) expect(transform).toEqual([1, 0, 0, 1, 0, 0]);
+  });
+
+  it("l'ombre reste sur sa cellule, où que le corps soit tourné", () => {
+    const trips = [tripTo(TARGETS[0] ?? "", { party: army(2400) })];
+    const shades = paint(trips, 65_000).filter(({ mode }) => mode === "source-atop");
+    for (const [slot, { args }] of shades.entries()) {
+      const [, x = 0, y = 0] = args.map(Number);
+      expect(Math.abs(x - (slot % 6) * PX)).toBeLessThan(PX / 8);
+      expect(Math.abs(y - Math.floor(slot / 6) * PX)).toBeLessThan(PX / 8);
+    }
+  });
+
+  it("les hachures d'une cellule partent du milieu de son corps, dans sa moitié basse", () => {
+    for (const id of ["hunter", "armored", "swift", "trilobite", "salp"] as const) {
+      const { core, from } = shadeOf(troopLook(id).layers);
+      expect(Math.hypot(core.x, core.y)).toBeLessThan(8);
+      expect(from).toBeGreaterThan(42);
+      expect(from).toBeLessThan(64);
+    }
+  });
+});
