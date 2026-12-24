@@ -21,7 +21,7 @@ export const enUpdates = {
   "update.heroStars":
     "A hero’s stars multiply its strength, and are paid for in essences and amber.",
   "update.heroMeal":
-    "A devoured hero stays yours, but goes back to level one and loses a star. The other takes {meal} of its level.",
+    "A devoured hero stays yours, but goes back to its first level and loses a star. The other takes {meal} of its level.",
   "update.heroHome":
     "{organelle}: the home of your heroes and their chests, there from the start. Each level strengthens the hero placed on attack.",
   "update.wildPredators":

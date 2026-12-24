@@ -70,9 +70,11 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
   it("aucun nombre en lettres dans une note, dans les deux langues (B-24)", () => {
     for (const { id } of UPDATES) {
       for (const text of [fr[`update.${id}`], en[`update.${id}`]]) {
-        const bare = text.replace(/tout, un tiers|all, a third|deux doigts|two fingers/g, "");
+        const bare = text
+          .replace(/tout, un tiers|all, a third|deux doigts|two fingers/g, "")
+          .replace(/one more level|one by one|in one move|the one you|which one/g, "");
         expect(bare, id).not.toMatch(
-          /\b(zéro|zero|un seul|deux|trois|quatre|cinq|dix|double|triple|moitié|tiers|two|three|four|five|ten|twice|half|third)\b/i,
+          /\b(zéro|zero|un seul|deux|trois|quatre|cinq|dix|double|triple|moitié|tiers|one|two|three|four|five|ten|twice|half|third)\b/i,
         );
       }
     }
