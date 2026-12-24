@@ -227,6 +227,39 @@ describe("la mesure des héros passe par le serveur", () => {
     expect(t.db.argsOf("noter_heros_lot")).toHaveLength(1);
   });
 
+  function building(): unknown {
+    const base = createPlayer(42, START, AT, { worldSeed: 27, slot: 0 });
+    const toLevel = base.organelles.nucleus + 1;
+    const construction = { organelle: "nucleus", toLevel, endsAt: AT + 1000, helped: true };
+    return JSON.parse(JSON.stringify({ ...base, construction })) as unknown;
+  }
+
+  const NUCLEUS = [{ p_saison: 1, p_mesures: { "chests:earned": HEROES.nucleusChests } }];
+
+  it("une visite note ce qui est arrivé pendant l'absence, une seule fois", async () => {
+    const t = setup();
+    t.time.now = AT + 5000;
+    t.states.set("joueur-1", { etat: building(), version: 1 });
+    for (let visit = 0; visit < 2; visit += 1) {
+      await t.post("etat");
+      await t.settle();
+      expect(t.db.argsOf("noter_heros_lot")).toEqual(NUCLEUS);
+    }
+  });
+
+  it("un ordre refusé compte quand même ce que son rattrapage a donné, une seule fois", async () => {
+    const t = setup();
+    t.time.now = AT + 5000;
+    t.states.set("joueur-1", { etat: building(), version: 1 });
+    const refused = body({ type: "starUpHero", hero: "heros-limule" });
+    for (let sent = 0; sent < 2; sent += 1) {
+      const reply = await t.post("ordre", refused);
+      expect(reply.body).toMatchObject({ outcome: { ok: false } });
+      await t.settle();
+      expect(t.db.argsOf("noter_heros_lot")).toEqual(NUCLEUS);
+    }
+  });
+
   it("ce qui arrive hors d'un ordre se note en un seul appel, sans le joueur", async () => {
     const t = setup();
     const waited: Promise<unknown>[] = [];

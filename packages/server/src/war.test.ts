@@ -15,7 +15,7 @@ import {
   firstSortie,
 } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
-import { BALANCE, BANNER_IDS, SEASON_DAYS } from "@o27/data";
+import { BALANCE, BANNER_IDS, HEROES, SEASON_DAYS } from "@o27/data";
 import type { BannerId, Order, PathId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { createMemoryRepository, createMemoryWar } from "./memory";
@@ -644,6 +644,31 @@ describe("une visite règle la file sans se bloquer (B-12, B-28, B-29, ADR 0161)
     await handleState({ ...deps, war: { ...war, settle } }, ALICE);
     expect(written).toEqual([[ALICE, BOB, CAROL]]);
     expect(war.attacks()[0]?.summary?.helpers).toBe(1);
+  });
+
+  it("ce qu'un allié en renfort gagne pendant le rattrapage d'un duel se mesure aussi (C-17)", async () => {
+    const { repo, war, time, deps, bob0 } = await world();
+    await accepted(deps, ALICE, 1, raidOn(bob0, 60));
+    await accepted(deps, CAROL, 2, help(war, bob0));
+    const stored = await repo.load(CAROL);
+    if (stored === null) throw new Error("partie attendue");
+    const carol = deserializeState(stored.state);
+    const toLevel = carol.organelles.nucleus + 1;
+    const construction = { organelle: "nucleus", toLevel, endsAt: carol.now + 1, helped: true };
+    const state = JSON.stringify({ ...carol, construction });
+    await repo.commit({
+      playerId: CAROL,
+      expectedVersion: stored.version,
+      state,
+      order: null,
+    });
+    time.now = lastFight(war) + 1000;
+    const told: (readonly GameEvent[])[] = [];
+    await handleState({ ...deps, onCatchUp: (events) => told.push(events) }, ALICE);
+    expect(catchUpMeasures(told.flat())).toContainEqual({
+      measure: "chests:earned",
+      amount: HEROES.nucleusChests,
+    });
   });
 
   it("un combat avec trois alliés en renfort lit toutes les parties en un seul appel", async () => {

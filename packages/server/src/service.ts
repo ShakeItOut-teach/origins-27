@@ -228,6 +228,7 @@ export async function handleOrder(
     });
     if (written) {
       await follow(deps, playerId, state, result.ok ? result.events : [], aimed.targetId);
+      if (!result.ok && step.events.length > 0) deps.onCatchUp?.(step.events);
       return { status: "done", outcome, state };
     }
   }

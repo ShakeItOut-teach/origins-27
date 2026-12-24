@@ -151,8 +151,9 @@ Tout se passe sur la fiche du héros, de haut en bas : ce qu'il est, comment il 
 
 `hero:starred`, `hero:devoured`, `experience:pve`, `experience:leviathan`, `experience:human`,
 `amber:earned`, `amber:spent`, en totaux par saison, sans le joueur. Les événements arrivés hors d'un
-ordre (une visite, un duel réglé) sont maintenant comptés aussi : sans cela, l'expérience du PvP ne se
-voyait pas.
+ordre accepté (une visite, un ordre refusé, un duel réglé et les alliés venus en renfort) sont maintenant
+comptés aussi : sans cela, l'expérience du PvP ne se voyait pas. Limite connue : ce qui arrive entre la
+dernière visite et la fermeture de la saison reste dans la partie, sans être compté.
 
 ## La triche au ×10
 

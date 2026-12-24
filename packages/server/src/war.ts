@@ -222,7 +222,7 @@ async function settleOne(
     const battle = result.battle === null ? null : withoutFoeAt(result.battle);
     const summary = settledDuel(result.summary, attacker.state, defender.state);
     if (await war.settle({ attack: row.id, writes, summary, battle }))
-      return [...result.attacker.events, ...result.defender.events];
+      return [result.attacker, result.defender, ...result.helpers].flatMap((step) => step.events);
   }
   return [];
 }
