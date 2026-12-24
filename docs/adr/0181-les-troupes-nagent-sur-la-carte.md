@@ -74,8 +74,9 @@ refuse. La route était une ligne droite : le groupe passait sous les lieux et s
 5. **Les places autour de la proie** (`game/tripSeats.ts`) évitent les étiquettes, les anneaux, les
    boutons et le bord.
 6. **Une seule toile** (`ui/MapSwim.tsx`), sous les lieux et sous la cellule, qui laisse passer le
-   doigt : toucher un lieu ou une proie n'a pas changé. Le temps restant (`ui/MapTrips.tsx`)
-   et le repère d'une cible (`ui/MapSpot.tsx`) restent des éléments de page.
+   doigt : toucher un lieu ou une proie n'a pas changé. Le temps restant (sur
+   l'étiquette de la cible, `ui/MapSpot.tsx` ; sur le trajet, `ui/MapTrips.tsx`) et le repère d'une
+   cible (`ui/MapSpot.tsx`) restent des éléments de page.
 7. **La lumière ne tourne pas (G-28).** Une cellule se tourne vers sa route, son ombre non. Chaque
    sorte est gravée d'avance sans ses hachures ; tournée, elle les reçoit ensuite, toujours du
    côté bas et droit de l'écran, et seulement sur son corps. Ce n'est pas une exception à G-28, mais
