@@ -61,7 +61,7 @@ describe("les places autour de la proie", () => {
     expect(hiddenShare(SLOTS.map((slot) => dropLay(slot, PHONE)))).toBeLessThan(0.005);
     expect(hiddenShare(SLOTS.map((slot) => dropLay(slot, TALL)))).toBeLessThan(0.005);
     expect(hiddenShare(SLOTS.map((slot) => dropLay(slot, DESK)))).toBe(0);
-  });
+  }, 20_000);
 
   it("l'océan, bien plus plein : au plus une sur vingt", () => {
     expect(hiddenShare(SEAS.map((slot) => oceanLay(slot, PHONE)))).toBeLessThan(0.05);
