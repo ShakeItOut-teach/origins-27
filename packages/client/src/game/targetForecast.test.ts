@@ -21,7 +21,6 @@ import {
   counterOf,
   fightOf,
   gaugeOf,
-  guardFound,
   huntFight,
   justEnough,
   rivalFight,
@@ -153,12 +152,6 @@ describe("la jauge d'un envoi (ADR 0174)", () => {
       expect(all?.high).toBeLessThan(1);
       expect(all?.high).toBe(none?.high);
     }
-  });
-
-  it("« Juste assez » n'a de sens que si la garde est connue, même de loin", () => {
-    expect(guardFound({ known: "exact", value: 3 })).toBe(true);
-    expect(guardFound({ known: "range", low: 3, high: 5 })).toBe(true);
-    expect(guardFound({ known: "none" })).toBe(false);
   });
 });
 

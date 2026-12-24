@@ -1,4 +1,4 @@
-import { attacksToday, isAlly, isNewcomer, protectedUntil, raidOffer, sortieAt } from "@o27/core";
+import { attackEndsShield, attacksToday, isAlly, raidOffer, sortieAt } from "@o27/core";
 import type { PlayerState, Rival, Sortie } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { Order, TextKey, TroopId } from "@o27/data";
@@ -17,6 +17,7 @@ import { counterOf, rivalFight } from "../game/targetForecast";
 import type { Fight } from "../game/targetForecast";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { isVisible } from "../game/unlock";
 import { useParty } from "../game/useParty";
 import type { PartyPick } from "../game/useParty";
 import { LineIcon } from "./LineIcon";
@@ -82,7 +83,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
         <RivalKnown {...{ ...known, offer }} level={spying.level} />
       )}
       {choosing && (
-        <div className="send-party">
+        <div>
           <PartyLeader {...{ state, lang }} />
           <PartyRows {...{ state, lang, pick }} counter={counterFor(fight, rival, spying)} />
         </div>
@@ -136,7 +137,6 @@ function RivalDock(
       <SendDock
         {...{ state, lang, pick, fight }}
         blocked={blocked === null ? null : { text: blocked, testId: "rival-status" }}
-        forecastId="rival-chance"
         spy={{ first: spying.probes > 0 && fight.guard.known !== "exact", button }}
         note={spying.more && spying.probes === 0 ? noProbeText(state, lang) : undefined}
         label={translate(lang, "action.raid")}
@@ -186,10 +186,9 @@ function RivalWarnings(props: {
   readonly weakened: boolean;
 }) {
   const { state, lang } = props;
-  const guarded = isNewcomer(state) || protectedUntil(state, state.now) > state.now;
   const told: readonly (readonly [string, TextKey, boolean])[] = [
     ["rival-weakened", weakenedKey(state), props.weakened],
-    ["shield-drop", "label.shieldDrop", props.choosing && guarded],
+    ["shield-drop", "label.shieldDrop", props.choosing && attackEndsShield(state, state.now)],
   ];
   return told
     .filter(([, , shown]) => shown)
@@ -218,7 +217,7 @@ function RivalNotes(props: Known & { readonly spying: Spying }) {
   const t = (key: TextKey): string => translate(lang, key);
   return (
     <>
-      {state.tier >= BALANCE.ocean.tier && (
+      {isVisible("worldMap", state.tier) && (
         <p className="send-note" data-testid="rival-zone">
           {placeLine(lang, rival, rival.zone)}
         </p>

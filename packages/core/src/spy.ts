@@ -111,6 +111,16 @@ export function guardEstimate(guard: number): { readonly low: number; readonly h
   };
 }
 
+export function marginSpan(
+  value: number,
+  margin: number,
+): { readonly low: number; readonly high: number } {
+  return {
+    low: Math.floor((value * (100 - margin)) / 100),
+    high: Math.ceil((value * (100 + margin)) / 100),
+  };
+}
+
 /**
  * Ce que voit la sonde chez un organisme simulé (ADR 0146) : sa garde exacte, si le niveau la
  * révèle, telle que le joueur la rencontre (ses bonus d'attaque l'affaiblissent), comme sa fiche

@@ -72,7 +72,6 @@ export function PreySheet(props: Props) {
           <SendDock
             {...{ state, lang, pick, fight }}
             blocked={blocked === null ? null : { text: blocked, testId: "prey-status" }}
-            forecastId="prey-chance"
             label={translate(lang, "action.hunt")}
             testId="prey-send"
             onSend={() => {
@@ -84,7 +83,7 @@ export function PreySheet(props: Props) {
       onClose={props.onClose}
     >
       {choosing && (
-        <div className="send-party">
+        <div>
           <PartyLeader {...{ state, lang }} />
           <PartyRows {...{ state, lang, pick, counter }} />
         </div>

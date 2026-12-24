@@ -1,4 +1,4 @@
-import { harvestRoom, placeOffer, sortieAt } from "@o27/core";
+import { harvestRoom, placeOffer, restingMs, sortieAt } from "@o27/core";
 import type { Place, PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { placeBlocked } from "../game/blocked";
@@ -26,7 +26,7 @@ export function PlaceSheet({
   const t = (key: TextKey): string => translate(lang, key);
   const offer = placeOffer(place);
   const mine = sortieAt(state, "expedition", place.id);
-  const restingFor = (state.placeReadyAt[place.id] ?? 0) - state.now;
+  const restingFor = restingMs(state, place.id);
   const room = harvestRoom(state, offer.resource);
 
   const blocked = placeBlocked(state, { place: place.id, restingFor, energy: offer.energy }, lang);

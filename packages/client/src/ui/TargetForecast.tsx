@@ -1,5 +1,5 @@
 import { partySize } from "@o27/core";
-import type { TroopId } from "@o27/data";
+import type { Party } from "@o27/core";
 import type { CSSProperties } from "react";
 import {
   bubbleVoice,
@@ -16,8 +16,6 @@ import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 import "./TargetForecast.css";
 
-type Party = Readonly<Record<TroopId, number>>;
-
 const WORDED = { empty: "cut.fore.empty", unknown: "cut.fore.unknown" } as const;
 
 export function TargetForecast(props: {
@@ -25,7 +23,6 @@ export function TargetForecast(props: {
   readonly fight: Fight;
   readonly party: Party;
   readonly troops: Party;
-  readonly testId: string;
 }) {
   const { lang, fight, party, troops } = props;
   const empty = partySize(party) === 0;
@@ -37,7 +34,7 @@ export function TargetForecast(props: {
   const missing = empty ? null : shortfall(fight, party, troops);
   const gauge = gaugeOf(fight, party, troops);
   return (
-    <div className={`forecast is-${verdict}`} data-testid={props.testId} aria-live="polite">
+    <div className={`forecast is-${verdict}`} data-testid="forecast" aria-live="polite">
       <p className="voice-only">{forecastVoice(verdict, margin, lang)}</p>
       {guard !== null && (
         <p className="voice-only">

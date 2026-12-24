@@ -74,6 +74,11 @@
   white-space: nowrap;
 }
 
+.send-fact
+  :is([data-icon="sugar"], [data-icon="bricks"], [data-icon="proteins"], [data-icon="energy"]) {
+  color: var(--icon);
+}
+
 .send-fact.is-gain {
   color: var(--green);
 }

@@ -22,12 +22,10 @@ import {
   spiedLevel,
   spyReveal,
 } from "@o27/core";
-import type { PlayerState, Rival } from "@o27/core";
+import type { Party, PlayerState, Rival } from "@o27/core";
 import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { PreyKind, TroopId } from "@o27/data";
 import type { CutTarget } from "./cutTargets";
-
-type Party = Readonly<Record<TroopId, number>>;
 
 /** Ce que l'écran sait de la garde à battre. */
 export type Guard =
@@ -242,8 +240,6 @@ export function gaugeOf(fight: Fight, party: Party, troops: Party): Gauge | null
   const full = Math.max(1, fight.force(troops), high) * GAUGE_ROOM;
   return { fill: fight.force(party) / full, low: low / full, high: high / full };
 }
-
-export const guardFound = (guard: Guard): boolean => worstGuard(guard) !== null;
 
 const SAMPLE = 100;
 

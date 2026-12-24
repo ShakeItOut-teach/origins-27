@@ -4,7 +4,7 @@
  * première raison qui tient est la seule dite. Pendant un trajet, c'est toujours celle-là, comme
  * pour le moteur (`waitsForMove`).
  */
-import { humanTarget, isAlly, partyOf, versusBlock, waitsForMove } from "@o27/core";
+import { humanTarget, isAlly, partyOf, restingMs, versusBlock, waitsForMove } from "@o27/core";
 import type { PlayerState, Rival } from "@o27/core";
 import type { OrderType, TroopId } from "@o27/data";
 import { cellsBlocked, sortieBlocked } from "./sortieText";
@@ -47,7 +47,7 @@ export function raidBlocked(state: PlayerState, raid: RaidSituation, lang: Lang)
  */
 export function outOfReach(state: PlayerState, rival: Rival): boolean {
   if (isAlly(state, rival)) return true;
-  if ((state.placeReadyAt[rival.id] ?? 0) > state.now) return true;
+  if (restingMs(state, rival.id) > 0) return true;
   if (!rival.human) return false;
   const target = humanTarget(state, rival);
   return target === null || versusBlock(state, target) !== null;
@@ -109,7 +109,7 @@ export function preyBlocked(state: PlayerState, hunt: HuntSituation, lang: Lang)
   if (hunt.closed !== undefined && hunt.closed !== null) return hunt.closed;
   const out = sortieBlocked(state, hunt.target.id, lang);
   if (out !== null) return out;
-  const restingFor = (state.placeReadyAt[hunt.target.id] ?? 0) - state.now;
+  const restingFor = restingMs(state, hunt.target.id);
   if (restingFor > 0) {
     return translate(lang, "state.restingFor").replace("{t}", formatDuration(restingFor, lang));
   }

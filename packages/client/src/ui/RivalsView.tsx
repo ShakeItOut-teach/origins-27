@@ -1,4 +1,4 @@
-import { nearRivals, raidOffer, sortieAt } from "@o27/core";
+import { nearRivals, raidOffer, restingMs, sortieAt } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { useState } from "react";
@@ -37,7 +37,7 @@ export function RivalsView({ state, lang, onOrder }: Props) {
         {rivals.map((rival) => {
           const offer = raidOffer(state, rival, state.now);
           const spiedFor = (state.spiedUntil[rival.id] ?? 0) - state.now;
-          const closedFor = (state.placeReadyAt[rival.id] ?? 0) - state.now;
+          const closedFor = restingMs(state, rival.id);
           const mine = sortieAt(state, "raid", rival.id);
           const guard = rivalFight(state, rival).guard;
           const shown = guard.known === "none" ? t("label.guardUnknown") : guardText(guard, lang);

@@ -1,5 +1,5 @@
 import { partySize } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { Party, PlayerState } from "@o27/core";
 import type { TroopId } from "@o27/data";
 import { useState } from "react";
 import { noteGesture } from "./gestures";
@@ -17,8 +17,6 @@ import type { PartyTarget } from "./partyMemory";
 import { deviceShelf } from "./shelf";
 import { justEnough } from "./targetForecast";
 import type { Fight } from "./targetForecast";
-
-type Party = Readonly<Record<TroopId, number>>;
 
 export interface PartyPick {
   readonly party: Party;

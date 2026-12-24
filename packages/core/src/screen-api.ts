@@ -14,4 +14,6 @@ export { leviathanRefusal } from "./leviathan";
 export { zoneFacts } from "./ocean";
 export { findPredator, oceanPredators, predatorOffer, reachablePredators } from "./predators";
 export type { Predator } from "./predators";
+export { attackEndsShield } from "./protection";
 export { forceAgainst, rivalFace } from "./rivals";
+export { marginSpan } from "./spy";

@@ -1,9 +1,8 @@
-import { partyOf } from "@o27/core";
+import { partyOf, partySize } from "@o27/core";
+import type { Party } from "@o27/core";
 import { TROOP_IDS } from "@o27/data";
 import type { Gesture, TroopId } from "@o27/data";
 import { rowsOf } from "./army";
-
-type Party = Readonly<Record<TroopId, number>>;
 
 export type Shortcut = "all" | "third" | "just";
 export type ChosenBy = Shortcut | "typed" | "slid" | "added" | "last";
@@ -35,7 +34,7 @@ function within(party: Party, troops: Party): Record<TroopId, number> {
 
 export function thirdOf(troops: Party): Record<TroopId, number> {
   const third = partyOf();
-  let left = Math.ceil(TROOP_IDS.reduce((sum, id) => sum + troops[id], 0) / 3);
+  let left = Math.ceil(partySize(troops) / 3);
   for (const id of TROOP_IDS) {
     third[id] = Math.floor(troops[id] / 3);
     left -= third[id];

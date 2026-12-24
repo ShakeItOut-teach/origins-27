@@ -1,4 +1,4 @@
-import { partyOf } from "@o27/core";
+import { partyOf, partySize } from "@o27/core";
 import { TROOP_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -11,9 +11,6 @@ import {
 } from "./partyChoice";
 import { rowsOf } from "./army";
 
-const total = (party: Readonly<Record<string, number>>): number =>
-  TROOP_IDS.reduce((sum, id) => sum + (party[id] ?? 0), 0);
-
 const ARMY = partyOf({ toxic: 9, scout: 6, guardian: 5, hunter: 36, swift: 12 });
 
 describe("un tiers de l'armée", () => {
@@ -21,14 +18,14 @@ describe("un tiers de l'armée", () => {
     expect(thirdOf(ARMY)).toEqual(
       partyOf({ toxic: 3, scout: 2, guardian: 2, hunter: 12, swift: 4 }),
     );
-    expect(total(thirdOf(ARMY))).toBe(23);
+    expect(partySize(thirdOf(ARMY))).toBe(23);
   });
 
   it("une troupe seule peut rester entière à la maison, jamais toute l'armée", () => {
     const small = partyOf({ toxic: 2, guardian: 1, hunter: 8, swift: 2 });
     expect(thirdOf(small)).toEqual(partyOf({ toxic: 1, hunter: 3, swift: 1 }));
-    expect(total(thirdOf(partyOf({ hunter: 1 })))).toBe(1);
-    expect(total(thirdOf(partyOf({ hunter: 1, swift: 1, armored: 1 })))).toBe(1);
+    expect(partySize(thirdOf(partyOf({ hunter: 1 })))).toBe(1);
+    expect(partySize(thirdOf(partyOf({ hunter: 1, swift: 1, armored: 1 })))).toBe(1);
   });
 
   it("aucune cellule : personne ne part", () => {
@@ -42,7 +39,7 @@ describe("un tiers de l'armée", () => {
         troops[id] = (seed * (index + 3) * 7919) % (index % 3 === 0 ? 4 : 97);
       });
       const third = thirdOf(troops);
-      expect(total(third)).toBe(Math.ceil(total(troops) / 3));
+      expect(partySize(third)).toBe(Math.ceil(partySize(troops) / 3));
       for (const id of TROOP_IDS) {
         expect(third[id]).toBeGreaterThanOrEqual(Math.floor(troops[id] / 3));
         expect(third[id]).toBeLessThanOrEqual(Math.ceil(troops[id] / 3));

@@ -52,11 +52,15 @@ export function isNewcomer(state: PlayerState): boolean {
   );
 }
 
+export function attackEndsShield(state: PlayerState, at: number): boolean {
+  return protectedUntil(state, at) > at || isNewcomer(state);
+}
+
 /** Attaquer fait tomber toute protection : les rivaux peuvent revenir plus tôt. */
 export function dropShield(state: PlayerState, at: number): PlayerState {
+  if (!attackEndsShield(state, at)) return state;
   const night = nightEnd(state, at);
   const newcomer = isNewcomer(state);
-  if (state.shieldUntil <= at && night === 0 && !newcomer) return state;
   const soon = at + nextDelay(state, at);
   return {
     ...state,

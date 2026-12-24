@@ -2,6 +2,7 @@ import {
   humanTarget,
   isAlly,
   receptorLevel,
+  restingMs,
   slotOf,
   slotRelation,
   spiedLevel,
@@ -58,7 +59,7 @@ export function raidSituation(
     rival: rival.id,
     ally: isAlly(state, rival),
     humanBlock: versusText(state, targetOf(state, rival), lang),
-    closedFor: (state.placeReadyAt[rival.id] ?? 0) - state.now,
+    closedFor: restingMs(state, rival.id),
     energy,
   };
 }

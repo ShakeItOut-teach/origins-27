@@ -1,4 +1,4 @@
-import { MICRO, rivalStats, seasonDay, spyReveal } from "@o27/core";
+import { marginSpan, MICRO, rivalStats, seasonDay, spyReveal } from "@o27/core";
 import type { HumanIntel, PlayerState, RaidOffer, Rival } from "@o27/core";
 import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { ResourceId, TextKey } from "@o27/data";
@@ -51,7 +51,7 @@ export function RivalReport(props: {
   const t = (key: TextKey): string => translate(lang, key);
   const reveal = spyReveal(level);
   const full = rivalStats(rival, seasonDay(state, state.now));
-  const margin = reveal.troopsMargin;
+  const span = reveal.troopsMargin === null ? null : marginSpan(full.attack, reveal.troopsMargin);
   return (
     <Report {...{ lang, level }}>
       {reveal.total && (
@@ -71,14 +71,14 @@ export function RivalReport(props: {
           }}
         />
       )}
-      {margin !== null && (
+      {span !== null && (
         <>
           <p className="send-note" data-testid="rival-troops">
-            {margin === 0
+            {span.low === span.high
               ? fillText(t("spy.troopsExact"), { n: String(full.attack) })
               : fillText(t("spy.troops"), {
-                  a: String(Math.floor((full.attack * (100 - margin)) / 100)),
-                  b: String(Math.ceil((full.attack * (100 + margin)) / 100)),
+                  a: String(span.low),
+                  b: String(span.high),
                 })}
           </p>
           <Weakness kind={rival.kind} lang={lang} />

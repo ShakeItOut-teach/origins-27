@@ -19,7 +19,6 @@ export function SendDock(props: {
   readonly pick: PartyPick;
   readonly blocked: { readonly text: string; readonly testId: string } | null;
   readonly fight?: Fight | undefined;
-  readonly forecastId?: string;
   readonly spy?: { readonly first: boolean; readonly button: ReactNode } | undefined;
   readonly note?: string | undefined;
   readonly label: string;
@@ -36,12 +35,7 @@ export function SendDock(props: {
   return (
     <>
       {free && fight !== undefined && (
-        <TargetForecast
-          {...{ lang, fight }}
-          party={pick.party}
-          troops={state.troops}
-          testId={props.forecastId ?? "forecast"}
-        />
+        <TargetForecast {...{ lang, fight }} party={pick.party} troops={state.troops} />
       )}
       {blocked !== null && (
         <p className="send-why" data-testid={blocked.testId}>
