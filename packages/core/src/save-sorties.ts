@@ -14,6 +14,7 @@ import type { Expedition, Hunt, Raid, Sortie } from "./types";
 type Raw = Readonly<Record<string, unknown>>;
 
 const TRIP = ["loot", "energy", "restMs", "startedAt", "returnsAt"] as const;
+const PLANNED = ["plannedReturnsAt"] as const;
 const HUNT = ["power", "proteins", "energy", "restMs"] as const;
 const RAID = ["power", "sugar", "bricks", "proteins", "energy", "restMs"] as const;
 const TIMES = ["startedAt", "arrivesAt", "resolveAt", "returnsAt"] as const;
@@ -45,6 +46,7 @@ function readExpedition(value: Raw): Expedition {
     kind: PLACE_KINDS.find((id) => id === value.kind) ?? invalid(what),
     ...readCounts(TRIP, value, [], what),
     cancelled: flag(value.cancelled, what),
+    ...(value.plannedReturnsAt === undefined ? {} : readCounts(PLANNED, value, [], what)),
     ...(value.auto === true ? { auto: true } : {}),
   };
 }

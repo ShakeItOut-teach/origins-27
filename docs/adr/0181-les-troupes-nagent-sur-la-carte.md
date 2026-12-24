@@ -47,7 +47,9 @@ refuse. La route était une ligne droite : le groupe passait sous les lieux et s
    trois petits grains en diagonale pour les protéines (_choix de Claude_ : le film A montrait un seul
    rond, qui se confondait avec les points de l'océan). Le groupe perd la même part
    de ses cellules que la sortie, au moins une rentre tant qu'il reste une survivante, et celles qui sont
-   perdues s'effacent sur place au moment du retour. Rappelées, elles font demi-tour là où elles étaient.
+   perdues s'effacent sur place au moment du retour. Rappelées, elles font demi-tour là où elles étaient :
+   une récolte garde pour cela son heure de retour prévue au départ (`plannedReturnsAt`, champ facultatif
+   de la sauvegarde 37).
    Chaque sorte a sa nage, celle de l'ADR 0107 (`game/tripGait.ts`) : fouet, ondulation, bonds,
    reptation, cils, marche ou dérive. Cils, marche et dérive avancent du même pas ; la dérive gonfle
    et ondule aussi son corps. La Cuirassée, elle, avance lourdement, en se dandinant à peine, et ferme

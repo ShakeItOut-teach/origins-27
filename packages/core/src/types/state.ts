@@ -131,6 +131,7 @@ export interface Expedition {
   readonly returnsAt: number;
   /** Rappelée par le joueur : elle revient à vide. */
   readonly cancelled: boolean;
+  readonly plannedReturnsAt?: number;
   readonly auto?: true;
 }
 

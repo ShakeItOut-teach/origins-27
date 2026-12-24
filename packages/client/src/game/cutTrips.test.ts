@@ -1,4 +1,4 @@
-import { partyOf, sortieArrival } from "@o27/core";
+import { deserializeState, partyOf, serializeState, sortieArrival } from "@o27/core";
 import type { PlayerState, Sortie } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { cutTrips } from "./cutTrips";
@@ -47,6 +47,20 @@ describe("les heures d'un trajet", () => {
     const { times } = only(state);
     expect(times.arrivesAt).toBe(sortieArrival(first(state)));
     expect(times.leavesAt).toBe(times.arrivesAt);
+  });
+
+  it("une récolte rappelée fait demi-tour là où elle était", () => {
+    const state = sent(troopPlayer(), trip(0));
+    const { startedAt, returnsAt } = first(state);
+    for (const part of [0.1, 0.3, 0.49, 0.6, 0.9]) {
+      const now = Math.round(startedAt + part * (returnsAt - startedAt));
+      const before = { ...state, now };
+      const recalled = deserializeState(serializeState(sent(before, { type: "cancelExpedition" })));
+      expect(recalled.now).toBe(now);
+      expect(Math.abs(only(recalled).reach - only(before).reach)).toBeLessThan(0.01);
+      const home = first(recalled).returnsAt;
+      expect(only(recalled, now + (home - now) / 2).reach).toBeLessThan(only(before).reach);
+    }
   });
 
   it("un duel qui attend le serveur reste sur sa cible, sans heure de retour", () => {
