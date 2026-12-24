@@ -19,7 +19,7 @@ import { BattleSheet } from "./LazyBattleSheet";
 import { SheetFrame } from "./SheetFrame";
 import type { StoryActions } from "./StoryNext";
 import "./Journal.css";
-import "./WaitBadge.css";
+import "./WordChoice.css";
 
 const TABS: readonly JournalTab[] = ["all", "fights", "harvests"];
 
@@ -72,14 +72,14 @@ export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) 
       onClose={onClose}
     >
       <div className="story-tabs">
-        <div className="rank-tabs" role="tablist">
+        <div className="word-choices" role="tablist">
           {TABS.map((id) => (
             <button
               key={id}
               type="button"
               role="tab"
               aria-selected={tab === id}
-              className={`rank-tab${tab === id ? " is-on" : ""}`}
+              className={`word-choice${tab === id ? " is-on" : ""}`}
               data-testid={`journal-tab-${id}`}
               onClick={() => {
                 setTab(id);

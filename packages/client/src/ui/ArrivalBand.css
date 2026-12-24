@@ -58,23 +58,3 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-
-/*
- * Sur la carte, l'océan prend tout l'écran : le bandeau se pose en bas, juste au-dessus de la
- * barre des onglets, devant la carte, à la largeur de la rangée des rubriques (ADR 0130). La page
- * lui garde sa place (`--dock-room`, theme/app.css), et les boutons du bas de l'océan montent
- * d'autant (ui/WorldView.css) : rien n'est caché dessous.
- */
-.page:has(.arrival-band.is-over-map) {
-  --dock-room: calc(var(--touch) + 2 * var(--space-2));
-}
-
-.arrival-band.is-over-map {
-  position: fixed;
-  right: 0;
-  bottom: calc(var(--tabs-room, 0px) + var(--space-2));
-  left: 0;
-  z-index: var(--layer-tabs);
-  width: min(100% - 2 * var(--page-side, var(--space-4)), 640px);
-  margin: 0 auto;
-}

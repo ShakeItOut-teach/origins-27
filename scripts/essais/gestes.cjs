@@ -22,7 +22,7 @@ const ARMY = `${SLOW}
   state.heroes.offense = "heros-limule";`;
 
 const LOCAL = {
-  "o27.onglets.v1": JSON.stringify(["heroes", "cell", "map", "stories", "more"]),
+  "o27.onglets.v2": JSON.stringify(["cell", "evolve", "map", "stories", "season", "alliance"]),
   "o27.coupe.v1": JSON.stringify({
     zone: 0,
     world: true,

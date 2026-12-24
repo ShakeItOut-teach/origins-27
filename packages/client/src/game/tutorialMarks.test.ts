@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { MAX_RELEASED_TIER, TUTORIALS, TUTORIAL_MARKS, TUTORIAL_PLACES } from "@o27/data";
 import {
   MARK_SELECTORS,
-  TUTORIAL_PLACE_OF,
   canReach,
   canTeach,
   isAtPlace,
@@ -144,10 +143,9 @@ describe("les repères des tutos à l'écran", () => {
   it("chaque endroit est un onglet et une rubrique qui existent en fin de saison", () => {
     for (const place of TUTORIAL_PLACES) {
       expect(canReach(place, everything), place).toBe(true);
-      const { tab, rubric } = TUTORIAL_PLACE_OF[place];
       expect(code, place).toContain("data-testid={`tab-${tab}`}");
-      if (rubric !== null) expect(code, place).toContain("data-testid={`rubric-${item.id}`}");
-      expect(tab).not.toBe("");
+      expect(code, place).toContain("data-testid={`rubric-${page}`}");
+      expect(code, place).toContain("testId: `rubric-${id}`");
     }
   });
 
@@ -156,6 +154,8 @@ describe("les repères des tutos à l'écran", () => {
     expect(isAtPlace({ tab: "map", rubric: "chart" }, "map")).toBe(true);
     expect(isAtPlace({ tab: "map", rubric: "events" }, "map")).toBe(false);
     expect(isAtPlace({ tab: "map", rubric: "events" }, "events")).toBe(true);
+    expect(isAtPlace({ tab: "cell", rubric: "chests" }, "cell")).toBe(false);
+    expect(isAtPlace({ tab: "cell", rubric: "chests" }, "quests")).toBe(true);
   });
 
   it("sans alliance, pas de tuto qui passe par l'alliance ; tôt, pas d'onglet fermé", () => {
@@ -167,51 +167,67 @@ describe("les repères des tutos à l'écran", () => {
     for (const tutorial of TUTORIALS) expect(canTeach(tutorial.steps, everything)).toBe(true);
   });
 
-  it("l'anneau mène à l'onglet, ou à Plus puis à la porte de la page (ADR 0138)", () => {
-    expect(placeSelector({ tab: "cell", rubric: null }, "contest")).toBe(
-      '[data-testid="tab-more"]',
+  it("l'anneau mène à l'onglet, puis à la page de sa rangée (ADR 0172)", () => {
+    expect(placeSelector({ tab: "cell", rubric: "slide" }, "contest")).toBe(
+      '[data-testid="tab-season"]',
     );
-    expect(placeSelector({ tab: "more", rubric: "power" }, "contest")).toBe(
-      '[data-testid="tab-more"]',
-    );
-    expect(placeSelector({ tab: "more", rubric: "hub" }, "contest")).toBe(
+    expect(placeSelector({ tab: "season", rubric: "power" }, "contest")).toBe(
       '[data-testid="rubric-contest"]',
     );
-    expect(placeSelector({ tab: "map", rubric: "chart" }, "cell")).toBe('[data-testid="tab-cell"]');
-  });
-
-  it("la lame se retrouve par son onglet, une partie de l'alliance par sa porte", () => {
-    expect(placeSelector({ tab: "cell", rubric: "genes" }, "cell")).toBe(
-      '[data-testid="tab-cell"]',
+    expect(placeSelector({ tab: "season", rubric: "contest" }, "ranking")).toBe(
+      '[data-testid="tab-season"]',
     );
-    expect(isAtPlace({ tab: "cell", rubric: "genes" }, "cell")).toBe(false);
-    expect(isAtPlace({ tab: "cell", rubric: "slide" }, "cell")).toBe(true);
-    expect(placeSelector({ tab: "more", rubric: "news" }, "allianceHelp")).toBe(
-      '[data-testid="tab-more"]',
-    );
-    expect(placeSelector({ tab: "more", rubric: "hub" }, "allianceHelp")).toBe(
+    expect(placeSelector({ tab: "alliance", rubric: "news" }, "allianceHelp")).toBe(
       '[data-testid="rubric-help"]',
     );
+    expect(placeSelector({ tab: "map", rubric: "chart" }, "cell")).toBe('[data-testid="tab-cell"]');
+    expect(placeSelector({ tab: "cell", rubric: "stock" }, "cell")).toBe(
+      '[data-testid="tab-cell"]',
+    );
+  });
+
+  it("les coffres : le Symbiosome sur la cellule, l'onglet Cellule d'ailleurs", () => {
+    const onCell = placeSelector({ tab: "cell", rubric: "slide" }, "quests");
+    expect(onCell).toContain('[data-testid="slot-symbiosome"]');
+    expect(onCell).toContain('[data-testid="table-symbiosome"]');
+    for (const here of [
+      { tab: "map", rubric: "chart" },
+      { tab: "cell", rubric: "stock" },
+    ] as const) {
+      expect(placeSelector(here, "quests")).toBe('[data-testid="tab-cell"]');
+    }
+  });
+
+  it.each([
+    ["calendar", "season-next"],
+    ["events", "events-open"],
+  ] as const)("%s : le repère du haut fermé, puis son bouton", (place, link) => {
+    const selector = placeSelector({ tab: "cell", rubric: "slide" }, place);
+    expect(selector).toBe(
+      `[data-testid="rail-events"][aria-expanded="false"], [data-testid="${link}"]`,
+    );
+    expect(code).toContain(`data-testid="${link}"`);
+    expect(code).toContain("data-testid={`rail-${item.id}`}");
   });
 });
 
 describe("les onglets où mène un tuto (ADR 0147)", () => {
-  it("chaque endroit : l'onglet même que le cadre entoure pour y mener", () => {
+  it("chaque endroit : l'onglet même que le cadre entoure pour y mener, d'un autre onglet", () => {
     for (const place of TUTORIAL_PLACES) {
       const [tab] = tutorialTabs([{ at: place }]);
-      expect(placeSelector({ tab: "cell", rubric: "slide" }, place)).toBe(
-        `[data-testid="tab-${String(tab)}"]`,
-      );
+      const here = { tab: tab === "map" ? "cell" : "map", rubric: null } as const;
+      if (tab === undefined) expect(["calendar", "events"]).toContain(place);
+      else expect(placeSelector(here, place)).toBe(`[data-testid="tab-${tab}"]`);
     }
     expect(tutorialTabs([{ touch: "heroOpen" }])).toEqual([]);
   });
 
-  it("le tuto du classement montre Plus, même si Récits n'a jamais été visité", () => {
+  it("le tuto du classement montre Saison, même si Récits n'a jamais été visité", () => {
     const rank = TUTORIALS.find((tutorial) => tutorial.id === "Rank");
-    const open: Tab[] = ["cell", "map", "heroes", "stories", "more"];
+    const open: Tab[] = ["cell", "evolve", "map", "stories", "season"];
     const need = tutorialTabs(rank?.steps ?? []);
-    expect(need).toEqual(["more"]);
-    expect(shownTabs(open, ["heroes", "cell", "map"], false, need)).toContain("more");
+    expect(need).toEqual(["season"]);
+    expect(shownTabs(open, ["cell", "evolve", "map"], false, need)).toContain("season");
   });
 });
 

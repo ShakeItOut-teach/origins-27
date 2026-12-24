@@ -27,13 +27,13 @@ export const frRanking = {
   "label.leagueReward": "Chaque minuit",
   "ranking.power": "Puissance",
   "ranking.cell": "Cellule",
-  "ranking.troops": "Troupes",
+  "ranking.troops": "Cellules filles",
   "ranking.loot": "Pillards",
   "ranking.defense": "Défense",
   "ranking.power.text":
-    "La cellule et ses troupes, ensemble. C’est ce classement qui fixe votre ligue.",
+    "La cellule et ses cellules filles, ensemble. C’est ce classement qui fixe votre ligue.",
   "ranking.cell.text": "Organites, mutations et zone atteinte.",
-  "ranking.troops.text": "Toutes vos cellules filles, à la maison comme en sortie.",
+  "ranking.troops.text": "Toutes vos cellules filles, à la maison comme en chemin.",
   "ranking.loot.text": "Tout ce que vous avez pris à des rivaux.",
   "ranking.defense.text": "Les attaques que vous avez repoussées.",
   "league.0.name": "Superprédateur",
@@ -57,7 +57,7 @@ export const frRanking = {
   "stock.constructionIdle":
     "Aucun chantier en cours : lancez-en un en touchant un organite de la cellule.",
   "stock.researchIdle":
-    "Aucune évolution en cours : lancez-en une dans l’onglet Cellule, rubrique Évolutions.",
+    "Aucune évolution en cours : lancez-en une dans l’onglet Évoluer, page Évolutions.",
   "chest.leagueName": "Coffre de ligue · {league}",
   "action.boostConstruction": "Accélérer le chantier",
   "action.boostResearch": "Accélérer l’évolution",

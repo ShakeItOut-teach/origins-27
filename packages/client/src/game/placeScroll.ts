@@ -19,7 +19,6 @@ export function placeKey(place: Place): string {
 }
 
 function isCell(key: string): boolean {
-  // La lame seule (ADR 0134) : ses rubriques d'évolution, elles, gardent leur hauteur.
   return key === "cell/" || key === "cell/slide";
 }
 
@@ -101,16 +100,13 @@ const WHEEL = ["wheel"] as const;
  * dit plus où l'on était dans l'ancienne. Une hauteur que la page, encore courte, ne peut pas
  * atteindre reste demandée jusqu'à ce qu'elle grandisse, ou que le joueur reprenne la main : il
  * touche la page, appuie sur une touche, ou fait défiler à la molette ou au pavé.
- *
- * Le clic sur un onglet est écouté deux fois : avant le jeu (retoucher l'onglet ouvert remonte en
- * haut), puis après (la page a changé ; si elle n'a pas changé, l'arrivée par un onglet est
- * oubliée, pour qu'un changement de page venu d'ailleurs ouvre en haut).
  */
 export function scrollMemory(page: ScrollPage, note: () => void): ScrollMemory {
   let spots: Spots = new Map();
   let shown: string | null = null;
   let lastY = 0;
   let viaTabs = false;
+  let retouched = false;
   let pending: number | null = null;
 
   const reach = (y: number): void => {
@@ -134,16 +130,18 @@ export function scrollMemory(page: ScrollPage, note: () => void): ScrollMemory {
     lastY = pending ?? page.scrollY;
   };
   const click = (event: { readonly target: unknown }): void => {
-    if (touchOf(event.target) !== "current") return;
-    pending = null;
-    page.scrollTo(0, 0);
-    lastY = 0;
+    retouched = touchOf(event.target) === "current";
   };
   const letGo = (): void => {
     pending = null;
   };
   const settle = (): void => {
     viaTabs = false;
+    if (!retouched) return;
+    retouched = false;
+    pending = null;
+    page.scrollTo(0, 0);
+    lastY = 0;
   };
   const options = { passive: true, capture: true };
   for (const type of READ) page.addEventListener(type, read, options);

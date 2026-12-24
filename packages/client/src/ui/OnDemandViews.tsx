@@ -195,7 +195,6 @@ export function TournamentSection(props: ComponentProps<typeof TournamentSection
   return <OnDemand part={tournamentSection} props={props} />;
 }
 
-/** L'onglet Héros et ses styles (ADR 0139) : ils ne sont pas du premier chargement. */
 export function HeroesView(props: ComponentProps<typeof HeroesViewNow>) {
   return <OnDemand part={heroesView} props={props} />;
 }

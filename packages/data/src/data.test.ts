@@ -196,10 +196,18 @@ describe("équilibrage", () => {
     }
   });
 
+  const firstToBuild = ORGANELLE_IDS.filter(
+    (id) => BALANCE.organelles[id].tier <= 1 && !BIRTH_ORGANELLES.includes(id),
+  );
+
   it("il y a assez d'organites au palier 1 pour atteindre le palier 2", () => {
     const needed = UNLOCKS[2]?.condition?.atLeast ?? 0;
-    const available = ORGANELLE_IDS.filter((id) => BALANCE.organelles[id].tier <= 1).length;
-    expect(available).toBeGreaterThanOrEqual(needed);
+    expect(firstToBuild.length).toBeGreaterThanOrEqual(needed);
+  });
+
+  it("on n'atteint pas le palier 2 sans la Vacuole, seul chemin du stock (ADR 0172)", () => {
+    const needed = UNLOCKS[2]?.condition?.atLeast ?? 0;
+    expect(firstToBuild.filter((id) => id !== "vacuole").length).toBeLessThan(needed);
   });
 
   it("chaque mutation a un trait visible différent", () => {

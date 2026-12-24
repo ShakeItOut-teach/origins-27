@@ -9,10 +9,6 @@ import { translate } from "../game/text";
 import { HeroesView } from "./HeroesView";
 import { HeroMedal, HeroPlate } from "./HeroPlate";
 
-/**
- * L'onglet Héros (ADR 0139) : l'équipe en haut de sa page d'arrivée, les coffres et les quêtes
- * dessous, la collection derrière une ligne d'icônes ; un seul « ? », qui ouvre la légende (G-60).
- */
 function player(tier: number): PlayerState {
   const base = createPlayer(7, 0, 1000);
   const before = { ...base, tier, quests: tier >= 8 ? drawQuests(base, 0) : null };
@@ -35,7 +31,7 @@ const page = (state: PlayerState, view: HeroView): string =>
 /** Combien de fois ce morceau est écrit dans la page. */
 const count = (html: string, part: string): number => html.split(part).length - 1;
 
-describe("l'onglet Héros : l'équipe d'abord, la collection derrière ses icônes (ADR 0139)", () => {
+describe("les pages des héros : l'équipe d'abord, la collection derrière ses icônes (ADR 0139)", () => {
   it("la page d'arrivée : l'équipe avant les coffres, la porte de la collection, un seul « ? »", () => {
     const html = page(player(8), "chests");
     const door = html.indexOf('data-testid="hero-collection-door"');

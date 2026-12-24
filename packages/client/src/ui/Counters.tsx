@@ -123,7 +123,7 @@ export function Counters(props: Props) {
             <span className="counter-value">
               {formatCount(totalPower(props.state), props.lang)}
             </span>
-            <span className="counter-label">{props.t("rub.power")}</span>
+            <span className="counter-label">{props.t("ranking.power")}</span>
           </div>
         )}
         {attack !== null && (

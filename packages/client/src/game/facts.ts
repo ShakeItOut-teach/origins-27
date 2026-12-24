@@ -186,7 +186,7 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   officer: "legend.officer",
   day: "legend.day",
   energy: "label.energy",
-  power: "rub.power",
+  power: "ranking.power",
   fit: "cut.fore.justEnough",
   add: "cut.fore.add",
   maybe: "cut.fore.maybe",
@@ -207,6 +207,7 @@ export interface LegendEntry {
   readonly text: string;
   /** Une marque tapée plutôt qu'une icône (le « + » d'une case prête, G-07). */
   readonly mark?: string;
+  readonly look?: string;
 }
 
 function iconId(icon: FactIcon): string {

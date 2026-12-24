@@ -27,15 +27,9 @@ interface Props {
   readonly view: HeroView;
   /** Envoie un ordre et rend ce que le moteur en a fait (les événements d'une ouverture). */
   readonly send: (order: Order) => OrderResult;
-  /** Passe à l'autre page de l'onglet. */
   readonly onView: (view: HeroView) => void;
 }
 
-/**
- * La page d'arrivée de l'onglet Héros (ADR 0139) : l'équipe en tête, puis les coffres et les
- * quêtes du jour. Un « ? » discret ouvre la légende de ses icônes (G-60) ; elle n'est calculée
- * qu'ouverte, avec les règles qui ne tiennent pas en icônes.
- */
 function HeroesHome(
   props: Props & {
     readonly onOpenHero: (hero: HeroId) => void;
@@ -90,11 +84,6 @@ function HeroesHome(
   );
 }
 
-/**
- * L'onglet Héros (ADR 0139), chargé à la demande avec ses styles (règle F-15) : sa page
- * d'arrivée, la collection qui s'ouvre depuis l'équipe, puis la fiche d'un héros et l'ouverture
- * des capsules par-dessus.
- */
 export function HeroesView(props: Props) {
   const { state, lang, send } = props;
   const [sheet, setSheet] = useState<HeroId | null>(null);

@@ -1,10 +1,3 @@
-/**
- * L'onglet Héros en icônes et en chiffres (G-60, « en règle générale ») : chaque phrase devient un
- * fait, une icône et son chiffre à l'écran, la phrase gardée pour les lecteurs d'écran. Rien n'est
- * calculé ici : les chiffres viennent du moteur, comme dans `heroView.ts`. Restent écrits les noms
- * des héros, ceux des raretés (le nom double la couleur, G-57), les quêtes à faire et les boutons
- * d'action (un verbe, G-14).
- */
 import {
   chestChances,
   chestsToGuaranteed,

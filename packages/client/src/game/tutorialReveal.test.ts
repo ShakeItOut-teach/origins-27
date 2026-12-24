@@ -114,8 +114,8 @@ describe("la place laissée par l'en-tête et la barre des onglets (ADR 0092)", 
 });
 
 describe("les barres qui ne défilent pas (ADR 0130)", () => {
-  it("l'en-tête et la barre des onglets, sans la rangée des rubriques retirée (ADR 0138)", () => {
+  it("l'en-tête, la rangée des pages d'un onglet et la barre des onglets", () => {
     const bars = FIXED_BARS.split(",").map((bar) => bar.trim());
-    expect(bars).toEqual([".counters", ".tabbar"]);
+    expect(bars).toEqual([".counters", ".page-tabs", ".tabbar"]);
   });
 });

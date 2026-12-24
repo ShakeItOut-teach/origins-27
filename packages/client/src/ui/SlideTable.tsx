@@ -1,11 +1,14 @@
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId, TextKey } from "@o27/data";
 import type { CSSProperties } from "react";
+import { organelleWaiting } from "../game/buildingHomes";
 import { cellSlots } from "../game/cellSlots";
 import type { SlotLook } from "../game/cellSlots";
 import { buildProgress } from "../game/slideSteps";
 import { buildLeft, slotSpoken, spokenLeft } from "../game/cellFacts";
 import { refocus } from "../game/refocus";
+import { waitingLabel } from "../game/tabs";
+import type { Rubric, Waiting } from "../game/tabs";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { MARK_SELECTORS } from "../game/tutorialMarks";
@@ -14,6 +17,7 @@ import type { MenuTrigger } from "../game/nucleusMenu";
 import type { HoldHandlers } from "../game/useHold";
 import type { OrganelleGlyph } from "./OrganelleGlyph";
 import { QueueMark } from "./SlotMarks";
+import { WaitBadge } from "./WaitBadge";
 import "./SlideTable.css";
 
 interface Props {
@@ -31,6 +35,7 @@ interface Props {
   readonly Glyph: typeof OrganelleGlyph;
   /** Les organites que le moteur bâtirait ou monterait maintenant, calculés par la Cellule. */
   readonly ready: ReadonlySet<OrganelleId>;
+  readonly waiting?: Partial<Record<Rubric, Waiting>> | undefined;
 }
 
 /** Ce qu'une case montre d'un coup d'œil, en plus du pictogramme et du niveau. */
@@ -44,13 +49,15 @@ interface TileFacts {
   readonly progress: number | null;
   /** Le moteur le bâtirait ou le monterait maintenant. */
   readonly ready: boolean;
+  readonly waiting: Waiting | undefined;
 }
 
 /** Ce que la case dit à voix haute : le nom, le niveau, puis le chantier, la file, et si c'est possible. */
-function tileLabel(lang: Lang, { slot, spoken, ready }: TileFacts): string {
+function tileLabel(lang: Lang, { slot, spoken, ready, waiting }: TileFacts): string {
   // Comme l'organite sur la lame (game/cellFacts.ts), puis si c'est possible maintenant (F-07).
   const said = slotSpoken(lang, slot, spoken);
-  return ready ? fillText(translate(lang, "slide.withReady"), { o: said }) : said;
+  const named = ready ? fillText(translate(lang, "slide.withReady"), { o: said }) : said;
+  return waitingLabel(lang, named, waiting);
 }
 
 interface TileProps {
@@ -96,6 +103,7 @@ function SlideTile({ lang, facts, hold, trigger, onPick, Glyph }: TileProps) {
         {timer === null && slot.level > 0 && slot.endsAt === null && (
           <span className="slide-tile-level">{slot.level}</span>
         )}
+        <WaitBadge waiting={facts.waiting} on="slot" testId={`table-badge-${slot.id}`} />
       </span>
       <span className="slide-tile-name" aria-hidden="true">
         {t(`organelle.${slot.id}.name`)}
@@ -142,6 +150,7 @@ export function SlideTable(props: Props) {
               spoken: spokenLeft(lang, slot, state.now, timers),
               progress: buildProgress(state, slot.id),
               ready: props.ready.has(slot.id),
+              waiting: organelleWaiting(slot.id, props.waiting),
             }}
             hold={slot.id === "nucleus" ? hold : null}
             trigger={slot.id === "nucleus" ? trigger : {}}

@@ -4,12 +4,12 @@ import { zoneNameKey } from "@o27/data";
 import type { OrganelleId, TextKey } from "@o27/data";
 import { useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { cellSlots } from "../game/cellSlots";
-import type { SlotLook } from "../game/cellSlots";
+import { ringSlots } from "../game/cellSlots";
 import { CoreRoom } from "../game/coreRoom";
 import type { SlidePanel } from "../game/nucleusMenu";
 import { SLIDE_SIZE, coreJoins, placeOn, queuedSpots, settleLayout } from "../game/slideLayout";
 import type { Movable } from "../game/slideLayout";
+import type { Rubric, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
 import { MARK_SELECTORS } from "../game/tutorialMarks";
 import type { Lang } from "../game/text";
@@ -41,6 +41,7 @@ interface Props {
   readonly onPanel: (panel: SlidePanel | null) => void;
   /** L'organite visé par le prochain pas, calculé une fois par la Cellule (F-16), ou `null`. */
   readonly aimed: OrganelleId | null;
+  readonly waiting?: Partial<Record<Rubric, Waiting>> | undefined;
   /** Un organite vient d'être soulevé par un appui long. */
   readonly onLift: () => void;
   /** La phrase de l'appui long, tant qu'il n'a pas servi ; sinon rien. */
@@ -48,10 +49,6 @@ interface Props {
   /** La cellule, posée au milieu de la lame. */
   readonly children: ReactNode;
 }
-
-/** Un organite du tour de la lame : tous, sauf le Noyau, au cœur de la cellule. */
-const onRing = (slot: SlotLook): slot is SlotLook & { readonly id: Movable } =>
-  slot.id !== "nucleus";
 
 /**
  * La lame de microscope (ADR 0134, 0151) : une eau sombre, la cellule dessinée par le jeu au milieu,
@@ -72,7 +69,7 @@ export function Slide(props: Props) {
   };
   const [picked, setPicked] = useState<Movable | null>(null);
   const field = useRef<HTMLDivElement>(null);
-  const slots = isVisible("buildSlots", state.tier) ? cellSlots(state).filter(onRing) : [];
+  const slots = ringSlots(state);
   const layout = settleLayout(
     slots.map((slot) => slot.id),
     look.layout,
@@ -145,6 +142,7 @@ export function Slide(props: Props) {
                 bind={bind}
                 lifting={lifting}
                 aimed={props.aimed}
+                waiting={props.waiting}
                 onPick={props.onPick}
                 onChoose={setPicked}
                 onMove={move}

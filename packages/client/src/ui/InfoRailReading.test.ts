@@ -31,7 +31,7 @@ const found = (tree: unknown, name: string): ReactElement<Marked> | undefined =>
     (one.props.className ?? "").split(" ").includes(name),
   );
 
-const rail = (wake: boolean) =>
+const rail = (wake: boolean, body: (leave: () => void) => string = () => "Touchez un gène.") =>
   mountLive(
     InfoRail,
     {
@@ -43,7 +43,7 @@ const rail = (wake: boolean) =>
           voice: "Tuto",
           icon: null,
           gesture: "railTuto" as const,
-          body: () => "Touchez un gène.",
+          body,
           ...(wake ? { wake: "genes" } : {}),
         },
       ],
@@ -78,5 +78,18 @@ describe("la bulle d'un tuto et la consigne à lire (ADR 0162)", () => {
     const touched = rail(false);
     found(touched.tree(), "info-rail-button")?.props.onClick?.();
     expect(found(touched.tree(), "info-rail-pop")).toBeDefined();
+  });
+
+  it("un bouton de la bulle qui mène à une page la referme : la page se lit en entier (ADR 0172)", () => {
+    reading = null;
+    let leave = (): void => undefined;
+    const opened = rail(false, (close) => {
+      leave = close;
+      return "Événements";
+    });
+    found(opened.tree(), "info-rail-button")?.props.onClick?.();
+    expect(found(opened.tree(), "info-rail-pop")).toBeDefined();
+    leave();
+    expect(found(opened.tree(), "info-rail-pop")).toBeUndefined();
   });
 });

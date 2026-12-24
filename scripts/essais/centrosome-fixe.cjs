@@ -116,7 +116,7 @@ async function start(browser, size, scene) {
     tier: TIER,
     change: stateOf(scene),
     local: {
-      "o27.onglets.v1": JSON.stringify(["heroes", "cell", "map", "stories"]),
+      "o27.onglets.v2": JSON.stringify(["cell", "evolve", "map", "stories"]),
       ...(scene.lang === undefined ? {} : { "o27.langue": scene.lang }),
       ...(scene.last === undefined ? {} : { [LAST]: JSON.stringify(scene.last) }),
     },

@@ -107,7 +107,7 @@ export function TroopRefusal({ state, lang, id, full, cost, onOpen, onGo }: Prop
           onClick={() => {
             if (path.kind === "store") onOpen("vacuole");
             else if (path.kind === "build") onOpen(path.organelle);
-            else onGo({ tab: "map", rubric: null });
+            else onGo({ tab: "map", rubric: "chart" });
           }}
         >
           {text}

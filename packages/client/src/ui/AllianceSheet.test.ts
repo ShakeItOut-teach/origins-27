@@ -1,9 +1,12 @@
-import { DAY_MS, MICRO, advance, createPlayer } from "@o27/core";
+import { DAY_MS, MICRO, advance, createPlayer, seasonDay } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { BALANCE } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { translate } from "../game/text";
 import { AllianceSheet } from "./AllianceSheet";
+import type { AlliancePart } from "./AllianceSheet";
 
 const SEASON = 1_800_000_000_000;
 /** Les alliances s'ouvrent au jour 9 : la saison a alors huit jours pleins. */
@@ -23,6 +26,94 @@ function member(): PlayerState {
     NOW,
   ).state;
 }
+
+function render(part: AlliancePart, patch: Partial<PlayerState>, credits = 0): string {
+  const base = member();
+  if (base.alliance === null) throw new Error("alliance attendue");
+  const alliance = { ...base.alliance, credits };
+  return renderToStaticMarkup(
+    createElement(AllianceSheet, {
+      state: { ...base, alliance, ...patch },
+      lang: "fr",
+      part,
+      onClose: () => undefined,
+      onOrder: () => true,
+    }),
+  );
+}
+
+function given(donations: number, junctions: number): Partial<PlayerState> {
+  const base = member();
+  if (base.alliance === null) throw new Error("alliance attendue");
+  return {
+    organelles: { ...base.organelles, junctions },
+    alliance: { ...base.alliance, donations, day: seasonDay(base, base.now) },
+  };
+}
+
+const off = (html: string, id: string): boolean =>
+  new RegExp(`<button[^>]*disabled=""[^>]*data-testid="${id}"`).test(html);
+
+describe("les technologies de l'alliance", () => {
+  it("les technologies : les Jonctions ajoutent leurs dons du jour", () => {
+    const most = BALANCE.alliance.donation.perDay;
+    const open = render("techs", given(most, 4));
+    expect(open).toContain(`${String(most)}\u00A0/\u00A0${String(most + 3)}`);
+    expect(open).toContain('data-testid="donate-network"');
+    expect(off(open, "donate-network")).toBe(false);
+    expect(off(render("techs", given(most + 3, 4)), "donate-network")).toBe(true);
+    expect(off(render("techs", given(most, 1)), "donate-network")).toBe(true);
+  });
+});
+
+describe("« Donner » éteint", () => {
+  const rows = (html: string): readonly string[] =>
+    html
+      .split('data-testid="tech-')
+      .slice(1)
+      .filter((row) => row.includes('data-testid="donate-'));
+
+  it("Donner éteint dit ce qui manque sous le bouton", () => {
+    const poor = rows(
+      render("techs", { ...given(0, 1), resources: { sugar: 0, bricks: 1e12, proteins: 0 } }),
+    );
+    expect(poor.length).toBeGreaterThan(5);
+    for (const row of poor) expect(row).toContain('data-testid="missing-brief"');
+    const most = BALANCE.alliance.donation.perDay;
+    for (const row of rows(render("techs", given(most, 1)))) {
+      expect(row).toContain(`Dons aujourd’hui\u00A0: ${String(most)}\u00A0/\u00A0${String(most)}.`);
+      expect(row).not.toContain('data-testid="missing-brief"');
+    }
+    for (const row of rows(render("techs", given(0, 1))))
+      expect(row).not.toMatch(/missing-brief|Dons aujourd’hui/);
+  });
+});
+
+describe("la boutique de l'alliance", () => {
+  const item = (html: string, id: string): string =>
+    new RegExp(`<button[^>]*data-testid="shop-${id}".*?</button>`).exec(html)?.[0] ?? "";
+  const idle = translate("fr", "stock.constructionIdle");
+  const { energy } = BALANCE.alliance.shop;
+
+  it("la boutique : un article éteint dit ce qui manque", () => {
+    const short = item(render("shop", {}, energy.price - 110), "energy");
+    expect(short).toContain('disabled=""');
+    expect(short).toContain(translate("fr", "missing.title"));
+    expect(short).toMatch(/\D110</);
+    const still = render("shop", { construction: null }, 5000);
+    expect(item(still, "instant")).toContain('disabled=""');
+    expect(item(still, "instant")).toContain(idle);
+    const working = render(
+      "shop",
+      { construction: { organelle: "nursery", toLevel: 2, endsAt: NOW + 60_000, helped: false } },
+      5000,
+    );
+    expect(working).toContain('data-testid="shop-instant"');
+    expect(working).not.toContain('disabled=""');
+    expect(working).not.toContain(idle);
+    expect(working).not.toContain(translate("fr", "missing.title"));
+  });
+});
 
 describe("la page Entraide de l'alliance", () => {
   it("un seul bouton principal : l'aide à tous est un bouton discret (G-10)", () => {

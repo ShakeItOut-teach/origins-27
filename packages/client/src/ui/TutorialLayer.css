@@ -103,7 +103,7 @@
 .tuto-know {
   position: fixed;
   right: var(--space-3);
-  bottom: calc(var(--tabs-room, 0px) + var(--dock-room, 0px) + var(--space-3));
+  bottom: calc(var(--tabs-room, 0px) + var(--space-3));
   left: calc(var(--tabs-side, 0px) + var(--space-3));
   z-index: var(--layer-tuto);
   display: grid;

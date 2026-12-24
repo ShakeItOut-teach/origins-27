@@ -1,0 +1,59 @@
+.edge-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--touch);
+  align-items: start;
+  gap: var(--space-2);
+  width: calc(100% + var(--space-3));
+  max-width: calc(640px + var(--space-3));
+  margin-right: calc(-1 * var(--space-3));
+}
+
+.edge-tabs {
+  position: sticky;
+  top: calc(var(--counters-room) + var(--space-2));
+  grid-area: 1 / 2;
+  display: grid;
+}
+
+.page-tabs ~ * .edge-tabs {
+  top: calc(var(--counters-room) + var(--space-4) + var(--touch) + var(--space-2));
+}
+
+.edge-tab {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--icon);
+}
+
+.edge-tab.is-on {
+  background: var(--raised);
+  color: var(--accent);
+}
+
+.edge-tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.edge-body {
+  display: grid;
+  grid-area: 1 / 1;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.edge-title {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: var(--font-size-5);
+  font-weight: 600;
+}

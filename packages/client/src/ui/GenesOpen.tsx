@@ -6,7 +6,7 @@ import { GenesOpenSheet } from "./OnDemandViews";
 export function GenesOpen(props: {
   readonly lang: Lang;
   readonly season: number;
-  readonly onGo: (tab: "cell", rubric: "genes") => void;
+  readonly onGo: (tab: "evolve", rubric: "genes") => void;
 }) {
   const { lang, season, onGo } = props;
   const [phase] = useAnnounce("due");
@@ -19,7 +19,7 @@ export function GenesOpen(props: {
       lang={lang}
       onGo={() => {
         close();
-        onGo("cell", "genes");
+        onGo("evolve", "genes");
       }}
       onClose={close}
     />

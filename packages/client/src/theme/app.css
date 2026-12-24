@@ -63,11 +63,8 @@ p {
   justify-content: center;
   gap: var(--space-5);
   padding: max(var(--space-5), env(safe-area-inset-top)) var(--space-4)
-    calc(max(var(--space-5), env(safe-area-inset-bottom)) + var(--tabs-room) + var(--dock-room));
-  /* La place de ce qui est posé en bas (ADR 0062) : la barre des onglets, et sur la carte le
-     bandeau d'arrivée (ui/ArrivalBand.css). Rien de la page n'est caché dessous. */
+    calc(max(var(--space-5), env(safe-area-inset-bottom)) + var(--tabs-room));
   --tabs-room: 0px;
-  --dock-room: 0px;
   /* Sur un écran large, la colonne des onglets à gauche : rien de l’océan n’y est caché. */
   --tabs-side: 0px;
 }
@@ -111,12 +108,13 @@ p {
   display: inline-flex;
   flex-wrap: wrap;
   justify-content: center;
+  align-content: center;
   align-items: baseline;
   gap: 2px var(--space-2);
   max-width: min(100%, 420px);
   min-height: var(--touch);
   padding: var(--space-1) var(--space-3);
-  border: 1px dashed var(--ink-soft);
+  border: var(--line);
   border-radius: var(--radius);
   background: transparent;
   color: var(--ink);
@@ -863,31 +861,6 @@ p {
   font-size: 22px;
 }
 
-.rank-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
-.rank-tab {
-  flex: 1 1 auto;
-  min-height: 44px;
-  padding: 0 var(--space-2);
-  border: var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  color: var(--ink);
-  font-family: var(--font-text);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.rank-tab.is-on {
-  background: var(--ink);
-  color: var(--on-light);
-}
-
 .rank-list {
   margin: 0;
   padding: 0;
@@ -952,7 +925,6 @@ p {
 
 /* Palier 9 : événements de zone, alliances, Gazette */
 .season-next.is-danger {
-  border-style: solid;
   border-color: var(--eosin);
 }
 
@@ -1090,8 +1062,14 @@ a.button {
   font-family: var(--font-number);
 }
 
+.shop-item .is-missing {
+  color: var(--eosin);
+}
+
 .shop-item:disabled {
-  opacity: 0.5;
+  border-style: dashed;
+  background: var(--raised);
+  color: var(--text-soft);
   cursor: default;
 }
 
@@ -1218,10 +1196,6 @@ a.button {
   color: var(--ink-soft);
   font-family: var(--font-number);
   font-size: 12px;
-}
-
-p.season-next {
-  margin: 0;
 }
 
 /* Le journal des rapports */
@@ -1748,13 +1722,6 @@ body.trial {
   }
 }
 
-/*
- * Les écrans de papier (rivaux, recherche, rapports) sont des pages d'atlas : des lignes de
- * sommaire séparées par un filet fin, jamais des boîtes empilées (docs/identite/charte.md,
- * « Page »). Une page d'onglet commence par son contenu : son titre n'est que lu à voix haute
- * (ADR 0128), l'onglet allumé dit déjà où l'on est. Comme lui, ce qui n'est dit qu'à voix haute
- * (`.voice-only`) : à l'écran, l'icône et le chiffre suffisent (ADR 0143).
- */
 .page-title,
 .voice-only {
   position: absolute;

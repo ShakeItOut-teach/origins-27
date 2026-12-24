@@ -80,7 +80,6 @@ export interface TournamentMeeting {
   readonly third: { readonly to: 0 | 1; readonly by: ThirdPointReason };
 }
 
-/** Ce que valent des troupes : chaque cellule, sa puissance plus sa défense (le classement « Troupes »). */
 function troopValue(party: Party): number {
   return TROOP_IDS.reduce(
     (sum, id) => sum + party[id] * (BALANCE.troops[id].power + BALANCE.troops[id].defense),

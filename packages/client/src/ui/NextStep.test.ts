@@ -70,7 +70,7 @@ describe("le « ? » de la Cellule", () => {
 });
 
 describe("une marque tapée dans la légende", () => {
-  it("le « + » s'y montre comme sur le tableau, à côté de sa phrase", () => {
+  it("le « + » et les pastilles d'attente s'y montrent comme à l'écran, à côté de leur phrase", () => {
     const legend = {
       open: true,
       toggle: () => undefined,
@@ -82,10 +82,16 @@ describe("une marque tapée dans la légende", () => {
       createElement(IconLegend, {
         legend,
         label: "Légende",
-        entries: [{ id: "ready", icon: null, mark: "+", text: "Possible maintenant" }],
+        entries: [
+          { id: "ready", icon: null, mark: "+", text: "Possible maintenant" },
+          { id: "w", icon: null, mark: "", look: "wait-dot on-legend", text: "Symbiosome" },
+          { id: "v", icon: null, mark: "2", look: "wait-badge", text: "Vacuole" },
+        ],
       }),
     );
     expect(html).toContain('<span class="legend-mark">+</span>');
+    expect(html).toContain('<span class="wait-dot on-legend"></span>');
+    expect(html).toContain('<span class="wait-badge">2</span>');
     expect(html).not.toContain("fact-level");
   });
 });

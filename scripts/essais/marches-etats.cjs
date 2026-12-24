@@ -103,7 +103,8 @@ async function allOut(page, width, say, { base, out }) {
   if (sheet.small.length > 0) say(`boutons trop petits : ${sheet.small.join(", ")}`);
   await closeSheet(page);
 
-  await touch(page, byId("tab-heroes"));
+  await touch(page, byId("tab-cell"));
+  await touch(page, byId("slot-symbiosome"));
   await sleep(1500);
   await touch(page, byId("hero-place-offense"));
   await sleep(900);
@@ -113,7 +114,7 @@ async function allOut(page, width, say, { base, out }) {
   await shoot("14-fiche-d-un-heros-en-route");
   await closeSheet(page);
 
-  await touch(page, byId("tab-more"));
+  await touch(page, byId("tab-stories"));
   await sleep(900);
   await touch(page, byId("rubric-defense"));
   await sleep(1200);

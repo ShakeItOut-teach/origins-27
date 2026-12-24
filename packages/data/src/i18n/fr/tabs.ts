@@ -1,4 +1,3 @@
-/** Textes français : le jeu par onglets (ADR 0062, ADR 0134), ses cinq onglets et leurs rubriques. */
 export const frTabs = {
   "tabs.label": "Les onglets du jeu",
   "tabs.waiting": "{name}, {n} en attente",
@@ -13,8 +12,6 @@ export const frTabs = {
   "rub.calendar": "Calendrier",
   "rub.cell": "Évolutions",
   "rub.troops": "Cellules filles",
-  "rub.hub": "Plus",
-  "doors.season": "La saison",
   "rub.genes": "Gènes",
   "rub.companion": "Compagnon",
   "rub.quests": "Du jour",
@@ -23,14 +20,14 @@ export const frTabs = {
   "rub.rivals": "Rivaux",
   "rub.defense": "Défense",
   "rub.reports": "Rapports",
-  "rub.power": "Puissance",
+  "rub.power": "Classement",
   "rub.gazette": "Gazette",
   "rub.species": "Espèce",
   "rub.apex": "APEX",
   "rub.museum": "Muséum",
   "rub.news": "Nouvelles",
   "rub.help": "Entraide",
-  "rub.techs": "Techniques",
+  "rub.techs": "Technologies",
   "rub.shop": "Boutique",
   "rub.politics": "Politique",
   "rub.chat": "Discussion",
@@ -72,10 +69,10 @@ export const frTabs = {
   "gesture.railTuto": "Tuto en cours ouvert, à gauche",
   "gesture.railEvents": "Événements ouverts, à gauche",
   "tab.heroes": "Héros",
-  "tab.stories": "Récits",
   "tab.more": "Plus",
+  "tab.stories": "Récits",
+  "tab.season": "Saison",
   "rub.slide": "La lame",
-  "rub.alliance": "Alliance",
   // L’onglet qui vient d’apparaître (ADR 0147).
   "tabs.new": "Nouveau : {tab}",
 } as const;

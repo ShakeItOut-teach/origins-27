@@ -21,7 +21,7 @@ const saved = new Map<string, string>();
 const page = { hidden: false, cover: "", story: "6s" };
 
 const html = (): string =>
-  renderToStaticMarkup(renderHeld(TabNew, { lang: "fr", tab: "more" }) as ReactNode);
+  renderToStaticMarkup(renderHeld(TabNew, { lang: "fr", tab: "season" }) as ReactNode);
 const unmount = (): void => {
   for (const stop of leave.splice(0)) stop();
 };
@@ -33,7 +33,7 @@ const mount = (): string => {
   mounting = false;
   return first;
 };
-const shown = (): boolean => html().includes("Nouveau\u00a0: Plus");
+const shown = (): boolean => html().includes("Nouveau\u00a0: Saison");
 const voice = (): string | undefined => /role="status">([^<]*)</u.exec(html())?.[1];
 const wait = (ms: number): void => {
   vi.advanceTimersByTime(ms);
@@ -89,7 +89,7 @@ describe("l'annonce d'un onglet nouveau ne reste pas (ADR 0147)", () => {
   it("vue une seconde, elle ne revient pas au rechargement ; les onglets vus ne bougent pas", () => {
     mount();
     wait(1000);
-    expect(saved.get(TABS_TOLD_KEY)).toBe('["more"]');
+    expect(saved.get(TABS_TOLD_KEY)).toBe('["season"]');
     expect(saved.has(TABS_MET_KEY)).toBe(false);
     expect(mount()).toBe("");
   });
@@ -129,7 +129,7 @@ describe("l'annonce d'un onglet nouveau ne reste pas (ADR 0147)", () => {
     wait(500);
     expect(saved.size).toBe(0);
     wait(500);
-    expect(saved.get(TABS_TOLD_KEY)).toBe('["more"]');
+    expect(saved.get(TABS_TOLD_KEY)).toBe('["season"]');
   });
 
   it("couverte, la voix se tait ; découverte, elle dit l'onglet une fois", () => {
@@ -140,15 +140,15 @@ describe("l'annonce d'un onglet nouveau ne reste pas (ADR 0147)", () => {
     expect(voice()).toBe("");
     page.cover = "";
     wait(250);
-    expect(voice()).toBe("Nouveau\u00a0: Plus");
+    expect(voice()).toBe("Nouveau\u00a0: Saison");
     page.cover = ".veil";
     wait(1000);
     page.cover = "";
     wait(1000);
-    expect(voice()).toBe("Nouveau\u00a0: Plus");
+    expect(voice()).toBe("Nouveau\u00a0: Saison");
     expect(html().match(/role="status"/gu)).toHaveLength(1);
     const seen = vi.fn();
-    leave.push(runTabNew(null, "more", seen, vi.fn()));
+    leave.push(runTabNew(null, "season", seen, vi.fn()));
     wait(3000);
     expect(seen).toHaveBeenCalledOnce();
   });

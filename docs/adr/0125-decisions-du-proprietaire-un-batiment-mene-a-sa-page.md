@@ -12,6 +12,9 @@ décision 5A). Le reste de l'ADR 0104 ne change pas.
 Remplacé en partie par l'ADR 0170 (23/12/2026) : le Symbiosome mène aux héros et à leurs coffres,
 plus au compagnon.
 
+Remplacé en partie par l'ADR 0172 (23/12/2026) : les Cils, les Récepteurs, l'appareil de Golgi et
+le Lysosome ouvrent leur fiche, plus la carte ni les rivaux.
+
 ## Contexte
 
 Le propriétaire a écrit, le 15/12/2026, mot pour mot :

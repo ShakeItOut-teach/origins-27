@@ -52,7 +52,7 @@
  */
 .apex-departure {
   position: sticky;
-  bottom: calc(var(--tabs-room, 0px) + var(--dock-room, 0px));
+  bottom: var(--tabs-room, 0px);
   z-index: var(--layer-page-action);
   display: grid;
   gap: var(--space-2);

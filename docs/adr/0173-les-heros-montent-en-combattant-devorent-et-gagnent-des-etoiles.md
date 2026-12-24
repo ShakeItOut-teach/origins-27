@@ -192,4 +192,4 @@ Manger sans cesse un petit héros remonté au niveau 3 reste aussi possible : un
 - Au début de la saison, un héros pèse peu (1 à 6 % avec son bonus propre) : son effet vient avec le jeu.
 - Aucun robot ne se bat contre de vrais joueurs : le grand combattant est un essai, avec des duels
   fabriqués. La part du PvP sera à relire avec les vraies mesures.
-- Rien de l'écran ne pèse sur le premier chargement : tout arrive avec l'onglet Héros ou le rapport (F-15).
+- Rien de l'écran ne pèse sur le premier chargement : tout arrive avec la page des héros ou le rapport (F-15).

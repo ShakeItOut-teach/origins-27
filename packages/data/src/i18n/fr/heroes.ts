@@ -1,7 +1,3 @@
-/**
- * Textes français : l'onglet Héros, ses coffres et l'ambre (ADR 0135, ADR 0139). Aucun chiffre
- * d'équilibrage n'est écrit ici (règle B-24) : les nombres arrivent par les trous `{n}`.
- */
 export const frHeroes = {
   "hero.heros-ammonite.name": "Ammonite",
   "hero.heros-limule.name": "Limule",

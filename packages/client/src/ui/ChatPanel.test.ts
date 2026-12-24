@@ -18,3 +18,12 @@ describe("le compteur de signes de la discussion", () => {
     }
   });
 });
+
+describe("le titre de la discussion", () => {
+  it("écrit seulement là où aucun onglet ne le dit déjà (ADR 0172)", () => {
+    const html = (titled?: boolean) =>
+      renderToStaticMarkup(createElement(ChatPanel, { lang: "fr", community, now: 0, titled }));
+    expect(html()).not.toContain("Discussion du banc");
+    expect(html(true)).toContain("Discussion du banc");
+  });
+});

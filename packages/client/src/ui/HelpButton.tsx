@@ -31,7 +31,7 @@ export function HelpButton(props: {
         props.onOpen();
       }}
     >
-      <WaitBadge waiting={waiting} on="rubric" testId="help-badge" />
+      <WaitBadge waiting={waiting} on="help" testId="help-badge" />
     </GlyphButton>
   );
 }

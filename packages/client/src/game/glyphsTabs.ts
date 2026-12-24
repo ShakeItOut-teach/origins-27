@@ -6,7 +6,6 @@
 import type { Layer } from "./engrave";
 import { body, circle, dot, stroke } from "./engrave";
 
-/** L'alliance : la bannière sur sa hampe, deux cellules qui se tiennent. Un bouton de Plus. */
 export const ALLIANCE_GLYPH: readonly Layer[] = [
   stroke("M8.6 45V5.4", 2.4),
   dot(8.6, 3.8, 1.8),
