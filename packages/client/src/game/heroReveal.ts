@@ -7,7 +7,7 @@ import { heroCellsNeeded } from "@o27/core";
 import type { GameEvent, Heroes } from "@o27/core";
 import { HERO_IDS } from "@o27/data";
 import type { ChestRank, HeroId } from "@o27/data";
-import { isUnlocked } from "./revealKind";
+import { isToFind, isUnlocked } from "./revealKind";
 import type { RevealKind } from "./revealKind";
 
 export interface Reveal {
@@ -98,9 +98,7 @@ export interface RevealSummary {
 
 export function summaryOf(reveals: readonly Reveal[]): RevealSummary {
   const heroes = [...new Set(reveals.map((reveal) => reveal.hero))];
-  const found = new Set(
-    reveals.filter(({ known, kind }) => known || kind !== "cells").map(({ hero }) => hero),
-  );
+  const found = new Set(reveals.filter((reveal) => !isToFind(reveal)).map(({ hero }) => hero));
   return {
     heroes,
     toFind: heroes.filter((hero) => !found.has(hero)),

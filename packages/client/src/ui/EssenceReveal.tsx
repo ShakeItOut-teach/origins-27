@@ -4,6 +4,7 @@ import { cellsFact } from "../game/heroFacts";
 import { heroGainFact, toFindFact } from "../game/revealFacts";
 import type { Reveal } from "../game/heroReveal";
 import { heroImage, heroName, rarityName, rarityOf } from "../game/heroView";
+import { isToFind } from "../game/revealKind";
 import { lagOf } from "../game/revealTiming";
 import { revealWord } from "../game/revealWords";
 import type { Lang } from "../game/text";
@@ -18,10 +19,9 @@ export function EssenceReveal({ reveal, lang }: { readonly reveal: Reveal; reado
     <div
       className={`essence-reveal rarity-${rarity}`}
       data-testid="essence-reveal"
-      data-kind={reveal.kind}
       data-known={reveal.known}
     >
-      <div className={`essence-drop${reveal.known ? "" : " is-unknown"}`}>
+      <div className="essence-drop">
         <PlanktonMark figure="drop" rarity={rarity} side={480} />
         <div className="hero-paper">
           <img src={heroImage(reveal.hero)} alt="" />
@@ -45,7 +45,7 @@ export function EssenceReveal({ reveal, lang }: { readonly reveal: Reveal; reado
         {gain !== undefined && <FactView fact={gain} />}
       </span>
       <span className="essence-hero">
-        {!reveal.known && <FactView fact={toFindFact(lang)} />}
+        {isToFind(reveal) && <FactView fact={toFindFact(lang)} />}
         <strong>{heroName(lang, reveal.hero)}</strong>
         <span className="essence-rarity">{rarityName(lang, rarity)}</span>
       </span>
