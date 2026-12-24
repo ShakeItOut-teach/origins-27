@@ -12,6 +12,9 @@ Elle complète l'ADR 0018 (combats sans hasard), l'ADR 0069 (rejouabilité), l'A
 construit avant d'être ouvert) et l'ADR 0108 (décision 3, le compagnon devient le héros ; plan
 BP-07). Les cinq onglets de la refonte, dont « Héros », sont l'ADR 0134.
 
+Remplacé en partie par l'ADR 0175 (24/12/2026) : le garanti du centième coffre devient un héros Peu commun
+ou mieux tous les 25 coffres, que l'écran ne dit pas.
+
 Remplacé en partie par l'ADR 0173 (23/12/2026) : un héros monte en combattant, dévorer ne fait plus
 disparaître personne, les étoiles multiplient et se paient, l'ambre ne vient plus des victoires, la mesure
 compte aussi les visites, les ordres refusés et les duels.
@@ -121,7 +124,8 @@ d'attaque à sa demande (« oui ») : ADR 0139.
 - Cellules pour réunir un héros : Légendaire 100, Mythique 500 (propriétaire) ; Commun 10,
   Peu commun 20, Rare 40, Épique 70 (**à valider**). Les cellules d'un héros déjà là le font monter
   d'une étoile, jusqu'à 5 ; au-delà, un doublon donne de l'ambre (**à valider**).
-- **Le garanti** : au centième coffre sans héros Peu commun ou mieux, ce héros est garanti.
+- **Le garanti** : au centième coffre sans héros Peu commun ou mieux, ce héros est garanti (remplacé
+  le 24/12/2026 par un héros tous les 25 coffres, aux mêmes parts : ADR 0175).
   Proposition de Claude, **à valider** : Peu commun 70 %, Rare 25 %, Épique 5 %, jamais Légendaire
   ni Mythique (pour que ces deux-là gardent les chances du propriétaire).
 - Le tirage d'un coffre est fixé par la graine de la partie et le numéro du coffre : le serveur et
@@ -273,6 +277,10 @@ celles d'avant ce garanti. Avec la remise à zéro à chaque saison, un Légenda
 environ 5 joueurs sur 500 et un Mythique chez 1 ou 2 par serveur, presque toujours par chance
 pure. Le robot « dix connexions par jour » ouvre environ 4 coffres par jour (il ne finit pas
 toutes ses tâches) : 109 coffres sur la saison.
+
+**Depuis l'ADR 0175** (un héros Peu commun ou mieux tous les 25 coffres), les lignes Peu commun, Rare et
+Épique sont aussi celles d'avant : `heroChances(400, 172)` ne redonne plus ce tableau. Les mesures à jour
+sont dans l'ADR 0175.
 
 Mesuré aussi par les robots : un bonus propre qui grossit la récolte ou le butin, sur un héros
 Peu commun, remplit la réserve trop souvent (22 connexions sur 180 au lieu de 18 au plus,

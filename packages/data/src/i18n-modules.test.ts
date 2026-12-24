@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { en, fr } from "./index";
+import { enUpdates, frUpdates } from "./updates";
 
 /** Le disque, pour lister les modules de textes (Node, dans un essai seulement). */
 const disk = (
@@ -36,8 +37,8 @@ async function moduleKeys(lang: "fr" | "en"): Promise<Map<string, string[]>> {
  */
 describe("une clé de texte, un seul module", () => {
   for (const [lang, texts] of [
-    ["fr", fr],
-    ["en", en],
+    ["fr", { ...fr, ...frUpdates }],
+    ["en", { ...en, ...enUpdates }],
   ] as const) {
     it(`${lang} : aucune clé n'est écrite dans deux modules`, async () => {
       const keys = await moduleKeys(lang);

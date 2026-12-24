@@ -1,4 +1,3 @@
-/** Textes anglais : le compte : réglages, menu, avis, installation, mentions légales, suppression, statistiques. Mêmes clés que `fr/account.ts`, vérifiées par le compilateur. */
 import type { frAccount } from "../fr/account";
 
 export const enAccount = {
@@ -27,6 +26,8 @@ export const enAccount = {
   "session.lost.yes": "Yes, start",
   "session.lost.no": "No, go back",
 
+  "menu.updates": "What’s new",
+  "gesture.updatesOpen": "What’s new opened",
   "menu.feedback": "Give my opinion",
   "menu.install": "Install the game",
   "menu.legal": "Rules and privacy",
@@ -59,27 +60,6 @@ export const enAccount = {
     "In the app, two-finger zoom starts off. Turn it back on here if you need it. The choice stays on this device.",
   "gesture.zoomOn": "Two-finger zoom turned back on, in the app",
   "gesture.zoomOff": "Two-finger zoom turned off again, in the app",
-  "legal.game.title": "The game",
-  "legal.game.text": "Origins 27 is free. Nothing is for sale: no advantage can be bought.",
-  "legal.fair.title": "Fair play",
-  "legal.fair.text":
-    "One account per person. No bot or program playing for you. Raiding an account you hold yourself, or letting yourself be raided to feed someone, is cheating. A cheater first gets a warning; if it happens again, their cell goes back down to the first zone; the time after that, it is erased. An account that feeds another loses its cell the first time. Nothing can be given or traded between players.",
-  "legal.age.title": "Age",
-  "legal.age.text":
-    "The game is meant for people aged 15 and over. If you are younger, play with a parent’s agreement.",
-  "legal.data.title": "What we keep",
-  "legal.data.text":
-    "Your game. Your e-mail, only if you give it to find your game again. The days you come, the kind of device, the language and what is played, to know whether the game is enjoyed. Your opinions, if you give any. If you turn on notifications, your device’s delivery address and the kinds you chose, until you turn them off. No advertising, no tracker from another site; nothing is sold or shared.",
-  "legal.mark.title": "Against cheating",
-  "legal.mark.text":
-    "To spot multiple accounts, we keep a scrambled mark of your IP address: the address cannot be recovered from it. It is deleted after {days} days.",
-  "legal.where.title": "Where it is kept",
-  "legal.where.text":
-    "Games are kept at Supabase and the site is served by Cloudflare. On your device, the game keeps your session and your settings.",
-  "legal.rights.title": "Your rights",
-  "legal.rights.text":
-    "You can delete your account, and everything that is yours, from this menu, at any time. For any question, write to us on the game’s Discord.",
-  "legal.discord": "Open the Discord",
   "delete.text":
     "Your game, your place in the ranking, your Museum plates and your e-mail will be erased for good. Nobody will be able to get them back.",
   "delete.confirm": "Yes, erase everything",

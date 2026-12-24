@@ -2,8 +2,7 @@ import type { frTroops } from "../fr/troops";
 
 export const enTroops = {
   "organelle.nursery.name": "Nursery",
-  "organelle.nursery.role":
-    "Grows daughter cells, as many as you can feed. Each level speeds up births.",
+  "organelle.nursery.role": "Grows your daughter cells.",
 
   "troop.hunter.name": "Hunter",
   "troop.armored.name": "Armoured",

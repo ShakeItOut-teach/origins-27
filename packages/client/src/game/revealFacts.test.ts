@@ -1,8 +1,12 @@
+import { createPlayer, openHeroChests } from "@o27/core";
+import { HEROES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { sceneOf } from "../ui/capsuleScene.fixture";
 import { revealFor } from "../ui/reveals.fixture";
 import type { Reveal } from "./heroReveal";
-import { capsuleFact, revealLegend } from "./revealFacts";
+import { revealsOf } from "./heroReveal";
+import { capsuleFact, revealFacts, revealLegend } from "./revealFacts";
+import { translate } from "./text";
 
 const SCENES: Readonly<Record<string, Reveal>> = {
   "un héros nouveau": revealFor("epic", "new"),
@@ -24,6 +28,41 @@ describe("la légende d'une capsule ouverte (G-60, ADR 0166)", () => {
       expect(shown.length).toBeGreaterThan(0);
       expect(new Set(named.map(({ id }) => id))).toEqual(new Set(["chest", ...shown]));
       expect(named.every(({ text }) => text.length > 0)).toBe(true);
+    },
+  );
+});
+
+describe("à l'ouverture, seul le garanti du 50e se dit (ADR 0175)", () => {
+  function revealAt(ordinary: number, seed: number): Reveal {
+    const born = createPlayer(seed, 0, 1000);
+    const opened = HEROES.arrivalChests + ordinary - 1;
+    const before = { ...born, heroes: { ...born.heroes, arrival: 0, chests: 1, opened } };
+    const step = openHeroChests(before, 1);
+    if ("error" in step) throw new Error(step.error);
+    const [reveal] = revealsOf(step.events, before);
+    if (reveal === undefined) throw new Error("coffre attendu");
+    return reveal;
+  }
+
+  it.each(["fr", "en"] as const)(
+    "%s : au 25e et au 75e, un héros sans pastille ni nom lu ; au 50e et au 100e, la pastille",
+    (lang) => {
+      for (const seed of [1, 2, 3, 4, 5]) {
+        for (const [ordinary, told] of [
+          [25, false],
+          [50, true],
+          [75, false],
+          [100, true],
+        ] as const) {
+          const reveal = revealAt(ordinary, seed);
+          expect(reveal.kind).toBe("new");
+          const labels = revealFacts(lang, reveal).map(({ label }) => label);
+          expect(labels.includes(translate(lang, "hero.guaranteedHit"))).toBe(told);
+          expect(sceneOf(reveal).includes('data-icon="guaranteed"')).toBe(told);
+          const named = revealLegend(lang, capsuleFact(lang, 1, 1, false), reveal);
+          expect(named.some(({ id }) => id === "guaranteed")).toBe(told);
+        }
+      }
     },
   );
 });

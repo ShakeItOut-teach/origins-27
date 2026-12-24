@@ -1,0 +1,49 @@
+export const frLegal = {
+  "legal.game.title": "Le jeu",
+  "legal.game.text": "Origins 27 est gratuit. Rien ne s’y achète : aucun avantage ne se paie.",
+  "legal.fair.title": "Jouer franc",
+  "legal.fair.text":
+    "Un seul compte par personne. Pas de robot ni de programme qui joue à votre place. Piller un compte qu’on tient soi-même, ou se laisser piller pour nourrir quelqu’un, c’est tricher. Un tricheur reçoit d’abord un avertissement ; s’il recommence, sa cellule redescend à la première zone ; la fois d’après, elle est effacée. Un compte qui en nourrit un autre perd sa cellule dès la première fois. Rien ne se donne ni ne s’échange entre joueurs.",
+  "legal.age.title": "Âge",
+  "legal.age.text":
+    "Le jeu s’adresse aux personnes de 15 ans et plus. Plus jeune, jouez avec l’accord d’un parent.",
+  "legal.data.title": "Ce que nous gardons",
+  "legal.data.text":
+    "Votre partie. Votre e-mail, seulement si vous le donnez pour retrouver votre partie. Les jours où vous venez, la sorte d’appareil, la langue et ce qui est joué, pour savoir si le jeu plaît. Vos avis, si vous en donnez. Si vous allumez les notifications, l’adresse d’envoi de votre appareil et les sortes choisies, jusqu’à ce que vous les éteigniez. Aucune publicité, aucun traceur d’un autre site ; rien n’est vendu ni partagé.",
+  "legal.mark.title": "Contre la triche",
+  "legal.mark.text":
+    "Pour repérer les comptes multiples, nous gardons une marque brouillée de votre adresse IP : on ne peut pas retrouver l’adresse avec. Elle est effacée au bout de {days} jours.",
+  "legal.where.title": "Où c’est gardé",
+  "legal.where.text":
+    "Les parties sont gardées chez Supabase et le site est servi par Cloudflare. Sur votre appareil, le jeu garde votre session et vos réglages.",
+  "legal.rights.title": "Vos droits",
+  "legal.rights.text":
+    "Vous pouvez supprimer votre compte, et tout ce qui est à vous, depuis ce menu, à tout moment. Pour toute question, écrivez-nous sur le Discord du jeu.",
+  "legal.discord": "Ouvrir le Discord",
+} as const;
+
+export type LegalTextKey = keyof typeof frLegal;
+
+export const enLegal = {
+  "legal.game.title": "The game",
+  "legal.game.text": "Origins 27 is free. Nothing is for sale: no advantage can be bought.",
+  "legal.fair.title": "Fair play",
+  "legal.fair.text":
+    "One account per person. No bot or program playing for you. Raiding an account you hold yourself, or letting yourself be raided to feed someone, is cheating. A cheater first gets a warning; if it happens again, their cell goes back down to the first zone; the time after that, it is erased. An account that feeds another loses its cell the first time. Nothing can be given or traded between players.",
+  "legal.age.title": "Age",
+  "legal.age.text":
+    "The game is meant for people aged 15 and over. If you are younger, play with a parent’s agreement.",
+  "legal.data.title": "What we keep",
+  "legal.data.text":
+    "Your game. Your e-mail, only if you give it to find your game again. The days you come, the kind of device, the language and what is played, to know whether the game is enjoyed. Your opinions, if you give any. If you turn on notifications, your device’s delivery address and the kinds you chose, until you turn them off. No advertising, no tracker from another site; nothing is sold or shared.",
+  "legal.mark.title": "Against cheating",
+  "legal.mark.text":
+    "To spot multiple accounts, we keep a scrambled mark of your IP address: the address cannot be recovered from it. It is deleted after {days} days.",
+  "legal.where.title": "Where it is kept",
+  "legal.where.text":
+    "Games are kept at Supabase and the site is served by Cloudflare. On your device, the game keeps your session and your settings.",
+  "legal.rights.title": "Your rights",
+  "legal.rights.text":
+    "You can delete your account, and everything that is yours, from this menu, at any time. For any question, write to us on the game’s Discord.",
+  "legal.discord": "Open the Discord",
+} as const satisfies Record<LegalTextKey, string>;

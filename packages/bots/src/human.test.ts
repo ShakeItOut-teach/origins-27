@@ -1,16 +1,11 @@
-import {
-  APEX_ORGANELLES,
-  createPlayer,
-  evolutionBonus,
-  heroCellsNeeded,
-  nucleusHeroChests,
-} from "@o27/core";
+import { APEX_ORGANELLES, createPlayer, evolutionBonus, nucleusHeroChests } from "@o27/core";
 import type { Heroes } from "@o27/core";
 import { BALANCE, EVOLUTION_IDS, HEROES, HERO_IDS, OrderSchema, SEASON_DAYS } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
 import { allMaxed, reserveWatch } from "./equilibre";
 import { ALL_TASKS_PER_DAY, farmerSchedule, seasonHeroes } from "./hero-chances";
+import { payableStars } from "./heroes";
 import { toppedEvolutions } from "./day-report";
 import { simulateHuman } from "./human";
 import { HUMAN_ABSENT, HUMAN_LATE, HUMAN_TEN_A_DAY, discoveryDay, sessionsOn } from "./profiles";
@@ -33,8 +28,7 @@ function starsOf(heroes: Heroes) {
   let full = 0;
   for (const hero of HERO_IDS) {
     const stars = heroes.owned[hero]?.stars ?? 0;
-    const payable = Math.floor(heroes.cells[hero] / heroCellsNeeded(hero));
-    const top = Math.min(HEROES.maxStars, stars + payable);
+    const top = payableStars(heroes, hero);
     amberEarned += amberForStars(hero, stars);
     possible += top;
     if (top === HEROES.maxStars) full += 1;
@@ -262,8 +256,6 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
       // « légendaire assuré au 50 ème », « Tous les 50 » (propriétaire, 19/12/2026).
       expect(guaranteed).toBe(7);
       expect(season.guaranteedLegendaries + season.guaranteedMythics).toBe(guaranteed);
-      // Un Mythique sur cinq garantis : ces bornes suivent `legendaryGuaranteed.mythicPercent`,
-      // un choix de Claude encore à valider par le propriétaire (ADR 0139).
       expect(season.guaranteedMythics).toBeGreaterThan(1);
       expect(season.guaranteedMythics).toBeLessThan(2);
       expect(season.legendaries + season.mythics).toBeGreaterThanOrEqual(guaranteed);

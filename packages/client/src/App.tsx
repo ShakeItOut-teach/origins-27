@@ -52,7 +52,7 @@ import { TabPages } from "./ui/TabPages";
 import type { ResearchPart } from "./game/research";
 import { isVisible } from "./game/unlock";
 import { NucleusPart } from "./ui/NucleusPart";
-import { AccountSheet } from "./ui/AccountSheet";
+import { AccountSheet } from "./ui/LazyAccountSheet";
 import { BattleWindow } from "./ui/BattleWindow";
 import type { BattleReport } from "./game/reportText";
 import { CellStage } from "./ui/CellStage";

@@ -3,14 +3,14 @@ import type { GameEvent, PlayerState } from "@o27/core";
 import { SOUND_DEFAULTS, SOUND_EARLY_CUT_MS } from "@o27/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
-import { createPart } from "../game/lazyPart";
+import { PRELOAD_MS, createPart } from "../game/lazyPart";
 import { noteMove } from "../game/noteMove";
 import { askCue } from "../game/soundAsk";
 import type { Cue } from "../game/soundCues";
 import { createSoundSettings } from "../game/soundSettings";
 import type { SoundEngine } from "./engine";
 import type { Scene } from "./music";
-import { HICCUP_CHECK_MS, PRELOAD_MS, buttonCue, conduct } from "./useSound";
+import { HICCUP_CHECK_MS, buttonCue, conduct } from "./useSound";
 import type { EngineCode, Page } from "./useSound";
 
 const SEASON = 1_800_000_000_000;

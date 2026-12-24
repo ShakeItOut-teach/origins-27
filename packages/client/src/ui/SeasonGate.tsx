@@ -15,11 +15,12 @@ import type { ComponentProps } from "react";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { App } from "../App";
 import { cellScene } from "../cell/scene";
+import { preload } from "../game/lazyPart";
 import { seasonClosed } from "../game/season-close";
 import { translate } from "../game/text";
-import { AccountSheet } from "./AccountSheet";
 import { ChatPanel } from "./ChatPanel";
 import { ClosedSeason } from "./ClosedSeason";
+import { AccountSheet, accountSheet } from "./LazyAccountSheet";
 
 /** Ce que reçoit le jeu, dont l'heure de l'appareil, celle que suit le magasin du jeu. */
 type Props = ComponentProps<typeof App>;
@@ -35,6 +36,7 @@ export function SeasonGate(props: Props) {
   const { store } = game;
   const state = useSyncExternalStore(store.subscribe, store.getState);
   useEffect(() => store.start(), [store]);
+  useEffect(() => preload(accountSheet), []);
   return store.isReady() && seasonClosed(state) ? (
     <Closed {...game} clock={clock} state={state} />
   ) : (

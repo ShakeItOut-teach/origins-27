@@ -43,8 +43,6 @@ export const enHeroes = {
   "hero.chestsNote": "A hero, or essences of a hero.",
   "hero.openOne": "Open",
   "hero.openMany": "Open all {n}",
-  "hero.guaranteedOne": "Uncommon or better guaranteed in the next chest",
-  "hero.guaranteedMany": "Uncommon or better guaranteed within {n} chests",
   "hero.arrival": "Arrival chests: Common only, and a whole hero in the first one.",
   "hero.chestRule":
     "Chests are won by playing. What they give is a surprise; in battle, a hero’s bonus is always known in advance.",

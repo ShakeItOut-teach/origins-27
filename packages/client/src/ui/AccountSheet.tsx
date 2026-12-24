@@ -1,5 +1,5 @@
 import type { CheatViewRead, TextKey } from "@o27/data";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import type { Account } from "../game/api";
 import { cheatOutcome, cheatViewOf, cheatWaiting } from "../game/cheat";
 import type { CheatOutcome, CheatRequest, CheatWaiting } from "../game/cheat";
@@ -11,6 +11,7 @@ import type { InstallMode, Installer } from "../game/visit";
 import { AccountLink } from "./AccountLink";
 import { CountDot } from "./CountDot";
 import { DeletePanel } from "./DeletePanel";
+import { Dialog } from "./Dialog";
 import { LegalPanel } from "./LegalPanel";
 import { NotifyEntry, NotifyPanel } from "./NotifyPanel";
 import { SettingsEntries } from "./SettingsEntries";
@@ -20,6 +21,7 @@ import { ZoomEntry, ZoomPanel } from "./ZoomPanel";
 import { CheatPanel, FeedbackPanel, StatsPanel } from "./OnDemandViews";
 import { GlyphClose } from "./GlyphClose";
 import { GoMark } from "./GoMark";
+import "./AccountSheet.css";
 
 interface Props {
   /** Absent quand le jeu tourne sans serveur : il ne reste alors que l'installation et les règles. */
@@ -120,6 +122,7 @@ export function AccountSheet(props: Props) {
   const { account, community, installer, lang, tier, onClose, onDeleted, onSwitchLang, onWords } =
     props;
   const t = (key: TextKey): string => translate(lang, key);
+  const titleId = useId();
   const [panel, setPanel] = useState<Panel>("home");
   const [busy, setBusy] = useState(false);
   /** Les statistiques : `undefined` tant qu'on ne sait pas, `null` pour un compte ordinaire. */
@@ -173,95 +176,91 @@ export function AccountSheet(props: Props) {
   );
 
   return (
-    <div className="veil veil-bottom" onClick={onClose}>
-      <div
-        className="sheet sheet-tall"
-        role="dialog"
-        aria-modal="true"
-        data-testid="account"
-        onClick={(event) => {
-          event.stopPropagation();
-        }}
-      >
-        <div className="sheet-head sheet-head-plain">
-          <div>
-            <h2>{t(PANEL_TITLE[panel])}</h2>
-          </div>
-          <GlyphClose label={t("action.close")} onClose={onClose} />
+    <Dialog
+      veilClassName="veil veil-bottom"
+      className="sheet sheet-tall"
+      testId="account"
+      titleId={titleId}
+      close={{ label: t("action.close"), onClose }}
+    >
+      <div className="sheet-head sheet-head-plain">
+        <div>
+          <h2 id={titleId}>{t(PANEL_TITLE[panel])}</h2>
         </div>
+        <GlyphClose label={t("action.close")} onClose={onClose} />
+      </div>
 
-        {panel !== "home" && (
-          <button
-            type="button"
-            className="link-button menu-back"
-            data-testid="menu-back"
-            onClick={() => {
-              setPanel("home");
-            }}
-          >
-            <GoMark to="previous" />
-            {t("menu.back")}
-          </button>
-        )}
-
-        <AccountLink
-          account={account}
-          lang={lang}
-          shown={panel === "home"}
-          busy={busy}
-          onBusy={setBusy}
-        />
-
-        {panel === "home" && (
-          <nav className="menu" data-testid="menu">
-            <SettingsEntries
-              lang={lang}
-              onSwitchLang={onSwitchLang}
-              {...(onWords === undefined ? {} : { onWords })}
-            />
-            {entry("updates", "menu.updates", undefined, () => {
-              openUpdates(setPanel);
-            })}
-            {entry("sound", "menu.sound")}
-            <ZoomEntry lang={lang} onOpen={setPanel} />
-            <NotifyEntry lang={lang} tier={tier} community={community} onOpen={setPanel} />
-            {community !== null && entry("feedback", "menu.feedback")}
-            <InstallEntry install={install} installer={installer} lang={lang} />
-            {entry("legal", "menu.legal")}
-            {stats !== null && stats !== undefined && entry("stats", "menu.stats")}
-            {cheat !== null && entry("cheat", "menu.cheat", cheatWaiting(cheat, lang))}
-            {community !== null && entry("delete", "menu.delete")}
-          </nav>
-        )}
-
-        {panel === "feedback" && community !== null && (
-          <FeedbackPanel community={community} lang={lang} />
-        )}
-        <PlainPanel panel={panel} lang={lang} tier={tier} />
-        <NotifyPanel shown={panel === "notify"} lang={lang} tier={tier} community={community} />
-        {panel === "stats" && stats !== null && stats !== undefined && (
-          <StatsPanel stats={stats} lang={lang} />
-        )}
-        {panel === "cheat" && cheat !== null && (
-          <CheatPanel
-            view={cheat}
-            lang={lang}
-            onDismiss={async (id) => (await decide({ ecarter: id })) === "done"}
-            onJudge={(juger) => decide({ juger })}
-          />
-        )}
-        <DeletePanel
-          community={community}
-          lang={lang}
-          shown={panel === "delete"}
-          busy={busy}
-          onBusy={setBusy}
-          onCancel={() => {
+      {panel !== "home" && (
+        <button
+          type="button"
+          className="link-button menu-back"
+          data-testid="menu-back"
+          onClick={() => {
             setPanel("home");
           }}
-          onDeleted={onDeleted}
+        >
+          <GoMark to="previous" />
+          {t("menu.back")}
+        </button>
+      )}
+
+      <AccountLink
+        account={account}
+        lang={lang}
+        shown={panel === "home"}
+        busy={busy}
+        onBusy={setBusy}
+      />
+
+      {panel === "home" && (
+        <nav className="menu" data-testid="menu">
+          <SettingsEntries
+            lang={lang}
+            onSwitchLang={onSwitchLang}
+            {...(onWords === undefined ? {} : { onWords })}
+          />
+          {entry("updates", "menu.updates", undefined, () => {
+            openUpdates(setPanel);
+          })}
+          {entry("sound", "menu.sound")}
+          <ZoomEntry lang={lang} onOpen={setPanel} />
+          <NotifyEntry lang={lang} tier={tier} community={community} onOpen={setPanel} />
+          {community !== null && entry("feedback", "menu.feedback")}
+          <InstallEntry install={install} installer={installer} lang={lang} />
+          {entry("legal", "menu.legal")}
+          {stats !== null && stats !== undefined && entry("stats", "menu.stats")}
+          {cheat !== null && entry("cheat", "menu.cheat", cheatWaiting(cheat, lang))}
+          {community !== null && entry("delete", "menu.delete")}
+        </nav>
+      )}
+
+      {panel === "feedback" && community !== null && (
+        <FeedbackPanel community={community} lang={lang} />
+      )}
+      <PlainPanel panel={panel} lang={lang} tier={tier} />
+      <NotifyPanel shown={panel === "notify"} lang={lang} tier={tier} community={community} />
+      {panel === "stats" && stats !== null && stats !== undefined && (
+        <StatsPanel stats={stats} lang={lang} />
+      )}
+      {panel === "cheat" && cheat !== null && (
+        <CheatPanel
+          view={cheat}
+          lang={lang}
+          onDismiss={async (id) => (await decide({ ecarter: id })) === "done"}
+          onJudge={(juger) => decide({ juger })}
         />
-      </div>
-    </div>
+      )}
+      <DeletePanel
+        community={community}
+        lang={lang}
+        shown={panel === "delete"}
+        busy={busy}
+        onBusy={setBusy}
+        onCancel={() => {
+          setPanel("home");
+        }}
+        onDeleted={onDeleted}
+      />
+    </Dialog>
   );
 }

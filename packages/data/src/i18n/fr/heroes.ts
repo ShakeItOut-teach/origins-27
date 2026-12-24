@@ -43,8 +43,6 @@ export const frHeroes = {
   "hero.chestsNote": "Un héros, ou des essences d’un héros.",
   "hero.openOne": "Ouvrir",
   "hero.openMany": "Ouvrir les {n}",
-  "hero.guaranteedOne": "Peu commun ou mieux garanti au prochain coffre",
-  "hero.guaranteedMany": "Peu commun ou mieux garanti dans {n} coffres",
   "hero.arrival":
     "Coffres d’arrivée\u00a0: du Commun seulement, et un héros entier dans le premier.",
   "hero.chestRule":

@@ -26,7 +26,7 @@ function setup() {
 }
 
 /** Une partie posée en base telle que `shape` la veut. */
-async function stored(shape: (state: PlayerState) => PlayerState) {
+async function storedIn(shape: (state: PlayerState) => object) {
   const { deps, repo } = setup();
   const start = await handleState(deps, ALICE);
   if (start.status !== "done") throw new Error("état attendu");
@@ -38,7 +38,11 @@ async function stored(shape: (state: PlayerState) => PlayerState) {
     state: JSON.stringify(shape(start.state)),
     order: null,
   });
-  return deps;
+  return { deps, repo };
+}
+
+async function stored(shape: (state: PlayerState) => PlayerState): Promise<ServerDeps> {
+  return (await storedIn(shape)).deps;
 }
 
 async function heroes(deps: ServerDeps): Promise<PlayerState["heroes"]> {
@@ -170,7 +174,7 @@ describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
     expect(HEROES.bonusRankPercent[chest.rank]).toBeGreaterThan(0);
     const seen = await handleState(deps, ALICE);
     if (seen.status !== "done") throw new Error("état attendu");
-    expect(seen.state.version).toBe(36);
+    expect(seen.state.version).toBe(37);
     expect(seen.state.heroes).toMatchObject({ chests: 0, bonus: 0 });
     expect(seen.state.boosts).toBe(HEROES.chestRanks[chest.rank].boosts);
   });
@@ -212,6 +216,35 @@ describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
     expect([await send(3, claim), await send(4, open)]).toEqual([false, false]);
     expect(await heroes(deps)).toEqual(after);
     expect(await purse()).toEqual(paid);
+  });
+
+  it("une partie de la version 36, son compteur encore en base, ouvre son 25e coffre garanti (ADR 0175, C-16)", async () => {
+    const { arrivalChests, guaranteedEvery } = HEROES;
+    const { repo, deps } = await storedIn((state) => ({
+      ...state,
+      version: 36,
+      heroes: {
+        ...state.heroes,
+        chests: 1,
+        arrival: 0,
+        opened: arrivalChests + guaranteedEvery - 1,
+        sinceGuaranteed: 3,
+      },
+    }));
+    const body = { orderId: id(1), order: { type: "openHeroChest", count: 1 } };
+    const reply = await handleOrder(deps, ALICE, body);
+    if (reply.status !== "done" || !("outcome" in reply) || !reply.outcome.ok) {
+      throw new Error("ouverture attendue");
+    }
+    const chest = reply.outcome.events.find((event) => event.type === "heroChestOpened");
+    if (chest?.type !== "heroChestOpened") throw new Error("coffre attendu");
+    expect(chest).toMatchObject({ cells: 0, guaranteed: false });
+    expect(HEROES.heroes[chest.hero].rarity).not.toBe("common");
+    expect(await handleOrder(deps, ALICE, body)).toMatchObject({ status: "done", replayed: true });
+    const saved = String((await repo.load(ALICE))?.state);
+    expect(saved).toContain('"version":37');
+    expect(saved).toContain(`"opened":${String(arrivalChests + guaranteedEvery)}`);
+    expect(saved).not.toContain("sinceGuaranteed");
   });
 
   it("deux ouvertures simultanées n'ouvrent jamais plus de coffres que d'ordres acceptés", async () => {

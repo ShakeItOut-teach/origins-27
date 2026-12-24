@@ -631,6 +631,8 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Terminé quand :** `deploy` attend `deploy-server` ; retour à la fonction précédente si le
   contrôle échoue ; livre le contrôle **B-27 « joueur de test après la mise en ligne, le site
   après le serveur »** ; sur `main`, des secrets absents font échouer le job.
+- **Avancement (24/12/2026, ADR 0180) :** le site attend le serveur, et un essai de la barrière le garde. Restent le
+  joueur de test, le retour arrière et les secrets absents.
 - **Attend :** rien
 - **Écarts couverts :** serveur n° 11 ; données n° 31
 
@@ -1527,6 +1529,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   F-12, encore « à construire ». Ce contrôle devra aussi monter la fiche « session perdue »
   (un `alertdialog` sans fermeture) ; un outil de test React demande un ADR. Le 23/12/2026,
   `ChestOverlay.tsx` passe par le dialogue, avec sa croix (ADR 0166).
+  Le 24/12/2026, `AccountSheet.tsx` y passe aussi (ADR 0183).
 - **Attend :** rien
 - **Écarts couverts :** écrans n° 19, 48
 

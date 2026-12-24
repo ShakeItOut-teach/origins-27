@@ -32,7 +32,6 @@ export type GameEvent =
       readonly cells: number;
       /** Un coffre d'arrivée : jamais mieux que Commun. */
       readonly arrival: boolean;
-      /** Le héros garanti : Peu commun ou mieux au plus tard tous les cent coffres, Légendaire tous les cinquante. */
       readonly guaranteed: boolean;
       /** Le rang du coffre (ADR 0139) : il fixe ses cellules et ses accélérateurs. */
       readonly rank: ChestRank;
