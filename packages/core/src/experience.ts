@@ -28,7 +28,7 @@ function tripFight(
 ): Fight | null {
   if (event.cancelled || event.battle === undefined) return null;
   const { battle, leader } = event;
-  const hero = leader ?? battle.attacker.hero?.hero ?? null;
+  const hero = battle.attacker.hero?.hero ?? leader ?? null;
   if (event.type === "raidReturned") {
     return { battle, hero, foe: event.versus === true ? "human" : "pve" };
   }

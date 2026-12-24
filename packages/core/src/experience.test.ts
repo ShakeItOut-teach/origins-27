@@ -108,7 +108,12 @@ describe("l'expérience d'un combat (ADR 0173)", () => {
     expect(gained(hunt(against(100)))).toBeLessThan(gained(hunt(against(1000))));
   });
 
-  it("le meneur de la sortie apprend, sinon le héros qui a combattu ; sans héros, personne", () => {
+  it("le héros qui a combattu apprend, même si la partie d'avant nomme un autre meneur", () => {
+    const seen = battle("attacker", side(1000, 0, { hero: LEADER }), side(1000));
+    expect(experienceOf(raid(seen, { leader: "heros-mosasaure" }))?.hero).toBe("heros-limule");
+  });
+
+  it("sans héros dans le combat, le meneur de la sortie apprend ; sans aucun des deux, personne", () => {
     expect(experienceOf(raid(pve))?.hero).toBe("heros-limule");
     const seen = battle("attacker", side(1000, 0, { hero: LEADER }), side(1000));
     expect(experienceOf(raid(seen, { leader: undefined }))?.hero).toBe("heros-limule");
