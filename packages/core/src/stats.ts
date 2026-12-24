@@ -232,11 +232,17 @@ export function withAttackBonus(attacker: PlayerState, force: number): number {
   return applyHundredths(force, armyHundredths(departing(attacker), "attack"));
 }
 
-export function travelMs(state: PlayerState, ms: number): number {
-  const hero = Math.max(HEROES.movementFloorPercent * 100, heroHundredths(state, "travelTime"));
+function travelCuts(state: PlayerState): { readonly ground: number; readonly hero: number } {
   const others = compoundPercent(otherParts(state, "travelTime"));
-  const ground = applyPercent(ms, Math.max(BALANCE.modifierFloorPercent, others));
-  return Math.max(1000, applyHundredths(ground, hero));
+  return {
+    ground: Math.max(BALANCE.modifierFloorPercent, others),
+    hero: Math.max(HEROES.movementFloorPercent * 100, heroHundredths(state, "travelTime")),
+  };
+}
+
+export function travelMs(state: PlayerState, ms: number): number {
+  const { ground, hero } = travelCuts(state);
+  return Math.max(1000, applyHundredths(applyPercent(ms, ground), hero));
 }
 
 /** Le plus haut rang d'un organite sous la mer : celui des rangs supérieurs. */
