@@ -1,0 +1,86 @@
+import type { Party } from "@o27/core";
+import { TROOP_IDS } from "@o27/data";
+import type { TroopId } from "@o27/data";
+import { troopLook } from "./glyphsTroops";
+import type { Loco } from "./glyphsTroops";
+
+export const SQUAD_MAX = 12;
+export const FAR_MAX = 3;
+
+const STEPS = [
+  [1000, SQUAD_MAX],
+  [200, 9],
+  [50, 7],
+  [10, 5],
+  [3, 3],
+] as const;
+
+export function shownCount(total: number, most = SQUAD_MAX): number {
+  return Math.min(most, STEPS.find(([from]) => total >= from)?.[1] ?? total);
+}
+
+const PACE: Readonly<Record<Loco, number>> = {
+  ondule: 0,
+  fouet: 0,
+  bonds: 0,
+  cils: 1,
+  rampe: 1,
+  marche: 2,
+  derive: 2,
+};
+
+const paceOf = (id: TroopId): number => (id === "armored" ? 2 : PACE[troopLook(id).loco]);
+
+function quotas(party: Party, most: number): Map<TroopId, number> {
+  const kinds = TROOP_IDS.filter((id) => party[id] > 0).sort((a, b) => party[b] - party[a]);
+  const total = kinds.reduce((sum, id) => sum + party[id], 0);
+  const count = shownCount(total, most);
+  const shown = new Map(kinds.slice(0, count).map((id) => [id, 1]));
+  const missing = (id: TroopId): number => (party[id] / total) * count - (shown.get(id) ?? 0);
+  for (let left = count - shown.size; left > 0; left -= 1) {
+    const [next] = [...shown.keys()].sort((a, b) => missing(b) - missing(a));
+    if (next !== undefined) shown.set(next, (shown.get(next) ?? 0) + 1);
+  }
+  return shown;
+}
+
+export function squadOf(party: Party, most = SQUAD_MAX): readonly TroopId[] {
+  return [...quotas(party, most)]
+    .flatMap(([id, count]) => Array.from({ length: count }, () => id))
+    .sort((a, b) => paceOf(a) - paceOf(b));
+}
+
+export function survivors(squad: readonly TroopId[], left: Party, most = SQUAD_MAX): number[] {
+  const rest = quotas(left, most);
+  return squad.flatMap((id, index) => {
+    const count = rest.get(id) ?? 0;
+    rest.set(id, count - 1);
+    return count > 0 ? [index] : [];
+  });
+}
+
+export interface Slot {
+  readonly x: number;
+  readonly y: number;
+}
+
+const WEDGE: readonly Slot[] = [
+  { x: 0, y: 0 },
+  { x: -19, y: -15 },
+  { x: -19, y: 15 },
+  { x: -38, y: 0 },
+  { x: -40, y: -29 },
+  { x: -40, y: 29 },
+  { x: -59, y: -14 },
+  { x: -59, y: 14 },
+  { x: -78, y: 0 },
+  { x: -80, y: -29 },
+  { x: -80, y: 29 },
+  { x: -98, y: 0 },
+];
+
+export function formation(count: number): readonly Slot[] {
+  const used = WEDGE.slice(0, count);
+  const middle = used.reduce((sum, { x }) => sum + x, 0) / Math.max(1, used.length);
+  return used.map(({ x, y }) => ({ x: x - middle, y }));
+}
