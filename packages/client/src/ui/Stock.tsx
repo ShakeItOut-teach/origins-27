@@ -11,6 +11,7 @@ import { reducedMotion } from "../game/motion";
 import { deviceShelf } from "../game/shelf";
 import {
   NOTHING_SEEN,
+  bothFresh,
   chestName,
   freshInStock,
   readSeen,
@@ -123,11 +124,14 @@ export function Stock({ state, lang, open, anchor, store, onFresh, onOpenChest, 
   useEffect(() => {
     onFresh(fresh.count);
   }, [fresh.count, onFresh]);
-  const look = (): void => {
-    setShown(fresh);
-    noteGesture("stockOpen");
+  const see = (marked: StockFresh): void => {
+    setShown(marked);
     noteGesture("stockNewSeen", fresh.count);
     remember({ chests: items.chests, boosts: items.boosts });
+  };
+  const look = (): void => {
+    noteGesture("stockOpen");
+    see(fresh);
   };
   const latest = useRef(look);
   useEffect(() => {
@@ -137,6 +141,9 @@ export function Stock({ state, lang, open, anchor, store, onFresh, onOpenChest, 
     if (open) latest.current();
     else setShown(null);
   }, [open]);
+  useEffect(() => {
+    if (open && shown !== null && fresh.count > 0) see(bothFresh(shown, fresh));
+  });
 
   return (
     <>

@@ -2,6 +2,7 @@ import { createPlayer } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
 import type * as React from "react";
 import { createElement } from "react";
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { boostsShownIn } from "../game/chestBoosts";
@@ -43,9 +44,8 @@ function events() {
       tells.add(tell);
       return () => void tells.delete(tell);
     },
-    opened: (boosts: number) => {
-      const event = { type: "heroChestOpened", boosts } as unknown as GameEvent;
-      for (const tell of tells) tell([event]);
+    tell: (event: unknown) => {
+      for (const tell of tells) tell([event as GameEvent]);
     },
   };
 }
@@ -72,8 +72,10 @@ describe("un coffre ouvert n'allume pas la Vacuole (ADR 0177)", () => {
       { type: "heroChestOpened", boosts: 3 },
       { type: "boostGained", count: 2 },
       { type: "heroChestOpened", boosts: 1 },
+      { type: "rewardOpened", auto: false, loot: { boosts: 5 } },
+      { type: "rewardOpened", auto: true, loot: { boosts: 7 } },
     ] as unknown as GameEvent[];
-    expect(boostsShownIn(list)).toBe(4);
+    expect(boostsShownIn(list)).toBe(9);
   });
 
   it("ceux du coffre sont déjà vus ; ceux venus d'ailleurs restent nouveaux", () => {
@@ -81,7 +83,7 @@ describe("un coffre ouvert n'allume pas la Vacuole (ADR 0177)", () => {
     const onFresh = (count: number): void => void counts.push(count);
     const store = events();
     const view = mountLive(Stock, props(base, store, onFresh));
-    store.opened(3);
+    store.tell({ type: "heroChestOpened", boosts: 3 });
     view.set(props({ ...base, boosts: 3 }, store, onFresh));
     view.tree();
     expect(counts.at(-1)).toBe(0);
@@ -90,6 +92,45 @@ describe("un coffre ouvert n'allume pas la Vacuole (ADR 0177)", () => {
     view.set(props({ ...base, boosts: 5 }, store, onFresh));
     view.tree();
     expect(counts.at(-1)).toBe(2);
+  });
+
+  it("un coffre du stock ouvert n'allume pas la Vacuole", () => {
+    const visit = (auto: boolean): number => {
+      const counts: number[] = [];
+      const onFresh = (count: number): void => void counts.push(count);
+      const store = events();
+      const open = (state: PlayerState) => ({ ...props(state, store, onFresh), open: true });
+      const view = mountLive(Stock, open(base));
+      store.tell({ type: "rewardOpened", auto, loot: { boosts: 10 } });
+      view.set(open({ ...base, boosts: 10 }));
+      view.tree();
+      view.unmount();
+      shelf.clear();
+      return Math.max(...counts);
+    };
+    expect(visit(false)).toBe(0);
+    expect(visit(true)).toBe(10);
+  });
+
+  it("ce qui arrive page ouverte est marqué dans la page et n'allume pas l'onglet pour de bon", () => {
+    const counts: number[] = [];
+    const onFresh = (count: number): void => void counts.push(count);
+    const store = events();
+    const open = (state: PlayerState) => ({ ...props(state, store, onFresh), open: true });
+    const view = mountLive(Stock, open(base));
+    const news = (): number =>
+      renderToStaticMarkup(createElement("div", null, view.tree() as ReactNode)).split(
+        'aria-label="Nouveau"',
+      ).length - 1;
+    expect(news()).toBe(0);
+    view.set(open({ ...base, boosts: 1 }));
+    expect(news()).toBe(1);
+    expect(counts.at(-1)).toBe(0);
+    const chest = { kind: "league", at: 5, level: 1 } as PlayerState["chests"][number];
+    view.set(open({ ...base, boosts: 1, chests: [chest] }));
+    expect(news()).toBe(2);
+    expect(counts.at(-1)).toBe(0);
+    expect(readSeen(storage)).toMatchObject({ boosts: 1, chests: ["league-5-1"] });
   });
 });
 

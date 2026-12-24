@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import type { GameStore } from "./store";
 
 export function boostsShownIn(events: readonly GameEvent[]): number {
-  return events.reduce(
-    (sum, event) => (event.type === "heroChestOpened" ? sum + event.boosts : sum),
-    0,
-  );
+  return events.reduce((sum, event) => {
+    if (event.type === "heroChestOpened") return sum + event.boosts;
+    return event.type === "rewardOpened" && !event.auto ? sum + event.loot.boosts : sum;
+  }, 0);
 }
 
 export type ChestEvents = Pick<GameStore, "onEvents">;
