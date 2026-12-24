@@ -1,13 +1,13 @@
 import { createPlayer } from "@o27/core";
 import type { DevourState, OrderResult } from "@o27/core";
 import type { HeroId, Order } from "@o27/data";
-import { createElement, isValidElement } from "react";
-import type { ReactNode } from "react";
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { heroName } from "../game/heroView";
 import { fillText, translate } from "../game/text";
 import { DevourPick, DevourPreview } from "./HeroDevour";
+import { button, spy } from "./heroGrowth.fixture";
 
 /**
  * Dévorer, seul ordre irréversible de l'onglet Héros (règle F-13, C-10) : choisir le dévoré
@@ -23,34 +23,6 @@ function devouring(stars = 1): DevourState {
     [EATEN]: { level: 7, stars, experience: 5 },
   };
   return { ...base, heroes: { ...base.heroes, owned } };
-}
-
-type Clickable = { readonly onClick: () => void };
-
-/** Le bouton de ce `data-testid` dans l'arbre rendu par le composant (sans état). */
-function button(node: ReactNode, testId: string): Clickable | null {
-  if (Array.isArray(node)) {
-    for (const child of node as ReactNode[]) {
-      const found = button(child, testId);
-      if (found) return found;
-    }
-    return null;
-  }
-  if (!isValidElement<{ children?: ReactNode; onClick?: () => void; "data-testid"?: string }>(node))
-    return null;
-  const { onClick } = node.props;
-  if (node.type === "button" && node.props["data-testid"] === testId && onClick) return { onClick };
-  return button(node.props.children, testId);
-}
-
-/** Un envoi qui note chaque ordre et rend la réponse donnée. */
-function spy(ok: boolean) {
-  const sent: Order[] = [];
-  const send = (order: Order): OrderResult => {
-    sent.push(order);
-    return (ok ? { ok: true } : { ok: false, error: "noHero" }) as OrderResult;
-  };
-  return { sent, send };
 }
 
 describe("dévorer : le choix du dévoré n'envoie rien (F-13)", () => {

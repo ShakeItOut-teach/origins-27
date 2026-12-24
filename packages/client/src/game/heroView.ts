@@ -13,7 +13,7 @@ import {
   HERO_SLOTS,
 } from "@o27/data";
 import type { HeroId, HeroRarity, HeroSlot } from "@o27/data";
-import { fillText, localeOf, translate } from "./text";
+import { fillText, localeOf, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Les deux pages de l'onglet Héros (ADR 0139) : l'arrivée (équipe, coffres, quêtes), la collection. */
@@ -104,4 +104,11 @@ export function chancePercent(lang: Lang, ppm: number): string {
 
 export function preyFor(state: DevourState, eater: HeroId): HeroId[] {
   return HERO_IDS.filter((hero) => devourRefusal(state, eater, hero) === null);
+}
+
+export function starsLabel(lang: Lang, stars: number): string {
+  return fillText(translate(lang, `hero.stars.${pluralForm(stars, lang)}`), {
+    n: stars,
+    max: HEROES.maxStars,
+  });
 }

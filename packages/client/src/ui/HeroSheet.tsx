@@ -4,20 +4,20 @@ import type { HeroId, Order, TextKey } from "@o27/data";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FOCUSABLE } from "../game/dialogFocus";
 import { noteGesture } from "../game/gestures";
-import { levelFact, roleFact, sheetLegend } from "../game/heroFacts";
+import { roleFact, sheetLegend } from "../game/heroFacts";
 import { heroName, rarityName, rarityOf } from "../game/heroView";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { Dialog } from "./Dialog";
 import { GlyphClose } from "./GlyphClose";
 import { DevourPick, DevourPreview } from "./HeroDevour";
-import { HeroPlate, HeroStars } from "./HeroPlate";
-import { HeroSheetBody } from "./HeroSheetBody";
+import { HeroOverview } from "./HeroOverview";
 import { FactView } from "./FactView";
 import { IconLegend, LegendButton } from "./IconLegend";
 import { useLegend } from "../game/useLegend";
 import { LineIcon } from "./LineIcon";
 import "./HeroSheet.css";
+import "./HeroGrowth.css";
 
 const DIALOG = '[role="dialog"]';
 
@@ -51,34 +51,6 @@ function Head(props: Props & { readonly step: Step }) {
       {rarityName(props.lang, rarityOf(props.hero))}
       <FactView fact={roleFact(props.lang, props.hero)} />
     </span>
-  );
-}
-
-/** Le héros lui-même : sa planche, son niveau, ses étoiles, puis ce qu'on en fait. */
-function HeroOverview(props: Props & { readonly onDevour: () => void }) {
-  const { state, lang, hero } = props;
-  const owned = state.heroes.owned[hero];
-  return (
-    <>
-      <HeroPlate hero={hero} lang={lang} size="big" unknown={owned === undefined} />
-      <div className="hero-title">
-        <strong>{heroName(lang, hero)}</strong>
-        {owned !== undefined && (
-          <>
-            <FactView fact={levelFact(lang, owned.level, HEROES.maxLevel)} />
-            <HeroStars stars={owned.stars} lang={lang} />
-          </>
-        )}
-      </div>
-      <HeroSheetBody
-        state={state}
-        lang={lang}
-        hero={hero}
-        send={props.send}
-        onDevour={props.onDevour}
-        onChests={props.onChests}
-      />
-    </>
   );
 }
 

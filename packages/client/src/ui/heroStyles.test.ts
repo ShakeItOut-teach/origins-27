@@ -6,6 +6,7 @@ const FILES = [
   "HeroMedal.css",
   "HeroLists.css",
   "HeroSheet.css",
+  "HeroGrowth.css",
   "CapsuleOpening.css",
   "Hatch.css",
   "Essence.css",
