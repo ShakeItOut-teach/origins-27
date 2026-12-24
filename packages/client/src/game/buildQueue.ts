@@ -27,6 +27,17 @@ export interface QueueLine {
   readonly removeLabel: string | null;
 }
 
+const queuedName = (lang: Lang, organelle: OrganelleId, toLevel: number): string =>
+  fillText(translate(lang, "queue.what"), {
+    o: translate(lang, `organelle.${organelle}.name`),
+    n: toLevel,
+  });
+
+export function queuedNames(state: PlayerState, lang: Lang): string {
+  const names = state.buildQueue.map((one) => queuedName(lang, one.organelle, one.toLevel));
+  return [translate(lang, "queue.label"), ...names].join(". ");
+}
+
 export function queueLines(state: PlayerState, lang: Lang, timeZone?: string): QueueLine[] {
   const plan = queueSchedule(state);
   return plan.map((entry, index) => {
@@ -38,7 +49,7 @@ export function queueLines(state: PlayerState, lang: Lang, timeZone?: string): Q
       // Les icônes de l'organite, mais un nom qui dit le niveau visé, pas le niveau atteint.
       what: {
         ...organelleFact(lang, entry.organelle, entry.toLevel),
-        label: fillText(translate(lang, "queue.what"), { o: name, n: entry.toLevel }),
+        label: queuedName(lang, entry.organelle, entry.toLevel),
       },
       costs: costFacts(lang, entry.paid),
       when: [

@@ -13,7 +13,7 @@ import {
   slotSpoken,
   spokenLeft,
 } from "./cellFacts";
-import { cellLegend } from "./cellLegend";
+import { cellLegend, queueLegend } from "./cellLegend";
 import type { Fact } from "./facts";
 
 /**
@@ -93,23 +93,39 @@ describe("la Cellule en icônes (G-60)", () => {
 });
 
 describe("la légende du « ? » de la Cellule", () => {
-  it("nomme chaque icône vue, une fois, et le niveau en dernier", () => {
-    const entries = cellLegend(queued(), "fr");
+  it("nomme chaque icône vue, une fois, et le niveau en dernier ; ce que montre la fiche de la file reste à la fiche (ADR 0179)", () => {
+    const ids = cellLegend(queued(), "fr").map((entry) => entry.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toContain("queue");
+    expect(ids.at(-1)).toBe("level");
+    for (const sheet of ["organelle-vacuole", "remove", "clock", "time"])
+      expect(ids).not.toContain(sheet);
+  });
+
+  it("dans la fiche de la file, il nomme les organites, les coûts, la durée, l'heure et le bouton qui retire", () => {
+    const entries = queueLegend(queued(), "fr");
     const ids = entries.map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toEqual(
-      expect.arrayContaining(["queue", "organelle-vacuole", "sugar", "bricks", "time", "clock"]),
+      expect.arrayContaining([
+        "queue",
+        "organelle-vacuole",
+        "sugar",
+        "bricks",
+        "time",
+        "clock",
+        "remove",
+        "level",
+      ]),
     );
-    expect(ids).toContain("remove");
-    expect(ids.at(-1)).toBe("level");
     expect(entries.find((entry) => entry.id === "clock")?.text).toBe("Heure de fin");
     expect(entries.find((entry) => entry.id === "organelle-vacuole")?.text).toBe("Vacuole");
   });
 
-  it("et aucune autre : sans file, ni la file, ni le bouton qui la retire, ni l'heure de fin", () => {
+  it("et aucune autre : sans file, pas d'icône de file", () => {
     const state = { ...queued(), buildQueue: [] };
     const ids = cellLegend(state, "fr").map((entry) => entry.id);
-    for (const absent of ["queue", "remove", "clock", "time"]) expect(ids).not.toContain(absent);
+    expect(ids).not.toContain("queue");
     expect(ids).toContain("level");
   });
 });
@@ -175,7 +191,7 @@ describe("un organite à voix haute, dit à un seul endroit (F-02)", () => {
     expect(slotSpoken("fr", { ...slot, queued: 2 })).not.toBe(organelleNamed("fr", "nucleus", 2));
   });
 
-  it("en chantier, le temps qui reste, puis la file : ce que la pastille réunie montre (ADR 0152)", () => {
+  it("en chantier, le temps qui reste, puis la file", () => {
     const slot = { id: "nucleus", level: 2, queued: 1 } as const;
     expect(slotSpoken("fr", slot, "12 min")).toBe("Noyau, niveau 2, fini dans 12 min, 1 en file");
     expect(slotSpoken("en", slot, "12 min")).toBe("Nucleus, level 2, done in 12 min, 1 queued");

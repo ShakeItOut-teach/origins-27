@@ -35,7 +35,6 @@ export const frSlide = {
   "slide.withTimer": "{o}, fini dans {t}",
   "slide.withReady": "{o}, possible maintenant",
   // Le point qui sépare le minuteur de la file, dans la pastille réunie (ADR 0152, décision 15).
-  "slide.joinedSep": "·",
   "gesture.slideArrange": "Lame\u00A0: Arranger ouvert",
   "gesture.slideMove": "Lame\u00A0: organite déplacé",
   "gesture.slideWash": "Lame\u00A0: lavis changé",
@@ -44,6 +43,7 @@ export const frSlide = {
   "gesture.nextStep": "Prochain pas touché",
   "gesture.slideLift": "Lame\u00A0: organite soulevé (appui long)",
   "gesture.slideCut": "Lame\u00A0: glisser coupé par le navigateur",
+  "gesture.queueSheet": "Cellule\u00A0: file des chantiers ouverte",
   "gesture.slideTap": "Lame\u00A0: organite posé d’un toucher",
   "gesture.nucleusMenu": "Lame\u00A0: menu du noyau ouvert",
   "gesture.menuSlide": "Menu du noyau\u00A0: «\u00A0Voir la lame\u00A0»",

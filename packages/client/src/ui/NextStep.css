@@ -1,49 +1,50 @@
-/*
- * Le prochain pas (ADR 0134, 0151) : un bouton discret (G-10) sous la lame, transparent, le texte
- * clair ; son filet est le dégradé signature, parce que c'est l'action précieuse (charte § 3).
- * Dedans, le pictogramme de l'organite dans son rond, l'icône de ce qu'il propose et le niveau visé
- * (G-60) ; toute la carte est le bouton, sans chevron à nommer. La pilule, l'appui et l'état éteint viennent de
- * la sorte (`.button`, `.button-quiet`).
- */
-.button.next-step {
+.next-step {
   position: relative;
   display: flex;
+  flex: none;
   align-items: center;
-  gap: var(--space-3);
-  width: min(100%, 560px);
-  min-height: 64px;
-  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  gap: var(--space-2);
+  height: 100%;
+  padding: 0 var(--space-3) 0 var(--space-1);
   border: 0;
-  font-weight: 400;
-  text-align: left;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
 }
 
-/* La bordure signature (ui/SignatureRing.css), fine, à l'arrondi du bouton. */
 .next-step::before {
-  padding: 1.5px;
+  padding: 2px;
   border-radius: inherit;
 }
 
-/* Le pictogramme de l'organite, 32 px dans son rond levé de 48 (G-05). */
 .next-step-figure {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--touch);
-  height: var(--touch);
-  border-radius: 50%;
-  background: var(--raised);
-  color: var(--icon);
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
 }
 
-.next-step-figure > * {
-  width: 32px;
-  height: 32px;
+.next-step .fact {
+  flex-wrap: nowrap;
 }
 
-/* Ce qu'on y fera, en icône, et le niveau visé (G-60) ; la carte garde la largeur de la lame. */
-.next-step-what {
-  flex: 1;
-  min-width: 0;
-  font-size: var(--font-size-4);
+@media (max-width: 370px), (max-height: 659px) {
+  .next-step {
+    justify-content: center;
+    padding: 0;
+    aspect-ratio: 1;
+  }
+
+  .next-step .fact {
+    position: absolute;
+    right: calc(-1 * var(--space-1));
+    bottom: calc(-1 * var(--space-1));
+    border-radius: var(--radius-pill);
+    background: var(--panel);
+  }
+
+  .next-step .fact:has(.fact-level) .line-icon,
+  .cell-stage [data-legend="levelUp"] {
+    display: none;
+  }
 }

@@ -12,16 +12,15 @@ import type { Movable } from "../game/slidePlace";
 import { settledSpoken } from "../game/slideSpoken";
 import { buildProgress } from "../game/slideSteps";
 import type { Rubric, Waiting } from "../game/tabs";
-import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { useSlideMoves } from "../game/useSlideMoves";
 import type { SlideMoves } from "../game/useSlideMoves";
-import { useSeats, useSlidePlaces } from "../game/useSlidePlaces";
+import { useSlidePlaces, useTimerSeat } from "../game/useSlidePlaces";
 import type { Marked, SlidePlaces } from "../game/useSlidePlaces";
-import { SlideMarks } from "./SlideMarks";
 import { SlideOrganelle } from "./SlideOrganelle";
 import { SlideSea } from "./SlideSea";
+import { SlideTimer } from "./SlideTimer";
 import "./SlideLayer.css";
 
 const SEEN_AWAY = 0.15;
@@ -84,14 +83,13 @@ export function SlideLayer(props: SlideLayerProps) {
     slot,
     left: buildLeft(lang, slot, state.now, timers),
     waiting: organelleWaiting(slot.id, props.waiting) !== undefined,
-    name: props.aimed === slot.id ? translate(lang, `organelle.${slot.id}.name`) : null,
   });
   const core = levels
     ? cellSlots(state)
         .filter((slot) => slot.id === "nucleus")
         .map(mark)
     : [];
-  const seats = useSeats([...core, ...slots.map(mark)], places);
+  const seat = useTimerSeat([...core, ...slots.map(mark)], places);
   return (
     <div className="slide-organelles" ref={places.plate}>
       {slots.map((slot, rank) => (
@@ -99,7 +97,7 @@ export function SlideLayer(props: SlideLayerProps) {
           key={slot.id}
           lang={lang}
           marked={mark(slot)}
-          seats={seats.get(slot.id)}
+          seat={seat}
           place={places.shown[slot.id]}
           from={settled?.id === slot.id ? settled : null}
           now={state.now}
@@ -129,7 +127,7 @@ export function SlideLayer(props: SlideLayerProps) {
       ))}
       {core.map((marked) => (
         <span key="core" className="slide-core">
-          <SlideMarks lang={lang} marked={marked} seats={seats.get("nucleus")} />
+          <SlideTimer left={marked.left} seat={seat} />
         </span>
       ))}
       <Landing moves={moves} places={places} />

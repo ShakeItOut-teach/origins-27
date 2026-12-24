@@ -195,6 +195,7 @@ export const GESTURES = [
   "slideLift",
   "slideCut",
   "slideTap",
+  "queueSheet",
   "nucleusMenu",
   "menuSlide",
   "menuColors",
@@ -222,6 +223,7 @@ export const GESTURES = [
   // G-60 partout : la légende du « ? » ouverte, écran par écran.
   "legendCell",
   "legendSheet",
+  "legendQueue",
   "legendEvents",
   "legendDrills",
   "legendAlliance",

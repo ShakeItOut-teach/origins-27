@@ -1,6 +1,6 @@
 import { describeCreature } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import type { OrganelleId, TraitId } from "@o27/data";
+import type { TraitId } from "@o27/data";
 import { useMemo, useRef } from "react";
 import type { RefObject } from "react";
 import { cellBody, cellZone } from "../cell/reach";
@@ -8,8 +8,8 @@ import type { CellShape } from "../cell/reach";
 import type { SlotLook } from "./cellSlots";
 import { discsBeside, fieldOf, nearestFree, settleLayout, stepFrom, toPoint } from "./slideLayout";
 import type { Disc, Field, Point, Shown } from "./slideLayout";
-import { seatMarks, steadyTimer } from "./slideMarks";
-import type { Carrier, Seats } from "./slideMarks";
+import { seatTimer, timerChars } from "./slideMarks";
+import type { Carrier } from "./slideMarks";
 import type { Layout, Movable } from "./slidePlace";
 import { useFrame } from "./useFrame";
 
@@ -75,10 +75,9 @@ export interface Marked {
   readonly slot: SlotLook;
   readonly left: string | null;
   readonly waiting: boolean;
-  readonly name: string | null;
 }
 
-function carrierOf({ slot, left, waiting, name }: Marked, places: SlidePlaces): Carrier {
+function carrierOf({ slot, waiting }: Marked, places: SlidePlaces): Carrier {
   const { field, width, height, body } = places;
   const at =
     slot.id === "nucleus" ? { x: field.cols / 2, y: field.rows / 2 } : places.pointOf(slot.id);
@@ -86,22 +85,21 @@ function carrierOf({ slot, left, waiting, name }: Marked, places: SlidePlaces): 
     id: slot.id,
     at: { x: (at.x * width) / field.cols, y: (at.y * height) / field.rows },
     r: field.unit * (slot.id === "nucleus" ? body : 0.5),
-    left: left === null ? null : steadyTimer(left),
-    queued: slot.queued,
-    level: slot.level,
     badge: waiting,
-    name,
   };
 }
 
-export function useSeats(
-  marked: readonly Marked[],
-  places: SlidePlaces,
-): ReadonlyMap<OrganelleId, Seats> {
+export function useTimerSeat(marked: readonly Marked[], places: SlidePlaces): Point | null {
   const { width, height } = places;
-  const carriers = JSON.stringify(marked.map((one) => carrierOf(one, places)));
+  const works = marked.find((one) => one.left !== null);
+  const id = works?.slot.id ?? null;
+  const chars = timerChars(works?.left ?? "");
+  const carriers = id === null ? "[]" : JSON.stringify(marked.map((one) => carrierOf(one, places)));
   return useMemo(
-    () => seatMarks(JSON.parse(carriers) as Carrier[], width, height),
-    [carriers, width, height],
+    () =>
+      id === null
+        ? null
+        : seatTimer(JSON.parse(carriers) as Carrier[], id, chars, { width, height }),
+    [id, chars, carriers, width, height],
   );
 }

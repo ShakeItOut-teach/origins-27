@@ -57,13 +57,6 @@ function Caption({ text, scale }: { readonly text: string; readonly scale: strin
   );
 }
 
-/**
- * L'onglet Cellule (ADR 0134, 0150) : la lame et sa cellule, ou le tableau des organites ; dessous,
- * le « ? » de sa légende (G-60), le prochain pas et la file des chantiers. Un appui long sur le noyau ouvre son menu : la vue en
- * tableau, les couleurs, le fond, remettre en place. La cellule vivante reste montée dans les deux
- * vues : la cacher ne l'arrête pas, elle ne se recharge pas. La page tient dans l'écran et ne défile
- * jamais : la lame y prend la place qui reste (ADR 0149).
- */
 export function CellStage(props: Props) {
   const { state, lang, shown, onPick, onOpen, onUnqueue, waiting, children } = props;
   const t = (key: TextKey): string => translate(lang, key);
@@ -171,8 +164,8 @@ export function CellStage(props: Props) {
                   )}
                 </div>
                 <div className="cell-more" data-testid="cell-more">
-                  <NextStep step={step} lang={lang} onOpen={onOpen} Glyph={OrganelleGlyph} />
                   <BuildQueue state={state} lang={lang} onUnqueue={onUnqueue} />
+                  <NextStep step={step} lang={lang} onOpen={onOpen} />
                 </div>
               </>
             )}

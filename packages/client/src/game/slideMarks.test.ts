@@ -1,207 +1,133 @@
 import { createRng } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { RING_ORDER } from "../cell/slots";
-import { SLIDE_SIZE, fieldOf, settleLayout, toPoint } from "./slideLayout";
-import type { Shown } from "./slideLayout";
+import { fieldOf, settleLayout, toPoint } from "./slideLayout";
+import type { Point, Shown } from "./slideLayout";
 import {
   MARK_PX,
   badgeBox,
   fromBox,
   fromDisc,
-  levelBox,
-  nameSize,
-  pillSizes,
-  seatMarks,
+  seatTimer,
+  timerChars,
+  timerSize,
 } from "./slideMarks";
 import type { Box, Carrier } from "./slideMarks";
 import type { Layout, Movable } from "./slidePlace";
-import { translate } from "./text";
+
+type Works = Movable | "nucleus";
+type Size = readonly [number, number];
 
 const BODY = 1.26;
 const EDGE = 8;
+const LONGEST = timerChars("12 min");
+const SCREENS: readonly (readonly [string, Size])[] = [
+  ["320 × 568", [304, 283]],
+  ["375 × 667", [359, 370]],
+  ["375 × 812", [359, 515]],
+  ["412 × 900", [396, 603]],
+  ["1280 × 800", [664, 567]],
+  ["1920 × 1080", [768, 768]],
+];
 
-interface Busy {
-  readonly building?: Movable | "nucleus";
-  readonly queued?: readonly (Movable | "nucleus")[];
-  readonly waiting?: readonly Movable[];
-  readonly aimed?: Movable;
-}
-
-function carriersOf(shown: Shown, wide: number, tall: number, busy: Busy): Carrier[] {
+function carriersOf(shown: Shown, [wide, tall]: Size, waiting: readonly Movable[]): Carrier[] {
   const field = fieldOf(wide, tall);
-  const one = (id: Movable | "nucleus"): Omit<Carrier, "at" | "r"> => ({
-    id,
-    left: busy.building === id ? "12 min" : null,
-    queued: busy.queued?.filter((other) => other === id).length ?? 0,
-    level: 12,
-    badge: busy.waiting?.some((other) => other === id) ?? false,
-    name: busy.aimed === id ? translate("fr", `organelle.${id}.name`) : null,
-  });
   return [
-    { ...one("nucleus"), at: { x: wide / 2, y: tall / 2 }, r: BODY * field.unit },
+    { id: "nucleus", at: { x: wide / 2, y: tall / 2 }, r: BODY * field.unit, badge: false },
     ...(Object.keys(shown) as Movable[]).map((id) => {
       const at = toPoint(shown[id], field);
       return {
-        ...one(id),
+        id,
         at: { x: at.x * field.unit, y: at.y * field.unit },
         r: field.unit / 2,
+        badge: waiting.includes(id),
       };
     }),
   ];
 }
 
-function touching(carriers: readonly Carrier[], wide: number, tall: number): string[] {
-  const seats = seatMarks(carriers, wide, tall);
-  const boxes: { readonly of: Carrier; readonly what: string; readonly box: Box }[] = [];
-  for (const of of carriers) {
-    const { pill, name } = seats.get(of.id) ?? { pill: null, name: null };
-    const sizes = pillSizes(of.left, of.queued);
-    const size = sizes[pill?.tall === true ? 1 : 0] ?? { w: 0, h: 0 };
-    if (pill !== null)
-      boxes.push({
-        of,
-        what: "pastille",
-        box: { ...size, x: of.at.x + pill.x, y: of.at.y + pill.y },
-      });
-    if (name !== null && of.name !== null)
-      boxes.push({
-        of,
-        what: "nom",
-        box: { ...nameSize(of.name), x: of.at.x + name.x, y: of.at.y + name.y },
-      });
+function boxOf(carriers: readonly Carrier[], building: Works, [width, height]: Size): Box {
+  const seat = seatTimer(carriers, building, LONGEST, { width, height });
+  const at = carriers.find((one) => one.id === building)?.at;
+  if (seat === null || at === undefined) throw new Error(`${building} : pas de minuteur`);
+  return { ...timerSize(LONGEST), x: at.x + seat.x, y: at.y + seat.y };
+}
+
+const outside = (box: Box, [wide, tall]: Size): boolean =>
+  box.x - box.w / 2 < -EDGE ||
+  box.y - box.h / 2 < -EDGE ||
+  box.x + box.w / 2 > wide + EDGE ||
+  box.y + box.h / 2 > tall + EDGE;
+
+function covered(carriers: readonly Carrier[], building: Works, size: Size): string[] {
+  const box = boxOf(carriers, building, size);
+  const wrong = outside(box, size) ? ["le bord de l'eau"] : [];
+  for (const other of carriers) {
+    if (other.badge && fromBox(box, badgeBox(other)) < 0) wrong.push(`le point de ${other.id}`);
+    if (other.id === building) continue;
+    const r = other.id === "nucleus" ? MARK_PX.core : other.r;
+    if (fromDisc(box, { ...other.at, r }) < 1) wrong.push(other.id);
   }
-  const wrong: string[] = [];
-  boxes.forEach(({ of, what, box }, rank) => {
-    const me = `${what} de ${of.id}`;
-    if (
-      box.x - box.w / 2 < -EDGE ||
-      box.y - box.h / 2 < -EDGE ||
-      box.x + box.w / 2 > wide + EDGE ||
-      box.y + box.h / 2 > tall + EDGE
-    )
-      wrong.push(`${me} hors de la plaque`);
-    for (const other of carriers) {
-      if (other === of) continue;
-      if (fromDisc(box, { ...other.at, r: other.id === "nucleus" ? 24 : other.r }) < 1)
-        wrong.push(`${me} sur ${other.id}`);
-      if (other.badge && fromBox(box, badgeBox(other)) < 0)
-        wrong.push(`${me} sur le point de ${other.id}`);
-    }
-    if (of.id !== "nucleus" && of.left === null && fromBox(box, levelBox(of)) < 0)
-      wrong.push(`${me} sur son niveau`);
-    if (of.badge && fromBox(box, badgeBox(of)) < 0) wrong.push(`${me} sur son point`);
-    for (const next of boxes.slice(rank + 1))
-      if (fromBox(box, next.box) < 1) wrong.push(`${me} sur ${next.what} de ${next.of.id}`);
-  });
   return wrong;
 }
 
-const settle = (saved: Layout, wide: number, tall: number, count: number = RING_ORDER.length) =>
-  settleLayout(RING_ORDER.slice(0, count), saved, fieldOf(wide, tall), [{ x: 0, y: 0, r: 1.45 }]);
+const settle = (saved: Layout, [wide, tall]: Size): Shown =>
+  settleLayout(RING_ORDER, saved, fieldOf(wide, tall), [{ x: 0, y: 0, r: 1.45 }]);
 
-const everyWork = (side: number, aims: readonly (Movable | undefined)[]): Set<string> => {
-  const shown = settle({}, side, side);
-  const wrong = new Set<string>();
-  for (const building of ["nucleus", ...RING_ORDER] as const)
-    for (const other of RING_ORDER)
-      for (const aimed of aims) {
-        const busy: Busy = {
-          building,
-          queued: [building, other, "vacuole"],
-          waiting: ["symbiosome", "vacuole"],
-          ...(aimed === undefined ? {} : { aimed }),
-        };
-        for (const one of touching(carriersOf(shown, side, side, busy), side, side))
-          wrong.add(`${building} puis ${other} : ${one}`);
-      }
-  return wrong;
-};
+const anywhere = (rng: { next: () => number }): Layout =>
+  Object.fromEntries(RING_ORDER.map((id) => [id, { x: rng.next(), y: rng.next() }]));
 
-describe("les pastilles se posent selon la place réelle (ADR 0182, F-10)", () => {
-  it.each([40, 47, 55, 82])(
-    "disposition d'origine, organite de %i px, tout chantier, toute file, tout organite visé : rien ne se touche",
-    (unit) => {
-      expect([...everyWork(unit * SLIDE_SIZE, [undefined, "cilia", "nursery"])]).toEqual([]);
+describe("le minuteur du chantier se pose selon la place réelle (ADR 0179, 0182, F-10)", () => {
+  it.each(SCREENS)(
+    "disposition d'origine, eau d'un écran de %s, tout chantier : il ne couvre rien",
+    (_, size) => {
+      const carriers = carriersOf(settle({}, size), size, ["symbiosome", "vacuole"]);
+      for (const building of ["nucleus", ...RING_ORDER] as const)
+        expect(covered(carriers, building, size), building).toEqual([]);
     },
   );
 
-  it("disposition d'origine, organite de 31 px (375 × 667) : un seul chantier sur 182 en gêne un autre", () => {
-    expect(everyWork(31 * SLIDE_SIZE, [undefined]).size).toBeLessThanOrEqual(1);
-  });
+  it.each(SCREENS)(
+    "treize organites posés au hasard, sur %s : presque toujours libre",
+    (_, size) => {
+      const rng = createRng(11);
+      const rounds = 200;
+      let crowded = 0;
+      for (let round = 0; round < rounds; round++) {
+        const carriers = carriersOf(settle(anywhere(rng), size), size, ["symbiosome"]);
+        const building = rng.next() < 0.3 ? "nucleus" : RING_ORDER[rng.int(RING_ORDER.length)];
+        if (covered(carriers, building ?? "cilia", size).length > 0) crowded += 1;
+      }
+      expect(crowded / rounds).toBeLessThanOrEqual(size[0] < 320 ? 0.04 : 0.01);
+    },
+  );
 
-  it.each([
-    [47, 0.03],
-    [55, 0.02],
-    [82, 0.01],
-  ])("treize organites posés au hasard, de %i px : presque toujours libres", (unit, most) => {
-    const rng = createRng(11);
-    const side = unit * SLIDE_SIZE;
-    const rounds = 200;
-    let crowded = 0;
-    for (let round = 0; round < rounds; round++) {
-      const saved = Object.fromEntries(
-        RING_ORDER.map((id) => [id, { x: rng.next(), y: rng.next() }]),
-      ) as Layout;
-      const pick = (): Movable => RING_ORDER[rng.int(RING_ORDER.length)] ?? "cilia";
-      const building = rng.next() < 0.3 ? "nucleus" : pick();
-      const busy: Busy = { building, queued: [building, pick(), pick()], waiting: ["symbiosome"] };
-      if (touching(carriersOf(settle(saved, side, side), side, side, busy), side, side).length > 0)
-        crowded += 1;
-    }
-    expect(crowded / rounds).toBeLessThanOrEqual(most);
-  });
-
-  it("même coincée, au plus petit écran ou sur une plaque longue, aucune ne sort de la plaque", () => {
+  it("même coincé, dans une eau minuscule ou longue, il ne sort pas de l'eau", () => {
     const rng = createRng(12);
-    for (const [wide, tall] of [
+    for (const size of [
       [120, 120],
       [186, 186],
       [360, 560],
-      [900, 400],
+      [768, 400],
     ] as const)
       for (let round = 0; round < 60; round++) {
-        const saved = Object.fromEntries(
-          RING_ORDER.map((id) => [id, { x: rng.next(), y: rng.next() }]),
-        ) as Layout;
-        const busy: Busy = {
-          building: "wall",
-          queued: ["wall", "golgi", "cilia"],
-          aimed: "nursery",
-        };
-        const wrong = touching(
-          carriersOf(settle(saved, wide, tall), wide, tall, busy),
-          wide,
-          tall,
-        ).filter((one) => one.endsWith("hors de la plaque"));
-        expect(wrong, `${String(wide)} × ${String(tall)}`).toEqual([]);
+        const box = boxOf(carriersOf(settle(anywhere(rng), size), size, []), "wall", size);
+        expect(outside(box, size), size.join(" × ")).toBe(false);
       }
   });
 
-  it("rien à montrer : aucune pastille", () => {
-    const side = 300;
-    const seats = seatMarks(carriersOf(settle({}, side, side), side, side, {}), side, side);
-    for (const { pill, name } of seats.values()) expect([pill, name]).toEqual([null, null]);
+  it("avec de l'eau autour, il se pose juste dessous, centré", () => {
+    const alone: Carrier = { id: "cilia", at: { x: 80, y: 80 }, r: 24, badge: false };
+    const seat = seatTimer([alone], "cilia", LONGEST, { width: 400, height: 400 });
+    expect(seat).toEqual<Point>({ x: 0, y: 24 + 2 + MARK_PX.timer / 2 });
   });
 
-  it("avec de l'eau autour : le minuteur juste dessous, la file juste dessus, centrés", () => {
-    const alone = (busy: Partial<Carrier>): Carrier => ({
-      id: "cilia",
-      at: { x: 80, y: 80 },
-      r: 24,
-      left: null,
-      queued: 0,
-      level: 3,
-      badge: false,
-      name: null,
-      ...busy,
-    });
-    const timer = seatMarks([alone({ left: "5 min" })], 400, 400).get("cilia")?.pill;
-    expect(timer).toEqual({ x: 0, y: 24 + 2 + MARK_PX.timer / 2, tall: false });
-    const file = seatMarks([alone({ queued: 2 })], 400, 400).get("cilia")?.pill;
-    expect(file).toEqual({ x: 0, y: -(24 + 2 + MARK_PX.queue / 2), tall: false });
+  it("l'organite n'est pas là : pas de minuteur", () => {
+    expect(seatTimer([], "cilia", LONGEST, { width: 400, height: 400 })).toBeNull();
   });
 
-  it("le minuteur qui passe de « 12 min » à « 45 s » ne change pas de taille : rien ne bouge", () => {
-    expect(pillSizes("45 s", 1)).toEqual(pillSizes("12 min", 1));
+  it("de « 12 min » à « 45 s », il garde sa taille : rien ne bouge", () => {
+    expect(timerChars("45 s")).toBe(timerChars("12 min"));
+    expect(timerChars("12 h 30 min")).toBeGreaterThan(timerChars("12 min"));
   });
 });

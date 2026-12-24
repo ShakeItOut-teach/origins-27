@@ -40,5 +40,6 @@ export const enIcons = {
   "gesture.legendDefend": "Reinforcement: “?” legend opened",
   "gesture.legendAlliance": "Alliance: “?” legend opened",
   "gesture.legendDrills": "Powers: “?” legend opened",
+  "gesture.legendQueue": "Worksite queue: “?” legend opened",
   "gesture.legendCell": "Cell: “?” legend opened",
 } as const satisfies Record<keyof typeof frIcons, string>;

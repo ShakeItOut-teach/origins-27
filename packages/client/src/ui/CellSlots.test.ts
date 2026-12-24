@@ -69,7 +69,7 @@ describe("le Noyau, au cœur de la cellule", () => {
     const markup = core(state);
     expect(markup).toMatch(/data-testid="nucleus-level">3</);
     expect(markup).toMatch(/aria-label="Noyau, niveau 3, fini dans [^"]+, 1 en file"/);
-    expect(markup).not.toMatch(/slot-timer|slot-joined|slot-queue-/);
+    expect(markup).not.toMatch(/slot-timer|data-icon="queue"/);
   });
 
   it("avant les organites, pas de noyau à toucher", () => {

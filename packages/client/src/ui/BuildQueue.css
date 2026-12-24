@@ -1,73 +1,50 @@
-/*
- * La file des constructions, sous le prochain pas (ADR 0151), en icônes et en chiffres (G-60) :
- * sobre, sur la nuit, sans boîte (G-49). L'icône de la file pour titre, puis une ligne par chantier
- * séparée de la suivante par le filet (G-46) : le rang, l'organite et le niveau visé, ce qu'il a
- * coûté, sa durée et l'heure de fin. Le dernier porte le bouton icône qui le retire (G-10).
- */
-.build-queue {
-  display: grid;
-  gap: var(--space-2);
-  width: min(100%, 560px);
-}
-
-.build-queue-title {
-  color: var(--text-soft);
-}
-
-.build-queue-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.build-queue-line {
+.queue-strip {
   display: flex;
+  flex: none;
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--touch);
-  padding: var(--space-1) 0;
-  border-top: var(--line);
-}
-
-.build-queue-rank {
-  flex: none;
-  width: var(--space-3);
-  color: var(--text-soft);
-  font-family: var(--font-number);
-  font-size: var(--font-size-2);
-  text-align: right;
-}
-
-/* Les faits, à la ligne plutôt que coupés ; la durée et la fin en texte secondaire. */
-.build-queue-facts {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-3);
-  min-width: 0;
-  font-size: var(--font-size-2);
-}
-
-.build-queue-facts .is-soft {
-  color: var(--text-soft);
-}
-
-/* Le bouton icône : un rond de 48 px, transparent, l'icône au trait (G-10). */
-.build-queue-remove {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--touch);
-  height: var(--touch);
+  height: 100%;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--text);
+  color: var(--text-soft);
   cursor: pointer;
 }
 
-.build-queue-remove:hover {
+.queue-round {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
   background: var(--raised);
+}
+
+.queue-round img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.queue-round .fact-level {
+  position: absolute;
+  right: calc(-1 * var(--space-1));
+  bottom: calc(-1 * var(--space-1));
+  background: var(--panel);
+}
+
+@media (max-width: 379px), (max-height: 659px) {
+  .queue-strip:has(> :nth-child(5)) > .line-icon,
+  .cell-stage:has(.queue-strip > :nth-child(5)):not(:has(> .slide-table)) [data-legend="queue"] {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .queue-strip {
+    gap: var(--space-1);
+  }
 }

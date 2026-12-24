@@ -7,13 +7,7 @@ import { CellLegend } from "./CellLegend";
 import { IconLegend } from "./IconLegend";
 import { nextStep } from "../game/slideSteps";
 import { NextStep } from "./NextStep";
-import { OrganelleGlyph } from "./OrganelleGlyph";
 
-/**
- * Le prochain pas et le « ? » de la Cellule, en icônes (G-60) : la carte montre la gravure de
- * l'organite, l'icône de ce qu'on y fera et le niveau visé, et dit sa phrase à voix haute ; le « ? »
- * ne calcule rien tant qu'il est fermé (F-16).
- */
 const NOW = Date.UTC(2026, 11, 7, 9, 0);
 
 function rich(): PlayerState {
@@ -35,9 +29,9 @@ describe("le prochain pas", () => {
         step: nextStep(rich()),
         lang: "fr",
         onOpen: () => undefined,
-        Glyph: OrganelleGlyph,
       }),
     );
+    expect(html).toMatch(/<img[^>]*src="\/organites\/organite-[a-z]+\.webp"[^>]*alt=""/);
     expect(html).toMatch(/<button[^>]*aria-label="Prochain pas\u00A0: (Construire|Améliorer)/);
     expect(html).toMatch(/data-icon="(build|levelUp)"/);
     expect(seen(html)).not.toMatch(/[A-Za-zÀ-ÿ]{2,}/);
@@ -50,7 +44,6 @@ describe("le prochain pas", () => {
         step: nextStep(poor),
         lang: "fr",
         onOpen: () => undefined,
-        Glyph: OrganelleGlyph,
       }),
     );
     expect(html).toBe("");

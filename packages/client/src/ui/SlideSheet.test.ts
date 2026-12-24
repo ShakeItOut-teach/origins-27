@@ -38,6 +38,7 @@ describe("une lame cachée ne bouge plus (règle F-16)", () => {
       "CellSlots.css",
       "SlideLayer.css",
       "BuildQueue.css",
+      "QueueSheet.css",
       "SlideTools.css",
       "NextStep.css",
     ]) {
@@ -77,21 +78,15 @@ describe("la plaque libre (ADR 0182)", () => {
     expect(declared(layer, where, "width")).toBe("var(--slide-unit)");
   });
 
-  it("les tailles des pastilles, dans le calcul, sont celles des jetons de la charte", () => {
-    const step = tokenPx("--space-1");
-    const small = tokenPx("--font-size-1");
-    expect(MARK_PX.digit).toBeCloseTo(small * 0.6);
-    expect(MARK_PX.pad).toBe(step);
-    expect(MARK_PX.timer).toBe(small + 2 * MARK_PX.edge);
-    expect(MARK_PX.queue).toBe(MARK_PX.icon + 2 * MARK_PX.edge);
-    expect(MARK_PX.name).toBe(small + 2 * step + 2 * MARK_PX.edge);
+  it("la taille du minuteur, dans le calcul, est celle des jetons de la charte", () => {
+    const type = tokenPx("--font-size-2");
+    const timer = sheet("SlideTimer.css");
+    expect(declared(timer, ".slide-timer", "font-size")).toBe("var(--font-size-2)");
+    expect(declared(timer, ".slide-timer", "padding")).toBe("var(--space-1) var(--space-2)");
+    expect(MARK_PX.digit).toBeCloseTo(type * 0.6);
+    expect(MARK_PX.pad).toBe(tokenPx("--space-2"));
+    expect(MARK_PX.timer).toBe(type + 2 * tokenPx("--space-1") + 2 * MARK_PX.edge);
     expect(MARK_PX.core).toBe(tokenPx("--touch") / 2);
-    expect(MARK_PX.level).toEqual({
-      right: step,
-      bottom: tokenPx("--space-2"),
-      digit: tokenPx("--font-size-2") * 0.6,
-      high: tokenPx("--font-size-2"),
-    });
   });
 });
 

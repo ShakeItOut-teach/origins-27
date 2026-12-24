@@ -161,9 +161,7 @@ describe("le tableau en grille d'icônes (ADR 0150)", () => {
     expect(markup).toMatch(/class="slide-tile-level">[^<]*\d/);
     expect(markup).not.toMatch(/class="slide-tile-level">\d+</);
     // La file au coin : son icône, puis « 1 », sans autre signe (G-60).
-    expect(markup).toMatch(
-      /class="slide-tile-queue" aria-hidden="true"><svg[^>]*data-icon="queue"[\s\S]*?<\/svg>1</,
-    );
+    expect(markup).toMatch(/class="slide-tile-queue"><svg[^>]*data-icon="queue"[\s\S]*?<\/svg>1</);
     expect(markup).toContain("1 en file");
     // Le nom lu, une phrase à trous par état (F-07) : le chantier, puis la file.
     expect(markup).toMatch(/aria-label="[^"]+, fini dans \d+[^",]+, 1 en file/);

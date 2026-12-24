@@ -5,7 +5,7 @@ import { swatchColor } from "../game/pigment";
 import type { DragHandlers } from "../game/useSlideDrag";
 import { gravureUrl } from "../game/slideGravure";
 import { ARROW_KEYS } from "../game/slideLayout";
-import type { Seats } from "../game/slideMarks";
+import type { Point } from "../game/slideLayout";
 import type { Place } from "../game/slidePlace";
 import { waitingLabel } from "../game/tabs";
 import type { Waiting } from "../game/tabs";
@@ -13,14 +13,14 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { Marked } from "../game/useSlidePlaces";
 import { placeSpoken } from "../game/slideSpoken";
-import { SlideMarks } from "./SlideMarks";
+import { SlideTimer } from "./SlideTimer";
 import { SlotLevel } from "./SlotMarks";
 import { WaitBadge } from "./WaitBadge";
 
 interface Props {
   readonly lang: Lang;
   readonly marked: Marked;
-  readonly seats: Seats | undefined;
+  readonly seat: Point | null;
   readonly place: Place;
   readonly from: { readonly dx: number; readonly dy: number } | null;
   readonly now: number;
@@ -29,7 +29,6 @@ interface Props {
   readonly wash: PigmentId | undefined;
   readonly timers: boolean;
   readonly levels: boolean;
-  /** Visé par le prochain pas : l'anneau signature et son nom (ADR 0151). */
   readonly aimed: boolean;
   readonly waiting?: Waiting | undefined;
   /** Où il en est de sa flottaison, de 0 à 1 : chacun à son rythme. */
@@ -114,7 +113,7 @@ export function SlideOrganelle(props: Props) {
           {marked.left === null && (
             <SlotLevel level={slot.level} prefix="slide" testId={`slot-level-${slot.id}`} />
           )}
-          <SlideMarks lang={lang} marked={marked} seats={props.seats} />
+          <SlideTimer left={marked.left} seat={props.seat} />
         </>
       )}
       <WaitBadge waiting={props.waiting} on="slot" testId={`slot-badge-${slot.id}`} />
