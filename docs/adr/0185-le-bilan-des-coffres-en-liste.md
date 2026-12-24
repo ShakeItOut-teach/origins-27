@@ -3,7 +3,8 @@
 Date : 2026-12-24 · État : acceptée pour ce que le propriétaire a écrit ou choisi (ses mots et le dessin
 « B. Liste ») ; ce qui est marqué « Choix de Claude » attend son avis. Branche `bilan-en-liste`, partie de
 `prochaine-version`.
-Remplace en partie : l'ADR 0166 (décision 12 : la forme du bilan), l'ADR 0177 (décision 4 : « Voir mes
+Remplace en partie : l'ADR 0166 (décision 7 : une fois posé, un coffre seul se ferme au toucher suivant ; sa
+décision 12, les héros à découvrir masqués dans le bilan, est gardée), l'ADR 0177 (décision 4 : « Voir mes
 héros » n'existe plus) et la livraison de QV-09 (le récapitulatif « n coffres ouverts »).
 
 ## Contexte
@@ -63,8 +64,6 @@ Dessiné sur la planche :
   grandissent (palier 4), il n'a ni barre ni mot (F-03).
 - **« 3 coffres ouverts » n'est plus écrit** pour les coffres de ressources, comme sur le dessin. Le lecteur
   d'écran le dit toujours, avant les gains.
-- **Si l'un des coffres de ressources est refusé en route**, le bilan montre ce qui s'est ouvert ; les autres
-  attendent au Stock, avec leur point.
 - **À la fermeture**, la page va à ce qui attend encore et lui rend le focus, comme pour la croix (ADR 0177).
 
 ## Comment
@@ -72,7 +71,8 @@ Dessiné sur la planche :
 - `summaryOf` (`game/heroReveal.ts`) fait les lignes à partir des coffres montrés : rien n'est recalculé, les
   essences réunies et le but viennent du moteur (F-01).
 - `ui/ChestSummary.tsx` est le bilan commun : ce qui défile, les gains, « Continuer ». `ui/CapsuleSummary.tsx`
-  y pose la liste des héros, `ui/ChestHaul.tsx` la tête de celui des ressources.
+  y pose la liste des héros, `ui/ChestHaul.tsx` celui des ressources. Leur tête (titre, « ? », croix, légende)
+  est celle de l'ouverture, `ui/StageHead.tsx`.
 - **La liste défile, « Continuer » reste.** Le bouton et les totaux sont collés au bas de ce qui défile : le
   focus y est, donc les flèches du clavier font défiler la liste sans arrêt de plus. Un ordre ouvre dix coffres
   au plus (`HEROES.openAtOnce`) : dix lignes au plus.
@@ -87,13 +87,13 @@ Dessiné sur la planche :
 
 ## Mesure (C-17)
 
-Un geste neuf, `heroSummary` : le bilan de plusieurs coffres de héros a été vu. Comparé à `heroCapsule` et
-`heroChain`, il dit combien de joueurs vont au bout. `chestAll` compte déjà les coffres de ressources ouverts
+Un geste neuf, `heroSummary` : combien de bilans de plusieurs coffres de héros ont été vus, par jour et par
+palier. Ni le nombre de lots commencés, ni la part menée au bout ne sont mesurés. `chestAll` compte déjà les coffres de ressources ouverts
 d'un geste ; le « ? » des deux bilans compte `legendCapsule`, comme celui de l'ouverture.
 
 ## Conséquences
 
-- Poids du premier chargement : 367,6 Ko avant, 367,7 Ko après (plafond 375) ; styles 18,3 Ko, inchangés
+- Poids du premier chargement : 367,6 Ko avant, 367,8 Ko après (plafond 375) ; styles 18,3 Ko, inchangés
   (plafond 20).
 - Les textes `hero.seeHeroes`, `hero.summaryHeroes` et `hero.summaryCells` disparaissent.
 - Le nombre de héros nouveaux et le total des essences ne sont plus écrits : chaque ligne dit le sien.
