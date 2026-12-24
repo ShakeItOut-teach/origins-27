@@ -107,9 +107,10 @@ describe("le Symbiosome, maison des héros dès le début (ADR 0170)", () => {
   });
 
   it("il compte dans la part des héros : le plafond de 25 % de l'armée reste vrai", () => {
-    const strong = player(29, {
+    const strong = player(19, {
       ...LEADING,
-      owned: { ...OWNED, "heros-limule": { level: 300, stars: 5, experience: 0 } },
+      offense: "heros-megalodon",
+      owned: { ...OWNED, "heros-megalodon": { level: 30, stars: 5, experience: 0 } },
     });
     const all = 100 + modifierPercent(strong, "attack");
     const part = heroArmyPercent(strong, "attack");
@@ -117,7 +118,7 @@ describe("le Symbiosome, maison des héros dès le début (ADR 0170)", () => {
     expect(part * 100).toBeLessThanOrEqual(HEROES.maxArmySharePercent * all);
     const higher = {
       ...strong,
-      organelles: { ...strong.organelles, symbiosome: 30 },
+      organelles: { ...strong.organelles, symbiosome: 20 },
     };
     expect(heroArmyPercent(higher, "attack")).toBe(part);
   });

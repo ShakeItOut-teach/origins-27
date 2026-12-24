@@ -208,8 +208,10 @@ describe("le gain réel sur les trajets, la part du héros après le plancher (T
   });
 
   it("un héros au plancher de sa part : Courant porteur n'apporte plus rien, la fiche le dit", () => {
-    const fed: OwnedHero = { ...grown, level: 5000 };
-    const state = swimmer(fed, { current: 12 });
+    const alone = swimmer(grown, { current: 12 });
+    const owned = { ...alone.heroes.owned, "heros-basilosaurus": grown };
+    const heroes = { ...alone.heroes, owned, offense: "heros-basilosaurus" as const };
+    const state = { ...alone, heroes };
     expect(heroPercent(state, "travelTime")).toBeLessThan(HEROES.movementFloorPercent);
     const steps = evolutionSteps(state, "current");
     expect(steps.floor).toBe(true);

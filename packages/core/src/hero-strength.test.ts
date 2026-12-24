@@ -38,8 +38,6 @@ const SHARE = HEROES.maxArmySharePercent;
 /** Le meilleur héros possible : niveau 30, cinq étoiles. */
 const BEST: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, experience: 0 };
 
-const BEYOND: OwnedHero = { ...BEST, level: 500 };
-
 /** Une partie neuve, ces héros en place, ces recherches à ces niveaux. */
 function placed(
   heroes: Partial<Record<HeroSlot, readonly [HeroId, OwnedHero]>>,
@@ -295,15 +293,19 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
     expect(part?.percent).toBeGreaterThan(HEROES.movementFloorPercent);
     expect(part?.counted).toBe(part?.percent);
     expect(modifierPercent(floored, "travelTime")).toBeLessThan(BALANCE.modifierFloorPercent);
-    const fed = placed({ defense: ["heros-ichtyosaure", BEYOND] }, { current: TOP });
-    const huge = { ...fed, organelles: { ...fed.organelles, cilia: TOP } };
-    expect(heroSlotBonusIn(huge, "defense")?.percent).toBeLessThan(HEROES.movementFloorPercent);
-    expect(heroSlotBonusIn(huge, "defense")?.counted).toBe(HEROES.movementFloorPercent);
+    const two = placed(
+      { offense: ["heros-basilosaurus", BEST], defense: ["heros-ichtyosaure", BEST] },
+      { current: TOP },
+    );
+    const guard = heroSlotBonusIn(two, "defense");
+    const lead = heroSlotBonusIn(two, "offense");
+    expect((guard?.percent ?? 0) + (lead?.percent ?? 0)).toBeLessThan(HEROES.movementFloorPercent);
+    expect(guard?.counted).toBe(HEROES.movementFloorPercent - (lead?.percent ?? 0));
   });
 
   it("les trajets ne passent jamais sous les deux planchers : jamais instantanés", () => {
     const fed = placed(
-      { offense: ["heros-basilosaurus", BEYOND], defense: ["heros-ichtyosaure", OWN] },
+      { offense: ["heros-basilosaurus", BEST], defense: ["heros-ichtyosaure", BEST] },
       { current: TOP, pursuit: TOP },
     );
     const state = { ...fed, organelles: { ...fed.organelles, nucleus: TOP, cilia: TOP } };
@@ -316,9 +318,9 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
     // Chaque place dit ce qu'elle retire en plus de l'autre, sans passer le plancher des héros.
     const offense = heroSlotBonusIn(state, "offense");
     const defense = heroSlotBonusIn(state, "defense");
-    expect(offense?.percent).toBeLessThan(HEROES.movementFloorPercent);
     expect(offense?.counted).toBe(HEROES.movementFloorPercent - (defense?.percent ?? 0));
-    expect(defense?.counted).toBe(0);
+    expect(defense?.counted).toBe(HEROES.movementFloorPercent - (offense?.percent ?? 0));
+    expect(defense?.counted).toBeLessThan(0);
   });
 
   it("chaque niveau de Courant porteur raccourcit une récolte et un pillage, même avec les Cils au rang 20 (T1-64)", () => {
