@@ -1,6 +1,7 @@
 # ADR 0086 — Les décisions du propriétaire : le bouton d'une fiche sans défiler
 
-Date : 2026-12-09 · État : acceptée (accord du propriétaire du 09/12/2026)
+Date : 2026-12-09 · État : acceptée (accord du propriétaire du 09/12/2026) ; point 2
+précisé par l'ADR 0188 (la liste des organites demandés se lit au-dessus de la barre)
 
 ## Contexte
 

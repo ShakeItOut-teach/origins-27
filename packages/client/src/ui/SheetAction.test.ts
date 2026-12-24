@@ -2,6 +2,7 @@ import { MICRO, createPlayer } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import type { Lang } from "../game/text";
 import { CostLine } from "./CostLine";
 import { SheetAction } from "./SheetAction";
 
@@ -70,6 +71,47 @@ describe("le bouton d'une fiche et son prix, ensemble", () => {
     expect(brief).toMatch(/data-testid="missing-bricks".*15/);
     expect(brief).not.toContain("missing-sugar");
     expect(html.indexOf("missing-brief")).toBeLessThan(html.indexOf('data-testid="sheet-action"'));
+  });
+
+  it("seuls des organites manquent : la barre dit combien", () => {
+    const rich = { ...state, resources: { sugar: 100 * MICRO, bricks: 100 * MICRO, proteins: 0 } };
+    const low = (["cilia", "wall"] as const).map((organelle) => ({ organelle, level: 3 }));
+    const said = (missing: typeof low, lang: Lang): string =>
+      briefOf(render({ state: rich, missing, lang })).replace(/<[^>]*>/g, " ");
+    expect(said(low, "fr")).toMatch(/Il manque\s*:\s+2 organites à monter/);
+    expect(said(low.slice(1), "fr")).toMatch(/1 organite à monter/);
+    expect(said(low, "en")).toMatch(/2 organelles to upgrade/);
+    expect(said(low.slice(1), "en")).toMatch(/1 organelle to upgrade/);
+    const html = render({ state: rich, missing: low });
+    expect(html).toMatch(/disabled=""[^>]*data-testid="sheet-action"/);
+    expect(html).not.toContain('data-testid="need-');
+  });
+
+  it("« ? » ouvert, le prix et le bouton restent collés, seul ce qui manque défile", () => {
+    const css = ["SheetLegend", "SheetAction", "OrganelleSheet"].map((name) =>
+      read(`./${name}.css`),
+    );
+    expect(css.join("\n")).not.toMatch(
+      /\.sheet-action[^{]*\{[^}]*(position: static|display: contents)/,
+    );
+    expect(css[0]).not.toMatch(/\.sheet-action|\.button/);
+    const html = render({ disabled: true, missing: [{ organelle: "cilia", level: 3 }] });
+    const bar = html.slice(html.indexOf("is-pinned"));
+    expect(bar).toContain('data-testid="sheet-cost-sugar"');
+    expect(bar).toContain('data-testid="sheet-action"');
+    expect(html).not.toContain('data-testid="missing-buildings"');
+  });
+
+  it("sur un petit écran, la barre se resserre et ne garde que le nombre d'organites", () => {
+    const small = read("./SheetAction.css").split(
+      "@media (max-width: 359px), (max-height: 719px) {",
+    )[1];
+    expect(small).toMatch(/\.is-pinned \{\s*padding-block: var\(--space-2\)/);
+    expect(small).toMatch(/:has\(> \.missing-needs\) > \.missing-item \{\s*display: none;/);
+    expect(small).toMatch(/\.is-pinned \.cost \{\s*font-size: var\(--font-size-3\);/);
+    expect(read("./SheetLegend.css")).toMatch(
+      /@media \(max-width: 359px\), \(max-height: 719px\) \{\s*\.sheet-legend \{\s*margin-top: calc\(-1/,
+    );
   });
 
   it("le court rappel ne garde que les quantités : l'explication reste au-dessus", () => {

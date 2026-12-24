@@ -58,6 +58,13 @@ describe("la fiche du Noyau dit ce que sa rotation demande, avant de toucher", (
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*data-testid="sheet-action"/);
   });
 
+  it("les organites demandés se lisent au-dessus de la barre collée, jamais dedans", () => {
+    const html = render(player({ mitochondrion: 3, cilia: 1, ribosome: 2 }));
+    const bar = html.indexOf('data-testid="sheet-action-bar"');
+    expect(html.indexOf('data-testid="need-cilia"')).toBeGreaterThan(-1);
+    expect(html.lastIndexOf('data-testid="need-')).toBeLessThan(bar);
+  });
+
   it("tout est au bon niveau : aucun refus, le bouton s'allume", () => {
     const html = render(player({ mitochondrion: 3, cilia: 3, ribosome: 3 }));
     expect(html).not.toContain('data-testid="missing-buildings"');

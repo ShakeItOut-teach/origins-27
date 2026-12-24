@@ -18,3 +18,23 @@
   padding: var(--space-3) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom));
   background: var(--panel);
 }
+
+@media (max-width: 359px), (max-height: 719px) {
+  .sheet-action.is-pinned {
+    padding-block: var(--space-2) max(var(--space-3), env(safe-area-inset-bottom));
+  }
+
+  .sheet-action.is-pinned .costs {
+    gap: var(--space-1) var(--space-2);
+  }
+
+  .sheet-action.is-pinned .missing-hint:has(> .missing-needs) > .missing-item {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .sheet-action.is-pinned .cost {
+    font-size: var(--font-size-3);
+  }
+}

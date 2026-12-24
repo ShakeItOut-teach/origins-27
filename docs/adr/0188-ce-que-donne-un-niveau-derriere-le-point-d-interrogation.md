@@ -2,7 +2,8 @@
 
 Date : 2026-12-24 · État : acceptée (réponse du propriétaire du 24/12/2026) ; ce qui est marqué
 « Choix de Claude » est une proposition de notre part, pas de lui.
-Complète l'ADR 0176 (les descriptions courtes) et la règle G-60 (le « ? » d'un écran).
+Complète l'ADR 0176 (les descriptions courtes) et la règle G-60 (le « ? » d'un écran). Précise l'ADR
+0086, point 2 : la barre dit combien d'organites manquent, leur liste se lit au-dessus.
 
 ## Contexte
 
@@ -60,9 +61,14 @@ Lecture de Claude : rien ne s'ajoute sur la fiche ; ces informations se lisent d
 - **Le « ? » se pose sous le nom, à droite du niveau**, par-dessus la ligne et hors du flux : il ne pousse
   rien. Sa zone à toucher fait 44 px (G-11), sans couvrir le nom ni la croix. Au Centrosome, plein
   écran, il reste à côté de la croix.
-- **Bouton éteint, la barre du prix se décolle** tant que le « ? » est ouvert : au Noyau, ce qui manque
-  prend toute la fiche et cachait les gains. Elle se retrouve en défilant. Bouton allumé, elle reste
-  collée en bas (ADR 0086).
+- **Le prix et le bouton restent collés en bas**, « ? » ouvert ou fermé (ADR 0086, point 1). La liste
+  des organites que le Noyau demande sort de la barre : elle se lit juste au-dessus, dans la fiche, en
+  défilant, chacun en lien. Collée, elle prenait jusqu'à trois rangées et poussait le prix sous le nom
+  dès 667 px de haut. La barre dit à la place combien il en manque : « 6 organites à monter ».
+- **Sur un petit écran** (moins de 360 px de large ou de 720 px de haut), la barre et l'aide se
+  resserrent, et la barre ne garde des manques que le nombre d'organites : les quantités se lisent en
+  corail dans le prix, et au-dessus. Mesuré : sans cela, la première ligne de gain est coupée sous
+  657 px de haut, et vers 710 px quand le prix prend deux rangées.
 - **La valeur entière du joueur, pas la part de l'organite** : la production, la réserve, la défense
   et les trajets comptent aussi ses gènes, ses évolutions et son Noyau. L'écart entre les deux valeurs
   est ce que le niveau lui apporte vraiment. La production se lit avant l'entretien des cellules

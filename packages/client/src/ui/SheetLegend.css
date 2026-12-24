@@ -18,6 +18,18 @@
   background: none;
 }
 
-.sheet-legend ~ .sheet-action.is-pinned:has(> .button:disabled) {
-  position: static;
+@media (max-width: 359px), (max-height: 719px) {
+  .sheet-legend {
+    margin-top: calc(-1 * var(--space-4));
+  }
+}
+
+@media (max-width: 359px) {
+  .sheet-legend .legend {
+    padding-top: var(--space-1);
+  }
+
+  .sheet-legend .legend-list.gains li {
+    column-gap: var(--space-2);
+  }
 }
