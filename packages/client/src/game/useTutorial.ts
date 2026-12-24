@@ -214,7 +214,7 @@ export function useTutorial(input: TutorialInput): TutorialView {
     if (move.save) saveTutorialMemory(window.localStorage, move.session.memory);
     const got = due === null ? null : claimReward(due, latest.current.store.send);
     if (got !== null) noteGesture("tutoReward");
-    if (due !== null) setReward(got);
+    if (due !== null || move.session.running !== null) setReward(got);
   }, []);
 
   useEffect(() => {

@@ -58,10 +58,9 @@ describe("ce qu'on montre", () => {
     expect(shownReward(reward, { ...idle, know: { id: "Build", shownAt: 5 } })).toBeNull();
   });
 
-  it("celle d'un tuto sans carte : dite hors de toute carte, tant qu'aucun tuto ne tourne", () => {
+  it("celle d'un tuto sans carte : dite hors de toute carte", () => {
     const quiet: TutorialReward = { ...reward, id: "Report" };
     expect(shownReward(quiet, idle)).toBe(quiet);
-    expect(shownReward(quiet, running)).toBeNull();
     expect(shownReward(quiet, finished)).toBeNull();
   });
 });

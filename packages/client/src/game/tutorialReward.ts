@@ -46,6 +46,6 @@ export function shownReward(
 ): TutorialReward | null {
   const know = session.know;
   if (reward === null || know?.replay === true) return null;
-  if (know === null) return session.running === null && isCardless(reward.id) ? reward : null;
+  if (know === null) return isCardless(reward.id) ? reward : null;
   return reward.id === know.id ? reward : null;
 }

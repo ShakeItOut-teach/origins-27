@@ -1,7 +1,7 @@
 import { applyOrder, createPlayer, tutorialLoot } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { GameEvent, PlayerState } from "@o27/core";
 import { CARDLESS_TUTORIALS, TUTORIALS } from "@o27/data";
-import type { Order } from "@o27/data";
+import type { Order, TutorialId } from "@o27/data";
 import type * as React from "react";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountLive } from "./liveHooks.fixture";
 import { TUTORIALS_KEY, TUTORIAL_BREATH_MS } from "./tutorial";
 import { fillText, translate } from "./text";
+import type { Place } from "./tabs";
 import type { Lang } from "./text";
 import { openSession } from "./tutorialRun";
 import type { Band } from "./tutorialRun";
@@ -162,29 +163,47 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
     live.unmount();
   });
 
+  function owing(id: TutorialId, menu: { open: boolean }) {
+    const done = TUTORIALS.map((tutorial) => tutorial.id);
+    screen(menu, JSON.stringify({ done, skipped: [], season: 0, owed: [id] }));
+    const claimed: string[] = [];
+    let heard: (events: readonly GameEvent[]) => void = () => undefined;
+    let state: PlayerState = { ...createPlayer(7, 0, 1000), tier: 6 };
+    const send = (order: Order) => {
+      const result = applyOrder(state, order, state.now);
+      if (order.type === "claimTutorial") claimed.push(order.tutorial);
+      if (result.ok) state = result.state;
+      return result;
+    };
+    const onEvents: TutorialInput["store"]["onEvents"] = (listen) => {
+      heard = listen;
+      return () => undefined;
+    };
+    const at = (now: number, here = input.here): TutorialInput => {
+      state = { ...state, now };
+      return { ...input, here, state, store: { ...input.store, send, onEvents } };
+    };
+    const live = mountLive(useTutorial, at(1000));
+    const now = () => live.tree() as TutorialView;
+    return {
+      claimed,
+      now,
+      happen: (events: readonly GameEvent[]) => {
+        heard(events);
+      },
+      view: (time: number, here?: Place) => {
+        live.set(at(time, here));
+        return now();
+      },
+      unmount: live.unmount,
+    };
+  }
+
   it.each(CARDLESS_TUTORIALS)(
     "%s fini sous une fenêtre, puis le jeu rechargé : la récompense vient après, sans carte",
     (id) => {
       const menu = { open: true };
-      const done = TUTORIALS.map((tutorial) => tutorial.id);
-      screen(menu, JSON.stringify({ done, skipped: [], season: 0, owed: [id] }));
-      const claimed: string[] = [];
-      let state: PlayerState = { ...createPlayer(7, 0, 1000), tier: 6 };
-      const send = (order: Order) => {
-        const result = applyOrder(state, order, state.now);
-        if (order.type === "claimTutorial") claimed.push(order.tutorial);
-        if (result.ok) state = result.state;
-        return result;
-      };
-      const at = (now: number): TutorialInput => {
-        state = { ...state, now };
-        return { ...input, state, store: { ...input.store, send } };
-      };
-      const live = mountLive(useTutorial, at(1000));
-      const view = (now: number) => {
-        live.set(at(now));
-        return live.tree() as TutorialView;
-      };
+      const { claimed, view, unmount } = owing(id, menu);
       expect(view(9000).reward).toBeNull();
       menu.open = false;
       expect(view(9000 + TUTORIAL_BREATH_MS - 1).reward).toBeNull();
@@ -195,7 +214,33 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
       expect(view(60_000).session.know).toBeNull();
       expect(claimed).toEqual([id]);
       expect(window.localStorage.getItem(TUTORIALS_KEY)).toContain('"owed":[]');
-      live.unmount();
+      unmount();
+    },
+  );
+
+  it.each(CARDLESS_TUTORIALS)(
+    "%s : sa récompense dite une fois ; un tuto passé ou rejoué ensuite ne la redit pas",
+    (id) => {
+      const { claimed, view, now, happen, unmount } = owing(id, { open: false });
+      expect(view(1000 + TUTORIAL_BREATH_MS).reward?.id).toBe(id);
+      now().start(id);
+      expect(now().reward).toBeNull();
+      now().skip();
+      expect(now().session.running).toBeNull();
+      expect(now().reward).toBeNull();
+      expect(view(9000).reward).toBeNull();
+      now().start(id);
+      const played = view(9500, { tab: "stories", rubric: "reports" });
+      happen([
+        { type: "rewardOpened", at: 9500, auto: false } as GameEvent,
+        { type: "rivalSpyFailed", at: 9500 } as GameEvent,
+      ]);
+      expect(played.reward).toBeNull();
+      expect(now().session.running).toBeNull();
+      expect(now().reward).toBeNull();
+      expect(view(20_000).reward).toBeNull();
+      expect(claimed).toEqual([id]);
+      unmount();
     },
   );
 });
