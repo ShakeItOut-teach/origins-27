@@ -1,0 +1,75 @@
+import { DAY_MS, createPlayer, maxLevelOf } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import type { OrganelleId } from "@o27/data";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import { sheetShownFor } from "../game/sheetLegend";
+import { CentrosomeHelp } from "./CentrosomeHelp";
+import { SheetLegend } from "./SheetLegend";
+
+const legend = vi.hoisted(() => ({
+  open: true,
+  id: "aide",
+  button: { current: null },
+  panel: { current: null },
+  toggle: () => undefined,
+}));
+vi.mock("../game/useLegend", () => ({ useLegend: () => legend }));
+
+const SEASON = 1_800_000_000_000;
+const NOW = SEASON + 11 * DAY_MS;
+
+function player(organelles: Partial<Record<OrganelleId, number>>): PlayerState {
+  const base = createPlayer(7, SEASON, NOW, { worldSeed: 27, slot: 4 });
+  return { ...base, tier: 9, organelles: { ...base.organelles, nucleus: 6, ...organelles } };
+}
+
+const sheet = (state: PlayerState, id: OrganelleId, open = true): string => {
+  legend.open = open;
+  return renderToStaticMarkup(
+    createElement(SheetLegend, { state, id, lang: "fr", shown: sheetShownFor(state, id) }),
+  );
+};
+
+const help = (state: PlayerState, open = true): string =>
+  renderToStaticMarkup(
+    createElement(CentrosomeHelp, {
+      ...{ state, picked: null, old: [], hunger: null, lang: "fr" },
+      legend: { ...legend, open },
+    }),
+  );
+
+describe("le « ? » d'une fiche dit ce que donne le niveau", () => {
+  it("au-dessus des icônes, et la flèche expliquée", () => {
+    const html = sheet(player({ junctions: 2 }), "junctions");
+    expect(html).toContain('data-gain="donations"');
+    expect(html).toContain("Dons par jour");
+    expect(html.indexOf('data-testid="gains"')).toBeLessThan(html.indexOf('class="legend-list"'));
+    expect(html).toContain('data-testid="gains-next"');
+    expect(html).toContain("Au niveau suivant");
+  });
+
+  it("fermé, rien ne se montre", () => {
+    expect(sheet(player({ junctions: 2 }), "junctions", false)).not.toContain("data-gain");
+    expect(help(player({ nursery: 2 }), false)).toBe("");
+  });
+
+  it("au plus haut niveau, ni flèche ni « Au niveau suivant »", () => {
+    const top = maxLevelOf(player({}), "junctions");
+    const html = sheet(player({ junctions: top }), "junctions");
+    expect(html).toContain('data-gain="donations"');
+    expect(html).not.toContain('data-icon="then"');
+    expect(html).not.toContain('data-testid="gains-next"');
+  });
+
+  it("le Centrosome bâti le dit dans son aide à lui", () => {
+    const html = help(player({ nursery: 2 }));
+    expect(html).toContain('data-gain="birthSpeed"');
+    expect(html).toContain("Vitesse des naissances");
+  });
+
+  it("rien à dire, pas de liste vide", () => {
+    expect(sheet(player({ nursery: 0 }), "nursery")).not.toContain('data-testid="gains"');
+  });
+});

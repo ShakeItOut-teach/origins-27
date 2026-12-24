@@ -4,6 +4,7 @@ import { sheetHasLegend, sheetLegend } from "../game/sheetLegend";
 import type { SheetShown } from "../game/sheetLegend";
 import { sheetShape } from "../game/sheetShape";
 import type { Lang } from "../game/text";
+import { GainList } from "./GainList";
 import { ScreenLegend } from "./ScreenLegend";
 
 /**
@@ -24,6 +25,7 @@ export function SheetLegend(props: {
       gesture="legendSheet"
       entries={() => sheetLegend(state, id, lang, shown)}
       testId="sheet-legend"
+      lead={<GainList state={state} id={id} lang={lang} />}
     />
   );
 }

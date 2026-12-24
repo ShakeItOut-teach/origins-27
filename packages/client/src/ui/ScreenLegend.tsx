@@ -1,5 +1,6 @@
 import type { Gesture } from "@o27/data";
 import { useState } from "react";
+import type { ReactNode } from "react";
 import type { LegendEntry } from "../game/facts";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -17,6 +18,7 @@ export function ScreenLegend(props: {
   readonly gesture: Gesture;
   readonly entries: () => readonly LegendEntry[];
   readonly testId: string;
+  readonly lead?: ReactNode;
 }) {
   const legend = useLegend(props.gesture);
   const [entries, setEntries] = useState<readonly LegendEntry[]>([]);
@@ -27,7 +29,12 @@ export function ScreenLegend(props: {
   return (
     <div className="screen-legend" data-testid={props.testId}>
       <LegendButton legend={{ ...legend, toggle }} label={translate(props.lang, "legend.open")} />
-      <IconLegend legend={legend} label={translate(props.lang, "legend.title")} entries={entries} />
+      <IconLegend
+        legend={legend}
+        label={translate(props.lang, "legend.title")}
+        entries={entries}
+        lead={props.lead}
+      />
     </div>
   );
 }

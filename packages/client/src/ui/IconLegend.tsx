@@ -41,6 +41,7 @@ export function IconLegend(props: {
   readonly legend: ReturnType<typeof useLegend>;
   readonly label: string;
   readonly entries: readonly LegendEntry[];
+  readonly lead?: ReactNode;
   readonly children?: ReactNode;
 }) {
   const { legend } = props;
@@ -55,6 +56,7 @@ export function IconLegend(props: {
       tabIndex={-1}
       data-testid="legend"
     >
+      {props.lead}
       <ul className="legend-list">
         {props.entries.map((entry) => (
           <li key={entry.id} data-legend={entry.id}>

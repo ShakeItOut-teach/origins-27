@@ -1,0 +1,120 @@
+import { DAY_MS, MICRO, createPlayer, maxLevelOf, organelleGains, productionRate } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { MAX_RELEASED_TIER, ORGANELLE_IDS } from "@o27/data";
+import type { OrganelleId } from "@o27/data";
+import { describe, expect, it } from "vitest";
+import { gainLines } from "./gainLines";
+import type { GainLine } from "./gainLines";
+import type { Lang } from "./text";
+import { elementTier, isOrganelleOpen } from "./unlock";
+
+const SEASON = 1_800_000_000_000;
+const NOW = SEASON + 11 * DAY_MS;
+
+function player(tier: number, organelles: Partial<Record<OrganelleId, number>> = {}): PlayerState {
+  const base = createPlayer(7, SEASON, NOW, { worldSeed: 27, slot: 4 });
+  return { ...base, tier, organelles: { ...base.organelles, nucleus: 6, ...organelles } };
+}
+
+const read = (line: GainLine): string =>
+  line.value.parts
+    .flatMap((part) => [
+      ...(part.icon === undefined ? [] : [">"]),
+      ...(part.text === undefined ? [] : [part.text]),
+      ...(part.level === undefined ? [] : [`[${String(part.level)}]`]),
+    ])
+    .join(" ")
+    .replace(/[\u00A0\u202F]/g, " ");
+
+const shown = (state: PlayerState, id: OrganelleId, lang: Lang = "fr"): string[] =>
+  gainLines(state, id, lang).map((line) => `${line.text} ${read(line)}`);
+
+const ids = (state: PlayerState, id: OrganelleId): string[] =>
+  gainLines(state, id, "fr").map((line) => line.id);
+
+describe("ce que donne un organite, derrière son « ? »", () => {
+  it("la valeur actuelle, puis celle du niveau suivant", () => {
+    expect(shown(player(9, { nursery: 3 }), "nursery")).toEqual([
+      "Vitesse des naissances +50 % > +75 %",
+    ]);
+    expect(shown(player(9, { junctions: 3 }), "junctions")).toEqual([
+      "Dons par jour 22 > 23",
+      "Temps gagné par l’aide d’un allié 22 % > 23 %",
+    ]);
+    expect(shown(player(9, { receptor: 2 }), "receptor")).toEqual([
+      "Niveau des rapports d’espionnage [2] > [3]",
+      "Nombre maximum de sondes 4 > 6",
+    ]);
+    expect(shown(player(9, { plasmid: 4 }), "plasmid")).toEqual([
+      "Prix des gènes −9 % > −12 %",
+      "Niveau maximum des évolutions [4] > [5]",
+    ]);
+    expect(shown(player(9), "nucleus")).toEqual([
+      "Niveau maximum des autres organites [6] > [7]",
+      "Bonus sur tout ce que fait la cellule +10 % > +12 %",
+    ]);
+  });
+
+  it("la production se lit par minute, comme dans l'en-tête", () => {
+    const state = player(9, { mitochondrion: 5 });
+    const perMinute = Math.round((productionRate(state, "sugar") * 60_000) / MICRO);
+    expect(shown(state, "mitochondrion")[0]).toMatch(
+      new RegExp(`^Production d’ATP \\+${String(perMinute)}/min > \\+\\d+/min$`),
+    );
+  });
+
+  it("au plus haut niveau, la valeur actuelle seule, sans flèche", () => {
+    const state = player(9, { nursery: maxLevelOf(player(9), "nursery") });
+    expect(shown(state, "nursery")).toEqual(["Vitesse des naissances +475 %"]);
+    expect(gainLines(state, "nursery", "fr").some((line) => line.grows)).toBe(false);
+  });
+
+  it("à voix haute, les deux valeurs, sans flèche muette", () => {
+    const say = (id: OrganelleId, lang: Lang): string | undefined =>
+      gainLines(player(9, { nursery: 3 }), id, lang)[0]?.value.label.replace(/\u00A0/g, " ");
+    expect(say("nursery", "fr")).toBe("+50 %, puis +75 %");
+    expect(say("nursery", "en")).toBe("+50%, then +75%");
+    expect(say("nucleus", "fr")).toBe("6, puis 7");
+  });
+
+  it("en anglais aussi", () => {
+    expect(shown(player(9, { junctions: 3 }), "junctions", "en")).toEqual([
+      "Donations per day 22 > 23",
+      "Time saved by an ally’s help 22% > 23%",
+    ]);
+  });
+});
+
+describe("rien de ce qui n'est pas débloqué (F-03)", () => {
+  it("chaque effet attend sa mécanique", () => {
+    expect(ids(player(elementTier("map") - 1, { cilia: 2 }), "cilia")).toEqual([]);
+    expect(ids(player(elementTier("map"), { cilia: 2 }), "cilia")).toEqual(["travelTime"]);
+    expect(ids(player(elementTier("troops") - 1, { symbiosome: 2 }), "symbiosome")).toEqual([]);
+    expect(ids(player(elementTier("troops"), { symbiosome: 2 }), "symbiosome")).toEqual([
+      "heroAttack",
+    ]);
+    expect(ids(player(elementTier("evolutions") - 1, { plasmid: 2 }), "plasmid")).toEqual([
+      "genePrice",
+    ]);
+    const stores = (tier: number): string[] => ids(player(tier, { vacuole: 0 }), "vacuole");
+    expect(stores(1)).toEqual(["storage-sugar"]);
+    expect(stores(elementTier("bricksCounter"))).toEqual(["storage-sugar", "storage-bricks"]);
+    expect(stores(elementTier("hunt"))).toHaveLength(3);
+  });
+
+  it("avant le premier niveau à monter, un organite bâti ne promet pas de niveau suivant", () => {
+    const before = elementTier("upgradeButton") - 1;
+    expect(gainLines(player(before, { mitochondrion: 1 }), "mitochondrion", "fr")).toEqual([]);
+    expect(ids(player(before, { mitochondrion: 0 }), "mitochondrion")).toEqual([
+      "production-sugar",
+    ]);
+  });
+
+  it("au dernier palier, aucun effet du moteur n'est oublié", () => {
+    for (const id of ORGANELLE_IDS.filter((one) => isOrganelleOpen(one, MAX_RELEASED_TIER))) {
+      const state = player(MAX_RELEASED_TIER, { [id]: 3 });
+      expect(gainLines(state, id, "fr"), id).toHaveLength(organelleGains(state, id).length);
+      expect(organelleGains(state, id).length, id).toBeGreaterThan(0);
+    }
+  });
+});
