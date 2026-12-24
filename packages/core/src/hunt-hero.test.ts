@@ -1,13 +1,8 @@
-import { BALANCE } from "@o27/data";
 import type { HeroId, Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { heroSide } from "./battle-hero";
 import {
-  DAY_MS,
-  MICRO,
   advance,
-  applyOrder,
-  createPlayer,
   deserializeState,
   isAlly,
   modifierPercent,
@@ -16,46 +11,20 @@ import {
   partyOf,
   serializeState,
   sortieTo,
-  visiblePrey,
 } from "./index";
 import type { BattleSide, Hunt, PlayerState } from "./index";
 import { SAVE_V37 } from "./saves-heros.fixture";
+import { ATTACKER as LEADER, HOUR, NOW, OTHER, OWNED, PREYS, led, ok } from "./sorties.fixture";
 
 type Raw = Record<string, unknown>;
 
-const SEASON = 1_800_000_000_000;
-const HOUR = 3_600_000;
-const NOW = SEASON + 8 * DAY_MS + HOUR;
-const LEADER: HeroId = "heros-helicoprion";
-const OTHER: HeroId = "heros-coelacanthe";
-const OWNED = { level: 10, stars: 2, experience: 0 };
-const PREYS = visiblePrey(27, 4).map((prey) => prey.id);
 const BIG = partyOf({ hunter: 150, armored: 150, swift: 150 });
 const FEW = partyOf({ hunter: 1 });
 
-function player(offense: HeroId | null): PlayerState {
-  const base = createPlayer(7, SEASON, NOW, { worldSeed: 27, slot: 4 });
-  const ready: PlayerState = {
-    ...base,
-    tier: 9,
-    mutations: ["fastMetabolism", "harpoon", "flagellum", "armorPlates"],
-    counters: { ...base.counters, organellesBuilt: 4, mutationsChosen: 4, mapHarvests: 5 },
-    organelles: { ...base.organelles, mitochondrion: 5, vacuole: 9, nursery: 4, symbiosome: 1 },
-    resources: { sugar: 900 * MICRO, bricks: 900 * MICRO, proteins: 0 },
-    troops: partyOf({ hunter: 500, armored: 500, swift: 500 }),
-    energy: BALANCE.energy.max,
-    shieldUntil: NOW + 20 * DAY_MS,
-    nextRaidAt: NOW + 25 * DAY_MS,
-    heroes: { ...base.heroes, owned: { [LEADER]: OWNED, [OTHER]: OWNED }, offense },
-  };
-  return advance(ready, NOW).state;
-}
-
-function ok(state: PlayerState, order: Order): PlayerState {
-  const result = applyOrder(state, order, state.now);
-  if (!result.ok) throw new Error(`ordre refusé : ${result.error}`);
-  return result.state;
-}
+const player = (offense: HeroId | null): PlayerState => ({
+  ...led(offense),
+  troops: partyOf({ hunter: 500, armored: 500, swift: 500 }),
+});
 
 const prey = (index: number): string => PREYS[index] ?? "";
 const hunt = (index: number, party = BIG): Order => ({
