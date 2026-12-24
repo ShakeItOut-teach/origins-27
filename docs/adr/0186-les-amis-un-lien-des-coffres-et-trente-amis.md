@@ -8,10 +8,10 @@ Construit et change des décisions de décembre jamais construites (tâche R-141
 
 - **ADR 0027** (réponse 15) et **0028** : on invite par un lien et un QR code, pas en donnant un nom et un code.
 - **ADR 0029, 0031, 0032** : même océan, un peu éloignés, même alliance possible. Gardé, avec un repli.
-- **Spécification R-141**, partie 10.2 : 30 amis au lieu de 4 ; « 501 jusqu'a 510 » n'est pas repris (à confirmer).
+- **Spécification R-141**, partie 10.2 : 30 amis au lieu de 4 ; « 501 jusqu'a 510 » est repris.
 - **ADR 0034 à 0037, 0042** : s'installer près de l'ami en montant, chacun payant ; prévenir l'autre. Gardé.
 - **ADR 0054, 0055, 0061** : pillages à sens unique entre amis. Gardés ; ce signal attendait que les amis existent.
-- **ADR 0022** : un monde de 500 places. Gardé.
+- **ADR 0022** : un monde de 500 places. Complété : dix places de plus, pour des amis invités seulement (point 5).
 
 ## Contexte
 
@@ -34,7 +34,18 @@ saison ; un coffre pour l'ami invité ; peut-on attaquer un ami. Ses réponses, 
 30 donnent un coffre, mais 4 au plus, choisis par vous, ont les avantages ? », il a répondu : « 1 oui c'était bien ça. On
 laisse 30 amis maintenant ».
 
-La règle de l'océan plein (point 5) est venue avec la commande de cette conception, sans phrase de lui.
+Le 24/12/2026 au soir, il a répondu aux cinq questions de la conception, numérotées 10 à 14 :
+
+> « 10 oui
+> 11 : 510
+> 12 non l'animal ne reste pas pour toujours. Chaque saison remet ça a 0.
+> 13 s'ils sont déjà dans le même océan ce n' est pas un lien de parrainage
+> 14 oui »
+
+La question 10 : garder « on peut attaquer un ami » et la règle contre la triche, avec un avertissement avant le troisième
+pillage de la semaine. La 11 : océan plein, un autre océan ou les places 501 à 510. La 13 : deux joueurs du même océan
+peuvent-ils devenir amis par le même lien, sans coffre. La 14 : les coffres d'invitation sont-ils des coffres de héros. La
+12 est dans l'ADR 0187.
 
 ## Décision
 
@@ -42,12 +53,16 @@ La règle de l'océan plein (point 5) est venue avec la commande de cette concep
 2. **Chaque joueur a un lien et un QR code, réutilisables.** Le code est tiré au hasard et ne dit rien du joueur (C-09).
 3. **Un compte neuf arrivé par ce lien compte au palier 4** : un coffre. Au dixième, dix de plus, une seule fois. Trente
    payés au plus par saison. **Lecture** : il n'a pas à revenir un autre jour.
-4. **L'invité reçoit aussi un coffre.** **Choix de Claude** : à son arrivée ; et tous ces coffres sont des coffres de
-   héros.
+4. **L'invité reçoit aussi un coffre.** Tous ces coffres sont des coffres de héros (« 14 oui »). **Choix de Claude** : le
+   sien vient à son arrivée.
 5. **Trente amis au plus, tous avec les avantages** (**lecture** de « On laisse 30 amis maintenant ») : naître dans le même
    océan entre 25 et 60 cases, s'envoyer des renforts, s'installer à côté en montant, pouvoir rejoindre la même
-   alliance. Océan plein : l'ami naît ailleurs, le coffre compte, pas d'avantages.
-6. **On peut attaquer un ami.** Un pillage toujours dans le même sens reste de la triche, avec les règles de l'ADR 0061.
+   alliance.
+   **Océan plein : l'ami prend une des places 501 à 510** (« 11 : 510 »), dans le même océan, avec les avantages.
+   **Lecture** : ces dix places, par océan, ne servent qu'à des amis invités. **Choix de Claude**, il n'a rien dit
+   au-delà : les dix prises, l'ami naît dans un autre océan, le coffre compte, les avantages dorment.
+6. **On peut attaquer un ami.** Un pillage toujours dans le même sens reste de la triche, avec les règles de l'ADR 0061 ;
+   **le jeu prévient avant le troisième pillage de la semaine** sans retour (« 10 oui »).
 7. **« Ne plus être amis »** : un seul suffit, en deux temps, et l'autre est prévenu. Aucun message libre.
 8. **Un espion aux Récepteurs de niveau 3 voit les amis** de sa cible. **Lecture** : le niveau du bâtiment ; tous les
    amis du même océan.
@@ -55,19 +70,30 @@ La règle de l'océan plein (point 5) est venue avec la commande de cette concep
    coffre et sa marque « pris » s'écrivent ensemble (B-06). Compter un ami se fait à la visite de qui l'a invité.
 10. **Une mesure passe avant les renforts** : 30 amis défendent un seul joueur. Si c'est trop fort, on limite les
     renforts simultanés, pas les amis. Aucun chiffre ne change sans son accord.
+11. **Entre joueurs déjà dans le même océan, le lien n'est pas un parrainage** : ni coffre, ni place parmi les dix, ni bonus
+    (« 13 »).
+
+**Comment se posent les places 501 à 510** (**choix de Claude**, conception, partie 5.4) : la taille d'un océan reste 500, et
+dix numéros s'ajoutent à côté. Les invités vont sur des cases vides de la grille, à 25 à 60 cases de leur ami ; personne
+n'est déplacé, aucun organisme simulé n'est ajouté ni retiré, aucun chiffre d'équilibre ne bouge. `prendre_place` ne change
+pas ; seule la naissance par un lien donne ces numéros. La règle B-14 le dira, dans la branche qui les construit.
 
 **Choix de Claude**, en plus : l'onglet s'ouvre au palier 4 ; sans place entre 25 et 60 cases, la plus proche au-delà ;
 liste de 30 pleine, l'invité donne son coffre sans devenir ami ; une amitié finie reste visible de la détection jusqu'à
 la fin de la saison ; un signalement de même adresse reste, même entre amis.
 
-## Contradictions laissées au propriétaire
+## Contradictions
 
-- « 5 oui » (attaquer un ami) face à « Les liens amis aussi, s'ils sont à sens unique c'est de la triche. » (ADR 0054), que
-  le jeu punit « toute seule » (ADR 0055).
-- L'ami qui naît ailleurs face à « on peut déroger et passer à 501 jusqu'a 510 » (03/12/2026).
-- « On laisse 30 amis maintenant » face à « ça peut être trop fort » (ADR 0029).
+- **Tranchée** (« 10 oui ») : « 5 oui » (attaquer un ami) face à « Les liens amis aussi, s'ils sont à sens unique c'est de la
+  triche. » (ADR 0054), puni « toute seule » (ADR 0055). Les deux restent, avec un avertissement.
+- **Tranchée** (« 11 : 510 ») : l'ami qui naît ailleurs, règle venue avec la commande de la conception sans phrase de lui,
+  face à « on peut déroger et passer à 501 jusqu'a 510 » (03/12/2026).
+- **Ouverte** : « On laisse 30 amis maintenant » face à « ça peut être trop fort » (ADR 0029). La mesure éclaire.
 
-Les questions et les conseils sont dans la conception, partie 11.
+## Ce qui reste à décider
+
+Deux joueurs déjà dans le même océan peuvent-ils quand même devenir amis, si l'autre dit oui, sans coffre ? Sa réponse 13 ne le
+dit pas ; la question lui est posée (n° 16). En attendant, leur lien ouvre leur partie, et rien d'autre.
 
 ## Écarté
 
@@ -77,13 +103,17 @@ Les questions et les conseils sont dans la conception, partie 11.
   cachette idéale.
 - **Marquer le coffre pris dans un second appel** : deux téléphones le prendraient deux fois.
 - **Une bibliothèque pour le QR code** : la maquette tient en 1,8 Ko sans dépendance (C-07).
-- **Des places 501 à 510** : le moteur, le classement et les vitrines n'en connaissent que 500 ; ces dix joueurs seraient
-  invisibles sans un chantier de plus.
+- **Porter la taille de l'océan de 500 à 510** : l'ordre des places est un mélange de la liste entière ; chaque cellule
+  changerait de case en pleine saison, et l'équilibre avec.
+- **Remettre un organisme simulé sur une place d'invité libre** : l'océan aurait 510 habitants sans que personne ne le
+  demande.
 
 ## Conséquences
 
 - Quatre tables, un chemin `/amis`, un ordre `takeFriendChests`, un champ facultatif à `migrate` et à `/etat`. Rien de cela
   n'est écrit par cette branche : l'ordre des branches est dans la conception, partie 12.
-- La version de la partie montera de 37 à 38, une fois, pour le rapport d'espionnage.
+- La version de la partie montera une fois pour le rapport d'espionnage.
+- Deux défauts d'aujourd'hui sont à corriger d'abord : un vrai joueur est montré dans la zone de l'organisme dont il tient la
+  place, et deux joueurs peuvent partager une case de la quatrième zone (conception, faits 18 et 19).
 - La limite de création de comptes par adresse (R-22) est à faire avant de montrer le lien.
 - La page des règles et de la confidentialité change avec l'onglet.

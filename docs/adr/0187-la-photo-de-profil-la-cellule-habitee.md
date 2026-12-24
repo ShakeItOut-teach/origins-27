@@ -30,6 +30,12 @@ Il a répondu, en même temps qu'à d'autres sujets :
 Les deux premiers morceaux répondent à d'autres sujets (ADR 0177, « Ses réponses »). **Lecture** : « oui au reste » accepte
 les cinq conseils.
 
+Le même soir, à la question « L'animal d'APEX pour toujours, et son contour une seule saison ? », il a répondu :
+
+> « 12 non l'animal ne reste pas pour toujours. Chaque saison remet ça a 0. »
+
+Cette réponse remplace le conseil 4.
+
 Aujourd'hui, un joueur n'a pas de visage : l'océan montre l'une de deux bactéries (`client/src/game/cutTargets.ts:69`), le
 classement rien, les Récits un troisième dessin.
 
@@ -37,38 +43,46 @@ classement rien, les Récits un troisième dessin.
 
 1. **Le portrait est la cellule du joueur, habitée** : sa membrane, dans sa forme et sa teinte, sert de cadre. Il choisit
    la figure, l'eau et le contour.
-2. **La figure** : sa cellule ; un héros trouvé, sans niveau, ni étoiles, ni rôle ; son APEX d'une saison passée.
-3. **Le contour** : membrane ou cils ; « Cuirasse », en repoussant 10 attaques ; les fougères de qui a été APEX.
+2. **La figure** : sa cellule ; un héros trouvé cette saison, sans niveau, ni étoiles, ni rôle ; son APEX de la
+   saison juste avant.
+3. **Le contour** : membrane ou cils ; « Cuirasse », en repoussant 10 attaques ; les fougères de qui a été APEX
+   la saison juste avant.
    **Lecture** : dix attaques dans une même saison, de vrais joueurs comme de simulés, ce que compte déjà le jeu.
 4. **L'eau** : la nuit ou l'un des six pigments. La teinte de la membrane se change toujours dans le menu du noyau.
-5. **Ce qui est gagné reste aux saisons suivantes.** La durée du contour d'APEX est à trancher (plus bas).
+5. **Chaque saison remet tout à zéro** : les héros trouvés, la cuirasse, et le portrait choisi. **Lecture** : la seule
+   exception est celle de l'ADR 0115 ; l'APEX d'une saison porte son contour et son animal pendant la saison suivante,
+   puis les perd.
 6. **On le voit** sur l'icône « Ma partie », dans l'océan, les classements et la fiche d'un joueur ; puis dans les Récits et
    les rapports. Toucher un nom au classement ouvre sa fiche, avec « Voir sur la carte », sans bouton d'attaque.
-7. **Trois mots de listes fermées, gardés par compte** et ajoutés à la vitrine par la base. Le format de la partie ne change
-   pas. Le serveur vérifie que c'est gagné ; un mot inconnu donne la cellule, jamais une erreur.
+7. **Trois mots de listes fermées, dans la partie**, à côté du pigment : ils repartent à zéro avec elle, sans rien de plus.
+   L'ordre `choosePortrait` les change ; le moteur, chez le serveur, vérifie que c'est gagné. Dans une vitrine, un mot
+   inconnu donne la cellule, jamais une erreur. Le titre d'APEX de la saison juste avant est lu dans `planches` à la
+   naissance de la partie.
 8. **Un organisme simulé** a sa membrane et son noyau, aussi complets.
 
 **Choix de Claude**, en plus : ouvert dès le palier 0 ; ce qui vient d'une mécanique pas encore ouverte ne se montre pas
 (F-03) ; sans choix, on voit sa cellule, ou l'APEX de la saison passée (ADR 0115) ; un héros pas encore trouvé est noir et
 très flou, une lignée d'APEX pas gagnée reste cachée.
 
-## Contradiction laissée au propriétaire
+## Contradiction tranchée
 
-« un contour + l'icone de notre APEX pour la saison prochaine » (ADR 0115) face à « oui au reste », qui répondait à « Une
-figure gagnée reste-t-elle à vous aux saisons suivantes ? ». Conseil : l'animal pour toujours, le contour une saison.
+« un contour + l'icone de notre APEX pour la saison prochaine » (ADR 0115) face à « oui au reste », qui répondait à « Une figure
+gagnée reste-t-elle à vous aux saisons suivantes ? ». Sa réponse 12 tranche : rien ne reste, sauf la saison suivante de
+l'ADR 0115.
 
 ## Écarté
 
 - **Une vraie photo** : il faudrait contrôler chaque image, protéger des visages, et l'eau gravée du jeu casserait.
-- **Le portrait dans la partie** : elle repart de zéro à chaque saison, et chaque changement de son format fait recharger
-  les sites ouverts.
+- **Une table de portraits par compte**, avec la liste de ce qui a été gagné : utile seulement si quelque chose restait d'une
+  saison à l'autre. Sa réponse 12 l'enlève, avec un chemin du serveur et des écritures à chaque visite.
 - **Croire l'appareil** sur ce qui est gagné : le serveur fait foi (B-01).
 - **Cacher les héros trouvés** : le portrait dit qu'un héros a été trouvé, ce que l'espionnage tait. C'est le joueur qui
   choisit de le montrer.
 
 ## Conséquences
 
-- Une table `portraits`, un chemin `/profil`, trois mots dans la vitrine (environ 60 octets), la place du joueur dans une
-  ligne de classement. Rien de cela n'est écrit par cette branche.
+- Un ordre `choosePortrait`, la version 38 de la partie, trois mots dans la vitrine (environ 60 octets), la place du joueur
+  dans une ligne de classement. Ni table, ni chemin nouveau, ni migration.
+- Le titre d'APEX attend le passage à la saison suivante, qui n'est pas construit, et une relance qui garde `planches`. Rien de cela n'est écrit par cette branche.
 - Un site ouvert pendant la mise en ligne ignore les portraits (`core/src/crowd.ts`, `readCard`).
 - De petites têtes de héros et d'APEX sont à fabriquer, chargées à la demande : le premier chargement ne grandit pas.

@@ -11,6 +11,9 @@ l'instant deux mondes ne peuvent et ne pourront jamais communiquer. » Les point
 communes) et 4 (guerres entre mondes) de « Ce qui reste à décider » sont tranchés : il n'y en
 a pas. Les six autres restent ouverts.
 
+Mise à jour du 24/12/2026 (décidé, pas encore construit) : un océan plein accueillera dix joueurs de
+plus, 501 à 510, seulement des amis invités par un lien (ADR 0186). Le 501ᵉ joueur venu sans lien va toujours dans un autre monde.
+
 ## Contexte
 
 La règle B-14 du livre de règles (`docs/regles/backend.md`) veut qu'un monde ait une taille
