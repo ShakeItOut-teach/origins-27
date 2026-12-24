@@ -1,11 +1,11 @@
 export {
   HERO_RESEARCH,
   heroCellsNeeded,
+  heroHundredths,
   heroPercent,
   heroPower,
   heroSlotBonus,
   heroStrengthPercent,
-  heroTravelHundredths,
   newHeroes,
   slotAccepts,
 } from "./heroes";

@@ -197,8 +197,8 @@ function bestTroop(mine: BattleSide): BattleTroop | null {
   return best;
 }
 
-function percentOf(mine: BattleSide, key: BattleLine["key"]): number {
-  return mine.lines.find((entry) => entry.key === key)?.percent ?? 0;
+export function hundredthsOf(side: BattleSide, key: BattleLine["key"]): number {
+  return (side.lines.find((entry) => entry.key === key)?.percent ?? 0) * 100;
 }
 
 function valueOf(mine: BattleSide, key: BattleLine["key"]): number {
@@ -207,22 +207,22 @@ function valueOf(mine: BattleSide, key: BattleLine["key"]): number {
 
 function forceIfStruck(mine: BattleSide, strikePercent: number): number {
   const struck = Math.floor((troopsTotal(mine.troops) * (100 + strikePercent)) / 100);
-  return Math.floor((struck * (100 + percentOf(mine, "attackBonus"))) / 100);
+  return Math.floor((struck * (10_000 + hundredthsOf(mine, "attackBonus"))) / 10_000);
 }
 
-function beforePercent(value: number, percent: number): number {
-  return Math.ceil((value * 100) / (100 + percent));
+function beforeBonus(value: number, hundredths: number): number {
+  return Math.ceil((value * 10_000) / (10_000 + hundredths));
 }
 
 function cellsToWin(battle: Battle, target: number, each: number): number {
   const mine = battle[battle.mine];
   const needed =
     battle.mine === "attacker"
-      ? beforePercent(
-          beforePercent(target, percentOf(mine, "attackBonus")),
-          percentOf(mine, "strike"),
+      ? beforeBonus(
+          beforeBonus(target, hundredthsOf(mine, "attackBonus")),
+          hundredthsOf(mine, "strike"),
         )
-      : beforePercent(target - valueOf(mine, "reinforcements"), percentOf(mine, "defenseBonus")) -
+      : beforeBonus(target - valueOf(mine, "reinforcements"), hundredthsOf(mine, "defenseBonus")) -
         valueOf(mine, "wall");
   return Math.ceil((needed - troopsTotal(mine.troops)) / Math.max(1, each));
 }

@@ -9,7 +9,7 @@ import { playerAnoxia } from "./events";
 import { drillPercent } from "./drills";
 import { evolutionPercent } from "./evolutions";
 import { lineagePercent } from "./genes";
-import { heroPercent, heroSlotBonus, heroTravelHundredths } from "./heroes";
+import { heroHundredths, heroPercent, heroSlotBonus } from "./heroes";
 import { earlyNucleusDuration, earlyNucleusPrice, isEarlyNucleusRank } from "./nucleus-price";
 import type { SugarBricks } from "./nucleus-price";
 import { anoxiaProof, pathPercent } from "./paths";
@@ -206,6 +206,10 @@ function applyPercent(value: number, percent: number): number {
   return Math.floor((value * (100 + percent)) / 100);
 }
 
+function applyHundredths(value: number, hundredths: number): number {
+  return Math.floor((value * (10_000 + hundredths)) / 10_000);
+}
+
 /**
  * La force d'un adversaire telle que le joueur la rencontre : ses bonus d'attaque reviennent
  * à affaiblir ce qu'il affronte. Jamais moins de 1.
@@ -223,10 +227,10 @@ export function withAttackBonus(attacker: PlayerState, force: number): number {
 }
 
 export function travelMs(state: PlayerState, ms: number): number {
-  const hero = Math.max(HEROES.movementFloorPercent * 100, heroTravelHundredths(state));
+  const hero = Math.max(HEROES.movementFloorPercent * 100, heroHundredths(state, "travelTime"));
   const others = compoundPercent(otherParts(state, "travelTime"));
   const ground = applyPercent(ms, Math.max(BALANCE.modifierFloorPercent, others));
-  return Math.max(1000, Math.floor((ground * (10_000 + hero)) / 10_000));
+  return Math.max(1000, applyHundredths(ground, hero));
 }
 
 /** Le plus haut rang d'un organite sous la mer : celui des rangs supérieurs. */

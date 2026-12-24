@@ -8,7 +8,7 @@ import {
   drillBonus,
   drillMaxLevel,
   drillOffer,
-  heroTravelHundredths,
+  heroHundredths,
   modifierPercent,
   researchOffer,
 } from "@o27/core";
@@ -273,13 +273,8 @@ export interface EvolutionSteps {
   readonly floor: boolean;
 }
 
-/**
- * Courant porteur renforce le héros de mouvement : son gain réel se lit sur les trajets. Le
- * niveau suivant n'apporte plus rien quand la part des héros sur les trajets, celle que lit la
- * durée d'un trajet (`heroTravelHundredths`, sans arrondi), est déjà à son plancher (T1-64).
- */
 function heroAtFloor(state: PlayerState): boolean {
-  return heroTravelHundredths(state) <= HEROES.movementFloorPercent * 100;
+  return heroHundredths(state, "travelTime") <= HEROES.movementFloorPercent * 100;
 }
 
 export function statSteps(

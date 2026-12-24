@@ -1,6 +1,7 @@
 import { BALANCE, HEROES } from "@o27/data";
 import type { HeroId } from "@o27/data";
-import type { Battle, BattleLine, BattleLineKey, BattleSide, GameEvent } from "./types";
+import { hundredthsOf } from "./battle";
+import type { Battle, BattleLine, BattleSide, GameEvent } from "./types";
 
 export type FightEvent = Extract<
   GameEvent,
@@ -50,10 +51,6 @@ export function isFight(event: GameEvent): event is FightEvent {
   return fightOf(event) !== null;
 }
 
-function percentOf(side: BattleSide, key: BattleLineKey): number {
-  return side.lines.find((line) => line.key === key)?.percent ?? 0;
-}
-
 function helpersSum(side: BattleSide, read: (line: BattleLine) => number): number {
   return side.lines.reduce(
     (sum, line) => sum + (line.key === "reinforcements" ? read(line) : 0),
@@ -75,10 +72,10 @@ function campsOf(battle: Battle): Camps {
 
 function slainForce({ own, foe, attacking }: Camps): number {
   const slain = foe.troops.reduce((sum, troop) => sum + troop.lost * troop.each, 0);
-  const grown = 100 + percentOf(foe, attacking ? "defenseBonus" : "attackBonus");
-  const weakened = 100 + (attacking ? percentOf(own, "attackBonus") : 0);
+  const grown = 10_000 + hundredthsOf(foe, attacking ? "defenseBonus" : "attackBonus");
+  const weakened = 10_000 + (attacking ? hundredthsOf(own, "attackBonus") : 0);
   const helpers = helpersSum(foe, (line) => line.lost ?? 0);
-  return Math.floor((slain * grown + helpers * 100) / weakened);
+  return Math.floor((slain * grown + helpers * 10_000) / weakened);
 }
 
 function routedForce({ own, foe, attacking }: Camps): number {
@@ -90,9 +87,9 @@ function routedForce({ own, foe, attacking }: Camps): number {
 export function defeatedForce(battle: Battle, human: boolean): number {
   const camps = campsOf(battle);
   const { own, attacking } = camps;
-  const bonus = human && attacking ? percentOf(own, "attackBonus") : 0;
+  const bonus = human && attacking ? hundredthsOf(own, "attackBonus") : 0;
   const force = own.total - helpersSum(own, (line) => line.value);
-  const most = (force * HEROES.experience.maxOwnForcePercent) / (100 + bonus);
+  const most = (force * HEROES.experience.maxOwnForcePercent * 100) / (10_000 + bonus);
   return Math.floor(Math.min(most, human ? slainForce(camps) : routedForce(camps)));
 }
 
