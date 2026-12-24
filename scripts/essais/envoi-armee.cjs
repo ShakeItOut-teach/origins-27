@@ -228,6 +228,19 @@ const ringApart = `(() => {
 
 const dockTop = `Math.round(document.querySelector('${byId("send-dock")}').getBoundingClientRect().top)`;
 
+async function oneLess(page) {
+  await touch(page, byId("forecast-just"));
+  await page.evaluate(`(() => {
+    for (const range of document.querySelectorAll('[data-testid="slider-range"]')) {
+      if (Number(range.value) === 0) continue;
+      range.focus();
+      break;
+    }
+  })()`);
+  await page.press({ key: "ArrowLeft", code: "ArrowLeft", windowsVirtualKeyCode: 37 });
+  await sleep(200);
+}
+
 const SCENES = [
   { name: "tout", seen: chosen("party-all"), kind: "predator", troops: SMALL },
   {
@@ -256,18 +269,7 @@ const SCENES = [
     seen: all(shown("forecast-add"), ringApart),
     kind: "predator",
     troops: SMALL,
-    act: async (page) => {
-      await touch(page, byId("forecast-just"));
-      await page.evaluate(`(() => {
-        for (const range of document.querySelectorAll('[data-testid="slider-range"]')) {
-          if (Number(range.value) === 0) continue;
-          range.focus();
-          break;
-        }
-      })()`);
-      await page.press({ key: "ArrowLeft", code: "ArrowLeft", windowsVirtualKeyCode: 37 });
-      await sleep(200);
-    },
+    act: oneLess,
   },
   {
     name: "vide",
@@ -462,6 +464,15 @@ const SCENES = [
     open: openHuman({ spied: true, defense: 90 }),
     act: (page) => touch(page, byId("forecast-just")),
     seen: all(chosen("forecast-just"), inSheet(".forecast.is-maybe")),
+  },
+  {
+    name: "humain-ajout",
+    troops: SMALL,
+    change: `${LATER} ${receptors(12)}`,
+    shots: PHOTOS,
+    open: openHuman({ spied: true, defense: 90 }),
+    act: oneLess,
+    seen: all(shown("rival-human"), inSheet(".forecast.is-maybe"), shown("forecast-add")),
   },
   {
     name: "humain-su-complet",
