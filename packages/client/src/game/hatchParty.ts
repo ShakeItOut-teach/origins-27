@@ -23,6 +23,8 @@ export interface Swarm {
   readonly size: number;
   readonly tone: number;
   readonly wave: number;
+  readonly reach?: number;
+  readonly rise?: number;
 }
 
 export interface Guest {

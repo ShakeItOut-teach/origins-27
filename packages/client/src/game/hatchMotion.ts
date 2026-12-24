@@ -37,6 +37,8 @@ const CLIMB = 0.18;
 const FOOT = 0.09;
 const LEAN = 0.75;
 const HEADER = 52;
+const REACH = 0.62;
+const RISE = 60;
 
 const frac = (n: number): number => n - Math.floor(n);
 const seed = (index: number, salt: number): number =>
@@ -135,7 +137,8 @@ function swarmActors(party: Party, box: PartyBox): Actor[] {
       const born = swarm.wave + seed(index, salt + 2) * 0.12;
       const life = Math.min(0.99 - born, 0.38 + seed(index, salt + 3) * 0.2);
       const sway = seed(index, salt + 4) * TURN;
-      const reach = Math.max(box.height, box.width) * 0.62 * far;
+      const reach = Math.max(box.height, box.width) * (swarm.reach ?? REACH) * far;
+      const rise = swarm.rise ?? RISE;
       return {
         figure: swarm.figure,
         size: swarm.size * (0.7 + seed(index, salt + 5) * 0.6),
@@ -145,7 +148,7 @@ function swarmActors(party: Party, box: PartyBox): Actor[] {
           const lived = clamp((at - born) / life);
           const go = easeOut(lived);
           pose.x = box.mouthX + Math.sin(heading) * reach * go + Math.sin(lived * 9 + sway) * 9;
-          pose.y = box.mouthY - Math.cos(heading) * reach * go - lived * 60;
+          pose.y = box.mouthY - Math.cos(heading) * reach * go - lived * rise;
           pose.angle = swarm.figure === "larva" ? heading : sway + lived * 2;
           pose.alpha = clamp(lived * 8) * (1 - lived ** 3);
         },
