@@ -12,7 +12,8 @@ import { addSortie, canStrikeSortie, pickSortie, sortieRefusal, updateSortie } f
 import { foePower } from "./stats";
 import { MICRO } from "./types";
 import type { GameEvent, OrderErrorCode, PlayerState, Raid } from "./types";
-import { countAttack, humanTarget, versusBlock } from "./versus";
+import { countAttack } from "./duels";
+import { humanTarget, versusBlock } from "./versus";
 import type { HumanTarget, VersusContext } from "./versus";
 
 type Outcome =

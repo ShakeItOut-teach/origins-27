@@ -15,6 +15,7 @@ import { defenseLines, heroSide } from "./battle-hero";
 import { humansBySlot } from "./crowd";
 import { trackFights } from "./amber";
 import { duelDefenderEvent } from "./duel-events";
+import { attacksToday, duelsAt } from "./duels";
 import { helperLinesOf, withFallen } from "./duel-helpers";
 import { bounceRaid } from "./escort";
 import { combatLossPercent, partyOf, partySize, spared, takeLosses } from "./hunt";
@@ -32,16 +33,7 @@ import { applyHundredths, armyHundredths, capacity, travelMs } from "./stats";
 import { awaitedRaid, foughtRaid } from "./duel-raid";
 import { ledBy } from "./sortie-hero";
 import { MICRO } from "./types";
-import type {
-  Battle,
-  Duels,
-  GameEvent,
-  HumanIntel,
-  OrderErrorCode,
-  PlayerState,
-  Step,
-} from "./types";
-import { seasonDay } from "./unlock";
+import type { Battle, GameEvent, HumanIntel, OrderErrorCode, PlayerState, Step } from "./types";
 
 const HOUR_MS = 3_600_000;
 const RULES = BALANCE.rivals.versus;
@@ -106,26 +98,6 @@ export function humanTarget(
   const card = humansBySlot(state).get(slot);
   if (card === undefined) return null;
   return { slot, tier: card.tier, power: card.scores.power, shield: card.shield };
-}
-
-/** Les compteurs de combats entre humains, remis à zéro au jour et à la semaine qui changent. */
-export function duelsAt(state: PlayerState, when: number): Duels {
-  const day = seasonDay(state, when);
-  const week = Math.ceil(day / 7);
-  const sameDay = state.duels.day === day;
-  const sameWeek = state.duels.week === week;
-  if (sameDay && sameWeek) return state.duels;
-  return {
-    day,
-    targets: sameDay ? state.duels.targets : {},
-    week,
-    lost: sameWeek ? state.duels.lost : { sugar: 0, bricks: 0, proteins: 0 },
-  };
-}
-
-/** Combien d'attaques le joueur a déjà envoyées aujourd'hui contre cette place. */
-export function attacksToday(state: PlayerState, slot: number): number {
-  return duelsAt(state, state.now).targets[String(slot)] ?? 0;
 }
 
 /**
@@ -216,16 +188,6 @@ export function spyHuman(state: PlayerState, rival: Rival, opponent?: PlayerStat
       intel: intel === null ? state.intel : { ...state.intel, [rival.id]: intel },
     },
     events: [humanSpied(state.now, rival.id, level, intel)],
-  };
-}
-
-/** Compte une attaque de plus contre cette place, aujourd'hui. */
-export function countAttack(state: PlayerState, slot: number): PlayerState {
-  const duels = duelsAt(state, state.now);
-  const key = String(slot);
-  return {
-    ...state,
-    duels: { ...duels, targets: { ...duels.targets, [key]: (duels.targets[key] ?? 0) + 1 } },
   };
 }
 

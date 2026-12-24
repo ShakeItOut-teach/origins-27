@@ -21,6 +21,8 @@ import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
 import { migratedOrganelles, readOrganelles } from "./save-organelles";
 import { PLACE_ID, readReports, writeReports } from "./save-reports";
+import { noDuels } from "./duels";
+import { readDuels, writeDuels } from "./save-duels";
 import { noChoices } from "./paths";
 import {
   LATER_TROOPS,
@@ -37,7 +39,6 @@ import {
 import type {
   Alliance,
   DailyRecord,
-  Duels,
   Escort,
   HumanIntel,
   Construction,
@@ -86,7 +87,7 @@ export function createPlayer(
     taken: {},
     quests: null,
     escort: null,
-    duels: { day: 0, targets: {}, week: 0, lost: fill(RESOURCE_IDS, 0) },
+    duels: noDuels(),
     intel: {},
     spiedUntil: {},
     spyLevels: {},
@@ -232,16 +233,7 @@ export function serializeState(state: PlayerState): string {
               : { battle: writeBattle(state.escort.battle) }),
             held: state.escort.held,
           },
-    duels: {
-      day: state.duels.day,
-      targets: Object.fromEntries(
-        Object.keys(state.duels.targets)
-          .sort()
-          .map((id) => [id, state.duels.targets[id]]),
-      ),
-      week: state.duels.week,
-      lost: pick(RESOURCE_IDS, state.duels.lost),
-    },
+    duels: writeDuels(state.duels),
     intel: writeIntels(state.intel),
     spiedUntil: sortedByKey(state.spiedUntil),
     spyLevels: sortedByKey(state.spyLevels),
@@ -375,24 +367,6 @@ function readEscort(value: unknown): Escort | null {
     losses: readCounts(TROOP_IDS, value.losses, LATER_TROOPS),
     ...(value.battle === undefined ? {} : { battle: readBattle(value.battle) }),
     held,
-  };
-}
-
-function readDuels(value: unknown): Duels {
-  if (!isRecord(value) || !isCount(value.day) || !isCount(value.week)) {
-    return { day: 0, targets: {}, week: 0, lost: fill(RESOURCE_IDS, 0) };
-  }
-  return {
-    day: value.day,
-    targets: isRecord(value.targets)
-      ? Object.fromEntries(
-          Object.entries(value.targets).flatMap(([slot, count]) =>
-            /^\d{1,4}$/.test(slot) && isCount(count) ? [[slot, count] as const] : [],
-          ),
-        )
-      : {},
-    week: value.week,
-    lost: readCounts(RESOURCE_IDS, value.lost),
   };
 }
 
