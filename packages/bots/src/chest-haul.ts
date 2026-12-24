@@ -1,9 +1,9 @@
-import { heroCellsNeeded } from "@o27/core";
 import type { Heroes } from "@o27/core";
 import { HEROES, HERO_IDS, HERO_RARITIES, SEASON_DAYS } from "@o27/data";
 import type { HeroId, HeroRarity } from "@o27/data";
 import { playChestSeason } from "./hero-chances";
 import type { ChestRhythm } from "./hero-chances";
+import { payableStars } from "./heroes";
 
 type ByRarity = Readonly<Record<HeroRarity, number>>;
 
@@ -56,11 +56,7 @@ function playerHaul(seed: number, rhythm: ChestRhythm, days: number): PlayerHaul
 }
 
 function starsAffordable(heroes: Heroes): number {
-  return HERO_IDS.reduce(
-    (sum, hero) =>
-      sum + Math.min(HEROES.maxStars, Math.floor(heroes.cells[hero] / heroCellsNeeded(hero))),
-    0,
-  );
+  return HERO_IDS.reduce((sum, hero) => sum + payableStars(heroes, hero), 0);
 }
 
 export function chestHaul(players: number, rhythm: ChestRhythm, days = SEASON_DAYS): ChestHaul {
