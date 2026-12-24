@@ -8,7 +8,6 @@ import {
   advance,
   bandStep,
   bandOf,
-  chapterNumeral,
   closeKnow,
   happened,
   helpGestures,
@@ -23,6 +22,7 @@ import {
   tapped,
   touch,
 } from "./tutorialRun";
+import { chapterNumeral } from "./roman";
 import type { Scene } from "./tutorialRun";
 
 /** Les coffres d'arrivée déjà ouverts : le tuto de la récolte vient ensuite (ADR 0147). */

@@ -21,7 +21,6 @@ import {
   tutorialOf,
 } from "./tutorial";
 import { tutorialChapter } from "@o27/data";
-import { roman } from "./roman";
 import { canTeach } from "./tutorialMarks";
 import type { TabsContext } from "./tabs";
 import type { Running, TutorialMemory } from "./tutorial";
@@ -266,11 +265,6 @@ export function bandOf(
     total: progress.total,
     taps: progress.taps === null ? null : { done: progress.taps, of },
   };
-}
-
-/** Le numéro d'un chapitre, en chiffres romains : le palier plus un. */
-export function chapterNumeral(chapter: number): string {
-  return roman(chapter + 1);
 }
 
 /**

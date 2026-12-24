@@ -6,7 +6,7 @@ import type { HelpChapter } from "../game/help";
 import { noteGesture } from "../game/gestures";
 import { tutorialText } from "../game/tutorial";
 import type { TutorialMemory } from "../game/tutorial";
-import { chapterNumeral } from "../game/tutorialRun";
+import { chapterNumeral } from "../game/roman";
 import { legendOf, line } from "../game/facts";
 import { fillText } from "../game/text";
 import type { Lang } from "../game/text";

@@ -1,7 +1,8 @@
 import type { ResourceId, TextKey } from "@o27/data";
 import { listText } from "../game/battleWords";
 import { tutorialText } from "../game/tutorial";
-import { bandStep, chapterNumeral } from "../game/tutorialRun";
+import { chapterNumeral } from "../game/roman";
+import { bandStep } from "../game/tutorialRun";
 import type { Band } from "../game/tutorialRun";
 import { rewardGains } from "../game/tutorialReward";
 import type { TutorialReward } from "../game/tutorialReward";

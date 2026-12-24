@@ -7,14 +7,8 @@ import {
   faqTier,
   tutorialChapter,
 } from "@o27/data";
-import {
-  faqGesture,
-  headerShowsPower,
-  helpChapters,
-  helpFaqs,
-  helpLeft,
-  helpWaiting,
-} from "./help";
+import { faqGesture, headerShowsPower, helpChapters, helpFaqs } from "./help";
+import { helpLeft, helpWaiting } from "./helpSeen";
 import type { HelpSeen } from "./helpSeen";
 import { startTutorial } from "./tutorial";
 import type { TutorialMemory } from "./tutorial";
