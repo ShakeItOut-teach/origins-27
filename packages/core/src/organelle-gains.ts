@@ -10,6 +10,7 @@ import {
   researchSpeedPercent,
 } from "./buildings";
 import { crisisRate } from "./crisis";
+import { openRow } from "./gene-grid";
 import { trainingBonus } from "./hunt";
 import { defensePower } from "./rivals";
 import { spyCapacity, spyPower } from "./spy";
@@ -107,7 +108,9 @@ function sourcesOf(state: PlayerState, organelle: OrganelleId): readonly Source[
       ];
     case "genome":
       return [
-        { what: { id: "genePrice" }, read: mutationCostPercent },
+        ...(openRow(state) === null
+          ? []
+          : [{ what: { id: "genePrice" } as const, read: mutationCostPercent }]),
         {
           what: { id: "evolutionLevel" },
           read: (at) => Math.min(BALANCE.research.maxLevel, genomeLevel(at)),

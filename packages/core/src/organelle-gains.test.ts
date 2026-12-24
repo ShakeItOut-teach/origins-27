@@ -1,4 +1,4 @@
-import { BALANCE, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
+import { BALANCE, MUTATION_IDS, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -13,6 +13,7 @@ import {
   modifierPercent,
   mutationCostPercent,
   nucleusPercent,
+  openRow,
   organelleGains,
   partyOf,
   productionRate,
@@ -187,6 +188,17 @@ describe("ce que donne un niveau d'un organite", () => {
     const close = organelleGains(swimmer(15, 1), "cilia")[0];
     expect(close?.now).toBeCloseTo(cut(15), 1);
     expect(close?.next).toBeCloseTo(cut(16), 1);
+  });
+
+  it("tous les gènes pris : plus de prix des gènes", () => {
+    const taken = [1, 2, 3].flatMap((row) =>
+      MUTATION_IDS.filter((id) => BALANCE.mutations[id].row === row).slice(0, 2),
+    );
+    const full = player({ plasmid: 10 }, { mutations: taken });
+    expect(openRow(full)).toBeNull();
+    expect(Object.keys(steps(full, "plasmid"))).toEqual(["evolutionLevel"]);
+    const left = player({ plasmid: 10 }, { mutations: taken.slice(0, -1) });
+    expect(Object.keys(steps(left, "plasmid"))).toEqual(["genePrice", "evolutionLevel"]);
   });
 
   it("un chantier ou une file : le gain annoncé est celui du niveau que la fiche vend", () => {
