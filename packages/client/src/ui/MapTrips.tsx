@@ -43,6 +43,7 @@ export function MapTrips(props: {
         key={trip.target}
         className="map-trip-time"
         role="timer"
+        data-id={trip.target}
         aria-label={line.voice}
         style={timeStyle({ home, swim, reach: trip.reach, text: line.text }, room)}
       >

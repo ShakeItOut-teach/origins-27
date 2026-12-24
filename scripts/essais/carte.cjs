@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { open, sleep } = require("../video/navigateur.cjs");
-const { SLOW, byId, count, openTool, writeCoords } = require("./gestes.cjs");
+const { SLOW, TRIPS, byId, count, openTool, writeCoords } = require("./gestes.cjs");
 const { openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
@@ -97,7 +97,7 @@ const layout = `(() => {
     crossed,
     small,
     sideways: document.documentElement.scrollWidth > innerWidth,
-    trips: document.querySelector('${byId("map-swim")}') === null ? 0 : document.querySelectorAll(".map-spot.is-aimed").length,
+    trips: ${TRIPS},
   };
 })()`;
 
