@@ -148,7 +148,8 @@ Quatre questions, posées avec leur conseil dans la conception, partie 11 :
 
 - Cinq tables, un chemin `/amis`, un ordre `takeFriendChests`, un champ facultatif à `migrate` et à `/etat`. Rien de cela
   n'est écrit par cette branche : l'ordre des branches est dans la conception, partie 12.
-- La version de la partie montera une fois pour le rapport d'espionnage.
+- La version de la partie montera une fois pour le rapport d'espionnage : le numéro libre suivant, 40 au moment où ceci est
+  écrit.
 - Les deux défauts à corriger d'abord le sont (ADR 0189, dans `prochaine-version`) : un vrai joueur est vu là où il vit, et
   chacun a sa case. La naissance évite aussi une case prise ; elle devra garder la case choisie près de l'ami.
 - La limite de création de comptes par adresse (R-22) est à faire avant de montrer le lien.

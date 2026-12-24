@@ -57,11 +57,12 @@ classement rien, les Récits un troisième dessin.
 7. **Trois mots de listes fermées, dans la partie**, à côté du pigment : ils repartent à zéro avec elle, sans rien de plus.
    L'ordre `choosePortrait` les change ; le moteur, chez le serveur, vérifie que c'est gagné. Dans une vitrine, un mot
    inconnu donne la cellule, jamais une erreur. Le titre d'APEX de la saison juste avant est lu dans `planches` à la
-   naissance de la partie.
+   naissance de la partie, et relu quand une partie sans titre rejoint un compte.
 8. **Un organisme simulé** a sa membrane et son noyau, aussi complets.
 
-**Choix de Claude**, en plus : ouvert dès le palier 0 ; ce qui vient d'une mécanique pas encore ouverte ne se montre pas
-(F-03) ; sans choix, on voit sa cellule, ou l'APEX de la saison passée (ADR 0115) ; un héros pas encore trouvé est noir et
+**Choix de Claude**, en plus : ouvert dès le palier 0 ; la cuirasse, et la façon de gagner un APEX, attendent leur palier
+(F-03), mais le titre déjà gagné la saison d'avant se porte et se voit dès le palier 0 (ADR 0115) ;
+sans choix, on voit sa cellule, ou l'APEX de la saison passée (ADR 0115) ; un héros pas encore trouvé est noir et
 très flou, une lignée d'APEX pas gagnée reste cachée.
 
 ## Contradiction tranchée
@@ -81,8 +82,10 @@ l'ADR 0115.
 
 ## Conséquences
 
-- Un ordre `choosePortrait`, la version 38 de la partie, trois mots dans la vitrine (environ 60 octets), la place du joueur
-  dans une ligne de classement. Ni table, ni chemin nouveau, ni migration.
+- Un ordre `choosePortrait`, une version de plus de la partie (le numéro libre suivant, 39 au moment où ceci est
+  écrit), trois mots dans la vitrine (environ 60 octets), la place du joueur
+  dans une ligne de classement. Ni table, ni chemin nouveau ; une migration, qui recrée `transferer` avec la
+  même signature pour relire le titre d'APEX dans le compte d'arrivée.
 - Le titre d'APEX attend le passage à la saison suivante, qui n'est pas construit, et une relance qui garde `planches`. Rien de cela n'est écrit par cette branche.
 - Un site ouvert pendant la mise en ligne ignore les portraits (`core/src/crowd.ts`, `readCard`).
 - De petites têtes de héros et d'APEX sont à fabriquer, chargées à la demande : le premier chargement ne grandit pas.
