@@ -5404,5 +5404,8 @@ it.each(MONDES)("monde $seed", (world) => {
 Commande : `pnpm exec vitest run --reporter=default --config <dossier>/mesure.config.mjs --dir <dossier>` (environ
 quatre minutes). Les chiffres s'écrivent dans la console.
 
+**Garanti déjà promis à une partie en cours :** tenu une fois depuis la relecture de la branche (`promisedChest`, ADR
+0175). Une partie neuve n'en a jamais : les deux mesures, rejouées ensuite, donnent les mêmes chiffres.
+
 **À surveiller :** les raretés obtenues dans `/stats` ; la première journée, où un joueur assidu ouvre déjà 56 coffres
 ordinaires et voit donc ses deux garantis le même jour.

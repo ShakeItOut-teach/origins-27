@@ -39,11 +39,12 @@ Il a répondu, mot pour mot :
   ouvrir un à un ou par dix donne les mêmes héros. Le garanti se tire après le tirage ordinaire. Les
   autres coffres donnent donc exactement ce qu'ils donnaient, sauf l'ancien garanti du 100ᵉ.
 - **L'événement `heroChestOpened` garde son champ `guaranteed`** (C-16). Il ne vaut plus vrai que pour le
-  Légendaire garanti. Au 25ᵉ il vaut faux : ni l'écran, ni les données reçues par le navigateur ne le trahissent.
+  Légendaire garanti. Au 25ᵉ il vaut faux : ni l'écran, ni l'événement ne le disent.
+  Le chiffre reste lisible dans le code du site, qui joue le même moteur.
 - **La sauvegarde passe en version 37** : `sinceGuaranteed` disparaît. Une partie d'avant se relit sans lui, même
-  absent ou abîmé (B-20). Il ne sert plus qu'à une chose, à cette relecture : tenir le garanti déjà promis. Un site resté ouvert pendant la mise en
-  ligne reçoit une partie plus récente que lui : il propose de recharger (`tooOld.ts`), comme pour chaque
-  version.
+  absent ou abîmé (B-20). Il ne sert plus qu'à une chose, à cette relecture : tenir le garanti déjà promis.
+  Un site resté ouvert pendant la mise en ligne reçoit une partie plus récente que lui : il propose de recharger
+  (`tooOld.ts`), comme pour chaque version.
 - **Le garanti déjà promis est tenu, une seule fois.** L'écran d'avant annonçait « Peu commun ou mieux garanti dans
   N coffres ». Quand une partie des versions 27 à 36, arrivée finie, est relue, le numéro de ce coffre est calculé :
   les coffres ordinaires ouverts, plus `max(1, 100 − sinceGuaranteed)`, plus 1 si le Légendaire prend ce coffre-là.
@@ -89,6 +90,8 @@ La commande et les scripts sont dans `docs/equilibrage/journal.md`, à la date d
 - **Un Commun entier tiré par chance au 25ᵉ est remplacé** : sinon « Peu commun ou mieux » serait faux.
 - **Les parties en cours changent de règle tout de suite.** Le nombre « Peu commun » affiché disparaît, mais le
   garanti qu'il annonçait est tenu (voir « Comment »).
+- **Les parts 70, 25 et 5 %**, proposées dans l'ADR 0135 et jamais validées par le propriétaire, servent maintenant
+  tous les 25 coffres au lieu de tous les 100.
 
 ## Ce qui reste à trancher par le propriétaire
 
@@ -100,6 +103,8 @@ La commande et les scripts sont dans `docs/equilibrage/journal.md`, à la date d
 
 ## Conséquences
 
-- Les textes « Peu commun ou mieux garanti… » n'existent plus, ni en français ni en anglais. Un test refuse
-  qu'un texte du jeu promette un autre héros que le Légendaire.
-- Changer le pas (`guaranteedEvery`) est un chiffre de `data` : le moteur, le test et la mesure le suivent.
+- Les textes « Peu commun ou mieux garanti… » n'existent plus, ni en français ni en anglais. Un test tient
+  la liste fermée des textes qui parlent d'un garanti, et refuse qu'un texte du jeu, hors le nom de la rareté, nomme
+  le Peu commun.
+- Changer le pas (`guaranteedEvery`) est un chiffre de `data` : le moteur et la mesure le suivent ; `heroes.test.ts` de
+  `data` et `revealFacts.test.ts` portent le 25 et sont à reprendre avec lui.
