@@ -6,6 +6,10 @@
   gap: var(--space-4);
 }
 
+.hero-chests-place {
+  scroll-margin-top: calc(var(--counters-room) + var(--space-4));
+}
+
 .hero-chest-head {
   display: flex;
   gap: var(--space-3);

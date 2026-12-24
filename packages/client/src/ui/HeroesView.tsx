@@ -1,6 +1,6 @@
 import type { OrderResult, PlayerState } from "@o27/core";
 import type { HeroId, Order, TextKey } from "@o27/data";
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { lootOf } from "../game/chestLoot";
 import type { ChestLoot } from "../game/chestLoot";
 import { noteGesture } from "../game/gestures";
@@ -37,9 +37,11 @@ function HeroesHome(
     readonly onClaim: (index: number) => ChestLoot | null;
     readonly taken: ChestLoot | null;
     readonly takes: number;
+    readonly toChests: boolean;
+    readonly onChestsShown: () => void;
   },
 ) {
-  const { state, lang, taken } = props;
+  const { state, lang, taken, toChests, onChestsShown } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const legend = useLegend("legendHeroes");
   const shown = legend.open;
@@ -49,6 +51,11 @@ function HeroesHome(
   );
   const notes = useMemo(() => (shown ? homeNotes(lang, state) : []), [shown, lang, state]);
   const chests = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!toChests) return;
+    chests.current?.scrollIntoView();
+    onChestsShown();
+  }, [toChests, onChestsShown]);
   return (
     <>
       <PageHead title={t("rub.chests")} />
@@ -70,7 +77,7 @@ function HeroesHome(
           ))}
         </IconLegend>
       </HeroTeam>
-      <div ref={chests}>
+      <div ref={chests} className="hero-chests-place">
         <HeroChests
           state={state}
           lang={lang}
@@ -90,6 +97,10 @@ export function HeroesView(props: Props) {
   const [opening, setOpening] = useState<readonly Reveal[] | null>(null);
   const [taken, setTaken] = useState<ChestLoot | null>(null);
   const [takes, setTakes] = useState(0);
+  const [toChests, setToChests] = useState(false);
+  const chestsShown = useCallback(() => {
+    setToChests(false);
+  }, []);
   const openHero = (hero: HeroId): void => {
     noteGesture("heroSheet");
     setSheet(hero);
@@ -116,6 +127,8 @@ export function HeroesView(props: Props) {
           onClaim={claim}
           taken={taken}
           takes={takes}
+          toChests={toChests}
+          onChestsShown={chestsShown}
         />
       )}
       {props.view === "collection" && (
@@ -142,6 +155,7 @@ export function HeroesView(props: Props) {
           }}
           onChests={() => {
             setSheet(null);
+            setToChests(true);
             props.onView("chests");
           }}
         />
