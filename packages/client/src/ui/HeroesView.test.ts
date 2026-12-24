@@ -43,6 +43,22 @@ describe("les pages des héros : l'équipe d'abord, la collection derrière ses 
     expect(count(html, 'class="button"')).toBeLessThanOrEqual(1);
   });
 
+  it("les coffres : un seul garanti à l'écran et dans les noms lus, le Légendaire", () => {
+    const { arrivalChests, legendaryGuaranteed } = HEROES;
+    const { heroes, ...rest } = player(8);
+    for (const ordinary of [0, 24, 25, 49, 74]) {
+      const opened = arrivalChests + ordinary;
+      const html = page({ ...rest, heroes: { ...heroes, chests: 3, opened } }, "chests");
+      const left = legendaryGuaranteed.every - (ordinary % legendaryGuaranteed.every);
+      const [name] = /aria-label="[^"]*garanti[^"]*"/.exec(html) ?? [];
+      expect(count(html, 'data-testid="hero-guaranteed"')).toBe(1);
+      expect(count(html.toLowerCase(), "garanti")).toBe(1);
+      expect(name).toContain(translate("fr", "heroRarity.legendary"));
+      expect(name).toContain(left === 1 ? "au prochain coffre" : `dans ${String(left)} coffres`);
+      expect(count(html, 'class="hero-ticks"')).toBe(1);
+    }
+  });
+
   it("la collection : un bouton pour revenir, son « ? », chaque héros nommé", () => {
     const html = page(player(0), "collection");
     expect(count(html, 'data-testid="legend-open"')).toBe(1);
