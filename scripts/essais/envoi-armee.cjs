@@ -364,7 +364,7 @@ const SCENES = [
     name: "rival-incertain",
     seen: all(inSheet(".forecast.is-maybe"), shown("forecast-bubble")),
     kind: "rival",
-    troops: { hunter: 450 },
+    troops: { hunter: 600 },
     change: LATER,
   },
   {
@@ -558,7 +558,7 @@ const SCENES = [
   },
   {
     name: "defaite-exacte",
-    troops: { hunter: 5000 },
+    troops: { hunter: 6800 },
     change: `${onDay(27)} ${receptors(9)} ${ALLIED}`,
     shots: ["320x568", ...PHOTOS],
     open: openGuarded,
