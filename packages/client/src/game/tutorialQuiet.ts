@@ -10,9 +10,9 @@ export function quietMove(
 ): Move {
   const now = look.state.now;
   const claim = owedNow(session.memory, look.state).ready.find(isCardless);
-  if (claim === undefined || session.running !== null || session.know !== null)
-    return still(session);
-  if (!look.free) {
+  if (claim === undefined) return still(session);
+  const busy = !look.free || session.running !== null || session.know !== null;
+  if (busy || session.quietAt === undefined) {
     return still(session.quietAt === now ? session : { ...session, quietAt: now });
   }
   if (!breathed(session.quietAt, now)) return still(session);

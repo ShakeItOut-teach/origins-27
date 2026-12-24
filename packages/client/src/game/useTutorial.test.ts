@@ -183,11 +183,16 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
       state = { ...state, now };
       return { ...input, here, state, store: { ...input.store, send, onEvents } };
     };
-    const live = mountLive(useTutorial, at(1000));
+    let drawn = 0;
+    const live = mountLive((props: TutorialInput) => {
+      drawn += 1;
+      return useTutorial(props);
+    }, at(1000));
     const now = () => live.tree() as TutorialView;
     return {
       claimed,
       now,
+      drawn: () => drawn,
       happen: (events: readonly GameEvent[]) => {
         heard(events);
       },
@@ -243,6 +248,15 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
       unmount();
     },
   );
+
+  it("une récompense qui attend sous une fenêtre ne refait pas de rendu", () => {
+    const { view, drawn, unmount } = owing("Report", { open: true });
+    view(9000);
+    const before = drawn();
+    view(9250);
+    expect(drawn()).toBe(before + 1);
+    unmount();
+  });
 });
 
 describe("la couche des tutos", () => {

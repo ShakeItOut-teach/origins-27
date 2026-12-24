@@ -60,6 +60,7 @@ export function skipAll(session: TutorialSession, now: number): Move {
       },
       running: null,
       since: now,
+      quietAt: now,
       know: null,
     },
     gestures: ["tutoSkipAll"],

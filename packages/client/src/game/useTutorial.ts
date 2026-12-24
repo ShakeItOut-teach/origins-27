@@ -226,7 +226,9 @@ export function useTutorial(input: TutorialInput): TutorialView {
     );
     const scene = sceneOf(latest.current);
     const free = scene.free && latest.current.store.isReady();
-    apply(quietMove(current.current, { free, state: latest.current.state }));
+    const quiet = quietMove(current.current, { free, state: latest.current.state });
+    if (quiet.claim === undefined) current.current = quiet.session;
+    else apply(quiet);
     apply(advance(current.current, scene));
   });
 

@@ -5,9 +5,9 @@ import { describe, expect, it } from "vitest";
 import { TUTORIAL_BREATH_MS, startTutorial, tutorialOf } from "./tutorial";
 import type { Running, TutorialMemory } from "./tutorial";
 import { quietMove } from "./tutorialQuiet";
-import { advance, openSession } from "./tutorialRun";
+import { advance, closeKnow, openSession, skip } from "./tutorialRun";
 import type { Scene, TutorialSession } from "./tutorialRun";
-import { seasonMove } from "./tutorialSeason";
+import { seasonMove, skipAll } from "./tutorialSeason";
 
 const T0 = 1_800_000_000_000;
 const NEXT = 6;
@@ -101,9 +101,30 @@ describe("sa récompense", () => {
     const owing = finished("Report");
     const later = free(end + 60_000);
     const busy = { ...owing, running: startTutorial("Night", end) };
-    expect(quietMove(busy, later).session).toBe(busy);
+    expect(quietMove(busy, later).claim).toBeUndefined();
     const reading = { ...owing, know: { id: "Night" as const, shownAt: end } };
-    expect(quietMove(reading, later).session).toBe(reading);
+    expect(quietMove(reading, later).claim).toBeUndefined();
+  });
+
+  it("une carte fermée, « J'ai déjà joué » ou le jeu rouvert : elle attend aussi un souffle", () => {
+    const now = end + 60_000;
+    const read = { ...finished("Report"), know: { id: "Night" as const, shownAt: end } };
+    const played = { ...finished("Report"), running: startTutorial("Night", end) };
+    const known = { ...allBut("Spy", "Night"), known: new Set<TutorialId>(["Spy"]) };
+    const seen = { ...openSession(known, T0), quietAt: T0, running: startTutorial("Night", end) };
+    const after: Readonly<Record<string, TutorialSession>> = {
+      "carte fermée": closeKnow(quietMove(read, free(now)).session, now).session,
+      "tuto passé": skip(quietMove(played, free(now)).session, scene(now)).session,
+      "« J'ai déjà joué »": skipAll(seen, now).session,
+      "jeu rouvert": openSession(read.memory, now),
+    };
+    for (const [how, session] of Object.entries(after)) {
+      const first = quietMove(session, free(now));
+      expect(first.claim, how).toBeUndefined();
+      const wait = now + TUTORIAL_BREATH_MS;
+      expect(quietMove(first.session, free(wait - 1)).claim, how).toBeUndefined();
+      expect(quietMove(first.session, free(wait)).claim, how).toBeDefined();
+    }
   });
 
   it("une horloge qui recule ne la bloque pas", () => {
@@ -116,8 +137,8 @@ describe("sa récompense", () => {
     const card = seasonMove(session, free(end)).session;
     expect(card.know?.id).toBe("Night");
     expect(card.memory.owed).toEqual(new Set(["Report"]));
-    const read = { ...card, know: null };
+    const read = quietMove({ ...card, know: null }, free(end)).session;
     expect(seasonMove(read, free(end)).session.know).toBeNull();
-    expect(quietMove(read, free(end)).claim).toBe("Report");
+    expect(quietMove(read, free(end + TUTORIAL_BREATH_MS)).claim).toBe("Report");
   });
 });
