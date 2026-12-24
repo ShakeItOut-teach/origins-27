@@ -112,7 +112,7 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
 12. **Les événements de zone restent hors de la carte** (même réponse, « le 6 ok ») : rubrique
     Événements et alertes.
 
-13. **Des icônes à la place des mots** (l'ADR 0174 réécrit « Juste assez » en mots sur son bouton) (règle du propriétaire du 20/12/2026 : « Pour les rapports
+13. **Des icônes à la place des mots** (changé en partie par l'ADR 0174 : dans une fiche d'envoi, « Juste assez » et « Espionner » s'écrivent sur leur bouton, « Aucune cellule » et « Garde inconnue » à côté de leur icône, et la bulle ne se montre que si elle change l'issue) (règle du propriétaire du 20/12/2026 : « Pour les rapports
     et en règle générale, on doit mettre des icônes à la place des mots. Un petit point
     d'interrogation pour que les gens comprennent ce que sont tous ces icônes (au cas où) et les
     chiffres et basta. Ça laisse de la place et c'est plus simple. Notre design est bien plus
@@ -132,7 +132,7 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
       « 12 E 40 N », une erreur est une alerte et ce qu'il faut écrire), les calques en icônes ;
       votre cellule n'a plus d'étiquette « Vous ».
       Un petit « ? » rond, en haut à gauche, remplace la légende repliée : il dit qui est qui, nomme
-      chaque icône (`game/cutIcons.ts`, le seul endroit où ces noms s'écrivent) et porte les
+      chaque icône (`game/cutIcons.ts`) et porte les
       calques ; un calque éteint s'y lit en chiffres (« 3/4 »). Il ne nomme que ce qui existe déjà à
       l'écran à ce palier (F-03, `namesAt`) : ni l'espionnage, ni les gisements, ni « Aller à »
       dans la goutte. Les icônes ajoutées sont au trait, dans `ui/LineIcon.tsx`, une par rôle (G-04,
@@ -169,7 +169,8 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
     camp), et les mêmes `attack`, `spy`, `ally`, `harvest`. Le « ? » de la carte se referme à
     Échap et rend le focus au « ? », comme celui des rapports (`game/useLegend.ts`).
 15. **Mesurer** (C-17) : le menu de la carte ouvert et chacune de ses entrées, le tableau trié ou
-    une cible ouverte depuis lui, les trois boutons de la prévision, une case choisie sur l'eau
+    une cible ouverte depuis lui, les trois boutons de la prévision (depuis l'ADR 0174, « Juste
+    assez » se compte à l'envoi, par `partyJust` ; `forecastJust` n'est plus envoyé), une case choisie sur l'eau
     (`cutMenu`, `cutMenuTable`, `cutMenuCut`, `cutMenuMove`, `cutTableSort`,
     `cutTableTarget`, `forecastJust`, `forecastAdd`, `forecastSpy`, `cutPickCell`), à côté
     de « Aller à » (`goTo`) et des calques (`mapFilter`).

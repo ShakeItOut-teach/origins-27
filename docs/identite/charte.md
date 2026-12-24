@@ -213,8 +213,9 @@ nombre se tape. Glisser vers le haut ou le bas fait défiler la page.
 proie, un rival ou un renfort. En tête, l'image, le nom et une ligne de chiffres ; puis « Tout »,
 « 1/3 » et « Juste assez », celui du groupe montré au filet et au texte à l'accent sur le fond levé ;
 puis une ligne par cellule fille, éteinte à zéro, qui défile. En bas, fixe : le verdict, la jauge et
-le bouton principal, qui dit combien partent. Sur la jauge, la garde exacte est un repère blanc, la
-garde estimée une plage hachurée entre deux repères.
+le bouton principal, qui dit combien partent. Sur la jauge, un seul chiffre est un repère blanc (la
+garde exacte, ou la défense qu'a lue l'espion chez un autre joueur, qui laisse le verdict incertain) ;
+une garde estimée est une plage hachurée entre deux repères.
 
 Sur la coupe de l'océan (ADR 0143), un groupe en route montre au plus trois silhouettes, tête
 toujours à droite, sans cerne, sans rond dessous ni ombre : seules les sorties du joueur y sont
@@ -637,7 +638,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   dans ses fiches (ADR 0143, propriétaire, 21/12/2026, « 8. Ok », ADR 0152), une gravure prend
   64 px dans l'anneau d'une cible vue de près, 96 px en décor de zone, 52 px dans une ligne du
   tableau et 132 px en tête de fiche ; les boutons de zoom gardent l'icône au trait de 24 px d'un
-  bouton icône. —
+  bouton icône. Dans une fiche d'envoi, 88 px en tête et 36 px pour le héros qui mène (dessins
+  acceptés par le propriétaire le 23/12/2026, « Oui les dessins me conviennent, lance le chantier »,
+  ADR 0174) ; 40 px en tête d'une fiche étroite. —
   _Machine, à construire._
 - **G-06 — Toujours un niveau visible.** Ce qui a un niveau le porte sur son icône : une étiquette
   en pilule, le chiffre en Plex Mono (« 10 », « Niv. 2 »). Le rang d'une cellule fille est une
@@ -733,10 +736,12 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   _Gardien._
 - **G-14 — Toujours un verbe sur un bouton de texte**, qui dit ce qui va se passer (« Naître »,
   « Ouvrir le coffre »). Jamais « OK », « Valider », « Cliquez ici ».
-  Seule exception : le bouton de la fiche de l'objectif, à l'arrivée (`arrival.descend`), qui dit
+  Deux exceptions : le bouton de la fiche de l'objectif, à l'arrivée (`arrival.descend`), qui dit
   « C'est parti » (« Let's go » en anglais) sans dire qu'il lance la descente (propriétaire,
-  23/12/2026 : « Le bouton pour aller dans le jeu serait "c'est parti" », ADR 0159). —
-  _Gardien ; Machine pour le texte de cette exception (`packages/client/src/ui/Arrival.test.ts`)._
+  23/12/2026 : « Le bouton pour aller dans le jeu serait "c'est parti" », ADR 0159) ; et « Tout »,
+  « 1/3 » et « Juste assez », qui choisissent un groupe sans l'envoyer (propriétaire, 23/12/2026, sur
+  les dessins qui les portent : « Oui les dessins me conviennent, lance le chantier », ADR 0174). —
+  _Gardien ; Machine pour le texte de la première exception (`packages/client/src/ui/Arrival.test.ts`)._
 
 ### Fonctionnement et clics
 
@@ -851,7 +856,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   `scripts/make-presentation.cjs`. Ensuite, l'icône du jeu (ADR 0157) : les trois teintes de la
   cellule et le dégradé de l'eau dans `scripts/make-icons.cjs` ; dans
   `packages/client/public/icons/icon.svg`, ces couleurs et celles des jetons que le script y
-  recopie ; rien d'autre. — _Machine (couleur écrite dans une feuille de style : `pnpm regles`, règle F-08 ; la balise et le manifeste égalent leurs jetons : `theme/browserBar.test.ts` ; la page de présentation est celle de son script : `theme/presentation.test.ts` ; l'icône lit ses jetons et les teintes de la cellule du jeu : `theme/icons.test.ts`) ; à construire pour le code TypeScript, les `color-mix()`, les dégradés et les anciens noms de jetons._
+  recopie ; rien d'autre. — _Machine (couleur écrite dans une feuille de style : `pnpm regles`, règle F-08 ; la balise et le manifeste égalent leurs jetons : `theme/browserBar.test.ts` ; la page de présentation est celle de son script : `theme/presentation.test.ts` ; l'icône lit ses jetons et les teintes de la cellule du jeu : `theme/icons.test.ts` ; aucun dégradé dans une feuille de style : `theme/charte.test.ts`) ; à construire pour le code TypeScript, les `color-mix()` et les anciens noms de jetons._
 
 ### Écriture
 
@@ -938,7 +943,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   (`--font-size-tag`, choix 18A, ADR 0107), jamais un texte.
   — _Machine (`theme/typography.test.ts` : rien sous 12 px, hors de l'étiquette du rang, seule à employer `--font-size-tag`) ; à construire : seulement les tailles de l'échelle._
 - **G-41 — Toujours une graisse permise** : 400 pour le texte, 600 pour les titres et les
-  intitulés, 700 pour un bouton et un mot appuyé ; Plex Mono 500. — _Machine (`theme/typography.test.ts` : le texte en 400, les titres en 600) ; à construire : le reste._
+  intitulés, 700 pour un bouton et un mot appuyé ; Plex Mono 500. Dans une fiche d'envoi, 600 pour
+  les choix « Tout », « 1/3 » et « Juste assez » (dessins acceptés le 23/12/2026, « Oui les dessins me
+  conviennent, lance le chantier », ADR 0174). — _Machine (`theme/typography.test.ts` : le texte en 400, les titres en 600) ; à construire : le reste._
 - **G-42 — Toujours un interligne permis** : 1,35 pour le texte, 1,1 pour les titres, 1 pour une
   ligne seule (chiffre, étiquette). — _Machine, à construire._
 - **G-43 — L'interlettrage n'est que pour les capitales** : 0,08 à 0,12 em pour une étiquette ;
@@ -950,7 +957,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   `--space-6`). — _Machine, à construire._
 - **G-45 — Toujours un coin des jetons** : 12 px pour un panneau ou une étiquette (`--radius`), la
   pilule pour un bouton ou une pastille (`--radius-pill`), 26 px en haut d'une fiche
-  (`--radius-sheet`), le rond (50 %) pour un bouton icône ou un médaillon. — _Machine, à construire._
+  (`--radius-sheet`), le rond (50 %) pour un bouton icône ou un médaillon ; 2 px pour le
+  repère et la plage de la jauge d'un envoi (mêmes dessins acceptés, ADR 0174). — _Machine, à construire._
 - **G-46 — Toujours un seul filet** : 1 px, couleur du bord (`--line`), qui sépare deux lignes ou
   borde un panneau ; le pointillé de ce qui est éteint ou verrouillé ; le filet corail de la bande
   de l'attaque (§ 6, ADR 0102). Jamais de double filet, de filet double horizontal, de couronne
