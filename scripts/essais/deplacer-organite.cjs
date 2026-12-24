@@ -42,7 +42,7 @@ const centre = (selector) => `(() => {
 
 const LOOK = `(() => {
   const plate = document.querySelector(".slide-organelles").getBoundingClientRect();
-  const unit = Math.min(plate.width, plate.height) / 6;
+  const unit = Math.min(Math.min(plate.width, plate.height) / 6, 96);
   const organelles = Object.fromEntries(
     [...document.querySelectorAll(".slide-organelle")].map((one) => [
       one.dataset.testid.replace("slot-", ""),
@@ -52,7 +52,7 @@ const LOOK = `(() => {
       },
     ]),
   );
-  const marks = [...document.querySelectorAll(".slide-mark")].map((one) => {
+  const marks = [...document.querySelectorAll(".slide-timer")].map((one) => {
     const box = one.getBoundingClientRect();
     return {
       of: one.closest(".slide-organelle")?.dataset.testid.replace("slot-", "") ?? "nucleus",
@@ -185,6 +185,7 @@ async function oneSize(browser, size) {
         x: from.x + ((goal.x - from.x) * step) / 12,
         y: from.y + ((goal.y - from.y) * step) / 12,
       });
+    await sleep(120);
     const during = await look();
     return { before, during };
   };
@@ -232,8 +233,7 @@ async function oneSize(browser, size) {
   check(scrolls <= 0, `la page défile de ${String(scrolls)} px`);
   let now = await look();
   sound(now, "au départ");
-  const tight = now.unit < 31;
-  for (const one of covered(now)) (tight ? notes : problems).push(`au départ, ${one}`);
+  for (const one of covered(now)) problems.push(`au départ, ${one}`);
   await shoot("1-depart");
 
   const near = (id, at) => far(now.organelles[id], at) < 0.03;
@@ -309,26 +309,30 @@ async function oneSize(browser, size) {
 
   now = await reopen(FREE);
   sound(now, "rangée librement");
-  for (const one of covered(now)) (tight ? notes : problems).push(`rangée librement, ${one}`);
+  for (const one of covered(now)) problems.push(`rangée librement, ${one}`);
   await shoot("3-rangee-librement");
 
   for (const [cols, rows] of [
     [3, 4],
     [4, 3],
   ]) {
-    await page.evaluate(
-      `document.querySelector(".slide-field").style.aspectRatio = "${String(cols)} / ${String(rows)}"`,
-    );
+    await page.evaluate(`(() => {
+      const field = document.querySelector(".slide-field");
+      field.style.cssText = "";
+      const side = Math.min(field.clientWidth / ${String(cols)}, field.clientHeight / ${String(rows)});
+      field.style.cssText = "flex: none; width: " + side * ${String(cols)} + "px; height: " + side * ${String(rows)} + "px";
+    })()`);
     await sleep(500);
     const shaped = await look();
-    check(Math.abs(shaped.cols / shaped.rows - cols / rows) < 0.02, `la plaque reste carrée`);
+    check(
+      Math.abs(shaped.cols / shaped.rows - cols / rows) < 0.02,
+      "la plaque ne prend pas la forme donnée",
+    );
     sound(shaped, `plaque de ${String(cols)} / ${String(rows)}`);
     for (const one of covered(shaped))
-      (shaped.unit < 31 ? notes : problems).push(
-        `plaque de ${String(cols)} / ${String(rows)}, ${one}`,
-      );
+      problems.push(`plaque de ${String(cols)} / ${String(rows)}, ${one}`);
   }
-  await page.evaluate('document.querySelector(".slide-field").style.aspectRatio = ""');
+  await page.evaluate('document.querySelector(".slide-field").style.cssText = ""');
   await sleep(400);
 
   const free = { x: 0.5 + 0.35 * (now.cols - 1), y: 0.5 };

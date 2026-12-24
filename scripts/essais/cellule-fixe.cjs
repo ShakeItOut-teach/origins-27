@@ -23,9 +23,11 @@ const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] ?? null;
 
 const SIZES = [
+  [320, 568],
   [375, 667],
   [375, 812],
   [390, 844],
+  [412, 900],
   [768, 1024],
   [1280, 800],
   [1440, 900],
@@ -35,7 +37,22 @@ const TIERS = [0, 9, 12];
 // `riche` : assez de ressources pour que le prochain pas se montre ; `legende` : le « ? » ouvert ;
 // `tableau` : la vue en tableau ; `menu` : le menu du noyau ouvert ; `couleurs` : la fiche des
 // couleurs ouverte depuis ce menu.
-const VARIANTS = ["repos", "riche", "legende", "tableau", "menu", "couleurs"];
+const VARIANTS = ["repos", "riche", "legende", "tableau", "menu", "couleurs", "file", "fiche"];
+const SHORT = 660;
+const ORDERS = ["vacuole", "mitochondrion", "cilia", "wall"];
+const QUEUED = `
+  state.construction = {
+    organelle: "nucleus", toLevel: 5, endsAt: Date.now() + 3_600_000, helped: false,
+  };
+  state.buildQueue = ${JSON.stringify(ORDERS)}.map((organelle) => ({
+    organelle, toLevel: 3, paid: { sugar: 0, bricks: 0, proteins: 0 },
+  }));`;
+const CHANGES = {
+  riche: "state.resources = { ...state.resources, sugar: 1e13, bricks: 1e13, proteins: 1e13 };",
+  file: QUEUED,
+  fiche: QUEUED,
+};
+const resting = new Map();
 
 /** La boîte de la lame à l'écran, ou null si elle n'y est pas. */
 const slideBox = `(() => {
@@ -62,7 +79,7 @@ const measure = `(() => {
   const main = document.querySelector("main.page");
   const box = (selector) => {
     const found = document.querySelector(selector);
-    if (!found) return null;
+    if (!found || found.getClientRects().length === 0) return null;
     const { top, bottom, left, right } = found.getBoundingClientRect();
     return { top, bottom, left, right };
   };
@@ -103,12 +120,12 @@ const measure = `(() => {
  * Ce qui doit être à l'écran, selon le cas : la lame et sa légende hors du tableau, le tableau
  * dans sa vue, le « ? » dès le palier 1 (il vient avec les emplacements, table de déblocage).
  */
-function expected(tier, variant) {
+function expected(height, tier, variant) {
   const table = variant === "tableau";
   return {
     slideShown: !table,
     tableShown: table,
-    captionShown: !table,
+    captionShown: !table && height >= SHORT,
     legendShown: tier >= 1,
   };
 }
@@ -119,10 +136,7 @@ async function oneCase(browser, [width, height], tier, variant) {
     await openTrial(page, {
       base: BASE,
       tier,
-      change:
-        variant === "riche"
-          ? "state.resources = { ...state.resources, sugar: 1e13, bricks: 1e13, proteins: 1e13 };"
-          : "",
+      change: CHANGES[variant] ?? "",
       local: { "o27.cellule-vue.v1": variant === "tableau" ? "table" : "world" },
     });
     const note = await page.evaluate(ensureNote);
@@ -146,7 +160,18 @@ async function oneCase(browser, [width, height], tier, variant) {
         `document.querySelector('[data-testid="slide-tools"]') !== null`,
       );
     }
+    const queued = variant === "file" || variant === "fiche";
+    if (variant === "fiche") {
+      await page.tap('[data-testid="queue-open"]');
+      await sleep(600);
+    }
+    const lines = await page.evaluate(
+      `document.querySelectorAll('[data-testid="${variant === "fiche" ? "build-queue-line" : "queue-round"}"]').length`,
+    );
     const after = await page.evaluate(slideBox);
+    const place = `${String(width)}x${String(height)}-${String(tier)}`;
+    if (variant === "repos") resting.set(place, after);
+    const rest = queued ? resting.get(place) : before;
     const seen = await page.evaluate(measure);
     const name = `${String(width)}x${String(height)}-palier${String(tier)}-${variant}`;
     if (OUT !== null) fs.writeFileSync(path.join(OUT, `${name}.jpg`), await page.shot(88));
@@ -160,13 +185,14 @@ async function oneCase(browser, [width, height], tier, variant) {
     if (seen.overTabs) failures.push("une note cache la barre des onglets");
     if (!legendTapped) failures.push("le « ? » de la légende est absent : rien à ouvrir");
     if (!sheetOpen) failures.push("la fiche des couleurs ne s'est pas ouverte");
+    if (queued && lines !== ORDERS.length) failures.push(`${String(lines)} chantiers montrés`);
     const moved =
-      before !== null &&
+      rest !== null &&
       after !== null &&
-      ["top", "left", "width", "height"].some((side) => Math.abs(before[side] - after[side]) > 0.5);
+      ["top", "left", "width", "height"].some((side) => Math.abs(rest[side] - after[side]) > 0.5);
     if (moved)
-      failures.push(`la lame a bougé (${JSON.stringify(before)} → ${JSON.stringify(after)})`);
-    for (const [part, needed] of Object.entries(expected(tier, variant))) {
+      failures.push(`la lame a bougé (${JSON.stringify(rest)} → ${JSON.stringify(after)})`);
+    for (const [part, needed] of Object.entries(expected(height, tier, variant))) {
       if (seen[part] === false) failures.push(`${part} : coupé par le bas de l'écran`);
       if (needed && seen[part] === null) failures.push(`${part} : absent de la page`);
     }
