@@ -24,3 +24,23 @@ export function nearestCell(
   }
   return null;
 }
+
+export interface Room {
+  readonly clearance: number;
+  readonly reach: number;
+  readonly isInside: (cell: Point) => boolean;
+}
+
+export function filledCells(cells: readonly Point[], count: number, room: Room): readonly Point[] {
+  const { clearance, reach, isInside } = room;
+  const filled = [...cells];
+  const isFree = (cell: Point): boolean =>
+    isInside(cell) &&
+    filled.every(({ x, y }) => (x - cell.x) ** 2 + (y - cell.y) ** 2 >= clearance * clearance);
+  while (filled.length < count) {
+    const crowded = cells[filled.length % cells.length];
+    if (crowded === undefined) break;
+    filled.push(nearestCell(crowded, reach, isFree) ?? crowded);
+  }
+  return filled;
+}

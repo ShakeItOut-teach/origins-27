@@ -8,7 +8,7 @@ import { BALANCE } from "@o27/data";
 import type { PlaceKind, ResourceId } from "@o27/data";
 import { crowdStamp, humansBySlot } from "./crowd";
 import { perSlot } from "./memo";
-import { nearestCell } from "./nearest";
+import { filledCells } from "./nearest";
 import { createRng } from "./rng";
 import { MICRO } from "./types";
 import type { HumanCard, PlayerState } from "./types";
@@ -158,20 +158,15 @@ const HOMES_KEPT = 64;
 function homeCells(worldSeed: number, zone: number): readonly Point[] {
   const cells = ringCells(worldSeed, zone);
   const { organisms } = BALANCE.world;
-  if (cells.length === 0 || cells.length >= organisms) return cells;
+  if (cells.length >= organisms) return cells;
   const key = `${String(worldSeed)}/${String(zone)}`;
   const known = homesCache.get(key);
   if (known !== undefined) return known;
-  const { clearance, searchCells } = OCEAN.move;
-  const homes = [...cells];
-  const isFree = ({ x, y }: Point): boolean =>
-    zoneAt(x, y) === zone &&
-    homes.every((home) => (home.x - x) ** 2 + (home.y - y) ** 2 >= clearance * clearance);
-  while (homes.length < organisms) {
-    const crowded = cells[homes.length % cells.length];
-    if (crowded === undefined) break;
-    homes.push(nearestCell(crowded, searchCells, isFree) ?? crowded);
-  }
+  const homes = filledCells(cells, organisms, {
+    clearance: OCEAN.move.clearance,
+    reach: OCEAN.move.searchCells,
+    isInside: ({ x, y }) => zoneAt(x, y) === zone,
+  });
   if (homesCache.size >= HOMES_KEPT) homesCache.clear();
   homesCache.set(key, homes);
   return homes;
