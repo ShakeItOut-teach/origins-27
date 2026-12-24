@@ -1,0 +1,75 @@
+# ADR 0188 — Ce que donne un niveau se lit derrière le « ? » de la fiche
+
+Date : 2026-12-24 · État : acceptée (réponse du propriétaire du 24/12/2026) ; ce qui est marqué
+« Choix de Claude » est une proposition de notre part, pas de lui.
+Complète l'ADR 0176 (les descriptions courtes) et la règle G-60 (le « ? » d'un écran).
+
+## Contexte
+
+Les descriptions des organites ont été raccourcies à sa demande (ADR 0176, point 6). Plus aucun
+texte ne disait que le Centrosome accélère les naissances, ni que les Jonctions ajoutent des dons
+par jour. Le « ? » d'une fiche ne nommait que ses icônes : le niveau, le prix, la durée.
+
+Question posée au propriétaire le 24/12/2026, mot pour mot : « La fiche d'un bâtiment montre le gain
+du prochain niveau, à côté du prix ? Je vous montrerais un dessin d'abord. Je conseille oui. »
+Sa réponse, mot pour mot :
+
+> « 7.Gardons le "?" Pour avoir ce genre d'informations »
+
+Lecture de Claude : rien ne s'ajoute sur la fiche ; ces informations se lisent derrière son « ? ».
+
+## Décision
+
+1. **Le « ? » d'une fiche commence par ce que donne l'organite** : une ligne par effet, son icône,
+   ses mots, sa valeur d'aujourd'hui, une flèche, celle du niveau suivant. Une dernière ligne nomme
+   la flèche : « Au niveau suivant ». Au plus haut niveau, la valeur seule. La fiche fermée ne
+   change pas : ni son prix, ni sa phrase, ni sa mise en page.
+2. **Les valeurs viennent du moteur** : `organelleGains` (`packages/core/src/organelle-gains.ts`)
+   lit les règles du jeu une fois sur l'état du joueur, une fois sur le même état un niveau plus haut.
+   Aucun chiffre n'est écrit dans l'interface.
+3. **Rien avant son heure** (F-03) : les trajets attendent la carte, l'attaque du Symbiosome les
+   cellules filles, le niveau des évolutions les évolutions, chaque réserve son compteur. Tant que
+   les niveaux n'existent pas, un organite bâti ne dit rien d'un « niveau suivant ».
+4. **Le Centrosome bâti garde son aide à lui**, qui commence par la même ligne.
+
+   | Organite                      | Ce que dit son « ? »                                        |
+   | ----------------------------- | ----------------------------------------------------------- |
+   | Noyau                         | Niveau maximum des autres organites ; bonus sur tout        |
+   | Mitochondrie, Réticulum lisse | Production par minute                                       |
+   | Vacuole                       | Réserve de chaque ressource                                 |
+   | Cils                          | Durée des trajets dans l'océan                              |
+   | Centrosome                    | Vitesse des naissances                                      |
+   | Paroi                         | Votre défense                                               |
+   | Récepteurs                    | Niveau des rapports d'espionnage ; nombre maximum de sondes |
+   | Plasmide                      | Prix des gènes ; niveau maximum des évolutions              |
+   | Réticulum rugueux             | Vitesse des recherches                                      |
+   | Symbiosome                    | Attaque, si un héros la mène                                |
+   | Jonctions                     | Dons par jour ; temps gagné par l'aide d'un allié           |
+
+## Choix de Claude
+
+- **La valeur entière du joueur, pas la part de l'organite** : la production, la réserve, la défense
+  et les trajets comptent aussi ses gènes, ses évolutions et son Noyau. Ce sont les chiffres qu'il lit
+  ailleurs dans le jeu, et l'écart entre les deux est ce que le niveau lui apporte vraiment.
+- **Un effet au plancher ou au plafond montre sa valeur seule** : à −75 % de trajets, un niveau de
+  Cils n'annonce rien ; un héros déjà au plafond de l'armée non plus.
+- **À bâtir**, seulement ce que le premier niveau change. Le Centrosome et les Jonctions n'accélèrent
+  rien au niveau 1 : leur « ? » n'ajoute alors aucune ligne.
+- **Aucune icône nouvelle** : chacune existait avec le même sens. Le Noyau n'en a pas qui dise « le
+  plus haut niveau » ni « tout » : ses deux lignes n'ont que des mots.
+
+## Conséquences
+
+- Pas de nouveau geste : `legendSheet` et `foldHelpCentrosome` comptent déjà l'ouverture du « ? »
+  (C-17).
+- Fermé, le « ? » ne calcule rien (F-16) ; ouvert, il suit le niveau qui finit.
+- Ce que montre chaque niveau d'un rapport d'espionnage, et les organites que chaque niveau des
+  cellules filles demande, ne sont pas dits ici.
+
+## Ce qu'on vérifie
+
+- `packages/core/src/organelle-gains.test.ts` : la valeur annoncée est celle que l'on a une fois
+  monté, pour chaque organite ; rien d'annoncé au plus haut niveau ni au plancher.
+- `packages/client/src/game/gainLines.test.ts` : les lignes, en français et en anglais, et chaque
+  effet caché avant son palier.
+- `packages/client/src/ui/SheetGains.test.ts` : la place dans le « ? », rien quand il est fermé.
