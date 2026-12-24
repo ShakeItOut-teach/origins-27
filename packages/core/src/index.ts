@@ -333,7 +333,6 @@ export {
   duelsAt,
   escortTrip,
   humanTarget,
-  intelOf,
   lootable,
   releaseEscort,
   resolveDuel,
@@ -348,6 +347,7 @@ export type {
   PendingAttack,
   VersusContext,
 } from "./versus";
+export { intelOf } from "./versus-spy";
 export * from "./sortie-api";
 export { parseBattle } from "./save-battle";
 export {

@@ -19,8 +19,7 @@
     "C-03/fichier": {
       "packages/client/src/App.tsx": 286,
       "packages/client/src/cell/draw.ts": 190,
-      "packages/core/src/player.ts": 115,
-      "packages/core/src/versus.ts": 46
+      "packages/core/src/player.ts": 115
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › simulateHuman": 233,
@@ -1088,7 +1087,7 @@
       "packages/core/src/undo.ts": 15,
       "packages/core/src/unlock.ts": 14,
       "packages/core/src/versus.test.ts": 38,
-      "packages/core/src/versus.ts": 70,
+      "packages/core/src/versus.ts": 62,
       "packages/core/src/vitrine.ts": 17,
       "packages/core/src/world.ts": 44,
       "packages/data/src/arrival.ts": 14,
