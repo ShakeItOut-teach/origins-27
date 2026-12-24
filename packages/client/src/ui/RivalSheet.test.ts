@@ -106,6 +106,9 @@ describe("espionner depuis la fiche d'un rival", () => {
     const html = sheet(state, rival);
     expect(tag(html, "rival-spy")).toContain("disabled");
     expect(html).toContain(noProbeText(state, "fr"));
+    const trip = translate("fr", "cut.sort.trip");
+    expect(sheet({ ...state, sorties: [] }, rival)).toContain(`aria-label="${trip}`);
+    expect(html).not.toContain(`aria-label="${trip}`);
   });
 
   it("rien à espionner de plus : la fiche ne le conseille pas", () => {
