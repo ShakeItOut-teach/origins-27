@@ -1,5 +1,5 @@
 import type { TroopId } from "@o27/data";
-import { engrave, hatchPath } from "./engrave";
+import { engrave, GRAVING, hatchPath } from "./engrave";
 import type { Engraved, EngravedBody, Layer, Wash } from "./engrave";
 import { troopLook } from "./glyphsTroops";
 import type { GlyphPart, Loco, Motion } from "./glyphsTroops";
@@ -28,9 +28,6 @@ const BOX = GRID + 2 * MARGIN;
 export const STAMP_PX = (CELL_PX * BOX) / GRID;
 const MIDDLE = GRID / 2;
 const WASH_PART = 0.55;
-const HATCH = { alpha: 0.9, width: 0.75 } as const;
-const STIPPLE = 0.95;
-const OUTLINE = 2.3;
 const DEFAULT_SHADE = { from: 52, cross: 66 } as const;
 
 const BEAT: Readonly<Record<Loco, keyof Beats>> = {
@@ -60,12 +57,12 @@ function paintBody(ctx: Brush, layer: EngravedBody, ink: StampInk): void {
     if (layer.stippleD !== "") {
       ctx.save();
       ctx.clip(path, rule);
-      ctx.lineWidth = STIPPLE;
+      ctx.lineWidth = GRAVING.stipple;
       ctx.stroke(new Path2D(layer.stippleD));
       ctx.restore();
     }
   }
-  ctx.lineWidth = layer.line ?? OUTLINE;
+  ctx.lineWidth = layer.line ?? GRAVING.outline;
   ctx.stroke(path);
 }
 
@@ -235,8 +232,8 @@ export function bakeStamp(id: TroopId, px: number, ink: StampInk, beats: Beats):
   const { core, from, cross } = shadeOf(layers);
   const shade = onGrid(spareBoard(px, px));
   shade.strokeStyle = ink.line;
-  shade.globalAlpha = HATCH.alpha;
-  shade.lineWidth = HATCH.width;
+  shade.globalAlpha = GRAVING.hatchAlpha;
+  shade.lineWidth = GRAVING.hatch;
   shade.stroke(new Path2D(hatchPath(from, cross)));
   const unit = CELL_PX / GRID;
   return {

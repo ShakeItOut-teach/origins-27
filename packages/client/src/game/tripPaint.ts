@@ -1,4 +1,5 @@
 import type { TroopId } from "@o27/data";
+import { WASH_TOKEN } from "./engrave";
 import { FULL } from "./numbers";
 import { readyBoard, sharpness, spareBoard } from "./readyBoard";
 import { tokenMs, tokenValue } from "./tokens";
@@ -42,11 +43,11 @@ export function readSwimInk(cell: string): SwimInk {
     soft: read("--text-soft"),
     cell: read(cell),
     washes: {
-      prussian: read("--prussian"),
-      madder: read("--madder"),
-      gamboge: read("--gamboge"),
-      verdigris: read("--verdigris"),
-      soft: read("--ink-soft"),
+      prussian: read(WASH_TOKEN.prussian),
+      madder: read(WASH_TOKEN.madder),
+      gamboge: read(WASH_TOKEN.gamboge),
+      verdigris: read(WASH_TOKEN.verdigris),
+      soft: read(WASH_TOKEN.soft),
     },
     loads: { sugar: read("--gold"), bricks: read("--coral"), proteins: read("--green") },
     out: read("--coral"),

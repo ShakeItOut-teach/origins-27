@@ -17,6 +17,21 @@
 /** Les teintes de lavis : les quatre couleurs de la charte (§ 3), et « soft », le brun de l’encre pâle. */
 export type Wash = "prussian" | "madder" | "gamboge" | "verdigris" | "soft";
 
+export const GRAVING = {
+  outline: 2.3,
+  hatch: 0.75,
+  hatchAlpha: 0.9,
+  stipple: 0.95,
+} as const;
+
+export const WASH_TOKEN: Readonly<Record<Wash, string>> = {
+  prussian: "--white",
+  madder: "--coral",
+  gamboge: "--gold",
+  verdigris: "--green",
+  soft: "--text-soft",
+};
+
 /** Une forme gravée : elle a son ombre, son papier et son contour. */
 export interface Body {
   readonly kind: "body";
