@@ -5,15 +5,17 @@ import type * as React from "react";
 import { createElement } from "react";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ChestLoot } from "../game/chestLoot";
 import { mountLive } from "../game/liveHooks.fixture";
+import type { HeroView } from "../game/heroView";
 import { onLootHome } from "../game/lootFlight";
 import { CapsuleOpening } from "./CapsuleOpening";
 import { CapsuleSummary } from "./CapsuleSummary";
 import { Dialog } from "./Dialog";
 import { GlyphClose } from "./GlyphClose";
 import { HeroChests } from "./HeroChests";
+import { HeroCollection } from "./HeroCollection";
 import { HeroTasks } from "./HeroTasks";
 import { HeroesView } from "./HeroesView";
 import { TakenLoot } from "./TakenLoot";
@@ -45,12 +47,12 @@ const ready: PlayerState = {
   },
 };
 
-function page(start: PlayerState, shown: boolean[] = []) {
+function page(start: PlayerState, shown: boolean[] = [], root: unknown = null) {
   const box = { state: start };
-  const view = mountLive(HeroesView, {
+  const props = {
     state: start,
-    lang: "fr",
-    view: "chests",
+    lang: "fr" as const,
+    view: "chests" as HeroView,
     send: (order: Order) => {
       const result = applyOrder(box.state, order, box.state.now);
       if (result.ok) box.state = result.state;
@@ -58,6 +60,10 @@ function page(start: PlayerState, shown: boolean[] = []) {
     },
     onView: () => undefined,
     onScene: (open: boolean) => shown.push(open),
+  };
+  const view = mountLive(HeroesView, props, (tree) => {
+    const [top] = walk(tree) as ReactElement<{ ref?: { current: unknown } }>[];
+    if (top?.props.ref) top.props.ref.current = root;
   });
   const claim = (index: number): void => {
     const home = (
@@ -65,7 +71,7 @@ function page(start: PlayerState, shown: boolean[] = []) {
     ).find((one) => one.props.onClaim);
     home?.props.onClaim?.(index);
   };
-  return { box, view, claim, scene: () => propsOf(view.tree(), CapsuleOpening) };
+  return { box, props, view, claim, scene: () => propsOf(view.tree(), CapsuleOpening) };
 }
 
 const tasks = (state: PlayerState): string =>
@@ -177,6 +183,63 @@ describe("toucher le coffre d'une quête (ADR 0177)", () => {
     const loot = { sugar: 80_000_000, bricks: 0, proteins: 0, energy: 0, boosts: 0 };
     expect(scene(loot)).toMatch(/data-testid="capsule-taken".*icon.*\+80/);
     expect(scene(null)).not.toContain('data-testid="capsule-taken"');
+  });
+});
+
+describe("ce qui attend, quand la page des coffres se retrouve (ADR 0177)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function staged() {
+    const scrollTo = vi.fn();
+    vi.stubGlobal("window", { innerHeight: 700, scrollTo });
+    vi.stubGlobal("document", { querySelectorAll: () => [] });
+    const waits = {
+      getBoundingClientRect: () => ({ top: 900, bottom: 944, left: 0, right: 300 }),
+      scrollIntoView: vi.fn(),
+    };
+    const root = { querySelectorAll: () => [waits], focus: vi.fn() };
+    const made = page(ready, [], root);
+    waits.scrollIntoView.mockClear();
+    return { ...made, root, waits, scrollTo, lowered: waits.scrollIntoView };
+  }
+
+  it("la scène refermée y descend et lui rend le focus ; « Voir vos héros » remonte", () => {
+    const closed = staged();
+    closed.claim(last);
+    expect(closed.scene()?.returnFocus?.()).toBe(closed.waits);
+    closed.scene()?.onClose();
+    closed.view.tree();
+    expect(closed.lowered).toHaveBeenCalledTimes(1);
+    expect(closed.scrollTo).not.toHaveBeenCalled();
+    const seen = staged();
+    seen.claim(last);
+    seen.scene()?.onSeeHeroes();
+    seen.view.tree();
+    expect(seen.lowered).not.toHaveBeenCalled();
+    expect(seen.scrollTo).toHaveBeenCalledExactlyOnceWith(0, 0);
+  });
+
+  it("au retour de la collection, ce qui attend se voit", () => {
+    const { claim, scene, view, props, lowered } = staged();
+    claim(last);
+    scene()?.onSeeHeroes();
+    view.set({ ...props, view: "collection" });
+    expect(lowered).not.toHaveBeenCalled();
+    propsOf(view.tree(), HeroCollection)?.onBack();
+    view.set({ ...props, view: "chests" });
+    expect(lowered).toHaveBeenCalledTimes(1);
+  });
+
+  it("le défi pris rend le focus à la page", () => {
+    const { claim, root } = staged();
+    claim(last);
+    expect(root.focus).not.toHaveBeenCalled();
+    claim(challenge);
+    expect(root.focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+    claim(challenge);
+    expect(root.focus).toHaveBeenCalledTimes(1);
   });
 });
 

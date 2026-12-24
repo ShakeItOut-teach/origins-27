@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
-import { FIXED_BARS, screenRoom } from "./tutorialReveal";
-import type { Span } from "./tutorialReveal";
+import { fitsIn, roomOnScreen } from "./tutorialReveal";
+import type { Box, Span } from "./tutorialReveal";
 
 export const WAITS = "[data-waits]";
 
@@ -10,17 +10,17 @@ interface Waits {
   readonly scrollIntoView: (options: ScrollIntoViewOptions) => void;
 }
 
-export function showWaiting(
-  waits: readonly Waits[],
-  height: number,
-  bars: readonly Span[],
-): boolean {
-  const seen = waits.some((one) => {
+type Screen = (box: Span) => Box;
+
+function onScreen<T extends Waits>(waits: readonly T[], screen: Screen): T | undefined {
+  return waits.find((one) => {
     const box = one.getBoundingClientRect();
-    const room = screenRoom(height, bars, box);
-    return box.top >= room.top && box.bottom <= room.bottom;
+    return fitsIn(screen(box), box);
   });
-  if (seen || waits[0] === undefined) return false;
+}
+
+export function showWaiting(waits: readonly Waits[], screen: Screen): boolean {
+  if (waits[0] === undefined || onScreen(waits, screen) !== undefined) return false;
   waits[0].scrollIntoView({ block: "center" });
   return true;
 }
@@ -40,16 +40,14 @@ export function useWaitingView(root: RefObject<HTMLElement | null>): WaitingView
       window.scrollTo(0, 0);
       return;
     }
-    showWaiting(
-      [...root.current.querySelectorAll(WAITS)],
-      window.innerHeight,
-      [...document.querySelectorAll(FIXED_BARS)].map((bar) => bar.getBoundingClientRect()),
-    );
+    showWaiting([...root.current.querySelectorAll(WAITS)], roomOnScreen);
   }, [root, end]);
   return {
     focusBack: () => {
-      const next = toTop.current ? null : root.current?.querySelector<HTMLElement>(WAITS);
-      return next ?? root.current;
+      const page = root.current;
+      if (page === null || toTop.current) return page;
+      const waits = [...page.querySelectorAll<HTMLElement>(WAITS)];
+      return onScreen(waits, roomOnScreen) ?? waits[0] ?? page;
     },
     closed: (to) => {
       toTop.current = to === "top";

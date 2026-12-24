@@ -116,7 +116,10 @@ export function holdDialog(hold: DialogHold): () => void {
   return () => {
     for (const ring of rings) ring.removeEventListener("keydown", onKeyDown);
     if (!hold.modal) page.removeEventListener("pointerdown", away, true);
-    const back = hold.returnTo() ?? previous;
-    if (back instanceof HTMLElement && back.isConnected) back.focus();
+    const target = hold.returnTo();
+    const back = target ?? previous;
+    if (back instanceof HTMLElement && back.isConnected) {
+      back.focus({ preventScroll: target !== null });
+    }
   };
 }

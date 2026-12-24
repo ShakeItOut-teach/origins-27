@@ -7,8 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { currentStep, readTutorialMemory, ringTarget, saveTutorialMemory } from "./tutorial";
 import { tutorialGoal } from "./tutorialGoals";
 import { MARK_SELECTORS, isAtPlace, placeSelector } from "./tutorialMarks";
-import { FIXED_BARS, revealTarget, screenRoom } from "./tutorialReveal";
-import type { Span } from "./tutorialReveal";
+import { revealTarget, roomOnScreen } from "./tutorialReveal";
 import { moveFrame } from "./tutorialFrame";
 import {
   advance,
@@ -117,13 +116,7 @@ function targetOf(
     inRail: element.closest(".info-rail") !== null,
   });
   if (ring === null) return null;
-  const screen = (box: Span): { top: number; bottom: number } =>
-    screenRoom(
-      window.innerHeight,
-      [...document.querySelectorAll(FIXED_BARS)].map((bar) => bar.getBoundingClientRect()),
-      box,
-    );
-  if (revealTarget(element, revealed, screen)) {
+  if (revealTarget(element, revealed, roomOnScreen)) {
     noteGesture("tutoScrolled");
   }
   return { element, ring };

@@ -136,6 +136,7 @@ export function HeroesView(props: Props) {
     if (reveals.length > 0) show({ reveals, taken: loot });
     setTaken(loot);
     if (loot !== null) setTakes((count) => count + 1);
+    if (loot !== null && reveals.length === 0) root.current?.focus({ preventScroll: true });
     return loot;
   };
   return (
@@ -160,6 +161,7 @@ export function HeroesView(props: Props) {
             lang={lang}
             onOpenHero={openHero}
             onBack={() => {
+              waiting.closed("waiting");
               props.onView("chests");
             }}
           />

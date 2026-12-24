@@ -113,8 +113,10 @@ class FakeElement extends FakePage {
   ) {
     super();
   }
-  focus(): void {
+  calm: boolean | undefined;
+  focus(options?: FocusOptions): void {
     this.page.activeElement = this;
+    this.calm = options?.preventScroll;
   }
   contains(node: unknown): boolean {
     return node === this || this.children.some((child) => child.contains(node));
@@ -293,6 +295,15 @@ describe("un dialogue qui laisse la lame libre (F-12)", () => {
     expect(around.count("keydown")).toBe(0);
     expect(panel.count("keydown")).toBe(0);
     expect(page.count("pointerdown")).toBe(0);
+  });
+
+  it("rendu à l'élément désigné sans défiler ; à celui qui l'avait, comme avant (ADR 0177)", () => {
+    const page = open();
+    open({ returnTo: () => page.noyau as unknown as HTMLElement }).release();
+    expect(page.noyau.calm).toBe(true);
+    const plain = open();
+    plain.release();
+    expect(plain.menu.calm).toBe(false);
   });
 
   it("fermé, il rend le focus à l'élément désigné (le noyau), sinon à celui qui l'avait", () => {
