@@ -10,11 +10,12 @@
 import { BALANCE, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
 import type { ResourceId, TroopId } from "@o27/data";
 import { advance } from "./advance";
-import { attackTroops, defenseTroops, duelViews, line, partyDefense, side } from "./battle";
+import { attackTroops, defenseTroops, duelViews, line, side } from "./battle";
 import { defenseLines, heroSide } from "./battle-hero";
 import { humansBySlot } from "./crowd";
 import { trackFights } from "./amber";
 import { duelDefenderEvent } from "./duel-events";
+import { helperLinesOf } from "./duel-helpers";
 import { bounceRaid } from "./escort";
 import { combatLossPercent, partyOf, partySize, spared, takeLosses } from "./hunt";
 import { duelRoom, partyCarry } from "./loot";
@@ -27,14 +28,12 @@ import { protectedUntil } from "./protection";
 import { defenseParts, loadLoot, oceanRivals, raidForce, raidWins, reinforcements } from "./rivals";
 import type { Loot, Rival } from "./rivals";
 import { humanSpied, receptorLevel, spiedLevel, spiesAt, spyPower, spyReveal } from "./spy";
-import { speciesOf } from "./species";
 import { capacity, modifierPercent, travelMs, withAttackBonus } from "./stats";
 import { awaitedRaid, foughtRaid } from "./duel-raid";
 import { ledBy } from "./sortie-hero";
 import { MICRO } from "./types";
 import type {
   Battle,
-  BattleLine,
   Duels,
   GameEvent,
   HumanIntel,
@@ -403,13 +402,7 @@ export function resolveDuel(input: DuelInput): DuelResult {
       escort.arrivesAt <= when
     );
   });
-  const helperLines: BattleLine[] = [];
-  hSteps.forEach((step, index) => {
-    const escort = step.state.escort;
-    if (counted[index] !== true || escort === null) return;
-    const value = partyDefense(escort.party, chosenPaths(a));
-    helperLines.push({ ...line("reinforcements", value), name: speciesOf(step.state).name });
-  });
+  const helperLines = helperLinesOf(hSteps, counted, chosenPaths(a));
   const parts = defenseParts(d, chosenPaths(a));
   const nearby = reinforcements(d, when);
   const defense = parts.total + nearby + helperLines.reduce((sum, entry) => sum + entry.value, 0);
