@@ -1,5 +1,5 @@
-import type { OrderResult, PlayerState } from "@o27/core";
-import type { HeroId, Order, TextKey } from "@o27/data";
+import type { PlayerState } from "@o27/core";
+import type { HeroId, TextKey } from "@o27/data";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ChestLoot } from "../game/chestLoot";
 import { noteGesture } from "../game/gestures";
@@ -8,6 +8,7 @@ import { revealsOf } from "../game/heroReveal";
 import type { Reveal } from "../game/heroReveal";
 import type { HeroView } from "../game/heroView";
 import { takeQuest } from "../game/questChest";
+import type { SendOrder } from "../game/store";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useWaitingView } from "../game/waitingView";
@@ -27,7 +28,7 @@ interface Props {
   readonly lang: Lang;
   readonly view: HeroView;
   /** Envoie un ordre et rend ce que le moteur en a fait (les événements d'une ouverture). */
-  readonly send: (order: Order) => OrderResult;
+  readonly send: SendOrder;
   readonly onView: (view: HeroView) => void;
 }
 

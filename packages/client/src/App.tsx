@@ -502,7 +502,7 @@ export function App({
             else return store.send(order).ok;
             return true;
           }}
-          send={(order) => store.send(order)}
+          send={store.send}
           onOpenStore={openStore}
           onOpenOrganelle={openOrganelle}
           stock={stock(true)}

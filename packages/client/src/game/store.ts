@@ -19,6 +19,7 @@ import {
 import type { AbsenceNews, AbsenceSummary, GameEvent, OrderResult, PlayerState } from "@o27/core";
 import type { Order, SanctionNoticeRead } from "@o27/data";
 import { createOrderQueue } from "./orderQueue";
+import type { OrderReply } from "./orderQueue";
 import {
   NO_VISIT,
   absenceSeen,
@@ -51,7 +52,7 @@ export interface GameStore {
   readonly getState: () => PlayerState;
   readonly subscribe: (listener: () => void) => () => void;
   readonly onEvents: (listener: (events: readonly GameEvent[]) => void) => () => void;
-  readonly send: (order: Order) => OrderResult;
+  readonly send: SendOrder;
   readonly start: () => () => void;
   /** Ce qui s'est passé depuis la dernière visite, s'il y a quelque chose à raconter. */
   readonly getAbsence: () => AbsenceSummary | null;
@@ -71,6 +72,8 @@ export interface GameStore {
   readonly getSanction: () => SanctionNoticeRead | null;
 }
 
+export type SendOrder = (order: Order, onlyIfPreviousAccepted?: boolean) => OrderResult;
+
 /** Le serveur, vu du client. Une promesse rejetée veut dire « pas de réponse, réessayer ». */
 export interface Remote {
   readonly fetchState: () => Promise<{
@@ -80,7 +83,7 @@ export interface Remote {
     /** Absente d'un site d'essai sans serveur. */
     readonly sanction?: SanctionNoticeRead | null;
   }>;
-  readonly sendOrder: (orderId: string, order: Order) => Promise<{ readonly state: PlayerState }>;
+  readonly sendOrder: (orderId: string, order: Order) => Promise<OrderReply>;
 }
 
 export interface StoreDeps {
@@ -259,12 +262,12 @@ export function createStore(deps: StoreDeps): GameStore {
     isReady: () => ready,
     subscribe: subscriber(listeners),
     onEvents: subscriber(eventListeners),
-    send(order) {
+    send(order, onlyIfPreviousAccepted) {
       const result = applyOrder(state, order, now());
       if (result.ok) {
         // Le joueur est là : comme le serveur, on fige ce qu'il a pour le prochain bilan.
         commit(stampPresence(result.state, result.state.now), result.events, true);
-        orders?.forward(order);
+        orders?.forward(order, onlyIfPreviousAccepted);
       }
       return result;
     },

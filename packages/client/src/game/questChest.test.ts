@@ -1,5 +1,6 @@
 import { applyOrder, createPlayer, drawQuests } from "@o27/core";
-import type { OrderResult, PlayerState } from "@o27/core";
+import type { Construction, OrderResult, PlayerState } from "@o27/core";
+import { HEROES } from "@o27/data";
 import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { revealsOf } from "./heroReveal";
@@ -16,17 +17,19 @@ function finished(which: (challenge: boolean, index: number) => boolean): Player
   return { ...base, quests: { ...drawn, items } };
 }
 
-function desk(from: PlayerState, refuse: (order: Order) => boolean = () => false) {
+function desk(from: PlayerState, refuse: (order: Order) => boolean = () => false, later = 0) {
   const sent: Order[] = [];
   const box = { state: from };
-  const send = (order: Order): OrderResult => {
+  const linked: Order[] = [];
+  const send = (order: Order, onlyAfter = false): OrderResult => {
     sent.push(order);
+    if (onlyAfter) linked.push(order);
     if (refuse(order)) return { ok: false, error: "locked" };
-    const result = applyOrder(box.state, order, box.state.now);
+    const result = applyOrder(box.state, order, from.now + later);
     if (result.ok) box.state = result.state;
     return result;
   };
-  return { sent, box, send };
+  return { sent, linked, box, send };
 }
 const tasks = drawn.items.flatMap((quest, index) => (quest.challenge ? [] : [index]));
 const challenge = drawn.items.findIndex((quest) => quest.challenge);
@@ -34,12 +37,13 @@ const first = tasks[0] ?? -1;
 
 describe("toucher le coffre d'une quête l'ouvre pour de bon (ADR 0177)", () => {
   it("les ressources, puis son coffre de héros, dans le même toucher : rien n'attend plus", () => {
-    const { sent, box, send } = desk(finished((_, index) => index === first));
+    const { sent, linked, box, send } = desk(finished((_, index) => index === first));
     const before = box.state;
     const { loot, opened } = takeQuest(send, first);
     expect(loot).not.toBeNull();
     expect(revealsOf(opened, before)).toHaveLength(1);
     expect(sent.map((order) => order.type)).toEqual(["claimQuest", "openHeroChest"]);
+    expect(linked.map((order) => order.type)).toEqual(["openHeroChest"]);
     expect(box.state.heroes.chests).toBe(0);
   });
 
@@ -49,6 +53,37 @@ describe("toucher le coffre d'une quête l'ouvre pour de bon (ADR 0177)", () => 
     const before = box.state;
     expect(revealsOf(takeQuest(send, first).opened, before)).toHaveLength(1);
     expect(box.state.heroes.chests).toBe(3);
+  });
+
+  it("tant qu'il reste des coffres d'arrivée, la quête n'en ouvre aucun : le sien attend", () => {
+    const ready = finished((_, index) => index === first);
+    const { sent, box, send } = desk({
+      ...ready,
+      heroes: { ...ready.heroes, chests: 4, arrival: 4 },
+    });
+    const { loot, opened } = takeQuest(send, first);
+    expect(loot).not.toBeNull();
+    expect(opened).toEqual([]);
+    expect(sent.map((order) => order.type)).toEqual(["claimQuest"]);
+    expect(box.state.heroes).toMatchObject({ chests: 5, arrival: 4 });
+  });
+
+  it("un niveau du Noyau fini au même instant : seul le coffre de la quête s'ouvre", () => {
+    const ready = finished((_, index) => index === first);
+    const nucleus = ready.organelles.nucleus + 1;
+    const construction: Construction = {
+      organelle: "nucleus",
+      toLevel: nucleus,
+      endsAt: ready.now + 1,
+      helped: false,
+    };
+    const { sent, box, send } = desk({ ...ready, construction }, () => false, 1000);
+    const before = box.state;
+    const { opened } = takeQuest(send, first);
+    expect(box.state.organelles.nucleus).toBe(nucleus);
+    expect(sent.at(-1)).toEqual({ type: "openHeroChest", count: 1 });
+    expect(revealsOf(opened, before)).toHaveLength(1);
+    expect(box.state.heroes.chests).toBe(HEROES.nucleusChests);
   });
 
   it("la dernière des quêtes ouvre aussi le coffre de plus", () => {

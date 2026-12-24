@@ -132,6 +132,10 @@ function lazyAccount(load: () => Promise<Account>): Account {
   };
 }
 
+function refusedIn(payload: unknown): boolean {
+  return isRecord(payload) && isRecord(payload.outcome) && payload.outcome.ok === false;
+}
+
 export function createApi(deps: ApiDeps): Api {
   const request = (
     method: "GET" | "POST" | "PUT",
@@ -203,10 +207,15 @@ export function createApi(deps: ApiDeps): Api {
 
   const sendOrder: Remote["sendOrder"] = async (orderId: string, order: Order) => {
     const response = await call("ordre", { orderId, order });
-    if (response.ok) return { state: readState(await response.json()) };
+    if (response.ok) {
+      const payload: unknown = await response.json();
+      return { state: readState(payload), refused: refusedIn(payload) };
+    }
     // Demande refusée pour de bon (mal formée, saison fermée) : inutile d'insister,
     // on reprend simplement l'état du serveur.
-    if (response.status === 400 || response.status === 403) return fetchState();
+    if (response.status === 400 || response.status === 403) {
+      return { state: (await fetchState()).state, refused: true };
+    }
     throw new Error(`ordre : ${String(response.status)}`);
   };
 

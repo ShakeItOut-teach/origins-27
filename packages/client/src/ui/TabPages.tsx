@@ -1,9 +1,10 @@
-import type { OrderResult, PlayerState } from "@o27/core";
+import type { PlayerState } from "@o27/core";
 import type { Order, OrganelleId, TextKey } from "@o27/data";
 import type { ReactNode } from "react";
 import type { Community } from "../game/community";
 import { PageArrival, PageFrame } from "../game/pageFrame";
 import type { HeroView } from "../game/heroView";
+import type { SendOrder } from "../game/store";
 import type { ResearchPart } from "../game/research";
 import { ALLIANCE_PARTS, pageRow } from "../game/tabs";
 import type { Place, Rubric, Waiting } from "../game/tabs";
@@ -52,7 +53,7 @@ interface Props {
   readonly incoming: ReactNode;
   /** Envoie un ordre ; renvoie vrai s'il a été accepté. */
   readonly onOrder: (order: Order) => boolean;
-  readonly send: (order: Order) => OrderResult;
+  readonly send: SendOrder;
   readonly onOpenStore: () => void;
   readonly onOpenOrganelle: (id: OrganelleId) => void;
   /** La rubrique « Stock », montée ailleurs : elle garde la mémoire de ce qui est nouveau. */
