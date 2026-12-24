@@ -59,8 +59,11 @@ const led = (state: PlayerState, hero: HeroId, owned: OwnedHero): PlayerState =>
 
 const LEADERS: readonly (readonly [string, PlayerState])[] = [
   ["un Légendaire au plus haut, Symbiosome et recherches", led(helped, "heros-mosasaure", TOP)],
-  ["un Mythique au plus haut, seul bonus d'attaque", led(plain, "heros-megalodon", TOP)],
-  ["un Commun au niveau 12, deux étoiles, seul bonus", led(plain, "heros-limule", GROWN)],
+  ["un Mythique au plus haut, sans recherche ni Symbiosome", led(plain, "heros-megalodon", TOP)],
+  [
+    "un Commun au niveau 12, deux étoiles, sans recherche ni Symbiosome",
+    led(plain, "heros-limule", GROWN),
+  ],
 ];
 
 const foesOf = (state: PlayerState): CutTarget[] =>
