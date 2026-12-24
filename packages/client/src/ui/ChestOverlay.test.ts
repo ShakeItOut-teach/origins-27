@@ -7,7 +7,7 @@ import { mountLive } from "../game/liveHooks.fixture";
 import type { Live } from "../game/liveHooks.fixture";
 import { onLootHome } from "../game/lootFlight";
 import { declared, layerNumber } from "../game/sheetRules";
-import { readSheet } from "../game/tokenSheet.fixture";
+import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 import { ChestActs } from "./ChestActs";
 import { ChestHaul } from "./ChestHaul";
 import { ChestItems } from "./ChestItems";
@@ -227,7 +227,22 @@ describe("plusieurs coffres de ressources : le même bilan (ADR 0185)", () => {
     expect(focused).toEqual(["bilan"]);
   });
 
-  it("« Continuer », la croix, Échap et le fond le ferment, et le butin s'envole", () => {
+  it("le bilan des ressources couvre tout l'écran : toucher à côté ne le ferme pas", () => {
+    expect(propsOf(opened().tree(), Dialog)).toMatchObject({
+      veilClassName: "veil chest-veil is-summary",
+      className: expect.stringMatching(/^chest-stage .* is-summary$/) as string,
+    });
+    const veil = readSheet("../ui/ChestOverlay.css");
+    expect(declared(veil, ".chest-veil.is-summary", "padding")).toBe("0");
+    const scene = ruleOf(
+      readSheet("../ui/StageHead.css"),
+      ".capsule-stage,\n.chest-stage.is-summary",
+    );
+    expect(scene).toMatch(/ width: 100%;/);
+    expect(scene).toMatch(/ height: 100dvh;/);
+  });
+
+  it("« Continuer », la croix et Échap le ferment, et le butin s'envole", () => {
     const flown: string[] = [];
     const stop = onLootHome((launches) => flown.push(launches.map(({ kind }) => kind).join(" ")));
     const ways = [

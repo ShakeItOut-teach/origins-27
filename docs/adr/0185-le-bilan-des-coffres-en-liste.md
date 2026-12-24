@@ -44,7 +44,11 @@ Dessiné sur la planche :
   Échap ferme aussi. « Continuer », la croix et Échap font la même chose.
 - **Un toucher ferme un coffre de héros seul une fois sa scène posée**, où que l'on touche. C'est la suite de
   G-17, où toucher fait avancer : il n'y a plus rien après. Un toucher pendant la fête la pose sans fermer.
-- **Toucher à côté du bilan ne ferme pas** : qui touche vite pour passer dix coffres le fermerait sans le lire.
+- **Toucher à côté du bilan ne ferme pas**, celui des héros comme celui des ressources : qui touche vite le
+  fermerait sans le lire. Les deux couvrent tout l'écran, d'une même feuille (`StageHead.css`).
+- **Dans un bilan, la légende du « ? » pousse la suite** au lieu de la couvrir : on lit les gains et ce qu'ils
+  veulent dire ensemble. Pendant l'ouverture d'un coffre, elle reste posée par-dessus la scène, qui ne bouge
+  pas.
 - **Rien ne se ferme avant d'avoir pu être lu.** Pendant 1,1 s (`--dur-read`), le toucher sur un coffre seul
   déjà posé et le « Continuer » du bilan des héros ne font rien : un double toucher fermait ce qu'il venait de
   montrer. Le délai part de l'arrivée du bilan, même quand les coffres s'ouvrent à la suite. La croix, Échap et

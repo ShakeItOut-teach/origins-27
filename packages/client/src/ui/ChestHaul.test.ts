@@ -70,6 +70,11 @@ describe("le bilan de plusieurs coffres de ressources (ADR 0185)", () => {
     expect(named).toEqual(shown);
   });
 
+  it("les textes de la légende sont à gauche, près de leur icône, comme au bilan des héros", () => {
+    const css = readSheet("../ui/StageHead.css");
+    expect(declared(css, ".stage-head .legend", "text-align")).toBe("left");
+  });
+
   it("la croix rejoint la tête du bilan : celle du champignon seule tient au coin de l'écran", () => {
     const css = readSheet("../ui/ChestOverlay.css");
     expect(declared(css, ".chest-stage > .glyph-close", "position")).toBe("fixed");

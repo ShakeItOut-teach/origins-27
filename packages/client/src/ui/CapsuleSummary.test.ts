@@ -149,6 +149,7 @@ describe("une ligne par héros, avec ses propres essences (ADR 0185)", () => {
 
 describe("la liste défile, « Continuer » reste (F-10, F-11)", () => {
   const css = readSheet("../ui/ChestSummary.css");
+  const head = readSheet("../ui/StageHead.css");
 
   it("le bilan défile dans la scène, et son pied reste collé en bas", () => {
     expect(declared(css, ".chest-summary", "overflow-y")).toBe("auto");
@@ -156,10 +157,17 @@ describe("la liste défile, « Continuer » reste (F-10, F-11)", () => {
     expect(declared(css, ".chest-summary-foot", "position")).toBe("sticky");
     expect(declared(css, ".chest-summary-foot", "bottom")).not.toBeNull();
     expect(declared(css, ".chest-summary-foot", "background")).toBe("var(--night)");
-    const stage = readSheet("../ui/CapsuleOpening.css");
-    expect(declared(stage, ".capsule-stage.is-over", "grid-template-rows")).toBe(
-      "auto minmax(0, auto)",
-    );
+    const over = ".capsule-stage.is-over, .chest-stage.is-summary";
+    expect(declared(head, over, "grid-template-rows")).toBe("auto minmax(0, auto)");
+    expect(declared(head, over, "align-content")).toBe("safe center");
+  });
+
+  it("dans un bilan, la légende pousse la suite ; pendant l'ouverture, elle se pose par-dessus", () => {
+    expect(declared(head, ".stage-head .legend", "position")).toBeNull();
+    expect(declared(head, ".stage-head .legend", "grid-column")).toBe("1 / -1");
+    const opening = ".capsule-stage:not(.is-over) .stage-head .legend";
+    const scene = readSheet("../ui/CapsuleOpening.css");
+    expect(declared(scene, opening, "position")).toBe("absolute");
   });
 
   it("le pied couvre toute la largeur : aucun contour pointillé ne dépasse à côté du bouton", () => {
