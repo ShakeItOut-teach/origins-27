@@ -1005,7 +1005,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   `opacity` ; jamais une animation sur une forme floutée ou mélangée ; au plus 12 choses qui bougent
   à la fois hors de la planche ; une vue cachée arrête sa boucle (règle F-16). Sur la carte, les
   troupes en route sont peintes sur une seule toile : douze cellules au plus par sortie, trente-six
-  pour trois sorties, gravées d'avance, sans flou (ADR 0181). Seule autre exception : le halo du chapeau du coffre
+  pour trois sorties, gravées d'avance, sans flou (propriétaire, 24/12/2026 : « Oui, c'est fluide,
+  j'accepte l'exception », ADR 0181, décision 10). Seule autre exception : le halo du chapeau du coffre
   champignon (G-30), un lavis flou qui respire avec le coffre dans sa scène d'ouverture
   (propriétaire, 21/12/2026 : « Oui validés », à la recommandation « A : le garder et écrire
   l'exception », ADR 0152, décision 11). À l'ouverture d'un coffre, les essences, leurs

@@ -70,11 +70,18 @@ refuse. La route était une ligne droite : le groupe passait sous les lieux et s
    cellules sont immobiles, bien tournées, à leur vraie place, et ne sont redessinées que quand le
    groupe a avancé de 12 points, change d'étape, ou quand la carte bouge.
 
+10. **Une exception à G-54, acceptée par le propriétaire.** La charte disait douze choses qui bougent
+    au plus. Le film choisi en montre douze pour une seule armée, et trois sorties de troupes partent
+    en même temps (ADR 0161) : jusqu'à trente-six cellules bougent, sur une seule toile. L'exception
+    est bornée à douze cellules par sortie. La question du 24/12/2026, mot pour mot : « notre charte
+    limite à 12 les choses qui bougent en même temps à l'écran. Avec trois grandes armées dehors, on
+    monte à 36. Vous acceptez cette exception ? Je conseille oui si c'est fluide sur votre téléphone. »
+    Sa réponse, après un essai sur son téléphone :
+
+    > « Oui, c'est fluide, j'accepte l'exception »
+
 **Lecture de Claude, pas du propriétaire :**
 
-- **G-54 disait douze choses qui bougent au plus.** Le film choisi en montre douze pour une seule
-  armée, et trois sorties de troupes partent en même temps (ADR 0161) : jusqu'à trente-six cellules
-  bougent, sur une seule toile. La charte écrit cette exception, bornée à douze par sortie.
 - **Vu de loin, la route reste droite.** Les lieux y sont des points trop serrés pour être contournés.
 - **Les petits points de l'océan ne sont pas contournés**, même de près : les cellules passent dessous.
 
@@ -96,7 +103,9 @@ Tout est dans le morceau de la Carte, chargé à son ouverture : le premier char
 
 Mesuré sur un PC, processeur ralenti quatre fois, trois armées de 2 400 en même temps : de 1,2 à 2,8 ms
 par image selon la charge du PC (1,6 à 7,7 ms pour les cinq images sur cent les plus lentes), sur les
-16,7 ms disponibles à soixante images par seconde. **Pas encore mesuré sur un vrai téléphone.**
+16,7 ms disponibles à soixante images par seconde. Le propriétaire a
+essayé le jeu sur son téléphone (Android, page d'essai, partie locale) le 24/12/2026 : « Oui, c'est
+fluide ».
 
 ## Mesure (règle C-17)
 
