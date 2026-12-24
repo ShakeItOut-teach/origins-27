@@ -5240,8 +5240,9 @@ attaques.
 
 Avec la moitié de son armée perdue, un Rare ou un Épique au plus haut monte à 23,6 % au plus. Les Rares et
 Épiques essayés sont ceux d'attaque pure (Hélicoprion, Dunkleosteus) ; un héros de mouvement est bien plus bas.
-Reste un cas non réglé, au combat comme au tournoi : chez le joueur qui monte Férocité et néglige Toxines, le
-reste de l'armée est plus faible, et un Rare au plus haut touche les 25 %.
+Reste un cas accepté par le propriétaire le 24/12/2026 (« 4 A »), au combat comme au tournoi : chez le joueur
+qui monte Férocité et néglige Toxines, le reste de l'armée est plus faible, et un Rare au plus haut touche
+les 25 %.
 
 **Tout au rang 20** (graines 1 à 8, `pnpm test:mondes`, trente tests sur trente) :
 
@@ -5285,5 +5286,13 @@ donnent 34 à 212 ; des jours 11 à 18, 69 à 93 % des combats n'en donnent pas,
 - la part réelle du PvP : aucun robot ne joue contre un vrai joueur. À relire avec `experience:human` ;
 - aucun robot ne dévore pendant une saison : son héros de réserve reste au niveau 1, ou a déjà des étoiles.
   L'effet du repas sur l'équilibre n'est donc pas mesuré. À relire avec `hero:devoured` ;
-- deux complices : un seul, qui perd exprès trois attaques par jour, mène le héros qui garde la cellule au
-  niveau 30 au jour 22 ou 23 (ADR 0173, « La triche au ×10 »).
+- les complices : un seul, qui perd exprès trois attaques par jour, mène le héros qui garde la cellule au niveau
+  21 ou 22, au lieu de 30 avant la réponse du 24/12/2026 ; il en faut deux pour le niveau 30, au jour 25 ou 26
+  (ADR 0173, « La triche au ×10 »).
+
+**Réponses du propriétaire, le 24/12/2026** (ADR 0173) : la première défense du jour contre une même espèce
+compte seule ×10 (« 1. A ») ; une défaite contre un Léviathan n'apprend rien et un seul par jour apprend. Les
+tableaux au-dessus sont remesurés avec ces deux règles : les parts, les niveaux, l'ambre et les dates de fin
+n'ont bougé dans aucun des huit mondes ; chez les robots, deux mondes sur huit y perdent 400 à 1 100
+d'expérience, sans perdre un niveau. Le repas répété d'un petit héros, moins cher que combattre dès le
+niveau 12, est accepté tel quel (« 3 B »). Les règles commencent dès la mise en ligne (« 5 B »).

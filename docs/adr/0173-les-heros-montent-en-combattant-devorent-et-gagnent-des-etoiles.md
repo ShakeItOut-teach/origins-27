@@ -1,6 +1,7 @@
 # ADR 0173 — Les héros montent en combattant, dévorent sans disparaître, et leurs étoiles se paient
 
-Date : 2026-12-23 · État : proposée (branche `heros-progression`, partie de `prochaine-version`).
+Date : 2026-12-23 · État : proposée, questions tranchées par le propriétaire le 24/12/2026
+(branche `heros-progression`, partie de `prochaine-version`).
 Remplace dans l'ADR 0135 : dévorer (25 % de la force, le dévoré disparaît), les niveaux payés en
 ambre et les étoiles qui s'ajoutent. Remplace en partie : l'ADR 0139 (l'ordre `levelUpHero`) ;
 l'ADR 0145 (l'ambre des victoires, la force des héros) ; l'ADR 0161 (le prix des recherches) ;
@@ -31,6 +32,17 @@ niveau et en étoiles, l'atteigne. Il a répondu :
 > « 1 oui ambre + essences de héros (l'équivalent d'un héros complet) 2. Oui que pvp, le reste on les
 > compte comme du pve. 3. Oui. Grands combatants seulement avec un hero légendaire ou mythique. »
 
+Le 24/12/2026, il a répondu, mot pour mot, aux questions posées après la revue :
+
+| Question                                                                                                                | Sa réponse                                                                           | Ce que cela veut dire                                                                                          |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| 1. Un complice qui perd exprès fait monter le héros du défenseur : faut-il le limiter ?                                 | « 1. A »                                                                             | Seule la première défense du jour contre une même espèce compte ×10, les suivantes ×1. Attaquer ne change pas. |
+| 2. Le Léviathan se réattaque sans fin après une défaite : que donne-t-il au héros ?                                     | « Pas de gain d'xp a la perte de nos cellules 1 Léviathan par jour en xp de héros. » | Une défaite n'apprend rien ; un seul Léviathan par jour apprend, le premier vaincu ou repoussé, à ×2.          |
+| 3. Le repas répété d'un petit héros coûte moins que combattre : faut-il y toucher ?                                     | « 3 B »                                                                              | Accepté : rien ne change dans le jeu.                                                                          |
+| 4. Un joueur qui néglige Toxines voit son héros peser jusqu'à 25 % de son armée : est-ce acceptable ?                   | « 4 A »                                                                              | Accepté : ce n'est pas le héros qui est trop fort, c'est le reste de l'armée qui est plus faible.              |
+| 5. Quand commencent ces règles, qui baissent le bonus de tous les héros ?                                               | « 5 B »                                                                              | Dès la mise en ligne, malgré la baisse annoncée (« Les parties en cours »).                                    |
+| L'écran, montré sur une planche de six images : la fiche, l'étoile, l'étoile gagnée, le repas en deux temps, le rapport | « Les planches me vont »                                                             | Les choix d'écran montrés sont acceptés (« À l'écran »).                                                       |
+
 ## Décision
 
 1. **Dévorer** (`hero-devour.ts`). Le dévoré est d'une rareté strictement plus faible. Il reste au
@@ -52,18 +64,27 @@ niveau et en étoiles, l'atteigne. Il a répondu :
 `expérience = floor(√(force vaincue × 100)) × multiplicateur`. Aucun tirage : la même bataille donne la
 même expérience.
 
-| Force vaincue | Chasse, pillage ou défense simulés (×1) | Léviathan (×2) | Vrai joueur de même force (×10) |
-| ------------- | --------------------------------------- | -------------- | ------------------------------- |
-| 100           | 100                                     | 200            | 1 000                           |
-| 1 000         | 316                                     | 632            | 3 160                           |
-| 5 000         | 707                                     | 1 414          | 7 070                           |
+| Force vaincue | Chasse, pillage ou défense simulés (×1) | Premier Léviathan vaincu du jour (×2) | Vrai joueur de même force (×10) |
+| ------------- | --------------------------------------- | ------------------------------------- | ------------------------------- |
+| 100           | 100                                     | 200                                   | 1 000                           |
+| 1 000         | 316                                     | 632                                   | 3 160                           |
+| 5 000         | 707                                     | 1 414                                 | 7 070                           |
 
 - **La force vaincue** : contre le jeu, la part que l'adversaire perd à la courbe des combats (15,5 % à
   force égale en attaque, 30 % en défense), mesurée sur la force du groupe : une cible bien trop forte
   n'apprend pas plus qu'un combat égal ; contre un joueur, les unités réellement tuées, celles des alliés humains venus en renfort
   comprises. Elle est plafonnée à 30 % de la force propre du camp du héros, sans les renforts qu'il a reçus. La racine empêche une grosse armée de monter un héros en un combat.
 - **Une défaite** donne l'expérience des seules unités tuées, jamais plus qu'une victoire à force égale
-  contre le jeu.
+  contre le jeu. Contre un Léviathan, une défaite ne donne rien, chasse perdue ou frappe subie.
+- **Un seul Léviathan par jour apprend** : le premier vaincu à la chasse ou repoussé chez soi, à ×2. Les
+  suivants donnent leur coffre et leur ambre, sans expérience. Une chasse compte à son retour, quand
+  l'expérience arrive. Un Léviathan vaincu sans héros, ou par un héros déjà au plus haut, n'use pas la
+  leçon du jour (`leviathanDay`).
+- **Une même espèce n'apprend ×10 au défenseur qu'une fois par jour** : à partir de sa deuxième attaque du
+  jour, gagnée ou perdue, la défense apprend ×1. Le lendemain, et contre une autre espèce, ×10 de nouveau.
+  L'attaquant garde son ×10 : trois attaques par jour et par cible le limitent déjà (`duels.guarded`).
+- Le jour est partout le jour de saison de `seasonDay`, celui des attaques entre joueurs. Les deux comptes
+  se gardent dans la partie ; une partie qui ne les a pas se relit comme un jour sans combat.
 - **Le ×10 demande une vraie attaque** : plein dès que l'attaque vaut la moitié de la défense, il descend
   vers ×1 en dessous, pour les deux camps. Une attaque bien plus forte que la défense garde le ×10 : c'est
   le cas normal entre deux armées de même taille, et viser une espèce bien plus faible est déjà refusé.
@@ -124,6 +145,9 @@ héros. Les essences paient 27 à 34 étoiles sur 70. Au mieux, trois ou quatre 
 - **Le recalage baisse le bonus de tous les héros, ceux des parties en cours compris** : un Légendaire au
   niveau 1 passe de 22 % à 1,6 %, un Légendaire au niveau 6 à trois étoiles de 47 % à 7,7 %. C'est la
   suite de la décision 5 : avec l'ancienne force, tous les joueurs finissaient à 24,9 %.
+- **Tout commence à la mise en ligne, en pleine saison** (réponse 5) : chaque partie est convertie à sa
+  première lecture, et rien dans le code n'attend la saison suivante. Rien n'est repris de ce qui a été
+  gagné ; la partie montre la baisse dans ses chiffres.
 
 ### L'écran
 
@@ -142,7 +166,9 @@ Tout se passe sur la fiche du héros, de haut en bas : ce qu'il est, comment il 
   choix.
 - **Le rapport de combat** : une ligne sous les gains, le héros, son niveau et l'expérience gagnée, puis le
   nouveau niveau seulement s'il a monté : « Limule (12) +316 ». Le chevron « monter d'un niveau » n'est jamais
-  devant des points d'expérience : un dessin, un sens (G-04). Elle est là aussi après une défaite. La fiche s'ouvre comme avant (ADR 0168).
+  devant des points d'expérience : un dessin, un sens (G-04). Elle est là aussi après une défaite, et absente
+  quand le combat n'a rien appris. Le « ? » du rapport dit la règle du Léviathan, ou celle de la première
+  défense du jour. La fiche s'ouvre comme avant (ADR 0168).
 - **Le coffre** : les cinq gains tiennent sur une ligne à 320 px. Un héros à cinq étoiles montre
   « Toutes ses étoiles » à la place de la jauge : ses essences ne promettent plus rien.
 - Au niveau le plus haut, « Niveau le plus haut » remplace la jauge, et « Dévorer » n'est plus proposé. À
@@ -163,31 +189,36 @@ dernière visite et la fermeture de la saison reste dans la partie, sans être c
 
 ## La triche au ×10
 
-Deux joueurs complices peuvent se battre pour leurs héros, et c'est rentable. Mesuré sur huit mondes avec les
+Deux joueurs complices peuvent se battre pour leurs héros. Depuis la réponse 1, un complice seul rapporte
+moins que quatre attaques honnêtes par jour. Mesuré sur huit mondes avec les
 vrais duels du moteur, jour par jour du palier 6 à la fin ; chaque camp a l'armée d'un grand pilleur :
 
-| Qui                                                    | Expérience, en part du chemin vers le niveau 30 | Niveau 30                |
-| ------------------------------------------------------ | ----------------------------------------------- | ------------------------ |
-| Un complice perd exprès 3 attaques par jour : le garde | 145 à 157 %                                     | jour 22 ou 23            |
-| Trois victoires de justesse par jour : l'attaquant     | 62 à 68 %                                       | jamais (22 ou 23)        |
-| Les deux, l'expérience du garde passée par des repas   | un Légendaire au plus haut                      | jour 19 ou 20            |
-| Joueur honnête, 4 victoires de justesse par jour       | 82 à 91 %, plus ses combats du jeu              | niveau 29 ou 30 à la fin |
-| Joueur honnête, 8 victoires de justesse par jour       | 164 à 181 %                                     | jour 19 ou 20            |
+| Qui                                                            | Expérience, en part du chemin vers le niveau 30 | Niveau 30                                   |
+| -------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------- |
+| Un complice perd exprès 3 attaques par jour : le garde         | 58 à 63 % (145 à 157 % avant la réponse 1)      | jamais (21 ou 22)                           |
+| Deux complices                                                 | 116 à 126 %                                     | jour 25 ou 26                               |
+| Trois complices                                                | 175 à 188 %                                     | jour 20 ou 21                               |
+| Cinq complices                                                 | 291 à 314 %                                     | jour 16 ou 17                               |
+| Trois victoires de justesse par jour : l'attaquant             | 62 à 68 %                                       | jamais (22 ou 23)                           |
+| Un complice, les deux rôles, le garde dévoré par un Légendaire | un Légendaire au plus haut                      | jour 23 ou 24 (19 ou 20 avant la réponse 1) |
+| Joueur honnête, 4 victoires de justesse par jour               | 82 à 91 %, plus ses combats du jeu              | niveau 29 ou 30 à la fin                    |
+| Joueur honnête, 8 victoires de justesse par jour               | 164 à 181 %                                     | jour 19 ou 20                               |
 
 - **Ce qui freine** : le palier 6, trois attaques par jour et par cible (comptées chez l'attaquant seulement),
   une cible d'au moins la moitié de sa puissance, l'expérience comptée sur des unités vraiment tuées, le
-  plafond de 30 % de sa propre force, et une vraie attaque pour le ×10.
+  plafond de 30 % de sa propre force, une vraie attaque pour le ×10, et une seule défense par jour et par
+  espèce à ×10.
 - **Ce qui ne freine pas une défaite voulue** : le bouclier et le repos de la cible ne viennent qu'après une
-  attaque gagnée ; l'énergie et les pertes sont pour le complice seul ; le défenseur n'a aucun compteur. La
+  attaque gagnée ; l'énergie et les pertes sont pour le complice seul ; chaque complice de plus apporte sa
+  première défense du jour. La
   détection (`cheat.ts`) ne juge que des pillages gagnés avec un butin : une défaite n'en laisse aucun. Il ne
   reste que le signalement « même adresse ».
-- **Le repas répété** : monter un petit héros du niveau 1 au niveau 3 demande 8 440 d'expérience, et le dévorer
+- **Le repas répété, accepté** (réponse 3) : monter un petit héros du niveau 1 au niveau 3 demande 8 440 d'expérience, et le dévorer
   rend un niveau. En combattant, un niveau en demande 8 840 dès le niveau 12, et 16 320 pour le dernier : sur
   tout le chemin vers le niveau 30, 25 % d'expérience de moins. C'est aussi par là que l'expérience d'un héros
   qui garde la cellule passe à un Légendaire, qui ne peut pas la garder.
-- **Le Léviathan** : on peut le réattaquer sans repos après une défaite. Contre une force de 1 000, une défaite à
-  force 900 à 990 donne 234 à 246 d'expérience à chaque essai, ×2 compris ; la victoire à force égale, 248, une
-  seule fois.
+- **Le Léviathan** : on peut le réattaquer sans repos après une défaite, mais une défaite n'apprend plus rien et
+  un seul par jour apprend (réponse 2).
 
 ## Choix de Claude, à confirmer par le propriétaire
 
@@ -199,34 +230,36 @@ vrais duels du moteur, jour par jour du palier 6 à la fin ; chaque camp a l'arm
   ambre. Les y ramener est possible, mais donnerait plus d'ambre à tous : à décider.
 - Le ×10 baisse seulement quand l'attaque est moins de la moitié de la défense.
 - Tous les chiffres des tableaux, et les +30 % par étoile.
-- Aucune limite, aujourd'hui, à l'expérience ×10 qu'une même espèce donne au défenseur, ni aux défaites
-  répétées contre un Léviathan (« La triche au ×10 »).
-- Le repas répété d'un petit héros remonté au niveau 3, qui coûte moins d'expérience que combattre dès le
-  niveau 12.
 - Les briques d'une recherche passent de 580 à **590** : sans cela, la fin de saison avançait d'un jour
   dans deux mondes sur huit (« Garde le jour 23 », ADR 0141).
 - Le Symbiosome à 1 % par niveau, et les deux réglages du tournoi.
 - Le mouvement d'un héros compte 175 % de sa force au lieu de 50 % (`movementPercent`), pour garder les
   −85 % de trajet d'un Ichtyosaure au plus haut (ADR 0145).
-- **La mise en ligne en pleine saison** fait baisser l'attaque de chacun. La partie le montre dans ses
-  chiffres ; rien n'est repris de ce qui a été gagné.
+- Un Léviathan qui n'a rien appris à aucun héros laisse la leçon du jour au suivant ; une chasse compte pour
+  le jour de son retour.
 
 ### À l'écran
+
+Acceptés le 24/12/2026 (« Les planches me vont »), parce que la planche les montrait :
 
 - **La force est un nombre**, pas un pour cent. Le bonus d'une place est arrondi au pour cent à l'écran : sur un petit
   héros, une étoile aurait affiché « +1 %, puis +1 % ». Le bonus de la place s'ajoute quand il change : celui
   que l'équipe montrera, recherches, Symbiosome et plafond de 25 % compris (`slotBonusWith`). Un héros placé
   n'annonce que le gain de sa place. Au plafond, une étoile ne change plus que la force, et seule la force est annoncée.
+- **Une étoile se prend en un appui**, sans confirmer : son prix et son effet sont écrits au-dessus du bouton.
+  Seul le repas, qui retire quelque chose, demande une confirmation.
+- Le portrait est plus petit sur la fiche d'un héros qui grandit, pour que l'étoile soit visible sans défiler
+  sur un téléphone de 375 × 667.
+- Un héros trop jeune pour nourrir reste dans la liste, et dit à partir de quel niveau il le peut.
+
+Encore à confirmer, parce que la planche ne les montrait pas :
+
 - **L'ambre reste cachée jusqu'au palier 4** (F-03), qui ouvre ce qu'elle paie. Elle ne se perd pas : le tuto
   de ce palier dit que celle des coffres déjà ouverts compte, et la jauge la montre. Les étoiles d'un héros,
   la jauge d'essences vers une étoile et le plus haut niveau (« 1/30 ») restent cachés jusque-là, eux aussi ;
   les essences d'un héros à trouver gardent leur compte, qui sert à le former.
-- **Une étoile se prend en un appui**, sans confirmer : son prix et son effet sont écrits au-dessus du bouton.
-  Seul le repas, qui retire quelque chose, demande une confirmation.
 - « Dévorer » n'apparaît pas sur un héros commun, qui n'a personne à dévorer. Sinon il reste, éteint, avec sa
   raison : aucun héros moins rare, ou le héros est en route.
-- Le portrait est plus petit sur la fiche d'un héros qui grandit, pour que l'étoile soit visible sans défiler
-  sur un téléphone de 375 × 667.
 - Un niveau gagné en combattant se lit dans le rapport, sans fête ni son : il arrive pendant l'absence.
 
 ## Conséquences
@@ -236,9 +269,12 @@ vrais duels du moteur, jour par jour du palier 6 à la fin ; chaque camp a l'arm
 - Au début de la saison, un héros pèse peu (1 à 6 % avec son bonus propre) : son effet vient avec le jeu.
 - Aucun robot ne se bat contre de vrais joueurs : le grand combattant est un essai, avec des duels
   fabriqués. La part du PvP sera à relire avec les vraies mesures.
+- Un joueur qui monte Férocité et néglige Toxines peut voir un héros Rare au plus haut peser jusqu'à 25 %,
+  parce que le reste de son armée est plus faible. Accepté (réponse 4).
 - Aucun robot ne dévore pendant une saison : l'effet du repas sur l'équilibre n'est pas mesuré.
 - `core` a une seconde entrée, `@o27/core/hero-page` : ce que seule la page des héros lit (aperçu d'un repas,
   refus, chances des coffres). Par l'entrée commune, ce code partait au premier chargement.
 - Les composants et les styles de l'écran arrivent avec la page des héros ou le rapport. Le premier chargement
-  passe de 373,0 à 374,6 Ko de code, sur 375 (F-15) : environ 1,4 Ko de règles du moteur, 0,2 Ko de textes et
-  de réglages. Sortir ces textes est le chantier de l'ADR 0152, décision 8.
+  passe de 373,0 à 375,2 Ko de code, surtout des règles du moteur et des textes. C'est 221 octets de trop pour
+  le plafond de 375 Ko (F-15), mesurés sans la branche `envoi-armee`, qui entre avant et rend environ 2 Ko : à
+  remesurer une fois les deux réunies, car rien ne sort au-dessus du plafond. Sortir ces textes est le chantier de l'ADR 0152, décision 8.
