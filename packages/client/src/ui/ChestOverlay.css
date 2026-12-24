@@ -40,6 +40,11 @@
   width: min(100%, 420px);
 }
 
+.chest-stage .chest-summary-gains {
+  justify-self: center;
+  max-width: 280px;
+}
+
 .chest-stage > .glyph-close {
   position: fixed;
   top: max(var(--space-3), env(safe-area-inset-top));

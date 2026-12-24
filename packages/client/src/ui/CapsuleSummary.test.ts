@@ -162,6 +162,16 @@ describe("la liste défile, « Continuer » reste (F-10, F-11)", () => {
     );
   });
 
+  it("le pied couvre toute la largeur : aucun contour pointillé ne dépasse à côté du bouton", () => {
+    expect(declared(css, ".chest-summary", "padding")).toBe("var(--space-1) var(--space-1) 0");
+    expect(declared(css, ".chest-summary-foot", "margin")).toBe("0 calc(-1 * var(--space-1))");
+  });
+
+  it("les barres et les nombres de toutes les lignes s'alignent", () => {
+    const list = readSheet("../ui/CapsuleSummary.css");
+    expect(list).toContain("grid-template-columns: subgrid;");
+  });
+
   it("le bouton est dans ce qui défile : les flèches du clavier font défiler la liste", () => {
     const html = summary([other]);
     expect(html).toMatch(/^<div class="chest-summary".*<\/button><\/div><\/div>$/);
