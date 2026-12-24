@@ -101,7 +101,7 @@ function lineOf(gain: OrganelleGain, tier: number, lang: Lang): GainLine | null 
     const made = id === "production";
     const text = made
       ? translate(lang, resource === "bricks" ? "stat.bricksProduction" : "stat.sugarProduction")
-      : fillText(translate(lang, "gain.storage"), { r: translate(lang, `resource.${resource}`) });
+      : translate(lang, `gain.storage.${resource}`);
     const value = made
       ? changeFact(lang, perMinute(lang, now), perMinute(lang, next))
       : stored(lang, now, next);

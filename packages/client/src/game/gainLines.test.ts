@@ -5,6 +5,7 @@ import type { OrganelleId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { gainLines } from "./gainLines";
 import type { GainLine } from "./gainLines";
+import { setScience } from "./text";
 import type { Lang } from "./text";
 import { elementTier, isOrganelleOpen } from "./unlock";
 
@@ -99,6 +100,27 @@ describe("ce que donne un organite, derrière son « ? »", () => {
     const line = gainLines({ ...early, tier: 9, organelles }, "vacuole", "fr")[0];
     expect(line?.id).toBe("storage-sugar");
     expect(line === undefined ? "" : read(line)).toMatch(/^1\d\d \d{3} > 1\d\d \d{3}$/);
+  });
+
+  it("chaque réserve se nomme sans majuscule au milieu, sauf l'ATP (G-36)", () => {
+    const names = (lang: Lang, science: boolean): string[] => {
+      setScience(science);
+      const lines = gainLines(player(9, { vacuole: 3 }), "vacuole", lang);
+      setScience(true);
+      return lines.map((line) => line.text);
+    };
+    expect(names("fr", true)).toEqual([
+      "Réserve d’ATP",
+      "Réserve de lipides",
+      "Réserve de protéines",
+    ]);
+    for (const lang of ["fr", "en"] as const) {
+      for (const science of [true, false]) {
+        const all = names(lang, science);
+        expect(all).toHaveLength(3);
+        for (const name of all) expect(name.replace("ATP", "").slice(1)).not.toMatch(/\p{Lu}/u);
+      }
+    }
   });
 
   it("à bâtir, la production part de zéro, sans signe", () => {
