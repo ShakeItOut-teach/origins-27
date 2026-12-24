@@ -138,7 +138,7 @@ describe("toucher le coffre d'une quête (ADR 0177)", () => {
             className?: string;
             ref?: { current: unknown };
           }>[])
-            if (one.props.className === "capsule-top" && one.props.ref) one.props.ref.current = top;
+            if (one.props.className === "stage-head" && one.props.ref) one.props.ref.current = top;
         },
       );
       expect(flown, path).toEqual([]);

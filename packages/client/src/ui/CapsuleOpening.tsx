@@ -21,6 +21,7 @@ import { GlyphClose } from "./GlyphClose";
 import { IconLegend, LegendButton } from "./IconLegend";
 import { TakenLoot } from "./TakenLoot";
 import "./CapsuleOpening.css";
+import "./StageHead.css";
 import "./Hatch.css";
 import "./Essence.css";
 
@@ -87,10 +88,8 @@ export function CapsuleOpening(props: {
     >
       {(titleId) => (
         <>
-          <div ref={topRef} className="capsule-top">
-            <h2 id={titleId} className="hero-caps">
-              {over ? t("hero.summaryTitle") : <FactView fact={head} />}
-            </h2>
+          <div ref={topRef} className="stage-head">
+            <h2 id={titleId}>{over ? t("hero.summaryTitle") : <FactView fact={head} />}</h2>
             <LegendButton legend={legend} label={t("legend.open")} />
             <GlyphClose {...close} />
             <IconLegend legend={legend} label={t("legend.title")} entries={entries}>
