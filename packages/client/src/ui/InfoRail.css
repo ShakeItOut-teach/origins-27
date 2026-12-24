@@ -1,6 +1,6 @@
 /*
  * Les repères (ADR 0085) : une petite icône au trait par information — les alertes, le tuto, les
- * événements (ADR 0138). Sans case : l'icône seule dans la zone du doigt ; une alerte est corail. Ils sont dans la barre du haut, en ligne, juste à gauche de la bouée, au téléphone
+ * événements (ADR 0138). Une alerte est corail. Ils sont dans la barre du haut, en ligne, juste à gauche de la bouée, au téléphone
  * comme à l'ordinateur (ADR 0128 ; demande du propriétaire du 15/12/2026 : « mets le calendrier à
  * coté de la bouée, on va gagner de l'espace ! ») : les pages reprennent toute leur largeur.
  */
@@ -53,13 +53,10 @@
 .info-rail-button.has-count {
   display: flex;
   gap: var(--space-1);
-  width: calc(44px + var(--space-5));
-  padding: 0 0 0 var(--space-2);
+  justify-content: center;
+  width: calc(44px + var(--top-count, 0px));
+  padding: 0;
   border-radius: var(--radius-pill);
-}
-
-.info-rail-button.has-count.is-long {
-  width: calc(44px + var(--space-5) + var(--space-4));
 }
 
 .info-rail-count {

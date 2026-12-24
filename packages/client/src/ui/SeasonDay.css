@@ -1,5 +1,5 @@
 /* L'en-tête (ADR 0138) : la zone et le jour (le soleil, « 21 ») à gauche ; à droite, les repères, l'aide et « Ma
-   partie », en icônes au trait de 44 px. La ligne va jusqu'aux boutons qui sont là, comptés
+   partie ». La ligne va jusqu'aux boutons qui sont là, comptés
    ci-dessous (ui/InfoRail.css les pose) ; la zone se coupe seulement si elle passerait dessous. */
 .page:not(:has(.help-open)) {
   --top-buttons: 1;
@@ -22,11 +22,7 @@
 }
 
 .page:has(.info-rail-button.has-count) {
-  --top-count: var(--space-5);
-}
-
-.page:has(.info-rail-button.has-count.is-long) {
-  --top-count: calc(var(--space-5) + var(--space-4));
+  --top-count: var(--space-4);
 }
 
 .season-day {

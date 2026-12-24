@@ -34,15 +34,11 @@ export interface RailItem {
   readonly body: (leave: () => void) => ReactNode;
 }
 
-const LONG_COUNT = 4;
-
 function buttonClass(item: RailItem, isOpen: boolean): string {
-  const counted = item.count !== undefined;
   return [
     "info-rail-button",
     ...(item.danger === true ? ["is-danger"] : []),
-    ...(counted ? ["has-count"] : []),
-    ...(counted && item.count.length >= LONG_COUNT ? ["is-long"] : []),
+    ...(item.count !== undefined ? ["has-count"] : []),
     ...(isOpen ? ["is-open"] : []),
   ].join(" ");
 }
@@ -95,7 +91,7 @@ function useClose(opened: Opened, setOpened: SetOpened, rootRef: RootRef) {
 
 /**
  * Les repères (ADR 0085), dans la barre du haut, en ligne, juste à gauche de la bouée (ADR 0128) :
- * une petite icône par information, gravée et sans texte (ADR 0089 : un appui long montre son
+ * une petite icône par information (ADR 0089 : un appui long montre son
  * nom). Toucher une icône ouvre son contenu sous la barre, sans voile : le reste de l'écran reste
  * jouable. Il se pose devant la rangée des rubriques et la page, qui ne bougent pas (ADR 0130).
  * Un repère ouvert de lui-même se referme s'il cacherait `avoid` (l'élément que montre un tuto) ; ouvert d'un toucher, il

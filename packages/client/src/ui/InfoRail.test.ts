@@ -75,15 +75,11 @@ describe("les repères, dans la barre du haut", () => {
 
   it("le nom de la zone laisse au compte la largeur qu'il prend (ADR 0177)", () => {
     const dayCss = disk.readFileSync(new URL("./SeasonDay.css", import.meta.url), "utf8");
-    for (const [button, page] of [
-      [".info-rail-button.has-count", ".page:has(.info-rail-button.has-count)"],
-      [".info-rail-button.has-count.is-long", ".page:has(.info-rail-button.has-count.is-long)"],
-    ] as const) {
-      const extra = valueOf(ruleOf(dayCss, page), "--top-count") ?? "?";
-      const steps = extra.match(/var\(--space-\d\)/g) ?? [];
-      expect(steps.length).toBeGreaterThan(0);
-      expect(valueOf(ruleOf(railCss, button), "width")).toBe(`calc(44px + ${steps.join(" + ")})`);
-    }
+    const page = ruleOf(dayCss, ".page:has(.info-rail-button.has-count)");
+    expect(valueOf(page, "--top-count")).toBe("var(--space-4)");
+    const button = ruleOf(railCss, ".info-rail-button.has-count");
+    expect(valueOf(button, "width")).toBe("calc(44px + var(--top-count, 0px))");
+    expect(valueOf(button, "padding")).toBe("0");
     expect(valueOf(ruleOf(dayCss, ".season-day"), "max-width")).toContain("var(--top-count, 0px)");
   });
 

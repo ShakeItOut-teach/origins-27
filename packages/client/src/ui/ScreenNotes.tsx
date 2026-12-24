@@ -11,6 +11,7 @@ import type { ScreenAlert } from "../game/screenAlerts";
 import { fillText } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { tutorialText } from "../game/tutorial";
+import { bandStep } from "../game/tutorialRun";
 import type { Lang } from "../game/text";
 import type { TutorialView } from "../game/useTutorial";
 import { openingName } from "./CalendarSheet";
@@ -155,14 +156,14 @@ function tutoItem(props: Props): RailItem | null {
   const { t, tutorial } = props;
   const band = tutorial.band;
   if (band === null) return null;
-  const now = String(Math.min(band.done + 1, band.total));
-  const total = String(band.total);
+  const { step, total } = bandStep(band);
+  const at = { n: step, m: total };
   return {
     id: "tuto",
     gesture: "railTuto",
     label: t("rail.tuto"),
-    voice: fillText(t("rail.tutoVoice"), { n: now, m: total }),
-    count: `${now}${fillText(t("counter.of"), { n: total })}`,
+    voice: fillText(t("rail.tutoVoice"), at),
+    count: fillText(t("rail.tutoCount"), at),
     // Chaque nouvel objectif s'ouvre de lui-même : le joueur lit ce qu'il a à faire.
     wake: `${band.id}:${String(band.done)}`,
     icon: <LineIcon name="tuto" />,
