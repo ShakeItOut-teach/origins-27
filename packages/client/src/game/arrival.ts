@@ -9,7 +9,7 @@ import { LAST_BIRTH_KEY } from "./birthMemory";
 import { isRecord } from "./read";
 import { readJson, writeJson } from "./shelf";
 import type { Shelf } from "./shelf";
-import { TABS_MET_KEY, TABS_TOLD_KEY } from "./tabsMet";
+import { TABS_MET_KEY, TABS_MET_V1_KEY, TABS_TOLD_KEY } from "./tabsMet";
 import { tutorialGoal } from "./tutorialGoals";
 
 /**
@@ -88,6 +88,7 @@ export function forgetArrival(storage: Pick<Storage, "removeItem">): void {
   try {
     storage.removeItem(ARRIVAL_STEPS_KEY);
     storage.removeItem(TABS_MET_KEY);
+    storage.removeItem(TABS_MET_V1_KEY);
     storage.removeItem(LAST_BIRTH_KEY);
     storage.removeItem(TABS_TOLD_KEY);
   } catch {

@@ -1,15 +1,9 @@
-/**
- * La page de chaque bâtiment (ADR 0104, décision 3A ; ADR 0125) : toucher un bâtiment bâti dans
- * la cellule mène tout droit à ce qu'il abrite. En arrivant, un bandeau en haut de la page dit
- * son nom et son niveau ; le toucher ouvre sa fiche, où on le monte. Seules les pages déjà
- * ouvertes sont proposées (complexité progressive) : sans page, le toucher ouvre la fiche.
- */
 import { maxLevelOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId, TextKey } from "@o27/data";
 import { noteGesture } from "./gestures";
-import { settlePlace } from "./tabs";
-import type { Place, Rubric, Tab, TabsContext } from "./tabs";
+import { isInner, settlePlace } from "./tabs";
+import type { Place, Rubric, Tab, TabsContext, Waiting } from "./tabs";
 import { isVisible } from "./unlock";
 
 /** Une page : un onglet, et la rubrique visée. */
@@ -20,30 +14,24 @@ export interface HomePlace extends Place {
   readonly rubric: Rubric;
 }
 
-/**
- * La table de l'ADR 0104, dans l'ordre où les chercher : le Noyau, la Mitochondrie, le Ribosome
- * et le Centrosome n'ont que leur fiche. Les Cils, l'appareil de Golgi et le Lysosome mènent à la
- * carte de l'océan, jamais à ses événements ou à son calendrier (ADR 0125).
- */
 const HOMES: Readonly<Record<OrganelleId, readonly Home[]>> = {
   nucleus: [],
   mitochondrion: [],
   ribosome: [],
   nursery: [],
-  vacuole: [["heroes", "stock"]],
-  cilia: [["map", "chart"]],
-  golgi: [["map", "chart"]],
-  lysosome: [["map", "chart"]],
+  vacuole: [["cell", "stock"]],
+  cilia: [],
+  golgi: [],
+  lysosome: [],
   wall: [["stories", "defense"]],
-  receptor: [["map", "rivals"]],
-  reticulum: [["cell", "troops"]],
-  // Avant les évolutions, ses gènes.
+  receptor: [],
+  reticulum: [["evolve", "troops"]],
   plasmid: [
-    ["cell", "cell"],
-    ["cell", "genes"],
+    ["evolve", "cell"],
+    ["evolve", "genes"],
   ],
-  symbiosome: [["heroes", "chests"]],
-  junctions: [["more", "news"]],
+  symbiosome: [["cell", "chests"]],
+  junctions: [["alliance", "news"]],
 };
 
 /**
@@ -61,6 +49,14 @@ export function buildingPage(
     if (shown.tab === tab && shown.rubric === rubric) return { tab, rubric };
   }
   return null;
+}
+
+export function organelleWaiting(
+  id: OrganelleId,
+  waiting: Partial<Record<Rubric, Waiting>> = {},
+): Waiting | undefined {
+  const inner = HOMES[id].find(([, rubric]) => isInner(rubric));
+  return inner === undefined ? undefined : waiting[inner[1]];
 }
 
 /** Une arrivée : le bâtiment touché, et la page où il a mené. */

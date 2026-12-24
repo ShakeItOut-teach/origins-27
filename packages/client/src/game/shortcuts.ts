@@ -1,9 +1,3 @@
-/**
- * Les raccourcis clavier sur ordinateur (QV-03, ADR 0082) : les touches 1 à 5 ouvrent les
- * onglets, Entrée touche le bouton principal de la fiche ouverte. Jamais pendant qu'on écrit,
- * jamais avec Ctrl, Alt ou Cmd (ce sont les raccourcis du navigateur). Seules les fiches qui
- * marquent leur bouton principal (`data-enter`) répondent à Entrée.
- */
 import type { ComfortGesture } from "@o27/data";
 
 export type Shortcut =
@@ -47,7 +41,7 @@ export function keyForGame(press: KeyPress): boolean {
 export function shortcutOf(facts: KeyFacts): Shortcut | null {
   if (!keyForGame(facts)) return null;
   // Une fiche ouverte : on ne change pas d'onglet derrière elle.
-  if (/^[1-5]$/.test(facts.key)) {
+  if (/^[1-6]$/.test(facts.key)) {
     return facts.dialogOpen ? null : { kind: "tab", index: Number(facts.key) - 1 };
   }
   if (facts.key !== "Enter" || !facts.dialogOpen) return null;

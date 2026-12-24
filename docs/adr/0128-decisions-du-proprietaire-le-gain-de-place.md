@@ -3,6 +3,8 @@
 Date : 2026-12-16 · État : acceptée (demandes du propriétaire du 15/12/2026) · changée en partie
 par l'ADR 0130 (point 2 : une bulle de repère se pose devant la page d'onglet et la rangée des
 rubriques, qui ne descendent plus ; `--rail-pop-room` n'existe plus).
+Remplacé en partie par l'ADR 0172 (23/12/2026) : au point 3, une page dont les icônes sont sur le
+bord droit écrit le nom de la page ouverte.
 Remplace le point 4 de l'ADR 0085 pour la place des repères (« dans une colonne à gauche, sous
 les compteurs » ; « ouvre son contenu à sa droite ») et sa lecture « Sur ordinateur, la colonne
 d'icônes se pose à droite de la colonne des onglets » ; la fin du point 5 de l'ADR 0089

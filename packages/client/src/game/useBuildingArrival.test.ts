@@ -25,7 +25,7 @@ function arrivedWith(id: OrganelleId): {
   const Probe = () => {
     const arrival = useBuildingArrival(state, here, {
       go: (tab, rubric) => {
-        here = { tab, rubric: rubric ?? null };
+        here = { tab, rubric };
       },
       select: (opening) => opened.push(opening),
     });
@@ -51,13 +51,13 @@ function leaveAndComeBack(): (OrganelleId | null)[] {
     const [step, setStep] = useState(0);
     const arrival = useBuildingArrival(state, here, {
       go: (tab, rubric) => {
-        here = { tab, rubric: rubric ?? null };
+        here = { tab, rubric };
       },
       select: () => undefined,
     });
     seen[step] = arrival.id;
     if (step === 0) arrival.touch("wall");
-    if (step === 1) here = { tab: "heroes", rubric: "chests" };
+    if (step === 1) here = { tab: "cell", rubric: "chests" };
     if (step === 2) here = { tab: "stories", rubric: "defense" };
     if (step < 3) setStep(step + 1);
     return null;
@@ -76,7 +76,6 @@ describe("le hook du toucher des bâtiments (ADR 0125)", () => {
   });
 
   it("la Mitochondrie, sans page, ouvre sa fiche sur la lame, sans bandeau", () => {
-    // Sur la lame, jamais sur une page d'évolution que l'onglet Cellule aurait retenue (ADR 0134).
     expect(arrivedWith("mitochondrion")).toEqual({
       shown: null,
       here: { tab: "cell", rubric: "slide" },

@@ -94,11 +94,6 @@ function Place({
   );
 }
 
-/**
- * L'équipe (ADR 0139), en tête de l'onglet Héros : les deux places en grand, puis la porte de la
- * collection, l'ambre et le « ? » de la légende, en icônes et en chiffres. L'ambre n'existe qu'à partir de son palier
- * (`heroGrowth`, celui des troupes).
- */
 export function HeroTeam(props: Props) {
   const { state, lang } = props;
   const count = collectionCount(state.heroes);

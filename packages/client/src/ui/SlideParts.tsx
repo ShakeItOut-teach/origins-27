@@ -1,7 +1,10 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import type { BuildQueue as BuildQueueNow } from "./BuildQueue";
 import type { CellLegend as CellLegendNow } from "./CellLegend";
-import { createPart } from "../game/lazyPart";
+import { createPart, failedAction } from "../game/lazyPart";
+import type { PartGap } from "../game/lazyPart";
+import { translate } from "../game/text";
+import type { Lang } from "../game/text";
 import type { NextStep as NextStepNow } from "./NextStep";
 import type { NucleusMenu as NucleusMenuNow } from "./NucleusMenu";
 import { OnDemand } from "./OnDemand";
@@ -11,14 +14,6 @@ import type { SheetWorks as SheetWorksNow } from "./SheetWorks";
 import type { SlideLayer as SlideLayerNow } from "./SlideLayer";
 import type { SlideTable as SlideTableNow } from "./SlideTable";
 import type { SlideTools as SlideToolsNow } from "./SlideTools";
-
-/**
- * Ce qui fait la lame, au-delà de son cadre, se charge à la demande (règle F-15, ADR 0134) : les
- * organites et leurs gravures, les réglages de la lame, le menu du noyau, le tableau, le prochain
- * pas, la file des chantiers (ADR 0134, 0150), le « ? » de sa légende (G-60) ; et, pour la fiche
- * d'un organite, son « ? », son chantier et sa file. Une partie neuve n'en a pas besoin au premier
- * écran. Pendant l'attente, la lame reste là, vide autour de la cellule.
- */
 
 const slideLayer = createPart(() => import("./SlideLayer").then((module) => module.SlideLayer));
 const slideTools = createPart(() => import("./SlideTools").then((module) => module.SlideTools));
@@ -35,9 +30,31 @@ const sheetWorks = createPart(() => import("./SheetWorks").then((module) => modu
 
 const nothing = (): null => null;
 
+function noOrganelles(gap: PartGap, lang: Lang): ReactNode {
+  if (gap.kind !== "missing") return null;
+  const again = failedAction(gap.tries) === "retry";
+  return (
+    <div className="slide-gap" role="alert" data-testid="slide-gap">
+      <p>{translate(lang, "part.failed.title")}</p>
+      <button
+        type="button"
+        className="button button-small"
+        onClick={() => {
+          if (again) gap.retry();
+          else window.location.reload();
+        }}
+      >
+        {translate(lang, again ? "action.retry" : "action.reload")}
+      </button>
+    </div>
+  );
+}
+
 /** Les organites posés sur la lame. */
 export function SlideLayer(props: ComponentProps<typeof SlideLayerNow>) {
-  return <OnDemand part={slideLayer} props={props} still={nothing} />;
+  return (
+    <OnDemand part={slideLayer} props={props} still={(gap) => noOrganelles(gap, props.lang)} />
+  );
 }
 
 /**

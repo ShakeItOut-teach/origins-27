@@ -70,11 +70,12 @@ describe("l'annonce de la veille de la fin de la réserve de départ (ADR 0141, 
 });
 
 describe("le repère des événements : ce qu'il dit, et quand il s'ouvre de lui-même", () => {
-  it("la veille, l'annonce et le réveil ; une ouverture seule, sans réveil ; rien, pas de repère", () => {
-    const eve = eventsNote(producer(LAST), "fr", false);
+  it("la veille, l'annonce et le réveil ; le calendrier seul, sans réveil ; avant lui, pas de repère", () => {
+    const eve = eventsNote(producer(LAST), "fr");
     expect(eve?.reserveEnd).toBe(startReserveEndNotice(producer(LAST), "fr"));
     expect(eve?.wake).toBe(true);
-    expect(eventsNote(producer(LAST - 1), "fr", true)).toEqual({ reserveEnd: null, wake: false });
-    expect(eventsNote(producer(LAST - 1), "fr", false)).toBeNull();
+    const before = producer(LAST - 1);
+    expect(eventsNote({ ...before, tier: 6 }, "fr")).toEqual({ reserveEnd: null, wake: false });
+    expect(eventsNote(before, "fr")).toBeNull();
   });
 });

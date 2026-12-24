@@ -47,5 +47,5 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
     "Yes. A defence at least equal to the attack pushes it back. And each day, {h:nightHours} are safe from attacks.",
   "faq.Next.q": "When does the next part open?",
   "faq.Next.a":
-    "Each chapter opens on its day, or as you play. The calendar, on the map, tells you when.",
+    "Each chapter opens on its day, or as you play. The calendar, at the top, tells you when.",
 };

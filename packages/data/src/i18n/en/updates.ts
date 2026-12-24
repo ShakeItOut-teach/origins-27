@@ -2,6 +2,8 @@
 export const enUpdates = {
   "menu.updates": "What’s new",
   "gesture.updatesOpen": "What’s new opened",
+  "update.clearTabs":
+    "Each tab is named after what it holds: rankings are in Season, evolutions in Evolve. Your heroes and hero chests open from the {organelle}, in your cell.",
   "update.apexLand":
     "Setting foot on dry land no longer gives a chest. On dry land, the events that touch you bring far more, under a land name: volcanic eruption, meadow in bloom, great predator, ash cloud. Every organelle also gains one more level there.",
   "update.genesGrid":

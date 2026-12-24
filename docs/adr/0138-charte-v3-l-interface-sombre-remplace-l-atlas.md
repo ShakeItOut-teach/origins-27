@@ -15,6 +15,9 @@ en texte (points ci-dessous marqués « voir l'en-tête »).
 
 Remplacé en partie par l'ADR 0170 (23/12/2026) : Plus n'a plus de porte vers le compagnon.
 
+Remplacé en partie par l'ADR 0172 (23/12/2026) : « Plus » et ses portes n'existent plus, les pages
+d'un onglet sont dans une rangée.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

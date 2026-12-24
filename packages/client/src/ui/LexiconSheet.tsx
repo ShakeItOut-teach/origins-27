@@ -3,6 +3,7 @@ import type { TextKey } from "@o27/data";
 import { isScience, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { SheetFrame } from "./SheetFrame";
+import "./WordChoice.css";
 
 interface Props {
   readonly lang: Lang;
@@ -23,14 +24,14 @@ export function LexiconSheet({ lang, onClose, onChoose }: Props) {
       onClose={onClose}
     >
       <p className="sheet-role">{t("lexicon.intro")}</p>
-      <div className="rank-tabs" role="radiogroup">
+      <div className="word-choices" role="radiogroup">
         {([true, false] as const).map((value) => (
           <button
             key={String(value)}
             type="button"
             role="radio"
             aria-checked={science === value}
-            className={`rank-tab${science === value ? " is-on" : ""}`}
+            className={`word-choice${science === value ? " is-on" : ""}`}
             data-testid={value ? "terms-science" : "terms-simple"}
             onClick={() => {
               onChoose(value);

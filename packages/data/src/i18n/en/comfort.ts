@@ -3,7 +3,7 @@ export const enComfort = {
   "left.research": "Expressing: {name}, level {n} · {d} · ends: {at}",
   "gesture.queueIdleSeen": "“Nothing running” badge seen",
   "gesture.queueIdleFix": "“Nothing running” badge cleared during the visit",
-  "gesture.keyTab": "Tab opened with the keyboard (1 to 5)",
+  "gesture.keyTab": "Tab opened with the keyboard (1 to 6)",
   "gesture.keyGo": "Main button pressed with Enter",
   "gesture.harvestGroupOpen": "Grouped harvests opened",
   "gesture.reportsFoe": "Reports of one rival shown",

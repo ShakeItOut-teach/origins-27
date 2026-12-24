@@ -220,7 +220,7 @@ describe.each(MEASURED_CASES)(
     /** Une propriété d'une règle de la feuille, dans le premier bloc de ce sélecteur qui la porte. */
     const rule = (selector: string, name: string): string => {
       const blocks = css.matchAll(
-        new RegExp(`(?:^|\\n)${selector.replace(/[.]/g, "\\.")} \\{([^}]*)\\}`, "g"),
+        new RegExp(`(?:^|\\n)${selector.replace(/[.()]/g, "\\$&")} \\{([^}]*)\\}`, "g"),
       );
       for (const block of blocks) {
         const found = new RegExp(`(?:^|[\\s;])${name}: ([^;]+);`).exec(block[1] ?? "");
@@ -363,6 +363,27 @@ describe.each(MEASURED_CASES)(
             expect(apart(box, moved(queue(other, false), other)), also).toBeGreaterThanOrEqual(2);
           }
         }
+    });
+
+    it("la pastille d'attente ne couvre ni la file, ni le minuteur, ni le niveau", () => {
+      const SIZE = 18;
+      expect(sheet("WaitBadge.css")).toContain(`height: ${String(SIZE)}px;`);
+      const aside = ".slide-organelle:not(.is-beside):has(> .slide-queued) .on-slot";
+      const top = Number.parseFloat(rule(aside, "top"));
+      const left = Number.parseFloat(rule(aside, "left"));
+      const rest: Box = [CASE - SIZE, 0, CASE, SIZE];
+      const shifted: Box = [left, top, left + SIZE, top + SIZE];
+      for (const spot of SPOTS) {
+        const box = isBeside(spot) ? rest : shifted;
+        for (const [name, other] of Object.entries({
+          "sa file": queue(spot, false),
+          "sa file, en chantier": queue(spot, true),
+          "son minuteur": timer(spot),
+          "son niveau": level,
+        }))
+          expect(apart(box, other), `${JSON.stringify(spot)}, ${name}`).toBeGreaterThanOrEqual(0);
+      }
+      expect(apart(rest, level)).toBeGreaterThanOrEqual(0);
     });
 
     it("au repos, elle ne touche pas le minuteur d'un voisin en chantier, hors des coins", () => {

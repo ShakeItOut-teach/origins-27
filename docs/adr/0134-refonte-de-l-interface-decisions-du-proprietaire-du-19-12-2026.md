@@ -16,6 +16,8 @@ l'ADR 0151 : la cellule du milieu de la lame est la gravure de son stade, plus d
 
 Remplacé en partie par l'ADR 0170 (23/12/2026) : la rubrique Compagnon n'existe plus.
 
+Remplacé en partie par l'ADR 0172 (23/12/2026) : six onglets, sans Héros ni « Plus ».
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

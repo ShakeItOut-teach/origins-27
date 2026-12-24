@@ -8,10 +8,6 @@ import type { PlayerState } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { chestName } from "./stock";
 
-/**
- * Ce que le joueur ouvre : un coffre en attente, le cadeau d'alliance. Le coffre d'une tâche du
- * jour se prend dans Héros › Coffres (ADR 0139).
- */
 export type Opening = { readonly kind: "reward" } | { readonly kind: "gift" };
 
 /** La couleur du coffre : elle dit d'où il vient. */

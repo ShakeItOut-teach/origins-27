@@ -3,7 +3,7 @@ import type { frGenes } from "../fr/genes";
 /** English texts: the gene grid (ADR 0112). */
 export const enGenes = {
   "genes.open.title": "Genes unlocked",
-  "genes.open.text": "Their page is waiting for you in More.",
+  "genes.open.text": "Their page is waiting for you in Evolve.",
   "genes.open.go": "See the genes",
   "genes.intro.pick": "Choose {n} genes.",
   "genes.intro.pickOne": "Choose one gene.",

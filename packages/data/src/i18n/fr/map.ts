@@ -35,7 +35,7 @@ export const frMap = {
   "state.migrateBusy": "Rappelez d’abord vos cellules.",
   "state.missing": "Il vous manque des ressources.",
   "state.surface":
-    "Vous êtes dans la zone éclairée, la plus haute des eaux. La terre ferme, au-dessus, se gagne en sortant des eaux\u00A0: Plus, rubrique APEX.",
+    "Vous êtes dans la zone éclairée, la plus haute des eaux. La terre ferme, au-dessus, se gagne en sortant des eaux\u00A0: Saison, page APEX.",
   "state.surfaceSoon":
     "Vous êtes dans la zone éclairée, la plus haute des eaux. Le calendrier dit quand vous pourrez tenter d’en sortir.",
   "zone.0.name": "Abysses",

@@ -1,8 +1,3 @@
-/*
- * L'onglet Héros (ADR 0139), chargé à la demande avec sa vue : l'équipe, les coffres, la
- * collection. Interface v3 (ADR 0138) : des lignes sur le fond sombre, pas de boîtes empilées ;
- * la gravure du héros sur son papier couleur d'os, dans le cadre de sa rareté.
- */
 .heroes-view {
   display: grid;
   justify-self: stretch;
