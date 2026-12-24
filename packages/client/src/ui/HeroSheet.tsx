@@ -10,7 +10,6 @@ import { sheetLegend } from "../game/heroGrowthLegend";
 import { heroName, rarityName, rarityOf } from "../game/heroView";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { tokenMs } from "../game/tokens";
 import { Dialog } from "./Dialog";
 import { GlyphClose } from "./GlyphClose";
 import { DevourPick, DevourPreview } from "./HeroDevour";
@@ -18,6 +17,7 @@ import { HeroOverview } from "./HeroOverview";
 import { FactView } from "./FactView";
 import { IconLegend, LegendButton } from "./IconLegend";
 import { useLegend } from "../game/useLegend";
+import { useSettled } from "../game/useSettled";
 import { isVisible } from "../game/unlock";
 import { LineIcon } from "./LineIcon";
 import "./HeroSheet.css";
@@ -175,7 +175,7 @@ function StepBody(
   },
 ) {
   const { state, lang, hero, step, setStep } = props;
-  const previewed = useRef(0);
+  const preview = useSettled("--dur-appear");
   if (step.kind === "pick")
     return (
       <DevourPick
@@ -184,7 +184,7 @@ function StepBody(
         eater={hero}
         onPick={(eaten) => {
           noteGesture("heroDevourPreview");
-          previewed.current = performance.now();
+          preview.mark();
           setStep({ kind: "preview", eaten });
         }}
       />
@@ -197,7 +197,7 @@ function StepBody(
         eater={hero}
         eaten={step.eaten}
         send={props.send}
-        ready={() => performance.now() - previewed.current >= tokenMs("--dur-appear")}
+        ready={preview.ready}
         onDone={props.onFed}
       />
     );

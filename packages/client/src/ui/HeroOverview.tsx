@@ -7,6 +7,7 @@ import { reducedMotion } from "../game/motion";
 import type { Lang } from "../game/text";
 import { tokenMs } from "../game/tokens";
 import { isVisible } from "../game/unlock";
+import { useSettled } from "../game/useSettled";
 import { FactView } from "./FactView";
 import { HatchParty } from "./HatchParty";
 import { HeroExperience } from "./HeroExperience";
@@ -33,7 +34,7 @@ export function HeroOverview(props: Props) {
   const portrait = useRef<HTMLDivElement>(null);
   const spring = useRef<HTMLSpanElement>(null);
   const [won, setWon] = useState<"no" | "party" | "yes">("no");
-  const wonAt = useRef(Number.NEGATIVE_INFINITY);
+  const star = useSettled("--dur-party-again");
   useEffect(() => {
     if (won !== "party") return undefined;
     const end = setTimeout(() => {
@@ -44,7 +45,7 @@ export function HeroOverview(props: Props) {
     };
   }, [won]);
   const onStar = (): void => {
-    wonAt.current = performance.now();
+    star.mark();
     portrait.current?.scrollIntoView({ block: "nearest" });
     setWon(reducedMotion() ? "yes" : "party");
     props.onSaid(starsLabel(lang, (owned?.stars ?? 0) + 1));
@@ -70,7 +71,7 @@ export function HeroOverview(props: Props) {
           lang={lang}
           hero={hero}
           send={props.send}
-          ready={() => performance.now() - wonAt.current >= tokenMs("--dur-party-again")}
+          ready={star.ready}
           onStar={onStar}
           onChests={props.onChests}
         />
