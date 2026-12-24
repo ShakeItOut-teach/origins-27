@@ -116,9 +116,11 @@ Abandonné sous cette forme : les héros viennent des coffres (ADR 0135) et le c
   mène. Le joueur qui ne fait que récolter ne rattrape jamais celui qui combat. Son classement
   vient avec lui (ADR 0080, décision 6). Maquettes montrées au propriétaire avant de coder.
 - **Remplacé (19/12/2026, ADR 0135) :** le héros ne vient plus du compagnon mais de coffres
-  gagnés (dix à l'arrivée, un par tâche du jour). Il grandit par l'ambre, gagnée au combat : le
-  joueur qui combat le monte plus vite. Le compagnon reste cette saison ; son apprivoisement
+  gagnés (dix à l'arrivée, un par tâche du jour). Il grandissait par l'ambre, gagnée au combat :
+  le joueur qui combattait le montait plus vite. Le compagnon reste cette saison ; son apprivoisement
   partira avec l'arrivée de l'écran des héros.
+- **Remplacé à nouveau (23/12/2026, ADR 0173) :** il monte par l'expérience des combats ; l'ambre, venue
+  des coffres et un peu des unités tuées, paie ses étoiles.
 
 ### BP-08 — La carte agrandie de 30 %
 

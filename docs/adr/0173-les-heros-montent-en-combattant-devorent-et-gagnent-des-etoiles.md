@@ -91,11 +91,13 @@ suite. Quand le bonus n'est pas tout rond, le rapport garde sa valeur exacte (`h
 cent affiché : le conseil « il fallait N unités de plus » reste juste à une unité près.
 
 Ambre d'un coffre : 2 (courant), 4 (rare), 8 (précieux), 15 (exceptionnel). Ambre des unités tuées :
-l'expérience de base du combat, divisée par 200 : 1 à 3 par combat au milieu de la saison.
+l'expérience de base du combat, divisée par 200 et arrondie vers le bas. Au milieu de la saison, la
+plupart des combats n'en donnent pas (69 à 93 %, selon le joueur), les plus grands 1 ou 2 ; en tout 34 à 212 par
+saison selon le joueur, sans compter les duels contre de vrais joueurs.
 
 ### On ne peut pas tout mettre à cinq étoiles
 
-Mesuré sur huit mondes : une saison donne 950 à 1 700 d'ambre, et il en faudrait 11 100 pour les quatorze
+Mesuré sur huit mondes : une saison donne 949 à 1 520 d'ambre, et il en faudrait 11 100 pour les quatorze
 héros. Les essences paient 27 à 34 étoiles sur 70. Au mieux, trois ou quatre petits héros finissent à cinq
 étoiles, ou un seul Légendaire presque. `human.test.ts` le vérifie.
 
@@ -161,12 +163,31 @@ dernière visite et la fermeture de la saison reste dans la partie, sans être c
 
 ## La triche au ×10
 
-Deux joueurs complices pourraient se battre pour leurs héros. Ce qui les freine : les règles des duels
-(palier 6, cible d'au moins la moitié de sa puissance, trois attaques par jour et par cible, bouclier
-après une défaite, énergie), l'expérience comptée sur des unités vraiment tuées, le plafond de 30 % de sa
-propre force, l'équité, et la détection des comptes d'une même adresse (`cheat.ts`). Il reste possible de
-gagner ainsi environ un cinquième du chemin vers le niveau 30 en une saison, en y perdant des unités.
-Manger sans cesse un petit héros remonté au niveau 3 reste aussi possible : un niveau à chaque fois.
+Deux joueurs complices peuvent se battre pour leurs héros, et c'est rentable. Mesuré sur huit mondes avec les
+vrais duels du moteur, jour par jour du palier 6 à la fin ; chaque camp a l'armée d'un grand pilleur :
+
+| Qui                                                    | Expérience, en part du chemin vers le niveau 30 | Niveau 30                |
+| ------------------------------------------------------ | ----------------------------------------------- | ------------------------ |
+| Un complice perd exprès 3 attaques par jour : le garde | 145 à 157 %                                     | jour 22 ou 23            |
+| Trois victoires de justesse par jour : l'attaquant     | 62 à 68 %                                       | jamais (22 ou 23)        |
+| Les deux, l'expérience du garde passée par des repas   | un Légendaire au plus haut                      | jour 19 ou 20            |
+| Joueur honnête, 4 victoires de justesse par jour       | 82 à 91 %, plus ses combats du jeu              | niveau 29 ou 30 à la fin |
+| Joueur honnête, 8 victoires de justesse par jour       | 164 à 181 %                                     | jour 19 ou 20            |
+
+- **Ce qui freine** : le palier 6, trois attaques par jour et par cible (comptées chez l'attaquant seulement),
+  une cible d'au moins la moitié de sa puissance, l'expérience comptée sur des unités vraiment tuées, le
+  plafond de 30 % de sa propre force, et une vraie attaque pour le ×10.
+- **Ce qui ne freine pas une défaite voulue** : le bouclier et le repos de la cible ne viennent qu'après une
+  attaque gagnée ; l'énergie et les pertes sont pour le complice seul ; le défenseur n'a aucun compteur. La
+  détection (`cheat.ts`) ne juge que des pillages gagnés avec un butin : une défaite n'en laisse aucun. Il ne
+  reste que le signalement « même adresse ».
+- **Le repas répété** : monter un petit héros du niveau 1 au niveau 3 demande 8 440 d'expérience, et le dévorer
+  rend un niveau. En combattant, un niveau en demande 8 840 dès le niveau 12, et 16 320 pour le dernier : sur
+  tout le chemin vers le niveau 30, 25 % d'expérience de moins. C'est aussi par là que l'expérience d'un héros
+  qui garde la cellule passe à un Légendaire, qui ne peut pas la garder.
+- **Le Léviathan** : on peut le réattaquer sans repos après une défaite. Contre une force de 1 000, une défaite à
+  force 900 à 990 donne 234 à 246 d'expérience à chaque essai, ×2 compris ; la victoire à force égale, 248, une
+  seule fois.
 
 ## Choix de Claude, à confirmer par le propriétaire
 
@@ -178,6 +199,10 @@ Manger sans cesse un petit héros remonté au niveau 3 reste aussi possible : un
   ambre. Les y ramener est possible, mais donnerait plus d'ambre à tous : à décider.
 - Le ×10 baisse seulement quand l'attaque est moins de la moitié de la défense.
 - Tous les chiffres des tableaux, et les +30 % par étoile.
+- Aucune limite, aujourd'hui, à l'expérience ×10 qu'une même espèce donne au défenseur, ni aux défaites
+  répétées contre un Léviathan (« La triche au ×10 »).
+- Le repas répété d'un petit héros remonté au niveau 3, qui coûte moins d'expérience que combattre dès le
+  niveau 12.
 - Les briques d'une recherche passent de 580 à **590** : sans cela, la fin de saison avançait d'un jour
   dans deux mondes sur huit (« Garde le jour 23 », ADR 0141).
 - Le Symbiosome à 1 % par niveau, et les deux réglages du tournoi.
@@ -211,6 +236,9 @@ Manger sans cesse un petit héros remonté au niveau 3 reste aussi possible : un
 - Au début de la saison, un héros pèse peu (1 à 6 % avec son bonus propre) : son effet vient avec le jeu.
 - Aucun robot ne se bat contre de vrais joueurs : le grand combattant est un essai, avec des duels
   fabriqués. La part du PvP sera à relire avec les vraies mesures.
+- Aucun robot ne dévore pendant une saison : l'effet du repas sur l'équilibre n'est pas mesuré.
 - `core` a une seconde entrée, `@o27/core/hero-page` : ce que seule la page des héros lit (aperçu d'un repas,
   refus, chances des coffres). Par l'entrée commune, ce code partait au premier chargement.
-- Rien de l'écran ne pèse sur le premier chargement : tout arrive avec la page des héros ou le rapport (F-15).
+- Les composants et les styles de l'écran arrivent avec la page des héros ou le rapport. Le premier chargement
+  passe de 373,0 à 374,6 Ko de code, sur 375 (F-15) : environ 1,4 Ko de règles du moteur, 0,2 Ko de textes et
+  de réglages. Sortir ces textes est le chantier de l'ADR 0152, décision 8.

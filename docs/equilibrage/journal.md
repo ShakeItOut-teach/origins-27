@@ -5207,38 +5207,55 @@ loin ; que la différence se voie au tournoi ; et que la fin de la saison ne bou
 
 **Changement :** l'expérience à la place de l'ambre pour les niveaux, les étoiles qui multiplient, la force
 des héros recalée (tableaux de l'ADR 0173) ; Symbiosome 2 → 1 % par niveau ; unité du héros au tournoi en
-part de l'armée, au plus 40 % de l'unité APEX (75 % avant) ; briques d'une recherche 580 → 590 ;
-`movementPercent` 50 → 175.
+part de l'armée (100 millionièmes par dixième de pour cent de sa force, 3 500 par niveau du Symbiosome), au
+plus 40 % de l'unité APEX (75 % avant) ; combat et tournoi comptés en centièmes de pour cent ; briques
+d'une recherche 580 → 590 ; `movementPercent` 50 → 175.
 
 **La part des héros au tournoi**, bonus et unité, sans l'APEX. « Avant » : le monde de graine 1. « Après » :
 la médiane des huit mondes, puis le plus bas et le plus haut.
 
 | Joueur                           | Avant                        | Après                | Héros d'attaque, fin de saison |
 | -------------------------------- | ---------------------------- | -------------------- | ------------------------------ |
-| Calme (2 visites)                | 25,0 % (niveau 5, 3 étoiles) | 13,8 % (12,6 à 15,4) | niveau 2 à 3, 0 à 3 étoiles    |
-| Présent                          | 25,0 % (niveau 6, 3 étoiles) | 16,2 % (14,8 à 16,8) | niveau 5 à 6, 0 à 3 étoiles    |
-| Ne pille jamais                  | 25,0 % (niveau 6, 3 étoiles) | 15,3 % (13,6 à 16,9) | niveau 4 à 5, 0 à 3 étoiles    |
-| Grand pilleur                    | 25,0 % (niveau 8, 4 étoiles) | 17,2 % (15,6 à 18,7) | niveau 7 à 8, 0 à 3 étoiles    |
-| Grand combattant, 4 duels / jour | pas mesuré                   | 23,3 % (20,1 à 24,9) | niveau 27 à 28, 0 à 3 étoiles  |
-| Grand combattant, 8 duels / jour | pas mesuré                   | 24,1 % (20,9 à 25,0) | niveau 30, 0 à 4 étoiles       |
+| Calme (2 visites)                | 25,0 % (niveau 5, 3 étoiles) | 16,4 % (15,9 à 16,8) | niveau 2 à 3, 0 à 3 étoiles    |
+| Présent                          | 25,0 % (niveau 6, 3 étoiles) | 16,5 % (15,0 à 17,0) | niveau 5 à 6, 0 à 3 étoiles    |
+| Ne pille jamais                  | 25,0 % (niveau 6, 3 étoiles) | 16,2 % (15,5 à 16,6) | niveau 4 à 5, 0 à 3 étoiles    |
+| Grand pilleur                    | 25,0 % (niveau 8, 4 étoiles) | 17,4 % (15,7 à 17,5) | niveau 7 à 8, 0 à 3 étoiles    |
+| Grand combattant, 4 duels / jour | pas mesuré                   | 25,0 % (22,8 à 25,0) | niveau 29 à 30, 0 à 3 étoiles  |
+| Grand combattant, 8 duels / jour | pas mesuré                   | 25,0 % (22,8 à 25,0) | niveau 30, 0 à 4 étoiles       |
 
-Le grand combattant est un essai, pas un robot : au grand pilleur s'ajoutent des duels fabriqués contre un
-joueur aussi fort que lui, et une défense subie pour quatre attaques. Avec un Légendaire au niveau 30, il
-faut trois étoiles pour les 25 %, une seule avec un Mythique. Un Rare ou un Épique au plus haut
-(niveau 30, cinq étoiles) s'arrête à 21 à 23 %, un Peu commun à 18 %.
+Le grand combattant est un essai, pas un robot : au grand pilleur s'ajoutent, dès le palier 6, des duels joués
+par le moteur contre un joueur qui a la même armée que lui, gagnés de justesse, et une défense subie pour quatre
+attaques.
+
+**Qui arrive à 25 % au tournoi**, au niveau 30, sur les parties des huit mondes, du plus bas au plus haut :
+
+| Héros                   | Calme       | Présent     | Quatre visites | Ne pille jamais | Grand pilleur |
+| ----------------------- | ----------- | ----------- | -------------- | --------------- | ------------- |
+| Peu commun, 5 étoiles   | 19,1 à 19,7 | 17,5 à 18,4 | 18,7 à 19,3    | 18,2 à 19,3     | 17,4 à 17,7   |
+| Rare, 5 étoiles         | 22,7 à 23,4 | 21,0 à 21,9 | 21,9 à 23,0    | 21,6 à 23,1     | 20,8 à 21,4   |
+| Épique, 5 étoiles       | 22,7 à 23,5 | 21,1 à 21,9 | 22,0 à 23,1    | 21,7 à 23,1     | 20,9 à 21,5   |
+| Légendaire, sans étoile | 22,0 à 22,8 | 20,4 à 21,2 | 21,3 à 22,3    | 21,0 à 22,4     | 20,2 à 20,7   |
+| Légendaire, 3 étoiles   | 25,0        | 25,0        | 25,0           | 25,0            | 25,0          |
+| Mythique, 1 étoile      | 25,0        | 25,0        | 25,0           | 25,0            | 25,0          |
+
+Avec la moitié de son armée perdue, un Rare ou un Épique au plus haut monte à 23,6 % au plus. Les Rares et
+Épiques essayés sont ceux d'attaque pure (Hélicoprion, Dunkleosteus) ; un héros de mouvement est bien plus bas.
+Reste un cas non réglé, au combat comme au tournoi : chez le joueur qui monte Férocité et néglige Toxines, le
+reste de l'armée est plus faible, et un Rare au plus haut touche les 25 %.
 
 **Tout au rang 20** (graines 1 à 8, `pnpm test:mondes`, trente tests sur trente) :
 
 | Joueur          | Borne            | Avant                                 | Après                                     |
 | --------------- | ---------------- | ------------------------------------- | ----------------------------------------- |
-| Présent         | 22 à 24, un à 25 | 23, 23, 24, 22, 22, 23, 23, 24        | 22, 22, 23, 22, 23, 24, 23, 24            |
-| Grand pilleur   | 21 à 24          | 22, 24, 24, 22, 24, 24, 23, 22        | 22, 24, 23, 23, 22, 24, 23, 22            |
+| Présent         | 22 à 24, un à 25 | 23, 23, 24, 22, 22, 23, 23, 24        | 23, 22, 23, 22, 23, 24, 23, 24            |
+| Grand pilleur   | 21 à 24          | 22, 24, 24, 22, 24, 24, 23, 22        | 22, 24, 24, 23, 22, 23, 22, 22            |
 | Quatre visites  | 19 à 23          | 21, 22, 22, 22, 21, 23, 23, 22        | 22, 22, 23, 23, 21, 22, 22, 22            |
 | Ne pille jamais | 25 ou après      | jamais, 25, jamais, 26, 26, jamais ×3 | jamais, 25, jamais, 27, 25, jamais ×2, 27 |
 
-**L'ambre d'une saison** : 951 à 1 049 pour le joueur calme, 1 003 à 1 175 pour le présent, 1 080 à 1 246
-pour le grand pilleur, 1 317 à 1 504 à huit duels par jour. Il en faut 11 100 pour mettre les quatorze
-héros à cinq étoiles.
+**L'ambre d'une saison** : 949 à 1 057 pour le joueur calme, 1 003 à 1 175 pour le présent, 1 080 à 1 246
+pour le grand pilleur, 1 374 à 1 520 à huit duels par jour. Sans les duels, les unités tuées en
+donnent 34 à 212 ; des jours 11 à 18, 69 à 93 % des combats n'en donnent pas, et le plus haut est 2. Il en faut
+11 100 pour mettre les quatorze héros à cinq étoiles.
 
 **Écarté :**
 
@@ -5246,7 +5263,10 @@ héros à cinq étoiles.
   trop près des 25 % ;
 - l'unité du héros à 850 millionièmes par dixième et 300 par niveau du Symbiosome : dans le monde du test
   `tournoi.test.ts`, elle ne valait que 4,8 % chez le présent, sous sa borne de 5 %. Sur 77 couples essayés,
-  18 tiennent toutes les bornes ; 1 050 et 450 est au milieu du plus grand groupe ;
+  18 tenaient toutes les bornes, et 1 050 et 450 avait été retenu ;
+- 1 050 et 450 : un Rare ou un Épique au plus haut montait à 24,7 à 25,0 % dès que l'armée était petite ou
+  abîmée. Remplacé par 100 et 3 500. Contrepartie : le joueur calme passe de 14,5 à 16,4 % en médiane, et
+  l'unité dépend surtout du Symbiosome ; le niveau du héros compte alors presque seulement par son bonus ;
 - l'unité du héros en nombre fixe : le joueur calme, dont l'armée est petite, arrivait à 25 % sans combattre ;
 - 580 briques : 28 tests sur 30, la fin de saison trop tôt dans deux mondes. Moins de bonus d'attaque donne
   moins de protéines, donc moins de recherches, et les briques gardées vont aux bâtiments, plus vite.
@@ -5254,12 +5274,16 @@ héros à cinq étoiles.
 **À surveiller :**
 
 - les marges sont minces : celui qui ne pille jamais finit au jour 25, juste sur la borne, dans les mondes de
-  graines 2 et 5, et le présent au jour 22 dans trois mondes ;
-- un Légendaire à trois étoiles dépend des coffres : dans trois mondes sur huit, le combattant finit sans
-  aucune étoile et n'a que 21 à 24 % ;
+  graines 2 et 5, et le présent au jour 22 dans deux mondes ;
+- un Légendaire à trois étoiles dépend des coffres : dans deux mondes sur huit, le combattant finit avec
+  un Mythique sans étoile et n'a que 22,8 à 23,0 % ;
 - « aucune lignée ne gagne toutes ses rencontres » bascule d'une valeur à l'autre dans un seul monde : c'est la
   médiane des huit mondes qui fait foi. Chez le joueur aux quatre visites, que `pnpm test:mondes` ne contrôle
   pas sur ce point, une lignée gagne ses huit rencontres en médiane ;
 - les premiers jours, le bonus d'un héros est bien plus petit qu'avant (6 % d'attaque au jour 1 pour le
   présent, bonus propre compris) ;
-- la part réelle du PvP : aucun robot ne joue contre un vrai joueur. À relire avec `experience:human`.
+- la part réelle du PvP : aucun robot ne joue contre un vrai joueur. À relire avec `experience:human` ;
+- aucun robot ne dévore pendant une saison : son héros de réserve reste au niveau 1, ou a déjà des étoiles.
+  L'effet du repas sur l'équilibre n'est donc pas mesuré. À relire avec `hero:devoured` ;
+- deux complices : un seul, qui perd exprès trois attaques par jour, mène le héros qui garde la cellule au
+  niveau 30 au jour 22 ou 23 (ADR 0173, « La triche au ×10 »).
