@@ -48,7 +48,7 @@ const CHANGE = `${SLOW}
     ...soon(hours),
   }));
   state.troops = { ...state.troops, hunter: 60, armored: 60, swift: 60 };
-  state.organelles = { ...state.organelles, nursery: 6, symbiosome: 1, cilia: 1 };`;
+  state.organelles = { ...state.organelles, nursery: 6, symbiosome: 1 };`;
 
 const TABS = JSON.stringify(["cell", "evolve", "map", "stories", "season", "alliance"]);
 
