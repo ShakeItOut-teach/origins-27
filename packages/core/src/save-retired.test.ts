@@ -8,7 +8,7 @@ import { BALANCE, RETIRED_ORGANELLES } from "@o27/data";
 import { deserializeState, serializeState, summarizeAbsence } from "./index";
 import { SAVE_V27, SAVE_V27_RETIRED } from "./saves.fixture";
 import { levelCost, levelDuration, topLevel } from "./stats";
-import { withExperience, withSingleSorties } from "./save-former.fixture";
+import { withExperience, withSingleSorties, withoutCounter } from "./save-former.fixture";
 
 type Raw = Record<string, unknown> & {
   now: number;
@@ -69,7 +69,9 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
     const rest = (save: Raw): Record<string, unknown> =>
       Object.fromEntries(Object.entries(save).filter(([key]) => !changed.includes(key)));
     expect(rest(after)).toEqual(rest(before));
-    const heroes = JSON.parse(withExperience(JSON.stringify(before.heroes))) as object;
+    const heroes = JSON.parse(
+      withExperience(withoutCounter(JSON.stringify(before.heroes))),
+    ) as object;
     expect(after.heroes).toEqual({ ...heroes, bonus: 0, bonusOpened: 0 });
     // Les évolutions gagnent seulement les trois recherches des héros, à zéro (version 32).
     expect(after.evolutions).toEqual({

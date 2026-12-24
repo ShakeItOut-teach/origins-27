@@ -36,7 +36,7 @@ import {
   SAVE_V32,
   SAVE_V33,
 } from "./saves.fixture";
-import { withExperience } from "./save-former.fixture";
+import { withExperience, withoutCounter } from "./save-former.fixture";
 import { compoundPercent } from "./stats";
 import { LATER_BUILDINGS } from "./save-organelles";
 
@@ -58,7 +58,7 @@ function rewritten(former: string, version: number): string {
 }
 
 function housed(save: string): string {
-  return withExperience(save.replaceAll('"symbiosome":0', '"symbiosome":1'));
+  return withExperience(withoutCounter(save.replaceAll('"symbiosome":0', '"symbiosome":1')));
 }
 
 function withSorties(save: string): string {
@@ -439,7 +439,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
     for (const save of broken) expect(() => deserializeState(save)).toThrow(TypeError);
   });
 
-  it("une partie de la version 33 garde ses coffres de plus ouverts, et ne gagne que la liste de ses sorties", () => {
+  it("une partie de la version 33 garde ses coffres de plus ouverts, et se réécrit au format d'aujourd'hui", () => {
     const state = deserializeState(SAVE_V33);
     expect(state.version).toBe(37);
     expect(state.heroes).toMatchObject({ opened: 6, bonus: 1, bonusOpened: 1 });

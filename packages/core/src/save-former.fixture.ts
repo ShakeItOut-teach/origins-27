@@ -44,7 +44,7 @@ export function withoutCounter(former: string): string {
 }
 
 export function withExperience(former: string): string {
-  return withoutCounter(former).replace(
+  return former.replace(
     /"level":(\d+),"stars":(\d+),"absorbed":(\d+)/g,
     (_match, level: string, stars: string, absorbed: string) => {
       const grown = Number(level) + Math.ceil(Number(absorbed) / COMMON_LEVEL_STRENGTH);

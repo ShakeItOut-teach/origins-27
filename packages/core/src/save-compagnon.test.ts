@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { advance, applyOrder, deserializeState, partySize, serializeState } from "./index";
 import { SAVE_V34_COMPANION, SAVE_V34_TAMING, SAVE_V35 } from "./saves-compagnon.fixture";
-import { withExperience } from "./save-former.fixture";
+import { withExperience, withoutCounter } from "./save-former.fixture";
 import { findPredator } from "./predators";
 import { firstSortie } from "./sorties";
 
@@ -12,7 +12,7 @@ const again = (save: string): Raw => parsed(serializeState(deserializeState(save
 
 describe("une partie d'avant, avec un compagnon (ADR 0170, B-20)", () => {
   it("se relit sans lui ; ses réserves, ses gènes, ses héros et ses troupes n'ont pas changé", () => {
-    const before = parsed(withExperience(SAVE_V34_COMPANION));
+    const before = parsed(withExperience(withoutCounter(SAVE_V34_COMPANION)));
     expect(before.companion).not.toBeNull();
     const after = again(SAVE_V34_COMPANION);
     expect(after).not.toHaveProperty("companion");
@@ -35,10 +35,10 @@ describe("une partie d'avant, avec un compagnon (ADR 0170, B-20)", () => {
 });
 
 describe("l'exemple figé de la version 35", () => {
-  it("une partie de la version 35 ne change que de numéro et gagne l'expérience, à zéro (B-20)", () => {
+  it("une partie de la version 35 ne change que de numéro, gagne l'expérience, à zéro, et oublie le compteur du garanti (B-20)", () => {
     expect(parsed(SAVE_V35).version).toBe(35);
     expect(serializeState(deserializeState(SAVE_V35))).toBe(
-      withExperience(SAVE_V35).replace('"version":35', '"version":37'),
+      withExperience(withoutCounter(SAVE_V35)).replace('"version":35', '"version":37'),
     );
   });
 });
