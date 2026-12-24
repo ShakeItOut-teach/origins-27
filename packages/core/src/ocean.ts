@@ -175,7 +175,6 @@ export function cellIn(worldSeed: number, slot: number, zone: number): Point {
   return cell;
 }
 
-/** Où vit le joueur en ce moment : sa case propre s'il s'est déplacé, sinon celle de sa place. */
 export function playerCell(state: PlayerState): Point {
   return state.place ?? cellIn(state.worldSeed, state.slot, state.zone);
 }
