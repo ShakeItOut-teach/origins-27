@@ -1,4 +1,4 @@
-import { devourPreview } from "@o27/core";
+import { devourPreview } from "@o27/core/hero-page";
 import type { OrderResult, PlayerState } from "@o27/core";
 import type { HeroId, Order, TextKey } from "@o27/data";
 import { levelFact } from "../game/heroFacts";

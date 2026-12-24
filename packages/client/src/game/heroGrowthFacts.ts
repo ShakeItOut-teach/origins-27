@@ -1,4 +1,5 @@
-import { heroPower, heroProgress, heroSlotBonus } from "@o27/core";
+import { heroPower, heroSlotBonus } from "@o27/core";
+import { heroProgress } from "@o27/core/hero-page";
 import type { Heroes, OwnedHero, StarCost } from "@o27/core";
 import { BALANCE, HEROES, HERO_SLOTS } from "@o27/data";
 import type { HeroId, StatId, TextKey } from "@o27/data";

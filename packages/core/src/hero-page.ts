@@ -1,0 +1,92 @@
+import { HEROES, HERO_RARITIES } from "@o27/data";
+import type { HeroId, HeroRarity } from "@o27/data";
+import { MILLION, ordinaryOpened } from "./hero-chests";
+import { devourPlan } from "./hero-devour";
+import type { DevourRefusal, DevourState } from "./hero-devour";
+import { experienceNeeded } from "./hero-growth";
+import { starPlan } from "./hero-stars";
+import type { StarRefusal } from "./hero-stars";
+import { heroPower } from "./heroes";
+import type { Heroes, OwnedHero } from "./types";
+
+export type { DevourRefusal } from "./hero-devour";
+
+export interface HeroProgress {
+  readonly level: number;
+  readonly maxLevel: number;
+  readonly experience: number;
+  readonly needed: number | null;
+}
+
+export function heroProgress(owned: OwnedHero): HeroProgress {
+  const { level, experience } = owned;
+  return { level, maxLevel: HEROES.maxLevel, experience, needed: experienceNeeded(level) };
+}
+
+export function starUpRefusal(heroes: Heroes, hero: HeroId): StarRefusal | null {
+  const plan = starPlan(heroes, hero);
+  return "error" in plan ? plan.error : null;
+}
+
+export function devourRefusal(
+  state: DevourState,
+  eater: HeroId,
+  eaten: HeroId,
+): DevourRefusal | null {
+  const plan = devourPlan(state, eater, eaten);
+  return "error" in plan ? plan.error : null;
+}
+
+export interface HeroState extends OwnedHero {
+  readonly power: number;
+}
+
+export interface MealPreview {
+  readonly levels: number;
+  readonly eater: { readonly before: HeroState; readonly after: HeroState };
+  readonly eaten: { readonly before: HeroState; readonly after: HeroState };
+}
+
+export function devourPreview(
+  state: DevourState,
+  eater: HeroId,
+  eaten: HeroId,
+): MealPreview | null {
+  const plan = devourPlan(state, eater, eaten);
+  const big = state.heroes.owned[eater];
+  const small = state.heroes.owned[eaten];
+  if ("error" in plan || big === undefined || small === undefined) return null;
+  const shown = (hero: HeroId, owned: OwnedHero): HeroState => ({
+    ...owned,
+    power: heroPower(hero, owned),
+  });
+  return {
+    levels: plan.levels,
+    eater: { before: shown(eater, big), after: shown(eater, plan.eater) },
+    eaten: { before: shown(eaten, small), after: shown(eaten, plan.eaten) },
+  };
+}
+
+export interface ChestChance {
+  readonly rarity: HeroRarity;
+  readonly wholePpm: number;
+  readonly cellsPpm: number;
+}
+
+export function chestChances(): readonly ChestChance[] {
+  const whole = HERO_RARITIES.reduce((sum, rarity) => sum + HEROES.rarities[rarity].heroPpm, 0);
+  return HERO_RARITIES.map((rarity) => ({
+    rarity,
+    wholePpm: HEROES.rarities[rarity].heroPpm,
+    cellsPpm: ((MILLION - whole) * HEROES.rarities[rarity].cellsPercent) / 100,
+  }));
+}
+
+export function chestsToGuaranteed(heroes: Heroes): number {
+  return Math.max(1, HEROES.guaranteedEvery - heroes.sinceGuaranteed);
+}
+
+export function chestsToLegendary(heroes: Heroes): number {
+  const every = HEROES.legendaryGuaranteed.every;
+  return heroes.arrival + (every - (ordinaryOpened(heroes) % every));
+}

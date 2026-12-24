@@ -1,4 +1,4 @@
-import { devourPreview } from "@o27/core";
+import { devourPreview } from "@o27/core/hero-page";
 import { HEROES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { growing, grown } from "../ui/heroGrowth.fixture";

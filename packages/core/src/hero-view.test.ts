@@ -4,9 +4,6 @@
 import { HEROES, HERO_IDS, HERO_RARITIES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
-  chestChances,
-  chestsToGuaranteed,
-  chestsToLegendary,
   createPlayer,
   heroCellsNeeded,
   heroPercent,
@@ -15,6 +12,7 @@ import {
   newHeroes,
   openHeroChests,
 } from "./index";
+import { chestChances, chestsToGuaranteed, chestsToLegendary } from "./hero-page";
 
 const T0 = 1_800_000_000_000;
 const OWN = { level: 1, stars: 0, experience: 0 };

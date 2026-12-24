@@ -1,5 +1,6 @@
-import { devourPreview, devourRefusal } from "@o27/core";
-import type { DevourRefusal, HeroState, PlayerState } from "@o27/core";
+import { devourPreview, devourRefusal } from "@o27/core/hero-page";
+import type { PlayerState } from "@o27/core";
+import type { DevourRefusal, HeroState } from "@o27/core/hero-page";
 import { HEROES, HERO_IDS, HERO_RARITIES } from "@o27/data";
 import type { HeroId, TextKey } from "@o27/data";
 import { line } from "./facts";

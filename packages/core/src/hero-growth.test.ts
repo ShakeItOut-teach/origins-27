@@ -7,10 +7,10 @@ import {
   createPlayer,
   experienceNeeded,
   experienceOf,
-  heroProgress,
   serializeState,
   deserializeState,
 } from "./index";
+import { heroProgress } from "./hero-page";
 import type { Battle, BattleSide, GameEvent, OwnedHero, PlayerState } from "./index";
 import { trackReports } from "./reports";
 

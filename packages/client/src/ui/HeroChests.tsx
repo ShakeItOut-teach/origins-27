@@ -1,4 +1,4 @@
-import { chestChances, chestsToGuaranteed } from "@o27/core";
+import { chestChances, chestsToGuaranteed } from "@o27/core/hero-page";
 import type { PlayerState } from "@o27/core";
 import { HEROES } from "@o27/data";
 import type { TextKey } from "@o27/data";

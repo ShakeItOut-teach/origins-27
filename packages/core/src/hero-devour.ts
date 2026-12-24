@@ -1,6 +1,5 @@
 import { HEROES, HERO_RARITIES } from "@o27/data";
 import type { HeroId } from "@o27/data";
-import { heroPower } from "./heroes";
 import { isHeroAway } from "./sortie-hero";
 import type { OrderErrorCode, OwnedHero, PlayerState, Step } from "./types";
 
@@ -34,7 +33,7 @@ function meal(eater: OwnedHero, eaten: OwnedHero): Meal {
   };
 }
 
-function devourPlan(
+export function devourPlan(
   state: DevourState,
   eater: HeroId,
   eaten: HeroId,
@@ -48,45 +47,6 @@ function devourPlan(
   if (big.level >= HEROES.maxLevel) return { error: "maxLevel" };
   const planned = meal(big, small);
   return planned.levels <= 0 ? { error: "tooSmallMeal" } : planned;
-}
-
-export function devourRefusal(
-  state: DevourState,
-  eater: HeroId,
-  eaten: HeroId,
-): DevourRefusal | null {
-  const plan = devourPlan(state, eater, eaten);
-  return "error" in plan ? plan.error : null;
-}
-
-export interface HeroState extends OwnedHero {
-  readonly power: number;
-}
-
-export interface MealPreview {
-  readonly levels: number;
-  readonly eater: { readonly before: HeroState; readonly after: HeroState };
-  readonly eaten: { readonly before: HeroState; readonly after: HeroState };
-}
-
-export function devourPreview(
-  state: DevourState,
-  eater: HeroId,
-  eaten: HeroId,
-): MealPreview | null {
-  const plan = devourPlan(state, eater, eaten);
-  const big = state.heroes.owned[eater];
-  const small = state.heroes.owned[eaten];
-  if ("error" in plan || big === undefined || small === undefined) return null;
-  const shown = (hero: HeroId, owned: OwnedHero): HeroState => ({
-    ...owned,
-    power: heroPower(hero, owned),
-  });
-  return {
-    levels: plan.levels,
-    eater: { before: shown(eater, big), after: shown(eater, plan.eater) },
-    eaten: { before: shown(eaten, small), after: shown(eaten, plan.eaten) },
-  };
 }
 
 export function devourHero(

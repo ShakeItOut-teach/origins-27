@@ -1,4 +1,5 @@
-import { chestChances, createPlayer, heroSlotBonusIn } from "@o27/core";
+import { createPlayer, heroSlotBonusIn } from "@o27/core";
+import { chestChances } from "@o27/core/hero-page";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, HERO_IDS, HERO_RARITIES } from "@o27/data";
 import { createElement } from "react";

@@ -1,11 +1,5 @@
-import {
-  chestChances,
-  chestsToGuaranteed,
-  chestsToLegendary,
-  heroArmyPercent,
-  heroSlotBonus,
-  heroSlotBonusIn,
-} from "@o27/core";
+import { heroArmyPercent, heroSlotBonus, heroSlotBonusIn } from "@o27/core";
+import { chestChances, chestsToGuaranteed, chestsToLegendary } from "@o27/core/hero-page";
 import type { Heroes, OwnedHero, PlayerState } from "@o27/core";
 import {
   CHEST_RANKS,

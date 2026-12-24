@@ -9,18 +9,6 @@ export function experienceNeeded(level: number): number | null {
   return firstLevel + perLevel * (level - 1);
 }
 
-export interface HeroProgress {
-  readonly level: number;
-  readonly maxLevel: number;
-  readonly experience: number;
-  readonly needed: number | null;
-}
-
-export function heroProgress(owned: OwnedHero): HeroProgress {
-  const { level, experience } = owned;
-  return { level, maxLevel: HEROES.maxLevel, experience, needed: experienceNeeded(level) };
-}
-
 export function withExperience(owned: OwnedHero, gained: number): OwnedHero {
   let level = owned.level;
   let experience = owned.experience + gained;

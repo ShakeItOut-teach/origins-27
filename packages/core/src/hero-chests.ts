@@ -37,7 +37,7 @@ interface Draw {
   readonly legendary: boolean;
 }
 
-const MILLION = 1_000_000;
+export const MILLION = 1_000_000;
 
 /** Le tirage du coffre numéro `opened` de ce joueur, pour toute la saison. */
 function chestRng(seed: number, opened: number): Rng {
@@ -111,7 +111,7 @@ function wholeRarity(rng: Rng): HeroRarity | null {
 }
 
 /** Les coffres ordinaires déjà ouverts cette saison : ceux d'arrivée ne comptent pas. */
-function ordinaryOpened(heroes: Heroes): number {
+export function ordinaryOpened(heroes: Heroes): number {
   return Math.max(0, heroes.opened + heroes.arrival - HEROES.arrivalChests);
 }
 
@@ -243,40 +243,4 @@ export function earnHeroChests(state: PlayerState, count: number, at: number, bo
     },
     events: [{ type: "heroChestsEarned", at, count }],
   };
-}
-
-/** Les chances d'un coffre ordinaire, pour une rareté, en millionièmes. */
-export interface ChestChance {
-  readonly rarity: HeroRarity;
-  /** Un héros entier de cette rareté. */
-  readonly wholePpm: number;
-  /** Des cellules d'un héros de cette rareté. */
-  readonly cellsPpm: number;
-}
-
-/**
- * Ce qu'un coffre ordinaire peut donner, de la rareté la plus courante à la plus rare : les
- * chances que lit le tirage (`wholeRarity`, puis `rarityBy`), sans le garanti.
- */
-export function chestChances(): readonly ChestChance[] {
-  const whole = HERO_RARITIES.reduce((sum, rarity) => sum + HEROES.rarities[rarity].heroPpm, 0);
-  return HERO_RARITIES.map((rarity) => ({
-    rarity,
-    wholePpm: HEROES.rarities[rarity].heroPpm,
-    cellsPpm: ((MILLION - whole) * HEROES.rarities[rarity].cellsPercent) / 100,
-  }));
-}
-
-/** Combien de coffres, au plus, avant le héros Peu commun ou mieux garanti. */
-export function chestsToGuaranteed(heroes: Heroes): number {
-  return Math.max(1, HEROES.guaranteedEvery - heroes.sinceGuaranteed);
-}
-
-/**
- * Combien de coffres, au plus, avant le prochain Légendaire garanti (le prochain ouvert compte 1,
- * les coffres d'arrivée encore fermés aussi).
- */
-export function chestsToLegendary(heroes: Heroes): number {
-  const every = HEROES.legendaryGuaranteed.every;
-  return heroes.arrival + (every - (ordinaryOpened(heroes) % every));
 }

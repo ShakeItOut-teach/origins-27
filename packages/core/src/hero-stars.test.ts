@@ -1,7 +1,8 @@
 import { HEROES, HERO_IDS } from "@o27/data";
 import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { applyOrder, createPlayer, heroPower, newHeroes, starUpCost, starUpRefusal } from "./index";
+import { applyOrder, createPlayer, heroPower, newHeroes, starUpCost } from "./index";
+import { starUpRefusal } from "./hero-page";
 import type { Heroes, OwnedHero, PlayerState } from "./index";
 
 const T0 = 1_800_000_000_000;

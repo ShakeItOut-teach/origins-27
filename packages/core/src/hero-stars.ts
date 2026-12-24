@@ -16,7 +16,7 @@ export function starUpCost(hero: HeroId, owned: OwnedHero): StarCost | null {
 
 export type StarRefusal = "noHero" | "maxStars" | "noCells" | "insufficient";
 
-function starPlan(
+export function starPlan(
   heroes: Heroes,
   hero: HeroId,
 ): { readonly error: StarRefusal } | { readonly owned: OwnedHero; readonly cost: StarCost } {
@@ -26,11 +26,6 @@ function starPlan(
   if (cost === null) return { error: "maxStars" };
   if (heroes.cells[hero] < cost.cells) return { error: "noCells" };
   return heroes.amber < cost.amber ? { error: "insufficient" } : { owned, cost };
-}
-
-export function starUpRefusal(heroes: Heroes, hero: HeroId): StarRefusal | null {
-  const plan = starPlan(heroes, hero);
-  return "error" in plan ? plan.error : null;
 }
 
 export function starUpHero(

@@ -1,4 +1,5 @@
-import { devourPreview, heroPower, slotAccepts, starUpRefusal } from "@o27/core";
+import { heroPower, slotAccepts } from "@o27/core";
+import { devourPreview, starUpRefusal } from "@o27/core/hero-page";
 import type { PlayerState } from "@o27/core";
 import { HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { HeroId, HeroSlot, Order } from "@o27/data";

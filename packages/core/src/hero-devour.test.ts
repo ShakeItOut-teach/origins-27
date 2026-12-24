@@ -1,15 +1,8 @@
 import { HEROES } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import {
-  applyOrder,
-  createPlayer,
-  devourPreview,
-  devourRefusal,
-  heroPower,
-  newHeroes,
-  partyOf,
-} from "./index";
+import { applyOrder, createPlayer, heroPower, newHeroes, partyOf } from "./index";
+import { devourPreview, devourRefusal } from "./hero-page";
 import type { Heroes, OwnedHero, PlayerState } from "./index";
 
 const T0 = 1_800_000_000_000;
