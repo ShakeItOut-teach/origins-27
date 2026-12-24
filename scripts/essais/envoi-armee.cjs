@@ -112,27 +112,68 @@ async function keyboard(page, height) {
   await sleep(300);
 }
 
-const DEFEND = `(async () => {
-  const main = await (await fetch("/src/main.tsx")).text();
-  const sheet = await (await fetch("/src/ui/DefendSheet.tsx")).text();
-  const at = (name) => new RegExp('from "([^"]*' + name + '[^"]*)"').exec(main)[1];
-  const client = await import(at("react-dom_client"));
-  const react = await import(at("deps/react.js"));
-  const { DefendSheet } = await import("/src/ui/DefendSheet.tsx");
-  const core = await import(/from "([^"]*core[^"]*index.ts[^"]*)"/.exec(sheet)[1]);
-  const root = document.body.appendChild(document.createElement("div"));
-  const state = core.deserializeState(localStorage.getItem("o27.partie-essai.v1"));
-  const now = state.now;
-  const make = client.createRoot ?? client.default.createRoot;
-  const create = react.createElement ?? react.default.createElement;
-  make(root).render(create(DefendSheet, {
-    state: { ...state, sorties: [], escort: null },
-    lang: "fr",
-    attack: { id: "a", defenderSlot: 5, defenderName: "Trilobium abyssalis", resolveAt: now + 9e7 },
-    onClose: () => root.remove(),
-    onSend: () => true,
-  }));
+const ALLIED = `
+  state.alliance = {
+    ...{ banner: "aby", freeUntil: 0, points: 0, credits: 0, day: 0, donations: 0, helped: 0 },
+    ...{ gift: false, recommended: null, syncedAt: state.now },
+    tech: {
+      ...{ network: 0, reserves: 0, worksites: 0, pack: 0, looting: 0, currents: 0 },
+      ...{ membrane: 0, reinforcements: 0, sharedUpkeep: 0 },
+    },
+  };`;
+
+const ALLY = `{
+  ...{ id: "3f8b2c1e-6a4d-4f27-9b58-0c1d2e3f4a5b", status: "pending", summary: null, battle: null },
+  ...{ attackerSlot: 9, attackerName: "Vampyroteuthis", attackerBanner: "krk" },
+  ...{ defenderSlot: 5, defenderName: "Trilobium abyssalis", defenderBanner: "aby" },
+  ...{ arrivesAt: now + 9e7, resolveAt: now + 9e7 },
+  ...{ mine: false, aimed: false, helping: false, helpers: [] },
+}`;
+
+const FEED = `(() => {
+  const main = document.querySelector("main.page");
+  let fiber = main[Object.keys(main).find((name) => name.startsWith("__reactFiber"))];
+  while (fiber !== null && fiber.memoizedProps?.store === undefined) fiber = fiber.return;
+  const isFeeds = (hook) => {
+    const deps = hook.next?.next?.memoizedState?.deps;
+    return hook.memoizedState === null && deps?.length === 3 && deps[1] === true;
+  };
+  let hook = fiber?.memoizedState;
+  while (hook?.next && !isFeeds(hook)) hook = hook.next;
+  if (!hook?.next) return false;
+  const now = JSON.parse(localStorage.getItem("o27.partie-essai.v1")).now;
+  hook.queue.dispatch({ spies: [], attacks: [${ALLY}] });
+  fiber.memoizedProps.store.send = (order) => {
+    window.essaiOrdre = order;
+    return { ok: true, events: [] };
+  };
+  return true;
 })()`;
+
+const saved = `JSON.parse(localStorage.getItem("o27.partie-essai.v1"))`;
+
+async function openAlly(page) {
+  await touch(page, byId("tab-alliance"));
+  if (!(await page.evaluate(FEED))) return false;
+  await sleep(500);
+  return touch(page, byId("feed-defend"));
+}
+
+async function openRivalPage(page) {
+  await touch(page, byId("tab-stories"));
+  await touch(page, byId("rubric-rivals"));
+  return touch(page, ".rival:not(.is-out):not(.is-closed)");
+}
+
+async function sentAway(page, button, look) {
+  await touch(page, byId(button));
+  await sleep(1500);
+  const found = [];
+  if (await page.evaluate(`document.querySelector(".send-sheet") !== null`))
+    found.push("la fiche reste ouverte après l'envoi");
+  if (!(await page.evaluate(look))) found.push("le groupe n'est pas parti");
+  return found;
+}
 
 const SCENES = [
   { name: "tout", kind: "predator", troops: SMALL },
@@ -253,7 +294,26 @@ const SCENES = [
     act: (page) => touch(page, byId("forecast-legend")),
   },
   { name: "recolte", kind: "deposit", troops: SMALL, plain: true },
-  { name: "renfort", kind: null, troops: SMALL, inject: DEFEND },
+  {
+    name: "rival-page",
+    troops: HUGE,
+    change: LATER,
+    open: openRivalPage,
+    act: (page) => touch(page, byId("party-third")),
+    after: (page) => sentAway(page, "rival-raid", `${saved}.sorties.length === 1`),
+  },
+  {
+    name: "renfort",
+    troops: SMALL,
+    change: ALLIED,
+    open: openAlly,
+    after: (page) =>
+      sentAway(
+        page,
+        "defend-send",
+        "essaiOrdre.type === 'reinforceAlly' && essaiOrdre.slot === 5 && essaiOrdre.party.hunter === 36",
+      ),
+  },
   {
     name: "anglais",
     kind: "predator",
@@ -320,7 +380,9 @@ async function start(browser, size, scene) {
     tier: TIER,
     change: stateOf(scene),
     local: {
-      "o27.onglets.v1": JSON.stringify(["heroes", "cell", "map", "stories", "more"]),
+      "o27.onglets.v2": JSON.stringify([
+        ...["cell", "evolve", "map", "stories", "season", "alliance"],
+      ]),
       "o27.coupe.v1": JSON.stringify({
         ...{ zone: 2, world: true, view: "cut", held: true, picked: true },
       }),
@@ -342,8 +404,8 @@ async function shoot(page, size, name) {
 
 async function show(page, size, scene) {
   await scene.before?.(page);
-  if (scene.inject !== undefined) await page.evaluate(scene.inject);
-  else if (!(await touch(page, target(scene.kind)))) return [`aucune cible ${scene.kind}`];
+  const opened = await (scene.open?.(page) ?? touch(page, target(scene.kind)));
+  if (!opened) return ["la fiche ne s'ouvre pas d'ici"];
   await sleep(900);
   if (scene.keyboard === true && size.keyboard === 0) return null;
   await scene.act?.(page);
@@ -351,6 +413,7 @@ async function show(page, size, scene) {
   await sleep(500);
   const found = scene.plain === true ? [] : await page.evaluate(measure);
   await shoot(page, size, scene.name);
+  found.push(...((await scene.after?.(page)) ?? []));
   return found;
 }
 
