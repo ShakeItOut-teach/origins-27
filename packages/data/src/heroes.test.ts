@@ -105,17 +105,23 @@ describe("les héros (ADR 0135)", () => {
   it.each([
     ["fr", fr],
     ["en", en],
-  ] as const)("%s : aucun texte ne promet un autre héros que le Légendaire", (_, texts) => {
-    const promises = Object.entries(texts).filter(([, text]) => /garanti|guarant/i.test(text));
-    expect(promises.map(([key]) => key).sort()).toEqual([
-      "hero.guaranteedHit",
-      "hero.legendaryMany",
-      "hero.legendaryOne",
-      "legend.guaranteed",
-    ]);
-    const uncommon = texts["heroRarity.uncommon"].toLowerCase();
-    for (const [, text] of promises) expect(text.toLowerCase()).not.toContain(uncommon);
-  });
+  ] as const)(
+    "%s : aucun texte ne garantit autre chose que le Légendaire, ni ne nomme le Peu commun",
+    (_, texts) => {
+      const promises = Object.entries(texts).filter(([, text]) => /garanti|guarant/i.test(text));
+      expect(promises.map(([key]) => key).sort()).toEqual([
+        "hero.guaranteedHit",
+        "hero.legendaryMany",
+        "hero.legendaryOne",
+        "legend.guaranteed",
+      ]);
+      const uncommon = texts["heroRarity.uncommon"].toLowerCase();
+      const naming = Object.entries(texts).filter(([, text]) =>
+        text.toLowerCase().includes(uncommon),
+      );
+      expect(naming.map(([key]) => key)).toEqual(["heroRarity.uncommon"]);
+    },
+  );
 
   it("les rangs de coffre : de 3 cellules et 1 accélérateur à 10 et 10 (ADR 0139)", () => {
     const ranks = CHEST_RANKS.map((rank) => HEROES.chestRanks[rank]);
