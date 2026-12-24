@@ -27,6 +27,8 @@ export const enAccount = {
   "session.lost.yes": "Yes, start",
   "session.lost.no": "No, go back",
 
+  "menu.updates": "What’s new",
+  "gesture.updatesOpen": "What’s new opened",
   "menu.feedback": "Give my opinion",
   "menu.install": "Install the game",
   "menu.legal": "Rules and privacy",

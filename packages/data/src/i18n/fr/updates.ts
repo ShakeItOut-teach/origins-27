@@ -1,7 +1,5 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
-  "menu.updates": "Nouveautés",
-  "gesture.updatesOpen": "Nouveautés ouvertes",
   "update.oceanAbove":
     "L’océan se voit d’en haut\u00A0: chaque rival et chaque gisement est à sa vraie place. Touchez une case libre pour vous y déplacer.",
   "update.threeMarches":
@@ -84,3 +82,5 @@ export const frUpdates = {
   "update.mapLayers": "Les calques de l’océan\u00A0: montrez ou cachez ce qui s’y trouve.",
   "update.notifications": "Les notifications se règlent dans «\u00A0Ma partie\u00A0».",
 } as const;
+
+export type UpdateTextKey = keyof typeof frUpdates;

@@ -1,5 +1,6 @@
-import { BALANCE, HEROES, MAX_RELEASED_TIER, UPDATES } from "@o27/data";
-import type { UpdateId } from "@o27/data";
+import { BALANCE, HEROES, MAX_RELEASED_TIER } from "@o27/data";
+import { UPDATES } from "@o27/data/updates";
+import type { UpdateId } from "@o27/data/updates";
 import { afterEach, describe, expect, it } from "vitest";
 import { countGesturesOn, pendingGestures } from "./gestures";
 import { researchParts } from "./research";

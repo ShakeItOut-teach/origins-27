@@ -26,6 +26,8 @@ export const frAccount = {
   "session.lost.yes": "Oui, commencer",
   "session.lost.no": "Non, revenir",
 
+  "menu.updates": "Nouveautés",
+  "gesture.updatesOpen": "Nouveautés ouvertes",
   "menu.feedback": "Donner mon avis",
   "menu.install": "Installer le jeu",
   "menu.legal": "Règles et confidentialité",

@@ -10,6 +10,7 @@ import {
   en,
   fr,
 } from ".";
+import { enUpdates, frUpdates } from "./updates";
 import type { OrderType } from ".";
 import { enScience, frScience } from "./i18n/science";
 
@@ -50,10 +51,10 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     // L'effet « research » raccourcit les évolutions et la recherche des rangs (lot 3) ; la
     // recherche militaire est immédiate, il l'ouvre seulement.
     expect(BALANCE.organelles.reticulum.effect.kind).toBe("research");
-    for (const text of [fr["organelle.reticulum.role"], fr["update.reticulumArrives"]]) {
+    for (const text of [fr["organelle.reticulum.role"], frUpdates["update.reticulumArrives"]]) {
       expect(text).toMatch(/accélère les évolutions/);
     }
-    for (const text of [en["organelle.reticulum.role"], en["update.reticulumArrives"]]) {
+    for (const text of [en["organelle.reticulum.role"], enUpdates["update.reticulumArrives"]]) {
       expect(text).toMatch(/evolutions faster|speeds up evolutions/);
     }
   });

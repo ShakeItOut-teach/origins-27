@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { en, enAddress, enLink, fr, frAddress, frLink } from "./index";
 import { enScience, frScience } from "./i18n/science";
+import { enUpdates, enUpdatesScience, frUpdates, frUpdatesScience } from "./updates";
 
 /**
  * La voix de la charte (docs/identite/charte.md, partie 13 ; règle F-14 du cahier F) : chaque
@@ -16,6 +17,10 @@ const ALL: readonly (readonly [string, Readonly<Record<string, string | undefine
   ["enAddress", enAddress],
   ["frScience", frScience],
   ["enScience", enScience],
+  ["frUpdates", frUpdates],
+  ["enUpdates", enUpdates],
+  ["frUpdatesScience", frUpdatesScience],
+  ["enUpdatesScience", enUpdatesScience],
 ];
 
 /** Les clés (préfixées de leur recueil) dont le texte vérifie `bad`. */

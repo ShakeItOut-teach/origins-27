@@ -9,8 +9,6 @@ export type ScienceTexts = Readonly<Partial<Record<TextKey, string>>>;
 export const frScience = {
   "resource.sugar": "ATP",
   "resource.bricks": "Lipides",
-  "update.evolutionPrice":
-    "Les évolutions coûtent nettement plus d’ATP, et à peine moins de lipides.",
   "organelle.mitochondrion.name": "Mitochondrie",
   "organelle.mitochondrion.role": "La centrale de la cellule : elle produit l’ATP, son carburant.",
   "organelle.vacuole.name": "Vacuole",
@@ -88,7 +86,6 @@ export const frScience = {
 export const enScience = {
   "resource.sugar": "ATP",
   "resource.bricks": "Lipids",
-  "update.evolutionPrice": "Evolutions cost noticeably more ATP, and barely fewer lipids.",
   "organelle.mitochondrion.name": "Mitochondrion",
   "organelle.mitochondrion.role": "The cell’s power plant: it produces ATP, its fuel.",
   "organelle.vacuole.name": "Vacuole",

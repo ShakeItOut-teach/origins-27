@@ -13,6 +13,7 @@ import {
   en,
   fr,
 } from ".";
+import { enUpdates, frUpdates } from "./updates";
 
 function tierOf(order: string): number | undefined {
   return UNLOCKS.find((unlock) => unlock.orders.some((entry) => entry === order))?.tier;
@@ -103,8 +104,8 @@ describe("les héros (ADR 0135)", () => {
   });
 
   it.each([
-    ["fr", fr],
-    ["en", en],
+    ["fr", { ...fr, ...frUpdates }],
+    ["en", { ...en, ...enUpdates }],
   ] as const)(
     "%s : aucun texte ne garantit autre chose que le Légendaire, ni ne nomme le Peu commun",
     (_, texts) => {

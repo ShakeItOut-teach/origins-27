@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { en, enAddress, enLink, fr, frAddress, frLink } from "./index";
 import { enScience, frScience } from "./i18n/science";
+import { enUpdates, enUpdatesScience, frUpdates, frUpdatesScience } from "./updates";
 
 /**
  * Les noms des organites passent par leur clé, jamais écrits en dur (charte G-34) : un texte qui
@@ -19,6 +20,10 @@ const SETS: readonly (readonly [string, Readonly<Record<string, string | undefin
   ["enAddress", enAddress],
   ["frScience", frScience],
   ["enScience", enScience],
+  ["frUpdates", frUpdates],
+  ["enUpdates", enUpdates],
+  ["frUpdatesScience", frUpdatesScience],
+  ["enUpdatesScience", enUpdatesScience],
 ];
 
 const NEW_NAMES =

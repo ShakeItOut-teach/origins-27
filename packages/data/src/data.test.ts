@@ -46,6 +46,7 @@ import {
   PigmentHuesSchema,
 } from "./index";
 import { gridIsFull } from "./gene-grid";
+import { enUpdates, enUpdatesScience, frUpdates, frUpdatesScience } from "./updates";
 
 describe("table de déblocage", () => {
   it("les paliers se suivent à partir de 0", () => {
@@ -372,6 +373,16 @@ describe("textes", () => {
       expect(Object.keys(fr)).not.toContain(key);
       expect(Object.keys(frLink)).not.toContain(key);
     }
+  });
+
+  it("les notes de mise à jour : mêmes clés, aucun texte vide, aucune clé partagée", () => {
+    expect(Object.keys(enUpdates).sort()).toEqual(Object.keys(frUpdates).sort());
+    expect(Object.keys(enUpdatesScience)).toEqual(Object.keys(frUpdatesScience));
+    for (const text of [...Object.values(frUpdates), ...Object.values(enUpdates)]) {
+      expect(text.trim().length).toBeGreaterThan(0);
+      expect(text).not.toContain("'");
+    }
+    for (const key of Object.keys(frUpdates)) expect(Object.keys(fr)).not.toContain(key);
   });
 
   it("mêmes clés en français et en anglais, aucun texte vide", () => {
