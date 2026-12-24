@@ -84,10 +84,17 @@ describe("les repères, dans la barre du haut", () => {
     });
     expect(html).toContain('data-testid="rail-tuto"');
     const step = { n: 2, m: 3 };
-    expect(html).toMatch(
-      new RegExp(`data-testid="badge-tuto"[^>]*>${fillText(t("tuto.taps"), step)}<`),
-    );
+    expect(html).toMatch(/data-testid="count-tuto"[^>]*>2\/3</);
+    expect(html).not.toContain('data-testid="badge-tuto"');
     expect(html).toContain(`aria-label="${fillText(t("rail.tutoVoice"), step)}"`);
+  });
+
+  it("le drapeau du tuto passe avant les autres : ils ne bougent pas quand il change (ADR 0177)", () => {
+    const band = { id: "Build", chapter: 1, done: 1, total: 3, taps: null } as const;
+    const rails = [
+      ...render({ anoxia, tutorial: { ...tutorial, band } }).matchAll(/data-testid="(rail-\w+)"/g),
+    ].map(([, id]) => id);
+    expect(rails).toEqual(["rail-tuto", "rail-alerts"]);
   });
 
   it("l'objectif du tuto se dit, repère ouvert ou non", () => {

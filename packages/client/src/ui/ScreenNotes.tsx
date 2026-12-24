@@ -155,13 +155,14 @@ function tutoItem(props: Props): RailItem | null {
   const { t, tutorial } = props;
   const band = tutorial.band;
   if (band === null) return null;
-  const step = { n: String(Math.min(band.done + 1, band.total)), m: String(band.total) };
+  const now = String(Math.min(band.done + 1, band.total));
+  const total = String(band.total);
   return {
     id: "tuto",
     gesture: "railTuto",
     label: t("rail.tuto"),
-    voice: fillText(t("rail.tutoVoice"), step),
-    badge: fillText(t("tuto.taps"), step),
+    voice: fillText(t("rail.tutoVoice"), { n: now, m: total }),
+    count: `${now}${fillText(t("counter.of"), { n: total })}`,
     // Chaque nouvel objectif s'ouvre de lui-même : le joueur lit ce qu'il a à faire.
     wake: `${band.id}:${String(band.done)}`,
     icon: <LineIcon name="tuto" />,
@@ -253,8 +254,8 @@ export function ScreenNotes(props: Props) {
   const { t, tutorial } = props;
   const alerts = screenAlerts(props);
   const items = [
-    alerts.length > 0 ? alertsItem(alerts, props) : null,
     tutoItem(props),
+    alerts.length > 0 ? alertsItem(alerts, props) : null,
     eventsItem(props),
   ].filter((item) => item !== null);
   return (

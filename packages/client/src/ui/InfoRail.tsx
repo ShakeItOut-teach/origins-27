@@ -24,14 +24,27 @@ export interface RailItem {
   readonly icon: ReactNode;
   /** Une alerte : le repère est garance. */
   readonly danger?: boolean;
-  /** Une petite marque sur l'icône : un nombre, des étapes. */
   readonly badge?: string;
+  readonly count?: string;
   /** Quand cette valeur change, le repère s'ouvre de lui-même (un nouvel objectif de tuto). */
   readonly wake?: string;
   /** Compté quand le joueur l'ouvre d'un toucher (règle C-17). */
   readonly gesture: Gesture;
   /** Le contenu, calculé seulement quand le repère est ouvert. */
   readonly body: (leave: () => void) => ReactNode;
+}
+
+const LONG_COUNT = 4;
+
+function buttonClass(item: RailItem, isOpen: boolean): string {
+  const counted = item.count !== undefined;
+  return [
+    "info-rail-button",
+    ...(item.danger === true ? ["is-danger"] : []),
+    ...(counted ? ["has-count"] : []),
+    ...(counted && item.count.length >= LONG_COUNT ? ["is-long"] : []),
+    ...(isOpen ? ["is-open"] : []),
+  ].join(" ");
 }
 
 /** Le repère ouvert, et comment il s'est ouvert. */
@@ -125,7 +138,7 @@ export function InfoRail(props: {
             <li key={item.id} className="info-rail-item">
               <button
                 type="button"
-                className={`info-rail-button${item.danger === true ? " is-danger" : ""}${isOpen ? " is-open" : ""}`}
+                className={buttonClass(item, isOpen)}
                 data-testid={`rail-${item.id}`}
                 aria-label={item.voice}
                 title={item.label}
@@ -139,6 +152,15 @@ export function InfoRail(props: {
                 {...bind(item.label)}
               >
                 {item.icon}
+                {item.count !== undefined && (
+                  <span
+                    className="info-rail-count"
+                    aria-hidden="true"
+                    data-testid={`count-${item.id}`}
+                  >
+                    {item.count}
+                  </span>
+                )}
                 {item.badge !== undefined && (
                   <span
                     className="info-rail-badge"

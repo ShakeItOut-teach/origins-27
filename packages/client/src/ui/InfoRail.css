@@ -50,6 +50,25 @@
   background: var(--raised);
 }
 
+.info-rail-button.has-count {
+  display: flex;
+  gap: var(--space-1);
+  width: calc(44px + var(--space-5));
+  padding: 0 0 0 var(--space-2);
+  border-radius: var(--radius-pill);
+}
+
+.info-rail-button.has-count.is-long {
+  width: calc(44px + var(--space-5) + var(--space-4));
+}
+
+.info-rail-count {
+  color: var(--text);
+  font: 500 var(--font-size-1) / 1 var(--font-number);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 /* La marque : une pastille ronde, comme ce qui attend sur un onglet, au coin de l'icône. */
 .info-rail-badge {
   position: absolute;

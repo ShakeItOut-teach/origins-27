@@ -21,14 +21,22 @@
   --top-rail: 4;
 }
 
+.page:has(.info-rail-button.has-count) {
+  --top-count: var(--space-5);
+}
+
+.page:has(.info-rail-button.has-count.is-long) {
+  --top-count: calc(var(--space-5) + var(--space-4));
+}
+
 .season-day {
   position: fixed;
   top: max(var(--space-2), env(safe-area-inset-top));
   left: var(--space-3);
   z-index: var(--layer-top-bar);
   max-width: calc(
-    100% - (var(--top-buttons, 2) + var(--top-rail, 0)) * 44px - var(--space-1) - var(--space-3) -
-      var(--space-1)
+    100% - (var(--top-buttons, 2) + var(--top-rail, 0)) * 44px - var(--top-count, 0px) -
+      var(--space-1) - var(--space-3) - var(--space-1)
   );
   margin: 0;
   min-height: 44px;
@@ -69,4 +77,13 @@
   overflow: hidden;
   padding-block: var(--space-1);
   text-overflow: ellipsis;
+}
+
+@media (max-width: 340px) {
+  .page:has(.info-rail-item + .info-rail-item + .info-rail-item):has(.info-rail-button.has-count)
+    .season-zone {
+    position: absolute;
+    width: 1px;
+    clip-path: inset(50%);
+  }
 }
