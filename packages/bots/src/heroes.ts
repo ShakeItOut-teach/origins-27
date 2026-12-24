@@ -1,4 +1,4 @@
-import { heroPower, slotAccepts } from "@o27/core";
+import { heroPower, questReady, slotAccepts } from "@o27/core";
 import { devourPreview, starUpRefusal } from "@o27/core/hero-page";
 import type { PlayerState } from "@o27/core";
 import { HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
@@ -67,7 +67,7 @@ export function collectRewards(state: () => PlayerState, send: (order: Order) =>
     send({ type: "openReward", index: 0 });
   }
   (state().quests?.items ?? []).forEach((quest, index) => {
-    if (!quest.claimed && quest.progress >= quest.target) send({ type: "claimQuest", index });
+    if (questReady(quest)) send({ type: "claimQuest", index });
   });
   for (let guard = 0; guard < 60; guard++) {
     const order = nextHeroOrder(state());

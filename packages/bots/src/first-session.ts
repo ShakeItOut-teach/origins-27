@@ -17,6 +17,7 @@ import {
   levelCost,
   placeOffer,
   plannedLevel,
+  questReady,
   visiblePlaces,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
@@ -131,7 +132,7 @@ function collect(state: PlayerState, send: Send): void {
     if (done(state)) send({ type: "claimTutorial", tutorial });
   }
   (state.quests?.items ?? []).forEach((quest, index) => {
-    if (!quest.claimed && quest.progress >= quest.target) send({ type: "claimQuest", index });
+    if (questReady(quest)) send({ type: "claimQuest", index });
   });
   if (state.chests.length > 0) send({ type: "openReward", index: 0 });
   const genes = genesToChoose(state);

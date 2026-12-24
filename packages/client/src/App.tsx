@@ -6,6 +6,7 @@ import {
   helpRequests,
   leviathanThreat,
   playerAnoxia,
+  questReady,
   nextOpening,
   describeCreature,
   netRate,
@@ -70,7 +71,6 @@ import { Stock } from "./ui/Stock";
 import { sheetShape } from "./game/sheetShape";
 import { sheetShownFor } from "./game/sheetLegend";
 import { sheetOffer } from "./game/sheetOffer";
-import { questReady } from "./game/questOrder";
 import { SheetOffer } from "./ui/SheetOffer";
 import { AdvancedSheet, ordinaryPathDone } from "./ui/AdvancedSheet";
 import { LazyStrikes } from "./ui/LazyStrikes";

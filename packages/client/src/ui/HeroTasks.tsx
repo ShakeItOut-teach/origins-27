@@ -1,10 +1,10 @@
-import { MICRO, questIsAmount, questsRenewAt } from "@o27/core";
+import { MICRO, questIsAmount, questReady, questsRenewAt } from "@o27/core";
 import type { PlayerState, Quest } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { useState } from "react";
 import type { ChestLoot } from "../game/chestLoot";
 import { bonusChestFact, renewFact, takenFact, taskChestFact } from "../game/heroFacts";
-import { questReady, readyFirst, rowsIn } from "../game/questOrder";
+import { readyFirst, rowsIn } from "../game/questOrder";
 import { countOf, fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";

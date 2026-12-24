@@ -1,8 +1,5 @@
+import { questReady } from "@o27/core";
 import type { Quest } from "@o27/core";
-
-export function questReady(quest: Quest): boolean {
-  return !quest.claimed && quest.progress >= quest.target;
-}
 
 export interface QuestRow {
   readonly quest: Quest;
