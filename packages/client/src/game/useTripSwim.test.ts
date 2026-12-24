@@ -19,8 +19,7 @@ const START: WorldCamera = { x: 0, y: 0, span: 16 };
 let asked = new Map<number, (at: number) => void>();
 let boards = fakeBoards();
 let page = { hidden: false, tell: (): void => undefined };
-type Tell = (said: { readonly matches: boolean }) => void;
-const still: { matches: boolean; tell: Tell } = { matches: false, tell: () => undefined };
+const still = { matches: false };
 let sea = { current: boards.board("sea").canvas };
 
 beforeEach(() => {
@@ -29,7 +28,6 @@ beforeEach(() => {
   sea = { current: boards.board("sea").canvas };
   page = { hidden: false, tell: () => undefined };
   still.matches = false;
-  still.tell = () => undefined;
   let last = 0;
   for (const [name, stub] of Object.entries(boards.stubs)) vi.stubGlobal(name, stub);
   vi.stubGlobal("document", {
@@ -44,8 +42,8 @@ beforeEach(() => {
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1s" }));
   vi.stubGlobal("matchMedia", () => ({
     matches: still.matches,
-    addEventListener: (_: string, tell: Tell) => (still.tell = tell),
-    removeEventListener: () => (still.tell = () => undefined),
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
   }));
   vi.stubGlobal("requestAnimationFrame", (step: (at: number) => void) => {
     last += 1;
@@ -125,7 +123,7 @@ describe("la toile des troupes et sa boucle", () => {
 
   it("« réduire les animations », même réglé en route : un dessin, plus d'image demandée", () => {
     render();
-    still.tell({ matches: true });
+    still.matches = true;
     render();
     expect(asked.size).toBe(0);
     expect(stamps()).toBe(5);

@@ -1,22 +1,15 @@
-import {
-  useEffect,
-  useEffectEvent,
-  useReducer,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { FIRST_STEP, capsuleStep } from "./capsuleSteps";
 import type { CapsuleAction, CapsuleSteps } from "./capsuleSteps";
 import { noteGesture } from "./gestures";
 import { PARTIES, partyLevel } from "./hatchParty";
 import type { Reveal } from "./heroReveal";
 import { rarityOf } from "./heroView";
-import { onReducedMotionChange, reducedMotion } from "./motion";
 import { restMs } from "./revealTiming";
 import { askCue } from "./soundAsk";
 import { revealCue } from "./soundCues";
 import { tokenMs } from "./tokens";
+import { useStillness } from "./useStillness";
 
 const partyOf = (reveal: Reveal) => partyLevel(reveal, rarityOf(reveal.hero));
 
@@ -51,7 +44,7 @@ export function useCapsuleRun(reveals: readonly Reveal[]): CapsuleRun {
     (current: CapsuleSteps, action: CapsuleAction) => capsuleStep(current, action, total),
     FIRST_STEP,
   );
-  const still = useSyncExternalStore(onReducedMotionChange, reducedMotion, () => false);
+  const still = useStillness();
   const [calmAt, setCalmAt] = useState(-1);
   const reveal = reveals[steps.index];
   const open = steps.moment === "open" && !steps.done;

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
-import { onReducedMotionChange, reducedMotion } from "./motion";
 import { onPageShown } from "./pageVisibility";
 import { tokenMs } from "./tokens";
 import { readBeats, readSwimInk, SwimPainter } from "./tripPaint";
 import type { SwimScene } from "./tripScene";
 import { SwimStage } from "./tripStage";
 import type { SwimPlace } from "./tripStage";
+import { useStillness } from "./useStillness";
 import type { WorldCameraControl } from "./useWorldCamera";
 import { cellSize, project } from "./worldView";
 import type { Spot, WorldCamera, WorldFrame } from "./worldView";
@@ -27,12 +27,6 @@ const FRAMES = {
     cancelAnimationFrame(id);
   },
 };
-
-function useStillness(): boolean {
-  const [still, setStill] = useState(reducedMotion);
-  useEffect(() => onReducedMotionChange(setStill), []);
-  return still;
-}
 
 function usePageShown(): boolean {
   const [shown, setShown] = useState(true);
