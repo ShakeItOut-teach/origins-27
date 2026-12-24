@@ -28,7 +28,7 @@ function isCoord(value: unknown): value is number {
 }
 
 /** La case de l'autre camp, recopiée ; rien si elle est absente (rapport d'avant). */
-function foeAtOf(value: unknown, bad: () => never): Pick<Battle, "foeAt"> {
+function foeAtOf(value: unknown): Pick<Battle, "foeAt"> {
   if (value === undefined) return {};
   if (!isRecord(value) || !isCoord(value.x) || !isCoord(value.y)) return bad();
   return { foeAt: { x: value.x, y: value.y } };
@@ -68,9 +68,7 @@ export function writeBattle(battle: Battle): Battle {
       value: item.value,
       percent: item.percent,
       ...(item.name === undefined ? {} : { name: item.name }),
-      ...(item.level === undefined ? {} : { level: item.level }),
-      ...(item.lost === undefined ? {} : { lost: item.lost }),
-      ...(item.hundredths === undefined ? {} : { hundredths: item.hundredths }),
+      ...lineNumbers(item, item.key),
     })),
     total: entry.total,
     lossPercent: entry.lossPercent,
@@ -106,9 +104,8 @@ const LINE_NUMBERS = [
 ] as const satisfies readonly (readonly [keyof LineNumbers, readonly BattleLineKey[]])[];
 
 function lineNumbers(
-  entry: Readonly<Record<string, unknown>>,
+  entry: Readonly<Partial<Record<keyof LineNumbers, unknown>>>,
   key: BattleLineKey,
-  bad: () => never,
 ): LineNumbers {
   const numbers: LineNumbers = {};
   for (const [name, keys] of LINE_NUMBERS) {
@@ -119,6 +116,10 @@ function lineNumbers(
     numbers[name] = value;
   }
   return numbers;
+}
+
+function bad(): never {
+  throw new TypeError("sauvegarde invalide : détail du combat");
 }
 
 function isInteger(value: unknown): value is number {
@@ -135,9 +136,6 @@ export function parseBattle(value: unknown): Battle | null {
 }
 
 export function readBattle(value: unknown): Battle {
-  const bad = (): never => {
-    throw new TypeError("sauvegarde invalide : détail du combat");
-  };
   const readTroop = (entry: unknown): BattleTroop => {
     if (!isRecord(entry)) return bad();
     const troop = TROOP_IDS.find((id) => id === entry.troop);
@@ -157,7 +155,7 @@ export function readBattle(value: unknown): Battle {
       value: amount,
       percent,
       ...(name === undefined ? {} : { name }),
-      ...lineNumbers(entry, key, bad),
+      ...lineNumbers(entry, key),
     };
   };
   const readSide = (entry: unknown): BattleSide => {
@@ -187,6 +185,6 @@ export function readBattle(value: unknown): Battle {
     defender: readSide(value.defender),
     attackerWon,
     kind,
-    ...foeAtOf(value.foeAt, bad),
+    ...foeAtOf(value.foeAt),
   };
 }
