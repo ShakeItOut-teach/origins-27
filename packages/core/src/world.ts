@@ -199,6 +199,13 @@ export function cancelReturnMs(startedAt: number, returnsAt: number, now: number
   return Math.ceil(fromHome / BALANCE.expedition.cancelSpeedup);
 }
 
+export function recalledAt(startedAt: number, returnsAt: number, plannedAt?: number): number {
+  const speed = BALANCE.expedition.cancelSpeedup;
+  const goingBack = (speed * returnsAt - (plannedAt ?? 0)) / (speed - 1);
+  const goingOut = (speed * returnsAt + startedAt) / (speed + 1);
+  return plannedAt !== undefined && goingOut > (startedAt + plannedAt) / 2 ? goingBack : goingOut;
+}
+
 export interface Prey {
   /** Sa case dans le monde, précédée de « h: ». */
   readonly id: string;

@@ -1,4 +1,4 @@
-import { groupLeft, sortieArrival, sortieView } from "@o27/core";
+import { groupLeft, recalledAt, sortieArrival, sortieView } from "@o27/core";
 import type { Party, PlayerState, Sortie, SortiePhase, SortieView } from "@o27/core";
 import { BALANCE, PLACE_RESOURCE, RESOURCE_IDS } from "@o27/data";
 import type { ResourceId } from "@o27/data";
@@ -39,13 +39,20 @@ function loadOf(sortie: Sortie): ResourceId | null {
   return most ?? null;
 }
 
+function recallOf(sortie: Sortie): { readonly recalledAt?: number } {
+  if (!sortie.cancelled) return {};
+  const planned = sortie.type === "expedition" ? sortie.plannedReturnsAt : undefined;
+  return { recalledAt: recalledAt(sortie.startedAt, sortie.returnsAt, planned) };
+}
+
 function timesOf(sortie: Sortie, view: SortieView): TripTimes {
   const { startedAt, returnsAt, cancelled } = sortie;
   const arrivesAt = sortieArrival(sortie);
   if (view.phase === "waiting") {
     return { startedAt, arrivesAt, leavesAt: Infinity, returnsAt: Infinity, cancelled };
   }
-  return { startedAt, arrivesAt, leavesAt: view.resolveAt ?? arrivesAt, returnsAt, cancelled };
+  const leavesAt = view.resolveAt ?? arrivesAt;
+  return { startedAt, arrivesAt, leavesAt, returnsAt, cancelled, ...recallOf(sortie) };
 }
 
 function tripOf(sortie: Sortie, now: number): CutTrip {

@@ -1,6 +1,6 @@
 import { partyOf } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { TripPoser, turnedAt } from "./tripPose";
+import { TripPoser } from "./tripPose";
 import type { Pose } from "./tripPose";
 import {
   army,
@@ -138,11 +138,33 @@ describe("la place des cellules", () => {
     expect(posesAt(tripOf(), 100_000).every(({ load }) => load === null)).toBe(true);
   });
 
+  it("rappelée sur le retour, la bulle continue, sans refaire de demi-tour ni sauter", () => {
+    const harvest = { party: null, load: "sugar" as const };
+    const planned = 2 * OUT_MS;
+    const times = { ...TIMES, leavesAt: OUT_MS, returnsAt: planned };
+    const going = tripOf({ ...harvest, times });
+    const now = 100_000;
+    const back = {
+      ...times,
+      cancelled: true,
+      returnsAt: now + (planned - now) / 10,
+      recalledAt: now,
+    };
+    const trip = tripOf({ ...harvest, load: null, times: back });
+    const [was] = posesAt(going, now);
+    const [is] = posesAt(trip, now);
+    const [next] = posesAt(trip, now + 16);
+    if (was === undefined || is === undefined || next === undefined) throw new Error("bulle");
+    expect(Math.hypot(is.x - was.x, is.y - was.y)).toBeLessThan(2);
+    expect(Math.cos(is.turn - was.turn)).toBeGreaterThan(0.97);
+    expect(Math.cos(next.turn - was.turn)).toBeGreaterThan(0.97);
+  });
+
   it("rappelées, elles font demi-tour là où elles étaient, sans saut", () => {
     const recalled = 30_000;
-    const times = { ...TIMES, cancelled: true, returnsAt: recalled + recalled / 10 };
+    const returnsAt = recalled + recalled / 10;
+    const times = { ...TIMES, cancelled: true, returnsAt, recalledAt: recalled };
     const trip = tripOf({ times });
-    expect(turnedAt(trip)).toBeCloseTo(recalled);
     const before = middle(posesAt(tripOf(), recalled));
     const after = middle(posesAt(trip, recalled));
     expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThan(1);

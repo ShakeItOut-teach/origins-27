@@ -307,6 +307,7 @@ export {
   cellSlot,
   energyAt,
   placeOffer,
+  recalledAt,
   preyOffer,
   slotCell,
   slotPosition,

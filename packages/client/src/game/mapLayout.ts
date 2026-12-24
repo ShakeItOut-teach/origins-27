@@ -4,6 +4,7 @@ export interface TripTimes {
   readonly leavesAt: number;
   readonly returnsAt: number;
   readonly cancelled: boolean;
+  readonly recalledAt?: number;
 }
 
 /**

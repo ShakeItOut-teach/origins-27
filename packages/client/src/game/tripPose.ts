@@ -75,10 +75,7 @@ const newPose = (): Pose => ({
   load: null,
 });
 
-export function turnedAt({ times }: SwimTrip): number {
-  if (!times.cancelled) return times.leavesAt;
-  return (SPEEDUP * times.returnsAt + times.startedAt) / (SPEEDUP + 1);
-}
+export const turnedAt = ({ times }: SwimTrip): number => times.recalledAt ?? times.leavesAt;
 
 export const isHeadingBack = ({ times }: SwimTrip, now: number): boolean =>
   times.cancelled || now > times.leavesAt;
@@ -246,7 +243,8 @@ export class TripPoser {
     const lasts = Math.max(1, Math.min(stroke, (trip.times.returnsAt - from) / 3));
     turn.isBack = isHeadingBack(trip, now);
     turn.isFight = isFighting(trip, now) && trip.seats.length > 0;
-    turn.joined = turn.isBack ? (isStill ? 1 : smooth((now - from) / lasts)) : 0;
+    const isTurned = isStill || (trip.times.cancelled && from > trip.times.arrivesAt);
+    turn.joined = turn.isBack ? (isTurned ? 1 : smooth((now - from) / lasts)) : 0;
     turn.met = isStill ? 1 : smooth((now - trip.times.arrivesAt) / stroke);
   }
 
