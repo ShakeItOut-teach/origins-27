@@ -6,17 +6,11 @@ import {
   slotBonusWith,
 } from "@o27/core/hero-page";
 import type { Heroes, PlayerState } from "@o27/core";
-import {
-  CHEST_RANKS,
-  CHEST_REWARDS,
-  HEROES,
-  HERO_SLOTS,
-  HERO_SLOT_KEYS,
-  SEASON_DAYS,
-} from "@o27/data";
+import { CHEST_RANKS, HEROES, HERO_SLOTS, HERO_SLOT_KEYS, SEASON_DAYS } from "@o27/data";
 import type { HeroId, HeroRole, HeroSlot, TextKey } from "@o27/data";
 import { factIcons, legendOf, levelOf, line, signed } from "./facts";
 import type { Fact, FactIcon, FactLine, LegendEntry, LegendWords } from "./facts";
+import { chestGains } from "./chestGains";
 import type { ChestLoot } from "./chestLoot";
 import type { RevealSummary } from "./heroReveal";
 import { awayFact } from "./heroAway";
@@ -325,9 +319,7 @@ export function homeLegend(lang: Lang, state: PlayerState, taken: ChestLoot | nu
   const quests = isVisible("dailyQuests", state.tier) ? state.quests : null;
   if (quests !== null) {
     facts.push(taskChestFact(lang), bonusChestFact(lang, 0, 0), renewFact(lang, 0));
-    if (taken !== null) {
-      extra.push(...CHEST_REWARDS.filter((id) => taken[id] > 0).map(line));
-    }
+    if (taken !== null) facts.push(...chestGains(lang, taken).map(({ fact }) => fact));
   }
   return heroLegend(lang, facts, extra);
 }

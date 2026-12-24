@@ -30,6 +30,7 @@ interface Props {
   /** Envoie un ordre et rend ce que le moteur en a fait (les événements d'une ouverture). */
   readonly send: SendOrder;
   readonly onView: (view: HeroView) => void;
+  readonly onScene: (open: boolean) => void;
 }
 
 interface Opening {
@@ -99,7 +100,7 @@ function HeroesHome(
 }
 
 export function HeroesView(props: Props) {
-  const { state, lang, send } = props;
+  const { state, lang, send, onScene } = props;
   const [sheet, setSheet] = useState<HeroId | null>(null);
   const [opening, setOpening] = useState<Opening | null>(null);
   const [taken, setTaken] = useState<ChestLoot | null>(null);
@@ -110,6 +111,16 @@ export function HeroesView(props: Props) {
   const chestsShown = useCallback(() => {
     setToChests(false);
   }, []);
+  const show = (scene: Opening | null): void => {
+    setOpening(scene);
+    onScene(scene !== null);
+  };
+  useEffect(
+    () => () => {
+      onScene(false);
+    },
+    [onScene],
+  );
   const openHero = (hero: HeroId): void => {
     noteGesture("heroSheet");
     setSheet(hero);
@@ -117,12 +128,12 @@ export function HeroesView(props: Props) {
   const open = (count: number): void => {
     const before = state;
     const result = send({ type: "openHeroChest", count });
-    if (result.ok) setOpening({ reveals: revealsOf(result.events, before), taken: null });
+    if (result.ok) show({ reveals: revealsOf(result.events, before), taken: null });
   };
   const claim = (index: number): ChestLoot | null => {
     const { loot, opened } = takeQuest(send, index);
     const reveals = revealsOf(opened, state);
-    if (reveals.length > 0) setOpening({ reveals, taken: loot });
+    if (reveals.length > 0) show({ reveals, taken: loot });
     setTaken(loot);
     if (loot !== null) setTakes((count) => count + 1);
     return loot;
@@ -177,11 +188,11 @@ export function HeroesView(props: Props) {
           lang={lang}
           returnFocus={waiting.focusBack}
           onClose={() => {
-            setOpening(null);
+            show(null);
             waiting.closed("waiting");
           }}
           onSeeHeroes={() => {
-            setOpening(null);
+            show(null);
             waiting.closed("top");
             props.onView("chests");
           }}

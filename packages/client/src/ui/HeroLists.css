@@ -207,11 +207,11 @@
 }
 
 .hero-taken-res {
-  display: inline-flex;
-  gap: var(--space-1);
-  align-items: center;
   color: var(--text);
-  font-family: var(--font-number);
+}
+
+.hero-taken-res svg {
+  color: var(--icon);
 }
 
 /* La collection : une rareté par rangée de cartes. */

@@ -8,10 +8,15 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { ChestLoot } from "../game/chestLoot";
 import { mountLive } from "../game/liveHooks.fixture";
+import { onLootHome } from "../game/lootFlight";
 import { CapsuleOpening } from "./CapsuleOpening";
+import { CapsuleSummary } from "./CapsuleSummary";
+import { Dialog } from "./Dialog";
+import { GlyphClose } from "./GlyphClose";
 import { HeroChests } from "./HeroChests";
 import { HeroTasks } from "./HeroTasks";
 import { HeroesView } from "./HeroesView";
+import { TakenLoot } from "./TakenLoot";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { revealFor } from "./reveals.fixture";
 
@@ -20,22 +25,27 @@ vi.mock("react", async (original) => {
   return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
 });
 
+const drawn = (tree: unknown): unknown => {
+  const content = propsOf(tree, Dialog)?.children as ((id: string) => unknown) | undefined;
+  return content?.("titre");
+};
+
 const born = createPlayer(7, 0, 1000);
 const base = { ...born, tier: 8, heroes: { ...born.heroes, chests: 0, arrival: 0 } };
-const drawn = drawQuests(base, 0);
-const last = Math.max(...drawn.items.map((quest, index) => (quest.challenge ? -1 : index)));
-const challenge = drawn.items.findIndex((quest) => quest.challenge);
+const daily = drawQuests(base, 0);
+const last = Math.max(...daily.items.map((quest, index) => (quest.challenge ? -1 : index)));
+const challenge = daily.items.findIndex((quest) => quest.challenge);
 const ready: PlayerState = {
   ...base,
   quests: {
-    ...drawn,
-    items: drawn.items.map((quest, index) =>
+    ...daily,
+    items: daily.items.map((quest, index) =>
       index === last || index === challenge ? { ...quest, progress: quest.target } : quest,
     ),
   },
 };
 
-function page(start: PlayerState) {
+function page(start: PlayerState, shown: boolean[] = []) {
   const box = { state: start };
   const view = mountLive(HeroesView, {
     state: start,
@@ -47,6 +57,7 @@ function page(start: PlayerState) {
       return result;
     },
     onView: () => undefined,
+    onScene: (open: boolean) => shown.push(open),
   });
   const claim = (index: number): void => {
     const home = (
@@ -54,7 +65,7 @@ function page(start: PlayerState) {
     ).find((one) => one.props.onClaim);
     home?.props.onClaim?.(index);
   };
-  return { box, claim, scene: () => propsOf(view.tree(), CapsuleOpening) };
+  return { box, view, claim, scene: () => propsOf(view.tree(), CapsuleOpening) };
 }
 
 const tasks = (state: PlayerState): string =>
@@ -73,9 +84,81 @@ describe("toucher le coffre d'une quête (ADR 0177)", () => {
     expect(scene()).toBeNull();
   });
 
+  it("la scène d'une quête se signale dans le geste qui prend la quête, et se retire à la fermeture", () => {
+    const shown: boolean[] = [];
+    const { claim, scene } = page(ready, shown);
+    claim(last);
+    expect(shown).toEqual([true]);
+    scene()?.onClose();
+    expect(shown).toEqual([true, false]);
+    for (const leave of ["onSeeHeroes", "unmount"] as const) {
+      const again: boolean[] = [];
+      const other = page(ready, again);
+      other.claim(last);
+      if (leave === "unmount") other.view.unmount();
+      else other.scene()?.onSeeHeroes();
+      expect(again).toEqual([true, false]);
+    }
+  });
+
+  it("la scène refermée, les ressources de la quête partent vers leurs compteurs", () => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    vi.stubGlobal("Image", vi.fn());
+    const written = { getBoundingClientRect: () => ({ x: 10, y: 20, width: 40, height: 20 }) };
+    const asked: string[] = [];
+    const top = {
+      closest: () => null,
+      querySelector: (selector: string) => {
+        asked.push(selector);
+        return written;
+      },
+    };
+    const loot = { sugar: 80_000_000, bricks: 0, proteins: 0, energy: 2, boosts: 0 };
+    const leaves = {
+      cross: (tree: unknown) => propsOf(tree, GlyphClose)?.onClose(),
+      dialog: (tree: unknown) => propsOf(tree, Dialog)?.close?.onClose(),
+      heroes: (tree: unknown) => propsOf(tree, CapsuleSummary)?.onSeeHeroes(),
+    };
+    for (const [path, leave] of Object.entries(leaves)) {
+      const flown: string[][] = [];
+      const stop = onLootHome((launches) => flown.push(launches.map(({ kind }) => kind)));
+      const left = vi.fn();
+      const scene = mountLive(
+        CapsuleOpening,
+        { reveals: [], taken: loot, lang: "fr", onClose: left, onSeeHeroes: left },
+        (tree) => {
+          for (const one of walk(drawn(tree)) as ReactElement<{
+            className?: string;
+            ref?: { current: unknown };
+          }>[])
+            if (one.props.className === "capsule-top" && one.props.ref) one.props.ref.current = top;
+        },
+      );
+      expect(flown, path).toEqual([]);
+      leave([scene.tree(), drawn(scene.tree())]);
+      expect(flown, path).toEqual([["sugar", "energy"]]);
+      expect(left, path).toHaveBeenCalledTimes(1);
+      stop();
+      scene.unmount();
+    }
+    expect(asked).toContain('[data-flight="sugar"]');
+    const html = renderToStaticMarkup(createElement(TakenLoot, { loot, lang: "fr" }));
+    expect([...html.matchAll(/data-flight="(\w+)"/g)].map(([, kind]) => kind)).toEqual([
+      "sugar",
+      "energy",
+    ]);
+    vi.unstubAllGlobals();
+  });
+
   it("le défi donne ses ressources sans ouvrir de scène", () => {
-    const { box, claim, scene } = page(ready);
+    const shown: boolean[] = [];
+    const { box, claim, scene } = page(ready, shown);
     claim(challenge);
+    expect(shown).toEqual([]);
     expect(scene()).toBeNull();
     expect(box.state.quests?.items[challenge]?.claimed).toBe(true);
   });
@@ -108,7 +191,7 @@ describe("le point or se pose sur ce qu'il faut toucher (ADR 0177)", () => {
   });
 
   it("aucune quête finie : aucun point", () => {
-    expect(tasks({ ...base, quests: drawn })).not.toContain("wait-dot");
+    expect(tasks({ ...base, quests: daily })).not.toContain("wait-dot");
   });
 
   it("une quête prise garde sa place : rien ne bouge sous le doigt", () => {

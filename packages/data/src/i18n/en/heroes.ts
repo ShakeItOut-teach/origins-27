@@ -58,7 +58,7 @@ export const enHeroes = {
   "hero.take": "Take",
   "hero.taskChest.one": "One hero chest",
   "hero.taskChest.other": "{n} hero chests",
-  "hero.tookChest": "Hero chest taken",
+  "hero.tookChest": "Reward taken",
   "hero.challengeNote": "The challenge gives resources, not a hero chest.",
 
   "hero.collectionCount.one": "{n} hero out of {max}",

@@ -81,6 +81,7 @@ function tabPage(place: Place, arrival: OrganelleId | null, state = player()): s
       seen: 0,
       waiting: {},
       onRubric: () => undefined,
+      onScene: () => undefined,
       community: null,
       feeds: { news: nothing, chat: nothing },
       incoming: nothing,
@@ -141,7 +142,8 @@ describe("le bandeau d'arrivée se pose en haut de la page", () => {
     const act = { onOpen: () => undefined };
     const band = createElement(ArrivalBand, { state, lang: "fr", id: "symbiosome", ...act });
     const send = () => ({ ok: false as const, error: "locked" as const });
-    const props = { state, lang: "fr", view: "chests", send, onView: () => undefined } as const;
+    const nope = (): void => undefined;
+    const props = { state, lang: "fr", view: "chests", send, onView: nope, onScene: nope } as const;
     const chests = renderToStaticMarkup(
       createElement(PageArrival.Provider, { value: band }, createElement(HeroesView, props)),
     );

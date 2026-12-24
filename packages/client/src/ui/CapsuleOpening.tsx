@@ -7,6 +7,7 @@ import type { Reveal } from "../game/heroReveal";
 import { capsuleImage, heroImage } from "../game/heroView";
 import { capsuleFact, revealLegend, summaryLegend } from "../game/revealFacts";
 import { revealSaid } from "../game/revealWords";
+import { sendLootFrom } from "../game/lootFlight";
 import { takenLegend } from "../game/takenLoot";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -71,12 +72,17 @@ export function CapsuleOpening(props: {
     return [...loot, ...(open ? revealLegend(lang, head, reveal) : heroLegend(lang, [head]))];
   }, [shown, lang, taken, steps.done, open, reveal, reveals, head]);
   const over = steps.done || reveal === undefined;
+  const leave = (then: () => void) => (): void => {
+    if (taken !== null) sendLootFrom(taken, topRef.current);
+    then();
+  };
+  const close = { label: t("action.close"), onClose: leave(props.onClose) };
   return (
     <Dialog
       veilClassName="veil capsule-veil"
       className={`capsule-stage${over ? " is-over" : ""}`}
       testId="capsule-opening"
-      close={{ label: t("action.close"), onClose: props.onClose }}
+      close={close}
       initialFocus={egg}
       returnFocus={props.returnFocus}
     >
@@ -87,7 +93,7 @@ export function CapsuleOpening(props: {
               {over ? t("hero.summaryTitle") : <FactView fact={head} />}
             </h2>
             <LegendButton legend={legend} label={t("legend.open")} />
-            <GlyphClose label={t("action.close")} onClose={props.onClose} />
+            <GlyphClose {...close} />
             <IconLegend legend={legend} label={t("legend.title")} entries={entries}>
               {!open && !over && <p>{t("hero.capsuleTap")}</p>}
             </IconLegend>
@@ -101,7 +107,7 @@ export function CapsuleOpening(props: {
             {open && !over && revealSaid(lang, reveal)}
           </p>
           {over ? (
-            <CapsuleSummary reveals={reveals} lang={lang} onSeeHeroes={props.onSeeHeroes} />
+            <CapsuleSummary reveals={reveals} lang={lang} onSeeHeroes={leave(props.onSeeHeroes)} />
           ) : (
             <CapsuleScene
               key={steps.index}

@@ -150,7 +150,7 @@ describe("les zones vocales de l'ADR 0164 naissent vides", () => {
     const after = view(taken);
     expect(after.match(/role="status"/g)).toHaveLength(1);
     const region = after.slice(after.indexOf('role="status"'));
-    expect(region).toMatch(/^role="status"><span[^>]*>Coffre de héros pris</);
+    expect(region).toMatch(/^role="status"><span[^>]*>Récompense prise</);
     expect(region).toMatch(/aria-label="ATP\s: \+120".*aria-label="Protéines\s: \+40"/);
   });
 

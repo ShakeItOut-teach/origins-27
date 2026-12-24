@@ -54,6 +54,7 @@ interface Props {
   /** Envoie un ordre ; renvoie vrai s'il a été accepté. */
   readonly onOrder: (order: Order) => boolean;
   readonly send: SendOrder;
+  readonly onScene: (open: boolean) => void;
   readonly onOpenStore: () => void;
   readonly onOpenOrganelle: (id: OrganelleId) => void;
   /** La rubrique « Stock », montée ailleurs : elle garde la mémoire de ce qui est nouveau. */
@@ -168,6 +169,7 @@ function Heroes(props: Props & { readonly view: HeroView }) {
       lang={props.lang}
       view={props.view}
       send={props.send}
+      onScene={props.onScene}
       onView={props.onRubric}
     />
   );

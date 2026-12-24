@@ -63,6 +63,7 @@ function page(
       seen: 0,
       waiting: { apex: { count: 1, tone: "reward" }, reports: { count: 4, tone: "alert" } },
       onRubric: noop,
+      onScene: noop,
       community: null,
       feeds: { news: "fil", chat: "discussion" },
       incoming: null,

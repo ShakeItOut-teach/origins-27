@@ -59,7 +59,7 @@ export const frHeroes = {
   "hero.take": "Prendre",
   "hero.taskChest.one": "Un coffre de héros",
   "hero.taskChest.other": "{n} coffres de héros",
-  "hero.tookChest": "Coffre de héros pris",
+  "hero.tookChest": "Récompense prise",
   "hero.challengeNote": "Le défi donne des ressources, pas de coffre de héros.",
 
   "hero.collectionCount.one": "{n} héros sur {max}",

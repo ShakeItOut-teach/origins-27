@@ -23,6 +23,8 @@ const chestOverlay = createPart(() =>
 export interface ChestOpening {
   /** Le coffre que le joueur est en train d'ouvrir, s'il y en a un. */
   readonly opening: Opening | null;
+  readonly covers: boolean;
+  readonly onScene: (open: boolean) => void;
   /** Montre un coffre fermé, à toucher. */
   readonly present: (next: Opening) => void;
   /** La scène du coffre, à poser dans la page : rien quand aucun coffre n'est ouvert. */
@@ -42,6 +44,7 @@ function orderOf(opening: Opening): Order {
 export function useChestOpening(store: GameStore, state: PlayerState, lang: Lang): ChestOpening {
   const t = (key: TextKey): string => translate(lang, key);
   const [opening, setOpening] = useState<Opening | null>(null);
+  const [heroScene, onScene] = useState(false);
   const [count, setCount] = useState(0);
   // QV-10 : mesurer les quêtes oubliées que le moteur a gardées en coffres.
   useEffect(
@@ -96,5 +99,5 @@ export function useChestOpening(store: GameStore, state: PlayerState, lang: Lang
         }}
       />
     );
-  return { opening, present, overlay };
+  return { opening, covers: opening !== null || heroScene, onScene, present, overlay };
 }

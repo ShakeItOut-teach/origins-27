@@ -54,9 +54,11 @@ describe("le coffre d'une quête pris", () => {
       );
       const zone = html.slice(html.indexOf('role="status"'));
       expect(zone).toMatch(
-        new RegExp(`aria-label="${name.replace("+", "\\+")}"[^>]*><svg[^>]*icon-energy`),
+        new RegExp(
+          `aria-label="${name.replace("+", "\\+")}"[^>]*><span class="fact-part"><svg[^>]*data-icon="energy"`,
+        ),
       );
-      expect(zone).toMatch(/icon-energy.*<\/svg>\+2<\/span>/);
+      expect(zone).toMatch(/data-icon="energy".*<\/svg><span class="fact-text">\+2<\/span>/);
     }
   });
 
@@ -69,6 +71,7 @@ describe("le coffre d'une quête pris", () => {
       lang: "fr",
       view: "chests",
       send,
+      onScene: () => undefined,
       onView: () => undefined,
     });
     const home = (): Home => {
@@ -113,6 +116,7 @@ describe("depuis la fiche d'un héros, le chemin des coffres (G-38)", () => {
       lang: "fr",
       view: "chests",
       send: () => ({ ok: false, error: "locked" }),
+      onScene: () => undefined,
       onView: (next) => views.push(next),
     });
     type Page = ReactElement<{ readonly onOpenHero?: (hero: HeroId) => void }>;

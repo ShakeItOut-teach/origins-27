@@ -1,9 +1,8 @@
 import type { TextKey } from "@o27/data";
 import { useEffect, useId, useRef, useState } from "react";
 import { chestGains } from "../game/chestGains";
-import type { ChestLoot } from "../game/chestLoot";
 import type { ChestTone } from "../game/chestTitle";
-import { lootLaunches, sendLootHome } from "../game/lootFlight";
+import { sendLootFrom } from "../game/lootFlight";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useChestShake } from "../game/useChestShake";
@@ -28,17 +27,6 @@ interface Props {
   readonly onClose: () => void;
 }
 
-function sendHome(loot: ChestLoot, list: HTMLUListElement | null): void {
-  sendLootHome(
-    lootLaunches(loot, (kind) => {
-      const item = list?.querySelector(`[data-flight="${kind}"]`);
-      if (item === null || item === undefined) return null;
-      const box = item.getBoundingClientRect();
-      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-    }),
-  );
-}
-
 export function ChestOverlay(props: Props) {
   const { lang, title, tone, waiting, onOpen, onOpenAll } = props;
   const t = (key: TextKey): string => translate(lang, key);
@@ -54,7 +42,7 @@ export function ChestOverlay(props: Props) {
     if (done) main.current?.focus();
   }, [done, more]);
   const leave = (then: () => void) => (): void => {
-    if (loot !== null) sendHome(loot, list.current);
+    if (loot !== null) sendLootFrom(loot, list.current);
     then();
   };
   const close = { label: t("action.close"), onClose: leave(props.onClose) };

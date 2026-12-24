@@ -1,13 +1,14 @@
-import { CHEST_REWARDS } from "@o27/data";
+import { chestGains } from "./chestGains";
 import type { ChestLoot } from "./chestLoot";
-import { legendOf, line } from "./facts";
-import type { LegendEntry } from "./facts";
+import { factIcons, legendOf } from "./facts";
+import type { Fact, LegendEntry } from "./facts";
+import { takenFact } from "./heroFacts";
 import type { Lang } from "./text";
 
-export function lootIds(loot: ChestLoot): (typeof CHEST_REWARDS)[number][] {
-  return CHEST_REWARDS.filter((id) => loot[id] > 0);
+export function takenFacts(lang: Lang, loot: ChestLoot): Fact[] {
+  return [takenFact(lang), ...chestGains(lang, loot).map(({ fact }) => fact)];
 }
 
 export function takenLegend(lang: Lang, loot: ChestLoot | null): LegendEntry[] {
-  return loot === null ? [] : legendOf(lang, lootIds(loot).map(line));
+  return loot === null ? [] : legendOf(lang, factIcons(takenFacts(lang, loot)));
 }
