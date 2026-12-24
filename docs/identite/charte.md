@@ -833,8 +833,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   le léger halo clair du chapeau du coffre champignon (coffres de récompense et cadeau d'alliance,
   ADR 0139), dans sa scène d'ouverture (propriétaire, 21/12/2026, « Non les deux me vont sur les
   coffres », ADR 0152, décision 10). Un coffre de héros, qui s'ouvre en capsules, n'a pas de halo. Un seul
-  autre flou, `--hero-unknown-blur` : le héros pas encore débloqué, partout où il se montre, et lui
-  seul ; un héros débloqué est toujours net (propriétaire, 24/12/2026, ADR 0166). — _Machine, à construire (aucun `filter: blur`, `drop-shadow` ou `text-shadow` hors des jetons) ; Gardien._
+  autre flou, `--hero-unknown-blur` : le héros que le joueur n'a pas encore débloqué, dans la collection,
+  sur sa fiche, à l'ouverture des coffres et dans leur bilan ; un héros débloqué est toujours net (propriétaire, 24/12/2026, ADR 0166). Le héros d'un autre joueur, dans un
+  rapport de combat, est toujours net aussi (ADR 0168). — _Machine, à construire (aucun `filter: blur`, `drop-shadow` ou `text-shadow` hors des jetons) ; Gardien._
 - **G-59 — Toujours une couleur des jetons.** Une couleur s'écrit `var(--…)` d'un jeton de
   `theme/tokens.css` (CSS) ou vient de `cell/plate.ts` (PixiJS). Jamais un code `#…`, `rgb()`, `hsl()`,
   `0x…` ou un nom de couleur ailleurs ; jamais de `color-mix()` ni de dégradé hors de `tokens.css` ;
