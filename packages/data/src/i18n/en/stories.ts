@@ -35,6 +35,7 @@ export const enStories = {
   "battle.camp.unknown": "A rival",
   "battle.camp.noHero": "No hero",
   "battle.camp.noTroops": "No daughter cells",
+  "battle.trained": "{name}: {n} experience",
   "battle.hero.attacker": "+{p}% attack",
   "battle.hero.defender": "+{p}% defence",
   "battle.spoils.none": "No loot",

@@ -42,6 +42,14 @@ describe("la légende du rapport ouvert", () => {
       expect(times(render(shown), "key")).toBe(1);
   });
 
+  it("l'expérience du héros se lit sous le butin, et la légende la nomme (ADR 0173)", () => {
+    const trained = { hero: "heros-helicoprion", experience: 740, level: 13 } as const;
+    const html = render(report({ won: false, trained }));
+    expect(html).toContain('data-testid="battle-trained"');
+    expect(html).toContain("Niveau, et l’expérience qui le fait monter");
+    expect(render(report())).not.toContain('data-testid="battle-trained"');
+  });
+
   it("entre deux autres joueurs, la légende et la couleur sont celles du vainqueur affiché", () => {
     const names = { attacker: "Ragophe", defender: "Limule", title: "Ragophe contre Limule" };
     const html = render(report({ won: false }), false, names);

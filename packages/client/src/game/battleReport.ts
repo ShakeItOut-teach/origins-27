@@ -9,6 +9,7 @@ import { preyTarget } from "./partyMemory";
 import { lootFacts } from "./reportFacts";
 import { nameOf } from "./reportText";
 import type { BattleReport } from "./reportText";
+import { changeFact } from "./statFacts";
 import { fillText, formatCount, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -78,6 +79,27 @@ export function battleSpoils(lang: Lang, report: Report): Spoils {
   return {
     said: loot.length > 0 ? null : t(nothing(report)),
     facts: overflow === null ? loot : [...loot, overflow],
+  };
+}
+
+export function trainedFact(lang: Lang, report: Report): Fact | null {
+  const { trained, battle } = report;
+  if (trained === undefined) return null;
+  const name = heroName(lang, trained.hero);
+  const before = battle?.[battle.mine].hero?.level ?? trained.level;
+  const n = signed(lang, trained.experience);
+  const rose = before < trained.level;
+  const [from, to] = [before, trained.level].map((level) => formatCount(level, lang));
+  const level = changeFact(lang, from ?? "", to ?? "", { name: translate(lang, "label.level") });
+  const gained = fillText(translate(lang, "battle.trained"), { name, n });
+  return {
+    label: `${gained}. ${level.label}`,
+    parts: [
+      { name },
+      { icon: line("levelUp"), text: n },
+      ...(rose ? [{ level: before }, { icon: line("then"), level: trained.level }] : []),
+      ...(rose ? [] : [{ level: trained.level }]),
+    ],
   };
 }
 

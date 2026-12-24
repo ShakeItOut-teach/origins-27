@@ -1,7 +1,7 @@
 import { DAY_MS, createPlayer } from "@o27/core";
 import type { Battle, PlayerState, Report } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { battleFacing, battleSpoils, facingIcons, ownLosses } from "./battleReport";
+import { battleFacing, battleSpoils, facingIcons, ownLosses, trainedFact } from "./battleReport";
 import { battleFoe } from "./battleFoe";
 import { factIcons, line, sideShape } from "./facts";
 import type { Fact } from "./facts";
@@ -258,5 +258,30 @@ describe("qui est en face, et quel rapport s'ouvre", () => {
     expect(opened).toEqual({ reading: true, before: 300 });
     expect(reportsOpening(opened, true, 900)).toBe(opened);
     expect(reportsOpening(reportsOpening(opened, false, 900), true, 900).before).toBe(900);
+  });
+});
+
+describe("l'expérience du héros dans le rapport (ADR 0173)", () => {
+  const trained = (level: number) => ({ hero: "heros-limule", experience: 316, level }) as const;
+
+  it("dit qui a appris et combien, même quand le combat est perdu", () => {
+    for (const won of [true, false]) {
+      const fact = trainedFact("fr", report("defense", held, { won, trained: trained(3) }));
+      expect(fact?.parts).toEqual([
+        { name: "Limule" },
+        { icon: line("levelUp"), text: "+316" },
+        { level: 3 },
+      ]);
+    }
+  });
+
+  it("montre le niveau d'avant et d'après quand il a monté", () => {
+    const fact = trainedFact("fr", report("defense", held, { trained: trained(5) }));
+    expect(fact?.parts.slice(2)).toEqual([{ level: 3 }, { icon: line("then"), level: 5 }]);
+    expect(fact?.label).toMatch(/Niveau 3, puis 5$/);
+  });
+
+  it("ne dit rien quand aucun héros n'a appris", () => {
+    expect(trainedFact("fr", report("defense", held))).toBeNull();
   });
 });
