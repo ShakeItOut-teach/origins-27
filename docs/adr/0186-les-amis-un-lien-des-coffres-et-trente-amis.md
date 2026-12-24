@@ -73,7 +73,9 @@ autre océan » :
    (« C'est bien ça »). **Lecture** : elles ne servent qu'à des amis invités. **Choix de Claude** : né ailleurs, son
    coffre compte quand même, et les avantages dorment.
 6. **On peut attaquer un ami.** Un pillage toujours dans le même sens reste de la triche, avec les règles de l'ADR 0061 ;
-   **le jeu prévient avant le troisième pillage de la semaine** sans retour (« 10 oui »).
+   **le jeu prévient avant le troisième pillage de la semaine** sans retour (« 10 oui »). **Choix de Claude**, à confirmer par
+   lui : seul celui qui profite est jugé ; l'ami pillé reçoit `pas_concerne`, sauf si les deux comptes ont aussi la même
+   adresse. Seuls les pillages comptent, pas les renforts.
 7. **« Ne plus être amis »** : un seul suffit, en deux temps, et l'autre est prévenu. Aucun message libre.
 8. **Un espion aux Récepteurs de niveau 3 voit les amis** de sa cible. **Lecture** : le niveau du bâtiment ; tous les
    amis du même océan.
@@ -98,8 +100,9 @@ pas ; seule la naissance par un lien donne ces numéros. La règle B-14 le dira,
 
 **Choix de Claude**, en plus : l'onglet s'ouvre au palier 4 ; sans place entre 25 et 60 cases, la plus proche au-delà ;
 liste de 30 pleine, l'invité donne son coffre sans devenir ami ; la place d'un compte supprimé peut resservir à un ami
-invité, rendue propre (réponse au point 8 resté ouvert de l'ADR 0022, à confirmer par lui) ; une amitié finie reste visible de la détection jusqu'à
-la fin de la saison ; un signalement de même adresse reste, même entre amis.
+invité, rendue propre (réponse au point 8 resté ouvert de l'ADR 0022, à confirmer par lui) ; un pillage compte si
+l'attaque est partie pendant l'amitié ou moins de sept jours après sa fin, et le retour se regarde sur toute la saison ; un
+signalement de même adresse reste, même entre amis.
 
 ## Contradictions
 
@@ -107,13 +110,21 @@ la fin de la saison ; un signalement de même adresse reste, même entre amis.
   triche. » (ADR 0054), puni « toute seule » (ADR 0055). Les deux restent, avec un avertissement.
 - **Tranchée** (« 11 : 510 ») : l'ami qui naît ailleurs, règle venue avec la commande de la conception sans phrase de lui,
   face à « on peut déroger et passer à 501 jusqu'a 510 » (03/12/2026).
+- **Ouverte** : « tout ce qui passe entre eux (pillages, aide) va toujours dans le même sens » (ADR 0054, un choix qu'il a pris)
+  face à « S'il ne se volent pas des ressources […] ce ne sont pas des tricheurs » (ADR 0061). Des renforts toujours dans le
+  même sens, sans pillage, sont-ils de la triche ? En attendant, non : la phrase la plus récente.
 - **Ouverte** : « On laisse 30 amis maintenant » face à « ça peut être trop fort » (ADR 0029). La mesure éclaire.
 
 ## Ce qui reste à décider
 
-À la saison suivante, deux amis le restent-ils, et le jeu les remet-il dans le même océan ? « dans la suite de l'aventure »
-peut le vouloir dire. Conseil : oui aux deux, tant qu'il reste une place ordinaire (conception, partie 11). Aucune des
-branches prévues n'attend cette réponse.
+Quatre questions, posées avec leur conseil dans la conception, partie 11 :
+
+- À la saison suivante, deux amis le restent-ils, et le jeu les remet-il dans le même océan ? « dans la suite de l'aventure »
+  peut le vouloir dire. Conseil : oui aux deux, tant qu'il reste une place ordinaire. Aucune branche n'attend cette réponse.
+- L'ami pillé toujours dans le même sens est-il puni aussi ? Conseil : non. Bloque `amis-triche`.
+- Des renforts toujours dans le même sens, sans pillage, sont-ils de la triche, et des renforts rendus comptent-ils comme un
+  retour ? Conseil : non aux deux, on mesure. Bloque `amis-renforts`.
+- La place d'un compte supprimé peut-elle resservir à un ami invité ? Conseil : oui, rendue propre. Bloque `amis-donnees`.
 
 ## Écarté
 
