@@ -57,6 +57,21 @@ d'abord sur des dessins.
 6. **La description des Récepteurs** (`organelle.receptor.role`) devient sa phrase, avec une
    majuscule : « Améliore la qualité des espionnages. » En anglais : « Improves the quality of your
    spying. »
+   Le même jour, le propriétaire a accepté (« oui au reste ») six autres descriptions, mot pour mot :
+
+   | Organite   | Français                                         | Anglais                                                 |
+   | ---------- | ------------------------------------------------ | ------------------------------------------------------- |
+   | Noyau      | « Fixe le niveau maximum des autres bâtiments. » | « Sets the highest level of the other organelles. »     |
+   | Plasmide   | « Ouvre vos gènes et vos évolutions. »           | « Opens your genes and your evolutions. »               |
+   | Réticulum  | « Ouvre la recherche militaire. »                | « Opens military research. »                            |
+   | Symbiosome | « Abrite vos héros et renforce vos attaques. »   | « Houses your heroes and makes your attacks stronger. » |
+   | Jonctions  | « Renforce l’aide de vos alliés. »               | « Makes your allies’ help stronger. »                   |
+   | Centrosome | « Fait naître vos cellules filles. »             | « Grows your daughter cells. »                          |
+
+   Chacune est la même avec les vrais mots et les mots simples. Elles disent l’essentiel, pas tout : la
+   réserve monte un niveau plus haut que le Noyau, la première ligne de gènes se choisit sans
+   Plasmide, et le Symbiosome comme les Jonctions renforcent à partir de leur niveau 2.
+
 7. **Les mesures** (C-17). `knowQuick`, `knowCalm` et `knowLong` comptent toujours la lecture des cartes
    qui restent ; ces trois tutos n'y entrent plus. `tutoReward` compte leurs récompenses comme
    avant. Un geste neuf, `tutoReread`, compte une explication dépliée dans l'aide.
