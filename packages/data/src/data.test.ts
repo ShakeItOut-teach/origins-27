@@ -18,9 +18,11 @@ import {
   ZONE_EVENT_KINDS,
   en,
   enAddress,
+  enLegal,
   enLink,
   fr,
   frAddress,
+  frLegal,
   frLink,
   MAX_RELEASED_TIER,
   MUTATION_IDS,
@@ -373,6 +375,15 @@ describe("textes", () => {
       expect(Object.keys(fr)).not.toContain(key);
       expect(Object.keys(frLink)).not.toContain(key);
     }
+  });
+
+  it("les règles et la confidentialité : mêmes clés, aucun texte vide, aucune clé partagée", () => {
+    expect(Object.keys(enLegal).sort()).toEqual(Object.keys(frLegal).sort());
+    for (const text of [...Object.values(frLegal), ...Object.values(enLegal)]) {
+      expect(text.trim().length).toBeGreaterThan(0);
+      expect(text).not.toContain("'");
+    }
+    for (const key of Object.keys(frLegal)) expect(Object.keys(fr)).not.toContain(key);
   });
 
   it("les notes de mise à jour : mêmes clés, aucun texte vide, aucune clé partagée", () => {

@@ -62,27 +62,6 @@ export const frAccount = {
     "Dans l’application, le zoom à deux doigts est coupé au départ. Rallumez-le ici si vous en avez besoin. Le choix reste sur cet appareil.",
   "gesture.zoomOn": "Zoom à deux doigts rallumé, dans l’application",
   "gesture.zoomOff": "Zoom à deux doigts recoupé, dans l’application",
-  "legal.game.title": "Le jeu",
-  "legal.game.text": "Origins 27 est gratuit. Rien ne s’y achète : aucun avantage ne se paie.",
-  "legal.fair.title": "Jouer franc",
-  "legal.fair.text":
-    "Un seul compte par personne. Pas de robot ni de programme qui joue à votre place. Piller un compte qu’on tient soi-même, ou se laisser piller pour nourrir quelqu’un, c’est tricher. Un tricheur reçoit d’abord un avertissement ; s’il recommence, sa cellule redescend à la première zone ; la fois d’après, elle est effacée. Un compte qui en nourrit un autre perd sa cellule dès la première fois. Rien ne se donne ni ne s’échange entre joueurs.",
-  "legal.age.title": "Âge",
-  "legal.age.text":
-    "Le jeu s’adresse aux personnes de 15 ans et plus. Plus jeune, jouez avec l’accord d’un parent.",
-  "legal.data.title": "Ce que nous gardons",
-  "legal.data.text":
-    "Votre partie. Votre e-mail, seulement si vous le donnez pour retrouver votre partie. Les jours où vous venez, la sorte d’appareil, la langue et ce qui est joué, pour savoir si le jeu plaît. Vos avis, si vous en donnez. Si vous allumez les notifications, l’adresse d’envoi de votre appareil et les sortes choisies, jusqu’à ce que vous les éteigniez. Aucune publicité, aucun traceur d’un autre site ; rien n’est vendu ni partagé.",
-  "legal.mark.title": "Contre la triche",
-  "legal.mark.text":
-    "Pour repérer les comptes multiples, nous gardons une marque brouillée de votre adresse IP : on ne peut pas retrouver l’adresse avec. Elle est effacée au bout de {days} jours.",
-  "legal.where.title": "Où c’est gardé",
-  "legal.where.text":
-    "Les parties sont gardées chez Supabase et le site est servi par Cloudflare. Sur votre appareil, le jeu garde votre session et vos réglages.",
-  "legal.rights.title": "Vos droits",
-  "legal.rights.text":
-    "Vous pouvez supprimer votre compte, et tout ce qui est à vous, depuis ce menu, à tout moment. Pour toute question, écrivez-nous sur le Discord du jeu.",
-  "legal.discord": "Ouvrir le Discord",
   "delete.text":
     "Votre partie, votre place au classement, vos planches du Muséum et votre e-mail seront effacés pour de bon. Personne ne pourra les retrouver.",
   "delete.confirm": "Oui, tout effacer",
