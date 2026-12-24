@@ -1,0 +1,98 @@
+# ADR 0175 — Un héros Peu commun ou mieux tous les 25 coffres, sans le dire
+
+Date : 2026-12-24 · État : décidé par le propriétaire le 24/12/2026 (branche `garanti-discret`, partie de
+`prochaine-version`). Remplace le garanti du centième coffre de l'ADR 0135 et sa ligne à l'écran, décrite
+par l'ADR 0139. Garde le Légendaire garanti tous les 50 coffres (ADR 0139), sans rien y changer.
+
+## Contexte
+
+Ce qui n'est pas entre guillemets n'est pas du propriétaire. Le 24/12/2026, devant l'écran des coffres,
+qui montrait « Peu commun 90 » et « Légendaire 50 », il a écrit, mot pour mot :
+
+> « Oui c'est un problème ce peu commun a 90 »
+
+Un héros plus rare était promis plus tôt qu'un héros moins rare. Claude lui a proposé un héros garanti tous
+les 25 coffres : « Le 25ᵉ donne un Peu commun ou mieux, le 50ᵉ un Légendaire ou mieux, et ainsi de suite ».
+Il a répondu, mot pour mot :
+
+> « Oui
+> Que le légendaire affiché à 50. Mais à 25 on peut donner un peu commun sans le dire ni l'afficher »
+
+## Décision
+
+1. **Chaque coffre ordinaire dont le numéro est un multiple de 25 donne un héros entier Peu commun ou mieux**
+   (`HEROES.guaranteedEvery: 25`). Au multiple de 50, le Légendaire ou mieux de l'ADR 0139 prend sa place. Les
+   coffres d'arrivée ne comptent pas : la numérotation est la même que celle du Légendaire.
+2. **Un tirage naturel déjà assez bon est gardé.** Au 25ᵉ, un Commun entier tiré par chance ne suffit pas : il
+   est remplacé.
+3. **Les parts ne changent pas** : Peu commun 70 %, Rare 25 %, Épique 5 % (`guaranteedPercent`, ADR 0135).
+4. **Le garanti du centième coffre et son compteur disparaissent.** Le schéma de `data` refuse un pas qui ne
+   divise pas celui du Légendaire, ou qui l'égale.
+5. **La vue Coffres ne montre que le Légendaire et son nombre de coffres.** La barre à dix crans suit le
+   Légendaire : elle repart à zéro après chaque multiple de 50.
+6. **Rien ne dit le garanti du 25ᵉ** : ni ligne, ni légende, ni nom lu par un lecteur d'écran, ni aide, ni
+   tuto, ni note de nouveautés, ni pastille « Le garanti » à l'ouverture. Cette pastille reste au 50ᵉ.
+
+## Comment
+
+- `drawChest` (`hero-chests.ts`) lit le numéro du coffre (`ordinaryOpened`), que le joueur ne peut pas décaler :
+  ouvrir un à un ou par dix donne les mêmes héros. Le garanti se tire après le tirage ordinaire. Les
+  autres coffres donnent donc exactement ce qu'ils donnaient, sauf l'ancien garanti du 100ᵉ.
+- **L'événement `heroChestOpened` garde son champ `guaranteed`** (C-16). Il ne vaut plus vrai que pour le
+  Légendaire garanti. Au 25ᵉ il vaut faux : ni l'écran, ni les données reçues par le navigateur ne le trahissent.
+- **La sauvegarde passe en version 37** : `sinceGuaranteed` disparaît. Une partie de la version 36 se relit
+  sans lui, même absent ou abîmé, et rien d'autre ne change (B-20). Un site resté ouvert pendant la mise en
+  ligne reçoit une partie plus récente que lui : il propose de recharger (`tooOld.ts`), comme pour chaque
+  version.
+- La mesure des héros du serveur (`heroMeasure.ts`) compte déjà chaque rareté obtenue : elle montrera l'effet
+  sans rien ajouter (C-17).
+
+## Mesures
+
+2 000 joueurs, avec les vrais tirages du moteur. « Fait tout » : toutes les tâches de chaque jour et les coffres
+du Noyau, 372 coffres. « Ordinaire » : les coffres que gagne le robot aux dix connexions par jour, 315.
+
+|                                                  | Fait tout, avant | après      | Ordinaire, avant | après      |
+| ------------------------------------------------ | ---------------- | ---------- | ---------------- | ---------- |
+| Peu communs entiers reçus                        | 2,23             | 5,25       | 1,96             | 4,50       |
+| Rares entiers reçus                              | 0,99             | 2,09       | 0,87             | 1,78       |
+| Épiques entiers reçus                            | 0,50             | 0,72       | 0,43             | 0,62       |
+| Légendaires, Mythiques entiers reçus             | 5,64 et 1,40     | inchangé   | 4,85 et 1,18     | inchangé   |
+| Héros différents en fin de saison, sur 14        | 13,18            | 13,20      | 12,45            | 12,53      |
+| Étoiles que les essences peuvent payer           | 36,1             | 37,9       | 31,4             | 33,7       |
+| Ambre des coffres                                | 1 249            | 1 249      | 976              | 976        |
+| Coffre du premier Peu commun, essences comprises | 43,1             | 29,6       | 43,6             | 29,9       |
+| Premier héros entier mieux que Commun (au pire)  | 46,3 (50ᵉ)       | 24,1 (25ᵉ) | 46,3 (50ᵉ)       | 24,1 (25ᵉ) |
+
+**L'équilibre de la saison ne bouge pas.** Sur 40 saisons entières (huit mondes, cinq rythmes), le jour où tout est
+au plus haut, le jour de l'APEX, la zone et la place d'APEX sont les mêmes partout. 34 saisons sont identiques,
+hors étoiles à payer. Six diffèrent un peu, dont cinq dans le monde de graine 1. Les 30 contrôles de
+`pnpm test:mondes` passent, sans toucher un seuil.
+
+Le Peu commun arrive dès le premier jour chez un joueur assidu : il y ouvre déjà 56 coffres ordinaires, montées du
+Noyau comprises. L'effet le plus visible est donc là, au milieu de la première session longue.
+
+La commande et les scripts sont dans `docs/equilibrage/journal.md`, à la date du 24/12/2026. `chestHaul`
+(`packages/bots/src/chest-haul.ts`) fait le premier tableau ; son test garde le « au plus tard au 25ᵉ ».
+
+## Ce qui est tranché par Claude, à confirmer
+
+- **La barre à dix crans reste**, et suit le Légendaire. Comme avant, elle est cachée pendant l'arrivée.
+- **Un Commun entier tiré par chance au 25ᵉ est remplacé** : sinon « Peu commun ou mieux » serait faux.
+- **Les parties en cours changent de règle tout de suite.** Le nombre « Peu commun » affiché disparaît. Un
+  joueur tout près de son centième coffre peut attendre jusqu'à 24 coffres de plus qu'annoncé ; il reçoit
+  ensuite ce garanti deux fois plus souvent qu'avant.
+
+## Ce qui reste à trancher par le propriétaire
+
+- **La page des chances** (« Ce qu'un coffre peut donner ») donne les chances du tirage ordinaire : un héros
+  entier Peu commun, Rare ou Épique, 0,1 % chacun. Avec le garanti du 25ᵉ, la vraie moyenne par coffre est
+  d'environ 1,5 %, 0,6 % et 0,2 %. Le joueur reçoit donc plus que ce qui est écrit. La page ne peut pas être
+  juste sans laisser deviner le garanti : elle n'a pas été touchée. La fiche d'un héros pas encore trouvé
+  donne les mêmes chances.
+
+## Conséquences
+
+- Les textes « Peu commun ou mieux garanti… » n'existent plus, ni en français ni en anglais. Un test refuse
+  qu'un texte du jeu promette un autre héros que le Légendaire.
+- Changer le pas (`guaranteedEvery`) est un chiffre de `data` : le moteur, le test et la mesure le suivent.

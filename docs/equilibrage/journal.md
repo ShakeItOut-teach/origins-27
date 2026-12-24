@@ -5296,3 +5296,113 @@ tableaux au-dessus sont remesurés avec ces deux règles : les parts, les niveau
 n'ont bougé dans aucun des huit mondes ; chez les robots, deux mondes sur huit y perdent 400 à 1 100
 d'expérience, sans perdre un niveau. Le repas répété d'un petit héros, moins cher que combattre dès le
 niveau 12, est accepté tel quel (« 3 B »). Les règles commencent dès la mise en ligne (« 5 B »).
+
+## 2026-12-24 — Un héros Peu commun ou mieux tous les 25 coffres, sans le dire (ADR 0175)
+
+**Intention :** un héros entier mieux que Commun sort au plus tard au 25ᵉ coffre ordinaire, au lieu du 50ᵉ (le
+Légendaire) ou du 100ᵉ (le Peu commun promis à l'écran). Rien d'autre ne bouge : ni les Légendaires, ni
+l'ambre, ni les dates de la saison. Décision du propriétaire du 24/12/2026 : « Que le légendaire affiché à 50.
+Mais à 25 on peut donner un peu commun sans le dire ni l'afficher ».
+
+**Changement :** `guaranteedEvery` : 100 → **25**, compté sur le numéro du coffre ordinaire et non plus depuis le
+dernier héros Peu commun ou mieux. Les parts (70, 25, 5 %) et le Légendaire tous les 50 ne changent pas.
+
+**Mesure des coffres :** 2 000 joueurs, vrais tirages.
+
+|                                                  | Fait tout (372), avant                  | après                                   | Ordinaire (315), avant                  | après                                   |
+| ------------------------------------------------ | --------------------------------------- | --------------------------------------- | --------------------------------------- | --------------------------------------- |
+| Entiers reçus, du Commun au Mythique             | 4,47 · 2,23 · 0,99 · 0,50 · 5,64 · 1,40 | 4,44 · 5,25 · 2,09 · 0,72 · 5,64 · 1,40 | 3,91 · 1,96 · 0,87 · 0,43 · 4,85 · 1,18 | 3,88 · 4,50 · 1,78 · 0,62 · 4,85 · 1,18 |
+| Différents en fin de saison, même ordre          | 3 · 3 · 2,99 · 1,45 · 1,95 · 0,79       | 3 · 3 · 2,99 · 1,47 · 1,95 · 0,79       | 3 · 3 · 2,92 · 0,89 · 1,91 · 0,73       | 3 · 3 · 2,93 · 0,96 · 1,91 · 0,73       |
+| Étoiles que les essences peuvent payer           | 36,08                                   | 37,92                                   | 31,35                                   | 33,69                                   |
+| Ambre des coffres                                | 1 249,44                                | 1 249,44                                | 976,05                                  | 976,05                                  |
+| Coffre du premier Peu commun, essences comprises | 43,07                                   | 29,58                                   | 43,58                                   | 29,88                                   |
+| Premier entier mieux que Commun, moyenne et pire | 46,25 et 50                             | 24,13 et 25                             | 46,25 et 50                             | 24,13 et 25                             |
+
+**Mesure des saisons :** 40 saisons entières, huit mondes (`MONDES`) et cinq rythmes (présent, pilleur, quatre visites,
+récolteur, calme). Jour où tout est au plus haut, jour de l'APEX, zone, place d'APEX : identiques dans les 40. 34
+saisons ne changent en rien, hors étoiles à payer (2,0 de plus en moyenne). Les six autres :
+
+| Rythme, graine    | Rang à la fermeture | Puissance         | Part du héros, attaque et défense | Ce qui change aussi                                     |
+| ----------------- | ------------------- | ----------------- | --------------------------------- | ------------------------------------------------------- |
+| présent, 1        | 1 → 1               | 174 975 → 184 480 | 17,0 → 16,7 %                     | visites sans rien pouvoir payer : 33 → 36               |
+| pilleur, 1        | 1 → 1               | 246 217 → 244 937 | 17,4 → 17,5 %                     | visites sans rien pouvoir payer : 21 → 30               |
+| quatre visites, 1 | 3 → 5               | 151 295 → 143 462 | 17,8 → 17,1 %                     | meilleure lignée du tournoi : 8 → 6,5 rencontres sur 8  |
+| récolteur, 1      | 6 → 6               | 126 540 → 125 175 | 16,6 → 16,6 %                     | visites au stock plein : 17,8 → 22,2 % ; lignée : 7 → 8 |
+| calme, 1          | 47 → 46             | 56 547 → 57 447   | 16,5 → 16,2 %                     | visites au stock plein : 27,8 → 22,2 %                  |
+| calme, 6          | 82 → 82             | inchangée         | 16,3 → 16,0 %                     | meilleure lignée du tournoi : 6,5 → 6                   |
+
+`pnpm test:mondes` : 30 contrôles sur 30, aucun seuil touché. Le plus gros écart, un rang de 3 à 5 pour le joueur aux
+quatre visites, ne se voit que dans un monde sur huit.
+
+Dans ces six saisons, d'autres héros entrent dans la collection du robot, et il prend ses étoiles à un autre moment :
+la cause exacte de chaque écart n'a pas été isolée.
+
+**Pour rejouer** (hors du dépôt, dans un dossier `<dossier>`, avec le `mesure.config.mjs` de l'entrée du
+30/11/2026). Avant : la révision `84ad1828` de la branche. Après : la version de cette entrée. `coffres.test.ts` :
+
+```ts
+import { it } from "vitest";
+import { chestHaul } from "<racine du dépôt>/packages/bots/src/chest-haul";
+import { farmerSchedule } from "<racine du dépôt>/packages/bots/src/hero-chances";
+import { simulateHuman } from "<racine du dépôt>/packages/bots/src/human";
+import { HUMAN_TEN_A_DAY } from "<racine du dépôt>/packages/bots/src/profiles";
+
+it("coffres", () => {
+  const nucleus = [1];
+  const chests = [10];
+  simulateHuman({
+    ...HUMAN_TEN_A_DAY,
+    ...{ seed: 7, worldSeed: 27, slot: 4 },
+    observe: {
+      dayEnd(state) {
+        nucleus.push(state.organelles.nucleus);
+        chests.push(state.heroes.opened + state.heroes.chests);
+      },
+    },
+  });
+  const all = farmerSchedule((day) => nucleus[Math.min(day, 27)] ?? 1);
+  console.log(chestHaul(2000, all));
+  console.log(chestHaul(2000, { chestsBy: (day) => chests[day] ?? 0, bonusPerDay: 0 }));
+});
+```
+
+`saisons.test.ts` :
+
+```ts
+import { it } from "vitest";
+import {
+  allMaxed,
+  bestLineageWins,
+  closedSeason,
+  heroShares,
+  reserveWatch,
+} from "<racine du dépôt>/packages/bots/src/equilibre";
+import { HUMAN_TEN_A_DAY } from "<racine du dépôt>/packages/bots/src/profiles";
+import { MONDES } from "<racine du dépôt>/packages/bots/mondes/saison";
+
+const RHYTHMS = {
+  present: {},
+  pilleur: { raidsPerDay: 6 },
+  quatre: { sessionsPerDay: 4, raidsPerDay: 1 },
+  recolteur: { raidsPerDay: 0 },
+  calme: { sessionsPerDay: 2, raidsPerDay: 0 },
+};
+
+it.each(MONDES)("monde $seed", (world) => {
+  for (const [name, rhythm] of Object.entries(RHYTHMS)) {
+    const watch = reserveWatch();
+    const observe = { order: watch.order };
+    const { report, frozen } = closedSeason({ ...HUMAN_TEN_A_DAY, ...rhythm, ...world, observe });
+    const poor = report.days.reduce((sum, day) => sum + day.sessionsTooPoor, 0);
+    const full = watch.opened.filter(Boolean).length / watch.opened.length;
+    console.log(name, world.seed, allMaxed(report), report.milestones, report.closing);
+    console.log(poor, full, bestLineageWins(frozen), heroShares(frozen), frozen.apex);
+  }
+});
+```
+
+Commande : `pnpm exec vitest run --reporter=default --config <dossier>/mesure.config.mjs --dir <dossier>` (environ
+quatre minutes). Les chiffres s'écrivent dans la console.
+
+**À surveiller :** les raretés obtenues dans `/stats` ; la première journée, où un joueur assidu ouvre déjà 56 coffres
+ordinaires et voit donc ses deux garantis le même jour.
