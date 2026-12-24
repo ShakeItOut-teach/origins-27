@@ -231,14 +231,18 @@ describe("les marches sur la carte", () => {
     expect(layer(tripsCss, ".map-trip-time")).toBeGreaterThan(layer(mapCss, ".map-home"));
     expect(ruleOf(swimCss, ".map-swim")).toContain("pointer-events: none");
     const html = map(sent(troopPlayer(), trip(0)));
-    expect(html.indexOf('class="map-swim"')).toBeLessThan(html.indexOf('class="map-layer"'));
+    const [swims, home] = ["map-swim", "map-home-ocean"].map((id) =>
+      html.indexOf(`data-testid="${id}"`),
+    );
+    expect(swims).toBeGreaterThan(-1);
+    expect(swims).toBeLessThan(home ?? -1);
   });
 
   it("les cellules n'ont leur toile qu'avec un trajet, et plus de niveau à côté d'elles", () => {
     expect(map(troopPlayer())).not.toContain("map-swim");
     const html = map(sent(troopPlayer(), hunt(0), raid(0)));
-    expect(count(html, /<canvas[^>]*class="map-swim" aria-hidden="true"/g)).toBe(1);
-    expect(html).not.toContain("troop-rank");
+    expect(count(html, /<canvas[^>]*aria-hidden="true" data-testid="map-swim"/g)).toBe(1);
+    expect(html).not.toContain('data-testid="troop-rank"');
     expect(html).not.toContain("data-troop-glyph");
   });
 
