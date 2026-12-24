@@ -15,6 +15,7 @@ import type { TroopId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { cutTargets, CUT_LIMITS } from "./cutTargets";
 import { FORECAST_ICONS, forecastVoice, guardText, missingText } from "./cutText";
+import { notEnoughText } from "./sendText";
 import { setScience, translate } from "./text";
 import {
   byGuard,
@@ -92,18 +93,17 @@ describe("« Juste assez » et ce qui manque", () => {
     expect(justEnough(tough, army(2, 2))).toBeNull();
     const missing = shortfall(tough, army(2, 2), army(2, 2));
     expect(missing).toEqual({ need: 87, add: null });
-    if (missing === null) throw new Error("rien ne manque");
     // Le nom de l'organite suit les mots du joueur (G-34) : vrais termes par défaut, ou mots simples.
-    expect(missingText(missing, "fr")).toBe(
+    expect(notEnoughText(tough.guard, "fr")).toBe(
       "Toutes vos cellules filles n’y suffisent pas encore : faites-en naître dans l’organite Centrosome.",
     );
-    expect(missingText(missing, "en")).toBe(
+    expect(notEnoughText(tough.guard, "en")).toBe(
       "All your daughter cells are not enough yet: grow more at the Centrosome.",
     );
     setScience(false);
     try {
-      expect(missingText(missing, "fr")).toContain("dans l’organite Pouponnière.");
-      expect(missingText(missing, "en")).toContain("at the Nursery.");
+      expect(notEnoughText(tough.guard, "fr")).toContain("dans l’organite Pouponnière.");
+      expect(notEnoughText(tough.guard, "en")).toContain("at the Nursery.");
     } finally {
       setScience(true);
     }

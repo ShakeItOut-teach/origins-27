@@ -37,9 +37,10 @@ export function PreySheet(props: Props) {
   const { state, lang, target, offer, onOrder } = props;
   const mine = sortieAt(state, "hunt", target.id);
   const fight = huntFight(state, target.kind, offer.power);
-  const pick = useParty(state, { memory: preyTarget(target.id), fight });
   const blocked = preyBlocked(state, props, lang);
   const choosing = mine === null && blocked === null;
+  const pick = useParty(state, { memory: preyTarget(target.id), ...(choosing && { fight }) });
+  const why = notEnoughText(fight.guard, lang);
   const counter = (id: TroopId): number | null => counterOf(fight, target.kind, id);
   const countered = TROOP_IDS.some((id) => state.troops[id] > 0 && counter(id) !== null);
   return (
@@ -60,17 +61,13 @@ export function PreySheet(props: Props) {
         </>
       }
       entries={() => sendLegend(lang, state.tier, ["proteins", "time", "energy"], true)}
-      quick={
-        choosing && (
-          <PartyShortcuts {...{ lang, pick }} just why={notEnoughText(fight.guard, lang)} />
-        )
-      }
+      quick={choosing && <PartyShortcuts {...{ lang, pick, why }} just />}
       dock={
         mine !== null ? (
           <MarchNow {...{ state, lang, onOrder }} sortie={mine} name="prey" />
         ) : (
           <SendDock
-            {...{ state, lang, pick, fight }}
+            {...{ state, lang, pick, fight, why }}
             blocked={blocked === null ? null : { text: blocked, testId: "prey-status" }}
             label={translate(lang, "action.hunt")}
             testId="prey-send"

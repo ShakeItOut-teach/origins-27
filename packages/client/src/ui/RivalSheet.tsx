@@ -48,13 +48,14 @@ interface Props {
 export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
   const offer = raidOffer(state, rival, state.now);
   const fight = rivalFight(state, rival);
-  const pick = useParty(state, { memory: "rival", fight });
   const mine = sortieAt(state, "raid", rival.id);
   const spying = spyingOn(state, rival);
   const blocked = raidBlocked(state, raidSituation(state, rival, offer.energy, lang), lang);
   const choosing = mine === null && blocked === null;
+  const pick = useParty(state, { memory: "rival", ...(choosing && { fight }) });
   const [tried, setTried] = useState(false);
   const failed = tried && spyFoiled(state, rival.id);
+  const why = notEnoughText(fight.guard, lang, spying.more && !failed);
   const known = { state, lang, rival };
   return (
     <SendSheet
@@ -77,18 +78,10 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
         </>
       }
       entries={() => sendLegend(lang, state.tier, ["time", "energy"], true)}
-      quick={
-        choosing && (
-          <PartyShortcuts
-            {...{ lang, pick }}
-            just={!rival.human}
-            why={notEnoughText(fight.guard, lang, spying.more && !failed)}
-          />
-        )
-      }
+      quick={choosing && <PartyShortcuts {...{ lang, pick, why }} just={!rival.human} />}
       dock={
         <RivalDock
-          {...{ ...known, mine, fight, pick, spying, blocked, onOrder, onClose }}
+          {...{ ...known, mine, fight, pick, spying, blocked, why, onOrder, onClose }}
           onSpy={() => {
             setTried(onOrder({ type: "spyRival", rival: rival.id }));
           }}
@@ -126,10 +119,11 @@ function RivalDock(
     readonly pick: PartyPick;
     readonly spying: Spying;
     readonly blocked: string | null;
+    readonly why: string;
     readonly onSpy: () => void;
   },
 ) {
-  const { state, lang, rival, mine, fight, pick, spying, blocked, onOrder } = props;
+  const { state, lang, rival, mine, fight, pick, spying, blocked, why, onOrder } = props;
   const button = spying.more ? <SpyButton {...{ lang, spying }} onSpy={props.onSpy} /> : null;
   const note = spying.more && spying.probes === 0 ? noProbeText(state, lang) : undefined;
   if (mine !== null)
@@ -142,7 +136,7 @@ function RivalDock(
     );
   return (
     <SendDock
-      {...{ state, lang, pick, fight, note }}
+      {...{ state, lang, pick, fight, why, note }}
       blocked={blocked === null ? null : { text: blocked, testId: "rival-status" }}
       spy={{ first: spying.probes > 0 && fight.guard.known !== "exact", button }}
       label={translate(lang, "action.raid")}

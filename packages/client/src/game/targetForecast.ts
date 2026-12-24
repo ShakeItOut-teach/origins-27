@@ -202,7 +202,6 @@ function smallestCount(
 export interface Shortfall {
   /** L'attaque qui manque pour passer la garde au pire. */
   readonly need: number;
-  /** La façon la plus courte de l'ajouter : une seule sorte ; `null` si l'armée ne suffit pas. */
   readonly add: { readonly troop: TroopId; readonly count: number } | null;
 }
 

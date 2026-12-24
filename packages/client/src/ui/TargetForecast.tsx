@@ -1,15 +1,9 @@
 import { partySize } from "@o27/core";
 import type { Party } from "@o27/core";
 import type { CSSProperties } from "react";
-import {
-  bubbleVoice,
-  FORECAST_ICONS,
-  forecastVoice,
-  guardText,
-  missingText,
-} from "../game/cutText";
+import { bubbleVoice, FORECAST_ICONS, forecastVoice, guardText } from "../game/cutText";
 import { signed } from "../game/facts";
-import { bubbleVerdict, gaugeOf, shortfall, shownGuard, verdictOf } from "../game/targetForecast";
+import { bubbleVerdict, gaugeOf, shownGuard, verdictOf } from "../game/targetForecast";
 import type { Fight, Gauge, Verdict } from "../game/targetForecast";
 import { fillText, formatShortCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -23,15 +17,16 @@ export function TargetForecast(props: {
   readonly fight: Fight;
   readonly party: Party;
   readonly troops: Party;
+  readonly missing: string | null;
 }) {
-  const { lang, fight, party, troops } = props;
+  const { lang, fight, party, troops, missing } = props;
   const empty = partySize(party) === 0;
   const verdict = empty ? "empty" : verdictOf(fight, party);
   const force = fight.force(party);
   const guard = shownGuard(fight.guard);
   const vague = fight.guard.known === "range" && verdict !== "win";
   const margin = empty || guard === null || vague ? null : force - guard;
-  const missing = empty ? null : shortfall(fight, party, troops);
+  const saved = verdict !== "win" && bubbleVerdict(fight, party) === "win";
   const gauge = gaugeOf(fight, party, troops);
   return (
     <div className={`forecast is-${verdict}`} data-testid="forecast" aria-live="polite">
@@ -43,26 +38,26 @@ export function TargetForecast(props: {
       )}
       {missing !== null && (
         <p className="voice-only" data-testid="forecast-missing">
-          {missingText(missing, lang)}
+          {missing}
         </p>
       )}
       <div className="forecast-line">
-        <div className="forecast-said">
-          <ForecastVerdict verdict={verdict} margin={margin} lang={lang} />
-          {verdict === "lose" && <ForecastBubble fight={fight} party={party} lang={lang} />}
-        </div>
-        <div className="forecast-duel" aria-hidden="true" data-testid="forecast-duel">
-          <LineIcon name="attack" size={20} />
-          <b>{formatShortCount(force, lang)}</b>
-          {guard !== null && (
-            <>
-              <LineIcon name="defense" size={20} />
-              <b className="forecast-guard">{guardText(fight.guard, lang, formatShortCount)}</b>
-            </>
-          )}
-        </div>
+        <ForecastVerdict verdict={verdict} margin={margin} lang={lang} />
+        {guard !== null && (
+          <div className="forecast-duel" aria-hidden="true" data-testid="forecast-duel">
+            <LineIcon name="attack" size={20} />
+            <b>{formatShortCount(force, lang)}</b>
+            <LineIcon name="defense" size={20} />
+            <b className="forecast-guard">{guardText(fight.guard, lang, formatShortCount)}</b>
+          </div>
+        )}
       </div>
-      {gauge !== null && <ForecastGauge gauge={gauge} />}
+      {gauge !== null && (
+        <div className="forecast-scale">
+          <ForecastGauge gauge={gauge} />
+          {saved && <ForecastBubble percent={fight.bubble.percent} lang={lang} />}
+        </div>
+      )}
     </div>
   );
 }
@@ -84,18 +79,11 @@ function ForecastGauge({ gauge }: { readonly gauge: Gauge }) {
   );
 }
 
-function ForecastBubble(props: {
-  readonly fight: Fight;
-  readonly party: Party;
-  readonly lang: Lang;
-}) {
-  const { fight, lang } = props;
-  const gain = fillText(translate(lang, "cut.fore.percent"), { n: String(fight.bubble.percent) });
+function ForecastBubble({ percent, lang }: { readonly percent: number; readonly lang: Lang }) {
+  const gain = fillText(translate(lang, "cut.fore.percent"), { n: String(percent) });
   return (
     <p className="forecast-bubble" data-testid="forecast-bubble">
-      <span className="voice-only">
-        {bubbleVoice(gain, bubbleVerdict(fight, props.party), lang)}
-      </span>
+      <span className="voice-only">{bubbleVoice(gain, "win", lang)}</span>
       <LineIcon name="strike" size={20} />
       <b aria-hidden="true">{gain}</b>
     </p>

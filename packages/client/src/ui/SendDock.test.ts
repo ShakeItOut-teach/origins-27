@@ -2,10 +2,19 @@ import { createPlayer, partyOf, partySize, raidWins } from "@o27/core";
 import { createElement } from "react";
 import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { notEnoughText } from "../game/sendText";
+import { shortfall } from "../game/targetForecast";
+import type * as Forecast from "../game/targetForecast";
 import type { Fight, Guard } from "../game/targetForecast";
+import { translate } from "../game/text";
 import type { PartyPick } from "../game/useParty";
 import { SendDock } from "./SendDock";
+
+vi.mock("../game/targetForecast", async (original) => {
+  const real = await original<typeof Forecast>();
+  return { ...real, shortfall: vi.fn(real.shortfall) };
+});
 
 const troops = partyOf({ hunter: 20 });
 const state = { ...createPlayer(1, 0, 1000), troops };
@@ -17,14 +26,15 @@ const fight = (guard: Guard): Fight => ({
   wins: raidWins,
 });
 
-const pickOf = (hunter: number): PartyPick => ({
+const pickOf = (hunter: number, more: Partial<PartyPick> = {}): PartyPick => ({
   party: partyOf({ hunter }),
   count: hunter,
-  best: null,
+  best: partyOf({ hunter: 11 }),
   mark: null,
   choose: () => undefined,
   set: () => undefined,
   sent: () => true,
+  ...more,
 });
 
 const dock = (hunter: number, more: Partial<ComponentProps<typeof SendDock>> = {}): string =>
@@ -55,14 +65,74 @@ describe("le bas d'une fiche d'envoi", () => {
     expect(html).not.toContain('data-testid="forecast-add"');
   });
 
-  it("il manque peu : le bouton qui l'ajoute, et le gain de la bulle avec son verdict", () => {
+  it("il manque peu : le bouton qui l'ajoute, et la phrase qui le dit", () => {
     const html = dock(8);
     expect(html).toContain('data-icon="beaten"');
     expect(html).toMatch(/data-testid="forecast-add"><b>\+3<\/b>/);
     expect(html).toContain('data-testid="forecast-missing"');
-    expect(html).toContain('data-testid="forecast-bubble"');
-    expect(html).toContain("+25\u202f%");
-    expect(html).toContain("Si vous attrapez la bulle");
+  });
+
+  it("la bulle ne se montre que si elle fait gagner", () => {
+    const bubble = 'data-testid="forecast-bubble"';
+    const near = dock(9);
+    expect(near).toContain('data-icon="beaten"');
+    expect(near).toContain(bubble);
+    expect(near).toContain("+25\u202f%");
+    expect(near).toMatch(/Si vous attrapez la bulle[^<]*Victoire prévue/);
+    expect(dock(8)).not.toContain(bubble);
+    const range = fight({ known: "range", low: 100, high: 140 });
+    const unsure = dock(12, { fight: range });
+    expect(unsure).toContain('data-icon="maybe"');
+    expect(unsure).toContain(bubble);
+    expect(dock(11, { fight: range })).not.toContain(bubble);
+    for (const count of [0, 1, 9, 20])
+      expect(dock(count, { fight: fight({ known: "report", value: 100 }) })).not.toContain(bubble);
+  });
+
+  it("la voix ne dit « toutes vos cellules filles » que si l'armée entière ne suffit pas", () => {
+    const mixed: Fight = {
+      ...fight({ known: "exact", value: 25 }),
+      force: (party) => party.hunter * 2 + party.armored + party.swift,
+    };
+    const army = partyOf({ hunter: 8, armored: 10, swift: 10 });
+    const third = partyOf({ hunter: 3, armored: 4, swift: 3 });
+    const short = translate("fr", "cut.fore.short").split("{")[0] ?? "-";
+    const unsure = translate("fr", "cut.fore.unsure").split("{")[0] ?? "-";
+    const split = dock(10, {
+      state: { ...state, troops: army },
+      fight: mixed,
+      why: notEnoughText(mixed.guard, "fr", true),
+      pick: pickOf(0, { party: third, count: 10 }),
+    });
+    expect(split).toContain('data-icon="beaten"');
+    expect(split).not.toContain('data-testid="forecast-missing"');
+    expect(split).not.toContain(short);
+    const weak = (guard: Guard): string =>
+      dock(20, {
+        fight: fight(guard),
+        why: notEnoughText(guard, "fr", true),
+        pick: pickOf(20, { best: null }),
+      });
+    expect(weak({ known: "exact", value: 900 })).toContain(short);
+    const range = weak({ known: "range", low: 700, high: 900 });
+    expect(range).toContain(unsure);
+    expect(range).not.toContain(short);
+  });
+
+  it("ce qui manque ne se calcule qu'une fois (F-16)", () => {
+    vi.mocked(shortfall).mockClear();
+    dock(8);
+    expect(shortfall).toHaveBeenCalledTimes(1);
+    dock(0);
+    expect(shortfall).toHaveBeenCalledTimes(1);
+  });
+
+  it("contre un joueur jamais espionné, la force du groupe ne se montre pas", () => {
+    const html = dock(12, { fight: fight({ known: "none" }) });
+    expect(html).not.toContain('data-testid="forecast-duel"');
+    expect(html).not.toContain("<b>120</b>");
+    expect(html).toContain("Garde inconnue");
+    expect(dock(12)).toContain('data-testid="forecast-duel"');
   });
 
   it("garde estimée : une plage hachurée, et aucune marge annoncée comme sûre", () => {

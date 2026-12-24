@@ -1,5 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import type { ReactNode } from "react";
+import { missingText } from "../game/cutText";
 import { noteGesture } from "../game/gestures";
 import { keepKeyboard } from "../game/keyboardRoom";
 import { shortfall } from "../game/targetForecast";
@@ -19,6 +20,7 @@ export function SendDock(props: {
   readonly pick: PartyPick;
   readonly blocked: { readonly text: string; readonly testId: string } | null;
   readonly fight?: Fight | undefined;
+  readonly why?: string | undefined;
   readonly spy?: { readonly first: boolean; readonly button: ReactNode } | undefined;
   readonly note?: string | undefined;
   readonly label: string;
@@ -36,7 +38,12 @@ export function SendDock(props: {
   return (
     <>
       {free && fight !== undefined && (
-        <TargetForecast {...{ lang, fight }} party={pick.party} troops={state.troops} />
+        <TargetForecast
+          {...{ lang, fight }}
+          party={pick.party}
+          troops={state.troops}
+          missing={missing === null ? null : missingSaid(missing, pick, props.why, lang)}
+        />
       )}
       {blocked !== null && (
         <p className="send-why" data-testid={blocked.testId}>
@@ -67,6 +74,16 @@ export function SendDock(props: {
       </div>
     </>
   );
+}
+
+function missingSaid(
+  { need, add }: Shortfall,
+  pick: PartyPick,
+  why: string | undefined,
+  lang: Lang,
+): string | null {
+  if (add !== null) return missingText({ need, add }, lang);
+  return pick.best === null ? (why ?? null) : null;
 }
 
 function AddButton(props: { readonly lang: Lang; readonly pick: PartyPick; readonly add: Adding }) {
