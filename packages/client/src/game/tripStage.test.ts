@@ -123,6 +123,16 @@ describe("« réduire les animations » : un dessin, refait seulement s'il chang
     expect(drawn[1]?.moment).toMatchObject({ now: 40_000, isStill: true });
   });
 
+  it("une scène neuve au contenu identique n'est pas redessinée, un contenu changé si", () => {
+    const { drawn, show } = stand();
+    show({ isStill: true });
+    show({ isStill: true, scene: structuredClone(SCENE) });
+    expect(drawn).toHaveLength(1);
+    const trips = SCENE.trips.map((trip) => ({ ...trip, left: [0], load: "sugar" as const }));
+    show({ isStill: true, scene: { ...SCENE, trips } });
+    expect(drawn).toHaveLength(2);
+  });
+
   it("le combat, le retour et la carte qu'on fait glisser se redessinent", () => {
     const { stage, drawn, show } = stand();
     for (const now of [59_900, 60_100, 70_100, 129_000, 130_000]) show({ isStill: true, now });

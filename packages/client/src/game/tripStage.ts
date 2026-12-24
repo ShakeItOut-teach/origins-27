@@ -1,3 +1,4 @@
+import { sameShown } from "./motion";
 import { isFighting, isHeadingBack, middleAt } from "./tripPose";
 import type { Moment, RoadShift } from "./tripPose";
 import type { Road } from "./tripRoad";
@@ -198,7 +199,8 @@ export class SwimStage {
       return;
     }
     const marks = this.marks(next);
-    if (!isOther && marks === this.drawn) return;
+    const isSame = !isTurned && (!isNew || sameShown(next.scene, shown.scene));
+    if (isSame && marks === this.drawn) return;
     this.drawn = marks;
     this.draw();
   }
