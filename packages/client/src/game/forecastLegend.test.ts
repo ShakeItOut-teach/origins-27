@@ -110,12 +110,14 @@ describe("le « ? » d'une fiche ne nomme que ce que cette fiche peut montrer (G
     return sendLegend("fr", 9, ["time", "energy"], signs, report).map((one) => one.id);
   }
 
-  it("un autre joueur : jamais « Juste assez », « ×2 », ni vainqueur, ni bulle", () => {
-    const never = ["fit", "double", "won", "beaten", "strike"];
+  it("un autre joueur : « Juste assez », jamais « ×2 », ni vainqueur, ni bulle", () => {
+    const never = ["double", "won", "beaten", "strike"];
     const unknown = named(0, { crowd: true });
-    expect(unknown).toEqual(["time", "energy", "cells", "spy"]);
+    expect(unknown).toEqual(["time", "energy", "cells", "spy", "fit"]);
     const known = named(9, { crowd: true });
-    expect(known).toEqual(expect.arrayContaining(["attack", "defense", "maybe", "loot", "level"]));
+    expect(known).toEqual(
+      expect.arrayContaining(["attack", "defense", "maybe", "fit", "loot", "level"]),
+    );
     for (const icon of never) {
       expect(unknown).not.toContain(icon);
       expect(known).not.toContain(icon);
@@ -124,8 +126,8 @@ describe("le « ? » d'une fiche ne nomme que ce que cette fiche peut montrer (G
 
   it("un autre joueur, sans Récepteurs : l'œil n'est nommé que si le verdict le montre", () => {
     const blind = { crowd: true, receptor: 0 };
-    expect(named(0, { ...blind, going: 0 })).toEqual(["time", "energy", "cells"]);
-    expect(named(0, { ...blind, going: 24 })).toEqual(["time", "energy", "cells", "spy"]);
+    expect(named(0, { ...blind, going: 0 })).toEqual(["time", "energy", "cells", "fit"]);
+    expect(named(0, { ...blind, going: 24 })).toEqual(["time", "energy", "cells", "spy", "fit"]);
     expect(named(0, { crowd: true, going: 0 })).toContain("spy");
   });
 

@@ -17,6 +17,7 @@ import {
   relationOf,
   rivalSigns,
   spyFoiled,
+  spyTellsGuard,
   spyingOn,
   targetOf,
 } from "../game/rivalView";
@@ -59,7 +60,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
   const pick = useParty(state, { memory: "rival", ...(choosing && { fight }) });
   const [tried, setTried] = useState(false);
   const failed = tried && spyFoiled(state, rival.id);
-  const why = notEnoughText(fight.guard, lang, spying.more && !failed);
+  const why = notEnoughText(fight.guard, lang, !failed && spyTellsGuard(state, rival, spying));
   const report = rivalFacts(state, lang, rival, offer);
   const known = { state, lang, rival };
   return (
@@ -94,7 +95,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
           report,
         )
       }
-      quick={choosing && <PartyShortcuts {...{ lang, pick, why }} just={!rival.human} />}
+      quick={choosing && <PartyShortcuts {...{ lang, pick, why }} just />}
       dock={
         <RivalDock
           {...{ ...known, mine, fight, pick, spying, blocked, why, onOrder, onClose }}

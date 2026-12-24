@@ -29,7 +29,6 @@ import {
   tableGuard,
   tableVerdict,
   verdictOf,
-  worstGuard,
 } from "./targetForecast";
 import type { Fight, Guard } from "./targetForecast";
 
@@ -210,9 +209,7 @@ describe("la force contre un rival, celle du moteur (T1-17)", () => {
 describe("contre un joueur espionné, la défense du rapport n'est pas une garde exacte (T1-18)", () => {
   // Le duel compte l'attaque contre les branches du défenseur, la défense contre celles de
   // l'attaquant, ses renforts arrivés à temps, et sa partie a bougé depuis le rapport : la
-  // défense vue par l'espion n'est qu'un repère. Décision du propriétaire (18/12/2026) : la garde
-  // exacte et « Juste assez » contre les organismes simulés seulement ; contre un humain, ce que
-  // donne l'espionnage.
+  // défense vue par l'espion n'est qu'un repère.
   const SEASON = 1_800_000_000_000;
   const base = {
     ...createPlayer(7, SEASON, SEASON + 20 * DAY_MS, { worldSeed: 27, slot: 4 }),
@@ -241,18 +238,37 @@ describe("contre un joueur espionné, la défense du rapport n'est pas une garde
   };
   const all = partyOf(Object.fromEntries(TROOP_IDS.map((id) => [id, 50])));
 
-  it("la défense du rapport se montre, sans verdict sûr ni « Juste assez »", () => {
+  it("la défense du rapport se montre, sans verdict sûr", () => {
     const found = rivalFight(spied, rival);
     expect(found.guard).toEqual({ known: "report", value: 40 });
     expect(guardText(found.guard, "fr")).toBe("40");
-    expect(worstGuard(found.guard)).toBeNull();
-    expect(justEnough(found, all)).toBeNull();
     // Aucun groupe, si faible ou si fort soit-il, n'est donné gagnant ni perdant d'avance.
     for (const count of [1, 2, 5, 20, 50]) {
       const party = partyOf(Object.fromEntries(TROOP_IDS.map((id) => [id, count])));
       expect(verdictOf(found, party)).toBe("maybe");
-      expect(shortfall(found, party, all)).toBeNull();
     }
+  });
+
+  it("« Juste assez » prend le plus petit groupe qui dépasse la défense du rapport", () => {
+    const found = rivalFight(spied, rival);
+    const best = justEnough(found, all);
+    if (best === null) throw new Error("un groupe attendu");
+    expect(found.force(best)).toBeGreaterThan(40);
+    for (const id of TROOP_IDS.filter((one) => best[one] > 0))
+      expect(found.force({ ...best, [id]: best[id] - 1 })).toBeLessThanOrEqual(40);
+    expect(verdictOf(found, best)).toBe("maybe");
+    expect(shortfall(found, best, all)).toBeNull();
+  });
+
+  it("« Ajouter » vise la même défense que « Juste assez »", () => {
+    const found = rivalFight(spied, rival);
+    const one = partyOf({ hunter: 1 });
+    const missing = shortfall(found, one, all);
+    if (missing === null || missing.add === null) throw new Error("un ajout attendu");
+    const { troop, count } = missing.add;
+    expect(missing.need).toBe(41 - found.force(one));
+    expect(found.force({ ...one, [troop]: one[troop] + count })).toBeGreaterThan(40);
+    expect(found.force({ ...one, [troop]: one[troop] + count - 1 })).toBeLessThanOrEqual(40);
   });
 
   it("sans espionnage, rien ; contre un organisme simulé espionné ou non, jamais un « rapport »", () => {

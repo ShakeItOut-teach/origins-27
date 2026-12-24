@@ -1,11 +1,11 @@
 import { BALANCE, RESOURCE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
-import { forceAgainst, partyOf, spyCapacity } from "@o27/core";
+import { advance, forceAgainst, partyOf, spyCapacity } from "@o27/core";
 import type { HumanIntel, PlayerState, Rival } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { allied, neighbour, withHuman } from "../game/neighbours.fixture";
-import { noProbeText } from "../game/sendText";
+import { noProbeText, notEnoughText } from "../game/sendText";
 import { duel } from "../game/sorties.fixture";
 import { translate } from "../game/text";
 import { RivalSheet } from "./RivalSheet";
@@ -150,22 +150,56 @@ describe("qui est ce rival", () => {
 describe("choisir son groupe contre un rival", () => {
   const army = partyOf(Object.fromEntries(TROOP_IDS.map((id) => [id, 5])));
 
-  it("contre un vrai joueur, espionné ou non, la fiche n'a ni « Juste assez » ni « ×2 »", () => {
-    const state = ready({ troops: army });
-    const near = neighbour(state);
-    expect(sheet(state, near)).toContain('data-testid="forecast-just"');
-    const human = withHuman(state, near, { troops: army });
-    const seen = {
-      ...seenAt(human.state, human.rival, REVEAL.everything),
-      intel: { [near.id]: intelAt(REVEAL.everything, state.now) },
-    };
-    for (const one of [human.state, seen]) {
-      const html = sheet(one, human.rival);
-      expect(html).toContain('data-testid="party-all"');
-      expect(html).toContain('data-testid="party-third"');
-      expect(html).not.toContain('data-testid="forecast-just"');
-      expect(html).not.toContain('data-testid="party-counter-');
-    }
+  const player = (level: number, more: Partial<HumanIntel>, mine: Partial<PlayerState> = {}) => {
+    const state = ready({ troops: army, ...mine }, 11);
+    const human = withHuman(state, neighbour(state), { troops: army });
+    const intel = { [human.rival.id]: intelAt(level, state.now, more) };
+    const seen = { ...seenAt(human.state, human.rival, level), intel };
+    return { ...human, seen, html: sheet(seen, human.rival) };
+  };
+  const reason = (html: string): string =>
+    /data-testid="forecast-short"[^>]*>([^<]*)</.exec(html)?.[1] ?? "";
+  const receptors = translate("fr", "organelle.receptor.name");
+
+  it("contre un vrai joueur espionné, « Juste assez » s'allume ; jamais « ×2 »", () => {
+    const { html } = player(REVEAL.everything, { defense: 40 });
+    expect(tag(html, "forecast-just")).not.toBe("");
+    expect(tag(html, "forecast-just")).not.toContain("disabled");
+    expect(reason(html)).toBe("");
+    expect(html).not.toContain('data-testid="party-counter-');
+    expect(html).toContain('class="forecast is-maybe"');
+  });
+
+  it("contre un vrai joueur jamais espionné, « Juste assez » est éteint et dit d'espionner", () => {
+    const { state, rival } = player(REVEAL.power, {});
+    const html = sheet(state, rival);
+    expect(tag(html, "forecast-just")).toContain("disabled");
+    expect(reason(html)).toBe(translate("fr", "cut.fore.unseen"));
+  });
+
+  it("le rapport expiré, « Juste assez » s'éteint de nouveau", () => {
+    const { seen, rival } = player(REVEAL.power, {});
+    const later = advance(seen, seen.now + HOUR + 1000).state;
+    const html = sheet({ ...later, troops: army, energy: 100 }, rival);
+    expect(tag(html, "forecast-just")).toContain("disabled");
+    expect(reason(html)).toBe(translate("fr", "cut.fore.unseen"));
+  });
+
+  it("un rapport trop bas pour dire la garde mène aux Récepteurs, ou à espionner de nouveau", () => {
+    const low = REVEAL.power - 1;
+    const organelles = { ...ready().organelles, receptor: low };
+    const weak = player(low, { defense: 0 }, { organelles });
+    expect(tag(weak.html, "forecast-just")).toContain("disabled");
+    expect(reason(weak.html)).toContain(receptors);
+    expect(reason(weak.html)).not.toContain("spionnez");
+    const again = player(low, { defense: 0 });
+    expect(reason(again.html)).toBe(translate("fr", "cut.fore.unseen"));
+  });
+
+  it("toute l'armée sous la garde du rapport : même raison que contre un rival simulé", () => {
+    const { html } = player(REVEAL.power, { defense: 9_000_000 });
+    expect(tag(html, "forecast-just")).toContain("disabled");
+    expect(reason(html)).toBe(notEnoughText({ known: "exact", value: 1 }, "fr"));
   });
 
   it("le « ×2 » n'apparaît contre un rival simulé qu'avec un rapport qui dit ses troupes", () => {

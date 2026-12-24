@@ -1,4 +1,5 @@
-import type { PlayerState } from "@o27/core";
+import { partyOf } from "@o27/core";
+import type { PlayerState, Rival } from "@o27/core";
 import type { Order } from "@o27/data";
 import type * as React from "react";
 import { createElement } from "react";
@@ -7,7 +8,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { mountLive } from "../game/liveHooks.fixture";
-import { allied, neighbour } from "../game/neighbours.fixture";
+import { allied, neighbour, withHuman } from "../game/neighbours.fixture";
+import { notEnoughText } from "../game/sendText";
+import type { PartyPick } from "../game/useParty";
 import { walk } from "./heldHooks.fixture";
 import { RivalSheet } from "./RivalSheet";
 
@@ -32,6 +35,12 @@ function pieces(tree: unknown): { readonly top: string; readonly spy: Any } {
     top: renderToStaticMarkup(createElement("div", {}, frame.props.children as ReactElement)),
     spy: inside(spy) as Any,
   };
+}
+
+function quick(tree: unknown): { readonly why: string; readonly pick: PartyPick } {
+  const shown = parts(tree)[0]?.props.quick as Any | undefined;
+  if (shown?.props === undefined) throw new Error("raccourcis attendus");
+  return shown.props as never;
 }
 
 const FAILED = 'data-testid="rival-spy-failed"';
@@ -61,7 +70,8 @@ describe("toucher « Espionner »", () => {
     spies: 2,
     spiesAt: base.now,
   };
-  const rival = neighbour(state);
+  const simulated = neighbour(state);
+  const rival = simulated;
   const report = (won: boolean): PlayerState => ({
     ...state,
     reports: [
@@ -80,7 +90,7 @@ describe("toucher « Espionner »", () => {
     ],
   });
 
-  function open(onOrder: (order: Order) => boolean) {
+  function open(onOrder: (order: Order) => boolean, rival: Rival = simulated) {
     const props = { rival, lang: "fr" as const, onOrder, onClose: () => undefined };
     const live = mountLive(RivalSheet, { ...props, state });
     return {
@@ -88,6 +98,8 @@ describe("toucher « Espionner »", () => {
         (pieces(live.tree()).spy.props.onClick as () => void)();
       },
       top: () => pieces(live.tree()).top,
+      why: () => quick(live.tree()).why,
+      best: () => quick(live.tree()).pick.best,
       give: (next: PlayerState) => {
         live.set({ ...props, state: next });
       },
@@ -108,6 +120,18 @@ describe("toucher « Espionner »", () => {
     expect(page.top()).toContain(FAILED);
     page.give(report(true));
     expect(page.top()).not.toContain(FAILED);
+  });
+
+  it("contre un vrai joueur, un espionnage déjoué laisse « Juste assez » éteint et mène aux Récepteurs", () => {
+    const organelles = { ...state.organelles, receptor: 5 };
+    const troops = partyOf({ hunter: 20 });
+    const human = withHuman({ ...state, organelles, troops }, rival);
+    const page = open(() => true, human.rival);
+    page.give({ ...human.state, reports: report(false).reports });
+    expect(page.why()).toBe(notEnoughText({ known: "none" }, "fr", true));
+    page.touch();
+    expect(page.why()).toBe(notEnoughText({ known: "none" }, "fr"));
+    expect(page.best()).toBeNull();
   });
 
   it("un ordre refusé sur l'appareil n'annonce pas de sonde perdue", () => {

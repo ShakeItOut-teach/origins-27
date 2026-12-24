@@ -117,18 +117,10 @@ export function bubbleVerdict(fight: Fight, party: Party): Verdict {
   return verdictOf({ ...fight, force: fight.bubble.force }, party);
 }
 
-/**
- * La garde à dépasser pour gagner à coup sûr ; `null` si on ne la connaît pas, ou si l'on n'a que
- * le rapport d'un espion (rien n'est sûr contre un autre joueur).
- */
-export function worstGuard(guard: Guard): number | null {
-  if (guard.known === "exact") return guard.value;
-  return guard.known === "range" ? guard.high : null;
-}
-
 /** Le chiffre de la garde dans la barre : la garde au pire, ou la défense du rapport. */
 export function shownGuard(guard: Guard): number | null {
-  return guard.known === "report" ? guard.value : worstGuard(guard);
+  if (guard.known === "none") return null;
+  return guard.known === "range" ? guard.high : guard.value;
 }
 
 /** Il faut être strictement plus fort : à égalité, la garde tient (la règle du moteur). */
@@ -150,12 +142,8 @@ function unitForces(fight: Fight): Map<TroopId, number> {
   return units;
 }
 
-/**
- * Le plus petit groupe qui passe la garde au pire, les cellules les plus fortes d'abord ; `null`
- * si la garde est inconnue ou si toutes les cellules ne suffisent pas.
- */
 export function justEnough(fight: Fight, troops: Party): Party | null {
-  const guard = worstGuard(fight.guard);
+  const guard = shownGuard(fight.guard);
   if (guard === null) return null;
   const units = unitForces(fight);
   const order = TROOP_IDS.filter((id) => (units.get(id) ?? 0) > 0 && troops[id] > 0).sort(
@@ -201,9 +189,8 @@ export interface Shortfall {
   readonly add: { readonly troop: TroopId; readonly count: number } | null;
 }
 
-/** Ce qui manque au groupe pour gagner à coup sûr ; `null` s'il gagne, ou si la garde est inconnue. */
 export function shortfall(fight: Fight, party: Party, troops: Party): Shortfall | null {
-  const guard = worstGuard(fight.guard);
+  const guard = shownGuard(fight.guard);
   if (guard === null) return null;
   const force = fight.force(party);
   if (fight.wins(force, guard)) return null;

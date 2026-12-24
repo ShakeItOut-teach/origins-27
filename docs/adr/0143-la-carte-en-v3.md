@@ -43,7 +43,8 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
    autre joueur, ses branches ne sont connues que du serveur. Il faut être strictement plus fort. Contre le monde, la garde est exacte. Contre un rival simulé non espionné, on garde
    la règle d'avant : sa fourchette, et « Assez au pire ». Contre un autre joueur, rien sans
    espionnage : « Espionner d'abord ». Espionné, la barre montre la défense de son rapport et la
-   marge à elle, jamais un verdict sûr ni « Juste assez » : le duel compte aussi ses branches,
+   marge à elle, jamais un verdict sûr (« Juste assez » y marche depuis, sur la défense du rapport :
+   ADR 0174, point 10) : le duel compte aussi ses branches,
    celles de l'attaquant et ses renforts, que le rapport ne voit pas (décision du propriétaire du
    18/12/2026, la garde exacte « pour les troupes ennemies type PNJ, genre PVE » ; T1-18). La prévision est donnée sans la bulle attrapée au combat,
    qui ne fait qu'ajouter.

@@ -1,7 +1,7 @@
 # ADR 0174 — Envoyer son armée d'un toucher : Tout, 1/3, Juste assez, ou un curseur
 
-Date : 2026-12-23 · État : acceptée (demande et accord du propriétaire du 23/12/2026) ; ce qui est
-marqué « Lecture de Claude » est une proposition de notre part, pas de lui.
+Date : 2026-12-23 · État : acceptée (demande et accord du propriétaire du 23/12/2026, complétée par sa
+décision du 24/12/2026 sur « Juste assez » contre un vrai joueur, point 10) ; ce qui est marqué « Lecture de Claude » est une proposition de notre part, pas de lui.
 Change en partie l'ADR 0143 (points 5, 13 et 15 : la prévision d'une fiche, les mots de ses boutons,
 et ce qu'on y compte) et le point QV-07 du plan `docs/plans/2026-12-08-qualite-de-vie.md` (la phrase
 « Comme la dernière fois. »). Suit l'ADR 0163, point 4, qui réservait le curseur commun à ce
@@ -64,6 +64,13 @@ question le nommait.
 9. **Les tailles du dessin** : l'image fait 88 px en tête, 40 px sur une fiche étroite, et le héros
    qui mène 36 px. C'est une exception à G-05, comme la graisse 600 des trois choix (G-41) et les
    coins de 2 px de la jauge (G-45) : les trois sont écrites dans la charte.
+10. **Contre un vrai joueur, « Juste assez » marche après un espionnage réussi.** Ses mots, le
+    24/12/2026 : « le juste assez fonctionne seulement si espionnage réussi contre un joueur ». Le
+    rapport donne sa garde : le bouton prend le plus petit groupe qui la dépasse, et le bouton
+    d'ajout vise le même chiffre. Sans rapport, ou s'il ne dit pas la garde, le bouton est éteint, et
+    la phrase dessous mène à l'espionnage, ou aux Récepteurs quand ils sont trop bas ou que la sonde
+    vient d'être déjouée (G-38). Il ne promet pas la victoire : le verdict reste « incertain », avec
+    sa marge. Contre un rival simulé, une proie ou un prédateur, rien ne change.
 
 Aucune règle du jeu ne change : forces, pertes, ordres et sauvegarde sont les mêmes.
 
@@ -96,8 +103,11 @@ jamais un avantage que le moteur n'accorde pas.
   jamais une force d'attaque.
 - **Une victoire sûre contre une garde estimée montre sa marge**, comptée sur le haut de la plage,
   comme le dessin. Avant, elle n'en montrait pas. Incertaine ou perdue, aucune marge.
-- **Contre un autre joueur, « Juste assez » n'existe pas** : un rapport ne suffit pas à le promettre
-  (ADR 0143, point 5).
+- **Ce que la garde d'un rapport ne compte pas.** Elle vaut celle du duel, bonus, Paroi, héros et voisins
+  alliés compris, si rien n'a changé depuis l'espionnage. Il y manque les cellules filles qu'un allié
+  envoie en renfort, et le contre des 27 chemins, qu'aucun joueur ne peut encore choisir
+  (`UNOPENED_ORDERS`). La fiche ne dit rien de plus que le rapport (B-18) ; sa note rappelle que le
+  combat se joue à l'arrivée, contre la vraie défense.
 - **Entrée, dans un nombre, le garde et ferme le clavier** ; elle n'envoie pas. On règle souvent
   plusieurs lignes, et un envoi coûte de l'énergie. Au Centrosome, un seul nombre se tape, et Entrée
   fait naître (ADR 0163).

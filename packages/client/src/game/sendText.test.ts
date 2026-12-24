@@ -29,6 +29,17 @@ describe("ce qui empêche, et le chemin (G-38)", () => {
     expect(notEnoughText(range, "en")).toContain("Receptors");
   });
 
+  it("garde inconnue d'un vrai joueur : espionner, ou monter les Récepteurs", () => {
+    const none = { known: "none" } as const;
+    expect(notEnoughText(none, "fr", true)).toContain("spionnez");
+    expect(notEnoughText(none, "fr")).toContain("Récepteurs");
+    for (const text of [notEnoughText(none, "fr", true), notEnoughText(none, "fr")]) {
+      expect(text).not.toContain("cellules filles");
+      expect(text).not.toContain("{");
+    }
+    expect(notEnoughText(none, "en")).toContain("Receptors");
+  });
+
   it("plus de sonde : quand la prochaine sera prête", () => {
     const base = createPlayer(1, 0, 1000);
     const organelles = { ...base.organelles, receptor: 3 };

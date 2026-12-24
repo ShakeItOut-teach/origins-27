@@ -113,7 +113,7 @@ const FEED = reach(`
 
 const RIVAL = `document.querySelector('${target("rival")}')?.dataset.id`;
 
-const human = (id, { banner = null, spied = false }) =>
+const human = (id, { banner = null, spied = false, defense = 1840 }) =>
   reach(`
   const id = ${JSON.stringify(id)};
   const most = 9_000;
@@ -125,7 +125,7 @@ const human = (id, { banner = null, spied = false }) =>
   };
   const intel = {
     ...{ at: now, level: 11, total: 412_360_000_000, sugar: 38_120_000_000 },
-    ...{ bricks: 21_740_000_000, proteins: 5_310_000_000, defense: 1840 },
+    ...{ bricks: 21_740_000_000, proteins: 5_310_000_000, defense: ${String(defense)} },
     ...{ troopsLow: 214, troopsHigh: 214, shieldUntil: now + 7_500_000 },
     troops: { ...JSON.parse(localStorage.getItem("o27.partie-essai.v1")).troops,
       hunter: 120, swift: 64, toxic: 30 },
@@ -204,6 +204,7 @@ const chosen = (id) => `document.querySelector('${byId(id)}')?.ariaPressed === "
 const inSheet = (selector) => `document.querySelector('.send-sheet ${selector}') !== null`;
 const reported = (level) => inSheet(`[data-testid="rival-report"][data-level="${String(level)}"]`);
 const all = (...looks) => looks.join(" && ");
+const stuck = all(inSheet(`${byId("forecast-just")}:disabled`), shown("forecast-short"));
 const PHOTOS = ["375x667", "1280x800"];
 
 const ringApart = `(() => {
@@ -451,7 +452,16 @@ const SCENES = [
     change: LATER,
     shots: PHOTOS,
     open: openHuman({}),
-    seen: all(shown("rival-human"), inSheet(".forecast.is-unknown"), hidden("forecast-just")),
+    seen: all(shown("rival-human"), inSheet(".forecast.is-unknown"), stuck),
+  },
+  {
+    name: "humain-juste-assez",
+    troops: SMALL,
+    change: `${LATER} ${receptors(11)}`,
+    shots: PHOTOS,
+    open: openHuman({ spied: true, defense: 90 }),
+    act: (page) => touch(page, byId("forecast-just")),
+    seen: all(chosen("forecast-just"), inSheet(".forecast.is-maybe")),
   },
   {
     name: "humain-su-complet",

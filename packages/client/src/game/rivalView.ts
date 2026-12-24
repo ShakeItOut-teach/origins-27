@@ -52,6 +52,9 @@ export function spyingOn(state: PlayerState, rival: Rival): Spying {
   };
 }
 
+export const spyTellsGuard = (state: PlayerState, rival: Rival, spying: Spying): boolean =>
+  rival.human ? spyReveal(spyPower(state)).power : spying.more;
+
 export const spyFoiled = (state: PlayerState, rivalId: string): boolean =>
   state.reports.find((one) => one.kind === "spy" && one.who === rivalId)?.won === false;
 
@@ -96,8 +99,8 @@ export function rivalSigns(
   const unsure = choosing && going > 0 && guard.known === "none";
   const spy: SendSign[] = spying.more || unsure ? ["spy"] : [];
   if (!choosing) return rival.human ? spy : ["defense", ...spy];
-  if (guard.known === "none") return ["cells", ...spy];
-  if (guard.known === "report") return ["cells", "attack", "defense", "maybe", ...spy];
+  if (guard.known === "none") return ["cells", "fit", ...spy];
+  if (guard.known === "report") return ["cells", "attack", "defense", "maybe", "fit", ...spy];
   return [
     ...FIGHT_SIGNS,
     ...(guard.known === "range" ? (["maybe"] as const) : []),
