@@ -15,6 +15,7 @@ import type { Lang } from "../game/text";
 import { CostLine } from "./CostLine";
 import { MissingBuildings } from "./MissingBuildings";
 import { MissingHint } from "./MissingHint";
+import { WaitBadge } from "./WaitBadge";
 import "../theme/buttons.css";
 import "./GeneRowTake.css";
 
@@ -41,7 +42,9 @@ export function GeneRowTake(props: Props) {
   const [sureFor, setSureFor] = useState<string | null>(null);
   const titleId = useId();
   const left = offer.take - picks.length;
-  const ready = left <= 0 && offer.blocked === null && rowAffordable(state, offer);
+  const payable = offer.blocked === null && rowAffordable(state, offer);
+  const ready = left <= 0 && payable;
+  const waiting = { count: payable ? 1 : 0, tone: "reward" } as const;
   const sure = ready && sureFor === picks.join();
   if (sureFor !== null && !sure) setSureFor(null);
   const buttons = useTakeFocus(sure ? "sure" : "take");
@@ -116,7 +119,7 @@ export function GeneRowTake(props: Props) {
         )}
         {more !== null && (
           <p className="gene-take-more" data-testid="genes-pick-more">
-            {more}
+            <WaitBadge waiting={waiting} on="line" testId="genes-pick-dot" /> {more}
           </p>
         )}
         {price}
@@ -133,6 +136,7 @@ export function GeneRowTake(props: Props) {
         }}
       >
         {takeLabel(offer.take, lang)}
+        {ready && <WaitBadge waiting={waiting} on="button" testId="mutation-take-dot" />}
       </button>
     </div>
   );

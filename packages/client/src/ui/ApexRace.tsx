@@ -3,7 +3,7 @@ import type { PlayerState } from "@o27/core";
 import { RESOURCE_IDS } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { useId } from "react";
-import { apexPath } from "../game/apexRace";
+import { apexPath, apexReady } from "../game/apexRace";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { costLineIcons } from "../game/priceIcons";
@@ -13,6 +13,7 @@ import { MissingBuildings } from "./MissingBuildings";
 import { MissingHint } from "./MissingHint";
 import { ScreenLegend } from "./ScreenLegend";
 import { StorageHint } from "./StorageHint";
+import { WaitBadge } from "./WaitBadge";
 import "./ApexRace.css";
 
 interface Props {
@@ -111,6 +112,11 @@ export function ApexDeparture(
         }}
       >
         {translate(lang, "action.leaveWater")}
+        <WaitBadge
+          waiting={{ count: apexReady(state) ? 1 : 0, tone: "reward" }}
+          on="button"
+          testId="apex-go-dot"
+        />
       </button>
       <ScreenLegend
         lang={lang}

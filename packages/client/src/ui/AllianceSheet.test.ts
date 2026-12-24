@@ -1,4 +1,4 @@
-import { DAY_MS, MICRO, advance, createPlayer, seasonDay } from "@o27/core";
+import { DAY_MS, MICRO, advance, applyOrder, createPlayer, seasonDay } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { createElement } from "react";
@@ -134,6 +134,17 @@ describe("la page Entraide de l'alliance", () => {
     expect(tag("alliance-gift")).toContain('data-kind="main"');
     expect(tag("alliance-help-all")).toContain('data-kind="quiet"');
     expect(html.match(/data-kind="main"/g)).toHaveLength(1);
+  });
+});
+
+describe("le cadeau du jour porte son point (ADR 0177)", () => {
+  it("le point est sur le bouton tant que le cadeau attend, et part avec lui", () => {
+    const waiting = render("help", {});
+    const button = waiting.slice(waiting.indexOf('data-testid="alliance-gift"'));
+    expect(button.slice(0, button.indexOf("</button>"))).toContain("alliance-gift-dot");
+    const taken = applyOrder(member(), { type: "claimGift" }, member().now);
+    if (!taken.ok) throw new Error(taken.error);
+    expect(render("help", taken.state)).not.toContain("alliance-gift-dot");
   });
 });
 

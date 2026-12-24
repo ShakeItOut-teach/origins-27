@@ -57,6 +57,16 @@ describe("la jauge de l'APEX, au-dessus du bouton (BP-04)", () => {
   });
 });
 
+describe("le point or du départ se pose sur son bouton (ADR 0177)", () => {
+  it("allumé quand tout est prêt, comme sur l'onglet ; éteint dès qu'il manque quelque chose", () => {
+    const dot = (state: PlayerState): boolean =>
+      departure(state).includes('data-testid="apex-go-dot"');
+    expect(dot(racer())).toBe(true);
+    expect(dot(racer({}, { wall: 9 }))).toBe(false);
+    expect(dot(racer({ resources: { ...RICH, bricks: 0 } }))).toBe(false);
+  });
+});
+
 describe("la sortie des eaux, collée en bas (ADR 0085, G-13, G-20)", () => {
   it("tout est prêt : le prix et le bouton allumé, sans refus", () => {
     const html = departure(racer());

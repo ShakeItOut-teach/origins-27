@@ -1,11 +1,14 @@
 import { MICRO, createPlayer, geneRowOffer } from "@o27/core";
 import type { MutationId } from "@o27/data";
 import type * as React from "react";
+import { createElement } from "react";
 import type { ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountLive } from "../game/liveHooks.fixture";
 import { GeneRowTake } from "./GeneRowTake";
 import { GenesPanel } from "./GenesPanel";
+import { WaitBadge } from "./WaitBadge";
 import { propsOf, walk } from "./heldHooks.fixture";
 
 vi.mock("react", async (original) => {
@@ -87,6 +90,34 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+describe("le point or des gènes se pose sur ce qu'il faut toucher (ADR 0177)", () => {
+  const html = (picks: readonly MutationId[], sugar = state.resources.sugar): string => {
+    const props = takeProps(picks);
+    const purse = { ...state, resources: { ...state.resources, sugar } };
+    return renderToStaticMarkup(createElement(GeneRowTake, { ...props, state: purse }));
+  };
+
+  it("tant qu'il manque un gène, le point est devant la consigne ; ensuite, sur « Prendre »", () => {
+    for (const picks of [[], ["swiftCilia"]] as const) {
+      expect(html(picks)).toContain('data-testid="genes-pick-dot"');
+      expect(html(picks)).not.toContain('data-testid="mutation-take-dot"');
+    }
+    expect(html(pair)).toContain('data-testid="mutation-take-dot"');
+    expect(html(pair)).not.toContain('data-testid="genes-pick-dot"');
+  });
+
+  it("une ligne trop chère n'a aucun point, comme l'onglet", () => {
+    for (const picks of [[], pair]) expect(html(picks, 0)).not.toContain("wait-dot");
+  });
+
+  it("la confirmation définitive ne porte pas de point", () => {
+    const view = mountLive(GeneRowTake, takeProps(), attach);
+    press(view, "mutation-take");
+    expect(part(view.tree(), "mutation-confirm")).toBeDefined();
+    expect(propsOf(view.tree(), WaitBadge)).toBeNull();
+  });
 });
 
 describe("la confirmation des gènes au clavier (F-11)", () => {
