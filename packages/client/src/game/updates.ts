@@ -13,8 +13,8 @@ import {
 } from "@o27/data/updates";
 import type { UpdateId, UpdateTextKey } from "@o27/data/updates";
 import { noteGesture } from "./gestures";
-import { fillText, isScience, translate } from "./text";
-import type { Lang } from "./text";
+import { fillText, isScience, pickText, translate } from "./text";
+import type { Lang, WordSets } from "./text";
 import { isVisible } from "./unlock";
 
 export interface UpdateDay {
@@ -51,10 +51,10 @@ export function updateDays(lang: Lang, tier: number): UpdateDay[] {
 
 const NOTES = new Map(UPDATES.map((note) => [note.id, note] as const));
 
-function noteText(lang: Lang, key: UpdateTextKey, real: boolean): string {
-  const terms = lang === "fr" ? frUpdatesScience : enUpdatesScience;
-  return (real ? terms[key] : undefined) ?? (lang === "fr" ? frUpdates[key] : enUpdates[key]);
-}
+const NOTE_TEXTS: WordSets<UpdateTextKey> = {
+  fr: { simple: frUpdates, terms: frUpdatesScience },
+  en: { simple: enUpdates, terms: enUpdatesScience },
+};
 
 const FIGURES = {
   marches: BALANCE.sorties.places,
@@ -68,7 +68,7 @@ const FIGURES = {
  * dans le mode de mots du joueur : « Réticulum » ou « Réticulum rugueux » (G-34).
  */
 export function updateText(lang: Lang, id: UpdateId, real: boolean = isScience()): string {
-  const text = fillText(noteText(lang, `update.${id}`, real), FIGURES);
+  const text = fillText(pickText(NOTE_TEXTS, lang, `update.${id}`, real), FIGURES);
   const organelle = NOTES.get(id)?.organelle;
   if (organelle === undefined) return text;
   return text.replace("{organelle}", translate(lang, `organelle.${organelle}.name`, real));
