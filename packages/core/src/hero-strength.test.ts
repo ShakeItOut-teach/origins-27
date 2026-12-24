@@ -184,6 +184,15 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
     expect(armyShare(venom, "attack")).toBeLessThanOrEqual(SHARE / 100);
   });
 
+  it("au combat aussi, le meilleur héros pèse 25 % de la force d'attaque au plus", () => {
+    const state = strongest();
+    const leaderless = { ...state, heroes: { ...state.heroes, offense: null } };
+    const whole = withAttackBonus(state, 1_000_000);
+    const share = (whole - withAttackBonus(leaderless, 1_000_000)) / whole;
+    expect(share).toBeLessThanOrEqual(SHARE / 100);
+    expect(share).toBeGreaterThan(SHARE / 100 - 0.001);
+  });
+
   it("tout au plus haut, seuls un Légendaire ou un Mythique atteignent les 25 % (ADR 0173, décision 5)", () => {
     const all = <T extends string>(ids: readonly T[]): Record<T, number> =>
       Object.fromEntries(ids.map((id) => [id, TOP])) as Record<T, number>;
