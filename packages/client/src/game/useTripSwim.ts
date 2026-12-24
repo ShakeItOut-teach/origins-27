@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { onReducedMotionChange, reducedMotion } from "./motion";
+import { onPageShown } from "./pageVisibility";
 import { tokenMs } from "./tokens";
 import { readBeats, readSwimInk, SwimPainter } from "./tripPaint";
 import type { SwimScene } from "./tripScene";
@@ -36,14 +37,8 @@ function useStillness(): boolean {
 function usePageShown(): boolean {
   const [shown, setShown] = useState(true);
   useEffect(() => {
-    const read = (): void => {
-      setShown(document.visibilityState !== "hidden");
-    };
-    read();
-    document.addEventListener("visibilitychange", read);
-    return () => {
-      document.removeEventListener("visibilitychange", read);
-    };
+    setShown(!document.hidden);
+    return onPageShown(document, setShown);
   }, []);
   return shown;
 }

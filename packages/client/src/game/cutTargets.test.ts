@@ -179,7 +179,7 @@ describe("les sorties sur la carte", () => {
     expect(cutTrips(ocean)).toEqual([]);
   });
 
-  it("une chasse avance vers sa proie, combat, puis revient, au plus trois silhouettes", () => {
+  it("une chasse avance vers sa proie, combat, puis revient", () => {
     const prey = cutTargets(ocean, DROP).find((target) => target.kind === "prey");
     if (prey?.kind !== "prey") throw new Error("aucune proie");
     const party = partyOf();

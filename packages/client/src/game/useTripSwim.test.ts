@@ -18,7 +18,7 @@ const START: WorldCamera = { x: 0, y: 0, span: 16 };
 
 let asked = new Map<number, (at: number) => void>();
 let boards = fakeBoards();
-let page = { state: "visible", tell: (): void => undefined };
+let page = { hidden: false, tell: (): void => undefined };
 type Tell = (said: { readonly matches: boolean }) => void;
 const still: { matches: boolean; tell: Tell } = { matches: false, tell: () => undefined };
 let sea = { current: boards.board("sea").canvas };
@@ -27,7 +27,7 @@ beforeEach(() => {
   asked = new Map();
   boards = fakeBoards();
   sea = { current: boards.board("sea").canvas };
-  page = { state: "visible", tell: () => undefined };
+  page = { hidden: false, tell: () => undefined };
   still.matches = false;
   still.tell = () => undefined;
   let last = 0;
@@ -35,8 +35,8 @@ beforeEach(() => {
   vi.stubGlobal("document", {
     ...boards.stubs.document,
     documentElement: {},
-    get visibilityState() {
-      return page.state;
+    get hidden() {
+      return page.hidden;
     },
     addEventListener: (_: string, tell: () => void) => (page.tell = tell),
     removeEventListener: () => (page.tell = () => undefined),
@@ -113,11 +113,11 @@ describe("la toile des troupes et sa boucle", () => {
 
   it("l'onglet du navigateur caché l'arrête, son retour la relance", () => {
     render();
-    page.state = "hidden";
+    page.hidden = true;
     page.tell();
     render();
     expect(asked.size).toBe(0);
-    page.state = "visible";
+    page.hidden = false;
     page.tell();
     render();
     expect(asked.size).toBe(1);

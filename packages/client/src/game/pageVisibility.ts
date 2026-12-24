@@ -12,17 +12,23 @@ export interface VisiblePage {
   readonly removeEventListener: (type: "visibilitychange", listener: () => void) => void;
 }
 
-/** Suit la page cachée puis revenue ; rend de quoi arrêter de la suivre. */
-export function followVisibility(
-  page: VisiblePage,
-  store: Pick<GameStore, "leave" | "back">,
-): () => void {
+export function onPageShown(page: VisiblePage, tell: (isShown: boolean) => void): () => void {
   const changed = (): void => {
-    if (page.hidden) store.leave();
-    else store.back();
+    tell(!page.hidden);
   };
   page.addEventListener("visibilitychange", changed);
   return () => {
     page.removeEventListener("visibilitychange", changed);
   };
+}
+
+/** Suit la page cachée puis revenue ; rend de quoi arrêter de la suivre. */
+export function followVisibility(
+  page: VisiblePage,
+  store: Pick<GameStore, "leave" | "back">,
+): () => void {
+  return onPageShown(page, (isShown) => {
+    if (isShown) store.back();
+    else store.leave();
+  });
 }
