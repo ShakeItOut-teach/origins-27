@@ -93,6 +93,11 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
     expect(en["update.heroHumans"]).toContain("up to {human} times more");
   });
 
+  it("la note du prix des évolutions dit plus de sucre et moins de briques (ADR 0161)", () => {
+    expect(fr["update.evolutionPrice"]).toMatch(/plus de sucre.*moins de briques/);
+    expect(en["update.evolutionPrice"]).toMatch(/more sugar.*fewer bricks/);
+  });
+
   it("l'ambre et les espèces humaines ne se lisent pas avant leur palier (F-03)", () => {
     const first = (words: RegExp) =>
       Math.min(

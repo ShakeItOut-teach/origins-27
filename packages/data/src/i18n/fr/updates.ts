@@ -37,7 +37,8 @@ export const frUpdates = {
     "Flagelle et Mobilité épargnent des cellules filles au combat, au lieu de raccourcir les trajets.",
   "update.lossCuts":
     "Les réductions de pertes ne s’additionnent plus\u00A0: à plusieurs, elles épargnent moins qu’avant.",
-  "update.evolutionPrice": "Les évolutions coûtent un peu plus cher.",
+  "update.evolutionPrice":
+    "Les évolutions coûtent nettement plus de sucre, et à peine moins de briques.",
   "update.clearTabs": "Les classements sont dans l’onglet Saison, les évolutions dans Évoluer.",
   "update.apexLand":
     "Prendre pied sur la terre ferme ne donne plus de coffre. Les événements qui vous y touchent rapportent bien plus, et chaque organite y gagne un niveau de plus.",

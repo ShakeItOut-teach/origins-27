@@ -34,7 +34,7 @@ export const enUpdates = {
   "update.sparedCells":
     "Flagellum and Mobility spare daughter cells in fights, instead of shortening trips.",
   "update.lossCuts": "Loss reductions no longer add up: together, they spare less than before.",
-  "update.evolutionPrice": "Evolutions cost a little more.",
+  "update.evolutionPrice": "Evolutions cost noticeably more sugar, and barely fewer bricks.",
   "update.clearTabs": "Rankings are in the Season tab, evolutions in Evolve.",
   "update.apexLand":
     "Setting foot on dry land no longer gives a chest. Events that reach you there bring far more, and each organelle gains one more level there.",
