@@ -110,8 +110,7 @@ export const frHeroes = {
   "hero.guaranteedHit": "Le garanti",
   "hero.summary": "Voir le bilan",
   "hero.summaryTitle": "Bilan",
-  "hero.summaryCells": "Essences réunies\u00a0: {n}",
-  "hero.seeHeroes": "Voir mes héros",
+  "hero.summaryUnlocked": "Débloqué",
 
   "hero.levelLabel": "Niveau {n}",
   "hero.levelOfLabel": "Niveau {n} sur {max}",
@@ -120,7 +119,6 @@ export const frHeroes = {
   "hero.legendaryMany": "Légendaire ou mieux garanti dans {n} coffres",
   "hero.rankLine": "Rang du coffre\u00a0: {n} sur {max}",
   "hero.boostsLine": "Accélérateurs gagnés\u00a0: {n}",
-  "hero.summaryHeroes": "Nouveaux héros\u00a0: {n}",
   "hero.summaryAmber": "Ambre gagnée\u00a0: {n}",
   "hero.helpLevel": "En combattant, un héros prend de l’expérience et monte seul de niveau.",
   "hero.helpHuman":
@@ -151,6 +149,7 @@ export const frHeroes = {
   "gesture.heroCapsule": "Héros\u00a0: une capsule ouverte",
   "gesture.heroChain": "Héros\u00a0: capsules ouvertes à la suite",
   "gesture.heroPartySkip": "Héros\u00a0: une fête passée d’un toucher",
+  "gesture.heroSummary": "Héros\u00a0: le bilan de plusieurs coffres vu",
   "gesture.heroChances": "Héros\u00a0: les chances d’un coffre lues",
   "gesture.heroDevourPreview": "Héros\u00a0: l’aperçu de dévorer vu",
   "gesture.legendHeroes": "Héros\u00a0: la légende des icônes ouverte",

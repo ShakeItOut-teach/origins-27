@@ -74,6 +74,34 @@ describe("le doigt sur la carte", () => {
     expect(stopPropagation).not.toHaveBeenCalled();
   });
 
+  it("un point au centre de l'anneau s'ouvre au centre, et l'anneau autour", () => {
+    for (const drift of [0, 0.1, -0.1]) {
+      const centered = { ...dot, x: (24 + drift) / CELL };
+      const onRing = oceanTouch(view, FRAME, {
+        beings: [centered],
+        dots: [centered],
+        moving: false,
+        onTarget,
+        onPick,
+      });
+      for (const [x, y] of [
+        [24, 0],
+        [18, 0],
+        [30, 0],
+        [24, 9],
+      ] as const) {
+        onRing.dot(at(x, y));
+        expect(onTarget).toHaveBeenCalledExactlyOnceWith("o:dot");
+        expect(stopPropagation).toHaveBeenCalledOnce();
+        vi.clearAllMocks();
+      }
+      onRing.dot(at(39, 0));
+      onRing.dot(at(24, 15));
+      expect(onTarget).not.toHaveBeenCalled();
+      expect(stopPropagation).not.toHaveBeenCalled();
+    }
+  });
+
   it("l'eau ouvre le point le plus proche, ou choisit la case en déménagement", () => {
     touch(true).water(at(50, 0));
     expect(onTarget).toHaveBeenCalledExactlyOnceWith("o:dot");

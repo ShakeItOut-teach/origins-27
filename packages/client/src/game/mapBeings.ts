@@ -165,7 +165,7 @@ export function dotUnder(
   if (dot === null || ring === null) return dot;
   const far = (spot: { readonly x: number; readonly y: number }): number =>
     Math.hypot(spot.x - point.x, spot.y - point.y);
-  return far(dot) < far(ring) ? dot : null;
+  return far(dot) <= far(ring) + 1 / cell ? dot : null;
 }
 
 export type Touched =

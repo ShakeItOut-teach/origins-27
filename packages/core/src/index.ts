@@ -174,6 +174,7 @@ export {
   moveBlocked,
   moveOffer,
   nearestFree,
+  settleNewborn,
   waitsForMove,
 } from "./moves";
 export type { MigrateRefusal, MoveContext, MoveOffer, MoveRefusal } from "./moves";

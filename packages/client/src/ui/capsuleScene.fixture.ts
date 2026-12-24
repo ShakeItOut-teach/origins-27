@@ -13,6 +13,7 @@ export function sceneOf(reveal: Reveal, steps: Partial<CapsuleSteps> = {}, total
     next: nothing,
     chain: nothing,
     touch: nothing,
+    end: nothing,
   };
   const egg = { current: null };
   return renderToStaticMarkup(createElement(CapsuleScene, { run, reveal, total, lang: "fr", egg }));

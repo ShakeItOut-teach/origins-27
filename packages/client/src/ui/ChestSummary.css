@@ -1,0 +1,37 @@
+.chest-summary {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  justify-self: center;
+  align-content: start;
+  width: calc(min(100%, 420px) + 2 * var(--space-1));
+  min-height: calc(3 * var(--touch));
+  padding: var(--space-1) var(--space-1) 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.chest-summary-foot {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: var(--space-4);
+  margin: 0 calc(-1 * var(--space-1));
+  padding: var(--space-2) var(--space-1) var(--space-1);
+  background: var(--night);
+}
+
+.chest-summary-gains {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  font-size: var(--font-size-4);
+  list-style: none;
+}
+
+.chest-summary-gains svg {
+  color: var(--icon);
+}

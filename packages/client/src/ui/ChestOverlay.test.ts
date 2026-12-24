@@ -7,8 +7,9 @@ import { mountLive } from "../game/liveHooks.fixture";
 import type { Live } from "../game/liveHooks.fixture";
 import { onLootHome } from "../game/lootFlight";
 import { declared, layerNumber } from "../game/sheetRules";
-import { readSheet } from "../game/tokenSheet.fixture";
+import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 import { ChestActs } from "./ChestActs";
+import { ChestHaul } from "./ChestHaul";
 import { ChestItems } from "./ChestItems";
 import { ChestOverlay } from "./ChestOverlay";
 import { Dialog } from "./Dialog";
@@ -55,6 +56,16 @@ type Parts = Readonly<Record<string, unknown>> & {
 };
 type OverlayProps = Parameters<typeof ChestOverlay>[0];
 
+const THREE_CHESTS = {
+  loot: {
+    sugar: 480 * MICRO,
+    bricks: 240 * MICRO,
+    proteins: 36 * MICRO,
+    energy: 9,
+    boosts: 3,
+  },
+  count: 3,
+};
 const LOOT = { sugar: 0, bricks: 0, proteins: 40 * MICRO, energy: 5, boosts: 2 };
 
 const WRITTEN = { getBoundingClientRect: () => ({ x: 10, y: 20, width: 40, height: 20 }) };
@@ -74,8 +85,11 @@ function live(props: Partial<OverlayProps>) {
     for (const { props: found } of partsOf(tree))
       if (found.ref !== undefined)
         found.ref.current = { focus: () => focused.push(String(found["data-testid"])) };
-    const list = propsOf(tree, ChestItems)?.list as { current: unknown } | undefined;
+    const list = (propsOf(tree, ChestItems) ?? propsOf(tree, ChestHaul))?.list as
+      { current: unknown } | undefined;
     if (list !== undefined) list.current = { querySelector: () => WRITTEN };
+    const main = propsOf(tree, ChestHaul)?.main as { current: unknown } | undefined;
+    if (main !== undefined) main.current = { focus: () => focused.push("bilan") };
   };
   const all: OverlayProps = {
     lang: "fr",
@@ -179,6 +193,78 @@ describe("le champignon est une fenêtre du jeu (F-12, G-17, ADR 0166)", () => {
     expect(part(tree(), "chest-box")?.props.disabled).toBe(true);
     expect(part(tree(), "chest-open-all")).toBeUndefined();
     expect(focused).toEqual(["chest-close"]);
+  });
+});
+
+describe("plusieurs coffres de ressources : le même bilan (ADR 0185)", () => {
+  afterEach(() => {
+    scene?.unmount();
+    scene = null;
+    focused.length = 0;
+    vi.unstubAllGlobals();
+  });
+  const opened = () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    const one = live({ waiting: 3, onOpenAll: () => THREE_CHESTS });
+    one.click("chest-open-all");
+    return one;
+  };
+
+  it("le bilan prend la place du coffre, et la voix dit combien se sont ouverts et chaque gain", () => {
+    const { tree, said } = opened();
+    expect(propsOf(tree(), ChestHaul)?.loot).toEqual(THREE_CHESTS.loot);
+    expect(part(tree(), "chest-box")).toBeUndefined();
+    expect(propsOf(tree(), ChestItems)).toBeNull();
+    expect(propsOf(tree(), ChestActs)).toBeNull();
+    expect(said()).toMatch(
+      /^3 coffres ouverts\u00a0: ATP\u00a0: \+480, .* et Accélérateurs gagnés\u00a0: 3$/,
+    );
+  });
+
+  it("le dialogue garde un titre, et le focus va à « Continuer »", () => {
+    const { tree } = opened();
+    expect(propsOf(tree(), ChestHaul)?.titleId).toBe(propsOf(tree(), Dialog)?.titleId);
+    expect(focused).toEqual(["bilan"]);
+  });
+
+  it("le bilan des ressources couvre tout l'écran : toucher à côté ne le ferme pas", () => {
+    expect(propsOf(opened().tree(), Dialog)).toMatchObject({
+      veilClassName: "veil chest-veil is-summary",
+      className: expect.stringMatching(/^chest-stage .* is-summary$/) as string,
+    });
+    const veil = readSheet("../ui/ChestOverlay.css");
+    expect(declared(veil, ".chest-veil.is-summary", "padding")).toBe("0");
+    const scene = ruleOf(
+      readSheet("../ui/StageHead.css"),
+      ".capsule-stage,\n.chest-stage.is-summary",
+    );
+    expect(scene).toMatch(/ width: 100%;/);
+    expect(scene).toMatch(/ height: 100dvh;/);
+  });
+
+  it("« Continuer », la croix et Échap le ferment, et le butin s'envole", () => {
+    const flown: string[] = [];
+    const stop = onLootHome((launches) => flown.push(launches.map(({ kind }) => kind).join(" ")));
+    const ways = [
+      (tree: unknown) => propsOf(tree, ChestHaul)?.close.onClose(),
+      (tree: unknown) => propsOf(tree, Dialog)?.close?.onClose(),
+    ];
+    for (const way of ways) {
+      const { tree, onClose } = opened();
+      way(tree());
+      expect(onClose).toHaveBeenCalledTimes(1);
+      scene?.unmount();
+    }
+    stop();
+    expect(flown).toEqual(["sugar bricks proteins energy", "sugar bricks proteins energy"]);
+  });
+
+  it("un seul coffre ouvert sur plusieurs : la scène du coffre, pas de bilan", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    const { tree, click } = live({ waiting: 3, onOpenAll: () => ({ loot: LOOT, count: 1 }) });
+    click("chest-open-all");
+    expect(propsOf(tree(), ChestHaul)).toBeNull();
+    expect(propsOf(tree(), ChestItems)?.loot).toEqual(LOOT);
   });
 });
 

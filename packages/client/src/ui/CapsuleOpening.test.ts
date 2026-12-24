@@ -99,6 +99,14 @@ describe("rien n'est dévoilé avant l'ouverture, et rien ne retient le joueur",
     );
   });
 
+  it("le dernier de plusieurs mène au bilan ; un coffre seul dit « Continuer » (ADR 0185)", () => {
+    const last = sceneOf(revealFor("rare", "cells"), { index: 2 });
+    expect(last).toContain("Voir le bilan");
+    const alone = sceneOf(revealFor("rare", "cells"), {}, 1);
+    expect(alone).toMatch(/data-testid="capsule-next"[^>]*>Continuer<\/button>/);
+    expect(alone).not.toContain("bilan");
+  });
+
   it("« ouvrir les autres » dit combien, et disparaît une fois lancé", () => {
     expect(sceneOf(revealFor("rare", "new"), {}, 10)).toContain("Ouvrir les 9 autres");
     expect(sceneOf(revealFor("rare", "new"), { chain: true }, 10)).not.toContain("autres");
@@ -110,7 +118,6 @@ describe("rien n'est dévoilé avant l'ouverture, et rien ne retient le joueur",
         reveals: [revealFor("mythic", "new")],
         lang: "fr",
         onClose: nothing,
-        onSeeHeroes: nothing,
       }),
     );
     expect(html).toMatch(/<p class="voice-only" role="status"[^>]*><\/p>/);

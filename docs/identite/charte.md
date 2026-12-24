@@ -773,7 +773,10 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   toucher sur le voile, sans croix, le voile libre au-dessus d'elle étant mesuré (propriétaire,
   22/12/2026, « Si oui on laisse ainsi », ADR 0152, décision 18). L'ouverture des capsules prend tout
   l'écran : la toucher fait avancer, la croix et Échap la ferment (propriétaire,
-  23/12/2026, « Ça me convient », ADR 0166). —
+  23/12/2026, « Ça me convient », ADR 0166) ; un coffre seul, une fois posé, se ferme aussi d'un toucher, et
+  toucher à côté de leur bilan, ou de celui des coffres de ressources, ne le ferme pas ; le toucher sur un
+  coffre seul et le « Continuer » du bilan des héros attendent 1,1 s (`--dur-read`), le temps de lire (choix
+  de Claude, ADR 0185). —
   Toute fenêtre passe par le composant unique `ui/Dialog.tsx` (focus posé et gardé, titre relié) ;
   jamais une fenêtre faite à la main. — _Machine, à construire (test du composant de dialogue, règle F-12) ; Gardien._
 - **G-18 — Jamais deux fenêtres l'une sur l'autre.** Ce qui arrive pendant qu'une fenêtre est

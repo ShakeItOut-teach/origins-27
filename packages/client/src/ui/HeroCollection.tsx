@@ -10,6 +10,7 @@ import { HeroMedal } from "./HeroPlate";
 import { IconLegend, LegendButton } from "./IconLegend";
 import { useLegend } from "../game/useLegend";
 import { LineIcon } from "./LineIcon";
+import "./HeroCaps.css";
 
 interface Props {
   readonly state: PlayerState;

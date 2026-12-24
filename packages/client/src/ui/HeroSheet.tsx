@@ -21,6 +21,7 @@ import { useLegend } from "../game/useLegend";
 import { useSettled } from "../game/useSettled";
 import { isVisible } from "../game/unlock";
 import { LineIcon } from "./LineIcon";
+import "./HeroCaps.css";
 import "./HeroSheet.css";
 
 const DIALOG = '[role="dialog"]';

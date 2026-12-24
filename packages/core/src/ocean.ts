@@ -8,9 +8,10 @@ import { BALANCE } from "@o27/data";
 import type { PlaceKind, ResourceId } from "@o27/data";
 import { crowdStamp, humansBySlot } from "./crowd";
 import { perSlot } from "./memo";
+import { filledCells } from "./nearest";
 import { createRng } from "./rng";
 import { MICRO } from "./types";
-import type { PlayerState } from "./types";
+import type { HumanCard, PlayerState } from "./types";
 import { seasonDay } from "./unlock";
 import type { Point } from "./world";
 
@@ -151,15 +152,29 @@ export function rankOf(worldSeed: number, slot: number): number {
   return ranks[((slot % count) + count) % count] ?? 0;
 }
 
+const homesCache = new Map<string, readonly Point[]>();
+const HOMES_KEPT = 64;
+
+function homeCells(worldSeed: number, zone: number): readonly Point[] {
+  const cells = ringCells(worldSeed, zone);
+  const { organisms } = BALANCE.world;
+  if (cells.length >= organisms) return cells;
+  const key = `${String(worldSeed)}/${String(zone)}`;
+  const known = homesCache.get(key);
+  if (known !== undefined) return known;
+  const homes = filledCells(cells, organisms, ({ x, y }) => zoneAt(x, y) === zone);
+  if (homesCache.size >= HOMES_KEPT) homesCache.clear();
+  homesCache.set(key, homes);
+  return homes;
+}
+
 /** La case d'une place dans une zone donnée. */
 export function cellIn(worldSeed: number, slot: number, zone: number): Point {
-  const cells = ringCells(worldSeed, zone);
-  const cell = cells[rankOf(worldSeed, slot) % cells.length];
+  const cell = homeCells(worldSeed, zone)[rankOf(worldSeed, slot)];
   if (cell === undefined) throw new RangeError("océan : zone sans place");
   return cell;
 }
 
-/** Où vit le joueur en ce moment : sa case propre s'il s'est déplacé, sinon celle de sa place. */
 export function playerCell(state: PlayerState): Point {
   return state.place ?? cellIn(state.worldSeed, state.slot, state.zone);
 }
@@ -233,10 +248,14 @@ export function oceanOrganisms(worldSeed: number, day: number): readonly OceanOr
 let seenKey = "";
 let seen: readonly OceanOrganism[] = [];
 
-/**
- * Les organismes de l'océan tels que le joueur les voit : un autre humain qui s'est déplacé est
- * à la case que dit sa vitrine (R-141) ; sans case, il est à celle de sa place.
- */
+function humanAt(worldSeed: number, organism: OceanOrganism, card: HumanCard): OceanOrganism {
+  const { x, y, zone } = card;
+  if (zone >= ZONE_COUNT) return organism;
+  const cell =
+    x === undefined || y === undefined ? cellIn(worldSeed, organism.slot, zone) : { x, y };
+  return { ...organism, x: cell.x, y: cell.y, zone };
+}
+
 export function seenOrganisms(state: PlayerState, day: number): readonly OceanOrganism[] {
   const all = oceanOrganisms(state.worldSeed, day);
   const humans = humansBySlot(state);
@@ -245,9 +264,7 @@ export function seenOrganisms(state: PlayerState, day: number): readonly OceanOr
   if (key === seenKey) return seen;
   seen = all.map((organism) => {
     const card = humans.get(organism.slot);
-    return card?.x === undefined || card.y === undefined
-      ? organism
-      : { ...organism, x: card.x, y: card.y };
+    return card === undefined ? organism : humanAt(state.worldSeed, organism, card);
   });
   seenKey = key;
   return seen;

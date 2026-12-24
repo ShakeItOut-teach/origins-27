@@ -11,7 +11,7 @@ import { combatLossPercent, partySize, spared, takeLosses } from "./hunt";
 import { nextDelay, nightEnd } from "./protection";
 import { loadLoot } from "./loot";
 import { rivalPaths } from "./paths";
-import { defenseParts, isAlly, nearRivals, reinforcements, rivalStats } from "./rivals";
+import { defenseParts, isAlly, reachableRivals, reinforcements, rivalStats } from "./rivals";
 import type { Rival } from "./rivals";
 import { createRng } from "./rng";
 import { MICRO } from "./types";
@@ -168,12 +168,11 @@ export function attackBy(state: PlayerState, attacker: Rival, at: number): Step 
   };
 }
 
-/**
- * Ceux qui peuvent venir attaquer le joueur : ses plus proches voisins, sauf les alliés et les
- * vrais joueurs.
- */
 function attackers(state: PlayerState): readonly Rival[] {
-  return nearRivals(state).filter((rival) => !isAlly(state, rival) && !rival.human);
+  return reachableRivals(state)
+    .filter((rival) => !rival.human)
+    .slice(0, BALANCE.rivals.count)
+    .filter((rival) => !isAlly(state, rival));
 }
 
 /**
@@ -215,9 +214,10 @@ function turnedBack(rival: string, at: number, reason: TurnbackReason): GameEven
  * joueur, ou il n'est plus parmi ses voisins proches.
  */
 function whyNot(state: PlayerState, rival: string): TurnbackReason {
-  const near = nearRivals(state).find((one) => one.id === rival);
-  if (near === undefined) return "away";
-  return near.human ? "human" : "ally";
+  const found = reachableRivals(state).find((one) => one.id === rival);
+  if (found === undefined) return "away";
+  if (found.human) return "human";
+  return isAlly(state, found) ? "ally" : "away";
 }
 
 /**

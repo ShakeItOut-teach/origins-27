@@ -9,6 +9,7 @@ l'ADR 0152 (point 2 : le camp d'en face dans les Récits) ; l'ADR 0168 (décisio
 d'une bête inconnue) ; l'ADR 0172 (décision 7 : le point du Symbiosome s'éteint au toucher ; et la
 pastille de la Vacuole). Change comment on prend le coffre d'une quête (ADR 0135 et 0139) et la place
 des repères (ADR 0128). Garde le composant `WaitBadge` et ses jetons.
+Remplacé en partie par l'ADR 0185 : « Voir mes héros » (décision 4) n'existe plus, « Continuer » ferme.
 
 ## Contexte
 
