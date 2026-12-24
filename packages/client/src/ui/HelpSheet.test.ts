@@ -12,7 +12,7 @@ import { tutorialText } from "../game/tutorial";
 import { openSession } from "../game/tutorialRun";
 import { elementTier } from "../game/unlock";
 import { HelpButton } from "./HelpButton";
-import { FoldButton } from "./FoldButton";
+import { HelpFold } from "./HelpFold";
 import { HelpSheet } from "./HelpSheet";
 import { HelpTutorialRow } from "./HelpTutorialRow";
 import { propsOf } from "./heldHooks.fixture";
@@ -73,12 +73,12 @@ describe("la page « Aide »", () => {
       const shown = (): string => renderToStaticMarkup(row.tree() as ReactNode);
       expect(shown()).toContain('aria-expanded="false"');
       noted.length = 0;
-      propsOf(row.tree(), FoldButton)?.onToggle();
+      propsOf(row.tree(), HelpFold)?.onToggle();
       const said = createElement("p", null, tutorialText(t(`tuto.${id}.know`), t));
       expect(shown()).toContain(renderToStaticMarkup(said));
       expect(shown()).toContain(`aria-expanded="true" aria-controls="help-know-${id}"`);
       expect(noted).toEqual(["tutoReread"]);
-      propsOf(row.tree(), FoldButton)?.onToggle();
+      propsOf(row.tree(), HelpFold)?.onToggle();
       expect(shown()).not.toContain('data-testid="help-know-');
       expect(noted).toHaveLength(1);
     }

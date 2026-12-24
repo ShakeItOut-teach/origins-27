@@ -3,7 +3,7 @@ import type { TextKey, TutorialId } from "@o27/data";
 import { noteGesture } from "../game/gestures";
 import type { HelpTutorial } from "../game/help";
 import { isCardless, tutorialText } from "../game/tutorial";
-import { FoldButton } from "./FoldButton";
+import { HelpFold } from "./HelpFold";
 
 export function HelpTutorialRow(props: {
   readonly tutorial: HelpTutorial;
@@ -23,7 +23,7 @@ export function HelpTutorialRow(props: {
           {done ? t("help.signDone") : ""}
         </span>
         {folds ? (
-          <FoldButton
+          <HelpFold
             {...{ t, name, open, answer }}
             testId={`help-tuto-${id}`}
             onToggle={() => {

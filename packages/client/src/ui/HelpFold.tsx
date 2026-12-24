@@ -1,6 +1,6 @@
 import type { TextKey } from "@o27/data";
 
-export function FoldButton(props: {
+export function HelpFold(props: {
   readonly t: (key: TextKey) => string;
   readonly name: string;
   readonly open: boolean;

@@ -11,7 +11,7 @@ import { legendOf, line } from "../game/facts";
 import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
-import { FoldButton } from "./FoldButton";
+import { HelpFold } from "./HelpFold";
 import { HelpTutorialRow } from "./HelpTutorialRow";
 import { LazyLegend } from "./LazyLegend";
 import { SheetFrame } from "./SheetFrame";
@@ -30,7 +30,7 @@ function FaqRow(props: {
   const answer = `help-faq-${faq.id}`;
   return (
     <li className="help-faq-row">
-      <FoldButton
+      <HelpFold
         {...{ t, open, answer }}
         name={t(`faq.${faq.id}.q` satisfies `faq.${FaqId}.q`)}
         testId={`faq-${faq.id}`}
