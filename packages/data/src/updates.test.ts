@@ -3,7 +3,7 @@ import { en, fr } from "./index";
 import { BALANCE } from "./balance";
 import { HEROES } from "./heroes";
 import { ORGANELLES } from "./organelles";
-import { UNLOCKS } from "./unlocks";
+import { BIRTH_ORGANELLES, UNLOCKS } from "./unlocks";
 import { UPDATES, UpdatesSchema } from "./updates";
 
 describe("les notes de mise à jour (ADR 0100, point 8)", () => {
@@ -128,7 +128,7 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
     }
   });
 
-  it("les quatre organites de l'ADR 0104 ont chacun leur note, à leur palier", () => {
+  it("les trois organites qui s'ouvrent après la naissance ont chacun leur note, à leur palier (ADR 0104)", () => {
     const named = UPDATES.filter((note) => note.id.endsWith("Arrives")).map((note) => [
       note.organelle,
       note.shows,
@@ -136,9 +136,15 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
     expect(named).toEqual([
       ["plasmid", "hunt"],
       ["reticulum", "militaryResearch"],
-      ["symbiosome", "buildSlots"],
       ["junctions", "alliances"],
     ]);
+  });
+
+  it("aucune note n'annonce comme nouveau un organite né avec la cellule (ADR 0170)", () => {
+    const announced = UPDATES.filter((note) => note.id.endsWith("Arrives"));
+    expect(announced).not.toEqual([]);
+    for (const { id, organelle } of announced)
+      expect(organelle !== undefined && BIRTH_ORGANELLES.includes(organelle), id).toBe(false);
   });
 
   it("le lot 3 : la rotation du Noyau dès qu'on le monte, les rangs au palier des rangs", () => {
