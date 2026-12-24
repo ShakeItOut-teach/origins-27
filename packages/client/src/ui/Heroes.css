@@ -98,6 +98,7 @@
  * et le cadenas net par-dessus. « Un flou très fort et le héros en noir, on décrit a peine la futur
  * forme pour le héros non decouvert » (propriétaire, 20/12/2026), après « Tant qu'on a pas unlcok le héros, leurs images sont très floutees », puis « Non je veux qu'elles soient floues les images tant que c'est pas debloqué. Cadenas en plus c'est bien » (propriétaire, 20/12/2026).
  */
+.essence-reveal[data-known="false"] .hero-paper img,
 .is-unknown .hero-paper img {
   filter: brightness(0) blur(var(--hero-unknown-blur));
   opacity: 0.7;

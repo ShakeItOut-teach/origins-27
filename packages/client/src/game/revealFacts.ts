@@ -3,10 +3,10 @@ import type { TextKey } from "@o27/data";
 import { boostsFact } from "./chestGains";
 import { line, signed } from "./facts";
 import type { Fact, LegendEntry } from "./facts";
-import { cellsFact, heroLegend } from "./heroFacts";
-import type { Reveal } from "./heroReveal";
+import { cellsFact, heroLegend, summaryFacts } from "./heroFacts";
+import type { Reveal, RevealSummary } from "./heroReveal";
 import { heroName } from "./heroView";
-import { isUnlocked } from "./revealKind";
+import { isToFind, isUnlocked } from "./revealKind";
 import { revealLoot } from "./revealLoot";
 import type { RevealLoot } from "./revealLoot";
 import { countOf, fillText, translate } from "./text";
@@ -70,9 +70,8 @@ export function lootFacts(lang: Lang, reveal: Reveal): Fact[] {
 }
 
 export function revealFacts(lang: Lang, reveal: Reveal): Fact[] {
-  const unknown = reveal.kind === "cells" && !reveal.known;
   return [
-    ...(unknown ? [toFindFact(lang)] : []),
+    ...(isToFind(reveal) ? [toFindFact(lang)] : []),
     ...heroGainFact(lang, reveal),
     ...lootFacts(lang, reveal),
   ];
@@ -85,4 +84,9 @@ export function showsStars(reveal: Reveal): boolean {
 export function revealLegend(lang: Lang, head: Fact, reveal: Reveal): LegendEntry[] {
   const facts = [head, ...revealFacts(lang, reveal)];
   return heroLegend(lang, facts, showsStars(reveal) ? [line("star")] : []);
+}
+
+export function summaryLegend(lang: Lang, summary: RevealSummary): LegendEntry[] {
+  const locked = summary.toFind.length > 0 ? [toFindFact(lang)] : [];
+  return heroLegend(lang, [...locked, ...summaryFacts(lang, summary)]);
 }

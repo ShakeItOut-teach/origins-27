@@ -108,6 +108,11 @@
   text-align: center;
 }
 
+.capsule-summary-list .hero-medal.is-unknown {
+  outline: 1px dashed var(--text-soft);
+  outline-offset: 1px;
+}
+
 .reveal-facts {
   display: flex;
   flex-wrap: wrap;

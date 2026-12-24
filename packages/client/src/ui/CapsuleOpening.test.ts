@@ -2,6 +2,7 @@ import { HERO_RARITIES } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { heroImage } from "../game/heroView";
 import { readSheet } from "../game/tokenSheet.fixture";
 import { CapsuleOpening } from "./CapsuleOpening";
 import { sceneOf } from "./capsuleScene.fixture";
@@ -31,9 +32,15 @@ describe("un héros débloqué ne se confond pas avec des essences (ADR 0166)", 
     expect(html).not.toContain("débloqué");
   });
 
-  it("derrière les essences, la forme est noire si le héros est inconnu, en couleur sinon", () => {
-    expect(sceneOf(revealFor("rare", "cells"))).toContain("essence-drop is-unknown");
-    expect(sceneOf(revealFor("rare", "cells", { known: true }))).toContain("essence-drop is-known");
+  it("derrière les essences, la forme est noire si le héros est inconnu, nette sinon", () => {
+    for (const known of [false, true]) {
+      const reveal = revealFor("rare", "cells", { known });
+      const html = sceneOf(reveal);
+      expect(html).toMatch(
+        new RegExp(`data-testid="essence-reveal"[^>]*data-known="${String(known)}"`),
+      );
+      expect(html).toContain(`src="${heroImage(reveal.hero)}"`);
+    }
   });
 
   it("un héros inconnu porte le cadenas près de son nom, un héros à vous non", () => {

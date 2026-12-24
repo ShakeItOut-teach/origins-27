@@ -315,8 +315,8 @@ L'onglet Héros a trois vues, qui sont ses rubriques : **Équipe**, **Coffres**,
   son nom, « à découvrir » et ses essences réunies sur le nombre qu'il faut. Le propriétaire, le
   20/12/2026 : « Un flou très fort et le héros en noir, on décrit a peine la futur forme pour le
   héros non decouvert », et « Cadenas en plus c'est bien ». Ce flou, tenu par son jeton
-  `--hero-unknown-blur` (G-30), ne sert qu'à deux endroits : ici, et derrière des essences à
-  l'ouverture d'un coffre (ADR 0166).
+  `--hero-unknown-blur` (G-30), ne sert qu'à un héros pas encore débloqué : ici, sur sa fiche, et à
+  l'ouverture des coffres, derrière ses essences et dans le bilan (ADR 0166).
 - **La fiche d'un héros** monte du bas : planche, niveau sur le maximum, étoiles, ce qu'il donne à
   chaque place, son bonus propre, ses essences ; le placer ou le retirer ; monter d'un niveau (le
   prix en ambre sur le bouton, ou ce qui manque) ; dévorer en deux temps (règle F-13) : choisir le

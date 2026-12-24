@@ -3,6 +3,7 @@ const disk = (
     process: {
       getBuiltinModule: (name: "node:fs") => {
         readFileSync: (path: URL, encoding: "utf8") => string;
+        readdirSync: (path: URL, options: { recursive: true }) => string[];
       };
     };
   }
@@ -10,6 +11,13 @@ const disk = (
 
 export function readSheet(path: string): string {
   return disk.readFileSync(new URL(path, import.meta.url), "utf8");
+}
+
+export function sheetPaths(): string[] {
+  return disk
+    .readdirSync(new URL("../", import.meta.url), { recursive: true })
+    .filter((path) => path.endsWith(".css"))
+    .map((path) => `../${path}`);
 }
 
 export function readTokens(): {
