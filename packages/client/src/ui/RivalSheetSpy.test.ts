@@ -104,6 +104,7 @@ describe("toucher « Espionner »", () => {
       why: () => quick(live.tree()).why,
       best: () => quick(live.tree()).pick.best,
       dock: () => docked(live.tree()),
+      above: () => parts(live.tree())[0]?.props.above,
       take: (hunter: number) => {
         quick(live.tree()).pick.set("hunter", hunter, "typed");
       },
@@ -141,7 +142,7 @@ describe("toucher « Espionner »", () => {
     expect(page.best()).toBeNull();
   });
 
-  it("contre un joueur espionné, l'ajout passe devant un espionnage plus haut", () => {
+  const spiedHuman = () => {
     const organelles = { ...state.organelles, receptor: 6 };
     const troops = partyOf({ hunter: 20 });
     const human = withHuman({ ...state, organelles, troops }, rival);
@@ -150,13 +151,42 @@ describe("toucher « Espionner »", () => {
       ...{ at: state.now, level: 5, total: 0, sugar: 0, bricks: 0, proteins: 0, defense: 12 },
       ...{ troopsLow: 0, troopsHigh: 0, troops: null, shieldUntil: 0 },
     };
-    const page = open(() => true, human.rival);
-    page.give({
+    const sent: PlayerState = {
       ...human.state,
       spiedUntil: { [id]: state.now + 3_600_000 },
       spyLevels: { [id]: 5 },
-      intel: { [id]: intel },
-    });
+    };
+    const told = (at: number): PlayerState => ({ ...sent, intel: { [id]: { ...intel, at } } });
+    return { rival: human.rival, sent, told };
+  };
+
+  it("contre un vrai joueur, le rapport rendu par le serveur ramène le champ à la vue", () => {
+    const human = spiedHuman();
+    const page = open(() => true, human.rival);
+    page.give(human.sent);
+    const waiting = page.above();
+    page.give(human.told(state.now));
+    const first = page.above();
+    expect(first).not.toBe(waiting);
+    page.give(human.told(state.now));
+    expect(page.above()).toBe(first);
+    page.give(human.told(state.now + 1));
+    expect(page.above()).not.toBe(first);
+  });
+
+  it("la dernière sonde déjouée à son tour, la ligne qui arrive en bas ramène aussi le champ", () => {
+    const page = open(() => true);
+    page.touch();
+    page.give({ ...report(false), spies: 1 });
+    const once = page.above();
+    page.give({ ...report(false), spies: 0 });
+    expect(page.above()).not.toBe(once);
+  });
+
+  it("contre un joueur espionné, l'ajout passe devant un espionnage plus haut", () => {
+    const human = spiedHuman();
+    const page = open(() => true, human.rival);
+    page.give(human.told(state.now));
     const best = page.best()?.hunter ?? 0;
     expect(best).toBeGreaterThan(1);
     page.take(best - 1);

@@ -138,12 +138,17 @@ const human = (id, { banner = null, spied = false, sent = false, defense = 1840 
       }
     : {};
   const read = store.getState;
+  let late = {};
+  window.essaiRapport = () => {
+    late = { intel: { [id]: intel } };
+    from = null;
+  };
   let from = null;
   let shown = null;
   store.getState = () => {
     if (read() !== from) {
       from = read();
-      shown = { ...from, ...seen, crowd: { cards: [card] } };
+      shown = { ...from, ...seen, ...late, crowd: { cards: [card] } };
     }
     return shown;
   };
@@ -789,6 +794,49 @@ async function probing(browser, size, { name, level, says, typing, probes = 2 })
   return found;
 }
 
+async function answered(browser, size) {
+  const page = await start(browser, size, {
+    troops: SMALL,
+    change: `${LATER} ${receptors(11)}`,
+  });
+  const found = [];
+  const look = async (when, seen) => {
+    await sleep(900);
+    if (!(await page.evaluate(seen))) found.push(`${when} : l'état voulu n'est pas à l'écran`);
+    if (!(await page.evaluate(inList(FIELD)))) found.push(`${when} : le champ sort de la vue`);
+  };
+  await openHuman({ defense: 90 })(page);
+  await type(page, "hunter", "24");
+  await keyboard(page, size.keyboard);
+  await page.tap(byId("rival-spy"));
+  await look("la sonde partie", all(stuck, because("sa réponse arrive")));
+  await page.evaluate("essaiRapport()");
+  await look("le rapport arrivé", all(shown("rival-total"), hidden("forecast-short")));
+  await shoot(page, OUT, size, "humain-rapport-arrive");
+  await page.close();
+  return found;
+}
+
+async function twice(browser, size) {
+  const page = await start(browser, size, {
+    troops: SMALL,
+    change: `${LATER} ${receptors(1)}`,
+  });
+  await touch(page, target("rival"));
+  await type(page, "hunter", "24");
+  await keyboard(page, size.keyboard);
+  for (let probe = 0; probe < 2; probe++) {
+    await page.tap(byId("rival-spy"));
+    await sleep(500);
+  }
+  const found = [];
+  if (!(await page.evaluate(`document.querySelector('${byId("rival-spy")}').disabled`)))
+    found.push("il reste une sonde");
+  if (!(await page.evaluate(inList(FIELD)))) found.push("hors de la vue : le champ touché");
+  await page.close();
+  return found;
+}
+
 async function finger(browser, size) {
   const page = await start(browser, size, { troops: HUGE });
   await page.call("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
@@ -853,12 +901,18 @@ async function main() {
       for (const probe of PROBES)
         if (SCENE === null || SCENE === "sonde")
           say(size, probe.name, await probing(browser, size, probe));
+      if (size.keyboard > 0 && (SCENE === null || SCENE === "sonde")) {
+        say(size, "humain-rapport-arrive", await answered(browser, size));
+        say(size, "sonde-dejouee-deux-fois", await twice(browser, size));
+      }
       if (SCENE === null || SCENE === "usage") say(size, "usage", await using(browser, size));
     }
     for (const size of NARROW.filter((one) => ONLY === null || one.width === ONLY)) {
       if (SCENE !== null && SCENE !== "serre") continue;
       say(size, "clavier", await typed(browser, size));
       say(size, LAST_PROBE.name, await probing(browser, size, LAST_PROBE));
+      say(size, "humain-rapport-arrive", await answered(browser, size));
+      say(size, "sonde-dejouee-deux-fois", await twice(browser, size));
     }
   } finally {
     await browser.close();

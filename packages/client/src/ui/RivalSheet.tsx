@@ -109,7 +109,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
           }}
         />
       }
-      above={`${String(failed)}-${String(spying.level)}`}
+      above={[failed, spying.level, spying.probes > 0, state.intel[rival.id]?.at].join()}
       onClose={onClose}
     >
       <RivalWarnings

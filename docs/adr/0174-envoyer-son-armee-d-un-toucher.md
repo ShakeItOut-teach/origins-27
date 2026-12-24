@@ -52,7 +52,10 @@ question le nommait.
    seule ligne peut s'ajouter au-dessus d'eux, celle qui dit quand la prochaine sonde arrive. Un
    espionnage déjoué se dit en tête de la liste, avec les alertes. Clavier ouvert, ce bas se pose
    dessus, et le nombre qu'on tape reste visible : après « Espionner », c'est lui qui revient à la vue,
-   et la phrase d'échec attend en haut de la liste.
+   et la phrase d'échec attend en haut de la liste. Il y revient encore si le rapport d'un vrai joueur
+   arrive en retard, ou quand la ligne des sondes s'ajoute en bas. La question du 24/12/2026 : « Quand
+   le rapport d'un vrai joueur arrive, le nombre que vous tapez peut sortir de l'écran : A, on corrige
+   une troisième fois, ou B, on laisse ainsi ? » Sa réponse : « A ».
 7. **À l'ouverture, le dernier groupe envoyé contre cette sorte de cible est reproposé**, réduit à ce
    qu'on a encore : `game/partyMemory.ts` le garde sur l'appareil, sous la même clé qu'avant, et
    `openingChoice` (`game/partyChoice.ts`) le réduit.
