@@ -91,7 +91,7 @@ describe("la charte dans le code du client (docs/identite/charte.md, partie 13)"
     const css = sheet("ui/TroopSlider.css");
     expect(css).toMatch(/\.is-line \.troop-slider-range:focus-visible \{\s*outline: 0;/);
     expect(css).toMatch(
-      /\.is-line \.troop-slider-track:has\(\.troop-slider-range:focus-visible\) \{[^}]*outline: 2px solid var\(--accent\)/,
+      /\.is-line \.troop-slider-track:has\(\.troop-slider-range:focus-visible\) \{[^}]*outline: 2px solid var\(--accent\);\s*outline-offset: -2px;/,
     );
   });
 });
