@@ -58,10 +58,12 @@ même expérience.
 | 1 000         | 316                                     | 632            | 3 160                           |
 | 5 000         | 707                                     | 1 414          | 7 070                           |
 
-- **La force vaincue** : contre le jeu, la part que l'adversaire perd (les mêmes pour cent de pertes que
-  dans un combat) ; contre un joueur, les unités réellement tuées. Elle est plafonnée à 30 % de la force
+- **La force vaincue** : contre le jeu, la part que l'adversaire perd à la courbe des combats (15,5 % à
+  force égale en attaque, 30 % en défense), mesurée sur la force du groupe : une cible bien trop forte
+  n'apprend pas plus qu'un combat égal ; contre un joueur, les unités réellement tuées. Elle est plafonnée à 30 % de la force
   du groupe du héros. La racine empêche une grosse armée de monter un héros en un combat.
-- **Une défaite** donne l'expérience des seules unités tuées.
+- **Une défaite** donne l'expérience des seules unités tuées, jamais plus qu'une victoire à force égale
+  contre le jeu.
 - **Le ×10 demande une vraie attaque** : plein dès que l'attaque vaut la moitié de la défense, il descend
   vers ×1 en dessous, pour les deux camps. Une attaque bien plus forte que la défense garde le ×10 : c'est
   le cas normal entre deux armées de même taille, et viser une espèce bien plus faible est déjà refusé.

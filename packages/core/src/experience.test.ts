@@ -96,6 +96,18 @@ describe("l'expérience d'un combat (ADR 0173)", () => {
     expect(gained(struck)).toBe(2 * gained(suffered(held)));
   });
 
+  it("une défaite sans espoir contre le jeu n'apprend pas plus qu'une victoire à force égale", () => {
+    const against = (total: number): Battle => battle("attacker", side(1000), side(total));
+    for (const total of [1000, 8000, 15_000, 100_000]) {
+      expect(gained(hunt(against(total)))).toBe(gained(hunt(against(1000))));
+      expect(gained(raid(against(total)))).toBe(gained(raid(against(1000))));
+      expect(gained(hunt(against(total), { prey: "e:2" }))).toBe(
+        gained(hunt(against(1000), { prey: "e:2" })),
+      );
+    }
+    expect(gained(hunt(against(100)))).toBeLessThan(gained(hunt(against(1000))));
+  });
+
   it("le meneur de la sortie apprend, sinon le héros qui a combattu ; sans héros, personne", () => {
     expect(experienceOf(raid(pve))?.hero).toBe("heros-limule");
     const seen = battle("attacker", side(1000, 0, { hero: LEADER }), side(1000));

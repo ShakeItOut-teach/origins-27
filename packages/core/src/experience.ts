@@ -1,6 +1,5 @@
 import { BALANCE, HEROES } from "@o27/data";
 import type { HeroId } from "@o27/data";
-import { combatLossPercent } from "./hunt";
 import type { Battle, BattleLineKey, BattleSide, GameEvent } from "./types";
 
 export type FightEvent = Extract<
@@ -76,7 +75,7 @@ function slainForce({ own, foe, attacking }: Camps): number {
 function routedForce({ own, foe, attacking }: Camps): number {
   const rules = BALANCE.rivals.combat;
   const base = attacking ? rules.defenderLossPercent : rules.attackerLossPercent;
-  return Math.floor((foe.total * combatLossPercent(base, foe.total, own.total)) / 100);
+  return Math.floor(Math.min(foe.total * rules.maxLossPercent, own.total * base) / 100);
 }
 
 export function defeatedForce(battle: Battle, human: boolean): number {
