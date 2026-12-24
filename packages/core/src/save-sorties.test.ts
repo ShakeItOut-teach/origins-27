@@ -35,7 +35,7 @@ describe("les sorties en cours d'une partie de la version 33 (B-20, ADR 0161)", 
   it("la récolte et l'apprivoisement en route deviennent deux sorties, la bête simplement chassée", () => {
     const before = former(SAVE_V33_TAMING);
     const state = deserializeState(SAVE_V33_TAMING);
-    expect(state.version).toBe(37);
+    expect(state.version).toBe(38);
     expect(state.sorties.map((sortie) => sortie.type)).toEqual(["hunt", "expedition"]);
     expect(firstSortie(state, "expedition")).toEqual({ type: "expedition", ...before.expedition });
     expect(before.taming).toBe(0);
@@ -50,7 +50,7 @@ describe("les sorties en cours d'une partie de la version 33 (B-20, ADR 0161)", 
     const single = withSingleSorties(JSON.parse(serializeState(state)) as Record<string, unknown>);
     expect(single).toEqual({
       ...JSON.parse(withExperience(withoutCounter(SAVE_V33_TAMING))),
-      version: 37,
+      version: 38,
       taming: null,
       hunt: { ...before.hunt, proteins },
     });
@@ -108,7 +108,7 @@ describe("la liste des sorties dans la sauvegarde (version 34)", () => {
     const kept = (sorties as readonly Record<string, unknown>[]).map(({ taming, ...sortie }) =>
       taming === undefined ? sortie : { ...sortie, proteins: beastPrize(SAVE_V34, sortie) },
     );
-    expect(JSON.parse(written)).toEqual({ ...before, sorties: kept, version: 37 });
+    expect(JSON.parse(written)).toEqual({ ...before, sorties: kept, version: 38 });
     expect(deserializeState(written)).toEqual(state);
   });
 

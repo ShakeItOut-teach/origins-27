@@ -39,14 +39,12 @@ ni ses étoiles, ni son apport du départ : le rapport ne pouvait pas les dire s
 `hero`, facultatif, dans une chasse en route ; `hero` ou `noHero`, facultatifs, dans le camp d'un combat.
 Les deux ensemble dans un camp : la sauvegarde est refusée.
 
-**Ils entrent dans la version 37 sans en changer le numéro** : elle n'est jamais allée en ligne (le jeu en
-ligne écrit la 36), donc aucune partie de joueur n'existe dans sa forme d'avant. L'exemple figé
-`SAVE_V37` n'est pas refait et se relit tel quel. **Si la version 37 part en ligne avant cette branche, il
-faut passer à la 38 avant de la réunir.**
+**La sauvegarde passe en version 38.** Une partie de la version 37 se relit telle quelle, sans rien
+de plus dans ses rapports. `SAVE_V37` n'est pas refait ; `SAVE_V38` fige une chasse en route menée, un
+rapport de chasse mené et un rapport de chasse sans héros.
 
-Vérifié à la main avec l'ancien code, le 25/12/2026 : le site en ligne (version 36) reçoit une partie « plus
-récente » et propose de recharger ; le code de la version 37 d'avant ce changement relit la partie, ignore
-les deux champs, et la chasse rentre.
+Vérifié à la main avec l'ancien code, le 25/12/2026 : le site en ligne (version 36), comme celui de la version
+37, reconnaît une partie « plus récente », le cas où il propose de recharger.
 
 ## Conséquences
 
