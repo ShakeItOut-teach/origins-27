@@ -307,7 +307,7 @@ const SCENES = [
   },
   {
     name: "goutte",
-    seen: all(chosen("forecast-just"), `document.querySelector(".map-spot") !== null`),
+    seen: all(chosen("forecast-just"), shown("map-drop-view")),
     kind: "prey",
     tier: 5,
     troops: SMALL,
