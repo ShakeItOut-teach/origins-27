@@ -339,14 +339,14 @@ describe("défendre un allié", () => {
     expect(escortBlocked(state, inTime, "fr")).toBeNull();
     expect(escortBlocked(escorting(state), inTime, "fr")).toBe(fr("feed.busy"));
     expect(escortBlocked(state, { ...inTime, trip: 180_000 }, "fr")).toBe(fr("feed.tooLate"));
-    expect(escortBlocked(state, { ...inTime, trip: null }, "fr")).toBe(fr("feed.tooLate"));
+    expect(escortBlocked(state, { ...inTime, trip: null }, "fr")).toBe(fr("state.zoneClosed"));
   });
 
-  it("sans cellule à la maison : à naître, ou toutes en route ; le retard passe devant", () => {
+  it("sans cellule à la maison : à naître, ou toutes en route ; la zone passe devant", () => {
     const state = { ...player(), troops: partyOf() };
     const inTime = { trip: 60_000, resolveAt: NOW + 120_000 };
     expect(escortBlocked(state, inTime, "fr")).toBe(NO_TROOPS);
-    expect(escortBlocked(state, { ...inTime, trip: null }, "fr")).toBe(fr("feed.tooLate"));
+    expect(escortBlocked(state, { ...inTime, trip: null }, "fr")).toBe(fr("state.zoneClosed"));
     const away = after(player(), { type: "sendRaid", rival: RIVAL, party: player().troops });
     const returnsAt = sortieTo(away, RIVAL)?.returnsAt ?? 0;
     expect(escortBlocked(away, inTime, "fr")).toBe(
