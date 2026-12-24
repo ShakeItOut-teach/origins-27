@@ -156,7 +156,7 @@ function RivalDock(
     <SendDock
       {...{ state, lang, pick, fight, why, note }}
       blocked={blocked === null ? null : { text: blocked, testId: "rival-status" }}
-      spy={{ first: spying.probes > 0 && fight.guard.known !== "exact", button }}
+      spy={{ first: spying.probes > 0 && fight.guard.known === "range", button }}
       label={translate(lang, "action.raid")}
       testId="rival-raid"
       onSend={() => {

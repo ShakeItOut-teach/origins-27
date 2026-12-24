@@ -88,8 +88,8 @@ jamais un avantage que le moteur n'accorde pas.
 
 - **« Espionner » reste visible même quand la victoire est sûre** : le dessin l'enlevait. Un rapport
   dit aussi ce qu'il y a à prendre, et le tutoriel de l'espionnage vise ce bouton. S'il manque peu et
-  qu'aucune sonde n'est prête, le bouton d'ajout prend sa place, et une ligne dit quand la prochaine
-  arrive.
+  que la garde est connue, exacte ou lue dans le rapport d'un joueur, ou qu'aucune sonde n'est prête, le
+  bouton d'ajout prend sa place. Plus de sonde : une ligne dit quand la prochaine arrive.
 - **Les sondes qui restent se lisent dans l'en-tête** (un œil et « 3 / 8 »), à côté du temps et de
   l'énergie, là où le dessin met le coût de l'attaque. C'est un écart à G-20, qui veut le coût sur le
   bouton ou juste au-dessus : une ligne de plus en bas prendrait de la place à la liste et

@@ -1,5 +1,5 @@
 import { partyOf } from "@o27/core";
-import type { PlayerState, Rival } from "@o27/core";
+import type { HumanIntel, PlayerState, Rival } from "@o27/core";
 import type { Order } from "@o27/data";
 import type * as React from "react";
 import { createElement } from "react";
@@ -36,6 +36,9 @@ function pieces(tree: unknown): { readonly top: string; readonly spy: Any } {
     spy: inside(spy) as Any,
   };
 }
+
+const docked = (tree: unknown): string =>
+  renderToStaticMarkup(createElement("div", {}, parts(tree)[0]?.props.dock as ReactElement));
 
 function quick(tree: unknown): { readonly why: string; readonly pick: PartyPick } {
   const shown = parts(tree)[0]?.props.quick as Any | undefined;
@@ -100,6 +103,10 @@ describe("toucher « Espionner »", () => {
       top: () => pieces(live.tree()).top,
       why: () => quick(live.tree()).why,
       best: () => quick(live.tree()).pick.best,
+      dock: () => docked(live.tree()),
+      take: (hunter: number) => {
+        quick(live.tree()).pick.set("hunter", hunter, "typed");
+      },
       give: (next: PlayerState) => {
         live.set({ ...props, state: next });
       },
@@ -132,6 +139,32 @@ describe("toucher « Espionner »", () => {
     page.touch();
     expect(page.why()).toBe(notEnoughText({ known: "none" }, "fr"));
     expect(page.best()).toBeNull();
+  });
+
+  it("contre un joueur espionné, l'ajout passe devant un espionnage plus haut", () => {
+    const organelles = { ...state.organelles, receptor: 6 };
+    const troops = partyOf({ hunter: 20 });
+    const human = withHuman({ ...state, organelles, troops }, rival);
+    const id = human.rival.id;
+    const intel: HumanIntel = {
+      ...{ at: state.now, level: 5, total: 0, sugar: 0, bricks: 0, proteins: 0, defense: 12 },
+      ...{ troopsLow: 0, troopsHigh: 0, troops: null, shieldUntil: 0 },
+    };
+    const page = open(() => true, human.rival);
+    page.give({
+      ...human.state,
+      spiedUntil: { [id]: state.now + 3_600_000 },
+      spyLevels: { [id]: 5 },
+      intel: { [id]: intel },
+    });
+    const best = page.best()?.hunter ?? 0;
+    expect(best).toBeGreaterThan(1);
+    page.take(best - 1);
+    expect(page.dock()).toContain('data-testid="forecast-add"');
+    expect(page.dock()).not.toContain('data-testid="rival-spy"');
+    page.take(best);
+    expect(page.dock()).toContain('data-testid="rival-spy"');
+    expect(page.dock()).not.toContain('data-testid="forecast-add"');
   });
 
   it("un ordre refusé sur l'appareil n'annonce pas de sonde perdue", () => {
