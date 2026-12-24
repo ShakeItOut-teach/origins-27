@@ -13,9 +13,9 @@ export interface ChestHaul {
   readonly ownedAtEnd: ByRarity;
   readonly starsAffordable: number;
   readonly amber: number;
-  readonly firstUncommon: number;
-  readonly firstWholeAboveCommon: number;
-  readonly latestWholeAboveCommon: number;
+  readonly firstUncommon: number | null;
+  readonly firstWholeAboveCommon: number | null;
+  readonly latestWholeAboveCommon: number | null;
 }
 
 interface PlayerHaul {
@@ -55,6 +55,10 @@ function playerHaul(seed: number, rhythm: ChestRhythm, days: number): PlayerHaul
   return { heroes, whole, firstUncommon, firstWholeAboveCommon };
 }
 
+function reachedByAll(chest: number): number | null {
+  return Number.isFinite(chest) ? chest : null;
+}
+
 function starsAffordable(heroes: Heroes): number {
   return HERO_IDS.reduce((sum, hero) => sum + payableStars(heroes, hero), 0);
 }
@@ -74,8 +78,10 @@ export function chestHaul(players: number, rhythm: ChestRhythm, days = SEASON_DA
     ownedAtEnd: byRarity((rarity) => mean((haul) => owned(haul, rarity))),
     starsAffordable: mean((haul) => starsAffordable(haul.heroes)),
     amber: mean((haul) => haul.heroes.amber),
-    firstUncommon: mean((haul) => haul.firstUncommon),
-    firstWholeAboveCommon: mean((haul) => haul.firstWholeAboveCommon),
-    latestWholeAboveCommon: Math.max(...hauls.map((haul) => haul.firstWholeAboveCommon)),
+    firstUncommon: reachedByAll(mean((haul) => haul.firstUncommon)),
+    firstWholeAboveCommon: reachedByAll(mean((haul) => haul.firstWholeAboveCommon)),
+    latestWholeAboveCommon: reachedByAll(
+      Math.max(...hauls.map((haul) => haul.firstWholeAboveCommon)),
+    ),
   };
 }

@@ -27,6 +27,13 @@ describe("ce que rapportent les coffres d'une saison, héros, étoiles et ambre 
     expect(haul.firstUncommon).toBeLessThan(HEROES.legendaryGuaranteed.every);
   });
 
+  it("une mesure trop courte ne donne pas de premier coffre", () => {
+    const short = chestHaul(20, EVERY_TASK, 2);
+    expect(short.firstUncommon).toBeNull();
+    expect(short.firstWholeAboveCommon).toBeNull();
+    expect(short.latestWholeAboveCommon).toBeNull();
+  });
+
   it("rejouée, la mesure est la même", () => {
     const few = chestHaul(20, EVERY_TASK);
     expect(chestHaul(20, EVERY_TASK)).toEqual(few);
