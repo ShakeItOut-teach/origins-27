@@ -30,14 +30,15 @@ const TIME_GAP = 3;
 const TIME_PAD = 40;
 const STEP = 6;
 
-export function timeDown({ crew, slots, seats, road }: SwimTrip, reach: number): number {
+export function timeDown({ leftSlots, seats, road }: SwimTrip, reach: number): number {
   const at: RoadPlace = { x: 0, y: 0, turn: 0, fit: 1 };
   alongRoad(road, groupAlong(road.long, reach) / road.long, at);
   const [c, s] = [Math.abs(Math.cos(at.turn)), Math.abs(Math.sin(at.turn))];
-  const spread = (reach === 1 ? seats : slots).map(({ x, y }) =>
-    reach === 1 ? Math.abs(y) : s * Math.abs(x) + c * Math.abs(y),
-  );
-  const low = crew.length === 0 ? 0 : Math.max(0, ...spread);
+  const spread =
+    reach === 1
+      ? seats.map(({ y }) => road.to.y - at.y + Math.abs(y))
+      : leftSlots.map(({ x, y }) => s * Math.abs(x) + c * Math.abs(y));
+  const low = Math.max(0, ...spread);
   return Math.round(low + CELL_HALF + TIME_GAP + TIME_HIGH / 2);
 }
 

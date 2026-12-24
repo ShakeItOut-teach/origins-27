@@ -1,6 +1,7 @@
+import { partyOf } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { roadTo } from "./tripRoad";
-import { army, oceanLay, PHONE, swimTo, tripTo } from "./tripSwim.fixture";
+import { alongRoad, CELL_HALF, groupAlong, roadTo } from "./tripRoad";
+import { army, depthIn, oceanLay, PHONE, swimTo, tripTo } from "./tripSwim.fixture";
 import { timeDown, timeSpot } from "./tripTime";
 import type { TripRoom } from "./tripTime";
 
@@ -45,5 +46,42 @@ describe("le temps écrit sur le trajet", () => {
     expect(down(2400, 0.5)).toBeGreaterThan(down(3, 0.5));
     expect(down(2400, 1)).toBeGreaterThan(60);
     expect(timeDown(swimTo(lay, tripTo(id, { party: null })), 0.5)).toBe(31);
+  });
+
+  it("au combat, l'étiquette ne couvre aucune cellule, d'où que vienne le groupe", () => {
+    const { ground } = oceanLay(4, PHONE);
+    const open = { ...ground, home: HOME, cell: 1, places: [], buttons: [], room: null };
+    for (const [x, y] of [
+      [0, -260],
+      [0, 260],
+      [-260, 0],
+      [260, 0],
+    ] as const) {
+      const lay = { ground: open, placed: new Map([["t", { x, y }]]), ids: ["t"] };
+      for (const total of [3, 200, 2400]) {
+        const swim = swimTo(lay, tripTo("t", { party: army(total) }));
+        const { road, seats } = swim;
+        const at = { x: 0, y: 0, turn: 0, fit: 1 };
+        alongRoad(road, groupAlong(road.long, 1) / road.long, at);
+        const pill = { x: at.x, y: at.y + timeDown(swim, 1), width: 90, height: 28 };
+        const covered = seats.filter(
+          (seat) =>
+            depthIn([pill], { x: road.to.x + seat.x, y: road.to.y + seat.y }, CELL_HALF) > 0,
+        );
+        expect(covered, `${String(x)}, ${String(y)}, ${String(total)}`).toEqual([]);
+        expect(pill.y - road.to.y).toBeLessThan(135);
+      }
+    }
+  });
+
+  it("au retour, le temps se place sous les survivantes", () => {
+    const lay = oceanLay(4, PHONE);
+    const [id = ""] = lay.ids;
+    const party = partyOf({ hunter: 2400 });
+    const down = (left: ReturnType<typeof partyOf> | null): number =>
+      timeDown(swimTo(lay, tripTo(id, { party, left })), 0.5);
+    expect(down(partyOf({ hunter: 200 }))).toBeLessThan(down(party));
+    expect(down(partyOf({ hunter: 200 }))).toBe(31);
+    expect(down(null)).toBe(down(party));
   });
 });
