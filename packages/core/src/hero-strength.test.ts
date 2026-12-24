@@ -4,7 +4,7 @@
  * propriétaire du 19/12/2026 : « le héros ne dépasse pas les 25% de la puissance de notre armée
  * sans l'APEX »).
  */
-import { BALANCE, HEROES, HERO_IDS } from "@o27/data";
+import { BALANCE, EVOLUTION_IDS, HEROES, HERO_IDS, ORGANELLE_IDS } from "@o27/data";
 import type { EvolutionId, HeroId, HeroSlot } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -185,6 +185,28 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
     const venom = { ...state, evolutions: { ...state.evolutions, venom: TOP } };
     expect(heroArmyPercent(venom, "attack")).toBeGreaterThan(heroArmyPercent(state, "attack"));
     expect(armyShare(venom, "attack")).toBeLessThanOrEqual(SHARE / 100);
+  });
+
+  it("tout au plus haut, seuls un Légendaire ou un Mythique atteignent les 25 % (ADR 0173, décision 5)", () => {
+    const all = <T extends string>(ids: readonly T[]): Record<T, number> =>
+      Object.fromEntries(ids.map((id) => [id, TOP])) as Record<T, number>;
+    const at = (hero: HeroId, stars: number): PlayerState => ({
+      ...placed({ offense: [hero, { ...BEST, stars }] }, all(EVOLUTION_IDS)),
+      organelles: all(ORGANELLE_IDS),
+    });
+    const attackers = HERO_IDS.filter((hero) => {
+      const { role } = HEROES.heroes[hero];
+      return role === "attack" || role === "mixed";
+    });
+    for (const hero of attackers) {
+      const { rarity } = HEROES.heroes[hero];
+      const high = rarity === "legendary" || rarity === "mythic";
+      const state = at(hero, high ? (rarity === "mythic" ? 1 : 3) : HEROES.maxStars);
+      const [counted, whole] = [heroArmyPercent(state, "attack"), heroPercent(state, "attack")];
+      if (high) expect(counted, hero).toBeLessThan(whole);
+      else expect(counted, hero).toBe(whole);
+    }
+    expect(new Set(attackers.map((hero) => HEROES.heroes[hero].rarity)).size).toBe(6);
   });
 
   it("un héros faible n'est pas touché : sa part reste sous 25 %", () => {
