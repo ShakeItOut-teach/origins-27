@@ -172,7 +172,6 @@ export interface Hunt {
   readonly cancelled: boolean;
   readonly leader?: HeroId;
   readonly hero?: BattleHero;
-  readonly noHero?: true;
 }
 
 /** Une attaque contre un rival : comme une chasse, mais le butin se prend chez lui. */

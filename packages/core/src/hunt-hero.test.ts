@@ -126,8 +126,8 @@ describe("le héros d'une chasse, dans son rapport (ADR 0190)", () => {
   it("la deuxième chasse part sans le héros déjà dehors, et son rapport le dit", () => {
     const sent = ok(ok(player(LEADER), hunt(0)), hunt(1));
     expect(huntTo(sent, prey(0)).hero?.hero).toBe(LEADER);
-    expect(huntTo(sent, prey(1))).toMatchObject({ noHero: true });
     expect(huntTo(sent, prey(1)).hero).toBeUndefined();
+    expect(camps(sent, prey(1)).attacker.noHero).toBe(true);
     const alone = ok(player(null), hunt(1));
     expect(huntTo(sent, prey(1)).power).toBe(huntTo(alone, prey(1)).power);
   });
@@ -157,17 +157,21 @@ describe("le héros d'une chasse, dans la sauvegarde (B-20, C-16)", () => {
     }
   });
 
-  it("une chasse partie avant ne dit rien de son héros, ni qu'elle n'en avait pas", () => {
-    for (const offense of [LEADER, null]) {
-      const sent = ok(player(offense), hunt(0));
-      const before = edited(sent, ({ hero, noHero, ...sortie }) => {
-        expect([hero, noHero].filter((known) => known !== undefined)).toHaveLength(1);
+  it("une chasse partie avant : menée, elle ne dit rien ; sans meneur, son rapport dit « Sans héros »", () => {
+    const formerly = (offense: HeroId | null): BattleSide => {
+      const before = edited(ok(player(offense), hunt(0)), ({ hero, noHero, ...sortie }) => {
+        expect(noHero).toBeUndefined();
+        expect(hero === undefined).toBe(offense === null);
         return sortie;
       });
-      const { attacker } = camps(deserializeState(before), prey(0));
-      expect(attacker).not.toHaveProperty("hero");
-      expect(attacker).not.toHaveProperty("noHero");
-    }
+      return camps(deserializeState(before), prey(0)).attacker;
+    };
+    const led = formerly(LEADER);
+    expect(led).not.toHaveProperty("hero");
+    expect(led).not.toHaveProperty("noHero");
+    const alone = formerly(null);
+    expect(alone).not.toHaveProperty("hero");
+    expect(alone.noHero).toBe(true);
   });
 
   it("un rapport de chasse d'avant se relit sans rien de plus", () => {
@@ -183,15 +187,15 @@ describe("le héros d'une chasse, dans la sauvegarde (B-20, C-16)", () => {
   it("un héros abîmé, ou annoncé présent et absent, est refusé", () => {
     const sent = ok(player(LEADER), hunt(0));
     const home = advance(sent, huntTo(sent, prey(0)).returnsAt).state;
-    const damages: readonly Raw[] = [
-      { noHero: true },
-      { hero: undefined, noHero: false },
+    const heroes: readonly Raw[] = [
       { hero: { hero: "heros-dragon", level: 1, stars: 0, percent: 1 } },
       { hero: { hero: LEADER, level: 0, stars: 0, percent: 1 } },
     ];
-    for (const damage of damages) {
+    for (const damage of heroes) {
       const trip = edited(sent, (sortie) => ({ ...sortie, ...damage }));
       expect(() => deserializeState(trip)).toThrow(TypeError);
+    }
+    for (const damage of [...heroes, { noHero: true }, { hero: undefined, noHero: false }]) {
       const raw = JSON.parse(serializeState(home)) as { reports: { battle: { attacker: Raw } }[] };
       const [report, ...rest] = raw.reports;
       if (report === undefined) throw new Error("rapport attendu");

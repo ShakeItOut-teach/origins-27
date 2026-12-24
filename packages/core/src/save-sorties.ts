@@ -1,7 +1,7 @@
 import { HERO_IDS, PLACE_KINDS, PREY_KINDS, TROOP_IDS } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { findPredator } from "./predators";
-import { readBattle, readLead, writeBattle } from "./save-battle";
+import { heroOf, readBattle, writeBattle } from "./save-battle";
 import { isCount, isRecord, readCounts } from "./save-guards";
 import { LATER_TROOPS } from "./save-parts";
 import { writeTroops } from "./save-paths";
@@ -87,7 +87,7 @@ function readHunt(former: Raw, worldSeed: unknown): Hunt {
     type: "hunt",
     prey: targetOf(value.prey, what),
     ...readGroup(value, what, HUNT),
-    ...readLead(value, () => invalid(what)),
+    ...heroOf(value.hero, () => invalid(what)),
   };
 }
 

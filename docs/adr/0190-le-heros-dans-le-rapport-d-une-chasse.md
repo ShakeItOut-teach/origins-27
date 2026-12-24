@@ -17,14 +17,16 @@ ni ses étoiles, ni son apport du départ : le rapport ne pouvait pas les dire s
 ## Décision
 
 1. **La chasse garde son héros au départ**, comme une attaque contre un organisme simulé : nom, niveau,
-   étoiles, bonus d'attaque (`leadAtDeparture`, `core/battle-hero.ts`). Le changer ou le faire monter
-   pendant le trajet ne change pas le rapport.
-2. **Partie sans héros, elle le garde aussi** (`noHero`). C'est ce qui sépare « Sans héros » d'un rapport
-   d'avant, qui ne sait rien.
+   étoiles, bonus d'attaque. Le changer ou le faire monter pendant le trajet ne change pas le rapport.
+2. **Partie sans héros, son rapport le dit** (`noHero`, dans le camp du combat). C'est ce qui sépare « Sans
+   héros » d'un rapport d'avant, qui ne sait rien. La sortie en route n'a rien de plus à garder : sans
+   meneur (`leader`, ADR 0161), elle est partie sans héros.
 3. **Le rapport reprend le bloc du héros d'une attaque**, tel quel. En face, la proie dit « Sans héros »,
    comme un organisme simulé.
-4. **Un rapport d'avant, et une chasse déjà en route à la mise en ligne, restent comme ils étaient** : aucune
-   ligne de héros, jamais « Sans héros ». La ligne d'expérience (ADR 0173) y reste si elle y était.
+4. **Un rapport d'avant reste comme il était** : aucune ligne de héros, jamais « Sans héros ». La ligne
+   d'expérience (ADR 0173) y reste si elle y était. Une chasse déjà en route à la mise en ligne, menée par un
+   héros, donne un rapport pareil : son niveau du départ n'est pas connu. Partie sans meneur, elle dit
+   « Sans héros » : cela, la sortie le sait.
 5. **Prédateur et Léviathan chassés** : c'est la même sorte de rapport, ils gagnent la même ligne. Le
    Léviathan qui frappe la cellule montrait déjà le héros de la défense : rien ne change.
 6. **Le « ? » ne compte le héros que s'il menait.** Une deuxième chasse part sans le héros déjà dehors. La
@@ -34,8 +36,8 @@ ni ses étoiles, ni son apport du départ : le rapport ne pouvait pas les dire s
 
 ## La sauvegarde (B-20, C-16)
 
-`hero` et `noHero`, facultatifs, dans une chasse en route et dans le camp d'un combat. Un seul des deux à
-la fois, sinon la sauvegarde est refusée.
+`hero`, facultatif, dans une chasse en route ; `hero` ou `noHero`, facultatifs, dans le camp d'un combat.
+Les deux ensemble dans un camp : la sauvegarde est refusée.
 
 **Ils entrent dans la version 37 sans en changer le numéro** : elle n'est jamais allée en ligne (le jeu en
 ligne écrit la 36), donc aucune partie de joueur n'existe dans sa forme d'avant. L'exemple figé

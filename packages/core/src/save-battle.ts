@@ -54,10 +54,9 @@ export function writeHero(hero: BattleHero | undefined): { hero?: BattleHero } {
   return { hero: { hero: hero.hero, level: hero.level, stars: hero.stars, percent: hero.percent } };
 }
 
-export function readLead(value: Record<string, unknown>, bad: () => never): BattleLead {
-  const { hero } = heroOf(value.hero, bad);
-  if (value.noHero === undefined) return hero === undefined ? {} : { hero };
-  return value.noHero === true && hero === undefined ? { noHero: true } : bad();
+function readLead({ hero, noHero }: Record<string, unknown>): BattleLead {
+  if (noHero === undefined) return heroOf(hero, bad);
+  return noHero === true && hero === undefined ? { noHero: true } : bad();
 }
 
 /** Le détail d'un combat, dans un ordre de clés fixe. */
@@ -177,7 +176,7 @@ export function readBattle(value: unknown): Battle {
       lines: entry.lines.map(readLine),
       total,
       lossPercent,
-      ...readLead(entry, bad),
+      ...readLead(entry),
     };
   };
   if (!isRecord(value)) return bad();

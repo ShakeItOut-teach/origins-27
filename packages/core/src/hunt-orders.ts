@@ -1,6 +1,6 @@
 import { BALANCE } from "@o27/data";
 import type { PreyKind } from "@o27/data";
-import { leadAtDeparture } from "./battle-hero";
+import { heroSide } from "./battle-hero";
 import { findEvent } from "./events";
 import { restingMs } from "./expeditions";
 import { partyOf, resolveHunt } from "./hunt";
@@ -8,7 +8,7 @@ import { missingTroops, troopsLeft } from "./party";
 import type { Party } from "./hunt";
 import { leviathanKind, leviathanOffer, leviathanRefusal } from "./leviathan";
 import { findPredator, predatorInReach, predatorOffer } from "./predators";
-import { leaderOf } from "./sortie-hero";
+import { departing, leaderOf } from "./sortie-hero";
 import { addSortie, canStrikeSortie, pickSortie, sortieRefusal } from "./sorties";
 import { foePower } from "./stats";
 import type { GameEvent, OrderErrorCode, PlayerState } from "./types";
@@ -63,7 +63,7 @@ function launch(state: PlayerState, quarry: Quarry, party: Party): Outcome {
         outcome: null,
         cancelled: false,
         ...leaderOf(state),
-        ...leadAtDeparture(state),
+        ...heroSide(departing(state), "offense"),
       },
     ),
     events: [

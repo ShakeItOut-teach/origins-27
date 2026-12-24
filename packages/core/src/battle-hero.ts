@@ -1,9 +1,8 @@
 import type { HeroSlot } from "@o27/data";
 import { bonusLine, line } from "./battle";
 import { leftDefense } from "./heroes";
-import { departing } from "./sortie-hero";
 import { modifierPercent } from "./stats";
-import type { BattleHero, BattleLead, BattleLine, PlayerState } from "./types";
+import type { BattleHero, BattleLead, BattleLine, Hunt, PlayerState } from "./types";
 
 export function heroSide(state: PlayerState, slot: HeroSlot): { readonly hero?: BattleHero } {
   const hero = state.heroes[slot];
@@ -15,16 +14,9 @@ export function heroSide(state: PlayerState, slot: HeroSlot): { readonly hero?: 
   return { hero: { hero, level: owned.level, stars: owned.stars, percent } };
 }
 
-export function leadAtDeparture(state: PlayerState): BattleLead {
-  const { hero } = heroSide(departing(state), "offense");
-  return hero === undefined ? { noHero: true } : { hero };
-}
-
-export function leadOf({ hero, noHero }: BattleLead): BattleLead {
-  return {
-    ...(hero === undefined ? {} : { hero }),
-    ...(noHero === undefined ? {} : { noHero }),
-  };
+export function leadOf({ hero, leader }: Pick<Hunt, "hero" | "leader">): BattleLead {
+  if (hero !== undefined) return { hero };
+  return leader === undefined ? { noHero: true } : {};
 }
 
 /** Les morceaux de la défense, tels que `defenseParts` les a comptés. */
