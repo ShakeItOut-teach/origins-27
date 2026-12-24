@@ -241,6 +241,13 @@
   --cut-water-3: #13252f;
   --cut-water-4: #1d1a14;
   --cut-pill: rgba(20, 26, 40, 0.9);
+
+  --dock-fade: linear-gradient(transparent, var(--panel));
+  --guard-hatch: repeating-linear-gradient(
+    120deg,
+    rgba(238, 241, 247, 0.3) 0 2px,
+    transparent 2px 6px
+  );
   --cut-shade: inset 0 0 60px rgba(0, 0, 0, 0.4);
 
   /* Les couches. La plus haute : ce que le joueur doit voir quoi qu'il arrive, devant tout

@@ -52,7 +52,7 @@
 .send-who h2 {
   margin-right: 88px;
   align-content: center;
-  font: 600 var(--font-size-6)/1.35 var(--font-title);
+  font: 600 var(--font-size-6)/1.1 var(--font-title);
   overflow-wrap: anywhere;
 }
 
@@ -98,10 +98,14 @@
   display: flex;
 }
 
+.send-corner .legend-button:focus-visible {
+  outline-offset: -2px;
+}
+
 .send-scroll {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 0 var(--space-5) 28px;
+  padding: 0 var(--space-5) var(--space-6);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -160,7 +164,7 @@
   bottom: 100%;
   left: 0;
   height: 28px;
-  background: linear-gradient(transparent, var(--panel));
+  background: var(--dock-fade);
   content: "";
   pointer-events: none;
 }
@@ -231,14 +235,13 @@
   }
 
   .send-head .target-head img {
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
   }
 
   .send-who h2 {
     min-height: 44px;
     font-size: var(--font-size-5);
-    line-height: 1.25;
   }
 
   .send-facts {

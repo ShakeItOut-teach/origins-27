@@ -17,6 +17,9 @@ const files = disk
   .filter((path) => /\.(tsx?|css)$/.test(path) && !/\.test\.tsx?$/.test(path))
   .map((path) => ({ path, text: disk.readFileSync(new URL(path, src), "utf8") }));
 
+const sheet = (path: string): string =>
+  files.find((file) => file.path.replaceAll("\\", "/") === path)?.text ?? "";
+
 /**
  * G-35 : un texte en UTF-8 relu comme du Windows-1252 (« é » devient « Ã© », « → » devient
  * « â†’ »). Le même détecteur que `packages/data/src/charte.test.ts` : l'octet de tête relu
@@ -49,15 +52,46 @@ describe("la charte dans le code du client (docs/identite/charte.md, partie 13)"
   });
 
   it("C-15, G-45 : chaque jeton de docs/identite/jetons.json a sa variable dans tokens.css", () => {
-    const sheet = disk.readFileSync(new URL("theme/tokens.css", src), "utf8");
+    const tokensSheet = sheet("theme/tokens.css");
     const book = JSON.parse(
       disk.readFileSync(new URL("../../../docs/identite/jetons.json", src), "utf8"),
     ) as Record<string, { tokens?: { name: string; value: string }[] }>;
     const tokens = Object.values(book).flatMap((part) => part.tokens ?? []);
     expect(tokens.some(({ name }) => name === "radius-round")).toBe(true);
     const missing = tokens
-      .filter(({ name, value }) => !sheet.includes(`--${name}: ${value};`))
+      .filter(({ name, value }) => !tokensSheet.includes(`--${name}: ${value};`))
       .map(({ name }) => name);
     expect(missing).toEqual([]);
+  });
+
+  it("G-59 : aucun dégradé hors de tokens.css", () => {
+    const found = files
+      .filter(({ path, text }) => path.endsWith(".css") && text.includes("gradient("))
+      .map(({ path }) => path.replaceAll("\\", "/"));
+    expect(found).toEqual(["theme/tokens.css"]);
+  });
+
+  it("la garde estimée a les hachures du dessin accepté (ADR 0174)", () => {
+    const hatch = /--guard-hatch: ([^;]*);/.exec(sheet("theme/tokens.css"))?.[1];
+    expect(hatch).toContain("repeating-linear-gradient");
+    expect(hatch).toContain("rgba(238, 241, 247, 0.3)");
+    expect(sheet("ui/TargetForecast.css")).toContain("background: var(--guard-hatch)");
+  });
+
+  it("G-05 : les gravures d'une fiche d'envoi ont les tailles écrites pour elle", () => {
+    const sizes = ["ui/SendSheet.css", "ui/PartyPicker.css"].flatMap((path) =>
+      [...sheet(path).matchAll(/ img \{\s*width: (\d+)px;\s*height: (\d+)px;/g)].map(
+        ([, width, height]) => `${width ?? ""}x${height ?? ""}`,
+      ),
+    );
+    expect(sizes).toEqual(["88x88", "40x40", "36x36"]);
+  });
+
+  it("sur une ligne de cellule fille, l'anneau du curseur reste sur sa piste", () => {
+    const css = sheet("ui/TroopSlider.css");
+    expect(css).toMatch(/\.is-line \.troop-slider-range:focus-visible \{\s*outline: 0;/);
+    expect(css).toMatch(
+      /\.is-line \.troop-slider-track:has\(\.troop-slider-range:focus-visible\) \{[^}]*outline: 2px solid var\(--accent\)/,
+    );
   });
 });
