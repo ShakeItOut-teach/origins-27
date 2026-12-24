@@ -120,8 +120,9 @@ en préparant l'onglet Amis et reproduits par des essais avant d'être corrigés
 - `server/src/true-cell.test.ts` : durée de l'attaque et rapport entre les deux vraies cases ; refus sans rien
   dépenser ; attaque déjà en route ; naissance sur une case prise, et sur une case libre.
 - `client/src/game/oceanTouch.test.ts` : « un point au centre de l'anneau s'ouvre au centre, et l'anneau autour ».
-- Deux essais d'avant reposaient sur le défaut (une vitrine d'une zone, un joueur vu dans une autre) : leur
-  vitrine dit maintenant la zone où l'essai la montre.
+- Deux essais d'avant reposaient sur le défaut (une vitrine d'une zone, un joueur vu dans une autre). Dans
+  `crowd.test.ts`, la vitrine dit maintenant la zone où l'essai la montre. Dans `moves-neighbours.test.ts`, elle
+  reste en première zone et l'essai ne choisit plus qu'un allié de cette zone, celle du joueur.
 - `pnpm test:mondes` : tout est vert avant et après. Six mondes sur huit donnent des mesures identiques à l'octet.
   Dans les deux autres (graines 4 et 8), le robot tient une des 24 dernières places (rangs 485 et 493) : sa
   cellule est à deux cases de l'endroit d'avant dans la quatrième zone, ses gisements proches ne sont plus les
