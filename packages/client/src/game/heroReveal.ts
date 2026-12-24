@@ -87,6 +87,7 @@ export function revealsOf(events: readonly GameEvent[], before: Heroes): Reveal[
 export interface RevealSummary {
   /** Les héros sortis des capsules, chacun une fois, dans l'ordre. */
   readonly heroes: readonly HeroId[];
+  readonly toFind: readonly HeroId[];
   readonly newHeroes: readonly HeroId[];
   readonly stars: number;
   readonly cells: number;
@@ -96,8 +97,13 @@ export interface RevealSummary {
 }
 
 export function summaryOf(reveals: readonly Reveal[]): RevealSummary {
+  const heroes = [...new Set(reveals.map((reveal) => reveal.hero))];
+  const found = new Set(
+    reveals.filter(({ known, kind }) => known || kind !== "cells").map(({ hero }) => hero),
+  );
   return {
-    heroes: [...new Set(reveals.map((reveal) => reveal.hero))],
+    heroes,
+    toFind: heroes.filter((hero) => !found.has(hero)),
     newHeroes: reveals.filter(isUnlocked).map((reveal) => reveal.hero),
     stars: reveals.filter(
       (reveal) => !isUnlocked(reveal) && reveal.kind !== "cells" && reveal.amber === 0,

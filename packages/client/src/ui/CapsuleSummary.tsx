@@ -1,12 +1,30 @@
-import type { TextKey } from "@o27/data";
+import type { HeroId, TextKey } from "@o27/data";
 import { summaryFacts } from "../game/heroFacts";
 import { summaryOf } from "../game/heroReveal";
 import type { Reveal } from "../game/heroReveal";
 import { heroName } from "../game/heroView";
-import { translate } from "../game/text";
+import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { HeroMedal } from "./HeroPlate";
+
+function SummaryHero(props: {
+  readonly hero: HeroId;
+  readonly unknown: boolean;
+  readonly lang: Lang;
+}) {
+  const { hero, unknown, lang } = props;
+  const name = heroName(lang, hero);
+  return (
+    <li>
+      <HeroMedal hero={hero} unknown={unknown} />
+      <span aria-hidden={unknown || undefined}>{name}</span>
+      {unknown && (
+        <span className="voice-only">{fillText(translate(lang, "hero.cardToFind"), { name })}</span>
+      )}
+    </li>
+  );
+}
 
 export function CapsuleSummary(props: {
   readonly reveals: readonly Reveal[];
@@ -20,10 +38,7 @@ export function CapsuleSummary(props: {
     <div className="capsule-summary" data-testid="capsule-summary">
       <ul className="capsule-summary-list">
         {summary.heroes.map((hero) => (
-          <li key={hero}>
-            <HeroMedal hero={hero} />
-            <span>{heroName(lang, hero)}</span>
-          </li>
+          <SummaryHero key={hero} hero={hero} unknown={summary.toFind.includes(hero)} lang={lang} />
         ))}
       </ul>
       <span className="reveal-facts">

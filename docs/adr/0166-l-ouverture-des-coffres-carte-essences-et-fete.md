@@ -75,6 +75,12 @@ une ligne de chiffres les séparait.
     propriétaire, et « cellules » se confondait avec les cellules filles (G-34).
 11. **Le son** reprend trois sons présents : `win` pour un héros débloqué, `reward` pour une étoile
     ou de l'ambre, `harvest` pour des essences (G-22). Aucun son nouveau.
+12. **Le bilan cache aussi les héros à découvrir.** Le propriétaire, le 24/12/2026, mot pour mot :
+    « Dans le récap, les héros non debloqués ne sont pas floutés après les 10 coffres. On voit les
+    images en clair ». Un héros qu'aucun de ces coffres n'a débloqué, et qui n'était pas déjà au
+    joueur, y est noir, flou et sous cadenas, comme dans la collection. Débloqué par l'un d'eux,
+    entier ou par des essences réunies, il est en clair, quel que soit l'ordre des coffres. La voix
+    dit « à découvrir » après son nom, et le « ? » explique le cadenas quand il y en a un.
 
 ## Comment c'est fait
 

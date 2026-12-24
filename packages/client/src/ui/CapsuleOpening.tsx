@@ -1,10 +1,10 @@
 import type { TextKey } from "@o27/data";
 import { useEffect, useMemo, useRef } from "react";
-import { heroLegend, summaryFacts } from "../game/heroFacts";
+import { heroLegend } from "../game/heroFacts";
 import { summaryOf } from "../game/heroReveal";
 import type { Reveal } from "../game/heroReveal";
 import { capsuleImage, heroImage } from "../game/heroView";
-import { capsuleFact, revealLegend } from "../game/revealFacts";
+import { capsuleFact, revealLegend, summaryLegend } from "../game/revealFacts";
 import { revealSaid } from "../game/revealWords";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -60,8 +60,7 @@ export function CapsuleOpening(props: {
   const shown = legend.open;
   const entries = useMemo(() => {
     if (!shown) return [];
-    if (steps.done || reveal === undefined)
-      return heroLegend(lang, summaryFacts(lang, summaryOf(reveals)));
+    if (steps.done || reveal === undefined) return summaryLegend(lang, summaryOf(reveals));
     return open ? revealLegend(lang, head, reveal) : heroLegend(lang, [head]);
   }, [shown, lang, steps.done, open, reveal, reveals, head]);
   const over = steps.done || reveal === undefined;
