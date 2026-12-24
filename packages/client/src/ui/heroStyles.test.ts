@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readSheet } from "../game/tokenSheet.fixture";
+import { PARTIES } from "../game/hatchParty";
+import { readSheet, readTokens } from "../game/tokenSheet.fixture";
 
 const FILES = [
   "Heroes.css",
@@ -19,6 +20,28 @@ describe("les pages des héros sans lumière qui brille (G-30)", () => {
   it.each(FILES)("%s : ni halo, ni lueur, ni ombre", (name) => {
     const css = readSheet(`../ui/${name}`);
     expect(css).not.toMatch(GLOW);
+  });
+});
+
+describe("la fête d'une étoile, autour du portrait (ADR 0173)", () => {
+  const css = readSheet("../ui/HeroGrowth.css");
+  const ruleOf = (selector: string): string => {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`règle absente : ${selector}`);
+    return css.slice(start, css.indexOf("}", start));
+  };
+
+  it("la couronne d'une étoile reste effacée une fois la fête finie", () => {
+    expect(ruleOf(".hero-portrait .hatch-party")).toMatch(/animation: hero-party [^;]*forwards;/);
+  });
+
+  it("le portrait revient à l'écran avec la place de sa couronne", () => {
+    const margin = /scroll-margin-top: ([^;]+);/.exec(ruleOf(".hero-portrait"))?.[1] ?? "";
+    const room = [...margin.matchAll(/var\((--[\w-]+)\)/g)]
+      .map(([, name]) => Number.parseFloat(readTokens().value(name ?? "")))
+      .reduce((sum, one) => sum + one, 0);
+    const crown = Math.max(...PARTIES.star.garlands.map(({ off, size }) => off + size / 2));
+    expect(room).toBeGreaterThanOrEqual(crown);
   });
 });
 

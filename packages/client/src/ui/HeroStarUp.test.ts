@@ -90,7 +90,7 @@ describe("ajouter une étoile (ADR 0173)", () => {
     }
   });
 
-  it("un double appui n'achète qu'une étoile : pendant la fête, le bouton attend", () => {
+  it("un double appui n'achète qu'une étoile : tant que la fiche se pose, le bouton attend", () => {
     const { sent, said, shown } = props(rich(HERO, grown(1), 999, 9999));
     button(HeroStarUp({ ...shown, ready: () => false }), "hero-star-up").onClick();
     expect([sent, said]).toEqual([[], []]);

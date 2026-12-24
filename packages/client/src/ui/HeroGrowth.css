@@ -2,6 +2,7 @@
   position: relative;
   width: min(100%, 220px);
   justify-self: center;
+  scroll-margin-top: calc(var(--space-6) + var(--space-2));
 }
 
 .hero-portrait.is-growing {
@@ -14,7 +15,7 @@
   width: calc(100% + 4 * var(--space-6));
   height: calc(100% + 2 * var(--space-6));
   pointer-events: none;
-  animation: hero-party var(--dur-party-again) var(--ease-steady);
+  animation: hero-party var(--dur-party-again) var(--ease-steady) forwards;
 }
 
 .hero-spring {

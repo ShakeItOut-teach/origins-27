@@ -84,7 +84,7 @@ export const PARTIES: Readonly<Record<PartyLevel, Party>> = {
   star: {
     duration: "--dur-party-again",
     garlands: [{ ...ring("star", 14, [22, 26], 0, [0.05, 0]), foot: 0.17, reach: 0.94 }],
-    swarms: [swarm("bubble", 14, 13, 0, 0.05)],
+    swarms: [{ ...swarm("bubble", 14, 13, 0, 0.05), reach: 0.36, rise: 0 }],
     guests: [],
     gathering: 0,
     giant: false,

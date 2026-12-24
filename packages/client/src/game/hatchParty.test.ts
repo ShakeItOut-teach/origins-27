@@ -70,6 +70,36 @@ describe("la fête d'une étoile acquise (ADR 0173)", () => {
         }
     }
   });
+
+  it("les bulles d'une étoile restent dans le dessin, sous l'en-tête", () => {
+    const { value } = readTokens();
+    const space = Number.parseFloat(value("--space-6"));
+    const header = Number.parseFloat(value("--touch"));
+    expect([space, header]).toEqual([32, 48]);
+    for (let half = 44; half <= 110; half++) {
+      const box = {
+        width: 2 * half + 4 * space,
+        height: 2 * half + 2 * space,
+        x: half + 2 * space,
+        y: half + 2 * space,
+        halfWidth: half,
+        halfHeight: half,
+        mouthX: half + 2 * space,
+        mouthY: 2 * space + 1.5 * half,
+      };
+      const bubbles = partyActors({ ...PARTIES.star, garlands: [] }, box);
+      for (let at = 0; at <= 1; at += 0.02)
+        for (const { size, pose, place } of bubbles) {
+          place(at, pose);
+          if (pose.alpha <= 0) continue;
+          const name = `${String(half)} à ${at.toFixed(2)}`;
+          expect(pose.x - size / 2, name).toBeGreaterThanOrEqual(0);
+          expect(pose.x + size / 2, name).toBeLessThanOrEqual(box.width);
+          expect(pose.y - size / 2, name).toBeGreaterThanOrEqual(header);
+          expect(pose.y + size / 2, name).toBeLessThanOrEqual(box.height);
+        }
+    }
+  });
 });
 
 describe("plus c'est rare, plus c'est beau et festif (ADR 0166)", () => {
