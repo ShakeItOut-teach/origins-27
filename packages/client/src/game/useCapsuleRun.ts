@@ -6,7 +6,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { FIRST_STEP, capsuleStep } from "./capsuleSteps";
+import { FIRST_STEP, capsuleStep, hasSummary } from "./capsuleSteps";
 import type { CapsuleAction, CapsuleSteps } from "./capsuleSteps";
 import { noteGesture } from "./gestures";
 import { PARTIES, partyLevel } from "./hatchParty";
@@ -47,7 +47,7 @@ export interface CapsuleRun {
 
 export function useCapsuleRun(reveals: readonly Reveal[], onEnd: () => void): CapsuleRun {
   const total = reveals.length;
-  const alone = total === 1;
+  const summary = hasSummary(total);
   const [steps, act] = useReducer(
     (current: CapsuleSteps, action: CapsuleAction) => capsuleStep(current, action, total),
     FIRST_STEP,
@@ -89,7 +89,7 @@ export function useCapsuleRun(reveals: readonly Reveal[], onEnd: () => void): Ca
     };
   }, [open, reveal, steps.index, still]);
 
-  const summed = steps.done && total > 1;
+  const summed = steps.done && summary;
   useEffect(() => {
     if (summed) noteGesture("heroSummary");
   }, [summed]);
@@ -101,7 +101,7 @@ export function useCapsuleRun(reveals: readonly Reveal[], onEnd: () => void): Ca
   };
   const next = (): void => {
     cutShort();
-    if (alone) {
+    if (!summary) {
       onEnd();
       return;
     }

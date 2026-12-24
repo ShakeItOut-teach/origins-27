@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIRST_STEP, capsuleStep, capsulesLeft } from "./capsuleSteps";
+import { FIRST_STEP, capsuleStep, capsulesLeft, hasSummary, nextWord } from "./capsuleSteps";
 import type { CapsuleAction, CapsuleSteps } from "./capsuleSteps";
 
 describe("une capsule à la fois, même à la suite (« on ouvre un coffre par un coffre »)", () => {
@@ -46,6 +46,16 @@ describe("une capsule à la fois, même à la suite (« on ouvre un coffre par u
       moment: "shaking",
       chain: true,
     });
+  });
+
+  it("un seul coffre n'a pas de bilan, plusieurs en ont un", () => {
+    expect([1, 2, 10].map(hasSummary)).toEqual([false, true, true]);
+    expect([1, 2, 10].map((total) => nextWord(0, total))).toEqual([
+      "action.continue",
+      "hero.summary",
+      "hero.summary",
+    ]);
+    expect(nextWord(1, 2)).toBe("hero.next");
   });
 
   it("le reste à ouvrir se compte après la capsule montrée", () => {
