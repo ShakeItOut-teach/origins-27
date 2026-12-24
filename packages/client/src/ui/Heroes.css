@@ -33,17 +33,6 @@
   cursor: pointer;
 }
 
-/* Les petites capitales d'une étiquette : une place, une partie de la page. */
-.hero-caps {
-  margin: 0;
-  color: var(--text-soft);
-  font-family: var(--font-caps);
-  font-size: var(--font-size-1);
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
 .hero-section {
   padding-top: var(--space-4);
   border-top: var(--line);

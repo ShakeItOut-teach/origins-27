@@ -85,6 +85,7 @@ export const enStories = {
   "legend.chest": "Hero chests",
   "legend.amber": "Amber: with its essences, gives a hero a star",
   "legend.star": "Hero stars",
+  "legend.heroCellsGained": "Essences gained for a hero",
   "legend.heroCells": "A hero’s essences: gathered, out of what it takes",
   "legend.levelUp": "Level up",
   "legend.experience": "Level, and the experience that raises it",

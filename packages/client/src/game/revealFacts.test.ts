@@ -32,6 +32,27 @@ describe("la légende d'une capsule ouverte (G-60, ADR 0166)", () => {
   );
 });
 
+describe("la légende dit ce que le nombre écrit veut dire (G-60, ADR 0185)", () => {
+  const said = (reveal: Reveal): string | undefined =>
+    revealLegend("fr", capsuleFact("fr", 1, 3, false), reveal).find(({ id }) => id === "heroCells")
+      ?.text;
+
+  it("sans jauge à l'écran, la légende dit des essences gagnées", () => {
+    const gained = translate("fr", "legend.heroCellsGained");
+    for (const reveal of [
+      revealFor("epic", "double"),
+      revealFor("epic", "cells", { known: true, full: true }),
+      revealFor("epic", "cells", { known: true, gauged: false }),
+      revealFor("epic", "formed"),
+    ]) {
+      expect(sceneOf(reveal)).not.toContain("essence-gauge");
+      expect(said(reveal)).toBe(gained);
+    }
+    expect(sceneOf(revealFor("epic", "cells"))).toContain("essence-gauge");
+    expect(said(revealFor("epic", "cells"))).toBe(translate("fr", "legend.heroCells"));
+  });
+});
+
 describe("à l'ouverture, seul le garanti du 50e se dit (ADR 0175)", () => {
   function revealAt(ordinary: number, seed: number): Reveal {
     const born = createPlayer(seed, 0, 1000);

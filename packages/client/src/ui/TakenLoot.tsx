@@ -10,8 +10,8 @@ export function TakenLoot({ loot, lang }: { readonly loot: ChestLoot; readonly l
     <>
       <span className="voice-only">{translate(lang, "hero.tookChest")}</span>
       <LineIcon name="done" size={20} />
-      {chestGains(lang, loot).map(({ kind, fact }) => (
-        <span key={kind} data-flight={kind === "boosts" ? undefined : kind}>
+      {chestGains(lang, loot).map(({ kind, fact, flight }) => (
+        <span key={kind} data-flight={flight}>
           <FactView fact={fact} className="hero-taken-res" />
         </span>
       ))}

@@ -329,7 +329,7 @@ L'onglet Héros a trois vues, qui sont ses rubriques : **Équipe**, **Coffres**,
   dévoré, puis l'aperçu avant et après, les bonus barrés puis nouveaux, « Rien ne le rend », et
   confirmer. Un héros pas trouvé dit ses chances et ses essences, et mène aux coffres.
 - **L'ouverture** : un seul ordre ouvre les coffres choisis (le contenu est fixé par le moteur
-  dès cet ordre) ; l'écran montre ensuite les capsules **une à une**, puis un bilan. Ce qui sort de
+  dès cet ordre) ; l'écran montre ensuite les capsules **une à une**, puis un bilan en liste s'il y en a plusieurs (ADR 0185). Ce qui sort de
   chaque capsule, la carte, les essences et la fête, l'enchaînement et « Réduire les animations »
   sont dans l'ADR 0166.
 

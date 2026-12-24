@@ -1,10 +1,10 @@
 import { CHEST_RANKS } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { boostsFact } from "./chestGains";
-import { line, signed } from "./facts";
-import type { Fact, LegendEntry } from "./facts";
-import { heroLegend, summaryFacts } from "./heroFacts";
-import { cellsFact } from "./heroPurse";
+import { factIcons, legendOf, line, signed } from "./facts";
+import type { Fact, LegendEntry, LegendWords } from "./facts";
+import { HERO_WORDS, heroLegend, summaryFacts } from "./heroFacts";
+import { cellsFact, gainedAmberFact } from "./heroPurse";
 import type { Reveal, RevealSummary } from "./heroReveal";
 import { heroName } from "./heroView";
 import { isToFind, isUnlocked } from "./revealKind";
@@ -30,7 +30,7 @@ function rankFact(lang: Lang, reveal: Reveal): Fact {
   };
 }
 
-function gainedCells(lang: Lang, { hero, cells }: Reveal): Fact {
+export function gainedCells(lang: Lang, { hero, cells }: Pick<Reveal, "hero" | "cells">): Fact {
   return {
     label: fillText(t(lang, "hero.gotCells"), { n: cells, name: heroName(lang, hero) }),
     parts: [{ icon: line("heroCells"), text: signed(lang, cells) }],
@@ -54,10 +54,7 @@ function lootFact(lang: Lang, reveal: Reveal, loot: RevealLoot): Fact {
     case "boosts":
       return boostsFact(lang, reveal.boosts);
     case "amber":
-      return {
-        label: fillText(t(lang, "hero.summaryAmber"), { n: reveal.amber }),
-        parts: [{ icon: line("amber"), text: signed(lang, reveal.amber) }],
-      };
+      return gainedAmberFact(lang, reveal.amber);
     case "rank":
       return rankFact(lang, reveal);
     case "guaranteed":
@@ -77,11 +74,20 @@ export function revealFacts(lang: Lang, reveal: Reveal): Fact[] {
   ];
 }
 
+function gainLegend(lang: Lang, facts: readonly Fact[]): LegendEntry[] {
+  const words: LegendWords = { ...HERO_WORDS, heroCells: "legend.heroCellsGained" };
+  return legendOf(lang, factIcons(facts), undefined, words);
+}
+
 export function revealLegend(lang: Lang, head: Fact, reveal: Reveal): LegendEntry[] {
-  return heroLegend(lang, [head, ...revealFacts(lang, reveal)]);
+  const facts = [head, ...revealFacts(lang, reveal)];
+  const counted = reveal.kind === "cells" && reveal.gauged;
+  return counted ? heroLegend(lang, facts) : gainLegend(lang, facts);
 }
 
 export function summaryLegend(lang: Lang, summary: RevealSummary): LegendEntry[] {
-  const locked = summary.toFind.length > 0 ? [toFindFact(lang)] : [];
-  return heroLegend(lang, [...locked, ...summaryFacts(lang, summary)]);
+  const { heroes } = summary;
+  const locked = heroes.some(({ state }) => state === "toFind") ? [toFindFact(lang)] : [];
+  const gained = heroes.filter(({ cells }) => cells > 0).map((one) => gainedCells(lang, one));
+  return gainLegend(lang, [...locked, ...gained, ...summaryFacts(lang, summary)]);
 }

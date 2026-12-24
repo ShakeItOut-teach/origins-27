@@ -5,11 +5,11 @@ import { CHEST_RANKS, HEROES, HERO_SLOTS, HERO_SLOT_KEYS, SEASON_DAYS } from "@o
 import type { HeroId, HeroRole, HeroSlot, TextKey } from "@o27/data";
 import { factIcons, legendOf, levelOf, line, signed } from "./facts";
 import type { Fact, FactIcon, FactLine, LegendEntry, LegendWords } from "./facts";
-import { chestGains } from "./chestGains";
+import { boostsFact, chestGains } from "./chestGains";
 import type { ChestLoot } from "./chestLoot";
-import type { RevealSummary } from "./heroReveal";
+import type { RevealSummary, SummaryHero } from "./heroReveal";
 import { awayFact } from "./heroAway";
-import { amberFact, cellsFact } from "./heroPurse";
+import { amberFact, cellsFact, gainedAmberFact } from "./heroPurse";
 import {
   cellsProgress,
   chancePercent,
@@ -224,19 +224,16 @@ export function chancesHeadFacts(lang: Lang): { readonly whole: Fact; readonly c
   };
 }
 
+export function heroStanding(lang: Lang, { state, full }: SummaryHero): string | null {
+  if (state === "unlocked") return t(lang, "hero.summaryUnlocked");
+  return state === "owned" && full ? t(lang, "hero.starsMax") : null;
+}
+
 export function summaryFacts(lang: Lang, summary: RevealSummary): Fact[] {
-  const rows: readonly (readonly [number, FactLine, TextKey])[] = [
-    [summary.newHeroes.length, "heroes", "hero.summaryHeroes"],
-    [summary.cells, "heroCells", "hero.summaryCells"],
-    [summary.amber, "amber", "hero.summaryAmber"],
-    [summary.boosts, "boost", "hero.boostsLine"],
+  return [
+    ...(summary.amber > 0 ? [gainedAmberFact(lang, summary.amber)] : []),
+    ...(summary.boosts > 0 ? [boostsFact(lang, summary.boosts)] : []),
   ];
-  return rows
-    .filter(([n]) => n > 0)
-    .map(([n, name, key]) => ({
-      label: fillText(t(lang, key), { n }),
-      parts: [{ icon: line(name), text: signed(lang, n) }],
-    }));
 }
 
 /** Ce que dit la légende des héros pour une place et pour un héros (le sens ne change pas). */
