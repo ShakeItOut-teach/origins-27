@@ -263,8 +263,8 @@ couleur d'os cernés d'encre) s'échappe des lamelles et les gains en sortent (A
 
 **Le coffre d'un héros est une capsule d'œufs** (ADR 0166). Touchée, elle vibre puis s'ouvre. Un héros
 entier en sort en **carte** : gravure nette, cadre et bande pleine à la teinte de sa rareté, « Héros
-débloqué ». Des essences n'en font jamais une : elles sortent dans une **goutte d'eau** ronde, la
-forme du héros floue au fond (noire s'il est inconnu, en couleurs s'il est déjà au joueur). Un héros
+débloqué ». Des essences n'en font jamais une : elles sortent dans une **goutte d'eau** ronde, le
+héros au fond : net s'il est débloqué, noir et flou sinon, le cadenas près de son nom. Un héros
 débloqué a sa **fête, une éclosion** : le plancton gravé (diatomées, radiolaires, larves, œufs,
 méduses, `cell/plankton.ts`) jaillit de la capsule et se range en couronne autour de la carte. Plus le
 héros est rare, plus la couronne a de rangs et la fête de temps ; le Mythique rassemble d'abord le
@@ -833,8 +833,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   le léger halo clair du chapeau du coffre champignon (coffres de récompense et cadeau d'alliance,
   ADR 0139), dans sa scène d'ouverture (propriétaire, 21/12/2026, « Non les deux me vont sur les
   coffres », ADR 0152, décision 10). Un coffre de héros, qui s'ouvre en capsules, n'a pas de halo. Un seul
-  autre flou, `--hero-unknown-blur` : le héros pas encore découvert, et la forme derrière des essences
-  (vue dans les films acceptés par le propriétaire le 23/12/2026, ADR 0166). — _Machine, à construire (aucun `filter: blur`, `drop-shadow` ou `text-shadow` hors des jetons) ; Gardien._
+  autre flou, `--hero-unknown-blur` : le héros pas encore débloqué, partout où il se montre, et lui
+  seul ; un héros débloqué est toujours net (propriétaire, 24/12/2026, ADR 0166). — _Machine, à construire (aucun `filter: blur`, `drop-shadow` ou `text-shadow` hors des jetons) ; Gardien._
 - **G-59 — Toujours une couleur des jetons.** Une couleur s'écrit `var(--…)` d'un jeton de
   `theme/tokens.css` (CSS) ou vient de `cell/plate.ts` (PixiJS). Jamais un code `#…`, `rgb()`, `hsl()`,
   `0x…` ou un nom de couleur ailleurs ; jamais de `color-mix()` ni de dégradé hors de `tokens.css` ;

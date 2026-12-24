@@ -41,10 +41,6 @@
   background: none;
 }
 
-.essence-drop.is-known .hero-paper img {
-  filter: blur(var(--hero-unknown-blur));
-}
-
 .essence-cover {
   position: absolute;
   inset: 0;

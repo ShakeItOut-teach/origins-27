@@ -21,7 +21,7 @@ export function EssenceReveal({ reveal, lang }: { readonly reveal: Reveal; reado
       data-kind={reveal.kind}
       data-known={reveal.known}
     >
-      <div className={`essence-drop${reveal.known ? " is-known" : " is-unknown"}`}>
+      <div className={`essence-drop${reveal.known ? "" : " is-unknown"}`}>
         <PlanktonMark figure="drop" rarity={rarity} side={480} />
         <div className="hero-paper">
           <img src={heroImage(reveal.hero)} alt="" />

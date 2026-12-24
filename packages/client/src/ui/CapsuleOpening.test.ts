@@ -33,7 +33,7 @@ describe("un héros débloqué ne se confond pas avec des essences (ADR 0166)", 
 
   it("derrière les essences, la forme est noire si le héros est inconnu, en couleur sinon", () => {
     expect(sceneOf(revealFor("rare", "cells"))).toContain("essence-drop is-unknown");
-    expect(sceneOf(revealFor("rare", "cells", { known: true }))).toContain("essence-drop is-known");
+    expect(sceneOf(revealFor("rare", "cells", { known: true }))).not.toContain("is-unknown");
   });
 
   it("un héros inconnu porte le cadenas près de son nom, un héros à vous non", () => {

@@ -30,18 +30,13 @@ describe("le héros pas encore découvert (propriétaire, 20/12/2026)", () => {
     expect(rule).toContain(UNKNOWN_BLUR);
   });
 
-  it("ce flou ne sert que deux fois : le héros inconnu, et la forme derrière des essences", () => {
-    const used = FILES.filter((name) => readSheet(`../ui/${name}`).includes(UNKNOWN_BLUR));
-    expect(used).toEqual(["Heroes.css", "Essence.css"]);
-    const all = FILES.map((name) => readSheet(`../ui/${name}`)).join("\n");
-    expect(all.split(UNKNOWN_BLUR)).toHaveLength(3);
-  });
-
-  it("derrière des essences, un héros déjà à vous garde ses couleurs, sans netteté", () => {
-    const known =
-      /\.is-known \.hero-paper img \{([^}]*)\}/.exec(readSheet("../ui/Essence.css"))?.[1] ?? "";
-    expect(known).toContain(UNKNOWN_BLUR);
-    expect(known).not.toContain("brightness");
+  it("un héros débloqué est net partout, essences comprises : seul l'inconnu est flouté", () => {
+    const filtered = FILES.flatMap((name) =>
+      [...readSheet(`../ui/${name}`).matchAll(/([^{}]*)\{[^{}]*\bfilter:/g)].map(([, selector]) =>
+        [name, selector?.split("*/").pop()?.trim()].join(" "),
+      ),
+    );
+    expect(filtered).toEqual(["Heroes.css .is-unknown .hero-paper img"]);
   });
 
   it("son jeton est un flou fort, qui laisse à peine deviner la forme", () => {
