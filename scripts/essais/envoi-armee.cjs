@@ -685,23 +685,43 @@ async function using(browser, size) {
   return found;
 }
 
-async function probing(browser, size) {
+const inList = (element) => `(() => {
+  const seen = (${element})?.getBoundingClientRect();
+  const list = document.querySelector('${byId("send-scroll")}').getBoundingClientRect();
+  return seen !== undefined && seen.top >= list.top - 1 && seen.bottom <= list.bottom + 1;
+})()`;
+
+const PROBES = [
+  { name: "sonde-dejouee", level: 1, says: "rival-spy-failed", typing: true },
+  { name: "sonde-reussie", level: 5, says: "rival-report", typing: true },
+  { name: "sonde-dejouee-sans-clavier", level: 1, says: "rival-spy-failed", typing: false },
+];
+
+async function probing(browser, size, { name, level, says, typing }) {
   const page = await start(browser, size, {
     troops: SMALL,
-    change: `${LATER} ${receptors(1)}`,
+    change: `${LATER} ${receptors(level)}`,
   });
   const found = [];
   await touch(page, target("rival"));
   await type(page, "hunter", "24");
-  if (size.keyboard > 0) await keyboard(page, size.keyboard);
+  if (typing) await keyboard(page, size.keyboard);
   const before = await page.evaluate(dockTop);
   await page.tap(byId("rival-spy"));
   await sleep(500);
-  if (!(await page.evaluate(shown("rival-spy-failed")))) found.push("l'échec n'est pas dit");
+  if (!(await page.evaluate(shown(says)))) found.push(`absent : ${says}`);
   const field = await page.evaluate("document.activeElement?.dataset.testid ?? null");
   if (field !== "slider-field") found.push(`espionner ferme le clavier : ${String(field)}`);
   const after = await page.evaluate(dockTop);
-  if (after !== before) found.push(`le bas bouge : ${String(before)} puis ${String(after)}`);
+  if (says === "rival-spy-failed" && after !== before)
+    found.push(`le bas bouge : ${String(before)} puis ${String(after)}`);
+  const lifted = typing && size.keyboard > 0;
+  const kept = lifted
+    ? "document.activeElement?.closest('.troop-slider-value')"
+    : `document.querySelector('${byId(says)}')`;
+  if (!(await page.evaluate(inList(kept))))
+    found.push(`hors de la vue : ${lifted ? "le champ touché" : says}`);
+  if (typing) await shoot(page, OUT, size, name);
   await page.close();
   return found;
 }
@@ -767,7 +787,9 @@ async function main() {
       }
       if (size.width < 768 && (SCENE === null || SCENE === "doigt"))
         say(size, "doigt", await finger(browser, size));
-      if (SCENE === null || SCENE === "sonde") say(size, "sonde", await probing(browser, size));
+      for (const probe of PROBES)
+        if (SCENE === null || SCENE === "sonde")
+          say(size, probe.name, await probing(browser, size, probe));
       if (SCENE === null || SCENE === "usage") say(size, "usage", await using(browser, size));
     }
   } finally {

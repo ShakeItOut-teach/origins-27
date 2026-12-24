@@ -21,10 +21,11 @@ export function SendSheet(props: {
   readonly entries: () => readonly LegendEntry[];
   readonly quick: ReactNode;
   readonly dock: ReactNode;
+  readonly above?: string;
   readonly children: ReactNode;
   readonly onClose: () => void;
 }) {
-  const { lang, onClose } = props;
+  const { lang, onClose, above } = props;
   const lead = useContext(SheetLead);
   const titleId = useId();
   const keyboard = useKeyboardRoom();
@@ -36,7 +37,7 @@ export function SendSheet(props: {
     const field = document.activeElement;
     if (keyboard > 0 && scroll.current?.contains(field) === true)
       field?.scrollIntoView({ block: "center" });
-  }, [keyboard]);
+  }, [keyboard, above]);
   useEffect(() => {
     if (legend.open) scroll.current?.scrollTo({ top: 0 });
   }, [legend.open]);

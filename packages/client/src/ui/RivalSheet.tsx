@@ -30,6 +30,7 @@ import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { useParty } from "../game/useParty";
 import type { PartyPick } from "../game/useParty";
+import { useReveal } from "../game/useReveal";
 import { LineIcon } from "./LineIcon";
 import { MarchNow } from "./MarchNow";
 import { PartyLeader, PartyRows, PartyShortcuts } from "./PartyPicker";
@@ -102,6 +103,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
           }}
         />
       }
+      above={`${String(failed)}-${String(spying.level)}`}
       onClose={onClose}
     >
       <RivalWarnings
@@ -203,6 +205,7 @@ function RivalWarnings(props: {
   readonly weakened: boolean;
 }) {
   const { state, lang } = props;
+  const said = useReveal<HTMLParagraphElement>(props.failed);
   const told: readonly (readonly [string, TextKey, boolean])[] = [
     ["rival-weakened", weakenedKey(state), props.weakened],
     ["shield-drop", "label.shieldDrop", props.choosing && attackEndsShield(state, state.now)],
@@ -210,7 +213,7 @@ function RivalWarnings(props: {
   return (
     <>
       {props.failed && (
-        <p className="send-note is-warning" ref={bringIntoView} data-testid="rival-spy-failed">
+        <p className="send-note is-warning" ref={said} data-testid="rival-spy-failed">
           {translate(lang, "spy.failed")}
         </p>
       )}
@@ -224,10 +227,6 @@ function RivalWarnings(props: {
     </>
   );
 }
-
-const bringIntoView = (element: HTMLElement | null): void => {
-  element?.scrollIntoView({ block: "nearest" });
-};
 
 const probesText = (lang: Lang, spying: Spying, key: TextKey): string =>
   fillText(translate(lang, key), { n: String(spying.probes), max: String(spying.most) });

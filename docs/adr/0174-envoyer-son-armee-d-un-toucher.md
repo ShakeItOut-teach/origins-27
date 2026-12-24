@@ -51,7 +51,9 @@ question le nommait.
    contre un rival mal connu, « Espionner » prend cette place. Les boutons ne bougent jamais ; une
    seule ligne peut s'ajouter au-dessus d'eux, celle qui dit quand la prochaine sonde arrive. Un
    espionnage déjoué se dit en tête de la liste, avec les alertes. Clavier ouvert, ce bas se pose
-   dessus.
+   dessus, et le nombre qu'on tape reste visible : après « Espionner », c'est lui qui revient à la vue,
+   et la phrase d'échec attend en haut de la liste. Sur un écran de 700 px de haut ou moins, les
+   raccourcis s'effacent le temps de la frappe si leur explication s'affiche : elle prendrait sa place.
 7. **À l'ouverture, le dernier groupe envoyé contre cette sorte de cible est reproposé**, réduit à ce
    qu'on a encore : `game/partyMemory.ts` le garde sur l'appareil, sous la même clé qu'avant, et
    `openingChoice` (`game/partyChoice.ts`) le réduit.
