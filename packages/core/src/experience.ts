@@ -3,8 +3,6 @@ import type { HeroId } from "@o27/data";
 import { combatLossPercent } from "./hunt";
 import type { Battle, BattleLineKey, BattleSide, GameEvent } from "./types";
 
-const PRECISION = 100;
-
 export type FightEvent = Extract<
   GameEvent,
   {
@@ -90,7 +88,8 @@ export function defeatedForce(battle: Battle, human: boolean): number {
 }
 
 function lesson(fight: Fight): number {
-  return Math.floor(Math.sqrt(defeatedForce(fight.battle, fight.foe === "human") * PRECISION));
+  const force = defeatedForce(fight.battle, fight.foe === "human");
+  return Math.floor(Math.sqrt(force * HEROES.experience.forceTimes));
 }
 
 function evenness(battle: Battle): number {
