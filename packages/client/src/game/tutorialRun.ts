@@ -67,7 +67,7 @@ export interface Move {
   readonly claim?: TutorialId;
 }
 
-const still = (session: TutorialSession): Move => ({ session, gestures: [], save: false });
+export const still = (session: TutorialSession): Move => ({ session, gestures: [], save: false });
 
 export function openSession(memory: TutorialMemory, now: number): TutorialSession {
   return { memory, running: null, since: now, know: null };

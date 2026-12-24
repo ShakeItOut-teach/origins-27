@@ -10,6 +10,7 @@ import type { PlayerState } from "@o27/core";
 import type { TutorialId } from "@o27/data";
 import { isCardless } from "./tutorial";
 import type { TutorialMemory } from "./tutorial";
+import { still } from "./tutorialRun";
 import type { Move, TutorialSession } from "./tutorialRun";
 
 const none: ReadonlySet<TutorialId> = new Set();
@@ -47,7 +48,7 @@ export function skipAll(session: TutorialSession, now: number): Move {
   const take = [...(memory.known ?? none)].filter(
     (id) => !memory.done.has(id) && !memory.skipped.has(id),
   );
-  if (take.length === 0) return { session, gestures: [], save: false };
+  if (take.length === 0) return still(session);
   return {
     session: {
       ...session,
@@ -95,14 +96,13 @@ export function seasonMove(
   session: TutorialSession,
   look: { readonly free: boolean; readonly state: PlayerState },
 ): Move {
-  const still: Move = { session, gestures: [], save: false };
-  if (!look.free) return still;
+  if (!look.free) return still(session);
   const turned = turnSeason(session.memory, look.state.seasonStart);
   const { ready, gone } = owedNow(turned, look.state);
   const idle = session.running === null && session.know === null;
   const next = idle ? ready.find((id) => !isCardless(id)) : undefined;
   const memory = paid(turned, next === undefined ? gone : [...gone, next]);
-  if (memory === session.memory) return still;
+  if (memory === session.memory) return still(session);
   const know = next === undefined ? session.know : { id: next, shownAt: look.state.now };
   return { session: { ...session, memory, know }, gestures: [], save: true };
 }
