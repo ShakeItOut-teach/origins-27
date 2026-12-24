@@ -67,7 +67,7 @@ export const enUpdates = {
   "update.harvestNeed":
     "Auto-harvest heads for what your cell lacks most, and says what it is doing.",
   "update.storeCap": "Tap a resource: its sheet tells its ceiling.",
-  "update.chestFlight": "A chest’s loot flies to your counters.",
+  "update.chestFlight": "A chest’s haul flies to your counters.",
   "update.returnFights":
     "When you come back, fights and the summary of your absence open one by one.",
   "update.vesicles": "The cell’s cytoplasm is made of vesicles.",

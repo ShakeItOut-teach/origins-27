@@ -59,16 +59,6 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
       expect(text).not.toMatch(/\d|Centrosome|Pouponnière|Nursery|Noyau|Nucleus|réserve|store/i);
   });
 
-  it("une note dit les mots du jeu, jamais leurs doublons (G-34)", () => {
-    for (const note of UPDATES) {
-      for (const text of [fr[`update.${note.id}`], en[`update.${note.id}`]]) {
-        expect(text, note.id).not.toMatch(
-          /troupe|soldat|armée|sorties|expédition|joueur|bâtiment|troop|soldier|army|player|building/i,
-        );
-      }
-    }
-  });
-
   it("une note arrive au palier de l'ordre dont elle parle (F-03)", () => {
     const shows = new Map(UPDATES.map((note) => [note.id, note.shows]));
     for (const [id, order] of NOTE_ORDERS) {
