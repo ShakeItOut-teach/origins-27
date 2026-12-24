@@ -387,7 +387,7 @@
       "packages/client/src/game/tabs.ts": 49,
       "packages/client/src/game/tabsMet.ts": 2,
       "packages/client/src/game/targetForecast.test.ts": 9,
-      "packages/client/src/game/targetForecast.ts": 36,
+      "packages/client/src/game/targetForecast.ts": 35,
       "packages/client/src/game/text.test.ts": 3,
       "packages/client/src/game/text.ts": 40,
       "packages/client/src/game/tokens.ts": 7,
