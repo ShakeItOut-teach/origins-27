@@ -80,9 +80,9 @@ export async function world(
             body: { path: aliceBody, at: NOW - DAY_MS },
           },
         };
-  const near = oceanRivals(alice0)[5];
-  if (near === undefined) throw new Error("voisin attendu");
-  const bob0 = human(8, Number(near.id.slice(2)), 10, flag(1), season);
+  const fartherThanCarol = oceanRivals(alice0)[5];
+  if (fartherThanCarol === undefined) throw new Error("voisin attendu");
+  const bob0 = human(8, Number(fartherThanCarol.id.slice(2)), 10, flag(1), season);
   const spot = oceanRivals(bob0).find((rival) => rival.id !== `o:${String(alice0.slot)}`);
   if (spot === undefined) throw new Error("voisin attendu");
   const carol0 = human(9, Number(spot.id.slice(2)), 30, flag(1), season);
