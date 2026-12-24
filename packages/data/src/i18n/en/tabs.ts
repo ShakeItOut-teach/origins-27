@@ -51,6 +51,7 @@ export const enTabs = {
   "rail.alerts": "Alerts",
   "rail.alertsVoice": "Alerts: {n}",
   "rail.tuto": "Current tutorial",
+  "rail.tutoCount": "{n}/{m}",
   "rail.tutoVoice": "Current tutorial, step {n} of {m}",
   "rail.events": "Events",
   "rail.left.in": "in {t}",

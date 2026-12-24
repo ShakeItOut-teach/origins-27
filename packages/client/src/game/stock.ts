@@ -67,6 +67,14 @@ export function freshInStock(items: StockItems, seen: StockSeen): StockFresh {
   return { chests, boosts, count: chests.length + boosts };
 }
 
+export function bothFresh(shown: StockFresh, late: StockFresh): StockFresh {
+  return {
+    chests: [...shown.chests, ...late.chests],
+    boosts: shown.boosts + late.boosts,
+    count: shown.count + late.count,
+  };
+}
+
 /** Rien de vu. */
 export const NOTHING_SEEN: StockSeen = { chests: [], boosts: 0 };
 

@@ -1,4 +1,5 @@
 import { HEROES } from "@o27/data";
+import { drawQuests } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { createMemoryRepository } from "./memory";
@@ -176,6 +177,45 @@ describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
     expect(seen.state.version).toBe(37);
     expect(seen.state.heroes).toMatchObject({ chests: 0, bonus: 0 });
     expect(seen.state.boosts).toBe(HEROES.chestRanks[chest.rank].boosts);
+  });
+
+  it("toucher le coffre d'une quête, deux ordres de suite : ses ressources puis son coffre de héros, un double envoi ne donne rien de plus (ADR 0177)", async () => {
+    const deps = await stored((state) => {
+      const drawn = drawQuests({ ...state, tier: 4 }, 0);
+      const items = drawn.items.map((quest, index) =>
+        index === 0 ? { ...quest, progress: quest.target } : quest,
+      );
+      return {
+        ...state,
+        tier: 4,
+        quests: { ...drawn, items },
+        heroes: { ...state.heroes, chests: 0, arrival: 0 },
+      };
+    });
+    const send = async (n: number, order: unknown): Promise<boolean> => {
+      const reply = await handleOrder(deps, ALICE, { orderId: id(n), order });
+      return reply.status === "done" && "outcome" in reply && reply.outcome.ok;
+    };
+    const purse = async (): Promise<Pick<PlayerState, "resources" | "energy">> => {
+      const seen = await handleState(deps, ALICE);
+      if (seen.status !== "done") throw new Error("état attendu");
+      return { resources: seen.state.resources, energy: seen.state.energy };
+    };
+    const total = ({ resources, energy }: Awaited<ReturnType<typeof purse>>): number =>
+      resources.sugar + resources.bricks + resources.proteins + energy;
+    const claim = { type: "claimQuest", index: 0 };
+    const open = { type: "openHeroChest", count: 1 };
+    const before = await purse();
+    expect(await send(1, claim)).toBe(true);
+    const paid = await purse();
+    expect(total(paid)).toBeGreaterThan(total(before));
+    expect((await heroes(deps)).chests).toBe(1);
+    expect(await send(2, open)).toBe(true);
+    const after = await heroes(deps);
+    expect(after).toMatchObject({ chests: 0, opened: 1 });
+    expect([await send(3, claim), await send(4, open)]).toEqual([false, false]);
+    expect(await heroes(deps)).toEqual(after);
+    expect(await purse()).toEqual(paid);
   });
 
   it("une partie de la version 36, son compteur encore en base, ouvre son 25e coffre garanti (ADR 0175, C-16)", async () => {

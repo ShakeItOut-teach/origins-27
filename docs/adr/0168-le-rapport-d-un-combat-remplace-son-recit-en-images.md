@@ -49,8 +49,8 @@ lieu écrit deux fois. Son message, mot pour mot :
    chasse oui ») : il viendra dans une autre branche, avec sa version de la sauvegarde. Un combat du
    fil, dont le butin n'est pas connu, n'a pas de bilan ; sa propre attaque, une fois rentrée, y retrouve
    le rapport gardé. Un renfort nomme l'allié, dit son sort en icônes, et à part les pertes
-   du joueur. Une bête dont la sorte n'a pas été gardée, et le Léviathan, n'ont que l'anneau et la
-   forme du camp pour portrait : aucun dessin emprunté (G-04).
+   du joueur. Une bête dont la sorte n'a pas été gardée, et le Léviathan, n'ont que l'anneau pour
+   portrait (la forme du camp l'a quitté, ADR 0177) : aucun dessin emprunté (G-04).
 5. **Ce qui explique le résultat est replié** sous « Comprendre le résultat » : l'écart, ce qui aurait
    suffi, le calcul de chaque cellule fille, le bon type, la Paroi et son niveau, les bonus, la
    bulle, les renforts, les pertes en pour cent. Ce sans quoi c'était perdu porte la clé.

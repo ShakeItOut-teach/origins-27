@@ -56,7 +56,6 @@ export function humanCard(state: PlayerState): HumanCard {
     banner: state.alliance?.banner ?? null,
     given: state.alliance?.points ?? 0,
     shield: protectedUntil(state, state.now),
-    // Déplacé dans sa zone : les autres le voient à sa case propre (R-141).
     ...(state.place === null ? {} : { x: state.place.x, y: state.place.y }),
     // Chaque APEX est inscrit au journal du serveur, la Gazette (BP-04).
     ...apexShown(state),

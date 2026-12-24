@@ -116,7 +116,7 @@ export {
 export { birthSchedule, type BirthBatch } from "./birth-queue";
 export { trainingRefusal } from "./births";
 export type { Party } from "./hunt";
-export { drawQuests, questIsAmount, questsRenewAt } from "./quests";
+export { drawQuests, questIsAmount, questReady, questsRenewAt } from "./quests";
 export { tutorialLoot } from "./tutorials";
 export { attackWarning, isNewcomer, nightEnd, protectedUntil } from "./protection";
 export { incomingRaid } from "./incoming-raid";
@@ -174,6 +174,7 @@ export {
   moveBlocked,
   moveOffer,
   nearestFree,
+  settleNewborn,
   waitsForMove,
 } from "./moves";
 export type { MigrateRefusal, MoveContext, MoveOffer, MoveRefusal } from "./moves";

@@ -61,6 +61,7 @@ export function timeSpot(
   const shut = [...buttonBoxes(scene, frame), lineBox(scene.line, frame)];
   const clear = [...shut, { ...project(camera, frame, home), width: HOME_PX, height: HOME_PX }];
   const taken = [...clear, ...solidBoxes(scene.solid, camera, frame)];
+  if (long === 0) return home;
   for (const others of [taken, clear, shut]) {
     let best: Spot | null = null;
     let least = Infinity;

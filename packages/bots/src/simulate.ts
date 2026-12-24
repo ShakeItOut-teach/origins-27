@@ -18,6 +18,7 @@ import {
   nearRivals,
   winChance,
   plannedLevel,
+  questReady,
   sortiesOf,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
@@ -208,7 +209,7 @@ export function simulate(
     if (second % profile.decisionEverySeconds === 0) {
       // Le robot ouvre ses coffres dès qu'une quête est finie.
       (state.quests?.items ?? []).forEach((quest, index) => {
-        if (!quest.claimed && quest.progress >= quest.target) {
+        if (questReady(quest)) {
           if (send({ type: "claimQuest", index }, now)) acted = true;
         }
       });

@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
-import { FIRST_STEP, capsuleStep } from "./capsuleSteps";
+import { FIRST_STEP, capsuleStep, hasSummary } from "./capsuleSteps";
 import type { CapsuleAction, CapsuleSteps } from "./capsuleSteps";
 import { noteGesture } from "./gestures";
 import { PARTIES, partyLevel } from "./hatchParty";
@@ -30,16 +30,32 @@ export function waitMs(steps: CapsuleSteps, reveal: Reveal, still: boolean): num
   return (still ? 0 : showMs(reveal)) + tokenMs("--dur-read");
 }
 
+function useReadPause(shown: boolean, onEnd: () => void): () => void {
+  const [read, setRead] = useState(false);
+  useEffect(() => {
+    if (!shown) return undefined;
+    const timer = window.setTimeout(setRead, tokenMs("--dur-read"), true);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [shown]);
+  return () => {
+    if (read) onEnd();
+  };
+}
+
 export interface CapsuleRun {
   readonly steps: CapsuleSteps;
   readonly calm: boolean;
   readonly next: () => void;
   readonly chain: () => void;
   readonly touch: () => void;
+  readonly end: () => void;
 }
 
-export function useCapsuleRun(reveals: readonly Reveal[]): CapsuleRun {
+export function useCapsuleRun(reveals: readonly Reveal[], onEnd: () => void): CapsuleRun {
   const total = reveals.length;
+  const summary = hasSummary(total);
   const [steps, act] = useReducer(
     (current: CapsuleSteps, action: CapsuleAction) => capsuleStep(current, action, total),
     FIRST_STEP,
@@ -81,6 +97,12 @@ export function useCapsuleRun(reveals: readonly Reveal[]): CapsuleRun {
     };
   }, [open, reveal, steps.index, still]);
 
+  const summed = steps.done && summary;
+  useEffect(() => {
+    if (summed) noteGesture("heroSummary");
+  }, [summed]);
+
+  const end = useReadPause(reveal === undefined || steps.done || (calm && !summary), onEnd);
   const cutShort = (): void => {
     ring();
     if (open && !calm && reveal !== undefined && partyOf(reveal) !== null)
@@ -88,6 +110,10 @@ export function useCapsuleRun(reveals: readonly Reveal[]): CapsuleRun {
   };
   const next = (): void => {
     cutShort();
+    if (!summary) {
+      onEnd();
+      return;
+    }
     if (steps.index + 1 < total) noteGesture("heroCapsule");
     act("next");
   };
@@ -100,11 +126,12 @@ export function useCapsuleRun(reveals: readonly Reveal[]): CapsuleRun {
     if (!open) {
       if (steps.moment === "closed") noteGesture("heroCapsule");
       act("touch");
-    } else if (calm) next();
+    } else if (calm && summary) next();
+    else if (calm) end();
     else {
       cutShort();
       setCalmAt(steps.index);
     }
   };
-  return { steps, calm, next, chain, touch };
+  return { steps, calm, next, chain, touch, end };
 }

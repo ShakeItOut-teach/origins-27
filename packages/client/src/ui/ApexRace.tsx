@@ -1,9 +1,8 @@
 import { apexOffer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { RESOURCE_IDS } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { useId } from "react";
-import { apexPath } from "../game/apexRace";
+import { apexPath, apexReady } from "../game/apexRace";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { costLineIcons } from "../game/priceIcons";
@@ -13,6 +12,7 @@ import { MissingBuildings } from "./MissingBuildings";
 import { MissingHint } from "./MissingHint";
 import { ScreenLegend } from "./ScreenLegend";
 import { StorageHint } from "./StorageHint";
+import { WaitBadge } from "./WaitBadge";
 import "./ApexRace.css";
 
 interface Props {
@@ -77,7 +77,7 @@ export function ApexDeparture(
   const { state, lang, onOpenStore } = props;
   const offer = apexOffer(state);
   const missing = apexPath(state).missing;
-  const short = RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id]);
+  const ready = apexReady(state);
   return (
     <div className="apex-departure" data-testid="apex-departure">
       <ApexGauge state={state} lang={lang} />
@@ -104,13 +104,18 @@ export function ApexDeparture(
       <button
         type="button"
         className="button"
-        disabled={offer.blocked !== null || short}
+        disabled={!ready}
         data-testid="apex-go"
         onClick={() => {
           props.onOrder({ type: "leaveWater" });
         }}
       >
         {translate(lang, "action.leaveWater")}
+        <WaitBadge
+          waiting={{ count: ready ? 1 : 0, tone: "reward" }}
+          on="button"
+          testId="apex-go-dot"
+        />
       </button>
       <ScreenLegend
         lang={lang}

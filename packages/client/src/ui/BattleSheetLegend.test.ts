@@ -86,6 +86,14 @@ describe("la légende du rapport ouvert", () => {
     expect([times(offered, "again"), times(offered, "energy")]).toEqual([1, 1]);
   });
 
+  it("la légende nomme l'allié une seule fois, et seulement s'il est montré (G-60, ADR 0177)", () => {
+    const shown = [render(report()), render(report(), true, undefined, true)];
+    for (const html of shown) expect(times(html, "ally")).toBe(0);
+    const ally = render(report({ kind: "escort" }));
+    expect(times(ally, "ally")).toBe(1);
+    for (const html of [...shown, ally]) expect(html).not.toMatch(/relation-legend|data-relation/);
+  });
+
   it("les règles se lisent sous les icônes", () => {
     expect(render(report({ kind: "hunt" }))).toMatch(/<p>Une chasse réussit/);
   });

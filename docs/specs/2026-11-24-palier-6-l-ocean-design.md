@@ -65,8 +65,8 @@ Rise of Kingdoms et The Ants tiennent leurs joueurs des mois avec les mêmes res
   d'abord remonter. Le trajet dure selon la distance.
 - **Remonter** coûte 300 sucres, 150 briques et 40 protéines la première fois, puis plus.
   Il faut que toutes ses cellules soient rentrées.
-- La liste « Les rivaux » montre les six organismes les plus proches ; ce sont eux qui
-  attaquent.
+- La liste « Les rivaux » montre les six organismes les plus proches. Ceux qui attaquent sont les
+  six organismes simulés les plus proches : un vrai joueur attaque quand il le décide (ADR 0189).
 
 ## Limites connues
 

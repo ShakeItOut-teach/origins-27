@@ -6,6 +6,7 @@ import {
   helpRequests,
   leviathanThreat,
   playerAnoxia,
+  questReady,
   nextOpening,
   describeCreature,
   netRate,
@@ -151,7 +152,7 @@ export function App({
   const [hunts, setHunts] = useState<readonly HuntNote[]>([]);
   const state = useSyncExternalStore(store.subscribe, store.getState);
   /** Le coffre que le joueur est en train d'ouvrir, et sa scène. */
-  const { opening, present, overlay: chestOverlay } = useChestOpening(store, state, lang);
+  const chest = useChestOpening(store, state, lang);
   /** La page « Aide » derrière la bouée (l'aide) : questions fréquentes et tutos (ADR 0068). */
   const [helpOpen, setHelpOpen] = useState(false);
   const t = (key: TextKey): string => translate(lang, key);
@@ -219,9 +220,7 @@ export function App({
   if (show("bricksCounter")) counters.push("bricks");
   if (show("hunt")) counters.push("proteins");
   const quests = show("dailyQuests") ? state.quests : null;
-  const chestsReady = (quests?.items ?? []).filter(
-    (quest) => !quest.claimed && quest.progress >= quest.target,
-  ).length;
+  const chestsReady = (quests?.items ?? []).filter(questReady).length;
   const mutationReady = show("mutationChoice") && geneRowReady(state);
 
   const tabsContext = { tier: state.tier, inAlliance: state.alliance !== null };
@@ -256,7 +255,7 @@ export function App({
     advancedOpen ||
     lexiconOpen ||
     helpOpen ||
-    opening !== null ||
+    chest.opening !== null ||
     landed !== null ||
     enlisted !== null ||
     doneNote !== null;
@@ -292,7 +291,7 @@ export function App({
   const hit = state.now - hitAt < ALARM_FLASH_MS;
   const alarm = screenAlarm(warning !== null, strikeSoon, hit) === "thin";
   // Les rapports affichés sont lus : l'appareil s'en souvient.
-  const { fresh: newReports, before: seenReports } = useNewReports(state.reports, {
+  const { fresh: newReports, isNew: isNewReport } = useNewReports(state.reports, {
     reading: readsReports(here),
     now: state.now,
     shown: news.cardShown,
@@ -319,13 +318,12 @@ export function App({
       lang={lang}
       open={open}
       anchor={cellTab}
+      store={store}
       onFresh={setStockFresh}
       onOpenChest={() => {
-        present({ kind: "reward" });
+        chest.present({ kind: "reward" });
       }}
-      onOrder={(order) => {
-        store.send(order);
-      }}
+      onOrder={store.send}
     />
   );
 
@@ -410,7 +408,7 @@ export function App({
           resources={state.resources}
           now={state.now}
           rateOf={(id) => netRate(state, id)}
-          chestOpen={opening !== null}
+          chestOpen={chest.covers}
         />
         <TutorialLayer t={t} lang={lang} view={tutorial} />
         <Counters
@@ -472,7 +470,7 @@ export function App({
           state={state}
           lang={lang}
           place={here}
-          seen={seenReports}
+          isNew={isNewReport}
           waiting={rubricWaiting}
           onRubric={(rubric) => {
             go(here.tab, rubric);
@@ -497,11 +495,12 @@ export function App({
           incoming={<IncomingAttacks state={state} lang={lang} feeds={feeds} />}
           onOrder={(order) => {
             // Un coffre ne s'ouvre pas d'un simple bouton : le joueur le touche lui-même.
-            if (order.type === "claimGift") present({ kind: "gift" });
+            if (order.type === "claimGift") chest.present({ kind: "gift" });
             else return store.send(order).ok;
             return true;
           }}
-          send={(order) => store.send(order)}
+          send={store.send}
+          onScene={chest.onScene}
           onOpenStore={openStore}
           onOpenOrganelle={openOrganelle}
           stock={stock(true)}
@@ -592,7 +591,7 @@ export function App({
             }}
           />
 
-          {chestOverlay}
+          {chest.overlay}
 
           {battle !== null && (
             <BattleWindow

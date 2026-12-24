@@ -35,7 +35,7 @@ export const enComfort = {
   "gesture.chestAll": "Chests opened at once",
   "gesture.questKept": "Forgotten quests turned into chests",
   "action.openAllChests": "Open the {n} chests",
-  "chest.allOpened": "{n} chests opened",
+  "chest.allOpened": "{n} chests opened: {list}",
   "gesture.undo": "Launch undone within the minute",
   "action.undo": "Undo · everything back · {s} s",
   "gesture.museumFilter": "Museum filtered (season or stage)",

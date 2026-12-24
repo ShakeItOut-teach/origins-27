@@ -51,6 +51,13 @@ describe("l'en-tête sur une seule ligne à 375 px", () => {
     expect(rule).not.toContain("4 * 44px");
   });
 
+  it("à 320 px, trois repères et un compte : la zone cède sa place au jour, encore dite (ADR 0177)", () => {
+    const css = disk.readFileSync(new URL("./SeasonDay.css", import.meta.url), "utf8");
+    const narrow = css.slice(css.indexOf("@media (max-width: 340px)"));
+    expect(narrow).toMatch(/has-count\)\s*\.season-zone \{[^}]*position: absolute;/);
+    expect(narrow).not.toContain("display: none");
+  });
+
   it("les pastilles gardent le pas le plus serré de l'échelle, dedans comme dehors", () => {
     const css = disk.readFileSync(new URL("./Counters.css", import.meta.url), "utf8");
     const rule = /\n\.counter \{([^}]*)\}/.exec(css)?.[1] ?? "";

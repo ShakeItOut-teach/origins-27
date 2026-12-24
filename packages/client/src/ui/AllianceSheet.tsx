@@ -14,6 +14,7 @@ import { PoliticsPanel } from "./PoliticsPanel";
 import { RelationMark } from "./RelationMark";
 import { ScreenLegend } from "./ScreenLegend";
 import { SheetFrame } from "./SheetFrame";
+import { WaitBadge } from "./WaitBadge";
 
 export type AlliancePart = Part;
 
@@ -103,6 +104,11 @@ function PartHelp({ state, lang, onOrder }: PartProps) {
           }}
         >
           {today.gift ? t("state.giftClaimed") : t("action.claimGift")}
+          <WaitBadge
+            waiting={{ count: today.gift ? 0 : 1, tone: "reward" }}
+            on="button"
+            testId="alliance-gift-dot"
+          />
         </button>
         <button
           type="button"

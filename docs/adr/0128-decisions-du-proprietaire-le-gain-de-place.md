@@ -54,7 +54,8 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
      calendrier) : 4 px, pour que le jour reste lisible à 375 px ; sur un écran plus étroit que
      375 px, ils prennent alors la petite taille permise, 44 px (G-48), l'icône à 32 px (G-05).
    - Avant la bouée (les premiers paliers), ils prennent le coin droit.
-   - Leur marque (le nombre, l'étape) se pose au coin de la case, comme celle de la bouée.
+   - Leur marque (le nombre) se pose au coin de la case, comme celle de la bouée. L'étape du tuto se
+     lit depuis à côté de son drapeau, et ce drapeau passe avant les autres (ADR 0177).
 2. **Ce qu'ouvre un repère se pose sous la barre**, à droite, sans voile. Sur une page d'onglet,
    la page descend de sa hauteur au lieu d'être cachée dessous : sa hauteur est mesurée dans
    `--rail-pop-room` (`ui/InfoRail.tsx`, `game/useRoom.ts`), et la rangée des rubriques épinglée

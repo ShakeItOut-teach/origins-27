@@ -1,9 +1,10 @@
-import type { OrderResult, PlayerState } from "@o27/core";
+import type { PlayerState, Report } from "@o27/core";
 import type { Order, OrganelleId, TextKey } from "@o27/data";
 import type { ReactNode } from "react";
 import type { Community } from "../game/community";
 import { PageArrival, PageFrame } from "../game/pageFrame";
 import type { HeroView } from "../game/heroView";
+import type { SendOrder } from "../game/store";
 import type { ResearchPart } from "../game/research";
 import { ALLIANCE_PARTS, pageRow } from "../game/tabs";
 import type { Place, Rubric, Waiting } from "../game/tabs";
@@ -39,8 +40,7 @@ interface Props {
   readonly lang: Lang;
   /** L'onglet et la rubrique ouverts ; la lame n'a pas de page ici, elle est dessinée dans App. */
   readonly place: Place;
-  /** Le dernier rapport vu avant cette visite des Récits : les plus récents sont nouveaux. */
-  readonly seen: number;
+  readonly isNew: (report: Report) => boolean;
   readonly waiting: Partial<Record<Rubric, Waiting>>;
   readonly onRubric: (rubric: Rubric) => void;
   readonly community: Community | null;
@@ -52,7 +52,8 @@ interface Props {
   readonly incoming: ReactNode;
   /** Envoie un ordre ; renvoie vrai s'il a été accepté. */
   readonly onOrder: (order: Order) => boolean;
-  readonly send: (order: Order) => OrderResult;
+  readonly send: SendOrder;
+  readonly onScene: (open: boolean) => void;
   readonly onOpenStore: () => void;
   readonly onOpenOrganelle: (id: OrganelleId) => void;
   /** La rubrique « Stock », montée ailleurs : elle garde la mémoire de ce qui est nouveau. */
@@ -134,8 +135,8 @@ const PAGES: Readonly<Record<Rubric, (props: Props, rubric: Rubric) => ReactNode
   contest: ({ state, lang }) => <ContestSheet state={state} lang={lang} onClose={stay} />,
   rivals: ({ state, lang, onOrder }) => <RivalsView state={state} lang={lang} onOrder={onOrder} />,
   defense: (props) => <Defense {...props} />,
-  reports: ({ state, lang, onOrder, onOpenOrganelle, seen }) => (
-    <JournalSheet {...{ state, lang, onOrder, onOpenOrganelle, seen }} onClose={stay} />
+  reports: ({ state, lang, onOrder, onOpenOrganelle, isNew }) => (
+    <JournalSheet {...{ state, lang, onOrder, onOpenOrganelle, isNew }} onClose={stay} />
   ),
   power: ({ state, lang }) => <RankingSheet state={state} lang={lang} onClose={stay} />,
   gazette: ({ state, lang }) => <GazetteSheet state={state} lang={lang} onClose={stay} />,
@@ -167,6 +168,7 @@ function Heroes(props: Props & { readonly view: HeroView }) {
       lang={props.lang}
       view={props.view}
       send={props.send}
+      onScene={props.onScene}
       onView={props.onRubric}
     />
   );

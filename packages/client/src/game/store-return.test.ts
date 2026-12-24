@@ -149,7 +149,7 @@ function fakeServer(options: { old?: boolean; initial?: PlayerState } = {}) {
       });
     },
     sendOrder() {
-      return Promise.resolve({ state });
+      return Promise.resolve({ state, refused: false });
     },
   };
   return {

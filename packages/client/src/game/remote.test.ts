@@ -3,6 +3,7 @@ import {
   advance,
   applyOrder,
   createPlayer,
+  drawQuests,
   seasonEndsAt,
   serializeState,
   summarizeAbsence,
@@ -29,12 +30,17 @@ const HOUR = 3_600_000;
 
 /** Un faux serveur : le vrai moteur, sa propre horloge, et la liste de ce qu'il a reçu. */
 function fakeServer(
-  options: { clockAhead?: number; sugarBonus?: number; sanction?: SanctionNoticeRead } = {},
+  options: {
+    clockAhead?: number;
+    sugarBonus?: number;
+    sanction?: SanctionNoticeRead;
+    state?: PlayerState;
+  } = {},
 ) {
   const ahead = options.clockAhead ?? 0;
-  let state: PlayerState = createPlayer(99, START, START + ahead);
+  let state: PlayerState = options.state ?? createPlayer(99, START, START + ahead);
   const received: { id: string; order: Order }[] = [];
-  const seen = new Set<string>();
+  const seen = new Map<string, boolean>();
   let failures = 0;
   const serverNow = (): number => Date.now() + ahead;
   const remote: Remote = {
@@ -52,9 +58,9 @@ function fakeServer(
       }
       received.push({ id, order });
       if (!seen.has(id)) {
-        seen.add(id);
         const now = Math.max(serverNow(), state.now);
         const result = applyOrder(advance(state, now).state, order, now);
+        seen.set(id, result.ok);
         if (result.ok) state = result.state;
         if (options.sugarBonus !== undefined) {
           state = {
@@ -63,7 +69,7 @@ function fakeServer(
           };
         }
       }
-      return Promise.resolve({ state });
+      return Promise.resolve({ state, refused: seen.get(id) === false });
     },
   };
   return {
@@ -94,6 +100,46 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
+});
+
+describe("un ordre lié au précédent (ADR 0177)", () => {
+  const claim: Order = { type: "claimQuest", index: 0 };
+  const open: Order = { type: "openHeroChest", count: 1 };
+  const game = (claimed: boolean, chests: number): PlayerState => {
+    const born = createPlayer(99, START, START);
+    const drawn = drawQuests({ ...born, tier: 8 }, 0);
+    const items = drawn.items.map((quest, index) =>
+      index === 0 ? { ...quest, progress: quest.target, claimed } : quest,
+    );
+    const heroes = { ...born.heroes, chests, arrival: 0 };
+    return { ...born, tier: 8, quests: { ...drawn, items }, heroes };
+  };
+  const play = async (server: ReturnType<typeof fakeServer>, device: PlayerState) => {
+    const store = setup(server, { [SAVE_KEY]: serializeState(device) });
+    expect(store.send(claim).ok).toBe(true);
+    expect(store.send(open, true).ok).toBe(true);
+    await vi.advanceTimersByTimeAsync(10_000);
+    return store;
+  };
+
+  it("une quête refusée par le serveur n'ouvre aucun coffre en attente", async () => {
+    const server = fakeServer({ state: game(true, 3) });
+    const store = await play(server, game(false, 3));
+    expect(server.received.map((entry) => entry.order.type)).toEqual(["claimQuest"]);
+    expect(server.getState().heroes.chests).toBe(3);
+    expect(store.getState().heroes.chests).toBe(3);
+  });
+
+  it("la quête acceptée : le coffre s'ouvre, même après un envoi raté", async () => {
+    const server = fakeServer({ state: game(false, 3) });
+    server.failNext(1);
+    await play(server, game(false, 3));
+    expect(server.received.map((entry) => entry.order.type)).toEqual([
+      "claimQuest",
+      "openHeroChest",
+    ]);
+    expect(server.getState().heroes.chests).toBe(3);
+  });
 });
 
 describe("jeu branché sur le serveur", () => {
@@ -297,8 +343,28 @@ describe("dialogue avec le serveur", () => {
       now: () => START,
     });
     const order: Order = { type: "research", evolution: "pursuit" };
-    expect((await api.sendOrder("o-1", order)).state).toEqual(state);
+    expect(await api.sendOrder("o-1", order)).toEqual({ state, refused: true });
     expect(calls).toEqual(["/functions/v1/jeu/ordre"]);
+  });
+
+  it("un ordre accepté n'est pas dit refusé ; une demande rejetée pour de bon, si", async () => {
+    const storage = memory({ "o27.session.v1": JSON.stringify({ access: "A", refresh: "R" }) });
+    let status = 200;
+    const { fetchLike } = fakeFetch((url) =>
+      url.endsWith("/etat") || status === 200
+        ? [200, { status: "done", outcome: { ok: true, events: [] }, state, absence }]
+        : [status, {}],
+    );
+    const api = createApi({
+      url: "https://serveur.test",
+      key: "k",
+      fetch: fetchLike,
+      storage,
+      now: () => START,
+    });
+    const order: Order = { type: "claimQuest", index: 0 };
+    expect((await api.sendOrder("o-1", order)).refused).toBe(false);
+    for (status of [400, 403]) expect((await api.sendOrder("o-2", order)).refused).toBe(true);
   });
 
   it("renouvelle un jeton périmé sans créer un nouveau compte", async () => {

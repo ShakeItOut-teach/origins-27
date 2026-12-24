@@ -1,9 +1,19 @@
-import { createPlayer, DAY_MS, partyOf, playerCell, visibleEvents } from "@o27/core";
+import {
+  createPlayer,
+  DAY_MS,
+  higherRivals,
+  humanCard,
+  oceanRivals,
+  partyOf,
+  playerCell,
+  visibleEvents,
+  withCrowd,
+} from "@o27/core";
 import type { Hunt, PlayerState, Raid } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { dropScene, dropSpots } from "./dropScene";
 import { aimedCell, oceanGuests } from "./mapTrips";
-import { hunt, raid, RIVALS, sent, trip, troopPlayer } from "./sorties.fixture";
+import { duel, hunt, raid, RIVALS, sent, trip, troopPlayer } from "./sorties.fixture";
 
 const WORLD = { prey: true, world: true, predators: true };
 const DROP = { prey: true, world: false, predators: false };
@@ -62,6 +72,26 @@ describe("une sortie en route se voit toujours", () => {
     expect(guest?.march.name).toContain("Léviathan");
     expect(dropScene(state, WORLD, "fr").guests.map((march) => march.id)).toEqual([prey]);
     expect(dropSpots(state, WORLD, "fr", LOOK).has(prey)).toBe(true);
+  });
+
+  it("la cible d'une attaque qui remonte reste dessinée à sa vraie case", () => {
+    const player = troopPlayer();
+    const slot = Number(RIVALS[0]?.slice(2));
+    const target = createPlayer(9, player.seasonStart, player.now, {
+      worldSeed: player.worldSeed,
+      slot,
+    });
+    const seen = (zone: number) => ({ cards: [humanCard({ ...target, zone })] });
+    const away = withCrowd(duel(), seen(player.zone));
+    const id = `o:${String(slot)}`;
+    expect(aimedCell(away, id)).toEqual(playerCell({ ...target, zone: player.zone }));
+    const zone = player.zone + 1;
+    const state = withCrowd(away, seen(zone));
+    expect(oceanRivals(state).some((rival) => rival.id === id)).toBe(false);
+    expect(higherRivals(state).some((rival) => rival.id === id)).toBe(true);
+    const cell = playerCell({ ...target, zone });
+    expect(aimedCell(state, id)).toEqual(cell);
+    expect(oceanGuests(state, WORLD, "fr", new Set(), CELL)).toMatchObject([{ id, ...cell }]);
   });
 
   it("une attaque lancée avant l'ouverture de l'océan : le rival rejoint la goutte", () => {

@@ -6,9 +6,9 @@ import {
   DAY_MS,
   humanCard,
   incomingRaid,
-  nearRivals,
   notifyKindOpen,
   notifyMoments,
+  oceanRivals,
   warningMinutes,
   withCrowd,
 } from "./index";
@@ -150,14 +150,14 @@ describe("les instants où prévenir le joueur (QV-20)", () => {
     // Avec des rivaux autour, l'attaque est annoncée.
     expect(notifyMoments(ocean).some((moment) => moment.kind === "attack")).toBe(true);
     // Chaque voisin est un vrai joueur : aucun rival simulé ne peut venir.
-    const cards = nearRivals(ocean).map((rival) => ({
+    const cards = oceanRivals(ocean).map((rival) => ({
       ...humanCard(
         createPlayer(9, SEASON, now, { worldSeed: 27, slot: Number(rival.id.slice(2)) }),
       ),
       banner: null,
     }));
     const alone = withCrowd(ocean, { cards });
-    expect(nearRivals(alone).every((rival) => rival.human)).toBe(true);
+    expect(oceanRivals(alone).every((rival) => rival.human)).toBe(true);
     const attacks = notifyMoments(alone).filter((moment) => moment.kind === "attack");
     // L'attaque prévue dans une heure ne vient pas : elle n'est pas annoncée.
     expect(advance(alone, now + HOUR - WARNING).state.incoming).toBeNull();

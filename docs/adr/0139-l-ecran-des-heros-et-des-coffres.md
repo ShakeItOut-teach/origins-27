@@ -329,7 +329,7 @@ L'onglet Héros a trois vues, qui sont ses rubriques : **Équipe**, **Coffres**,
   dévoré, puis l'aperçu avant et après, les bonus barrés puis nouveaux, « Rien ne le rend », et
   confirmer. Un héros pas trouvé dit ses chances et ses essences, et mène aux coffres.
 - **L'ouverture** : un seul ordre ouvre les coffres choisis (le contenu est fixé par le moteur
-  dès cet ordre) ; l'écran montre ensuite les capsules **une à une**, puis un bilan. Ce qui sort de
+  dès cet ordre) ; l'écran montre ensuite les capsules **une à une**, puis un bilan en liste s'il y en a plusieurs (ADR 0185). Ce qui sort de
   chaque capsule, la carte, les essences et la fête, l'enchaînement et « Réduire les animations »
   sont dans l'ADR 0166.
 
@@ -377,7 +377,8 @@ les héros obtenus, les places et l'ambre). L'écran ajoute : les trois vues (`r
   l'ADR 0135 le permet), l'écran les dévoile un par un. Un seul aller-retour avec le serveur, et
   le joueur ouvre quand même chaque capsule.
 - **Prendre le coffre d'une tâche** se fait d'un bouton dans Coffres : il donne le coffre de héros
-  (à ouvrir en capsule) et les ressources de la tâche, écrites juste dessous. L'ancienne scène du
+  (à ouvrir en capsule) et les ressources de la tâche, écrites juste dessous. Depuis l'ADR 0177, ce
+  même toucher ouvre la capsule, sauf s'il reste des coffres d'arrivée. L'ancienne scène du
   coffre de spore pour une quête disparaît avec l'ancienne fiche des quêtes (`QuestSheet`), ses
   styles et son chemin dans `App.tsx`. Les coffres de récompense et le cadeau d'alliance gardent
   leur scène.

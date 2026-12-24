@@ -204,6 +204,13 @@ describe("les marches sur la carte", () => {
     expect(said).toContain(1);
   });
 
+  it("une cible sur la case du joueur : le temps se pose sur sa cellule", () => {
+    const home = { x: 3, y: -2 };
+    for (const reach of [0, 0.5, 1]) {
+      expect(timeSpot({ home, to: home, reach, text: "3 min 53" }, ROOM)).toEqual(home);
+    }
+  });
+
   it("le temps reste à l'écran, hors des boutons, où que soit le groupe", () => {
     for (let turn = 0; turn < 24; turn += 1) {
       const angle = (turn * Math.PI) / 12;

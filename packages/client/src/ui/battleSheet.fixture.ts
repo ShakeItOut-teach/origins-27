@@ -65,7 +65,7 @@ export function old(extra: Partial<Report> = {}): Report {
   return rest;
 }
 
-function human(): HumanCard {
+export function human(): HumanCard {
   return {
     slot: 12,
     name: "Ragophe",

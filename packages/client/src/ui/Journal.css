@@ -90,6 +90,11 @@
   flex: none;
 }
 
+.story-group > .button .wait-badge {
+  vertical-align: -2px;
+  margin-left: var(--space-2);
+}
+
 .story-row-note {
   display: flex;
   margin: 0 0 var(--space-2);
