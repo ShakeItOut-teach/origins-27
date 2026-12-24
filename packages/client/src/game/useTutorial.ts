@@ -29,6 +29,7 @@ import {
 import { noteGesture } from "./gestures";
 import { panelOpen } from "./screenBusy";
 import { claimReward, rewardDue, shownReward } from "./tutorialReward";
+import { quietMove } from "./tutorialQuiet";
 import { canSkipAll, seasonMove, skipAll } from "./tutorialSeason";
 import type { TutorialReward } from "./tutorialReward";
 import type { Band, Move, Ring, Scene, TutorialSession } from "./tutorialRun";
@@ -63,7 +64,6 @@ export interface TutorialView {
   readonly start: (id: TutorialId) => void;
   /** L'aide s'ouvre : compté. */
   readonly helpOpened: () => void;
-  /** La récompense du tuto que raconte « À savoir », s'il en a reçu une. */
   readonly reward: TutorialReward | null;
 }
 
@@ -207,7 +207,7 @@ export function useTutorial(input: TutorialInput): TutorialView {
 
   const apply = useCallback((move: Move) => {
     if (move.session === current.current) return;
-    const due = rewardDue(current.current, move.session);
+    const due = move.claim ?? rewardDue(current.current, move.session);
     current.current = move.session;
     setSession(move.session);
     for (const gesture of move.gestures) noteGesture(gesture);
@@ -217,8 +217,6 @@ export function useTutorial(input: TutorialInput): TutorialView {
     if (due !== null) setReward(got);
   }, []);
 
-  // À chaque rendu : la saison (et une récompense gardée à montrer), puis un tuto commence, ou
-  // celui en cours se termine.
   useEffect(() => {
     apply(
       seasonMove(current.current, {
@@ -226,7 +224,10 @@ export function useTutorial(input: TutorialInput): TutorialView {
         state: latest.current.state,
       }),
     );
-    apply(advance(current.current, sceneOf(latest.current)));
+    const scene = sceneOf(latest.current);
+    const free = scene.free && latest.current.store.isReady();
+    apply(quietMove(current.current, { free, state: latest.current.state }));
+    apply(advance(current.current, scene));
   });
 
   // Changer d'onglet ou de rubrique est un geste.

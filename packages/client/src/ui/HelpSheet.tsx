@@ -11,6 +11,8 @@ import { legendOf, line } from "../game/facts";
 import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
+import { FoldButton } from "./FoldButton";
+import { HelpTutorialRow } from "./HelpTutorialRow";
 import { LazyLegend } from "./LazyLegend";
 import { SheetFrame } from "./SheetFrame";
 import "./HelpSheet.css";
@@ -28,22 +30,15 @@ function FaqRow(props: {
   const answer = `help-faq-${faq.id}`;
   return (
     <li className="help-faq-row">
-      <button
-        type="button"
-        className="help-question"
-        aria-expanded={open}
-        aria-controls={open ? answer : undefined}
-        data-testid={`faq-${faq.id}`}
-        onClick={() => {
+      <FoldButton
+        {...{ t, open, answer }}
+        name={t(`faq.${faq.id}.q` satisfies `faq.${FaqId}.q`)}
+        testId={`faq-${faq.id}`}
+        onToggle={() => {
           if (!open) noteGesture(faqGesture(faq));
           setOpen(!open);
         }}
-      >
-        <span>{t(`faq.${faq.id}.q` satisfies `faq.${FaqId}.q`)}</span>
-        <span className="help-chevron" aria-hidden="true">
-          {t(open ? "help.signOpen" : "help.signClosed")}
-        </span>
-      </button>
+      />
       {open && (
         <div id={answer} className="help-answer" data-testid={`faq-answer-${faq.id}`}>
           <p>{tutorialText(t(`faq.${faq.id}.a`), t)}</p>
@@ -91,26 +86,7 @@ function ChapterRow(props: {
       </div>
       <ul className="help-tutos">
         {entry.tutorials.map((tutorial) => (
-          <li key={tutorial.id} className="help-tuto" data-done={tutorial.done}>
-            <span
-              className="help-mark"
-              role="img"
-              aria-label={t(tutorial.done ? "help.done" : "help.notDone")}
-            >
-              {tutorial.done ? t("help.signDone") : ""}
-            </span>
-            <span className="help-tuto-name">{t(`tuto.${tutorial.id}.title`)}</span>
-            <button
-              type="button"
-              className="help-go"
-              data-testid={`help-go-${tutorial.id}`}
-              onClick={() => {
-                props.onStart(tutorial.id);
-              }}
-            >
-              {t(tutorial.done ? "help.replay" : "help.start")}
-            </button>
-          </li>
+          <HelpTutorialRow key={tutorial.id} {...{ tutorial, t }} onStart={props.onStart} />
         ))}
       </ul>
     </li>

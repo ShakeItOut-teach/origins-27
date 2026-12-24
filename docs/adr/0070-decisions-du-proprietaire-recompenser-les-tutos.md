@@ -37,10 +37,11 @@ lui : ce sont nos choix pour tenir « faibles ».
    où son compteur s'ouvre (`TUTORIAL_REWARD_COUNTERS`). Finir « Récolter » ne fait pas
    apparaître de lipides.
 5. **On le voit sur « À savoir »** : une ligne « Récompense », avec l'icône et le nombre de
-   chaque ressource reçue. Pas de fenêtre de plus.
+   chaque ressource reçue. Pas de fenêtre de plus. Trois tutos finissent sans carte depuis
+   l'ADR 0176 : leur récompense s'envole vers les compteurs.
 6. **On le mesure** (règle C-17) : le geste `tutoReward` compte chaque récompense reçue.
 7. **Pas de rattrapage.** Les tutos finis avant cette mise en ligne ne sont pas récompensés
-   après coup : l'appareil ne demande la récompense qu'au moment où un tuto se termine.
+   après coup : l'appareil ne retient une récompense qu'au moment où un tuto se termine.
 
 ## Risque accepté
 

@@ -18,6 +18,7 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
   "help.signClosed": "+",
   "help.signDone": "✓",
   "stats.help.title": "Help: opened, tutorials replayed, questions read",
+  "gesture.tutoReread": "Tutorial explanation read again",
   "gesture.helpOpen": "Help opened",
   "gesture.helpInTuto": "Help opened during a tutorial",
   "gesture.helpOnBadge": "Help opened from its badge",

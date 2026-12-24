@@ -93,6 +93,13 @@ function TutorialGains({ t, reward }: { t: Translate; reward: TutorialReward }) 
   );
 }
 
+function rewardWords(t: Translate, { id, loot }: TutorialReward): string {
+  const gains = rewardGains({ id, loot }).map(({ resource, amount }) =>
+    fillText(t("tuto.gain"), { n: amount, name: t(`resource.${resource}`) }),
+  );
+  return [t(`tuto.${id}.title`), t("tuto.reward"), ...gains].join(", ");
+}
+
 /**
  * Les tutos à l'écran : « À savoir » quand c'est fait (l'objectif est dans les repères du haut).
  * Le cadre du geste à faire n'est pas dessiné ici : il est posé sur l'élément lui-même
@@ -125,6 +132,9 @@ export function TutorialLayer({ t, lang, view }: { t: Translate; lang: Lang; vie
             {view.reward !== null && <TutorialGains t={t} reward={view.reward} />}
           </aside>
         )}
+      </div>
+      <div className="voice-only" role="status" data-testid="tuto-reward-voice">
+        {know === null && view.reward !== null && rewardWords(t, view.reward)}
       </div>
     </>
   );

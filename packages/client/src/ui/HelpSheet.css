@@ -130,15 +130,20 @@
   color: var(--verdigris);
 }
 
-.help-tuto[data-done="false"] .help-mark {
+[data-done="false"] .help-mark {
   border-radius: var(--radius);
   background: var(--madder);
 }
 
-.help-tuto-name {
+.help-tuto-name,
+.help-tuto .help-question {
   flex: 1;
   min-width: 0;
   font-size: var(--font-size-3);
+}
+
+.help-know {
+  padding-left: calc(2.5em + 14px + var(--space-3));
 }
 
 .help-go {
@@ -154,6 +159,6 @@
   cursor: pointer;
 }
 
-.help-tuto[data-done="false"] .help-go {
+[data-done="false"] .help-go {
   font-weight: 600;
 }

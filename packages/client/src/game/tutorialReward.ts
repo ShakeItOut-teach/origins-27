@@ -1,12 +1,7 @@
-/**
- * La récompense d'un tuto (ADR 0070) : un petit cadeau quand un tuto est fini pour la première
- * fois. Le moteur fixe le montant et le refuse au-delà d'une fois par saison ou avant le chapitre
- * du tuto ; il ne sait pas si le tuto a vraiment été fait (risque accepté, ADR 0070). Ici, on dit
- * quand la demander et ce qu'il faut montrer sur « À savoir ».
- */
 import type { OrderResult } from "@o27/core";
 import { RESOURCE_IDS } from "@o27/data";
 import type { Order, ResourceId, TutorialId } from "@o27/data";
+import { isCardless } from "./tutorial";
 import type { TutorialSession } from "./tutorialRun";
 
 export interface TutorialReward {
@@ -45,12 +40,12 @@ export function rewardGains(
   }));
 }
 
-/** La récompense à montrer sur « À savoir » : celle du tuto qu'il raconte, pas rejoué. */
 export function shownReward(
   reward: TutorialReward | null,
   session: TutorialSession,
 ): TutorialReward | null {
   const know = session.know;
-  if (reward === null || know === null || know.replay === true) return null;
+  if (reward === null || know?.replay === true) return null;
+  if (know === null) return session.running === null && isCardless(reward.id) ? reward : null;
   return reward.id === know.id ? reward : null;
 }

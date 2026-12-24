@@ -16,6 +16,7 @@ export const frFaq = {
   "help.signClosed": "+",
   "help.signDone": "✓",
   "stats.help.title": "Aide : ouverte, tutos rejoués, questions lues",
+  "gesture.tutoReread": "Explication d’un tuto relue",
   "gesture.helpOpen": "Aide ouverte",
   "gesture.helpInTuto": "Aide ouverte pendant un tuto",
   "gesture.helpOnBadge": "Aide ouverte sur sa pastille",

@@ -1,16 +1,29 @@
 import { createElement, isValidElement } from "react";
-import type { ReactElement } from "react";
+import type * as React from "react";
+import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { TUTORIALS, chapterDay, tutorialChapter } from "@o27/data";
+import { CARDLESS_TUTORIALS, TUTORIALS, chapterDay, tutorialChapter } from "@o27/data";
 import type { TutorialId } from "@o27/data";
 import type { LegendEntry } from "../game/facts";
 import { translate } from "../game/text";
+import { mountLive } from "../game/liveHooks.fixture";
+import { tutorialText } from "../game/tutorial";
 import { openSession } from "../game/tutorialRun";
 import { elementTier } from "../game/unlock";
 import { HelpButton } from "./HelpButton";
+import { FoldButton } from "./FoldButton";
 import { HelpSheet } from "./HelpSheet";
+import { HelpTutorialRow } from "./HelpTutorialRow";
+import { propsOf } from "./heldHooks.fixture";
 import { LazyLegend } from "./LazyLegend";
+
+const noted = vi.hoisted(() => [] as string[]);
+vi.mock("../game/gestures", () => ({ noteGesture: (gesture: string) => noted.push(gesture) }));
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
+});
 
 /** La page « Aide » telle qu'elle s'affiche : les questions, et les tutos par chapitre. */
 const t = (key: Parameters<typeof translate>[1]) => translate("fr", key, false);
@@ -47,6 +60,28 @@ describe("la page « Aide »", () => {
     expect(html).toContain(`>${t("help.replay")}</button>`);
     expect(html).toContain('data-testid="help-go-Build"');
     expect(html).toContain(`>${t("help.start")}</button>`);
+  });
+
+  it("un tuto sans carte garde son explication, à un toucher ; à faire, il n'en dit rien (ADR 0176)", () => {
+    const html = page(6, ["Chest", "Harvest"]);
+    expect(html).toContain('data-testid="help-tuto-Chest"');
+    for (const id of ["Harvest", "Spy", "Report"]) {
+      expect(html).not.toContain(`data-testid="help-tuto-${id}"`);
+    }
+    for (const id of CARDLESS_TUTORIALS) {
+      const row = mountLive(HelpTutorialRow, { tutorial: { id, done: true }, t, onStart: noop });
+      const shown = (): string => renderToStaticMarkup(row.tree() as ReactNode);
+      expect(shown()).toContain('aria-expanded="false"');
+      noted.length = 0;
+      propsOf(row.tree(), FoldButton)?.onToggle();
+      const said = createElement("p", null, tutorialText(t(`tuto.${id}.know`), t));
+      expect(shown()).toContain(renderToStaticMarkup(said));
+      expect(shown()).toContain(`aria-expanded="true" aria-controls="help-know-${id}"`);
+      expect(noted).toEqual(["tutoReread"]);
+      propsOf(row.tree(), FoldButton)?.onToggle();
+      expect(shown()).not.toContain('data-testid="help-know-');
+      expect(noted).toHaveLength(1);
+    }
   });
 
   it("un chapitre à venir ne dit que son numéro et sa date, jamais son nom ni ses tutos", () => {

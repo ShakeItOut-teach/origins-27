@@ -335,12 +335,12 @@ describe("un coffre ouvert ailleurs finit « Ouvrir un coffre »", () => {
   const gift: GameEvent = { type: "allianceGift", at: 0, loot, energy: 0 };
   const chest = { ...openSession(none, 0), running: startTutorial("Chest", 0) };
 
-  it("un coffre de quête, un coffre gardé ou le cadeau d'alliance : fini, compté, « À savoir »", () => {
+  it("un coffre de quête, un coffre gardé ou le cadeau d'alliance : fini, compté, sans carte", () => {
     for (const event of [quest, kept(false), gift]) {
       const move = happened(chest, [event], 5000);
       expect(move.session.running).toBeNull();
       expect(move.session.memory.done.has("Chest")).toBe(true);
-      expect(move.session.know).toEqual({ id: "Chest", shownAt: 5000 });
+      expect(move.session.know).toBeNull();
       expect(move.gestures).toContain("tutoOkChest");
       expect(move.save).toBe(true);
     }

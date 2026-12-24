@@ -155,9 +155,12 @@ describe("les zones vocales de l'ADR 0164 naissent vides", () => {
   });
 
   it("la carte « À savoir » : la zone est là avant elle, son texte y arrive", () => {
-    const layer = (know: TutorialView["session"]["know"]): string => {
+    const layer = (
+      know: TutorialView["session"]["know"],
+      reward: TutorialView["reward"] = null,
+    ): string => {
       const session = { ...openSession({ done: new Set(), skipped: new Set() }, 0), know };
-      const view = { session, band: null, ring: null, skipAll: null, reward: null };
+      const view = { session, band: null, ring: null, skipAll: null, reward };
       const doing = { skip: nothing, gotIt: nothing, start: nothing, helpOpened: nothing };
       const t = (key: TextKey): string => translate("fr", key);
       return draw(createElement(TutorialLayer, { t, lang: "fr", view: { ...view, ...doing } }));
@@ -167,8 +170,14 @@ describe("les zones vocales de l'ADR 0164 naissent vides", () => {
     expect(before).not.toContain("data-tuto-know");
     const after = layer({ id: "Build", shownAt: 0 });
     expect(after.match(/aria-live/g)).toHaveLength(1);
+    expect(regions(after)).toEqual(["</"]);
     expect(after).toMatch(/<div class="tuto-live" aria-live="polite"><aside[^>]*data-tuto-know=""/);
-    expect(after).toMatch(/<\/aside><\/div>$/);
+    expect(after).toContain("</aside></div>");
+    const quiet = layer(null, { id: "Spy", loot: { sugar: 40, bricks: 20, proteins: 0 } });
+    expect(quiet).not.toContain("data-tuto-know");
+    expect(quiet).toMatch(
+      /role="status"[^>]*>Espionner, Récompense, \+40 ATP, \+20 Lipides<\/div>$/,
+    );
     const css = sheet("./TutorialLayer.css");
     expect(declared(css, ".tuto-live", "position")).toBe("absolute");
   });
