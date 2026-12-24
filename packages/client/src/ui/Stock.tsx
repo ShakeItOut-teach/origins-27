@@ -25,11 +25,8 @@ import "./Stock.css";
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
-  /** La rubrique « Stock » de l'onglet Héros est ouverte (ADR 0134) : on la regarde. */
   readonly open: boolean;
-  /** Le bouton jusqu'où volent les objets qui arrivent : l'onglet Héros. */
   readonly anchor: RefObject<HTMLButtonElement | null>;
-  /** Combien d'objets nouveaux attendent : la pastille de l'onglet et de la rubrique. */
   readonly onFresh: (count: number) => void;
   /** Ouvre le premier coffre, comme avant : le joueur le touche lui-même. */
   readonly onOpenChest: () => void;
@@ -47,11 +44,6 @@ interface Flight {
   readonly dy: number;
 }
 
-/**
- * Quand un objet nouveau arrive, son signe vole du milieu de l'écran jusqu'à l'onglet Héros,
- * qui sursaute une fois (ADR 0062). Avec « réduire les animations », rien ne vole : seule la
- * pastille de l'onglet apparaît.
- */
 function useArrivals(count: number, button: RefObject<HTMLButtonElement | null>): Flight[] {
   const [flights, setFlights] = useState<Flight[]>([]);
   const before = useRef(count);
@@ -113,11 +105,6 @@ function useSeen(items: StockItems): readonly [StockSeen, (seen: StockSeen) => v
   return [settled, remember];
 }
 
-/**
- * Le stock (tâche R-141), devenu la rubrique « Stock » de l'onglet Héros (ADR 0062) : les
- * coffres et les accélérateurs. Ce qui est nouveau met une pastille sur l'onglet, et son signe
- * vole jusqu'à lui ; ouvrir la rubrique, c'est le regarder.
- */
 export function Stock({ state, lang, open, anchor, onFresh, onOpenChest, onOrder }: Props) {
   const items = stockItems(state);
   const [seen, remember] = useSeen(items);

@@ -8,6 +8,7 @@ import {
   arrivalVerb,
   buildingPage,
   followArrival,
+  organelleWaiting,
   touchBuilding,
 } from "./buildingHomes";
 import type { Arrival } from "./buildingHomes";
@@ -40,19 +41,29 @@ const page = (id: OrganelleId, context = allied, level = 3) => buildingPage(id, 
 
 describe("toucher un bâtiment mène à sa page (ADR 0125)", () => {
   it("chaque bâtiment bâti mène à sa première page ouverte", () => {
-    // Les pages ont changé d'onglet avec les cinq onglets (ADR 0134), pas de bâtiment.
-    expect(page("plasmid")).toEqual({ tab: "cell", rubric: "cell" });
-    expect(page("reticulum")).toEqual({ tab: "cell", rubric: "troops" });
-    expect(page("symbiosome")).toEqual({ tab: "heroes", rubric: "chests" });
-    expect(page("junctions")).toEqual({ tab: "more", rubric: "news" });
+    expect(page("plasmid")).toEqual({ tab: "evolve", rubric: "cell" });
+    expect(page("reticulum")).toEqual({ tab: "evolve", rubric: "troops" });
+    expect(page("symbiosome")).toEqual({ tab: "cell", rubric: "chests" });
+    expect(page("junctions")).toEqual({ tab: "alliance", rubric: "news" });
     expect(page("wall")).toEqual({ tab: "stories", rubric: "defense" });
-    expect(page("receptor")).toEqual({ tab: "map", rubric: "rivals" });
-    expect(page("vacuole")).toEqual({ tab: "heroes", rubric: "stock" });
+    expect(page("vacuole")).toEqual({ tab: "cell", rubric: "stock" });
   });
 
-  it("les Cils, l'appareil de Golgi et le Lysosome mènent à la carte, jamais à ses autres rubriques", () => {
-    for (const id of ["cilia", "golgi", "lysosome"] as const) {
-      expect(page(id), id).toEqual({ tab: "map", rubric: "chart" });
+  it("aucun bâtiment n'ouvre l'onglet Carte (ADR 0172)", () => {
+    for (const id of ORGANELLE_IDS) expect(page(id)?.tab, id).not.toBe("map");
+  });
+
+  it("les Cils, l'appareil de Golgi, le Lysosome et les Récepteurs ouvrent leur propre fiche", () => {
+    for (const id of ["cilia", "golgi", "lysosome", "receptor"] as const) {
+      const opened: OrganelleId[] = [];
+      const ways = {
+        go: () => {
+          throw new Error("la fiche seule s'ouvre");
+        },
+        open: (one: OrganelleId) => opened.push(one),
+      };
+      expect(touchBuilding(player(id), id, ways), id).toBeNull();
+      expect(opened).toEqual([id]);
     }
   });
 
@@ -65,7 +76,7 @@ describe("toucher un bâtiment mène à sa page (ADR 0125)", () => {
   it("une page que le palier n'a pas ouverte n'existe pas : la suivante, ou la fiche", () => {
     // Au palier 4, le Plasmide existe, mais pas encore les évolutions : ses gènes.
     expect(page("plasmid", { tier: 4, inAlliance: false })).toEqual({
-      tab: "cell",
+      tab: "evolve",
       rubric: "genes",
     });
     // Sans alliance, les rubriques de l'alliance n'existent pas.
@@ -77,7 +88,7 @@ describe("toucher un bâtiment mène à sa page (ADR 0125)", () => {
 
   it("le Symbiosome, maison des héros, mène à eux dès le premier palier, à son niveau de naissance", () => {
     const first = { tier: 0, inAlliance: false };
-    expect(page("symbiosome", first, 1)).toEqual({ tab: "heroes", rubric: "chests" });
+    expect(page("symbiosome", first, 1)).toEqual({ tab: "cell", rubric: "chests" });
   });
 
   it("un bâtiment pas encore bâti ouvre sa fiche, pour qu'on le bâtisse", () => {
@@ -116,14 +127,36 @@ describe("toucher un bâtiment mène à sa page (ADR 0125)", () => {
   });
 });
 
+describe("la pastille d'un organite (ADR 0172)", () => {
+  const chests = { count: 3, tone: "reward" } as const;
+  const stock = { count: 1, tone: "alert" } as const;
+  const defense = { count: 1, tone: "alert" } as const;
+
+  it("le Symbiosome porte celle des coffres, la Vacuole celle du stock", () => {
+    expect(organelleWaiting("symbiosome", { chests, stock })).toBe(chests);
+    expect(organelleWaiting("vacuole", { chests, stock })).toBe(stock);
+  });
+
+  it("plus de coffre, plus de pastille", () => {
+    expect(organelleWaiting("symbiosome", { stock })).toBeUndefined();
+    expect(organelleWaiting("symbiosome")).toBeUndefined();
+  });
+
+  it("un organite dont la page a son bouton dans un onglet n'en porte pas", () => {
+    for (const id of ORGANELLE_IDS.filter((one) => one !== "symbiosome" && one !== "vacuole")) {
+      expect(organelleWaiting(id, { chests, stock, defense, genes: chests }), id).toBeUndefined();
+    }
+  });
+});
+
 describe("le bandeau d'arrivée (ADR 0125)", () => {
-  const arrival: Arrival = { id: "golgi", place: { tab: "map", rubric: "chart" } };
+  const arrival: Arrival = { id: "wall", place: { tab: "stories", rubric: "defense" } };
 
   it("n'est là que sur la page où le bâtiment a mené", () => {
-    expect(arrivalHere(arrival, { tab: "map", rubric: "chart" })).toBe(arrival);
-    expect(arrivalHere(arrival, { tab: "map", rubric: "events" })).toBeNull();
+    expect(arrivalHere(arrival, { tab: "stories", rubric: "defense" })).toBe(arrival);
+    expect(arrivalHere(arrival, { tab: "stories", rubric: "reports" })).toBeNull();
     expect(arrivalHere(arrival, { tab: "cell", rubric: null })).toBeNull();
-    expect(arrivalHere(null, { tab: "map", rubric: "chart" })).toBeNull();
+    expect(arrivalHere(null, { tab: "stories", rubric: "defense" })).toBeNull();
   });
 
   it("touché, il ouvre la fiche du bâtiment et compte `arrivalBand`", () => {

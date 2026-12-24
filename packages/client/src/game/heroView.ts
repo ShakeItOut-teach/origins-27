@@ -1,7 +1,3 @@
-/**
- * Ce que montre l'onglet Héros (ADR 0139) : rien n'y est calculé, tout vient du moteur
- * (`heroSlotBonus`, `levelUpCost`, `chestChances`…) et des données ; ici, on range et on écrit.
- */
 import { devourRefusal, heroCellsNeeded, slotAccepts } from "@o27/core";
 import type { Heroes } from "@o27/core";
 import {
@@ -16,10 +12,8 @@ import type { HeroId, HeroRarity, HeroSlot } from "@o27/data";
 import { fillText, localeOf, translate } from "./text";
 import type { Lang } from "./text";
 
-/** Les deux pages de l'onglet Héros (ADR 0139) : l'arrivée (équipe, coffres, quêtes), la collection. */
 export type HeroView = "chests" | "collection";
 
-/** La gravure d'un héros, demandée seulement quand l'onglet s'ouvre (règle F-15). */
 export function heroImage(hero: HeroId): string {
   return `/heros/${hero}.webp`;
 }

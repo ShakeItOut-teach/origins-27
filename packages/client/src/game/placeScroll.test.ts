@@ -206,6 +206,15 @@ describe("la mémoire des hauteurs, dans la page", () => {
     expect(state.y).toBe(0);
   });
 
+  it("un appui long sur l'onglet ouvert, son clic annulé, ne bouge pas la page", () => {
+    const { state, scroll, fire, memory } = fakePage();
+    memory.open("alliance/chat");
+    scroll(400);
+    fire("pointerdown", target("open"));
+    fire("click", target("open"));
+    expect(state.y).toBe(400);
+  });
+
   it("un filtre de page ne fait rien : ni retour en haut, ni arrivée par un onglet", () => {
     const { state, scroll, tap, tapTab, memory } = fakePage();
     memory.open("ranking/power");

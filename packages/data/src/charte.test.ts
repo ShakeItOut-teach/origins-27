@@ -293,10 +293,10 @@ const BANNED_FR =
   /(?<!\p{L})(expéditions?|sorties?|améliorations?|constructions?|bâtiments?|soldats?|troupes?|armées?|unités?|raids?|matériaux|caisses?|loot|farm(?:er)?|upgrades?|level|e-mail|mail|joueurs?|voisins?|paliers?)(?!\p{L})/iu;
 const BANNED_EN =
   /(?<!\p{L})(expeditions?|outings?|troops?|soldiers?|army|armies|units?|buildings|raids?|materials|loot|crates?|players?|neighbou?rs?|e-mail)(?!\p{L})/iu;
-const isChecked = (key: string): boolean => /^(quest|tuto|know|cut)\./.test(key);
+const isChecked = (key: string): boolean => /^(quest|tuto|know|cut|ranking)\./.test(key);
 
-describe("G-34 : les mots du jeu dans les tâches et la carte", () => {
-  it("les tâches, leurs « À savoir » et la carte n'emploient aucun mot banni, en français et en anglais", () => {
+describe("G-34 : les mots du jeu dans les tâches, la carte et les classements", () => {
+  it("les tâches, leurs « À savoir », la carte et les classements n'emploient aucun mot banni, en français et en anglais", () => {
     const found: string[] = [];
     for (const [set, texts] of ALL) {
       const banned = set.startsWith("fr") ? BANNED_FR : BANNED_EN;

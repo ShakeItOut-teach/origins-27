@@ -34,19 +34,18 @@ import type { Lang } from "./game/text";
 import { noteMove } from "./game/noteMove";
 import { ALARM_FLASH_MS, screenAlarm } from "./game/attack";
 import {
+  barShown,
   moveTo,
   onSlide,
   readsFeeds,
   readsReports,
-  barTab,
   HOMES,
   rubricsWaiting,
   settlePlace,
   tabsOf,
-  tabOfRubric,
   tabsWaiting,
 } from "./game/tabs";
-import type { Memory, Place, Rubric, Tab } from "./game/tabs";
+import type { Place, Rubric, Tab } from "./game/tabs";
 import { TabBar } from "./ui/TabBar";
 import { TabPages } from "./ui/TabPages";
 import type { ResearchPart } from "./game/research";
@@ -65,6 +64,7 @@ import { Arrival, LexiconSheet, MapView } from "./ui/OnDemandViews";
 import { GenesOpen } from "./ui/GenesOpen";
 import { useArrival } from "./game/useArrival";
 import { CellLive } from "./ui/CellLive";
+import { LensBack } from "./ui/LensBack";
 import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
 import { sheetShape } from "./game/sheetShape";
@@ -118,12 +118,9 @@ export function App({
   clock,
 }: Props) {
   const [accountOpen, setAccountOpen] = useState(false);
-  /** L'onglet ouvert et sa rubrique (ADR 0062) ; la rubrique lue en dernier dans chaque onglet. */
   const [place, setPlace] = useState<Place>({ tab: "cell", rubric: null });
-  const [memory, setMemory] = useState<Memory>({});
-  /** Les objets nouveaux du stock, et l'onglet Héros jusqu'où ils volent. */
   const [stockFresh, setStockFresh] = useState(0);
-  const questsTab = useRef<HTMLButtonElement>(null);
+  const cellTab = useRef<HTMLButtonElement>(null);
   const [losses, setLosses] = useState<readonly Loss[]>([]);
   /** Le rapport de combat ouvert en page entière. */
   const [battle, setBattle] = useState<BattleReport | null>(null);
@@ -226,17 +223,14 @@ export function App({
   const chestsReady = (quests?.items ?? []).filter(
     (quest) => !quest.claimed && quest.progress >= quest.target,
   ).length;
-  // Une ligne de gènes à prendre : la rubrique Gènes de l'onglet Cellule le signale (ADR 0112).
   const mutationReady = show("mutationChoice") && geneRowReady(state);
 
   const tabsContext = { tier: state.tier, inAlliance: state.alliance !== null };
   const here = settlePlace(place, tabsContext);
   const announcing = useFirstRowOpen(state, here, show("mutationChoice")) && !news.shown;
-  /** Ouvre un onglet, à la rubrique voulue ou à celle qu'on y lisait ; compte le geste (C-17). */
-  function go(tab: Tab, rubric?: Rubric): void {
-    const move = moveTo(here, memory, { tab, rubric }, tabsContext);
+  function go(tab: Tab, rubric: Rubric | null): void {
+    const move = moveTo(here, { tab, rubric }, tabsContext);
     noteMove(move);
-    setMemory(move.memory);
     setPlace(move.place);
   }
   const tabs = tabsOf(tabsContext);
@@ -256,7 +250,7 @@ export function App({
   const openResearch = (next: ResearchPart): void => {
     setSelected(null);
     setAdvancedOpen(false);
-    go("cell", next);
+    go("evolve", next);
   };
   // Les tutos (ADR 0068) : un tuto commence quand rien d'autre n'est ouvert.
   const sheetOpen =
@@ -323,13 +317,12 @@ export function App({
     allianceToDo,
     state,
   });
-  /** Le stock : monté partout, pour la pastille et les vols ; sa page s'ouvre dans l'onglet Héros. */
   const stock = (open: boolean) => (
     <Stock
       state={state}
       lang={lang}
       open={open}
-      anchor={questsTab}
+      anchor={cellTab}
       onFresh={setStockFresh}
       onOpenChest={() => {
         present({ kind: "reward" });
@@ -486,7 +479,7 @@ export function App({
           seen={seenReports}
           waiting={rubricWaiting}
           onRubric={(rubric) => {
-            go(tabOfRubric(rubric), rubric);
+            go(here.tab, rubric);
           }}
           community={community}
           feeds={{
@@ -528,20 +521,16 @@ export function App({
           shown={onSlide(here)}
           onPick={arrived.touch}
           onOpen={openOrganelle}
-          onUnqueue={() => {
-            store.send({ type: "unqueue" });
-          }}
+          waiting={rubricWaiting}
+          onUnqueue={() => store.send({ type: "unqueue" })}
         >
           <section
             className={`lens lens-cell${arrival.newborn ? " is-newborn" : ""}${onSlide(here) ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
           >
             {!onSlide(here) && (
-              <button
-                type="button"
-                className="lens-back"
-                aria-label={t("tabs.backToCell")}
-                data-testid="lens-back"
-                onClick={() => {
+              <LensBack
+                label={t("tabs.backToCell")}
+                onBack={() => {
                   go("cell", "slide");
                 }}
               />
@@ -552,20 +541,18 @@ export function App({
           </section>
         </CellStage>
 
-        {arrival.bar(running).length > 1 && (
-          <TabBar
-            lang={lang}
-            tabs={arrival.bar(running)}
-            fresh={arrival.fresh}
-            current={barTab(here)}
-            waiting={tabsWaiting(rubricWaiting, tabsContext, state)}
-            onPick={(tab) => {
-              // Un onglet mène toujours à sa page d'arrivée (ADR 0138).
-              go(tab, HOMES[tab]);
-            }}
-            questsRef={questsTab}
-          />
-        )}
+        <TabBar
+          lang={lang}
+          shown={barShown(here, arrival.bar(running))}
+          tabs={arrival.bar(running)}
+          fresh={arrival.fresh}
+          current={here.tab}
+          waiting={tabsWaiting(rubricWaiting, tabsContext, state)}
+          onPick={(tab) => {
+            go(tab, HOMES[tab]);
+          }}
+          stockRef={cellTab}
+        />
 
         {/* Les nouvelles du moment : en bandeau à droite sur ordinateur ; au téléphone, chacune à sa place. */}
         <div className="hub">
@@ -659,7 +646,7 @@ export function App({
             onResearch={openResearch}
             onGo={(to) => {
               setSelected(null);
-              go(to.tab, to.rubric ?? undefined);
+              go(to.tab, to.rubric);
             }}
             onAct={(order) => {
               if (store.send(order).ok) setSelected(null);

@@ -1,29 +1,33 @@
 import { pageCovered } from "./screenBusy";
 import { readJson, writeJson } from "./shelf";
 import type { Shelf } from "./shelf";
+import { TABS } from "./tabs";
 import type { Tab } from "./tabs";
 import { tokenMs } from "./tokens";
 
-/** L'ordre où les onglets se présentent : les héros d'abord (les coffres d'arrivée), Plus en dernier. */
-export const REVEAL_ORDER: readonly Tab[] = ["heroes", "cell", "map", "stories", "more"];
+const HOLD: readonly Tab[] = ["cell"];
 
-/** Tant que les coffres d'arrivée sont fermés, seul l'onglet qui les garde se présente. */
-const HOLD_ORDER: readonly Tab[] = ["heroes"];
+export const TABS_MET_V1_KEY = "o27.onglets.v1";
+export const TABS_MET_KEY = "o27.onglets.v2";
 
-/** Où l'appareil retient les onglets déjà visités. */
-export const TABS_MET_KEY = "o27.onglets.v1";
+const KEPT_FROM_V1: readonly Tab[] = ["cell", "map", "stories"];
 
 function readTabs(shelf: Shelf | null, key: string): Tab[] | null {
   const saved = readJson(shelf, key);
-  return Array.isArray(saved) ? REVEAL_ORDER.filter((tab) => saved.includes(tab)) : null;
+  return Array.isArray(saved) ? TABS.filter((tab) => saved.includes(tab)) : null;
 }
 
-/**
- * Les onglets déjà visités. Rien de gardé : un joueur d'avant cette règle a déjà vu tous ses
- * onglets ouverts (`open`), une partie neuve n'en a vu aucun.
- */
+function readTabsV1(shelf: Shelf | null, open: readonly Tab[]): Tab[] | null {
+  const saved = readJson(shelf, TABS_MET_V1_KEY);
+  if (!Array.isArray(saved)) return null;
+  return TABS.filter((tab) =>
+    KEPT_FROM_V1.includes(tab) ? saved.includes(tab) : saved.includes("more") && open.includes(tab),
+  );
+}
+
 export function readTabsMet(shelf: Shelf | null, open: readonly Tab[], fresh: boolean): Tab[] {
-  return readTabs(shelf, TABS_MET_KEY) ?? (fresh ? [] : [...open]);
+  const kept = readTabs(shelf, TABS_MET_KEY) ?? readTabsV1(shelf, open);
+  return kept ?? (fresh ? [] : [...open]);
 }
 
 /** Garde les onglets visités ; un appareil qui refuse d'écrire ne bloque rien. */
@@ -37,7 +41,7 @@ export function newTab(
   hold = false,
   told: readonly Tab[] = [],
 ): Tab | null {
-  const order = hold ? HOLD_ORDER : [...told, ...REVEAL_ORDER];
+  const order = hold ? HOLD : [...told, ...TABS];
   return order.find((tab) => open.includes(tab) && !met.includes(tab)) ?? null;
 }
 
@@ -54,9 +58,7 @@ export function shownTabs(
 
 /** L'onglet visité rejoint ceux qu'on a vus ; déjà vu, rien ne change. */
 export function meet(met: readonly Tab[], tab: Tab): readonly Tab[] {
-  return met.includes(tab)
-    ? met
-    : REVEAL_ORDER.filter((entry) => met.includes(entry) || entry === tab);
+  return met.includes(tab) ? met : TABS.filter((entry) => met.includes(entry) || entry === tab);
 }
 
 export const TABS_TOLD_KEY = "o27.onglets-annonces.v1";

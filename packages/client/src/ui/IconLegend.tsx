@@ -60,7 +60,7 @@ export function IconLegend(props: {
           <li key={entry.id} data-legend={entry.id}>
             <span className="legend-icon" aria-hidden="true">
               {entry.mark !== undefined ? (
-                <span className="legend-mark">{entry.mark}</span>
+                <span className={entry.look ?? "legend-mark"}>{entry.mark}</span>
               ) : entry.icon === null ? (
                 <FactLevel level={1} />
               ) : (

@@ -31,7 +31,7 @@ export interface RailItem {
   /** Compté quand le joueur l'ouvre d'un toucher (règle C-17). */
   readonly gesture: Gesture;
   /** Le contenu, calculé seulement quand le repère est ouvert. */
-  readonly body: () => ReactNode;
+  readonly body: (leave: () => void) => ReactNode;
 }
 
 /** Le repère ouvert, et comment il s'est ouvert. */
@@ -50,12 +50,15 @@ function useWake(items: readonly RailItem[], opened: Opened, setOpened: SetOpene
   }, [items, opened, setOpened]);
 }
 
+type RootRef = { readonly current: HTMLElement | null };
+
+function closeToIcon(setOpened: SetOpened, rootRef: RootRef): void {
+  setOpened(null);
+  rootRef.current?.querySelector<HTMLElement>('[aria-expanded="true"]')?.focus();
+}
+
 /** Un toucher hors des repères referme la bulle ; Échap aussi, et rend le focus à l'icône. */
-function useClose(
-  opened: Opened,
-  setOpened: SetOpened,
-  rootRef: { readonly current: HTMLElement | null },
-) {
+function useClose(opened: Opened, setOpened: SetOpened, rootRef: RootRef) {
   useEffect(() => {
     if (opened === null) return;
     const holds = (node: unknown) =>
@@ -65,9 +68,8 @@ function useClose(
     };
     const onKey = (event: KeyboardEvent) => {
       if (!closesRail({ kind: "key", key: event.key })) return;
-      const focused = holds(document.activeElement);
-      setOpened(null);
-      if (focused) rootRef.current?.querySelector<HTMLElement>('[aria-expanded="true"]')?.focus();
+      if (holds(document.activeElement)) closeToIcon(setOpened, rootRef);
+      else setOpened(null);
     };
     document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey);
@@ -107,6 +109,10 @@ export function InfoRail(props: {
     if (!staysOpen(opened.how, hidesTarget(box, avoid) || hidesReading(box, reading)))
       setOpened(null);
   }, [opened, avoid]);
+
+  const leave = (): void => {
+    closeToIcon(setOpened, rootRef);
+  };
 
   if (items.length === 0) return null;
   return (
@@ -152,7 +158,7 @@ export function InfoRail(props: {
                   aria-label={item.label}
                   data-testid={`pop-${item.id}`}
                 >
-                  {item.body()}
+                  {item.body(leave)}
                 </div>
               )}
             </li>

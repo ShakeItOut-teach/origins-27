@@ -6,7 +6,9 @@ import {
   bannerRelation,
   donationCost,
   donationPoints,
+  donationsPerDay,
   isOfficer,
+  shopRefusal,
   techLevel,
   techThreshold,
 } from "@o27/core";
@@ -19,12 +21,8 @@ import type { Lang } from "../game/text";
 import { bannerLabel } from "../game/banner";
 import { ResourceIcon } from "./icons";
 import { MissingBuildings } from "./MissingBuildings";
+import { MissingHint } from "./MissingHint";
 import { RelationMark } from "./RelationMark";
-
-/*
- * Les parties de l'Alliance, dans l'onglet Plus, qui ont leur page à elles (ADR 0062, ADR 0134) :
- * les technologies communes, la boutique, les six bannières.
- */
 
 const RULES = BALANCE.alliance;
 
@@ -82,19 +80,21 @@ export function PartTechs({ state, lang, onOrder }: PartProps) {
   const officer = isOfficer(state);
   const cost = donationCost();
   const poor = state.resources.sugar < cost.sugar || state.resources.bricks < cost.bricks;
-  const spent = today.donations >= RULES.donation.perDay;
+  const most = donationsPerDay(state);
+  const spent = today.donations >= most;
+  const count = t("alliance.techToday")
+    .replace("{done}", String(today.donations))
+    .replace("{max}", String(most));
   return (
     <>
-      <h3 className="sheet-title">{t("label.techs")}</h3>
       <p className="sheet-role" data-testid="alliance-donations">
         {t("alliance.techText")
           .replace("{n}", String(RULES.donation.points))
           .replace(
             "{m}",
             String(Math.floor((RULES.donation.points * RULES.donation.recommendedPercent) / 100)),
-          )
-          .replace("{done}", String(today.donations))
-          .replace("{max}", String(RULES.donation.perDay))}
+          )}{" "}
+        {count}
       </p>
       {officer && <p className="sheet-role">{t("alliance.officerText")}</p>}
       <div className="costs">
@@ -171,6 +171,12 @@ export function PartTechs({ state, lang, onOrder }: PartProps) {
                     </button>
                   </div>
                 )}
+                {!maxed &&
+                  (spent ? (
+                    <p className="missing-hint">{count}</p>
+                  ) : (
+                    <MissingHint state={state} cost={cost} lang={lang} brief />
+                  ))}
               </div>
             );
           })}
@@ -185,27 +191,34 @@ export function PartShop({ state, lang, onOrder }: PartProps) {
   const t = (key: TextKey): string => translate(lang, key);
   const alliance = state.alliance;
   if (alliance === null) return null;
-  const construction = state.construction;
   return (
     <>
-      <h3 className="sheet-title">{t("label.shop")}</h3>
       <p className="sheet-role">{t("alliance.shopText")}</p>
       <div className="shop" data-testid="alliance-shop">
         {ALLIANCE_SHOP_IDS.map((item) => {
           const price = RULES.shop[item].price;
+          const refusal = shopRefusal(state, item);
           return (
             <button
               key={item}
               type="button"
               className="shop-item"
-              disabled={alliance.credits < price || (item === "instant" && construction === null)}
+              disabled={refusal !== null}
               data-testid={`shop-${item}`}
               onClick={() => {
                 onOrder({ type: "buyAlliance", item });
               }}
             >
               <span>{shopLabel(lang, item)}</span>
-              <strong>{price}</strong>
+              <strong className={refusal === "noCredits" ? "is-missing" : undefined}>
+                {price}
+              </strong>
+              {refusal === "noCredits" && (
+                <small className="is-missing">
+                  {t("missing.title")} {price - alliance.credits}
+                </small>
+              )}
+              {refusal === "noConstruction" && <small>{t("stock.constructionIdle")}</small>}
             </button>
           );
         })}

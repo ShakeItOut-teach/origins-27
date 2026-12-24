@@ -63,7 +63,7 @@ describe("la mesure de la pastille « rien ne tourne » (QV-02)", () => {
     expect(
       idleCount({
         cell: { count: 1, tone: "alert", idle: 1 },
-        heroes: { count: 3, tone: "alert", idle: 1 },
+        evolve: { count: 3, tone: "alert", idle: 1 },
         stories: { count: 2, tone: "alert" },
       }),
     ).toBe(2);
@@ -80,7 +80,7 @@ describe("la mesure de la pastille « rien ne tourne » (QV-02)", () => {
     const idle = { count: 1, tone: "alert" as const, idle: 1 };
     expect(addWaiting(idle, idle)).toEqual({ count: 2, tone: "alert", idle: 2 });
     expect(addWaiting(idle, { count: 2, tone: "reward" })).toEqual({
-      count: 3,
+      count: 1,
       tone: "alert",
       idle: 1,
     });

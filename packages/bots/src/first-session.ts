@@ -218,7 +218,6 @@ export function playFirstSession(options: FirstSessionOptions): FirstSessionRepo
       return result.ok;
     };
     state = advance(state, now).state;
-    // Les coffres d'arrivée d'abord : l'écran mène à Héros dès la naissance.
     if (state.heroes.arrival > 0) send({ type: "openHeroChest", count: HEROES.openAtOnce });
     if (state.tier < 1 || (options.tapsWhenShort > 0 && nucleusLack(state).sugar > 0)) {
       send({ type: "harvest", taps: Math.max(1, options.tapsWhenShort) });

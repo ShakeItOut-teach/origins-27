@@ -36,7 +36,7 @@ export const enMap = {
   "state.migrateBusy": "Call your cells back first.",
   "state.missing": "You are missing resources.",
   "state.surface":
-    "You are in the sunlight zone, the highest of the waters. Dry land, above, is reached by leaving the water: More, APEX section.",
+    "You are in the sunlight zone, the highest of the waters. Dry land, above, is reached by leaving the water: Season, APEX page.",
   "state.surfaceSoon":
     "You are in the sunlight zone, the highest of the waters. The calendar says when you can try to leave it.",
   "zone.0.name": "Abyss",

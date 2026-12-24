@@ -23,9 +23,10 @@ interface Props {
   readonly lang: Lang;
   readonly community: Community | null;
   readonly now: number;
+  readonly titled?: boolean | undefined;
 }
 
-export function ChatPanel({ lang, community, now }: Props) {
+export function ChatPanel({ lang, community, now, titled = false }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [lines, setLines] = useState<readonly ChatLine[] | null>(null);
   const [hidden, setHidden] = useState<readonly HiddenLine[]>([]);
@@ -60,7 +61,7 @@ export function ChatPanel({ lang, community, now }: Props) {
   if (community === null) {
     return (
       <section className="chat" data-testid="chat">
-        <h3 className="sheet-title">{t("chat.title")}</h3>
+        {titled && <h3 className="sheet-title">{t("chat.title")}</h3>}
         <p className="account-note">{t("chat.offline")}</p>
       </section>
     );
@@ -99,7 +100,7 @@ export function ChatPanel({ lang, community, now }: Props) {
 
   return (
     <section className="chat" data-testid="chat">
-      <h3 className="sheet-title">{t("chat.title")}</h3>
+      {titled && <h3 className="sheet-title">{t("chat.title")}</h3>}
       <p className="account-note">{t("chat.text")}</p>
       {status === "closed" ? (
         <p className="sheet-building" data-testid="chat-closed">

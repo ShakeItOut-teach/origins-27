@@ -21,12 +21,7 @@
 }
 
 .map-drop {
-  bottom: var(--dock-room);
   background: var(--drop-water);
-}
-
-.map-ocean {
-  bottom: var(--dock-room);
 }
 
 .map-sea {
@@ -330,7 +325,7 @@
 }
 
 .map-dock {
-  bottom: calc(var(--space-1) + var(--dock-room));
+  bottom: var(--space-1);
   left: var(--space-1);
 }
 

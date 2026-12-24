@@ -123,7 +123,7 @@ describe("l'annonce des gènes, touchée ou en panne (ADR 0162, F-05)", () => {
     );
     if (button?.props.onClick === undefined) throw new Error("bouton absent");
     button.props.onClick();
-    expect(went).toEqual(["cell,genes"]);
+    expect(went).toEqual(["evolve,genes"]);
     expect(announced.tree()).toBe(false);
     expect(pendingGestures(shelf)).toEqual({ genesOpen: 1, genesOpenGo: 1 });
   });

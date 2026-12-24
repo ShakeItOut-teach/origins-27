@@ -6,7 +6,7 @@
  */
 export const frGenes = {
   "genes.open.title": "Gènes débloqués",
-  "genes.open.text": "Leur page vous attend dans Plus.",
+  "genes.open.text": "Leur page vous attend dans Évoluer.",
   "genes.open.go": "Voir les gènes",
   "genes.intro.pick": "Choisissez {n} gènes.",
   "genes.intro.pickOne": "Choisissez un gène.",

@@ -18,7 +18,7 @@ import { houseBonusFact, placeBonusFact, slotBonusFact } from "./heroFacts";
 
 const idle = (): void => undefined;
 
-describe("l'onglet Héros range et écrit, sans calculer (ADR 0139)", () => {
+describe("les pages des héros rangent et écrivent, sans calculer (ADR 0139)", () => {
   it("la collection va du Mythique au Commun et compte les quatorze héros", () => {
     const shelves = collectionShelves(createPlayer(1, 0, 1000).heroes);
     expect(shelves.map((shelf) => shelf.rarity)).toEqual([...HERO_RARITIES].reverse());

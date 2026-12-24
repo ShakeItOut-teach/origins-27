@@ -1,14 +1,17 @@
 import { createPlayer, nextOpening } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { createElement } from "react";
+import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { fillText, translate } from "../game/text";
 import { openSession } from "../game/tutorialRun";
 import type { TutorialView } from "../game/useTutorial";
 import { alertLeft } from "../game/alertLeft";
+import { InfoRail } from "./InfoRail";
 import { ScreenNotes } from "./ScreenNotes";
 import { TutorialBand } from "./TutorialLayer";
+import { propsOf } from "./heldHooks.fixture";
 
 const t = (key: TextKey): string => translate("fr", key);
 const tutorial: TutorialView = {
@@ -105,11 +108,28 @@ describe("les repères, dans la barre du haut", () => {
   it("la prochaine ouverture : le repère des événements, sous les autres", () => {
     const upcoming = nextOpening(createPlayer(7, 0, 1000));
     expect(upcoming).not.toBeNull();
-    const html = render({ upcoming, anoxia });
+    const html = render({ upcoming, anoxia, state: { ...base.state, tier: 6 } });
     expect(html).toContain(`aria-label="${t("rail.label")}"`);
     expect(html.indexOf('data-testid="rail-alerts"')).toBeLessThan(
       html.indexOf('data-testid="rail-events"'),
     );
+  });
+});
+
+describe("un repère mène à une page, et se referme (ADR 0172)", () => {
+  type Opens = ReactElement<{ readonly props: Props }>;
+
+  it.each(["onCalendar", "onEvents"] as const)("%s ferme la bulle, puis ouvre la page", (open) => {
+    const done: string[] = [];
+    const tree = ScreenNotes({
+      ...base,
+      state: { ...base.state, tier: 12 },
+      [open]: () => done.push("page"),
+    });
+    const events = propsOf(tree, InfoRail)?.items.find((item) => item.id === "events");
+    const body = events?.body(() => done.push("fermé")) as Opens;
+    body.props.props[open]();
+    expect(done).toEqual(["fermé", "page"]);
   });
 });
 

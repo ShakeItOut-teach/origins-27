@@ -55,7 +55,7 @@ export function landStorage(state: PlayerState, id: OrganelleId, level: number):
 }
 
 /** La course à l'APEX : là où mène le refus « sortez des eaux ». */
-export const APEX_RACE_PLACE: Place = { tab: "more", rubric: "apex" };
+export const APEX_RACE_PLACE: Place = { tab: "season", rubric: "apex" };
 
 /** « Voir la course à l’APEX » touché : le geste est compté (règle C-17), puis la course s’ouvre. */
 export function followApexRace(onGo: (place: Place) => void): void {

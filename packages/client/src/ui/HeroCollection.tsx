@@ -15,7 +15,6 @@ interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly onOpenHero: (hero: HeroId) => void;
-  /** Revient à l'équipe, en tête de l'onglet. */
   readonly onBack: () => void;
 }
 

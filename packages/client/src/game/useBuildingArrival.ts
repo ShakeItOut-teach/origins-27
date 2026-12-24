@@ -17,8 +17,7 @@ export interface BuildingArrival {
 
 /** Ce que le hook sait faire de l'écran : ouvrir un onglet, choisir la fiche montrée. */
 export interface ArrivalWays {
-  /** Ouvre un onglet, à la rubrique voulue ou à celle qu'on y lisait. */
-  readonly go: (tab: Tab, rubric?: Rubric) => void;
+  readonly go: (tab: Tab, rubric: Rubric) => void;
   readonly select: (id: OrganelleId) => void;
 }
 
@@ -36,7 +35,6 @@ export function useBuildingArrival(
   const shown = arrivalHere(arrival, here);
   if (shown !== arrival) setArrival(shown);
   const open = (id: OrganelleId): void => {
-    // Sur la lame : sans rubrique, l'onglet Cellule rouvrirait la dernière lue (ADR 0134).
     ways.go("cell", "slide");
     ways.select(id);
   };

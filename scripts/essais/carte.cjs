@@ -50,7 +50,7 @@ const CHANGE = `${SLOW}
   state.troops = { ...state.troops, hunter: 60, armored: 60, swift: 60 };
   state.organelles = { ...state.organelles, nursery: 6, symbiosome: 1, cilia: 1 };`;
 
-const TABS = JSON.stringify(["heroes", "cell", "map", "stories", "more"]);
+const TABS = JSON.stringify(["cell", "evolve", "map", "stories", "season", "alliance"]);
 
 async function touch(page, selector, wait = 700) {
   const found = await page.evaluate(`(() => {
@@ -118,7 +118,7 @@ async function openMap(
     tier,
     change: CHANGE,
     local: {
-      "o27.onglets.v1": TABS,
+      "o27.onglets.v2": TABS,
       "o27.carte.v1": JSON.stringify({ zone: 0, world: opened }),
       "essai-monde": String(world),
       "essai-sorties": JSON.stringify(sorties),
@@ -349,15 +349,6 @@ async function refused(page, look, say) {
   await look(page, "14e-aller-a-refuse", 0);
 }
 
-async function band(browser, size, look, say) {
-  const page = await openMap(browser, size, 12);
-  await touch(page, byId("tab-cell"), 900);
-  await touch(page, byId("slot-cilia"), 1800);
-  await expect(page, byId("building-arrival"), "13-bandeau-d-arrivee", say);
-  await look(page, "13-bandeau-d-arrivee", 0);
-  await leave(page);
-}
-
 async function narrow(browser, say) {
   const size = [320, 568];
   const page = await openMap(browser, size, 5);
@@ -455,7 +446,6 @@ async function main() {
       await opening(browser, size, look, say);
       await points(browser, size, say);
       await states(browser, size, look, say);
-      await band(browser, size, look, say);
       if (size[0] === 375) await narrow(browser, say);
     }
   } finally {

@@ -77,6 +77,38 @@ const read = (name: string): string =>
 const tile = (markup: string, id: string): string =>
   new RegExp(`<button[^>]*data-testid="table-${id}"[\\s\\S]*?</button>`).exec(markup)?.[0] ?? "";
 
+describe("la pastille d'un organite dans le tableau (ADR 0172)", () => {
+  it("un coffre attend : la case du Symbiosome le montre et le dit ; sinon rien", () => {
+    const waiting = { chests: { count: 2, tone: "reward" } } as const;
+    const html = renderToStaticMarkup(createElement(SlideTable, { ...props(player()), waiting }));
+    expect(html).toContain('data-testid="table-badge-symbiosome"');
+    expect(html).toMatch(/aria-label="Symbiosome[^"]*2 à prendre"/);
+    expect(grid(player())).not.toContain("table-badge-");
+  });
+
+  it("en chantier, la pastille ne couvre pas le minuteur", () => {
+    const css = read("./SlideTable.css");
+    const tokens = read("../theme/tokens.css");
+    const token = (name: string): number =>
+      Number.parseFloat(new RegExp(`--${name}: ([\\d.]+)px;`).exec(tokens)?.[1] ?? "");
+    const disc = token("touch") + token("space-2");
+    const line = token("font-size-1");
+    const bottom = disc + token("space-1");
+    const timer = { left: disc / 2 - 3 * 0.6 * line, top: bottom - 2 * token("space-1") - line };
+    expect(css).toMatch(/\.slide-tile-level \{[^}]*bottom: calc\(-1 \* var\(--space-1\)\);/);
+    const block = (selector: string): string =>
+      new RegExp(`\\n${selector.replace(/\./g, "\\.")} \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
+    const top = /top: calc\(50% - (\d+)px\);/.exec(block(".slide-tile.is-building .on-slot"))?.[1];
+    expect(top).toBeDefined();
+    expect(block(".slide-tile.is-building .on-slot")).toContain("bottom: auto;");
+    const badge = { top: disc / 2 - Number(top), size: 18 };
+    expect(badge.top + badge.size).toBeLessThanOrEqual(timer.top);
+    const plus = -token("space-1") + 2 * token("space-1") + line;
+    expect(badge.top).toBeGreaterThanOrEqual(plus);
+    expect(timer.left).toBeLessThan(badge.size - token("space-1"));
+  });
+});
+
 describe("le tableau en grille d'icônes (ADR 0150)", () => {
   it("une case par organite ouvert, ni plus ni moins ; plus de lignes de sommaire", () => {
     const state = player();

@@ -32,12 +32,6 @@ import { capsuleFact, revealFacts } from "./revealFacts";
 import type { Reveal } from "./heroReveal";
 import type { Lang } from "./text";
 
-/**
- * L'onglet Héros en icônes et en chiffres (G-60) : à l'écran, rien que des icônes, des chiffres
- * et des noms (héros, raretés) ; chaque phrase gardée pour les lecteurs d'écran ; une légende qui
- * nomme chaque icône vue une seule fois, et rien de ce qui n'est pas encore débloqué (F-03).
- */
-
 /** Un chiffre, signé ou non, un pour cent, une durée, ou un compte « 3 / 14 ». */
 const NUMBER = /^[+−]?[\d\s\u00A0\u202F.,/–]*(\u00A0?%|\s?(min|h|j|d|s))*$/;
 
@@ -60,7 +54,7 @@ function expectOnlyNumbers(facts: readonly Fact[]): void {
   }
 }
 
-describe("l'onglet Héros en icônes et en chiffres (G-60)", () => {
+describe("les pages des héros en icônes et en chiffres (G-60)", () => {
   for (const lang of ["fr", "en"] as const satisfies readonly Lang[]) {
     it(`${lang} : à l'écran, des chiffres ; la phrase entière pour les lecteurs d'écran`, () => {
       const { state, reveals } = opened(8);
