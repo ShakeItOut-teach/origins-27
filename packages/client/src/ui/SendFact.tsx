@@ -7,7 +7,7 @@ import { LineFact } from "./LineFact";
 
 interface Props {
   readonly lang: Lang;
-  readonly icon: "time" | "energy" | "defense" | ResourceId;
+  readonly icon: "time" | "energy" | "defense" | "spy" | ResourceId;
   readonly name: TextKey;
   readonly value: string;
   readonly tone?: "gain" | "soft" | "missing" | undefined;

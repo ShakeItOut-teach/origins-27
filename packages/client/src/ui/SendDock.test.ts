@@ -102,6 +102,11 @@ describe("le bas d'une fiche d'envoi", () => {
     expect(dock(12, { spy: { first: false, button: spy } })).toContain('data-testid="spy"');
   });
 
+  it("rien à espionner : l'ajout reste", () => {
+    const html = dock(8, { spy: { first: true, button: null } });
+    expect(html).toContain('data-testid="forecast-add"');
+  });
+
   it("empêché : la raison à la place de la prévision, le bouton éteint et sans nombre", () => {
     const html = dock(12, { blocked: { text: "Pas maintenant.", testId: "why" } });
     expect(html).toContain('data-testid="why">Pas maintenant.<');

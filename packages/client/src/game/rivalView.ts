@@ -8,6 +8,7 @@ import {
   spiedLevel,
   spiesAt,
   spyCapacity,
+  spyPower,
   spyReveal,
   versusBlock,
 } from "@o27/core";
@@ -36,15 +37,20 @@ export function spyingOn(state: PlayerState, rival: Rival): Spying {
   const level = spiedLevel(state, rival.id);
   const receptors = receptorLevel(state);
   const ally = isAlly(state, rival);
+  const target = targetOf(state, rival);
+  const young = target !== null && versusBlock(state, target) === "newcomer";
   return {
     ally,
     level,
     receptors,
-    more: !ally && level < receptors,
+    more: !ally && !young && level < spyPower(state),
     probes: spiesAt(state, state.now).spies,
     most: spyCapacity(state),
   };
 }
+
+export const spyFoiled = (state: PlayerState, rivalId: string): boolean =>
+  state.reports.find((one) => one.kind === "spy" && one.who === rivalId)?.won === false;
 
 export const targetOf = (state: PlayerState, rival: Rival): HumanTarget | null =>
   rival.human ? humanTarget(state, rival) : null;

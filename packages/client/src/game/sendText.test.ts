@@ -20,6 +20,17 @@ describe("ce qui empêche, et le chemin (G-38)", () => {
     expect(unsure).not.toContain("{");
   });
 
+  it("garde estimée et rien à espionner : la phrase mène aux Récepteurs", () => {
+    const range = { known: "range", low: 8, high: 12 } as const;
+    expect(notEnoughText(range, "fr", true)).toContain("espionnez");
+    for (const text of [notEnoughText(range, "fr"), notEnoughText(range, "fr", false)]) {
+      expect(text).toContain("Récepteurs");
+      expect(text).toContain("Centrosome");
+      expect(text).not.toContain("espionnez");
+    }
+    expect(notEnoughText(range, "en")).toContain("Receptors");
+  });
+
   it("plus de sonde : quand la prochaine sera prête", () => {
     const base = createPlayer(1, 0, 1000);
     const organelles = { ...base.organelles, receptor: 3 };

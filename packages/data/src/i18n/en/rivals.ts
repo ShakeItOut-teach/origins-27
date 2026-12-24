@@ -16,6 +16,7 @@ export const enRivals = {
   "action.spy": "Spy",
   "spy.empty": "No probe left: the next one arrives in {t}.",
   "action.spyProbe": "Spy · 1 probe ({n}\u00A0/\u00A0{max})",
+  "label.probes": "Probes, 1 per spying",
   "spy.needReceptors": "Build the Receptors to spy: they house your probes.",
   "spy.failed": "Spying foiled: its Receptors are higher than yours. The probe is lost.",
   "spy.level": "Spy report · level {n}",

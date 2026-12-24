@@ -32,6 +32,7 @@ export function SendDock(props: {
       ? shortfall(fight, pick.party, state.troops)
       : null;
   const add = missing?.add ?? null;
+  const spy = props.spy?.button ?? null;
   return (
     <>
       {free && fight !== undefined && (
@@ -44,11 +45,9 @@ export function SendDock(props: {
       )}
       {props.note !== undefined && <p className="send-note">{props.note}</p>}
       <div className="send-actions">
-        {props.spy?.first === true || add === null ? (
-          props.spy?.button
-        ) : (
-          <AddButton {...{ lang, pick, add }} />
-        )}
+        {spy !== null && (props.spy?.first === true || add === null)
+          ? spy
+          : add !== null && <AddButton {...{ lang, pick, add }} />}
         <button
           type="button"
           className="button send-go"

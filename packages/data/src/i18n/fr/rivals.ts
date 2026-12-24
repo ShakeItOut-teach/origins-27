@@ -14,6 +14,7 @@ export const frRivals = {
   "action.spy": "Espionner",
   "spy.empty": "Plus de sonde\u00A0: la prochaine arrive dans {t}.",
   "action.spyProbe": "Espionner · 1 sonde ({n}\u00A0/\u00A0{max})",
+  "label.probes": "Sondes, 1 par espionnage",
   "spy.needReceptors": "Construisez les Récepteurs pour espionner : ils logent vos sondes.",
   "spy.failed":
     "Espionnage déjoué : ses Récepteurs sont plus hauts que les vôtres. La sonde est perdue.",

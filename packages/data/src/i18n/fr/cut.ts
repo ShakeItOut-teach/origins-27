@@ -67,6 +67,8 @@ export const frCut = {
     "Toutes vos cellules filles n’y suffisent pas encore : faites-en naître dans l’organite {o:nursery}.",
   "cut.fore.unsure":
     "Même toutes vos cellules filles ne rendent pas la victoire sûre\u00A0: espionnez d’abord, ou faites-en naître dans l’organite {o:nursery}.",
+  "cut.fore.unsureSeen":
+    "Même toutes vos cellules filles ne rendent pas la victoire sûre\u00A0: des {o:receptor} plus hauts diraient sa garde, ou faites-en naître dans l’organite {o:nursery}.",
   "cut.fore.double": "Plus forte contre cette cible",
   "cut.fore.spy": "Espionner d’abord",
   "cut.ascent": "Vous avez remonté",

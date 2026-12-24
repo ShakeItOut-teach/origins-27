@@ -9,8 +9,16 @@ import { placeLine } from "../game/coords";
 import { guardText } from "../game/cutText";
 import { sendLegend } from "../game/forecastLegend";
 import { noteGesture } from "../game/gestures";
+import { keepKeyboard } from "../game/keyboardRoom";
 import { weakenedKey } from "../game/rivalGuard";
-import { countsDouble, raidSituation, relationOf, spyingOn, targetOf } from "../game/rivalView";
+import {
+  countsDouble,
+  raidSituation,
+  relationOf,
+  spyFoiled,
+  spyingOn,
+  targetOf,
+} from "../game/rivalView";
 import type { Spying } from "../game/rivalView";
 import { noProbeText, notEnoughText } from "../game/sendText";
 import { counterOf, rivalFight } from "../game/targetForecast";
@@ -45,6 +53,8 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
   const spying = spyingOn(state, rival);
   const blocked = raidBlocked(state, raidSituation(state, rival, offer.energy, lang), lang);
   const choosing = mine === null && blocked === null;
+  const [tried, setTried] = useState(false);
+  const failed = tried && spyFoiled(state, rival.id);
   const known = { state, lang, rival };
   return (
     <SendSheet
@@ -62,6 +72,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
             />
           )}
           <TripFacts {...{ state, lang }} durationMs={offer.durationMs} energy={offer.energy} />
+          {spying.more && <ProbesLeft {...{ lang, spying }} />}
           <RivalTag {...known} />
         </>
       }
@@ -71,14 +82,24 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
           <PartyShortcuts
             {...{ lang, pick }}
             just={!rival.human}
-            why={notEnoughText(fight.guard, lang)}
+            why={notEnoughText(fight.guard, lang, spying.more && !failed)}
           />
         )
       }
-      dock={<RivalDock {...{ ...known, mine, fight, pick, spying, blocked, onOrder, onClose }} />}
+      dock={
+        <RivalDock
+          {...{ ...known, mine, fight, pick, spying, blocked, onOrder, onClose }}
+          onSpy={() => {
+            setTried(onOrder({ type: "spyRival", rival: rival.id }));
+          }}
+        />
+      }
       onClose={onClose}
     >
-      <RivalWarnings {...{ state, lang, choosing }} weakened={offer.weakened && !spying.ally} />
+      <RivalWarnings
+        {...{ state, lang, choosing, failed }}
+        weakened={offer.weakened && !spying.ally}
+      />
       {spying.level > 0 && !spying.ally && (
         <RivalKnown {...{ ...known, offer }} level={spying.level} />
       )}
@@ -105,48 +126,32 @@ function RivalDock(
     readonly pick: PartyPick;
     readonly spying: Spying;
     readonly blocked: string | null;
+    readonly onSpy: () => void;
   },
 ) {
   const { state, lang, rival, mine, fight, pick, spying, blocked, onOrder } = props;
-  const [tried, setTried] = useState(false);
-  const button = spying.more ? (
-    <SpyButton
-      {...{ lang, spying }}
-      onSpy={() => {
-        setTried(true);
-        onOrder({ type: "spyRival", rival: rival.id });
-      }}
-    />
-  ) : null;
-  const failed = tried && spying.level === 0 && spying.more && (
-    <p className="send-note is-warning" data-testid="rival-spy-failed">
-      {translate(lang, "spy.failed")}
-    </p>
-  );
+  const button = spying.more ? <SpyButton {...{ lang, spying }} onSpy={props.onSpy} /> : null;
+  const note = spying.more && spying.probes === 0 ? noProbeText(state, lang) : undefined;
   if (mine !== null)
     return (
       <>
-        {failed}
         <MarchNow {...{ state, lang, onOrder }} sortie={mine} name="rival" />
-        {button}
+        {note !== undefined && <p className="send-note">{note}</p>}
+        {button !== null && <div className="send-actions">{button}</div>}
       </>
     );
   return (
-    <>
-      {failed}
-      <SendDock
-        {...{ state, lang, pick, fight }}
-        blocked={blocked === null ? null : { text: blocked, testId: "rival-status" }}
-        spy={{ first: spying.probes > 0 && fight.guard.known !== "exact", button }}
-        note={spying.more && spying.probes === 0 ? noProbeText(state, lang) : undefined}
-        label={translate(lang, "action.raid")}
-        testId="rival-raid"
-        onSend={() => {
-          const order = { type: "sendRaid", rival: rival.id, party: pick.party } as const;
-          if (pick.sent(onOrder(order))) props.onClose();
-        }}
-      />
-    </>
+    <SendDock
+      {...{ state, lang, pick, fight, note }}
+      blocked={blocked === null ? null : { text: blocked, testId: "rival-status" }}
+      spy={{ first: spying.probes > 0 && fight.guard.known !== "exact", button }}
+      label={translate(lang, "action.raid")}
+      testId="rival-raid"
+      onSend={() => {
+        const order = { type: "sendRaid", rival: rival.id, party: pick.party } as const;
+        if (pick.sent(onOrder(order))) props.onClose();
+      }}
+    />
   );
 }
 
@@ -183,6 +188,7 @@ function RivalWarnings(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly choosing: boolean;
+  readonly failed: boolean;
   readonly weakened: boolean;
 }) {
   const { state, lang } = props;
@@ -190,13 +196,42 @@ function RivalWarnings(props: {
     ["rival-weakened", weakenedKey(state), props.weakened],
     ["shield-drop", "label.shieldDrop", props.choosing && attackEndsShield(state, state.now)],
   ];
-  return told
-    .filter(([, , shown]) => shown)
-    .map(([id, key]) => (
-      <p key={id} className="send-note is-warning" data-testid={id}>
-        {translate(lang, key)}
-      </p>
-    ));
+  return (
+    <>
+      {props.failed && (
+        <p className="send-note is-warning" ref={bringIntoView} data-testid="rival-spy-failed">
+          {translate(lang, "spy.failed")}
+        </p>
+      )}
+      {told
+        .filter(([, , shown]) => shown)
+        .map(([id, key]) => (
+          <p key={id} className="send-note is-warning" data-testid={id}>
+            {translate(lang, key)}
+          </p>
+        ))}
+    </>
+  );
+}
+
+const bringIntoView = (element: HTMLElement | null): void => {
+  element?.scrollIntoView({ block: "nearest" });
+};
+
+const probesText = (lang: Lang, spying: Spying, key: TextKey): string =>
+  fillText(translate(lang, key), { n: String(spying.probes), max: String(spying.most) });
+
+function ProbesLeft({ lang, spying }: { readonly lang: Lang; readonly spying: Spying }) {
+  return (
+    <SendFact
+      lang={lang}
+      icon="spy"
+      name="label.probes"
+      value={probesText(lang, spying, "count.outOf")}
+      tone={spying.probes === 0 ? "missing" : undefined}
+      testId="rival-probes"
+    />
+  );
 }
 
 function RivalKnown(
@@ -251,11 +286,9 @@ function SpyButton(props: {
       type="button"
       className="button button-quiet send-spy"
       disabled={spying.probes <= 0}
-      aria-label={fillText(translate(lang, "action.spyProbe"), {
-        n: String(spying.probes),
-        max: String(spying.most),
-      })}
+      aria-label={probesText(lang, spying, "action.spyProbe")}
       data-testid="rival-spy"
+      onMouseDown={keepKeyboard}
       onClick={() => {
         noteGesture("forecastSpy");
         props.onSpy();

@@ -176,7 +176,8 @@
   white-space: nowrap;
 }
 
-.send-actions .send-go {
+.send-actions .send-go,
+.send-actions .send-spy:only-child {
   flex: 1;
 }
 

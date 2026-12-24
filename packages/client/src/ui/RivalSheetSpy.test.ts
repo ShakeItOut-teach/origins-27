@@ -1,0 +1,119 @@
+import type { PlayerState } from "@o27/core";
+import type { Order } from "@o27/data";
+import type * as React from "react";
+import { createElement } from "react";
+import type { ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { countGesturesOn, pendingGestures } from "../game/gestures";
+import { mountLive } from "../game/liveHooks.fixture";
+import { allied, neighbour } from "../game/neighbours.fixture";
+import { walk } from "./heldHooks.fixture";
+import { RivalSheet } from "./RivalSheet";
+
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  const { liveHooks } = await import("../game/liveHooks.fixture");
+  return { ...real, ...liveHooks(real) };
+});
+
+type Any = ReactElement<Record<string, unknown>>;
+const inside = (element: Any): unknown =>
+  (element.type as (props: unknown) => unknown)(element.props);
+const parts = (tree: unknown): Any[] => walk(tree) as Any[];
+
+function pieces(tree: unknown): { readonly top: string; readonly spy: Any } {
+  const [frame] = parts(tree);
+  if (frame === undefined) throw new Error("fiche attendue");
+  const dock = parts(inside(frame.props.dock as Any)).find((one) => "spy" in one.props);
+  const spy = (dock?.props.spy as { readonly button: Any } | undefined)?.button;
+  if (spy === undefined) throw new Error("bouton attendu");
+  return {
+    top: renderToStaticMarkup(createElement("div", {}, frame.props.children as ReactElement)),
+    spy: inside(spy) as Any,
+  };
+}
+
+const FAILED = 'data-testid="rival-spy-failed"';
+
+const kept = new Map<string, string>();
+const store = {
+  getItem: (key: string) => kept.get(key) ?? null,
+  setItem: (key: string, value: string) => void kept.set(key, value),
+};
+
+describe("toucher « Espionner »", () => {
+  beforeEach(() => {
+    kept.clear();
+    vi.stubGlobal("window", { localStorage: store });
+    countGesturesOn(store);
+  });
+  afterEach(() => {
+    countGesturesOn(null);
+    vi.unstubAllGlobals();
+  });
+
+  const base = allied();
+  const state: PlayerState = {
+    ...base,
+    energy: 100,
+    organelles: { ...base.organelles, receptor: 3 },
+    spies: 2,
+    spiesAt: base.now,
+  };
+  const rival = neighbour(state);
+  const report = (won: boolean): PlayerState => ({
+    ...state,
+    reports: [
+      {
+        at: state.now,
+        kind: "spy",
+        won,
+        who: rival.id,
+        troops: 0,
+        sugar: 0,
+        bricks: 0,
+        proteins: 0,
+        lost: 0,
+      },
+      ...state.reports,
+    ],
+  });
+
+  function open(onOrder: (order: Order) => boolean) {
+    const props = { rival, lang: "fr" as const, onOrder, onClose: () => undefined };
+    const live = mountLive(RivalSheet, { ...props, state });
+    return {
+      touch: () => {
+        (pieces(live.tree()).spy.props.onClick as () => void)();
+      },
+      top: () => pieces(live.tree()).top,
+      give: (next: PlayerState) => {
+        live.set({ ...props, state: next });
+      },
+    };
+  }
+
+  it("toucher « Espionner » envoie l'ordre, le compte une fois, et dit l'échec", () => {
+    const orders: Order[] = [];
+    const page = open((order) => {
+      orders.push(order);
+      return true;
+    });
+    page.give(report(false));
+    expect(page.top()).not.toContain(FAILED);
+    page.touch();
+    expect(orders).toEqual([{ type: "spyRival", rival: rival.id }]);
+    expect(pendingGestures(store)).toEqual({ forecastSpy: 1 });
+    expect(page.top()).toContain(FAILED);
+    page.give(report(true));
+    expect(page.top()).not.toContain(FAILED);
+  });
+
+  it("un ordre refusé sur l'appareil n'annonce pas de sonde perdue", () => {
+    const page = open(() => false);
+    page.give(report(false));
+    page.touch();
+    expect(page.top()).not.toContain(FAILED);
+  });
+});

@@ -8,8 +8,9 @@ import { tutorialText } from "./tutorial";
 
 const HOUR_MS = 3_600_000;
 
-export function notEnoughText(guard: Guard, lang: Lang): string {
-  const key = guard.known === "range" ? "cut.fore.unsure" : "cut.fore.short";
+export function notEnoughText(guard: Guard, lang: Lang, canSpy = false): string {
+  const unsure = canSpy ? "cut.fore.unsure" : "cut.fore.unsureSeen";
+  const key = guard.known === "range" ? unsure : "cut.fore.short";
   return tutorialText(translate(lang, key), (name) => translate(lang, name));
 }
 
