@@ -95,6 +95,7 @@ describe("le bas d'une fiche d'envoi", () => {
     const near = dock(9);
     expect(near).toContain('data-icon="beaten"');
     expect(near).toContain(bubble);
+    expect(near).toContain('data-icon="strike"');
     expect(near).toContain("+25\u202f%");
     expect(near).toMatch(/Si vous attrapez la bulle[^<]*Victoire prévue/);
     expect(dock(8)).not.toContain(bubble);
