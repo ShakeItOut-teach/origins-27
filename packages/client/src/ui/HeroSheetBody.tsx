@@ -1,14 +1,8 @@
 import type { OrderResult, PlayerState } from "@o27/core";
 import { HERO_SLOTS } from "@o27/data";
 import type { HeroId, Order, TextKey } from "@o27/data";
-import {
-  cellsFact,
-  chanceFacts,
-  slotBonusFact,
-  slotFact,
-  slotLine,
-  uniqueBonusFact,
-} from "../game/heroFacts";
+import { chanceFacts, slotBonusFact, slotFact, slotLine, uniqueBonusFact } from "../game/heroFacts";
+import { cellsFact } from "../game/heroPurse";
 import { awayText } from "../game/heroAway";
 import { cellsProgress, slotFits, slotOf } from "../game/heroView";
 import { translate } from "../game/text";

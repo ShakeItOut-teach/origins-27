@@ -10,7 +10,6 @@ import {
   cardFacts,
   cellsRange,
   chancesHeadFacts,
-  cellsFact,
   chanceFacts,
   chestsFact,
   chestsLabel,
@@ -26,6 +25,7 @@ import {
   summaryFacts,
   uniqueFact,
 } from "./heroFacts";
+import { cellsFact } from "./heroPurse";
 import { sheetLegend } from "./heroGrowthLegend";
 import { revealsOf, summaryOf } from "./heroReveal";
 import { capsuleFact, revealFacts } from "./revealFacts";

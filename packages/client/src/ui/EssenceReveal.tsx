@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { essencePlaces } from "../game/essencePlaces";
-import { cellsFact } from "../game/heroFacts";
+import { cellsFact } from "../game/heroPurse";
 import { heroGainFact, toFindFact } from "../game/revealFacts";
 import type { Reveal } from "../game/heroReveal";
 import { heroImage, heroName, rarityName, rarityOf } from "../game/heroView";

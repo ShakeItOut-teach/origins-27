@@ -6,7 +6,6 @@ import type { HeroId } from "@o27/data";
 import { line } from "./facts";
 import type { Fact, FactIcon, LegendEntry } from "./facts";
 import {
-  cellsFact,
   chanceFacts,
   heroLegend,
   levelFact,
@@ -15,6 +14,7 @@ import {
   slotFact,
   uniqueFact,
 } from "./heroFacts";
+import { cellsFact } from "./heroPurse";
 import { levelsGained, sourcesFact, starGains, starGauges } from "./heroGrowthFacts";
 import { mealRows, mealsFor, tableOf } from "./heroMeals";
 import type { Lang } from "./text";

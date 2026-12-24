@@ -5,14 +5,17 @@ import { BALANCE, HEROES, HERO_SLOTS } from "@o27/data";
 import type { HeroId, StatId, TextKey } from "@o27/data";
 import { line, sideShape, signed } from "./facts";
 import type { Fact, FactPart } from "./facts";
+import { amberFact } from "./heroPurse";
 import { heroName, slotFits } from "./heroView";
 import { signedPercent } from "./researchTree";
 import { bonusText, changeFact, statFact } from "./statFacts";
 import { fillText, formatCount, translate } from "./text";
 import type { Lang } from "./text";
-import { isVisible } from "./unlock";
+import { isTierOpen, isVisible } from "./unlock";
 
 const t = (lang: Lang, key: TextKey): string => translate(lang, key);
+
+const duelsOpen = (tier: number): boolean => isTierOpen(BALANCE.rivals.versus.tier, tier);
 
 function outOf(lang: Lang, n: number, max: number): string {
   return fillText(t(lang, "count.outOf"), {
@@ -49,9 +52,7 @@ export function experienceNotes(lang: Lang, tier: number): string[] {
   const times = fillText(t(lang, "hero.times"), { n: timesLeviathan });
   return [
     t(lang, "hero.helpLevel"),
-    ...(tier >= BALANCE.rivals.versus.tier
-      ? [fillText(t(lang, "hero.helpHuman"), { n: timesHuman })]
-      : []),
+    ...(duelsOpen(tier) ? [fillText(t(lang, "hero.helpHuman"), { n: timesHuman })] : []),
     ...(isVisible("zoneEvents", tier) ? [`${t(lang, "event.leviathan.name")} ${times}.`] : []),
   ];
 }
@@ -59,13 +60,12 @@ export function experienceNotes(lang: Lang, tier: number): string[] {
 export function sourcesFact(lang: Lang, tier: number): Fact {
   const times = (n: number): string => fillText(t(lang, "hero.times"), { n });
   const { timesPve, timesHuman } = HEROES.experience;
-  const camps: FactPart[] =
-    tier < BALANCE.rivals.versus.tier
-      ? []
-      : [
-          { icon: sideShape("pve"), text: times(timesPve) },
-          { icon: sideShape("pvp"), text: times(timesHuman) },
-        ];
+  const camps: FactPart[] = duelsOpen(tier)
+    ? [
+        { icon: sideShape("pve"), text: times(timesPve) },
+        { icon: sideShape("pvp"), text: times(timesHuman) },
+      ]
+    : [];
   return {
     label: experienceNotes(lang, tier).join(" "),
     parts: [{ name: t(lang, "hero.fights") }, ...camps],
@@ -137,11 +137,7 @@ export function starMissing(lang: Lang, heroes: Heroes, hero: HeroId, cost: Star
     label: fillText(t(lang, "hero.gotCells"), { n: n(cells), name: heroName(lang, hero) }),
     parts: [{ icon: line("heroCells"), text: n(cells) }],
   };
-  const missingAmber: Fact = {
-    label: fillText(t(lang, "hero.amber"), { n: n(amber) }),
-    parts: [{ icon: line("amber"), text: n(amber) }],
-  };
-  return [...(cells > 0 ? [missingCells] : []), ...(amber > 0 ? [missingAmber] : [])];
+  return [...(cells > 0 ? [missingCells] : []), ...(amber > 0 ? [amberFact(lang, amber)] : [])];
 }
 
 export function levelsGained(lang: Lang, levels: number): Fact {

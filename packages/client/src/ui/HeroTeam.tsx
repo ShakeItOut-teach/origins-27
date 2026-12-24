@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 import { HERO_SLOTS } from "@o27/data";
 import type { HeroId, HeroSlot, TextKey } from "@o27/data";
 import {
-  amberFact,
   collectionFact,
   houseBonusFact,
   levelFact,
   placeBonusFact,
   slotFact,
 } from "../game/heroFacts";
+import { amberFact } from "../game/heroPurse";
 import { awayFact } from "../game/heroAway";
 import { collectionCount, hasHeroFor, heroName } from "../game/heroView";
 import { fillText, translate } from "../game/text";

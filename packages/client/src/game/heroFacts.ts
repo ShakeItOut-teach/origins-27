@@ -20,6 +20,7 @@ import type { Fact, FactIcon, FactLine, LegendEntry, LegendWords } from "./facts
 import type { ChestLoot } from "./chestLoot";
 import type { RevealSummary } from "./heroReveal";
 import { awayFact } from "./heroAway";
+import { amberFact, cellsFact } from "./heroPurse";
 import {
   cellsProgress,
   chancePercent,
@@ -142,22 +143,6 @@ export function collectionFact(lang: Lang, found: number, all: number): Fact {
       max: all,
     }),
     parts: [{ icon: line("heroes"), text: countOf(lang, found, all) }],
-  };
-}
-
-/** L'ambre qu'on a. */
-export function amberFact(lang: Lang, amber: number): Fact {
-  return {
-    label: fillText(t(lang, "hero.amber"), { n: formatCount(amber, lang) }),
-    parts: [{ icon: line("amber"), text: formatCount(amber, lang) }],
-  };
-}
-
-/** Les cellules réunies vers un héros, sur ce qu'il faut. */
-export function cellsFact(lang: Lang, n: number, max: number): Fact {
-  return {
-    label: fillText(t(lang, "hero.cellsOf"), { n, max }),
-    parts: [{ icon: line("heroCells"), text: countOf(lang, n, max) }],
   };
 }
 
