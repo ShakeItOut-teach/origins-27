@@ -144,8 +144,11 @@ Tout se passe sur la fiche du héros, de haut en bas : ce qu'il est, comment il 
   « Toutes ses étoiles » à la place de la jauge : ses essences ne promettent plus rien.
 - Au niveau le plus haut, « Niveau le plus haut » remplace la jauge, et « Dévorer » n'est plus proposé. À
   cinq étoiles, « Toutes ses étoiles » remplace les prix et le bouton.
-- Un double appui n'achète pas deux étoiles et ne confirme pas un repas : le bouton attend la fin de la
-  fête, ou que l'aperçu soit posé.
+- Un double appui n'achète pas deux étoiles, ne confirme pas un repas, et ne prend pas une étoile en
+  arrivant sur la fiche : à chaque étape et à chaque étoile, l'appui attend 0,3 s, le temps que la fiche soit
+  posée (`useSettled`). La fête, elle, ne retient pas l'étoile suivante (G-55).
+- Si un repas devient impossible pendant son aperçu (fait sur un autre appareil, un héros parti), la fiche
+  revient au choix, qui dit pourquoi.
 
 ### Ce qui se mesure (C-17)
 

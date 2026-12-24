@@ -22,6 +22,7 @@ const sheet = (state: PlayerState, hero: HeroId = HERO): string =>
       hero,
       send: spy(true).send,
       fed: false,
+      ready: () => true,
       onSaid: nothing,
       onDevour: nothing,
       onChests: nothing,

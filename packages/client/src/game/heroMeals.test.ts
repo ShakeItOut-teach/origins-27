@@ -2,7 +2,7 @@ import { devourPreview } from "@o27/core/hero-page";
 import { HEROES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { growing, grown } from "../ui/heroGrowth.fixture";
-import { mealRows, mealWarning, mealsFor, tableOf } from "./heroMeals";
+import { mealIsOff, mealRows, mealWarning, mealsFor, tableOf } from "./heroMeals";
 import { LEADER, hunt, sent, troopPlayer } from "./sorties.fixture";
 
 const EATER = "heros-mosasaure";
@@ -60,6 +60,28 @@ describe("la ligne « Dévorer » de la fiche (F-03)", () => {
   it("n'existe pas pour un héros commun, ni au niveau le plus haut", () => {
     expect(table(SMALL, 4, true)).toBe("none");
     expect(table(EATER, HEROES.maxLevel, true)).toBe("none");
+  });
+});
+
+describe("un aperçu dont le repas devient impossible revient au choix (F-03, F-05)", () => {
+  const owned = { [EATER]: grown(4), [SMALL]: grown(7) };
+  const fine = growing({ owned });
+  const out = sent(troopPlayer(), hunt(0));
+  const away = { ...out.heroes.owned, [LEADER]: grown(9), [EATER]: grown(4) };
+  const cases = {
+    "le dévoré est au niveau 1": growing({ owned: { ...owned, [SMALL]: grown(1) } }),
+    "l'un des deux est en route": { ...out, heroes: { ...out.heroes, owned: away } },
+    "le dévoreur est au plus haut": growing({
+      owned: { ...owned, [EATER]: grown(HEROES.maxLevel) },
+    }),
+  } as const;
+
+  it.each(Object.entries(cases))("%s", (_, state) => {
+    expect(mealIsOff(fine, EATER, SMALL)).toBe(false);
+    const eaten = state.heroes.owned[SMALL] === undefined ? LEADER : SMALL;
+    expect(mealIsOff(state, EATER, eaten)).toBe(true);
+    const [meal] = mealsFor("fr", state, EATER);
+    expect(meal?.refusal?.label.length).toBeGreaterThan(0);
   });
 });
 

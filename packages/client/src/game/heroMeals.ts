@@ -54,6 +54,10 @@ export function mealsFor(lang: Lang, state: PlayerState, eater: HeroId): Meal[] 
   }).sort((a, b) => b.levels - a.levels);
 }
 
+export function mealIsOff(state: PlayerState, eater: HeroId, eaten: HeroId): boolean {
+  return devourRefusal(state, eater, eaten) !== null;
+}
+
 export type Table = "none" | "open" | { readonly closed: Fact };
 
 export function tableOf(lang: Lang, state: PlayerState, eater: HeroId): Table {

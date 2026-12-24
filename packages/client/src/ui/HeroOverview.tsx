@@ -7,7 +7,6 @@ import { reducedMotion } from "../game/motion";
 import type { Lang } from "../game/text";
 import { tokenMs } from "../game/tokens";
 import { isVisible } from "../game/unlock";
-import { useSettled } from "../game/useSettled";
 import { FactView } from "./FactView";
 import { HatchParty } from "./HatchParty";
 import { HeroExperience } from "./HeroExperience";
@@ -22,6 +21,7 @@ interface Props {
   readonly hero: HeroId;
   readonly send: (order: Order) => OrderResult;
   readonly fed: boolean;
+  readonly ready: () => boolean;
   readonly onSaid: (said: string) => void;
   readonly onDevour: () => void;
   readonly onChests: () => void;
@@ -33,35 +33,40 @@ export function HeroOverview(props: Props) {
   const grows = owned !== undefined && isVisible("heroGrowth", state.tier);
   const portrait = useRef<HTMLDivElement>(null);
   const spring = useRef<HTMLSpanElement>(null);
-  const [won, setWon] = useState<"no" | "party" | "yes">("no");
-  const star = useSettled("--dur-party-again");
+  const [won, setWon] = useState({ n: 0, party: false });
   useEffect(() => {
-    if (won !== "party") return undefined;
+    if (!won.party) return undefined;
     const end = setTimeout(() => {
-      setWon("yes");
+      setWon(({ n }) => ({ n, party: false }));
     }, tokenMs("--dur-party-again"));
     return () => {
       clearTimeout(end);
     };
   }, [won]);
   const onStar = (): void => {
-    star.mark();
     portrait.current?.scrollIntoView({ block: "nearest" });
-    setWon(reducedMotion() ? "yes" : "party");
+    setWon(({ n }) => ({ n: n + 1, party: !reducedMotion() }));
     props.onSaid(starsLabel(lang, (owned?.stars ?? 0) + 1));
   };
   return (
     <>
       <div ref={portrait} className={`hero-portrait${grows ? " is-growing" : ""}`}>
-        {won === "party" && (
-          <HatchParty level="star" hero={hero} calm={false} card={portrait} mouth={spring} />
+        {won.party && (
+          <HatchParty
+            key={won.n}
+            level="star"
+            hero={hero}
+            calm={false}
+            card={portrait}
+            mouth={spring}
+          />
         )}
         <span ref={spring} className="hero-spring" aria-hidden />
         <HeroPlate hero={hero} lang={lang} size="big" unknown={owned === undefined} />
       </div>
       <div className="hero-title">
         <strong>{heroName(lang, hero)}</strong>
-        {grows && <HeroStars stars={owned.stars} lang={lang} fresh={won !== "no"} />}
+        {grows && <HeroStars stars={owned.stars} lang={lang} fresh={won.n > 0} />}
         {owned !== undefined && !grows && <FactView fact={levelFact(lang, owned.level)} />}
       </div>
       {grows && <HeroExperience lang={lang} tier={state.tier} owned={owned} fed={props.fed} />}
@@ -71,7 +76,7 @@ export function HeroOverview(props: Props) {
           lang={lang}
           hero={hero}
           send={props.send}
-          ready={star.ready}
+          ready={props.ready}
           onStar={onStar}
           onChests={props.onChests}
         />

@@ -7,6 +7,7 @@ import { noteGesture } from "../game/gestures";
 import { levelFact, roleFact } from "../game/heroFacts";
 import { experienceNotes } from "../game/heroGrowthFacts";
 import { sheetLegend } from "../game/heroGrowthLegend";
+import { mealIsOff } from "../game/heroMeals";
 import { heroName, rarityName, rarityOf } from "../game/heroView";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -68,6 +69,8 @@ export function HeroSheet(props: Props) {
   const [step, setStep] = useState<Step>({ kind: "hero" });
   const [fed, setFed] = useState(false);
   const [said, setSaid] = useState("");
+  const ready = useSettled(`${step.kind}-${String(state.heroes.owned[hero]?.stars ?? 0)}`);
+  if (step.kind === "preview" && mealIsOff(state, hero, step.eaten)) setStep({ kind: "pick" });
   const legend = useLegend("legendHeroSheet");
   const shown = legend.open;
   const eaten = step.kind === "preview" ? step.eaten : null;
@@ -79,12 +82,13 @@ export function HeroSheet(props: Props) {
     setStep({ kind: "pick" });
   };
   const toHero = (): void => {
+    setFed(false);
     setStep({ kind: "hero" });
   };
   const onFed = (level: number): void => {
+    toHero();
     setFed(true);
     setSaid(levelFact(lang, level, HEROES.maxLevel).label);
-    toHero();
   };
   // D'une étape à l'autre, le bouton touché disparaît : le focus passe au premier geste de
   // l'étape nouvelle, jamais hors de la fiche (F-12). À l'ouverture, Dialog le pose déjà.
@@ -139,6 +143,7 @@ export function HeroSheet(props: Props) {
               step={step}
               setStep={setStep}
               fed={fed}
+              ready={ready}
               onFed={onFed}
               onSaid={setSaid}
             />
@@ -170,12 +175,12 @@ function StepBody(
     readonly step: Step;
     readonly setStep: (step: Step) => void;
     readonly fed: boolean;
+    readonly ready: () => boolean;
     readonly onFed: (level: number) => void;
     readonly onSaid: (said: string) => void;
   },
 ) {
   const { state, lang, hero, step, setStep } = props;
-  const preview = useSettled("--dur-appear");
   if (step.kind === "pick")
     return (
       <DevourPick
@@ -184,7 +189,6 @@ function StepBody(
         eater={hero}
         onPick={(eaten) => {
           noteGesture("heroDevourPreview");
-          preview.mark();
           setStep({ kind: "preview", eaten });
         }}
       />
@@ -197,7 +201,7 @@ function StepBody(
         eater={hero}
         eaten={step.eaten}
         send={props.send}
-        ready={preview.ready}
+        ready={props.ready}
         onDone={props.onFed}
       />
     );

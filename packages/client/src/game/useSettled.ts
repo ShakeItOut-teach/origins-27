@@ -1,16 +1,10 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { tokenMs } from "./tokens";
 
-export interface Settled {
-  readonly ready: () => boolean;
-  readonly mark: () => void;
-}
-
-export function useSettled(wait: "--dur-appear" | "--dur-party-again"): Settled {
-  const since = useRef(Number.NEGATIVE_INFINITY);
-  const mark = useCallback(() => {
+export function useSettled(moment: string): () => boolean {
+  const since = useRef(Number.POSITIVE_INFINITY);
+  useEffect(() => {
     since.current = performance.now();
-  }, []);
-  const ready = useCallback(() => performance.now() - since.current >= tokenMs(wait), [wait]);
-  return { ready, mark };
+  }, [moment]);
+  return useCallback(() => performance.now() - since.current >= tokenMs("--dur-appear"), []);
 }
