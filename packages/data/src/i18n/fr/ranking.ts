@@ -42,7 +42,6 @@ export const frRanking = {
   "league.3.name": "Brouteur",
   "league.4.name": "Filtreur",
   "league.5.name": "Plancton",
-  "league.note": "Récompense de ligue",
 
   "quest.spyRival": "Rivaux à espionner : {n}",
   "quest.challengeRaid": "Gagnez une attaque contre un rival",

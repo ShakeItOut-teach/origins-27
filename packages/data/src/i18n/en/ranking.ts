@@ -43,7 +43,6 @@ export const enRanking = {
   "league.3.name": "Grazer",
   "league.4.name": "Filter feeder",
   "league.5.name": "Plankton",
-  "league.note": "League reward",
 
   "quest.spyRival": "Rivals to spy on: {n}",
   "quest.challengeRaid": "Win an attack against a rival",
