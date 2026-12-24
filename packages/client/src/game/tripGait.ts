@@ -1,5 +1,6 @@
 import { troopLook } from "./glyphsTroops";
 import type { Loco } from "./glyphsTroops";
+import { FULL, frac } from "./numbers";
 import type { Swimmer } from "./tripScene";
 
 export interface Beats {
@@ -17,10 +18,7 @@ interface Swum {
   turn: number;
 }
 
-const FULL = 2 * Math.PI;
-
 export const smooth = (x: number): number => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
-export const frac = (x: number): number => x - Math.floor(x);
 export const shift = (rank: number): number => frac(Math.sin(rank * 127.1 + 11.7) * 43758.5453);
 
 export const locoOf = (who: Swimmer): Loco => (who === "bubble" ? "cils" : troopLook(who).loco);

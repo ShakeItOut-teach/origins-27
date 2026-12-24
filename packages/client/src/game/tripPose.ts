@@ -1,10 +1,11 @@
 import type { ResourceId } from "@o27/data";
 import { BALANCE } from "@o27/data";
 import { filamentReach } from "./mapLayout";
+import { frac, FULL, mix } from "./numbers";
 import type { Slot } from "./tripCrew";
-import { frac, Gait, locoOf, smooth } from "./tripGait";
+import { Gait, locoOf, smooth } from "./tripGait";
 import type { Beats } from "./tripGait";
-import { alongRoad, CELL_HALF, groupAlong, mix, turnBetween } from "./tripRoad";
+import { alongRoad, CELL_HALF, groupAlong, turnBetween } from "./tripRoad";
 import type { Road, RoadPlace } from "./tripRoad";
 import type { Swimmer, SwimScene, SwimTrip } from "./tripScene";
 
@@ -38,7 +39,6 @@ export interface RoadShift {
 }
 
 const SPEEDUP = BALANCE.expedition.cancelSpeedup;
-const FULL = 2 * Math.PI;
 const STILL_STEP = 12;
 const HIDDEN_OUT = 62;
 const HIDDEN_BACK = 70;

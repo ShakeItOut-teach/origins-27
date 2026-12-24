@@ -118,7 +118,7 @@ combats touchés se compare avant et après la mise en ligne.
 - Nouveaux fichiers, dans `packages/client/src/` : `game/tripCrew.ts`, `game/tripRoad.ts`,
   `game/tripSeats.ts`, `game/tripGait.ts`, `game/tripPose.ts`, `game/tripScene.ts`,
   `game/tripGround.ts`, `game/tripStage.ts`, `game/tripStamp.ts`, `game/tripMotes.ts`,
-  `game/tripPaint.ts`, `game/useTripSwim.ts`, `game/readyBoard.ts`, `ui/MapSwim.tsx` et sa feuille.
+  `game/tripPaint.ts`, `game/numbers.ts`, `game/useTripSwim.ts`, `game/readyBoard.ts`, `ui/MapSwim.tsx` et sa feuille.
 - `game/cutTrips.ts` ne choisit plus trois images : il donne les heures, le groupe, les survivantes et
   ce qu'elles rapportent. `game/tripTime.ts` écrit le temps sous le groupe, le long de sa route.
 - Le test « le groupe avance sur la droite qui le relie à sa cible » disparaît avec la ligne droite ;

@@ -1,4 +1,5 @@
 import type { ResourceId } from "@o27/data";
+import { FULL } from "./numbers";
 import { shift } from "./tripGait";
 import type { Beats } from "./tripGait";
 import type { Pose } from "./tripPose";
@@ -14,7 +15,6 @@ export interface MoteInk {
 
 type Brush = CanvasRenderingContext2D;
 
-const FULL = 2 * Math.PI;
 const BUBBLE = 11;
 const HAIRS = 22;
 const GRAIN = 4;

@@ -1,4 +1,5 @@
 import type { Box } from "./mapBoxes";
+import { FULL, mix } from "./numbers";
 
 export interface Spot {
   readonly x: number;
@@ -64,10 +65,6 @@ const SOFTENS = 8;
 const FIT_LEAST = 0.15;
 const FIT_AROUND = 6;
 const EASE = 0.01;
-
-export const mix = (from: number, to: number, part: number): number => from + (to - from) * part;
-
-const FULL = 2 * Math.PI;
 
 export const turnBetween = (from: number, to: number): number => {
   const gap = (to - from) / FULL + 0.5;

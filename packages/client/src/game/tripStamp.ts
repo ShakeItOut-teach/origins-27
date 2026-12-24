@@ -3,6 +3,7 @@ import { engrave, hatchPath } from "./engrave";
 import type { Engraved, EngravedBody, Layer, Wash } from "./engrave";
 import { troopLook } from "./glyphsTroops";
 import type { GlyphPart, Loco, Motion } from "./glyphsTroops";
+import { FULL } from "./numbers";
 import { spareBoard } from "./readyBoard";
 import type { Beats } from "./tripGait";
 
@@ -26,7 +27,6 @@ const MARGIN = 12;
 const BOX = GRID + 2 * MARGIN;
 export const STAMP_PX = (CELL_PX * BOX) / GRID;
 const MIDDLE = GRID / 2;
-const FULL = 2 * Math.PI;
 const WASH_PART = 0.55;
 const HATCH = { alpha: 0.9, width: 0.75 } as const;
 const STIPPLE = 0.95;

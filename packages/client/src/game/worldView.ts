@@ -1,4 +1,5 @@
 import { oceanRadius } from "@o27/core";
+import { mix } from "./numbers";
 
 export interface WorldCamera {
   readonly x: number;
@@ -132,10 +133,9 @@ export function isAtStart(camera: WorldCamera, start: WorldCamera, frame: WorldF
 }
 
 export function between(from: WorldCamera, to: WorldCamera, part: number): WorldCamera {
-  const mix = (a: number, b: number): number => a + (b - a) * part;
   return {
-    x: mix(from.x, to.x),
-    y: mix(from.y, to.y),
+    x: mix(from.x, to.x, part),
+    y: mix(from.y, to.y, part),
     span: from.span * (to.span / from.span) ** part,
   };
 }

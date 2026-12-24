@@ -1,4 +1,5 @@
 import type { TroopId } from "@o27/data";
+import { FULL } from "./numbers";
 import { readyBoard, sharpness, spareBoard } from "./readyBoard";
 import { tokenMs, tokenValue } from "./tokens";
 import { paintBubble, paintLoad, paintWake } from "./tripMotes";
@@ -27,7 +28,6 @@ export interface SwimShot {
 
 type Brush = CanvasRenderingContext2D;
 
-const FULL = 2 * Math.PI;
 const COLUMNS = 6;
 const DOT_STEP = 7;
 const DOT_SIZE = 1.4;
