@@ -176,7 +176,7 @@ describe("les zones vocales de l'ADR 0164 naissent vides", () => {
     const quiet = layer(null, { id: "Spy", loot: { sugar: 40, bricks: 20, proteins: 0 } });
     expect(quiet).not.toContain("data-tuto-know");
     expect(quiet).toMatch(
-      /role="status"[^>]*>Espionner, Récompense, \+40 ATP, \+20 Lipides<\/div>$/,
+      /role="status"[^>]*>Espionner, récompense\u00a0: \+40 ATP et \+20 Lipides<\/div>$/,
     );
     const css = sheet("./TutorialLayer.css");
     expect(declared(css, ".tuto-live", "position")).toBe("absolute");

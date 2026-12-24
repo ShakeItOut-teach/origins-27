@@ -28,6 +28,7 @@ export const enTutorials = {
   "gesture.tutoScrolled": "Screen scrolled to the shown element",
   "tuto.reward": "Reward",
   "tuto.gain": "+{n} {name}",
+  "tuto.rewardVoice": "{title}, reward: {list}",
   "gesture.knowLong": "“Good to know” read over 10 s",
 
   "chapter.0.name": "Birth",

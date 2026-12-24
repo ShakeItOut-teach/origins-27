@@ -41,8 +41,8 @@ d'abord sur des dessins.
    demande d'y ajouter un nom, rien de plus.
 2. **Leur récompense reste donnée, et se voit** (Lecture de Claude). Elle s'envole vers les compteurs
    comme tout ce qui se gagne d'un coup (`ui/GainFlights.tsx`). Avec « moins d'animations »,
-   les compteurs montent sans envol. Un lecteur d'écran l'entend (F-11) : « Espionner, Récompense, +40 ATP… »,
-   dans une zone vocale née vide (ADR 0164).
+   les compteurs montent sans envol. Un lecteur d'écran l'entend (F-11), dans une zone vocale née
+   vide (ADR 0164) : « Espionner, récompense : +40 ATP et +20 Lipides ».
 3. **Rien ne se perd sous une fenêtre** (Lecture de Claude). Le tuto fini inscrit sa récompense parmi
    celles qui sont dues, sur l'appareil (`owed`, la liste de « J'ai déjà joué », ADR 0082). Elle est
    demandée quand l'écran est libre depuis une seconde (`TUTORIAL_BREATH_MS`,
@@ -69,7 +69,8 @@ Symbiosome (`openChest`, `packages/core/src/quests.ts`). Un défi pris ne donne 
 (ADR 0135). Un coffre gagné et pas pris à minuit attend au Stock, dans la Vacuole (`renewQuests`).
 Le texte dit maintenant :
 
-> « Chaque jour, de nouvelles quêtes. Leurs coffres de héros attendent dans le Symbiosome ; un coffre oublié à minuit, dans la Vacuole. »
+> « Chaque jour, de nouvelles quêtes. Leurs coffres de héros attendent dans le Symbiosome ; un
+> coffre oublié à minuit, dans la Vacuole. »
 
 L'explication d'« Espionner », qui se lit maintenant dans l'aide, avait une faute d'accord. Elle dit :
 « Plus vos Récepteurs sont hauts, plus le rapport est précis. »

@@ -31,6 +31,7 @@ export const frTutorials = {
   "gesture.tutoScrolled": "Écran défilé jusqu’à l’élément montré",
   "tuto.reward": "Récompense",
   "tuto.gain": "+{n} {name}",
+  "tuto.rewardVoice": "{title}, récompense : {list}",
 
   "chapter.0.name": "Naître",
   "chapter.1.name": "Construire",
