@@ -669,7 +669,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   (`ui/TroopGlyph.test.ts`, `ui/Slide.test.ts`) ; Gardien._
 - **G-07 — Toujours les mêmes états, dits de la même façon.** Actif ou choisi : le fond se lève
   (`--raised`) et l'icône passe à l'accent ; sur la planche, le filet passe à l'os ; sur la lame,
-  un seul anneau à l'accent (ADR 0151) ; au Centrosome, la silhouette choisie garde ses couleurs,
+  un seul anneau à l'accent (ADR 0151), et, tant qu'un organite est pris, un cercle fin et vide, à
+  l'accent aussi, sur chaque case libre (ADR 0178) ; au Centrosome, la silhouette choisie garde ses couleurs,
   c'est son nom qui passe à l'accent (ADR 0163). Verrouillé : le cadenas au trait et un filet en pointillé.
   En cours : le minuteur en Plex Mono ; sur la lame, d'une seule unité (« 12 min »), à la place du
   niveau de l'organite (G-06), là où ses voisins lui laissent de l'eau. Si d'autres chantiers de
@@ -781,7 +782,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   lame : il soulève un organite et, sur le noyau, ouvre le menu de la lame (ADR 0150) :
   « Voir en tableau », « Changer les couleurs des organites », « Changer le fond de la lame »,
   « Remettre en place ». Une ligne l'explique tant qu'il n'a pas servi, et le clavier y mène aussi (les
-  flèches, la touche Menu). Sur la carte, plus aucun appui long : chaque action a son bouton (ADR 0169). — _Gardien._
+  flèches, la touche Menu). Un organite soulevé puis lâché sur place reste pris : ses cases se
+  montrent, un toucher l'y pose, sans glisser (ADR 0178). Sur la carte, plus aucun appui long : chaque action a son bouton (ADR 0169). — _Gardien._
 - **G-20 — Toujours le coût avant l'action** : le signe de la ressource et son chiffre sont sur le
   bouton ou juste au-dessus, en corail s'il manque. — _Gardien._
 
