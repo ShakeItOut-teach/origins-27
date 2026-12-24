@@ -74,8 +74,8 @@ refuse. La route était une ligne droite : le groupe passait sous les lieux et s
 5. **Les places autour de la proie** (`game/tripSeats.ts`) évitent les étiquettes, les anneaux, les
    boutons et le bord.
 6. **Une seule toile** (`ui/MapSwim.tsx`), sous les lieux et sous la cellule, qui laisse passer le
-   doigt : toucher un lieu ou une proie n'a pas changé. Le temps restant et les repères d'un trajet
-   restent des éléments de page (`ui/MapTrips.tsx`).
+   doigt : toucher un lieu ou une proie n'a pas changé. Le temps restant (`ui/MapTrips.tsx`)
+   et le repère d'une cible (`ui/MapSpot.tsx`) restent des éléments de page.
 7. **La lumière ne tourne pas (G-28).** Une cellule se tourne vers sa route, son ombre non. Chaque
    sorte est gravée d'avance sans ses hachures ; tournée, elle les reçoit ensuite, toujours du
    côté bas et droit de l'écran, et seulement sur son corps. Ce n'est pas une exception à G-28, mais
@@ -123,8 +123,8 @@ Tout au bord de l'océan, les coordonnées de la grille s'écrivent par-dessus u
 
 ## Poids et calcul
 
-Tout est dans le morceau de la Carte, chargé à son ouverture : le premier chargement ne change pas
-(374,1 Ko avant et après). Ce morceau passe de 24,5 à 35,2 Ko compressés.
+Le dessin est dans le morceau de la Carte, chargé à son ouverture : ce morceau passe de 24,5 à 35,7 Ko
+compressés. Le premier chargement pèse 374,5 Ko, sous le plafond de 375.
 
 Mesuré sur un PC, processeur ralenti quatre fois, trois armées de 2 400 en même temps : de 1,2 à 2,8 ms
 par image selon la charge du PC (1,6 à 7,7 ms pour les cinq images sur cent les plus lentes), sur les
@@ -147,7 +147,7 @@ combats touchés se compare avant et après la mise en ligne.
 - Nouveaux fichiers, dans `packages/client/src/` : `game/tripCrew.ts`, `game/tripRoad.ts`,
   `game/tripSeats.ts`, `game/tripGait.ts`, `game/tripPose.ts`, `game/tripScene.ts`,
   `game/tripGround.ts`, `game/tripStage.ts`, `game/tripStamp.ts`, `game/tripMotes.ts`,
-  `game/tripPaint.ts`, `game/numbers.ts`, `game/useTripSwim.ts`, `game/useStillness.ts`, `game/readyBoard.ts`, `ui/MapSwim.tsx` et sa feuille.
+  `game/tripPaint.ts`, `game/numbers.ts`, `game/useTripSwim.ts`, `game/useStillness.ts`, `game/readyBoard.ts`, `game/useTripLeaves.ts`, `ui/MapSwim.tsx` et sa feuille.
 - `game/cutTrips.ts` ne choisit plus trois images : il donne les heures, le groupe, les survivantes et
   ce qu'elles rapportent. `game/tripTime.ts` écrit le temps sous le groupe, le long de sa route.
 - Le test « le groupe avance sur la droite qui le relie à sa cible » disparaît avec la ligne droite ;

@@ -75,7 +75,7 @@ const newPose = (): Pose => ({
   load: null,
 });
 
-export const turnedAt = ({ times }: SwimTrip): number => times.recalledAt ?? times.leavesAt;
+const turnedAt = ({ times }: SwimTrip): number => times.recalledAt ?? times.leavesAt;
 
 export const isHeadingBack = ({ times }: SwimTrip, now: number): boolean =>
   times.cancelled || now > times.leavesAt;
