@@ -15,10 +15,10 @@ export function GainList(props: {
   const lines = gainLines(state, id, lang);
   if (lines.length === 0) return null;
   return (
-    <ul className="gains" data-testid="gains">
+    <ul className="legend-list gains" data-testid="gains">
       {lines.map((line) => (
         <li key={line.id} data-gain={line.id}>
-          <span className="gain-icon">
+          <span className="legend-icon">
             {line.icons.map((name) => (
               <LineIcon key={name} name={name} size={20} />
             ))}
@@ -29,7 +29,7 @@ export function GainList(props: {
       ))}
       {lines.some((line) => line.grows) && (
         <li className="gains-next" data-testid="gains-next">
-          <span className="gain-icon">
+          <span className="legend-icon">
             <LineIcon name="then" size={20} />
           </span>
           <span className="gain-text">{nextWords(state, id, lang)}</span>
