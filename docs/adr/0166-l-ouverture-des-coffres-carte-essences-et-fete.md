@@ -8,6 +8,8 @@ l'ordre « un coffre après l'autre ».
 Remplacé en partie par l'ADR 0173 (23/12/2026) : un héros déjà possédé donne ses essences, au lieu
 d'une étoile ou de l'ambre ; chaque coffre donne un peu d'ambre.
 
+Remplacé en partie par l'ADR 0185 (24/12/2026) : le bilan est une liste, et un seul coffre n'en a plus.
+
 ## Ce que le propriétaire a dit
 
 Le 23/12/2026, mot pour mot :
