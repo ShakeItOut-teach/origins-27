@@ -26,15 +26,8 @@ import { trackReports } from "./reports";
 import { protectedUntil } from "./protection";
 import { defenseParts, loadLoot, oceanRivals, raidForce, raidWins, reinforcements } from "./rivals";
 import type { Loot, Rival } from "./rivals";
-import {
-  humanSpied,
-  marginSpan,
-  receptorLevel,
-  spiedLevel,
-  spiesAt,
-  spyPower,
-  spyReveal,
-} from "./spy";
+import { cellsSeen } from "./span";
+import { humanSpied, receptorLevel, spiedLevel, spiesAt, spyPower, spyReveal } from "./spy";
 import { speciesOf } from "./species";
 import { capacity, modifierPercent, travelMs, withAttackBonus } from "./stats";
 import { awaitedRaid, foughtRaid } from "./duel-raid";
@@ -177,7 +170,6 @@ export function intelOf(target: PlayerState, level: number, when: number): Human
   const res = target.resources;
   const loot = lootable(target, when);
   const cells = partySize(target.troops);
-  const span = reveal.troopsMargin === null ? null : marginSpan(cells, reveal.troopsMargin);
   return {
     at: when,
     level,
@@ -186,8 +178,7 @@ export function intelOf(target: PlayerState, level: number, when: number): Human
     bricks: reveal.available ? loot.bricks : 0,
     proteins: reveal.available ? loot.proteins : 0,
     defense: reveal.power ? fullDefense(target, when) : 0,
-    troopsLow: span?.low ?? 0,
-    troopsHigh: span?.high ?? 0,
+    ...cellsSeen(cells, reveal.troopsMargin),
     troops: reveal.everything ? partyOf(target.troops) : null,
     shieldUntil: reveal.everything ? protectedUntil(target, when) : 0,
   };

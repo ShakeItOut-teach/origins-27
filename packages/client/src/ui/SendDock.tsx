@@ -14,7 +14,7 @@ import { TroopIcon } from "./TroopGlyph";
 
 type Adding = NonNullable<Shortfall["add"]>;
 
-export function SendDock(props: {
+interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly pick: PartyPick;
@@ -26,50 +26,29 @@ export function SendDock(props: {
   readonly label: string;
   readonly testId: string;
   readonly onSend: () => void;
-}) {
+}
+
+export function SendDock(props: Props) {
   const { state, lang, pick, blocked, fight } = props;
   const free = blocked === null;
-  const missing =
-    free && fight !== undefined && pick.count > 0
-      ? shortfall(fight, pick.party, state.troops)
-      : null;
-  const add = missing?.add ?? null;
-  const spy = props.spy?.button ?? null;
+  const going = free && pick.count > 0;
+  const missing = going && fight !== undefined ? shortfall(fight, pick.party, state.troops) : null;
   return (
     <>
-      {free && fight !== undefined && (
-        <TargetForecast
-          {...{ lang, fight }}
-          party={pick.party}
-          troops={state.troops}
-          missing={missing === null ? null : missingSaid(missing, pick, props.why, lang)}
-        />
-      )}
-      {blocked !== null && (
-        <p className="send-why" data-testid={blocked.testId}>
-          {blocked.text}
-        </p>
-      )}
-      {free && fight === undefined && (
-        <p className="send-note send-empty" data-testid="send-empty">
-          {pick.count === 0 && translate(lang, "cut.fore.empty")}
-        </p>
-      )}
+      <DockSaid {...props} missing={missing} />
       {props.note !== undefined && <p className="send-note">{props.note}</p>}
       <div className="send-actions">
-        {spy !== null && (props.spy?.first === true || add === null)
-          ? spy
-          : add !== null && <AddButton {...{ lang, pick, add }} />}
+        <FirstButton {...{ lang, pick }} spy={props.spy} add={missing?.add ?? null} />
         <button
           type="button"
           className="button send-go"
-          disabled={!free || pick.count === 0}
+          disabled={!going}
           data-testid={props.testId}
           onMouseDown={keepKeyboard}
           onClick={props.onSend}
         >
           {props.label}
-          {free && pick.count > 0 && (
+          {going && (
             <>
               <LineIcon name="cells" size={20} />
               <b>{formatShortCount(pick.count, lang)}</b>
@@ -79,6 +58,39 @@ export function SendDock(props: {
       </div>
     </>
   );
+}
+
+function DockSaid(props: Props & { readonly missing: Shortfall | null }) {
+  const { state, lang, pick, blocked, fight, missing } = props;
+  if (blocked !== null)
+    return (
+      <p className="send-why" data-testid={blocked.testId}>
+        {blocked.text}
+      </p>
+    );
+  if (fight === undefined)
+    return (
+      <p className="send-note send-empty" data-testid="send-empty">
+        {pick.count === 0 && translate(lang, "cut.fore.empty")}
+      </p>
+    );
+  return (
+    <TargetForecast
+      {...{ lang, fight }}
+      party={pick.party}
+      troops={state.troops}
+      missing={missing === null ? null : missingSaid(missing, pick, props.why, lang)}
+    />
+  );
+}
+
+function FirstButton(
+  props: Pick<Props, "lang" | "pick" | "spy"> & { readonly add: Adding | null },
+) {
+  const { lang, pick, spy, add } = props;
+  const button = spy?.button ?? null;
+  if (button !== null && (spy?.first === true || add === null)) return button;
+  return add === null ? null : <AddButton {...{ lang, pick, add }} />;
 }
 
 function missingSaid(
