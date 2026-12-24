@@ -2,7 +2,7 @@ import { heroStanding, summaryFacts } from "../game/heroFacts";
 import { cellsFact } from "../game/heroPurse";
 import { summaryOf } from "../game/heroReveal";
 import type { Reveal, SummaryHero } from "../game/heroReveal";
-import { heroName, rarityOf } from "../game/heroView";
+import { heroName, rarityName, rarityOf } from "../game/heroView";
 import { gainedCells } from "../game/revealFacts";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -16,17 +16,21 @@ function SummaryLine({ one, lang }: { readonly one: SummaryHero; readonly lang: 
   const { hero, state, gathered, need } = one;
   const unknown = state === "toFind";
   const name = heroName(lang, hero);
+  const rarity = rarityOf(hero);
   const standing = heroStanding(lang, one);
   return (
-    <li className={`is-${state} rarity-${rarityOf(hero)}`}>
+    <li className={`is-${state} rarity-${rarity}`}>
       <HeroMedal hero={hero} unknown={unknown} />
       <span className="capsule-summary-way">
-        <span aria-hidden={unknown || undefined}>{name}</span>
-        {unknown && (
-          <span className="voice-only">
-            {fillText(translate(lang, "hero.cardToFind"), { name })}
-          </span>
-        )}
+        <span className="capsule-summary-name">
+          <span aria-hidden={unknown || undefined}>{name}</span>
+          {unknown && (
+            <span className="voice-only">
+              {fillText(translate(lang, "hero.cardToFind"), { name })}
+            </span>
+          )}
+          <span className="capsule-summary-rarity">{rarityName(lang, rarity)}</span>
+        </span>
         {standing !== null && <span className="capsule-summary-standing">{standing}</span>}
         {one.gauged && (
           <HeroBar label={cellsFact(lang, gathered, need).label} now={gathered} max={need} />

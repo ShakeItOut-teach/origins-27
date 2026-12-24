@@ -55,6 +55,8 @@ Dessiné sur la planche :
   le « Continuer » d'un coffre seul restent immédiats.
 - **Garder Entrée enfoncée n'actionne un bouton d'un dialogue qu'une fois**, dans tous les dialogues du jeu :
   la touche traversait toute l'ouverture d'un coffre. Les champs et les listes gardent leur répétition.
+- **La rareté est écrite à côté du nom** (« Limule Commun »), un mot de plus que sur le dessin choisi : sans
+  lui, elle ne se lisait qu'à la couleur de l'anneau et de la barre (G-57). C'est la forme de l'ouverture.
 - **Un héros débloqué qui a aussi reçu des essences** montre les deux, « Débloqué » et « +5 ».
 - **Un héros déjà au joueur** est net, sans mot. Sa barre dit le chemin vers sa prochaine étoile, comme à
   l'ouverture. À cinq étoiles, « Toutes ses étoiles » la remplace, et sa ligne va en bas. Avant que les héros

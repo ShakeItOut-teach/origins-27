@@ -1,9 +1,10 @@
+import { HERO_RARITIES } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { Reveal } from "../game/heroReveal";
-import { heroMedalImage } from "../game/heroView";
+import { heroMedalImage, rarityName } from "../game/heroView";
 import { declared } from "../game/sheetRules";
 import type { Lang } from "../game/text";
 import { readSheet } from "../game/tokenSheet.fixture";
@@ -71,7 +72,7 @@ describe("le bilan cache les héros pas encore débloqués (propriétaire, 24/12
     ]);
     expect(locked(html, OTHER)).toBe(true);
     expect(locked(html, RARE)).toBe(false);
-    expect(seenIn(itemOf(html, RARE))).toMatch(/Ichtyosaure Débloqué \+5/);
+    expect(seenIn(itemOf(html, RARE))).toMatch(/Ichtyosaure Rare Débloqué \+5/);
   });
 
   it.each(["new", "formed"] as const)(
@@ -98,6 +99,19 @@ describe("une ligne par héros, avec ses propres essences (ADR 0185)", () => {
     expect(mine).toMatch(/role="progressbar"[^>]*aria-valuemax="40"[^>]*aria-valuenow="13"/);
     expect(mine).toMatch(/aria-label="13[^"]*40 essences"/);
     expect(seenIn(itemOf(html, OTHER))).toContain("+5");
+  });
+
+  it("chaque ligne écrit la rareté de son héros, à l'œil et à la voix (G-57)", () => {
+    for (const rarity of HERO_RARITIES)
+      for (const reveal of [
+        revealFor(rarity, "cells"),
+        revealFor(rarity, "cells", { known: true }),
+        revealFor(rarity, "new"),
+      ])
+        for (const lang of ["fr", "en"] as const)
+          expect(itemOf(summary([reveal], lang), reveal.hero)).toContain(
+            `<span class="capsule-summary-rarity">${rarityName(lang, rarity)}</span>`,
+          );
   });
 
   it("un héros débloqué est en tête, sans barre ; les autres, du plus proche au plus loin", () => {
