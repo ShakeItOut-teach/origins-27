@@ -17,7 +17,7 @@
       "packages/core/src/quests.ts › gain": 69
     },
     "C-03/fichier": {
-      "packages/client/src/App.tsx": 285,
+      "packages/client/src/App.tsx": 284,
       "packages/client/src/cell/draw.ts": 190,
       "packages/core/src/player.ts": 90
     },
