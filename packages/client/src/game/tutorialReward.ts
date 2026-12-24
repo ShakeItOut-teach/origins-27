@@ -10,7 +10,6 @@ export interface TutorialReward {
   readonly loot: Readonly<Record<ResourceId, number>>;
 }
 
-/** Le tuto qui vient d'être fini pour la première fois ; rejoué ou passé, il ne rapporte rien. */
 export function rewardDue(before: TutorialSession, after: TutorialSession): TutorialId | null {
   const know = after.know;
   if (know === null || know === before.know || know.replay === true) return null;

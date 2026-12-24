@@ -105,12 +105,6 @@ function rewardWords(t: Translate, lang: Lang, reward: TutorialReward): string {
   return fillText(t("tuto.rewardVoice"), { title, list: listText(lang, gains) });
 }
 
-/**
- * Les tutos à l'écran : « À savoir » quand c'est fait (l'objectif est dans les repères du haut).
- * Le cadre du geste à faire n'est pas dessiné ici : il est posé sur l'élément lui-même
- * (ADR 0092, `game/tutorialFrame.ts`) ; sa bactérie, touchée, file à la nage (ADR 0137). Rien ne bloque : « Passer » est toujours là, « À savoir »
- * s'efface au premier toucher.
- */
 export function TutorialLayer({ t, lang, view }: { t: Translate; lang: Lang; view: TutorialView }) {
   const know = view.session.know;
   const text: TextKey | null = know === null ? null : `tuto.${know.id}.know`;

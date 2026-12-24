@@ -1,8 +1,3 @@
-/**
- * Textes français des tutos (ADR 0068) : le nom, l'objectif en une ligne, « À savoir » à la fin.
- * `{o:…}` et `{r:…}` prennent le nom d'un organite ou d'une ressource ; `{harvests}` et les autres
- * trous prennent un chiffre de l'équilibrage (`TUTORIAL_VALUES`).
- */
 export const frTutorials = {
   "tuto.kicker": "Chap. {n} · Objectif",
   "tuto.skip": "Passer",

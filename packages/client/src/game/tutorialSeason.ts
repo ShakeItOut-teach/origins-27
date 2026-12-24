@@ -1,10 +1,3 @@
-/**
- * « J'ai déjà joué » (QV-19, comme The Ants) : à une saison nouvelle, les tutos reviennent, mais
- * un joueur qui les a finis une saison d'avant peut les passer d'un coup. Leurs récompenses sont
- * gardées (ADR 0070) : quand le moteur accepte de donner l'une d'elles (il refuse celle d'un
- * chapitre pas encore ouvert), son « À savoir » s'ouvre et le hook la demande, puis la montre.
- * Rien ne touche à l’écran : `useTutorial.ts` les branche.
- */
 import { applyOrder } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { TutorialId } from "@o27/data";
