@@ -75,21 +75,9 @@ describe("la page des coffres branchée sur l'écran (ADR 0177)", () => {
     const { box, view } = page(at(300));
     const next = at(900);
     box.waits = [next];
-    view().closed("waiting");
+    view().closed();
     view();
     expect(next.scrollIntoView).toHaveBeenCalledTimes(1);
-  });
-
-  it("« Voir mes héros » remonte en haut, et le focus va à la page", () => {
-    const one = at(300);
-    const { root, scrollTo, view } = page(one);
-    const held = view();
-    held.closed("top");
-    expect(held.focusBack()).toBe(root);
-    view();
-    expect(scrollTo).toHaveBeenCalledExactlyOnceWith(0, 0);
-    expect(one.scrollIntoView).not.toHaveBeenCalled();
-    expect(view().focusBack()).toBe(one);
   });
 
   it("le focus revient sur un point déjà à l'écran", () => {

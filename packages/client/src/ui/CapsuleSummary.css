@@ -1,0 +1,49 @@
+.capsule-summary-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.capsule-summary-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.capsule-summary-list .hero-medal {
+  width: 48px;
+  height: 48px;
+}
+
+.capsule-summary-list .hero-medal.is-unknown {
+  outline: 1px dashed var(--text-soft);
+  outline-offset: 1px;
+}
+
+.capsule-summary-way {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: 600;
+}
+
+.is-toFind > .capsule-summary-way {
+  color: var(--text-soft);
+  font-weight: 400;
+}
+
+.capsule-summary-standing {
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+  font-weight: 400;
+}
+
+.is-unlocked .capsule-summary-standing {
+  color: var(--gold);
+}
+
+.capsule-summary-way .hero-gauge span {
+  background: var(--rarity);
+}

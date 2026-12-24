@@ -7,7 +7,7 @@ import { factIcons, legendOf, levelOf, line, signed } from "./facts";
 import type { Fact, FactIcon, FactLine, LegendEntry, LegendWords } from "./facts";
 import { chestGains } from "./chestGains";
 import type { ChestLoot } from "./chestLoot";
-import type { RevealSummary } from "./heroReveal";
+import type { RevealSummary, SummaryHero } from "./heroReveal";
 import { awayFact } from "./heroAway";
 import { amberFact, cellsFact } from "./heroPurse";
 import {
@@ -224,10 +224,13 @@ export function chancesHeadFacts(lang: Lang): { readonly whole: Fact; readonly c
   };
 }
 
+export function heroStanding(lang: Lang, { state, full }: SummaryHero): string | null {
+  if (state === "unlocked") return t(lang, "hero.summaryUnlocked");
+  return state === "owned" && full ? t(lang, "hero.starsMax") : null;
+}
+
 export function summaryFacts(lang: Lang, summary: RevealSummary): Fact[] {
   const rows: readonly (readonly [number, FactLine, TextKey])[] = [
-    [summary.newHeroes.length, "heroes", "hero.summaryHeroes"],
-    [summary.cells, "heroCells", "hero.summaryCells"],
     [summary.amber, "amber", "hero.summaryAmber"],
     [summary.boosts, "boost", "hero.boostsLine"],
   ];

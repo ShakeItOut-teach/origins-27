@@ -30,7 +30,6 @@ export function CapsuleOpening(props: {
   readonly lang: Lang;
   readonly returnFocus?: () => HTMLElement | null;
   readonly onClose: () => void;
-  readonly onSeeHeroes: () => void;
 }) {
   const { reveals, lang, taken = null } = props;
   const t = (key: TextKey): string => translate(lang, key);
@@ -72,11 +71,11 @@ export function CapsuleOpening(props: {
     return [...loot, ...(open ? revealLegend(lang, head, reveal) : heroLegend(lang, [head]))];
   }, [shown, lang, taken, steps.done, open, reveal, reveals, head]);
   const over = steps.done || reveal === undefined;
-  const leave = (then: () => void) => (): void => {
+  const leave = (): void => {
     if (taken !== null) sendLootFrom(taken, topRef.current);
-    then();
+    props.onClose();
   };
-  const close = { label: t("action.close"), onClose: leave(props.onClose) };
+  const close = { label: t("action.close"), onClose: leave };
   return (
     <Dialog
       veilClassName="veil capsule-veil"
@@ -107,7 +106,7 @@ export function CapsuleOpening(props: {
             {open && !over && revealSaid(lang, reveal)}
           </p>
           {over ? (
-            <CapsuleSummary reveals={reveals} lang={lang} onSeeHeroes={leave(props.onSeeHeroes)} />
+            <CapsuleSummary reveals={reveals} lang={lang} onContinue={close.onClose} />
           ) : (
             <CapsuleScene
               key={steps.index}

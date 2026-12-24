@@ -97,14 +97,11 @@ describe("toucher le coffre d'une quête (ADR 0177)", () => {
     expect(shown).toEqual([true]);
     scene()?.onClose();
     expect(shown).toEqual([true, false]);
-    for (const leave of ["onSeeHeroes", "unmount"] as const) {
-      const again: boolean[] = [];
-      const other = page(ready, again);
-      other.claim(last);
-      if (leave === "unmount") other.view.unmount();
-      else other.scene()?.onSeeHeroes();
-      expect(again).toEqual([true, false]);
-    }
+    const again: boolean[] = [];
+    const other = page(ready, again);
+    other.claim(last);
+    other.view.unmount();
+    expect(again).toEqual([true, false]);
   });
 
   it("la scène refermée, les ressources de la quête partent vers leurs compteurs", () => {
@@ -127,7 +124,7 @@ describe("toucher le coffre d'une quête (ADR 0177)", () => {
     const leaves = {
       cross: (tree: unknown) => propsOf(tree, GlyphClose)?.onClose(),
       dialog: (tree: unknown) => propsOf(tree, Dialog)?.close?.onClose(),
-      heroes: (tree: unknown) => propsOf(tree, CapsuleSummary)?.onSeeHeroes(),
+      summary: (tree: unknown) => propsOf(tree, CapsuleSummary)?.onContinue(),
     };
     for (const [path, leave] of Object.entries(leaves)) {
       const flown: string[][] = [];
@@ -135,7 +132,7 @@ describe("toucher le coffre d'une quête (ADR 0177)", () => {
       const left = vi.fn();
       const scene = mountLive(
         CapsuleOpening,
-        { reveals: [], taken: loot, lang: "fr", onClose: left, onSeeHeroes: left },
+        { reveals: [], taken: loot, lang: "fr", onClose: left },
         (tree) => {
           for (const one of walk(drawn(tree)) as ReactElement<{
             className?: string;
@@ -177,7 +174,6 @@ describe("toucher le coffre d'une quête (ADR 0177)", () => {
           taken,
           lang: "fr",
           onClose: () => undefined,
-          onSeeHeroes: () => undefined,
         }),
       );
     const loot = { sugar: 80_000_000, bricks: 0, proteins: 0, energy: 0, boosts: 0 };
@@ -205,7 +201,7 @@ describe("ce qui attend, quand la page des coffres se retrouve (ADR 0177)", () =
     return { ...made, root, waits, scrollTo, lowered: waits.scrollIntoView };
   }
 
-  it("la scène refermée y descend et lui rend le focus ; « Voir mes héros » remonte", () => {
+  it("la scène refermée y descend et lui rend le focus", () => {
     const closed = staged();
     closed.claim(last);
     expect(closed.scene()?.returnFocus?.()).toBe(closed.waits);
@@ -213,20 +209,14 @@ describe("ce qui attend, quand la page des coffres se retrouve (ADR 0177)", () =
     closed.view.tree();
     expect(closed.lowered).toHaveBeenCalledTimes(1);
     expect(closed.scrollTo).not.toHaveBeenCalled();
-    const seen = staged();
-    seen.claim(last);
-    seen.scene()?.onSeeHeroes();
-    seen.view.tree();
-    expect(seen.lowered).not.toHaveBeenCalled();
-    expect(seen.scrollTo).toHaveBeenCalledExactlyOnceWith(0, 0);
   });
 
   it("au retour de la collection, ce qui attend se voit", () => {
     const { claim, scene, view, props, lowered } = staged();
     claim(last);
-    scene()?.onSeeHeroes();
+    scene()?.onClose();
     view.set({ ...props, view: "collection" });
-    expect(lowered).not.toHaveBeenCalled();
+    lowered.mockClear();
     propsOf(view.tree(), HeroCollection)?.onBack();
     view.set({ ...props, view: "chests" });
     expect(lowered).toHaveBeenCalledTimes(1);

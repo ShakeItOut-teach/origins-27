@@ -161,7 +161,7 @@ export function HeroesView(props: Props) {
             lang={lang}
             onOpenHero={openHero}
             onBack={() => {
-              waiting.closed("waiting");
+              waiting.closed();
               props.onView("chests");
             }}
           />
@@ -191,12 +191,7 @@ export function HeroesView(props: Props) {
           returnFocus={waiting.focusBack}
           onClose={() => {
             show(null);
-            waiting.closed("waiting");
-          }}
-          onSeeHeroes={() => {
-            show(null);
-            waiting.closed("top");
-            props.onView("chests");
+            waiting.closed();
           }}
         />
       )}

@@ -19,7 +19,7 @@
 
 .capsule-stage.is-over {
   align-content: center;
-  grid-template-rows: auto auto;
+  grid-template-rows: auto minmax(0, auto);
 }
 
 .capsule-top {
@@ -77,51 +77,4 @@
 
 .capsule-stage .button-quiet {
   background: var(--night);
-}
-
-.capsule-summary {
-  display: grid;
-  gap: var(--space-3);
-  justify-items: center;
-  justify-self: center;
-  width: min(100%, 420px);
-  text-align: center;
-}
-
-.capsule-summary-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  justify-content: center;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.capsule-summary-list li {
-  display: grid;
-  gap: var(--space-1);
-  justify-items: center;
-  width: calc(var(--touch) * 1.6);
-  color: var(--text-soft);
-  font-size: var(--font-size-1);
-  text-align: center;
-}
-
-.capsule-summary-list .hero-medal.is-unknown {
-  outline: 1px dashed var(--text-soft);
-  outline-offset: 1px;
-}
-
-.reveal-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  justify-content: center;
-  color: var(--text-soft);
-  font-size: var(--font-size-4);
-}
-
-.reveal-facts > .fact:first-child {
-  color: var(--text);
 }

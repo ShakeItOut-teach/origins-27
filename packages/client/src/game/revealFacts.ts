@@ -30,7 +30,7 @@ function rankFact(lang: Lang, reveal: Reveal): Fact {
   };
 }
 
-function gainedCells(lang: Lang, { hero, cells }: Reveal): Fact {
+export function gainedCells(lang: Lang, { hero, cells }: Pick<Reveal, "hero" | "cells">): Fact {
   return {
     label: fillText(t(lang, "hero.gotCells"), { n: cells, name: heroName(lang, hero) }),
     parts: [{ icon: line("heroCells"), text: signed(lang, cells) }],
@@ -82,6 +82,8 @@ export function revealLegend(lang: Lang, head: Fact, reveal: Reveal): LegendEntr
 }
 
 export function summaryLegend(lang: Lang, summary: RevealSummary): LegendEntry[] {
-  const locked = summary.toFind.length > 0 ? [toFindFact(lang)] : [];
-  return heroLegend(lang, [...locked, ...summaryFacts(lang, summary)]);
+  const { heroes } = summary;
+  const locked = heroes.some(({ state }) => state === "toFind") ? [toFindFact(lang)] : [];
+  const gained = heroes.filter(({ cells }) => cells > 0).map((one) => gainedCells(lang, one));
+  return heroLegend(lang, [...locked, ...gained, ...summaryFacts(lang, summary)]);
 }

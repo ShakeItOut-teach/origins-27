@@ -110,7 +110,6 @@ describe("rien n'est dévoilé avant l'ouverture, et rien ne retient le joueur",
         reveals: [revealFor("mythic", "new")],
         lang: "fr",
         onClose: nothing,
-        onSeeHeroes: nothing,
       }),
     );
     expect(html).toMatch(/<p class="voice-only" role="status"[^>]*><\/p>/);

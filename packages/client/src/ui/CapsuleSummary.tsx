@@ -1,27 +1,38 @@
-import type { HeroId, TextKey } from "@o27/data";
-import { summaryFacts } from "../game/heroFacts";
+import { heroStanding, summaryFacts } from "../game/heroFacts";
+import { cellsFact } from "../game/heroPurse";
 import { summaryOf } from "../game/heroReveal";
-import type { Reveal } from "../game/heroReveal";
-import { heroName } from "../game/heroView";
+import type { Reveal, SummaryHero } from "../game/heroReveal";
+import { heroName, rarityOf } from "../game/heroView";
+import { gainedCells } from "../game/revealFacts";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { ChestSummary } from "./ChestSummary";
 import { FactView } from "./FactView";
+import { HeroBar } from "./HeroGauge";
 import { HeroMedal } from "./HeroPlate";
+import "./CapsuleSummary.css";
 
-function SummaryHero(props: {
-  readonly hero: HeroId;
-  readonly unknown: boolean;
-  readonly lang: Lang;
-}) {
-  const { hero, unknown, lang } = props;
+function SummaryLine({ one, lang }: { readonly one: SummaryHero; readonly lang: Lang }) {
+  const { hero, state, gathered, need } = one;
+  const unknown = state === "toFind";
   const name = heroName(lang, hero);
+  const standing = heroStanding(lang, one);
   return (
-    <li>
+    <li className={`is-${state} rarity-${rarityOf(hero)}`}>
       <HeroMedal hero={hero} unknown={unknown} />
-      <span aria-hidden={unknown || undefined}>{name}</span>
-      {unknown && (
-        <span className="voice-only">{fillText(translate(lang, "hero.cardToFind"), { name })}</span>
-      )}
+      <span className="capsule-summary-way">
+        <span aria-hidden={unknown || undefined}>{name}</span>
+        {unknown && (
+          <span className="voice-only">
+            {fillText(translate(lang, "hero.cardToFind"), { name })}
+          </span>
+        )}
+        {standing !== null && <span className="capsule-summary-standing">{standing}</span>}
+        {one.gauged && (
+          <HeroBar label={cellsFact(lang, gathered, need).label} now={gathered} max={need} />
+        )}
+      </span>
+      {one.cells > 0 && <FactView fact={gainedCells(lang, one)} />}
     </li>
   );
 }
@@ -29,32 +40,22 @@ function SummaryHero(props: {
 export function CapsuleSummary(props: {
   readonly reveals: readonly Reveal[];
   readonly lang: Lang;
-  readonly onSeeHeroes: () => void;
+  readonly onContinue: () => void;
 }) {
   const { reveals, lang } = props;
-  const t = (key: TextKey): string => translate(lang, key);
   const summary = summaryOf(reveals);
   return (
-    <div className="capsule-summary" data-testid="capsule-summary">
+    <ChestSummary
+      lang={lang}
+      testId="capsule-summary"
+      gains={summaryFacts(lang, summary).map((fact) => ({ fact }))}
+      onContinue={props.onContinue}
+    >
       <ul className="capsule-summary-list">
-        {summary.heroes.map((hero) => (
-          <SummaryHero key={hero} hero={hero} unknown={summary.toFind.includes(hero)} lang={lang} />
+        {summary.heroes.map((one) => (
+          <SummaryLine key={one.hero} one={one} lang={lang} />
         ))}
       </ul>
-      <span className="reveal-facts">
-        {summaryFacts(lang, summary).map((fact) => (
-          <FactView key={fact.label} fact={fact} />
-        ))}
-      </span>
-      <button
-        type="button"
-        className="button"
-        data-testid="capsule-see-heroes"
-        data-capsule-go
-        onClick={props.onSeeHeroes}
-      >
-        {t("hero.seeHeroes")}
-      </button>
-    </div>
+    </ChestSummary>
   );
 }
