@@ -1,6 +1,5 @@
 import { apexOffer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { RESOURCE_IDS } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { useId } from "react";
 import { apexPath, apexReady } from "../game/apexRace";
@@ -78,7 +77,7 @@ export function ApexDeparture(
   const { state, lang, onOpenStore } = props;
   const offer = apexOffer(state);
   const missing = apexPath(state).missing;
-  const short = RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id]);
+  const ready = apexReady(state);
   return (
     <div className="apex-departure" data-testid="apex-departure">
       <ApexGauge state={state} lang={lang} />
@@ -105,7 +104,7 @@ export function ApexDeparture(
       <button
         type="button"
         className="button"
-        disabled={offer.blocked !== null || short}
+        disabled={!ready}
         data-testid="apex-go"
         onClick={() => {
           props.onOrder({ type: "leaveWater" });
@@ -113,7 +112,7 @@ export function ApexDeparture(
       >
         {translate(lang, "action.leaveWater")}
         <WaitBadge
-          waiting={{ count: apexReady(state) ? 1 : 0, tone: "reward" }}
+          waiting={{ count: ready ? 1 : 0, tone: "reward" }}
           on="button"
           testId="apex-go-dot"
         />
