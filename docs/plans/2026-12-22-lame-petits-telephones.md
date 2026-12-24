@@ -34,6 +34,12 @@ sur 182 se touche encore, et parfois un nom visé ; à 20 px (320 × 568), les p
 toujours. Ce qui reste demande une lame plus grande. Des deux chemins écrits plus bas, le premier est
 fait ; les essais à compléter sont dans `game/slideMarks.test.ts`, plus dans `ui/SlideSheet.test.ts`.
 
+**Fait avec l'ADR 0179 (24/12/2026)** : l'eau prend toute la page et ne cède plus de place à la file.
+Au palier 9, l'organite passe de 30 à 51 px à 320 × 568 (47 px quand l'en-tête a deux lignes de
+ressources) et de 46 à 60 px à 375 × 667 ; il mesure 57 px à 360 × 640. Il ne reste sur l'eau que le
+minuteur du chantier. `game/slideMarks.test.ts` vérifie qu'il ne couvre rien, pour tout chantier, à la
+disposition d'origine, sur l'eau de six écrans dès 320 × 568.
+
 ## LP-01 — Les pastilles de la lame ne se touchent plus sous 40 px de case (après la mise en ligne)
 
 - **Rôle :** `interface-senior`

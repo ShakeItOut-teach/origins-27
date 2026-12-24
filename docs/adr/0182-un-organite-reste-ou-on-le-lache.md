@@ -7,6 +7,9 @@ tour ; dans l'ADR 0150, l'aimant, l'échange de deux organites et le pas d'une c
 dans l'ADR 0152, les places et les listes de séparation des pastilles (décisions 12, 13 et 15) ;
 dans l'ADR 0178, les cases à toucher (décision 2). Change les règles G-05, G-07 et G-19 de la
 charte (`docs/identite/charte.md`).
+Modifiée par l'ADR 0179 (24/12/2026) : l'eau va d'un bord à l'autre, la plaque n'est plus carrée,
+l'organite s'arrête à 96 px ; il ne reste sur l'eau que le minuteur (§ 7 : ni file, ni pastille réunie,
+ni nom visé).
 
 ## Contexte
 

@@ -7,6 +7,8 @@ S'appuie sur l'ADR 0150 (l'appui long sur le noyau, son menu, l'astuce sous la l
 
 Remplacé en partie par l'ADR 0170 (23/12/2026) : la note « un compagnon apprivoisé » n'existe
 plus.
+Modifié par l'ADR 0179 (24/12/2026) : la plaque n'est plus carrée, l'eau va d'un bord à l'autre, et la
+file des chantiers ne la serre plus (décisions 2 à 5). La page ne défile toujours pas.
 
 ## Contexte
 

@@ -11,6 +11,8 @@ inscrites dans l'ADR 0145 (complément « Les décisions du 21/12/2026 sur l'éq
 Modifiée par l'ADR 0182 (24/12/2026) : les cases de la lame disparaissent, et avec elles les places et
 les listes de séparation des décisions 12, 13 et 15 (`crowding`, `edgeSpot`, `CORE_CROWDING`) ; ce que
 le propriétaire y a choisi reste.
+Modifiée par l'ADR 0179 (24/12/2026) : la pastille réunie de la décision 15 disparaît, la file passe
+dans une rangée sous la lame ; la décision 17 n'a plus d'objet, LP-01 est fait.
 
 ## Contexte
 
