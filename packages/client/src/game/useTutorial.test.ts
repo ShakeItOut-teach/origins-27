@@ -230,7 +230,8 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
       expect(view(1000 + TUTORIAL_BREATH_MS).reward?.id).toBe(id);
       now().start(id);
       expect(now().reward).toBeNull();
-      now().skip();
+      const { skip: leave } = now();
+      leave();
       expect(now().session.running).toBeNull();
       expect(now().reward).toBeNull();
       expect(view(9000).reward).toBeNull();
