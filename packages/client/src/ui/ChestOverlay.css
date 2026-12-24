@@ -31,7 +31,16 @@
   --chest-tone: var(--eosin);
 }
 
-.chest-stage .glyph-close {
+.chest-veil.is-summary {
+  background: var(--night);
+}
+
+.chest-stage.is-summary {
+  gap: var(--space-2);
+  width: min(100%, 420px);
+}
+
+.chest-stage > .glyph-close {
   position: fixed;
   top: max(var(--space-3), env(safe-area-inset-top));
   right: max(var(--space-4), calc(50vw - 210px));
