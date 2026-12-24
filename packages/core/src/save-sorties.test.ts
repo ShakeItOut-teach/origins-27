@@ -1,5 +1,13 @@
+import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { advance, applyOrder, deserializeState, partySize, serializeState } from "./index";
+import {
+  advance,
+  applyOrder,
+  deserializeState,
+  partySize,
+  serializeState,
+  visiblePlaces,
+} from "./index";
 import type { PlayerState } from "./index";
 import { findPredator } from "./predators";
 import { withExperience, withSingleSorties, withoutCounter } from "./save-former.fixture";
@@ -127,6 +135,31 @@ describe("la liste des sorties dans la sauvegarde (version 34)", () => {
     for (const bad of ["-1", "1.5", '"demain"', "null"]) {
       expect(() => deserializeState(save.replace("1800782900000", bad))).toThrow(TypeError);
     }
+  });
+
+  it("une récolte automatique rappelée se relit et se réécrit à l'identique (B-20)", () => {
+    const ordered = (state: PlayerState, order: Order, now = state.now): PlayerState => {
+      const result = applyOrder(state, order, now);
+      if (!result.ok) throw new Error(result.error);
+      return result.state;
+    };
+    const home = deserializeState(SAVE_V37);
+    const [place] = visiblePlaces(home.worldSeed, home.slot);
+    if (place === undefined) throw new Error("lieu attendu");
+    const automatic = ordered(home, { type: "setAutoHarvest", on: true });
+    const sent = ordered(automatic, { type: "sendExpedition", place: place.id });
+    const back = firstSortie(sent, "expedition")?.returnsAt ?? 0;
+    const relaunched = advance(sent, back).state;
+    const out = firstSortie(relaunched, "expedition");
+    expect(out).toMatchObject({ auto: true, cancelled: false, startedAt: back });
+    const recalled = ordered(relaunched, { type: "cancelExpedition" }, back + 5_000);
+    expect(firstSortie(recalled, "expedition")).toMatchObject({
+      auto: true,
+      cancelled: true,
+      plannedReturnsAt: out?.returnsAt,
+    });
+    const text = serializeState(recalled);
+    expect(serializeState(deserializeState(text))).toBe(text);
   });
 
   it("une partie écrite avec une demi-milliseconde se relit et son groupe rentre (B-20)", () => {
