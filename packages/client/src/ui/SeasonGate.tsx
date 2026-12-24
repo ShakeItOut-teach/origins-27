@@ -17,9 +17,9 @@ import { App } from "../App";
 import { cellScene } from "../cell/scene";
 import { seasonClosed } from "../game/season-close";
 import { translate } from "../game/text";
-import { AccountSheet } from "./AccountSheet";
 import { ChatPanel } from "./ChatPanel";
 import { ClosedSeason } from "./ClosedSeason";
+import { AccountSheet } from "./LazyAccountSheet";
 
 /** Ce que reçoit le jeu, dont l'heure de l'appareil, celle que suit le magasin du jeu. */
 type Props = ComponentProps<typeof App>;

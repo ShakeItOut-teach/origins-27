@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+
+const disk = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => {
+        readFileSync: (path: URL, encoding: "utf8") => string;
+        existsSync: (path: URL) => boolean;
+      };
+    };
+  }
+).process.getBuiltinModule("node:fs");
+
+const PACKAGES = new URL("../../", import.meta.url);
+const STATIC =
+  /^(?:import|export)\s+(?!type\b)(?:[\w*{][^;]*?\sfrom\s+)?"((?:\.|@o27\/)[^"]+)";$/gm;
+
+function packageEntry(name: string): URL {
+  const [, folder = "", inside] = name.split("/");
+  const root = new URL(`${folder}/`, PACKAGES);
+  const { exports } = JSON.parse(disk.readFileSync(new URL("package.json", root), "utf8")) as {
+    readonly exports: Readonly<Record<string, string>>;
+  };
+  const target = exports[inside === undefined ? "." : `./${inside}`];
+  if (target === undefined) throw new Error(`entrée inconnue : ${name}`);
+  return new URL(target, root);
+}
+
+function fileOf(name: string, from: URL): URL {
+  if (name.startsWith("@o27/")) return packageEntry(name);
+  const found = ["", ".ts", ".tsx"]
+    .map((ending) => new URL(`${name}${ending}`, from))
+    .find((url) => /\.\w+$/.test(url.pathname) && disk.existsSync(url));
+  if (found === undefined) throw new Error(`${name} introuvable depuis ${from.pathname}`);
+  return found;
+}
+
+function loadedAtOnce(start: string): Set<string> {
+  const seen = new Set<string>();
+  const next = [new URL(start, import.meta.url)];
+  for (let file = next.pop(); file !== undefined; file = next.pop()) {
+    const path = file.href.slice(PACKAGES.href.length);
+    if (seen.has(path)) continue;
+    seen.add(path);
+    if (!/\.tsx?$/.test(path)) continue;
+    const from = file;
+    for (const [, name] of disk.readFileSync(file, "utf8").matchAll(STATIC))
+      if (name !== undefined) next.push(fileOf(name, from));
+  }
+  return seen;
+}
+
+describe("le premier chargement (F-15)", () => {
+  const first = loadedAtOnce("./main.tsx");
+
+  it("suit les imports du jeu, d'un paquet à l'autre", () => {
+    for (const path of [
+      "client/src/App.tsx",
+      "client/src/ui/OnDemandViews.tsx",
+      "client/src/ui/LazyAccountSheet.tsx",
+      "client/src/theme/tokens.css",
+      "core/src/index.ts",
+      "data/src/i18n/fr/account.ts",
+    ])
+      expect(first, path).toContain(path);
+  });
+
+  it.each([
+    "client/src/ui/AccountSheet.tsx",
+    "client/src/ui/AccountLink.tsx",
+    "client/src/ui/SettingsEntries.tsx",
+    "client/src/ui/SoundPanel.tsx",
+    "client/src/ui/ZoomPanel.tsx",
+    "client/src/ui/NotifyPanel.tsx",
+    "client/src/ui/LegalPanel.tsx",
+    "client/src/ui/DeletePanel.tsx",
+    "client/src/ui/UpdatesPanel.tsx",
+    "client/src/game/updates.ts",
+    "data/src/updates.ts",
+    "data/src/i18n/fr/updates.ts",
+    "data/src/i18n/en/updates.ts",
+    "data/src/i18n/updates-science.ts",
+  ])("ne porte pas %s : « Ma partie » et « Nouveautés » viennent à leur ouverture", (path) => {
+    expect(disk.existsSync(new URL(path, PACKAGES))).toBe(true);
+    expect(first).not.toContain(path);
+  });
+});
