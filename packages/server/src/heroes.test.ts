@@ -40,7 +40,7 @@ async function storedIn(shape: (state: PlayerState) => object) {
   return { deps, repo };
 }
 
-async function stored(shape: (state: PlayerState) => object): Promise<ServerDeps> {
+async function stored(shape: (state: PlayerState) => PlayerState): Promise<ServerDeps> {
   return (await storedIn(shape)).deps;
 }
 
