@@ -162,11 +162,7 @@ function homeCells(worldSeed: number, zone: number): readonly Point[] {
   const key = `${String(worldSeed)}/${String(zone)}`;
   const known = homesCache.get(key);
   if (known !== undefined) return known;
-  const homes = filledCells(cells, organisms, {
-    clearance: OCEAN.move.clearance,
-    reach: OCEAN.move.searchCells,
-    isInside: ({ x, y }) => zoneAt(x, y) === zone,
-  });
+  const homes = filledCells(cells, organisms, ({ x, y }) => zoneAt(x, y) === zone);
   if (homesCache.size >= HOMES_KEPT) homesCache.clear();
   homesCache.set(key, homes);
   return homes;

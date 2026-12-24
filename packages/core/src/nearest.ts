@@ -1,3 +1,4 @@
+import { BALANCE } from "@o27/data";
 import type { Point } from "./world";
 
 export function nearestCell(
@@ -25,14 +26,12 @@ export function nearestCell(
   return null;
 }
 
-export interface Room {
-  readonly clearance: number;
-  readonly reach: number;
-  readonly isInside: (cell: Point) => boolean;
-}
-
-export function filledCells(cells: readonly Point[], count: number, room: Room): readonly Point[] {
-  const { clearance, reach, isInside } = room;
+export function filledCells(
+  cells: readonly Point[],
+  count: number,
+  isInside: (cell: Point) => boolean,
+): readonly Point[] {
+  const { clearance, searchCells } = BALANCE.ocean.move;
   const filled = [...cells];
   const isFree = (cell: Point): boolean =>
     isInside(cell) &&
@@ -40,7 +39,7 @@ export function filledCells(cells: readonly Point[], count: number, room: Room):
   while (filled.length < count) {
     const crowded = cells[filled.length % cells.length];
     if (crowded === undefined) break;
-    filled.push(nearestCell(crowded, reach, isFree) ?? crowded);
+    filled.push(nearestCell(crowded, searchCells, isFree) ?? crowded);
   }
   return filled;
 }
