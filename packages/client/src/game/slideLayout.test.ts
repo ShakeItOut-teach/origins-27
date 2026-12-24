@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { RING_ORDER } from "../cell/slots";
 import {
   DEFAULT_LAYOUT,
+  UNIT_MOST,
   fieldOf,
   isFree,
   moveTo,
@@ -18,9 +19,9 @@ import type { Disc, Field, Point } from "./slideLayout";
 import type { Layout, Movable, Place } from "./slidePlace";
 
 const ALL: readonly Movable[] = RING_ORDER;
-const SQUARE = fieldOf(600, 600);
+const SQUARE = fieldOf(540, 540);
 const TALL = fieldOf(360, 560);
-const WIDE = fieldOf(1200, 500);
+const WIDE = fieldOf(1080, 450);
 const SHAPES: readonly (readonly [string, Field])[] = [
   ["carrée", SQUARE],
   ["haute", TALL],
@@ -52,11 +53,27 @@ const somewhere = (rng: { next: () => number }): Place => ({ x: rng.next(), y: r
 
 describe("la plaque, mesurée en organites (ADR 0182)", () => {
   it("un organite fait un sixième du petit côté, quelle que soit la forme", () => {
-    expect(SQUARE).toEqual({ cols: 6, rows: 6, unit: 100 });
+    expect(SQUARE).toEqual({ cols: 6, rows: 6, unit: 90 });
     expect(TALL.cols).toBe(6);
     expect(TALL.rows).toBeCloseTo(9.33, 2);
     expect(WIDE.rows).toBeCloseTo(6);
     expect(WIDE.cols).toBeCloseTo(14.4);
+  });
+
+  it("sur un grand écran, l'organite cesse de grandir : c'est l'eau qui s'étend (ADR 0179)", () => {
+    expect(fieldOf(576, 700).unit).toBe(UNIT_MOST);
+    expect(fieldOf(768, 768)).toEqual({ cols: 8, rows: 8, unit: UNIT_MOST });
+    expect(fieldOf(400, 768).unit).toBeCloseTo(400 / 6);
+  });
+
+  it("la même disposition, d'une eau à l'autre : chacun garde sa part, rien ne se touche", () => {
+    const waters = [fieldOf(304, 283), fieldOf(359, 370), fieldOf(396, 603), fieldOf(768, 768)];
+    const saved: Layout = { ...DEFAULT_LAYOUT, wall: { x: 1, y: 0 }, golgi: { x: 1, y: 1 } };
+    for (const field of waters) {
+      const shown = settleLayout(ALL, saved, field, CELL);
+      expect(shown).toEqual(saved);
+      expect(crowded(shown, field)).toEqual([]);
+    }
   });
 
   it("une part devient un point, et revient ; le bord reste le bord sur toute forme", () => {

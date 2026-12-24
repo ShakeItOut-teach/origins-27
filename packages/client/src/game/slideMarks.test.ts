@@ -1,7 +1,7 @@
 import { createRng } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { RING_ORDER } from "../cell/slots";
-import { fieldOf, settleLayout, toPoint } from "./slideLayout";
+import { UNIT_MOST, fieldOf, settleLayout, toPoint } from "./slideLayout";
 import type { Point, Shown } from "./slideLayout";
 import {
   MARK_PX,
@@ -129,5 +129,9 @@ describe("le minuteur du chantier se pose selon la place réelle (ADR 0179, 0182
   it("de « 12 min » à « 45 s », il garde sa taille : rien ne bouge", () => {
     expect(timerChars("45 s")).toBe(timerChars("12 min"));
     expect(timerChars("12 h 30 min")).toBeGreaterThan(timerChars("12 min"));
+  });
+
+  it("sur un grand écran, l'organite s'arrête à deux fois la taille d'une touche", () => {
+    expect(fieldOf(768, 768).unit).toBe(UNIT_MOST);
   });
 });

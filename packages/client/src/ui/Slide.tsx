@@ -64,60 +64,51 @@ export function Slide(props: Props) {
   // Le réglage des couleurs fermé, l'organite choisi est lâché.
   if (!choosing && picked !== null) setPicked(null);
   const zone = translate(lang, zoneNameKey(state.zone));
-  const here = flagLook({ here: shown });
   const away = flagLook({ away: !shown });
-  // La lame prend la place qui reste sur la page de la Cellule, carrée (ADR 0149) ; ses réglages
-  // s'ouvrent par-dessus le bas de l'écran, sans la pousser (ADR 0152, décision 16).
   return (
     <>
-      <div
-        className={`slide-room ${here.className}`.trim()}
-        data-testid="slide-room"
-        {...here.data}
+      <section
+        className={`slide ${away.className}`.trim()}
+        {...away.data}
+        style={stainOf(look.stain)}
+        aria-label={t("slide.label")}
+        data-testid="slide"
       >
-        <section
-          className={`slide ${away.className}`.trim()}
-          {...away.data}
-          style={stainOf(look.stain)}
-          aria-label={t("slide.label")}
-          data-testid="slide"
-        >
-          <header className="slide-head">
-            <p className="slide-tag">
-              <span className="slide-species">{speciesOf(state).name}</span>
-              <span className="slide-zone">{zone}</span>
-            </p>
-            <div role="status">
-              {tip !== null && (
-                <p className="slide-tip" data-testid="slide-tip">
-                  {tip}
-                </p>
-              )}
-            </div>
-          </header>
-          <div className="slide-field" ref={field}>
-            {children}
-            {slots.length > 0 && (
-              <SlideLayer
-                state={state}
-                lang={lang}
-                slots={slots}
-                look={look}
-                onLook={props.onLook}
-                movable={arrangeable}
-                choosing={choosing}
-                picked={choosing ? picked : null}
-                aimed={props.aimed}
-                waiting={props.waiting}
-                onPick={props.onPick}
-                onChoose={setPicked}
-                onLift={props.onLift}
-                onHold={setHeld}
-              />
+        <header className="slide-head">
+          <p className="slide-tag">
+            <span className="slide-species">{speciesOf(state).name}</span>
+            <span className="slide-zone">{zone}</span>
+          </p>
+          <div role="status">
+            {tip !== null && (
+              <p className="slide-tip" data-testid="slide-tip">
+                {tip}
+              </p>
             )}
           </div>
-        </section>
-      </div>
+        </header>
+        <div className="slide-field" ref={field}>
+          {children}
+          {slots.length > 0 && (
+            <SlideLayer
+              state={state}
+              lang={lang}
+              slots={slots}
+              look={look}
+              onLook={props.onLook}
+              movable={arrangeable}
+              choosing={choosing}
+              picked={choosing ? picked : null}
+              aimed={props.aimed}
+              waiting={props.waiting}
+              onPick={props.onPick}
+              onChoose={setPicked}
+              onLift={props.onLift}
+              onHold={setHeld}
+            />
+          )}
+        </div>
+      </section>
       {open !== null && (
         <SlideTools
           lang={lang}

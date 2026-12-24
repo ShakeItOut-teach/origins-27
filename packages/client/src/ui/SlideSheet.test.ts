@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SLIDE_SIZE } from "../game/slideLayout";
+import { SLIDE_SIZE, UNIT_MOST } from "../game/slideLayout";
 import { MARK_PX } from "../game/slideMarks";
 import { declared } from "../game/sheetRules";
 
@@ -64,12 +64,14 @@ function tokenPx(name: string): number {
 }
 
 describe("la plaque libre (ADR 0182)", () => {
-  it("la feuille et le calcul mesurent l'organite pareil, sans supposer la plaque carrée", () => {
+  it("la feuille et le calcul mesurent l'organite pareil, avec le même plafond (ADR 0179)", () => {
     const slide = sheet("Slide.css");
     expect(declared(slide, ".slide-field", "--slide-size")).toBe(String(SLIDE_SIZE));
     expect(declared(slide, ".slide-field", "--slide-unit")).toBe(
-      "calc(100cqmin / var(--slide-size))",
+      "min(100cqmin / var(--slide-size), var(--slide-unit-most))",
     );
+    expect(declared(slide, ".slide-field", "--slide-unit-most")).toBe("calc(2 * var(--touch))");
+    expect(UNIT_MOST).toBe(2 * tokenPx("--touch"));
     expect(declared(slide, ".slide-field", "container-type")).toBe("size");
     const where = ".slide-organelle, .slide-landing";
     const layer = sheet("SlideLayer.css");

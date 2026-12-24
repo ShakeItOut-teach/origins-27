@@ -9,14 +9,6 @@ import { CellStage } from "./CellStage";
 import { MomentNotes } from "./MomentNotes";
 import type { Moments } from "./MomentNotes";
 
-/**
- * La page de la Cellule ne défile jamais (ADR 0149). Le propriétaire, le 20/12/2026 : « pas de
- * défilement possible lorsque l'on est sur la page principale (noyau). » Le vrai contrôle se fait
- * dans un navigateur (`scripts/essais/cellule-fixe.cjs` : six tailles d'écran, trois paliers, une
- * note montrée) ; ce test garde, à chaque `pnpm check`, ce qui le rend possible : la page à la
- * hauteur de l'écran, la lame qui prend la place qui reste en restant carrée, les notes qui
- * flottent au lieu de pousser, et rien de coupé par un `overflow: hidden`.
- */
 const NOW = Date.UTC(2026, 11, 20, 9, 0);
 const player = (tier: number): PlayerState => ({
   ...createPlayer(3, NOW - 86_400_000, NOW),
@@ -64,23 +56,38 @@ describe("la page de la Cellule tient dans l'écran, à tout palier (ADR 0149)",
     expect(sheet).not.toMatch(/overflow(-y)?:\s*(hidden|clip)/);
   });
 
-  it("la lame prend la place qui reste : le plus petit de la largeur et de la hauteur, carrée", () => {
+  it("l'eau va d'un bord à l'autre, sur la lame comme sur le tableau (ADR 0179)", () => {
+    const water = (name: string): string | null =>
+      declared(
+        file("./CellStage.css"),
+        ".cell-stage:not(.is-away)::before, .slide:not(.is-away)::before",
+        name,
+      );
+    expect(water("position")).toBe("absolute");
+    expect(water("inset")).toBe("0 calc(-1 * var(--page-side, 0px))");
+    expect(water("background")).toBe("var(--slide-water)");
+    expect(water("pointer-events")).toBe("none");
+    expect(declared(file("./CellStage.css"), ".cell-stage", "width")).toBe("100%");
+  });
+
+  it("la plaque prend toute la place entre son nom et la rangée du bas, sans rester carrée (ADR 0179)", () => {
     const sheet = file("./Slide.css");
-    expect(declared(sheet, ".slide-room.is-here", "container-type")).toBe("size");
-    expect(declared(sheet, ".slide-room.is-here .slide", "width")).toBe(
-      "min(100cqw, 100cqh - var(--slide-top))",
-    );
-    expect(declared(sheet, ".slide-field", "aspect-ratio")).toBe("1");
-    // Plus de largeur écrite en dur pour la lame, et rien de coupé autour d'elle.
-    expect(declared(sheet, ".slide", "width") ?? "").not.toMatch(/\d+px/);
-    for (const selector of [
-      ".slide",
-      ".slide-room.is-here",
-      ".slide-room.is-here .slide",
-      ".slide-field",
-    ]) {
+    expect(declared(sheet, ".slide", "flex")).toBe("1 1 0");
+    expect(declared(sheet, ".slide-field", "flex")).toBe("1 1 0");
+    expect(declared(sheet, ".slide-field", "aspect-ratio")).toBeNull();
+    expect(declared(sheet, ".slide-field", "container-type")).toBe("size");
+    for (const selector of [".slide", ".slide-field"])
       expect(rule(sheet, selector)).not.toMatch(/overflow(-y)?:\s*(hidden|clip)/);
-    }
+  });
+
+  it("une file qui arrive ou qui part ne change pas la taille de la plaque : la place du dessous est gardée (ADR 0179)", () => {
+    const sheet = file("./CellStage.css");
+    expect(declared(sheet, ".cell-more", "height")).toBe("var(--touch)");
+    expect(declared(sheet, ".cell-more", "flex")).toBe("none");
+    expect(declared(sheet, ".cell-foot", "height")).toBe("var(--space-6)");
+    expect(declared(sheet, ".cell-foot", "flex")).toBe("none");
+    for (const empty of [player(0), player(4)])
+      expect(stage(empty)).toContain('data-testid="cell-more"');
   });
 
   it("la page s'assemble dans un seul conteneur ; la légende et son « ? » sur une ligne", () => {
@@ -88,17 +95,16 @@ describe("la page de la Cellule tient dans l'écran, à tout palier (ADR 0149)",
     expect(markup).toMatch(/^<div[^>]*data-testid="cell-stage">/);
     expect(markup).toMatch(/<div[^>]*data-testid="cell-foot"><p[^>]*data-testid="cell-caption">/);
     // Le « ? » se charge à la demande (SlideParts) : CellStageLegend.test le voit rangé dans la ligne.
-    expect(markup).toMatch(/data-testid="slide-room" data-here="true"/);
   });
 
   it("ailleurs que sur la Cellule, le conteneur et la lame ne prennent aucune place", () => {
     const markup = stage(player(2), false);
     expect(markup).toMatch(/^<div[^>]*data-testid="cell-stage" data-away="true">/);
-    expect(markup).toMatch(/data-testid="slide-room">/);
+    expect(markup).toMatch(/data-away="true"[^>]*data-testid="slide"/);
     expect(markup).not.toContain("cell-foot");
     const sheet = file("./CellStage.css");
     expect(declared(sheet, ".cell-stage.is-away", "display")).toBe("contents");
-    expect(declared(file("./Slide.css"), ".slide-room", "display")).toBe("contents");
+    expect(declared(file("./Slide.css"), ".slide.is-away", "position")).toBe("fixed");
   });
 
   it("les notes du moment flottent sur la Cellule au téléphone : elles ne poussent pas la page", () => {

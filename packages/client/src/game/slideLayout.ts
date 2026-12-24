@@ -2,6 +2,7 @@ import { RING_ORDER } from "../cell/slots";
 import type { Layout, Movable, Place } from "./slidePlace";
 
 export const SLIDE_SIZE = 6;
+export const UNIT_MOST = 96;
 
 const HALF = 0.5;
 const SLACK = 0.002;
@@ -26,7 +27,7 @@ export interface Field {
 export type Shown = Readonly<Record<Movable, Place>>;
 
 export function fieldOf(width: number, height: number): Field {
-  const unit = Math.min(width, height) / SLIDE_SIZE;
+  const unit = Math.min(Math.min(width, height) / SLIDE_SIZE, UNIT_MOST);
   return { cols: width / unit, rows: height / unit, unit };
 }
 
