@@ -4,7 +4,14 @@ import type { OrganelleId, TextKey, TroopId } from "@o27/data";
 import { useId, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
 import { birthTime, strongLabel, troopSheet } from "../game/centrosome";
-import { birthCount, birthLimit, birthMax, growthOf, showsDefense } from "../game/centrosomeView";
+import {
+  askedBefore,
+  birthCount,
+  birthLimit,
+  birthMax,
+  growthOf,
+  showsDefense,
+} from "../game/centrosomeView";
 import type { Asked } from "../game/centrosomeView";
 import { isDoubleSend } from "../game/doubleSend";
 import type { Sent } from "../game/doubleSend";
@@ -87,6 +94,7 @@ export function TroopTray(props: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const formRef = useRef<HTMLFormElement>(null);
   const lastSent = useRef<Sent | null>(null);
+  const unslid = useRef<Asked | null>(null);
   const why = useId();
   const keyboard = useKeyboardRoom();
   const [quiet, setQuiet] = useState(false);
@@ -134,7 +142,12 @@ export function TroopTray(props: Props) {
           )
         }
         onValue={(value, by) => {
-          onAsked({ count: value, by: by === "undone" ? "slid" : by });
+          if (by === "undone") {
+            onAsked(askedBefore(state, troop, props.asked, unslid.current, value));
+            return;
+          }
+          if (by === "slid" && props.asked.by !== "slid") unslid.current = props.asked;
+          onAsked({ count: value, by });
         }}
       >
         <TroopWorth {...{ state, lang, troop }} />

@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LAST_BIRTH_KEY } from "../game/birthMemory";
 import { ONE_BIRTH } from "../game/centrosomeView";
+import type { Asked } from "../game/centrosomeView";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { shortfalls } from "../game/missing";
 import type * as Missing from "../game/missing";
@@ -225,6 +226,31 @@ describe("les touchers", () => {
       { count: 20, by: "typed" },
     ]);
   });
+
+  it.each<Asked>([
+    ONE_BIRTH,
+    { count: 37, by: "typed" },
+    { count: 52, by: "max" },
+    { count: 9, by: "slid" },
+  ])(
+    "un glissement annulé par le défilement rend le nombre d'avant et la façon dont il avait été choisi",
+    (before) => {
+      const page = screen(player({}));
+      const slide = (value: number, by: "slid" | "undone"): void => {
+        const { bar } = page.render();
+        const slider = walk(TroopTray(bar)).find((node) => node.type === TroopSlider)?.props;
+        (slider as unknown as Parameters<typeof TroopSlider>[0]).onValue(value, by);
+      };
+      page.render().bar.onAsked(before);
+      slide(before.count, "undone");
+      expect(page.render().bar.asked).toEqual(before);
+      slide(20, "slid");
+      slide(24, "slid");
+      expect(page.render().bar.asked).toEqual({ count: 24, by: "slid" });
+      slide(before.count, "undone");
+      expect(page.render().bar.asked).toEqual(before);
+    },
+  );
 
   it("la faim en tête suit le nombre demandé (ADR 0163)", () => {
     const { render } = screen(player({ toxic: 3 }));
