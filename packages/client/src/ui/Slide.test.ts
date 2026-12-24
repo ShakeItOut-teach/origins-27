@@ -93,6 +93,7 @@ function layer(
       choosing: picked !== null,
       picked,
       drag: null,
+      holding: null,
       bind: () => HANDLERS,
       onPick: noop,
       onChoose: noop,

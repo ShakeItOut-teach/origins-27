@@ -55,6 +55,8 @@ function harness(enabled = true) {
   const shown: (Drag | null)[] = [];
   const dropped: [Movable, number][] = [];
   const lifted: Movable[] = [];
+  const kept: Movable[] = [];
+  const cuts: number[] = [];
   const clock = fakeClock();
   const dragger = slideDragger({
     enabled: () => enabled,
@@ -63,6 +65,8 @@ function harness(enabled = true) {
     drop: (id, spot) => dropped.push([id, spot]),
     wait: clock.wait,
     lifted: (id) => lifted.push(id),
+    keep: (id) => kept.push(id),
+    cut: () => cuts.push(1),
   });
   let stopped = 0;
   const click = (id: Movable): number => {
@@ -73,7 +77,7 @@ function harness(enabled = true) {
     });
     return stopped;
   };
-  return { dragger, shown, dropped, lifted, click, pass: clock.pass };
+  return { dragger, shown, dropped, lifted, kept, cuts, click, pass: clock.pass };
 }
 
 describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () => {
@@ -108,19 +112,20 @@ describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () 
     expect(shown).toEqual([{ id: "cilia", dx: 0, dy: 0 }]);
   });
 
-  it("un doigt qui bouge avant la fin de l'appui fait défiler : rien ne se soulève ni ne se pose", () => {
-    const { dragger, shown, dropped, lifted, click, pass } = harness();
+  it("un doigt qui bouge avant la fin de l'appui ne soulève ni ne pose rien, même repris par le navigateur", () => {
+    const { dragger, shown, dropped, lifted, kept, cuts, click, pass } = harness();
     const from = centre(0, 3);
     const handlers = dragger.bind("cilia");
     handlers.onPointerDown(pointer(from.x, from.y));
     pass(HOLD_MS / 2);
     handlers.onPointerMove(pointer(from.x, from.y + 40));
     pass(HOLD_MS);
-    // Le navigateur reprend le geste pour défiler.
     handlers.onPointerCancel();
     expect(lifted).toEqual([]);
     expect(shown.filter((drag) => drag !== null)).toEqual([]);
     expect(dropped).toEqual([]);
+    expect(kept).toEqual([]);
+    expect(cuts).toEqual([]);
     expect(click("cilia")).toBe(0);
   });
 
@@ -134,7 +139,7 @@ describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () 
   });
 
   it("soulevé, il suit le doigt puis s'aimante à la case la plus proche ; le clic qui suit n'ouvre rien", () => {
-    const { dragger, shown, dropped, click, pass } = harness();
+    const { dragger, shown, dropped, kept, click, pass } = harness();
     const from = centre(0, 3);
     const to = centre(2, 0);
     const handlers = dragger.bind("cilia");
@@ -148,6 +153,7 @@ describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () 
     const spot = SPOTS.findIndex((one) => one.col === 2 && one.row === 0);
     expect(nearestSpot(2.8, 0.3)).toBe(spot);
     expect(dropped).toEqual([["cilia", spot]]);
+    expect(kept).toEqual([]);
     // Le clic qui suit le glisser n'ouvre rien ; le suivant, si.
     expect(click("cilia")).toBe(2);
     expect(click("cilia")).toBe(0);
@@ -181,8 +187,8 @@ describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () 
     }
   });
 
-  it("un glisser repris par le navigateur repose l'organite sans le déplacer", () => {
-    const { dragger, shown, dropped, pass } = harness();
+  it("un glisser repris par le navigateur après le soulèvement garde l'organite pris, sans le déplacer", () => {
+    const { dragger, shown, dropped, kept, cuts, pass } = harness();
     const handlers = dragger.bind("vacuole");
     handlers.onPointerDown(pointer(100, 100));
     pass(HOLD_MS);
@@ -191,6 +197,23 @@ describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () 
     handlers.onPointerUp(pointer(300, 300));
     expect(shown.at(-1)).toBeNull();
     expect(dropped).toEqual([]);
+    expect(kept).toEqual(["vacuole"]);
+    expect(cuts).toHaveLength(1);
+  });
+
+  it("soulevé puis lâché sur sa case, il reste pris ; le clic qui suit n'ouvre rien", () => {
+    const { dragger, dropped, kept, cuts, pass } = harness();
+    const at = centre(0, 3);
+    const handlers = dragger.bind("cilia");
+    handlers.onPointerDown(pointer(at.x, at.y));
+    pass(HOLD_MS);
+    handlers.onPointerMove(pointer(at.x + 20, at.y + 12));
+    handlers.onPointerUp(pointer(at.x + 20, at.y + 12));
+    expect(kept).toEqual(["cilia"]);
+    expect(dropped).toEqual([]);
+    expect(cuts).toEqual([]);
+    expect(dragger.swallow()).toBe(true);
+    expect(dragger.swallow()).toBe(false);
   });
 
   it("un autre organite ne suit pas le doigt posé sur le premier", () => {

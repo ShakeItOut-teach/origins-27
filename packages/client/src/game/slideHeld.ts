@@ -1,0 +1,63 @@
+export type TouchedPlace = "spot" | "through" | "elsewhere";
+
+export interface HeldTouch {
+  readonly type: string;
+  readonly preventDefault: () => void;
+  readonly stopPropagation: () => void;
+}
+
+const TOUCHES = ["pointerdown", "click", "contextmenu"] as const;
+
+interface Near {
+  readonly closest: (selector: string) => unknown;
+}
+
+const isNear = (target: unknown): target is Near =>
+  typeof target === "object" && target !== null && "closest" in target;
+
+export function touchedPlace(target: unknown): TouchedPlace {
+  if (!isNear(target)) return "elsewhere";
+  if (target.closest("[data-slide-spot]") !== null) return "spot";
+  return target.closest("[role=tablist], [role=dialog]") === null ? "elsewhere" : "through";
+}
+
+export interface HeldWays {
+  readonly swallow: () => boolean;
+  readonly release: () => void;
+  readonly leave: () => void;
+}
+
+export function heldTouch(event: HeldTouch, place: TouchedPlace, ways: HeldWays): void {
+  if (event.type === "pointerdown") ways.swallow();
+  else if (ways.swallow()) {
+    event.preventDefault();
+    event.stopPropagation();
+    return;
+  }
+  if (event.type === "contextmenu") event.preventDefault();
+  if (place === "spot") return;
+  if (event.type !== "pointerdown") ways.release();
+  if (place === "through") return;
+  event.stopPropagation();
+  if (event.type === "click") event.preventDefault();
+}
+
+export function keepHeld(
+  screen: Pick<Window, "addEventListener" | "removeEventListener">,
+  ways: HeldWays,
+): () => void {
+  const touch = (event: Event): void => {
+    heldTouch(event, touchedPlace(event.target), ways);
+  };
+  const key = (event: KeyboardEvent): void => {
+    if (event.key !== "Escape") return;
+    event.stopPropagation();
+    ways.leave();
+  };
+  for (const type of TOUCHES) screen.addEventListener(type, touch, true);
+  screen.addEventListener("keydown", key, true);
+  return () => {
+    for (const type of TOUCHES) screen.removeEventListener(type, touch, true);
+    screen.removeEventListener("keydown", key, true);
+  };
+}

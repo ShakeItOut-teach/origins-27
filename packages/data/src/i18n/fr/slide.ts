@@ -8,6 +8,9 @@ export const frSlide = {
   "slide.organelleNew": "{o}, à construire",
   "slide.tip":
     "Gardez le doigt sur un organite pour le déplacer, sur le noyau pour les réglages de la lame.",
+  "slide.place": "Touchez la case où le poser.",
+  "slide.spotFree": "Poser ici, case {n}",
+  "slide.spotTaken": "Échanger avec {o}, case {n}",
   "slide.menu": "Réglages de la lame",
   "slide.toTable": "Voir en tableau",
   "slide.toSlide": "Voir la lame",
@@ -36,6 +39,8 @@ export const frSlide = {
   "gesture.cellTable": "Cellule\u00A0: vue Tableau ouverte",
   "gesture.nextStep": "Prochain pas touché",
   "gesture.slideLift": "Lame\u00A0: organite soulevé (appui long)",
+  "gesture.slideCut": "Lame\u00A0: glisser coupé par le navigateur",
+  "gesture.slideTap": "Lame\u00A0: organite posé d’un toucher",
   "gesture.nucleusMenu": "Lame\u00A0: menu du noyau ouvert",
   "gesture.menuSlide": "Menu du noyau\u00A0: «\u00A0Voir la lame\u00A0»",
   "gesture.menuColors": "Menu du noyau\u00A0: «\u00A0Changer les couleurs\u00A0»",

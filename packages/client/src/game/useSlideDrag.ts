@@ -1,10 +1,3 @@
-/**
- * Soulever un organite et le glisser sur la lame (ADR 0150) : un appui long le soulève (une courte
- * vibration le dit, s'il y en a une), puis il suit le doigt et s'aimante, lâché, à la case la plus
- * proche (`nearestSpot`). Un doigt qui bouge avant la fin de l'appui fait défiler la page ; un
- * doigt levé avant est un simple toucher. Le glisser n'est jamais le seul chemin (G-19) : les
- * flèches du clavier déplacent aussi l'organite.
- */
 import { useRef, useState } from "react";
 import type { RefObject } from "react";
 import { pressHold } from "./pressHold";
@@ -79,16 +72,20 @@ export interface DragWays {
   readonly wait: Wait;
   /** L'organite vient d'être soulevé. */
   readonly lifted: (id: Movable) => void;
+  readonly keep: (id: Movable) => void;
+  readonly cut: () => void;
 }
 
 export interface Dragger {
   readonly bind: (id: Movable) => DragHandlers;
+  readonly swallow: () => boolean;
 }
 
-/**
- * Le glisser, sans React : ce qui se passe entre le doigt posé et le doigt levé. Un organite
- * soulevé puis lâché se pose sur la case la plus proche, et le clic qui le suit n'ouvre rien.
- */
+function spotAt(box: Box, x: number, y: number): number {
+  const point = gridPoint(box, x, y);
+  return nearestSpot(point.col, point.row);
+}
+
 export function slideDragger(ways: DragWays): Dragger {
   let grip: { id: Movable; x: number; y: number; lifted: boolean } | null = null;
   const press = pressHold(ways.wait, () => {
@@ -123,12 +120,19 @@ export function slideDragger(ways: DragWays): Dragger {
     onPointerUp: (event) => {
       const box = ways.box();
       if (grip?.id === id && grip.lifted && box !== undefined) {
-        const point = gridPoint(box, event.clientX, event.clientY);
-        ways.drop(id, nearestSpot(point.col, point.row));
+        const spot = spotAt(box, event.clientX, event.clientY);
+        if (spot === spotAt(box, grip.x, grip.y)) ways.keep(id);
+        else ways.drop(id, spot);
       }
       end();
     },
-    onPointerCancel: end,
+    onPointerCancel: () => {
+      if (grip?.id === id && grip.lifted) {
+        ways.cut();
+        ways.keep(id);
+      }
+      end();
+    },
     onClickCapture: (event) => {
       if (!press.swallow()) return;
       event.preventDefault();
@@ -138,7 +142,7 @@ export function slideDragger(ways: DragWays): Dragger {
       event.preventDefault();
     },
   });
-  return { bind };
+  return { bind, swallow: press.swallow };
 }
 
 /** Une courte vibration, sur un appareil qui en a une. */
@@ -146,16 +150,33 @@ function buzz(): void {
   if ("vibrate" in navigator) navigator.vibrate(LIFT_BUZZ_MS);
 }
 
+export interface Holding {
+  readonly id: Movable;
+  readonly swallow: () => boolean;
+  readonly release: () => void;
+}
+
+export interface SlideDrag {
+  readonly drag: Drag | null;
+  readonly holding: Holding | null;
+  readonly bind: Dragger["bind"];
+}
+
 export function useSlideDrag(
   field: RefObject<HTMLElement | null>,
   enabled: boolean,
-  onDrop: (id: Movable, spot: number) => void,
-  onLift: () => void,
-): { readonly drag: Drag | null } & Dragger {
+  on: {
+    readonly drop: (id: Movable, spot: number) => void;
+    readonly lift: () => void;
+    readonly cut: () => void;
+  },
+): SlideDrag {
   const [drag, setDrag] = useState<Drag | null>(null);
+  const [held, setHeld] = useState<Movable | null>(null);
+  if (!enabled && held !== null) setHeld(null);
   // Les chemins changent à chaque rendu ; le glisser en cours, lui, reste le même.
-  const latest = useRef({ enabled, onDrop, onLift });
-  latest.current = { enabled, onDrop, onLift };
+  const latest = useRef({ enabled, on });
+  latest.current = { enabled, on };
   // Une attente en cours ne survit pas à la lame (règle F-16).
   const wait = useBrowserWait();
   const dragger = useRef<Dragger | null>(null);
@@ -164,13 +185,25 @@ export function useSlideDrag(
     box: () => field.current?.getBoundingClientRect(),
     show: setDrag,
     drop: (id, spot) => {
-      latest.current.onDrop(id, spot);
+      latest.current.on.drop(id, spot);
     },
     wait,
     lifted: () => {
       buzz();
-      latest.current.onLift();
+      latest.current.on.lift();
+    },
+    keep: setHeld,
+    cut: () => {
+      latest.current.on.cut();
     },
   });
-  return { drag, bind: dragger.current.bind };
+  const { bind, swallow } = dragger.current;
+  const release = (): void => {
+    setHeld(null);
+  };
+  return {
+    drag: drag ?? (held === null ? null : { id: held, dx: 0, dy: 0 }),
+    holding: held === null ? null : { id: held, swallow, release },
+    bind,
+  };
 }

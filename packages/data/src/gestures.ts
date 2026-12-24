@@ -193,6 +193,8 @@ export const GESTURES = [
   "storyEnd",
   "storyDetail",
   "slideLift",
+  "slideCut",
+  "slideTap",
   "nucleusMenu",
   "menuSlide",
   "menuColors",

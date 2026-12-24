@@ -322,6 +322,49 @@
   cursor: grabbing;
 }
 
+.slide-spot {
+  position: absolute;
+  top: calc(var(--row) * 100% / var(--slide-size));
+  left: calc(var(--col) * 100% / var(--slide-size));
+  z-index: var(--layer-slide-lifted);
+  width: calc(100% / var(--slide-size));
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.slide-spot::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: max(100%, var(--touch));
+  translate: -50% -50%;
+}
+
+.slide-spot.is-side::after {
+  width: max(100%, var(--touch));
+  height: 100%;
+}
+
+.slide-spot.is-free::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 56%;
+  aspect-ratio: 1;
+  margin: auto;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+}
+
 .slide-organelle.is-dragged .slide-float {
   animation: none;
 }

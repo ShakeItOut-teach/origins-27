@@ -107,7 +107,7 @@ export function SlideOrganelle(props: Props) {
       className={looks.join(" ")}
       style={placed(props)}
       aria-label={waitingLabel(lang, said, props.waiting)}
-      aria-pressed={props.picked ? true : undefined}
+      aria-pressed={props.picked || drag !== null ? true : undefined}
       aria-keyshortcuts={props.movable ? ARROW_KEYS : undefined}
       data-testid={`slot-${slot.id}`}
       data-aimed={props.aimed ? "true" : undefined}

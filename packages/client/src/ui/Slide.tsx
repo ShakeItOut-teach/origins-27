@@ -86,11 +86,17 @@ export function Slide(props: Props) {
     props.onLook({ ...look, layout: placeOn(layout, id, spot) });
   };
   const arrangeable = shown && isVisible(ARRANGE_OPENS_WITH, state.tier);
-  // Un appui long soulève un organite (ADR 0150) ; il est compté (C-17).
-  const { drag, bind } = useSlideDrag(field, arrangeable, move, () => {
-    noteGesture("slideLift");
-    props.onLift();
+  const { drag, holding, bind } = useSlideDrag(field, arrangeable, {
+    drop: move,
+    lift: () => {
+      noteGesture("slideLift");
+      props.onLift();
+    },
+    cut: () => {
+      noteGesture("slideCut");
+    },
   });
+  const tip = holding === null ? props.tip : t("slide.place");
   const open = arrangeable ? panel : null;
   const choosing = open === "colors";
   // Le réglage des couleurs fermé, l'organite choisi est lâché.
@@ -119,11 +125,13 @@ export function Slide(props: Props) {
               <span className="slide-species">{speciesOf(state).name}</span>
               <span className="slide-zone">{zone}</span>
             </p>
-            {props.tip !== null && (
-              <p className="slide-tip" data-testid="slide-tip">
-                {props.tip}
-              </p>
-            )}
+            <div role="status">
+              {tip !== null && (
+                <p className="slide-tip" data-testid="slide-tip">
+                  {tip}
+                </p>
+              )}
+            </div>
           </header>
           <div className="slide-field" ref={field} style={FIELD_SIZE}>
             <CoreRoom value={coreRoom}>{children}</CoreRoom>
@@ -140,6 +148,7 @@ export function Slide(props: Props) {
                 picked={choosing ? picked : null}
                 drag={drag}
                 bind={bind}
+                holding={holding}
                 aimed={props.aimed}
                 waiting={props.waiting}
                 onPick={props.onPick}

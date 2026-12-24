@@ -10,6 +10,9 @@ export const enSlide = {
   "slide.organelleNew": "{o}, to build",
   "slide.tip":
     "Hold your finger on an organelle to move it, or on the nucleus for the slide settings.",
+  "slide.place": "Touch the spot where it should go.",
+  "slide.spotFree": "Set down here, spot {n}",
+  "slide.spotTaken": "Swap with {o}, spot {n}",
   "slide.menu": "Slide settings",
   "slide.toTable": "See as a table",
   "slide.toSlide": "See the slide",
@@ -37,6 +40,8 @@ export const enSlide = {
   "gesture.cellTable": "Cell: Table view opened",
   "gesture.nextStep": "Next step touched",
   "gesture.slideLift": "Slide: organelle lifted (long press)",
+  "gesture.slideCut": "Slide: drag cut off by the browser",
+  "gesture.slideTap": "Slide: organelle placed with a touch",
   "gesture.nucleusMenu": "Slide: nucleus menu opened",
   "gesture.menuSlide": "Nucleus menu: “See the slide”",
   "gesture.menuColors": "Nucleus menu: “Change the colours”",

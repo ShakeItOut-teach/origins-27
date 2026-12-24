@@ -9,8 +9,9 @@ import { buildProgress } from "../game/slideSteps";
 import type { Rubric, Waiting } from "../game/tabs";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
-import type { Drag, DragHandlers } from "../game/useSlideDrag";
+import type { Drag, DragHandlers, Holding } from "../game/useSlideDrag";
 import { SlideOrganelle } from "./SlideOrganelle";
+import { SlideSpots } from "./SlideSpots";
 import "./SlideLayer.css";
 
 export interface SlideLayerProps {
@@ -28,6 +29,7 @@ export interface SlideLayerProps {
   readonly choosing: boolean;
   readonly picked: Movable | null;
   readonly drag: Drag | null;
+  readonly holding: Holding | null;
   readonly bind: (id: Movable) => DragHandlers;
   /** L'organite visé par le prochain pas, calculé une fois par la Cellule (F-16), ou `null`. */
   readonly aimed: OrganelleId | null;
@@ -40,15 +42,13 @@ export interface SlideLayerProps {
 }
 
 export function SlideLayer(props: SlideLayerProps) {
-  const { state, lang, layout, look, choosing, picked } = props;
+  const { state, lang, layout, look, choosing, picked, holding } = props;
   const timers = isVisible("constructionTimer", state.tier);
   const levels = isVisible("buildSlots", state.tier);
   // Les cases occupées : au bout d'une rangée, la colonne de côté qui la borde (ADR 0152).
-  const taken = placedSpots(
-    props.slots.map((slot) => slot.id),
-    layout,
-  );
-  return props.slots.map((slot, rank) => {
+  const ids = props.slots.map((slot) => slot.id);
+  const taken = placedSpots(ids, layout);
+  const organelles = props.slots.map((slot, rank) => {
     const spot = SPOTS[layout[slot.id]] ?? { col: 0, row: 0 };
     return (
       <SlideOrganelle
@@ -85,4 +85,10 @@ export function SlideLayer(props: SlideLayerProps) {
       />
     );
   });
+  return (
+    <>
+      {organelles}
+      {holding !== null && <SlideSpots {...{ lang, holding, ids, layout }} onMove={props.onMove} />}
+    </>
+  );
 }
