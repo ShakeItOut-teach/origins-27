@@ -1,3 +1,4 @@
+import { partySize } from "@o27/core";
 import type { Party } from "@o27/core";
 import { TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
@@ -35,10 +36,13 @@ const paceOf = (id: TroopId): number => {
   return isHeavy ? PACE.marche : PACE[loco];
 };
 
-function quotas(party: Party, most: number): Map<TroopId, number> {
-  const kinds = TROOP_IDS.filter((id) => party[id] > 0).sort((a, b) => party[b] - party[a]);
+function quotas(
+  party: Party,
+  count: number,
+  ids: readonly TroopId[] = TROOP_IDS,
+): Map<TroopId, number> {
+  const kinds = ids.filter((id) => party[id] > 0).sort((a, b) => party[b] - party[a]);
   const total = kinds.reduce((sum, id) => sum + party[id], 0);
-  const count = shownCount(total, most);
   const shown = new Map(kinds.slice(0, count).map((id) => [id, 1]));
   const missing = (id: TroopId): number => (party[id] / total) * count - (shown.get(id) ?? 0);
   for (let left = count - shown.size; left > 0; left -= 1) {
@@ -49,17 +53,22 @@ function quotas(party: Party, most: number): Map<TroopId, number> {
 }
 
 export function squadOf(party: Party, most = SQUAD_MAX): readonly TroopId[] {
-  return [...quotas(party, most)]
+  return [...quotas(party, shownCount(partySize(party), most))]
     .flatMap(([id, count]) => Array.from({ length: count }, () => id))
     .sort((a, b) => paceOf(a) - paceOf(b));
 }
 
-export function survivors(squad: readonly TroopId[], left: Party, most = SQUAD_MAX): number[] {
-  const rest = quotas(left, most);
+export function survivors(squad: readonly TroopId[], party: Party, left: Party): number[] {
+  const alive = partySize(left);
+  if (alive === 0) return [];
+  const count = Math.max(1, Math.round((squad.length * alive) / partySize(party)));
+  const drawn = TROOP_IDS.filter((id) => squad.includes(id));
+  const rest = quotas(left, count, drawn);
+  if (rest.size === 0) return [0];
   return squad.flatMap((id, index) => {
-    const count = rest.get(id) ?? 0;
-    rest.set(id, count - 1);
-    return count > 0 ? [index] : [];
+    const shown = rest.get(id) ?? 0;
+    rest.set(id, shown - 1);
+    return shown > 0 ? [index] : [];
   });
 }
 

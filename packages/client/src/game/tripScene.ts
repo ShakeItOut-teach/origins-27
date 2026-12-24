@@ -120,7 +120,7 @@ function aroundTarget(target: Spot, ground: TripGround): Around {
 function crewOf({ party, left }: CutTrip, most: number): Pick<SwimTrip, "crew" | "left"> {
   if (party === null) return { crew: ALONE, left: [0] };
   const crew = squadOf(party, most);
-  return { crew, left: left === null ? [...crew.keys()] : survivors(crew, left, most) };
+  return { crew, left: left === null ? [...crew.keys()] : survivors(crew, party, left) };
 }
 
 function swimTrip(

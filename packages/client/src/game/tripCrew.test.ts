@@ -46,14 +46,29 @@ describe("le nombre de cellules dessinées", () => {
 
 describe("celles qui rentrent", () => {
   it("sont prises dans le groupe parti, sorte par sorte", () => {
-    const squad = squadOf(partyOf({ hunter: 15, armored: 15, swift: 15 }));
-    const left = survivors(squad, partyOf({ hunter: 15, armored: 0, swift: 2 }));
+    const party = partyOf({ hunter: 15, armored: 15, swift: 15 });
+    const squad = squadOf(party);
+    const left = survivors(squad, party, partyOf({ hunter: 15, armored: 0, swift: 2 }));
     expect(new Set(left.map((rank) => squad[rank]))).toEqual(new Set(["hunter", "swift"]));
     expect(new Set(left).size).toBe(left.length);
-    expect(survivors(squad, partyOf())).toEqual([]);
-    expect(survivors(squad, partyOf({ hunter: 15, armored: 15, swift: 15 }))).toEqual([
-      ...squad.keys(),
-    ]);
+    expect(survivors(squad, party, partyOf())).toEqual([]);
+    expect(survivors(squad, party, party)).toEqual([...squad.keys()]);
+  });
+
+  it("rentrent à proportion des vraies pertes, et jamais aucune tant qu'il reste une survivante", () => {
+    type Troops = Parameters<typeof partyOf>[0];
+    const back = (sent: Troops, left: Troops, most = SQUAD_MAX): number => {
+      const party = partyOf(sent);
+      return survivors(squadOf(party, most), party, partyOf(left)).length;
+    };
+    const half = back({ hunter: 2400 }, { hunter: 1080 });
+    expect(half).toBeGreaterThanOrEqual(5);
+    expect(half).toBeLessThanOrEqual(6);
+    expect(back({ hunter: 1000 }, { hunter: 999 })).toBeGreaterThanOrEqual(11);
+    const [all, some] = [800, 336].map((n) => ({ hunter: n, armored: n, swift: n }));
+    expect(back(all, some, FAR_MAX)).toBeLessThan(3);
+    expect(back({ hunter: 2, armored: 1, swift: 1, toxic: 1 }, { toxic: 1 })).toBe(1);
+    expect(back({ hunter: 2, armored: 1 }, {})).toBe(0);
   });
 });
 
