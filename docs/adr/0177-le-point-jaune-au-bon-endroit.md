@@ -6,7 +6,8 @@ sa décision. Branche `point-au-bon-endroit`, partie de `prochaine-version`.
 Remplace en partie : l'ADR 0062 (décision 4 : la pastille d'un onglet ne suffit plus, l'élément à
 toucher porte le point) ; l'ADR 0144 (décision 1 : la marque « nouveau » d'une ligne des Récits) ;
 l'ADR 0152 (point 2 : le camp d'en face dans les Récits) ; l'ADR 0168 (décision 4 : le portrait
-d'une bête inconnue). Change comment on prend le coffre d'une quête (ADR 0135 et 0139) et la place
+d'une bête inconnue) ; l'ADR 0172 (décision 7 : le point du Symbiosome s'éteint au toucher ; et la
+pastille de la Vacuole). Change comment on prend le coffre d'une quête (ADR 0135 et 0139) et la place
 des repères (ADR 0128). Garde le composant `WaitBadge` et ses jetons.
 
 ## Contexte
@@ -47,11 +48,15 @@ Sur l'en-tête, où « 1 / 2 » couvrait le drapeau du tuto :
 1. **Toucher le coffre d'une quête l'ouvre pour de bon** (`takeQuest`, `game/questChest.ts`). Deux
    ordres existants partent de suite : `claimQuest`, puis `openHeroChest` pour le nombre exact de
    coffres que la quête vient de donner (un, ou deux avec celui des cinq quêtes). La même scène
-   d'ouverture se joue ; les ressources de la quête s'y lisent en haut, et son « ? » les nomme. Aucun
-   ordre nouveau, aucune règle changée.
+   d'ouverture se joue ; les ressources de la quête s'y lisent en haut, son « ? » les nomme, et leurs
+   grains partent vers les compteurs quand la scène se ferme (ADR 0098, décision 6). Aucun ordre
+   nouveau, aucune règle changée.
    - Les coffres déjà en attente ne s'ouvrent pas avec : ils gardent leur bouton et leur point.
+   - Tant qu'il reste des coffres d'arrivée, rien ne s'ouvre : ils passent les premiers, la quête
+     ouvrirait donc l'un d'eux. Ses ressources sont prises, son coffre se range avec son point.
    - Le défi ne donne que des ressources : pas de scène.
-   - Un double toucher : le second `claimQuest` est refusé, rien d'autre ne part.
+   - Un double toucher : le second `claimQuest` est refusé, rien d'autre ne part. Si le serveur refuse
+     la prise, l'ouverture qui la suit dans la file de l'appareil ne part pas non plus.
    - L'ouverture refusée : les ressources sont prises, le coffre reste rangé, avec son point.
    - La scène fermée avant la fin, ou le réseau coupé : l'ordre est déjà dans la file, rien ne se perd.
 2. **Le point s'éteint à l'instant du toucher**, sur le bouton, la page, l'onglet et le Symbiosome,
@@ -63,11 +68,15 @@ Sur l'en-tête, où « 1 / 2 » couvrait le drapeau du tuto :
 4. **Ce qui attend se voit en arrivant** (`useWaitingView`, `game/waitingView.ts`). Les quêtes finies
    passent en tête, dans un ordre figé pour la visite : une quête prise garde sa place, rien ne bouge
    sous le doigt. À l'arrivée et à la fermeture de la scène, si rien de ce qui porte un point n'est à
-   l'écran, la page y descend une fois. « Voir vos héros » remonte à l'équipe. Le focus revient sur ce
-   qui attend encore, sinon sur la page.
+   l'écran, la page y descend une fois. « Voir vos héros » remonte à l'équipe. Le focus revient
+   sur ce qui attend encore, d'abord sur ce qui est à l'écran, sans rien faire défiler ; sinon sur la
+   page. De même quand une quête se prend sans scène.
 5. **Un coffre de héros ouvert n'allume plus la Vacuole.** La scène vient de montrer ses accélérateurs :
    ils comptent comme vus. Sans cela, ouvrir un coffre éteignait le point or et allumait aussitôt une
-   pastille corail sur le même onglet.
+   pastille corail sur le même onglet. De même pour un coffre ouvert depuis le stock, et pour ce qui
+   arrive pendant que la page est ouverte : c'est marqué dans la page. Avant le palier 7, les
+   accélérateurs ne sont pas encore dans le stock ; le jour où ils servent, la Vacuole s'allume une
+   fois avec leur nombre.
 6. **La même règle ailleurs** : le tableau plus bas.
 7. **Dans les Récits, plus aucune marque de camp** : ni rond sur le portrait, ni forme, ni mire, ni
    bannière. Un renfort garde ses deux anneaux, le dessin de l'allié partout dans les Récits : dans le
@@ -77,8 +86,10 @@ Sur l'en-tête, où « 1 / 2 » couvrait le drapeau du tuto :
    le classement, l'alliance et la politique (ADR 0121).
 8. **La marque « nouveau » part à l'ouverture du rapport** (`useUnreadReports`,
    `game/unreadReports.ts`), et n'est pas là au retour ; pour des récoltes regroupées, quand on les
-   déplie. Elle ne s'étire plus sur toute la ligne d'un groupe. La pastille de l'onglet s'éteint
-   toujours à l'ouverture de la page. Aucune clé nouvelle sur l'appareil (F-19, C-16) :
+   déplie : elle est dans le bouton qui les déplie. Un combat déjà lu sur sa carte n'est plus nouveau,
+   ni sur sa ligne ni dans le compte de l'onglet (ADR 0094) ; la carte montrée se retient en mémoire,
+   donc un rechargement avant la première visite des Récits rallume la marque. La pastille de l'onglet
+   s'éteint toujours à l'ouverture de la page. Aucune clé nouvelle sur l'appareil (F-19, C-16) :
    `o27.rapports.vus` est écrit à l'ouverture de la page, donc un rechargement garde tout lu.
 9. **Le compte du tuto se lit à côté du drapeau** : « 1/2 », dans la même zone à toucher de 44 px de haut,
    en chiffres comme les compteurs de ressources, sans or ni halo. Le drapeau passe avant les autres
@@ -88,20 +99,27 @@ Sur l'en-tête, où « 1 / 2 » couvrait le drapeau du tuto :
 
 ### Chaque point, ce qui l'allume, ce qui l'éteint
 
-| Où                          | Ce qui l'allume                             | Ce qui l'éteint, et quand                              | L'élément à toucher porte le point                        |
-| --------------------------- | ------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- |
-| Coffres, Symbiosome (or)    | une quête finie, un coffre de héros         | au toucher, s'il ne reste rien                         | oui, depuis cet ADR : « Prendre », « Ouvrir »             |
-| Gènes (or)                  | une ligne à prendre, prix compris           | à la prise                                             | oui, depuis cet ADR : la consigne, puis « Prendre »       |
-| APEX (or)                   | le départ est possible                      | au départ                                              | oui, depuis cet ADR : le bouton du départ                 |
-| Stock, Vacuole (corail)     | un coffre ou un accélérateur pas encore vu  | à l'ouverture de la page                               | oui : une marque par objet ; « Ouvrir » porte le point or |
-| Alliance (corail, nombre)   | le cadeau du jour, une aide demandée        | au toucher de chacun                                   | le cadeau, oui, depuis cet ADR ; l'aide a son nombre      |
-| Récits (corail, nombre)     | un rapport arrivé depuis la dernière visite | l'onglet : à l'ouverture ; la ligne : une fois ouverte | oui, depuis cet ADR pour l'extinction                     |
-| Défense (corail)            | une attaque annoncée                        | quand elle est passée                                  | la bande de l'attaque ; inchangé                          |
-| Cellule (corail)            | un chantier ou une évolution à l'arrêt      | quand la file repart                                   | non ; inchangé, à trancher                                |
-| « ? » de l'en-tête (corail) | une aide nouvelle (ADR 0137)                | à l'ouverture de l'aide                                | oui, c'est le bouton ; inchangé                           |
+| Où                          | Ce qui l'allume                                 | Ce qui l'éteint, et quand                                                   | L'élément à toucher porte le point                                                      |
+| --------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Coffres, Symbiosome (or)    | une quête finie, un coffre de héros             | au toucher, s'il ne reste rien                                              | oui, depuis cet ADR : « Prendre » ; « Ouvrir les n », ou « Ouvrir » pour un seul coffre |
+| Gènes (or)                  | une ligne à prendre, prix compris               | à la prise                                                                  | oui, depuis cet ADR : les gènes à toucher, puis « Prendre »                             |
+| APEX (or)                   | le départ est possible                          | au départ                                                                   | oui, depuis cet ADR : le bouton du départ                                               |
+| Stock, Vacuole (corail)     | un coffre ou un accélérateur pas encore vu      | à l'ouverture de la page                                                    | oui : une marque par objet ; « Ouvrir » porte le point or                               |
+| Alliance (corail, nombre)   | le cadeau du jour, une aide demandée            | le cadeau : quand son coffre est touché dans la scène ; l'aide : au toucher | le cadeau, oui, depuis cet ADR ; l'aide a son nombre                                    |
+| Récits (corail, nombre)     | un rapport arrivé depuis la dernière visite     | l'onglet : à l'ouverture ; la ligne : une fois ouverte                      | oui, depuis cet ADR pour l'extinction                                                   |
+| Défense (corail)            | une attaque annoncée                            | quand elle est passée                                                       | la bande de l'attaque ; inchangé                                                        |
+| Cellule, Évoluer (corail)   | un chantier à l'arrêt ; une évolution à l'arrêt | quand la file repart                                                        | non ; inchangé, à trancher                                                              |
+| « ? » de l'en-tête (corail) | une aide nouvelle (ADR 0137)                    | à l'ouverture de l'aide                                                     | oui, c'est le bouton ; inchangé                                                         |
 
 ## Choix à confirmer
 
+- **Le coffre d'une quête s'ouvre tout seul** au toucher de « Prendre » : on ne peut plus le garder
+  fermé pour plus tard. Question posée au propriétaire.
+- **Les quêtes finies passent en tête**, et la page descend d'elle-même vers ce qui attend.
+- **Les accélérateurs qu'une ouverture vient de montrer comptent comme vus** : la Vacuole ne s'allume
+  pas pour eux.
+- **Le drapeau du tuto passe avant l'alerte**, et à 320 px, avec trois repères, le nom de la zone n'est
+  plus écrit.
 - **Un rapport qui ne s'ouvre pas** (espionnage, demi-tour, famine, récolte seule) n'a plus de marque :
   tout se lit sur sa ligne, il n'y a rien à toucher.
 - **Un rapport nouveau jamais ouvert** perd sa marque à la visite suivante, comme avant.
@@ -112,10 +130,17 @@ Sur l'en-tête, où « 1 / 2 » couvrait le drapeau du tuto :
   proposée est le losange de la carte devant son nom, jamais sur le portrait.
 - **La confirmation des gènes** ne porte pas de point : un choix définitif ne se presse pas.
 
+## Écart à C-13
+
+Cette branche porte deux idées : le point jaune, et l'en-tête (décision 9, commit `f3083a4d`). Le
+propriétaire a demandé les deux le même jour, mais l'en-tête aurait dû avoir sa branche. L'écart est
+écrit ici ; il n'est pas accepté : la question lui est posée.
+
 ## Ce qui reste, sans rien changer ici
 
-- Une alerte corail cache le point or sur le même onglet (`addWaiting`) : une évolution à l'arrêt masque
-  un coffre à prendre. L'organite, lui, montre bien son point.
+- Une alerte corail cache le point or sur le même onglet (`addWaiting`) : un chantier à l'arrêt
+  masque un coffre à prendre sur Cellule, une évolution à l'arrêt masque des gènes à prendre sur
+  Évoluer. Le Symbiosome, lui, montre bien son point.
 - Le cadeau d'alliance est annoncé en corail sur l'onglet et en or sur son bouton.
 - Sur la lame, la pastille de file mord sur l'organite du bas, et l'étiquette « Paroi » touche la Vacuole.
   Le propriétaire a validé cet écran (ADR 0152) : rien n'y change sans lui.

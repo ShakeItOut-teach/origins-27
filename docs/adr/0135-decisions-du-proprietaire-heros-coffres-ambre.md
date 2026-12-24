@@ -133,7 +133,7 @@ d'attaque à sa demande (« oui ») : ADR 0139.
 ### 3. Les tâches du jour : cinq, et un coffre chacune
 
 Les quêtes du jour passent de 3 à **5** (`BALANCE.quests.perDay`), plus le défi. Chaque tâche
-**finie** donne 1 coffre de héros quand on l'ouvre (il s'ouvre du même toucher, ADR 0177), et la dernière des cinq 1 de plus : **6
+**finie** donne 1 coffre de héros quand on l'ouvre (il s'ouvre du même toucher, sauf s'il reste des coffres d'arrivée, ADR 0177), et la dernière des cinq 1 de plus : **6
 coffres par jour**. Une tâche finie mais pas ouverte avant minuit donne son coffre quand même ;
 une tâche pas finie n'en donne pas. Le défi garde sa récompense d'avant, sans coffre de héros.
 

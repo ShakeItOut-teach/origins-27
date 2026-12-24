@@ -374,7 +374,7 @@ les héros obtenus, les places et l'ambre). L'écran ajoute : les trois vues (`r
   le joueur ouvre quand même chaque capsule.
 - **Prendre le coffre d'une tâche** se fait d'un bouton dans Coffres : il donne le coffre de héros
   (à ouvrir en capsule) et les ressources de la tâche, écrites juste dessous. Depuis l'ADR 0177, ce
-  même toucher ouvre la capsule. L'ancienne scène du
+  même toucher ouvre la capsule, sauf s'il reste des coffres d'arrivée. L'ancienne scène du
   coffre de spore pour une quête disparaît avec l'ancienne fiche des quêtes (`QuestSheet`), ses
   styles et son chemin dans `App.tsx`. Les coffres de récompense et le cadeau d'alliance gardent
   leur scène.
