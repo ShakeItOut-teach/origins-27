@@ -1,13 +1,19 @@
-import { createPlayer } from "@o27/core";
+import type * as Core from "@o27/core";
+import { applyOrder, createPlayer } from "@o27/core";
 import { CARDLESS_TUTORIALS, TUTORIALS, tutorialChapter } from "@o27/data";
 import type { TutorialId } from "@o27/data";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { TUTORIAL_BREATH_MS, startTutorial, tutorialOf } from "./tutorial";
 import type { Running, TutorialMemory } from "./tutorial";
 import { quietMove } from "./tutorialQuiet";
 import { advance, closeKnow, openSession, skip } from "./tutorialRun";
 import type { Scene, TutorialSession } from "./tutorialRun";
 import { seasonMove, skipAll } from "./tutorialSeason";
+
+vi.mock("@o27/core", async (original) => {
+  const real = await original<typeof Core>();
+  return { ...real, applyOrder: vi.fn(real.applyOrder) };
+});
 
 const T0 = 1_800_000_000_000;
 const NEXT = 6;
@@ -125,6 +131,17 @@ describe("sa récompense", () => {
       expect(quietMove(first.session, free(wait - 1)).claim, how).toBeUndefined();
       expect(quietMove(first.session, free(wait)).claim, how).toBeDefined();
     }
+  });
+
+  it("n'essaie dans le moteur que les tutos sans carte", () => {
+    const tries = (owed: readonly TutorialId[]): number => {
+      vi.mocked(applyOrder).mockClear();
+      quietMove(openSession({ ...allBut(), owed: new Set(owed) }, T0), free(end));
+      return vi.mocked(applyOrder).mock.calls.length;
+    };
+    const all = TUTORIALS.map(({ id }) => id);
+    expect(tries(all.filter((id) => !CARDLESS_TUTORIALS.includes(id)))).toBe(0);
+    expect(tries(all)).toBe(CARDLESS_TUTORIALS.length);
   });
 
   it("une horloge qui recule ne la bloque pas", () => {

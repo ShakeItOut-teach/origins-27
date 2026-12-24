@@ -8,8 +8,10 @@ export function quietMove(
   session: TutorialSession,
   look: { readonly free: boolean; readonly state: PlayerState },
 ): Move {
+  const owed = new Set([...(session.memory.owed ?? [])].filter(isCardless));
+  if (owed.size === 0) return still(session);
   const now = look.state.now;
-  const claim = owedNow(session.memory, look.state).ready.find(isCardless);
+  const claim = owedNow({ ...session.memory, owed }, look.state).ready[0];
   if (claim === undefined) return still(session);
   const busy = !look.free || session.running !== null || session.know !== null;
   if (busy || session.quietAt === undefined) {
