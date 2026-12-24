@@ -33,10 +33,7 @@ export function ChestHaul(props: {
       <ChestSummary
         lang={lang}
         testId="chest-summary"
-        gains={gains.map(({ kind, fact }) => ({
-          fact,
-          flight: kind === "boosts" ? undefined : kind,
-        }))}
+        gains={gains}
         list={props.list}
         main={props.main}
         onContinue={close.onClose}

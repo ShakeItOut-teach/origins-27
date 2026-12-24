@@ -2,6 +2,7 @@ import { CHEST_REWARDS } from "@o27/data";
 import type { ChestLoot } from "./chestLoot";
 import { line, signed } from "./facts";
 import type { Fact } from "./facts";
+import type { FlightKind } from "./lootFlight";
 import { fillText, formatSigned, translate } from "./text";
 import type { Lang } from "./text";
 import type { ChestShake } from "./useChestShake";
@@ -9,6 +10,7 @@ import type { ChestShake } from "./useChestShake";
 export interface ChestGain {
   readonly kind: keyof ChestLoot;
   readonly fact: Fact;
+  readonly flight?: FlightKind;
 }
 
 export function boostsFact(lang: Lang, n: number): Fact {
@@ -25,6 +27,7 @@ export function chestGains(lang: Lang, loot: ChestLoot): ChestGain[] {
     const resource = translate(lang, energy ? "label.energy" : `resource.${kind}`);
     return {
       kind,
+      flight: kind,
       fact: {
         label: fillText(translate(lang, "hero.lootLine"), { resource, n }),
         parts: [{ icon: line(kind), text: n }],

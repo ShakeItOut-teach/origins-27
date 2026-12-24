@@ -1,5 +1,6 @@
 import type { ReactNode, RefObject } from "react";
 import type { Fact } from "../game/facts";
+import type { FlightKind } from "../game/lootFlight";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
@@ -7,7 +8,7 @@ import "./ChestSummary.css";
 
 export interface SummaryGain {
   readonly fact: Fact;
-  readonly flight?: string | undefined;
+  readonly flight?: FlightKind | undefined;
 }
 
 export function ChestSummary(props: {

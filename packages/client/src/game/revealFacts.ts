@@ -4,7 +4,7 @@ import { boostsFact } from "./chestGains";
 import { line, signed } from "./facts";
 import type { Fact, LegendEntry } from "./facts";
 import { heroLegend, summaryFacts } from "./heroFacts";
-import { cellsFact } from "./heroPurse";
+import { cellsFact, gainedAmberFact } from "./heroPurse";
 import type { Reveal, RevealSummary } from "./heroReveal";
 import { heroName } from "./heroView";
 import { isToFind, isUnlocked } from "./revealKind";
@@ -54,10 +54,7 @@ function lootFact(lang: Lang, reveal: Reveal, loot: RevealLoot): Fact {
     case "boosts":
       return boostsFact(lang, reveal.boosts);
     case "amber":
-      return {
-        label: fillText(t(lang, "hero.summaryAmber"), { n: reveal.amber }),
-        parts: [{ icon: line("amber"), text: signed(lang, reveal.amber) }],
-      };
+      return gainedAmberFact(lang, reveal.amber);
     case "rank":
       return rankFact(lang, reveal);
     case "guaranteed":
