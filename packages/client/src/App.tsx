@@ -319,6 +319,7 @@ export function App({
       lang={lang}
       open={open}
       anchor={cellTab}
+      store={store}
       onFresh={setStockFresh}
       onOpenChest={() => {
         present({ kind: "reward" });
