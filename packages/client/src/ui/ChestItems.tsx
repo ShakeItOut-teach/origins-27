@@ -13,11 +13,11 @@ export function ChestItems(props: {
   const gains = chestGains(props.lang, props.loot);
   return (
     <ul className="chest-items" data-testid="chest-items" ref={props.list}>
-      {gains.map(({ kind, fact }, index) => (
+      {gains.map(({ kind, fact, flight }, index) => (
         <li
           key={kind}
           className="chest-gain"
-          data-flight={kind === "boosts" ? undefined : kind}
+          data-flight={flight}
           style={
             {
               "--chest-order": index / gains.length,

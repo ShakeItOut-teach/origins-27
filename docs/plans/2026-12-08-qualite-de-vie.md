@@ -139,7 +139,8 @@ n'est ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un compo
   Chaque coffre reste un ordre `openReward` à part.
 - **Mesure :** geste `chestAll` (le bouton touché). Les coffres ouverts par visite ne sont pas
   comptés à part.
-- **Fait :** livré le 08/12/2026. Un seul récapitulatif, « n coffres ouverts », dit le total.
+- **Fait :** livré le 08/12/2026. Un seul récapitulatif, « n coffres ouverts », dit le total ;
+  depuis l'ADR 0185, c'est le même bilan que celui des coffres de héros.
 
 ### QV-10 — Une quête finie et oubliée se réclame seule (Rise of Kingdoms, R94, R71)
 

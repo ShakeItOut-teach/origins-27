@@ -49,8 +49,7 @@ describe("la page des coffres branchée sur l'écran (ADR 0177)", () => {
   });
 
   function page(...first: readonly ReturnType<typeof at>[]) {
-    const scrollTo = vi.fn();
-    vi.stubGlobal("window", { innerHeight: HEIGHT, scrollTo });
+    vi.stubGlobal("window", { innerHeight: HEIGHT });
     vi.stubGlobal("document", {
       querySelectorAll: (selector: string) =>
         selector === FIXED_BARS ? bars.map((bar) => ({ getBoundingClientRect: () => bar })) : [],
@@ -60,36 +59,23 @@ describe("la page des coffres branchée sur l'écran (ADR 0177)", () => {
     const ref = { current: root } as unknown as RefObject<HTMLElement | null>;
     const live = mountLive(useWaitingView, ref);
     const view = (): WaitingView => live.tree() as WaitingView;
-    return { box, root, scrollTo, view };
+    return { box, root, view };
   }
 
   it("à l'arrivée, elle descend une fois vers ce qui attend", () => {
     const one = at(900);
-    const { view, scrollTo } = page(one);
+    const { view } = page(one);
     view();
     expect(one.scrollIntoView).toHaveBeenCalledTimes(1);
-    expect(scrollTo).not.toHaveBeenCalled();
   });
 
   it("à la fermeture de la scène, elle descend vers ce qui attend encore", () => {
     const { box, view } = page(at(300));
     const next = at(900);
     box.waits = [next];
-    view().closed("waiting");
+    view().closed();
     view();
     expect(next.scrollIntoView).toHaveBeenCalledTimes(1);
-  });
-
-  it("« Voir mes héros » remonte en haut, et le focus va à la page", () => {
-    const one = at(300);
-    const { root, scrollTo, view } = page(one);
-    const held = view();
-    held.closed("top");
-    expect(held.focusBack()).toBe(root);
-    view();
-    expect(scrollTo).toHaveBeenCalledExactlyOnceWith(0, 0);
-    expect(one.scrollIntoView).not.toHaveBeenCalled();
-    expect(view().focusBack()).toBe(one);
   });
 
   it("le focus revient sur un point déjà à l'écran", () => {

@@ -18,6 +18,7 @@ import { HeroChests } from "./HeroChests";
 import { HeroCollection } from "./HeroCollection";
 import { HeroTasks } from "./HeroTasks";
 import { HeroesView } from "./HeroesView";
+import { StageHead } from "./StageHead";
 import { TakenLoot } from "./TakenLoot";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { revealFor } from "./reveals.fixture";
@@ -29,7 +30,9 @@ vi.mock("react", async (original) => {
 
 const drawn = (tree: unknown): unknown => {
   const content = propsOf(tree, Dialog)?.children as ((id: string) => unknown) | undefined;
-  return content?.("titre");
+  return walk(content?.("titre")).flatMap((one) =>
+    one.type === StageHead ? walk(StageHead(one.props as Parameters<typeof StageHead>[0])) : [one],
+  );
 };
 
 const born = createPlayer(7, 0, 1000);
@@ -97,14 +100,11 @@ describe("toucher le coffre d'une quête (ADR 0177)", () => {
     expect(shown).toEqual([true]);
     scene()?.onClose();
     expect(shown).toEqual([true, false]);
-    for (const leave of ["onSeeHeroes", "unmount"] as const) {
-      const again: boolean[] = [];
-      const other = page(ready, again);
-      other.claim(last);
-      if (leave === "unmount") other.view.unmount();
-      else other.scene()?.onSeeHeroes();
-      expect(again).toEqual([true, false]);
-    }
+    const again: boolean[] = [];
+    const other = page(ready, again);
+    other.claim(last);
+    other.view.unmount();
+    expect(again).toEqual([true, false]);
   });
 
   it("la scène refermée, les ressources de la quête partent vers leurs compteurs", () => {
@@ -114,6 +114,10 @@ describe("toucher le coffre d'une quête (ADR 0177)", () => {
       removeEventListener: () => undefined,
     }));
     vi.stubGlobal("Image", vi.fn());
+    vi.useFakeTimers();
+    vi.stubGlobal("window", { setTimeout, clearTimeout });
+    vi.stubGlobal("document", { documentElement: null });
+    vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1.1s" }));
     const written = { getBoundingClientRect: () => ({ x: 10, y: 20, width: 40, height: 20 }) };
     const asked: string[] = [];
     const top = {
@@ -127,7 +131,7 @@ describe("toucher le coffre d'une quête (ADR 0177)", () => {
     const leaves = {
       cross: (tree: unknown) => propsOf(tree, GlyphClose)?.onClose(),
       dialog: (tree: unknown) => propsOf(tree, Dialog)?.close?.onClose(),
-      heroes: (tree: unknown) => propsOf(tree, CapsuleSummary)?.onSeeHeroes(),
+      summary: (tree: unknown) => propsOf(tree, CapsuleSummary)?.onContinue(),
     };
     for (const [path, leave] of Object.entries(leaves)) {
       const flown: string[][] = [];
@@ -135,16 +139,21 @@ describe("toucher le coffre d'une quête (ADR 0177)", () => {
       const left = vi.fn();
       const scene = mountLive(
         CapsuleOpening,
-        { reveals: [], taken: loot, lang: "fr", onClose: left, onSeeHeroes: left },
+        { reveals: [], taken: loot, lang: "fr", onClose: left },
         (tree) => {
-          for (const one of walk(drawn(tree)) as ReactElement<{
+          for (const one of drawn(tree) as ReactElement<{
             className?: string;
             ref?: { current: unknown };
           }>[])
-            if (one.props.className === "capsule-top" && one.props.ref) one.props.ref.current = top;
+            if (one.props.className === "stage-head" && one.props.ref) one.props.ref.current = top;
         },
       );
       expect(flown, path).toEqual([]);
+      if (path === "summary") {
+        leave([scene.tree(), drawn(scene.tree())]);
+        expect(left).not.toHaveBeenCalled();
+        vi.advanceTimersByTime(1100);
+      }
       leave([scene.tree(), drawn(scene.tree())]);
       expect(flown, path).toEqual([["sugar", "energy"]]);
       expect(left, path).toHaveBeenCalledTimes(1);
@@ -157,6 +166,7 @@ describe("toucher le coffre d'une quête (ADR 0177)", () => {
       "sugar",
       "energy",
     ]);
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
@@ -177,7 +187,6 @@ describe("toucher le coffre d'une quête (ADR 0177)", () => {
           taken,
           lang: "fr",
           onClose: () => undefined,
-          onSeeHeroes: () => undefined,
         }),
       );
     const loot = { sugar: 80_000_000, bricks: 0, proteins: 0, energy: 0, boosts: 0 };
@@ -192,8 +201,7 @@ describe("ce qui attend, quand la page des coffres se retrouve (ADR 0177)", () =
   });
 
   function staged() {
-    const scrollTo = vi.fn();
-    vi.stubGlobal("window", { innerHeight: 700, scrollTo });
+    vi.stubGlobal("window", { innerHeight: 700 });
     vi.stubGlobal("document", { querySelectorAll: () => [] });
     const waits = {
       getBoundingClientRect: () => ({ top: 900, bottom: 944, left: 0, right: 300 }),
@@ -202,31 +210,24 @@ describe("ce qui attend, quand la page des coffres se retrouve (ADR 0177)", () =
     const root = { querySelectorAll: () => [waits], focus: vi.fn() };
     const made = page(ready, [], root);
     waits.scrollIntoView.mockClear();
-    return { ...made, root, waits, scrollTo, lowered: waits.scrollIntoView };
+    return { ...made, root, waits, lowered: waits.scrollIntoView };
   }
 
-  it("la scène refermée y descend et lui rend le focus ; « Voir mes héros » remonte", () => {
+  it("la scène refermée y descend et lui rend le focus", () => {
     const closed = staged();
     closed.claim(last);
     expect(closed.scene()?.returnFocus?.()).toBe(closed.waits);
     closed.scene()?.onClose();
     closed.view.tree();
     expect(closed.lowered).toHaveBeenCalledTimes(1);
-    expect(closed.scrollTo).not.toHaveBeenCalled();
-    const seen = staged();
-    seen.claim(last);
-    seen.scene()?.onSeeHeroes();
-    seen.view.tree();
-    expect(seen.lowered).not.toHaveBeenCalled();
-    expect(seen.scrollTo).toHaveBeenCalledExactlyOnceWith(0, 0);
   });
 
   it("au retour de la collection, ce qui attend se voit", () => {
     const { claim, scene, view, props, lowered } = staged();
     claim(last);
-    scene()?.onSeeHeroes();
+    scene()?.onClose();
     view.set({ ...props, view: "collection" });
-    expect(lowered).not.toHaveBeenCalled();
+    lowered.mockClear();
     propsOf(view.tree(), HeroCollection)?.onBack();
     view.set({ ...props, view: "chests" });
     expect(lowered).toHaveBeenCalledTimes(1);

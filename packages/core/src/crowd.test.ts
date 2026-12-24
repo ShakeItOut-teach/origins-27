@@ -188,7 +188,7 @@ describe("le même océan : un humain prend la place d'un organisme simulé", ()
     expect(target).toBeDefined();
     if (target === undefined) return;
     const slot = Number(target.id.slice(2));
-    const shared = withCrowd(base, { cards: [card(slot, 1)] });
+    const shared = withCrowd(base, { cards: [card(slot, 1, { zone: target.zone })] });
     const seen = oceanRivals(shared).find((rival) => rival.id === target.id);
     expect(seen).toMatchObject({ name: "Humanus " + String(slot), human: true });
     expect(rivalName(shared, target.id)).toBe("Humanus " + String(slot));

@@ -12,6 +12,7 @@ import {
   seasonEndOf,
   seasonEndsAt,
   serializeState,
+  settleNewborn,
   stampPresence,
   summarizeAbsence,
   withCrowd,
@@ -132,7 +133,8 @@ async function loadOrCreate(
   const loaded = await loadOrCreateAlone(deps, playerId, now);
   if (loaded === null || deps.crowd === undefined) return loaded;
   // Le moteur calcule avec les autres humains : classements, concours, océan.
-  return { ...loaded, state: withCrowd(loaded.state, await deps.crowd()) };
+  const state = withCrowd(loaded.state, await deps.crowd());
+  return { ...loaded, state: loaded.version === 0 ? settleNewborn(state) : state };
 }
 
 async function loadOrCreateAlone(

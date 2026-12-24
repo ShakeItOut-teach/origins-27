@@ -393,10 +393,6 @@ export interface PlayerState {
   readonly rankResearch: RankResearch | null;
   /** Zone de l'océan où vit le joueur : 0 = les abysses, puis de plus en plus près de la surface. */
   readonly zone: number;
-  /**
-   * Sa case propre, choisie par un déplacement, dans sa zone. `null` : la case habituelle de sa
-   * place dans sa zone. « Remonter » la remet à `null`.
-   */
   readonly place: OceanCell | null;
   /** Le déplacement en cours ; `null` sinon. */
   readonly move: CellMove | null;

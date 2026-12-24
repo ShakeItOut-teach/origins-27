@@ -93,6 +93,7 @@ function farAlly(state: PlayerState): { readonly slot: number; readonly cell: Oc
   const ally = seenOrganisms(state, day).find(
     (organism) =>
       organism.slot !== state.slot &&
+      organism.zone === state.zone &&
       bannerOf(state.worldSeed, organism.slot) === state.alliance?.banner &&
       cellDistance(home, organism) > REACH + 10,
   );
