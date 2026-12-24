@@ -75,7 +75,7 @@ function clash(spots: readonly DropSpot[], { frame, ...corners }: DropLook): boo
 const CASES = [
   ["320 px : neuf êtres de la goutte ne se touchent pas", look(320, 411, 2), 0],
   ["375 px, écran raccourci : une attaque en route de plus", look(375, 396, 2), 1],
-  ["375 px, sous le bandeau d'arrivée : trois attaques de plus", look(375, 450, 2), 3],
+  ["375 px, écran bas : trois attaques de plus", look(375, 450, 2), 3],
   ["375 px : trois attaques de plus", look(375, 509, 2), 3],
   ["412 px : trois attaques de plus", look(412, 742, 2), 3],
   ["1024 px : trois attaques de plus", look(1024, 707, 2), 3],
