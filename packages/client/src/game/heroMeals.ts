@@ -87,7 +87,10 @@ export function mealRows(
   if (meal === null) return null;
   const n = (value: number): string => formatCount(value, lang);
   const heads = {
-    level: { label: translate(lang, "label.level"), parts: [{ icon: line("levelUp") }] },
+    level: {
+      label: translate(lang, "label.level"),
+      parts: [{ name: translate(lang, "label.level") }],
+    },
     star: { label: translate(lang, "legend.star"), parts: [{ icon: line("star") }] },
     force: {
       label: translate(lang, "hero.force"),

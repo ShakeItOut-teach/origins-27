@@ -109,6 +109,11 @@ describe("l'aperçu d'un repas montre les deux héros (F-13)", () => {
     ]);
   });
 
+  it("la ligne du niveau dit « Niveau », sans le chevron d'une montée (G-04)", () => {
+    const [first] = mealRows("fr", state(2), EATER, SMALL) ?? [];
+    expect(first?.head.parts).toEqual([{ name: "Niveau" }]);
+  });
+
   it("ne parle d'étoile perdue que si le dévoré en a une", () => {
     expect(mealWarning("fr", state(1), EATER, SMALL)).toContain("perd une étoile");
     expect(mealWarning("fr", state(0), EATER, SMALL)).not.toContain("étoile");

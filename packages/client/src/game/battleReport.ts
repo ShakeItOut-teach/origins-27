@@ -89,13 +89,13 @@ export function trainedFact(lang: Lang, report: Report): Fact | null {
   const { from, level } = trained;
   const n = signed(lang, trained.experience);
   const gained = fillText(translate(lang, "battle.trained"), { name, n });
-  const parts = [{ name }, { icon: line("levelUp"), text: n }];
+  const parts = [{ name }, { level: from }, { text: n }];
   if (from === level) return { label: gained, parts };
   const [a, b] = [from, level].map((value) => formatCount(value, lang));
   const rise = changeFact(lang, a ?? "", b ?? "", { name: translate(lang, "label.level") });
   return {
     label: `${gained}. ${rise.label}`,
-    parts: [...parts, { level: from }, { icon: line("then"), level }],
+    parts: [...parts, { icon: line("then"), level }],
   };
 }
 

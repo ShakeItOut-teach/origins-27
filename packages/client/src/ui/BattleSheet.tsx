@@ -13,7 +13,7 @@ import {
 import type { BattleNames, Spoils } from "../game/battleReport";
 import { battleRules, battleWhy, whyIcons } from "../game/battleWhy";
 import { factIcons, legendOf, line, sideShape } from "../game/facts";
-import type { FactIcon, LegendWords } from "../game/facts";
+import type { FactIcon } from "../game/facts";
 import { noteGesture } from "../game/gestures";
 import { againChoiceKept } from "../game/journal";
 import { reportAgo } from "../game/reportFacts";
@@ -32,8 +32,6 @@ import { IconLegend, LegendButton } from "./IconLegend";
 import { StoryNext } from "./StoryNext";
 import type { StoryActions } from "./StoryNext";
 import "./BattleSheet.css";
-
-const WORDS = { levelUp: "legend.experience" } as const satisfies LegendWords;
 
 interface Props extends StoryActions {
   readonly state: PlayerState;
@@ -62,6 +60,8 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
   useEffect(() => {
     noteGesture("storyRead");
   }, []);
+  const legendText = (key: TextKey): string =>
+    t(trained !== null && key === "label.level" ? "legend.experience" : key);
   const icons = (): (FactIcon | "level")[] => [
     line(won ? "won" : "beaten"),
     ...(foe === null ? [] : [sideShape(foe.camp)]),
@@ -101,7 +101,7 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
           <IconLegend
             legend={legend}
             label={t("legend.title")}
-            entries={legend.open ? legendOf(lang, icons(), t, WORDS) : []}
+            entries={legend.open ? legendOf(lang, icons(), legendText) : []}
           >
             {legend.open &&
               fought !== null &&

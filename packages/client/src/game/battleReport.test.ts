@@ -263,7 +263,7 @@ describe("qui est en face, et quel rapport s'ouvre", () => {
 
 describe("l'expérience du héros dans le rapport (ADR 0173)", () => {
   const gain = { hero: "heros-limule", experience: 316, level: 13, from: 13 } as const;
-  const seen = [{ name: "Limule" }, { icon: line("levelUp"), text: "+316" }];
+  const seen = [{ name: "Limule" }, { level: 13 }, { text: "+316" }];
 
   it("dit qui a appris et combien, même quand le combat est perdu", () => {
     for (const won of [true, false]) {
@@ -275,15 +275,22 @@ describe("l'expérience du héros dans le rapport (ADR 0173)", () => {
   it("montre le niveau d'avant et d'après quand il a monté, chasse comprise", () => {
     for (const kind of ["hunt", "raid", "defense", "leviathan"] as const) {
       const fact = trainedFact("fr", plain(kind, { trained: { ...gain, from: 12 } }));
-      expect(fact?.parts).toEqual([...seen, { level: 12 }, { icon: line("then"), level: 13 }]);
+      const [name, , learned] = seen;
+      expect(fact?.parts).toEqual([
+        name,
+        { level: 12 },
+        learned,
+        { icon: line("then"), level: 13 },
+      ]);
       expect(fact?.label).toMatch(/Niveau 12, puis 13$/);
     }
   });
 
-  it("sans niveau gagné, seulement l'expérience", () => {
+  it("sans niveau gagné, son niveau et l'expérience, sans le chevron d'une montée (G-04)", () => {
     const fact = trainedFact("fr", plain("hunt", { trained: { ...gain, from: 13 } }));
     expect(fact?.parts).toEqual(seen);
     expect(fact?.label).not.toContain("Niveau");
+    expect(fact?.parts.map((part) => part.icon)).not.toContainEqual(line("levelUp"));
   });
 
   it("ne dit rien quand aucun héros n'a appris", () => {

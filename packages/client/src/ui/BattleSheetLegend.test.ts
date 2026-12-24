@@ -46,7 +46,9 @@ describe("la légende du rapport ouvert", () => {
     const trained = { hero: "heros-helicoprion", experience: 740, level: 13, from: 13 } as const;
     const html = render(report({ won: false, trained }));
     expect(html).toContain('data-testid="battle-trained"');
-    expect(html).toContain("Niveau, et l’expérience qui le fait monter");
+    const entry = /data-legend="level".*?<\/li>/s.exec(html)?.[0] ?? "";
+    expect(entry).toContain("Niveau, et l’expérience qui le fait monter");
+    expect(times(html, "levelUp")).toBe(0);
     expect(render(report())).not.toContain('data-testid="battle-trained"');
   });
 

@@ -281,7 +281,6 @@ export const HERO_WORDS: LegendWords = {
   attack: "legend.slotOffense",
   defense: "legend.slotDefense",
   heroes: "legend.heroesFound",
-  levelUp: "legend.experience",
 };
 
 /** La légende d'un écran des héros : chaque icône vue, une fois, et rien d'autre. */

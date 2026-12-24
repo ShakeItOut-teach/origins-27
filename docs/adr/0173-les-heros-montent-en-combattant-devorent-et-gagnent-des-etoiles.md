@@ -138,8 +138,9 @@ Tout se passe sur la fiche du héros, de haut en bas : ce qu'il est, comment il 
 - **Le repas**, en deux temps (F-13) : qui, puis un tableau avant et après des deux héros, avec la phrase de
   ce que perd le dévoré. Un héros refusé reste dans la liste et dit pourquoi. La flèche du haut revient au
   choix.
-- **Le rapport de combat** : une ligne sous les gains, le héros et son expérience, puis « 12 puis 13 »
-  seulement s'il a monté. Elle est là aussi après une défaite. La fiche s'ouvre comme avant (ADR 0168).
+- **Le rapport de combat** : une ligne sous les gains, le héros, son niveau et l'expérience gagnée, puis le
+  nouveau niveau seulement s'il a monté : « Limule (12) +316 ». Le chevron « monter d'un niveau » n'est jamais
+  devant des points d'expérience : un dessin, un sens (G-04). Elle est là aussi après une défaite. La fiche s'ouvre comme avant (ADR 0168).
 - **Le coffre** : les cinq gains tiennent sur une ligne à 320 px. Un héros à cinq étoiles montre
   « Toutes ses étoiles » à la place de la jauge : ses essences ne promettent plus rien.
 - Au niveau le plus haut, « Niveau le plus haut » remplace la jauge, et « Dévorer » n'est plus proposé. À
