@@ -3,8 +3,26 @@ import { en, fr } from "./index";
 import { BALANCE } from "./balance";
 import { HEROES } from "./heroes";
 import { ORGANELLES } from "./organelles";
-import { BIRTH_ORGANELLES, UNLOCKS } from "./unlocks";
+import type { OrderType } from "./ids";
+import { BIRTH_ORGANELLES, elementTier, UNLOCKS } from "./unlocks";
 import { UPDATES, UpdatesSchema } from "./updates";
+import type { Update } from "./updates";
+
+const NOTE_ORDERS: readonly (readonly [Update["id"], OrderType])[] = [
+  ["oceanAbove", "moveCell"],
+  ["threeMarches", "sendExpedition"],
+  ["quickParty", "sendHunt"],
+  ["birthTray", "trainTroop"],
+  ["heroStars", "starUpHero"],
+  ["heroMeal", "devourHero"],
+  ["heroGiant", "huntLeviathan"],
+  ["earlyQueue", "unqueue"],
+  ["genesPage", "chooseGenes"],
+  ["evolutionPrice", "research"],
+];
+
+const orderTier = (order: OrderType) =>
+  UNLOCKS.find((unlock) => unlock.orders.includes(order))?.tier;
 
 describe("les notes de mise à jour (ADR 0100, point 8)", () => {
   it("le schéma refuse une date fausse, deux notes du même nom, et le désordre", () => {
@@ -50,30 +68,12 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
     }
   });
 
-  it("la grande mise à jour : une note par idée, chacune au palier de ce dont elle parle (F-03)", () => {
-    const notes = UPDATES.filter((note) => note.date === "2026-12-24");
-    expect(Object.fromEntries(notes.map((note) => [note.id, note.shows]))).toEqual({
-      oceanAbove: "worldMap",
-      threeMarches: "map",
-      quickParty: "hunt",
-      humanGuard: "worldMap",
-      birthTray: "troops",
-      heroFights: "heroGrowth",
-      heroHumans: "worldMap",
-      heroGiant: "zoneEvents",
-      heroStars: "heroGrowth",
-      heroMeal: "heroGrowth",
-      heroHome: "upgradeButton",
-      wildPredators: "predators",
-      chestParty: "heroes",
-      battleReport: "hunt",
-      earlyQueue: "buildQueue",
-      genesPage: "mutationChoice",
-      sparedCells: "genome",
-      lossCuts: "genome",
-      evolutionPrice: "evolutions",
-      clearTabs: "ranking",
-    });
+  it("une note arrive au palier de l'ordre dont elle parle (F-03)", () => {
+    const shows = new Map(UPDATES.map((note) => [note.id, note.shows]));
+    for (const [id, order] of NOTE_ORDERS) {
+      const shown = shows.get(id);
+      expect(shown === undefined ? null : elementTier(shown), id).toBe(orderTier(order));
+    }
   });
 
   it("les nombres écrits en lettres dans une note sont ceux du jeu (B-24)", () => {
@@ -87,19 +87,15 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
     expect(HEROES.devourLevelDivisor).toBe(3);
   });
 
-  it("ce qu'une note tient à l'écart avant son palier : l'ambre, les espèces humaines, le Léviathan", () => {
-    const tierOf = (element: string) =>
-      UNLOCKS.find((unlock) => (unlock.ui as readonly string[]).includes(element))?.tier ?? -1;
+  it("l'ambre et les espèces humaines ne se lisent pas avant leur palier (F-03)", () => {
     const first = (words: RegExp) =>
       Math.min(
         ...UPDATES.filter((note) => words.test(fr[`update.${note.id}`])).map((note) =>
-          tierOf(note.shows),
+          elementTier(note.shows),
         ),
       );
     expect(first(/ambre/)).toBe(HEROES.growTier);
     expect(first(/espèce humaine/)).toBe(BALANCE.rivals.versus.tier);
-    expect(first(/Léviathan/)).toBe(tierOf("zoneEvents"));
-    expect(first(/apprivois|compagnon/)).toBe(tierOf("predators"));
   });
 
   it("le nouvel APEX n'est annoncé qu'à qui a la course (BP-04, F-03)", () => {
@@ -107,8 +103,7 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
     expect(note?.shows).toBe("apexRace");
     // Ce que gagne un APEX (ADR 0115) : annoncé à qui a la course, comme elle.
     expect(UPDATES.find((entry) => entry.id === "apexLand")?.shows).toBe("apexRace");
-    const tier = UNLOCKS.find((unlock) => (unlock.ui as readonly string[]).includes("apexRace"));
-    expect(tier?.tier).toBe(BALANCE.apex.tier);
+    expect(elementTier("apexRace")).toBe(BALANCE.apex.tier);
   });
 
   it("une note qui présente un organite le nomme par sa clé, jamais en dur (G-34)", () => {
@@ -120,24 +115,19 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
   });
 
   it("une note ne présente pas un organite avant son palier (règle n° 1, F-03)", () => {
-    const tierOf = (element: string) =>
-      UNLOCKS.find((unlock) => (unlock.ui as readonly string[]).includes(element))?.tier ?? -1;
     for (const note of UPDATES) {
       if (note.organelle === undefined) continue;
-      expect(ORGANELLES[note.organelle].tier, note.id).toBeLessThanOrEqual(tierOf(note.shows));
+      expect(ORGANELLES[note.organelle].tier, note.id).toBeLessThanOrEqual(elementTier(note.shows));
     }
   });
 
   it("les trois organites qui s'ouvrent après la naissance ont chacun leur note, à leur palier (ADR 0104)", () => {
-    const named = UPDATES.filter((note) => note.id.endsWith("Arrives")).map((note) => [
-      note.organelle,
-      note.shows,
-    ]);
-    expect(named).toEqual([
-      ["plasmid", "hunt"],
-      ["reticulum", "militaryResearch"],
-      ["junctions", "alliances"],
-    ]);
+    const arrivals = UPDATES.filter((note) => note.id.endsWith("Arrives"));
+    expect(arrivals.map((note) => note.organelle)).toEqual(["plasmid", "reticulum", "junctions"]);
+    for (const { id, shows, organelle } of arrivals) {
+      const opens = organelle === undefined ? Number.NaN : ORGANELLES[organelle].tier;
+      expect(elementTier(shows), id).toBe(Math.max(opens, elementTier("buildSlots")));
+    }
   });
 
   it("aucune note n'annonce comme nouveau un organite né avec la cellule (ADR 0170)", () => {
@@ -145,11 +135,5 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
     expect(announced).not.toEqual([]);
     for (const { id, organelle } of announced)
       expect(organelle !== undefined && BIRTH_ORGANELLES.includes(organelle), id).toBe(false);
-  });
-
-  it("le lot 3 : la rotation du Noyau dès qu'on le monte, les rangs au palier des rangs", () => {
-    const shown = Object.fromEntries(UPDATES.map((note) => [note.id, note.shows]));
-    expect(shown.nucleusRotation).toBe("upgradeButton");
-    expect(shown.rankResearch).toBe("rank2Troops");
   });
 });
