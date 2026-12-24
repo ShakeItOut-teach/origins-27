@@ -12,17 +12,21 @@ import {
   partyOf,
   resolveDuel,
   sortiesOf,
+  sortieTo,
   withCrowd,
 } from "@o27/core";
 import type { OwnedHero, Party, PlayerState } from "@o27/core";
 import { BALANCE, HEROES, TROOP_IDS } from "@o27/data";
 import type { HeroId, Order } from "@o27/data";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { cutTargets } from "./cutTargets";
 import type { CutTarget } from "./cutTargets";
 import { NOW, SEASON } from "./neighbours.fixture";
 import { sent } from "./sorties.fixture";
 import { fightOf, justEnough, rivalFight, shownGuard, verdictOf } from "./targetForecast";
+import type { Fight } from "./targetForecast";
+
+vi.setConfig({ testTimeout: 30_000 });
 
 const TOP: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, experience: 0 };
 const GROWN: OwnedHero = { level: 12, stars: 2, experience: 0 };
@@ -75,13 +79,32 @@ function orderFor(target: CutTarget, party: Party): Order {
 
 function fought(state: PlayerState, target: CutTarget, party: Party) {
   const gone = sent(state, orderFor(target, party));
-  const [out] = [...sortiesOf(gone, "hunt"), ...sortiesOf(gone, "raid")];
-  if (out === undefined) throw new Error("une sortie attendue");
-  const { events } = advance(gone, out.resolveAt);
-  const end = events.find(({ type }) => type === "huntResolved" || type === "raidResolved");
+  const out = sortieTo(gone, target.id);
+  if (out === null || out.type === "expedition")
+    throw new Error(`${target.id} : un combat attendu`);
+  const end = advance(gone, out.resolveAt).events.find(
+    (event) =>
+      (event.type === "huntResolved" && event.prey === target.id) ||
+      (event.type === "raidResolved" && event.rival === target.id),
+  );
   if (end?.type !== "huntResolved" && end?.type !== "raidResolved")
-    throw new Error("un combat attendu");
+    throw new Error(`${target.id} : un combat fini attendu`);
   return { won: end.won, guard: out.power };
+}
+
+function provesLeast(state: PlayerState, target: CutTarget, fight: Fight, party: Party): number {
+  let lost = 0;
+  expect(verdictOf(fight, party)).toBe("win");
+  const { won, guard } = fought(state, target, party);
+  expect([target.id, won, guard]).toEqual([target.id, true, shownGuard(fight.guard)]);
+  for (const id of TROOP_IDS.filter((one) => party[one] > 0)) {
+    const fewer = { ...party, [id]: party[id] - 1 };
+    if (TROOP_IDS.every((one) => fewer[one] === 0)) continue;
+    expect(verdictOf(fight, fewer)).toBe("lose");
+    expect([target.id, fought(state, target, fewer).won]).toEqual([target.id, false]);
+    lost++;
+  }
+  return lost;
 }
 
 describe("« Juste assez » annoncé gagnant gagne au moteur, héros compris (ADR 0173, ADR 0174)", () => {
@@ -94,15 +117,7 @@ describe("« Juste assez » annoncé gagnant gagne au moteur, héros compris (AD
       const fight = fightOf(state, target);
       const party = fight === null ? null : justEnough(fight, state.troops);
       if (fight === null || party === null) continue;
-      expect(verdictOf(fight, party)).toBe("win");
-      const { won, guard } = fought(state, target, party);
-      expect([target.id, won, guard]).toEqual([target.id, true, shownGuard(fight.guard)]);
-      for (const id of TROOP_IDS.filter((one) => party[one] > 0)) {
-        const fewer = { ...party, [id]: party[id] - 1 };
-        if (TROOP_IDS.every((one) => fewer[one] === 0)) continue;
-        expect(verdictOf(fight, fewer)).toBe("lose");
-        expect(fought(state, target, fewer).won).toBe(false);
-      }
+      provesLeast(state, target, fight, party);
       const leaderless = { ...state, heroes: { ...state.heroes, offense: null } };
       if (!fought(leaderless, target, party).won) owed++;
       if (target.kind === "prey" || target.kind === "predator" || target.kind === "rival")
@@ -124,21 +139,16 @@ describe("« Juste assez » annoncé gagnant gagne au moteur, héros compris (AD
     const [first, ...others] = foesOf(home);
     if (first === undefined) throw new Error("une cible attendue");
     const away = sent(home, orderFor(first, partyOf({ hunter: 1 })));
-    let met = 0;
-    for (const target of others.slice(0, 8)) {
+    const met = { hunt: 0, raid: 0 };
+    for (const target of others) {
       const [near, fight] = [fightOf(home, target), fightOf(away, target)];
       if (near === null || fight === null) continue;
       expect(shownGuard(fight.guard)).toBeGreaterThan(shownGuard(near.guard) ?? 0);
       const party = justEnough(fight, away.troops);
       if (party === null) continue;
-      const gone = sent(away, orderFor(target, party));
-      const out = [...sortiesOf(gone, "hunt"), ...sortiesOf(gone, "raid")].find(
-        ({ leader }) => leader === undefined,
-      );
-      expect(out?.power).toBe(shownGuard(fight.guard));
-      met++;
+      met[target.kind === "rival" ? "raid" : "hunt"] += provesLeast(away, target, fight, party);
     }
-    expect(met).toBeGreaterThan(0);
+    expect(Math.min(...Object.values(met)), JSON.stringify(met)).toBeGreaterThan(0);
   });
 
   it("contre un joueur espionné, la force annoncée est celle du duel, héros compris", () => {
