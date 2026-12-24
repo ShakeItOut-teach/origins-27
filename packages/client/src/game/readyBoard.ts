@@ -17,8 +17,6 @@ export function readyBoard(
   return ctx;
 }
 
-export function spareBoard(width: number, height: number): CanvasRenderingContext2D {
-  const ctx = Object.assign(document.createElement("canvas"), { width, height }).getContext("2d");
-  if (ctx === null) throw new Error("no 2d context");
-  return ctx;
+export function spareBoard(width: number, height: number): CanvasRenderingContext2D | null {
+  return Object.assign(document.createElement("canvas"), { width, height }).getContext("2d");
 }

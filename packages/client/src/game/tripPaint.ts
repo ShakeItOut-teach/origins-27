@@ -64,11 +64,11 @@ export const readBeats = (): Beats => ({
 });
 
 export class SwimPainter {
-  private readonly stamps = new Map<TroopId, Stamp>();
+  private readonly stamps = new Map<TroopId, Stamp | null>();
   private readonly posers: TripPoser[] = [];
   private readonly cells: Pose[] = [];
   private readonly spot: RoadPlace = { x: 0, y: 0, turn: 0, fit: 1 };
-  private tray: Brush | null = null;
+  private tray: Brush | null | undefined = undefined;
   private sharp = 0;
   private px = 0;
 
@@ -77,7 +77,7 @@ export class SwimPainter {
     private readonly beats: Beats,
   ) {}
 
-  private stampOf(id: TroopId): Stamp {
+  private stampOf(id: TroopId): Stamp | null {
     const known = this.stamps.get(id);
     if (known !== undefined) return known;
     const made = bakeStamp(id, this.px, this.ink, this.beats);
@@ -132,10 +132,11 @@ export class SwimPainter {
     }
   }
 
-  private readyTray(): Brush {
+  private readyTray(): Brush | null {
     const wide = COLUMNS * this.px;
     const high = Math.ceil(this.cells.length / COLUMNS) * this.px;
-    this.tray ??= spareBoard(wide, high);
+    if (this.tray === undefined) this.tray = spareBoard(wide, high);
+    if (this.tray === null) return null;
     const { canvas } = this.tray;
     if (canvas.width < wide) canvas.width = wide;
     if (canvas.height < high) canvas.height = high;
@@ -147,8 +148,10 @@ export class SwimPainter {
 
   private engrave(tray: Brush, pose: Pose, slot: number, { at, isStill }: Moment): void {
     if (pose.who === "bubble") return;
+    const stamp = this.stampOf(pose.who);
+    if (stamp === null) return;
     const { px } = this;
-    const { poses, spins, lasts } = this.stampOf(pose.who);
+    const { poses, spins, lasts } = stamp;
     const beat = at / lasts + shift(pose.rank);
     const step = isStill ? 0 : Math.floor((beat - Math.floor(beat)) * POSES);
     const c = Math.cos(pose.turn);
@@ -171,8 +174,10 @@ export class SwimPainter {
 
   private shade(tray: Brush, pose: Pose, slot: number): void {
     if (pose.who === "bubble") return;
+    const stamp = this.stampOf(pose.who);
+    if (stamp === null) return;
     const { px, sharp } = this;
-    const { shade, core } = this.stampOf(pose.who);
+    const { shade, core } = stamp;
     const c = Math.cos(pose.turn);
     const s = Math.sin(pose.turn);
     const down = pose.isFlipped ? -core.y : core.y;
@@ -181,9 +186,10 @@ export class SwimPainter {
     tray.drawImage(shade, x, y);
   }
 
-  private fillTray(moment: Moment): Brush {
+  private fillTray(moment: Moment): Brush | null {
     const { cells } = this;
     const tray = this.readyTray();
+    if (tray === null) return null;
     for (let slot = 0; slot < cells.length; slot += 1) {
       const pose = cells[slot];
       if (pose !== undefined) this.engrave(tray, pose, slot, moment);
@@ -197,11 +203,11 @@ export class SwimPainter {
     return tray;
   }
 
-  private put(ctx: Brush, tray: Brush, pose: Pose, slot: number, moment: Moment): void {
+  private put(ctx: Brush, tray: Brush | null, pose: Pose, slot: number, moment: Moment): void {
     ctx.globalAlpha = pose.alpha;
     if (pose.who === "bubble") {
       paintBubble(ctx, pose, this.ink, moment.isStill ? 0 : moment.at, this.beats);
-    } else {
+    } else if (tray !== null && this.stampOf(pose.who) !== null) {
       const { px, sharp } = this;
       const wide = px / sharp;
       const x = (slot % COLUMNS) * px;

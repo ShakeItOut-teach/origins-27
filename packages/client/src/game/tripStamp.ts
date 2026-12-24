@@ -234,17 +234,21 @@ function lastsOf({ loco, parts }: TroopLook, beats: Beats): number {
   return beats[isStiff && first !== undefined ? MOTION_BEAT[first] : BEAT[loco]];
 }
 
-function piecesOf(look: TroopLook, px: number, ink: StampInk, beats: Beats): Piece[] {
+function piecesOf(look: TroopLook, px: number, ink: StampInk, beats: Beats): Piece[] | null {
   const engraved = engrave(look.name, look.layers);
   const lasts = lastsOf(look, beats);
+  const pieces: Piece[] = [];
   let at = 0;
-  return look.parts.map((part): Piece => {
-    const own = onGrid(spareBoard(px, px));
+  for (const part of look.parts) {
+    const own = spareBoard(px, px);
+    if (own === null) return null;
+    onGrid(own);
     for (const layer of engraved.slice(at, at + part.count)) paintLayer(own, layer, ink);
     at += part.count;
     const turn = part.motion === undefined ? lasts : beats[MOTION_BEAT[part.motion]];
-    return { ...part, own, often: Math.max(1, Math.round(lasts / turn)) };
-  });
+    pieces.push({ ...part, own, often: Math.max(1, Math.round(lasts / turn)) });
+  }
+  return pieces;
 }
 
 function spinOf({ own, origin = [MIDDLE, MIDDLE] }: Piece): Spin {
@@ -256,12 +260,15 @@ function spinOf({ own, origin = [MIDDLE, MIDDLE] }: Piece): Spin {
   };
 }
 
-export function bakeStamp(id: TroopId, px: number, ink: StampInk, beats: Beats): Stamp {
+export function bakeStamp(id: TroopId, px: number, ink: StampInk, beats: Beats): Stamp | null {
   const look = troopLook(id);
   const pieces = piecesOf(look, px, ink, beats);
-  const posed = pieces.filter(({ motion }) => motion !== "spin");
   const sheet = spareBoard(px * POSES, px);
-  const [whole, bent] = [spareBoard(px, px), spareBoard(px, px)];
+  const [whole, bent, shade] = [spareBoard(px, px), spareBoard(px, px), spareBoard(px, px)];
+  if (pieces === null || sheet === null || whole === null || bent === null || shade === null) {
+    return null;
+  }
+  const posed = pieces.filter(({ motion }) => motion !== "spin");
   for (let pose = 0; pose < POSES; pose += 1) {
     const beat = pose / POSES;
     whole.clearRect(0, 0, px, px);
@@ -272,7 +279,7 @@ export function bakeStamp(id: TroopId, px: number, ink: StampInk, beats: Beats):
     sheet.drawImage(bend === null ? whole.canvas : bent.canvas, pose * px, 0);
   }
   const { core, from, cross } = shadeOf(look.layers);
-  const shade = onGrid(spareBoard(px, px));
+  onGrid(shade);
   shade.strokeStyle = ink.line;
   shade.globalAlpha = GRAVING.hatchAlpha;
   shade.lineWidth = GRAVING.hatch;

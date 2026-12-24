@@ -89,6 +89,34 @@ describe("ce qui se dessine à l'écran", () => {
   });
 });
 
+describe("les toiles de travail", () => {
+  const ready = () => {
+    const sea = boards.board("sea");
+    const scene = swimScene([tripTo(TARGETS[0] ?? "")], LAY.placed, LAY.ground);
+    const ways = scene.trips.map(({ road }) => ({ road, before: null, part: 1 }));
+    const shot = { frame: TALL, home: LAY.ground.home, moment: momentAt(30_000) };
+    return (painter: SwimPainter): readonly Draw[] => {
+      boards.draws.length = 0;
+      painter.draw(sea.canvas, scene, ways, shot);
+      return [...boards.draws];
+    };
+  };
+
+  it("une toile de travail refusée : la carte reste, sans gravure", () => {
+    vi.stubGlobal("devicePixelRatio", 1.5);
+    const draw = ready();
+    const createElement = vi.fn(() => ({ getContext: () => null }));
+    vi.stubGlobal("document", { createElement });
+    const painter = new SwimPainter(INK, BEATS);
+    const draws = draw(painter);
+    expect(stamped(draws)).toBe(0);
+    expect(on(draws, "sea", "arc").length).toBeGreaterThan(10);
+    createElement.mockClear();
+    expect(on(draw(painter), "sea", "arc").length).toBeGreaterThan(10);
+    expect(createElement).not.toHaveBeenCalled();
+  });
+});
+
 describe("la lumière vient toujours d'en haut à gauche (G-28)", () => {
   it("le corps tourne, son ombre jamais : elle se pose après, droite, sur le corps seul", () => {
     const trips = TARGETS.map((id) => tripTo(id, { party: army(2400) }));
@@ -148,7 +176,7 @@ describe("chaque morceau bat à son rythme, celui du Centrosome", () => {
 
   it("le bras de la Porteuse bat deux fois quand son corps monte et descend une fois", () => {
     const sharp = bakeStamp("carrier", PX, INK, BEATS);
-    expect(sharp.lasts).toBe(BEATS.drift);
+    expect(sharp?.lasts).toBe(BEATS.drift);
     const arm = boards.draws
       .filter(({ what }) => what === "rotate")
       .map(({ args }) => Number(args[0]));
@@ -160,8 +188,8 @@ describe("chaque morceau bat à son rythme, celui du Centrosome", () => {
   });
 
   it("un corps qui ne se plie pas va au rythme de son morceau", () => {
-    expect(bakeStamp("ctenophore", PX, INK, BEATS).lasts).toBe(BEATS.stroke);
-    expect(bakeStamp("krill", PX, INK, BEATS).lasts).toBe(BEATS.beat);
-    expect(bakeStamp("tardigrade", PX, INK, BEATS).lasts).toBe(BEATS.stroke);
+    expect(bakeStamp("ctenophore", PX, INK, BEATS)?.lasts).toBe(BEATS.stroke);
+    expect(bakeStamp("krill", PX, INK, BEATS)?.lasts).toBe(BEATS.beat);
+    expect(bakeStamp("tardigrade", PX, INK, BEATS)?.lasts).toBe(BEATS.stroke);
   });
 });
