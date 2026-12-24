@@ -27,7 +27,7 @@ const MARGIN = 12;
 const BOX = GRID + 2 * MARGIN;
 export const STAMP_PX = (CELL_PX * BOX) / GRID;
 const MIDDLE = GRID / 2;
-const WASH_PART = 0.55;
+
 const DEFAULT_SHADE = { from: 52, cross: 66 } as const;
 
 const BEAT: Readonly<Record<Loco, keyof Beats>> = {
@@ -49,7 +49,7 @@ function paintBody(ctx: Brush, layer: EngravedBody, ink: StampInk): void {
     ctx.fillStyle = ink.paper;
     ctx.fill(path, rule);
     if (layer.wash !== undefined) {
-      ctx.globalAlpha = WASH_PART;
+      ctx.globalAlpha = GRAVING.washAlpha;
       ctx.fillStyle = ink.washes[layer.wash];
       ctx.fill(path, rule);
       ctx.globalAlpha = 1;

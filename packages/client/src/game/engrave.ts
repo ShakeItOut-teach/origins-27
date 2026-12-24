@@ -22,6 +22,7 @@ export const GRAVING = {
   hatch: 0.75,
   hatchAlpha: 0.9,
   stipple: 0.95,
+  washAlpha: 0.5,
 } as const;
 
 export const WASH_TOKEN: Readonly<Record<Wash, string>> = {
