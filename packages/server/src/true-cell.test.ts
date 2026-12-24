@@ -1,5 +1,9 @@
 import {
+  DAY_MS,
   cellDistance,
+  cellIn,
+  createPlayer,
+  humanCard,
   oceanRivals,
   organismZone,
   partyOf,
@@ -7,12 +11,14 @@ import {
   raidOffer,
   rankOf,
   seasonDay,
+  zoneAt,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
+import { createMemoryRepository } from "./memory";
 import { handleOrder, handleState } from "./service";
-import { ALICE, BOB, id, stateOf, world } from "./war.fixture";
+import { ALICE, BOB, SEASON, id, stateOf, world } from "./war.fixture";
 
 const inZone =
   (zone: number) =>
@@ -96,5 +102,43 @@ describe("le serveur attaque un joueur là où il est vraiment", () => {
     time.now = Math.max(time.now, raid?.returnsAt ?? 0) + 1000;
     await handleState(deps, ALICE);
     expect((await stateOf(repo, ALICE)).sorties).toHaveLength(0);
+  });
+});
+
+describe("un nouvel inscrit naît sur une case libre", () => {
+  const now = SEASON + 12 * DAY_MS;
+  const slot = 5;
+  const usual = cellIn(27, slot, 0);
+  const born = async (others: readonly PlayerState[]) => {
+    const repo = createMemoryRepository();
+    const deps = {
+      repo: { ...repo, nextSlot: () => Promise.resolve(slot) },
+      crowd: () => Promise.resolve({ cards: others.map(humanCard) }),
+      clock: () => now,
+      newSeed: () => 1,
+      seasonStart: SEASON,
+      worldSeed: 27,
+    };
+    expect(await handleState(deps, ALICE)).toMatchObject({ status: "done", created: true });
+    const first = await stateOf(repo, ALICE);
+    await handleState(deps, ALICE);
+    expect((await stateOf(repo, ALICE)).place).toEqual(first.place);
+    return first;
+  };
+  const settled = (place: PlayerState["place"]): PlayerState => ({
+    ...createPlayer(3, SEASON, now, { worldSeed: 27, slot: 400 }),
+    place,
+  });
+
+  it("un joueur s'est déplacé sur la case de sa place : il naît à côté, dans la première zone", async () => {
+    const cell = playerCell(await born([settled(usual)]));
+    expect(zoneAt(cell.x, cell.y)).toBe(0);
+    expect(cellDistance(cell, usual)).toBeGreaterThanOrEqual(BALANCE.ocean.move.clearance);
+  });
+
+  it("personne sur la case de sa place : il y naît, sans case propre", async () => {
+    const state = await born([settled(null)]);
+    expect(state.place).toBeNull();
+    expect(playerCell(state)).toEqual(usual);
   });
 });

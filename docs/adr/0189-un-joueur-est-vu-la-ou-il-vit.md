@@ -48,7 +48,9 @@ en préparant l'onglet Amis et reproduits par des essais avant d'être corrigés
 4. **« Remonter » évite une case déjà prise** (`migrateArrival`, `core/src/moves.ts`). La case habituelle si
    personne n'est à moins de deux cases, sinon la case libre la plus proche, comme à la fin d'un déplacement
    (dix cases au plus ; rien de libre : la case habituelle quand même, le prix est payé). Elle se range dans
-   `place`, qui existe déjà dans la partie et dans la vitrine.
+   `place`, qui existe déjà dans la partie et dans la vitrine. **Naître suit la même règle** (`settleNewborn`,
+   appelée par `loadOrCreate`, `server/src/service.ts`) : depuis que l'organisme simulé d'une place est monté,
+   un joueur peut s'être déplacé sur sa case de la première zone avant que quelqu'un ne prenne cette place.
 5. **On voit qui partage sa case** (`rivalsIn`, `core/src/rivals.ts`). L'exclusion datait du palier 6, avant que
    des joueurs se déplacent. Il reste des cas rares où deux cellules se retrouvent au même endroit (la même
    minute, un organisme simulé qui monte sur un joueur déplacé) : elles se voient et sont à un pas.
@@ -104,7 +106,7 @@ en préparant l'onglet Amis et reproduits par des essais avant d'être corrigés
   les 24 paires se voient l'une l'autre ; mémoire vidée, même résultat.
 - `core/src/climb.test.ts` : la remontée sur une case prise, sans case libre, et deux joueurs déjà ensemble.
 - `server/src/true-cell.test.ts` : durée de l'attaque et rapport entre les deux vraies cases ; refus sans rien
-  dépenser ; attaque déjà en route.
+  dépenser ; attaque déjà en route ; naissance sur une case prise, et sur une case libre.
 - Deux essais d'avant reposaient sur le défaut (une vitrine d'une zone, un joueur vu dans une autre) : leur
   vitrine dit maintenant la zone où l'essai la montre.
 - `pnpm test:mondes` : tout est vert avant et après. Six mondes sur huit donnent des mesures identiques à l'octet.

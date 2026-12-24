@@ -56,14 +56,26 @@ export function waitsForMove(state: PlayerState, order: OrderType): boolean {
  * autre organisme, simulé ou humain, n'est à moins de `clearance` cases.
  */
 export function cellFree(state: PlayerState, cell: OceanCell, at: number): boolean {
-  if (zoneAt(cell.x, cell.y) !== state.zone) return false;
   const home = playerCell(state);
   if (home.x === cell.x && home.y === cell.y) return false;
+  return hasRoom(state, cell, at);
+}
+
+function hasRoom(state: PlayerState, cell: OceanCell, at: number): boolean {
+  if (zoneAt(cell.x, cell.y) !== state.zone) return false;
   for (const organism of seenOrganisms(state, seasonDay(state, at))) {
     if (organism.slot === state.slot) continue;
     if (!farEnough(organism, cell)) return false;
   }
   return true;
+}
+
+function arrivalIn(state: PlayerState, zone: number): OceanCell {
+  const usual = cellIn(state.worldSeed, state.slot, zone);
+  const arriving = { ...state, zone };
+  return (
+    nearestCell(usual, MOVE.searchCells, (cell) => hasRoom(arriving, cell, state.now)) ?? usual
+  );
 }
 
 export interface MoveOffer {
@@ -179,15 +191,16 @@ export function migrateBlocked(state: PlayerState): MigrateRefusal | null {
 
 export function migrateArrival(state: PlayerState): OceanCell | null {
   const offer = migrateOffer(state, state.now);
-  if (offer === null) return null;
-  const usual = cellIn(state.worldSeed, state.slot, offer.zone);
-  const leaving = { ...state, zone: offer.zone, place: playerCell(state) };
-  return nearestFree(leaving, usual, state.now) ?? usual;
+  return offer === null ? null : arrivalIn(state, offer.zone);
 }
 
 function placeOnArrival(state: PlayerState, zone: number, arrival: OceanCell): OceanCell | null {
   const usual = cellIn(state.worldSeed, state.slot, zone);
   return arrival.x === usual.x && arrival.y === usual.y ? null : arrival;
+}
+
+export function settleNewborn(state: PlayerState): PlayerState {
+  return { ...state, place: placeOnArrival(state, state.zone, arrivalIn(state, state.zone)) };
 }
 
 /** Remonter d'une zone : la cellule s'installe plus près de la surface, pour de bon. */

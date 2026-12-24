@@ -406,6 +406,7 @@ paramètres, jamais du texte libre.
   déplacer plus d'une fois. Ce sont les mêmes pour tous les joueurs d'un monde.
 - Après « Remonter », on arrive à sa case habituelle de la nouvelle zone, ou à la case libre la
   plus proche si quelqu'un s'y est déplacé (ADR 0189), puis on peut se déplacer ou se téléporter.
+  Un nouvel inscrit naît de la même façon, dans la première zone.
 
 ## 10. L'ami et le coin « amis »
 
