@@ -75,8 +75,10 @@ describe("un nombre, réglé au doigt ou au clavier", () => {
   });
 
   it("un long nom s'écrit plus petit pour rester entier ; un court, non", () => {
-    expect(html({ troop: "armored" })).toContain('class="troop-slider-name" data-long=""');
-    expect(html()).toContain('class="troop-slider-name">');
+    expect(html({ troop: "armored" })).toMatch(
+      /<strong[^>]* data-long=""[^>]*>Dinoflagellé cuirassé</,
+    );
+    expect(html()).toMatch(/<strong(?![^>]*data-long)[^>]*>Phagocyte</);
   });
 
   it("le champ ouvre le clavier à chiffres et porte le même nombre", () => {
@@ -171,7 +173,7 @@ describe("ses deux tailles, et ce qui prend sa place", () => {
 
   it("en ligne : ce qui suit le nom s'écrit à côté de lui, et le nombre dit sa largeur", () => {
     const line = html({ size: "line", children: "×2", value: 24 });
-    expect(line).toMatch(/troop-slider-title"><strong[^>]*>[^<]*<\/strong>×2<\/span>/);
+    expect(line.replace(/<[^>]*>/g, "")).toContain("Phagocyte×2");
     expect(line).toContain("--digits:2");
     expect(html({ size: "line", value: 1340, max: 2000 })).toContain("--digits:4");
   });
