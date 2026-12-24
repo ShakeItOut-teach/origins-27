@@ -18,11 +18,11 @@ export function GainList(props: {
     <ul className="gains" data-testid="gains">
       {lines.map((line) => (
         <li key={line.id} data-gain={line.id}>
-          {line.icon !== null && (
-            <span className="gain-icon">
-              <LineIcon name={line.icon} size={20} />
-            </span>
-          )}
+          <span className="gain-icon">
+            {line.icons.map((name) => (
+              <LineIcon key={name} name={name} size={20} />
+            ))}
+          </span>
           <span className="gain-text">{line.text}</span>
           <FactView fact={line.value} className="gain-value" />
         </li>

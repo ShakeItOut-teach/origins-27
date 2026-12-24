@@ -61,8 +61,10 @@ Lecture de Claude : rien ne s'ajoute sur la fiche ; ces informations se lisent d
   les deux entiers égaux, ils prennent une décimale : « −74,5 % → −75,5 % ».
 - **À bâtir**, seulement ce que le premier niveau change. Le Centrosome et les Jonctions n'accélèrent
   rien au niveau 1 : leur « ? » n'ajoute alors aucune ligne.
-- **Aucune icône nouvelle** : chacune existait avec le même sens. Le Noyau n'en a pas qui dise « le
-  plus haut niveau » ni « tout » : ses deux lignes n'ont que des mots.
+- **Aucune icône nouvelle**, et deux effets n'ont jamais les mêmes (G-04) : un effet porte celles qu'il a
+  partout, une vitesse ou une durée l'icône de ce qu'elle change suivie du chronomètre. Aucune ne dit
+  « le plus haut niveau », « tout » ni « combien de sondes » : ces lignes n'ont que des mots, et
+  gardent la colonne vide pour rester alignées.
 
 ## Conséquences
 

@@ -1,11 +1,12 @@
 import { DAY_MS, MICRO, createPlayer, maxLevelOf, organelleGains, productionRate } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { MAX_RELEASED_TIER, ORGANELLE_IDS } from "@o27/data";
+import { MAX_RELEASED_TIER, ORGANELLE_IDS, STAT_NAME_KEYS } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { gainLines } from "./gainLines";
 import type { GainLine } from "./gainLines";
-import { setScience } from "./text";
+import { STAT_ICONS } from "./statFacts";
+import { setScience, translate } from "./text";
 import type { Lang } from "./text";
 import { elementTier, isOrganelleOpen } from "./unlock";
 
@@ -142,6 +143,30 @@ describe("ce que donne un organite, derrière son « ? »", () => {
       "Donations per day 22 > 23",
       "Time saved by an ally’s help 22% > 23%",
     ]);
+  });
+});
+
+describe("les icônes d'une ligne de gain", () => {
+  const all = ORGANELLE_IDS.flatMap((id) =>
+    gainLines(player(MAX_RELEASED_TIER, { [id]: 3 }), id, "fr"),
+  );
+  const iconsOf = (id: string): readonly string[] | undefined =>
+    all.find((line) => line.id === id)?.icons;
+
+  it("un effet de statistique porte les icônes et le nom qu'il a partout (G-04)", () => {
+    const line = gainLines(player(9, { cilia: 2 }), "cilia", "fr")[0];
+    expect(line?.id).toBe("travelTime");
+    expect(line?.icons).toEqual(STAT_ICONS.travelTime);
+    expect(line?.text).toBe(translate("fr", STAT_NAME_KEYS.travelTime));
+    expect(iconsOf("birthSpeed")).toEqual(STAT_ICONS.trainTime);
+  });
+
+  it("deux effets n'ont jamais les mêmes icônes (G-04)", () => {
+    const signs = all
+      .filter((line) => line.icons.length > 0 && !/^(production|storage)-/.test(line.id))
+      .map((line) => line.icons.join(" "));
+    expect(signs.length).toBeGreaterThan(5);
+    expect(new Set(signs).size, signs.join(", ")).toBe(signs.length);
   });
 });
 
