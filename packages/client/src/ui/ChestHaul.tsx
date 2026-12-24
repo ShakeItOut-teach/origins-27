@@ -7,9 +7,7 @@ import type { Lang } from "../game/text";
 import { useLegend } from "../game/useLegend";
 import { ChestSummary } from "./ChestSummary";
 import type { DialogClose } from "./Dialog";
-import { GlyphClose } from "./GlyphClose";
-import { IconLegend, LegendButton } from "./IconLegend";
-import "./StageHead.css";
+import { StageHead } from "./StageHead";
 
 export function ChestHaul(props: {
   readonly loot: ChestLoot;
@@ -25,16 +23,14 @@ export function ChestHaul(props: {
   const icons = factIcons(gains.map(({ fact }) => fact));
   return (
     <>
-      <div className="stage-head">
-        <h2 id={props.titleId}>{translate(lang, "hero.summaryTitle")}</h2>
-        <LegendButton legend={legend} label={translate(lang, "legend.open")} />
-        <GlyphClose {...close} />
-        <IconLegend
-          legend={legend}
-          label={translate(lang, "legend.title")}
-          entries={legendOf(lang, icons)}
-        />
-      </div>
+      <StageHead
+        lang={lang}
+        titleId={props.titleId}
+        title={translate(lang, "hero.summaryTitle")}
+        legend={legend}
+        entries={legendOf(lang, icons)}
+        close={close}
+      />
       <ChestSummary
         lang={lang}
         testId="chest-summary"

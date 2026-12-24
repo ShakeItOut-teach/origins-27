@@ -12,6 +12,7 @@ import { HeroBar } from "./HeroGauge";
 import { LineIcon } from "./LineIcon";
 import { TakenLoot } from "./TakenLoot";
 import { WaitBadge } from "./WaitBadge";
+import "./HeroCaps.css";
 
 interface Props {
   readonly state: PlayerState;

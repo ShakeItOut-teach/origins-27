@@ -617,7 +617,7 @@
       "packages/client/src/ui/HelpSheet.tsx": 9,
       "packages/client/src/ui/HeroChests.tsx": 1,
       "packages/client/src/ui/HeroCollection.tsx": 6,
-      "packages/client/src/ui/Heroes.css": 13,
+      "packages/client/src/ui/Heroes.css": 12,
       "packages/client/src/ui/HeroesView.test.ts": 2,
       "packages/client/src/ui/HeroesView.tsx": 1,
       "packages/client/src/ui/HeroLists.css": 7,

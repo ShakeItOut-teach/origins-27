@@ -47,7 +47,7 @@ describe("le bilan de plusieurs coffres de ressources (ADR 0185)", () => {
     const html = haul(FULL);
     const seen = html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
     expect(seen.trim()).toBe("Bilan +480 +240 +36 +9 +3 Continuer");
-    expect(html).toContain('<h2 id="titre">');
+    expect(html).toContain('<h2 id="titre" class="hero-caps">');
     expect(html).toContain('data-testid="legend-open"');
     expect(html).toContain('data-testid="glyph-close"');
     expect(html.match(/class="button"/g)).toHaveLength(1);

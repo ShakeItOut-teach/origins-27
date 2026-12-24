@@ -4,11 +4,15 @@ import { readSheet, readTokens, sheetPaths } from "../game/tokenSheet.fixture";
 
 const FILES = [
   "Heroes.css",
+  "HeroCaps.css",
   "HeroMedal.css",
   "HeroLists.css",
   "HeroSheet.css",
   "HeroGrowth.css",
   "CapsuleOpening.css",
+  "StageHead.css",
+  "CapsuleSummary.css",
+  "ChestSummary.css",
   "Hatch.css",
   "Essence.css",
 ];

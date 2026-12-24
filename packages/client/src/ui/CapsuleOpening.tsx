@@ -17,11 +17,9 @@ import { CapsuleScene } from "./CapsuleScene";
 import { CapsuleSummary } from "./CapsuleSummary";
 import { Dialog } from "./Dialog";
 import { FactView } from "./FactView";
-import { GlyphClose } from "./GlyphClose";
-import { IconLegend, LegendButton } from "./IconLegend";
+import { StageHead } from "./StageHead";
 import { TakenLoot } from "./TakenLoot";
 import "./CapsuleOpening.css";
-import "./StageHead.css";
 import "./Hatch.css";
 import "./Essence.css";
 
@@ -88,19 +86,22 @@ export function CapsuleOpening(props: {
     >
       {(titleId) => (
         <>
-          <div ref={topRef} className="stage-head">
-            <h2 id={titleId}>{over ? t("hero.summaryTitle") : <FactView fact={head} />}</h2>
-            <LegendButton legend={legend} label={t("legend.open")} />
-            <GlyphClose {...close} />
-            <IconLegend legend={legend} label={t("legend.title")} entries={entries}>
-              {!open && !over && <p>{t("hero.capsuleTap")}</p>}
-            </IconLegend>
+          <StageHead
+            lang={lang}
+            titleId={titleId}
+            title={over ? t("hero.summaryTitle") : <FactView fact={head} />}
+            legend={legend}
+            entries={entries}
+            close={close}
+            top={topRef}
+            note={!open && !over && <p>{t("hero.capsuleTap")}</p>}
+          >
             {taken !== null && (
               <div className="hero-taken" data-testid="capsule-taken">
                 <TakenLoot loot={taken} lang={lang} />
               </div>
             )}
-          </div>
+          </StageHead>
           <p className="voice-only" role="status" data-testid="capsule-said">
             {open && !over && revealSaid(lang, reveal)}
           </p>

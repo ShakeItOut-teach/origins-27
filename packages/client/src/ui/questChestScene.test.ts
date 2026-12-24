@@ -18,6 +18,7 @@ import { HeroChests } from "./HeroChests";
 import { HeroCollection } from "./HeroCollection";
 import { HeroTasks } from "./HeroTasks";
 import { HeroesView } from "./HeroesView";
+import { StageHead } from "./StageHead";
 import { TakenLoot } from "./TakenLoot";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { revealFor } from "./reveals.fixture";
@@ -29,7 +30,9 @@ vi.mock("react", async (original) => {
 
 const drawn = (tree: unknown): unknown => {
   const content = propsOf(tree, Dialog)?.children as ((id: string) => unknown) | undefined;
-  return content?.("titre");
+  return walk(content?.("titre")).flatMap((one) =>
+    one.type === StageHead ? walk(StageHead(one.props as Parameters<typeof StageHead>[0])) : [one],
+  );
 };
 
 const born = createPlayer(7, 0, 1000);
@@ -138,7 +141,7 @@ describe("toucher le coffre d'une quête (ADR 0177)", () => {
         CapsuleOpening,
         { reveals: [], taken: loot, lang: "fr", onClose: left },
         (tree) => {
-          for (const one of walk(drawn(tree)) as ReactElement<{
+          for (const one of drawn(tree) as ReactElement<{
             className?: string;
             ref?: { current: unknown };
           }>[])
