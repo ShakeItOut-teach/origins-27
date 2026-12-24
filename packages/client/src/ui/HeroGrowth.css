@@ -75,6 +75,20 @@
   color: var(--text);
 }
 
+.hero-gauge {
+  display: block;
+  height: var(--space-1);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--empty);
+}
+
+.hero-gauge span {
+  display: block;
+  height: 100%;
+  background: var(--green);
+}
+
 .hero-experience .hero-gauge {
   margin-top: var(--space-1);
 }

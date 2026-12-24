@@ -7,6 +7,7 @@ import { bonusChestFact, renewFact, takenFact, taskChestFact } from "../game/her
 import { countOf, fillText, formatSigned, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
+import { HeroBar } from "./HeroGauge";
 import { EnergyIcon, ResourceIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
 
@@ -39,17 +40,7 @@ function Task(props: Props & { readonly quest: Quest; readonly index: number }) 
       <span className="hero-task-text">
         <strong>{fillText(t(`quest.${quest.id}`), { n: String(target) })}</strong>
         <span className="hero-task-count">{countOf(lang, now, target)}</span>
-        <span
-          className="hero-gauge"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={target}
-          aria-valuenow={now}
-        >
-          <span
-            style={{ width: `${String(Math.min(100, (100 * quest.progress) / quest.target))}%` }}
-          />
-        </span>
+        <HeroBar now={now} max={target} share={quest.progress / quest.target} />
       </span>
       {quest.claimed ? (
         <FactView fact={takenFact(lang)} className="hero-task-taken" />

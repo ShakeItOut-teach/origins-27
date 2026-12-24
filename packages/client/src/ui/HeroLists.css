@@ -155,20 +155,6 @@
   font-family: var(--font-number);
 }
 
-.hero-gauge {
-  display: block;
-  height: var(--space-1);
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--empty);
-}
-
-.hero-gauge span {
-  display: block;
-  height: 100%;
-  background: var(--green);
-}
-
 /* Le titre des quêtes à gauche, le temps avant les suivantes à droite. */
 .hero-tasks-head {
   display: flex;
