@@ -132,6 +132,16 @@ function lazyAccount(load: () => Promise<Account>): Account {
   };
 }
 
+function readState(payload: unknown): PlayerState {
+  if (!isRecord(payload)) throw new Error("réponse illisible");
+  // Une partie d'un serveur plus récent que ce site : inutile de réessayer (R-06).
+  refuseNewerState(payload.state);
+  const state = deserializeState(JSON.stringify(payload.state));
+  // Les autres humains de la saison : le serveur les envoie avec l'état, hors sauvegarde.
+  const crowd = isRecord(payload.state) ? payload.state.crowd : undefined;
+  return crowd === undefined ? state : withCrowd(state, readCrowd(crowd));
+}
+
 function refusedIn(payload: unknown): boolean {
   return isRecord(payload) && isRecord(payload.outcome) && payload.outcome.ok === false;
 }
@@ -172,16 +182,6 @@ export function createApi(deps: ApiDeps): Api {
     if (first.status !== 401) return first;
     const renewed = await renew();
     return post(`/functions/v1/jeu/${path}`, body, renewed.access);
-  };
-
-  const readState = (payload: unknown): PlayerState => {
-    if (!isRecord(payload)) throw new Error("réponse illisible");
-    // Une partie d'un serveur plus récent que ce site : inutile de réessayer (R-06).
-    refuseNewerState(payload.state);
-    const state = deserializeState(JSON.stringify(payload.state));
-    // Les autres humains de la saison : le serveur les envoie avec l'état, hors sauvegarde.
-    const crowd = isRecord(payload.state) ? payload.state.crowd : undefined;
-    return crowd === undefined ? state : withCrowd(state, readCrowd(crowd));
   };
 
   const fetchState: Remote["fetchState"] = async () => {
