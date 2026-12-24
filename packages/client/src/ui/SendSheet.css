@@ -208,14 +208,13 @@
   padding-block: var(--space-2);
 }
 
-@media (max-height: 700px) {
-  .send.is-lifted .party-quick:has(.party-why) {
+@media (max-height: 790px) {
+  .send.is-lifted .party-quick {
     display: none;
   }
 }
 
 @media (max-height: 640px) {
-  .send.is-lifted .party-quick,
   .send.is-lifted .target-head {
     display: none;
   }

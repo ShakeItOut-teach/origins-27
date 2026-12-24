@@ -744,10 +744,28 @@ const PROBES = [
   { name: "sonde-dejouee-sans-clavier", level: 1, says: "rival-spy-failed", typing: false },
 ];
 
-async function probing(browser, size, { name, level, says, typing }) {
+const NARROW = [
+  { width: 412, height: 667, keyboard: 330 },
+  { width: 412, height: 775, keyboard: 330 },
+];
+const LAST_PROBE = {
+  ...{ name: "sonde-dejouee", level: 1, says: "rival-spy-failed", typing: true, probes: 1 },
+};
+const FIELD = "document.activeElement?.closest('.troop-slider-value')";
+
+async function typed(browser, size) {
+  const scene = SCENES.find((one) => one.name === "clavier");
+  const page = await start(browser, size, scene);
+  const found = (await show(page, size, scene)) ?? [];
+  if (!(await page.evaluate(inList(FIELD)))) found.push("hors de la vue : le champ touché");
+  await page.close();
+  return found;
+}
+
+async function probing(browser, size, { name, level, says, typing, probes = 2 }) {
   const page = await start(browser, size, {
     troops: SMALL,
-    change: `${LATER} ${receptors(level)}`,
+    change: `${onDay(17, probes)} ${receptors(level)}`,
   });
   const found = [];
   await touch(page, target("rival"));
@@ -760,12 +778,10 @@ async function probing(browser, size, { name, level, says, typing }) {
   const field = await page.evaluate("document.activeElement?.dataset.testid ?? null");
   if (field !== "slider-field") found.push(`espionner ferme le clavier : ${String(field)}`);
   const after = await page.evaluate(dockTop);
-  if (says === "rival-spy-failed" && after !== before)
+  if (says === "rival-spy-failed" && probes > 1 && after !== before)
     found.push(`le bas bouge : ${String(before)} puis ${String(after)}`);
   const lifted = typing && size.keyboard > 0;
-  const kept = lifted
-    ? "document.activeElement?.closest('.troop-slider-value')"
-    : `document.querySelector('${byId(says)}')`;
+  const kept = lifted ? FIELD : `document.querySelector('${byId(says)}')`;
   if (!(await page.evaluate(inList(kept))))
     found.push(`hors de la vue : ${lifted ? "le champ touché" : says}`);
   if (typing) await shoot(page, OUT, size, name);
@@ -838,6 +854,11 @@ async function main() {
         if (SCENE === null || SCENE === "sonde")
           say(size, probe.name, await probing(browser, size, probe));
       if (SCENE === null || SCENE === "usage") say(size, "usage", await using(browser, size));
+    }
+    for (const size of NARROW.filter((one) => ONLY === null || one.width === ONLY)) {
+      if (SCENE !== null && SCENE !== "serre") continue;
+      say(size, "clavier", await typed(browser, size));
+      say(size, LAST_PROBE.name, await probing(browser, size, LAST_PROBE));
     }
   } finally {
     await browser.close();

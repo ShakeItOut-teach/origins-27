@@ -52,8 +52,7 @@ question le nommait.
    seule ligne peut s'ajouter au-dessus d'eux, celle qui dit quand la prochaine sonde arrive. Un
    espionnage déjoué se dit en tête de la liste, avec les alertes. Clavier ouvert, ce bas se pose
    dessus, et le nombre qu'on tape reste visible : après « Espionner », c'est lui qui revient à la vue,
-   et la phrase d'échec attend en haut de la liste. Sur un écran de 700 px de haut ou moins, les
-   raccourcis s'effacent le temps de la frappe si leur explication s'affiche : elle prendrait sa place.
+   et la phrase d'échec attend en haut de la liste.
 7. **À l'ouverture, le dernier groupe envoyé contre cette sorte de cible est reproposé**, réduit à ce
    qu'on a encore : `game/partyMemory.ts` le garde sur l'appareil, sous la même clé qu'avant, et
    `openingChoice` (`game/partyChoice.ts`) le réduit.
@@ -114,6 +113,9 @@ jamais un avantage que le moteur n'accorde pas.
   envoie en renfort, et le contre des 27 chemins, qu'aucun joueur ne peut encore choisir
   (`UNOPENED_ORDERS`). La fiche ne dit rien de plus que le rapport (B-18) ; sa note rappelle que le
   combat se joue à l'arrivée, contre la vraie défense.
+- **Sur un écran de 790 px de haut ou moins, les raccourcis s'effacent le temps de la frappe**, et
+  reviennent quand le clavier se ferme ; à 640 px ou moins, l'image aussi. Avec un clavier de 330 px,
+  la prévision et la ligne des sondes, ils ne laisseraient pas sa place au nombre qu'on tape.
 - **Entrée, dans un nombre, le garde et ferme le clavier** ; elle n'envoie pas. On règle souvent
   plusieurs lignes, et un envoi coûte de l'énergie. Au Centrosome, un seul nombre se tape, et Entrée
   fait naître (ADR 0163).
@@ -162,8 +164,8 @@ rien. Le « ? » d'un renfort se compte à part (`legendDefend`), celui des autr
   `game/rivalView.ts`.
 - `scripts/essais/envoi-armee.cjs`, lancé à la main, ouvre dans un navigateur les états de sa liste
   `SCENES`, à 320, 375, 412 et 1280 px (l'anglais à 320 seulement, le clavier ouvert sur les tailles
-  de téléphone) : l'état voulu est bien à l'écran, rien ne dépasse de la fiche, aucun texte n'est
-  coupé en largeur ni en hauteur, le bouton d'envoi n'est pas caché. La fiche de récolte est
-  seulement photographiée. Il joue aussi un envoi entier, à la souris et au clavier, puis la
+  de téléphone, et sur deux écrans plus courts avec un grand clavier) : l'état voulu est bien à
+  l'écran, rien ne dépasse de la fiche, aucun texte n'est coupé en largeur ni en hauteur, le bouton
+  d'envoi n'est pas caché. La fiche de récolte est seulement photographiée. Il joue aussi un envoi entier, à la souris et au clavier, puis la
   réouverture ; sur téléphone, de vrais gestes tactiles font défiler la liste et glisser un curseur.
 - Le clavier du téléphone y est simulé. Il reste à vérifier sur un iPhone et un Android réels.
