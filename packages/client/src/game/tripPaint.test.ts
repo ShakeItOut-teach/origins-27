@@ -101,6 +101,19 @@ describe("les toiles de travail", () => {
       return [...boards.draws];
     };
   };
+  const cuts = (draws: readonly Draw[]): number =>
+    draws.filter(({ board, what }) => board !== "sea" && what === "stroke").length;
+
+  it("une toile remontée ne regrave rien ; une autre netteté regrave", () => {
+    vi.stubGlobal("devicePixelRatio", 1);
+    const draw = ready();
+    expect(cuts(draw(new SwimPainter(INK, BEATS)))).toBeGreaterThan(0);
+    const again = draw(new SwimPainter(INK, BEATS));
+    expect(cuts(again)).toBe(0);
+    expect(stamped(again)).toBe(5);
+    vi.stubGlobal("devicePixelRatio", 2);
+    expect(cuts(draw(new SwimPainter(INK, BEATS)))).toBeGreaterThan(0);
+  });
 
   it("une toile de travail refusée : la carte reste, sans gravure", () => {
     vi.stubGlobal("devicePixelRatio", 1.5);

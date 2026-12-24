@@ -33,6 +33,7 @@ const COLUMNS = 6;
 const DOT_STEP = 7;
 const DOT_SIZE = 1.4;
 const EDGE = 40;
+const STAMPS = { px: 0, made: new Map<TroopId, Stamp>() };
 
 export function readSwimInk(cell: string): SwimInk {
   const read = (name: string): string => tokenValue(name).trim();
@@ -64,7 +65,7 @@ export const readBeats = (): Beats => ({
 });
 
 export class SwimPainter {
-  private readonly stamps = new Map<TroopId, Stamp | null>();
+  private readonly refused = new Set<TroopId>();
   private readonly posers: TripPoser[] = [];
   private readonly cells: Pose[] = [];
   private readonly spot: RoadPlace = { x: 0, y: 0, turn: 0, fit: 1 };
@@ -78,10 +79,12 @@ export class SwimPainter {
   ) {}
 
   private stampOf(id: TroopId): Stamp | null {
-    const known = this.stamps.get(id);
+    const known = STAMPS.made.get(id);
     if (known !== undefined) return known;
+    if (this.refused.has(id)) return null;
     const made = bakeStamp(id, this.px, this.ink, this.beats);
-    this.stamps.set(id, made);
+    if (made === null) this.refused.add(id);
+    else STAMPS.made.set(id, made);
     return made;
   }
 
@@ -223,7 +226,10 @@ export class SwimPainter {
     if (sharp === this.sharp) return;
     this.sharp = sharp;
     this.px = Math.ceil(STAMP_PX * sharp);
-    this.stamps.clear();
+    this.refused.clear();
+    if (STAMPS.px === this.px) return;
+    STAMPS.px = this.px;
+    STAMPS.made.clear();
   }
 
   draw(
