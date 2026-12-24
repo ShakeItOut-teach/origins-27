@@ -65,12 +65,11 @@ question le nommait.
    qui mène 36 px. C'est une exception à G-05, comme la graisse 600 des trois choix (G-41) et les
    coins de 2 px de la jauge (G-45) : les trois sont écrites dans la charte.
 10. **Contre un vrai joueur, « Juste assez » marche après un espionnage réussi.** Ses mots, le
-    24/12/2026 : « le juste assez fonctionne seulement si espionnage réussi contre un joueur ». Le
-    rapport donne sa garde : le bouton prend le plus petit groupe qui la dépasse, et le bouton
-    d'ajout vise le même chiffre. Sans rapport, ou s'il ne dit pas la garde, le bouton est éteint, et
-    la phrase dessous mène à l'espionnage, ou aux Récepteurs quand ils sont trop bas ou que la sonde
-    vient d'être déjouée (G-38). Il ne promet pas la victoire : le verdict reste « incertain », avec
-    sa marge. Contre un rival simulé, une proie ou un prédateur, rien ne change.
+    24/12/2026 : « le juste assez fonctionne seulement si espionnage réussi contre un joueur ». Aucune
+    question ne portait là-dessus : il l'a écrit de lui-même, après avoir été informé que ce bouton
+    n'existait pas contre un vrai joueur. Il prend donc le plus petit groupe qui dépasse la garde que
+    l'espionnage a lue ; sans espionnage réussi, il est éteint. Le verdict, lui, reste « incertain »
+    (ADR 0143, point 5).
 
 Aucune règle du jeu ne change : forces, pertes, ordres et sauvegarde sont les mêmes.
 
@@ -101,6 +100,12 @@ jamais un avantage que le moteur n'accorde pas.
   phrase est dite à voix haute. Aucun dessin validé ne le montrait. La phrase « Des Récepteurs plus
   hauts en apprendront davantage. » disparaît. Contre un autre joueur, il compte des cellules filles,
   jamais une force d'attaque.
+- **« Juste assez » contre un vrai joueur : ce que nous avons ajouté à sa phrase** (point 10). Le
+  bouton d'ajout vise le même chiffre, la garde du rapport. « Espionnage réussi » veut dire un rapport
+  qui dit la garde et n'est pas expiré. Éteint, le bouton dit toujours le chemin (G-38) : espionner
+  d'abord, ou des Récepteurs plus hauts quand ils sont trop bas ou que la sonde vient d'être déjouée ;
+  si toute l'armée reste sous la garde du rapport, faire naître des cellules filles, comme contre un
+  rival simulé. Contre un rival simulé, une proie ou un prédateur, rien ne change.
 - **Une victoire sûre contre une garde estimée montre sa marge**, comptée sur le haut de la plage,
   comme le dessin. Avant, elle n'en montrait pas. Incertaine ou perdue, aucune marge.
 - **Ce que la garde d'un rapport ne compte pas.** Elle vaut celle du duel, bonus, Paroi, héros et voisins
