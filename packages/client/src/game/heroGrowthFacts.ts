@@ -49,11 +49,12 @@ export function experienceGauge(lang: Lang, owned: OwnedHero): GaugeFact | null 
 
 export function experienceNotes(lang: Lang, tier: number): string[] {
   const { timesHuman, timesLeviathan } = HEROES.experience;
-  const times = fillText(t(lang, "hero.times"), { n: timesLeviathan });
   return [
     t(lang, "hero.helpLevel"),
     ...(duelsOpen(tier) ? [fillText(t(lang, "hero.helpHuman"), { n: timesHuman })] : []),
-    ...(isVisible("zoneEvents", tier) ? [`${t(lang, "event.leviathan.name")} ${times}.`] : []),
+    ...(isVisible("zoneEvents", tier)
+      ? [fillText(t(lang, "hero.helpLeviathan"), { n: timesLeviathan })]
+      : []),
   ];
 }
 

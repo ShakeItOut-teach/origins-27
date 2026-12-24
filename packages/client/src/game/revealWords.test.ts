@@ -1,7 +1,9 @@
-import { HERO_RARITIES } from "@o27/data";
+import { HERO_IDS, HERO_RARITIES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { revealFor } from "../ui/reveals.fixture";
+import { heroName } from "./heroView";
 import { revealSaid, revealWord } from "./revealWords";
+import { fillText, translate } from "./text";
 
 describe("le mot de la révélation (ADR 0166)", () => {
   it("un héros débloqué se dit tel, jamais des essences", () => {
@@ -57,6 +59,18 @@ describe("le mot de la révélation (ADR 0166)", () => {
     expect(revealSaid("fr", revealFor("epic", "double"))).toBe(
       "70 essences pour Dunkleosteus, déjà à vous\u00a0: 72 réunies sur 70.",
     );
+  });
+
+  it("à cinq étoiles, une seule phrase, au bon français pour chaque héros", () => {
+    for (const lang of ["fr", "en"] as const)
+      for (const hero of HERO_IDS) {
+        const said = revealSaid(lang, revealFor("epic", "cells", { full: true, hero }));
+        const n = revealFor("epic", "cells").cells;
+        expect(said).toBe(
+          fillText(translate(lang, "hero.gotFull"), { n, name: heroName(lang, hero) }),
+        );
+        expect(said).not.toMatch(/\bde [AEIOUYHÉ]/);
+      }
   });
 
   it("aucune phrase ne garde une accolade à remplir", () => {

@@ -94,7 +94,7 @@ export function trainedFact(lang: Lang, report: Report): Fact | null {
   const [a, b] = [from, level].map((value) => formatCount(value, lang));
   const rise = changeFact(lang, a ?? "", b ?? "", { name: translate(lang, "label.level") });
   return {
-    label: `${gained}. ${rise.label}`,
+    label: fillText(translate(lang, "story.then"), { a: gained, b: rise.label }),
     parts: [...parts, { icon: line("then"), level }],
   };
 }

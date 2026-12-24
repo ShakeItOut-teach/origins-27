@@ -12,7 +12,10 @@ export function amberFact(lang: Lang, amber: number): Fact {
 
 export function cellsFact(lang: Lang, n: number, max: number): Fact {
   return {
-    label: fillText(translate(lang, "hero.cellsOf"), { n, max }),
+    label: fillText(translate(lang, "hero.cellsOf"), {
+      n: formatCount(n, lang),
+      max: formatCount(max, lang),
+    }),
     parts: [{ icon: line("heroCells"), text: countOf(lang, n, max) }],
   };
 }

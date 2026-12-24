@@ -110,7 +110,10 @@ export function levelOutOf(lang: Lang, level: number, max: number): string {
 }
 
 export function countOf(lang: Lang, n: number, max: number): string {
-  return fillText(translate(lang, "count.outOf"), { n, max });
+  return fillText(translate(lang, "count.outOf"), {
+    n: formatCount(n, lang),
+    max: formatCount(max, lang),
+  });
 }
 
 /** Un nombre entier (une force, un nombre de cellules), écrit à la façon de la langue. */

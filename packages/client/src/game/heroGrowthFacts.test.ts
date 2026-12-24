@@ -12,6 +12,7 @@ import {
   starGauges,
   starMissing,
 } from "./heroGrowthFacts";
+import { fillText, translate } from "./text";
 
 const DUEL = BALANCE.rivals.versus.tier;
 
@@ -38,6 +39,15 @@ describe("l'expérience d'un héros (ADR 0173)", () => {
   it("ne parle du Léviathan qu'au palier qui l'amène (F-03)", () => {
     expect(experienceNotes("fr", 8).join()).not.toContain("Léviathan");
     expect(experienceNotes("fr", 9).join()).toContain("Léviathan");
+  });
+
+  it("le Léviathan se dit en une phrase entière, prise aux textes", () => {
+    const n = HEROES.experience.timesLeviathan;
+    for (const lang of ["fr", "en"] as const)
+      expect(experienceNotes(lang, 9).at(-1)).toBe(
+        fillText(translate(lang, "hero.helpLeviathan"), { n }),
+      );
+    expect(experienceNotes("fr", 9).at(-1)).toBe(`${String(n)} fois plus contre le Léviathan.`);
   });
 });
 
@@ -88,6 +98,20 @@ describe("ce que coûte une étoile (ADR 0173)", () => {
       [3, cost.cells],
       [6, cost.amber],
     ]);
+  });
+
+  it("une seule essence qui manque se dit au bon nombre", () => {
+    const { heroes } = rich(hero, grown(1), cost.cells - 1, cost.amber);
+    expect(starMissing("fr", heroes, hero, cost)[0]?.label).toBe("Essences pour Limule\u00a0: 1");
+    expect(starMissing("en", heroes, hero, cost)[0]?.label).toBe("Essences for Horseshoe crab: 1");
+  });
+
+  it("ce qui manque se dit en bon français pour les quatorze héros", () => {
+    for (const id of HERO_IDS) {
+      const label = starMissing("fr", growing({}).heroes, id, cost)[0]?.label;
+      expect(label).toContain("Essences pour");
+      expect(label).not.toMatch(/\bde [AEIOUYHÉ]/);
+    }
   });
 
   it("ce qui manque ne nomme que ce qui manque", () => {

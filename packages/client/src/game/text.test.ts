@@ -2,7 +2,9 @@ import { LEXICON, en, enScience, fr, frScience } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
 import { MICRO } from "@o27/core";
 import {
+  countOf,
   fillText,
+  formatCount,
   formatDuration,
   levelOutOf,
   localeOf,
@@ -20,6 +22,17 @@ import {
 describe("un texte à trous nommés", () => {
   it("remplit les trous nommés, même répétés", () => {
     expect(fillText("{n}/{m} · {n}", { n: 2, m: 10 })).toBe("2/10 · 2");
+  });
+});
+
+describe("un compte sur un total", () => {
+  it("un compte sur un total écrit ses milliers à la façon de la langue", () => {
+    for (const lang of ["fr", "en"] as const)
+      expect(countOf(lang, 1200, 1600)).toBe(
+        `${formatCount(1200, lang)}\u00a0/\u00a0${formatCount(1600, lang)}`,
+      );
+    expect(countOf("en", 1200, 1600)).toBe("1,200\u00a0/\u00a01,600");
+    expect(countOf("fr", 3, 20)).toBe("3\u00a0/\u00a020");
   });
 });
 

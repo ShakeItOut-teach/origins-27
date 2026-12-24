@@ -107,7 +107,8 @@ export const frHeroes = {
   "hero.saidEssences": "{n} essences pour {name}\u00a0: {gathered} réunies sur {max}.",
   "hero.saidEssencesKnown":
     "{n} essences pour {name}, déjà à vous\u00a0: {gathered} réunies sur {max}.",
-  "hero.gotCells": "{n} essences de {name}",
+  "hero.gotCells": "Essences pour {name}\u00a0: {n}",
+  "hero.gotFull": "Essences pour {name}\u00a0: {n}. Il a toutes ses étoiles.",
   "hero.guaranteedHit": "Le garanti",
   "hero.summary": "Voir le bilan",
   "hero.summaryTitle": "Bilan",
@@ -125,6 +126,7 @@ export const frHeroes = {
   "hero.summaryAmber": "Ambre gagnée\u00a0: {n}",
   "hero.helpLevel": "En combattant, un héros prend de l’expérience et monte seul de niveau.",
   "hero.helpHuman": "{n} fois plus contre une espèce humaine de votre force.",
+  "hero.helpLeviathan": "{n} fois plus contre le Léviathan.",
   "hero.helpForce": "Niveaux et étoiles font sa force\u00a0; le bonus de sa place la suit.",
   "hero.helpDevour":
     "Dévorer un héros moins rare donne 1/{n} de son niveau. Il reste à vous, mais repart du premier niveau et perd une étoile.",

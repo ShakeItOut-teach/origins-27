@@ -105,7 +105,8 @@ export const enHeroes = {
   "hero.saidUnlocked": "Hero unlocked: {name}, {rarity}.",
   "hero.saidEssences": "{n} essences for {name}: {gathered} gathered of {max}.",
   "hero.saidEssencesKnown": "{n} essences for {name}, already yours: {gathered} gathered of {max}.",
-  "hero.gotCells": "{n} essences of {name}",
+  "hero.gotCells": "Essences for {name}: {n}",
+  "hero.gotFull": "Essences for {name}: {n}. It has all its stars.",
   "hero.guaranteedHit": "The guarantee",
   "hero.summary": "See the summary",
   "hero.summaryTitle": "Summary",
@@ -123,6 +124,7 @@ export const enHeroes = {
   "hero.summaryAmber": "Amber gained: {n}",
   "hero.helpLevel": "By fighting, a hero gains experience and levels up on its own.",
   "hero.helpHuman": "{n} times more against a human species as strong as you.",
+  "hero.helpLeviathan": "{n} times more against the Leviathan.",
   "hero.helpForce": "Levels and stars make its strength; its place bonus follows.",
   "hero.helpDevour":
     "Devouring a less rare hero gives 1/{n} of its level. It stays yours, but goes back to level one and loses a star.",

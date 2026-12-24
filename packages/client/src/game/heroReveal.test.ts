@@ -118,7 +118,7 @@ describe("hors de l'arrivée, les cartes suivent toujours le moteur", () => {
         const full = stars === HEROES.maxStars;
         expect(reveal.full).toBe(full);
         expect(heroGainFact("fr", reveal)).toHaveLength(full ? 1 : 2);
-        expect(revealSaid("fr", reveal).includes("Toutes ses étoiles")).toBe(full);
+        expect(revealSaid("fr", reveal).includes("toutes ses étoiles")).toBe(full);
       }
   });
 

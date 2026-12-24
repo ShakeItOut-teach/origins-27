@@ -32,7 +32,7 @@ export const frStories = {
   "battle.camp.unknown": "Un rival",
   "battle.camp.noHero": "Sans héros",
   "battle.camp.noTroops": "Sans cellules filles",
-  "battle.trained": "{name}\u00a0: {n} d’expérience",
+  "battle.trained": "{name}\u00a0: {n} d’expérience.",
   "battle.hero.attacker": "+{p}\u00A0% d’attaque",
   "battle.hero.defender": "+{p}\u00A0% de défense",
   "battle.spoils.none": "Aucun butin",

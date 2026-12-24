@@ -56,7 +56,7 @@ describe("un héros débloqué ne se confond pas avec des essences (ADR 0166)", 
   it("des essences qui réunissent un héros disent combien le coffre en a donné", () => {
     const html = sceneOf(revealFor("epic", "formed"));
     expect(html).toContain("+5");
-    expect(html).toContain('aria-label="5 essences de Dunkleosteus"');
+    expect(html).toContain('aria-label="Essences pour Dunkleosteus\u00a0: 5"');
     expect(count(html, "--loot-lag")).toBe(4);
   });
 
