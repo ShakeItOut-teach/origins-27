@@ -356,43 +356,34 @@ describe("gestes comptés", () => {
   });
 });
 
+const APART: readonly (readonly [
+  string,
+  Readonly<Record<string, string>>,
+  Readonly<Record<string, string>>,
+])[] = [
+  ["du retour d'un lien", frLink, enLink],
+  ["du déménagement (ADR 0132)", frAddress, enAddress],
+  ["des règles et de la confidentialité", frLegal, enLegal],
+  ["des notes de mise à jour", frUpdates, enUpdates],
+];
+
 describe("textes", () => {
-  it("les textes du retour d'un lien : mêmes clés, aucun texte vide, aucune clé partagée", () => {
-    expect(Object.keys(enLink).sort()).toEqual(Object.keys(frLink).sort());
-    for (const text of [...Object.values(frLink), ...Object.values(enLink)]) {
-      expect(text.trim().length).toBeGreaterThan(0);
-    }
-    for (const key of Object.keys(frLink)) expect(Object.keys(fr)).not.toContain(key);
-  });
+  it.each(APART)(
+    "les textes %s : mêmes clés, aucun texte vide, aucune apostrophe droite, aucune clé partagée",
+    (name, french, english) => {
+      expect(Object.keys(english).sort()).toEqual(Object.keys(french).sort());
+      for (const text of [...Object.values(french), ...Object.values(english)]) {
+        expect(text.trim().length).toBeGreaterThan(0);
+        expect(text).not.toContain("'");
+      }
+      const others = [fr, ...APART.filter(([other]) => other !== name).map(([, texts]) => texts)];
+      const taken = new Set(others.flatMap((texts) => Object.keys(texts)));
+      expect(Object.keys(french).filter((key) => taken.has(key))).toEqual([]);
+    },
+  );
 
-  it("les textes du déménagement (ADR 0132) : mêmes clés, aucun texte vide, aucune clé partagée", () => {
-    expect(Object.keys(enAddress).sort()).toEqual(Object.keys(frAddress).sort());
-    for (const text of [...Object.values(frAddress), ...Object.values(enAddress)]) {
-      expect(text.trim().length).toBeGreaterThan(0);
-    }
-    for (const key of Object.keys(frAddress)) {
-      expect(Object.keys(fr)).not.toContain(key);
-      expect(Object.keys(frLink)).not.toContain(key);
-    }
-  });
-
-  it("les règles et la confidentialité : mêmes clés, aucun texte vide, aucune clé partagée", () => {
-    expect(Object.keys(enLegal).sort()).toEqual(Object.keys(frLegal).sort());
-    for (const text of [...Object.values(frLegal), ...Object.values(enLegal)]) {
-      expect(text.trim().length).toBeGreaterThan(0);
-      expect(text).not.toContain("'");
-    }
-    for (const key of Object.keys(frLegal)) expect(Object.keys(fr)).not.toContain(key);
-  });
-
-  it("les notes de mise à jour : mêmes clés, aucun texte vide, aucune clé partagée", () => {
-    expect(Object.keys(enUpdates).sort()).toEqual(Object.keys(frUpdates).sort());
+  it("les vrais termes des notes : mêmes clés dans les deux langues", () => {
     expect(Object.keys(enUpdatesScience)).toEqual(Object.keys(frUpdatesScience));
-    for (const text of [...Object.values(frUpdates), ...Object.values(enUpdates)]) {
-      expect(text.trim().length).toBeGreaterThan(0);
-      expect(text).not.toContain("'");
-    }
-    for (const key of Object.keys(frUpdates)) expect(Object.keys(fr)).not.toContain(key);
   });
 
   it("mêmes clés en français et en anglais, aucun texte vide", () => {
