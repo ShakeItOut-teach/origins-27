@@ -313,7 +313,7 @@ l’aide depuis TU-04.
   réponse dans les deux langues, courtes, avec les mêmes trous, sans chiffre écrit ; elles
   s'ouvrent à un palier livré, dans l'ordre.
 - `client/src/game/help.ts` : les questions du palier ; les chapitres ouverts avec leurs tutos
-  faits ou non ; les chapitres à venir réduits à leur numéro et leur date ; la pastille de la bouée.
+  faits ou non ; les chapitres à venir réduits à leur numéro et leur date. `helpSeen.ts` : la pastille de la bouée.
   `tutorialRun.ts` : « Commencer », « Rejouer » et les gestes de l’aide ; la fin par
   événement (`happened`) : chacune des trois ouvertures finit « Ouvrir un coffre », et rien
   ne change pour un coffre ouvert tout seul, un autre événement, un autre tuto ou aucun tuto. `ui/HelpSheet.test.ts` :
