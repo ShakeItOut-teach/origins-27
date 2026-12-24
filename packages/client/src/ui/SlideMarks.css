@@ -1,0 +1,44 @@
+.slide-mark {
+  position: absolute;
+  top: calc(50% + var(--mark-y));
+  left: calc(50% + var(--mark-x));
+  z-index: var(--layer-slide-mark);
+  display: inline-flex;
+  align-items: center;
+  translate: -50% -50%;
+}
+
+.slide-mark-timer,
+.slide-mark-joined {
+  padding: 0 var(--space-1);
+}
+
+.slide-mark-queued {
+  padding: 0 var(--space-1) 0 0;
+}
+
+.slide-mark-joined.is-tall {
+  flex-direction: column;
+  padding-top: var(--space-1);
+}
+
+.slide-mark-dot {
+  margin-left: var(--space-1);
+}
+
+.slide-mark-dot,
+.slide-mark-queue {
+  color: var(--text-soft);
+}
+
+.slide-mark-queue {
+  display: inline-flex;
+  align-items: center;
+}
+
+.slide-mark-aim {
+  z-index: var(--layer-slide-aim);
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-text);
+  font-weight: 600;
+}

@@ -1,19 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { HOLD_MS } from "./pressHold";
 import type { Wait } from "./pressHold";
-import { SLIDE_SIZE, SPOTS, nearestSpot } from "./slideLayout";
-import type { Movable } from "./slideLayout";
-import { gridPoint, slideDragger } from "./useSlideDrag";
+import type { Movable } from "./slidePlace";
+import { slideDragger } from "./useSlideDrag";
 import type { Drag, PointerFacts } from "./useSlideDrag";
 
-/** Une lame de 600 px de côté, posée à 20 px du bord : une case fait 100 px. */
-const BOX = { left: 20, top: 40, width: 600, height: 600 } as const;
-
-/** Le centre d'une case de la grille, à l'écran. */
-const centre = (col: number, row: number) => ({
-  x: BOX.left + ((col + 0.5) * BOX.width) / SLIDE_SIZE,
-  y: BOX.top + ((row + 0.5) * BOX.height) / SLIDE_SIZE,
-});
+const START = { x: 70, y: 390 } as const;
 
 const pointer = (x: number, y: number, button = 0): PointerFacts => ({
   button,
@@ -53,16 +45,15 @@ function fakeClock() {
 
 function harness(enabled = true) {
   const shown: (Drag | null)[] = [];
-  const dropped: [Movable, number][] = [];
+  const dropped: Drag[] = [];
   const lifted: Movable[] = [];
   const kept: Movable[] = [];
   const cuts: number[] = [];
   const clock = fakeClock();
   const dragger = slideDragger({
     enabled: () => enabled,
-    box: () => BOX,
     show: (drag) => shown.push(drag),
-    drop: (id, spot) => dropped.push([id, spot]),
+    drop: (drag) => dropped.push(drag),
     wait: clock.wait,
     lifted: (id) => lifted.push(id),
     keep: (id) => kept.push(id),
@@ -81,15 +72,9 @@ function harness(enabled = true) {
 }
 
 describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () => {
-  it("gridPoint : un point de l'écran, en cases depuis le coin de la lame", () => {
-    expect(gridPoint(BOX, 20, 40)).toEqual({ col: 0, row: 0 });
-    expect(gridPoint(BOX, 620, 640)).toEqual({ col: SLIDE_SIZE, row: SLIDE_SIZE });
-    expect(gridPoint(BOX, 170, 290)).toEqual({ col: 1.5, row: 2.5 });
-  });
-
   it("un doigt levé avant la fin de l'appui reste un toucher : rien ne se soulève, le clic ouvre", () => {
     const { dragger, shown, dropped, lifted, click, pass } = harness();
-    const at = centre(0, 3);
+    const at = START;
     const handlers = dragger.bind("cilia");
     handlers.onPointerDown(pointer(at.x, at.y));
     pass(HOLD_MS - 1);
@@ -103,7 +88,7 @@ describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () 
 
   it("au bout de l'appui, l'organite se soulève", () => {
     const { dragger, shown, lifted, pass } = harness();
-    const at = centre(0, 3);
+    const at = START;
     dragger.bind("cilia").onPointerDown(pointer(at.x, at.y));
     pass(HOLD_MS - 1);
     expect(lifted).toEqual([]);
@@ -114,7 +99,7 @@ describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () 
 
   it("un doigt qui bouge avant la fin de l'appui ne soulève ni ne pose rien, même repris par le navigateur", () => {
     const { dragger, shown, dropped, lifted, kept, cuts, click, pass } = harness();
-    const from = centre(0, 3);
+    const from = START;
     const handlers = dragger.bind("cilia");
     handlers.onPointerDown(pointer(from.x, from.y));
     pass(HOLD_MS / 2);
@@ -138,23 +123,17 @@ describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () 
     expect(lifted).toEqual(["cilia"]);
   });
 
-  it("soulevé, il suit le doigt puis s'aimante à la case la plus proche ; le clic qui suit n'ouvre rien", () => {
+  it("soulevé, il suit le doigt, puis se lâche où le doigt se lève, sans case ; le clic qui suit n'ouvre rien", () => {
     const { dragger, shown, dropped, kept, click, pass } = harness();
-    const from = centre(0, 3);
-    const to = centre(2, 0);
     const handlers = dragger.bind("cilia");
-    handlers.onPointerDown(pointer(from.x, from.y));
+    handlers.onPointerDown(pointer(START.x, START.y));
     pass(HOLD_MS);
-    handlers.onPointerMove(pointer(from.x + 30, from.y - 10));
-    // Lâché un peu à côté du centre de la case : il s'y pose quand même.
-    handlers.onPointerUp(pointer(to.x + 30, to.y - 20));
+    handlers.onPointerMove(pointer(START.x + 30, START.y - 10));
+    handlers.onPointerUp(pointer(START.x + 211, START.y - 37));
     expect(shown[1]).toEqual({ id: "cilia", dx: 30, dy: -10 });
     expect(shown.at(-1)).toBeNull();
-    const spot = SPOTS.findIndex((one) => one.col === 2 && one.row === 0);
-    expect(nearestSpot(2.8, 0.3)).toBe(spot);
-    expect(dropped).toEqual([["cilia", spot]]);
+    expect(dropped).toEqual([{ id: "cilia", dx: 211, dy: -37 }]);
     expect(kept).toEqual([]);
-    // Le clic qui suit le glisser n'ouvre rien ; le suivant, si.
     expect(click("cilia")).toBe(2);
     expect(click("cilia")).toBe(0);
   });
@@ -201,14 +180,14 @@ describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () 
     expect(cuts).toHaveLength(1);
   });
 
-  it("soulevé puis lâché sur sa case, il reste pris ; le clic qui suit n'ouvre rien", () => {
+  it("soulevé puis lâché sur place, le doigt à peine bougé, il reste pris ; le clic qui suit n'ouvre rien", () => {
     const { dragger, dropped, kept, cuts, pass } = harness();
-    const at = centre(0, 3);
+    const at = START;
     const handlers = dragger.bind("cilia");
     handlers.onPointerDown(pointer(at.x, at.y));
     pass(HOLD_MS);
-    handlers.onPointerMove(pointer(at.x + 20, at.y + 12));
-    handlers.onPointerUp(pointer(at.x + 20, at.y + 12));
+    handlers.onPointerMove(pointer(at.x + 7, at.y + 6));
+    handlers.onPointerUp(pointer(at.x + 7, at.y + 6));
     expect(kept).toEqual(["cilia"]);
     expect(dropped).toEqual([]);
     expect(cuts).toEqual([]);

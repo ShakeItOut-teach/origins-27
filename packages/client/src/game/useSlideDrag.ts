@@ -1,9 +1,8 @@
 import { useRef, useState } from "react";
-import type { RefObject } from "react";
+import { slid } from "./glyphName";
 import { pressHold } from "./pressHold";
 import type { Wait } from "./pressHold";
-import { SLIDE_SIZE, nearestSpot } from "./slideLayout";
-import type { Movable } from "./slideLayout";
+import type { Movable } from "./slidePlace";
 import { useBrowserWait } from "./useBrowserWait";
 
 /** La vibration qui dit qu'un organite est soulevé, en millisecondes : un tapotement. */
@@ -39,35 +38,13 @@ interface Stoppable {
   readonly stopPropagation: () => void;
 }
 
-interface Box {
-  readonly left: number;
-  readonly top: number;
-  readonly width: number;
-  readonly height: number;
-}
-
-/** Où tombe un point de l'écran sur la grille de la lame, en cases depuis son coin. */
-export function gridPoint(
-  rect: Box,
-  x: number,
-  y: number,
-): { readonly col: number; readonly row: number } {
-  return {
-    col: ((x - rect.left) / rect.width) * SLIDE_SIZE,
-    row: ((y - rect.top) / rect.height) * SLIDE_SIZE,
-  };
-}
-
 /** Ce que le glisser fait de l'écran : il le lit et le change, sans le connaître. */
 export interface DragWays {
   /** Le déplacement est ouvert (son palier), et la lame sous les yeux. */
   readonly enabled: () => boolean;
-  /** Le champ de la lame, à l'écran. */
-  readonly box: () => Box | undefined;
   /** Montre l'organite soulevé sous le doigt, ou le repose (`null`). */
   readonly show: (drag: Drag | null) => void;
-  /** Pose l'organite sur une case. */
-  readonly drop: (id: Movable, spot: number) => void;
+  readonly drop: (drag: Drag) => void;
   /** L'attente de l'appui long. */
   readonly wait: Wait;
   /** L'organite vient d'être soulevé. */
@@ -79,11 +56,6 @@ export interface DragWays {
 export interface Dragger {
   readonly bind: (id: Movable) => DragHandlers;
   readonly swallow: () => boolean;
-}
-
-function spotAt(box: Box, x: number, y: number): number {
-  const point = gridPoint(box, x, y);
-  return nearestSpot(point.col, point.row);
 }
 
 export function slideDragger(ways: DragWays): Dragger {
@@ -118,11 +90,11 @@ export function slideDragger(ways: DragWays): Dragger {
       else press.move(event.clientX, event.clientY);
     },
     onPointerUp: (event) => {
-      const box = ways.box();
-      if (grip?.id === id && grip.lifted && box !== undefined) {
-        const spot = spotAt(box, event.clientX, event.clientY);
-        if (spot === spotAt(box, grip.x, grip.y)) ways.keep(id);
-        else ways.drop(id, spot);
+      if (grip?.id === id && grip.lifted) {
+        const { x, y } = grip;
+        if (slid(x, y, event.clientX, event.clientY))
+          ways.drop({ id, dx: event.clientX - x, dy: event.clientY - y });
+        else ways.keep(id);
       }
       end();
     },
@@ -163,10 +135,9 @@ export interface SlideDrag {
 }
 
 export function useSlideDrag(
-  field: RefObject<HTMLElement | null>,
   enabled: boolean,
   on: {
-    readonly drop: (id: Movable, spot: number) => void;
+    readonly drop: (drag: Drag) => void;
     readonly lift: () => void;
     readonly cut: () => void;
   },
@@ -182,10 +153,9 @@ export function useSlideDrag(
   const dragger = useRef<Dragger | null>(null);
   dragger.current ??= slideDragger({
     enabled: () => latest.current.enabled,
-    box: () => field.current?.getBoundingClientRect(),
     show: setDrag,
-    drop: (id, spot) => {
-      latest.current.on.drop(id, spot);
+    drop: (at) => {
+      latest.current.on.drop(at);
     },
     wait,
     lifted: () => {

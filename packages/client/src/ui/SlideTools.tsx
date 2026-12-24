@@ -1,7 +1,7 @@
 import type { TextKey } from "@o27/data";
 import type { RefObject } from "react";
 import type { SlidePanel } from "../game/nucleusMenu";
-import type { Movable } from "../game/slideLayout";
+import type { Movable } from "../game/slidePlace";
 import { STAINS, stainOf, withWash } from "../game/slideLook";
 import type { SlideLook } from "../game/slideLook";
 import { translate, fillText } from "../game/text";

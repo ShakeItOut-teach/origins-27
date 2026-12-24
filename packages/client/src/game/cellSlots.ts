@@ -6,7 +6,7 @@ import type { PlayerState } from "@o27/core";
 import { ORGANELLE_IDS } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
 import { canAfford } from "./afford";
-import type { Movable } from "./slideLayout";
+import type { Movable } from "./slidePlace";
 import { isOrganelleOpen, isVisible } from "./unlock";
 
 /** Ce que montre un médaillon. */

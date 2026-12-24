@@ -3,12 +3,10 @@ import type { PlayerState } from "@o27/core";
 import { zoneNameKey } from "@o27/data";
 import type { OrganelleId, TextKey } from "@o27/data";
 import { useRef, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ringSlots } from "../game/cellSlots";
-import { CoreRoom } from "../game/coreRoom";
 import type { SlidePanel } from "../game/nucleusMenu";
-import { SLIDE_SIZE, coreJoins, placeOn, queuedSpots, settleLayout } from "../game/slideLayout";
-import type { Movable } from "../game/slideLayout";
+import type { Movable } from "../game/slidePlace";
 import type { Rubric, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
 import { MARK_SELECTORS } from "../game/tutorialMarks";
@@ -17,14 +15,10 @@ import { isVisible } from "../game/unlock";
 import { flagLook } from "../game/flagLook";
 import { noteGesture } from "../game/gestures";
 import type { SlideLook } from "../game/slideLook";
-import { useSlideDrag } from "../game/useSlideDrag";
 import { ARRANGE_OPENS_WITH, stainOf } from "../game/slideLook";
 import { PigmentPicker } from "./PigmentPicker";
 import { SlideLayer, SlideTools } from "./SlideParts";
 import "./Slide.css";
-
-/** La taille de la grille, lue par la feuille : la même partout où l'on pose et vise (slideLayout). */
-const FIELD_SIZE = { "--slide-size": SLIDE_SIZE } as CSSProperties;
 
 interface Props {
   readonly state: PlayerState;
@@ -50,14 +44,6 @@ interface Props {
   readonly children: ReactNode;
 }
 
-/**
- * La lame de microscope (ADR 0134, 0151) : une eau sombre, la cellule dessinée par le jeu au milieu,
- * ses organites détourés autour ; dessus, le nom latin de l'espèce et la zone. Elle est là dès le premier
- * toucher ; les organites la rejoignent à leur palier. Un appui long
- * soulève un organite, qu'on glisse (il s'aimante à la grille, jamais par-dessus un autre) ; au
- * clavier, les flèches le déplacent (ADR 0150). Les couleurs et le fond se règlent dans une fiche par-dessus le bas de l'écran (ADR 0152, décision 16),
- * ouverts depuis le menu du noyau.
- */
 export function Slide(props: Props) {
   const { state, lang, shown, look, panel, children } = props;
   const t = (key: TextKey): string => translate(lang, key);
@@ -67,36 +53,12 @@ export function Slide(props: Props) {
     if (next.wash !== look.wash) noteGesture("slideWash");
     props.onLook(next);
   };
+  const [held, setHeld] = useState(false);
   const [picked, setPicked] = useState<Movable | null>(null);
   const field = useRef<HTMLDivElement>(null);
   const slots = ringSlots(state);
-  const layout = settleLayout(
-    slots.map((slot) => slot.id),
-    look.layout,
-  );
-  // Les cases dont la file attend, une fois : la pastille d'un chantier voisin ne s'y pose pas, et
-  // celle du Noyau se pose sous la cellule, sauf si la file d'un organite de la dernière case d'une
-  // colonne de côté ou d'un coin du bas l'en empêche (ADR 0152, décision 15).
-  const queued = queuedSpots(slots, layout);
-  const coreRoom = coreJoins(queued);
-  const move = (id: Movable, spot: number): void => {
-    // Reposé sur sa case : rien n'a bougé, rien à garder ni à compter.
-    if (layout[id] === spot) return;
-    noteGesture("slideMove");
-    props.onLook({ ...look, layout: placeOn(layout, id, spot) });
-  };
   const arrangeable = shown && isVisible(ARRANGE_OPENS_WITH, state.tier);
-  const { drag, holding, bind } = useSlideDrag(field, arrangeable, {
-    drop: move,
-    lift: () => {
-      noteGesture("slideLift");
-      props.onLift();
-    },
-    cut: () => {
-      noteGesture("slideCut");
-    },
-  });
-  const tip = holding === null ? props.tip : t("slide.place");
+  const tip = held ? t("slide.place") : props.tip;
   const open = arrangeable ? panel : null;
   const choosing = open === "colors";
   // Le réglage des couleurs fermé, l'organite choisi est lâché.
@@ -133,27 +95,24 @@ export function Slide(props: Props) {
               )}
             </div>
           </header>
-          <div className="slide-field" ref={field} style={FIELD_SIZE}>
-            <CoreRoom value={coreRoom}>{children}</CoreRoom>
+          <div className="slide-field" ref={field}>
+            {children}
             {slots.length > 0 && (
               <SlideLayer
                 state={state}
                 lang={lang}
                 slots={slots}
-                layout={layout}
-                queued={queued}
                 look={look}
+                onLook={props.onLook}
                 movable={arrangeable}
                 choosing={choosing}
                 picked={choosing ? picked : null}
-                drag={drag}
-                bind={bind}
-                holding={holding}
                 aimed={props.aimed}
                 waiting={props.waiting}
                 onPick={props.onPick}
                 onChoose={setPicked}
-                onMove={move}
+                onLift={props.onLift}
+                onHold={setHeld}
               />
             )}
           </div>

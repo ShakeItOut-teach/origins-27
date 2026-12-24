@@ -134,7 +134,7 @@ describe("le bouton qui ouvre le menu le dit à voix haute (règle F-11)", () =>
 
 describe("ce que fait chaque entrée choisie", () => {
   const look: SlideLook = {
-    layout: { nucleus: 12 },
+    layout: { nucleus: { x: 0.6, y: 1 } },
     wash: { nucleus: "cobalt" },
     stain: "plain",
   };

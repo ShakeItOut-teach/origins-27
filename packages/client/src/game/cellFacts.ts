@@ -84,14 +84,6 @@ export function spokenLeft(
   return ms === null ? null : formatTimer(Math.max(ms, SPOKEN_STEP), lang);
 }
 
-/**
- * Le minuteur et la file ne font-ils qu'une pastille ? En chantier (`left`), avec d'autres
- * chantiers en file, là où elle a son eau (`room`, game/slideLayout.ts) (ADR 0152, décision 15).
- */
-export function joinedMarks(left: string | null, queued: number, room: boolean): boolean {
-  return left !== null && queued > 0 && room;
-}
-
 /** Les niveaux de cet organite qui attendent dans la file, dans l'ordre. */
 export function queuedLevels(state: PlayerState, id: OrganelleId): number[] {
   return state.buildQueue.filter((entry) => entry.organelle === id).map((entry) => entry.toLevel);

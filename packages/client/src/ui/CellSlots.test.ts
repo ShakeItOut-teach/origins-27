@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AimedSlot } from "../game/aimedSlot";
-import { CoreRoom } from "../game/coreRoom";
 import { NucleusMenuContext, NucleusMenuShown } from "../game/nucleusMenu";
 import { nextStep } from "../game/slideSteps";
 import { elementTier, isVisible } from "../game/unlock";
@@ -60,32 +59,7 @@ describe("le Noyau, au cœur de la cellule", () => {
     expect(core(state, true)).toContain('aria-expanded="true"');
   });
 
-  it("des chantiers du Noyau en file, pendant le chantier d'un autre : l'icône de la file et leur nombre, seuls, dits à voix haute (G-60)", () => {
-    const state = player(slots, {
-      organelles: { ...createPlayer(3, 0, NOW).organelles, nucleus: 3 },
-      construction: { organelle: "mitochondrion", toLevel: 2, endsAt: NOW + 60_000, helped: false },
-      buildQueue: [{ organelle: "nucleus", toLevel: 5, paid: { sugar: 0, bricks: 0 } }],
-    });
-    const markup = core(state);
-    expect(markup).toMatch(/data-testid="slot-queue-nucleus">.*data-icon="queue".*<\/svg>1</);
-    expect(markup).toContain('aria-label="Noyau, niveau 3, 1 en file"');
-    expect(core(player(slots))).not.toContain("slot-queue-");
-  });
-
-  it("en chantier : son niveau reste visible à côté du minuteur (G-06, G-07)", () => {
-    const state = player(tierOf("constructionTimer"), {
-      organelles: { ...createPlayer(3, 0, NOW).organelles, nucleus: 3 },
-      construction: { organelle: "nucleus", toLevel: 4, endsAt: NOW + 60_000, helped: false },
-    });
-    const markup = core(state);
-    // Le niveau au milieu du médaillon, le minuteur à part, sous la cellule (ui/CellSlots.css) :
-    // aucun ne couvre l'autre, ni le cœur du dessin (propriétaire, 21/12/2026, « Oui »).
-    expect(markup).toMatch(
-      /<button[^>]*><span[^>]*data-testid="nucleus-level">3<\/span><span[^>]*data-testid="slot-timer"/,
-    );
-  });
-
-  it("en chantier avec une file : le minuteur et la file ne font qu'une pastille, à côté du niveau (ADR 0152, décision 15)", () => {
+  it("en chantier avec une file : il garde son niveau et dit tout à voix haute ; sa pastille se pose avec celles de la lame (ADR 0182)", () => {
     const tier = Math.max(tierOf("constructionTimer"), tierOf("buildQueue"));
     const state = player(tier, {
       organelles: { ...createPlayer(3, 0, NOW).organelles, nucleus: 3 },
@@ -93,25 +67,9 @@ describe("le Noyau, au cœur de la cellule", () => {
       buildQueue: [{ organelle: "nucleus", toLevel: 5, paid: { sugar: 0, bricks: 0 } }],
     });
     const markup = core(state);
-    expect(markup).toMatch(
-      /<button[^>]*><span[^>]*data-testid="nucleus-level">3<\/span><span[^>]*data-testid="slot-joined"><span data-testid="slot-timer">[^<]+<\/span><span[^>]*>·<\/span><span[^>]*data-testid="slot-queue-nucleus"><svg[^>]*data-icon="queue"[\s\S]*?<\/svg>1<\/span><\/span>/,
-    );
-    // La file n'a pas de seconde pastille.
-    expect(markup.match(/data-testid="slot-queue-nucleus"/g)).toHaveLength(1);
+    expect(markup).toMatch(/data-testid="nucleus-level">3</);
     expect(markup).toMatch(/aria-label="Noyau, niveau 3, fini dans [^"]+, 1 en file"/);
-    // Une file attend dans la dernière case d'une colonne de côté ou un coin du bas de la lame,
-    // là où la pastille se poserait : elle se
-    // sépare, le minuteur sous la cellule, la file au-dessus du Noyau (ui/Slide.tsx).
-    const apart = renderToStaticMarkup(
-      createElement(
-        CoreRoom,
-        { value: false },
-        createElement(CellSlots, { state, lang: "fr", onPick: noop }),
-      ),
-    );
-    expect(apart).toContain('data-testid="slot-timer"');
-    expect(apart).toContain('data-testid="slot-queue-nucleus"');
-    expect(apart).not.toContain("slot-joined");
+    expect(markup).not.toMatch(/slot-timer|slot-joined|slot-queue-/);
   });
 
   it("avant les organites, pas de noyau à toucher", () => {
@@ -119,7 +77,7 @@ describe("le Noyau, au cœur de la cellule", () => {
     expect(core(player(slots - 1))).toBe("");
   });
 
-  it("visé par le prochain pas : l'anneau signature et son nom ; sinon, ni l'un ni l'autre", () => {
+  it("visé par le prochain pas : l'anneau signature ; sinon, rien", () => {
     const base = player(tierOf("stock"));
     const rich = { sugar: 1e9 * MICRO, bricks: 1e9 * MICRO, proteins: 1e9 * MICRO };
     const level = (nucleus: number, others: number): PlayerState => ({
@@ -133,11 +91,9 @@ describe("le Noyau, au cœur de la cellule", () => {
     const capped = level(1, 3);
     expect(nextStep(capped)?.id).toBe("nucleus");
     expect(core(capped)).toMatch(/data-testid="slot-nucleus" data-aimed="true"/);
-    expect(core(capped)).toMatch(/<span[^>]*data-testid="slot-aim">Noyau<\/span>/);
     // Un organite plus bas passe d'abord : le Noyau n'est pas visé.
     const low = level(3, 1);
     expect(nextStep(low)?.id).not.toBe("nucleus");
     expect(core(low)).not.toContain("data-aimed");
-    expect(core(low)).not.toContain("slot-aim");
   });
 });

@@ -7,15 +7,16 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cellSlots, ringSlots } from "../game/cellSlots";
 import { cellLegend } from "../game/cellLegend";
-import { ARROW_KEYS, SPOTS, queuedSpots, settleLayout } from "../game/slideLayout";
-import type { Movable } from "../game/slideLayout";
+import { ARROW_KEYS } from "../game/slideLayout";
+import type { Seats } from "../game/slideMarks";
+import type { Layout, Movable } from "../game/slidePlace";
 import {
   ARRANGE_OPENS_WITH,
   CELL_VIEW_KEY,
   SLIDE_LOOK_DEFAULT,
   TABLE_OPENS_WITH,
 } from "../game/slideLook";
-import { formatTimer } from "../game/text";
+import { formatTimer, translate } from "../game/text";
 import { elementTier, isOrganelleOpen } from "../game/unlock";
 import { CellStage } from "./CellStage";
 import { nextStep } from "../game/slideSteps";
@@ -73,31 +74,24 @@ const HANDLERS = {
 function layer(
   state: PlayerState,
   picked: Movable | null = null,
-  saved: Readonly<Partial<Record<Movable, number>>> = {},
+  saved: Layout = {},
   waiting?: Parameters<typeof SlideLayer>[0]["waiting"],
 ): string {
   const slots = ringSlots(state);
-  const layout = settleLayout(
-    slots.map((slot) => slot.id),
-    saved,
-  );
   return renderToStaticMarkup(
     createElement(SlideLayer, {
       state,
       lang: "fr",
       slots,
-      layout,
-      queued: queuedSpots(slots, layout),
-      look: SLIDE_LOOK_DEFAULT,
+      look: { ...SLIDE_LOOK_DEFAULT, layout: saved },
+      onLook: noop,
       movable: true,
       choosing: picked !== null,
       picked,
-      drag: null,
-      holding: null,
-      bind: () => HANDLERS,
       onPick: noop,
       onChoose: noop,
-      onMove: noop,
+      onLift: noop,
+      onHold: noop,
       aimed: nextStep(state)?.id ?? null,
       waiting,
     }),
@@ -218,41 +212,37 @@ describe("la lame de la cellule (ADR 0134)", () => {
     expect(markup).not.toContain("aria-pressed");
   });
 
-  it("la pastille réunie d'un chantier se sépare quand la file d'un voisin attend là où elle se poserait (ADR 0152, décision 15)", () => {
-    const index = (col: number, row: number): number =>
-      SPOTS.findIndex((spot) => spot.col === col && spot.row === row);
-    const tier = Math.max(
-      tierOf("constructionTimer"),
-      tierOf("buildQueue"),
-      elementTier(ARRANGE_OPENS_WITH),
+  it("posé n'importe où, il y reste, en part de la plaque ; sa place se dit à voix haute (ADR 0182, F-11)", () => {
+    const markup = layer(player(SLOTS_TIER), null, { mitochondrion: { x: 0.123, y: 0.02 } });
+    const mito = /<button[^>]*data-testid="slot-mitochondrion"[^>]*>/.exec(markup)?.[0] ?? "";
+    expect(mito).toContain("--x:0.123;--y:0.02");
+    expect(mito).toContain(
+      'aria-description="12\u00A0% depuis la gauche, 2\u00A0% depuis le haut"',
     );
+  });
+
+  it("le Noyau en chantier : sa pastille réunie se pose avec celles des organites (ADR 0182)", () => {
+    const tier = Math.max(tierOf("constructionTimer"), tierOf("buildQueue"));
     const paid = { sugar: 0, bricks: 0 };
-    const building = (neighbour: boolean): string => {
-      const base = player(tier);
-      return layer(
-        {
-          ...base,
-          construction: {
-            organelle: "mitochondrion",
-            toLevel: 5,
-            endsAt: NOW + 90_000,
-            helped: false,
-          },
-          buildQueue: [
-            { organelle: "mitochondrion", toLevel: 6, paid },
-            ...(neighbour ? [{ organelle: "ribosome" as const, toLevel: 2, paid }] : []),
-          ],
-        },
-        null,
-        // Au bout de la rangée du haut, et la case de la colonne de côté juste dessous.
-        { mitochondrion: index(1, 0), ribosome: index(0, 1) },
-      );
-    };
-    const mito = (markup: string): string =>
-      /<button[^>]*data-testid="slot-mitochondrion"[^>]*>/.exec(markup)?.[0] ?? "";
-    expect(mito(building(false))).toContain('data-joined="true"');
-    expect(mito(building(false))).toContain('data-edge="true"');
-    expect(mito(building(true))).not.toContain("data-joined");
+    const markup = layer({
+      ...player(tier),
+      construction: { organelle: "nucleus", toLevel: 3, endsAt: NOW + 90_000, helped: false },
+      buildQueue: [{ organelle: "nucleus", toLevel: 4, paid }],
+    });
+    expect(markup).toMatch(
+      /class="slide-core"><span[^>]*data-testid="slot-joined"[\s\S]*data-testid="slot-queue-nucleus"/,
+    );
+    expect(markup.match(/data-testid="slot-timer"/g)).toHaveLength(1);
+  });
+
+  it("avant les organites, le Noyau n'a aucune pastille", () => {
+    const early = player(SLOTS_TIER - 1);
+    expect(
+      layer({
+        ...early,
+        construction: { organelle: "nucleus", toLevel: 3, endsAt: NOW + 90_000, helped: false },
+      }),
+    ).not.toContain("slide-core");
   });
 
   it("pendant le réglage des couleurs, l'organite choisi le dit, à voix haute et d'un anneau", () => {
@@ -296,40 +286,47 @@ describe("un organite sur la lame", () => {
     more: {
       readonly aimed?: boolean;
       readonly queued?: number;
-      readonly row?: number;
       readonly endsAt?: number;
-      readonly joined?: boolean;
-      readonly col?: number;
+      readonly tall?: boolean;
     } = {},
-  ): string =>
-    slot === undefined
-      ? ""
-      : renderToStaticMarkup(
-          createElement(SlideOrganelle, {
-            levels: true,
-            lang: "fr",
-            slot: {
-              ...slot,
-              queued: more.queued ?? slot.queued,
-              endsAt: more.endsAt ?? slot.endsAt,
-            },
-            spot: { col: more.col ?? SPOTS[3]?.col ?? 0, row: more.row ?? 0 },
-            now: NOW,
-            progress,
-            wash,
-            timers: true,
-            aimed: more.aimed ?? false,
-            joined: more.joined ?? true,
-            edge: false,
-            pace: 0.37,
-            picked: false,
-            movable: false,
-            drag: null,
-            onClick: noop,
-            onKeyDown: noop,
-            handlers: HANDLERS,
-          }),
-        );
+  ): string => {
+    if (slot === undefined) return "";
+    const queued = more.queued ?? slot.queued;
+    const left = more.endsAt === undefined ? null : formatTimer(more.endsAt - NOW, "fr");
+    const seat = { x: 3.25, y: 30, tall: more.tall ?? false };
+    const seats: Seats = {
+      pill: left === null && queued === 0 ? null : seat,
+      name: more.aimed === true ? seat : null,
+    };
+    return renderToStaticMarkup(
+      createElement(SlideOrganelle, {
+        levels: true,
+        lang: "fr",
+        marked: {
+          slot: { ...slot, queued, endsAt: more.endsAt ?? null },
+          left,
+          waiting: false,
+          name: more.aimed === true ? translate("fr", "organelle.mitochondrion.name") : null,
+        },
+        seats,
+        place: { x: 0.4, y: 0 },
+        from: null,
+        now: NOW,
+        progress,
+        wash,
+        timers: true,
+        aimed: more.aimed ?? false,
+        pace: 0.37,
+        picked: false,
+        movable: false,
+        drag: null,
+        onClick: noop,
+        onKeyDown: noop,
+        onBlur: noop,
+        handlers: HANDLERS,
+      }),
+    );
+  };
 
   it("en chantier, le minuteur d'une seule unité prend la place du niveau ; sans chantier, le niveau (ADR 0152, G-06, G-07)", () => {
     if (slot === undefined || slot.level === 0) return;
@@ -370,14 +367,11 @@ describe("un organite sur la lame", () => {
     );
   });
 
-  it("visé par le prochain pas : l'anneau signature et son nom ; en bas de la lame, le nom passe au-dessus", () => {
+  it("visé par le prochain pas : l'anneau signature et son nom", () => {
     expect(drawn(undefined, null, { aimed: true })).toContain('data-aimed="true"');
     expect(drawn(undefined, null, { aimed: true })).toMatch(/data-testid="slot-aim">Mitochondrie</);
     expect(drawn(undefined, null)).not.toContain("data-aimed");
     expect(drawn(undefined, null)).not.toContain("slot-aim");
-    expect(drawn(undefined, null, { aimed: true, row: 5 })).toMatch(
-      /data-aimed="true" data-low="true"/,
-    );
   });
 
   it("des chantiers qui attendent leur tour : l'icône de la file et leur nombre (G-60)", () => {
@@ -403,25 +397,20 @@ describe("un organite sur la lame", () => {
     // Ni seconde file, ni second minuteur.
     expect(markup.match(/data-testid="slot-queue-mitochondrion"/g)).toHaveLength(1);
     expect(markup.match(/data-testid="slot-timer"/g)).toHaveLength(1);
-    expect(markup).toContain('data-joined="true"');
     // L'organite dit toujours, à voix haute, le temps qui reste et les chantiers en file.
     expect(markup).toContain(`fini dans ${left}, 2 en file"`);
-    // Là où la file d'un voisin occupe l'eau, les deux pastilles d'avant.
-    const apart = drawn(undefined, 0.5, { endsAt: NOW + 90_000, queued: 2, joined: false });
-    expect(apart).toContain('data-testid="slot-queue-mitochondrion"');
-    expect(apart).toContain('data-testid="slot-timer"');
-    expect(apart).not.toContain("slot-joined");
-    expect(apart).not.toContain("data-joined");
-    // Sans file, le minuteur seul.
     expect(drawn(undefined, 0.5, { endsAt: NOW + 90_000 })).not.toContain("slot-joined");
   });
 
-  it("à côté d'une colonne, la pastille réunie se range en hauteur (la place que dit le rendu)", () => {
-    expect(drawn(undefined, 0.5, { endsAt: NOW + 90_000, queued: 1, col: 0, row: 2 })).toContain(
-      'data-beside="true"',
-    );
-    expect(drawn(undefined, 0.5, { endsAt: NOW + 90_000, queued: 1, row: 0 })).not.toContain(
-      "data-beside",
+  it("là où l'eau est haute et étroite, la pastille réunie se range en hauteur, sans le point", () => {
+    const markup = drawn(undefined, 0.5, { endsAt: NOW + 90_000, queued: 1, tall: true });
+    expect(markup).toContain("slide-mark-joined is-tall");
+    expect(markup).not.toContain(">·<");
+  });
+
+  it("chaque pastille se pose là où le calcul la met, en pixels depuis le milieu de l'organite", () => {
+    expect(drawn(undefined, 0.5, { endsAt: NOW + 90_000 })).toContain(
+      "--mark-x:3.3px;--mark-y:30.0px",
     );
   });
 

@@ -1,8 +1,3 @@
-/*
- * Les marques d'un organite, sur le Noyau comme sur la lame (ADR 0151) : le chiffre en Plex Mono.
- * Chaque vue les place et règle leur marge (ui/CellSlots.css, ui/SlideLayer.css) ; elles ne
- * flottent pas avec l'organite (G-51).
- */
 .slot-mark {
   color: var(--text);
   font-family: var(--font-number);
@@ -13,7 +8,6 @@
   pointer-events: none;
 }
 
-/* Le minuteur, la file, le nom visé : une pilule sur `--panel`, au filet. */
 .slot-mark:not(.slot-mark-level) {
   border: var(--line);
   border-radius: var(--radius-pill);
@@ -32,50 +26,6 @@
   animation: slot-mark-pop var(--dur-level) var(--ease-natural);
 }
 
-/* D'autres chantiers attendent : l'icône de la file et leur nombre (G-60). */
-.slot-mark-queued {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--text-soft);
-}
-
-/*
- * En chantier avec une file, une seule pastille : le minuteur, le point d'imprimerie (G-03), puis
- * l'icône de la file de 20 px (G-05) et leur nombre, serrés comme la file seule sur la lame
- * (propriétaire, 21/12/2026, « Oui », ADR 0152, décision 15). Le point et la file en texte doux.
- */
-.slot-mark-joined {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 var(--space-1);
-}
-
-.slot-mark-dot,
-.slot-mark-in-queue {
-  color: var(--text-soft);
-}
-
-.slot-mark-in-queue {
-  display: inline-flex;
-  align-items: center;
-}
-
-/* Le point se tient à égale distance du minuteur et du dessin de l'icône, qui a sa propre marge. */
-.slot-mark-dot {
-  margin-left: var(--space-1);
-}
-
-.slot-mark-aim {
-  font-family: var(--font-text);
-  font-weight: 600;
-}
-
-/*
- * Visé par le prochain pas : l'anneau signature (ui/SignatureRing.css), qui respire doucement (`breathe`, theme/app.css).
- * Il reste dans la case de l'organite : le minuteur ou la pastille d'un voisin ne le touche pas
- * (F-10).
- */
 .slot-aimed::before {
   inset: 0;
   padding: 2px;

@@ -57,21 +57,35 @@ describe("les choix de la lame sur l'appareil (règle F-19)", () => {
 
   it("à moitié abîmés : ce qui est juste demeure, le reste est oublié", () => {
     const saved = JSON.stringify({
-      layout: { wall: 3, golem: 4, cilia: "deux" },
+      layout: {
+        wall: { x: 0.31, y: 0.04 },
+        golem: { x: 0, y: 0 },
+        cilia: "deux",
+        golgi: { x: 7, y: 0 },
+      },
       wash: { wall: "madder", cilia: "fuchsia", dragon: "cobalt" },
       stain: "acide",
     });
     expect(readSlideLook(shelf({ [SLIDE_LOOK_KEY]: saved }))).toEqual({
-      layout: { wall: 3 },
+      layout: { wall: { x: 0.31, y: 0.04 } },
       wash: { wall: "madder" },
       stain: "plain",
+    });
+  });
+
+  it("une disposition d'avant, en numéros de case, se relit au même endroit (ADR 0182, C-16)", () => {
+    const saved = JSON.stringify({ layout: { cilia: 0, wall: 7, golgi: 12, plasmid: 99 } });
+    expect(readSlideLook(shelf({ [SLIDE_LOOK_KEY]: saved })).layout).toEqual({
+      cilia: { x: 0, y: 0 },
+      wall: { x: 1, y: 0.4 },
+      golgi: { x: 0.6, y: 1 },
     });
   });
 
   it("gardés puis relus à l'identique", () => {
     const storage = shelf();
     const look = {
-      layout: { wall: 7 },
+      layout: { wall: { x: 0.52, y: 0.93 } },
       wash: { cilia: "cobalt" as const },
       stain: "gram" as const,
     };

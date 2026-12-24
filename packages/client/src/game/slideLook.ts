@@ -11,7 +11,8 @@ import type { CSSProperties } from "react";
 import { isRecord } from "./read";
 import { readJson, writeJson, writeText } from "./shelf";
 import type { Shelf } from "./shelf";
-import type { Layout } from "./slideLayout";
+import { readPlace } from "./slidePlace";
+import type { Layout, Place } from "./slidePlace";
 
 export const ARRANGE_OPENS_WITH: UiElementId = "upgradeButton";
 export const TABLE_OPENS_WITH: UiElementId = "stock";
@@ -48,11 +49,11 @@ const isStain = (value: unknown): value is Stain => STAINS.some((id) => id === v
 export function readSlideLook(storage: Shelf): SlideLook {
   const saved = readJson(storage, SLIDE_LOOK_KEY);
   if (!isRecord(saved)) return SLIDE_LOOK_DEFAULT;
-  const layout: Partial<Record<OrganelleId, number>> = {};
+  const layout: Partial<Record<OrganelleId, Place>> = {};
   if (isRecord(saved.layout)) {
-    for (const [id, spot] of Object.entries(saved.layout)) {
-      // La grille vérifie la case elle-même (`settleLayout`) ; ici, seulement un nombre.
-      if (isOrganelle(id) && typeof spot === "number") layout[id] = spot;
+    for (const [id, kept] of Object.entries(saved.layout)) {
+      const place = readPlace(kept);
+      if (isOrganelle(id) && place !== null) layout[id] = place;
     }
   }
   const wash: Partial<Record<OrganelleId, PigmentId>> = {};

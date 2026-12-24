@@ -16,7 +16,7 @@ import { isVisible } from "../game/unlock";
 import type { MenuTrigger } from "../game/nucleusMenu";
 import type { HoldHandlers } from "../game/useHold";
 import type { OrganelleGlyph } from "./OrganelleGlyph";
-import { QueueMark } from "./SlotMarks";
+import { QueueMark } from "./SlideMarks";
 import { WaitBadge } from "./WaitBadge";
 import "./SlideTable.css";
 
