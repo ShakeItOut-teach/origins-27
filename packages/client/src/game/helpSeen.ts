@@ -5,9 +5,12 @@
  * zéro. Le crochet qui s'en sert est `useHelpBadge.ts`. Un stockage absent, bloqué, plein ou abîmé ne casse rien : la pastille revient, ou on
  * oublie simplement d'écrire.
  */
-import { TUTORIALS } from "@o27/data";
+import { TUTORIALS, tutorialChapter } from "@o27/data";
 import type { TutorialId } from "@o27/data";
 import { isRecord } from "./read";
+import type { Waiting } from "./tabs";
+import type { TutorialSession } from "./tutorialRun";
+import { isTierOpen } from "./unlock";
 
 type Shelf = Pick<Storage, "getItem" | "setItem">;
 
@@ -68,4 +71,24 @@ export function unseenLeft(
 ): TutorialId[] {
   if (seen.season !== season) return [...left];
   return left.filter((id) => !seen.ids.has(id));
+}
+
+export function helpLeft(tier: number, session: TutorialSession): TutorialId[] {
+  const running = session.running?.id ?? null;
+  return TUTORIALS.filter(
+    (tutorial) =>
+      isTierOpen(tutorialChapter(tutorial), tier) &&
+      !session.memory.done.has(tutorial.id) &&
+      tutorial.id !== running,
+  ).map((tutorial) => tutorial.id);
+}
+
+export function helpShown(tier: number, session: TutorialSession): TutorialId[] {
+  const running = session.running?.id;
+  return running === undefined ? helpLeft(tier, session) : [...helpLeft(tier, session), running];
+}
+
+export function helpWaiting(tier: number, session: TutorialSession, seen: HelpSeen): Waiting {
+  const season = session.memory.season ?? null;
+  return { count: unseenLeft(helpLeft(tier, session), seen, season).length, tone: "alert" };
 }

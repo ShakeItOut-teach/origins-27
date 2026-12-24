@@ -96,6 +96,7 @@ const HELP_NAMES: readonly (readonly [Gesture, TextKey])[] = [
   ["helpInTuto", "gesture.helpInTuto"],
   ["helpOnBadge", "gesture.helpOnBadge"],
   ["tutoReplay", "gesture.tutoReplay"],
+  ["tutoReread", "gesture.tutoReread"],
   ...FAQ_IDS.map((id) => [`faq${id}`, `faq.${id}.q`] as const),
 ];
 

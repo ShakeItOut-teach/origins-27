@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { roman, romanRank } from "./roman";
+import { chapterNumeral, roman, romanRank } from "./roman";
 
 describe("les rangs en chiffres romains", () => {
   it("numérote comme un sommaire, puis passe aux chiffres au-delà de la table", () => {
@@ -16,6 +16,18 @@ describe("les rangs en chiffres romains", () => {
       "XIV",
       "XIX",
       "XXVII",
+    ]);
+  });
+
+  it("les chapitres en chiffres romains", () => {
+    expect([0, 1, 3, 4, 8, 9, 12].map(chapterNumeral)).toEqual([
+      "I",
+      "II",
+      "IV",
+      "V",
+      "IX",
+      "X",
+      "XIII",
     ]);
   });
 });

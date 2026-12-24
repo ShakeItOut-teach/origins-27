@@ -1,33 +1,48 @@
 import { createElement, isValidElement } from "react";
-import type { ReactElement } from "react";
+import type * as React from "react";
+import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { TUTORIALS, chapterDay, tutorialChapter } from "@o27/data";
+import { CARDLESS_TUTORIALS, TUTORIALS, chapterDay, tutorialChapter } from "@o27/data";
 import type { TutorialId } from "@o27/data";
 import type { LegendEntry } from "../game/facts";
 import { translate } from "../game/text";
+import { mountLive } from "../game/liveHooks.fixture";
+import { tutorialText } from "../game/tutorial";
 import { openSession } from "../game/tutorialRun";
 import { elementTier } from "../game/unlock";
 import { HelpButton } from "./HelpButton";
+import { HelpFold } from "./HelpFold";
 import { HelpSheet } from "./HelpSheet";
-import { LazyLegend } from "./LazyLegend";
+import { HelpTutorialRow } from "./HelpTutorialRow";
+import { propsOf, walk } from "./heldHooks.fixture";
+import { ScreenLegend } from "./ScreenLegend";
+import type { OnDemand } from "./OnDemand";
+import { HelpSheet as HelpOnDemand } from "./OnDemandViews";
+
+const noted = vi.hoisted(() => [] as string[]);
+vi.mock("../game/gestures", () => ({ noteGesture: (gesture: string) => noted.push(gesture) }));
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
+});
 
 /** La page « Aide » telle qu'elle s'affiche : les questions, et les tutos par chapitre. */
 const t = (key: Parameters<typeof translate>[1]) => translate("fr", key, false);
 const noop = () => undefined;
 
+const sheetProps = (tier: number, done: readonly TutorialId[]) => ({
+  t,
+  lang: "fr" as const,
+  tier,
+  memory: { done: new Set<TutorialId>(done), skipped: new Set<TutorialId>() },
+  onStart: noop,
+  onLexicon: noop,
+  onClose: noop,
+});
+
 function page(tier: number, done: readonly TutorialId[]): string {
-  return renderToStaticMarkup(
-    createElement(HelpSheet, {
-      t,
-      lang: "fr",
-      tier,
-      memory: { done: new Set<TutorialId>(done), skipped: new Set<TutorialId>() },
-      onStart: noop,
-      onLexicon: noop,
-      onClose: noop,
-    }),
-  );
+  return renderToStaticMarkup(createElement(HelpSheet, sheetProps(tier, done)));
 }
 
 describe("la page « Aide »", () => {
@@ -36,7 +51,7 @@ describe("la page « Aide »", () => {
     expect(html).toContain('data-testid="faq-Offline"');
     expect(html).toContain('data-testid="faq-Off"');
     expect(html).not.toContain('data-testid="faq-Full"');
-    expect(html).not.toContain("aria-controls");
+    expect(html).not.toMatch(/aria-controls="(?:faq|help)-/);
     expect(html).not.toContain('data-testid="faq-answer-');
     expect(html).toContain('aria-expanded="false"');
   });
@@ -49,12 +64,73 @@ describe("la page « Aide »", () => {
     expect(html).toContain(`>${t("help.start")}</button>`);
   });
 
+  it("un tuto sans carte garde son explication, à un toucher ; à faire, il n'en dit rien (ADR 0176)", () => {
+    const html = page(6, ["Chest", "Harvest"]);
+    expect(html).toContain('data-testid="help-tuto-Chest"');
+    for (const id of ["Harvest", "Spy", "Report"]) {
+      expect(html).not.toContain(`data-testid="help-tuto-${id}"`);
+    }
+    for (const id of CARDLESS_TUTORIALS) {
+      const row = mountLive(HelpTutorialRow, { tutorial: { id, done: true }, t, onStart: noop });
+      const shown = (): string => renderToStaticMarkup(row.tree() as ReactNode);
+      expect(shown()).toContain('aria-expanded="false"');
+      noted.length = 0;
+      propsOf(row.tree(), HelpFold)?.onToggle();
+      const said = createElement("p", null, tutorialText(t(`tuto.${id}.know`), t));
+      expect(shown()).toContain(renderToStaticMarkup(said));
+      expect(shown()).toContain(`aria-expanded="true" aria-controls="help-know-${id}"`);
+      expect(noted).toEqual(["tutoReread"]);
+      propsOf(row.tree(), HelpFold)?.onToggle();
+      expect(shown()).not.toContain('data-testid="help-know-');
+      expect(noted).toHaveLength(1);
+    }
+  });
+
+  it("l'aide dit fait et déplié par des icônes au trait (G-03)", () => {
+    const row = (id: TutorialId, done: boolean): string =>
+      renderToStaticMarkup(
+        createElement(HelpTutorialRow, { tutorial: { id, done }, t, onStart: noop }),
+      );
+    const icons = (html: string): string[] =>
+      [...html.matchAll(/data-icon="(\w+)"/g)].map(([, name]) => name ?? "");
+    expect(icons(row("Harvest", true))).toEqual(["done"]);
+    expect(icons(row("Harvest", false))).toEqual([]);
+    expect(icons(row("Spy", true))).toEqual(["done", "unfold"]);
+    expect(row("Harvest", true)).toContain(`role="img" aria-label="${t("help.done")}"`);
+    expect(row("Harvest", false)).toContain(`role="img" aria-label="${t("help.notDone")}"`);
+    const html = page(6, ["Chest"]);
+    expect(html).toMatch(
+      /data-testid="faq-Offline"><span>[^<]*<\/span><svg[^>]*data-icon="unfold"/,
+    );
+    expect(html.replaceAll(/<[^>]*>/g, " ")).not.toMatch(/[✓−+→]/u);
+  });
+
+  it("le lien vers les mots du jeu porte le chevron au trait (G-03)", () => {
+    const sheet = HelpSheet(sheetProps(6, []));
+    const words = walk(sheet).find(({ key }) => key === "Words");
+    if (words === undefined) throw new Error("la question des mots du jeu manque");
+    const row = mountLive(words.type as (props: unknown) => unknown, words.props);
+    propsOf(row.tree(), HelpFold)?.onToggle();
+    const html = renderToStaticMarkup(row.tree() as ReactNode);
+    expect(html).toContain('data-icon="next"');
+    expect(html).not.toContain("→");
+  });
+
   it("un chapitre à venir ne dit que son numéro et sa date, jamais son nom ni ses tutos", () => {
     const html = page(1, []);
     expect(html).not.toContain(t("chapter.2.name"));
     expect(html).not.toContain('data-testid="help-go-Mutate"');
     expect(html).toContain(t("help.opensPlaying"));
     expect(html).toContain(`s’ouvre au jour ${String(chapterDay(6))}`);
+  });
+});
+
+describe("l'aide, chargée à son ouverture (F-15)", () => {
+  it("sa panne se ferme comme la fiche (F-05, F-12)", () => {
+    const props = sheetProps(1, []);
+    const node = HelpOnDemand(props) as ReactElement<Parameters<typeof OnDemand>[0]>;
+    expect(node.props.sheet).toBe(true);
+    expect(node.props.onDismiss).toBe(props.onClose);
   });
 });
 
@@ -98,8 +174,10 @@ describe("le « ? » de l'en-tête", () => {
       onClose: noop,
     }) as Node;
     const kids = [sheet.props.children].flat<unknown[]>();
-    const lazy = kids.find((kid): kid is Node => isValidElement(kid) && kid.type === LazyLegend);
-    return (lazy?.props.entries?.() ?? []).map((entry) => entry.id);
+    const headerLegend = kids.find(
+      (kid): kid is Node => isValidElement(kid) && kid.type === ScreenLegend,
+    );
+    return (headerLegend?.props.entries?.() ?? []).map((entry) => entry.id);
   };
   const tierOf = elementTier;
   /** La largeur de l'écran, lue par la légende à son ouverture. */

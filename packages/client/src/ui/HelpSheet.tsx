@@ -6,12 +6,15 @@ import type { HelpChapter } from "../game/help";
 import { noteGesture } from "../game/gestures";
 import { tutorialText } from "../game/tutorial";
 import type { TutorialMemory } from "../game/tutorial";
-import { chapterNumeral } from "../game/tutorialRun";
+import { chapterNumeral } from "../game/roman";
 import { legendOf, line } from "../game/facts";
 import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
-import { LazyLegend } from "./LazyLegend";
+import { GoMark } from "./GoMark";
+import { HelpFold } from "./HelpFold";
+import { HelpTutorialRow } from "./HelpTutorialRow";
+import { ScreenLegend } from "./ScreenLegend";
 import { SheetFrame } from "./SheetFrame";
 import "./HelpSheet.css";
 
@@ -28,28 +31,22 @@ function FaqRow(props: {
   const answer = `help-faq-${faq.id}`;
   return (
     <li className="help-faq-row">
-      <button
-        type="button"
-        className="help-question"
-        aria-expanded={open}
-        aria-controls={open ? answer : undefined}
-        data-testid={`faq-${faq.id}`}
-        onClick={() => {
+      <HelpFold
+        {...{ open, answer }}
+        name={t(`faq.${faq.id}.q` satisfies `faq.${FaqId}.q`)}
+        testId={`faq-${faq.id}`}
+        onToggle={() => {
           if (!open) noteGesture(faqGesture(faq));
           setOpen(!open);
         }}
-      >
-        <span>{t(`faq.${faq.id}.q` satisfies `faq.${FaqId}.q`)}</span>
-        <span className="help-chevron" aria-hidden="true">
-          {t(open ? "help.signOpen" : "help.signClosed")}
-        </span>
-      </button>
+      />
       {open && (
         <div id={answer} className="help-answer" data-testid={`faq-answer-${faq.id}`}>
           <p>{tutorialText(t(`faq.${faq.id}.a`), t)}</p>
           {faq.link === "lexicon" && (
             <button type="button" className="link-button" onClick={props.onLexicon}>
               {t("help.lexicon")}
+              <GoMark />
             </button>
           )}
         </div>
@@ -91,26 +88,7 @@ function ChapterRow(props: {
       </div>
       <ul className="help-tutos">
         {entry.tutorials.map((tutorial) => (
-          <li key={tutorial.id} className="help-tuto" data-done={tutorial.done}>
-            <span
-              className="help-mark"
-              role="img"
-              aria-label={t(tutorial.done ? "help.done" : "help.notDone")}
-            >
-              {tutorial.done ? t("help.signDone") : ""}
-            </span>
-            <span className="help-tuto-name">{t(`tuto.${tutorial.id}.title`)}</span>
-            <button
-              type="button"
-              className="help-go"
-              data-testid={`help-go-${tutorial.id}`}
-              onClick={() => {
-                props.onStart(tutorial.id);
-              }}
-            >
-              {t(tutorial.done ? "help.replay" : "help.start")}
-            </button>
-          </li>
+          <HelpTutorialRow key={tutorial.id} {...{ tutorial, t }} onStart={props.onStart} />
         ))}
       </ul>
     </li>
@@ -141,7 +119,7 @@ export function HelpSheet(props: {
       {/* Le « ? » de l'en-tête : le soleil du jour, puis les ressources, l'énergie et la puissance
         que l'en-tête montre à ce palier, comme App.tsx les ouvre (G-60, F-03) ; la puissance
         seulement quand l'écran est assez large pour la montrer (Counters.css). */}
-      <LazyLegend
+      <ScreenLegend
         lang={props.lang}
         gesture="legendHeader"
         entries={() =>

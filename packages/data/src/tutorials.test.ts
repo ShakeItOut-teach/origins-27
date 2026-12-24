@@ -101,6 +101,19 @@ describe("les tutos", () => {
     }
   });
 
+  it("« Ouvrir un coffre » dit où attendent les coffres de héros, et un coffre oublié à minuit", () => {
+    for (const lang of texts) {
+      const know = lang["tuto.Chest.know"] ?? "";
+      expect(know).toContain("{o:symbiosome}");
+      expect(know).toContain("{o:vacuole}");
+    }
+  });
+
+  it("« Espionner » accorde sa phrase au nom de l'organite", () => {
+    const know = french["tuto.Spy.know"]?.replace("{o:receptor}", fr["organelle.receptor.name"]);
+    expect(know).toBe("Plus vos Récepteurs sont hauts, plus le rapport est précis.");
+  });
+
   it("chaque chapitre a son nom", () => {
     for (let chapter = 0; chapter <= MAX_RELEASED_TIER; chapter++) {
       for (const lang of texts) expect(lang[`chapter.${String(chapter)}.name`]).toBeTruthy();

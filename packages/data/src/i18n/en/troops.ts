@@ -86,8 +86,7 @@ export const enTroops = {
   "lexicon.carrier": "A cell swollen like a balloon, glowing in the night.",
 
   "organelle.receptor.name": "Receptors",
-  "organelle.receptor.role":
-    "They sense your neighbours and house your probes. The higher they are, the more spying reveals, and the better they foil spies.",
+  "organelle.receptor.role": "Improves the quality of your spying.",
 
   "troop.rotifer.name": "Devourer",
   "troop.rotifer.role": "Level 3. Hits nine times harder than a level 1 cell.",

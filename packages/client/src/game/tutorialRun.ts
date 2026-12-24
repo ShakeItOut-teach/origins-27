@@ -4,7 +4,9 @@
  * (`useTutorial.ts`) sans rien décider lui-même.
  */
 import {
+  breathed,
   currentStep,
+  isCardless,
   ringTarget,
   firstGestureGesture,
   knowGesture,
@@ -19,7 +21,6 @@ import {
   tutorialOf,
 } from "./tutorial";
 import { tutorialChapter } from "@o27/data";
-import { roman } from "./roman";
 import { canTeach } from "./tutorialMarks";
 import type { TabsContext } from "./tabs";
 import type { Running, TutorialMemory } from "./tutorial";
@@ -38,6 +39,7 @@ export interface TutorialSession {
     readonly shownAt: number;
     readonly replay?: boolean;
   } | null;
+  readonly quietAt?: number;
 }
 
 /** Ce que voit le joueur à l'instant. */
@@ -61,9 +63,10 @@ export interface Move {
   readonly session: TutorialSession;
   readonly gestures: readonly Gesture[];
   readonly save: boolean;
+  readonly claim?: TutorialId;
 }
 
-const still = (session: TutorialSession): Move => ({ session, gestures: [], save: false });
+export const still = (session: TutorialSession): Move => ({ session, gestures: [], save: false });
 
 export function openSession(memory: TutorialMemory, now: number): TutorialSession {
   return { memory, running: null, since: now, know: null };
@@ -75,14 +78,18 @@ export function openSession(memory: TutorialMemory, now: number): TutorialSessio
  */
 function finish(session: TutorialSession, running: Running, now: number, timed = true): Move {
   const ok: Gesture = `tutoOk${running.id}`;
+  const quiet = isCardless(running.id);
   return {
     session: {
       memory: rememberTutorial(session.memory, running, "done"),
       running: null,
       since: now,
-      know: running.replay
-        ? { id: running.id, shownAt: now, replay: true }
-        : { id: running.id, shownAt: now },
+      ...(quiet ? { quietAt: now } : {}),
+      know: quiet
+        ? null
+        : running.replay
+          ? { id: running.id, shownAt: now, replay: true }
+          : { id: running.id, shownAt: now },
     },
     gestures: running.replay
       ? []
@@ -120,7 +127,8 @@ function carryOn(session: TutorialSession, running: Running, scene: Scene): Move
 export function advance(session: TutorialSession, scene: Scene): Move {
   const running = session.running;
   if (running !== null) return carryOn(session, running, scene);
-  if (!scene.free || session.know !== null) return still(session);
+  const calm = scene.free && session.know === null && breathed(session.quietAt, scene.now);
+  if (!calm) return still(session);
   const next = nextTutorial({
     tier: scene.tier,
     memory: session.memory,
@@ -257,11 +265,6 @@ export function bandOf(
     total: progress.total,
     taps: progress.taps === null ? null : { done: progress.taps, of },
   };
-}
-
-/** Le numéro d'un chapitre, en chiffres romains : le palier plus un. */
-export function chapterNumeral(chapter: number): string {
-  return roman(chapter + 1);
 }
 
 /**
