@@ -134,10 +134,8 @@ function lazyAccount(load: () => Promise<Account>): Account {
 
 function readState(payload: unknown): PlayerState {
   if (!isRecord(payload)) throw new Error("réponse illisible");
-  // Une partie d'un serveur plus récent que ce site : inutile de réessayer (R-06).
   refuseNewerState(payload.state);
   const state = deserializeState(JSON.stringify(payload.state));
-  // Les autres humains de la saison : le serveur les envoie avec l'état, hors sauvegarde.
   const crowd = isRecord(payload.state) ? payload.state.crowd : undefined;
   return crowd === undefined ? state : withCrowd(state, readCrowd(crowd));
 }
