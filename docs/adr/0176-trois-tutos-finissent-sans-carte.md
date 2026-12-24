@@ -53,7 +53,7 @@ d'abord sur des dessins.
    seconde : la carte ne fait plus cette pause.
 5. **Leur explication reste dans l'aide** (Lecture de Claude). Fait, le nom de ces tutos s'y déplie et
    montre leur texte (`tuto.*.know`), comme une question fréquente. Les autres se relisent, comme
-   avant, sur la carte d'un tuto rejoué.
+   avant, sur la carte d'un tuto rejoué. La page d'aide se charge maintenant à son ouverture (F-15).
 6. **La description des Récepteurs** (`organelle.receptor.role`) devient sa phrase, avec une
    majuscule : « Améliore la qualité des espionnages. » En anglais : « Improves the quality of your
    spying. »

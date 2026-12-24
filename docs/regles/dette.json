@@ -17,7 +17,7 @@
       "packages/core/src/quests.ts › gain": 69
     },
     "C-03/fichier": {
-      "packages/client/src/App.tsx": 286,
+      "packages/client/src/App.tsx": 285,
       "packages/client/src/cell/draw.ts": 190,
       "packages/core/src/player.ts": 90
     },
@@ -642,7 +642,6 @@
       "packages/client/src/ui/landRank.test.ts": 6,
       "packages/client/src/ui/LandRankHint.tsx": 4,
       "packages/client/src/ui/landWords.test.ts": 6,
-      "packages/client/src/ui/LazyLegend.tsx": 4,
       "packages/client/src/ui/LegalPanel.test.ts": 5,
       "packages/client/src/ui/LegalPanel.tsx": 1,
       "packages/client/src/ui/LexiconSheet.tsx": 2,

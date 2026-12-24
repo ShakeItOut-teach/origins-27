@@ -16,7 +16,9 @@ import { HelpFold } from "./HelpFold";
 import { HelpSheet } from "./HelpSheet";
 import { HelpTutorialRow } from "./HelpTutorialRow";
 import { propsOf, walk } from "./heldHooks.fixture";
-import { LazyLegend } from "./LazyLegend";
+import { ScreenLegend } from "./ScreenLegend";
+import type { OnDemand } from "./OnDemand";
+import { HelpSheet as HelpOnDemand } from "./OnDemandViews";
 
 const noted = vi.hoisted(() => [] as string[]);
 vi.mock("../game/gestures", () => ({ noteGesture: (gesture: string) => noted.push(gesture) }));
@@ -49,7 +51,7 @@ describe("la page « Aide »", () => {
     expect(html).toContain('data-testid="faq-Offline"');
     expect(html).toContain('data-testid="faq-Off"');
     expect(html).not.toContain('data-testid="faq-Full"');
-    expect(html).not.toContain("aria-controls");
+    expect(html).not.toMatch(/aria-controls="(?:faq|help)-/);
     expect(html).not.toContain('data-testid="faq-answer-');
     expect(html).toContain('aria-expanded="false"');
   });
@@ -123,6 +125,15 @@ describe("la page « Aide »", () => {
   });
 });
 
+describe("l'aide, chargée à son ouverture (F-15)", () => {
+  it("sa panne se ferme comme la fiche (F-05, F-12)", () => {
+    const props = sheetProps(1, []);
+    const node = HelpOnDemand(props) as ReactElement<Parameters<typeof OnDemand>[0]>;
+    expect(node.props.sheet).toBe(true);
+    expect(node.props.onDismiss).toBe(props.onClose);
+  });
+});
+
 describe("le « ? »", () => {
   const bouee = (done: readonly TutorialId[]) =>
     renderToStaticMarkup(
@@ -163,7 +174,7 @@ describe("le « ? » de l'en-tête", () => {
       onClose: noop,
     }) as Node;
     const kids = [sheet.props.children].flat<unknown[]>();
-    const lazy = kids.find((kid): kid is Node => isValidElement(kid) && kid.type === LazyLegend);
+    const lazy = kids.find((kid): kid is Node => isValidElement(kid) && kid.type === ScreenLegend);
     return (lazy?.props.entries?.() ?? []).map((entry) => entry.id);
   };
   const tierOf = elementTier;

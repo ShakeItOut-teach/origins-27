@@ -14,7 +14,7 @@ import { isVisible } from "../game/unlock";
 import { GoMark } from "./GoMark";
 import { HelpFold } from "./HelpFold";
 import { HelpTutorialRow } from "./HelpTutorialRow";
-import { LazyLegend } from "./LazyLegend";
+import { ScreenLegend } from "./ScreenLegend";
 import { SheetFrame } from "./SheetFrame";
 import "./HelpSheet.css";
 
@@ -119,7 +119,7 @@ export function HelpSheet(props: {
       {/* Le « ? » de l'en-tête : le soleil du jour, puis les ressources, l'énergie et la puissance
         que l'en-tête montre à ce palier, comme App.tsx les ouvre (G-60, F-03) ; la puissance
         seulement quand l'écran est assez large pour la montrer (Counters.css). */}
-      <LazyLegend
+      <ScreenLegend
         lang={props.lang}
         gesture="legendHeader"
         entries={() =>
