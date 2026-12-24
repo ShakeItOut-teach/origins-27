@@ -50,6 +50,7 @@ export type HeroId = (typeof HERO_IDS)[number];
 const positiveInt = z.number().int().positive();
 const nonNegativeInt = z.number().int().nonnegative();
 const percent = z.number().int().min(0).max(100);
+const positivePercent = percent.min(1);
 
 const HeroSchema = z.strictObject({
   rarity: z.enum(HERO_RARITIES),
@@ -92,8 +93,8 @@ const ExperienceSchema = z.strictObject({
   timesLeviathan: positiveInt,
   timesHuman: positiveInt,
   forceTimes: positiveInt,
-  evenForcePercent: percent,
-  maxOwnForcePercent: percent,
+  evenForcePercent: positivePercent,
+  maxOwnForcePercent: positivePercent,
   perAmber: positiveInt,
 });
 
@@ -150,7 +151,7 @@ const HeroRulesShape = z.strictObject({
   openAtOnce: positiveInt,
   devourLevelDivisor: positiveInt,
   /** Un héros de mouvement : part de sa force qui raccourcit les trajets, en %. */
-  movementPercent: positiveInt,
+  movementPercent: positiveInt.max(200),
   /**
    * Le plancher de la part des héros sur les trajets, en % : elle s'applique après le plancher des
    * durées (propriétaire, 21/12/2026 : « Ok pour 550 sucres et Courant porteur au-delà de la

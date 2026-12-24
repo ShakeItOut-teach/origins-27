@@ -147,6 +147,9 @@ describe("les héros (ADR 0135)", () => {
     const { experience, chestRanks } = HEROES;
     expect(broken({ experience: { ...experience, timesHuman: 2 } })).toBe(false);
     expect(broken({ experience: { ...experience, timesLeviathan: 1 } })).toBe(false);
+    expect(broken({ experience: { ...experience, evenForcePercent: 0 } })).toBe(false);
+    expect(broken({ experience: { ...experience, maxOwnForcePercent: 0 } })).toBe(false);
+    expect(broken({ movementPercent: 201 })).toBe(false);
     expect(broken({ devourLevelDivisor: HEROES.maxLevel })).toBe(false);
     const poor = { ...chestRanks.exceptional, amber: chestRanks.precious.amber };
     expect(broken({ chestRanks: { ...chestRanks, exceptional: poor } })).toBe(false);
