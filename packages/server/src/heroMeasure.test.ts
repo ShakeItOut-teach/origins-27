@@ -1,6 +1,3 @@
-// La mesure des héros (règle C-17, ADR 0135) : ce que les joueurs gagnent et font de leurs héros,
-// sans les nommer. Notée après la réponse par `noter_heros_lot`, en un seul appel, jamais pour un
-// ordre refusé ou rejoué.
 import { FIGHT_FOES, advance, createPlayer, serializeState } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
 import { CHEST_RANKS, HEROES, HERO_RARITIES } from "@o27/data";

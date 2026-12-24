@@ -1232,7 +1232,7 @@
       "packages/server/src/hall-of-fame.test.ts": 4,
       "packages/server/src/hero-research.test.ts": 5,
       "packages/server/src/heroes.test.ts": 2,
-      "packages/server/src/heroMeasure.test.ts": 8,
+      "packages/server/src/heroMeasure.test.ts": 5,
       "packages/server/src/heroMeasure.ts": 12,
       "packages/server/src/http.ts": 17,
       "packages/server/src/index.ts": 5,
