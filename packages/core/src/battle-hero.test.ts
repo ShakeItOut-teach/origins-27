@@ -318,6 +318,14 @@ describe("le héros et la Paroi dans la sauvegarde (B-20)", () => {
     }
     const elsewhere = [{ key: "wall", value: 9, percent: 0, lost: 3 }];
     expect(() => readBattle(withSide({ lines: elsewhere }))).toThrow(TypeError);
+    for (const line of [
+      { key: "defenseBonus", value: 9, percent: 7, hundredths: 7.5 },
+      { key: "wall", value: 9, percent: 0, hundredths: 750 },
+    ]) {
+      expect(() => readBattle(withSide({ lines: [line] }))).toThrow(TypeError);
+    }
+    const exact = [{ key: "defenseBonus", value: 9, percent: 7, hundredths: 750 }];
+    expect(readBattle(withSide({ lines: exact })).defender.lines).toEqual(exact);
     const helped = [{ key: "reinforcements", value: 9, percent: 0, lost: 3 }];
     expect(readBattle(withSide({ lines: helped })).defender.lines).toEqual(helped);
   });

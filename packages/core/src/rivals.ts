@@ -18,7 +18,13 @@ import { NO_PATHS, rivalPaths } from "./paths";
 import type { FoePaths } from "./paths";
 import { anoxiaAt } from "./events";
 import { combatLossPercent, spared, takeLosses } from "./hunt";
-import { modifierPercent, travelMs, withAttackBonus } from "./stats";
+import {
+  applyHundredths,
+  armyHundredths,
+  modifierPercent,
+  travelMs,
+  withAttackBonus,
+} from "./stats";
 import { cellRng, drawKind, drawName, drawTemper, organismDraw } from "./rival-draws";
 import type { Battle, PlayerState, Raid, Step } from "./types";
 import { seasonDay } from "./unlock";
@@ -388,12 +394,12 @@ export function defenseParts(state: PlayerState, foe: FoePaths = NO_PATHS): Defe
     const effect = BALANCE.organelles[id].effect;
     if (effect.kind === "defense") wall += effect.perLevel * state.organelles[id];
   }
-  const bonusPercent = modifierPercent(state, "defense");
+  const bonus = armyHundredths(state, "defense");
   return {
     cells,
     wall,
-    bonusPercent,
-    total: Math.floor(((cells + wall) * (100 + bonusPercent)) / 100),
+    bonus,
+    total: applyHundredths(cells + wall, bonus),
   };
 }
 

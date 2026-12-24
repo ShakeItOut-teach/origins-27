@@ -97,6 +97,7 @@ export interface BattleLine {
    */
   readonly level?: number;
   readonly lost?: number;
+  readonly hundredths?: number;
 }
 
 /**

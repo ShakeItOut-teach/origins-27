@@ -1,5 +1,5 @@
 import type { HeroSlot } from "@o27/data";
-import { line } from "./battle";
+import { bonusLine, line } from "./battle";
 import { leftDefense } from "./heroes";
 import { modifierPercent } from "./stats";
 import type { BattleHero, BattleLine, PlayerState } from "./types";
@@ -18,7 +18,7 @@ export function heroSide(state: PlayerState, slot: HeroSlot): { readonly hero?: 
 export interface DefenseParts {
   readonly cells: number;
   readonly wall: number;
-  readonly bonusPercent: number;
+  readonly bonus: number;
   readonly total: number;
 }
 
@@ -33,7 +33,7 @@ export function defenseLines(
 ): BattleLine[] {
   return [
     { ...line("wall", parts.wall), level: state.organelles.wall },
-    line("defenseBonus", parts.total - parts.cells - parts.wall, parts.bonusPercent),
+    bonusLine("defenseBonus", parts.total - parts.cells - parts.wall, parts.bonus),
     ...more,
   ];
 }

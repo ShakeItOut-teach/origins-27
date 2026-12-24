@@ -85,10 +85,10 @@ const ARMY_STATS: ReadonlySet<StatId> = new Set<StatId>(["attack", "defense"]);
  * parts), leur part est alors p % au plus. L'unité APEX du tournoi n'est pas une part : elle reste
  * en dehors. Un malus des héros n'est jamais plafonné.
  */
-function cappedHeroPart(hero: number, others: number): number {
+function cappedHeroPart(hero: number, others: number, unit = 1): number {
   if (hero <= 0) return hero;
   const share = HEROES.maxArmySharePercent;
-  const limit = Math.max(0, Math.floor(((100 + others) * share) / (100 - share)));
+  const limit = Math.max(0, Math.floor(((100 + others) * unit * share) / (100 - share)));
   return Math.min(hero, limit);
 }
 
@@ -202,11 +202,17 @@ export function modifierPercent(state: PlayerState, stat: StatId): number {
   return Math.max(BALANCE.modifierFloorPercent, total);
 }
 
+export function armyHundredths(state: PlayerState, stat: "attack" | "defense"): number {
+  const others = otherParts(state, stat).reduce((sum, percent) => sum + percent, 0);
+  const hero = cappedHeroPart(heroHundredths(state, stat), others, 100);
+  return Math.max(BALANCE.modifierFloorPercent * 100, others * 100 + hero);
+}
+
 function applyPercent(value: number, percent: number): number {
   return Math.floor((value * (100 + percent)) / 100);
 }
 
-function applyHundredths(value: number, hundredths: number): number {
+export function applyHundredths(value: number, hundredths: number): number {
   return Math.floor((value * (10_000 + hundredths)) / 10_000);
 }
 
@@ -217,13 +223,13 @@ function applyHundredths(value: number, hundredths: number): number {
 export function foePower(state: PlayerState, power: number): number {
   return Math.max(
     1,
-    Math.floor((power * 100) / (100 + modifierPercent(departing(state), "attack"))),
+    Math.floor((power * 10_000) / (10_000 + armyHundredths(departing(state), "attack"))),
   );
 }
 
 /** Une force d'attaque, les bonus d'attaque de l'attaquant ajoutés (gènes, recherches). */
 export function withAttackBonus(attacker: PlayerState, force: number): number {
-  return applyPercent(force, modifierPercent(departing(attacker), "attack"));
+  return applyHundredths(force, armyHundredths(departing(attacker), "attack"));
 }
 
 export function travelMs(state: PlayerState, ms: number): number {

@@ -85,6 +85,11 @@ niveau 10, 151 240 pour le niveau 20, 294 640 pour le niveau 30.
 
 Le bonus propre du héros, les recherches des héros et le Symbiosome s'y ajoutent, comme avant.
 
+**Le combat et le tournoi comptent en centièmes de pour cent** (`armyHundredths`), l'écran arrondit au
+pour cent. Arrondi avant le combat, le bonus d'un petit héros restait le même pour trois étoiles payées de
+suite. Quand le bonus n'est pas tout rond, le rapport garde sa valeur exacte (`hundredths`) à côté du pour
+cent affiché : le conseil « il fallait N unités de plus » reste juste à une unité près.
+
 Ambre d'un coffre : 2 (courant), 4 (rare), 8 (précieux), 15 (exceptionnel). Ambre des unités tuées :
 l'expérience de base du combat, divisée par 200 : 1 à 3 par combat au milieu de la saison.
 
@@ -176,7 +181,7 @@ Manger sans cesse un petit héros remonté au niveau 3 reste aussi possible : un
 
 ### À l'écran
 
-- **La force est un nombre**, pas un pour cent. Le bonus d'une place est arrondi au pour cent : sur un petit
+- **La force est un nombre**, pas un pour cent. Le bonus d'une place est arrondi au pour cent à l'écran : sur un petit
   héros, une étoile aurait affiché « +1 %, puis +1 % ». Le bonus de la place s'ajoute quand il change.
 - **L'ambre reste cachée jusqu'au palier 4** (F-03), qui ouvre ce qu'elle paie. Elle ne se perd pas : le tuto
   de ce palier dit que celle des coffres déjà ouverts compte, et la jauge la montre.

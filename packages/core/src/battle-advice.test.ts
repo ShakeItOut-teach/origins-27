@@ -1,11 +1,11 @@
 import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { attackTroops, battleAdvice, line, side } from "./battle";
+import { attackTroops, battleAdvice, bonusLine, line, side } from "./battle";
 import { strikeBattle } from "./beast-battle";
 import { partyOf } from "./hunt";
 import { createPlayer } from "./player";
 import { defenseParts, defensePower, raidForce, raidWins } from "./rivals";
-import { modifierPercent, withAttackBonus } from "./stats";
+import { armyHundredths, modifierPercent, withAttackBonus } from "./stats";
 import type { Battle, PlayerState } from "./types";
 
 const NOW = 1_800_000_000_000;
@@ -44,7 +44,7 @@ function raidOf(attacker: PlayerState, struck: boolean, guard: number): Battle {
       attackTroops(attacker.troops, "soft", partyOf()),
       [
         line("strike", strike - cells, RAID),
-        line("attackBonus", force - strike, modifierPercent(attacker, "attack")),
+        bonusLine("attackBonus", force - strike, armyHundredths(attacker, "attack")),
       ],
       60,
     ),
@@ -138,7 +138,7 @@ describe("le conseil d'un combat perdu suffit tout juste", () => {
         strikeBattle(state, attack, NOW, partyOf()).defender.troops,
         [
           line("wall", parts.wall),
-          line("defenseBonus", parts.total - parts.cells - parts.wall, parts.bonusPercent),
+          bonusLine("defenseBonus", parts.total - parts.cells - parts.wall, parts.bonus),
           line("reinforcements", 25),
           { ...line("reinforcements", 30), name: "Limulus" },
         ],

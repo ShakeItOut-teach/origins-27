@@ -10,6 +10,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   createPlayer,
+  defensePower,
   evolutionBonus,
   gatherOffer,
   heroArmyPercent,
@@ -21,12 +22,13 @@ import {
   newHeroes,
   nucleusPercent,
   oceanRivals,
+  partyOf,
   playerDeposits,
   raidOffer,
   travelMs,
 } from "./index";
 import type { OwnedHero, PlayerState } from "./index";
-import { compoundPercent } from "./stats";
+import { compoundPercent, withAttackBonus } from "./stats";
 
 const T0 = 1_800_000_000_000;
 const OWN: OwnedHero = { level: 1, stars: 0, experience: 0 };
@@ -116,6 +118,35 @@ describe("les recherches renforcent le héros de leur place", () => {
     expect(heroPercent(fierce, "travelTime")).toBe(
       -Math.trunc((power * HEROES.movementPercent) / 1000),
     );
+  });
+
+  it("chaque étoile, chaque niveau et chaque niveau de recherche d'un héros d'attaque ou de défense change la force, même quand le pour cent affiché ne bouge pas (ADR 0173)", () => {
+    const crowd = partyOf({ hunter: 1_000_000 });
+    const fighters = HERO_IDS.filter((hero) => HEROES.heroes[hero].role !== "movement");
+    expect(fighters).toHaveLength(12);
+    for (const hero of fighters) {
+      const slot = HEROES.heroes[hero].role === "defense" ? "defense" : "offense";
+      const research = slot === "offense" ? "ferocity" : "rampart";
+      const force = (owned: OwnedHero, level: number): number => {
+        const state = placed({ [slot]: [hero, owned] }, { [research]: level });
+        return slot === "offense"
+          ? withAttackBonus(state, 1_000_000)
+          : defensePower({ ...state, troops: crowd });
+      };
+      for (let stars = 1; stars <= 3; stars += 1) {
+        expect(force({ ...OWN, stars }, 0), hero).toBeGreaterThan(
+          force({ ...OWN, stars: stars - 1 }, 0),
+        );
+      }
+      for (let level = 2; level <= 15; level += 1) {
+        expect(force({ ...OWN, level }, 0), hero).toBeGreaterThan(
+          force({ ...OWN, level: level - 1 }, 0),
+        );
+      }
+      for (let level = 1; level <= TOP; level += 1) {
+        expect(force(OWN, level), hero).toBeGreaterThan(force(OWN, level - 1));
+      }
+    }
   });
 
   it("les trois recherches renforcent de 5 % par niveau en moyenne jusqu'à l'ancrage (données)", () => {

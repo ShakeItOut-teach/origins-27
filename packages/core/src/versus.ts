@@ -10,7 +10,7 @@
 import { BALANCE, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
 import type { ResourceId, TroopId } from "@o27/data";
 import { advance } from "./advance";
-import { attackTroops, defenseTroops, duelViews, line, side } from "./battle";
+import { attackTroops, bonusLine, defenseTroops, duelViews, line, side } from "./battle";
 import { defenseLines, heroSide } from "./battle-hero";
 import { humansBySlot } from "./crowd";
 import { trackFights } from "./amber";
@@ -28,7 +28,7 @@ import { protectedUntil } from "./protection";
 import { defenseParts, loadLoot, oceanRivals, raidForce, raidWins, reinforcements } from "./rivals";
 import type { Loot, Rival } from "./rivals";
 import { humanSpied, receptorLevel, spiedLevel, spiesAt, spyPower, spyReveal } from "./spy";
-import { capacity, modifierPercent, travelMs, withAttackBonus } from "./stats";
+import { applyHundredths, armyHundredths, capacity, travelMs } from "./stats";
 import { awaitedRaid, foughtRaid } from "./duel-raid";
 import { ledBy } from "./sortie-hero";
 import { MICRO } from "./types";
@@ -388,8 +388,8 @@ export function resolveDuel(input: DuelInput): DuelResult {
   // Le contre des 27 chemins : chaque camp face aux branches de l'autre.
   const cells = raidForce(raid.party, raid.kind, false, chosenPaths(d));
   const strikeForce = raidForce(raid.party, raid.kind, struck, chosenPaths(d));
-  const attackPercent = modifierPercent(led, "attack");
-  const force = withAttackBonus(led, strikeForce);
+  const attackBonus = armyHundredths(led, "attack");
+  const force = applyHundredths(strikeForce, attackBonus);
 
   // Les renforts arrivés à temps, au nom de chaque allié.
   const counted = hSteps.map((step) => {
@@ -429,7 +429,7 @@ export function resolveDuel(input: DuelInput): DuelResult {
       attackTroops(raid.party, raid.kind, attackerLosses, chosenPaths(d)),
       [
         line("strike", strikeForce - cells, BALANCE.rivals.raid.strikeAttackPercent),
-        line("attackBonus", force - strikeForce, attackPercent),
+        bonusLine("attackBonus", force - strikeForce, attackBonus),
       ],
       attackerPercent,
       heroSide(led, "offense"),

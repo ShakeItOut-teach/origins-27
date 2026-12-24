@@ -91,6 +91,15 @@ describe("le héros du joueur comme unité du tournoi (ADR 0170)", () => {
     expect(unitOf(4000) / unitOf(10_000)).toBeCloseTo(1, 1);
   });
 
+  it("une étoile qui ne change pas le pour cent entier change quand même le bonus d'attaque du tournoi", () => {
+    const attack = (stars: number): number => {
+      const state = led({ offense: ["heros-limule", { ...NEW, stars }] }, ARMY);
+      return tournamentEntry(state)?.attackPercent ?? 0;
+    };
+    expect(Math.trunc(attack(1))).toBe(Math.trunc(attack(0)));
+    expect(attack(1) - attack(0)).toBeCloseTo(0.3, 5);
+  });
+
   it("n'existe pas sans héros placé, même avec un Symbiosome au plus haut", () => {
     const state = led({});
     expect(tournamentLead(state).unit).toBeNull();

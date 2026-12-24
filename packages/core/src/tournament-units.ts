@@ -4,7 +4,7 @@ import { apexLineage } from "./apex";
 import { heroPower } from "./heroes";
 import { cellPower } from "./power";
 import { defenseParts } from "./rivals";
-import { modifierPercent } from "./stats";
+import { armyHundredths } from "./stats";
 import type { TournamentUnit } from "./tournament";
 import { troopForce } from "./troop-force";
 import type { OwnedHero, PlayerState } from "./types";
@@ -39,9 +39,13 @@ function placedHero({ heroes }: PlayerState): PlacedHero | null {
   return null;
 }
 
-function percentsOf(state: PlayerState): TournamentUnit {
+function hundredthsOf(state: PlayerState): TournamentUnit {
   const home = { ...state, sorties: [] };
-  return { attack: modifierPercent(home, "attack"), defense: modifierPercent(home, "defense") };
+  return { attack: armyHundredths(home, "attack"), defense: armyHundredths(home, "defense") };
+}
+
+function percentOf({ attack, defense }: TournamentUnit): TournamentUnit {
+  return { attack: attack / 100, defense: defense / 100 };
 }
 
 function armyOf(state: PlayerState): TournamentUnit {
@@ -49,8 +53,8 @@ function armyOf(state: PlayerState): TournamentUnit {
   return { attack: cells.attack, defense: cells.defense + defenseParts(state).wall };
 }
 
-function strengthOf(army: TournamentUnit, percent: TournamentUnit): number {
-  return army.attack * (100 + percent.attack) + army.defense * (100 + percent.defense);
+function strengthOf(army: TournamentUnit, bonus: TournamentUnit): number {
+  return army.attack * (10_000 + bonus.attack) + army.defense * (10_000 + bonus.defense);
 }
 
 function splitUnit(
@@ -78,12 +82,12 @@ function wantedBase(state: PlayerState, army: TournamentUnit, { hero, owned }: P
 }
 
 export function tournamentLead(state: PlayerState): TournamentLead {
-  const led = percentsOf(state);
+  const led = hundredthsOf(state);
   const placed = placedHero(state);
-  if (placed === null) return { hero: null, unit: null, percent: led };
+  if (placed === null) return { hero: null, unit: null, percent: percentOf(led) };
   const { slot, hero } = placed;
   const boosted = BOOSTED[slot];
-  const none = percentsOf({
+  const none = hundredthsOf({
     ...state,
     heroes: { ...state.heroes, offense: null, defense: null },
   });
@@ -92,11 +96,11 @@ export function tournamentLead(state: PlayerState): TournamentLead {
   const least = { ...led, [boosted]: Math.min(none[boosted], led[boosted]) };
   const split = TOURNAMENT.hero.roles[HEROES.heroes[hero].role];
   const weight =
-    split.attackPercent * (100 + least.attack) + split.defensePercent * (100 + least.defense);
+    split.attackPercent * (10_000 + least.attack) + split.defensePercent * (10_000 + least.defense);
   const room = Math.floor((Math.max(0, ceiling - strengthOf(army, least)) * 100) / weight);
   const unit = splitUnit(Math.min(wantedBase(state, army, placed), room), split);
   const full = { attack: army.attack + unit.attack, defense: army.defense + unit.defense };
   const left = Math.floor((ceiling - strengthOf(full, least)) / Math.max(1, full[boosted]));
-  const percent = { ...led, [boosted]: Math.min(led[boosted], least[boosted] + Math.max(0, left)) };
-  return { hero, unit, percent };
+  const bonus = { ...led, [boosted]: Math.min(led[boosted], least[boosted] + Math.max(0, left)) };
+  return { hero, unit, percent: percentOf(bonus) };
 }

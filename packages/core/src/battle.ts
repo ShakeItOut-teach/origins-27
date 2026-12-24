@@ -114,6 +114,16 @@ export function line(key: BattleLine["key"], value: number, percent = 0): Battle
   return { key, value, percent };
 }
 
+export function bonusLine(
+  key: "attackBonus" | "defenseBonus",
+  value: number,
+  hundredths: number,
+): BattleLine {
+  const percent = Math.floor(hundredths / 100);
+  const whole = percent * 100 === hundredths;
+  return { ...line(key, value, percent), ...(whole ? {} : { hundredths }) };
+}
+
 /**
  * Un camp : ses cellules, ses lignes, et une force qui en est exactement la somme. `hero` : son
  * héros, s'il en avait un (ADR 0146) ; il ne compte pas dans la somme, son bonus y est déjà.
@@ -198,7 +208,8 @@ function bestTroop(mine: BattleSide): BattleTroop | null {
 }
 
 export function hundredthsOf(side: BattleSide, key: BattleLine["key"]): number {
-  return (side.lines.find((entry) => entry.key === key)?.percent ?? 0) * 100;
+  const found = side.lines.find((entry) => entry.key === key);
+  return found?.hundredths ?? (found?.percent ?? 0) * 100;
 }
 
 function valueOf(mine: BattleSide, key: BattleLine["key"]): number {

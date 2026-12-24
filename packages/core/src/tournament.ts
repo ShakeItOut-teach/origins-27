@@ -120,7 +120,7 @@ function remembered<T>(
 }
 
 function scaled(value: number, percent: number): number {
-  return Math.floor((value * Math.max(0, 100 + percent)) / 100);
+  return Math.floor((value * Math.max(0, Math.round((100 + percent) * 100))) / 10_000);
 }
 
 /** Prépare un APEX pour toutes ses rencontres. */

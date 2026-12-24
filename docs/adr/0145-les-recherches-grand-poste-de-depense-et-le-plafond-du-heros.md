@@ -159,6 +159,10 @@ l'APEX »). Un malus n'est pas plafonné. Le calcul est dans `modifierPercent`
 (`packages/core/src/stats.ts`) : prévision, combat et tournoi lisent le même chiffre. L'écran lit
 `heroSlotBonusIn(state, slot)` (`counted` : la part qui compte).
 
+**Depuis l'ADR 0173 (24/12/2026)**, ce chiffre commun est en centièmes de pour cent (`armyHundredths`,
+`packages/core/src/stats.ts`), le plafond compris : une étoile ou un niveau payé change toujours la force.
+`modifierPercent` reste l'entier que montre l'écran.
+
 ### 5. Ce qu'il a fallu régler avec (choix de Claude, acceptés par le propriétaire le 20/12/2026 : « ok »)
 
 - **Les armées des organismes simulés** (`ranking.median.troops`, jours 9 à 27, ×1,3 à ×2,3) :
@@ -563,7 +567,8 @@ mot : « 1. La limite du héros de mouvement à −90 % : un trajet de 10 minute
   `travelMs` (`packages/core/src/stats.ts`) l'applique à la durée déjà réduite par les autres
   sources (Noyau, Cils, Nage rapide…, arrêtées à −75 %). L'écran garde le pour cent entier
   (`heroSlotBonus`, `heroPercent`, `modifierPercent` : rien ne change à l'écran ni pour les
-  autres héros). Le calcul a toujours ces deux pas, quels que soient les héros en place : sans
+  autres héros ; depuis l'ADR 0173, l'attaque et la défense comptent en centièmes elles aussi, et la
+  fonction s'appelle `heroHundredths`). Le calcul a toujours ces deux pas, quels que soient les héros en place : sans
   aucune part des héros sur les trajets, il donne la même durée qu'avant ; avec une part tout
   ronde (un seul bonus propre comme celui du Tiktaalik, −8 %, ou un héros dont la force tombe
   juste), la durée bouge à l'arrondi près, puisque le pourcentage total n'est plus arrondi (un

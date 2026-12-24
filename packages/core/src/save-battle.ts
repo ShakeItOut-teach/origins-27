@@ -70,6 +70,7 @@ export function writeBattle(battle: Battle): Battle {
       ...(item.name === undefined ? {} : { name: item.name }),
       ...(item.level === undefined ? {} : { level: item.level }),
       ...(item.lost === undefined ? {} : { lost: item.lost }),
+      ...(item.hundredths === undefined ? {} : { hundredths: item.hundredths }),
     })),
     total: entry.total,
     lossPercent: entry.lossPercent,
@@ -124,12 +125,14 @@ export function readBattle(value: unknown): Battle {
   const readLine = (entry: unknown): BattleLine => {
     if (!isRecord(entry)) return bad();
     const key = BATTLE_LINES.find((id) => id === entry.key);
-    const { value: amount, percent, name, level, lost } = entry;
+    const { value: amount, percent, name, level, lost, hundredths } = entry;
     if (key === undefined || !isInteger(amount) || !isInteger(percent)) return bad();
     if (name !== undefined && (typeof name !== "string" || name.length > 60)) return bad();
     // Le niveau de la Paroi (ADR 0146) : seulement sur sa ligne ; absent d'un rapport d'avant.
     if (level !== undefined && (key !== "wall" || !isCount(level))) return bad();
     if (lost !== undefined && (key !== "reinforcements" || !isCount(lost))) return bad();
+    const isBonus = key === "attackBonus" || key === "defenseBonus";
+    if (hundredths !== undefined && !(isBonus && isInteger(hundredths))) return bad();
     return {
       key,
       value: amount,
@@ -137,6 +140,7 @@ export function readBattle(value: unknown): Battle {
       ...(name === undefined ? {} : { name }),
       ...(level === undefined ? {} : { level }),
       ...(lost === undefined ? {} : { lost }),
+      ...(hundredths === undefined ? {} : { hundredths }),
     };
   };
   const readSide = (entry: unknown): BattleSide => {
