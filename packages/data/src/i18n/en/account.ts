@@ -1,4 +1,3 @@
-/** Textes anglais : le compte : réglages, menu, avis, installation, mentions légales, suppression, statistiques. Mêmes clés que `fr/account.ts`, vérifiées par le compilateur. */
 import type { frAccount } from "../fr/account";
 
 export const enAccount = {

@@ -18,11 +18,9 @@ import {
   ZONE_EVENT_KINDS,
   en,
   enAddress,
-  enLegal,
   enLink,
   fr,
   frAddress,
-  frLegal,
   frLink,
   MAX_RELEASED_TIER,
   MUTATION_IDS,
@@ -48,6 +46,7 @@ import {
   PigmentHuesSchema,
 } from "./index";
 import { gridIsFull } from "./gene-grid";
+import { enLegal, frLegal } from "./i18n/legal";
 import { enUpdates, enUpdatesScience, frUpdates, frUpdatesScience } from "./updates";
 
 describe("table de déblocage", () => {

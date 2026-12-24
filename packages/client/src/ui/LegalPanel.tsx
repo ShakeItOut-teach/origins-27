@@ -1,5 +1,6 @@
-import { CHEAT, enLegal, frLegal } from "@o27/data";
-import type { LegalTextKey } from "@o27/data";
+import { CHEAT } from "@o27/data";
+import { enLegal, frLegal } from "@o27/data/legal";
+import type { LegalTextKey } from "@o27/data/legal";
 import { DISCORD_URL } from "../game/config";
 import { fillText } from "../game/text";
 import type { Lang } from "../game/text";

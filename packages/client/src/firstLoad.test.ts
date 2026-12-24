@@ -80,6 +80,7 @@ describe("le premier chargement (F-15)", () => {
     "data/src/i18n/fr/updates.ts",
     "data/src/i18n/en/updates.ts",
     "data/src/i18n/updates-science.ts",
+    "data/src/i18n/legal.ts",
   ])("ne porte pas %s : « Ma partie » et « Nouveautés » viennent à leur ouverture", (path) => {
     expect(disk.existsSync(new URL(path, PACKAGES))).toBe(true);
     expect(first).not.toContain(path);

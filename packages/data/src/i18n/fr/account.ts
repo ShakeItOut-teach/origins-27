@@ -1,4 +1,3 @@
-/** Textes français : le compte : réglages, menu, avis, installation, mentions légales, suppression, statistiques, triche. */
 export const frAccount = {
   "action.switchLanguage": "Switch to English",
   "account.title": "Ma partie",

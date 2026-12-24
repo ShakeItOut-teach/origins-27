@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { en, enAddress, enLegal, enLink, fr, frAddress, frLegal, frLink } from "./index";
+import { en, enAddress, enLink, fr, frAddress, frLink } from "./index";
+import { enLegal, frLegal } from "./i18n/legal";
 import { enScience, frScience } from "./i18n/science";
 import { enUpdates, enUpdatesScience, frUpdates, frUpdatesScience } from "./updates";
 
