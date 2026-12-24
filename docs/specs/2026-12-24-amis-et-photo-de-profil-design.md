@@ -801,8 +801,8 @@ Si c'est non, les liens s'effacent avec la saison.
 
 ### B. Quand un joueur pille son ami toujours dans le même sens, l'ami pillé est-il puni aussi ?
 
-Le lien à sens unique est puni tout seul, sans son clic : il a choisi « toute seule » (ADR 0054 et 0055), et un compte qui en nourrit un autre perd
-sa cellule. Mais elles visaient de faux comptes ; un ami par accord peut être un vrai joueur, simple victime.
+Entre amis, la sanction du lien à sens unique part toute seule (ADR 0054 et 0055), et un compte qui en nourrit un autre perd
+sa cellule. Mais ces règles visaient de faux comptes ; un ami par accord peut être un vrai joueur, simple victime.
 
 **Conseil : non**, seul celui qui profite est averti. L'ami pillé n'est jugé que si les deux comptes viennent aussi de la même
 adresse, comme aujourd'hui.
