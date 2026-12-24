@@ -59,6 +59,13 @@ describe("la page « Nouveautés »", () => {
     }
   });
 
+  it("une partie neuve ne lit de la grande mise à jour que les coffres, puis la file des chantiers (F-03)", () => {
+    const newest = (tier: number) =>
+      updateDays("fr", tier).find((day) => day.date === "2026-12-24")?.ids ?? [];
+    expect(newest(0)).toEqual(["chestParty"]);
+    expect(newest(1)).toEqual(["chestParty", "earlyQueue"]);
+  });
+
   it("au palier 0, aucune note ne nomme un organite", () => {
     const shown = (tier: number) => updateDays("fr", tier).flatMap((day) => day.ids);
     const named = UPDATES.filter((note) => note.organelle !== undefined).map((note) => note.id);

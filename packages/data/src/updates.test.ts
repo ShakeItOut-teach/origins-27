@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { en, fr } from "./index";
 import { BALANCE } from "./balance";
+import { HEROES } from "./heroes";
 import { ORGANELLES } from "./organelles";
 import { UNLOCKS } from "./unlocks";
 import { UPDATES, UpdatesSchema } from "./updates";
@@ -37,6 +38,68 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
     const texts = UPDATES.flatMap((note) => [fr[`update.${note.id}`], en[`update.${note.id}`]]);
     for (const text of texts)
       expect(text).not.toMatch(/\d|Centrosome|Pouponnière|Nursery|Noyau|Nucleus|réserve|store/i);
+  });
+
+  it("une note dit les mots du jeu, jamais leurs doublons (G-34)", () => {
+    for (const note of UPDATES) {
+      for (const text of [fr[`update.${note.id}`], en[`update.${note.id}`]]) {
+        expect(text, note.id).not.toMatch(
+          /troupe|soldat|armée|sorties|expédition|joueur|bâtiment|troop|soldier|army|player|building/i,
+        );
+      }
+    }
+  });
+
+  it("la grande mise à jour : une note par idée, chacune au palier de ce dont elle parle (F-03)", () => {
+    const notes = UPDATES.filter((note) => note.date === "2026-12-24");
+    expect(Object.fromEntries(notes.map((note) => [note.id, note.shows]))).toEqual({
+      oceanAbove: "worldMap",
+      threeMarches: "map",
+      quickParty: "hunt",
+      humanGuard: "worldMap",
+      birthTray: "troops",
+      heroFights: "heroGrowth",
+      heroHumans: "worldMap",
+      heroGiant: "zoneEvents",
+      heroStars: "heroGrowth",
+      heroMeal: "heroGrowth",
+      heroHome: "upgradeButton",
+      wildPredators: "predators",
+      chestParty: "heroes",
+      battleReport: "hunt",
+      earlyQueue: "buildQueue",
+      genesPage: "mutationChoice",
+      sparedCells: "genome",
+      lossCuts: "genome",
+      evolutionPrice: "evolutions",
+      clearTabs: "ranking",
+    });
+  });
+
+  it("les nombres écrits en lettres dans une note sont ceux du jeu (B-24)", () => {
+    expect(fr["update.threeMarches"]).toMatch(/^Trois marches/);
+    expect(BALANCE.sorties.places).toBe(3);
+    expect(fr["update.heroHumans"]).toContain("dix fois");
+    expect(HEROES.experience.timesHuman).toBe(10);
+    expect(fr["update.heroGiant"]).toContain("deux fois");
+    expect(HEROES.experience.timesLeviathan).toBe(2 * HEROES.experience.timesPve);
+    expect(fr["update.heroMeal"]).toContain("un tiers");
+    expect(HEROES.devourLevelDivisor).toBe(3);
+  });
+
+  it("ce qu'une note tient à l'écart avant son palier : l'ambre, les espèces humaines, le Léviathan", () => {
+    const tierOf = (element: string) =>
+      UNLOCKS.find((unlock) => (unlock.ui as readonly string[]).includes(element))?.tier ?? -1;
+    const first = (words: RegExp) =>
+      Math.min(
+        ...UPDATES.filter((note) => words.test(fr[`update.${note.id}`])).map((note) =>
+          tierOf(note.shows),
+        ),
+      );
+    expect(first(/ambre/)).toBe(HEROES.growTier);
+    expect(first(/espèce humaine/)).toBe(BALANCE.rivals.versus.tier);
+    expect(first(/Léviathan/)).toBe(tierOf("zoneEvents"));
+    expect(first(/apprivois|compagnon/)).toBe(tierOf("predators"));
   });
 
   it("le nouvel APEX n'est annoncé qu'à qui a la course (BP-04, F-03)", () => {

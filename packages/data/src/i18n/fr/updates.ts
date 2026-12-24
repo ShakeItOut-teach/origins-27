@@ -2,24 +2,57 @@
 export const frUpdates = {
   "menu.updates": "Nouveautés",
   "gesture.updatesOpen": "Nouveautés ouvertes",
-  "update.clearTabs":
-    "Chaque onglet porte le nom de ce qu’il contient\u00A0: les classements sont dans Saison, les évolutions dans Évoluer. Vos héros et leurs coffres s’ouvrent depuis l’organite {organelle}, dans votre cellule.",
+  "update.oceanAbove":
+    "L’océan se voit d’en haut\u00A0: chaque rival et chaque gisement est à sa vraie place. Touchez une case libre pour y déménager.",
+  "update.threeMarches":
+    "Trois marches peuvent partir en même temps, chacune vers sa cible. La carte les suit et les rappelle.",
+  "update.quickParty":
+    "Un groupe se règle d’un geste\u00A0: tout, un tiers, juste assez, au curseur ou au clavier.",
+  "update.humanGuard":
+    "Contre une espèce humaine, «\u00A0Juste assez\u00A0» attend un rapport d’espionnage qui dit sa garde, sans promettre la victoire.",
+  "update.birthTray":
+    "{organelle}\u00A0: vos cellules filles en haut, celle que vous choisissez en bas, sous le pouce.",
+  "update.heroFights":
+    "Un héros gagne ses niveaux en combattant, plus avec de l’ambre. Le bonus de tous les héros baisse dès cette mise à jour.",
+  "update.heroHumans":
+    "Contre une espèce humaine de votre force, un héros gagne dix fois plus d’expérience.",
+  "update.heroGiant":
+    "Le premier Léviathan vaincu ou repoussé de la journée donne deux fois plus d’expérience à un héros. Les suivants n’en donnent pas.",
+  "update.heroStars":
+    "Les étoiles d’un héros multiplient sa force, et se paient en essences et en ambre.",
+  "update.heroMeal":
+    "Un héros dévoré reste à vous, mais repart du premier niveau et perd une étoile. L’autre prend un tiers de son niveau.",
+  "update.heroHome":
+    "{organelle}\u00A0: la maison de vos héros et de leurs coffres, là dès le début. Chaque niveau renforce le héros placé à l’attaque.",
+  "update.wildPredators":
+    "Les prédateurs ne s’apprivoisent plus. Si vous aviez un compagnon, il a repris le large.",
+  "update.chestParty":
+    "Le coffre vibre, puis s’ouvre\u00A0: une carte pour un héros, une goutte pour des essences. Plus le héros est rare, plus la fête est belle.",
+  "update.battleReport":
+    "Le rapport d’un combat montre d’abord vos gains, puis l’attaque face à la défense.",
+  "update.earlyQueue": "Les chantiers se mettent en file dès vos premiers organites.",
+  "update.genesPage":
+    "Les gènes se choisissent dans Évoluer, avec l’effet de chacun sous les yeux.",
+  "update.sparedCells":
+    "Flagelle et Mobilité épargnent des cellules filles au combat, au lieu de raccourcir les trajets.",
+  "update.lossCuts":
+    "Les réductions de pertes ne s’additionnent plus\u00A0: à plusieurs, elles épargnent moins qu’avant.",
+  "update.evolutionPrice": "Les évolutions coûtent un peu plus cher.",
+  "update.clearTabs": "Les classements sont dans l’onglet Saison, les évolutions dans Évoluer.",
   "update.apexLand":
-    "Prendre pied sur la terre ferme ne donne plus de coffre. Sur la terre ferme, les événements qui vous touchent rapportent bien plus, sous un nom de terre : éruption volcanique, prairie en fleur, grand prédateur, nuée de cendres. Chaque organite y gagne aussi un niveau de plus.",
+    "Prendre pied sur la terre ferme ne donne plus de coffre. Les événements qui vous y touchent rapportent bien plus, et chaque organite y gagne un niveau de plus.",
   "update.genesGrid":
-    "Vos gènes se choisissent dans une grille, ligne après ligne, pour toujours : ceux que vous laissez sont écartés. Des traits relient vos choix d’une ligne à l’autre, et la dernière ligne annonce votre APEX.",
+    "Dans la grille des gènes, un choix est pour toujours. La dernière ligne annonce votre APEX.",
   "update.apexAllLevels":
-    "Sortir des eaux demande désormais tous vos organites à leur plus haut niveau, sans attendre une date. Chaque lignée qui prend pied sur la terre ferme est inscrite au journal de la Gazette.",
-  "update.troopMarch":
-    "Sur l’océan, les cellules filles parties chasser ou attaquer nagent jusqu’à leur cible, poussent pendant le combat, puis rentrent avec ce qu’elles ont gagné.",
+    "Sortir des eaux demande désormais tous vos organites à leur plus haut niveau, sans attendre une date.",
   "update.troopLook":
-    "Chaque cellule fille a son dessin, gravé d’après son modèle vivant, et son niveau dans un chiffre de couleur. Là où elles naissent, elles battent de leurs cils, de leur fouet ou de leurs pattes.",
+    "Chaque cellule fille a son dessin, gravé d’après son modèle vivant, et son niveau dans un chiffre de couleur.",
   "update.stillMotion":
     "Quand votre appareil demande moins d’animations, la cellule, la goutte et l’océan restent immobiles.",
   "update.shorterTexts":
     "Des textes plus courts\u00A0: les phrases qui n’aidaient pas à jouer sont retirées.",
   "update.nucleusRotation":
-    "{organelle}\u00A0: pour monter d’un niveau, il demande d’autres organites au bon niveau, jamais tout à fait les mêmes. Sa fiche dit lesquels manquent.",
+    "{organelle}\u00A0: pour monter d’un niveau, il demande d’autres organites au bon niveau. Sa fiche dit lesquels manquent.",
   "update.rankResearch":
     "Les cellules filles plus fortes s’ouvrent niveau par niveau, par une recherche au {organelle}, dès que vos organites sont assez hauts, sans attendre une date.",
   "update.plasmidArrives":
@@ -32,21 +65,21 @@ export const frUpdates = {
   "update.missingPath":
     "Quand un organite vous manque, l’écran dit lequel\u00A0; touchez son nom pour y aller.",
   "update.birthUpkeep":
-    "Avant de faire naître, la barre dit ce que les cellules filles mangeront par heure.",
-  "update.birthQueue": "Les naissances se mettent en file, et chaque cellule fille a sa fiche.",
+    "Avant de faire naître, le haut de la page dit ce que les cellules filles mangeront par heure.",
+  "update.birthQueue": "Les naissances se mettent en file.",
   "update.hoursTimer": "Un minuteur de plus d’une heure s’écrit en heures et minutes.",
   "update.foldHelp":
     "Onglet Évoluer\u00A0: les explications se replient derrière un «\u00A0?\u00A0».",
   "update.settingsHome": "La langue et les mots du jeu se règlent dans «\u00A0Ma partie\u00A0».",
   "update.harvestNeed":
     "La récolte automatique part vers ce dont votre cellule manque le plus, et dit ce qu’elle fait.",
-  "update.storeCap": "Sous chaque ressource, son plafond\u00A0; touchez un compteur pour sa fiche.",
+  "update.storeCap": "Touchez une ressource\u00A0: sa fiche dit son plafond.",
   "update.chestFlight": "Le butin d’un coffre vole jusqu’à vos compteurs.",
   "update.returnFights":
     "À votre retour, les combats et le bilan de l’absence s’ouvrent un par un.",
   "update.vesicles": "Le cytoplasme de la cellule est fait de vésicules.",
   "update.pinchZoom":
-    "Dans l’application, le zoom à deux doigts est coupé\u00A0; il se rallume dans «\u00A0Ma partie\u00A0».",
+    "Dans l’application, la page ne grossit plus à deux doigts\u00A0; cela se rallume dans «\u00A0Ma partie\u00A0».",
   "update.undoLaunch": "«\u00A0Annuler\u00A0» juste après un lancement\u00A0: tout vous est rendu.",
   "update.mapLayers": "Les calques de l’océan\u00A0: montrez ou cachez ce qui s’y trouve.",
   "update.notifications": "Les notifications se règlent dans «\u00A0Ma partie\u00A0».",

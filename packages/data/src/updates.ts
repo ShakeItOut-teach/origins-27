@@ -13,11 +13,29 @@ import { z } from "zod";
 import { ORGANELLE_IDS, UI_ELEMENT_IDS } from "./ids";
 
 const UPDATE_IDS = [
+  "oceanAbove",
+  "threeMarches",
+  "quickParty",
+  "humanGuard",
+  "birthTray",
+  "heroFights",
+  "heroHumans",
+  "heroGiant",
+  "heroStars",
+  "heroMeal",
+  "heroHome",
+  "wildPredators",
+  "chestParty",
+  "battleReport",
+  "earlyQueue",
+  "genesPage",
+  "sparedCells",
+  "lossCuts",
+  "evolutionPrice",
   "clearTabs",
   "apexLand",
   "genesGrid",
   "apexAllLevels",
-  "troopMarch",
   "troopLook",
   "nucleusRotation",
   "rankResearch",
@@ -69,14 +87,32 @@ export const UpdatesSchema = z
 export type Update = z.infer<typeof UpdatesSchema>[number];
 
 export const UPDATES: readonly Update[] = UpdatesSchema.parse([
-  { id: "clearTabs", date: "2026-12-23", shows: "ranking", organelle: "symbiosome" },
+  { id: "oceanAbove", date: "2026-12-24", shows: "worldMap" },
+  { id: "threeMarches", date: "2026-12-24", shows: "map" },
+  { id: "quickParty", date: "2026-12-24", shows: "hunt" },
+  { id: "humanGuard", date: "2026-12-24", shows: "worldMap" },
+  { id: "birthTray", date: "2026-12-24", shows: "troops", organelle: "nursery" },
+  { id: "heroFights", date: "2026-12-24", shows: "heroGrowth" },
+  { id: "heroHumans", date: "2026-12-24", shows: "worldMap" },
+  { id: "heroGiant", date: "2026-12-24", shows: "zoneEvents" },
+  { id: "heroStars", date: "2026-12-24", shows: "heroGrowth" },
+  { id: "heroMeal", date: "2026-12-24", shows: "heroGrowth" },
+  { id: "heroHome", date: "2026-12-24", shows: "upgradeButton", organelle: "symbiosome" },
+  { id: "wildPredators", date: "2026-12-24", shows: "predators" },
+  { id: "chestParty", date: "2026-12-24", shows: "heroes" },
+  { id: "battleReport", date: "2026-12-24", shows: "hunt" },
+  { id: "earlyQueue", date: "2026-12-24", shows: "buildQueue" },
+  { id: "genesPage", date: "2026-12-24", shows: "mutationChoice" },
+  { id: "sparedCells", date: "2026-12-24", shows: "genome" },
+  { id: "lossCuts", date: "2026-12-24", shows: "genome" },
+  { id: "evolutionPrice", date: "2026-12-24", shows: "evolutions" },
+  { id: "clearTabs", date: "2026-12-24", shows: "ranking" },
   // Ce que gagne un APEX (ADR 0115) : plus de coffre, des événements de terre plus riches.
   { id: "apexLand", date: "2026-12-15", shows: "apexRace" },
   // La grille des gènes (ADR 0112) : avec la rubrique Gènes de l’onglet Évoluer.
   { id: "genesGrid", date: "2026-12-15", shows: "hunt" },
   // Le nouvel APEX (BP-04) : seulement pour qui a la course, au palier où elle existe.
   { id: "apexAllLevels", date: "2026-12-15", shows: "apexRace" },
-  { id: "troopMarch", date: "2026-12-14", shows: "worldMap" },
   { id: "troopLook", date: "2026-12-14", shows: "troops" },
   // Le lot 3 (ADR 0104) : chacune attend le palier où elle concerne le joueur — monter le Noyau
   // (palier 2), puis les rangs des cellules filles (palier 8).
