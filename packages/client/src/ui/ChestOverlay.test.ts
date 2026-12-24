@@ -217,7 +217,7 @@ describe("plusieurs coffres de ressources : le même bilan (ADR 0185)", () => {
     expect(propsOf(tree(), ChestItems)).toBeNull();
     expect(propsOf(tree(), ChestActs)).toBeNull();
     expect(said()).toMatch(
-      /^3 coffres ouverts, ATP\u00a0: \+480, .*Accélérateurs gagnés\u00a0: 3$/,
+      /^3 coffres ouverts\u00a0: ATP\u00a0: \+480, .* et Accélérateurs gagnés\u00a0: 3$/,
     );
   });
 

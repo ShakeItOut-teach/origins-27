@@ -1,4 +1,5 @@
 import { CHEST_REWARDS } from "@o27/data";
+import { listText } from "./battleWords";
 import type { ChestLoot } from "./chestLoot";
 import { line, signed } from "./facts";
 import type { Fact } from "./facts";
@@ -45,7 +46,9 @@ export function chestSaid(
 ): string {
   if (refused) return translate(lang, "chest.refused");
   if (loot === null) return "";
-  const gains = chestGains(lang, loot).map(({ fact }) => fact.label);
-  const opened = all === null ? [] : [fillText(translate(lang, "chest.allOpened"), { n: all })];
-  return [...opened, ...gains].join(", ");
+  const list = listText(
+    lang,
+    chestGains(lang, loot).map(({ fact }) => fact.label),
+  );
+  return all === null ? list : fillText(translate(lang, "chest.allOpened"), { n: all, list });
 }
