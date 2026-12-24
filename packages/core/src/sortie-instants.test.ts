@@ -1,4 +1,4 @@
-import { BALANCE, BANNER_IDS, HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
+import { BALANCE, HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { BannerId, HeroId, HeroSlot, Order } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -6,6 +6,7 @@ import { formerSave } from "./save-former.fixture";
 import { SAVE_V33_HALF_INSTANT } from "./saves.fixture";
 import { firstSortie } from "./sorties";
 import { slotAccepts } from "./heroes";
+import { NOW, SEASON, banner } from "./versus.fixture";
 import {
   DAY_MS,
   advance,
@@ -29,8 +30,6 @@ import {
 } from "./index";
 import type { PlayerState } from "./index";
 
-const SEASON = 1_800_000_000_000;
-const NOW = SEASON + 9 * DAY_MS + 12 * 3_600_000;
 const WORLD = 27;
 const ATTACK = "00000000-0000-4000-8000-000000000001";
 const PARTY = partyOf({ hunter: 40 });
@@ -65,12 +64,6 @@ const BASILOSAURUS: Setup = {
   nucleus: 4,
   pick: 0,
 };
-
-function banner(index: number): BannerId {
-  const found = BANNER_IDS[index];
-  if (found === undefined) throw new Error("bannière attendue");
-  return found;
-}
 
 function human(seed: number, slot: number, flag: BannerId): PlayerState {
   const born = createPlayer(seed, SEASON, NOW, { worldSeed: WORLD, slot });

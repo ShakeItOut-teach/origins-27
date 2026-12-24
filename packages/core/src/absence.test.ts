@@ -1,13 +1,10 @@
-import { BALANCE, BANNER_IDS, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
-import type { BannerId } from "@o27/data";
+import { RESOURCE_IDS, TROOP_IDS } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
-  DAY_MS,
   MICRO,
   advance,
   applyOrder,
-  capacity,
   createPlayer,
   deserializeState,
   humanCard,
@@ -23,48 +20,16 @@ import {
 import type { AbsenceSummary, PlayerState, Report } from "./index";
 import { firstSortie } from "./sorties";
 import { formerSave } from "./save-former.fixture";
+import { NOW, SEASON, banner, human } from "./versus.fixture";
 
-const SEASON = 1_800_000_000_000;
-/** Jour 10, midi : alliances ouvertes, océan ouvert. */
-const NOW = SEASON + 9 * DAY_MS + 12 * 3_600_000;
 const HOUR = 3_600_000;
-
-function flag(index: number): BannerId {
-  const found = BANNER_IDS[index];
-  if (found === undefined) throw new Error("bannière attendue");
-  return found;
-}
-
-/** Un humain du palier 9, avec des chasseuses et des réserves à moitié pleines. */
-function human(seed: number, slot: number, hunters: number, banner: BannerId): PlayerState {
-  const born = createPlayer(seed, SEASON, NOW, { worldSeed: 27, slot });
-  const ready: PlayerState = {
-    ...born,
-    organelles: { ...born.organelles, vacuole: born.organelles.vacuole + 30 },
-    tier: 9,
-    energy: BALANCE.energy.max,
-    troops: partyOf({ hunter: hunters }),
-    shieldUntil: 0,
-    nextRaidAt: NOW + 20 * DAY_MS,
-  };
-  const half = (id: "sugar" | "bricks" | "proteins"): number => Math.floor(capacity(ready, id) / 2);
-  const step = advance(
-    {
-      ...ready,
-      resources: { sugar: half("sugar"), bricks: half("bricks"), proteins: half("proteins") },
-    },
-    NOW,
-  ).state;
-  if (step.alliance === null) throw new Error("alliance attendue");
-  return { ...step, alliance: { ...step.alliance, banner } };
-}
 
 /** Alice attaque Bob avec 40 chasseuses ; Bob en a 10. Bob a été vu juste avant. */
 function duel() {
-  const alone = human(7, 4, 40, flag(0));
+  const alone = human(7, 4, 40, { flag: banner(0), levels: 30 });
   const near = oceanRivals(alone)[0];
   if (near === undefined) throw new Error("voisin attendu");
-  const bob0 = human(8, Number(near.id.slice(2)), 10, flag(1));
+  const bob0 = human(8, Number(near.id.slice(2)), 10, { flag: banner(1), levels: 30 });
   const alice = withCrowd(alone, { cards: [humanCard(bob0)] });
   const bob = stampPresence(withCrowd(bob0, { cards: [humanCard(alone)] }), NOW);
   const sent = applyOrder(

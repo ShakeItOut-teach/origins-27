@@ -1,4 +1,4 @@
-import { BALANCE, BANNER_IDS } from "@o27/data";
+import { BALANCE } from "@o27/data";
 import type { BannerId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -17,8 +17,8 @@ import {
   withCrowd,
 } from "./index";
 import type { Crowd, HumanCard, PlayerState, Politics } from "./index";
+import { SEASON, banner } from "./versus.fixture";
 
-const SEASON = 1_800_000_000_000;
 /** Jour 12, midi : alliances ouvertes au jour 9, vote ouvert au jour 11. */
 const NOW = SEASON + 11 * DAY_MS + 12 * 3_600_000;
 
@@ -46,12 +46,6 @@ function player(banner: BannerId, crowd: Crowd, now = NOW): PlayerState {
   const ready = advance({ ...base, tier: 9, nextRaidAt: now + 30 * DAY_MS }, now).state;
   if (ready.alliance === null) throw new Error("alliance attendue");
   return withCrowd({ ...ready, alliance: { ...ready.alliance, banner } }, crowd);
-}
-
-function banner(index: number): BannerId {
-  const found = BANNER_IDS[index];
-  if (found === undefined) throw new Error("bannière attendue");
-  return found;
 }
 
 const MINE = banner(0);

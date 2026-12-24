@@ -844,7 +844,7 @@
       "packages/client/src/ui/ZoomPanel.css": 1,
       "packages/client/src/ui/ZoomPanel.test.ts": 1,
       "packages/client/src/ui/ZoomPanel.tsx": 9,
-      "packages/core/src/absence.test.ts": 15,
+      "packages/core/src/absence.test.ts": 13,
       "packages/core/src/absence.ts": 44,
       "packages/core/src/advance.ts": 56,
       "packages/core/src/alliance.test.ts": 11,
