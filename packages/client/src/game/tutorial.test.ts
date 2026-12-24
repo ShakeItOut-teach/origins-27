@@ -81,6 +81,17 @@ describe("ce que l'appareil retient des tutos", () => {
     expect(saveTutorialMemory(full, memory)).toBe(false);
   });
 
+  it("une récompense due se garde même avant la première saison", () => {
+    const stored = shelf();
+    const memory: TutorialMemory = {
+      ...none,
+      done: new Set(["Report"]),
+      owed: new Set(["Report"]),
+    };
+    expect(saveTutorialMemory(stored, memory)).toBe(true);
+    expect(readTutorialMemory(stored, 5)).toEqual(memory);
+  });
+
   it("un tuto fini ou passé est retenu ; un tuto rejoué ne change rien", () => {
     const done = rememberTutorial(none, startTutorial("Harvest", 0), "done");
     expect(done.done.has("Harvest")).toBe(true);

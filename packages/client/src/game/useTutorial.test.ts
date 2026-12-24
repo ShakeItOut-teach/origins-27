@@ -1,11 +1,15 @@
-import { createPlayer } from "@o27/core";
+import { applyOrder, createPlayer, tutorialLoot } from "@o27/core";
+import type { GameEvent, PlayerState } from "@o27/core";
+import { CARDLESS_TUTORIALS, TUTORIALS } from "@o27/data";
+import type { Order, TutorialId } from "@o27/data";
 import type * as React from "react";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountLive } from "./liveHooks.fixture";
-import { TUTORIALS_KEY } from "./tutorial";
+import { TUTORIALS_KEY, TUTORIAL_BREATH_MS } from "./tutorial";
 import { fillText, translate } from "./text";
+import type { Place } from "./tabs";
 import type { Lang } from "./text";
 import { openSession } from "./tutorialRun";
 import type { Band } from "./tutorialRun";
@@ -102,12 +106,13 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
     }
   }
 
-  function screen(menu: { open: boolean }) {
+  function screen(menu: { open: boolean }, saved: string | null = null) {
     const listening = new Map<string, (event: unknown) => void>();
+    const kept = shelf(saved);
     vi.stubGlobal("Element", Spot);
     vi.stubGlobal("getComputedStyle", () => ({ position: "relative" }));
     vi.stubGlobal("window", {
-      localStorage: shelf(null),
+      localStorage: kept,
       innerWidth: 375,
       innerHeight: 667,
       setInterval: () => 0,
@@ -157,6 +162,102 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
     expect(know()).not.toBe("Heroes");
     live.unmount();
   });
+
+  function owing(id: TutorialId, menu: { open: boolean }) {
+    const done = TUTORIALS.map((tutorial) => tutorial.id);
+    screen(menu, JSON.stringify({ done, skipped: [], season: 0, owed: [id] }));
+    const claimed: string[] = [];
+    let heard: (events: readonly GameEvent[]) => void = () => undefined;
+    let state: PlayerState = { ...createPlayer(7, 0, 1000), tier: 6 };
+    const send = (order: Order) => {
+      const result = applyOrder(state, order, state.now);
+      if (order.type === "claimTutorial") claimed.push(order.tutorial);
+      if (result.ok) state = result.state;
+      return result;
+    };
+    const onEvents: TutorialInput["store"]["onEvents"] = (listen) => {
+      heard = listen;
+      return () => undefined;
+    };
+    const at = (now: number, here = input.here): TutorialInput => {
+      state = { ...state, now };
+      return { ...input, here, state, store: { ...input.store, send, onEvents } };
+    };
+    let drawn = 0;
+    const live = mountLive((props: TutorialInput) => {
+      drawn += 1;
+      return useTutorial(props);
+    }, at(1000));
+    const now = () => live.tree() as TutorialView;
+    return {
+      claimed,
+      now,
+      drawn: () => drawn,
+      happen: (events: readonly GameEvent[]) => {
+        heard(events);
+      },
+      view: (time: number, here?: Place) => {
+        live.set(at(time, here));
+        return now();
+      },
+      unmount: live.unmount,
+    };
+  }
+
+  it.each(CARDLESS_TUTORIALS)(
+    "%s fini sous une fenêtre, puis le jeu rechargé : la récompense vient après, sans carte",
+    (id) => {
+      const menu = { open: true };
+      const { claimed, view, unmount } = owing(id, menu);
+      expect(view(9000).reward).toBeNull();
+      menu.open = false;
+      expect(view(9000 + TUTORIAL_BREATH_MS - 1).reward).toBeNull();
+      expect(claimed).toEqual([]);
+      const paid = view(9000 + TUTORIAL_BREATH_MS);
+      expect(paid.reward).toEqual({ id, loot: tutorialLoot(id) });
+      expect(paid.session.know).toBeNull();
+      expect(view(60_000).session.know).toBeNull();
+      expect(claimed).toEqual([id]);
+      expect(window.localStorage.getItem(TUTORIALS_KEY)).toContain('"owed":[]');
+      unmount();
+    },
+  );
+
+  it.each(CARDLESS_TUTORIALS)(
+    "%s : sa récompense dite une fois ; un tuto passé ou rejoué ensuite ne la redit pas",
+    (id) => {
+      const { claimed, view, now, happen, unmount } = owing(id, { open: false });
+      expect(view(1000 + TUTORIAL_BREATH_MS).reward?.id).toBe(id);
+      now().start(id);
+      expect(now().reward).toBeNull();
+      const { skip: leave } = now();
+      leave();
+      expect(now().session.running).toBeNull();
+      expect(now().reward).toBeNull();
+      expect(view(9000).reward).toBeNull();
+      now().start(id);
+      const played = view(9500, { tab: "stories", rubric: "reports" });
+      happen([
+        { type: "rewardOpened", at: 9500, auto: false } as GameEvent,
+        { type: "rivalSpyFailed", at: 9500 } as GameEvent,
+      ]);
+      expect(played.reward).toBeNull();
+      expect(now().session.running).toBeNull();
+      expect(now().reward).toBeNull();
+      expect(view(20_000).reward).toBeNull();
+      expect(claimed).toEqual([id]);
+      unmount();
+    },
+  );
+
+  it("une récompense qui attend sous une fenêtre ne refait pas de rendu", () => {
+    const { view, drawn, unmount } = owing("Report", { open: true });
+    view(9000);
+    const before = drawn();
+    view(9250);
+    expect(drawn()).toBe(before + 1);
+    unmount();
+  });
 });
 
 describe("la couche des tutos", () => {
@@ -174,10 +275,13 @@ describe("la couche des tutos", () => {
     ...over,
   });
 
-  it("rien quand aucun tuto ne tourne : la zone vocale seule, vide", () => {
-    expect(
-      renderToStaticMarkup(createElement(TutorialLayer, { t, lang: "fr", view: view({}) })),
-    ).toBe('<div class="tuto-live" aria-live="polite"></div>');
+  it("rien quand aucun tuto ne tourne : les zones vocales seules, vides", () => {
+    const html = renderToStaticMarkup(
+      createElement(TutorialLayer, { t, lang: "fr", view: view({}) }),
+    );
+    expect(html.replaceAll(/ class="[^"]*"/g, "")).toBe(
+      '<div aria-live="polite"></div><div role="status" data-testid="tuto-reward-voice"></div>',
+    );
   });
 
   it("l'objectif : chapitre, gestes, objectif, « Passer »", () => {

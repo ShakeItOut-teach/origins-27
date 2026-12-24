@@ -66,5 +66,6 @@ export const HELP_GESTURES = [
   "helpInTuto",
   "helpOnBadge",
   "tutoReplay",
+  "tutoReread",
   ...FAQ_IDS.map((id) => `faq${id}` as const),
 ] as const;

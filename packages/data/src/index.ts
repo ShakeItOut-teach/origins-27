@@ -89,6 +89,7 @@ export type { Paths } from "./paths";
 export { FAQS, FAQ_IDS, HELP_GESTURES, faqTier } from "./faq";
 export type { Faq, FaqId } from "./faq";
 export {
+  CARDLESS_TUTORIALS,
   TUTORIALS,
   TUTORIAL_MARKS,
   TUTORIAL_PLACES,
