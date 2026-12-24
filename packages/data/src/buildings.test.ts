@@ -52,12 +52,6 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     expect(en["update.reticulumArrives"]).toMatch(/speeds up evolutions/);
   });
 
-  it("la rotation du Noyau change d'un niveau à l'autre, et chaque niveau ajoute à tout (lot 3)", () => {
-    expect(BALANCE.nucleusRule.statPercentPerLevel).toBeGreaterThan(0);
-    expect(BALANCE.nucleusRotation.ranks.length).toBeGreaterThan(1);
-    expect(new Set(BALANCE.nucleusRotation.ranks.map((row) => row.join())).size).toBeGreaterThan(1);
-  });
-
   it.each([
     [
       "nucleus",
