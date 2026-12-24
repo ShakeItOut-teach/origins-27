@@ -23,18 +23,19 @@ interface Fight {
   readonly battle: Battle;
   readonly hero: HeroId | null;
   readonly foe: FightFoe;
+  readonly won: boolean;
 }
 
 function tripFight(
   event: Extract<FightEvent, { readonly type: "huntReturned" | "raidReturned" }>,
 ): Fight | null {
   if (event.cancelled || event.battle === undefined) return null;
-  const { battle, leader } = event;
+  const { battle, leader, won } = event;
   const hero = battle.attacker.hero?.hero ?? leader ?? null;
   if (event.type === "raidReturned") {
-    return { battle, hero, foe: event.versus === true ? "human" : "pve" };
+    return { battle, hero, won, foe: event.versus === true ? "human" : "pve" };
   }
-  return { battle, hero, foe: event.prey.startsWith("e:") ? "leviathan" : "pve" };
+  return { battle, hero, won, foe: event.prey.startsWith("e:") ? "leviathan" : "pve" };
 }
 
 function fightOf(event: GameEvent): Fight | null {
@@ -42,9 +43,14 @@ function fightOf(event: GameEvent): Fight | null {
   const suffered = event.type === "attackRepelled" || event.type === "attackSuffered";
   if (suffered || event.type === "leviathanRepelled" || event.type === "leviathanStruck") {
     const foe = !suffered ? "leviathan" : event.versus === true ? "human" : "pve";
-    return { battle: event.battle, hero: event.battle.defender.hero?.hero ?? null, foe };
+    const won = event.type === "attackRepelled" || event.type === "leviathanRepelled";
+    return { battle: event.battle, hero: event.battle.defender.hero?.hero ?? null, foe, won };
   }
   return null;
+}
+
+export function foeOf(event: FightEvent): FightFoe | null {
+  return fightOf(event)?.foe ?? null;
 }
 
 export function isFight(event: GameEvent): event is FightEvent {
@@ -113,6 +119,7 @@ export function experienceOf(event: GameEvent, firstToday = true): FightExperien
   const fight = fightOf(event);
   if (fight === null || fight.hero === null) return null;
   const { hero, foe } = fight;
+  if (foe === "leviathan" && !(fight.won && firstToday)) return null;
   const { timesPve, timesLeviathan, timesHuman } = HEROES.experience;
   const learned = lesson(fight);
   if (foe !== "human") {

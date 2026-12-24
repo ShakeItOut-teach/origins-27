@@ -78,6 +78,18 @@ describe("l'exemple figé de la version 36", () => {
     expect(serializeState(deserializeState(SAVE_V36))).toBe(SAVE_V36);
   });
 
+  it("le jour du dernier Léviathan qui a appris se garde ; absent, il est vide ; abîmé, il est refusé", () => {
+    expect(deserializeState(SAVE_V36).heroes.leviathanDay).toBeUndefined();
+    const on = (leviathanDay: unknown): string => {
+      const save = parsed(SAVE_V36);
+      return JSON.stringify({ ...save, heroes: { ...(save.heroes as Raw), leviathanDay } });
+    };
+    const read = deserializeState(on(10));
+    expect(read.heroes.leviathanDay).toBe(10);
+    expect(deserializeState(serializeState(read)).heroes.leviathanDay).toBe(10);
+    for (const bad of [-1, 1.5, "10"]) expect(() => deserializeState(on(bad))).toThrow(TypeError);
+  });
+
   it("un rapport de la version 35 n'a ni expérience, ni niveau d'avant", () => {
     const { reports } = JSON.parse(SAVE_V36) as { reports: Record<string, unknown>[] };
     const told = reports.map((report) => ({ ...report, trained: undefined }));

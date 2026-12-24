@@ -54,6 +54,8 @@ export const enStories = {
     "A hunt succeeds if your attack beats the prey’s strength; at equal strength, it escapes. The more you dominate it, the fewer daughter cells you lose. The prey’s strength shown here already counts your attack bonuses, your hero’s included.",
   "battle.rules.leviathan":
     "A defence at least equal to its strength drives it back, with no losses. Otherwise, it devours {p}% of your daughter cells and of your stores.",
+  "battle.rules.giant":
+    "Only one giant a day gives a hero experience: the first beaten or repelled. A defeat gives none.",
   "legend.strong": "The right type: its strength is multiplied",
   "legend.open": "What the icons mean",
   "legend.title": "The icons on this screen",

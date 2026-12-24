@@ -89,11 +89,23 @@ describe("l'expérience d'un combat (ADR 0173)", () => {
     expect(gained(raid(pvp, { versus: true }))).toBe(10 * gained(raid(pve)));
   });
 
-  it("le Léviathan donne deux fois une chasse, qu'on l'attaque ou qu'il frappe", () => {
+  it("le Léviathan vaincu ou repoussé donne deux fois une chasse", () => {
     expect(gained(hunt(pve, { prey: "e:2" }))).toBe(2 * gained(hunt(pve)));
     const held = battle("defender", side(1000), side(1000, 0, { hero: LEADER }));
     const struck: GameEvent = { type: "leviathanRepelled", at: AT, event: "e:2", battle: held };
     expect(gained(struck)).toBe(2 * gained(suffered(held)));
+  });
+
+  it("une défaite contre un Léviathan n'apprend rien, chasse perdue ou frappe subie (T1-H60)", () => {
+    const lost = { ...pve, attackerWon: false };
+    expect(experienceOf(hunt(lost, { prey: "e:2", won: false }))).toBeNull();
+    expect(gained(hunt(lost, { won: false }))).toBeGreaterThan(0);
+    const guarded = battle("defender", side(1000), side(1000, 0, { hero: LEADER }));
+    const loot = { sugar: 0, bricks: 0, proteins: 0, troopsLost: 0 };
+    const at = { type: "leviathanStruck", at: AT, event: "e:2", battle: guarded } as const;
+    expect(experienceOf({ ...at, ...loot })).toBeNull();
+    expect(amberOf({ ...at, ...loot })).toBe(amberOf(suffered(guarded)));
+    expect(amberOf(hunt(lost, { prey: "e:2", won: false }))).toBe(amberOf(hunt(lost)));
   });
 
   it("une défaite sans espoir contre le jeu n'apprend pas plus qu'une victoire à force égale", () => {

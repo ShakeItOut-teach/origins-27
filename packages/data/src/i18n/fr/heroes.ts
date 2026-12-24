@@ -127,7 +127,8 @@ export const frHeroes = {
   "hero.helpLevel": "En combattant, un héros prend de l’expérience et monte seul de niveau.",
   "hero.helpHuman":
     "Contre une espèce humaine de votre force, un héros prend {n} fois plus d’expérience. Si elle vous attaque plusieurs fois dans la journée, seule la première défense compte autant.",
-  "hero.helpLeviathan": "{n} fois plus contre le Léviathan.",
+  "hero.helpLeviathan":
+    "Le premier Léviathan vaincu ou repoussé de la journée donne {n} fois plus d’expérience. Les suivants n’en donnent pas, une défaite non plus.",
   "hero.helpForce": "Niveaux et étoiles font sa force\u00a0; le bonus de sa place la suit.",
   "hero.helpDevour":
     "Dévorer un héros moins rare donne 1/{n} de son niveau. Il reste à vous, mais repart du premier niveau et perd une étoile.",

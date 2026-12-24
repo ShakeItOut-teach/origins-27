@@ -125,7 +125,8 @@ export const enHeroes = {
   "hero.helpLevel": "By fighting, a hero gains experience and levels up on its own.",
   "hero.helpHuman":
     "Against a human species as strong as you, a hero gains {n} times more experience. If it attacks you several times in a day, only the first defence counts this way.",
-  "hero.helpLeviathan": "{n} times more against the Leviathan.",
+  "hero.helpLeviathan":
+    "The first Leviathan beaten or repelled each day gives {n} times more experience. The next ones give none, and neither does a defeat.",
   "hero.helpForce": "Levels and stars make its strength; its place bonus follows.",
   "hero.helpDevour":
     "Devouring a less rare hero gives 1/{n} of its level. It stays yours, but goes back to level one and loses a star.",

@@ -51,6 +51,8 @@ export const frStories = {
     "Une chasse réussit si votre attaque dépasse la force de la proie\u00A0; à force égale, elle s’échappe. Plus vous la dominez, moins vous perdez de cellules filles. La force affichée de la proie compte déjà vos bonus d’attaque, ceux de votre héros compris.",
   "battle.rules.leviathan":
     "Une défense au moins égale à sa force le repousse, sans perte. Sinon, il dévore {p}\u00A0% de vos cellules filles et de vos réserves.",
+  "battle.rules.giant":
+    "Un seul géant par jour donne de l’expérience à un héros\u00A0: le premier vaincu ou repoussé. Une défaite n’en donne pas.",
   "legend.strong": "Du bon type\u00A0: sa force est multipliée",
   "legend.open": "Ce que veulent dire les icônes",
   "legend.title": "Les icônes de cet écran",

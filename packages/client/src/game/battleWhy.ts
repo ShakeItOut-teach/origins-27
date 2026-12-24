@@ -8,6 +8,7 @@ import { landWordKey } from "./eventNames";
 import { WALL, factIcons, line, percent, signed, troopIcon } from "./facts";
 import type { Fact, FactIcon, FactPart } from "./facts";
 import { humanNote } from "./heroTimes";
+import { preyTarget } from "./partyMemory";
 import type { BattleReport } from "./reportText";
 import { fillText, formatCount, localeOf, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
@@ -261,10 +262,14 @@ export function whyIcons(why: Why): (FactIcon | "level")[] {
 
 export function battleRules(lang: Lang, report: BattleReport): string[] {
   const t = (key: TextKey): string => translate(lang, key);
-  if (report.kind === "hunt") return [t("battle.rules.hunt")];
+  if (report.kind === "hunt") {
+    const giant = preyTarget(report.who) === "leviathan";
+    return [t("battle.rules.hunt"), ...(giant ? [t("battle.rules.giant")] : [])];
+  }
   if (report.kind === "leviathan") {
     return [
       fillText(t("battle.rules.leviathan"), { p: BALANCE.events.leviathan.lossPercent }),
+      t("battle.rules.giant"),
       t("battle.simulated"),
     ];
   }

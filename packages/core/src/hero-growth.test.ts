@@ -15,6 +15,7 @@ import type { Battle, BattleSide, GameEvent, OwnedHero, PlayerState } from "./in
 import { trackReports } from "./reports";
 
 const T0 = 1_800_000_000_000;
+const HOUR = 3_600_000;
 const NEW: OwnedHero = { level: 1, stars: 0, experience: 0 };
 const TOP: OwnedHero = { level: HEROES.maxLevel, stars: 0, experience: 0 };
 
@@ -48,6 +49,26 @@ function duel(size: number): GameEvent & { readonly type: "raidReturned" } {
     versus: true,
     leader: "heros-limule",
     battle,
+  };
+}
+
+function leviathan(
+  size: number,
+  at: number,
+  prey = "e:2",
+): GameEvent & { readonly type: "huntReturned" } {
+  const { battle, leader } = duel(size);
+  return {
+    type: "huntReturned",
+    at,
+    prey,
+    won: true,
+    gained: 0,
+    lost: 0,
+    losses: 0,
+    cancelled: false,
+    ...(battle === undefined ? {} : { battle }),
+    ...(leader === undefined ? {} : { leader }),
   };
 }
 
@@ -127,6 +148,51 @@ describe("un héros monte seul, en combattant (ADR 0173)", () => {
     const experience = experienceOf(event)?.experience ?? 0;
     const step = trackFights(player(NEW), [event, event]);
     expect(step.state.heroes.owned["heros-limule"]?.experience).toBe(2 * experience);
+  });
+
+  it("le premier Léviathan vaincu du jour apprend ×2, le second rien, le lendemain ×2 de nouveau", () => {
+    const beaten = (hours: number): GameEvent => leviathan(1000, T0 + hours * HOUR);
+    const twice = 2 * (experienceOf(leviathan(1000, T0, "h:1:1"))?.experience ?? 0);
+    expect(twice).toBeGreaterThan(0);
+    const first = trackFights(player(NEW), [beaten(1)]);
+    expect(first.events[0]).toMatchObject({ trained: { experience: twice } });
+    for (const state of [first.state, deserializeState(serializeState(first.state))]) {
+      const second = trackFights(state, [beaten(23)]);
+      expect(second.state.heroes).toEqual(first.state.heroes);
+      expect(second.events).toEqual([beaten(23)]);
+      const morrow = trackFights(state, [beaten(24)]);
+      expect(morrow.events[0]).toMatchObject({ trained: { experience: twice } });
+    }
+  });
+
+  it("un Léviathan qui n'a rien appris à personne laisse la leçon du jour au suivant", () => {
+    const beaten = leviathan(1000, T0);
+    const lost = { ...beaten, won: false };
+    const { leader, ...alone } = beaten;
+    expect(leader).toBe("heros-limule");
+    const step = trackFights(player(NEW), [lost, alone, beaten, beaten]);
+    expect(step.events.map((event) => "trained" in event)).toEqual([false, false, true, false]);
+  });
+
+  it("une frappe repoussée et une chasse gagnée se partagent la même leçon du jour", () => {
+    const { battle } = duel(1000);
+    if (battle === undefined) throw new Error("combat attendu");
+    const guard: BattleSide = {
+      ...battle.attacker,
+      hero: { hero: "heros-limule", level: 1, stars: 0, percent: 1 },
+    };
+    const held: Battle = {
+      ...battle,
+      mine: "defender",
+      attacker: battle.defender,
+      defender: guard,
+    };
+    const repelled = { type: "leviathanRepelled", at: T0, event: "e:2", battle: held } as const;
+    const beaten = leviathan(1000, T0 + HOUR);
+    const taught = (events: readonly GameEvent[]): boolean[] =>
+      trackFights(player(NEW), events).events.map((event) => "trained" in event);
+    expect(taught([repelled, beaten])).toEqual([true, false]);
+    expect(taught([beaten, { ...repelled, at: T0 + 2 * HOUR }])).toEqual([true, false]);
   });
 
   it("rien avant le palier des troupes, au plus haut niveau, ou pour un héros qu'on n'a pas", () => {

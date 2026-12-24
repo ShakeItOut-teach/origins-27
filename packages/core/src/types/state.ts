@@ -215,6 +215,7 @@ export interface Heroes {
   readonly bonusOpened: number;
   /** Les coffres ouverts depuis le dernier héros Peu commun ou mieux tiré d'un coffre. */
   readonly sinceGuaranteed: number;
+  readonly leviathanDay?: number;
   /** Les cellules réunies de chaque héros. */
   readonly cells: Readonly<Record<HeroId, number>>;
   /** Les héros possédés. */

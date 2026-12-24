@@ -55,7 +55,9 @@ describe("l'expérience d'un héros (ADR 0173)", () => {
       expect(experienceNotes(lang, 9).at(-1)).toBe(
         fillText(translate(lang, "hero.helpLeviathan"), { n }),
       );
-    expect(experienceNotes("fr", 9).at(-1)).toBe(`${String(n)} fois plus contre le Léviathan.`);
+    expect(experienceNotes("fr", 9).at(-1)).toBe(
+      `Le premier Léviathan vaincu ou repoussé de la journée donne ${String(n)} fois plus d’expérience. Les suivants n’en donnent pas, une défaite non plus.`,
+    );
   });
 });
 

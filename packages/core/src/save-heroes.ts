@@ -50,6 +50,7 @@ export function writeHeroes(state: PlayerState): { heroes: Heroes } {
       opened: heroes.opened,
       bonusOpened: heroes.bonusOpened,
       sinceGuaranteed: heroes.sinceGuaranteed,
+      ...(heroes.leviathanDay === undefined ? {} : { leviathanDay: heroes.leviathanDay }),
       cells: Object.fromEntries(HERO_IDS.map((id) => [id, heroes.cells[id]])) as Record<
         HeroId,
         number
@@ -126,13 +127,27 @@ function readCells(value: unknown): Record<HeroId, number> {
 }
 
 function readCounts(value: Record<string, unknown>, version: number) {
-  const { amber, chests, arrival, opened, sinceGuaranteed } = value;
+  const { amber, chests, arrival, opened, sinceGuaranteed, leviathanDay } = value;
   const bonus = version >= 32 ? value.bonus : 0;
   const bonusOpened = version >= 33 ? value.bonusOpened : 0;
   if (!isCount(amber) || !isCount(chests) || !isCount(arrival) || !isCount(opened)) invalid();
   if (!isCount(sinceGuaranteed) || !isCount(bonus) || arrival + bonus > chests) invalid();
-  if (!isCount(bonusOpened) || bonusOpened > opened) invalid();
-  return { amber, chests, arrival, bonus, opened, bonusOpened, sinceGuaranteed };
+  if (
+    !isCount(bonusOpened) ||
+    bonusOpened > opened ||
+    (leviathanDay !== undefined && !isCount(leviathanDay))
+  )
+    invalid();
+  return {
+    amber,
+    chests,
+    arrival,
+    bonus,
+    opened,
+    bonusOpened,
+    sinceGuaranteed,
+    ...(leviathanDay === undefined ? {} : { leviathanDay }),
+  };
 }
 
 /** Les héros d'une sauvegarde ; avant la version 27, ceux d'une partie neuve. */

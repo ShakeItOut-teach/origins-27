@@ -356,6 +356,16 @@ describe("les règles que dit la légende", () => {
     );
   });
 
+  it("le rapport d'un Léviathan dit qu'un seul par jour apprend, jamais une défaite (T1-H60)", () => {
+    const chased = { ...report("hunt", lost), who: "e:4:4:1" };
+    const told = [report("leviathan", held), chased];
+    for (const one of told) {
+      expect(battleRules("fr", one).join()).toMatch(/Un seul géant .* Une défaite n’en donne pas/);
+      expect(battleRules("en", one).join()).toMatch(/Only one giant .* A defeat gives none/);
+    }
+    expect(battleRules("fr", report("raid", lost)).join()).not.toContain("géant");
+  });
+
   it("une défense qui a appris au héros dit la règle de la première défense du jour (T1-H8)", () => {
     const trained = { hero: "heros-limule", experience: 30, level: 1, from: 1 } as const;
     const told = (lang: Lang, kind: Report["kind"], battle: Battle): string[] =>
