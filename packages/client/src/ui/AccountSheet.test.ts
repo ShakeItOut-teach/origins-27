@@ -1,12 +1,12 @@
-import { createElement } from "react";
 import type * as React from "react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { mountLive } from "../game/liveHooks.fixture";
 import { AccountSheet } from "./AccountSheet";
+import { Dialog } from "./Dialog";
 import { walk } from "./heldHooks.fixture";
-import type { OnDemand } from "./OnDemand";
+import { OnDemand } from "./OnDemand";
 import { AccountSheet as AccountOnDemand } from "./LazyAccountSheet";
 
 vi.mock("react", async (original) => {
@@ -26,6 +26,8 @@ const props: ComponentProps<typeof AccountSheet> = {
   onDeleted: nothing,
 };
 
+type DialogProps = ComponentProps<typeof Dialog>;
+
 interface Named {
   readonly "data-testid"?: string;
   readonly onClick?: () => void;
@@ -39,10 +41,24 @@ describe("« Ma partie », chargée à son ouverture (F-15)", () => {
     expect(node.props.props).toBe(props);
   });
 
-  it("pendant l'attente, l'écran sait qu'une fiche arrive, et rien ne bouge", () => {
-    expect(renderToStaticMarkup(createElement(AccountOnDemand, props))).toBe(
-      '<span hidden="" data-sheet-wait=""></span>',
-    );
+  it("pendant l'attente, « Ma partie » se voit et se ferme (F-05, G-18)", () => {
+    const closed = vi.fn();
+    const asked = AccountOnDemand({ ...props, onClose: closed }) as ReactElement<
+      Parameters<typeof OnDemand>[0]
+    >;
+    vi.stubGlobal("window", new EventTarget());
+    const waiting = mountLive(OnDemand, asked.props).tree() as ReactElement<DialogProps>;
+    vi.unstubAllGlobals();
+    expect(waiting.type).toBe(Dialog);
+    expect(waiting.props.modal).not.toBe(false);
+    waiting.props.close?.onClose();
+    expect(closed).toHaveBeenCalledTimes(1);
+    const html = renderToStaticMarkup(waiting);
+    expect(html).toMatch(/^<div class="veil /);
+    const title = /aria-labelledby="([^"]+)"/.exec(html)?.[1] ?? "";
+    expect(html).toContain(`<h2 id="${title}"`);
+    expect(html).toContain("Planche en préparation…</h2>");
+    expect(html).toContain('data-testid="glyph-close"');
   });
 
   it("arrivée, elle ouvre « Nouveautés » d'un toucher, sans autre attente", () => {

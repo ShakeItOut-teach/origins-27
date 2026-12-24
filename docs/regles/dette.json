@@ -684,7 +684,7 @@
       "packages/client/src/ui/NucleusPart.css": 1,
       "packages/client/src/ui/NucleusPart.tsx": 5,
       "packages/client/src/ui/OnDemand.css": 3,
-      "packages/client/src/ui/OnDemand.tsx": 22,
+      "packages/client/src/ui/OnDemand.tsx": 13,
       "packages/client/src/ui/OnDemandDismiss.test.ts": 14,
       "packages/client/src/ui/OnDemandViews.tsx": 38,
       "packages/client/src/ui/OrganelleGlyph.css": 5,

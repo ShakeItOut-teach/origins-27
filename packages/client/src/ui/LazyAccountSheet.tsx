@@ -8,5 +8,5 @@ const accountSheet = createPart(() =>
 );
 
 export function AccountSheet(props: ComponentProps<typeof AccountSheetNow>) {
-  return <OnDemand part={accountSheet} props={props} sheet onDismiss={props.onClose} />;
+  return <OnDemand part={accountSheet} props={props} sheet showWait onDismiss={props.onClose} />;
 }
