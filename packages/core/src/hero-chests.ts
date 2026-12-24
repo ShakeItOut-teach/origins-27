@@ -7,12 +7,6 @@
  *   ensuite.
  * - Un coffre ordinaire donne un héros entier avec une petite chance (de 1 % pour le Commun à
  *   0,002 % pour le Mythique), sinon des cellules d'un héros.
- * - Au centième coffre sans héros Peu commun ou mieux, ce héros est garanti.
- * - Le Légendaire garanti (décisions du propriétaire du 19/12/2026) : chaque coffre ordinaire dont
- *   le numéro dans la saison est un multiple de `HEROES.legendaryGuaranteed.every` (les coffres
- *   d'arrivée ne comptent pas) donne un héros entier Légendaire, ou Mythique pour sa part. Il passe
- *   avant le garanti Peu commun et ne remet pas son compteur à zéro : le Peu commun vient au coffre
- *   suivant. Son hasard se tire après le tirage ordinaire de ce coffre.
  * - Le rang du coffre (ADR 0139) : ses cellules et ses accélérateurs. Un coffre d'arrivée est
  *   toujours courant ; le coffre de plus des tâches du jour tire sur une table plus généreuse
  *   (propriétaire, 19/12/2026). Il s'ouvre juste après ceux d'arrivée. Les rangs ne se tirent pas
@@ -33,8 +27,6 @@ interface Draw {
   readonly hero: HeroId;
   readonly whole: boolean;
   readonly guaranteed: boolean;
-  /** Le Légendaire garanti : il ne remet pas le compteur du garanti Peu commun à zéro. */
-  readonly legendary: boolean;
 }
 
 export const MILLION = 1_000_000;
@@ -115,33 +107,30 @@ export function ordinaryOpened(heroes: Heroes): number {
   return Math.max(0, heroes.opened + heroes.arrival - HEROES.arrivalChests);
 }
 
-/** Le tirage ordinaire donne-t-il déjà un Légendaire ou mieux ? */
-function atLeastLegendary(rarity: HeroRarity | null): boolean {
-  return rarity !== null && HERO_RARITIES.indexOf(rarity) >= HERO_RARITIES.indexOf("legendary");
+function atLeast(rarity: HeroRarity | null, floor: HeroRarity): boolean {
+  return rarity !== null && HERO_RARITIES.indexOf(rarity) >= HERO_RARITIES.indexOf(floor);
 }
 
 function drawChest(heroes: Heroes, rng: Rng): Draw {
   if (heroes.arrival > 0) {
     // Jamais mieux que Commun à l'arrivée ; le premier coffre donne forcément un héros.
     const first = Object.keys(heroes.owned).length === 0;
-    return { hero: heroOf("common", rng), whole: first, guaranteed: false, legendary: false };
+    return { hero: heroOf("common", rng), whole: first, guaranteed: false };
   }
   const whole = wholeRarity(rng);
-  const legendary = HEROES.legendaryGuaranteed;
-  if ((ordinaryOpened(heroes) + 1) % legendary.every === 0 && !atLeastLegendary(whole)) {
+  const number = ordinaryOpened(heroes) + 1;
+  const { guaranteedEvery, legendaryGuaranteed: legendary } = HEROES;
+  if (number % legendary.every === 0 && !atLeast(whole, "legendary")) {
     const rarity = rng.int(100) < legendary.mythicPercent ? "mythic" : "legendary";
-    return { hero: heroOf(rarity, rng), whole: true, guaranteed: true, legendary: true };
+    return { hero: heroOf(rarity, rng), whole: true, guaranteed: true };
   }
-  const due = heroes.sinceGuaranteed + 1 >= HEROES.guaranteedEvery;
-  if (due && (whole === null || whole === "common")) {
+  if (number % guaranteedEvery === 0 && !atLeast(whole, "uncommon")) {
     const hero = heroOf(rarityBy(rng, "guaranteedPercent"), rng);
-    return { hero, whole: true, guaranteed: true, legendary: false };
+    return { hero, whole: true, guaranteed: false };
   }
-  if (whole !== null) {
-    return { hero: heroOf(whole, rng), whole: true, guaranteed: false, legendary: false };
-  }
+  if (whole !== null) return { hero: heroOf(whole, rng), whole: true, guaranteed: false };
   const hero = heroOf(rarityBy(rng, "cellsPercent"), rng);
-  return { hero, whole: false, guaranteed: false, legendary: false };
+  return { hero, whole: false, guaranteed: false };
 }
 
 /** Ouvre un coffre : son tirage, son rang, puis le héros ou ses cellules. */
@@ -153,7 +142,7 @@ function openOne(state: PlayerState, heroes: Heroes, events: GameEvent[]): Heroe
   const rank = rankFor(state.seed, heroes);
   const bonus = !arrival && heroes.bonus > 0;
   const { essences, boosts, amber } = HEROES.chestRanks[rank];
-  const better = draw.whole && !draw.legendary && HEROES.heroes[draw.hero].rarity !== "common";
+  const better = draw.whole && HEROES.heroes[draw.hero].rarity !== "common";
   const counted: Heroes = {
     ...heroes,
     amber: heroes.amber + amber,

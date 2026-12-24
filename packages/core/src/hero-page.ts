@@ -110,10 +110,6 @@ export function chestChances(): readonly ChestChance[] {
   }));
 }
 
-export function chestsToGuaranteed(heroes: Heroes): number {
-  return Math.max(1, HEROES.guaranteedEvery - heroes.sinceGuaranteed);
-}
-
 export function chestsToLegendary(heroes: Heroes): number {
   const every = HEROES.legendaryGuaranteed.every;
   return heroes.arrival + (every - (ordinaryOpened(heroes) % every));

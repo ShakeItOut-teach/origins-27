@@ -10,6 +10,8 @@ import {
   RETIRED_ORGANELLES,
   UNLOCKS,
   UNOPENED_ORDERS,
+  en,
+  fr,
 } from ".";
 
 function tierOf(order: string): number | undefined {
@@ -75,7 +77,6 @@ describe("les héros (ADR 0135)", () => {
     expect(HEROES.experience).toMatchObject({ timesPve: 1, timesLeviathan: 2, timesHuman: 10 });
     expect(HEROES.maxArmySharePercent).toBe(25);
     expect(HEROES.maxStars).toBe(5);
-    expect(HEROES.guaranteedEvery).toBe(100);
     expect(HEROES.arrivalChests).toBe(10);
     expect(HEROES.daily).toEqual({ perQuest: 1, allDone: 1 });
     expect(BALANCE.quests.perDay).toBe(5);
@@ -88,6 +89,32 @@ describe("les héros (ADR 0135)", () => {
       HeroRulesSchema.safeParse({ ...HEROES, legendaryGuaranteed }).success;
     // Le Mythique reste plus rare que le Légendaire.
     expect(broken({ every: 50, mythicPercent: 50 })).toBe(false);
+  });
+
+  it("un héros Peu commun ou mieux tous les 25 coffres, qui divise les 50 du Légendaire (ADR 0175)", () => {
+    expect(HEROES.guaranteedEvery).toBe(25);
+    const { uncommon, rare, epic, legendary, mythic } = HEROES.rarities;
+    const shares = [uncommon, rare, epic, legendary, mythic].map((one) => one.guaranteedPercent);
+    expect(shares).toEqual([70, 25, 5, 0, 0]);
+    const accepted = (guaranteedEvery: number) =>
+      HeroRulesSchema.safeParse({ ...HEROES, guaranteedEvery }).success;
+    expect([5, 10, 25].map(accepted)).toEqual([true, true, true]);
+    expect([0, 12.5, 20, 30, 50, 100].map(accepted)).toEqual(Array(6).fill(false));
+  });
+
+  it.each([
+    ["fr", fr],
+    ["en", en],
+  ] as const)("%s : aucun texte ne promet un autre héros que le Légendaire", (_, texts) => {
+    const promises = Object.entries(texts).filter(([, text]) => /garanti|guarant/i.test(text));
+    expect(promises.map(([key]) => key).sort()).toEqual([
+      "hero.guaranteedHit",
+      "hero.legendaryMany",
+      "hero.legendaryOne",
+      "legend.guaranteed",
+    ]);
+    const uncommon = texts["heroRarity.uncommon"].toLowerCase();
+    for (const [, text] of promises) expect(text.toLowerCase()).not.toContain(uncommon);
   });
 
   it("les rangs de coffre : de 3 cellules et 1 accélérateur à 10 et 10 (ADR 0139)", () => {

@@ -25,6 +25,12 @@ describe("ce que rapportent les coffres d'une saison, héros, étoiles et ambre 
     expect(haul.amber).toBeGreaterThanOrEqual(haul.chests * HEROES.chestRanks.standard.amber);
   });
 
+  it("un héros mieux que Commun sort au plus tard du 25e coffre ordinaire (ADR 0175)", () => {
+    expect(haul.latestWholeAboveCommon).toBe(HEROES.guaranteedEvery);
+    expect(haul.firstWholeAboveCommon).toBeGreaterThan(HEROES.guaranteedEvery * 0.9);
+    expect(haul.firstUncommon).toBeLessThan(HEROES.legendaryGuaranteed.every);
+  });
+
   it("rejouée, la mesure est la même", () => {
     const few = chestHaul(20, EVERY_TASK);
     expect(chestHaul(20, EVERY_TASK)).toEqual(few);

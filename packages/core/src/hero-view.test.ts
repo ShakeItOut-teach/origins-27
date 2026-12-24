@@ -9,7 +9,7 @@ import {
   newHeroes,
   openHeroChests,
 } from "./index";
-import { chestChances, chestsToGuaranteed, chestsToLegendary } from "./hero-page";
+import { chestChances, chestsToLegendary } from "./hero-page";
 
 const T0 = 1_800_000_000_000;
 const OWN = { level: 1, stars: 0, experience: 0 };
@@ -36,17 +36,6 @@ describe("les chances d'un coffre ordinaire", () => {
 });
 
 describe("le garanti et les cellules", () => {
-  it("le garanti : 100 coffres d'une partie neuve, un de moins par coffre sans mieux que Commun", () => {
-    expect(chestsToGuaranteed(newHeroes())).toBe(HEROES.guaranteedEvery);
-    const state = createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 });
-    const step = openHeroChests(state, 3);
-    if ("error" in step) throw new Error("ouverture attendue");
-    expect(chestsToGuaranteed(step.state.heroes)).toBe(HEROES.guaranteedEvery - 3);
-    // Jamais moins d'un : le centième coffre est le garanti lui-même.
-    const due = { ...newHeroes(), sinceGuaranteed: HEROES.guaranteedEvery + 5 };
-    expect(chestsToGuaranteed(due)).toBe(1);
-  });
-
   it("le Légendaire garanti tous les 50 : 50 après l’arrivée, 1 juste avant, puis 50 de nouveau", () => {
     const { every } = HEROES.legendaryGuaranteed;
     const arrival = HEROES.arrivalChests;

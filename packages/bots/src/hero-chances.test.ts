@@ -6,7 +6,6 @@ vi.setConfig({ testTimeout: 120_000 });
 describe("les chances des coffres de héros sur une saison (ADR 0135, 0139)", () => {
   it("400 joueurs, 172 coffres : chacun a un Commun, un Peu commun et un Légendaire ou mieux", () => {
     const season = heroChances(400, 172);
-    // Le Commun de l'arrivée, le Peu commun garanti au 100e coffre.
     expect(season.common).toBe(100);
     expect(season.uncommon).toBe(100);
     // Trois Légendaires garantis (coffres ordinaires 50, 100 et 150), Mythiques une fois sur
