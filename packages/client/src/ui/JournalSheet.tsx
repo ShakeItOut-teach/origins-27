@@ -29,15 +29,11 @@ type HarvestEntry = Extract<JournalEntry, { kind: "harvests" }>;
 interface Props extends Omit<StoryActions, "onFoe"> {
   readonly state: PlayerState;
   readonly lang: Lang;
-  /**
-   * L'instant du dernier rapport vu avant cette visite : ce qui est plus récent est « nouveau ».
-   * Figé par l'application à l'ouverture de la page, avant qu'elle ne marque tout comme lu.
-   */
-  readonly seen: number;
+  readonly isNew: (report: Report) => boolean;
   readonly onClose: () => void;
 }
 
-export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) {
+export function JournalSheet({ state, lang, isNew, onClose, ...actions }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [tab, setTab] = useState<JournalTab>("all");
   // QV-05 : les rapports d'un seul rival, quand le joueur a touché son nom.
@@ -52,7 +48,7 @@ export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) 
     setFoe(id);
     noteGesture("reportsFoe");
   };
-  const { unread, read } = useUnreadReports(seen);
+  const { unread, read } = useUnreadReports(isNew);
   const onRead = (report: Report): void => {
     read([report]);
     setOpen(report);
@@ -174,7 +170,6 @@ function HarvestGroup({ state, lang, group, fresh, onUnfold, onRead }: GroupProp
         <FactView className="story-row-time" fact={reportAgo(lang, state, latest)} />
         <ReportGains report={total} lang={lang} />
       </span>
-      {fresh && <NewMark lang={lang} />}
       <button
         type="button"
         className="button button-quiet button-small"
@@ -187,6 +182,12 @@ function HarvestGroup({ state, lang, group, fresh, onUnfold, onRead }: GroupProp
         }}
       >
         {t(open ? "reports.harvestsHide" : "reports.harvestsShow")}
+        {fresh && (
+          <>
+            {" "}
+            <NewMark lang={lang} />
+          </>
+        )}
       </button>
       {open && (
         <ol className="story-list">

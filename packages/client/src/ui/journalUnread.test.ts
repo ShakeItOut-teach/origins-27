@@ -49,7 +49,7 @@ function visit(reports: readonly Report[] = REPORTS) {
   const props = (next: PlayerState) => ({
     state: next,
     lang: "fr" as const,
-    seen: SEEN,
+    isNew: (one: Report) => one.at > SEEN,
     onClose: () => undefined,
   });
   const view = mountLive(JournalSheet, props(state));

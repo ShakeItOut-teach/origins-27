@@ -31,7 +31,7 @@ function tabPage(place: Place): string {
       state: player(),
       lang: "fr",
       place,
-      seen: 0,
+      isNew: () => true,
       waiting: {},
       onRubric: () => undefined,
       onScene: () => undefined,

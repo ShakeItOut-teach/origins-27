@@ -93,7 +93,10 @@
 /* Ce qui est nouveau : la pastille d'attente (ui/WaitBadge.css), le mot dit à voix haute. */
 .story-row .wait-badge {
   flex: none;
-  justify-self: start;
+}
+
+.story-group > .button .wait-badge {
+  margin-left: var(--space-2);
 }
 
 .story-row-note {

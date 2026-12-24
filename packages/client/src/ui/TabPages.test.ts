@@ -60,7 +60,7 @@ function page(
       state,
       lang,
       place,
-      seen: 0,
+      isNew: () => true,
       waiting: { apex: { count: 1, tone: "reward" }, reports: { count: 4, tone: "alert" } },
       onRubric: noop,
       onScene: noop,

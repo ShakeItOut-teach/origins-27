@@ -78,7 +78,7 @@ function tabPage(place: Place, arrival: OrganelleId | null, state = player()): s
       state,
       lang: "fr",
       place,
-      seen: 0,
+      isNew: () => true,
       waiting: {},
       onRubric: () => undefined,
       onScene: () => undefined,

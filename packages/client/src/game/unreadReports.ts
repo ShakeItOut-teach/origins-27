@@ -1,19 +1,18 @@
 import type { Report } from "@o27/core";
 import { useState } from "react";
-
-const keyOf = ({ at, kind, who }: Report): string => `${String(at)}-${kind}-${who}`;
+import { combatKey } from "./combatQueue";
 
 export interface UnreadReports {
   readonly unread: (report: Report) => boolean;
   readonly read: (reports: readonly Report[]) => void;
 }
 
-export function useUnreadReports(seen: number): UnreadReports {
+export function useUnreadReports(isNew: (report: Report) => boolean): UnreadReports {
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
   return {
-    unread: (report) => report.at > seen && !opened.has(keyOf(report)),
+    unread: (report) => isNew(report) && !opened.has(combatKey(report)),
     read: (reports) => {
-      setOpened((before) => new Set([...before, ...reports.map(keyOf)]));
+      setOpened((before) => new Set([...before, ...reports.map(combatKey)]));
     },
   };
 }
