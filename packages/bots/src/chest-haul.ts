@@ -1,7 +1,8 @@
-import { applyOrder, createPlayer, earnHeroChests, heroCellsNeeded } from "@o27/core";
-import type { GameEvent, Heroes, PlayerState } from "@o27/core";
+import { heroCellsNeeded } from "@o27/core";
+import type { Heroes } from "@o27/core";
 import { HEROES, HERO_IDS, HERO_RARITIES, SEASON_DAYS } from "@o27/data";
 import type { HeroId, HeroRarity } from "@o27/data";
+import { playChestSeason } from "./hero-chances";
 import type { ChestRhythm } from "./hero-chances";
 
 type ByRarity = Readonly<Record<HeroRarity, number>>;
@@ -33,35 +34,13 @@ function byRarity(count: (rarity: HeroRarity) => number): ByRarity {
   >;
 }
 
-function openWaiting(state: PlayerState): { state: PlayerState; events: readonly GameEvent[] } {
-  const events: GameEvent[] = [];
-  let current = state;
-  while (current.heroes.chests > 0) {
-    const step = applyOrder(
-      current,
-      { type: "openHeroChest", count: HEROES.openAtOnce },
-      current.now,
-    );
-    if (!step.ok) throw new Error(step.error);
-    current = step.state;
-    events.push(...step.events);
-  }
-  return { state: current, events };
-}
-
 function playerHaul(seed: number, rhythm: ChestRhythm, days: number): PlayerHaul {
-  let state = createPlayer(seed, 0, 0, { worldSeed: 27, slot: 1 });
   const whole: HeroRarity[] = [];
   let ordinary = 0;
   let firstUncommon = Infinity;
   let firstWholeAboveCommon = Infinity;
-  for (let day = 1; day <= days; day++) {
-    const before = day === 1 ? HEROES.arrivalChests : rhythm.chestsBy(day - 1);
-    const earned = rhythm.chestsBy(day) - before;
-    const bonus = Math.min(rhythm.bonusPerDay, earned);
-    const opened = openWaiting(earnHeroChests(state, earned, 0, bonus).state);
-    state = opened.state;
-    for (const event of opened.events) {
+  const { heroes } = playChestSeason(seed, rhythm, days, (events) => {
+    for (const event of events) {
       if (event.type === "heroChestOpened") {
         if (!event.arrival) ordinary += 1;
         const rarity = rarityOf(event.hero);
@@ -72,8 +51,8 @@ function playerHaul(seed: number, rhythm: ChestRhythm, days: number): PlayerHaul
       if (event.type === "heroGained" && rarityOf(event.hero) === "uncommon")
         firstUncommon = Math.min(firstUncommon, ordinary);
     }
-  }
-  return { heroes: state.heroes, whole, firstUncommon, firstWholeAboveCommon };
+  });
+  return { heroes, whole, firstUncommon, firstWholeAboveCommon };
 }
 
 function starsAffordable(heroes: Heroes): number {

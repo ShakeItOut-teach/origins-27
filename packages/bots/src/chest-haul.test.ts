@@ -1,16 +1,12 @@
 import { HEROES, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
 import { chestHaul } from "./chest-haul";
-import { ALL_TASKS_PER_DAY } from "./hero-chances";
-import type { ChestRhythm } from "./hero-chances";
+import { ALL_TASKS_PER_DAY, farmerSchedule } from "./hero-chances";
 
 vi.setConfig({ testTimeout: 120_000 });
 
 const PLAYERS = 300;
-const EVERY_TASK: ChestRhythm = {
-  chestsBy: (day) => HEROES.arrivalChests + day * ALL_TASKS_PER_DAY,
-  bonusPerDay: 1,
-};
+const EVERY_TASK = farmerSchedule(() => 1);
 const total = (counts: Readonly<Record<string, number>>): number =>
   Object.values(counts).reduce((sum, count) => sum + count, 0);
 

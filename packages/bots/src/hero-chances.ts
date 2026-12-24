@@ -19,23 +19,25 @@ import type { GameEvent, PlayerState } from "@o27/core";
 import { BALANCE, HEROES, HERO_RARITIES, SEASON_DAYS } from "@o27/data";
 import type { HeroId, HeroRarity } from "@o27/data";
 
-/** Ouvre des coffres par l'ordre du joueur ; `null` si l'ordre est refusé. */
-function openChests(
+function openWaiting(
   state: PlayerState,
-): { state: PlayerState; events: readonly GameEvent[] } | null {
-  const result = applyOrder(state, { type: "openHeroChest", count: HEROES.openAtOnce }, state.now);
-  return result.ok ? { state: result.state, events: result.events } : null;
+  record: (events: readonly GameEvent[]) => void = () => undefined,
+): PlayerState {
+  let current = state;
+  while (current.heroes.chests > 0) {
+    const order = { type: "openHeroChest", count: HEROES.openAtOnce } as const;
+    const step = applyOrder(current, order, current.now);
+    if (!step.ok) throw new Error(step.error);
+    current = step.state;
+    record(step.events);
+  }
+  return current;
 }
 
 /** Les raretés qu'un joueur possède après avoir ouvert ce nombre de coffres. */
 function raritiesAfter(seed: number, chests: number): Set<HeroRarity> {
   const born = createPlayer(seed, 0, 0, { worldSeed: 27, slot: 1 });
-  let state: PlayerState = { ...born, heroes: { ...born.heroes, chests } };
-  while (state.heroes.chests > 0) {
-    const step = openChests(state);
-    if (step === null) break;
-    state = step.state;
-  }
+  const state = openWaiting({ ...born, heroes: { ...born.heroes, chests } });
   const owned = Object.keys(state.heroes.owned) as HeroId[];
   return new Set(owned.map((hero) => HEROES.heroes[hero].rarity));
 }
@@ -154,14 +156,25 @@ function tally(top: PlayerTop, events: readonly GameEvent[], day: number): void 
   }
 }
 
-/** Une saison d'un joueur, jour après jour : il gagne ses coffres puis les ouvre tous. */
-function playerTop(seed: number, rhythm: ChestRhythm, days: number): PlayerTop {
+export function playChestSeason(
+  seed: number,
+  rhythm: ChestRhythm,
+  days: number,
+  record: (events: readonly GameEvent[], day: number) => void,
+): PlayerState {
   const born = createPlayer(seed, 0, 0, { worldSeed: 27, slot: 1 });
-  const extra = rhythm.chestsBy(0) - born.heroes.chests;
-  let state: PlayerState = {
-    ...born,
-    heroes: { ...born.heroes, chests: born.heroes.chests + extra },
-  };
+  let state: PlayerState = { ...born, heroes: { ...born.heroes, chests: rhythm.chestsBy(0) } };
+  for (let day = 1; day <= days; day++) {
+    const earned = rhythm.chestsBy(day) - rhythm.chestsBy(day - 1);
+    const bonus = Math.min(rhythm.bonusPerDay, earned);
+    state = openWaiting(earnHeroChests(state, earned, 0, bonus).state, (events) => {
+      record(events, day);
+    });
+  }
+  return state;
+}
+
+function playerTop(seed: number, rhythm: ChestRhythm, days: number): PlayerTop {
   const top: PlayerTop = {
     count: pair(0),
     guaranteed: pair(0),
@@ -170,16 +183,9 @@ function playerTop(seed: number, rhythm: ChestRhythm, days: number): PlayerTop {
     cells: pair(0),
     essences: new Map(),
   };
-  for (let day = 1; day <= days; day++) {
-    const earned = rhythm.chestsBy(day) - rhythm.chestsBy(day - 1);
-    state = earnHeroChests(state, earned, 0, Math.min(rhythm.bonusPerDay, earned)).state;
-    while (state.heroes.chests > 0) {
-      const step = openChests(state);
-      if (step === null) break;
-      state = step.state;
-      tally(top, step.events, day);
-    }
-  }
+  playChestSeason(seed, rhythm, days, (events, day) => {
+    tally(top, events, day);
+  });
   return top;
 }
 
