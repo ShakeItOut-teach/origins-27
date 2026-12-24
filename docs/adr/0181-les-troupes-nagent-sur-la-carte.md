@@ -88,8 +88,8 @@ refuse. La route était une ligne droite : le groupe passait sous les lieux et s
 ## Ce qui reste imparfait
 
 Quand des lieux se touchent presque, aucun passage n'existe : le groupe passe alors **sous** l'un d'eux.
-Mesuré sur 22 places de départ et toutes leurs cibles (`game/tripRoad.test.ts`, qui garde ces
-seuils), la part des routes qui ne touchent rien est d'au moins 90 % dans la goutte à 375 px, 95 % à
+Mesuré sur 22 places de départ pour la goutte et 11 pour l'océan, avec toutes leurs cibles
+(`game/tripRoad.test.ts`, qui garde ces seuils), la part des routes qui ne touchent rien est d'au moins 90 % dans la goutte à 375 px, 95 % à
 412 px, 98 % sur ordinateur ; dans l'océan, bien plus plein, 75 % à 375 px et 88 % sur ordinateur.
 Au combat, moins d'une cellule sur deux cents touche une étiquette ou un lieu dans la goutte, moins
 d'une sur vingt dans l'océan à 375 px (`game/tripSeats.test.ts`).
