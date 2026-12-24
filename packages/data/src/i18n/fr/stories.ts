@@ -83,6 +83,7 @@ export const frStories = {
   "legend.chest": "Coffres de héros",
   "legend.amber": "Ambre\u00A0: avec ses essences, donne une étoile à un héros",
   "legend.star": "Étoiles du héros",
+  "legend.heroCellsGained": "Essences gagnées pour un héros",
   "legend.heroCells": "Essences d’un héros\u00A0: réunies, sur ce qu’il en faut",
   "legend.levelUp": "Monter d’un niveau",
   "legend.experience": "Niveau, et l’expérience qui le fait monter",

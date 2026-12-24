@@ -1,9 +1,9 @@
 import { CHEST_RANKS } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { boostsFact } from "./chestGains";
-import { line, signed } from "./facts";
-import type { Fact, LegendEntry } from "./facts";
-import { heroLegend, summaryFacts } from "./heroFacts";
+import { factIcons, legendOf, line, signed } from "./facts";
+import type { Fact, LegendEntry, LegendWords } from "./facts";
+import { HERO_WORDS, heroLegend, summaryFacts } from "./heroFacts";
 import { cellsFact, gainedAmberFact } from "./heroPurse";
 import type { Reveal, RevealSummary } from "./heroReveal";
 import { heroName } from "./heroView";
@@ -74,13 +74,20 @@ export function revealFacts(lang: Lang, reveal: Reveal): Fact[] {
   ];
 }
 
+function gainLegend(lang: Lang, facts: readonly Fact[]): LegendEntry[] {
+  const words: LegendWords = { ...HERO_WORDS, heroCells: "legend.heroCellsGained" };
+  return legendOf(lang, factIcons(facts), undefined, words);
+}
+
 export function revealLegend(lang: Lang, head: Fact, reveal: Reveal): LegendEntry[] {
-  return heroLegend(lang, [head, ...revealFacts(lang, reveal)]);
+  const facts = [head, ...revealFacts(lang, reveal)];
+  const counted = reveal.kind === "cells" && reveal.gauged;
+  return counted ? heroLegend(lang, facts) : gainLegend(lang, facts);
 }
 
 export function summaryLegend(lang: Lang, summary: RevealSummary): LegendEntry[] {
   const { heroes } = summary;
   const locked = heroes.some(({ state }) => state === "toFind") ? [toFindFact(lang)] : [];
   const gained = heroes.filter(({ cells }) => cells > 0).map((one) => gainedCells(lang, one));
-  return heroLegend(lang, [...locked, ...gained, ...summaryFacts(lang, summary)]);
+  return gainLegend(lang, [...locked, ...gained, ...summaryFacts(lang, summary)]);
 }

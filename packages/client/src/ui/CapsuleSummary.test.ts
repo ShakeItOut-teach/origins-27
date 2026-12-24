@@ -200,4 +200,16 @@ describe("le « ? » du bilan (G-60)", () => {
     expect(named.includes("lock")).toBe(lock);
     expect(html.includes("Héros à découvrir")).toBe(lock);
   });
+
+  it.each([
+    ["fr", "Essences gagnées pour un héros", "réunies"],
+    ["en", "Essences gained for a hero", "gathered"],
+  ] as const)("le ? du bilan dit des essences gagnées, pas réunies : %s", (lang, yes, no) => {
+    const html = renderToStaticMarkup(
+      createElement(CapsuleOpening, { reveals: [other, other], lang, onClose: () => undefined }),
+    );
+    const legend = html.split('data-testid="legend"')[1]?.split("</ul>")[0] ?? "";
+    expect(legend).toContain(yes);
+    expect(legend).not.toContain(no);
+  });
 });
