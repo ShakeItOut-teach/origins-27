@@ -1,12 +1,17 @@
-import { devourPreview, devourRefusal } from "@o27/core/hero-page";
+import {
+  canEverDevour,
+  devourPreview,
+  devourRefusal,
+  smallestMealLevel,
+} from "@o27/core/hero-page";
 import type { PlayerState } from "@o27/core";
 import type { DevourRefusal, HeroState } from "@o27/core/hero-page";
-import { HEROES, HERO_IDS, HERO_RARITIES } from "@o27/data";
+import { HERO_IDS } from "@o27/data";
 import type { HeroId, TextKey } from "@o27/data";
 import { line } from "./facts";
 import type { Fact } from "./facts";
 import { awayFact } from "./heroAway";
-import { heroName, rarityOf } from "./heroView";
+import { heroName } from "./heroView";
 import { changeFact } from "./statFacts";
 import { fillText, formatCount, translate } from "./text";
 import type { Lang } from "./text";
@@ -29,8 +34,7 @@ function reasonOf(
 ): Fact | null {
   if (refusal === "maxLevel") return said(translate(lang, "hero.levelMax"));
   if (refusal === "tooSmallMeal") {
-    const n = HEROES.devourLevelDivisor;
-    return said(fillText(translate(lang, "hero.devourSmall"), { n }));
+    return said(fillText(translate(lang, "hero.devourSmall"), { n: smallestMealLevel() }));
   }
   if (refusal !== "heroAway") return null;
   return heroes.map((hero) => awayFact(lang, state, hero)).find((fact) => fact !== null) ?? null;
@@ -54,8 +58,7 @@ export type Table = "none" | "open" | { readonly closed: Fact };
 
 export function tableOf(lang: Lang, state: PlayerState, eater: HeroId): Table {
   const owned = state.heroes.owned[eater];
-  const weakest = rarityOf(eater) === HERO_RARITIES[0];
-  if (owned === undefined || weakest || owned.level >= HEROES.maxLevel) return "none";
+  if (owned === undefined || !canEverDevour(eater, owned)) return "none";
   const away = awayFact(lang, state, eater);
   if (away !== null) return { closed: away };
   return mealsFor(lang, state, eater).length > 0

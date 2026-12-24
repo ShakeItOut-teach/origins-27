@@ -10,6 +10,7 @@ import { heroPower } from "./heroes";
 import type { Heroes, OwnedHero } from "./types";
 
 export type { DevourRefusal } from "./hero-devour";
+export { withStar } from "./hero-stars";
 
 export interface HeroProgress {
   readonly level: number;
@@ -35,6 +36,15 @@ export function devourRefusal(
 ): DevourRefusal | null {
   const plan = devourPlan(state, eater, eaten);
   return "error" in plan ? plan.error : null;
+}
+
+export function canEverDevour(hero: HeroId, owned: OwnedHero): boolean {
+  const weakest = HEROES.heroes[hero].rarity === HERO_RARITIES[0];
+  return !weakest && owned.level < HEROES.maxLevel;
+}
+
+export function smallestMealLevel(): number {
+  return HEROES.devourLevelDivisor;
 }
 
 export interface HeroState extends OwnedHero {

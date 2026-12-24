@@ -1,4 +1,5 @@
 import { starUpCost } from "@o27/core";
+import { heroProgress } from "@o27/core/hero-page";
 import type { OwnedHero, PlayerState } from "@o27/core";
 import { HEROES, HERO_SLOTS } from "@o27/data";
 import type { HeroId } from "@o27/data";
@@ -25,7 +26,7 @@ function growthLegend(lang: Lang, state: PlayerState, hero: HeroId, owned: Owned
   const cost = starUpCost(hero, owned);
   const table = tableOf(lang, state, hero);
   return [
-    ...(owned.level < HEROES.maxLevel ? [sourcesFact(lang, state.tier)] : []),
+    ...(heroProgress(owned).needed === null ? [] : [sourcesFact(lang, state.tier)]),
     ...(cost === null
       ? []
       : [

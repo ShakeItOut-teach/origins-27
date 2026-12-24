@@ -1,5 +1,5 @@
 import { heroPower, heroSlotBonus } from "@o27/core";
-import { heroProgress } from "@o27/core/hero-page";
+import { heroProgress, withStar } from "@o27/core/hero-page";
 import type { Heroes, OwnedHero, StarCost } from "@o27/core";
 import { BALANCE, HEROES, HERO_SLOTS } from "@o27/data";
 import type { HeroId, StatId, TextKey } from "@o27/data";
@@ -91,7 +91,7 @@ function slotGains(lang: Lang, hero: HeroId, from: OwnedHero, to: OwnedHero): Fa
 }
 
 export function starGains(lang: Lang, hero: HeroId, owned: OwnedHero): Fact[] {
-  const next = { ...owned, stars: owned.stars + 1 };
+  const next = withStar(owned);
   return [
     forceFact(lang, heroPower(hero, owned), heroPower(hero, next)),
     ...slotGains(lang, hero, owned, next),

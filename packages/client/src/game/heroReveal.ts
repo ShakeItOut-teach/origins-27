@@ -3,9 +3,9 @@
  * ouvre les coffres d'un coup, l'écran les montre un à un (« on ouvre un coffre par un coffre »).
  * Rien n'est tiré ici : le contenu est fixé par le moteur avant la première capsule.
  */
-import { heroCellsNeeded } from "@o27/core";
+import { heroCellsNeeded, starUpCost } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
-import { HEROES, HERO_IDS } from "@o27/data";
+import { HERO_IDS } from "@o27/data";
 import type { ChestRank, HeroId } from "@o27/data";
 import { isUnlocked } from "./revealKind";
 import type { RevealKind } from "./revealKind";
@@ -54,6 +54,7 @@ export function revealsOf(
     // Les cellules qui restent réunies : le moteur les compte dans l'événement du coffre (F-01).
     const gathered = opened.gathered;
     const known = owned.has(hero);
+    const had = before.heroes.owned[hero];
     if (gained) owned.add(hero);
     reveals.push({
       hero,
@@ -62,7 +63,7 @@ export function revealsOf(
       gathered,
       need,
       known,
-      full: (before.heroes.owned[hero]?.stars ?? 0) >= HEROES.maxStars,
+      full: had !== undefined && starUpCost(hero, had) === null,
       amber: amberKnown ? opened.amber : 0,
       guaranteed: opened.guaranteed,
       arrival: opened.arrival,

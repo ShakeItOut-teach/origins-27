@@ -2,7 +2,7 @@ import { HEROES, HERO_IDS } from "@o27/data";
 import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { applyOrder, createPlayer, heroPower, newHeroes, starUpCost } from "./index";
-import { starUpRefusal } from "./hero-page";
+import { starUpRefusal, withStar } from "./hero-page";
 import type { Heroes, OwnedHero, PlayerState } from "./index";
 
 const T0 = 1_800_000_000_000;
@@ -50,6 +50,13 @@ describe("une étoile se paie en essences et en ambre (ADR 0173)", () => {
       cells: COMMON.cells,
       amber,
     });
+  });
+
+  it("l'aperçu d'une étoile est l'état que rend l'ordre", () => {
+    const own = { level: 7, stars: 1, experience: 50 };
+    const result = applyOrder(player(having(own, 10 ** 4, 10 ** 6)), ORDER, T0 + 1);
+    if (!result.ok) throw new Error(result.error);
+    expect(result.state.heroes.owned["heros-limule"]).toEqual(withStar(own));
   });
 
   it("chaque refus dit sa raison, la même à l'écran et par l'ordre", () => {

@@ -1,4 +1,4 @@
-import { heroArmyPercent, heroSlotBonus, heroSlotBonusIn } from "@o27/core";
+import { heroArmyPercent, heroSlotBonus, heroSlotBonusIn, starUpCost } from "@o27/core";
 import { chestChances, chestsToGuaranteed, chestsToLegendary } from "@o27/core/hero-page";
 import type { Heroes, OwnedHero, PlayerState } from "@o27/core";
 import {
@@ -295,7 +295,7 @@ export function cardFacts(lang: Lang, state: PlayerState, hero: HeroId): Fact[] 
   return [
     ...(slot === null ? [] : [slotFact(lang, slot)]),
     ...(owned === undefined ? [] : [levelFact(lang, owned.level)]),
-    ...(owned === undefined || (cells.n > 0 && owned.stars < HEROES.maxStars)
+    ...(owned === undefined || (cells.n > 0 && starUpCost(hero, owned) !== null)
       ? [cellsFact(lang, cells.n, cells.of)]
       : []),
   ];

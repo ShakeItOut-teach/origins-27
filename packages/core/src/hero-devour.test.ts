@@ -1,8 +1,8 @@
-import { HEROES } from "@o27/data";
+import { HEROES, HERO_IDS } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { applyOrder, createPlayer, heroPower, newHeroes, partyOf } from "./index";
-import { devourPreview, devourRefusal } from "./hero-page";
+import { canEverDevour, devourPreview, devourRefusal, smallestMealLevel } from "./hero-page";
 import type { Heroes, OwnedHero, PlayerState } from "./index";
 
 const T0 = 1_800_000_000_000;
@@ -103,6 +103,21 @@ describe("dévorer un héros d'une rareté plus faible (ADR 0173)", () => {
     expect(devourRefusal(resting, BIG, SMALL)).toBeNull();
     const fed = { ...hunting, sorties: [{ ...LED_HUNT, leader: BIG }] };
     expect(devourRefusal(fed, BIG, SMALL)).toBe("heroAway");
+  });
+
+  it("le plus petit repas nourrit, un niveau de moins est refusé ; un héros sans plus faible que lui ne mange jamais", () => {
+    const meal = (level: number) => devourRefusal(player(NEW, { ...NEW, level }), BIG, SMALL);
+    expect(meal(smallestMealLevel())).toBeNull();
+    expect(meal(smallestMealLevel() - 1)).toBe("tooSmallMeal");
+    const prey = { level: HEROES.maxLevel, stars: 0, experience: 0 };
+    for (const hero of HERO_IDS)
+      for (const level of [1, HEROES.maxLevel - 1, HEROES.maxLevel]) {
+        const eater = { ...NEW, level };
+        const owned = { ...Object.fromEntries(HERO_IDS.map((id) => [id, prey])), [hero]: eater };
+        const state = player(NEW, NEW, { owned });
+        const eats = HERO_IDS.some((id) => devourRefusal(state, hero, id) === null);
+        expect(canEverDevour(hero, eater), hero).toBe(eats);
+      }
   });
 
   it("l'aperçu dit exactement ce que l'ordre fera, la force comprise", () => {

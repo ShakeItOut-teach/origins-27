@@ -14,6 +14,10 @@ export function starUpCost(hero: HeroId, owned: OwnedHero): StarCost | null {
   return { cells: heroCellsNeeded(hero), amber: amberPerStar * (owned.stars + 1) };
 }
 
+export function withStar(owned: OwnedHero): OwnedHero {
+  return { ...owned, stars: owned.stars + 1 };
+}
+
 export type StarRefusal = "noHero" | "maxStars" | "noCells" | "insufficient";
 
 export function starPlan(
@@ -36,7 +40,7 @@ export function starUpHero(
   const plan = starPlan(heroes, hero);
   if ("error" in plan) return plan;
   const { owned, cost } = plan;
-  const stars = owned.stars + 1;
+  const starred = withStar(owned);
   return {
     state: {
       ...state,
@@ -44,9 +48,9 @@ export function starUpHero(
         ...heroes,
         amber: heroes.amber - cost.amber,
         cells: { ...heroes.cells, [hero]: heroes.cells[hero] - cost.cells },
-        owned: { ...heroes.owned, [hero]: { ...owned, stars } },
+        owned: { ...heroes.owned, [hero]: starred },
       },
     },
-    events: [{ type: "heroStarred", at: state.now, hero, stars, ...cost }],
+    events: [{ type: "heroStarred", at: state.now, hero, stars: starred.stars, ...cost }],
   };
 }
