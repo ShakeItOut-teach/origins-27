@@ -1,7 +1,6 @@
-const fs = require("node:fs");
-const path = require("node:path");
 const { open, sleep } = require("../video/navigateur.cjs");
-const { byId, closeSheet, openMap, textOf, touch } = require("./gestes.cjs");
+const { FROZEN, SIZES, byId, closeSheet, drag, key, keyboard } = require("./gestes.cjs");
+const { openMap, shoot, textOf, touch } = require("./gestes.cjs");
 const { openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
@@ -12,13 +11,6 @@ const PORT = 9474 + (ONLY ?? 0);
 const TIER = 12;
 const MEMORY = "o27.troupe-retenue.v1";
 
-const SIZES = [
-  { width: 320, height: 568, keyboard: 253 },
-  { width: 375, height: 667, keyboard: 260 },
-  { width: 412, height: 900, keyboard: 330 },
-  { width: 1280, height: 800, keyboard: 0 },
-];
-
 const SMALL = { toxic: 9, scout: 6, guardian: 5, hunter: 36, swift: 12 };
 const TINY = { toxic: 2, guardian: 1, hunter: 8, swift: 2 };
 const HUGE = {
@@ -27,11 +19,6 @@ const HUGE = {
 };
 
 const ENDLESS = { ...HUGE, eurypterid: 2345, hunter: 45678, swift: 12000 };
-
-const FROZEN = `
-  localStorage.setItem("o27.essai.horloge", JSON.stringify({
-    real: Date.now() + 600_000, game: Date.now(), speed: 60,
-  }));`;
 
 const LATER =
   "state.seasonStart = state.now - 16 * 86_400_000; state.spies = 2; state.spiesAt = state.now;";
@@ -62,24 +49,7 @@ const value = (troop, id) =>
   `document.querySelector('[data-testid="send-scroll"] [data-troop-glyph="${troop}"]')
     .closest('[role="group"]').querySelector('[data-testid="${id}"]')`;
 
-async function drag(page, troop, share) {
-  await page.evaluate(`${value(troop, "slider-range")}.scrollIntoView({ block: "center" })`);
-  const [x, y, width, from] = await page.evaluate(`(() => {
-    const range = ${value(troop, "slider-range")};
-    const box = range.getBoundingClientRect();
-    return [box.x, box.y + box.height / 2, box.width, Number(range.value) / Number(range.max)];
-  })()`);
-  const at = (part) => ({ x: x + 12 + (width - 24) * part, y, button: "left", clickCount: 1 });
-  await page.call("Input.dispatchMouseEvent", { type: "mousePressed", ...at(from) });
-  for (let step = 1; step <= 8; step++)
-    await page.call("Input.dispatchMouseEvent", {
-      type: "mouseMoved",
-      ...at(from + ((share - from) * step) / 8),
-      buttons: 1,
-    });
-  await page.call("Input.dispatchMouseEvent", { type: "mouseReleased", ...at(share) });
-  await sleep(200);
-}
+const slider = (troop) => ({ range: value(troop, "slider-range"), thumb: 24 });
 
 async function type(page, troop, text) {
   const [x, y] = await page.evaluate(`(() => {
@@ -93,23 +63,6 @@ async function type(page, troop, text) {
     await page.press({ key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
   } else await page.call("Input.insertText", { text });
   await sleep(150);
-}
-
-async function keyboard(page, height) {
-  await page.evaluate(`(() => {
-    const view = window.visualViewport;
-    Object.defineProperty(view, "height", {
-      configurable: true, get: () => innerHeight - ${String(height)},
-    });
-    view.dispatchEvent(new Event("resize"));
-    document.querySelector("#essai-clavier")?.remove();
-    if (${String(height)} === 0) return;
-    const keys = document.createElement("div");
-    keys.id = "essai-clavier";
-    keys.style.cssText = "position:fixed;inset:auto 0 0;height:${String(height)}px;background:#2b2d31";
-    document.querySelector("[role=dialog]").append(keys);
-  })()`);
-  await sleep(300);
 }
 
 const ALLIED = `
@@ -189,7 +142,12 @@ const SCENES = [
     troops: SMALL,
     act: (page) => touch(page, byId("forecast-just")),
   },
-  { name: "main", kind: "predator", troops: SMALL, act: (page) => drag(page, "hunter", 0.66) },
+  {
+    name: "main",
+    kind: "predator",
+    troops: SMALL,
+    act: (page) => drag(page, slider("hunter"), 0.66),
+  },
   {
     name: "ajout",
     kind: "predator",
@@ -257,7 +215,7 @@ const SCENES = [
     kind: "rival",
     troops: HUGE,
     change: LATER,
-    act: (page) => drag(page, "hunter", 0.3),
+    act: (page) => drag(page, slider("hunter"), 0.3),
   },
   {
     name: "rival-sans-sonde",
@@ -394,14 +352,6 @@ async function start(browser, size, scene) {
   return page;
 }
 
-async function shoot(page, size, name) {
-  if (OUT === null) return;
-  await page.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: 2, y: 2 });
-  await sleep(200);
-  const file = `${name}-${String(size.width)}x${String(size.height)}.jpg`;
-  fs.writeFileSync(path.join(OUT, file), await page.shot(90));
-}
-
 async function show(page, size, scene) {
   await scene.before?.(page);
   const opened = await (scene.open?.(page) ?? touch(page, target(scene.kind)));
@@ -412,7 +362,7 @@ async function show(page, size, scene) {
   if (scene.keyboard === true) await keyboard(page, size.keyboard);
   await sleep(500);
   const found = scene.plain === true ? [] : await page.evaluate(measure);
-  await shoot(page, size, scene.name);
+  await shoot(page, OUT, size, scene.name);
   found.push(...((await scene.after?.(page)) ?? []));
   return found;
 }
@@ -420,8 +370,6 @@ async function show(page, size, scene) {
 const count = (troop) => `${value(troop, "slider-field")}.value`;
 const go = `document.querySelector(".send-go").textContent`;
 const pressed = `document.querySelector('[aria-pressed="true"]')?.dataset.testid ?? null`;
-const key = (name, code) => ({ key: name, code: name, windowsVirtualKeyCode: code });
-
 async function using(browser, size) {
   const page = await start(browser, size, { troops: SMALL });
   const found = await tierProblems(page, TIER);
@@ -435,7 +383,7 @@ async function using(browser, size) {
   await touch(page, byId("party-third"));
   await expect("1/3 donne 12 sur 36", count("hunter"), "12");
   await expect("1/3 part à 23", go, "Chasser23");
-  await drag(page, "hunter", 0.5);
+  await drag(page, slider("hunter"), 0.5);
   await expect("glisser à moitié", count("hunter"), "18");
   await expect("réglé à la main, rien n'est marqué", pressed, null);
   await page.press(key("ArrowRight", 39));

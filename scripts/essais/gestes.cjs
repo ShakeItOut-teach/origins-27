@@ -5,6 +5,18 @@ const { openTrial } = require("./partie.cjs");
 
 const TIER = 12;
 
+const SIZES = [
+  { width: 320, height: 568, keyboard: 253 },
+  { width: 375, height: 667, keyboard: 260 },
+  { width: 412, height: 900, keyboard: 330 },
+  { width: 1280, height: 800, keyboard: 0 },
+];
+
+const FROZEN = `
+  localStorage.setItem("o27.essai.horloge", JSON.stringify({
+    real: Date.now() + 600_000, game: Date.now(), speed: 60,
+  }));`;
+
 const SLOW = `const real = Date.now.bind(Date);
   const start = real();
   Date.now = () => start + Math.floor((real() - start) / 60);`;
@@ -58,6 +70,55 @@ async function reveal(page, id) {
   await sleep(300);
 }
 
+const key = (name, code) => ({ key: name, code: name, windowsVirtualKeyCode: code });
+
+async function keyboard(page, height) {
+  await page.evaluate(`(() => {
+    const view = window.visualViewport;
+    Object.defineProperty(view, "height", {
+      configurable: true, get: () => innerHeight - ${String(height)},
+    });
+    view.dispatchEvent(new Event("resize"));
+    document.querySelector("#essai-clavier")?.remove();
+    if (${String(height)} === 0) return;
+    const keys = document.createElement("div");
+    keys.id = "essai-clavier";
+    keys.style.cssText = "position:fixed;inset:auto 0 0;height:${String(height)}px;background:#2b2d31";
+    document.querySelector("[role=dialog]").append(keys);
+  })()`);
+  await sleep(300);
+}
+
+async function drag(page, { range, thumb }, share) {
+  await page.evaluate(`${range}.scrollIntoView({ block: "center" })`);
+  const [x, y, width, from] = await page.evaluate(`(() => {
+    const range = ${range};
+    const box = range.getBoundingClientRect();
+    return [box.x, box.y + box.height / 2, box.width, Number(range.value) / Number(range.max)];
+  })()`);
+  const at = (part) => ({
+    ...{ x: x + thumb / 2 + (width - thumb) * part, y },
+    ...{ button: "left", clickCount: 1 },
+  });
+  await page.call("Input.dispatchMouseEvent", { type: "mousePressed", ...at(from) });
+  for (let step = 1; step <= 8; step++)
+    await page.call("Input.dispatchMouseEvent", {
+      type: "mouseMoved",
+      ...at(from + ((share - from) * step) / 8),
+      buttons: 1,
+    });
+  await page.call("Input.dispatchMouseEvent", { type: "mouseReleased", ...at(share) });
+  await sleep(200);
+}
+
+async function shoot(page, out, size, name) {
+  if (out === null) return;
+  await page.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: 2, y: 2 });
+  await sleep(200);
+  const file = `${name}-${String(size.width)}x${String(size.height)}.jpg`;
+  fs.writeFileSync(path.join(out, file), await page.shot(90));
+}
+
 const closeSheet = (page) => touch(page, byId("glyph-close"));
 
 const layout = `(() => {
@@ -83,6 +144,8 @@ async function openMap(page) {
 }
 
 module.exports = {
+  FROZEN,
+  SIZES,
   SLOW,
   TIER,
   openArmy,
@@ -90,8 +153,12 @@ module.exports = {
   byId,
   closeSheet,
   count,
+  drag,
+  key,
+  keyboard,
   layout,
   reveal,
+  shoot,
   shooter,
   textOf,
   touch,
