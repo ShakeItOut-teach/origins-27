@@ -187,7 +187,9 @@ Manger sans cesse un petit héros remonté au niveau 3 reste aussi possible : un
 - **La force est un nombre**, pas un pour cent. Le bonus d'une place est arrondi au pour cent à l'écran : sur un petit
   héros, une étoile aurait affiché « +1 %, puis +1 % ». Le bonus de la place s'ajoute quand il change.
 - **L'ambre reste cachée jusqu'au palier 4** (F-03), qui ouvre ce qu'elle paie. Elle ne se perd pas : le tuto
-  de ce palier dit que celle des coffres déjà ouverts compte, et la jauge la montre.
+  de ce palier dit que celle des coffres déjà ouverts compte, et la jauge la montre. Les étoiles d'un héros,
+  la jauge d'essences vers une étoile et le plus haut niveau (« 1/30 ») restent cachés jusque-là, eux aussi ;
+  les essences d'un héros à trouver gardent leur compte, qui sert à le former.
 - **Une étoile se prend en un appui**, sans confirmer : son prix et son effet sont écrits au-dessus du bouton.
   Seul le repas, qui retire quelque chose, demande une confirmation.
 - « Dévorer » n'apparaît pas sur un héros commun, qui n'a personne à dévorer. Sinon il reste, éteint, avec sa

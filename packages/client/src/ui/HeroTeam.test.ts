@@ -1,5 +1,6 @@
 import { createPlayer } from "@o27/core";
 import type { Heroes, PlayerState } from "@o27/core";
+import { HEROES } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { createElement, isValidElement } from "react";
 import type { ReactNode } from "react";
@@ -67,6 +68,26 @@ const body = (state: PlayerState, hero: HeroId): string =>
       onChests: nothing,
     }),
   );
+
+describe("ce que l'équipe montre d'un héros en place", () => {
+  it("l'équipe ne montre les étoiles qu'au palier qui les ouvre (F-03)", () => {
+    const base = player([ATTACKER]);
+    const team = (tier: number): string =>
+      renderToStaticMarkup(
+        createElement(HeroTeam, {
+          state: { ...base, tier, heroes: { ...base.heroes, offense: ATTACKER } },
+          lang: "fr",
+          onOpenHero: nothing,
+          onCollection: nothing,
+          onChests: nothing,
+          help: null,
+        }),
+      );
+    expect(team(HEROES.growTier - 1)).toContain("Limule");
+    expect(team(HEROES.growTier - 1)).not.toContain('class="hero-stars"');
+    expect(team(HEROES.growTier)).toContain('class="hero-stars"');
+  });
+});
 
 describe("une place libre de l'équipe dit le chemin (G-38)", () => {
   it("vers la collection quand un héros trouvé y va", () => {

@@ -20,6 +20,7 @@ export interface Reveal {
   readonly need: number;
   readonly known: boolean;
   readonly full: boolean;
+  readonly gauged: boolean;
   readonly amber: number;
   readonly guaranteed: boolean;
   readonly arrival: boolean;
@@ -41,7 +42,7 @@ export function revealsOf(
   events: readonly GameEvent[],
   before: Pick<PlayerState, "heroes" | "tier">,
 ): Reveal[] {
-  const amberKnown = isVisible("heroGrowth", before.tier);
+  const grows = isVisible("heroGrowth", before.tier);
   const reveals: Reveal[] = [];
   const owned = new Set(HERO_IDS.filter((hero) => before.heroes.owned[hero] !== undefined));
   let opened: Opened | null = null;
@@ -55,6 +56,7 @@ export function revealsOf(
     const gathered = opened.gathered;
     const known = owned.has(hero);
     const had = before.heroes.owned[hero];
+    const full = grows && had !== undefined && starUpCost(hero, had) === null;
     if (gained) owned.add(hero);
     reveals.push({
       hero,
@@ -63,8 +65,9 @@ export function revealsOf(
       gathered,
       need,
       known,
-      full: had !== undefined && starUpCost(hero, had) === null,
-      amber: amberKnown ? opened.amber : 0,
+      full,
+      gauged: !known || (grows && !full),
+      amber: grows ? opened.amber : 0,
       guaranteed: opened.guaranteed,
       arrival: opened.arrival,
       rank: opened.rank,

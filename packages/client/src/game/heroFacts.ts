@@ -292,10 +292,11 @@ export function cardFacts(lang: Lang, state: PlayerState, hero: HeroId): Fact[] 
   const owned = state.heroes.owned[hero];
   const slot = slotOf(state.heroes, hero);
   const cells = cellsProgress(state.heroes, hero);
+  const grows = isVisible("heroGrowth", state.tier);
   return [
     ...(slot === null ? [] : [slotFact(lang, slot)]),
     ...(owned === undefined ? [] : [levelFact(lang, owned.level)]),
-    ...(owned === undefined || (cells.n > 0 && starUpCost(hero, owned) !== null)
+    ...(owned === undefined || (grows && cells.n > 0 && starUpCost(hero, owned) !== null)
       ? [cellsFact(lang, cells.n, cells.of)]
       : []),
   ];
@@ -314,20 +315,21 @@ export function collectionLegend(lang: Lang, state: PlayerState): LegendEntry[] 
 export function homeLegend(lang: Lang, state: PlayerState, taken: ChestLoot | null): LegendEntry[] {
   const facts: Fact[] = [];
   const extra: FactIcon[] = [];
+  const grows = isVisible("heroGrowth", state.tier);
   for (const slot of HERO_SLOTS) {
     facts.push(slotFact(lang, slot));
     const hero = state.heroes[slot];
     const owned = hero === null ? undefined : state.heroes.owned[hero];
     if (owned === undefined) continue;
     facts.push(levelFact(lang, owned.level));
-    extra.push(line("star"));
+    if (grows) extra.push(line("star"));
     const bonus = placeBonusFact(lang, state, slot);
     if (bonus !== null) facts.push(bonus);
     const away = hero === null ? null : awayFact(lang, state, hero);
     if (away !== null) facts.push(away);
   }
   facts.push(collectionFact(lang, 0, 0));
-  if (isVisible("heroGrowth", state.tier)) facts.push(amberFact(lang, state.heroes.amber));
+  if (grows) facts.push(amberFact(lang, state.heroes.amber));
   facts.push(chestsFact(lang, state.heroes.chests), ...guaranteedFacts(lang, state.heroes));
   const head = chancesHeadFacts(lang);
   extra.push(line("list"));

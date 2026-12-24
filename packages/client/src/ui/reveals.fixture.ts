@@ -24,6 +24,7 @@ export function revealFor(
   kind: RevealKind,
   extra: Partial<Reveal> = {},
 ): Reveal {
+  const full = extra.full ?? false;
   return {
     hero: HERO_OF[rarity],
     kind,
@@ -31,7 +32,8 @@ export function revealFor(
     gathered: 0,
     need: HEROES.rarities[rarity].cells,
     known: false,
-    full: false,
+    full,
+    gauged: !full,
     amber: 2,
     guaranteed: false,
     arrival: false,

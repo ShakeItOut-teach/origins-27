@@ -3,9 +3,11 @@ import type { PlayerState } from "@o27/core";
 import { CHEST_RANKS, HEROES, HERO_IDS } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { describe, expect, it } from "vitest";
+import { factIcons, line } from "./facts";
 import type { Fact } from "./facts";
 import {
   bonusChestFact,
+  cardFacts,
   cellsRange,
   chancesHeadFacts,
   cellsFact,
@@ -28,6 +30,7 @@ import { sheetLegend } from "./heroGrowthLegend";
 import { revealsOf, summaryOf } from "./heroReveal";
 import { capsuleFact, revealFacts } from "./revealFacts";
 import type { Reveal } from "./heroReveal";
+import { translate } from "./text";
 import type { Lang } from "./text";
 
 /** Un chiffre, signé ou non, un pour cent, une durée, ou un compte « 3 / 14 ». */
@@ -120,6 +123,8 @@ describe("la légende des héros : chaque icône vue, une fois, rien d'avance (F
     expect(ids).toContain("chest");
     expect(ids).not.toContain("amber");
     expect(ids).not.toContain("time");
+    expect(state.heroes.offense ?? state.heroes.defense).not.toBeNull();
+    expect(ids).not.toContain("star");
     const notes = homeNotes("fr", state);
     expect(notes.every((note) => note.length > 0 && !note.includes("{"))).toBe(true);
   });
@@ -165,6 +170,23 @@ describe("la légende des héros : chaque icône vue, une fois, rien d'avance (F
     );
     expect(early).not.toContain("amber");
     expect(early).not.toContain("devour");
+    expect(early).not.toContain("star");
+  });
+
+  it("des essences sans but encore : la carte d'un héros à vous n'en compte pas (F-03)", () => {
+    const hero: HeroId = "heros-limule";
+    const { state } = opened(0);
+    const cells = { ...state.heroes.cells, [hero]: 3 };
+    const card = (tier: number, found: boolean) => {
+      const owned = found ? { [hero]: { level: 1, stars: 0, experience: 0 } } : {};
+      const heroes = { ...state.heroes, cells, owned };
+      return factIcons(cardFacts("fr", { ...state, tier, heroes }, hero));
+    };
+    expect(card(HEROES.growTier - 1, true)).not.toContainEqual(line("heroCells"));
+    expect(card(HEROES.growTier, true)).toContainEqual(line("heroCells"));
+    expect(card(0, false)).toContainEqual(line("heroCells"));
+    expect(translate("fr", "legend.heroCells")).not.toContain("étoile");
+    expect(translate("en", "legend.heroCells")).not.toContain("star");
   });
 
   it("la légende nomme le cadenas tant qu'un héros manque, et plus ensuite", () => {

@@ -5,6 +5,7 @@ import type { HeroId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { levelFact } from "../game/heroFacts";
 import { sheetLegend } from "../game/heroGrowthLegend";
 import { translate } from "../game/text";
 import { HeroOverview } from "./HeroOverview";
@@ -49,6 +50,11 @@ describe("la fiche d'un héros qui grandit (ADR 0173)", () => {
   it("avant le palier qui l'ouvre, rien de sa croissance n'existe à l'écran (F-03)", () => {
     const state = growing({ owned: { [HERO]: grown(1), ...COMPANY } }, HEROES.growTier - 1);
     for (const id of GROWTH) expect(sheet(state)).not.toContain(`data-testid="${id}`);
+    const highest = levelFact("fr", 1, HEROES.maxLevel).label;
+    for (const part of ['class="hero-stars"', highest]) {
+      expect(sheet(state)).not.toContain(part);
+      expect(sheet({ ...state, tier: HEROES.growTier })).toContain(part);
+    }
     const open = { ...state, tier: HEROES.growTier };
     for (const id of GROWTH) expect(sheet(open)).toContain(`data-testid="${id}`);
   });

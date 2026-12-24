@@ -16,8 +16,9 @@ export function revealWord(lang: Lang, reveal: Reveal): string {
 
 export function revealSaid(lang: Lang, reveal: Reveal): string {
   const name = heroName(lang, reveal.hero);
-  if (reveal.full)
-    return `${fillText(translate(lang, "hero.gotCells"), { n: reveal.cells, name })}. ${translate(lang, "hero.starsMax")}`;
+  const got = fillText(translate(lang, "hero.gotCells"), { n: reveal.cells, name });
+  if (reveal.full) return `${got}. ${translate(lang, "hero.starsMax")}`;
+  if (!reveal.gauged) return got;
   if (!isUnlocked(reveal))
     return fillText(
       translate(lang, reveal.known ? "hero.saidEssencesKnown" : "hero.saidEssences"),

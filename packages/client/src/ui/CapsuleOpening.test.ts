@@ -31,6 +31,14 @@ describe("un héros débloqué ne se confond pas avec des essences (ADR 0166)", 
     expect(html).not.toContain("débloqué");
   });
 
+  it("les essences sans but encore n'ont ni jauge ni compte ; un héros inconnu garde les siens (F-03)", () => {
+    const early = { known: true, gauged: false, gathered: 19 };
+    const html = sceneOf(revealFor("rare", "cells", early));
+    expect(html).not.toContain("essence-gauge");
+    expect(html).not.toMatch(/19\s*\/\s*40|Toutes ses étoiles/);
+    expect(sceneOf(revealFor("rare", "cells"))).toContain("essence-gauge");
+  });
+
   it("derrière les essences, la forme est noire si le héros est inconnu, en couleur sinon", () => {
     expect(sceneOf(revealFor("rare", "cells"))).toContain("essence-drop is-unknown");
     expect(sceneOf(revealFor("rare", "cells", { known: true }))).toContain("essence-drop is-known");

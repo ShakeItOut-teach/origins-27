@@ -1,5 +1,4 @@
 import type { OrderResult, PlayerState } from "@o27/core";
-import { HEROES } from "@o27/data";
 import type { HeroId, Order } from "@o27/data";
 import { useEffect, useRef, useState } from "react";
 import { levelFact } from "../game/heroFacts";
@@ -61,10 +60,8 @@ export function HeroOverview(props: Props) {
       </div>
       <div className="hero-title">
         <strong>{heroName(lang, hero)}</strong>
-        {owned !== undefined && <HeroStars stars={owned.stars} lang={lang} fresh={won !== "no"} />}
-        {owned !== undefined && !grows && (
-          <FactView fact={levelFact(lang, owned.level, HEROES.maxLevel)} />
-        )}
+        {grows && <HeroStars stars={owned.stars} lang={lang} fresh={won !== "no"} />}
+        {owned !== undefined && !grows && <FactView fact={levelFact(lang, owned.level)} />}
       </div>
       {grows && <HeroExperience lang={lang} tier={state.tier} owned={owned} fed={props.fed} />}
       {grows && (

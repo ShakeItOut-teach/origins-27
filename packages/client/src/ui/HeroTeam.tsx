@@ -85,7 +85,7 @@ function Place({
       <strong className="hero-place-name">{heroName(lang, hero)}</strong>
       <span className="hero-place-line">
         <FactView fact={levelFact(lang, owned.level)} />
-        <HeroStars stars={owned.stars} lang={lang} />
+        {isVisible("heroGrowth", state.tier) && <HeroStars stars={owned.stars} lang={lang} />}
       </span>
       {bonus !== null && <FactView fact={bonus} className="hero-bonus" />}
       {house !== null && <FactView fact={house} className="hero-bonus" />}

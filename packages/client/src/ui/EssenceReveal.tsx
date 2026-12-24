@@ -50,9 +50,8 @@ export function EssenceReveal({ reveal, lang }: { readonly reveal: Reveal; reado
         <strong>{heroName(lang, reveal.hero)}</strong>
         <span className="essence-rarity">{rarityName(lang, rarity)}</span>
       </span>
-      {reveal.full ? (
-        <span data-testid="essence-full">{translate(lang, "hero.starsMax")}</span>
-      ) : (
+      {reveal.full && <span data-testid="essence-full">{translate(lang, "hero.starsMax")}</span>}
+      {reveal.gauged && (
         <>
           <span
             className="essence-gauge"

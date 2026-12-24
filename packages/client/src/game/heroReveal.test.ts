@@ -122,6 +122,27 @@ describe("hors de l'arrivée, les cartes suivent toujours le moteur", () => {
       }
   });
 
+  it("avant le palier 4, les essences d'un héros à vous n'ont pas de but (F-03)", () => {
+    for (const stars of [2, HEROES.maxStars]) {
+      const own = { level: 1, stars, experience: 0 };
+      const [known, unknown] = [HERO_IDS.slice(0, 7), HERO_IDS.slice(7)];
+      const player = afterArrival(5, Object.fromEntries(known.map((hero) => [hero, own])));
+      const early = { ...player, tier: HEROES.growTier - 1 };
+      const reveals = [1, 2, 3, 4, 5, 6].flatMap(
+        (seed) => open({ ...early, rngState: seed, seed }, 10).reveals,
+      );
+      const essences = reveals.filter((one) => one.kind === "cells");
+      const mine = essences.filter((one) => known.includes(one.hero));
+      const other = essences.filter((one) => unknown.includes(one.hero));
+      expect(Math.min(mine.length, other.length)).toBeGreaterThan(0);
+      for (const reveal of mine) {
+        expect(heroGainFact("fr", reveal)).toHaveLength(1);
+        expect(revealSaid("fr", reveal)).not.toMatch(/réunies sur|Toutes ses étoiles/);
+      }
+      for (const reveal of other) expect(heroGainFact("fr", reveal)).toHaveLength(2);
+    }
+  });
+
   it("l'ambre d'un coffre ne se montre pas tant que les héros ne grandissent pas (F-03)", () => {
     const player = { ...afterArrival(3), tier: 0 };
     const { state, reveals } = open(player, 5);
