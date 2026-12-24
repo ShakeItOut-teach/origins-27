@@ -13,7 +13,8 @@ construit avant d'être ouvert) et l'ADR 0108 (décision 3, le compagnon devient
 BP-07). Les cinq onglets de la refonte, dont « Héros », sont l'ADR 0134.
 
 Remplacé en partie par l'ADR 0173 (23/12/2026) : un héros monte en combattant, dévorer ne fait plus
-disparaître personne, les étoiles multiplient et se paient, l'ambre ne vient plus des victoires.
+disparaître personne, les étoiles multiplient et se paient, l'ambre ne vient plus des victoires, la mesure
+compte aussi les visites, les ordres refusés et les duels.
 
 Remplacé en partie par l'ADR 0170 (23/12/2026) : la partie 7 est faite, le compagnon et
 l'apprivoisement sont retirés.
