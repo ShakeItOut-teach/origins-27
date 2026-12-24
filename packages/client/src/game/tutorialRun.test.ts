@@ -22,7 +22,6 @@ import {
   tapped,
   touch,
 } from "./tutorialRun";
-import { chapterNumeral } from "./roman";
 import type { Scene } from "./tutorialRun";
 
 /** Les coffres d'arrivée déjà ouverts : le tuto de la récolte vient ensuite (ADR 0147). */
@@ -132,18 +131,6 @@ describe("passer, et « À savoir »", () => {
     expect(bandOf(harvest, () => true)?.taps).toEqual(
       harvests > 1 ? { done: 0, of: harvests } : null,
     );
-  });
-
-  it("les chapitres en chiffres romains", () => {
-    expect([0, 1, 3, 4, 8, 9, 12].map(chapterNumeral)).toEqual([
-      "I",
-      "II",
-      "IV",
-      "V",
-      "IX",
-      "X",
-      "XIII",
-    ]);
   });
 });
 

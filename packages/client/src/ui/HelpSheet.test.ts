@@ -174,8 +174,10 @@ describe("le « ? » de l'en-tête", () => {
       onClose: noop,
     }) as Node;
     const kids = [sheet.props.children].flat<unknown[]>();
-    const lazy = kids.find((kid): kid is Node => isValidElement(kid) && kid.type === ScreenLegend);
-    return (lazy?.props.entries?.() ?? []).map((entry) => entry.id);
+    const headerLegend = kids.find(
+      (kid): kid is Node => isValidElement(kid) && kid.type === ScreenLegend,
+    );
+    return (headerLegend?.props.entries?.() ?? []).map((entry) => entry.id);
   };
   const tierOf = elementTier;
   /** La largeur de l'écran, lue par la légende à son ouverture. */
