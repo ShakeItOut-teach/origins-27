@@ -38,6 +38,11 @@ const fr = (key: Parameters<typeof translate>[1]): string => translate("fr", key
 
 const NO_TROOPS = tutorialText(fr("state.noTroops"), fr);
 
+const noEnergy = (missing: number): string =>
+  fillText(fr("state.noEnergyFor"), {
+    t: formatDuration(missing * BALANCE.energy.regenSeconds * 1000, "fr"),
+  });
+
 const WORLD = { worldSeed: 27, slot: 4 };
 
 /** Un joueur du palier 6 qui a des cellules et de l'énergie, sans rien en route. */
@@ -138,7 +143,7 @@ describe("attaquer un rival", () => {
       "Sur ses gardes encore 1 h 59",
     );
     expect(raidBlocked({ ...state, troops: partyOf() }, raid, "fr")).toBe(NO_TROOPS);
-    expect(raidBlocked({ ...state, energy: 4 }, raid, "fr")).toBe(fr("state.noEnergy"));
+    expect(raidBlocked({ ...state, energy: 4 }, raid, "fr")).toBe(noEnergy(1));
   });
 });
 
@@ -194,7 +199,7 @@ describe("envoyer une expédition vers un lieu", () => {
     expect(placeBlocked(away, trip, "fr")).toBe(sameText(away, PLACE));
     expect(placeBlocked(away, { ...trip, place: PLACE_2 }, "fr")).toBeNull();
     expect(placeBlocked(state, { ...trip, restingFor: 90_000 }, "fr")).toMatch(/^Se regarnit · /);
-    expect(placeBlocked({ ...state, energy: 1 }, trip, "fr")).toBe(fr("state.noEnergy"));
+    expect(placeBlocked({ ...state, energy: 1 }, trip, "fr")).toBe(noEnergy(4));
   });
 });
 
@@ -273,7 +278,7 @@ describe("récolter un gisement de l'océan", () => {
     const full = allOut(state);
     expect(depositBlocked(full, trip, "fr")).toBe(fullText(full));
     expect(depositBlocked(state, { ...trip, left: 0 }, "fr")).toBe(fr("state.depleted"));
-    expect(depositBlocked({ ...state, energy: 1 }, trip, "fr")).toBe(fr("state.noEnergy"));
+    expect(depositBlocked({ ...state, energy: 1 }, trip, "fr")).toBe(noEnergy(4));
   });
 });
 
@@ -297,7 +302,7 @@ describe("chasser une proie", () => {
     const resting = { ...state, placeReadyAt: { "h:3,4": NOW + 90_000 } };
     expect(preyBlocked(resting, hunt, "fr")).toMatch(/^Se regarnit · /);
     expect(preyBlocked({ ...state, troops: partyOf() }, hunt, "fr")).toBe(NO_TROOPS);
-    expect(preyBlocked({ ...state, energy: 1 }, hunt, "fr")).toBe(fr("state.noEnergy"));
+    expect(preyBlocked({ ...state, energy: 1 }, hunt, "fr")).toBe(noEnergy(4));
   });
 });
 

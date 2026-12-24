@@ -4,12 +4,26 @@
  * première raison qui tient est la seule dite. Pendant un trajet, c'est toujours celle-là, comme
  * pour le moteur (`waitsForMove`).
  */
-import { humanTarget, isAlly, partyOf, restingMs, versusBlock, waitsForMove } from "@o27/core";
+import {
+  energyIn,
+  humanTarget,
+  isAlly,
+  partyOf,
+  restingMs,
+  versusBlock,
+  waitsForMove,
+} from "@o27/core";
 import type { PlayerState, Rival } from "@o27/core";
 import type { OrderType, TroopId } from "@o27/data";
 import { cellsBlocked, sortieBlocked } from "./sortieText";
-import { formatDuration, translate } from "./text";
+import { fillText, formatDuration, translate } from "./text";
 import type { Lang } from "./text";
+
+function energyBlocked(state: PlayerState, need: number, lang: Lang): string | null {
+  if (state.energy >= need) return null;
+  const t = formatDuration(energyIn(state, need), lang);
+  return fillText(translate(lang, "state.noEnergyFor"), { t });
+}
 
 /** Ce que la fiche d'un rival sait de lui, en plus de la partie du joueur. */
 export interface RaidSituation {
@@ -39,8 +53,7 @@ export function raidBlocked(state: PlayerState, raid: RaidSituation, lang: Lang)
   }
   const cells = cellsBlocked(state, lang);
   if (cells !== null) return cells;
-  if (state.energy < raid.energy) return translate(lang, "state.noEnergy");
-  return null;
+  return energyBlocked(state, raid.energy, lang);
 }
 
 /**
@@ -77,8 +90,7 @@ export function placeBlocked(
       formatDuration(trip.restingFor, lang),
     );
   }
-  if (state.energy < trip.energy) return translate(lang, "state.noEnergy");
-  return null;
+  return energyBlocked(state, trip.energy, lang);
 }
 
 /** Récolter un gisement de l'océan. */
@@ -92,8 +104,7 @@ export function depositBlocked(
   const out = sortieBlocked(state, trip.deposit, lang);
   if (out !== null) return out;
   if (trip.left <= 0) return translate(lang, "state.depleted");
-  if (state.energy < trip.energy) return translate(lang, "state.noEnergy");
-  return null;
+  return energyBlocked(state, trip.energy, lang);
 }
 
 /** Ce que la fiche d'une chasse sait de sa cible : la fiche la passe telle quelle. */
@@ -118,8 +129,7 @@ export function preyBlocked(state: PlayerState, hunt: HuntSituation, lang: Lang)
   }
   const cells = cellsBlocked(state, lang);
   if (cells !== null) return cells;
-  if (state.energy < hunt.offer.energy) return translate(lang, "state.noEnergy");
-  return null;
+  return energyBlocked(state, hunt.offer.energy, lang);
 }
 
 /**

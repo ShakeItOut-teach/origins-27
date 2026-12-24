@@ -28,6 +28,10 @@ export function nextEnergyIn(state: PlayerState): number {
   return state.energyAt + BALANCE.energy.regenSeconds * 1000 - state.now;
 }
 
+export function energyIn(state: PlayerState, need: number): number {
+  return nextEnergyIn(state) + (need - state.energy - 1) * BALANCE.energy.regenSeconds * 1000;
+}
+
 export interface BirthUpkeep {
   readonly perHour: number;
   readonly outruns: boolean;

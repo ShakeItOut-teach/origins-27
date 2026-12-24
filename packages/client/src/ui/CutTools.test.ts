@@ -223,7 +223,7 @@ describe("la case marquée", () => {
     const html = marks(() => undefined);
     expect(html).toContain("<button");
     expect(html).toContain("Se déplacer ici");
-    expect(html).toContain("12 E");
+    expect(html).toContain("12\u00A0E");
   });
 
   it("sinon, elle n'est qu'une marque, avec ses coordonnées", () => {

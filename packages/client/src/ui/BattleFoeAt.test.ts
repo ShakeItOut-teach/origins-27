@@ -54,7 +54,7 @@ describe("la case de l'autre camp dans le rapport", () => {
         onClose: noop,
       }),
     );
-    expect(html).toContain("Où était l’attaquant au moment du combat : 12 E · 40 N");
+    expect(html).toContain("Où était l’attaquant au moment du combat : 12\u00A0E · 40\u00A0N");
     expect(html).toContain('data-testid="battle-foe-show"');
     expect(html).toContain("Voir sur la carte");
   });
@@ -68,7 +68,7 @@ describe("la case de l'autre camp dans le rapport", () => {
         onClose: noop,
       }),
     );
-    expect(html).toContain("Where the target was at the time of the fight: 3 W · 7 S");
+    expect(html).toContain("Where the target was at the time of the fight: 3\u00A0W · 7\u00A0S");
   });
 
   it("un rapport d'avant, sans case, ne montre rien de plus", () => {
@@ -85,7 +85,9 @@ describe("la case de l'autre camp dans le rapport", () => {
       createElement(BattleSheet, { state, lang: "fr", report: shown, known: true, onClose: noop }),
     );
     expect(own.match(/data-testid="battle-foe-at"/g)).toHaveLength(1);
-    expect(own.replaceAll(/aria-label="[^"]*"/g, "").match(/12 E · 40 N/g)).toHaveLength(1);
+    expect(own.replaceAll(/aria-label="[^"]*"/g, "").match(/12\u00A0E · 40\u00A0N/g)).toHaveLength(
+      1,
+    );
     const others = renderToStaticMarkup(
       createElement(BattleSheet, {
         state,
