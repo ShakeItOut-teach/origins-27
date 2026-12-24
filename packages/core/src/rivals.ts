@@ -199,7 +199,6 @@ export function reachableRivals(state: PlayerState): readonly Rival[] {
     : visibleRivals(state.worldSeed, state.slot);
 }
 
-/** Les plus proches voisins : ceux de la liste « Les rivaux », et ceux qui viennent attaquer. */
 export function nearRivals(state: PlayerState): readonly Rival[] {
   return reachableRivals(state).slice(0, BALANCE.rivals.count);
 }

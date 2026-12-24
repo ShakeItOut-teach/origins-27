@@ -54,6 +54,11 @@ en préparant l'onglet Amis et reproduits par des essais avant d'être corrigés
 5. **On voit qui partage sa case** (`rivalsIn`, `core/src/rivals.ts`). L'exclusion datait du palier 6, avant que
    des joueurs se déplacent. Il reste des cas rares où deux cellules se retrouvent au même endroit (la même
    minute, un organisme simulé qui monte sur un joueur déplacé) : elles se voient et sont à un pas.
+6. **Les attaquants sont les six organismes simulés les plus proches** (`attackers`, `core/src/incoming.ts`), alliés
+   écartés ensuite. Avant, on coupait la liste à six voisins, puis on en ôtait les vrais joueurs : un joueur entouré
+   de vrais joueurs dans sa zone n'avait plus d'attaquant, et l'attaque était remise sans fin. La liste « Les
+   rivaux » montre toujours les six plus proches, vrais joueurs compris. Un attaquant annoncé peut donc ne pas y
+   être ; s'il devient un vrai joueur ou un allié, son demi-tour le dit (`whyNot`).
 
 ### Écarté
 
@@ -65,7 +70,10 @@ en préparant l'onglet Amis et reproduits par des essais avant d'être corrigés
 
 ## Ce que les joueurs verront changer
 
-- **Avant le jour 6 de la saison, rien** : la deuxième zone est fermée, tout le monde est dans la première.
+- **Avant le jour 6 de la saison, aucune cellule ne bouge** : la deuxième zone est fermée, tout le monde est dans
+  la première. Une seule chose change dès la mise en ligne : un joueur qui a de vrais joueurs parmi ses six
+  voisins a de nouveau jusqu'à six organismes simulés qui peuvent venir l'attaquer. L'heure des attaques ne change pas ;
+  elles ne sont plus remises faute d'attaquant.
 - Ensuite, **seuls bougent de vrais joueurs**, jamais un organisme simulé : ceux qui ne sont pas dans la même
   zone que l'organisme de leur place. Part des places dans ce cas, selon la zone du joueur :
 
@@ -88,8 +96,8 @@ en préparant l'onglet Amis et reproduits par des essais avant d'être corrigés
 - **Trajet en route** (attaque, renforts, espionnage déjà fait) : l'heure d'arrivée et l'heure du combat sont
   écrites au départ, rien ne les recalcule. Une attaque partie vers un joueur désormais hors d'atteinte se joue
   à son heure, et l'armée rentre.
-- **Attaque annoncée d'un organisme simulé** : si un joueur revenu à sa vraie case le pousse hors des six voisins, il
-  fait demi-tour et les Récits le disent, comme déjà aujourd'hui (ADR 0105).
+- **Attaque annoncée d'un organisme simulé** : elle vient. Un vrai joueur qui revient à sa vraie case ne peut plus
+  pousser l'attaquant hors des six (décision 6).
 - **Rapports anciens** : leur case est figée (ADR 0063), ils ne changent pas.
 - **Joueur déjà déplacé** : il garde sa case propre.
 - **Deux joueurs déjà sur la même case** : dans la quatrième zone, celui d'une des 24 dernières places se
@@ -101,7 +109,8 @@ en préparant l'onglet Amis et reproduits par des essais avant d'être corrigés
 ## Contrôles
 
 - `core/src/true-cell.test.ts` : pour les 499 autres places et les quatre zones, un joueur est vu exactement
-  où son propre moteur le place ; l'empreinte ; la zone inconnue.
+  où son propre moteur le place ; l'empreinte ; la zone inconnue ; l'attaque et le demi-tour d'un organisme simulé
+  au-delà de six voisins tous vrais joueurs.
 - `core/src/shared-cell.test.ts` : cases distinctes, dans leur zone, écartées ; les places d'avant n'ont pas bougé ;
   les 24 paires se voient l'une l'autre ; mémoire vidée, même résultat.
 - `core/src/climb.test.ts` : la remontée sur une case prise, sans case libre, et deux joueurs déjà ensemble.

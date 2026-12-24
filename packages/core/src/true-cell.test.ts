@@ -2,10 +2,14 @@ import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   ZONE_COUNT,
+  advance,
   cellDistance,
+  cellIn,
   escortTrip,
   higherRivals,
   humanCard,
+  isAlly,
+  nearRivals,
   oceanOrganisms,
   oceanRivals,
   organismZone,
@@ -88,5 +92,59 @@ describe("un vrai joueur est vu dans sa zone, à sa case", () => {
     const card: HumanCard = { ...humanCard(other), zone: 99 };
     const seen = seenOrganisms(withCrowd(living(slotOfRank(200), 0), { cards: [card] }), LATE);
     expect(seen).toEqual(oceanOrganisms(27, LATE));
+  });
+});
+
+describe("entouré de vrais joueurs restés dans la première zone", () => {
+  const HOUR = 3_600_000;
+  const WARNING = BALANCE.rivals.incoming.warningMinutes * 60_000;
+  const alone = living(slotOfRank(200), 0);
+  const home = playerCell(alone);
+  const arrives = alone.now + HOUR;
+  const around = Array.from({ length: ORGANISMS }, (_, slot) => slot)
+    .filter((slot) => slot !== alone.slot)
+    .sort((one, other) => away(one) - away(other))
+    .slice(0, BALANCE.rivals.count)
+    .map((slot) => living(slot, 0));
+  const threatened: PlayerState = {
+    ...alone,
+    shieldUntil: 0,
+    nightStart: null,
+    nextRaidAt: arrives,
+  };
+  const announced = advance(seenBy(threatened, ...around), arrives - WARNING).state;
+  const attacker = oceanRivals(announced).find(({ id }) => id === announced.incoming?.rival);
+
+  function away(slot: number): number {
+    return cellDistance(home, cellIn(alone.worldSeed, slot, 0));
+  }
+
+  const reasons = (state: PlayerState) =>
+    advance(state, arrives).events.flatMap((event) =>
+      event.type === "attackTurnedBack" ? [event.reason] : [],
+    );
+
+  it("un joueur est encore attaqué par un organisme simulé, à l'heure dite", () => {
+    expect(nearRivals(announced)).toHaveLength(BALANCE.rivals.count);
+    expect(nearRivals(announced).every((rival) => rival.human)).toBe(true);
+    if (attacker === undefined) throw new Error("aucune attaque annoncée");
+    expect(announced.incoming?.arrivesAt).toBe(arrives);
+    expect(attacker.human).toBe(false);
+    expect(isAlly(announced, attacker)).toBe(false);
+    const fights = advance(announced, arrives).events.filter(
+      ({ type }) => type === "attackSuffered" || type === "attackRepelled",
+    );
+    expect(fights).toMatchObject([{ rival: attacker.id, at: arrives }]);
+  });
+
+  it("l'attaquant annoncé au-delà des six voisins dit pourquoi il fait demi-tour", () => {
+    if (attacker === undefined) throw new Error("aucune attaque annoncée");
+    expect(nearRivals(announced)).not.toContain(attacker);
+    const taken = seenBy(announced, ...around, living(Number(attacker.id.slice(2)), 0));
+    expect(reasons(taken)).toEqual(["human"]);
+    const { alliance } = announced;
+    const { banner } = attacker;
+    if (alliance === null || banner === null) throw new Error("bannières attendues");
+    expect(reasons({ ...announced, alliance: { ...alliance, banner } })).toEqual(["ally"]);
   });
 });
