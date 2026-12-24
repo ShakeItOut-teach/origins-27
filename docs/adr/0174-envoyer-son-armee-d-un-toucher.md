@@ -102,9 +102,10 @@ jamais un avantage que le moteur n'accorde pas.
   jamais une force d'attaque.
 - **« Juste assez » contre un vrai joueur : ce que nous avons ajouté à sa phrase** (point 10). Le
   bouton d'ajout vise le même chiffre, la garde du rapport. « Espionnage réussi » veut dire un rapport
-  qui dit la garde et n'est pas expiré. Éteint, le bouton dit toujours le chemin (G-38) : espionner
-  d'abord, ou des Récepteurs plus hauts quand ils sont trop bas ou que la sonde vient d'être déjouée ;
-  si toute l'armée reste sous la garde du rapport, faire naître des cellules filles, comme contre un
+  qui dit la garde et n'est pas expiré. Éteint, le bouton dit toujours le chemin (G-38) : construire
+  les Récepteurs quand il n'y en a pas, espionner d'abord, ou des Récepteurs plus hauts quand ils sont
+  trop bas ou que la sonde vient d'être déjouée. La sonde partie, il dit que sa réponse arrive ; si
+  toute l'armée reste sous la garde du rapport, faire naître des cellules filles, comme contre un
   rival simulé. Contre un rival simulé, une proie ou un prédateur, rien ne change.
 - **Une victoire sûre contre une garde estimée montre sa marge**, comptée sur le haut de la plage,
   comme le dessin. Avant, elle n'en montrait pas. Incertaine ou perdue, aucune marge.

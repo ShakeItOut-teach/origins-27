@@ -66,6 +66,7 @@ export const enCut = {
   "cut.fore.unsureSeen":
     "Even all your daughter cells do not make victory certain: higher {o:receptor} would tell its guard, or grow more at the {o:nursery}.",
   "cut.fore.unseen": "Spy first to learn its guard.",
+  "cut.fore.unseenSent": "Your probe is out: its answer is on the way.",
   "cut.fore.unseenHigher": "Higher {o:receptor} would tell its guard.",
   "cut.fore.double": "Stronger against this target",
   "cut.fore.spy": "Spy first",

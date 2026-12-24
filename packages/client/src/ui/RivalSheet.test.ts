@@ -177,6 +177,28 @@ describe("choisir son groupe contre un rival", () => {
     expect(reason(html)).toBe(translate("fr", "cut.fore.unseen"));
   });
 
+  it("la sonde partie, la fiche attend sa réponse", () => {
+    const human = player(REVEAL.power, {});
+    const waiting = seenAt(human.state, human.rival, REVEAL.power);
+    const organelles = { ...waiting.organelles, receptor: REVEAL.power };
+    const html = sheet({ ...waiting, organelles }, human.rival);
+    expect(tag(html, "forecast-just")).toContain("disabled");
+    expect(reason(html)).toBe(translate("fr", "cut.fore.unseenSent"));
+    expect(html).not.toContain("spionnez");
+  });
+
+  it("sans Récepteurs, la fiche d'un vrai joueur dit de les construire", () => {
+    const state = ready({}, 0);
+    const human = withHuman(state, neighbour(state));
+    const html = sheet(human.state, human.rival);
+    const build = translate("fr", "spy.needReceptors");
+    expect(reason(html)).toBe(build);
+    expect(html.split(build)).toHaveLength(2);
+    const stopped = sheet({ ...human.state, energy: 0 }, human.rival);
+    expect(tag(stopped, "rival-spy-locked")).not.toBe("");
+    expect(tag(sheet(state, neighbour(state)), "rival-spy-locked")).not.toBe("");
+  });
+
   it("le rapport expiré, « Juste assez » s'éteint de nouveau", () => {
     const { seen, rival } = player(REVEAL.power, {});
     const later = advance(seen, seen.now + HOUR + 1000).state;

@@ -55,6 +55,12 @@ export function spyingOn(state: PlayerState, rival: Rival): Spying {
 export const spyTellsGuard = (state: PlayerState, rival: Rival, spying: Spying): boolean =>
   rival.human ? spyReveal(spyPower(state)).power : spying.more;
 
+export function unseenKey(rival: Rival, spying: Spying, guard: Guard): TextKey | null {
+  if (!rival.human || guard.known !== "none") return null;
+  if (spying.receptors === 0) return "spy.needReceptors";
+  return spyReveal(spying.level).power ? "cut.fore.unseenSent" : null;
+}
+
 export const spyFoiled = (state: PlayerState, rivalId: string): boolean =>
   state.reports.find((one) => one.kind === "spy" && one.who === rivalId)?.won === false;
 

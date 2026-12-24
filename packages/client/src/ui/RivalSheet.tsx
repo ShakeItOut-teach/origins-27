@@ -20,6 +20,7 @@ import {
   spyTellsGuard,
   spyingOn,
   targetOf,
+  unseenKey,
 } from "../game/rivalView";
 import type { Spying } from "../game/rivalView";
 import { rivalFacts } from "../game/rivalReport";
@@ -60,7 +61,11 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
   const pick = useParty(state, { memory: "rival", ...(choosing && { fight }) });
   const [tried, setTried] = useState(false);
   const failed = tried && spyFoiled(state, rival.id);
-  const why = notEnoughText(fight.guard, lang, !failed && spyTellsGuard(state, rival, spying));
+  const unseen = unseenKey(rival, spying, fight.guard);
+  const why =
+    unseen === null
+      ? notEnoughText(fight.guard, lang, !failed && spyTellsGuard(state, rival, spying))
+      : translate(lang, unseen);
   const report = rivalFacts(state, lang, rival, offer);
   const known = { state, lang, rival };
   return (
@@ -120,7 +125,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
           <PartyRows {...{ state, lang, pick }} counter={counterFor(fight, rival, spying)} />
         </div>
       )}
-      <RivalNotes {...{ ...known, spying }} />
+      <RivalNotes {...{ ...known, spying, choosing }} />
     </SendSheet>
   );
 }
@@ -245,8 +250,8 @@ function ProbesLeft({ lang, spying }: { readonly lang: Lang; readonly spying: Sp
   );
 }
 
-function RivalNotes(props: Known & { readonly spying: Spying }) {
-  const { state, lang, rival, spying } = props;
+function RivalNotes(props: Known & { readonly spying: Spying; readonly choosing: boolean }) {
+  const { state, lang, rival, spying, choosing } = props;
   const target = spying.ally ? null : targetOf(state, rival);
   const t = (key: TextKey): string => translate(lang, key);
   return (
@@ -265,7 +270,7 @@ function RivalNotes(props: Known & { readonly spying: Spying }) {
           })}
         </p>
       )}
-      {!spying.ally && spying.receptors === 0 && (
+      {!spying.ally && spying.receptors === 0 && !(rival.human && choosing) && (
         <p className="send-note" data-testid="rival-spy-locked">
           {t("spy.needReceptors")}
         </p>

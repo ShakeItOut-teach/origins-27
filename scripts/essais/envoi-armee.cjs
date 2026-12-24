@@ -113,7 +113,7 @@ const FEED = reach(`
 
 const RIVAL = `document.querySelector('${target("rival")}')?.dataset.id`;
 
-const human = (id, { banner = null, spied = false, defense = 1840 }) =>
+const human = (id, { banner = null, spied = false, sent = false, defense = 1840 }) =>
   reach(`
   const id = ${JSON.stringify(id)};
   const most = 9_000;
@@ -130,11 +130,11 @@ const human = (id, { banner = null, spied = false, defense = 1840 }) =>
     troops: { ...JSON.parse(localStorage.getItem("o27.partie-essai.v1")).troops,
       hunter: 120, swift: 64, toxic: 30 },
   };
-  const seen = ${String(spied)}
+  const seen = ${String(spied || sent)}
     ? {
         spyLevels: { [id]: 11 },
         spiedUntil: { [id]: now + 9e7 },
-        intel: { [id]: intel },
+        intel: ${String(spied)} ? { [id]: intel } : {},
       }
     : {};
   const read = store.getState;
@@ -457,6 +457,22 @@ const SCENES = [
     shots: PHOTOS,
     open: openHuman({}),
     seen: all(shown("rival-human"), inSheet(".forecast.is-unknown"), stuck),
+  },
+  {
+    name: "humain-sonde-partie",
+    troops: SMALL,
+    change: `${LATER} ${receptors(11)}`,
+    shots: PHOTOS,
+    open: openHuman({ sent: true }),
+    seen: all(shown("rival-human"), hidden("rival-spy"), stuck, because("sa réponse arrive")),
+  },
+  {
+    name: "humain-sans-recepteurs",
+    troops: SMALL,
+    change: `${LATER} ${receptors(0)}`,
+    shots: PHOTOS,
+    open: openHuman({}),
+    seen: all(hidden("rival-spy-locked"), stuck, because("Construisez les Récepteurs")),
   },
   {
     name: "humain-recepteurs-bas",
