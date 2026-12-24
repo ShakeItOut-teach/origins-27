@@ -36,7 +36,7 @@ function NextLegendary({ state, lang }: Pick<Props, "state" | "lang">) {
     <div className="hero-guaranteed">
       <FactView fact={legendaryFact(lang, state.heroes)} testId="hero-guaranteed" />
       {filled !== null && (
-        <span className="hero-ticks" aria-hidden>
+        <span className="hero-ticks" data-testid="hero-ticks" aria-hidden>
           {Array.from({ length: LEGENDARY_TICKS }, (_, tick) => (
             <i key={tick} className={tick < filled ? "is-done" : undefined} />
           ))}

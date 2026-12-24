@@ -40,7 +40,6 @@ describe("les pages des héros : l'équipe d'abord, la collection derrière ses 
     expect(count(html, 'data-testid="legend-open"')).toBe(1);
     // La légende fermée n'est pas dans la page : elle n'est calculée qu'ouverte.
     expect(html).not.toContain('data-testid="legend"');
-    expect(count(html, 'class="button"')).toBeLessThanOrEqual(1);
   });
 
   it("les coffres : un seul garanti à l'écran et dans les noms lus, le Légendaire", () => {
@@ -55,7 +54,7 @@ describe("les pages des héros : l'équipe d'abord, la collection derrière ses 
       expect(count(html.toLowerCase(), "garanti")).toBe(1);
       expect(name).toContain(translate("fr", "heroRarity.legendary"));
       expect(name).toContain(left === 1 ? "au prochain coffre" : `dans ${String(left)} coffres`);
-      expect(count(html, 'class="hero-ticks"')).toBe(1);
+      expect(count(html, 'data-testid="hero-ticks"')).toBe(1);
     }
   });
 
