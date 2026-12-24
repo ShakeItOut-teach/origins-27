@@ -3,8 +3,10 @@ import type { PlayerState } from "@o27/core";
 import { HEROES, HERO_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { factIcons, line } from "./facts";
-import { revealFacts } from "./revealFacts";
+import { heroGainFact, revealFacts } from "./revealFacts";
 import { revealsOf, summaryOf } from "./heroReveal";
+import type { Reveal } from "./heroReveal";
+import { revealSaid } from "./revealWords";
 
 /** Ouvre `count` coffres par le moteur, et rend les cartes que l'écran montrera. */
 function open(state: PlayerState, count: number) {
@@ -103,6 +105,21 @@ describe("hors de l'arrivée, les cartes suivent toujours le moteur", () => {
       }
     }
     expect(doubles).toBeGreaterThan(0);
+  });
+
+  it("à cinq étoiles, ses essences ne promettent plus rien : ni jauge, ni compte", () => {
+    const starred = (stars: number): Reveal[] => {
+      const own = { level: 1, stars, experience: 0 };
+      const owned = Object.fromEntries(HERO_IDS.map((hero) => [hero, own]));
+      return open(afterArrival(5, owned), 10).reveals;
+    };
+    for (const stars of [HEROES.maxStars - 1, HEROES.maxStars])
+      for (const reveal of starred(stars)) {
+        const full = stars === HEROES.maxStars;
+        expect(reveal.full).toBe(full);
+        expect(heroGainFact("fr", reveal)).toHaveLength(full ? 1 : 2);
+        expect(revealSaid("fr", reveal).includes("Toutes ses étoiles")).toBe(full);
+      }
   });
 
   it("l'ambre d'un coffre ne se montre pas tant que les héros ne grandissent pas (F-03)", () => {

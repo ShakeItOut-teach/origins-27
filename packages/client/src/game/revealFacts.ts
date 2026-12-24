@@ -42,7 +42,8 @@ export function toFindFact(lang: Lang): Fact {
 
 export function heroGainFact(lang: Lang, reveal: Reveal): Fact[] {
   if (isUnlocked(reveal)) return [];
-  return [gainedCells(lang, reveal), cellsFact(lang, reveal.gathered, reveal.need)];
+  const gained = gainedCells(lang, reveal);
+  return reveal.full ? [gained] : [gained, cellsFact(lang, reveal.gathered, reveal.need)];
 }
 
 function lootFact(lang: Lang, reveal: Reveal, loot: RevealLoot): Fact {

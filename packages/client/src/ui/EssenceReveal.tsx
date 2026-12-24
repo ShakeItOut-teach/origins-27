@@ -6,6 +6,7 @@ import type { Reveal } from "../game/heroReveal";
 import { heroImage, heroName, rarityName, rarityOf } from "../game/heroView";
 import { lagOf } from "../game/revealTiming";
 import { revealWord } from "../game/revealWords";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { PlanktonMark } from "./PlanktonMark";
@@ -49,16 +50,22 @@ export function EssenceReveal({ reveal, lang }: { readonly reveal: Reveal; reado
         <strong>{heroName(lang, reveal.hero)}</strong>
         <span className="essence-rarity">{rarityName(lang, rarity)}</span>
       </span>
-      <span
-        className="essence-gauge"
-        style={
-          {
-            "--essence-before": share(reveal.gathered - reveal.cells),
-            "--essence-after": share(reveal.gathered),
-          } as CSSProperties
-        }
-      />
-      <FactView fact={cellsFact(lang, reveal.gathered, reveal.need)} />
+      {reveal.full ? (
+        <span data-testid="essence-full">{translate(lang, "hero.starsMax")}</span>
+      ) : (
+        <>
+          <span
+            className="essence-gauge"
+            style={
+              {
+                "--essence-before": share(reveal.gathered - reveal.cells),
+                "--essence-after": share(reveal.gathered),
+              } as CSSProperties
+            }
+          />
+          <FactView fact={cellsFact(lang, reveal.gathered, reveal.need)} />
+        </>
+      )}
     </div>
   );
 }

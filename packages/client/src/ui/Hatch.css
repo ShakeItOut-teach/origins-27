@@ -130,8 +130,19 @@
 }
 
 .hatch-loot li {
+  padding-inline: var(--space-2);
   animation: loot-out var(--dur-chest) var(--ease-natural) calc(var(--dur-press) * var(--loot-lag))
     both;
+}
+
+@media (max-width: 359px) {
+  .hatch-loot {
+    gap: var(--space-1);
+  }
+
+  .hatch-loot li {
+    padding-inline: var(--space-1);
+  }
 }
 
 .reveal-card {

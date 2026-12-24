@@ -5,7 +5,7 @@
  */
 import { heroCellsNeeded } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
-import { HERO_IDS } from "@o27/data";
+import { HEROES, HERO_IDS } from "@o27/data";
 import type { ChestRank, HeroId } from "@o27/data";
 import { isUnlocked } from "./revealKind";
 import type { RevealKind } from "./revealKind";
@@ -19,6 +19,7 @@ export interface Reveal {
   readonly gathered: number;
   readonly need: number;
   readonly known: boolean;
+  readonly full: boolean;
   readonly amber: number;
   readonly guaranteed: boolean;
   readonly arrival: boolean;
@@ -61,6 +62,7 @@ export function revealsOf(
       gathered,
       need,
       known,
+      full: (before.heroes.owned[hero]?.stars ?? 0) >= HEROES.maxStars,
       amber: amberKnown ? opened.amber : 0,
       guaranteed: opened.guaranteed,
       arrival: opened.arrival,

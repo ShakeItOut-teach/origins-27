@@ -31,6 +31,7 @@ export function revealFor(
     gathered: 0,
     need: HEROES.rarities[rarity].cells,
     known: false,
+    full: false,
     amber: 2,
     guaranteed: false,
     arrival: false,

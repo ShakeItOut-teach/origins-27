@@ -9,6 +9,7 @@ const SCENES: Readonly<Record<string, Reveal>> = {
   "un héros déjà à vous": revealFor("epic", "double"),
   "des essences, héros inconnu": revealFor("epic", "cells"),
   "des essences, héros à vous": revealFor("epic", "cells", { known: true }),
+  "des essences, héros à cinq étoiles": revealFor("epic", "cells", { known: true, full: true }),
   "des essences qui réunissent un héros": revealFor("epic", "formed"),
   "sans ambre, avant que les héros grandissent": revealFor("epic", "cells", { amber: 0 }),
   "un coffre garanti": revealFor("epic", "new", { guaranteed: true, boosts: 0 }),
