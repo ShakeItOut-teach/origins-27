@@ -15,7 +15,7 @@ import { HelpButton } from "./HelpButton";
 import { HelpFold } from "./HelpFold";
 import { HelpSheet } from "./HelpSheet";
 import { HelpTutorialRow } from "./HelpTutorialRow";
-import { propsOf } from "./heldHooks.fixture";
+import { propsOf, walk } from "./heldHooks.fixture";
 import { LazyLegend } from "./LazyLegend";
 
 const noted = vi.hoisted(() => [] as string[]);
@@ -29,18 +29,18 @@ vi.mock("react", async (original) => {
 const t = (key: Parameters<typeof translate>[1]) => translate("fr", key, false);
 const noop = () => undefined;
 
+const sheetProps = (tier: number, done: readonly TutorialId[]) => ({
+  t,
+  lang: "fr" as const,
+  tier,
+  memory: { done: new Set<TutorialId>(done), skipped: new Set<TutorialId>() },
+  onStart: noop,
+  onLexicon: noop,
+  onClose: noop,
+});
+
 function page(tier: number, done: readonly TutorialId[]): string {
-  return renderToStaticMarkup(
-    createElement(HelpSheet, {
-      t,
-      lang: "fr",
-      tier,
-      memory: { done: new Set<TutorialId>(done), skipped: new Set<TutorialId>() },
-      onStart: noop,
-      onLexicon: noop,
-      onClose: noop,
-    }),
-  );
+  return renderToStaticMarkup(createElement(HelpSheet, sheetProps(tier, done)));
 }
 
 describe("la page « Aide »", () => {
@@ -82,6 +82,36 @@ describe("la page « Aide »", () => {
       expect(shown()).not.toContain('data-testid="help-know-');
       expect(noted).toHaveLength(1);
     }
+  });
+
+  it("l'aide dit fait et déplié par des icônes au trait (G-03)", () => {
+    const row = (id: TutorialId, done: boolean): string =>
+      renderToStaticMarkup(
+        createElement(HelpTutorialRow, { tutorial: { id, done }, t, onStart: noop }),
+      );
+    const icons = (html: string): string[] =>
+      [...html.matchAll(/data-icon="(\w+)"/g)].map(([, name]) => name ?? "");
+    expect(icons(row("Harvest", true))).toEqual(["done"]);
+    expect(icons(row("Harvest", false))).toEqual([]);
+    expect(icons(row("Spy", true))).toEqual(["done", "unfold"]);
+    expect(row("Harvest", true)).toContain(`role="img" aria-label="${t("help.done")}"`);
+    expect(row("Harvest", false)).toContain(`role="img" aria-label="${t("help.notDone")}"`);
+    const html = page(6, ["Chest"]);
+    expect(html).toMatch(
+      /data-testid="faq-Offline"><span>[^<]*<\/span><svg[^>]*data-icon="unfold"/,
+    );
+    expect(html.replaceAll(/<[^>]*>/g, " ")).not.toMatch(/[✓−+→]/u);
+  });
+
+  it("le lien vers les mots du jeu porte le chevron au trait (G-03)", () => {
+    const sheet = HelpSheet(sheetProps(6, []));
+    const words = walk(sheet).find(({ key }) => key === "Words");
+    if (words === undefined) throw new Error("la question des mots du jeu manque");
+    const row = mountLive(words.type as (props: unknown) => unknown, words.props);
+    propsOf(row.tree(), HelpFold)?.onToggle();
+    const html = renderToStaticMarkup(row.tree() as ReactNode);
+    expect(html).toContain('data-icon="next"');
+    expect(html).not.toContain("→");
   });
 
   it("un chapitre à venir ne dit que son numéro et sa date, jamais son nom ni ses tutos", () => {

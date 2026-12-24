@@ -59,7 +59,7 @@ Le tuto « Le compagnon » n'existe plus depuis l'ADR 0170 (23/12/2026).
 - **L’aide (la bouée).** La page « Aide » remplace « Le guide ». En haut, les questions fréquentes : une
   ligne par question, la réponse s'ouvre dessous. Plus bas, les tutos chapitre par chapitre,
   dans l'ordre :
-  - ✓ pour un tuto fait, avec « Rejouer » ; le nom d'un tuto sans carte se déplie sur son
+  - une coche au trait pour un tuto fait, avec « Rejouer » ; le nom d'un tuto sans carte se déplie sur son
     explication (ADR 0176) ;
   - un carré garance pour un tuto pas encore fait, avec « Commencer » ;
   - un chapitre pas encore ouvert ne montre que son numéro et sa date (« VI · · · s'ouvre au

@@ -11,6 +11,7 @@ import { legendOf, line } from "../game/facts";
 import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
+import { GoMark } from "./GoMark";
 import { HelpFold } from "./HelpFold";
 import { HelpTutorialRow } from "./HelpTutorialRow";
 import { LazyLegend } from "./LazyLegend";
@@ -31,7 +32,7 @@ function FaqRow(props: {
   return (
     <li className="help-faq-row">
       <HelpFold
-        {...{ t, open, answer }}
+        {...{ open, answer }}
         name={t(`faq.${faq.id}.q` satisfies `faq.${FaqId}.q`)}
         testId={`faq-${faq.id}`}
         onToggle={() => {
@@ -45,6 +46,7 @@ function FaqRow(props: {
           {faq.link === "lexicon" && (
             <button type="button" className="link-button" onClick={props.onLexicon}>
               {t("help.lexicon")}
+              <GoMark />
             </button>
           )}
         </div>

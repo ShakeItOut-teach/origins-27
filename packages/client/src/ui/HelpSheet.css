@@ -1,9 +1,3 @@
-/*
- * La page « Aide » (ADR 0068) : les questions fréquentes, une ligne chacune, la réponse dessous ;
- * puis les tutos chapitre par chapitre. Un tuto fait porte ✓, un tuto à faire un carré garance :
- * le bouton « Rejouer » ou « Commencer » le dit aussi en mots (règle F-11).
- */
-
 .help-heading {
   margin: var(--space-5) 0 var(--space-2);
   font-family: var(--font-number);
@@ -46,10 +40,12 @@
   flex: 1;
 }
 
-.help-chevron {
-  font-family: var(--font-number);
-  font-size: var(--font-size-5);
+.help-question [data-icon="unfold"] {
   color: var(--prussian);
+}
+
+.help-question[aria-expanded="true"] [data-icon="unfold"] {
+  transform: rotate(180deg);
 }
 
 .help-answer {
@@ -112,38 +108,37 @@
 }
 
 .help-tuto {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-3);
-  padding-left: 2.5em;
+  column-gap: var(--space-3);
+  padding-left: var(--space-6);
   min-height: var(--touch);
 }
 
 .help-mark {
   display: inline-grid;
   place-items: center;
-  flex: none;
-  width: 14px;
-  height: 14px;
-  font-family: var(--font-number);
-  font-size: var(--font-size-2);
+  width: 20px;
+  height: 20px;
   color: var(--verdigris);
 }
 
-[data-done="false"] .help-mark {
+[data-done="false"] .help-mark::before {
+  content: "";
+  width: 14px;
+  height: 14px;
   border-radius: var(--radius);
   background: var(--madder);
 }
 
 .help-tuto-name,
 .help-tuto .help-question {
-  flex: 1;
-  min-width: 0;
   font-size: var(--font-size-3);
 }
 
 .help-know {
-  padding-left: calc(2.5em + 14px + var(--space-3));
+  grid-column: 2 / -1;
 }
 
 .help-go {

@@ -1,7 +1,6 @@
-import type { TextKey } from "@o27/data";
+import { LineIcon } from "./LineIcon";
 
 export function HelpFold(props: {
-  readonly t: (key: TextKey) => string;
   readonly name: string;
   readonly open: boolean;
   readonly answer: string;
@@ -18,9 +17,7 @@ export function HelpFold(props: {
       onClick={props.onToggle}
     >
       <span>{props.name}</span>
-      <span className="help-chevron" aria-hidden="true">
-        {props.t(props.open ? "help.signOpen" : "help.signClosed")}
-      </span>
+      <LineIcon name="unfold" size={20} />
     </button>
   );
 }
