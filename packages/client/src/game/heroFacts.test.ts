@@ -20,11 +20,11 @@ import {
   levelFact,
   renewFact,
   roleFact,
-  sheetLegend,
   slotBonusFact,
   summaryFacts,
   uniqueFact,
 } from "./heroFacts";
+import { sheetLegend } from "./heroGrowthLegend";
 import { revealsOf, summaryOf } from "./heroReveal";
 import { capsuleFact, revealFacts } from "./revealFacts";
 import type { Reveal } from "./heroReveal";

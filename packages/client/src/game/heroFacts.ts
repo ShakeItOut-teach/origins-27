@@ -19,7 +19,6 @@ import type { HeroId, HeroRole, HeroSlot, TextKey } from "@o27/data";
 import { factIcons, legendOf, levelOf, line, signed } from "./facts";
 import type { Fact, FactIcon, FactLine, LegendEntry, LegendWords } from "./facts";
 import type { ChestLoot } from "./chestLoot";
-import { growthLegend, tableLegend } from "./heroGrowthLegend";
 import type { RevealSummary } from "./heroReveal";
 import { awayFact } from "./heroAway";
 import {
@@ -367,37 +366,4 @@ export function homeNotes(lang: Lang, state: PlayerState): string[] {
     "hero.helpDevour": HEROES.devourLevelDivisor,
   };
   return keys.map((key) => fillText(t(lang, key), { n: counts[key] ?? 0 }));
-}
-
-/** Ce que montre la fiche d'un héros à chaque étape, pour sa légende : rien qui n'y soit pas. */
-export function sheetLegend(
-  lang: Lang,
-  state: PlayerState,
-  hero: HeroId,
-  step: "hero" | "pick" | "preview",
-  eaten: HeroId | null,
-): LegendEntry[] {
-  const owned = state.heroes.owned[hero];
-  if (step !== "hero") {
-    return heroLegend(lang, tableLegend(lang, state, hero, step === "preview" ? eaten : null));
-  }
-  const facts: Fact[] = [roleFact(lang, hero)];
-  if (owned === undefined) {
-    const cells = state.heroes.cells[hero];
-    facts.push(...chanceFacts(lang, hero), cellsFact(lang, cells, cells));
-    return heroLegend(lang, facts, [line("lock")]);
-  }
-  facts.push(levelFact(lang, owned.level, HEROES.maxLevel));
-  for (const slot of HERO_SLOTS) {
-    facts.push(slotFact(lang, slot));
-    const bonus = slotBonusFact(lang, hero, owned, slot);
-    if (bonus !== null) facts.push(bonus);
-  }
-  facts.push(uniqueFact(lang, hero));
-  const extra: FactIcon[] = [line("star")];
-  if (HERO_SLOTS.some((slot) => state.heroes[slot] === hero)) extra.push(line("done"));
-  if (isVisible("heroGrowth", state.tier)) {
-    facts.push(...growthLegend(lang, state, hero, owned));
-  }
-  return heroLegend(lang, facts, extra);
 }

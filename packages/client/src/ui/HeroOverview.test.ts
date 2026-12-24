@@ -5,7 +5,7 @@ import type { HeroId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { sheetLegend } from "../game/heroFacts";
+import { sheetLegend } from "../game/heroGrowthLegend";
 import { translate } from "../game/text";
 import { HeroOverview } from "./HeroOverview";
 import { growing, grown, rich, spy } from "./heroGrowth.fixture";
