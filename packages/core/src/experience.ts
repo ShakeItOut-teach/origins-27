@@ -1,6 +1,6 @@
 import { BALANCE, HEROES } from "@o27/data";
 import type { HeroId } from "@o27/data";
-import type { Battle, BattleLineKey, BattleSide, GameEvent } from "./types";
+import type { Battle, BattleLine, BattleLineKey, BattleSide, GameEvent } from "./types";
 
 export type FightEvent = Extract<
   GameEvent,
@@ -53,6 +53,13 @@ function percentOf(side: BattleSide, key: BattleLineKey): number {
   return side.lines.find((line) => line.key === key)?.percent ?? 0;
 }
 
+function helpersSum(side: BattleSide, read: (line: BattleLine) => number): number {
+  return side.lines.reduce(
+    (sum, line) => sum + (line.key === "reinforcements" ? read(line) : 0),
+    0,
+  );
+}
+
 interface Camps {
   readonly own: BattleSide;
   readonly foe: BattleSide;
@@ -82,7 +89,8 @@ export function defeatedForce(battle: Battle, human: boolean): number {
   const camps = campsOf(battle);
   const { own, attacking } = camps;
   const bonus = human && attacking ? percentOf(own, "attackBonus") : 0;
-  const most = (own.total * HEROES.experience.maxOwnForcePercent) / (100 + bonus);
+  const force = own.total - helpersSum(own, (line) => line.value);
+  const most = (force * HEROES.experience.maxOwnForcePercent) / (100 + bonus);
   return Math.floor(Math.min(most, human ? slainForce(camps) : routedForce(camps)));
 }
 

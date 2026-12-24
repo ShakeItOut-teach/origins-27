@@ -147,6 +147,13 @@ describe("l'expérience d'un combat (ADR 0173)", () => {
     expect(defeatedForce(huge, true)).toBe(most);
   });
 
+  it("les renforts reçus ne relèvent pas le plafond du héros qui garde la cellule", () => {
+    const help: BattleLine = { key: "reinforcements", value: 900, percent: 0 };
+    const guarded = side(1000, 0, { hero: LEADER, lines: [help] });
+    expect(defeatedForce(battle("defender", side(900, 297), guarded), true)).toBe(30);
+    expect(defeatedForce(battle("defender", side(900), guarded), false)).toBe(30);
+  });
+
   it("une attaque sous la moitié de la défense retombe vers le gain d'une chasse, pour les deux camps", () => {
     const against = (total: number): number =>
       gained(raid(battle("attacker", side(1000), side(total, 100)), { versus: true }));
