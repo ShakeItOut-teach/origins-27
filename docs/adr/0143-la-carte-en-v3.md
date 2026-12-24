@@ -8,6 +8,8 @@ G-01 (l'écart des boutons gravés de la goutte et de l'océan est soldé), G-27
 
 > **Remplacé en partie par l'ADR 0169** (23/12/2026) : la coupe laisse la place à la goutte, puis
 > à l'océan vu d'en haut. Restent les fiches, la prévision, les trois couleurs, les icônes et leur « ? ».
+> L'**ADR 0181** (24/12/2026) change le point 6 : 3, 5 ou 12 cellules nagent sur une route qui
+> contourne les lieux, une bulle pour une récolte.
 
 ## Contexte
 
@@ -51,7 +53,7 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
    celles de l'attaquant et ses renforts, que le rapport ne voit pas (décision du propriétaire du
    18/12/2026, la garde exacte « pour les troupes ennemies type PNJ, genre PVE » ; T1-18). La prévision est donnée sans la bulle attrapée au combat,
    qui ne fait qu'ajouter.
-6. **La marche** : la sortie en route trace un pointillé de la cellule à sa cible, le groupe avance
+6. **La marche** (changée en partie par l'ADR 0181) : la sortie en route trace un pointillé de la cellule à sa cible, le groupe avance
    dessus (au plus trois silhouettes, ADR 0107 ; le signe de la ressource pour une récolte), et un
    minuteur dit « arrivée 4 min », « au combat », « retour 3 min » (`game/cutTrips.ts`,
    `ui/CutTrips.tsx`). Seules les sorties du joueur y sont dessinées, sans cerne : le pointillé qui

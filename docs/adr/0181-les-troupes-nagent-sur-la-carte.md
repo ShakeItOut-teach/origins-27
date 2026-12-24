@@ -2,8 +2,9 @@
 
 Date : 2026-12-24 · État : accepté (film choisi par le propriétaire le 24/12/2026). Remplace, dans
 l'ADR 0107, le point 5 pour ce qui se dessine en route : au plus trois silhouettes avec leur rang, la
-tête toujours à droite, les trois grains d'une récolte. Précise, dans l'ADR 0169, le point 5 : le
-groupe suit une route qui contourne les lieux, et le temps écrit sur le trajet suit cette route.
+tête toujours à droite, les trois grains d'une récolte ; et, dans l'ADR 0143, le point 6 pour l'allure
+du groupe et sa route. Précise, dans l'ADR 0169, le point 5 : le groupe suit une route qui contourne
+les lieux, et le temps écrit sur le trajet suit cette route.
 Change la charte v3 : § 7, § 8, § 11, G-05, G-06, G-08, G-28, G-51 et G-54.
 
 ## Ce que le propriétaire a dit
