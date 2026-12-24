@@ -1,6 +1,6 @@
 import { HEROES } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { deserializeState, serializeState } from "./index";
+import { applyOrder, deserializeState, serializeState } from "./index";
 import { withoutCounter } from "./save-former.fixture";
 import { SAVE_V35_FED, SAVE_V36, SAVE_V37 } from "./saves-heros.fixture";
 
@@ -126,6 +126,88 @@ describe("l'exemple figé de la version 36", () => {
     ]) {
       const broken = SAVE_V36.replace(good, bad);
       expect(broken).not.toBe(SAVE_V36);
+      expect(() => deserializeState(broken)).toThrow(TypeError);
+    }
+  });
+});
+
+describe("le garanti déjà promis à une partie d'avant la version 37 (ADR 0175)", () => {
+  const LEGENDARY = HEROES.legendaryGuaranteed.every;
+  const FORMER_EVERY = 100;
+
+  function former(ordinary: number, since: unknown, version = 36): string {
+    const save = parsed(SAVE_V36);
+    const opened = HEROES.arrivalChests + ordinary;
+    const heroes = { ...(save.heroes as Raw), arrival: 0, opened, sinceGuaranteed: since };
+    return JSON.stringify({ ...save, version, heroes: { ...heroes, chests: 200 } });
+  }
+
+  function wholeChests(save: string, count: number): readonly (string | null)[] {
+    let state = deserializeState(save);
+    return Array.from({ length: count }, () => {
+      state = deserializeState(serializeState(state));
+      const step = applyOrder(state, { type: "openHeroChest", count: 1 }, state.now);
+      if (!step.ok) throw new Error(step.error);
+      state = step.state;
+      const chest = step.events.find((event) => event.type === "heroChestOpened");
+      if (chest?.type !== "heroChestOpened") throw new Error("coffre attendu");
+      expect(chest.guaranteed).toBe(
+        chest.cells === 0 && (state.heroes.opened - HEROES.arrivalChests) % LEGENDARY === 0,
+      );
+      return chest.cells === 0 ? HEROES.heroes[chest.hero].rarity : null;
+    });
+  }
+
+  it("une partie de la version 36 à un coffre de son garanti le reçoit au coffre promis", () => {
+    const [promised, ...next] = wholeChests(former(89, 99), 35);
+    expect(["uncommon", "rare", "epic"]).toContain(promised);
+    expect(["legendary", "mythic"]).toContain(next[9]);
+    const between = next.filter((_, index) => index !== 9);
+    expect(between).toHaveLength(33);
+    expect(between.every((one) => one === null || one === "common")).toBe(true);
+  });
+
+  it("personne n'attend plus que le nombre de coffres que l'écran annonçait", () => {
+    for (const ordinary of [0, 24, 25, 48, 49, 50, 74, 89, 99, 149]) {
+      for (const since of [0, 50, 75, 76, 90, 98, 99, 100, 130]) {
+        const told = Math.max(1, FORMER_EVERY - since);
+        const due = (ordinary + told) % LEGENDARY === 0 ? told + 1 : told;
+        const found = wholeChests(former(ordinary, since), due);
+        const good = found.filter((one, index) => {
+          const legendary = (ordinary + index + 1) % LEGENDARY === 0;
+          return one !== null && one !== "common" && !legendary;
+        });
+        expect(good.length, `${String(ordinary)} coffres, ${String(since)}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("le numéro promis ne se garde que s'il tombe avant le prochain garanti du 25e", () => {
+    const promised = (ordinary: number, since: unknown, version?: number) =>
+      deserializeState(former(ordinary, since, version)).heroes.promisedChest;
+    expect(promised(89, 99)).toBe(90);
+    expect(promised(49, 99)).toBe(51);
+    expect(promised(50, 100)).toBe(51);
+    expect(promised(24, 99)).toBeUndefined();
+    expect(promised(89, 50)).toBeUndefined();
+    expect(promised(89, 99, 37)).toBeUndefined();
+    for (const broken of [undefined, -1, 1.5, "99"]) expect(promised(89, broken)).toBeUndefined();
+  });
+
+  it("les coffres d'arrivée pas encore ouverts : rien n'était promis à l'écran", () => {
+    const save = parsed(SAVE_V36);
+    const heroes = { ...(save.heroes as Raw), arrival: 1, opened: 99, sinceGuaranteed: 99 };
+    expect(
+      deserializeState(JSON.stringify({ ...save, heroes })).heroes.promisedChest,
+    ).toBeUndefined();
+  });
+
+  it("en version 37, le numéro promis se réécrit à l'identique ; abîmé, il est refusé", () => {
+    const written = serializeState(deserializeState(former(89, 99)));
+    expect(written).toContain('"promisedChest":90,');
+    expect(serializeState(deserializeState(written))).toBe(written);
+    for (const bad of ["-1", "1.5", '"90"', "null"]) {
+      const broken = written.replace('"promisedChest":90', `"promisedChest":${bad}`);
       expect(() => deserializeState(broken)).toThrow(TypeError);
     }
   });

@@ -103,7 +103,7 @@ function wholeRarity(rng: Rng): HeroRarity | null {
 }
 
 /** Les coffres ordinaires déjà ouverts cette saison : ceux d'arrivée ne comptent pas. */
-export function ordinaryOpened(heroes: Heroes): number {
+export function ordinaryOpened(heroes: Pick<Heroes, "opened" | "arrival">): number {
   return Math.max(0, heroes.opened + heroes.arrival - HEROES.arrivalChests);
 }
 
@@ -124,7 +124,8 @@ function drawChest(heroes: Heroes, rng: Rng): Draw {
     const rarity = rng.int(100) < legendary.mythicPercent ? "mythic" : "legendary";
     return { hero: heroOf(rarity, rng), whole: true, guaranteed: true };
   }
-  if (number % guaranteedEvery === 0 && !atLeast(whole, "uncommon")) {
+  const due = number % guaranteedEvery === 0 || number === heroes.promisedChest;
+  if (due && !atLeast(whole, "uncommon")) {
     const hero = heroOf(rarityBy(rng, "guaranteedPercent"), rng);
     return { hero, whole: true, guaranteed: false };
   }

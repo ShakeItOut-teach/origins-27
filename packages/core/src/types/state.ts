@@ -213,6 +213,7 @@ export interface Heroes {
    * rang, à part du tirage du coffre, pour que le joueur ne puisse pas le choisir.
    */
   readonly bonusOpened: number;
+  readonly promisedChest?: number;
   readonly leviathanDay?: number;
   /** Les cellules réunies de chaque héros. */
   readonly cells: Readonly<Record<HeroId, number>>;

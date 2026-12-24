@@ -40,10 +40,18 @@ Il a répondu, mot pour mot :
   autres coffres donnent donc exactement ce qu'ils donnaient, sauf l'ancien garanti du 100ᵉ.
 - **L'événement `heroChestOpened` garde son champ `guaranteed`** (C-16). Il ne vaut plus vrai que pour le
   Légendaire garanti. Au 25ᵉ il vaut faux : ni l'écran, ni les données reçues par le navigateur ne le trahissent.
-- **La sauvegarde passe en version 37** : `sinceGuaranteed` disparaît. Une partie de la version 36 se relit
-  sans lui, même absent ou abîmé, et rien d'autre ne change (B-20). Un site resté ouvert pendant la mise en
+- **La sauvegarde passe en version 37** : `sinceGuaranteed` disparaît. Une partie d'avant se relit sans lui, même
+  absent ou abîmé (B-20). Il ne sert plus qu'à une chose, à cette relecture : tenir le garanti déjà promis. Un site resté ouvert pendant la mise en
   ligne reçoit une partie plus récente que lui : il propose de recharger (`tooOld.ts`), comme pour chaque
   version.
+- **Le garanti déjà promis est tenu, une seule fois.** L'écran d'avant annonçait « Peu commun ou mieux garanti dans
+  N coffres ». Quand une partie des versions 27 à 36, arrivée finie, est relue, le numéro de ce coffre est calculé :
+  les coffres ordinaires ouverts, plus `max(1, 100 − sinceGuaranteed)`, plus 1 si le Légendaire prend ce coffre-là.
+  S'il tombe avant le prochain garanti du 25ᵉ, il se garde (`promisedChest`), et ce coffre donne un Peu commun ou
+  mieux, aux mêmes parts, sans rien dire de plus. Sinon il ne se garde pas : le 25ᵉ vient aussi tôt ou plus tôt.
+  Exemple : à 89 coffres ordinaires, garanti annoncé au prochain, le 90ᵉ le donne, le 100ᵉ reste le
+  Légendaire et le 125ᵉ suit la règle neuve. Personne n'attend donc plus que ce que l'écran annonçait.
+  Ce champ ne servira plus après la saison en cours : il pourra partir avec une prochaine version.
 - La mesure des héros du serveur (`heroMeasure.ts`) compte déjà chaque rareté obtenue : elle montrera l'effet
   sans rien ajouter (C-17).
 
@@ -79,9 +87,8 @@ La commande et les scripts sont dans `docs/equilibrage/journal.md`, à la date d
 
 - **La barre à dix crans reste**, et suit le Légendaire. Comme avant, elle est cachée pendant l'arrivée.
 - **Un Commun entier tiré par chance au 25ᵉ est remplacé** : sinon « Peu commun ou mieux » serait faux.
-- **Les parties en cours changent de règle tout de suite.** Le nombre « Peu commun » affiché disparaît. Un
-  joueur tout près de son centième coffre peut attendre jusqu'à 24 coffres de plus qu'annoncé ; il reçoit
-  ensuite ce garanti deux fois plus souvent qu'avant.
+- **Les parties en cours changent de règle tout de suite.** Le nombre « Peu commun » affiché disparaît, mais le
+  garanti qu'il annonçait est tenu (voir « Comment »).
 
 ## Ce qui reste à trancher par le propriétaire
 

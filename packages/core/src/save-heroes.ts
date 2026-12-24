@@ -8,6 +8,7 @@
  */
 import { HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { HeroId, HeroRarity } from "@o27/data";
+import { ordinaryOpened } from "./hero-chests";
 import { newHeroes } from "./heroes";
 import type { Heroes, OwnedHero, PlayerState } from "./types";
 
@@ -20,6 +21,7 @@ const FORMER_LEVEL_STRENGTH: Readonly<Record<HeroRarity, number>> = {
   mythic: 18,
 };
 const FORMER_AMBER_PER_STRENGTH = 2;
+const FORMER_GUARANTEED_EVERY = 100;
 
 function isCount(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
@@ -49,6 +51,7 @@ export function writeHeroes(state: PlayerState): { heroes: Heroes } {
       bonus: heroes.bonus,
       opened: heroes.opened,
       bonusOpened: heroes.bonusOpened,
+      ...(heroes.promisedChest === undefined ? {} : { promisedChest: heroes.promisedChest }),
       ...(heroes.leviathanDay === undefined ? {} : { leviathanDay: heroes.leviathanDay }),
       cells: Object.fromEntries(HERO_IDS.map((id) => [id, heroes.cells[id]])) as Record<
         HeroId,
@@ -125,6 +128,32 @@ function readCells(value: unknown): Record<HeroId, number> {
   ) as Record<HeroId, number>;
 }
 
+function formerPromise(
+  counts: Pick<Heroes, "opened" | "arrival">,
+  sinceGuaranteed: unknown,
+): number | undefined {
+  if (counts.arrival > 0 || !isCount(sinceGuaranteed)) return undefined;
+  const { guaranteedEvery, legendaryGuaranteed } = HEROES;
+  const afterLegendary = (chest: number, step: number): number =>
+    chest % legendaryGuaranteed.every === 0 ? chest + step : chest;
+  const done = ordinaryOpened(counts);
+  const told = done + Math.max(1, FORMER_GUARANTEED_EVERY - sinceGuaranteed);
+  const promised = afterLegendary(told, 1);
+  const next = (Math.floor(done / guaranteedEvery) + 1) * guaranteedEvery;
+  return promised < afterLegendary(next, guaranteedEvery) ? promised : undefined;
+}
+
+function readPromise(
+  value: Record<string, unknown>,
+  counts: Pick<Heroes, "opened" | "arrival">,
+  version: number,
+): Pick<Heroes, "promisedChest"> {
+  const promisedChest =
+    version >= 37 ? value.promisedChest : formerPromise(counts, value.sinceGuaranteed);
+  if (promisedChest === undefined) return {};
+  return isCount(promisedChest) ? { promisedChest } : invalid();
+}
+
 function readCounts(value: Record<string, unknown>, version: number) {
   const { amber, chests, arrival, opened, leviathanDay } = value;
   const bonus = version >= 32 ? value.bonus : 0;
@@ -161,6 +190,7 @@ export function readHeroes(raw: Readonly<Record<string, unknown>>): { heroes: He
   return {
     heroes: {
       ...counts,
+      ...readPromise(value, counts, version),
       amber: counts.amber + amber,
       cells: readCells(value.cells),
       owned,
