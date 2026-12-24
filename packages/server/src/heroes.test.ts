@@ -192,15 +192,26 @@ describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
       const reply = await handleOrder(deps, ALICE, { orderId: id(n), order });
       return reply.status === "done" && "outcome" in reply && reply.outcome.ok;
     };
+    const purse = async (): Promise<Pick<PlayerState, "resources" | "energy">> => {
+      const seen = await handleState(deps, ALICE);
+      if (seen.status !== "done") throw new Error("état attendu");
+      return { resources: seen.state.resources, energy: seen.state.energy };
+    };
+    const total = ({ resources, energy }: Awaited<ReturnType<typeof purse>>): number =>
+      resources.sugar + resources.bricks + resources.proteins + energy;
     const claim = { type: "claimQuest", index: 0 };
     const open = { type: "openHeroChest", count: 1 };
+    const before = await purse();
     expect(await send(1, claim)).toBe(true);
+    const paid = await purse();
+    expect(total(paid)).toBeGreaterThan(total(before));
     expect((await heroes(deps)).chests).toBe(1);
     expect(await send(2, open)).toBe(true);
     const after = await heroes(deps);
     expect(after).toMatchObject({ chests: 0, opened: 1 });
     expect([await send(3, claim), await send(4, open)]).toEqual([false, false]);
     expect(await heroes(deps)).toEqual(after);
+    expect(await purse()).toEqual(paid);
   });
 
   it("deux ouvertures simultanées n'ouvrent jamais plus de coffres que d'ordres acceptés", async () => {
