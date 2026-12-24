@@ -45,8 +45,9 @@ export interface CapsuleRun {
   readonly touch: () => void;
 }
 
-export function useCapsuleRun(reveals: readonly Reveal[]): CapsuleRun {
+export function useCapsuleRun(reveals: readonly Reveal[], onEnd: () => void): CapsuleRun {
   const total = reveals.length;
+  const alone = total === 1;
   const [steps, act] = useReducer(
     (current: CapsuleSteps, action: CapsuleAction) => capsuleStep(current, action, total),
     FIRST_STEP,
@@ -88,6 +89,11 @@ export function useCapsuleRun(reveals: readonly Reveal[]): CapsuleRun {
     };
   }, [open, reveal, steps.index, still]);
 
+  const summed = steps.done && total > 1;
+  useEffect(() => {
+    if (summed) noteGesture("heroSummary");
+  }, [summed]);
+
   const cutShort = (): void => {
     ring();
     if (open && !calm && reveal !== undefined && partyOf(reveal) !== null)
@@ -95,6 +101,10 @@ export function useCapsuleRun(reveals: readonly Reveal[]): CapsuleRun {
   };
   const next = (): void => {
     cutShort();
+    if (alone) {
+      onEnd();
+      return;
+    }
     if (steps.index + 1 < total) noteGesture("heroCapsule");
     act("next");
   };

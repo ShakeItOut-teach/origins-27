@@ -34,7 +34,12 @@ export function CapsuleOpening(props: {
   const { reveals, lang, taken = null } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const total = reveals.length;
-  const run = useCapsuleRun(reveals);
+  const topRef = useRef<HTMLDivElement>(null);
+  const leave = (): void => {
+    if (taken !== null) sendLootFrom(taken, topRef.current);
+    props.onClose();
+  };
+  const run = useCapsuleRun(reveals, leave);
   const { steps } = run;
   const open = steps.moment === "open";
   const egg = useRef<HTMLButtonElement>(null);
@@ -42,7 +47,6 @@ export function CapsuleOpening(props: {
     const images = new Set([capsuleImage(true), ...reveals.map((one) => heroImage(one.hero))]);
     for (const src of images) new Image().src = src;
   }, [reveals]);
-  const topRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const panel = topRef.current?.closest<HTMLElement>('[role="dialog"]');
     if (panel === null || panel === undefined) return;
@@ -71,10 +75,6 @@ export function CapsuleOpening(props: {
     return [...loot, ...(open ? revealLegend(lang, head, reveal) : heroLegend(lang, [head]))];
   }, [shown, lang, taken, steps.done, open, reveal, reveals, head]);
   const over = steps.done || reveal === undefined;
-  const leave = (): void => {
-    if (taken !== null) sendLootFrom(taken, topRef.current);
-    props.onClose();
-  };
   const close = { label: t("action.close"), onClose: leave };
   return (
     <Dialog

@@ -173,6 +173,7 @@ export const GESTURES = [
   "heroCapsule",
   "heroChain",
   "heroPartySkip",
+  "heroSummary",
   "heroChances",
   "heroDevourPreview",
   "legendHeroes",

@@ -147,6 +147,7 @@ export const enHeroes = {
   "gesture.heroCapsule": "Heroes: a capsule opened",
   "gesture.heroChain": "Heroes: capsules opened in a row",
   "gesture.heroPartySkip": "Heroes: a celebration skipped by a touch",
+  "gesture.heroSummary": "Heroes: the summary of several chests seen",
   "gesture.heroChances": "Heroes: chest chances read",
   "gesture.heroDevourPreview": "Heroes: devour preview seen",
   "gesture.legendHeroes": "Heroes: icon legend opened",

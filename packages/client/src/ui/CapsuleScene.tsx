@@ -30,6 +30,7 @@ export function CapsuleScene(props: {
   const mouth = useRef<HTMLSpanElement>(null);
   const open = steps.moment === "open";
   const left = capsulesLeft(steps, total);
+  const last: TextKey = total === 1 ? "action.continue" : "hero.summary";
   const level = partyLevel(reveal, rarityOf(reveal.hero));
   const staged = level === null ? "has-essences" : `party-${level}`;
   const loot = lootFacts(lang, reveal);
@@ -109,7 +110,7 @@ export function CapsuleScene(props: {
             data-capsule-go
             onClick={run.next}
           >
-            {left > 0 ? t("hero.next") : t("hero.summary")}
+            {t(left > 0 ? "hero.next" : last)}
           </button>
         )}
         {open && !steps.chain && left > 1 && (

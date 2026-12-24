@@ -149,6 +149,7 @@ export const frHeroes = {
   "gesture.heroCapsule": "Héros\u00a0: une capsule ouverte",
   "gesture.heroChain": "Héros\u00a0: capsules ouvertes à la suite",
   "gesture.heroPartySkip": "Héros\u00a0: une fête passée d’un toucher",
+  "gesture.heroSummary": "Héros\u00a0: le bilan de plusieurs coffres vu",
   "gesture.heroChances": "Héros\u00a0: les chances d’un coffre lues",
   "gesture.heroDevourPreview": "Héros\u00a0: l’aperçu de dévorer vu",
   "gesture.legendHeroes": "Héros\u00a0: la légende des icônes ouverte",

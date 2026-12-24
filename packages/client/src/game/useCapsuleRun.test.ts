@@ -4,8 +4,10 @@ import { revealFor } from "../ui/reveals.fixture";
 import { FIRST_STEP } from "./capsuleSteps";
 import type { CapsuleSteps } from "./capsuleSteps";
 import { noteGesture } from "./gestures";
+import type { Reveal } from "./heroReveal";
 import { readTokens } from "./tokenSheet.fixture";
 import { cueMs, showMs, useCapsuleRun, waitMs } from "./useCapsuleRun";
+import type { CapsuleRun } from "./useCapsuleRun";
 import { forgetHooks, renderHeld } from "../ui/heldHooks.fixture";
 
 vi.mock("react", async (original) => ({
@@ -18,7 +20,10 @@ vi.mock("./tokens", () => ({ tokenMs: (name: string) => readTokens().seconds(nam
 const MYTHIC = revealFor("mythic", "new");
 const ESSENCES = revealFor("rare", "cells");
 const THREE = [MYTHIC, ESSENCES, revealFor("rare", "double")];
-const run = () => renderHeld(useCapsuleRun, THREE) as ReturnType<typeof useCapsuleRun>;
+const onEnd = vi.fn();
+const held = (reveals: readonly Reveal[]) =>
+  renderHeld((given: readonly Reveal[]) => useCapsuleRun(given, onEnd), reveals) as CapsuleRun;
+const run = () => held(THREE);
 const at = (moment: CapsuleSteps["moment"], chain = false): CapsuleSteps => ({
   ...FIRST_STEP,
   moment,
@@ -28,6 +33,7 @@ const at = (moment: CapsuleSteps["moment"], chain = false): CapsuleSteps => ({
 beforeEach(() => {
   forgetHooks();
   vi.mocked(noteGesture).mockClear();
+  onEnd.mockClear();
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -60,6 +66,7 @@ describe("un toucher fait toujours avancer, même en pleine fête (ADR 0166)", (
     }
     expect([...indexes]).toEqual([0, 1, 2]);
     expect(run().steps.done).toBe(true);
+    expect(onEnd).not.toHaveBeenCalled();
   });
 
   it("« réduire les animations » : ouverte, elle est déjà calme", () => {
@@ -82,10 +89,38 @@ describe("un toucher fait toujours avancer, même en pleine fête (ADR 0166)", (
   });
 
   it("des essences posées d'un toucher ne comptent pas comme une fête passée (C-17)", () => {
-    const alone = () => renderHeld(useCapsuleRun, [ESSENCES]) as ReturnType<typeof useCapsuleRun>;
+    const alone = () => held([ESSENCES]);
     for (let touch = 0; touch < 3; touch++) alone().touch();
     expect(alone().calm).toBe(true);
     expect(vi.mocked(noteGesture).mock.calls.map(([gesture]) => gesture)).toEqual(["heroCapsule"]);
+  });
+});
+
+describe("un seul coffre est son propre bilan (ADR 0185)", () => {
+  it.each(["next", "touch"] as const)(
+    "posé, « Continuer » ou un toucher le ferme, sans écran de plus : %s",
+    (how) => {
+      const alone = () => held([ESSENCES]);
+      for (let touch = 0; touch < 3; touch++) alone().touch();
+      expect(alone().calm).toBe(true);
+      expect(onEnd).not.toHaveBeenCalled();
+      alone()[how]();
+      expect(onEnd).toHaveBeenCalledTimes(1);
+      expect(alone().steps.done).toBe(false);
+    },
+  );
+
+  it("un toucher en pleine fête la pose, il ne ferme pas ; « Continuer » ferme et la compte passée", () => {
+    const alone = () => held([MYTHIC]);
+    for (let touch = 0; touch < 2; touch++) alone().touch();
+    alone().touch();
+    expect(onEnd).not.toHaveBeenCalled();
+    forgetHooks();
+    vi.mocked(noteGesture).mockClear();
+    for (let touch = 0; touch < 2; touch++) alone().touch();
+    alone().next();
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(noteGesture).mock.calls).toEqual([["heroCapsule"], ["heroPartySkip"]]);
   });
 });
 

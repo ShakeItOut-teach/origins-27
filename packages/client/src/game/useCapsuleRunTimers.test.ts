@@ -33,7 +33,10 @@ function open(reveals: readonly Reveal[]): {
   readonly pass: (ms: number) => void;
   readonly close: () => void;
 } {
-  const live = mountLive(useCapsuleRun as (props: readonly Reveal[]) => unknown, reveals);
+  const live = mountLive(
+    (given: readonly Reveal[]) => useCapsuleRun(given, () => undefined),
+    reveals,
+  );
   held = live;
   const run = () => live.tree() as CapsuleRun;
   return {
@@ -162,6 +165,25 @@ describe("le son d'une capsule (G-22, ADR 0166)", () => {
     expect(run().calm).toBe(true);
     pass(20_000);
     expect(heard).toEqual(["harvest"]);
+  });
+});
+
+describe("le bilan montré se compte (C-17, ADR 0185)", () => {
+  it("une fois par ouverture de plusieurs coffres, jamais pour un seul", () => {
+    const { run } = opened([ESSENCES, ESSENCES]);
+    run().next();
+    run().touch();
+    run();
+    expect(gestures()).not.toContain("heroSummary");
+    run().next();
+    expect(run().steps.done).toBe(true);
+    run();
+    expect(gestures().filter((one) => one === "heroSummary")).toHaveLength(1);
+    held?.unmount();
+    vi.mocked(noteGesture).mockClear();
+    opened([ESSENCES]).run().next();
+    held?.tree();
+    expect(gestures()).not.toContain("heroSummary");
   });
 });
 
