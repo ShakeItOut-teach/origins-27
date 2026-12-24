@@ -15,13 +15,18 @@ import type { Lang } from "./text";
 
 type Seen = NonNullable<Report["spy"]>;
 
-function troopsFact(lang: Lang, troops: NonNullable<Seen["troops"]>): Fact {
+export interface SeenFact extends Fact {
+  readonly kind: "level" | "defense" | "total" | "loot" | "troops" | "shield";
+}
+
+function troopsFact(lang: Lang, troops: NonNullable<Seen["troops"]>): SeenFact {
   const t = (key: TextKey): string => translate(lang, key);
   const seen = TROOP_IDS.filter((id) => troops[id] > 0).sort((a, b) => troops[b] - troops[a]);
   // Aucune cellule fille à la maison : l'icône et le zéro, jamais une case vide.
   if (seen.length === 0) {
     const zero = formatCount(0, lang);
     return {
+      kind: "troops",
       label: fillText(t("story.spy.troops"), { list: zero }),
       parts: [{ icon: line("cells"), text: zero }],
     };
@@ -30,12 +35,13 @@ function troopsFact(lang: Lang, troops: NonNullable<Seen["troops"]>): Fact {
     fillText(t("story.troops"), { n: formatCount(troops[id], lang), troop: t(`troop.${id}.name`) }),
   );
   return {
+    kind: "troops",
     label: fillText(t("story.spy.troops"), { list: listText(lang, said) }),
     parts: seen.map((id) => ({ icon: troopIcon(id), text: formatCount(troops[id], lang) })),
   };
 }
 
-function lootFact(lang: Lang, loot: NonNullable<Seen["loot"]>): Fact {
+function lootFact(lang: Lang, loot: NonNullable<Seen["loot"]>): SeenFact {
   const t = (key: TextKey): string => translate(lang, key);
   const items = RESOURCE_IDS.map((id) =>
     fillText(t("story.spy.lootItem"), {
@@ -44,6 +50,7 @@ function lootFact(lang: Lang, loot: NonNullable<Seen["loot"]>): Fact {
     }),
   );
   return {
+    kind: "loot",
     label: fillText(t("story.spy.loot"), { list: listText(lang, items) }),
     parts: [
       { icon: line("loot") },
@@ -53,17 +60,19 @@ function lootFact(lang: Lang, loot: NonNullable<Seen["loot"]>): Fact {
 }
 
 /** La protection au moment de l'espionnage : ce qu'il en restait alors, ou aucune. */
-function shieldFact(lang: Lang, report: Report, until: number): Fact {
+function shieldFact(lang: Lang, at: number, until: number): SeenFact {
   const t = (key: TextKey): string => translate(lang, key);
-  const left = until - report.at;
+  const left = until - at;
   if (left <= 0) {
     return {
+      kind: "shield",
       label: t("story.spy.open"),
       parts: [{ icon: line("protection"), text: formatCount(0, lang) }],
     };
   }
   const time = formatAway(left, lang);
   return {
+    kind: "shield",
     label: fillText(t("story.spy.shield"), { t: time }),
     parts: [{ icon: line("protection"), text: time }],
   };
@@ -77,15 +86,22 @@ export function spyFacts(lang: Lang, report: Report): Fact[] {
   if (seen === undefined) {
     return [{ label: t("spy.failed"), parts: [{ icon: line("spy"), text: signed(lang, -1) }] }];
   }
+  return seenFacts(lang, seen, report.at);
+}
+
+export function seenFacts(lang: Lang, seen: Seen, at: number): SeenFact[] {
+  const t = (key: TextKey): string => translate(lang, key);
   const n = (value: number): string => formatCount(value, lang);
-  const facts: Fact[] = [
+  const facts: SeenFact[] = [
     {
+      kind: "level",
       label: fillText(t("story.spy.level"), { n: n(seen.level) }),
       parts: [{ icon: line("spy"), level: seen.level }],
     },
   ];
   if (seen.defense !== undefined) {
     facts.push({
+      kind: "defense",
       label: fillText(t("story.spy.defense"), { n: n(seen.defense) }),
       parts: [{ icon: line("defense"), text: n(seen.defense) }],
     });
@@ -93,6 +109,7 @@ export function spyFacts(lang: Lang, report: Report): Fact[] {
   if (seen.total !== undefined) {
     const total = formatAmount(seen.total, lang);
     facts.push({
+      kind: "total",
       label: fillText(t("story.spy.total"), { n: total }),
       parts: [{ icon: line("total"), text: total }],
     });
@@ -103,10 +120,11 @@ export function spyFacts(lang: Lang, report: Report): Fact[] {
   } else if (seen.cells !== undefined) {
     const range = { a: n(seen.cells.low), b: n(seen.cells.high) };
     facts.push({
+      kind: "troops",
       label: fillText(t("story.spy.cells"), range),
       parts: [{ icon: line("cells"), text: fillText(t("story.range"), range) }],
     });
   }
-  if (seen.shieldUntil !== undefined) facts.push(shieldFact(lang, report, seen.shieldUntil));
+  if (seen.shieldUntil !== undefined) facts.push(shieldFact(lang, at, seen.shieldUntil));
   return facts;
 }
