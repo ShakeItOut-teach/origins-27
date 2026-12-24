@@ -50,6 +50,11 @@ export function SendDock(props: {
           {blocked.text}
         </p>
       )}
+      {free && fight === undefined && (
+        <p className="send-note send-empty" data-testid="send-empty">
+          {pick.count === 0 && translate(lang, "cut.fore.empty")}
+        </p>
+      )}
       {props.note !== undefined && <p className="send-note">{props.note}</p>}
       <div className="send-actions">
         {spy !== null && (props.spy?.first === true || add === null)

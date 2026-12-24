@@ -1,3 +1,4 @@
+import type { Gesture } from "@o27/data";
 import { useContext, useEffect, useId, useRef } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { LegendEntry } from "../game/facts";
@@ -14,6 +15,7 @@ import "./SendSheet.css";
 export function SendSheet(props: {
   readonly lang: Lang;
   readonly testId: string;
+  readonly gesture: Gesture;
   readonly title: ReactNode;
   readonly facts: ReactNode;
   readonly entries: () => readonly LegendEntry[];
@@ -26,7 +28,7 @@ export function SendSheet(props: {
   const lead = useContext(SheetLead);
   const titleId = useId();
   const keyboard = useKeyboardRoom();
-  const legend = useLegend("legendForecast");
+  const legend = useLegend(props.gesture);
   const scroll = useRef<HTMLDivElement>(null);
   const close = translate(lang, "action.close");
 

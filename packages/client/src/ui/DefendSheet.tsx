@@ -16,6 +16,7 @@ export function DefendSheet(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly attack: FeedAttack;
+  readonly over: string | null;
   readonly onClose: () => void;
   readonly onSend: (party: Readonly<Record<TroopId, number>>) => boolean;
 }) {
@@ -23,11 +24,12 @@ export function DefendSheet(props: {
   const t = (key: TextKey): string => translate(lang, key);
   const pick = useParty(state);
   const trip = escortTrip(state, attack.defenderSlot);
-  const blocked = escortBlocked(state, { trip, resolveAt: attack.resolveAt }, lang);
+  const blocked = props.over ?? escortBlocked(state, { trip, resolveAt: attack.resolveAt }, lang);
   return (
     <SendSheet
       lang={lang}
       testId="defend-sheet"
+      gesture="legendDefend"
       title={fillText(t("feed.defendTitle"), { name: attack.defenderName })}
       facts={trip !== null && <TripFacts {...{ state, lang }} durationMs={trip} />}
       entries={() => sendLegend(lang, state.tier, ["time"], blocked === null ? ["cells"] : [])}
@@ -47,10 +49,9 @@ export function DefendSheet(props: {
     >
       {blocked === null && <PartyRows {...{ state, lang, pick }} />}
       <p className="send-note">{t("feed.defendHint")}</p>
-      {trip !== null && (
+      {props.over === null && (
         <p className="send-note" data-testid="defend-trip">
-          {fillText(t("feed.trip"), {
-            t: formatDuration(trip, lang),
+          {fillText(t("feed.fightIn"), {
             c: formatDuration(Math.max(0, attack.resolveAt - state.now), lang),
           })}
         </p>

@@ -2,6 +2,7 @@ import { aliveParty, groupsOut, partySize, sortieRefusal } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { fillText, formatDuration, translate } from "./text";
 import type { Lang } from "./text";
+import { tutorialText } from "./tutorial";
 
 const backIn = (at: number, now: number, lang: Lang): string =>
   formatDuration(Math.max(1000, at - now), lang);
@@ -27,7 +28,8 @@ export function sortieBlocked(state: PlayerState, target: string, lang: Lang): s
 
 export function cellsBlocked(state: PlayerState, lang: Lang): string | null {
   if (partySize(state.troops) > 0) return null;
-  if (partySize(aliveParty(state)) === 0) return translate(lang, "state.noTroops");
+  if (partySize(aliveParty(state)) === 0)
+    return tutorialText(translate(lang, "state.noTroops"), (key) => translate(lang, key));
   const { escort, now } = state;
   const groups = groupsOut(state).map((group) => group.returnsAt);
   const alive = escort !== null && partySize(escort.party) > partySize(escort.losses);

@@ -20,7 +20,7 @@ export const frTroops = {
   "hunt.strikeHint": "Votre groupe est sur la proie",
   "action.hunt": "Chasser",
   "action.strike": "Touchez la proie.",
-  "state.noTroops": "Faites d’abord naître des cellules filles.",
+  "state.noTroops": "Faites d’abord naître des cellules filles dans l’organite {o:nursery}.",
   "state.fighting": "Au combat",
   "hunt.won": "Chasse gagnée",
   "hunt.lost": "Chasse perdue",

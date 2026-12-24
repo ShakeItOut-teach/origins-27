@@ -8,6 +8,7 @@ import { shortfall } from "../game/targetForecast";
 import type * as Forecast from "../game/targetForecast";
 import type { Fight, Guard } from "../game/targetForecast";
 import { translate } from "../game/text";
+import { readSheet } from "../game/tokenSheet.fixture";
 import type { PartyPick } from "../game/useParty";
 import { SendDock } from "./SendDock";
 
@@ -70,6 +71,23 @@ describe("le bas d'une fiche d'envoi", () => {
     expect(html).toContain('data-icon="beaten"');
     expect(html).toMatch(/data-testid="forecast-add"><b>\+3<\/b>/);
     expect(html).toContain('data-testid="forecast-missing"');
+  });
+
+  it("sans combat, un groupe vide dit pourquoi, sur une ligne qui ne bouge pas", () => {
+    const line = /<p[^>]*data-testid="send-empty"[^>]*>([^<]*)<\/p>/;
+    expect(line.exec(dock(0, { fight: undefined }))?.[1]).toBe("Aucune cellule");
+    expect(line.exec(dock(3, { fight: undefined }))?.[1]).toBe("");
+    expect(dock(0)).not.toContain('data-testid="send-empty"');
+    const css = readSheet("../ui/SendSheet.css");
+    expect(/\.send-empty \{([^}]*)\}/.exec(css)?.[1]).toContain("min-height");
+  });
+
+  it("une note de la liste garde l'écart entre les blocs", () => {
+    const css = readSheet("../ui/SendSheet.css");
+    expect(css).toMatch(/\.send-scroll > \* \+ \* \{\s*margin-block: var\(--space-3\) 0;/);
+    const note = /(?:^|\n)\.send-note \{([^}]*)\}/.exec(css)?.[1];
+    expect(note).toContain("color");
+    expect(note).not.toContain("margin");
   });
 
   it("la bulle ne se montre que si elle fait gagner", () => {

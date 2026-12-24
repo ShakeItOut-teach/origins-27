@@ -37,6 +37,7 @@ export const enIcons = {
   "gesture.legendStory": "Story being read: “?” legend opened",
   "gesture.legendMap": "Map: “?” legend opened",
   "gesture.legendForecast": "Fight forecast: “?” legend opened",
+  "gesture.legendDefend": "Reinforcement: “?” legend opened",
   "gesture.legendAlliance": "Alliance: “?” legend opened",
   "gesture.legendDrills": "Powers: “?” legend opened",
   "gesture.legendCell": "Cell: “?” legend opened",

@@ -165,7 +165,7 @@ export const frRivals = {
   "feed.defendTitle": "Renforcer {name}",
   "feed.defendHint":
     "Vos cellules comptent dans sa défense si elles arrivent avant le combat, puis rentrent avec leurs pertes.",
-  "feed.trip": "Trajet : {t} · combat dans {c}",
+  "feed.fightIn": "Combat dans {c}.",
   "feed.tooLate": "Trop loin : vos cellules arriveraient après le combat.",
   "feed.busy": "Vos renforts sont déjà partis ailleurs.",
   "feed.send": "Envoyer en renfort",

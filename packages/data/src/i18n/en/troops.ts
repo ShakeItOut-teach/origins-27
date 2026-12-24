@@ -22,7 +22,7 @@ export const enTroops = {
   "hunt.strikeHint": "Your group has reached the prey",
   "action.hunt": "Hunt",
   "action.strike": "Tap the prey.",
-  "state.noTroops": "Grow some daughter cells first.",
+  "state.noTroops": "Grow some daughter cells first at the {o:nursery}.",
   "state.fighting": "Fighting",
   "hunt.won": "Hunt won",
   "hunt.lost": "Hunt lost",

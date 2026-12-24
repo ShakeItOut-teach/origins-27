@@ -209,18 +209,17 @@ interface Props {
 
 export function FeedsPanel({ state, lang, feeds, onRefresh, onOrder, onOpenBattle }: Props) {
   const [defending, setDefending] = useState<FeedAttack | null>(null);
-
-  if (feeds === undefined) {
-    return <p className="account-note">{translate(lang, "feed.loading")}</p>;
-  }
-  if (feeds === null) {
-    return <p className="account-note">{translate(lang, "feed.offline")}</p>;
-  }
-
+  const attack = feeds?.attacks.find((one) => one.id === defending?.id) ?? defending;
   return (
     <>
-      <FeedLists {...{ state, lang, feeds, onOpenBattle }} onDefend={setDefending} />
-      {defending !== null && (
+      {feeds ? (
+        <FeedLists {...{ state, lang, feeds, onOpenBattle }} onDefend={setDefending} />
+      ) : (
+        <p className="account-note">
+          {translate(lang, feeds === null ? "feed.offline" : "feed.loading")}
+        </p>
+      )}
+      {attack !== null && (
         <OnDemand
           part={defendSheet}
           sheet
@@ -229,15 +228,16 @@ export function FeedsPanel({ state, lang, feeds, onRefresh, onOrder, onOpenBattl
           }}
           props={{
             ...{ state, lang },
-            attack: defending,
+            attack,
+            over: attack.status === "pending" ? null : attackLine(lang, attack, state.now),
             onClose: () => {
               setDefending(null);
             },
             onSend: (party) => {
               const sent = onOrder({
                 type: "reinforceAlly",
-                attack: defending.id,
-                slot: defending.defenderSlot,
+                attack: attack.id,
+                slot: attack.defenderSlot,
                 party,
               });
               if (sent) {

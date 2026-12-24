@@ -57,6 +57,7 @@ export function PreySheet(props: Props) {
     <SendSheet
       lang={lang}
       testId="prey-sheet"
+      gesture="legendForecast"
       title={<PreyTitle {...props} />}
       facts={
         <>

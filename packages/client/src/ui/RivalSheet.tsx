@@ -65,6 +65,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
     <SendSheet
       lang={lang}
       testId="rival-sheet"
+      gesture="legendForecast"
       title={<RivalTitle {...known} />}
       facts={
         <>

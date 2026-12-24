@@ -134,5 +134,5 @@ export function escortBlocked(
   if (waitsForMove(state, "reinforceAlly")) return translate(lang, "state.moving");
   if (state.escort !== null) return translate(lang, "feed.busy");
   const late = escort.trip === null || state.now + escort.trip > escort.resolveAt;
-  return late ? translate(lang, "feed.tooLate") : null;
+  return late ? translate(lang, "feed.tooLate") : cellsBlocked(state, lang);
 }

@@ -26,6 +26,7 @@ import {
   raidBlocked,
 } from "./blocked";
 import { fillText, formatDuration, translate } from "./text";
+import { tutorialText } from "./tutorial";
 
 /**
  * Pourquoi une fiche ne peut pas envoyer ses cellules : une raison à la fois, la première qui
@@ -34,6 +35,8 @@ import { fillText, formatDuration, translate } from "./text";
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 6 * DAY_MS;
 const fr = (key: Parameters<typeof translate>[1]): string => translate("fr", key);
+
+const NO_TROOPS = tutorialText(fr("state.noTroops"), fr);
 
 const WORLD = { worldSeed: 27, slot: 4 };
 
@@ -134,7 +137,7 @@ describe("attaquer un rival", () => {
     expect(raidBlocked(state, { ...raid, closedFor: 119 * 60_000 }, "fr")).toBe(
       "Sur ses gardes encore 1 h 59",
     );
-    expect(raidBlocked({ ...state, troops: partyOf() }, raid, "fr")).toBe(fr("state.noTroops"));
+    expect(raidBlocked({ ...state, troops: partyOf() }, raid, "fr")).toBe(NO_TROOPS);
     expect(raidBlocked({ ...state, energy: 4 }, raid, "fr")).toBe(fr("state.noEnergy"));
   });
 });
@@ -247,7 +250,7 @@ describe("plus une cellule au nid", () => {
     const text = fillText(fr("state.allOut"), { t: back(NOW + 120_000, NOW) });
     expect(both({ ...rest, escort: returning })).toEqual([text, text]);
     const lost = { ...returning, losses: escort.party };
-    expect(both({ ...rest, escort: lost })).toEqual([fr("state.noTroops"), fr("state.noTroops")]);
+    expect(both({ ...rest, escort: lost })).toEqual([NO_TROOPS, NO_TROOPS]);
   });
 
   it("toutes dans une attaque dont le résultat tarde : la fiche ne promet pas un retour passé", () => {
@@ -293,7 +296,7 @@ describe("chasser une proie", () => {
     expect(preyBlocked(full, hunt, "fr")).toBe(fullText(full));
     const resting = { ...state, placeReadyAt: { "h:3,4": NOW + 90_000 } };
     expect(preyBlocked(resting, hunt, "fr")).toMatch(/^Se regarnit · /);
-    expect(preyBlocked({ ...state, troops: partyOf() }, hunt, "fr")).toBe(fr("state.noTroops"));
+    expect(preyBlocked({ ...state, troops: partyOf() }, hunt, "fr")).toBe(NO_TROOPS);
     expect(preyBlocked({ ...state, energy: 1 }, hunt, "fr")).toBe(fr("state.noEnergy"));
   });
 });
@@ -332,5 +335,26 @@ describe("défendre un allié", () => {
     expect(escortBlocked(escorting(state), inTime, "fr")).toBe(fr("feed.busy"));
     expect(escortBlocked(state, { ...inTime, trip: 180_000 }, "fr")).toBe(fr("feed.tooLate"));
     expect(escortBlocked(state, { ...inTime, trip: null }, "fr")).toBe(fr("feed.tooLate"));
+  });
+
+  it("sans cellule à la maison : à naître, ou toutes en route ; le retard passe devant", () => {
+    const state = { ...player(), troops: partyOf() };
+    const inTime = { trip: 60_000, resolveAt: NOW + 120_000 };
+    expect(escortBlocked(state, inTime, "fr")).toBe(NO_TROOPS);
+    expect(escortBlocked(state, { ...inTime, trip: null }, "fr")).toBe(fr("feed.tooLate"));
+    const away = after(player(), { type: "sendRaid", rival: RIVAL, party: player().troops });
+    const returnsAt = sortieTo(away, RIVAL)?.returnsAt ?? 0;
+    expect(escortBlocked(away, inTime, "fr")).toBe(
+      fillText(fr("state.allOut"), { t: back(returnsAt, NOW) }),
+    );
+  });
+
+  it("sans aucune cellule fille, la fiche dit où en faire naître", () => {
+    const nursery = fr("organelle.nursery.name");
+    expect(NO_TROOPS).toContain(nursery);
+    expect(NO_TROOPS).not.toContain("{");
+    expect(
+      tutorialText(translate("en", "state.noTroops"), (key) => translate("en", key)),
+    ).toContain(translate("en", "organelle.nursery.name"));
   });
 });

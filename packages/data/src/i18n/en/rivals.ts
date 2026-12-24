@@ -164,7 +164,7 @@ export const enRivals = {
   "feed.defendTitle": "Reinforce {name}",
   "feed.defendHint":
     "Your cells count in its defense if they arrive before the fight, then come home with their losses.",
-  "feed.trip": "Trip: {t} · fight in {c}",
+  "feed.fightIn": "Fight in {c}.",
   "feed.tooLate": "Too far: your cells would arrive after the fight.",
   "feed.busy": "Your reinforcements are already away.",
   "feed.send": "Send as reinforcements",
