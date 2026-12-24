@@ -26,9 +26,8 @@ let lastSlot = -1;
 let lastMap: ReadonlyMap<number, HumanCard> = NONE;
 let lastStamp = "";
 
-/** La case propre d’une vitrine, dans l’empreinte : un humain qui se déplace la change. */
-function cellMark(card: HumanCard): string {
-  return card.x === undefined ? "" : `:${String(card.x)}:${String(card.y)}`;
+function whereMark({ zone, x, y }: HumanCard): string {
+  return x === undefined ? `/${String(zone)}` : `/${String(zone)}:${String(x)}:${String(y)}`;
 }
 
 function refresh(state: PlayerState): void {
@@ -46,7 +45,7 @@ function refresh(state: PlayerState): void {
   lastMap = map;
   lastStamp = [...map.values()]
     .map(
-      (card) => `${String(card.slot)}@${String(card.seenAt)}${card.banner ?? ""}${cellMark(card)}`,
+      (card) => `${String(card.slot)}@${String(card.seenAt)}${card.banner ?? ""}${whereMark(card)}`,
     )
     .join();
 }

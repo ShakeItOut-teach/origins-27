@@ -10,7 +10,7 @@ import { crowdStamp, humansBySlot } from "./crowd";
 import { perSlot } from "./memo";
 import { createRng } from "./rng";
 import { MICRO } from "./types";
-import type { PlayerState } from "./types";
+import type { HumanCard, PlayerState } from "./types";
 import { seasonDay } from "./unlock";
 import type { Point } from "./world";
 
@@ -233,10 +233,14 @@ export function oceanOrganisms(worldSeed: number, day: number): readonly OceanOr
 let seenKey = "";
 let seen: readonly OceanOrganism[] = [];
 
-/**
- * Les organismes de l'océan tels que le joueur les voit : un autre humain qui s'est déplacé est
- * à la case que dit sa vitrine (R-141) ; sans case, il est à celle de sa place.
- */
+function humanAt(worldSeed: number, organism: OceanOrganism, card: HumanCard): OceanOrganism {
+  const { x, y, zone } = card;
+  if (zone >= ZONE_COUNT) return organism;
+  const cell =
+    x === undefined || y === undefined ? cellIn(worldSeed, organism.slot, zone) : { x, y };
+  return { ...organism, x: cell.x, y: cell.y, zone };
+}
+
 export function seenOrganisms(state: PlayerState, day: number): readonly OceanOrganism[] {
   const all = oceanOrganisms(state.worldSeed, day);
   const humans = humansBySlot(state);
@@ -245,9 +249,7 @@ export function seenOrganisms(state: PlayerState, day: number): readonly OceanOr
   if (key === seenKey) return seen;
   seen = all.map((organism) => {
     const card = humans.get(organism.slot);
-    return card?.x === undefined || card.y === undefined
-      ? organism
-      : { ...organism, x: card.x, y: card.y };
+    return card === undefined ? organism : humanAt(state.worldSeed, organism, card);
   });
   seenKey = key;
   return seen;
