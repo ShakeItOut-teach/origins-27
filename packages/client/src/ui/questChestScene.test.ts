@@ -111,6 +111,10 @@ describe("toucher le coffre d'une quête (ADR 0177)", () => {
       removeEventListener: () => undefined,
     }));
     vi.stubGlobal("Image", vi.fn());
+    vi.useFakeTimers();
+    vi.stubGlobal("window", { setTimeout, clearTimeout });
+    vi.stubGlobal("document", { documentElement: null });
+    vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1.1s" }));
     const written = { getBoundingClientRect: () => ({ x: 10, y: 20, width: 40, height: 20 }) };
     const asked: string[] = [];
     const top = {
@@ -142,6 +146,11 @@ describe("toucher le coffre d'une quête (ADR 0177)", () => {
         },
       );
       expect(flown, path).toEqual([]);
+      if (path === "summary") {
+        leave([scene.tree(), drawn(scene.tree())]);
+        expect(left).not.toHaveBeenCalled();
+        vi.advanceTimersByTime(1100);
+      }
       leave([scene.tree(), drawn(scene.tree())]);
       expect(flown, path).toEqual([["sugar", "energy"]]);
       expect(left, path).toHaveBeenCalledTimes(1);
@@ -154,6 +163,7 @@ describe("toucher le coffre d'une quête (ADR 0177)", () => {
       "sugar",
       "energy",
     ]);
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 

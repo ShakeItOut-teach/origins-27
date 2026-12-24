@@ -97,18 +97,15 @@ describe("un toucher fait toujours avancer, même en pleine fête (ADR 0166)", (
 });
 
 describe("un seul coffre est son propre bilan (ADR 0185)", () => {
-  it.each(["next", "touch"] as const)(
-    "posé, « Continuer » ou un toucher le ferme, sans écran de plus : %s",
-    (how) => {
-      const alone = () => held([ESSENCES]);
-      for (let touch = 0; touch < 3; touch++) alone().touch();
-      expect(alone().calm).toBe(true);
-      expect(onEnd).not.toHaveBeenCalled();
-      alone()[how]();
-      expect(onEnd).toHaveBeenCalledTimes(1);
-      expect(alone().steps.done).toBe(false);
-    },
-  );
+  it("posé, « Continuer » le ferme aussitôt, sans écran de plus", () => {
+    const alone = () => held([ESSENCES]);
+    for (let touch = 0; touch < 3; touch++) alone().touch();
+    expect(alone().calm).toBe(true);
+    expect(onEnd).not.toHaveBeenCalled();
+    alone().next();
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    expect(alone().steps.done).toBe(false);
+  });
 
   it("un toucher en pleine fête la pose, il ne ferme pas ; « Continuer » ferme et la compte passée", () => {
     const alone = () => held([MYTHIC]);

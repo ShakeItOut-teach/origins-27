@@ -45,6 +45,10 @@ Dessiné sur la planche :
 - **Un toucher ferme un coffre de héros seul une fois sa scène posée**, où que l'on touche. C'est la suite de
   G-17, où toucher fait avancer : il n'y a plus rien après. Un toucher pendant la fête la pose sans fermer.
 - **Toucher à côté du bilan ne ferme pas** : qui touche vite pour passer dix coffres le fermerait sans le lire.
+- **Rien ne se ferme avant d'avoir pu être lu.** Pendant 1,1 s (`--dur-read`), le toucher sur un coffre seul
+  déjà posé et le « Continuer » du bilan des héros ne font rien : un double toucher fermait ce qu'il venait de
+  montrer. Le délai part de l'arrivée du bilan, même quand les coffres s'ouvrent à la suite. La croix, Échap et
+  le « Continuer » d'un coffre seul restent immédiats.
 - **Un héros débloqué qui a aussi reçu des essences** montre les deux, « Débloqué » et « +5 ».
 - **Un héros déjà au joueur** est net, sans mot. Sa barre dit le chemin vers sa prochaine étoile, comme à
   l'ouverture. À cinq étoiles, « Toutes ses étoiles » la remplace, et sa ligne va en bas. Avant que les héros

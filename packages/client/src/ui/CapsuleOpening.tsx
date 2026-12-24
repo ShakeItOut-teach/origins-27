@@ -105,7 +105,7 @@ export function CapsuleOpening(props: {
             {open && !over && revealSaid(lang, reveal)}
           </p>
           {over ? (
-            <CapsuleSummary reveals={reveals} lang={lang} onContinue={close.onClose} />
+            <CapsuleSummary reveals={reveals} lang={lang} onContinue={run.end} />
           ) : (
             <CapsuleScene
               key={steps.index}
