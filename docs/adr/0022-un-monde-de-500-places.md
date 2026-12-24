@@ -13,6 +13,8 @@ a pas. Les six autres restent ouverts.
 
 Mise à jour du 24/12/2026 (décidé, pas encore construit) : un océan plein accueillera dix joueurs de
 plus, 501 à 510, seulement des amis invités par un lien (ADR 0186). Le 501ᵉ joueur venu sans lien va toujours dans un autre monde.
+Le point 8 de « Ce qui reste à décider » (redonner la place d'un compte supprimé) y reçoit une réponse provisoire, choix de
+Claude : oui, à un ami invité, la place étant rendue propre. La question est posée au propriétaire (ADR 0186).
 
 ## Contexte
 

@@ -180,7 +180,7 @@ autre océan » :
 
 ### 5.1 Inviter
 
-1. Chaque joueur a **un lien et un QR code à lui**, réutilisables sans limite de temps. Le lien est
+1. Chaque joueur a **un lien et un QR code à lui**, réutilisables sans limite de temps, tant que le compte garde ce code (9.1). Le lien est
    `https://origins27.com/?ami=` suivi de son code. Le QR code contient ce lien et rien d'autre.
 2. **Un ami invité est un compte neuf** : il n'a jamais eu ni partie, ni place, ni première visite. Ouvrir le
    lien avec une partie existante ouvre cette partie (F-06), puis la fiche de qui l'a donné s'il est dans le même océan
@@ -225,12 +225,17 @@ autre océan » :
    tirage semé (B-19).
 2. La base donne la première encore libre, sous le verrou de la saison.
 3. **Repli (choix de Claude)** : aucune libre, la plus proche au-delà de 60 cases ; jamais à moins de 25.
-4. Une place libérée par un compte supprimé peut resservir, même dans un océan fermé aux nouveaux.
+4. Une place libérée par un compte supprimé peut resservir à un ami invité, même dans un océan fermé aux nouveaux.
+   **Choix de Claude, qui répond au point 8 resté ouvert de l'ADR 0022** : la question lui est posée (partie 11), et la
+   place est rendue propre avant de servir (7.3).
 5. **Océan plein** : une des dix places d'invités, 501 à 510 (5.4).
 6. **Les dix places prises aussi** : l'ami naît dans un autre océan (« C'est bien ça »), par `prendre_place`, dans l'océan
    ouvert. **Choix de Claude** : le coffre compte, le lien d'ami est gardé, les avantages dorment. L'arrivée le dit : _L'océan de … est
    plein. Vous naissez dans un autre._ Rien ne passe d'un océan à l'autre (ADR 0023).
-7. **À la saison suivante**, un joueur qui a des amis est placé, s'il reste de la place, dans l'océan du premier
+7. **Qui invite n'a pas encore de place dans la saison en cours** (pas revenu depuis une remise à zéro) : l'invité naît par
+   `prendre_place`, comme sans lien. L'invitation et l'amitié s'écrivent, le coffre compte, les avantages dorment tant qu'ils
+   ne sont pas dans le même océan. L'arrivée ne dit pas que l'océan est plein. L'entrée n'est jamais refusée.
+8. **À la saison suivante**, un joueur qui a des amis est placé, s'il reste de la place, dans l'océan du premier
    d'entre eux qui a déjà le sien. **Proposition**, tirée de « Obligatoirement dans le même monde » ; elle attend sa
    réponse (partie 11) et le code du passage de saison, qui n'existe pas (fait 14).
 
@@ -339,12 +344,18 @@ Amis montre la liste et les demandes reçues ; toucher une ligne ouvre la fiche.
 3. **Accepté** : amis tout de suite, dans les deux sens. Qui a demandé lit _… est votre ami._
 4. **Refusé** : la demande disparaît chez qui refuse. L'autre continue de lire _Demande envoyée_ : on ne lui dit pas le
    refus, personne n'a à se justifier.
-5. **Une demande vit sept jours**, puis s'efface. On ne redemande pas au même joueur avant.
-6. **Dix demandes en cours au plus** par joueur.
-7. **Les deux se demandent l'un l'autre** : ils sont amis, sans attendre.
+5. **Une demande vit sept jours**, puis s'efface. On ne redemande pas au même joueur avant. Acceptée, elle s'efface tout de
+   suite ; refusée, elle reste, close, jusqu'à ses sept jours.
+6. **Dix demandes au plus en sept jours** par joueur, refusées comprises : une place qui se libérerait trahirait le refus.
+   Une demande acceptée ne compte plus.
+7. **Les deux se demandent l'un l'autre** : ils sont amis, sans attendre. Une demande refusée depuis moins de sept jours vaut
+   encore : si celui qui a refusé demande à son tour, ils sont amis tout de suite.
 8. **Trente amis** : à trente, _Demander en ami_ dit _Vous avez trente amis._ On peut demander à un joueur qui en a
-   trente : rien ne révèle son compte ; lui lit qu'il doit d'abord faire une place.
-9. **Dès le palier 4 pour les deux** (la vitrine dit le palier). Avant, le bouton n'existe pas (F-03).
+   trente : rien ne révèle son compte ; lui lit qu'il doit d'abord faire une place. Si c'est qui a demandé qui n'a plus de
+   place, _Accepter_ ne change rien : la demande reste jusqu'à ses sept jours, et la fiche dit _… n'a plus de place pour un
+   ami en ce moment._ Même réponse si deux demandes se croisent (point 7) et que l'un des deux est à trente.
+9. **Dès le palier 4 de qui regarde** ; avant, le bouton n'existe pas (F-03). Si c'est l'autre qui n'y est pas encore (la
+   vitrine dit son palier), le bouton est éteint et dit : _Une espèce encore jeune : on peut lui demander dès son palier 4._
 10. **Un organisme simulé** n'a pas ce bouton, et le serveur refuse la demande.
 
 **Ce que cela ne donne pas** : ni coffre, ni pour l'un ni pour l'autre ; rien dans les dix places à remplir, ni dans le
@@ -405,17 +416,23 @@ Cinq, pour les amis seulement : la photo n'en a plus besoin (7.6). Toutes : RLS 
 `revoke all … from public, anon, authenticated`, aucune politique. Seules des fonctions `security definer set search_path = ''` y touchent, avec `grant execute … to service_role`
 (B-09, B-10). Toutes : `on delete cascade` vers `auth.users`.
 
-| Table           | Colonnes                                                                          | Bornes                                                                                                   |
-| --------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `codes_ami`     | `joueur` (clé), `code` unique, `bonus_gagne_le`, `bonus_pris_le`                  | une ligne par compte                                                                                     |
-| `invitations`   | `invite` (clé), `inviteur`, `saison`, `cree_le`, `compte_le`, `payee`, `prise_le` | un compte n'est invité qu'une fois ; 300 en attente au plus par inviteur ; index `(inviteur, compte_le)` |
-| `amities`       | `numero`, `petit`, `grand` (`petit < grand`), `cree_le`, `finie_le`               | un seul lien en cours par paire ; 30 par joueur ; index sur `grand`                                      |
-| `nouvelles_ami` | `id`, `joueur`, `sorte`, `amitie`, `cree_le`, `vue_le`                            | effacées après 30 jours, par lots (B-13)                                                                 |
-| `demandes_ami`  | `saison`, `de`, `vers` (clé), `cree_le`, `close_le`                               | dix en cours par joueur ; une par paire et par sens ; effacées après 7 jours, par lots (B-13)            |
+| Table           | Colonnes                                                                                                              | Bornes                                                                                                                                                                                       |
+| --------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `codes_ami`     | `joueur` (clé), `code` unique, `comptes`, `payes`, `saison_payes`, `coffres_gagnes`, `coffres_pris`, `bonus_gagne_le` | une ligne par compte ; `coffres_pris` jamais au-dessus de `coffres_gagnes`                                                                                                                   |
+| `invitations`   | `invite` (clé), `inviteur`, `saison`, `cree_le`, `compte_le`                                                          | un compte n'est invité qu'une fois ; 300 en attente au plus par inviteur, la 301e est toujours inscrite (7.3) ; index `(inviteur, compte_le)`                                                |
+| `amities`       | `numero`, `petit`, `grand` (`petit < grand`), `cree_le`, `finie_le`                                                   | un seul lien en cours par paire ; 30 par joueur ; index sur `grand`                                                                                                                          |
+| `nouvelles_ami` | `id`, `joueur`, `sorte`, `autre`, `cree_le`, `vue_le`                                                                 | effacées après 30 jours, par lots (B-13)                                                                                                                                                     |
+| `demandes_ami`  | `saison`, `de`, `vers` (clé), `cree_le`, `close_le`                                                                   | dix par joueur en sept jours, refusées comprises ; une par paire et par sens ; `close_le` veut dire « refusée » : une demande acceptée est effacée ; effacées après 7 jours, par lots (B-13) |
 
 - **Le code** : six signes parmi 31 (sans 0, O, 1, I, L), tirés par `crypto` côté serveur. Il ne vient ni du
   nom, ni du compte, ni de l'heure : il ne dit rien du joueur (C-09). Le « nom + code » de l'ADR 0028 n'est
   pas construit ici : le lien le remplace pour inviter.
+- **Le compte des coffres est sur la ligne de l'inviteur**, dans `codes_ami` : `comptes`, tous ses amis comptés (pour le
+  dixième) ; `payes`, ceux de la saison `saison_payes` (les trente), remis à zéro quand la saison en cours change, quelle que
+  soit la saison de naissance de l'invité ; `coffres_gagnes` et `coffres_pris`. Rien n'y désigne un invité, et rien n'y
+  baisse quand un invité supprime son compte.
+- **`autre`**, dans `nouvelles_ami`, est le compte dont parle la nouvelle, effacée avec lui. Le serveur en tire le nom et la
+  place ; une demande reçue ou un invité arrivé quand la liste est pleine n'ont pas d'amitié à citer.
 - **`demandes_ami` vise un joueur, trouvé par sa place** dans l'océan de qui demande ; le site ne reçoit jamais
   d'identifiant de compte.
 - **Une amitié finie** garde sa ligne jusqu'à l'effacement de la saison : la détection de triche la voit encore
@@ -443,8 +460,8 @@ Cinq, pour les amis seulement : la photo n'en a plus besoin (7.6). Toutes : RLS 
 - Un code inconnu, abîmé ou le sien **n'empêche jamais d'entrer** : la partie naît comme d'habitude.
 - Chaque chemin nouveau entre dans `SERVER_ROUTES` et prend son jeton d'abord (`data/src/limits.ts`,
   `server/src/router.ts:244-254`) ; sans limite, il ne compile pas.
-- Les nombres (30 amis, 30 payés, 10, palier 4, 25, 60, 300, 10 places d'invités) vont dans
-  `data`, et arrivent en paramètres à la base (B-03, B-24).
+- Les nombres (30 amis, 30 payés, 10, palier 4, 25, 60, 300, 10 places d'invités, dix demandes, sept jours d'une demande,
+  30 jours de nouvelles) vont dans `data`, et arrivent en paramètres à la base (B-03, B-24).
 
 ### 7.3 Naître par un lien
 
@@ -456,11 +473,20 @@ places voulues et celle des numéros d'invités, dans l'ordre préféré :
 2. elle vérifie que le compte est neuf : aucune ligne dans `etats_joueur`, `places` ni `arrivees` (cette dernière
    survit à une remise à zéro) ;
 3. elle prend, dans l'océan de l'inviteur, la première place libre de la liste ; sinon le premier numéro d'invité
-   libre, de 500 à 509 ; sinon elle passe par `prendre_place` ;
-4. elle écrit l'invitation, l'amitié (si aucun des deux n'est à 30) et la nouvelle, **dans la même
-   transaction** ;
-5. elle rend la place, et « invité » ou non. Rejouée, elle rend la même chose : si l'écriture de la partie
-   échoue ensuite, l'essai suivant retrouve sa place et son coffre.
+   libre, de 500 à 509 ; sinon elle passe par `prendre_place`. Si l'inviteur n'a pas de place dans la saison en cours, elle
+   passe tout de suite par `prendre_place` (5.3) ;
+4. elle prend le verrou d'amis des deux joueurs (7.4), **puis** compte leurs amis, et écrit l'invitation, l'amitié (si aucun
+   des deux n'est à 30) et la nouvelle, **dans la même transaction** ;
+5. elle rend la place, et l'un des trois cas : place d'invité, océan plein, ou ni l'un ni l'autre. Rejouée, elle rend la
+   même chose : si l'écriture de la partie échoue ensuite, l'essai suivant retrouve sa place et son coffre.
+
+**La 301e invitation en attente** : sous le verrou de la ligne `codes_ami` de l'inviteur, elle compte d'abord celles arrivées au
+palier 4 (7.4). S'il en reste 300, la plus ancienne encore en attente s'efface, et la nouvelle s'écrit. L'invité effacé garde sa
+partie et son amitié.
+
+**Une place qui a déjà servi est rendue propre**, ordinaire ou d'invité, sinon le nouveau venu hériterait de l'ancien :
+`prendre_place_ami` efface, dans la même transaction, les voix de `votes_chef` de cet océan dont `candidat` est cette place ;
+`noter_attaque`, avec la même signature, ignore une attaque partie avant le `places.pris_le` du défenseur.
 
 Le moteur met le coffre dans la partie neuve, et la case de l'invité (5.4) ; la base ne connaît aucune règle (B-03).
 Les bornes tiennent : `prendre_place` ne donne que 0 à 499, `prendre_place_ami` refuse un numéro au-delà de 509, et la
@@ -471,25 +497,38 @@ lien** peut recevoir une place d'invité.
 
 **Compter est paresseux**, comme le reste du jeu. À la visite de l'inviteur et à l'ouverture de sa page,
 `compter_amis` verrouille sa ligne de `codes_ami`, puis regarde les invitations en attente dont la partie est au
-palier 4 (`etat ->> 'tier'`, déjà lu ainsi dans `mig/20261125000001_autour_du_jeu.sql:302`). Elle écrit
-`compte_le`, `payee` si moins de 30 l'ont été cette saison, et `bonus_gagne_le` au dixième. Rien ne s'ajoute aux
-ordres de l'invité, et rien ne se perd : la vérité est sa partie. Seule `invitations` compte : une amitié par accord n'y écrit
-rien, donc elle ne peut donner ni coffre ni bonus. Coût : un appel de plus par visite de qui a un
-code, en même temps que celui des sanctions (`server/src/play.ts:155-158`).
+palier 4 (`etat ->> 'tier'`, déjà lu ainsi dans `mig/20261125000001_autour_du_jeu.sql:302`). Pour chacune, elle écrit
+`compte_le` et ajoute un à `comptes` ; elle ajoute un à `payes` et à `coffres_gagnes` si `payes` est à moins de 30 cette
+saison. Quand `comptes` atteint dix sans bonus déjà gagné, elle écrit `bonus_gagne_le` et ajoute dix à `coffres_gagnes`. Rien
+ne s'ajoute aux ordres de l'invité. Rien ne se perd tant que sa partie existe : la vérité est sa partie, et une remise à zéro
+compte d'abord (9.1). Un compte supprimé avant d'être compté ne compte pas. Seule `invitations` compte : une amitié par
+accord n'y écrit rien, donc elle ne peut donner ni coffre ni bonus. Coût : un appel de plus par visite de qui a un code, en
+même temps que celui des sanctions (`server/src/play.ts:155-158`).
 
 **Prendre** passe par le moteur (B-01 à B-06) :
 
-1. le serveur lit les coffres gagnés et pas encore pris, et les donne au moteur par le contexte de l'ordre (comme
+1. le serveur lit leur nombre _n_, `coffres_gagnes` moins `coffres_pris`, et le donne au moteur par le contexte de l'ordre (comme
    `contextFor`, `server/src/war.ts:285-311`). L'appareil, sans ce contexte, ne prédit rien et attend ;
 2. le moteur ajoute les coffres, ou refuse quand il n'y a rien à prendre ;
-3. `enregistrer_coffres_ami` appelle `enregistrer` (version et identifiant d'ordre), et ne marque `prise_le` et
-   `bonus_pris_le` **que si la partie a été écrite**, dans la même transaction.
+3. `enregistrer_coffres_ami` reçoit ce même _n_. Elle appelle `enregistrer` (version et identifiant d'ordre), puis ajoute _n_ à
+   `coffres_pris`, **seulement si la partie a été écrite** et sans dépasser `coffres_gagnes`, dans la même transaction ;
+   sinon rien n'est écrit. Un ami compté entre la lecture et l'écriture reste donc à prendre.
 
 Deux téléphones en même temps : le premier passe ; le second trouve une autre version, relit, et ne trouve plus
 rien. Le même ordre rejoué rend la première réponse.
 
-**L'ordre des verrous** (B-29) : la saison ; puis les parties, par identifiant croissant ; puis `codes_ami`, par
-identifiant croissant ; puis les autres tables d'amis. Aucune fonction ne verrouille une partie après `codes_ami`.
+**L'ordre des verrous** (B-29) :
+
+1. la saison ;
+2. les parties, par identifiant croissant ;
+3. **le verrou d'amis de chaque joueur**, `pg_advisory_xact_lock(<clé à lui>, hashtext(joueur))`, par identifiant croissant,
+   comme `donner_avis` et `ecrire_message` : il ne demande aucune ligne déjà écrite ;
+4. `codes_ami`, par identifiant croissant ;
+5. les autres tables d'amis.
+
+`prendre_place_ami`, `demander_ami`, `repondre_ami` et la part d'amis de `transferer` prennent le verrou d'amis des deux
+joueurs **avant de compter** amis ou demandes. `compter_amis` n'a besoin que de sa ligne de `codes_ami`. Aucune fonction ne
+verrouille une partie après un verrou d'amis.
 
 ### 7.5 Les renforts et la montée
 
@@ -509,15 +548,18 @@ identifiant croissant ; puis les autres tables d'amis. Aucune fonction ne verrou
   rien n'est payé. Le premier monte, l'autre le rejoint quand il monte.
 - Le chef d'alliance et les téléportations à garder trois jours restent à R-141.
 
-**Demander et répondre** (5.6) :
+**Demander, répondre et finir** (5.6) :
 
 - `demander_ami` trouve le joueur par sa place dans l'océan de qui demande. Elle refuse une place sans vrai joueur, la
-  sienne, un ami, un onzième envoi, une demande de moins de sept jours, un palier trop bas. Si l'autre a déjà
-  demandé, elle fait l'amitié. Elle écrit la demande et la nouvelle ensemble.
-- `repondre_ami` : seul le joueur visé répond. Accepter verrouille les deux lignes de `codes_ami`, dans l'ordre des
-  identifiants, puis compte les amis des deux : deux acceptations au même instant ne font jamais trente et un.
-  L'amitié, la demande close et la nouvelle s'écrivent ensemble. Rejouée, même réponse.
-- Deux demandes croisées au même instant prennent les mêmes deux verrous dans le même ordre : une seule amitié.
+  sienne, un ami, un onzième envoi en sept jours, une demande de moins de sept jours, un palier trop bas. Si l'autre a déjà
+  demandé, même s'il a été refusé, elle fait l'amitié. Elle écrit la demande et la nouvelle ensemble.
+- `repondre_ami` : seul le joueur visé répond. Accepter prend le verrou d'amis des deux (7.4), puis compte les amis des
+  deux : deux acceptations au même instant ne font jamais trente et un. L'un des deux à trente : rien ne s'écrit, la réponse
+  dit lequel. Sinon l'amitié et la nouvelle s'écrivent, et la demande s'efface, dans la même transaction. Refuser écrit
+  `close_le`. Rejouée, même réponse : après une acceptation, c'est l'amitié en cours qui la donne.
+- Deux demandes croisées au même instant prennent les deux mêmes verrous d'amis dans le même ordre : une seule amitié.
+- `finir_ami` ne finit qu'une amitié en cours dont le joueur qui demande est l'un des deux. Un numéro inconnu, déjà fini, ou
+  celui d'autres joueurs reçoit la même réponse, et rien ne change.
 
 ### 7.6 Le portrait
 
@@ -546,7 +588,7 @@ ajouter à `transferer` ni à la remise à zéro. Une partie neuve n'a pas de po
 | Un ami                                    | portrait, nom, zone, « Voir sur la carte », et s'il compte déjà               | courriel, adresse, heures, troupes, réserves, identifiant de compte |
 | Un ami d'un autre océan                   | portrait et nom                                                               | sa place                                                            |
 | Qui ouvre un lien                         | portrait et nom de qui invite ; sa fiche si l'on joue déjà dans le même océan | d'ailleurs : son océan, sa place                                    |
-| Qui reçoit une demande                    | la fiche de qui demande, déjà ouverte à tous                                  | combien d'amis il a                                                 |
+| Qui reçoit une demande                    | la fiche de qui demande, déjà ouverte à tous                                  | combien d'amis il a, sauf qu'il est à trente au moment d'accepter   |
 | Un espion, Récepteurs de niveau 3 ou plus | les amis de la cible dans cet océan, 30 au plus                               | ses amis d'ailleurs, ses invitations                                |
 
 - La zone et la case d'un joueur sont déjà sur la carte pour tous : les montrer à un ami n'apprend rien. La note
@@ -561,9 +603,9 @@ ajouter à `transferer` ni à la remise à zéro. Une partie neuve n'a pas de po
 
 | Triche                                                                                 | Parade                                                                                                                                                                                                                                                                                                | Ce qui reste possible                                                                                                  |
 | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| 1. Faux comptes pour les coffres                                                       | palier 4 ; 30 payés par saison ; bonus une fois                                                                                                                                                                                                                                                       | 40 coffres au plus : 10,8 % des 372 d'une saison bien remplie. Dix minutes environ par faux compte (note des planches) |
+| 1. Faux comptes pour les coffres                                                       | palier 4 ; 30 payés par saison ; bonus une fois ; le compte est sur la ligne de l'inviteur : supprimer un faux compte ne rend pas de place                                                                                                                                                            | 40 coffres au plus : 10,8 % des 372 d'une saison bien remplie. Dix minutes environ par faux compte (note des planches) |
 | 2. Le même compte invité deux fois, ou soi-même                                        | `invite` est la clé ; la base vérifie le compte neuf ; son propre code est ignoré                                                                                                                                                                                                                     | vider son navigateur fait un autre compte neuf : c'est la triche 1                                                     |
-| 3. Rejouer la prise, deux appareils                                                    | marque et coffres écrits ensemble                                                                                                                                                                                                                                                                     | rien                                                                                                                   |
+| 3. Rejouer la prise, deux appareils                                                    | les coffres pris et la partie s'écrivent ensemble, du nombre exact donné au moteur (7.4)                                                                                                                                                                                                              | rien                                                                                                                   |
 | 4. Un ami pillé toujours dans le même sens                                             | un signalement `amis_pillages`, jugé comme `meme_ip_pillages` (`mig/20261204000001_sanctions_triche.sql:228-252`) : trois pillages en sept jours sans retour (`CHEAT`, `data/src/cheat.ts`), avertissement seul si rien n'a été pris en retour de toute la saison, sinon « à regarder » avec les 20 % | piller deux fois par semaine                                                                                           |
 | 5. Défaire l'amitié juste avant de piller                                              | la détection lit aussi les amitiés finies cette saison                                                                                                                                                                                                                                                | rien                                                                                                                   |
 | 6. Devenir amis pour cacher deux comptes d'une même adresse                            | **le signalement de même adresse reste**, et dit au gardien que les comptes sont amis. La note des planches proposait de ne plus en créer : ce serait offrir la cachette                                                                                                                              | un frère et une sœur sont à regarder, jamais punis pour cela                                                           |
@@ -571,8 +613,10 @@ ajouter à `transferer` ni à la remise à zéro. Une partie neuve n'a pas de po
 | 8. Deviner des codes                                                                   | 30 essais par minute ; 887 millions de codes ; un code ne donne qu'un nom et un portrait                                                                                                                                                                                                              | rien d'utile                                                                                                           |
 | 9. Porter un portrait pas gagné                                                        | le moteur refuse, chez le serveur                                                                                                                                                                                                                                                                     | rien                                                                                                                   |
 | 10. Prendre une place d'invité sans être invité, ou vider les dix avec de faux comptes | seul un compte neuf arrivé par un code, dans un océan plein ; R-22                                                                                                                                                                                                                                    | dix faux comptes prennent les dix places d'un océan : l'ami suivant naît ailleurs, personne d'autre n'y perd           |
-| 11. Couvrir un joueur de demandes                                                      | une par joueur et par sept jours, dix en cours, aucun texte libre ; un refus la retire tout de suite                                                                                                                                                                                                  | dix comptes, dix demandes : dix lignes à refuser                                                                       |
+| 11. Couvrir un joueur de demandes                                                      | une par joueur et par sept jours, dix en sept jours, aucun texte libre ; un refus la retire tout de suite                                                                                                                                                                                             | dix comptes, dix demandes : dix lignes à refuser                                                                       |
 | 12. Devenir amis par accord pour des coffres                                           | seule `invitations` compte, et elle demande un compte neuf                                                                                                                                                                                                                                            | rien                                                                                                                   |
+| 13. Finir l'amitié de deux autres joueurs                                              | la base ne finit qu'une amitié dont on est l'un des deux ; un numéro étranger et un numéro inconnu ont la même réponse                                                                                                                                                                                | rien                                                                                                                   |
+| 14. 300 faux comptes pour bloquer les vrais amis de quelqu'un                          | la 301e invitation est inscrite, la plus ancienne en attente s'efface ; R-22                                                                                                                                                                                                                          | des invitations en attente repoussées, jamais un ami déjà compté                                                       |
 
 Même Wi-Fi : jamais un refus. Le nombre d'amis comptés venus de la même adresse que qui les a invités se
 **mesure**, sans nom. La vraie barrière contre les comptes en masse est la limite par adresse à la création
@@ -588,8 +632,20 @@ Même Wi-Fi : jamais un refus. Le nombre d'amis comptés venus de la même adres
   `mig/20261203000012_compter_le_podium.sql:622-692`).
 - Chaque table entre dans la liste **gardée** de l'opération de remise à zéro et de son test, dans la branche qui
   la crée, sinon l'opération s'arrête (fait 15). Le futur « restart » qui garde les souvenirs les garde.
-- `transferer` les déplace toutes. Si le compte d'arrivée a déjà un code ou des amis, il garde les siens et reçoit
-  les autres, 30 au plus. Le portrait suit la partie, sans rien de plus.
+- **Une remise à zéro et le passage de saison comptent d'abord** toutes les invitations en attente dont la partie est au
+  palier 4, avec le calcul de `compter_amis` et le palier reçu en paramètre, dans la même transaction et avant d'effacer les
+  parties. Ces amis comptent dans la saison qui finit.
+- **Un invité déjà compté qui supprime son compte** laisse une place remplie, sans nom ; rien n'est repris à qui l'a invité.
+- **`transferer`**, de la partie anonyme P vers le compte Q, dans la même transaction que la partie :
+  - les compteurs de `codes_ami` s'additionnent (`payes`, pour la saison en cours seulement) ; le bonus est tenu pour gagné si
+    l'un des deux l'a eu ;
+  - si Q a déjà un code, celui de P cesse de marcher : son lien ouvre le jeu comme un code inconnu (7.2), et l'onglet montre
+    celui du compte. Sinon, celui de P suit ;
+  - l'invitation reçue par P ne suit que si Q est un compte neuf (7.3, point 2) et n'a pas la sienne ; sinon elle s'efface ;
+  - les invitations faites par P passent à Q, sauf celle de Q lui-même, qui s'efface ;
+  - l'amitié entre P et Q s'efface ; un ami commun ne garde qu'un lien ; `petit` et `grand` sont remis dans l'ordre ; Q garde
+    ses amis et reçoit ceux de P, 30 au plus.
+- Le portrait suit la partie ; le titre d'APEX se relit si elle n'en a pas (7.6).
 - Sans courriel donné, une réinstallation perd tout, comme la partie aujourd'hui : l'onglet Amis le dit, avec le
   chemin vers Réglages.
 - Les demandes s'effacent après sept jours, avec la saison, et ne suivent pas une partie retrouvée par courriel.
@@ -705,21 +761,21 @@ besoin. Si c'est non, les liens s'effacent avec la saison.
 
 Chacune part de `prochaine-version`, se livre seule et passe par `/revue`.
 
-|        | Branche            | Ce qu'elle touche                                                                                                                                         | Ce qui la vérifie                                                                                                                                                                                                                                  |
-| ------ | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| livrée | `vraie-case`       | les défauts des faits 18 et 19 ; dans `prochaine-version` (85505b33, ADR 0189), pas encore en ligne                                                       | `true-cell.test.ts`, `shared-cell.test.ts`, `climb.test.ts` ; `pnpm test:mondes` vert, deux mondes sur huit un peu changés                                                                                                                         |
-| 2      | `portrait-donnees` | listes de `data`, `choosePortrait`, le portrait et le titre d'APEX dans la partie (version 38), vitrine, `RankRow` avec place et portrait                 | seuls les champs prévus sortent (B-18) ; mot inconnu ; figure pas gagnée refusée par le serveur ; partie neuve sans portrait ; exemple figé de la 37                                                                                               |
-| 3      | `profil-onglets`   | `AccountSheet.tsx` en onglets, Profil et Réglages, le dessin du portrait et son choix, l'icône « Ma partie » ; Amis absent tant qu'il n'existe pas (F-03) | tout l'ancien menu répond ; clavier ; 320 px ; captures ; `firstLoad.test.ts` ; poids                                                                                                                                                              |
-| 4      | `fiche-de-joueur`  | la fiche d'un joueur, ouverte depuis le classement ; le portrait dans l'océan                                                                             | captures téléphone et ordinateur ; vitrine ancienne ; ouverture par palier                                                                                                                                                                         |
-| 5      | `places-invitees`  | les places 501 à 510 dans le moteur et les quatre appels du serveur (5.4), la règle B-14 ; aucun écran, aucune migration                                  | dix invités : cases distinctes dans les quatre zones, les 500 autres au même endroit ; classement de 510 ; vitrine 510 écartée ; naissance près de l'ami, case prise ou libre ; clôture et tournoi d'un océan de 510 ; `pnpm test:mondes` inchangé |
-| 6      | `amis-donnees`     | `data`, tables d'amis, `/amis`, naissance par un lien, `takeFriendChests`, sans écran                                                                     | 501e joueur invité et pas invité ; 511e ; deux onglets ; deux arrivées ensemble ; ordre rejoué ; deux prises ensemble ; compte ancien ; 31e ami ; droits ; `transferer` ; `remise-a-zero.sql`                                                      |
-| 7      | `amis-triche`      | `amis_pillages`, l'avertissement avant le troisième pillage, « amis » sur un signalement de même adresse                                                  | trois pillages ; un retour ; amitié finie avant de piller ; rejeu                                                                                                                                                                                  |
-| 8      | `amis-page`        | onglet Amis (B), lien, QR code, arrivée de l'ami, point jaune, « Ne plus être amis », confidentialité, mesures                                            | QR relu par un essai ; `?ami=` par l'ancienne adresse ; F-06 ; F-13 ; dix puis trente places                                                                                                                                                       |
-| 9      | `amis-deja-la`     | `demandes_ami`, `demander` et `repondre` ; les boutons sur la fiche d'un joueur, les demandes dans l'onglet, le lien ouvert par qui joue déjà (5.6)       | deux demandes croisées ; deux acceptations au 30e ami ; refus pas dit ; demande rejouée ; sept jours ; autre océan ; ni coffre ni place ; droits                                                                                                   |
-| 10     | `amis-renforts`    | la mesure de la partie 10 **d'abord** ; renfort écrit avec l'ordre (B-06) ; amis dans `reinforceAlly` et `lire_fils` ; la limite si la mesure la demande  | robots ; combat à 30 aidants ; ordre et renfort écrits ensemble ou pas du tout ; ami d'un autre océan refusé                                                                                                                                       |
-| 11     | `amis-montee`      | `near` dans `migrate`, _S'installer près de …_, la nouvelle à l'ami                                                                                       | case prise ; ami d'une autre zone ; ami à une place d'invité ; rien payé si refusé                                                                                                                                                                 |
-| 12     | `amis-espion`      | les amis dans le rapport d'espionnage, version 39                                                                                                         | Récepteurs 2 et 3, avec et sans l'Œil ; exemple figé de la version 38                                                                                                                                                                              |
-| 13     | `portrait-recits`  | le portrait dans les Récits, les rapports et les listes, à la place de `FoeFace`                                                                          | captures ; rapport ancien                                                                                                                                                                                                                          |
+|        | Branche            | Ce qu'elle touche                                                                                                                                         | Ce qui la vérifie                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------ | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| livrée | `vraie-case`       | les défauts des faits 18 et 19 ; dans `prochaine-version` (85505b33, ADR 0189), pas encore en ligne                                                       | `true-cell.test.ts`, `shared-cell.test.ts`, `climb.test.ts` ; `pnpm test:mondes` vert, deux mondes sur huit un peu changés                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 2      | `portrait-donnees` | listes de `data`, `choosePortrait`, le portrait et le titre d'APEX dans la partie (version 38), vitrine, `RankRow` avec place et portrait                 | seuls les champs prévus sortent (B-18) ; mot inconnu ; figure pas gagnée refusée par le serveur ; partie neuve sans portrait ; exemple figé de la 37                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| 3      | `profil-onglets`   | `AccountSheet.tsx` en onglets, Profil et Réglages, le dessin du portrait et son choix, l'icône « Ma partie » ; Amis absent tant qu'il n'existe pas (F-03) | tout l'ancien menu répond ; clavier ; 320 px ; captures ; `firstLoad.test.ts` ; poids                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 4      | `fiche-de-joueur`  | la fiche d'un joueur, ouverte depuis le classement ; le portrait dans l'océan                                                                             | captures téléphone et ordinateur ; vitrine ancienne ; ouverture par palier                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 5      | `places-invitees`  | les places 501 à 510 dans le moteur et les quatre appels du serveur (5.4), la règle B-14 ; aucun écran, aucune migration                                  | dix invités : cases distinctes dans les quatre zones, les 500 autres au même endroit ; classement de 510 ; vitrine 510 écartée ; naissance près de l'ami, case prise ou libre ; clôture et tournoi d'un océan de 510 ; `pnpm test:mondes` inchangé                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 6      | `amis-donnees`     | `data`, tables d'amis, `/amis`, naissance par un lien, `takeFriendChests`, sans écran                                                                     | 501e joueur invité et pas invité ; 511e ; inviteur sans place dans la saison ; deux onglets ; deux arrivées ensemble ; ordre rejoué ; deux prises ensemble ; invité compté puis supprimé : ni place rendue, ni coffre perdu ; ami compté entre la lecture et l'écriture d'une prise ; 301e invitation ; compte ancien ; 31e ami ; finir l'amitié des autres : rien ne change ; place redonnée, ordinaire et d'invité : ni voix de chef, ni attaque en route héritée ; droits ; `transferer` : bonus déjà gagné d'un côté, amitié entre les deux comptes, ami commun, l'un invité par l'autre, deux invitations reçues, code de P ; `remise-a-zero.sql`, qui compte d'abord |
+| 7      | `amis-triche`      | `amis_pillages`, l'avertissement avant le troisième pillage, « amis » sur un signalement de même adresse                                                  | trois pillages ; un retour ; amitié finie avant de piller ; rejeu                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 8      | `amis-page`        | onglet Amis (B), lien, QR code, arrivée de l'ami, point jaune, « Ne plus être amis », confidentialité, mesures                                            | QR relu par un essai ; `?ami=` par l'ancienne adresse ; F-06 ; F-13 ; dix puis trente places                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 9      | `amis-deja-la`     | `demandes_ami`, `demander` et `repondre` ; les boutons sur la fiche d'un joueur, les demandes dans l'onglet, le lien ouvert par qui joue déjà (5.6)       | deux demandes croisées ; deux acceptations au 30e ami ; à 29 amis, une naissance par un lien et une acceptation en même temps ; deux joueurs sans ligne `codes_ami` ; accepter quand qui a demandé est à trente ; dix demandes dont une refusée : la onzième est refusée ; amitié finie le lendemain : on peut redemander ; l'autre au palier 3 : bouton éteint avec sa raison ; soi-même au palier 3 : aucun bouton ; refus pas dit ; demande rejouée ; sept jours ; autre océan ; ni coffre ni place ; droits                                                                                                                                                            |
+| 10     | `amis-renforts`    | la mesure de la partie 10 **d'abord** ; renfort écrit avec l'ordre (B-06) ; amis dans `reinforceAlly` et `lire_fils` ; la limite si la mesure la demande  | robots ; combat à 30 aidants ; ordre et renfort écrits ensemble ou pas du tout ; ami d'un autre océan refusé                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 11     | `amis-montee`      | `near` dans `migrate`, _S'installer près de …_, la nouvelle à l'ami                                                                                       | case prise ; ami d'une autre zone ; ami à une place d'invité ; rien payé si refusé                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 12     | `amis-espion`      | les amis dans le rapport d'espionnage, version 39                                                                                                         | Récepteurs 2 et 3, avec et sans l'Œil ; exemple figé de la version 38                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 13     | `portrait-recits`  | le portrait dans les Récits, les rapports et les listes, à la place de `FoeFace`                                                                          | captures ; rapport ancien                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 - **La prochaine est la 2.** La 5 ne dépend d'aucun écran, mais touche comme elle `crowd.ts` et `power.ts` : l'une après
   l'autre.

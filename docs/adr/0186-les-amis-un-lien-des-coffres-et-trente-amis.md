@@ -78,7 +78,8 @@ autre océan » :
 8. **Un espion aux Récepteurs de niveau 3 voit les amis** de sa cible. **Lecture** : le niveau du bâtiment ; tous les
    amis du même océan.
 9. **Les données sont par compte, hors de la partie** : fermées aux joueurs, écrites par des fonctions de la base. Un
-   coffre et sa marque « pris » s'écrivent ensemble (B-06). Compter un ami se fait à la visite de qui l'a invité.
+   coffre et sa marque « pris » s'écrivent ensemble (B-06). Compter un ami se fait à la visite de qui l'a invité, et
+   avant toute remise à zéro ; le compte est sur sa ligne à lui, et ne baisse pas si un invité supprime son compte.
 10. **Une mesure passe avant les renforts** : 30 amis défendent un seul joueur. Si c'est trop fort, on limite les
     renforts simultanés, pas les amis. Aucun chiffre ne change sans son accord.
 11. **Entre joueurs déjà dans le même océan, le lien n'est pas un parrainage** : ni coffre, ni place parmi les dix, ni bonus
@@ -87,7 +88,8 @@ autre océan » :
     s'installer à côté de l'autre, et chacun paie. Toutes les autres règles d'un ami valent pour eux : trente au plus,
     un seul suffit pour finir, renforts, espion, pillage toujours dans le même sens. **Choix de Claude** : on demande, on
     répond et on arrête **sur la fiche d'un joueur** ; l'onglet Amis montre les demandes reçues. Une demande vit sept
-    jours, dix en cours au plus, et un refus n'est pas dit à qui a demandé (conception, partie 5.6).
+    jours, dix au plus en sept jours, refusées comprises ; une demande acceptée s'efface et ne compte plus ; un refus n'est
+    pas dit à qui a demandé (conception, partie 5.6).
 
 **Comment se posent les places 501 à 510** (**choix de Claude**, conception, partie 5.4) : la taille d'un océan reste 500, et
 dix numéros s'ajoutent à côté. Les invités vont sur des cases vides de la grille, à 25 à 60 cases de leur ami ; personne
@@ -95,7 +97,8 @@ n'est déplacé, aucun organisme simulé n'est ajouté ni retiré, aucun chiffre
 pas ; seule la naissance par un lien donne ces numéros. La règle B-14 le dira, dans la branche qui les construit.
 
 **Choix de Claude**, en plus : l'onglet s'ouvre au palier 4 ; sans place entre 25 et 60 cases, la plus proche au-delà ;
-liste de 30 pleine, l'invité donne son coffre sans devenir ami ; une amitié finie reste visible de la détection jusqu'à
+liste de 30 pleine, l'invité donne son coffre sans devenir ami ; la place d'un compte supprimé peut resservir à un ami
+invité, rendue propre (réponse au point 8 resté ouvert de l'ADR 0022, à confirmer par lui) ; une amitié finie reste visible de la détection jusqu'à
 la fin de la saison ; un signalement de même adresse reste, même entre amis.
 
 ## Contradictions
