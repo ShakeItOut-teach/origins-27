@@ -87,7 +87,8 @@ version : celle-ci n'y touche pas.
 
 - **En fin de saison, le Symbiosome peut ne plus rien ajouter en attaque.** Chez les robots, les bonus
   des héros valent déjà 95 à 152 % au jour 27, pour un plafond de 64 à 86 % : monter la maison y sert
-  surtout au début et au milieu de la saison, puis au rang 20 que demande l'APEX. Sa fiche dit cette limite.
+  surtout au début et au milieu de la saison, puis au rang 20 que demande l'APEX. Sa fiche ne dit plus cette
+  limite depuis le 24/12/2026 (ADR 0176, point 6).
 - **Le joueur assidu qui ne pille jamais n'a pas tout au rang 20 avant la fermeture dans quatre mondes sur
   huit** (un après le réglage des recherches T1-23, trois avant). Il ne peut alors pas devenir APEX. La part de
   ce changement et celle du bruit ne sont pas séparées, et aucune borne n'exige qu'il finisse (ADR 0145,

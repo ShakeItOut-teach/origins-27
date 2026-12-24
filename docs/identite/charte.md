@@ -907,8 +907,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   | une adresse           | courriel                                                              | courriel        | e-mail, mail                        |
 
   Les noms des organites passent toujours par `{o:…}` (Centrale / Mitochondrie, Réserve / Vacuole…).
-  Seule exception : l'accroche de la fiche de l'objectif, à l'arrivée (`arrival.pitch*`), garde les
-  mots du propriétaire, « joueurs » et « armée » (ADR 0159).
+  Deux exceptions : l'accroche de la fiche de l'objectif, à l'arrivée (`arrival.pitch*`), garde les
+  mots du propriétaire, « joueurs » et « armée » (ADR 0159) ; la fiche du Noyau
+  (`organelle.nucleus.role`) garde « bâtiments » en français (ADR 0176, point 6).
   — _Machine (ADR 0118) pour le nom des lignées : chaque mot qui commence comme le nom d'une
   lignée est ce nom, dans les textes du jeu (`charte.test.ts` de `data`) et sur la page de
   présentation (`theme/presentation.test.ts` du client) ; pour les mots interdits dans les

@@ -1,7 +1,6 @@
 export const frTroops = {
   "organelle.nursery.name": "Pouponnière",
-  "organelle.nursery.role":
-    "Fait naître des cellules filles, autant que vous pouvez en nourrir. Chaque niveau accélère les naissances.",
+  "organelle.nursery.role": "Fait naître vos cellules filles.",
 
   "troop.hunter.name": "Chasseuse",
   "troop.armored.name": "Cuirassée",

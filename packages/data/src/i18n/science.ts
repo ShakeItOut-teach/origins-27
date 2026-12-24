@@ -16,8 +16,6 @@ export const frScience = {
   "organelle.ribosome.name": "Réticulum lisse",
   "organelle.ribosome.role": "Un réseau de membranes : il fabrique les lipides, de quoi bâtir.",
   "organelle.nursery.name": "Centrosome",
-  "organelle.nursery.role":
-    "Il organise la division : des cellules filles naissent, autant que vous pouvez en nourrir. Chaque niveau accélère les naissances.",
   "organelle.golgi.name": "Appareil de Golgi",
   "organelle.lysosome.name": "Lysosome",
   "organelle.reticulum.name": "Réticulum rugueux",
@@ -93,8 +91,6 @@ export const enScience = {
   "organelle.ribosome.name": "Smooth reticulum",
   "organelle.ribosome.role": "A network of membranes: it makes lipids, the building material.",
   "organelle.nursery.name": "Centrosome",
-  "organelle.nursery.role":
-    "It organises division: daughter cells are born, as many as you can feed. Each level speeds up births.",
   "organelle.golgi.name": "Golgi apparatus",
   "organelle.lysosome.name": "Lysosome",
   "organelle.reticulum.name": "Rough reticulum",
