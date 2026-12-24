@@ -113,9 +113,15 @@ function sourcesOf(state: PlayerState, organelle: OrganelleId): readonly Source[
   }
 }
 
+export function soldLevel(state: PlayerState, organelle: OrganelleId): number | null {
+  const sold = Math.min(plannedLevel(state, organelle) + 1, maxLevelOf(state, organelle));
+  return sold > state.organelles[organelle] ? sold : null;
+}
+
 export function organelleGains(state: PlayerState, organelle: OrganelleId): OrganelleGain[] {
   const level = state.organelles[organelle];
-  const after = level < maxLevelOf(state, organelle) ? atLevel(state, organelle, level + 1) : null;
+  const sold = soldLevel(state, organelle);
+  const after = sold === null ? null : atLevel(state, organelle, sold);
   return sourcesOf(state, organelle).flatMap(({ what, read }) => {
     const now = read(state);
     const then = after === null ? now : read(after);

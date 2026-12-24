@@ -38,6 +38,7 @@ export const enIcons = {
   "gain.nucleusBonus": "Bonus on everything the cell does",
   "gain.storage": "Storage: {r}",
   "gain.next": "At the next level",
+  "gain.nextLevel": "At level {n}",
   "gesture.legendSheet": "Organelle card: “?” legend opened",
   "gesture.legendEvents": "Events: “?” legend opened",
   "gesture.eventSheet": "Events: an event’s sheet opened",

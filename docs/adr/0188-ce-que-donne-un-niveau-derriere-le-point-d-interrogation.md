@@ -21,12 +21,13 @@ Lecture de Claude : rien ne s'ajoute sur la fiche ; ces informations se lisent d
 ## Décision
 
 1. **Le « ? » d'une fiche commence par ce que donne l'organite** : une ligne par effet, son icône,
-   ses mots, sa valeur d'aujourd'hui, une flèche, celle du niveau suivant. Une dernière ligne nomme
-   la flèche : « Au niveau suivant ». Au plus haut niveau, la valeur seule. La fiche fermée ne
-   change pas : ni son prix, ni sa phrase, ni sa mise en page.
+   ses mots, sa valeur d'aujourd'hui (celle du niveau bâti), une flèche, celle du niveau que la
+   fiche vend. Une dernière ligne nomme la flèche : « Au niveau suivant » ; si un niveau est déjà en
+   chantier ou en file, elle nomme celui qui vient après eux, « Au niveau 8 ». Au plus haut niveau,
+   la valeur seule. La fiche fermée ne change pas : ni son prix, ni sa phrase, ni sa mise en page.
 2. **Les valeurs viennent du moteur** : `organelleGains` (`packages/core/src/organelle-gains.ts`)
-   lit les règles du jeu une fois sur l'état du joueur, une fois sur le même état un niveau plus haut.
-   Aucun chiffre n'est écrit dans l'interface.
+   lit les règles du jeu une fois sur l'état du joueur, une fois sur le même état au niveau que la
+   fiche vend (`soldLevel`). Aucun chiffre n'est écrit dans l'interface.
 3. **Rien avant son heure** (F-03) : les trajets attendent la carte, l'attaque du Symbiosome les
    cellules filles, le niveau des évolutions les évolutions, chaque réserve son compteur. Tant que
    les niveaux n'existent pas, un organite bâti ne dit rien d'un « niveau suivant ».

@@ -50,6 +50,16 @@ describe("le « ? » d'une fiche dit ce que donne le niveau", () => {
     expect(html).toContain("Au niveau suivant");
   });
 
+  it("un chantier en cours : la flèche nomme le niveau que la fiche vend", () => {
+    const state: PlayerState = {
+      ...player({ vacuole: 6 }),
+      construction: { organelle: "vacuole", toLevel: 7, endsAt: NOW + 1000, helped: false },
+    };
+    const html = sheet(state, "vacuole");
+    expect(html).toContain("Au niveau 8");
+    expect(html).not.toContain("Au niveau suivant");
+  });
+
   it("fermé, rien ne se montre", () => {
     expect(sheet(player({ junctions: 2 }), "junctions", false)).not.toContain("data-gain");
     expect(help(player({ nursery: 2 }), false)).toBe("");

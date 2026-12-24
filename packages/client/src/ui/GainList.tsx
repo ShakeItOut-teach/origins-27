@@ -1,7 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
-import { gainLines } from "../game/gainLines";
-import { translate } from "../game/text";
+import { gainLines, nextWords } from "../game/gainLines";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { LineIcon } from "./LineIcon";
@@ -33,7 +32,7 @@ export function GainList(props: {
           <span className="gain-icon">
             <LineIcon name="then" size={20} />
           </span>
-          <span className="gain-text">{translate(lang, "gain.next")}</span>
+          <span className="gain-text">{nextWords(state, id, lang)}</span>
         </li>
       )}
     </ul>

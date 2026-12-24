@@ -17,6 +17,7 @@ import {
   partyOf,
   productionRate,
   researchSpeedPercent,
+  soldLevel,
   spyCapacity,
   spyPower,
   trainMs,
@@ -161,12 +162,40 @@ describe("ce que donne un niveau d'un organite", () => {
     ]);
   });
 
-  it("le Noyau en chantier : le plus haut niveau permis est déjà celui qui vient", () => {
-    const state = player(
+  it("un chantier ou une file : le gain annoncé est celui du niveau que la fiche vend", () => {
+    const building = (organelle: OrganelleId, toLevel: number): Partial<PlayerState> => ({
+      construction: { organelle, toLevel, endsAt: NOW + 1000, helped: false },
+    });
+    const core = player({}, building("nucleus", 7));
+    expect(soldLevel(core, "nucleus")).toBe(8);
+    expect(steps(core, "nucleus")).toEqual({
+      nucleusCap: [7, 8],
+      nucleusBonus: [
+        nucleusPercent(player(), "attack"),
+        nucleusPercent(player({ nucleus: 8 }), "attack"),
+      ],
+    });
+    const paid = { sugar: 0, bricks: 0, proteins: 0 };
+    const queued = player(
       {},
-      { construction: { organelle: "nucleus", toLevel: 7, endsAt: NOW + 1000, helped: false } },
+      { ...building("vacuole", 7), buildQueue: [{ organelle: "vacuole", toLevel: 8, paid }] },
     );
-    expect(steps(state, "nucleus")["nucleusCap"]).toEqual([7, null]);
+    expect(soldLevel(queued, "vacuole")).toBe(9);
+    expect(steps(queued, "vacuole")["storage:sugar"]).toEqual([
+      capacity(player(), "sugar"),
+      capacity(player({ vacuole: 9 }), "sugar"),
+    ]);
+  });
+
+  it("le dernier niveau en chantier : son gain, rien au-delà", () => {
+    const top = maxLevelOf(player(), "mitochondrion");
+    const last = { organelle: "mitochondrion", toLevel: top, endsAt: NOW + 1000 } as const;
+    const state = player({ mitochondrion: top - 1 }, { construction: { ...last, helped: false } });
+    expect(soldLevel(state, "mitochondrion")).toBe(top);
+    expect(steps(state, "mitochondrion")["production:sugar"]?.[1]).toBe(
+      productionRate(player({ mitochondrion: top }), "sugar"),
+    );
+    expect(soldLevel(player({ mitochondrion: top }), "mitochondrion")).toBeNull();
   });
 });
 

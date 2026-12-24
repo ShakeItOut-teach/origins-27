@@ -1,4 +1,4 @@
-import { organelleGains } from "@o27/core";
+import { organelleGains, plannedLevel, soldLevel } from "@o27/core";
 import type { OrganelleGain, PlayerState } from "@o27/core";
 import type { OrganelleId, TextKey, UiElementId } from "@o27/data";
 import { line, percent } from "./facts";
@@ -98,8 +98,15 @@ function lineOf(gain: OrganelleGain, tier: number, lang: Lang): GainLine | null 
   return { id, icon: look.icon, text: translate(lang, look.text), value, grows };
 }
 
+export function nextWords(state: PlayerState, organelle: OrganelleId, lang: Lang): string {
+  const sold = soldLevel(state, organelle);
+  if (sold === null || sold === state.organelles[organelle] + 1)
+    return translate(lang, "gain.next");
+  return fillText(translate(lang, "gain.nextLevel"), { n: sold });
+}
+
 export function gainLines(state: PlayerState, organelle: OrganelleId, lang: Lang): GainLine[] {
   const { tier } = state;
-  if (state.organelles[organelle] > 0 && !isVisible("upgradeButton", tier)) return [];
+  if (plannedLevel(state, organelle) > 0 && !isVisible("upgradeButton", tier)) return [];
   return organelleGains(state, organelle).flatMap((gain) => lineOf(gain, tier, lang) ?? []);
 }
