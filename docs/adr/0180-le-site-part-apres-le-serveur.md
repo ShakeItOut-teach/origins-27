@@ -15,7 +15,9 @@ manqué ensuite à la collection.
 ## Décision
 
 1. Dans `.github/workflows/ci.yml`, le travail `deploy` (le site) attend `deploy-server` (le serveur). Si le serveur
-   ne part pas, le site ne part pas non plus.
+   ne part pas, le site ne part pas non plus. Ce qui n'est pas le jeu (les notifications et leur contrôle, les
+   adresses des liens par e-mail) part avant lui. Si le contrôle de `jeu` échoue, le site ne part pas, et il faut
+   relancer à la main tant que le retour arrière (R-16) n'existe pas.
 2. Un essai de la barrière le garde : « B-27 : le site part après le serveur », dans
    `scripts/regles/regles.test.cjs`.
 3. `docs/regles/backend.md` le dit sous B-27. Restent à construire le joueur de test et le retour arrière (R-16).
