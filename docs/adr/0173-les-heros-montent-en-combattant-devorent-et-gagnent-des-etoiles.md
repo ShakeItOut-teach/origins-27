@@ -215,8 +215,8 @@ vrais duels du moteur, jour par jour du palier 6 à la fin ; chaque camp a l'arm
 
 - **La force est un nombre**, pas un pour cent. Le bonus d'une place est arrondi au pour cent à l'écran : sur un petit
   héros, une étoile aurait affiché « +1 %, puis +1 % ». Le bonus de la place s'ajoute quand il change : celui
-  que l'équipe montrera, recherches, Symbiosome et plafond de 25 % compris (`slotBonusWith`). Au plafond, une
-  étoile ne change plus que la force, et seule la force est annoncée.
+  que l'équipe montrera, recherches, Symbiosome et plafond de 25 % compris (`slotBonusWith`). Un héros placé
+  n'annonce que le gain de sa place. Au plafond, une étoile ne change plus que la force, et seule la force est annoncée.
 - **L'ambre reste cachée jusqu'au palier 4** (F-03), qui ouvre ce qu'elle paie. Elle ne se perd pas : le tuto
   de ce palier dit que celle des coffres déjà ouverts compte, et la jauge la montre. Les étoiles d'un héros,
   la jauge d'essences vers une étoile et le plus haut niveau (« 1/30 ») restent cachés jusque-là, eux aussi ;

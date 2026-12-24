@@ -6,7 +6,7 @@ import type { HeroId, StatId, TextKey } from "@o27/data";
 import { line, sideShape, signed } from "./facts";
 import type { Fact, FactPart } from "./facts";
 import { amberFact, cellsFact } from "./heroPurse";
-import { heroName, slotFits } from "./heroView";
+import { heroName, slotFits, slotOf } from "./heroView";
 import { signedPercent } from "./researchTree";
 import { bonusText, changeFact, statFact } from "./statFacts";
 import { countOf, fillText, formatCount, translate } from "./text";
@@ -79,7 +79,9 @@ interface Growth {
 
 function slotGains(lang: Lang, state: PlayerState, { hero, from, to }: Growth): Fact[] {
   const seen = new Set<StatId>();
-  return HERO_SLOTS.filter((slot) => slotFits(hero, slot)).flatMap((slot) => {
+  const held = slotOf(state.heroes, hero);
+  const slots = held === null ? HERO_SLOTS.filter((slot) => slotFits(hero, slot)) : [held];
+  return slots.flatMap((slot) => {
     const now = slotBonusWith(state, slot, hero, from);
     const later = slotBonusWith(state, slot, hero, to)?.counted ?? 0;
     if (now === null) return [];

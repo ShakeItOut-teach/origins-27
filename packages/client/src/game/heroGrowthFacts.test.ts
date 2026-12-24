@@ -1,8 +1,10 @@
 import { heroPower, starUpCost } from "@o27/core";
 import { BALANCE, HEROES, HERO_IDS } from "@o27/data";
+import type { HeroId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { growing, grown, rich } from "../ui/heroGrowth.fixture";
 import { factIcons, sideShape } from "./facts";
+import type { Fact } from "./facts";
 import { placeBonusFact } from "./heroFacts";
 import {
   experienceGauge,
@@ -83,6 +85,32 @@ describe("ce qu'une étoile change (ADR 0173)", () => {
     const big = "heros-megalodon";
     const full = growing({ owned: { [big]: grown(30, 4) }, offense: big });
     expect(starGains("fr", full, big, grown(30, 4))).toHaveLength(1);
+  });
+
+  it("un héros placé annonce le gain de sa place, jamais celui de l'autre", () => {
+    const team = (offense: HeroId, defense: HeroId, level: number, stars: number, rank: number) => {
+      const owned = { [offense]: grown(level, 3), [defense]: grown(level, stars) };
+      const base = growing({ owned, offense, defense });
+      return { ...base, evolutions: { ...base.evolutions, current: rank } };
+    };
+    const texts = (fact: Fact | null | undefined): (string | undefined)[] =>
+      fact?.parts.slice(-2).map((part) => part.text) ?? [];
+    const card = (...args: Parameters<typeof team>): string | undefined =>
+      texts(placeBonusFact("fr", team(...args), "defense")).at(-1);
+    const cases = [
+      { offense: "heros-basilosaurus", hero: "heros-ichtyosaure", level: 20, stars: 3, rank: 20 },
+      { offense: "heros-basilosaurus", hero: "heros-ichtyosaure", level: 10, stars: 1, rank: 0 },
+      { offense: "heros-mosasaure", hero: "heros-coelacanthe", level: 20, stars: 1, rank: 0 },
+    ] as const;
+    const seen = cases.map(({ offense, hero, level, stars, rank }) => {
+      const now = card(offense, hero, level, stars, rank);
+      const later = card(offense, hero, level, stars + 1, rank);
+      const state = team(offense, hero, level, stars, rank);
+      const gains = starGains("fr", state, hero, grown(level, stars)).slice(1);
+      expect(gains.map(texts), hero).toEqual(now === later ? [] : [[now, later]]);
+      return now === later;
+    });
+    expect(seen).toEqual([true, false, false]);
   });
 });
 
