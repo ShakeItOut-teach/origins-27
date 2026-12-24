@@ -1,7 +1,7 @@
 import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { useEffect, useState } from "react";
-import { battleFoe } from "../game/battleFoe";
+import { battleFoe, foeRelation, relationsIn } from "../game/battleFoe";
 import {
   battleFacing,
   battleSpoils,
@@ -12,7 +12,7 @@ import {
 } from "../game/battleReport";
 import type { BattleNames, Spoils } from "../game/battleReport";
 import { battleRules, battleWhy, whyIcons } from "../game/battleWhy";
-import { factIcons, legendOf, line, sideShape } from "../game/facts";
+import { factIcons, legendOf, line } from "../game/facts";
 import type { FactIcon } from "../game/facts";
 import { noteGesture } from "../game/gestures";
 import { againChoiceKept } from "../game/journal";
@@ -29,6 +29,7 @@ import { FactGlyph, FactView } from "./FactView";
 import { FoeFace } from "./FoeFace";
 import { GlyphClose } from "./GlyphClose";
 import { IconLegend, LegendButton } from "./IconLegend";
+import { RelationLegend, RelationMark } from "./RelationMark";
 import { StoryNext } from "./StoryNext";
 import type { StoryActions } from "./StoryNext";
 import "./BattleSheet.css";
@@ -56,6 +57,8 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
   const losses = known ? ownLosses(lang, report) : null;
   const own = [trained, losses].filter((fact) => fact !== null);
   const foe = names === undefined ? battleFoe(state, report) : null;
+  const relation = foe === null ? null : foeRelation(foe);
+  const allied = facing?.camps.some((camp) => camp.ally) === true ? "ally" : null;
   const placed = names === undefined && fought?.battle.foeAt !== undefined;
   useEffect(() => {
     noteGesture("storyRead");
@@ -64,7 +67,6 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
     t(trained !== null && key === "label.level" ? "legend.experience" : key);
   const icons = (): (FactIcon | "level")[] => [
     line(won ? "won" : "beaten"),
-    ...(foe === null ? [] : [sideShape(foe.camp)]),
     ...factIcons([...(spoils?.facts ?? []), ...own]),
     ...(fight === null
       ? []
@@ -90,7 +92,10 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
               <Verdict id={titleId} {...{ state, lang, report, names }} />
               <p className="battle-when">
                 {names === undefined && (
-                  <span className="battle-foe">{foeName(lang, state, report)}</span>
+                  <span className="battle-foe">
+                    <RelationMark relation={relation} lang={lang} />
+                    {foeName(lang, state, report)}
+                  </span>
                 )}
                 <FactView fact={reportAgo(lang, state, report.at)} />
               </p>
@@ -103,6 +108,9 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
             label={t("legend.title")}
             entries={legend.open ? legendOf(lang, icons(), legendText) : []}
           >
+            {legend.open && (
+              <RelationLegend lang={lang} relations={relationsIn([relation, allied])} />
+            )}
             {legend.open &&
               fought !== null &&
               battleRules(lang, fought).map((rule) => <p key={rule}>{rule}</p>)}

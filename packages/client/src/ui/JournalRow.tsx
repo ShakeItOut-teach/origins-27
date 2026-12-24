@@ -5,12 +5,13 @@ import { foeOf } from "../game/journal";
 import { reportAgo, reportGains, reportHead, turnbackFact } from "../game/reportFacts";
 import { isFight } from "../game/reportText";
 import { spyFacts } from "../game/spyText";
-import { battleFoe } from "../game/battleFoe";
+import { battleFoe, foeRelation } from "../game/battleFoe";
 import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { FoeFace } from "./FoeFace";
 import { GoMark } from "./GoMark";
+import { RelationMark } from "./RelationMark";
 
 export interface RowActions {
   readonly onRead: (report: Report) => void;
@@ -22,7 +23,6 @@ interface Props extends RowActions {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly report: Report;
-  /** Arrivé depuis la dernière visite des Récits : le point « nouveau ». */
   readonly fresh?: boolean;
 }
 
@@ -39,22 +39,29 @@ export function ReportGains({ report, lang }: { readonly report: Report; readonl
   );
 }
 
+export function NewMark({ lang }: { readonly lang: Lang }) {
+  return (
+    <span className="wait-badge is-alert" data-testid="journal-new">
+      <span className="voice-only">{translate(lang, "story.unread")}</span>
+    </span>
+  );
+}
+
 export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
+  const foe = isFight(report) ? battleFoe(state, report) : null;
   const text = (
     <span className="story-row-text">
-      <FactView className="story-row-title" fact={reportHead(lang, state, report)} />
+      <span className="story-row-head">
+        <RelationMark relation={foe === null ? null : foeRelation(foe)} lang={lang} />
+        <FactView className="story-row-title" fact={reportHead(lang, state, report)} />
+      </span>
       <FactView className="story-row-time" fact={reportAgo(lang, state, report.at)} />
       <ReportGains report={report} lang={lang} />
     </span>
   );
-  const mark = fresh && (
-    <span className="wait-badge is-alert" data-testid="journal-new">
-      <span className="voice-only">{t("story.unread")}</span>
-    </span>
-  );
   const rowClass = `story-row is-${report.kind} ${report.won ? "is-won" : "is-lost"}`;
-  if (isFight(report)) {
+  if (foe !== null) {
     return (
       <li className={rowClass} data-testid="journal-row" data-kind={report.kind}>
         <button
@@ -65,9 +72,9 @@ export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }
             onRead(report);
           }}
         >
-          <FoeFace foe={battleFoe(state, report)} />
+          <FoeFace foe={foe} />
           {text}
-          {mark}
+          {fresh && <NewMark lang={lang} />}
           <GoMark />
           <span className="voice-only">{t("battle.open")}</span>
         </button>
@@ -78,10 +85,7 @@ export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }
   const rival = foeOf(report);
   return (
     <li className={rowClass} data-testid="journal-row" data-kind={report.kind}>
-      <div className="story-row-still">
-        {text}
-        {mark}
-      </div>
+      <div className="story-row-still">{text}</div>
       {why !== null && <FactView className="story-row-note" fact={why} testId="journal-turnback" />}
       {spyFacts(lang, report).map((fact) => (
         <FactView key={fact.label} className="story-row-note" fact={fact} testId="journal-spy" />

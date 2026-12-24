@@ -86,6 +86,19 @@ describe("la légende du rapport ouvert", () => {
     expect([times(offered, "again"), times(offered, "energy")]).toEqual([1, 1]);
   });
 
+  it("la légende nomme la mire ou la bannière montrée, et elles seules (G-60, ADR 0177)", () => {
+    const named = (html: string): string[] => {
+      const zone = html.slice(html.indexOf('data-testid="relation-legend"'));
+      if (!html.includes('data-testid="relation-legend"')) return [];
+      return [...zone.slice(0, zone.indexOf("</p>")).matchAll(/data-relation="(\w+)"/g)].map(
+        ([, relation]) => relation ?? "",
+      );
+    };
+    expect(named(render(report()))).toEqual([]);
+    expect(named(render(report(), true, undefined, true))).toEqual(["enemy"]);
+    expect(named(render(report({ kind: "escort" })))).toEqual(["ally"]);
+  });
+
   it("les règles se lisent sous les icônes", () => {
     expect(render(report({ kind: "hunt" }))).toMatch(/<p>Une chasse réussit/);
   });

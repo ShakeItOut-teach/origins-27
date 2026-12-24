@@ -3,7 +3,7 @@ import type { Battle, PlayerState, Report } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { battleFacing, battleSpoils, facingIcons, ownLosses, trainedFact } from "./battleReport";
 import { battleFoe } from "./battleFoe";
-import { factIcons, line, sideShape } from "./facts";
+import { factIcons, line } from "./facts";
 import type { Fact } from "./facts";
 import { ownReport } from "./reportText";
 import type { BattleReport } from "./reportText";
@@ -161,8 +161,6 @@ describe("les deux camps face à face", () => {
     const bare = facingIcons(battleFacing("fr", state(), report("hunt", simulated)));
     expect(bare).not.toContain("level");
     expect(bare).not.toContainEqual(line("star"));
-    const escort = facingIcons(battleFacing("fr", state(), report("escort", held)));
-    expect(escort).toContainEqual(sideShape("ally"));
   });
 });
 

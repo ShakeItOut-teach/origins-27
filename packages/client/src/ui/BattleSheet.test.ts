@@ -71,7 +71,7 @@ describe("le rapport d'un combat (ADR 0168)", () => {
   });
 
   it("une proie de sorte inconnue n'emprunte pas l'épée de l'attaque", () => {
-    const face = /data-testid="foe-face"(.*?)data-testid="side-mark" data-camp="pve"/s;
+    const face = /<span class="foe-face([^>]*>.*?)<\/span>/s;
     const unseen = face.exec(render(old({ kind: "hunt", who: "h:1:2" })));
     const seen = face.exec(
       render(report({ kind: "hunt", who: "h:1:2", battle: { ...simulated, kind: "soft" } })),
@@ -102,11 +102,17 @@ describe("le rapport d'un combat (ADR 0168)", () => {
     expect(camp(attacked, "defender")).toMatch(/data-mine="true".*Vous/s);
   });
 
-  it("le camp d'en face porte la forme de la carte : un rond, ou un losange pour un humain", () => {
-    expect(render(report())).toContain('data-testid="side-mark" data-camp="pve"');
-    expect(render(report(), true, undefined, true)).toContain(
-      'data-testid="side-mark" data-camp="pvp"',
+  it("aucune marque posée sur le portrait ; un joueur porte la mire, un allié la bannière (G-57, ADR 0177)", () => {
+    const wild = render(report());
+    const player = render(report(), true, undefined, true);
+    const ally = render(report({ kind: "escort" }));
+    for (const html of [wild, player, ally]) expect(html).not.toContain("cut-side-shape");
+    expect(wild).not.toContain("data-relation");
+    expect(player).toMatch(
+      /class="battle-foe"><span[^>]*aria-label="[^"]+"[^>]*data-relation="enemy"/,
     );
+    expect(ally).toContain('data-relation="ally"');
+    expect(ally).not.toContain('data-relation="enemy"');
   });
 
   it("un organisme simulé : sa garde, sans héros ni cellules filles, et aucune perte inventée", () => {

@@ -2,9 +2,9 @@ import { createPlayer } from "@o27/core";
 import type { Battle, HumanCard, PlayerState, Report } from "@o27/core";
 import { RANKING_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { line, sideShape } from "./facts";
+import { line } from "./facts";
 import type { JournalEntry } from "./journal";
-import { journalCamps, journalIcons } from "./journalLegend";
+import { journalIcons, journalRelations } from "./journalLegend";
 
 const side = { troops: [], lines: [], total: 1, lossPercent: 0 };
 const BATTLE: Battle = {
@@ -56,20 +56,19 @@ describe("la légende des Récits (ADR 0144, F-16)", () => {
     expect(journalIcons("fr", ENTRIES).slice(0, 2)).toEqual([line("attack"), line("won")]);
   });
 
-  it("d'un tic à l'autre, les camps restent le même tableau", () => {
+  it("d'un tic à l'autre, les relations restent le même tableau ; un organisme simulé n'en a pas", () => {
     const state = player();
-    const first = journalCamps(state, ENTRIES);
-    const later = journalCamps({ ...state, now: state.now + 250 }, ENTRIES);
+    const first = journalRelations(state, ENTRIES);
+    const later = journalRelations({ ...state, now: state.now + 250 }, ENTRIES);
     expect(later).toBe(first);
-    // Le camp se dit par la forme de la carte, jamais par une icône au trait (G-57, D-2).
-    expect(first).toEqual([sideShape("pve")]);
+    expect(first).toEqual([]);
   });
 
-  it("une foule qui fait du rival un autre joueur change le camp nommé", () => {
+  it("une foule qui fait du rival un autre joueur fait nommer la mire de l'ennemi (ADR 0177)", () => {
     const state = player();
-    const before = journalCamps(state, ENTRIES);
-    const after = journalCamps({ ...state, crowd: { cards: [human()] } }, ENTRIES);
+    const before = journalRelations(state, ENTRIES);
+    const after = journalRelations({ ...state, crowd: { cards: [human()] } }, ENTRIES);
     expect(after).not.toBe(before);
-    expect(after).toEqual([sideShape("pvp")]);
+    expect(after).toEqual(["enemy"]);
   });
 });

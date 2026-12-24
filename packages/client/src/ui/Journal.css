@@ -49,6 +49,11 @@
   transition: transform var(--dur-press) var(--ease-precise);
 }
 
+.story-row-head {
+  display: flex;
+  align-items: center;
+}
+
 .story-row-text {
   display: grid;
   flex: 1;
@@ -88,6 +93,7 @@
 /* Ce qui est nouveau : la pastille d'attente (ui/WaitBadge.css), le mot dit à voix haute. */
 .story-row .wait-badge {
   flex: none;
+  justify-self: start;
 }
 
 .story-row-note {

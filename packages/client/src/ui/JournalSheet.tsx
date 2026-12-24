@@ -4,18 +4,19 @@ import type { TextKey } from "@o27/data";
 import { useMemo, useState } from "react";
 import { noteGesture } from "../game/gestures";
 import { legendOf } from "../game/facts";
-import type { FactIcon } from "../game/facts";
 import { foeReports, groupHarvests, inTab } from "../game/journal";
-import { groupTotal, journalCamps, journalIcons } from "../game/journalLegend";
+import { groupTotal, journalIcons, journalRelations } from "../game/journalLegend";
 import { harvestGroupHead, reportAgo } from "../game/reportFacts";
 import type { JournalEntry, JournalTab } from "../game/journal";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { useLegend } from "../game/useLegend";
+import { useUnreadReports } from "../game/unreadReports";
 import { IconLegend, LegendButton } from "./IconLegend";
-import { JournalRow, ReportGains } from "./JournalRow";
+import { JournalRow, NewMark, ReportGains } from "./JournalRow";
 import { BattleSheet } from "./LazyBattleSheet";
+import { RelationLegend } from "./RelationMark";
 import { SheetFrame } from "./SheetFrame";
 import type { StoryActions } from "./StoryNext";
 import "./Journal.css";
@@ -24,9 +25,6 @@ import "./WordChoice.css";
 const TABS: readonly JournalTab[] = ["all", "fights", "harvests"];
 
 type HarvestEntry = Extract<JournalEntry, { kind: "harvests" }>;
-
-/** La légende fermée ne lit aucun camp : un seul tableau vide, le même à chaque rendu. */
-const NO_ICONS: FactIcon[] = [];
 
 interface Props extends Omit<StoryActions, "onFoe"> {
   readonly state: PlayerState;
@@ -54,15 +52,17 @@ export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) 
     setFoe(id);
     noteGesture("reportsFoe");
   };
-  const row = { state, lang, onRead: setOpen, ...(foe === null ? { onFoe } : {}) };
+  const { unread, read } = useUnreadReports(seen);
+  const onRead = (report: Report): void => {
+    read([report]);
+    setOpen(report);
+  };
+  const row = { state, lang, onRead, ...(foe === null ? { onFoe } : {}) };
   const legend = useLegend("legendReports");
-  // La légende ne se calcule qu'ouverte, une fois par liste (F-16) ; le « ? » dès une ligne. Les
-  // icônes ne lisent que les rapports ; le camp d'en face, la foule, gardée d'un tic à l'autre.
   const shown = legend.open;
-  const camps = shown ? journalCamps(state, entries) : NO_ICONS;
   const legendEntries = useMemo(
-    () => (shown ? legendOf(lang, [...journalIcons(lang, entries), ...camps]) : []),
-    [shown, entries, lang, camps],
+    () => (shown ? legendOf(lang, journalIcons(lang, entries)) : []),
+    [shown, entries, lang],
   );
   return (
     <SheetFrame
@@ -91,7 +91,9 @@ export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) 
         </div>
         {entries.length > 0 && <LegendButton legend={legend} label={t("legend.open")} />}
       </div>
-      <IconLegend legend={legend} label={t("legend.title")} entries={legendEntries} />
+      <IconLegend legend={legend} label={t("legend.title")} entries={legendEntries}>
+        {shown && <RelationLegend lang={lang} relations={journalRelations(state, entries)} />}
+      </IconLegend>
       {foe !== null && (
         <div className="story-foe-bar" data-testid="journal-foe-bar">
           <strong>{rivalName(state, foe) || t("reports.someone")}</strong>
@@ -117,15 +119,18 @@ export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) 
           const first = entry.kind === "one" ? entry.report : entry.reports[0];
           const key = `${String(first?.at)}-${first?.kind ?? ""}-${String(index)}`;
           return entry.kind === "one" ? (
-            <JournalRow key={key} report={entry.report} fresh={entry.report.at > seen} {...row} />
+            <JournalRow key={key} report={entry.report} fresh={unread(entry.report)} {...row} />
           ) : (
             <HarvestGroup
               key={key}
               state={state}
               lang={lang}
               group={entry}
-              seen={seen}
-              onRead={setOpen}
+              fresh={entry.reports.some(unread)}
+              onUnfold={() => {
+                read(entry.reports);
+              }}
+              onRead={onRead}
             />
           );
         })}
@@ -151,13 +156,13 @@ interface GroupProps {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly group: HarvestEntry;
-  /** Le dernier rapport vu : ce qui est plus récent porte la marque « nouveau » (ADR 0144). */
-  readonly seen: number;
+  readonly fresh: boolean;
+  readonly onUnfold: () => void;
   readonly onRead: (report: Report) => void;
 }
 
 /** Les récoltes rentrées à la suite, sur une ligne qui fait les comptes (QV-04) ; elle se déplie. */
-function HarvestGroup({ state, lang, group, seen, onRead }: GroupProps) {
+function HarvestGroup({ state, lang, group, fresh, onUnfold, onRead }: GroupProps) {
   const t = (key: TextKey): string => translate(lang, key);
   const [open, setOpen] = useState(false);
   const latest = group.reports[0]?.at ?? state.now;
@@ -169,11 +174,7 @@ function HarvestGroup({ state, lang, group, seen, onRead }: GroupProps) {
         <FactView className="story-row-time" fact={reportAgo(lang, state, latest)} />
         <ReportGains report={total} lang={lang} />
       </span>
-      {latest > seen && (
-        <span className="wait-badge is-alert" data-testid="journal-new">
-          <span className="voice-only">{t("story.unread")}</span>
-        </span>
-      )}
+      {fresh && <NewMark lang={lang} />}
       <button
         type="button"
         className="button button-quiet button-small"
@@ -181,6 +182,7 @@ function HarvestGroup({ state, lang, group, seen, onRead }: GroupProps) {
         data-testid="journal-group-open"
         onClick={() => {
           if (!open) noteGesture("harvestGroupOpen");
+          onUnfold();
           setOpen(!open);
         }}
       >
@@ -194,7 +196,6 @@ function HarvestGroup({ state, lang, group, seen, onRead }: GroupProps) {
               state={state}
               lang={lang}
               report={report}
-              fresh={report.at > seen}
               onRead={onRead}
             />
           ))}

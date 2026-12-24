@@ -130,11 +130,7 @@ describe("les rapports, lot 2 du confort de jeu", () => {
 
   it("un combat s'ouvre en rapport, depuis sa ligne (ADR 0168)", () => {
     const html = render([report("raid", { who: "o:99999", won: false, battle: lost })]);
-    // Le camp d'en face se dit par la forme de la carte, pas par la seule couleur de l'anneau
-    // (G-57) ; plus d'icône au trait du camp (le propriétaire, 21/12/2026, D-2).
-    expect(html).toMatch(
-      /data-testid="side-mark" data-camp="pve"><i[^>]*data-testid="cut-side-shape" data-side="pve"/,
-    );
+    expect(html).not.toMatch(/cut-side-shape|data-relation/);
     expect(html).not.toMatch(/data-icon="(wild|rival|ally)"/);
     expect(html).toContain('data-testid="journal-battle"');
     expect(html).not.toContain('data-testid="journal-again"');
@@ -236,5 +232,23 @@ describe("l'espionnage dans les Récits (ADR 0146)", () => {
     const failed = render([report("spy", { who: "o:12", won: false })]);
     expect(failed).toContain("Sonde perdue chez ");
     expect(failed).toContain("La sonde est perdue.");
+  });
+});
+
+describe("la marque d'un groupe de récoltes (ADR 0177)", () => {
+  it("garde sa taille, elle ne s'étire pas sur toute la ligne", () => {
+    const css = readFileSync(new URL("./Journal.css", import.meta.url), "utf8");
+    const rule = /\.story-row \.wait-badge \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(rule).toContain("justify-self: start");
+  });
+});
+
+describe("ce qui ne s'ouvre pas ne porte pas de marque (ADR 0177)", () => {
+  it("un espionnage, un demi-tour, une famine ou une récolte seule se lisent sur place", () => {
+    for (const kind of ["spy", "turnback", "famine", "harvest"] as const) {
+      const html = render([report(kind, { who: "o:12" })]);
+      expect(html).toContain('data-testid="journal-row"');
+      expect(html).not.toContain('data-testid="journal-new"');
+    }
   });
 });
