@@ -29,7 +29,6 @@ export interface SlideLayerProps {
   readonly picked: Movable | null;
   readonly drag: Drag | null;
   readonly bind: (id: Movable) => DragHandlers;
-  readonly lifting: () => boolean;
   /** L'organite visé par le prochain pas, calculé une fois par la Cellule (F-16), ou `null`. */
   readonly aimed: OrganelleId | null;
   readonly waiting?: Partial<Record<Rubric, Waiting>> | undefined;
@@ -72,7 +71,6 @@ export function SlideLayer(props: SlideLayerProps) {
         movable={props.movable}
         drag={props.drag?.id === slot.id ? props.drag : null}
         handlers={props.bind(slot.id)}
-        lifting={props.lifting}
         onClick={() => {
           const touch = slideTouch(choosing, picked, slot.id);
           if (touch.kind === "open") props.onPick(touch.id);

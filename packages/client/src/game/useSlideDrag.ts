@@ -83,8 +83,6 @@ export interface DragWays {
 
 export interface Dragger {
   readonly bind: (id: Movable) => DragHandlers;
-  /** Un organite est-il soulevé ? Alors seulement, le doigt ne fait plus défiler la page. */
-  readonly lifting: () => boolean;
 }
 
 /**
@@ -140,7 +138,7 @@ export function slideDragger(ways: DragWays): Dragger {
       event.preventDefault();
     },
   });
-  return { bind, lifting: () => grip?.lifted === true };
+  return { bind };
 }
 
 /** Une courte vibration, sur un appareil qui en a une. */
@@ -174,5 +172,5 @@ export function useSlideDrag(
       latest.current.onLift();
     },
   });
-  return { drag, bind: dragger.current.bind, lifting: dragger.current.lifting };
+  return { drag, bind: dragger.current.bind };
 }

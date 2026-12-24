@@ -44,6 +44,7 @@
 /* Détourée (ADR 0150) : ni médaillon, ni filet ; la gravure flotte sur la lame, à son rythme. */
 .slide-disc {
   position: relative;
+  pointer-events: none;
   width: calc(100% - var(--space-1));
   aspect-ratio: 1;
   border-radius: 50%;
@@ -312,11 +313,13 @@
   outline-offset: 2px;
 }
 
-/* Soulevé par l'appui long : au-dessus des autres, immobile, et le doigt ne fait plus défiler. */
+.slide-organelle.is-movable {
+  touch-action: none;
+}
+
 .slide-organelle.is-dragged {
   z-index: var(--layer-slide-lifted);
   cursor: grabbing;
-  touch-action: none;
 }
 
 .slide-organelle.is-dragged .slide-float {

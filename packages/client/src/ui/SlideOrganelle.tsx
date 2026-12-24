@@ -3,7 +3,6 @@ import type { CSSProperties, KeyboardEvent } from "react";
 import type { SlotLook } from "../game/cellSlots";
 import { buildLeft, joinedMarks, slotSpoken, spokenLeft } from "../game/cellFacts";
 import { swatchColor } from "../game/pigment";
-import { useScrollHold } from "../game/scrollHold";
 import type { DragHandlers } from "../game/useSlideDrag";
 import { flagLook } from "../game/flagLook";
 import { gravureUrl } from "../game/slideGravure";
@@ -51,8 +50,6 @@ interface Props {
   readonly onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
   /** Soulever et glisser, après un appui long. */
   readonly handlers: DragHandlers;
-  /** Un organite est-il soulevé ? Le doigt ne fait alors plus défiler la page. */
-  readonly lifting: () => boolean;
 }
 
 /** Sa case de la grille, sa gravure, son lavis, la part faite de son chantier, le doigt qui le glisse. */
@@ -82,7 +79,6 @@ function placed(props: Props): CSSProperties {
  */
 export function SlideOrganelle(props: Props) {
   const { lang, slot, progress, wash, drag } = props;
-  const ref = useScrollHold(props.lifting);
   const left = buildLeft(lang, slot, props.now, props.timers);
   const said = props.levels
     ? slotSpoken(lang, slot, spokenLeft(lang, slot, props.now, props.timers))
@@ -98,6 +94,7 @@ export function SlideOrganelle(props: Props) {
   const looks = [
     "slide-organelle",
     slot.looks,
+    props.movable ? "is-movable" : "",
     props.picked ? "is-picked" : "",
     drag === null ? "" : "is-dragged",
     wash === undefined ? "" : "is-washed",
@@ -106,7 +103,6 @@ export function SlideOrganelle(props: Props) {
   ].filter((look) => look !== "");
   return (
     <button
-      ref={ref}
       type="button"
       className={looks.join(" ")}
       style={placed(props)}

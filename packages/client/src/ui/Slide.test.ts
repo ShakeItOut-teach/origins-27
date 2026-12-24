@@ -94,7 +94,6 @@ function layer(
       picked,
       drag: null,
       bind: () => HANDLERS,
-      lifting: () => false,
       onPick: noop,
       onChoose: noop,
       onMove: noop,
@@ -328,7 +327,6 @@ describe("un organite sur la lame", () => {
             onClick: noop,
             onKeyDown: noop,
             handlers: HANDLERS,
-            lifting: () => false,
           }),
         );
 

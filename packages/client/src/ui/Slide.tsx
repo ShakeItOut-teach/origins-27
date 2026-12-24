@@ -87,7 +87,7 @@ export function Slide(props: Props) {
   };
   const arrangeable = shown && isVisible(ARRANGE_OPENS_WITH, state.tier);
   // Un appui long soulève un organite (ADR 0150) ; il est compté (C-17).
-  const { drag, bind, lifting } = useSlideDrag(field, arrangeable, move, () => {
+  const { drag, bind } = useSlideDrag(field, arrangeable, move, () => {
     noteGesture("slideLift");
     props.onLift();
   });
@@ -140,7 +140,6 @@ export function Slide(props: Props) {
                 picked={choosing ? picked : null}
                 drag={drag}
                 bind={bind}
-                lifting={lifting}
                 aimed={props.aimed}
                 waiting={props.waiting}
                 onPick={props.onPick}

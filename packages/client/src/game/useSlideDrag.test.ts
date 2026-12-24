@@ -95,20 +95,17 @@ describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () 
     expect(shown.filter((drag) => drag !== null)).toEqual([]);
     expect(dropped).toEqual([]);
     expect(click("cilia")).toBe(0);
-    expect(dragger.lifting()).toBe(false);
   });
 
-  it("au bout de l'appui, l'organite se soulève ; seulement alors le doigt ne fait plus défiler", () => {
+  it("au bout de l'appui, l'organite se soulève", () => {
     const { dragger, shown, lifted, pass } = harness();
     const at = centre(0, 3);
     dragger.bind("cilia").onPointerDown(pointer(at.x, at.y));
     pass(HOLD_MS - 1);
     expect(lifted).toEqual([]);
-    expect(dragger.lifting()).toBe(false);
     pass(1);
     expect(lifted).toEqual(["cilia"]);
     expect(shown).toEqual([{ id: "cilia", dx: 0, dy: 0 }]);
-    expect(dragger.lifting()).toBe(true);
   });
 
   it("un doigt qui bouge avant la fin de l'appui fait défiler : rien ne se soulève ni ne se pose", () => {
@@ -124,7 +121,6 @@ describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () 
     expect(lifted).toEqual([]);
     expect(shown.filter((drag) => drag !== null)).toEqual([]);
     expect(dropped).toEqual([]);
-    expect(dragger.lifting()).toBe(false);
     expect(click("cilia")).toBe(0);
   });
 
@@ -152,7 +148,6 @@ describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () 
     const spot = SPOTS.findIndex((one) => one.col === 2 && one.row === 0);
     expect(nearestSpot(2.8, 0.3)).toBe(spot);
     expect(dropped).toEqual([["cilia", spot]]);
-    expect(dragger.lifting()).toBe(false);
     // Le clic qui suit le glisser n'ouvre rien ; le suivant, si.
     expect(click("cilia")).toBe(2);
     expect(click("cilia")).toBe(0);
