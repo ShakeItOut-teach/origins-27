@@ -1,6 +1,11 @@
 import { BALANCE } from "@o27/data";
 import type { Point } from "./world";
 
+export function farEnough(one: Point, other: Point): boolean {
+  const { clearance } = BALANCE.ocean.move;
+  return (one.x - other.x) ** 2 + (one.y - other.y) ** 2 >= clearance * clearance;
+}
+
 export function nearestCell(
   from: Point,
   reach: number,
@@ -31,15 +36,13 @@ export function filledCells(
   count: number,
   isInside: (cell: Point) => boolean,
 ): readonly Point[] {
-  const { clearance, searchCells } = BALANCE.ocean.move;
   const filled = [...cells];
   const isFree = (cell: Point): boolean =>
-    isInside(cell) &&
-    filled.every(({ x, y }) => (x - cell.x) ** 2 + (y - cell.y) ** 2 >= clearance * clearance);
+    isInside(cell) && filled.every((taken) => farEnough(taken, cell));
   while (filled.length < count) {
     const crowded = cells[filled.length % cells.length];
     if (crowded === undefined) break;
-    filled.push(nearestCell(crowded, searchCells, isFree) ?? crowded);
+    filled.push(nearestCell(crowded, BALANCE.ocean.move.searchCells, isFree) ?? crowded);
   }
   return filled;
 }

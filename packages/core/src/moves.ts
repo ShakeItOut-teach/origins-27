@@ -5,7 +5,7 @@
  */
 import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { OrderType } from "@o27/data";
-import { nearestCell } from "./nearest";
+import { farEnough, nearestCell } from "./nearest";
 import {
   ZONE_COUNT,
   cellDistance,
@@ -59,10 +59,9 @@ export function cellFree(state: PlayerState, cell: OceanCell, at: number): boole
   if (zoneAt(cell.x, cell.y) !== state.zone) return false;
   const home = playerCell(state);
   if (home.x === cell.x && home.y === cell.y) return false;
-  const near = MOVE.clearance * MOVE.clearance;
   for (const organism of seenOrganisms(state, seasonDay(state, at))) {
     if (organism.slot === state.slot) continue;
-    if ((organism.x - cell.x) ** 2 + (organism.y - cell.y) ** 2 < near) return false;
+    if (!farEnough(organism, cell)) return false;
   }
   return true;
 }
