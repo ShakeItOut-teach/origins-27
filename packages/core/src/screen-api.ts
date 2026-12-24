@@ -16,4 +16,4 @@ export { findPredator, oceanPredators, predatorOffer, reachablePredators } from 
 export type { Predator } from "./predators";
 export { attackEndsShield } from "./protection";
 export { forceAgainst, rivalFace } from "./rivals";
-export { humanSeen, marginSpan } from "./spy";
+export { humanSeen, marginSpan, nextSpyAt } from "./spy";

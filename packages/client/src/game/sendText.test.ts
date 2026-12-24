@@ -3,8 +3,6 @@ import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { noProbeText, notEnoughText } from "./sendText";
 
-const HOUR_MS = 3_600_000;
-
 describe("ce qui empêche, et le chemin (G-38)", () => {
   it("aucun groupe ne gagne : toutes ensemble n'y suffisent pas, et où en faire naître", () => {
     const text = notEnoughText({ known: "exact", value: 10 }, "fr");
@@ -35,8 +33,8 @@ describe("ce qui empêche, et le chemin (G-38)", () => {
     const base = createPlayer(1, 0, 1000);
     const organelles = { ...base.organelles, receptor: 3 };
     const state = { ...base, organelles, spies: 0, spiesAt: 1000 };
-    const half = { ...state, now: 1000 + (BALANCE.rivals.spy.regenHours * HOUR_MS) / 2 };
-    expect(noProbeText(state, "fr")).not.toBe(noProbeText(half, "fr"));
+    expect(BALANCE.rivals.spy.regenHours).toBe(2);
+    expect(noProbeText({ ...state, now: 61_000 }, "fr")).toContain("1 h 59");
     expect(noProbeText(state, "fr")).not.toContain("{");
   });
 });

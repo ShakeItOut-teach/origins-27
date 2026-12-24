@@ -72,6 +72,19 @@ describe("les rivaux montrés par les tutos", () => {
   });
 });
 
+describe("un rival sur ses gardes", () => {
+  it("un rival sur ses gardes dit le même temps que la carte", () => {
+    const state = allied();
+    const rival = neighbour(state);
+    const wary = { ...state, placeReadyAt: { [rival.id]: state.now + 119 * 60_000 } };
+    const html = renderToStaticMarkup(
+      createElement(RivalsView, { state: wary, lang: "fr", onOrder: () => false }),
+    );
+    const row = html.slice(html.indexOf(`data-testid="rival-${rival.id}"`)).split("</button>")[0];
+    expect(row).toContain("1 h 59");
+  });
+});
+
 describe("la fiche d'un rival passe par le dialogue commun (F-12, G-17)", () => {
   it("titre relié au nom du rival, croix ronde au trait, aucun « × »", () => {
     const state = allied();

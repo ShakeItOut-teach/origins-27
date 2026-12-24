@@ -69,7 +69,7 @@ export function RivalsView({ state, lang, onOrder }: Props) {
                   {mine !== null
                     ? backTime(mine.returnsAt, state.now, lang)
                     : closedFor > 0
-                      ? `${t("state.rivalClosed")} ${formatAway(closedFor, lang)}`
+                      ? `${t("state.rivalClosed")} ${formatDuration(closedFor, lang)}`
                       : spiedFor > 0
                         ? `${t("state.spied")} ${formatAway(spiedFor, lang)}`
                         : formatDuration(offer.durationMs, lang)}

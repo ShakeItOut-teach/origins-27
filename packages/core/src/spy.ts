@@ -58,6 +58,11 @@ export function spiesAt(state: PlayerState, now: number): Spies {
   return { spies: state.spies + gained, spiesAt: state.spiesAt + gained * regenMs };
 }
 
+export function nextSpyAt(state: PlayerState): number | null {
+  const { spies, spiesAt: since } = spiesAt(state, state.now);
+  return spies >= spyCapacity(state) ? null : since + RULES.regenHours * HOUR_MS;
+}
+
 /**
  * Les Récepteurs d'un organisme simulé : ils montent avec la saison et son tempérament, et
  * s'arrêtent au dernier jour.

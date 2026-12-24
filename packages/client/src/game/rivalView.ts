@@ -16,7 +16,7 @@ import type { HumanTarget, PlayerState, Relation, Rival } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import type { RaidSituation } from "./blocked";
-import { fillText, formatAway, translate } from "./text";
+import { fillText, formatCountdown, translate } from "./text";
 import type { Lang } from "./text";
 
 export function relationOf(state: PlayerState, rivalId: string): Relation | null {
@@ -79,7 +79,7 @@ function versusText(state: PlayerState, target: HumanTarget | null, lang: Lang):
   if (code === "tooOften")
     return fillText(t("versus.tooOften"), { n: String(BALANCE.rivals.versus.perTargetPerDay) });
   if (code === "shielded")
-    return fillText(t("versus.shielded"), { t: formatAway(target.shield - state.now, lang) });
+    return fillText(t("versus.shielded"), { t: formatCountdown(target.shield - state.now, lang) });
   return t("state.human");
 }
 

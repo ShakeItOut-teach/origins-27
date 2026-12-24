@@ -10,7 +10,7 @@ import type { TextKey } from "@o27/data";
 import { line, signed, troopIcon } from "./facts";
 import type { Fact } from "./facts";
 import { listText } from "./battleWords";
-import { fillText, formatAmount, formatAway, formatCount, translate } from "./text";
+import { fillText, formatAmount, formatCount, formatCountdown, translate } from "./text";
 import type { Lang } from "./text";
 
 type Seen = NonNullable<Report["spy"]>;
@@ -70,7 +70,7 @@ function shieldFact(lang: Lang, at: number, until: number): SeenFact {
       parts: [{ icon: line("protection"), text: formatCount(0, lang) }],
     };
   }
-  const time = formatAway(left, lang);
+  const time = formatCountdown(left, lang);
   return {
     kind: "shield",
     label: fillText(t("story.spy.shield"), { t: time }),

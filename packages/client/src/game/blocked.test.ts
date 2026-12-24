@@ -131,8 +131,8 @@ describe("attaquer un rival", () => {
     expect(raidBlocked(sent, raid, "fr")).toBe(sameText(sent, RIVAL));
     const full = allOut(state);
     expect(raidBlocked(full, { ...raid, rival: "o:1" }, "fr")).toBe(fullText(full));
-    expect(raidBlocked(state, { ...raid, closedFor: 3_600_000 }, "fr")).toMatch(
-      /^Sur ses gardes encore /,
+    expect(raidBlocked(state, { ...raid, closedFor: 119 * 60_000 }, "fr")).toBe(
+      "Sur ses gardes encore 1 h 59",
     );
     expect(raidBlocked({ ...state, troops: partyOf() }, raid, "fr")).toBe(fr("state.noTroops"));
     expect(raidBlocked({ ...state, energy: 4 }, raid, "fr")).toBe(fr("state.noEnergy"));

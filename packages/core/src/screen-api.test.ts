@@ -1,6 +1,14 @@
 import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { attackEndsShield, createPlayer, marginSpan } from "./index";
+import {
+  advance,
+  attackEndsShield,
+  createPlayer,
+  marginSpan,
+  nextSpyAt,
+  spiesAt,
+  spyCapacity,
+} from "./index";
 import { dropShield } from "./protection";
 import type { PlayerState } from "./types";
 
@@ -13,6 +21,18 @@ describe("les règles que l'écran lit (F-01)", () => {
     expect(marginSpan(101, 15)).toEqual({ low: 85, high: 117 });
     expect(marginSpan(90, 50)).toEqual({ low: 45, high: 135 });
     expect(marginSpan(37, 0)).toEqual({ low: 37, high: 37 });
+  });
+
+  it("la prochaine sonde : à l'instant rendu il y en a une de plus, une milliseconde avant aucune", () => {
+    const base = createPlayer(7, NOW - 9 * DAY, NOW);
+    const organelles = { ...base.organelles, receptor: 2 };
+    const spent = { ...base, organelles, spies: 1, spiesAt: NOW - HOUR };
+    const next = nextSpyAt(spent);
+    if (next === null) throw new Error("une sonde attendue");
+    expect(next).toBeGreaterThan(NOW);
+    expect(spiesAt(advance(spent, next).state, next).spies).toBe(2);
+    expect(spiesAt(advance(spent, next - 1).state, next - 1).spies).toBe(1);
+    expect(nextSpyAt({ ...spent, spies: spyCapacity(spent) })).toBeNull();
   });
 
   it("attaquer fait tomber une protection exactement quand le moteur en retire une", () => {

@@ -139,6 +139,16 @@ describe("ce que la fiche sait d'une attaque", () => {
     expect(block(human.state, human.rival)).toBe(said);
   });
 
+  it.each([
+    [119 * MINUTE, "1 h 59"],
+    [50 * HOUR, "2 j 2 h"],
+  ])("une protection dit le temps qui reste, jamais moins", (left, said) => {
+    const human = withHuman(base, near, { shieldUntil: NOW + left });
+    expect(block(human.state, human.rival)).toBe(
+      fillText(translate("fr", "versus.shielded"), { t: said }),
+    );
+  });
+
   it("avant le palier des duels, un vrai joueur ne s'attaque pas", () => {
     const human = withHuman(base, near);
     const early = { ...human.state, tier: VERSUS.tier - 1 };

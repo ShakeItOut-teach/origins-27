@@ -8,7 +8,7 @@ import { humanTarget, isAlly, partyOf, restingMs, versusBlock, waitsForMove } fr
 import type { PlayerState, Rival } from "@o27/core";
 import type { OrderType, TroopId } from "@o27/data";
 import { cellsBlocked, sortieBlocked } from "./sortieText";
-import { formatAway, formatDuration, translate } from "./text";
+import { formatDuration, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Ce que la fiche d'un rival sait de lui, en plus de la partie du joueur. */
@@ -32,7 +32,10 @@ export function raidBlocked(state: PlayerState, raid: RaidSituation, lang: Lang)
   const out = sortieBlocked(state, raid.rival, lang);
   if (out !== null) return out;
   if (raid.closedFor > 0) {
-    return translate(lang, "state.rivalClosedFor").replace("{t}", formatAway(raid.closedFor, lang));
+    return translate(lang, "state.rivalClosedFor").replace(
+      "{t}",
+      formatDuration(raid.closedFor, lang),
+    );
   }
   const cells = cellsBlocked(state, lang);
   if (cells !== null) return cells;
