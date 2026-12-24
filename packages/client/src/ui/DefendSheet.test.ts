@@ -114,7 +114,7 @@ describe("la fiche d'un renfort", () => {
     const slot = attack.defenderSlot;
     const times = { startedAt: NOW, arrivesAt: NOW + DAY_MS, returnsAt: NOW + 2 * DAY_MS };
     const party = partyOf({ hunter: 1 });
-    const escort = { attack: attack.id, slot, party, ...times, losses: partyOf() };
+    const escort = { attack: attack.id, slot, party, ...times, losses: partyOf(), held: false };
     const html = sheet({ state: { ...state, escort } });
     expect(html).toMatch(
       new RegExp(`data-testid="defend-blocked">${translate("fr", "feed.busy")}<`),

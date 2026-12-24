@@ -20,8 +20,12 @@ const HUGE = {
 
 const ENDLESS = { ...HUGE, eurypterid: 2345, hunter: 45678, swift: 12000 };
 
-const LATER =
-  "state.seasonStart = state.now - 16 * 86_400_000; state.spies = 2; state.spiesAt = state.now;";
+const onDay = (day, spies = 2) => `
+  state.seasonStart = state.now - ${String(day - 1)} * 86_400_000;
+  state.spies = ${String(spies)};
+  state.spiesAt = state.now;`;
+const LATER = onDay(17);
+const receptors = (level) => `state.organelles.receptor = ${String(level)};`;
 
 const stateOf = ({ troops, hero = "heros-megalodon", change = "" }) => `
   ${FROZEN}
@@ -83,10 +87,17 @@ const ALLY = `{
   ...{ mine: false, aimed: false, helping: false, helpers: [] },
 }`;
 
-const FEED = `(() => {
+const reach = (then) => `(() => {
   const main = document.querySelector("main.page");
   let fiber = main[Object.keys(main).find((name) => name.startsWith("__reactFiber"))];
   while (fiber !== null && fiber.memoizedProps?.store === undefined) fiber = fiber.return;
+  const now = JSON.parse(localStorage.getItem("o27.partie-essai.v1")).now;
+  const store = fiber.memoizedProps.store;
+  ${then}
+  return true;
+})()`;
+
+const FEED = reach(`
   const isFeeds = (hook) => {
     const deps = hook.next?.next?.memoizedState?.deps;
     return hook.memoizedState === null && deps?.length === 3 && deps[1] === true;
@@ -94,14 +105,72 @@ const FEED = `(() => {
   let hook = fiber?.memoizedState;
   while (hook?.next && !isFeeds(hook)) hook = hook.next;
   if (!hook?.next) return false;
-  const now = JSON.parse(localStorage.getItem("o27.partie-essai.v1")).now;
   hook.queue.dispatch({ spies: [], attacks: [${ALLY}] });
-  fiber.memoizedProps.store.send = (order) => {
+  store.send = (order) => {
     window.essaiOrdre = order;
     return { ok: true, events: [] };
+  };`);
+
+const RIVAL = `document.querySelector('${target("rival")}')?.dataset.id`;
+
+const human = (id, { banner = null, spied = false }) =>
+  reach(`
+  const id = ${JSON.stringify(id)};
+  const most = 9_000;
+  const card = {
+    ...{ slot: Number(id.slice(2)), name: "Cyclotella benthica", hue: 200, tier: 9, zone: 2 },
+    scores: { power: most, cell: most, troops: most, loot: 0, defense: most, duel: 0 },
+    ...{ week: 0, contest: 0, seenAt: now, family: null, banner: ${JSON.stringify(banner)} },
+    ...{ given: 0, shield: 0 },
   };
-  return true;
-})()`;
+  const intel = {
+    ...{ at: now, level: 11, total: 412_360_000_000, sugar: 38_120_000_000 },
+    ...{ bricks: 21_740_000_000, proteins: 5_310_000_000, defense: 1840 },
+    ...{ troopsLow: 214, troopsHigh: 214, shieldUntil: now + 7_500_000 },
+    troops: { ...JSON.parse(localStorage.getItem("o27.partie-essai.v1")).troops,
+      hunter: 120, swift: 64, toxic: 30 },
+  };
+  const seen = ${String(spied)}
+    ? {
+        spyLevels: { [id]: 11 },
+        spiedUntil: { [id]: now + 9e7 },
+        intel: { [id]: intel },
+      }
+    : {};
+  const read = store.getState;
+  let from = null;
+  let shown = null;
+  store.getState = () => {
+    if (read() !== from) {
+      from = read();
+      shown = { ...from, ...seen, crowd: { cards: [card] } };
+    }
+    return shown;
+  };
+`);
+
+const openHuman = (more) => async (page) => {
+  const id = await page.evaluate(RIVAL);
+  if (!(await page.evaluate(human(id, more)))) return false;
+  await touch(page, byId("tab-stories"));
+  await touch(page, byId("tab-map"));
+  await sleep(1800);
+  return touch(page, `[data-id="${id}"]`);
+};
+
+async function openGuarded(page) {
+  await touch(page, byId("tab-stories"));
+  await touch(page, byId("rubric-rivals"));
+  const found = await page.evaluate(`(() => {
+    const strong = [...document.querySelectorAll(".rival")].find((one) =>
+      one.textContent.includes("Ligox"),
+    );
+    strong?.click();
+    return strong !== undefined;
+  })()`);
+  await sleep(700);
+  return found;
+}
 
 const saved = `JSON.parse(localStorage.getItem("o27.partie-essai.v1"))`;
 
@@ -128,28 +197,62 @@ async function sentAway(page, button, look) {
   return found;
 }
 
+const shown = (id) => `document.querySelector('${byId(id)}') !== null`;
+const hidden = (id) => `document.querySelector('${byId(id)}') === null`;
+const count = (troop) => `${value(troop, "slider-field")}.value`;
+const chosen = (id) => `document.querySelector('${byId(id)}')?.ariaPressed === "true"`;
+const inSheet = (selector) => `document.querySelector('.send-sheet ${selector}') !== null`;
+const reported = (level) => inSheet(`[data-testid="rival-report"][data-level="${String(level)}"]`);
+const all = (...looks) => looks.join(" && ");
+const PHOTOS = ["375x667", "1280x800"];
+
+const ringApart = `(() => {
+  const range = document.activeElement;
+  if (range?.dataset.testid !== "slider-range") return false;
+  const box = (element) => element.getBoundingClientRect();
+  const line = range.closest(".troop-slider");
+  const track = line.querySelector(".troop-slider-track");
+  if (getComputedStyle(track).outlineStyle !== "solid") return false;
+  const ring = box(track);
+  return [".troop-slider-name", ".troop-slider-value", ".troop-slider-figure"].every((name) => {
+    const other = box(line.querySelector(name));
+    return (
+      other.bottom <= ring.top + 0.5 ||
+      other.top >= ring.bottom - 0.5 ||
+      other.right <= ring.left + 0.5 ||
+      other.left >= ring.right - 0.5
+    );
+  });
+})()`;
+
+const dockTop = `Math.round(document.querySelector('${byId("send-dock")}').getBoundingClientRect().top)`;
+
 const SCENES = [
-  { name: "tout", kind: "predator", troops: SMALL },
+  { name: "tout", seen: chosen("party-all"), kind: "predator", troops: SMALL },
   {
     name: "tiers",
+    seen: chosen("party-third"),
     kind: "predator",
     troops: SMALL,
     act: (page) => touch(page, byId("party-third")),
   },
   {
     name: "juste-assez",
+    seen: chosen("forecast-just"),
     kind: "predator",
     troops: SMALL,
     act: (page) => touch(page, byId("forecast-just")),
   },
   {
     name: "main",
+    seen: `${count("hunter")} === "24"`,
     kind: "predator",
     troops: SMALL,
     act: (page) => drag(page, slider("hunter"), 0.66),
   },
   {
     name: "ajout",
+    seen: all(shown("forecast-add"), ringApart),
     kind: "predator",
     troops: SMALL,
     act: async (page) => {
@@ -167,12 +270,14 @@ const SCENES = [
   },
   {
     name: "vide",
+    seen: `${count("hunter")} === "0"`,
     kind: "predator",
     troops: { hunter: 12 },
     act: (page) => type(page, "hunter", "0"),
   },
   {
     name: "clavier",
+    seen: `${count("hunter")} === "24"`,
     kind: "predator",
     troops: SMALL,
     keyboard: true,
@@ -180,31 +285,70 @@ const SCENES = [
   },
   {
     name: "grande-armee",
+    seen: chosen("party-third"),
     kind: "predator",
     troops: HUGE,
     act: (page) => touch(page, byId("party-third")),
   },
   {
     name: "derniere-fois",
+    seen: `${count("hunter")} === "20"`,
     kind: "prey",
     troops: SMALL,
     local: { [MEMORY]: JSON.stringify({ prey: { hunter: 20, swift: 4 } }) },
   },
   {
     name: "petite",
+    seen: chosen("party-third"),
     kind: "prey",
     troops: TINY,
     hero: null,
     act: (page) => touch(page, byId("party-third")),
   },
-  { name: "trop-faible", kind: "predator", troops: { hunter: 3 }, hero: null },
-  { name: "sans-energie", kind: "prey", troops: SMALL, change: "state.energy = 0;" },
-  { name: "sans-cellule", kind: "prey", troops: {} },
-  { name: "rival-tout", kind: "rival", troops: HUGE, change: LATER },
-  { name: "rival-incertain", kind: "rival", troops: { hunter: 420 }, change: LATER },
-  { name: "rival-immense", kind: "rival", troops: ENDLESS, change: LATER },
+  {
+    name: "trop-faible",
+    seen: inSheet(".forecast.is-lose"),
+    kind: "predator",
+    troops: { hunter: 3 },
+    hero: null,
+  },
+  {
+    name: "sans-energie",
+    seen: inSheet(".send-why"),
+    kind: "prey",
+    troops: SMALL,
+    change: "state.energy = 0;",
+  },
+  {
+    name: "sans-cellule",
+    seen: all(inSheet(".send-why"), hidden("party-all")),
+    kind: "prey",
+    troops: {},
+  },
+  {
+    name: "rival-tout",
+    seen: inSheet("[data-guard=range]"),
+    kind: "rival",
+    troops: HUGE,
+    change: LATER,
+  },
+  {
+    name: "rival-incertain",
+    seen: all(inSheet(".forecast.is-maybe"), shown("forecast-bubble")),
+    kind: "rival",
+    troops: { hunter: 450 },
+    change: LATER,
+  },
+  {
+    name: "rival-immense",
+    seen: chosen("party-all"),
+    kind: "rival",
+    troops: ENDLESS,
+    change: LATER,
+  },
   {
     name: "rival-tiers",
+    seen: chosen("party-third"),
     kind: "rival",
     troops: HUGE,
     change: LATER,
@@ -212,6 +356,7 @@ const SCENES = [
   },
   {
     name: "rival-main",
+    seen: `document.querySelector(".send-sheet [aria-pressed=true]") === null`,
     kind: "rival",
     troops: HUGE,
     change: LATER,
@@ -219,12 +364,14 @@ const SCENES = [
   },
   {
     name: "rival-sans-sonde",
+    seen: `document.querySelector('${byId("rival-spy")}').disabled`,
     kind: "rival",
     troops: SMALL,
     change: `${LATER} state.spies = 0;`,
   },
   {
     name: "rival-espionne",
+    seen: all(reported(5), chosen("forecast-just")),
     kind: "rival",
     troops: HUGE,
     change: LATER,
@@ -235,6 +382,7 @@ const SCENES = [
   },
   {
     name: "heros-dehors",
+    seen: shown("leader-away"),
     kind: "prey",
     troops: SMALL,
     before: async (page) => {
@@ -246,14 +394,108 @@ const SCENES = [
   },
   {
     name: "legende",
+    seen: inSheet("[aria-expanded=true]"),
     kind: "rival",
     troops: SMALL,
     change: LATER,
     act: (page) => touch(page, byId("forecast-legend")),
   },
-  { name: "recolte", kind: "deposit", troops: SMALL, plain: true },
+  {
+    name: "rival-parti-sans-sonde",
+    kind: "rival",
+    troops: SMALL,
+    change: onDay(17, 0),
+    shots: PHOTOS,
+    before: async (page) => {
+      await touch(page, target("rival"));
+      await touch(page, byId("party-third"));
+      await touch(page, byId("rival-raid"));
+      await sleep(600);
+    },
+    seen: all(shown("rival-status"), `document.querySelector('${byId("rival-spy")}').disabled`),
+  },
+  {
+    name: "rival-espionne-bas",
+    kind: "rival",
+    troops: { hunter: 600, swift: 80 },
+    change: `${onDay(9)} ${receptors(4)}`,
+    shots: PHOTOS,
+    act: async (page) => {
+      await touch(page, byId("rival-spy"));
+      await type(page, "swift", "0");
+      await type(page, "hunter", "200");
+    },
+    seen: all(reported(4), inSheet("[data-guard=range]"), shown("forecast-add")),
+  },
+  {
+    name: "rival-espionnage-dejoue",
+    kind: "rival",
+    troops: SMALL,
+    change: `${onDay(17, 1)} ${receptors(1)}`,
+    shots: PHOTOS,
+    act: (page) => touch(page, byId("rival-spy")),
+    seen: all(shown("rival-spy-failed"), `document.querySelector('${byId("rival-spy")}').disabled`),
+  },
+  {
+    name: "rival-su-complet",
+    kind: "rival",
+    troops: HUGE,
+    change: `${LATER} ${receptors(11)}`,
+    shots: PHOTOS,
+    act: (page) => touch(page, byId("rival-spy")),
+    seen: all(reported(11), shown("rival-troops"), `(${textOf("send-scroll")}).includes("×2")`),
+  },
+  {
+    name: "humain-inconnu",
+    troops: SMALL,
+    change: LATER,
+    shots: PHOTOS,
+    open: openHuman({}),
+    seen: all(shown("rival-human"), inSheet(".forecast.is-unknown"), hidden("forecast-just")),
+  },
+  {
+    name: "humain-su-complet",
+    troops: SMALL,
+    change: `${LATER} ${receptors(11)}`,
+    shots: PHOTOS,
+    open: openHuman({ spied: true }),
+    seen: all(shown("rival-human"), reported(11), shown("rival-shield"), shown("rival-loot")),
+  },
+  {
+    name: "allie-humain",
+    troops: SMALL,
+    change: `${LATER} ${ALLIED}`,
+    shots: PHOTOS,
+    open: openHuman({ banner: "aby" }),
+    seen: all(shown("rival-ally"), shown("rival-human"), hidden("rival-spy")),
+  },
+  {
+    name: "renfort-sans-cellule",
+    troops: {},
+    change: ALLIED,
+    shots: PHOTOS,
+    open: openAlly,
+    seen: all(shown("defend-blocked"), hidden("party-all")),
+  },
+  {
+    name: "defaite-exacte",
+    troops: { hunter: 5000 },
+    change: `${onDay(27)} ${receptors(9)} ${ALLIED}`,
+    shots: ["320x568", ...PHOTOS],
+    open: openGuarded,
+    act: (page) => touch(page, byId("rival-spy")),
+    seen: all(inSheet("[data-guard=mark]"), shown("forecast-bubble")),
+  },
+  {
+    name: "recolte",
+    seen: `document.querySelector(".sheet, [role=dialog]") !== null`,
+    kind: "deposit",
+    troops: SMALL,
+    plain: true,
+  },
   {
     name: "rival-page",
+    seen: chosen("party-third"),
     troops: HUGE,
     change: LATER,
     open: openRivalPage,
@@ -262,6 +504,7 @@ const SCENES = [
   },
   {
     name: "renfort",
+    seen: all(shown("defend-send"), shown("party-all")),
     troops: SMALL,
     change: ALLIED,
     open: openAlly,
@@ -274,12 +517,20 @@ const SCENES = [
   },
   {
     name: "anglais",
+    seen: chosen("party-third"),
     kind: "predator",
     troops: SMALL,
     lang: "en",
     act: (page) => touch(page, byId("party-third")),
   },
-  { name: "anglais-rival", kind: "rival", troops: HUGE, change: LATER, lang: "en" },
+  {
+    name: "anglais-rival",
+    seen: shown("rival-raid"),
+    kind: "rival",
+    troops: HUGE,
+    change: LATER,
+    lang: "en",
+  },
 ];
 
 const measure = `(() => {
@@ -301,6 +552,11 @@ const measure = `(() => {
       element.scrollWidth > element.clientWidth + 1
     )
       say(element, "coupé : " + element.textContent);
+    if (
+      getComputedStyle(element).overflowY === "hidden" &&
+      element.scrollHeight > element.clientHeight + 1
+    )
+      say(element, "coupé en hauteur : " + element.textContent);
   }
   for (const button of sheet.querySelectorAll("button")) {
     const seen = box(button);
@@ -309,10 +565,11 @@ const measure = `(() => {
     if (seen.height > 52) say(button, "passe à la ligne");
     if (button.scrollWidth > button.clientWidth + 1) say(button, "son texte dépasse");
   }
-  const facts = sheet.querySelector(".send-facts");
-  if (box(facts).height > 30) say(facts, "passe à la ligne");
+  const facts = [...sheet.querySelectorAll(".send-fact")];
+  if (new Set(facts.map((fact) => Math.round(box(fact).top))).size > 1)
+    say(facts[0].parentElement, "passe à la ligne");
   const corner = box(sheet.querySelector(".send-corner"));
-  for (const fact of sheet.querySelectorAll(".send-fact"))
+  for (const fact of sheet.querySelector(".send-facts").children)
     if (box(fact).top < corner.bottom - 2 && box(fact).right > corner.left)
       say(fact, "sous la croix");
   const go = sheet.querySelector(".send-go");
@@ -362,12 +619,13 @@ async function show(page, size, scene) {
   if (scene.keyboard === true) await keyboard(page, size.keyboard);
   await sleep(500);
   const found = scene.plain === true ? [] : await page.evaluate(measure);
-  await shoot(page, OUT, size, scene.name);
+  if (!(await page.evaluate(scene.seen))) found.push("l'état voulu n'est pas à l'écran");
+  const label = `${String(size.width)}x${String(size.height)}`;
+  if (scene.shots?.includes(label) ?? true) await shoot(page, OUT, size, scene.name);
   found.push(...((await scene.after?.(page)) ?? []));
   return found;
 }
 
-const count = (troop) => `${value(troop, "slider-field")}.value`;
 const go = `document.querySelector(".send-go").textContent`;
 const pressed = `document.querySelector('[aria-pressed="true"]')?.dataset.testid ?? null`;
 async function using(browser, size) {
@@ -423,6 +681,27 @@ async function using(browser, size) {
   await touch(page, target("rival"));
   await expect("contre un rival, une autre mémoire", pressed, "party-all");
   await closeSheet(page);
+  await page.close();
+  return found;
+}
+
+async function probing(browser, size) {
+  const page = await start(browser, size, {
+    troops: SMALL,
+    change: `${LATER} ${receptors(1)}`,
+  });
+  const found = [];
+  await touch(page, target("rival"));
+  await type(page, "hunter", "24");
+  if (size.keyboard > 0) await keyboard(page, size.keyboard);
+  const before = await page.evaluate(dockTop);
+  await page.tap(byId("rival-spy"));
+  await sleep(500);
+  if (!(await page.evaluate(shown("rival-spy-failed")))) found.push("l'échec n'est pas dit");
+  const field = await page.evaluate("document.activeElement?.dataset.testid ?? null");
+  if (field !== "slider-field") found.push(`espionner ferme le clavier : ${String(field)}`);
+  const after = await page.evaluate(dockTop);
+  if (after !== before) found.push(`le bas bouge : ${String(before)} puis ${String(after)}`);
   await page.close();
   return found;
 }
@@ -488,6 +767,7 @@ async function main() {
       }
       if (size.width < 768 && (SCENE === null || SCENE === "doigt"))
         say(size, "doigt", await finger(browser, size));
+      if (SCENE === null || SCENE === "sonde") say(size, "sonde", await probing(browser, size));
       if (SCENE === null || SCENE === "usage") say(size, "usage", await using(browser, size));
     }
   } finally {
