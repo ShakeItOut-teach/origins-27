@@ -6,7 +6,6 @@ import {
   heroArmyPercent,
   humanCard,
   intelOf,
-  modifierPercent,
   newHeroes,
   oceanRivals,
   partyOf,
@@ -23,7 +22,14 @@ import { cutTargets } from "./cutTargets";
 import type { CutTarget } from "./cutTargets";
 import { NOW, SEASON } from "./neighbours.fixture";
 import { sent } from "./sorties.fixture";
-import { fightOf, justEnough, rivalFight, shownGuard, verdictOf } from "./targetForecast";
+import {
+  fightOf,
+  huntFight,
+  justEnough,
+  rivalFight,
+  shownGuard,
+  verdictOf,
+} from "./targetForecast";
 import type { Fight } from "./targetForecast";
 
 vi.setConfig({ testTimeout: 30_000 });
@@ -129,7 +135,10 @@ describe("« Juste assez » annoncé gagnant gagne au moteur, héros compris (AD
 
   it("le Mythique au plus haut est au plafond de 25 % de l'armée, et la prévision le compte ainsi", () => {
     const state = led(plain, "heros-megalodon", TOP);
-    const share = heroArmyPercent(state, "attack") / (100 + modifierPercent(state, "attack"));
+    const alone = { ...state, heroes: { ...state.heroes, offense: null } };
+    const guardOf = (one: PlayerState): number =>
+      shownGuard(huntFight(one, "soft", 1_000_000).guard) ?? 0;
+    const share = 1 - guardOf(state) / guardOf(alone);
     expect(share).toBeLessThanOrEqual(HEROES.maxArmySharePercent / 100);
     expect(share).toBeGreaterThan(HEROES.maxArmySharePercent / 100 - 0.01);
   });
