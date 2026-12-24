@@ -124,6 +124,11 @@ const helpOf = (state: PlayerState): string =>
     }),
   );
 
+const legendOf = (open: boolean) => ({
+  ...{ open, id: "aide", button: { current: null }, panel: { current: null } },
+  toggle: () => undefined,
+});
+
 describe("le « ? » de la fiche", () => {
   it("pendant une naissance, l'aide du Centrosome nomme la montre et la file une seule fois", () => {
     const amount = 100_000 * MICRO;
@@ -183,15 +188,24 @@ describe("le « ? » de la fiche", () => {
     expect(sheetHasLegend(player(), "vacuole", none)).toBe(false);
     expect(sheetHasLegend(player(), "vacuole", { ...none, offer: true })).toBe(true);
     expect(sheetHasLegend(player(), "vacuole", { ...none, offer: true, capped: true })).toBe(false);
-    const head = (state: PlayerState, id: OrganelleId, shown: SheetShown): string =>
+    const head = (state: PlayerState, id: OrganelleId, shown: SheetShown, open = false): string =>
       renderToStaticMarkup(
-        createElement(SheetHead, { state, id, shown, lang: "fr", onClose: () => undefined }),
+        createElement(SheetHead, {
+          ...{ state, id, shown, lang: "fr", legend: legendOf(open) },
+          onClose: () => undefined,
+        }),
       );
     const all = { level: true, offer: true, capped: false };
     expect(head(player(), "vacuole", all)).toContain('data-testid="legend-open"');
     expect(head(player(), "vacuole", none)).not.toContain('data-testid="legend-open"');
     const nursery = player({ organelles: { ...player().organelles, nursery: 2 } });
-    expect(head(nursery, "nursery", all)).not.toContain('data-testid="legend-open"');
+    const [others, army] = [head(player(), "vacuole", all), head(nursery, "nursery", all)];
+    const place = /<div><h2>[^<]*<\/h2><[^]*data-testid="sheet-level"[^]*?<button[^>]*sheet-help"/;
+    expect(others).toMatch(place);
+    expect(army).toMatch(place);
+    expect(army.match(/data-testid="legend-open"/g)).toHaveLength(1);
+    expect(head(player(), "vacuole", all, true)).toContain('data-testid="sheet-legend"');
+    expect(head(nursery, "nursery", all, true)).not.toContain('data-testid="sheet-legend"');
     // L'unique « ? » du Centrosome nomme aussi la partie organite : niveau, chantier, file, prix.
     const busy: PlayerState = {
       ...nursery,
@@ -215,6 +229,7 @@ describe("le « ? » de la fiche", () => {
         id: "mitochondrion",
         lang: "fr",
         shown: { level: true, offer: true, capped: false },
+        legend: legendOf(false),
         onClose: () => undefined,
       }),
     );

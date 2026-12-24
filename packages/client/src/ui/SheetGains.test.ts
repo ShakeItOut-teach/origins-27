@@ -8,7 +8,6 @@ import { sheetShownFor } from "../game/sheetLegend";
 import type { Lang } from "../game/text";
 import { CentrosomeHelp } from "./CentrosomeHelp";
 import { SheetHelp, SheetLegend } from "./SheetLegend";
-import { TroopSummary } from "./TroopSummary";
 
 const reveal = vi.hoisted(() => vi.fn(() => ({ current: null })));
 vi.mock("../game/useReveal", () => ({ useReveal: reveal }));
@@ -100,15 +99,7 @@ describe("le « ? » d'une fiche dit ce que donne le niveau", () => {
       const button = renderToStaticMarkup(
         createElement(SheetHelp, { legend: legendOf(false), lang }),
       );
-      const army = renderToStaticMarkup(
-        createElement(TroopSummary, { state, lang, legend: legendOf(false), hunger: null }),
-      );
-      for (const html of [
-        button,
-        army,
-        sheet(state, "junctions", true, lang),
-        help(state, true, lang),
-      ])
+      for (const html of [button, sheet(state, "junctions", true, lang), help(state, true, lang)])
         expect(html).toContain(`aria-label="${name}"`);
       expect(button).toContain('aria-expanded="false"');
     }

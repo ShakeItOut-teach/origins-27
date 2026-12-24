@@ -71,6 +71,7 @@ import { Stock } from "./ui/Stock";
 import { sheetShape } from "./game/sheetShape";
 import { sheetShownFor } from "./game/sheetLegend";
 import { sheetOffer } from "./game/sheetOffer";
+import { useLegend } from "./game/useLegend";
 import { SheetOffer } from "./ui/SheetOffer";
 import { AdvancedSheet, ordinaryPathDone } from "./ui/AdvancedSheet";
 import { LazyStrikes } from "./ui/LazyStrikes";
@@ -700,19 +701,17 @@ function OrganelleSheet({
   const shown = sheetShownFor(state, id);
   // Le Centrosome bâti prend tout l'écran : on y choisit ses cellules filles (ADR 0087).
   const shape = sheetShape(id, level);
+  const legend = useLegend(shape.full ? "foldHelpCentrosome" : "legendSheet");
   // Le niveau une fois achevés le chantier en cours et la file : on prévoit à partir de lui.
   const planned = plannedLevel(state, id);
-  const busy = state.construction !== null;
   // Un chantier en cours sans place dans la file : le prix et le bouton restent, éteints, et la
   // fiche dit quand le suivant pourra partir (jamais une fiche muette).
   const { offers, held, nextIn } = sheetOffer(state, id, canUpgrade);
-  // Le Noyau commande : un organite ne monte pas plus haut que lui.
-  const capped = shown.capped;
 
   const offer = offers ? (
     <SheetOffer
-      {...{ state, lang, id, level, planned, busy, held, nextIn, capped, onGoFurther }}
-      {...{ onOpen, onAct }}
+      {...{ state, lang, id, level, planned, held, nextIn, onGoFurther, onOpen, onAct }}
+      {...{ busy: state.construction !== null, capped: shown.capped }}
       affordable={canAfford(state, id, planned + 1)}
       pinned={shape.pinned}
     />
@@ -727,10 +726,10 @@ function OrganelleSheet({
     >
       {(titleId) => (
         <>
-          <SheetHead {...{ state, lang, id, shown, onClose, titleId }} />
+          <SheetHead {...{ state, lang, id, shown, legend, onClose, titleId }} />
           {shape.full ? (
             <TroopPanel
-              {...{ state, lang, offer, onOrder, onOpen, onGo }}
+              {...{ state, lang, legend, offer, onOrder, onOpen, onGo }}
               onResearch={() => {
                 onResearch("troops");
               }}

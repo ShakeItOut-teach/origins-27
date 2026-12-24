@@ -56,11 +56,20 @@ Lecture de Claude : rien ne s'ajoute sur la fiche ; ces informations se lisent d
 
    Le nom garde donc sa place, sa taille et ses retours à la ligne.
 
+6. **Le Centrosome suit la même règle.** Question posée le 25/12/2026 : « Le « ? » du Centrosome à
+   côté de son niveau, comme sur les autres fiches ? ». Sa réponse, mot pour mot :
+
+   > « Oui celui du centrosome comme les autres »
+
+   C'est le même bouton (`SheetHelp`) ; la croix, le niveau et le panneau du bas ne bougent pas.
+
 ## Choix de Claude
 
 - **Le « ? » se pose sous le nom, à droite du niveau**, par-dessus la ligne et hors du flux : il ne pousse
-  rien. Sa zone à toucher fait 44 px (G-11), sans couvrir le nom ni la croix. Au Centrosome, plein
-  écran, il reste à côté de la croix.
+  rien. Sa zone à toucher fait 44 px (G-11), sans couvrir le nom ni la croix.
+- **Au Centrosome, l'aide s'ouvre en haut de la partie qui défile**, sous la ligne de l'armée : sa fiche
+  prend tout l'écran sans défiler elle-même, et une aide posée au-dessus de cette ligne pousserait le
+  reste sous le panneau du bas.
 - **Le prix et le bouton restent collés en bas**, « ? » ouvert ou fermé (ADR 0086, point 1). La liste
   des organites que le Noyau demande sort de la barre : elle se lit juste au-dessus, dans la fiche, en
   défilant, chacun en lien. Collée, elle prenait jusqu'à trois rangées et poussait le prix sous le nom
@@ -88,6 +97,7 @@ Lecture de Claude : rien ne s'ajoute sur la fiche ; ces informations se lisent d
 
 ## Conséquences
 
+- La fiche tient seule l'état du « ? » (`OrganelleSheet`), pour l'en-tête et pour le Centrosome.
 - Pas de nouveau geste : `legendSheet` et `foldHelpCentrosome` comptent déjà l'ouverture du « ? »
   (C-17).
 - Fermé, le « ? » ne calcule rien (F-16) ; ouvert, il suit le niveau qui finit.

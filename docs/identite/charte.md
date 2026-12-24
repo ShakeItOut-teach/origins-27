@@ -202,9 +202,9 @@ membrane) et sa défense (l'écu de la rubrique Défense), la proie qu'elle frap
 d'une cellule à l'autre ni d'un état à l'autre ; clavier du téléphone ouvert, il se pose dessus, plus
 petit. Ouvert, un niveau fermé montre ses silhouettes grises sur un fond levé cerclé de pointillés
 (G-07, G-12), chacune sous son cadenas, sans ce qu'elle vaut ; dessous, ce qui manque pour l'ouvrir.
-Le « ? », à côté de la croix, dit d'abord la vitesse des naissances d'aujourd'hui et du niveau suivant
-(ADR 0188), puis ce que veut dire chaque signe montré, et le rôle du Centrosome et de la cellule
-fille choisie.
+Le « ? », sous le nom et à droite du niveau comme sur toutes les fiches d'organite, dit d'abord la
+vitesse des naissances d'aujourd'hui et du niveau suivant (ADR 0188), puis ce que veut dire chaque
+signe montré, et le rôle du Centrosome et de la cellule fille choisie.
 
 **Le curseur d'un nombre** (`ui/TroopSlider.tsx`) : une piste de 4 px, pleine en blanc jusqu'au pouce,
 un pouce rond et blanc de 28 px (24 sur une ligne) dans une bande de 44 px au moins ; à côté, le même

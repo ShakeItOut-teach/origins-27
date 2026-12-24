@@ -121,6 +121,10 @@ function screen(opened: PlayerState) {
         ...{ state, lang: "fr" as const, onOrder },
         onResearch: nothing,
         ...{ onOpen: nothing, onGo: nothing, offer: null, children: null },
+        legend: {
+          ...{ open: false, id: "aide", button: { current: null }, panel: { current: null } },
+          toggle: nothing,
+        },
       }),
     );
     const bar = tree.find((node) => node.type === TroopTray)?.props as unknown as Parameters<

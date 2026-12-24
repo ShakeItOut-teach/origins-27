@@ -27,11 +27,23 @@ describe("la fiche d'un organite, une fenêtre nommée", () => {
         lang: "fr",
         id: "vacuole",
         shown: { level: true, offer: true, capped: false },
+        legend: {
+          ...{ open: false, id: "aide", button: { current: null }, panel: { current: null } },
+          toggle: () => undefined,
+        },
         onClose: () => undefined,
         titleId: "titre-fiche",
       }),
     );
     expect(html).toMatch(/<h2 id="titre-fiche">Vacuole<\/h2>/);
+  });
+
+  it("le Centrosome a le même « ? » que les autres, et compte son propre geste", () => {
+    const sheet = app.slice(app.indexOf("function OrganelleSheet("));
+    expect(sheet.match(/useLegend\(/g)).toHaveLength(1);
+    expect(sheet).toContain('useLegend(shape.full ? "foldHelpCentrosome" : "legendSheet")');
+    const panel = disk.readFileSync(new URL("./TroopPanel.css", import.meta.url), "utf8");
+    expect(panel).not.toContain("troops-help");
   });
 
   it("à 320 px, « Jonctions communicantes » n'élargit pas la fiche", () => {

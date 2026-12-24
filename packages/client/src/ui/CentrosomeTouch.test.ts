@@ -9,7 +9,7 @@ import { legendHandlers } from "../game/useLegend";
 import { ClosedLevel } from "./ClosedLevel";
 import { CentrosomeHelp } from "./CentrosomeHelp";
 import { LegendButton } from "./IconLegend";
-import { TroopSummary } from "./TroopSummary";
+import { SheetHelp } from "./SheetLegend";
 
 /**
  * Les touchers du Centrosome sans texte (ADR 0131, C-10, C-17) : le « ? » de la tête, et une
@@ -95,7 +95,7 @@ describe("le « ? » du Centrosome, touché", () => {
     countGesturesOn(shelf);
     const said: boolean[] = [];
     const closed = legendOf(false, (open) => said.push(open));
-    button(TroopSummary(props(closed)), "legend-open")?.onClick();
+    button(SheetHelp(props(closed)), "legend-open")?.onClick();
     expect(said).toEqual([true]);
     expect(pendingGestures(shelf)).toEqual({ foldHelpCentrosome: 1 });
   });
@@ -109,14 +109,14 @@ describe("le « ? » du Centrosome, touché", () => {
     expect(html).toContain('data-testid="centro-help"');
     expect(html).toContain('data-testid="centro-help-closed"');
     expect(html).toContain('data-testid="centro-help-old"');
-    button(TroopSummary(props(opened)), "legend-open")?.onClick();
+    button(SheetHelp(props(opened)), "legend-open")?.onClick();
     expect(said).toEqual([false]);
     expect(pendingGestures(shelf)).toEqual({});
   });
 
   it("le « ? » et son aide sont tenus par useLegend : Échap referme l'aide seule", () => {
     const legend = legendOf(true);
-    expect(button(TroopSummary(props(legend)), "legend-open")?.ref).toBe(legend.button);
+    expect(button(SheetHelp(props(legend)), "legend-open")?.ref).toBe(legend.button);
     const region = renderToStaticMarkup(createElement(CentrosomeHelp, props(legend)));
     expect(region).toMatch(/^<div id="aide" role="region"/);
   });

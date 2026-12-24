@@ -42,10 +42,16 @@ function player(rich: boolean, tier = 8): PlayerState {
   };
 }
 
-const panel = (state: PlayerState): string =>
+const legendOf = (open: boolean) => ({
+  ...{ open, id: "aide", button: { current: null }, panel: { current: null } },
+  toggle: () => undefined,
+});
+
+const panel = (state: PlayerState, open = false): string =>
   renderToStaticMarkup(
     createElement(CentrosomePanel, {
       state,
+      legend: legendOf(open),
       lang: "fr",
       onOrder: nothing,
       onResearch: nothing,
@@ -186,7 +192,6 @@ describe("à l'ouverture : son armée d'abord", () => {
   it("aucune cellule fille encore : pas de tête remplie de zéros, on en fait naître tout de suite", () => {
     const html = panel(player(true, 4));
     expect(html).not.toContain('data-testid="troops-count"');
-    expect(html).toContain('data-testid="legend-open"');
     expect(shownTiles(html)).toEqual(["hunter", "armored", "swift"]);
     expect(html).toMatch(/data-testid="train-hunter">Naître × 1</);
     expect(html.replace(/<[^>]*>/g, " ")).not.toMatch(/(^|\s)0(\s|$)/);
@@ -226,11 +231,12 @@ describe("la tête : toutes les cellules filles ensemble, comptées par le moteu
     expect(html).toMatch(/aria-label="Entretien\u00A0: [^"]*\u00A0\/\u00A0h/);
   });
 
-  it("un « ? » en tête, qui ouvre l'aide des signes", () => {
-    const html = panel(player(true));
-    expect(html).toMatch(
-      /aria-label="À propos de cet organite"[^>]*aria-expanded="false"[^>]*data-testid="legend-open"/,
-    );
+  it("l'aide s'ouvre en haut de la partie qui défile, sans second « ? »", () => {
+    const html = panel(player(true), true);
+    const scroll = html.indexOf('data-testid="troops-scroll"');
+    expect(html.indexOf('data-testid="centro-help"')).toBeGreaterThan(scroll);
+    expect(html.indexOf('data-testid="centro-help"')).toBeLessThan(html.indexOf("troop-pick-"));
+    expect(html).not.toContain('data-testid="legend-open"');
   });
 
   it("fermée, l'aide n'est pas rendue", () => {
@@ -252,10 +258,7 @@ const help = (
         more.short === undefined
           ? null
           : { text: "−9\u00A0/\u00A0h", said: "−9\u00A0/\u00A0h", short: more.short },
-      legend: {
-        ...{ open: true, id: "aide", button: { current: null }, panel: { current: null } },
-        toggle: nothing,
-      },
+      legend: legendOf(true),
     }),
   );
 
@@ -500,6 +503,7 @@ describe("les lignes calmes, sous les cases", () => {
     const html = renderToStaticMarkup(
       createElement(CentrosomePanel, {
         ...{ state: player(true), lang: "fr", offer: null, children: null },
+        legend: legendOf(false),
         ...{ onOrder: nothing, onResearch: nothing, onOpen: nothing, onGo: nothing },
       }),
     );

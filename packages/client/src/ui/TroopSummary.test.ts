@@ -42,10 +42,6 @@ const html = (state: PlayerState) =>
   renderToStaticMarkup(
     createElement(TroopSummary, {
       ...{ state, lang: "fr", hunger: hungerWith(state, null, ONE_BIRTH, "fr") },
-      legend: {
-        ...{ open: false, id: "aide", button: { current: null }, panel: { current: null } },
-        toggle: () => undefined,
-      },
     }),
   );
 

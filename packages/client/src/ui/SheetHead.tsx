@@ -5,7 +5,7 @@ import type { SheetShown } from "../game/sheetLegend";
 import { sheetShape } from "../game/sheetShape";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { useLegend } from "../game/useLegend";
+import type { useLegend } from "../game/useLegend";
 import { GlyphClose } from "./GlyphClose";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { SheetLevel } from "./SheetLevel";
@@ -16,14 +16,15 @@ export function SheetHead(props: {
   readonly lang: Lang;
   readonly id: OrganelleId;
   readonly shown: SheetShown;
+  readonly legend: ReturnType<typeof useLegend>;
   readonly onClose: () => void;
   /** L'identifiant du titre, que la fenêtre (`Dialog`) relie par `aria-labelledby`. */
   readonly titleId?: string;
 }) {
-  const { state, lang, id, shown } = props;
-  const legend = useLegend("legendSheet");
+  const { state, lang, id, shown, legend } = props;
   const level = state.organelles[id];
-  const helped = !sheetShape(id, level).full && sheetHasLegend(state, id, shown);
+  const { full } = sheetShape(id, level);
+  const helped = full || sheetHasLegend(state, id, shown);
   return (
     <>
       <div className="sheet-head">
@@ -37,7 +38,7 @@ export function SheetHead(props: {
         </div>
         <GlyphClose label={translate(lang, "action.close")} onClose={props.onClose} />
       </div>
-      {helped && <SheetLegend {...{ state, id, lang, shown, legend }} />}
+      {helped && !full && <SheetLegend {...{ state, id, lang, shown, legend }} />}
     </>
   );
 }
