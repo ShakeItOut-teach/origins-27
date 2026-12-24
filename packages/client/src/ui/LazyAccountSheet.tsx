@@ -3,7 +3,7 @@ import { createPart } from "../game/lazyPart";
 import type { AccountSheet as AccountSheetNow } from "./AccountSheet";
 import { OnDemand } from "./OnDemand";
 
-const accountSheet = createPart(() =>
+export const accountSheet = createPart(() =>
   import("./AccountSheet").then((module) => module.AccountSheet),
 );
 

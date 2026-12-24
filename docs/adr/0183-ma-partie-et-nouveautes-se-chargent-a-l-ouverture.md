@@ -15,10 +15,22 @@ grandissent à chaque mise à jour. Un joueur ouvre cette fiche rarement.
 
 1. **`ui/AccountSheet.tsx` passe par `ui/LazyAccountSheet.tsx`** et `ui/OnDemand.tsx`, en mode fiche, comme
    le rapport de combat (`ui/LazyBattleSheet.tsx`) ; pas par `ui/OnDemandViews.tsx`, dont la fiche se sert
-   déjà pour les statistiques, la triche et l'avis : ce serait un cycle. Le jeu ne montre rien
-   pendant l'attente, la panne s'ouvre en fiche avec « Réessayer » puis « Recharger », et sa
-   fermeture ferme aussi la demande (F-05, F-12). Le jeu et l'écran de la saison close passent par la
-   même porte.
+   déjà pour les statistiques, la triche et l'avis : ce serait un cycle. Le jeu et l'écran de la saison
+   close passent par la même porte.
+   - **L'attente se voit et se ferme** (F-05, G-18). Dès le toucher, un voile couvre le jeu et une fiche
+     dit « Planche en préparation… », avec sa croix ; Échap et le voile la ferment aussi. C'est une
+     option de `OnDemand` (`showWait`), allumée ici seulement : une fiche qui s'ouvre sans toucher du
+     joueur garde sa marque cachée.
+   - **La panne s'ouvre en fiche**, avec « Réessayer » puis « Recharger » ; sa fermeture ferme aussi la
+     demande (F-05, F-12).
+   - **Une fiche qui lève une erreur** la dit dans un dialogue, avec « Recharger », quand l'appelant donne
+     de quoi la fermer (`onDismiss`) ; sinon l'écran de panne reste dans la page.
+   - **Le morceau est préparé d'avance**, quatre secondes après l'ouverture, comme le moteur du son
+     (`preload`, `game/lazyPart.ts`). `ui/SeasonGate.tsx` le demande une fois, dans le jeu comme saison
+     close. Sans réseau ensuite, « Ma partie » s'ouvre donc encore (ADR 0013). Reste non couvert : un
+     réseau perdu dans ces premières secondes, à la toute première visite de cette version.
+   - **« Ma partie » passe par `ui/Dialog.tsx`** (F-12, G-17) : le focus y entre et y reste, Échap la
+     ferme, son titre la nomme.
 2. **« Nouveautés » vient avec « Ma partie », dans le même morceau.** On n'y entre que par cette fiche :
    un second morceau ajouterait une attente et un saut d'affichage à chaque ouverture.
 3. **`data` a une seconde entrée, `@o27/data/updates`** : la liste des notes, son schéma et leurs textes
@@ -27,19 +39,20 @@ grandissent à chaque mise à jour. Un joueur ouvre cette fiche rarement.
    `en` : une note s'ajoute toujours aux mêmes fichiers (`updates.ts`, `i18n/fr/updates.ts`,
    `i18n/en/updates.ts`), et son vrai terme, s'il en faut un, dans `i18n/updates-science.ts`. Le nom de
    l'entrée du menu et celui du geste compté restent dans les tables communes.
-4. **Les textes des règles et de la confidentialité** (`legal.*`) sont rangés à part
-   (`i18n/legal.ts`), comme ceux du lien et du déménagement.
+4. **Les textes des règles et de la confidentialité** (`legal.*`) ont aussi leur entrée,
+   `@o27/data/legal` (`i18n/legal.ts`), pour que rien ne les ramène par l'entrée commune.
+5. **Les styles de « Ma partie » viennent avec elle** (`ui/AccountSheet.css`), au lieu de `theme/app.css`.
 
-Les contrôles de `data` (voix de la charte, noms des organites, clés identiques, clé écrite dans un seul
-module) lisent ces textes comme avant.
+Les contrôles de `data` lisent ces textes comme avant : la voix de la charte (`charte.test.ts`), les noms
+des organites, la promesse du garanti (`heroes.test.ts`). Pour les textes du lien, du déménagement,
+`legal.*` et `update.*`, un seul essai de `data.test.ts` vérifie les mêmes clés dans les deux langues, aucun
+texte vide, aucune apostrophe droite, aucune clé écrite dans deux recueils.
 
 ## Conséquences
 
-- Premier chargement : code de 374,1 à 367,3 Ko (plafond 375), styles de 18,6 à 18,1 Ko (plafond 20).
+- Premier chargement : code de 374,1 à 367,0 Ko (plafond 375), styles de 18,6 à 18,0 Ko (plafond 20).
   Le plafond ne bouge pas.
 - « Nouveautés » n'a pas de pastille aujourd'hui, donc rien d'elle n'est à connaître au démarrage. Une
   pastille, si elle venait, lirait une date rangée dans l'entrée commune, pas `@o27/data/updates`.
 - `packages/client/src/firstLoad.test.ts` suit les imports depuis `main.tsx` et échoue si la fiche, un de
-  ses écrans ou les notes reviennent dans le premier chargement.
-- La fiche garde son comportement au clavier d'avant : elle ne passe pas encore par `ui/Dialog.tsx`, Échap
-  ne la ferme pas (écart à F-12 plus ancien que ce changement, à traiter à part).
+  ses écrans, les notes ou les règles reviennent dans le premier chargement.

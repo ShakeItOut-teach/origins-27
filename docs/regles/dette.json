@@ -446,7 +446,7 @@
       "packages/client/src/sound/musicPlay.test.ts": 6,
       "packages/client/src/sound/track.ts": 7,
       "packages/client/src/sound/useSound.test.ts": 3,
-      "packages/client/src/sound/useSound.ts": 26,
+      "packages/client/src/sound/useSound.ts": 25,
       "packages/client/src/sound/voices.ts": 20,
       "packages/client/src/theme/app.css": 102,
       "packages/client/src/theme/browserBar.test.ts": 8,
