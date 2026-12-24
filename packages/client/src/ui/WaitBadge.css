@@ -47,9 +47,7 @@
   z-index: var(--layer-slide-mark);
 }
 
-.wait-dot.on-legend,
-.wait-dot.on-line {
-  flex: none;
+.wait-dot.on-legend {
   position: static;
 }
 
