@@ -660,6 +660,30 @@ describe("le rapport d'espionnage d'un humain (ADR 0146)", () => {
     expect(report?.spy?.troops).toBeUndefined();
     expect(report?.spy?.shieldUntil).toBeUndefined();
   });
+
+  it.each([
+    [5, 0, 0, undefined],
+    [7, 50, 152, { low: 50, high: 152 }],
+    [9, 85, 117, { low: 85, high: 117 }],
+    [11, 101, 101, undefined],
+  ] as const)(
+    "la fourchette de cellules d'un humain suit le niveau de l'espion : %s",
+    (receptor, low, high, cells) => {
+      const { a, d } = pair(40, 101);
+      const spy: PlayerState = {
+        ...a,
+        organelles: { ...a.organelles, receptor },
+        spies: 5,
+        spiesAt: a.now,
+      };
+      const rival = `o:${String(d.slot)}`;
+      const open = { ...d, organelles: { ...d.organelles, receptor: 0 } };
+      const seen = applyOrder(spy, { type: "spyRival", rival }, spy.now, { opponent: open });
+      if (!seen.ok) throw new Error("espionnage attendu");
+      expect(seen.state.intel[rival]).toMatchObject({ troopsLow: low, troopsHigh: high });
+      expect(seen.state.reports[0]?.spy?.cells).toEqual(cells);
+    },
+  );
 });
 
 describe("le héros et la Paroi dans le rapport d'un duel (ADR 0146)", () => {
