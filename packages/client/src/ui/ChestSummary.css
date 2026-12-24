@@ -1,10 +1,11 @@
 .chest-summary {
+  position: relative;
   display: grid;
   gap: var(--space-4);
   justify-self: center;
   align-content: start;
   width: calc(min(100%, 420px) + 2 * var(--space-1));
-  min-height: 0;
+  min-height: calc(3 * var(--touch));
   padding: var(--space-1) var(--space-1) 0;
   overflow-y: auto;
   overscroll-behavior: contain;

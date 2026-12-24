@@ -179,7 +179,8 @@ describe("la liste défile, « Continuer » reste (F-10, F-11)", () => {
 
   it("le bilan défile dans la scène, et son pied reste collé en bas", () => {
     expect(declared(css, ".chest-summary", "overflow-y")).toBe("auto");
-    expect(declared(css, ".chest-summary", "min-height")).toBe("0");
+    expect(declared(css, ".chest-summary", "min-height")).toBe("calc(3 * var(--touch))");
+    expect(declared(css, ".chest-summary", "position")).toBe("relative");
     expect(declared(css, ".chest-summary-foot", "position")).toBe("sticky");
     expect(declared(css, ".chest-summary-foot", "bottom")).not.toBeNull();
     expect(declared(css, ".chest-summary-foot", "background")).toBe("var(--night)");
