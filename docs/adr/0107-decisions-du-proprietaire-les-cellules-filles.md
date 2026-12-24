@@ -5,6 +5,10 @@ l'ADR 0131 (point 4 : les silhouettes immobiles sont celles des niveaux fermés,
 cadenas ; le geste `troopSheet` compte une cellule fille choisie) et par l'ADR 0163 (point 4 : les
 silhouettes des niveaux fermés se montrent d'un toucher)
 
+Remplacé en partie par les ADR 0143, 0168 et 0169 : au point 5, ni cerne ni choc dessiné ; le
+groupe en route vit dans `game/cutTrips.ts` et `ui/MapTrips.tsx` ; `game/troopMarch.ts`,
+`ui/TroopMarch.tsx`, `cell/oceanTrails.ts`, `--dur-clash` et `--dur-loss` n'existent plus.
+
 ## Contexte
 
 Le 13/12, le propriétaire a demandé, mot pour mot :
@@ -145,4 +149,5 @@ après la sortie du second lot.
   exception), § 7 (le dessin, le lavis sans flou de ce qui bouge), § 8 (les durées), § 11.
 - **Plan :** CS-06 (ce lot) et CS-07 (la carte), dans `docs/plans/2026-12-14-charte-stricte.md`.
 - **Notes de mise à jour** (ADR 0100, point 8) : `troopLook`, montrée avec le Centrosome ;
-  `troopMarch`, montrée avec la carte.
+  `troopMarch`, montrée avec la carte (retirée le 24/12/2026, avec les notes de la grande mise à
+  jour).
