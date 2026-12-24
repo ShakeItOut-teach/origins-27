@@ -622,7 +622,7 @@
       "packages/client/src/ui/HeroesView.tsx": 1,
       "packages/client/src/ui/HeroLists.css": 7,
       "packages/client/src/ui/HeroPaths.test.ts": 2,
-      "packages/client/src/ui/HeroPlate.tsx": 10,
+      "packages/client/src/ui/HeroPlate.tsx": 9,
       "packages/client/src/ui/HeroSheet.css": 3,
       "packages/client/src/ui/HeroSheet.tsx": 7,
       "packages/client/src/ui/HeroSheetBody.tsx": 3,
