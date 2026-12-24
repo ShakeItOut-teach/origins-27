@@ -1,6 +1,7 @@
 import { APEX_ORGANELLES, simulatedEntries, tournamentEntry, tournamentMeeting } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { APEX_LINEAGES, BALANCE } from "@o27/data";
+import type { HeroId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { bestLineageWins, closedSeason, entryOf, heroShares } from "./equilibre";
 import { HUMAN_TEN_A_DAY } from "./profiles";
@@ -85,6 +86,21 @@ describe("le tournoi des APEX joué par les robots (BP-05)", () => {
 
   it("le héros du joueur calme, qui a la plus petite armée, reste à 25 % de sa force au plus", () => {
     expect(heroShares(peaceful.frozen).total).toBeLessThanOrEqual(25);
+  });
+
+  it("sur ces parties, seuls un Légendaire ou un Mythique mènent à 25 % (ADR 0173, décision 5)", () => {
+    const led = (state: PlayerState, hero: HeroId, stars: number): number => {
+      const owned = { ...state.heroes.owned, [hero]: { level: 30, stars, experience: 0 } };
+      const defense = state.heroes.defense === hero ? null : state.heroes.defense;
+      return heroShares({ ...state, heroes: { ...state.heroes, owned, offense: hero, defense } })
+        .total;
+    };
+    for (const { frozen } of [raider, present, peaceful]) {
+      expect(led(frozen, "heros-helicoprion", 5)).toBeLessThan(24);
+      expect(led(frozen, "heros-dunkleosteus", 5)).toBeLessThan(24);
+      expect(led(frozen, "heros-mosasaure", 3)).toBeGreaterThan(24.5);
+      expect(led(frozen, "heros-megalodon", 1)).toBeGreaterThan(24.5);
+    }
   });
 
   it("à armée égale, aucune lignée ne gagne toutes ses rencontres", () => {

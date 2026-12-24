@@ -101,9 +101,11 @@ héros. Les essences paient 27 à 34 étoiles sur 70. Au mieux, trois ou quatre 
 
 ### Le tournoi
 
-- L'unité du héros est une part de l'armée du joueur : 1 050 millionièmes par dixième de pour cent de sa
-  force et 450 par niveau du Symbiosome (`armyPpmPerPowerTenth`, `armyPpmPerSymbiosomeLevel`). Avant,
-  c'était un nombre fixe : une petite armée arrivait à 25 % sans avoir combattu.
+- L'unité du héros est une part de l'armée du joueur : 100 millionièmes par dixième de pour cent de sa
+  force et 3 500 par niveau du Symbiosome (`armyPpmPerPowerTenth`, `armyPpmPerSymbiosomeLevel`). Avant,
+  c'était un nombre fixe : une petite armée arrivait à 25 % sans avoir combattu. Elle dépend surtout du
+  Symbiosome, le même pour toutes les raretés : c'est par son bonus qu'un Légendaire ou un Mythique va
+  plus haut qu'un Rare ou un Épique.
 - Elle vaut au plus 40 % de l'unité APEX, au lieu de 75 %.
 - Le Symbiosome ajoute 1 % d'attaque par niveau, au lieu de 2 %.
 

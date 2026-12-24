@@ -110,8 +110,8 @@ export const TOURNAMENT: Tournament = TournamentSchema.parse({
     earlyBird: { attackPercent: 140, defensePercent: 30 },
   },
   hero: {
-    armyPpmPerPowerTenth: 1050,
-    armyPpmPerSymbiosomeLevel: 450,
+    armyPpmPerPowerTenth: 100,
+    armyPpmPerSymbiosomeLevel: 3500,
     maxApexPercent: 40,
     roles: {
       attack: { attackPercent: 60, defensePercent: 40 },

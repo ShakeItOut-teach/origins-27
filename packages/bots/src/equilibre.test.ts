@@ -44,4 +44,13 @@ describe("ce que pèsent les héros au tournoi (ADR 0145, ADR 0170)", () => {
     expect(total).toBeGreaterThan(HEROES.maxArmySharePercent - 2);
     expect(total).toBeLessThanOrEqual(HEROES.maxArmySharePercent);
   });
+
+  it("une petite armée menée par un Rare ou un Épique au plus haut reste sous 24 % (ADR 0173, décision 5)", () => {
+    const state = balancedArmy();
+    for (const hero of ["heros-helicoprion", "heros-dunkleosteus"] as const) {
+      const owned = { ...state.heroes.owned, [hero]: STRONG };
+      const led = { ...state, heroes: { ...state.heroes, owned, offense: hero } };
+      expect(heroShares(led).total, hero).toBeLessThan(24);
+    }
+  });
 });
