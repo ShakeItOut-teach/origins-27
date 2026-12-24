@@ -5,6 +5,7 @@
  */
 import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { OrderType } from "@o27/data";
+import { nearestCell } from "./nearest";
 import {
   ZONE_COUNT,
   cellDistance,
@@ -140,24 +141,7 @@ export function startMove(state: PlayerState, cell: OceanCell, attacked: boolean
  * d'elle anneau par anneau, toujours dans le même ordre : aucun tirage.
  */
 export function nearestFree(state: PlayerState, cell: OceanCell, at: number): OceanCell | null {
-  if (cellFree(state, cell, at)) return { x: cell.x, y: cell.y };
-  for (let ring = 1; ring <= MOVE.searchCells; ring += 1) {
-    let best: OceanCell | null = null;
-    let bestDistance = Number.POSITIVE_INFINITY;
-    for (let dx = -ring; dx <= ring; dx += 1) {
-      for (let dy = -ring; dy <= ring; dy += 1) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) !== ring) continue;
-        const candidate = { x: cell.x + dx, y: cell.y + dy };
-        const distance = dx * dx + dy * dy;
-        if (distance < bestDistance && cellFree(state, candidate, at)) {
-          best = candidate;
-          bestDistance = distance;
-        }
-      }
-    }
-    if (best !== null) return best;
-  }
-  return null;
+  return nearestCell(cell, MOVE.searchCells, (candidate) => cellFree(state, candidate, at));
 }
 
 /**
