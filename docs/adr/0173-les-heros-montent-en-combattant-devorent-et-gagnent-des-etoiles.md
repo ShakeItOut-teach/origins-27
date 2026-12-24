@@ -275,7 +275,7 @@ Encore à confirmer, parce que la planche ne les montrait pas :
 - Aucun robot ne dévore pendant une saison : l'effet du repas sur l'équilibre n'est pas mesuré.
 - `core` a une seconde entrée, `@o27/core/hero-page` : ce que seule la page des héros lit (aperçu d'un repas,
   refus, chances des coffres). Par l'entrée commune, ce code partait au premier chargement.
-- Les composants et les styles de l'écran arrivent avec la page des héros ou le rapport. Le premier chargement
-  passe de 373,0 à 375,2 Ko de code, surtout des règles du moteur et des textes. C'est 221 octets de trop pour
-  le plafond de 375 Ko (F-15), mesurés sans la branche `envoi-armee`, qui entre avant et rend environ 2 Ko : à
-  remesurer une fois les deux réunies, car rien ne sort au-dessus du plafond. Sortir ces textes est le chantier de l'ADR 0152, décision 8.
+- Les composants et les styles de l'écran arrivent avec la page des héros ou le rapport. Mesuré sur le code
+  réuni, avec l'envoi des troupes (ADR 0174) et la carte (ADR 0169) : le premier chargement pèse 372,8 Ko de
+  code, sous le plafond de 375 Ko (F-15), et 18,9 Ko de styles, sous le plafond de 20 Ko. Il reste 2,2 Ko :
+  sortir les textes du premier chargement est le chantier de l'ADR 0152, décision 8.
