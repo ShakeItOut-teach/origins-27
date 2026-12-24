@@ -48,10 +48,6 @@ const army = (strong: number, weak: number): Party => ({
   [WEAK]: weak,
 });
 
-/**
- * La prévision (ADR 0143) : il faut être strictement plus fort, comme dans le moteur. Contre une
- * garde exacte, « Juste assez » ; contre une fourchette, assez au pire ; sans rien, espionner.
- */
 describe("le verdict", () => {
   it("à égalité, la garde tient ; un point de plus, c'est gagné", () => {
     expect(verdictOf(fight({ known: "exact", value: 10 }), army(2, 0))).toBe("lose");

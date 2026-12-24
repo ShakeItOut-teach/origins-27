@@ -1,8 +1,7 @@
 /**
  * Ce que dit le « ? » de la carte (ADR 0143, règle du propriétaire du 20/12/2026 : « des icônes
  * à la place des mots. Un petit point d'interrogation pour que les gens comprennent ce que sont
- * tous ces icônes ») : chaque icône de la coupe, de la fiche et du tableau, et son nom. C'est le
- * seul endroit où ces noms s'écrivent à l'écran ; ailleurs, ils ne sont dits qu'à voix haute.
+ * tous ces icônes ») : chaque icône de la coupe, de la fiche et du tableau, et son nom.
  */
 import type { TextKey, UiElementId } from "@o27/data";
 import type { CutSide } from "./cutTargets";
@@ -21,7 +20,6 @@ export type CutIcon =
   | "spy"
   | "fit"
   | "strike"
-  | "add"
   | "approach"
   | "clash"
   | "power"
@@ -92,7 +90,6 @@ export const ICON_NAMES: readonly CutIconName[] = [
   { icon: "spy", name: "cut.fore.spy", needs: "spy" },
   { icon: "cells", name: "cut.fore.empty", needs: "hunt" },
   { icon: "fit", name: "cut.fore.justEnough", needs: "hunt" },
-  { icon: "add", name: "cut.fore.add", needs: "hunt" },
   { icon: "strike", name: "cut.icon.bubble", needs: "hunt" },
   { icon: "approach", name: "cut.icon.out" },
   { icon: "clash", name: "cut.icon.clash", needs: "hunt" },

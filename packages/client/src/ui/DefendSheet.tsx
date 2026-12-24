@@ -30,7 +30,7 @@ export function DefendSheet(props: {
       testId="defend-sheet"
       title={fillText(t("feed.defendTitle"), { name: attack.defenderName })}
       facts={trip !== null && <TripFacts {...{ state, lang }} durationMs={trip} />}
-      entries={() => sendLegend(lang, state.tier, ["time"], false)}
+      entries={() => sendLegend(lang, state.tier, ["time"], blocked === null ? ["cells"] : [])}
       quick={blocked === null && <PartyShortcuts {...{ lang, pick }} just={false} why="" />}
       dock={
         <SendDock

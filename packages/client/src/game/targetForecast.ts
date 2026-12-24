@@ -3,10 +3,6 @@
  * groupe qui suffit. Aucun calcul de combat ici : la force d'un groupe, la garde et qui l'emporte
  * viennent des fonctions de `core` (huntForce, forceAgainst, foePower, guardEstimate, huntWins,
  * raidWins), les mêmes que le moteur ; contre un organisme simulé, ses branches comprises.
- * Contre le monde, la garde est exacte (« Juste assez ») ; contre un rival non espionné, une
- * fourchette (« Assez au pire ») ; contre un autre joueur, rien sans espionnage, et avec, la
- * défense de son rapport, un repère et jamais une garde exacte (décision du propriétaire du
- * 18/12/2026 : la garde exacte contre les organismes simulés seulement, T1-18).
  */
 import {
   foePower,

@@ -15,6 +15,7 @@ import {
   countsDouble,
   raidSituation,
   relationOf,
+  rivalSigns,
   spyFoiled,
   spyingOn,
   targetOf,
@@ -80,7 +81,15 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
           <RivalTag {...known} />
         </>
       }
-      entries={() => sendLegend(lang, state.tier, ["time", "energy"], true)}
+      entries={() =>
+        sendLegend(
+          lang,
+          state.tier,
+          ["time", "energy"],
+          rivalSigns(rival, spying, fight.guard, choosing),
+          report,
+        )
+      }
       quick={choosing && <PartyShortcuts {...{ lang, pick, why }} just={!rival.human} />}
       dock={
         <RivalDock

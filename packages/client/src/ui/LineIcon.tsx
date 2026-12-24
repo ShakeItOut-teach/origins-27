@@ -107,10 +107,9 @@ const PATHS = {
   clash: ["M2.5 12H10M6.5 8.5L10 12l-3.5 3.5", "M21.5 12H14M17.5 8.5L14 12l3.5 3.5"],
   homeward: [ring(16.5, 12, 4.5), "M2.5 12H10M6.5 8.5L10 12l-3.5 3.5"],
   power: ["M12 3l2.6 5.8 6.4.6-4.8 4.3 1.4 6.3L12 16.8 6.4 20l1.4-6.3L3 9.4l6.4-.6z"],
-  // La carte (ADR 0143) : revenir à soi, remonter, le trajet, la garde, ajouter.
+  // La carte (ADR 0143) : revenir à soi, remonter, le trajet, la garde.
   rise: ["M5 4h14M12 20V8M7 13l5-5 5 5"],
   route: ["M5 19L19 5M13 5h6v6M5 13v6h6"],
-  add: ["M12 5v14M5 12h14"],
   // Le zoom de la carte : la loupe, plus ou moins.
   zoomIn: [ring(10.5, 10.5, 6.5), "M15.5 15.5L20.5 20.5M8 10.5h5M10.5 8v5"],
   zoomOut: [ring(10.5, 10.5, 6.5), "M15.5 15.5L20.5 20.5M8 10.5h5"],

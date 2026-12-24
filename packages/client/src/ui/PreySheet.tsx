@@ -3,7 +3,7 @@ import type { PlayerState, PreyOffer } from "@o27/core";
 import { TROOP_IDS } from "@o27/data";
 import type { Order, PreyKind, TroopId } from "@o27/data";
 import { preyBlocked } from "../game/blocked";
-import { sendLegend } from "../game/forecastLegend";
+import { FIGHT_SIGNS, sendLegend } from "../game/forecastLegend";
 import { preyTarget } from "../game/partyMemory";
 import { notEnoughText } from "../game/sendText";
 import { counterOf, huntFight } from "../game/targetForecast";
@@ -43,6 +43,16 @@ export function PreySheet(props: Props) {
   const why = notEnoughText(fight.guard, lang);
   const counter = (id: TroopId): number | null => counterOf(fight, target.kind, id);
   const countered = TROOP_IDS.some((id) => state.troops[id] > 0 && counter(id) !== null);
+  const shown = [
+    "proteins",
+    "time",
+    "energy",
+    ...(props.level === undefined ? [] : ["level" as const]),
+  ] as const;
+  const signs = [
+    ...(choosing ? FIGHT_SIGNS : []),
+    ...(choosing && countered ? ["double" as const] : []),
+  ];
   return (
     <SendSheet
       lang={lang}
@@ -60,7 +70,7 @@ export function PreySheet(props: Props) {
           <TripFacts {...{ state, lang }} durationMs={offer.durationMs} energy={offer.energy} />
         </>
       }
-      entries={() => sendLegend(lang, state.tier, ["proteins", "time", "energy"], true)}
+      entries={() => sendLegend(lang, state.tier, shown, signs)}
       quick={choosing && <PartyShortcuts {...{ lang, pick, why }} just />}
       dock={
         mine !== null ? (

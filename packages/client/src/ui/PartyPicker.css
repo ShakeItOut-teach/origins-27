@@ -82,7 +82,8 @@
     padding-inline: var(--space-4);
   }
 
-  .party-shortcuts .line-icon {
+  .party-shortcuts .line-icon,
+  .send [data-legend="fit"] {
     display: none;
   }
 }

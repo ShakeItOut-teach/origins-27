@@ -12,19 +12,31 @@ import { STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CUT_LIMITS, cutTargets } from "../game/cutTargets";
 import { signed } from "../game/facts";
 import { allied, neighbour } from "../game/neighbours.fixture";
 import { justEnough } from "../game/targetForecast";
 import type * as Forecast from "../game/targetForecast";
 import { translate } from "../game/text";
+import type * as Legend from "../game/useLegend";
 import { PreySheet } from "./PreySheet";
 import { RivalSheet } from "./RivalSheet";
 
 vi.mock("../game/targetForecast", async (original) => {
   const real = await original<typeof Forecast>();
   return { ...real, justEnough: vi.fn(real.justEnough) };
+});
+
+const legend = vi.hoisted(() => ({ open: false }));
+vi.mock("../game/useLegend", async (original) => {
+  const real = await original<typeof Legend>();
+  return {
+    useLegend: (gesture: Parameters<typeof real.useLegend>[0]) => ({
+      ...real.useLegend(gesture),
+      open: legend.open,
+    }),
+  };
 });
 
 const SEASON = 1_800_000_000_000;
@@ -47,7 +59,7 @@ function anyPrey(): Prey {
 const PREY = anyPrey();
 const hunt = (party: typeof ARMY): Order => ({ type: "sendHunt", prey: PREY.id, party });
 
-const sheet = (state: PlayerState): string =>
+const sheet = (state: PlayerState, more: { name?: string; level?: number } = {}): string =>
   renderToStaticMarkup(
     createElement(PreySheet, {
       state,
@@ -58,6 +70,7 @@ const sheet = (state: PlayerState): string =>
       order: hunt,
       onClose: () => undefined,
       onOrder: () => true,
+      ...more,
     }),
   );
 
@@ -88,6 +101,25 @@ describe("la fiche d'une proie", () => {
     expect(lacking).toContain(WEAK_POINT);
     const moving = { ...base, move: { x: 3, y: 4, startsAt: NOW - 1, arrivesAt: NOW + 60_000 } };
     expect(sheet(moving)).toContain(WEAK_POINT);
+  });
+});
+
+describe("le « ? » d'une proie ne nomme que ce que sa fiche peut montrer (G-60)", () => {
+  afterEach(() => {
+    legend.open = false;
+  });
+
+  const names = (html: string): string[] =>
+    [...html.matchAll(/data-legend="([a-zA-Z]+)"/g)].map((found) => found[1] ?? "");
+
+  it("ni « Incertain » ni espion ; la pilule de niveau si elle est là ; rien du combat quand on ne choisit pas", () => {
+    legend.open = true;
+    const choosing = names(sheet(base, { name: "Proie", level: 3 }));
+    expect(choosing).toEqual(expect.arrayContaining(["proteins", "level", "won", "fit", "double"]));
+    expect(choosing).not.toContain("maybe");
+    expect(choosing).not.toContain("spy");
+    expect(names(sheet({ ...base, troops: partyOf({ [flat]: 20 }) }))).not.toContain("double");
+    expect(names(sheet({ ...base, energy: 0 }))).toEqual(["proteins", "time", "energy"]);
   });
 });
 

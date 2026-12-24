@@ -16,6 +16,9 @@ import type { HumanTarget, PlayerState, Relation, Rival } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import type { RaidSituation } from "./blocked";
+import { FIGHT_SIGNS } from "./forecastLegend";
+import type { SendSign } from "./forecastLegend";
+import type { Guard } from "./targetForecast";
 import { fillText, formatCountdown, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -81,6 +84,24 @@ function versusText(state: PlayerState, target: HumanTarget | null, lang: Lang):
   if (code === "shielded")
     return fillText(t("versus.shielded"), { t: formatCountdown(target.shield - state.now, lang) });
   return t("state.human");
+}
+
+export function rivalSigns(
+  rival: Rival,
+  spying: Spying,
+  guard: Guard,
+  choosing: boolean,
+): SendSign[] {
+  const spy: SendSign[] = spying.more || (choosing && guard.known === "none") ? ["spy"] : [];
+  if (!choosing) return rival.human ? spy : ["defense", ...spy];
+  if (guard.known === "none") return ["cells", ...spy];
+  if (guard.known === "report") return ["cells", "attack", "defense", "maybe", ...spy];
+  return [
+    ...FIGHT_SIGNS,
+    ...(guard.known === "range" ? (["maybe"] as const) : []),
+    ...spy,
+    ...(countsDouble(rival, spying.level) ? (["double"] as const) : []),
+  ];
 }
 
 export const countsDouble = (rival: Rival, level: number): boolean =>

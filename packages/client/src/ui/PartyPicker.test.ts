@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { PartyPick } from "../game/useParty";
+import { readSheet } from "../game/tokenSheet.fixture";
 import { PartyRows, PartyShortcuts } from "./PartyPicker";
 
 const troops = partyOf({ hunter: 4, armored: 1 });
@@ -21,6 +22,17 @@ const pickOf = (change: Partial<PartyPick> = {}): PartyPick => ({
 
 const button = (html: string, id: string): string =>
   new RegExp(`<button[^>]*data-testid="${id}"[^>]*>`).exec(html)?.[0] ?? "";
+
+describe("sur une fiche étroite", () => {
+  it("le « ? » ne nomme pas les icônes masquées (G-60)", () => {
+    const narrow = readSheet("../ui/PartyPicker.css").split(
+      "@container send (max-width: 360px)",
+    )[1];
+    const hidden = /([^{}]*)\{\s*display: none;/.exec(narrow ?? "")?.[1];
+    expect(hidden).toContain(".party-shortcuts .line-icon");
+    expect(hidden).toContain('.send [data-legend="fit"]');
+  });
+});
 
 describe("une ligne par sorte de cellule présente", () => {
   const rows = (counter?: () => number | null): string =>

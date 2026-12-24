@@ -1,3 +1,4 @@
+import { FORECAST_LEGEND_ICONS } from "../game/forecastLegend";
 import { createPlayer, DAY_MS, playerCell } from "@o27/core";
 import type { OceanCell } from "@o27/core";
 import { createElement } from "react";
@@ -58,6 +59,19 @@ const marks = (onMove: ((cell: OceanCell) => void) | null): string =>
       onMove,
     }),
   );
+
+function drawnIn(files: RegExp): Set<string> {
+  const drawn = new Set<string>();
+  for (const file of disk.readdirSync(new URL("./", import.meta.url))) {
+    if (!files.test(file)) continue;
+    const text = disk.readFileSync(new URL(`./${file}`, import.meta.url), "utf8");
+    for (const [attr] of text.matchAll(/<LineIcon[^>]*?name=(?:"[^"]+"|\{[^}]*\})/g)) {
+      for (const [, name] of attr.matchAll(/(?:name=|[?:]\s*)"([a-zA-Z]+)"/g))
+        if (name !== undefined) drawn.add(name);
+    }
+  }
+  return drawn;
+}
 
 describe("les calques, dans la légende", () => {
   const legend = (world: boolean, filter = SHOW_ALL): string =>
@@ -123,19 +137,24 @@ describe("le « ? » de la carte (règle du propriétaire du 20/12/2026)", () =>
 
   it("chaque icône posée par la coupe, la fiche et le tableau est nommée par le « ? » (G-60)", () => {
     const named = new Set<string>(ICON_NAMES.map((entry) => entry.icon));
-    const drawn = new Set<string>();
-    for (const file of disk.readdirSync(new URL("./", import.meta.url))) {
-      if (!/^(Cut|OceanCut|Target).*(?<!\.test)\.tsx$/.test(file)) continue;
-      const text = disk.readFileSync(new URL(`./${file}`, import.meta.url), "utf8");
-      for (const [attr] of text.matchAll(/<LineIcon[^>]*?name=(?:"[^"]+"|\{[^}]*\})/g)) {
-        for (const [, name] of attr.matchAll(/(?:name=|[?:]\s*)"([a-zA-Z]+)"/g))
-          if (name !== undefined) drawn.add(name);
-      }
-    }
+    const drawn = drawnIn(/^(Cut|OceanCut|Target).*(?<!\.test)\.tsx$/);
     // Le bouton du « ? » lui-même : il s'ouvre et se ferme, il ne se nomme pas.
     for (const own of ["help", "close"]) drawn.delete(own);
     expect(drawn.has("power") && drawn.has("alert")).toBe(true);
     expect([...drawn].filter((icon) => !named.has(icon))).toEqual([]);
+  });
+
+  it("chaque icône posée par une fiche d'envoi est nommée par son « ? » (G-60)", () => {
+    const drawn = drawnIn(
+      /^(TargetForecast|Send|Party|RivalSheet|RivalReport|Prey|Defend).*(?<!\.test)\.tsx$/,
+    );
+    expect([...drawn]).toEqual(expect.arrayContaining(["fit", "spy", "cells"]));
+    const named = new Set<string>(FORECAST_LEGEND_ICONS);
+    expect([...drawn].filter((icon) => !named.has(icon))).toEqual([]);
+  });
+
+  it("le « ? » de la carte ne nomme plus « Ajouter », qu'aucun écran ne dessine (G-60)", () => {
+    expect(ICON_NAMES.map((entry) => entry.icon as string)).not.toContain("add");
   });
 
   it("dans le tableau, il ne nomme que les icônes du tableau (G-60)", () => {
