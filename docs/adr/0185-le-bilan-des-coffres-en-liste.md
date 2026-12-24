@@ -88,8 +88,8 @@ Dessiné sur la planche :
 ## Mesure (C-17)
 
 Un geste neuf, `heroSummary` : combien de bilans de plusieurs coffres de héros ont été vus, par jour et par
-palier. Ni le nombre de lots commencés, ni la part menée au bout ne sont mesurés. `chestAll` compte déjà les coffres de ressources ouverts
-d'un geste ; le « ? » des deux bilans compte `legendCapsule`, comme celui de l'ouverture.
+palier. Ni le nombre de lots commencés, ni la part menée au bout ne sont mesurés. `chestAll` compte déjà les
+coffres de ressources ouverts d'un geste ; le « ? » des deux bilans compte `legendCapsule`, comme celui de l'ouverture.
 
 ## Conséquences
 
