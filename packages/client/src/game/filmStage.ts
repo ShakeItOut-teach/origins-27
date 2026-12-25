@@ -33,9 +33,7 @@ function whenCalm(run: () => void): () => void {
 }
 
 export function filmFits(): boolean {
-  const connection: unknown =
-    typeof navigator === "undefined" ? null : Reflect.get(navigator, "connection");
-  return mayPlayFilm(connection, reducedMotion());
+  return mayPlayFilm(Reflect.get(navigator, "connection"), reducedMotion());
 }
 
 export function filmStage(tell: (shown: FilmShown) => void): FilmStage {
