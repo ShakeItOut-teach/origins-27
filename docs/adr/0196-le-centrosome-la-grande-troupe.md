@@ -95,7 +95,7 @@ venir qui a son propre chantier : rien à l'écran ne l'annonce ni ne lui garde 
    un chantier, la vue du haut défile : voir plus bas) ; la place de la file est gardée même quand rien
    ne naît. La grande troupe garde la sienne d'une troupe à l'autre et d'une naissance à l'autre. Elle
    ne descend que dans deux cas, à toutes les tailles : la tête dit la raison d'un bouton de niveau
-   éteint (ADR 0195), ou un chantier du Centrosome avance ; de 29 à 40 px à 375 × 812. Cette exception
+   éteint (ADR 0195), ou un chantier du Centrosome avance ; de 10 à 40 px à 375 × 812. Cette exception
    est un choix de Claude, à confirmer par le propriétaire.
 
 ## Choix de Claude, à confirmer
