@@ -194,13 +194,15 @@ seule troupe en grand, dans l'eau (`--stage-water`), avec son nom, combien on en
 naître en vert, « +21 »), son attaque (une pointe qui perce une membrane), sa défense (l'écu de la
 rubrique Défense) et la proie qu'elle frappe plus fort. Dessous, une case par rôle (Attaque, Défense,
 Vitesse, Transport, et Branche pour qui en a pris une), puis une rangée de niveaux du rôle choisi, chacun avec le nombre qu'on en a ; un
-niveau fermé porte le cadenas au trait à la place du nombre. Ce qui est choisi est sur un fond creusé
-(`--empty`), le nom du rôle à l'accent, l'étiquette du niveau cerclée de l'accent. Un niveau fermé
+niveau fermé porte le cadenas au trait à la place du nombre et un filet en pointillé, comme un rôle dont
+aucun niveau n'est encore ouvert. Ce qui est choisi est sur le fond levé
+(`--raised`), le nom du rôle à l'accent, l'étiquette du niveau cerclée de l'accent. Un niveau fermé
 choisi montre sa silhouette grise sous un cadenas, « Niveau 3 » et ce qui manque pour l'ouvrir. La file
 des naissances tient sur une ligne ; un toucher la déplie à la place de la troupe. En bas, un panneau
 fixe sur le fond levé : un curseur blanc et le nombre à taper, le prix, ce que la naissance fait
 manger en plus (au corail quand la production ne suit plus), « +1 », et « Naître × n » avec sa durée
-dedans. Rien ne se déplace d'une troupe à l'autre ni d'un état à l'autre (ADR 0163) ; clavier du
+dedans. Rien ne se déplace d'une troupe à l'autre ni d'un état à l'autre (ADR 0163), sauf la grande troupe, qui
+descend quand la tête dit une raison ou qu'un chantier avance (à confirmer, ADR 0196) ; clavier du
 téléphone ouvert, le panneau se pose dessus. Les totaux de l'armée sont derrière le « ? », qui dit
 aussi la vitesse des naissances (ADR 0188) et ce que veut dire chaque signe.
 
@@ -674,7 +676,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   `--rank-5` ; choix 9A, 17A, 18A, ADR 0107). La même étiquette partout ; dans un texte, à 20 px,
   elle se tait. Quatre exceptions, et le Centrosome, où
   le niveau se lit en entier (« Niv. 5 ») dans la rangée des niveaux, pas au coin de la grande troupe
-  ni des rôles (ADR 0196). Sur la carte, une cellule fille en route ne porte pas son niveau
+  ni des rôles, et ne se dit pas tant qu'un seul niveau existe (ADR 0196). Sur la carte, une cellule fille en route ne porte pas son niveau
   (propriétaire, 24/12/2026 : « On retire, ça m'a perturbé aussi », ADR 0181). À côté d'une cellule fille réduite (une armée où marche un APEX,
   ADR 0116), l'étiquette se pose à côté d'elle, pas au coin, pour ne pas la couvrir (accord du
   propriétaire : « Oui, à côté »). Sur la lame, pendant le chantier d'un organite, le minuteur prend
