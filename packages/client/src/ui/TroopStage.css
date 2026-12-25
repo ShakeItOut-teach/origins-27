@@ -1,0 +1,169 @@
+.troop-stage {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: min(50%, 220px) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 132px;
+  margin-top: var(--space-2);
+  padding: 0 var(--space-4) 0 var(--space-3);
+  background: var(--stage-water);
+}
+
+.troop-stage-figure {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 0;
+  container-type: size;
+}
+
+.troop-stage .troop-glyph {
+  width: min(96cqw, 96cqh);
+  height: min(96cqw, 96cqh);
+}
+
+.troop-stage .troop-rank {
+  display: none;
+}
+
+.troop-stage-words {
+  display: grid;
+  align-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.troop-stage-words p {
+  margin: 0;
+}
+
+.troop-stage-name {
+  display: flex;
+  align-items: flex-end;
+  height: 2.2em;
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: var(--font-size-6);
+  font-weight: 600;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.troop-stage-name[data-long] {
+  height: 2.65em;
+  font-size: var(--font-size-5);
+}
+
+.troop-stage-owned {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 28px;
+  font-size: var(--font-size-5);
+}
+
+.troop-stage-owned .stat-glyph {
+  width: 24px;
+  height: 24px;
+}
+
+.troop-stage-worth {
+  display: flex;
+  gap: var(--space-3);
+  height: 24px;
+  font-size: var(--font-size-3);
+}
+
+.troop-stage-strong {
+  height: 20px;
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+  white-space: nowrap;
+}
+
+.troop-stage-strong > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.troop-stage .missing-buildings {
+  color: var(--coral);
+  font-size: var(--font-size-2);
+  line-height: 1.35;
+}
+
+.troop-stage .missing-buildings-item,
+.troop-stage .missing-buildings-link {
+  min-width: 0;
+  padding: 0;
+  font-size: var(--font-size-2);
+  text-align: start;
+  white-space: normal;
+}
+
+.troop-stage.is-closed {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.troop-stage.is-closed .troop-stage-words {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.troop-stage.is-closed .troop-stage-words > :first-child {
+  margin-top: auto;
+}
+
+.troop-stage.is-closed .troop-stage-words > :last-child {
+  margin-bottom: auto;
+}
+
+.troop-stage.is-closed .troop-stage-name {
+  height: auto;
+}
+
+.troop-stage-figure > .line-icon {
+  position: absolute;
+  top: calc(50% - 12px);
+  left: calc(50% - 12px);
+}
+
+@media (max-width: 359px) {
+  .troop-stage {
+    grid-template-columns: 44% minmax(0, 1fr);
+    min-height: 104px;
+    margin-top: var(--space-1);
+    padding-inline: var(--space-2);
+  }
+
+  .troop-stage-owned {
+    height: 24px;
+  }
+
+  .troop-stage-worth {
+    height: 22px;
+  }
+
+  .troop-stage-strong {
+    height: 18px;
+  }
+
+  .troop-stage-words {
+    gap: 0;
+  }
+
+  .troop-stage-name {
+    height: 2em;
+    font-size: var(--font-size-5);
+  }
+
+  .troop-stage-name[data-long] {
+    height: 2.45em;
+    font-size: var(--font-size-4);
+  }
+}

@@ -126,7 +126,7 @@ describe("la fiche d'un organite en icônes (G-60)", () => {
 const helpOf = (state: PlayerState): string =>
   renderToStaticMarkup(
     createElement(CentrosomeHelp, {
-      ...{ state, picked: null, old: [], hunger: null },
+      ...{ state, picked: null, drawn: "hunter", levels: false, short: false },
       lang: "fr",
       legend: heldLegend(true),
     }),
@@ -191,7 +191,7 @@ describe("le « ? » de la fiche", () => {
     };
     expect(queuedLevels(full, "nursery")).not.toEqual([]);
     expect([times(full, "time"), times(full, "queue")]).toEqual([1, 1]);
-    expect(helpOf(full)).toContain("En file\u00A0: ce qui attend son tour.");
+    expect(helpOf(full)).toContain("En file\u00A0: le chantier attend son tour");
   });
 
   it("nomme le niveau, le chantier, l'accélérateur et le prix, une fois chacun", () => {

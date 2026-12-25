@@ -52,10 +52,8 @@
   }
 }
 
-@media (max-height: 700px) {
-  .sheet.organelle-sheet.is-full > .sheet-head:has(~ .troops > .is-lifted) > .level-button {
-    display: none;
-  }
+.sheet.organelle-sheet.is-full > .sheet-head:has(~ .troops > .is-lifted) > .level-button {
+  display: none;
 }
 
 @media (min-height: 480px) and (max-height: 560px) {

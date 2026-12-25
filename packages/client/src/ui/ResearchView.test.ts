@@ -4,12 +4,13 @@ import type { Gesture, TextKey } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { armyLines } from "../game/army";
 import type { ResearchPart } from "../game/research";
 import { translate } from "../game/text";
 import { tutorialText } from "../game/tutorial";
 import type * as UseLegend from "../game/useLegend";
-import { ClosedLevel } from "./ClosedLevel";
 import { ResearchView } from "./ResearchView";
+import { TroopStage } from "./TroopStage";
 
 const legendHeld = vi.hoisted(() => ({ open: false }));
 vi.mock("../game/useLegend", async (original) => {
@@ -156,14 +157,14 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
     const at = (tier: number): PlayerState => ({ ...player(0), tier, troopRank: 3 });
     const closedLevels = (state: PlayerState) =>
       closedRanks(state)
-        .map((level) =>
-          renderToStaticMarkup(
-            createElement(ClosedLevel, {
-              ...{ level, tier: state.tier, now: state.now, lang: "fr", asked: false },
-              ...{ onResearch: () => undefined, onAsk: () => undefined },
-            }),
-          ),
-        )
+        .map((closed) => {
+          const levels = armyLines(state).flatMap((line) => line.levels);
+          const level = levels.find(({ rank, open }) => rank === closed.rank && !open);
+          if (level === undefined) throw new Error("niveau ouvert");
+          return renderToStaticMarkup(
+            createElement(TroopStage, { state, lang: "fr", level, closed }),
+          );
+        })
         .join("");
     for (const tier of [5, 8]) {
       for (const html of [page("troops", at(tier)), closedLevels(at(tier))]) {

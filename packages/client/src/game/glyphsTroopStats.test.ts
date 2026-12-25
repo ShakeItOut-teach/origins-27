@@ -28,9 +28,8 @@ describe("les signes gravés du Centrosome (G-01, G-02, G-04, G-07, ADR 0131)", 
     }
   });
 
-  it("la défense est l'écu de la rubrique Défense, le cadenas celui de ce qui est fermé : rien de redessiné", () => {
+  it("la défense est l'écu de la rubrique Défense : rien de redessiné", () => {
     expect(STAT_GLYPHS.defense.layers).toBe(rubricGlyph("defense").layers);
-    expect(STAT_GLYPHS.lock.layers).toBe(SCREEN_GLYPHS.lock);
   });
 
   it("un signe neuf n'a jamais le dessin d'un autre signe du jeu (un rôle, un dessin)", () => {

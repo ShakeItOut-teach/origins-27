@@ -111,7 +111,7 @@ export function PartyRows(props: {
             max={state.troops[id]}
             label={translate(lang, `troop.${id}.name`)}
             onValue={(value, by) => {
-              if (by !== "max") pick.set(id, value, by);
+              pick.set(id, value, by);
             }}
           >
             {counter !== null && (

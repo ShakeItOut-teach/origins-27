@@ -24,7 +24,7 @@ export const frComfort = {
   "again.other": "Pas possible maintenant : ouvrez la cible pour savoir pourquoi.",
   "action.openAllChests": "Ouvrir les {n} coffres",
   "chest.allOpened": "{n} coffres ouverts\u00a0: {list}",
-  "action.undo": "Annuler · tout est rendu · {s} s",
+  "action.undo": "Annuler",
   "museum.filter": "Filtrer les planches",
   "museum.allSeasons": "Toutes les saisons",
   "museum.stage.all": "Tous les stades",

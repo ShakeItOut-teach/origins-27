@@ -2,10 +2,16 @@
  * Ce que le jeu fait entendre (ADR 0071) : quel son pour quel événement, et quelle musique pour
  * quel moment. Rien que des choix, sans aucun son joué ici : le moteur (`src/sound/`) les joue.
  */
-import { MICRO, attackWarning, leviathanThreat, nightEnd, seasonDay } from "@o27/core";
+import {
+  MICRO,
+  attackWarning,
+  birthSchedule,
+  leviathanThreat,
+  nightEnd,
+  seasonDay,
+} from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
 import { BALANCE, SEASON_DAYS } from "@o27/data";
-import { birthsWaiting } from "./centrosome";
 import type { Reveal } from "./heroReveal";
 import { isUnlocked } from "./revealKind";
 import type { SoundSettings } from "./soundSettings";
@@ -133,6 +139,9 @@ function inDanger(state: PlayerState): boolean {
   const soon = BALANCE.rivals.incoming.warningMinutes * 60_000;
   return threat !== null && threat.strikesAt - state.now <= soon;
 }
+
+const birthsWaiting = (state: PlayerState): number =>
+  birthSchedule(state).reduce((sum, batch) => sum + batch.count, 0);
 
 export function watchOf(state: PlayerState): Watch {
   return {

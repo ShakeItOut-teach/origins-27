@@ -3,7 +3,8 @@
 Date : 2026-12-14 · État : choix du propriétaire du 14/12/2026 · changée en partie par
 l'ADR 0131 (point 1 : l'entretien ajouté est celui du lot choisi, +1, +10, +100 ou Max) et par
 l'ADR 0163 (point 1 : un seul chiffre, en tête, qui suit le nombre réglé ; la famine se dit par sa
-couleur et son signe, et n'est annoncée que pour une naissance possible)
+couleur et son signe, et n'est annoncée que pour une naissance possible) et par l'ADR 0196 (l'entretien ajouté se lit de
+nouveau dans le panneau, à côté du prix ; celui de toute l'armée, derrière le « ? »)
 
 ## Contexte
 

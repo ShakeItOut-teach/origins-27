@@ -1,3 +1,4 @@
+import { enCentrosomePage, frCentrosomePage } from "./centrosome-page";
 import { enGuard, frGuard } from "./guard";
 import { enLegal, frLegal } from "./i18n/legal";
 import { enScience, frScience } from "./i18n/science";
@@ -16,6 +17,8 @@ export const TEXT_SETS: readonly (readonly [
   ["enAddress", enAddress],
   ["frLegal", frLegal],
   ["enLegal", enLegal],
+  ["frCentrosomePage", frCentrosomePage],
+  ["enCentrosomePage", enCentrosomePage],
   ["frGuard", frGuard],
   ["enGuard", enGuard],
   ["frScience", frScience],

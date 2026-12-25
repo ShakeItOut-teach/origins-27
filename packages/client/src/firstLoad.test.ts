@@ -91,10 +91,20 @@ describe("le premier chargement (F-15)", () => {
     "data/src/i18n/en/updates.ts",
     "data/src/i18n/updates-science.ts",
     "data/src/i18n/legal.ts",
-  ])("ne porte pas %s : « Ma partie » et « Nouveautés » viennent à leur ouverture", (path) => {
-    expect(disk.existsSync(new URL(path, PACKAGES))).toBe(true);
-    expect(first).not.toContain(path);
-  });
+    "client/src/ui/CentrosomePanel.tsx",
+    "client/src/game/centrosome.ts",
+    "client/src/game/centrosomeView.ts",
+    "client/src/game/centrosomeText.ts",
+    "data/src/centrosome-page.ts",
+    "data/src/i18n/fr/centrosome-page.ts",
+    "data/src/i18n/en/centrosome-page.ts",
+  ])(
+    "ne porte pas %s : « Ma partie », « Nouveautés » et le Centrosome viennent à leur ouverture",
+    (path) => {
+      expect(disk.existsSync(new URL(path, PACKAGES))).toBe(true);
+      expect(first).not.toContain(path);
+    },
+  );
 
   it.each([
     "client/src/game/guardText.ts",

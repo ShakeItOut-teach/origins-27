@@ -1,14 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { isDoubleSend } from "./doubleSend";
+import { isTooSoon } from "./doubleSend";
 
-describe("un double toucher sur « Naître »", () => {
-  it("un second envoi juste après un lot est ignoré ; plus tard, non", () => {
-    expect(isDoubleSend(null, 0)).toBe(false);
-    expect(isDoubleSend({ count: 30, at: 1000 }, 1150)).toBe(true);
-    expect(isDoubleSend({ count: 30, at: 1000 }, 1400)).toBe(false);
-  });
-
-  it("une par une, chaque toucher compte (ADR 0096)", () => {
-    expect(isDoubleSend({ count: 1, at: 1000 }, 1150)).toBe(false);
+describe("un double toucher ne fait pas naître deux fois", () => {
+  it("le second, dans la foulée, est ignoré ; un vrai second ordre passe", () => {
+    expect(isTooSoon(null, 1000)).toBe(false);
+    expect(isTooSoon(1000, 1399)).toBe(true);
+    expect(isTooSoon(1000, 1400)).toBe(false);
   });
 });
