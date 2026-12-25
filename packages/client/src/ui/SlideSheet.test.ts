@@ -118,7 +118,9 @@ describe("la plaque libre (ADR 0182)", () => {
   it("la taille du minuteur, dans le calcul, est celle des jetons de la charte", () => {
     const type = tokenPx("--font-size-2");
     const timer = sheet("SlideTimer.css");
-    expect(declared(timer, ".slide-timer", "font-size")).toBe("var(--font-size-2)");
+    const sizes = [...(timer + sheet("SlotMarks.css")).matchAll(/font-size:\s*([^;]+);/g)];
+    expect(sizes.map((one) => one[1])).toEqual(["var(--font-size-2)"]);
+    expect(declared(sheet("SlotMarks.css"), ".slot-mark", "font-size")).toBe("var(--font-size-2)");
     expect(declared(timer, ".slide-timer", "padding")).toBe("var(--space-1) var(--space-2)");
     expect(MARK_PX.digit).toBeCloseTo(type * 0.6);
     expect(MARK_PX.pad).toBe(tokenPx("--space-2"));
