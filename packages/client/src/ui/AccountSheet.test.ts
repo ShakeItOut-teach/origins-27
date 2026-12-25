@@ -6,7 +6,7 @@ import type { AccountTab } from "../game/accountPanels";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { mountLive } from "../game/liveHooks.fixture";
 import { AccountSheet } from "./AccountSheet";
-import { SettingsTab } from "./AccountTabs";
+import { ProfileTab, SettingsTab } from "./AccountTabs";
 import { Dialog } from "./Dialog";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { OnDemand } from "./OnDemand";
@@ -25,6 +25,7 @@ const props: ComponentProps<typeof AccountSheet> = {
   installer: { mode: () => "menu", subscribe: () => nothing, install: nothing },
   lang: "fr",
   tier: 1,
+  play: null,
   onClose: nothing,
   onSwitchLang: nothing,
   onDeleted: nothing,
@@ -113,6 +114,48 @@ describe("« Ma partie » en onglets (ADR 0191)", () => {
     settings(sheet)?.props.onPanel("updates");
     expect(html(sheet)).toContain(">Nouveautés</h2>");
     expect(html(sheet)).not.toContain('role="tab"');
+  });
+
+  it("le panneau porte le nom de l'onglet ouvert, et n'en est plus un sans onglets (F-11)", () => {
+    const sheet = mountLive(AccountSheet, { ...props, play });
+    expect(html(sheet)).toMatch(/role="tabpanel" aria-label="Profil"/);
+    press(sheet, "settings");
+    expect(html(sheet)).toMatch(/role="tabpanel" aria-label="Réglages"/);
+    settings(sheet)?.props.onPanel("updates");
+    expect(html(sheet)).not.toContain("tabpanel");
+    expect(html(mountLive(AccountSheet, props))).not.toContain("tabpanel");
+  });
+
+  it("changer d'onglet ou d'écran remonte en haut de la fiche", () => {
+    const body = { scrollTop: 240 };
+    const sheet = mountLive(AccountSheet, { ...props, play }, (tree) => {
+      for (const { props: held } of walk(tree) as ReactElement<{ ref?: { current: unknown } }>[])
+        if (held.ref !== undefined) held.ref.current = body;
+    });
+    expect(body.scrollTop).toBe(0);
+    for (const change of [
+      () => {
+        press(sheet, "settings");
+      },
+      () => settings(sheet)?.props.onPanel("updates"),
+      () => settings(sheet)?.props.onPanel("home"),
+    ]) {
+      body.scrollTop = 240;
+      change();
+      sheet.tree();
+      expect(body.scrollTop).toBe(0);
+    }
+  });
+
+  it("suivre un lien du Profil ferme « Ma partie », puis mène à la page", () => {
+    const steps: unknown[] = [];
+    const sheet = mountLive(AccountSheet, {
+      ...props,
+      onClose: () => steps.push("fermée"),
+      play: { ...play, onGo: (...to) => steps.push(to) },
+    });
+    propsOf(sheet.tree(), ProfileTab)?.onGo("cell", "chests");
+    expect(steps).toEqual(["fermée", ["cell", "chests"]]);
   });
 
   it("chaque onglet ouvert se compte (C-17)", () => {

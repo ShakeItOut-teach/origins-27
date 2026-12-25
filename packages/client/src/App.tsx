@@ -387,13 +387,7 @@ export function App({
           <AccountSheet
             {...{ account, community, installer, lang, onSwitchLang }}
             tier={state.tier}
-            play={{
-              store,
-              onGo: (tab, rubric) => {
-                setAccountOpen(false);
-                go(tab, rubric);
-              },
-            }}
+            play={{ store, onGo: go }}
             onDeleted={onAccountDeleted}
             onWords={() => {
               setAccountOpen(false);

@@ -99,6 +99,7 @@ function Closed({
       </button>
       {accountOpen && (
         <AccountSheet
+          play={null}
           account={account}
           community={community}
           installer={installer}

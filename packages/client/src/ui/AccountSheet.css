@@ -17,8 +17,8 @@
 .account-body {
   overflow-y: auto;
   overscroll-behavior: contain;
-  margin: 0 calc(-1 * var(--space-4));
-  padding: 0 var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-4)) 0;
+  padding: var(--space-1) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
 }
 
 .account-page {

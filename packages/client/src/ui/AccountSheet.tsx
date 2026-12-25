@@ -13,7 +13,7 @@ import type { SettingsProps } from "./SettingsTab";
 import "./AccountSheet.css";
 
 interface Props extends SettingsProps {
-  readonly play?: ProfilePlay;
+  readonly play: ProfilePlay | null;
   readonly onClose: () => void;
 }
 
@@ -24,10 +24,11 @@ export function AccountSheet({ play, onClose, ...settings }: Props) {
   const titleId = useId();
   const panelId = useId();
   const body = useRef<HTMLDivElement>(null);
-  const tabbed = play !== undefined;
+  const tabbed = play !== null;
   const [tab, setTab] = useState<AccountTab>(tabbed ? "profile" : "settings");
   const [seen, setSeen] = useState(!tabbed);
   const [panel, setPanel] = useState<AccountPanel>("home");
+  const inTabs = tabbed && panel === "home";
   useEffect(() => {
     if (tabbed) noteGesture("profileOpen");
     void settingsTab.start();
@@ -59,7 +60,7 @@ export function AccountSheet({ play, onClose, ...settings }: Props) {
         <h2 id={titleId}>{translate(lang, PANEL_TITLE[panel])}</h2>
         <GlyphClose {...close} />
       </div>
-      {tabbed && panel === "home" && (
+      {inTabs && (
         <PageTabs
           {...{ lang, tabs }}
           label={translate(lang, "account.title")}
@@ -68,10 +69,22 @@ export function AccountSheet({ play, onClose, ...settings }: Props) {
           sheetPanel={panelId}
         />
       )}
-      <div className="account-body" ref={body} id={panelId} role={tabbed ? "tabpanel" : undefined}>
-        {play !== undefined && (
+      <div
+        className="account-body"
+        ref={body}
+        id={panelId}
+        role={inTabs ? "tabpanel" : undefined}
+        aria-label={inTabs ? translate(lang, `account.${tab}`) : undefined}
+      >
+        {play !== null && (
           <div className="account-page" hidden={tab !== "profile"}>
-            <ProfileTab {...play} lang={lang} />
+            <ProfileTab
+              {...{ lang, store: play.store }}
+              onGo={(to, rubric) => {
+                onClose();
+                play.onGo(to, rubric);
+              }}
+            />
           </div>
         )}
         {seen && (
