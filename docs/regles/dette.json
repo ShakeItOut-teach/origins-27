@@ -1134,7 +1134,7 @@
       "packages/server/src/notify.test.ts": 18,
       "packages/server/src/notify.ts": 59,
       "packages/server/src/play-notify.test.ts": 2,
-      "packages/server/src/play.ts": 37,
+      "packages/server/src/play.ts": 33,
       "packages/server/src/podium.test.ts": 6,
       "packages/server/src/podium.ts": 35,
       "packages/server/src/politics.ts": 7,

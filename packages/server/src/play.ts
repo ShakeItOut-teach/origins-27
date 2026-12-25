@@ -4,12 +4,11 @@
  * visite porte aussi la sanction que le joueur n'a pas encore vue (`sanction`, R-142d).
  */
 import { humanCard } from "@o27/core";
-import { CHEAT, FRIEND_ARRIVAL_GESTURES, GESTURE_KEEP_DAYS, GESTURE_MAX } from "@o27/data";
+import { CHEAT, FRIEND_ARRIVAL_GESTURES } from "@o27/data";
 import type { GameEvent, PlayerState } from "@o27/core";
 import type { FriendArrival } from "@o27/data";
 import { dayOf, describeOrder, describeReturn, describeTake, describeVisit } from "./community";
 import type { FeedbackDeps } from "./community";
-import type { DbClient, DbResult } from "./db";
 import { freezeFirst } from "./freeze";
 import type { FreezeDeps } from "./freeze";
 import { friendCodeOf } from "./friends";
@@ -19,6 +18,8 @@ import { catchUpMeasures, heroMeasures } from "./heroMeasure";
 import type { HeroMeasure } from "./heroMeasure";
 import { landMeasures } from "./landMeasure";
 import { chosenGenes } from "./mutationShare";
+import { later, noteGestures } from "./notes";
+import type { NoteDeps } from "./notes";
 import { plannedNotifications } from "./notify";
 import { countFirst, readPodium } from "./podium";
 import { readTournament } from "./tournament";
@@ -32,53 +33,16 @@ import type { ServerDeps } from "./service";
 
 export type PlayDeps = ServerDeps &
   FeedbackDeps &
-  Pick<FreezeDeps, "crowdOfWorld"> & {
-    readonly db: DbClient;
-    readonly log: (error: unknown) => void;
-    readonly waitUntil: (work: Promise<unknown>) => void;
-    readonly seasonId: number;
-  };
+  Pick<FreezeDeps, "crowdOfWorld"> &
+  NoteDeps & { readonly seasonId: number };
 
-type NoteDeps = Pick<PlayDeps, "db" | "log" | "waitUntil" | "seasonId">;
+type SeasonNotes = NoteDeps & Pick<PlayDeps, "seasonId">;
 
-/**
- * Un travail qui ne doit ni retarder la réponse ni la faire échouer. S'il échoue, on l'écrit
- * dans le journal du serveur et le jeu continue.
- */
-function later(deps: NoteDeps, name: string, args: Readonly<Record<string, unknown>>): void {
-  const work: PromiseLike<DbResult> = deps.db.rpc(name, args);
-  const safe = Promise.resolve(work).then(
-    (result) => {
-      if (result.error !== null) deps.log(result.error);
-    },
-    (error: unknown) => {
-      deps.log(error);
-    },
-  );
-  deps.waitUntil(safe);
-}
-
-function noteHeroes(deps: NoteDeps, heroes: readonly HeroMeasure[]): void {
+function noteHeroes(deps: SeasonNotes, heroes: readonly HeroMeasure[]): void {
   if (heroes.length === 0) return;
   later(deps, "noter_heros_lot", {
     p_saison: deps.seasonId,
     p_mesures: Object.fromEntries(heroes.map((added) => [added.measure, added.amount])),
-  });
-}
-
-function noteGestures(
-  deps: NoteDeps,
-  day: string,
-  tier: number,
-  gestures: Readonly<Record<string, number>>,
-): void {
-  if (Object.keys(gestures).length === 0) return;
-  later(deps, "noter_gestes", {
-    p_jour: day,
-    p_palier: tier,
-    p_gestes: gestures,
-    p_plafond: GESTURE_MAX,
-    p_garder_jours: GESTURE_KEEP_DAYS,
   });
 }
 
@@ -94,7 +58,7 @@ function birthNotes(deps: NoteDeps): (born: PlayerState, arrival: FriendArrival)
   };
 }
 
-export function catchUpNotes(deps: NoteDeps): (events: readonly GameEvent[]) => void {
+export function catchUpNotes(deps: SeasonNotes): (events: readonly GameEvent[]) => void {
   return (events) => {
     noteHeroes(deps, catchUpMeasures(events));
   };
