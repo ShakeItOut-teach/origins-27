@@ -70,7 +70,7 @@ const LOOK = `(() => {
     dialog: document.querySelector("[role=dialog], [role=menu]") !== null,
     tab: document.querySelector("[role=tab][aria-selected=true]")?.dataset.testid ?? null,
     said: document.querySelector('[data-testid="slide-said"]')?.textContent ?? "",
-    layout: JSON.parse(localStorage.getItem("o27.lame.v1") ?? "{}").layout ?? {},
+    layout: JSON.parse(localStorage.getItem("o27.lame.v2") ?? "{}").layout ?? {},
     cols: plate.width / unit,
     rows: plate.height / unit,
     unit,
@@ -147,6 +147,18 @@ function covered({ organelles, marks, unit, cols, rows }) {
   return wrong;
 }
 
+function clear({ organelles, cols, rows }, id) {
+  let best = { spot: organelles[id], room: 0 };
+  for (let x = 0.5; x <= cols - 0.5; x += 0.1)
+    for (let y = 0.5; y <= rows - 0.5; y += 0.1) {
+      const spot = { x, y };
+      const others = Object.entries(organelles).map(([, at]) => far(at, spot));
+      const room = Math.min(...others, far(spot, { x: cols / 2, y: rows / 2 }) - 1.1);
+      if (room > best.room) best = { spot, room };
+    }
+  return best;
+}
+
 function dice(seed) {
   let state = seed;
   return () => {
@@ -210,9 +222,49 @@ async function oneSize(browser, size) {
     await sleep(450);
     return look();
   };
-  const reopen = async (layout) => {
+  const regrip = async (id, at) => {
+    const now = await look();
+    const from = onScreen(now, now.organelles[id]);
+    const goal = onScreen(now, at);
+    await hand.down(from);
+    for (let step = 1; step <= 8; step++)
+      await hand.move({
+        x: from.x + ((goal.x - from.x) * step) / 8,
+        y: from.y + ((goal.y - from.y) * step) / 8,
+      });
+    return drop();
+  };
+  const byMouse = async (id, at) => {
+    const mouse = (type, { x, y }) =>
+      page.call("Input.dispatchMouseEvent", {
+        type,
+        x,
+        y,
+        button: "left",
+        buttons: type === "mouseReleased" ? 0 : 1,
+        clickCount: 1,
+      });
+    await page.call("Emulation.setTouchEmulationEnabled", { enabled: false });
+    const now = await look();
+    const from = onScreen(now, now.organelles[id]);
+    const goal = onScreen(now, at);
+    await mouse("mousePressed", from);
+    await sleep(620);
+    await mouse("mouseReleased", from);
+    await sleep(350);
+    check((await look()).held === `slot-${id}`, "à la souris, lâché sur place, il n'est pas pris");
+    await mouse("mousePressed", from);
+    await mouse("mouseMoved", { x: (from.x + goal.x) / 2, y: (from.y + goal.y) / 2 });
+    await mouse("mouseMoved", goal);
+    await mouse("mouseReleased", goal);
+    await sleep(420);
+    await page.call("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+    return look();
+  };
+  const reopen = async (layout, key = "o27.lame.v2") => {
+    const kept = JSON.stringify({ layout, wash: {}, stain: "plain" });
     await page.evaluate(
-      `localStorage.setItem("o27.lame.v1", JSON.stringify({ layout: ${JSON.stringify(layout)}, wash: {}, stain: "plain" }))`,
+      `localStorage.removeItem("o27.lame.v2"); localStorage.setItem("${key}", ${JSON.stringify(kept)})`,
     );
     await load(page, `${BASE}/`);
     await sleep(2500);
@@ -232,6 +284,11 @@ async function oneSize(browser, size) {
   check(scrolls <= 0, `la page défile de ${String(scrolls)} px`);
   let now = await look();
   sound(now, "au départ");
+  const marked = (what, of) => now.marks.some((one) => one.what === what && one.of === of);
+  check(
+    marked("slot-joined", "mitochondrion") && marked("slot-queued", "ribosome"),
+    "aucune pastille lue : l'essai ne prouve rien",
+  );
   const tight = now.unit < 31;
   for (const one of covered(now)) (tight ? notes : problems).push(`au départ, ${one}`);
   await shoot("1-depart");
@@ -291,7 +348,7 @@ async function oneSize(browser, size) {
     "une place perdue en rechargeant",
   );
 
-  now = await reopen(OLD_SPOTS);
+  now = await reopen(OLD_SPOTS, "o27.lame.v1");
   sound(now, "cases d'avant");
   check(
     Object.entries(OLD_PLACES).every(([id, [x, y]]) =>
@@ -354,6 +411,13 @@ async function oneSize(browser, size) {
   sound(now, "touché sur la cellule");
   check(now.held === null && !now.dialog, "un toucher sur la cellule ouvre une page");
 
+  await hold("wall");
+  const { spot: open } = clear(now, "wall");
+  now = await regrip("wall", open);
+  sound(now, "repris au doigt");
+  check(now.held === null && !now.dialog, "repris au doigt, il reste pris ou ouvre une page");
+  check(near("wall", open), "repris au doigt, il ne suit pas jusqu'où on le lâche");
+
   const cut = now.organelles.junctions;
   await hand.lift(slot("junctions"));
   await hand.move(onScreen(now, { x: cut.x + 1, y: cut.y }));
@@ -364,9 +428,23 @@ async function oneSize(browser, size) {
     now.held === "slot-junctions" && near("junctions", cut),
     "un geste repris par le navigateur perd l'organite",
   );
+  const { spot: next } = clear(now, "junctions");
+  now = await regrip("junctions", next);
+  check(
+    now.held === null && near("junctions", next),
+    "un organite coupé par le navigateur ne se reprend pas au doigt",
+  );
+  await hold("junctions");
   await page.press(ESCAPE);
   await sleep(200);
   check((await look()).held === null, "Échap ne le repose pas");
+
+  if (wide) {
+    const { spot: last } = clear(now, "junctions");
+    now = await byMouse("junctions", last);
+    check(now.held === null && !now.dialog, "repris à la souris, il reste pris ou ouvre une page");
+    check(near("junctions", last), "repris à la souris, il ne suit pas jusqu'où on le lâche");
+  }
 
   await hold("cilia");
   await hand.tap(byId("tab-map"));
