@@ -664,7 +664,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   bouton icône. Dans une fiche d'envoi, 88 px en tête et 36 px pour le héros qui mène (dessins
   acceptés par le propriétaire le 23/12/2026, « Oui les dessins me conviennent, lance le chantier »,
   ADR 0174) ; 40 px en tête d'une fiche étroite. La photo de profil (ADR 0191) : 140 px en aperçu, 60 px dans une case, 40 px dans
-  l'en-tête, 36 px dans un bouton de partie. —
+  l'en-tête, 36 px dans un bouton de partie ; 40 px dans une ligne du classement, 140 px dans la fiche d'un
+  joueur (ADR 0193). Sur la carte et dans ses fiches, le portrait d'un joueur prend la place et la taille d'une
+  gravure ; dans l'anneau de sa propre cellule, il le remplit (ADR 0193). —
   _Machine, à construire._
 - **G-06 — Toujours un niveau visible.** Ce qui a un niveau le porte sur son icône : une étiquette
   en pilule, le chiffre en Plex Mono (« 10 », « Niv. 2 »). Le rang d'une cellule fille est une
