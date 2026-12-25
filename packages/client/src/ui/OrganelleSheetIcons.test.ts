@@ -126,7 +126,7 @@ describe("la fiche d'un organite en icônes (G-60)", () => {
 const helpOf = (state: PlayerState): string =>
   renderToStaticMarkup(
     createElement(CentrosomeHelp, {
-      ...{ state, picked: null, old: [], hunger: null },
+      ...{ state, picked: null, levels: false, short: false },
       lang: "fr",
       legend: heldLegend(true),
     }),

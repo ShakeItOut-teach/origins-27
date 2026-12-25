@@ -74,13 +74,6 @@ describe("un nombre, réglé au doigt ou au clavier", () => {
     expect(html({ lang: "en" })).toContain('aria-valuetext="24 of 36"');
   });
 
-  it("un long nom s'écrit plus petit pour rester entier ; un court, non", () => {
-    expect(html({ troop: "armored" })).toMatch(
-      /<strong[^>]* data-long=""[^>]*>Dinoflagellé cuirassé</,
-    );
-    expect(html()).toMatch(/<strong(?![^>]*data-long)[^>]*>Phagocyte</);
-  });
-
   it("le champ ouvre le clavier à chiffres et porte le même nombre", () => {
     const field = /<input[^>]*type="text"[^>]*>/.exec(html())?.[0] ?? "";
     expect(field).toContain('inputMode="numeric"');
@@ -129,7 +122,7 @@ describe("un nombre, réglé au doigt ou au clavier", () => {
     expect(part("slider-field", { value: 36 }).value).toBe("36");
   });
 
-  it("le champ va jusqu'à sa borne, plus loin que « Max » ; le curseur reste au bout, sans « 10 sur 9 »", () => {
+  it("le champ va jusqu'à sa borne, plus loin que le nombre proposé ; le curseur reste au bout, sans « 10 sur 9 »", () => {
     type("999", { max: 9, limit: 10 });
     type("10", { max: 9, limit: 10 });
     expect(heard).toEqual([
@@ -154,21 +147,16 @@ describe("un nombre, réglé au doigt ou au clavier", () => {
     expect(part("slider-field", { value: 1, troop: "swift" }).value).toBe("1");
     expect(part("slider-field", { value: 8 }).value).toBe("8");
   });
-
-  it("« Max » dit combien, et le donne", () => {
-    expect(html()).toContain(">Max 36<");
-    part("slider-max").onClick?.();
-    expect(heard).toEqual([[36, "max"]]);
-  });
 });
 
 describe("ses deux tailles, et ce qui prend sa place", () => {
-  it("en ligne : pas de bouton « Max », le plus grand nombre s'écrit à côté du champ", () => {
+  it("en ligne : la figure, le nom et le plus grand nombre à côté du champ ; en grand, la piste et le champ seuls", () => {
     const line = html({ size: "line" });
-    expect(line).not.toContain("slider-max");
     expect(line).toContain(">/\u00A036<");
+    expect(line).toContain("Phagocyte</strong>");
     expect(line).toContain('type="range"');
-    expect(html()).not.toContain("/\u00A036");
+    expect(html().replace(/<[^>]*>/g, "")).toBe("");
+    expect(html()).not.toContain("data-troop-glyph");
   });
 
   it("en ligne : ce qui suit le nom s'écrit à côté de lui, et le nombre dit sa largeur", () => {
@@ -197,11 +185,10 @@ describe("ses deux tailles, et ce qui prend sa place", () => {
     expect(html()).toContain('enterKeyHint="go"');
   });
 
-  it("un refus prend la place du curseur et de « Max » ; le nombre ne se change plus", () => {
+  it("un refus prend la place du curseur ; le nombre ne se change plus", () => {
     const refused = html({ instead: "Il manque", value: 1, max: 0 });
     expect(refused).toContain("Il manque");
     expect(refused).not.toContain('type="range"');
-    expect(refused).not.toContain("slider-max");
     expect(refused).toMatch(
       /disabled=""[^>]*data-testid="slider-field"|data-testid="slider-field"[^>]*disabled=""/,
     );
