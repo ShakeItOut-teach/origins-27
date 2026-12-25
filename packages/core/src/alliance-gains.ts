@@ -1,7 +1,7 @@
 import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { AllianceTechId, ResourceId, StatId } from "@o27/data";
 import { allianceView, techThreshold } from "./banners";
-import { allianceHelpPercent, donationsPerDay } from "./buildings";
+import { allianceHelpPercent, donationsPerDay } from "./cooperation";
 import { crisisRate } from "./crisis";
 import { upkeepRate } from "./hunt";
 import { partyCarry } from "./loot";

@@ -1,6 +1,5 @@
 import { BALANCE, ORDER_HOMES, ORGANELLE_IDS } from "@o27/data";
-import type { AllianceTechId, OrderType, OrganelleData, OrganelleId, StatId } from "@o27/data";
-import { allianceTechLevel, techBonus } from "./banners";
+import type { OrderType, OrganelleData, OrganelleId, StatId } from "@o27/data";
 import type { OrganelleNeed, PlayerState } from "./types";
 
 type Effect = OrganelleData["effect"];
@@ -79,16 +78,4 @@ export function heroHousePercent(state: PlayerState, stat: StatId): number {
   const { offense, owned } = state.heroes;
   if (stat !== "attack" || offense === null || owned[offense] === undefined) return 0;
   return houseAttackPercent(state);
-}
-
-function researched(state: PlayerState, tech: AllianceTechId): number {
-  return techBonus(tech, allianceTechLevel(state, tech));
-}
-
-export function donationsPerDay(state: PlayerState): number {
-  return BALANCE.alliance.donation.perDay + researched(state, "donations");
-}
-
-export function allianceHelpPercent(state: PlayerState): number {
-  return BALANCE.alliance.help.buildPercent + researched(state, "helping");
 }

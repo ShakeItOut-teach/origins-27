@@ -16,7 +16,7 @@ import {
   techOrder,
   techThreshold,
 } from "./banners";
-import { allianceHelpPercent, donationsPerDay } from "./buildings";
+import { allianceHelpPercent, donationsPerDay } from "./cooperation";
 import { humansPerBanner } from "./crowd";
 import { cellDistance, playerCell } from "./ocean";
 import { isGuestPlace } from "./places";
