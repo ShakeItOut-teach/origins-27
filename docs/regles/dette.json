@@ -1288,7 +1288,7 @@
       "supabase/migrations/20261221000001_mesure_des_heros_en_un_appel.sql": 18,
       "supabase/operations/remise-a-zero-comptes.sql": 9,
       "supabase/operations/remise-a-zero-saison-1.sql": 71,
-      "supabase/tests/acces.sql": 452,
+      "supabase/tests/acces.sql": 451,
       "supabase/tests/remise-a-zero.sql": 48
     },
     "F-09/important": {

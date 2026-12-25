@@ -1284,7 +1284,6 @@ begin
       jsonb_build_object('name', case when i = 501 then 'Monde deux' else 'Monde un' end,
         'banner', case when i <= 3 or i = 501 then 'tox' end, 'tier', 9));
   end loop;
-  -- Cent vitrines de trop dans le monde 1 (places 500 à 599) : la foule reste bornée.
   insert into public.vitrines (saison, monde, place, joueur, carte)
   select la_saison, 1, 499 + g, intrus, '{"name":"De trop"}' from generate_series(1, 100) g;
 
