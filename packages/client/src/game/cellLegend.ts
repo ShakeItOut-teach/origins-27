@@ -1,8 +1,3 @@
-/**
- * La légende du « ? » de la Cellule (G-60) : chaque icône que l'écran montre, une fois, et
- * d'aucune autre — les niveaux de la lame, la file, le prochain pas, chaque ligne de la file et le
- * bouton qui la retire ; sur le tableau, le « + » de ce qui est possible maintenant. Calculée seulement quand on l'ouvre (F-16).
- */
 import type { PlayerState } from "@o27/core";
 import { organelleWaiting } from "./buildingHomes";
 import { queueLines } from "./buildQueue";
@@ -16,6 +11,11 @@ import type { Rubric, Waiting } from "./tabs";
 import { translate } from "./text";
 import type { Lang } from "./text";
 
+export function queueLegend(state: PlayerState, lang: Lang): LegendEntry[] {
+  const facts = queueLines(state, lang).flatMap((one) => [one.what, ...one.costs, ...one.when]);
+  return legendOf(lang, [line("queue"), ...factIcons(facts), line("remove")]);
+}
+
 export function cellLegend(
   state: PlayerState,
   lang: Lang,
@@ -27,9 +27,6 @@ export function cellLegend(
   if (state.buildQueue.length > 0) icons.push(line("queue"));
   const step = nextStep(state);
   if (step !== null) icons.push(...factIcons([nextStepFact(lang, step)]));
-  const lines = queueLines(state, lang);
-  icons.push(...factIcons(lines.flatMap((one) => [one.what, ...one.costs, ...one.when])));
-  if (lines.length > 0) icons.push(line("remove"));
   const entries = legendOf(lang, icons);
   const marks = cellSlots(state).flatMap(({ id }): LegendEntry[] => {
     const wait = organelleWaiting(id, waiting);

@@ -9,7 +9,7 @@ import { BALANCE, CHEAT, ORGANELLE_IDS } from "@o27/data";
 import type { ChatMessage, ChatRepository, HiddenPlayer } from "./chat";
 import { CHAT_LIMITS } from "./chat";
 import type { CommunityRepository } from "./community";
-import { dataOf, isRecord, mustCall, unreadable } from "./db";
+import { dataOf, isCount, isRecord, mustCall, unreadable } from "./db";
 import type { DbClient } from "./db";
 import type { PoliticsRepository } from "./politics";
 import type { Outcome, Repository, StoredPlayer } from "./service";
@@ -103,9 +103,7 @@ function readStored(row: unknown): StoredPlayer {
 /** Une place rendue par la base : un entier positif ou nul, en nombre ou en texte. */
 function readPlace(value: unknown): number {
   const place = typeof value === "string" ? Number(value) : value;
-  if (typeof place !== "number" || !Number.isSafeInteger(place) || place < 0) {
-    throw unreadable("prendre_place");
-  }
+  if (!isCount(place)) throw unreadable("prendre_place");
   return place;
 }
 

@@ -1,19 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { HOLD_MS } from "./pressHold";
 import type { Wait } from "./pressHold";
-import { SLIDE_SIZE, SPOTS, nearestSpot } from "./slideLayout";
-import type { Movable } from "./slideLayout";
-import { gridPoint, slideDragger } from "./useSlideDrag";
+import type { Movable } from "./slidePlace";
+import { CLICK_LATE_MS, slideDragger } from "./useSlideDrag";
 import type { Drag, PointerFacts } from "./useSlideDrag";
 
-/** Une lame de 600 px de côté, posée à 20 px du bord : une case fait 100 px. */
-const BOX = { left: 20, top: 40, width: 600, height: 600 } as const;
-
-/** Le centre d'une case de la grille, à l'écran. */
-const centre = (col: number, row: number) => ({
-  x: BOX.left + ((col + 0.5) * BOX.width) / SLIDE_SIZE,
-  y: BOX.top + ((row + 0.5) * BOX.height) / SLIDE_SIZE,
-});
+const START = { x: 70, y: 390 } as const;
 
 const pointer = (x: number, y: number, button = 0): PointerFacts => ({
   button,
@@ -53,16 +45,19 @@ function fakeClock() {
 
 function harness(enabled = true) {
   const shown: (Drag | null)[] = [];
-  const dropped: [Movable, number][] = [];
+  const dropped: Drag[] = [];
   const lifted: Movable[] = [];
+  const kept: Movable[] = [];
+  const cuts: number[] = [];
   const clock = fakeClock();
   const dragger = slideDragger({
     enabled: () => enabled,
-    box: () => BOX,
     show: (drag) => shown.push(drag),
-    drop: (id, spot) => dropped.push([id, spot]),
+    drop: (drag) => dropped.push(drag),
     wait: clock.wait,
     lifted: (id) => lifted.push(id),
+    keep: (id) => kept.push(id),
+    cut: () => cuts.push(1),
   });
   let stopped = 0;
   const click = (id: Movable): number => {
@@ -73,19 +68,13 @@ function harness(enabled = true) {
     });
     return stopped;
   };
-  return { dragger, shown, dropped, lifted, click, pass: clock.pass };
+  return { dragger, shown, dropped, lifted, kept, cuts, click, pass: clock.pass };
 }
 
 describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () => {
-  it("gridPoint : un point de l'écran, en cases depuis le coin de la lame", () => {
-    expect(gridPoint(BOX, 20, 40)).toEqual({ col: 0, row: 0 });
-    expect(gridPoint(BOX, 620, 640)).toEqual({ col: SLIDE_SIZE, row: SLIDE_SIZE });
-    expect(gridPoint(BOX, 170, 290)).toEqual({ col: 1.5, row: 2.5 });
-  });
-
   it("un doigt levé avant la fin de l'appui reste un toucher : rien ne se soulève, le clic ouvre", () => {
     const { dragger, shown, dropped, lifted, click, pass } = harness();
-    const at = centre(0, 3);
+    const at = START;
     const handlers = dragger.bind("cilia");
     handlers.onPointerDown(pointer(at.x, at.y));
     pass(HOLD_MS - 1);
@@ -95,36 +84,33 @@ describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () 
     expect(shown.filter((drag) => drag !== null)).toEqual([]);
     expect(dropped).toEqual([]);
     expect(click("cilia")).toBe(0);
-    expect(dragger.lifting()).toBe(false);
   });
 
-  it("au bout de l'appui, l'organite se soulève ; seulement alors le doigt ne fait plus défiler", () => {
+  it("au bout de l'appui, l'organite se soulève", () => {
     const { dragger, shown, lifted, pass } = harness();
-    const at = centre(0, 3);
+    const at = START;
     dragger.bind("cilia").onPointerDown(pointer(at.x, at.y));
     pass(HOLD_MS - 1);
     expect(lifted).toEqual([]);
-    expect(dragger.lifting()).toBe(false);
     pass(1);
     expect(lifted).toEqual(["cilia"]);
     expect(shown).toEqual([{ id: "cilia", dx: 0, dy: 0 }]);
-    expect(dragger.lifting()).toBe(true);
   });
 
-  it("un doigt qui bouge avant la fin de l'appui fait défiler : rien ne se soulève ni ne se pose", () => {
-    const { dragger, shown, dropped, lifted, click, pass } = harness();
-    const from = centre(0, 3);
+  it("un doigt qui bouge avant la fin de l'appui ne soulève ni ne pose rien, même repris par le navigateur", () => {
+    const { dragger, shown, dropped, lifted, kept, cuts, click, pass } = harness();
+    const from = START;
     const handlers = dragger.bind("cilia");
     handlers.onPointerDown(pointer(from.x, from.y));
     pass(HOLD_MS / 2);
     handlers.onPointerMove(pointer(from.x, from.y + 40));
     pass(HOLD_MS);
-    // Le navigateur reprend le geste pour défiler.
     handlers.onPointerCancel();
     expect(lifted).toEqual([]);
     expect(shown.filter((drag) => drag !== null)).toEqual([]);
     expect(dropped).toEqual([]);
-    expect(dragger.lifting()).toBe(false);
+    expect(kept).toEqual([]);
+    expect(cuts).toEqual([]);
     expect(click("cilia")).toBe(0);
   });
 
@@ -137,23 +123,17 @@ describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () 
     expect(lifted).toEqual(["cilia"]);
   });
 
-  it("soulevé, il suit le doigt puis s'aimante à la case la plus proche ; le clic qui suit n'ouvre rien", () => {
-    const { dragger, shown, dropped, click, pass } = harness();
-    const from = centre(0, 3);
-    const to = centre(2, 0);
+  it("soulevé, il suit le doigt, puis se lâche où le doigt se lève, sans case ; le clic qui suit n'ouvre rien", () => {
+    const { dragger, shown, dropped, kept, click, pass } = harness();
     const handlers = dragger.bind("cilia");
-    handlers.onPointerDown(pointer(from.x, from.y));
+    handlers.onPointerDown(pointer(START.x, START.y));
     pass(HOLD_MS);
-    handlers.onPointerMove(pointer(from.x + 30, from.y - 10));
-    // Lâché un peu à côté du centre de la case : il s'y pose quand même.
-    handlers.onPointerUp(pointer(to.x + 30, to.y - 20));
+    handlers.onPointerMove(pointer(START.x + 30, START.y - 10));
+    handlers.onPointerUp(pointer(START.x + 211, START.y - 37));
     expect(shown[1]).toEqual({ id: "cilia", dx: 30, dy: -10 });
     expect(shown.at(-1)).toBeNull();
-    const spot = SPOTS.findIndex((one) => one.col === 2 && one.row === 0);
-    expect(nearestSpot(2.8, 0.3)).toBe(spot);
-    expect(dropped).toEqual([["cilia", spot]]);
-    expect(dragger.lifting()).toBe(false);
-    // Le clic qui suit le glisser n'ouvre rien ; le suivant, si.
+    expect(dropped).toEqual([{ id: "cilia", dx: 211, dy: -37 }]);
+    expect(kept).toEqual([]);
     expect(click("cilia")).toBe(2);
     expect(click("cilia")).toBe(0);
   });
@@ -168,6 +148,39 @@ describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () 
     handlers.onPointerDown(pointer(100, 100));
     handlers.onPointerUp(pointer(100, 100));
     expect(click("cilia")).toBe(0);
+  });
+
+  it("un appui long jamais suivi d'un clic n'avale pas l'activation suivante, sans doigt", () => {
+    const { dragger, pass } = harness();
+    const handlers = dragger.bind("cilia");
+    for (const end of [
+      () => {
+        handlers.onPointerUp(pointer(100, 100));
+      },
+      handlers.onPointerCancel,
+    ]) {
+      handlers.onPointerDown(pointer(100, 100));
+      pass(HOLD_MS);
+      end();
+      pass(CLICK_LATE_MS);
+      expect(dragger.swallow()).toBe(false);
+    }
+    expect(CLICK_LATE_MS).toBeLessThan(HOLD_MS);
+  });
+
+  it("repris une fois pris, il suit sans nouvel appui ; coupé, il reste pris, sans recompter une coupure", () => {
+    const { dragger, shown, lifted, kept, cuts, dropped } = harness();
+    const handlers = dragger.bind("cilia");
+    dragger.regrip("cilia", pointer(100, 100));
+    handlers.onPointerMove(pointer(130, 90));
+    expect(shown.at(-1)).toEqual({ id: "cilia", dx: 30, dy: -10 });
+    handlers.onPointerCancel();
+    expect(kept).toEqual(["cilia"]);
+    expect(cuts).toEqual([]);
+    dragger.regrip("cilia", pointer(100, 100));
+    handlers.onPointerUp(pointer(130, 90));
+    expect(dropped).toEqual([{ id: "cilia", dx: 30, dy: -10 }]);
+    expect(lifted).toEqual([]);
   });
 
   it("avant son palier, ou d'un autre bouton que le principal, rien ne se soulève", () => {
@@ -186,8 +199,8 @@ describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () 
     }
   });
 
-  it("un glisser repris par le navigateur repose l'organite sans le déplacer", () => {
-    const { dragger, shown, dropped, pass } = harness();
+  it("un glisser repris par le navigateur après le soulèvement garde l'organite pris, sans le déplacer", () => {
+    const { dragger, shown, dropped, kept, cuts, pass } = harness();
     const handlers = dragger.bind("vacuole");
     handlers.onPointerDown(pointer(100, 100));
     pass(HOLD_MS);
@@ -196,6 +209,23 @@ describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () 
     handlers.onPointerUp(pointer(300, 300));
     expect(shown.at(-1)).toBeNull();
     expect(dropped).toEqual([]);
+    expect(kept).toEqual(["vacuole"]);
+    expect(cuts).toHaveLength(1);
+  });
+
+  it("soulevé puis lâché sur place, le doigt à peine bougé, il reste pris ; le clic qui suit n'ouvre rien", () => {
+    const { dragger, dropped, kept, cuts, pass } = harness();
+    const at = START;
+    const handlers = dragger.bind("cilia");
+    handlers.onPointerDown(pointer(at.x, at.y));
+    pass(HOLD_MS);
+    handlers.onPointerMove(pointer(at.x + 7, at.y + 6));
+    handlers.onPointerUp(pointer(at.x + 7, at.y + 6));
+    expect(kept).toEqual(["cilia"]);
+    expect(dropped).toEqual([]);
+    expect(cuts).toEqual([]);
+    expect(dragger.swallow()).toBe(true);
+    expect(dragger.swallow()).toBe(false);
   });
 
   it("un autre organite ne suit pas le doigt posé sur le premier", () => {

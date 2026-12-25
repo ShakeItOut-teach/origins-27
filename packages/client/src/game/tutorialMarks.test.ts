@@ -131,9 +131,6 @@ describe("les repères des tutos à l'écran", () => {
             tag.startsWith("<LegendButton") ||
             tag.startsWith("<SendDock"),
         );
-        // Un sélecteur qui commence par `button` écarte lui-même les autres éléments du même
-        // préfixe (`slot-queue-…`) : il suffit qu'un bouton porte la marque, si elle est écrite
-        // dans un composant (les arbres de recherche la posent par `testId`, sur un bouton).
         const byList = [name, `${name.slice(0, name.indexOf("-") + 1)}\${id}`].some((written) =>
           code.includes(`testId: \`${written}\``),
         );

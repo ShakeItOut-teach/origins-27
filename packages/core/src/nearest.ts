@@ -6,6 +6,14 @@ export function farEnough(one: Point, other: Point): boolean {
   return (one.x - other.x) ** 2 + (one.y - other.y) ** 2 >= clearance * clearance;
 }
 
+export function clearOfOthers(
+  organisms: readonly (Point & { readonly slot: number })[],
+  slot: number,
+  cell: Point,
+): boolean {
+  return organisms.every((other) => other.slot === slot || farEnough(other, cell));
+}
+
 export function nearestCell(
   from: Point,
   reach: number,

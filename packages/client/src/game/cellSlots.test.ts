@@ -1,7 +1,7 @@
 import { createPlayer } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { cellSlots, ringSlots } from "./cellSlots";
+import { cellSlots, coreSlots, ringSlots } from "./cellSlots";
 
 const start = createPlayer(7, 0, 0);
 
@@ -19,6 +19,11 @@ describe("les médaillons de la cellule (ADR 0104, complexité progressive)", ()
     expect(cellSlots({ ...start, tier: 4 }).map((slot) => slot.id)).toContain("plasmid");
     // Quatorze bâtiments, moins l'Emballeur et l'Estomac, retirés (ADR 0135).
     expect(cellSlots({ ...start, tier: 9 })).toHaveLength(12);
+  });
+
+  it("au cœur de la cellule, le Noyau seul, à partir du palier des organites", () => {
+    expect(coreSlots({ ...start, tier: 0 })).toEqual([]);
+    expect(coreSlots({ ...start, tier: 1 }).map((slot) => slot.id)).toEqual(["nucleus"]);
   });
 
   it("le tour de la lame : la maison des héros dès la naissance, les autres au palier 1 (ADR 0172)", () => {

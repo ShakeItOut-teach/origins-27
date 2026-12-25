@@ -11,6 +11,8 @@ import {
   menuKey,
   menuSpot,
   menuTrigger,
+  NUCLEUS_AT,
+  shownNucleus,
 } from "./nucleusMenu";
 import type { MenuEntry } from "./nucleusMenu";
 import { ARRANGE_OPENS_WITH, TABLE_OPENS_WITH } from "./slideLook";
@@ -132,9 +134,22 @@ describe("le bouton qui ouvre le menu le dit à voix haute (règle F-11)", () =>
   });
 });
 
+describe("le noyau que l'on voit", () => {
+  const page = (...there: readonly string[]) => ({
+    querySelector: ((selector: string) =>
+      there.includes(selector) ? selector : null) as unknown as Document["querySelector"],
+  });
+
+  it("celui du tableau s'il est là, sinon celui de la lame, sinon aucun", () => {
+    expect(shownNucleus(page(NUCLEUS_AT.table, NUCLEUS_AT.slide))).toBe(NUCLEUS_AT.table);
+    expect(shownNucleus(page(NUCLEUS_AT.slide))).toBe(NUCLEUS_AT.slide);
+    expect(shownNucleus(page())).toBeNull();
+  });
+});
+
 describe("ce que fait chaque entrée choisie", () => {
   const look: SlideLook = {
-    layout: { nucleus: 12 },
+    layout: { nucleus: { x: 0.6, y: 1 } },
     wash: { nucleus: "cobalt" },
     stain: "plain",
   };

@@ -4,15 +4,8 @@
  * attaque est annoncée : une partie sans annonce s'écrit comme avant. Une forme inattendue est
  * refusée (règle B-20).
  */
+import { isCount, isRecord } from "./save-guards";
 import type { IncomingRaid, PlayerState } from "./types";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
 
 /** Une coordonnée de case : un entier borné, dans la goutte comme dans l'océan. */
 function isCoord(value: unknown): value is number {

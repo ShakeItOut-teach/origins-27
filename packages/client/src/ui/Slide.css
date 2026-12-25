@@ -1,55 +1,11 @@
-/*
- * La lame de microscope (ADR 0134, 0151) : une eau sombre, teintée du fond choisi, bordée d'un seul
- * filet ; dessus, le nom latin de l'espèce et la zone ; au milieu, la cellule dessinée par le jeu,
- * sur les 4 × 4 cases du centre ; autour, les organites détourés, dans l'eau. Ni verre, ni grille.
- */
 .slide {
-  position: relative;
-  width: 100%;
-  padding: var(--space-2);
-  border: var(--line);
-  border-radius: var(--radius);
-  background: var(--slide-water);
-  color: var(--text);
-}
-
-/*
- * La place de la lame (ADR 0149) : la page de la Cellule ne défile jamais. La lame prend ce qui
- * reste de la hauteur, une fois posés la légende et ce qui suit ; son côté est le plus
- * petit de la largeur et de la hauteur disponibles, et son champ reste carré. La lame mesure son
- * côté plus son en-tête (`--slide-top`, une hauteur fixée par les jetons, pour que le calcul
- * tombe juste) ; quand c’est la largeur qui manque, la place ne grandit pas plus que la lame :
- * la légende reste juste dessous. Ailleurs, la place ne compte pas (la lame est cachée).
- */
-.slide-room {
-  display: contents;
-  --slide-head: calc(3 * var(--space-1) + var(--font-size-4) * 1.1 + var(--font-size-1));
-  --slide-top: calc(var(--slide-head) + var(--space-2));
-}
-
-.slide-room.is-here {
-  display: grid;
+  display: flex;
   flex: 1 1 0;
-  align-items: start;
-  justify-items: center;
+  flex-direction: column;
+  align-items: center;
   width: 100%;
   min-height: 0;
-  max-height: calc(100vw - 2 * var(--page-side, var(--space-4)) + var(--slide-top));
-  container-type: size;
-}
-
-.slide-room.is-here .slide {
-  width: min(100cqw, 100cqh - var(--slide-top));
-}
-
-/* Le fond choisi : une coloration posée sur l'eau, sous ce qui est posé sur la lame. */
-.slide::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--slide-stain, var(--slide-plain));
-  pointer-events: none;
+  color: var(--text);
 }
 
 /* Ailleurs que sur la lame, elle ne prend aucune place ; la cellule y garde son rang (app.css). */
@@ -69,26 +25,20 @@
 
 .slide-head {
   position: relative;
-  display: flex;
-  height: var(--slide-head);
-  margin-bottom: var(--space-2);
+  flex: none;
+  width: 100%;
+  height: var(--space-6);
 }
 
-/*
- * La phrase de l'appui long, tant qu'il n'a servi ni sur un organite ni sur le noyau (ADR 0150,
- * 0152) : une bulle posée sur l'en-tête de la lame, au-dessus du nom de l'espèce, qui flotte
- * (`--float`). Elle ne prend aucune place : quand elle part, la lame garde sa taille. Le doigt passe
- * au travers.
- */
 .slide-tip {
   position: absolute;
-  inset: 0 0 auto;
+  inset: 0 var(--space-2) auto;
   z-index: var(--layer-slide-tip);
   display: grid;
   align-items: center;
   min-height: 100%;
   margin: 0;
-  padding: var(--space-1) var(--space-2);
+  padding: 0 var(--space-2);
   border-radius: var(--radius);
   background: var(--panel);
   box-shadow: var(--float);
@@ -99,14 +49,13 @@
   pointer-events: none;
 }
 
-/* Le nom latin de l'espèce, en italique, et la zone dessous, en capitales serrées : sans cadre. */
 .slide-tag {
-  display: grid;
-  gap: var(--space-1);
-  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
   margin: 0;
-  padding: var(--space-1) var(--space-2);
-  line-height: 1.1;
+  padding: var(--space-1) var(--space-4) 0;
 }
 
 .slide-species {
@@ -114,35 +63,44 @@
   font-style: italic;
   font-weight: 600;
   font-size: var(--font-size-4);
+  line-height: 1.35;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .slide-zone {
-  overflow: hidden;
+  flex: none;
   color: var(--text-soft);
   font: 600 var(--font-size-1) / 1 var(--font-caps);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
-/* Le champ : 6 × 6 cases invisibles (`--slide-size`, posé par Slide.tsx depuis slideLayout), où se
-   posent la cellule et ses organites. */
 .slide-field {
+  --slide-size: 6;
+  --slide-unit-most: calc(2 * var(--touch));
+  --slide-unit: min(100cqmin / var(--slide-size), var(--slide-unit-most));
+  --slide-lens: calc(4 * var(--slide-unit));
+
   position: relative;
-  aspect-ratio: 1;
+  flex: 1 1 0;
+  width: min(100% - 2 * var(--space-2), 8 * var(--slide-unit-most));
+  min-height: 0;
+  max-height: calc(8 * var(--slide-unit-most));
+  margin-block: auto;
+  container-type: size;
 }
 
-/* La cellule, sur les cases du milieu (4 × 4), dans l'eau : ni planche ni bord (ADR 0151). Sa
-   largeur (`cqw`) place la pastille du Noyau en chantier sous la cellule (ui/CellSlots.css). */
+.slide.is-away .slide-field {
+  container-type: normal;
+}
+
 .slide .lens:not(.is-aside) {
   position: absolute;
-  container-type: inline-size;
-  top: calc(100% / var(--slide-size));
-  left: calc(100% / var(--slide-size));
-  width: calc(100% * (var(--slide-size) - 2) / var(--slide-size));
+  top: calc(50% - var(--slide-lens) / 2);
+  left: calc(50% - var(--slide-lens) / 2);
+  width: var(--slide-lens);
   margin: 0;
   border: 0;
   box-shadow: none;

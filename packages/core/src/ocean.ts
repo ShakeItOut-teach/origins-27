@@ -10,7 +10,7 @@ import { crowdStamp } from "./crowd";
 import { perSlot } from "./memo";
 import { filledCells } from "./nearest";
 import { WORLD_PLACES, isGuestPlace } from "./places";
-import { createRng } from "./rng";
+import { createRng, shuffled } from "./rng";
 import { MICRO } from "./types";
 import type { PlayerState } from "./types";
 import { seasonDay } from "./unlock";
@@ -115,16 +115,9 @@ export function ringCells(worldSeed: number, zone: number): readonly Point[] {
       cells.push({ x: x + rng.int(3) - 1, y: y + rng.int(3) - 1 });
     }
   }
-  for (let index = cells.length - 1; index > 0; index--) {
-    const other = rng.int(index + 1);
-    const moved = cells[index];
-    const swapped = cells[other];
-    if (moved === undefined || swapped === undefined) continue;
-    cells[index] = swapped;
-    cells[other] = moved;
-  }
-  ringCache.set(key, cells);
-  return cells;
+  const mixed = shuffled(cells, rng);
+  ringCache.set(key, mixed);
+  return mixed;
 }
 
 let ranksSeed = -1;
@@ -136,14 +129,10 @@ export function rankOf(worldSeed: number, slot: number): number {
     const rng = createRng((worldSeed ^ 0x1b873593) >>> 0);
     rng.next();
     rng.next();
-    const order = Array.from({ length: count }, (_, index) => index);
-    for (let index = count - 1; index > 0; index--) {
-      const other = rng.int(index + 1);
-      const moved = order[index] ?? 0;
-      order[index] = order[other] ?? 0;
-      order[other] = moved;
-    }
-    ranks = order;
+    ranks = shuffled(
+      Array.from({ length: count }, (_, index) => index),
+      rng,
+    );
     ranksSeed = worldSeed;
   }
   return ranks[((slot % count) + count) % count] ?? 0;

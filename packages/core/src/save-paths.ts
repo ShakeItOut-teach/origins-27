@@ -9,15 +9,8 @@
 import { PATH_FORKS, PATH_IDS, TROOP_IDS } from "@o27/data";
 import type { PathFork, TroopId } from "@o27/data";
 import { forkOf, noChoices, PATH_TROOPS } from "./paths";
+import { isCount, isRecord } from "./save-guards";
 import type { HumanIntel, PathChoice, PathChoices, PlayerState } from "./types";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
 
 /**
  * Des cellules filles, dans l'ordre de la liste : une troupe de branche à zéro n'est pas écrite
