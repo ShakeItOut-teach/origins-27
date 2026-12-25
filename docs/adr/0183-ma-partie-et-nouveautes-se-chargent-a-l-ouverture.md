@@ -41,7 +41,8 @@ grandissent à chaque mise à jour. Un joueur ouvre cette fiche rarement.
    l'entrée du menu et celui du geste compté restent dans les tables communes.
 4. **Les textes des règles et de la confidentialité** (`legal.*`) ont aussi leur entrée,
    `@o27/data/legal` (`i18n/legal.ts`), pour que rien ne les ramène par l'entrée commune.
-5. **Les styles de « Ma partie » viennent avec elle** (`ui/AccountSheet.css`), au lieu de `theme/app.css`.
+5. **Les styles de « Ma partie » viennent avec elle** (`ui/SettingsTab.css` et la feuille de chacun de ses
+   écrans), au lieu de `theme/app.css`.
 
 Les contrôles de `data` lisent ces textes comme avant : la voix de la charte (`charte.test.ts`), les noms
 des organites, la promesse du garanti (`heroes.test.ts`). Pour les textes du lien, du déménagement,

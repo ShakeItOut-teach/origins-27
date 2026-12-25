@@ -110,6 +110,8 @@ export interface Live<P> {
   readonly unmount: () => void;
 }
 
+export const answersIn = () => new Promise((done) => setTimeout(done, 0));
+
 export function mountLive<P>(
   component: (props: P) => unknown,
   props: P,

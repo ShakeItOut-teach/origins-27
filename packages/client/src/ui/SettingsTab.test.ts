@@ -1,0 +1,166 @@
+import type * as React from "react";
+import { createElement } from "react";
+import type { ComponentProps, ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import type { AccountPanel } from "../game/accountPanels";
+import { CHEAT_VIEW, STATS, guardServer } from "../game/guard.fixture";
+import { answersIn, mountLive } from "../game/liveHooks.fixture";
+import { AccountLink } from "./AccountLink";
+import { DeletePanel } from "./DeletePanel";
+import { propsOf, walk } from "./heldHooks.fixture";
+import { LegalPanel } from "./LegalPanel";
+import { NotifyEntry, NotifyPanel } from "./NotifyPanel";
+import { CheatPanel, FeedbackPanel, StatsPanel } from "./OnDemandViews";
+import { SettingsMenu } from "./SettingsMenu";
+import { SettingsTab } from "./SettingsTab";
+import { SoundPanel } from "./SoundPanel";
+import { UpdatesPanel } from "./UpdatesPanel";
+import { ZoomEntry, ZoomPanel } from "./ZoomPanel";
+
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
+});
+
+const nothing = (): void => undefined;
+type Props = ComponentProps<typeof SettingsTab>;
+
+function open(change: Partial<Props> = {}) {
+  let panel: AccountPanel = "home";
+  const base: Props = {
+    account: null,
+    community: null,
+    installer: { mode: () => "menu", subscribe: () => nothing, install: nothing },
+    lang: "fr",
+    tier: 12,
+    onSwitchLang: nothing,
+    onDeleted: nothing,
+    panel,
+    onPanel: (next) => {
+      panel = next;
+      live.set({ ...base, panel });
+    },
+    ...change,
+  };
+  const live = mountLive(SettingsTab, base);
+  const menu = () => propsOf(live.tree(), SettingsMenu);
+  const html = (): string => {
+    const shown = menu();
+    return shown === null ? "" : renderToStaticMarkup(createElement(SettingsMenu, shown));
+  };
+  const entries = (): string[] => {
+    return [...html().matchAll(/data-testid="menu-([a-z]+)"/g)].map(([, id]) => id ?? "");
+  };
+  const press = (target: AccountPanel): void => {
+    const shown = menu();
+    if (shown === null) throw new Error("menu absent");
+    const parts = walk(SettingsMenu(shown));
+    const button = parts.find(
+      (node) => (node.props as { "data-testid"?: string })["data-testid"] === `menu-${target}`,
+    ) as ReactElement<{ onClick: () => void }> | undefined;
+    if (button !== undefined) button.props.onClick();
+    else if (target === "zoom") propsOf(SettingsMenu(shown), ZoomEntry)?.onOpen(target);
+    else if (target === "notify") propsOf(SettingsMenu(shown), NotifyEntry)?.onOpen(target);
+    else throw new Error(`menu-${target} absent`);
+  };
+  const back = (): void => {
+    const button = walk(live.tree()).find(
+      (node) => (node.props as { "data-testid"?: string })["data-testid"] === "menu-back",
+    ) as ReactElement<{ onClick: () => void }> | undefined;
+    button?.props.onClick();
+  };
+  const has = (component: unknown): boolean =>
+    walk(live.tree()).some((node) => node.type === component);
+  return { live, html, entries, press, back, has, panel: () => panel };
+}
+
+describe("Réglages : tout l'ancien menu y est", () => {
+  it("un joueur ordinaire garde ses entrées, sans statistiques ni triche", async () => {
+    const tab = open({ community: guardServer(null, null).community, onWords: nothing });
+    await answersIn();
+    const shown = tab.entries();
+    for (const id of [
+      "lang",
+      "words",
+      "updates",
+      "sound",
+      "feedback",
+      "install",
+      "legal",
+      "delete",
+    ])
+      expect(shown, id).toContain(id);
+    expect(shown).not.toContain("stats");
+    expect(shown).not.toContain("cheat");
+  });
+
+  it("sans serveur, ni avis ni suppression ; saison close, pas les mots du jeu", () => {
+    const shown = open().entries();
+    expect(shown).not.toContain("feedback");
+    expect(shown).not.toContain("delete");
+    expect(shown).not.toContain("words");
+    expect(shown).toContain("legal");
+  });
+
+  it("un gardien voit les statistiques et la triche, demandées une seule fois", async () => {
+    const { community, asked, stats } = guardServer(STATS, CHEAT_VIEW);
+    const tab = open({ community });
+    await answersIn();
+    expect(tab.entries()).toEqual(expect.arrayContaining(["stats", "cheat"]));
+    tab.press("cheat");
+    expect(tab.has(CheatPanel)).toBe(true);
+    tab.back();
+    tab.press("stats");
+    expect(tab.has(StatsPanel)).toBe(true);
+    expect(asked).toEqual([{}]);
+    expect(stats).toHaveBeenCalledTimes(1);
+  });
+
+  it("l'entrée Triche compte ce qui reste à regarder", async () => {
+    const tab = open({ community: guardServer(STATS, CHEAT_VIEW).community });
+    await answersIn();
+    expect(tab.html()).toMatch(/data-testid="menu-cheat-count"[^>]*>1</);
+    expect(tab.html()).toMatch(/data-testid="menu-cheat" aria-label="Triche, 1 à regarder"/);
+  });
+
+  it("chaque entrée ouvre son écran, et « Retour » ramène au menu", async () => {
+    vi.stubGlobal("window", { localStorage: { getItem: () => null, setItem: nothing } });
+    const tab = open({ community: guardServer(STATS, CHEAT_VIEW).community });
+    await answersIn();
+    const screens: Readonly<Record<Exclude<AccountPanel, "home">, () => boolean>> = {
+      updates: () => tab.has(UpdatesPanel),
+      sound: () => tab.has(SoundPanel),
+      zoom: () => tab.has(ZoomPanel),
+      notify: () => propsOf(tab.live.tree(), NotifyPanel)?.shown === true,
+      feedback: () => tab.has(FeedbackPanel),
+      legal: () => tab.has(LegalPanel),
+      stats: () => tab.has(StatsPanel),
+      cheat: () => tab.has(CheatPanel),
+      delete: () => propsOf(tab.live.tree(), DeletePanel)?.shown === true,
+    };
+    for (const [id, isShown] of Object.entries(screens)) {
+      expect(isShown(), id).toBe(false);
+      tab.press(id as AccountPanel);
+      expect(tab.panel()).toBe(id);
+      expect(isShown(), id).toBe(true);
+      expect(tab.has(SettingsMenu), id).toBe(false);
+      tab.back();
+      expect(tab.panel()).toBe("home");
+      expect(isShown(), id).toBe(false);
+      expect(tab.has(SettingsMenu)).toBe(true);
+    }
+    vi.unstubAllGlobals();
+  });
+
+  it("le lien par e-mail et la suppression restent montés hors de leur écran", () => {
+    const tab = open({ community: guardServer(null, null).community });
+    const shown = () => [
+      propsOf(tab.live.tree(), AccountLink)?.shown,
+      propsOf(tab.live.tree(), DeletePanel)?.shown,
+    ];
+    expect(shown()).toEqual([true, false]);
+    tab.press("delete");
+    expect(shown()).toEqual([false, true]);
+  });
+});

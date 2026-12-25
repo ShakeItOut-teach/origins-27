@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { Community } from "../game/community";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import "./DeletePanel.css";
 
 interface Props {
   readonly community: Community | null;
@@ -40,7 +41,7 @@ export function DeletePanel(props: Props) {
 
   if (!shown) return null;
   return (
-    <div className="menu-delete" data-testid="delete-panel">
+    <div className="delete-panel" data-testid="delete-panel">
       <p className="sheet-role">{t("delete.text")}</p>
       {failed && (
         <p className="account-error" role="alert" data-testid="delete-failed">

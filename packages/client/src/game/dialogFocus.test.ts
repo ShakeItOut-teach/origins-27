@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FOCUSABLE, dialogKey, firstFocus, holdDialog, keepFocus, tabTarget } from "./dialogFocus";
+import {
+  FOCUSABLE,
+  dialogKey,
+  firstFocus,
+  holdDialog,
+  keepFocus,
+  tabTarget,
+  watchFocus,
+} from "./dialogFocus";
 import type { DialogHold } from "./dialogFocus";
 
 describe("le premier élément qui reçoit le focus d'un dialogue", () => {
@@ -105,6 +113,7 @@ let made = 0;
 /** Un élément factice : focalisable ou non, ses enfants, ses écouteurs. */
 class FakeElement extends FakePage {
   isConnected = true;
+  off = false;
   readonly order = made++;
   constructor(
     readonly page: FakePage,
@@ -117,6 +126,9 @@ class FakeElement extends FakePage {
   focus(options?: FocusOptions): void {
     this.page.activeElement = this;
     this.calm = options?.preventScroll;
+  }
+  matches(): boolean {
+    return this.off;
   }
   contains(node: unknown): boolean {
     return node === this || this.children.some((child) => child.contains(node));
@@ -300,6 +312,80 @@ describe("un dialogue qui laisse la lame libre (F-12)", () => {
     }
     page.activeElement?.fire("keydown", key("Escape").event);
     expect(opened.closed()).toBe(1);
+  });
+
+  function watched() {
+    let look: () => void = () => undefined;
+    const asked: unknown[] = [];
+    let stopped = 0;
+    vi.stubGlobal(
+      "MutationObserver",
+      class {
+        constructor(tell: () => void) {
+          look = tell;
+        }
+        observe = (...how: unknown[]): void => {
+          asked.push(how);
+        };
+        disconnect = (): void => {
+          stopped += 1;
+        };
+      },
+    );
+    const opened = open();
+    opened.page.body = new FakeElement(opened.page, false);
+    const stop = watchFocus(
+      opened.panel as unknown as HTMLElement,
+      opened.page as unknown as Document,
+    );
+    return {
+      ...opened,
+      asked,
+      stop,
+      stopped: () => stopped,
+      redraw: () => {
+        look();
+      },
+    };
+  }
+
+  it("un enfant se redessine seul et l'élément qui avait le focus disparaît : la fiche le reprend, et Échap la ferme (F-12)", () => {
+    const { page, panel, asked, redraw, closed } = watched();
+    expect(asked).toEqual([
+      [panel, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled"] }],
+    ]);
+    page.activeElement = page.body;
+    redraw();
+    expect(page.activeElement === panel).toBe(true);
+    page.activeElement?.fire("keydown", key("Escape").event);
+    expect(closed()).toBe(1);
+  });
+
+  it("le bouton touché s'éteint pendant l'envoi : la fiche reprend le focus, et Échap la ferme (F-12)", () => {
+    const { page, panel, pigment, redraw } = watched();
+    pigment.focus();
+    redraw();
+    expect(page.activeElement === pigment).toBe(true);
+    pigment.off = true;
+    redraw();
+    expect(page.activeElement === panel).toBe(true);
+  });
+
+  it("la fiche ne reprend rien à un élément d'ailleurs, allumé ou éteint", () => {
+    const { page, ailleurs, redraw } = watched();
+    ailleurs.focus();
+    redraw();
+    expect(page.activeElement === ailleurs).toBe(true);
+    ailleurs.off = true;
+    redraw();
+    expect(page.activeElement === ailleurs).toBe(true);
+  });
+
+  it("fermée, la fiche ne surveille plus son contenu (F-16)", () => {
+    const { stop, stopped } = watched();
+    expect(stopped()).toBe(0);
+    stop();
+    expect(stopped()).toBe(1);
   });
 
   it("modal, il n'écoute pas les touchers de la page : son voile s'en charge", () => {
