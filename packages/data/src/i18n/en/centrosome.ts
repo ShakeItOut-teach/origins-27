@@ -22,7 +22,6 @@ export const enCentrosome = {
   "centro.voice.cost": "{r}: {n}",
   "centro.closed.voice": "Locked daughter cell, level {n}",
   "centro.closed": "Locked",
-  "centro.upgrade": "Upgrade the Nursery",
   "centro.old": "Older ones",
   "centro.help.head": "At the top: all your daughter cells together.",
   "centro.help.attack": "Its attack: how hard it strikes.",

@@ -44,7 +44,7 @@ export const TUTORIAL_MARKS = [
   "slotNursery",
   "slotWall",
   "sheetAction",
-  "arrivalBand",
+  "openSheetAction",
   "cellTab",
   "missingOrganelle",
   "mutation",
@@ -188,12 +188,7 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   {
     id: "Defend",
     ui: ["defense"],
-    // La Paroi bâtie mène à la défense : son bandeau d'arrivée ouvre la fiche, qui la monte
-    // (ADR 0125). Hors de la cellule, l'onglet Cellule y ramène.
-    steps: [
-      touch("slotWall", "cellTab"),
-      touch("sheetAction", "arrivalBand", "slotWall", "cellTab"),
-    ],
+    steps: [touch("slotWall", "cellTab"), touch("sheetAction", "slotWall", "cellTab")],
   },
   { id: "Night", ui: ["protections"], steps: [at("defense"), touch("nightSet")] },
   { id: "Report", ui: [], chapter: 5, steps: [at("reports")] },
@@ -220,7 +215,10 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
     id: "Evolve",
     ui: ["evolutions"],
     // Sans Plasmide, le refus le nomme : son lien ouvre la fiche, qui le bâtit (ADR 0104).
-    steps: [at("researchCell"), touch("express", "sheetAction", "missingOrganelle", "evolution")],
+    steps: [
+      at("researchCell"),
+      touch("express", "openSheetAction", "missingOrganelle", "evolution"),
+    ],
   },
   { id: "Genes", ui: ["genome"], steps: [at("researchGenes")] },
   {
@@ -229,13 +227,16 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
     // Le niveau se recherche au Réticulum (lot 3) : sans ses organites, le refus du bloc des
     // niveaux les nomme, chacun en lien vers sa fiche, qui le monte ; puis le bouton s'allume.
     // Pas le refus de la fiche d'un pouvoir, juste au-dessus : son propre repère.
-    steps: [at("researchTroops"), touch("rankResearch", "sheetAction", "rankMissing")],
+    steps: [at("researchTroops"), touch("rankResearch", "openSheetAction", "rankMissing")],
   },
   {
     id: "Drill",
     ui: ["militaryResearch"],
     // Sans Réticulum, même chemin : le refus, la fiche, le chantier (ADR 0104).
-    steps: [at("researchTroops"), touch("drillBuy", "sheetAction", "missingOrganelle", "drill")],
+    steps: [
+      at("researchTroops"),
+      touch("drillBuy", "openSheetAction", "missingOrganelle", "drill"),
+    ],
   },
   { id: "Events", ui: ["zoneEvents"], steps: [at("events")] },
   { id: "Banner", ui: ["alliances"], steps: [at("allianceTechs"), touch("donate")] },

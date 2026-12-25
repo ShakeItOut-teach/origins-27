@@ -1,10 +1,8 @@
-import { maxLevelOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import type { OrganelleId, TextKey } from "@o27/data";
+import type { OrganelleId } from "@o27/data";
 import { noteGesture } from "./gestures";
 import { isInner, settlePlace } from "./tabs";
 import type { Place, Rubric, Tab, TabsContext, Waiting } from "./tabs";
-import { isVisible } from "./unlock";
 
 /** Une page : un onglet, et la rubrique visée. */
 type Home = readonly [Tab, Rubric];
@@ -95,17 +93,4 @@ export function touchBuilding(
 export function arrivalHere(arrival: Arrival | null, here: Place): Arrival | null {
   if (arrival === null) return null;
   return arrival.place.tab === here.tab && arrival.place.rubric === here.rubric ? arrival : null;
-}
-
-/** Le bandeau d'arrivée touché : il est compté (règle C-17), puis ouvre la fiche du bâtiment. */
-export function followArrival(id: OrganelleId, open: (id: OrganelleId) => void): void {
-  noteGesture("arrivalBand");
-  open(id);
-}
-
-/** Le verbe du bandeau : « Améliorer » ; au plus haut niveau, la fiche ne fait que s'ouvrir. */
-export function arrivalVerb(state: PlayerState, id: OrganelleId): TextKey {
-  const canRise =
-    isVisible("upgradeButton", state.tier) && state.organelles[id] < maxLevelOf(state, id);
-  return canRise ? "action.upgrade" : "building.arrivalOpen";
 }

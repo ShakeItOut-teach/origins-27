@@ -1,6 +1,17 @@
 const fs = require("node:fs");
-const { open, sleep } = require("../video/navigateur.cjs");
-const { FROZEN, SIZES, byId, drag, key, keyboard, shoot } = require("./gestes.cjs");
+const { sleep } = require("../video/navigateur.cjs");
+const {
+  FROZEN,
+  SIZES,
+  alone,
+  byId,
+  closeSheet,
+  drag,
+  key,
+  keyboard,
+  openBuilding,
+  shoot,
+} = require("./gestes.cjs");
 const { load, openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
@@ -12,6 +23,7 @@ const LAST = "o27.derniere-naissance.v1";
 const MICRO = 1_000_000;
 
 const TALL = { width: 375, height: 812, keyboard: 0 };
+const LOW = { width: 375, height: 553, keyboard: 260 };
 const SHORT = { width: 667, height: 330, keyboard: 0 };
 
 const ARMY = { hunter: 300, armored: 180, swift: 125, rotifer: 36, copepod: 9 };
@@ -85,18 +97,12 @@ const measure = `(() => {
     out: out.map((element) => element.className || element.tagName),
     cut,
     head: summary.scrollWidth > summary.clientWidth + 1,
-    covered: line.top < above.bottom - 1 || line.bottom > inside.top + 1,
+    covered: line.height === 0 || line.top < above.bottom - 1 || line.bottom > inside.top + 1
+      || inside.top < above.bottom - 1,
     sideways: document.documentElement.scrollWidth > innerWidth,
     lines: document.querySelector(".troops-scroll").scrollWidth > document.querySelector(".troops-scroll").clientWidth,
   };
 })()`;
-
-async function openSheet(page) {
-  await page.tap('[data-testid="tab-cell"]');
-  await sleep(900);
-  await page.evaluate(`document.querySelector('[data-testid="slot-nursery"]').click()`);
-  await sleep(1600);
-}
 
 async function start(browser, size, scene) {
   const page = await browser.page({ ...size, scale: 2, mobile: size.width < 768 });
@@ -110,7 +116,7 @@ async function start(browser, size, scene) {
       ...(scene.last === undefined ? {} : { [LAST]: JSON.stringify(scene.last) }),
     },
   });
-  await openSheet(page);
+  await openBuilding(page, "nursery");
   return page;
 }
 
@@ -209,6 +215,38 @@ async function type(page, text) {
   await sleep(150);
 }
 
+async function liftTray(page, size, name) {
+  await keyboard(page, size.keyboard);
+  const lifted = await page.evaluate(measure);
+  await shoot(page, OUT, size, name);
+  const found = moved(lifted, [{ troop: name, ...lifted }]);
+  if (Math.abs(lifted.bottom - size.keyboard) > 1)
+    found.push(`le panneau n'est pas posé sur le clavier (${String(lifted.bottom)})`);
+  return found;
+}
+
+async function underKeyboard(browser, size) {
+  let failed = 0;
+  for (const [name, amounts] of [
+    ["clavier-possible", [60_000, 30_000, 2_400]],
+    ["clavier-trop-cher", [900, 500, 200]],
+  ]) {
+    const page = await start(browser, size, { last: "rotifer", level: 5, amounts });
+    try {
+      await type(page, "3");
+      const found = await liftTray(page, size, name);
+      const label = `${String(size.width)}x${String(size.height)}-${name}`;
+      console.log(
+        found.length === 0 ? `ok    ${label}` : `ÉCHEC ${label}\n  ${found.join("\n  ")}`,
+      );
+      failed += found.length === 0 ? 0 : 1;
+    } finally {
+      await page.close();
+    }
+  }
+  return failed;
+}
+
 async function using(page, size) {
   const found = [];
   const expect = async (what, expression, wanted) => {
@@ -247,12 +285,7 @@ async function using(page, size) {
   await type(page, "3");
   await expect("taper 3", go, "Naître × 3");
   if (size.keyboard > 0) {
-    await keyboard(page, size.keyboard);
-    const lifted = await page.evaluate(measure);
-    if (Math.abs(lifted.bottom - size.keyboard) > 1)
-      found.push(`le panneau n'est pas posé sur le clavier (${String(lifted.bottom)})`);
-    found.push(...moved(lifted, [{ troop: "clavier", ...lifted }]));
-    await shoot(page, OUT, size, "clavier");
+    found.push(...(await liftTray(page, size, "clavier")));
     if (await page.evaluate(free("rotifer"))) {
       await choose(page, "rotifer");
       await expect(
@@ -287,9 +320,8 @@ async function using(page, size) {
   found.push(...moved(rest, [{ troop: "copepod, naissance en cours", ...born }]));
   found.push(...moved(rest, await everyTroop(page)));
   await choose(page, "copepod");
-  await page.tap('.sheet [data-testid="glyph-close"]');
-  await sleep(600);
-  await openSheet(page);
+  await closeSheet(page);
+  await openBuilding(page, "nursery");
   await expect("rouvrir", picked, "troop-pick-copepod");
   await page.press(key("Escape", 27));
   await sleep(500);
@@ -329,7 +361,7 @@ async function lastLine(page) {
   })()`);
   await sleep(150);
   return page.evaluate(`(() => {
-    const line = document.querySelector('[data-testid^="upgrade-"]').getBoundingClientRect();
+    const line = document.querySelector('[data-testid="troops-research"]').getBoundingClientRect();
     const tray = document.querySelector('[data-testid="troop-tray"]').getBoundingClientRect();
     return line.bottom <= tray.top + 0.5
       ? []
@@ -422,13 +454,9 @@ async function longNames(browser, size) {
 }
 
 async function more(page, size) {
-  const found = await unfold(page, "upgrade-fold");
-  await shoot(page, OUT, size, "ameliorer");
-  await page.evaluate(`document.querySelector(".troops-scroll").scrollTo(0, 0)`);
-  await page.tap(".sheet-help");
+  await page.tap(`.sheet ${byId("legend-open")}`);
   await sleep(400);
   await shoot(page, OUT, size, "aide");
-  return found;
 }
 
 async function inQueue(browser, size) {
@@ -439,8 +467,7 @@ async function inQueue(browser, size) {
     if (element === null) return "absent";
     const tray = document.querySelector('[data-testid="troop-tray"]').getBoundingClientRect();
     const { top, bottom } = element.getBoundingClientRect();
-    const zone = document.querySelector(".troops-scroll").getBoundingClientRect();
-    return bottom <= tray.top && top >= zone.top ? "vu" : "caché";
+    return bottom <= tray.top && top >= 0 ? "vu" : "caché";
   })()`;
   try {
     const rest = await page.evaluate(measure);
@@ -448,9 +475,8 @@ async function inQueue(browser, size) {
       ["sheet-building", "Améliorer"],
       ["sheet-queued", "Mettre en file"],
     ]) {
-      found.push(...(await unfold(page, "upgrade-fold")));
       const label = await page.evaluate(
-        `document.querySelector('[data-testid="sheet-action"]')?.textContent`,
+        `document.querySelector('[data-testid="sheet-action"] strong')?.textContent`,
       );
       if (label !== wanted) found.push(`le bouton dit « ${String(label)} », pas « ${wanted} »`);
       await shoot(page, OUT, size, id === "sheet-queued" ? "mettre-en-file" : "ameliorer-long");
@@ -459,8 +485,9 @@ async function inQueue(browser, size) {
       );
       await page.tap('[data-testid="sheet-action"]');
       await sleep(900);
-      await openSheet(page);
+      await openBuilding(page, "nursery");
       found.push(...(await lastLine(page)));
+      await page.evaluate(`document.querySelector(".troops-scroll").scrollTop = 0`);
       await shoot(page, OUT, size, id === "sheet-queued" ? "en-file" : "chantier");
       const where = await page.evaluate(seen(id));
       if (where !== "vu") found.push(`${id} : ${where}`);
@@ -492,7 +519,7 @@ async function pictures(browser, size) {
         found.push(...moved({ ...rest, tiles: open.tiles }, [{ troop: scene.name, ...open }]));
       }
       await shoot(page, OUT, size, scene.name);
-      if (scene.name === "premiere-visite") found.push(...(await more(page, size)));
+      if (scene.name === "premiere-visite") await more(page, size);
     } finally {
       await page.close();
     }
@@ -510,7 +537,7 @@ async function pictures(browser, size) {
       await stop(page);
       await load(page, `${BASE}/`);
       await sleep(2500);
-      await openSheet(page);
+      await openBuilding(page, "nursery");
       await shoot(page, OUT, size, name);
     } finally {
       await page.close();
@@ -540,7 +567,7 @@ async function onShortScreen(browser) {
       if ((await page.evaluate(picked)) !== `troop-pick-${troop}`)
         found.push(`${troop} : n'a pas été choisie`);
     }
-    await bring('[data-testid^="upgrade-"]');
+    await bring('[data-testid="troops-research"]');
     await shoot(page, OUT, SHORT, "lignes");
     await bring('[data-testid^="train-"]');
     await shoot(page, OUT, SHORT, "naitre");
@@ -555,20 +582,16 @@ async function onShortScreen(browser) {
 
 async function main() {
   if (OUT !== null) fs.mkdirSync(OUT, { recursive: true });
-  const browser = await open(PORT);
   let failed = 0;
-  try {
-    for (const size of SIZES.filter((one) => ONLY === null || one.width === ONLY)) {
-      failed += await oneSize(browser, size);
-      failed += await inQueue(browser, size);
-      failed += await pictures(browser, size);
-      failed += await longNames(browser, size);
-    }
-    if (ONLY === null || ONLY === TALL.width) failed += await longNames(browser, TALL);
-    if (ONLY === null || ONLY === SHORT.width) failed += await onShortScreen(browser);
-  } finally {
-    await browser.close();
-  }
+  const run = async (step, size) => {
+    failed += await alone(PORT, (browser) => step(browser, size));
+  };
+  const asked = (size) => ONLY === null || size.width === ONLY;
+  for (const size of SIZES.filter(asked))
+    for (const step of [oneSize, inQueue, pictures, longNames]) await run(step, size);
+  for (const size of [SIZES[0], LOW].filter(asked)) await run(underKeyboard, size);
+  if (asked(TALL)) await run(longNames, TALL);
+  if (asked(SHORT)) await run(onShortScreen, SHORT);
   console.log(failed === 0 ? "Rien ne bouge." : `${String(failed)} cas en échec.`);
   process.exitCode = failed === 0 ? 0 : 1;
 }

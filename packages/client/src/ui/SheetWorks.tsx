@@ -12,10 +12,9 @@ interface Props {
 }
 
 export function SheetWorks({ state, id, lang, onOrder }: Props) {
-  const building = state.construction?.organelle === id ? state.construction : null;
   return (
     <>
-      {building && <BuildingNote {...{ state, lang, building, onOrder }} />}
+      {state.construction?.organelle === id && <BuildingNote {...{ state, lang, onOrder }} />}
       <SheetQueued {...{ state, id, lang }} />
     </>
   );

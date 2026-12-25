@@ -4,7 +4,7 @@ Date : 2026-12-09 · État : acceptée (demande du propriétaire du 09/12/2026) 
 par l'ADR 0131 (points 2, 3 et 4 : une ligne sans « +1 » ni mots, la barre aux quatre lots et
 « Naître × n », l'explication de l'entretien dans le « ? ») et par l'ADR 0163 (point 2 : des cases,
 l'armée d'abord ; point 3 : un panneau fixe, un curseur, un nombre à taper et « Max » ; le texte de
-l'organite est dans le « ? »)
+l'organite est dans le « ? ») et par l'ADR 0195 (point 4 : « Améliorer » est dans la tête, sous le nom)
 
 ## Contexte
 

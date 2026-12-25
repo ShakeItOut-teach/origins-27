@@ -11,7 +11,7 @@ import type { Place, Rubric, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
-import { ArrivalBand } from "./ArrivalBand";
+import { BuildingHead } from "./BuildingHead";
 import type { AlliancePart } from "./AllianceSheet";
 import { CalendarSheet } from "./CalendarSheet";
 import { ContestSheet } from "./ContestSheet";
@@ -58,7 +58,6 @@ interface Props {
   readonly onOpenOrganelle: (id: OrganelleId) => void;
   /** La rubrique « Stock », montée ailleurs : elle garde la mémoire de ce qui est nouveau. */
   readonly stock: ReactNode;
-  /** Le bâtiment touché dans la cellule pour arriver ici : son bandeau, en haut (ADR 0125). */
   readonly arrival: OrganelleId | null;
 }
 
@@ -71,14 +70,20 @@ export function TabPages(props: Props) {
   useRememberedScroll(place);
   const rubric = place.rubric;
   if (rubric === null) return null;
+  const id = props.arrival;
   const arrival =
-    props.arrival === null ? null : (
-      <ArrivalBand state={state} lang={lang} id={props.arrival} onOpen={props.onOpenOrganelle} />
-    );
+    id === null
+      ? null
+      : {
+          id,
+          head: (help?: ReactNode) => (
+            <BuildingHead {...{ state, lang, id, help }} onOrder={props.onOrder} />
+          ),
+        };
   const above = place.tab === "alliance";
   return (
     <>
-      {above && arrival}
+      {above && arrival?.head()}
       <PageRow {...props} rubric={rubric}>
         <PageFrame.Provider value={true}>
           <PageArrival.Provider value={above ? null : arrival}>

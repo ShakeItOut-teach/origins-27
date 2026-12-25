@@ -36,8 +36,6 @@ export const enCell = {
   "organelle.nucleus.role": "Sets the highest level of the other organelles.",
   "nucleus.bonus":
     "The Nucleus gives +{n}% to everything: production, storage, attack, defence… and takes as much off times and costs.",
-  "nucleus.needed": "The Nucleus rules the cell: raise it to level {n} first.",
-  "nucleus.open": "See the Nucleus",
   "organelle.lysosome.name": "Stomach",
   "organelle.lysosome.role": "Digests prey: a tenth more proteins per level, on every hunt.",
   "action.express": "Express",
@@ -126,7 +124,6 @@ export const enCell = {
   "queue.what": "{o}, to level {n}",
   "queue.here": "Queued: level {n}.",
   "queue.full": "The queue is full: {n} worksites are already waiting.",
-  "queue.one": "One build at a time: the next can start in {t}.",
   "queue.when": "{d} · done around {at}",
   "queue.removeLabel": "Remove {o}, level {n}, from the queue: its price is given back.",
   "sheet.higher": "Beyond: a long worksite.",

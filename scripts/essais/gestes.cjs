@@ -1,6 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const { sleep } = require("../video/navigateur.cjs");
+const { open, sleep } = require("../video/navigateur.cjs");
 const { openTrial } = require("./partie.cjs");
 
 const TIER = 12;
@@ -113,7 +113,25 @@ async function shoot(page, out, size, name) {
   fs.writeFileSync(path.join(out, file), await page.shot(90));
 }
 
+async function alone(port, run) {
+  const browser = await open(port);
+  try {
+    return await run(browser);
+  } finally {
+    await browser.close();
+  }
+}
+
 const closeSheet = (page) => touch(page, byId("glyph-close"));
+
+async function openBuilding(page, id) {
+  await page.tap(byId("tab-cell"));
+  await sleep(900);
+  await page.evaluate(`document.querySelector('${byId(`slot-${id}`)}').click()`);
+  await sleep(1600);
+  await page.evaluate("scrollTo(0, 0)");
+  await sleep(150);
+}
 
 const TRIPS = `(document.querySelector('[data-testid="map-swim"]') === null ? 0
   : new Set([...document.querySelectorAll(".map-spot.is-aimed, .map-trip-time")].map((e) => e.dataset.id)).size)`;
@@ -162,6 +180,7 @@ module.exports = {
   SLOW,
   TRIPS,
   TIER,
+  alone,
   openArmy,
   openMap,
   openTool,
@@ -172,6 +191,7 @@ module.exports = {
   key,
   keyboard,
   layout,
+  openBuilding,
   reveal,
   shoot,
   shooter,

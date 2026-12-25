@@ -25,7 +25,6 @@ import { ClosedLevel } from "./ClosedLevel";
 import { heldLegend } from "./legend.fixture";
 import { TroopTile } from "./TroopTile";
 import { TroopTray } from "./TroopTray";
-import { UpgradeLine } from "./UpgradeLine";
 
 const T0 = 1_800_000_000_000;
 const nothing = (): void => undefined;
@@ -43,7 +42,7 @@ function player(rich: boolean, tier = 8): PlayerState {
   };
 }
 
-const panel = (state: PlayerState, open = false): string =>
+const panel = (state: PlayerState, open = false, notes: string | null = null): string =>
   renderToStaticMarkup(
     createElement(CentrosomePanel, {
       state,
@@ -53,7 +52,7 @@ const panel = (state: PlayerState, open = false): string =>
       onResearch: nothing,
       onOpen: nothing,
       onGo: nothing,
-      offer: "prix de la montée",
+      notes,
       children: "chantier en cours",
     }),
   );
@@ -452,24 +451,13 @@ describe("le panneau du bas : la cellule choisie, son nombre, son prix, « Naît
 });
 
 describe("les lignes calmes, sous les cases", () => {
-  const line = (nucleus: number, open = false): string => {
-    const base = player(true);
-    return renderToStaticMarkup(
-      createElement(UpgradeLine, {
-        state: { ...base, organelles: { ...base.organelles, nursery: 9, nucleus } },
-        lang: "fr",
-        onOpen: nothing,
-        children: open ? "ouvert" : "fermé",
-      }),
-    );
-  };
-
-  it("anciennes, fermées, recherche, amélioration, dans cet ordre, puis le chantier", () => {
+  it("ce que dit l'organite d'abord, puis les anciennes, les fermées, la recherche", () => {
     const html = panel(withTroops(player(true, 12), { toxic: 1 }));
-    const at = ["old-fold", "closed-fold", "troops-research", "upgrade-"].map((id) =>
+    const at = ["troop-tiles", "old-fold", "closed-fold", "troops-research"].map((id) =>
       html.indexOf(`data-testid="${id}`),
     );
-    at.push(html.indexOf("chantier en cours"), html.indexOf('data-testid="troop-tray"'));
+    at.unshift(html.indexOf("chantier en cours"));
+    at.push(html.indexOf('data-testid="troop-tray"'));
     expect(at).not.toContain(-1);
     expect(at).toEqual([...at].sort((one, other) => one - other));
     expect(html).toMatch(
@@ -477,33 +465,17 @@ describe("les lignes calmes, sous les cases", () => {
     );
   });
 
-  it("améliorer se déplie sur place ; son prix n'est pas montré avant", () => {
-    const html = line(20);
-    expect(html).toMatch(
-      /aria-expanded="false"[^>]*data-testid="upgrade-fold"[^>]*><svg[^>]*data-icon="levelUp"/,
-    );
-    expect(html).toMatch(/>Améliorer (la Pouponnière|le Centrosome)</);
-    expect(html).not.toContain("fermé");
+  it("la raison du bouton éteint est sous la tête, hors de la liste", () => {
+    const html = panel(player(true), false, "la file est pleine");
+    const why = html.indexOf("la file est pleine");
+    expect(why).toBeGreaterThan(-1);
+    expect(why).toBeLessThan(html.indexOf('data-testid="troops-summary"'));
+    expect(why).toBeLessThan(html.indexOf('data-testid="troops-scroll"'));
+    expect(panel(player(true))).toMatch(/data-testid="troops-why"><\/div>/);
   });
 
-  it("le Noyau trop bas : un cadenas, le niveau voulu, et le chemin (F-03, G-38)", () => {
-    const html = line(9);
-    expect(html).toMatch(
-      /data-testid="upgrade-nucleus"[^>]*><svg[^>]*data-icon="levelUp"[^]*?data-icon="lock"[^]*?>10<[^]*?data-icon="next"/,
-    );
-    expect(html).toContain("montez-le d’abord au niveau 10");
-    expect(html).not.toContain("aria-expanded");
-  });
-
-  it("rien à améliorer : pas de ligne", () => {
-    const html = renderToStaticMarkup(
-      createElement(CentrosomePanel, {
-        ...{ state: player(true), lang: "fr", offer: null, children: null },
-        legend: heldLegend(false),
-        ...{ onOrder: nothing, onResearch: nothing, onOpen: nothing, onGo: nothing },
-      }),
-    );
-    expect(html).not.toContain("upgrade-");
+  it("aucune ligne pour améliorer : le bouton est dans la tête", () => {
+    expect(panel(withTroops(player(true, 12), { toxic: 1 }))).not.toContain("upgrade-");
   });
 });
 

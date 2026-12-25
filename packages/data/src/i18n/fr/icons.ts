@@ -19,6 +19,7 @@ export const frIcons = {
   "fact.duration": "Durée\u00A0: {d}",
   "fact.doneAt": "Fin vers {at}",
   "fact.amount": "{what}\u00A0: {n}",
+  "missing.amount": "Il manque {what}\u00A0: {n}",
   "fact.depth": "Profondeur\u00A0: {n} m",
   "fact.endsIn": "Fin dans {d}",
   "fact.level": "Niveau {n}",

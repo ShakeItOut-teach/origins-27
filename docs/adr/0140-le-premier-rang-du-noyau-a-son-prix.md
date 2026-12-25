@@ -4,6 +4,8 @@ Date : 2026-12-19 · État : accepté.
 Une règle du moteur, proposée par l'agent d'équilibrage et écrite par l'agent `backend-senior`
 pour répondre à une demande du propriétaire. Les mots du propriétaire sont cités plus bas ; les
 chiffres et la forme de la règle sont des choix de Claude.
+Depuis l'ADR 0195 (25/12/2026), l'écran lit ce prix et cette durée dans
+`packages/client/src/game/levelButton.ts`, plus dans `ui/SheetOffer.tsx`.
 
 ## Contexte : les mots du propriétaire
 
