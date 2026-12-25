@@ -168,13 +168,13 @@ export function centrosomeSheetLegend(
   picked: TroopId | null,
   lang: Lang,
 ): LegendEntry[] {
-  const cost = picked === null || !troopShown(state, picked) ? null : trainingCost(picked, 1);
+  const closed = picked !== null && !troopShown(state, picked);
+  const cost = picked === null || closed ? null : trainingCost(picked, 1);
   const icons: FactIcon[] = [];
   if (cost !== null)
     icons.push(...RESOURCE_IDS.filter((id) => id !== "sugar" && cost[id] > 0).map(line));
-  if (state.trainingQueue.length > 0) icons.push(line("queue"));
-  if (closedRanks(state).length > 0) icons.push(organelleIcon("reticulum"));
-  const births = legendOf(lang, icons, undefined, { queue: "centro.help.queue" });
+  if (closed) icons.push(organelleIcon("reticulum"));
+  const births = legendOf(lang, icons);
   const named = ["sugar", "time", ...births.map((entry) => entry.id)];
   const sheet = sheetLegend(state, "nursery", lang);
   return [...births, ...sheet.filter((entry) => !named.includes(entry.id))];

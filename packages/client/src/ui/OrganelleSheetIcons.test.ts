@@ -191,7 +191,7 @@ describe("le « ? » de la fiche", () => {
     };
     expect(queuedLevels(full, "nursery")).not.toEqual([]);
     expect([times(full, "time"), times(full, "queue")]).toEqual([1, 1]);
-    expect(helpOf(full)).toContain("En file\u00A0: ce qui attend son tour.");
+    expect(helpOf(full)).toContain("En file\u00A0: le chantier attend son tour");
   });
 
   it("nomme le niveau, le chantier, l'accélérateur et le prix, une fois chacun", () => {

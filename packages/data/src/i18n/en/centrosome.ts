@@ -3,7 +3,6 @@ export const enCentrosome = {
   "centro.strong.aggressive": "×{n} against aggressive prey",
   "centro.strong.fleeing": "×{n} against fleeing prey",
   "centro.voice.cost": "{r}: {n}",
-  "centro.help.queue": "Queued: what waits its turn.",
   "centro.lot.add": "+{n}",
   "slider.most": "/\u00A0{n}",
   "slider.voice": "{n} of {m}",

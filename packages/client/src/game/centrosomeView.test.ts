@@ -252,20 +252,25 @@ describe("l'aide suit ce que l'écran montre", () => {
     );
   });
 
-  it("la file se nomme quand un lot attend, jamais avant", () => {
+  it("la file n'a pas de signe à elle : l'aide ne le nomme pas", () => {
     const births = (state: PlayerState, troop: "hunter" | "swift"): PlayerState => {
       const step = applyOrder(state, { type: "trainTroop", troop, count: 2 }, state.now);
       if (!step.ok) throw new Error(step.error);
       return step.state;
     };
-    const ids = (state: PlayerState) =>
-      centrosomeSheetLegend(state, null, "fr").map(({ id }) => id);
-    const one = births(player(8), "hunter");
-    expect(ids(player(8))).not.toContain("queue");
-    expect(ids(one)).not.toContain("queue");
-    const two = births(one, "swift");
-    expect(ids(two)).toContain("queue");
-    expect(new Set(ids(two)).size).toBe(ids(two).length);
+    const two = births(births(player(8), "hunter"), "swift");
+    expect(two.trainingQueue).toHaveLength(1);
+    const ids = centrosomeSheetLegend(two, null, "fr").map(({ id }) => id);
+    expect(ids).not.toContain("queue");
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("le Réticulum se nomme quand un niveau fermé est choisi, et seulement alors", () => {
+    const state = { ...player(8), troopRank: 2 };
+    const named = (picked: TroopId | null): boolean =>
+      centrosomeSheetLegend(state, picked, "fr").some(({ id }) => id === "organelle-reticulum");
+    expect(closedRanks(state).length).toBeGreaterThan(0);
+    expect([named(null), named("toxic"), named("rotifer")]).toEqual([false, false, true]);
   });
 
   it("le prix de la cellule choisie est nommé, même quand le Noyau commande", () => {
@@ -280,11 +285,10 @@ describe("l'aide suit ce que l'écran montre", () => {
     };
     const held = at(8, 9, "toxic");
     expect(held.step).toBe("nucleus");
-    for (const id of ["bricks", "proteins", "levelUp", "organelle-reticulum"])
+    for (const id of ["bricks", "proteins", "levelUp"])
       expect(held.ids.filter((one) => one === id)).toEqual([id]);
     const free = at(4, 20, "hunter");
     expect(free.ids).toContain("levelUp");
-    expect(free.ids).not.toContain("organelle-reticulum");
     expect(free.ids).not.toContain("proteins");
     for (const { ids } of [held, free]) expect(new Set(ids).size).toBe(ids.length);
   });

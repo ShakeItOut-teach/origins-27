@@ -3,7 +3,6 @@ export const frCentrosome = {
   "centro.strong.aggressive": "×{n} contre les proies agressives",
   "centro.strong.fleeing": "×{n} contre les proies fuyantes",
   "centro.voice.cost": "{r} : {n}",
-  "centro.help.queue": "En file\u00A0: ce qui attend son tour.",
   "centro.lot.add": "+{n}",
   "slider.most": "/\u00A0{n}",
   "slider.voice": "{n} sur {m}",
