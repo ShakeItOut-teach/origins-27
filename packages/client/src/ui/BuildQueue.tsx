@@ -1,7 +1,8 @@
 import type { PlayerState } from "@o27/core";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { queuedNames } from "../game/buildQueue";
 import { noteGesture } from "../game/gestures";
+import { useKeptOpen } from "../game/keptOpen";
 import { gravureUrl } from "../game/slideGravure";
 import type { Lang } from "../game/text";
 import { FactLevel } from "./FactView";
@@ -16,9 +17,8 @@ export function BuildQueue(props: {
 }) {
   const { state, lang } = props;
   const queue = state.buildQueue;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useKeptOpen<true>(queue.length > 0);
   const trigger = useRef<HTMLButtonElement>(null);
-  if (open && queue.length === 0) setOpen(false);
   if (queue.length === 0) return null;
   return (
     <>
@@ -42,12 +42,12 @@ export function BuildQueue(props: {
           </span>
         ))}
       </button>
-      {open && (
+      {open !== null && (
         <QueueSheet
           {...props}
           returnFocus={() => trigger.current}
           onClose={() => {
-            setOpen(false);
+            setOpen(null);
           }}
         />
       )}
