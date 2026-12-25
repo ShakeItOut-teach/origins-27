@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { declared } from "../game/sheetRules";
-import { readSheet } from "../game/tokenSheet.fixture";
+import { readSheet, readTokens } from "../game/tokenSheet.fixture";
 import { BuildQueue } from "./BuildQueue";
 
 const paid = { sugar: 0, bricks: 0 };
@@ -22,6 +22,7 @@ const shown = (state: PlayerState, lang: "fr" | "en" = "fr"): string =>
 
 const seen = (markup: string): string => markup.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
 
+const TOKENS = readTokens();
 const sheet = (name: string): string => readSheet(`../ui/${name}`);
 
 describe("la file des chantiers, une rangée sous la lame (ADR 0179)", () => {
@@ -64,5 +65,40 @@ describe("la file des chantiers, une rangée sous la lame (ADR 0179)", () => {
     };
     together("BuildQueue.css", ".build-queue:has(> :nth-child(5)) > .line-icon", "queue");
     together("NextStep.css", ".next-step .fact:has(.fact-level) .line-icon", "levelUp");
+  });
+
+  it("la ligne de la file ne se tait que dans le « ? » de la page, pas dans celui de sa fiche (G-60)", () => {
+    const quiet = /([^{}]+)\{\s*display: none;/.exec(sheet("BuildQueue.css"))?.[1] ?? "";
+    expect(quiet.replace(/\s+/g, " ")).toContain('.cell-foot [data-legend="queue"]');
+  });
+
+  it("quatre chantiers et le prochain pas, au niveau à deux chiffres, tiennent dans la rangée dès 375 px (F-10)", () => {
+    const px = (value: string | null): number => {
+      const token = /^var\((--[\w-]+)\)$/.exec(value ?? "")?.[1];
+      return Number.parseFloat(token === undefined ? (value ?? "") : TOKENS.value(token));
+    };
+    const queue = sheet("BuildQueue.css");
+    const quietUnder = Number(/max-width: (\d+)px/.exec(queue)?.[1]);
+    const height = px(declared(sheet("CellStage.css"), ".cell-more", "height"));
+    const gap = px(declared(queue, ".build-queue", "gap"));
+    const spill = TOKENS.seconds("--space-1");
+    const level =
+      2 * 0.6 * px(declared(sheet("FactLevel.css"), ".fact-level", "font-size")) +
+      2 * px(declared(sheet("FactLevel.css"), ".fact-level", "padding")?.split(" ")[1] ?? null) +
+      2;
+    const step = declared(sheet("NextStep.css"), ".next-step", "padding")?.split(" ") ?? [];
+    const nextStep =
+      px(step[3] ?? null) +
+      px(declared(sheet("NextStep.css"), ".next-step-figure", "width")) +
+      px(declared(sheet("NextStep.css"), ".next-step", "gap")) +
+      20 +
+      px(declared(sheet("Facts.css"), ".fact-part", "gap")) +
+      level +
+      px(step[1] ?? null);
+    for (const width of [375, 380, 390, 393, 400, 411, 412, 430]) {
+      const icon = width > quietUnder ? 24 + gap : 0;
+      const row = icon + 4 * height + 3 * gap + spill + nextStep;
+      expect(row, String(width)).toBeLessThanOrEqual(width - 2 * TOKENS.seconds("--space-4"));
+    }
   });
 });

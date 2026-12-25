@@ -63,7 +63,7 @@ s'étirent avec l'eau.
   page : son détail demande un toucher de plus (**à confirmer**, la question lui est posée).
 - **Sur un écran de moins de 660 px de haut**, la légende « Fig. 1 » se tait, et le « ? » va au bout de la
   rangée. Là, ou sous 371 px de large, le prochain pas est un rond : son niveau est au coin, son double
-  chevron se tait, et sa ligne du « ? » avec lui (G-60). Sur ces écrans et sous 380 px de large, l'icône
+  chevron se tait, et sa ligne du « ? » avec lui (G-60). Sur ces écrans et sous 412 px de large, l'icône
   de la file fait de même quand quatre chantiers ou plus prennent la place.
 
 ### 5. Sur l'eau, il ne reste que le minuteur (choix de Claude, à confirmer)

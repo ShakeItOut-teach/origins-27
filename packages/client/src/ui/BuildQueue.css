@@ -36,9 +36,11 @@
   background: var(--panel);
 }
 
-@media (max-width: 379px), (max-height: 659px) {
+@media (max-width: 411px), (max-height: 659px) {
   .build-queue:has(> :nth-child(5)) > .line-icon,
-  .cell-stage:has(.build-queue > :nth-child(5)):not(:has(> .slide-table)) [data-legend="queue"] {
+  .cell-stage:has(.build-queue > :nth-child(5)):not(:has(> .slide-table))
+    .cell-foot
+    [data-legend="queue"] {
     display: none;
   }
 }
