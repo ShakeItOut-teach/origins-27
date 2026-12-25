@@ -56,7 +56,6 @@ async function main() {
     prendre_place: () => slots++,
     accueillir_joueur: () => ({ place: slots++, naissance: null, hote: null }),
     compter_amis: () => null,
-    coffres_ami: () => 0,
     lire_amis: () => ({ code: null, comptes: 0, coffres: 0, amis: [], nouvelles: [] }),
     donner_code_ami: (a) => a.p_codes[0],
     purger_nouvelles_ami: () => 0,
