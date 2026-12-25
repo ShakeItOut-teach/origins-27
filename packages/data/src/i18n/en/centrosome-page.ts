@@ -43,7 +43,7 @@ export const enCentrosomePage: Readonly<Record<CentrosomeTextKey, string>> = {
   "splice.top": "Lvl max",
   "splice.count": "How many to transform",
   "splice.lot.voice": "{from} into {troop} × {n}, {d}, ends {at}",
-  "splice.full": "Queue full: {n} batches waiting. Cancel the last one, or wait.",
+  "splice.full": "Queue full: {n} batches waiting. Undo the last one, or wait.",
   "splice.locked": "All are already transforming.",
   "splice.away": "All are on their way.",
   "splice.none": "None at home.",
