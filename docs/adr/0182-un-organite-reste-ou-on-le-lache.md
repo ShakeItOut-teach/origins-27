@@ -5,8 +5,8 @@ choix marqués « Claude » plus bas restent à confirmer par lui.
 Remplace, dans l'ADR 0134, « Libre, aimanté à la grille » (point 3, Arranger) et les vingt cases du
 tour ; dans l'ADR 0150, l'aimant, l'échange de deux organites et le pas d'une case au clavier ;
 dans l'ADR 0152, les places et les listes de séparation des pastilles (décisions 12, 13 et 15) ;
-dans l'ADR 0178, les cases à toucher (décision 2). Change les règles G-05, G-07 et G-19 de la
-charte (`docs/identite/charte.md`).
+dans l'ADR 0178, les cases à toucher (décision 2). Change les règles G-05, G-06, G-07, G-19 et G-46
+de la charte (`docs/identite/charte.md`).
 
 ## Contexte
 
@@ -18,6 +18,12 @@ Le 24/12/2026, après avoir essayé la branche `deplacer-au-doigt` sur son tél�
 > « Le déplacement est trop modulaire. J'aimerais bien qu'il puisse être un peu plus étatique »
 
 Puis, à la question de la session qui coordonne :
+
+> « Bonne nouvelle si je comprends bien : le bâtiment se déplace maintenant sur votre téléphone. C'est
+> bien ça ? […] A. Il va de place en place […] B. Les bâtiments ne flottent plus […] C. Il est plus dur
+> à décrocher […] Laquelle vous voulez : A, B, C, ou plusieurs ? »
+
+sa réponse, mot pour mot :
 
 > « Oui quand je sélectionne un il suit mon doigt. »
 
@@ -52,20 +58,26 @@ cellule laisse donc plus de plaque qu'une grande. `cell/reach.test.ts` rejoue le
 rien ne dépasse, et qu'il reste moins d'un huitième d'organite inutile autour.
 
 Quand la cellule grandit, un organite posé tout contre elle s'écarte à l'écran. Sa place choisie n'est
-pas réécrite.
+pas réécrite, jusqu'à la prochaine pose (§ 3).
 
 ### 3. La place gardée
 
 - Une place est **une part de la plaque**, de 0 (contre le bord gauche, ou haut) à 1 (contre le bord
   droit, ou bas), sur chaque côté : jamais des pixels. Rien ne suppose une plaque carrée. L'organite
   mesure un sixième du petit côté.
-- La clé reste `o27.lame.v1`. Un ancien numéro de case se relit au même endroit exact (la case
-  `colonne, rangée` devient `colonne / 5, rangée / 5`). Une valeur abîmée est oubliée, les autres
-  restent (C-16, F-19). Une version d'avant du jeu, rouverte sur le même appareil, ne lit pas ces
-  places : elle montre la disposition d'origine, sans se casser.
+- La clé est neuve : `o27.lame.v2`. Sans elle, le jeu lit l'ancienne, `o27.lame.v1`, et ne la réécrit
+  jamais : une version d'avant du jeu, rouverte sur le même appareil, retrouve ses cases, et ce qu'elle
+  enregistre n'efface pas les places libres (C-16). Un ancien numéro de case se relit au même endroit
+  exact (la case `colonne, rangée` devient `colonne / 5, rangée / 5`). Une valeur abîmée est oubliée,
+  les autres restent (F-19). Des places libres écrites sous l'ancienne clé par un essai de cette
+  branche se relisent aussi.
 - Une disposition posée sur une plaque large peut se toucher sur une plaque étroite. Le jeu écarte
   alors les organites **à l'écran seulement** : le dernier posé garde sa place, les autres vont au plus
-  près. Ce que le joueur a choisi n'est pas réécrit, et revient sur la plaque large.
+  près. Tant que le joueur ne pose rien, ce qu'il a choisi n'est pas réécrit, et revient sur la plaque
+  large.
+- **Poser un organite ne déplace pas les autres.** La pose garde la disposition que le joueur voit : un
+  organite écarté par la cellule ou par une plaque étroite prend pour place celle où il est à l'écran.
+  Garder l'ancienne place le ferait sauter au premier geste fait ailleurs.
 - Un organite neuf dont la place d'origine est prise se pose à côté. Si le joueur a tout serré au
   point de ne laisser aucun trou, quelques organites s'écartent pour lui en faire un.
 
@@ -78,7 +90,8 @@ Dans l'eau libre, rien : il se pose là où il est. Lâché ailleurs, il y gliss
 ### 5. Le second chemin, sans cases (choix de Claude, à confirmer)
 
 Le doigt levé sans avoir glissé garde l'organite pris (ADR 0178). La bulle dit « Touchez l'endroit où
-le poser. » : toute la plaque se touche. Touché lui-même, Échap, un toucher hors de la plaque ou un
+le poser. » : toute la plaque se touche. Repris au doigt ou à la souris, il suit sans nouvel appui
+long, et se pose où on le lâche. Touché lui-même sans glisser, Échap, un toucher hors de la plaque ou un
 autre onglet le repose. Les cercles des cases disparaissent. « Lâché sur place » se mesure
 maintenant au doigt : moins de 10 px, le seuil des appuis longs du jeu (`game/glyphName.ts`).
 
@@ -89,7 +102,10 @@ maintenant au doigt : moins de 10 px, le seuil des appuis longs du jeu (`game/gl
 - Un lecteur d'écran lit sa place avec son nom (« 12 % depuis la gauche, 2 % depuis le haut »), et la
   nouvelle place est annoncée après chaque déplacement. Au doigt, un lecteur d'écran ne peut pas viser
   un point de la plaque : quatre boutons, cachés à l'œil, le poussent dans les quatre sens tant qu'il
-  est pris (F-11, G-19).
+  est pris (F-11, G-19). À la prise, il entend « Organite pris. Les boutons « Déplacer », à la fin de la
+  lame, le poussent. » ; la bulle à toucher ne se lit qu'à l'œil. La zone vocale naît vide : l'astuce de
+  l'appui long est à côté, pas dedans (ADR 0164).
+- Une flèche avec Alt, Ctrl ou Cmd reste au navigateur.
 
 ### 7. Les pastilles se posent selon la place réelle
 
@@ -130,8 +146,8 @@ déplacement, puisqu'un pas est maintenant petit. Reposé à la même place, rie
 - `game/slidePlace.test.ts`, `game/slideLook.test.ts` : la place gardée, les vingt cases d'avant, les
   valeurs abîmées.
 - `game/slideLayout.test.ts` : la disposition d'origine ; le point libre comparé à un balayage serré ;
-  des poses au hasard sur une plaque carrée, haute et large, sans chevauchement ; la plaque bloquée ;
-  les flèches.
+  des poses au hasard sur une plaque carrée, haute et large, sans chevauchement ; une pose qui laisse
+  les autres en place ; la plaque bloquée ; les flèches.
 - `game/slideMarks.test.ts` : tout chantier avec toute file, à la disposition d'origine, sans rien
   toucher de 40 à 82 px ; des poses au hasard.
 - `game/useSlideMoves.test.ts` : lâcher, viser, toucher, pousser, et ce que chaque geste compte.
@@ -152,7 +168,7 @@ déplacement, puisqu'un pas est maintenant petit. Reposé à la même place, rie
 - Fichiers : `game/slidePlace.ts`, `game/slideMarks.ts`, `game/slideSpoken.ts`,
   `game/useSlidePlaces.ts`, `game/useSlideMoves.ts`, `cell/reach.ts`, `ui/SlideMarks.tsx`,
   `ui/SlideMarks.css` et `ui/SlideSea.tsx` (nouveaux) ; `game/slideLayout.ts`, `game/useSlideDrag.ts`,
-  `ui/Slide.tsx`, `ui/SlideLayer.tsx`, `ui/SlideOrganelle.tsx`, `ui/CellSlots.tsx`, `ui/SlotMarks.tsx`
+  `ui/Slide.tsx`, `ui/SlideLayer.tsx`, `ui/SlideOrganelle.tsx`, `ui/CellSlots.tsx`, `ui/SlotLevel.tsx`
   et leurs feuilles ; `game/coreRoom.ts` et `ui/SlideSpots.tsx` retirés. Le registre
   `docs/regles/dette.json` baisse.
 - Le poids du premier chargement baisse : 374,3 Ko de code avant, 372,7 après (plafond 375,

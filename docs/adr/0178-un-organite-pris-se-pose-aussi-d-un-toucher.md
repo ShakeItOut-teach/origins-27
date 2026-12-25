@@ -97,8 +97,11 @@ de Chrome actif.
 
 ### 2. Un second chemin, sans glisser
 
+_Les cases de cette décision sont remplacées par toute la plaque (ADR 0182, § 5) ; le reste tient._
+
 Un organite soulevé **reste pris** quand le doigt se lève sur sa propre case, ou quand le navigateur
-coupe le geste. Alors :
+coupe le geste. Le doigt (ou la souris) reposé sur lui le reprend sans nouvel appui long : il suit, et se
+pose où on le lâche. Une coupure pendant cette reprise ne compte pas dans `slideCut`. Alors :
 
 - les cases libres se montrent, d'un cercle fin à l'accent, vide ; l'organite pris garde son anneau ;
 - la bulle de l'en-tête de la lame dit « Touchez la case où le poser. », aussi à voix haute ;
@@ -131,19 +134,20 @@ d'un toucher (compté aussi dans `slideMove`, comme tout déplacement). Rapport�
   il échoue sans la correction.
 - `game/slideHeld.test.ts` : où tombe un toucher, ce qui s'ouvre, le clic qui suit le soulèvement,
   Échap, plus rien n'écoute après.
-- `ui/SlideSpots.test.ts` : les cases et leurs noms, la pose, les gestes comptés, rien d'écrit sur
-  l'appareil, un autre onglet le lâche, `touch-action` et la gravure.
+- `game/useSlideMoves.test.ts` : la pose, la reprise, les gestes comptés, rien d'écrit tant qu'il n'est
+  pas posé, un autre onglet le lâche.
+- `ui/SlideSea.test.ts` : la plaque qui se touche et ses quatre boutons (ADR 0182).
+- `ui/SlideSheet.test.ts` : `touch-action` et la gravure.
 - `scripts/essais/deplacer-organite.cjs`, dans un vrai navigateur, au doigt simulé, à cinq tailles
   d'écran, avec un chantier et une file. Il se lance à la main ; la CI ne le lance pas (F-22).
-  Couché (667 × 375), il ne vérifie que l'absence de défilement : la lame n'y a presque plus de
-  place, avant ce changement comme après.
 
 ## Conséquences
 
-- Fichiers : `game/useSlideDrag.ts`, `game/slideHeld.ts` (nouveau), `ui/SlideSpots.tsx` (nouveau),
-  `ui/Slide.tsx`, `ui/SlideLayer.tsx`, `ui/SlideLayer.css`, `ui/SlideOrganelle.tsx` ;
-  `game/scrollHold.ts` et son test retirés ; les textes `slide.place`, `slide.spotFree`,
-  `slide.spotTaken`. L'astuce de l'appui long reste juste, elle ne change pas.
+- Fichiers : `game/useSlideDrag.ts`, `game/slideHeld.ts` (nouveau), `ui/Slide.tsx`,
+  `ui/SlideLayer.tsx`, `ui/SlideLayer.css`, `ui/SlideOrganelle.tsx` ; `game/scrollHold.ts` et son
+  test retirés ; le texte `slide.place`. Les cases à toucher (`ui/SlideSpots.tsx`, `slide.spotFree`,
+  `slide.spotTaken`) ont été retirées par l'ADR 0182. L'astuce de l'appui long reste juste, elle ne
+  change pas.
 - Le registre `docs/regles/dette.json` baisse : des commentaires retirés, aucun ajouté.
 - Le poids : les cases et leurs écouteurs se chargent avec la lame, à la demande. Premier chargement :
   374,1 Ko de code avant, 374,3 après (plafond 375, inchangé) ; 18,9 Ko de styles, avant comme après.

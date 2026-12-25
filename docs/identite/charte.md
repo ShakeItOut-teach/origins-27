@@ -429,7 +429,7 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
   | -------------------------------- | --------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
   | Toucher un bouton                | 0,1 s     | `--dur-press`        | il descend d'un point                                                                                                                           |
   | Une fiche, une note qui apparaît | 0,3 s     | `--dur-appear`       | elle monte de 8 points en paraissant                                                                                                            |
-  | La carte qui file vers un point  | 0,26 s    | `--dur-glide`        | l'océan glisse jusqu'à la case demandée, ou d'un cran de zoom, vite puis doucement                                                              |
+  | La carte qui file vers un point  | 0,26 s    | `--dur-glide`        | l'océan glisse jusqu'à la case demandée, ou d'un cran de zoom, vite puis doucement ; l'organite lâché ailleurs glisse à sa place (ADR 0182)     |
   | Un niveau qui monte              | 0,9 s     | `--dur-level`        | l'étiquette part d'un cran plus haut et se repose, sans anneau ni couleur qui passe                                                             |
   | Une attaque reçue                | 0,42 s    | `--dur-hit`          | la planche bouge de 3 points, une fois, cerclée de corail                                                                                       |
   | Un coffre qui s'ouvre            | 0,85 s    | `--dur-chest`        | la capsule ou le chapeau s'ouvre, puis la carte, les essences ou les gains en sortent (ADR 0166)                                                |
@@ -681,7 +681,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-07 — Toujours les mêmes états, dits de la même façon.** Actif ou choisi : le fond se lève
   (`--raised`) et l'icône passe à l'accent ; sur la planche, le filet passe à l'os ; sur la lame,
   un seul anneau à l'accent (ADR 0151), et, pendant qu'on le glisse, un rond pointillé à l'accent là
-  où il se posera, si ce n'est pas sous le doigt (ADR 0182) ; au Centrosome, la silhouette choisie garde ses couleurs,
+  où il se posera, si ce n'est pas sous le doigt (choix de Claude, à confirmer, ADR 0182) ; au Centrosome, la silhouette choisie garde ses couleurs,
   c'est son nom qui passe à l'accent (ADR 0163). Verrouillé : le cadenas au trait et un filet en pointillé.
   En cours : le minuteur en Plex Mono ; sur la lame, d'une seule unité (« 12 min »), à la place du
   niveau de l'organite (G-06), là où ses voisins lui laissent de l'eau. Si d'autres chantiers de
@@ -800,7 +800,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   « Remettre en place ». Une ligne l'explique tant qu'il n'a pas servi, et le clavier y mène aussi (les
   flèches, la touche Menu). Un organite reste où on le lâche, n'importe où sur la plaque (ADR 0182) ;
   soulevé puis lâché sur place, il reste pris, et un toucher sur la plaque l'y pose, sans glisser
-  (ADR 0178). Sur la carte, plus aucun appui long : chaque action a son bouton (ADR 0169). — _Gardien._
+  (choix de Claude, à confirmer, ADR 0178 et 0182). Sur la carte, plus aucun appui long : chaque action a son bouton (ADR 0169). — _Gardien._
 - **G-20 — Toujours le coût avant l'action** : le signe de la ressource et son chiffre sont sur le
   bouton ou juste au-dessus, en corail s'il manque. — _Gardien._
 
@@ -989,7 +989,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   (`--radius-sheet`), le rond (50 %) pour un bouton icône ou un médaillon ; 2 px pour le
   repère et la plage de la jauge d'un envoi (mêmes dessins acceptés, ADR 0174). — _Machine, à construire._
 - **G-46 — Toujours un seul filet** : 1 px, couleur du bord (`--line`), qui sépare deux lignes ou
-  borde un panneau ; le pointillé de ce qui est éteint ou verrouillé ; le filet corail de la bande
+  borde un panneau ; le pointillé de ce qui est éteint ou verrouillé ; le rond pointillé
+  à l'accent là où un organite se posera (G-07, ADR 0182) ; le filet corail de la bande
   de l'attaque (§ 6, ADR 0102). Jamais de double filet, de filet double horizontal, de couronne
   graduée ni de trait qui ne sépare rien (épuré, ADR 0138). — _Machine, à construire._
 - **G-47 — Toujours une seule ombre.** `--float` sous ce qui flotte au-dessus de la page (une
