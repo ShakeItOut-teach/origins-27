@@ -68,6 +68,7 @@ describe("chaque feuille ne porte que son composant (F-08, F-09)", () => {
   it("la vue ne règle pas le panneau du bas, ni lui la vue", () => {
     expect(read("TroopPanel")).not.toContain(".troop-tray");
     expect(read("TroopTray")).not.toMatch(/\.troops-|\.army-|\.births/);
+    expect(read("TroopStage")).not.toContain(".birth");
   });
 
   it("tailles de texte et espacements : des jetons, jamais un chiffre écrit", () => {
