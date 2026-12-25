@@ -89,6 +89,12 @@ function tokenPx(name: string): number {
 }
 
 describe("la plaque libre (ADR 0182)", () => {
+  it("aucun interligne hors de l'échelle : 1,35 le texte, 1,1 un titre, 1 une ligne seule (G-42)", () => {
+    const lines = [...sheet("Slide.css").matchAll(/line-height:\s*([^;]+);/g)].map((one) => one[1]);
+    expect(lines).not.toHaveLength(0);
+    for (const line of lines) expect(["1.35", "1.1", "1"]).toContain(line);
+  });
+
   it("la feuille et le calcul mesurent l'organite pareil, avec le même plafond (ADR 0179)", () => {
     const slide = sheet("Slide.css");
     expect(declared(slide, ".slide-field", "--slide-size")).toBe(String(SLIDE_SIZE));

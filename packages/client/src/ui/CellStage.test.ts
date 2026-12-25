@@ -118,6 +118,15 @@ describe("la page de la Cellule tient dans l'écran, à tout palier (ADR 0149)",
     expect(declared(short, ".cell-foot > .screen-legend", "pointer-events")).toBe("auto");
   });
 
+  it("la légende ouverte garde une marge de côté, au téléphone comme sur un petit écran (ADR 0179)", () => {
+    const [tall = "", short = ""] = file("./CellStage.css").split("@media (max-height: 659px)");
+    for (const side of ["left", "right"]) {
+      expect(declared(tall, ".cell-foot .legend", side), side).toBe("var(--space-4)");
+      expect(declared(short, ".cell-foot .legend", side), side).toBe("0");
+    }
+    expect(declared(short, ".cell-foot", "width")).toBe("calc(100% - 2 * var(--space-3))");
+  });
+
   it("la page s'assemble dans un seul conteneur ; la légende et son « ? » sur une ligne", () => {
     const markup = stage(player(4));
     expect(markup).toMatch(/^<div[^>]*data-testid="cell-stage">/);
@@ -238,5 +247,9 @@ describe("la phrase de l'appui long (propriétaire, 21/12/2026, ADR 0152)", () =
     // Sortie du flux, la phrase ne compte pas dans la place de la lame.
     expect(declared(file("./Slide.css"), ".slide-tip", "position")).toBe("absolute");
     expect(declared(file("./Slide.css"), ".slide-tip", "box-shadow")).toBe("var(--float)");
+  });
+
+  it("elle ne touche pas les bords de l'écran (ADR 0179)", () => {
+    expect(declared(file("./Slide.css"), ".slide-tip", "inset")).toBe("0 var(--space-2) auto");
   });
 });

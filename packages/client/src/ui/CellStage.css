@@ -61,9 +61,9 @@
 
 .cell-foot .legend {
   position: absolute;
-  right: 0;
+  right: var(--space-4);
   bottom: 100%;
-  left: 0;
+  left: var(--space-4);
   z-index: var(--layer-notes);
   max-width: 420px;
   margin-inline: auto;
@@ -104,7 +104,9 @@
   }
 
   .cell-foot .legend {
+    right: 0;
     bottom: calc(var(--touch) + var(--space-1));
+    left: 0;
   }
 
   .cell-foot .lens-caption {
