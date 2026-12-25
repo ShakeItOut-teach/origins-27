@@ -80,8 +80,11 @@ Essayé puis retiré, parce que la revue demandait moins de 5 % sur ces deux ges
 - **le même, peint sur une petite toile** : pire, chaque toile devient un calque de plus ;
 - **un calque par portrait**, et **arrêter au bord du portrait la variable qui porte le zoom** : aucun gain sur les images.
 
-**Reste à décider par le propriétaire**, après un essai de l'océan plein sur son téléphone : garder les portraits tels quels, ou
-reprendre la première voie, qui réduit le surcroît sans l'effacer.
+Le propriétaire a essayé l'océan plein sur son téléphone. Question du 25/12/2026 : la carte suit-elle votre doigt ou
+saccade-t-elle ? Sa réponse, mot pour mot : « C'est fluide sur la carte même s'il pourrait être un tout petit peu mieux ».
+
+Ce qu'elle tranche : la carte est acceptée avec ses portraits. Un petit gain reste à chercher, sans rien changer à ce qu'on
+voit.
 
 ## Mesures (C-17)
 
