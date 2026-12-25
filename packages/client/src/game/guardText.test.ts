@@ -1,4 +1,5 @@
 import {
+  DONATION_GESTURES,
   FIGURE_IDS,
   GESTURES,
   OUTLINE_IDS,
@@ -31,7 +32,12 @@ const portraitChoices = [
 ];
 
 const COUNTED: readonly string[] = [
-  ...new Set([...GESTURES, ...SORTIE_GESTURES, ...portraitChoices.flatMap(portraitGestures)]),
+  ...new Set([
+    ...GESTURES,
+    ...SORTIE_GESTURES,
+    ...DONATION_GESTURES,
+    ...portraitChoices.flatMap(portraitGestures),
+  ]),
 ];
 
 const GUARD_ONLY_NAMES = [

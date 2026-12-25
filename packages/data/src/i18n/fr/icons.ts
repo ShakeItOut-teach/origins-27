@@ -5,6 +5,7 @@ export const frIcons = {
   "legend.members": "Membres de la bannière",
   "legend.give": "Votre contribution\u00A0; après la barre, ce qu’il faut pour devenir officier",
   "legend.officer": "Vous êtes officier de la bannière",
+  "legend.techs": "Points que gagne la recherche, pour monter de niveau",
   "legend.day": "Jour de la saison",
   "legend.eventTrip": "Trajet jusqu’à lui, en cases",
   "legend.nextStrike": "Prochaine frappe\u00A0: le temps avant elle",

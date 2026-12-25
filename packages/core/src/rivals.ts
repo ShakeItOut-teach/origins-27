@@ -7,7 +7,7 @@ import { BALANCE, ORGANELLE_IDS, PLAIN_PORTRAIT, TROOP_IDS } from "@o27/data";
 import type { BannerId, Portrait, PreyKind, RivalCharacter, TroopId } from "@o27/data";
 import { updateSortie } from "./sorties";
 import { departing, ledBy } from "./sortie-hero";
-import { allianceTechLevel, bannerOf } from "./banners";
+import { allianceTechLevel, bannerOf, techPercent } from "./banners";
 import { characterAt } from "./character";
 import { along } from "./curve";
 import { heldAt, humansBySlot } from "./crowd";
@@ -316,9 +316,7 @@ export function reinforcements(state: PlayerState, at: number): number {
     helpBase = Math.floor(total / 100);
     helpKey = key;
   }
-  const boost =
-    BALANCE.alliance.techs.reinforcements.percentPerLevel *
-    allianceTechLevel(state, "reinforcements");
+  const boost = techPercent("reinforcements", allianceTechLevel(state, "reinforcements"));
   return Math.floor((helpBase * (100 + boost)) / 100);
 }
 

@@ -44,7 +44,7 @@ const measure = `(() => {
   const wait = document.querySelector('[data-testid="need-day"]');
   if (wait !== null) words.selectNodeContents(wait);
   const said = [...troops.querySelectorAll("p, h3, span, small, strong, button, li")]
-    .filter((one) => one.closest(".births-lots, .troop-slider-track, .troop-glyph") === null);
+    .filter((one) => one.closest(".births-lots, .slider-track, .troop-glyph") === null);
   const wide = said.filter((one) => one.scrollWidth > one.clientWidth + 1 && one.clientWidth > 0
     && getComputedStyle(one).display !== "inline");
   const out = said.filter((one) => edge(one).width > 0

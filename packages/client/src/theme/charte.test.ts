@@ -96,9 +96,9 @@ describe("la charte dans le code du client (docs/identite/charte.md, partie 13)"
 
   it("sur une ligne de cellule fille, l'anneau du curseur reste sur sa piste", () => {
     const css = sheet("ui/TroopSlider.css");
-    expect(css).toMatch(/\.is-line \.troop-slider-range:focus-visible \{\s*outline: 0;/);
+    expect(css).toMatch(/\.is-line \.slider-track-range:focus-visible \{\s*outline: 0;/);
     expect(css).toMatch(
-      /\.is-line \.troop-slider-track:has\(\.troop-slider-range:focus-visible\) \{[^}]*outline: 2px solid var\(--accent\);\s*outline-offset: -2px;/,
+      /\.is-line \.slider-track:has\(\.slider-track-range:focus-visible\) \{[^}]*outline: 2px solid var\(--accent\);\s*outline-offset: -2px;/,
     );
   });
 });

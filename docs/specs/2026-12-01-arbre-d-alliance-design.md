@@ -3,9 +3,10 @@
 Date : 2026-12-01 · État : **proposition ; le propriétaire a répondu à 7 des 8 questions le
 02/12/2026 (ADR 0038), puis aux points qu'il laissait ouverts (ADR 0039, 0040, 0041 et 0046
 à 0050).
-Ces ADR l'emportent sur ce document pour ce qu'ils décident. Reste la proposition des rangs
+Ces ADR l'emportent sur ce document pour ce qu'ils décident. L'ADR 0203 l'emporte pour le don groupé : un curseur
+au lieu de « Donner ×5 », un lot tout ou rien ; cette partie-là est construite. Reste la proposition des rangs
 d'alliance et de leurs pouvoirs.** Tâche R-140 du plan
-`docs/plans/2026-11-29-mise-aux-regles.md`. Rien n'est construit. Ce qui est entre
+`docs/plans/2026-11-29-mise-aux-regles.md`. Rien d'autre n'est construit. Ce qui est entre
 guillemets et attribué au propriétaire est copié de l'ADR cité ; tout le reste est une
 proposition ou une lecture, et c'est dit. Les questions à lui poser sont en partie 11. Un
 texte du jeu qui existe est cité avec sa clé (`alliance.techText`) ; un texte d'écran entre
@@ -197,7 +198,8 @@ retirer.
   (partie 8). Un don se paie en sucre et en briques, à un prix qui suit le palier du joueur
   (voir 6), et rapporte toujours le même nombre de points à la recherche.
 - On peut donner **un don ou cinq d'un coup** (bouton « Donner ×5 »), dans la limite des dons
-  du jour. Cinq dons d'un coup font le même effet que cinq dons un par un.
+  du jour. Cinq dons d'un coup font le même effet que cinq dons un par un. (Remplacé par le curseur
+  de l'ADR 0203.)
 - Chaque don rapporte aussi au donateur ses **points de contribution** (le rang d'Officier) et
   ses **crédits d'alliance** (la boutique), comme aujourd'hui.
 - Les dons restent **des dons à l'alliance**. Rien ne passe d'un joueur à un autre.
@@ -287,7 +289,7 @@ tombent vite, le niveau 5 reste un vrai but.
   palier refait du don un vrai choix. Un joueur en retard paie moins et rapporte autant de
   points : il reste utile au banc.
 - Le don ×5 se joue don par don : ceux qui tomberaient sur une recherche en maturation ou au
-  niveau 5 ne sont ni payés ni comptés. Le surplus d'un don qui termine un niveau va à la
+  niveau 5 ne sont ni payés ni comptés. (Remplacé : un lot est tout ou rien, ADR 0203.) Le surplus d'un don qui termine un niveau va à la
   conseillée suivante.
 - Ce que coûtent les dons d'une journée, en temps de production de sucre : 8,5 minutes au
   jour 9 ; 6 minutes du jour 13 au jour 16 ; 15 minutes du jour 17 au jour 20 (30 dons) ;

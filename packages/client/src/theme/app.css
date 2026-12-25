@@ -933,62 +933,6 @@ a.button {
   text-decoration: none;
 }
 
-.tech-row {
-  display: grid;
-  gap: var(--space-1);
-  padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--grid);
-}
-
-.tech-row.is-recommended {
-  padding-left: var(--space-2);
-  border-left: 3px solid var(--iodine);
-}
-
-.tech-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-2);
-}
-
-.tech-level,
-.tech-points {
-  font-family: var(--font-number);
-  font-size: 12px;
-  color: var(--ink-soft);
-}
-
-.tech-effect {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  font-size: 14px;
-}
-
-.tech-act {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.tech-bar {
-  flex: 1 1 80px;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--grid);
-  overflow: hidden;
-}
-
-.tech-bar i {
-  display: block;
-  height: 100%;
-  background: var(--algae);
-}
-
 .shop {
   display: grid;
   grid-template-columns: 1fr 1fr;

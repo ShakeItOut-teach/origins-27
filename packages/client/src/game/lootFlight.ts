@@ -10,8 +10,10 @@ import type { ResourceId } from "@o27/data";
 import type { ChestLoot } from "./chestLoot";
 import { grainCount } from "./gains";
 
-/** Ce qui vole : une ressource, ou l'énergie. */
-export type FlightKind = ResourceId | "energy";
+type LootKind = ResourceId | "energy";
+
+/** Ce qui vole : une ressource, l'énergie, ou les crédits d'un don. */
+export type FlightKind = LootKind | "credits";
 
 /** Un envol : d'où il part, vers quel compteur, et combien de grains. */
 export interface LootLaunch {
@@ -22,7 +24,7 @@ export interface LootLaunch {
 }
 
 /** Les sortes de butin qui volent, dans l'ordre du coffre. Les accélérateurs vont au stock. */
-export const FLYING: readonly FlightKind[] = ["sugar", "bricks", "proteins", "energy"];
+export const FLYING: readonly LootKind[] = ["sugar", "bricks", "proteins", "energy"];
 
 /**
  * Les envols d'un butin : un par gain, depuis l'endroit où il est écrit (`from`), s'il est
@@ -30,7 +32,7 @@ export const FLYING: readonly FlightKind[] = ["sugar", "bricks", "proteins", "en
  */
 export function lootLaunches(
   loot: ChestLoot,
-  from: (kind: FlightKind) => { readonly x: number; readonly y: number } | null,
+  from: (kind: LootKind) => { readonly x: number; readonly y: number } | null,
 ): LootLaunch[] {
   const launches: LootLaunch[] = [];
   for (const kind of FLYING) {

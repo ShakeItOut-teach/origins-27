@@ -4,6 +4,7 @@
  * les autres gestes. Que des totaux, sans joueur.
  */
 import {
+  DONATION_GESTURES,
   FAQ_IDS,
   GESTURES,
   SORTIE_GESTURES,
@@ -11,7 +12,13 @@ import {
   TUTORIAL_IDS,
   TUTORIAL_TIMING_GESTURES,
 } from "@o27/data";
-import type { Gesture, SortieGesture, RetiredTutorial, TutorialId } from "@o27/data";
+import type {
+  DonationGesture,
+  Gesture,
+  SortieGesture,
+  RetiredTutorial,
+  TutorialId,
+} from "@o27/data";
 import type { GuardKey } from "./guardText";
 import { num, rows, text } from "./read";
 import { gestureName } from "./tabs";
@@ -34,11 +41,12 @@ type OtherGesture = Exclude<
   | `faq${string}`
 >;
 
-type NamedGesture = OtherGesture | SortieGesture | "tutoSkipAll";
+type NamedGesture = OtherGesture | SortieGesture | DonationGesture | "tutoSkipAll";
 
 const OTHERS: ReadonlySet<string> = new Set([
   ...GESTURES.filter((gesture) => !/^(tab|rub|tuto|know|help|faq)/.test(gesture)),
   ...SORTIE_GESTURES,
+  ...DONATION_GESTURES,
   "tutoSkipAll",
 ]);
 

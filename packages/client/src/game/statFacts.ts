@@ -13,7 +13,7 @@ import { fillText, formatCount, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Les icônes de chaque effet : deux effets n'ont jamais les mêmes (G-04). */
-export const STAT_ICONS: Readonly<Record<StatId, readonly FactLine[]>> = {
+export const STAT_ICONS = {
   tapYield: ["tap"],
   storage: ["storage"],
   sugarProduction: ["sugar"],
@@ -32,7 +32,7 @@ export const STAT_ICONS: Readonly<Record<StatId, readonly FactLine[]>> = {
   heroAttack: ["heroes", "attack"],
   heroDefense: ["heroes", "defense"],
   heroSpeed: ["heroes", "route"],
-};
+} as const satisfies Readonly<Record<StatId, readonly FactLine[]>>;
 
 export const STAT_WORDS: LegendWords = { harvest: "stat.gather" };
 

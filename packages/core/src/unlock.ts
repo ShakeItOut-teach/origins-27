@@ -9,6 +9,10 @@ export function seasonDay(state: PlayerState, at: number): number {
   return Math.floor(Math.max(0, at - state.seasonStart) / DAY_MS) + 1;
 }
 
+export function nextSeasonDayAt(state: PlayerState): number {
+  return state.seasonStart + seasonDay(state, state.now) * DAY_MS;
+}
+
 /**
  * La fermeture d'une saison qui a commencé à `start` : `SEASON_DAYS` jours de 24 h plus tard, le
  * même instant pour tous ses mondes. Le moteur ne fait jamais avancer une partie au-delà.

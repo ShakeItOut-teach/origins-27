@@ -3,6 +3,7 @@ import type * as React from "react";
 import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { SliderTrack } from "./SliderTrack";
 import { TroopSlider } from "./TroopSlider";
 
 const slots: unknown[] = [];
@@ -46,6 +47,8 @@ function walk(node: ReactNode, found: ReactElement<Part>[] = []): ReactElement<P
   else if (isValidElement<Part>(node)) {
     found.push(node);
     walk(node.props.children, found);
+    if (node.type === SliderTrack)
+      walk(SliderTrack(node.props as unknown as Parameters<typeof SliderTrack>[0]), found);
   }
   return found;
 }

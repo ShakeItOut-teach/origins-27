@@ -127,7 +127,7 @@ export const enTutorials = {
   "tuto.Events.goal": "Look at the current events.",
   "tuto.Events.know": "They shake the ocean for a few hours: some enrich, others threaten.",
   "tuto.Banner.title": "Your banner",
-  "tuto.Banner.goal": "Give to an alliance technology.",
+  "tuto.Banner.goal": "Donate to alliance research.",
   "tuto.Banner.know": "Everywhere, allies are blue, neutrals white, enemies red.",
   "tuto.HelpAlly.title": "Helping an ally",
   "tuto.HelpAlly.goal": "Help an ally’s build.",

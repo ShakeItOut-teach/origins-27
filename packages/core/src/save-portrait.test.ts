@@ -10,14 +10,14 @@ describe("l'exemple figé de la version 39 (B-20)", () => {
   it("se relit et se réécrit à l'identique, le portrait et le titre d'APEX compris", () => {
     expect(SAVE_V39).toContain(`${PORTRAIT},${TITLE}`);
     const state = deserializeState(SAVE_V39);
-    expect(state.version).toBe(39);
+    expect(state.version).toBe(40);
     expect(state.portrait).toEqual({
       figure: "heros-mosasaure",
       water: "cobalt",
       outline: "ferns",
     });
     expect(state.apexTitle).toBe("stegosaur");
-    expect(serializeState(state)).toBe(SAVE_V39);
+    expect(serializeState(state)).toBe(SAVE_V39.replace('"version":39', '"version":40'));
   });
 
   it("sans choix ni titre lu, rien n'est écrit ; « lu, aucun » se garde", () => {

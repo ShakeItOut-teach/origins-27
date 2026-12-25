@@ -126,13 +126,13 @@ describe("choosePortrait, par le serveur (ADR 0187)", () => {
 
   it("une partie de la version 38 déjà en base choisit sans rien perdre", async () => {
     const old = stored((born) => ({ pigment: "madder", tier: born.tier })).replace(
-      '"version":39',
+      '"version":40',
       '"version":38',
     );
     const { choose, kept } = await served(old);
     expect(await choose(1, { water: "ochre" })).toMatchObject({
       ...DONE,
-      state: { version: 39, pigment: "madder", apexTitle: null },
+      state: { version: 40, pigment: "madder", apexTitle: null },
     });
     expect((await kept())?.water).toBe("ochre");
   });

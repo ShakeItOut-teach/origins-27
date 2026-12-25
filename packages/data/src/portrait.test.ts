@@ -10,6 +10,7 @@ import {
   PORTRAIT,
   PortraitRulesSchema,
   PortraitSchema,
+  DONATION_GESTURES,
   SORTIE_GESTURES,
   WATER_IDS,
   portraitGestures,
@@ -68,7 +69,11 @@ describe("la photo de profil : trois listes fermées (ADR 0187)", () => {
     ]);
     const names = new Set(EVERY_CHOICE.flatMap(portraitGestures));
     expect(names.size).toBe(FIGURE_IDS.length + WATER_IDS.length + OUTLINE_IDS.length);
-    const known: ReadonlySet<string> = new Set([...GESTURES, ...SORTIE_GESTURES]);
+    const known: ReadonlySet<string> = new Set([
+      ...GESTURES,
+      ...SORTIE_GESTURES,
+      ...DONATION_GESTURES,
+    ]);
     for (const name of names) {
       expect(name).toMatch(/^[a-zA-Z]{1,24}$/);
       expect(known.has(name)).toBe(false);
