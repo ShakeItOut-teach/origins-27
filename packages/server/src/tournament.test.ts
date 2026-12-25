@@ -12,6 +12,7 @@ import {
   tournamentFame,
   tournamentMeasure,
   tournamentMeeting,
+  WORLD_PLACES,
   worldTournament,
 } from "@o27/core";
 import type { TournamentEntry } from "@o27/core";
@@ -180,7 +181,7 @@ describe("le chemin tournoi", () => {
     t.db.answer("lire_tournoi", () => null);
     expect((await read(t)).body).toEqual({ status: "done", tournament: null });
     expect(t.db.argsOf("lire_tournoi")).toEqual([
-      { p_saison: 9, p_joueur: "joueur-1", p_taille_monde: BALANCE.world.organisms },
+      { p_saison: 9, p_joueur: "joueur-1", p_taille_monde: WORLD_PLACES },
     ]);
   });
 

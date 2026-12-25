@@ -133,7 +133,7 @@ describe("prendre et écrire un lot", () => {
       {
         p_saison: 9,
         p_joueur: "moi",
-        p_taille_monde: 500,
+        p_taille_monde: 510,
         p_lot: SEASON_CLOSING.batch,
         p_essais: SEASON_CLOSING.attempts,
         p_reserve_secondes: SEASON_CLOSING.reserveSeconds,

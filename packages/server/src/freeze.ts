@@ -25,9 +25,10 @@ import {
   serializeState,
   tournamentEntry,
   withCrowd,
+  WORLD_PLACES,
 } from "@o27/core";
 import type { Crowd } from "@o27/core";
-import { BALANCE, SEASON_CLOSING, SEASON_DAYS } from "@o27/data";
+import { SEASON_CLOSING, SEASON_DAYS } from "@o27/data";
 import { isRecord, mustCall, unreadable } from "./db";
 import type { DbClient } from "./db";
 
@@ -104,7 +105,7 @@ async function freezeBatch(deps: FreezeDeps, playerId: string, end: number): Pro
     await mustCall(deps.db, "prendre_lot_a_figer", {
       p_saison: deps.seasonId,
       p_joueur: playerId,
-      p_taille_monde: BALANCE.world.organisms,
+      p_taille_monde: WORLD_PLACES,
       p_lot: SEASON_CLOSING.batch,
       p_essais: SEASON_CLOSING.attempts,
       p_reserve_secondes: SEASON_CLOSING.reserveSeconds,
