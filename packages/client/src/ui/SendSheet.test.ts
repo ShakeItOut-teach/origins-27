@@ -8,7 +8,7 @@ import { SendSheet } from "./SendSheet";
 vi.mock("react", async (original) => {
   const real = await original<typeof React>();
   const { liveHooks } = await import("../game/liveHooks.fixture");
-  return { ...real, ...liveHooks(real), useContext: () => null };
+  return { ...real, ...liveHooks(real) };
 });
 
 type Props = Parameters<typeof SendSheet>[0];

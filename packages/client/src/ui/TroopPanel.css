@@ -231,25 +231,13 @@
   min-width: 0;
 }
 
-.troop-line-count,
-.troop-line-lock strong {
+.troop-line-count {
   font-family: var(--font-number);
   font-weight: 500;
 }
 
-.troop-line-lock {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
 .troop-line[aria-expanded="true"] .troop-line-mark {
   transform: rotate(180deg);
-}
-
-.troop-line-open {
-  display: grid;
-  gap: var(--space-3);
 }
 
 .troop-list {

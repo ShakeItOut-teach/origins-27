@@ -12,22 +12,6 @@
   background: var(--panel);
 }
 
-.sheet-head .legend-button {
-  position: absolute;
-  display: inline-grid;
-  place-items: end start;
-  margin-top: calc(-1 * var(--space-5));
-  padding: 0 var(--space-2);
-}
-
-.sheet-head :is(h2, .sheet-name) + .legend-button {
-  margin-left: calc(-1 * var(--space-2));
-}
-
-.sheet-head .legend-button:is(*, :hover, [aria-expanded="true"]) {
-  background: none;
-}
-
 .sheet.organelle-sheet.is-full {
   position: relative;
   display: flex;

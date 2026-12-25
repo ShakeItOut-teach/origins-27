@@ -6,6 +6,7 @@ import type { Lang } from "../game/text";
 import { LevelButton, LevelProgress } from "./LevelButton";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { SheetLevel } from "./SheetLevel";
+import "./LevelHead.css";
 
 export function LevelHead(props: {
   readonly state: PlayerState;

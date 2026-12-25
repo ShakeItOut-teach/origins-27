@@ -15,7 +15,6 @@ import { NucleusPart } from "./NucleusPart";
 import { SheetHead } from "./SheetHead";
 import { SheetWorks } from "./SlideParts";
 import { TroopPanel } from "./TroopPanel";
-import "./OrganelleSheet.css";
 
 interface Props {
   readonly state: PlayerState;

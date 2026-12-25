@@ -67,7 +67,7 @@ function leaveAndComeBack(): (OrganelleId | null)[] {
 }
 
 describe("le hook du toucher des bâtiments (ADR 0125)", () => {
-  it("la Paroi touchée mène à la défense, et son bandeau s'y montre", () => {
+  it("la Paroi touchée mène à la défense, et sa tête s'y montre", () => {
     expect(arrivedWith("wall")).toEqual({
       shown: "wall",
       here: { tab: "stories", rubric: "defense" },
@@ -75,7 +75,7 @@ describe("le hook du toucher des bâtiments (ADR 0125)", () => {
     });
   });
 
-  it("la Mitochondrie, sans page, ouvre sa fiche sur la lame, sans bandeau", () => {
+  it("la Mitochondrie, sans page, ouvre sa fiche sur la lame, sans tête de page", () => {
     expect(arrivedWith("mitochondrion")).toEqual({
       shown: null,
       here: { tab: "cell", rubric: "slide" },
@@ -83,7 +83,7 @@ describe("le hook du toucher des bâtiments (ADR 0125)", () => {
     });
   });
 
-  it("quitter la page oublie le bandeau : y revenir ne le rallume pas", () => {
+  it("quitter la page oublie la tête du bâtiment : y revenir ne la rend pas", () => {
     expect(leaveAndComeBack()).toEqual([null, "wall", null, null]);
   });
 });

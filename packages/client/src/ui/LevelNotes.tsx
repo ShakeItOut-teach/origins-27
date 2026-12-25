@@ -11,6 +11,7 @@ import { LandRankHint } from "./LandRankHint";
 import { LevelButton } from "./LevelButton";
 import { MissingBuildings } from "./MissingBuildings";
 import { StorageHint } from "./StorageHint";
+import "./LevelNotes.css";
 
 interface Props {
   readonly state: PlayerState;

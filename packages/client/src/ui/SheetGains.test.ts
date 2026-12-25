@@ -118,8 +118,8 @@ describe("le « ? » d'une fiche dit ce que donne le niveau", () => {
   });
 
   it("le « ? » se pose sous le nom sans rien déplacer", () => {
-    const css = disk.readFileSync(new URL("./OrganelleSheet.css", import.meta.url), "utf8");
-    expect(css).toMatch(/\n\.sheet-head \.legend-button \{\s*position: absolute;/);
+    const css = disk.readFileSync(new URL("./LevelHead.css", import.meta.url), "utf8");
+    expect(css).toMatch(/^\.sheet-head \.legend-button \{\s*position: absolute;/);
   });
 
   it("rien à dire, pas de liste vide", () => {
