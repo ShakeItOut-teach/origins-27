@@ -492,7 +492,6 @@ p {
   }
 }
 
-/* Les boutons de l'en-tête : un rond de 44 px, l'icône au trait ; « Ma partie » dans le coin. */
 .lang,
 .account-open {
   position: fixed;
@@ -657,11 +656,6 @@ p {
   background: var(--gold);
   color: var(--on-light);
   font-size: 12px;
-}
-
-.sheet-tall {
-  max-height: 86vh;
-  overflow-y: auto;
 }
 
 .chest-loot {
