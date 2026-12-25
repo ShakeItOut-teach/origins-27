@@ -1451,6 +1451,8 @@ begin
     raise exception 'ECHEC : la deuxième place du monde 2 n''est pas donnée';
   end if;
   perform public.enregistrer(anonyme, la_saison, 0, '{"counters":{"harvests":3}}', null, null);
+  perform public.montrer_vitrine(anonyme, la_saison, 1, '{"name":"Partie transférée"}');
+  update public.places set pris_le = '2000-01-05 00:00:00+00' where joueur = anonyme;
   -- Le transfert écrit, puis on lit dans une autre instruction (même piège que plus haut).
   if not public.transferer(anonyme, cible) then
     raise exception 'ECHEC : le transfert vers un compte sans partie est refusé';
@@ -1458,6 +1460,11 @@ begin
   if public.monde_de(la_saison, cible) <> 2
     or exists (select 1 from public.places p where p.joueur = anonyme) then
     raise exception 'ECHEC : la place n''a pas suivi la partie transférée';
+  end if;
+  foule := public.lire_foule_du_monde(la_saison, 2, 500, 5000) -> 'cards';
+  if (select c -> 'since' from jsonb_array_elements(foule) c where c ->> 'name' = 'Partie transférée')
+      is distinct from to_jsonb(947030400000) then
+    raise exception 'ECHEC : la vitrine d''une partie transférée a perdu sa date d''arrivée';
   end if;
 
   -- Supprimer un compte efface sa place.
@@ -1484,8 +1491,13 @@ begin
     or foule::text like '%Occupant daté%' then
     raise exception 'ECHEC : la place reprise ne porte pas la date de son nouvel occupant';
   end if;
-  if exists (select 1 from jsonb_array_elements(foule) c where not c ? 'since') then
+  if exists (select 1 from jsonb_array_elements(foule) c
+        where not c ? 'since' and c ->> 'name' is distinct from 'De trop') then
     raise exception 'ECHEC : une vitrine du monde n''a pas la date d''arrivée de son joueur';
+  end if;
+  if (select bool_or(c ? 'since') from jsonb_array_elements(foule) c
+        where c ->> 'name' = 'De trop') is distinct from false then
+    raise exception 'ECHEC : une vitrine dont la place n''est plus tenue porte la date d''une autre place';
   end if;
 end;
 $$;
@@ -1591,9 +1603,7 @@ $$;
 -- table qui grossit, passe par son index. Les tables sont remplies (quatre mondes, des centaines
 -- à des milliers de lignes), analysées, puis le parcours séquentiel est découragé : si une
 -- requête parcourt quand même toute la table, c'est qu'aucun index ne peut la servir. Le plan
--- est dans le message d'échec, lisible dans l'annotation de la CI. Les requêtes sont celles des
--- fonctions de la migration 20261130000005, recopiées avec des valeurs à la place des
--- paramètres (le plan d'une fonction ne se lit pas de l'extérieur).
+-- est dans le message d'échec, lisible dans l'annotation de la CI.
 reset role;
 
 create function pg_temp.plan_par_index (p_requete text, p_table text, p_index text)
@@ -1678,17 +1688,16 @@ begin
   perform pg_temp.plan_par_index(format(
     'select 1 from public.places p where p.saison = %s and p.monde = 2 and p.place = 7', s),
     'places', 'places_saison_monde_place_key');
-  -- lire_foule_du_monde, les vitrines d'un monde dans l'ordre des places : la clé des vitrines
-  -- (saison, monde, place) sert aussi le tri.
   perform pg_temp.plan_par_index(format(
-    'select v.carte, v.place from public.vitrines v where v.saison = %s and v.monde = 2 '
-    'order by v.place limit 500', s),
+    'select v.carte, (select p.pris_le from public.places p where p.saison = v.saison '
+    'and p.monde = v.monde and p.place = v.place) from public.vitrines v '
+    'where v.saison = %s and v.monde = 2 order by v.place limit 500', s),
     'vitrines', 'vitrines_pkey');
   perform pg_temp.plan_par_index(format(
-    'select v.carte, (select p.pris_le from public.places p where p.joueur = v.joueur '
-    'and p.saison = v.saison) from public.vitrines v where v.saison = %s and v.monde = 2 '
-    'order by v.place limit 500', s),
-    'places', 'places_pkey');
+    'select v.carte, (select p.pris_le from public.places p where p.saison = v.saison '
+    'and p.monde = v.monde and p.place = v.place) from public.vitrines v '
+    'where v.saison = %s and v.monde = 2 order by v.place limit 500', s),
+    'places', 'places_saison_monde_place_key');
   -- lire_foule_du_monde, les prises d'un monde : la clé des prises (saison, monde, gisement).
   perform pg_temp.plan_par_index(format(
     'select p.gisement, p.quantite from public.prises p where p.saison = %s and p.monde = 2 '
