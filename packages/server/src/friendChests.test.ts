@@ -1,15 +1,27 @@
 import { DAY_MS, createPlayer, deserializeState, serializeState } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { FRIENDS, GESTURE_KEEP_DAYS, GESTURE_MAX } from "@o27/data";
-import { describe, expect, it } from "vitest";
+import { GESTURE_KEEP_DAYS, GESTURE_MAX, elementTier } from "@o27/data";
+import { describe, expect, it, vi } from "vitest";
 import { INFO, NOW, START, setup } from "./router-setup";
+
+vi.mock(import("@o27/data"), async (original) => {
+  const data = await original();
+  const opened = data.UNLOCKS.map((unlock) =>
+    unlock.ui.includes("friends")
+      ? { ...unlock, orders: [...unlock.orders, "takeFriendChests" as const] }
+      : unlock,
+  );
+  return { ...data, UNLOCKS: opened };
+});
+
+const FRIENDS_TIER = elementTier("friends");
 
 const PLAYER = "joueur-1";
 const TAKE = { type: "takeFriendChests" };
 const OWNED = 3;
 const DAY = new Date(NOW).toISOString().slice(0, 10);
 const RULES = { p_palier: 4, p_payes: 30, p_coffres: 1, p_dixieme: 10, p_bonus: 10 };
-const PANNE = { message: "panne" };
+const FAILURE = { message: "panne" };
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
 function player(tier: number): PlayerState {
@@ -17,7 +29,7 @@ function player(tier: number): PlayerState {
   return { ...born, tier, heroes: { ...born.heroes, arrival: 0, chests: OWNED } };
 }
 
-function served(earned: number, tier: number = FRIENDS.countTier) {
+function served(earned: number, tier: number = FRIENDS_TIER) {
   const t = setup();
   const code = { earned, taken: 0 };
   t.states.set(PLAYER, { etat: JSON.parse(serializeState(player(tier))) as unknown, version: 1 });
@@ -40,7 +52,7 @@ function served(earned: number, tier: number = FRIENDS.countTier) {
   return { ...t, code, write, take, chests, gestures };
 }
 
-const noted = (gestures: object, tier: number = FRIENDS.countTier) => ({
+const noted = (gestures: object, tier: number = FRIENDS_TIER) => ({
   p_jour: DAY,
   p_palier: tier,
   p_gestes: gestures,
@@ -114,8 +126,8 @@ describe("prendre les coffres d'ami, par le serveur", () => {
   });
 
   it.each([
-    ["avant le palier des amis", 5, FRIENDS.countTier - 1, "locked"],
-    ["sans rien à prendre", 0, FRIENDS.countTier, "noChest"],
+    ["avant le palier des amis", 5, FRIENDS_TIER - 1, "locked"],
+    ["sans rien à prendre", 0, FRIENDS_TIER, "noChest"],
   ])("refusé %s, sans toucher aux coffres", async (_, earned, tier, error) => {
     const t = served(earned, tier);
     expect(await t.take(1)).toMatchObject(refused(error));
@@ -136,11 +148,11 @@ describe("prendre les coffres d'ami, par le serveur", () => {
     "%s en panne : 500, rien d'écrit, et le même ordre renvoyé prend tout",
     async (name) => {
       const t = served(3);
-      t.db.fail(name, PANNE);
+      t.db.fail(name, FAILURE);
       const reply = await t.post("ordre", { orderId: id(1), order: TAKE });
       expect(reply.status).toBe(500);
       expect(t.chests()).toBe(OWNED);
-      expect(t.logs).toEqual([PANNE]);
+      expect(t.logs).toEqual([FAILURE]);
       t.db.answer("coffres_ami", () => t.code.earned - t.code.taken);
       t.db.answer("enregistrer_coffres_ami", t.write);
       expect(await t.take(1)).toMatchObject(DONE);
@@ -183,7 +195,7 @@ describe("compter les amis arrivés au palier 4", () => {
   });
 
   it.each(visits)("%s avant le palier 4 ne compte rien", async (_, route, body) => {
-    const t = served(0, FRIENDS.countTier - 1);
+    const t = served(0, FRIENDS_TIER - 1);
     expect((await t.post(route, body)).status).toBe(200);
     expect(t.names()).not.toContain("compter_amis");
   });
@@ -191,7 +203,7 @@ describe("compter les amis arrivés au palier 4", () => {
   it.each(visits)("%s répond quand le compte est en panne ou illisible", async (_, route, body) => {
     const t = served(0);
     t.db.answer("lire_amis", () => page);
-    t.db.fail("compter_amis", PANNE);
+    t.db.fail("compter_amis", FAILURE);
     expect((await t.post(route, body)).status).toBe(200);
     t.db.answer("compter_amis", () => ({ amis: "2" }));
     expect((await t.post(route, body)).status).toBe(200);
