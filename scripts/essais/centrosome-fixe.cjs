@@ -215,6 +215,38 @@ async function type(page, text) {
   await sleep(150);
 }
 
+async function liftTray(page, size, name) {
+  await keyboard(page, size.keyboard);
+  const lifted = await page.evaluate(measure);
+  await shoot(page, OUT, size, name);
+  const found = moved(lifted, [{ troop: name, ...lifted }]);
+  if (Math.abs(lifted.bottom - size.keyboard) > 1)
+    found.push(`le panneau n'est pas posé sur le clavier (${String(lifted.bottom)})`);
+  return found;
+}
+
+async function underKeyboard(browser, size) {
+  let failed = 0;
+  for (const [name, amounts] of [
+    ["clavier-possible", [60_000, 30_000, 2_400]],
+    ["clavier-trop-cher", [900, 500, 200]],
+  ]) {
+    const page = await start(browser, size, { last: "rotifer", level: 5, amounts });
+    try {
+      await type(page, "3");
+      const found = await liftTray(page, size, name);
+      const label = `${String(size.width)}x${String(size.height)}-${name}`;
+      console.log(
+        found.length === 0 ? `ok    ${label}` : `ÉCHEC ${label}\n  ${found.join("\n  ")}`,
+      );
+      failed += found.length === 0 ? 0 : 1;
+    } finally {
+      await page.close();
+    }
+  }
+  return failed;
+}
+
 async function using(page, size) {
   const found = [];
   const expect = async (what, expression, wanted) => {
@@ -253,12 +285,7 @@ async function using(page, size) {
   await type(page, "3");
   await expect("taper 3", go, "Naître × 3");
   if (size.keyboard > 0) {
-    await keyboard(page, size.keyboard);
-    const lifted = await page.evaluate(measure);
-    if (Math.abs(lifted.bottom - size.keyboard) > 1)
-      found.push(`le panneau n'est pas posé sur le clavier (${String(lifted.bottom)})`);
-    found.push(...moved(lifted, [{ troop: "clavier", ...lifted }]));
-    await shoot(page, OUT, size, "clavier");
+    found.push(...(await liftTray(page, size, "clavier")));
     if (await page.evaluate(free("rotifer"))) {
       await choose(page, "rotifer");
       await expect(
@@ -560,8 +587,9 @@ async function main() {
     failed += await alone(PORT, (browser) => step(browser, size));
   };
   const asked = (size) => ONLY === null || size.width === ONLY;
-  for (const size of [...SIZES, LOW].filter(asked))
+  for (const size of SIZES.filter(asked))
     for (const step of [oneSize, inQueue, pictures, longNames]) await run(step, size);
+  for (const size of [SIZES[0], LOW].filter(asked)) await run(underKeyboard, size);
   if (asked(TALL)) await run(longNames, TALL);
   if (asked(SHORT)) await run(onShortScreen, SHORT);
   console.log(failed === 0 ? "Rien ne bouge." : `${String(failed)} cas en échec.`);
