@@ -98,6 +98,7 @@
 .troop-stage .missing-buildings-item,
 .troop-stage .missing-buildings-link {
   min-width: 0;
+  padding: 0;
   font-size: var(--font-size-2);
   text-align: start;
   white-space: normal;

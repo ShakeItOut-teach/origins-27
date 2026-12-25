@@ -15,8 +15,10 @@ describe("clavier ouvert (ADR 0195, ADR 0196)", () => {
     expect(rule(".troops-why:has(~ .is-lifted)")).toContain("display: none;");
   });
 
-  it("la file se retire, sur tous les téléphones", () => {
-    expect(css).toMatch(/\.troops-view:has\(\+ \.is-lifted\) \.births \{\s*display: none;/);
+  it("la file se retire, dès 480 px de haut", () => {
+    expect(read("TroopPanel")).toMatch(
+      /@media \(min-height: 480px\) \{\s*\.troops-view:has\(\+ \.is-lifted\) \.births \{\s*display: none;/,
+    );
   });
 
   it("la proie se tait sur un écran moyen, toute la vue sur un petit : rien ne se chevauche", () => {
@@ -170,8 +172,13 @@ describe("la file sur une ligne", () => {
     expect(rule(".births-lots")).toContain("display: block;");
   });
 
+  it("un lot qui ne tient pas disparaît en entier, sa silhouette avec lui", () => {
+    for (const part of [".births-lots .troop-glyph", ".births-lots .troop-rank"])
+      expect(rule(part), part).toContain("position: static;");
+  });
+
   it("la file garde l'étiquette de niveau de chaque lot (G-06)", () => {
-    expect(read("BirthQueue")).not.toContain(".troop-rank");
+    expect(read("BirthQueue")).not.toMatch(/\.troop-rank[^{]*\{[^}]*display: none/);
     for (const row of [".births-lots", ".births-lots .birth-lot"])
       expect(rule(row), row).toContain("height: var(--touch);");
   });

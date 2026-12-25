@@ -68,7 +68,22 @@
 
 .births-lots .birth-lot {
   height: var(--touch);
-  vertical-align: top;
+  vertical-align: middle;
+}
+
+.births-lots .troop-glyph {
+  position: static;
+  display: inline-grid;
+}
+
+.births-lots .troop-glyph > * {
+  grid-area: 1 / 1;
+}
+
+.births-lots .troop-rank {
+  position: static;
+  place-self: end;
+  margin: 0 calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) 0;
 }
 
 .births-lots .birth-lot + .birth-lot {
