@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { noteGesture } from "./gestures";
 import { refocus } from "./refocus";
-import { moveTo, toPlace } from "./slideLayout";
+import { gap, moveTo, toPlace } from "./slideLayout";
 import type { Point } from "./slideLayout";
 import type { Layout, Movable, Place } from "./slidePlace";
 import type { Drag, SlideDrag } from "./useSlideDrag";
@@ -10,8 +10,6 @@ import type { SlidePlaces } from "./useSlidePlaces";
 
 const STILL = 0.01;
 const OWN = 0.5;
-
-const gap = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
 
 export interface Settled extends Drag {
   readonly place: Place;

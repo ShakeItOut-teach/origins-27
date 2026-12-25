@@ -6,7 +6,7 @@ import { organelleWaiting } from "../game/buildingHomes";
 import { buildLeft } from "../game/cellFacts";
 import { cellSlots } from "../game/cellSlots";
 import type { RingSlot, SlotLook } from "../game/cellSlots";
-import { ARROW_KEYS, slideTouch, toPlace } from "../game/slideLayout";
+import { isArrow, slideTouch, toPlace } from "../game/slideLayout";
 import type { SlideLook } from "../game/slideLook";
 import type { Movable } from "../game/slidePlace";
 import { settledSpoken } from "../game/slideSpoken";
@@ -120,7 +120,7 @@ export function SlideLayer(props: SlideLayerProps) {
             else props.onChoose(touch.id);
           }}
           onKeyDown={(event) => {
-            if (!movable || !ARROW_KEYS.split(" ").includes(event.key)) return;
+            if (!movable || !isArrow(event)) return;
             event.preventDefault();
             moves.press(slot.id, event.key);
           }}

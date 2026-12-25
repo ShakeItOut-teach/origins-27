@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 import { RING_ORDER } from "../cell/slots";
 import {
   DEFAULT_LAYOUT,
+  discsBeside,
   fieldOf,
+  gap,
+  isArrow,
   isFree,
   moveTo,
   nearestFree,
@@ -27,9 +30,8 @@ const SHAPES: readonly (readonly [string, Field])[] = [
   ["large", WIDE],
 ];
 const CELL: readonly Disc[] = [{ x: 0, y: 0, r: 1.3 }];
+const GROWN: readonly Disc[] = [{ x: 0, y: 0, r: 1.45 }];
 const BIGGEST: readonly Disc[] = [{ x: 0, y: 0, r: 2 }];
-
-const gap = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
 
 function crowded(layout: Readonly<Record<string, Place>>, field: Field, zone = CELL): string[] {
   const points = Object.entries(layout).map(([id, place]) => ({
@@ -223,8 +225,8 @@ describe("la disposition montrée", () => {
 
 describe("poser un organite", () => {
   it("les choix d'avant restent, les places montrées se gardent, le dernier posé passe en dernier", () => {
-    const shown = settleLayout(["cilia", "wall", "golgi"], {}, SQUARE, CELL);
     const kept: Layout = { golgi: { x: 0.2, y: 0.2 }, wall: { x: 0.9, y: 0 } };
+    const shown = settleLayout(["cilia", "wall", "golgi"], kept, SQUARE, CELL);
     const next = moveTo(kept, shown, "golgi", { x: 0.1, y: 1 });
     expect(next.wall).toEqual({ x: 0.9, y: 0 });
     expect(next.cilia).toEqual(shown.cilia);
@@ -233,8 +235,84 @@ describe("poser un organite", () => {
   });
 });
 
+describe("poser un organite ne déplace pas les autres (ADR 0182)", () => {
+  const shiftsAfter = (
+    before: Layout,
+    id: Movable,
+    wanted: Point,
+    field: Field,
+    zone: readonly Disc[],
+  ): number[] => {
+    const seen = settleLayout(ALL, before, field, zone);
+    const at = nearestFree(wanted, field, discsBeside(seen, id, field, zone));
+    if (at === null) throw new Error("aucune place libre");
+    const after = settleLayout(ALL, moveTo(before, seen, id, toPlace(at, field)), field, zone);
+    return ALL.filter((one) => one !== id).map((one) =>
+      gap(toPoint(seen[one], field), toPoint(after[one], field)),
+    );
+  };
+  const most = (shifts: readonly number[]): number => Math.max(...shifts);
+
+  it("la cellule a grandi et des organites se sont écartés : la pose suivante les laisse où ils sont", () => {
+    const before: Layout = {
+      receptor: { x: 1, y: 0.6 },
+      junctions: { x: 0.8175, y: 0.518 },
+      lysosome: { x: 0.8585, y: 0.7415 },
+    };
+    const wanted = toPoint({ x: 0.8, y: 0.9 }, SQUARE);
+    expect(most(shiftsAfter(before, "lysosome", wanted, SQUARE, GROWN))).toBeLessThan(0.05);
+  });
+
+  it("d'une plaque large à une carrée : la pose suivante laisse les autres où ils sont", () => {
+    const rng = createRng(5);
+    for (let round = 0; round < 60; round++) {
+      const loose = Object.fromEntries(ALL.map((id) => [id, somewhere(rng)])) as Layout;
+      const before = settleLayout(ALL, loose, WIDE, CELL);
+      const wanted = toPoint(somewhere(rng), SQUARE);
+      const id = ALL[rng.int(ALL.length)] ?? "cilia";
+      expect(most(shiftsAfter(before, id, wanted, SQUARE, CELL)), id).toBeLessThan(0.05);
+    }
+  });
+
+  it("une pose très serrée ne fait sauter aucun voisin, malgré l'arrondi de la place gardée", () => {
+    const rng = createRng(1);
+    let worst = 0;
+    for (let round = 0; round < 400; round++) {
+      const loose = Object.fromEntries(ALL.map((id) => [id, somewhere(rng)])) as Layout;
+      const before = settleLayout(ALL, loose, SQUARE, CELL);
+      const id = ALL[rng.int(ALL.length)] ?? "cilia";
+      const beside = toPoint(before[ALL[rng.int(ALL.length)] ?? "cilia"], SQUARE);
+      const turn = rng.next() * 2 * Math.PI;
+      const wanted = {
+        x: beside.x + 0.99801 * Math.cos(turn),
+        y: beside.y + 0.99801 * Math.sin(turn),
+      };
+      worst = Math.max(worst, most(shiftsAfter(before, id, wanted, SQUARE, CELL)));
+    }
+    expect(worst).toBeLessThan(0.05);
+  });
+});
+
 describe("au clavier, un petit pas dans le vrai sens (G-19)", () => {
   const free: readonly Disc[] = [];
+  const press = (key: string, held: "altKey" | "ctrlKey" | "metaKey" | null = null) => ({
+    key,
+    altKey: held === "altKey",
+    ctrlKey: held === "ctrlKey",
+    metaKey: held === "metaKey",
+  });
+
+  it("les quatre flèches le déplacent, et aucune autre touche", () => {
+    for (const key of ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"])
+      expect(isArrow(press(key)), key).toBe(true);
+    for (const key of ["Enter", "Tab", "Escape", "toString"])
+      expect(isArrow(press(key)), key).toBe(false);
+  });
+
+  it("une flèche avec Alt, Ctrl ou Cmd reste au navigateur", () => {
+    for (const held of ["altKey", "ctrlKey", "metaKey"] as const)
+      expect(isArrow(press("ArrowLeft", held)), held).toBe(false);
+  });
 
   it("chaque flèche va de son côté, d'un quart d'organite", () => {
     const at = { x: 2, y: 1 };

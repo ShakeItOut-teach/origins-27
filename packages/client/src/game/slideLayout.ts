@@ -1,4 +1,6 @@
 import { RING_ORDER } from "../cell/slots";
+import { keyForGame } from "./shortcuts";
+import type { KeyFacts } from "./shortcuts";
 import type { Layout, Movable, Place } from "./slidePlace";
 
 export const SLIDE_SIZE = 6;
@@ -67,7 +69,7 @@ export const DEFAULT_LAYOUT = Object.fromEntries(
   }),
 ) as Shown;
 
-const gap = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
+export const gap = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
 
 const clamp = (value: number, high: number): number => Math.min(high - HALF, Math.max(HALF, value));
 
@@ -147,12 +149,10 @@ export function discsBeside(
   field: Field,
   zone: readonly Disc[],
 ): Disc[] {
-  return [
-    ...zoneDiscs(zone, field),
-    ...Object.entries(shown).flatMap(([one, place]) =>
-      one === id ? [] : [{ ...toPoint(place, field), r: 1 }],
-    ),
-  ];
+  const others = Object.entries(shown).flatMap(([one, place]) =>
+    one === id ? [] : [{ ...toPoint(place, field), r: 1 }],
+  );
+  return [...zoneDiscs(zone, field), ...others].map((one) => ({ ...one, r: one.r + SLACK / 2 }));
 }
 
 function settleInOrder(
@@ -191,11 +191,11 @@ export function settleLayout(
 }
 
 export function moveTo(saved: Layout, shown: Shown, id: Movable, place: Place): Layout {
-  const others = Object.entries({ ...saved }).filter(([one]) => one !== id);
-  const settled = Object.entries(shown).filter(
-    ([one]) => one !== id && saved[one as Movable] === undefined,
-  );
-  return Object.fromEntries([...settled, ...others, [id, place]]);
+  const seen: Layout = shown;
+  const fresh = Object.entries(seen).filter(([one]) => saved[one as Movable] === undefined);
+  const kept = Object.entries(saved).map(([one, at]) => [one, seen[one as Movable] ?? at] as const);
+  const others = [...fresh, ...kept].filter(([one]) => one !== id);
+  return Object.fromEntries([...others, [id, place]]);
 }
 
 const ARROWS: Readonly<Record<string, Point>> = {
@@ -206,6 +206,13 @@ const ARROWS: Readonly<Record<string, Point>> = {
 };
 
 export const ARROW_KEYS = Object.keys(ARROWS).join(" ");
+
+export type ArrowPress = Pick<KeyFacts, "key" | "ctrlKey" | "metaKey" | "altKey">;
+
+export function isArrow({ key, ctrlKey, metaKey, altKey }: ArrowPress): boolean {
+  const press = { ctrlKey, metaKey, altKey, tag: "BUTTON", editable: false };
+  return Object.hasOwn(ARROWS, key) && keyForGame(press);
+}
 
 export function stepFrom(
   key: string,
