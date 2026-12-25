@@ -9,7 +9,7 @@ import type { Lang } from "../game/text";
 import { NucleusMenuContext, NucleusMenuShown, menuTrigger } from "../game/nucleusMenu";
 import { isVisible } from "../game/unlock";
 import { useHold } from "../game/useHold";
-import { SlotLevel } from "./SlotMarks";
+import { SlotLevel } from "./SlotLevel";
 import "./CellSlots.css";
 
 interface Props {

@@ -1,4 +1,5 @@
 import type { OrganelleId } from "@o27/data";
+import type { Box } from "./mapBoxes";
 import type { Point } from "./slideLayout";
 
 export const MARK_PX = {
@@ -22,7 +23,7 @@ export interface Carrier {
   readonly left: string | null;
   readonly queued: number;
   readonly level: number;
-  readonly badge: boolean;
+  readonly badge: string | null;
   readonly name: string | null;
 }
 
@@ -33,11 +34,6 @@ export interface Seat extends Point {
 export interface Seats {
   readonly pill: Seat | null;
   readonly name: Seat | null;
-}
-
-export interface Box extends Point {
-  readonly w: number;
-  readonly h: number;
 }
 
 const TIMER_CHARS = 6;
@@ -56,44 +52,54 @@ const across = (chars: number, one: number): number =>
 
 export const steadyTimer = (left: string): string => "0".repeat(Math.max(left.length, TIMER_CHARS));
 
-export function pillSizes(left: string | null, queued: number): { w: number; h: number }[] {
+export function pillSizes(
+  left: string | null,
+  queued: number,
+): { width: number; height: number }[] {
   const file = MARK_PX.icon + String(queued).length * MARK_PX.digit;
-  if (left === null) return [{ w: 2 * MARK_PX.edge + file + MARK_PX.pad, h: MARK_PX.queue }];
+  if (left === null)
+    return [{ width: 2 * MARK_PX.edge + file + MARK_PX.pad, height: MARK_PX.queue }];
   const timer = across(Math.max(left.length, TIMER_CHARS), MARK_PX.digit);
-  if (queued === 0) return [{ w: timer, h: MARK_PX.timer }];
+  if (queued === 0) return [{ width: timer, height: MARK_PX.timer }];
   return [
-    { w: timer + MARK_PX.pad + MARK_PX.digit + file, h: MARK_PX.queue },
-    { w: timer, h: 2 * MARK_PX.edge + MARK_PX.pad + 12 + MARK_PX.icon },
+    { width: timer + MARK_PX.pad + MARK_PX.digit + file, height: MARK_PX.queue },
+    { width: timer, height: 2 * MARK_PX.edge + MARK_PX.pad + 12 + MARK_PX.icon },
   ];
 }
 
-export const nameSize = (name: string): { w: number; h: number } => ({
-  w: across(name.length, MARK_PX.letter) + 2 * MARK_PX.pad,
-  h: MARK_PX.name,
+export const nameSize = (name: string): { width: number; height: number } => ({
+  width: across(name.length, MARK_PX.letter) + 2 * MARK_PX.pad,
+  height: MARK_PX.name,
 });
 
 export function levelBox({ at, r, level }: Carrier): Box {
   const { right, bottom, digit, high } = MARK_PX.level;
-  const w = String(level).length * digit;
-  return { x: at.x + r - right - w / 2, y: at.y + r - bottom - high / 2, w, h: high };
+  const width = String(level).length * digit;
+  return { x: at.x + r - right - width / 2, y: at.y + r - bottom - high / 2, width, height: high };
 }
 
-export const badgeBox = ({ at, r }: Carrier): Box => ({
-  x: at.x + r - MARK_PX.badge / 2,
-  y: at.y - r + MARK_PX.badge / 2,
-  w: MARK_PX.badge,
-  h: MARK_PX.badge,
-});
+export function badgeBox({ at, r, badge }: Carrier): Box {
+  const width = Math.max(MARK_PX.badge, 2 * MARK_PX.pad + (badge ?? "").length * MARK_PX.digit);
+  return {
+    x: at.x + r - width / 2,
+    y: at.y - r + MARK_PX.badge / 2,
+    width,
+    height: MARK_PX.badge,
+  };
+}
 
 export function fromDisc(box: Box, disc: { readonly r: number } & Point): number {
-  const round = Math.min(box.w, box.h) / 2;
-  const dx = Math.max(0, Math.abs(disc.x - box.x) - (box.w / 2 - round));
-  const dy = Math.max(0, Math.abs(disc.y - box.y) - (box.h / 2 - round));
+  const round = Math.min(box.width, box.height) / 2;
+  const dx = Math.max(0, Math.abs(disc.x - box.x) - (box.width / 2 - round));
+  const dy = Math.max(0, Math.abs(disc.y - box.y) - (box.height / 2 - round));
   return Math.hypot(dx, dy) - round - disc.r;
 }
 
 export const fromBox = (a: Box, b: Box): number =>
-  Math.max(Math.abs(a.x - b.x) - (a.w + b.w) / 2, Math.abs(a.y - b.y) - (a.h + b.h) / 2);
+  Math.max(
+    Math.abs(a.x - b.x) - (a.width + b.width) / 2,
+    Math.abs(a.y - b.y) - (a.height + b.height) / 2,
+  );
 
 interface Rim extends Point {
   readonly r: number;
@@ -110,17 +116,17 @@ interface Water {
 const pressed = (away: number): number => Math.max(0, CLEAR - away);
 
 function* around(
-  size: { readonly w: number; readonly h: number },
+  size: { readonly width: number; readonly height: number },
   carrier: Carrier,
 ): Generator<readonly [Box, number, boolean]> {
-  const round = Math.min(size.w, size.h) / 2;
-  const flat = size.w / 2 - round;
+  const round = Math.min(size.width, size.height) / 2;
+  const flat = size.width / 2 - round;
   for (const gap of [CLEAR, 4 * CLEAR, 9 * CLEAR, -round]) {
     const reach = carrier.r + gap + round;
     for (let turn = -TURNS; turn <= TURNS; turn++) {
       const dx = (turn / TURNS) * (flat + reach);
       const over = Math.max(0, Math.abs(dx) - flat);
-      const dy = size.h / 2 - round + Math.sqrt(Math.max(0, reach ** 2 - over ** 2));
+      const dy = size.height / 2 - round + Math.sqrt(Math.max(0, reach ** 2 - over ** 2));
       const cost = Math.abs(dx) * SIDEWAYS + Math.max(gap, 0);
       for (const down of [true, false])
         yield [
@@ -138,19 +144,19 @@ function within(value: number, half: number, full: number): number {
 }
 
 function seat(
-  sizes: readonly { readonly w: number; readonly h: number }[],
+  sizes: readonly { readonly width: number; readonly height: number }[],
   carrier: Carrier,
   below: boolean,
   water: Water,
 ): Box {
-  let best: Box = { ...carrier.at, w: 0, h: 0 };
+  let best: Box = { ...carrier.at, width: 0, height: 0 };
   let least = Infinity;
   sizes.forEach((size, rank) => {
     for (const [box, cost, down] of around(size, carrier)) {
       const at = {
         ...size,
-        x: within(box.x, size.w / 2, water.width),
-        y: within(box.y, size.h / 2, water.height),
+        x: within(box.x, size.width / 2, water.width),
+        y: within(box.y, size.height / 2, water.height),
       };
       let total = cost + rank * TALLER + (down === below ? 0 : OTHER_SIDE);
       total += pressed(fromDisc(at, { ...carrier.at, r: carrier.r }));
@@ -168,7 +174,7 @@ function seat(
 
 interface Mark {
   readonly of: Carrier;
-  readonly sizes: readonly { readonly w: number; readonly h: number }[];
+  readonly sizes: readonly { readonly width: number; readonly height: number }[];
   readonly below: boolean;
   box: Box | null;
 }
@@ -203,7 +209,7 @@ export function seatMarks(
     box: null,
   }));
   const marks = [...pills, ...names];
-  const badges = carriers.filter((one) => one.badge).map(badgeBox);
+  const badges = carriers.filter((one) => one.badge !== null).map(badgeBox);
   for (let round = 0; round < ROUNDS; round++)
     for (const mark of marks) {
       const { of } = mark;
@@ -219,8 +225,8 @@ export function seatMarks(
   const seatOf = (list: readonly Mark[], of: Carrier): Seat | null => {
     const mark = list.find((one) => one.of === of);
     if (mark === undefined || mark.box === null) return null;
-    const { x, y, w } = mark.box;
-    return { x: x - of.at.x, y: y - of.at.y, tall: w !== mark.sizes[0]?.w };
+    const { x, y, width } = mark.box;
+    return { x: x - of.at.x, y: y - of.at.y, tall: width !== mark.sizes[0]?.width };
   };
   return new Map(
     carriers.map((of) => [of.id, { pill: seatOf(pills, of), name: seatOf(names, of) }]),

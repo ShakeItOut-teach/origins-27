@@ -14,7 +14,7 @@ import type { Lang } from "../game/text";
 import type { Marked } from "../game/useSlidePlaces";
 import { placeSpoken } from "../game/slideSpoken";
 import { SlideMarks } from "./SlideMarks";
-import { SlotLevel } from "./SlotMarks";
+import { SlotLevel } from "./SlotLevel";
 import { WaitBadge } from "./WaitBadge";
 
 interface Props {

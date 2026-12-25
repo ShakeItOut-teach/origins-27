@@ -75,11 +75,11 @@ export function useSlidePlaces(
 export interface Marked {
   readonly slot: SlotLook;
   readonly left: string | null;
-  readonly waiting: boolean;
+  readonly badge: string | null;
   readonly name: string | null;
 }
 
-function carrierOf({ slot, left, waiting, name }: Marked, places: SlidePlaces): Carrier {
+function carrierOf({ slot, left, badge, name }: Marked, places: SlidePlaces): Carrier {
   const { field, width, height, body } = places;
   const at =
     slot.id === "nucleus" ? { x: field.cols / 2, y: field.rows / 2 } : places.pointOf(slot.id);
@@ -90,7 +90,7 @@ function carrierOf({ slot, left, waiting, name }: Marked, places: SlidePlaces): 
     left: left === null ? null : steadyTimer(left),
     queued: slot.queued,
     level: slot.level,
-    badge: waiting,
+    badge,
     name,
   };
 }

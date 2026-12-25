@@ -317,7 +317,7 @@ describe("un organite sur la lame", () => {
         marked: {
           slot: { ...slot, queued, endsAt: more.endsAt ?? null },
           left,
-          waiting: false,
+          badge: null,
           name: more.aimed === true ? translate("fr", "organelle.mitochondrion.name") : null,
         },
         seats,

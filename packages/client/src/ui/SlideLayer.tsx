@@ -11,6 +11,7 @@ import type { SlideLook } from "../game/slideLook";
 import type { Movable } from "../game/slidePlace";
 import { settledSpoken } from "../game/slideSpoken";
 import { buildProgress } from "../game/slideSteps";
+import { badgeText } from "../game/tabs";
 import type { Rubric, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -78,7 +79,7 @@ export function SlideLayer(props: SlideLayerProps) {
   const mark = (slot: SlotLook): Marked => ({
     slot,
     left: buildLeft(lang, slot, state.now, timers),
-    waiting: organelleWaiting(slot.id, props.waiting) !== undefined,
+    badge: badgeText(organelleWaiting(slot.id, props.waiting)),
     name: props.aimed === slot.id ? translate(lang, `organelle.${slot.id}.name`) : null,
   });
   const core = coreSlots(state).map(mark);

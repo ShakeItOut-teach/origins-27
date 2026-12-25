@@ -13,8 +13,11 @@ import {
   pillSizes,
   seatMarks,
 } from "./slideMarks";
-import type { Box, Carrier } from "./slideMarks";
+import type { Box } from "./mapBoxes";
+import type { Carrier } from "./slideMarks";
 import type { Layout, Movable } from "./slidePlace";
+import { badgeText } from "./tabs";
+import type { Waiting } from "./tabs";
 import { translate } from "./text";
 
 const BODY = 1.26;
@@ -34,7 +37,7 @@ function carriersOf(shown: Shown, wide: number, tall: number, busy: Busy): Carri
     left: busy.building === id ? "12 min" : null,
     queued: busy.queued?.filter((other) => other === id).length ?? 0,
     level: 12,
-    badge: busy.waiting?.some((other) => other === id) ?? false,
+    badge: busy.waiting?.some((other) => other === id) === true ? "" : null,
     name: busy.aimed === id ? translate("fr", `organelle.${id}.name`) : null,
   });
   return [
@@ -56,7 +59,7 @@ function touching(carriers: readonly Carrier[], wide: number, tall: number): str
   for (const of of carriers) {
     const { pill, name } = seats.get(of.id) ?? { pill: null, name: null };
     const sizes = pillSizes(of.left, of.queued);
-    const size = sizes[pill?.tall === true ? 1 : 0] ?? { w: 0, h: 0 };
+    const size = sizes[pill?.tall === true ? 1 : 0] ?? { width: 0, height: 0 };
     if (pill !== null)
       boxes.push({
         of,
@@ -74,22 +77,22 @@ function touching(carriers: readonly Carrier[], wide: number, tall: number): str
   boxes.forEach(({ of, what, box }, rank) => {
     const me = `${what} de ${of.id}`;
     if (
-      box.x - box.w / 2 < -EDGE ||
-      box.y - box.h / 2 < -EDGE ||
-      box.x + box.w / 2 > wide + EDGE ||
-      box.y + box.h / 2 > tall + EDGE
+      box.x - box.width / 2 < -EDGE ||
+      box.y - box.height / 2 < -EDGE ||
+      box.x + box.width / 2 > wide + EDGE ||
+      box.y + box.height / 2 > tall + EDGE
     )
       wrong.push(`${me} hors de la plaque`);
     for (const other of carriers) {
       if (other === of) continue;
       if (fromDisc(box, { ...other.at, r: other.id === "nucleus" ? 24 : other.r }) < 1)
         wrong.push(`${me} sur ${other.id}`);
-      if (other.badge && fromBox(box, badgeBox(other)) < 0)
+      if (other.badge !== null && fromBox(box, badgeBox(other)) < 0)
         wrong.push(`${me} sur le point de ${other.id}`);
     }
     if (of.id !== "nucleus" && of.left === null && fromBox(box, levelBox(of)) < 0)
       wrong.push(`${me} sur son niveau`);
-    if (of.badge && fromBox(box, badgeBox(of)) < 0) wrong.push(`${me} sur son point`);
+    if (of.badge !== null && fromBox(box, badgeBox(of)) < 0) wrong.push(`${me} sur son point`);
     for (const next of boxes.slice(rank + 1))
       if (fromBox(box, next.box) < 1) wrong.push(`${me} sur ${next.what} de ${next.of.id}`);
   });
@@ -177,6 +180,27 @@ describe("les pastilles se posent selon la place réelle (ADR 0182, F-10)", () =
       }
   });
 
+  it("la pastille d'attente s'élargit avec son nombre, une récompense reste un point, bord droit fixe", () => {
+    const of = (count: number, tone: Waiting["tone"]): Box =>
+      badgeBox({
+        id: "vacuole",
+        at: { x: 80, y: 80 },
+        r: 24,
+        left: null,
+        queued: 0,
+        level: 3,
+        badge: badgeText({ count, tone }),
+        name: null,
+      });
+    const twelve = of(12, "alert");
+    expect(twelve.width).toBeCloseTo(22.4);
+    expect(of(9, "alert").width).toBe(18);
+    expect(of(12, "reward").width).toBe(18);
+    expect(of(400, "alert").width).toBeCloseTo(22.4);
+    for (const box of [twelve, of(9, "alert"), of(12, "reward")])
+      expect(box.x + box.width / 2).toBeCloseTo(104);
+  });
+
   it("rien à montrer : aucune pastille", () => {
     const side = 300;
     const seats = seatMarks(carriersOf(settle({}, side, side), side, side, {}), side, side);
@@ -191,7 +215,7 @@ describe("les pastilles se posent selon la place réelle (ADR 0182, F-10)", () =
       left: null,
       queued: 0,
       level: 3,
-      badge: false,
+      badge: null,
       name: null,
       ...busy,
     });

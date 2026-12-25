@@ -5,6 +5,7 @@ import type { Marked } from "../game/useSlidePlaces";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
+import "./SlotMarks.css";
 import "./SlideMarks.css";
 
 export function QueueMark(props: {
