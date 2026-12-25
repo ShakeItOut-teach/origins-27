@@ -1,16 +1,28 @@
 import { DAY_MS, MICRO, applyOrder, closedRanks, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import type { TextKey } from "@o27/data";
-import { Children, createElement, isValidElement } from "react";
-import type { ComponentProps, ReactNode } from "react";
+import type { Gesture, TextKey } from "@o27/data";
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ResearchPart } from "../game/research";
 import { translate } from "../game/text";
 import { tutorialText } from "../game/tutorial";
+import type * as UseLegend from "../game/useLegend";
 import { ClosedLevel } from "./ClosedLevel";
 import { ResearchView } from "./ResearchView";
-import { ScreenLegend } from "./ScreenLegend";
+
+const legendHeld = vi.hoisted(() => ({ open: false }));
+vi.mock("../game/useLegend", async (original) => {
+  const real = await original<typeof UseLegend>();
+  const { heldLegend } = await import("./legend.fixture");
+  return {
+    ...real,
+    useLegend: (gesture: Gesture) => (legendHeld.open ? heldLegend(true) : real.useLegend(gesture)),
+  };
+});
+afterEach(() => {
+  legendHeld.open = false;
+});
 
 const disk = (
   globalThis as unknown as {
@@ -37,28 +49,18 @@ function player(plasmid: number): PlayerState {
   return { ...base, tier: 8, organelles: { ...base.organelles, nucleus: 3, plasmid } };
 }
 
-const viewProps = (part: ResearchPart, state: PlayerState, families = false) => ({
-  state,
-  lang: "fr" as const,
-  part,
-  families,
-  community: null,
-  onOrder: () => undefined,
-  onOpenStore: () => undefined,
-});
-
 function page(part: ResearchPart, state: PlayerState, families = false): string {
-  return renderToStaticMarkup(createElement(ResearchView, viewProps(part, state, families)));
-}
-
-type LegendProps = ComponentProps<typeof ScreenLegend>;
-
-function legends(node: ReactNode): LegendProps[] {
-  return Children.toArray(node).flatMap((child) => {
-    if (!isValidElement<{ readonly children?: ReactNode }>(child)) return [];
-    if (child.type === ScreenLegend) return [child.props as unknown as LegendProps];
-    return legends(child.props.children);
-  });
+  return renderToStaticMarkup(
+    createElement(ResearchView, {
+      state,
+      lang: "fr",
+      part,
+      families,
+      community: null,
+      onOrder: () => undefined,
+      onOpenStore: () => undefined,
+    }),
+  );
 }
 
 /** Une phrase telle que React l'écrit dans la page, le nom des organites mis (`{o:…}`). */
@@ -140,13 +142,10 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
       resources: { sugar: 500 * MICRO, bricks: 500 * MICRO, proteins: 500 * MICRO },
     };
     expect(marks(early)).toHaveLength(1);
-    const shown = legends(ResearchView(viewProps("troops", early)));
-    expect(shown.flatMap((legend) => legend.entries().map((entry) => entry.id))).toEqual([
-      "sugar",
-      "bricks",
-      "proteins",
-      "time",
-    ]);
+    legendHeld.open = true;
+    const named = [...page("troops", early).matchAll(/data-legend="([^"]+)"/g)];
+    expect(named.map(([, id]) => id)).toEqual(["sugar", "bricks", "proteins", "time"]);
+    legendHeld.open = false;
     const going = applyOrder(early, { type: "researchRank" }, early.now);
     if (!going.ok) throw new Error(going.error);
     expect(marks(going.state)).toHaveLength(0);

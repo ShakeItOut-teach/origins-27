@@ -1,9 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import type { ShareSource } from "../game/geneShares";
-import { legendOf } from "../game/facts";
-import { rankPriceIcons } from "../game/priceIcons";
-import { rankStep } from "../game/rankResearch";
 import { researchHelp } from "../game/research";
 import type { ResearchPart } from "../game/research";
 import { translate } from "../game/text";
@@ -13,9 +10,8 @@ import type { Lang } from "../game/text";
 import { DrillPanel } from "./DrillPanel";
 import { EvolutionPanel } from "./EvolutionPanel";
 import { GenesPanel } from "./GenesPanel";
-import { PageHead } from "./PageHead";
+import { RankHead } from "./RankHead";
 import { RankResearch } from "./RankResearch";
-import { ScreenLegend } from "./ScreenLegend";
 import "./ResearchView.css";
 
 interface Props {
@@ -59,17 +55,7 @@ export function ResearchView(props: Props) {
                 title={t("research.title.troops")}
               />
             ) : (
-              <div className="research-head">
-                <PageHead title={t("rub.troops")} />
-              </div>
-            )}
-            {!drills && rankStep(state).kind === "offer" && (
-              <ScreenLegend
-                lang={lang}
-                gesture="legendDrills"
-                entries={() => legendOf(lang, rankPriceIcons(state))}
-                testId="ranks-legend"
-              />
+              <RankHead state={state} lang={lang} />
             )}
             <RankResearch state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
           </>

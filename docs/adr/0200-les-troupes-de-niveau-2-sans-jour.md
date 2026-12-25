@@ -30,7 +30,7 @@ Le propriétaire a tranché le 25/12/2026, mot pour mot :
    serait deux nouveautés à la fois (règle n° 1).
 4. **À l'écran**, la rubrique « Cellules filles » de l'onglet Évoluer, le lien du Centrosome et les niveaux sous cadenas suivent
    `rank2Troops`. L'arbre de la recherche militaire attend toujours `militaryResearch` : avant, ni la page ni
-   le lien du Centrosome ne disent « Recherche militaire », et le « ? » de la page nomme le prix du niveau (G-60). Un
+   le lien du Centrosome ne disent « Recherche militaire », et le seul « ? » de la page nomme le prix du niveau, et les gains du Réticulum à qui vient de lui (G-60). Un
    organite encore fermé que demande un niveau n'est pas nommé : l'écran dit seulement le jour où il s'ouvre (F-03). La règle
    du moteur ne change pas.
 5. **Le tuto du niveau 2 vient au chapitre 5, et seulement quand sa recherche peut partir** (`tutorialTimely`). Lancé plus tôt,
