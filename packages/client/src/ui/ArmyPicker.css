@@ -145,6 +145,11 @@
   color: var(--text-soft);
 }
 
+.army-level[data-closed]:not([aria-pressed="true"]) .troop-rank {
+  outline: 1px dashed var(--text-soft);
+  outline-offset: -1px;
+}
+
 .army-level-count {
   display: flex;
   align-items: center;

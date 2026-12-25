@@ -99,22 +99,10 @@
   height: auto;
 }
 
-.troop-stage.is-closed .troop-glyph .glyph {
-  --glyph-ink: var(--text-soft);
-  --glyph-shade: var(--rule);
-  --glyph-prussian: var(--rule);
-  --glyph-madder: var(--rule);
-  --glyph-gamboge: var(--rule);
-  --glyph-verdigris: var(--rule);
-  --glyph-soft: var(--rule);
-}
-
-.troop-stage.is-closed .stat-glyph {
+.troop-stage-figure > .line-icon {
   position: absolute;
-  top: calc(50% - 16px);
-  left: calc(50% - 16px);
-  width: 32px;
-  height: 32px;
+  top: calc(50% - 12px);
+  left: calc(50% - 12px);
 }
 
 @media (max-width: 359px) {

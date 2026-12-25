@@ -33,6 +33,17 @@
   font-weight: 500;
 }
 
+.troops .is-closed .troop-glyph .glyph {
+  --glyph-shade: var(--rule);
+  --glyph-prussian: var(--rule);
+  --glyph-madder: var(--rule);
+  --glyph-gamboge: var(--rule);
+  --glyph-verdigris: var(--rule);
+  --glyph-soft: var(--rule);
+
+  color: var(--text-soft);
+}
+
 .troops-why {
   display: grid;
   flex: 0 1 auto;

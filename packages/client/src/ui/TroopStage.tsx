@@ -10,7 +10,8 @@ import { fillText, formatCount, formatShortCount } from "../game/text";
 import type { Lang } from "../game/text";
 import { GrowingCount } from "./GrowingCount";
 import { PreyIcon, TroopIcon } from "./icons";
-import { StatGlyph, TroopFigure } from "./TroopFigure";
+import { LineIcon } from "./LineIcon";
+import { TroopFigure } from "./TroopFigure";
 import "./TroopStage.css";
 
 interface Props {
@@ -86,7 +87,7 @@ export function TroopStage({ state, lang, level, closed }: Props) {
     >
       <span className="troop-stage-figure">
         <TroopIcon id={troop} size={32} alive={closed === null ? "swim" : "still"} />
-        {closed !== null && <StatGlyph name="lock" />}
+        {closed !== null && <LineIcon name="lock" size={24} />}
       </span>
       <div className="troop-stage-words">
         <h3 className="troop-stage-name" data-long={name.length > 13 ? "" : undefined}>

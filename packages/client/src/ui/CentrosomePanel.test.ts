@@ -285,7 +285,8 @@ describe("un niveau fermé (F-03, G-13, G-22)", () => {
 
   it("choisi : sa silhouette sous un cadenas, son niveau, ce qui manque ; ni nom ni force", () => {
     const html = level(player(true), "rotifer", 3);
-    expect(html).toContain('data-glyph="screen-lock"');
+    expect(stage(html)).toContain('data-icon="lock"');
+    expect(html).not.toContain('data-glyph="screen-lock"');
     expect(html).toContain(">Niveau 3<");
     expect(html).toMatch(/data-testid="stage-missing">Il vous manque\u00A0: \S/);
     expect(stage(html)).toContain('aria-label="Cellule fille fermée, niveau 3"');

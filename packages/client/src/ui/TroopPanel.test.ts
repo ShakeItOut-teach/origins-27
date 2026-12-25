@@ -90,10 +90,20 @@ describe("chaque feuille ne porte que son composant (F-08, F-09)", () => {
   });
 
   it("une silhouette fermée est grise par les couleurs de la gravure, sans filtre ni transparence", () => {
-    expect(rule(".troop-stage.is-closed .troop-glyph .glyph")).toContain(
-      "--glyph-ink: var(--text-soft);",
+    expect(rule(".troops .is-closed .troop-glyph .glyph")).toContain(
+      "\n  color: var(--text-soft);",
     );
-    expect(read("TroopStage")).not.toMatch(/filter:|opacity:/);
+    for (const name of ["TroopPanel", "TroopStage", "ArmyPicker"])
+      expect(read(name), name).not.toMatch(/filter:|opacity:/);
+  });
+
+  it("un niveau fermé a un filet en pointillé ; choisi, il garde le cercle à l'accent (G-07)", () => {
+    expect(rule('.army-level[data-closed]:not([aria-pressed="true"]) .troop-rank')).toContain(
+      "outline: 1px dashed var(--text-soft);",
+    );
+    expect(rule('.army-level[aria-pressed="true"] .troop-rank')).toContain(
+      "outline: 2px solid var(--accent);",
+    );
   });
 });
 
