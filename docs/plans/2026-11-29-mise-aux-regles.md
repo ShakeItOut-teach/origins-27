@@ -1904,6 +1904,9 @@ Avant la première étape d'`App.tsx` : le test par palier de R-102, qui fige la
 - **Terminé quand :** `App.tsx` a perdu ces deux composants ; R-102 vert.
 - **Attend :** R-102
 - **Écarts couverts :** (préparation de écrans n° 6, couvert par R-81)
+- **Avancement :** le choix de mutation est sorti d'`App.tsx` le 08/12/2026 (son fichier a été retiré le
+  23/12/2026), `canAfford` le 14/12/2026 vers `game/afford.ts`, sans attendre la fiche, et la fiche
+  d'organite le 25/12/2026 vers `ui/OrganelleSheet.tsx`. Reste R-102.
 
 ### R-71 — App.tsx, étape 2 : une bannière de note unique
 
