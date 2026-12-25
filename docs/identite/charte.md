@@ -417,7 +417,7 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
 (`identite-directions\gravures-apex.html`). L'écran d'objectif de l'arrivée sert au téléphone une copie réduite
 à 640 points de large (`public/apex/640/`, `scripts/make-small-gravures.cjs`) ; la figure de
 1200 × 760 reste la source et sert au grand écran. De même, le médaillon d'un héros charge une
-vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure.
+vignette de 120 points (`public/heros/medaillon/`), sa planche la grande gravure.
 
 ## 8. Mouvement
 
