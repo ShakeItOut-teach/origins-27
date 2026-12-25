@@ -28,3 +28,4 @@ export { attackEndsShield } from "./protection";
 export { forceAgainst, higherRivals, isPlayerId, rivalFace } from "./rivals";
 export { marginSpan } from "./span";
 export { humanSeen, nextSpyAt } from "./spy";
+export { shownHue } from "./vitrine";

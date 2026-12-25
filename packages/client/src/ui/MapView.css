@@ -67,6 +67,10 @@
   will-change: transform;
 }
 
+.map-layer > * > * {
+  --cell: 0px;
+}
+
 .map-spot,
 .map-dot,
 .map-home,
@@ -123,14 +127,14 @@
   background: var(--night);
 }
 
-.map-ring img {
+.map-ring .cut-art {
   width: 42px;
   height: 42px;
   object-fit: contain;
   pointer-events: none;
 }
 
-.map-spot.is-resting img {
+.map-spot.is-resting .cut-art {
   opacity: 0.4;
 }
 
@@ -233,7 +237,7 @@
   height: 48px;
 }
 
-.map-drop .map-ring img {
+.map-drop .map-ring .cut-art {
   width: 38px;
   height: 38px;
 }
@@ -243,7 +247,7 @@
   height: 44px;
 }
 
-.map-ocean .is-near .map-ring img {
+.map-ocean .is-near .map-ring .cut-art {
   width: 36px;
   height: 36px;
 }
@@ -271,6 +275,11 @@
   padding: var(--space-1);
   border-radius: 50%;
   background: var(--signature);
+}
+
+.map-home-face {
+  border-radius: 50%;
+  background: var(--night);
 }
 
 .map-drop .map-home-ring {

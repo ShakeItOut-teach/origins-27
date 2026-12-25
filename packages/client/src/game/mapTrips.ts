@@ -3,8 +3,7 @@ import {
   findPredator,
   playerCell,
   playerDeposit,
-  seasonDay,
-  seenOrganisms,
+  seenOrganism,
   slotOf,
   sortieTo,
   visiblePlaces,
@@ -31,9 +30,8 @@ export function aimedCell(state: PlayerState, id: string): OceanCell | null {
   const at = (spot: OceanCell | null | undefined): OceanCell | null =>
     spot === null || spot === undefined ? null : { x: spot.x, y: spot.y };
   const place = slotOf(id);
-  const seen = seenOrganisms(state, seasonDay(state, state.now));
   return (
-    at(seen.find(({ slot }) => slot === place)) ??
+    at(place === null ? null : seenOrganism(state, place)) ??
     at(playerDeposit(state, id, since)) ??
     at(findPredator(state.worldSeed, id, since)) ??
     at(findEvent(state.worldSeed, id, since))

@@ -80,6 +80,8 @@ export const enGuardGestures = {
   "gesture.pigViolet": "Mars violet chosen",
   "gesture.portraitLocked": "Portrait: a locked choice touched",
   "gesture.portraitPath": "Portrait: the link to what is missing followed",
+  "gesture.playerOpen": "Player sheet: opened from the ranking",
+  "gesture.playerMap": "Player sheet: “Show on the map”",
   "gesture.queueIdleSeen": "“Nothing running” badge seen",
   "gesture.queueIdleFix": "“Nothing running” badge cleared during the visit",
   "gesture.keyTab": "Tab opened with the keyboard (1 to 6)",
@@ -233,5 +235,4 @@ export const enGuardGestures = {
   "rub.team": "Team",
   "rub.companion": "Companion",
   "tuto.Companion.title": "The companion",
-  "portrait.cell": "Their cell",
 } as const satisfies Record<keyof typeof frGuardGestures, string>;

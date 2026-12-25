@@ -41,7 +41,6 @@ const GUARD_ONLY_NAMES = [
   "rub.team",
   "rub.companion",
   "tuto.Companion.title",
-  "portrait.cell",
 ];
 
 function drawn(gesture: string, lang: Lang): string {
@@ -75,7 +74,7 @@ describe("les textes des écrans du gardien (ADR 0202)", () => {
     expect(guardScreenText("fr", "resource.sugar", true)).not.toBe(fr["resource.sugar"]);
   });
 
-  it("les noms des onglets, du tuto et de la figure que seul le gardien lit restent hors des tables communes", () => {
+  it("les noms des onglets et du tuto que seul le gardien lit restent hors des tables communes", () => {
     for (const [common, guard] of [
       [fr, frGuard],
       [en, enGuard],

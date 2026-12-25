@@ -2,8 +2,11 @@ import { HERO_IDS, OUTLINE_IDS } from "@o27/data";
 import { createElement } from "react";
 import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import * as shapes from "../cell/portraitShape";
 import { Portrait } from "./Portrait";
+
+vi.mock("../cell/portraitShape", { spy: true });
 
 type Props = ComponentProps<typeof Portrait>;
 
@@ -22,6 +25,12 @@ const html = (change: Partial<Props> = {}): string =>
 const image = (markup: string): string => /href="([^"]+)"/.exec(markup)?.[1] ?? "";
 
 describe("le dessin du portrait (ADR 0191)", () => {
+  it("à 40 px seulement, la forme se calcule en petit", () => {
+    const drawn = vi.mocked(shapes.portraitShape).mockClear();
+    for (const size of ["icon", "case", "big"] as const) html({ size });
+    expect(drawn.mock.calls.map(([, , small]) => small)).toEqual([true, false, false]);
+  });
+
   it("à 40 px et dans une case, la petite tête suffit", () => {
     expect(image(html({ figure: "tyrannosaur", size: "icon" }))).toContain("/petit/");
     expect(image(html({ figure: "tyrannosaur", size: "big" }))).not.toContain("/petit/");

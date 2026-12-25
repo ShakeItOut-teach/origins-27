@@ -40,6 +40,18 @@ describe("la forme d'un portrait (ADR 0191)", () => {
       expect(radius(outline)).toBeLessThan(radius("membrane"));
   });
 
+  it("à 40 px, rien n'est calculé qui ne se dessine pas", () => {
+    const small = portraitShape(3, "cilia", true);
+    const big = portraitShape(3, "cilia");
+    expect(small.inside.vesicles).toEqual([]);
+    expect(small.inside.mitochondria).toEqual([]);
+    expect(small.hatches).toBe("");
+    expect(big.inside.vesicles.length * big.inside.mitochondria.length).toBeGreaterThan(0);
+    expect(small.inside.nucleus).toEqual(big.inside.nucleus);
+    expect(small.ring(1)).toBe(big.ring(1));
+    expect(small.shine).toBe(big.shine);
+  });
+
   it("à 40 px, moins de cils et de plaques qu'en grand", () => {
     const count = (path: string): number => path.split("M").length - 1;
     expect(count(ciliaPath(3, true))).toBeLessThan(count(ciliaPath(3, false)));

@@ -78,6 +78,8 @@ export const frGuardGestures = {
   "gesture.pigViolet": "Violet de Mars choisi",
   "gesture.portraitLocked": "Portrait\u00A0: un choix sous cadenas touché",
   "gesture.portraitPath": "Portrait\u00A0: le lien vers ce qui manque suivi",
+  "gesture.playerOpen": "Fiche d’un joueur\u00A0: ouverte depuis le classement",
+  "gesture.playerMap": "Fiche d’un joueur\u00A0: «\u00A0Voir sur la carte\u00A0»",
   "gesture.queueIdleSeen": "Pastille « rien ne tourne » vue",
   "gesture.queueIdleFix": "Pastille « rien ne tourne » éteinte pendant la visite",
   "gesture.keyTab": "Onglet ouvert au clavier (1 à 6)",
@@ -231,5 +233,4 @@ export const frGuardGestures = {
   "rub.team": "Équipe",
   "rub.companion": "Compagnon",
   "tuto.Companion.title": "Le compagnon",
-  "portrait.cell": "Sa cellule",
 } as const;

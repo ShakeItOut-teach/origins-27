@@ -3,7 +3,9 @@ import type { PlayerState } from "@o27/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { placeLine } from "../game/coords";
 import { dockTools, topTools } from "../game/mapTools";
+import { declared } from "../game/sheetRules";
 import { raid, sent, trip, troopPlayer } from "../game/sorties.fixture";
+import { readSheet } from "../game/tokenSheet.fixture";
 import type * as UseFrame from "../game/useFrame";
 import { FRAME, map, state, stubShelf } from "./mapView.fixture";
 
@@ -51,6 +53,42 @@ describe("la goutte, de près", () => {
     const html = map(true);
     for (const gone of ["map-drop-view", "map-home", "map-to-drop", "map-to-ocean"]) {
       expect(has(html, gone), gone).toBe(false);
+    }
+  });
+});
+
+const placedDepths = (html: string): readonly number[] => {
+  const from = html.slice(html.lastIndexOf("<div", html.indexOf('data-testid="map-layer"')));
+  const depths: number[] = [];
+  let depth = 0;
+  for (const [tag, close, inside = ""] of from.matchAll(/<(\/?)[a-zA-Z]+((?:"[^"]*"|[^">])*)>/g)) {
+    if (close === "/") depth -= 1;
+    else {
+      if (/style="[^"]*--x:/.test(inside)) depths.push(depth);
+      if (!tag.endsWith("/>") && !/^<(?:img|input|br)\b/.test(tag)) depth += 1;
+    }
+    if (depth === 0) break;
+  }
+  return depths;
+};
+
+describe("un zoom ne recalcule que la place des repères (F-16)", () => {
+  it("la taille d'une case, réécrite à chaque image, s'arrête au premier enfant d'un repère", () => {
+    const css = readSheet("../ui/MapView.css");
+    expect(declared(css, ".map-spot, .map-dot, .map-home, .map-mark", "top")).toContain("--cell");
+    expect(declared(css, ".map-layer > * > *", "--cell")).toBe("0px");
+  });
+
+  it("tout ce qui se place par sa case est donc posé à même la couche", () => {
+    const move = { x: 12, y: -40, startsAt: state.now, arrivesAt: state.now + 7_200_000 };
+    for (const [mark, one] of [
+      ['data-testid="move-target"', { ...state, move }],
+      ['data-testid="map-dot"', { ...state, slot: 190 }],
+      ['role="timer"', { ...sent(troopPlayer(), raid(0)), slot: 190 }],
+    ] as const) {
+      const html = map(true, { state: one });
+      expect(html).toContain(mark);
+      expect(new Set(placedDepths(html)), mark).toEqual(new Set([1]));
     }
   });
 });

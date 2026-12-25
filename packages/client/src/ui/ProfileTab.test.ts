@@ -8,9 +8,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { mountLive } from "../game/liveHooks.fixture";
 import type { Live } from "../game/liveHooks.fixture";
+import { networkLine } from "../game/network.fixture";
 import { portraitChoices } from "../game/portraitChoice";
 import type * as choice from "../game/portraitChoice";
 import { propsOf, walk } from "./heldHooks.fixture";
+import { PlayerFace } from "./PlayerFace";
+import { Portrait } from "./Portrait";
 import { PortraitCase } from "./PortraitCase";
 import { PortraitCompose } from "./PortraitCompose";
 import { PortraitNote } from "./PortraitNote";
@@ -25,6 +28,8 @@ vi.mock("../game/portraitChoice", async (original) => {
   const real = await original<typeof choice>();
   return { ...real, portraitChoices: vi.fn(real.portraitChoices) };
 });
+
+type Face = ComponentProps<typeof PlayerFace>;
 
 const BORN = createPlayer(1, 0, 0);
 const OWNED = { "heros-ammonite": { level: 1, stars: 1, experience: 0 } } as const;
@@ -65,15 +70,16 @@ function play(tier: number, change: Partial<PlayerState> = {}) {
     else shown.set(held);
     return shown?.tree() ?? null;
   };
-  const press = (testId: string): void => {
-    const parts = walk(view()).flatMap((node) =>
+  const nodes = () =>
+    walk(view()).flatMap((node) =>
       typeof node.type === "function" && node.type.name === "Parts"
         ? walk((node.type as (props: unknown) => unknown)(node.props))
         : [node],
     );
-    const found = (parts as ReactElement<{ "data-testid"?: string; onClick?: () => void }>[]).find(
-      (node) => node.props["data-testid"] === testId,
-    );
+  const press = (testId: string): void => {
+    const found = (
+      nodes() as ReactElement<{ "data-testid"?: string; onClick?: () => void }>[]
+    ).find((node) => node.props["data-testid"] === testId);
     if (found === undefined) throw new Error(`${testId} absent`);
     found.props.onClick?.();
   };
@@ -91,6 +97,7 @@ function play(tier: number, change: Partial<PlayerState> = {}) {
   return {
     tab,
     view,
+    nodes,
     hide: (hidden: boolean) => {
       tab.set({ ...props, hidden });
     },
@@ -140,6 +147,23 @@ describe("le Profil : composer sa photo (ADR 0191)", () => {
     expect(game.sent).toEqual([
       { type: "choosePortrait", figure: "heros-ammonite", water: "cobalt", outline: "cilia" },
     ]);
+  });
+
+  it("une tête qui ne vient pas laisse la cellule dans l'aperçu et dans le bouton de la figure", () => {
+    networkLine();
+    const portrait = { figure: "heros-ammonite", water: "cobalt", outline: "cilia" } as const;
+    const faces = (play(0, { heroes, portrait }).nodes() as ReactElement<Face>[]).filter(
+      ({ type, props }) => type === PlayerFace && props.look.figure !== null,
+    );
+    expect(faces.map(({ props }) => props.size)).toEqual(["big", "icon"]);
+    for (const { props } of faces) {
+      const face = mountLive(PlayerFace, props);
+      const drawn = (): ComponentProps<typeof Portrait> | null => propsOf(face.tree(), Portrait);
+      expect(drawn()?.figure).toBe("heros-ammonite");
+      drawn()?.onMissing?.("heros-ammonite");
+      expect(drawn()).toMatchObject({ figure: "cell", water: "cobalt" });
+    }
+    vi.unstubAllGlobals();
   });
 
   it("toucher ce qu'on porte déjà n'envoie rien", () => {

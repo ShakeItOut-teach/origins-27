@@ -8,7 +8,7 @@ import { noteGesture } from "../game/gestures";
 import { useKeptOpen } from "../game/keptOpen";
 import { SHOW_ALL } from "../game/mapFilter";
 import { focusMove, useFocusSpot } from "../game/mapFocus";
-import { rivalAtCell } from "../game/mapBeings";
+import { rivalAsked } from "../game/mapBeings";
 import { dockTools, topTools } from "../game/mapTools";
 import { refocus } from "../game/refocus";
 import { translate } from "../game/text";
@@ -44,6 +44,10 @@ interface Props {
   readonly onHome: () => void;
 }
 
+const toLegend = (): void => {
+  refocus('[data-testid="cut-legend-open"]', { preventScroll: true });
+};
+
 function MapViewNow(props: Props) {
   const { state, lang, hidden } = props;
   const { showPrey, showWorld, showPredators } = props;
@@ -69,9 +73,9 @@ function MapViewNow(props: Props) {
   const toStart = (): void => {
     setAim({ spot: null, close: true });
   };
-  const focus = useRef<(spot: OceanCell, marked: boolean) => void>(() => undefined);
-  focus.current = (spot, marked) => {
-    const found = showWorld ? (rivalAtCell(state, spot)?.id ?? null) : null;
+  const focus = useRef<(spot: OceanCell, marked: boolean, id?: string) => void>(() => undefined);
+  focus.current = (spot, marked, id) => {
+    const found = showWorld ? rivalAsked(state, spot, id) : null;
     const move = focusMove(marked, found, showWorld);
     if (move === null || !showWorld) return;
     setTable(false);
@@ -79,14 +83,15 @@ function MapViewNow(props: Props) {
     else goTo(spot, true);
     if (move.kind === "open") setOpen({ type: "target", id: move.id });
     if (move.kind === "mark") setMark(spot);
+    if (marked) toLegend();
   };
   useCellMoved(playerCell(state), () => {
     kept.current = null;
     toStart();
   });
   useFocusSpot(
-    useCallback((spot, marked) => {
-      focus.current(spot, marked);
+    useCallback((spot, marked, id) => {
+      focus.current(spot, marked, id);
     }, []),
     hidden,
   );
@@ -114,7 +119,7 @@ function MapViewNow(props: Props) {
               onOpen={setOpen}
               onBack={() => {
                 setTable(false);
-                refocus('[data-testid="cut-legend-open"]', { preventScroll: true });
+                toLegend();
               }}
             />
           )

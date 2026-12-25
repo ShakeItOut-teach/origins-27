@@ -1,4 +1,4 @@
-import { describeCreature } from "@o27/core";
+import { shownHue } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 
 export interface OwnCell {
@@ -7,5 +7,5 @@ export interface OwnCell {
 }
 
 export function ownCell(state: PlayerState): OwnCell {
-  return { hue: describeCreature(state).hue, seed: state.slot };
+  return { hue: shownHue(state), seed: state.slot };
 }
