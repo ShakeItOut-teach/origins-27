@@ -329,7 +329,7 @@ async function lastLine(page) {
   })()`);
   await sleep(150);
   return page.evaluate(`(() => {
-    const line = document.querySelector('[data-testid^="upgrade-"]').getBoundingClientRect();
+    const line = document.querySelector('[data-testid="troops-research"]').getBoundingClientRect();
     const tray = document.querySelector('[data-testid="troop-tray"]').getBoundingClientRect();
     return line.bottom <= tray.top + 0.5
       ? []
@@ -422,13 +422,9 @@ async function longNames(browser, size) {
 }
 
 async function more(page, size) {
-  const found = await unfold(page, "upgrade-fold");
-  await shoot(page, OUT, size, "ameliorer");
-  await page.evaluate(`document.querySelector(".troops-scroll").scrollTo(0, 0)`);
-  await page.tap(".sheet-help");
+  await page.tap(`.sheet ${byId("legend-open")}`);
   await sleep(400);
   await shoot(page, OUT, size, "aide");
-  return found;
 }
 
 async function inQueue(browser, size) {
@@ -439,8 +435,7 @@ async function inQueue(browser, size) {
     if (element === null) return "absent";
     const tray = document.querySelector('[data-testid="troop-tray"]').getBoundingClientRect();
     const { top, bottom } = element.getBoundingClientRect();
-    const zone = document.querySelector(".troops-scroll").getBoundingClientRect();
-    return bottom <= tray.top && top >= zone.top ? "vu" : "caché";
+    return bottom <= tray.top && top >= 0 ? "vu" : "caché";
   })()`;
   try {
     const rest = await page.evaluate(measure);
@@ -448,9 +443,8 @@ async function inQueue(browser, size) {
       ["sheet-building", "Améliorer"],
       ["sheet-queued", "Mettre en file"],
     ]) {
-      found.push(...(await unfold(page, "upgrade-fold")));
       const label = await page.evaluate(
-        `document.querySelector('[data-testid="sheet-action"]')?.textContent`,
+        `document.querySelector('[data-testid="sheet-action"] strong')?.textContent`,
       );
       if (label !== wanted) found.push(`le bouton dit « ${String(label)} », pas « ${wanted} »`);
       await shoot(page, OUT, size, id === "sheet-queued" ? "mettre-en-file" : "ameliorer-long");
@@ -492,7 +486,7 @@ async function pictures(browser, size) {
         found.push(...moved({ ...rest, tiles: open.tiles }, [{ troop: scene.name, ...open }]));
       }
       await shoot(page, OUT, size, scene.name);
-      if (scene.name === "premiere-visite") found.push(...(await more(page, size)));
+      if (scene.name === "premiere-visite") await more(page, size);
     } finally {
       await page.close();
     }
@@ -540,7 +534,7 @@ async function onShortScreen(browser) {
       if ((await page.evaluate(picked)) !== `troop-pick-${troop}`)
         found.push(`${troop} : n'a pas été choisie`);
     }
-    await bring('[data-testid^="upgrade-"]');
+    await bring('[data-testid="troops-research"]');
     await shoot(page, OUT, SHORT, "lignes");
     await bring('[data-testid^="train-"]');
     await shoot(page, OUT, SHORT, "naitre");
