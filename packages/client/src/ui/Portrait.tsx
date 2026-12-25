@@ -120,7 +120,7 @@ function PortraitFigure(props: PortraitProps) {
   const { figure, water, outline, hue, seed, size, locked = false, onMissing } = props;
   const small = size === "icon";
   const clip = useId();
-  const shape = useMemo(() => portraitShape(seed, outline), [seed, outline]);
+  const shape = useMemo(() => portraitShape(seed, outline, small), [seed, outline, small]);
   const membrane = shape.ring(1);
   const veiled = locked && figure !== null;
   return (
