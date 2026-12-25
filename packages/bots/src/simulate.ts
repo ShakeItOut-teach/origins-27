@@ -3,6 +3,7 @@ import {
   advance,
   applyOrder,
   createPlayer,
+  organelleOpen,
   harvestRoom,
   onTheWay,
   partySize,
@@ -139,9 +140,7 @@ function isPresent(profile: Profile, second: number): boolean {
  * c'est elle qui ouvre la chasse (journal d'équilibrage, 19/12/2026).
  */
 function toBuild(state: PlayerState): OrganelleId[] {
-  const open = ORGANELLE_IDS.filter(
-    (id) => state.organelles[id] === 0 && BALANCE.organelles[id].tier <= state.tier,
-  );
+  const open = ORGANELLE_IDS.filter((id) => state.organelles[id] === 0 && organelleOpen(state, id));
   const nurseryFirst = state.tier >= 4 && plannedLevel(state, "nursery") === 0;
   return nurseryFirst ? open.filter((id) => id === "nursery") : open;
 }

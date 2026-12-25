@@ -14,6 +14,7 @@ import {
   advance,
   applyOrder,
   createPlayer,
+  organelleOpen,
   levelCost,
   placeOffer,
   plannedLevel,
@@ -22,7 +23,7 @@ import {
   visiblePlaces,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, HEROES, ORGANELLE_IDS, RETIRED_ORGANELLES, elementTier } from "@o27/data";
+import { HEROES, ORGANELLE_IDS, elementTier } from "@o27/data";
 import type { Order, TutorialId } from "@o27/data";
 import { genesToChoose } from "./genes";
 import { isGathering } from "./groups";
@@ -92,7 +93,7 @@ export function nextStepOrder(state: PlayerState): Order | null {
   let best: Order | null = null;
   let bestLevel = Number.POSITIVE_INFINITY;
   for (const id of ORGANELLE_IDS) {
-    if (BALANCE.organelles[id].tier > state.tier || RETIRED_ORGANELLES.includes(id)) continue;
+    if (!organelleOpen(state, id)) continue;
     const order: Order = { type: state.organelles[id] === 0 ? "build" : "upgrade", organelle: id };
     if (!applyOrder(state, order, state.now).ok) continue;
     const planned = plannedLevel(state, id);

@@ -11,6 +11,7 @@ import {
   plannedLevel,
   queueHasRoom,
   apexOffer,
+  organelleOpen,
   allianceView,
   applyOrder,
   canTrain,
@@ -36,7 +37,6 @@ import {
   researchOffer,
   techLevel,
   troopShown,
-  upkeepRate,
   cellDistance,
   visiblePlaces,
   visiblePrey,
@@ -63,6 +63,7 @@ export type { DayReport } from "./day-report";
 import { pathOrder, previews, withPathTroop, type PathPreview } from "./paths";
 import { raidTarget, trainChoice, upkeepBudget } from "./raider";
 import { collectRewards } from "./heroes";
+import { plannedUpkeep, spliceOrders } from "./splicer";
 import { bestDeposit, canGather, canSendGroup, isOpenTarget, strikes } from "./groups";
 import type { Closing, HumanProfile } from "./profiles";
 
@@ -233,8 +234,9 @@ export function simulateHuman(options: HumanOptions): HumanReport {
   const train = (now: number): void => {
     const choice = pathOrder(state, options.seed, options.paths);
     if (choice !== null) send(choice, now);
-    if (!canTrain(state) || state.training !== null) return;
     const budget = upkeepBudget(state);
+    for (const order of spliceOrders(state, options, budget)) send(order, now);
+    if (!canTrain(state) || state.training !== null) return;
     // La cellule de plus haut rang que son palier et sa recherche lui ouvrent (ADR 0112).
     const rank2 = TROOP_IDS.filter(
       (id) => BALANCE.troops[id].family !== null && troopShown(state, id),
@@ -245,9 +247,8 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     );
     // Le grand pilleur fait d'abord naître les Porteuses qui lui manquent pour rapporter son butin.
     const pick = trainChoice(state, options, now, withPathTroop(state, rank2[0] ?? rank1));
-    const data = BALANCE.troops[pick.troop];
-    const each = data.upkeep * BALANCE.troopUpkeep.milliPerSecond;
-    const room = Math.floor((budget - upkeepRate(state)) / each);
+    const each = BALANCE.troops[pick.troop].upkeep * BALANCE.troopUpkeep.milliPerSecond;
+    const room = Math.floor((budget - plannedUpkeep(state)) / each);
     const count = Math.min(room, payable(state, pick.troop), pick.most);
     if (count > 0) send({ type: "trainTroop", troop: pick.troop, count }, now);
     if (rank2.length > 0)
@@ -439,7 +440,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     options.observe?.dayEnd?.(state, day);
 
     // Les organites retirés (ADR 0135) ne montent plus : « tous », ce sont ceux que l'APEX demande.
-    const open = APEX_ORGANELLES.filter((id) => BALANCE.organelles[id].tier <= state.tier);
+    const open = APEX_ORGANELLES.filter((id) => organelleOpen(state, id));
     const maxed = open.filter((id) => state.organelles[id] >= maxLevelOf(state, id));
     reach("premier organite au niveau maximum", maxed.length > 0);
     reach("tous les organites au niveau maximum", state.tier >= 7 && maxed.length === open.length);
