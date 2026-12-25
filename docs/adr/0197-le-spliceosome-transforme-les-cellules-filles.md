@@ -114,6 +114,9 @@ rôles et des niveaux (`ArmyPicker`), le curseur, le prix et le bouton du bas (`
 15. **La page s'ouvre toujours sur « un niveau »**, jamais sur « Lvl max », qui coûte plus cher.
 16. **La dernière cellule fille transformée** se retrouve choisie à la prochaine ouverture, s'il en reste de libres.
 17. **La ligne de la file commence par le lot qu'« Annuler » retire**, comme au Centrosome.
+18. **Dans cette ligne, un nombre ne se coupe jamais**, aux deux bâtiments. Le premier lot est toujours entier, en format court au-delà
+    de dix mille (« 98,7k »). Les suivants se montrent entiers ou pas du tout, et « … » dit à part qu'il en reste. Si la place manque
+    encore, c'est la durée qui disparaît : la file dépliée la donne.
 
 ## Équilibre
 
@@ -156,7 +159,12 @@ son plafond, 40 % de l'unité APEX, qui ne dépend que des bâtiments. L'armée 
 cellules filles du premier jour. Le contrôle du tournoi n'était vert que dans son monde à lui : bâti et jamais utilisé, le Spliceosome
 laissait déjà le présent en battre plus de 90 % dans sept des huit autres.
 
-**Choix de Claude, à confirmer :**
+**Décidés par le propriétaire.** Il a répondu le 25/12/2026, mot pour mot, aux deux questions que ces réglages posaient :
+
+> « Oui c'est bon pour les deux 67 et 68 »
+
+La question 67 demandait si ces quatre réglages lui convenaient. La 68, si un joueur très actif peut rester premier du classement plus
+de trois jours en fin de saison, à ajuster après les premières vraies parties : c'est oui.
 
 - **Un prédateur donne 20 % de protéines de plus** : 72, 210 et 528, au lieu de 60, 175 et 440. Un nouveau besoin de protéines demande des
   protéines en plus. Rien ne coûte plus cher, rien n'attend. L'ADR 0161 avait fait pareil pour les trois sorties.
@@ -209,7 +217,8 @@ rend vert.
 - qui ne pille jamais n'a pas tout au rang 20 avant la fin dans 16 mondes sur 40, contre 12 avant. Avec les Jonctions, c'était un
   monde sur deux ;
 - le contrôle « rarement la tête du classement » ne regarde que le monde du test. Ailleurs, le présent est encore premier plus de trois
-  jours dans 21 mondes sur 40, contre 30 avant ces réglages. Le propriétaire n'a pas encore été interrogé là-dessus.
+  jours dans 21 mondes sur 40, contre 30 avant ces réglages. Le propriétaire l'accepte (question 68) ; à revoir après les premières
+  vraies parties.
 
 Le contrôle des simulés se fait maintenant aussi sur les huit mondes (`packages/bots/mondes/equilibre.test.ts`), aux mêmes seuils : un
 seul monde avait trompé.
