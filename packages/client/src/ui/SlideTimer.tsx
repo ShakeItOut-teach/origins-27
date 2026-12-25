@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Point } from "../game/slideLayout";
+import "./SlotMarks.css";
 import "./SlideTimer.css";
 
 export function SlideTimer(props: { readonly left: string | null; readonly seat: Point | null }) {
