@@ -73,7 +73,7 @@ describe("ce qu'on choisit (charte, § 3)", () => {
   it("44 px au moins sous le doigt (F-07)", () => {
     expect(rule(".army-level")).toMatch(/min-height: var\(--touch\);/);
     expect(rule(".births-line")).toContain("height: var(--touch);");
-    expect(css).toMatch(/\.army-role \{\s*align-content: start;\s*min-height: 64px;/);
+    expect(css).toMatch(/\.army-role \{\s*align-content: start;\s*min-height: 66px;/);
   });
 });
 
