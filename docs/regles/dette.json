@@ -364,7 +364,7 @@
       "packages/client/src/game/stock.ts": 26,
       "packages/client/src/game/store-return.test.ts": 18,
       "packages/client/src/game/store.test.ts": 2,
-      "packages/client/src/game/store.ts": 48,
+      "packages/client/src/game/store.ts": 47,
       "packages/client/src/game/story-data.test.ts": 2,
       "packages/client/src/game/tabs.test.ts": 17,
       "packages/client/src/game/tabs.ts": 49,
