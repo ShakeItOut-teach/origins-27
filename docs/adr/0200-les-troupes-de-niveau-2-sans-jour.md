@@ -97,7 +97,8 @@ Ce que cela change à la preuve, sans détour :
 - **Le palier 5, au jour 2 avec les rivaux** : tous les seuils tenaient, mais il restait un jour. Le propriétaire a choisi
   l'autre branche de la question 43.
 - **Retirer `minDay: 5` du palier 8** : le palier 7 le retient au jour 4, et les gènes s'ouvriraient avec.
-- **Monter le niveau, le prix ou la durée au palier 4** : le même seuil casse, et souvent d'autres (journal).
+- **Monter le niveau, le prix ou la durée au palier 4** : au moins un seuil casse à chaque essai, le même dans presque tous
+  (journal).
 
 ## Contrôles
 
