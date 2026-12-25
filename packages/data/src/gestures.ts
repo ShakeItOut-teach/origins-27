@@ -152,6 +152,7 @@ export const GESTURES = [
   "birthLotMax",
   "birthQueued",
   "birthsOutrun",
+  "birthsOpen",
   "autoHarvestNotice",
   "autoHarvestUnderstood",
   "buildingHomeLink",

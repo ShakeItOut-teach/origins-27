@@ -352,6 +352,19 @@ describe("les touchers", () => {
     expect(field.select).toHaveBeenCalledOnce();
   });
 
+  it("déplier la file est compté, la replier non (C-17)", () => {
+    const training = { troop: "toxic", remaining: 4, nextAt: T0 + 9_000 } as const;
+    const state = { ...player({ toxic: 3 }), training };
+    const touch = (open: boolean): void => {
+      const queue = BirthQueue({ state, lang: "fr", open, onOpen: nothing, onOrder: nothing });
+      byId(walk(queue), "births-line").onClick?.();
+    };
+    touch(false);
+    expect(pendingGestures(shelf)).toEqual({ birthsOpen: 1 });
+    touch(true);
+    expect(pendingGestures(shelf)).toEqual({ birthsOpen: 1 });
+  });
+
   it("la file vidée se referme : la naissance suivante garde la troupe", () => {
     const training = { troop: "toxic", remaining: 4, nextAt: T0 + 9_000 } as const;
     const { render } = screen({ ...player({ toxic: 3 }), training });

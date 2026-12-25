@@ -3,6 +3,7 @@ import type { Order } from "@o27/data";
 import { birthLines } from "../game/centrosome";
 import type { BirthLine } from "../game/centrosome";
 import { centrosomeText } from "../game/centrosomeText";
+import { noteGesture } from "../game/gestures";
 import { fillText, formatCount, formatShortCount } from "../game/text";
 import type { Lang } from "../game/text";
 import { undoOrder } from "../game/undo";
@@ -56,6 +57,7 @@ export function BirthQueue(
           aria-controls={open ? "births-list" : undefined}
           data-testid="births-line"
           onClick={() => {
+            if (!open) noteGesture("birthsOpen");
             onOpen(!open);
           }}
         >

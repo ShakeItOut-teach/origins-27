@@ -332,6 +332,7 @@ describe("gestes comptés", () => {
         "birthTyped",
         "birthSlid",
         "oldTroops",
+        "birthsOpen",
         "closedTroops",
         "birthLast",
         "birthLotTen",
