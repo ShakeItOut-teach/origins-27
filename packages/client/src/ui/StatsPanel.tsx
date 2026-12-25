@@ -1,6 +1,8 @@
 import type { TextKey } from "@o27/data";
 import type { GameStats, Share, FightStats, OceanStats } from "../game/community";
-import { formatAmount, translate } from "../game/text";
+import { guardText } from "../game/guardText";
+import type { GuardKey } from "../game/guardText";
+import { formatAmount } from "../game/text";
 import { feedbackRowText, percentText, playedText, valueOrNone } from "../game/stats-text";
 import { SeasonStatsLists } from "./ClosingStats";
 import type { Lang } from "../game/text";
@@ -15,8 +17,8 @@ interface Props {
  * ce qui est joué, d'où ils arrivent, et leurs avis. Que des totaux.
  */
 export function StatsPanel({ stats, lang }: Props) {
-  const t = (key: TextKey): string => translate(lang, key);
-  const totals: readonly (readonly [TextKey, number])[] = [
+  const t = (key: GuardKey): string => guardText(lang, key);
+  const totals: readonly (readonly [GuardKey, number])[] = [
     ["stats.players", stats.players],
     ["stats.today", stats.activeToday],
     ["stats.week", stats.active7Days],
@@ -24,7 +26,7 @@ export function StatsPanel({ stats, lang }: Props) {
     ["stats.installed", stats.installed],
   ];
   const mostPlayers = Math.max(1, ...stats.tiers.map((tier) => tier.players));
-  const shareList = (title: TextKey, list: readonly Share[], testId: string) =>
+  const shareList = (title: GuardKey, list: readonly Share[], testId: string) =>
     list.length > 0 && (
       <section data-testid={testId}>
         <h3 className="sheet-title">{t(title)}</h3>
@@ -221,7 +223,7 @@ function FightsList({
   t,
   fights,
 }: {
-  readonly t: (key: TextKey) => string;
+  readonly t: (key: GuardKey) => string;
   readonly fights: FightStats;
 }) {
   const sum = (pick: (day: FightStats["days"][number]) => number): number =>
@@ -297,7 +299,7 @@ function RefusalsList({
   t,
   refusals,
 }: {
-  readonly t: (key: TextKey) => string;
+  readonly t: (key: GuardKey) => string;
   readonly refusals: OceanStats["refusals"];
 }) {
   if (refusals.length === 0) return null;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { en, enAddress, enLink, fr, frAddress, frLink } from "./index";
+import { enGuard, frGuard } from "./guard";
 import { enLegal, frLegal } from "./i18n/legal";
 import { enScience, frScience } from "./i18n/science";
 import { enUpdates, enUpdatesScience, frUpdates, frUpdatesScience } from "./updates";
@@ -18,6 +19,8 @@ const ALL: readonly (readonly [string, Readonly<Record<string, string | undefine
   ["enAddress", enAddress],
   ["frLegal", frLegal],
   ["enLegal", enLegal],
+  ["frGuard", frGuard],
+  ["enGuard", enGuard],
   ["frScience", frScience],
   ["enScience", enScience],
   ["frUpdates", frUpdates],

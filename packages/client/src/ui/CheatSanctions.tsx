@@ -1,6 +1,6 @@
 import type { CheatMeasuresRead, CheatSanctionRead } from "@o27/data";
 import { measuresLine, sanctionLine } from "../game/cheat-judge";
-import { translate } from "../game/text";
+import { guardText } from "../game/guardText";
 import type { Lang } from "../game/text";
 
 interface Props {
@@ -23,10 +23,10 @@ export function CheatSanctions({ sanctions, measures, lang }: Props) {
       data-testid="cheat-sanctions"
     >
       <h3 className="sheet-title" id="cheat-sanctions">
-        {translate(lang, "cheat.sanctions")}
+        {guardText(lang, "cheat.sanctions")}
       </h3>
       {sanctions !== undefined && sanctions.length === 0 && (
-        <p className="account-note">{translate(lang, "cheat.sanctions.empty")}</p>
+        <p className="account-note">{guardText(lang, "cheat.sanctions.empty")}</p>
       )}
       {sanctions !== undefined && sanctions.length > 0 && (
         <ul className="cheat-accounts">
@@ -39,7 +39,7 @@ export function CheatSanctions({ sanctions, measures, lang }: Props) {
       )}
       {measures !== undefined && (
         <>
-          <h4 className="sheet-title">{translate(lang, "cheat.measures")}</h4>
+          <h4 className="sheet-title">{guardText(lang, "cheat.measures")}</h4>
           <p className="account-note" data-testid="cheat-measures">
             {measuresLine(measures, lang)}
           </p>

@@ -2,11 +2,12 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { guardText } from "../game/guardText";
+import type { GuardKey } from "../game/guardText";
 import { readMoveStats } from "../game/move-stats";
-import { translate } from "../game/text";
 import { MoveStatsList } from "./MoveStats";
 
-const t = (key: Parameters<typeof translate>[1]): string => translate("fr", key);
+const t = (key: GuardKey): string => guardText("fr", key);
 
 describe("la mesure du déménagement", () => {
   it("se relit champ par champ ; un champ absent ou faux vaut zéro", () => {

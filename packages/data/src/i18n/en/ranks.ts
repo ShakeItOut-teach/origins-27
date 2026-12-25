@@ -15,5 +15,4 @@ export const enRanks = {
   "ranks.pathRunning": "Level {n} daughter cells: research under way, {d}",
   "ranks.done": "Daughter cell level {n} reached",
   "ranks.doneText": "Its daughter cells join the list of births.",
-  "gesture.rankPathLink": "Daughter cells: next level path tapped",
 } as const;

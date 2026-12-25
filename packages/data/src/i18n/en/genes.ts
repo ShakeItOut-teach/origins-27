@@ -39,9 +39,4 @@ export const enGenes = {
   "genes.detail.lineageHow": "{n} genes of this family, one per row, open its lineage.",
   "genes.apex.title": "Your APEX",
   "genes.apex.text": "Your genes are all chosen. This is the lineage that will leave the water.",
-  "gesture.geneGrid": "Gene grid opened",
-  "gesture.genesOpen": "Genes: announcement shown",
-  "gesture.genesOpenGo": "Genes: page opened from the announcement",
-  "gesture.geneRowConfirm": "Genes: final choice shown",
-  "gesture.geneTraitsSwap": "Genes: strands crossed",
 } as const satisfies Record<keyof typeof frGenes, string>;

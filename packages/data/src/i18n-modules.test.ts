@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { enGuard, frGuard } from "./guard";
 import { en, fr } from "./index";
 import { enUpdates, frUpdates } from "./updates";
 
@@ -37,8 +38,8 @@ async function moduleKeys(lang: "fr" | "en"): Promise<Map<string, string[]>> {
  */
 describe("une clé de texte, un seul module", () => {
   for (const [lang, texts] of [
-    ["fr", { ...fr, ...frUpdates }],
-    ["en", { ...en, ...enUpdates }],
+    ["fr", { ...fr, ...frUpdates, ...frGuard }],
+    ["en", { ...en, ...enUpdates, ...enGuard }],
   ] as const) {
     it(`${lang} : aucune clé n'est écrite dans deux modules`, async () => {
       const keys = await moduleKeys(lang);

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CheatOutcome } from "../game/cheat";
 import { judgmentOf, startChoices } from "../game/cheat-judge";
 import type { CheatChoices, CheatReportRead } from "../game/cheat-judge";
-import { translate } from "../game/text";
+import { guardText } from "../game/guardText";
 import type { Lang } from "../game/text";
 import { CheatJudgeChoose } from "./CheatJudgeChoose";
 import { CheatJudgeConfirm } from "./CheatJudgeConfirm";
@@ -57,7 +57,7 @@ export function CheatJudge({ report, lang, disabled, onJudge }: Props) {
           go("choose");
         }}
       >
-        {translate(lang, "cheat.judge")}
+        {guardText(lang, "cheat.judge")}
       </button>
     );
   }

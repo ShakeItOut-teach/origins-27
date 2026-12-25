@@ -142,17 +142,4 @@ export const enHeroes = {
   "legend.slotOffense": "Attack: the offensive place, and what it adds",
   "legend.slotDefense": "Defence: the defensive place, and what it adds",
   "legend.heroesFound": "Heroes",
-
-  "gesture.heroSheet": "Heroes: a hero page opened",
-  "gesture.heroCapsule": "Heroes: a capsule opened",
-  "gesture.heroChain": "Heroes: capsules opened in a row",
-  "gesture.heroPartySkip": "Heroes: a celebration skipped by a touch",
-  "gesture.heroSummary": "Heroes: the summary of several chests seen",
-  "gesture.heroChances": "Heroes: chest chances read",
-  "gesture.heroDevourPreview": "Heroes: devour preview seen",
-  "gesture.legendHeroes": "Heroes: icon legend opened",
-  "gesture.legendCollection": "Collection: icon legend opened",
-  "gesture.legendHeroSheet": "Hero card: icon legend opened",
-  "gesture.legendCapsule": "Opened chest: icon legend opened",
-  "gesture.legendResearch": "Research: icon legend opened",
 } as const;

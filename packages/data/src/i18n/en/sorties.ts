@@ -14,9 +14,4 @@ export const enSorties = {
   "hero.leads": "{h} is already leading another group: this one leaves without the bonus.",
   "hero.away":
     "Out with a group, back in {t}: until then, it leads no other group and does not guard the cell.",
-  "gesture.legendMarches": "My marches: “?” legend opened",
-  "gesture.cutMarches": "Map: my marches opened",
-  "gesture.sortieOne": "One march out",
-  "gesture.sortieTwo": "Two marches out",
-  "gesture.sortieThree": "Three marches out",
 } as const;

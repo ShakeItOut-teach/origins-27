@@ -53,8 +53,6 @@ export const enTournament = {
   "tournament.thirdBy.landing": "At equal worth, the point goes to the first out of the water.",
   "tournament.thirdBy.slot":
     "At equal worth and out of the water at the same hour, the point goes to the lowest place in the ocean.",
-  "gesture.tournamentSeen": "APEX tournament read, after the close",
-  "gesture.tournamentMeeting": "Tournament meeting opened",
   "apex.tournamentAhead":
     "At the close, every lineage that left the water meets all the others in the APEX tournament.",
   "apex.tournamentLanded":
