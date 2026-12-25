@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { HOLD_MS } from "./pressHold";
 import type { Wait } from "./pressHold";
 import type { Movable } from "./slidePlace";
-import { slideDragger } from "./useSlideDrag";
+import { CLICK_LATE_MS, slideDragger } from "./useSlideDrag";
 import type { Drag, PointerFacts } from "./useSlideDrag";
 
 const START = { x: 70, y: 390 } as const;
@@ -148,6 +148,39 @@ describe("soulever un organite d'un appui long, puis le glisser (ADR 0150)", () 
     handlers.onPointerDown(pointer(100, 100));
     handlers.onPointerUp(pointer(100, 100));
     expect(click("cilia")).toBe(0);
+  });
+
+  it("un appui long jamais suivi d'un clic n'avale pas l'activation suivante, sans doigt", () => {
+    const { dragger, pass } = harness();
+    const handlers = dragger.bind("cilia");
+    for (const end of [
+      () => {
+        handlers.onPointerUp(pointer(100, 100));
+      },
+      handlers.onPointerCancel,
+    ]) {
+      handlers.onPointerDown(pointer(100, 100));
+      pass(HOLD_MS);
+      end();
+      pass(CLICK_LATE_MS);
+      expect(dragger.swallow()).toBe(false);
+    }
+    expect(CLICK_LATE_MS).toBeLessThan(HOLD_MS);
+  });
+
+  it("repris une fois pris, il suit sans nouvel appui ; coupé, il reste pris, sans recompter une coupure", () => {
+    const { dragger, shown, lifted, kept, cuts, dropped } = harness();
+    const handlers = dragger.bind("cilia");
+    dragger.regrip("cilia", pointer(100, 100));
+    handlers.onPointerMove(pointer(130, 90));
+    expect(shown.at(-1)).toEqual({ id: "cilia", dx: 30, dy: -10 });
+    handlers.onPointerCancel();
+    expect(kept).toEqual(["cilia"]);
+    expect(cuts).toEqual([]);
+    dragger.regrip("cilia", pointer(100, 100));
+    handlers.onPointerUp(pointer(130, 90));
+    expect(dropped).toEqual([{ id: "cilia", dx: 30, dy: -10 }]);
+    expect(lifted).toEqual([]);
   });
 
   it("avant son palier, ou d'un autre bouton que le principal, rien ne se soulève", () => {

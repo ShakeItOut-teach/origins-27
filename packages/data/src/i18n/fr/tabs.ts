@@ -48,6 +48,7 @@ export const frTabs = {
   "rail.alerts": "Alertes",
   "rail.alertsVoice": "Alertes : {n}",
   "rail.tuto": "Tuto en cours",
+  "rail.tutoCount": "{n}/{m}",
   "rail.tutoVoice": "Tuto en cours, geste {n} sur {m}",
   "rail.events": "Événements",
   "rail.left.in": "dans {t}",

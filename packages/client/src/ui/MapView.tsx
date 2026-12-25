@@ -3,6 +3,7 @@ import type { OceanCell, PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { cutTrips } from "../game/cutTrips";
+import { useTripLeaves } from "../game/useTripLeaves";
 import { noteGesture } from "../game/gestures";
 import { useKeptOpen } from "../game/keptOpen";
 import { SHOW_ALL } from "../game/mapFilter";
@@ -60,7 +61,7 @@ function MapViewNow(props: Props) {
   const [aim, setAim] = useState<MapAim | null>(null);
   const [sort, setSort] = useState<CutSort>("trip");
   const kept = useRef<WorldCamera | null>(null);
-  const trips = cutTrips(state);
+  const trips = useTripLeaves(cutTrips(state), state.now);
   const shown = filter.marches || !ocean ? trips : [];
   const goTo = (spot: OceanCell, close = false): void => {
     setAim({ spot: { x: spot.x, y: spot.y }, close });
@@ -93,6 +94,7 @@ function MapViewNow(props: Props) {
     setMark(cell);
     setOpen({ type: "cell", cell });
   };
+  const shared = { state, lang, show, hidden, onOpen: setOpen, onHome: props.onHome };
   return (
     <>
       <section
@@ -120,31 +122,23 @@ function MapViewNow(props: Props) {
           <>
             {ocean ? (
               <OceanView
-                state={state}
-                lang={lang}
-                show={show}
+                {...shared}
                 filter={filter}
                 trips={shown}
                 mark={mark}
                 aim={aim}
                 kept={kept}
                 moving={isOrderOpen("moveCell", state.tier)}
-                onOpen={setOpen}
                 onPick={pick}
                 tools={topTools(state, true).length}
                 dock={dockTools(state, true).length}
-                onHome={props.onHome}
               />
             ) : (
               <DropView
-                state={state}
-                lang={lang}
-                show={show}
+                {...shared}
                 trips={trips}
                 tools={topTools(state, false).length}
                 dock={dockTools(state, false).length}
-                onOpen={setOpen}
-                onHome={props.onHome}
               />
             )}
             <MapTools

@@ -631,6 +631,8 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Terminé quand :** `deploy` attend `deploy-server` ; retour à la fonction précédente si le
   contrôle échoue ; livre le contrôle **B-27 « joueur de test après la mise en ligne, le site
   après le serveur »** ; sur `main`, des secrets absents font échouer le job.
+- **Avancement (24/12/2026, ADR 0180) :** le site attend le serveur, et un essai de la barrière le garde. Restent le
+  joueur de test, le retour arrière et les secrets absents.
 - **Attend :** rien
 - **Écarts couverts :** serveur n° 11 ; données n° 31
 
@@ -1166,7 +1168,10 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   les remplacent ; proposition, à faire accepter : R-141 construit l'ami, son placement et la
   case propre, et la spécification de R-139 est mise à jour avec sa session. Quitter une
   alliance et les 24 h sans alliance n'ont pas encore de tâche : retirer la téléportation
-  d'alliance à la sortie attend celle qui les construira.
+  d'alliance à la sortie attend celle qui les construira. Mise à jour du 24/12/2026 : l'ami et le
+  coin « amis » sortent de cette tâche ; ils sont conçus par l'ADR 0186 et
+  `docs/specs/2026-12-24-amis-et-photo-de-profil-design.md` (branches, partie 12), par un lien et
+  non plus par le nom et le code.
 - **Mesures à brancher (`C-17`, spécification partie 14) :** les petits déplacements sont en
   ligne (04/12/2026), mais seul le nombre d'ordres est compté, par le serveur ; restent la
   distance, le prix payé et la part des trajets qui finissent dans des eaux riches.
@@ -1256,7 +1261,8 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   (Recommandé) », puis « S'il ne se volent pas des ressources ou que c'est à l'équilibre de 20%
   d'écart ce n'est pas grave. ce ne sont pas des tricheurs ce sont juste des amis qui jouent
   ensemble » (ADR 0061, avec notre lecture de ces 20 %).
-- **Attend :** la liste d'amis (R-141) pour le signal des amis (R-142g) ; le propriétaire,
+- **Attend :** la liste d'amis (ADR 0186, branche `amis-donnees`) pour le signal des amis (R-142g),
+  que construit la branche `amis-triche` ; le propriétaire,
   qui retire le droit de gardien de la partie de test à la fin des vérifications de R-142
   (ADR 0055, section 4). Le reste n'attend rien.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
@@ -1527,6 +1533,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   F-12, encore « à construire ». Ce contrôle devra aussi monter la fiche « session perdue »
   (un `alertdialog` sans fermeture) ; un outil de test React demande un ADR. Le 23/12/2026,
   `ChestOverlay.tsx` passe par le dialogue, avec sa croix (ADR 0166).
+  Le 24/12/2026, `AccountSheet.tsx` y passe aussi (ADR 0183).
 - **Attend :** rien
 - **Écarts couverts :** écrans n° 19, 48
 

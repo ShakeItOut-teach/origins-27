@@ -2,7 +2,7 @@ import { useId } from "react";
 import type { CSSProperties, ReactElement } from "react";
 import type { Engraved, EngravedBody, Layer, Stroke } from "../game/engrave";
 import type { GlyphPart } from "../game/glyphsTroops";
-import { engrave } from "../game/engrave";
+import { engrave, GRAVING } from "../game/engrave";
 import "./Glyph.css";
 
 /** Le trait d'ombre et le lavis sont décalés vers le bas à droite : la lumière vient d'en haut à gauche. */
@@ -33,7 +33,7 @@ function GlyphBody({
 }) {
   const rule = layer.holed === true ? "evenodd" : undefined;
   if (layer.open === true)
-    return <path d={layer.d} fillRule={rule} strokeWidth={layer.line ?? 2.3} />;
+    return <path d={layer.d} fillRule={rule} strokeWidth={layer.line ?? GRAVING.outline} />;
   return (
     <>
       <clipPath id={clip}>
@@ -57,7 +57,7 @@ function GlyphBody({
       {layer.stippleD === "" ? null : (
         <path d={layer.stippleD} clipPath={`url(#${clip})`} className="glyph-stipple" />
       )}
-      <path d={layer.d} fillRule={rule} strokeWidth={layer.line ?? 2.3} />
+      <path d={layer.d} fillRule={rule} strokeWidth={layer.line ?? GRAVING.outline} />
     </>
   );
 }

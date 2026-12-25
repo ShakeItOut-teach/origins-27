@@ -19,6 +19,7 @@
 
 .tree-detail.is-still {
   position: static;
+  z-index: auto;
   max-height: none;
   overflow: visible;
   background: none;

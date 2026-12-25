@@ -1,6 +1,7 @@
 import { Application, Graphics, Ticker } from "pixi.js";
 import { runSurface, surfaceShown } from "../game/liveView";
 import { FrameClock, onReducedMotionChange, reducedMotion, runFrame } from "../game/motion";
+import { sharpness } from "../game/readyBoard";
 import type { LiveState } from "../game/liveView";
 
 /**
@@ -44,7 +45,7 @@ export function mountPixi(
       backgroundAlpha: 0,
       antialias: true,
       autoDensity: true,
-      resolution: Math.min(window.devicePixelRatio, 2),
+      resolution: sharpness(),
     });
     element.appendChild(app.canvas);
     app.stage.addChild(graphics);

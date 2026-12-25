@@ -16,7 +16,6 @@ export function newHeroes(): Heroes {
     bonus: 0,
     opened: 0,
     bonusOpened: 0,
-    sinceGuaranteed: 0,
     cells: Object.fromEntries(HERO_IDS.map((id) => [id, 0])) as Record<HeroId, number>,
     owned: {},
     offense: null,

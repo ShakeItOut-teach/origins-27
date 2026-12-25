@@ -5,6 +5,7 @@ import type { RefObject } from "react";
 import { paintOcean, readInk } from "../game/oceanPaint";
 import type { Ink, OceanScene } from "../game/oceanPaint";
 import { placeWords } from "../game/coords";
+import { cellWash } from "../game/cutCell";
 import type { CutShow } from "../game/cutTargets";
 import type { CutTrip } from "../game/cutTrips";
 import { higherBeings, oceanBeings, oceanMarks, shownBeings } from "../game/mapBeings";
@@ -16,8 +17,10 @@ import { isLineCovered, oceanShot } from "../game/oceanLabels";
 import { nearGround } from "../game/nearGround";
 import type { NearGround, NearPlaced } from "../game/nearGround";
 import { oceanCrowd, oceanScene } from "../game/oceanScene";
+import { readyBoard } from "../game/readyBoard";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { oceanGround, useSwimScene } from "../game/tripGround";
 import { useFrame } from "../game/useFrame";
 import { oceanTouch } from "../game/oceanTouch";
 import { useSteady } from "../game/useSteady";
@@ -28,6 +31,7 @@ import type { WorldCamera, WorldFrame } from "../game/worldView";
 import type { CutOpen } from "./CutSheets";
 import { MapHome } from "./MapHome";
 import { MapMarks } from "./MapMarks";
+import { MapSwim } from "./MapSwim";
 import { MapTrips } from "./MapTrips";
 import { OceanSpots } from "./OceanSpots";
 import { OceanDots, OceanWater } from "./OceanTouch";
@@ -58,6 +62,7 @@ interface Props {
   readonly onPick: (cell: OceanCell) => void;
   readonly tools: number;
   readonly dock: number;
+  readonly hidden: boolean;
   readonly onHome: () => void;
 }
 
@@ -73,20 +78,6 @@ interface Boards {
   readonly line: RefObject<HTMLParagraphElement | null>;
 }
 
-function readyContext(
-  board: RefObject<HTMLCanvasElement | null>,
-  size: WorldFrame,
-): CanvasRenderingContext2D | null {
-  const ctx = board.current?.getContext("2d") ?? null;
-  if (ctx === null || size.width === 0) return null;
-  const sharp = Math.min(2, globalThis.devicePixelRatio);
-  const [wide, high] = [Math.round(size.width * sharp), Math.round(size.height * sharp)];
-  if (ctx.canvas.width !== wide) ctx.canvas.width = wide;
-  if (ctx.canvas.height !== high) ctx.canvas.height = high;
-  ctx.setTransform(sharp, 0, 0, sharp, 0, 0);
-  return ctx;
-}
-
 function usePainting(
   { canvas, ruler, layer, line }: Boards,
   view: WorldCameraControl,
@@ -99,8 +90,8 @@ function usePainting(
   const { watch, look } = view;
   const draw = useCallback(
     (camera: WorldCamera, size: WorldFrame) => {
-      const ctx = readyContext(canvas, size);
-      const over = readyContext(ruler, size);
+      const ctx = readyBoard(canvas.current, size);
+      const over = readyBoard(ruler.current, size);
       const board = layer.current;
       if (ctx === null || over === null || board === null) return;
       const cell = cellSize(camera, size);
@@ -232,6 +223,11 @@ function Ocean(props: OceanProps) {
     () => new Map([...beings, ...near, ...crowd.guests].map((spot) => [spot.id, spot])),
     [beings, near, crowd],
   );
+  const floor = useMemo(
+    () => oceanGround({ home, cell, frame, crowd, near: ground }),
+    [home, cell, frame, crowd, ground],
+  );
+  const swims = useSwimScene(trips, placed, floor);
   const dots = touchable ? crowd.small : NO_DOTS;
   const touch = oceanTouch(view, frame, {
     beings,
@@ -252,6 +248,17 @@ function Ocean(props: OceanProps) {
       <canvas ref={canvas} aria-hidden="true" />
       <OceanWater lang={lang} moving={props.moving} onTouch={touch.water} />
       <canvas ref={ruler} className="map-ruler" aria-hidden="true" />
+      {swims.trips.length > 0 && (
+        <MapSwim
+          scene={swims}
+          now={state.now}
+          home={home}
+          frame={frame}
+          view={view}
+          wash={cellWash(state)}
+          hidden={props.hidden}
+        />
+      )}
       <div className="map-layer" ref={layer} onClickCapture={touch.dot}>
         <OceanDots
           state={state}
@@ -296,6 +303,7 @@ function Ocean(props: OceanProps) {
           }
           room={{ camera: settled, frame, scene: touchable ? scene : { ...scene, solid: [] } }}
           trips={trips}
+          swims={swims}
           lang={lang}
           home={home}
           placed={placed}

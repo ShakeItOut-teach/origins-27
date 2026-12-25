@@ -8,6 +8,8 @@ rien n'est inventé. Garde de l'ADR 0146 les données du rapport et G-60, avec l
 décision 6, et change sa décision 1 pour un héros sans effet au combat (décision 3). Change la charte
 (G-05, G-60, les durées, « où vit quoi »).
 
+L'ADR 0190 (25/12/2026) ajoute le héros au rapport d'une chasse (décision 4).
+
 L'apprivoisement dont parlent ses conséquences est retiré par l'ADR 0170 (23/12/2026).
 
 ## Contexte
@@ -39,18 +41,13 @@ lieu écrit deux fois. Son message, mot pour mot :
    combat (un héros de mouvement) est nommé, sans bonus : l'ADR 0146 (décision 1) le taisait, et
    l'écran aurait écrit « Sans héros » à tort. Sa rareté est écrite, pas seulement colorée (G-57).
 4. **Rien n'est inventé.** Un organisme simulé ou une proie n'a qu'une garde : sa force en chiffre,
-   « Sans cellules filles », et aucune ligne de pertes. Une chasse ne montre pas de héros, alors que
-   le sien compte : ses bonus d'attaque abaissent la force de la proie dès le départ. La
-   sortie retient le héros qui la mène (`leader`, ADR 0161) : en changer en route ne change plus ce
-   combat. Mais ni son niveau, ni ses étoiles, ni son bonus du départ ne sont gardés, et le rapport
-   d'une chasse ne le nomme pas encore ; le « ? » dit que ses bonus comptent, plutôt que d'inventer.
-   Garder ce niveau, ces étoiles et ce bonus changerait la forme de la sauvegarde. Le
-   héros en chasse est décidé par le propriétaire le 23/12/2026 (« On peut rajouter le héros a la
-   chasse oui ») : il viendra dans une autre branche, avec sa version de la sauvegarde. Un combat du
+   « Sans cellules filles », et aucune ligne de pertes. Une chasse nomme le héros qui l'a menée, avec
+   son niveau, ses étoiles et son bonus du départ, ou dit « Sans héros » (ADR 0190) ; une chasse d'avant,
+   qui ne l'a pas gardé, n'en parle pas. Un combat du
    fil, dont le butin n'est pas connu, n'a pas de bilan ; sa propre attaque, une fois rentrée, y retrouve
    le rapport gardé. Un renfort nomme l'allié, dit son sort en icônes, et à part les pertes
-   du joueur. Une bête dont la sorte n'a pas été gardée, et le Léviathan, n'ont que l'anneau et la
-   forme du camp pour portrait : aucun dessin emprunté (G-04).
+   du joueur. Une bête dont la sorte n'a pas été gardée, et le Léviathan, n'ont que l'anneau pour
+   portrait (la forme du camp l'a quitté, ADR 0177) : aucun dessin emprunté (G-04).
 5. **Ce qui explique le résultat est replié** sous « Comprendre le résultat » : l'écart, ce qui aurait
    suffi, le calcul de chaque cellule fille, le bon type, la Paroi et son niveau, les bonus, la
    bulle, les renforts, les pertes en pour cent. Ce sans quoi c'était perdu porte la clé.

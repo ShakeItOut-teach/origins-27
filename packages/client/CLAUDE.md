@@ -1,6 +1,6 @@
 # client — ce que le joueur voit
 
-React pour l'interface, PixiJS pour la cellule ; la carte (la goutte, puis l'océan) est faite d'éléments de page, de gravures et d'une toile (ADR 0169). Téléphone d'abord (375 px).
+React pour l'interface, PixiJS pour la cellule ; la carte (la goutte, puis l'océan) est faite d'éléments de page, de gravures et de toiles (l'eau et les coordonnées de l'océan, les troupes en route ; ADR 0169, 0181). Téléphone d'abord (375 px).
 
 - Aucune règle de jeu ici : afficher l'état, envoyer des ordres, prévoir avec `core`.
 - Tout élément lié à une mécanique passe par la table de déblocage. Pas de bouton grisé, pas d'onglet vide.

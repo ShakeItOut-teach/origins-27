@@ -35,11 +35,12 @@ const pointer = (x: number, y: number): PointerFacts => ({
 
 function board(first: Layout = {}) {
   let layout = first;
+  let movable = true;
   let changes = 0;
   let moves: SlideMoves | null = null;
   let places: SlidePlaces | null = null;
   const Probe = (props: { readonly layout: Layout; readonly movable: boolean }): null => {
-    places = useSlidePlaces(state, SLOTS, props.layout);
+    places = useSlidePlaces(state, SLOTS, props.layout, props.movable);
     moves = useSlideMoves(places, props.movable, {
       layout: props.layout,
       change: (next) => {
@@ -52,7 +53,7 @@ function board(first: Layout = {}) {
   };
   const mounted = mountLive(Probe, { layout, movable: true });
   const now = (): SlideMoves => {
-    mounted.set({ layout, movable: true });
+    mounted.set({ layout, movable });
     if (moves === null) throw new Error("pas rendu");
     return moves;
   };
@@ -76,7 +77,33 @@ function board(first: Layout = {}) {
     lift(id);
     now().bind(id).onPointerUp(pointer(100, 100));
   };
-  return { now, at, lift, drag, hold, saved: () => layout, changes: () => changes };
+  const again = (id: "cilia" | "wall", to: { x: number; y: number }): void => {
+    const from = at(id);
+    now().grip(from.x / 6, from.y / 6, pointer(100, 100));
+    const end = pointer(100 + (to.x - from.x) * UNIT, 100 + (to.y - from.y) * UNIT);
+    now().bind(id).onPointerMove(end);
+    expect(now().drag).toMatchObject({ id, dx: end.clientX - 100 });
+    now().bind(id).onPointerUp(end);
+  };
+  const reset = (): void => {
+    layout = {};
+  };
+  const show = (shown: boolean): void => {
+    movable = shown;
+    now();
+  };
+  return {
+    now,
+    at,
+    lift,
+    drag,
+    hold,
+    again,
+    reset,
+    show,
+    saved: () => layout,
+    changes: () => changes,
+  };
 }
 
 beforeEach(() => {
@@ -138,6 +165,77 @@ describe("poser un organite n'importe où sur la plaque (ADR 0182)", () => {
     expect(at("cilia")).toEqual({ x: 0.5, y: 5.5 });
     expect(noted).toEqual(["slideLift", "slideTap", "slideMove"]);
     expect(focused).toEqual(['[data-testid="slot-cilia"]']);
+  });
+
+  it("resté pris, il se reprend au doigt et suit jusqu'où on le lâche", () => {
+    const { hold, lift, again, now, at } = board();
+    hold("cilia");
+    again("cilia", { x: 1.4, y: 5.1 });
+    expect(at("cilia").x).toBeCloseTo(1.4, 2);
+    expect(at("cilia").y).toBeCloseTo(5.1, 2);
+    expect(now().holding).toBeNull();
+    expect(focused).toEqual(['[data-testid="slot-cilia"]']);
+    expect(noted).toEqual(["slideLift", "slideMove"]);
+    lift("wall");
+    now().bind("wall").onPointerCancel();
+    again("wall", { x: 5.1, y: 4.9 });
+    expect(at("wall").x).toBeCloseTo(5.1, 2);
+    expect(now().holding).toBeNull();
+  });
+
+  it("repris puis lâché sans glisser, il attend le clic qui le repose ; posé le doigt loin de lui, il ne suit pas", () => {
+    const { hold, now, at, changes } = board();
+    const from = at("cilia");
+    hold("cilia");
+    now().grip(from.x / 6, from.y / 6, pointer(100, 100));
+    now().bind("cilia").onPointerUp(pointer(103, 100));
+    expect(now().holding?.id).toBe("cilia");
+    now().grip(0.9, 0.9, pointer(100, 100));
+    now().bind("cilia").onPointerMove(pointer(200, 200));
+    expect(now().drag).toEqual({ id: "cilia", dx: 0, dy: 0 });
+    now().touch(from.x / 6, from.y / 6);
+    expect(now().holding).toBeNull();
+    expect(changes()).toBe(0);
+  });
+
+  it("lâché là où le seul point libre est sa propre place, il y glisse, sans rien changer ni compter", () => {
+    const { drag, now, changes } = board();
+    drag("cilia", { x: -3, y: 1.5 });
+    expect(now().settled).toMatchObject({ id: "cilia" });
+    expect(now().settled?.dx).toBeLessThan(0);
+    expect(changes()).toBe(0);
+    expect(noted).toEqual(["slideLift"]);
+  });
+
+  it("dans l'eau libre, aucune arrivée à montrer", () => {
+    const { lift, now, at } = board();
+    const from = at("cilia");
+    lift("cilia");
+    const free = pointer(100 + (1.4 - from.x) * UNIT, 100 + (5.1 - from.y) * UNIT);
+    now().bind("cilia").onPointerMove(free);
+    expect(now().drag?.dx).not.toBe(0);
+    expect(now().aim).toBeNull();
+  });
+
+  it("la disposition remise en place : plus aucune place dite", () => {
+    const { drag, reset, now } = board();
+    drag("cilia", { x: 1.37, y: 5.12 });
+    expect(now().settled).not.toBeNull();
+    reset();
+    expect(now().settled).toBeNull();
+  });
+
+  it("la lame quittée puis retrouvée : plus aucune place dite, et l'organite pris est lâché", () => {
+    const { drag, hold, show, now } = board();
+    drag("cilia", { x: 1.37, y: 5.12 });
+    show(false);
+    show(true);
+    expect(now().settled).toBeNull();
+    hold("cilia");
+    show(false);
+    expect(now().holding).toBeNull();
+    show(true);
+    expect(now().holding).toBeNull();
   });
 
   it("touché lui-même, il est reposé sans bouger ni compter", () => {

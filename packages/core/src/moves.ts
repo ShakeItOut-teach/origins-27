@@ -5,6 +5,7 @@
  */
 import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { OrderType } from "@o27/data";
+import { farEnough, nearestCell } from "./nearest";
 import {
   ZONE_COUNT,
   cellDistance,
@@ -55,15 +56,26 @@ export function waitsForMove(state: PlayerState, order: OrderType): boolean {
  * autre organisme, simulé ou humain, n'est à moins de `clearance` cases.
  */
 export function cellFree(state: PlayerState, cell: OceanCell, at: number): boolean {
-  if (zoneAt(cell.x, cell.y) !== state.zone) return false;
   const home = playerCell(state);
   if (home.x === cell.x && home.y === cell.y) return false;
-  const near = MOVE.clearance * MOVE.clearance;
+  return hasRoom(state, cell, at);
+}
+
+function hasRoom(state: PlayerState, cell: OceanCell, at: number): boolean {
+  if (zoneAt(cell.x, cell.y) !== state.zone) return false;
   for (const organism of seenOrganisms(state, seasonDay(state, at))) {
     if (organism.slot === state.slot) continue;
-    if ((organism.x - cell.x) ** 2 + (organism.y - cell.y) ** 2 < near) return false;
+    if (!farEnough(organism, cell)) return false;
   }
   return true;
+}
+
+function arrivalIn(state: PlayerState, zone: number): OceanCell {
+  const usual = cellIn(state.worldSeed, state.slot, zone);
+  const arriving = { ...state, zone };
+  return (
+    nearestCell(usual, MOVE.searchCells, (cell) => hasRoom(arriving, cell, state.now)) ?? usual
+  );
 }
 
 export interface MoveOffer {
@@ -140,24 +152,7 @@ export function startMove(state: PlayerState, cell: OceanCell, attacked: boolean
  * d'elle anneau par anneau, toujours dans le même ordre : aucun tirage.
  */
 export function nearestFree(state: PlayerState, cell: OceanCell, at: number): OceanCell | null {
-  if (cellFree(state, cell, at)) return { x: cell.x, y: cell.y };
-  for (let ring = 1; ring <= MOVE.searchCells; ring += 1) {
-    let best: OceanCell | null = null;
-    let bestDistance = Number.POSITIVE_INFINITY;
-    for (let dx = -ring; dx <= ring; dx += 1) {
-      for (let dy = -ring; dy <= ring; dy += 1) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) !== ring) continue;
-        const candidate = { x: cell.x + dx, y: cell.y + dy };
-        const distance = dx * dx + dy * dy;
-        if (distance < bestDistance && cellFree(state, candidate, at)) {
-          best = candidate;
-          bestDistance = distance;
-        }
-      }
-    }
-    if (best !== null) return best;
-  }
-  return null;
+  return nearestCell(cell, MOVE.searchCells, (candidate) => cellFree(state, candidate, at));
 }
 
 /**
@@ -194,28 +189,33 @@ export function migrateBlocked(state: PlayerState): MigrateRefusal | null {
   return null;
 }
 
-/**
- * La case où l'on arrive en remontant : la case habituelle de sa place dans la zone suivante
- * (la case propre est oubliée) ; `null` sous la surface.
- */
 export function migrateArrival(state: PlayerState): OceanCell | null {
   const offer = migrateOffer(state, state.now);
-  return offer === null ? null : cellIn(state.worldSeed, state.slot, offer.zone);
+  return offer === null ? null : arrivalIn(state, offer.zone);
+}
+
+function placeOnArrival(state: PlayerState, zone: number, arrival: OceanCell): OceanCell | null {
+  const usual = cellIn(state.worldSeed, state.slot, zone);
+  return arrival.x === usual.x && arrival.y === usual.y ? null : arrival;
+}
+
+export function settleNewborn(state: PlayerState): PlayerState {
+  return { ...state, place: placeOnArrival(state, state.zone, arrivalIn(state, state.zone)) };
 }
 
 /** Remonter d'une zone : la cellule s'installe plus près de la surface, pour de bon. */
 export function migrate(state: PlayerState): Outcome {
   const blocked = migrateBlocked(state);
   const offer = migrateOffer(state, state.now);
-  if (blocked !== null || offer === null) return { error: blocked ?? "surface" };
-  // La case d'arrivée existe : on le vérifie avant de payer.
-  migrateArrival(state);
+  const arrival = migrateArrival(state);
+  if (blocked !== null || offer === null || arrival === null) {
+    return { error: blocked ?? "surface" };
+  }
   return {
     state: {
       ...state,
       zone: offer.zone,
-      // On arrive à la case habituelle de sa place dans la nouvelle zone.
-      place: null,
+      place: placeOnArrival(state, offer.zone, arrival),
       resources: {
         sugar: state.resources.sugar - offer.cost.sugar,
         bricks: state.resources.bricks - offer.cost.bricks,

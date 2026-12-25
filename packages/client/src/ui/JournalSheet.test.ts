@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { battleFacing } from "../game/battleReport";
 import { battleWhy } from "../game/battleWhy";
+import { human } from "./battleSheet.fixture";
 import { JournalSheet } from "./JournalSheet";
 import { StoryNext } from "./StoryNext";
 
@@ -53,14 +54,19 @@ function report(kind: Report["kind"], extra: Partial<Report> = {}): Report {
   };
 }
 
-function render(reports: readonly Report[], full = true, seen = 0): string {
-  const state: PlayerState = { ...createPlayer(7, SEASON, NOW), reports };
+function render(
+  reports: readonly Report[],
+  full = true,
+  seen = 0,
+  more: Partial<PlayerState> = {},
+): string {
+  const state: PlayerState = { ...createPlayer(7, SEASON, NOW), reports, ...more };
   const actions = full ? { onOrder: () => true, onOpenOrganelle: noop } : {};
   return renderToStaticMarkup(
     createElement(JournalSheet, {
       state,
       lang: "fr",
-      seen,
+      isNew: (one: Report) => one.at > seen,
       onClose: noop,
       ...actions,
     }),
@@ -115,7 +121,7 @@ describe("les rapports, lot 2 du confort de jeu", () => {
     expect(html).not.toContain('data-testid="journal-row"');
     // Le bouton du groupe commence par un verbe, et dit ce qu'il fera (G-14).
     expect(html).toMatch(
-      /aria-expanded="false"[^>]*data-testid="journal-group-open"[^>]*>Voir les récoltes</,
+      /aria-expanded="false"[^>]*data-testid="journal-group-open"[^>]*>Voir les récoltes </,
     );
   });
 
@@ -130,14 +136,19 @@ describe("les rapports, lot 2 du confort de jeu", () => {
 
   it("un combat s'ouvre en rapport, depuis sa ligne (ADR 0168)", () => {
     const html = render([report("raid", { who: "o:99999", won: false, battle: lost })]);
-    // Le camp d'en face se dit par la forme de la carte, pas par la seule couleur de l'anneau
-    // (G-57) ; plus d'icône au trait du camp (le propriétaire, 21/12/2026, D-2).
-    expect(html).toMatch(
-      /data-testid="side-mark" data-camp="pve"><i[^>]*data-testid="cut-side-shape" data-side="pve"/,
-    );
+    expect(html).not.toMatch(/cut-side-shape|data-relation/);
     expect(html).not.toMatch(/data-icon="(wild|rival|ally)"/);
     expect(html).toContain('data-testid="journal-battle"');
     expect(html).not.toContain('data-testid="journal-again"');
+  });
+
+  it("un autre joueur et un allié : aucune marque de camp dans la ligne (ADR 0177)", () => {
+    const crowd = { cards: [human()], taken: {} };
+    for (const kind of ["raid", "defense", "escort"] as const) {
+      const html = render([report(kind, { who: "o:12", battle: lost })], true, 0, { crowd });
+      expect(html).toContain('data-testid="journal-battle"');
+      expect(html).not.toMatch(/cut-side-shape|data-relation/);
+    }
   });
 
   it("un combat d'avant, sans son détail, s'ouvre aussi ; une récolte ou un demi-tour, non", () => {
@@ -236,5 +247,26 @@ describe("l'espionnage dans les Récits (ADR 0146)", () => {
     const failed = render([report("spy", { who: "o:12", won: false })]);
     expect(failed).toContain("Sonde perdue chez ");
     expect(failed).toContain("La sonde est perdue.");
+  });
+});
+
+describe("la marque d'un groupe de récoltes (ADR 0177)", () => {
+  it("la marque d'un groupe de récoltes est sur le bouton qui le déplie", () => {
+    const harvests = [60_000, 120_000].map((ago) => report("harvest", { at: NOW - ago }));
+    const html = render(harvests);
+    const button = /<button[^>]*data-testid="journal-group-open".*?<\/button>/.exec(html)?.[0];
+    expect(button).toMatch(/>Voir les récoltes <span[^>]*data-testid="journal-new"/);
+    expect(html.match(/data-testid="journal-new"/g)).toHaveLength(1);
+    expect(render(harvests, true, NOW)).toContain(">Voir les récoltes</button>");
+  });
+});
+
+describe("ce qui ne s'ouvre pas ne porte pas de marque (ADR 0177)", () => {
+  it("un espionnage, un demi-tour, une famine ou une récolte seule se lisent sur place", () => {
+    for (const kind of ["spy", "turnback", "famine", "harvest"] as const) {
+      const html = render([report(kind, { who: "o:12" })]);
+      expect(html).toContain('data-testid="journal-row"');
+      expect(html).not.toContain('data-testid="journal-new"');
+    }
   });
 });

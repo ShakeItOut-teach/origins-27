@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import type { Waiting } from "../game/tabs";
 import { WaitBadge } from "./WaitBadge";
 
-it.each(["tab", "page", "slot", "help"] as const)(
+it.each(["tab", "page", "slot", "help", "button"] as const)(
   "une récompense est un point sans nombre, une tâche une pilule avec son nombre (%s, G-57)",
   (on) => {
     const draw = (tone: Waiting["tone"]): string =>

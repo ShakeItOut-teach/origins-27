@@ -109,6 +109,11 @@
   outline-offset: 2px;
 }
 
+.slide-organelle.is-picked::before,
+.slide-organelle.is-dragged::before {
+  content: none;
+}
+
 .slide-organelle.is-movable {
   touch-action: none;
 }
@@ -137,7 +142,7 @@
   border: 0;
   background: transparent;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none;
   -webkit-user-select: none;
   user-select: none;
 }

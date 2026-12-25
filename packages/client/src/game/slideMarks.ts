@@ -1,4 +1,6 @@
 import type { OrganelleId } from "@o27/data";
+import { LETTER_PX } from "./mapBoxes";
+import type { Box } from "./mapBoxes";
 import type { Point } from "./slideLayout";
 
 export const MARK_PX = {
@@ -7,6 +9,7 @@ export const MARK_PX = {
   pad: 8,
   timer: 23,
   badge: 18,
+  badgePad: 4,
   core: 24,
 } as const;
 
@@ -14,12 +17,7 @@ export interface Carrier {
   readonly id: OrganelleId;
   readonly at: Point;
   readonly r: number;
-  readonly badge: boolean;
-}
-
-export interface Box extends Point {
-  readonly w: number;
-  readonly h: number;
+  readonly badge: string | null;
 }
 
 const TIMER_CHARS = 6;
@@ -34,27 +32,33 @@ const OTHER_SIDE = 6;
 
 export const timerChars = (left: string): number => Math.max(left.length, TIMER_CHARS);
 
-export const timerSize = (chars: number): { readonly w: number; readonly h: number } => ({
-  w: 2 * (MARK_PX.edge + MARK_PX.pad) + chars * MARK_PX.digit,
-  h: MARK_PX.timer,
+export const timerSize = (chars: number): { readonly width: number; readonly height: number } => ({
+  width: 2 * (MARK_PX.edge + MARK_PX.pad) + chars * MARK_PX.digit,
+  height: MARK_PX.timer,
 });
 
-export const badgeBox = ({ at, r }: Carrier): Box => ({
-  x: at.x + r - MARK_PX.badge / 2,
-  y: at.y - r + MARK_PX.badge / 2,
-  w: MARK_PX.badge,
-  h: MARK_PX.badge,
-});
+export function badgeBox({ at, r, badge }: Carrier): Box {
+  const width = Math.max(MARK_PX.badge, 2 * MARK_PX.badgePad + (badge ?? "").length * LETTER_PX);
+  return {
+    x: at.x + r - width / 2,
+    y: at.y - r + MARK_PX.badge / 2,
+    width,
+    height: MARK_PX.badge,
+  };
+}
 
 export function fromDisc(box: Box, disc: { readonly r: number } & Point): number {
-  const round = Math.min(box.w, box.h) / 2;
-  const dx = Math.max(0, Math.abs(disc.x - box.x) - (box.w / 2 - round));
-  const dy = Math.max(0, Math.abs(disc.y - box.y) - (box.h / 2 - round));
+  const round = Math.min(box.width, box.height) / 2;
+  const dx = Math.max(0, Math.abs(disc.x - box.x) - (box.width / 2 - round));
+  const dy = Math.max(0, Math.abs(disc.y - box.y) - (box.height / 2 - round));
   return Math.hypot(dx, dy) - round - disc.r;
 }
 
 export const fromBox = (a: Box, b: Box): number =>
-  Math.max(Math.abs(a.x - b.x) - (a.w + b.w) / 2, Math.abs(a.y - b.y) - (a.h + b.h) / 2);
+  Math.max(
+    Math.abs(a.x - b.x) - (a.width + b.width) / 2,
+    Math.abs(a.y - b.y) - (a.height + b.height) / 2,
+  );
 
 interface Rim extends Point {
   readonly r: number;
@@ -64,11 +68,11 @@ interface Rim extends Point {
 const pressed = (away: number): number => Math.max(0, CLEAR - away);
 
 function* around(
-  size: { readonly w: number; readonly h: number },
+  size: { readonly width: number; readonly height: number },
   carrier: Carrier,
 ): Generator<readonly [Box, number]> {
-  const round = size.h / 2;
-  const flat = size.w / 2 - round;
+  const round = size.height / 2;
+  const flat = size.width / 2 - round;
   for (const gap of [CLEAR, 4 * CLEAR, 9 * CLEAR, -round]) {
     const reach = carrier.r + gap + round;
     for (let turn = -TURNS; turn <= TURNS; turn++) {
@@ -106,14 +110,14 @@ export function seatTimer(
   if (carrier === undefined) return null;
   const size = timerSize(chars);
   const discs = rims(carriers, carrier);
-  const badges = carriers.filter((one) => one.badge).map(badgeBox);
+  const badges = carriers.filter((one) => one.badge !== null).map(badgeBox);
   let best: Point = carrier.at;
   let least = Infinity;
   for (const [box, cost] of around(size, carrier)) {
     const at = {
       ...size,
-      x: within(box.x, size.w / 2, plate.width, BESIDE),
-      y: within(box.y, size.h / 2, plate.height, ABOVE),
+      x: within(box.x, size.width / 2, plate.width, BESIDE),
+      y: within(box.y, size.height / 2, plate.height, ABOVE),
     };
     let total = cost + pressed(fromDisc(at, { ...carrier.at, r: carrier.r }));
     for (const disc of discs) total += disc.hard * pressed(fromDisc(at, disc));

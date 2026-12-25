@@ -13,10 +13,15 @@ const RETRY_MS = 3000;
 /** Nombre maximal de touchers dans un seul ordre (limite du schéma). */
 const MAX_TAPS_PER_ORDER = 100;
 
+export interface OrderReply {
+  readonly state: PlayerState;
+  readonly refused: boolean;
+}
+
 export interface OrderQueue {
   /** Des ordres ou des touchers attendent : l'état du serveur ne remplace pas encore la prévision. */
   readonly busy: () => boolean;
-  readonly forward: (order: Order) => void;
+  readonly forward: (order: Order, onlyIfPreviousAccepted?: boolean) => void;
   /** Le jeu reprend après un arrêt. */
   readonly resume: () => void;
   /** Le jeu s'arrête : les touchers en attente partent, puis plus rien. */
@@ -24,7 +29,7 @@ export interface OrderQueue {
 }
 
 export function createOrderQueue(deps: {
-  readonly send: (orderId: string, order: Order) => Promise<{ readonly state: PlayerState }>;
+  readonly send: (orderId: string, order: Order) => Promise<OrderReply>;
   readonly newId: () => string;
   readonly adopt: (server: PlayerState) => void;
 }): OrderQueue {
@@ -33,7 +38,7 @@ export function createOrderQueue(deps: {
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let inFlight = false;
   let stopped = false;
-  const queue: { readonly id: string; readonly order: Order }[] = [];
+  const queue: { readonly id: string; readonly order: Order; readonly linked: boolean }[] = [];
 
   const pump = (): void => {
     const head = queue[0];
@@ -43,6 +48,7 @@ export function createOrderQueue(deps: {
       (reply) => {
         inFlight = false;
         queue.shift();
+        if (reply.refused && queue[0]?.linked === true) queue.shift();
         deps.adopt(reply.state);
         pump();
       },
@@ -59,21 +65,21 @@ export function createOrderQueue(deps: {
     while (tapBuffer > 0) {
       const taps = Math.min(tapBuffer, MAX_TAPS_PER_ORDER);
       tapBuffer -= taps;
-      queue.push({ id: deps.newId(), order: { type: "harvest", taps } });
+      queue.push({ id: deps.newId(), order: { type: "harvest", taps }, linked: false });
     }
     pump();
   };
 
   return {
     busy: () => queue.length > 0 || tapBuffer > 0,
-    forward(order) {
+    forward(order, onlyIfPreviousAccepted = false) {
       if (order.type === "harvest") {
         tapBuffer += order.taps;
         tapTimer ??= setTimeout(flushTaps, TAP_FLUSH_MS);
         return;
       }
       flushTaps();
-      queue.push({ id: deps.newId(), order });
+      queue.push({ id: deps.newId(), order, linked: onlyIfPreviousAccepted });
       pump();
     },
     resume() {

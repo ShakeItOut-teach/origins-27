@@ -189,6 +189,13 @@ describe("la phrase de l'appui long (propriétaire, 21/12/2026, ADR 0152)", () =
     expect(markup).toMatch(/<header[^>]*>[\s\S]*<p[^>]*data-testid="slide-tip">Gardez le doigt/);
   });
 
+  it("l'astuce n'est pas dans une zone vocale, qui naît vide (F-11, ADR 0164)", () => {
+    vi.stubGlobal("window", { localStorage: device() });
+    expect(stage(player(4))).toMatch(
+      /<div role="status"><\/div><p[^>]*data-testid="slide-tip">Gardez le doigt/,
+    );
+  });
+
   it("après un seul appui long, sur un organite ou sur le noyau, elle ne revient plus", () => {
     for (const done of [
       { lift: true, menu: false },

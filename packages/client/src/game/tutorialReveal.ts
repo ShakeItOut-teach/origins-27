@@ -11,7 +11,7 @@ export const SHEET = '[role="dialog"]';
 export const FIXED_BARS = ".counters, .page-tabs, .tabbar";
 
 /** Le haut et le bas d'une boîte à l'écran. */
-interface Box {
+export interface Box {
   readonly top: number;
   readonly bottom: number;
 }
@@ -40,6 +40,15 @@ export function screenRoom(height: number, bars: readonly Span[], target: Span):
   return { top, bottom };
 }
 
+export function roomOnScreen(target: Span): Box {
+  const bars = [...document.querySelectorAll(FIXED_BARS)].map((bar) => bar.getBoundingClientRect());
+  return screenRoom(window.innerHeight, bars, target);
+}
+
+export function fitsIn(room: Box, box: Box): boolean {
+  return box.top >= room.top && box.bottom <= room.bottom;
+}
+
 /** Ce qu'il faut d'un élément pour le ramener dans la vue de sa fiche. */
 export interface Revealable {
   readonly closest: (selector: string) => { readonly getBoundingClientRect: () => Box } | null;
@@ -57,7 +66,7 @@ export function revealTarget(
   if (element.closest(FIXED_BARS) !== null) return false;
   const box = element.getBoundingClientRect();
   const room = element.closest(SHEET)?.getBoundingClientRect() ?? screen(box);
-  if (box.top >= room.top && box.bottom <= room.bottom) return false;
+  if (fitsIn(room, box)) return false;
   element.scrollIntoView({ block: "center" });
   return true;
 }

@@ -2,7 +2,7 @@ import { rivalName } from "@o27/core";
 import type { BattleSide, BattleTroop, PlayerState, Report } from "@o27/core";
 import type { HeroId, TextKey, TroopId } from "@o27/data";
 import { lostFact } from "./battleWords";
-import { factIcons, line, overflowFact, percent, signed, sideShape, troopIcon } from "./facts";
+import { factIcons, line, overflowFact, percent, signed, troopIcon } from "./facts";
 import type { Fact, FactIcon } from "./facts";
 import { heroName, rarityName, rarityOf } from "./heroView";
 import { preyTarget } from "./partyMemory";
@@ -196,13 +196,20 @@ export function battleFacing(
       hasLost: lost > 0,
     };
   };
-  return { camps: [camp("attacker"), camp("defender")], heroes: report.kind !== "hunt" };
+  return {
+    camps: [camp("attacker"), camp("defender")],
+    heroes: report.kind !== "hunt" || leadKept(report.battle.attacker),
+  };
+}
+
+function leadKept({ hero, noHero }: BattleSide): boolean {
+  return hero !== undefined || noHero === true;
 }
 
 function campIcons(camp: Camp): (FactIcon | "level")[] {
   const icons: (FactIcon | "level")[] = factIcons([camp.force]);
   if (camp.mine) icons.unshift(line("cell"));
-  if (camp.ally) icons.unshift(sideShape("ally"));
+  if (camp.ally) icons.unshift(line("ally"));
   if (camp.hero !== null) {
     const { bonus } = camp.hero;
     icons.push("level", line("star"), ...(bonus === null ? [] : factIcons([bonus])));

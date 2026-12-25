@@ -1,11 +1,14 @@
 import type { TextKey } from "@o27/data";
 import { useEffect, useMemo, useRef } from "react";
+import type { ChestLoot } from "../game/chestLoot";
 import { heroLegend } from "../game/heroFacts";
 import { summaryOf } from "../game/heroReveal";
 import type { Reveal } from "../game/heroReveal";
-import { capsuleImage, heroImage } from "../game/heroView";
+import { openingImages } from "../game/heroView";
 import { capsuleFact, revealLegend, summaryLegend } from "../game/revealFacts";
 import { revealSaid } from "../game/revealWords";
+import { sendLootFrom } from "../game/lootFlight";
+import { takenLegend } from "../game/takenLoot";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useCapsuleRun } from "../game/useCapsuleRun";
@@ -14,30 +17,34 @@ import { CapsuleScene } from "./CapsuleScene";
 import { CapsuleSummary } from "./CapsuleSummary";
 import { Dialog } from "./Dialog";
 import { FactView } from "./FactView";
-import { GlyphClose } from "./GlyphClose";
-import { IconLegend, LegendButton } from "./IconLegend";
+import { StageHead } from "./StageHead";
+import { TakenLoot } from "./TakenLoot";
 import "./CapsuleOpening.css";
 import "./Hatch.css";
 import "./Essence.css";
 
 export function CapsuleOpening(props: {
   readonly reveals: readonly Reveal[];
+  readonly taken?: ChestLoot | null;
   readonly lang: Lang;
+  readonly returnFocus?: () => HTMLElement | null;
   readonly onClose: () => void;
-  readonly onSeeHeroes: () => void;
 }) {
-  const { reveals, lang } = props;
+  const { reveals, lang, taken = null } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const total = reveals.length;
-  const run = useCapsuleRun(reveals);
+  const topRef = useRef<HTMLDivElement>(null);
+  const leave = (): void => {
+    if (taken !== null) sendLootFrom(taken, topRef.current);
+    props.onClose();
+  };
+  const run = useCapsuleRun(reveals, leave);
   const { steps } = run;
   const open = steps.moment === "open";
   const egg = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const images = new Set([capsuleImage(true), ...reveals.map((one) => heroImage(one.hero))]);
-    for (const src of images) new Image().src = src;
+    for (const src of openingImages(reveals.map(({ hero }) => hero))) new Image().src = src;
   }, [reveals]);
-  const topRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const panel = topRef.current?.closest<HTMLElement>('[role="dialog"]');
     if (panel === null || panel === undefined) return;
@@ -60,35 +67,45 @@ export function CapsuleOpening(props: {
   const shown = legend.open;
   const entries = useMemo(() => {
     if (!shown) return [];
-    if (steps.done || reveal === undefined) return summaryLegend(lang, summaryOf(reveals));
-    return open ? revealLegend(lang, head, reveal) : heroLegend(lang, [head]);
-  }, [shown, lang, steps.done, open, reveal, reveals, head]);
+    const loot = takenLegend(lang, taken);
+    if (steps.done || reveal === undefined)
+      return [...loot, ...summaryLegend(lang, summaryOf(reveals))];
+    return [...loot, ...(open ? revealLegend(lang, head, reveal) : heroLegend(lang, [head]))];
+  }, [shown, lang, taken, steps.done, open, reveal, reveals, head]);
   const over = steps.done || reveal === undefined;
+  const close = { label: t("action.close"), onClose: leave };
   return (
     <Dialog
       veilClassName="veil capsule-veil"
       className={`capsule-stage${over ? " is-over" : ""}`}
       testId="capsule-opening"
-      close={{ label: t("action.close"), onClose: props.onClose }}
+      close={close}
       initialFocus={egg}
+      returnFocus={props.returnFocus}
     >
       {(titleId) => (
         <>
-          <div ref={topRef} className="capsule-top">
-            <h2 id={titleId} className="hero-caps">
-              {over ? t("hero.summaryTitle") : <FactView fact={head} />}
-            </h2>
-            <LegendButton legend={legend} label={t("legend.open")} />
-            <GlyphClose label={t("action.close")} onClose={props.onClose} />
-            <IconLegend legend={legend} label={t("legend.title")} entries={entries}>
-              {!open && !over && <p>{t("hero.capsuleTap")}</p>}
-            </IconLegend>
-          </div>
+          <StageHead
+            lang={lang}
+            titleId={titleId}
+            title={over ? t("hero.summaryTitle") : <FactView fact={head} />}
+            legend={legend}
+            entries={entries}
+            close={close}
+            top={topRef}
+            note={!open && !over && <p>{t("hero.capsuleTap")}</p>}
+          >
+            {taken !== null && (
+              <div className="hero-taken" data-testid="capsule-taken">
+                <TakenLoot loot={taken} lang={lang} />
+              </div>
+            )}
+          </StageHead>
           <p className="voice-only" role="status" data-testid="capsule-said">
             {open && !over && revealSaid(lang, reveal)}
           </p>
           {over ? (
-            <CapsuleSummary reveals={reveals} lang={lang} onSeeHeroes={props.onSeeHeroes} />
+            <CapsuleSummary reveals={reveals} lang={lang} onContinue={run.end} />
           ) : (
             <CapsuleScene
               key={steps.index}

@@ -3,7 +3,7 @@ import type { Battle, PlayerState, Report } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { battleFacing, battleSpoils, facingIcons, ownLosses, trainedFact } from "./battleReport";
 import { battleFoe } from "./battleFoe";
-import { factIcons, line, sideShape } from "./facts";
+import { factIcons, line } from "./facts";
 import type { Fact } from "./facts";
 import { ownReport } from "./reportText";
 import type { BattleReport } from "./reportText";
@@ -129,10 +129,24 @@ describe("les deux camps face à face", () => {
     expect(camps[1]).toMatchObject({ troops: [], lost: null, hero: null });
   });
 
-  it("une chasse ne parle pas de héros, elle n'en garde aucun", () => {
+  it("une chasse nomme le héros qui l'a menée, ou dit qu'elle n'en avait pas (ADR 0190)", () => {
+    const chased = (lead: Partial<Battle["attacker"]>) => {
+      const battle = { ...simulated, attacker: { ...simulated.attacker, ...lead } };
+      return battleFacing("fr", state(), report("hunt", battle, { who: "h:1:2" }));
+    };
+    const led = chased({ hero: HELICOPRION });
+    expect(led.heroes).toBe(true);
+    expect(led.camps[0].hero).toMatchObject({ name: "Hélicoprion", level: 2, stars: 0 });
+    expect(texts([led.camps[0].hero?.bonus ?? { label: "", parts: [] }])).toEqual(["+6\u00A0%"]);
+    expect(led.camps[1]).toMatchObject({ name: "La proie", hero: null });
+    const alone = chased({ noHero: true });
+    expect(alone.heroes).toBe(true);
+    expect(alone.camps[0].hero).toBeNull();
+  });
+
+  it("une ancienne chasse, qui n'a pas gardé son héros, n'en parle pas", () => {
     const facing = battleFacing("fr", state(), report("hunt", simulated, { who: "h:1:2" }));
     expect(facing.heroes).toBe(false);
-    expect(facing.camps[1].name).toBe("La proie");
     expect(battleFacing("fr", state(), report("raid", simulated)).heroes).toBe(true);
   });
 
@@ -161,8 +175,6 @@ describe("les deux camps face à face", () => {
     const bare = facingIcons(battleFacing("fr", state(), report("hunt", simulated)));
     expect(bare).not.toContain("level");
     expect(bare).not.toContainEqual(line("star"));
-    const escort = facingIcons(battleFacing("fr", state(), report("escort", held)));
-    expect(escort).toContainEqual(sideShape("ally"));
   });
 });
 

@@ -11,6 +11,7 @@ import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { Glyph } from "./Glyph";
+import { WaitBadge } from "./WaitBadge";
 import "./GeneGrid.css";
 
 interface Props {
@@ -22,6 +23,7 @@ interface Props {
   /** Ce qu'attend une ligne fermée, écrit une fois sous la première qui le porte (`rowNotes`). */
   readonly opens: Readonly<Record<number, string>>;
   readonly shown: string | null;
+  readonly waits: boolean;
   readonly under: { readonly row: number; readonly detail: ReactNode } | null;
   readonly lang: Lang;
   readonly onTouch: (cell: GeneCell) => void;
@@ -36,7 +38,7 @@ interface Props {
  * filet ; vers un gène touché, en pointillé.
  */
 export function GeneGrid(props: Props) {
-  const { grid, bands, families, opens, shown, under, lang, onTouch } = props;
+  const { grid, bands, families, opens, shown, waits, under, lang, onTouch } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const traced = grid.some((row) => row.cells.some((cell) => cell.trait !== null));
   return (
@@ -67,6 +69,7 @@ export function GeneGrid(props: Props) {
                   <GeneMedallion
                     cell={cell}
                     shown={cell.id === shown}
+                    waits={waits && cell.look === "open"}
                     lang={lang}
                     onTouch={onTouch}
                   />
@@ -104,10 +107,11 @@ function traitClass(cell: GeneCell): string | undefined {
 function GeneMedallion(props: {
   readonly cell: GeneCell;
   readonly shown: boolean;
+  readonly waits: boolean;
   readonly lang: Lang;
   readonly onTouch: (cell: GeneCell) => void;
 }) {
-  const { cell, shown, lang, onTouch } = props;
+  const { cell, shown, waits, lang, onTouch } = props;
   let word: string | null = null;
   if (cell.trait !== null) word = traitWord(cell.trait, lang);
   else if (cell.look === "discarded") word = translate(lang, "genes.discarded");
@@ -132,6 +136,13 @@ function GeneMedallion(props: {
           <span className="gene-grid-lock">
             <Glyph name="screen-lock" layers={SCREEN_GLYPHS.lock} />
           </span>
+        )}
+        {waits && (
+          <WaitBadge
+            waiting={{ count: 1, tone: "reward" }}
+            on="page"
+            testId={`gene-dot-${cell.id}`}
+          />
         )}
       </span>
       <span className="gene-grid-name">

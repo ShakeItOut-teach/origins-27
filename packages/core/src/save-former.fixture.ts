@@ -39,6 +39,10 @@ export function formerSave(text: string, version: number): string {
 
 const COMMON_LEVEL_STRENGTH = 6;
 
+export function withoutCounter(former: string): string {
+  return former.replace(/"sinceGuaranteed":\d+,/, "");
+}
+
 export function withExperience(former: string): string {
   return former.replace(
     /"level":(\d+),"stars":(\d+),"absorbed":(\d+)/g,

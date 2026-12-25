@@ -1,10 +1,19 @@
+import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { advance, applyOrder, deserializeState, partySize, serializeState } from "./index";
+import {
+  advance,
+  applyOrder,
+  deserializeState,
+  partySize,
+  serializeState,
+  visiblePlaces,
+} from "./index";
 import type { PlayerState } from "./index";
 import { findPredator } from "./predators";
-import { withExperience, withSingleSorties } from "./save-former.fixture";
-import { SAVE_V33_RAID, SAVE_V33_TAMING, SAVE_V34 } from "./saves-sorties.fixture";
-import { firstSortie } from "./sorties";
+import { withExperience, withSingleSorties, withoutCounter } from "./save-former.fixture";
+import { SAVE_V37 } from "./saves-heros.fixture";
+import { RECALLED_TRIP, SAVE_V33_RAID, SAVE_V33_TAMING, SAVE_V34 } from "./saves-sorties.fixture";
+import { firstSortie, sortieArrival } from "./sorties";
 
 const HOUR = 3_600_000;
 
@@ -35,7 +44,7 @@ describe("les sorties en cours d'une partie de la version 33 (B-20, ADR 0161)", 
   it("la récolte et l'apprivoisement en route deviennent deux sorties, la bête simplement chassée", () => {
     const before = former(SAVE_V33_TAMING);
     const state = deserializeState(SAVE_V33_TAMING);
-    expect(state.version).toBe(36);
+    expect(state.version).toBe(38);
     expect(state.sorties.map((sortie) => sortie.type)).toEqual(["hunt", "expedition"]);
     expect(firstSortie(state, "expedition")).toEqual({ type: "expedition", ...before.expedition });
     expect(before.taming).toBe(0);
@@ -49,8 +58,8 @@ describe("les sorties en cours d'une partie de la version 33 (B-20, ADR 0161)", 
     });
     const single = withSingleSorties(JSON.parse(serializeState(state)) as Record<string, unknown>);
     expect(single).toEqual({
-      ...JSON.parse(withExperience(SAVE_V33_TAMING)),
-      version: 36,
+      ...JSON.parse(withExperience(withoutCounter(SAVE_V33_TAMING))),
+      version: 38,
       taming: null,
       hunt: { ...before.hunt, proteins },
     });
@@ -101,16 +110,57 @@ describe("la liste des sorties dans la sauvegarde (version 34)", () => {
     const state: PlayerState = deserializeState(SAVE_V34);
     expect(state.sorties.map((sortie) => sortie.type)).toEqual(["hunt", "expedition", "hunt"]);
     const written = serializeState(state);
-    const { companion, sorties, ...before } = JSON.parse(withExperience(SAVE_V34)) as Record<
-      string,
-      unknown
-    >;
+    const { companion, sorties, ...before } = JSON.parse(
+      withExperience(withoutCounter(SAVE_V34)),
+    ) as Record<string, unknown>;
     expect(companion).toBeNull();
     const kept = (sorties as readonly Record<string, unknown>[]).map(({ taming, ...sortie }) =>
       taming === undefined ? sortie : { ...sortie, proteins: beastPrize(SAVE_V34, sortie) },
     );
-    expect(JSON.parse(written)).toEqual({ ...before, sorties: kept, version: 36 });
+    expect(JSON.parse(written)).toEqual({ ...before, sorties: kept, version: 38 });
     expect(deserializeState(written)).toEqual(state);
+  });
+
+  it("une récolte rappelée garde l'heure de retour prévue au départ, absente avant la version 38", () => {
+    const current = SAVE_V37.replace('"version":37', '"version":38');
+    const save = current.replace('"sorties":[]', `"sorties":[${RECALLED_TRIP}]`);
+    const state = deserializeState(save);
+    expect(serializeState(state)).toBe(save);
+    const trip = firstSortie(state, "expedition");
+    if (trip === null) throw new Error("récolte attendue");
+    expect(sortieArrival(trip)).toBe(trip.startedAt + 300_000);
+    const former = save.replace(',"plannedReturnsAt":1800782900000', "");
+    const old = deserializeState(former.replace('"version":38', '"version":37'));
+    expect(firstSortie(old, "expedition")).not.toHaveProperty("plannedReturnsAt");
+    expect(serializeState(old)).toBe(former);
+    for (const bad of ["-1", "1.5", '"demain"', "null"]) {
+      expect(() => deserializeState(save.replace("1800782900000", bad))).toThrow(TypeError);
+    }
+  });
+
+  it("une récolte automatique rappelée se relit et se réécrit à l'identique (B-20)", () => {
+    const ordered = (state: PlayerState, order: Order, now = state.now): PlayerState => {
+      const result = applyOrder(state, order, now);
+      if (!result.ok) throw new Error(result.error);
+      return result.state;
+    };
+    const home = deserializeState(SAVE_V37);
+    const [place] = visiblePlaces(home.worldSeed, home.slot);
+    if (place === undefined) throw new Error("lieu attendu");
+    const automatic = ordered(home, { type: "setAutoHarvest", on: true });
+    const sent = ordered(automatic, { type: "sendExpedition", place: place.id });
+    const back = firstSortie(sent, "expedition")?.returnsAt ?? 0;
+    const relaunched = advance(sent, back).state;
+    const out = firstSortie(relaunched, "expedition");
+    expect(out).toMatchObject({ auto: true, cancelled: false, startedAt: back });
+    const recalled = ordered(relaunched, { type: "cancelExpedition" }, back + 5_000);
+    expect(firstSortie(recalled, "expedition")).toMatchObject({
+      auto: true,
+      cancelled: true,
+      plannedReturnsAt: out?.returnsAt,
+    });
+    const text = serializeState(recalled);
+    expect(serializeState(deserializeState(text))).toBe(text);
   });
 
   it("une partie écrite avec une demi-milliseconde se relit et son groupe rentre (B-20)", () => {

@@ -113,8 +113,10 @@ class FakeElement extends FakePage {
   ) {
     super();
   }
-  focus(): void {
+  calm: boolean | undefined;
+  focus(options?: FocusOptions): void {
     this.page.activeElement = this;
+    this.calm = options?.preventScroll;
   }
   contains(node: unknown): boolean {
     return node === this || this.children.some((child) => child.contains(node));
@@ -133,11 +135,14 @@ class FakeElement extends FakePage {
 }
 
 /** Une touche, et ce qu'elle a fait de l'évènement. */
-function key(name: string, shiftKey = false) {
+function key(name: string, shiftKey = false, more: { repeat?: boolean; target?: unknown } = {}) {
   const seen = { stopped: false, prevented: false };
   const event = {
     key: name,
     shiftKey,
+    repeat: false,
+    target: null,
+    ...more,
     stopPropagation: () => {
       seen.stopped = true;
     },
@@ -198,6 +203,23 @@ describe("un dialogue qui laisse la lame libre (F-12)", () => {
       closed: () => closed,
     };
   }
+
+  it("garder Entrée enfoncée n'actionne aucun bouton d'un dialogue", () => {
+    class FakeButton extends FakeElement {}
+    vi.stubGlobal("HTMLButtonElement", FakeButton);
+    const { panel, closed } = open();
+    const pressed = (name: string, repeat: boolean, target: unknown): boolean => {
+      const { event, seen } = key(name, false, { repeat, target });
+      panel.fire("keydown", event);
+      return seen.prevented;
+    };
+    const button = new FakeButton(new FakePage(), true);
+    expect(pressed("Enter", true, button)).toBe(true);
+    expect(pressed("Enter", false, button)).toBe(false);
+    expect(pressed("Enter", true, new FakeElement(new FakePage(), true))).toBe(false);
+    expect(pressed("ArrowDown", true, button)).toBe(false);
+    expect(closed()).toBe(0);
+  });
 
   it("à l'ouverture, le focus va à la croix, premier élément de la fiche", () => {
     const { page, croix } = open();
@@ -293,6 +315,15 @@ describe("un dialogue qui laisse la lame libre (F-12)", () => {
     expect(around.count("keydown")).toBe(0);
     expect(panel.count("keydown")).toBe(0);
     expect(page.count("pointerdown")).toBe(0);
+  });
+
+  it("rendu à l'élément désigné sans défiler ; à celui qui l'avait, comme avant (ADR 0177)", () => {
+    const page = open();
+    open({ returnTo: () => page.noyau as unknown as HTMLElement }).release();
+    expect(page.noyau.calm).toBe(true);
+    const plain = open();
+    plain.release();
+    expect(plain.menu.calm).toBe(false);
   });
 
   it("fermé, il rend le focus à l'élément désigné (le noyau), sinon à celui qui l'avait", () => {

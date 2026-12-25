@@ -329,7 +329,6 @@ describe("remonter", () => {
     const home = playerCell(moved);
     expect(zoneAt(home.x, home.y)).toBe(1);
     expect(home).toEqual(cellIn(moved.worldSeed, moved.slot, 1));
-    // L'écran sait où centrer la carte : la case habituelle, même depuis une case propre.
     expect(migrateArrival(state)).toEqual(home);
     expect(migrateArrival({ ...state, place: { x: 1, y: 1 } })).toEqual(home);
     expect(migrateArrival({ ...state, zone: ZONE_COUNT - 1 })).toBeNull();
@@ -455,7 +454,7 @@ describe("la sauvegarde", () => {
     delete old.zone;
     delete old.taken;
     const back = deserializeState(JSON.stringify(withSingleSorties(old)));
-    expect(back.version).toBe(36);
+    expect(back.version).toBe(38);
     expect(back.zone).toBe(0);
     expect(back.taken).toEqual({});
   });

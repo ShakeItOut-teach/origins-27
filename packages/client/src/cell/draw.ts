@@ -19,7 +19,7 @@ import type { CoreView } from "./core";
 import { BONE, LIGHT, SHADOW, WASH, castShadow, roundVolume } from "./engrave";
 import { MEMBRANE_WAVES } from "./membrane";
 import { CELL_TINTS, PLATE, cellTint, hsl } from "./plate";
-import { BREATH, MOUTH, WHIP, cellBase, ciliaLength } from "./reach";
+import { BREATH, BUDS, CYST, MOUTH, SWARM, WALL, WHIP, cellBase, ciliaLength } from "./reach";
 
 export interface Scene {
   readonly seed: number;
@@ -235,7 +235,7 @@ export function drawScene(
   // La paroi : une enveloppe rigide autour de la membrane, reliée par de fins piliers.
   const walled = scene.organelles.wall > 0 || scene.building === "wall";
   if (walled || traits.has("thickWall")) {
-    const outer = traits.has("thickWall") && walled ? 1.1 : 1.065;
+    const outer = traits.has("thickWall") && walled ? WALL.double : WALL.single;
     for (let i = 0; i < MEMBRANE_POINTS; i += 3) {
       const angle = (i / MEMBRANE_POINTS) * Math.PI * 2;
       const r = membraneRadius(base, angle, t, pulse);
@@ -255,7 +255,7 @@ export function drawScene(
   // Les bourgeons : de petites cellules filles en train de se détacher.
   if (traits.has("buds")) {
     for (let i = 0; i < 3; i++) {
-      const angle = 0.6 + i * 2.1 + 0.1 * Math.sin(t * 0.8 + i);
+      const angle = BUDS.angle + i * BUDS.apart + 0.1 * Math.sin(t * 0.8 + i);
       const r = membraneRadius(base, angle, t, pulse) * 1.06;
       const bx = cx + Math.cos(angle) * r;
       const by = cy + Math.sin(angle) * r;
@@ -283,7 +283,7 @@ export function drawScene(
   if (traits.has("cyst")) {
     for (let i = 0; i < MEMBRANE_POINTS; i += 2) {
       const angle = (i / MEMBRANE_POINTS) * Math.PI * 2;
-      const r = membraneRadius(base, angle, t, pulse) * 1.17;
+      const r = membraneRadius(base, angle, t, pulse) * CYST;
       g.circle(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r, 1).fill({
         color: pale,
         alpha: 0.55,
@@ -295,10 +295,10 @@ export function drawScene(
   if (traits.has("swarm")) {
     for (let i = 0; i < 5; i++) {
       const angle = t * 0.25 + i * 1.26;
-      const r = base * (1.42 + 0.08 * Math.sin(t * 0.9 + i * 2));
+      const r = base * (SWARM.orbit + SWARM.sway * Math.sin(t * 0.9 + i * 2));
       const sx = cx + Math.cos(angle) * r;
       const sy = cy + Math.sin(angle) * r * 0.92;
-      g.circle(sx, sy, base * 0.055)
+      g.circle(sx, sy, base * SWARM.body)
         .fill({ color: hsl(hue, 0.5, 0.3), alpha: 0.35 })
         .stroke({ width: 1, color: glowColor, alpha: 0.85 });
       g.circle(sx, sy, base * 0.018).fill({ color: glowColor, alpha: 0.7 });

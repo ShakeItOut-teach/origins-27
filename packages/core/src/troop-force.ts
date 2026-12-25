@@ -7,6 +7,7 @@
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import { fallen, groupsOut } from "./sorties";
+import type { GroupSortie } from "./sorties";
 import { partyDefense } from "./battle";
 import { partyOf, partySize } from "./hunt";
 import type { Party } from "./hunt";
@@ -21,11 +22,18 @@ export interface TroopForce {
   readonly defense: number;
 }
 
+export function groupLeft(group: GroupSortie): Party {
+  const left = partyOf();
+  for (const id of TROOP_IDS) left[id] = group.party[id] - fallen(group, id);
+  return left;
+}
+
 export function awayParty(state: PlayerState): Record<TroopId, number> {
   const away = partyOf();
+  const groups = groupsOut(state).map(groupLeft);
   const { escort } = state;
   for (const id of TROOP_IDS) {
-    for (const group of groupsOut(state)) away[id] += group.party[id] - fallen(group, id);
+    for (const left of groups) away[id] += left[id];
     if (escort !== null) away[id] += escort.party[id] - escort.losses[id];
   }
   return away;

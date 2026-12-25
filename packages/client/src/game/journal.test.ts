@@ -1,4 +1,12 @@
-import { MICRO, createPlayer, nearRivals, partyOf, raidOffer } from "@o27/core";
+import {
+  MICRO,
+  createPlayer,
+  higherRivals,
+  nearRivals,
+  partyOf,
+  raidOffer,
+  withCrowd,
+} from "@o27/core";
 import type { Alliance, Battle, HumanCard, PlayerState, Report, Rival } from "@o27/core";
 import { ALLIANCE_TECH_IDS, RANKING_IDS } from "@o27/data";
 import type { Order } from "@o27/data";
@@ -238,6 +246,39 @@ function human(slot: number, seenAt: number): HumanCard {
     shield: 0,
   };
 }
+
+describe("« Refaire » dit pourquoi la cible est hors d'atteinte", () => {
+  const refusal = (state: PlayerState, raid: Report): string => {
+    const html = renderToStaticMarkup(
+      createElement(StoryNext, {
+        state,
+        lang: "fr",
+        report: raid,
+        onClose: () => undefined,
+        onOrder: () => true,
+      }),
+    );
+    return /data-testid="journal-again-refusal">([^<]*)</.exec(html)?.[1] ?? "";
+  };
+
+  it("Refaire une attaque contre un joueur monté plus haut dit de remonter", () => {
+    const { ready, raid } = readyToRaid();
+    const card = { ...human(Number(raid.who.slice(2)), ready.now), zone: ready.zone + 1 };
+    expect(refusal(withCrowd(ready, { cards: [card] }), raid)).toBe(
+      translate("fr", "state.zoneClosed"),
+    );
+  });
+
+  it("un organisme simulé monté plus haut aussi, une cible inconnue n'est plus là", () => {
+    const { ready } = readyToRaid();
+    const late = { ...ready, now: 20 * 86_400_000 };
+    const [climbed] = higherRivals(late);
+    if (climbed === undefined) throw new Error("personne plus haut");
+    const raid = (who: string) => report("raid", { who, battle: battle(1, 2) });
+    expect(refusal(late, raid(climbed.id))).toBe(translate("fr", "state.zoneClosed"));
+    expect(refusal(late, raid("o:99999"))).toBe(translate("fr", "again.gone"));
+  });
+});
 
 describe("« Refaire », demandé moins souvent (QV-02 bis)", () => {
   it("la réponse gardée dit la même chose, et suit des troupes parties", () => {

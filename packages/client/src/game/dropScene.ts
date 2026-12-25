@@ -3,6 +3,7 @@ import type { PlayerState } from "@o27/core";
 import { dropTargets, targetById, targetName } from "./cutTargets";
 import type { CutShow, CutTarget } from "./cutTargets";
 import { BoxSet } from "./mapBoxes";
+import type { Box } from "./mapBoxes";
 import { marches } from "./marches";
 import type { March } from "./marches";
 import { screenBlocks } from "./nearCamera";
@@ -27,6 +28,7 @@ export interface DropSpot {
   readonly x: number;
   readonly y: number;
   readonly isBare: boolean;
+  readonly box: Box;
 }
 
 export interface DropLook extends ScreenTools {
@@ -47,7 +49,11 @@ export function dropMarks(state: PlayerState, { guests }: DropScene): readonly u
   return [state.worldSeed, state.slot, x, y, guests.map(({ id, name }) => id + name).join()];
 }
 
-function itemsOf(state: PlayerState, show: CutShow, lang: Lang): NearItem[] {
+interface DropItem extends NearItem {
+  readonly drawnWidth: number;
+}
+
+function itemsOf(state: PlayerState, show: CutShow, lang: Lang): DropItem[] {
   const { targets, guests } = dropScene(state, show, lang);
   const names = new Map(targets.map((target) => [target.id, targetName(target, lang)]));
   const near = [
@@ -59,6 +65,7 @@ function itemsOf(state: PlayerState, show: CutShow, lang: Lang): NearItem[] {
     ...guests.map((march) => visitorItem(state, march, DROP_RING_PX)),
   ].map((item) => ({
     ...item,
+    drawnWidth: item.width,
     width: Math.max(LEAST.width, item.width),
     height: Math.max(LEAST.height, item.height),
   }));
@@ -80,14 +87,17 @@ export function dropSpots(
     width: frame.width - 2 * EDGE_PX,
     height: frame.height - 2 * EDGE_PX,
   };
-  const found = nearSpots(itemsOf(state, show, lang), room, {
+  const items = itemsOf(state, show, lang);
+  const drawn = new Map(items.map(({ id, drawnWidth }) => [id, drawnWidth]));
+  const found = nearSpots(items, room, {
     named: [(box) => !solid.hits(box)],
   });
   return new Map(
-    [...found].map(([id, { x, y, height }]) => {
+    [...found].map(([id, { x, y, width, height }]) => {
       const isBare = height === BARE_PX;
       const down = isBare ? 0 : (height - DROP_RING_PX) / 2;
-      return [id, { x: frame.width / 2 + x, y: frame.height / 2 + y - down, isBare }];
+      const box = { x: 0, y: down, width: Math.min(width, drawn.get(id) ?? width), height };
+      return [id, { x: frame.width / 2 + x, y: frame.height / 2 + y - down, isBare, box }];
     }),
   );
 }

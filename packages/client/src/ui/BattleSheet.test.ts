@@ -71,7 +71,7 @@ describe("le rapport d'un combat (ADR 0168)", () => {
   });
 
   it("une proie de sorte inconnue n'emprunte pas l'épée de l'attaque", () => {
-    const face = /data-testid="foe-face"(.*?)data-testid="side-mark" data-camp="pve"/s;
+    const face = /data-testid="foe-face"([^>]*>.*?)<\/span>/s;
     const unseen = face.exec(render(old({ kind: "hunt", who: "h:1:2" })));
     const seen = face.exec(
       render(report({ kind: "hunt", who: "h:1:2", battle: { ...simulated, kind: "soft" } })),
@@ -102,11 +102,16 @@ describe("le rapport d'un combat (ADR 0168)", () => {
     expect(camp(attacked, "defender")).toMatch(/data-mine="true".*Vous/s);
   });
 
-  it("le camp d'en face porte la forme de la carte : un rond, ou un losange pour un humain", () => {
-    expect(render(report())).toContain('data-testid="side-mark" data-camp="pve"');
-    expect(render(report(), true, undefined, true)).toContain(
-      'data-testid="side-mark" data-camp="pvp"',
-    );
+  it("aucune marque de camp, ni sur le portrait ni devant le nom ; un allié, son seul dessin (ADR 0177)", () => {
+    const wild = render(report());
+    const player = render(report(), true, undefined, true);
+    const ally = render(report({ kind: "escort" }));
+    for (const html of [wild, player, ally]) {
+      expect(html).not.toMatch(/cut-side-shape|data-relation/);
+      expect(html).toMatch(/data-testid="battle-foe">[^<]+<\/span>/);
+    }
+    const names = [...ally.matchAll(/class="battle-camp-name">(.*?)<\/h3>/gs)].map(([, it]) => it);
+    expect(names.filter((name) => name?.includes('data-icon="ally"'))).toHaveLength(1);
   });
 
   it("un organisme simulé : sa garde, sans héros ni cellules filles, et aucune perte inventée", () => {
@@ -117,9 +122,22 @@ describe("le rapport d'un combat (ADR 0168)", () => {
     expect(defense).not.toMatch(/battle-troop"|battle-losses|battle-hero"/);
   });
 
-  it("une chasse ne dit rien des héros", () => {
-    const html = render(report({ kind: "hunt", battle: { ...simulated, kind: "soft" } }));
-    expect(html).not.toMatch(/battle-no-hero|data-testid="battle-hero"/);
+  it("une chasse montre son héros, dit « Sans héros », ou se tait quand elle ne l'a pas gardé", () => {
+    const { hero, ...bare } = simulated.attacker;
+    const chased = (attacker: typeof simulated.attacker, won = true): string => {
+      const battle = { ...simulated, kind: "soft", attacker, attackerWon: won } as const;
+      return render(report({ kind: "hunt", who: "h:1:2", won, battle }));
+    };
+    if (hero === undefined) throw new Error("héros attendu");
+    for (const won of [true, false]) {
+      const led = camp(chased({ ...bare, hero }, won), "attacker");
+      expect(visible(led)).toMatch(/Hélicoprion.*Rare.*\+12/s);
+      expect(led).toContain('aria-label="Niveau 12"');
+      expect(led).toContain('data-testid="battle-hero"');
+    }
+    const alone = camp(chased({ ...bare, noHero: true }), "attacker");
+    expect(visible(alone)).toContain("Sans héros");
+    expect(chased(bare)).not.toMatch(/Sans héros|battle-no-hero|data-testid="battle-hero"/);
   });
 
   it("un vieux rapport sans détail reste lisible : l'issue, le butin, vos pertes, et l'aveu", () => {

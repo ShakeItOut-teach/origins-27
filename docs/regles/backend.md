@@ -290,7 +290,8 @@ de test, puis le site. Si le contrôle échoue : retour à la version précéden
 ensuite. Aucune opération qui efface des données de joueurs sans accord écrit du propriétaire.
 
 - **Pourquoi :** une mise en ligne ratée doit coûter des minutes, pas des parties.
-- **Contrôle :** Machine (CI). À construire : le joueur de test, le site après le serveur.
+- **Contrôle :** Machine (CI ; `pnpm regles:essais` pour le site après le serveur). À construire : le
+  joueur de test, le retour arrière.
 
 ## Files, verrous, mémoires
 

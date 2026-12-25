@@ -4,13 +4,14 @@ import { useEffect } from "react";
 import type { CSSProperties } from "react";
 import { organelleWaiting } from "../game/buildingHomes";
 import { buildLeft } from "../game/cellFacts";
-import { cellSlots } from "../game/cellSlots";
+import { coreSlots } from "../game/cellSlots";
 import type { RingSlot, SlotLook } from "../game/cellSlots";
-import { ARROW_KEYS, slideTouch, toPlace } from "../game/slideLayout";
+import { isArrow, slideTouch, toPlace } from "../game/slideLayout";
 import type { SlideLook } from "../game/slideLook";
 import type { Movable } from "../game/slidePlace";
 import { settledSpoken } from "../game/slideSpoken";
 import { buildProgress } from "../game/slideSteps";
+import { badgeText } from "../game/tabs";
 import type { Rubric, Waiting } from "../game/tabs";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
@@ -23,11 +24,10 @@ import { SlideSea } from "./SlideSea";
 import { SlideTimer } from "./SlideTimer";
 import "./SlideLayer.css";
 
-const SEEN_AWAY = 0.15;
-
 export interface SlideLayerProps {
   readonly state: PlayerState;
   readonly lang: Lang;
+  readonly shown: boolean;
   readonly slots: readonly RingSlot[];
   readonly look: SlideLook;
   readonly onLook: (next: SlideLook) => void;
@@ -43,16 +43,8 @@ export interface SlideLayerProps {
 }
 
 function Landing({ moves, places }: { readonly moves: SlideMoves; readonly places: SlidePlaces }) {
-  const { drag, aim } = moves;
-  if (drag === null || aim === null) return null;
-  const { field } = places;
-  const from = places.pointOf(drag.id);
-  const away = Math.hypot(
-    from.x + drag.dx / field.unit - aim.x,
-    from.y + drag.dy / field.unit - aim.y,
-  );
-  if (away < SEEN_AWAY) return null;
-  const { x, y } = toPlace(aim, field);
+  if (moves.aim === null) return null;
+  const { x, y } = toPlace(moves.aim, places.field);
   return (
     <span
       className="slide-landing"
@@ -66,7 +58,7 @@ export function SlideLayer(props: SlideLayerProps) {
   const { state, lang, slots, look, choosing, picked, movable, onHold } = props;
   const timers = isVisible("constructionTimer", state.tier);
   const levels = isVisible("buildSlots", state.tier);
-  const places = useSlidePlaces(state, slots, look.layout);
+  const places = useSlidePlaces(state, slots, look.layout, props.shown);
   const moves = useSlideMoves(places, movable, {
     layout: look.layout,
     change: (layout) => {
@@ -77,18 +69,18 @@ export function SlideLayer(props: SlideLayerProps) {
   const { drag, holding, settled } = moves;
   const held = holding !== null;
   useEffect(() => {
-    onHold(held);
+    if (!held) return undefined;
+    onHold(true);
+    return () => {
+      onHold(false);
+    };
   }, [held, onHold]);
   const mark = (slot: SlotLook): Marked => ({
     slot,
     left: buildLeft(lang, slot, state.now, timers),
-    waiting: organelleWaiting(slot.id, props.waiting) !== undefined,
+    badge: badgeText(organelleWaiting(slot.id, props.waiting)),
   });
-  const core = levels
-    ? cellSlots(state)
-        .filter((slot) => slot.id === "nucleus")
-        .map(mark)
-    : [];
+  const core = coreSlots(state).map(mark);
   const seat = useTimerSeat([...core, ...slots.map(mark)], places);
   return (
     <div className="slide-organelles" ref={places.plate}>
@@ -118,7 +110,7 @@ export function SlideLayer(props: SlideLayerProps) {
             else props.onChoose(touch.id);
           }}
           onKeyDown={(event) => {
-            if (!movable || !ARROW_KEYS.split(" ").includes(event.key)) return;
+            if (!movable || !isArrow(event)) return;
             event.preventDefault();
             moves.press(slot.id, event.key);
           }}
@@ -126,7 +118,7 @@ export function SlideLayer(props: SlideLayerProps) {
         />
       ))}
       {core.map((marked) => (
-        <span key="core" className="slide-core">
+        <span key="core" className="slide-core" data-testid="slide-core">
           <SlideTimer left={marked.left} seat={seat} />
         </span>
       ))}
@@ -135,6 +127,8 @@ export function SlideLayer(props: SlideLayerProps) {
         <SlideSea
           lang={lang}
           holding={holding}
+          handlers={moves.bind(holding.id)}
+          onGrip={moves.grip}
           onLeave={moves.leave}
           onTouch={moves.touch}
           onNudge={moves.nudge}

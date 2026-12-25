@@ -1472,64 +1472,6 @@ body.trial {
   padding-top: max(calc(var(--space-5) + var(--space-4)), env(safe-area-inset-top));
 }
 
-/* La fiche « Ma partie » : ce qui entoure le jeu, une entrée par écran. */
-.menu {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.menu-entry {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: var(--touch);
-  padding: 0 var(--space-3);
-  border: var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  color: var(--ink);
-  font-family: var(--font-text);
-  font-weight: 600;
-  font-size: 16px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.menu-install {
-  display: grid;
-  gap: var(--space-1);
-  justify-items: start;
-  padding: var(--space-3);
-  border: 2px dashed var(--ink-soft);
-  border-radius: var(--radius);
-  font-size: 15px;
-}
-
-.menu-back {
-  justify-self: start;
-}
-
-.menu-delete {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.field-area {
-  padding: var(--space-3);
-  resize: vertical;
-  line-height: 1.4;
-}
-
-.legal {
-  display: grid;
-  gap: var(--space-2);
-  font-size: 15px;
-}
-
-.legal p {
-  margin: var(--space-1) 0 0;
-}
-
 /* Statistiques, pour les gardiens. */
 .stats {
   display: grid;

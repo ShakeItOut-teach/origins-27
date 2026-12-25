@@ -7,7 +7,11 @@ import { describe, expect, it, vi } from "vitest";
 import { cutTrips } from "../game/cutTrips";
 import { hunt, PARTY, raid, sent, trip, troopPlayer } from "../game/sorties.fixture";
 import { translate } from "../game/text";
-import { groupAlong, timeSpot, TRIP_CLEAR, TRIP_STOP } from "../game/tripTime";
+import { roadTo } from "../game/tripRoad";
+import type { Road } from "../game/tripRoad";
+import { swimScene } from "../game/tripScene";
+import type { TripGround } from "../game/tripScene";
+import { timeDown, timeSpot } from "../game/tripTime";
 import type { TripRoom } from "../game/tripTime";
 import type * as UseFrame from "../game/useFrame";
 import { CutSheets } from "./CutSheets";
@@ -25,6 +29,7 @@ vi.mock("../game/useFrame", async (original) => ({
 const START_SPAN = 16;
 const mapCss = readSheet("../ui/MapView.css");
 const tripsCss = readSheet("../ui/MapTrips.css");
+const swimCss = readSheet("../ui/MapSwim.css");
 const tokensCss = readSheet("../theme/tokens.css");
 const ROOM: TripRoom = {
   camera: { x: 0, y: 0, span: 100 },
@@ -38,6 +43,28 @@ const ROOM: TripRoom = {
     row: String,
   },
 };
+const CELL = FRAME.width / ROOM.camera.span;
+const OPEN: TripGround = {
+  home: { x: 0, y: 0 },
+  cell: CELL,
+  isFar: true,
+  places: [],
+  buttons: [],
+  homeRing: 64,
+  ring: 52,
+  room: null,
+  isShut: false,
+};
+const straight = (to: { readonly x: number; readonly y: number }): Road =>
+  roadTo({
+    to: { x: to.x * CELL, y: to.y * CELL },
+    cell: CELL,
+    half: 29,
+    blocks: [],
+    label: null,
+    taken: [],
+    room: null,
+  });
 const noop = (): void => undefined;
 const count = (html: string, pattern: RegExp): number => html.match(pattern)?.length ?? 0;
 const map = (state: PlayerState, world = true): string =>
@@ -98,14 +125,18 @@ describe("les marches sur la carte", () => {
 
   it("trois trajets mélangés se dessinent ensemble, chacun sous sa propre clé", () => {
     const state = sent(troopPlayer(), trip(0), trip(1), raid(0));
-    expect(count(map(state), /data-testid="cut-trip"/g)).toBe(3);
+    expect(count(map(state), /data-icon="approach"/g)).toBe(3);
+    expect(count(map(state), /data-testid="map-swim"/g)).toBe(1);
     const trips = cutTrips(state);
+    const placed = new Map(trips.map(({ target }, index) => [target, { x: 90, y: 90 * index }]));
     const tree = MapTrips({
       isTimed: () => true,
+      room: ROOM,
       trips,
+      swims: swimScene(trips, placed, OPEN),
       lang: "fr",
       home: { x: 0, y: 0 },
-      placed: new Map(trips.map((entry, index) => [entry.target, { x: 90, y: 90 * index }])),
+      placed,
     });
     const keys = tree.map((child) => (isValidElement(child) ? child.key : null));
     expect(new Set(keys).size).toBe(3);
@@ -117,6 +148,7 @@ describe("les marches sur la carte", () => {
     expect(map(state)).not.toContain('role="timer"');
     const [first] = cutTrips(state);
     if (first === undefined) throw new Error("trajet attendu");
+    const placed = new Map([[first.target, { x: 40, y: 0 }]]);
     const far = renderToStaticMarkup(
       createElement(
         "div",
@@ -125,9 +157,10 @@ describe("les marches sur la carte", () => {
           isTimed: () => true,
           room: ROOM,
           trips: [first],
+          swims: swimScene([first], placed, OPEN),
           lang: "fr",
           home: { x: 0, y: 0 },
-          placed: new Map([[first.target, { x: 40, y: 0 }]]),
+          placed,
         }),
       ),
     );
@@ -144,13 +177,14 @@ describe("les marches sur la carte", () => {
     const state = sent(base, { type: "sendRaid", rival: far.id, party: PARTY });
     const html = map(state);
     expect(count(html, /role="timer"/g)).toBe(1);
-    const place = /<span class="map-trip-time"[^>]*style="--x:([^;]+);--y:([^"]+)"/.exec(html);
+    const place = /<span class="map-trip-time"[^>]*style="--x:([^;]+);--y:([^;"]+)/.exec(html);
     const home = playerCell(state);
     const [x, y] = [Number(place?.[1]) - home.x, Number(place?.[2]) - home.y];
     expect(Math.abs(x)).toBeLessThan(START_SPAN / 2);
     expect(Math.abs(y)).toBeLessThan(START_SPAN);
     expect(Math.hypot(x, y)).toBeLessThan(away(far));
-    expect(x * (far.y - home.y)).toBeCloseTo(y * (far.x - home.x), 3);
+    const ahead = x * (far.x - home.x) + y * (far.y - home.y);
+    expect(ahead / (Math.hypot(x, y) * away(far))).toBeGreaterThan(0.7);
   });
 
   it("une cible restée sans nom garde son temps, sur le trajet", () => {
@@ -170,15 +204,31 @@ describe("les marches sur la carte", () => {
     expect(said).toContain(1);
   });
 
+  it("une cible sur la case du joueur : le temps se pose sur sa cellule", () => {
+    const home = { x: 3, y: -2 };
+    const trips = cutTrips(sent(troopPlayer(), raid(0)));
+    const placed = new Map(trips.map(({ target }) => [target, home]));
+    const [swim] = swimScene(trips, placed, { ...OPEN, home }).trips;
+    if (swim === undefined) throw new Error("trajet attendu");
+    expect(swim.road.long).toBe(0);
+    for (const reach of [0, 0.5, 1]) {
+      const down = timeDown(swim, reach);
+      expect(down).toBeGreaterThan(0);
+      expect(down).toBeLessThan(FRAME.height / 2);
+      expect(timeSpot({ home, road: swim.road, reach, text: "3 min 53", down }, ROOM)).toEqual(
+        home,
+      );
+    }
+  });
+
   it("le temps reste à l'écran, hors des boutons, où que soit le groupe", () => {
-    const cell = FRAME.width / ROOM.camera.span;
     for (let turn = 0; turn < 24; turn += 1) {
       const angle = (turn * Math.PI) / 12;
       const to = { x: Math.cos(angle) * 200, y: Math.sin(angle) * 200 };
       for (const reach of [0, 0.5, 1]) {
-        const way = { home: { x: 0, y: 0 }, to, reach, text: "3 min 53" };
+        const way = { home: { x: 0, y: 0 }, road: straight(to), reach, text: "3 min 53", down: 28 };
         const at = timeSpot(way, ROOM);
-        const [x, y] = [at.x * cell + FRAME.width / 2, at.y * cell + FRAME.height / 2 + 28];
+        const [x, y] = [at.x * CELL + FRAME.width / 2, at.y * CELL + FRAME.height / 2 + 28];
         expect(x).toBeGreaterThan(50);
         expect(x).toBeLessThan(FRAME.width - 50);
         expect(y).toBeGreaterThan(14);
@@ -189,24 +239,30 @@ describe("les marches sur la carte", () => {
     }
   });
 
-  it("au départ, le groupe ne cache pas la cellule du joueur", () => {
-    expect(groupAlong(300, 0)).toBe(64);
-    expect(groupAlong(300, 1)).toBe(300 - TRIP_STOP);
-    expect(groupAlong(60, 0)).toBe(30);
-    const rule = ruleOf(tripsCss, ".map-trip-group");
-    expect(rule).toContain(`min(${String(TRIP_CLEAR)}px, var(--way) / 2)`);
-    expect(rule).toContain(`- ${String(TRIP_STOP)}px)`);
-  });
-
-  it("le groupe passe sous la cellule et sous sa cible", () => {
+  it("les cellules nagent sous la cellule et sous leur cible, et laissent passer le doigt", () => {
     const layer = (css: string, selector: string): number => {
       const name = /z-index: var\((--[a-z-]+)\)/.exec(ruleOf(css, selector))?.[1] ?? "";
       return Number(new RegExp(`${name}: (\\d+);`).exec(tokensCss)?.[1]);
     };
-    const group = layer(tripsCss, ".map-trip-group");
-    expect(group).toBeLessThan(layer(mapCss, ".map-spot"));
-    expect(group).toBeLessThan(layer(mapCss, ".map-home"));
+    const swim = layer(swimCss, ".map-swim");
+    expect(swim).toBeLessThan(layer(mapCss, ".map-spot"));
+    expect(swim).toBeLessThan(layer(mapCss, ".map-home"));
     expect(layer(tripsCss, ".map-trip-time")).toBeGreaterThan(layer(mapCss, ".map-home"));
+    expect(ruleOf(swimCss, ".map-swim")).toContain("pointer-events: none");
+    const html = map(sent(troopPlayer(), trip(0)));
+    const [swims, home] = ["map-swim", "map-home-ocean"].map((id) =>
+      html.indexOf(`data-testid="${id}"`),
+    );
+    expect(swims).toBeGreaterThan(-1);
+    expect(swims).toBeLessThan(home ?? -1);
+  });
+
+  it("les cellules n'ont leur toile qu'avec un trajet, et plus de niveau à côté d'elles", () => {
+    expect(map(troopPlayer())).not.toContain("map-swim");
+    const html = map(sent(troopPlayer(), hunt(0), raid(0)));
+    expect(count(html, /<canvas[^>]*aria-hidden="true" data-testid="map-swim"/g)).toBe(1);
+    expect(html).not.toContain('data-testid="troop-rank"');
+    expect(html).not.toContain("data-troop-glyph");
   });
 
   it("un lieu visé dit l'aller et le retour par une icône", () => {
@@ -241,7 +297,8 @@ describe("les marches sur la carte", () => {
     if (vein === undefined) throw new Error("gisement attendu");
     const away = sent(home, { type: "gather", deposit: vein.id });
     const html = map({ ...away, taken: { [vein.id]: vein.total } });
-    expect(count(html, /data-testid="cut-trip"/g)).toBe(1);
+    expect(count(html, /data-icon="approach"/g)).toBe(1);
+    expect(count(html, /data-testid="map-swim"/g)).toBe(1);
     const card = sheet({ ...away, taken: { [vein.id]: vein.total } });
     expect(card).toMatch(/<button[^>]*class="cut-row"/);
   });

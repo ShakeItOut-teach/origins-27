@@ -62,6 +62,27 @@ describe("les repères, dans la barre du haut", () => {
     expect(railCss).not.toMatch(/padding-top/);
   });
 
+  it("un compte se lit à côté de son icône, jamais posé dessus (ADR 0177)", () => {
+    const count = ruleOf(railCss, ".info-rail-count");
+    expect(count).not.toBe("");
+    expect(valueOf(count, "position")).toBeNull();
+    expect(valueOf(count, "background")).toBeNull();
+    expect(valueOf(count, "white-space")).toBe("nowrap");
+    const button = ruleOf(railCss, ".info-rail-button.has-count");
+    expect(valueOf(button, "display")).toBe("flex");
+    expect(valueOf(button, "height")).toBeNull();
+  });
+
+  it("le nom de la zone laisse au compte la largeur qu'il prend (ADR 0177)", () => {
+    const dayCss = disk.readFileSync(new URL("./SeasonDay.css", import.meta.url), "utf8");
+    const page = ruleOf(dayCss, ".page:has(.info-rail-button.has-count)");
+    expect(valueOf(page, "--top-count")).toBe("var(--space-4)");
+    const button = ruleOf(railCss, ".info-rail-button.has-count");
+    expect(valueOf(button, "width")).toBe("calc(44px + var(--top-count, 0px))");
+    expect(valueOf(button, "padding")).toBe("0");
+    expect(valueOf(ruleOf(dayCss, ".season-day"), "max-width")).toContain("var(--top-count, 0px)");
+  });
+
   it("devant l'en-tête, sur la couche des boutons du haut", () => {
     const tokens = disk.readFileSync(new URL("../theme/tokens.css", import.meta.url), "utf8");
     const layer = (name: string): number => layerNumber(tokens, `var(--layer-${name})`);

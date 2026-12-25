@@ -1,10 +1,3 @@
-/**
- * Ce que le joueur choisit pour sa lame (ADR 0134, 0150) : la place de chaque organite, sa couleur
- * (l'un des six pigments, ou celle d'origine), le fond de la lame (une coloration), la vue de la
- * Cellule (la lame, ou le tableau), et ce qu'il a déjà fait de l'appui long (l'astuce). Rien de ce qui compte pour le jeu : c'est gardé
- * sur l'appareil seulement. Une valeur absente, ancienne ou abîmée rend les choix de départ, et un
- * appareil qui refuse d'écrire garde le choix le temps de l'ouverture (règle F-19).
- */
 import { ORGANELLE_IDS, PIGMENT_IDS } from "@o27/data";
 import type { OrganelleId, PigmentId, UiElementId } from "@o27/data";
 import type { CSSProperties } from "react";
@@ -17,7 +10,8 @@ import type { Layout, Place } from "./slidePlace";
 export const ARRANGE_OPENS_WITH: UiElementId = "upgradeButton";
 export const TABLE_OPENS_WITH: UiElementId = "stock";
 
-export const SLIDE_LOOK_KEY = "o27.lame.v1";
+export const SLIDE_LOOK_KEY = "o27.lame.v2";
+export const OLD_LOOK_KEY = "o27.lame.v1";
 export const CELL_VIEW_KEY = "o27.cellule-vue.v1";
 export const SLIDE_TIP_KEY = "o27.lame-astuce.v1";
 
@@ -47,7 +41,7 @@ const isStain = (value: unknown): value is Stain => STAINS.some((id) => id === v
 
 /** Les choix gardés, chacun relu à part : ce qui est abîmé est oublié, le reste demeure. */
 export function readSlideLook(storage: Shelf): SlideLook {
-  const saved = readJson(storage, SLIDE_LOOK_KEY);
+  const saved = readJson(storage, SLIDE_LOOK_KEY) ?? readJson(storage, OLD_LOOK_KEY);
   if (!isRecord(saved)) return SLIDE_LOOK_DEFAULT;
   const layout: Partial<Record<OrganelleId, Place>> = {};
   if (isRecord(saved.layout)) {

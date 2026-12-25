@@ -46,9 +46,10 @@ export function useSlidePlaces(
   state: PlayerState,
   slots: readonly { readonly id: Movable }[],
   saved: Layout,
+  onScreen: boolean,
 ): SlidePlaces {
   const plate = useRef<HTMLDivElement>(null);
-  const measured = useFrame(plate);
+  const measured = useFrame(plate, onScreen);
   const { width, height } = measured.width === 0 ? UNMEASURED : measured;
   const field = useMemo(() => fieldOf(width, height), [width, height]);
   const { zone, body } = useCellShape(state);
@@ -74,10 +75,10 @@ export function useSlidePlaces(
 export interface Marked {
   readonly slot: SlotLook;
   readonly left: string | null;
-  readonly waiting: boolean;
+  readonly badge: string | null;
 }
 
-function carrierOf({ slot, waiting }: Marked, places: SlidePlaces): Carrier {
+function carrierOf({ slot, badge }: Marked, places: SlidePlaces): Carrier {
   const { field, width, height, body } = places;
   const at =
     slot.id === "nucleus" ? { x: field.cols / 2, y: field.rows / 2 } : places.pointOf(slot.id);
@@ -85,7 +86,7 @@ function carrierOf({ slot, waiting }: Marked, places: SlidePlaces): Carrier {
     id: slot.id,
     at: { x: (at.x * width) / field.cols, y: (at.y * height) / field.rows },
     r: field.unit * (slot.id === "nucleus" ? body : 0.5),
-    badge: waiting,
+    badge,
   };
 }
 

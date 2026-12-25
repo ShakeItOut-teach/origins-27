@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { LENS_IN_ORGANELLES } from "../cell/reach";
 import { SLIDE_SIZE, UNIT_MOST } from "../game/slideLayout";
 import { MARK_PX } from "../game/slideMarks";
 import { declared } from "../game/sheetRules";
@@ -46,8 +47,31 @@ describe("une lame cachée ne bouge plus (règle F-16)", () => {
     }
   });
 
-  it("l'anneau du prochain pas reste dans la case de l'organite visé (F-10)", () => {
+  it("l'anneau du prochain pas ne dépasse pas de l'organite visé (F-10)", () => {
     expect(declared(sheet("SlotMarks.css"), ".slot-aimed::before", "inset")).toBe("0");
+  });
+
+  it("pris ou choisi, l'anneau signature s'efface : un seul anneau (G-07, G-46)", () => {
+    expect(
+      declared(
+        sheet("SlideLayer.css"),
+        ".slide-organelle.is-picked::before, .slide-organelle.is-dragged::before",
+        "content",
+      ),
+    ).toBe("none");
+  });
+
+  it("un organite qui se déplace garde tous les gestes ; sa gravure ne reçoit pas le doigt (ADR 0178)", () => {
+    const layer = sheet("SlideLayer.css");
+    expect(declared(layer, ".slide-organelle.is-movable", "touch-action")).toBe("none");
+    expect(declared(layer, ".slide-sea", "touch-action")).toBe("none");
+    expect(declared(layer, ".slide-disc", "pointer-events")).toBe("none");
+  });
+
+  it("ailleurs, la plaque cachée n'est plus un conteneur : la cellule en petit se cale sur l'écran", () => {
+    expect(declared(sheet("Slide.css"), ".slide.is-away .slide-field", "container-type")).toBe(
+      "normal",
+    );
   });
 
   it("les couches de la lame sont des jetons, jamais un chiffre (F-08)", () => {
@@ -73,6 +97,10 @@ describe("la plaque libre (ADR 0182)", () => {
     expect(declared(slide, ".slide-field", "--slide-unit-most")).toBe("calc(2 * var(--touch))");
     expect(UNIT_MOST).toBe(2 * tokenPx("--touch"));
     expect(declared(slide, ".slide-field", "container-type")).toBe("size");
+    expect(LENS_IN_ORGANELLES).toBe(SLIDE_SIZE - 2);
+    expect(declared(slide, ".slide-field", "--slide-lens")).toBe(
+      `calc(${String(LENS_IN_ORGANELLES)} * var(--slide-unit))`,
+    );
     const where = ".slide-organelle, .slide-landing";
     const layer = sheet("SlideLayer.css");
     expect(declared(layer, where, "left")).toBe("calc(var(--x) * (100% - var(--slide-unit)))");
@@ -89,6 +117,10 @@ describe("la plaque libre (ADR 0182)", () => {
     expect(MARK_PX.pad).toBe(tokenPx("--space-2"));
     expect(MARK_PX.timer).toBe(type + 2 * tokenPx("--space-1") + 2 * MARK_PX.edge);
     expect(MARK_PX.core).toBe(tokenPx("--touch") / 2);
+    const badge = sheet("WaitBadge.css");
+    expect(declared(badge, ".wait-badge", "height")).toBe(`${String(MARK_PX.badge)}px`);
+    expect(declared(badge, ".wait-badge", "min-width")).toBe(`${String(MARK_PX.badge)}px`);
+    expect(declared(TOKENS, ":root", "--line")).toMatch(new RegExp(`^${String(MARK_PX.edge)}px `));
   });
 });
 

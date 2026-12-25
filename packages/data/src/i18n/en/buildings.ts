@@ -5,19 +5,15 @@
  */
 export const enBuildings = {
   "organelle.plasmid.name": "Plasmid",
-  "organelle.plasmid.role":
-    "The gene notebook: it opens your next rows of genes and expresses evolutions. The higher it is, the cheaper a row of genes, and the further an evolution can go.",
+  "organelle.plasmid.role": "Opens your genes and your evolutions.",
   "organelle.reticulum.name": "Reticulum",
-  "organelle.reticulum.role":
-    "The laboratory: it opens military research and daughter cell level research. Every level makes evolutions faster, and that research too.",
+  "organelle.reticulum.role": "Opens military research.",
   "lexicon.reticulum":
     "A folded network of membranes near the nucleus, where the cell puts its proteins together.",
   "organelle.symbiosome.name": "Symbiosome",
-  "organelle.symbiosome.role":
-    "The heroes’ home: they live here from the start. Every level makes your attacks stronger, through the hero placed on attack, until your heroes reach their highest share of the army.",
+  "organelle.symbiosome.role": "Houses your heroes and makes your attacks stronger.",
   "organelle.junctions.name": "Junctions",
-  "organelle.junctions.role":
-    "The embassy: it lets you change banners. Every level adds donations per day and makes your allies’ help stronger.",
+  "organelle.junctions.role": "Makes your allies’ help stronger.",
   "lexicon.junctions":
     "Tiny channels that link two neighbouring cells, so they can share what they have.",
   "refusal.missing": "You are missing: {list}",

@@ -7,21 +7,10 @@ import {
   faqTier,
   tutorialChapter,
 } from "@o27/data";
-import {
-  faqGesture,
-  headerShowsPower,
-  helpChapters,
-  helpFaqs,
-  helpLeft,
-  helpWaiting,
-} from "./help";
-import type { HelpSeen } from "./helpSeen";
-import { startTutorial } from "./tutorial";
+import { faqGesture, headerShowsPower, helpChapters, helpFaqs } from "./help";
 import type { TutorialMemory } from "./tutorial";
-import { openSession } from "./tutorialRun";
 
 const none: TutorialMemory = { done: new Set(), skipped: new Set() };
-const unseen: HelpSeen = { season: null, ids: new Set() };
 
 describe("les questions du « ? »", () => {
   it("une question s'ouvre à son palier, pas avant", () => {
@@ -74,31 +63,6 @@ describe("les tutos du « ? », chapitre par chapitre", () => {
       done: false,
     });
     expect(second?.open && second.left).toBe(second?.open ? second.tutorials.length : -1);
-  });
-
-  it("le nombre sur le « ? » : les tutos ouverts pas faits, passés compris, sauf celui en cours", () => {
-    const opened = TUTORIALS.filter((tutorial) => tutorialChapter(tutorial) <= 1).length;
-    expect(helpWaiting(1, openSession(none, 0), unseen)).toEqual({ count: opened, tone: "alert" });
-    const building = { ...openSession(none, 0), running: startTutorial("Build", 0) };
-    expect(helpWaiting(1, building, unseen).count).toBe(opened - 1);
-    const memory: TutorialMemory = { done: new Set(["Harvest"]), skipped: new Set(["Build"]) };
-    expect(helpWaiting(1, openSession(memory, 0), unseen).count).toBe(opened - 1);
-    const everything: TutorialMemory = {
-      done: new Set(TUTORIALS.map((tutorial) => tutorial.id)),
-      skipped: new Set(),
-    };
-    expect(helpWaiting(MAX_RELEASED_TIER, openSession(everything, 0), unseen).count).toBe(0);
-  });
-
-  it("l'aide ouverte, la pastille s'efface ; elle revient pour un tuto qu'elle n'a pas montré", () => {
-    const session = openSession(none, 0);
-    const shown: HelpSeen = { season: null, ids: new Set(helpLeft(1, session)) };
-    expect(helpWaiting(1, session, shown).count).toBe(0);
-    const later = TUTORIALS.filter((tutorial) => tutorialChapter(tutorial) === 2).length;
-    expect(later).toBeGreaterThan(0);
-    expect(helpWaiting(2, session, shown).count).toBe(later);
-    const lastSeason: HelpSeen = { season: 1, ids: shown.ids };
-    expect(helpWaiting(1, session, lastSeason).count).toBe(helpLeft(1, session).length);
   });
 });
 

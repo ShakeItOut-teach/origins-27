@@ -20,6 +20,10 @@ export function roman(value: number): string {
   return text;
 }
 
+export function chapterNumeral(chapter: number): string {
+  return roman(chapter + 1);
+}
+
 /** Le rang `index + 1` en chiffres romains ; au-delà du douzième, en chiffres. */
 export function romanRank(index: number): string {
   return index < 12 ? roman(index + 1) : String(index + 1);

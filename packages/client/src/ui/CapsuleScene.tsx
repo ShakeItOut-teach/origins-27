@@ -1,7 +1,7 @@
 import type { TextKey } from "@o27/data";
 import { useRef } from "react";
 import type { CSSProperties, RefObject } from "react";
-import { capsulesLeft } from "../game/capsuleSteps";
+import { capsulesLeft, nextWord } from "../game/capsuleSteps";
 import { partyLevel } from "../game/hatchParty";
 import type { Reveal } from "../game/heroReveal";
 import { capsuleImage, rarityOf } from "../game/heroView";
@@ -109,7 +109,7 @@ export function CapsuleScene(props: {
             data-capsule-go
             onClick={run.next}
           >
-            {left > 0 ? t("hero.next") : t("hero.summary")}
+            {t(nextWord(left, total))}
           </button>
         )}
         {open && !steps.chain && left > 1 && (

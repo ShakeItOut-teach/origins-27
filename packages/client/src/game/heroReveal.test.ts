@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { factIcons, line } from "./facts";
 import { heroGainFact, revealFacts } from "./revealFacts";
 import { revealsOf, summaryOf } from "./heroReveal";
-import type { Reveal } from "./heroReveal";
+import type { Reveal, SummaryState } from "./heroReveal";
 import { revealSaid } from "./revealWords";
 
 /** Ouvre `count` coffres par le moteur, et rend les cartes que l'écran montrera. */
@@ -14,6 +14,11 @@ function open(state: PlayerState, count: number) {
   if ("error" in step) throw new Error(step.error);
   return { state: step.state, reveals: revealsOf(step.events, state) };
 }
+
+const inState = (reveals: readonly Reveal[], wanted: SummaryState) =>
+  summaryOf(reveals)
+    .heroes.filter(({ state }) => state === wanted)
+    .map(({ hero }) => hero);
 
 describe("les capsules montrent ce que le moteur a tiré (ADR 0139)", () => {
   it("une carte par coffre ouvert, dans l'ordre, rien de plus", () => {
@@ -41,12 +46,21 @@ describe("les capsules montrent ce que le moteur a tiré (ADR 0139)", () => {
     }
   });
 
-  it("le bilan compte les héros nouveaux et les cellules", () => {
-    const player = createPlayer(11, 0, 1000);
-    const { state, reveals } = open(player, HEROES.openAtOnce);
-    const summary = summaryOf(reveals);
-    expect(summary.newHeroes.length).toBe(Object.keys(state.heroes.owned).length);
-    expect(summary.cells).toBe(reveals.reduce((sum, reveal) => sum + reveal.cells, 0));
+  it("le bilan compte les héros nouveaux, et donne à chacun ses propres essences", () => {
+    for (const seed of [11, 12, 13, 14]) {
+      const player = createPlayer(seed, 0, 1000);
+      const { state, reveals } = open(player, HEROES.openAtOnce);
+      const { heroes } = summaryOf(reveals);
+      expect(inState(reveals, "unlocked")).toHaveLength(Object.keys(state.heroes.owned).length);
+      expect(heroes.map(({ hero }) => hero).sort()).toEqual(
+        [...new Set(reveals.map(({ hero }) => hero))].sort(),
+      );
+      for (const { hero, cells, gathered } of heroes) {
+        const mine = reveals.filter((reveal) => reveal.hero === hero);
+        expect(cells).toBe(mine.reduce((sum, reveal) => sum + reveal.cells, 0));
+        expect(gathered).toBe(state.heroes.cells[hero]);
+      }
+    }
   });
 
   it("chaque carte garde le rang de son coffre et ses accélérateurs ; le bilan les additionne", () => {
@@ -95,7 +109,7 @@ describe("hors de l'arrivée, les cartes suivent toujours le moteur", () => {
     for (let seed = 0; seed < 40; seed++) {
       const player = afterArrival(seed, owned);
       const { state, reveals } = open(player, 10);
-      expect(summaryOf(reveals).newHeroes).toEqual([]);
+      expect(inState(reveals, "unlocked")).toEqual([]);
       expect(state.heroes.owned).toEqual(owned);
       for (const reveal of reveals.filter((one) => one.kind !== "cells")) {
         expect(reveal.kind).toBe("double");
@@ -178,9 +192,15 @@ describe("le bilan sait quels héros restent à découvrir (ADR 0166)", () => {
       for (const hero of HERO_IDS) cells[hero] = Math.max(0, heroCellsNeeded(hero) - 12);
       const player = { ...start, heroes: { ...start.heroes, cells } };
       const { state, reveals } = open(player, 10);
-      const { heroes, toFind } = summaryOf(reveals);
-      expect(toFind).toEqual(heroes.filter((hero) => state.heroes.owned[hero] === undefined));
-      for (const hero of heroes) {
+      const toFind = inState(reveals, "toFind");
+      const all = [...new Set(reveals.map(({ hero }) => hero))];
+      expect(toFind.sort()).toEqual(
+        all.filter((hero) => state.heroes.owned[hero] === undefined).sort(),
+      );
+      expect(inState(reveals, "owned").sort()).toEqual(
+        all.filter((hero) => player.heroes.owned[hero] !== undefined).sort(),
+      );
+      for (const hero of all) {
         const kinds = reveals.filter((one) => one.hero === hero).map(({ kind }) => kind);
         if (player.heroes.owned[hero] !== undefined) seen.owned++;
         else if (toFind.includes(hero)) seen.unknown++;

@@ -143,6 +143,7 @@ export function escortBlocked(
 ): string | null {
   if (waitsForMove(state, "reinforceAlly")) return translate(lang, "state.moving");
   if (state.escort !== null) return translate(lang, "feed.busy");
-  const late = escort.trip === null || state.now + escort.trip > escort.resolveAt;
+  if (escort.trip === null) return translate(lang, "state.zoneClosed");
+  const late = state.now + escort.trip > escort.resolveAt;
   return late ? translate(lang, "feed.tooLate") : cellsBlocked(state, lang);
 }

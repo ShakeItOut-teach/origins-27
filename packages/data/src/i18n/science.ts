@@ -9,8 +9,6 @@ export type ScienceTexts = Readonly<Partial<Record<TextKey, string>>>;
 export const frScience = {
   "resource.sugar": "ATP",
   "resource.bricks": "Lipides",
-  "update.evolutionPrice":
-    "Les évolutions coûtent nettement plus d’ATP, et à peine moins de lipides.",
   "organelle.mitochondrion.name": "Mitochondrie",
   "organelle.mitochondrion.role": "La centrale de la cellule : elle produit l’ATP, son carburant.",
   "organelle.vacuole.name": "Vacuole",
@@ -18,8 +16,6 @@ export const frScience = {
   "organelle.ribosome.name": "Réticulum lisse",
   "organelle.ribosome.role": "Un réseau de membranes : il fabrique les lipides, de quoi bâtir.",
   "organelle.nursery.name": "Centrosome",
-  "organelle.nursery.role":
-    "Il organise la division : des cellules filles naissent, autant que vous pouvez en nourrir. Chaque niveau accélère les naissances.",
   "organelle.golgi.name": "Appareil de Golgi",
   "organelle.lysosome.name": "Lysosome",
   "organelle.reticulum.name": "Réticulum rugueux",
@@ -88,7 +84,6 @@ export const frScience = {
 export const enScience = {
   "resource.sugar": "ATP",
   "resource.bricks": "Lipids",
-  "update.evolutionPrice": "Evolutions cost noticeably more ATP, and barely fewer lipids.",
   "organelle.mitochondrion.name": "Mitochondrion",
   "organelle.mitochondrion.role": "The cell’s power plant: it produces ATP, its fuel.",
   "organelle.vacuole.name": "Vacuole",
@@ -96,8 +91,6 @@ export const enScience = {
   "organelle.ribosome.name": "Smooth reticulum",
   "organelle.ribosome.role": "A network of membranes: it makes lipids, the building material.",
   "organelle.nursery.name": "Centrosome",
-  "organelle.nursery.role":
-    "It organises division: daughter cells are born, as many as you can feed. Each level speeds up births.",
   "organelle.golgi.name": "Golgi apparatus",
   "organelle.lysosome.name": "Lysosome",
   "organelle.reticulum.name": "Rough reticulum",

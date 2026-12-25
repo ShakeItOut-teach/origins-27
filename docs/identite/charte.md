@@ -80,7 +80,7 @@ version claire, pour un texte, un anneau ou une étiquette sur le fond sombre.
 | Vos alliés               | `--ally` | `--ally-text` | l'alliance, ses membres, leurs envois         |
 
 Vert-de-gris, corail-rouge et bleu ne servent qu'à dire **qui est qui** ; un mot ou une forme
-le double toujours (G-57). Dans une liste, l'allié porte la bannière, l'ennemi la mire.
+le double toujours (G-57). Dans une liste, l'allié porte la bannière, l'ennemi la mire ; les Récits n'en portent aucune, seule exception à G-57 (ADR 0177).
 
 **Les raretés** (héros et coffres) : commun `--rarity-common`, peu commun `--rarity-uncommon`,
 rare `--rarity-rare`, épique `--rarity-epic`, légendaire `--rarity-legendary`, mythique
@@ -130,22 +130,22 @@ fait (§ 7), jamais à l'interface.
 
 ## 6. Composants
 
-| Composant             | Règle                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| En-tête               | En haut de chaque écran, sur `--bar`, un filet dessous. Ligne 1 : « ABYSSES » et le soleil suivi de « 21 » (la zone en capitales serrées, puis l’icône du jour et le jour de la saison en chiffre, G-60), puis à droite les repères, l'aide et « Ma partie », en icônes au trait de 44 px. Ligne 2 : les pastilles de ressources, sur une seule ligne à 375 px ; la puissance s'y ajoute quand il y a la place. La barre ne se touche pas, sauf ses boutons, ses pastilles (qui ouvrent la fiche de la ressource, ADR 0098) et la bande de l'attaque. |
-| Pastille de ressource | Une pilule sur `--panel`, bordée du filet : l'icône au trait de 20 px, le nombre en Plex Mono. L'énergie s'écrit « 7/10 ». Une réserve pleine le dit d'un mot, « Plein », en corail. Le plafond et le gain par minute sont dans la fiche de la ressource, pas dans l'en-tête.                                                                                                                                                                                                                                                                         |
-| Barre des onglets     | Au téléphone, en bas, fixe : Cellule · Évoluer · Carte · Récits · Saison · Alliance (ADR 0172), sur une seule ligne dès 320 px, chacun avec son icône au trait de 24 px et son nom écrit dessous. L'onglet ouvert : fond levé (`--raised`), icône en accent. Ce qui attend : une pastille corail ronde de 18 px avec son nombre ; une récompense : le point or de 9 px. Sur un écran large (1100 px et plus), la même barre devient un rail à gauche. Toucher un onglet ouvre toujours sa page d'arrivée.                                             |
-| Pages d'un onglet     | Une seule rangée en haut, fixe sous l'en-tête (ADR 0130), jamais deux : des noms sans cadre, celui de la page ouverte sur le fond levé (`--raised`). Ce qui n'y tient pas va sur le bord droit, en icônes au trait dans des boutons de 48 px, le nom de la page ouverte en titre : les classements et l'alliance (ADR 0172). L'organite qui abrite une page y mène aussi (ADR 0125).                                                                                                                                                                  |
-| Pastille d'attente    | Rond de 18 px, corail (une tâche, une menace), le nombre en sombre, graisse 700. Une récompense est un point or seul, sans nombre. Son nombre est dit à voix haute, « à prendre » pour une récompense, « en attente » sinon.                                                                                                                                                                                                                                                                                                                          |
-| Repère                | Une icône au trait de 44 px dans l'en-tête, à gauche de l'aide : les alertes (corail), le tuto, les événements. Ce qu'il ouvre se pose sous l'en-tête, à droite, sur un panneau qui flotte.                                                                                                                                                                                                                                                                                                                                                           |
-| Bouton                | Cinq sortes (G-10) : le principal, pilule blanche au texte sombre ; le discret, transparent bordé du filet ; le danger, transparent au filet et au texte corail ; le bouton icône, rond, l'icône au trait ; le lien, souligné.                                                                                                                                                                                                                                                                                                                        |
-| Fiche                 | Panneau qui monte du bas, coins de 26 px en haut, sans filet double, sur le voile. La croix ronde au trait en haut à droite.                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Page                  | Une page d'onglet commence par son contenu, sous l'en-tête ou sous la rangée de ses pages : ni titre écrit, ni phrase d'en-tête (ADR 0128), sauf le nom de la page ouverte quand ses pages sont en icônes sur le bord droit (ADR 0172). Dessous, des lignes séparées d'un filet fin, ou des panneaux côte à côte ; jamais un cadre dans un cadre.                                                                                                                                                                                                     |
-| Étiquette             | Petite pilule au filet, chiffres en Plex Mono (« Niv. 2 »).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Bande de l'attaque    | Une attaque annoncée (ADR 0102) : une rangée sous les pastilles, sur chaque écran. Panneau bordé d'un filet corail, l'icône d'alerte au trait en corail, « Une attaque approche », le temps qui reste en Plex Mono. Un toucher ouvre l'océan centré sur la cellule et sa fiche.                                                                                                                                                                                                                                                                       |
-| Focus                 | Au clavier, un contour de 2 px en accent (`--accent`), décalé de 2 px.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| Lame                  | Là où vit la cellule (ADR 0151) : une eau sombre (`--slide-water`) qui va d'un bord à l'autre de l'écran, de l'en-tête à la barre des onglets, sans cadre, sans verre ni grille (ADR 0179). Dessus, le nom latin de l'espèce en italique, la zone en capitales serrées. Au milieu, la cellule dessinée par le jeu ; autour, les organites détourés. Dessous, sa légende : « Fig. 1. — Votre cellule, vue au microscope. · 10 µm », puis une rangée de 48 px, toujours gardée : la file des chantiers à gauche, le prochain pas à droite.              |
-| Carte                 | La carte (ADR 0169) : la goutte, puis l'océan vu d'en haut, chaque zone une eau sombre de son palier (`--cut-water-*`). Les êtres sont des gravures dans l'anneau de leur couleur (§ 3) ; ce qui s'y lit est une étiquette (`--cut-pill`). Ni disque, ni couronne graduée, ni double filet.                                                                                                                                                                                                                                                           |
+| Composant             | Règle                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| En-tête               | En haut de chaque écran, sur `--bar`, un filet dessous. Ligne 1 : « ABYSSES » et le soleil suivi de « 21 » (la zone en capitales serrées, puis l’icône du jour et le jour de la saison en chiffre, G-60), puis à droite les repères, l'aide et « Ma partie », en icônes au trait de 44 px ; le compte du tuto se lit à côté de son drapeau, jamais dessus (« 1/2 », ADR 0177). Ligne 2 : les pastilles de ressources, sur une seule ligne à 375 px ; la puissance s'y ajoute quand il y a la place. La barre ne se touche pas, sauf ses boutons, ses pastilles (qui ouvrent la fiche de la ressource, ADR 0098) et la bande de l'attaque. |
+| Pastille de ressource | Une pilule sur `--panel`, bordée du filet : l'icône au trait de 20 px, le nombre en Plex Mono. L'énergie s'écrit « 7/10 ». Une réserve pleine le dit d'un mot, « Plein », en corail. Le plafond et le gain par minute sont dans la fiche de la ressource, pas dans l'en-tête.                                                                                                                                                                                                                                                                                                                                                             |
+| Barre des onglets     | Au téléphone, en bas, fixe : Cellule · Évoluer · Carte · Récits · Saison · Alliance (ADR 0172), sur une seule ligne dès 320 px, chacun avec son icône au trait de 24 px et son nom écrit dessous. L'onglet ouvert : fond levé (`--raised`), icône en accent. Ce qui attend : une pastille corail ronde de 18 px avec son nombre ; une récompense : le point or de 9 px. Sur un écran large (1100 px et plus), la même barre devient un rail à gauche. Toucher un onglet ouvre toujours sa page d'arrivée.                                                                                                                                 |
+| Pages d'un onglet     | Une seule rangée en haut, fixe sous l'en-tête (ADR 0130), jamais deux : des noms sans cadre, celui de la page ouverte sur le fond levé (`--raised`). Ce qui n'y tient pas va sur le bord droit, en icônes au trait dans des boutons de 48 px, le nom de la page ouverte en titre : les classements et l'alliance (ADR 0172). L'organite qui abrite une page y mène aussi (ADR 0125).                                                                                                                                                                                                                                                      |
+| Pastille d'attente    | Rond de 18 px, corail (une tâche, une menace), le nombre en sombre, graisse 700. Une récompense est un point or seul, sans nombre ; il se pose aussi sur le bouton à toucher (ADR 0177). Son nombre est dit à voix haute, « à prendre » pour une récompense, « en attente » sinon.                                                                                                                                                                                                                                                                                                                                                        |
+| Repère                | Une icône au trait dans une case de 44 px de haut, plus large pour le tuto et son compte, dans l'en-tête, à gauche de l'aide : les alertes (corail), le tuto, les événements. Ce qu'il ouvre se pose sous l'en-tête, à droite, sur un panneau qui flotte.                                                                                                                                                                                                                                                                                                                                                                                 |
+| Bouton                | Cinq sortes (G-10) : le principal, pilule blanche au texte sombre ; le discret, transparent bordé du filet ; le danger, transparent au filet et au texte corail ; le bouton icône, rond, l'icône au trait ; le lien, souligné.                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Fiche                 | Panneau qui monte du bas, coins de 26 px en haut, sans filet double, sur le voile. La croix ronde au trait en haut à droite.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Page                  | Une page d'onglet commence par son contenu, sous l'en-tête ou sous la rangée de ses pages : ni titre écrit, ni phrase d'en-tête (ADR 0128), sauf le nom de la page ouverte quand ses pages sont en icônes sur le bord droit (ADR 0172). Dessous, des lignes séparées d'un filet fin, ou des panneaux côte à côte ; jamais un cadre dans un cadre.                                                                                                                                                                                                                                                                                         |
+| Étiquette             | Petite pilule au filet, chiffres en Plex Mono (« Niv. 2 »).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Bande de l'attaque    | Une attaque annoncée (ADR 0102) : une rangée sous les pastilles, sur chaque écran. Panneau bordé d'un filet corail, l'icône d'alerte au trait en corail, « Une attaque approche », le temps qui reste en Plex Mono. Un toucher ouvre l'océan centré sur la cellule et sa fiche.                                                                                                                                                                                                                                                                                                                                                           |
+| Focus                 | Au clavier, un contour de 2 px en accent (`--accent`), décalé de 2 px.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Lame                  | Là où vit la cellule (ADR 0151) : une eau sombre (`--slide-water`) qui va d'un bord à l'autre de l'écran, de l'en-tête à la barre des onglets, sans cadre, sans verre ni grille (ADR 0179). Dessus, le nom latin de l'espèce en italique, la zone en capitales serrées. Au milieu, la cellule dessinée par le jeu ; autour, les organites détourés. Dessous, sa légende : « Fig. 1. — Votre cellule, vue au microscope. · 10 µm », puis une rangée de 48 px, toujours gardée : la file des chantiers à gauche, le prochain pas à droite.                                                                                                  |
+| Carte                 | La carte (ADR 0169) : la goutte, puis l'océan vu d'en haut, chaque zone une eau sombre de son palier (`--cut-water-*`). Les êtres sont des gravures dans l'anneau de leur couleur (§ 3) ; ce qui s'y lit est une étiquette (`--cut-pill`). Ni disque, ni couronne graduée, ni double filet.                                                                                                                                                                                                                                                                                                                                               |
 
 ## 7. Illustration : le monde gravé
 
@@ -217,12 +217,17 @@ le bouton principal, qui dit combien partent. Sur la jauge, un seul chiffre est 
 garde exacte, ou la défense qu'a lue l'espion chez un autre joueur, qui laisse le verdict incertain) ;
 une garde estimée est une plage hachurée entre deux repères.
 
-Sur la carte (ADR 0143, 0169), un groupe en route montre au plus trois silhouettes, tête
-toujours à droite, sans cerne, sans rond dessous ni ombre : seules les sorties du joueur y sont
-dessinées, et le pointillé qui part de sa cellule dit le camp (corail à l'aller, or au retour). Une
-attaque qui vient se dit par la bande de l'attaque (§ 6), pas sur la carte. Une récolte avance sous
-le signe de ce qu'elle rapporte. Le groupe ne cache jamais la cellule du joueur, ni la proie qu'il
-faut toucher pendant le combat (ADR 0107).
+**Sur la carte** (ADR 0169, 0181), un groupe en route est une petite escouade qui nage : 3, 5 ou 12
+cellules de 29 px pour 3, 45 ou 2 400 envoyées, jamais plus que le vrai nombre, trois au plus de
+loin. Elles sortent une à une, la tête vers leur route, contournent les lieux, entourent la proie et
+rentrent, le signe de ce qu'elles rapportent contre elles : un hexagone or, une brique corail ou trois
+grains verts. Chacune nage comme son modèle, trois petites bulles derrière elle, sauf au combat et avec
+« réduire les animations » ; aucune ne porte son niveau (G-06). Une récolte est une seule bulle ciliée, à
+la couleur de la cellule du joueur, qui revient avec trois grains. Sans cerne ni rond dessous : seules
+les sorties du joueur y sont dessinées, et le pointillé de ce qui reste à faire dit l'étape (corail à
+l'aller, or au retour). Une attaque qui vient se dit par la bande de l'attaque (§ 6), pas sur la carte.
+Les cellules passent sous la cellule du joueur, sous les lieux et leurs noms : elles ne cachent
+jamais la proie qu'il faut toucher pendant le combat.
 
 **L'APEX en unité de combat** (ADR 0116, choix du propriétaire du 15/12/2026 : « Proposition C ») :
 au tournoi, l'APEX qui combat parmi ses cellules filles se montre par **sa gravure**, la même que
@@ -424,7 +429,7 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
   | -------------------------------- | --------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
   | Toucher un bouton                | 0,1 s     | `--dur-press`        | il descend d'un point                                                                                                                           |
   | Une fiche, une note qui apparaît | 0,3 s     | `--dur-appear`       | elle monte de 8 points en paraissant                                                                                                            |
-  | La carte qui file vers un point  | 0,26 s    | `--dur-glide`        | l'océan glisse jusqu'à la case demandée, ou d'un cran de zoom, vite puis doucement                                                              |
+  | La carte qui file vers un point  | 0,26 s    | `--dur-glide`        | l'océan glisse jusqu'à la case demandée, ou d'un cran de zoom, vite puis doucement ; l'organite lâché ailleurs glisse à sa place (ADR 0182)     |
   | Un niveau qui monte              | 0,9 s     | `--dur-level`        | l'étiquette part d'un cran plus haut et se repose, sans anneau ni couleur qui passe                                                             |
   | Une attaque reçue                | 0,42 s    | `--dur-hit`          | la planche bouge de 3 points, une fois, cerclée de corail                                                                                       |
   | Un coffre qui s'ouvre            | 0,85 s    | `--dur-chest`        | la capsule ou le chapeau s'ouvre, puis la carte, les essences ou les gains en sortent (ADR 0166)                                                |
@@ -448,6 +453,10 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
   | Une dérive                       | 3,2 s     | `--dur-drift`        | la cellule fille qui flotte monte d'un point et demi, puis redescend                                                                            |
   | Un tour complet                  | 16 s      | `--dur-spin`         | les cellules de la Sphère tournent sur elles-mêmes, sans à-coup                                                                                 |
   | Un onglet nouveau s'annonce      | 6 s       | `--dur-story`        | l'annonce reste le temps d'être lue, puis s'en va d'elle-même (ADR 0147) ; le nom du jeton date des récits en images, retirés par l'ADR 0168    |
+
+  Sur la carte, les mêmes durées mais plus d'ampleur, pour se lire sur une cellule de 29 px qui se tourne
+  (lecture de Claude, ADR 0181, décision 2) : 12,6° de chaque côté pour des cils, 20,6° pour une patte,
+  9,2° de chaque côté pour un balancement, une onde de 3,2 points pour un flagelle ou une queue.
 
   Quatre courbes : `--ease-enter` (ce qui arrive), `--ease-natural` (ce qui vit),
   `--ease-precise` (ce qui frappe), `--ease-steady` (ce qui tourne sans fin, à vitesse égale). Les effets sont rangés dans
@@ -505,37 +514,37 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
 
 ## 11. Où sont les choses
 
-| Quoi                                   | Où                                                                                                                                                       |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Jetons (couleurs, polices, filets)     | `packages/client/src/theme/tokens.css`                                                                                                                   |
-| Les mêmes, pour les outils             | `docs/identite/jetons.json`                                                                                                                              |
-| Styles des écrans                      | `packages/client/src/theme/app.css`, `theme/buttons.css`                                                                                                 |
-| Légende de la planche                  | `packages/client/src/theme/plate.css`                                                                                                                    |
-| Effets et leurs durées                 | `packages/client/src/theme/motion.css`                                                                                                                   |
-| Icônes au trait de l'interface         | `packages/client/src/ui/LineIcon.tsx`                                                                                                                    |
-| En-tête et pastilles                   | `packages/client/src/ui/Counters.tsx`, `ui/SeasonDay.tsx`                                                                                                |
-| Barre des onglets et pages d'un onglet | `packages/client/src/ui/TabBar.tsx`, `ui/PageTabs.tsx`, `ui/EdgeTabs.tsx`, `game/tabs.ts`                                                                |
-| Figures gravées des pages              | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)                                                                |
-| Dessin de la cellule dans le jeu       | `packages/client/src/cell/draw.ts`, sur la lame par `ui/CellLive.tsx` (ADR 0151)                                                                         |
-| Dessin des cartes dans le jeu          | `packages/client/src/ui/MapView.tsx`, `ui/DropView.tsx`, `ui/OceanView.tsx`, `game/oceanPaint.ts` (ADR 0169)                                             |
-| Teintes de la planche noire (PixiJS)   | `packages/client/src/cell/plate.ts`                                                                                                                      |
-| Pictogrammes des organites             | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                                                                            |
-| Signes des ressources et des proies    | `packages/client/src/ui/icons.tsx`                                                                                                                       |
-| Silhouettes des cellules filles        | `packages/client/src/game/glyphsTroops*.ts`, montrées par `ui/TroopGlyph.tsx` (ADR 0107)                                                                 |
-| Signes du Centrosome                   | `packages/client/src/game/glyphsTroopStats.ts`, montrés par `ui/TroopFigure.tsx` (ADR 0131)                                                              |
-| Le rapport d'un combat                 | `packages/client/src/ui/BattleSheet.tsx`, `ui/BattleFacing.tsx`, `ui/BattleWhy.tsx`, réglés par `game/battleReport.ts` et `game/battleWhy.ts` (ADR 0168) |
-| Fiches d’envoi d’un groupe             | `packages/client/src/ui/SendSheet.tsx`, `ui/SendDock.tsx`, `ui/PartyPicker.tsx`, réglées par `game/partyChoice.ts` (ADR 0174)                            |
-| Rapports en icônes, légende du « ? »   | `packages/client/src/game/facts.ts`, `ui/FactView.tsx`, `ui/IconLegend.tsx` (ADR 0146, G-60)                                                             |
-| Cellules filles en route sur la carte  | `packages/client/src/ui/MapTrips.tsx`, réglées par `game/cutTrips.ts` (ADR 0143, 0169)                                                                   |
-| Outils de gravure                      | `scripts/identite/`                                                                                                                                      |
-| Figures des lignées d'APEX (jeu)       | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)                                                                |
-| Gravures des organites (la lame)       | `packages/client/public/organites/` (ADR 0134 ; originaux dans `refonte-ux\gravures\`, hors du dépôt)                                                    |
-| Gravures des lignées (film)            | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                                                                                |
-| Icônes de l'application                | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`, ADR 0155)                                                                          |
-| Page de présentation                   | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`)                                                         |
-| Vidéo de présentation                  | `packages/client/public/decouvrir/origins27.webm` (faite par `scripts/make-video.cjs`)                                                                   |
-| Pourquoi cette charte                  | `docs/adr/0138-charte-v3-l-interface-sombre-remplace-l-atlas.md` (l'Atlas d'avant : ADR 0014)                                                            |
-| Le prototype validé                    | `refonte-ux\v3\` (hors du dépôt), son socle `refonte-ux\commun\gravure\`                                                                                 |
+| Quoi                                   | Où                                                                                                                                                                                                     |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Jetons (couleurs, polices, filets)     | `packages/client/src/theme/tokens.css`                                                                                                                                                                 |
+| Les mêmes, pour les outils             | `docs/identite/jetons.json`                                                                                                                                                                            |
+| Styles des écrans                      | `packages/client/src/theme/app.css`, `theme/buttons.css`                                                                                                                                               |
+| Légende de la planche                  | `packages/client/src/theme/plate.css`                                                                                                                                                                  |
+| Effets et leurs durées                 | `packages/client/src/theme/motion.css`                                                                                                                                                                 |
+| Icônes au trait de l'interface         | `packages/client/src/ui/LineIcon.tsx`                                                                                                                                                                  |
+| En-tête et pastilles                   | `packages/client/src/ui/Counters.tsx`, `ui/SeasonDay.tsx`                                                                                                                                              |
+| Barre des onglets et pages d'un onglet | `packages/client/src/ui/TabBar.tsx`, `ui/PageTabs.tsx`, `ui/EdgeTabs.tsx`, `game/tabs.ts`                                                                                                              |
+| Figures gravées des pages              | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)                                                                                                              |
+| Dessin de la cellule dans le jeu       | `packages/client/src/cell/draw.ts`, sur la lame par `ui/CellLive.tsx` (ADR 0151)                                                                                                                       |
+| Dessin des cartes dans le jeu          | `packages/client/src/ui/MapView.tsx`, `ui/DropView.tsx`, `ui/OceanView.tsx`, `game/oceanPaint.ts` (ADR 0169)                                                                                           |
+| Teintes de la planche noire (PixiJS)   | `packages/client/src/cell/plate.ts`                                                                                                                                                                    |
+| Pictogrammes des organites             | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                                                                                                                          |
+| Signes des ressources et des proies    | `packages/client/src/ui/icons.tsx`                                                                                                                                                                     |
+| Silhouettes des cellules filles        | `packages/client/src/game/glyphsTroops*.ts`, montrées par `ui/TroopGlyph.tsx` (ADR 0107)                                                                                                               |
+| Signes du Centrosome                   | `packages/client/src/game/glyphsTroopStats.ts`, montrés par `ui/TroopFigure.tsx` (ADR 0131)                                                                                                            |
+| Le rapport d'un combat                 | `packages/client/src/ui/BattleSheet.tsx`, `ui/BattleFacing.tsx`, `ui/BattleWhy.tsx`, réglés par `game/battleReport.ts` et `game/battleWhy.ts` (ADR 0168)                                               |
+| Fiches d’envoi d’un groupe             | `packages/client/src/ui/SendSheet.tsx`, `ui/SendDock.tsx`, `ui/PartyPicker.tsx`, réglées par `game/partyChoice.ts` (ADR 0174)                                                                          |
+| Rapports en icônes, légende du « ? »   | `packages/client/src/game/facts.ts`, `ui/FactView.tsx`, `ui/IconLegend.tsx` (ADR 0146, G-60)                                                                                                           |
+| Cellules filles en route sur la carte  | `packages/client/src/ui/MapSwim.tsx` et `game/trip*.ts`, leur temps par `ui/MapSpot.tsx` (étiquette de la cible) et `ui/MapTrips.tsx` (sur le trajet), réglées par `game/cutTrips.ts` (ADR 0169, 0181) |
+| Outils de gravure                      | `scripts/identite/`                                                                                                                                                                                    |
+| Figures des lignées d'APEX (jeu)       | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)                                                                                                              |
+| Gravures des organites (la lame)       | `packages/client/public/organites/` (ADR 0134 ; originaux dans `refonte-ux\gravures\`, hors du dépôt)                                                                                                  |
+| Gravures des lignées (film)            | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                                                                                                                              |
+| Icônes de l'application                | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`, ADR 0155)                                                                                                                        |
+| Page de présentation                   | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`)                                                                                                       |
+| Vidéo de présentation                  | `packages/client/public/decouvrir/origins27.webm` (faite par `scripts/make-video.cjs`)                                                                                                                 |
+| Pourquoi cette charte                  | `docs/adr/0138-charte-v3-l-interface-sombre-remplace-l-atlas.md` (l'Atlas d'avant : ADR 0014)                                                                                                          |
+| Le prototype validé                    | `refonte-ux\v3\` (hors du dépôt), son socle `refonte-ux\commun\gravure\`                                                                                                                               |
 
 ## 12. Présenter le jeu
 
@@ -639,7 +648,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   l'en-tête, repère, bouton icône) ou 20 px (dans un texte, une pastille de ressource, une croix de
   fiche). Une gravure mesure 40 px (médaillon), 32, 24 ou
   20 px (fiche, liste, texte). Jamais entre deux. Une cellule fille : 32 px dans une fiche, 24 px
-  dans une liste, 20 px dans un texte (ADR 0107) ; au Centrosome, 40 px sur une case, 56 px si
+  dans une liste, 20 px dans un texte (ADR 0107) ; en route sur la carte, 29 px (film A, choisi par le
+  propriétaire le 24/12/2026, ADR 0181) ; au Centrosome, 40 px sur une case, 56 px si
   l'écran a au moins 800 px de haut, et dans le rond du panneau (88 px ; 112 px sur ces écrans dès
   400 px de large ; 56 px sous 360 px de large et au-dessus du clavier) un peu moins des trois quarts du rond (ADR 0163) ; dans une armée où combat un APEX, deux fois
   moins : 16, 12 et 10 px (ADR 0116). L'APEX en unité prend les tailles d'une cellule fille. La
@@ -657,7 +667,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   étiquette serrée au coin de sa silhouette, le chiffre à 10 px en sombre sur la couleur de son
   rang : vert tendre, bleu clair, violet clair, ocre clair, le texte clair au rang 5 (`--rank-1` à
   `--rank-5` ; choix 9A, 17A, 18A, ADR 0107). La même étiquette partout ; dans un texte, à 20 px,
-  elle se tait. Quatre exceptions. Dans le rond du panneau du Centrosome, le chiffre est à 12 px
+  elle se tait. Cinq exceptions. Sur la carte, une cellule fille en route ne porte pas son niveau
+  (propriétaire, 24/12/2026 : « On retire, ça m'a perturbé aussi », ADR 0181). Dans le rond du panneau du Centrosome, le chiffre est à 12 px
   (ADR 0163). À côté d'une cellule fille réduite (une armée où marche un APEX,
   ADR 0116), l'étiquette se pose à côté d'elle, pas au coin, pour ne pas la couvrir (accord du
   propriétaire : « Oui, à côté »). Sur la lame, pendant le chantier d'un organite, le minuteur prend
@@ -671,7 +682,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-07 — Toujours les mêmes états, dits de la même façon.** Actif ou choisi : le fond se lève
   (`--raised`) et l'icône passe à l'accent ; sur la planche, le filet passe à l'os ; sur la lame,
   un seul anneau à l'accent (ADR 0151), et, pendant qu'on le glisse, un rond pointillé à l'accent là
-  où il se posera, si ce n'est pas sous le doigt (ADR 0182) ; au Centrosome, la silhouette choisie garde ses couleurs,
+  où il se posera, si ce n'est pas sous le doigt (choix de Claude, à confirmer, ADR 0182) ; au Centrosome, la silhouette choisie garde ses couleurs,
   c'est son nom qui passe à l'accent (ADR 0163). Verrouillé : le cadenas au trait et un filet en pointillé.
   En cours : le minuteur en Plex Mono ; sur la lame, d'une seule unité (« 12 min »), à la place du
   niveau de l'organite (G-06), là où ses voisins lui laissent de l'eau. Il se pose selon la place
@@ -680,11 +691,14 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   chantiers qui attendent ne se montrent plus sur l'eau : ils sont dans la rangée sous la lame, une
   gravure et son niveau visé par chantier, et leur détail dans la fiche qu'elle ouvre (ADR 0179, à la
   place de la décision 15 de l'ADR 0152). Prêt : le point or sur un
-  onglet ; sur une case du tableau de la lame, le « + » sombre sur l'or (ADR 0151). Un état ne se dit jamais par la couleur seule. — _Gardien._
+  onglet, sur le bouton à toucher et sur chaque gène à toucher (ADR 0177) ; sur une case du tableau de la lame, le « + » sombre sur l'or (ADR 0151). Un état ne se dit jamais par la couleur seule. — _Gardien._
 - **G-08 — Jamais une icône retouchée à la main.** Une icône au trait est dessinée une fois, dans
   `ui/LineIcon.tsx` : grille de 24, trait de 1,5, bouts et angles ronds, sans remplissage, la
   couleur du texte qui la porte. Une gravure garde ses mesures calculées par `engrave.ts`
-  (contour 2,3 ; hachures 0,75 ; ombre décalée de 1,3 et 1,4 ; lavis décalé de 2,2 et 2,5). —
+  (contour 2,3 ; hachures 0,75 ; ombre décalée de 1,3 et 1,4 ; lavis décalé de 2,2 et 2,5). Une exception (lecture de Claude, ADR 0181, décision 7) : sur la carte,
+  une cellule fille qui se tourne n'a ni trait d'ombre ni lavis décalé ; gravés d'avance, ils
+  tourneraient avec elle et passeraient du côté de la lumière (G-28). Ses hachures, posées après,
+  disent l'ombre. —
   _Machine, à construire._
 - **G-09 — Toujours les mêmes signes de ressource.** L'hexagone du sucre, les briques, les grains
   des protéines et l'éclair de l'énergie, au trait, sont les mêmes dans la pastille, le coût, le
@@ -770,7 +784,10 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   toucher sur le voile, sans croix, le voile libre au-dessus d'elle étant mesuré (propriétaire,
   22/12/2026, « Si oui on laisse ainsi », ADR 0152, décision 18). L'ouverture des capsules prend tout
   l'écran : la toucher fait avancer, la croix et Échap la ferment (propriétaire,
-  23/12/2026, « Ça me convient », ADR 0166). —
+  23/12/2026, « Ça me convient », ADR 0166) ; un coffre seul, une fois posé, se ferme aussi d'un toucher, et
+  toucher à côté de leur bilan, ou de celui des coffres de ressources, ne le ferme pas ; le toucher sur un
+  coffre seul et le « Continuer » du bilan des héros attendent 1,1 s (`--dur-read`), le temps de lire (choix
+  de Claude, ADR 0185). —
   Toute fenêtre passe par le composant unique `ui/Dialog.tsx` (focus posé et gardé, titre relié) ;
   jamais une fenêtre faite à la main. — _Machine, à construire (test du composant de dialogue, règle F-12) ; Gardien._
 - **G-18 — Jamais deux fenêtres l'une sur l'autre.** Ce qui arrive pendant qu'une fenêtre est
@@ -783,7 +800,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   « Remettre en place ». Une ligne l'explique tant qu'il n'a pas servi, et le clavier y mène aussi (les
   flèches, la touche Menu). Un organite reste où on le lâche, n'importe où sur la plaque (ADR 0182) ;
   soulevé puis lâché sur place, il reste pris, et un toucher sur la plaque l'y pose, sans glisser
-  (ADR 0178). Sur la carte, plus aucun appui long : chaque action a son bouton (ADR 0169). — _Gardien._
+  (choix de Claude, à confirmer, ADR 0178 et 0182). Sur la carte, plus aucun appui long : chaque action a son bouton (ADR 0169). — _Gardien._
 - **G-20 — Toujours le coût avant l'action** : le signe de la ressource et son chiffre sont sur le
   bouton ou juste au-dessus, en corail s'il manque. — _Gardien._
 
@@ -840,7 +857,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   réponse du propriétaire). La carte : la goutte puis l'océan, chaque zone une eau sombre de son
   palier (`--cut-water-*`), ce qui s'y lit sur une étiquette (`--cut-pill`) (ADR 0169). — _Gardien._
 - **G-28 — Toujours la lumière d'en haut à gauche** : reflet couleur d'os à gauche, ombre portée en
-  bas à droite, hachures du côté de l'ombre. — _Gardien._
+  bas à droite, hachures du côté de l'ombre. Une cellule fille qui se tourne vers sa route garde son
+  ombre en bas à droite de l'écran : le corps tourne, les hachures se posent après, droites
+  (ADR 0181). — _Machine (`game/tripPaint.test.ts` : la cellule fille qui tourne) ; Gardien._
 - **G-29 — La profondeur se dit par paliers.** Des Abysses à la Zone éclairée, l'eau sombre passe
   d'un palier à l'autre (`--cut-water-*`) par marches nettes, un cercle après l'autre, jamais par
   un dégradé lisse (ADR 0169) ; chaque zone change sa vie (plancton, prédateurs, sources chaudes),
@@ -909,8 +928,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   | une adresse           | courriel                                                              | courriel        | e-mail, mail                        |
 
   Les noms des organites passent toujours par `{o:…}` (Centrale / Mitochondrie, Réserve / Vacuole…).
-  Seule exception : l'accroche de la fiche de l'objectif, à l'arrivée (`arrival.pitch*`), garde les
-  mots du propriétaire, « joueurs » et « armée » (ADR 0159).
+  Deux exceptions : l'accroche de la fiche de l'objectif, à l'arrivée (`arrival.pitch*`), garde les
+  mots du propriétaire, « joueurs » et « armée » (ADR 0159) ; la fiche du Noyau
+  (`organelle.nucleus.role`) garde « bâtiments » en français (ADR 0176, point 6).
   — _Machine (ADR 0118) pour le nom des lignées : chaque mot qui commence comme le nom d'une
   lignée est ce nom, dans les textes du jeu (`charte.test.ts` de `data`) et sur la page de
   présentation (`theme/presentation.test.ts` du client) ; pour les mots interdits dans les
@@ -969,7 +989,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   (`--radius-sheet`), le rond (50 %) pour un bouton icône ou un médaillon ; 2 px pour le
   repère et la plage de la jauge d'un envoi (mêmes dessins acceptés, ADR 0174). — _Machine, à construire._
 - **G-46 — Toujours un seul filet** : 1 px, couleur du bord (`--line`), qui sépare deux lignes ou
-  borde un panneau ; le pointillé de ce qui est éteint ou verrouillé ; le filet corail de la bande
+  borde un panneau ; le pointillé de ce qui est éteint ou verrouillé ; le rond pointillé
+  à l'accent là où un organite se posera (G-07, ADR 0182) ; le filet corail de la bande
   de l'attaque (§ 6, ADR 0102). Jamais de double filet, de filet double horizontal, de couronne
   graduée ni de trait qui ne sépare rien (épuré, ADR 0138). — _Machine, à construire._
 - **G-47 — Toujours une seule ombre.** `--float` sous ce qui flotte au-dessus de la page (une
@@ -985,7 +1006,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-50 — Toujours une durée et une courbe des jetons** (`--dur-*`, `--ease-*`, § 8). Jamais une
   durée écrite en chiffres. — _Machine, à construire._
 - **G-51 — Ce qui bouge** : la vie (la cellule respire, les cils ondulent, le cytoplasme tourne, les
-  organites flottent sur la lame, les cellules filles nagent), les retours (un bouton, un gain, un niveau, un coffre), un seul appel à la
+  organites flottent sur la lame, les cellules filles nagent, au Centrosome comme sur la carte), les retours (un bouton, un gain, un niveau, un coffre), un seul appel à la
   fois (le cadre du tuto). **Ce qui ne bouge jamais** : un texte qu'on lit, un chiffre (sauf un
   sursaut quand il change), un bouton au repos, la barre des onglets, l'écran entier. — _Gardien._
 - **G-52 — Jamais de rebond, de clignotement, de zoom (rien ne grossit), de flash, de tremblement
@@ -998,7 +1019,12 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   endroit du code (`game/motion.ts`). — _Machine (`theme/charte.test.ts` : un seul endroit lit le réglage ; `game/motion.test.ts` : la planche figée n'est ni redessinée ni repeinte tant que le contenu de ce qu'elle montre et sa taille ne changent pas, même avec une scène neuve ; le réglage lu, et son changement annoncé ; le bloc universel de `theme/app.css` coupe animations et transitions)._
 - **G-54 — Toujours le budget du téléphone** : une animation ne fait bouger que `transform` et
   `opacity` ; jamais une animation sur une forme floutée ou mélangée ; au plus 12 choses qui bougent
-  à la fois hors de la planche ; une vue cachée arrête sa boucle (règle F-16). Seule exception : le halo du chapeau du coffre
+  à la fois hors de la planche ; une vue cachée arrête sa boucle (règle F-16). Sur la carte, les
+  troupes en route sont peintes sur une seule toile : douze cellules au plus par sortie, trente-six
+  pour trois sorties, gravées d'avance, sans flou (propriétaire, 24/12/2026 : « Oui, c'est fluide,
+  j'accepte l'exception », ADR 0181, décision 10). Chacune laisse, tant qu'elle avance, un sillage de
+  trois petites bulles au plus sur la même toile (précision de Claude : la question posée ne parlait
+  que des cellules). Seule autre exception : le halo du chapeau du coffre
   champignon (G-30), un lavis flou qui respire avec le coffre dans sa scène d'ouverture
   (propriétaire, 21/12/2026 : « Oui validés », à la recommandation « A : le garder et écrire
   l'exception », ADR 0152, décision 11). À l'ouverture d'un coffre, les essences, leurs
@@ -1012,6 +1038,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 ### Accessibilité
 
 - **G-56 — Toujours un contraste de 4,5** pour un texte (3 à partir de 24 px). — _Machine, à construire (test des contrastes des jetons, règle F-11)._
-- **G-57 — Jamais une information par la couleur seule** : une forme ou un mot la double. —
+- **G-57 — Jamais une information par la couleur seule** : une forme ou un mot la double.
+  Seule exception : dans les Récits et le rapport de combat, seule la couleur autour du portrait dit
+  qu'un adversaire est un autre joueur (propriétaire, 24/12/2026, « oui au reste », ADR 0177). —
   _Gardien._
 - **G-58 — Toujours un nom dit à voix haute** pour un bouton sans texte. — _Machine, à construire ; Gardien._

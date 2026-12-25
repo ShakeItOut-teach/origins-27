@@ -25,6 +25,7 @@ export interface TroopDrawing {
   /** Le rang, de 1 à 5 : l'étiquette de couleur au coin (choix 9A, 17A). */
   readonly rank: 1 | 2 | 3 | 4 | 5;
   readonly loco: Loco;
+  readonly isHeavy?: true;
   readonly pieces: readonly Piece[];
 }
 

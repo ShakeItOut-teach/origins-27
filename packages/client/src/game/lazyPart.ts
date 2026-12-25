@@ -62,6 +62,15 @@ export function createPart<T>(load: () => Promise<T>): Part<T> {
   };
 }
 
+export const PRELOAD_MS = 4000;
+
+export function preload<T>(part: Part<T>): () => void {
+  const timer = setTimeout(() => void part.start(), PRELOAD_MS);
+  return () => {
+    clearTimeout(timer);
+  };
+}
+
 /**
  * Ce que propose un morceau qui ne vient pas : réessayer, puis recharger la page. Un
  * navigateur peut retenir l'échec d'un morceau ; seul un rechargement l'oublie.

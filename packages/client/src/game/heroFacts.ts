@@ -1,26 +1,15 @@
 import { heroArmyPercent, heroSlotBonusIn, starUpCost } from "@o27/core";
-import {
-  chestChances,
-  chestsToGuaranteed,
-  chestsToLegendary,
-  slotBonusWith,
-} from "@o27/core/hero-page";
+import { chestChances, chestsToLegendary, slotBonusWith } from "@o27/core/hero-page";
 import type { Heroes, PlayerState } from "@o27/core";
-import {
-  CHEST_RANKS,
-  CHEST_REWARDS,
-  HEROES,
-  HERO_SLOTS,
-  HERO_SLOT_KEYS,
-  SEASON_DAYS,
-} from "@o27/data";
+import { CHEST_RANKS, HEROES, HERO_SLOTS, HERO_SLOT_KEYS, SEASON_DAYS } from "@o27/data";
 import type { HeroId, HeroRole, HeroSlot, TextKey } from "@o27/data";
 import { factIcons, legendOf, levelOf, line, signed } from "./facts";
 import type { Fact, FactIcon, FactLine, LegendEntry, LegendWords } from "./facts";
+import { boostsFact, chestGains } from "./chestGains";
 import type { ChestLoot } from "./chestLoot";
-import type { RevealSummary } from "./heroReveal";
+import type { RevealSummary, SummaryHero } from "./heroReveal";
 import { awayFact } from "./heroAway";
-import { amberFact, cellsFact } from "./heroPurse";
+import { amberFact, cellsFact, gainedAmberFact } from "./heroPurse";
 import {
   cellsProgress,
   chancePercent,
@@ -157,31 +146,22 @@ export function chestsFact(lang: Lang, chests: number): Fact {
 }
 
 /** Un garanti : la rosette, la rareté promise (son nom), et dans combien de coffres au plus. */
-function guaranteedFact(lang: Lang, rarity: string, left: number, one: TextKey, many: TextKey) {
-  return {
-    label: left === 1 ? t(lang, one) : fillText(t(lang, many), { n: left }),
-    parts: [{ icon: line("guaranteed"), name: rarity, text: formatCount(left, lang) }],
-  } satisfies Fact;
+export function legendaryFact(lang: Lang, heroes: Heroes): Fact {
+  const left = chestsToLegendary(heroes);
+  const label =
+    left === 1
+      ? t(lang, "hero.legendaryOne")
+      : fillText(t(lang, "hero.legendaryMany"), { n: left });
+  const name = rarityName(lang, "legendary");
+  return { label, parts: [{ icon: line("guaranteed"), name, text: formatCount(left, lang) }] };
 }
 
-/** Les deux garantis : le Peu commun ou mieux (hors arrivée), puis le Légendaire ou mieux. */
-export function guaranteedFacts(lang: Lang, heroes: Heroes): Fact[] {
-  const legendary = guaranteedFact(
-    lang,
-    rarityName(lang, "legendary"),
-    chestsToLegendary(heroes),
-    "hero.legendaryOne",
-    "hero.legendaryMany",
-  );
-  if (heroes.arrival > 0) return [legendary];
-  const uncommon = guaranteedFact(
-    lang,
-    rarityName(lang, "uncommon"),
-    chestsToGuaranteed(heroes),
-    "hero.guaranteedOne",
-    "hero.guaranteedMany",
-  );
-  return [uncommon, legendary];
+export const LEGENDARY_TICKS = 10;
+
+export function legendaryTicks(heroes: Heroes): number | null {
+  if (heroes.arrival > 0) return null;
+  const { every } = HEROES.legendaryGuaranteed;
+  return Math.floor(((every - chestsToLegendary(heroes)) * LEGENDARY_TICKS) / every);
 }
 
 /**
@@ -244,19 +224,16 @@ export function chancesHeadFacts(lang: Lang): { readonly whole: Fact; readonly c
   };
 }
 
+export function heroStanding(lang: Lang, { state, full }: SummaryHero): string | null {
+  if (state === "unlocked") return t(lang, "hero.summaryUnlocked");
+  return state === "owned" && full ? t(lang, "hero.starsMax") : null;
+}
+
 export function summaryFacts(lang: Lang, summary: RevealSummary): Fact[] {
-  const rows: readonly (readonly [number, FactLine, TextKey])[] = [
-    [summary.newHeroes.length, "heroes", "hero.summaryHeroes"],
-    [summary.cells, "heroCells", "hero.summaryCells"],
-    [summary.amber, "amber", "hero.summaryAmber"],
-    [summary.boosts, "boost", "hero.boostsLine"],
+  return [
+    ...(summary.amber > 0 ? [gainedAmberFact(lang, summary.amber)] : []),
+    ...(summary.boosts > 0 ? [boostsFact(lang, summary.boosts)] : []),
   ];
-  return rows
-    .filter(([n]) => n > 0)
-    .map(([n, name, key]) => ({
-      label: fillText(t(lang, key), { n }),
-      parts: [{ icon: line(name), text: signed(lang, n) }],
-    }));
 }
 
 /** Ce que dit la légende des héros pour une place et pour un héros (le sens ne change pas). */
@@ -318,16 +295,14 @@ export function homeLegend(lang: Lang, state: PlayerState, taken: ChestLoot | nu
   }
   facts.push(collectionFact(lang, 0, 0));
   if (grows) facts.push(amberFact(lang, state.heroes.amber));
-  facts.push(chestsFact(lang, state.heroes.chests), ...guaranteedFacts(lang, state.heroes));
+  facts.push(chestsFact(lang, state.heroes.chests), legendaryFact(lang, state.heroes));
   const head = chancesHeadFacts(lang);
   extra.push(line("list"));
   facts.push(head.whole, head.cells);
   const quests = isVisible("dailyQuests", state.tier) ? state.quests : null;
   if (quests !== null) {
     facts.push(taskChestFact(lang), bonusChestFact(lang, 0, 0), renewFact(lang, 0));
-    if (taken !== null) {
-      extra.push(...CHEST_REWARDS.filter((id) => taken[id] > 0).map(line));
-    }
+    if (taken !== null) facts.push(...chestGains(lang, taken).map(({ fact }) => fact));
   }
   return heroLegend(lang, facts, extra);
 }

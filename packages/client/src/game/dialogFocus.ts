@@ -89,6 +89,10 @@ export function holdDialog(hold: DialogHold): () => void {
   const rings = hold.around === null ? [panel] : [hold.around, panel];
   firstFocus<HTMLElement>(hold.designated, focusablesIn([panel]), panel).focus();
   const onKeyDown = (event: KeyboardEvent): void => {
+    if (event.key === "Enter" && event.repeat && event.target instanceof HTMLButtonElement) {
+      event.preventDefault();
+      return;
+    }
     const onClose = hold.closer();
     const action = dialogKey(event.key, onClose !== undefined);
     if (action === null) return;
@@ -116,7 +120,10 @@ export function holdDialog(hold: DialogHold): () => void {
   return () => {
     for (const ring of rings) ring.removeEventListener("keydown", onKeyDown);
     if (!hold.modal) page.removeEventListener("pointerdown", away, true);
-    const back = hold.returnTo() ?? previous;
-    if (back instanceof HTMLElement && back.isConnected) back.focus();
+    const target = hold.returnTo();
+    const back = target ?? previous;
+    if (back instanceof HTMLElement && back.isConnected) {
+      back.focus({ preventScroll: target !== null });
+    }
   };
 }

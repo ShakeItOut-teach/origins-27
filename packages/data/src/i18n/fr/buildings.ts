@@ -5,19 +5,15 @@
  */
 export const frBuildings = {
   "organelle.plasmid.name": "Plasmide",
-  "organelle.plasmid.role":
-    "Le carnet des gènes\u00A0: il ouvre vos lignes de gènes suivantes et exprime les évolutions. Plus il est haut, moins une ligne de gènes coûte, et plus loin une évolution peut aller.",
+  "organelle.plasmid.role": "Ouvre vos gènes et vos évolutions.",
   "organelle.reticulum.name": "Réticulum",
-  "organelle.reticulum.role":
-    "Le laboratoire\u00A0: il ouvre la recherche militaire et celle des niveaux des cellules filles. Chaque niveau accélère les évolutions et cette recherche.",
+  "organelle.reticulum.role": "Ouvre la recherche militaire.",
   "lexicon.reticulum":
     "Un réseau de membranes replié près du noyau, où la cellule assemble ses protéines.",
   "organelle.symbiosome.name": "Symbiosome",
-  "organelle.symbiosome.role":
-    "La maison des héros\u00A0: ils y vivent dès le début. Chaque niveau rend vos attaques plus fortes, à travers le héros placé à l’attaque, tant que vos héros n’ont pas atteint leur part la plus haute dans l’armée.",
+  "organelle.symbiosome.role": "Abrite vos héros et renforce vos attaques.",
   "organelle.junctions.name": "Jonctions",
-  "organelle.junctions.role":
-    "L’ambassade\u00A0: elle permet de changer de bannière. Chaque niveau ajoute des dons par jour et renforce l’aide de vos alliés.",
+  "organelle.junctions.role": "Renforce l’aide de vos alliés.",
   "lexicon.junctions":
     "De tout petits canaux qui relient deux cellules voisines, pour qu’elles partagent ce qu’elles ont.",
   "refusal.missing": "Il vous manque\u00A0: {list}",

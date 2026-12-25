@@ -58,7 +58,6 @@ export function Slide(props: Props) {
   const field = useRef<HTMLDivElement>(null);
   const slots = ringSlots(state);
   const arrangeable = shown && isVisible(ARRANGE_OPENS_WITH, state.tier);
-  const tip = held ? t("slide.place") : props.tip;
   const open = arrangeable ? panel : null;
   const choosing = open === "colors";
   // Le réglage des couleurs fermé, l'organite choisi est lâché.
@@ -80,12 +79,20 @@ export function Slide(props: Props) {
             <span className="slide-zone">{zone}</span>
           </p>
           <div role="status">
-            {tip !== null && (
-              <p className="slide-tip" data-testid="slide-tip">
-                {tip}
-              </p>
+            {held && (
+              <>
+                <p className="slide-tip" aria-hidden="true" data-testid="slide-tip">
+                  {t("slide.place")}
+                </p>
+                <span className="voice-only">{t("slide.held")}</span>
+              </>
             )}
           </div>
+          {!held && props.tip !== null && (
+            <p className="slide-tip" data-testid="slide-tip">
+              {props.tip}
+            </p>
+          )}
         </header>
         <div className="slide-field" ref={field}>
           {children}
@@ -93,6 +100,7 @@ export function Slide(props: Props) {
             <SlideLayer
               state={state}
               lang={lang}
+              shown={shown}
               slots={slots}
               look={look}
               onLook={props.onLook}

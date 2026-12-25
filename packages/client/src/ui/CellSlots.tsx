@@ -2,14 +2,14 @@ import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import { useContext } from "react";
 import { SLOT_POSITION } from "../cell/slots";
-import { cellSlots } from "../game/cellSlots";
+import { coreSlots } from "../game/cellSlots";
 import { AimedSlot } from "../game/aimedSlot";
 import { slotSpoken, spokenLeft } from "../game/cellFacts";
 import type { Lang } from "../game/text";
 import { NucleusMenuContext, NucleusMenuShown, menuTrigger } from "../game/nucleusMenu";
 import { isVisible } from "../game/unlock";
 import { useHold } from "../game/useHold";
-import { SlotLevel } from "./SlotMarks";
+import { SlotLevel } from "./SlotLevel";
 import "./CellSlots.css";
 
 interface Props {
@@ -24,11 +24,9 @@ export function CellSlots({ state, lang, onPick }: Props) {
   const hold = useHold(open);
   const trigger = menuTrigger(open, useContext(NucleusMenuShown));
   const aimedSlot = useContext(AimedSlot);
-  if (!isVisible("buildSlots", state.tier)) return null;
   const timers = isVisible("constructionTimer", state.tier);
-  const core = cellSlots(state).filter((slot) => slot.id === "nucleus");
   const aimed = aimedSlot === "nucleus";
-  return core.map((slot) => (
+  return coreSlots(state).map((slot) => (
     <button
       key={slot.id}
       type="button"

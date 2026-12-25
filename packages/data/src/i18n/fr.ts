@@ -23,7 +23,6 @@ import { frComfort } from "./fr/comfort";
 import { frReturns } from "./fr/returns";
 import { frSorties } from "./fr/sorties";
 import { frCentrosome } from "./fr/centrosome";
-import { frUpdates } from "./fr/updates";
 import { frBuildings } from "./fr/buildings";
 import { frRanks } from "./fr/ranks";
 import { frLand } from "./fr/land";
@@ -58,7 +57,6 @@ export const fr = {
   ...frReturns,
   ...frSorties,
   ...frCentrosome,
-  ...frUpdates,
   ...frBuildings,
   ...frRanks,
   ...frLand,

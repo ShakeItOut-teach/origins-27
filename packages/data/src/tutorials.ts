@@ -313,6 +313,8 @@ export const TUTORIAL_REWARD_COUNTERS: Readonly<Record<ResourceId, UiElementId>>
   proteins: "hunt",
 };
 
+export const CARDLESS_TUTORIALS: readonly TutorialId[] = ["Chest", "Report", "Spy"];
+
 /**
  * La récompense entière d'un tuto (ADR 0070) : la moitié d'un coffre de quête normal, sans son
  * énergie. Elle suit les coffres quand on les règle.

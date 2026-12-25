@@ -133,7 +133,6 @@ const HeroRulesShape = z.strictObject({
   ),
   /** Les coffres gagnés à chaque niveau du Noyau (« exemple 10 quand on monte de niveau »). */
   nucleusChests: nonNegativeInt,
-  /** Un héros Peu commun ou mieux garanti, au plus tard à ce coffre-là. */
   guaranteedEvery: positiveInt,
   /**
    * Le garanti du Légendaire (ADR 0139, réponse du propriétaire du 19/12/2026 : « Le légendaire
@@ -182,6 +181,7 @@ export const HeroRulesSchema = HeroRulesShape.refine(
 )
   .refine((rules) => sums(rules, "guaranteedPercent") === 100, "parts du héros garanti")
   .refine((rules) => rules.rarities.common.guaranteedPercent === 0, "garanti : Peu commun au moins")
+  .refine((rules) => legendaryClosesCycle(rules), "le Légendaire tombe sur un multiple du garanti")
   .refine((rules) => ranksClimb(rules), "chaque rang de coffre est plus rare et plus riche")
   .refine((rules) => bonusIsBetter(rules), "le coffre de plus des tâches est plus généreux")
   .refine(
@@ -195,6 +195,13 @@ export const HeroRulesSchema = HeroRulesShape.refine(
     (rules) => rules.devourLevelDivisor < rules.maxLevel,
     "un héros au plus haut niveau nourrit toujours",
   );
+
+function legendaryClosesCycle(rules: HeroRules): boolean {
+  const { guaranteedEvery, legendaryGuaranteed } = rules;
+  return (
+    legendaryGuaranteed.every > guaranteedEvery && legendaryGuaranteed.every % guaranteedEvery === 0
+  );
+}
 
 function sums(rules: HeroRules, key: "cellsPercent" | "guaranteedPercent"): number {
   return HERO_RARITIES.reduce((sum, rarity) => sum + rules.rarities[rarity][key], 0);
@@ -397,7 +404,7 @@ export const HEROES = HeroRulesSchema.parse({
   // propriétaire le 19/12/2026 (« Les chances du coffre bonus me vont », ADR 0139).
   bonusRankPercent: { standard: 0, rare: 55, precious: 33, exceptional: 12 },
   nucleusChests: 10,
-  guaranteedEvery: 100,
+  guaranteedEvery: 25,
   legendaryGuaranteed: { every: 50, mythicPercent: 20 },
   arrivalChests: 10,
   growTier: 4,

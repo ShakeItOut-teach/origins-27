@@ -6,6 +6,7 @@ import {
   choosableRow,
   chooseOrder,
   geneGrid,
+  geneRowReady,
   livePicks,
   rowNotes,
   rowsOpening,
@@ -93,6 +94,7 @@ export function GenesPanel(props: Props) {
         families={families}
         opens={rowNotes(grid, opens)}
         shown={shownId}
+        waits={geneRowReady(state) && offer !== null && picks.length < offer.take}
         under={inGrid ? { row: shown.row, detail } : null}
         lang={lang}
         onTouch={(cell) => {

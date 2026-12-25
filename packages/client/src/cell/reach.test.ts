@@ -4,10 +4,9 @@ import type { OrganelleId, TraitId } from "@o27/data";
 import type { Graphics } from "pixi.js";
 import { drawScene, makeDecor } from "./draw";
 import type { Scene } from "./draw";
-import { cellBody, cellZone } from "./reach";
+import { LENS_IN_ORGANELLES as LENS, cellBody, cellZone } from "./reach";
 
 const SIDE = 1000;
-const LENS = 4;
 
 interface Inked {
   readonly color?: number;
@@ -80,6 +79,7 @@ const CASES: readonly (readonly [string, Scene])[] = [
   ["jeune", scene(1, ["glow"])],
   ["grande", scene(5, ["mouth", "plates", "darts"])],
   ["aux longs cils", scene(5, ["longCilia"])],
+  ["à double paroi", scene(1, ["thickWall"])],
   ["cuirassée", scene(2, ["thickWall", "cyst"])],
   ["à bourgeons", scene(2, ["buds"])],
   ["qui essaime", scene(1, ["swarm"])],
@@ -106,7 +106,7 @@ describe("la place réservée à la cellule suit son dessin (ADR 0182)", () => {
   it("jamais plus large que la lentille où elle se dessine, à tout niveau", () => {
     for (const level of [0, 5, 40, 400])
       for (const disc of cellZone(scene(level, ["longCilia", "swarm", "thickWall"])))
-        expect(disc.r).toBeLessThanOrEqual(2);
+        expect(disc.r).toBeLessThanOrEqual(LENS / 2);
   });
 
   it("le corps seul, sans ses cils, où une pastille ne se pose pas", () => {

@@ -24,4 +24,9 @@ describe("la page de confidentialité", () => {
     expect(html).toContain(`${String(CHEAT.markDays)} days`);
     expect(html).not.toContain("{days}");
   });
+
+  it("le lien Discord porte noopener noreferrer (F-20)", () => {
+    const html = renderToStaticMarkup(createElement(LegalPanel, { lang: "fr" }));
+    expect(html).toContain('rel="noopener noreferrer"');
+  });
 });

@@ -90,26 +90,53 @@ export function revealsOf(
   return reveals;
 }
 
-export interface RevealSummary {
-  /** Les héros sortis des capsules, chacun une fois, dans l'ordre. */
-  readonly heroes: readonly HeroId[];
-  readonly toFind: readonly HeroId[];
-  readonly newHeroes: readonly HeroId[];
+export type SummaryState = "unlocked" | "owned" | "toFind";
+
+export interface SummaryHero {
+  readonly hero: HeroId;
+  readonly state: SummaryState;
   readonly cells: number;
+  readonly gathered: number;
+  readonly need: number;
+  readonly gauged: boolean;
+  readonly full: boolean;
+}
+
+export interface RevealSummary {
+  readonly heroes: readonly SummaryHero[];
   readonly amber: number;
-  /** Les accélérateurs de tous ces coffres. */
   readonly boosts: number;
 }
 
+const sum = (reveals: readonly Reveal[], part: "cells" | "amber" | "boosts"): number =>
+  reveals.reduce((total, reveal) => total + reveal[part], 0);
+
+function stateOf(mine: readonly Reveal[], last: Reveal): SummaryState {
+  if (mine.some(isUnlocked)) return "unlocked";
+  return isToFind(last) ? "toFind" : "owned";
+}
+
+function lineOf(mine: readonly Reveal[], last: Reveal): SummaryHero {
+  const state = stateOf(mine, last);
+  const { hero, gathered, need, full } = last;
+  const gauged = last.gauged && state !== "unlocked";
+  return { hero, state, cells: sum(mine, "cells"), gathered, need, gauged, full };
+}
+
+function closeness({ state, gauged, gathered, need }: SummaryHero): number {
+  if (state === "unlocked") return Infinity;
+  return gauged ? gathered / need : -1;
+}
+
 export function summaryOf(reveals: readonly Reveal[]): RevealSummary {
-  const heroes = [...new Set(reveals.map((reveal) => reveal.hero))];
-  const found = new Set(reveals.filter((reveal) => !isToFind(reveal)).map(({ hero }) => hero));
-  return {
-    heroes,
-    toFind: heroes.filter((hero) => !found.has(hero)),
-    newHeroes: reveals.filter(isUnlocked).map((reveal) => reveal.hero),
-    cells: reveals.reduce((sum, reveal) => sum + reveal.cells, 0),
-    amber: reveals.reduce((sum, reveal) => sum + reveal.amber, 0),
-    boosts: reveals.reduce((sum, reveal) => sum + reveal.boosts, 0),
-  };
+  const lines = new Map<HeroId, SummaryHero>();
+  for (const last of reveals) {
+    const mine = reveals.filter(({ hero }) => hero === last.hero);
+    lines.set(last.hero, lineOf(mine, last));
+  }
+  const heroes = [...lines.values()].sort((a, b) => {
+    const [first, second] = [closeness(a), closeness(b)];
+    return first === second ? 0 : second - first;
+  });
+  return { heroes, amber: sum(reveals, "amber"), boosts: sum(reveals, "boosts") };
 }

@@ -12,8 +12,11 @@ import {
   timerChars,
   timerSize,
 } from "./slideMarks";
-import type { Box, Carrier } from "./slideMarks";
+import type { Box } from "./mapBoxes";
+import type { Carrier } from "./slideMarks";
 import type { Layout, Movable } from "./slidePlace";
+import { badgeText } from "./tabs";
+import type { Waiting } from "./tabs";
 
 type Works = Movable | "nucleus";
 type Size = readonly [number, number];
@@ -33,14 +36,14 @@ const SCREENS: readonly (readonly [string, Size])[] = [
 function carriersOf(shown: Shown, [wide, tall]: Size, waiting: readonly Movable[]): Carrier[] {
   const field = fieldOf(wide, tall);
   return [
-    { id: "nucleus", at: { x: wide / 2, y: tall / 2 }, r: BODY * field.unit, badge: false },
+    { id: "nucleus", at: { x: wide / 2, y: tall / 2 }, r: BODY * field.unit, badge: null },
     ...(Object.keys(shown) as Movable[]).map((id) => {
       const at = toPoint(shown[id], field);
       return {
         id,
         at: { x: at.x * field.unit, y: at.y * field.unit },
         r: field.unit / 2,
-        badge: waiting.includes(id),
+        badge: waiting.includes(id) ? "" : null,
       };
     }),
   ];
@@ -54,16 +57,17 @@ function boxOf(carriers: readonly Carrier[], building: Works, [width, height]: S
 }
 
 const outside = (box: Box, [wide, tall]: Size): boolean =>
-  box.x - box.w / 2 < -EDGE ||
-  box.y - box.h / 2 < -EDGE ||
-  box.x + box.w / 2 > wide + EDGE ||
-  box.y + box.h / 2 > tall + EDGE;
+  box.x - box.width / 2 < -EDGE ||
+  box.y - box.height / 2 < -EDGE ||
+  box.x + box.width / 2 > wide + EDGE ||
+  box.y + box.height / 2 > tall + EDGE;
 
 function covered(carriers: readonly Carrier[], building: Works, size: Size): string[] {
   const box = boxOf(carriers, building, size);
   const wrong = outside(box, size) ? ["le bord de l'eau"] : [];
   for (const other of carriers) {
-    if (other.badge && fromBox(box, badgeBox(other)) < 0) wrong.push(`le point de ${other.id}`);
+    if (other.badge !== null && fromBox(box, badgeBox(other)) < 0)
+      wrong.push(`le point de ${other.id}`);
     if (other.id === building) continue;
     const r = other.id === "nucleus" ? MARK_PX.core : other.r;
     if (fromDisc(box, { ...other.at, r }) < 1) wrong.push(other.id);
@@ -117,9 +121,21 @@ describe("le minuteur du chantier se pose selon la place réelle (ADR 0179, 0182
   });
 
   it("avec de l'eau autour, il se pose juste dessous, centré", () => {
-    const alone: Carrier = { id: "cilia", at: { x: 80, y: 80 }, r: 24, badge: false };
+    const alone: Carrier = { id: "cilia", at: { x: 80, y: 80 }, r: 24, badge: null };
     const seat = seatTimer([alone], "cilia", LONGEST, { width: 400, height: 400 });
     expect(seat).toEqual<Point>({ x: 0, y: 24 + 2 + MARK_PX.timer / 2 });
+  });
+
+  it("la pastille d'attente s'élargit avec son nombre, une récompense reste un point, bord droit fixe", () => {
+    const of = (count: number, tone: Waiting["tone"]): Box =>
+      badgeBox({ id: "vacuole", at: { x: 80, y: 80 }, r: 24, badge: badgeText({ count, tone }) });
+    const twelve = of(12, "alert");
+    expect(twelve.width).toBeCloseTo(22.4);
+    expect(of(9, "alert").width).toBe(18);
+    expect(of(12, "reward").width).toBe(18);
+    expect(of(400, "alert").width).toBeCloseTo(22.4);
+    for (const box of [twelve, of(9, "alert"), of(12, "reward")])
+      expect(box.x + box.width / 2).toBeCloseTo(104);
   });
 
   it("l'organite n'est pas là : pas de minuteur", () => {

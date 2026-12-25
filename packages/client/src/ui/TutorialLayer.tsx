@@ -1,6 +1,8 @@
-import type { TextKey } from "@o27/data";
+import type { ResourceId, TextKey } from "@o27/data";
+import { listText } from "../game/battleWords";
 import { tutorialText } from "../game/tutorial";
-import { bandStep, chapterNumeral } from "../game/tutorialRun";
+import { chapterNumeral } from "../game/roman";
+import { bandStep } from "../game/tutorialRun";
 import type { Band } from "../game/tutorialRun";
 import { rewardGains } from "../game/tutorialReward";
 import type { TutorialReward } from "../game/tutorialReward";
@@ -78,27 +80,31 @@ export function TutorialBand({
   );
 }
 
+function gainText(t: Translate, gain: { resource: ResourceId; amount: number }): string {
+  return fillText(t("tuto.gain"), { n: gain.amount, name: t(`resource.${gain.resource}`) });
+}
+
 /** La récompense d'un tuto fini pour la première fois (ADR 0070), sous « À savoir ». */
 function TutorialGains({ t, reward }: { t: Translate; reward: TutorialReward }) {
   return (
     <p className="tuto-reward" data-testid="tuto-reward">
       <span className="tuto-reward-label">{t("tuto.reward")}</span>
-      {rewardGains(reward).map(({ resource, amount }) => (
-        <span key={resource} className="tuto-gain">
-          <ResourceIcon id={resource} />
-          {fillText(t("tuto.gain"), { n: amount, name: t(`resource.${resource}`) })}
+      {rewardGains(reward).map((gain) => (
+        <span key={gain.resource} className="tuto-gain">
+          <ResourceIcon id={gain.resource} />
+          {gainText(t, gain)}
         </span>
       ))}
     </p>
   );
 }
 
-/**
- * Les tutos à l'écran : « À savoir » quand c'est fait (l'objectif est dans les repères du haut).
- * Le cadre du geste à faire n'est pas dessiné ici : il est posé sur l'élément lui-même
- * (ADR 0092, `game/tutorialFrame.ts`) ; sa bactérie, touchée, file à la nage (ADR 0137). Rien ne bloque : « Passer » est toujours là, « À savoir »
- * s'efface au premier toucher.
- */
+function rewardWords(t: Translate, lang: Lang, reward: TutorialReward): string {
+  const gains = rewardGains(reward).map((gain) => gainText(t, gain));
+  const title = t(`tuto.${reward.id}.title`);
+  return fillText(t("tuto.rewardVoice"), { title, list: listText(lang, gains) });
+}
+
 export function TutorialLayer({ t, lang, view }: { t: Translate; lang: Lang; view: TutorialView }) {
   const know = view.session.know;
   const text: TextKey | null = know === null ? null : `tuto.${know.id}.know`;
@@ -125,6 +131,9 @@ export function TutorialLayer({ t, lang, view }: { t: Translate; lang: Lang; vie
             {view.reward !== null && <TutorialGains t={t} reward={view.reward} />}
           </aside>
         )}
+      </div>
+      <div className="voice-only" role="status" data-testid="tuto-reward-voice">
+        {know === null && view.reward !== null && rewardWords(t, lang, view.reward)}
       </div>
     </>
   );

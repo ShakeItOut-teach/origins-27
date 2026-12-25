@@ -8,7 +8,6 @@ import {
   advance,
   bandStep,
   bandOf,
-  chapterNumeral,
   closeKnow,
   happened,
   helpGestures,
@@ -132,18 +131,6 @@ describe("passer, et « À savoir »", () => {
     expect(bandOf(harvest, () => true)?.taps).toEqual(
       harvests > 1 ? { done: 0, of: harvests } : null,
     );
-  });
-
-  it("les chapitres en chiffres romains", () => {
-    expect([0, 1, 3, 4, 8, 9, 12].map(chapterNumeral)).toEqual([
-      "I",
-      "II",
-      "IV",
-      "V",
-      "IX",
-      "X",
-      "XIII",
-    ]);
   });
 });
 
@@ -335,12 +322,12 @@ describe("un coffre ouvert ailleurs finit « Ouvrir un coffre »", () => {
   const gift: GameEvent = { type: "allianceGift", at: 0, loot, energy: 0 };
   const chest = { ...openSession(none, 0), running: startTutorial("Chest", 0) };
 
-  it("un coffre de quête, un coffre gardé ou le cadeau d'alliance : fini, compté, « À savoir »", () => {
+  it("un coffre de quête, un coffre gardé ou le cadeau d'alliance : fini, compté, sans carte", () => {
     for (const event of [quest, kept(false), gift]) {
       const move = happened(chest, [event], 5000);
       expect(move.session.running).toBeNull();
       expect(move.session.memory.done.has("Chest")).toBe(true);
-      expect(move.session.know).toEqual({ id: "Chest", shownAt: 5000 });
+      expect(move.session.know).toBeNull();
       expect(move.gestures).toContain("tutoOkChest");
       expect(move.save).toBe(true);
     }

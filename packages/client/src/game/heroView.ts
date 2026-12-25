@@ -9,6 +9,7 @@ import {
   HERO_SLOTS,
 } from "@o27/data";
 import type { HeroId, HeroRarity, HeroSlot } from "@o27/data";
+import { hasSummary } from "./capsuleSteps";
 import { fillText, localeOf, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -25,6 +26,11 @@ export function heroMedalImage(hero: HeroId): string {
 /** La capsule d'œufs, fermée ou ouverte : le coffre des héros. */
 export function capsuleImage(open: boolean): string {
   return open ? "/heros/capsule-oeufs-ouverte.webp" : "/heros/capsule-oeufs.webp";
+}
+
+export function openingImages(heroes: readonly HeroId[]): string[] {
+  const medals = hasSummary(heroes.length) ? heroes.map(heroMedalImage) : [];
+  return [...new Set([capsuleImage(true), ...heroes.map(heroImage), ...medals])];
 }
 
 export function heroName(lang: Lang, hero: HeroId): string {

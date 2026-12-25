@@ -30,12 +30,6 @@
   height: var(--space-6);
 }
 
-/*
- * La phrase de l'appui long, tant qu'il n'a servi ni sur un organite ni sur le noyau (ADR 0150,
- * 0152) : une bulle posée sur l'en-tête de la lame, au-dessus du nom de l'espèce, qui flotte
- * (`--float`). Elle ne prend aucune place : quand elle part, la lame garde sa taille. Le doigt passe
- * au travers.
- */
 .slide-tip {
   position: absolute;
   inset: 0 0 auto;
@@ -96,6 +90,10 @@
   max-height: calc(8 * var(--slide-unit-most));
   margin-block: auto;
   container-type: size;
+}
+
+.slide.is-away .slide-field {
+  container-type: normal;
 }
 
 .slide .lens:not(.is-aside) {

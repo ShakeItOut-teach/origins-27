@@ -1,4 +1,5 @@
 import { createPlayer, nextOpening } from "@o27/core";
+import { TUTORIALS } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { createElement } from "react";
 import type { ReactElement } from "react";
@@ -84,10 +85,23 @@ describe("les repères, dans la barre du haut", () => {
     });
     expect(html).toContain('data-testid="rail-tuto"');
     const step = { n: 2, m: 3 };
-    expect(html).toMatch(
-      new RegExp(`data-testid="badge-tuto"[^>]*>${fillText(t("tuto.taps"), step)}<`),
-    );
+    expect(fillText(t("rail.tutoCount"), step)).toBe("2/3");
+    const count = /data-testid="count-tuto"[^>]*>([^<]*)</.exec(html)?.[1];
+    expect(count).toBe(fillText(t("rail.tutoCount"), step));
+    expect(html).not.toContain('data-testid="badge-tuto"');
     expect(html).toContain(`aria-label="${fillText(t("rail.tutoVoice"), step)}"`);
+  });
+
+  it("aucun tuto n'a dix étapes : son compte tient en trois signes", () => {
+    for (const { id, steps } of TUTORIALS) expect(steps.length, id).toBeLessThan(10);
+  });
+
+  it("le drapeau du tuto passe avant les autres : ils ne bougent pas quand il change (ADR 0177)", () => {
+    const band = { id: "Build", chapter: 1, done: 1, total: 3, taps: null } as const;
+    const rails = [
+      ...render({ anoxia, tutorial: { ...tutorial, band } }).matchAll(/data-testid="(rail-\w+)"/g),
+    ].map(([, id]) => id);
+    expect(rails).toEqual(["rail-tuto", "rail-alerts"]);
   });
 
   it("l'objectif du tuto se dit, repère ouvert ou non", () => {

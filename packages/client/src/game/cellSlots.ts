@@ -29,6 +29,11 @@ export function ringSlots(state: PlayerState): RingSlot[] {
   return isVisible("heroes", state.tier) ? ring.filter((slot) => slot.id === "symbiosome") : [];
 }
 
+export function coreSlots(state: PlayerState): SlotLook[] {
+  if (!isVisible("buildSlots", state.tier)) return [];
+  return cellSlots(state).filter((slot) => slot.id === "nucleus");
+}
+
 /** Les médaillons à poser : seuls les bâtiments que le palier a ouverts existent à l'écran. */
 export function cellSlots(state: PlayerState): SlotLook[] {
   return ORGANELLE_IDS.filter((id) => isOrganelleOpen(id, state.tier)).map((id) => {

@@ -87,21 +87,20 @@ export function reportsOpening(
   return previous.reading === reading ? previous : { reading, before: seen };
 }
 
-/**
- * Les rapports nouveaux, lus dès que la rubrique Rapports les affiche, ou qu'une carte de combat
- * les a montrés (`shown`) ; et le dernier vu d'avant l'ouverture de la page (`before`).
- */
 export function useNewReports<T extends { readonly at: number }>(
   reports: readonly T[],
   read: { readonly reading: boolean; readonly now: number; readonly shown: (report: T) => boolean },
-): { readonly fresh: number; readonly before: number } {
+): { readonly fresh: number; readonly isNew: (report: T) => boolean } {
   const [seen, setSeen] = useState(() => readReportsSeen(window.localStorage));
   const [opening, setOpening] = useState<ReportsOpening>({ reading: read.reading, before: seen });
   // Au rendu même, avant que l'effet ne marque tout comme lu : le motif « ajuster l'état ».
   const next = reportsOpening(opening, read.reading, seen);
   if (next !== opening) setOpening(next);
-  const fresh = freshReports(reports, seen);
   const { reading, now, shown } = read;
+  const fresh = freshReports(
+    reports.filter((report) => !shown(report)),
+    seen,
+  );
   const through = readThrough(reports, seen, shown);
   useEffect(() => {
     const marked = markReportsRead(window.localStorage, { reading, fresh, now });
@@ -112,5 +111,5 @@ export function useNewReports<T extends { readonly at: number }>(
       setSeen(through);
     }
   }, [reading, fresh, now, through, seen]);
-  return { fresh, before: next.before };
+  return { fresh, isNew: (report) => report.at > next.before && !shown(report) };
 }

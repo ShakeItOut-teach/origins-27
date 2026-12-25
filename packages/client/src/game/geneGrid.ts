@@ -178,8 +178,7 @@ export function geneRowReady(state: PlayerState): boolean {
 }
 
 export function firstRowChoice(state: PlayerState, visible: boolean): boolean {
-  const offer = geneRowOffer(state);
-  return visible && offer?.row === 1 && offer.blocked === null && rowAffordable(state, offer);
+  return visible && geneRowOffer(state)?.row === 1 && geneRowReady(state);
 }
 
 /** L'ordre qui prend les gènes touchés, dans l'ordre des traits. */

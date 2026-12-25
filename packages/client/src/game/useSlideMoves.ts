@@ -1,28 +1,29 @@
 import { useRef, useState } from "react";
 import { noteGesture } from "./gestures";
 import { refocus } from "./refocus";
-import { moveTo, toPlace } from "./slideLayout";
+import { gap, moveTo, toPlace } from "./slideLayout";
 import type { Point } from "./slideLayout";
 import type { Layout, Movable, Place } from "./slidePlace";
-import type { Drag, SlideDrag } from "./useSlideDrag";
+import type { Drag, PointerFacts, SlideDrag } from "./useSlideDrag";
 import { useSlideDrag } from "./useSlideDrag";
 import type { SlidePlaces } from "./useSlidePlaces";
 
 const STILL = 0.01;
 const OWN = 0.5;
-
-const gap = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
+const SEEN_AWAY = 0.15;
 
 export interface Settled extends Drag {
   readonly place: Place;
+  readonly kept: Place | undefined;
 }
 
-export interface SlideMoves extends SlideDrag {
+export interface SlideMoves extends Omit<SlideDrag, "regrip"> {
   readonly settled: Settled | null;
   readonly aim: Point | null;
   readonly press: (id: Movable, key: string) => boolean;
   readonly rest: () => void;
   readonly leave: () => void;
+  readonly grip: (across: number, down: number, event: PointerFacts) => void;
   readonly touch: (across: number, down: number) => void;
   readonly nudge: (key: string) => void;
 }
@@ -32,19 +33,20 @@ interface Kept {
   readonly change: (next: Layout) => void;
 }
 
-function useSettled(places: SlidePlaces, on: Kept) {
+function useSettled(places: SlidePlaces, movable: boolean, on: Kept) {
   const { field, pointOf } = places;
   const [settled, setSettled] = useState<Settled | null>(null);
+  if (settled !== null && (!movable || on.layout[settled.id] !== settled.kept)) setSettled(null);
   const settle = (id: Movable, seen: Point, at: Point | null): boolean => {
-    if (at === null || gap(at, pointOf(id)) < STILL) {
-      setSettled(null);
-      return false;
-    }
-    const place = toPlace(at, field);
+    const own = pointOf(id);
+    const moved = at !== null && gap(at, own) >= STILL;
+    const to = moved ? at : own;
+    const place = moved ? toPlace(at, field) : places.shown[id];
     const { unit } = field;
-    setSettled({ id, place, dx: (seen.x - at.x) * unit, dy: (seen.y - at.y) * unit });
-    on.change(moveTo(on.layout, places.shown, id, place));
-    return true;
+    const kept = moved ? place : on.layout[id];
+    setSettled({ id, place, kept, dx: (seen.x - to.x) * unit, dy: (seen.y - to.y) * unit });
+    if (moved) on.change(moveTo(on.layout, places.shown, id, place));
+    return moved;
   };
   return { settled, settle, setSettled };
 }
@@ -55,16 +57,17 @@ export function useSlideMoves(
   on: Kept & { readonly lift: () => void },
 ): SlideMoves {
   const { field, pointOf, landing } = places;
-  const { settled, settle, setSettled } = useSettled(places, on);
+  const { settled, settle, setSettled } = useSettled(places, movable, on);
   const walking = useRef<Movable | null>(null);
   const under = ({ id, dx, dy }: Drag): Point => {
     const from = pointOf(id);
     return { x: from.x + dx / field.unit, y: from.y + dy / field.unit };
   };
-  const moves = useSlideDrag(movable, {
+  const { regrip, ...moves } = useSlideDrag(movable, {
     drop: (drag) => {
       const seen = under(drag);
       if (settle(drag.id, seen, landing(drag.id, seen))) noteGesture("slideMove");
+      leave();
     },
     lift: () => {
       walking.current = null;
@@ -85,26 +88,39 @@ export function useSlideMoves(
     if (moved) walking.current = id;
     return first;
   };
-  const leave = (): void => {
+  function leave(): void {
     if (holding === null) return;
     holding.release();
     refocus(`[data-testid="slot-${holding.id}"]`, { preventScroll: true });
+  }
+  const pointAt = (across: number, down: number): Point => ({
+    x: across * field.cols,
+    y: down * field.rows,
+  });
+  const onSelf = (id: Movable, at: Point): boolean => gap(at, pointOf(id)) < OWN;
+  const aimOf = (one: Drag | null): Point | null => {
+    if (one === null) return null;
+    const seen = under(one);
+    const at = landing(one.id, seen);
+    return at === null || gap(seen, at) < SEEN_AWAY ? null : at;
   };
-  const pulled = drag !== null && Math.hypot(drag.dx, drag.dy) > 0;
   return {
     ...moves,
     settled,
-    aim: pulled ? landing(drag.id, under(drag)) : null,
+    aim: aimOf(drag),
     press,
     rest: () => {
       walking.current = null;
     },
     leave,
+    grip: (across, down, event) => {
+      if (holding !== null && onSelf(holding.id, pointAt(across, down))) regrip(holding.id, event);
+    },
     touch: (across, down) => {
       if (holding === null) return;
       const { id } = holding;
-      const wanted = { x: across * field.cols, y: down * field.rows };
-      if (gap(wanted, pointOf(id)) >= OWN && settle(id, pointOf(id), landing(id, wanted))) {
+      const wanted = pointAt(across, down);
+      if (!onSelf(id, wanted) && settle(id, pointOf(id), landing(id, wanted))) {
         noteGesture("slideTap");
         noteGesture("slideMove");
       }

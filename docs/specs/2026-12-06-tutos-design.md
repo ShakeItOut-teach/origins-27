@@ -52,10 +52,15 @@ Le tuto « Le compagnon » n'existe plus depuis l'ADR 0170 (23/12/2026).
   « Compris » ou au premier toucher ailleurs. Elle ne bloque rien. Un tuto fini pour la première
   fois y ajoute une ligne « Récompense » : l'icône et le nombre de chaque ressource reçue
   (ADR 0070).
+- **Sans carte** (ADR 0176). Les tutos de `CARDLESS_TUTORIALS` (`packages/data/src/tutorials.ts` :
+  « Ouvrir un coffre », « Lire un rapport », « Espionner ») finissent sans elle. Leur récompense
+  s'envole vers les compteurs et se dit à voix haute, quand l'écran est libre depuis une seconde
+  (`game/tutorialQuiet.ts`) ; page rechargée ou jeu fermé, elle attend.
 - **L’aide (la bouée).** La page « Aide » remplace « Le guide ». En haut, les questions fréquentes : une
   ligne par question, la réponse s'ouvre dessous. Plus bas, les tutos chapitre par chapitre,
   dans l'ordre :
-  - ✓ pour un tuto fait, avec « Rejouer » ;
+  - une coche au trait pour un tuto fait, avec « Rejouer » ; le nom d'un tuto sans carte se déplie sur son
+    explication (ADR 0176) ;
   - un carré garance pour un tuto pas encore fait, avec « Commencer » ;
   - un chapitre pas encore ouvert ne montre que son numéro et sa date (« VI · · · s'ouvre au
     jour 2 »), ou « en jouant » quand il s'ouvre par un geste et non par une date. Rien n'est
@@ -122,8 +127,8 @@ Le tuto « Le compagnon » n'existe plus depuis l'ADR 0170 (23/12/2026).
    Un coffre ouvert tout seul, parce que trop attendaient, ne compte pas : ce n'est pas un
    geste du joueur. Seul le tuto en cours est concerné : un coffre ouvert avant que le tuto ne
    commence ne le fait pas d'avance. Un tuto fini ainsi se retient et se compte comme les
-   autres (`tutoOk<Id>`, le temps du premier geste), « À savoir » s'affiche et la récompense
-   de l'ADR 0070 tombe.
+   autres (`tutoOk<Id>`, le temps du premier geste), et la récompense de l'ADR 0070 tombe ;
+   ce tuto-là n'a plus de carte (ADR 0176).
 
    **D'autres tutos ont un but qui se lit dans la partie** (`packages/client/src/game/tutorialGoals.ts`,
    observations de jeu du 19/12/2026 : le tuto demandait de bâtir le Réticulum déjà en
@@ -145,13 +150,15 @@ Le tuto « Le compagnon » n'existe plus depuis l'ADR 0170 (23/12/2026).
    avant que les tutos du chapitre d'avant soient faits : jamais un chapitre à rebours. Le
    premier tuto d'un chapitre qui s'ouvre démarre aussitôt que l'écran est libre (pas de page
    de titre, de résumé du retour ni de fenêtre). Les autres attendent `TUTORIAL_GAP_MS`,
-   environ une minute de jeu, après la fin du précédent. Il n'y a
+   environ une minute de jeu, après la fin du précédent. Après un tuto sans carte, le suivant
+   vient toujours après la récompense (ADR 0176). Il n'y a
    plus de suite de fenêtres. Aucune fenêtre ne laisse démarrer un tuto : celui des
    gènes attend que l'annonce du palier 2 soit fermée (ADR 0162). Le cadre ne se pose jamais sur un élément qu'une fenêtre ouverte recouvre.
 4. **« Passer »** arrête le tuto ; il reste « à faire » dans l’aide (la bouée). Rejouer un tuto fait ne
    change pas son état.
-5. **Ce que l'appareil retient** : les tutos faits et passés, sous la clé `o27.tutos.v1` (règle
-   F-19). La première fois, un joueur déjà avancé ne reçoit pas tous les tutos d'un coup : ceux
+5. **Ce que l'appareil retient** : les tutos faits et passés, la saison, ceux finis une saison
+   d'avant (« J'ai déjà joué »), et les récompenses encore dues (`owed`, ADR 0082 et 0176), sous la
+   clé `o27.tutos.v1` (règle F-19). La première fois, un joueur déjà avancé ne reçoit pas tous les tutos d'un coup : ceux
    des chapitres passés comptent comme faits, comme le faisait le guide.
 6. **Les textes** sont dans `data`, en français et en anglais :
    - `tuto.<id>.title` (le nom dans l’aide (la bouée)) ;
@@ -211,10 +218,10 @@ Une étape vers un bouton de fiche passe d'abord par l'organite qui la porte (`v
 | IV   | Envoyer une expédition          | Envoyez une expédition dans la goutte.         | Une expédition coûte de l’énergie. Elle revient seule : 1 toutes les {energyMinutes} min, jusqu’à {energyMax}.                                             | Carte → un lieu → Envoyer                                                                          |
 | V    | Faire naître une cellule fille  | Faites naître une cellule fille.               | Elles chassent, attaquent et défendent. Chacune mange sur vos réserves.                                                                                    | Cellule → Faire naître                                                                             |
 | V    | Chasser une proie               | Chassez une proie de la goutte.                | La chasse rapporte des {r:proteins} : elles paient les mutations. Touchez la bulle pour aider.                                                             | Carte → une proie → Chasser                                                                        |
-| V    | Ouvrir un coffre                | Réussissez une quête, ouvrez son coffre.       | Chaque jour, de nouvelles quêtes. Les coffres attendent dans le Stock.                                                                                     | Quêtes → un coffre prêt                                                                            |
+| V    | Ouvrir un coffre                | Réussissez une quête, ouvrez son coffre.       | Chaque jour, de nouvelles quêtes. Leurs coffres de héros attendent dans le {o:symbiosome} ; un coffre oublié à minuit, dans la {o:vacuole}.                | Quêtes → un coffre prêt                                                                            |
 | V    | Récolter sans y penser          | Activez la récolte automatique.                | Vos expéditions repartent seules tant qu’il reste énergie et place.                                                                                        | Carte → récolte automatique                                                                        |
 | VI   | Attaquer un rival               | Attaquez un rival.                             | Votre attaque doit dépasser sa garde. Le bon type de cellule compte plus.                                                                                  | Rivaux → un rival → Attaquer                                                                       |
-| VI   | Espionner                       | Espionnez un rival.                            | Plus votre {o:receptor} est haut, plus le rapport est précis.                                                                                              | Rivaux → un rival → Espionner                                                                      |
+| VI   | Espionner                       | Espionnez un rival.                            | Plus vos {o:receptor} sont hauts, plus le rapport est précis.                                                                                              | Rivaux → un rival → Espionner                                                                      |
 | VI   | Se défendre                     | Construisez l’organite {o:wall}.               | Une défense au moins égale à l’attaque la repousse. Après une attaque subie, vous êtes protégé un moment.                                                  | Cellule → Membrane → le bouton de la fiche                                                         |
 | VI   | Régler sa nuit                  | Réglez votre nuit.                             | Chaque jour, {h:nightHours} sans attaque. Attaquer met fin à la protection.                                                                                | Rivaux · Défense → la nuit                                                                         |
 | VI   | Lire un rapport                 | Ouvrez les rapports de combat.                 | Chacun dit les forces, les pertes et ce qui a fait la différence.                                                                                          | Rivaux · Rapports                                                                                  |
@@ -279,6 +286,7 @@ fois les tutos à l'écran (TU-03).
 | `tutoFirstFast`, `tutoFirstSoon`, `tutoFirstSlow`, `tutoFirstLate`    | du début du tuto au premier geste fait : moins de 5 s, 5 à 15 s, 15 à 60 s, plus |
 | `knowQuick`, `knowCalm`, `knowLong`                                   | le temps passé sur « À savoir » : moins de 3 s, 3 à 10 s, plus de 10 s           |
 | `tutoReplay`                                                          | un tuto rejoué depuis l’aide                                                     |
+| `tutoReread`                                                          | l'explication d'un tuto sans carte, dépliée dans l’aide (ADR 0176)               |
 | `tutoReward`                                                          | une récompense de tuto reçue (ADR 0070)                                          |
 | `helpOpen`, `helpInTuto`                                              | l’aide ouverte ; ouvert pendant un tuto                                          |
 | `helpOnBadge`                                                         | l’aide ouverte quand la bouée portait sa pastille (ADR 0137)                     |
@@ -305,7 +313,7 @@ l’aide depuis TU-04.
   réponse dans les deux langues, courtes, avec les mêmes trous, sans chiffre écrit ; elles
   s'ouvrent à un palier livré, dans l'ordre.
 - `client/src/game/help.ts` : les questions du palier ; les chapitres ouverts avec leurs tutos
-  faits ou non ; les chapitres à venir réduits à leur numéro et leur date ; la pastille de la bouée.
+  faits ou non ; les chapitres à venir réduits à leur numéro et leur date. `helpSeen.ts` : la pastille de la bouée.
   `tutorialRun.ts` : « Commencer », « Rejouer » et les gestes de l’aide ; la fin par
   événement (`happened`) : chacune des trois ouvertures finit « Ouvrir un coffre », et rien
   ne change pour un coffre ouvert tout seul, un autre événement, un autre tuto ou aucun tuto. `ui/HelpSheet.test.ts` :
@@ -320,6 +328,6 @@ l’aide depuis TU-04.
   chapitre, rien d'une ressource cachée, elle grandit avec le chapitre, la sauvegarde se relit
   à l'identique), `server/src/service.test.ts` (l'ordre passe par le serveur),
   `client/src/game/tutorialReward.test.ts` (demandée à la première fin seulement, montrée sous
-  « À savoir » du même tuto).
+  « À savoir » du même tuto) ; sans carte : `tutorialQuiet.test.ts`, `useTutorial.test.ts` (ADR 0176).
 - Le parcours de la première session : il est rejoué au navigateur sans fenêtre, avant / après,
   pour compter fenêtres et mots.

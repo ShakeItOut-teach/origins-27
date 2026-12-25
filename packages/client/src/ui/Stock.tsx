@@ -4,11 +4,14 @@ import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
+import { useChestBoosts } from "../game/chestBoosts";
+import type { ChestEvents } from "../game/chestBoosts";
 import { noteGesture } from "../game/gestures";
 import { reducedMotion } from "../game/motion";
 import { deviceShelf } from "../game/shelf";
 import {
   NOTHING_SEEN,
+  bothFresh,
   chestName,
   freshInStock,
   readSeen,
@@ -20,6 +23,7 @@ import type { StockFresh, StockItems, StockSeen } from "../game/stock";
 import { formatAway, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { SheetFrame } from "./SheetFrame";
+import { WaitBadge } from "./WaitBadge";
 import "./Stock.css";
 
 interface Props {
@@ -27,6 +31,7 @@ interface Props {
   readonly lang: Lang;
   readonly open: boolean;
   readonly anchor: RefObject<HTMLButtonElement | null>;
+  readonly store: ChestEvents;
   readonly onFresh: (count: number) => void;
   /** Ouvre le premier coffre, comme avant : le joueur le touche lui-même. */
   readonly onOpenChest: () => void;
@@ -87,27 +92,31 @@ function useArrivals(count: number, button: RefObject<HTMLButtonElement | null>)
   return flights;
 }
 
-/** Ce qui a été vu, gardé sur l'appareil et remis au pas du stock (coffres ouverts, dépenses). */
-function useSeen(items: StockItems): readonly [StockSeen, (seen: StockSeen) => void] {
-  const [seen, setSeen] = useState<StockSeen>(() => {
+function useSeen(
+  items: StockItems,
+  store: ChestEvents,
+): readonly [StockSeen, (seen: StockSeen) => void] {
+  const shownBoosts = useChestBoosts(store);
+  const [{ seen, credited }, setKept] = useState(() => {
     const storage = deviceShelf();
-    return storage === null ? NOTHING_SEEN : readSeen(storage);
+    return { seen: storage === null ? NOTHING_SEEN : readSeen(storage), credited: shownBoosts };
   });
   const remember = (next: StockSeen): void => {
-    setSeen(next);
+    setKept({ seen: next, credited: shownBoosts });
     const storage = deviceShelf();
     if (storage !== null) saveSeen(storage, next);
   };
-  const settled = settleSeen(seen, items);
+  const known = { ...seen, boosts: seen.boosts + shownBoosts - credited };
+  const settled = settleSeen(shownBoosts === credited ? seen : known, items);
   useEffect(() => {
     if (settled !== seen) remember(settled);
   });
   return [settled, remember];
 }
 
-export function Stock({ state, lang, open, anchor, onFresh, onOpenChest, onOrder }: Props) {
+export function Stock({ state, lang, open, anchor, store, onFresh, onOpenChest, onOrder }: Props) {
   const items = stockItems(state);
-  const [seen, remember] = useSeen(items);
+  const [seen, remember] = useSeen(items, store);
   const fresh = freshInStock(items, seen);
   const flights = useArrivals(fresh.count, anchor);
   // Ce qui était nouveau à l'ouverture : son point reste le temps que la rubrique est ouverte.
@@ -115,11 +124,14 @@ export function Stock({ state, lang, open, anchor, onFresh, onOpenChest, onOrder
   useEffect(() => {
     onFresh(fresh.count);
   }, [fresh.count, onFresh]);
-  const look = (): void => {
-    setShown(fresh);
-    noteGesture("stockOpen");
+  const see = (marked: StockFresh): void => {
+    setShown(marked);
     noteGesture("stockNewSeen", fresh.count);
     remember({ chests: items.chests, boosts: items.boosts });
+  };
+  const look = (): void => {
+    noteGesture("stockOpen");
+    see(fresh);
   };
   const latest = useRef(look);
   useEffect(() => {
@@ -129,6 +141,9 @@ export function Stock({ state, lang, open, anchor, onFresh, onOpenChest, onOrder
     if (open) latest.current();
     else setShown(null);
   }, [open]);
+  useEffect(() => {
+    if (open && shown !== null && fresh.count > 0) see(bothFresh(shown, fresh));
+  });
 
   return (
     <>
@@ -212,6 +227,11 @@ function StockSheet(props: {
             onClick={props.onOpenChest}
           >
             {t("action.openChest")}
+            <WaitBadge
+              waiting={{ count: items.chests.length, tone: "reward" }}
+              on="button"
+              testId="stock-open-dot"
+            />
           </button>
         </section>
       )}
