@@ -115,6 +115,15 @@ async function shoot(page, out, size, name) {
 
 const closeSheet = (page) => touch(page, byId("glyph-close"));
 
+async function openBuilding(page, id) {
+  await page.tap(byId("tab-cell"));
+  await sleep(900);
+  await page.evaluate(`document.querySelector('${byId(`slot-${id}`)}').click()`);
+  await sleep(1600);
+  await page.evaluate("scrollTo(0, 0)");
+  await sleep(150);
+}
+
 const TRIPS = `(document.querySelector('[data-testid="map-swim"]') === null ? 0
   : new Set([...document.querySelectorAll(".map-spot.is-aimed, .map-trip-time")].map((e) => e.dataset.id)).size)`;
 
@@ -172,6 +181,7 @@ module.exports = {
   key,
   keyboard,
   layout,
+  openBuilding,
   reveal,
   shoot,
   shooter,

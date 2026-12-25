@@ -4,8 +4,9 @@ Date : 2026-12-25 · État : acceptée (demande et réponses du propriétaire du
 marqué « Choix de Claude, à confirmer » est une proposition de notre part, pas de lui.
 Remplace l'ADR 0086 (points 1 et 2), l'ADR 0087 (point 4, la place du bouton « Améliorer »), l'ADR
 0125 (points 2 et 6 : le bandeau et le tuto qui passait par lui), la lecture « Améliorer est une ligne
-calme » de l'ADR 0163, et le bas de la fiche dans l'ADR 0188 (point 5 et choix de Claude). Le reste de
-ces décisions tient : le toucher qui mène à la page, l'armée d'abord, le « ? » et ses gains.
+calme » de l'ADR 0163, le bas de la fiche dans l'ADR 0188 (point 5 et choix de Claude), le bandeau du
+Symbiosome dans l'ADR 0170 (point 2) et la place du bandeau et du « ? » dans l'ADR 0128 (point 3). Le
+reste de ces décisions tient : le toucher qui mène à la page, l'armée d'abord, le « ? » et ses gains.
 
 ## Contexte
 
@@ -48,7 +49,7 @@ le Centrosome et le Réticulum. Sa réponse sur ce bouton, au point 27, mot pour
    (`ui/FurtherNote.tsx`), sous ses gains, partout où la phrase vaut.
 5. **« Rechercher » ne passe plus sous les onglets.** La fiche d'une recherche garde son prix et son
    bouton collés en bas d'elle-même ; sur un téléphone court (640 px de haut au plus), elle se resserre
-   pour laisser voir le bouton de niveau au-dessus.
+   pour laisser voir le bouton de niveau au-dessus. Ce qui l'éteint se lit au-dessus de son prix.
 
 ## Choix de Claude, à confirmer
 
@@ -57,8 +58,10 @@ le Centrosome et le Réticulum. Sa réponse sur ce bouton, au point 27, mot pour
 - **Sur une page, on reste où l'on est après le toucher** ; une fiche se ferme, comme avant. Le second
   toucher d'un double toucher ne compte pas : il aurait mis un niveau de plus en file.
 - **Un grand prix s'abrège** dans le bouton (« 71,3k ») ; le lecteur d'écran le dit en entier.
-- **Un seul « ? » par écran** (G-60) : au Plasmide, celui de la page prend la place de celui du
-  bâtiment, et commence par ses gains.
+- **Un seul « ? » par écran** (G-60) : aux Coffres, au Réticulum et au Plasmide, celui du bâtiment
+  prend la place de celui de la page ; il commence par ses gains et nomme aussi les icônes de la page.
+- **Au clavier ouvert, sur un écran court** (700 px de haut au plus), le bouton de niveau du Centrosome
+  se replie : les totaux et la faim restent au-dessus du nombre qu'on tape. Il revient ensuite.
 - **Au Centrosome, « Accélérer », « Annuler » et la file du bâtiment passent en haut de la liste**,
   sous le bouton : ils étaient après les cases.
 - **Une explication longue ne tient pas dans le bouton** (la chasse, l'entretien, la Vacuole trop
@@ -81,7 +84,7 @@ le Centrosome et le Réticulum. Sa réponse sur ce bouton, au point 27, mot pour
 - `SheetAction`, `SheetOffer`, `SheetRefusal`, `TopRankNote`, `UpgradeLine` et `ArrivalBand` sont
   retirés, avec leurs textes et leurs styles (C-04).
 - Le tuto de la défense va de la Paroi à son bouton de niveau, sans étape entre les deux.
-- La charte (§ 6, § 7, G-07, G-13, G-20) décrit ce bouton.
+- La charte (§ 6, § 7, G-07, G-13) décrit ce bouton.
 
 ## Ce qu'on vérifie
 

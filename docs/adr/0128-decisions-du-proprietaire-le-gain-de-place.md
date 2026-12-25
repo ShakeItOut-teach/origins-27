@@ -5,6 +5,8 @@ par l'ADR 0130 (point 2 : une bulle de repère se pose devant la page d'onglet e
 rubriques, qui ne descendent plus ; `--rail-pop-room` n'existe plus).
 Remplacé en partie par l'ADR 0172 (23/12/2026) : au point 3, une page dont les icônes sont sur le
 bord droit écrit le nom de la page ouverte.
+Remplacé en partie par l'ADR 0195 (25/12/2026) : au point 3 et dans la mesure, il n'y a plus de bandeau
+d'arrivée ; la tête du bâtiment, avec son « ? » et son bouton de niveau, prend sa place.
 Remplace le point 4 de l'ADR 0085 pour la place des repères (« dans une colonne à gauche, sous
 les compteurs » ; « ouvre son contenu à sa droite ») et sa lecture « Sur ordinateur, la colonne
 d'icônes se pose à droite de la colonne des onglets » ; la fin du point 5 de l'ADR 0089

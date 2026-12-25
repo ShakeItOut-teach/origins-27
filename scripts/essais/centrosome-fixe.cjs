@@ -1,6 +1,16 @@
 const fs = require("node:fs");
 const { open, sleep } = require("../video/navigateur.cjs");
-const { FROZEN, SIZES, byId, drag, key, keyboard, shoot } = require("./gestes.cjs");
+const {
+  FROZEN,
+  SIZES,
+  byId,
+  closeSheet,
+  drag,
+  key,
+  keyboard,
+  openBuilding,
+  shoot,
+} = require("./gestes.cjs");
 const { load, openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
@@ -12,6 +22,7 @@ const LAST = "o27.derniere-naissance.v1";
 const MICRO = 1_000_000;
 
 const TALL = { width: 375, height: 812, keyboard: 0 };
+const LOW = { width: 375, height: 553, keyboard: 260 };
 const SHORT = { width: 667, height: 330, keyboard: 0 };
 
 const ARMY = { hunter: 300, armored: 180, swift: 125, rotifer: 36, copepod: 9 };
@@ -85,18 +96,12 @@ const measure = `(() => {
     out: out.map((element) => element.className || element.tagName),
     cut,
     head: summary.scrollWidth > summary.clientWidth + 1,
-    covered: summary.offsetParent !== null && (line.top < above.bottom - 1 || line.bottom > inside.top + 1),
+    covered: line.height === 0 || line.top < above.bottom - 1 || line.bottom > inside.top + 1
+      || inside.top < above.bottom - 1,
     sideways: document.documentElement.scrollWidth > innerWidth,
     lines: document.querySelector(".troops-scroll").scrollWidth > document.querySelector(".troops-scroll").clientWidth,
   };
 })()`;
-
-async function openSheet(page) {
-  await page.tap('[data-testid="tab-cell"]');
-  await sleep(900);
-  await page.evaluate(`document.querySelector('[data-testid="slot-nursery"]').click()`);
-  await sleep(1600);
-}
 
 async function start(browser, size, scene) {
   const page = await browser.page({ ...size, scale: 2, mobile: size.width < 768 });
@@ -110,7 +115,7 @@ async function start(browser, size, scene) {
       ...(scene.last === undefined ? {} : { [LAST]: JSON.stringify(scene.last) }),
     },
   });
-  await openSheet(page);
+  await openBuilding(page, "nursery");
   return page;
 }
 
@@ -287,9 +292,8 @@ async function using(page, size) {
   found.push(...moved(rest, [{ troop: "copepod, naissance en cours", ...born }]));
   found.push(...moved(rest, await everyTroop(page)));
   await choose(page, "copepod");
-  await page.tap('.sheet [data-testid="glyph-close"]');
-  await sleep(600);
-  await openSheet(page);
+  await closeSheet(page);
+  await openBuilding(page, "nursery");
   await expect("rouvrir", picked, "troop-pick-copepod");
   await page.press(key("Escape", 27));
   await sleep(500);
@@ -453,7 +457,7 @@ async function inQueue(browser, size) {
       );
       await page.tap('[data-testid="sheet-action"]');
       await sleep(900);
-      await openSheet(page);
+      await openBuilding(page, "nursery");
       found.push(...(await lastLine(page)));
       await page.evaluate(`document.querySelector(".troops-scroll").scrollTop = 0`);
       await shoot(page, OUT, size, id === "sheet-queued" ? "en-file" : "chantier");
@@ -505,7 +509,7 @@ async function pictures(browser, size) {
       await stop(page);
       await load(page, `${BASE}/`);
       await sleep(2500);
-      await openSheet(page);
+      await openBuilding(page, "nursery");
       await shoot(page, OUT, size, name);
     } finally {
       await page.close();
@@ -553,7 +557,7 @@ async function main() {
   const browser = await open(PORT);
   let failed = 0;
   try {
-    for (const size of SIZES.filter((one) => ONLY === null || one.width === ONLY)) {
+    for (const size of [...SIZES, LOW].filter((one) => ONLY === null || one.width === ONLY)) {
       failed += await oneSize(browser, size);
       failed += await inQueue(browser, size);
       failed += await pictures(browser, size);
