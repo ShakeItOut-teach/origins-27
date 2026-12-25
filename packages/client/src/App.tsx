@@ -395,14 +395,13 @@ export function App({
         />
         <TutorialLayer t={t} lang={lang} view={tutorial} />
         <Counters
-          state={state}
-          lang={lang}
-          t={t}
+          {...{ state, lang, t }}
           ids={counters}
           energy={show("energy")}
           power={show("ranking")}
           fullFlash={fullFlash}
           attack={warning}
+          purse={{ place: here, send: store.send, onGo: go }}
         />
         <ScreenNotes
           t={t}

@@ -130,6 +130,7 @@ export function HelpSheet(props: {
             ...(isVisible("hunt", props.tier) ? [line("proteins")] : []),
             ...(isVisible("energy", props.tier) ? [line("energy")] : []),
             ...(isVisible("ranking", props.tier) && headerShowsPower() ? [line("power")] : []),
+            ...(isVisible("heroGrowth", props.tier) ? [line("amber"), line("star")] : []),
           ])
         }
         testId="header-legend"

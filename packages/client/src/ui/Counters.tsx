@@ -5,6 +5,7 @@ import type { ResourceId, TextKey } from "@o27/data";
 import { openAttack } from "../game/attack";
 import { useBarThrough } from "../game/barThrough";
 import { noteGesture } from "../game/gestures";
+import { HOMES } from "../game/tabs";
 import { useRoom } from "../game/useRoom";
 import { fillText, formatAmount, formatCount, formatDuration } from "../game/text";
 import type { Lang } from "../game/text";
@@ -13,6 +14,8 @@ import { LineIcon } from "./LineIcon";
 import { ResourceSheet } from "./ResourceSheet";
 import { AttackBand, AttackSheet } from "./AttackBand";
 import { useRef, useState } from "react";
+import { usePurse } from "./usePurse";
+import type { PurseWays } from "./usePurse";
 import "./Counters.css";
 
 type Translate = (key: TextKey) => string;
@@ -29,6 +32,7 @@ interface Props {
   readonly fullFlash: number;
   /** L'heure de l'attaque annoncée (ADR 0102) : la bande se pose sous les ressources. */
   readonly attack: number | null;
+  readonly purse: PurseWays;
 }
 
 /**
@@ -103,11 +107,13 @@ export function Counters(props: Props) {
   // La fiche de l'attaque ouverte : celle de cette heure-là seulement, pas de la suivante.
   const [opened, setOpened] = useState<number | null>(null);
   const attack = props.attack;
+  const purse = usePurse(props.state, props.lang, props.purse);
+  const overMap = props.purse.place.rubric === HOMES.map;
   useRoom(bar, "--counters-room");
   useBarThrough(bar);
   return (
     <>
-      <header className="counters" ref={bar}>
+      <header className={`counters${overMap ? " is-over-map" : ""}`} ref={bar}>
         {props.ids.map((id) => (
           <Counter
             key={id === "sugar" ? `${id}-${String(props.fullFlash)}` : id}
@@ -126,6 +132,7 @@ export function Counters(props: Props) {
             <span className="counter-label">{props.t("ranking.power")}</span>
           </div>
         )}
+        {purse.tongue}
         {attack !== null && (
           <AttackBand
             at={attack}
@@ -140,6 +147,7 @@ export function Counters(props: Props) {
           />
         )}
       </header>
+      {purse.sheets}
       {attack !== null && (
         <div className="alarm is-attack" data-testid="alarm" aria-hidden="true" />
       )}

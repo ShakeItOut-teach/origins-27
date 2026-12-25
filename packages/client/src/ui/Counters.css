@@ -24,6 +24,14 @@
   pointer-events: none;
 }
 
+.counters.is-over-map {
+  z-index: var(--layer-tabs);
+}
+
+.page:has(.is-over-map) :is(.season-day, .season-countdown, .info-rail, .lang, .account-open) {
+  z-index: var(--layer-menu);
+}
+
 /* Rien de la page n'est caché sous la barre. */
 .page:has(.counters) {
   padding-top: calc(var(--counters-room) + var(--space-4));

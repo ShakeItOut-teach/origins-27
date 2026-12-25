@@ -39,6 +39,8 @@ export const frUpdates = {
     "Plusieurs coffres ouverts d’un geste finissent sur une liste\u00A0: chaque héros, avec les essences qu’il a reçues.",
   "update.goldDot":
     "Le point doré se pose sur le bouton à toucher, et s’éteint quand il ne reste rien à prendre.",
+  "update.heroPurse":
+    "Sous vos ressources, l’ambre et les étoiles de héros que vous pouvez ajouter\u00A0; sinon, le héros le plus proche. Leur force se lit au dixième.",
   "update.huntHero": "Le rapport d’une chasse montre le héros qui l’a menée.",
   "update.oceanAbove":
     "L’océan se voit d’en haut\u00A0: chaque rival et chaque gisement est à sa vraie place. Touchez une case libre pour vous y déplacer.",
