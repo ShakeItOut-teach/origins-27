@@ -3,7 +3,7 @@
  * et la boutique. Les technologies elles-mêmes sont dans `banners.ts`.
  */
 import { BALANCE, BANNER_IDS, RESOURCE_IDS } from "@o27/data";
-import type { AllianceShopId, AllianceTechId, BannerId, ResourceId } from "@o27/data";
+import type { AllianceShopId, AllianceTechId, BannerId, Order, ResourceId } from "@o27/data";
 import {
   allianceLevel,
   allianceView,
@@ -257,8 +257,7 @@ export function donateOnce(state: PlayerState, tech: AllianceTechId): Outcome {
   }
   const given = oneDonation(state, tech);
   if ("error" in given) return given;
-  const cost = donationCost();
-  const lacking = RESOURCE_IDS.some((id) => state.resources[id] < cost[id]);
+  const lacking = RESOURCE_IDS.some((id) => state.resources[id] < donationCost()[id]);
   return lacking ? { error: "insufficient" } : given;
 }
 
@@ -276,10 +275,7 @@ function donate(state: PlayerState, tech: AllianceTechId, count: number): Outcom
   };
 }
 
-export function recommendRefusal(
-  state: PlayerState,
-  tech: AllianceTechId,
-): "noAlliance" | "notOfficer" | "maxLevel" | null {
+export function recommendRefusal(state: PlayerState, tech: AllianceTechId): OrderErrorCode | null {
   const alliance = current(state);
   if (alliance === null) return "noAlliance";
   if (!isOfficer(state)) return "notOfficer";
@@ -436,21 +432,21 @@ function buy(state: PlayerState, item: AllianceShopId): Outcome {
 }
 
 /** Applique un ordre d'alliance. */
-export function allianceOrder(
-  state: PlayerState,
-  order:
-    | { readonly type: "joinAlliance"; readonly banner: BannerId }
-    | {
-        readonly type: "donate";
-        readonly tech: AllianceTechId;
-        readonly count?: number | undefined;
-      }
-    | { readonly type: "recommend"; readonly tech: AllianceTechId }
-    | { readonly type: "helpAllies" }
-    | { readonly type: "askHelp" }
-    | { readonly type: "claimGift" }
-    | { readonly type: "buyAlliance"; readonly item: AllianceShopId },
-): Outcome {
+type AllianceOrder = Extract<
+  Order,
+  {
+    type:
+      | "joinAlliance"
+      | "donate"
+      | "recommend"
+      | "helpAllies"
+      | "askHelp"
+      | "claimGift"
+      | "buyAlliance";
+  }
+>;
+
+export function allianceOrder(state: PlayerState, order: AllianceOrder): Outcome {
   switch (order.type) {
     case "joinAlliance":
       return join(state, order.banner);
