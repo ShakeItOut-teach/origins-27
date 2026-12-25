@@ -2,10 +2,11 @@ import type { PlayerState } from "@o27/core";
 import type { OrganelleId, ResourceId } from "@o27/data";
 import { birthPath } from "../game/birthPath";
 import type { BirthPath } from "../game/birthPath";
+import { centrosomeText } from "../game/centrosomeText";
 import { shortfalls, wholeLack } from "../game/missing";
 import type { Shortfall } from "../game/missing";
 import type { Place } from "../game/tabs";
-import { fillText, formatAmount, formatDuration, translate } from "../game/text";
+import { fillText, formatAmount, formatDuration } from "../game/text";
 import type { Lang } from "../game/text";
 import { GoMark } from "./GoMark";
 import { ResourceIcon } from "./icons";
@@ -21,26 +22,28 @@ interface Props {
 }
 
 function pathText(path: BirthPath, lang: Lang): string {
-  const o = translate(lang, "organelle.vacuole.name");
+  const o = centrosomeText(lang, "organelle.vacuole.name");
   switch (path.kind) {
     case "store":
-      return fillText(translate(lang, path.build ? "sheet.buildStore" : "sheet.openStore"), { o });
-    case "storeTop":
-      return fillText(translate(lang, path.land ? "sheet.storeNeedsLand" : "sheet.storeTop"), {
+      return fillText(centrosomeText(lang, path.build ? "sheet.buildStore" : "sheet.openStore"), {
         o,
-        r: translate(lang, "evolution.reserve.name"),
+      });
+    case "storeTop":
+      return fillText(centrosomeText(lang, path.land ? "sheet.storeNeedsLand" : "sheet.storeTop"), {
+        o,
+        r: centrosomeText(lang, "evolution.reserve.name"),
       });
     case "wait":
-      return fillText(translate(lang, "missing.wait"), { t: formatDuration(path.ms, lang) });
+      return fillText(centrosomeText(lang, "missing.wait"), { t: formatDuration(path.ms, lang) });
     case "build":
-      return fillText(translate(lang, "slide.next.build"), {
-        o: translate(lang, `organelle.${path.organelle}.name`),
+      return fillText(centrosomeText(lang, "slide.next.build"), {
+        o: centrosomeText(lang, `organelle.${path.organelle}.name`),
       });
     case "hunt":
-      return translate(lang, "centro.path.hunt");
+      return centrosomeText(lang, "centro.path.hunt");
     case "eaten":
     case "idle":
-      return translate(lang, "centro.path.harvest");
+      return centrosomeText(lang, "centro.path.harvest");
   }
 }
 
@@ -48,16 +51,16 @@ function Lacks(props: { readonly lacks: readonly Shortfall[]; readonly lang: Lan
   const { lacks, lang } = props;
   return (
     <p className="is-missing">
-      {translate(lang, "missing.title")}
+      {centrosomeText(lang, "missing.title")}
       {lacks.map(({ resource, missing }) => {
         const n = formatAmount(wholeLack(missing), lang);
-        const r = translate(lang, `resource.${resource}`);
+        const r = centrosomeText(lang, `resource.${resource}`);
         return (
           <span
             key={resource}
             className="troop-figure"
             role="img"
-            aria-label={fillText(translate(lang, "centro.voice.cost"), { r, n })}
+            aria-label={fillText(centrosomeText(lang, "centro.voice.cost"), { r, n })}
             data-testid={`missing-${resource}`}
           >
             <ResourceIcon id={resource} />
@@ -73,7 +76,7 @@ export function TroopRefusal({ state, lang, id, full, cost, onOpen, onGo }: Prop
   if (full)
     return (
       <p className="troop-refusal is-missing" id={id} data-testid="birth-full">
-        {fillText(translate(lang, "centro.born.full"), { n: state.trainingQueue.length })}
+        {fillText(centrosomeText(lang, "centro.born.full"), { n: state.trainingQueue.length })}
       </p>
     );
   const lacks = shortfalls(state, cost);
@@ -89,8 +92,8 @@ export function TroopRefusal({ state, lang, id, full, cost, onOpen, onGo }: Prop
     <div className="troop-refusal" id={id} data-testid="birth-missing">
       {path.kind === "store" ? (
         <p className="is-missing">
-          {fillText(translate(lang, "sheet.tooBig"), {
-            o: translate(lang, "organelle.vacuole.name"),
+          {fillText(centrosomeText(lang, "sheet.tooBig"), {
+            o: centrosomeText(lang, "organelle.vacuole.name"),
           })}
         </p>
       ) : (

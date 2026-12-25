@@ -54,7 +54,7 @@ export function DonationSlider(props: {
           onValue(max);
         }}
       >
-        {fillText(translate(lang, "slider.max"), { n: most })}
+        {fillText(translate(lang, "alliance.give.max"), { n: most })}
       </button>
     </>
   );

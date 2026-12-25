@@ -18,8 +18,7 @@ import {
   techGauge,
 } from "../game/donation";
 import type { TechGauge } from "../game/donation";
-import { isDoubleSend } from "../game/doubleSend";
-import type { Sent } from "../game/doubleSend";
+import { isTooSoon } from "../game/doubleSend";
 import { useLevelPaths } from "../game/levelWays";
 import { useOpenOrganelle } from "../game/organelleOpener";
 import { withinRange } from "../game/sliderCount";
@@ -189,7 +188,7 @@ function goText(state: PlayerState, lang: Lang, plan: DonationPlan, count: numbe
 function Give(props: Props & { readonly gauge: TechGauge }) {
   const { state, lang, tech, gauge, given, onOrder } = props;
   const why = useId();
-  const last = useRef<Sent | null>(null);
+  const lastLot = useRef<number | null>(null);
   const plan = donationPlan(state, tech);
   const most = plan.lots.length;
   const count = withinRange(props.asked, { min: 1, max: Math.max(1, most) });
@@ -213,8 +212,8 @@ function Give(props: Props & { readonly gauge: TechGauge }) {
         aria-describedby={lot === undefined ? why : undefined}
         data-testid={`donate-${tech}`}
         onClick={(event) => {
-          if (lot === undefined || isDoubleSend(last.current, event.timeStamp)) return;
-          last.current = { count, at: event.timeStamp };
+          if (lot === undefined || isTooSoon(lastLot.current, event.timeStamp)) return;
+          lastLot.current = count > 1 ? event.timeStamp : null;
           if (onOrder({ type: "donate", tech, count }))
             props.onGive({ count, ...lot }, event.currentTarget);
         }}

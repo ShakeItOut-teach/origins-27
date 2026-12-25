@@ -31,11 +31,10 @@ const html = (state: PlayerState, lang: "fr" | "en" = "fr"): string =>
   );
 
 describe("le bouton « Annuler » (QV-12)", () => {
-  it("dans la minute, il dit que tout est rendu et le temps qui reste", () => {
+  it("dans la minute, il dit « Annuler », et rien de plus", () => {
     const state = launch(player());
-    const left = Math.ceil(Math.min(60_000, (state.training?.nextAt ?? 0) - state.now) / 1000);
-    expect(html(state)).toContain(`Annuler · tout est rendu · ${String(left)} s`);
-    expect(html(state, "en")).toContain(`Undo · everything back · ${String(left)} s`);
+    const said = (lang: "fr" | "en"): string => html(state, lang).replace(/<[^>]*>/g, "");
+    expect([said("fr"), said("en")]).toEqual(["Annuler", "Undo"]);
   });
 
   it("sans lancement, ou la minute passée, il n'existe pas", () => {
@@ -44,17 +43,21 @@ describe("le bouton « Annuler » (QV-12)", () => {
     expect(html({ ...state, now: (state.undo?.until ?? 0) + 1 })).toBe("");
   });
 
-  it("dans la file des naissances : les lots, puis le bouton", () => {
-    const state = launch(player());
-    const note = renderToStaticMarkup(
-      createElement(BirthQueue, { state, lang: "fr", onOrder: () => undefined }),
-    );
-    expect(note).toContain('data-testid="training"');
-    expect(note).toContain('data-testid="undo-training"');
-    expect(
+  it("dans la file des naissances : à la place du temps, tant qu'on peut annuler", () => {
+    const line = (state: PlayerState): string =>
       renderToStaticMarkup(
-        createElement(BirthQueue, { state: player(), lang: "fr", onOrder: () => undefined }),
-      ),
-    ).toBe("");
+        createElement(BirthQueue, {
+          ...{ state, lang: "fr", open: false },
+          onOpen: () => undefined,
+          onOrder: () => undefined,
+        }),
+      );
+    const state = launch(player());
+    expect(line(state)).toContain('data-testid="undo-training"');
+    expect(line(state)).not.toContain('data-icon="time"');
+    const later = { ...state, now: (state.undo?.until ?? 0) + 1 };
+    expect(line(later)).not.toContain('data-testid="undo-training"');
+    expect(line(later)).toContain('data-icon="time"');
+    expect(line(player())).toMatch(/^<div[^>]*><\/div>$/);
   });
 });

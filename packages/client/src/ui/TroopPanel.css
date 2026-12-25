@@ -27,14 +27,21 @@
   color: var(--coral);
 }
 
-.troops-summary {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-3);
-  height: var(--space-6);
-  padding: 0 var(--space-5);
-  font-size: var(--font-size-2);
+.troop-growing {
+  color: var(--green);
+  font-family: var(--font-number);
+  font-weight: 500;
+}
+
+.troops .is-closed .troop-glyph .glyph {
+  --glyph-shade: var(--rule);
+  --glyph-prussian: var(--rule);
+  --glyph-madder: var(--rule);
+  --glyph-gamboge: var(--rule);
+  --glyph-verdigris: var(--rule);
+  --glyph-soft: var(--rule);
+
+  color: var(--text-soft);
 }
 
 .troops-why {
@@ -55,19 +62,41 @@
   display: none;
 }
 
-.troops-upkeep {
-  margin-left: auto;
+.troops-view {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden auto;
 }
 
-.troops-scroll {
-  display: grid;
-  flex: 1 1 0;
-  align-content: start;
-  gap: var(--space-3);
-  min-height: 0;
+.troops-view.is-help {
+  display: block;
   padding: 0 var(--space-5) var(--space-5);
-  overflow: hidden auto;
-  scroll-padding-bottom: var(--space-5);
+}
+
+.troops-works {
+  display: grid;
+  flex: none;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-5) 0;
+}
+
+.troops-works:empty {
+  display: none;
+}
+
+.troops-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) 0;
+  font-size: var(--font-size-2);
+}
+
+.troops-upkeep {
+  margin-left: auto;
 }
 
 .centro-help-top {
@@ -100,207 +129,6 @@
   margin: 0;
 }
 
-.troop-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-1);
-  margin: 0 calc(-1 * var(--space-3));
-  padding: 0;
-  list-style: none;
-}
-
-.troop-tile {
-  position: relative;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  width: 100%;
-  min-height: 88px;
-  padding: var(--space-1);
-  border: 0;
-  border-radius: var(--radius);
-  background: none;
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-}
-
-.troop-tile .troop-glyph {
-  width: 40px;
-  height: 40px;
-}
-
-.troop-tile[aria-pressed="true"] {
-  background: var(--raised);
-}
-
-@media (hover: hover) {
-  .troop-tile:hover,
-  .troop-line:hover {
-    background: var(--raised);
-  }
-}
-
-.troop-tile:active,
-.troop-line:active {
-  transform: translateY(1px);
-  transition: transform var(--dur-press) var(--ease-precise);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .troop-tile:active,
-  .troop-line:active {
-    transform: none;
-  }
-}
-
-.troop-tile:focus-visible,
-.troop-line:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-.troop-tile-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: 48px;
-}
-
-.troop-tile-count {
-  font-family: var(--font-number);
-  font-size: var(--font-size-6);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-.troop-tile-count[data-long] {
-  font-size: var(--font-size-4);
-}
-
-.troop-tile-name {
-  max-width: 100%;
-  overflow: hidden;
-  font-size: var(--font-size-2);
-  line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.troop-tile.is-none .troop-tile-name {
-  color: var(--text-soft);
-}
-
-.troop-tile[aria-pressed="true"] .troop-tile-name {
-  color: var(--accent);
-}
-
-.troop-tile-growing {
-  position: absolute;
-  top: var(--space-1);
-  right: var(--space-2);
-  color: var(--green);
-  font-family: var(--font-number);
-  font-size: var(--font-size-1);
-  font-weight: 500;
-  line-height: 1;
-}
-
-@media (min-height: 800px) {
-  .troop-tile {
-    min-height: 120px;
-  }
-
-  .troop-tile .troop-glyph {
-    width: 56px;
-    height: 56px;
-  }
-
-  .troop-tile-head {
-    height: 72px;
-  }
-}
-
-.troop-line {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  min-height: var(--touch);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius);
-  background: none;
-  color: var(--text-soft);
-  font: inherit;
-  font-size: var(--font-size-3);
-  text-align: left;
-  cursor: pointer;
-}
-
-.troop-line .organelle-glyph {
-  width: 20px;
-  height: 20px;
-}
-
-.troop-line-label {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-.troop-line-count {
-  font-family: var(--font-number);
-  font-weight: 500;
-}
-
-.troop-line[aria-expanded="true"] .troop-line-mark {
-  transform: rotate(180deg);
-}
-
-.troop-list {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.births {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.birth-list {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.birth-line {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-2);
-  color: var(--text-soft);
-  font-family: var(--font-number);
-  font-size: var(--font-size-2);
-}
-
-.birth-line strong {
-  flex: 1 1 auto;
-  color: var(--text);
-  font-weight: 500;
-}
-
-.birth-list [aria-current] .birth-line {
-  color: var(--text);
-}
-
-.births .button {
-  justify-self: start;
-}
-
 .troop-cost {
   display: inline-flex;
   flex-wrap: wrap;
@@ -308,47 +136,42 @@
 }
 
 @media (max-width: 359px) {
-  .troops-summary {
-    gap: var(--space-2);
-    padding-inline: var(--space-4);
-    font-size: var(--font-size-1);
-  }
-
-  .troop-tile-count[data-long] {
-    font-size: var(--font-size-2);
-  }
-
   .troops-why,
-  .troops-scroll {
+  .troops-view.is-help,
+  .troops-works {
     padding-inline: var(--space-4);
   }
 }
 
-@media (max-width: 359px) and (min-height: 480px) {
-  .troops-scroll:has(+ .is-lifted) {
-    padding-block: 0;
-    visibility: hidden;
+@media (min-height: 480px) {
+  .troops-view:has(+ .is-lifted) .births {
+    display: none;
+  }
+
+  .troops-view:has(+ .is-lifted) .troop-stage {
+    min-height: 104px;
   }
 }
 
-@media (min-height: 480px) and (max-height: 560px) {
-  .troops-scroll:has(+ .is-lifted) {
-    padding-block: 0;
-    visibility: hidden;
+@media (min-height: 480px) and (max-height: 700px) {
+  .troops-view:has(+ .is-lifted) .troop-stage-strong {
+    display: none;
   }
+}
 
-  .troops-summary:has(~ .is-lifted) {
-    height: var(--space-5);
+@media (max-width: 359px) and (min-height: 480px), (min-height: 480px) and (max-height: 560px) {
+  .troops-view:has(+ .is-lifted) {
+    visibility: hidden;
   }
 }
 
 @media (max-height: 479px) {
   .troops,
-  .troops-scroll {
+  .troops-view {
     flex: none;
   }
 
-  .troops-scroll {
+  .troops-view {
     overflow: visible;
   }
 }

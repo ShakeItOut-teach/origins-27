@@ -1,9 +1,9 @@
 import type { PlayerState } from "@o27/core";
 import type { Order, UndoTarget } from "@o27/data";
 import { noteGesture } from "../game/gestures";
-import { fillText, translate } from "../game/text";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { undoChoice } from "../game/undo";
+import { undoOrder } from "../game/undo";
 
 interface Props {
   readonly state: PlayerState;
@@ -12,24 +12,20 @@ interface Props {
   readonly onOrder: (order: Order) => void;
 }
 
-/**
- * « Annuler » pendant la minute qui suit un lancement (QV-12, ADR 0082) : tout ce qui a été payé
- * revient. Passé la minute, ou dès que ce qui a été lancé a avancé, le bouton n'existe plus.
- */
 export function UndoButton({ state, lang, target, onOrder }: Props) {
-  const choice = undoChoice(state, target);
-  if (choice === null) return null;
+  const order = undoOrder(state, target);
+  if (order === null) return null;
   return (
     <button
       type="button"
       className="button button-small button-quiet"
       data-testid={`undo-${target}`}
       onClick={() => {
-        onOrder(choice.order);
+        onOrder(order);
         noteGesture("undo");
       }}
     >
-      {fillText(translate(lang, "action.undo"), { s: choice.seconds })}
+      {translate(lang, "action.undo")}
     </button>
   );
 }

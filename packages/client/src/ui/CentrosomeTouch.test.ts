@@ -1,25 +1,19 @@
-import { MICRO, closedRanks, createPlayer } from "@o27/core";
-import type { ClosedRank, PlayerState } from "@o27/core";
+import { MICRO, createPlayer } from "@o27/core";
+import type { PlayerState } from "@o27/core";
 import { createElement, isValidElement } from "react";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { countGesturesOn, noteGesture, pendingGestures } from "../game/gestures";
 import { legendHandlers } from "../game/useLegend";
-import { ClosedLevel } from "./ClosedLevel";
 import { CentrosomeHelp } from "./CentrosomeHelp";
 import { LegendButton } from "./IconLegend";
 import { heldLegend } from "./legend.fixture";
 import { SheetHelp } from "./SheetLegend";
 
-/**
- * Les touchers du Centrosome sans texte (ADR 0131, C-10, C-17) : le « ? » de la tête, et une
- * silhouette fermée. Les composants sont sans état : la page garde ce qui est ouvert ou marqué.
- */
 const T0 = 1_800_000_000_000;
 const nothing = (): void => undefined;
 
-/** Un joueur du palier 8, le niveau 2 acquis : les niveaux 3 à 5 sont fermés. */
 function player(): PlayerState {
   const base = createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 });
   const amount = 100_000 * MICRO;
@@ -88,7 +82,14 @@ describe("le « ? » du Centrosome, touché", () => {
     );
   type Legend = ReturnType<typeof legendOf>;
   const props = (legend: Legend) => ({
-    ...{ state: player(), picked: null, old: ["hunter"] as const, legend, hunger: null },
+    ...{
+      state: player(),
+      picked: null,
+      drawn: "hunter" as const,
+      levels: true,
+      short: false,
+      legend,
+    },
     lang: "fr" as const,
   });
 
@@ -110,7 +111,7 @@ describe("le « ? » du Centrosome, touché", () => {
     const html = renderToStaticMarkup(createElement(CentrosomeHelp, props(opened)));
     expect(html).toContain('data-testid="centro-help"');
     expect(html).toContain('data-testid="centro-help-closed"');
-    expect(html).toContain('data-testid="centro-help-old"');
+    expect(html).toContain('data-testid="centro-help-levels"');
     button(SheetHelp(props(opened)), "legend-open")?.onClick();
     expect(said).toEqual([false]);
     expect(pendingGestures(shelf)).toEqual({});
@@ -121,41 +122,5 @@ describe("le « ? » du Centrosome, touché", () => {
     expect(button(SheetHelp(props(legend)), "legend-open")?.ref).toBe(legend.button);
     const region = renderToStaticMarkup(createElement(CentrosomeHelp, props(legend)));
     expect(region).toMatch(/^<div id="aide" role="region"/);
-  });
-});
-
-describe("une silhouette fermée, touchée", () => {
-  const level = (): ClosedRank => {
-    const first = closedRanks(player())[0];
-    if (first === undefined) throw new Error("aucun niveau fermé");
-    return first;
-  };
-  const props = (asked: boolean, onAsk: (rank: number) => void = nothing) => ({
-    level: level(),
-    now: T0,
-    lang: "fr" as const,
-    onResearch: nothing,
-    asked,
-    onAsk,
-  });
-
-  it("compte `lockedTroops` et dit à la page quel niveau marquer", () => {
-    const shelf = memory();
-    countGesturesOn(shelf);
-    const asked: number[] = [];
-    const troop = level().troops[0] ?? "rotifer";
-    button(
-      ClosedLevel(props(false, (rank) => asked.push(rank))),
-      `troop-locked-${troop}`,
-    )?.onClick();
-    expect(asked).toEqual([level().rank]);
-    expect(pendingGestures(shelf)).toEqual({ lockedTroops: 1 });
-  });
-
-  it("marqué, le niveau se distingue ; sinon, non", () => {
-    const marked = renderToStaticMarkup(createElement(ClosedLevel, props(true)));
-    const plain = renderToStaticMarkup(createElement(ClosedLevel, props(false)));
-    expect(marked).toMatch(/<li[^>]*data-asked=""/);
-    expect(plain).not.toContain("data-asked");
   });
 });

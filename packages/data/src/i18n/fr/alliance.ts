@@ -35,6 +35,7 @@ export const frAlliance = {
   "alliance.give.spent": "Vos dons du jour sont faits.",
   "alliance.give.top": "Au maximum",
   "alliance.give.done": "Dons faits\u00A0: {n}. Crédits gagnés\u00A0: {c}.",
+  "alliance.give.max": "Max {n}",
   "alliance.give.times": "×{n}",
   "alliance.give.perHour": "+{n}/h",
   "alliance.give.minutes": "−{n} min/h",

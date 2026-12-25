@@ -1,6 +1,7 @@
 # ADR 0082 — Les décisions du propriétaire : le confort de jeu, vingt et une améliorations
 
-Date : 2026-12-08 · État : acceptée (réponse du propriétaire du 08/12/2026)
+Date : 2026-12-08 · État : acceptée (réponse du propriétaire du 08/12/2026) · changée en partie par
+l'ADR 0196 (le bouton « Annuler » ne dit plus que « Annuler » ; ce qu'il fait ne change pas)
 
 ## Contexte
 

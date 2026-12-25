@@ -1,39 +1,41 @@
 import {
   MICRO,
-  birthSchedule,
   birthUpkeep,
   closedRanks,
   maxTrainable,
   trainingCost,
   trainingRefusal,
   troopForce,
+  troopShown,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { RESOURCE_IDS, TRAIN_COUNT_MAX, TROOP_ROLE_KEYS } from "@o27/data";
 import type { Gesture, Order, TroopId } from "@o27/data";
-import { growingOf } from "./army";
-import { birthHoles, sendBirths } from "./centrosome";
+import type { ArmyLine } from "./army";
+import { sendBirths } from "./centrosome";
 import { legendOf, line, organelleIcon } from "./facts";
 import type { FactIcon, LegendEntry } from "./facts";
+import { centrosomeText } from "./centrosomeText";
 import { noteGesture } from "./gestures";
 import { sheetLegend } from "./sheetLegend";
 import { withinRange } from "./sliderCount";
-import { fillText, formatPerHour, formatShort, translate } from "./text";
+import { fillText, formatPerHour, formatShort } from "./text";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 
 export interface Asked {
   readonly count: number;
-  readonly by: "one" | "typed" | "slid" | "max";
+  readonly by: "offered" | "one" | "typed" | "slid";
 }
 
+export const AS_OFFERED: Asked = { count: Infinity, by: "offered" };
 export const ONE_BIRTH: Asked = { count: 1, by: "one" };
 
-const ASKED_GESTURES: Readonly<Record<Asked["by"], Gesture | null>> = {
-  one: null,
+const ASKED_GESTURES: Readonly<Record<Asked["by"], Gesture>> = {
+  offered: "birthOffered",
+  one: "birthOne",
   typed: "birthTyped",
   slid: "birthSlid",
-  max: "birthLotMax",
 };
 
 export function birthMax(state: PlayerState, troop: TroopId): number {
@@ -46,18 +48,9 @@ export function birthLimit(state: PlayerState, troop: TroopId): number {
 }
 
 export function birthCount(state: PlayerState, troop: TroopId, asked: Asked): number {
-  return withinRange(asked.count, { min: 1, max: birthLimit(state, troop) });
-}
-
-export function askedBefore(
-  state: PlayerState,
-  troop: TroopId,
-  now: Asked,
-  kept: Asked | null,
-  count: number,
-): Asked {
-  if (now.by !== "slid") return now;
-  return kept !== null && birthCount(state, troop, kept) === count ? kept : { count, by: "slid" };
+  if (!troopShown(state, troop)) return 1;
+  const max = asked.by === "offered" ? birthMax(state, troop) : birthLimit(state, troop);
+  return withinRange(asked.count, { min: 1, max: Math.max(1, max) });
 }
 
 export function sendAsked(
@@ -66,8 +59,7 @@ export function sendAsked(
   asked: Asked,
   onOrder: (order: Order) => void,
 ): void {
-  const gesture = ASKED_GESTURES[asked.by];
-  if (gesture !== null) noteGesture(gesture);
+  noteGesture(ASKED_GESTURES[asked.by]);
   sendBirths(state, troop, asked.count, onOrder);
 }
 
@@ -79,51 +71,41 @@ export interface Hunger {
   readonly short: boolean;
 }
 
-export function hungerWith(
-  state: PlayerState,
-  troop: TroopId | null,
-  asked: Asked,
+function hungerOf(
+  perHour: number,
+  key: "centro.perHour" | "centro.addHour",
   lang: Lang,
-): Hunger | null {
-  const count = troop === null || asked.by === "one" ? 0 : birthCount(state, troop, asked);
-  const counted = troop !== null && trainingRefusal(state, troop, count) === null;
-  const { perHour, outruns } = birthUpkeep(state, troop, counted ? count : 0);
-  if (perHour <= 0) return null;
+): Pick<Hunger, "text" | "said"> {
   const say = (write: typeof formatPerHour): string =>
-    fillText(translate(lang, "centro.perHour"), { n: write(perHour, lang) });
+    fillText(centrosomeText(lang, key), { n: write(perHour, lang) });
   return {
     text: say(perHour < LONG_HUNGER ? formatPerHour : formatShort),
     said: say(formatPerHour),
-    short: outruns,
   };
 }
 
-export interface Growth {
-  readonly count: number;
-  readonly d: string;
-  readonly at: string;
+export function hungerNow(state: PlayerState, lang: Lang): Hunger | null {
+  const { perHour, outruns } = birthUpkeep(state, null, 0);
+  if (perHour <= 0) return null;
+  return { ...hungerOf(perHour, "centro.perHour", lang), short: outruns };
 }
 
-export function growthOf(state: PlayerState, troop: TroopId, lang: Lang): Growth | null {
-  const count = growingOf(state).get(troop);
-  const last = birthSchedule(state)
-    .filter((batch) => batch.troop === troop)
-    .at(-1);
-  if (count === undefined || last === undefined) return null;
-  return { count, ...birthHoles(last.endsAt, state.now, lang) };
+export function hungerMore(state: PlayerState, troop: TroopId, count: number, lang: Lang): Hunger {
+  const after = birthUpkeep(state, troop, count);
+  const now = birthUpkeep(state, null, 0);
+  const born = trainingRefusal(state, troop, count) === null;
+  return {
+    ...hungerOf(after.perHour - now.perHour, "centro.addHour", lang),
+    short: born ? after.outruns : now.outruns,
+  };
 }
 
-export function touchClosed(): void {
-  noteGesture("lockedTroops");
-}
-
-export function turnFold(
-  open: boolean,
-  gesture: "oldTroops" | "closedTroops",
-  onOpen: (open: boolean) => void,
-): void {
-  if (!open) noteGesture(gesture);
-  onOpen(!open);
+export function notePick(lines: readonly ArmyLine[], troop: TroopId): void {
+  const levels = lines.flatMap((line) => line.levels);
+  const open = levels.some((level) => level.troop === troop && level.open);
+  noteGesture("troopSheet");
+  if (!open) noteGesture("lockedTroops");
+  else if (!lines.some((line) => line.lead === troop)) noteGesture("oldTroops");
 }
 
 export type HelpItem =
@@ -137,7 +119,7 @@ export type HelpItem =
   | "birth"
   | "cost"
   | "pick"
-  | "old"
+  | "levels"
   | "closed";
 
 export function showsDefense(state: PlayerState): boolean {
@@ -146,25 +128,25 @@ export function showsDefense(state: PlayerState): boolean {
 
 export interface HelpSeen {
   readonly picked: TroopId | null;
-  readonly old: boolean;
-  readonly hunger: Hunger | null;
+  readonly levels: boolean;
+  readonly short: boolean;
 }
 
 export function helpItems(state: PlayerState, seen: HelpSeen): HelpItem[] {
-  const { picked, hunger } = seen;
+  const { picked, levels, short } = seen;
   const here = troopForce(state).count > 0;
   const shown: readonly (readonly [HelpItem, boolean])[] = [
     ["nursery", true],
     ["head", here],
-    ["upkeep", hunger?.short !== true],
-    ["short", hunger?.short === true],
+    ["upkeep", true],
+    ["short", short],
     ["attack", true],
     ["defense", showsDefense(state)],
-    ["role", picked !== null && TROOP_ROLE_KEYS[picked] !== null],
+    ["role", picked !== null && troopShown(state, picked) && TROOP_ROLE_KEYS[picked] !== null],
     ["birth", true],
     ["cost", true],
     ["pick", true],
-    ["old", seen.old],
+    ["levels", levels],
     ["closed", closedRanks(state).length > 0],
   ];
   return shown.flatMap(([item, visible]) => (visible ? [item] : []));
@@ -175,13 +157,13 @@ export function centrosomeSheetLegend(
   picked: TroopId | null,
   lang: Lang,
 ): LegendEntry[] {
-  const cost = picked === null ? null : trainingCost(picked, 1);
+  const closed = picked !== null && !troopShown(state, picked);
+  const cost = picked === null || closed ? null : trainingCost(picked, 1);
   const icons: FactIcon[] = [];
   if (cost !== null)
     icons.push(...RESOURCE_IDS.filter((id) => id !== "sugar" && cost[id] > 0).map(line));
-  if (state.trainingQueue.length > 0) icons.push(line("queue"));
-  if (isVisible("militaryResearch", state.tier)) icons.push(organelleIcon("reticulum"));
-  const births = legendOf(lang, icons, undefined, { queue: "centro.help.queue" });
+  if (closed) icons.push(organelleIcon("reticulum"));
+  const births = legendOf(lang, icons);
   const named = ["sugar", "time", ...births.map((entry) => entry.id)];
   const sheet = sheetLegend(state, "nursery", lang);
   return [...births, ...sheet.filter((entry) => !named.includes(entry.id))];

@@ -1,27 +1,22 @@
+import { closedRanks } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order, OrganelleId, TroopId } from "@o27/data";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { armyView, keptArmy, openingPick, pickedTroop } from "../game/army";
+import { armyLines, openTroopLike, openingPick, pickedTroop, ranksOf } from "../game/army";
 import { readLastBirth, saveLastBirth } from "../game/birthMemory";
-import { pickTroop } from "../game/centrosome";
-import { ONE_BIRTH, hungerWith, sendAsked } from "../game/centrosomeView";
+import { AS_OFFERED, birthCount, hungerMore, notePick, sendAsked } from "../game/centrosomeView";
 import type { Asked } from "../game/centrosomeView";
-import { organelleIcon } from "../game/facts";
 import { noteGesture } from "../game/gestures";
 import { livingTroops } from "../game/livingTroops";
 import { deviceShelf } from "../game/shelf";
 import type { Place } from "../game/tabs";
-import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { isVisible } from "../game/unlock";
 import type { useLegend } from "../game/useLegend";
-import { ArmyFolds } from "./ArmyFolds";
-import { BirthQueue } from "./BirthQueue";
+import { ArmyPicker } from "./ArmyPicker";
+import { BirthList, BirthQueue } from "./BirthQueue";
 import { CentrosomeHelp } from "./CentrosomeHelp";
-import { TroopLine } from "./TroopLine";
-import { TroopSummary } from "./TroopSummary";
-import { TroopTiles } from "./TroopTiles";
+import { TroopStage } from "./TroopStage";
 import { TroopTray } from "./TroopTray";
 import "./TroopPanel.css";
 
@@ -40,82 +35,92 @@ interface Props {
 export function CentrosomePanel(props: Props) {
   const { state, lang, legend, onOrder, onResearch, onOpen, onGo } = props;
   const [last] = useState(() => readLastBirth(deviceShelf()));
-  const [opened] = useState(() => armyView(state, last));
   const [chosen, setChosen] = useState(() => openingPick(state, last));
   const [touched, setTouched] = useState(false);
-  const [asked, setAsked] = useState<Asked>(ONE_BIRTH);
-  const [oldOpen, setOldOpen] = useState(false);
+  const [asked, setAsked] = useState<Asked>(AS_OFFERED);
+  const [queueOpen, setQueueOpen] = useState(false);
+  if (queueOpen && state.training === null) setQueueOpen(false);
   const fieldRef = useRef<HTMLInputElement>(null);
-  const army = useMemo(() => keptArmy(opened, state), [opened, state]);
-  const picked = pickedTroop(army, chosen, last);
-  const living = useMemo(
-    () =>
-      livingTroops([...army.front, ...army.old.filter((id) => oldOpen || id === picked)], picked),
-    [army, oldOpen, picked],
-  );
-  const hunger = hungerWith(state, picked, asked, lang);
+  const lines = useMemo(() => armyLines(state), [state]);
+  const picked = pickedTroop(lines, chosen);
+  const level = lines.flatMap((line) => line.levels).find((one) => one.troop === picked);
+  const closed =
+    closedRanks(state).find((rank) => picked !== null && rank.troops.includes(picked)) ?? null;
+
+  const offered =
+    picked !== null && asked.by === "offered" ? birthCount(state, picked, asked) : null;
 
   useLayoutEffect(() => {
     const field = fieldRef.current;
-    if (field !== null && document.activeElement === field) field.select();
-  }, [picked]);
+    if (offered !== null && field !== null && document.activeElement === field) field.select();
+  }, [picked, offered]);
 
   const launch = (troop: TroopId, sent: Asked): void => {
     if (!touched && troop === last) noteGesture("birthLast");
     sendAsked(state, troop, sent, onOrder);
     saveLastBirth(deviceShelf(), troop);
-    setAsked(ONE_BIRTH);
+    if (sent.by !== "one") setAsked(AS_OFFERED);
+    if (legend.open) legend.toggle();
   };
-  const tiles = useMemo(() => {
+  const picker = useMemo(() => {
+    if (picked === null) return null;
     const onPick = (troop: TroopId): void => {
-      pickTroop(troop, setChosen);
+      notePick(lines, troop);
+      setChosen(troop);
       setTouched(true);
-      if (troop !== picked) setAsked(ONE_BIRTH);
+      setQueueOpen(false);
+      if (troop !== picked) setAsked(AS_OFFERED);
     };
-    const shared = { state, lang, picked, living, onPick };
-    return {
-      front: <TroopTiles {...shared} troops={army.front} />,
-      old: <TroopTiles {...shared} troops={army.old} id="troops-old" />,
-    };
-  }, [state, lang, army, picked, living]);
-  const queue = useMemo(() => <BirthQueue {...{ state, lang, onOrder }} />, [state, lang, onOrder]);
-
+    const known = lines
+      .filter((line) => line.open && line.lead !== picked)
+      .map((line) => line.lead);
+    return (
+      <ArmyPicker
+        {...{ lang, lines, picked, onPick }}
+        living={livingTroops(level?.open === true ? [picked, ...known] : known, picked)}
+      />
+    );
+  }, [lang, lines, picked, level]);
+  const queue = useMemo(
+    () => <BirthQueue {...{ state, lang, onOrder }} open={queueOpen} onOpen={setQueueOpen} />,
+    [state, lang, onOrder, queueOpen],
+  );
+  if (picked === null || level === undefined) return null;
+  const listed = queueOpen && state.training !== null;
   return (
     <div className="troops" data-testid="troops">
       <div className="troops-why" data-testid="troops-why">
         {props.notes}
       </div>
-      <TroopSummary {...{ state, lang, hunger }} />
-      <div className="troops-scroll" data-testid="troops-scroll">
-        <CentrosomeHelp {...{ state, lang, legend, picked, hunger }} old={army.old} />
-        {props.children}
-        {tiles.front}
-        {queue}
-        <div className="troop-lines">
-          <ArmyFolds {...{ state, lang, oldOpen, onResearch }} old={army.old} onOld={setOldOpen}>
-            {tiles.old}
-          </ArmyFolds>
-          {isVisible("militaryResearch", state.tier) && (
-            <TroopLine
-              icon={organelleIcon("reticulum")}
-              label={translate(lang, "research.seeDrills")}
-              testId="troops-research"
-              onClick={onResearch}
-            />
-          )}
+      {legend.open ? (
+        <div className="troops-view is-help" data-testid="troops-view">
+          <CentrosomeHelp
+            {...{ state, lang, legend, picked }}
+            short={hungerMore(state, picked, birthCount(state, picked, asked), lang).short}
+            drawn={openTroopLike(lines, picked)}
+            levels={ranksOf(lines).length > 1}
+          />
         </div>
-      </div>
-      {picked !== null && (
-        <TroopTray
-          {...{ state, lang, asked, fieldRef, onOpen, onGo }}
-          troop={picked}
-          alive={living.get(picked) ?? "still"}
-          onAsked={setAsked}
-          onLaunch={(sent) => {
-            launch(picked, sent);
-          }}
-        />
+      ) : (
+        <div className="troops-view" data-testid="troops-view">
+          <div className="troops-works">{props.children}</div>
+          {listed ? (
+            <BirthList {...{ state, lang }} />
+          ) : (
+            <TroopStage {...{ state, lang, level, closed }} />
+          )}
+          {picker}
+          {queue}
+        </div>
       )}
+      <TroopTray
+        {...{ state, lang, asked, fieldRef, closed, onOpen, onGo, onResearch }}
+        troop={picked}
+        onAsked={setAsked}
+        onLaunch={(sent) => {
+          launch(picked, sent);
+        }}
+      />
     </div>
   );
 }

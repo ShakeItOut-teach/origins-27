@@ -40,7 +40,15 @@ const sheet = (state: PlayerState, id: OrganelleId, open = true, lang: Lang = "f
 const help = (state: PlayerState, open = true, lang: Lang = "fr"): string =>
   renderToStaticMarkup(
     createElement(CentrosomeHelp, {
-      ...{ state, picked: null, old: [], hunger: null, lang, legend: heldLegend(open) },
+      ...{
+        state,
+        picked: null,
+        drawn: "hunter",
+        levels: false,
+        short: false,
+        lang,
+        legend: heldLegend(open),
+      },
     }),
   );
 
