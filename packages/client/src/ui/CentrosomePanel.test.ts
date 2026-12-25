@@ -374,19 +374,16 @@ describe("un niveau fermé (F-03, G-13, G-22)", () => {
         new RegExp(`<div[^>]* id="${path}"[^>]*>(?:(?!</div>)[^])*rank-path-3`),
       );
       expect(html, id).toMatch(
-        new RegExp(`<div[^>]* id="${wait}"[^>]*><p[^>]*>Un organite nécessaire`),
+        new RegExp(`<div[^>]* id="${wait}"[^>]*><p[^>]*>Pas avant le jour 2 et une chasse gagnée`),
       );
     }
   });
 
   it("un organite encore fermé : sa phrase dans le panneau, jamais son nom (F-03)", () => {
-    const one = "Un organite nécessaire s’ouvre au jour 9.";
-    const several =
-      "Les organites nécessaires seront tous ouverts dès le jour 9, après une première chasse gagnée.";
     for (const [tier, said] of [
-      [4, several],
-      [5, one],
-      [8, one],
+      [4, ">Pas avant le jour 9 et une chasse gagnée.<"],
+      [5, ">Pas avant le jour 9.<"],
+      [8, ">Pas avant le jour 9.<"],
     ] as const) {
       const html = level(player(true, tier), "chaetognath", 4);
       expect(html.slice(html.indexOf('data-testid="troop-tray"')), String(tier)).toContain(said);

@@ -13,13 +13,9 @@ export const enRanks = {
   "ranks.all": "Every level is reached.",
   "ranks.path": "Level {n} daughter cells: research at the {o}",
   "ranks.pathRunning": "Level {n} daughter cells: research under way, {d}",
-  "ranks.needDay.one": "One required organelle opens on day {n}.",
-  "ranks.needDay.other": "The required organelles will all be open on day {n}.",
-  "ranks.needHunt.one": "One required organelle opens from day {n}, after a first hunt won.",
-  "ranks.needHunt.other":
-    "The required organelles will all be open from day {n}, after a first hunt won.",
-  "ranks.needHuntOnly.one": "One required organelle opens after a first hunt won.",
-  "ranks.needHuntOnly.other": "The required organelles will all be open after a first hunt won.",
+  "ranks.needDay": "Not before day {n}.",
+  "ranks.needHunt": "Not before day {n} and a hunt won.",
+  "ranks.needHuntOnly": "Not before a hunt is won.",
   "ranks.done": "Daughter cell level {n} reached",
   "ranks.doneText": "Its daughter cells join the list of births.",
 } as const;

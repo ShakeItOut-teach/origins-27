@@ -98,7 +98,8 @@ describe("chaque feuille ne porte que son composant (F-08, F-09)", () => {
   });
 
   it("une ligne seule est à 1, un nom sur deux lignes à l'interligne de son rang (G-42)", () => {
-    expect(rule(".army-count")).toContain("line-height: 1;");
+    for (const selector of [".army-count", ".troop-tray-price .missing-buildings"])
+      expect(rule(selector), selector).toContain("line-height: 1;");
     expect(rule(".army-role-name")).toContain("line-height: 1.35;");
     for (const name of ["ArmyPicker", "TroopTray"])
       expect(read(name), name).not.toContain("line-height: 1.1;");

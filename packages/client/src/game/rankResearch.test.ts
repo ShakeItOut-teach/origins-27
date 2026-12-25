@@ -119,35 +119,30 @@ describe("un organite encore fermé, dit sans son nom (F-03, ADR 0200)", () => {
   const wall = ["wall"] as const;
   const all = ["wall", "receptor", "junctions"] as const;
 
-  it("ce qu'attend un organite encore fermé : son jour, la chasse, au singulier et au pluriel", () => {
-    expect([wait(wall, 1, 1, "fr"), wait(all, 1, 1, "fr")]).toEqual([
-      "Un organite nécessaire s’ouvre au jour 2.",
-      "Les organites nécessaires seront tous ouverts au jour 9.",
+  it("ce qu'attendent un organite encore fermé ou plusieurs : le jour du dernier, la chasse", () => {
+    const said = (lang: Lang) => [
+      [wait(wall, 1, 0, lang), wait(all, 1, 0, lang)],
+      [wait(wall, 1, 1, lang), wait(all, 1, 1, lang)],
+      [wait(wall, 5, 0, lang), wait(all, 10, 0, lang)],
+    ];
+    expect(said("fr")).toEqual([
+      ["Pas avant le jour 2 et une chasse gagnée.", "Pas avant le jour 9 et une chasse gagnée."],
+      ["Pas avant le jour 2.", "Pas avant le jour 9."],
+      ["Pas avant une chasse gagnée.", "Pas avant une chasse gagnée."],
     ]);
-    expect([wait(wall, 1, 0, "fr"), wait(all, 1, 0, "fr")]).toEqual([
-      "Un organite nécessaire s’ouvre dès le jour 2, après une première chasse gagnée.",
-      "Les organites nécessaires seront tous ouverts dès le jour 9, après une première chasse gagnée.",
-    ]);
-    expect([wait(wall, 5, 0, "fr"), wait(all, 10, 0, "fr")]).toEqual([
-      "Un organite nécessaire s’ouvre après une première chasse gagnée.",
-      "Les organites nécessaires seront tous ouverts après une première chasse gagnée.",
+    expect(said("en")).toEqual([
+      ["Not before day 2 and a hunt won.", "Not before day 9 and a hunt won."],
+      ["Not before day 2.", "Not before day 9."],
+      ["Not before a hunt is won.", "Not before a hunt is won."],
     ]);
   });
 
-  it("les mêmes en anglais ; rien quand aucun organite n'est fermé", () => {
-    expect([wait(wall, 1, 1, "en"), wait(all, 1, 1, "en")]).toEqual([
-      "One required organelle opens on day 2.",
-      "The required organelles will all be open on day 9.",
+  it("rien quand aucun organite n'est fermé, ou que tout est atteint", () => {
+    expect([wait(["nursery"], 1, 0, "fr"), wait([], 1, 0, "fr"), wait(all, 10, 1, "fr")]).toEqual([
+      null,
+      null,
+      null,
     ]);
-    expect([wait(wall, 1, 0, "en"), wait(all, 1, 0, "en")]).toEqual([
-      "One required organelle opens from day 2, after a first hunt won.",
-      "The required organelles will all be open from day 9, after a first hunt won.",
-    ]);
-    expect([wait(wall, 5, 0, "en"), wait(all, 10, 0, "en")]).toEqual([
-      "One required organelle opens after a first hunt won.",
-      "The required organelles will all be open after a first hunt won.",
-    ]);
-    expect([wait(["nursery"], 1, 0, "fr"), wait([], 1, 0, "fr")]).toEqual([null, null]);
   });
 });
 

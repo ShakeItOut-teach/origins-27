@@ -16,7 +16,7 @@ import type { TroopId } from "@o27/data";
 import { leftHoles } from "./doneAt";
 import { noteGesture } from "./gestures";
 import { shortfalls } from "./missing";
-import { fillText, formatCount, formatCountdown, pluralForm, translate } from "./text";
+import { fillText, formatCount, formatCountdown, translate } from "./text";
 import type { Lang } from "./text";
 import { isOrganelleOpen } from "./unlock";
 
@@ -54,22 +54,20 @@ export function canResearch(step: RankStep): boolean {
 
 export interface OpenNeeds extends TierWait {
   readonly open: readonly OrganelleNeed[];
-  readonly closed: number;
 }
 
 export function openNeeds(missing: readonly OrganelleNeed[], state: PlayerState): OpenNeeds {
   const open = missing.filter(({ organelle }) => isOrganelleOpen(organelle, state.tier));
   const closed = missing.filter((need) => !open.includes(need));
   const last = Math.max(...closed.map(({ organelle }) => BALANCE.organelles[organelle].tier));
-  return { open, closed: closed.length, ...tierWait(state, last) };
+  return { open, ...tierWait(state, last) };
 }
 
-export function waitText({ closed, minDay, conditions }: OpenNeeds, lang: Lang): string | null {
-  const form = pluralForm(closed, lang);
-  if (minDay === null)
-    return conditions.length === 0 ? null : translate(lang, `ranks.needHuntOnly.${form}`);
-  const key = conditions.length === 0 ? "ranks.needDay" : "ranks.needHunt";
-  return fillText(translate(lang, `${key}.${form}`), { n: formatCount(minDay, lang) });
+export function waitText({ minDay, conditions }: TierWait, lang: Lang): string | null {
+  const hunt = conditions.length > 0;
+  if (minDay === null) return hunt ? translate(lang, "ranks.needHuntOnly") : null;
+  const text = translate(lang, hunt ? "ranks.needHunt" : "ranks.needDay");
+  return fillText(text, { n: formatCount(minDay, lang) });
 }
 
 /** Le temps qui reste et l'heure de fin d'une recherche en cours : « 5 h 12 · fin vers 14:32 ». */

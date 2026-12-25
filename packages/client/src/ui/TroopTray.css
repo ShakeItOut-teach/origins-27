@@ -78,10 +78,8 @@
 }
 
 .troop-tray-price .missing-buildings {
-  display: block;
   font-size: inherit;
-  line-height: 1.35;
-  text-wrap: balance;
+  line-height: 1;
 }
 
 .troop-tray-hunger {

@@ -165,7 +165,7 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
     for (const tier of [5, 8]) {
       const html = page("troops", ranked(tier, 3));
       expect(html).not.toMatch(/need-junctions|Jonctions/);
-      expect(html).toContain("Un organite nécessaire s’ouvre au jour 9.");
+      expect(html).toContain(">Pas avant le jour 9.<");
     }
     expect(page("troops", ranked(5, 3))).not.toContain("chasse");
     expect(page("troops", ranked(9, 3))).toContain('data-testid="need-junctions"');
@@ -175,9 +175,7 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
   it("avant les rivaux, l'organite que le niveau 3 attend dit son jour et la chasse qui l'ouvre", () => {
     const html = page("troops", ranked(4, 2));
     expect(html).not.toMatch(/need-wall|Paroi/);
-    expect(html).toContain(
-      "Un organite nécessaire s’ouvre dès le jour 2, après une première chasse gagnée.",
-    );
+    expect(html).toContain(">Pas avant le jour 2 et une chasse gagnée.<");
     const later = page("troops", ranked(5, 2));
     expect(later).toContain('data-testid="need-wall"');
     expect(later).not.toContain('data-testid="need-day"');
@@ -186,10 +184,10 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
 
   it("la chasse déjà gagnée n'est plus demandée, un jour passé n'est plus annoncé", () => {
     const won = page("troops", ranked(4, 2, { hunts: 1 }));
-    expect(won).toContain("Un organite nécessaire s’ouvre au jour 2.");
+    expect(won).toContain(">Pas avant le jour 2.<");
     expect(won).not.toContain("chasse");
     const late = page("troops", ranked(4, 2, { day: 5 }));
-    expect(late).toContain("Un organite nécessaire s’ouvre après une première chasse gagnée.");
+    expect(late).toContain(">Pas avant une chasse gagnée.<");
     expect(late).not.toMatch(/jour \d/);
   });
 

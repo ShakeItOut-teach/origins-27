@@ -40,7 +40,9 @@ const measure = `(() => {
   const tray = document.querySelector('[data-testid="troop-tray"]');
   const edge = (element) => element.getBoundingClientRect();
   const births = document.querySelector(".birth-list");
+  const words = document.createRange();
   const wait = document.querySelector('[data-testid="need-day"]');
+  if (wait !== null) words.selectNodeContents(wait);
   const said = [...troops.querySelectorAll("p, h3, span, small, strong, button, li")]
     .filter((one) => one.closest(".births-lots, .troop-slider-track, .troop-glyph") === null);
   const wide = said.filter((one) => one.scrollWidth > one.clientWidth + 1 && one.clientWidth > 0
@@ -69,8 +71,9 @@ const measure = `(() => {
     spills: getComputedStyle(view).visibility === "visible" && [...document.querySelectorAll(".troop-stage > *")].some((one) =>
       edge(one).bottom > edge(one.parentElement).bottom + 1 || edge(one).top < edge(one.parentElement).top - 1),
     waits: wait !== null && edge(wait).height > 0,
-    covers: wait !== null && (edge(wait).bottom > edge(document.querySelector(".troop-tray-go")).top + 2
-      || edge(wait).top < edge(document.querySelector(".troop-slider")).bottom - 2),
+    lines: new Set([...words.getClientRects()].map((one) => Math.round(one.top))).size,
+    touches: wait !== null && (edge(words).bottom >= edge(document.querySelector(".troop-tray-actions")).top
+      || edge(words).top <= edge(document.querySelector(".troop-slider")).bottom),
     lost: births !== null && edge(births.firstElementChild).top < edge(births).top - 1,
     scrolls: view.scrollHeight > view.clientHeight + 1,
     sideways: document.documentElement.scrollWidth > innerWidth || view.scrollWidth > view.clientWidth,
@@ -89,7 +92,8 @@ function problems(what, seen, first) {
   if (seen.out.length > 0) found.push(`${what} : hors de la fiche (${seen.out.join(", ")})`);
   if (seen.cut.length > 0) found.push(`${what} : coupé dans le panneau (${seen.cut.join(", ")})`);
   if (seen.spills) found.push(`${what} : la troupe sort de sa place`);
-  if (seen.covers) found.push(`${what} : la phrase de l'organite fermé déborde de sa ligne`);
+  if (seen.lines > 1) found.push(`${what} : la phrase d'attente prend ${seen.lines} lignes`);
+  if (seen.touches) found.push(`${what} : la phrase d'attente touche le chemin ou un bouton`);
   if (seen.lost) found.push(`${what} : le premier lot est hors de la liste`);
   if (seen.sideways) found.push(`${what} : la fiche défile de côté`);
   return found;

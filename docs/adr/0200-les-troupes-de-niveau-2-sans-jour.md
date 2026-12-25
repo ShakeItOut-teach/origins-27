@@ -35,14 +35,13 @@ Le propriétaire a tranché le 25/12/2026, mot pour mot :
    `rank2Troops`. L'arbre de la recherche militaire attend toujours `militaryResearch` : avant, ni la page ni
    le Centrosome ne disent « Recherche militaire », et le seul « ? » de la page nomme le prix du niveau, et les gains
    du Réticulum à qui vient de lui (G-60). Un organite encore fermé que demande un niveau n'est pas nommé (F-03) : l'écran dit
-   seulement le jour où il s'ouvre. **Avant les rivaux, il dit aussi la chasse qui les ouvre** : « Un organite nécessaire
-   s'ouvre dès le jour 2, après une première chasse gagnée. » Le niveau 3 demande la Paroi, qui vient avec eux ; sans cette
-   phrase, un joueur au niveau 2 lirait une liste où il manque un nom. L'écran ne demande que ce qui manque encore
-   (`tierWait`, `core/src/unlock.ts`) : une chasse gagnée ne se demande plus, un jour passé ne s'annonce plus, et sans chasse
-   après le jour 2 il dit « Un organite nécessaire s'ouvre après une première chasse gagnée. » À partir de deux organites
-   fermés : « Les organites nécessaires seront tous ouverts au jour 9. », « … dès le jour 9, après une première chasse
-   gagnée. », « … après une première chasse gagnée. » ; le jour est celui du dernier. **Phrases de Claude, à confirmer.** La
-   règle du moteur ne change pas.
+   seulement le jour où il s'ouvre : « Pas avant le jour 9. » **Avant les rivaux, il dit aussi la chasse qui les ouvre** :
+   « Pas avant le jour 2 et une chasse gagnée. » Le niveau 3 demande la Paroi, qui vient avec eux ; sans cette phrase, un
+   joueur au niveau 2 lirait une liste où il manque un nom. L'écran ne demande que ce qui manque encore (`tierWait`,
+   `core/src/unlock.ts`) : une chasse gagnée ne se demande plus, un jour passé ne s'annonce plus, et sans chasse après le
+   jour 2 il dit « Pas avant une chasse gagnée. » Les trois phrases valent pour un organite comme pour plusieurs, le jour
+   étant celui du dernier ; elles tiennent sur une ligne à 320 px. **Phrases de Claude, à confirmer.** La règle du moteur ne
+   change pas.
    **Le Centrosome de l'ADR 0196 montre donc ses rôles et ses cinq niveaux dès le palier 4**, plus au palier 8 : le
    Transport y est sous un cadenas, et l'état « un seul niveau, les cases au nom des troupes » est retiré. La phrase
    de l'organite encore fermé prend la place du prix, juste au-dessus de « Naître » éteint : à côté de la grande troupe, un
@@ -117,11 +116,11 @@ Ce que cela change à la preuve, sans détour :
   recherche militaire reste fermée.
 - `core/src/unlock.test.ts` : ce qui manque encore pour atteindre un palier.
 - `server/src/progression.test.ts` : les mêmes ordres par le serveur au jour 1 ; refusés au palier d'avant.
-- `client/src/game/rankResearch.test.ts` : les six phrases de l'organite encore fermé, en français et en anglais.
+- `client/src/game/rankResearch.test.ts` : les trois phrases de l'organite encore fermé, en français et en anglais.
 - `client/src/ui/ResearchView.test.ts`, `CentrosomePanel.test.ts`, `game/research.test.ts` : ce qui se montre à chaque palier, et
   les phrases de l'organite encore fermé.
-- `scripts/essais/centrosome-fixe.cjs` : au palier 4, au jour 1, choisir un niveau fermé ne déplace rien et la phrase se lit en
-  entier, au singulier, au pluriel et en anglais.
+- `scripts/essais/centrosome-fixe.cjs` : au palier 4, au jour 1, choisir un niveau fermé ne déplace rien ; la phrase tient sur une
+  ligne et ne touche ni le chemin ni les boutons, en français et en anglais.
 - `client/src/game/useTutorial.test.ts` : le tuto du niveau 2 laisse passer les suivants tant qu'un organite ou
   une ressource manque ; le niveau 2 acquis avant lui, il est fait et récompensé.
 - `bots/src/first-session.test.ts` : une heure sans pause, dans huit mondes, sans que la recherche puisse partir.
