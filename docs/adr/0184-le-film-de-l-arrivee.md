@@ -10,12 +10,36 @@ pas.
 
 Ce qui n'est pas entre guillemets n'est pas de lui.
 
-Le propriétaire a demandé qu'une vidéo du vrai jeu remplace l'image de l'APEX au premier écran. Il a
-vu et corrigé plusieurs montages. Le 25/12/2026 : « Sauté toute la partie du tournois c'est pas assez
-dynamique. Et les héros du début sont pas dynamiques voir même coupés » ; puis, sur le montage
-refait : « Le film est top maintenant on peut le mettre en ligne ».
+Le 24/12/2026, sans qu'une question lui ait été posée, le propriétaire a demandé, mot pour mot (chaque
+barre est un passage à la ligne) :
 
-Le film accepté dure 63,6 s, en 720 × 1560, pour 6,1 Mo. Il ne porte aucun texte : la page les pose.
+> « J'aimerais une vidéo de présentation du gameplay sur la page d'introduction a la place de l'image de l'apex. Quand les gens ouvrent le lien ils plongent dans le jeu comme s'ils y étaient. Ça montre des étapes. / 1 créez votre base / 2 récoltez / 3 créez une armée / 4 renforcez votre héros / 5 dominez votre zone / 6 dominez le monde / Gratuit / Sans pay to Win / Protections de vos nuits / Collectionnez et évoluez pour devenir l'APEX en 27 jours parmis les 499 autres joueurs du server. / Petites musiques entrainantes et intriguantes. Mystérieuses et dangereuses. »
+
+Les textes du film sont ses mots, les fautes corrigées, sans « joueurs du server » : une partie des 499
+autres sont des rivaux simulés. Ses réponses, mot pour mot ; les questions sont résumées par Claude,
+leurs mots exacts n'ont pas été gardés :
+
+- « les 499 autres », sans le mot « joueurs », lui convient-il (24/12) : « Oui, « 499 autres » me va » ;
+- le premier montage, et le retrait des trois phrases de l'accroche (24/12) : « La musique oui / C'est
+  trop rapide. / Pas assez insisté sur le tournois et le but final de l'apex. / Oui on garde la phrase
+  quand même ». Claude a compris « la phrase » comme la première : « 500 joueurs qui ne veulent qu'une
+  chose : être **LE** plus fort. » ;
+- « devenir un APEX » au lieu de « devenir l'APEX » (25/12) : « 19 non » ;
+- le troisième montage, en version A ou B (25/12) : « Film B. Mais le début du film est mal fait. Ce
+  sont des images plutôt que des gifs. À la fin, montre une phrase par moment qui le présente avec un
+  petit effet de noircissement et des gros titres en blanc bien lisibles sur les phrases que je t'ai
+  donné. » ;
+- le montage suivant (25/12) : « Sauté toute la partie du tournois c'est pas assez dynamique. Et les
+  héros du début sont pas dynamiques voir même coupés » ;
+- le montage refait (25/12) : « Le film est top maintenant on peut le mettre en ligne ».
+
+Le mot « armée » (G-34) et les promesses « Gratuit » et « Sans pay to win » (G-32) viennent de sa
+demande ; les gros titres blancs, de sa réponse sur le film B. Leurs tailles et leur graisse (G-40,
+G-41) sont celles de la maquette acceptée, choisies par Claude.
+
+Le film accepté dure 63,6 s, en 720 × 1560, pour 6,4 Mo. Il ne porte ni les étapes, ni les gros titres,
+ni l'accroche : la page les pose, en français ou en anglais. Les écrans du jeu qu'il montre sont filmés
+en français, et ce même film sert aux joueurs anglais.
 
 ## Décision
 
@@ -73,6 +97,9 @@ Le film accepté dure 63,6 s, en 720 × 1560, pour 6,1 Mo. Il ne porte aucun tex
   48 sur un écran large). Les gros titres gardent les leurs, à l'échelle du film.
 - Sur une tablette debout, le film tient en entier dans sa moitié d'écran ; la maquette le coupait.
 - Un téléphone couché a aussi ses deux colonnes.
+- Quand le joueur met le son, le film joue au volume de sa bande son, comme dans la maquette, et non au
+  réglage de la musique du jeu (15 % au départ, ADR 0072). La musique du jeu, qui revient ensuite, est
+  nettement plus douce.
 
 ## Refaire le film
 
@@ -89,7 +116,10 @@ reprend toutes les tailles et tous les échecs dans un vrai navigateur.
 - L'image de l'APEX réduite à 640 points, son code et ses textes sont retirés. `tyrannosaur.webp` reste :
   la fiche de l'APEX et le Muséum s'en servent.
 - Le dépôt grossit de 6,5 Mo, et de presque autant à chaque film refait.
-- La charte gagne quatre exceptions, pour les seuls textes du film : G-32, G-34, G-40 et G-41.
+- La charte gagne six exceptions : G-32, G-34, G-40 et G-41 pour les seuls textes du film, G-21 et G-23
+  pour sa bande son.
+- Un seul fichier de la barrière (règle C-02) est touché : `docs/regles/dette.json`, à la baisse, par
+  `pnpm dette` : des commentaires partis avec le code retiré, aucun ajouté.
 
 ## Reste ouvert
 

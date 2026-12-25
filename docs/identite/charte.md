@@ -828,7 +828,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 
 - **G-21 — Toujours passer par le registre des sons.** Un son se choisit dans `game/soundCues.ts`
   (la liste `CUES` et la table « événement → son ») et se joue par le moteur de `src/sound/`.
-  Jamais `new Audio`, `AudioContext` ou un fichier son ailleurs. — _Machine, à construire._
+  Jamais `new Audio`, `AudioContext` ou un fichier son ailleurs. Seule exception : la bande son du
+  film de l'arrivée, qui fait partie de sa vidéo et se joue avec elle (`game/filmPlayer.ts`,
+  ADR 0184). — _Machine, à construire._
 - **G-22 — La table « événement → son » :**
 
   | Ce qui arrive                                                             | Son                                                          |
@@ -860,8 +862,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   guerre, faire la paix, migrer, envoyer une récolte). Un événement nouveau entre dans
   cette table et dans `CUES`, jamais ailleurs. — _Machine, à construire (la table couvre tous les événements du moteur ; chaque son de la liste est dans la table, et inversement)._
 
-- **G-23 — Toujours les mêmes volumes** : au départ, musique à 15 %, effets à 60 % (ADR 0072). Au
-  plus deux sons à la fois ; un même son jamais deux fois en 0,15 s. — _Machine pour « au plus deux sons » (`game/soundCues.test.ts`) ; à construire : les volumes de départ (15 % et 60 %) et l'écart de 0,15 s._
+- **G-23 — Toujours les mêmes volumes** : au départ, musique à 15 %, effets à 60 % (ADR 0072). Le
+  film de l'arrivée, muet tant qu'on ne touche pas son bouton, garde le volume de sa bande son
+  (ADR 0184). Au plus deux sons à la fois ; un même son jamais deux fois en 0,15 s. — _Machine pour « au plus deux sons » (`game/soundCues.test.ts`) ; à construire : les volumes de départ (15 % et 60 %) et l'écart de 0,15 s._
 - **G-24 — Toujours un son qu'on peut couper.** « Ma partie › Réglages › Son » : le son, la musique, les
   effets. Aucun son avant le premier geste du joueur ; silence quand le jeu est caché. — _Machine pour « aucun son avant le premier geste » et « silence quand le jeu est caché » (`sound/useSound.test.ts`) ; à construire : les trois réglages de « Son »._
 - **G-25 — Jamais de grave continu ni de vent** (ADR 0071, 0076) : rien sous 120 Hz qui dure, pas
