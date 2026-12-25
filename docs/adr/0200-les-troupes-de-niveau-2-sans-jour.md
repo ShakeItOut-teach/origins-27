@@ -72,7 +72,8 @@ minutes après l'arrivée. Vérifié :
 - **ce qui change quand même dans la première heure** : le Réticulum prend sa case dans la cellule, le Centrosome montre les
   niveaux fermés sous un cadenas et le lien vers leur page, l'onglet Évoluer s'ouvre sur « Cellules filles », devant « Gènes »,
   et la carte « prochain pas » propose de bâtir le Réticulum (180 ATP,
-  480 lipides), au même titre que les autres organites neufs. Les vingt premières minutes sont identiques dans les huit
+  480 lipides), au même titre que les autres organites neufs. L'aide montre aussi le tuto du niveau 2, avec « Commencer », et la
+  pastille de la bouée le compte jusqu'à ce qu'on ouvre l'aide (ADR 0137). Les vingt premières minutes sont identiques dans les huit
   mondes. Ensuite, le joueur qui suit cette carte monte son Noyau au niveau 4 plus tard : 49 minutes au lieu de 43, et 58 au lieu de
   39, dans les deux mondes qui l'atteignent en une heure.
 
