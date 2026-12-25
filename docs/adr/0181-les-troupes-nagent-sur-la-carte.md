@@ -27,6 +27,12 @@ niveau (« 1 ») s'en va de la carte :
 La petite bulle d'une récolte, à la couleur de la cellule, qui revient avec la ressource, était dans
 le film A et dans les questions posées. Il n'y a pas répondu à part : elle vient du film choisi.
 
+Les trois petits grains des protéines lui ont été montrés en image le 24/12/2026. La question, numéro 8,
+mot pour mot : « Protéines : les montrer en trois petits grains verts quand les troupes en rapportent ? »
+Sa réponse, le 25/12/2026 :
+
+> « 8 oui »
+
 Ce qui n'est pas entre guillemets n'est pas de lui.
 
 ## La cause
@@ -44,8 +50,8 @@ refuse. La route était une ligne droite : le groupe passait sous les lieux et s
 2. **Le trajet** (`game/tripPose.ts`). Les cellules sortent une à une de la cellule du joueur, se
    tournent vers leur route, entourent la proie, lui font face et la bousculent, puis les
    survivantes rentrent, le signe de ce qu'elles rapportent contre elles : un hexagone, une brique, ou
-   trois petits grains en diagonale pour les protéines (_choix de Claude_ : le film A montrait un seul
-   rond, qui se confondait avec les points de l'océan). Le groupe perd la même part
+   trois petits grains en diagonale pour les protéines (le film A montrait un seul rond, qui se
+   confondait avec les points de l'océan ; accepté par le propriétaire, voir plus haut). Le groupe perd la même part
    de ses cellules que la sortie, au moins une rentre tant qu'il reste une survivante, et celles qui sont
    perdues s'effacent sur place au moment du retour. Rappelées, elles font demi-tour là où elles étaient :
    une récolte garde pour cela son heure de retour prévue au départ (`plannedReturnsAt`, champ facultatif
