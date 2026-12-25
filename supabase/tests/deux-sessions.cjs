@@ -1,0 +1,145 @@
+const { spawn } = require("node:child_process");
+
+const BASE = process.argv[2];
+
+const id = (n) => `00000000-0000-4000-8000-00000ab000${n}`;
+const DOUBLE = { visiteur: id(21), compte: id(22) };
+const CROISE = { visiteur: id(31), compte: id(32) };
+const TOUS = [DOUBLE.visiteur, DOUBLE.compte, CROISE.visiteur, CROISE.compte];
+
+function sql(texte) {
+  return new Promise((resolve, reject) => {
+    const psql = spawn("psql", [BASE, "-X", "-q", "-A", "-t", "-v", "ON_ERROR_STOP=1"]);
+    let rendu = "";
+    let erreurs = "";
+    psql.stdout.on("data", (morceau) => (rendu += String(morceau)));
+    psql.stderr.on("data", (morceau) => (erreurs += String(morceau)));
+    psql.on("error", reject);
+    psql.on("close", (code) => {
+      if (code === 0) resolve(rendu.trim());
+      else reject(new Error(erreurs.trim() || `psql s'arrête avec le code ${String(code)}`));
+    });
+    psql.stdin.end(texte);
+  });
+}
+
+const jusqua = (condition, echec) => `
+do $$
+begin
+  for essai in 1..200 loop
+    if ${condition} then
+      return;
+    end if;
+    perform pg_sleep(0.05);
+  end loop;
+  raise exception 'ECHEC : ${echec}';
+end;
+$$;`;
+
+const VERROU = 143;
+const SIGNAL = `do $$ begin perform pg_advisory_xact_lock(${String(VERROU)}); end; $$;`;
+const AUTRE_ATTEND = jusqua(
+  `exists (select 1 from pg_locks l
+      where not l.granted and pg_backend_pid() = any (pg_blocking_pids(l.pid)))`,
+  "la seconde session n''attend pas la première",
+);
+const AUTRE_TIENT = jusqua(
+  `exists (select 1 from pg_locks l
+      where l.locktype = 'advisory' and l.objid = ${String(VERROU)} and l.granted)`,
+  "la première session n''a rien verrouillé",
+);
+
+const PREPARER = `
+insert into auth.users (id, is_anonymous) values
+  ('${DOUBLE.visiteur}', true), ('${DOUBLE.compte}', false),
+  ('${CROISE.visiteur}', true), ('${CROISE.compte}', false);
+do $$
+declare
+  la_saison bigint;
+begin
+  select id into strict la_saison from public.saisons order by debut desc limit 1;
+  perform public.enregistrer('${DOUBLE.visiteur}', la_saison, 0,
+    '{"counters":{"harvests":6}}', null, null);
+  perform public.enregistrer('${CROISE.visiteur}', la_saison, 0,
+    '{"counters":{"harvests":7}}', null, null);
+  perform public.enregistrer('${CROISE.compte}', la_saison, 0,
+    '{"counters":{"harvests":0}}', null, null);
+  insert into public.places (joueur, saison, monde, place)
+  values ('${DOUBLE.visiteur}', la_saison, 98, 41);
+  insert into public.fins_de_saison (saison, joueur, monde, place, pris_le)
+  values (la_saison, '${DOUBLE.visiteur}', 98, 41, now());
+end;
+$$;`;
+
+const NETTOYER = `delete from auth.users where id in (${TOUS.map((un) => `'${un}'`).join(", ")});`;
+
+async function ensemble(premiere, seconde) {
+  const fins = await Promise.allSettled([sql(premiere), sql(seconde)]);
+  const ratee = fins.find((fin) => fin.status === "rejected");
+  if (ratee !== undefined) throw ratee.reason;
+  return fins.map((fin) => fin.value);
+}
+
+function attendu(essai, rendu, voulu) {
+  if (rendu !== voulu) throw new Error(`ECHEC : ${essai} : ${rendu}, au lieu de ${voulu}`);
+}
+
+const transferer = ({ visiteur, compte }) =>
+  `select public.transferer('${visiteur}', '${compte}');`;
+
+const ESSAIS = {
+  "deux transferts en même temps : le second ne touche ni à la place ni à la partie figée": async (
+    essai,
+  ) => {
+    const rendus = await ensemble(
+      `begin; ${transferer(DOUBLE)} ${SIGNAL} ${AUTRE_ATTEND} commit;`,
+      `${AUTRE_TIENT} ${transferer(DOUBLE)}`,
+    );
+    attendu(essai, rendus.join(", "), "t, f");
+    const restes = await sql(`
+      select (select e.etat -> 'counters' ->> 'harvests' from public.etats_joueur e
+          where e.joueur = '${DOUBLE.compte}'),
+        (select p.place from public.places p where p.joueur = '${DOUBLE.compte}'),
+        (select f.place from public.fins_de_saison f where f.joueur = '${DOUBLE.compte}');`);
+    attendu(essai, restes, "6|41|41");
+  },
+  "la partie du visiteur tenue ailleurs : le transfert attend sans tenir celle du compte": async (
+    essai,
+  ) => {
+    const rendus = await ensemble(
+      `begin;
+      do $$ begin
+        perform 1 from public.etats_joueur where joueur = '${CROISE.visiteur}' for update;
+        if not found then raise exception 'ECHEC : partie attendue'; end if;
+      end; $$;
+      ${SIGNAL} ${AUTRE_ATTEND}
+      do $$ begin
+        perform 1 from public.etats_joueur where joueur = '${CROISE.compte}' for update nowait;
+        if not found then raise exception 'ECHEC : la partie du compte a disparu'; end if;
+      exception when lock_not_available then
+        raise exception 'ECHEC : le transfert tient déjà la partie du compte';
+      end; $$;
+      commit;`,
+      `${AUTRE_TIENT} ${transferer(CROISE)}`,
+    );
+    attendu(essai, rendus.join(", "), ", t");
+  },
+};
+
+async function lancer() {
+  await sql(PREPARER);
+  try {
+    for (const [nom, essai] of Object.entries(ESSAIS)) {
+      await essai(nom);
+      console.log(`juste : ${nom}`);
+    }
+  } finally {
+    await sql(NETTOYER);
+  }
+}
+
+lancer().catch((erreur) => {
+  console.error(erreur);
+  console.log(`::error title=Deux sessions::${String(erreur.message).replaceAll("\n", " ")}`);
+  process.exitCode = 1;
+});

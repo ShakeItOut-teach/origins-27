@@ -15,15 +15,18 @@ import {
   settleNewborn,
   stampPresence,
   summarizeAbsence,
+  withApexTitle,
   withCrowd,
 } from "@o27/core";
 import type {
   AbsenceSummary,
+  ApexTitle,
   Crowd,
   GameEvent,
   OrderErrorCode,
   OrganelleNeed,
   PlayerState,
+  Step,
 } from "@o27/core";
 import { OrderRequestSchema } from "@o27/data";
 import { afterCommit, contextFor, settleDue } from "./war";
@@ -83,6 +86,7 @@ export interface ServerDeps {
    * organismes simulés.
    */
   readonly crowd?: () => Promise<Crowd>;
+  readonly apexTitle?: (playerId: string) => Promise<ApexTitle | null>;
   /** La file des combats entre humains. Sans elle, on n'attaque ni n'espionne un humain. */
   readonly war?: WarRepository;
   /** Chefs, votes et guerres des bannières. Sans elle, rien n'est gardé. */
@@ -90,6 +94,7 @@ export interface ServerDeps {
   /** Où écrire une panne qui ne doit pas arrêter le jeu (le journal du serveur). */
   readonly log?: (error: unknown) => void;
   readonly onCatchUp?: (events: readonly GameEvent[]) => void;
+  readonly onAccepted?: (before: PlayerState, after: PlayerState) => void;
 }
 
 export type OrderReply =
@@ -129,12 +134,21 @@ async function loadOrCreate(
   deps: ServerDeps,
   playerId: string,
   now: number,
+  visit: boolean,
 ): Promise<Loaded | null> {
   const loaded = await loadOrCreateAlone(deps, playerId, now);
-  if (loaded === null || deps.crowd === undefined) return loaded;
+  if (loaded === null) return null;
+  const born = loaded.version === 0;
+  const unread = loaded.state.apexTitle === null && now < seasonEndsAt(loaded.state);
+  const [crowd, title] = await Promise.all([
+    deps.crowd?.(),
+    unread && (visit || born) ? deps.apexTitle?.(playerId) : null,
+  ]);
+  const titled = title ? withApexTitle(loaded.state, title) : loaded.state;
+  if (crowd === undefined) return { ...loaded, state: titled };
   // Le moteur calcule avec les autres humains : classements, concours, océan.
-  const state = withCrowd(loaded.state, await deps.crowd());
-  return { ...loaded, state: loaded.version === 0 ? settleNewborn(state) : state };
+  const state = withCrowd(titled, crowd);
+  return { ...loaded, state: born ? settleNewborn(state) : state };
 }
 
 async function loadOrCreateAlone(
@@ -185,6 +199,11 @@ async function follow(
   }
 }
 
+function tell(deps: ServerDeps, accepted: boolean, step: Step, after: PlayerState): void {
+  if (accepted) deps.onAccepted?.(step.state, after);
+  else if (step.events.length > 0) deps.onCatchUp?.(step.events);
+}
+
 /** Applique un ordre pour un joueur déjà identifié. `body` vient du client : rien n'y est sûr. */
 export async function handleOrder(
   deps: ServerDeps,
@@ -199,7 +218,7 @@ export async function handleOrder(
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
     const clock = deps.clock();
     if (clock < deps.seasonStart) return { status: "closed" };
-    const loaded = await loadOrCreate(deps, playerId, clock);
+    const loaded = await loadOrCreate(deps, playerId, clock, false);
     if (loaded === null) return { status: "closed" };
 
     const already = await deps.repo.findOutcome(playerId, orderId);
@@ -230,7 +249,7 @@ export async function handleOrder(
     });
     if (written) {
       await follow(deps, playerId, state, result.ok ? result.events : [], aimed.targetId);
-      if (!result.ok && step.events.length > 0) deps.onCatchUp?.(step.events);
+      tell(deps, result.ok, step, state);
       return { status: "done", outcome, state };
     }
   }
@@ -243,7 +262,7 @@ export async function handleState(deps: ServerDeps, playerId: string): Promise<S
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
     const clock = deps.clock();
     if (clock < deps.seasonStart) return { status: "closed" };
-    const loaded = await loadOrCreate(deps, playerId, clock);
+    const loaded = await loadOrCreate(deps, playerId, clock, true);
     if (loaded === null) return { status: "closed" };
     // Après la fermeture, le moteur rend la partie figée à la fin, à chaque visite.
     const now = Math.max(clock, loaded.state.now);

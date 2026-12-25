@@ -1,5 +1,5 @@
 // Les autres humains de la saison, tels que le serveur les donne au moteur.
-import type { ApexLineage, BannerId, GeneFamily, RankingId } from "@o27/data";
+import type { ApexLineage, BannerId, GeneFamily, Portrait, RankingId } from "@o27/data";
 
 /**
  * La vitrine d'un humain : ce que les autres joueurs de la saison voient de lui. Rien de plus :
@@ -35,6 +35,7 @@ export interface HumanCard {
    * place à l'arrivée. Absent tant qu'il n'y est pas ; un ancien appareil l'ignore.
    */
   readonly apex?: HumanApex;
+  readonly portrait: Portrait;
 }
 
 /** Un APEX, tel que les autres le voient : de quoi l'inscrire au journal du serveur. */

@@ -30,7 +30,14 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     minDay: null,
     ui: ["cell", "sugarCounter", "heroes"],
     // Ouvrir les coffres d'arrivée et placer ses héros n'attendent rien (ADR 0135, 0139).
-    orders: ["harvest", "claimTutorial", "choosePigment", "openHeroChest", "assignHero"],
+    orders: [
+      "harvest",
+      "claimTutorial",
+      "choosePigment",
+      "choosePortrait",
+      "openHeroChest",
+      "assignHero",
+    ],
   },
   {
     tier: 1,

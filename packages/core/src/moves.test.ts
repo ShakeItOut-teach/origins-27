@@ -1,4 +1,4 @@
-import { BALANCE } from "@o27/data";
+import { BALANCE, PLAIN_PORTRAIT } from "@o27/data";
 import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -104,6 +104,7 @@ function human(slot: number, cell: OceanCell, placed = true): HumanCard {
     banner: null,
     given: 0,
     shield: 0,
+    portrait: PLAIN_PORTRAIT,
     ...(placed ? { x: cell.x, y: cell.y } : {}),
   };
 }

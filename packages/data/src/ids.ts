@@ -267,6 +267,7 @@ export const ORDER_TYPES = [
   "makePeace",
   "claimTutorial",
   "choosePigment",
+  "choosePortrait",
   "choosePath",
   "undoStart",
   // Les héros (ADR 0135).

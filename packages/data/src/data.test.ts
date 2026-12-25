@@ -43,6 +43,7 @@ import {
   REWARD_CHEST_KINDS,
   PIGMENT_HUES,
   PIGMENT_IDS,
+  PLAIN_PORTRAIT,
   PigmentHuesSchema,
 } from "./index";
 import { gridIsFull } from "./gene-grid";
@@ -298,6 +299,10 @@ describe("ordres", () => {
     expect(valid({ type: "choosePigment", pigment: "cobalt" })).toBe(true);
     expect(valid({ type: "choosePigment", pigment: "or" })).toBe(false);
     expect(valid({ type: "choosePigment", pigment: 220 })).toBe(false);
+    expect(valid({ type: "choosePortrait", ...PLAIN_PORTRAIT })).toBe(true);
+    expect(valid({ type: "choosePortrait", ...PLAIN_PORTRAIT, figure: "licorne" })).toBe(false);
+    expect(valid({ type: "choosePortrait", ...PLAIN_PORTRAIT, apexTitle: "none" })).toBe(false);
+    expect(valid({ type: "choosePortrait", figure: "cell" })).toBe(false);
     expect(valid({ type: "openReward", index: -1 })).toBe(false);
     expect(valid({ type: "openReward" })).toBe(false);
     expect(valid({ type: "choosePath", path: "fermentation" })).toBe(true);

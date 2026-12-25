@@ -4,8 +4,8 @@
  * calcule à partir de la graine du monde, de leur place et du jour : elle grandit avec la saison,
  * plus ou moins vite selon leur ambition.
  */
-import { BALANCE, ORGANELLE_IDS, SEASON_DAYS, TROOP_IDS } from "@o27/data";
-import type { BannerId, RankingId, ResourceId } from "@o27/data";
+import { BALANCE, ORGANELLE_IDS, PLAIN_PORTRAIT, SEASON_DAYS, TROOP_IDS } from "@o27/data";
+import type { BannerId, Portrait, RankingId, ResourceId } from "@o27/data";
 import { groupsOut } from "./sorties";
 import { bannerOf } from "./banners";
 import { earnChest } from "./chests";
@@ -13,6 +13,7 @@ import { crowdStamp, humansBySlot } from "./crowd";
 import { evolutionLevels } from "./evolutions";
 import { perSlot } from "./memo";
 import { organismZone, rankOf } from "./ocean";
+import { shownPortrait } from "./portrait";
 import { organismProfile } from "./rivals";
 import { along } from "./curve";
 import { createRng } from "./rng";
@@ -161,6 +162,7 @@ export function organismScore(
 export interface RankRow {
   /** 1 = le premier. */
   readonly rank: number;
+  readonly slot: number;
   readonly name: string;
   readonly hue: number;
   readonly score: number;
@@ -170,6 +172,7 @@ export interface RankRow {
   readonly human: boolean;
   /** Sa bannière, pour dire s'il est allié, neutre ou ennemi ; `null` s'il n'en a pas. */
   readonly banner: BannerId | null;
+  readonly portrait: Portrait;
 }
 
 export interface Ranking {
@@ -186,6 +189,7 @@ interface Other {
   readonly score: number;
   readonly human: boolean;
   readonly banner: BannerId | null;
+  readonly portrait: Portrait;
 }
 
 let others: readonly Other[] = [];
@@ -202,46 +206,50 @@ export function ranking(state: PlayerState, category: RankingId): Ranking {
       // Un vrai joueur prend la place de l'organisme simulé : son nom, son score.
       const human = humans.get(slot);
       if (human !== undefined) {
-        const { name, hue, banner } = human;
-        found.push({ slot, name, hue, score: human.scores[category], human: true, banner });
+        const { name, hue, banner, portrait } = human;
+        const score = human.scores[category];
+        found.push({ slot, name, hue, score, human: true, banner, portrait });
         continue;
       }
       const { name, hue } = organismProfile(state.worldSeed, slot);
       const score = organismScore(state.worldSeed, slot, day, category);
-      found.push({ slot, name, hue, score, human: false, banner: bannerOf(state.worldSeed, slot) });
+      const banner = bannerOf(state.worldSeed, slot);
+      const portrait = PLAIN_PORTRAIT;
+      found.push({ slot, name, hue, score, human: false, banner, portrait });
     }
     found.sort((one, other) => other.score - one.score || one.slot - other.slot);
     others = found;
     othersKey = key;
   }
   const score = playerScore(state, category);
-  const own = state.alliance?.banner ?? null;
   // À score égal, le joueur passe devant : il ne perd jamais une place sur une égalité.
   const ahead = others.filter((entry) => entry.score > score).length;
+  const mine: RankRow = {
+    rank: ahead + 1,
+    slot: state.slot,
+    name: "",
+    hue: 0,
+    score,
+    me: true,
+    human: true,
+    banner: state.alliance?.banner ?? null,
+    portrait: shownPortrait(state),
+  };
   const rows: RankRow[] = [];
   others.forEach((entry, index) => {
-    if (index === ahead) {
-      rows.push({ rank: ahead + 1, name: "", hue: 0, score, me: true, human: true, banner: own });
-    }
+    if (index === ahead) rows.push(mine);
     rows.push({
       rank: index < ahead ? index + 1 : index + 2,
+      slot: entry.slot,
       name: entry.name,
       hue: entry.hue,
       score: entry.score,
       me: false,
       human: entry.human,
       banner: entry.banner,
+      portrait: entry.portrait,
     });
   });
-  const mine: RankRow = {
-    rank: ahead + 1,
-    name: "",
-    hue: 0,
-    score,
-    me: true,
-    human: true,
-    banner: own,
-  };
   if (ahead >= others.length) rows.push(mine);
   return { rows, mine };
 }

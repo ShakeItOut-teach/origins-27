@@ -46,6 +46,19 @@ export type { ArrivalPace, ArrivalStep } from "./arrival";
 export { PIGMENT_HUES, PIGMENT_IDS, PigmentHuesSchema } from "./pigments";
 export type { PigmentId } from "./pigments";
 export {
+  FIGURE_IDS,
+  OUTLINE_IDS,
+  PLAIN_PORTRAIT,
+  PORTRAIT,
+  PortraitRulesSchema,
+  PortraitSchema,
+  WATER_IDS,
+  isHeroFigure,
+  portraitGesture,
+  portraitGestures,
+} from "./portrait";
+export type { FigureId, OutlineId, Portrait, PortraitRules, WaterId } from "./portrait";
+export {
   GESTURE_KEEP_DAYS,
   GESTURE_MAX,
   GESTURES,

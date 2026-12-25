@@ -5409,3 +5409,17 @@ quatre minutes). Les chiffres s'écrivent dans la console.
 
 **À surveiller :** les raretés obtenues dans `/stats` ; la première journée, où un joueur assidu ouvre déjà 56 coffres
 ordinaires et voit donc ses deux garantis le même jour.
+
+## 2026-12-25 — Le contour « Cuirasse » : dix attaques repoussées (ADR 0187, aucun chiffre de jeu changé)
+
+Un chiffre nouveau dans `PORTRAIT` (`packages/data/src/portrait.ts`) : `cuirassRepelled: 10`, les attaques à repousser dans
+la saison pour porter le contour « Cuirasse » sur sa photo de profil. Il ne change ni un combat, ni un gain, ni un coût :
+c'est une parure.
+
+- **D'où il vient** : la question 3 posée au propriétaire le 24/12/2026, « Un contour « cuirasse » à gagner en repoussant 10
+  attaques ? ». Il a répondu « oui au reste » (ADR 0187 ; spécification
+  `docs/specs/2026-12-24-amis-et-photo-de-profil-design.md`, partie 1.3).
+- **Ce qui compte** : `counters.attacksRepelled`, de vrais joueurs comme de simulés, depuis le début de la saison.
+- **Mesure avant** : aucune, le contour n'existait pas.
+- **Mesure après** : pas faite. Le jour où un joueur atteint dix attaques repoussées n'est pas connu ; les robots comptent déjà
+  `attacksRepelled` par journée (`packages/bots/src/day-report.ts`).

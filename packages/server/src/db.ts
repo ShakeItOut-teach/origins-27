@@ -69,15 +69,18 @@ export function journalOf(error: unknown): unknown {
   return error instanceof DbFailure ? error.cause : error;
 }
 
+export function dataOf({ data, error }: DbResult): unknown {
+  if (error !== null) throw new DbFailure(error);
+  return data;
+}
+
 /** Une fonction de la base qui doit réussir : son erreur remonte. */
 export async function mustCall(
   db: DbClient,
   name: string,
   args: Readonly<Record<string, unknown>>,
 ): Promise<unknown> {
-  const { data, error } = await db.rpc(name, args);
-  if (error !== null) throw new DbFailure(error);
-  return data;
+  return dataOf(await db.rpc(name, args));
 }
 
 /** Une valeur de la base qui n'a pas la forme attendue : une panne, jamais une partie faussée. */

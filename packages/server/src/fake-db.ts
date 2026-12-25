@@ -14,6 +14,12 @@ export interface FakeCall {
 type Answer = (args: Readonly<Record<string, unknown>>) => DbResult;
 type Row = (filters: Readonly<Record<string, unknown>>) => DbResult;
 
+export interface SeasonRow {
+  readonly id: number;
+  readonly debut: string;
+  readonly graine: number;
+}
+
 export interface FakeDb extends DbClient {
   readonly calls: FakeCall[];
   /** Ce que renvoie une fonction SQL : sa valeur, sans erreur. */
@@ -25,8 +31,9 @@ export interface FakeDb extends DbClient {
   readonly fail: (name: string, error: unknown) => void;
   /** Une fonction SQL dont l'appel lui-même échoue (la base ne répond pas). */
   readonly breakDown: (name: string, error: unknown) => void;
-  /** Ce que renvoie la lecture d'une table, selon ses filtres `eq`. */
   readonly table: (name: string, row: Row) => void;
+  readonly seasons: (list: () => readonly SeasonRow[]) => void;
+  readonly plates: (list: () => ReadonlyMap<string, unknown>) => void;
   /** Les appels à une fonction SQL, dans l'ordre. */
   readonly argsOf: (name: string) => unknown[];
 }
@@ -81,7 +88,10 @@ export function createFakeDb(): FakeDb {
       filters[column] = values;
       return query(table, [...steps, ["in", column, values]], filters);
     },
-    lte: (column, value) => query(table, [...steps, ["lte", column, value]], filters),
+    lte: (column, value) => {
+      filters[`${column} <=`] = value;
+      return query(table, [...steps, ["lte", column, value]], filters);
+    },
     order: (column, options) => query(table, [...steps, ["order", column, options]], filters),
     limit: (count) => query(table, [...steps, ["limit", count]], filters),
     maybeSingle: () => read(table, steps, filters),
@@ -96,6 +106,18 @@ export function createFakeDb(): FakeDb {
         throw error;
       }),
     table: (name, row) => rows.set(name, row),
+    seasons: (list) =>
+      rows.set("saisons", (filters) => {
+        const limit = Date.parse(String(filters["debut <="]));
+        const started = list().filter((season) => Date.parse(season.debut) <= limit);
+        started.sort((one, other) => Date.parse(other.debut) - Date.parse(one.debut));
+        return { data: started[0] ?? null, error: null };
+      }),
+    plates: (list) =>
+      rows.set("planches", ({ joueur, saison }) => {
+        const planche = list().get(`${String(joueur)}/${String(saison)}`);
+        return { data: planche === undefined ? null : { planche }, error: null };
+      }),
     argsOf: (name) => calls.filter((call) => call.name === name).map((call) => call.args),
     rpc(name, args) {
       calls.push({ kind: "rpc", name, args });

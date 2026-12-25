@@ -6,6 +6,7 @@
 import { APEX_LINEAGES, BALANCE, BANNER_IDS, GENE_FAMILIES, RANKING_IDS } from "@o27/data";
 import type { BannerId, RankingId } from "@o27/data";
 import { readHallOfFame } from "./hall-of-fame";
+import { readShownPortrait } from "./portrait";
 import type { Crowd, HumanCard, PlayerState, Politics } from "./types";
 
 /**
@@ -30,6 +31,10 @@ function whereMark({ zone, x, y }: HumanCard): string {
   return x === undefined ? `/${String(zone)}` : `/${String(zone)}:${String(x)}:${String(y)}`;
 }
 
+function portraitMark({ portrait }: HumanCard): string {
+  return `~${portrait.figure}.${portrait.water}.${portrait.outline}`;
+}
+
 function refresh(state: PlayerState): void {
   const crowd = state.crowd;
   if (crowd === lastCrowd && state.slot === lastSlot) return;
@@ -45,7 +50,8 @@ function refresh(state: PlayerState): void {
   lastMap = map;
   lastStamp = [...map.values()]
     .map(
-      (card) => `${String(card.slot)}@${String(card.seenAt)}${card.banner ?? ""}${whereMark(card)}`,
+      (card) =>
+        `${String(card.slot)}@${String(card.seenAt)}${card.banner ?? ""}${whereMark(card)}${portraitMark(card)}`,
     )
     .join();
 }
@@ -148,6 +154,7 @@ function readCard(raw: unknown): HumanCard | null {
     shield,
     ...readCell(raw),
     ...readApex(raw.apex),
+    portrait: readShownPortrait(raw.portrait),
   };
 }
 

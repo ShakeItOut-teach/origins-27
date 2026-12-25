@@ -43,6 +43,7 @@ async function main() {
   };
   const calls = [];
   const states = new Map();
+  const seasonStart = new Date(Date.now() - 3 * 86_400_000).toISOString();
   const outcomes = new Map();
   let slots = 0;
   let pushKey = null;
@@ -215,7 +216,10 @@ async function main() {
     const filters = {};
     const api = {
       select: () => api,
-      lte: () => api,
+      lte(column, value) {
+        filters[`${column} <=`] = value;
+        return api;
+      },
       order: () => api,
       limit: () => api,
       eq(column, value) {
@@ -233,8 +237,9 @@ async function main() {
       },
       maybeSingle() {
         if (table === "saisons") {
+          const season = { id: 1, debut: seasonStart, graine: 27 };
           return Promise.resolve({
-            data: { id: 1, debut: new Date(Date.now() - 3 * 86_400_000).toISOString(), graine: 27 },
+            data: seasonStart <= filters["debut <="] ? season : null,
             error: null,
           });
         }

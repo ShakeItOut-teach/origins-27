@@ -67,6 +67,7 @@ export interface GestureStats {
   readonly tutorialTiming: readonly GestureTotal[];
   /** L'aide (la bouée, « ? » avant l'ADR 0089) : ouvert, ouvert pendant un tuto, un tuto rejoué, chaque question ouverte. */
   readonly help: readonly GestureTotal[];
+  readonly counts: ReadonlyMap<string, number>;
   readonly others: readonly GestureTotal[];
 }
 
@@ -131,6 +132,7 @@ export function readGestures(value: unknown): GestureStats | null {
     tutorials: tutorialTotals(counts),
     tutorialTiming: tutorialTiming(counts),
     help: helpTotals(counts),
+    counts,
     others: all.filter((total) => !place(total)),
   };
 }

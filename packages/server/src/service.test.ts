@@ -12,7 +12,7 @@ import {
   visiblePlaces,
   firstSortie,
 } from "@o27/core";
-import { BALANCE } from "@o27/data";
+import { BALANCE, PLAIN_PORTRAIT } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { describeTake } from "./community";
 import { createMemoryRepository } from "./memory";
@@ -237,7 +237,7 @@ describe("place dans la goutte", () => {
 
     const back = await handleState(deps, ALICE);
     if (back.status !== "done") throw new Error("état attendu");
-    expect(back.state.version).toBe(38);
+    expect(back.state.version).toBe(39);
     expect(back.state.counters.harvests).toBe(3);
     expect(back.state.worldSeed).toBe(27);
     expect(back.state.slot).toBeGreaterThan(first.state.slot);
@@ -845,6 +845,7 @@ describe("le même océan : le serveur calcule avec les autres humains", () => {
       banner: null,
       given: 0,
       shield: 0,
+      portrait: PLAIN_PORTRAIT,
     };
     const shared: ServerDeps = { ...deps, crowd: () => Promise.resolve({ cards: [bobCard] }) };
     const reply = await handleState(shared, ALICE);

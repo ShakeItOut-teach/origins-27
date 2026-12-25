@@ -5717,6 +5717,199 @@ $$;
 set local enable_seqscan = on;
 delete from public.demenagements;
 
+insert into auth.users (id, is_anonymous) values
+  ('00000000-0000-4000-8000-00000ab00001', true),
+  ('00000000-0000-4000-8000-00000ab00002', true),
+  ('00000000-0000-4000-8000-00000ab00003', true),
+  ('00000000-0000-4000-8000-00000ab00011', false),
+  ('00000000-0000-4000-8000-00000ab00012', false),
+  ('00000000-0000-4000-8000-00000ab00013', false);
+
+insert into public.planches (joueur, saison, planche) values
+  ('00000000-0000-4000-8000-00000ab00011', 1000, '{"lineage":"stegosaur"}');
+
+set local enable_seqscan = off;
+do $$
+begin
+  perform pg_temp.plan_par_index(
+    'select p.planche from public.planches p '
+    'where p.joueur = ''00000000-0000-4000-8000-00000ab00011'' and p.saison = 1000',
+    'planches', 'planches_pkey');
+end;
+$$;
+set local enable_seqscan = on;
+
+do $$
+declare
+  sans_titre constant uuid := '00000000-0000-4000-8000-00000ab00001';
+  titre constant uuid := '00000000-0000-4000-8000-00000ab00002';
+  pas_lu constant uuid := '00000000-0000-4000-8000-00000ab00003';
+  compte_apex constant uuid := '00000000-0000-4000-8000-00000ab00011';
+  compte_titre constant uuid := '00000000-0000-4000-8000-00000ab00012';
+  compte_neuf constant uuid := '00000000-0000-4000-8000-00000ab00013';
+  la_saison bigint;
+  rendu boolean;
+  lu jsonb;
+begin
+  select id into strict la_saison from public.saisons order by debut desc limit 1;
+  perform public.enregistrer(sans_titre, la_saison, 0,
+    '{"counters":{"harvests":3},"portrait":{"figure":"cell","water":"ochre","outline":"cilia"},"apexTitle":"none"}',
+    null, null);
+  perform public.enregistrer(titre, la_saison, 0,
+    '{"counters":{"harvests":4},"apexTitle":"pterosaur"}', null, null);
+  perform public.enregistrer(pas_lu, la_saison, 0, '{"counters":{"harvests":5}}', null, null);
+
+  rendu := public.transferer(sans_titre, compte_apex);
+  if rendu is distinct from true then
+    raise exception 'ECHEC : la partie sans titre d''APEX n''est pas transférée : %', rendu;
+  end if;
+  lu := (select e.etat from public.etats_joueur e where e.joueur = compte_apex);
+  if lu is distinct from '{"counters":{"harvests":3},"portrait":{"figure":"cell","water":"ochre","outline":"cilia"}}'::jsonb then
+    raise exception 'ECHEC : le titre d''APEX n''est pas à relire après le transfert, ou autre chose a bougé : %', lu;
+  end if;
+  if (select e.version from public.etats_joueur e where e.joueur = compte_apex) is distinct from 2 then
+    raise exception 'ECHEC : le transfert n''a pas relevé la version de la partie';
+  end if;
+
+  rendu := public.transferer(titre, compte_titre);
+  if rendu is distinct from true then
+    raise exception 'ECHEC : la partie au titre d''APEX n''est pas transférée : %', rendu;
+  end if;
+  lu := (select e.etat from public.etats_joueur e where e.joueur = compte_titre);
+  if lu is distinct from '{"counters":{"harvests":4},"apexTitle":"pterosaur"}'::jsonb then
+    raise exception 'ECHEC : le titre d''APEX n''a pas suivi la partie : %', lu;
+  end if;
+
+  rendu := public.transferer(pas_lu, compte_neuf);
+  if rendu is distinct from true then
+    raise exception 'ECHEC : la partie au titre pas encore lu n''est pas transférée : %', rendu;
+  end if;
+  lu := (select e.etat from public.etats_joueur e where e.joueur = compte_neuf);
+  if lu is distinct from '{"counters":{"harvests":5}}'::jsonb then
+    raise exception 'ECHEC : une partie sans titre lu a changé pendant le transfert : %', lu;
+  end if;
+end;
+$$;
+
+set local role service_role;
+do $$
+begin
+  if (select p.planche ->> 'lineage' from public.planches p
+      where p.joueur = '00000000-0000-4000-8000-00000ab00011' and p.saison = 1000)
+    is distinct from 'stegosaur' then
+    raise exception 'ECHEC : le serveur ne lit pas la planche du compte d''arrivée';
+  end if;
+end;
+$$;
+
+set local role authenticated;
+do $$
+begin
+  begin
+    perform public.transferer('00000000-0000-4000-8000-00000ab00001',
+      '00000000-0000-4000-8000-00000ab00011');
+    raise exception 'ECHEC : un joueur déplace une partie lui-même';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from public.planches;
+    raise exception 'ECHEC : un joueur lit les planches';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+reset role;
+
+delete from auth.users where id in (
+  '00000000-0000-4000-8000-00000ab00001',
+  '00000000-0000-4000-8000-00000ab00002',
+  '00000000-0000-4000-8000-00000ab00003',
+  '00000000-0000-4000-8000-00000ab00011',
+  '00000000-0000-4000-8000-00000ab00012',
+  '00000000-0000-4000-8000-00000ab00013'
+);
+
+insert into auth.users (id, is_anonymous) values
+  ('00000000-0000-4000-8000-00000ab00004', true),
+  ('00000000-0000-4000-8000-00000ab00005', true),
+  ('00000000-0000-4000-8000-00000ab00014', false),
+  ('00000000-0000-4000-8000-00000ab00015', false);
+
+do $$
+declare
+  visiteur constant uuid := '00000000-0000-4000-8000-00000ab00004';
+  visiteur_fourni constant uuid := '00000000-0000-4000-8000-00000ab00005';
+  compte_vide constant uuid := '00000000-0000-4000-8000-00000ab00014';
+  compte_fourni constant uuid := '00000000-0000-4000-8000-00000ab00015';
+  la_saison bigint;
+  jouee bigint;
+  rendu boolean;
+  lues jsonb;
+begin
+  select s.id, floor(extract(epoch from s.debut) * 1000)::bigint into strict la_saison, jouee
+  from public.saisons s order by s.debut desc limit 1;
+
+  perform public.enregistrer(visiteur, la_saison, 0, '{"counters":{"harvests":8}}', null, null);
+  insert into public.fins_de_saison
+    (saison, joueur, monde, place, pris_le, etat, resultat, cle, figee_le)
+  values (la_saison, visiteur, 97, 1, now(), '{"counters":{"harvests":8}}', '{}', '12', now());
+  insert into public.planches (joueur, saison, planche) values
+    (visiteur, jouee, '{"n":"jouee","lineage":"stegosaur"}');
+  rendu := public.transferer(visiteur, compte_vide);
+  if rendu is distinct from true then
+    raise exception 'ECHEC : la partie figée d''un visiteur n''est pas transférée : %', rendu;
+  end if;
+  lues := public.lire_planches(compte_vide);
+  if lues is distinct from '[{"n":"jouee","lineage":"stegosaur"}]'::jsonb then
+    raise exception 'ECHEC : la planche du visiteur devenu APEX n''a pas suivi sa partie : %', lues;
+  end if;
+  if exists (select 1 from public.planches p where p.joueur = visiteur) then
+    raise exception 'ECHEC : une planche reste sous l''ancien compte';
+  end if;
+
+  perform public.enregistrer(visiteur_fourni, la_saison, 0, '{"counters":{"harvests":9}}', null, null);
+  insert into public.planches (joueur, saison, planche) values
+    (visiteur_fourni, 1000, '{"n":"visiteur","lineage":"stegosaur"}'),
+    (compte_fourni, 1000, '{"n":"compte","lineage":""}'),
+    (visiteur_fourni, 2000, '{"n":"visiteur","lineage":""}'),
+    (compte_fourni, 2000, '{"n":"compte","lineage":"pterosaur"}'),
+    (visiteur_fourni, 3000, '{"n":"visiteur","lineage":"stegosaur"}'),
+    (compte_fourni, 3000, '{"n":"compte","lineage":"pterosaur"}'),
+    (visiteur_fourni, 4000, '{"n":"visiteur"}'),
+    (compte_fourni, 4000, '{"n":"compte"}'),
+    (compte_fourni, 5000, '{"n":"compte","lineage":"ankylosaur"}'),
+    (visiteur_fourni, jouee, '{"n":"visiteur","lineage":""}'),
+    (compte_fourni, jouee, '{"n":"compte","lineage":""}');
+  rendu := public.transferer(visiteur_fourni, compte_fourni);
+  if rendu is distinct from true then
+    raise exception 'ECHEC : la partie d''un visiteur aux planches en double n''est pas transférée : %', rendu;
+  end if;
+  lues := (select jsonb_object_agg(
+      case when p.saison = jouee then 'jouee' else p.saison::text end, p.planche)
+    from public.planches p where p.joueur = compte_fourni);
+  if lues is distinct from '{
+    "1000": {"n":"visiteur","lineage":"stegosaur"},
+    "2000": {"n":"compte","lineage":"pterosaur"},
+    "3000": {"n":"compte","lineage":"pterosaur"},
+    "4000": {"n":"compte"},
+    "5000": {"n":"compte","lineage":"ankylosaur"},
+    "jouee": {"n":"visiteur","lineage":""}
+  }'::jsonb then
+    raise exception 'ECHEC : une planche d''APEX est perdue, ou la mauvaise est gardée : %', lues;
+  end if;
+  if exists (select 1 from public.planches p where p.joueur = visiteur_fourni) then
+    raise exception 'ECHEC : des planches en double restent sous l''ancien compte';
+  end if;
+end;
+$$;
+
+delete from auth.users where id in (
+  '00000000-0000-4000-8000-00000ab00004',
+  '00000000-0000-4000-8000-00000ab00005',
+  '00000000-0000-4000-8000-00000ab00014',
+  '00000000-0000-4000-8000-00000ab00015'
+);
+
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
 do $$

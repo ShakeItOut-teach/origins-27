@@ -1,9 +1,5 @@
-/**
- * Les réglages que le joueur choisit pour sa partie : le mode absent, l'heure de la nuit, la
- * récolte automatique, le pigment de sa cellule. Ils ne coûtent rien et ne touchent à aucune
- * ressource.
- */
-import type { PigmentId } from "@o27/data";
+import type { PigmentId, Portrait } from "@o27/data";
+import { choosePortrait } from "./portrait";
 import { raidsBackAt } from "./sorties";
 import { goAway, setNight } from "./protection";
 import type { OrderErrorCode, PlayerState, Step } from "./types";
@@ -14,7 +10,8 @@ export type SettingOrder =
   | { readonly type: "goAway" }
   | { readonly type: "setNight"; readonly minute: number }
   | { readonly type: "setAutoHarvest"; readonly on: boolean }
-  | { readonly type: "choosePigment"; readonly pigment: PigmentId };
+  | { readonly type: "choosePigment"; readonly pigment: PigmentId }
+  | ({ readonly type: "choosePortrait" } & Portrait);
 
 /** Passer en mode absent. Impossible avec un groupe parti attaquer, ou trop tôt après le précédent. */
 function startAway(state: PlayerState): Outcome {
@@ -33,6 +30,7 @@ const SETTING_TYPES: readonly string[] = [
   "setNight",
   "setAutoHarvest",
   "choosePigment",
+  "choosePortrait",
 ] satisfies readonly SettingOrder["type"][];
 
 /** Un ordre de réglage : il passe par `settingOrder`. */
@@ -53,5 +51,7 @@ export function settingOrder(state: PlayerState, order: SettingOrder): Outcome {
     // Gratuit, quand on veut, autant de fois qu'on veut (ADR 0075).
     case "choosePigment":
       return { state: { ...state, pigment: order.pigment }, events: [] };
+    case "choosePortrait":
+      return choosePortrait(state, order);
   }
 }

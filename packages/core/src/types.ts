@@ -28,6 +28,7 @@ export type {
 } from "./types/crowd";
 export type {
   Alliance,
+  ApexTitle,
   CellMove,
   Construction,
   DailyQuests,

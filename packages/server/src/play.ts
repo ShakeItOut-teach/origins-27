@@ -21,6 +21,7 @@ import { plannedNotifications } from "./notify";
 import { countFirst, readPodium } from "./podium";
 import { readTournament } from "./tournament";
 import { reserveMeasures } from "./reserveMeasure";
+import { portraitMeasure } from "./portraitMeasure";
 import { pendingSanction } from "./sanction";
 import { sortieMeasure } from "./sortieMeasure";
 import { handleOrder, handleState } from "./service";
@@ -60,6 +61,28 @@ function noteHeroes(deps: NoteDeps, heroes: readonly HeroMeasure[]): void {
     p_saison: deps.seasonId,
     p_mesures: Object.fromEntries(heroes.map((added) => [added.measure, added.amount])),
   });
+}
+
+function noteGestures(
+  deps: NoteDeps,
+  day: string,
+  tier: number,
+  gestures: Readonly<Record<string, number>>,
+): void {
+  if (Object.keys(gestures).length === 0) return;
+  later(deps, "noter_gestes", {
+    p_jour: day,
+    p_palier: tier,
+    p_gestes: gestures,
+    p_plafond: GESTURE_MAX,
+    p_garder_jours: GESTURE_KEEP_DAYS,
+  });
+}
+
+function portraitNotes(deps: NoteDeps): (before: PlayerState, after: PlayerState) => void {
+  return (before, after) => {
+    noteGestures(deps, dayOf(after.now), after.tier, portraitMeasure(before, after));
+  };
 }
 
 export function catchUpNotes(deps: NoteDeps): (events: readonly GameEvent[]) => void {
@@ -183,15 +206,7 @@ export async function playState(
       p_planche: visit.plate,
     });
     // Les gestes faits à l'écran : des totaux par jour et par palier, sans le joueur.
-    if (Object.keys(visit.gestures).length > 0) {
-      later(deps, "noter_gestes", {
-        p_jour: visit.day,
-        p_palier: visit.tier,
-        p_gestes: visit.gestures,
-        p_plafond: GESTURE_MAX,
-        p_garder_jours: GESTURE_KEEP_DAYS,
-      });
-    }
+    noteGestures(deps, visit.day, visit.tier, visit.gestures);
     if (sanction !== null) return json(STATUS[reply.status], { ...reply, sanction });
   }
   return json(STATUS[reply.status], reply);
@@ -203,7 +218,11 @@ export async function playOrder(
   body: unknown,
 ): Promise<GameResponse> {
   await closeFirst(deps, playerId);
-  const reply = await handleOrder({ ...deps, onCatchUp: catchUpNotes(deps) }, playerId, body);
+  const reply = await handleOrder(
+    { ...deps, onCatchUp: catchUpNotes(deps), onAccepted: portraitNotes(deps) },
+    playerId,
+    body,
+  );
   const record =
     reply.status === "done" ? describeOrder(playerId, reply.state.now, body, reply) : null;
   if (reply.status === "done") {
@@ -231,8 +250,7 @@ export async function playOrder(
     });
   }
   noteHeroes(deps, heroMeasures(body, reply));
-  const departed = sortieMeasure(body, reply);
-  if (departed !== null) later(deps, "noter_gestes", departed);
+  if (record !== null) noteGestures(deps, record.day, record.tier, sortieMeasure(body, reply));
   // Les gènes pris comptent dans la part des espèces de la saison (QV-18) : deux au plus, une
   // ligne de la grille (ADR 0112), donc deux appels au plus.
   for (const picked of chosenGenes(reply)) {

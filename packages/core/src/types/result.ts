@@ -103,6 +103,7 @@ export type OrderErrorCode =
   | "energyFull"
   | "noChest"
   | "noHero"
+  | "notEarned"
   /** Ce héros ne va pas à cette place : un héros d'attaque ne garde pas la cellule. */
   | "wrongSlot"
   /** Un héros ne se dévore pas lui-même. */

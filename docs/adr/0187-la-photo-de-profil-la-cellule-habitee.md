@@ -83,9 +83,65 @@ l'ADR 0115.
 ## Conséquences
 
 - Un ordre `choosePortrait`, une version de plus de la partie (le numéro libre suivant, 39 au moment où ceci est
-  écrit), trois mots dans la vitrine (environ 60 octets), la place du joueur
+  écrit), trois mots dans la vitrine (66 à 84 octets), la place du joueur
   dans une ligne de classement. Ni table, ni chemin nouveau ; une migration, qui recrée `transferer` avec la
-  même signature pour relire le titre d'APEX dans le compte d'arrivée.
+  même signature : le titre d'APEX se relit dans le compte d'arrivée, et les planches suivent la partie.
 - Le titre d'APEX attend le passage à la saison suivante, qui n'est pas construit, et une relance qui garde `planches`. Rien de cela n'est écrit par cette branche.
 - Un site ouvert pendant la mise en ligne ignore les portraits (`core/src/crowd.ts`, `readCard`).
 - De petites têtes de héros et d'APEX sont à fabriquer, chargées à la demande : le premier chargement ne grandit pas.
+
+## Ce qui est construit : les données (branche `portrait-donnees`, 25/12/2026)
+
+Aucun écran de joueur : la photo se choisit et circule, rien ne la dessine encore.
+
+- **Les mots** (`data/src/portrait.ts`) : 24 figures, 7 eaux, 4 contours. L'APEX s'écrit par sa lignée (`stegosaur`…),
+  pas par un mot « apex » : les autres doivent savoir quel animal dessiner, sans lire le titre. Le seuil de la
+  cuirasse, dix attaques repoussées, vient de la question 3 ; il ne change aucun combat.
+- **L'ordre `choosePortrait`** porte toujours les trois mots. Un seul mot pas gagné refuse tout l'ordre, avec un refus
+  à lui, `notEarned` : le choix d'avant reste entier.
+- **La partie, version 39** : `portrait` (absent : pas choisi) et `apexTitle` (absent : pas encore lu ; `none` : lu,
+  aucun ; sinon la lignée). Un mot inconnu dans une partie est refusé, comme tout le reste (B-20) ; dans une vitrine, il
+  donne la cellule, et seulement pour lui.
+- **Sans choix**, l'APEX se voit dans l'eau de nuit, avec ses fougères. Un titre lu ne remplace jamais un choix déjà fait.
+- **La vitrine** gagne `portrait` et ses trois mots : 66 octets pour une cellule, 84 au plus long mesuré. Jamais
+  `apexTitle`. Une ligne de classement gagne `slot` et `portrait` ; un organisme simulé y a la cellule ordinaire.
+- **Les mesures** : les portraits changés se comptent comme tout ordre accepté. L'ordre porte toujours les trois mots :
+  seuls ceux qui diffèrent du portrait montré juste avant vont dans `noter_gestes`, écrits par le serveur
+  (`server/src/portraitMeasure.ts`) ; un choix identique n'écrit rien. Ils se lisent en trois listes sur l'écran du
+  gardien. Ces listes reprennent les noms des héros, des lignées et des pigments, sans texte en double, et se chargent avec
+  cet écran.
+- **Le poids** : 371,6 Ko au premier chargement, contre 370,6 pour `prochaine-version` sans cette branche (plafond 375).
+
+### Quand le titre d'APEX est lu
+
+`server/src/apexTitle.ts` cherche la saison juste avant dans `saisons`, puis la planche du joueur pour cette saison, en
+même temps que la foule. À la naissance de la partie, puis à une visite suivante si la lecture a échoué ; jamais à un ordre
+d'une partie déjà née, ni après la fermeture.
+
+- **La première lecture réussie conclut** : la lignée de la planche, ou « aucun » si la planche manque ou n'en a pas. La
+  clôture ne fige que la saison en cours (`freezeFirst`) : dès que la suivante commence, les planches d'avant ne bougent
+  plus. Un joueur sans titre ne coûte donc ces deux lectures qu'une fois par partie.
+- **Ce que cela demande au passage de saison**, qui reste à construire : finir de figer avant d'ouvrir la saison neuve, ou
+  remettre le titre à lire. Sinon, un APEX figé trop tard serait lu « aucun ».
+- **Ce que lit la base** : `planches` par sa clé (`joueur`, `saison`) ; `saisons` en entier, comme pour la saison en cours,
+  car cette table n'a qu'une ligne par saison.
+- **Une panne** : une erreur de la base va au journal, le titre reste à lire, la visite répond. Une base qui ne répond pas
+  du tout retient la visite, comme pour tous les autres appels, jusqu'à la tâche R-19
+  (`docs/plans/2026-11-29-mise-aux-regles.md`).
+
+### Retrouver sa partie sur son compte
+
+`transferer` (`20261225000001_relire_le_titre_d_apex.sql`) :
+
+- **enlève `none`** de la partie déplacée ; une lignée et un titre pas encore lu la suivent tels quels ;
+- **déplace les planches** : le titre se lit maintenant dedans. Il n'en reste qu'une par joueur et par saison. Celle qui a
+  une lignée n'est jamais remplacée par une planche qui n'en a pas. À égalité, celle du compte reste, sauf pour la saison
+  de la partie déplacée : là, c'est celle de cette partie ;
+- **verrouille les deux parties par identifiant croissant**, puis vérifie que celle du visiteur est toujours là (tâche R-143).
+  Deux demandes en même temps effaçaient la place et la partie figée que la première venait d'amener : la seconde répond
+  maintenant qu'il n'y a rien à déplacer.
+
+Ce dernier point ne se prouve qu'avec deux connexions à la base. `supabase/tests/deux-sessions.cjs` les ouvre avec `psql`,
+et une étape de plus dans `.github/workflows/ci.yml` le lance, après `acces.sql`. **Écarté** : `dblink` dans `acces.sql`. C'est
+une extension de plus à activer, et il faudrait valider des données au milieu d'un essai qui ne garde rien ; `psql` et
+Node sont déjà là.
