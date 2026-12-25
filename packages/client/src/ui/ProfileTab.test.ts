@@ -7,15 +7,23 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { mountLive } from "../game/liveHooks.fixture";
+import type { Live } from "../game/liveHooks.fixture";
 import { portraitChoices } from "../game/portraitChoice";
-import { walk } from "./heldHooks.fixture";
+import type * as choice from "../game/portraitChoice";
+import { propsOf, walk } from "./heldHooks.fixture";
 import { PortraitCase } from "./PortraitCase";
+import { PortraitCompose } from "./PortraitCompose";
 import { PortraitNote } from "./PortraitNote";
 import { ProfileTab } from "./ProfileTab";
 
 vi.mock("react", async (original) => {
   const real = await original<typeof React>();
   return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
+});
+
+vi.mock("../game/portraitChoice", async (original) => {
+  const real = await original<typeof choice>();
+  return { ...real, portraitChoices: vi.fn(real.portraitChoices) };
 });
 
 const BORN = createPlayer(1, 0, 0);
@@ -28,6 +36,7 @@ function play(tier: number, change: Partial<PlayerState> = {}) {
   const refusals = new Set<(order: Order) => void>();
   const props: ComponentProps<typeof ProfileTab> = {
     lang: "fr",
+    hidden: false,
     store: {
       getState: () => state,
       subscribe: () => () => undefined,
@@ -46,9 +55,18 @@ function play(tier: number, change: Partial<PlayerState> = {}) {
       went.push(to);
     },
   };
-  const live = mountLive(ProfileTab, props);
+  const tab = mountLive(ProfileTab, props);
+  let shown: Live<ComponentProps<typeof PortraitCompose>> | null = null;
+  const view = (): unknown => {
+    const held = propsOf(tab.tree(), PortraitCompose);
+    if (held === null) shown?.unmount();
+    if (held === null) shown = null;
+    else if (shown === null) shown = mountLive(PortraitCompose, held);
+    else shown.set(held);
+    return shown?.tree() ?? null;
+  };
   const press = (testId: string): void => {
-    const parts = walk(live.tree()).flatMap((node) =>
+    const parts = walk(view()).flatMap((node) =>
       typeof node.type === "function" && node.type.name === "Parts"
         ? walk((node.type as (props: unknown) => unknown)(node.props))
         : [node],
@@ -60,36 +78,40 @@ function play(tier: number, change: Partial<PlayerState> = {}) {
     found.props.onClick?.();
   };
   const pick = (id: string): void => {
-    const found = (walk(live.tree()) as ReactElement<ComponentProps<typeof PortraitCase>>[]).find(
+    const found = (walk(view()) as ReactElement<ComponentProps<typeof PortraitCase>>[]).find(
       (node) => node.type === PortraitCase && node.props.choice.id === id,
     );
     if (found === undefined) throw new Error(`${id} absent`);
     found.props.onPick();
   };
   const note = (): string => {
-    const found = walk(live.tree()).find((node) => node.type === PortraitNote);
+    const found = walk(view()).find((node) => node.type === PortraitNote);
     return renderToStaticMarkup(found as ReactNode);
   };
   return {
-    live,
+    tab,
+    view,
+    hide: (hidden: boolean) => {
+      tab.set({ ...props, hidden });
+    },
     sent,
     went,
     press,
     pick,
     note,
-    html: () => renderToStaticMarkup(live.tree() as ReactNode),
+    html: () => renderToStaticMarkup(view() as ReactNode),
     refuse: (order: Order, adopted: Partial<PlayerState> = {}) => {
       state = { ...state, ...adopted };
       for (const tell of refusals) tell(order);
     },
-    become: (next: Partial<PlayerState>) => {
+    become: (next: Partial<PlayerState>, hidden = false) => {
       state = { ...state, ...next };
-      live.set({ ...props });
+      tab.set({ ...props, hidden });
     },
     state: () => state,
     listeners: () => refusals.size,
     noteView: () => {
-      const found = walk(live.tree()).find((node) => node.type === PortraitNote);
+      const found = walk(view()).find((node) => node.type === PortraitNote);
       return PortraitNote((found as ReactElement<Parameters<typeof PortraitNote>[0]>).props);
     },
   };
@@ -183,8 +205,28 @@ describe("le Profil : composer sa photo (ADR 0191)", () => {
   it("fermée, la fiche n'écoute plus les refus (F-16)", () => {
     const game = play(0);
     expect(game.listeners()).toBe(1);
-    game.live.unmount();
+    game.tab.unmount();
     expect(game.listeners()).toBe(0);
+  });
+
+  it("caché derrière Réglages, le Profil ne calcule rien (F-16)", () => {
+    const game = play(0);
+    game.view();
+    game.hide(true);
+    vi.mocked(portraitChoices).mockClear();
+    game.become({ now: 5 }, true);
+    expect(game.view()).toBeNull();
+    expect(portraitChoices).not.toHaveBeenCalled();
+  });
+
+  it("caché, il garde la partie choisie et le refus reçu entre-temps", () => {
+    const game = play(5, { heroes });
+    game.press("portrait-part-outline");
+    game.hide(true);
+    game.refuse({ type: "choosePortrait", figure: "cell", water: "night", outline: "cuirass" });
+    game.hide(false);
+    expect(game.html()).toContain('data-testid="portrait-choice-cuirass"');
+    expect(game.note()).toContain("Repoussez 10 attaques.");
   });
 
   it("la case visée remonte au-dessus de la phrase qui l'explique", () => {

@@ -8,7 +8,7 @@ import { ProfileTab, SettingsTab } from "./AccountTabs";
 import { Dialog } from "./Dialog";
 import { GlyphClose } from "./GlyphClose";
 import { PageTabs } from "./PageTabs";
-import type { ProfilePlay } from "./ProfileTab";
+import type { ProfilePlay } from "./PortraitCompose";
 import type { SettingsProps } from "./SettingsTab";
 import "./AccountSheet.css";
 
@@ -80,6 +80,7 @@ export function AccountSheet({ play, onClose, ...settings }: Props) {
           <div className="account-page" hidden={tab !== "profile"}>
             <ProfileTab
               {...{ lang, store: play.store }}
+              hidden={tab !== "profile"}
               onGo={(to, rubric) => {
                 onClose();
                 play.onGo(to, rubric);
