@@ -178,7 +178,7 @@ export {
   settleNewborn,
   waitsForMove,
 } from "./moves";
-export { WORLD_PLACES } from "./places";
+export { WORLD_PLACES, slotOf } from "./places";
 export { seenOrganisms } from "./seen-organisms";
 export type { MigrateRefusal, MoveContext, MoveOffer, MoveRefusal } from "./moves";
 export {
@@ -341,7 +341,6 @@ export {
   lootable,
   releaseEscort,
   resolveDuel,
-  slotOf,
   versusBlock,
 } from "./versus";
 export type {
@@ -399,3 +398,4 @@ export * from "./tournament-api";
 export * from "./heroes-api";
 // Les règles que l'écran lit au lieu de les refaire (F-01).
 export * from "./screen-api";
+export { isCount, isRecord } from "./save-guards";

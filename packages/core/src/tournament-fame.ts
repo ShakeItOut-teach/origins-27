@@ -14,6 +14,7 @@ import { APEX_LINEAGES, BANNER_IDS } from "@o27/data";
 import type { ApexLineage, BannerId } from "@o27/data";
 import { readFameApex } from "./hall-of-fame";
 import { WORLD_PLACES } from "./places";
+import { isCount, isRecord } from "./save-guards";
 import type { TournamentStanding, WorldTournament } from "./tournament-world";
 import type { FameApex } from "./types";
 
@@ -109,12 +110,6 @@ export function tournamentMeasure(world: WorldTournament): TournamentMeasure {
     lineages,
   };
 }
-
-const isCount = (value: unknown): value is number =>
-  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-
-const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 const isBanner = (value: unknown): value is BannerId =>
   BANNER_IDS.some((banner) => banner === value);

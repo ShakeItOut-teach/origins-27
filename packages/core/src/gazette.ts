@@ -10,7 +10,7 @@ import type { BannerRow } from "./alliance";
 import { oceanEvents } from "./events";
 import { leagueOf, ranking } from "./power";
 import type { RankRow } from "./power";
-import { createRng } from "./rng";
+import { createRng, shuffled } from "./rng";
 import { speciesOf } from "./species";
 import { DAY_MS } from "./types";
 import type { HumanApex, PlayerState } from "./types";
@@ -101,16 +101,7 @@ export function fossilOfDay(worldSeed: number, day: number): FossilId {
     const rng = createRng((worldSeed ^ 0x68e31da4) >>> 0);
     rng.next();
     rng.next();
-    const order: FossilId[] = [...FOSSIL_IDS];
-    for (let index = order.length - 1; index > 0; index--) {
-      const other = rng.int(index + 1);
-      const moved = order[index];
-      const swapped = order[other];
-      if (moved === undefined || swapped === undefined) continue;
-      order[index] = swapped;
-      order[other] = moved;
-    }
-    fossilOrder = order;
+    fossilOrder = shuffled(FOSSIL_IDS, rng);
     fossilSeed = worldSeed;
   }
   const count = fossilOrder.length;

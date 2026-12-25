@@ -7,6 +7,7 @@
  * jeu repart du haut. Chaque page rouverte plus bas que le haut est comptée (geste `spotBack`).
  */
 import { useLayoutEffect, useRef } from "react";
+import { hasClosest } from "./closest";
 import { noteGesture } from "./gestures";
 import type { Place } from "./tabs";
 
@@ -38,19 +39,6 @@ export function spotAt(spots: Spots, key: string): number {
 /** Ce que le joueur touche : un onglet ou une rubrique, celui déjà ouvert, ou autre chose. */
 export type Touch = "tab" | "current" | "other";
 
-interface Touchable {
-  closest(selector: string): { getAttribute(name: string): string | null } | null;
-}
-
-function isTouchable(target: unknown): target is Touchable {
-  return (
-    typeof target === "object" &&
-    target !== null &&
-    "closest" in target &&
-    typeof target.closest === "function"
-  );
-}
-
 /**
  * La marque des boutons de la barre des onglets et de la barre des rubriques. Les filtres d'une
  * page (Rapports, Classement) sont aussi des `role="tab"`, mais ne changent pas de page.
@@ -59,7 +47,7 @@ export const PAGE_TAB = "[data-page-tab]";
 
 /** Un onglet ou une rubrique porte la marque ; celui ouvert porte `aria-selected`. */
 export function touchOf(target: unknown): Touch {
-  if (!isTouchable(target)) return "other";
+  if (!hasClosest(target)) return "other";
   const tab = target.closest(PAGE_TAB);
   if (tab === null) return "other";
   return tab.getAttribute("aria-selected") === "true" ? "current" : "tab";

@@ -1,8 +1,9 @@
 import { APEX_LINEAGES, BANNER_IDS, GENE_FAMILIES, RANKING_IDS } from "@o27/data";
 import type { BannerId, RankingId } from "@o27/data";
 import { readHallOfFame } from "./hall-of-fame";
-import { WORLD_PLACES, oceanSlot } from "./places";
+import { WORLD_PLACES, slotOf } from "./places";
 import { readShownPortrait } from "./portrait";
+import { isCount, isRecord } from "./save-guards";
 import type { Crowd, HumanCard, PlayerState, Politics } from "./types";
 
 const NAME_MAX = 60;
@@ -59,21 +60,13 @@ export function crowdStamp(state: PlayerState): string {
 }
 
 export function occupantSince(state: PlayerState, id: string): number {
-  const slot = oceanSlot(id);
+  const slot = slotOf(id);
   return slot === null ? 0 : (humansBySlot(state).get(slot)?.since ?? 0);
 }
 
 /** Le nombre d'humains dans l'océan de son monde, le joueur compris. */
 export function humanCount(state: PlayerState): number {
   return humansBySlot(state).size + 1;
-}
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
 function isWorldPlace(value: unknown): value is number {
@@ -177,7 +170,7 @@ function isBannerId(value: unknown): value is BannerId {
 }
 
 function isSlot(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value < 10_000;
+  return isCount(value) && value < 10_000;
 }
 
 /** Relit la politique venue du serveur. Ce qui n'en a pas la forme est écarté. */

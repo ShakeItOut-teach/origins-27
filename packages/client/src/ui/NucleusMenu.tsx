@@ -1,8 +1,8 @@
 import type { TextKey } from "@o27/data";
+import { NUCLEUS_AT } from "../game/nucleusMenu";
 import type { MenuEntry } from "../game/nucleusMenu";
 import { refocus } from "../game/refocus";
 import { translate } from "../game/text";
-import { MARK_SELECTORS } from "../game/tutorialMarks";
 import type { Lang } from "../game/text";
 import { PopMenu } from "./PopMenu";
 import "./NucleusMenu.css";
@@ -29,10 +29,7 @@ const LABELS: Readonly<Record<MenuEntry, TextKey>> = {
  * Les entrées qui changent de vue : le noyau qui a ouvert le menu disparaît avec elle, le focus va
  * au noyau de la vue qui s'ouvre (F-11). Les autres le rendent au noyau qui l'a ouvert.
  */
-const FOCUS_AFTER: Partial<Readonly<Record<MenuEntry, string>>> = {
-  table: '[data-testid="table-nucleus"]',
-  slide: MARK_SELECTORS.slotNucleus,
-};
+const FOCUS_AFTER: Partial<Readonly<Record<MenuEntry, string>>> = NUCLEUS_AT;
 
 /**
  * Un réglage ouvre sa fiche par-dessus le bas de l'écran : la fiche pose elle-même le focus sur sa

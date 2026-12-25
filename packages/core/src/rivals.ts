@@ -16,7 +16,7 @@ import { offenseAtDeparture } from "./battle-hero";
 import type { DefenseParts } from "./battle-hero";
 import { NO_PATHS, rivalPaths } from "./paths";
 import type { FoePaths } from "./paths";
-import { hasOrganism, isGuestPlace, oceanSlot } from "./places";
+import { hasOrganism, isGuestPlace, slotOf } from "./places";
 import { anoxiaAt } from "./events";
 import { combatLossPercent, spared, takeLosses } from "./hunt";
 import {
@@ -220,7 +220,7 @@ export function rivalFace(
   id: string,
   at = Number.POSITIVE_INFINITY,
 ): { readonly hue: number; readonly human: boolean } | null {
-  const slot = oceanSlot(id);
+  const slot = slotOf(id);
   if (slot !== null) {
     const human = humanAt(state, slot, at);
     if (human !== undefined) return { hue: human.hue, human: true };
@@ -233,13 +233,13 @@ export function rivalFace(
 }
 
 export function isPlayerId(state: PlayerState, id: string, at = Number.POSITIVE_INFINITY): boolean {
-  const slot = oceanSlot(id);
+  const slot = slotOf(id);
   return slot !== null && (isGuestPlace(slot) || humanAt(state, slot, at) !== undefined);
 }
 
 /** Le nom d'un organisme, d'après son identifiant ; vide s'il est inconnu. */
 export function rivalName(state: PlayerState, id: string, at = Number.POSITIVE_INFINITY): string {
-  const slot = oceanSlot(id);
+  const slot = slotOf(id);
   if (slot !== null) {
     const human = humanAt(state, slot, at);
     if (human !== undefined) return human.name;

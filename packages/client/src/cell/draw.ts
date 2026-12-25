@@ -19,6 +19,7 @@ import type { CoreView } from "./core";
 import { BONE, LIGHT, SHADOW, WASH, castShadow, roundVolume } from "./engrave";
 import { MEMBRANE_WAVES } from "./membrane";
 import { CELL_TINTS, PLATE, cellTint, hsl } from "./plate";
+import { BREATH, BUDS, CYST, MOUTH, SWARM, WALL, WHIP, cellBase, ciliaLength } from "./reach";
 
 export interface Scene {
   readonly seed: number;
@@ -192,8 +193,8 @@ export function drawScene(
     g.circle(x, y, mote.r * 0.6).fill({ color: BONE, alpha });
   }
 
-  const breathing = 1 + 0.03 * Math.sin(t * 1.2) - pulse * 0.05;
-  const base = unit * (0.235 + Math.min(creature.size, 12) * 0.0035) * breathing;
+  const breathing = 1 + BREATH * Math.sin(t * 1.2) - pulse * 0.05;
+  const base = unit * cellBase(creature.size) * breathing;
 
   // Le halo : la lumière que diffuse un être vivant sur fond noir. Plus fort avec la mutation.
   const shine = traits.has("glow") ? 2.4 + 0.8 * Math.sin(t * 1.6) : 1;
@@ -212,20 +213,18 @@ export function drawScene(
   };
 
   // Les cils : fins, courbés, parcourus d'une onde. Longs avec la mutation.
-  const ciliaLength =
-    (scene.organelles.cilia > 0 ? 0.1 + 0.02 * scene.organelles.cilia : 0) +
-    (traits.has("longCilia") ? 0.22 : 0);
-  if (ciliaLength > 0) {
+  const hairs = ciliaLength(scene.organelles.cilia, traits.has("longCilia"));
+  if (hairs > 0) {
     for (let i = 0; i < MEMBRANE_POINTS; i += 2) {
       const angle = (i / MEMBRANE_POINTS) * Math.PI * 2;
       const r = membraneRadius(base, angle, t, pulse);
       const wave = Math.sin(t * 3.2 - i * 0.35);
-      const tip = r + base * ciliaLength;
+      const tip = r + base * hairs;
       const bend = angle + 0.1 + wave * 0.08;
       const lean = angle + 0.16 + wave * 0.2;
       g.moveTo(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r).quadraticCurveTo(
-        cx + Math.cos(bend) * (r + base * ciliaLength * 0.55),
-        cy + Math.sin(bend) * (r + base * ciliaLength * 0.55),
+        cx + Math.cos(bend) * (r + base * hairs * 0.55),
+        cy + Math.sin(bend) * (r + base * hairs * 0.55),
         cx + Math.cos(lean) * tip,
         cy + Math.sin(lean) * tip,
       );
@@ -236,7 +235,7 @@ export function drawScene(
   // La paroi : une enveloppe rigide autour de la membrane, reliée par de fins piliers.
   const walled = scene.organelles.wall > 0 || scene.building === "wall";
   if (walled || traits.has("thickWall")) {
-    const outer = traits.has("thickWall") && walled ? 1.1 : 1.065;
+    const outer = traits.has("thickWall") && walled ? WALL.double : WALL.single;
     for (let i = 0; i < MEMBRANE_POINTS; i += 3) {
       const angle = (i / MEMBRANE_POINTS) * Math.PI * 2;
       const r = membraneRadius(base, angle, t, pulse);
@@ -256,7 +255,7 @@ export function drawScene(
   // Les bourgeons : de petites cellules filles en train de se détacher.
   if (traits.has("buds")) {
     for (let i = 0; i < 3; i++) {
-      const angle = 0.6 + i * 2.1 + 0.1 * Math.sin(t * 0.8 + i);
+      const angle = BUDS.angle + i * BUDS.apart + 0.1 * Math.sin(t * 0.8 + i);
       const r = membraneRadius(base, angle, t, pulse) * 1.06;
       const bx = cx + Math.cos(angle) * r;
       const by = cy + Math.sin(angle) * r;
@@ -269,11 +268,11 @@ export function drawScene(
 
   // Le flagelle : un long fouet qui ondule derrière la cellule.
   if (traits.has("whip")) {
-    const root = 2.6;
+    const root = WHIP.angle;
     const r0 = membraneRadius(base, root, t, pulse);
     g.moveTo(cx + Math.cos(root) * r0, cy + Math.sin(root) * r0);
     for (let step = 1; step <= 14; step++) {
-      const along = r0 + (step / 14) * base * 0.95;
+      const along = r0 + (step / 14) * base * WHIP.length;
       const wave = Math.sin(step * 0.9 - t * 4) * 0.09 * (step / 14);
       g.lineTo(cx + Math.cos(root + wave) * along, cy + Math.sin(root + wave) * along);
     }
@@ -284,7 +283,7 @@ export function drawScene(
   if (traits.has("cyst")) {
     for (let i = 0; i < MEMBRANE_POINTS; i += 2) {
       const angle = (i / MEMBRANE_POINTS) * Math.PI * 2;
-      const r = membraneRadius(base, angle, t, pulse) * 1.17;
+      const r = membraneRadius(base, angle, t, pulse) * CYST;
       g.circle(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r, 1).fill({
         color: pale,
         alpha: 0.55,
@@ -296,10 +295,10 @@ export function drawScene(
   if (traits.has("swarm")) {
     for (let i = 0; i < 5; i++) {
       const angle = t * 0.25 + i * 1.26;
-      const r = base * (1.42 + 0.08 * Math.sin(t * 0.9 + i * 2));
+      const r = base * (SWARM.orbit + SWARM.sway * Math.sin(t * 0.9 + i * 2));
       const sx = cx + Math.cos(angle) * r;
       const sy = cy + Math.sin(angle) * r * 0.92;
-      g.circle(sx, sy, base * 0.055)
+      g.circle(sx, sy, base * SWARM.body)
         .fill({ color: hsl(hue, 0.5, 0.3), alpha: 0.35 })
         .stroke({ width: 1, color: glowColor, alpha: 0.85 });
       g.circle(sx, sy, base * 0.018).fill({ color: glowColor, alpha: 0.7 });
@@ -383,7 +382,7 @@ export function drawScene(
 
   // La voracité : une bouche en entonnoir, bordée de cils qui rabattent les proies.
   if (traits.has("mouth")) {
-    const lip = 0.35;
+    const lip = MOUTH.angle;
     const r = membraneRadius(base, lip, t, pulse);
     const throatX = cx + Math.cos(lip) * r * 0.55;
     const throatY = cy + Math.sin(lip) * r * 0.55;
@@ -401,8 +400,8 @@ export function drawScene(
       const edge = lip - 0.18 + i * 0.12;
       const beat = Math.sin(t * 6 + i) * 0.06;
       g.moveTo(cx + Math.cos(edge) * r, cy + Math.sin(edge) * r).lineTo(
-        cx + Math.cos(edge + beat) * r * 1.14,
-        cy + Math.sin(edge + beat) * r * 1.14,
+        cx + Math.cos(edge + beat) * r * MOUTH.reach,
+        cy + Math.sin(edge + beat) * r * MOUTH.reach,
       );
     }
     g.stroke({ width: 1, color: glowColor, alpha: 0.7 });

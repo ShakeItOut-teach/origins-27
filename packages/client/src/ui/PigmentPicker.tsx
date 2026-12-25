@@ -12,23 +12,19 @@ interface Props {
   /** Le pigment marqué comme pris : celui de la cellule, ou celui proposé à la naissance. */
   readonly picked: PigmentId | null;
   readonly onPick: (pigment: PigmentId) => void;
-  /** Le titre du nuancier ; par défaut, « Votre teinte » (la cellule). */
-  readonly title?: string;
+  readonly labelledBy?: string;
 }
 
-/**
- * Le nuancier (ADR 0075) : six pastilles d'aquarelle sur une ligne, et le nom du pigment pris.
- * Une pastille est un bouton de 44 px ; celle qui est prise porte le double filet, et
- * `aria-pressed` le dit (règle F-11).
- */
-export function PigmentPicker({ lang, picked, onPick, title }: Props) {
+export function PigmentPicker({ lang, picked, onPick, labelledBy }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const label = useId();
   return (
-    <div className="pigments" role="group" aria-labelledby={label}>
-      <p className="pigments-label" id={label}>
-        {title ?? t("pigment.label")}
-      </p>
+    <div className="pigments" role="group" aria-labelledby={labelledBy ?? label}>
+      {labelledBy === undefined && (
+        <p className="pigments-label" id={label}>
+          {t("pigment.label")}
+        </p>
+      )}
       <ul className="pigments-row">
         {PIGMENT_IDS.map((id) => (
           <li key={id}>
@@ -46,9 +42,11 @@ export function PigmentPicker({ lang, picked, onPick, title }: Props) {
           </li>
         ))}
       </ul>
-      <p className="pigments-name" aria-hidden="true">
-        {picked === null ? " " : t(`pigment.${picked}`)}
-      </p>
+      {labelledBy === undefined && (
+        <p className="pigments-name" aria-hidden="true">
+          {picked === null ? " " : t(`pigment.${picked}`)}
+        </p>
+      )}
     </div>
   );
 }

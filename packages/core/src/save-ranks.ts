@@ -4,17 +4,10 @@
  * est en cours. Une forme inattendue est refusée (règle B-20).
  */
 import { BALANCE } from "@o27/data";
+import { isCount, isRecord } from "./save-guards";
 import type { PlayerState, RankResearch } from "./types";
 
 type Ranks = Pick<PlayerState, "troopRank" | "rankResearch">;
-
-function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 /** Le plus haut rang que la table ouvre : celui du dernier rang recherché. */
 const TOP = 1 + BALANCE.troopRanks.length;

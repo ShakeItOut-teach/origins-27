@@ -8,6 +8,11 @@ l'icône du camp retirée aussi des Récits), l'ADR 0139 (l'ouverture d'un coffr
 phrase de l'appui long, les réglages de la lame), l'ADR 0151 (le chantier sur la lame, les
 réglages, la file sans « + ») et la charte (`docs/identite/charte.md`, règles G-05, G-06, G-07, G-10, G-30 et G-54). Les questions 1 à 6 (équilibrage) sont
 inscrites dans l'ADR 0145 (complément « Les décisions du 21/12/2026 sur l'équilibrage »).
+Modifiée par l'ADR 0182 (24/12/2026) : les cases de la lame disparaissent, et avec elles les places et
+les listes de séparation des décisions 12, 13 et 15 (`crowding`, `edgeSpot`, `CORE_CROWDING`) ; ce que
+le propriétaire y a choisi reste.
+Modifiée par l'ADR 0179 (24/12/2026) : la pastille réunie de la décision 15 disparaît, la file passe
+dans une rangée sous la lame ; la décision 17 n'a plus d'objet, LP-01 est fait.
 
 ## Contexte
 
@@ -392,6 +397,11 @@ geste et de l'écrire dans la charte comme une règle. » :
       l'écran (`.sheet`), juste au-dessus des onglets, par-dessus la légende, le prochain pas et
       la file (`ui/SlideTools.tsx`, `ui/SlideTools.css`, couche du voile, `--layer-veil`). Son voile
       ne voile rien : la lame reste visible, et le choix s'y voit en direct.
+    - Depuis l'ADR 0179 (25/12/2026), l'eau descend plus bas : la fiche des couleurs se serre à
+      105 px au plus, dans les 108 px gardés sous la plaque. Une ligne de 44 px (« La
+      couleur de … », « D'origine », la croix), puis les six pastilles, dont la prise n'a plus son nom
+      écrit dessous (il reste dit à voix haute). Sous 660 px de haut, la place gardée n'est que de
+      60 à 64 px : ce qui reste caché est mesuré dans l'ADR 0179, « À confirmer ».
     - Elle passe par le seul dialogue du jeu (F-12, `ui/Dialog.tsx`) : la phrase la nomme, le focus
       va à sa croix à l'ouverture (`ui/Dialog.tsx`, `holdDialog` de `game/dialogFocus.ts`), Échap et
       la croix la ferment, et le focus revient au noyau. Pour le fond, elle est modale : toucher à

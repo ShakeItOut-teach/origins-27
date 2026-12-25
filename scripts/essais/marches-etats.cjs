@@ -147,9 +147,10 @@ async function firstQueue(page, width, say, { base, out }) {
   await openTrial(page, { base, tier: 1, change });
   for (const problem of await tierProblems(page, 1)) say(problem);
   await touch(page, byId("tuto-skip"));
+  if ((await page.evaluate(count(byId("queue-round")))) !== 1) say("la file du palier 1 manque");
+  await touch(page, byId("queue-open"));
   if ((await page.evaluate(count(byId("build-queue-line")))) !== 1)
-    say("la file du palier 1 manque");
-  await reveal(page, "build-queue");
+    say("la fiche de la file ne s'ouvre pas au palier 1");
   await shooter(page, out, width)("18-file-des-batiments-au-palier-1");
 }
 

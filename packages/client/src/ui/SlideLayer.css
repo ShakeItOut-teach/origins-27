@@ -1,20 +1,28 @@
-/*
- * Les organites posés sur la lame (ADR 0134, 0150, 0151), chargés avec elle à la demande (règle
- * F-15) : leur gravure détourée qui flotte dans l'eau, leur couleur, le chantier vivant, leur
- * niveau, la file, le prochain pas, et l'organite soulevé par un appui long.
- */
-/* Un organite : une case de la grille, sa gravure détourée au milieu, posée dans l'eau de la lame. */
-.slide-organelle {
+.slide-organelles {
   position: absolute;
-  top: calc(var(--row) * 100% / var(--slide-size));
-  left: calc(var(--col) * 100% / var(--slide-size));
+  inset: 0;
+  pointer-events: none;
+}
+
+.slide-organelles > * {
+  pointer-events: auto;
+}
+
+.slide-organelle,
+.slide-landing {
+  position: absolute;
+  top: calc(var(--y) * (100% - var(--slide-unit)));
+  left: calc(var(--x) * (100% - var(--slide-unit)));
+  width: var(--slide-unit);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.slide-organelle {
   display: grid;
   place-items: center;
-  width: calc(100% / var(--slide-size));
-  aspect-ratio: 1;
   padding: 0;
   border: 0;
-  border-radius: 50%;
   background: transparent;
   color: var(--text);
   cursor: pointer;
@@ -22,28 +30,12 @@
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
-  transform: translate(var(--dx, 0px), var(--dy, 0px));
-  /* Les nombres de sa place, que lisent ses pastilles (expliqués plus bas, avec le minuteur). */
-  --slide-last: calc(var(--slide-size) - 1);
-  --beside: 0;
-  --low: 0;
-  --on-right: clamp(0, var(--col) - var(--slide-last) + 1, 1);
-  --inward: calc(1 - 2 * var(--on-right));
-  --end-col: calc(clamp(0, 1 - var(--col), 1) + var(--on-right));
-  --on-row: calc(clamp(0, 1 - var(--row), 1) + var(--low));
-  --top-corner: calc(clamp(0, 1 - var(--row), 1) * var(--end-col));
-  --bottom-corner: calc(var(--low) * var(--end-col));
-  --row-one: calc(clamp(0, 2 - var(--row), 1) * (1 - var(--on-row)));
-  --row-four: calc(clamp(0, var(--row) - var(--slide-last) + 2, 1) * (1 - var(--on-row)));
-  --side-shift: calc(var(--row-one) * var(--space-1) * 0.5 - var(--row-four) * var(--space-3));
-  --toward: calc(clamp(0, 2 - var(--col), 1) - clamp(0, var(--col) - var(--slide-last) + 2, 1));
-  --edge: 0;
-  --hold: calc(var(--toward) * (var(--end-col) + (1 - var(--end-col)) * var(--edge)));
 }
 
 /* Détourée (ADR 0150) : ni médaillon, ni filet ; la gravure flotte sur la lame, à son rythme. */
 .slide-disc {
   position: relative;
+  pointer-events: none;
   width: calc(100% - var(--space-1));
   aspect-ratio: 1;
   border-radius: 50%;
@@ -92,217 +84,22 @@
   clip-path: inset(calc((1 - var(--done, 0)) * 100%) 0 0 0);
 }
 
-/* Les marques posées sur la lame (ui/SlotMarks.css) ; elles ne flottent pas (G-51). */
-.slide-level,
-.slide-timer,
-.slide-joined,
-.slide-queued,
-.slide-aim {
+.slide-level {
   position: absolute;
+  right: var(--space-1);
+  bottom: var(--space-2);
   z-index: var(--layer-slide-mark);
 }
 
-/*
- * Le niveau, détouré, sans pastille, posé sur l'organite, en bas à droite de sa case (G-06 ;
- * propriétaire, 21/12/2026, ADR 0152, décision 13) : sur le bord du dessin, qu'il cache le moins,
- * un cran en dedans pour ne pas toucher l'anneau du voisin, et assez haut pour que le minuteur d'un
- * voisin de rangée, qui passe à cheval sous sa case, ne le touche pas.
- */
-.slide-level {
-  right: var(--space-1);
-  bottom: var(--space-2);
+.slide-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
 }
 
-/*
- * En chantier, le minuteur à la place du niveau (propriétaire, 21/12/2026, « B », ADR 0152 ;
- * ui/SlotMarks.tsx), sans couvrir la file (G-07), sans entrer dans la case d'un voisin ni toucher
- * son anneau (F-10). Plus large que la case, il va là où il n'y a pas de voisin. Les voisins d'un
- * organite sont sur le tour de la lame : à gauche et à droite sur la rangée du haut ou du bas,
- * dessus et dessous sur une colonne de côté. Donc :
- * - sur une rangée (`--on-row` vaut 1), sous l'organite, à cheval sur le bord de sa case, là où
- *   l'anneau d'un voisin s'écarte et sous le niveau de ce voisin ;
- * - sur une colonne de côté, en bas de sa case, à côté de l'organite, vers la cellule, dans l'eau
- *   qui l'entoure (`--on-right` : la colonne de droite ; `--inward` : 1 si la cellule est à
- *   droite, -1 si elle est à gauche) ; la file se pose au-dessus de lui, et le dessin de
- *   l'organite reste libre. Au-dessus d'un coin du bas (`--row-four`), les deux montent d'un cran
- *   et demi : la file du voisin du bas, posée au-dessus de sa case, ne les touche pas ; à la
- *   première case, ils descendent d'un demi-cran, sous l'anneau du voisin du haut
- *   (`--side-shift`) ;
- * - à un coin du haut (`--top-corner`), un voisin à côté et un dessous : en biais, vers la
- *   cellule, sous le voisin d'à côté et à droite (ou à gauche) de celui du dessous.
- * La file a besoin de nombres de plus : `--beside` vaut 1 quand un voisin est au-dessus (colonne
- * de côté, coins du bas), `--bottom-corner` aux deux coins du bas, `--row-one` et `--row-four`
- * sur la première et la dernière case d'une colonne de côté.
- * Ces nombres sont posés sur `.slide-organelle`, en haut de cette feuille. `--low` (la rangée du
- * bas), `--beside` et `--edge` viennent des classes que le rendu pose sur l'organite
- * (`is-low`, `is-beside`, `is-edge`, ui/SlideOrganelle.tsx) ; les autres, de sa place
- * (`--row`, `--col`).
- */
-.slide-organelle.is-low {
-  --low: 1;
-}
-
-/* Un voisin au-dessus : une colonne de côté sous la rangée du haut, ou un coin du bas. */
-.slide-organelle.is-beside {
-  --beside: 1;
-}
-
-/* Au bout d'une rangée, la case de la colonne de côté est occupée (ui/SlideOrganelle.tsx). */
-.slide-organelle.is-edge {
-  --edge: 1;
-}
-
-/* Le minuteur, en pastille fine : sur une case de 40 px, celle des essais (47 px au téléphone de
-   375 × 812 pendant un chantier, ADR 0152), il tient sous la file. */
-.slide-timer {
-  bottom: calc(-1 * var(--side-shift) - var(--top-corner) * var(--space-3));
-  left: calc(
-    50% + var(--inward) * ((1 - var(--on-row)) * 50% + var(--top-corner) * (50% + var(--space-2)))
-  );
-  translate: calc(
-      var(--on-row) * -50% + var(--top-corner) * var(--inward) * 50% - (1 - var(--on-row)) *
-        var(--on-right) * 100%
-    )
-    calc(var(--on-row) * 50%);
-  padding: 0 var(--space-1);
-  text-align: center;
-}
-
-/*
- * D'autres chantiers attendent : l'icône de la file et leur nombre (G-60), serrés comme dans le
- * tableau (ui/SlideTable.css). Ainsi la pastille est moins large qu'une case : elle ne touche ni
- * l'anneau d'un voisin, ni sa pastille, ni le bord de la lame (F-10, T1-322).
- * - Sur la rangée du haut ou du bas, ses voisins sont à côté : un cran au-dessus de l'organite ;
- *   le minuteur, en chantier, reste seul dessous (ADR 0152).
- * - Quand un voisin est au-dessus (`--beside`) : à côté de l'organite, vers la cellule, en haut
- *   de sa case. Sous la rangée du haut (`--row-one`), un cran plus bas : le minuteur d'un voisin
- *   du haut passe au-dessus. À un coin du bas, en biais, à la hauteur de la case du dessus : à
- *   côté, c'est la case du voisin de rangée.
- */
-.slide-queued {
-  top: calc(
-    var(--beside) * (var(--space-1) + var(--space-2)) - var(--space-2) + var(--row-one) *
-      var(--space-2) - var(--bottom-corner) * 100%
-  );
-  left: calc(50% + var(--beside) * var(--inward) * (50% + var(--space-1)));
-  display: inline-flex;
-  align-items: center;
-  gap: 0;
-  translate: calc(var(--beside) * (50% - var(--on-right) * 100%) - 50%) 0;
-  padding: 0 var(--space-1) 0 0;
-}
-
-.slide-organelle:not(.is-beside):has(> .slide-queued) .on-slot {
-  top: 14px;
-  right: auto;
-  left: 0;
-}
-
-/* En chantier, sur une colonne de côté, la file se pose au-dessus du minuteur, contre la case,
-   du même côté : le dessin de l'organite reste libre (propriétaire, 21/12/2026, ADR 0152). */
-.slide-organelle.is-building .slide-queued {
-  top: calc(
-    var(--beside) * (var(--space-1) + var(--space-2)) - var(--space-2) - (1 - var(--on-row)) *
-      var(--space-1) + var(--side-shift) - var(--bottom-corner) * 100%
-  );
-  left: calc(
-    50% + var(--beside) * var(--inward) * (50% + var(--space-1)) - (1 - var(--on-row)) *
-      var(--inward) * var(--space-1)
-  );
-}
-
-/*
- * En chantier avec une file : le minuteur et la file ne font qu'une pastille, « 12 min · », l'icône
- * de la file, leur nombre (propriétaire, 21/12/2026, « Oui », ADR 0152, décision 15 ;
- * ui/SlotMarks.css). Plus large qu'une case, elle ne passe pas entre les anneaux des voisins : elle
- * va dans l'eau, entre l'organite et la cellule.
- * - Sur la rangée du haut, sous l'organite, un cran après sa case ; sur celle du bas (`--low`),
- *   au-dessus, trois crans avant sa case, pour laisser passer la file d'un voisin de rangée.
- *   Centrée sur l'organite (propriétaire, 21/12/2026, « Oui ») ; au bout d'une rangée, quand la
- *   case de la colonne de côté est occupée (`--edge`, `is-edge`), alignée sur le bord extérieur
- *   de sa case, pour laisser son anneau (`--toward` : 1 à gauche, -1 à droite) ; à un coin du
- *   haut (`--end-col`), en biais, à partir du bord intérieur de sa case. `--hold` les réunit.
- * - À côté d'une colonne (`is-beside`, ui/SlideOrganelle.tsx ; `--beside` ici), en hauteur : le
- *   minuteur dessus, la file dessous, à la place de la file au repos, contre la case, vers la
- *   cellule ; l'eau y est haute et étroite. À un coin du bas, un cran plus haut que sa file : la
- *   file du voisin de rangée, posée au-dessus de sa case, passe dessous.
- * Là où la file d'un voisin attend dans cette eau, la pastille se sépare : le minuteur et la file
- * reprennent les places d'avant (game/slideLayout.ts, `crowding`).
- */
-.slide-joined {
-  top: calc((1 - var(--low)) * (100% + var(--space-1)) - var(--low) * var(--space-3));
-  left: calc(50% + var(--hold) * ((var(--end-col) - 0.5) * 100% + var(--space-1)));
-  translate: calc(var(--hold) * 50% - 50%) calc(var(--low) * -100%);
-}
-
-.slide-organelle.is-beside .slide-joined {
-  top: calc(var(--side-shift) - var(--bottom-corner) * (100% + var(--space-2)));
-  left: calc(50% + var(--inward) * (50% + var(--on-row) * var(--space-1)));
-  flex-direction: column;
-  translate: calc(var(--on-right) * -100%) 0;
-  padding: var(--space-1) var(--space-1) 0;
-}
-
-.slide-organelle.is-beside .slot-mark-dot {
-  display: none;
-}
-
-/*
- * Visé par le prochain pas : l'anneau signature (ui/SlotMarks.css, ui/SignatureRing.css) reste dans la case de
- * l'organite : le minuteur ou la pastille d'un voisin ne le touche pas (F-10). Son nom, lui, se
- * pose sous la case. L'anneau remplace le pointillé : un seul cercle autour de l'organite.
- */
 .slide-organelle.slot-aimed .slide-disc {
   outline: 0;
-}
-
-.slide-aim {
-  top: calc(100% + var(--space-1));
-  left: 50%;
-  z-index: var(--layer-slide-aim);
-  padding: var(--space-1) var(--space-2);
-  transform: translateX(-50%);
-}
-
-/* En chantier, son nom passe sous le minuteur, qui déborde de la case sur la rangée du haut (de la
-   moitié de sa hauteur) et plus bas encore aux coins du haut. */
-.slide-organelle.is-building .slide-aim {
-  top: calc(100% + var(--font-size-1) / 2 + var(--space-2) + var(--top-corner) * var(--space-5));
-}
-
-/* Sur la rangée du bas, son nom passe au-dessus, pour rester sur la lame. */
-.slide-organelle.is-low .slide-aim {
-  top: auto;
-  bottom: calc(100% + var(--space-1));
-}
-
-/* Et au-dessus de la file, posée un cran au-dessus de la case. */
-.slide-organelle.is-low:has(> .slide-queued) .slide-aim {
-  bottom: calc(100% + var(--space-3));
-}
-
-/*
- * Une pastille réunie se pose sous la rangée du haut : le nom d'un organite visé sur cette rangée,
- * le sien ou celui d'un voisin, passe au-delà d'elle, et ne la couvre pas (F-10).
- */
-.slide:has(.slide-organelle.is-joined:not(.is-low, .is-beside))
-  .slide-organelle:not(.is-low, .is-beside)
-  .slide-aim {
-  top: calc(100% + var(--space-6) + var(--space-1));
-}
-
-/*
- * Au-dessus de la rangée du bas, une pastille de chantier (la pastille réunie d'un organite de la
- * rangée, ou celle du Noyau, ui/CellSlots.css), la file d'un coin du bas et le bas de la membrane
- * se partagent l'eau : le nom visé d'un organite de cette rangée n'y tient pas sans couvrir l'un
- * d'eux (T1-322, F-10, F-14). Il passe sous sa case, sur le bord de la lame, au-dessus de la
- * légende.
- */
-.slide:has(.slide-organelle.is-low.is-joined:not(.is-beside), .cell-core-timer, .cell-core-joined)
-  .slide-organelle.is-low
-  .slide-aim {
-  top: calc(100% + var(--space-1));
-  bottom: auto;
 }
 
 /* Choisi pour sa couleur, ou soulevé : un seul anneau, à l'accent (G-07, G-46 ; ADR 0151). */
@@ -312,11 +109,42 @@
   outline-offset: 2px;
 }
 
-/* Soulevé par l'appui long : au-dessus des autres, immobile, et le doigt ne fait plus défiler. */
+.slide-organelle.is-picked::before,
+.slide-organelle.is-dragged::before {
+  content: none;
+}
+
+.slide-organelle.is-movable {
+  touch-action: none;
+}
+
 .slide-organelle.is-dragged {
   z-index: var(--layer-slide-lifted);
+  transform: translate(var(--dx), var(--dy));
   cursor: grabbing;
+}
+
+.slide-organelle.is-landing {
+  animation: slide-land var(--dur-glide) var(--ease-natural);
+}
+
+.slide-landing {
+  border: 1px dashed var(--accent);
+  pointer-events: none;
+}
+
+.slide-sea {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-slide-lifted);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
   touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .slide-organelle.is-dragged .slide-float {
@@ -330,5 +158,11 @@
 
   66% {
     transform: translate(-1.5px, 1.5px) rotate(-1.1deg);
+  }
+}
+
+@keyframes slide-land {
+  from {
+    transform: translate(var(--from-x), var(--from-y));
   }
 }
