@@ -17,5 +17,4 @@ export const frRanks = {
   "ranks.pathRunning": "Cellules filles de niveau {n} : recherche en cours, {d}",
   "ranks.done": "Niveau {n} des cellules filles acquis",
   "ranks.doneText": "Ses cellules filles rejoignent la liste des naissances.",
-  "gesture.rankPathLink": "Cellules filles : chemin du niveau suivant touché",
 } as const;

@@ -31,7 +31,4 @@ export const frReturns = {
   "return.raidsWon": "Attaques lancées, gagnées",
   "return.raidsLost": "Attaques lancées, perdues",
   "return.escorts": "Renforts engagés",
-  "gesture.combatCard": "Carte de combat montrée",
-  "gesture.combatDetail": "« Voir le détail » touché sur une carte de combat",
-  "gesture.returnSummary": "Bilan du retour montré",
 } as const;

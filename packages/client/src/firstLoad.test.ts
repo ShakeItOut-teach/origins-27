@@ -95,4 +95,23 @@ describe("le premier chargement (F-15)", () => {
     expect(disk.existsSync(new URL(path, PACKAGES))).toBe(true);
     expect(first).not.toContain(path);
   });
+
+  it.each([
+    "client/src/game/guardText.ts",
+    "client/src/game/cheat-text.ts",
+    "client/src/game/cheat-judge.ts",
+    "client/src/game/stats-text.ts",
+    "client/src/ui/StatsPanel.tsx",
+    "client/src/ui/CheatPanel.tsx",
+    "data/src/guard.ts",
+    "data/src/i18n/fr/guard-gestures.ts",
+    "data/src/i18n/en/guard-gestures.ts",
+    "data/src/i18n/fr/guard-stats.ts",
+    "data/src/i18n/en/guard-stats.ts",
+    "data/src/i18n/fr/guard-cheat.ts",
+    "data/src/i18n/en/guard-cheat.ts",
+  ])("ne porte pas %s : les textes du gardien viennent avec ses écrans", (path) => {
+    expect(disk.existsSync(new URL(path, PACKAGES))).toBe(true);
+    expect(first).not.toContain(path);
+  });
 });

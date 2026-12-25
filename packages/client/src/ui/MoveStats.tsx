@@ -1,7 +1,7 @@
-import type { TextKey } from "@o27/data";
+import type { GuardKey } from "../game/guardText";
 import type { MoveStats } from "../game/move-stats";
 
-const ROWS: readonly (readonly [keyof MoveStats, TextKey])[] = [
+const ROWS: readonly (readonly [keyof MoveStats, GuardKey])[] = [
   ["given", "stats.move.given"],
   ["moved", "stats.move.moved"],
   ["same", "stats.move.same"],
@@ -17,7 +17,7 @@ export function MoveStatsList({
   t,
   moves,
 }: {
-  readonly t: (key: TextKey) => string;
+  readonly t: (key: GuardKey) => string;
   readonly moves: MoveStats | null;
 }) {
   if (moves === null) return null;

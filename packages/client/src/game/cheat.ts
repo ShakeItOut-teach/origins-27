@@ -1,12 +1,6 @@
-/**
- * L'onglet « Triche » vu du client, pour un gardien (tâche R-142c2 ; spécification R-142, partie
- * 6) : les signalements que le chemin `triche` envoie, relus par le schéma de `data`, et ce que
- * l'écran en dit. Rien n'est cru sur parole : une réponse qui n'a pas la forme du schéma n'est
- * pas montrée. Un champ inconnu, qu'un serveur plus récent ajoute, est écarté sans cacher l'onglet.
- */
-import { CheatViewReadSchema, zoneNameKey } from "@o27/data";
-import type { CheatAccountRead, CheatJudgment, CheatViewRead, TextKey } from "@o27/data";
-import { formatCount, translate } from "./text";
+import { CheatViewReadSchema } from "@o27/data";
+import type { CheatJudgment, CheatViewRead } from "@o27/data";
+import { fillText, formatCount, translate } from "./text";
 import type { Lang } from "./text";
 
 /**
@@ -63,48 +57,6 @@ export function cheatCount(view: CheatViewRead): number {
   return view.signalements.length;
 }
 
-/** Un texte à trou `{n}`, rempli d'un nombre écrit dans la langue du joueur. */
-export function cheatText(key: TextKey, value: number, lang: Lang): string {
-  return translate(lang, key).replace("{n}", formatCount(value, lang));
-}
-
-/** Le jour et l'heure d'un signalement, dans la langue du joueur. */
-export function cheatDate(at: number, lang: Lang): string {
-  return new Date(at).toLocaleString(lang === "fr" ? "fr-FR" : "en-GB", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-/** Le nom d'un compte, ou « Sans nom » s'il n'en a pas. */
-export function cheatName(account: CheatAccountRead, lang: Lang): string {
-  return account.nom ?? translate(lang, "cheat.noName");
-}
-
-/**
- * Ce que le gardien sait d'un compte, sur une ligne : palier, zone, place, monde, puis visiteur
- * ou lié à un e-mail (oui ou non, jamais l'e-mail). Un fait que le serveur n'a pas est sauté.
- */
-export function cheatFacts(account: CheatAccountRead, lang: Lang): string {
-  const facts: (string | null)[] = [
-    account.palier === null ? null : cheatText("cheat.tier", account.palier, lang),
-    account.zone === null ? null : translate(lang, zoneNameKey(account.zone)),
-    account.place === null ? null : cheatText("cheat.place", account.place, lang),
-    account.monde === null ? null : cheatText("cheat.world", account.monde, lang),
-    translate(lang, account.visiteur ? "cheat.visitor" : "cheat.email"),
-  ];
-  return facts.filter((fact) => fact !== null).join(" · ");
-}
-
-/** Dans un pillage : qui profite, qui est pillé, et combien de fois ; rien hors pillage. */
-export function cheatRole(account: CheatAccountRead, lang: Lang): string | null {
-  if (account.role === null) return null;
-  const key = account.role === "profite" ? "cheat.profits" : "cheat.raided";
-  return cheatText(key, account.pillages, lang);
-}
-
 /** Le point rouge de l'entrée « Triche » : combien, et ce que dit le nom du bouton. */
 export interface CheatWaiting {
   readonly count: number;
@@ -114,5 +66,7 @@ export interface CheatWaiting {
 /** Rien tant que la vue n'est pas là, ni quand il ne reste rien à regarder. */
 export function cheatWaiting(view: CheatViewRead | null, lang: Lang): CheatWaiting | undefined {
   const count = view === null ? 0 : cheatCount(view);
-  return count > 0 ? { count, name: cheatText("cheat.entry", count, lang) } : undefined;
+  if (count === 0) return undefined;
+  const name = fillText(translate(lang, "cheat.entry"), { n: formatCount(count, lang) });
+  return { count, name };
 }

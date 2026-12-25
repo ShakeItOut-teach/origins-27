@@ -1,14 +1,23 @@
-import { FRIEND_ARRIVALS, FRIEND_ARRIVAL_GESTURES, en, fr } from "@o27/data";
+import {
+  FRIEND_ARRIVALS,
+  FRIEND_ARRIVAL_GESTURES,
+  en as enCommon,
+  fr as frCommon,
+} from "@o27/data";
+import { enGuard as en, frGuard as fr } from "@o27/data/guard";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { readGestures } from "../game/gesture-stats";
+import { guardScreenText } from "../game/guardText";
 import { GestureStatsList } from "./GestureStats";
 
 function drawn(rows: readonly (readonly [string, number])[]): string {
   const gestures = readGestures(rows.map(([geste, nombre]) => ({ geste, nombre })));
   if (gestures === null) throw new Error("gestes attendus");
-  return renderToStaticMarkup(createElement(GestureStatsList, { t: (key) => fr[key], gestures }));
+  return renderToStaticMarkup(
+    createElement(GestureStatsList, { t: (key) => guardScreenText("fr", key), gestures }),
+  );
 }
 
 describe("les photos de profil sur l'écran du gardien (ADR 0187)", () => {
@@ -47,10 +56,10 @@ describe("les arrivées par un lien d'ami sur l'écran du gardien", () => {
     const list = html.slice(html.indexOf('data-testid="stats-gestures"'));
     names.forEach((name, i) => {
       expect(list).toContain(
-        `<span>${fr[`gesture.${name}`]}</span><strong>${String(101 + i)}</strong>`,
+        `<span>${frCommon[`gesture.${name}`]}</span><strong>${String(101 + i)}</strong>`,
       );
     });
-    for (const texts of [fr, en]) {
+    for (const texts of [frCommon, enCommon]) {
       expect(new Set(names.map((name) => texts[`gesture.${name}`])).size).toBe(names.length);
     }
   });
