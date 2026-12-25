@@ -186,7 +186,6 @@ export function seasonDatesIn(world: World): void {
   });
 }
 
-/** Les fourchettes de `human.test.ts` dans le monde de `MONDES` qui a cette graine. */
 export function seasonDatesOf(seed: number): void {
   const world = MONDES.find((entry) => entry.seed === seed);
   if (world === undefined) throw new Error(`aucun monde de graine ${String(seed)}`);
