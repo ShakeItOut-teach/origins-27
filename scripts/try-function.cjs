@@ -55,6 +55,9 @@ async function main() {
     prendre_jeton: () => !full,
     prendre_place: () => slots++,
     prendre_place_ami: () => ({ place: slots++, naissance: null, hote: null }),
+    lire_amis: () => ({ code: null, amis: [], nouvelles: [] }),
+    donner_code_ami: (a) => a.p_codes[0],
+    purger_nouvelles_ami: () => 0,
     // Le joueur est dans le monde 2 : la foule lue doit être celle de ce monde-là.
     monde_de: () => 2,
     enregistrer(a) {
@@ -663,6 +666,19 @@ async function main() {
       !("nePasLire" in shares.body.shares) &&
       rpcCall("lire_parts_mutations")?.p_saison === 1,
     shares,
+  );
+
+  const [[holder, held]] = states;
+  states.set(holder, { ...held, etat: { ...held.etat, tier: BOB_CARD.tier } });
+  const friends = await post("amis", {});
+  states.set(holder, held);
+  check(
+    "amis : 200, un code de six signes tiré par le serveur, sans ami ni nouvelle",
+    friends.status === 200 &&
+      /^[A-HJKMNP-Z2-9]{6}$/.test(friends.body.code) &&
+      new Set(rpcCall("donner_code_ami")?.p_codes).size > 1 &&
+      friends.body.friends.length + friends.body.news.length === 0,
+    friends,
   );
 
   const FCM = "https://fcm.googleapis.com/fcm/send/essai";

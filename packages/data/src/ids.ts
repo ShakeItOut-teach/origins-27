@@ -414,6 +414,7 @@ export const UI_ELEMENT_IDS = [
   "museum",
   "heroes",
   "heroGrowth",
+  "friends",
 ] as const;
 export type UiElementId = (typeof UI_ELEMENT_IDS)[number];
 

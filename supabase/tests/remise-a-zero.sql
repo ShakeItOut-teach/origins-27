@@ -137,7 +137,7 @@ from (values
   ('usage_ordres', 'garde'), ('usage_refus', 'garde'), ('usage_gestes', 'garde'),
   ('stats_notifications', 'garde'), ('stats_demenagements', 'garde'),
   ('appels_pousser', 'garde'), ('codes_ami', 'garde'), ('invitations', 'garde'),
-  ('amities', 'garde')
+  ('amities', 'garde'), ('nouvelles_ami', 'garde')
 ) as t(nom, sort);
 
 do $$

@@ -6267,12 +6267,14 @@ begin
   insert into public.amities (petit, grand, finie_le) values
     (pg_temp.un(40), pg_temp.un(41), '1970-01-10'), (pg_temp.un(40), pg_temp.un(42), '1970-01-20'),
     (pg_temp.un(40), pg_temp.un(43), '1970-06-01'), (pg_temp.un(40), pg_temp.un(44), null);
-  if public.effacer_saisons_finies('1970-06-01', 1) <> 1
-    or (select count(*) from public.amities a where a.petit = pg_temp.un(40)) <> 3 then
+  n := public.effacer_saisons_finies('1970-06-01', 1);
+  if n <> 1 or (select array_agg(a.grand order by a.grand) from public.amities a
+      where a.petit = pg_temp.un(40))
+      is distinct from array[pg_temp.un(42), pg_temp.un(43), pg_temp.un(44)] then
     raise exception 'ECHEC : les amitiés finies ne s''effacent pas par lots';
   end if;
-  perform public.effacer_saisons_finies('1970-06-01', 100);
-  if exists (select 1 from public.amities a where a.finie_le < '1970-06-01') then
+  n := public.effacer_saisons_finies('1970-06-01', 100);
+  if n <> 1 or exists (select 1 from public.amities a where a.finie_le < '1970-06-01') then
     raise exception 'ECHEC : une amitié finie reste après l''effacement de sa saison';
   end if;
   if (select array_agg(a.grand order by a.grand) from public.amities a
@@ -6289,7 +6291,201 @@ begin
 end;
 $$;
 
-analyze public.codes_ami, public.invitations, public.amities;
+do $$
+declare
+  moi constant uuid := pg_temp.un(50);
+  voisine constant uuid := pg_temp.un(51);
+  lointaine constant uuid := pg_temp.un(52);
+  absente constant uuid := pg_temp.un(53);
+  etrangere constant uuid := pg_temp.un(54);
+  visage constant jsonb := '{"figure":"heros-limule","water":"night","outline":"cilia"}';
+  ailleurs constant jsonb := '{"place":null,"zone":null}';
+  la_saison bigint;
+  avec_voisine bigint;
+  avec_lointaine bigint;
+  avec_absente bigint;
+  rendu jsonb;
+  attendu jsonb;
+  finie timestamptz;
+  derniere bigint;
+  acceptee boolean;
+  les_sortes constant text[] := array['arrive', 'fini'];
+  parties integer[];
+begin
+  if not has_any_column_privilege(
+      (select p.proowner from pg_catalog.pg_proc p
+        where p.oid = 'public.finir_ami(uuid, bigint)'::regprocedure),
+      'auth.users', 'UPDATE') then
+    raise exception 'ECHEC : le propriétaire de finir_ami n''a pas le droit UPDATE sur auth.users';
+  end if;
+  select p.saison into strict la_saison from public.places p where p.joueur = pg_temp.un(1);
+  insert into public.etats_joueur (joueur, saison, etat, version) values
+    (moi, la_saison, '{}', 1), (voisine, la_saison, '{}', 1), (lointaine, la_saison, '{}', 1);
+  insert into public.places (joueur, saison, monde, place) values
+    (moi, la_saison, 3, 10), (voisine, la_saison, 3, 11), (lointaine, la_saison, 4, 11);
+  perform public.montrer_vitrine(moi, la_saison, 10,
+    jsonb_build_object('name', 'Moi', 'zone', 0, 'portrait', visage, 'seenAt', 5));
+  perform public.montrer_vitrine(voisine, la_saison, 11,
+    jsonb_build_object('name', 'Voisine', 'zone', 2, 'portrait', visage, 'seenAt', 5));
+  perform public.montrer_vitrine(lointaine, la_saison, 11,
+    jsonb_build_object('name', 'Lointaine', 'zone', 1, 'portrait', visage, 'seenAt', 5));
+  insert into public.amities (petit, grand) values (moi, voisine) returning numero into avec_voisine;
+  insert into public.amities (petit, grand) values (moi, lointaine)
+  returning numero into avec_lointaine;
+  insert into public.amities (petit, grand) values (moi, absente) returning numero into avec_absente;
+  insert into public.amities (petit, grand) values (voisine, lointaine);
+
+  rendu := public.lire_amis(la_saison, moi, 30, 50);
+  attendu := jsonb_build_object('code', null, 'nouvelles', '[]'::jsonb, 'amis',
+    jsonb_build_array(
+      jsonb_build_object('numero', avec_voisine, 'nom', 'Voisine', 'portrait', visage,
+        'place', 11, 'zone', 2),
+      jsonb_build_object('numero', avec_lointaine, 'nom', 'Lointaine', 'portrait', visage)
+        || ailleurs,
+      jsonb_build_object('numero', avec_absente, 'nom', null, 'portrait', null) || ailleurs));
+  if rendu is distinct from attendu then
+    raise exception 'ECHEC : la page des amis montre autre chose que prévu : %', rendu;
+  end if;
+
+  if public.finir_ami(etrangere, avec_voisine) or public.finir_ami(lointaine, avec_voisine)
+    or public.finir_ami(moi, 0) or public.finir_ami(moi, null) then
+    raise exception 'ECHEC : l''amitié des autres, ou une amitié inconnue, se finit';
+  end if;
+  if public.lire_amis(la_saison, moi, 30, 50) is distinct from attendu
+    or exists (select 1 from public.nouvelles_ami n where n.sorte = 'fini') then
+    raise exception 'ECHEC : finir l''amitié des autres change quelque chose';
+  end if;
+
+  if not public.finir_ami(moi, avec_voisine) then
+    raise exception 'ECHEC : un joueur ne peut pas finir son amitié';
+  end if;
+  update public.amities a set finie_le = '2000-02-02' where a.numero = avec_voisine
+  returning a.finie_le into finie;
+  acceptee := public.finir_ami(moi, avec_voisine) or public.finir_ami(voisine, avec_voisine);
+  if acceptee or (select a.finie_le from public.amities a where a.numero = avec_voisine) <> finie
+    or (select count(*) from public.nouvelles_ami n where n.sorte = 'fini') <> 1 then
+    raise exception 'ECHEC : rejouée, la fin d''une amitié change encore quelque chose';
+  end if;
+  rendu := public.lire_amis(la_saison, moi, 30, 50);
+  if jsonb_array_length(rendu -> 'amis') <> 2 or rendu -> 'nouvelles' <> '[]'::jsonb then
+    raise exception 'ECHEC : l''ancienne amie reste, ou qui finit reçoit la nouvelle : %', rendu;
+  end if;
+  rendu := public.lire_amis(la_saison, voisine, 30, 50);
+  if jsonb_array_length(rendu -> 'amis') <> 1
+    or rendu -> 'nouvelles' is distinct from jsonb_build_array(jsonb_build_object(
+      'numero', (select n.id from public.nouvelles_ami n where n.joueur = voisine),
+      'sorte', 'fini', 'vue', false, 'nom', 'Moi', 'portrait', visage, 'place', 10, 'zone', 0))
+  then
+    raise exception 'ECHEC : l''autre n''apprend pas la fin de l''amitié : %', rendu;
+  end if;
+
+  insert into public.amities (petit, grand) values (moi, voisine);
+  acceptee := public.finir_ami(moi, avec_voisine);
+  if acceptee or jsonb_array_length(public.lire_amis(la_saison, moi, 30, 50) -> 'amis') <> 3 then
+    raise exception 'ECHEC : l''ancien numéro finit l''amitié reprise';
+  end if;
+
+  insert into public.invitations (invite, inviteur, saison, naissance)
+  values (pg_temp.un(55), voisine, la_saison, 'ailleurs'),
+    (pg_temp.un(56), moi, la_saison, 'ailleurs');
+  select max(n.id) into derniere from public.nouvelles_ami n where n.joueur = voisine;
+  rendu := public.lire_amis(la_saison, voisine, 1, 1);
+  if jsonb_array_length(rendu -> 'amis') <> 1 or rendu -> 'nouvelles' is distinct from
+    jsonb_build_array(jsonb_build_object('numero', derniere,
+      'sorte', 'arrive', 'vue', false, 'nom', null, 'portrait', null) || ailleurs) then
+    raise exception 'ECHEC : l''arrivée d''un invité n''est pas la dernière nouvelle : %', rendu;
+  end if;
+  insert into public.nouvelles_ami (joueur, sorte, autre) values (voisine, 'arrive', lointaine);
+  perform public.voir_nouvelles_ami(voisine, derniere, array['arrive']);
+  if jsonb_path_query_array(public.lire_amis(la_saison, voisine, 30, 50), '$.nouvelles[*].vue')
+      <> '[false, true, false]'::jsonb then
+    raise exception 'ECHEC : une nouvelle d''une sorte que le serveur ne montre pas s''éteint';
+  end if;
+  perform public.voir_nouvelles_ami(voisine, derniere, les_sortes);
+  if jsonb_path_query_array(public.lire_amis(la_saison, voisine, 30, 50), '$.nouvelles[*].vue')
+      <> '[false, true, true]'::jsonb then
+    raise exception 'ECHEC : une nouvelle arrivée après la lecture s''éteint sans avoir été montrée';
+  end if;
+  select max(n.id) into derniere from public.nouvelles_ami n;
+  perform public.voir_nouvelles_ami(voisine, derniere, les_sortes);
+  update public.nouvelles_ami n set vue_le = '2000-02-02' where n.joueur = voisine;
+  perform public.voir_nouvelles_ami(voisine, derniere, les_sortes);
+  if exists (select 1 from public.nouvelles_ami n
+      where n.joueur = voisine and n.vue_le is distinct from '2000-02-02')
+    or public.lire_amis(la_saison, voisine, 30, 50) #> '{nouvelles,1,vue}' <> 'true'::jsonb
+    or public.lire_amis(la_saison, moi, 30, 50) #> '{nouvelles,0,vue}' <> 'false'::jsonb then
+    raise exception 'ECHEC : les nouvelles vues ne s''éteignent pas, ou celles d''un autre s''éteignent';
+  end if;
+
+  if public.lire_amis(la_saison, etrangere, 30, 50) is not null
+    or public.donner_code_ami(etrangere, array['SANS22']) is not null then
+    raise exception 'ECHEC : un compte sans partie a une page ou un code';
+  end if;
+  if exists (select 1 from public.codes_ami c where c.joueur = etrangere) then
+    raise exception 'ECHEC : le code refusé à un compte sans partie est gardé';
+  end if;
+  if public.donner_code_ami(moi, array['HATE23', 'NEUF22', 'TARD22']) is distinct from 'NEUF22'
+    or public.donner_code_ami(moi, array['TARD22']) is distinct from 'NEUF22' then
+    raise exception 'ECHEC : le code n''est pas le premier libre, ou change quand on le redemande';
+  end if;
+  if public.lire_amis(la_saison, moi, 30, 50) ->> 'code' is distinct from 'NEUF22' then
+    raise exception 'ECHEC : la page ne montre pas le code donné';
+  end if;
+  if public.donner_code_ami(voisine, array['HATE23', 'NEUF22']) is not null then
+    raise exception 'ECHEC : le code d''un autre est donné';
+  end if;
+  begin
+    perform public.donner_code_ami(voisine, '{}');
+    raise exception 'ECHEC : une liste de codes vide est acceptée';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform public.donner_code_ami(voisine, array['ABC123']);
+    raise exception 'ECHEC : un code au signe interdit est donné';
+  exception when check_violation then null;
+  end;
+
+  if public.regarder_code_ami(la_saison, 'NEUF22')
+      is distinct from jsonb_build_object('nom', 'Moi', 'portrait', visage) || ailleurs
+    or public.regarder_code_ami(la_saison, 'ZZZZZZ') is not null then
+    raise exception 'ECHEC : le lien montre autre chose que le nom et le portrait de qui invite';
+  end if;
+
+  delete from auth.users where id = voisine;
+  if exists (select 1 from public.nouvelles_ami n where voisine in (n.joueur, n.autre))
+    or jsonb_array_length(public.lire_amis(la_saison, moi, 30, 50) -> 'amis') <> 2 then
+    raise exception 'ECHEC : un compte supprimé reste chez ses amis';
+  end if;
+
+  insert into public.nouvelles_ami (joueur, sorte, autre, cree_le) values
+    (moi, 'arrive', lointaine, '1970-01-10'), (moi, 'arrive', lointaine, '1970-01-20'),
+    (moi, 'arrive', lointaine, '1970-06-01');
+  parties[1] := public.purger_nouvelles_ami('1970-06-01', 1);
+  parties[2] := public.purger_nouvelles_ami('1970-06-01', 100);
+  parties[3] := public.purger_nouvelles_ami('1970-06-01', 100);
+  if parties <> array[1, 1, 0]
+    or not exists (select 1 from public.nouvelles_ami n where n.cree_le = '1970-06-01') then
+    raise exception 'ECHEC : les vieilles nouvelles ne partent pas par lots, ou d''autres partent';
+  end if;
+  begin
+    perform public.purger_nouvelles_ami('1970-06-01', 0);
+    raise exception 'ECHEC : une purge sans borne est acceptée';
+  exception when invalid_parameter_value then null;
+  end;
+
+  insert into public.nouvelles_ami (joueur, sorte, autre)
+  select pg_temp.un(40), 'arrive', pg_temp.un(41) from generate_series(1, 2000);
+  insert into public.amities (petit, grand, finie_le)
+  select pg_temp.un(40), pg_temp.un(41), now() from generate_series(1, 2000);
+  insert into public.amities (petit, grand)
+  select p.id, g.id from auth.users p join auth.users g on p.id < g.id
+  where p.id in (select pg_temp.un(n) from generate_series(1, 49) n)
+    and g.id in (select pg_temp.un(n) from generate_series(1, 49) n)
+  on conflict do nothing;
+end;
+$$;
+
+analyze public.codes_ami, public.invitations, public.amities, public.nouvelles_ami;
 set local enable_seqscan = off;
 do $$
 begin
@@ -6298,9 +6494,32 @@ begin
   perform pg_temp.plan_par_index(format(
     'select count(*) from public.amities a where a.finie_le is null '
     'and (a.petit = %L or a.grand = %L)', pg_temp.un(1), pg_temp.un(1)), 'amities', null);
+  perform pg_temp.plan_par_index(format(
+    'select a.numero, case when a.petit = %1$L then a.grand else a.petit end as autre '
+    'from public.amities a '
+    'where a.finie_le is null and (a.petit = %1$L or a.grand = %1$L) '
+    'order by a.numero limit 30', pg_temp.un(50)), 'amities', 'amities_par_grand');
   perform pg_temp.plan_par_index(
     'select a.numero from public.amities a where a.finie_le < ''2000-01-01'' '
     'order by a.finie_le, a.numero limit 100', 'amities', 'amities_finies');
+  perform pg_temp.plan_par_index(format(
+    'select w.id from public.nouvelles_ami w where w.joueur = %L order by w.id desc limit 50',
+    pg_temp.un(50)), 'nouvelles_ami', 'nouvelles_ami_par_joueur');
+  perform pg_temp.plan_par_index(
+    'select w.id from public.nouvelles_ami w where w.cree_le < ''2000-01-01'' '
+    'order by w.cree_le, w.id limit 100', 'nouvelles_ami', 'nouvelles_ami_par_date');
+  perform pg_temp.plan_par_index(format(
+    'select 1 from auth.users u where u.id in ('
+    'select unnest(array[a.petit, a.grand]) from public.amities a '
+    'where a.numero = %1$s and a.finie_le is null and (a.petit = %2$L or a.grand = %2$L)) '
+    'order by u.id for key share of u',
+    (select max(a.numero) from public.amities a where a.finie_le is null), pg_temp.un(1)),
+    'users', 'users_pkey');
+  perform pg_temp.plan_par_index(format(
+    'update public.nouvelles_ami n set vue_le = now() where n.joueur = %L and n.vue_le is null '
+    'and n.id <= %s and n.sorte = any (array[''arrive'', ''fini''])',
+    pg_temp.un(50), (select max(n.id) from public.nouvelles_ami n)),
+    'nouvelles_ami', 'nouvelles_ami_par_joueur');
 end;
 $$;
 set local enable_seqscan = on;
@@ -6311,6 +6530,15 @@ begin
   if public.lire_hote_ami(1, '00000000-0000-4000-8000-0000a1000060', 'HATE23') is null then
     raise exception 'ECHEC : le serveur ne lit pas qui invite';
   end if;
+  if public.regarder_code_ami(1, 'NEUF22') is null
+    or public.lire_amis(1, '00000000-0000-4000-8000-0000a1000050', 30, 50) is null
+    or public.donner_code_ami('00000000-0000-4000-8000-0000a1000050', array['TARD22']) is null
+    or public.finir_ami('00000000-0000-4000-8000-0000a1000050', 0)
+    or public.purger_nouvelles_ami('1970-01-01', 1) <> 0 then
+    raise exception 'ECHEC : le serveur ne tient pas la page des amis';
+  end if;
+  perform public.voir_nouvelles_ami('00000000-0000-4000-8000-0000a1000050', 0,
+    array['arrive', 'fini']);
 end;
 $$;
 reset role;
@@ -6328,7 +6556,16 @@ begin
       'insert into public.codes_ami (joueur, code) values (gen_random_uuid(), ''ABCDEF'')',
       'delete from public.amities',
       'select public.lire_hote_ami(1, gen_random_uuid(), ''HATE23'')',
-      'select public.prendre_place_ami(1, gen_random_uuid(), 500, 10, 30, ''HATE23'', ''{}'', ''{}'')'
+      'select public.prendre_place_ami(1, gen_random_uuid(), 500, 10, 30, ''HATE23'', ''{}'', ''{}'')',
+      'select 1 from public.nouvelles_ami',
+      'delete from public.nouvelles_ami',
+      'select public.donner_code_ami(gen_random_uuid(), ''{ABCDEF}'')',
+      'select public.fiche_ami(1, 1, gen_random_uuid())',
+      'select public.lire_amis(1, gen_random_uuid(), 30, 50)',
+      'select public.regarder_code_ami(1, ''HATE23'')',
+      'select public.finir_ami(gen_random_uuid(), 1)',
+      'select public.voir_nouvelles_ami(gen_random_uuid(), 1, ''{arrive}'')',
+      'select public.purger_nouvelles_ami(now(), 1)'
     ] loop
       begin
         execute format('set local role %I', un_role);

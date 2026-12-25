@@ -5452,6 +5452,13 @@ au-delà (`friendBornFar`), à moins de 25 (`friendBornClose`), à une place d'i
 sien est plein (`friendBornFull`) ou parce qu'il n'y a pas de place (`friendBornElsewhere`). La distance est celle des deux vraies cases. Un
 invité naît dans la première zone : si son ami a déjà monté, l'arrivée est presque toujours « au-delà ».
 
+## 2026-12-25 — Les nouvelles des amis (ADR 0199, aucun chiffre existant changé)
+
+Deux chiffres nouveaux dans `FRIENDS` (`packages/data/src/friends.ts`) : `newsKeepDays: 30` et `newsShown: 50`.
+
+- **D'où ils viennent** : les 30 jours, de la conception (7.1) ; les 50 nouvelles montrées, **choix de Claude, à confirmer**.
+- **Ce que cela change** : rien au jeu, ce sont des bornes de lecture et d'effacement. **Mesure avant et après** : aucune, pour cette raison.
+
 ## 2026-12-25 — Les cellules filles de niveau 2 sans attendre aucun jour (ADR 0200)
 
 - **Intention** : qui a les organites, les ressources et le temps a ses cellules filles de niveau 2, sans date. « non c'est trop
