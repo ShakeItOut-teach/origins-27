@@ -701,7 +701,7 @@ function OrganelleSheet({
   const shown = sheetShownFor(state, id);
   // Le Centrosome bâti prend tout l'écran : on y choisit ses cellules filles (ADR 0087).
   const shape = sheetShape(id, level);
-  const legend = useLegend(shape.full ? "foldHelpCentrosome" : "legendSheet");
+  const legend = useLegend(shape.gesture, `${id} ${shape.gesture}`);
   // Le niveau une fois achevés le chantier en cours et la file : on prévoit à partir de lui.
   const planned = plannedLevel(state, id);
   // Un chantier en cours sans place dans la file : le prix et le bouton restent, éteints, et la
