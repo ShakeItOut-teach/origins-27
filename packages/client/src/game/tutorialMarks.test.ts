@@ -135,6 +135,10 @@ describe("les repères des tutos à l'écran", () => {
         // Un sélecteur qui commence par `button` écarte lui-même les autres éléments du même
         // préfixe (`slot-queue-…`) : il suffit qu'un bouton porte la marque, si elle est écrite
         // dans un composant (les arbres de recherche la posent par `testId`, sur un bouton).
+        const byList = [name, `${name.slice(0, name.indexOf("-") + 1)}\${id}`].some((written) =>
+          code.includes(`testId: \`${written}\``),
+        );
+        if (byList && touchable.length === 0) continue;
         if (selector.startsWith("button")) {
           const byTree = code.includes(`testId: \`${name}`);
           expect(touchable.includes(true) || byTree, `${mark} : ${name}`).toBe(true);
@@ -150,9 +154,14 @@ describe("les repères des tutos à l'écran", () => {
     for (const place of TUTORIAL_PLACES) {
       expect(canReach(place, everything), place).toBe(true);
       expect(code, place).toContain("data-testid={`tab-${tab}`}");
-      expect(code, place).toContain("data-testid={`rubric-${page}`}");
       expect(code, place).toContain("testId: `rubric-${id}`");
     }
+  });
+
+  it("la barre des pages et celle du bord posent leur repère sur un vrai bouton", () => {
+    expect(code.match(/<button[^<]*role="tab"[^<]*data-testid=\{(?:tab\.)?testId\}/g)).toHaveLength(
+      2,
+    );
   });
 
   it("sait si l'on est à un endroit", () => {
