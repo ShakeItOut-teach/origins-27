@@ -12,10 +12,10 @@
   border: var(--line);
   border-radius: var(--radius);
   background: var(--panel);
-  color: var(--ink);
+  color: var(--text);
   font-family: var(--font-text);
   font-weight: 600;
-  font-size: 16px;
+  font-size: var(--font-size-3);
   text-align: left;
   cursor: pointer;
 }
@@ -25,9 +25,9 @@
   gap: var(--space-1);
   justify-items: start;
   padding: var(--space-3);
-  border: 2px dashed var(--ink-soft);
+  border: var(--line);
   border-radius: var(--radius);
-  font-size: 15px;
+  font-size: var(--font-size-3);
 }
 
 .menu-back {
@@ -42,7 +42,7 @@
 .legal {
   display: grid;
   gap: var(--space-2);
-  font-size: 15px;
+  font-size: var(--font-size-3);
 }
 
 .legal p {

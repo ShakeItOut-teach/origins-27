@@ -24,3 +24,12 @@ describe("la feuille du Profil", () => {
     );
   });
 });
+
+describe("la feuille des Réglages", () => {
+  it("ne prend que les jetons de la charte : taille, encre et filet", () => {
+    const settings = readSheet("../ui/SettingsTab.css");
+    expect(settings).not.toMatch(/font-size: \d|--ink|dashed/);
+    expect(declared(settings, ".menu-entry", "font-size")).toBe("var(--font-size-3)");
+    expect(declared(settings, ".menu-install", "border")).toBe("var(--line)");
+  });
+});
