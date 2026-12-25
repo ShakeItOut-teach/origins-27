@@ -6,6 +6,7 @@ version 41. Pas de migration de la base.
 Change en partie l'ADR 0104 (les Jonctions, l'ambassade, l'ordre de changer de bannière), l'ADR 0125 (sa page), l'ADR 0176
 (son rôle), l'ADR 0188 (son « ? »), l'ADR 0200 (ce que demande le niveau 4 des cellules filles). Suit l'ADR 0135, partie 6
 (`RETIRED_ORGANELLES`), et l'ADR 0136 (le remboursement). Complète l'ADR 0038 et l'ADR 0203.
+Changée en partie par l'ADR 0197 (25/12/2026) : le niveau 4 et la sortie des eaux demandent aussi le Spliceosome.
 
 **Cette branche ne part pas en ligne seule** : voir « Équilibre ».
 

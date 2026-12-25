@@ -1,0 +1,146 @@
+# ADR 0197 — Le Spliceosome transforme les cellules filles
+
+Date : 2026-12-25 · État : les règles sont **décidées par le propriétaire** ; ce qui est sous « Choix de Claude, à confirmer » est
+une proposition de notre part. Branche `spliceosome`, partie de `jonctions-retirees`. Sauvegarde : version 42. Pas de migration
+de la base.
+Change en partie l'ADR 0201 (le niveau 4 des cellules filles et la sortie des eaux demandent un organite de plus). Suit
+l'ADR 0082 (la minute d'« Annuler »), l'ADR 0096 (la file de cinq lots) et l'ADR 0200 (aucun jour attendu).
+
+**Trois contrôles de la saison et un du tournoi restent rouges** : voir « Équilibre ». Aucun seuil n'a bougé.
+
+## Contexte
+
+Les anciennes cellules filles perdent leur intérêt quand un niveau plus fort s'ouvre. Le propriétaire veut les faire monter, dans
+un bâtiment qui prend la place des Jonctions. Ses réponses du 25/12/2026, mot pour mot :
+
+> « 31 non c'est trop long si on est actif on est sans possibilité de monter nos troupes / 32 oui / 33 oui on a pas un bâtiment
+> inutile qui mène à l'océan ou qui existe déjà dans notre barre du bas ? / 34 non il faudra au joueur annuler le lvl up et
+> sortir les troupes. / 35 oui ! »
+
+> « 37. Remplacer les Jonctions par le Spliceosome ? Oui mais qui arrive au bon moment. / 38. Moitié du prix rendue après la
+> première minute ? Oui »
+
+> « Pas besoin d'expliquer cela avec une phrase. Les joueurs le découvriront s'ils annulent dans ce bâtiment et c'est comme ça »
+
+> « ne bloquons pas le jour 5 mais bien seulement par les ressources nécessaires et le temps. Donc dès que les T2 sont
+> recherchées le bâtiment s'ouvre possiblement à construire »
+
+> « vers le supérieur. Seulement +1. On peut y proposer un bouton "lvl max" et lui compte toutes les évolutions […] Ex T1 à T3 =
+> prix T2 + prix T3 et temps additionnés aussi (3x leur temps) »
+
+La question 34 demandait si les troupes en attente pouvaient partir et défendre pendant leur transformation : c'est non.
+
+## Décision
+
+1. **Le Spliceosome se bâtit dès que la première recherche de cellules filles est finie.** Ni jour, ni palier de plus. Avant, il
+   n'existe nulle part et ses ordres sont refusés. Ses prix et ses durées sont ceux du Réticulum.
+2. **Il remplace les Jonctions** : la recherche du niveau 4 le demande au niveau 12, et la sortie des eaux au niveau 20. Le Noyau le
+   demande à ses rangs impairs, comme elles, dès qu'il est ouvert.
+3. **Une transformation monte d'un niveau, ou jusqu'au plus haut niveau recherché.** Le prix et le temps de chaque étape
+   s'additionnent. Chaque étape coûte 10 % de moins que la naissance de la cellule visée, et dure trois fois plus longtemps à niveau
+   de bâtiment égal. L'ancienne cellule est perdue. Chaque niveau du bâtiment accélère, comme le Centrosome.
+4. **Sa file est à lui** : un lot en cours et cinq en attente, en même temps que les naissances.
+5. **Les cellules envoyées sont enfermées.** Elles ne partent pas et ne défendent pas.
+6. **« Annuler » est possible tout du long.** La première minute, tout revient. Ensuite les cellules pas encore transformées
+   ressortent, avec la moitié de leur prix. Aucune phrase ne l'explique.
+
+**Choix de Claude, à confirmer :**
+
+7. **Les enfermées mangent, comptent dans la puissance et au tournoi**, comme avant leur envoi. Sinon, s'enfermer ferait baisser
+   sa puissance, donc la taille de ses adversaires, et supprimerait l'entretien.
+8. **Un espion ne les voit pas** : il compte ce qui défend.
+9. **Un lot sort par petits groupes**, vingt au plus : une par une jusqu'à vingt cellules, cinq par cinq pour cent. Le temps total
+   ne change pas. Sans cela, un lot de milliers de cellules ferait un calcul par cellule au retour d'une longue absence (B-22).
+10. **La famine prend d'abord les cellules libres**, puis les enfermées du dernier lot, avec la moitié de leur prix rendue.
+11. **« Annuler » retire le dernier lot** ; plusieurs appuis vident la file. La minute est propre à chaque lot. Elle se ferme si une
+    attaque ou une frappe du Léviathan est tombée depuis l'envoi : sinon on s'abriterait gratuitement.
+12. **Un niveau de bâtiment gagné en route** sert dès le groupe suivant.
+13. **Deux lots pareils ne se regroupent pas** : chacun garde son prix et sa minute.
+
+## L'abri avant une attaque
+
+Enfermer ses troupes les met à l'abri. C'est permis, et ça se paie :
+
+- passé la première minute, les ressortir coûte entre 1,03 et 1,86 fois ce que coûterait de faire renaître les mêmes cellules. S'abriter
+  puis annuler revient donc toujours plus cher que de les perdre ; un essai le tient pour les quinze passages ;
+- la base reste sans elles : l'attaquant gagne plus facilement et pille ;
+- qui voulait de toute façon transformer ses troupes les abrite, lui, sans rien payer de plus. Une fermeture de cet abri-là
+  demanderait de les laisser mourir enfermées, ce que le propriétaire n'a pas demandé.
+
+## Ce qui a été fait
+
+- `core` : `advance` faisait avancer les naissances d'un bond. Il fait maintenant avancer les deux files d'un seul bond
+  (`growth.ts`) : une transformation au milieu d'un lot de naissances ne coupe plus ce bond. L'essai `budget.test.ts` compte les
+  tours : moins de 500 pour 27 jours d'absence, quelle que soit la taille des lots.
+- Une transformation n'est pas une naissance : elle ne compte ni pour les quêtes ni pour les évolutions qui comptent les naissances.
+- `transformTroop {troop, into, count}` : schéma strict, rejoué sans effet, essayé par le serveur, deux ordres en même temps compris.
+- « Annuler » réemploie l'ordre `undoStart`, avec la cible `splicing`.
+- `SAVE_VERSION` 42 : `splicing` vide et un Spliceosome au niveau 0. Les parties en version 36, 40 et 41 s'ouvrent et gardent tout.
+- Un site resté ouvert pendant la mise en ligne (C-16) ne sait pas lire la version 42 : il s'arrête et propose de recharger (R-06),
+  comme pour la version 41.
+- L'organite est sur la cellule, à gauche du Centrosome, et s'améliore comme les autres. **Son écran n'est pas fait** : il vient
+  ensuite, sur la même branche. Sa gravure est provisoire, tirée du dessin de la planche.
+- Le cercle de la cellule d'une saison fermée a une place de plus : il part plus près du bas et grandit d'un centième, pour qu'aucune
+  étiquette n'en touche une autre à 320 px.
+
+## Équilibre
+
+Quarante saisons de robots, huit mondes par rythme, médiane (de la plus tôt à la plus tard).
+
+| Rythme               | Tout au rang 20, avec Jonctions | Sans Jonctions | Avec le Spliceosome | Sortie des eaux |
+| -------------------- | ------------------------------- | -------------- | ------------------- | --------------- |
+| Dix visites par jour | 23 (22 à 24)                    | 21,5 (20 à 22) | 22 (21 à 24)        | 23 (22 à 25)    |
+| Grand pilleur        | 23 (21 à 24)                    | 20,5 (19 à 22) | 22 (21 à 23)        | 23 (23 à 24)    |
+| Quatre visites       | 22 (22 à 23)                    | 20,5 (20 à 21) | 23 (21 à 23)        | 24 (23 à 24)    |
+| Deux visites         | 22,5 (22 à 23)                  | 21,5 (21 à 22) | 23,5 (23 à 24)      | 25 (24 à 25)    |
+| Ne pille jamais      | après la fin (25 au mieux)      | 24 (21 à 27)   | 27 (23 au mieux)    | après la fin    |
+
+Seize contrôles étaient rouges au départ. **Il en reste quatre, et aucun seuil n'a été touché** :
+
+| Contrôle                                                 | Voulu     | Mesuré                 |
+| -------------------------------------------------------- | --------- | ---------------------- |
+| Monde 77 : le présent a tout au rang 20                  | jour 22   | jour 21                |
+| Qui ne pille jamais a tout au rang 20, au plus tôt       | jour 25   | jour 23, dans 2 mondes |
+| Part du héros dans la force d'une unité, chez le présent | 5 %       | 4,79 %                 |
+| Tournoi : le présent bat les organismes simulés          | 60 à 90 % | 100 %                  |
+
+Les deux premiers viennent de ce que transformer rend un joueur plus fort. Bâti et jamais utilisé, le bâtiment donne 23,5, 23, 22,
+23,5 et 27, mais laisse sept contrôles rouges. Vingt-quatre mondes au lieu de huit disent la même chose : le présent finit au jour 21
+dans trois mondes sur vingt-quatre, qui ne pille jamais avant le jour 25 dans quatre. Les deux derniers se comparent à une force
+que les joueurs dépassent maintenant.
+
+Quatre réglages ont été essayés : le prix entier au lieu de 90 %, quatre fois plus long au lieu de trois, un bâtiment moins
+rapide, un bâtiment 25 % plus cher. Aucun ne rend tout vert ; les dates bougent d'un jour, dans le bruit des mondes.
+
+**À décider par le propriétaire, un par un :**
+
+- accepter que le présent finisse au jour 21 dans un monde sur huit ;
+- accepter que qui ne pille jamais finisse dès le jour 23 dans les mondes les plus doux ;
+- relever un peu la force des héros, ou accepter 4,8 % ;
+- donner aux organismes simulés du tournoi des troupes à la hauteur du Spliceosome : leur armée suit une courbe réglée
+  avant lui.
+
+## Mesure (C-17)
+
+À chaque envoi réussi : `spliceNext` ou `spliceFar` (un niveau, ou plusieurs d'un coup), et `spliceCells` ou `spliceFarCells`, le nombre
+de cellules. Le compteur s'arrête à 1 000 cellules par envoi ; la limite habituelle de 100 aurait caché les gros lots. Cela dira si le
+bâtiment sert, et si « Lvl max » vaut sa place.
+
+## Comment jouent les robots
+
+Le robot bâtit le Spliceosome dès qu'il s'ouvre, comme les autres organites. Il transforme quand ses réserves paieraient plus de
+naissances que sa nourriture n'en permet : la plus vieille troupe d'abord, vers le plus haut niveau, sans dépasser ce qui sera prêt à
+sa prochaine visite. Il garde ses Porteuses, qui portent le butin. Un joueur ferait pareil : une troupe plus forte pour presque la même
+nourriture. Cette règle était écrite avant la première mesure.
+
+## Écarté
+
+- **Laisser les cellules en attente défendre** : refusé par le propriétaire (question 34).
+- **Dire à l'écran que la moitié du prix revient** : il ne le veut pas.
+- **Changer un seuil ou une date pour finir au vert** : c'est une décision du propriétaire.
+- **Faire transformer moins les robots** : ils mesureraient un jeu que personne ne joue.
+
+## Trouvé en route, pas corrigé ici
+
+Une file d'un million de naissances, réserves vides, coûte 78 107 tours au retour de 27 jours d'absence : la famine se calcule
+naissance par naissance. C'était déjà vrai sans le Spliceosome (B-22). À reprendre à part.

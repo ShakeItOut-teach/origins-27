@@ -5584,3 +5584,46 @@ C'est le bâtiment en moins qui avance la fin de saison, pas les recherches.
 **Suite.** À remesurer avec le Spliceosome, qui rend un douzième bâtiment. Les deux branches partent en ligne ensemble.
 
 **Pas mesuré** : de vrais joueurs ; une partie en cours qui reçoit le remboursement.
+
+## 2026-12-25 — Le Spliceosome, à la place des Jonctions (ADR 0197)
+
+**Intention.** Faire servir les anciennes cellules filles, et rendre le douzième bâtiment que la fin de saison a perdu avec les
+Jonctions. Le propriétaire : « 37. Remplacer les Jonctions par le Spliceosome ? Oui mais qui arrive au bon moment. »
+
+**Changement.** Un organite de plus, aux prix et durées du Réticulum, ouvert à la fin de la première recherche de cellules filles.
+Demandé au niveau 12 par leur niveau 4, au niveau 20 par la sortie des eaux. Une étape de transformation : 90 % du prix et 300 % de
+la durée d'une naissance de la cellule visée. Moitié du prix rendue après la minute. Aucun autre chiffre n'a bougé.
+
+**Mesure avant et après.** Quarante saisons : cinq rythmes, huit mondes. Médiane, puis la plus tôt et la plus tard. « Avant » : sans
+Jonctions ni Spliceosome.
+
+| Rythme               | Tout au rang 20, avant | bâti, pas utilisé | bâti et utilisé  | Sortie des eaux, avant | après          | Puissance finale, avant | après   |
+| -------------------- | ---------------------- | ----------------- | ---------------- | ---------------------- | -------------- | ----------------------- | ------- |
+| Dix visites par jour | 21,5 (20 à 22)         | 23,5 (22 à 24)    | 22 (21 à 24)     | 22,5 (21 à 23)         | 23 (22 à 25)   | 201 907                 | 205 269 |
+| Grand pilleur        | 20,5 (19 à 22)         | 23 (21 à 25)      | 22 (21 à 23)     | 22 (20 à 23)           | 23 (23 à 24)   | 250 292                 | 255 456 |
+| Quatre visites       | 20,5 (20 à 21)         | 22 (22 à 24)      | 23 (21 à 23)     | 21,5 (21 à 23)         | 24 (23 à 24)   | 161 890                 | 162 687 |
+| Deux visites         | 21,5 (21 à 22)         | 23,5 (23 à 24)    | 23,5 (23 à 24)   | 22,5 (22 à 23)         | 25 (24 à 25)   | 63 429                  | 71 299  |
+| Ne pille jamais      | 24 (21 à 27)           | 27 (24 au mieux)  | 27 (23 au mieux) | 25 ; 7 sur 8           | 3 mondes sur 8 | 161 826                 | 150 591 |
+
+| Usage par saison, médiane           | Dix visites | Grand pilleur | Quatre visites | Deux visites | Ne pille jamais |
+| ----------------------------------- | ----------- | ------------- | -------------- | ------------ | --------------- |
+| Lots                                | 115         | 86            | 61,5           | 9            | 151             |
+| Cellules transformées               | 1 963       | 1 784         | 1 580          | 449          | 1 837           |
+| dont de plusieurs niveaux d'un coup | 79          | 0             | 247            | 90           | 264             |
+| Bâti au jour                        | 1           | 1             | 2              | 4            | 1               |
+
+Seize autres mondes : le présent finit au jour 21 dans 2 sur 16, qui ne pille jamais avant le jour 25 dans 2 sur 16.
+
+**Réglages essayés, pas gardés.** Prix entier : présent 22, qui ne pille jamais au jour 24 au plus tôt, héros 4,83 %. Bâtiment à 10 % de
+vitesse par niveau : présent 23 (22 à 24), mais quatre visites au jour 24 dans deux mondes, héros 4,82 %. Quatre fois plus long : jour 21
+au plus tôt, héros 4,85 %. Bâtiment 25 % plus cher : présent 22,5 (21 à 24), héros 4,86 %. Aucun ne rend tout vert.
+
+**Contrôles rouges, laissés tels quels.** Seize avant, quatre après. Aucun seuil n'a bougé.
+
+- `packages/bots/src/tournoi.test.ts` : le présent bat 100 % des organismes simulés (attendu 60 à 90 %). **Il était vert avant.**
+- `pnpm test:mondes`, 27 réussis sur 30 : le présent du monde 77 au jour 21 (attendu 22) ; qui ne pille jamais au jour 23 dans deux
+  mondes (attendu 25) ; la part du héros du présent à 4,79 % (attendu 5 %).
+
+**Suite.** Quatre décisions du propriétaire, listées dans l'ADR 0197.
+
+**Pas mesuré** : de vrais joueurs ; un joueur qui s'abrite avant une attaque ; un joueur qui transforme ses Porteuses.
