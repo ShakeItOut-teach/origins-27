@@ -23,7 +23,7 @@ export function QueueSheet(props: {
   return (
     <Dialog
       veilClassName="veil veil-bottom sheet-side queue-veil"
-      className="sheet sheet-tall queue-sheet"
+      className="sheet queue-sheet"
       testId="build-queue"
       close={{ label: closeLabel, onClose }}
       returnFocus={() =>

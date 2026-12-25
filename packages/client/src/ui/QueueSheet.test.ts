@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { queueLegend } from "../game/cellLegend";
+import { declared } from "../game/sheetRules";
+import { readSheet } from "../game/tokenSheet.fixture";
 import { walk } from "./heldHooks.fixture";
 import { QueueSheet } from "./QueueSheet";
 
@@ -74,6 +76,23 @@ describe("la fiche de la file des chantiers (ADR 0179)", () => {
     expect(html.match(/data-testid="unqueue"/g)).toHaveLength(1);
     expect(html).toMatch(
       /aria-label="Retirer Mitochondrie, niveau 5, de la file\s:\sson prix vous est rendu\."/u,
+    );
+  });
+
+  it("ne passe pas le milieu de l'écran, et sa croix reste en haut quand elle défile (F-14, G-16)", () => {
+    const css = readSheet("../ui/QueueSheet.css");
+    expect(declared(css, ".sheet.queue-sheet", "max-height")).toBe(
+      "calc(50dvh - var(--tabs-room, 0px))",
+    );
+    expect(shown(queued())).not.toContain("sheet-tall");
+    const head = ".queue-sheet-head:not(:has(.legend))";
+    expect(declared(css, head, "position")).toBe("sticky");
+    expect(declared(css, head, "background")).toBe("var(--panel)");
+  });
+
+  it("à l'ordinateur, elle garde la largeur commune des fiches de côté : elle ne couvre pas la page (G-16)", () => {
+    expect(readSheet("../ui/QueueSheet.css")).not.toMatch(
+      /\.queue-veil\s*\{[^}]*grid-template-columns/,
     );
   });
 
