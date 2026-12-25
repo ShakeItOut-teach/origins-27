@@ -9,7 +9,7 @@ import { BALANCE, CHEAT, ORGANELLE_IDS } from "@o27/data";
 import type { ChatMessage, ChatRepository, HiddenPlayer } from "./chat";
 import { CHAT_LIMITS } from "./chat";
 import type { CommunityRepository } from "./community";
-import { DbFailure, isRecord, mustCall, unreadable } from "./db";
+import { dataOf, isRecord, mustCall, unreadable } from "./db";
 import type { DbClient } from "./db";
 import type { PoliticsRepository } from "./politics";
 import type { Outcome, Repository, StoredPlayer } from "./service";
@@ -126,21 +126,19 @@ function playersOf(db: DbClient, season: number, player: string): Repository {
       );
     },
     async load(id) {
-      const { data, error } = await db
-        .from("etats_joueur")
-        .select("etat, version")
-        .eq("joueur", id)
-        .maybeSingle();
-      if (error !== null) throw new DbFailure(error);
+      const data = dataOf(
+        await db.from("etats_joueur").select("etat, version").eq("joueur", id).maybeSingle(),
+      );
       return data === null ? null : readStored(data);
     },
     async loadMany(ids) {
-      const { data, error } = await db
-        .from("etats_joueur")
-        .select("joueur, etat, version")
-        .in("joueur", ids)
-        .limit(ids.length);
-      if (error !== null) throw new DbFailure(error);
+      const data = dataOf(
+        await db
+          .from("etats_joueur")
+          .select("joueur, etat, version")
+          .in("joueur", ids)
+          .limit(ids.length),
+      );
       if (!Array.isArray(data)) throw unreadable("etats_joueur");
       return new Map(
         data.map((row: unknown) => {
@@ -150,13 +148,9 @@ function playersOf(db: DbClient, season: number, player: string): Repository {
       );
     },
     async findOutcome(id, orderId) {
-      const { data, error } = await db
-        .from("ordres")
-        .select("resultat")
-        .eq("joueur", id)
-        .eq("id", orderId)
-        .maybeSingle();
-      if (error !== null) throw new DbFailure(error);
+      const data = dataOf(
+        await db.from("ordres").select("resultat").eq("joueur", id).eq("id", orderId).maybeSingle(),
+      );
       if (data === null) return null;
       if (!isRecord(data) || !isOutcome(data.resultat)) throw unreadable("ordres");
       return data.resultat;
