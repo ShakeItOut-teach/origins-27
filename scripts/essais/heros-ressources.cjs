@@ -105,6 +105,11 @@ const STATES = {
       [PLESIO, 0, 999],
     ],
   }),
+  nom: purse({
+    amber: 987654,
+    heroes: [[LIMULE, 0, 999, "offense"]],
+    more: "state.zone = 4; state.seed = 11;",
+  }),
   attaque: purse({ amber: 64, heroes: [[LIMULE, 0, 7, "offense"]], more: ATTACKED }),
 };
 
@@ -218,6 +223,16 @@ async function symbiosome(page, size, name, target) {
   return found;
 }
 
+async function longName(page) {
+  return page.evaluate(`(() => {
+    const name = document.querySelector(".slide-species").getBoundingClientRect();
+    const tongue = ${TONGUE}.getBoundingClientRect();
+    if (document.querySelector(".slide-tip") !== null) return ["l'astuce est encore là"];
+    const apart = name.right <= tongue.left || name.top >= tongue.bottom;
+    return apart ? [] : ["le nom de l'espèce passe sous la languette"];
+  })()`);
+}
+
 const SCENES = [
   { name: "rien", state: "rien", gone: true },
   { name: "avant", state: "avant", gone: true },
@@ -236,6 +251,12 @@ const SCENES = [
   },
   { name: "beaucoup", state: "beaucoup", walk: true },
   { name: "attaque", state: "attaque", walk: true, sign: ".attack-band" },
+  {
+    name: "nom",
+    state: "nom",
+    local: { "o27.lame-astuce.v1": '{"lift":true,"menu":true}' },
+    act: longName,
+  },
   { name: "tuto", state: "proche", local: { "o27.tutos.v1": null } },
 ];
 
