@@ -1262,7 +1262,8 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   d'écart ce n'est pas grave. ce ne sont pas des tricheurs ce sont juste des amis qui jouent
   ensemble » (ADR 0061, avec notre lecture de ces 20 %).
 - **Attend :** la liste d'amis (ADR 0186, branche `amis-donnees`) pour le signal des amis (R-142g),
-  que construit la branche `amis-triche` ; le propriétaire,
+  que construit la branche `amis-triche` ; entre amis, l'ami pillé reçoit un avertissement à lui, rien de plus en attendant la
+  réponse du propriétaire, et R-142e comme R-142f le laissent de côté (ADR 0186, point 6) ; le propriétaire,
   qui retire le droit de gardien de la partie de test à la fin des vérifications de R-142
   (ADR 0055, section 4). Le reste n'attend rien.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire

@@ -91,7 +91,9 @@ aussi ? » (conseil : non). La 23 : « S'envoyer des renforts toujours dans le m
    l'heure du combat, leur amitié est en cours, et s'il a fermé la fenêtre de cette amitié, cette saison, avant le départ de
    l'attaque. Un ami prévenu a toujours une sortie sûre, finir l'amitié ; une revanche ne compte que gagnée, et déjà réglée
    quand le pillage suivant l'est. Qui pille, lui, reste jugé jusqu'à sept jours après la fin. L'ami pillé reçoit un
-   avertissement, jamais l'effacement de sa cellule. Deux comptes de la même adresse gardent la règle de l'ADR 0054.
+   avertissement d'une sorte à lui, avec son texte, jamais l'effacement de sa cellule ; le même quand c'est le gardien qui le
+   juge « Nourrissière », avec les mêmes conditions, vérifiées par la même fonction de la base. **Règle d'attente, pas sa
+   réponse** : en attendant sa réponse, l'ami pillé ne reçoit jamais plus que cet avertissement, même s'il recommence ; et cet avertissement ne compte pas quand c'est lui qui pille. Deux comptes de la même adresse gardent la règle de l'ADR 0054.
    Seuls les pillages comptent, pas les renforts (« 23 non ») ; **choix de Claude** : des renforts rendus ne valent
    pas un retour.
 7. **« Ne plus être amis »** : un seul suffit, en deux temps, et l'autre est prévenu. Aucun message libre.
@@ -144,7 +146,8 @@ signalement de même adresse reste, même entre amis.
 ## Ce qui reste à décider
 
 De quelle punition l'ami pillé est-il puni ? Conseil : un avertissement, comme celui qui pille ; l'effacement reste aux comptes de
-la même adresse (conception, partie 11). Ne bloque aucune branche : seule R-142f, les effacements, attend cette réponse.
+la même adresse (conception, partie 11). Ne bloque aucune branche : la règle d'attente du point 6 sert d'ici là. R-142e (le
+bannissement) et R-142f (les effacements) laissent de côté l'ami pillé d'`amis_pillages` jusqu'à sa réponse.
 
 ## Écarté
 
