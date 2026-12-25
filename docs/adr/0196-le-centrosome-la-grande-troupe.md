@@ -10,7 +10,7 @@ l'ADR 0195, qui a mis le bouton de niveau dans la tête.
 
 ## Contexte
 
-Sa demande, mot pour mot :
+Sa demande, mot pour mot, sur la place du bouton de niveau et sur le Centrosome :
 
 > « J'ai remarqué un changement dans certains bâtiment on peut toujours directement cliquer sur le
 > "lvl up" et sur d'autres il faut cliquer sur un lien puis ... Lvl up. Mettons le bouton lvl up
@@ -24,6 +24,8 @@ session qui les a posées ; les réponses sont à lui, mot pour mot.
 - Question 26, « Centrosome « La grande troupe ». », et le choix entre les deux propositions :
 
 > « 1 les grandes troupes. »
+
+Dans la même réponse, sur le mot que porte le bouton « Annuler » de la proposition :
 
 > « Le annuler marque juste "annuler" »
 
@@ -43,6 +45,8 @@ session qui les a posées ; les réponses sont à lui, mot pour mot.
 
 > « 29 vers le supérieur. Seulement +1. »
 
+Une idée qu'il ajoute, sans qu'on la lui ait demandée :
+
 > « On peut y proposer un bouton "lvl max" et lui compte toutes les évolutions du spliceosome que la
 > troupe doit faire jusqu'au niveau qu'elle atteint. Ex T1 à T3 = prix T2 + prix T3 et temps
 > additionnés aussi (3x leur temps) »
@@ -51,7 +55,9 @@ session qui les a posées ; les réponses sont à lui, mot pour mot.
 
 > « 30 Et garde cette regle »
 
-Sur ce que rend « Annuler », il a dit, à propos de la moitié du prix que rendrait le Spliceosome :
+Sur ce que rend « Annuler », question 38 : « Moitié du prix rendue après la première minute ? » Elle
+parlait du Spliceosome, et lui expliquait la phrase prévue à l'écran pour le dire. C'est à cette phrase
+qu'il répond :
 
 > « Pas besoin d'expliquer cela avec une phrase. Les joueurs le découvriront s'ils annulent dans ce
 > bâtiment et c'est comme ça »
@@ -59,7 +65,11 @@ Sur ce que rend « Annuler », il a dit, à propos de la moitié du prix que ren
 Ses souhaits du 21/12/2026 valent toujours (notés le jour même par la session qui les a reçus, ADR 0163 :
 ses choix, pas ses phrases) : son armée d'abord ; le nombre voulu tapé au clavier numérique du téléphone ;
 la dernière troupe créée retenue ; « +1 » gardé ; « +10 » et « +100 » retirés ; les anciennes troupes
-cachées, mais trouvables d'un toucher. Son choix du 23/12/2026 aussi, mot pour mot :
+cachées, mais trouvables d'un toucher.
+
+Son choix du 23/12/2026 aussi. Deux maquettes lui étaient montrées : A, une liste où la troupe touchée
+s'ouvre sur place ; B, toute l'armée en haut et la troupe choisie en grand, en bas, dans un panneau fixe.
+La question, mot pour mot (ADR 0163) : « Centrosome : A ou B ? » Il a d'abord dit A, puis :
 
 > « Okay pardon, B pour qu'il ne bouge »
 
