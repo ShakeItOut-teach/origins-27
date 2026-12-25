@@ -559,7 +559,7 @@
       "packages/client/src/ui/EvolutionDetail.test.ts": 2,
       "packages/client/src/ui/EvolutionDetail.tsx": 7,
       "packages/client/src/ui/EvolutionPanel.test.ts": 15,
-      "packages/client/src/ui/EvolutionPanel.tsx": 12,
+      "packages/client/src/ui/EvolutionPanel.tsx": 11,
       "packages/client/src/ui/FactLevel.css": 5,
       "packages/client/src/ui/Facts.css": 7,
       "packages/client/src/ui/FactView.tsx": 10,

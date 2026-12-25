@@ -1,4 +1,6 @@
 import type { PlayerState } from "@o27/core";
+import type { Gesture } from "@o27/data";
+import type { ReactNode } from "react";
 import type { LegendEntry } from "../game/facts";
 import { useArrived } from "../game/pageFrame";
 import { arrivalLegend } from "../game/sheetLegend";
@@ -13,12 +15,16 @@ interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly title: string;
+  readonly gesture: Gesture;
   readonly helped: boolean;
   readonly own: () => LegendEntry[];
+  readonly intro?: ReactNode;
+  readonly children?: ReactNode;
 }
 
-export function ResearchHead({ state, lang, title, helped, own }: Props) {
-  const legend = useLegend("legendDrills");
+export function ResearchHead(props: Props) {
+  const { state, lang, title, gesture, helped, own, intro, children } = props;
+  const legend = useLegend(gesture);
   const arrived = useArrived();
   const entries = helped && legend.open ? arrivalLegend(state, arrived, lang, own()) : [];
   const help = <LegendButton legend={legend} label={translate(lang, "legend.open")} />;
@@ -26,13 +32,16 @@ export function ResearchHead({ state, lang, title, helped, own }: Props) {
     <>
       <div className="research-head">
         <PageHead title={title} {...(helped ? { help } : {})} />
+        {intro}
       </div>
       {helped && (
         <IconLegend
           {...{ legend, entries }}
           label={translate(lang, "legend.title")}
           lead={<ArrivalGains {...{ state, lang }} />}
-        />
+        >
+          {children}
+        </IconLegend>
       )}
     </>
   );

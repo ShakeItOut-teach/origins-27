@@ -17,19 +17,13 @@ import {
 import { useShares } from "../game/geneShares";
 import type { ShareSource } from "../game/geneShares";
 import { noteGesture } from "../game/gestures";
-import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useTreeChoice } from "../game/treeChoice";
-import { useLegend } from "../game/useLegend";
-import { arrivalLegend } from "../game/sheetLegend";
-import { useArrived } from "../game/pageFrame";
-import { ArrivalGains } from "./ArrivalGains";
 import { GeneDetail } from "./GeneDetail";
 import { GeneGrid } from "./GeneGrid";
 import { GeneRowTake } from "./GeneRowTake";
 import { GenesIntro } from "./GenesIntro";
-import { IconLegend, LegendButton } from "./IconLegend";
-import { PageHead } from "./PageHead";
+import { ResearchHead } from "./ResearchHead";
 
 interface Props {
   readonly state: PlayerState;
@@ -62,11 +56,7 @@ export function GenesPanel(props: Props) {
   useEffect(() => {
     if (shareRead) noteGesture("mutationShare");
   }, [shareRead]);
-  const legend = useLegend(help.gesture);
   const shownId = shown?.id ?? null;
-  const arrived = useArrived();
-  const own = legend.open ? genesLegend(lang, grid, shownId, offer) : [];
-  const entries = arrivalLegend(state, legend.open ? arrived : null, lang, own);
   const detail = shown !== null && (
     <GeneDetail
       state={state}
@@ -82,21 +72,15 @@ export function GenesPanel(props: Props) {
 
   return (
     <div className="genes" data-testid="genes" ref={root} tabIndex={-1}>
-      <div className="research-head">
-        <PageHead
-          title={title}
-          help={<LegendButton legend={legend} label={translate(lang, "legend.open")} />}
-        />
-        {offer !== null && <GenesIntro offer={offer} lang={lang} />}
-      </div>
-      <IconLegend
-        legend={legend}
-        label={translate(lang, "legend.title")}
-        entries={entries}
-        lead={<ArrivalGains {...{ state, lang }} />}
+      <ResearchHead
+        {...{ state, lang, title }}
+        gesture={help.gesture}
+        helped
+        own={() => genesLegend(lang, grid, shownId, offer)}
+        intro={offer !== null && <GenesIntro offer={offer} lang={lang} />}
       >
         <p>{help.text}</p>
-      </IconLegend>
+      </ResearchHead>
       <GeneGrid
         grid={grid}
         bands={traitSegments(grid)}

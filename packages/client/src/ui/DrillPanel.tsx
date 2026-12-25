@@ -28,6 +28,7 @@ export function DrillPanel({ state, lang, onOrder, onOpenStore, title }: Props) 
     <>
       <ResearchHead
         {...{ state, lang, title }}
+        gesture="legendDrills"
         helped={arrived !== null}
         own={() => (chosen === null ? [] : drillLegend(state, lang, chosen.id))}
       />
