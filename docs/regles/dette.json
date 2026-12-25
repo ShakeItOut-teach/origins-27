@@ -16,7 +16,7 @@
       "packages/core/src/quests.ts › gain": 69
     },
     "C-03/fichier": {
-      "packages/client/src/App.tsx": 276,
+      "packages/client/src/App.tsx": 189,
       "packages/client/src/cell/draw.ts": 189,
       "packages/core/src/player.ts": 90
     },
@@ -84,7 +84,7 @@
       "packages/client/src/addressBoot.test.ts": 5,
       "packages/client/src/addressBoot.ts": 40,
       "packages/client/src/adr.test.ts": 1,
-      "packages/client/src/App.tsx": 46,
+      "packages/client/src/App.tsx": 37,
       "packages/client/src/cell/angles.ts": 6,
       "packages/client/src/cell/arc.test.ts": 2,
       "packages/client/src/cell/arc.ts": 14,

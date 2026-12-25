@@ -132,8 +132,8 @@ describe("le bouton d'une fiche et son prix, ensemble", () => {
   });
 
   it("la barre collée ne couvre pas le « ? » : rien ne la suit dans la fiche", () => {
-    const app = read("../App.tsx");
-    const after = app.slice(app.lastIndexOf("{offer}"));
+    const sheet = read("./OrganelleSheet.tsx");
+    const after = sheet.slice(sheet.lastIndexOf("{offer}"));
     expect(after.slice(0, after.indexOf("</Dialog>"))).not.toMatch(/<[A-Z]/);
   });
 
