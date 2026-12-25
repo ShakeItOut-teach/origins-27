@@ -50,7 +50,7 @@ naissance**. La suite est en bas.
    installé : `friendBornNear` (de 25 à 60 cases), `friendBornFar` (au-delà), `friendBornClose` (à moins de 25). Sinon :
    `friendBornGuest` (une place d'invité), `friendBornFull` et `friendBornElsewhere` (un autre océan). Un invité naît dans la première
    zone : si son ami a déjà monté, l'arrivée est presque toujours « au-delà ». Si l'ami a disparu entre-temps, rien n'est
-   compté. **L'écran du gardien ne montre pas encore ces totaux** : `amis-serveur`, qui donne le premier code, y met leurs noms.
+   compté. L'écran du gardien les nomme depuis `amis-serveur` (ADR 0199).
 10. **Remise à zéro** : les trois tables sont gardées, comme les comptes (« 21 oui ils restent amis »).
 11. **Une amitié finie s'efface avec sa saison** (B-13) : `effacer_saisons_finies`, même signature, efface aussi les amitiés finies avant la
     date donnée, par lots. Une amitié en cours reste toujours.
@@ -81,7 +81,7 @@ ligne par compte ; les amitiés finies partent avec leur saison, lues par leur i
 
 Tant qu'elles n'y sont pas, personne n'a de code : **cette branche ne change rien au jeu**.
 
-1. **`amis-serveur`** : donner un code, `/amis` (lire, regarder, finir, vues), les nouvelles et leur purge ; les noms des six totaux d'arrivée
+1. **`amis-serveur`** (fait, ADR 0199) : donner un code, `/amis` (lire, regarder, finir, vues), les nouvelles et leur purge ; les noms des six totaux d'arrivée
    à l'écran du gardien.
 2. **`amis-coffres`** : compter au palier 4, 300 invitations en attente, trente payés, le bonus du dixième, `takeFriendChests`.
 3. **`amis-comptes`** : `transferer` (amis, code et invitations suivent le compte), compter avant une remise à zéro. **Avant la branche 8 (`amis-page`),

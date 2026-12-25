@@ -177,7 +177,8 @@ sauvegarde sont retirées à la bascule »), qui ne l'avait jamais été.
 
 ## Ce qui reste (19 tables, et tout `auth`)
 
-Depuis le 25/12/2026 (ADR 0194, point 10), le bloc garde aussi `codes_ami`, `invitations` et `amities`.
+Depuis le 25/12/2026 (ADR 0194, point 10), le bloc garde aussi `codes_ami`, `invitations` et `amities`, et
+`nouvelles_ami` (ADR 0199, point 10).
 
 - **Les comptes et leurs connexions** : aucune donnée de `auth` n'est touchée (comptes,
   identités, sessions, jetons). Quand les tables du brouillon existent, les déclencheurs de leurs
