@@ -199,12 +199,12 @@ export function donationCost(): Readonly<Record<ResourceId, number>> {
   };
 }
 
-/** Ce que rapporte un don à cette technologie : davantage si c'est la recommandée. */
+const ADVISED_POINTS = Math.floor(
+  (RULES.donation.points * RULES.donation.recommendedPercent) / 100,
+);
+
 export function donationPoints(state: PlayerState, tech: AllianceTechId): number {
-  const recommended = allianceView(state)?.recommended === tech;
-  return recommended
-    ? Math.floor((RULES.donation.points * RULES.donation.recommendedPercent) / 100)
-    : RULES.donation.points;
+  return allianceView(state)?.recommended === tech ? ADVISED_POINTS : RULES.donation.points;
 }
 
 export function donateOnce(state: PlayerState, tech: AllianceTechId): Outcome {

@@ -1,4 +1,4 @@
-import { DAY_MS, MICRO, advance, applyOrder, createPlayer, seasonDay } from "@o27/core";
+import { DAY_MS, MICRO, advance, applyOrder, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { createElement } from "react";
@@ -41,53 +41,6 @@ function render(part: AlliancePart, patch: Partial<PlayerState>, credits = 0): s
     }),
   );
 }
-
-function given(donations: number, junctions: number): Partial<PlayerState> {
-  const base = member();
-  if (base.alliance === null) throw new Error("alliance attendue");
-  return {
-    organelles: { ...base.organelles, junctions },
-    alliance: { ...base.alliance, donations, day: seasonDay(base, base.now) },
-  };
-}
-
-const off = (html: string, id: string): boolean =>
-  new RegExp(`<button[^>]*disabled=""[^>]*data-testid="${id}"`).test(html);
-
-describe("les technologies de l'alliance", () => {
-  it("les technologies : les Jonctions ajoutent leurs dons du jour", () => {
-    const most = BALANCE.alliance.donation.perDay;
-    const open = render("techs", given(most, 4));
-    expect(open).toContain(`${String(most)}\u00A0/\u00A0${String(most + 3)}`);
-    expect(open).toContain('data-testid="donate-network"');
-    expect(off(open, "donate-network")).toBe(false);
-    expect(off(render("techs", given(most + 3, 4)), "donate-network")).toBe(true);
-    expect(off(render("techs", given(most, 1)), "donate-network")).toBe(true);
-  });
-});
-
-describe("« Donner » éteint", () => {
-  const rows = (html: string): readonly string[] =>
-    html
-      .split('data-testid="tech-')
-      .slice(1)
-      .filter((row) => row.includes('data-testid="donate-'));
-
-  it("Donner éteint dit ce qui manque sous le bouton", () => {
-    const poor = rows(
-      render("techs", { ...given(0, 1), resources: { sugar: 0, bricks: 1e12, proteins: 0 } }),
-    );
-    expect(poor.length).toBeGreaterThan(5);
-    for (const row of poor) expect(row).toContain('data-testid="missing-brief"');
-    const most = BALANCE.alliance.donation.perDay;
-    for (const row of rows(render("techs", given(most, 1)))) {
-      expect(row).toContain(`Dons aujourd’hui\u00A0: ${String(most)}\u00A0/\u00A0${String(most)}.`);
-      expect(row).not.toContain('data-testid="missing-brief"');
-    }
-    for (const row of rows(render("techs", given(0, 1))))
-      expect(row).not.toMatch(/missing-brief|Dons aujourd’hui/);
-  });
-});
 
 describe("la boutique de l'alliance", () => {
   const item = (html: string, id: string): string =>

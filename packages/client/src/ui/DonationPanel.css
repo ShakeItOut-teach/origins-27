@@ -1,0 +1,196 @@
+.donation-panel {
+  position: fixed;
+  z-index: var(--layer-donation);
+  right: var(--page-side, 0px);
+  bottom: var(--tabs-room, 0px);
+  left: var(--page-side, 0px);
+  display: flex;
+  flex-direction: column;
+  max-width: 640px;
+  max-height: calc(100dvh - var(--counters-room) - var(--tabs-room, 0px));
+  margin-inline: auto;
+  padding: var(--panel-pad);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--raised);
+  overflow-y: auto;
+}
+
+.donation-panel p {
+  margin: 0;
+}
+
+.donation-panel > :not(.legend) {
+  flex: none;
+}
+
+.donation-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--panel-head);
+  margin-right: calc(-1 * var(--space-3));
+}
+
+.donation-name {
+  overflow: hidden;
+  font-family: var(--font-title);
+  font-size: var(--font-size-5);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.donation-advise {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--icon);
+  cursor: pointer;
+}
+
+.donation-head .legend-button {
+  margin: 0 0 0 auto;
+}
+
+.donation-worth {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  height: var(--panel-worth);
+  overflow: hidden;
+  font-size: var(--font-size-3);
+  white-space: nowrap;
+}
+
+.donation-worth small {
+  margin-left: auto;
+  color: var(--text-soft);
+  font-size: var(--font-size-1);
+}
+
+.donation-worth.is-later .fact {
+  opacity: 0.6;
+}
+
+.donation-panel .fact .line-icon {
+  color: var(--icon);
+}
+
+.donation-gauge {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--panel-gauge);
+}
+
+.donation-points {
+  font-family: var(--font-number);
+  font-size: var(--font-size-2);
+  font-weight: 500;
+}
+
+.donation-slot {
+  --thumb: 28px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--panel-slot);
+}
+
+.donation-slot > .button {
+  min-width: 104px;
+}
+
+.donation-slot .troop-refusal {
+  grid-area: auto / 1 / auto / -1;
+  margin: 0;
+}
+
+.donation-slot .is-missing {
+  color: var(--coral);
+}
+
+.donation-slot .troop-figure {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-number);
+}
+
+.donation-spent {
+  grid-column: 1 / -1;
+  color: var(--text-soft);
+  font-size: var(--font-size-3);
+}
+
+.donation-deal {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+  height: var(--panel-deal);
+  align-content: center;
+}
+
+.donation-go {
+  width: 100%;
+}
+
+.donation-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: calc(var(--panel-gauge) + var(--panel-slot) + var(--panel-deal) + var(--touch));
+  color: var(--text-soft);
+  font-size: var(--font-size-3);
+}
+
+.donation-top .line-icon {
+  color: var(--green);
+}
+
+.donation-panel .legend {
+  min-height: 0;
+  margin: 0;
+  padding-block: var(--space-2);
+  border: 0;
+  overflow-y: auto;
+}
+
+.donation-panel .donation-next {
+  margin-top: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  color: var(--text);
+}
+
+@media (max-width: 359px) {
+  .donation-panel {
+    padding-inline: var(--space-4);
+  }
+
+  .donation-name {
+    font-size: var(--font-size-4);
+  }
+
+  .donation-advise {
+    margin-inline: calc(-1 * var(--space-1));
+  }
+
+  .donation-worth {
+    column-gap: var(--space-2);
+    font-size: var(--font-size-2);
+  }
+}

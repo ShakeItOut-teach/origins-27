@@ -2,7 +2,9 @@ import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { AllianceTechId, ResourceId } from "@o27/data";
 import { allianceToday, donateOnce, donationCost } from "./alliance";
 import { allianceView, techThreshold } from "./banners";
+import { DAY_MS } from "./types";
 import type { OrderErrorCode, PlayerState } from "./types";
+import { seasonDay } from "./unlock";
 
 export interface DonationLot {
   readonly credits: number;
@@ -35,4 +37,8 @@ export function givenToday(state: PlayerState): Readonly<Record<ResourceId, numb
   const given: Record<ResourceId, number> = { sugar: 0, bricks: 0, proteins: 0 };
   for (const id of RESOURCE_IDS) given[id] = donations * cost[id];
   return given;
+}
+
+export function donationsBackAt(state: PlayerState): number {
+  return state.seasonStart + seasonDay(state, state.now) * DAY_MS;
 }

@@ -21,7 +21,7 @@ import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
 import { migratedOrganelles, readOrganelles } from "./save-organelles";
 import { PLACE_ID, readReports, writeReports } from "./save-reports";
-import { readDonationCredits, writeDonationCredits } from "./save-donations";
+import { readDonations, writeDonations } from "./save-donations";
 import { noDuels } from "./duels";
 import { readDuels, writeDuels } from "./save-duels";
 import { noChoices } from "./paths";
@@ -138,8 +138,7 @@ export function serializeState(state: PlayerState): string {
             points: state.alliance.points,
             credits: state.alliance.credits,
             day: state.alliance.day,
-            donations: state.alliance.donations,
-            ...writeDonationCredits(state.alliance),
+            ...writeDonations(state.alliance),
             helped: state.alliance.helped,
             gift: state.alliance.gift,
             tech: pick(ALLIANCE_TECH_IDS, state.alliance.tech),
@@ -295,7 +294,7 @@ function readAlliance(value: unknown, version: number): Alliance | null {
   if (!isRecord(value)) throw new TypeError("sauvegarde invalide : alliance");
   const banner = BANNER_IDS.find((id) => id === value.banner);
   const recommended = ALLIANCE_TECH_IDS.find((id) => id === value.recommended) ?? null;
-  const { freeUntil, points, credits, day, donations, helped, gift, syncedAt } = value;
+  const { freeUntil, points, credits, day, helped, gift, syncedAt } = value;
   if (
     banner === undefined ||
     (value.recommended !== null && recommended === null) ||
@@ -303,7 +302,6 @@ function readAlliance(value: unknown, version: number): Alliance | null {
     !isCount(points) ||
     !isCount(credits) ||
     !isCount(day) ||
-    !isCount(donations) ||
     !isCount(helped) ||
     typeof gift !== "boolean" ||
     !isCount(syncedAt)
@@ -316,8 +314,7 @@ function readAlliance(value: unknown, version: number): Alliance | null {
     points,
     credits,
     day,
-    donations,
-    donationCredits: readDonationCredits(value.donationCredits, donations, version),
+    ...readDonations(value, version),
     helped,
     gift,
     tech: readCounts(ALLIANCE_TECH_IDS, value.tech),

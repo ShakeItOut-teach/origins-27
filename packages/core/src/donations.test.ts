@@ -11,6 +11,7 @@ import {
   createPlayer,
   donationCost,
   donationPlan,
+  donationsBackAt,
   donationsPerDay,
   givenToday,
   serializeState,
@@ -208,6 +209,19 @@ describe("ce que j'ai donné et gagné aujourd'hui", () => {
     expect(givenToday(tomorrow)).toEqual({ sugar: 0, bricks: 0, proteins: 0 });
     const tech = plainOf(tomorrow);
     expect(allianceToday(done(tomorrow, { type: "donate", tech })).donationCredits).toBe(40);
+  });
+
+  it("les dons reviennent à l'instant où le jour de saison change", () => {
+    const state = member();
+    const spent = done(state, {
+      type: "donate",
+      tech: plainOf(state),
+      count: donationsPerDay(state),
+    });
+    const back = donationsBackAt(spent);
+    expect(back).toBeGreaterThan(spent.now);
+    expect(donationPlan(advance(spent, back - 1).state, "membrane").refusal).toBe("donationsDone");
+    expect(donationPlan(advance(spent, back).state, "membrane").refusal).toBeNull();
   });
 
   it("acheter ou changer de bannière n'efface pas ce qui a été gagné aujourd'hui", () => {
