@@ -8,6 +8,7 @@ import type { DeviceKind } from "@o27/data";
 import { noteGesture } from "../game/gestures";
 import { createPart, preload } from "../game/lazyPart";
 import type { Part } from "../game/lazyPart";
+import { musicHeld, onMusicHold } from "../game/musicHold";
 import { onTabChange, openTab } from "../game/noteMove";
 import { onCueAsked } from "../game/soundAsk";
 import { cuesOf, eventCue, musicMoment, watchCues, watchOf } from "../game/soundCues";
@@ -99,6 +100,7 @@ export function conduct({ store, settings, device, page, code }: Stage): () => v
   let watch = watchOf(store.getState());
   let last = settings.get();
   const hiccups = watchHiccups(device);
+  const heard = () => (musicHeld() ? { ...last, music: 0 } : last);
   const scene = () => ({ day: watch.day, moment: musicMoment(watch, openTab()) });
 
   const begin = (): void => {
@@ -106,7 +108,7 @@ export function conduct({ store, settings, device, page, code }: Stage): () => v
     if (!alive || engine !== null || loaded.status !== "ready") return;
     engine = loaded.value.createSoundEngine(store.getState().seed);
     if (engine === null) return;
-    engine.apply(last);
+    engine.apply(heard());
     engine.wake();
     engine.setScene(scene());
     for (const gesture of openingGestures(last, device)) noteGesture(gesture);
@@ -128,7 +130,7 @@ export function conduct({ store, settings, device, page, code }: Stage): () => v
     for (const gesture of changeGestures(last, next, heardMs)) noteGesture(gesture);
     last = next;
     hiccups.restart();
-    engine?.apply(next);
+    engine?.apply(heard());
   };
 
   const stopPreload = preload(code);
@@ -161,6 +163,7 @@ export function conduct({ store, settings, device, page, code }: Stage): () => v
     }),
     settings.subscribe(onSettings),
     onCueAsked((cue) => engine?.play(cue)),
+    onMusicHold(() => engine?.apply(heard())),
     onTabChange(() => engine?.setScene(scene())),
   ];
   return () => {
