@@ -58,7 +58,7 @@ describe("la goutte, de près", () => {
 });
 
 const placedDepths = (html: string): readonly number[] => {
-  const from = html.slice(html.indexOf('<div class="map-layer"'));
+  const from = html.slice(html.lastIndexOf("<div", html.indexOf('data-testid="map-layer"')));
   const depths: number[] = [];
   let depth = 0;
   for (const [tag, close, inside = ""] of from.matchAll(/<(\/?)[a-zA-Z]+((?:"[^"]*"|[^">])*)>/g)) {
