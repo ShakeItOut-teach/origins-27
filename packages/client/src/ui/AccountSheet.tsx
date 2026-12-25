@@ -1,14 +1,15 @@
-import type { CheatViewRead, TextKey } from "@o27/data";
-import { useEffect, useId, useState } from "react";
+import type { TextKey } from "@o27/data";
+import { useId, useState } from "react";
 import { PANEL_TITLE } from "../game/accountPanels";
 import type { AccountPanel } from "../game/accountPanels";
 import type { Account } from "../game/api";
-import { cheatOutcome, cheatViewOf, cheatWaiting } from "../game/cheat";
-import type { CheatOutcome, CheatRequest, CheatWaiting } from "../game/cheat";
-import type { Community, GameStats } from "../game/community";
+import { cheatWaiting } from "../game/cheat";
+import type { CheatWaiting } from "../game/cheat";
+import type { Community } from "../game/community";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { openUpdates } from "../game/updates";
+import { useGuardViews } from "../game/useGuardViews";
 import type { Installer } from "../game/visit";
 import { AccountLink } from "./AccountLink";
 import { CountDot } from "./CountDot";
@@ -72,34 +73,7 @@ export function AccountSheet(props: Props) {
   const titleId = useId();
   const [panel, setPanel] = useState<AccountPanel>("home");
   const [busy, setBusy] = useState(false);
-  /** Les statistiques : `undefined` tant qu'on ne sait pas, `null` pour un compte ordinaire. */
-  const [stats, setStats] = useState<GameStats | null | undefined>(undefined);
-  /** La triche : `null` tant qu'on ne sait pas, et pour un compte ordinaire. */
-  const [cheat, setCheat] = useState<CheatViewRead | null>(null);
-
-  // Seul un gardien voit l'entrée des statistiques et celle de la triche : on le demande au
-  // serveur, une fois.
-  useEffect(() => {
-    if (community === null) return;
-    let alive = true;
-    void community.stats().then((found) => {
-      if (alive) setStats(found);
-    });
-    void community.cheat({}).then((found) => {
-      if (alive) setCheat(cheatViewOf(found));
-    });
-    return () => {
-      alive = false;
-    };
-  }, [community]);
-
-  // « Pas de triche » et « Triche » : la réponse est la liste à jour ; une panne garde celle d'avant.
-  const decide = async (request: CheatRequest): Promise<CheatOutcome> => {
-    if (community === null) return "failed";
-    const found = await community.cheat(request);
-    setCheat((shown) => cheatViewOf(found) ?? shown);
-    return cheatOutcome(found);
-  };
+  const { stats, cheat, decide } = useGuardViews(community);
 
   /**
    * Une entrée du menu ; `waiting` y met un point rouge qui compte, et le dit dans son nom ;
@@ -179,7 +153,7 @@ export function AccountSheet(props: Props) {
           {community !== null && entry("feedback", "menu.feedback")}
           <InstallEntry installer={installer} lang={lang} />
           {entry("legal", "menu.legal")}
-          {stats !== null && stats !== undefined && entry("stats", "menu.stats")}
+          {stats !== null && entry("stats", "menu.stats")}
           {cheat !== null && entry("cheat", "menu.cheat", cheatWaiting(cheat, lang))}
           {community !== null && entry("delete", "menu.delete")}
         </nav>
@@ -190,9 +164,7 @@ export function AccountSheet(props: Props) {
       )}
       <PlainPanel panel={panel} lang={lang} tier={tier} />
       <NotifyPanel shown={panel === "notify"} lang={lang} tier={tier} community={community} />
-      {panel === "stats" && stats !== null && stats !== undefined && (
-        <StatsPanel stats={stats} lang={lang} />
-      )}
+      {panel === "stats" && stats !== null && <StatsPanel stats={stats} lang={lang} />}
       {panel === "cheat" && cheat !== null && (
         <CheatPanel
           view={cheat}
