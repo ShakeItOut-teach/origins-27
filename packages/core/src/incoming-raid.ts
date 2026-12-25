@@ -61,7 +61,7 @@ export function incomingRaid(state: PlayerState, at: number = state.now): Incomi
   const from = OCEAN_RIVAL.test(plan.rival) ? plan.from : null;
   return {
     rival: plan.rival,
-    name: rivalName(state, plan.rival),
+    name: rivalName(state, plan.rival, 0),
     from,
     to,
     departsAt: plan.departsAt,

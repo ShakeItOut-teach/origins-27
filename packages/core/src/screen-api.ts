@@ -4,7 +4,7 @@
  * que le moteur, rangées à part pour que `index.ts` reste sous sa taille (règle C-03).
  */
 export { losesWithout } from "./battle";
-export { occupantSince } from "./crowd";
+export { heldAt, occupantSince } from "./crowd";
 export { eventInReach } from "./events";
 export { restingMs } from "./expeditions";
 export { higherDeposits, reachableDeposits } from "./gather";

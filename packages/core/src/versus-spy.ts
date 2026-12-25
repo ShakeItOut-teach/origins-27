@@ -4,12 +4,19 @@ import { protectedUntil } from "./protection";
 import { defenseParts, reinforcements } from "./rivals";
 import type { Rival } from "./rivals";
 import { marginSpan } from "./span";
-import { humanSpied, receptorLevel, spiedLevel, spiesAt, spyPower, spyReveal } from "./spy";
+import {
+  SPIED_MS,
+  humanSpied,
+  receptorLevel,
+  spiedLevel,
+  spiesAt,
+  spyPower,
+  spyReveal,
+} from "./spy";
 import type { HumanIntel, PlayerState } from "./types";
 import { at, humanTarget, lootable } from "./versus";
 import type { Outcome } from "./versus";
 
-const HOUR_MS = 3_600_000;
 const RULES = BALANCE.rivals.versus;
 
 function cellsSeen(
@@ -64,7 +71,7 @@ export function spyHuman(state: PlayerState, rival: Rival, opponent?: PlayerStat
       ...spent,
       spiedUntil: {
         ...state.spiedUntil,
-        [rival.id]: state.now + BALANCE.rivals.spy.hours * HOUR_MS,
+        [rival.id]: state.now + SPIED_MS,
       },
       spyLevels: { ...state.spyLevels, [rival.id]: level },
       intel: intel === null ? state.intel : { ...state.intel, [rival.id]: intel },

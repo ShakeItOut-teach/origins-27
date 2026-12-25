@@ -6,7 +6,7 @@
  * Aucun hasard (règle du propriétaire du 26/11/2026).
  */
 import { BALANCE, ORGANELLE_IDS, SEASON_DAYS } from "@o27/data";
-import { occupantSince } from "./crowd";
+import { heldAt, occupantSince } from "./crowd";
 import { pathSpyLevels } from "./paths";
 import { raidOffer } from "./rivals";
 import type { Rival } from "./rivals";
@@ -15,6 +15,7 @@ import type { GameEvent, HumanIntel, OrderErrorCode, PlayerState, SpySeen, Step 
 
 const RULES = BALANCE.rivals.spy;
 const HOUR_MS = 3_600_000;
+export const SPIED_MS = RULES.hours * HOUR_MS;
 
 /** Combien de sondes chaque niveau de Récepteurs loge. */
 function spiesPerLevel(): number {
@@ -166,8 +167,8 @@ export function humanSpied(
 
 export function spyHolds(state: PlayerState, rivalId: string, now: number): boolean {
   const until = state.spiedUntil[rivalId] ?? 0;
-  const spiedAt = Math.max(0, until - RULES.hours * HOUR_MS);
-  return until > now && spiedAt >= occupantSince(state, rivalId);
+  const spiedAt = Math.max(0, until - SPIED_MS);
+  return until > now && heldAt(occupantSince(state, rivalId), spiedAt);
 }
 
 /** Le niveau du renseignement qu'on a sur un rival ; 0 s'il n'est pas (ou plus) espionné. */
@@ -197,7 +198,7 @@ export function spyOn(
   return {
     state: {
       ...spent,
-      spiedUntil: { ...state.spiedUntil, [rival.id]: state.now + RULES.hours * HOUR_MS },
+      spiedUntil: { ...state.spiedUntil, [rival.id]: state.now + SPIED_MS },
       spyLevels: { ...state.spyLevels, [rival.id]: level },
     },
     events: [spiedEvent(state.now, rival.id, level, rivalSeen(state, rival, level))],
