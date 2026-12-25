@@ -7,6 +7,7 @@ import { useBrowserWait } from "./useBrowserWait";
 
 /** La vibration qui dit qu'un organite est soulevé, en millisecondes : un tapotement. */
 export const LIFT_BUZZ_MS = 12;
+export const CLICK_LATE_MS = 300;
 
 export interface Drag {
   readonly id: Movable;
@@ -55,34 +56,41 @@ export interface DragWays {
 
 export interface Dragger {
   readonly bind: (id: Movable) => DragHandlers;
+  readonly regrip: (id: Movable, event: PointerFacts) => void;
   readonly swallow: () => boolean;
 }
 
 export function slideDragger(ways: DragWays): Dragger {
-  let grip: { id: Movable; x: number; y: number; lifted: boolean } | null = null;
+  let grip: { id: Movable; x: number; y: number; lifted: boolean; again: boolean } | null = null;
+  let forget: (() => void) | null = null;
   const press = pressHold(ways.wait, () => {
     if (grip === null) return;
     grip.lifted = true;
     ways.show({ id: grip.id, dx: 0, dy: 0 });
     ways.lifted(grip.id);
   });
+  const take = (id: Movable, event: PointerFacts, again: boolean): boolean => {
+    if (!ways.enabled() || event.button !== 0) return false;
+    forget?.();
+    grip = { id, x: event.clientX, y: event.clientY, lifted: again, again };
+    // Le doigt reste à l'organite même hors de lui. Un pointeur que le navigateur ne connaît
+    // pas (un essai) ne se capture pas : le glisser marche quand même, sur l'organite.
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // rien à capturer
+    }
+    return true;
+  };
   const end = (): void => {
     press.up();
+    if (grip?.lifted === true) forget = ways.wait(CLICK_LATE_MS, press.swallow);
     grip = null;
     ways.show(null);
   };
   const bind = (id: Movable): DragHandlers => ({
     onPointerDown: (event) => {
-      if (!ways.enabled() || event.button !== 0) return;
-      grip = { id, x: event.clientX, y: event.clientY, lifted: false };
-      press.down(event.clientX, event.clientY);
-      // Le doigt reste à l'organite même hors de lui. Un pointeur que le navigateur ne connaît
-      // pas (un essai) ne se capture pas : le glisser marche quand même, sur l'organite.
-      try {
-        event.currentTarget.setPointerCapture(event.pointerId);
-      } catch {
-        // rien à capturer
-      }
+      if (take(id, event, false)) press.down(event.clientX, event.clientY);
     },
     onPointerMove: (event) => {
       if (grip?.id !== id) return;
@@ -100,7 +108,7 @@ export function slideDragger(ways: DragWays): Dragger {
     },
     onPointerCancel: () => {
       if (grip?.id === id && grip.lifted) {
-        ways.cut();
+        if (!grip.again) ways.cut();
         ways.keep(id);
       }
       end();
@@ -114,7 +122,10 @@ export function slideDragger(ways: DragWays): Dragger {
       event.preventDefault();
     },
   });
-  return { bind, swallow: press.swallow };
+  const regrip = (id: Movable, event: PointerFacts): void => {
+    take(id, event, true);
+  };
+  return { bind, regrip, swallow: press.swallow };
 }
 
 /** Une courte vibration, sur un appareil qui en a une. */
@@ -132,6 +143,7 @@ export interface SlideDrag {
   readonly drag: Drag | null;
   readonly holding: Holding | null;
   readonly bind: Dragger["bind"];
+  readonly regrip: Dragger["regrip"];
 }
 
 export function useSlideDrag(
@@ -167,7 +179,7 @@ export function useSlideDrag(
       latest.current.on.cut();
     },
   });
-  const { bind, swallow } = dragger.current;
+  const { bind, regrip, swallow } = dragger.current;
   const release = (): void => {
     setHeld(null);
   };
@@ -175,5 +187,6 @@ export function useSlideDrag(
     drag: drag ?? (held === null ? null : { id: held, dx: 0, dy: 0 }),
     holding: held === null ? null : { id: held, swallow, release },
     bind,
+    regrip,
   };
 }
