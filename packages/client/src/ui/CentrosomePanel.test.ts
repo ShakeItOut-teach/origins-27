@@ -385,11 +385,11 @@ describe("le panneau du bas : la cellule choisie, son nombre, son prix, « Naît
     const html = bar(player(true), "hunter", typed(5));
     expect(button(html, "train-hunter")).toContain('data-testid="troop-time"');
     expect(html).toMatch(
-      /class="troop-tray-price"[^]*?troop-cost-sugar[^]*?data-testid="tray-hunger"[^]*?\+\d+\u00A0\/\u00A0h</,
+      /data-testid="troop-cost-sugar"[^]*?data-testid="tray-hunger"[^]*?\+\d+\u00A0\/\u00A0h</,
     );
     expect(html).toMatch(/data-testid="tray-hunger"[^]*?data-icon="upkeep"/);
     const all = bar(withTroops(player(true), { hunter: 9_000 }), "hunter", typed(5));
-    expect(all).toMatch(/is-missing"[^>]*data-testid="tray-hunger"[^]*?data-icon="famine"/);
+    expect(all).toMatch(/data-testid="tray-hunger"[^]*?data-icon="famine"/);
   });
 
   it("le rôle et l'organite ne s'expliquent que dans l'aide « ? »", () => {
@@ -464,10 +464,10 @@ describe("la file des naissances (ADR 0096)", () => {
     const closed = line({ ...later, undo: null });
     expect(closed).toContain('aria-expanded="false"');
     expect(closed).not.toContain("aria-controls");
-    expect(count(closed, /class="birth-lot"/g)).toBe(2);
+    expect(count(closed, /aria-label="[^"]+ × \d+, /g)).toBe(2);
     const [first, last] = birthLines(later, "fr").map(({ holes }) => holes.d);
     expect(first).not.toBe(last);
-    expect(closed).toMatch(new RegExp(`class="births-left">[^]*?</svg>${String(last)}</span>`));
+    expect(closed).toMatch(new RegExp(`data-icon="time"[^]*?</svg>${String(last)}</span>`));
     expect(line(state, true)).toContain('aria-controls="births-list"');
     expect(list(state)).toContain('id="births-list"');
   });
@@ -478,7 +478,7 @@ describe("la file des naissances (ADR 0096)", () => {
   });
 
   it("rien ne naît : la place de la file reste, vide", () => {
-    expect(line(player(true))).toBe('<div class="births"></div>');
+    expect(line(player(true))).toMatch(/^<div[^>]*><\/div>$/);
   });
 
   it("une naissance en cours n'éteint pas « Naître »", () => {

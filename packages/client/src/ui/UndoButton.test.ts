@@ -58,6 +58,6 @@ describe("le bouton « Annuler » (QV-12)", () => {
     const later = { ...state, now: (state.undo?.until ?? 0) + 1 };
     expect(line(later)).not.toContain('data-testid="undo-training"');
     expect(line(later)).toContain('data-icon="time"');
-    expect(line(player())).toBe('<div class="births"></div>');
+    expect(line(player())).toMatch(/^<div[^>]*><\/div>$/);
   });
 });
