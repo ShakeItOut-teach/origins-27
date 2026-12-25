@@ -3,8 +3,7 @@
 Date : 2026-12-24 · État : décidée pour ce qui est entre guillemets, **proposition** pour le reste · Branche
 `amis-et-photo`, partie de `prochaine-version` (e3675321) · ADR 0186 (amis) et 0187 (photo)
 
-Trois branches sont écrites, `vraie-case` (ADR 0189), `portrait-donnees` (ADR 0187) et `signalement-inconnu` (9.2) ;
-rien d'autre. Les chemins sont
+Ce qui est livré ici est marqué « livrée » dans la partie 12. Les chemins sont
 sous `packages/` sauf mention ; `mig/` veut dire `supabase/migrations/`. Les lignes citées ont été relues sur 85505b33.
 
 Mise à jour du 24/12/2026 au soir : il a répondu aux cinq questions (partie 1.4). Trois changements : dix places
