@@ -7,7 +7,13 @@ const DOUBLE = { visiteur: id(21), compte: id(22) };
 const CROISE = { visiteur: id(31), compte: id(32) };
 const AMIS = { hote: id(41), un: id(42), deux: id(43), onglets: id(44) };
 const DEPART = { reste: id(51), part: id(52) };
-const TOUS = [DOUBLE, CROISE, AMIS, DEPART].flatMap((comptes) => Object.values(comptes));
+const PRISE = { hote: id(61) };
+const COMPTE = { hote: id(62), invite: id(63) };
+const MELE = { hote: id(64), invite: id(65) };
+const COFFRES = [PRISE, COMPTE, MELE];
+const TOUS = [DOUBLE, CROISE, AMIS, DEPART, ...COFFRES].flatMap((comptes) =>
+  Object.values(comptes),
+);
 const SAISON_AMIS = `(select s.id from public.saisons s where s.debut = '2000-03-01')`;
 
 function sql(texte) {
@@ -59,7 +65,10 @@ insert into auth.users (id, is_anonymous) values
   ${Object.values(AMIS)
     .map((un) => `('${un}', true)`)
     .join(", ")},
-  ('${DEPART.reste}', false), ('${DEPART.part}', false);
+  ('${DEPART.reste}', false), ('${DEPART.part}', false),
+  ${COFFRES.flatMap((comptes) => Object.values(comptes))
+    .map((un) => `('${un}', true)`)
+    .join(", ")};
 insert into public.saisons (debut, graine) values ('2000-03-01', 9);
 insert into public.places (joueur, saison, monde, place)
 values ('${AMIS.hote}', ${SAISON_AMIS}, 1, 0);
@@ -81,6 +90,16 @@ begin
   values ('${DOUBLE.visiteur}', la_saison, 98, 41);
   insert into public.fins_de_saison (saison, joueur, monde, place, pris_le)
   values (la_saison, '${DOUBLE.visiteur}', 98, 41, now());
+  insert into public.etats_joueur (joueur, saison, etat, version)
+  select u.joueur, la_saison, '{"tier":4}', 1
+  from unnest(array[${COFFRES.flatMap((comptes) => Object.values(comptes))
+    .map((un) => `'${un}'`)
+    .join(", ")}]::uuid[]) u (joueur);
+  insert into public.codes_ami (joueur, code, coffres_gagnes) values
+    ('${PRISE.hote}', 'PRSE22', 3), ('${COMPTE.hote}', 'CMPT22', 0), ('${MELE.hote}', 'MEXE22', 3);
+  insert into public.invitations (invite, inviteur, saison, naissance) values
+    ('${COMPTE.invite}', '${COMPTE.hote}', la_saison, 'ailleurs'),
+    ('${MELE.invite}', '${MELE.hote}', la_saison, 'ailleurs');
 end;
 $$;`;
 
@@ -102,8 +121,8 @@ const transferer = ({ visiteur, compte }) =>
   `select public.transferer('${visiteur}', '${compte}');`;
 
 const arriver = (joueur) => `
-  select r ->> 'place', r ->> 'naissance' from public.prendre_place_ami(${SAISON_AMIS},
-    '${joueur}', 2, 1, 30, 'DEUX22', array[1], array[2]) r;`;
+  select r ->> 'place', r ->> 'naissance' from public.accueillir_joueur(${SAISON_AMIS},
+    '${joueur}', 2, 1, 30, 'DEUX22', array[1], array[2], 300, 4, 30, 1, 10, 10) r;`;
 
 const arriverEnsemble = (un, deux) =>
   ensemble(
@@ -117,6 +136,18 @@ const demanderCode = (code) =>
 const finir = (joueur, petit, grand) => `
   select public.finir_ami('${joueur}', (select a.numero from public.amities a
     where a.petit = '${petit}' and a.grand = '${grand}'));`;
+
+const prendre = (joueur, ordre) => `
+  select public.enregistrer_coffres_ami('${joueur}', ${SAISON_AMIS}, 1,
+    '{"tier":4,"prise":"${ordre}"}', '${id(ordre)}', '{"ok":true}', 3);`;
+
+const compter = (joueur) => `
+  select r ->> 'amis' from public.compter_amis(${SAISON_AMIS}, '${joueur}', 4, 30, 1, 10, 10) r;`;
+
+const coffres = (joueur) =>
+  sql(`select c.comptes, c.coffres_gagnes, c.coffres_pris, e.version, e.etat ->> 'prise'
+    from public.codes_ami c join public.etats_joueur e on e.joueur = c.joueur
+    where c.joueur = '${joueur}';`);
 
 const ESSAIS = {
   "deux transferts en même temps : le second ne touche ni à la place ni à la partie figée": async (
@@ -204,6 +235,30 @@ const ESSAIS = {
         where '${DEPART.reste}' in (n.joueur, n.autre);`);
       attendu(essai, restes, "0");
     },
+  "deux prises des coffres d'ami ensemble : une seule prend": async (essai) => {
+    const rendus = await ensemble(
+      `begin; ${prendre(PRISE.hote, 71)} ${SIGNAL} ${AUTRE_ATTEND} commit;`,
+      `${AUTRE_TIENT} ${prendre(PRISE.hote, 72)}`,
+    );
+    attendu(essai, rendus.join(", "), "t, f");
+    attendu(essai, await coffres(PRISE.hote), "0|3|3|2|71");
+  },
+  "deux visites comptent ensemble : un ami ne compte qu'une fois": async (essai) => {
+    const rendus = await ensemble(
+      `begin; ${compter(COMPTE.hote)} ${SIGNAL} ${AUTRE_ATTEND} commit;`,
+      `${AUTRE_TIENT} ${compter(COMPTE.hote)}`,
+    );
+    attendu(essai, rendus.join(", "), "1, ");
+    attendu(essai, await coffres(COMPTE.hote), "1|1|0|1|");
+  },
+  "un ami compté pendant une prise : la prise passe, son coffre reste à prendre": async (essai) => {
+    const rendus = await ensemble(
+      `begin; ${compter(MELE.hote)} ${SIGNAL} ${AUTRE_ATTEND} commit;`,
+      `${AUTRE_TIENT} ${prendre(MELE.hote, 73)}`,
+    );
+    attendu(essai, rendus.join(", "), "1, t");
+    attendu(essai, await coffres(MELE.hote), "1|4|3|2|73");
+  },
 };
 
 async function lancer() {
