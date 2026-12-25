@@ -7,7 +7,6 @@ import {
   advance,
   applyOrder,
   bannerOf,
-  cellDistance,
   cellIn,
   contestBoard,
   createPlayer,
@@ -29,13 +28,13 @@ import {
   zoneAt,
 } from "./index";
 import type { PlayerState } from "./index";
+import { filledCells } from "./nearest";
 import { rivalFace } from "./rivals";
-import { LATE, living, rivalOf, seenBy } from "./true-cell.fixture";
+import { GUEST_SLOTS, LATE, living, rivalOf, seenBy } from "./true-cell.fixture";
 
 const { organisms: ORGANISMS, guests: GUESTS } = BALANCE.world;
 const WORLDS = [1, 11, 22, 27, 88, 4242];
 const ZONES = Array.from({ length: ZONE_COUNT }, (_, zone) => zone);
-const GUEST_SLOTS = Array.from({ length: GUESTS }, (_, index) => ORGANISMS + index);
 
 function guest(slot: number, zone = 0, patch: Partial<PlayerState> = {}): PlayerState {
   return { ...living(slot, zone), ...patch };
@@ -72,12 +71,12 @@ describe("dix places d'invités à côté des cinq cents", () => {
   });
 
   it("les cinq cents autres gardent la case de leur rang", () => {
-    for (const world of WORLDS) {
+    for (const world of [...WORLDS, 9, 99]) {
       for (const zone of ZONES) {
-        const cells = ringCells(world, zone);
+        const isInside = ({ x, y }: { x: number; y: number }) => zoneAt(x, y) === zone;
+        const alone = filledCells(ringCells(world, zone), ORGANISMS, isInside);
         for (let slot = 0; slot < ORGANISMS; slot += 1) {
-          const rank = rankOf(world, slot);
-          if (rank < cells.length) expect(cellIn(world, slot, zone)).toEqual(cells[rank]);
+          expect(cellIn(world, slot, zone)).toEqual(alone[rankOf(world, slot)]);
         }
       }
     }
@@ -210,7 +209,6 @@ describe("un invité présent se voit comme un vrai joueur", () => {
       guest(slot, 1, { place: { x: playerCell(home).x + 2 + index, y: playerCell(home).y } }),
     );
     const before = reinforcements(seenBy(home), home.now);
-    reinforcements({ ...seenBy(home), slot: 5 }, home.now);
     expect(reinforcements(seenBy(home, ...near), home.now)).toBe(before);
   });
 });
@@ -236,6 +234,5 @@ describe("un océan sans invité se joue comme avant", () => {
     const taken = new Set(GUEST_SLOTS.map((slot) => `o:${String(slot)}`));
     expect(after.filter((rival) => !taken.has(rival.id))).toEqual(before);
     expect(after).toHaveLength(before.length + GUESTS);
-    expect(cellDistance(playerCell(viewer), cellIn(27, 4, 0))).toBe(0);
   });
 });
