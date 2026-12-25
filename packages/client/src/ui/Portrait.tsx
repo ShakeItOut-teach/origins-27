@@ -1,5 +1,5 @@
 import { isHeroFigure } from "@o27/data";
-import type { OutlineId } from "@o27/data";
+import type { FigureId, OutlineId } from "@o27/data";
 import { memo, useId, useMemo } from "react";
 import {
   PORTRAIT_SIDE,
@@ -23,6 +23,7 @@ interface PortraitProps extends PortraitLook {
   readonly seed: number;
   readonly size: Size;
   readonly locked?: boolean;
+  readonly onMissing?: (figure: FigureId) => void;
 }
 
 const HEAD_SPREAD = 1.127;
@@ -66,8 +67,9 @@ function Head(props: {
   readonly radius: number;
   readonly size: Size;
   readonly locked: boolean;
+  readonly onMissing: PortraitProps["onMissing"];
 }) {
-  const { figure, radius, locked } = props;
+  const { figure, radius, locked, onMissing } = props;
   const half = radius * (locked ? 0.8 : HEAD_SPREAD);
   const href =
     locked && isHeroFigure(figure)
@@ -81,6 +83,7 @@ function Head(props: {
       y={PORTRAIT_SIDE / 2 - half + (locked ? 0 : 1)}
       width={half * 2}
       height={half * 2}
+      onError={() => onMissing?.(figure)}
     />
   );
 }
@@ -114,7 +117,7 @@ function Water({ shape }: { readonly shape: PortraitShape }) {
 }
 
 function PortraitFigure(props: PortraitProps) {
-  const { figure, water, outline, hue, seed, size, locked = false } = props;
+  const { figure, water, outline, hue, seed, size, locked = false, onMissing } = props;
   const small = size === "icon";
   const clip = useId();
   const shape = useMemo(() => portraitShape(seed, outline), [seed, outline]);
@@ -136,7 +139,7 @@ function PortraitFigure(props: PortraitProps) {
         {veiled && <rect className="portrait-veil" width={PORTRAIT_SIDE} height={PORTRAIT_SIDE} />}
         {figure === "cell" && <Cell inside={shape.inside} small={small} />}
         {figure !== null && figure !== "cell" && (
-          <Head {...{ figure, size, locked }} radius={shape.radius} />
+          <Head {...{ figure, size, locked, onMissing }} radius={shape.radius} />
         )}
         {!small && !locked && <path className="portrait-hatches" d={shape.hatches} />}
         {!locked && <path className="portrait-shine" d={shape.shine} />}

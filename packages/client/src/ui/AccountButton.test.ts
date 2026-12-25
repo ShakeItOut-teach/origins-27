@@ -2,6 +2,7 @@ import type * as React from "react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createPlayer } from "@o27/core";
+import type { PlayerState } from "@o27/core";
 import { describe, expect, it, vi } from "vitest";
 import { mountLive } from "../game/liveHooks.fixture";
 import { AccountButton } from "./AccountButton";
@@ -42,6 +43,39 @@ describe("l'icône « Ma partie » (ADR 0191)", () => {
       lang: "fr",
     });
     expect(propsOf(face.tree(), Portrait)).toMatchObject({ ...worn.portrait, size: "icon" });
+  });
+
+  it("une tête qui ne vient pas rend son icône au trait, jusqu'à la figure suivante", () => {
+    let worn = {
+      ...state,
+      portrait: { figure: "heros-ammonite", water: "night", outline: "membrane" },
+    } as PlayerState;
+    const held = { store: { ...store, getState: () => worn }, lang: "fr" } as const;
+    const face = mountLive(AccountFace, held);
+    const portrait = propsOf(face.tree(), Portrait);
+    portrait?.onMissing?.("heros-ammonite");
+    expect(propsOf(face.tree(), ScreenGlyph)?.id).toBe("account");
+    worn = { ...worn, portrait: { figure: "cell", water: "night", outline: "membrane" } };
+    face.set({ ...held });
+    expect(propsOf(face.tree(), Portrait)?.figure).toBe("cell");
+  });
+
+  it("c'est l'image de la tête qui prévient quand elle ne vient pas", () => {
+    const missing = vi.fn();
+    const look = { figure: "tyrannosaur", water: "night", outline: "membrane" } as const;
+    const { type: draw } = Portrait as unknown as { type: (props: unknown) => unknown };
+    const head = walk(
+      mountLive(
+        draw as never,
+        { ...look, hue: 1, seed: 1, size: "icon", onMissing: missing } as never,
+      ).tree(),
+    ).find((node) => typeof node.type === "function" && node.type.name === "Head");
+    if (head === undefined) throw new Error("tête absente");
+    const image = (head.type as (props: unknown) => ReactElement<{ onError: () => void }>)(
+      head.props,
+    );
+    image.props.onError();
+    expect(missing).toHaveBeenCalledWith("tyrannosaur");
   });
 
   it("un toucher ouvre « Ma partie »", () => {
