@@ -22,6 +22,7 @@ export interface OrderQueue {
   /** Des ordres ou des touchers attendent : l'état du serveur ne remplace pas encore la prévision. */
   readonly busy: () => boolean;
   readonly forward: (order: Order, onlyIfPreviousAccepted?: boolean) => void;
+  readonly onRefused: (listener: (order: Order) => void) => () => void;
   /** Le jeu reprend après un arrêt. */
   readonly resume: () => void;
   /** Le jeu s'arrête : les touchers en attente partent, puis plus rien. */
@@ -38,6 +39,7 @@ export function createOrderQueue(deps: {
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let inFlight = false;
   let stopped = false;
+  const refusals = new Set<(order: Order) => void>();
   const queue: { readonly id: string; readonly order: Order; readonly linked: boolean }[] = [];
 
   const pump = (): void => {
@@ -50,6 +52,7 @@ export function createOrderQueue(deps: {
         queue.shift();
         if (reply.refused && queue[0]?.linked === true) queue.shift();
         deps.adopt(reply.state);
+        if (reply.refused) for (const tell of refusals) tell(head.order);
         pump();
       },
       () => {
@@ -81,6 +84,12 @@ export function createOrderQueue(deps: {
       flushTaps();
       queue.push({ id: deps.newId(), order, linked: onlyIfPreviousAccepted });
       pump();
+    },
+    onRefused(listener) {
+      refusals.add(listener);
+      return () => {
+        refusals.delete(listener);
+      };
     },
     resume() {
       stopped = false;
