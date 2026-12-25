@@ -20,13 +20,14 @@ export const COUNT_RULES = {
 export function readFriendCount(value: unknown): FriendCount | null {
   if (value === null || value === undefined) return null;
   if (!isRecord(value)) throw unreadable("compter_amis");
-  const { amis: friends, meme_adresse: sameAddress, dixieme, trentieme, palier: tier } = value;
+  const { amis: friends, meme_adresse: sameAddress, palier: tier } = value;
+  const { dixieme: tenth, trentieme: thirtieth } = value;
   if (!isCount(friends) || !isCount(sameAddress)) throw unreadable("compter_amis");
   return {
     friends,
     sameAddress,
-    tenth: dixieme === true,
-    thirtieth: trentieme === true,
+    tenth: tenth === true,
+    thirtieth: thirtieth === true,
     tier: isCount(tier) ? tier : 0,
   };
 }

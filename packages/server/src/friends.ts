@@ -29,6 +29,7 @@ export interface FriendSeat {
 export interface FriendRepository {
   readonly findHost: (code: string) => Promise<FriendHost | "away" | null>;
   readonly takeSeat: (code: string | null, places: FriendPlaces) => Promise<FriendSeat>;
+  readonly takeSeatUncounted: (code: string | null, places: FriendPlaces) => Promise<FriendSeat>;
   readonly chestsToTake: () => Promise<number>;
 }
 
@@ -82,9 +83,11 @@ export async function takeBirthSeat(
   const { friends } = deps;
   if (friends === undefined) return null;
   const wish = await wishOf(deps, friends, code, now);
-  const take = (): Promise<FriendSeat> => friends.takeSeat(wish.code, wish.places);
   try {
-    const seat = await take().catch(take);
+    const seat = await friends.takeSeat(wish.code, wish.places).catch((error: unknown) => {
+      deps.log?.(error);
+      return friends.takeSeatUncounted(wish.code, wish.places);
+    });
     if (seat.count) deps.onFriendsCounted?.(seat.count);
     return seat;
   } catch (error) {
@@ -115,38 +118,44 @@ function readHost(value: unknown): FriendHost | "away" | null {
   return { world, slot };
 }
 
-function readSeat(value: unknown): FriendSeat {
-  if (!isRecord(value)) throw unreadable("accueillir_joueur");
-  const { place: slot, naissance, hote: hostSlot, compte } = value;
+function readSeat(value: unknown, source: string): FriendSeat {
+  if (!isRecord(value)) throw unreadable(source);
+  const { place: slot, naissance, hote: hostSlot, compte: count } = value;
   const arrival = ARRIVALS.get(naissance);
   if (arrival === undefined || !isCount(slot) || (hostSlot !== null && !isCount(hostSlot))) {
-    throw unreadable("accueillir_joueur");
+    throw unreadable(source);
   }
-  return { slot, arrival, hostSlot, count: readFriendCount(compte) };
+  return { slot, arrival, hostSlot, count: readFriendCount(count) };
 }
 
 export function friendsOf(db: DbClient, season: number, player: string): FriendRepository {
+  const birth = (code: string | null, { near, others, guests }: FriendPlaces) => ({
+    p_saison: season,
+    p_joueur: player,
+    p_taille: BALANCE.world.organisms,
+    p_invites: BALANCE.world.guests,
+    p_amis: FRIENDS.maxFriends,
+    p_code: code,
+    p_places: [...near, ...others],
+    p_numeros: guests,
+  });
   return {
     async findHost(code) {
       return readHost(
         await mustCall(db, "lire_hote_ami", { p_saison: season, p_joueur: player, p_code: code }),
       );
     },
-    async takeSeat(code, { near, others, guests }) {
-      return readSeat(
-        await mustCall(db, "accueillir_joueur", {
-          p_saison: season,
-          p_joueur: player,
-          p_taille: BALANCE.world.organisms,
-          p_invites: BALANCE.world.guests,
-          p_amis: FRIENDS.maxFriends,
-          p_code: code,
-          p_places: [...near, ...others],
-          p_numeros: guests,
-          p_en_attente: FRIENDS.pendingInvitations,
-          ...COUNT_RULES,
-        }),
-      );
+    async takeSeat(code, places) {
+      const seat = await mustCall(db, "accueillir_joueur", {
+        ...birth(code, places),
+        p_en_attente: FRIENDS.pendingInvitations,
+        ...COUNT_RULES,
+      });
+      return readSeat(seat, "accueillir_joueur");
+    },
+    async takeSeatUncounted(code, places) {
+      const seat = await mustCall(db, "prendre_place_ami", birth(code, places));
+      return readSeat(seat, "prendre_place_ami");
     },
     async chestsToTake() {
       const chests = await mustCall(db, "coffres_ami", { p_joueur: player });
