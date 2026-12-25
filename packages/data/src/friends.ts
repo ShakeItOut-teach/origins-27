@@ -2,7 +2,9 @@ import { z } from "zod";
 
 export const FRIEND_CODE_SIGNS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 export const FRIEND_CODE_LENGTH = 6;
-export const FriendCodeSchema = z.string().regex(/^[A-HJKMNP-Z2-9]{6}$/);
+export const FriendCodeSchema = z
+  .string()
+  .regex(new RegExp(`^[${FRIEND_CODE_SIGNS}]{${String(FRIEND_CODE_LENGTH)}}$`));
 
 export const FriendRulesSchema = z.strictObject({
   maxFriends: z.number().int().positive().max(100),
