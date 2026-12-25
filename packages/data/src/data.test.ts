@@ -47,6 +47,7 @@ import {
   PigmentHuesSchema,
 } from "./index";
 import { gridIsFull } from "./gene-grid";
+import { enArrivalFilm, frArrivalFilm } from "./arrival-film";
 import { enCentrosomePage, frCentrosomePage } from "./centrosome-page";
 import { enLegal, frLegal } from "./i18n/legal";
 import { enUpdates, enUpdatesScience, frUpdates, frUpdatesScience } from "./updates";
@@ -374,6 +375,7 @@ const APART: readonly (readonly [
   ["des règles et de la confidentialité", frLegal, enLegal],
   ["des notes de mise à jour", frUpdates, enUpdates],
   ["de la page du Centrosome", frCentrosomePage, enCentrosomePage],
+  ["du film de l'arrivée (ADR 0184)", frArrivalFilm, enArrivalFilm],
   ["des écrans du gardien (ADR 0202)", frGuard, enGuard],
 ];
 

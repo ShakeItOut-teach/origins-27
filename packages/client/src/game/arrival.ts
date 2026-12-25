@@ -26,7 +26,6 @@ export function playPace(ms: number): ArrivalPace {
   return ms <= 20 * 60_000 ? "Slow" : "Late";
 }
 
-/** L'allure d'un pas d'écran (l'objectif, la naissance) : moins de 5 s, jusqu'à 30 s, au-delà. */
 export function screenPace(ms: number): ArrivalPace {
   if (ms < 5_000) return "Fast";
   return ms <= 30_000 ? "Slow" : "Late";

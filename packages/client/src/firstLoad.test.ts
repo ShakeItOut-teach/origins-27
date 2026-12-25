@@ -103,6 +103,14 @@ describe("le premier chargement (F-15)", () => {
     "data/src/centrosome-page.ts",
     "data/src/i18n/fr/centrosome-page.ts",
     "data/src/i18n/en/centrosome-page.ts",
+    "client/src/ui/Arrival.tsx",
+    "client/src/ui/ArrivalFilm.tsx",
+    "client/src/ui/ArrivalFilm.css",
+    "client/src/game/arrivalFilm.ts",
+    "client/src/game/filmPlayer.ts",
+    "data/src/arrival-film.ts",
+    "data/src/i18n/fr/arrival-film.ts",
+    "data/src/i18n/en/arrival-film.ts",
   ])("ne porte pas %s : ces écrans viennent à leur ouverture", (path) => {
     expect(disk.existsSync(new URL(path, PACKAGES))).toBe(true);
     expect(first).not.toContain(path);

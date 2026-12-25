@@ -244,6 +244,10 @@
   --level-gauge: color-mix(in srgb, var(--gold) 22%, transparent);
 
   --dock-fade: linear-gradient(transparent, var(--panel));
+  --film-shade: linear-gradient(transparent 34%, var(--cut-water-0) 58%);
+  --film-dusk: linear-gradient(transparent, var(--cut-water-0) 60%);
+  --film-fade-x: linear-gradient(90deg, transparent, #000 3% 97%, transparent);
+  --film-fade-y: linear-gradient(transparent, #000 3% 97%, transparent);
   --guard-hatch: repeating-linear-gradient(
     120deg,
     rgba(238, 241, 247, 0.3) 0 2px,

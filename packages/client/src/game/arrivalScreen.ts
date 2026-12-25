@@ -1,19 +1,11 @@
-/**
- * Ce que montrent les écrans de l'arrivée (ADR 0147) : les paliers de la descente, la profondeur,
- * l'objectif en icônes et en chiffres. Chargé avec eux seulement (règle F-15). Aucune règle de jeu :
- * on lit les données.
- */
-import { BALANCE, SEASON_DAYS, zoneNameKey } from "@o27/data";
+import { BALANCE, zoneNameKey } from "@o27/data";
 import type { TextKey } from "@o27/data";
-import { line } from "./facts";
-import type { Fact, LegendWords } from "./facts";
-import { fillText, formatCount, formatDepth, translate } from "./text";
+import { fillText, formatDepth, translate } from "./text";
 import type { Lang } from "./text";
 import { waterToken } from "./tokens";
 import type { ColorToken } from "./tokens";
 
-/** Les trois écrans de l'arrivée : l'objectif devant l'APEX, la descente, la naissance. */
-export const ARRIVAL_SCENES = ["apex", "descent", "birth"] as const;
+export const ARRIVAL_SCENES = ["film", "descent", "birth"] as const;
 export type ArrivalScene = (typeof ARRIVAL_SCENES)[number];
 
 /** Un palier de la descente : une zone, sa profondeur en mètres, son nom. */
@@ -41,13 +33,8 @@ export function descentStops(): DescentStop[] {
   return [land, ...water];
 }
 
-/**
- * L'eau d'un écran de l'arrivée, que prend aussi la barre du navigateur. L'objectif est sur la
- * terre ferme, la naissance tout au fond ; la descente la donne elle-même, palier par palier.
- */
 export function sceneBar(scene: ArrivalScene): ColorToken | null {
-  const stops = descentStops();
-  const stop = scene === "apex" ? stops[0] : scene === "birth" ? stops.at(-1) : undefined;
+  const stop = scene === "descent" ? undefined : descentStops().at(-1);
   return stop === undefined ? null : waterToken(stop.zone);
 }
 
@@ -70,28 +57,3 @@ export function depthText(lang: Lang, depth: number): string {
   if (depth === 0) return translate(lang, "arrival.surface");
   return fillText(translate(lang, "arrival.depth"), { n: formatDepth(depth, lang) });
 }
-
-/**
- * L'objectif en icônes et en chiffres (G-60) : le niveau de tous les organites pour sortir de
- * l'eau, et les jours de la saison. La phrase entière reste pour les lecteurs d'écran.
- */
-export function goalFacts(lang: Lang): Fact[] {
-  const t = (key: TextKey): string => translate(lang, key);
-  const level = BALANCE.apex.allBuildingsLevel;
-  return [
-    {
-      label: fillText(t("arrival.levelFact"), { n: level }),
-      parts: [{ icon: line("levelUp") }, { level }],
-    },
-    {
-      label: fillText(t("arrival.daysFact"), { n: SEASON_DAYS }),
-      parts: [{ icon: line("time"), text: formatCount(SEASON_DAYS, lang) }],
-    },
-  ];
-}
-
-/** Les mots de la légende de l'objectif : le sens des icônes ne change pas (G-04). */
-export const GOAL_WORDS: LegendWords = {
-  levelUp: "arrival.legendLevel",
-  time: "arrival.legendDays",
-};

@@ -72,7 +72,7 @@ describe("pendant l'arrivée, la barre prend l'eau du haut de l'écran", () => {
   it("chaque eau de l'arrivée passe dans la barre, puis l'en-tête revient", () => {
     const stops = descentStops();
     const bars: (ColorToken | null)[] = [
-      sceneBar("apex"),
+      sceneBar("film"),
       ...landings(stops.length).map((index) => waterToken(stops[index]?.zone ?? -1)),
       sceneBar("birth"),
     ];

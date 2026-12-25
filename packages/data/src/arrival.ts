@@ -4,7 +4,6 @@
  * en trois allures : où les joueurs s'arrêtent (la somme des trois allures d'un pas, comparée à
  * celle du pas d'avant), et combien de temps prend chaque pas.
  *
- * - `Apex` : l'objectif lu, devant l'APEX (le temps passé sur l'écran) ;
  * - `Born` : « Naître » touché au fond de l'océan (le temps passé sur l'écran) ;
  * - `Chests` : les coffres d'arrivée ouverts ; `Cell` : la première récolte au toucher ;
  *   `Build` : le premier organite lancé ; `Map` : la première récolte sur la carte ;
@@ -18,9 +17,16 @@ export type ArrivalStep = (typeof ARRIVAL_STEPS)[number];
 export const ARRIVAL_PACES = ["Fast", "Slow", "Late"] as const;
 export type ArrivalPace = (typeof ARRIVAL_PACES)[number];
 
-/** `arriveSkip` : la descente passée d'un toucher ; puis chaque pas, à chacune de ses allures. */
+export const ARRIVAL_FILM_GESTURES = [
+  "arriveFilmStart",
+  "arriveFilmEnd",
+  "arriveFilmSound",
+  "arriveFilmStill",
+] as const;
+
 export const ARRIVAL_GESTURES = [
   "arriveSkip",
+  ...ARRIVAL_FILM_GESTURES,
   ...ARRIVAL_STEPS.flatMap(
     (step) =>
       [

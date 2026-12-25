@@ -2,6 +2,7 @@ import { CHEAT } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { MUSIC_LICENCE_URL, MUSIC_SOURCE_URL } from "../game/config";
 import { LegalPanel } from "./LegalPanel";
 
 /**
@@ -23,6 +24,16 @@ describe("la page de confidentialité", () => {
     expect(html).toContain(">Against cheating</h3>");
     expect(html).toContain(`${String(CHEAT.markDays)} days`);
     expect(html).not.toContain("{days}");
+  });
+
+  it("le crédit de la musique y est, dans les deux langues", () => {
+    for (const lang of ["fr", "en"] as const) {
+      const html = renderToStaticMarkup(createElement(LegalPanel, { lang }));
+      for (const said of ["Underwater Exploration", "tcarisland", "CC BY 4.0"])
+        expect(html).toContain(said);
+      expect(html).toContain(`href="${MUSIC_SOURCE_URL}"`);
+      expect(html).toContain(`href="${MUSIC_LICENCE_URL}"`);
+    }
   });
 
   it("le lien Discord porte noopener noreferrer (F-20)", () => {

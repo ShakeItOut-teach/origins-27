@@ -5,8 +5,6 @@ export const enCut = {
   "cut.legend.pvp": "Human species",
   "cut.legend.ally": "Your allies",
   "cut.toYou": "Back to your cell",
-  "cut.goalTitle": "Leave the water, become the APEX",
-  "cut.goal": "The goal",
   "cut.icon.alert": "Coordinates to check",
   "cut.side.pve": "The world",
   "cut.side.pvp": "A human species",

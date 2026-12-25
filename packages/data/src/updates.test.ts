@@ -12,13 +12,28 @@ const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
   ["threeMarches", "sendExpedition"],
   ["quickParty", "sendHunt"],
   ["lossCuts", "sendHunt"],
-  ["birthTray", "trainTroop"],
   ["heroStars", "starUpHero"],
   ["heroMeal", "devourHero"],
   ["heroGiant", "huntLeviathan"],
   ["earlyQueue", "unqueue"],
   ["genesPage", "chooseGenes"],
   ["evolutionPrice", "research"],
+  ["strongerSooner", "researchRank"],
+  ["bigTroop", "trainTroop"],
+  ["readyBirths", "trainTroop"],
+  ["levelButton", "upgrade"],
+  ["levelGains", "upgrade"],
+  ["ownPortrait", "choosePortrait"],
+  ["clearGifts", "donate"],
+  ["queueRow", "unqueue"],
+  ["swimmingCells", "sendHunt"],
+  ["questChest", "claimQuest"],
+  ["chestList", "openHeroChest"],
+  ["goldDot", "openHeroChest"],
+  ["rivalPortraits", "moveCell"],
+  ["trueHome", "moveCell"],
+  ["exposedCell", "moveCell"],
+  ["returnFights", "sendRaid"],
 ];
 
 const orderTier = (order: OrderType) =>
@@ -69,12 +84,27 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
       for (const text of [fr[`update.${id}`], en[`update.${id}`]]) {
         const bare = text
           .replace(/tout, un tiers|all, a third|deux doigts|two fingers/g, "")
-          .replace(/one more level|one by one|in one move|the one you|which one/g, "");
+          .replace(/one more level|one by one|in one move|which one/g, "");
         expect(bare, id).not.toMatch(
           /\b(zéro|zero|un seul|deux|trois|quatre|cinq|dix|double|triple|moitié|tiers|one|two|three|four|five|ten|twice|half|third)\b/i,
         );
       }
     }
+  });
+
+  it("seules les premières cellules filles plus puissantes n'attendent pas de date (ADR 0200)", () => {
+    const later = BALANCE.troopRanks.filter(({ organelles }) =>
+      organelles.some((id) => ORGANELLES[id].tier > elementTier("rank2Troops")),
+    );
+    expect(later.map(({ rank }) => rank)).toEqual([3, 4]);
+    expect(fr["update.strongerSooner"]).toContain(
+      "Vos premières cellules filles plus puissantes n’attendent plus une date",
+    );
+    expect(en["update.strongerSooner"]).toContain(
+      "Your first more powerful daughter cells no longer wait for a date",
+    );
+    expect(fr["update.rankResearch"]).not.toMatch(/date/);
+    expect(en["update.rankResearch"]).not.toMatch(/date/);
   });
 
   it("l'expérience gagnée contre une espèce humaine est dite comme un maximum (ADR 0173)", () => {

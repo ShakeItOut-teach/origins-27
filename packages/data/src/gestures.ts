@@ -73,7 +73,6 @@ import { TUTORIAL_GESTURES, TUTORIAL_TIMING_GESTURES } from "./tutorials";
  * la fiche d'un organite ; `legendEvents`, celle de la liste des événements ;
  * `legendDrills`, celle des pouvoirs militaires ; `legendAlliance`, celle de l'entraide de l'alliance ; `legendHeader`, celle de l'en-tête, dans l'aide ;
  * `legendRail`, celle des alertes et des événements ; `legendApex`, celle de la sortie des eaux ;
- * `legendArrival`, celle de l'arrivée ; `legendReports`, celle de la liste des Récits ;
  * `legendMap`, celle de la Carte ; `legendForecast`, celle de la prévision d'un combat (fiche d'une
  * proie, d'un rival, du Léviathan) ; `legendDefend`, celle d'un renfort.
  * `eventSheet` : la fiche d'un événement ouverte d'un toucher dans la liste des événements, le
