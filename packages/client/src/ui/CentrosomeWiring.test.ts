@@ -18,6 +18,7 @@ import { CentrosomePanel } from "./CentrosomePanel";
 import { ClosedPath } from "./ClosedPath";
 import { heldLegend } from "./legend.fixture";
 import { LevelPick } from "./LevelPick";
+import { LotQueue } from "./LotQueue";
 import { TroopRefusal } from "./TroopRefusal";
 import { TroopSlider } from "./TroopSlider";
 import { TroopStage } from "./TroopStage";
@@ -85,7 +86,7 @@ interface Anything {
   readonly "aria-pressed"?: boolean;
   readonly onClick?: () => void;
 }
-const stateless = [ArmyPicker, LevelPick] as readonly unknown[];
+const stateless = [ArmyPicker, LevelPick, LotQueue] as readonly unknown[];
 
 function walk(node: unknown, found: ReactElement<Anything>[] = []): ReactElement<Anything>[] {
   if (Array.isArray(node)) node.forEach((child) => walk(child, found));

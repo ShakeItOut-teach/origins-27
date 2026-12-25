@@ -36,6 +36,32 @@ export const frCentrosomePage = {
   "centro.path.hunt": "Chasser une proie",
   "centro.path.harvest": "Récolter sur la carte",
   "centro.lot.go": "Naître × {n}",
+  "splice.title": "Transformations",
+  "splice.go": "Transformer × {n}",
+  "splice.top": "Lvl max",
+  "splice.count": "Combien en transformer",
+  "splice.lot.voice": "{from} en {troop} × {n}, {d}, fin {at}",
+  "splice.full": "File pleine\u00A0: {n} lots attendent. Annulez le dernier, ou attendez.",
+  "splice.locked": "Toutes se transforment déjà.",
+  "splice.away": "Toutes sont en route.",
+  "splice.none": "Aucune à la maison.",
+  "splice.seeQueue": "Voir la file",
+  "splice.toNursery": "En faire naître",
+  "splice.toTrips": "Voir la carte",
+  "splice.voice.attack": "Attaque\u00A0: {a}, puis {b}",
+  "splice.voice.defense": "Défense\u00A0: {a}, puis {b}",
+  "splice.voice.pair": "{from} devient {into}",
+  "splice.voice.time": "Prêtes dans\u00A0: {d}",
+  "splice.link": "Transformer",
+  "splice.help.levels": "Un niveau, et combien de cellules filles libres vous y avez.",
+  "splice.help.top":
+    "Sans «\u00A0{top}\u00A0», un seul niveau de plus. Avec, le plus haut niveau que vos recherches ouvrent.",
+  "splice.help.pick":
+    "Glissez ou écrivez combien, puis «\u00A0Transformer\u00A0». Le nombre proposé garde {p}\u00A0% de vos réserves si possible.",
+  "splice.help.cost": "Le prix de tout le lot, tous niveaux compris.",
+  "splice.help.time": "Le temps que prendra tout le lot.",
+  "splice.help.locked":
+    "Celles qui se transforment\u00A0: jusqu’à la fin, elles ne partent pas et ne défendent pas.",
 } as const;
 
 export type CentrosomeTextKey = keyof typeof frCentrosomePage;

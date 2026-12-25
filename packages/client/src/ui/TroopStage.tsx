@@ -6,11 +6,14 @@ import { showsDefense } from "../game/centrosomeView";
 import { centrosomeText } from "../game/centrosomeText";
 import type { PageTextKey } from "../game/centrosomeText";
 import { openNeeds } from "../game/rankResearch";
+import { readyFor } from "../game/splice";
 import { fillText, formatCount, formatShortCount } from "../game/text";
 import type { Lang } from "../game/text";
+import { GoMark } from "./GoMark";
 import { GrowingCount } from "./GrowingCount";
 import { PreyIcon, TroopIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
+import { LockedCount } from "./LockedCount";
 import { MissingBuildings } from "./MissingBuildings";
 import { TroopFigure } from "./TroopFigure";
 import "./TroopStage.css";
@@ -20,6 +23,7 @@ interface Props {
   readonly lang: Lang;
   readonly level: ArmyLevel;
   readonly closed: ClosedRank | null;
+  readonly onSplice?: ((troop: TroopId) => void) | undefined;
 }
 
 function Owned({ lang, level }: { readonly lang: Lang; readonly level: ArmyLevel }) {
@@ -34,6 +38,7 @@ function Owned({ lang, level }: { readonly lang: Lang; readonly level: ArmyLevel
         testId="stage-owned"
       />
       <GrowingCount lang={lang} growing={level.growing} testId="stage-growing" />
+      <LockedCount lang={lang} locked={level.locked} testId="stage-locked" />
     </p>
   );
 }
@@ -72,7 +77,7 @@ function Worth(props: {
   );
 }
 
-export function TroopStage({ state, lang, level, closed }: Props) {
+export function TroopStage({ state, lang, level, closed, onSplice }: Props) {
   const { troop } = level;
   const ranked = (key: PageTextKey, n: number): string =>
     fillText(centrosomeText(lang, key), { n });
@@ -98,6 +103,19 @@ export function TroopStage({ state, lang, level, closed }: Props) {
           <>
             <Owned {...{ lang, level }} />
             <Worth {...{ state, lang, troop }} />
+            {onSplice !== undefined && readyFor(state, troop) && (
+              <button
+                type="button"
+                className="button button-small button-quiet troop-stage-splice"
+                data-testid="stage-splice"
+                onClick={() => {
+                  onSplice(troop);
+                }}
+              >
+                {centrosomeText(lang, "splice.link")}
+                <GoMark />
+              </button>
+            )}
           </>
         ) : (
           <MissingBuildings lang={lang} missing={openNeeds(closed.missing, state).open} limit={2} />

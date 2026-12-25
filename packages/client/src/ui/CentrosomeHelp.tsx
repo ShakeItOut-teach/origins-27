@@ -3,20 +3,20 @@ import type { ReactNode } from "react";
 import { BALANCE, TROOP_ROLE_KEYS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import { centrosomeSheetLegend, helpItems, hungerNow } from "../game/centrosomeView";
-import type { LegendEntry } from "../game/facts";
 import type { HelpItem } from "../game/centrosomeView";
 import { centrosomeText } from "../game/centrosomeText";
 import type { PageTextKey } from "../game/centrosomeText";
 import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import type { useLegend } from "../game/useLegend";
-import { useReveal } from "../game/useReveal";
-import { FactGlyph, FactLevel } from "./FactView";
+import { EntrySign } from "./EntrySign";
 import { FurtherNote } from "./FurtherNote";
 import { GainList } from "./GainList";
+import { HelpPage } from "./HelpPage";
 import { ResourceIcon, TroopIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
 import type { LineIconName } from "./LineIcon";
+import { OrganelleGlyph } from "./OrganelleGlyph";
 import { RankTag } from "./RankTag";
 import { StatGlyph } from "./TroopFigure";
 import { TroopSummary } from "./TroopSummary";
@@ -33,6 +33,7 @@ const KEYS: Readonly<Record<Exclude<HelpItem, "role">, PageTextKey>> = {
   pick: "centro.help.pick",
   levels: "centro.help.levels",
   closed: "centro.help.closed",
+  locked: "splice.help.locked",
 };
 
 function phrase(item: HelpItem, picked: TroopId | null, lang: Lang): string {
@@ -56,17 +57,12 @@ const LINES: Partial<Record<HelpItem, LineIconName>> = {
 function sign(item: HelpItem, drawn: TroopId): ReactNode {
   const name = LINES[item];
   if (name !== undefined) return <LineIcon name={name} size={20} />;
+  if (item === "locked") return <OrganelleGlyph id="spliceosome" />;
   if (item === "head") return <StatGlyph name="owned" />;
   if (item === "attack" || item === "defense") return <StatGlyph name={item} />;
   if (item === "cost") return <ResourceIcon id="sugar" />;
   if (item === "levels") return <RankTag rank={1} />;
   return <TroopIcon id={drawn} size={24} />;
-}
-
-function SheetSign({ entry }: { readonly entry: LegendEntry }) {
-  if (entry.mark !== undefined) return <span className="legend-mark">{entry.mark}</span>;
-  if (entry.icon === null) return <FactLevel level={1} />;
-  return <FactGlyph icon={entry.icon} />;
 }
 
 export function CentrosomeHelp(props: {
@@ -79,36 +75,22 @@ export function CentrosomeHelp(props: {
 }) {
   const { state, lang, legend, picked, short } = props;
   const hunger = hungerNow(state, lang);
-  const shown = useReveal(legend.open, "start");
-  if (!legend.open) return null;
+  const items = helpItems(state, { picked, short: short || hunger?.short === true });
+  const rows = items.map((item) => ({
+    id: item,
+    sign: sign(item, props.drawn),
+    text: phrase(item, picked, lang),
+  }));
+  const sheet = centrosomeSheetLegend(state, picked, lang).map((entry) => ({
+    id: `sheet-${entry.id}`,
+    sign: <EntrySign entry={entry} />,
+    text: entry.text,
+  }));
   return (
-    <div
-      ref={legend.panel}
-      id={legend.id}
-      role="region"
-      aria-label={centrosomeText(lang, "sheet.about")}
-      tabIndex={-1}
-    >
-      <div ref={shown} className="centro-help-top" />
+    <HelpPage {...{ lang, legend }} rows={[...rows, ...sheet]}>
       <TroopSummary {...{ state, lang, hunger }} />
       <GainList state={state} id="nursery" lang={lang} />
       <FurtherNote state={state} id="nursery" lang={lang} />
-      <dl className="centro-help" data-testid="centro-help">
-        {helpItems(state, { picked, short: short || hunger?.short === true }).map((item) => (
-          <div key={item} data-testid={`centro-help-${item}`}>
-            <dt>{sign(item, props.drawn)}</dt>
-            <dd>{phrase(item, picked, lang)}</dd>
-          </div>
-        ))}
-        {centrosomeSheetLegend(state, picked, lang).map((entry) => (
-          <div key={entry.id} data-testid={`centro-help-sheet-${entry.id}`}>
-            <dt>
-              <SheetSign entry={entry} />
-            </dt>
-            <dd>{entry.text}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+    </HelpPage>
   );
 }

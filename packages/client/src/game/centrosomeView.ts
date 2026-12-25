@@ -2,13 +2,14 @@ import {
   MICRO,
   birthUpkeep,
   closedRanks,
+  lockedSize,
   maxTrainable,
   trainingCost,
   trainingRefusal,
   troopForce,
   troopShown,
 } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { BirthUpkeep, PlayerState } from "@o27/core";
 import { RESOURCE_IDS, TRAIN_COUNT_MAX, TROOP_ROLE_KEYS } from "@o27/data";
 import type { Gesture, Order, TroopId } from "@o27/data";
 import { roleOf } from "./army";
@@ -91,14 +92,22 @@ export function hungerNow(state: PlayerState, lang: Lang): Hunger | null {
   return { ...hungerOf(perHour, "centro.perHour", lang), short: outruns };
 }
 
-export function hungerMore(state: PlayerState, troop: TroopId, count: number, lang: Lang): Hunger {
-  const after = birthUpkeep(state, troop, count);
+export function hungerAdded(
+  state: PlayerState,
+  after: BirthUpkeep,
+  allowed: boolean,
+  lang: Lang,
+): Hunger {
   const now = birthUpkeep(state, null, 0);
-  const born = trainingRefusal(state, troop, count) === null;
   return {
     ...hungerOf(after.perHour - now.perHour, "centro.addHour", lang),
-    short: born ? after.outruns : now.outruns,
+    short: allowed ? after.outruns : now.outruns,
   };
+}
+
+export function hungerMore(state: PlayerState, troop: TroopId, count: number, lang: Lang): Hunger {
+  const allowed = trainingRefusal(state, troop, count) === null;
+  return hungerAdded(state, birthUpkeep(state, troop, count), allowed, lang);
 }
 
 export function notePick(lines: readonly ArmyLine[], troop: TroopId): void {
@@ -121,7 +130,8 @@ export type HelpItem =
   | "cost"
   | "pick"
   | "levels"
-  | "closed";
+  | "closed"
+  | "locked";
 
 export function showsDefense(state: PlayerState): boolean {
   return isVisible("defense", state.tier);
@@ -153,6 +163,7 @@ export function helpItems(state: PlayerState, seen: HelpSeen): HelpItem[] {
     ["pick", true],
     ["levels", true],
     ["closed", closedRanks(state).length > 0],
+    ["locked", lockedSize(state) > 0],
   ];
   return shown.flatMap(([item, visible]) => (visible ? [item] : []));
 }

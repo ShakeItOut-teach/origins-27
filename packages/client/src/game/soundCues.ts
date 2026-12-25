@@ -6,6 +6,7 @@ import {
   MICRO,
   attackWarning,
   birthSchedule,
+  lockedSize,
   leviathanThreat,
   nightEnd,
   seasonDay,
@@ -146,7 +147,7 @@ const birthsWaiting = (state: PlayerState): number =>
 
 export function watchOf(state: PlayerState): Watch {
   return {
-    births: birthsWaiting(state),
+    births: birthsWaiting(state) + lockedSize(state),
     danger: inDanger(state),
     day: dayOf(state),
     asleep: nightEnd(state, state.now) > state.now,

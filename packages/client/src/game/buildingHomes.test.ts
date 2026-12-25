@@ -58,8 +58,8 @@ describe("toucher un bâtiment mène à sa page (ADR 0125)", () => {
     }
   });
 
-  it("le Noyau, la Mitochondrie, le Ribosome et le Centrosome n'ont que leur fiche", () => {
-    for (const id of ["nucleus", "mitochondrion", "ribosome", "nursery"] as const) {
+  it("le Noyau, la Mitochondrie, le Ribosome, le Centrosome et le Spliceosome n'ont que leur fiche", () => {
+    for (const id of ["nucleus", "mitochondrion", "ribosome", "nursery", "spliceosome"] as const) {
       expect(page(id), id).toBeNull();
     }
   });

@@ -1,4 +1,5 @@
 .troop-stage {
+  container: troop-stage / size;
   display: grid;
   flex: 1 1 0;
   grid-template-columns: min(50%, 220px) minmax(0, 1fr);
@@ -87,6 +88,21 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+}
+
+.troop-stage .troop-stage-splice {
+  display: none;
+  justify-self: start;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  margin-top: var(--space-2);
+}
+
+@container troop-stage (min-height: 200px) {
+  .troop-stage .troop-stage-splice {
+    display: inline-flex;
+  }
 }
 
 .troop-stage .missing-buildings {

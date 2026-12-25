@@ -327,7 +327,6 @@
       "packages/client/src/game/session.ts": 59,
       "packages/client/src/game/sheetLead.ts": 4,
       "packages/client/src/game/sheetRules.ts": 15,
-      "packages/client/src/game/sheetShape.ts": 2,
       "packages/client/src/game/shelf.ts": 8,
       "packages/client/src/game/shortcuts.ts": 13,
       "packages/client/src/game/slideGravure.test.ts": 2,

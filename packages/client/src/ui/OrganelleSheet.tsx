@@ -54,7 +54,7 @@ export function OrganelleSheet(props: Props) {
           <SheetHead {...{ state, lang, id, view, legend, onAct, onClose, titleId }} />
           {shape.full ? (
             <TroopPanel
-              {...{ state, lang, legend, onOrder, onOpen, onGo }}
+              {...{ state, id, lang, legend, onOrder, onOpen, onGo }}
               notes={pinned ? notes : null}
               onResearch={() => {
                 props.onResearch("troops");
