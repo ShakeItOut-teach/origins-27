@@ -2749,9 +2749,10 @@ number` sur des valeurs de la base (`player.ts:908-909`).
 - **Rôle :** interface-senior
 - **Fichiers :** nouveau `client/game/report.ts`, `client/main.tsx`, `ApexSheets.tsx`,
   `client/game/community.ts`, `client/game/store.ts`, `FeedbackPanel.tsx`, `ChatPanel.tsx`,
-  `AccountSheet.tsx`
+  `client/game/useGuardViews.ts`, `ui/DeletePanel.tsx`
 - **Constat :** `catch(() => undefined)` (`main.tsx:73`), `catch` muets (`community.ts:438-483`),
-  `void promise.then(...)` sans rejet (`ChatPanel.tsx:38`, `AccountSheet.tsx:77`).
+  `void promise.then(...)` sans rejet (`ChatPanel.tsx:38`, `client/game/useGuardViews.ts`,
+  `ui/DeletePanel.tsx:35`).
 - **Terminé quand :** chaque `catch` appelle `report(code)` ; `finally` pour `busy`. Suites de
   R-01 : un code stable part au serveur quand l'écriture de la session échoue
   (`stockage_plein`) et quand une session est perdue ; le serveur compte par jour les
