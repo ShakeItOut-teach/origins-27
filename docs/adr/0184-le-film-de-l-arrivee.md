@@ -52,7 +52,9 @@ Le film accepté dure 63,6 s, en 720 × 1560, pour 6,1 Mo. Il ne porte aucun tex
    se lisent d'un coup, dans l'ordre, sans annonce pendant la lecture.
 9. **La mesure** (C-17), en totaux seulement : film commencé, vu jusqu'au bout, son mis, page sans film
    (`arriveFilmStart`, `arriveFilmEnd`, `arriveFilmSound`, `arriveFilmStill`). Les gestes `arriveApex…`
-   gardent leur nom : ils mesurent toujours le temps passé au premier écran.
+   gardent leur nom : ils mesurent toujours le temps passé au premier écran. `legendArrival`, la légende
+   du « ? » de l'ancien premier écran, n'est plus envoyé : il reste pour les sites encore ouverts dans
+   leur version d'avant et pour relire les totaux déjà comptés (C-16).
 10. **La musique** est « Underwater Exploration », de tcarisland, sous licence CC BY 4.0, déjà celle du jeu
     (ADR 0076), coupée sur les images, avec des tambours, des perles et des cloches calculés. La
     licence demande de citer l'auteur et les changements : le crédit de « Son » le dit.

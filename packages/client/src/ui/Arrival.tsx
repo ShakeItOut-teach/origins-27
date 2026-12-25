@@ -26,11 +26,6 @@ interface Props {
   readonly clock: () => number;
 }
 
-/**
- * L'arrivée (lot 5 de la refonte v3, ADR 0147) : la première chose que voit une partie neuve.
- * D'abord le film (ADR 0184) ; puis la descente, zone après zone, jusqu'à la cellule, tout en
- * bas ; enfin la naissance, la teinte et « Naître ». Un écran, une idée ; un geste suffit. Elle remplace la page de titre (ADR 0075).
- */
 export function Arrival({ lang, suggested, onBorn, clock }: Props) {
   const [scene, setScene] = useState<ArrivalScene>("film");
   const [shownAt] = useState(clock);

@@ -1,8 +1,3 @@
-/**
- * Ce que montrent les écrans de l'arrivée (ADR 0147) : les paliers de la descente, la profondeur,
- * l'eau de chaque écran. Chargé avec eux seulement (règle F-15). Aucune règle de jeu :
- * on lit les données.
- */
 import { BALANCE, zoneNameKey } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { fillText, formatDepth, translate } from "./text";

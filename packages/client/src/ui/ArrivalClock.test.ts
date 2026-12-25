@@ -25,15 +25,15 @@ function descendAt(shownAt: number, leftAt: number): void {
     clock: () => now,
   }) as ReactElement<{ children: (titleId: string) => ReactElement<{ children: ReactNode[] }> }>;
   const scene = dialog.props.children("titre");
-  const goal = scene.props.children.find(
+  const film = scene.props.children.find(
     (child): child is ReactElement<{ onDescend: () => void }> =>
       typeof child === "object" && child !== null && "props" in child,
   );
   now = leftAt;
-  goal?.props.onDescend();
+  film?.props.onDescend();
 }
 
-describe("le temps de l'objectif se lit à l'horloge injectée (F-18, C-17)", () => {
+describe("le temps du premier écran se lit à l'horloge injectée (F-18, C-17)", () => {
   afterEach(() => {
     vi.mocked(noteGesture).mockClear();
   });
