@@ -5968,6 +5968,317 @@ delete from auth.users where id in (
   '00000000-0000-4000-8000-00000ab00015'
 );
 
+create function pg_temp.un (n integer) returns uuid
+language sql
+as $$ select ('00000000-0000-4000-8000-0000a1000' || lpad(n::text, 3, '0'))::uuid $$;
+
+create function pg_temp.par_lien (
+  p_saison bigint, p_joueur uuid, p_code text, p_places integer[], p_amis integer default 30
+) returns jsonb
+language sql
+as $$
+  select public.prendre_place_ami(p_saison, p_joueur, 500, 10, p_amis, p_code, p_places,
+    array[500, 501, 502, 503, 504, 505, 506, 507, 508, 509])
+$$;
+
+reset role;
+insert into auth.users (id) select pg_temp.un(n) from generate_series(1, 60) n;
+
+do $$
+declare
+  hote constant uuid := pg_temp.un(1);
+  la_saison bigint;
+  gens uuid[];
+  rendu jsonb;
+  encore jsonb;
+  rendue integer;
+begin
+  insert into public.saisons (debut, graine) values ('2000-02-01', 8) returning id into la_saison;
+  select array_agg(gen_random_uuid()) into gens from generate_series(1, 499);
+  insert into auth.users (id) select unnest(gens);
+  insert into public.places (joueur, saison, monde, place) values (hote, la_saison, 1, 0);
+  insert into public.places (joueur, saison, monde, place)
+  select gens[g], la_saison, 1, g from generate_series(1, 499) g where g <> 250;
+  insert into public.codes_ami (joueur, code) values (hote, 'HATE23');
+
+  if public.lire_hote_ami(la_saison, pg_temp.un(2), 'HATE23')
+      is distinct from '{"monde":1,"place":0}'::jsonb
+    or public.lire_hote_ami(la_saison, pg_temp.un(2), 'ZZZZZZ') is not null
+    or public.lire_hote_ami(la_saison, hote, 'HATE23') is not null then
+    raise exception 'ECHEC : lire_hote_ami ne trouve pas qui invite, ou trouve quelqu''un d''autre';
+  end if;
+
+  rendu := pg_temp.par_lien(la_saison, pg_temp.un(2), 'HATE23', array[3, 250, 4]);
+  if rendu is distinct from '{"place":250,"naissance":"ocean","hote":0}'::jsonb then
+    raise exception 'ECHEC : l''invité n''a pas la première place libre de la liste : %', rendu;
+  end if;
+  encore := pg_temp.par_lien(la_saison, pg_temp.un(2), 'HATE23', array[3, 250, 4]);
+  if encore is distinct from rendu
+    or (select count(*) from public.invitations i where i.inviteur = hote) <> 1
+    or (select count(*) from public.amities a where hote in (a.petit, a.grand)) <> 1 then
+    raise exception 'ECHEC : une arrivée rejouée ne rend pas la même chose, ou écrit deux fois : %',
+      encore;
+  end if;
+  if (select (p.saison, p.monde, p.place) from public.places p where p.joueur = pg_temp.un(2))
+      is distinct from (la_saison, 1, 250)
+    or (select (i.inviteur, i.saison, i.naissance) from public.invitations i
+        where i.invite = pg_temp.un(2)) is distinct from (hote, la_saison, 'ocean'::text) then
+    raise exception 'ECHEC : la place ou l''invitation de l''invité est fausse';
+  end if;
+
+  for n in 3..12 loop
+    rendu := pg_temp.par_lien(la_saison, pg_temp.un(n), 'HATE23', array[3, 250, 4]);
+    if rendu is distinct from
+      jsonb_build_object('place', 497 + n, 'naissance', 'invite', 'hote', 0) then
+      raise exception 'ECHEC : l''océan plein, l''invité n° % n''a pas sa place d''invité : %',
+        n - 2, rendu;
+    end if;
+  end loop;
+
+  rendu := pg_temp.par_lien(la_saison, pg_temp.un(13), 'HATE23', array[3, 250, 4]);
+  if rendu is distinct from '{"place":0,"naissance":"plein","hote":null}'::jsonb then
+    raise exception 'ECHEC : le onzième invité n''est pas renvoyé vers un autre océan : %', rendu;
+  end if;
+  encore := pg_temp.par_lien(la_saison, pg_temp.un(13), 'HATE23', array[3, 250, 4]);
+  if encore is distinct from rendu then
+    raise exception 'ECHEC : rejouée, l''arrivée du onzième invité change : %', encore;
+  end if;
+  rendue := public.prendre_place(la_saison, pg_temp.un(14), 500);
+  if rendue <> 1 then
+    raise exception 'ECHEC : le 501e joueur sans lien a la place %', rendue;
+  end if;
+  if (select array_agg(p.monde order by p.joueur) from public.places p
+      where p.joueur in (pg_temp.un(13), pg_temp.un(14))) is distinct from array[2, 2]
+    or (select max(p.place) from public.places p where p.saison = la_saison) <> 509 then
+    raise exception 'ECHEC : le 501e joueur ou le onzième invité est resté dans l''océan plein';
+  end if;
+  if (select count(*) from public.amities a where hote in (a.petit, a.grand)) <> 12
+    or (select i.naissance from public.invitations i where i.invite = pg_temp.un(13)) <> 'plein'
+  then
+    raise exception 'ECHEC : né dans un autre océan, l''invité n''est plus l''ami de son hôte';
+  end if;
+
+  begin
+    perform public.prendre_place_ami(la_saison, pg_temp.un(15), 500, 10, 30, 'HATE23',
+      array[3], array[510]);
+    raise exception 'ECHEC : une place d''invité au-delà de la dixième est acceptée';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform public.prendre_place_ami(la_saison, pg_temp.un(15), 500, 10, 30, 'HATE23',
+      array[500], array[501]);
+    raise exception 'ECHEC : une place d''invité passe pour une place ordinaire';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform public.prendre_place_ami(la_saison, pg_temp.un(15), 500, 10, 30, 'HATE23',
+      array[3, null], array[501]);
+    raise exception 'ECHEC : une liste de places trouée est acceptée';
+  exception when invalid_parameter_value then null;
+  end;
+  if exists (select 1 from public.places p where p.joueur = pg_temp.un(15)) then
+    raise exception 'ECHEC : un appel refusé a donné une place';
+  end if;
+end;
+$$;
+
+do $$
+declare
+  hote constant uuid := pg_temp.un(1);
+  maintenant constant bigint := (extract(epoch from now()) * 1000)::bigint;
+  la_saison bigint;
+  voisins uuid[];
+  rendu jsonb;
+begin
+  select p.saison into strict la_saison from public.places p where p.joueur = hote;
+  select array_agg(p.joueur order by p.place) into voisins from public.places p
+  where p.saison = la_saison and p.monde = 1 and p.place in (1, 2, 3);
+  insert into public.votes_chef (saison, monde, votant, candidat) values
+    (la_saison, 1, hote, 502), (la_saison, 1, voisins[1], 250), (la_saison, 1, voisins[2], 3),
+    (la_saison, 2, voisins[3], 502);
+  delete from auth.users where id in (pg_temp.un(2), pg_temp.un(5));
+
+  rendu := pg_temp.par_lien(la_saison, pg_temp.un(15), 'HATE23', array[3, 250, 4]);
+  if rendu ->> 'place' is distinct from '250' then
+    raise exception 'ECHEC : la place ordinaire d''un compte supprimé ne ressert pas : %', rendu;
+  end if;
+  rendu := pg_temp.par_lien(la_saison, pg_temp.un(16), 'HATE23', array[3, 250, 4]);
+  if rendu ->> 'place' is distinct from '502' then
+    raise exception 'ECHEC : la place d''invité d''un compte supprimé ne ressert pas : %', rendu;
+  end if;
+  if (select array_agg(v.candidat order by v.monde) from public.votes_chef v
+      where v.saison = la_saison) is distinct from array[3, 502] then
+    raise exception 'ECHEC : le nouveau venu hérite des voix de l''ancien, ou d''autres voix partent';
+  end if;
+
+  perform public.montrer_vitrine(hote, la_saison, 0, '{"name":"Hôte"}');
+  perform public.montrer_vitrine(pg_temp.un(15), la_saison, 250, '{"name":"Ordinaire"}');
+  perform public.montrer_vitrine(pg_temp.un(16), la_saison, 502, '{"name":"Invité"}');
+  foreach rendu in array array['250'::jsonb, '502'::jsonb] loop
+    perform public.noter_attaque(la_saison, hote, jsonb_build_object(
+      'attackerSlot', 0, 'defenderSlot', rendu, 'startedAt', maintenant - 1000,
+      'arrivesAt', maintenant + 1, 'resolveAt', maintenant + 2));
+    if exists (select 1 from public.attaques a where a.attaquant = hote
+        and a.place_defenseur = rendu::integer) then
+      raise exception 'ECHEC : place % : une attaque partie contre l''ancien vise le nouveau', rendu;
+    end if;
+    perform public.noter_attaque(la_saison, hote, jsonb_build_object(
+      'attackerSlot', 0, 'defenderSlot', rendu, 'startedAt', maintenant + 1,
+      'arrivesAt', maintenant + 2, 'resolveAt', maintenant + 3));
+    if not exists (select 1 from public.attaques a where a.attaquant = hote
+        and a.place_defenseur = rendu::integer) then
+      raise exception 'ECHEC : place % : une attaque partie contre le nouveau est ignorée', rendu;
+    end if;
+  end loop;
+
+  insert into public.votes_chef (saison, monde, votant, candidat)
+  values (la_saison, 2, pg_temp.un(14), 2);
+  if public.prendre_place(la_saison, pg_temp.un(17), 500) <> 2 then
+    raise exception 'ECHEC : la place 2 du monde 2 était attendue';
+  end if;
+  if exists (select 1 from public.votes_chef v where v.votant = pg_temp.un(14)) then
+    raise exception 'ECHEC : arrivé sans lien, un joueur hérite des voix de l''ancien';
+  end if;
+end;
+$$;
+
+do $$
+declare
+  absent constant uuid := pg_temp.un(20);
+  la_saison bigint;
+  avant bigint;
+  rendu jsonb;
+  n integer;
+begin
+  select p.saison into strict la_saison from public.places p where p.joueur = pg_temp.un(1);
+  insert into public.saisons (debut, graine) values ('2000-01-31', 9) returning id into avant;
+  insert into public.codes_ami (joueur, code) values (absent, 'ABSENT'), (pg_temp.un(24), 'SE2F99');
+
+  insert into public.arrivees (joueur, jour) values (pg_temp.un(21), current_date);
+  insert into public.places (joueur, saison, monde, place) values (pg_temp.un(22), avant, 1, 0);
+  insert into public.etats_joueur (joueur, saison, etat, version)
+  values (pg_temp.un(23), avant, '{}', 1);
+  foreach n in array array[21, 22, 23] loop
+    rendu := pg_temp.par_lien(la_saison, pg_temp.un(n), 'HATE23', array[3]);
+    if rendu ->> 'place' is null or rendu ->> 'naissance' is not null then
+      raise exception 'ECHEC : le compte ancien n° % passe pour un nouveau venu : %', n, rendu;
+    end if;
+  end loop;
+  rendu := pg_temp.par_lien(la_saison, pg_temp.un(24), 'SE2F99', array[3]);
+  if rendu ->> 'place' is null or rendu ->> 'naissance' is not null then
+    raise exception 'ECHEC : un joueur s''invite lui-même : %', rendu;
+  end if;
+  rendu := pg_temp.par_lien(la_saison, pg_temp.un(25), 'ZZZZZZ', array[3]);
+  if rendu ->> 'place' is null or rendu ->> 'naissance' is not null then
+    raise exception 'ECHEC : un code inconnu invite quelqu''un : %', rendu;
+  end if;
+  if exists (select 1 from public.invitations i
+      where i.invite in (select pg_temp.un(g) from generate_series(21, 25) g)) then
+    raise exception 'ECHEC : une invitation est écrite pour qui n''est pas invité';
+  end if;
+
+  if public.lire_hote_ami(la_saison, pg_temp.un(26), 'ABSENT')
+      is distinct from '{"monde":null,"place":null}'::jsonb then
+    raise exception 'ECHEC : qui n''a pas de place dans la saison est montré ailleurs';
+  end if;
+  for n in 26..27 loop
+    rendu := pg_temp.par_lien(la_saison, pg_temp.un(n), 'ABSENT', array[3], 2);
+    if rendu ->> 'naissance' is distinct from 'ailleurs' or rendu ->> 'hote' is not null then
+      raise exception 'ECHEC : l''hôte absent de la saison, l''arrivée est fausse : %', rendu;
+    end if;
+  end loop;
+  rendu := pg_temp.par_lien(la_saison, pg_temp.un(28), 'ABSENT', '{}', 2);
+  if rendu ->> 'naissance' is distinct from 'ailleurs'
+    or not exists (select 1 from public.invitations i where i.invite = pg_temp.un(28)) then
+    raise exception 'ECHEC : une liste d''amis pleine empêche d''être invité : %', rendu;
+  end if;
+  if (select count(*) from public.amities a where absent in (a.petit, a.grand)) <> 2 then
+    raise exception 'ECHEC : un ami de trop, ou de moins, quand la liste est pleine';
+  end if;
+  update public.amities a set finie_le = now() where pg_temp.un(26) in (a.petit, a.grand);
+  perform pg_temp.par_lien(la_saison, pg_temp.un(29), 'ABSENT', array[3], 2);
+  if not exists (select 1 from public.amities a
+      where a.petit = least(absent, pg_temp.un(29)) and a.grand = greatest(absent, pg_temp.un(29))
+        and a.finie_le is null) then
+    raise exception 'ECHEC : une amitié finie prend encore une des places d''ami';
+  end if;
+
+  begin
+    insert into public.amities (petit, grand)
+    select a.petit, a.grand from public.amities a where pg_temp.un(27) in (a.petit, a.grand);
+    raise exception 'ECHEC : deux amitiés en cours pour la même paire';
+  exception when unique_violation then null;
+  end;
+  begin
+    insert into public.amities (petit, grand) values (pg_temp.un(31), pg_temp.un(30));
+    raise exception 'ECHEC : une amitié s''écrit dans le mauvais sens';
+  exception when check_violation then null;
+  end;
+  begin
+    insert into public.codes_ami (joueur, code) values (pg_temp.un(30), 'ABC123');
+    raise exception 'ECHEC : un code porte un signe interdit';
+  exception when check_violation then null;
+  end;
+
+  delete from auth.users where id = absent;
+  if exists (select 1 from public.codes_ami c where c.joueur = absent)
+    or exists (select 1 from public.invitations i where i.inviteur = absent)
+    or exists (select 1 from public.amities a where absent in (a.petit, a.grand)) then
+    raise exception 'ECHEC : il reste des amis d''un compte supprimé';
+  end if;
+end;
+$$;
+
+analyze public.codes_ami, public.invitations, public.amities;
+set local enable_seqscan = off;
+do $$
+begin
+  perform pg_temp.plan_par_index(
+    'select c.joueur from public.codes_ami c where c.code = ''HATE23''', 'codes_ami', null);
+  perform pg_temp.plan_par_index(format(
+    'select count(*) from public.amities a where a.finie_le is null '
+    'and (a.petit = %L or a.grand = %L)', pg_temp.un(1), pg_temp.un(1)), 'amities', null);
+end;
+$$;
+set local enable_seqscan = on;
+
+set local role service_role;
+do $$
+begin
+  if public.lire_hote_ami(1, '00000000-0000-4000-8000-0000a1000060', 'HATE23') is null then
+    raise exception 'ECHEC : le serveur ne lit pas qui invite';
+  end if;
+end;
+$$;
+reset role;
+
+do $$
+declare
+  un_role text;
+  demande text;
+begin
+  foreach un_role in array array['authenticated', 'anon'] loop
+    foreach demande in array array[
+      'select 1 from public.codes_ami',
+      'select 1 from public.invitations',
+      'select 1 from public.amities',
+      'insert into public.codes_ami (joueur, code) values (gen_random_uuid(), ''ABCDEF'')',
+      'delete from public.amities',
+      'select public.lire_hote_ami(1, gen_random_uuid(), ''HATE23'')',
+      'select public.prendre_place_ami(1, gen_random_uuid(), 500, 10, 30, ''HATE23'', ''{}'', ''{}'')'
+    ] loop
+      begin
+        execute format('set local role %I', un_role);
+        execute demande;
+        raise exception 'ECHEC : % peut faire : %', un_role, demande;
+      exception when insufficient_privilege then null;
+      end;
+      reset role;
+    end loop;
+  end loop;
+end;
+$$;
+
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
 do $$
