@@ -9,6 +9,7 @@ import {
   stainOf,
   CELL_VIEW_KEY,
   SLIDE_LOOK_DEFAULT,
+  OLD_LOOK_KEY,
   SLIDE_LOOK_KEY,
   readCellView,
   readSlideLook,
@@ -75,11 +76,25 @@ describe("les choix de la lame sur l'appareil (règle F-19)", () => {
 
   it("une disposition d'avant, en numéros de case, se relit au même endroit (ADR 0182, C-16)", () => {
     const saved = JSON.stringify({ layout: { cilia: 0, wall: 7, golgi: 12, plasmid: 99 } });
-    expect(readSlideLook(shelf({ [SLIDE_LOOK_KEY]: saved })).layout).toEqual({
+    expect(readSlideLook(shelf({ [OLD_LOOK_KEY]: saved })).layout).toEqual({
       cilia: { x: 0, y: 0 },
       wall: { x: 1, y: 0.4 },
       golgi: { x: 0.6, y: 1 },
     });
+  });
+
+  it("la clé d'avant n'est jamais réécrite, et l'ancien site n'efface pas les places libres (C-16)", () => {
+    const before = JSON.stringify({ layout: { cilia: 7 }, wash: {}, stain: "gram" });
+    const device = shelf({ [OLD_LOOK_KEY]: before });
+    expect(readSlideLook(device)).toMatchObject({ layout: { cilia: { x: 1 } }, stain: "gram" });
+    const free = { layout: { cilia: { x: 0.31, y: 0.9 } }, wash: {}, stain: "eosin" as const };
+    expect(saveSlideLook(device, free)).toBe(true);
+    expect(device.getItem(OLD_LOOK_KEY)).toBe(before);
+    device.setItem(
+      OLD_LOOK_KEY,
+      JSON.stringify({ layout: { cilia: 2 }, wash: {}, stain: "plain" }),
+    );
+    expect(readSlideLook(device)).toEqual(free);
   });
 
   it("gardés puis relus à l'identique", () => {
