@@ -1,17 +1,38 @@
-import { aliveParty, birthSchedule, trainingRefusal, troopShown } from "@o27/core";
+import {
+  aliveParty,
+  birthSchedule,
+  closedRanks,
+  pathOf,
+  trainingRefusal,
+  troopShown,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
-import { troopLook } from "./glyphsTroops";
+import { TROOP_DRAWINGS, troopLook } from "./glyphsTroops";
+import type { Role } from "./glyphsTroops";
 
-export interface ArmyView {
-  readonly front: readonly TroopId[];
-  readonly old: readonly TroopId[];
+export type ArmyRole = Exclude<Role, "egal"> | "branche";
+const ARMY_ROLES: readonly ArmyRole[] = ["frappe", "defend", "file", "porte", "branche"];
+
+export interface ArmyLevel {
+  readonly troop: TroopId;
+  readonly rank: number;
+  readonly owned: number;
+  readonly growing: number;
+  readonly open: boolean;
+}
+
+export interface ArmyLine {
+  readonly role: ArmyRole;
+  readonly lead: TroopId;
+  readonly open: boolean;
+  readonly owned: number;
+  readonly growing: number;
+  readonly levels: readonly ArmyLevel[];
 }
 
 const rankOf = (id: TroopId): number => troopLook(id).rank;
-
-const topRank = (ids: readonly TroopId[]): number => Math.max(0, ...ids.map(rankOf));
 
 const strongestFirst = (one: TroopId, other: TroopId): number =>
   rankOf(other) - rankOf(one) || BALANCE.troops[other].power - BALANCE.troops[one].power;
@@ -19,8 +40,9 @@ const strongestFirst = (one: TroopId, other: TroopId): number =>
 export const rowsOf = (troops: Readonly<Record<TroopId, number>>): TroopId[] =>
   TROOP_IDS.filter((id) => troops[id] > 0).sort(strongestFirst);
 
-export function ranksOf(ids: readonly TroopId[]): number[] {
-  return [...new Set(ids.map(rankOf))].sort((one, other) => one - other);
+export function roleOf(troop: TroopId): ArmyRole {
+  const { role } = TROOP_DRAWINGS[troop];
+  return role === "egal" || pathOf(troop) !== null ? "branche" : role;
 }
 
 export function growingOf(state: PlayerState): ReadonlyMap<TroopId, number> {
@@ -30,47 +52,53 @@ export function growingOf(state: PlayerState): ReadonlyMap<TroopId, number> {
   return growing;
 }
 
-export function armyView(state: PlayerState, last: TroopId | null): ArmyView {
+const totalOf = (levels: readonly ArmyLevel[], what: "owned" | "growing"): number =>
+  levels.reduce((sum, level) => sum + level[what], 0);
+
+export function armyLines(state: PlayerState): ArmyLine[] {
   const open = TROOP_IDS.filter((id) => troopShown(state, id));
+  const closed = closedRanks(state).flatMap(({ troops }) => troops);
   const alive = aliveParty(state);
   const growing = growingOf(state);
-  const owned = open.filter((id) => alive[id] > 0);
-  const [ownedTop, openTop] = [topRank(owned), topRank(open)];
-  const inFront = (id: TroopId): boolean =>
-    id === last ||
-    growing.has(id) ||
-    rankOf(id) === openTop ||
-    (alive[id] > 0 && rankOf(id) === ownedTop);
-  const ranged = [...open].sort(
-    (one, other) => Number(alive[other] > 0) - Number(alive[one] > 0) || strongestFirst(one, other),
-  );
-  return {
-    front: ranged.filter(inFront),
-    old: ranged.filter((id) => !inFront(id)),
-  };
+  return ARMY_ROLES.flatMap((role) => {
+    const mine = (ids: readonly TroopId[]): TroopId[] =>
+      ids.filter((id) => roleOf(id) === role).sort(strongestFirst);
+    const [known, locked] = [mine(open), mine(closed)];
+    const lead = known[0] ?? locked.at(-1);
+    if (lead === undefined) return [];
+    const levels = [...known, ...locked]
+      .sort((one, other) => strongestFirst(other, one))
+      .map((troop) => ({
+        troop,
+        rank: rankOf(troop),
+        owned: alive[troop],
+        growing: growing.get(troop) ?? 0,
+        open: open.includes(troop),
+      }));
+    const [owned, coming] = [totalOf(levels, "owned"), totalOf(levels, "growing")];
+    return [{ role, lead, open: known.length > 0, owned, growing: coming, levels }];
+  });
 }
 
-export function keptArmy(opened: ArmyView, state: PlayerState): ArmyView {
-  const open = TROOP_IDS.filter((id) => troopShown(state, id));
-  const known = [...opened.front, ...opened.old];
-  const added = open.filter((id) => !known.includes(id)).sort(strongestFirst);
-  return {
-    front: [...opened.front.filter((id) => open.includes(id)), ...added],
-    old: opened.old.filter((id) => open.includes(id)),
-  };
+export function ranksOf(lines: readonly ArmyLine[]): number[] {
+  const ranks = lines.flatMap((line) => line.levels.map((level) => level.rank));
+  return [...new Set(ranks)].sort((one, other) => one - other);
 }
 
 export function openingPick(state: PlayerState, last: TroopId | null): TroopId | null {
-  const view = armyView(state, last);
-  const ready = view.front.find((id) => trainingRefusal(state, id, 1) === null);
-  return pickedTroop(view, last, ready ?? null);
+  if (last !== null && troopShown(state, last)) return last;
+  const leads = armyLines(state).flatMap((line) => (line.open ? [line.lead] : []));
+  return leads.find((id) => trainingRefusal(state, id, 1) === null) ?? leads[0] ?? null;
 }
 
-export function pickedTroop(
-  view: ArmyView,
-  chosen: TroopId | null,
-  last: TroopId | null,
-): TroopId | null {
-  const open = [...view.front, ...view.old];
-  return [chosen, last].find((id) => id !== null && open.includes(id)) ?? open[0] ?? null;
+export function pickedTroop(lines: readonly ArmyLine[], chosen: TroopId | null): TroopId | null {
+  const known = lines.some((line) => line.levels.some((level) => level.troop === chosen));
+  return known ? chosen : (lines[0]?.lead ?? null);
+}
+
+export function openTroopLike(lines: readonly ArmyLine[], picked: TroopId): TroopId {
+  const known = lines.flatMap(({ levels }) => levels).filter(({ open }) => open);
+  const own = lines.find(({ role }) => role === roleOf(picked))?.lead;
+  const ids = known.map(({ troop }) => troop);
+  return [picked, own, ...ids].find((id) => id !== undefined && ids.includes(id)) ?? picked;
 }

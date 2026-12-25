@@ -35,8 +35,6 @@ export const frCell = {
   "organelle.nucleus.role": "Fixe le niveau maximum des autres bâtiments.",
   "nucleus.bonus":
     "Le Noyau donne +{n} % à tout : production, réserve, attaque, défense… et retire autant aux durées et aux coûts.",
-  "nucleus.needed": "Le Noyau commande la cellule : montez-le d’abord au niveau {n}.",
-  "nucleus.open": "Voir le Noyau",
   "organelle.lysosome.name": "Estomac",
   "organelle.lysosome.role":
     "Digère les proies : un dixième de protéines en plus par niveau, à chaque chasse.",
@@ -127,7 +125,6 @@ export const frCell = {
   "queue.what": "{o}, vers le niveau {n}",
   "queue.here": "En file : niveau {n}.",
   "queue.full": "La file est pleine : {n} chantiers attendent déjà.",
-  "queue.one": "Un chantier à la fois : le suivant peut commencer dans {t}.",
   "queue.when": "{d} · fin vers {at}",
   "queue.removeLabel": "Retirer {o}, niveau {n}, de la file : son prix vous est rendu.",
   "sheet.higher": "Au-delà\u00A0: un long chantier.",
@@ -162,7 +159,6 @@ export const frCell = {
     "Vos gènes se prennent ligne après ligne, pour toujours\u00A0: ceux que vous laissez dans la ligne sont écartés. Chaque ligne coûte plus cher que la précédente.",
   "research.genes.families":
     "Une colonne par famille. {lineageGenes} gènes d’une même famille, un par ligne\u00A0: une lignée, et son avantage. Vos familles les plus fortes désignent votre APEX.",
-  "research.seeDrills": "Recherche militaire",
   "resource.sheet.cap": "Votre réserve en garde au plus {n}.",
   "resource.sheet.startReserve": "+{h}\u00A0h de production jusqu’à la fin du jour {d}",
   "resource.reserveEndsTomorrow": "Demain, votre réserve revient à sa taille ordinaire.",

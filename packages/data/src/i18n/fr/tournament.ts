@@ -58,8 +58,6 @@ export const frTournament = {
   "tournament.thirdBy.landing": "À valeur égale, le point va au premier sorti des eaux.",
   "tournament.thirdBy.slot":
     "À valeur égale et sortis des eaux à la même heure, le point va à la plus petite place dans l’océan.",
-  "gesture.tournamentSeen": "Tournoi des APEX lu, après la fermeture",
-  "gesture.tournamentMeeting": "Rencontre du tournoi ouverte",
   "apex.tournamentAhead":
     "À la fermeture, chaque lignée sortie des eaux affronte toutes les autres au tournoi des APEX.",
   "apex.tournamentLanded":

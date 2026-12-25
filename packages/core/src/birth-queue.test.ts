@@ -17,7 +17,6 @@ import {
   trainingCost,
   trainingRefusal,
   troopsOwned,
-  undoClosesAt,
   undoWindow,
 } from "./index";
 import type { PlayerState } from "./index";
@@ -197,18 +196,14 @@ describe("annuler dans la file (QV-12)", () => {
 
   it("dès qu'une des cellules ajoutées est née, plus rien à annuler", () => {
     const fresh = ok(player(), train("hunter", 3));
-    const open = fresh.undo;
-    if (open === null || fresh.training === null) throw new Error("rien de lancé");
-    // Un lot neuf : la fenêtre se ferme à sa première naissance, comme avant la file.
-    expect(undoClosesAt(fresh, open)).toBe(Math.min(open.until, fresh.training.nextAt));
+    if (fresh.training === null) throw new Error("rien de lancé");
+    expect(undoWindow(advance(fresh, fresh.training.nextAt).state)).toBeNull();
     // Une cellule ajoutée au bout du lot qui naît : elle naît la dernière.
     const two = orders(player(), [train("hunter", 2), train("hunter")]);
-    const last = two.undo;
-    if (last === null || two.training === null) throw new Error("rien de lancé");
+    if (two.training === null) throw new Error("rien de lancé");
     const lastBirth = two.training.nextAt + 2 * trainMs(two, "hunter");
     // Trois naissances tiennent dans la minute : la fenêtre se ferme à la dernière.
     expect(lastBirth).toBeLessThan(two.now + UNDO.seconds * 1000);
-    expect(undoClosesAt(two, last)).toBe(lastBirth);
     // Les deux premières nées, la cellule ajoutée attend encore : on peut toujours l'annuler.
     expect(undoWindow(advance(two, lastBirth - 1).state)).not.toBeNull();
     expect(undoWindow(advance(two, lastBirth).state)).toBeNull();

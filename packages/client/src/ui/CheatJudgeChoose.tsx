@@ -1,8 +1,8 @@
 import { CHEAT } from "@o27/data";
-import { cheatText } from "../game/cheat";
 import { judgmentOf } from "../game/cheat-judge";
 import type { CheatChoices, CheatReportRead } from "../game/cheat-judge";
-import { translate } from "../game/text";
+import { cheatText } from "../game/cheat-text";
+import { guardScreenText } from "../game/guardText";
 import type { Lang } from "../game/text";
 import { CheatVerdicts } from "./CheatVerdicts";
 
@@ -30,7 +30,7 @@ export function CheatJudgeChoose({ report, choices, lang, onChange, onNext, onBa
       <CheatVerdicts report={report} choices={choices} lang={lang} onChange={onChange} />
       {!ready && (
         <p className="account-note" data-testid="cheat-judge-need">
-          {translate(lang, "cheat.judge.needOne")}
+          {guardScreenText(lang, "cheat.judge.needOne")}
         </p>
       )}
       <div className="cheat-judge-actions">
@@ -41,10 +41,10 @@ export function CheatJudgeChoose({ report, choices, lang, onChange, onNext, onBa
           data-testid="cheat-judge-next"
           onClick={onNext}
         >
-          {translate(lang, "cheat.judge.next")}
+          {guardScreenText(lang, "cheat.judge.next")}
         </button>
         <button type="button" className="link-button" onClick={onBack}>
-          {translate(lang, "cheat.judge.back")}
+          {guardScreenText(lang, "cheat.judge.back")}
         </button>
       </div>
     </>

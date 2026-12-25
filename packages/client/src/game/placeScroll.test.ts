@@ -187,7 +187,6 @@ describe("la mémoire des hauteurs, dans la page", () => {
     memory.open("evolve/troops");
     scroll(297);
     tapTab("cell/");
-    // Le Réticulum touché mène aux troupes : son bandeau, en tête de page, est sous les yeux.
     tap(target(null), "evolve/troops");
     expect(state.y).toBe(0);
     expect(state.notes).toBe(0);

@@ -1,16 +1,9 @@
-import { createPlayer, maxLevelOf } from "@o27/core";
+import { createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { ORGANELLE_IDS } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  arrivalHere,
-  arrivalVerb,
-  buildingPage,
-  followArrival,
-  organelleWaiting,
-  touchBuilding,
-} from "./buildingHomes";
+import { arrivalHere, buildingPage, organelleWaiting, touchBuilding } from "./buildingHomes";
 import type { Arrival } from "./buildingHomes";
 import { countGesturesOn, pendingGestures } from "./gestures";
 import type { Place } from "./tabs";
@@ -19,7 +12,6 @@ afterEach(() => {
   countGesturesOn(null);
 });
 
-/** Un rangement en mémoire, pour lire les gestes comptés. */
 function memory() {
   const items = new Map<string, string>();
   return {
@@ -149,7 +141,7 @@ describe("la pastille d'un organite (ADR 0172)", () => {
   });
 });
 
-describe("le bandeau d'arrivée (ADR 0125)", () => {
+describe("la tête du bâtiment sur sa page (ADR 0125)", () => {
   const arrival: Arrival = { id: "wall", place: { tab: "stories", rubric: "defense" } };
 
   it("n'est là que sur la page où le bâtiment a mené", () => {
@@ -157,27 +149,5 @@ describe("le bandeau d'arrivée (ADR 0125)", () => {
     expect(arrivalHere(arrival, { tab: "stories", rubric: "reports" })).toBeNull();
     expect(arrivalHere(arrival, { tab: "cell", rubric: null })).toBeNull();
     expect(arrivalHere(null, { tab: "stories", rubric: "defense" })).toBeNull();
-  });
-
-  it("touché, il ouvre la fiche du bâtiment et compte `arrivalBand`", () => {
-    const shelf = memory();
-    countGesturesOn(shelf);
-    const opened: OrganelleId[] = [];
-    followArrival("golgi", (id) => opened.push(id));
-    expect(opened).toEqual(["golgi"]);
-    expect(pendingGestures(shelf)).toEqual({ arrivalBand: 1 });
-  });
-
-  it("dit « Améliorer » ; au plus haut niveau, seulement « Ouvrir »", () => {
-    const golgi = player("golgi");
-    expect(arrivalVerb(golgi, "golgi")).toBe("action.upgrade");
-    const top = player("golgi", maxLevelOf(golgi, "golgi"));
-    expect(arrivalVerb(top, "golgi")).toBe("building.arrivalOpen");
-  });
-
-  it("avant le palier du bouton Améliorer, le bandeau du Symbiosome dit seulement « Ouvrir »", () => {
-    const at = (tier: number) => ({ ...createPlayer(7, 0, 1000), tier });
-    expect(arrivalVerb(at(1), "symbiosome")).toBe("building.arrivalOpen");
-    expect(arrivalVerb(at(2), "symbiosome")).toBe("action.upgrade");
   });
 });

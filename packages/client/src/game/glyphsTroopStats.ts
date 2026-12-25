@@ -1,7 +1,6 @@
 import type { Layer } from "./engrave";
 import { body, circle, dot, stroke } from "./engrave";
 import { rubricGlyph } from "./glyphs";
-import { SCREEN_GLYPHS } from "./glyphsScreen";
 
 export const TROOP_STAT_GLYPHS = {
   // L'attaque : une pointe lancée qui perce la membrane, et l'éclat du choc.
@@ -28,7 +27,7 @@ export const TROOP_STAT_GLYPHS = {
   ],
 } as const satisfies Readonly<Record<string, readonly Layer[]>>;
 
-export type StatGlyphName = keyof typeof TROOP_STAT_GLYPHS | "defense" | "lock";
+export type StatGlyphName = keyof typeof TROOP_STAT_GLYPHS | "defense";
 
 /** Chaque signe du Centrosome : son nom de gravure et ses formes. */
 export const STAT_GLYPHS: Readonly<
@@ -37,5 +36,4 @@ export const STAT_GLYPHS: Readonly<
   attack: { name: "stat-attack", layers: TROOP_STAT_GLYPHS.attack },
   owned: { name: "stat-owned", layers: TROOP_STAT_GLYPHS.owned },
   defense: rubricGlyph("defense"),
-  lock: { name: "screen-lock", layers: SCREEN_GLYPHS.lock },
 };

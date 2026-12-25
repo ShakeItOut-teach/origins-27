@@ -7,23 +7,6 @@ export const frTutorials = {
   "tuto.stepsTaps": "Geste {n} sur {m}, fait {done} fois sur {of}",
   "tuto.taps": "{n}\u00A0/\u00A0{m}",
 
-  "stats.tutorials.title": "Tutos (30 jours)",
-  "stats.tutorials.text": "Chaque tuto : commencé, fini, passé.",
-  "stats.tutorials.row": "Commencés {started} · Finis {done} · Passés {skipped}",
-  "stats.tutorials.timing": "Comment les tutos se passent",
-  "gesture.tutoNoStepOne": "Passé dès le premier geste",
-  "gesture.tutoNoStepTwo": "Passé au deuxième geste",
-  "gesture.tutoNoStepThree": "Passé au troisième geste",
-  "gesture.tutoNoStepMore": "Passé plus loin",
-  "gesture.tutoFirstFast": "Premier geste en moins de 5 s",
-  "gesture.tutoFirstSoon": "Premier geste en 5 à 15 s",
-  "gesture.tutoFirstSlow": "Premier geste en 15 à 60 s",
-  "gesture.tutoFirstLate": "Premier geste après une minute",
-  "gesture.knowQuick": "« À savoir » lu moins de 3 s",
-  "gesture.knowCalm": "« À savoir » lu 3 à 10 s",
-  "gesture.knowLong": "« À savoir » lu plus de 10 s",
-  "gesture.tutoReward": "Récompense de tuto reçue",
-  "gesture.tutoScrolled": "Écran défilé jusqu’à l’élément montré",
   "tuto.reward": "Récompense",
   "tuto.gain": "+{n} {name}",
   "tuto.rewardVoice": "{title}, récompense : {list}",
@@ -135,7 +118,6 @@ export const frTutorials = {
   "tuto.RankTwo.goal": "Recherchez le niveau 2 des cellules filles.",
   "tuto.RankTwo.know":
     "Chaque niveau de cellules filles demande des organites assez hauts, puis sa recherche. Ses cellules filles, plus fortes, s’ouvrent alors.",
-  "tuto.Companion.title": "Le compagnon",
   "tuto.Drill.title": "La recherche militaire",
   "tuto.Drill.goal": "Lancez une recherche militaire.",
   "tuto.Drill.know":
@@ -181,5 +163,4 @@ export const frTutorials = {
   "know.legendAttack": "La place du héros en attaque",
   "know.legendDefense": "La place du héros en défense",
   "know.legendBuild": "Les chantiers en même temps",
-  "gesture.legendKnow": "Légende d’« À savoir » ouverte",
 } as const;

@@ -7,7 +7,6 @@ import type { Place, Rubric, Tab } from "./tabs";
 
 /** Ce que l'écran reçoit : le bâtiment dont on voit la page, et les chemins vers un bâtiment. */
 export interface BuildingArrival {
-  /** Le bâtiment touché pour arriver sur cette page : son bandeau s'affiche ; sinon `null`. */
   readonly id: OrganelleId | null;
   /** Le toucher d'un bâtiment dans la cellule : sa page, ou sa fiche. */
   readonly touch: (id: OrganelleId) => void;
@@ -21,11 +20,6 @@ export interface ArrivalWays {
   readonly select: (id: OrganelleId) => void;
 }
 
-/**
- * Le toucher des bâtiments de la cellule et le bandeau d'arrivée (ADR 0125) : le bandeau reste
- * tant qu'on est sur la page où le bâtiment a mené. Changer d'onglet ou de rubrique l'oublie,
- * pendant le rendu, sans attendre un effet : revenir plus tard sur la page ne le rallume pas.
- */
 export function useBuildingArrival(
   state: PlayerState,
   here: Place,

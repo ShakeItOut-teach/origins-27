@@ -4,6 +4,8 @@ Date : 2026-12-24 · État : acceptée (réponse du propriétaire du 24/12/2026)
 « Choix de Claude » est une proposition de notre part, pas de lui.
 Complète l'ADR 0176 (les descriptions courtes) et la règle G-60 (le « ? » d'un écran). Précise l'ADR
 0086, point 2 : la barre dit combien d'organites manquent, leur liste se lit au-dessus.
+Remplacée en partie par l'ADR 0195 (25/12/2026) : le prix et le bouton ne sont plus en bas de la fiche mais
+dans la tête, sous le « ? » ; « Aller plus loin » se lit derrière lui.
 
 ## Contexte
 

@@ -1,8 +1,7 @@
 import { MICRO, applyOrder, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { UNDO } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { undoChoice } from "./undo";
+import { undoOrder } from "./undo";
 
 const SEASON = 1_800_000_000_000;
 
@@ -23,30 +22,26 @@ function launched(): PlayerState {
 }
 
 describe("« Annuler » dans la minute (QV-12)", () => {
-  it("juste après le lancement : l'ordre du chantier et la minute entière", () => {
+  it("juste après le lancement : l'ordre du chantier, et lui seul", () => {
     const state = launched();
-    expect(undoChoice(state, "construction")).toEqual({
-      order: { type: "undoStart", target: "construction" },
-      seconds: UNDO.seconds,
-    });
-    expect(undoChoice(state, "research")).toBeNull();
-    expect(undoChoice(state, "training")).toBeNull();
+    expect(undoOrder(state, "construction")).toEqual({ type: "undoStart", target: "construction" });
+    expect(undoOrder(state, "research")).toBeNull();
+    expect(undoOrder(state, "training")).toBeNull();
   });
 
-  it("les secondes restantes s'arrondissent au-dessus, et la fin de la minute ferme tout", () => {
+  it("la fin de la minute ferme tout", () => {
     const state = launched();
     const until = state.undo?.until ?? 0;
-    expect(undoChoice({ ...state, now: until - 1500 }, "construction")?.seconds).toBe(2);
-    expect(undoChoice({ ...state, now: until }, "construction")?.seconds).toBe(1);
-    expect(undoChoice({ ...state, now: until + 1 }, "construction")).toBeNull();
+    expect(undoOrder({ ...state, now: until }, "construction")).not.toBeNull();
+    expect(undoOrder({ ...state, now: until + 1 }, "construction")).toBeNull();
   });
 
   it("l'ordre offert, le moteur l'accepte et rend tout", () => {
     const state = launched();
-    const choice = undoChoice(state, "construction");
-    if (choice === null) throw new Error("rien à annuler");
-    const result = applyOrder(state, choice.order, state.now);
+    const order = undoOrder(state, "construction");
+    if (order === null) throw new Error("rien à annuler");
+    const result = applyOrder(state, order, state.now);
     expect(result.ok).toBe(true);
-    if (result.ok) expect(undoChoice(result.state, "construction")).toBeNull();
+    if (result.ok) expect(undoOrder(result.state, "construction")).toBeNull();
   });
 });

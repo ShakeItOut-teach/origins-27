@@ -1,7 +1,7 @@
-import type { TextKey } from "@o27/data";
 import { closingStarted } from "../game/closing-stats";
 import type { ClosingStats } from "../game/closing-stats";
 import type { GameStats } from "../game/community";
+import type { GuardKey } from "../game/guardText";
 import { AllianceStatsList } from "./AllianceStats";
 import { GestureStatsList } from "./GestureStats";
 import { MoveStatsList } from "./MoveStats";
@@ -16,7 +16,7 @@ export function SeasonStatsLists({
   t,
   stats: { alliances, closing, gestures, notifications, moves },
 }: {
-  readonly t: (key: TextKey) => string;
+  readonly t: (key: GuardKey) => string;
   readonly stats: Pick<GameStats, "alliances" | "closing" | "gestures" | "notifications" | "moves">;
 }) {
   return (
@@ -39,11 +39,11 @@ export function ClosingStatsList({
   t,
   closing,
 }: {
-  readonly t: (key: TextKey) => string;
+  readonly t: (key: GuardKey) => string;
   readonly closing: ClosingStats;
 }) {
   if (!closingStarted(closing)) return null;
-  const rows: readonly (readonly [TextKey, number | string, string])[] = [
+  const rows: readonly (readonly [GuardKey, number | string, string])[] = [
     ["stats.closing.toFreeze", closing.toFreeze, ""],
     ["stats.closing.frozen", closing.frozen, ""],
     ["stats.closing.setAside", closing.setAside, ""],

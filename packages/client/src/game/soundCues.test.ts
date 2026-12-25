@@ -123,6 +123,9 @@ describe("ce que le son surveille dans l'état", () => {
     const base = player();
     const training = { troop: "hunter", remaining: 2, nextAt: base.now + 1000 } as const;
     expect(watchOf({ ...base, training }).births).toBe(2);
+    const paid = { sugar: 0, bricks: 0, proteins: 0 };
+    const trainingQueue = [{ troop: "armored", count: 3, paid }] as const;
+    expect(watchOf({ ...base, training, trainingQueue }).births).toBe(5);
   });
 
   it("la nuit protégée endort la musique", () => {

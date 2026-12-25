@@ -1,6 +1,6 @@
-import type { TextKey } from "@o27/data";
 import { gestureShare } from "../game/gesture-stats";
 import type { GestureStats, GestureTotal, TutorialTotal } from "../game/gesture-stats";
+import type { GuardKey } from "../game/guardText";
 import { portraitTotals } from "../game/portrait-stats";
 import { fillText } from "../game/text";
 
@@ -9,7 +9,7 @@ function TutorialStatsList({
   t,
   tutorials,
 }: {
-  readonly t: (key: TextKey) => string;
+  readonly t: (key: GuardKey) => string;
   readonly tutorials: readonly TutorialTotal[];
 }) {
   if (tutorials.length === 0) return null;
@@ -44,10 +44,10 @@ export function GestureStatsList({
   t,
   gestures,
 }: {
-  readonly t: (key: TextKey) => string;
+  readonly t: (key: GuardKey) => string;
   readonly gestures: GestureStats;
 }) {
-  const block = (title: TextKey, list: readonly GestureTotal[], testId: string) =>
+  const block = (title: GuardKey, list: readonly GestureTotal[], testId: string) =>
     list.length > 0 && (
       <section data-testid={testId}>
         <h3 className="sheet-title">{t(title)}</h3>

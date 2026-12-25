@@ -2,7 +2,8 @@ import { troopForce } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { showsDefense } from "../game/centrosomeView";
 import type { Hunger } from "../game/centrosomeView";
-import { fillText, formatCount, formatShortCount, translate } from "../game/text";
+import { centrosomeText } from "../game/centrosomeText";
+import { fillText, formatCount, formatShortCount } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 import { TroopFigure } from "./TroopFigure";
@@ -15,8 +16,9 @@ interface Props {
 
 export function TroopSummary({ state, lang, hunger }: Props) {
   const force = troopForce(state);
-  const say = (key: Parameters<typeof translate>[1], n: string): string =>
-    fillText(translate(lang, key), { n });
+  if (force.count === 0 && hunger === null) return null;
+  const say = (key: Parameters<typeof centrosomeText>[1], n: string): string =>
+    fillText(centrosomeText(lang, key), { n });
   const brief = (n: number): string => formatShortCount(n, lang);
   return (
     <div className="troops-summary" data-testid="troops-summary">

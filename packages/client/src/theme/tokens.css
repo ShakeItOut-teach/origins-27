@@ -226,6 +226,7 @@
      est une coloration de laboratoire posée par-dessus (sans, violet de Gram, bleu de méthylène,
      éosine). */
   --slide-water: radial-gradient(circle at 50% 48%, #13232b, #0b131b 72%);
+  --stage-water: radial-gradient(ellipse 48% 50% at 30% 50%, #1b3a45, transparent 100%);
   --slide-plain: transparent;
   --slide-gram: rgba(112, 64, 158, 0.22);
   --slide-methylene: rgba(52, 104, 190, 0.2);
@@ -239,6 +240,8 @@
   --cut-water-3: #13252f;
   --cut-water-4: #1d1a14;
   --cut-pill: rgba(20, 26, 40, 0.9);
+
+  --level-gauge: color-mix(in srgb, var(--gold) 22%, transparent);
 
   --dock-fade: linear-gradient(transparent, var(--panel));
   --guard-hatch: repeating-linear-gradient(

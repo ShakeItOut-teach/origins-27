@@ -3,13 +3,17 @@
  * comme la page d'un onglet (ADR 0062). Dans un onglet, ce contexte vaut vrai : la fiche devient
  * une page, son titre lu à voix haute seulement (ADR 0128).
  */
-import { createContext } from "react";
-import type { ReactElement } from "react";
+import { createContext, useContext } from "react";
+import type { OrganelleId } from "@o27/data";
+import type { ReactElement, ReactNode } from "react";
 
 export const PageFrame = createContext(false);
 
-/**
- * Le bandeau d'arrivée d'un bâtiment touché (ADR 0125) : tant qu'il est là, il se pose en haut de
- * la page, à la place qu'avait son titre. `null` : la page commence par son contenu.
- */
-export const PageArrival = createContext<ReactElement | null>(null);
+interface ArrivedPage {
+  readonly id: OrganelleId;
+  readonly head: (help?: ReactNode) => ReactElement;
+}
+
+export const PageArrival = createContext<ArrivedPage | null>(null);
+
+export const useArrived = (): OrganelleId | null => useContext(PageArrival)?.id ?? null;

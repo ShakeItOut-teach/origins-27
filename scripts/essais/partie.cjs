@@ -1,4 +1,15 @@
+const fs = require("node:fs");
+const path = require("node:path");
 const { sleep } = require("../video/navigateur.cjs");
+
+const TUTORIALS = fs
+  .readFileSync(path.join(__dirname, "../../packages/data/src/ids.ts"), "utf8")
+  .match(/TUTORIAL_IDS = \[([^\]]*)\]/)[1]
+  .match(/\w+/g);
+
+const NO_TUTORIAL = {
+  "o27.tutos.v1": JSON.stringify({ done: TUTORIALS, skipped: [] }),
+};
 
 const prepare = ({ tier, change }) => `(() => {
   if (sessionStorage.getItem("essai-pret") === "1") {
@@ -83,4 +94,4 @@ async function tierProblems(page, tier) {
   return seen === String(tier) ? [] : [`palier ${String(seen)} au lieu de ${String(tier)}`];
 }
 
-module.exports = { closeWindows, load, openTrial, tierProblems };
+module.exports = { NO_TUTORIAL, closeWindows, load, openTrial, tierProblems };

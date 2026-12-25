@@ -8,13 +8,4 @@ export const frPigments = {
   "pigment.verdigris": "Vert-de-gris",
   "pigment.cobalt": "Cobalt",
   "pigment.violet": "Violet de Mars",
-  "gesture.pigKept": "Teinte proposée gardée à la naissance",
-  "gesture.pigBorn": "Autre teinte choisie à la naissance",
-  "gesture.pigChanged": "Teinte changée après la naissance",
-  "gesture.pigMadder": "Garance choisie",
-  "gesture.pigOchre": "Ocre choisi",
-  "gesture.pigSapGreen": "Vert de vessie choisi",
-  "gesture.pigVerdigris": "Vert-de-gris choisi",
-  "gesture.pigCobalt": "Cobalt choisi",
-  "gesture.pigViolet": "Violet de Mars choisi",
 } as const;

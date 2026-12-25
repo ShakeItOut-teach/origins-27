@@ -42,7 +42,6 @@ export const enRivals = {
   "label.newcomer": "New player: nobody attacks you until tier 6, as long as you do not attack.",
 
   "raid.newFoe": "New enemy beaten, boosters: +{n}",
-  "gesture.newFoeBoost": "Booster won against a new enemy",
 
   "state.leviathanNear": "A Leviathan has your cell within reach",
 
@@ -168,19 +167,6 @@ export const enRivals = {
   "feed.tooLate": "Too far: your cells would arrive after the fight.",
   "feed.busy": "Your reinforcements are already away.",
   "feed.send": "Send as reinforcements",
-  "stats.fights.title": "Fights between humans (7 days)",
-  "stats.fights.attacks": "Attacks sent",
-  "stats.fights.season": "{n} this season",
-  "stats.fights.wins": "Attacks won",
-  "stats.fights.of": "out of {n} fights",
-  "stats.fights.losses": "Average losses",
-  "stats.fights.lossesRow": "attack {a} · defense {d}",
-  "stats.fights.other": "Bounced and recalled",
-  "stats.fights.otherRow": "{b} safe · {r} recalled",
-  "stats.fights.helpers": "Reinforcements in time",
-  "stats.fights.loot": "Loot taken between humans",
-  "stats.fights.spies": "Spying that worked",
-  "stats.fights.spiesRow": "out of {n}",
   "label.defense": "Defense",
   "feed.pendingYou": "{a} is attacking you · fight in {t}",
   "feed.landingYou": "{a} is attacking you · fighting now",

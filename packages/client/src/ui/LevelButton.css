@@ -1,0 +1,149 @@
+.level-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch);
+  margin: 0;
+  padding: var(--space-1) var(--space-4) var(--space-1) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-3);
+  line-height: 1.1;
+  text-align: left;
+}
+
+.sheet-head > .level-button {
+  grid-column: 1 / span 3;
+}
+
+.button.level-button {
+  min-width: 0;
+  padding: var(--space-1) var(--space-4) var(--space-1) var(--space-3);
+  border-color: var(--edge);
+}
+
+.level-button strong {
+  font-weight: 700;
+}
+
+.level-button > .line-icon {
+  flex: none;
+  color: var(--gold);
+}
+
+@media (hover: hover) {
+  .button.level-button:hover {
+    background: var(--raised);
+  }
+}
+
+.button.level-button.is-shut {
+  border-style: dashed;
+  background: var(--raised);
+  color: var(--text-soft);
+}
+
+.level-button:is(:disabled, .is-shut) > .line-icon {
+  color: var(--text-soft);
+}
+
+.level-words {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.level-words small {
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+  font-weight: 400;
+}
+
+.level-side {
+  position: relative;
+  display: grid;
+  flex: 1 1 0;
+  justify-items: end;
+  min-width: 0;
+  font-size: var(--font-size-2);
+}
+
+.level-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 var(--space-2);
+}
+
+.level-figure {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text);
+  font-family: var(--font-number);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.level-figure .line-icon {
+  color: var(--icon);
+}
+
+.level-figure.is-soft,
+.level-figure.is-soft .line-icon {
+  color: var(--text-soft);
+}
+
+.level-figure.is-missing,
+.level-lacking .is-missing .line-icon {
+  color: var(--coral);
+}
+
+.level-path {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  font-weight: 400;
+}
+
+.level-button.is-running {
+  overflow: hidden;
+  background: var(--empty);
+}
+
+.level-button.is-running > .line-icon {
+  position: relative;
+}
+
+.level-button.is-running .level-figure .line-icon {
+  color: var(--text);
+}
+
+.level-gauge {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--level-gauge);
+}
+
+.level-button.is-top {
+  color: var(--text-soft);
+}
+
+@media (max-width: 359px) {
+  .level-button,
+  .button.level-button {
+    gap: var(--space-1);
+    padding-inline: var(--space-3);
+  }
+
+  .level-side {
+    font-size: var(--font-size-1);
+  }
+}

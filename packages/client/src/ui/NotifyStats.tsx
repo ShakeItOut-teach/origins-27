@@ -1,4 +1,4 @@
-import type { TextKey } from "@o27/data";
+import type { GuardKey } from "../game/guardText";
 import { kindName } from "../game/notify";
 import type { NotifyKindStats } from "../game/notify-stats";
 import "./NotifyStats.css";
@@ -14,7 +14,7 @@ export function NotifyStatsList({
   t,
   notifications,
 }: {
-  readonly t: (key: TextKey) => string;
+  readonly t: (key: GuardKey) => string;
   readonly notifications: readonly NotifyKindStats[] | null;
 }) {
   if (notifications === null) return null;

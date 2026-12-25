@@ -43,6 +43,7 @@ import {
   tabsOf,
   tabsWaiting,
 } from "./game/tabs";
+import { levelWays } from "./game/levelWays";
 import type { Place, Rubric, Tab } from "./game/tabs";
 import { TabBar } from "./ui/TabBar";
 import { TabPages } from "./ui/TabPages";
@@ -52,9 +53,7 @@ import { AccountSheet } from "./ui/LazyAccountSheet";
 import { BattleWindow } from "./ui/BattleWindow";
 import type { BattleReport } from "./game/reportText";
 import { CellStage } from "./ui/CellStage";
-import { OrganelleSheet } from "./ui/OrganelleSheet";
 import { CellSlots } from "./ui/CellSlots";
-import { OrganelleOpener } from "./game/organelleOpener";
 import { Arrival, HelpSheet, LexiconSheet, MapView } from "./ui/OnDemandViews";
 import { GenesOpen } from "./ui/GenesOpen";
 import { useArrival } from "./game/useArrival";
@@ -62,6 +61,8 @@ import { CellLive } from "./ui/CellLive";
 import { LensBack } from "./ui/LensBack";
 import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
+import { Ways } from "./ui/Ways";
+import { OrganelleSheet } from "./ui/OrganelleSheet";
 import { AdvancedSheet, ordinaryPathDone } from "./ui/AdvancedSheet";
 import { LazyStrikes } from "./ui/LazyStrikes";
 import { FeedsPanel, IncomingAttacks, useFeeds } from "./ui/FeedsPanel";
@@ -227,10 +228,9 @@ export function App({
   useMapTabOnFocus(go);
   // Les fils d'alliance : lus quand on regarde l'alliance, ou les rivaux depuis l'océan.
   const { feeds, refresh: refreshFeeds } = useFeeds(community, readsFeeds(here, show("worldMap")));
-  // Les chemins vers un bâtiment (ADR 0125) : le toucher mène à sa page, sous son bandeau
-  // d'arrivée, ou à sa fiche ; la fiche s'ouvre sur la cellule, depuis n'importe quelle page.
   const arrived = useBuildingArrival(state, here, { go, select: setSelected });
   const openOrganelle = arrived.open;
+  const paths = levelWays({ go, setSelected, setAdvancedOpen });
   const openResearch = (next: ResearchPart): void => {
     setSelected(null);
     setAdvancedOpen(false);
@@ -321,7 +321,7 @@ export function App({
   }
 
   return (
-    <OrganelleOpener.Provider value={setSelected}>
+    <Ways open={setSelected} paths={paths}>
       <main className="page" data-tier={state.tier}>
         <SeasonDay state={state} lang={lang} />
         {show("buildSlots") && (
@@ -612,20 +612,12 @@ export function App({
             state={state}
             id={selected}
             lang={lang}
-            canUpgrade={show("upgradeButton")}
             onClose={() => {
               setSelected(null);
             }}
             onOpen={setSelected}
-            onGoFurther={() => {
-              setSelected(null);
-              setAdvancedOpen(true);
-            }}
             onResearch={openResearch}
-            onGo={(to) => {
-              setSelected(null);
-              go(to.tab, to.rubric);
-            }}
+            onGo={paths.go}
             onAct={(order) => {
               if (store.send(order).ok) setSelected(null);
             }}
@@ -640,6 +632,6 @@ export function App({
         {announcing && <GenesOpen lang={lang} season={state.seasonStart} onGo={go} />}
         <ApexAnnounce {...{ store, state, lang }} />
       </main>
-    </OrganelleOpener.Provider>
+    </Ways>
   );
 }

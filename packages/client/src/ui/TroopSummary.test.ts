@@ -12,7 +12,7 @@ import { BALANCE } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { hungerWith, ONE_BIRTH } from "../game/centrosomeView";
+import { hungerNow } from "../game/centrosomeView";
 import { formatPerHour } from "../game/text";
 import { TroopSummary } from "./TroopSummary";
 
@@ -41,11 +41,11 @@ function inCrisis(level: number, troops: number): PlayerState {
 const html = (state: PlayerState) =>
   renderToStaticMarkup(
     createElement(TroopSummary, {
-      ...{ state, lang: "fr", hunger: hungerWith(state, null, ONE_BIRTH, "fr") },
+      ...{ state, lang: "fr", hunger: hungerNow(state, "fr") },
     }),
   );
 
-describe("l'en-tête du Centrosome : les cellules filles mangent-elles trop ?", () => {
+describe("les totaux de l'armée, dans l'aide : les cellules filles mangent-elles trop ?", () => {
   it("pendant la crise, il le dit dès que le gain net de sucre passe sous zéro (règle F-01)", () => {
     // 450 chétognathes (400 avant l'ADR 0145) : la crise frappe d'autant plus fort que le joueur
     // est haut au classement ; avec les armées des organismes simulés relevées, 400 ne le placent
@@ -65,7 +65,7 @@ describe("l'en-tête du Centrosome : les cellules filles mangent-elles trop ?", 
     expect(html(vast)).toMatch(/<\/svg>−[\d,]+[kM]\u00A0\/\u00A0h</);
   });
 
-  it("sans cellule fille, aucun entretien en tête", () => {
+  it("sans cellule fille, aucun entretien", () => {
     expect(html(inCrisis(20, 0))).not.toContain('data-testid="upkeep"');
     expect(html(inCrisis(20, 50))).toContain('data-testid="upkeep"');
   });

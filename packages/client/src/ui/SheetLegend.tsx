@@ -1,11 +1,11 @@
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import { sheetLegend } from "../game/sheetLegend";
-import type { SheetShown } from "../game/sheetLegend";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { useLegend } from "../game/useLegend";
 import { useReveal } from "../game/useReveal";
+import { FurtherNote } from "./FurtherNote";
 import { GainList } from "./GainList";
 import { IconLegend, LegendButton } from "./IconLegend";
 import "./SheetLegend.css";
@@ -16,17 +16,16 @@ export function SheetHelp(props: {
 }) {
   const { legend, lang } = props;
   const label = translate(lang, "sheet.about");
-  return <LegendButton legend={legend} label={label} className="legend-button sheet-help" />;
+  return <LegendButton legend={legend} label={label} />;
 }
 
 export function SheetLegend(props: {
   readonly state: PlayerState;
   readonly id: OrganelleId;
   readonly lang: Lang;
-  readonly shown: SheetShown;
   readonly legend: ReturnType<typeof useLegend>;
 }) {
-  const { state, id, lang, shown, legend } = props;
+  const { state, id, lang, legend } = props;
   const place = useReveal(legend.open, "start");
   if (!legend.open) return null;
   return (
@@ -34,8 +33,13 @@ export function SheetLegend(props: {
       <IconLegend
         legend={legend}
         label={translate(lang, "sheet.about")}
-        entries={sheetLegend(state, id, lang, shown)}
-        lead={<GainList state={state} id={id} lang={lang} />}
+        entries={sheetLegend(state, id, lang)}
+        lead={
+          <>
+            <GainList {...{ state, id, lang }} />
+            <FurtherNote {...{ state, id, lang }} />
+          </>
+        }
       />
     </div>
   );

@@ -47,8 +47,10 @@ import {
   PigmentHuesSchema,
 } from "./index";
 import { gridIsFull } from "./gene-grid";
+import { enCentrosomePage, frCentrosomePage } from "./centrosome-page";
 import { enLegal, frLegal } from "./i18n/legal";
 import { enUpdates, enUpdatesScience, frUpdates, frUpdatesScience } from "./updates";
+import { enGuard, frGuard } from "./guard";
 
 describe("table de déblocage", () => {
   it("les paliers se suivent à partir de 0", () => {
@@ -331,6 +333,7 @@ describe("gestes comptés", () => {
         "birthTyped",
         "birthSlid",
         "oldTroops",
+        "birthsOpen",
         "closedTroops",
         "birthLast",
         "birthLotTen",
@@ -370,6 +373,8 @@ const APART: readonly (readonly [
   ["du déménagement (ADR 0132)", frAddress, enAddress],
   ["des règles et de la confidentialité", frLegal, enLegal],
   ["des notes de mise à jour", frUpdates, enUpdates],
+  ["de la page du Centrosome", frCentrosomePage, enCentrosomePage],
+  ["des écrans du gardien (ADR 0202)", frGuard, enGuard],
 ];
 
 describe("textes", () => {
@@ -386,6 +391,11 @@ describe("textes", () => {
       expect(Object.keys(french).filter((key) => taken.has(key))).toEqual([]);
     },
   );
+
+  it("les noms des gestes, les statistiques et la triche restent hors des tables communes (ADR 0202)", () => {
+    const common = Object.keys(fr).filter((key) => /^(?:gesture|stats|cheat)\./.test(key));
+    expect(common.sort()).toEqual(["cheat.entry", "stats.percent"]);
+  });
 
   it("les vrais termes des notes : mêmes clés dans les deux langues", () => {
     expect(Object.keys(enUpdatesScience)).toEqual(Object.keys(frUpdatesScience));

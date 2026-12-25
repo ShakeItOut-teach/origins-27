@@ -36,8 +36,6 @@ export const enCell = {
   "organelle.nucleus.role": "Sets the highest level of the other organelles.",
   "nucleus.bonus":
     "The Nucleus gives +{n}% to everything: production, storage, attack, defence… and takes as much off times and costs.",
-  "nucleus.needed": "The Nucleus rules the cell: raise it to level {n} first.",
-  "nucleus.open": "See the Nucleus",
   "organelle.lysosome.name": "Stomach",
   "organelle.lysosome.role": "Digests prey: a tenth more proteins per level, on every hunt.",
   "action.express": "Express",
@@ -126,7 +124,6 @@ export const enCell = {
   "queue.what": "{o}, to level {n}",
   "queue.here": "Queued: level {n}.",
   "queue.full": "The queue is full: {n} worksites are already waiting.",
-  "queue.one": "One build at a time: the next can start in {t}.",
   "queue.when": "{d} · done around {at}",
   "queue.removeLabel": "Remove {o}, level {n}, from the queue: its price is given back.",
   "sheet.higher": "Beyond: a long worksite.",
@@ -162,7 +159,6 @@ export const enCell = {
     "Your genes are taken row after row, for good: the ones you leave in the row are set aside. Each row costs more than the one before.",
   "research.genes.families":
     "One column per family. {lineageGenes} genes of one family, one per row: a lineage, and its advantage. Your strongest families pick your APEX.",
-  "research.seeDrills": "Military research",
   "resource.sheet.cap": "Your store holds at most {n}.",
   "resource.sheet.startReserve": "+{h}\u00A0h of production until the end of day {d}",
   "resource.reserveEndsTomorrow": "Tomorrow, your store goes back to its usual size.",
