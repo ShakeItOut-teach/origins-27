@@ -7,6 +7,11 @@
   padding: 0 var(--space-5);
 }
 
+.births > .button {
+  flex: none;
+  min-width: 0;
+}
+
 .births-line {
   display: flex;
   flex: 1 1 0;
@@ -143,6 +148,10 @@
 @media (max-width: 359px) {
   .births {
     padding-inline: var(--space-4);
+  }
+
+  .births:has(> .button) .births-left .line-icon {
+    display: none;
   }
 
   .birth-list {
