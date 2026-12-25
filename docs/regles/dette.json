@@ -58,7 +58,7 @@
       "packages/bots/src/day-report.ts": 16,
       "packages/bots/src/deplacements.test.ts": 8,
       "packages/bots/src/equilibre.ts": 21,
-      "packages/bots/src/first-session.test.ts": 6,
+      "packages/bots/src/first-session.test.ts": 4,
       "packages/bots/src/first-session.ts": 50,
       "packages/bots/src/genes.test.ts": 2,
       "packages/bots/src/genes.ts": 13,
