@@ -197,6 +197,7 @@ async function oneSize(browser, size) {
         x: from.x + ((goal.x - from.x) * step) / 12,
         y: from.y + ((goal.y - from.y) * step) / 12,
       });
+    await sleep(60);
     const during = await look();
     return { before, during };
   };
