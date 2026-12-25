@@ -6,7 +6,8 @@ taille de la file (cinq lots) est une proposition de notre part · changée en p
 seule ne se lit plus ; point 7 : la tête montre aussi l'attaque et la défense de toutes, les
 niveaux fermés suivent sous cadenas), par l'ADR 0163 (la file, une ligne par lot, se lit sous les
 cases de l'armée ; la phrase « file pleine » ne se lit plus que dans la barre) et par l'ADR 0165
-(point 4 : le Flagelle et la lignée Mobilité ne changent plus la durée des trajets)
+(point 4 : le Flagelle et la lignée Mobilité ne changent plus la durée des trajets) et par l'ADR 0196 (la file, d'une ligne, se déplie à la place de
+la troupe ; « +1 » est un bouton à lui)
 
 ## Contexte
 
