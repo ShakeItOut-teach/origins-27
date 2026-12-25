@@ -2,6 +2,9 @@
 
 Date : 2026-12-01 · État : acceptée (réponses du propriétaire du 01/12/2026)
 
+Mise à jour du 24/12/2026 : pour inviter un ami, un lien et un QR code remplacent le nom et le
+code (ADR 0186).
+
 Mise à jour du 01/12/2026 : le propriétaire a répondu ensuite sur les amis, les déplacements et
 la notification (ADR 0029). La liste « Ce qui reste à préciser pour R-139 » de l'ADR 0029
 remplace celle-ci.

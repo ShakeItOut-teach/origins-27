@@ -16,15 +16,10 @@ import {
   zoomCamera,
   ZOOM_STEP,
 } from "./worldView";
-import type { ScreenPoint, WorldCamera, WorldFrame } from "./worldView";
+import type { ScreenPoint, Spot, WorldCamera, WorldFrame } from "./worldView";
 
 const TAP_PX = 6;
 const SETTLE_MS = 120;
-
-interface Spot {
-  readonly x: number;
-  readonly y: number;
-}
 
 export interface FingerFacts {
   readonly pointerId: number;

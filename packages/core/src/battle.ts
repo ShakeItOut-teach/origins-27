@@ -8,7 +8,7 @@ import type { PreyKind, ReportKind, TroopId } from "@o27/data";
 import { playerCell, seenOrganisms } from "./ocean";
 import { counterPercent, NO_PATHS } from "./paths";
 import type { FoePaths } from "./paths";
-import type { Battle, BattleLine, BattleSide, BattleTroop, PlayerState } from "./types";
+import type { Battle, BattleLead, BattleLine, BattleSide, BattleTroop, PlayerState } from "./types";
 import { seasonDay } from "./unlock";
 
 type Party = Readonly<Record<TroopId, number>>;
@@ -124,15 +124,11 @@ export function bonusLine(
   return { ...line(key, value, percent), ...(whole ? {} : { hundredths }) };
 }
 
-/**
- * Un camp : ses cellules, ses lignes, et une force qui en est exactement la somme. `hero` : son
- * héros, s'il en avait un (ADR 0146) ; il ne compte pas dans la somme, son bonus y est déjà.
- */
 export function side(
   troops: readonly BattleTroop[],
   lines: readonly BattleLine[],
   lossPercent: number | null,
-  hero: Pick<BattleSide, "hero"> = {},
+  hero: BattleLead = {},
 ): BattleSide {
   const kept = lines.filter((entry) => entry.value !== 0 || isRoundedBonus(entry));
   const total = troopsTotal(troops) + kept.reduce((sum, entry) => sum + entry.value, 0);

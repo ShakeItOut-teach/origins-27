@@ -8,6 +8,7 @@ import { HERO_IDS, PREY_KINDS, TROOP_IDS } from "@o27/data";
 import type {
   Battle,
   BattleHero,
+  BattleLead,
   BattleLine,
   BattleLineKey,
   BattleSide,
@@ -53,6 +54,11 @@ export function writeHero(hero: BattleHero | undefined): { hero?: BattleHero } {
   return { hero: { hero: hero.hero, level: hero.level, stars: hero.stars, percent: hero.percent } };
 }
 
+function readLead({ hero, noHero }: Record<string, unknown>): BattleLead {
+  if (noHero === undefined) return heroOf(hero, bad);
+  return noHero === true && hero === undefined ? { noHero: true } : bad();
+}
+
 /** Le détail d'un combat, dans un ordre de clés fixe. */
 export function writeBattle(battle: Battle): Battle {
   const writeSide = (entry: BattleSide): BattleSide => ({
@@ -73,6 +79,7 @@ export function writeBattle(battle: Battle): Battle {
     total: entry.total,
     lossPercent: entry.lossPercent,
     ...writeHero(entry.hero),
+    ...(entry.noHero === undefined ? {} : { noHero: entry.noHero }),
   });
   return {
     mine: battle.mine,
@@ -169,7 +176,7 @@ export function readBattle(value: unknown): Battle {
       lines: entry.lines.map(readLine),
       total,
       lossPercent,
-      ...heroOf(entry.hero, bad),
+      ...readLead(entry),
     };
   };
   if (!isRecord(value)) return bad();

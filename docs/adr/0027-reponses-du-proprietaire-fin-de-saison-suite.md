@@ -9,6 +9,10 @@ Mise à jour du 01/12/2026 : le propriétaire a choisi un nom et un code pour ch
 Mise à jour du 03/12/2026 : pour le podium APEX (réponse 12), le propriétaire a choisi « Un par
 lignée » (ADR 0056, section 4).
 
+Mise à jour du 24/12/2026 : pour jouer entre amis (réponse 15), un lien et un QR code remplacent
+l'identifiant à donner ; on peut rejoindre la même alliance, sans y être placé d'office
+(ADR 0186).
+
 ## Contexte
 
 L'ADR 0026 a gardé les réponses du propriétaire aux 16 questions de la spécification de la fin

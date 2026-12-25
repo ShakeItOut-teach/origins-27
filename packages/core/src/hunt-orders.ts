@@ -1,5 +1,6 @@
 import { BALANCE } from "@o27/data";
 import type { PreyKind } from "@o27/data";
+import { offenseAtDeparture } from "./battle-hero";
 import { findEvent } from "./events";
 import { restingMs } from "./expeditions";
 import { partyOf, resolveHunt } from "./hunt";
@@ -62,6 +63,7 @@ function launch(state: PlayerState, quarry: Quarry, party: Party): Outcome {
         outcome: null,
         cancelled: false,
         ...leaderOf(state),
+        ...offenseAtDeparture(state),
       },
     ),
     events: [
