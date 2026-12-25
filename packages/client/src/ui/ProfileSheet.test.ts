@@ -25,12 +25,13 @@ describe("la feuille du Profil", () => {
   });
 });
 
-describe("les feuilles des Réglages", () => {
+describe("les feuilles du menu, de l'installation, des règles, de la suppression et du retour", () => {
   it("elles ne prennent que les jetons de la charte : taille, encre et filet", () => {
-    const [menu, install, legal] = ["SettingsMenu", "InstallEntry", "LegalPanel"].map((name) =>
-      readSheet(`../ui/${name}.css`),
-    ) as [string, string, string];
-    expect(menu + install + legal).not.toMatch(/font-size: \d|--ink|dashed/);
+    const sheet = (name: string): string => readSheet(`../ui/${name}.css`);
+    const menu = sheet("SettingsMenu");
+    const install = sheet("InstallEntry");
+    const others = ["LegalPanel", "DeletePanel", "SettingsTab"].map(sheet).join("");
+    expect(menu + install + others).not.toMatch(/font-size: \d|--ink|dashed/);
     expect(declared(menu, ".menu-entry", "font-size")).toBe("var(--font-size-3)");
     expect(declared(install, ".install-entry", "border")).toBe("var(--line)");
   });
