@@ -2,9 +2,10 @@ import { CHEAT } from "@o27/data";
 import { enLegal, frLegal } from "@o27/data/legal";
 import type { LegalTextKey } from "@o27/data/legal";
 import { DISCORD_URL } from "../game/config";
-import { fillText } from "../game/text";
+import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { GoMark } from "./GoMark";
+import { SoundCredit } from "./SoundPanel";
 import "./LegalPanel.css";
 
 const PARTS = ["game", "fair", "age", "data", "mark", "where", "rights"] as const;
@@ -20,6 +21,10 @@ export function LegalPanel({ lang }: { readonly lang: Lang }) {
           <p>{fillText(texts[`legal.${part}.text`], { days: String(CHEAT.markDays) })}</p>
         </section>
       ))}
+      <section>
+        <h3 className="sheet-title">{translate(lang, "sound.music")}</h3>
+        <SoundCredit lang={lang} />
+      </section>
       <a className="link-button" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
         {texts["legal.discord"]}
         <GoMark />

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FILM_FILES } from "./game/arrivalFilm";
 
 const node = (
   globalThis as unknown as {
@@ -197,6 +198,15 @@ describe("la réserve de l'appareil change de nom (sw.js, ADR 0155)", () => {
     await shelves.get(CACHE)?.put("/", html("la page neuve"));
     await dispatch("activate");
     expect(await bodyOf(dispatch("fetch", page("/")))).toBe("la page neuve");
+  });
+
+  it("le film de l'arrivée va droit au réseau : ni gardé, ni servi en entier à qui en demande un bout", async () => {
+    const { shelves, dispatch } = device("o27-v2", before);
+    await dispatch("activate");
+    for (const path of Object.values(FILM_FILES))
+      expect(await dispatch("fetch", file(path))).toBeUndefined();
+    const kept = [...(shelves.get(CACHE)?.entries.keys() ?? [])];
+    expect(kept.filter((url) => url.includes("/film/"))).toEqual([]);
   });
 
   it("une recopie qui échoue (réserve pleine) efface quand même l'ancienne réserve", async () => {

@@ -16,7 +16,8 @@ export type CrashCode =
   /** Le navigateur a refusé de reprendre, d'endormir ou de fermer le son. */
   | "son_casse"
   /** Le morceau de musique ne s’est pas téléchargé, ou le navigateur n’a pas su le lire. */
-  | "musique_absente";
+  | "musique_absente"
+  | "film_absent";
 
 /** Assez pour comprendre une panne, jamais assez pour remplir la mémoire. */
 const KEPT = 20;

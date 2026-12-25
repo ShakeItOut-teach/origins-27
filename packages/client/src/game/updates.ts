@@ -3,7 +3,7 @@
  * le jour le plus récent d'abord, chaque jour avec ses notes dans l'ordre de la liste. Une note
  * dont l'élément n'est pas encore débloqué n'existe pas pour le joueur (règle F-03).
  */
-import { BALANCE, HEROES } from "@o27/data";
+import { BALANCE, HEROES, PORTRAIT } from "@o27/data";
 import {
   UPDATES,
   enUpdates,
@@ -58,6 +58,7 @@ const NOTE_TEXTS: WordSets<UpdateTextKey> = {
 
 const FIGURES = {
   marches: BALANCE.sorties.places,
+  repelled: PORTRAIT.cuirassRepelled,
   human: HEROES.experience.timesHuman,
   giant: HEROES.experience.timesLeviathan,
   meal: `1/${String(HEROES.devourLevelDivisor)}`,

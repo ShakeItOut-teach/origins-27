@@ -6,6 +6,7 @@ export function GlyphButton(props: {
   readonly voice?: string;
   readonly className: string;
   readonly testId: string;
+  readonly pressed?: boolean;
   readonly onClick: () => void;
   readonly children: ReactNode;
 }) {
@@ -16,6 +17,7 @@ export function GlyphButton(props: {
         type="button"
         className={`glyph-button ${props.className}`}
         aria-label={props.voice ?? props.name}
+        aria-pressed={props.pressed}
         data-testid={props.testId}
         onClick={props.onClick}
         {...bind(props.name)}

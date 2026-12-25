@@ -5,8 +5,6 @@ export const frCut = {
   "cut.legend.pvp": "Les espèces humaines",
   "cut.legend.ally": "Vos alliés",
   "cut.toYou": "Revenir à votre cellule",
-  "cut.goalTitle": "Sortir de l’eau, devenir l’APEX",
-  "cut.goal": "L’objectif",
   "cut.icon.alert": "Coordonnées à revoir",
   "cut.side.pve": "Le monde",
   "cut.side.pvp": "Une espèce humaine",

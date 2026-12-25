@@ -1,5 +1,5 @@
 import { createPlayer } from "@o27/core";
-import { BALANCE, GESTURES, HEROES, SEASON_DAYS } from "@o27/data";
+import { BALANCE, GESTURES, HEROES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   ARRIVAL_STEPS_KEY,
@@ -15,7 +15,7 @@ import {
 } from "./arrival";
 import { LAST_BIRTH_KEY } from "./birthMemory";
 import { TABS_MET_KEY, TABS_MET_V1_KEY, TABS_TOLD_KEY } from "./tabsMet";
-import { depthText, descentStops, goalFacts } from "./arrivalScreen";
+import { depthText, descentStops } from "./arrivalScreen";
 
 const fresh = createPlayer(1, 1_800_000_000_000, 1_800_000_000_000, { worldSeed: 10, slot: 4 });
 
@@ -55,16 +55,6 @@ describe("la descente, par paliers (G-29)", () => {
     expect(depthText("fr", 0)).toBe("0\u00a0m");
     expect(depthText("fr", 6000)).toBe("−6\u202f000\u00a0m");
     expect(depthText("en", 6000)).toBe("−6,000\u00a0m");
-  });
-});
-
-describe("l'objectif en icônes et en chiffres (G-60)", () => {
-  it("le niveau des organites pour sortir de l'eau, et les jours de la saison ; la phrase en entier", () => {
-    const [level, days] = goalFacts("fr");
-    expect(level?.parts[1]?.level).toBe(BALANCE.apex.allBuildingsLevel);
-    expect(level?.label).toContain(String(BALANCE.apex.allBuildingsLevel));
-    expect(days?.parts[0]?.text).toBe(String(SEASON_DAYS));
-    expect(days?.label).toContain(String(SEASON_DAYS));
   });
 });
 

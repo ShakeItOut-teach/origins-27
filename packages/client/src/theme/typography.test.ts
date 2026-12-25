@@ -129,11 +129,18 @@ describe("les titres en demi-gras, sans capitales (ADR 0117, ADR 0138)", () => {
   const plain = (spacing: string | null): boolean =>
     spacing === null || /^(0|0em|normal)$/.test(spacing);
 
+  const FILM_TITLE = ".film-title";
+
+  it("le gros titre du film de l'arrivée est en 700, comme le film accepté (ADR 0184)", () => {
+    expect(titles).toContain(FILM_TITLE);
+    expect(seen(FILM_TITLE, "font-weight")).toBe("700");
+  });
+
   it("chaque titre est en 600, sans capitales ni interlettrage, même reçus d'une autre règle", () => {
     const wrong = titles
       .filter(
         (selector) =>
-          seen(selector, "font-weight") !== "600" ||
+          (selector !== FILM_TITLE && seen(selector, "font-weight") !== "600") ||
           seen(selector, "text-transform") === "uppercase" ||
           !plain(seen(selector, "letter-spacing")),
       )

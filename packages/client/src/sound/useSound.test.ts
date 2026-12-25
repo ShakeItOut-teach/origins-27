@@ -4,10 +4,12 @@ import { SOUND_DEFAULTS, SOUND_EARLY_CUT_MS } from "@o27/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { PRELOAD_MS, createPart } from "../game/lazyPart";
+import { holdMusic } from "../game/musicHold";
 import { noteMove } from "../game/noteMove";
 import { askCue } from "../game/soundAsk";
 import type { Cue } from "../game/soundCues";
 import { createSoundSettings } from "../game/soundSettings";
+import type { SoundSettings } from "../game/soundSettings";
 import type { SoundEngine } from "./engine";
 import type { Scene } from "./music";
 import { HICCUP_CHECK_MS, buttonCue, conduct } from "./useSound";
@@ -38,6 +40,7 @@ function fakeEngine() {
     played: [] as Cue[],
     scenes: [] as Scene[],
     applied: 0,
+    settings: null as SoundSettings | null,
     woken: 0,
     slept: 0,
     closed: 0,
@@ -45,8 +48,9 @@ function fakeEngine() {
     hiccups: null as number | null,
   };
   const engine: SoundEngine = {
-    apply: () => {
+    apply: (settings) => {
       log.applied += 1;
+      log.settings = settings;
     },
     play: (cue) => {
       log.played.push(cue);
@@ -152,6 +156,21 @@ describe("le chef d'orchestre (ADR 0071)", () => {
     expect(loads).not.toHaveBeenCalled();
     await code.start();
     await Promise.resolve();
+    expect(loads).toHaveBeenCalledTimes(1);
+  });
+
+  it("touché puis caché avant le chargement : le moteur attend le retour", async () => {
+    const { loads, code, page } = stage();
+    page.touch();
+    page.hidden = true;
+    page.dispatchEvent(new Event("visibilitychange"));
+    await code.start();
+    await Promise.resolve();
+    expect(loads).not.toHaveBeenCalled();
+    page.hidden = false;
+    page.dispatchEvent(new Event("visibilitychange"));
+    page.touch();
+    page.touch();
     expect(loads).toHaveBeenCalledTimes(1);
   });
 
@@ -280,6 +299,53 @@ describe("le son qui hache (ADR 0084)", () => {
     page.touch();
     vi.advanceTimersByTime(HICCUP_CHECK_MS * 4);
     expect(pendingGestures(shelf).sndHiccupPhone).toBeUndefined();
+    stop();
+  });
+});
+
+describe("la musique du jeu se tait pendant le film de l'arrivée (ADR 0184)", () => {
+  it("retenue : la musique à zéro, les effets gardés ; rendue, elle revient au réglage du joueur", async () => {
+    const { engine, log } = fakeEngine();
+    const { code, page, settings, stop } = stage(engine);
+    settings.set({ on: true, music: 0.4, effects: 0.6 });
+    const release = holdMusic();
+    await code.start();
+    page.touch();
+    expect(log.settings).toEqual({ on: true, music: 0, effects: 0.6 });
+    settings.set({ on: true, music: 0.8, effects: 0.6 });
+    expect(log.settings?.music).toBe(0);
+    release();
+    expect(log.settings).toEqual({ on: true, music: 0.8, effects: 0.6 });
+    expect(settings.get().music).toBe(0.8);
+    stop();
+  });
+
+  it("rendue page cachée : silence ; de retour, la musique revient", async () => {
+    const { engine, log } = fakeEngine();
+    const { code, page, settings, stop } = stage(engine);
+    settings.set({ on: true, music: 0.4, effects: 0.6 });
+    const release = holdMusic();
+    await code.start();
+    page.touch();
+    page.hidden = true;
+    page.dispatchEvent(new Event("visibilitychange"));
+    release();
+    expect([log.applied, log.settings?.music, log.woken]).toEqual([1, 0, 1]);
+    page.hidden = false;
+    page.dispatchEvent(new Event("visibilitychange"));
+    expect([log.settings?.music, log.woken]).toEqual([0.4, 2]);
+    stop();
+  });
+
+  it("le son coupé par le joueur reste coupé, le film fini", async () => {
+    const { engine, log } = fakeEngine();
+    const { code, page, settings, stop } = stage(engine);
+    settings.set({ on: false, music: 0.4, effects: 0.6 });
+    const release = holdMusic();
+    await code.start();
+    page.touch();
+    release();
+    expect(log.settings?.on).toBe(false);
     stop();
   });
 });

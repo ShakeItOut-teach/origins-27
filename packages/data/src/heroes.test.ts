@@ -13,6 +13,7 @@ import {
   en,
   fr,
 } from ".";
+import { enArrivalFilm, frArrivalFilm } from "./arrival-film";
 import { enCentrosomePage, frCentrosomePage } from "./centrosome-page";
 import { enLegal, frLegal } from "./i18n/legal";
 import { enGuard, frGuard } from "./guard";
@@ -107,8 +108,8 @@ describe("les héros (ADR 0135)", () => {
   });
 
   it.each([
-    ["fr", { ...fr, ...frUpdates, ...frLegal, ...frGuard, ...frCentrosomePage }],
-    ["en", { ...en, ...enUpdates, ...enLegal, ...enGuard, ...enCentrosomePage }],
+    ["fr", { ...fr, ...frUpdates, ...frLegal, ...frGuard, ...frCentrosomePage, ...frArrivalFilm }],
+    ["en", { ...en, ...enUpdates, ...enLegal, ...enGuard, ...enCentrosomePage, ...enArrivalFilm }],
   ] as const)(
     "%s : aucun texte ne garantit autre chose que le Légendaire, ni ne nomme le Peu commun",
     (_, texts) => {

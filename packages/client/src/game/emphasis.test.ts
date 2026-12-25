@@ -31,7 +31,7 @@ describe("le mot appuyé d'un texte, entre deux astérisques", () => {
     expect(emphasisParts("un * seul")).toEqual([{ text: "un * seul", strong: false }]);
   });
 
-  it("le premier paragraphe de l'objectif appuie un seul mot, en français et en anglais", () => {
+  it("l'accroche de l'arrivée appuie un seul mot, en français et en anglais", () => {
     expect(emphasisParts(fr["arrival.pitchStrongest"]).filter((part) => part.strong)).toEqual([
       { text: "LE", strong: true },
     ]);
