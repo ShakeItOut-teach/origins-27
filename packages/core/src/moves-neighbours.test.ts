@@ -3,7 +3,7 @@
  * autour de la case visée, les renforts et les alliés proches qui suivent la case d'un allié
  * déplacé, et les mémoires de l'océan qui suivent la case propre du joueur (règle B-30).
  */
-import { BALANCE } from "@o27/data";
+import { BALANCE, PLAIN_PORTRAIT } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   DAY_MS,
@@ -68,6 +68,7 @@ function human(slot: number, cell: OceanCell, placed = true): HumanCard {
     banner: null,
     given: 0,
     shield: 0,
+    portrait: PLAIN_PORTRAIT,
     ...(placed ? { x: cell.x, y: cell.y } : {}),
   };
 }

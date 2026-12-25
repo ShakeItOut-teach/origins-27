@@ -9,6 +9,7 @@ import {
   summarizeAbsence,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { PLAIN_PORTRAIT } from "@o27/data";
 import type { Order, SanctionNoticeRead } from "@o27/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApi } from "./api";
@@ -309,7 +310,8 @@ describe("dialogue avec le serveur", () => {
       storage,
       now: () => START,
     });
-    expect((await api.fetchState()).state.crowd?.cards).toEqual([card]);
+    const cards = [{ ...card, portrait: PLAIN_PORTRAIT }];
+    expect((await api.fetchState()).state.crowd?.cards).toEqual(cards);
   });
 
   it("lit la sanction jointe à l'état ; rien d'un serveur d'avant qui ne l'envoie pas", async () => {

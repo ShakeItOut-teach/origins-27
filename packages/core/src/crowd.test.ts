@@ -1,4 +1,4 @@
-import { BALANCE } from "@o27/data";
+import { BALANCE, PLAIN_PORTRAIT } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   DAY_MS,
@@ -49,6 +49,7 @@ function card(slot: number, power: number, patch: Partial<HumanCard> = {}): Huma
     banner: null,
     given: 0,
     shield: 0,
+    portrait: PLAIN_PORTRAIT,
     ...patch,
   };
 }
@@ -68,6 +69,7 @@ describe("la vitrine : ce que les autres humains voient d'un joueur", () => {
         "given",
         "hue",
         "name",
+        "portrait",
         "scores",
         "seenAt",
         "shield",

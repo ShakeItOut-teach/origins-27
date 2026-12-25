@@ -1,4 +1,4 @@
-import { BALANCE } from "@o27/data";
+import { BALANCE, PLAIN_PORTRAIT } from "@o27/data";
 import type { BannerId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -37,6 +37,7 @@ function card(slot: number, banner: BannerId | null): HumanCard {
     banner,
     given: 0,
     shield: 0,
+    portrait: PLAIN_PORTRAIT,
   };
 }
 

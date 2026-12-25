@@ -8,7 +8,7 @@ import {
   withCrowd,
 } from "@o27/core";
 import type { Alliance, Battle, HumanCard, PlayerState, Report, Rival } from "@o27/core";
-import { ALLIANCE_TECH_IDS, RANKING_IDS } from "@o27/data";
+import { ALLIANCE_TECH_IDS, RANKING_IDS, PLAIN_PORTRAIT } from "@o27/data";
 import type { Order } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -244,6 +244,7 @@ function human(slot: number, seenAt: number): HumanCard {
     banner: null,
     given: 0,
     shield: 0,
+    portrait: PLAIN_PORTRAIT,
   };
 }
 

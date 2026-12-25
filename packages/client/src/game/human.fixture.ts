@@ -1,5 +1,5 @@
 import type { HumanCard } from "@o27/core";
-import { RANKING_IDS } from "@o27/data";
+import { RANKING_IDS, PLAIN_PORTRAIT } from "@o27/data";
 
 export const humanCard = (slot: number, banner: HumanCard["banner"] = null): HumanCard => ({
   slot,
@@ -15,4 +15,5 @@ export const humanCard = (slot: number, banner: HumanCard["banner"] = null): Hum
   banner,
   given: 0,
   shield: 0,
+  portrait: PLAIN_PORTRAIT,
 });

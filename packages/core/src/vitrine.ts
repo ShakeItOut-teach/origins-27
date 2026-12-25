@@ -9,6 +9,7 @@ import { contestProgress } from "./contest";
 import { humansBySlot } from "./crowd";
 import { familyGenes } from "./genes";
 import { organismHue } from "./ocean";
+import { shownPortrait } from "./portrait";
 import { playerScore } from "./power";
 import { protectedUntil } from "./protection";
 import { speciesOf } from "./species";
@@ -59,6 +60,7 @@ export function humanCard(state: PlayerState): HumanCard {
     ...(state.place === null ? {} : { x: state.place.x, y: state.place.y }),
     // Chaque APEX est inscrit au journal du serveur, la Gazette (BP-04).
     ...apexShown(state),
+    portrait: shownPortrait(state),
   };
 }
 

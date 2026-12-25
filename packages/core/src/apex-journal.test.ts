@@ -1,5 +1,6 @@
 // Chaque APEX est inscrit au journal du serveur, la Gazette (cahier du 14/12, plan BP-04) :
 // « La récompense est l'inscription dans le journal du server ».
+import { PLAIN_PORTRAIT } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   DAY_MS,
@@ -40,6 +41,7 @@ function card(slot: number, patch: Partial<HumanCard> = {}): HumanCard {
     banner: null,
     given: 0,
     shield: 0,
+    portrait: PLAIN_PORTRAIT,
     ...patch,
   };
 }

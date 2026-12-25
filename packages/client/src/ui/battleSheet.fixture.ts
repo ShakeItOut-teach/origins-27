@@ -1,6 +1,6 @@
 import { DAY_MS, createPlayer } from "@o27/core";
 import type { Battle, HumanCard, PlayerState, Report } from "@o27/core";
-import { RANKING_IDS } from "@o27/data";
+import { RANKING_IDS, PLAIN_PORTRAIT } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { BattleNames } from "../game/battleReport";
@@ -80,6 +80,7 @@ export function human(): HumanCard {
     banner: null,
     given: 0,
     shield: 0,
+    portrait: PLAIN_PORTRAIT,
   };
 }
 
