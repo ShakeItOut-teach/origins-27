@@ -7,7 +7,7 @@ import { legendOf } from "../game/facts";
 import { foeReports, groupHarvests, inTab } from "../game/journal";
 import { groupTotal, journalIcons } from "../game/journalLegend";
 import { harvestGroupHead, reportAgo } from "../game/reportFacts";
-import { rivalOrUnknown } from "../game/reportText";
+import { nameOf } from "../game/reportText";
 import type { JournalEntry, JournalTab } from "../game/journal";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -40,7 +40,6 @@ export function JournalSheet({ state, lang, isNew, onClose, ...actions }: Props)
   const [foe, setFoe] = useState<Report | null>(null);
   const since = foe === null ? 0 : occupantSince(state, foe.who);
   const [open, setOpen] = useState<Report | null>(null);
-  // Les lignes ne changent qu'avec les rapports, l'onglet ou le rival choisi (F-16).
   const entries = useMemo(() => {
     const reports = foe === null ? state.reports : foeReports(state.reports, foe, since);
     return groupHarvests(reports.filter((report) => inTab(tab, report)));
@@ -152,7 +151,7 @@ interface FoeBarProps {
 export function FoeBar({ state, lang, foe, onAll }: FoeBarProps) {
   return (
     <div className="story-foe-bar" data-testid="journal-foe-bar">
-      <strong>{rivalOrUnknown(lang, state, foe.who, "alone", foe.at)}</strong>
+      <strong>{nameOf(lang, state, foe)}</strong>
       <button type="button" className="link-button" data-testid="journal-foe-all" onClick={onAll}>
         {translate(lang, "reports.foeAll")}
       </button>

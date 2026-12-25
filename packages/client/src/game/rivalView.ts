@@ -1,6 +1,7 @@
 import {
   humanTarget,
   isAlly,
+  heldAt,
   occupantSince,
   receptorLevel,
   restingMs,
@@ -64,7 +65,8 @@ export function unseenKey(rival: Rival, spying: Spying, guard: Guard): TextKey |
 
 export const spyFoiled = (state: PlayerState, rivalId: string): boolean =>
   state.reports.find(
-    (one) => one.kind === "spy" && one.who === rivalId && one.at >= occupantSince(state, rivalId),
+    (one) =>
+      one.kind === "spy" && one.who === rivalId && heldAt(occupantSince(state, rivalId), one.at),
   )?.won === false;
 
 export const targetOf = (state: PlayerState, rival: Rival): HumanTarget | null =>
