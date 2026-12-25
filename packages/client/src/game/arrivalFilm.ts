@@ -13,6 +13,12 @@ export const FILM_FILES = {
 export const FILM_WIDTH = 720;
 export const FILM_HEIGHT = 1560;
 
+const FILM_CLEAR = 0.94;
+
+export function filmFit(wide: number, room: number): number {
+  return Math.min(1, (room * FILM_CLEAR) / wide);
+}
+
 interface FilmMoment {
   readonly from: number;
   readonly to: number;

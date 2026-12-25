@@ -1,10 +1,11 @@
 import { BALANCE } from "@o27/data";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
 import {
   FILM_FILES,
   FILM_HEIGHT,
   FILM_WIDTH,
+  filmFit,
   filmGoal,
   filmPromises,
   filmStepAt,
@@ -55,7 +56,12 @@ export function ArrivalFilm({ lang, titleId, onDescend }: Props) {
     if (shown.still && page.current?.contains(document.activeElement) !== true) go.current?.focus();
   }, [shown.still]);
   return (
-    <div ref={page} className={shown.still ? "film is-still" : "film"} data-testid="arrival-film">
+    <div
+      ref={page}
+      className={shown.still ? "film is-still" : "film"}
+      style={{ "--film-shape": FILM_WIDTH / FILM_HEIGHT } as CSSProperties}
+      data-testid="arrival-film"
+    >
       {shown.still ? (
         <FilmPicture first={stillPicture(tried, Reflect.get(navigator, "connection"))} />
       ) : (
@@ -119,6 +125,16 @@ function FilmPicture({ first }: { readonly first: string }) {
   );
 }
 
+function fitLines(title: HTMLElement): void {
+  for (const line of title.querySelectorAll("span")) {
+    line.style.removeProperty("--film-fit");
+    const text = document.createRange();
+    text.selectNodeContents(line);
+    const fit = filmFit(text.getBoundingClientRect().width, title.clientWidth);
+    line.style.setProperty("--film-fit", String(fit));
+  }
+}
+
 function FilmScreen(props: {
   readonly lang: Lang;
   readonly video: RefObject<HTMLVideoElement | null>;
@@ -127,6 +143,10 @@ function FilmScreen(props: {
   const { lang, shown } = props;
   const lines = useMemo(() => filmTitleAt(lang, shown.moment), [lang, shown.moment]);
   const lit = shown.lit && lines.length > 0;
+  const title = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    if (title.current !== null) fitLines(title.current);
+  }, [lines]);
   return (
     <div className="film-screen" aria-hidden="true">
       <video
@@ -143,9 +163,9 @@ function FilmScreen(props: {
         disablePictureInPicture
         disableRemotePlayback
       />
-      <p className={lit ? "film-title is-lit" : "film-title"} data-testid="film-title">
+      <p ref={title} className={lit ? "film-title is-lit" : "film-title"} data-testid="film-title">
         {lines.map((line) => (
-          <span key={line.text} style={{ "--film-size": line.size } as CSSProperties}>
+          <span key={line.text} style={{ "--film-size": line.size / FILM_WIDTH } as CSSProperties}>
             {line.text}
           </span>
         ))}

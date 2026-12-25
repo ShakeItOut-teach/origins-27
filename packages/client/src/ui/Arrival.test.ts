@@ -2,7 +2,7 @@ import { BALANCE, SEASON_DAYS } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FILM_FILES } from "../game/arrivalFilm";
+import { FILM_FILES, FILM_HEIGHT, FILM_WIDTH } from "../game/arrivalFilm";
 import { formatCount } from "../game/text";
 import { Arrival } from "./Arrival";
 
@@ -114,6 +114,13 @@ describe("les feuilles de l'arrivée", () => {
 
   it("sous l'arrivée, la cellule est cachée : sa boucle s'arrête (F-16)", () => {
     expect(rule(".page:has(> .arrival-veil) > .cell-stage")).toContain("visibility: hidden;");
+  });
+
+  it("la taille du film n'est écrite qu'une fois", () => {
+    expect(css).not.toMatch(/\b720\b|6 \/ 13/u);
+    expect(rule(".film-title span")).toContain("var(--film-size) * var(--film-fit, 1) * 100cqw");
+    expect(css).toContain("width: calc(var(--film-height) * var(--film-shape));");
+    expect(render()).toContain(`style="--film-shape:${String(FILM_WIDTH / FILM_HEIGHT)}"`);
   });
 
   it("l'image d'attente a son propre décalage, remis à zéro sur deux colonnes", () => {

@@ -63,7 +63,7 @@
 
 .film-title span {
   display: block;
-  font-size: calc(var(--film-size) / 720 * 100cqw);
+  font-size: calc(var(--film-size) * var(--film-fit, 1) * 100cqw);
   white-space: nowrap;
 }
 
@@ -222,7 +222,7 @@
     position: relative;
     inset: auto;
     justify-self: end;
-    width: calc(var(--film-height) * 6 / 13);
+    width: calc(var(--film-height) * var(--film-shape));
     height: var(--film-height);
     mask-image: var(--film-fade-x), var(--film-fade-y);
     mask-composite: intersect;

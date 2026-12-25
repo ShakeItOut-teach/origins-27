@@ -5,6 +5,7 @@ import {
   FILM_LAST_MOMENT,
   FILM_STEPS,
   FILM_TITLES,
+  filmFit,
   filmGoal,
   filmMomentAt,
   filmPromises,
@@ -86,6 +87,11 @@ describe("les textes du film et leurs instants", () => {
         expect(size).toBeGreaterThan(0);
       }
     });
+  });
+
+  it("un gros titre plus large que le film est réduit, un titre qui tient garde sa taille", () => {
+    expect(filmFit(653, 720)).toBe(1);
+    expect(filmFit(796, 720) * 796).toBeCloseTo(720 * 0.94);
   });
 
   it("une étape est une étape, un titre est un titre", () => {

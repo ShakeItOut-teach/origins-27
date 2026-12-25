@@ -77,7 +77,8 @@ Le film montre de vrais écrans : **quand l'un d'eux change, on refait le film**
 dépôt, dans l'atelier : `capture/film-accueil/source/`, et la commande est
 `node capture/film-accueil/source/tout.cjs`. Ensuite : copier les trois fichiers dans
 `packages/client/public/film/` avec leur nouvelle empreinte, changer `FILM_FILES`, puis reporter les
-instants de `sortie/textes.json` dans `game/arrivalFilm.ts`. `node scripts/essais/film-accueil.cjs`
+instants et les tailles de `sortie/textes.json` dans `game/arrivalFilm.ts`, avec `FILM_WIDTH` et
+`FILM_HEIGHT` si le format change. `node scripts/essais/film-accueil.cjs`
 reprend toutes les tailles et tous les échecs dans un vrai navigateur.
 
 ## Conséquences
