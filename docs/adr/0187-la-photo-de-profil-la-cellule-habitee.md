@@ -83,9 +83,9 @@ l'ADR 0115.
 ## Conséquences
 
 - Un ordre `choosePortrait`, une version de plus de la partie (le numéro libre suivant, 39 au moment où ceci est
-  écrit), trois mots dans la vitrine (environ 60 octets), la place du joueur
+  écrit), trois mots dans la vitrine (66 à 84 octets), la place du joueur
   dans une ligne de classement. Ni table, ni chemin nouveau ; une migration, qui recrée `transferer` avec la
-  même signature pour relire le titre d'APEX dans le compte d'arrivée.
+  même signature : le titre d'APEX se relit dans le compte d'arrivée, et les planches suivent la partie.
 - Le titre d'APEX attend le passage à la saison suivante, qui n'est pas construit, et une relance qui garde `planches`. Rien de cela n'est écrit par cette branche.
 - Un site ouvert pendant la mise en ligne ignore les portraits (`core/src/crowd.ts`, `readCard`).
 - De petites têtes de héros et d'APEX sont à fabriquer, chargées à la demande : le premier chargement ne grandit pas.
@@ -105,25 +105,43 @@ Aucun écran de joueur : la photo se choisit et circule, rien ne la dessine enco
 - **Sans choix**, l'APEX se voit dans l'eau de nuit, avec ses fougères. Un titre lu ne remplace jamais un choix déjà fait.
 - **La vitrine** gagne `portrait` et ses trois mots : 66 octets pour une cellule, 84 au plus long mesuré. Jamais
   `apexTitle`. Une ligne de classement gagne `slot` et `portrait` ; un organisme simulé y a la cellule ordinaire.
-- **Les mesures** : les portraits changés se comptent comme tout ordre accepté ; la figure, l'eau et le contour vont dans
-  `noter_gestes`, écrits par le serveur (`server/src/portraitMeasure.ts`), et se lisent en trois listes sur l'écran du
-  gardien. Elles reprennent les noms des héros, des lignées et des pigments, sans texte en double.
-- **Le poids** : 369,8 Ko au premier chargement, contre 368,6 avant (plafond 375).
+- **Les mesures** : les portraits changés se comptent comme tout ordre accepté. L'ordre porte toujours les trois mots :
+  seuls ceux qui diffèrent du portrait montré juste avant vont dans `noter_gestes`, écrits par le serveur
+  (`server/src/portraitMeasure.ts`) ; un choix identique n'écrit rien. Ils se lisent en trois listes sur l'écran du
+  gardien. Ces listes reprennent les noms des héros, des lignées et des pigments, sans texte en double, et se chargent avec
+  cet écran.
+- **Le poids** : 371,6 Ko au premier chargement, contre 370,6 pour `prochaine-version` sans cette branche (plafond 375).
 
 ### Quand le titre d'APEX est lu
 
-`server/src/apexTitle.ts` cherche la saison juste avant dans `saisons`, puis la planche du joueur : deux lectures par
-clé ou par index, en même temps que la foule. À la naissance de la partie, puis à chaque visite tant qu'il n'est pas
-connu ; jamais à un ordre d'une partie déjà née, ni après la fermeture.
+`server/src/apexTitle.ts` cherche la saison juste avant dans `saisons`, puis la planche du joueur pour cette saison, en
+même temps que la foule. À la naissance de la partie, puis à une visite suivante si la lecture a échoué ; jamais à un ordre
+d'une partie déjà née, ni après la fermeture.
 
-- **Une planche sans lignée ne veut pas dire « aucun »** : elle a pu être écrite par une visite, avant que la clôture
-  fige la partie. Le serveur ne conclut « aucun » que 30 jours après la fin de la saison d'avant
-  (`SEASON_CLOSING.keepDays`), le moment où la clôture cesse de figer.
-- **Ce que cela coûte** : une saison dure 27 jours. Un joueur sans titre garde donc ces deux lectures à chaque visite
-  presque toute la saison. Le nombre reste fixe (B-12).
-- **Écarté** : lire `podiums.pret_le` pour conclure plus tôt. Le serveur n'a pas de droit écrit sur cette table ; le lui
-  donner est un choix pour le passage de saison, qui saura aussi dire quand une clôture est finie.
-- **Une panne** va au journal, le titre reste à lire, la visite répond.
+- **La première lecture réussie conclut** : la lignée de la planche, ou « aucun » si la planche manque ou n'en a pas. La
+  clôture ne fige que la saison en cours (`freezeFirst`) : dès que la suivante commence, les planches d'avant ne bougent
+  plus. Un joueur sans titre ne coûte donc ces deux lectures qu'une fois par partie.
+- **Ce que cela demande au passage de saison**, qui reste à construire : finir de figer avant d'ouvrir la saison neuve, ou
+  remettre le titre à lire. Sinon, un APEX figé trop tard serait lu « aucun ».
+- **Ce que lit la base** : `planches` par sa clé (`joueur`, `saison`) ; `saisons` en entier, comme pour la saison en cours,
+  car cette table n'a qu'une ligne par saison.
+- **Une panne** : une erreur de la base va au journal, le titre reste à lire, la visite répond. Une base qui ne répond pas
+  du tout retient la visite, comme pour tous les autres appels, jusqu'à la tâche R-19
+  (`docs/plans/2026-11-29-mise-aux-regles.md`).
 
-`transferer` (`20261225000001_relire_le_titre_d_apex.sql`) enlève `none` de la partie déplacée ; une lignée et un titre
-pas encore lu la suivent tels quels.
+### Retrouver sa partie sur son compte
+
+`transferer` (`20261225000001_relire_le_titre_d_apex.sql`) :
+
+- **enlève `none`** de la partie déplacée ; une lignée et un titre pas encore lu la suivent tels quels ;
+- **déplace les planches** : le titre se lit maintenant dedans. Il n'en reste qu'une par joueur et par saison. Celle qui a
+  une lignée n'est jamais remplacée par une planche qui n'en a pas. À égalité, celle du compte reste, sauf pour la saison
+  de la partie déplacée : là, c'est celle de cette partie ;
+- **verrouille les deux parties par identifiant croissant**, puis vérifie que celle du visiteur est toujours là (tâche R-143).
+  Deux demandes en même temps effaçaient la place et la partie figée que la première venait d'amener : la seconde répond
+  maintenant qu'il n'y a rien à déplacer.
+
+Ce dernier point ne se prouve qu'avec deux connexions à la base. `supabase/tests/deux-sessions.cjs` les ouvre avec `psql`,
+et une étape de plus dans `.github/workflows/ci.yml` le lance, après `acces.sql`. **Écarté** : `dblink` dans `acces.sql`. C'est
+une extension de plus à activer, et il faudrait valider des données au milieu d'un essai qui ne garde rien ; `psql` et
+Node sont déjà là.

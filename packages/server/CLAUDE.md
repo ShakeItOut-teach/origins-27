@@ -73,12 +73,13 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `sortieMeasure.ts` : la mesure des sorties (règle C-17, ADR 0161) — à chaque départ accepté, combien
   de sorties sont dehors (`noter_gestes`, noms `SORTIE_GESTURES` que le client ne peut pas envoyer).
 - `portraitMeasure.ts` : la mesure de la photo (règle C-17, ADR 0187) — à chaque `choosePortrait`
-  accepté, sa figure, son eau et son contour (`noter_gestes`, sous les noms de
-  `portraitGestures`, que le client ne peut pas envoyer).
+  accepté, la figure, l'eau et le contour qui changent (`noter_gestes`, sous les noms de
+  `portraitGestures`, que le client ne peut pas envoyer). La partie d'avant et celle d'après
+  viennent de `onAccepted`, appelé une fois l'ordre écrit.
 - `apexTitle.ts` : le titre d'APEX (ADR 0187) — la lignée de la planche du joueur pour la saison juste
-  avant, lue à la naissance de sa partie, puis à ses visites tant qu'elle n'est pas connue. Sans
-  lignée, il ne conclut « aucun » qu'une fois la saison d'avant finie depuis 30 jours : avant, elle
-  peut encore se figer. Une panne va au journal et ne coûte jamais la visite.
+  avant, ou « aucun », lu à la naissance de sa partie, puis à une visite suivante si la lecture a
+  échoué. Une erreur de la base va au journal et la visite répond ; une base qui ne répond pas la
+  retient, comme pour tout autre appel (tâche R-19).
 - `landMeasure.ts` : la mesure de la terre ferme (règle C-17, ADR 0115) — après un ordre accepté
   d'un APEX, les rangs 21 lancés et les récoltes que les événements grossissent, en totaux par
   saison sans le joueur (`noter_terre`) ; un gardien les lit dans `/stats` (`statistiques_terre`).
