@@ -1,5 +1,5 @@
-const fs = require("node:fs");
 const path = require("node:path");
+const { writeReduced } = require("./reduire-image.cjs");
 const { open } = require("./video/navigateur.cjs");
 
 const PUBLIC = path.resolve(__dirname, "..", "packages", "client", "public");
@@ -39,52 +39,36 @@ const HEADS = {
   "apex/tyrannosaur": head(0.2, 0.32, 0.34, true),
 };
 
-const draw = (dataUrl, { x, y, part, flip }, size) => `(async () => {
-  const img = new Image();
-  img.src = ${JSON.stringify(dataUrl)};
-  await img.decode();
-  const W = img.naturalWidth, H = img.naturalHeight;
+const frame = (image, reduce, { x, y, part, flip, size, quality }) => {
+  const [w, h] = [image.naturalWidth, image.naturalHeight];
+  const side = Math.round(w * part);
   const crop = document.createElement("canvas");
-  let side = Math.round(W * ${String(part)});
-  crop.width = side; crop.height = side;
-  const cg = crop.getContext("2d");
-  if (${String(flip)}) { cg.translate(side, 0); cg.scale(-1, 1); }
-  cg.drawImage(img, side / 2 - W * ${String(x)}, side / 2 - H * ${String(y)});
-  let source = crop;
-  while (side / 2 >= ${String(size)}) {
-    const half = document.createElement("canvas");
-    half.width = Math.ceil(side / 2); half.height = half.width;
-    const hg = half.getContext("2d");
-    hg.imageSmoothingQuality = "high";
-    hg.drawImage(source, 0, 0, side, side, 0, 0, half.width, half.width);
-    source = half; side = half.width;
+  crop.width = side;
+  crop.height = side;
+  const drawn = crop.getContext("2d");
+  if (flip) {
+    drawn.translate(side, 0);
+    drawn.scale(-1, 1);
   }
-  const out = document.createElement("canvas");
-  out.width = ${String(size)}; out.height = ${String(size)};
-  const og = out.getContext("2d");
-  og.imageSmoothingQuality = "high";
-  og.drawImage(source, 0, 0, side, side, 0, 0, ${String(size)}, ${String(size)});
-  return out.toDataURL("image/webp", ${String(QUALITY)});
-})()`;
+  drawn.drawImage(image, side / 2 - w * x, side / 2 - h * y);
+  return reduce(crop, [0, 0, side, side], { width: size, height: size, quality });
+};
 
 (async () => {
   const browser = await open(9363);
   try {
     const page = await browser.page({ width: 200, height: 200 });
-    for (const { folder, side } of SIZES) {
-      const to = path.join(OUT, folder);
-      fs.mkdirSync(to, { recursive: true });
+    for (const { folder, side: size } of SIZES) {
       let total = 0;
-      for (const [from, frame] of Object.entries(HEADS)) {
-        const bytes = fs.readFileSync(path.join(PUBLIC, `${from}.webp`));
-        const made = await page.evaluate(
-          draw(`data:image/webp;base64,${bytes.toString("base64")}`, frame, side),
+      for (const [from, place] of Object.entries(HEADS))
+        total += await writeReduced(
+          page,
+          path.join(PUBLIC, `${from}.webp`),
+          path.join(OUT, folder, `${path.basename(from)}.webp`),
+          frame,
+          { ...place, size, quality: QUALITY },
         );
-        const webp = Buffer.from(made.replace(/^data:image\/webp;base64,/, ""), "base64");
-        fs.writeFileSync(path.join(to, `${path.basename(from)}.webp`), webp);
-        total += webp.length;
-      }
-      console.log(`${String(side)} px : ${String(Math.round(total / 1024))} Ko en tout`);
+      console.log(`${String(size)} px : ${String(Math.round(total / 1024))} Ko en tout`);
     }
   } finally {
     await browser.close();
